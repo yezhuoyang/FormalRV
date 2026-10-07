@@ -1,5 +1,10 @@
 # Local frame proofs in native caller coordinates
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These are larger-caller harnesses derived from the conditional-frame files in
 `FrameExecution`, which contain actual compiler-lowered QEC fragments. They are not
 new full QEC compiler exports. The instruction bodies are unchanged; the declarations,
@@ -79,3 +84,15 @@ and the concrete control audit still traverses instantiated local loops. Remaini
 work includes general mixed physical/frame scheduling commutation and universal
 construction of all source/SSA/caller obligations by the compiler; this is not a
 claim that every paper-sized verification pass is already scalable.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.FrameNativeChart.Certificate
+python -m unittest ftq_vm.test_frame_native_chart
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

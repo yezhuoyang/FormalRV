@@ -1,5 +1,10 @@
 # Gadget lifetime framing
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These hand-calculated examples test the rule that a separately verified gadget runs safely
 while its caller retains disjoint qubits. The proof uses the canonical `Lifetimes.run`
 interpreter. The independent VM reads the actual `.sysprog` text; its results are not Lean premises.
@@ -48,3 +53,15 @@ interleaving of independently changing frames, full-call private-memory reservat
 ownership return contracts, and quantum correctness still require further infrastructure.
 The concrete timestamps and declared gadget spans do not establish schedule-independent
 runtime lower bounds.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.LifetimeFraming.Proofs
+python -m unittest ftq_vm.test_lifetime_framing
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

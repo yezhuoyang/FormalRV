@@ -2,7 +2,9 @@
 
 [Back to semantic index](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Lookup proofs relate an address register, the table value and the output/work registers. Measured unlookup additionally needs a phase correction so that erasing a word does not disturb address superpositions.
+
+**Reading example:** `|x>|0>` becomes `|x>|T(x)>`; a correct cleanup restores the second register and the first register's relative phases.
 
 - [HoareDeferredUnlookup](HoareDeferredUnlookup.lean)
 - [HoareLookupLowering](HoareLookupLowering.lean)

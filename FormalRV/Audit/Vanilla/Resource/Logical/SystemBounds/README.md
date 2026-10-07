@@ -2,7 +2,7 @@
 
 [Back to resource index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These modules relate source structure, logical layers and system-level cost bounds for the Vanilla reference. They are not resource results for one of the three optimized paper programs.
 
 - [CostBounds](CostBounds.lean)
 - [FloorR](FloorR.lean)
@@ -11,4 +11,3 @@ File placement identifies the subject; it does not assert that every obligation 
 - [LeafPPM](LeafPPM.lean)
 - [Papers](Papers.lean)
 - [Parse](Parse.lean)
-- [PPMCountSym](PPMCountSym.lean)

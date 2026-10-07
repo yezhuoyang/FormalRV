@@ -1,5 +1,10 @@
 # Direct QEC text compilation with guarded frames
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `tiny.qec` is compiled directly by `qec_sys`, with `fast.machine` / `slow.machine`
 and the corresponding `.sysspec` as required inputs. The outputs retain nested
 loop/guard structure, overlapping parity groups, and a conditional frame.
@@ -116,3 +121,15 @@ one-qubit program. `QecControlEffects.run_agree` lets local source interpreters 
 without reproving earlier loops or requiring agreement on unrelated instructions.
 Bandwidth uses the current conservative integral reservation convention; exact
 fractional bandwidth and continuous idle-protection policy remain separate issues.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CompiledTextGuards.Resources
+python -m unittest ftq_vm.test_compiled_text_guards
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

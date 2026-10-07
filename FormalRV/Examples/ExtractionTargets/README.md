@@ -1,5 +1,10 @@
 # Extraction target resolution
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These are actual `Rules2.compile` outputs from `compiler/test/extraction_targets.ml`.
 The source declares zero data qubits, allocates one two-qubit encoded ancilla block,
 extracts its YY stabilizer, and decodes the resulting syndrome. Each output embeds its
@@ -19,7 +24,7 @@ Direct block counts must be positive. `Rules2` uses the selected targets for bot
 lowering and idle exclusion, resolving each encoded block through its allocation map.
 Guard joins discard target/name metadata when they cannot retain a live seam.
 
-`Compile/ExtractionTargets.lean` proves the exhaustive successful resolution cases,
+[ExtractionTargets.lean](../../Compile/Extraction/ExtractionTargets.lean) proves the exhaustive successful resolution cases,
 refusal of mismatched merge names and zero counts, source address preservation,
 consecutive slot alignment, and distinct direct addresses for every index environment.
 These are theorems about the Lean selection rule. Regression tests exercise its OCaml
@@ -95,3 +100,14 @@ The remaining universal compiler boundary is induction over all R2 lowering bran
 and scoped context transitions, including source-linked quantum/SSA preservation and
 compositional loop/call integration. These examples close the reproduced extraction
 selection defect and its local proof obligations, not that entire boundary.
+
+## Check this example
+
+Run the [VM regression](../../../ftq_vm/test_extraction_targets.py) from the repository root:
+
+```sh
+python -m unittest ftq_vm.test_extraction_targets
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

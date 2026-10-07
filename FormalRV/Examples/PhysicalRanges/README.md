@@ -1,5 +1,10 @@
 # Counted physical ranges: compiler, proof, independent audit
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These four files are actual `Rules2.compile` outputs. The generator passes an explicit machine
 and program contract and a physical `alloc ancilla[0,n)` QEC program. R2 supplies the return.
 These four have no gadget or factory calls, so no such implementation contract is needed.
@@ -24,7 +29,7 @@ same mandatory instructions. The time floor does not assume a schedule is admitt
 floor requires a valid lifetime/resource certificate. Transformations splitting/removing a
 mandatory batch are outside these lower bounds.
 
-`Compile/SystemSites.lean` proves the shared raw range encoding preserves every physical key,
+[SystemSites.lean](../../Compile/System/Protocol/SystemSites.lean) proves the shared raw range encoding preserves every physical key,
 length, uniqueness, membership bounds and allocation/release shape for arbitrary environments.
 Adjacent reserved name intervals are disjoint. Empty spans name nothing and are rejected as
 reached requests. These local statements do not certify arbitrary source lowering or the OCaml
@@ -65,3 +70,15 @@ The shared base machine is read from the guarded example's complete machine inpu
 overrides the normalized `request_ancilla` latency and ancilla supply explicitly for these cases.
 Generated QEC text records the source program; the machine is supplied separately to R2 and recorded
 in the output. Guarded resource admission is not used by any example in this directory.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.PhysicalRanges.Proofs
+python -m unittest ftq_vm.test_physical_ranges
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

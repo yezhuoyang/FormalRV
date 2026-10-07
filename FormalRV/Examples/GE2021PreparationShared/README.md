@@ -1,8 +1,70 @@
-# Shared GE2021 encoded-state preparation
+# Reusing a proved distance-27 preparation
 
-The latest composition checkpoint is described in **Complete two-call VM
-certificate** at the end of this document. Earlier audit flags are historical;
-they do not replace the latest audit's explicit scope.
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+This component prepares an encoded $Y_+$ state with repeated extraction, then
+shows how two callers can reuse its proof. It is a **GE2021 preparation control**,
+not the full `cPrepMasked` gadget or RSA-2048 Shor workload.
+
+The key design is to prove a helper once and compose its interface—borrowed ports,
+private storage, returned records, service reservations, and completion—at each
+call. The caller does not replay the helper's thousands of physical instructions.
+
+## A small calculation at the real code size
+
+One extraction borrows 729 code qubits. Although it uses 728 distinct private
+ancilla identities, at most 629 are simultaneously live:
+
+$$Q_{\max}=729+629=1358.$$
+
+It releases its private qubits and returns 728 pending syndrome records for the
+caller to decode. A batch of three rounds produces 2184 bits; decoding them in
+12,000 ns requires $\lceil1000\cdot2184/12000\rceil=182$ bits/us. Virtual address
+counts, concurrent physical storage, and classical bandwidth are different costs.
+
+## Current certificate boundary
+
+[WholeCertificate](WholeCertificate.lean) packages the standalone preparation.
+[CallerCertificate](CallerCertificate.lean) packages the complete two-call
+`relocated.sysprog` control at its printed `n=17` witness, including both H gates
+and explicit releases:
+
+| Quantity | Proved lower bound | Admitted upper bound |
+|---|---:|---:|
+| Physical qubits | 729 | 1358 |
+| Completion | 19,487,000 ns | 22,792,727 ns |
+| Opaque reserved qubits | — | 1358 |
+
+The second preparation reuses physical capacity after the first return/release,
+so peak space does not double. Historical allocation identities remain distinct.
+
+Lower bounds range over independently admitted reorderings and retimings of the
+same instructions under the printed machine. Upper admission establishes every
+modeled service capacity, physical/protocol execution, source reservations and
+call returns. [The same root](CallerCertificate.lean) also checks historical
+allocation/record uniqueness. These claims do not prove noisy preparation
+fidelity, universal compiler correctness, or the whole paper.
+
+## Recheck the evidence
+
+From the repository root; these are substantial component builds and VM runs:
+
+```powershell
+python -X utf8 scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/execution_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/source_inputs.json --jobs 2
+python -X utf8 FormalRV/Examples/GE2021PreparationShared/execution_audit.py
+```
+
+[EXECUTION_AUDIT.json](EXECUTION_AUDIT.json) is saved evidence, not a fresh verdict
+after edits. The audit rebinds source bytes, checks proof prerequisites and runs
+the full two-call VM control. Integration with paper-scale arithmetic, factories,
+and the complete workload remains in the [GE2021 audit](../../Audit/GidneyEkera2021/README.md).
+
+<details>
+<summary>Earlier component derivations and checkpoint history</summary>
+
+The following notes preserve detailed proof development and hand calculations.
+Their dated test counts, timings, file sizes, and open-work statements describe
+those checkpoints; the current scope is the certificate summary above.
 
 This is the distance-27 encoded Y+ preparation fragment, not the full `cPrepMasked`
 gadget or Shor algorithm. `input.qec` is byte-identical to the existing
@@ -364,7 +426,7 @@ footprint; it does not trust the declared return count or the observed peak.
 Small tests reject inflated lower claims, incorrect returns, and use of an
 incidental intermediate peak as a universal lower bound. The focused audit is:
 
-```
+```sh
 python FormalRV/Examples/GE2021PreparationShared/retained_audit.py --reuse-audit <saved-PASS-audit.json>
 ```
 
@@ -448,7 +510,7 @@ The reservation clock equalities now live in `ReservationAdmissionClock`.
 guarded-path API delegates to it. This removed an unrelated semantic dependency
 chain: the observed new build plan dropped from 393 stale modules to three.
 The legacy guarded module's complete build still requires the separately missing
-`FormalRV.QParamSpecPPM.CleanLowering` artifact; it is outside this audit's imports.
+`FormalRV.QParamSpecPPM.Semantics.CleanLowering` artifact; it is outside this audit's imports.
 
 Run the new source-bound Lean and independent VM audit with:
 
@@ -809,3 +871,5 @@ Remaining paper work is integration with the actual `cPrepMasked` surgery,
 arithmetic and factory contracts, full-workload inputs and whole-Shor composition.
 The two-call text is an explicit source refactoring; this checkpoint does not
 claim a new complete production compilation or universal QEC compiler correctness.
+
+</details>

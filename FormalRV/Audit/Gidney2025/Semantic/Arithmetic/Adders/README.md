@@ -1,16 +1,13 @@
-# Gidney2025: Arithmetic/Adders
+# Gidney2025 · Addition with clean workspace
 
-[Back to semantic index](../../README.md)
+[Paper audit](../../../README.md) · [semantic guide](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Prove constant and register addition, including placement in a larger register, coherent inputs and restoration of carry workspace.
 
-September 29: `gidneyAddNoCarry` and the leaves it calls carry placed rows
-(`∀ base < dim .` first; `QParamSpec/Hoare/PlacedRow.lean`). The adder's placed coherent
-spectator-framed row is `HoareAddNoCarryRow.placed_block`, proved from its callees' placed rows
-alone through `HoareAddNoCarryChain.chainP`; `PlacedWords` holds the placed word maps;
-`cells_of_row` reads the basis cells at placement `0`. The placed cell
-contracts (`cells_contract_at`, `HoareAddNoCarryPlacement.source_contract`) still read
-the shifted lowered body.
+**Example.** On a 3-bit target, adding 3 to 6 gives 1 modulo 8. A coherent contract must also preserve the relative amplitudes of all such inputs.
+
+<details>
+<summary>Proof modules (25)</summary>
 
 - [AddConstIsAddition](AddConstIsAddition.lean)
 - [CarryClean](CarryClean.lean)
@@ -37,3 +34,7 @@ the shifted lowered body.
 - [HoareConstAddSource](HoareConstAddSource.lean)
 - [MeasAdderShared](MeasAdderShared.lean)
 - [PlacedWords](PlacedWords.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

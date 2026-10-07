@@ -1,6 +1,11 @@
 # GE2021 distance-27 extraction resource certificate
 
-This component uses the exact code from `Audit/SystemPaperInputs/GE2021/program.qec` and
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+This component uses the exact code from `Audit/Resource/PaperInputs/GE2021/program.qec` and
 the unchanged component machine. `compiler/test/ge2021_round.ml` emits its inputs; the
 production `qec_sys` compiler emits `round.sysprog`. Both active extraction and idle
 maintenance in the real GE2021 readout use this `surfaceRound` implementation.
@@ -159,3 +164,14 @@ source-level composition obligations for the separate repeated-extraction fixtur
 
 `AUDIT.json` is published only after every gate succeeds. Complete paper resource theorems
 remain **0/3**; the next integration target is the preserved-loop GE2021 readout.
+
+## Check this example
+
+The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GE2021Round.Resource
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

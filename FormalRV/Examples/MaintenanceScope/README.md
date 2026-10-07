@@ -1,5 +1,10 @@
 # Maintenance loop scope and decoder batches
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `compiler/test/maintenance_scope.ml` exports the actual `Rules2.maintain_block` result and
 its retirement pass for the [[4,2,2]] code with checks +XXXX and +ZZZZ. These are generated
 maintenance fragments, not a claim of universal QEC-file compilation correctness.
@@ -44,3 +49,15 @@ that distinction rather than confusing VM admission with the compiler's stricter
 Regenerate with `maintenance_scope.exe OUTPUT_DIRECTORY`. Validate with
 `lake build FormalRV.Examples.MaintenanceScope.Certificate` and
 `python -m unittest ftq_vm.test_maintenance_scope`.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.MaintenanceScope.Certificate
+python -m unittest ftq_vm.test_maintenance_scope
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -1,5 +1,10 @@
 # Overlapping guard read groups
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These fixtures are exported by `compiler/test/guard_overlap.ml` from an actual QEC
 guard helper, with a manually constructed measurement/decoder prefix. They preserve
 two overlapping parity groups and use separate simultaneous read syscalls.
@@ -54,3 +59,15 @@ new proof gates and four canonical resource certificate bundles. The full isolat
 OCaml suite passes after the alias/relocation correction. All 498 VM tests pass; the
 final regenerated fixtures also pass the focused four-test audit. The proofs have no
 admissions and use only the existing standard axioms.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GuardOverlap.Certificate
+python -m unittest ftq_vm.test_guard_overlap
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

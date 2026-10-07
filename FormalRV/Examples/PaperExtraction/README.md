@@ -1,9 +1,15 @@
 # Current compiler extraction: local paper prerequisite
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These fixtures use the actual `Rules2.compile` entry point, with an explicit machine and
 independent gadget/program contracts. `compiler/test/paper_extraction.ml` builds the source
-and outputs. The declared code is the same Surface [[9,1,3]] code in all three paper snapshots.
-This closes a local prerequisite; it is not universal compiler correctness or a paper theorem.
+and outputs. The declared code is an illustrative Surface [[9,1,3]] component. It does not
+stand in for the distinct code families or full workloads of the three papers.
+This is local compiler evidence, not universal compiler correctness or a paper theorem.
 
 ## Checked results
 
@@ -48,28 +54,20 @@ schedule-independent, deliberately loose lower bounds of 9 qubits and one decode
 (10,000 or 17,000 ns) for every admitted same-instruction schedule. They do not establish
 optimal scheduling, a tight qubit lower bound of 10, or equality with the upper bound.
 
-## Independent checks and migration
+## Independent checks
 
-Run `python -m unittest ftq_vm.test_current_paper_extraction` and
-`python scripts/vm_audits/audit_current_paper_extraction.py`. `VM_AUDIT.json` records seven positive
-fixtures and nine negative controls: insufficient qubits, gates, decoders, each of three
-bandwidths, reused private names, private/borrowed aliasing, and premature decoding.
+From the repository root:
 
-`scripts/rewriters/repair_paper_extraction_helpers.py` checks the source code and primitive timing
-provenance, replaces only the two named helpers, and adds their local contracts to the snapshot
-and sibling `.sysspec`. `PAPER_HELPER_REPAIR.json` records before/after hashes and preservation
-of every other body byte. Rerunning the repair is idempotent. The original failed helper is
-retained in `ftq_vm/fixtures/legacy_surface_round.sysprog` as a negative regression.
+```powershell
+python -m unittest ftq_vm.test_current_paper_extraction
+python -X utf8 scripts/vm_audits/audit_current_paper_extraction.py
+```
 
-The rest of each paper body has not been recompiled. Existing caller timestamps retain their
-old conservative 25 ns padding per helper call. Strict admission now stops at missing
-`cPrepMasked` (GE2021), `mxDescending` (Gidney2025), and `qclaInitG` (CainXu2026) contracts.
-Further missing table inputs, stale lowering, and other failures may appear after these are
-resolved. None of the three full paper resource conclusions is proved.
-
-The older `bind_paper_system_inputs.py --write` deliberately refuses to overwrite these
-extended `.sysspec` inputs. Use the helper repair to update these two local contracts; do not
-replace independently authored contracts with the old machine/program-only defaults.
+`VM_AUDIT.json` records the saved positive fixtures and negative admission controls,
+including insufficient capacity, private-name reuse, aliasing, and premature
+decoding. Re-run checks after input changes. Earlier migration notes in this guide
+referred to retired paper helpers and do not describe the current paper status;
+see [the audit guides](../../Audit/README.md) for paper-specific evidence and gaps.
 
 ## Local compiler certification
 

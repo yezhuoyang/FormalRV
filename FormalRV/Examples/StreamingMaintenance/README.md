@@ -1,5 +1,10 @@
 # Streaming maintenance batches
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These three files are fresh output of `Rules2.maintain_block` followed by the compiler's
 ancilla-retirement pass. The fixture uses the existing declared [[4,2,2]] code with +XXXX and
 +ZZZZ checks. It exercises compiler-owned maintenance; it is not a complete paper program.
@@ -118,3 +123,14 @@ instance follows directly from the symbolic theorem without expansion. The three
 five-round quantum certificates remain separate: these new source/resource theorems do not
 establish general scheduler deadline preservation, whole-program maintenance coverage, or
 universal executable QEC compiler quantum correctness.
+
+## Check this example
+
+Run the [VM regression](../../../ftq_vm/test_streaming_maintenance.py) from the repository root:
+
+```sh
+python -m unittest ftq_vm.test_streaming_maintenance
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

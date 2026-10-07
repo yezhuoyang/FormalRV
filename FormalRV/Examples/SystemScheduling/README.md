@@ -1,5 +1,10 @@
 # Scheduling and universal lower bounds
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These 26 small files are OCaml scheduler output. Every file declares its machine and program
 budget; every retained gadget has a named resource specification. `expected.json` records the
 hand calculations authored in `compiler/test/resource_schedule.ml`. The independent Python VM
@@ -68,7 +73,7 @@ schedule choice, not permission to execute overlapping uses of the same qubit.
 
 ## Scheduler and audit scope
 
-`compiler/lib/resource_schedule.ml` tries three event-driven list schedules, using critical-path,
+[resource_schedule.ml](../../../compiler/lib/legacy_r2/resource_schedule.ml) tries three event-driven list schedules, using critical-path,
 source-order, and duration priorities, and selects the shortest result. Dependencies cover every
 named quantum and classical stream. Live qubit capacity and all six shared services constrain
 placement. Zero-duration releases can enable later allocations at the same timestamp. Calls remain
@@ -121,3 +126,14 @@ returned_capacity has a checked upper schedule of 2200 ns; this suite does not y
 capacity-dependent lower bound. The general search remains heuristic. It retains the union of private identities for full-call
 exclusion, but now reserves only the recursively summarized private peak for capacity. The
 three recycling examples test this distinction without exposing internal idle gaps to callers.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.SystemScheduling.Proofs
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

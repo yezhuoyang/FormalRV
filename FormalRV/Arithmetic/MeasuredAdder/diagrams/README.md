@@ -1,5 +1,7 @@
 # MeasuredAdder diagrams
 
+Start with the [parent circuit diagram](../README.md#circuit-diagram). Read each measured reverse step as a measurement **and its phase correction**, not just erasure of a classical carry.
+
 The measured Gidney adder is an **`EGate`** (the measurement-augmented IR): each
 carry-AND uncompute in the reverse sweep is a **mid-circuit measurement `mz`**, not
 a unitary.  The repo's `Codegen.toQasm` emitter renders the unitary `Gate` IR and

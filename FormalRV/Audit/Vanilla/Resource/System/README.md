@@ -2,6 +2,7 @@
 
 [Back to resource index](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+This branch records system-level obligations for the Vanilla reference. A logical operation count needs an explicit machine, physical lowering and resource checks before it becomes a physical runtime claim.
 
-- [ShorSysObligations](ShorSysObligations.lean)
+
+No standalone proof module is currently stored directly in this folder. Follow the parent index for the active implementation.

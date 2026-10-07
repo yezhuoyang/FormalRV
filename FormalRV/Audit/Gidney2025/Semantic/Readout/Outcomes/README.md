@@ -1,18 +1,13 @@
-# Gidney2025: Readout/Outcomes
+# Gidney2025 · Readout probabilities and framing
 
-[Back to semantic index](../../README.md)
+[Paper audit](../../../README.md) · [semantic guide](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Separate the post-measurement retained state from the probability assigned to each classical record. Framed rows preserve spectator registers as well.
 
-<!-- gidney-frames-install-20260928 -->
-September 28: the approved spectator-framed `mzDescending` row is proved in
-`HoareMzFramedRow` (`block`, from the lowered sweep `mzChain`), with its caller readings
-(`row_cells`, `row_frame`, `row_lists`, `chain_frame`, `chain_lists`) and its Born column
-(`HoareReadoutContracts.mz_semantic`, `mz_parsed_contract`, moved from `HoareReadoutCore`).
-The prepared-input `HoareOutcomes.mzDescending_prepared_semantic`/`_parsedCall` were
-removed (false for an unnormalized amplitude table under the framed row);
-`HoareMzCells.blockAt`/`source_cells` keep their statements and read the framed row.
-<!-- /gidney-frames-install-20260928 -->
+**Example.** For a normalized a|0⟩+b|1⟩, Z readout has probabilities |a|² and |b|². For an unnormalized input, the total mass is the input trace, not automatically 1.
+
+<details>
+<summary>Proof modules (19)</summary>
 
 - [HoareAdderReadoutChain](HoareAdderReadoutChain.lean)
 - [HoareAnfReadoutRelease](HoareAnfReadoutRelease.lean)
@@ -22,6 +17,7 @@ removed (false for an unnormalized amplitude table under the framed row);
 - [HoareOutcomes](HoareOutcomes.lean)
 - [HoareReadoutContracts](HoareReadoutContracts.lean)
 - [HoareReadoutCore](HoareReadoutCore.lean)
+- [HoareReadoutFamily](HoareReadoutFamily.lean)
 - [HoareReadoutFrame](HoareReadoutFrame.lean)
 - [HoareXReadoutBranches](HoareXReadoutBranches.lean)
 - [HoareXReadoutGraphRetain](HoareXReadoutGraphRetain.lean)
@@ -31,8 +27,8 @@ removed (false for an unnormalized amplitude table under the framed row);
 - [HoareXReadoutPhysicalWeights](HoareXReadoutPhysicalWeights.lean)
 - [HoareXReadoutWeights](HoareXReadoutWeights.lean)
 - [MzOutcomes](MzOutcomes.lean)
-- [OutcomesChain](OutcomesChain.lean): parsed event decoding and actual output-density
-  probability expression and ideal EH success bound `1/6`; the actual program
-  success bound `1/8` remains open pending the circuit-to-reference error proof.
+- [OutcomesChain](OutcomesChain.lean)
 
-- [HoareReadoutFamily](HoareReadoutFamily.lean)
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

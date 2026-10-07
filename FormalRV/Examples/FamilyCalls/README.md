@@ -1,5 +1,36 @@
 # Family admission and a source-linked frame call
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+A family argument carries register identity: `LogicalAncilla` cannot silently become `LogicData`. The current controls check this boundary. [Frame30](Frame30.lean) and [Frame90](Frame90.lean) connect actual five-qubit logical-Z frame outputs to 30 ns and 90 ns machine assumptions.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `InputControls.lean`, `LoopControls.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Controls.lean](Controls.lean), [Frame30.lean](Frame30.lean), [Frame90.lean](Frame90.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.FamilyCalls.Controls
+python -m unittest ftq_vm.test_family_calls
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 This closes a specific unsafe R2 boundary: family arguments were erased after checking
 only that they were identifiers. `touch(LogicalAncilla)` could therefore disappear into
 the same scalar-only system call as `touch(LogicData)`, even though `touch` accesses data.
@@ -8,7 +39,7 @@ negative control; the compiler now uses the stricter identity projection.
 
 ## What is checked
 
-`compiler/lib/qec_call_arguments.ml` now performs one structural family-admission pass
+[qec_call_arguments.ml](../../../compiler/lib/qec_admission/qec_call_arguments.ml) now performs one structural family-admission pass
 before lowering. It checks declaration uniqueness, family code names against the actual
 selected QEC code, complete call arity, identity family bindings, and caller visibility.
 It visits both sides of sequences, all loop/guard bodies, and every declared gadget.
@@ -16,7 +47,7 @@ It does not execute a witness or expand called bodies. This includes empty loops
 unused gadget declarations. Nonidentity family bindings fail with an explicit diagnostic:
 the current system calling convention has no family relocation argument.
 
-`FormalRV/Compile/QecFamilyScope.lean` gives the corresponding general reference rules.
+[QecFamilyScope.lean](../../Compile/Admission/QecFamilyScope.lean) gives the corresponding general reference rules.
 Its twelve clean proof gates establish identity-binding soundness/completeness,
 compatibility with the existing scalar substitution theorem, declaration code/name
 guarantees, and soundness/completeness of the structural call walk. The independent
@@ -67,7 +98,7 @@ From the repository root:
 
 ```text
 lake build FormalRV.Examples.FamilyCalls.Controls
-lake build FormalRV.Examples.ExtractionSequence.LoopControls FormalRV.Examples.ExtractionSequence.Controls FormalRV.Examples.PaperExtraction.Signed.InputControls
+lake build  FormalRV.Examples.ExtractionSequence.Controls
 python -m unittest discover -s ftq_vm -p "test_*.py"
 python scripts/vm_audits/audit_family_calls.py FormalRV/Examples/FamilyCalls/VM_AUDIT.json
 ```
@@ -91,3 +122,5 @@ family calls are now refused rather than miscompiled. The local frame quantum th
 and concrete resource certificates do not prove arbitrary callee/branch composition,
 universal compiler SSA preservation, or refinement of the full OCaml executable and
 parser to Lean semantics. Those remain required before claiming universal R2 correctness.
+
+</details>

@@ -1,13 +1,17 @@
-# Gidney2025: Loops/Loop3/Readout
+# Gidney2025 · Loop3: readout
 
-[Back to semantic index](../../../README.md)
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Connect readout records to the loop’s retained data and subsequent corrections. This folder concerns the table-driven modular residue computation.
 
-<!-- gidney-frames-install-20260928 -->
-September 28: `HoareLoop3FinalReadout.triple` keeps its statement and consumes the framed
-`mzDescending` row (`HoareMzFramedRow.row_frame`); no callee body frame is used.
-<!-- /gidney-frames-install-20260928 -->
+**Example.** A measurement produces both an output branch and a record; its consumer must use that same record, at a fresh in-bounds location.
+
+<details>
+<summary>Proof modules (2)</summary>
 
 - [HoareLoop3AdderReadout](HoareLoop3AdderReadout.lean)
 - [HoareLoop3FinalReadout](HoareLoop3FinalReadout.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

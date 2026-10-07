@@ -1,5 +1,10 @@
 # Executable source-linked logical frames
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `compiler/test/frame_execution.ml` exports the four complete `.qec` / `.sysprog`
 programs below directly through R2, with explicit machine and program specifications.
 Each performs one declared logical Pauli frame on one data block.
@@ -18,7 +23,7 @@ is inferred from these single-instruction examples.
 
 ## Quantum execution
 
-`Compile/SystemFrameExecution.lean` extends the existing executor's leaf interface
+[SystemFrameExecution.lean](../../Compile/System/Physical/SystemFrameExecution.lean) extends the existing executor's leaf interface
 with a strict reader for annotated data frames. It reuses `SystemConsumer.frameWord`,
 `DirectFrame.Receipt`, the signed Pauli matrices and the existing proof that global
 phase cancels in density-matrix action. Non-frame opcodes retain the supplied physical
@@ -68,13 +73,13 @@ and a missing decode operation.
 
 ## Reusing local proofs in an entangled caller
 
-`Compile/SystemFrameGuard.lean` connects the new frame reader to the existing inferred
+[SystemFrameGuard.lean](../../Compile/System/Physical/SystemFrameGuard.lean) connects the new frame reader to the existing inferred
 guard plans. `SystemGuardAssembly.prefix_identity_of` and `read_execution_of` expose
 the existing syntax walk for readers with proved classical-service behavior. Their
 old physical-reader interfaces remain available. Timed events and payloads stay in the
 same plan, even when their ideal quantum action is identity.
 
-`Compile/SystemFrameSpectators.lean` lifts frame execution through every coherent
+[SystemFrameSpectators.lean](../../Compile/System/Physical/SystemFrameSpectators.lean) lifts frame execution through every coherent
 spectator block, using the existing matrix and interpreter transport theorems. Its
 opaque-call and summary rules retain full records, outcomes and errors. The local
 gadget proof is independent of spectator dimension and does not assume a product input.
@@ -88,7 +93,7 @@ rejected. The original seven-qubit certificates describe the local harness only.
 
 ## Validation and boundary
 
-```
+```sh
 lake build FormalRV.Examples.FrameExecution.Spectators FormalRV.Examples.GuardAssembly.Certificate
 python -m unittest ftq_vm.test_frame_execution
 python -m unittest discover -s ftq_vm
@@ -105,3 +110,15 @@ the local frame, guard and spectator connections. Universal QEC compiler correct
 still needs the remaining source-linked lowering/context proofs and automatic assembly.
 Native addressed-reader agreement, substitution and scheduling must also incorporate
 the frame extension; spectator transport alone does not establish those properties.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.FrameExecution.Controls
+python -m unittest ftq_vm.test_frame_execution
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

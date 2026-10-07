@@ -1,5 +1,10 @@
 # Bandwidth-aware physical ancilla preparation
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These inputs exercise the `.qec → .sysprog` compiler's fixed-duration allocation batches.
 Each input has an explicit machine and program contract. There are no gadget calls, so no
 gadget contract is needed. The machine values are engineering assumptions; the GE2021
@@ -33,8 +38,8 @@ admitted reordering and retiming of the same instructions**. Its time proof uses
 service work and machine capacity; its space proof uses the collective release footprint.
 It does not infer a universal floor from the selected schedule's observed peak or finish.
 
-The general rules are `QParamSpecSys/AncillaPreparation.lean` and
-`QParamSpecSys/ReleaseQubitFloor.lean`. Partition and capacity proofs reuse `DecodeBatching`;
+The general rules are [AncillaPreparation.lean](../../QParamSpecSys/Machine/AncillaPreparation.lean) and
+[ReleaseQubitFloor.lean](../../QParamSpecSys/LowerBounds/ReleaseQubitFloor.lean). Partition and capacity proofs reuse `DecodeBatching`;
 space proofs reuse the canonical lifetime ledger. The generic arithmetic is parametric;
 the four full text certificates are concrete witness certificates, not full proofs for
 every value of `n`.
@@ -79,3 +84,15 @@ This closes the former GE2021 physical-allocation bandwidth blocker. Full encode
 preparation, admitted factories, arithmetic gadget contracts, whole-program maintenance,
 universal compiler correctness and the three complete paper resource theorems remain
 separate obligations.
+
+## Check this example
+
+The local [Artifacts.lean](Artifacts.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.AncillaPreparation.Artifacts
+python -m unittest ftq_vm.test_ancilla_preparation
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

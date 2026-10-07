@@ -1,5 +1,10 @@
 # Calling gadgets with real input history
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These files contain explicit machine, factory, gadget, and program specifications. Their
 figures are hand-calculated from 100 ns gates and 1000 ns ancilla preparation. Every callee
 releases its private ancilla at return. The caller performs a final 100 ns gate after return.
@@ -72,3 +77,15 @@ snapshot while bounding the new peak by max(previous peak, current opaque demand
 instantiates this combined rule as well as chaining the individual constructors. No successful
 global step or global resource bound is supplied as a premise. The callee's source certificate
 supplies its allocation scope, borrowed-input preservation, and operation time windows.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallReadiness.Proofs
+python -m unittest ftq_vm.test_call_readiness
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

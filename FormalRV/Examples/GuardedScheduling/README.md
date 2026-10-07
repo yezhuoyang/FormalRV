@@ -1,5 +1,10 @@
 # Guarded scheduling
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These seven files are emitted by the OCaml resource scheduler test
 `compiler/test/guarded_resource_schedule.ml`. Each includes its machine declaration and
 program bounds, with explicit units. `opaque.sysprog` also declares its gadget contract.
@@ -127,3 +132,15 @@ This checks traversal scalability, not symbolic guarded-loop optimization. Gener
 symbolic guarded scheduling, conditional return interfaces, optimization inside guarded regions,
 universal executable QEC/SSA compiler correctness, continuous idle maintenance, and the three
 paper proofs remain open.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GuardedScheduling.Resources
+python -m unittest ftq_vm.test_guarded_scheduling
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

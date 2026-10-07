@@ -1,5 +1,10 @@
 # Full-call private memory
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Every file has explicit machine, gadget, and program contracts. The small machine values are test
 assumptions. The expected numbers below were calculated before VM/Lean execution.
 
@@ -31,7 +36,7 @@ cover transferred outputs and magic factory workspace; they use the same strengt
 
 Run from the repository root:
 
-```
+```sh
 python -m unittest ftq_vm.test_call_memory -v
 python -m ftq_vm.audit --suite CallMemory --lean --report compiler/_scratch/resource-review/CALL_MEMORY_AUDIT.json
 ```
@@ -65,3 +70,15 @@ Its compositional bound is four reserved qubits; the VM observes three physical 
 2,000 ns primitive completion, with reservations continuing until 3,000 ns. The construction
 requires no whole-program physical-run premise. Automatic source-to-ordering-plan assembly and
 general protocol-state composition still remain necessary for full refinement.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallMemory.Proofs
+python -m unittest ftq_vm.test_call_memory
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

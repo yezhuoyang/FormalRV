@@ -1,5 +1,10 @@
 # Explicit FTQVM specifications
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Start with `space_efficient.sysprog` or `time_efficient.sysprog`. Each listing contains a
 `machine { ... }` declaration, separate named gadget budgets, a whole-program budget and a
 factory implementation contract. QParamSys reads the instructions; QParamSpecSys reads and
@@ -83,7 +88,7 @@ ordering, but does not prove a bound on an independently provisioned classical m
   on both machines. Shared rules bound every instruction prefix and every service axis at
   every instant. Negative controls reject too few qubits, missing decode, missing factory
   workspace release, missing output release and mismatched timings.
-- `QParamSpecSys/AuthoredResourceSpec.lean`: the reusable budget rule reads the existing
+- [AuthoredResourceSpec.lean](../../QParamSpecSys/Certificate/AuthoredResourceSpec.lean): the reusable budget rule reads the existing
   strict certificate's ledger and operation windows. It introduces no second peak interpreter.
 
 Parsing and source reflection happen at elaboration, like the existing `sys_def` command;

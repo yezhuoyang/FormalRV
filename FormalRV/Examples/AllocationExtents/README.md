@@ -1,5 +1,10 @@
 # Bounded source allocation capabilities
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The compiler previously resolved a physical QEC band using only its lower endpoint. The saved
 `oversized_legacy.qec` allocates `[0,1)` and `[10,11)`, then prepares `[0,2)`. Its old system output
 prepares physical qubits 0 and 1: physical qubit 1 belongs to the *other* source allocation.
@@ -41,7 +46,7 @@ The bandwidth-2 work floor is 1000 ns and need not equal its 1100 ns concrete up
 
 ## Evidence and reproduction
 
-- `Compile/AllocationExtent.lean`: universal local count/containment/disjointness/refusal rules.
+- [AllocationExtent.lean](../../Compile/System/Protocol/AllocationExtent.lean): universal local count/containment/disjointness/refusal rules.
 - `Source.lean`: exported actual compiler inputs, checked against the QEC text in `Resources`.
 - `Resources.lean`: four complete resource certificates, including the intentional legacy control.
 - `Bounds.lean`: mandatory-work bound and constrained-machine optimality.
@@ -63,3 +68,15 @@ prove the complete OCaml compiler refines these rules for every source, establis
 preparation semantics, prove universal SSA generation, or admit guarded resource execution.
 The comparison theorem applies to checked normalized expressions; the entire OCaml arithmetic
 normalizer is not asserted equivalent to Lean's smaller artifact normalizer.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.AllocationExtents.Resources
+python -m unittest ftq_vm.test_allocation_extents
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

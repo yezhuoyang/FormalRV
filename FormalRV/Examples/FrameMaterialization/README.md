@@ -1,5 +1,36 @@
 # Nested frame calls: source, scheduling and resource certificates
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+Nested calls evaluate actual arguments in the caller before binding the callee. At `n=3`, this example produces six frames on data addresses `[0,1,1,2,2,2]`. The current certificate and scheduling proof connect source calls to emitted frame-only schedules.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `Chronological.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Certificate.lean](Certificate.lean), [Scheduling.lean](Scheduling.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.FrameMaterialization.Certificate
+python -m unittest ftq_vm.test_frame_materialization
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 `slow.qec` and `fast.qec` are actual compiler inputs, exported by
 `compiler/test/frame_materialization.ml`. They declare a one-qubit Surface code and
 three data blocks. The caller loops over `k`; `pulse(p,k,...)` itself loops over `j`.
@@ -60,3 +91,5 @@ reordering, automatic compiler inference of the parallel schedule, and universal
 source-linked correctness and SSA preservation across all lowering branches. Local
 word certificates support gadget-sized checks; flattening an entire paper into one
 global dense-width word is not the intended scalable proof strategy.
+
+</details>

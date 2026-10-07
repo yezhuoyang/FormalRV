@@ -1,5 +1,10 @@
 # Nested compact routing
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Both `.sysprog` files are actual outputs of the OCaml resource scheduler. They retain two
 rectangular symbolic loops, a gadget call and caller system instructions. The compiler
 schedules the leaf once and derives each enclosing period from its inner trip count.
@@ -60,3 +65,14 @@ QEC lowering implementation, nor a complete paper resource proof.
 Run `python FormalRV/Examples/NestedCompactRouting/audit.py` from the repository root to
 repeat the large independent VM audit. The compiler test that emits these sources is
 `compiler/test/nested_compact_routing.ml`.
+
+## Check this example
+
+Run the [VM regression](../../../ftq_vm/test_nested_compact_routing.py) from the repository root:
+
+```sh
+python -m unittest ftq_vm.test_nested_compact_routing
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

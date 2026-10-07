@@ -1,5 +1,12 @@
 # GE2021 execution-input and initial-data audit
 
+This is a historical negative test of the saved source/layout and inputs. Later source repairs and the paper-root listing have different contracts; the failures below are not a current whole-paper verdict.
+
+[Current GE2021 findings](../../../../GidneyEkera2021/Resource/README.md) · [Input history](../README.md)
+
+<details>
+<summary>Recorded experiment and reproduction details</summary>
+
 **Result: the selected paper values do not satisfy the authored entry contract,
 and the complete compiled SysProg fails its initial-data capacity check.**
 This is a negative result about the current transcription/layout. It is not a
@@ -89,3 +96,5 @@ storage widths, justify window boundaries, and implement the paper's reused
 lookup workspace with corresponding contracts. Only after those changes should
 the full lookup/synthesis inputs and downstream compilation be regenerated.
 Merely supplying the remaining scalar values cannot fix this result.
+
+</details>

@@ -1,26 +1,16 @@
-# Gidney2025: Composition
+# Gidney2025 · Whole-program correctness
 
-[Back to semantic index](../README.md)
+[Paper audit](../../README.md) · [semantic guide](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Assemble the prime loop, final cleanup, state preparation and Fourier readout from their contracts. The top state row and outcome theorem are separate; success still assumes the paper’s Assumption 2.
 
-<!-- gidney-frames-install-20260928 -->
-September 28: `SemanticProof`'s `mzDescending` shape pins and prepared-input row were
-removed with the approved framed row (`Readout/Outcomes/HoareMzFramedRow`);
-`HoareTailRow.mz_step` consumes that row (`HoareMzFramedRow.chain_lists`) instead of a
-body frame.
-<!-- /gidney-frames-install-20260928 -->
+**Example.** The success derivation is (1−δ)·p_ideal ≤ p_program with p_ideal ≥ 1/6 and δ ≤ 1/4, hence p_program ≥ 1/8.
 
-- [BitAndValue](BitAndValue.lean)
-- [FullSemanticCorrectness](FullSemanticCorrectness.lean)
-- [HoareAudit](HoareAudit.lean)
-- [HoareTailRow](HoareTailRow.lean)
-- [HoareTailWindow](HoareTailWindow.lean)
-- [HoareWrappedRows](HoareWrappedRows.lean)
-- [ScatterBand](ScatterBand.lean): mask preparation at the full source input
-  scope, using the existing H-band action and its parsed-call lowering.
-- [SemanticProof](SemanticProof.lean)
-- [TwoSemanticsBridge](TwoSemanticsBridge.lean)
+Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The [compilation guide](../Compilation/README.md) adds synthesis and located-noise bounds.
+
+<details>
+<summary>Proof modules (53)</summary>
+
 - [ApproxBasis](ApproxBasis.lean)
 - [ApproxBasis2](ApproxBasis2.lean)
 - [ApproxBlock](ApproxBlock.lean)
@@ -33,7 +23,15 @@ body frame.
 - [ApproxRun1](ApproxRun1.lean)
 - [ApproxRun2](ApproxRun2.lean)
 - [ApproxRun3](ApproxRun3.lean)
+- [BitAndValue](BitAndValue.lean)
+- [FullSemanticCorrectness](FullSemanticCorrectness.lean)
+- [HoareAudit](HoareAudit.lean)
+- [HoareTailRow](HoareTailRow.lean)
+- [HoareTailWindow](HoareTailWindow.lean)
+- [HoareWrappedRows](HoareWrappedRows.lean)
+- [ScatterBand](ScatterBand.lean)
 - [ScatterBandFramed](ScatterBandFramed.lean)
+- [SemanticProof](SemanticProof.lean)
 - [TailFramedActs](TailFramedActs.lean)
 - [TailFramedRow](TailFramedRow.lean)
 - [TailFramedRun](TailFramedRun.lean)
@@ -65,3 +63,8 @@ body frame.
 - [TopRow4](TopRow4.lean)
 - [TopStageL](TopStageL.lean)
 - [TopStart](TopStart.lean)
+- [TwoSemanticsBridge](TwoSemanticsBridge.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

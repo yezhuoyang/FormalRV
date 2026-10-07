@@ -1,5 +1,12 @@
 # Full GE2021 source: necessary data-capacity failure
 
+This is a historical necessary-capacity test of the dense resident-data layout. It diagnoses that implementation, not the paper's optimized layout or a later candidate.
+
+[Current GE2021 findings](../../../../GidneyEkera2021/Resource/README.md) · [Input history](../README.md)
+
+<details>
+<summary>Recorded experiment and reproduction details</summary>
+
 **The current implementation cannot fit the fixed 20,000,000-qubit machine at
 the selected RSA-2048 workload scale under its dense resident-data layout.**
 The source requires at least **25,967,709 physical data qubits**, before any
@@ -75,3 +82,5 @@ This is a **compiler-based QEC preflight**, separate from the independent OCaml
 SysProg VM. It does not validate source semantic preconditions, finish QEC-to-
 SysProg compilation, execute the full program, or establish a full-paper timing
 comparison. The positive scaled-readout VM result remains in `../ResourceScale`.
+
+</details>

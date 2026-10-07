@@ -1,15 +1,17 @@
-# Frozen malformed decoder outputs
+# Frozen malformed decoder inputs
 
-Captured with the old production `Rules2.compile` before shared service-port validation.
-The paired QEC files are the actual source ASTs printed by the production QEC printer.
-Do not regenerate these negative controls.
+[Examples guide](../../README.md) · [Compiler](../../../../compiler/README.md) · [VM and syscalls](../../../../ftq_vm/README.md)
 
-- `reversed`: an authored decoder reading `[3,2)` disappeared as `skip`.
-- `symbolic_reversed`: `[n+1,n)` produced a loop whose trip count is zero for every natural n.
-- `missing`: an authored decoder without an input band became a system decoder with no reads.
+These saved compiler outputs expose three ways a malformed decoder request lost
+its intended input:
 
-Capture command on the old compiler: `test/service_ports.exe --before DIRECTORY`.
-The new compiler refuses all three. `ServicePortsAudit.lean` reads the first and third actual
-system files and checks omission/empty input and protocol refusal. The symbolic theorem
-proves the printed trip-count arithmetic for every n; it does not claim a formal parse of
-the paired QEC file or a whole-file symbolic simulation.
+| Fixture | Authored half-open band | Old output |
+|---|---|---|
+| `reversed` | `[3,2)` | `skip` |
+| `symbolic_reversed` | `[n+1,n)` | A zero-trip loop for every natural $n$ |
+| `missing` | No input band | A decoder with no reads |
+
+[The service-port regression](../../../../compiler/test/service_ports.ml) checks
+current rejection of malformed requests. The former `ServicePortsAudit.lean` is
+no longer present; the frozen outputs are historical bug evidence, not a current
+local Lean certificate. **Do not regenerate them.**

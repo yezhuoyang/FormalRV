@@ -1,5 +1,10 @@
 # Cuccaro library and program specification
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `cuccaro.sysprog` contains 25 compiled gadget definitions. Its `spec program:` is
 immediately above the final `program[...]` body. That body is intentionally `skip`:
 the source, `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`, defines a library and has no

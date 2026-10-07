@@ -1,7 +1,75 @@
-# GE2021 readout: source binding, local proofs and VM admission
+# A complete small GE2021 readout instance
+
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+This guide connects a real distance-27 readout component to local proofs and
+independent resource execution. The saved witness visits **three data patches**;
+it is not the RSA-2048 Shor workload.
+
+[ReadoutVM](ReadoutVM.lean) packages the complete small-file resource certificate.
+It composes saved extraction, maintenance, surgery, decoder, ownership, and
+service proofs. Calls retain their interfaces, so the caller proof need not
+replay the 1,481,505-instruction physical trace.
+
+## Read the peak by hand
+
+Three resident patches contribute $3\cdot729=2187$ data qubits. The active phase
+keeps 55 surgery ancillas and reserves at most 629 private child qubits:
+
+$$Q_{\max}=2187+55+629=\mathbf{2871}.$$
+
+The private reservation is therefore 684 qubits. It is a concurrent physical
+bound, not the count of virtual ancilla names. Every one of the 243 nested
+extraction calls keeps its memory and service reservation until return.
+
+| Quantity at the saved witness | Bound / observation |
+|---|---:|
+| Physical and opaque reserved peak | 2871 qubits |
+| Physical completion | 107,127,345 ns |
+| Last call return | 116,787,945 ns |
+| Same-instruction routing-work lower bound | 85,536,000 ns |
+
+The last gate can finish before the call returns: its declared resource
+reservation remains active. Lower bounds concern independently admitted schedules
+of the same work; they do not establish an optimal schedule.
+
+## Follow the proof and rerun it
+
+| Evidence | What it connects |
+|---|---|
+| [Input](Input.lean) | Parsed source, witness, machine, and written bounds |
+| [ExtractionContract](ExtractionContract.lean) | Actual extraction calls and saved helper proof |
+| [ReadoutReservedPeak](ReadoutReservedPeak.lean) | Exact 2871-qubit reserved peak |
+| [ReadoutVM](ReadoutVM.lean) | Physical execution, source ownership, services, returns, and lower-bound bridge |
+| [CONTRACT.md](CONTRACT.md) | Detailed public boundary and unresolved declarations |
+
+From the repository root; the full component audit is a substantial run:
+
+```powershell
+python -X utf8 scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021Readout/vm_boundary_proofs.json --inputs-json FormalRV/Examples/GE2021Readout/inputs.json --jobs 2
+python -X utf8 FormalRV/Examples/GE2021Readout/audit_vm_boundary.py
+```
+
+The saved [VM_BOUNDARY_AUDIT.json](VM_BOUNDARY_AUDIT.json) records input hashes and
+positive/negative controls. It must be rerun after inputs change. A quicker
+illustrative control, [OpenRoundControl](OpenRoundControl.lean), has two 40 ns calls
+and a 17 ns decoder: **2 qubits / 97 ns**, with a separate **1 qubit / 17 ns** lower
+bound.
+
+The listing still needs checked public `resource_interface` declarations. The
+full paper also needs its full workload, arithmetic, factories, and composition;
+see [the GE2021 audit](../../Audit/GidneyEkera2021/README.md). Resource admission
+does not establish noisy decoder correctness or logical algorithm semantics.
+
+<details>
+<summary>Earlier component derivations and checkpoint history</summary>
+
+These notes retain the local hand calculations and composition milestones.
+Earlier “still open” statements and recorded build/test totals refer to their
+checkpoint, not the current certificate summary above.
 
 The generator copies the complete `readout` body, scalar formals and totals from
-`Audit/SystemPaperInputs/GE2021/program.qec`, specializing only the enclosing family extents.
+`Audit/Resource/PaperInputs/GE2021/program.qec`, specializing only the enclosing family extents.
 The actual distance-27 code and the fixed component machine are retained.
 
 The default witness runs three readouts: `bits=1, gSep=1, pieceLen=1, pBase=0, wBase=0,
@@ -794,3 +862,5 @@ The full GE2021 Shor program additionally needs its full parameter witness, arit
 factory contracts; the three-position caller geometry is currently this small witness.
 This small witness is not the RSA-2048 workload. Complete paper resource theorems remain
 0/3; this readout certificate is not counted as a paper theorem.
+
+</details>

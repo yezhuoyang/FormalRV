@@ -1,16 +1,13 @@
-# Gidney2025: Arithmetic/Modular
+# Gidney2025 · Modular arithmetic and comparison
 
-<!-- gidney-addback-mixed-20260926 -->
-September 26: the checked add-back extension handles mixed readout labels,
-reusing shared polarization, mixture and label-admission proofs. The actual
-lookup/subtraction/readout/add-back sequence is composed, including both record sums.
-Enclosing parent input admission and the whole reverse-step assertion remain open.
-Validation: aggregate build, source bindings and fresh census passed. No new whole specification is counted.
-<!-- /gidney-addback-mixed-20260926 -->
+[Paper audit](../../../README.md) · [semantic guide](../../README.md)
 
-[Back to semantic index](../../README.md)
+Connect subtraction, borrow flags, conditional add-back and comparison to coherent source assertions. Record branches and retained spectator state are part of the contract.
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+**Example.** Modulo 7, 2−5 first borrows; adding 7 back gives 4. Clearing the borrow without leaving an input-dependent phase is a separate quantum obligation.
+
+<details>
+<summary>Proof modules (46)</summary>
 
 - [HoareCompareCoherent](HoareCompareCoherent.lean)
 - [HoareCompareCoherentUse](HoareCompareCoherentUse.lean)
@@ -49,8 +46,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareModAddBackSourceConditional](HoareModAddBackSourceConditional.lean)
 - [HoareModAddBackSourceConsume](HoareModAddBackSourceConsume.lean)
 - [HoareModAddBackSourceData](HoareModAddBackSourceData.lean)
-- [HoareModAddBackSourceSemantic](HoareModAddBackSourceSemantic.lean): full input
-  scope for the repaired parsed add-back assertion, reusing the existing Hoare chain.
+- [HoareModAddBackSourceSemantic](HoareModAddBackSourceSemantic.lean)
 - [HoareModAddBackWriter](HoareModAddBackWriter.lean)
 - [HoareModAddSub](HoareModAddSub.lean)
 - [HoareModAddSubActionConsume](HoareModAddSubActionConsume.lean)
@@ -59,3 +55,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareModAddSubPlacement](HoareModAddSubPlacement.lean)
 - [HoareModularArithmeticFrame](HoareModularArithmeticFrame.lean)
 - [ModAddBackRow](ModAddBackRow.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

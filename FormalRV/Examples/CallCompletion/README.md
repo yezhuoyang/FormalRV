@@ -1,5 +1,10 @@
 # Source call completion
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The runtime budget must cover the source program's call returns, even if its last physical
 instruction finished earlier or it has no physical instructions. These examples isolate that rule.
 Every file declares a machine, factory assumptions, complete gadget service profiles, and a program
@@ -49,3 +54,15 @@ python -m ftq_vm.audit --suite CallCompletion --lean --report compiler/_scratch/
 These are bounds on the **concrete source schedule**, not lower bounds over alternative schedules.
 The source checker does not optimize scheduling or prove quantum semantics, noise correction,
 compositional qubit ownership, or idle-maintenance correctness.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallCompletion.Proofs
+python -m unittest ftq_vm.test_call_completion
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

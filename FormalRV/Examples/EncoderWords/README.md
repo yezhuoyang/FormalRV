@@ -1,5 +1,34 @@
 # Code-directed encoder certificates
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+Push each requested signed Pauli observable backwards through the encoder word. If $U^\dagger P U$ is a positive I/Z word, then $P(U|0\rangle)=U|0\rangle$. [Certificates](Certificates.lean) derives the exported codes’ stabilizers and logical observables without evaluating a statevector. This is a local gate-word claim, not a scheduled system certificate.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `PhysicalCertificates.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Certificates.lean](Certificates.lean), [Steane.lean](Steane.lean), [Surface3.lean](Surface3.lean), [Surface5.lean](Surface5.lean), [TwoLogical.lean](TwoLogical.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check a current certificate
+
+From the repository root:
+
+```sh
+lake build FormalRV.Examples.EncoderWords.Certificates
+```
+
+This checks the selected component; it is not a whole-paper theorem.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 These files are generated from the actual `Css_prep.y_plus` words and their code
 declarations. Each `accepted` theorem runs the Lean backwards checker in the kernel.
 `Certificates.lean` applies the general soundness theorem to obtain a normalized
@@ -51,7 +80,7 @@ dune exec --build-dir _build_allocation_extents test/css_prep_validation.exe -- 
 From the repository root, set `LEAN_NUM_THREADS=2`, then run:
 
 ```text
-lake build FormalRV.Examples.EncoderWords.PhysicalCertificates FormalRV.Examples.EncoderPhase.Strict
+lake build  FormalRV.Examples.EncoderPhase.Strict
 python scripts/vm_audits/audit_encoder_words.py FormalRV/Examples/EncoderWords/QUANTUM_AUDIT.json
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
@@ -73,3 +102,5 @@ The real `EncoderPhase` segments pass it under all four machine profiles. Export
 correspondence for arbitrary source programs, automatic source-segment identification,
 maintenance-channel composition and universal compiler SSA generation remain separate
 obligations. These local certificates do not discharge those universal obligations.
+
+</details>

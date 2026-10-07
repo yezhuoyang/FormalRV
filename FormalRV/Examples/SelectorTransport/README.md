@@ -1,5 +1,10 @@
 # Source-linked selector transport
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The actual QEC body, its rendered text and its SysProg output are exported together by
 `compiler/test/selector_bands.ml`. It invokes the production `Rules2.compile` with the complete
 machine input from `GuardedInstrument/branching.sysprog` and an explicit program resource spec.
@@ -65,3 +70,15 @@ transport defect, not universal QEC→SysProg quantum correctness or compiler SS
 
 Validation at this checkpoint: 14 clean-gated Lean results, the complete OCaml test suite,
 2,048 endpoint cases, 1,500 independent quantum/record configurations, and all 294 VM tests pass.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.SelectorTransport.Proofs
+python -m unittest ftq_vm.test_selector_transport
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

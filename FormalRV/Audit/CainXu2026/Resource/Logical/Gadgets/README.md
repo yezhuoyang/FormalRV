@@ -2,7 +2,9 @@
 
 [Back to resource index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These modules count the source program compositionally: leaf costs combine through calls, branches and loops.
+
+**Example:** `k` sequential calls with a bound of `c` logical operations each contribute at most `k*c`. This count alone determines neither physical qubits nor elapsed time.
 
 - [Bindings](Bindings.lean)
 - [Composites](Composites.lean)

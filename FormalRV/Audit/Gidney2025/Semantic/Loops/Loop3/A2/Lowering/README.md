@@ -1,8 +1,13 @@
-# Gidney2025: Loops/Loop3/A2/Lowering
+# Gidney2025 · Loop3: lowering
 
-[Back to semantic index](../../../../README.md)
+[Paper audit](../../../../../README.md) · [semantic guide](../../../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Identify the parsed candidate statements with the commands on which the proof runs. This folder concerns the table-driven modular residue computation. Here “A2” names the third-step repair candidate; it is not the paper’s Assumption 2. Candidate proofs and installed-source proofs have distinct scopes.
+
+**Example.** A proof about an eleven-statement candidate applies to the installed source only after their bodies and placements have been connected.
+
+<details>
+<summary>Proof modules (23)</summary>
 
 - [HoareLoop3A2Channel](HoareLoop3A2Channel.lean)
 - [HoareLoop3A2ClosedCells](HoareLoop3A2ClosedCells.lean)
@@ -27,3 +32,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareLoop3A2Syntax](HoareLoop3A2Syntax.lean)
 - [HoareLoop3A2ValueBridge](HoareLoop3A2ValueBridge.lean)
 - [HoareLoop3A2VentLowering](HoareLoop3A2VentLowering.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

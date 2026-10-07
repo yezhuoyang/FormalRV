@@ -1,13 +1,18 @@
 # Whole-program frame traversal
 
-`Compile/SystemTraversal.lean` lifts a local instruction transformation through the existing
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+[SystemTraversal.lean](../../Compile/System/Protocol/SystemTraversal.lean) lifts a local instruction transformation through the existing
 `Materialize` implementation. It covers every system syntax branch, including loops and nested
 calls with lexical argument scopes, active-call stacks, fuel, and declaration validation.
 The result is an equality of executable `Option` results, so failed expansion remains failure.
 Guards remain refused by resource materialization; this theorem does not admit guarded resources.
 
 The local transformation must preserve expression closure and commute with instruction
-instantiation. `Compile/FrameTraversal.lean` discharges both obligations for an outer frame
+instantiation. [FrameTraversal.lean](../../Compile/System/Physical/FrameTraversal.lean) discharges both obligations for an outer frame
 resolved in the caller before entering nested scopes. It preserves inclusive ranges, Pauli
 annotations, allocation/release/workspace/consumption identities and classical bands. Declared
 address extents are shifted with their registers; a generic theorem transports bounds for all
@@ -46,7 +51,7 @@ It also checks that guards and exhausted fuel remain refused.
 
 ## Lower and upper bounds
 
-`Compile/FrameTraversalBounds.lean` reuses `ProgramResourceBounds` to preserve mandatory work
+[FrameTraversalBounds.lean](../../Compile/System/Physical/FrameTraversalBounds.lean) reuses `ProgramResourceBounds` to preserve mandatory work
 on every service axis. Its lower-bound theorem quantifies over independently certified candidate
 schedules of the relocated instructions, without assuming the original timestamps.
 
@@ -66,7 +71,7 @@ Quantum channel correctness and runtime guard service accounting require their o
 
 Reproduce from the repository root:
 
-```
+```sh
 lake build FormalRV.Examples.FrameTraversal.Inputs
 lake env lean --run scripts/emitters/export_frame_traversal.lean
 lake build FormalRV.Examples.FrameTraversal.Bounds
@@ -76,3 +81,15 @@ python scripts/vm_audits/audit_frame_traversal.py FormalRV/Examples/FrameTravers
 
 The final VM suite passes 321 tests. Build and audit logs are under
 `compiler/_scratch/resource-review/frame-traversal-*`.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.FrameTraversal.Resources
+python -m unittest ftq_vm.test_frame_traversal
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

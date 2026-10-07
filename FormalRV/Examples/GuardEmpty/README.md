@@ -1,5 +1,35 @@
 # Symbolic empty guard selectors
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+The predicate `(xor c[0:n]) AND c[1]` is false at `n=0`. Omitting an empty transfer must preserve that empty predicate group. The current [certificate](Certificate.lean) links optional reads and explicit path certificates; the retired branch certificate is not current evidence.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `BranchCertificate.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Certificate.lean](Certificate.lean), [n_source.lean](n_source.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GuardEmpty.Certificate
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 `compiler/test/guard_empty_scope.ml` exports the actual R2 lowering of the QEC helper
 `Guard [c[0,n), c[1,2)] (Decode c[2,3))`. The accompanying `*_source.lean` files serialize
 that exact source AST. The three measurements and initial decoder are a manually built
@@ -50,3 +80,5 @@ proof gates and four canonical resource certificate bundles. The full isolated O
 regression suite and all 494 VM tests pass. The final additional completion-order
 mutation also passes the focused four-test VM run. No new proof uses admissions or
 nonstandard axioms.
+
+</details>

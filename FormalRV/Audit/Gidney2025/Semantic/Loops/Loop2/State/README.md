@@ -1,9 +1,18 @@
-# Gidney2025: Loops/Loop2/State
+# Gidney2025 · Loop2: state
 
-[Back to semantic index](../../../README.md)
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Define labels, retained state families and arithmetic invariants used by the loop proof. This folder concerns the modular compression of the discrete-log register.
+
+**Example.** The invariant records the current accumulator value together with clean temporary cells; the value alone is insufficient.
+
+<details>
+<summary>Proof modules (3)</summary>
 
 - [Loop2FoldState](Loop2FoldState.lean)
 - [Loop2LoopValue](Loop2LoopValue.lean)
 - [Loop2Value](Loop2Value.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

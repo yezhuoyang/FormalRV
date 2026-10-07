@@ -1,5 +1,10 @@
 # Decoder response preservation
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These small compiler scheduling fixtures expose a resource-valid schedule that worsens a
 syndrome response bound. All files contain an explicit machine and a program resource contract.
 There are no gadget calls in these fixtures, so no gadget contract is needed.
@@ -56,3 +61,15 @@ coverage of every live encoded block; a universal correctness proof connecting e
 lowering, reordering, and SSA to QEC semantics; and the three complete paper resource theorems.
 Response preservation alone does not bound gaps between successive syndrome extractions or
 establish any logical error-rate guarantee.
+
+## Check this example
+
+The local [Artifacts.lean](Artifacts.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.DecodeResponse.Artifacts
+python -m unittest ftq_vm.test_decode_response
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

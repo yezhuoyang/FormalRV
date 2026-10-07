@@ -1,5 +1,36 @@
 # Checked public calls and nested protocol loops
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+Two wrappers each execute a two-iteration protocol loop on disjoint frames. Their saved parallel schedule needs four qubits and 4000 ns; a single decoder serializes them to two qubits and 8000 ns. [Resources](Resources.lean) checks the reservations. [Arguments](Arguments.lean) is generated data; the former separate argument-proof file is absent.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `ArgumentsProof.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Arguments.lean](Arguments.lean), [Resources.lean](Resources.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.PublicCalls.Resources
+python -m unittest ftq_vm.test_public_calls
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 These are actual public-frame/declaration/scheduler outputs from physical gadget ASTs, not
 complete QEC compilation examples. The source of the three fixtures is the `--export-nested`
 mode of `compiler/test/public_frames.ml`. They extend `PublicFrames` with a wrapper containing
@@ -36,7 +67,7 @@ expected offsets. With a complete declaration table, each call must resolve uniq
 gate-level inspection may omit the table only for the two known extraction helpers, whose
 canonical three-argument signature is still checked.
 
-`Compile/PublicCall.lean` proves checked rebasing with shared normalized simultaneous substitution.
+[PublicCall.lean](../../Compile/Lowering/Calls/PublicCall.lean) proves checked rebasing with shared normalized simultaneous substitution.
 It preserves arity and formal uniqueness and establishes evaluation for arbitrary callee scalar
 expressions. The original argument and its frame offset are both evaluated in the caller.
 `Arguments.lean` is generated from four actual compiler input/output argument lists, including
@@ -56,15 +87,15 @@ they do not establish tight all-schedules lower bounds.
 
 From `compiler`, run:
 
-```
+```sh
 dune exec test/public_frames.exe -- --export-nested ../FormalRV/Examples/PublicCalls ../FormalRV/Examples/PhysicalRanges/fast.sysprog
 dune exec test/public_calls.exe -- --export ../FormalRV/Examples/PublicCalls
 ```
 
 From the repository root, run:
 
-```
-lake build FormalRV.Examples.PublicCalls.ArgumentsProof FormalRV.Examples.PublicCalls.Resources
+```sh
+lake build  FormalRV.Examples.PublicCalls.Resources
 python -m unittest ftq_vm.test_public_calls
 python scripts/vm_audits/audit_public_calls.py FormalRV/Examples/PublicCalls/VM_AUDIT.json
 ```
@@ -73,3 +104,5 @@ The compiler suite passed in the isolated `_build_public_frames` directory. Logs
 `compiler/_scratch/resource-review/public-calls-*` record the six failing baseline controls,
 passing fixed controls, Lean certificates, and the 318-test VM suite. No universal compiler
 correctness conclusion is inferred from those finite regressions.
+
+</details>

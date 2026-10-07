@@ -1,5 +1,36 @@
 # Guarded calls with fixed borrowed data ports
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+A call borrows every declared data port for its whole interval, including branches that never touch a port. Two callers cannot become disjoint merely because one branch skipped its operations. These handwritten fixtures isolate named-port ownership and resource reservations.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `Surface25CanonicalEpoch.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Assembly.lean](Assembly.lean), [Clock.lean](Clock.lean), [Epoch.lean](Epoch.lean), [EpochResources.lean](EpochResources.lean), [EpochSource.lean](EpochSource.lean), [Hierarchy.lean](Hierarchy.lean), [HierarchyChildren.lean](HierarchyChildren.lean), [HierarchyResources.lean](HierarchyResources.lean), [Interface.lean](Interface.lean), [Opaque.lean](Opaque.lean). See [the directory](./) for the remaining modules. File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GuardedNamedPorts.Resources
+python -m unittest ftq_vm.test_guarded_named_ports
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 These hand-authored SysProg inputs isolate a boundary rule: a gadget borrows every declared
 data port throughout its full call, including branches that never touch that port.
 They are system-level tests, not outputs certified against a QEC source.
@@ -259,3 +290,5 @@ and fixed actual arguments. They do not optimize a schedule or synthesize change
 families. Continuous idle/noise protection, general scalable symbolic scheduling, universal
 executable QEC/SSA compiler correctness, parser certification and the three full paper resource
 proofs remain open.
+
+</details>

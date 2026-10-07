@@ -1,5 +1,12 @@
 # GE2021 RSA-2048-width resource probe
 
+This is a readout-only experiment at RSA register width. The saved bound excludes the rest of Shor's algorithm and must not be quoted as full-paper time or space.
+
+[Current GE2021 findings](../../../../GidneyEkera2021/Resource/README.md) · [Input history](../README.md)
+
+<details>
+<summary>Recorded experiment and reproduction details</summary>
+
 This directory contains the **distance-27 readout component at the actual
 RSA-2048 register width**, not a complete Shor execution or a paper comparison.
 Reproduce with `python scripts/vm_audits/audit_resource_paper_scale.py`.
@@ -52,3 +59,5 @@ distance-25 hot plus yoked cold storage; Cain–Xu requires its declared LP/BB
 architecture (or an explicit realization of its rate-based parallel design).
 Neither matching code headers nor this scaled component establishes the full
 paper workload.
+
+</details>

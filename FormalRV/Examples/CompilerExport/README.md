@@ -1,5 +1,34 @@
 # Certificates for actual OCaml compiler output
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+These examples bind actual compiler source, target AST, and emitted text before checking their relationship. [ArtifactGapQuantum](ArtifactGapQuantum.lean), for example, checks a parameter-dependent branch with unused slots for every natural parameter. Generated AST definitions are proof inputs, not proofs by themselves.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `ExecutionExpansionControls.lean`, `QuantumCompilationControls.lean`. Those claims do not provide a current certificate.
+
+Current local source: [ActualGuardComposition.lean](ActualGuardComposition.lean), [AffineLoopRecords.lean](AffineLoopRecords.lean), [AffineLoopRecordsFixture.lean](AffineLoopRecordsFixture.lean), [AllFixtures.lean](AllFixtures.lean), [AllocationBoundsPlanFixture.lean](AllocationBoundsPlanFixture.lean), [ArtifactCallConstruction.lean](ArtifactCallConstruction.lean), [ArtifactControlRead.lean](ArtifactControlRead.lean), [ArtifactControls.lean](ArtifactControls.lean), [ArtifactFixtures.lean](ArtifactFixtures.lean), [ArtifactGapQuantum.lean](ArtifactGapQuantum.lean). See [the directory](./) for the remaining modules. File presence is an inventory check, not a fresh proof build.
+
+## Check a current certificate
+
+From the repository root:
+
+```sh
+lake build FormalRV.Examples.CompilerExport.ArtifactGapQuantum
+```
+
+This checks the selected component; it is not a whole-paper theorem.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 The seventh raw artifact pair is `checked_general_code.qppm`: it declares the non-CSS
 five-qubit code, measures its logical Z and conditionally applies logical X. Its proof chain is:
 
@@ -218,7 +247,6 @@ dune runtest
 dune exec test/lean_export_tests.exe -- --aggregate-only ../FormalRV/Examples/CompilerExport
 cd ..
 lake build FormalRV.Examples.CompilerExport.AllFixtures
-lake build FormalRV.Examples.CompilerExport.ExecutionExpansionControls FormalRV.Examples.CompilerExport.QuantumCompilationControls
 ```
 
 The generator writes only `AllFixtures.lean` and `manifest.tsv` in aggregate mode. The manifest
@@ -287,3 +315,5 @@ and a retained consumer loop: its generated selector agrees with OCaml for all a
 parameters, with independent whole-file replay checks at n=0,1,2,3. Guarded conflicting writers
 remain refused, and guarded disjoint rows can be skipped. General loop/call dispatch, lexical
 scope generation, remaining selector coverage and whole-file correctness remain open.
+
+</details>

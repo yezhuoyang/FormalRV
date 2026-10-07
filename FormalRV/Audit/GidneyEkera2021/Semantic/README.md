@@ -1,57 +1,60 @@
-# GidneyEkera2021: semantic review
+# Gidney–Ekerå: what the program means
 
-[Audit index](../../README.md) · [Program files](..) · [Resource proofs](../Resource/README.md)
+[Paper guide](../README.md) · [Resource findings](../Resource/README.md)
 
-Proofs are grouped by the program operation they justify: arithmetic, lookup, preparation, readout, loops and whole-program composition. `Bindings` connects proofs to parsed source; `Validation` contains regression and counterexample checks.
+The semantic audit proves contracts of the **parsed source** and transports them to its logical-measurement artifact. The physical schedule and its resource verdict have a separate evidence chain.
 
-`Reports` preserves earlier gap maps and handoff notes. They are historical records, not current resource certificates. Existing theorem namespaces are retained for compatibility; use the file paths below when importing modules.
+## Read the proof as Hoare logic
 
-## Proof categories
+A caller uses a callee's contract and preserves the surrounding state:
 
-| Folder | Lean files |
-|---|---:|
-| [Arithmetic/Adders](Arithmetic/Adders/README.md) | 2 |
-| [Arithmetic/Contracts](Arithmetic/Contracts/README.md) | 5 |
-| [Arithmetic/Multiplication](Arithmetic/Multiplication/README.md) | 1 |
-| [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md) | 9 |
-| [Arithmetic/Runway](Arithmetic/Runway/README.md) | 1 |
-| [Arithmetic/Swap](Arithmetic/Swap/README.md) | 1 |
-| [Bindings](Bindings/README.md) | 3 |
-| [Compilation](Compilation/README.md) | 5 |
-| [Composition](Composition/README.md) | 1 |
-| [Contracts](Contracts/README.md) | 3 |
-| [FullState/Core](FullState/Core/README.md) | 5 |
-| [FullState/Arithmetic](FullState/Arithmetic/README.md) | 13 |
-| [FullState/Preparation](FullState/Preparation/README.md) | 3 |
-| [FullState/Lookup](FullState/Lookup/README.md) | 32 |
-| [FullState/ModExp](FullState/ModExp/README.md) | 20 |
-| [FullState/Readout](FullState/Readout/README.md) | 10 |
-| [FullState/Top](FullState/Top/README.md) | 20 |
-| [Lookup](Lookup/README.md) | 14 |
-| [ModExp](ModExp/README.md) | 21 |
-| [Preparation](Preparation/README.md) | 9 |
-| [Readout/Fourier](Readout/Fourier/README.md) | 9 |
-| [Readout/Outcomes](Readout/Outcomes/README.md) | 9 |
-| [Validation](Validation/README.md) | 6 |
-| [Validation/ZeroTable](Validation/ZeroTable/README.md) | 4 |
-| [Compilation/Admission](Compilation/Admission/README.md) | 6 |
-| [FullState/Runway](FullState/Runway/README.md) | 31 |
+$$
+\frac{\{P\}\ \mathrm{lookup}\ \{R\}
+\quad \{R\}\ \mathrm{add}\ \{S\}
+\quad \{S\}\ \mathrm{unlookup}\ \{Q\}}
+{\{P\}\ \mathrm{lookup;add;unlookup}\ \{Q\}}.
+$$
 
-## Reports
+For example, the lookup provides a table word, addition uses that word, and measured unlookup removes it while correcting the address phase. Register separation, clean workspace and table identities are explicit hypotheses.
 
-- [Ekerå's offset reduction and the recoverable success row, September 28](Reports/GE2021_EKERA_A2_SWITCH_2026_09_28.md)
-- [Logical proof assignment, September 24](Reports/AGENT_PROMPT_2026_09_24.md)
-- [Assertion inventory, September 24](Reports/GE2021_ASSERTION_INVENTORY_2026_09_24.md)
-- [Record origins at the declaration context, September 24](Reports/GE2021_RECORD_ORIGIN_2026_09_24.md)
-- [Semantic handoff, September 24](Reports/GE2021_SEMANTIC_HANDOFF_2026_09_24.md)
-- [CANONICAL_OBJECTS](Reports/CANONICAL_OBJECTS.md)
-- [GE2021_CLOSE_PLAN](Reports/GE2021_CLOSE_PLAN.md)
-- [GE2021_FAITHFULNESS_GAP_MAP](Reports/GE2021_FAITHFULNESS_GAP_MAP.md)
-- [PreviousOverview](Reports/PreviousOverview.md)
-- [SESSION_HANDOFF_2026-07-22](Reports/SESSION_HANDOFF_2026-07-22.md)
+[Full-state composition](FullState/Top/README.md) connects these local rows to the actual program.
+[Compilation](Compilation/README.md) then connects the source to its QPPM artifact and propagates synthesis and located-noise error.
 
-## Proof-specific inputs
+The current logical success statement has the form
 
-These inputs support individual contracts; the canonical full program remains at the paper root.
+$$
+P(\mathrm{recoverable})\ge1-\mathrm{ehTail}-2^{-B}-E
+ -(p_LN_L+p_TN_T+p_IN_I).
+$$
 
-- [GE2021.readout_resource.prog](Inputs/GE2021.readout_resource.prog)
+A certified [parameter witness](Validation/README.md) makes the exact reference part at least 0.99. Physical error rates, synthesis budgets and the identity of the resource-execution point must still be supplied; this is not an unconditional 99% hardware result.
+
+## Find a proof by subject
+
+- [Arithmetic/Adders](Arithmetic/Adders/README.md)
+- [Arithmetic/Contracts](Arithmetic/Contracts/README.md)
+- [Arithmetic/Multiplication](Arithmetic/Multiplication/README.md)
+- [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md)
+- [Arithmetic/Runway](Arithmetic/Runway/README.md)
+- [Arithmetic/Swap](Arithmetic/Swap/README.md)
+- [Bindings](Bindings/README.md)
+- [Compilation](Compilation/README.md)
+- [Composition](Composition/README.md)
+- [Contracts](Contracts/README.md)
+- [FullState/Core](FullState/Core/README.md)
+- [FullState/Arithmetic](FullState/Arithmetic/README.md)
+- [FullState/Preparation](FullState/Preparation/README.md)
+- [FullState/Lookup](FullState/Lookup/README.md)
+- [FullState/ModExp](FullState/ModExp/README.md)
+- [FullState/Readout](FullState/Readout/README.md)
+- [FullState/Top](FullState/Top/README.md)
+- [Lookup](Lookup/README.md)
+- [ModExp](ModExp/README.md)
+- [Preparation](Preparation/README.md)
+- [Readout/Fourier](Readout/Fourier/README.md)
+- [Readout/Outcomes](Readout/Outcomes/README.md)
+- [Validation](Validation/README.md)
+- [Validation/ZeroTable](Validation/ZeroTable/README.md)
+- [FullState/Runway](FullState/Runway/README.md)
+
+Use `python scripts/build/build_hoare.py --list --target FormalRV.Targets.GidneyEkera2021` from the repository root to list the source-binding modules selected for refresh. Run `lake build FormalRV.Targets.GidneyEkera2021` to build that paper's proof target. A README index lists proof locations, not a claim that every theorem was rebuilt during this documentation revision. The [reports](Reports) preserve older gap maps; current theorem statements and source bindings govern their scope.

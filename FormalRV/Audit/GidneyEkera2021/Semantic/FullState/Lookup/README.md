@@ -2,7 +2,7 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These full-state rows compose lookup, measured phase correction and cleanup. They preserve the address superposition and its correlations with other registers.
 
 Masked phases, power products and releases, the unlookup phase-up and unlookup (with their fair-record outcomes), the unary QROM and the two lookup-adds; `LoadedWordsRw` to `LoadedCall2Rw` prove `gLaRwAtLoaded` reading its multiplicand window from the folded register. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
 

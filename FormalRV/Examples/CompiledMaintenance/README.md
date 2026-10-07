@@ -1,5 +1,10 @@
 # Compiled maintenance and parameter scope
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These fixtures check the R2 maintenance implementation against the independent VM and the
 canonical Lean resource/protocol framework. The compiler emits actual stabilizer circuits;
 there are no executable `idle_extract` instructions.
@@ -119,7 +124,7 @@ The overall formalization goal remains incomplete.
 
 ## Independent primitive-word bridge (2026-09-12)
 
-`Compile/MaintenancePrimitives.lean` connects the existing independently addressed X/Y/Z and
+[MaintenancePrimitives.lean](../../Compile/Extraction/MaintenancePrimitives.lean) connects the existing independently addressed X/Y/Z and
 signed-phase matrix reader to `MaintenanceQuantum.run`. Its equality holds for arbitrary input
 matrices and every outcome list, including failure on a wrong outcome count. The generic monadic
 fold retains check order and multiplicity; the source recognizer and primitive reader must both
@@ -145,3 +150,15 @@ This closes the ordered primitive-word composition link for these maintenance ci
 the existing virtual primitive and preparation/readout contracts. A full physical-wire allocation,
 reset/readout implementation bridge, continuous-protection insertion policy and universal
 QEC/SSA compiler correctness are still separate obligations. No noisy decoder guarantee follows.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CompiledMaintenance.Proofs
+python -m unittest ftq_vm.test_compiled_maintenance
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -1,28 +1,114 @@
-# GidneyEkera2021: resource review
+# Gidney–Ekerå: resource findings
 
-[Audit index](../../README.md) · [Program files](..) · [Semantic proofs](../Semantic/README.md)
+[Paper guide](../README.md) · [Semantic proofs](../Semantic/README.md) · [Detailed evidence](Reports/GAP_AND_SENSITIVITY_2026_10_02.md)
 
-`Logical` contains source-level operation counts and logical resource contracts. `System` contains physical-machine resource obligations. Logical counts alone do not establish a full physical-qubit or execution-time bound.
+**The gate count agrees closely; the runtime is the unresolved question.** The recorded source has 2.715 billion Toffolis versus the paper's 2.698 billion. The recorded scheduled candidate takes 16.30 days per attempt versus the paper model's 5.05 hours. The title's eight hours includes retries; these are different quantities.
 
-Machine inputs and independent OCaml VM reports are in the [shared paper-input catalog](../../Resource/PaperInputs/README.md). See its [current status](../../Resource/PaperInputs/OCAML_RESOURCE_STATUS.md) for the distinction between admitted components and unfinished full workloads.
+## Status and interpretation
 
-- [Full distance-27 QEC input and limitations](../../Resource/PaperInputs/GE2021/README.md)
-- [RSA-width readout component](../../Resource/PaperInputs/GE2021/ResourceScale/README.md)
-- [Dense-data capacity rejection](../../Resource/PaperInputs/GE2021/FullDataCapacity/README.md)
-- [Current execution-input conflicts and full SysProg initial-data rejection](../../Resource/PaperInputs/GE2021/ExecutionReadiness/README.md)
-- [Hash-bound execution-input audit](Reports/EXECUTION_INPUT_AUDIT.json), reproduced by [the input checker](Tools/check_execution_inputs.py)
-- [Staged sequential-workspace repair and executable checks](Reports/WORKSPACE_REUSE.md)
-- [Staged exponent-boundary repair and executable checks](Reports/EXPONENT_BOUNDARIES.md)
-- [Complete physical candidate: padded runways, recycled exponents and explicit rotations](Reports/FULL_GE2021.md)
-- [Fresh-agent handoff, active build and remaining work](Reports/GE2021_HANDOFF_2026_09_24.md)
-- [Runtime gap after scheduling: what is ours, the model's and the paper's (updated 2026-09-30)](Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md)
-- [Gaps against the paper and their sensitivity to the machine spec (2026-10-02)](Reports/GAP_AND_SENSITIVITY_2026_10_02.md)
+The [gap report](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#1-summary), updated through 2026-10-07, records an independent VM bound of **1,408,696,391,683,647 ns** and peak **16,096,437 physical qubits** on a 22,325,184-qubit board. This used `FORMALRV_VM_ACTUAL_SERVICES=1`: the VM checked actual service demand. Default contract charging refused the recorded listing.
 
-## Proof categories
+The same report marks this admission **provisional** because record-causality defects remained under investigation. Later VM fixes do not retrospectively revalidate every saved run. Use the [current VM scope](../../../../ftq_vm/README.md) and rerun the exact input before issuing a new verdict. No Lean theorem establishes this listing's timing.
 
-| Folder | Lean files |
-|---|---:|
-| [Logical/Gadgets](Logical/Gadgets/README.md) | 7 |
-| [Logical/Readout](Logical/Readout/README.md) | 1 |
-| [Logical/Summary](Logical/Summary/README.md) | 1 |
-| [Logical/Runway](Logical/Runway/README.md) | 9 |
+The roughly 78× runtime ratio is not a demonstrated paper error. Compiler overhead, chosen machine parameters and unconstructed paper scheduling premises all contribute.
+
+## A concrete optimization example
+
+A lookup writes many output bits. The compiler originally staggered independent work unnecessarily. `adaptive-pitch` removed 0.917 s per lookup-addition; `independent-trips` overlapped two disjoint adder pieces and removed 0.381 s. Together with smaller changes, the recorded program fell from 23.94 to 16.30 days. This is why the audit tracks both paper gaps and our own limitations.
+
+## All identified gaps
+
+The IDs below follow [the detailed ledger](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#4-gap-map). **Paper** means an unstated, inconsistent or omitted premise; **ours** means a source/compiler/model choice; **open** means attribution is not settled. The table summarizes the report's dated candidate; it does not claim every item remains unchanged in today's compiler.
+
+### Time
+
+| ID | Gap and reason | Attribution |
+|---|---|---|
+| T1 | Lookup uses half-distance cycles through double-access hallways, without a circuit establishing two concurrent merges on one row. | Paper |
+| T2 | Unary-iteration nodes need computation, measurement and uncomputation; their complete reaction schedule is absent. Our recursive lowering also prevents overlap with children. | Paper + ours |
+| T3 | Copying one selected table word into up to 2,048 targets has no separate timing term. Our multi-target implementation has real preparation, merge and decode work. | Paper + model |
+| T4 | One reaction time per adder Toffoli assumes timely AutoCCZ supply and effectively free surrounding Cliffords. | Paper premise + compiler |
+| T5 | A constant reaction time gives no decoder count, input bandwidth or queueing bound. | Paper; our service sizes are assumptions |
+| T6 | Routing is allocated board area, but lacks a time/bandwidth term. Our member extraction can be routing-bound. | Paper + model |
+| T7 | Moving between lookup and addition layouts is folded into “approximately 1 millisecond”; neither estimator nor our logical layout constructs the row moves. | Paper + ours |
+| T8 | Measurement-based unlookup lacks a complete schedule and classical phase-fixup latency. Our parity-grid/power-product implementation is more expensive. | Paper + ours |
+| T9 | Factory supply has only 3.6% nominal margin, with no explicit buffer/rejection schedule. | Paper |
+| T10 | The paper omits QFT rotation cost. Our coherent readout also differs from its much smaller classically controlled construction. | Paper + source |
+| T11 | Coset/runway preparation is called negligible; our explicit construction costs time and gates. | Paper + source |
+| T12 | A global ceiling in the estimator gives 505,965 lookup-additions; explicit nested integer loops give 506,616. | Paper arithmetic convention |
+| T13 | Our routed extraction round lasts 1,175 ns rather than the paper's 1,000 ns. | Machine/lowering choice |
+| T14 | Route latency, service bandwidths, decoder count and frame-update cost are supplied by us, not recovered from the paper. | Machine assumptions |
+| T15 | Independent fanout work was unnecessarily staggered. Removed in the recorded candidate by `adaptive-pitch`. | Compiler; fixed for that candidate |
+| T16 | Requesting magic states inside the consuming step exposes factory latency on the critical path. | Compiler |
+| T17 | A recursive node cannot overlap its children in the recorded lowering. | Compiler |
+| T18 | Worst-case guards and maximum loop trips reserve work that a concrete execution may not use. | Conservative compiler bounds |
+| T19 | Independent runway pieces were serialized. Removed where capacity permits by `independent-trips`. | Compiler; fixed for that candidate |
+| T20 | Frame updates over lookup targets remain serial in the recorded listing. | Compiler |
+
+### Space
+
+| ID | Gap and reason | Attribution |
+|---|---|---|
+| Q1 | The rounded 20 M estimate, 19.25 M script result and 22.3 M section-2 board use different layouts; routing rows differ between text and script. | Paper, partly disclosed |
+| Q2 | The bounding-box layout does not place exponent qubits or T factories. | Paper |
+| Q3 | The compact logical-qubit formula undercounts the paper's own padding. | Paper |
+| Q4 | Our full exponent register is retained; the paper recycles a much smaller register. | Source |
+| Q5 | Compiler qubit contracts were loose placeholders. The report's later VM run supplies the 16.10 M peak; the older “unknown” table entry is superseded. | Verification boundary |
+| Q6 | Factories available and factories concurrently used are different. Extra supply does not speed a schedule that cannot consume it. | Compiler utilization |
+
+### Error and success
+
+| ID | Gap and reason | Attribution |
+|---|---|---|
+| E1 | Applying the paper's idle-error law to a 16.30-day attempt gives about 12–13 expected failures at distance 27. Increasing distance requires recompiling. | Paper law applied to our slower schedule |
+| E2 | The paper's chosen distance has little slack when cycle or reaction time worsens; this limitation is disclosed. | Paper sensitivity |
+| E3 | The paper imports a >99% recovery premise. Our recoverability theorem is conditional and the printed-artifact result is not numerically instantiated at the resource inputs. | Proof/input alignment |
+| E4 | Text and script use different Ekerå–Håstad instance conventions. Our offset-reduction proof resolves the corresponding source obligation. | Paper convention; source repair |
+| E5 | Text and script use different approximation-error formulas and numerical budgets. | Paper |
+| E6 | Distillation-error figures differ between text and estimator at the stated distances. | Paper |
+| E7 | The report's old exponential printed-noise criticism is superseded: current [printed-spec proof](../Semantic/Compilation/PrintedSpec.lean) uses the located linear term below. Tying its counts/rates to a full physical run remains necessary. | Updated proof boundary |
+| E8 | The resource execution inputs and certified semantic witness have different bases, layouts and recovery parameters. | Our input alignment |
+| E9 | The recorded resource bound is per attempt; it includes no retry distribution. | Our model |
+
+For current logical artifacts, the proved probability bound has the form
+
+$$
+P(\mathrm{recoverable})\ge 1-\mathrm{ehTail}-2^{-B}-E-L,
+\qquad L=p_LN_L+p_TN_T+p_IN_I.
+$$
+
+Here $E$ is synthesis error, and $L$ depends on hypothesized located error rates and counts. It does not by itself give a physical success probability at the resource point.
+
+### Checking and machine boundaries
+
+| ID | Remaining obligation and why it matters |
+|---|---|
+| U1 | Replay mode and exact VM version matter. Default contract mode and actual-services mode are not interchangeable; a compiler-checked sweep point is not VM-admitted. |
+| U2 | The recorded candidate has mostly placeholder gadget budgets. Tight generated contracts and a default-mode replay are separate deliverables. |
+| U3 | Routing within one patch versus between patches changes the timing. The report's 13.60-day local-round variant is compiler-checked only. |
+| U4 | Background maintenance is a reservation rather than an explicit syndrome schedule. It must be included when checking every capacity. |
+| U5 | Flat routing omits distance and congestion. |
+| U6 | Factory requests succeed deterministically in the model; stochastic failures and retries are absent. |
+| U7 | The physical timing chain is not linked end to end by Lean, and historical working-tree changes affect reproduction. |
+| U8 | Older printed QPPM resource summaries are not exact Toffoli counts; use the source-bound count with its stated scope. |
+
+The report also derives [necessary service rates](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#64-what-the-papers-own-design-demands-from-the-system), a [finite-syndrome-bandwidth floor](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#65-a-sound-floor-what-a-finite-syndrome-link-does-to-the-papers-own-estimate) and [classical-memory requirements](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#66-classical-memory). These analyses have their own assumptions; they do not rely on claiming our schedule is optimal.
+
+## Reproduce and inspect
+
+[Saved machine, contracts and execution inputs](Inputs/RuntimeGap) · [VM admission record](Reports/VM_ADMISSION_RESULTS_2026_10_05.md) · [Exact historical recipe](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing)
+
+From the repository root, after building the compiler:
+
+```powershell
+python scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
+```
+
+This generates a new candidate with current options. It can take substantial time and memory and does not establish VM admission. The historical recipe depends on its recorded compiler snapshot; current code is not promised to produce the same bytes.
+
+| Supporting material | Scope |
+|---|---|
+| [Logical gadget counts](Logical/Gadgets/README.md), [runways](Logical/Runway/README.md), [readout](Logical/Readout/README.md), [summary](Logical/Summary/README.md) | Source-bound proof indexes |
+| [Earlier input catalog](../../Resource/PaperInputs/GE2021/README.md) | Component tests and earlier compilation barriers |
+| [Workspace reuse](Reports/WORKSPACE_REUSE.md), [exponent boundaries](Reports/EXPONENT_BOUNDARIES.md) | Historical repairs and their evidence |
+| [Faithfulness ledger](Reports/FAITHFULNESS_LEDGER.md) | Detailed reconstruction choices |

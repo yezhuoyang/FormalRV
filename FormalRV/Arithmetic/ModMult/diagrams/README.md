@@ -1,5 +1,7 @@
 # ModMult — circuit diagrams
 
+The pictures explain circuit composition; the [parent guide](../README.md) links the arithmetic theorem and its preconditions. For a concrete check, 7 × 2 mod 15 = 14, with 13 as the inverse used for cleanup.
+
 ## Overview: `x ↦ (a·x) mod N` as shift-and-add of modular adders
 
 ![ModMult overview](modmult_modular.png)

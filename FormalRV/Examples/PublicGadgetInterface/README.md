@@ -1,5 +1,10 @@
 # Public gadget resource interfaces
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `parallel_returns.sysprog` is an executable example. Two `prepareReturn` calls run concurrently
 from 0 to 1000 ns, each returning one explicitly named ancilla. Two one-qubit gates then run
 from 1000 to 1100 ns; explicit releases finish the program. Peak memory is 2 qubits.

@@ -1,5 +1,10 @@
 # Mixed physical and conditional-frame ordering
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These hand-authored SysProg files isolate chronological reordering of measurement,
 decoding, conditional Y, routing, a two-iteration H loop, CNOT and unconditional Z.
 They are scheduling audit cases, not new complete QEC compiler exports. Both files
@@ -63,3 +68,15 @@ it does not prove the OCaml optimizer or every QEC lowering branch correct. The
 mixed reader currently constructs native-width frame words and support lists, so
 use it on local gadget bodies. The separate local-chart theorem transports such
 proofs to larger callers; whole-paper sparse mixed-ordering inference is not asserted.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.MixedFrameOrdering.Certificate
+python -m unittest ftq_vm.test_mixed_frame_ordering
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

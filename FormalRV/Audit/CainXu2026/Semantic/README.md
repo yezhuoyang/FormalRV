@@ -1,34 +1,52 @@
-# CainXu2026: semantic review
+# Cain–Xu: what the program means
 
-[Audit index](../../README.md) · [Program files](..) · [Resource proofs](../Resource/README.md)
+[Paper guide](../README.md) · [Resource findings](../Resource/README.md)
 
-Proofs are grouped by the program operation they justify: arithmetic, lookup, preparation, readout, loops and whole-program composition. `Bindings` connects proofs to parsed source.
+The semantic audit proves contracts of the **parsed source** and transports them to its logical-measurement artifact. The physical schedule and its resource verdict have a separate evidence chain.
 
-The program's semantic correctness is `CxTop.cx_top_semantic` in [FullState](FullState/README.md), which chains every called gadget through its parsed pre/postcondition. The other folders hold only the declarations it, the resource proofs, or other papers' proofs use. Existing theorem namespaces are retained; use the file paths below when importing modules.
+## Read the proof as Hoare logic
 
-## Proof categories
+A caller uses a callee's contract and preserves the surrounding state:
 
-| Folder | Lean files |
-|---|---:|
-| [Arithmetic/Adders](Arithmetic/Adders/README.md) | 5 |
-| [Arithmetic/Contracts](Arithmetic/Contracts/README.md) | 2 |
-| [Arithmetic/Multiplication](Arithmetic/Multiplication/README.md) | 1 |
-| [Arithmetic/QCLA](Arithmetic/QCLA/README.md) | 15 |
-| [Arithmetic/Runway](Arithmetic/Runway/README.md) | 1 |
-| [Bindings](Bindings/README.md) | 2 |
-| [Cleanup](Cleanup/README.md) | 1 |
-| [Compilation](Compilation/README.md) | 1 |
-| [Composition](Composition/README.md) | 5 |
-| [Contracts](Contracts/README.md) | 2 |
-| [FullState](FullState/README.md) | 23 |
-| [Lookup](Lookup/README.md) | 2 |
-| [ModExp](ModExp/README.md) | 6 |
-| [Preparation](Preparation/README.md) | 4 |
-| [Readout/Fourier](Readout/Fourier/README.md) | 6 |
-| [Readout/Outcomes](Readout/Outcomes/README.md) | 4 |
-| [Validation](Validation/README.md) | 1 |
+$$
+\frac{\{P\}\ \mathrm{lookup}\ \{R\}
+\quad \{R\}\ \mathrm{add}\ \{S\}
+\quad \{S\}\ \mathrm{unlookup}\ \{Q\}}
+{\{P\}\ \mathrm{lookup;add;unlookup}\ \{Q\}}.
+$$
 
-## Reports
+For example, the lookup provides a table word, addition uses that word, and measured unlookup removes it while correcting the address phase. Register separation, clean workspace and table identities are explicit hypotheses.
 
-- [Straddled windows, Ekerå's offset reduction and the recoverable row, September 28](Reports/CAINXU_EKERA_A2_SWITCH_2026_09_28.md)
-- [Assertion review, September 24](Reports/CAINXU_ASSERTION_REVIEW_2026_09_24.md) (full-state rows, the program row and the production integration)
+[Full-state composition](FullState/README.md) connects these local rows to the actual program.
+[Compilation](Compilation/README.md) then connects the source to its QPPM artifact and propagates synthesis and located-noise error.
+
+The current logical success statement has the form
+
+$$
+P(\mathrm{recoverable})\ge1-\mathrm{ehTail}-2^{-B}-E
+ -(p_LN_L+p_TN_T+p_IN_I).
+$$
+
+A certified [parameter witness](Validation/README.md) makes the exact reference part at least 0.99. Physical error rates, synthesis budgets and the identity of the resource-execution point must still be supplied; this is not an unconditional 99% hardware result.
+
+## Find a proof by subject
+
+- [Arithmetic/Adders](Arithmetic/Adders/README.md)
+- [Arithmetic/Contracts](Arithmetic/Contracts/README.md)
+- [Arithmetic/Multiplication](Arithmetic/Multiplication/README.md)
+- [Arithmetic/QCLA](Arithmetic/QCLA/README.md)
+- [Arithmetic/Runway](Arithmetic/Runway/README.md)
+- [Bindings](Bindings/README.md)
+- [Cleanup](Cleanup/README.md)
+- [Compilation](Compilation/README.md)
+- [Composition](Composition/README.md)
+- [Contracts](Contracts/README.md)
+- [FullState](FullState/README.md)
+- [Lookup](Lookup/README.md)
+- [ModExp](ModExp/README.md)
+- [Preparation](Preparation/README.md)
+- [Readout/Fourier](Readout/Fourier/README.md)
+- [Readout/Outcomes](Readout/Outcomes/README.md)
+- [Validation](Validation/README.md)
+
+Use `python scripts/build/build_hoare.py --list --target FormalRV.Targets.CainXu2026` from the repository root to list the source-binding modules selected for refresh. Run `lake build FormalRV.Targets.CainXu2026` to build that paper's proof target. A README index lists proof locations, not a claim that every theorem was rebuilt during this documentation revision. The [reports](Reports) preserve older gap maps; current theorem statements and source bindings govern their scope.

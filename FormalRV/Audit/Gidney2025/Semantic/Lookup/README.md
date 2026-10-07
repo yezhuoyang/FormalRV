@@ -1,25 +1,13 @@
-# Gidney2025: Lookup
+# Gidney2025 · Coherent table lookup
 
-<!-- gidney-addback-mixed-20260926 -->
-September 26: the checked add-back extension handles mixed readout labels,
-reusing shared polarization, mixture and label-admission proofs. The actual
-lookup/subtraction/readout/add-back sequence is composed, including both record sums.
-Enclosing parent input admission and the whole reverse-step assertion remain open.
-Validation: aggregate build, source bindings and fresh census passed. No new whole specification is counted.
-<!-- /gidney-addback-mixed-20260926 -->
+[Paper audit](../../README.md) · [semantic guide](../README.md)
 
-<!-- gidney-mixed-input-20260925 -->
-September 26: the actual two copies, lookup, subtraction and first readout
-compose through parsed assertions on the mixed state. Seven new helpers
-reuse existing Hoare rules; three proofs were generalized in place. Four
-additional lookup-locality bypass/dependent declarations were removed.
-Parent admission and the final >=1/8 outcome remain open.
-Validation: aggregate source validation and fresh implementation census passed. See the current gap map for scope.
-<!-- /gidney-mixed-input-20260925 -->
+Prove the table’s address interpretation, XOR output and clean product workspace. The assertion quantifies over arbitrary address and output amplitudes.
 
-[Back to semantic index](../README.md)
+**Example.** For T(0)=1 and T(1)=3, lookup sends (|0⟩+|1⟩)|0⟩/√2 to (|0,1⟩+|1,3⟩)/√2, preserving coherence.
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+<details>
+<summary>Proof modules (14)</summary>
 
 - [HoareAnfLookupPrefix](HoareAnfLookupPrefix.lean)
 - [HoareLookupCells](HoareLookupCells.lean)
@@ -35,3 +23,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [LookupTableCircuit](LookupTableCircuit.lean)
 - [LookupTableLoop](LookupTableLoop.lean)
 - [LookupTableSyntax](LookupTableSyntax.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

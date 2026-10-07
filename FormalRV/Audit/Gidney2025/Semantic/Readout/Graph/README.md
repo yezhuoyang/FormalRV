@@ -1,38 +1,13 @@
-# Gidney2025: Readout/Graph
+# Gidney2025 · Measured graph states
 
-<!-- gidney-addback-mixed-20260926 -->
-September 26: the checked add-back extension handles mixed readout labels,
-reusing shared polarization, mixture and label-admission proofs. The actual
-lookup/subtraction/readout/add-back sequence is composed, including both record sums.
-Enclosing parent input admission and the whole reverse-step assertion remain open.
-Validation: aggregate build, source bindings and fresh census passed. No new whole specification is counted.
-<!-- /gidney-addback-mixed-20260926 -->
+[Paper audit](../../../README.md) · [semantic guide](../../README.md)
 
-<!-- gidney-mixed-input-20260925 -->
-September 26: the actual two copies, lookup, subtraction and first readout
-compose through parsed assertions on the mixed state. Seven new helpers
-reuse existing Hoare rules; three proofs were generalized in place. Four
-additional lookup-locality bypass/dependent declarations were removed.
-Parent admission and the final >=1/8 outcome remain open.
-Validation: aggregate source validation and fresh implementation census passed. See the current gap map for scope.
-<!-- /gidney-mixed-input-20260925 -->
+Describe a lookup output as a graph of its retained address, then sum the readout branches without discarding their relative phases.
 
-September 25 continuation: the actual mixed subtraction/readout handoff and
-supported-matrix subtraction consumer reuse parsed assertions and shared proofs.
-The 21 new helper theorems pass 59 focused checks. Review removed 100 callee-body
-bypasses and dependent claims, with no authored specification removed. Whole
-parent composition and the final at-least-1/8 outcome remain open. Last verified
-Gidney lower bound:19/52; new whole specifications claimed:0.
+**Example.** Measuring the output f(x) in X gives a branch sign (−1)^(r·f(x)); a correction with the same sign restores the retained address state.
 
-Current aggregate validation is blocked by another paper's source changes and
-build errors. The component build includes every changed Lean module and excludes
-two untouched modules with those failing external dependencies. See the latest
-semantic gap map for exact scope, evidence and pending census; do not infer a
-whole-paper result from the older entries below.
-
-[Back to semantic index](../../README.md)
-
-File placement identifies the subject; it does not assert that every obligation is closed.
+<details>
+<summary>Proof modules (21)</summary>
 
 - [HoareReadoutGraphAssertions](HoareReadoutGraphAssertions.lean)
 - [HoareReadoutGraphBasis](HoareReadoutGraphBasis.lean)
@@ -55,3 +30,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareReadoutGraphSyntax](HoareReadoutGraphSyntax.lean)
 - [HoareReadoutGraphTransport](HoareReadoutGraphTransport.lean)
 - [HoareReadoutGraphValues](HoareReadoutGraphValues.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

@@ -1,15 +1,13 @@
-# Gidney2025: Loops/Unloop3/Coherent
+# Gidney2025 · Unloop3: coherent
 
-[Back to semantic index](../../../README.md)
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Track arbitrary superpositions and every measurement branch, including relative phases. This folder concerns the measured reversal and phase correction of the third loop.
 
-September 29: the coherent reverse third loop (user decision 2026-09-28, the coherent
-loop-3 pair). `gUnloop3HalfA`/`gUnloop3HalfB` are table-level rows; `gUnloop3Round`,
-`gUnloop3Rounds` and `gUnloop3` are stated in forward terms (`l3Old`, `l3PhaseRound`) and
-apply the phase that cancels the forward `l3Phase` up to the data-independent sign
-`(-1)^(Σ saved bits)`. Each row is proved at its lowered unit from its callees' parsed
-rows only; the vent is read through its full-register row (`HoareVentFullRow`).
+**Example.** After X readout a branch may acquire (−1)^f(x). The correction must remove the x-dependent sign before branches are merged.
+
+<details>
+<summary>Proof modules (55)</summary>
 
 - [HoareL3PairSpec](HoareL3PairSpec.lean)
 - [HoareL3PairSpecB](HoareL3PairSpecB.lean)
@@ -43,11 +41,8 @@ rows only; the vent is read through its full-register row (`HoareVentFullRow`).
 - [HoareUnloop3RoundReq](HoareUnloop3RoundReq.lean)
 - [HoareUnloop3RoundReqOf](HoareUnloop3RoundReqOf.lean)
 - [HoareUnloop3RoundRow](HoareUnloop3RoundRow.lean)
-- [HoareUnloop3RoundSign](HoareUnloop3RoundSign.lean)
-- [HoareUnloop3RoundStages](HoareUnloop3RoundStages.lean)
-- [HoareUnloop3RoundUse](HoareUnloop3RoundUse.lean)
-- [HoareUnloop3RoundValues](HoareUnloop3RoundValues.lean)
 - [HoareUnloop3RoundsChain](HoareUnloop3RoundsChain.lean)
+- [HoareUnloop3RoundSign](HoareUnloop3RoundSign.lean)
 - [HoareUnloop3RoundsLabels](HoareUnloop3RoundsLabels.lean)
 - [HoareUnloop3RoundsLoop](HoareUnloop3RoundsLoop.lean)
 - [HoareUnloop3RoundsMeet](HoareUnloop3RoundsMeet.lean)
@@ -57,6 +52,9 @@ rows only; the vent is read through its full-register row (`HoareVentFullRow`).
 - [HoareUnloop3RoundsReqOf](HoareUnloop3RoundsReqOf.lean)
 - [HoareUnloop3RoundsRow](HoareUnloop3RoundsRow.lean)
 - [HoareUnloop3RoundsSign](HoareUnloop3RoundsSign.lean)
+- [HoareUnloop3RoundStages](HoareUnloop3RoundStages.lean)
+- [HoareUnloop3RoundUse](HoareUnloop3RoundUse.lean)
+- [HoareUnloop3RoundValues](HoareUnloop3RoundValues.lean)
 - [HoareUnloop3StepUse](HoareUnloop3StepUse.lean)
 - [HoareUnloop3SwapUse](HoareUnloop3SwapUse.lean)
 - [HoareUnloop3TopBranch](HoareUnloop3TopBranch.lean)
@@ -66,3 +64,7 @@ rows only; the vent is read through its full-register row (`HoareVentFullRow`).
 - [HoareUnloop3TopReq](HoareUnloop3TopReq.lean)
 - [HoareUnloop3TopRow](HoareUnloop3TopRow.lean)
 - [HoareUnloop3TopTail](HoareUnloop3TopTail.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

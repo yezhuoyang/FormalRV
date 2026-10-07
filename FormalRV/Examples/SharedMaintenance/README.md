@@ -1,5 +1,10 @@
 # One extraction implementation for active and idle blocks
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These files compile a `[[4,2,2]]` code with an explicitly extracted data block and a second
 resident block requiring maintenance. Both call the same `surfaceRound` definition.
 The source retains its loops and two static call sites. The compiler tests widths from zero
@@ -21,3 +26,14 @@ parametric call/loop composition is still required for paper proofs. Compiler-ow
 frames remain distinct during relocation and then call the ordinary helper; no second
 extraction contract is needed. Reserved internal names cannot be supplied by source gadgets.
 The combined independent audit is `../RoutingLadder/audit.py`.
+
+## Check this example
+
+The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.SharedMaintenance.Resource
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

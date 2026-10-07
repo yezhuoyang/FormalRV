@@ -1,4 +1,6 @@
-# Clifford+T synthesis: certificate generation and independent checks
+# Clifford+T synthesis certificates
+
+[Compiler guide](../../compiler/README.md) · [Logical-noise counts](../noise/README.md)
 
 These tools produce the word certificates behind `FormalRV/Descent/Passes/CliffordTCerts.lean`.
 They also check the proved synthesis error numerically, by means independent of the proof. The
@@ -14,6 +16,24 @@ Requirements: Python 3 with `numpy`, `mpmath` and `pygridsynth` 2.0.0.
 | `simcirc.py` | Simulates an exported circuit and compares the data qubits' state with the exact source unitary, over random inputs and sampled measurement trajectories. Usage: `simcirc.py CIRCUIT SUM_EPS [RUNS]`. |
 | `iqft_budget.py` | The printed bound of the windowed readout of `GE2021`/`CainXu2026`, against the chain's certified budget, the exact per-request errors, and (up to 9–10 exponent qubits) the exact worst-case error of the whole readout built from the policy's words. Usage: `iqft_budget.py CliffordTCerts.lean`. |
 | `mutate.py` | Negative controls. It applies single-gate mutations at executed lines of the circuit and requires the simulator to flag each one. Usage: `mutate.py CIRCUIT SUM_EPS [N_EACH]`. |
+
+## Reproduce the word check
+
+From the repository root, with the dependencies above installed:
+
+```sh
+python scripts/cliffordt/indep_words.py FormalRV/Descent/Passes/CliffordTCerts.lean
+```
+
+A small rotation is replaced by a finite Clifford+T word. The checker compares
+its matrix to the target rotation; the Lean certificate checks an exact algebraic
+error bound. Numerical agreement supports the implementation but is not a substitute
+for the kernel-checked certificate.
+
+## Historical measurements (2026-09-26–27)
+
+These figures describe the artifacts and success-bound convention used then.
+They are not a fresh run or the current full-paper success probability.
 
 Results (2026-09-26):
 
@@ -44,7 +64,7 @@ every input, entangled inputs included (`2 sin(D/2)` of the readout's error unit
 | 1536 (`nA = 1024`, `wExp = 4`) | 1,963,776 | 3.93·10⁻³ | 8.95·10⁻⁵ | 8.95·10⁻⁵ | — | — | — |
 | 3072 (`nA = 2048`, `wExp = 4`) | 7,859,712 | 1.57·10⁻² | 1.81·10⁻⁴ | 1.81·10⁻⁴ | — | — | — |
 
-- The bound is never violated.
+- The bound was not violated in these recorded checks.
 - `E` equals `Σ exact` to three digits at every point. The word certificates are tight (relative
   slack below 5·10⁻¹⁰), and the dropped-rotation charge `2x(x + 1)` is within `1 + 10⁻⁹` of
   `2 sin x`. So `E` is the sum of the requests' exact errors.
@@ -52,5 +72,10 @@ every input, entangled inputs included (`2 sin(D/2)` of the readout's error unit
   different requests do not add in full. A bound that sums per-request errors cannot remove it.
 - At paper scale, 96.5% of the requests are rotations deeper than `2⁻³²`, which the policy drops.
   The uniform `2·10⁻⁹` charged each of them far more than its `≈ 2π/2^d`; `E_unif` is 87 times `E`
-  there. The proved success bound at the 3072-bit point goes from `Pr ≥ 0.047` to `Pr ≥ 0.0623`.
+  there. Under the historical `1/16` source-success bound, the 3072-bit estimate went from `Pr ≥ 0.047` to `Pr ≥ 0.0623`.
 - The certified words are at most 9.9·10⁻¹⁰, and depth-3 requests are exact.
+
+Current GE2021 and CainXu2026 source specifications use the stronger
+Ekerå–Håstad recoverability expression. See their [semantic audit pages](../../FormalRV/Audit/README.md)
+for its hypotheses; the old `1/16` calculation above is retained only to explain
+the recorded synthesis-budget comparison.

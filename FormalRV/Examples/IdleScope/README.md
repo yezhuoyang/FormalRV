@@ -1,5 +1,10 @@
 # Positive maintenance inside fresh wrappers
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `compiler/test/idle_scope.ml` exports these actual R2 helper outputs. They exercise
 data-block exclusions, dynamically sized encoded-ancilla families, and a separately
 allocated encoded block. They are local lowering fixtures, not complete source QEC
@@ -40,3 +45,15 @@ is a payload check, not an implicit rescheduling or rebatching operation.
 Final validation: all 15 new explicit Lean gates and three complete resource certificates
 pass the targeted build; the isolated OCaml regression suite passes; all 486 independent
 VM tests pass. No new axioms or admitted proofs are used.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.IdleScope.Certificate
+python -m unittest ftq_vm.test_idle_scope
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

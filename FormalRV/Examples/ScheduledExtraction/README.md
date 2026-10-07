@@ -1,5 +1,36 @@
 # Small code and scheduling certificates
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+LP2 [[6,2,2]] and Steane [[7,1,3]] fixtures expose scheduling costs before paper-scale composition. A weight-four X check costs `1000 + 100 + 1000 + 4*200 + 1000 = 3900 ns` on the test machine; a Z check omits H. Disjoint calls can overlap only when their ownership and service constraints allow it.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `PulseFamily.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Bounds.lean](Bounds.lean), [Codes.lean](Codes.lean), [DirectInputs.lean](DirectInputs.lean), [InputPrograms.lean](InputPrograms.lean), [lp2_one.lean](lp2_one.lean), [lp2_parallel.lean](lp2_parallel.lean), [lp2_serial.lean](lp2_serial.lean), [lp2_slow.lean](lp2_slow.lean), [lp2_two.lean](lp2_two.lean), [lp2Source.lean](lp2Source.lean). See [the directory](./) for the remaining modules. File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Bounds.lean](Bounds.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.ScheduledExtraction.Bounds
+python -m unittest ftq_vm.test_scheduled_extraction
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 These fixtures exercise LP2 `[[6,2,2]]` and Steane `[[7,1,3]]` before attempting paper-sized
 programs. Every positive `.sysprog` has an explicit machine, gadget contracts and program budget.
 The latencies and capacities are test assumptions, not claims about physical hardware.
@@ -24,7 +55,7 @@ request; its larger input pays the corresponding classical bandwidth.
 
 ## Compiler correction
 
-`compiler/lib/resource_schedule.ml` now summarizes `Sys_ast.gadget_body_for_export ~gadgets g`,
+[resource_schedule.ml](../../../compiler/lib/legacy_r2/resource_schedule.ml) now summarizes `Sys_ast.gadget_body_for_export ~gadgets g`,
 the same address transformation used by the renderer. Previously it summarized raw R2 bodies,
 which still have implicit local-zero ancilla and record frames. This produced both spurious
 dependencies between disjoint calls and missing dependencies on a nonzero returned record base.
@@ -102,3 +133,5 @@ fixtures, nine positive examples above, the pulse witness and the expected late-
 All 29 regenerated artifacts matched the fixture bytes in this example directory exactly.
 The compiler's circuit regressions also passed 128 readout pullbacks, 1868 preserved observables
 and 392 rejected mutations; its SSA, lifetime, scheduler, renaming and local-scaling controls passed.
+
+</details>

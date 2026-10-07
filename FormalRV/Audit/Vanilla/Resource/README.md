@@ -1,15 +1,12 @@
-# Vanilla: resource review
+# Vanilla Shor: resource reference
 
-[Audit index](../../README.md) · [Program files](..) · [Semantic proofs](../Semantic/README.md)
+[Semantic reference](../Semantic/README.md) · [Three paper audits](../../README.md)
 
-`Logical` contains source-level operation counts and logical resource contracts. `System` contains physical-machine resource obligations. Logical counts alone do not establish a full physical-qubit or execution-time bound.
+The Vanilla branch provides logical/system-bound scaffolding for a textbook Shor program. Its counts are not the optimized resource estimates of GE2021, Gidney2025 or Cain–Xu.
 
-Machine inputs and independent OCaml VM reports are in the [shared paper-input catalog](../../Resource/PaperInputs/README.md). See its [current status](../../Resource/PaperInputs/OCAML_RESOURCE_STATUS.md) for the distinction between admitted components and unfinished full workloads.
+| Layer | What it describes |
+|---|---|
+| [Logical and system bounds](Logical/SystemBounds/README.md) | Source operations, layers and parameterized cost bounds |
+| [System obligations](System/README.md) | The system-level proof boundary |
 
-
-## Proof categories
-
-| Folder | Lean files |
-|---|---:|
-| [Logical/SystemBounds](Logical/SystemBounds/README.md) | 8 |
-| [System](System/README.md) | 1 |
+For example, a bound of `n*c` logical operations for `n` calls does not imply `n*c` nanoseconds. That requires a physical implementation, an explicit machine and a checked schedule. The [shared inputs](../../Resource/PaperInputs/README.md) demonstrate such components separately.

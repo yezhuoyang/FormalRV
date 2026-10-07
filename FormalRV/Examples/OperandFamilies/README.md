@@ -1,5 +1,10 @@
 # Source operand families
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 This regression fixes a reproduced R2 miscompilation: the QEC statement
 `frame Z[LogicDat[0][0]]`, with only `LogicData` declared, used to emit
 `pauli_frame_update Z data[0:4]`. The target alone was resource-feasible. The old
@@ -7,7 +12,7 @@ source family checker visited call arguments but skipped statement operands, and
 the lowering dispatch treated every non-`LogicalAncilla` name as data.
 The reproduction is saved in `compiler/_scratch/resource-review/operand-family-baseline.log`.
 
-`compiler/lib/qec_operand_families.ml` now runs at the original QEC AST boundary,
+[qec_operand_families.ml](../../../compiler/lib/qec_admission/qec_operand_families.ml) now runs at the original QEC AST boundary,
 before lowering. It checks factors in frames, conditional frames, both conditional
 merge alternatives, merges, merge batches, extraction parents, split yields,
 logical measurements and rotations. It visits unused gadgets, guards and zero-trip
@@ -53,3 +58,15 @@ refinement. Extraction-address/seam bindings, numerical address bounds, arbitrar
 family relocation, every SSA allocator template and whole-program quantum composition
 remain separate obligations. The OCaml/Lean correspondence is tested here, not asserted
 as a formal theorem about the OCaml runtime.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.OperandFamilies.Controls
+python -m unittest ftq_vm.test_operand_families
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

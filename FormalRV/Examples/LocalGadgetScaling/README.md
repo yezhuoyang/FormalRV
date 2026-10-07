@@ -1,5 +1,10 @@
 # Local gadget resource proofs
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The compiler scheduler emits `nested_pair.sysprog`: two independent five-level call trees, each containing
 16 physical H gates. The concrete schedule takes **1600 ns and 2 physical qubits**. Every gadget
 reserves one gate slot for its full call window; the two roots overlap because they borrow
@@ -77,7 +82,7 @@ retain the tree path. Release children are processed before opening the parent's
 Whole-scope completion bounds are computed lazily, only when a last use in a call, loop or
 guard needs that fallback. Unknown overlaps still count as possible uses.
 
-`QParamSpecSys/IndexEquality.lean` gives a proof-producing additive cancellation procedure.
+[IndexEquality.lean](../../QParamSpecSys/Materialize/IndexEquality.lean) gives a proof-producing additive cancellation procedure.
 It preserves alias indicators and truncated differences for **every** parameter and table
 valuation. Its separation theorem justifies proving interval disjointness from a positive
 reduced difference. Subtraction cancellation and cancellation of a zero multiplication factor
@@ -93,7 +98,7 @@ weights. Clock-order and representation-size traversals memoize shared nodes; re
 size saturates at `max_int` only as an optimization heuristic, never as a resource bound.
 
 Release search now walks backward to the final possible use; per-position release lists retain
-the previous ordering for coincident returns. `QParamSpecSys/LastUse.lean` proves equivalence to
+the previous ordering for coincident returns. [LastUse.lean](../../QParamSpecSys/Materialize/LastUse.lean) proves equivalence to
 the forward scan, that the result stays in scope, and that no actual use follows it when the
 alias predicate is conservative. `LastUseOutputs.lean` checks **64 actual compiler outputs**
 against that rule. The OCaml controls exhaust **8188 use patterns**, traverse/rebuild both
@@ -128,7 +133,7 @@ likewise factors a common inherited clock when a direct operation or call anchor
 Missing call summaries, out-of-order endpoints or a captured loop binder retain the previous
 conservative path. Empty calls still contribute their declared return horizon.
 
-`QParamSpecSys/ClockResidual.lean` proves the additive decomposition for every scalar and table
+[ClockResidual.lean](../../QParamSpecSys/Core/ClockResidual.lean) proves the additive decomposition for every scalar and table
 environment. It also proves `max(t, g*(t+d)) = t+g*d` for an admitted zero-or-one guard, using
 the same verified Boolean-bound checker as loop allocation. This keeps a serial conditional
 clock additive rather than duplicating its prefix in truncated-subtraction maxima.
@@ -174,7 +179,7 @@ the current compiler's runtime format, not a public compiler input or a resource
 
 Reproduce compiler fixtures from the repository root:
 
-```
+```sh
 dune build --root compiler --build-dir _build_call_scope test/resource_schedule.exe test/explicit_maintenance.exe test/local_gadget_scaling.exe test/index_cancellation.exe test/local_clock_scaling.exe
 python scripts/vm_audits/audit_local_system_resources.py --output compiler/_scratch/resource-review/LAST_USE_VM_AUDIT.json
 python -m unittest ftq_vm.test_local_gadget_scaling ftq_vm.test_scheduling_audit
@@ -185,3 +190,15 @@ lake build FormalRV.Examples.LocalGadgetScaling.Bounds FormalRV.Examples.LocalGa
 Set `FORMALRV_PROFILE=1` for per-gadget R2 diagnostics. Its default code, when the input omits a
 code declaration, is explicitly reported as diagnostic surface distance 3. The supplied example
 machine is not an authenticated specification for any of the audited papers.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.LocalGadgetScaling.Proofs
+python -m unittest ftq_vm.test_local_gadget_scaling
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

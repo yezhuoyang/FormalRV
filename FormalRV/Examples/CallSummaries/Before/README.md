@@ -1,5 +1,10 @@
 # Frozen mixed call-interface collisions
 
+[Examples guide](../../README.md) · [Compiler](../../../../compiler/README.md) · [VM and syscalls](../../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Captured from actual `Rules1.compile` before the call-summary refactor, with no gadget
 refusals. All three sources declare one gadget `use` and supply one argument. The generated
 QEC declaration duplicates that scalar formal with a generated typed family formal.

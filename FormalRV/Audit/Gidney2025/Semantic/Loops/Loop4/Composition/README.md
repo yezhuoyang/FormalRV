@@ -1,40 +1,21 @@
-# Gidney2025: Loops/Loop4/Composition
+# Gidney2025 · Loop4: composition
 
-September 28: with the framed `gLoop4Step` and `gLoop4` specs (user decisions
-2026-09-28), `HoareLoop4StepRow.source_row_closed` proves the step row and
-`HoareLoop4LoopRow.loop_source_row` the loop row, each from the parsed rows of its
-callees only (no callee body, no callee premise). The old step-row consumers
-(`HoareLoop4StepConsume.row_on_family`, `HoareLoop4Specialize.cells_of_block`) keep
-their statements and are now proved from the framed row.
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-September 25 continuation: the actual mixed subtraction/readout handoff and
-supported-matrix subtraction consumer reuse parsed assertions and shared proofs.
-The 21 new helper theorems pass 59 focused checks. Review removed 100 callee-body
-bypasses and dependent claims, with no authored specification removed. Whole
-parent composition and the final at-least-1/8 outcome remain open. Last verified
-Gidney lower bound:19/52; new whole specifications claimed:0.
+Compose the actual call sequence from its callees’ parsed pre/postconditions. This folder concerns the residue-dependent contribution to the result accumulator.
 
-Current aggregate validation is blocked by another paper's source changes and
-build errors. The component build includes every changed Lean module and excludes
-two untouched modules with those failing external dependencies. See the latest
-semantic gap map for exact scope, evidence and pending census; do not infer a
-whole-paper result from the older entries below.
+**Example.** If {P} A {R} and {R} B {Q}, sequencing gives {P} A;B {Q}. The intermediate R must be derived from A, not assumed.
 
-The release caller now consumes the full spectator-scoped source assertion.
-The former circuit-locality premise is removed. Focused checks pass; current
-aggregate validation and whole-loop completion remain separate obligations.
-
-[Back to semantic index](../../../README.md)
-
-File placement identifies the subject; it does not assert that every obligation is closed.
+<details>
+<summary>Proof modules (75)</summary>
 
 - [HoareLoop4AccAvoidance](HoareLoop4AccAvoidance.lean)
 - [HoareLoop4AddBackConsume](HoareLoop4AddBackConsume.lean)
 - [HoareLoop4AddBackRows](HoareLoop4AddBackRows.lean)
 - [HoareLoop4Admission](HoareLoop4Admission.lean)
+- [HoareLoop4Compare](HoareLoop4Compare.lean)
 - [HoareLoop4CompareCoherent](HoareLoop4CompareCoherent.lean)
 - [HoareLoop4CompareConsume](HoareLoop4CompareConsume.lean)
-- [HoareLoop4Compare](HoareLoop4Compare.lean)
 - [HoareLoop4ComparisonLookup](HoareLoop4ComparisonLookup.lean)
 - [HoareLoop4ConditionalRows](HoareLoop4ConditionalRows.lean)
 - [HoareLoop4ConditionalTailRows](HoareLoop4ConditionalTailRows.lean)
@@ -93,8 +74,8 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareLoop4StepSideFactors](HoareLoop4StepSideFactors.lean)
 - [HoareLoop4StepSuffixPairs](HoareLoop4StepSuffixPairs.lean)
 - [HoareLoop4StepSuffixStages](HoareLoop4StepSuffixStages.lean)
-- [HoareLoop4StepVentPhases](HoareLoop4StepVentPhases.lean)
 - [HoareLoop4StepVented](HoareLoop4StepVented.lean)
+- [HoareLoop4StepVentPhases](HoareLoop4StepVentPhases.lean)
 - [HoareLoop4StepWhole](HoareLoop4StepWhole.lean)
 - [HoareLoop4SubConsume](HoareLoop4SubConsume.lean)
 - [HoareLoop4TailRows](HoareLoop4TailRows.lean)
@@ -103,3 +84,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareLoop4WholeProductRows](HoareLoop4WholeProductRows.lean)
 - [HoareLoop4WholeTailRows](HoareLoop4WholeTailRows.lean)
 - [HoareLoop4Window](HoareLoop4Window.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

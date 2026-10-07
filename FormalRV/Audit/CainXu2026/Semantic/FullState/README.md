@@ -9,6 +9,8 @@ caller's proof through the callee's parsed pre/postcondition only. The top-level
 calls and the readout sweep into the program's `SemanticAt`, and its outcome clause is the
 production success bound: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`.
 
+**How to read a row:** `lookup; add; unlookup` composes only when each postcondition supplies the next precondition. Full-state rows also preserve spectators and clear the advertised workspace. The theorem's parameter, table and encoding requirements remain hypotheses; its meaning guarantee is separate from the physical resource result.
+
 | Folder | Module | Content |
 |---|---|---|
 | Qcla | [Leaves](Qcla/Leaves.lean) | the gate-loop leaves (`X`, `CX`, `CCX` words) |

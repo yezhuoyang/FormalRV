@@ -1,6 +1,11 @@
 # Bounded routing and reusable maintenance
 
-`compiler/lib/routing_ladder.ml` groups an ordered physical gate ladder into route requests
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+[routing_ladder.ml](../../../compiler/lib/qec_to_sys/routing_ladder.ml) groups an ordered physical gate ladder into route requests
 that fit `floor(bandwidth * route_latency_ns / 1000)` qubits. Each route precedes its own gates.
 A later route can invalidate an earlier capability, so splitting a route without moving its
 gates is rejected. Gate kinds, order, Pauli factors, loops and operands are preserved.
@@ -23,7 +28,7 @@ The lower bounds cover all admitted retimings/reorderings of the declared instru
 all possible route decompositions. Each domain is inhabited by the compiled schedule. The
 small `ge2021` case uses smaller qubit/factory capacities than the full paper component machine.
 
-`QParamSpecSys/RoutingLadder.lean` proves capacity, maximality, impossible-pair refusal and
+[RoutingLadder.lean](../../QParamSpecSys/Machine/RoutingLadder.lean) proves capacity, maximality, impossible-pair refusal and
 local gate readiness in arbitrary unrelated route history, using the canonical resource model.
 `../SharedMaintenance` checks one extraction implementation reused for active and idle blocks.
 
@@ -32,3 +37,14 @@ After exporting the proof modules and building the compiler tests, run
 checks production QEC compilation, imports every checked declaration independently, tests
 routing failures and executes the full GE2021 readout witness. The common dependency/import
 gate is `scripts/system_resource_audit.py`. Full readout VM admission is not its Lean certificate.
+
+## Check this example
+
+The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.RoutingLadder.Resource
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

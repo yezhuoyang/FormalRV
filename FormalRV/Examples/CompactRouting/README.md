@@ -1,5 +1,10 @@
 # Compact routing loop audit
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `fast.sysprog` and `slow.sysprog` are actual outputs of `compiler/test/compact_routing.ml`.
 The scheduler keeps the
 symbolic count `n` and schedules one closed iteration. It does not expand the loop or
@@ -211,3 +216,14 @@ The fast bounds remain `1000*n` through `1200*n` ns; its lower bound is conserva
 These results complete the two closed-body loop families. General symbolic/guarded
 scheduling, universal QEC/SSA compiler correctness, continuous positive idle
 protection and complete paper proofs remain open.
+
+## Check this example
+
+Run the [VM regression](../../../ftq_vm/test_compact_routing.py) from the repository root:
+
+```sh
+python -m unittest ftq_vm.test_compact_routing
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

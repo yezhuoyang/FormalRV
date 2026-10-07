@@ -1,6 +1,11 @@
 # Automatic selector-boundary assembly
 
-`Certificate.lean` uses `Compile/SystemGuardAssembly.lean` to infer the read prefix,
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+`Certificate.lean` uses [SystemGuardAssembly.lean](../../Compile/System/Physical/SystemGuardAssembly.lean) to infer the read prefix,
 its exact scoped event history, the original grouped parity predicate and the guarded
 body. It exercises the actual R2 outputs in `GuardEmpty` and `GuardOverlap`, including
 zero, one and overlapping selector payloads. The body is opaque to assembly: its own
@@ -41,7 +46,7 @@ deduplicated.
 
 Validation:
 
-```
+```sh
 lake build FormalRV.Examples.GuardAssembly.Certificate
 python -m unittest ftq_vm.test_guard_assembly
 python -m unittest discover -s ftq_vm
@@ -52,3 +57,15 @@ correctness theorem. Prefix loops are inspected at the supplied parameter point;
 guarded bodies and gadget implementations are not expanded by this reader. It does
 not infer arbitrary source invariants, prove globally optimal scheduling, or replace
 the canonical machine, lifetime, protocol and SSA obligations.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GuardAssembly.Certificate
+python -m unittest ftq_vm.test_guard_assembly
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

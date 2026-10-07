@@ -1,5 +1,10 @@
 # Shared preparation controls
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Eight production-compiled programs retain their allocation/extraction loops and
 call the shared extraction gadget. They cover Steane and distance-3 surface codes
 on four explicit machines. All gadget and program resource clauses are printed

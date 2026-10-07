@@ -1,12 +1,17 @@
 # Opaque call declaration transport
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The compiler's declaration traversal used guessed trailing argument positions, added private bases
 again, and left callee formals unsubstituted. Unknown callees silently contributed zero. Nine focused
 controls failed before the change. `Sys_ast.call_totals` now instantiates the same public declaration
 used by the renderer, pairing actuals with the callee's declared formals simultaneously. Missing or
 ambiguous callees, duplicate formals and incorrect arities raise explicit errors.
 
-`Compile/DeclarationCall.lean` reuses `CallSubstitution.index_eval` for all four register extents.
+[DeclarationCall.lean](../../Compile/Lowering/Calls/DeclarationCall.lean) reuses `CallSubstitution.index_eval` for all four register extents.
 It proves that an accepted instantiation has the same value in the caller as the callee declaration
 under argument binding, for arbitrary environments. A child's local bound therefore transports to
 the caller without reopening the child's instructions. The child still must prove its declaration;
@@ -63,3 +68,15 @@ lake build FormalRV.Examples.DeclarationCalls.Proofs
 python -m unittest ftq_vm.test_declaration_calls
 python scripts/vm_audits/audit_declaration_calls.py FormalRV/Examples/DeclarationCalls/VM_AUDIT.json
 ```
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.DeclarationCalls.Proofs
+python -m unittest ftq_vm.test_declaration_calls
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

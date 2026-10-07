@@ -2,7 +2,7 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These full-state rows prepare, fold, add, unfold and read carry-runway representations. They track the padded pieces and carry wires through the parsed program.
 
 The oblivious carry runways: the runway encoding and its decoding, the runway gadgets (`geSubRunway`, `geShiftUp`, `geInsertRunway`, `geInsertRunways`, `gePrepareRunways`, `geFoldOne`, `geUnfoldOne`, `geFoldRunways`, `geUnfoldRunways`, `geCopyFoldedWindow`) with their parsed rows, the virtual word of the folded register, and the bound on the runway approximation. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
 

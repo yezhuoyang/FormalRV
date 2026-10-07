@@ -2,7 +2,7 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These rows connect each parsed modular-arithmetic call to the exponentiation loop invariant. The proof composes contracts without replacing the program by a separate ideal implementation.
 
 The multiply-add pass on the folded register, the multiplication and the modular exponentiation (`MulAddRw*`, `MulRw*`, `ModExpRw*`), sequenced by `margLoop`. The modules without the `Rw` suffix hold the lemmas those rows reuse. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
 

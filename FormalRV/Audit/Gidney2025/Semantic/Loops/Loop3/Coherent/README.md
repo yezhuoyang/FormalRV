@@ -1,15 +1,13 @@
-# Gidney2025: Loops/Loop3/Coherent
+# Gidney2025 · Loop3: coherent
 
-[Back to semantic index](../../../README.md)
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Track arbitrary superpositions and every measurement branch, including relative phases. This folder concerns the table-driven modular residue computation.
 
-September 29: the coherent `gLoop3` row (user decision 2026-09-28, the coherent loop-3
-pair). `∀ i . ∀ rec . ∀α`: coherent over the dlog register, the `ensures` is conditioned on
-the forward records `given c[map t < N . l3RecPos(t, ...) - top] = rec`, with amplitude
-`1/sqrt(2^N)` and phase `(-1)^l3Phase(rec, ...)`. `HoareLoop3CohFinal.l3_row` proves it at the
-lowered parent from its callees' parsed rows only, carrying record branches through the
-callee chain (`HoareLoop3CohBranch`).
+**Example.** After X readout a branch may acquire (−1)^f(x). The correction must remove the x-dependent sign before branches are merged.
+
+<details>
+<summary>Proof modules (17)</summary>
 
 - [HoareLoop3CohBranch](HoareLoop3CohBranch.lean)
 - [HoareLoop3CohFinal](HoareLoop3CohFinal.lean)
@@ -28,3 +26,7 @@ callee chain (`HoareLoop3CohBranch`).
 - [HoareLoop3CohTripLoop](HoareLoop3CohTripLoop.lean)
 - [HoareLoop3CohTripRound](HoareLoop3CohTripRound.lean)
 - [HoareLoop3CohTripStep](HoareLoop3CohTripStep.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

@@ -2,7 +2,9 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+The carry-lookahead proof follows propagate, generate and carry levels, then uncomputes work bits. Combining neighboring carry summaries gives a tree of logical dependencies.
+
+**Example:** an eight-bit carry tree has three grouping levels. This logical depth alone does not show that a physical machine can execute each level in parallel.
 
 - [ChainQcla](ChainQcla.lean)
 - [QclaBands](QclaBands.lean)

@@ -1,5 +1,35 @@
 # Scheduling with retained records and conditional feedback
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+Disjoint qubits alone do not justify reordering: a frame may read an outcome produced earlier. [Channels](Channels.lean) and [Feedback](Feedback.lean) preserve quantum branch states and record dependencies. [Resources](Resources.lean) separately checks the machine schedules.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `MachineTransport.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Channels.lean](Channels.lean), [Controls.lean](Controls.lean), [Feedback.lean](Feedback.lean), [Resources.lean](Resources.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.RecordScheduling.Resources
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 This example closes a limitation of the earlier fixed-Kraus scheduling rule: an instruction's
 quantum action may depend on records produced earlier. Preserving disjoint quantum operands
 alone is insufficient. Reordering must also preserve the records that select later actions.
@@ -81,7 +111,6 @@ flags, matching the current Lean/compiler grammar; record-dependent frame update
 `c[0] -> pauli_frame_update X data[0]`.
 
 ```text
-lake build FormalRV.Examples.RecordScheduling.MachineTransport \
   FormalRV.Examples.RecordScheduling.Controls
 python scripts/vm_audits/audit_record_schedule.py FormalRV/Examples/RecordScheduling/VM_AUDIT.json
 python -m unittest discover -s ftq_vm -p 'test_*.py'
@@ -103,3 +132,5 @@ Universal QEC-to-SysProg correctness still requires source-linked primitive inte
 every lowering branch, correct guard entry snapshots, whole-control-flow outcome enumeration,
 and compiler context/SSA preservation. The record composition and scheduling rules here provide
 shared local obligations for that endpoint, without claiming it is complete.
+
+</details>

@@ -1,5 +1,10 @@
 # Complete SSA traversal checkpoint
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The compiler's optimized SSA evaluator previously wrapped an overflowing `2^63`
 loop bound to zero, accepted the single write before that loop, and reported
 `CLASSICAL SSA OK`. A recursive call after a valid prefix could produce the same
@@ -33,14 +38,14 @@ The three negative fixtures intentionally cannot obtain resource certificates.
 
 ## Lean obligations
 
-`QParamSpecSys/ProtocolSSA.lean` derives an exact append-only record history and
+[ProtocolSSA.lean](../../QParamSpecSys/SSA/ProtocolSSA.lean) derives an exact append-only record history and
 unique writes from the existing canonical protocol checker. Its
 `materialized_ssa` theorem links that history to the existing complete source
 expansion relation, including calls and loops. It requires successful source
 materialization and the full canonical resource certificate; neither is assumed
 to follow automatically from OCaml compilation.
 
-`QParamSpecSys/TraversalIntegrity.lean` proves primitive-loop expansion length for
+[TraversalIntegrity.lean](../../QParamSpecSys/SSA/TraversalIntegrity.lean) proves primitive-loop expansion length for
 arbitrary natural trip counts. Its `2^63` regression theorem does not enumerate
 the loop or prove that executable materialization can handle that size: it proves
 that a successful materialization cannot return only the preceding operation.
@@ -77,3 +82,14 @@ detected no source drift. The full OCaml `dune runtest` suite also passed in the
 isolated `_build_ssa_integrity` build directory. The first combined audit was
 correctly rejected for fixture edits during its run; the settled rerun above is
 the report to use.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CompilerSSAIntegrity.Proofs
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

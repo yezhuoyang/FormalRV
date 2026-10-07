@@ -2,7 +2,9 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Fourier/readout lemmas connect the implemented transform and measurement to the reference distribution. They keep the readout event separate from the arithmetic relation that produced the state.
+
+**Example:** equal output probabilities can justify a measurement interface even when the intermediate circuits differ.
 
 - [ChainIdealIQFT](ChainIdealIQFT.lean)
 - [HoareCosetIQFT](HoareCosetIQFT.lean)

@@ -1,5 +1,10 @@
 # Nested calls and loops mixed with caller system calls
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These are hand-authored resource/protocol workloads. They exercise the existing system semantics;
 they do not claim a particular logical algorithm, T-injection implementation, or error-rate guarantee.
 Every file declares its machine, factory, gadget, and program specifications with explicit units.
@@ -126,3 +131,14 @@ of the local proof import closure and source inputs.
 controls, 44 clean example/control declarations, three generic storage-floor rules,
 and 130 Python tests. All 270 recorded input hashes were rechecked after the run.
 Recheck those hashes before relying on the report after further edits.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.MixedSystemCalls.Proofs
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

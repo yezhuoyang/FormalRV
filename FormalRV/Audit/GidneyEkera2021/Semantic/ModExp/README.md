@@ -2,7 +2,9 @@
 
 [Back to semantic index](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+The modular-exponentiation chain composes lookup-additions, multiplication and inverse cleanup across exponent windows.
+
+**Reading example:** processing a window with value `j` updates the accumulated residue by its selected power. The loop invariant states which exponent prefix has already been applied.
 
 - [HoareLoadedArithmetic](HoareLoadedArithmetic.lean)
 - [HoareLoadedComposition](HoareLoadedComposition.lean)

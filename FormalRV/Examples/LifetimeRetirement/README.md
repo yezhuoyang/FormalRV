@@ -1,5 +1,35 @@
 # Explicit release, historical SSA, and local gadget retirement
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+Release makes physical capacity available again; it does not permit reuse of an old virtual allocation or record identity. These examples check retirement and history across sequential uses, loops, and calls.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `ChannelControls.lean`, `Channels.lean`, `SystemTraceRetirement.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Controls.lean](Controls.lean), [Parametric.lean](Parametric.lean), [Proofs.lean](Proofs.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.LifetimeRetirement.Proofs
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 The canonical resource-certificate command now generates two additional checked declarations:
 `executed_trace_ssa_checked` and `retired_ancilla_names`. For every explicit release occurrence,
 the second declaration proves that the released name is absent from every later instruction's
@@ -12,11 +42,11 @@ permanent retirement. It does not claim universal correctness of the OCaml compi
 
 ## Canonical proof path
 
-- `QParamSpecSys/LifetimeRetirement.lean` reuses the existing lifetime transition, physical-pool
+- [LifetimeRetirement.lean](../../QParamSpecSys/SSA/LifetimeRetirement.lean) reuses the existing lifetime transition, physical-pool
   realization, and whole-trace SSA definitions. Every live private name has a prior allocation
   origin. SSA prevents reopening that name, and ownership prevents later use, routing, or release.
   Factory workspace is included in the historical allocation set.
-- `QParamSpecSys/CallRetirement.lean` derives private/borrowed separation from the existing named
+- [CallRetirement.lean](../../QParamSpecSys/CallMemory/CallRetirement.lean) derives private/borrowed separation from the existing named
   gadget storage contract. The caller does not need to inspect the implementation or prove that
   each released name was not borrowed. Local historical SSA remains an explicit proof input.
 - `Compile/SystemTraceRetirement.lean` connects this footprint conclusion to the existing Kraus
@@ -68,10 +98,7 @@ three distinctions in the kernel, and `ftq_vm/test_retirement.py` checks actual 
 Reproduce the Lean checks with:
 
 ```text
-lake build FormalRV.Examples.LifetimeRetirement.Controls \
-  FormalRV.Examples.LifetimeRetirement.Parametric \
-  FormalRV.Compile.SystemTraceRetirement \
-  FormalRV.Examples.SplitBinding.Channels FormalRV.Examples.SplitBinding.ChannelControls
+lake build FormalRV.Examples.LifetimeRetirement.Controls FormalRV.Examples.LifetimeRetirement.Parametric
 ```
 
 Reproduce the independent audit and VM suite with:
@@ -98,3 +125,5 @@ quantum interpretation, including guarded record effects, and establish compiler
 preservation by structural induction. The partial-trace theorem requires a supplied tensor
 partition and proved local operators; it does not infer them from qubit names. Existing machine,
 protocol, bandwidth, scheduling, and mandatory-work lower-bound gates remain necessary.
+
+</details>

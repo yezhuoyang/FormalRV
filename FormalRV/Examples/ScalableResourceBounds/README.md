@@ -1,5 +1,34 @@
 # Concrete upper bounds and independent lower bounds
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+An upper bound comes from a feasible schedule; a lower bound needs compulsory work or dependencies that survive rescheduling. Here the causal extraction floor includes 550 ns measurement plus 10,000 ns decoding. Sequential and parallel schedules can have different admitted completion times and peaks.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `LoopedPrivatePorts.lean`, `OwnershipDecision.lean`, `OwnershipParts.lean`, `PermutedPortsTemplate.lean`. Those claims do not provide a current certificate.
+
+Current local source: [ArithmeticRouteHistory.lean](ArithmeticRouteHistory.lean), [BorrowedInputPartsControls.lean](BorrowedInputPartsControls.lean), [Causal.lean](Causal.lean), [ClockedPrimitiveLocal.lean](ClockedPrimitiveLocal.lean), [Compare.lean](Compare.lean), [CompletionParts.lean](CompletionParts.lean), [ExpansionParts.lean](ExpansionParts.lean), [LoopChunks.lean](LoopChunks.lean), [MemoryParts.lean](MemoryParts.lean), [MixedCallDecoder.lean](MixedCallDecoder.lean). See [the directory](./) for the remaining modules. File presence is an inventory check, not a fresh proof build.
+
+## Check a current certificate
+
+From the repository root:
+
+```sh
+lake build FormalRV.Examples.ScalableResourceBounds.Compare
+```
+
+This checks the selected component; it is not a whole-paper theorem.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 All listings contain an explicit machine, helper reservations and a named program
 resource contract. `qubits`/`runtime` are upper bounds;
 `qubits_min`/`runtime_min` are lower bounds, with `total`/`ns` units.
@@ -332,3 +361,5 @@ The nine VM regressions vary ancilla/classical bandwidth, decoder count/latency,
 qubit capacity and SSA freshness, and reject a singleton route in the routed sibling example.
 `RouteArity.lean` proves that a singleton route has no complete physical resource certificate,
 even though it passes the preliminary supported-instruction predicate.
+
+</details>

@@ -1,6 +1,8 @@
 # Code map
 
-One index of the repository that every agent queries before it writes, moves or deletes code.
+[Project overview](../../README.md) · [Documentation guide](../README.md)
+
+Find the existing implementation before changing it. This index connects each component to its purpose, entry points, dependents and active owner.
 
 ## Ask it
 
@@ -20,12 +22,16 @@ It is registered as the MCP server `formalrv-codemap` in `.mcp.json`; the same q
 | Curated entries that match nothing | `codemap_lint` | `... lint` |
 | Rebuild the index after files move | `codemap_refresh` | `... build` |
 
+For example, `where "decoder readiness"` locates the existing component;
+`dependents` checks who still uses it before a move. A map entry describes ownership
+and structure, not a proof that the component builds or that a resource claim holds.
+
 ## Rules for agents
 
 1. Before creating a file, run `where`. If a component already covers the subject, extend it or reuse its entry points.
 2. Before a move, rename or delete, run `status` and `dependents`. A path with an owner in flight is not touched. "No finding" is not permission to delete.
 3. A file can be alive without any Lean importer: scripts, OCaml emitters, CI and audit runners name modules and paths as strings. `dependents` lists them for Lean modules; the default `lake build` does not check them. For OCaml, Python and script files the index has no dependents data: search for the file name.
-4. Most of the tree is untracked in git. An untracked file is the only copy: snapshot it before any operation that could lose it.
+4. Check `git status` before working. An untracked file may be the only copy: snapshot it before any operation that could lose it.
 5. When you start work on a path, add a line to `owners.json`; remove it when the work is installed.
 6. When you move or retire code, update `areas.json` and `findings.json` in the same change, then run `build`.
 

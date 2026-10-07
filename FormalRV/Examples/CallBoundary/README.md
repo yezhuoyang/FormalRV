@@ -1,5 +1,10 @@
 # Gadget entry and return coherence
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These text examples exercise the canonical resource certificates and the independent `ftq_vm`.
 Each file contains a machine specification with explicit units, a factory specification, a complete
 gadget resource specification, and a program resource specification.
@@ -29,7 +34,7 @@ sequence of internal snapshot updates. A general combined nested trace remains a
 Run from the repository root:
 
 ```powershell
-C:/Python314/python.exe -m ftq_vm.audit_boundary --lean --report compiler/_scratch/resource-review/BOUNDARY_AUDIT.json
+python -m ftq_vm.audit_boundary --lean --report compiler/_scratch/resource-review/BOUNDARY_AUDIT.json
 ```
 
 This supplements the existing suite auditor, using the same source/hand/VM comparison and fresh
@@ -43,3 +48,15 @@ Validated checkpoint: `BOUNDARY_AUDIT.json` and `BOUNDARY_VALIDATION.json` pass,
 38 boundary example declarations and four general boundary rules. Together with the reconciled
 existing suites, the checkpoint covers 89 text examples, 1,030 checked example declarations,
 and 109 Python tests. The compiler is unchanged in this supplement.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallBoundary.Proofs
+python -m unittest ftq_vm.test_call_boundary
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

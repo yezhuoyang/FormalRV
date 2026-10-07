@@ -1,5 +1,10 @@
 # Source-linked extraction sequences
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These are actual OCaml QEC-to-SysProg outputs for the five-qubit non-CSS code. The QEC
 program contains three extraction/decode regions with round counts 1, 2, 1 and disjoint
 scratch/syndrome bands [0,4), [4,12), [12,16). The compiler retains calls to its extraction
@@ -127,3 +132,15 @@ The quantified iteration-count control uses the local composition rule for arbit
 and `count`. The independent VM suite passed all 246 tests, including seven nested-loop tests.
 All twelve regenerated QEC/machine/specification/SysProg artifacts matched the saved files
 byte for byte, and all three saved VM audit hashes matched their actual outputs.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.ExtractionSequence.Controls
+python -m unittest ftq_vm.test_extraction_sequence
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

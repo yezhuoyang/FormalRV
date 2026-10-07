@@ -1,5 +1,36 @@
 # Machine-parameter audit
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+These handwritten programs vary machine assumptions independently of compiler scheduling. For example, overlapping ancilla preparations must fit their summed bandwidth demand, even when the qubit pool is large enough. Current checks are [Proofs](Proofs.lean), [Controls](Controls.lean), and [Sweep](Sweep.lean).
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `PassiveSuffix.lean`, `PermutedInputs.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Controls.lean](Controls.lean), [Proofs.lean](Proofs.lean), [Sweep.lean](Sweep.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.MachineParameters.Proofs
+python -m unittest ftq_vm.test_machine_parameters
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 These are hand-authored physical system programs. They test the machine contract independently
 of OCaml scheduling, using the text VM and the canonical Lean resource/protocol certificates.
 Each positive file declares every machine field with a unit, a factory implementation assumption,
@@ -137,3 +168,5 @@ This suite checks physical resource and protocol admission. It is not a quantum-
 a complete proof of arbitrary recursive source compilation. Positive idle-maintenance admission,
 the generic nested source/protocol execution construction, and larger algorithm certificates remain
 separate obligations; see [the canonical handoff](../CallMemory/HANDOFF.md).
+
+</details>

@@ -1,5 +1,10 @@
 # QEC call projection: compiler regression and checked resource examples
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These are actual R2 outputs with explicit machine, gadget and program specifications.
 They isolate full-source-signature argument pairing, scalar substitution, administrative
 syndrome positions, fresh private allocation frames and nested call service admission.
@@ -9,7 +14,7 @@ syndrome positions, fresh private allocation frames and nested call service admi
 Previously, R2 paired scalar-only formal names with the complete source argument list.
 For `reserve(FiveQubit[1] LogicData, n)` called as `reserve(LogicData, 2)`, this bound
 `n` to `LogicData`; the small example failed with `unbound parameter 'LogicData'`.
-`compiler/lib/qec_call_arguments.ml` now pairs the complete signature and actual list
+[qec_call_arguments.ml](../../../compiler/lib/qec_admission/qec_call_arguments.ml) now pairs the complete signature and actual list
 first, validates their full arity and family-identifier syntax, and then erases family
 positions. Widths, spans and emitted scalar arguments share this projection.
 Duplicate source formal names are refused, including collisions across formal roles.
@@ -21,7 +26,7 @@ incorrect source syndrome base, and confirms fresh compiler-supplied record base
 
 ## General rule and actual source connection
 
-`FormalRV/Compile/QecCallProjection.lean` proves nine clean declarations:
+[QecCallProjection.lean](../../Compile/Admission/QecCallProjection.lean) proves nine clean declarations:
 accepted projection has complete positional coverage, valid signatures are accepted,
 emitted names are exactly the scalar names, uniqueness is preserved, projected binding
 agrees with independent full-signature source binding, and expression substitution
@@ -94,3 +99,15 @@ lowering branch, callee quantum correctness and recursive source composition, or
 refinement of the complete OCaml executable/parser to the Lean semantics. The established
 local extraction proofs and these call rules still need one general source-linked
 composition theorem; successful finite resource checks cannot replace that theorem.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallProjection.Controls
+python -m unittest ftq_vm.test_call_projection
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

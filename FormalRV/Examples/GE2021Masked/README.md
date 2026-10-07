@@ -1,5 +1,10 @@
 # Complete GE2021 masked preparation: compiler and admission target
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `cPrepMasked.qec` contains the **entire unchanged body** of `cPrepMasked` from
 `FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec`, using Surface [[729,1,27]].
 The harness specializes only the enclosing family extents. It checks exact equality
@@ -146,6 +151,9 @@ is the reusable prerequisite; it is not itself a proof of this whole gadget.
 interfaces and machine are exactly identical to the saved preparation source. Their implementations
 do not require a new proof simply because they appear in this caller.
 
+<details>
+<summary>Detailed derivations and recorded checks</summary>
+
 ## Public extraction boundaries
 
 Each extraction call borrows all 729 physical qubits of its parent block for the
@@ -222,13 +230,13 @@ to their addresses. The source's workspace width counted them before translation
 These quantities are equal for every natural address, including aliased parents,
 but the previous syntactic comparison rejected the complete source.
 
-`compiler/lib/index_equivalence.ml` performs conservative arithmetic equality for
+[index_equivalence.ml](../../../compiler/lib/expr/index_equivalence.ml) performs conservative arithmetic equality for
 admission. It cancels common additive terms under truncated subtraction and compares
 commutative sums. It never samples the witness or assumes different symbolic addresses
 are distinct. Shared expression nodes and repeated sum coefficients stay compressed.
 The printer and the source instructions are unchanged by this comparison.
 
-`FormalRV/Compile/RelocatedParentCount.lean` proves six general arithmetic declarations,
+[RelocatedParentCount.lean](../../Compile/Lowering/Resources/RelocatedParentCount.lean) proves six general arithmetic declarations,
 including the exact source/compiler count shapes and the 19,656-entry per-parent width.
 All six passed the kernel/clean-declaration checks. These laws justify the relevant
 arithmetic rewrite; they are not a universal proof of the OCaml comparison implementation.
@@ -272,3 +280,5 @@ failed executions and legacy-cache refusal.
 
 Whole-GE2021 completion is a planning estimate of approximately **59%**
 (45–65% uncertainty), not a percentage of a formally enumerated proof.
+
+</details>

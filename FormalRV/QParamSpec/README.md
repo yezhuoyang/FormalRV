@@ -1,80 +1,34 @@
-# QParamSpec: specifications and proofs for `.prog`
+# QParamSpec: what a source program promises
 
-QParamSpec reads `.prog` text into `Circ` (`FormalRV/QParam`), parses the `spec` blocks written next to
-each gadget, gives those specs one meaning on the canonical rail (`toBaseCom` then `c_eval`), and
-provides the proof rules used to show that a gadget meets its spec. It is also the only Lean reader of
-program-stage folders. Paper audits and examples build their `.prog` proofs on this layer.
+This layer reads `.prog` specifications and gives their assertions a shared state meaning. A proof must establish the parsed assertion for the actual source command.
 
-Two spec front ends are live and a migration between them is in progress: the older `Parser.lean` spec
-half with `Core/SpecAst.lean` (`SProp` over `GExpr`), and the newer `QParamParser`/`QParamExpr`/
-`QParamAst` (`SProp'` over `SExpr`). CI scripts pin files on both sides (`scripts/checks/check_spec_one_home.py`,
-`scripts/checks/check_one_grammar.py`, `scripts/checks/check_one_semantics.py`).
+## A small example
 
-## Layout
+The sequence rule is $\frac{\{P\}C\{R\}\quad\{R\}D\{Q\}}{\{P\}C;D\{Q\}}$. For two X gates, $|v\rangle\mapsto|1\oplus v\rangle\mapsto|v\rangle$. Resource composition is checked separately.
 
-Counts are from `python scripts/codemap/codemap.py area FormalRV/QParamSpec`; rerun it for current data.
+Start with the [Hoare rules](Hoare/README.md). A basis-value argument must retain phase information before it can justify a coherent or entangled caller.
 
-| Folder | Modules | In default build | Contents |
-|---|---|---|---|
-| (flat) | 44 | 38 | parser, spec language, congruence and triple rules |
-| `Core/` | 10 | 10 | stage-folder readers, source loading, old spec AST, wire census, ledgers |
-| `Basis/` | 48 | 16 | the basis-writer rail (`Rail.lean`) and per-construction basis facts |
-| `Hoare/` | 62 | 4 | Hoare rules on the density semantics, including the `Record*` family |
-| `QParam/` | 0 | - | documents only (see below) |
+## Source map
 
-Most of `Basis/` and `Hoare/` is built only through `FormalRV.Targets.All` (the paper audit targets).
+These links point to the current source files; theorem hypotheses and proof
+status are stated there.
 
-Flat files, by family:
+- [Basis/Rail.lean](Basis/Rail.lean)
+- [Parser.lean](Parser.lean)
+- [FromProg.lean](FromProg.lean)
+- [Show.lean](Show.lean)
+- [Programs.lean](Programs.lean)
+- [ProgramsQ.lean](ProgramsQ.lean)
+- [Oracles.lean](Oracles.lean)
+- [GadgetLibrary.lean](GadgetLibrary.lean)
+- [Hoare.lean](Hoare.lean)
+- [Core/ProgramSource.lean](Core/ProgramSource.lean)
 
-- Program front end: `Parser.lean` (`.prog` text to `Circ`; `parseFile`, `parseChecked`),
-  `FromProg.lean` (`prog_def`/`spec_def`), `Show.lean` (printer), `Programs.lean`, `ProgramsQ.lean`,
-  `Oracles.lean`, `GadgetLibrary.lean`, and the checks `ParserCheck`, `ParserRecordReadCheck`,
-  `PathResolveCheck`.
-- Spec language: `QParamExpr` (numeric tower and logic), `QParamAst` (bands, writers, kets),
-  `QParamParser`, `QParamFromProg` (`qparmspec_def`), `QParamMeaning` (state meaning), `QParamEval`,
-  `QParamBinding`, `QParamBridge`, `QParamCompose` (composition judgment), `QParamCtxCongr`,
-  `QParamLayering`, plus `Norm`, `Placement`, `LoweringDomain`, `OutcomesBornBound`,
-  `ProgramSatisfiesItsSpec`, `IndexedBandChecks`.
-- Proof rules: `Hoare.lean` (`Triple`), `SpecTriple*` (sequence, loop, call frame, measurement frame,
-  consequence), `CallFrameTwoWindow`, `GateLocality`, `ExprLemmas`.
-- Congruence and cost transport: `DefEnvCongr`, `DefEnvHoldsCongr`, `GenvCongr`, `RenameCongr`,
-  `BlockFieldCongr`, `CostEnvCongr`, `CostCallLoop`, `CostSelfRec`.
+<details>
+<summary>Additional modules in this directory</summary>
 
-## Entry points to reuse
+[BlockFieldCongr](BlockFieldCongr.lean), [CallFrameTwoWindow](CallFrameTwoWindow.lean), [CostCallLoop](CostCallLoop.lean), [CostEnvCongr](CostEnvCongr.lean), [CostSelfRec](CostSelfRec.lean), [DefEnvCongr](DefEnvCongr.lean), [DefEnvHoldsCongr](DefEnvHoldsCongr.lean), [ExprLemmas](ExprLemmas.lean), [GateLocality](GateLocality.lean), [GenvCongr](GenvCongr.lean), [IndexedBandChecks](IndexedBandChecks.lean), [LoweringDomain](LoweringDomain.lean), [Norm](Norm.lean), [OutcomesBornBound](OutcomesBornBound.lean), [ParserCheck](ParserCheck.lean), [ParserRecordReadCheck](ParserRecordReadCheck.lean), [PathResolveCheck](PathResolveCheck.lean), [Placement](Placement.lean), [ProgramSatisfiesItsSpec](ProgramSatisfiesItsSpec.lean), [QParamAst](QParamAst.lean), [QParamBinding](QParamBinding.lean), [QParamBridge](QParamBridge.lean), [QParamCompose](QParamCompose.lean), [QParamCtxCongr](QParamCtxCongr.lean), [QParamEval](QParamEval.lean), [QParamExpr](QParamExpr.lean), [QParamFromProg](QParamFromProg.lean), [QParamLayering](QParamLayering.lean), [QParamMeaning](QParamMeaning.lean), [QParamParser](QParamParser.lean), [RenameCongr](RenameCongr.lean), [SpecTripleCallFrame](SpecTripleCallFrame.lean), [SpecTripleConseq](SpecTripleConseq.lean), [SpecTripleLoop](SpecTripleLoop.lean), [SpecTripleMeasFrame](SpecTripleMeasFrame.lean), [SpecTripleSeqBasisWriter](SpecTripleSeqBasisWriter.lean).
 
-- `Core/ProgramSource.lean` (`FormalRV.ProgramSource.readText`) and `Core/ProgramStr.lean`
-  (`program_str`): read every program stage through these, never with a raw file read (`AGENTS.md`).
-- `FromProg.lean`, `Parser.lean`, `Core/SourceLoad.lean` to bind a `.prog` file in Lean.
-- `QParamFromProg.lean`, `QParamMeaning.lean`, `QParamEval.lean`, `QParamCompose.lean` for specs.
-- `Basis/Rail.lean` (the most imported module of the layer), `Basis/BasisAct.lean`,
-  `Basis/ForgetBasis.lean`, `Basis/ReadoutEvent.lean` for basis-state reasoning.
-- `Hoare.lean` (`Triple`), `Hoare/Parsed.lean`, `Hoare/PairSupport.lean`, `Hoare/CoherentPairs.lean`,
-  `Hoare/ResetFrame.lean` for density-level proofs.
+</details>
 
-## Where new code goes
-
-- Generic proof rules about parsed specs: the flat `SpecTriple*`/congruence files or a new flat file.
-- Hoare rules on density states: `Hoare/`. Basis-state facts: `Basis/`. Shared infrastructure and
-  readers: `Core/`.
-- Facts about one paper's gadget: that paper's `FormalRV/Audit/<Paper>/Semantic` branch.
-  Example programs: `FormalRV/Examples`.
-- Run `python scripts/codemap/codemap.py where "<what you are writing>"` first, and
-  `python scripts/codemap/codemap.py status <path>`: some files here are claimed by a live session.
-
-## Build state and legacy
-
-- Not in any build target: `Hoare/KrausCommutation.lean` (imported by off-target `Compile` and
-  `QParamSpecSys` modules) and `Hoare/RecordCollection.lean` (no importers).
-- `FormalRV/QParamSpec.lean` and a few modules here import Examples, Audit or Arithmetic modules; the
-  code map lists this as a layering defect, not dead code.
-
-## Documents
-
-- `QParam/GRAMMAR.md`: the definitive spec-syntax grammar. Lean headers cite it by path.
-- `QParam/ARITH_PORT_LEDGER.tsv` (generated by `scripts/generators/build_arith_ledger.py`),
-  `QParam/PLAN_ARITHMETIC_PORT.md` and `QParam/TRANSPLANT.md`: read or cited by scripts and Lean files.
-- `QParam/AUDIT.md`, `GAPS.md`, `GAPS_raw.md`, `PLAN_CORPUS_PROOFS.md`, `PROMPT_ARITHMETIC_PORT_AGENT.md`:
-  dated plans and audits; many files they name are not in the repository.
-- `Hoare/README.md`: the Hoare proof interface and how to write a proof; its module table is partial.
-- Design: `docs/design/PROGRAM_STAGE_FOLDERS.md`, `docs/design/RECORD_PARITY_GUARD.md`,
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md`; the spec format is `FormalRV/QParam/SPEC_NORM.md`.
+Related guides: [Hoare](Hoare/README.md).

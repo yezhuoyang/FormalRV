@@ -2,7 +2,9 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Arithmetic admission checks register bounds, disjoint operands and the meaning of each parsed arithmetic row. These are the conditions needed before a caller can use an adder or multiplier theorem.
+
+**Example:** if an output register overlaps its supposedly unchanged input, the usual addition contract cannot be applied.
 
 - [HoareArithmeticReference](HoareArithmeticReference.lean)
 - [HoareArithmeticRequires](HoareArithmeticRequires.lean)

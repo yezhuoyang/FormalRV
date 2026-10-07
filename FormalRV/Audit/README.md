@@ -1,90 +1,48 @@
-# Paper audit index
+# Three paper audits
 
-Open a paper folder to review its program files. Its root contains only `.prog`,
-`.qppm`, `.qec` and `.sysprog` artifacts and the two proof directories below.
+**Can the paper's algorithm, optimizations and machine assumptions be made into one checkable program?** Each audit follows the same route:
 
-| Paper | Authored program | Resource review | Semantic review |
-|---|---|---|---|
-| Cain–Xu 2026 | [CainXu2026.prog](CainXu2026/CainXu2026.prog) | [Resource](CainXu2026/Resource/README.md) | [Semantic](CainXu2026/Semantic/README.md) |
-| Gidney 2025 | [Gidney2025.prog](Gidney2025/Gidney2025.prog) | [Resource](Gidney2025/Resource/README.md) | [Semantic](Gidney2025/Semantic/README.md) |
-| Gidney–Ekerå 2021 | [GE2021.prog](GidneyEkera2021/GE2021.prog) | [Resource](GidneyEkera2021/Resource/README.md) | [Semantic](GidneyEkera2021/Semantic/README.md) |
-
-## Layout and generation
-
-```text
-<Paper>/
-  <name>.prog                authored source
-  <name>.qppm                OCaml output, when generated
-  <name>.qec                 OCaml output, when generated with the paper's code
-  <name>.sysprog             OCaml output, when generated with explicit machine/spec inputs
-  Resource/
-    README.md               resource index and current input links
-    Logical/                source-level counts and contracts, grouped by subject
-    System/                 physical-machine resource proofs, where available
-    Tools/                  resource analysis tools, where available
-  Semantic/
-    README.md               semantic index
-    Arithmetic/             adder, modular, multiplication and phase-product proofs
-    Lookup/                 lookup and unlookup proofs
-    Preparation/            state preparation
-    Readout/                Fourier and measurement proofs
-    Loops/                  per-loop contracts and composition, where applicable
-    ModExp/                 modular-exponentiation composition, where applicable
-    Bindings/               parsed-source bindings
-    Contracts/              shared obligations within the paper
-    Composition/            whole-program composition
-    Validation/             regression and counterexample checks
-    Reports/                earlier gap maps and handoffs
+```mermaid
+flowchart LR
+  A[Paper + source program] --> B[Logical measurements]
+  B --> C[Concrete error-correcting codes]
+  C --> D[Timed system calls]
+  D --> E[Independent resource VM]
+  A --> F[Hoare proofs of specifications]
+  B --> F
 ```
 
-Only populated categories are present. The GE2021 `.shared.prog` at the root is
-an authored source library used by the main program. A proof-specific readout
-contract is under `Semantic/Inputs`; it is not a second full-paper implementation.
+| Audit | Main idea being tested | Start here |
+|---|---|---|
+| Gidney–Ekerå 2021 | Windowed arithmetic, carry runways and reaction-limited execution | [Paper guide](GidneyEkera2021/README.md) |
+| Gidney 2025 | Cheaper arithmetic with hot/cold storage | [Paper guide](Gidney2025/README.md) |
+| Cain–Xu 2026 | High-rate codes and parallel carry-lookahead arithmetic | [Paper guide](CainXu2026/README.md) |
 
-Generate downstream stages with the [OCaml compiler](../../compiler/README.md).
-Do not hand-edit generated program stages or add `#` comments to any of the four
-program formats. Put explanations in Markdown and explicit machine/contract
-inputs in the resource branch or shared input catalog.
+A gap can belong to the paper, our implementation, or an unresolved interface between them. **A slower compiled schedule is not a lower bound on the paper's best possible schedule.** Each guide distinguishes those cases and links conclusions to evidence.
 
-The existing three QPPM snapshots currently **differ from the current OCaml
-emitter's output**, including specification/resource fields. They were retained
-unchanged during this move because downstream audits bind to those bytes.
-Do not treat them as reproduced current OCaml outputs. See the
-[generation check](Resource/Reports/GENERATION_STATUS.json); reproduce it with
-`python scripts/check_paper_generation.py`. Reconciliation and regeneration of
-dependent inputs remain necessary; layout validation does not certify generation.
-The current check also generates each authored paper twice into temporary review
-paths using `prepare_qppm`. These fresh candidates reproduce byte-for-byte, as
-does fresh distance-27 GE2021 QEC generated from its new QPPM candidate. This
-separate positive result does not reconcile the stored proof snapshots.
-The stored GE2021 QEC preparation also differs from fresh OCaml lowering of its
-current QPPM input. The same check records that difference and its first location.
+## What counts as evidence?
 
-**Missing stages remain missing.** The three roots currently have authored source
-and generated QPPM. The full distance-27 GE2021 QEC preparation is in the
-[resource input catalog](Resource/PaperInputs/GE2021/README.md), with its
-limitations. No paper-faithful, admitted full `.sysprog` is currently available
-for these three papers. This reorganization does not establish new resource results.
-See the [current OCaml audit status](Resource/PaperInputs/OCAML_RESOURCE_STATUS.md).
-The [compilation continuation](Resource/Reports/THREE_PAPER_COMPILATION_CONTINUATION.md)
-records a complete current GE2021 review compilation in compiler scratch. Its VM
-run requires missing execution inputs; compilation is not full-paper admission.
+| Evidence | What it establishes |
+|---|---|
+| Semantic proof | The parsed program satisfies its stated contract, under its hypotheses. |
+| Compiler check | The emitted artifact passes the particular compiler checks reported. |
+| Resource VM acceptance | A second implementation checks the listing against the supplied machine and budgets, within its documented scope. |
+| Analytical model | A calculation or hypothetical improvement; it is not an executed or admitted listing. |
 
-## Shared audits and supporting material
+Each paper has authored source, generated stage folders, a README and two branches: **Semantic** for meaning and **Resource** for cost. A program stage is a folder with a `sources` build list; use the [shared stage reader](../../scripts/program_sources.py), not a recursive suffix search. The [compiler](../../compiler/README.md) and [VM](../../ftq_vm/README.md) guides explain the checking boundaries.
 
-- [Resource inputs and machine profiles](Resource/PaperInputs/README.md): actual-code components, compiler inputs and VM reports.
-- [Resource reports](Resource/Reports): resource ledgers, cleanup records and the [old-to-new path map](Resource/Reports/LAYOUT_MIGRATION.json).
-- [Shared semantic rules](Semantic/README.md): cross-paper Hoare contracts, outcomes and validation.
-- [Vanilla reference](Vanilla/Semantic/README.md): textbook Shor, separate from paper implementations; [resource branch](Vanilla/Resource/README.md).
-- The dated compiler-approximation review of 2026-09-05 is retired to `archive/CompilationApproximation_2026_09_05` (not built; kept for provenance).
+## Reproduce a check
 
-Earlier overviews are retained in `Semantic/Reports` as historical records. Use
-the current input reports and the actual theorem statements to assess scope.
+Run from the repository root after the [build prerequisites](../../README.md):
 
-## Maintaining the layout
+```powershell
+python scripts/build/build_hoare.py --list
+python scripts/regenerate_paper_listings.py --help
+python scripts/check_audit_layout.py
+```
 
-Run `python scripts/check_audit_layout.py` from the repository root. It checks the
-paper-root layout, program includes, comment policy and Audit import targets.
-Run `python scripts/build/build_hoare.py --list` to inspect source-bound build targets
-before a selective Lean build. The relocation preserves declaration namespaces;
-import modules by their new paths, without renaming existing theorem references.
+These list source-binding modules selected for refresh, describe fresh candidate generation, and check repository layout. They do not establish a new resource result. Fresh compilation uses today's compiler and inputs; paper guides identify the saved inputs and logs for dated results.
+
+[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and [Vanilla Shor](Vanilla/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.
+
+**Layout-check limitation:** the current checker still disallows paper-root `README.md` files. It therefore reports a layout-only mismatch for the three guides requested here; production checker code is unchanged by this documentation revision.

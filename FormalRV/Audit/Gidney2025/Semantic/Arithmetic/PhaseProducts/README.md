@@ -1,22 +1,13 @@
-# Gidney2025: Arithmetic/PhaseProducts
+# Gidney2025 · Power products and their release
 
-The source release row now also admits an earlier discarded interval through
-its bounded `keep` parameter. `release_on_marginal` in the existing family,
-source, and action adapters consumes it without caller-side body locality.
-The full-spectator instance and its existing callers are retained. The reverse
-two-release sequence uses this shared path; its complete input admission is pending.
+[Paper audit](../../../README.md) · [semantic guide](../../README.md)
 
-The release row now has full spectator scope outside its private records.
-`HoareProductReleaseFamily` proves its writer interpretation using the existing
-product and spectator algebra; `HoarePowerProductRelease` binds it to the authored
-specification. `HoareProductFamilyConsume`, `HoareProductSourceConsume` and
-`HoareProductActionConsume` form the shared assertion-only consumption path.
-`HoareProductSpectatorAction` delegates to that path; its old release framing
-proofs are removed. Focused checks pass; fresh aggregate validation is pending.
+Build the address products used by lookup and release their workspace through measurement and correction. Caller proofs consume the parsed release assertion, including its spectator scope.
 
-[Back to semantic index](../../README.md)
+**Example.** Measuring a product bit in X can attach a sign to the retained address. The release correction must cancel that sign before the workspace can be forgotten.
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+<details>
+<summary>Proof modules (26)</summary>
 
 - [AnfFoldValue](AnfFoldValue.lean)
 - [HoareAnfAddBackConsume](HoareAnfAddBackConsume.lean)
@@ -44,3 +35,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [PPReleaseCell](PPReleaseCell.lean)
 - [PPReleaseLowering](PPReleaseLowering.lean)
 - [SubmaskIsPowerProduct](SubmaskIsPowerProduct.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

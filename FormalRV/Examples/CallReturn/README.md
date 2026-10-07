@@ -1,5 +1,10 @@
 # Returning one of two active gadgets
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Each file contains its own explicit machine, factory, gadget, and program specifications.
 The machine has four qubits. Two data qubits remain allocated throughout; each call reserves
 one private qubit for its entire span. The concrete private allocations only touch at 1000 ns,
@@ -33,3 +38,15 @@ python -m unittest ftq_vm.test_call_return
 These are concrete upper-bound and return-refinement tests. They do not assert that 3100 ns
 is a universal time lower bound, or that four physical qubits are necessary for every schedule.
 The general dynamic entry/internal-step/nested/protocol simulation remains unfinished.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallReturn.Proofs
+python -m unittest ftq_vm.test_call_return
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

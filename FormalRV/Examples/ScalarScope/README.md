@@ -1,11 +1,16 @@
 # Scalar scope before QEC lowering
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 R2 now checks its incoming QEC AST before simplification, family-argument erasure or
 loop elimination. Checking only the emitted system program can miss an invalid original
 expression: `missing - missing` may simplify to zero, and a family extent can disappear
 entirely from the system signature. The new check does not infer missing parameters.
 
-`compiler/lib/qec_scalar_scope.ml` inspects all statement constructors, including logical
+[qec_scalar_scope.ml](../../../compiler/lib/qec_admission/qec_scalar_scope.ml) inspects all statement constructors, including logical
 addresses, both band endpoints, extraction parents, merge-check workspace, split yields,
 classical selectors, synthesis bands and table-bound indices. It checks scalar actuals
 after positional family/scalar projection, but before simplifying the actual expressions.
@@ -103,3 +108,14 @@ does not add a standalone OCaml reader for arbitrary `.qec` text. Universal pars
 refinement, complete body addressing and protocol/quantum correctness for every lowering
 branch, and universal allocator SSA preservation remain open. Source and target scope
 checks are both necessary but do not by themselves prove their semantic equivalence.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.ScalarScope.Controls
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -1,8 +1,13 @@
-# Gidney2025: Logical/Gadgets
+# Gidney2025 · Operation counts, gadget by gadget
 
-[Back to resource index](../../README.md)
+[Paper audit](../../../README.md) · [resource guide](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Connect the logical resource columns to the actual parsed gadget bodies. Composition adds counts and substitutes each call’s arguments; physical time also needs a schedule and a machine.
+
+**Example.** A loop with k identical calls of cost c has logical cost k·c. This says nothing about whether the calls can overlap in time.
+
+<details>
+<summary>Proof modules (11)</summary>
 
 - [Adders](Adders.lean)
 - [Approx](Approx.lean)
@@ -15,3 +20,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [Program](Program.lean)
 - [Qft](Qft.lean)
 - [Tail](Tail.lean)
+
+</details>
+
+These logical results do not establish physical runtime or qubit capacity. Use the [resource guide](../../README.md) for the checked schedule, machine and limits.

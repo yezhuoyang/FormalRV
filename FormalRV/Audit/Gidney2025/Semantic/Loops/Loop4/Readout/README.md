@@ -1,15 +1,13 @@
-# Gidney2025: Loops/Loop4/Readout
+# Gidney2025 · Loop4: readout
 
-September 26: the whole-step and product graph-row modules retain their import
-boundaries. Their inlining-based claims had already been removed; the remaining
-empty sections and four stale verification names are now removed too. No authored
-specification or remaining proof declaration was deleted. Whole-parent composition
-and the final >=1/8 outcome remain open. Aggregate revalidation is in progress;
-see the current semantic gap map for evidence and completion counts.
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-[Back to semantic index](../../../README.md)
+Connect readout records to the loop’s retained data and subsequent corrections. This folder concerns the residue-dependent contribution to the result accumulator.
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+**Example.** A measurement produces both an output branch and a record; its consumer must use that same record, at a fresh in-bounds location.
+
+<details>
+<summary>Proof modules (8)</summary>
 
 - [HoareLoop4AdderReadout](HoareLoop4AdderReadout.lean)
 - [HoareLoop4ConditionalGraphRows](HoareLoop4ConditionalGraphRows.lean)
@@ -19,3 +17,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareLoop4ReadoutGraphBindings](HoareLoop4ReadoutGraphBindings.lean)
 - [HoareLoop4SecondReadoutGraph](HoareLoop4SecondReadoutGraph.lean)
 - [HoareLoop4WholeGraphRows](HoareLoop4WholeGraphRows.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

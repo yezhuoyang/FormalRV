@@ -1,5 +1,10 @@
 # Authored system contracts are compiler inputs
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `parallel_frames.qppm` calls a Steane X-frame gadget on two distinct logical blocks.
 The machine charges 50 ns per frame update. Each call has a 7-qubit, 50-ns contract;
 the program target is 14 qubits and 50 ns. Both calls begin at zero. Initial data

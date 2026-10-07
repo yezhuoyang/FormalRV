@@ -1,5 +1,10 @@
 # Atomic decoder input service
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These examples use the existing decoder syscall with an explicit input phase:
 
 ```text
@@ -68,3 +73,15 @@ phase for its atomic 19,656-bit input. Its machine remains fixed. Bounded routin
 maintenance now pass the full readout VM audit in `../RoutingLadder`, at 2,871 qubits and
 107,127,345 ns physical completion (116,787,945 ns including call reservations). The full
 readout Lean certificate remains open, as do all three complete paper resource certificates.
+
+## Check this example
+
+The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.SizedDecode.Resource
+python -m unittest ftq_vm.test_sized_decode
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -1,5 +1,10 @@
 # Repeated magic requests without scalar capture
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `compiler/test/magic_scope.ml` compiles these QEC programs with explicit machine,
 factory and program contracts. The source count deliberately uses `rv_m` or
 `rv_m_1`, names that used to collide with the generated draw-loop binder.
@@ -37,3 +42,15 @@ Validation: all 15 explicit new Lean proof gates and the three canonical resourc
 certificates pass the final targeted build (4037 jobs). The complete isolated OCaml
 regression suite passes, and the independent VM suite passes all 481 tests. No new
 axioms or admitted proofs are used.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.MagicScope.Certificate
+python -m unittest ftq_vm.test_magic_scope
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

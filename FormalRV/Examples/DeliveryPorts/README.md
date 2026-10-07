@@ -1,5 +1,10 @@
 # Batched encoded delivery ports
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Rules2 now retains a bounded capability for each physical or logical allocation. Logical
 capacities count encoded blocks; physical bases count qubits. An interior logical-block binding
 retains the remaining capacity of its original allocation. Empty logical allocations cannot
@@ -71,3 +76,15 @@ injection. A factory's encoded output state remains a separate quantum implement
 These local port/resource proofs and compiler checks do not establish universal QEC quantum
 correctness, universal SSA generation, full OCaml-normalizer refinement, or guarded resource
 admission. The encoded Y+ gate synthesizer still needs its source-linked quantum proof.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.DeliveryPorts.Resources
+python -m unittest ftq_vm.test_delivery_ports
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

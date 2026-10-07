@@ -1,22 +1,16 @@
-# Vanilla: semantic review
+# Vanilla Shor: semantic reference
 
-[Audit index](../../README.md) · [Program files](..) · [Resource proofs](../Resource/README.md)
+[Three paper audits](../../README.md) · [Resource obligations](../Resource/README.md)
 
-Proofs are grouped by the program operation they justify: arithmetic, lookup, preparation, readout, loops and whole-program composition. `Bindings` connects proofs to parsed source; `Validation` contains regression and counterexample checks.
+This is the textbook reference against which the optimized paper programs can be understood. It is a separate program, not a substitute implementation for a missing paper workload.
 
-`Reports` preserves earlier gap maps and handoff notes. They are historical records, not current resource certificates. Existing theorem namespaces are retained for compatibility; use the file paths below when importing modules.
+The proof chain grows from addition to modular multiplication, then modular exponentiation and readout. At each call boundary, the caller must establish the next routine's precondition and keep its workspace clean.
 
-## Proof categories
+| Topic | Entry |
+|---|---|
+| Addition | [Adder proof](Arithmetic/Adders/README.md) |
+| Program composition | [Contract chain](Composition/README.md) |
+| Parameter/layout requirements | [Contracts](Contracts/README.md) |
+| Final classical event | [Outcomes](Readout/Outcomes/README.md) |
 
-| Folder | Lean files |
-|---|---:|
-| [.](README.md) | 1 |
-| [Arithmetic/Adders](Arithmetic/Adders/README.md) | 1 |
-| [Composition](Composition/README.md) | 16 |
-| [Contracts](Contracts/README.md) | 1 |
-| [Readout/Outcomes](Readout/Outcomes/README.md) | 3 |
-
-## Reports
-
-- [CHAIN_METHOD](Reports/CHAIN_METHOD.md)
-- [TUTORIAL](Reports/TUTORIAL.md)
+[Chain method](Reports/CHAIN_METHOD.md) and [tutorial](Reports/TUTORIAL.md) explain the development. They are historical guides; the current theorem statements specify the actual hypotheses. List the default Hoare target's source bindings with `python scripts/build/build_hoare.py --list` from the repository root.

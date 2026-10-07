@@ -2,7 +2,11 @@
 
 [Back to semantic index](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Composition applies the sequential Hoare rule: a callee's postcondition must establish the next callee's precondition, with the rest of the state framed through.
+
+$\frac{\{P\}\ C_1\ \{R\}\qquad\{R\}\ C_2\ \{Q\}}{\{P\}\ C_1;C_2\ \{Q\}}$
+
+The linked modules supply the program-specific assertions and side conditions.
 
 - [ChainCAddModN](ChainCAddModN.lean)
 - [ChainCondAdd](ChainCondAdd.lean)

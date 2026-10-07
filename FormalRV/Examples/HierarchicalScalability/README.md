@@ -1,5 +1,10 @@
 # Hierarchical proof scalability
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 This checkpoint reuses existing resource theorems. It adds no alternative resource semantics
 and does not replay the expanded GE2021 preparation fragment.
 
@@ -84,3 +89,14 @@ rules, nested machine-sensitive examples, and a separate compiler/VM/proof audit
 Lean certificate synthesis for these interfaces remains open; the OCaml metadata is untrusted.
 The isolated old failure under `compiler/_scratch/resource-review/no-unroll-baseline` is a
 historical reproduction, not the current result.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.HierarchicalScalability.Proofs
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

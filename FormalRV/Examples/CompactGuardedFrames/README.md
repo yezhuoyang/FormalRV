@@ -1,5 +1,10 @@
 # Compact guarded gadgets with fresh frames
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The six SysProg files are outputs of `compiler/test/compact_frames.ml`. Each retains one
 symbolic loop and two opaque calls per iteration. Changing the witness from zero to one billion
 does not change the compiled body. Each file declares its complete machine, gadget reservation,
@@ -82,6 +87,9 @@ with `python FormalRV/Examples/CompactGuardedFrames/audit.py`.
 `PROOF_AUDIT.json` records the source hashes, Lean proof gates, compiler regression/scalability
 tests, and full VM regression run. These fixtures test scheduling after QEC lowering. They do
 not establish universal executable QEC-to-SysProg quantum correctness or the paper proofs.
+
+<details>
+<summary>Detailed proofs and recorded checks</summary>
 
 ## Compositional resource proofs
 
@@ -289,3 +297,16 @@ unchanged; the audit explicitly allows the 1024 paths needed for `n=5`.
 manual single-row checks and rejection controls. Earlier reports remain historical snapshots.
 General quantum reordering, broader symbolic scheduling, continuous idle maintenance,
 universal QEC compiler correctness and complete paper proofs remain open.
+
+</details>
+
+## Check this example
+
+Run the [VM regression](../../../ftq_vm/test_compact_guarded_frames.py) from the repository root:
+
+```sh
+python -m unittest ftq_vm.test_compact_guarded_frames
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

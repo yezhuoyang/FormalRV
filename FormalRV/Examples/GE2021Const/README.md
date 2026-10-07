@@ -1,5 +1,10 @@
 # GE2021 constant preparation: complete component resource certificate
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 This directory compiles and certifies the actual `cPrepConst` gadget from the GE2021 paper
 input. The source body, scalar formals and declared totals are copied exactly by
 `compiler/test/ge2021_component.ml`; only the enclosing family extents are specialized to a
@@ -58,3 +63,14 @@ in the independent VM. See `../GE2021Readout/README.md`, `../RoutingLadder` and 
 for the integrated checks. The full readout Lean resource certificate is still open.
 
 Complete paper resource certificates remain **0/3**.
+
+## Check this example
+
+The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GE2021Const.Resource
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

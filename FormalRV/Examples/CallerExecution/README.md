@@ -1,5 +1,10 @@
 # Caller execution during an opaque gadget call
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These examples read their actual `.sysprog` files into the canonical resource certificates and
 compare the results with independent execution by `ftq_vm`. Both include explicit machine units,
 a factory specification, a complete gadget resource profile, and a program specification.
@@ -45,7 +50,7 @@ machine constraints. These new cases do not add universal lower-bound or schedul
 Run from the repository root:
 
 ```powershell
-C:/Python314/python.exe -m ftq_vm.audit_boundary --suite CallerExecution --lean --report compiler/_scratch/resource-review/CALLER_EXECUTION_AUDIT.json
+python -m ftq_vm.audit_boundary --suite CallerExecution --lean --report compiler/_scratch/resource-review/CALLER_EXECUTION_AUDIT.json
 ```
 
 The shared auditor requires nine new generic rules and all 32 example declarations, records the
@@ -60,3 +65,15 @@ checkpoint covers 91 text examples, 1,062 checked example declarations, 114 Pyth
 26 fresh compiler scheduler fixtures. This extension closes entry space/readiness exposure and
 caller-segment propagation; arbitrary recursive source/protocol composition and positive idle
 maintenance remain open.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallerExecution.Proofs
+python -m unittest ftq_vm.test_caller_execution
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

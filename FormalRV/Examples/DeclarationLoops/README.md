@@ -1,5 +1,10 @@
 # Loop declarations from certified interval bounds
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The compiler previously substituted the last loop value when computing a register declaration.
 That understates decreasing indices, changing denominators, interior remainder peaks and table
 lookups. It also counted unreachable literal-empty bodies. Seven regression controls failed before
@@ -8,7 +13,7 @@ the existing `Gexpr.bound_over` interval walk, then joins the enclosing declarat
 unroll the loop. Temporary renaming preserves endpoint references to outer variables with the same
 name. Unsupported bounds raise an explicit compilation refusal.
 
-`Compile/DeclarationCeiling.lean` reuses `SymbolicBoundWalk.sound` and the existing substitution
+[DeclarationCeiling.lean](../../Compile/Lowering/Loops/DeclarationCeiling.lean) reuses `SymbolicBoundWalk.sound` and the existing substitution
 representation. It proves that successful ceiling generation bounds every reached iteration,
 including shadowed endpoint names. A local body bound composes into the enclosing declaration
 without reopening the body proof. This is a local inference theorem, not a proof of the whole
@@ -64,3 +69,15 @@ lake build FormalRV.Examples.DeclarationLoops.Proofs
 python -m unittest ftq_vm.test_declaration_loops
 python scripts/vm_audits/audit_declaration_loops.py FormalRV/Examples/DeclarationLoops/VM_AUDIT.json
 ```
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.DeclarationLoops.Proofs
+python -m unittest ftq_vm.test_declaration_loops
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

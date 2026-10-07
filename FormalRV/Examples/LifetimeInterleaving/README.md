@@ -1,5 +1,10 @@
 # Concurrent gadget lifetime proofs
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These hand-calculated examples combine two separately checked gadget lifetime runs. The new
 `LifetimeInterleaving.run_weave` theorem derives a canonical global run for any chronological
 interleaving that preserves each component's instruction order and has disjoint full footprints.
@@ -61,3 +66,15 @@ The analogous service-capacity gap is now also closed at the command boundary:
 `source_services` checks complete authored reservations for all nested calls and loop trips.
 For example, two disjoint calls whose 100 ns gates do not overlap still require two gate slots
 when their 1000 ns call spans overlap. This restriction follows the encapsulation contract.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.LifetimeInterleaving.Proofs
+python -m unittest ftq_vm.test_lifetime_interleaving
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -2,7 +2,7 @@
 
 [Back to semantic index](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Validation modules instantiate selected requirements, exercise bindings or record counterexamples. A check at one input point establishes that point; it does not replace the parameterized theorem.
 
 - [PaperPointRequires](PaperPointRequires.lean): the parsed top `requires` holds at the RSA-2048
   paper point, so `CxTop.cx_top_semantic` is not vacuous there (`requires_holds`,

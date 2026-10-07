@@ -2,6 +2,8 @@
 
 [Back to semantic index](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These modules decode the source's `requires` clauses into proof obligations: valid parameters, register layout and the facts needed by calls.
+
+**Example:** a proof conditional on a table identity does not establish that identity for arbitrary external table input; instantiation must supply it.
 
 - [RequiresDecode](RequiresDecode.lean)

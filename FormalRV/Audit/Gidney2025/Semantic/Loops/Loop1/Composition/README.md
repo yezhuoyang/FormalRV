@@ -1,12 +1,13 @@
-# Gidney2025: Loops/Loop1/Composition
+# Gidney2025 · Loop1: composition
 
-The release caller now consumes the full spectator-scoped source assertion.
-The former circuit-locality premise is removed. Focused checks pass; current
-aggregate validation and whole-loop completion remain separate obligations.
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-[Back to semantic index](../../../README.md)
+Compose the actual call sequence from its callees’ parsed pre/postconditions. This folder concerns the windowed lookup-addition that accumulates a discrete logarithm.
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+**Example.** If {P} A {R} and {R} B {Q}, sequencing gives {P} A;B {Q}. The intermediate R must be derived from A, not assumed.
+
+<details>
+<summary>Proof modules (15)</summary>
 
 - [HoareLoop1AdderContract](HoareLoop1AdderContract.lean)
 - [HoareLoop1CallContract](HoareLoop1CallContract.lean)
@@ -23,3 +24,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoareLoop1MarginalRules](HoareLoop1MarginalRules.lean)
 - [HoareLoop1ProductRows](HoareLoop1ProductRows.lean)
 - [HoareLoop1TailRows](HoareLoop1TailRows.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

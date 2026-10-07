@@ -1,11 +1,16 @@
 # Returned syndrome timing at an opaque call boundary
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The scheduler now infers measurement-output identities and readiness offsets during its
 existing local gadget analysis. A nested parent consumes the child's summary. The caller's
 response check reads that summary and keeps the named call intact. It does not reopen the
 callee to reconstruct measurement/decoder pairs.
 
-`QParamSpecSys/DecodeResponsePorts.lean` provides the corresponding Lean interface:
+[DecodeResponsePorts.lean](../../QParamSpecSys/Decode/DecodeResponsePorts.lean) provides the corresponding Lean interface:
 
 - `Contract` equates the port list with all actual measurement outputs and their completion
   times under the specified machine. Missing and fabricated ports both violate the contract.
@@ -61,7 +66,7 @@ Build `DecodeResponsePorts.lean` and `Local.lean`, exporting their `.olean` file
 named in `audit.py`, with `ExitCode=0` recorded after successful completion. Build the six
 compiler tests listed there under `compiler/_build_resource_review`, then run:
 
-```
+```sh
 python FormalRV/Examples/DecoderPorts/audit.py
 ```
 
@@ -83,3 +88,14 @@ Conditional outputs, imported syndrome inputs, and arbitrary parametric caller a
 need interfaces. The new compiler inference rejects these instead of assuming ready records.
 Full paper resource certificates remain 0/3. The main paper path is hierarchical contracts and
 symbolic loop composition, not replay of the large GE2021 reference trace.
+
+## Check this example
+
+Run the [VM regression](../../../ftq_vm/test_decoder_ports.py) from the repository root:
+
+```sh
+python -m unittest ftq_vm.test_decoder_ports
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

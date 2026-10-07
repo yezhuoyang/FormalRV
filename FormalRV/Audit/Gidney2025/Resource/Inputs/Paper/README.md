@@ -1,17 +1,17 @@
 # Gidney2025: paper system machine
 
-[Back to resource index](../../README.md)
+[Resource guide](../../README.md) · [Paper audit](../../../README.md) · [Latest recorded replay](../Counterfactual_q1500k/README.md)
+
+**Reviewed 2026-10-07.** This is the one-million-qubit comparison machine. The stored provisional cold schedule requires 1.5 million qubits; its excess is attributed to our layout. Paper values and audit-derived service assumptions are separated below.
 
 `paper.machine` and `gadgets.sysspec` are written by
 [`make_paper_machine.py`](../../Tools/Staged/make_paper_machine.py) from the paper,
-`Library/2505.15917/source/main.tex`. They follow the rule of the GE2021 system machine
-(`FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap`):
+[paper source](https://arxiv.org/abs/2505.15917). They follow the same distinction as the [GE2021 resource audit](../../../../GidneyEkera2021/Resource/README.md):
 
 - **Shared fields** are fields the paper states. They match the paper.
 - **Extension fields** are fields the paper does not state. Each one is the steady-state demand of
   the paper's own board, as the VM charges it.
-- Wherever a faithful schedule needs more than this machine provides, the excess is a candidate gap.
-  It is reported together with the assumption behind it.
+- A refusal first identifies a mismatch between this schedule and this machine. It becomes evidence about the paper only after separating compiler choices, conservative bounds and audit-derived capacities.
 
 ## The board
 
@@ -48,7 +48,7 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 | `classical_data_bandwidth` | 922,272 bits/µs | the same outcomes, each sent within its 550 ns readout (2 bits/µs per readout, as the VM counts it) |
 | `decoders` | 1550 | one streaming decoder per patch: 126 compute + 144 hot storage + 1280 cold logical qubits |
 | `decoder_bandwidth` | 624 bits/µs | one d = 25 patch's syndrome stream per cycle |
-| `decoder_window_rounds` | 10 | owner decision 2026-10-06, the same value as GE2021's machine: a decoder may batch at most 10 rounds of syndrome. The compiler derives each maintenance contract's decoder count and batch from it (`derive-decoders`), and the VM checks them. Below 9 a d = 25 patch needs two decoders per block. |
+| `decoder_window_rounds` | 10 | owner decision 2026-10-06, the same value as GE2021's machine: a decoder may batch at most 10 rounds of syndrome. The compiler derives each maintenance contract's decoder count and batch from it (`derive-decoders`), and the VM checks them. In the recorded cold listing, a hot block batches 9 rounds; lowering the allowed window below that changes its decoder requirement. |
 | `qubit_routing_bandwidth` | 121,680 qubits/µs | the routing area: 3 workspace columns × 18 (l.1166) and the six hot-storage corridors of about 6 patches (figure), 90 patches × 1352, reconnected once per µs |
 | `route_latency_ns` | 100 | an engineering assumption; the paper does not model routing. GE2021's headline uses the same value. |
 | `decoder_latency_ns` | 10,000 | the per-job decoder latency only. The paper assumes a 10 µs control-system reaction time (l.1223). In this model a reaction is derived: the syndrome transfer at `decoder_bandwidth`, then this latency, plus queueing for a free decoder. The paper's uniform reaction time is therefore a gap the audit tests, not an input. |
@@ -56,12 +56,8 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 
 ## What this machine does not model
 
-- **Cold storage.** The `.qec` language has one code family per file, and nothing can express yoked
-  surface codes or streaming between cold and hot storage (see
-  `docs/design/QEC_STORAGE_SURGERY_CAPABILITIES.md`). Every logical qubit of the compiled program
-  is therefore a hot d = 25 block. The 1280 exponent qubits that the paper keeps at 430 physical
-  qubits each cost 625 data qubits plus their maintenance here. A qubit-capacity refusal at this
-  machine's one million qubits is caused by this language gap. It is not a gap in the paper.
+- **Register reuse and geometry.** Cold storage and streaming are now expressible. The stored cold layout still keeps 511 hot blocks and exceeds the machine’s qubit capacity once maintenance is counted. The paper uses fewer hot patches. See the [capacity calculation](../../README.md#why-the-paper-machine-refuses-our-layout).
+- **Reaction as a single constant.** The 10 µs decoder job latency is combined with syndrome transfer and scheduling. In the provisional fan7 report, oldest-round completion is 20.6 µs for hot blocks and 319 µs for cold blocks; these depend on our derived bandwidth and batching model.
 - **Factory internals.** Cultivation and 8T→CCZ distillation are contracts (latency, footprint,
   output), not compiled programs.
 
@@ -77,3 +73,16 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 - **Round time.** The paper's surface code cycle is 1 µs (l.1158, l.1223), and the factory latency assumes it. Our compiled rounds are longer: the cold listings print 1175 ns for a hot `Surface` round (4 × 50 ns gates, 550 ns readout, 250 ns reset, plus single-qubit gates as compiled), and the older hot-layout listing at the paper root prints 8825 ns. Factories therefore run fast relative to data rounds in our model. OURS.
 - **Hot patch.** We charge 1249 = 625 + 624 physical qubits per hot patch (data and measure qubits); the paper charges 2(d + 1)² = 1352 (l.1162), which includes space between patches. The factory workspace (16,224) uses the paper's 1352, so the two are not yet consistent.
 - **Factory schedule.** The paper runs the factories continuously, one CCZ every 25 µs (l.1192). The compiler issues `request_magic` when a Toffoli needs one, so a chain of dependent Toffolis can pay the 150 µs latency each. This overstates time against the paper; it is a compiler scheduling question (sent to the staged-compiler owner).
+
+## Inspect or regenerate the machine input
+
+The source of each number is the derivation table above. From the repository root, the generator can write a comparison copy into scratch:
+
+```sh
+out=compiler/_scratch/g25-machine-review
+mkdir -p "$out"
+python FormalRV/Audit/Gidney2025/Resource/Tools/Staged/make_paper_machine.py \
+  FormalRV/Audit/Gidney2025/Gidney2025.qec "$out"
+```
+
+The tool reads the stage through the shared program reader. It also creates the loose gadget contracts from the supplied `.qec`; supplying a different `.qec` changes that contract list. Use the pinned inputs in a replay directory to reproduce a historical verdict. Remove the scratch copy after comparison.

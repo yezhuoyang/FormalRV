@@ -2,6 +2,6 @@
 
 [Back to resource index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+This is the entry point for the paper's logical resource proof. Read its hypotheses and source bindings before comparing a count with the estimator; physical scheduling is a separate layer.
 
 - [ResourceProof](ResourceProof.lean)

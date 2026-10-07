@@ -1,20 +1,13 @@
-# Gidney2025: Cleanup
+# Gidney2025 · Measurement-based cleanup
 
-[Back to semantic index](../README.md)
+[Paper audit](../../README.md) · [semantic guide](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Track measurement records and the phases required to remove temporary data. Some reverse rows are coherent only within a stated relation class; arbitrary superpositions are not interchangeable with those inputs.
 
-September 28: the measured reverse cells carry relation-class rows (`∀ s < 2 . ∀α`,
-`HoareReverseSource.block`, over `HoareRelClassCore`). The naive `∀α` row over all
-words is false: two words of different relation classes lose their coherence at the
-release. `gidneyFirst`, `gidneyInterior` and `finalCxCascade` carry full-register rows
-proved from their gates, and `gidneyForwardProp`'s row is proved from theirs
-(`forwardProp_of_rows`).
+**Example.** Two basis inputs can return the same classical answers while acquiring opposite signs. A cleanup proof checks that relative phase, not just the answers.
 
-September 29: `ventCorrectAt` carries a full-register row (`∀ mr ∀α`,
-`Σ z α(z) (|z⟩_q[0,dim) ⊗ |mr⟩)` gains `ventSignM(width, mr, tgtBase, tgtStride, z)`),
-proved in `HoareVent` from the gadget's gates; `HoareVentFullRow` reads it through the
-coherent loop-3 pair's parse.
+<details>
+<summary>Proof modules (14)</summary>
 
 - [FlagRelease](FlagRelease.lean)
 - [HoareForwardCallUse](HoareForwardCallUse.lean)
@@ -30,3 +23,7 @@ coherent loop-3 pair's parse.
 - [HoareVentCancellation](HoareVentCancellation.lean)
 - [HoareVentFullRow](HoareVentFullRow.lean)
 - [VentCorrect](VentCorrect.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

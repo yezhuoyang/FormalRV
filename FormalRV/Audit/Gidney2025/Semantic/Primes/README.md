@@ -1,18 +1,24 @@
-# Gidney2025: Primes
+# Gidney2025 · Residue-prime arithmetic
 
-[Back to semantic index](../README.md)
+[Paper audit](../../README.md) · [semantic guide](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Relate each prime’s discrete-log computation and residue contribution to the accumulated approximate modular exponentiation. Tables and number-theoretic laws remain explicit inputs.
 
-- [Coherent](Coherent/README.md): the framed coherent `gOnePrime` and `gPrimes` rows.
+**Example.** The i-th iteration uses the i-th prime and its tables. Repeating one fixed prime’s contribution would not establish the prime-indexed invariant.
+
+## Continue
+
+- [Coherent](Coherent/README.md)
+
+<details>
+<summary>Proof modules (20)</summary>
+
 - [HoareContributionBounds](HoareContributionBounds.lean)
 - [HoareContributionValues](HoareContributionValues.lean)
-- [HoareDlogAdmission](HoareDlogAdmission.lean): top-precondition admission and
-  the parsed residue-to-selected-product arithmetic bridge.
+- [HoareDlogAdmission](HoareDlogAdmission.lean)
 - [HoareDlogAfter](HoareDlogAfter.lean)
 - [HoareDlogBounds](HoareDlogBounds.lean)
-- [HoareDlogTables](HoareDlogTables.lean): source-bound bounded discrete-log calculations;
-  all admitted indices satisfy the power laws under the authored arithmetic requirements.
+- [HoareDlogTables](HoareDlogTables.lean)
 - [HoareDlogTelescoping](HoareDlogTelescoping.lean)
 - [HoareDlogValues](HoareDlogValues.lean)
 - [HoarePrimeAccumulatorBounds](HoarePrimeAccumulatorBounds.lean)
@@ -27,3 +33,7 @@ File placement identifies the subject; it does not assert that every obligation 
 - [HoarePrimeReduction](HoarePrimeReduction.lean)
 - [HoarePrimeResidueValue](HoarePrimeResidueValue.lean)
 - [HoarePrimeStepAdmission](HoarePrimeStepAdmission.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

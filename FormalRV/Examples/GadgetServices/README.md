@@ -1,5 +1,10 @@
 # Whole-call service contracts
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These artificial examples declare all six gadget service reservations with units. The independent
 VM reads the text directly. `Proofs.lean` also reads the same text and proves canonical primitive
 admission, actual source-call expansion, and service admission through whole-call reservations.
@@ -51,3 +56,15 @@ factory service axes, and repeated call instances of sizes 0, 1, 2, 17, and 129.
 instances are finite regression proofs, not a theorem for every loop count. The generic
 `ReservationAdmission.fits_sound` theorem bounds every time, including gaps between instructions.
 The VM and concrete scheduler reject calls with missing profiles instead of supplying defaults.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.GadgetServices.Proofs
+python -m unittest ftq_vm.test_gadget_services
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

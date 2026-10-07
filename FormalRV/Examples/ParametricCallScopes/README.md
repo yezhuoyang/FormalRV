@@ -1,5 +1,10 @@
 # Per-call symbolic specifications through nested callers
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `fast.sysprog` and `slow.sysprog` are small hand-authored system programs. The global witness
 sets `n=0`, but two simultaneous `outer` calls receive `n=1` and `n=3`. Each outer loop invokes
 `pulse(q,i+1)`, whose own loop, duration, and reserved gate count use that local argument.
@@ -29,7 +34,7 @@ contracts. Protocol, factory, supported-operation and machine checks remain sepa
 `Reuse.lean` proves a saved nested call can be used at fuel one with a fallback that always
 refuses; changing its actual arguments or caller stack does not reuse that proof.
 
-The reusable entry points are `QParamSpecSys/ParametricCallAssembly.lean`,
+The reusable entry points are [ParametricCallAssembly.lean](../../QParamSpecSys/Parametric/ParametricCallAssembly.lean),
 `ParametricCallBuilder.lean`, `ParametricCallResources.lean`,
 `ParametricCallCompletion.lean`, and `ParametricCallRegistry.lean`.
 They adapt the source assembly indices to per-invocation clauses and reuse the existing
@@ -57,3 +62,15 @@ It does not infer universally quantified contracts or an optimal schedule. Quant
 of reordering, general protocol-proof synthesis, continuous idle protection, and the complete
 paper proofs remain separate work. Optional pending-syndrome metadata is retained but not
 discharged by these resource rules.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.ParametricCallScopes.Certificate
+python -m unittest ftq_vm.test_parametric_call_scopes
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

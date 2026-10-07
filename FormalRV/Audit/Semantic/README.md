@@ -1,25 +1,18 @@
-# Shared semantic audits
+# Shared semantic rules
 
-[Audit index](../README.md)
+[Three audits](../README.md)
 
-Cross-paper proof composition is grouped under `Shared`:
+The shared proof layer lets papers reuse the same contract rules for composition, arithmetic, preparation and measurement.
 
-- [Composition](Shared/Composition): Hoare entry point, specification binding and validation rules.
-- [Arithmetic](Shared/Arithmetic): swap and phase-product contracts.
-- [Readout](Shared/Readout): measurement outcomes, success events and probability claims.
-- [Preparation](Shared/Preparation): shared preparation boundaries.
-- [Reports](Reports): earlier chain status, handoffs and the previous audit overview.
+A useful example is the frame principle: if a command changes register `a` and its proof establishes `P → Q`, a disjoint spectator register must keep its state and correlations. Proving the updated integer value alone is not enough for a quantum program.
 
-Paper-specific proofs live under each paper's `Semantic` directory. Module paths
-changed during organization; declaration namespaces are intentionally preserved.
-Historical reports are not current proof-completion certificates.
+| Area | What to inspect |
+|---|---|
+| [Composition](Shared/Composition) | Hoare composition, specification binding and validation |
+| [Arithmetic](Shared/Arithmetic) | Swap and phase-product contracts |
+| [Readout](Shared/Readout) | Measurement records, events and probabilities |
+| [Preparation](Shared/Preparation) | Entry-state boundaries |
 
-<!-- gidney-frames-install-20260928 -->
-September 28: `HoareSwapFullRow` proves the Gidney2025 full-register `accYSwapG` row from
-the three parsed `cxCascade` rows and gives its caller cell reading (`swap_frame`);
-`HoareSwapContracts.gidney_block`/`gidney_parsed` (the narrow row) were removed and
-`HoareSwapCells.gidney_cells` keeps its statement, read from the new row.
-<!-- /gidney-frames-install-20260928 -->
+For a concrete example, [the full swap row](Shared/Arithmetic/Swap/HoareSwapFullRow.lean) composes three parsed controlled-X cascades; [its spectator chain](Shared/Arithmetic/Swap/HoareSwapSpectatorChain.lean) tracks the surrounding state.
 
-- [HoareSwapFullRow](Shared/Arithmetic/Swap/HoareSwapFullRow.lean)
-- [HoareSwapSpectatorChain](Shared/Arithmetic/Swap/HoareSwapSpectatorChain.lean)
+Paper-specific proofs live in their own Semantic branches. Existing declaration namespaces are preserved. [Historical reports](Reports) describe earlier states of the proof chain and do not replace checking today's theorem statements.

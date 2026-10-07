@@ -1,20 +1,21 @@
-# Gidney2025: Loops/Loop1/Coherent
+# Gidney2025 · Loop1: coherent
 
-[Back to semantic index](../../../README.md)
+[Paper audit](../../../../README.md) · [semantic guide](../../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Track arbitrary superpositions and every measurement branch, including relative phases. This folder concerns the windowed lookup-addition that accumulates a discrete logarithm.
 
-September 29: the coherent `gLoop1` row. `HoareLoop1Coherent.l1_row` concludes `SourceRow` for
-the parsed `gLoop1` spec at the lowered parent, from its callees' parsed rows only: the
-`cxCascade` copy and uncopy, `powerProduct`, the placed `gidneyAddNoCarry` at `dlogBase`,
-`mxDescending` and `powerProductRelease`; the table and the vent are the parent's own
-statements. A window is a chain of record-branch stages (`HoareLoop3Coherent.BrInv`); the vent is
-keyed on the readout records and cancels the readout's sign on every branch, and the branches
-merge into the next window's retained family (`HoareLoop1CohWindow.window_step`).
+**Example.** After X readout a branch may acquire (−1)^f(x). The correction must remove the x-dependent sign before branches are merged.
 
-- [HoareLoop1CohTools](HoareLoop1CohTools.lean)
+<details>
+<summary>Proof modules (6)</summary>
+
 - [HoareLoop1CohAdder](HoareLoop1CohAdder.lean)
-- [HoareLoop1CohStages](HoareLoop1CohStages.lean)
-- [HoareLoop1CohWindow](HoareLoop1CohWindow.lean)
-- [HoareLoop1CohRow](HoareLoop1CohRow.lean)
 - [HoareLoop1CohPair](HoareLoop1CohPair.lean)
+- [HoareLoop1CohRow](HoareLoop1CohRow.lean)
+- [HoareLoop1CohStages](HoareLoop1CohStages.lean)
+- [HoareLoop1CohTools](HoareLoop1CohTools.lean)
+- [HoareLoop1CohWindow](HoareLoop1CohWindow.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

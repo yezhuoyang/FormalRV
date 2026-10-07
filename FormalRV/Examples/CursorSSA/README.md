@@ -1,5 +1,10 @@
 # Local SSA certificates for varying nested calls
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `QParamSpecSys.CursorSSA` composes historical identity proofs using six independent
 namespace cursors. Each child supplies its identity reservation width and a local proof
 of uniqueness and containment in that reservation. The next child starts after that

@@ -1,11 +1,16 @@
 # Changing-width loop frames
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These `.qec` and `.sysprog` files are actual outputs of `compiler/test/loop_frames.ml`.
 Each iteration `i` allocates `i+1` physical ancillas and prepares each in `|+>`.
 The system compiler inserts their retirement after the final H gate. Both files carry
 an explicit machine and program specification; their witness is `n=3`.
 
-`Compile/SystemLoopFrames.lean` connects the existing certified symbolic bound walk
+[SystemLoopFrames.lean](../../Compile/System/Physical/SystemLoopFrames.lean) connects the existing certified symbolic bound walk
 to the canonical SSA/cursor framework. A gadget supplies its own local uniqueness and
 width contract. The rule derives relocation, width domination, disjoint iteration
 frames and the enclosing loop's exported cursor contract. Factory workspaces and
@@ -26,7 +31,7 @@ outcome inherits this property. The proof derives the exact iteration history
 `ancilla[i*n + j]`, `0 <= j <= i`, from the parsed compiler output. It composes one
 local interval contract; it does not unroll each parameter instance in Lean.
 
-The reusable `QParamSpecSys/SystemEventSSA.lean` works with the existing executor's
+The reusable [SystemEventSSA.lean](../../QParamSpecSys/Instrument/SystemEventSSA.lean) works with the existing executor's
 events and `WholeTraceSSA` identity projection. Its `uniform_iff` proves equivalence
 with the canonical SSA checker for a uniform scope, and `of_cursor` reuses existing
 local cursor certificates. Event scope includes each instruction's own environment;
@@ -70,7 +75,7 @@ peak is `n`, finish is `n*(reset+n*gate1q)`, and ancilla bandwidth is
 
 Validation:
 
-```
+```sh
 lake build FormalRV.Examples.LoopFrames.Certificate
 lake build FormalRV.Examples.LoopFrames.ParametricSSA
 python -m unittest ftq_vm.test_loop_frames
@@ -85,3 +90,15 @@ uniform public-frame transformation. It does not establish that every R2 branch 
 constructs those contracts, nor that arbitrary borrowed/public/private compiler origins
 can be merged or shifted together. Universal QEC-to-SysProg correctness, full compiler
 SSA synthesis and globally optimized symbolic scheduling remain open.
+
+## Check this example
+
+The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.LoopFrames.Certificate
+python -m unittest ftq_vm.test_loop_frames
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -1,5 +1,10 @@
 # Source/system call scope boundary
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The source PPM interpreter and QEC target interpreter inherit caller-local scalar
 bindings. SysProg materialization and the independent VM bind a callee's explicit
 actual arguments over the global witnesses. Treating those environments as equal
@@ -17,7 +22,7 @@ capture. See `../AutomaticRenaming/README.md` for that later checkpoint.
 
 ## Compiler check
 
-`compiler/lib/qppm_call_scope.ml` collects implicit scalar dependencies and closes
+[qppm_call_scope.ml](../../../compiler/lib/qppm_passes/qppm_call_scope.ml) collects implicit scalar dependencies and closes
 them over the gadget call graph. The computation reaches a finite fixed point,
 including cycles, rather than truncating at a call-depth limit. It then checks
 each call against the caller's formal and loop-local bindings. It checks unused
@@ -38,7 +43,7 @@ in that mode is not a successful compilation or a resource proof.
 
 ## Lean and independent VM
 
-`Compile/CallScopeBoundary.lean` reuses `Compile/SourceScope.lean` to prove that
+[CallScopeBoundary.lean](../../Compile/Source/CallScopeBoundary.lean) reuses [SourceScope.lean](../../Compile/Source/SourceScope.lean) to prove that
 all closed callee index expressions agree between the two environments when
 implicit names cannot be captured. It also proves the actual interpreter
 counterexample and the explicit-argument repair. These are universal environment
@@ -55,7 +60,7 @@ This hand-authored example is not presented as an emitted QEC compilation.
 `Proofs.lean` constructs the complete canonical resource certificate from that
 text file. Run the independent check with:
 
-```
+```sh
 python -m unittest ftq_vm.test_call_scope_integrity -v
 ```
 
@@ -75,3 +80,15 @@ The settled combined checkpoint passed **49 VM examples, 165 Python tests, and
 13 fresh Lean cleanliness checks**, reproduced 12 compiler maintenance artifacts,
 and reported no source drift. The full OCaml test suite passed; the expanded
 80-gadget call-scope regression was also rebuilt and passed separately.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallScopeIntegrity.Proofs
+python -m unittest ftq_vm.test_call_scope_integrity
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

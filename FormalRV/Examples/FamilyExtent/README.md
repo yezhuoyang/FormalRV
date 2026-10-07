@@ -1,5 +1,10 @@
 # Source-linked family extent admission
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The R2 family call check previously verified names, codes and caller visibility but did
 not compare declared family sizes. `Controls.old_check_misses_extent`
 proves that the previous Lean check accepts a callee requiring two blocks when its
@@ -93,3 +98,15 @@ valid symbolic inequalities require further proof infrastructure and are refused
 body addressing/ownership, arbitrary callee quantum composition, universal allocator SSA
 preservation, and executable/parser refinement remain separate obligations. There is no
 new paper resource conclusion or claim of optimal scheduling.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.FamilyExtent.Controls
+python -m unittest ftq_vm.test_family_extent
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

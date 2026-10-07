@@ -1,12 +1,13 @@
-# Gidney2025: Primes/Coherent
+# Gidney2025 · Coherent composition over primes
 
-[Back to semantic index](../../README.md)
+[Paper audit](../../../README.md) · [semantic guide](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Compose each complete prime body and then the prime-indexed loop using parsed callee assertions. The retained family carries both amplitudes and record-dependent branches.
 
-September 29-30: the framed coherent rows of `gOnePrime` and `gPrimes`, proved at the lowered
-parent from the callees' parsed rows only (`OnePrimeRowFinal`, `PrimesRowFinal`), with the
-array-free and environment-local lowering bridges (`ArrFreeLower`, `EnvLower`).
+**Example.** A loop proof establishes {I(i)} body(i) {I(i+1)}; induction gives {I(0)} all primes {I(P)} for the actual P distinct table rows.
+
+<details>
+<summary>Proof modules (69)</summary>
 
 - [ArrFreeLower](ArrFreeLower.lean)
 - [EnvLower](EnvLower.lean)
@@ -77,3 +78,7 @@ array-free and environment-local lowering bridges (`ArrFreeLower`, `EnvLower`).
 - [PrimesRowBlock](PrimesRowBlock.lean)
 - [PrimesRowFinal](PrimesRowFinal.lean)
 - [PrimesStage](PrimesStage.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

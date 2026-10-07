@@ -1,5 +1,36 @@
 # Explicit maintenance and nested execution composition
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+These small programs maintain the `+XXXX` and `+ZZZZ` checks of a [[4,2,2]] block, accounting for repeated extraction, decoder readiness, and workspace. Saved faster schedules illustrate feasible upper bounds. The retired optimality/alternative-contract modules below are not current certificates.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `AlternativeContracts.lean`, `AtomicDecodeOptimal.lean`, `BoundedDecode.lean`, `BoundedDecodeQuantum.lean`, `BoundedDecodeScheduled.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Composition.lean](Composition.lean), [Controls.lean](Controls.lean), [Proofs.lean](Proofs.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.IdleMaintenance.Proofs
+python -m unittest ftq_vm.test_idle_maintenance
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 These text programs maintain the two declared checks `+XXXX` and `+ZZZZ` of a
 `[[4,2,2]]` block. They test resource and protocol execution, not quantum-state
 correctness or a logical error-rate guarantee. No positive case contains `idle_extract`.
@@ -121,7 +152,7 @@ actual extraction circuits against the shared code declaration and applies the e
 ideal codespace-preservation theorem, including every outcome. It identifies all remaining
 operations as decoder jobs. This is not a proof of noisy decoding or of every QEC lowering.
 
-`QParamSpecSys/DecodeBatching.lean` proves symbolic batch/record uniqueness, bandwidth admission,
+[DecodeBatching.lean](../../QParamSpecSys/Machine/DecodeBatching.lean) proves symbolic batch/record uniqueness, bandwidth admission,
 maximal complete-round batch size, and refusal when one complete round cannot fit. Its
 subtraction-based formulas agree with the emitted natural arithmetic. The OCaml implementation
 also refuses integer overflow. Production contexts receive capacity from the mandatory machine
@@ -144,7 +175,7 @@ requires an algorithm-specific equivalence contract. Oversized known bands are r
 the input size, bandwidth, latency and maximum allowed size. Symbolic bands retain the existing
 parametric syntax and require resource admission at their instantiation.
 
-`Compile/SystemDecode.lean` validates the exact source round count and ordered input keys,
+[SystemDecode.lean](../../Compile/System/Physical/SystemDecode.lean) validates the exact source round count and ordered input keys,
 including register namespace, against the existing strict executable leaf reader. It proves
 the canonical operation accepted for arbitrary source expressions under explicit nonempty,
 positive-round premises. Accepted operations preserve the ideal quantum state and record values;
@@ -168,7 +199,7 @@ noisy decoding correctness, or universal whole-compiler correctness.
 
 ### Opaque alternatives with a shared service envelope (2026-09-11)
 
-`QParamSpecSys/AlternativeServices.lean` adds symbolic families of locally certified service
+[AlternativeServices.lean](../../QParamSpecSys/Services/AlternativeServices.lean) adds symbolic families of locally certified service
 implementations. Each family exposes one full-window reservation. The binary constructor derives
 its profile by taking the maximum independently on all six service axes; simultaneous calls add
 those profiles. The generic machine theorem proves admission for every selection across a list
@@ -189,3 +220,5 @@ chosen by a particular source guard. Those source/control links, selector resour
 memory/protocol return contracts and whole-call ownership remain required. Envelope maxima are
 upper reservations and must not be used as lower-bound work. No runtime guard was silently made
 free or enabled in the production VM.
+
+</details>

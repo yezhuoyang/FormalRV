@@ -1,16 +1,23 @@
-# Gidney2025: Preparation
+# Gidney2025 · Masks and phase gradients
 
-[Back to semantic index](../README.md)
+[Paper audit](../../README.md) · [semantic guide](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+Prepare the states used by masked period finding and adaptive Fourier measurement, with their spectator registers preserved.
 
-- [GradientPrep](GradientPrep.lean): the existing preparation action and the
-  full source assertion on arbitrary valid inputs, bound to the parsed call.
+**Example.** A reusable phase-gradient state turns addition into a phase on its control; its preparation synthesis error is charged separately from logical noise.
+
+<details>
+<summary>Proof modules (8)</summary>
+
+- [GradientPrep](GradientPrep.lean)
+- [GradientPrepFramed](GradientPrepFramed.lean)
 - [HoarePreparationAdmission](HoarePreparationAdmission.lean)
 - [HoarePrepCallCells](HoarePrepCallCells.lean)
 - [HoarePrepContracts](HoarePrepContracts.lean)
-- [HoarePrepLoops](HoarePrepLoops.lean): shared H/rotation Hoare loops and the
-  zero-band input extension through existing normalization and marginal rules.
+- [HoarePrepLoops](HoarePrepLoops.lean)
 - [HoarePrepPlacement](HoarePrepPlacement.lean)
 - [PrepGadgets](PrepGadgets.lean)
-- [GradientPrepFramed](GradientPrepFramed.lean)
+
+</details>
+
+For current theorem scope and the dated September closure record, see the [semantic guide](../README.md). Older progress notes are retained in its linked reports; they are not current completion counts.

@@ -2,7 +2,9 @@
 
 [Back to semantic index](../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These modules read the authored program and expose its parsed bodies and specifications to the proofs. They keep a theorem tied to the actual checked input rather than a separately transcribed circuit.
+
+**Example:** changing a source gadget changes its parsed body, so a proof of equality to the old body must be checked again.
 
 - [Bindings](Bindings.lean)
 - [HoareLayout](HoareLayout.lean)

@@ -1,95 +1,39 @@
-# Paper inputs for QEC → SysProg
+# Machines and physical components
 
-The selected papers are Cain–Xu 2026 (`Library/2603.28627`), Gidney 2025
-(`Library/2505.15917`), and Gidney–Ekerå 2021 (`Library/1905.09749`).
-`profiles.json` records architecture requirements read from their local TeX sources.
-It is not a complete machine declaration or a resource certificate.
+[Audit guide](../../README.md) · [GE2021](../../GidneyEkera2021/README.md) · [Gidney2025](../../Gidney2025/README.md) · [Cain–Xu](../../CainXu2026/README.md)
 
-Run `python scripts/vm_audits/audit_paper_architectures.py --output
-FormalRV/Audit/Resource/PaperInputs/readiness.json` from the repository root. Exit 1 means
-the paper compilation inputs are not ready. The report hashes the actual inputs,
-checks source anchors, inventories QEC declarations and reuses the independent VM
-parser to identify current SysProg admission failures.
+This catalog records paper architecture inputs and reusable physical components. **A code extraction test is not a complete factoring run.** For current whole-program status, use the paper guides above; older readiness reports here describe their saved inputs.
 
-## Selected architectures
-
-| Profile | Codes and capacity from the paper | Remaining implementation input |
+| Paper point | Architecture to preserve | Main modeling boundary |
 |---|---|---|
-| Cain–Xu RSA space-efficient | LP24 memory, BB18 processor/factory, d=7 cultivation; 11,033 physical qubits | Heterogeneous surgery and a shared batch factory |
-| Cain–Xu RSA time-efficient | P=1160, assumed 30% rate and distance 20; approximately 102,000 qubits | Concrete code blocks and high-rate PPM implementations |
-| Gidney 2025 RSA-2048 | d=25 hot surface patches, yoked cold storage; six factories; one-million-qubit budget | Cold-storage/yoke protocols and explicit service assumptions |
-| Gidney–Ekerå 2021 RSA-2048 | d=27 computation and d=15 first-level factories at the optimized point; approximately 20 million qubits | Exact estimator layout and explicit service assumptions |
+| GE2021 RSA-2048 | Distance-27 computation, distance-15 first-level factories, about 20 M qubits | Explicit service rates, scheduling and success/retry assumptions |
+| Gidney2025 RSA-2048 | Distance-25 hot patches, yoked cold storage, six factories, 1 M qubits | Full hot/cold protocols and resource admission |
+| Cain–Xu small RSA | LP24 memory, BB18 processing/factories, distance-7 cultivation, 11,033 qubits | Complete heterogeneous transfers and batch supply |
+| Cain–Xu time-efficient RSA | P = 1,160, rate-based code premise, about 102,000 qubits | Concrete high-rate surgery and code realization |
 
-Cain–Xu has two profiles, not two different papers. Its 9,739-qubit medium-memory
-architecture is not the LP24 RSA-2048 space-efficient point. The 97-day architecture
-uses the earlier Gidney–Ekerå arithmetic with carry-lookahead addition; its rate-based
-physical estimate does not specify concrete code block sizes. The incomplete `90_...qec`
-and `91_...qec` architecture exercises have been deleted. Actual LP24 and BB18
-extraction inputs are in `components/CainXu2026Codes`; the reusable BB18 declaration
-is in `FormalRV/QEC/Codes/BB18.qec`. Missing protocols must not be replaced with
-distance-3 surface code.
+## Why explicit machine inputs matter
 
-## Machine interpretation
+A “1 µs cycle” does not specify gates, routing, readout, reset or decoder throughput. Those must be declared individually. Likewise, 1,160 logical CCZ states are not 1,160 physical qubits or a decoder-capacity limit.
 
-The papers' stabilizer periods (1 ms for Cain–Xu, 1 us for the other two) are targets
-to derive from physical schedules. They must not be emitted as primitive `cycle_ns`.
-The 10 us classical reaction time is an end-to-end target, not a measurement of decoder
-latency alone. Gate/decoder slot counts, the three bandwidths and the decomposition
-into primitive latencies require additional, explicitly labelled assumptions.
+For example, two components may each fit a machine separately but exceed its decoder limit when overlapped. Full-program checking must include resident blocks, maintenance, output lifetimes and factory workspace at the same time.
 
-Five Cain–Xu factory blocks do not mean five independent factory jobs. The ten CCZ
-outputs of the concrete factory share three encoded output blocks. P=1160 is logical
-CCZ parallelism, not a physical gate or decoder capacity. With two cultivation batches,
-the nominal P=1160 production duration is 240 reference code cycles, not 120.
-The factory's freed blocks and cultivation qubits must be explicitly returned before
-their operation-zone reuse. No `factory_tiles` machine field is used.
+| Start here | Contents |
+|---|---|
+| [Physical components](components/README.md) | Extraction circuits, machines and recorded VM checks |
+| [LP24 / BB18](components/CainXu2026Codes/README.md) | Actual code constructions and their protection limits |
+| [GE2021 input history](GE2021/README.md) | Dated preparation, capacity and execution-input investigations |
+| [Architecture profiles](profiles.json) | Source-backed roles and parameters, not complete machine certificates |
+| [Earlier resource-status report](OCAML_RESOURCE_STATUS.md) | Historical component/protocol scope |
 
-`scripts/vm_audits/paper_factory_reference.py` evaluates the original GE2021 estimator's two
-layout functions at distances 27/15, 1 us stabilizer period, 10 us reaction time and
-two 1024-bit runway pieces. It obtains 28 independent CCZ factories, a 13-by-7 logical
-patch footprint per factory (142,688 physical qubits) and a nominal 135,000 ns period.
-The report hashes the original estimator and records its function locations. This
-does not yet provide a timed distillation implementation or bound stochastic retries.
+## Reproduce a catalog check
 
-The LP/BB distances stated as upper bounds are not proved lower bounds on protection.
-The paper's extrapolated noise performance and retry assumptions remain separate from
-deterministic SysProg resource admission. Likewise, an expected factoring time is not
-a hard upper bound on one attempt or on every sequence of retries.
+From the repository root:
 
-## Current boundary and next compiler work
+```powershell
+python scripts/vm_audits/audit_paper_architectures.py --output compiler/_scratch/paper-readiness-20261007.json
+python scripts/vm_audits/audit_cainxu_code_blocks.py --help
+```
 
-The legacy `80_`, `70_`, and `60_` QEC/SysProg files and their provisional machine
-inputs have been deleted. They used distance-3 surface-code surrogates, not the
-selected paper architectures. Readiness tools now report the missing complete
-physical implementations explicitly. The paper algorithm `.prog` and `.qppm`
-sources are retained; their presence does not establish physical admission.
-The original OCaml production driver consumes QPPM and constructs QEC internally.
-The new `compiler/bin/qec_sys.ml` entry point reads a strict QEC text fragment directly,
-requires machine and system-contract files, and invokes the same R2 lowering. Actual
-paper-distance extraction components and its precise supported boundary are documented
-in [components/README.md](components/README.md). Heterogeneous paper code families,
-their physical protocols and complete canonical text reconstruction remain open.
-Unsupported high-rate surgery remains an explicit refusal.
+The architecture checker returns a failure status when its selected compilation inputs are incomplete. That result concerns the catalog's exact inputs, not every later paper-root candidate. Inspect each audit tool's options before regenerating evidence.
 
-The first complete paper input now entering this text path is
-[GE2021/program.qec](GE2021/program.qec), regenerated from its existing arithmetic
-QPPM at distance 27. The reader reconstructs its canonical product surgery and
-logical ancilla/state/rotation syntax. [GE2021/README.md](GE2021/README.md) records
-the direct-compiler/VM audit, missing arithmetic contracts and the concrete encoded
-preparation bandwidth mismatch. This does not supersede the NOT_READY status of
-the missing full-paper SysProg implementations or establish a paper resource theorem.
-
-Before a full paper resource theorem, every selected gadget must have an independently
-proved local contract and an admitted implementation. Start with the actual paper's
-extraction, memory/processor transfer and factory interfaces, then compose its caller.
-Use the existing VM and canonical Lean resource certificates throughout.
-
-The obsolete scratch regeneration of `CainXu2026.qppm` using provisional inputs was
-stopped after the task changed to direct QEC compilation. It produced no accepted
-fresh SysProg. This is not recorded as a compiler refusal or a successful compilation.
-
-Validation on 2026-09-12: the four paper-input tests pass, including changed-source
-anchor rejection and the original estimator geometry check. Together with the five
-mixed-ordering VM controls, the focused run passes nine tests. `readiness.json`
-intentionally reports NOT_READY and the current missing gadget contracts; the audit
-returns exit 1 rather than claiming compilation or resource admission.
+Noise thresholds, protection distances and stochastic retries remain separate from deterministic resource validation. In particular, an expected factoring time is not a hard deadline for every attempt.

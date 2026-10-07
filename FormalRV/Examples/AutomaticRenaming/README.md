@@ -1,5 +1,10 @@
 # Automatic renaming checkpoint
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Production R1 now normalizes shadowed source loop binders before lowering. It
 checks implicit call capture on the original source first, chooses names absent
 from the complete source (including sum binders and generated-looking names),
@@ -43,7 +48,7 @@ history. This schedule is a feasible upper bound; no optimality claim is made.
 
 ## Formal scope
 
-`Compile/LoopRenaming.lean` proves fresh renaming of every supported source index
+[LoopRenaming.lean](../../Compile/Source/LoopRenaming.lean) proves fresh renaming of every supported source index
 using the existing substitution theorem. It lifts body equivalence through the
 actual ascending, head-first, and descending loop interpreters for arbitrary
 natural trip counts. The body-equivalence premise includes calls and quantum
@@ -81,3 +86,14 @@ cleanliness checks**, with no source drift. It reproduced the 12 existing
 maintenance artifacts and all five new renaming artifacts, including the actual
 source snapshots. The full OCaml regression suite passed; the snapshot exporter
 was rebuilt and checked again after adding the exported evidence.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.AutomaticRenaming.Proofs
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -2,7 +2,7 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+The top-level proof chains the actual parsed statements from initialization to the declared recovery event. A theorem conditional on `requires` still needs those requirements instantiated at the desired benchmark.
 
 `ge2021Ideal`, the program with oblivious carry runways: its eight statements composed through their rows, the top `requires` decoded (and, in `TopRwReqExact`, proved back from the decoded numbers, the factor clauses of Ekerå's offset reduction in
 `TopRwFactors`) and the success bound `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`

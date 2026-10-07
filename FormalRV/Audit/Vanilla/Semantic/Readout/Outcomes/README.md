@@ -2,7 +2,9 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These proofs turn the final state assertion into a probability for the declared classical event. Recoverable outcomes, ideal Fourier outcomes and eventual factoring success are distinct statements.
+
+**Example:** a lower bound `p` on a recoverable measurement event still needs the specified classical recovery step and all its hypotheses.
 
 - [ChainOutcomes](ChainOutcomes.lean)
 - [OutcomesClose](OutcomesClose.lean)

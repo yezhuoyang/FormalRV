@@ -3,7 +3,7 @@
 These are concrete LP24 and BB18 syndrome-extraction implementations, compiled
 from explicit `.qec` matrices with the native OCaml compiler and checked by the
 independent OCaml VM. They are **components, not a full RSA-2048 execution**.
-No Lean build or proof is used in this audit.
+No Lean build or proof is used in this audit. [Current full-program findings](../../../../CainXu2026/Resource/README.md) have a separate scope.
 
 The LP24 seed is read against `Library/2603.28627/source/main.tex`, equation
 `seed_lp24`: a 3-by-7 monomial matrix over a length-91 circulant ring. It gives
@@ -23,7 +23,7 @@ The paper states **distance upper bounds** of 24 and 18. These inputs use those
 numbers as selected repetition counts, without claiming a proved protection
 distance, a noise threshold, or a fault-tolerance result for the emitted circuit.
 
-## Measured resource upper bounds
+## Recorded component resource bounds
 
 | Code | Rounds | Peak physical qubits | Reservation horizon, including final decode |
 |---|---:|---:|---:|
@@ -48,13 +48,15 @@ The service profile reserves its authored capacity throughout each call; it is
 not an instantaneous utilization measurement. The written smoke-test budgets
 are admission ceilings; the table reports the tighter body-derived bounds.
 
-Latest local measurements: LP24 compilation about 14 seconds; VM admission
+Recorded local measurements: LP24 compilation about 14 seconds; VM admission
 about 12–16 seconds (a separate one-round run took 6.3 seconds). BB18 compilation
 about 0.8 seconds; VM admission about 0.12 seconds. Timings depend on workstation
 load. The same LP24 VM checks previously took about 52 seconds, and compilation
 previously exceeded 180 seconds.
 
 ## Validation and reproduction
+
+The commands below regenerate component evidence from the current checkout. Compare the new hashes and verdicts with the saved `AUDIT.json`; do not assume a historical result is reproduced merely because a command completes.
 
 Run from the repository root:
 

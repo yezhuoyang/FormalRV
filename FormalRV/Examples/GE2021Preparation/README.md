@@ -1,5 +1,10 @@
 # GE2021 encoded-Y preparation on the fixed machine
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `input.qec` allocates one distance-27 Surface block and prepares its logical Y+ state,
 including 27 rounds of extraction and nine bandwidth-limited decoder jobs. These are the
 first two operations of an active `cPrepMasked` iteration in the regenerated paper QEC,

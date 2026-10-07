@@ -1,5 +1,10 @@
 # Source-bound split and decoder-sensitive schedules
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These three files are actual `Rules2.compile` outputs of the same complete canonical
 ZZ-code measurement protocol. Each has explicit machine, gadget, and program contracts.
 The program budget is the independently authored 5 qubits / 30,000 ns obligation.
@@ -18,7 +23,7 @@ return contract already required by `TranslationValidation.Protocol.Valid`; it d
 not attempt arithmetic-alias or Pauli-product equivalence at the ownership boundary.
 The implicit split used by the standalone circuit API still requires a live carrier.
 
-`Compile/QecSplitBinding.lean` proves this named-site predicate and source-grounding
+[QecSplitBinding.lean](../../Compile/Admission/QecSplitBinding.lean) proves this named-site predicate and source-grounding
 agreement for every environment. Its opaque binding rule consumes the binding once.
 Conditional joins retain a binding only when the whole contract, including its physical
 payload, agrees on both paths. The many-path theorems construct the same result for an
@@ -109,3 +114,15 @@ seam-check interleaving for every retained syndrome branch, adds generic reset/r
 composition rules, and audits the slice under all three machine profiles. It has 34 new
 kernel proof gates and brings the independent VM suite to 279 tests. The linked document
 states the remaining whole-trace and universal compiler obligations explicitly.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.SplitBinding.Controls
+python -m unittest ftq_vm.test_split_binding
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

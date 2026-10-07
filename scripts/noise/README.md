@@ -1,58 +1,60 @@
-# Logical-error counts of the paper artifacts
+# From operation counts to a logical-error budget
 
-`noise_counts.py` evaluates the step counts `N_L`, `N_T` that a paper artifact's global `noise`
-block declares, and the program row's logical-error term `(1 + pL)^N_L · (1 + pT)^N_T − 1`.
+[Project overview](../../README.md) · [Compiler guide](../../compiler/README.md) · [Noise model](../../docs/design/LOGICAL_NOISE_LOCATIONS.md)
 
-The block is printed by `compiler/lib/noise_count.ml` and read by
-`FormalRV/QParamSpecPPM/NoiseSurface.lean`. The theorem that the counts bound the instantiated
-program is `renderLin_sound` (`FormalRV/Descent/Passes/NoiseRender.lean`), used by each paper's
-`artifact_meets_printed_spec` (`FormalRV/Audit/*/Semantic/Compilation/PrintedSpec.lean`).
+[noise_counts.py](noise_counts.py) evaluates the named `N_L` and `N_T` expressions
+in a `.qppm` artifact's `noise` block. It does not simulate physical noise or derive
+an error rate from a code distance.
 
-Usage: `noise_counts.py ARTIFACT.qppm POINT.json [--tables ones|half] [--pL x --pT y [--pI z --NI v]]`. With rates it prints the located sum `L = pL·N_L + pT·N_T + pI·N_I` the rows now print (outcomes `- L`, trace norm `+ 2L`); `N_I` is the number of idle locations, which the schedule must supply. The block is read by name, so the older product-form block reads too.
+## The calculation
 
-- `N_L` counts the steps charged `pL`: logical measurements and `|Y+>` preparations, those under a
-  `when` included. `N_T` counts distilled magic states, charged `pT`.
-- A synthesis request of depth `d` is charged `synthBits[d]` and `tSynth[d]`. The script uses the
-  smallest values the theorem allows, the Clifford+T policy's `ctDepthL d` and `ctDepthT d`.
-- Two count functions read lookup-table bits: a set bit costs 9 steps charged `pL`.
-  `--tables ones` sets every bit (the worst case over all tables). `--tables half` averages over
-  uniformly random tables, the expected count for a random modulus.
-- Calls are memoised on the arguments the count depends on (a fixpoint relevance analysis). A loop
-  body independent of its binder is multiplied by the trip count.
+For artifacts using this two-rate count interface,
 
-## Validation
+$$
+L=p_LN_L+p_TN_T+p_IN_I.
+$$
 
-At a small GE2021 point (`bits = 12`, `wExp = wMul = 2`, `numMults = 4`, all-ones tables), Lean's
-direct count of the instantiated program, `(inst …).map (reqCountL · ctDepthL)` over 1,084,121
-ground instructions, gives `N_L = 908118`, `N_T = 52590`. The script's evaluation of the printed
-count functions gives the same two numbers.
+`N_L` counts charged logical measurements and Y-state preparations; `N_T` counts
+charged magic-state preparations. `N_I` is an externally supplied idle-location
+count. The transported outcome bound loses `L`; its trace-norm error bound gains
+`2L`. A synthesis budget `E` is separate.
 
-## Results (2026-09-27)
+For an illustrative calculation, take `N_L = 1000`, `N_T = 10`, `N_I = 2000`,
+and rates `pL = 1e-6`, `pT = 1e-5`, `pI = 1e-7`. Then `L = 0.0013` and
+`2L = 0.0026`. These are example inputs, not a paper calibration.
 
-RSA-2048-sized points (random odd 2048-bit `N`, `nA = 2048`, 3072 exponent bits, `wExp = 4`,
-`wMul = 5`, `cm = 32`):
+## Run it
 
-| artifact | tables | `N_L` | `N_T` |
-|---|---|---|---|
-| `GE2021` | random | 6.28·10¹² | 2.15·10¹⁰ |
-| `GE2021` | all ones | 1.23·10¹³ | 2.15·10¹⁰ |
-| `CainXu2026` | random | 6.87·10¹² | 9.47·10¹⁰ |
-| `CainXu2026` | all ones | 1.29·10¹³ | 9.47·10¹⁰ |
+Command template, from the repository root; replace `ARTIFACT.qppm` with the
+complete stage path and `POINT.json` with a JSON object assigning its scalar parameters:
 
-The lookup tables dominate `N_L`: every set table bit is a controlled write, compiled to 9 logical
-measurements.
+```sh
+python scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json --tables ones --pL 1e-6 --pT 1e-5 --pI 1e-7 --NI 2000
+```
 
-The logical-error term of `GE2021` (random tables; all-ones in brackets). The printed bound is
-non-vacuous when the term is below `1/16 − E = 0.0623`. `CainXu2026` makes 4.4 times as many
-magic states and needs `pT ≲ 10⁻¹³`: its term is 0.017 (0.023) at `pL = 10⁻¹⁵`, `pT = 10⁻¹³`, and
-0.11 (0.11) at `pT = 10⁻¹²`.
+| Input | Meaning |
+|---|---|
+| `--tables ones` | Take every tested table bit as set; intended as the conservative table setting for these count functions |
+| `--tables half` | Average the table-bit branches with equal weights; an average is not a worst-case certificate |
+| `--pL`, `--pT` | Both must be supplied to print `L` |
+| `--pI`, `--NI` | Idle rate and idle-location count; both default to zero, which omits idle error |
 
-| `pL` \ `pT` | 10⁻¹¹ | 10⁻¹² | 10⁻¹³ |
-|---|---|---|---|
-| 10⁻¹⁴ | 0.32 (0.40) | 0.088 (0.16) | 0.067 (0.13) |
-| 10⁻¹⁵ | 0.25 (0.26) | 0.028 (0.035) | 0.0085 (0.015) |
-| 10⁻¹⁶ | 0.24 (0.24) | 0.022 (0.023) | 0.0028 (0.0034) |
+The evaluator memoizes calls using the arguments that affect the count and
+multiplies binder-independent loops by their trip count. It reads complete stages
+through the shared program reader. Its synthesis tables match the policy described
+in [CliffordTNoise.lean](../../FormalRV/Descent/Passes/CliffordTNoise.lean);
+recheck that correspondence if the policy changes.
 
-`pL` bounds one logical step's error on the whole machine, including the idle qubits during that
-step, and the PPM program runs its steps one at a time. So `pL` is a per-step rate for the whole
-machine, not a per-patch rate.
+## What the result establishes
+
+This is a numerical evaluation of expressions printed by the compiler. The
+[compiler's count emitter](../../compiler/lib/prog_to_qppm/noise_count.ml) and the
+[Lean count proof](../../FormalRV/Descent/Passes/NoiseRender.lean) provide different
+parts of the argument; a Python total alone is not that proof.
+
+Historical September counts used earlier artifacts and an older success bound.
+They must not be substituted into the current paper specifications. In particular,
+current GE2021 and CainXu2026 printed specifications use an Ekerå–Håstad
+recoverability bound, with synthesis and located-noise losses subtracted.
+Use each [paper's semantic index](../../FormalRV/Audit/README.md) for the exact hypotheses.
+A paper-scale hardware success claim still needs justified rates and a matching idle count.

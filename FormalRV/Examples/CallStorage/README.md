@@ -1,5 +1,10 @@
 # Local gadget qubit and return contracts
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These files use the same artificial physical machine as GadgetServices. Durations and bandwidths
 are explicit source assumptions. Hand calculations precede VM execution and Lean proofs.
 
@@ -50,3 +55,15 @@ This closes the local qubit-budget/return gap. A unified parametric protocol con
 and guarded scheduling, positive idle maintenance, and universal compiler quantum correctness
 remain unfinished. The OCaml optimizer now carries transferred allocations through its live set; the SystemScheduling
 returned-allocation examples check parallel scheduling, capacity pressure, and caller releases.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CallStorage.Proofs
+python -m unittest ftq_vm.test_call_storage
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

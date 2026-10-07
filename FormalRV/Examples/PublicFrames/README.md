@@ -1,5 +1,10 @@
 # Public gadget frame audit
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 The actual public-frame, declaration and scheduling passes in
 `compiler/test/public_frames.ml` emit these three files. They start with a physical gadget AST,
 not a QEC source. Each has explicit machine, program and gadget specifications.
@@ -36,7 +41,7 @@ omitted allocation/routing/decoding/release. `VM_AUDIT.json` records artifact ha
 Latency mutations update both machine fields and redundant timing headers. They must fail on
 actual readiness or call-duration constraints, not merely on inconsistent header text.
 
-`Compile/PublicFrame.lean` proves uniform per-register offset transport for arbitrary parameter
+[PublicFrame.lean](../../Compile/System/Physical/PublicFrame.lean) proves uniform per-register offset transport for arbitrary parameter
 valuations, instructions, traces, machine timing, service axes, and times. It preserves empty
 ranges, Pauli annotations, exact allocation/release/workspace/consumption keys, and read/write
 groups. It constructs the existing `IdentityTransport.OpImage` and reuses the canonical memory,
@@ -59,3 +64,15 @@ Run `lake build FormalRV.Examples.PublicFrames.Controls` and
 `python -m unittest ftq_vm.test_public_frames` from the repository root.
 Run `python scripts/vm_audits/audit_public_frames.py FormalRV/Examples/PublicFrames/VM_AUDIT.json`
 to refresh the independent audit.
+
+## Check this example
+
+The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.PublicFrames.Resources
+python -m unittest ftq_vm.test_public_frames
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

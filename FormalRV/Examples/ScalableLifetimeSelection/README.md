@@ -1,5 +1,10 @@
 # Localized lifetime proof controls
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 This directory tests shared SysProg resource infrastructure, independent of a paper, compiler
 backend or QEC code. `LifetimeSelection.block` proves execution of the existing `Lifetimes.run`.
 It checks a block against its affected leases while preserving every omitted lease, including its
@@ -74,3 +79,14 @@ composition theorems. Do not expand a caller into primitive instructions to use 
 Retain independent source binding at each boundary. The stopped full-run attempts on the
 166868-instruction GE2021 reference trace produced no certificate; resuming that replay is not
 the scalability plan for the paper proofs.
+
+## Check this example
+
+The local [Bounds.lean](Bounds.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.ScalableLifetimeSelection.Bounds
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

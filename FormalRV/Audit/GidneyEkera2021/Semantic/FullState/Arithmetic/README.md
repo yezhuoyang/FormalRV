@@ -2,7 +2,7 @@
 
 [Back to semantic index](../../README.md)
 
-File placement identifies the subject; it does not assert that every obligation is closed.
+These rows lift arithmetic facts to the full state. The caller receives both the intended register update and preservation/cleanup of everything outside it.
 
 Adders, constant addition, multiply-accumulate, the register swap, `mulFromLowConst`, `mulInPlaceConst`, `holdCtrl` and the runway add, each from its callees' parsed rows. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
 

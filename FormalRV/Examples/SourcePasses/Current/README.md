@@ -1,13 +1,26 @@
-# Actual source-pass outputs
+# Source admission and staged lowering
 
-Regenerate with `source_passes.exe --examples FormalRV/Examples OUTPUT` from an appropriate
-working directory, or use `scripts/ReviewQecExamples.ps1 -Regenerate`.
+[Examples guide](../../README.md) · [Compiler](../../../../compiler/README.md) · [VM and syscalls](../../../../ftq_vm/README.md)
 
-The QPPM inputs are copied from the real parametric LoopMerge and GadgetLoop Examples. The
-QEC outputs are produced by the staged R1 pipeline without flattening loops or gadget calls.
-`Effects.lean` contains the actual OCaml effect tables. The sibling `Audit.lean` independently
-parses the QPPM files and checks those tables, then constructs a source-indexed certificate.
+These fixtures preserve the loops and gadget calls in the real `LoopMerge` and
+`GadgetLoop` QPPM examples. The compiler checks source interfaces, normalizes
+binders, infers effects, then lowers the admitted source to QEC.
 
-The direct QEC exports do not append the command-line driver's resource census. They are
-current outputs and may differ from older release fixtures; they do not replace historical
-certificate inputs. The `Before` directory is frozen.
+For example, a gadget that measures into `c[0]` has a classical-write effect;
+a gadget containing only `skip` does not. This distinction must follow the actual
+source being compiled, rather than a cached analysis of another program.
+[Effects.lean](Effects.lean) contains the exported effect tables. It contains data,
+not a proof that the OCaml analysis is correct. The earlier sibling `Audit.lean`
+is no longer present, so it supplies no current certificate.
+
+To regenerate into a review directory, run from `compiler/`:
+
+```powershell
+New-Item -ItemType Directory -Force _scratch/source-pass-review | Out-Null
+dune exec test/source_passes.exe -- --examples ../FormalRV/Examples _scratch/source-pass-review
+```
+
+The executable also checks duplicate formals, reserved names, shadowed binders,
+and source-dependent effects. Direct QEC exports omit the CLI resource census.
+The neighboring [Before fixtures](../Before/README.md) preserve the original
+bug and must not be regenerated.

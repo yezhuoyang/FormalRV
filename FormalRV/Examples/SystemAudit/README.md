@@ -1,5 +1,35 @@
 # Hand-calculated system examples
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
+These artificial programs have hand-calculated resource expectations. The factory fixture, for example, peaks at four qubits and finishes at 6000 ns; its weaker two-qubit / 5000 ns lower bounds are separate claims. [Proofs](Proofs.lean) is the current instance source.
+
+## Current evidence boundary
+
+The earlier checkpoint below names proof files that are no longer present: `LowerBoundScopeControls.lean`. Those claims do not provide a current certificate.
+
+Current local source: [Proofs.lean](Proofs.lean). File presence is an inventory check, not a fresh proof build.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.SystemAudit.Proofs
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.
+
+<details>
+<summary>Earlier design notes and hand calculations</summary>
+
+These checkpoint notes include retired modules and superseded status claims.
+Use the current source inventory and checks above for present evidence.
+
 Each `.sysprog` includes an explicit-unit machine, factory contract, program budget, and specs for
 every declared gadget. All numbers are artificial physical test parameters. `expected.json` contains
 independent hand calculations; `Proofs.lean` reads these exact files through QParamSys/QParamSpecSys.
@@ -45,3 +75,5 @@ gadget proof obligations. These examples prove physical resource admission, not 
 Released virtual allocation identities remain retired. The `reuse` example names eight distinct
 ancillas in two batches while using only four physical slots at once. Both the text VM and the
 canonical Lean certificate now check this historical SSA condition, including factory workspace.
+
+</details>

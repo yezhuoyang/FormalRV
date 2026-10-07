@@ -1,5 +1,10 @@
 # Source-linked unconditional frame lowering
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 These files come from the actual R1/R2 implementation in `compiler/test/direct_frames.ml`.
 Each program invokes `flip` on two disjoint blocks, concurrently. Machine and authored
 system contracts are supplied before scheduling, with explicit units throughout.
@@ -15,7 +20,7 @@ For each row, the Lean proof also gives the same time and initial-data qubit cou
 lower bounds for every admitted schedule of the same instructions. Thus these small
 parallel schedules attain their bounds; this does not assert global scheduler optimality.
 
-`Compile/DirectFrame.lean` validates the complete local source spine and emitted operation,
+[DirectFrame.lean](../../Compile/System/Physical/DirectFrame.lean) validates the complete local source spine and emitted operation,
 the declared code, selected logical representative, physical addresses and Pauli annotations.
 Its theorem proves equality of their density-matrix actions; a global Pauli phase cancels
 in this action. It does not erase stabilizer signs during syndrome extraction. Adaptive
@@ -43,20 +48,14 @@ hand arithmetic and rejects changed latency, insufficient qubits and shared gadg
 These pure frame examples intentionally have zero service demand; the existing machine
 sensitivity examples and VM suite exercise gates, decoding, factories and all bandwidths.
 
-## Paper snapshots
+## Relationship to paper audits
 
-The three audit snapshots now have explicit `.machine` and `.sysspec` inputs and embedded
-machine/factory/program declarations. These are labelled provisional **legacy regression**
-inputs: instruction timings preserve the old snapshots, bandwidths are assumptions, and
-97 days is an unproved trial target. The body bytes were preserved, not regenerated.
-`scripts/bind_paper_system_inputs.py` checks provenance and records hashes.
-
-Strict VM parsing still refuses all three papers for missing local `surfaceRound` contracts.
-The unused extra CainXu2026 witness binding was removed in the later SSA continuation. Its local
-audit also found that the stored helpers ignore their private base arguments on repeated calls;
-see `Examples/CompilerSSAIntegrity/REVIEW_2026_09_10.md`. The original migration reports are
-`compiler/_scratch/resource-review/PAPER_SPEC_BINDING.json` and `PAPER_SPEC_READINESS.json`.
-No complete paper resource theorem or universal QEC-to-SysProg theorem is claimed.
+These frame regressions establish their local machine and protocol obligations.
+Earlier paper snapshots used provisional machine inputs and an unproved 97-day
+trial budget; those migration checks are historical, not the present audit status.
+Use the [paper audit pages](../../Audit/README.md) for current programs, complete
+machine inputs and validation gaps. Passing a frame example does not establish
+a full-paper resource theorem or a universal QEC-to-system compiler theorem.
 
 ## Validation record
 
@@ -69,3 +68,15 @@ tests cover explicit/sibling inputs, regeneration, malformed units, and understa
 `DIRECT_FRAME_REPRODUCED.json` records 16 byte-for-byte reproduced QEC, SysProg, machine and
 contract artifacts. The paper migration is idempotent and its final strict refusals are in
 `PAPER_SPEC_READINESS_FINAL.json`.
+
+## Check this example
+
+The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.DirectFrames.Controls
+python -m unittest ftq_vm.test_direct_frames
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -1,5 +1,10 @@
 # Saved stages of the canonical resource certificate
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 `Input.lean`, `Middle.lean`, and `Resource.lean` certify the existing one-round
 `SharedMaintenance/b2_r1.sysprog` across separate imports. Its named calls and loops remain
 in the source. The resulting certificate has the same type and obligations as the ordinary
@@ -50,3 +55,14 @@ current success log. The gate independently imports all checked declarations, bi
 saved source to freshly read text, compares the complete small certificate with the VM
 (9 qubits, 20,400 ns), and rejects both a
 changed machine and an attempt to finish with missing intermediate stages.
+
+## Check this example
+
+The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.CertificatePhases.Resource
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

@@ -1,5 +1,10 @@
 # Exact private leases through gadget calls
 
+[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+
+Saved calculations and test totals describe their recorded fixtures. Re-run the
+targeted checks after input changes; they are not a fresh whole-suite verdict.
+
 Each file carries an explicit machine, factory, gadget, and program contract. Times and peaks
 below are calculated from the text before running either checker.
 
@@ -49,3 +54,15 @@ These are concrete upper-bound and ownership-refinement tests. They add no unive
 claim. A complete dynamic simulation still needs to preserve the shared caller/borrowed view and
 clocks through interleaved internal steps and nested entry/return events, then compose protocol
 state through that trace.
+
+## Check this example
+
+The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+
+```sh
+lake build FormalRV.Examples.LeaseTransfer.Proofs
+python -m unittest ftq_vm.test_lease_transfer
+```
+
+Use the parameters and machine declared by this example. Negative controls are
+expected to be refused; a passing component check is not a full-paper resource result.

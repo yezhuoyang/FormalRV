@@ -1,20 +1,20 @@
-# Frozen rejected native outputs
+# Frozen invalid factory footprints
 
-These files were captured from the production OCaml `Rules1.compile` → `Rules2.compile`
-pipeline before factory output/workspace admission was fixed. Do not regenerate them.
-The source for each case is `code steane`, `program[q: 0, c: 0]:`, then
-`prepare |T> -> ancilla[0]` or `prepare |CCZ> -> ancilla[0]`.
+[Examples guide](../../README.md) · [Compiler](../../../../compiler/README.md) · [VM and syscalls](../../../../ftq_vm/README.md)
 
-| File | Actual requested physical output | Declared factory output | Workspace |
-| --- | ---: | ---: | ---: |
-| t_wrong_output | 7 | 1 | 2 |
-| ccz_wrong_output | 21 | 7 | 2 |
-| t_zero_workspace | 7 | 7 | 0 |
+These are saved outputs of the old QPPM → QEC → SysProg compiler, before factory
+output and workspace validation. For Steane-encoded outputs:
 
-The `.qec` companions are the actual R1 outputs. The `.sysprog` files are actual R2 outputs,
-not handwritten corruptions. `compiler/test/factory_output.ml --before DIRECTORY` was the
-capture command on the old compiler; the fixed compiler refuses those cases.
-`FactoryAudit.lean` reads the frozen system files with the ordinary parser and checks their
-footprints and refusal using `VerifiedResources.factoryFits`. It does not claim complete
-resource certification for these invalid files. Positive controls use the existing authored
-T/CCZ DeliveryPorts examples.
+| Fixture | Requested physical output | Declared factory output | Workspace |
+|---|---:|---:|---:|
+| `t_wrong_output` | 7 | 1 | 2 |
+| `ccz_wrong_output` | 21 | 7 | 2 |
+| `t_zero_workspace` | 7 | 7 | 0 |
+
+A factory must cover the whole delivered encoded state and provide its declared
+workspace. [The current compiler regression](../../../../compiler/test/factory_output.ml)
+checks refusal of these invalid contracts. The former `FactoryAudit.lean` is no
+longer present, so these saved artifacts do not provide a current local Lean
+certificate. Positive examples live in [DeliveryPorts](../README.md).
+
+**Do not regenerate these historical negative controls.**
