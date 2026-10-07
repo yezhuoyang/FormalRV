@@ -137,6 +137,93 @@ zero Toffoli, T, rotation or measurement gates. The linked
 [resource proof](FormalRV/Examples/Primer/Resource.lean) checks these five counts;
 it does not certify the displayed `depth`, `width` or `ops` fields.
 
+## `.qppm` example and proof
+
+A `.qppm` program exposes Pauli-product measurements and outcome-dependent corrections.
+The primer's [actual measurement/reset gadget](FormalRV/Examples/Primer/primer.qppm)
+measures Z and corrects the qubit when the recorded result is 1:
+
+```python
+gadget mz(q0, cb):
+  measure Z q[q0] -> c[cb]
+  when c[cb]:
+    frame X q[q0]
+```
+
+Take `q0 = 0`, `cb = 1`, and `dim = 3`, with a clean record and a distinct clean
+measurement helper. We prove the **ideal, noiseless behavior** on the concrete
+input $`(|0\rangle_{q[0]}+|1\rangle_{q[0]})/\sqrt{2}`$.
+
+**1. Apply the measurement rule.** Result 0 selects the +1 eigenspace of Z;
+result 1 selects the −1 eigenspace:
+
+```math
+\begin{aligned}
+\frac{I+Z}{2}\,
+\frac{|0\rangle+|1\rangle}{\sqrt{2}}
+&=\frac{|0\rangle}{\sqrt{2}}
+\\
+\frac{I-Z}{2}\,
+\frac{|0\rangle+|1\rangle}{\sqrt{2}}
+&=\frac{|1\rangle}{\sqrt{2}}.
+\end{aligned}
+```
+
+Each branch has probability $`1/2`$, the squared norm of its unnormalized state.
+After normalization, the recorded branches are
+$`c[1]=0\land|0\rangle_{q[0]}`$ and $`c[1]=1\land|1\rangle_{q[0]}`$.
+
+**2. Prove both correction branches.** `when c[1]` skips the correction for 0
+and tracks an X correction for 1. Since $`X|1\rangle=|0\rangle`$ in the logical
+state, the conditional rule gives the following derivation. Here $`\lor`$
+denotes the recorded classical alternatives; the conclusion holds for their
+probabilistic mixture.
+
+```math
+\frac{
+  \begin{gathered}
+    \{c[1]=0\land|0\rangle_{q[0]}\}\;
+    \mathrm{skip}\;\{|0\rangle_{q[0]}\}
+    \\
+    \{c[1]=1\land|1\rangle_{q[0]}\}\;
+    \mathrm{frame}\ X\ q[0]\;\{|0\rangle_{q[0]}\}
+  \end{gathered}
+}{
+  \begin{gathered}
+    \{(c[1]=0\land|0\rangle_{q[0]})
+       \lor(c[1]=1\land|1\rangle_{q[0]})\}
+    \\
+    \mathrm{when}\ c[1]:\ \mathrm{frame}\ X\ q[0]
+    \\
+    \{|0\rangle_{q[0]}\}
+  \end{gathered}
+}\;\text{(If)}
+```
+
+**3. Compose measurement and correction.** The sequence rule yields the reset
+specification:
+
+```math
+\left\{\frac{|0\rangle_{q[0]}+|1\rangle_{q[0]}}{\sqrt{2}}\right\}
+\;\mathrm{mz}(0,1)\;
+\{|0\rangle_{q[0]}\}.
+```
+
+The qubit finishes at zero in both branches; the record keeps the result, with
+$`\Pr[c[1]=0]=\Pr[c[1]=1]=1/2`$. The saved logical budget declares one measurement,
+at most one frame correction, no T-state preparation and zero synthesis error.
+Physical readout, decoder latency and helper storage become explicit later.
+
+The [reset proof](FormalRV/Examples/Primer/MzPPMSpecSat.lean) and
+[channel proof](FormalRV/Examples/Primer/MzArtifactChannel.lean) are tied to the
+parsed gadget. The full printed specification additionally contains noise and
+outcome-error bounds; the ideal calculation above does not discharge those
+extra obligations. Recheck the existing proofs from the repository root:
+
+```sh
+lake build FormalRV.Examples.Primer.MzPPMSpecSat FormalRV.Examples.Primer.MzArtifactChannel
+```
+
 ## Compilation pipeline
 
 Each layer exposes a new decision: logical operations, error-correcting codes,
