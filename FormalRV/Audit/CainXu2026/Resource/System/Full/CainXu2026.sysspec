@@ -112,7 +112,7 @@ spec powerProduct:
   resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
 spec powerProductRelease:
   resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
-spec maskedPhaseFlips:
+spec maskedPhaseParity:
   resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
 spec cxPhaseFixup:
   resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }

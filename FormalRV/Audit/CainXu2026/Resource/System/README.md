@@ -9,21 +9,33 @@ Shor program: two coset preparations, the Hadamards, `cxModExp`, `cxIQFT`, `cxEx
 Nothing is pruned or reduced. How each stage was produced, with its exact commands, is in
 [Full/README.md](Full/README.md).
 
-| Stage | Size | md5 of the joined stage |
-|---|---:|---|
-| `CainXu2026.qec` | 12.3 MB | `cd44247853e4b7307b8ddd1d872d1615` |
-| `CainXu2026.sysprog` | 362.7 MB | `939f3f31d6de7d8fc09334d940f6acf4` |
+| Stage | md5 of the joined stage |
+|---|---|
+| `CainXu2026.qec` | `e26221a8a7c3f0417d9ad5a16f4e0988` |
+| `CainXu2026.sysprog` | `588bc66b09360f11254b4f6d14009578` (491 MB) |
 
-The `.sysprog` was compiled on 2026-10-04 in 12,522 s by the canonical staged compiler (working tree at
-`03d76a3f`), and every checker of the chain accepted it. Report: `Full/final_compile_run3.report.txt`.
+The `.sysprog` is milestone M6 (2026-10-07), compiled in 3,722 s by the canonical staged compiler at
+`b7453179`, and every refusing checker of the chain accepted it (C2 incl. 59 family instances, 44 with
+members sharing a block; C4; K4-K6; C6 capacity, trips (0 not proved, 0 unverified) and spans
+(0 not proved); L1; L2; L3 (0 open)). C5 is report-only: 43 separations not proved. Its inputs:
+
+- `.prog` with S2 (one parity grid per unlookup), Lean re-proof installed (6e7c9741);
+- `.qppm` with S-CCX (formalrv-53, Lean-pinned, f6a1f1a9);
+- `.qec` by R1 with the installed list plus `fuse-fanout`, carrying the per-block `over` and
+  `mask=input` clauses (command in `Milestones/M5_s2_sccx_all/r1_command.txt`);
+- staged options GE2021's set + `adaptive-pitch, independent-trips, fan-ladders, presence-split,
+  dyadic-clocks, min-arms, reserve-maintenance`, background maintenance, `--point`.
+
+Command, logs and the runtime files: `Milestones/M6_s2_sccx_all/`. Earlier milestones (M1-M5) and their
+refusals are kept beside it.
 
 ## Runtime at the RSA-2048 paper point
 
-`Full/runtime_at_paper_point.txt` and `Full/runtime_breakdown_at_paper_point.txt`: the listing's declared spans
-evaluated at `Full/CainXu2026.paper_point.inputs` (the Lean-proved point) with
-`FormalRV/Audit/GidneyEkera2021/Resource/Tools/sysprog_span.py` and `../Tools/gap_audit_2026_10_02/span_tree.py`.
-These are the spans the compiler declares and the C6 span check proves the schedule stays within. They are
-not VM-measured, and the machine they assume has unlimited capacities (`Full/CainXu2026.machine`).
+`Milestones/M6_s2_sccx_all/runtime_at_paper_point.txt` and `runtime_breakdown_at_paper_point.txt`: the
+listing's declared spans at `Full/CainXu2026.paper_point.inputs` (the Lean-proved point): 5.72e5 days.
+These are compiler-declared spans that the C6 span check proves the schedule stays within: compiler-checked,
+NOT yet VM-validated. The machine is `Full/CainXu2026.machine` (qubits, gates and decoders at 1e12; classical,
+ancilla and routing bandwidths 1e6 per us).
 
 ## History
 

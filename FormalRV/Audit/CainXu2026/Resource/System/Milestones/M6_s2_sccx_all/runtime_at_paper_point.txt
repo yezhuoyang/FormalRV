@@ -1,0 +1,8 @@
+                         0 ns  +    15,073,247,013,896,000 ns  call cosetPrepFromZero
+    15,073,247,013,896,000 ns  +    15,073,247,013,896,000 ns  call cosetPrepFromZero
+    30,146,494,027,792,000 ns  +        38,605,837,803,000 ns  call hadamards
+    30,185,099,865,595,000 ns  +                     1,000 ns  call logicalFrameX_
+    30,185,099,865,596,000 ns  +49,007,331,469,317,408,000 ns  call cxModExp
+49,037,516,569,183,004,000 ns  +   353,018,721,509,854,000 ns  call cxIQFT
+49,390,535,290,692,858,000 ns  +           981,995,742,000 ns  call cxExpMeasure
+program end: 49,390,536,272,688,600,000 ns = 13719593.409 h = 571649.725 d
