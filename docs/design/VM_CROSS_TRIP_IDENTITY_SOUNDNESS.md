@@ -182,3 +182,13 @@ See `out/RESULTS_G.txt`.
 
 - Under `--exact-footprints` only, a gadget's `qubits` contract is now compared with the summary's peak plus the largest union of borrowed sites over every point of the region (enumerated up to 4,096 points), instead of the summed site sizes, which double-counted a block whose position is symbolic. Without the flag nothing changes. Per gadget the report gives `qubits_check` (`per_instance` or `region_sum`) and `qubits_checks` counts. Design and tests by formalrv-92: `VM_PER_INSTANCE_FOOTPRINTS.md`.
 - Gate on the tree source with H, I and R (patched sha1 ba1b64d2…): corpus 591 x 4 configurations identical; suite 1,294 passed. formalrv-92's independent review accepted it twice (616 random and built cases, 0 contracts below the true largest instance validated).
+
+## Addendum 2026-10-07: `case` arm times (fix B) installed
+
+- **Defect B (older than this week).** A `case` whose arm is selected by an index absorbed the arm summaries at its start without making their port times relative to it, so record reads and qubit windows landed `start` ns late. It admitted record reads before their decode had ended, and a real `QUBIT_BUSY` conflict. Found by formalrv-92's attack on fix R (`compiler/_scratch/ge2021-gaps-20261002/review_R`).
+- **The fix** (formalrv-92's, 11 lines) makes the arms' port times relative to the case's start, as the guard path already did.
+- **Gate:**
+  - corpus 591 × 4 configurations identical;
+  - suite 1,294 passed;
+  - GE2021 full listing and the Gidney2025 cold listing (fan7): validated, every figure identical.
+- **Still open:** defect A (a read covered by its own frame's write is never compared with other trips or other statements). A fix (A + A2) is gating.

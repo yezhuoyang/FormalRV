@@ -3788,11 +3788,13 @@ let interpret source =
         and finish=List.fold_left (fun a s -> Z.max a s.finish) (List.hd ss).finish ss in
         let zmax f=List.fold_left (fun a s -> Z.max a (f s)) Z.zero ss in
         let merge f=List.concat_map f ss in
+        (* Review fix B: the arms' port times are on the frame clock; [absorb] adds [start]. *)
+        let rel x=Z.sub x start in
         let ports={borrowed=merge_sites line (merge (fun s->s.ports.borrowed));returned=[];consumed=[];
           private_names=merge_sites line (merge (fun s->s.ports.private_names));
-          windows=merge (fun s->s.ports.windows);unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
-          rreads=merge (fun s->s.ports.rreads);rraw=merge (fun s->s.ports.rraw);
-          rwrites=merge (fun s->s.ports.rwrites);rdecodes=merge (fun s->s.ports.rdecodes)} in
+          windows=merge (fun s->List.map (fun (x,f,l)->(x,rel f,rel l)) s.ports.windows);unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
+          rreads=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rreads);rraw=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rraw);
+          rwrites=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rwrites);rdecodes=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rdecodes)} in
         let spans=List.map (fun (label,s) -> label,
           (match s.exact with Some w->Symsum.add (Symsum.of_z (Z.sub s.start start)) w
            | None->Symsum.of_z (Z.sub s.finish start))) arms in
