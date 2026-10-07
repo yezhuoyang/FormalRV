@@ -16,8 +16,8 @@
      and with no other LogicalAncilla statement between the call and the end of the body; and the magic just
      before the loop covers the call's band at v = lo.
 
-   The callee itself must not allocate or write its clause blocks: its body may name LogicalAncilla blocks only
-   at or above every clause's `hi`, provably.  Fault tolerance is out of scope; this is the ideal circuit. *)
+   The callee itself must not allocate or write its clause blocks: every LogicalAncilla band it allocates or
+   writes is provably disjoint from every clause band.  Fault tolerance is out of scope; this is the ideal circuit. *)
 open Qec_ast
 open Gexpr
 
@@ -146,15 +146,16 @@ let validate (f : qec_file) : (unit, string) result =
     (* the callee neither allocates nor writes its clause blocks *)
     List.iter (fun g ->
         if g.gmagic_in <> [] then begin
-          let his = List.map (fun (_, (b : band)) -> b.hi) g.gmagic_in in
+          let clause_bands = List.map snd g.gmagic_in in
           let rec check = function
             | Skip -> ()
             | Seq (a, b) -> check a; check b
             | ForRange (_, _, _, b) | Guard (_, b) -> check b
             | Call _ -> ()
             | Stmt (Alloc (ALogical, b)) | Stmt (Magic (_, _, Some b)) ->
-                if not (List.for_all (fun h -> le h b.lo) his) then
-                  refuse "gadget `%s` allocates or writes LogicalAncilla[%s,%s), not provably above its `magic_in` blocks"
+                (* provably disjoint from every clause band: b.hi <= lo_c or hi_c <= b.lo *)
+                if not (List.for_all (fun (c : band) -> le b.hi c.lo || le c.hi b.lo) clause_bands) then
+                  refuse "gadget `%s` allocates or writes LogicalAncilla[%s,%s), not provably disjoint from its `magic_in` blocks"
                     g.gname (pretty b.lo) (pretty b.hi)
             | Stmt _ -> () in
           check g.gbody

@@ -84,6 +84,18 @@ let () =
   expect_refused "loop writing the wrong trip"
     (file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; "for 0 <= j < n:"; "  " ^ call "j*3";
             "  alloc LogicalAncilla[j*3 + 6,j*3 + 9)"; "  1 magic |CCZ> -> LogicalAncilla[j*3 + 6,j*3 + 9)" ]);
+  expect_ok "callee allocates blocks disjoint from its clause (below and above)"
+    (file ~gadgets:[ leaf ~clause:" magic_in |CCZ> -> LogicalAncilla[1,4)"
+                       ~body:"  alloc LogicalAncilla[4,5)
+  alloc LogicalAncilla[0,1)
+  prepare |Y+> -> LogicalAncilla[0,1)" () ]
+       [ "alloc LogicalAncilla[1,4)"; "1 magic |CCZ> -> LogicalAncilla[1,4)"; call "0" ]);
+  expect_refused "callee band overlapping its clause"
+    (file ~gadgets:[ leaf ~clause:" magic_in |CCZ> -> LogicalAncilla[1,4)" ~body:"  alloc LogicalAncilla[0,2)" () ]
+       [ "alloc LogicalAncilla[1,4)"; "1 magic |CCZ> -> LogicalAncilla[1,4)"; call "0" ]);
+  expect_refused "callee band in an unprovable relation to its clause"
+    (file ~gadgets:[ leaf ~body:"  alloc LogicalAncilla[n,n + 1)" () ]
+       [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "0" ]);
   expect_refused "callee allocates its own clause blocks"
     (file ~gadgets:[ leaf ~body:"  alloc LogicalAncilla[0,1)\n  prepare |Y+> -> LogicalAncilla[0,1)" () ]
        [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "0" ]);
