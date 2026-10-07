@@ -1,4 +1,4 @@
-# Gidney2025 faithfulness ledger (2026-10-03)
+# Gidney2025 faithfulness ledger (2026-10-03, updated 2026-10-07)
 
 [Back to resource index](../README.md)
 
@@ -32,7 +32,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | The paper machine refuses: the initial data reservation is 1,119,375 qubits, against 1,000,000 | A: cold storage is not expressible yet (G-cold below) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,791 declared (`top`), all hot | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | no VM figure yet | open |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 57.17 d, VM-validated on the paper machine with 1.5 M qubits (cold, fused listing; provisional, see 2026-10-07) | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | `tbl:logical-costs`, n = 2048 row | not yet extracted from the VM | open |
 
 ## Program
@@ -213,3 +213,59 @@ location counts for the noise bound.
 - **The VM cannot yet walk the full cold listing.** It re-walks each of the 21,640 primes, because the
   per-prime table values are not linear in the prime index. The owner approved a design, to be shown
   first, for treating such a table value as an abstract bounded argument.
+
+### Findings added 2026-10-07 (cold, fused listing on the fixed VM)
+
+Source: `../Inputs/Counterfactual_q1500k/` (listing, machine, VM reports). VM `a10cb1c0` with H, I and R
+installed, and fix B (`067ead42`), which changes no figure here. Measured-services mode, table
+arguments abstracted, so every figure is an upper bound over the table ranges.
+
+**Headline.**
+- The machine is the paper machine with `qubits` 1,500,000; every service limit is the paper's.
+- The listing is validated: **57.17 d, 1,324,152 peak qubits**, 716 decoders, 2 CCZ factories.
+- Routing bandwidth is used exactly to its limit (121,680 qubits/µs).
+
+**Provisional, because of the fan-out pass (A, ours).** The `.qec` comes from the `fuse-fanout` pass,
+which is not yet installed. Its Lean proof has three open parts:
+1. the empty selection: closed by a guard in the compiler, recompile `fan8` running;
+2. the extraction of unselected family blocks: the generalised extraction lemma is proved, and a
+   locality law instance comes from formalrv-89;
+3. the link from the printed `PROD` merge into the main induction: owner decision of 2026-10-07,
+   Option A, in progress.
+
+**Located noise at the paper point (counts from this VM run).**
+- Idle locations: V = 2,169,669,673,494,142 maintained block-rounds (`block_rounds`).
+- At the paper's own target of 10⁻¹⁵ per logical qubit round (l.1158), the idle term
+  `2·pI·V = 4.34`: the bound is vacuous. A shot on our 57-day schedule fails with near certainty
+  at the paper's rate.
+- Break-even: `2·pI·V ≤ 0.1` needs pI ≤ 2.3·10⁻¹⁷ per block-round, about 43 times below the
+  paper's target.
+- This is a consequence of the runtime gap, not a separate claim about the paper. The paper's
+  6.9·10¹³ logical qubit rounds (l.1158) assume its 12-hour shot.
+- CCZ term: 806,994,122 CCZ requests × 28·(10⁻⁷)² < 10⁻¹² (l.1190) gives `2·pT·N_T` ≤ 1.6·10⁻³.
+
+**Open discrepancy: the Toffoli count.**
+- The VM counts 806,994,122 CCZ requests (plus 10,101 T).
+- The paper states a Toffoli count of 6.5 billion (l.1191).
+- The factor of about 8 is not explained yet. Candidates:
+  - the VM counts an abstracted table argument as one range;
+  - our fused Toffoli forms;
+  - the paper's count includes the repeated shots.
+- Not a finding until attributed.
+
+**Machine differences found by formalrv-53's audit (A, ours).** Details:
+[`../Inputs/Paper/README.md`](../Inputs/Paper/README.md), "Known differences".
+- Rounds take 1175 ns against the paper's 1 µs.
+- Hot patches are charged 1249 qubits against 1352.
+- T states share the 6 CCZ factory slots, and their cost is understated for 10⁻⁷/4.
+- Factories are requested on demand, against a continuous 25 µs supply.
+
+**Decode delay (derived, not assumed).**
+- Hot surface blocks: 1 decoder per 9 rounds, 20.6 µs.
+- Cold yoked blocks: 22 decoders per 6 rounds, 319 µs.
+- Both are above the paper's assumed 10 µs reaction time (l.1223).
+- Whether the schedule absorbs this is part of the runtime attribution.
+
+**VM soundness during this audit.** Six holes were found and fixed in the resource VM between
+2026-10-05 and 2026-10-07 (F, G, I, R1/R2, B; A awaits install). Every figure above was re-derived on
+the fixed VM. GE2021's admission was re-validated identically under each fix.
