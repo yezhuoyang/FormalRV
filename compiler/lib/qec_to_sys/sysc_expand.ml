@@ -1529,6 +1529,21 @@ let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx
        && List.exists (fun u -> geq (Sub (phi, Lit 1)) u) (split_div (fold pmax)))
       || by_numerators pmin pmax
 
+(* The number of blocks of `over FAM[PLO, PHI)`, free of the range's placement: PHI's summands
+   less the one equal to PLO (R1 prints PHI = PLO + width).  `PHI - PLO` folded keeps both
+   copies of a quotient base such as (rv_database + b)/1480, so the count, the loop over the
+   blocks and every span above it would read the base, a formal of the gadget, which callers
+   substitute level by level (F63: refused by the scope check of a caller two levels up). *)
+let range_width (plo : idx) (phi : idx) : idx =
+  let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
+  let lo = fold plo in
+  let rec drop = function
+    | [] -> None
+    | t :: r -> if fold t = lo then Some r else Option.map (fun r -> t :: r) (drop r) in
+  match drop (summands (fold phi)) with
+  | Some (t :: r) -> fold (List.fold_left (fun a x -> Add (a, x)) t r)
+  | _ -> fold (Sub (phi, plo))
+
 let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option) : prog =
   let st = match site with Some st -> st | None -> refuse "an extraction must name its syndrome band" in
   if e.families <> None then expand_extract_multi e rounds st else
@@ -1553,7 +1568,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
         if not (range_covers ~unit_name:e.unit_name fn b.Qec_ast.lo b.Qec_ast.hi) then
           refuse "%s: the members' blocks are not proved inside `over %s[%s, %s)`" e.unit_name fam
             (pp (fold b.Qec_ast.lo)) (pp (fold b.Qec_ast.hi));
-        Some (fold b.Qec_ast.lo, fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) in
+        Some (fold b.Qec_ast.lo, range_width b.Qec_ast.lo b.Qec_ast.hi) in
   let members = match over, fan with
     | Some (_, nb), _ -> nb
     | None, Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo))

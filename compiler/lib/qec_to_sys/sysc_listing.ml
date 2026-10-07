@@ -1733,7 +1733,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
               (match site with
                | Some { Qec_ast.erange = Some (_, b); _ } ->
                    (* `over FAM[PLO, PHI)`: one round per block of the range, as the .qec states *)
-                   [ (rounds_key ?phase fn.Qec_ast.ffactor, fold (Mul (rounds, Sub (b.Qec_ast.hi, b.Qec_ast.lo)))) ]
+                   [ (rounds_key ?phase fn.Qec_ast.ffactor, fold (Mul (rounds, Sysc_expand.range_width b.Qec_ast.lo b.Qec_ast.hi))) ]
                | _ ->
               [ (rounds_key ?phase fn.Qec_ast.ffactor,
                  fold (Mul (rounds, Sysc_prove.sum_range fn.Qec_ast.fbinder fn.Qec_ast.flo fn.Qec_ast.fhi fn.Qec_ast.fmask))) ])
