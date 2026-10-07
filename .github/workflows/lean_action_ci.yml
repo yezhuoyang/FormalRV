@@ -169,22 +169,7 @@ jobs:
       # a coincidence between two computations.  41 `#verify_clean` acceptances, 0 rejections.
       - name: .sysprog lower-bound meta-theorems (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
-      - name: Compiled ZZ program upper and lower resource bounds (cache-proof)
-        env:
-          LEAN_NUM_THREADS: 2
-        run: |
-          lake build FormalRV.QParamSpecSys.Certificate.ResourceReflection FormalRV.QParamSpecSys.Certificate.PoolRealization
-          mkdir -p .lake/build/lib/lean/FormalRV/Examples/QParamPPM
-          lake env lean -o .lake/build/lib/lean/FormalRV/Examples/QParamPPM/ZZResourceCertificate.olean FormalRV/Examples/QParamPPM/ZZResourceCertificate.lean
-          lake env lean FormalRV/Examples/QParamPPM/ZZPoolCertificate.lean
-      - name: Compiled system resource corpus (cache-proof)
-        env:
-          LEAN_NUM_THREADS: 2
-        run: |
-          lake build FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand FormalRV.Compile.System.Protocol.SystemConsumer FormalRV.Compile.Artifact.ArtifactRead FormalRV.Compile.Artifact.ArtifactText FormalRV.QParamSpecPPM.Surface.FromQppm
-          mkdir -p .lake/build/lib/lean/FormalRV/Examples/SystemResources
-          for example in Pauli PauliSeq PauliLoop PauliCond PauliCall Readout LoopMerge GadgetLoop; do
-            lake env lean -o .lake/build/lib/lean/FormalRV/Examples/SystemResources/$example.olean FormalRV/Examples/SystemResources/$example.lean
-          done
-          lake env lean -o .lake/build/lib/lean/FormalRV/Examples/SystemResources/AdmissionControls.olean FormalRV/Examples/SystemResources/AdmissionControls.lean
-          lake env lean -o .lake/build/lib/lean/FormalRV/Examples/SystemResources/ReadoutSemanticBoundary.olean FormalRV/Examples/SystemResources/ReadoutSemanticBoundary.lean
+      # Two steps were removed here on 2026-10-06: "Compiled ZZ program upper and lower resource bounds"
+      # and "Compiled system resource corpus" elaborated FormalRV/Examples/QParamPPM/ZZ*Certificate.lean and
+      # FormalRV/Examples/SystemResources/*.lean, which were retired with the broken modules on 2026-10-03
+      # (f70e6f67), so both steps failed on every run.

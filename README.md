@@ -148,6 +148,129 @@ The CainXu2026 gap report is
   - Classical memory is not yet modelled.
   - CainXu2026 has no VM replay.
 
+## Reproducing the results
+
+The repository holds what reproduces the results: the Lean proofs, the compiler, the VMs, every
+paper's program stages, and their machine and execution inputs. Times and memory below are the
+ones recorded in the reports. Run all commands from the repository root.
+
+### 0. Tools
+
+| Tool | Version | Install |
+|---|---|---|
+| Git LFS | any | `git lfs install`, then `git clone https://github.com/yezhuoyang/FormalRV` (the CainXu2026 `.sysprog` stage is in LFS) |
+| Lean | 4.29.1, pinned in `lean-toolchain`; Mathlib v4.29.1 | [elan](https://github.com/leanprover/elan) |
+| OCaml | 4.14.1 with `dune` and `zarith` | `opam switch create 4.14.1 && eval $(opam env) && opam install dune zarith` |
+| Python | 3.12 | `pip install -r ftq_vm/requirements.txt` |
+
+On Linux and macOS, run `ulimit -s unlimited` before the `.qec` to `.sysprog` compiler. It recurses
+deeply on large listings; the Windows binaries reserve a 2 GiB stack at link time instead.
+
+### 1. Lean proofs (the semantic results)
+
+```sh
+lake exe cache get
+LEAN_NUM_THREADS=2 lake build FormalRV.Targets.All
+```
+
+- To build one paper, use `FormalRV.Targets.GidneyEkera2021`, `.Gidney2025`, `.CainXu2026` or
+  `.Vanilla` instead.
+- A green build checks every theorem in [Semantic correctness](#semantic-correctness-lean).
+- The `#verify_clean` gate fails the build if a checked theorem uses an axiom beyond `propext`,
+  `Quot.sound` and `Classical.choice`.
+- Each `lean` process is capped at 8 GB.
+
+### 2. Compiler and VM
+
+```sh
+(cd compiler && dune build && dune test)
+dune build --root ftq_vm/ocaml ./resource_vm.exe
+B=compiler/_build/default/bin
+VM=ftq_vm/ocaml/_build/default/resource_vm.exe
+```
+
+### 3. `.prog` to `.qppm` for all three papers
+
+```sh
+$B/main.exe progc --check GE2021 Gidney2025 CainXu2026
+```
+
+This compiles each authored `.prog` and byte-compares the result with the tracked `.qppm` stage.
+It exits non-zero on any difference.
+
+### 4. GidneyEkera2021: 16.304 d, 16,096,437 qubits
+
+Replay the tracked listing on the independent VM (1.2 to 2.3 h, 4.5 GB):
+
+```sh
+G=FormalRV/Audit/GidneyEkera2021; I=$G/Resource/Inputs/RuntimeGap
+FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
+  $VM $G/GE2021.sysprog --json --validate-resources --inputs $I/execution.inputs
+```
+
+Expected: `RESOURCE_VALIDATED` in `measured-services` mode, runtime 1,408,696,391,683,647 ns
+(16.304 d), peak 16,096,437 qubits. The declared span alone takes 5 to 12 min and 2 to 3 GB:
+
+```sh
+python $G/Resource/Tools/sysprog_span.py $G/GE2021.sysprog $I/execution.inputs
+```
+
+To recompile the listing from the `.qppm`:
+
+```sh
+python scripts/program_sources.py join $G/GE2021.qppm ge.qppm
+$B/prepare_qec.exe ge.qppm --code surface --distance 27 --requires \
+  --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-fanout --opt fuse-ccz \
+  --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh \
+  --opt pipeline-carry --opt autoccz -o ge.qec
+SYSC_CLEAN_MEMO=1 $B/qec_sys_staged.exe ge.qec --machine $I/paper_route100.machine \
+  --system-spec $I/gadgets.sysspec --maintenance background --point $I/execution.inputs \
+  --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips \
+  -o ge.sysprog
+```
+
+- The `.qec` step takes about 2 s. The `.sysprog` step takes about 16 min and 4 GB, and runs the
+  compiler's own checks.
+- The sensitivity sweep and the paper-model rerun are in
+  [§9 of the gap report](FormalRV/Audit/GidneyEkera2021/Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md).
+
+### 5. CainXu2026: declared span 6.41×10⁷ d
+
+Recompute the span of the tracked listing:
+
+```sh
+C=FormalRV/Audit/CainXu2026; F=$C/Resource/System/Full
+python FormalRV/Audit/GidneyEkera2021/Resource/Tools/sysprog_span.py $C/CainXu2026.sysprog $F/CainXu2026.paper_point.inputs
+```
+
+Expected last line: `program end: 5,541,160,853,073,787,024,000 ns = … = 64133806.170 d`
+(see [`runtime_at_paper_point.txt`](FormalRV/Audit/CainXu2026/Resource/System/Full/runtime_at_paper_point.txt)).
+
+To recompile:
+- The `.qec` command is in [`Resource/System/Full/README.md`](FormalRV/Audit/CainXu2026/Resource/System/Full/README.md).
+- For the listing, run `python scripts/regenerate_paper_listings.py --papers CainXu2026 --out DIR`
+  (about 3.5 h; the checker verdicts to expect are in `final_compile_run3.report.txt`).
+- A full VM replay needs about 30 GB and has not been run yet.
+
+### 6. Gidney2025
+
+- **Semantic results:** reproduced by step 1 (`FormalRV.Targets.Gidney2025`).
+- **Resource figure (63.1 d):** the counterfactual 3 M-qubit run in
+  [`RUNTIME_ATTRIBUTION.md`](FormalRV/Audit/Gidney2025/Resource/Reports/RUNTIME_ATTRIBUTION.md)
+  used a cold-storage listing whose `.qec`, layout, machine and execution inputs are not yet in
+  the repository. **It cannot yet be reproduced from a clone.**
+- **Tracked stages:** the tracked `Gidney2025.qec` and `.sysprog` are the earlier hot-layout
+  listing for the paper's 1 M-qubit machine.
+
+### Caveat: same tools, not the same build
+
+The installed GE2021 and CainXu2026 listings were compiled from working trees that were never
+committed as such, and the GE2021 VM verdict came from a VM build before the fourth soundness fix.
+The committed compiler and VM are later versions, so a fresh run can differ from the recorded
+figures. That is why GE2021 is marked *provisional*. The reports record the exact builds used:
+- GE2021: [gap report §2](FormalRV/Audit/GidneyEkera2021/Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md).
+- CainXu2026: `final_compile_run3.compiler_head.txt` and `final_compile_run3.compiler_dirty.txt`.
+
 ## OCaml compiler
 
 [`compiler/`](compiler) is one dune project with one library, `compiler/lib`, and the
@@ -160,12 +283,8 @@ the pass chains and the Lean proofs that match them:
 | `.qppm` to `.qec` | `prepare_qec` | `lower_*.ml` (falls back to `rules1.ml`) | [`QPPM_TO_QEC_PASSES.md`](docs/design/QPPM_TO_QEC_PASSES.md) |
 | `.qec` to `.sysprog` | `qec_sys_staged` (staged), `qec_sys` (`rules2.ml`) | `sysc_*.ml` | [`QEC_TO_SYS_PASSES.md`](docs/design/QEC_TO_SYS_PASSES.md) |
 
-Build it with:
-
-```sh
-. compiler/ocamlenv.sh          # puts the opam switch on PATH
-cd compiler && dune build
-```
+Build it with `cd compiler && dune build` (toolchain in [Reproducing the results](#reproducing-the-results);
+`compiler/ocamlenv.sh` only puts the author's Windows opam switch on `PATH`).
 
 Command-line options and inputs (machine files, system specs, optional passes) are in
 [`compiler/README.md`](compiler/README.md). Disposable output goes to `compiler/_scratch`.
@@ -175,13 +294,15 @@ Command-line options and inputs (machine files, system specs, optional passes) a
 [`ftq_vm/`](ftq_vm) replays a `.sysprog` against the machine and resource specs it declares.
 
 ```sh
-python -m ftq_vm run-sysprog PATH.sysprog --json    # Python text VM (ftq_vm/sysprog.py)
-python -m ftq_vm run-symbolic PATH.sysprog --json   # OCaml symbolic VM (ftq_vm/ocaml/resource_vm.ml)
+python -m ftq_vm run-sysprog PATH.sysprog --json            # Python text VM (ftq_vm/sysprog.py)
+dune build --root ftq_vm/ocaml ./resource_vm.exe            # OCaml symbolic VM (ftq_vm/ocaml/resource_vm.ml)
+ftq_vm/ocaml/_build/default/resource_vm.exe PATH.sysprog --json --validate-resources --inputs POINT.inputs
 ```
 
-See [`ftq_vm/TEXT_SYSPROG.md`](ftq_vm/TEXT_SYSPROG.md) and
-[`ftq_vm/SYMBOLIC_OCAML.md`](ftq_vm/SYMBOLIC_OCAML.md). A full CainXu2026 replay needs about
-30 GB of memory; run one at a time.
+Call `resource_vm.exe` directly for paper listings. The `python -m ftq_vm run-symbolic` launcher stops
+after 120 s. The VM reads a stage folder or a single joined file. See
+[`ftq_vm/TEXT_SYSPROG.md`](ftq_vm/TEXT_SYSPROG.md) and [`ftq_vm/SYMBOLIC_OCAML.md`](ftq_vm/SYMBOLIC_OCAML.md).
+A full CainXu2026 replay needs about 30 GB of memory; run one at a time.
 
 ## Paper audits
 

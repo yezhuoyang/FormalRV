@@ -1182,14 +1182,14 @@
  (name sysc_listing_mutants)
  (modules sysc_listing_mutants)
  ; the stack reserve of bin/qec_sys_staged: the listing checks of a large listing recurse deeply
- (link_flags (-ccopt -stack -ccopt 2147483647))
+ (link_flags (:include stack_flags.sexp))
  (libraries formalrv_compile unix))
 
 (executable
  (name sysc_listing_replay)
  (modules sysc_listing_replay)
  ; the stack reserve of bin/qec_sys_staged: the listing checks of a large listing recurse deeply
- (link_flags (-ccopt -stack -ccopt 2147483647))
+ (link_flags (:include stack_flags.sexp))
  (libraries formalrv_compile unix threads.posix))
 
 (test
@@ -1262,3 +1262,15 @@
  (name guarded_parity)
  (modules guarded_parity)
  (libraries formalrv_compile))
+
+; flexlink's 2 GiB stack reserve for the executables below that recurse deeply on large listings. The flag
+; is Windows-only (gcc on Linux and macOS rejects `-stack`); there, raise the limit with `ulimit -s`.
+(rule
+ (target stack_flags.sexp)
+ (enabled_if (= %{os_type} Win32))
+ (action (with-stdout-to %{target} (echo "(-ccopt -stack -ccopt 2147483647)"))))
+
+(rule
+ (target stack_flags.sexp)
+ (enabled_if (<> %{os_type} Win32))
+ (action (with-stdout-to %{target} (echo "()"))))
