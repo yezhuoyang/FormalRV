@@ -19,10 +19,10 @@ The board is the paper's spatial mock-up (figure `space-overview`, `assets/man/s
 
 | Region | Size | Source |
 |---|---|---|
-| Compute | 7 × 18 hot patches: six CCZ factories of 3 × 4 patches, plus three columns of workspace | l.1165–1166 |
-| Hot storage | 8 × 18 hot patches (131 used) | l.1164, figure |
-| Cold storage | 1280 logical qubits yoked by a 2D parity-check code, 430 physical qubits each | l.1147–1149, 1163 |
-| Slack | 75K physical qubits | figure, l.1172–1176 |
+| Compute | 7 × 18 hot patches: six CCZ factories of 3 × 4 patches, plus three columns of workspace | l.1170–1171 |
+| Hot storage | 8 × 18 hot patches (131 used) | l.1169, figure |
+| Cold storage | 1280 logical qubits yoked by a 2D parity-check code, 430 physical qubits each | l.1163, l.1168 |
+| Slack | 75K physical qubits in the figure; 1,000,000 − 897,864 = 102,136 by the text | figure, l.1174–1176 |
 
 A hot patch is a d = 25 surface code patch of 2(d + 1)² = 1352 physical qubits (l.1161–1162). It
 has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
@@ -31,15 +31,15 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 
 | Field | Value | Source |
 |---|---|---|
-| `qubits` | 1,000,000 | l.1168–1172: 897,864 qubits, reported as one million with slack |
+| `qubits` | 1,000,000 | l.1174–1176: 897,864 qubits, reported as one million with slack |
 | `gate1q/gate2q/measure/reset_ns` | 25 / 50 / 550 / 250 | 4 × 50 + 550 + 250 = 1 µs, the paper's cycle (l.1223); the same composition as GE2021's machine |
-| `factories` | 6 | l.1166: six magic state factories |
+| `factories` | 6 | l.1171: six magic state factories |
 | `magic_state_latency_ns`, `factory_ccz` `latency` | 150,000 | l.1185–1189: 114.7 rounds per CCZ, rounded up to 150 rounds of 1 µs |
-| `factory_ccz` `workspace_qubits` | 16,224 | l.1166: 3 × 4 hot patches × 1352 |
-| `factory` (T) `latency`, `workspace_qubits` | 23,000 ns, 1352 | l.1183: one cultivated T state costs 30,000 qubit-rounds; on one 1352-qubit patch that is 23 rounds. Only the phase-gradient preparation consumes T states, through the certified synthesis words. |
+| `factory_ccz` `workspace_qubits` | 16,224 | l.1186: 3 · 4 · 26² · 2 |
+| `factory` (T) `latency`, `workspace_qubits` | 23,000 ns, 1352 | OURS, from l.1185–1186: one cultivated T state at 10⁻⁷ costs 30,000 qubit-rounds; on one 1352-qubit patch that is 23 rounds. Only the phase-gradient preparation consumes T states, through the certified synthesis words. Two known differences from the paper: its phase-gradient T states need 10⁻⁷/4 (l.1663, with four neighbour patches l.1650–1651), so this cost is understated; and here every `request_magic`, T included, takes one of the 6 factory slots, while the paper keeps the T supply separate. |
 | factory `output_qubits` | 625 (T), 1875 (CCZ) | one, or three, `Surface [[625,1,25]]` blocks of the `.qec` |
 
-## Extension fields
+## Extension fields (OURS: derived by the audit, not stated in the paper)
 
 | Field | Value | Derivation |
 |---|---|---|
@@ -71,3 +71,9 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 - `gadgets.sysspec`: one contract per gadget of `Gidney2025.qec`, at the machine's service
   capacities, with qubits and runtime unbounded. This is the loose system specification the staged
   compiler needs, as for GE2021.
+
+## Known differences from the paper's machine model (2026-10-07)
+
+- **Round time.** The paper's surface code cycle is 1 µs (l.1158, l.1223), and the factory latency assumes it. Our compiled rounds are longer: the cold listings print 1175 ns for a hot `Surface` round (4 × 50 ns gates, 550 ns readout, 250 ns reset, plus single-qubit gates as compiled), and the older hot-layout listing at the paper root prints 8825 ns. Factories therefore run fast relative to data rounds in our model. OURS.
+- **Hot patch.** We charge 1249 = 625 + 624 physical qubits per hot patch (data and measure qubits); the paper charges 2(d + 1)² = 1352 (l.1162), which includes space between patches. The factory workspace (16,224) uses the paper's 1352, so the two are not yet consistent.
+- **Factory schedule.** The paper runs the factories continuously, one CCZ every 25 µs (l.1192). The compiler issues `request_magic` when a Toffoli needs one, so a chain of dependent Toffolis can pay the 150 µs latency each. This overstates time against the paper; it is a compiler scheduling question (sent to the staged-compiler owner).
