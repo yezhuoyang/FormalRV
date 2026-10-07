@@ -73,7 +73,12 @@ def inlineAt (genv : PPMGadgetEnv) : Nat → GExpr → AMap → QParamPPMAST →
       | .measP ps c => pure (.measP (← axis am ps) c, base, am)
       | .frameP ps => pure (.frameP (← axis am ps), base, am)
       | .prepMagic sp a =>
-          if sp == .cczState then none else
+          if sp == .cczState then
+            -- three sites: the source's `a, a+1, a+2` bind to `base, base+1, base+2`
+            pure (.prepMagic sp base, addIndex base (.lit 3),
+              (addIndex a (.lit 2), addIndex base (.lit 2)) ::
+                (addIndex a (.lit 1), addIndex base (.lit 1)) :: (a, base) :: am)
+          else
           pure (.prepMagic sp base, addIndex base (.lit 1), (a, base) :: am)
       | .app a b =>
           let (a', next, am') ← inlineAt genv fuel base am a

@@ -47,7 +47,8 @@ def GOK (ae : ArrEnv) (D : Nat) (A : Nat → Prop) : Nat → QParamPPMAST → Pr
   | off, .measP P dst =>
       (∀ f ∈ P, FacOK ae D A off f) ∧ (dst.reg = .c → dst.idx.eval [] ae < D)
   | off, .frameP P => ∀ f ∈ P, FacOK ae D A off f
-  | _, .prepMagic sp a => sp ≠ .cczState ∧ A (a.eval [] ae)
+  | _, .prepMagic sp a =>
+      A (a.eval [] ae) ∧ (sp = .cczState → A (a.eval [] ae + 1) ∧ A (a.eval [] ae + 2))
   | _, .parityC v n s _ d =>
       ∃ len, n = .lit len ∧ s.reg = .c ∧ d.reg = .m ∧
         ∀ k < len, (s.idx.subst [(v, .lit k)]).eval [] ae < D
@@ -79,7 +80,7 @@ theorem GOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A n 
       exact fun f hf ↦ (h f hf).mono hA
   | .prepMagic sp a, _, h => by
       simp only [GOK] at h ⊢
-      exact ⟨h.1, hA _ h.2⟩
+      exact ⟨hA _ h.1, fun e ↦ ⟨hA _ (h.2 e).1, hA _ (h.2 e).2⟩⟩
   | .parityC _ _ _ _ _, _, h => by simpa only [GOK] using h
   | .ppmRot _ _ _ _ _ _ _ _, _, h => by simpa only [GOK] using h
   | .app a b, off, h => by
@@ -255,11 +256,21 @@ theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
     | prepMagic sp a =>
         simp only [inlineAt] at h
         split at h
-        · simp at h
         · cases h
-          simp only [GOK] at hx ⊢
+          simp only [GOK]
           simp only [addIndex_eval, nexpr_eval]
-          refine ⟨⟨hx.1, by omega⟩, rfl, by omega, fun e he ↦ ?_⟩
+          refine ⟨⟨by omega, fun _ ↦ ⟨by omega, by omega⟩⟩, rfl, by omega, fun e he ↦ ?_⟩
+          simp only [List.mem_cons] at he
+          rcases he with rfl | rfl | rfl | he
+          · simp only [addIndex_eval, nexpr_eval]; omega
+          · simp only [addIndex_eval, nexpr_eval]; omega
+          · simp only; omega
+          · have := ham e he; omega
+        · rename_i hs
+          cases h
+          simp only [GOK]
+          simp only [addIndex_eval, nexpr_eval]
+          refine ⟨⟨by omega, fun e ↦ by subst e; simp at hs⟩, rfl, by omega, fun e he ↦ ?_⟩
           rcases List.mem_cons.mp he with rfl | he
           · simp only; omega
           · have := ham e he; omega
@@ -360,11 +371,13 @@ theorem alloc_mono {ae : ArrEnv} : ∀ (x : QParamPPMAST) (cfg : Placement) (bas
       · exact le_rfl
       · simp only [nexpr_eval]; omega
   | .prepMagic sp a, cfg, base, cm, c, base', cm', _, h => by
-      simp only [allocCircAt, Option.map_eq_some_iff] at h
-      obtain ⟨c0, -, h⟩ := h
-      simp only [Prod.mk.injEq] at h
-      obtain ⟨-, rfl, -⟩ := h
-      simp only [nexpr_eval]; omega
+      simp only [allocCircAt] at h
+      split at h <;>
+      · simp only [Option.map_eq_some_iff] at h
+        obtain ⟨c0, -, h⟩ := h
+        simp only [Prod.mk.injEq] at h
+        obtain ⟨-, rfl, -⟩ := h
+        simp only [nexpr_eval]; omega
   | .parityC v n s q d, cfg, base, cm, c, base', cm', _, h => by
       simp only [allocCircAt] at h
       split at h
@@ -489,14 +502,27 @@ theorem alloc_circOK {ae : ArrEnv} {dim D B R ancB mB mA : Nat} (hD : D ≤ ancB
   | .prepMagic sp a, cfg, o, base, cm, c, base', cm', ha, hmb, hma, ho, hx, _, h, hbR, hcm => by
       simp only [GOK] at hx
       have h0 := h
-      simp only [allocCircAt, Option.map_eq_some_iff] at h0
-      obtain ⟨c0, -, h0⟩ := h0
-      simp only [Prod.mk.injEq] at h0
-      obtain ⟨-, rfl, rfl⟩ := h0
-      simp only [nexpr_eval] at hbR
-      have hok := progOKB_prepMagic (dim := dim) cfg ⟨base, cm⟩ ae [] sp a hx.1
-        (by simp only [nexpr_eval]; omega) (by simp only [nexpr_eval]; omega)
-      exact ⟨progOKB_circ hok h, hcm⟩
+      simp only [allocCircAt] at h0
+      by_cases hs : sp = .cczState
+      · subst hs
+        simp only [beq_self_eq_true, if_true, Option.map_eq_some_iff] at h0
+        obtain ⟨c0, -, h0⟩ := h0
+        simp only [Prod.mk.injEq] at h0
+        obtain ⟨-, rfl, rfl⟩ := h0
+        simp only [nexpr_eval] at hbR
+        obtain ⟨h1, h2⟩ := hx.2 rfl
+        have hok := progOKB_prepCcz (dim := dim) cfg ⟨base, cm⟩ ae [] a
+          (by simp only [nexpr_eval]; omega) (by simp only [nexpr_eval]; omega)
+        exact ⟨progOKB_circ hok h, hcm⟩
+      · have hb : (sp == MagicSpecies.cczState) = false := by cases sp <;> simp_all
+        simp only [hb, Bool.false_eq_true, if_false, Option.map_eq_some_iff] at h0
+        obtain ⟨c0, -, h0⟩ := h0
+        simp only [Prod.mk.injEq] at h0
+        obtain ⟨-, rfl, rfl⟩ := h0
+        simp only [nexpr_eval] at hbR
+        have hok := progOKB_prepMagic (dim := dim) cfg ⟨base, cm⟩ ae [] sp a hs
+          (by simp only [nexpr_eval]; omega) (by simp only [nexpr_eval]; omega)
+        exact ⟨progOKB_circ hok h, hcm⟩
   | .parityC v n s q d, cfg, o, base, cm, c, base', cm', ha, hmb, hma, ho, hx, _, h, hbR,
       hcm => by
       simp only [GOK] at hx

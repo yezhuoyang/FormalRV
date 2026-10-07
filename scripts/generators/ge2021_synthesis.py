@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 import mpmath as mp
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'FormalRV/Audit/GidneyEkera2021/Resource/Reports/ROTATION_SEQUENCES.json'
 CUTOFF = 28
 EPSILON = '1e-11'

@@ -15,6 +15,8 @@ import re
 import subprocess
 
 from affected_build import REPO, closure, load_forward
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/, home of program_sources
 from program_sources import is_stage_folder, read_program_bytes
 
 TARGET = "FormalRV.Audit.Semantic.Shared.Composition.Hoare"

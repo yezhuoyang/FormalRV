@@ -3,7 +3,7 @@ param([string]$BuildDirectory = '_build', [string]$OutputDirectory)
 
 # Bounded D4 integration regression; CheckQecPlan.ps1 remains the only certificate driver.
 $ErrorActionPreference = 'Stop'
-$workflowRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$workflowRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $workflowRoot 'compiler/_scratch/qec-workflow' }
 $workflowOutput = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $workflowOutput | Out-Null

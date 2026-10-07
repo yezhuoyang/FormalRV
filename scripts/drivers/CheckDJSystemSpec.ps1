@@ -2,7 +2,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$djSpecRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$djSpecRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $djSpecPreviousThreads = $env:LEAN_NUM_THREADS
 Push-Location $djSpecRoot
 try {

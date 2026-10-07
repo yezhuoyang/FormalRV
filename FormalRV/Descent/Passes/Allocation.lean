@@ -58,6 +58,35 @@ def injectAt (a mb : GExpr) (r : RotSym) : QParamPPMAST :=
     ++ (if r.neg then [quarterAt (.add a (.lit 2)) (.add mb (.lit 4)) ⟨true, .lit 2, r.axis⟩]
         else [])
 
+/-- `CZ(u, v)` as three π/4 gadgets (`Ppmc.cz_quarters`): `(−, Zu)`, `(−, Zv)`, `(+, Zu·Zv)` on
+sites `s, s+1, s+2` and record bands `k, k+2, k+4`. -/
+def czQuartersAt (s k u v : GExpr) : QParamPPMAST :=
+  QParamPPMAST.seqAll
+    [ quarterAt (.add s (.lit 0)) (.add k (.lit 0)) ⟨true, .lit 2, [⟨u, .z, .q⟩]⟩
+    , quarterAt (.add s (.lit 1)) (.add k (.lit 2)) ⟨true, .lit 2, [⟨v, .z, .q⟩]⟩
+    , quarterAt (.add s (.lit 2)) (.add k (.lit 4)) ⟨false, .lit 2, [⟨u, .z, .q⟩, ⟨v, .z, .q⟩]⟩ ]
+
+/-- The `|CCZ⟩` template (`Ppmc.ccz_tel`) at site `s` and record base `mb`. -/
+def cczTelAt (s mb a b c : GExpr) : QParamPPMAST :=
+  let site := fun i : Nat => GExpr.add s (.lit i)
+  QParamPPMAST.seqAll
+    [ .prepMagic .cczState s
+    , .measP [⟨a, .z, .q⟩, ⟨site 0, .z, .anc⟩] (mAt mb 0)
+    , .measP [⟨b, .z, .q⟩, ⟨site 1, .z, .anc⟩] (mAt mb 1)
+    , .measP [⟨c, .z, .q⟩, ⟨site 2, .z, .anc⟩] (mAt mb 2)
+    , .measP [⟨site 0, .x, .anc⟩] (mAt mb 3)
+    , .measP [⟨site 1, .x, .anc⟩] (mAt mb 4)
+    , .measP [⟨site 2, .x, .anc⟩] (mAt mb 5)
+    , .cond (mAt mb 3) (.frameP [⟨a, .z, .q⟩])
+    , .cond (mAt mb 4) (.frameP [⟨b, .z, .q⟩])
+    , .cond (mAt mb 5) (.frameP [⟨c, .z, .q⟩])
+    , .cond (mAt mb 0) (czQuartersAt (site 3) (.add mb (.lit 6)) b c)
+    , .cond (mAt mb 1) (czQuartersAt (site 6) (.add mb (.lit 12)) a c)
+    , .cond (mAt mb 2) (czQuartersAt (site 9) (.add mb (.lit 18)) a b)
+    , .cond (mAt mb 0) (.cond (mAt mb 1) (.frameP [⟨c, .z, .q⟩]))
+    , .cond (mAt mb 0) (.cond (mAt mb 2) (.frameP [⟨b, .z, .q⟩]))
+    , .cond (mAt mb 1) (.cond (mAt mb 2) (.frameP [⟨a, .z, .q⟩])) ]
+
 /-- A template's text at ancilla site `a` and record base `mb`. -/
 def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .phase => .nop
@@ -65,6 +94,7 @@ def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .quarter r => quarterAt a mb r
   | .inject r => injectAt a mb r
   | .synth r => ppmRotSynth r
+  | .cczTel x y z => cczTelAt a mb x y z
 
 /-! ## §2. The ground resource semantics -/
 
@@ -79,7 +109,12 @@ execution order.  A guarded body is walked as if it fires (the claim is about st
 a parameter branch is resolved; a loop is unfolded; a call claims nothing here (its callee owns its
 own namespace); a synthesis request's band is local to its service invocation. -/
 def claims (ρ : Res) (aenv : ArrEnv) : QParamPPMAST → VarEnv → List Nat
-  | .prepMagic _ d, env => if ρ = .anc then [d.eval env aenv] else []
+  -- ⚠ a `|CCZ⟩` claims its three sites
+  | .prepMagic sp d, env =>
+      if ρ = .anc then
+        (if sp = .cczState then [d.eval env aenv, d.eval env aenv + 1, d.eval env aenv + 2]
+         else [d.eval env aenv])
+      else []
   | .measP _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
   -- ★ a record parity WRITES its destination record, exactly as a measurement writes one
   | .parityC _ _ _ _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
@@ -203,6 +238,11 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
       rw [Tmpl.inst, injectAt_claims]
       cases ρ <;> cases hn : r.neg <;> refine ⟨by simp <;> omega, ?_⟩ <;> intro x hx <;>
         simp [Tmpl.demand, Tmpl.anc, Tmpl.recs, base, hn] at hx ⊢ <;> omega
+  | cczTel x y z =>
+      rw [Tmpl.inst]
+      cases ρ <;> refine ⟨?_, ?_⟩ <;>
+        simp [cczTelAt, czQuartersAt, claims_seqAll, claims, mAt, quarterAt_claims, Tmpl.demand,
+          Tmpl.anc, Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
 
 /-! ## §5. Cursors and blocks -/
 

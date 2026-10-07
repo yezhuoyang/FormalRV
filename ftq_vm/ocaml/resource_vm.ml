@@ -1040,8 +1040,28 @@ type source={machine:(string*int)list; specs:(string*(string*expr)list)list; env
  mround:(string*int) option (* the round call an explicit declaration names, line *);
  interfaces:(string*(string*int))list (* spec -> its `resource_interface` line as written, line *);
  round_bodies:(string*(string*int))list (* maintenance contract -> its `round_body` call text, line *)}
+(* A program stage may be a source folder (owner decision 2026-10-01): its text is the files listed in
+   `sources`, joined in order.  Line numbers in diagnostics then count lines of the joined stage. *)
+let stage_text dir =
+  let read p = let c=open_in_bin p in
+    Fun.protect ~finally:(fun ()->close_in_noerr c) (fun ()->really_input_string c (in_channel_length c)) in
+  let names=String.split_on_char '
+' (read (Filename.concat dir "sources"))
+    |> List.map String.trim |> List.filter ((<>) "") in
+  let present=Sys.readdir dir |> Array.to_list |> List.filter ((<>) "sources") in
+  if List.exists (fun n->not (List.mem n present)) names || List.exists (fun n->not (List.mem n names)) present then
+    fail 0 "STAGE_FOLDER" (dir^": `sources` must list exactly the folder's files");
+  String.concat "" (List.map (fun n->read (Filename.concat dir n)) names)
 let parse path =
-  let channel=open_in_bin path in
+  let folder=(try Sys.is_directory path with Sys_error _->false) in
+  let channel=if folder then stdin else open_in_bin path in
+  let pending=ref (if folder then
+    (let parts=String.split_on_char '
+' (stage_text path) in
+     match List.rev parts with ""::r->List.rev r | _->parts) else []) in
+  let input_line channel=if not folder then input_line channel else
+    match !pending with []->raise End_of_file | l::r->pending:=r; l in
+  let close_in channel=if not folder then close_in channel in
   let lines=ref [] and n=ref 0 in
   (try while true do incr n; let s=input_line channel in
     let s=if !n=1 && starts "\239\187\191" s then sub s 3 (String.length s) else s in

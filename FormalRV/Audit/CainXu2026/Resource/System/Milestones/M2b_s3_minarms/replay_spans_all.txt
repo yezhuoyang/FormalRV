@@ -1,0 +1,1 @@
+C6 spans (*): 3911989 proved, 0 not compared, 0 not proved, 94.6 s

@@ -28,10 +28,24 @@ each new leaf must be clean after the physical prefix; only data wires may be re
 inductive Certificate (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
     List RotSym → List Nat → BaseCom dim → (DensityMat dim → DensityMat dim) → ℝ → Prop where
   | nil (W : List Nat) : Certificate dim env aenv off [] W Com.cskip id 0
+  | single (r : RotSym) {W : List Nat} {Cp : BaseCom dim}
+      {J : DensityMat dim → DensityMat dim} {ε : ℝ}
+      (hlocal : ∀ ρ, CleanOn dim W ρ →
+        ‖c_eval Cp ρ - J (idealRotations dim env aenv off [r] ρ)‖ ≤ ε * ‖ρ‖) :
+      Certificate dim env aenv off [r] W Cp J ε
   | congr {rs W Cp Cq J ε}
       (h : Certificate dim env aenv off rs W Cp J ε)
       (heq : ∀ ρ, c_eval Cq ρ = c_eval Cp ρ) :
       Certificate dim env aenv off rs W Cq J ε
+  | snoc_exact {rs : List RotSym} (r : RotSym) {W W₁ W₂ : List Nat}
+      {Cp₁ Cp₂ : BaseCom dim} {J₁ J₂ : DensityMat dim → DensityMat dim}
+      (hprefix : Certificate dim env aenv off rs W₁ Cp₁ J₁ 0)
+      (hlocal : Certificate dim env aenv off [r] W₂ Cp₂ J₂ 0)
+      (commutes : ∀ ρ, idealRotations dim env aenv off [r] (J₁ ρ) =
+        J₁ (idealRotations dim env aenv off [r] ρ))
+      (initial : ∀ ρ, CleanOn dim W ρ → CleanOn dim W₁ ρ)
+      (preserves : ∀ ρ, CleanOn dim W ρ → CleanOn dim W₂ (c_eval Cp₁ ρ)) :
+      Certificate dim env aenv off (rs ++ [r]) W (Com.useq Cp₁ Cp₂) (J₂ ∘ J₁) 0
   | snoc {rs : List RotSym} (r : RotSym) {W W₁ W₂ : List Nat}
       {Cp₁ Cp₂ : BaseCom dim} {J₁ J₂ : DensityMat dim → DensityMat dim}
       {ε₁ ε₂ K₁ L₂ : ℝ}
@@ -59,7 +73,18 @@ theorem Certificate.sound {dim : Nat} {env : VarEnv} {aenv : ArrEnv} {off : Nat}
       ‖c_eval Cp ρ - J (idealRotations dim env aenv off rs ρ)‖ ≤ ε * ‖ρ‖ := by
   induction h with
   | nil W => intro ρ _; simp [c_eval]
+  | single r hlocal => exact hlocal
   | congr h heq ih => intro ρ hρ; rw [heq]; exact ih ρ hρ
+  | @snoc_exact rs r W W₁ W₂ Cp₁ Cp₂ J₁ J₂ hp hl hc hi hpres ihp ihl =>
+      intro ρ hρ
+      have exact_of_zero {a b : DensityMat dim} (h : ‖a - b‖ ≤ 0) : a = b :=
+        sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm h (norm_nonneg _)))
+      have hp' := exact_of_zero (by simpa only [zero_mul] using ihp ρ (hi ρ hρ))
+      have hl' := exact_of_zero
+        (by simpa only [zero_mul] using ihl (c_eval Cp₁ ρ) (hpres ρ hρ))
+      rw [c_eval_useq, hl', hp', hc]
+      simp only [idealRotations_append, Function.comp_apply, sub_self, norm_zero,
+        zero_mul, le_refl]
   | @snoc rs r W W₁ W₂ Cp₁ Cp₂ J₁ J₂ ε₁ ε₂ K₁ L₂ hp hl hc hi hpres he hL hb hli ih =>
       intro ρ hρ
       simp only [c_eval_useq, Function.comp_apply, idealRotations_append]

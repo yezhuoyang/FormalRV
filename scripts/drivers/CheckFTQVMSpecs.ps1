@@ -2,7 +2,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$ftqvmRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$ftqvmRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $ftqvmPreviousThreads = $env:LEAN_NUM_THREADS
 
 function Invoke-FTQVMLean {

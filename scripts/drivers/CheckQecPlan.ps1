@@ -22,7 +22,7 @@ if ($ResourceMode -eq 'Family' -and ($Parameters.Count -or $Tables.Count -or
     $PSBoundParameters.ContainsKey('SyntaxBudget') -or $PSBoundParameters.ContainsKey('CallFuel'))) {
     throw 'Family mode quantifies over environments and budgets; use Instance mode for explicit values'
 }
-$projectRoot = Split-Path -Parent $PSScriptRoot
+$projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $sourcePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Source)
 if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
     throw "Source file not found: $sourcePath"

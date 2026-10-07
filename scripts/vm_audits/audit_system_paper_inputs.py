@@ -11,7 +11,7 @@ import json
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ftq_vm.sysprog import VMError, parse_source
 from scripts.program_sources import is_stage_folder, read_program_bytes

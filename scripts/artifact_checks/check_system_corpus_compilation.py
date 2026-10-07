@@ -5,9 +5,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/, home of program_sources
 from program_sources import read_program_bytes
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CASES = (
     "Pauli/Pauli",
     "PauliSeq/PauliSeq",

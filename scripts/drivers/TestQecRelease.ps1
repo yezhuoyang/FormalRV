@@ -8,7 +8,7 @@ param(
 # Fixed positive release matrix, using the public verifier without a weaker fallback.
 # Native freshness/refusals, historical controls and system regressions are separate gates.
 $ErrorActionPreference = 'Stop'
-$releaseRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$releaseRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $outputRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 $runDirectory = Join-Path $outputRoot ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $runDirectory | Out-Null

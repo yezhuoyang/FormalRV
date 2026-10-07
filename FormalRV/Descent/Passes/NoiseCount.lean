@@ -215,9 +215,7 @@ theorem inlineAt_count (genv : PPMGadgetEnv) :
         cases h; simp [countL, countT]
     | prepMagic sp a =>
         simp only [inlineAt] at h
-        split at h
-        · simp at h
-        · cases h; cases sp <;> simp [countL, countT]
+        split at h <;> (cases h; cases sp <;> simp [countL, countT])
     | app a b =>
         simp only [CallFree, Bool.and_eq_true] at hc
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h

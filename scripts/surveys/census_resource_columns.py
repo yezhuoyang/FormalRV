@@ -19,9 +19,10 @@ number moves for the wrong reason is worse than no check.  Fixed; the honest fig
 writing are 643 blocks, 68 discharged, 575 open (179 `.prog` + 396 `.qppm`).
 """
 import os, re, sys, json, collections
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/, home of program_sources
 from program_sources import is_stage_folder, read_program
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROG_EXT = (".prog", ".qppm")
 
 def prog_rows(path):

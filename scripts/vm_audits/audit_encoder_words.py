@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DIRECTORY = ROOT / 'FormalRV/Examples/EncoderWords'
 NAMES = ['Steane', 'Surface3', 'Surface5', 'TwoLogical']
 

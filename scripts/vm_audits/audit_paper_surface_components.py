@@ -6,7 +6,7 @@ from pathlib import Path
 from ftq_vm.sysprog import execute, parse_source
 from scripts.program_sources import read_program_bytes
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 COMPONENTS = ROOT / 'FormalRV/Audit/Resource/PaperInputs/components'
 CASES = [('Gidney2025Surface25', 25), ('GE2021Surface27', 27), ('CainXu2026Surface7', 7)]
 

@@ -15,7 +15,7 @@ import warnings
 from types import SimpleNamespace
 from typing import Optional
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ftq_vm.symbolic import build, run
 from ftq_vm.paper_inputs import inspect, profiles

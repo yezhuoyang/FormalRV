@@ -29,7 +29,7 @@ import re
 import sys
 import pathlib
 
-REPO = pathlib.Path(__file__).resolve().parent.parent
+REPO = pathlib.Path(__file__).resolve().parent.parent.parent
 CLAIMS = REPO / "claims.yaml"
 
 NS_OPEN = re.compile(r"^namespace\s+([A-Za-z0-9_.]+)")

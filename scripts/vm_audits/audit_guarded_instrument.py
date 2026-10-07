@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ftq_vm.sysprog import VMError, execute, parse_source
 from ftq_vm.test_guarded_instrument import ideal_control, ROOT as EXAMPLES

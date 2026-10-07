@@ -322,7 +322,8 @@ theorem progOKB_measP (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : VarEn
     exact circOKB_measP ae env _ _ _ P _ hP hm hr
 
 /-- A `|T>` or `|Y+>` preparation: the ancilla `ancBase + a` and its reset record `mBase + base`
-on the device.  A `|CCZ>` preparation is refused by the allocator, so it never passes. -/
+on the device.  (A `|CCZ>` preparation occupies three sites and three reset records; its rule
+is separate.) -/
 theorem progOKB_prepMagic (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : VarEnv)
     (sp : MagicSpecies) (a : GExpr) (hsp : sp ≠ .cczState)
     (ha : (GExpr.add cfg.ancBase a).eval env ae < dim)
@@ -337,9 +338,16 @@ theorem progOKB_prepMagic (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : V
     simp [progOKB, locShape, isLeaf, allocCircAt, prepCirc, Circ.mzInto, sGate, zGate,
       sdgGate, circOKB, ha, hr]
 
-theorem progOKB_cczState (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : VarEnv) (a : GExpr) :
-    progOKB cfg s ae dim env (.prepMagic .cczState a) = false := by
-  simp [progOKB, allocCircAt, prepCirc]
+/-- A `|CCZ>` preparation: the three ancillas `ancBase + a + i` and the three reset records
+`mBase + base + i` on the device. -/
+theorem progOKB_prepCcz (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : VarEnv) (a : GExpr)
+    (ha : (GExpr.add cfg.ancBase a).eval env ae + 2 < dim)
+    (hr : (GExpr.add cfg.mBase s.base).eval env ae + 2 < dim) :
+    progOKB cfg s ae dim env (.prepMagic .cczState a) = true := by
+  simp only [FormalRV.Symbolic.NExpr.eval] at ha hr
+  simp [progOKB, locShape, isLeaf, allocCircAt, prepCirc, Circ.mzInto, circOKB,
+    FormalRV.Symbolic.NExpr.eval]
+  omega
 
 /-- A record parity: the fresh destination wire `mBase + base` and every source record on the
 device. -/

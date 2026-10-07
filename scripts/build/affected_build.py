@@ -20,7 +20,7 @@ from __future__ import annotations
 import re, sys, argparse
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 SRC = REPO / "FormalRV"
 IMPORT_RE = re.compile(r"^import\s+(FormalRV\.[A-Za-z0-9_.]+)", re.M)
 

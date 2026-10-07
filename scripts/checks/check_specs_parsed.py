@@ -25,6 +25,8 @@ work list.  Turn on `--strict` when the count reaches zero so it can never regre
 """
 from __future__ import annotations
 import re, sys, pathlib
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/, home of program_sources
 from program_sources import read_program_bytes
 
 # Windows consoles default to cp1252; this gate prints the tree's own Unicode.
@@ -33,7 +35,7 @@ try:
 except Exception:
     pass
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SPEC = ROOT / "FormalRV" / "QParamSpec"
 # the example lane moved to FormalRV/Examples/; a gate that scans only the old root is vacuous
 SPEC_EXTRA = ROOT / "FormalRV" / "Examples"

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ftq_vm.sysprog import parse_source
 from ftq_vm.test_record_schedule import audit_record_schedule, CASES, ROOT as EXAMPLES

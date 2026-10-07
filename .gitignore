@@ -66,3 +66,11 @@ _scratch_*.lean
 /.codex-tmp/
 /.proof-ge2021/
 /*.err
+
+# LaTeX build by-products
+*.aux
+*.toc
+*.fls
+*.fdb_latexmk
+/latexNotes/**/*.out
+/writeup/build/*.out

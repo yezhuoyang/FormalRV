@@ -65,9 +65,9 @@
  {
   "session": "formalrv-46",
   "lane": ".prog -> .qppm compiler formalization",
-  "rule": "in flight (pending installs: CCZ selection pass, P2b contract; Phase B committed 7f621e65): do not move, rename or delete",
+  "rule": "in flight (CCZ pass stages 2-7: Lean core change to Descent/Passes Rules/Allocation and QParamPPM ToCirc/ScopedCalls next; P2b contract and CCZ capsule committed bd62dfd4): do not move, rename or delete",
   "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/prog_passes.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
-  "since": "2026-10-04"
+  "since": "2026-10-05"
  },
  {
   "session": "formalrv-46",
@@ -112,10 +112,17 @@
   "since": "2026-10-03"
  },
  {
-  "session": "formalrv-46",
-  "lane": ".prog -> .qppm compiler formalization",
-  "rule": "installed 2026-10-04 evening, uncommitted (CCZ capsule = CCZ pass stage 4; P2b contract = item 6): do not move or rename",
-  "paths": "FormalRV/QParamPPM/CczTeleport/**, FormalRV/Descent/Passes/P2bContract/**, FormalRV/Examples/Shor/SourceContract.lean",
-  "since": "2026-10-04"
+  "session": "formalrv-70",
+  "lane": "resource VM differential campaign (stage 0: harness, oracles, generators)",
+  "rule": "new directory in progress: do not move or rewrite",
+  "paths": "ftq_vm/differential/**",
+  "since": "2026-10-06"
+ },
+ {
+  "session": "formalrv-54 (CainXu2026 audit; was 8e/3e)",
+  "lane": "high-rate (parallel) surgery as .qec syntax, phase 1",
+  "rule": "in flight (owner decisions 2026-10-06; design FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery): additive edits for the `part`/`system` blocks and the `surgery`/`extract surgery`/`split` statements; developed on a git worktree branch, merged only after review; tell me before restructuring these files",
+  "paths": "compiler/lib/syntax/{qec_ast,qec_print,qec_text_input}.ml, compiler/lib/qec_admission/**, compiler/lib/qppm_to_qec/lower_surgery*.ml (new), compiler/bin/prepare_qec.ml (one --opt arm), compiler/test/surgery_*.ml (new)",
+  "since": "2026-10-06"
  }
 ]

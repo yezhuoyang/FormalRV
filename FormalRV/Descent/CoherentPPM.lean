@@ -99,6 +99,7 @@ import FormalRV.Descent.ExactQFTInPPM
 import FormalRV.Descent.Parametric
 import FormalRV.QParamPPM.Ast
 import FormalRV.QParamPPM.RotMerge
+import FormalRV.QParam.ExprBounds
 
 namespace FormalRV.QParamPPM
 
@@ -296,7 +297,7 @@ def RotSym.isTType (r : RotSym) : Bool :=
 
 ⚠⚠ THE `call` ARM RETURNS ZERO AND THAT IS A KNOWN UNDER-COUNT, not a convention.  A callee
 consumes magic too, and resolving it needs the gadget environment -- which for a RECURSIVE gadget
-(`40_Lookup`'s `unaryQROMSegCoh` calls itself at `d-1`) is a recurrence, not a lookup.  So this
+(`Lookup`'s `unaryQROMSegCoh` calls itself at `d-1`) is a recurrence, not a lookup.  So this
 counts the magic a body draws DIRECTLY.  Anything summing over a whole program must add the
 callees' counts itself, and `callRefusals` is the existing companion that says how many calls were
 not followed. -/
@@ -622,6 +623,62 @@ def PendingRun.flushAt (p : PendingRun) : QParamPPMAST × GExpr :=
 /-- The block alone, for callers that do not thread the site counter. -/
 def PendingRun.flush (p : PendingRun) : QParamPPMAST := p.flushAt.1
 
+/-- A loop's local resource ordinal. The literal-zero case keeps existing zero-based
+programs' symbolic syntax unchanged. -/
+def loopOrdinal (v : String) (lo : GExpr) : GExpr :=
+  match lo with
+  | .lit 0 => .var v
+  | _ => .sub (.var v) lo
+
+/-- Preserve a symbolic footprint; evaluate only an expression proved structurally closed. -/
+def loopPitch (footprint : GExpr) : GExpr :=
+  if closedE footprint then .lit (footprint.eval [] []) else footprint
+
+/-- The lower bound and incoming base must survive the loop binder, and a uniform pitch must
+not depend on that binder. Varying footprints require a separately proved allocation bound. -/
+def loopLayoutOK (v : String) (lo base footprint : GExpr) : Bool :=
+  !(lo.freeVars []).contains v && !(base.freeVars []).contains v &&
+    !(footprint.freeVars []).contains v
+
+/-- Folding a closed footprint never evaluates away an unsupplied program parameter. -/
+theorem loopPitch_eval (footprint : GExpr) (env : VarEnv) (aenv : ArrEnv) :
+    (loopPitch footprint).eval env aenv = footprint.eval env aenv := by
+  unfold loopPitch
+  split
+  · exact (closedE_eval footprint (by assumption) env aenv).symm
+  · rfl
+
+/-- Select one binder-independent allocation ceiling, retaining the previous
+constant folding and symbolic syntax for uniform loops. -/
+def loopFootprint (v : String) (hi raw : GExpr) : Option GExpr :=
+  (FormalRV.QParam.ExprBounds.upperBound v hi raw).map loopPitch
+
+/-- A successfully selected pitch does not capture its loop binder. -/
+theorem loopFootprint_not_free {v : String} {hi raw pitch : GExpr}
+    (h : loopFootprint v hi raw = some pitch) : v ∉ pitch.freeVars [] := by
+  simp only [loopFootprint, Option.map_eq_some_iff] at h
+  obtain ⟨bound, hb, rfl⟩ := h
+  unfold loopPitch
+  split
+  · simp [FormalRV.Symbolic.NExpr.freeVars]
+  · exact FormalRV.QParam.ExprBounds.upperBound_not_free hb
+
+/-- Every iteration's counted footprint fits the selected pitch. -/
+theorem loopFootprint_eval_le {v : String} {hi raw pitch : GExpr}
+    (h : loopFootprint v hi raw = some pitch) (env : VarEnv) (aenv : ArrEnv) (k : Nat)
+    (hk : k < hi.eval env aenv) :
+    raw.eval ((v, k) :: env) aenv ≤ pitch.eval env aenv := by
+  simp only [loopFootprint, Option.map_eq_some_iff] at h
+  obtain ⟨bound, hb, rfl⟩ := h
+  simpa only [loopPitch_eval] using
+    FormalRV.QParam.ExprBounds.upperBound_eval_le hb env aenv k hk
+
+/-- Uniform layouts preserve the existing emitted AST exactly. -/
+theorem loopFootprint_of_not_free (v : String) (hi raw : GExpr)
+    (h : v ∉ raw.freeVars []) : loopFootprint v hi raw = some (loopPitch raw) := by
+  simp only [loopFootprint, FormalRV.QParam.ExprBounds.upperBound_of_not_free v hi raw h,
+    Option.map_some]
+
 /-- Compile `c` with a straight-line run already OPEN, returning what is closed and what is still
 open at the end.
 
@@ -651,9 +708,8 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
   -- ⚠ THE BARRIERS — each FLUSHES the open run before its own statement, and opens a fresh one.
   -- ★★ EVERY BARRIER THREADS THE RESOURCE-SITE COUNTER.  A flushed run reports the next free site
   -- and the run opened after it starts there, so no two rotations of a straight-line program share
-  -- a site.  ⚠ A LOOP BODY IS COMPILED ONCE and repeated by the loop node, so its trips DO share
-  -- sites; making those distinct needs a site index that depends on the loop variable, which is
-  -- expressible (`.add (.var v) …`) but is not done here.  Straight-line code is exact.
+  -- a site. Loop bodies are counted once, then placed at their iteration ordinal times a proved
+  -- binder-independent ceiling. Each iteration receives a separate resource interval.
   | .measure q c =>
       let (blk, n) := pend.flushAt
       some (blk.appS (.meas q c), .emptyAt n)
@@ -681,11 +737,16 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
           -- ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its site base
           -- indexed BY THE TRIP.  Without this every trip reuses one set of sites, and a resource
           -- site is only reusable if it is re-prepared — which the ground rail cannot express.
-          let bodySlots := (r0.2.flushAt.2).eval [] []
-          (Circ.toPPMPending (.emptyAt (.add n (.mul (.var v) (.lit bodySlots)))) b).map fun r =>
-            let (inner, _) := r.2.flushAt
-            (blk.appS (.forRange v lo hi (r.1.appS inner)),
-             .emptyAt (.add n (.mul (.sub hi lo) (.lit bodySlots))))
+          match loopFootprint v hi r0.2.flushAt.2 with
+          | none => none
+          | some bodySlots =>
+            if loopLayoutOK v lo n bodySlots then
+              (Circ.toPPMPending (.emptyAt (.add n (.mul (loopOrdinal v lo) bodySlots))) b).map fun r =>
+                let (inner, _) := r.2.flushAt
+                (blk.appS (.forRange v lo hi (r.1.appS inner)),
+                 .emptyAt (.add n (.mul (.sub hi lo) bodySlots)))
+            else none
+
   | .forRangeH v lo hi b =>
       let (blk, n) := pend.flushAt
       match Circ.toPPMPending (.emptyAt (.lit 0)) b with
@@ -694,11 +755,16 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
           -- ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its site base
           -- indexed BY THE TRIP.  Without this every trip reuses one set of sites, and a resource
           -- site is only reusable if it is re-prepared — which the ground rail cannot express.
-          let bodySlots := (r0.2.flushAt.2).eval [] []
-          (Circ.toPPMPending (.emptyAt (.add n (.mul (.var v) (.lit bodySlots)))) b).map fun r =>
-            let (inner, _) := r.2.flushAt
-            (blk.appS (.forRangeH v lo hi (r.1.appS inner)),
-             .emptyAt (.add n (.mul (.sub hi lo) (.lit bodySlots))))
+          match loopFootprint v hi r0.2.flushAt.2 with
+          | none => none
+          | some bodySlots =>
+            if loopLayoutOK v lo n bodySlots then
+              (Circ.toPPMPending (.emptyAt (.add n (.mul (loopOrdinal v lo) bodySlots))) b).map fun r =>
+                let (inner, _) := r.2.flushAt
+                (blk.appS (.forRangeH v lo hi (r.1.appS inner)),
+                 .emptyAt (.add n (.mul (.sub hi lo) bodySlots)))
+            else none
+
   | .forRangeDown v hi b =>
       let (blk, n) := pend.flushAt
       match Circ.toPPMPending (.emptyAt (.lit 0)) b with
@@ -707,11 +773,16 @@ def Circ.toPPMPending (pend : PendingRun) : Circ → Option (QParamPPMAST × Pen
           -- ★★ PASS 1 counts what ONE trip consumes; PASS 2 recompiles the body with its site base
           -- indexed BY THE TRIP.  Without this every trip reuses one set of sites, and a resource
           -- site is only reusable if it is re-prepared — which the ground rail cannot express.
-          let bodySlots := (r0.2.flushAt.2).eval [] []
-          (Circ.toPPMPending (.emptyAt (.add n (.mul (.var v) (.lit bodySlots)))) b).map fun r =>
-            let (inner, _) := r.2.flushAt
-            (blk.appS (.forRangeDown v hi (r.1.appS inner)),
-             .emptyAt (.add n (.mul (hi) (.lit bodySlots))))
+          match loopFootprint v hi r0.2.flushAt.2 with
+          | none => none
+          | some bodySlots =>
+            if loopLayoutOK v (.lit 0) n bodySlots then
+              (Circ.toPPMPending (.emptyAt (.add n (.mul (.var v) bodySlots))) b).map fun r =>
+                let (inner, _) := r.2.flushAt
+                (blk.appS (.forRangeDown v hi (r.1.appS inner)),
+                 .emptyAt (.add n (.mul hi bodySlots)))
+            else none
+
   -- ⚠ THE TWO `ite` BRANCHES SHARE SITES DELIBERATELY: exactly one of them runs, so reusing the
   -- same sites costs nothing and the footprint is the max rather than the sum.
   | .ite p x y   =>
@@ -737,7 +808,7 @@ def Circ.toQParamPPMAST (c : Circ) : Option QParamPPMAST :=
 
 /-! ## §2g. ★★ THE PARAMETRIC RESOURCE COUNT -- WITH CALLS RESOLVED.
 
-⚠⚠ THE `call` ARM WAS THE WHOLE PROBLEM.  `magicCount` scored a call as **0**, so `20_Grover`'s
+⚠⚠ THE `call` ARM WAS THE WHOLE PROBLEM.  `magicCount` scored a call as **0**, so `Grover`'s
 top-level read `0 magic` -- every one of its Toffolis is behind a gadget call.  A per-body count is
 useless as a program figure while calls are invisible.
 
@@ -783,7 +854,7 @@ def PPMCounts.fold (a : PPMCounts) : PPMCounts :=
   ⟨foldE a.meas, foldE a.frame, foldE a.magicT, foldE a.synthEps⟩
 
 /-- ⚠⚠ **A MEMO TABLE, NOT A RE-EXPANSION.**  Counting a call by walking the callee AGAIN at every
-call site is exponential in the call graph: `20_Grover` with fuel 24 did not finish in ten minutes.
+call site is exponential in the call graph: `Grover` with fuel 24 did not finish in ten minutes.
 Each gadget is counted ONCE, in ITS OWN parameters; a call then just SUBSTITUTES its arguments into
 that finished expression.  Linear in the program, and it is the same number. -/
 abbrev CountMemo := List (String × (List String × PPMCounts))
@@ -867,7 +938,7 @@ def memoPass (gs : List PPMGadget) (seed : CountMemo) : CountMemo :=
 
 /-- ★★ **THE MEMO, TO A FIXPOINT.**
 
-⚠⚠ ONE PASS IN DECLARATION ORDER IS NOT ENOUGH, AND THE FAILURE IS SILENT.  `40_Lookup` declares
+⚠⚠ ONE PASS IN DECLARATION ORDER IS NOT ENOUGH, AND THE FAILURE IS SILENT.  `Lookup` declares
 `unaryQROMCoh` BEFORE the `unaryQROMSegCoh` it calls, so a single forward pass scored that call `0`
 and the whole file's magic count read `0` — a plausible number, not an error.  Iterating lets a
 forward reference resolve on a later pass.
@@ -928,7 +999,7 @@ def recursiveGadgets (gs : List PPMGadget) : List String :=
 fixpoint is genuinely recursive (directly or mutually), so its caller's figure is a LOWER BOUND.
 
 ⚠ Measured against the FIXPOINT memo.  Measuring against a single forward pass' final table is
-what let `40_Lookup` report a clean `[]` beside a magic count of zero: the entry was added AFTER
+what let `Lookup` report a clean `[]` beside a magic count of zero: the entry was added AFTER
 the gadget that needed it, so nothing looked missing. -/
 def memoGaps (gs : List PPMGadget) : List (String × String) :=
   let memo := buildMemo gs
@@ -1094,7 +1165,7 @@ def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
       -- this arm ran a DESCENDING loop in ASCENDING order — measured on a call-free three-trip
       -- loop, `events` gave wires [2,1,0] and `eventsIn` gave [0,1,2].  ★ No `.call` is needed to
       -- trigger it, so it is not a gadget-path bug: any program using `forRangeDown` elaborated
-      -- time-reversed through the Phase L0 route, and `Shor.prog` is the file that uses it.
+      -- time-reversed through the Phase L0 route, and `ShorLegacy.prog` is the file that uses it.
       -- The four `paramPPM = groundPPM` `#guard`s ride on `events` below and could not see this.
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ QParamPPMAST.eventsStep genv recCall ((v, k) :: env) aenv off ancBase b) []
@@ -1116,7 +1187,7 @@ def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
 structural on the term.  Fuel `0` elaborates nothing, which is the honest reading: a program whose
 call nesting outruns the budget yields no events rather than a partial expansion.
 
-⚠ A SELF-RECURSIVE GADGET IS WHY THIS IS BOUNDED AT ALL.  `40_Lookup.prog`'s `unaryQROMSegCoh`
+⚠ A SELF-RECURSIVE GADGET IS WHY THIS IS BOUNDED AT ALL.  `Lookup.prog`'s `unaryQROMSegCoh`
 calls itself under `if d != 0`; nothing in the AST says the recursion terminates, so an unbounded
 elaboration is not merely hard to justify to Lean — it can genuinely diverge. -/
 def QParamPPMAST.eventsInAt (genv : PPMGadgetEnv) (ancBase : Nat) :
@@ -1147,7 +1218,7 @@ def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (
 `eventsIn` returns `[]` for a call it cannot resolve — an unknown gadget name, or a placement `m`
 outside the `id()`/`shift(e)` fragment.  `refusals` below takes a `List Event`, so it cannot see
 such a call AT ALL: the events simply never exist.  Measured: an unresolved call yields
-`events = 0, refusals = 0` — a dropped gadget is INVISIBLE, and `40_GadgetLoop.qppm` lowered to
+`events = 0, refusals = 0` — a dropped gadget is INVISIBLE, and `GadgetLoop.qppm` lowered to
 the EMPTY program while `refusalsAt` reported zero refusals.
 
 ⚠ This mirrors `eventsIn` arm for arm, including loop unrolling and the `ite` branch, so it counts
@@ -1279,7 +1350,7 @@ structure Alloc where
   cmap : List (Nat × Nat)
   /-- ★ next unbound HIGHER-PROGRAM record (the `c` register), 0-based in measurement order.
       ⚠ A SECOND COUNTER, not a slice of `slot`: the two registers are independent and both start
-      at 0.  `00_GRAMMAR.md` §9.6 hands surface slots out in TIME order, and `Err.slotOutOfOrder`
+      at 0.  `GRAMMAR.md` §9.6 hands surface slots out in TIME order, and `Err.slotOutOfOrder`
       enforces it, so counting source measurements in program order reproduces exactly the `c[j]`
       the author wrote. -/
   recIdx : Nat := 0
@@ -1327,7 +1398,7 @@ def alloc (flag : Nat) (st : Alloc) : List Event → PPMProg × Alloc
   -- ★★ A SOURCE MEASUREMENT WRITES BOTH REGISTERS: the PPM outcome slot that physically holds the
   -- ±1 result, and the higher program's record that NAMES it.  The `record` export is what makes
   -- an algorithm's answer findable — before it, `cmap` held the correspondence and `lower` threw
-  -- it away, so `10_DJ.ppm`'s three answer bits were indistinguishable from 54 teleportation
+  -- it away, so `DJ.ppm`'s three answer bits were indistinguishable from 54 teleportation
   -- outcomes sharing one flat register.
   | .meas q c :: es =>
       let blk := [PPMStmt.measure st.slot [⟨q, PKind.z⟩], PPMStmt.record st.recIdx st.slot]
@@ -1556,7 +1627,7 @@ body), so "the refused arms refuse" is still pinned by the same figures.
 environment, so `.ite` ADDS both arms where the compiler takes the one that runs, and a loop body
 is counted ONCE where `magicCount` multiplies by the trip count.  §7d's figures are exact because
 those programs have neither; `scripts/lean_checks/CompileAllProgs.lean` records what happens to anyone who
-forgets — six programs reported as losing magic, `20_Grover` at exactly 2×.
+forgets — six programs reported as losing magic, `Grover` at exactly 2×.
 
 ⚠ `.call` SCORES ZERO — the same known under-count `magicCount`'s call arm carries, and for the
 same reason: resolving a callee needs the gadget environment and, for a recursive gadget, a fuel

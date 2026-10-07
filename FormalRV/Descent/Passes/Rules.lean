@@ -337,6 +337,9 @@ inductive Tmpl where
   /-- Any other depth, or a depth that is not closed: an opaque synthesis request whose band is
   local to the service invocation, and whose error is `synthEps[e]`. -/
   | synth (r : RotSym)
+  /-- The seven π/8 rotations of one Toffoli (`cczRotsSym a b c`): teleportation through one
+  `|CCZ⟩`.  Demand: 12 sites, 24 records.  Chosen only by the window rule `S-CCZ`. -/
+  | cczTel (a b c : GExpr)
 
 /-- **The rules of P5**, decided by the VALUE of the depth. -/
 inductive Select : RotSym → Tmpl → Prop where
@@ -393,12 +396,14 @@ theorem select_iff {r : RotSym} {t : Tmpl} : select r = t ↔ Select r t :=
 def Tmpl.anc : Tmpl → Nat
   | .quarter _ => 1
   | .inject _ => 3
+  | .cczTel _ _ _ => 12
   | _ => 0
 
 /-- Outcome records one instance writes (the negative π/8 runs its second repair). -/
 def Tmpl.recs : Tmpl → Nat
   | .quarter _ => 2
   | .inject r => if r.neg then 6 else 4
+  | .cczTel _ _ _ => 24
   | _ => 0
 
 /-- ★ The demand P5 assigns is the site count the existing compiler reserves. -/
@@ -408,6 +413,55 @@ theorem select_anc (r : RotSym) : (select r).anc = rotAncSlots r := by
   · split <;> simp_all [Tmpl.anc]
   · simp [Tmpl.anc]
 
+/-! ## §4b. The window rule `S-CCZ` (OCaml `Pass_select.match_ccz`, `select_run`) -/
+
+/-- A plain `Z` on a data qubit. -/
+def plainZ (f : PFactorS) : Option GExpr :=
+  if f.kind = .z ∧ f.reg = .q then some f.qubit else none
+
+/-- `ccz(a, b, c)` at the head of a run, on wires the run declares distinct. -/
+def matchCcz (d : PauliAlgebra.DistinctWires) :
+    List RotSym → Option ((GExpr × GExpr × GExpr) × List RotSym)
+  | r1 :: r2 :: r3 :: r4 :: r5 :: r6 :: r7 :: rest =>
+      match r1.axis, r2.axis, r3.axis with
+      | [fa], [fb], [fc] =>
+          match plainZ fa, plainZ fb, plainZ fc with
+          | some a, some b, some c =>
+              if [r1, r2, r3, r4, r5, r6, r7] = cczRotsSym a b c ∧
+                  PauliAlgebra.knownDistinct d a b = true ∧
+                  PauliAlgebra.knownDistinct d a c = true ∧
+                  PauliAlgebra.knownDistinct d b c = true
+              then some ((a, b, c), rest) else none
+          | _, _, _ => none
+      | _, _, _ => none
+  | _ => none
+
+/-- **P5 on a run**: leftmost-greedy, `S-CCZ` first when enabled.  Structural in a fuel bound
+(the run's length), so the kernel reduces it. -/
+def selectRunF (ccz : Bool) (d : PauliAlgebra.DistinctWires) : Nat → List RotSym → List Tmpl
+  | _, [] => []
+  | 0, _ :: _ => []
+  | n + 1, r :: rs =>
+      match (if ccz then matchCcz d (r :: rs) else none) with
+      | some ((a, b, c), rest) => .cczTel a b c :: selectRunF ccz d n rest
+      | none => select r :: selectRunF ccz d n rs
+
+def selectRun (ccz : Bool) (d : PauliAlgebra.DistinctWires) (rs : List RotSym) : List Tmpl :=
+  selectRunF ccz d rs.length rs
+
+theorem selectRunF_false (d : PauliAlgebra.DistinctWires) :
+    ∀ (n : Nat) (rs : List RotSym), rs.length ≤ n → selectRunF false d n rs = rs.map select
+  | n, [], _ => by cases n <;> rfl
+  | 0, _ :: _, h => by simp at h
+  | n + 1, r :: rs, h => by
+      simp only [selectRunF, Bool.false_eq_true, if_false, List.map_cons]
+      rw [selectRunF_false d n rs (by simp at h; omega)]
+
+/-- Without the option, `selectRun` is the per-rotation map. -/
+theorem selectRun_false (d : PauliAlgebra.DistinctWires) (rs : List RotSym) :
+    selectRun false d rs = rs.map select :=
+  selectRunF_false d _ rs le_rfl
+
 /-- A block: the templates of one run, in order. -/
 abbrev Block := List Tmpl
 
@@ -416,6 +470,13 @@ abbrev TmplIR := List (Item Block)
 
 /-- **P5** over a program. -/
 def selectIR (R : RotIR) : TmplIR := Item.mapLeavesList (fun r => r.rots.map select) R
+
+/-- **P5** with the optional window rule. -/
+def selectIRWith (ccz : Bool) (R : RotIR) : TmplIR :=
+  Item.mapLeavesList (fun r => selectRun ccz r.dist r.rots) R
+
+theorem selectIRWith_false (R : RotIR) : selectIRWith false R = selectIR R := by
+  simp only [selectIRWith, selectIR, selectRun_false]
 
 /-- **P5 ∘ P4 ∘ P3.** -/
 def toTmplIR (c : Circ) : Option TmplIR := (dict c).map (selectIR ∘ merge)

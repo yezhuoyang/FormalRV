@@ -1,0 +1,4 @@
+L2: 69 units; 284 entries equal the demand, 38 exceed it, 1 not proved, 2 units without a demand
+L2: NOT PROVED: `relocUmaChainRev` call:cuccaroUMA [no valuation found where the listing is short]: the listing has n - 1 + (n - (n - 1)), the .qec demands (Σ k < n . 1 - (1 - (1 - (n - (k + 1))))) + (n - (n - (n - 1)))
+L2 (partial: 83 units of 83: ...): 6.2 s
+System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits

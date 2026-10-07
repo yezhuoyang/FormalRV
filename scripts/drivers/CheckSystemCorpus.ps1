@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
-$corpusRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$corpusRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $corpusPreviousThreads = $env:LEAN_NUM_THREADS
 Push-Location $corpusRoot
 try {

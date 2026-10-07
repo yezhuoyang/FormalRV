@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
-$zzRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$zzRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $zzPreviousThreads = $env:LEAN_NUM_THREADS
 Push-Location $zzRoot
 try {

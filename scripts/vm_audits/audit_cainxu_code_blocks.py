@@ -15,7 +15,7 @@ import sys
 import time
 from tempfile import TemporaryDirectory
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ftq_vm.symbolic import build, run
 from scripts.program_sources import read_program_bytes, write_program

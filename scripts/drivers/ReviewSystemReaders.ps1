@@ -7,7 +7,7 @@ param(
 
 # Saved syntax fidelity only. This does not regenerate artifacts or certify resources.
 $ErrorActionPreference = 'Stop'
-$readerRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$readerRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $manifestPath = Join-Path $readerRoot 'FormalRV/Examples/CORPUS_MANIFEST.tsv'
 $registered = @(Import-Csv -Delimiter "`t" -LiteralPath $manifestPath | Where-Object {
     $_.expected -eq 'compile' -and $_.stage -in @('system', 'fixture')

@@ -256,7 +256,13 @@ IR would have to name the other two wires first.  No corpus artifact prepares on
 def prepCirc (ancBase a : GExpr) : MagicSpecies → Option Circ
   | .tState   => some (.seq (.H (.add ancBase a)) (tGate (.add ancBase a)))
   | .yState   => some (.seq (.H (.add ancBase a)) (sGate (.add ancBase a)))
-  | .cczState => none
+  -- `|CCZ⟩` on the three sites `a, a+1, a+2`: `H, H, CCX, H` from `|000⟩`
+  --   (`QParamPPM/CczTeleport/Prep.lean`, `prep_insert`).
+  | .cczState =>
+      let s0 := GExpr.add ancBase a
+      let s1 := GExpr.add ancBase (.add a (.lit 1))
+      let s2 := GExpr.add ancBase (.add a (.lit 2))
+      some (.seq (.H s0) (.seq (.H s1) (.seq (.CCX s0 s1 s2) (.H s2))))
 
 /-! ## §4. ★★★ THE ARROW. -/
 
@@ -509,7 +515,7 @@ def mWidth : QParamPPMAST → GExpr
   --   this arm would make a loop's stride too short, so trip `k+1` would reuse trip `k`'s slots and
   --   `toBaseCom`'s XOR would cancel them IN PAIRS — the exact defect the freshening exists to
   --   prevent, reintroduced through the back door.
-  | .prepMagic _ _        => .lit 1
+  | .prepMagic sp _       => if sp == .cczState then .lit 3 else .lit 1
   | .parityC _ _ _ _ dst  => match dst.reg with | .m => .lit 1 | .c => .lit 0
   | .app a b | .ite _ a b => .add (mWidth a) (mWidth b)
   | .cond _ b | .embed _ b => mWidth b
@@ -594,6 +600,16 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
   -- ★ The binding is deliberately NOT added to `cm`: this record is the emitter's, no source `when`
   --   can name it, and binding it could SHADOW a real `m[k]`.
   | _,   base, cm, .prepMagic sp a =>
+      if sp == .cczState then
+        -- three sites, three resets, three emitter records
+        (prepCirc ancBase a sp).map
+          (fun c => (Circ.seq (Circ.mzInto (.add ancBase a) (.add mBase base))
+                      (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 1)))
+                                  (.add mBase (.add base (.lit 1))))
+                        (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 2)))
+                                    (.add mBase (.add base (.lit 2)))) c)),
+                     .add base (.lit 3), cm))
+      else
       (prepCirc ancBase a sp).map
         (fun c => (Circ.seq (Circ.mzInto (.add ancBase a) (.add mBase base)) c,
                    .add base (.lit 1), cm))
@@ -703,7 +719,7 @@ example : toCircAt cfg.1 cfg.2.1 cfg.2.2 (.lit 7) (.frameP [⟨.lit 3, PKind.x, 
 /-- ★ THE TWO RESOURCE SPECIES ARE DIFFERENT CIRCUITS, and `|CCZ>` is refused. -/
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .tState (.lit 0))
         ≠ toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .yState (.lit 0)) := by decide
-example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .cczState (.lit 0)) = none := by decide
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .cczState (.lit 0))).isSome := by decide
 
 /-- ⚠ THE REFUSALS, pinned so none of them can be quietly given a circuit. -/
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.rot ⟨false, .lit 2, dz⟩) = none := by decide

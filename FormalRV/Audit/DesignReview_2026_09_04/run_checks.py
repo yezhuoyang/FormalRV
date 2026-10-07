@@ -10,10 +10,12 @@ ROOT = OUT.parents[2]
 NAMES = ['check_layering', 'check_closure', 'check_claims', 'check_system_ledger',
          'check_semantics_rails', 'check_prog_sole_source',
          'check_duplicate_theorems']
+# scripts/ subfolder of each guard; check_duplicate_theorems stays at scripts/.
+FOLDER = {n: 'checks' for n in NAMES if n != 'check_duplicate_theorems'}
 
 def run(name):
     try:
-        p = subprocess.run([sys.executable, str(ROOT/'scripts'/f'{name}.py')], cwd=ROOT,
+        p = subprocess.run([sys.executable, str(ROOT/'scripts'/FOLDER.get(name, '.')/f'{name}.py')], cwd=ROOT,
                            capture_output=True, text=True, encoding='utf-8', errors='replace',
                            timeout=60, env={**__import__('os').environ, 'PYTHONIOENCODING':'utf-8'})
         log = p.stdout + p.stderr

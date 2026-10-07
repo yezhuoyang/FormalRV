@@ -1,0 +1,62 @@
+import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInputLayout
+import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
+import FormalRV.QParamSpec.Hoare.MeasuringRow
+import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.ExprLemmas
+import FormalRV.QParamSpec.Hoare.Semantic
+import FormalRV.QParamSpec.Hoare.ExpMeasureContract
+import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
+import FormalRV.QParamSpec.DefEnvCongr
+
+/-! Terminal measurement admission from the parsed CainXu top guard. The command,
+positive-state lifting rule and measurement-row consumer are the maintained shared ones. -/
+set_option autoImplicit false
+set_option maxHeartbeats 1500000
+set_option maxRecDepth 16000
+
+namespace FormalRV.Audit.CainXu2026.HoareTerminalAdmission
+open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.CallFrame (satCells)
+open FormalRV.Audit.GidneyEkera2021.HoareFinalCleanupRequires (measurementBase)
+open HoareModExpInputLayout
+open ProgramProof (cxDefs cxTopReq cxExpMeasureReq)
+
+/-- Numeric geometry read from the top requirement, in the form the frame proofs use: the two
+`2·bits + 1` registers, the exponent band, its copy band and the records: the modexp's, the
+`nA + ehL` exponent bits, and the readout. -/
+structure BandGeometry (v : String → Nat) : Prop where
+  bits_positive : 0 < v "bits"
+  width : ResourceProof.regWidthN (v "bits") (v "gSep") (v "pieceLen") = 2 * v "bits" + 1
+  work_disjoint : v "pBase" + (2 * v "bits" + 1) ≤ v "wBase"
+  work_exponent : v "wBase" + (2 * v "bits" + 1) ≤ v "expWire"
+  exponent_copy : v "expWire" + v "numMults" * v "wExp" ≤ v "recBase"
+  copy_control : v "recBase" + v "numMults" * v "wExp" ≤ v "ctrl"
+  records_fit : v "ctrl" + 1 + GidneyEkera2021.ResourceProof.measLaChainN (v "wExp") (v "wMul")
+    (v "W") (v "numMults") (v "numWinMul") + (v "nA" + v "ehL") + (2 * v "bits" + 1) ≤
+      v "dim"
+
+/-- The shared terminal interfaces call the prepared control `ctrl`. -/
+def terminalValues (v : String → Nat) (name : String) : Nat :=
+  if name = "ctrl" then v "ctrlWire" else v name
+
+theorem chain_records_eq (we wm W nm nwm : Nat) :
+    ResourceProof.measLaChainN we wm W nm nwm =
+      GidneyEkera2021.ResourceProof.measLaChainN we wm W nm nwm := rfl
+
+theorem terminal_geometry_of_top (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (htop : SProp'.holds cxDefs (F + 5) c cxTopReq.requires) :
+    BandGeometry (terminalValues v) := by
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, hw⟩ :=
+    topGeometry_of_top F c v hv htop
+  have hwidth : ResourceProof.regWidthN (v "bits") (v "gSep") (v "pieceLen") =
+      2 * v "bits" + 1 := hw
+  rw [chain_records_eq] at h12
+  constructor <;> simp only [terminalValues, String.reduceEq, ↓reduceIte]
+  all_goals omega
+
+#verify_clean chain_records_eq
+#verify_clean terminal_geometry_of_top
+end FormalRV.Audit.CainXu2026.HoareTerminalAdmission

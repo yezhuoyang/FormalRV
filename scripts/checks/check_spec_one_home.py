@@ -21,7 +21,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 EX = ROOT / "FormalRV" / "QParamSpec"
 EX_EXTRA = ROOT / "FormalRV" / "Examples"
 
