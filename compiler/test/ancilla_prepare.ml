@@ -10,7 +10,7 @@ let source code count logical use : Qec_ast.qec_file =
   let open Qec_ast in
   let b:Qec_ast.band={lo=Lit 0;hi=count} in
   let width=if logical then fold(Mul(count,Lit code.Code.n)) else count in
-  {params=["n"];witness=["n",17];codes=[code];merged_decls=[];gadgets=[];
+  {params=["n"];witness=["n",17];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,count,"LogicalAncilla")];
    prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some width;
    body=Qec_ast.seq_all ([Stmt(Alloc((if logical then ALogical else APhys),b))] @

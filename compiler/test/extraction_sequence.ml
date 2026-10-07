@@ -16,7 +16,7 @@ let source code : Qec_ast.qec_file =
     [Qec_ast.Stmt(Qec_ast.Extract(Lit rounds,Some site));
      Qec_ast.Stmt(Qec_ast.Decode(Lit rounds,Some(Qec_ast.CSyn,band)))]) [1;2;1] in
   let count = Lit !cursor in
-  {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+  {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[Qec_ast.FFam(code.Code.name,Lit 1,"LogicData")];
    prog_q=Some(Lit 1);prog_c=Some(Lit 0);prog_anc=Some count;
    ftotals={t_bits=count;t_anc=count;t_qubits=Lit 1};body=Qec_ast.seq_all pieces}

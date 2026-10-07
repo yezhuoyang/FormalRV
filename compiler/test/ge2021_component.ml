@@ -33,7 +33,7 @@ let () =
   let totals = totals_env [gadget] body in
   let input = { paper with params;
     witness = List.combine params values;
-    merged_decls = List.filter (fun (kind, _, _) -> kind = "merged1" ||
+    fsurgery = []; merged_decls = List.filter (fun (kind, _, _) -> kind = "merged1" ||
       (name = "cPrepMasked" && (kind = "merged2" || kind = "merged3"))) paper.merged_decls;
     gadgets = [gadget];
     prog_formals = [FFam (code.name, Var "dataBlocks", "LogicData");

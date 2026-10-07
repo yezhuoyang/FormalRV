@@ -238,7 +238,7 @@ let structured_system_fixture () =
   let logical_x = {lfam="LogicData";patch=Lit 0;logical=Lit 0;
     lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let source : qec_file =
-    { params=[]; witness=[]; codes=[code]; merged_decls=[]; gadgets=[];
+    { params=[]; witness=[]; codes=[code]; fsurgery = []; merged_decls=[]; gadgets=[];
       prog_formals=[]; prog_q=Some (Lit 1); prog_c=Some (Lit (2*per_trip));
       prog_anc=Some (Lit 0);
       body=seq_all [Stmt (Frame [logical_x]);

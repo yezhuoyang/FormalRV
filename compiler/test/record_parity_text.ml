@@ -65,7 +65,7 @@ let check_qec_round_trip () =
   let body = seq_all [ Stmt (ParityRec ("i", Lit 3, Lit 1, [ sel ], { lo = Lit 3; hi = Lit 4 })) ] in
   let code = Code.rotated_surface 3 in
   let input =
-    { params = []; witness = []; codes = [ code ]; merged_decls = []; gadgets = [];
+    { params = []; witness = []; codes = [ code ]; fsurgery = []; merged_decls = []; gadgets = [];
       prog_formals = [ FFam (code.Code.name, Lit 1, "Q") ]; prog_q = Some (Lit 1);
       prog_c = Some (Lit 4); prog_anc = Some (Lit 0); body;
       ftotals = { t_qubits = Lit 1; t_bits = Lit 4; t_anc = Lit 0 } } in

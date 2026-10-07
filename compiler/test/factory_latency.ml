@@ -10,7 +10,7 @@ let contract latency = Factory_decl.of_text (Printf.sprintf
 let source count : Qec_ast.qec_file =
   let open Qec_ast in
   let band = {lo=Lit 0;hi=count} in
-  {params=["n"];witness=["n",2];codes=[code];merged_decls=[];gadgets=[];
+  {params=["n"];witness=["n",2];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,count,"LogicalAncilla")];
    prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);
    body=seq_all [Stmt(Alloc(ALogical,band));Stmt(Magic(MTState,count,Some band))];

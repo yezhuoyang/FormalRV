@@ -7,7 +7,7 @@ let code=Code.five_qubit
 let family name=FFam(code.Code.name,Lit 1,name)
 let factor name={lfam=name;patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None}
 let totals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 1}
-let source name={params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+let source name={params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
   prog_formals=[family "LogicData"];prog_q=Some(Lit 1);prog_c=Some(Lit 0);
   prog_anc=Some(Lit 0);ftotals=totals;body=Stmt(Frame[factor name])}
 let machine latency=Printf.sprintf

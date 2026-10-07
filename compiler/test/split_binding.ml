@@ -24,7 +24,7 @@ let prefix=seq_all [Stmt(Alloc(APhys,merged.manc));Stmt(PrepPlus merged.manc);
   Stmt(Extract(Lit 1,Some extraction));Stmt(Decode(Lit 1,Some(CSyn,band 0 1)));
   Stmt(Decode(Lit 1,Some(CRec,merged.mout)))]
 let source split={params=[];witness=[];codes=[small_code];
-  merged_decls=["ZZMerge","ZZ",1];gadgets=[];
+  fsurgery = []; merged_decls=["ZZMerge","ZZ",1];gadgets=[];
   prog_formals=[FFam("ZZ",Lit 1,"LogicData")];prog_q=Some(Lit 1);
   prog_c=Some(Lit 2);prog_anc=Some(Lit 4);
   ftotals={t_bits=Lit 2;t_anc=Lit 4;t_qubits=Lit 1};

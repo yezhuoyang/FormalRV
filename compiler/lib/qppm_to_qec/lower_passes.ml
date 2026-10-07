@@ -438,7 +438,8 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
                tot.Qec_ast.t_bits)
       ; prog_anc = Some tot.Qec_ast.t_anc
       ; body
-      ; ftotals = tot }
+      ; ftotals = tot
+      ; fsurgery = [] }
   ; recursion_contracts = List.filter_map (fun (l : lowered) -> l.recursion) lg
   ; recursion_layouts = List.filter_map (fun (l : lowered) -> Option.map (fun report ->
       (report, Call_summary.widths l.summary)) l.recursion) lg

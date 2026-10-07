@@ -24,7 +24,7 @@ let export directory machine_path =
   let factor : Qec_ast.lfactor={lfam="LogicData";patch=Lit 0;logical=Lit 0;
     lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let source : Qec_ast.qec_file={params=["n";"base";"count"];
-    witness=["n",0;"base",3;"count",2];codes=[code];merged_decls=[];gadgets=[];
+    witness=["n",0;"base",3;"count",2];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
     prog_formals=[FFam(code.name,Lit 1,"LogicData");FFam(code.name,Lit 0,"LogicalAncilla")];
     prog_q=Some(Lit 1);prog_c=Some(Add(Var "n",Add(Var "base",Var "count")));
     prog_anc=Some(Lit 0);body=Guard(selectors,Stmt(Frame [factor]));

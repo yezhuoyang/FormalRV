@@ -14,7 +14,7 @@ let source : Qec_ast.qec_file =
   let r=Var "r" in
   let aw=Mul(r,Lit 8) and sw=Mul(r,Lit 7) in
   let syn={lo=Lit 0;hi=sw} in
-  {params=["r"];witness=["r",2];codes=[Code.steane];merged_decls=[];gadgets=[];
+  {params=["r"];witness=["r",2];codes=[Code.steane];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[FFam(Code.steane.name,Lit 1,"LogicData")];prog_q=Some(Lit 1);
    prog_c=Some(Lit 0);prog_anc=Some aw;
    ftotals={t_qubits=Lit 1;t_anc=aw;t_bits=sw};

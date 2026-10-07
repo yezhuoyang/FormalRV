@@ -9,7 +9,7 @@ let family n=FFam(Code.five_qubit.Code.name,n,"LogicData")
 let totals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 3}
 let callee={grequires=[]; gmagic_in = [];gname="touchSized";gformals=[family (Var "n");FIdx "n"];
   gbody=Stmt(Frame[{factor with patch=Sub(Var "n",Lit 1)}]);gtotals=totals}
-let source={params=["k"];witness=["k",3];codes=[Code.five_qubit];merged_decls=[];
+let source={params=["k"];witness=["k",3];codes=[Code.five_qubit];fsurgery = []; merged_decls=[];
   gadgets=[callee];prog_formals=[family (Var "k")];prog_q=Some(Var "k");
   prog_c=Some(Lit 0);prog_anc=Some(Lit 0);ftotals={totals with t_qubits=Var "k"};
   body=Call("touchSized",[Var "LogicData";Var "k"])}

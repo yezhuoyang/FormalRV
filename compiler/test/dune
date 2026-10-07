@@ -1294,3 +1294,8 @@
  (name magic_in_admission)
  (modules magic_in_admission)
  (libraries formalrv_compile))
+
+(test
+ (name surgery_syntax)
+ (modules surgery_syntax)
+ (libraries formalrv_compile))

@@ -64,7 +64,7 @@ let export directory template =
     stabs=[Code.uniform Code.PZ [0;1]];
     log_x=[Code.uniform Code.PX [0;1]];log_z=[Code.uniform Code.PZ [0]]; phases = []} in
   let band={lo=Lit 0;hi=Lit 1} in
-  let source : qec_file = {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+  let source : qec_file = {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
     prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,Lit 1,"LogicalAncilla")];
     prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);
     body=seq_all[Stmt(Alloc(ALogical,band));Stmt(PrepState(PSYPlus,PFresh band))];

@@ -4152,6 +4152,8 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
        when allocation_count_equal r d && band=b -> ()
    | Some _,_ -> refuse "contracted extraction requires its matching syndrome decoder next");
   match s with
+  | Qec_ast.Surgery _ | Qec_ast.ExtractSurgery _ | Qec_ast.SplitSurgery _ ->
+      refuse "legacy R2 does not lower high-rate surgery (`surgery` / `extract surgery` / `split .. -> c`)"
   (* The extraction of an open merge over a family extracts every parent, the
      fixed factors and each member, from one origin. *)
   | Qec_ast.Extract (_, site) when !open_fan <> None && Sys_ast.background_maintenance () ->

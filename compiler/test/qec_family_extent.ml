@@ -9,7 +9,7 @@ let gadget = {grequires=[]; gmagic_in = [];gname="touchSized";gformals=[family (
   gbody=Stmt(Frame[{lfam="LogicData";patch=Sub(Var "n",Lit 1);logical=Lit 0;
     lkind=Qppm_ast.Z;bound_depth=0; lsel = None}])}
 let source available argument : qec_file =
-  {params=[];witness=[];codes=[Code.five_qubit];merged_decls=[];gadgets=[gadget];
+  {params=[];witness=[];codes=[Code.five_qubit];fsurgery = []; merged_decls=[];gadgets=[gadget];
    prog_formals=[family available];prog_q=Some available;prog_c=Some(Lit 0);
    prog_anc=Some(Lit 0);ftotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=available};
    body=Call("touchSized",[Var "LogicData";argument])}

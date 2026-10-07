@@ -3,7 +3,7 @@ open Gexpr
 
 let code = Code.steane
 let target lo hi src : Qec_ast.qec_file =
-  {params=["n"];witness=["n",2];codes=[code];merged_decls=[];gadgets=[];
+  {params=["n"];witness=["n",2];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[];prog_q=Some(Lit 0);prog_c=Some(Lit 8);prog_anc=Some(Lit 0);
    body=Qec_ast.Stmt(Qec_ast.Decode(Lit 1,
      if src then Some(Qec_ast.CRec,{lo;hi}) else None));

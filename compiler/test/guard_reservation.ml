@@ -10,7 +10,7 @@ let program name = Qec_ast.Seq(Qec_ast.ForRange(name,Lit 0,Lit 3,body),body)
 let value x = idx_eval (fun _ -> 0) x
 
 let file name : Qec_ast.qec_file =
-  {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+  {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,Lit 0,"LogicalAncilla")];
    prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 4);
    ftotals={t_qubits=Lit 0;t_bits=Lit 0;t_anc=Lit 4};body=program name}

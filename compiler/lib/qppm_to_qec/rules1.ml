@@ -2806,7 +2806,8 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
                tot.Qec_ast.t_bits)
       ; prog_anc = Some tot.Qec_ast.t_anc
       ; body
-      ; ftotals = tot }
+      ; ftotals = tot
+      ; fsurgery = [] }
   ; recursion_contracts = List.filter_map (fun l -> l.lrecursion) lg
   ; recursion_layouts = List.filter_map (fun l -> Option.map (fun report ->
       (report, Call_summary.widths l.lsummary)) l.lrecursion) lg

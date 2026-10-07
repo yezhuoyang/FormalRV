@@ -7,7 +7,7 @@ let check label condition = if not condition then failwith ("preparation outline
 let source code : Qec_ast.qec_file =
   let open Qec_ast in
   let block={lo=Lit 0;hi=Lit 1} in
-  {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+  {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[FFam(code.Code.name,Lit 0,"LogicData");
      FFam(code.Code.name,Lit 1,"LogicalAncilla")];
    prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit code.Code.n);

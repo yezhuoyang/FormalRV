@@ -39,7 +39,7 @@ let () =
       | _ -> assert false) ops) [0;1;3;5];
   List.iter (fun name ->
     let band : Qec_ast.band={lo=Lit 0;hi=Var name} in
-    let input : Qec_ast.qec_file={params=[name];witness=[name,3];codes=[code];merged_decls=[];
+    let input : Qec_ast.qec_file={params=[name];witness=[name,3];codes=[code];fsurgery = []; merged_decls=[];
       gadgets=[];prog_formals=[FFam(code.name,Lit 0,"LogicData")];prog_q=Some(Lit 0);
       prog_c=Some(Lit 0);prog_anc=Some(Var name);
       ftotals={t_bits=Lit 0;t_anc=Var name;t_qubits=Lit 0};

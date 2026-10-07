@@ -762,7 +762,7 @@ let negative_control () : string =
                     ; eblocks = 1; eanc = None; eparents = None; ephase = None; erange = None } )) }
   in
   let mk body =
-    { params = []; witness = []; codes = []; merged_decls = []; gadgets = [ g ]
+    { params = []; witness = []; codes = []; fsurgery = []; merged_decls = []; gadgets = [ g ]
     ; prog_formals = []; prog_q = None; prog_c = None; prog_anc = None
     ; body; ftotals = Qec_ast.totals_of body }
   in

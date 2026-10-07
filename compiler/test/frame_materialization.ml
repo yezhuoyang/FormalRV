@@ -10,7 +10,7 @@ let source () : Qec_ast.qec_file =
     {grequires=[]; gmagic_in = [];gname="pulse";gformals=[FIdx "p";FIdx "k";family];
      gbody=ForRange("j",Lit 0,Var "k",Stmt(Frame [factor]));
      gtotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 3}} in
-  {params=["n"];witness=["n",3];codes=[code];merged_decls=[];gadgets=[pulse];
+  {params=["n"];witness=["n",3];codes=[code];fsurgery = []; merged_decls=[];gadgets=[pulse];
    prog_formals=[family];prog_q=Some(Lit 3);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);
    body=ForRange("k",Lit 0,Var "n",
      Call("pulse",[Var "k";Add(Var "k",Lit 1);Var "LogicData"]));

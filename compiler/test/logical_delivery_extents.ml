@@ -41,7 +41,7 @@ let export directory template =
   let code=Code.steane in
   let input species =
     let count=2*(if species=MCczState then 3 else 1) in
-    {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+    {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
       prog_formals=[FFam(code.name,Lit 0,"LogicData");
         FFam(code.name,Lit count,"LogicalAncilla")];
       prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);

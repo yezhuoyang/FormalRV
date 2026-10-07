@@ -26,7 +26,7 @@ let source varying : Qec_ast.qec_file =
      gbody=Qec_ast.Seq (alloc width,
        Qec_ast.ForRange ("recur",Lit 0,positive,
          Qec_ast.Call ("tree",[Sub (Var "depth",Lit 1)])))} in
-  {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[gadget];
+  {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[gadget];
    prog_formals=[];prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);
    ftotals=zero;
    body=Qec_ast.Seq (Qec_ast.Call ("tree",[Lit 3]),alloc (Lit 1))}

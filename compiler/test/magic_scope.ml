@@ -37,7 +37,7 @@ let () =
     let extent=Mul(count,Lit width) in
     let band : Qec_ast.band={lo=Lit 0;hi=extent} in
     let input : Qec_ast.qec_file={params=[name];witness=[name,3];codes=[code];
-      merged_decls=[];gadgets=[];
+      fsurgery = []; merged_decls=[];gadgets=[];
       prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,extent,"LogicalAncilla")];
       prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);
       ftotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=extent};

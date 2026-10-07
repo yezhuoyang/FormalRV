@@ -7,7 +7,7 @@ let check name ok = if not ok then failures := name :: !failures
 let band lo hi = {lo;hi}
 let one lo = band (Lit lo) (Lit (lo+1))
 let code=Code.rotated_surface 1
-let source body : qec_file={params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+let source body : qec_file={params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
   prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,Lit 0,"LogicalAncilla")];
   prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 11);body;
   ftotals={t_bits=Lit 0;t_anc=Lit 11;t_qubits=Lit 0}}

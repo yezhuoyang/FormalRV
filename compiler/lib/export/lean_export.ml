@@ -245,6 +245,8 @@ let stmt = function
   | MergeBatch (ts, _) -> node "mergeBatch" [list ltarget ts]
   | Extract (r,s) -> node "extract" [idx r;option extract s]
   | Split s -> node "split" [option split s]
+  | Surgery _ | ExtractSurgery _ | SplitSurgery _ ->
+      failwith "Lean export: high-rate surgery (`surgery` / `extract surgery` / `split .. -> c`) has no Lean form yet"
   | Release -> text ".release"
   | Decode (r,s) -> node "decode" [idx r;option (fun (c,b) -> tuple [creg c;band b]) s]
   | Magic (k,n,b) -> node "magic" [magic k;idx n;option band b]
@@ -282,7 +284,8 @@ let gadget_with body (g : Qec_ast.gadget) =
 let gadget = gadget_with target_prog
 let target_file_with body (f : Qec_ast.qec_file) =
   record ["params",list string f.params;"witness",list named_nat f.witness;
-    "codes",list code_block f.codes;
+    "codes",list code_block (if f.fsurgery = [] then f.codes
+      else failwith "Lean export: `part` / `system` blocks have no Lean form yet");
     "mergedDecls",list (fun (a,b,n) -> tuple [string a;string b;nat n]) f.merged_decls;
     "gadgets",list (gadget_with body) f.gadgets;"progFormals",list formal f.prog_formals;
     "progQ",option idx f.prog_q;"progC",option idx f.prog_c;"progAnc",option idx f.prog_anc;

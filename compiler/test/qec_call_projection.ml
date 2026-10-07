@@ -16,7 +16,7 @@ let source formals actuals : Qec_ast.qec_file =
     {grequires=[]; gmagic_in = [];gname="reserve";gformals=formals;
      gbody=Qec_ast.Stmt(Qec_ast.Alloc(Qec_ast.APhys,{lo=Lit 0;hi=Var "n"}));
      gtotals={t_bits=Lit 0;t_anc=Var "n";t_qubits=Lit 0}} in
-  {params=[];witness=[];codes=[Code.five_qubit];merged_decls=[];gadgets=[gadget];
+  {params=[];witness=[];codes=[Code.five_qubit];fsurgery = []; merged_decls=[];gadgets=[gadget];
    prog_formals=[family];prog_q=Some(Lit 1);prog_c=Some(Lit 0);prog_anc=Some(Lit 3);
    ftotals={t_bits=Lit 0;t_anc=Lit 3;t_qubits=Lit 1};
    body=Qec_ast.seq_all (List.map (fun n -> Qec_ast.Call("reserve",actuals n)) [1;2])}

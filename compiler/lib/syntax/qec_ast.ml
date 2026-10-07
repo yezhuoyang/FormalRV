@@ -296,6 +296,31 @@ let prep_factor (s : pstate) (f : lfactor) : pdest = PLogical { f with lkind = p
 
 (* ── §2.  The statement. ──────────────────────────────────────────────────── *)
 
+(* ---- High-rate (parallel) surgery stated at the .qec layer ------------------------------------------
+   Owner decisions 2026-10-06 ("support expressing high-rate surgery syntactically at the qec layer"; fault
+   tolerance out of scope). Design: FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery
+   (revision 4). A `part` is the ancilla system of one block, every row explicit; a `system` instantiates parts
+   on slots and adds bridge rows. Literal indices only (option O1). Letters are Qppm_ast.pkind. *)
+type part_row =
+  | PrInit of int * int                                     (* init |0> a[lo,hi) *)
+  | PrNew of bool * (Qppm_ast.pkind * int) option * int list (* new [-] [L[q]] X[a.i]..: one new check *)
+  | PrDeform of int * int                                   (* deform i Z[a.k]: base check i times Z on a.k *)
+  | PrGives of int * bool * (Qppm_ast.pkind * int) list * int list * int list
+      (* gives[g] [-] L[l].. = new[i].. [base j..]: the product of the named new checks and kept base checks *)
+  | PrBy of (Qppm_ast.pkind * int) list * int list          (* by L[l].. a[k]..: frame row, operator then bits *)
+  | PrRead of int * int                                     (* read Z a[lo,hi) *)
+type surgery_part =
+  { pname : string; pcode : string; psites : int; pancilla : int; pcokernel : int; prows : part_row list }
+type system_bit = SbAnc of int * int | SbBridge of int      (* s.a[k] | bridge[b] *)
+type system_row =
+  | SrSlot of int * int * string                            (* slot lo[..hi) PART: slots lo .. hi-1 *)
+  | SrProduct of int * (int * int) list                     (* product[j] s.gives[g].. *)
+  | SrBridge of int * (int * int) list                      (* bridge[b] s.new[i]..: X site in each named check *)
+  | SrBy of (int * Qppm_ast.pkind * int) list * system_bit list
+      (* by L[s.l].. bits: frame row of slot-qualified logical rows *)
+type surgery_system = { sname : string; smeasures : int; sbridges : int; srows : system_row list }
+type surgery_decl = SPart of surgery_part | SSystem of surgery_system
+
 type stmt =
   (* ★ THE TAG SAYS WHICH REGISTER.  `alloc ancilla[…)` is a surgery corridor;
      `alloc LogicalAncilla[…)` brings an encoded ancilla block online. *)
@@ -329,6 +354,13 @@ type stmt =
   | MergeBatch of ltarget list * merged_blk option
   | Extract of idx * extract_site option
   | Split of split_site option
+  (* `SYS W = surgery P0 & P1 .. on B0, B1 .. with ancilla[lo,hi) -> c[lo,hi) commuting=.. distinct=..` *)
+  | Surgery of { sys : string; wname : string; products : ltarget list; blocks : (string * idx) list
+               ; sanc : band; sout : band; scommuting : bool; sdistinct : bool }
+  (* `extract surgery W rounds=r using ancilla[..) -> syndrome[..)` *)
+  | ExtractSurgery of string * idx * band * band
+  (* `P0 & P1 .. = split W -> c[lo,hi)` *)
+  | SplitSurgery of ltarget list * string * band
   | Release                                             (* SYSCALL *)
   (* ★ A DECODE NAMES ITS REGISTER AS WELL AS ITS RANGE.  A logical
      measurement's decode reads `c`; a seam's reads `syndrome`.  Hardcoding one
@@ -556,6 +588,7 @@ type qec_file =
   ; witness : (string * int) list       (* `witness n=4, a=5` *)
   ; codes : Code.block list             (* the `codes:` section — THE USER'S    *)
   ; merged_decls : (string * string * int) list  (* template, base code, factors *)
+  ; fsurgery : surgery_decl list   (* `part` / `system` blocks of the codes section, in order *)
   ; gadgets : gadget list
   ; prog_formals : formal list
   ; prog_q : idx option

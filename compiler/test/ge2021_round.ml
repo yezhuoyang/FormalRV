@@ -13,7 +13,7 @@ let () =
   let parent={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None} in
   let site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;edst=band;
     eanc=Some band;eparents=Some[parent]; ephase = None; erange = None} in
-  let source={paper with params=[];witness=[];merged_decls=[];gadgets=[];
+  let source={paper with params=[];witness=[];fsurgery = []; merged_decls=[];gadgets=[];
     prog_formals=[FFam(code.name,Lit 1,"LogicData")];prog_q=Some(Lit 1);
     prog_c=Some(Lit 0);prog_anc=Some band.hi;
     ftotals={t_bits=band.hi;t_anc=band.hi;t_qubits=Lit 1};

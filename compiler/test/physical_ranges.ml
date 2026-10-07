@@ -15,7 +15,7 @@ let export directory machine_path =
     let overrides=["qubits",4;"request_ancilla",latency;"ancilla_bandwidth",bandwidth] in
     let fields=List.map (fun (key,value) -> key,
       Option.value (List.assoc_opt key overrides) ~default:value) original in
-    let source : Qec_ast.qec_file={params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+    let source : Qec_ast.qec_file={params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
       prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,Lit 0,"LogicalAncilla")];
       prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit n);
       body=Stmt(Alloc(APhys,{lo=Lit 0;hi=Lit n}));

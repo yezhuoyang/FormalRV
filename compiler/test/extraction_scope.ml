@@ -23,7 +23,7 @@ let () =
     let site : Qec_ast.extract_site={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;
       edst=band;eanc=Some anc;eparents=Some[parent]; ephase = None; erange = None} in
     let source : Qec_ast.qec_file={params=["rv_r"];witness=["rv_r",3];codes=[code];
-      merged_decls=[];gadgets=[];prog_formals=[FFam(code.name,Lit 1,"LogicData")];
+      fsurgery = []; merged_decls=[];gadgets=[];prog_formals=[FFam(code.name,Lit 1,"LogicData")];
       prog_q=Some(Lit 1);prog_c=Some(Lit 0);prog_anc=Some width;
       ftotals={t_bits=Add(rounds,width);t_anc=width;t_qubits=Lit 1};
       body=Seq(Stmt(Extract(rounds,Some site)),Stmt(Decode(rounds,Some(CSyn,band))))} in

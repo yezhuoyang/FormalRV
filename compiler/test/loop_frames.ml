@@ -11,7 +11,7 @@ let fields reset gate bandwidth = Machine_decl.required_of_text (Printf.sprintf
 let source () =
   let width = Add (Var "i", Lit 1) in
   let band : Qec_ast.band = {lo=Lit 0; hi=width} in
-  { Qec_ast.params=["n"]; witness=["n",3]; codes=[code]; merged_decls=[];
+  { Qec_ast.params=["n"]; witness=["n",3]; codes=[code]; fsurgery = []; merged_decls=[];
     gadgets=[]; prog_formals=[FFam(code.name,Lit 0,"LogicData")];
     prog_q=Some(Lit 0); prog_c=Some(Lit 0); prog_anc=Some(Mul(Var "n",Var "n"));
     body=ForRange("i",Lit 0,Var "n",

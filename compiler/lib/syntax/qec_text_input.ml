@@ -137,6 +137,88 @@ let signature s =
     t_anc=List.assoc "ancilla" canonical} in
   totals,(if trim args = "" then [] else List.map formal (P.split_top ',' args))
 
+(* ---- high-rate surgery (Qec_ast.surgery_decl and the surgery statements) ---- *)
+let nat s = match int_of_string_opt (trim s) with Some n when n>=0 -> n
+  | _ -> bad ("expected a natural number, got `" ^ s ^ "`")
+let pletter c = match c with 'X' -> Qppm_ast.X | 'Y' -> Qppm_ast.Y | 'Z' -> Qppm_ast.Z
+  | _ -> bad "expected a Pauli letter X, Y or Z"
+(* "Z[0]X[a.1]" -> [(Z,"0"); (X,"a.1")] *)
+let letter_groups w =
+  let n=String.length w in
+  let rec go i acc = if i>=n then List.rev acc else begin
+    let l=pletter w.[i] in
+    if i+1>=n || w.[i+1]<>'[' then bad ("expected L[..] in `" ^ w ^ "`");
+    let j=match String.index_from_opt w (i+2) ']' with Some j -> j | None -> bad "unclosed `[`" in
+    go (j+1) ((l,String.sub w (i+2) (j-i-2))::acc) end in
+  go 0 []
+(* "a[lo,hi)" with the given name *)
+let nat_band name s =
+  let s=trim s in
+  if not (prefix (name ^ "[") s) || not (P.ends_with ")" s) then bad ("expected " ^ name ^ "[lo,hi)");
+  let inside=String.sub s (String.length name+1) (String.length s-String.length name-2) in
+  match String.split_on_char ',' inside with [a;b] -> nat a,nat b | _ -> bad "expected two endpoints"
+let indexed name s = (* "name[k]" -> k *)
+  let s=trim s in
+  if not (prefix (name ^ "[") s) || not (P.ends_with "]" s) then bad ("expected " ^ name ^ "[k]");
+  nat (String.sub s (String.length name+1) (String.length s-String.length name-2))
+let dotted s = (* "s.rest" -> s, rest *)
+  match String.index_opt s '.' with Some i -> nat (String.sub s 0 i),String.sub s (i+1) (String.length s-i-1)
+  | None -> bad ("expected `slot.item` in `" ^ s ^ "`")
+let words s = List.filter ((<>) "") (String.split_on_char ' ' (trim s))
+
+let part_row t =
+  match words t with
+  | "init"::"|0>"::[b] -> let lo,hi=nat_band "a" b in PrInit(lo,hi)
+  | "new"::rest ->
+      let neg,rest=match rest with "-"::r -> true,r | r -> false,r in
+      let site=ref None and anc=ref [] in
+      List.iter (fun w -> List.iter (fun (l,c) ->
+          if prefix "a." c then (if l<>Qppm_ast.X then bad "a new check acts on its ancilla qubits by X";
+                                 anc:=nat (drop 2 c) :: !anc)
+          else (if !site<>None then bad "a new check has at most one data site"; site:=Some(l,nat c)))
+          (letter_groups w)) rest;
+      PrNew(neg,!site,List.rev !anc)
+  | ["deform";i;z] ->
+      (match letter_groups z with [Qppm_ast.Z,c] when prefix "a." c -> PrDeform(nat i,nat (drop 2 c))
+       | _ -> bad "expected `deform i Z[a.k]`")
+  | g::rest when prefix "gives[" g ->
+      let lhs,rhs=pair " = " (String.concat " " rest) in
+      let neg,lhs=if prefix "-" lhs then true,drop 1 lhs else false,lhs in
+      let ops=List.map (fun (l,c) -> l,nat c) (letter_groups (trim lhs)) in
+      let news,bases=match split " base " rhs with [n] -> n,"" | [n;b] -> n,b | _ -> bad "one `base` list at most" in
+      PrGives(indexed "gives" g,neg,ops,List.map (indexed "new") (words news),List.map nat (words bases))
+  | "by"::op::bits -> PrBy(List.map (fun (l,c) -> l,nat c) (letter_groups op),List.map (indexed "a") bits)
+  | ["read";"Z";b] -> let lo,hi=nat_band "a" b in PrRead(lo,hi)
+  | _ -> bad ("unsupported part row `" ^ t ^ "`")
+
+let system_row t =
+  match words t with
+  | ["slot";r;part] ->
+      let lo,hi=match split ".." r with [a] -> nat a,nat a+1 | [a;b] -> nat a,nat b | _ -> bad "expected `slot lo[..hi] PART`" in
+      if hi<=lo then bad "an empty slot range";
+      SrSlot(lo,hi,identifier part)
+  | g::rest when prefix "product[" g ->
+      SrProduct(indexed "product" g,List.map (fun w -> let s,r=dotted w in s,indexed "gives" r) rest)
+  | g::rest when prefix "bridge[" g ->
+      SrBridge(indexed "bridge" g,List.map (fun w -> let s,r=dotted w in s,indexed "new" r) rest)
+  | "by"::op::bits ->
+      let ops=List.map (fun (l,c) -> let s,r=dotted c in s,l,nat r) (letter_groups op) in
+      SrBy(ops,List.map (fun w -> if prefix "bridge[" w then SbBridge(indexed "bridge" w)
+                          else let s,r=dotted w in SbAnc(s,indexed "a" r)) bits)
+  | _ -> bad ("unsupported system row `" ^ t ^ "`")
+
+(* A `part` or `system` block of the codes section: its header line and its deeper rows. *)
+let surgery_decl (hdr : string) (rows : string list) : surgery_decl =
+  if not (P.ends_with ":" hdr) then bad "a part/system header ends with `:`";
+  let hdr=String.sub hdr 0 (String.length hdr-1) in
+  match words hdr with
+  | ["part";name;"on";code;s;a;k] when prefix "sites=" s && prefix "ancilla=" a && prefix "cokernel=" k ->
+      SPart{pname=identifier name;pcode=identifier code;psites=nat (drop 6 s);pancilla=nat (drop 8 a);
+            pcokernel=nat (drop 9 k);prows=List.map part_row rows}
+  | ["system";name;m;b] when prefix "measures=" m && prefix "bridges=" b ->
+      SSystem{sname=identifier name;smeasures=nat (drop 9 m);sbridges=nat (drop 8 b);srows=List.map system_row rows}
+  | _ -> bad ("unsupported part/system header `" ^ hdr ^ "`")
+
 let commuting = function
   | "proved" -> true | "required" -> false
   | _ -> bad "expected commuting=proved or commuting=required"
@@ -195,6 +277,31 @@ let leaf families templates active t =
     else
       Stmt(PrepState(s,prep_factor s
         (factor families (Qppm_ast.pkind_pretty (pstate_pauli s) ^ "[" ^ dest ^ "]"))))
+  end
+  else if List.length (split " = surgery " t)=2 then begin
+    (* `SYS W = surgery P0 & P1 .. on B0, B1 .. with ancilla[..) -> c[..) commuting=.. distinct=..` *)
+    let names,rest=pair " = surgery " t in
+    let sys,wname=match Machine_decl.words names with
+      | [s;w] -> identifier s,identifier w | _ -> bad "expected `SYSTEM NAME = surgery ...`" in
+    let prods,rest=pair " on " rest in
+    let blks,rest=pair " with " rest in
+    let anc,rest=pair " -> " rest in
+    let out,rest=pair " commuting=" rest in
+    let comm,dist=pair " distinct=" rest in
+    let products=List.map (target families) (split " & " prods) in
+    let blocks=List.map (fun b -> let f,(i,tail)=named_group b in
+      if tail<>"" then bad "a bound block is FAMILY[index]"; f,expr i) (split ", " blks) in
+    Stmt(Surgery{sys;wname;products;blocks;sanc=band "ancilla" anc;sout=band "c" out;
+      scommuting=commuting comm;sdistinct=commuting dist})
+  end else if prefix "extract surgery " t then begin
+    let name,rest=pair " rounds=" (drop 16 t) in
+    let rounds,rest=pair " using " rest in
+    let anc,syn=pair " -> " rest in
+    Stmt(ExtractSurgery(identifier name,expr rounds,band "ancilla" anc,band "syndrome" syn))
+  end else if List.length (split " = split " t)=2 && List.length (split " -> c[" t)=2 then begin
+    let prods,rest=pair " = split " t in
+    let name,out=pair " -> " rest in
+    Stmt(SplitSurgery(List.map (target families) (split " & " prods),identifier name,band "c" out))
   end
   else if List.length (split " = merge " t)=2 then begin
     if !active<>None then bad "a canonical merge is already active in this block";
@@ -401,6 +508,7 @@ let rec block families templates indentation lines =
 let parse text =
   let params=ref [] and witness=ref [] and codes=ref [] and gadgets=ref [] in
   let merged=ref [] in
+  let surgery=ref [] in
   let program=ref None and seen=Hashtbl.create 8 in
   let once key = if Hashtbl.mem seen key then bad ("duplicate " ^ key);
     Hashtbl.add seen key () in
@@ -423,6 +531,18 @@ let parse text =
           let rec take acc = function c::cs when c.P.ind>0 -> take(c::acc)cs
             | cs -> List.rev acc,cs in
           let rows,rest=take [] rest in
+          (* `part` / `system` blocks: a header at the section's indentation and its deeper rows *)
+          let rows=match rows with [] -> [] | r0::_ ->
+            let ind0=r0.P.ind in
+            let rec sep keep acc = function
+              | [] -> List.rev keep
+              | (c:P.line)::cs when c.P.ind=ind0 && (prefix "part " c.txt || prefix "system " c.txt) ->
+                  let body,more=let rec b acc = function (d:P.line)::ds when d.P.ind>ind0 -> b (d::acc) ds
+                    | ds -> List.rev acc,ds in b [] cs in
+                  surgery:=at c (fun () -> surgery_decl c.txt (List.map (fun (d:P.line) -> d.txt) body)) :: !surgery;
+                  sep keep acc more
+              | c::cs -> sep (c::keep) acc cs in
+            sep [] [] rows in
           let templates,rows=List.partition (fun c ->
             List.length(split " = canonical_product base=" c.P.txt)=2
             || List.length(split " = canonical_batch base=" c.P.txt)=2) rows in
@@ -511,7 +631,7 @@ let parse text =
   if !codes=[] then bad "missing code specification";
   let gs=List.rev !gadgets in
   let inferred=Qec_ast.totals_env gs body in
-  {params= !params;witness= !witness;codes= !codes;merged_decls= !merged;gadgets=gs;
+  {params= !params;witness= !witness;codes= !codes;fsurgery = List.rev !surgery; merged_decls= !merged;gadgets=gs;
    prog_formals=formals;prog_q=Some totals.t_qubits;prog_c=Some totals.t_bits;
    prog_anc=Some totals.t_anc;body;
    ftotals={totals with t_bits=Qec_ast.max_idx totals.t_bits inferred.t_bits}}

@@ -286,7 +286,7 @@ let () =
     log_x=[Code.uniform Code.PX [0]];log_z=[Code.uniform Code.PZ [0]]; phases = []} in
   List.iter (fun (name,width,expected) ->
     let band : Qec_ast.band = {lo=Lit 0;hi=Lit width} in
-    let q : Qec_ast.qec_file = {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+    let q : Qec_ast.qec_file = {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
       prog_formals=[FFam("Physical",Lit 0,"LogicData")];
       prog_q=Some (Lit 0);prog_c=Some (Lit 0);prog_anc=Some (Lit width);
       body=Qec_ast.Seq(Stmt (Alloc (APhys,band)),Stmt (PrepPlus band));

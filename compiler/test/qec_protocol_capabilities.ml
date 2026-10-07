@@ -38,7 +38,7 @@ let lower_refused label diagnostic code file =
       check (label ^ ": " ^ message) (contains message diagnostic)
 
 let empty code =
-  {params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+  {params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
    prog_formals=[FFam(code.Code.name,Lit 1,"LogicData")];
    prog_q=Some(Lit 1);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);body=Skip;
    ftotals={t_qubits=Lit 1;t_bits=Lit 0;t_anc=Lit 0}}

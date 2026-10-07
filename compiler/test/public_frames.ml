@@ -52,7 +52,7 @@ let export ?(nested=false) directory machine_path =
     Fun.protect ~finally:(fun () -> close_out channel) (fun () -> output_string channel text) in
   let original=Machine_decl.required_of_text (Artifact_io.read_file machine_path) in
   let code=Code.of_name "surface" 1 in
-  let source : Qec_ast.qec_file={params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+  let source : Qec_ast.qec_file={params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
     prog_formals=[];prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);body=Skip;
     ftotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 0}} in
   List.iter (fun (name,decoders,decode,runtime) ->

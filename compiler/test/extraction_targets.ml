@@ -8,7 +8,7 @@ let code : Code.block={name="YY";n=2;k=1;d=1;
 let band={lo=Lit 0;hi=Lit 1}
 let site={eblk={fam="LogicalAncilla";blk=Lit 0;log=Lit 0};eblocks=1;
   edst=band;eanc=Some band;eparents=None; ephase = None; erange = None}
-let input={params=[];witness=[];codes=[code];merged_decls=[];gadgets=[];
+let input={params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
   prog_formals=[FFam(code.Code.name,Lit 0,"LogicData");
     FFam(code.Code.name,Lit 1,"LogicalAncilla")];prog_q=Some(Lit 0);
   prog_c=Some(Lit 1);prog_anc=Some(Lit 1);

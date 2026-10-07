@@ -78,6 +78,45 @@ let magic_pretty = function MTState -> "|T>" | MCczState -> "|CCZ>" | MAutoCczSt
 
 (* ── Statements.  One line each, in the corpus's own spelling. ────────────── *)
 
+(* ---- high-rate surgery declarations and statements (Qec_ast.surgery_decl) ---- *)
+let surgery_letter = Qppm_ast.pkind_pretty
+let part_row_line = function
+  | PrInit (lo, hi) -> Printf.sprintf "init |0> a[%d,%d)" lo hi
+  | PrNew (neg, site, anc) ->
+      "new" ^ (if neg then " -" else "")
+      ^ (match site with Some (l, q) -> Printf.sprintf " %s[%d]" (surgery_letter l) q | None -> "")
+      ^ String.concat "" (List.map (Printf.sprintf " X[a.%d]") anc)
+  | PrDeform (i, k) -> Printf.sprintf "deform %d Z[a.%d]" i k
+  | PrGives (g, neg, ops, news, bases) ->
+      Printf.sprintf "gives[%d] %s%s = %s%s" g (if neg then "-" else "")
+        (String.concat "" (List.map (fun (l, i) -> Printf.sprintf "%s[%d]" (surgery_letter l) i) ops))
+        (String.concat " " (List.map (Printf.sprintf "new[%d]") news))
+        (if bases = [] then "" else " base " ^ String.concat " " (List.map string_of_int bases))
+  | PrBy (ops, bits) ->
+      Printf.sprintf "by %s%s"
+        (String.concat "" (List.map (fun (l, i) -> Printf.sprintf "%s[%d]" (surgery_letter l) i) ops))
+        (String.concat "" (List.map (Printf.sprintf " a[%d]") bits))
+  | PrRead (lo, hi) -> Printf.sprintf "read Z a[%d,%d)" lo hi
+let system_row_line = function
+  | SrSlot (lo, hi, part) ->
+      if hi = lo + 1 then Printf.sprintf "slot %d %s" lo part else Printf.sprintf "slot %d..%d %s" lo hi part
+  | SrProduct (j, l) ->
+      Printf.sprintf "product[%d]%s" j (String.concat "" (List.map (fun (s, g) -> Printf.sprintf " %d.gives[%d]" s g) l))
+  | SrBridge (b, l) ->
+      Printf.sprintf "bridge[%d]%s" b (String.concat "" (List.map (fun (s, i) -> Printf.sprintf " %d.new[%d]" s i) l))
+  | SrBy (ops, bits) ->
+      Printf.sprintf "by %s%s"
+        (String.concat "" (List.map (fun (s, l, i) -> Printf.sprintf "%s[%d.%d]" (surgery_letter l) s i) ops))
+        (String.concat "" (List.map (function SbAnc (s, k) -> Printf.sprintf " %d.a[%d]" s k
+                                             | SbBridge b -> Printf.sprintf " bridge[%d]" b) bits))
+let surgery_decl_lines = function
+  | SPart p ->
+      Printf.sprintf "  part %s on %s sites=%d ancilla=%d cokernel=%d:" p.pname p.pcode p.psites p.pancilla p.pcokernel
+      :: List.map (fun r -> "    " ^ part_row_line r) p.prows
+  | SSystem s ->
+      Printf.sprintf "  system %s measures=%d bridges=%d:" s.sname s.smeasures s.sbridges
+      :: List.map (fun r -> "    " ^ system_row_line r) s.srows
+
 let stmt_lines (fam : string) (s : stmt) : string list =
   match s with
   | Alloc (r, b) -> [ "alloc " ^ Qec_ast.areg_pretty r ^ fmt_band b ]
@@ -113,6 +152,16 @@ let stmt_lines (fam : string) (s : stmt) : string list =
           (pp (fold_pr r))
           (match st.eanc with None -> "" | Some b -> " using ancilla" ^ fmt_band b)
           (fmt_band st.edst) ]
+  | Surgery x ->
+      [ Printf.sprintf "%s %s = surgery %s on %s with ancilla%s -> c%s commuting=%s distinct=%s" x.sys x.wname
+          (String.concat " & " (List.map (fmt_target fam) x.products))
+          (String.concat ", " (List.map (fun (f, i) -> f ^ "[" ^ pp (fold_pr i) ^ "]") x.blocks))
+          (fmt_band x.sanc) (fmt_band x.sout)
+          (if x.scommuting then "proved" else "required") (if x.sdistinct then "proved" else "required") ]
+  | ExtractSurgery (n, r, a, s) ->
+      [ Printf.sprintf "extract surgery %s rounds=%s using ancilla%s -> syndrome%s" n (pp (fold_pr r)) (fmt_band a) (fmt_band s) ]
+  | SplitSurgery (ps, n, b) ->
+      [ Printf.sprintf "%s = split %s -> c%s" (String.concat " & " (List.map (fmt_target fam) ps)) n (fmt_band b) ]
   | Split None -> [ "split" ]
   | Split (Some st) -> [ Printf.sprintf "%s = split %s" (fmt_target fam st.yields) st.sblk ]
   | Release -> [ "syscall release" ]
@@ -213,6 +262,7 @@ let render (f : qec_file) : string =
         "  %s = canonical_product base=%s factors=%d requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"
         nm base factors))
     f.merged_decls;
+  List.iter (fun d -> List.iter add (surgery_decl_lines d)) f.fsurgery;
   let fam = match f.prog_formals with FFam (x, _, _) :: _ -> x | _ -> "LogicData" in
   List.iter
     (fun (g : gadget) ->
