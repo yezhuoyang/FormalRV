@@ -56,6 +56,14 @@ omission is the paper's gap, a modelling choice of ours is ours.
 >   `RESOURCE_VALIDATED` with every figure identical to the earlier admitted run (the exposure test: the two
 >   fixed forms do not touch GE2021). **What remains open for the admission:** the third form, which has no
 >   fix yet, and this audit's independent attack on the installed fix.
+> - **That attack (2026-10-07) found the fix incomplete, and two more defects.** The fix holds in its own
+>   scope (0 wrong admissions there in 3,000 random cases, against 156 before it). But (A) a record read
+>   that the trip's own write covers is never compared with other trips' writes and decodes (a sliding-window
+>   decode in a pipelined loop validates where its written-out form is refused), and (B) the arms of a
+>   `case` statement have their times counted twice, so a record read or a qubit use inside an arm lands late;
+>   B admits a real double use of a qubit (`QUBIT_BUSY` written out). All three papers contain `case`
+>   statements of the affected shape; whether their walks take that path is not verified. **GE2021's VM
+>   admission is provisional on A, B and the open third form.**
 > - **The installed 16.30 d listing is VM-admitted (2026-10-05).** The VM's own runtime upper bound is
 >   1,408,696,391,683,647 ns, equal to the compiler's figure to the nanosecond. The VM's peaks, with the
 >   background maintenance of the 9,493 data blocks included: 16,096,437 of 22,325,184 qubits (72.1%),
