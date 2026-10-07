@@ -73,10 +73,13 @@ let guard_name = "?g"
 let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
     ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option)
     (ops : (op * (string * int) list) list) : sim =
-  let keys = ref [] in
-  let note k = if not (List.mem k !keys) then keys := !keys @ [ k ] in
+  (* the keys in first-use order; a table for membership (a list scan per operand was
+     quadratic in the fragment's size) *)
+  let keys = ref [] and seen = Hashtbl.create 1024 in
+  let note k = if not (Hashtbl.mem seen k) then (Hashtbl.replace seen k (); keys := k :: !keys) in
   List.iter (fun q -> note (key [] q)) plus;
   List.iter (fun (o, env) -> List.iter (fun q -> note (key env q)) (op_qubits o)) ops;
+  let keys = ref (List.rev !keys) in
   let data = List.filter is_data !keys and fresh = List.filter (fun k -> not (is_data k)) !keys in
   let nd = List.length data in
   let t = T.create (List.length fresh + 2 * nd) in
