@@ -217,7 +217,7 @@ For this two-rotation example:
 
 ```math
 \begin{aligned}
-\left\|\operatorname{Tr}_{\mathrm{anc}}(\widetilde\rho_{\mathrm{out}})
+\left\|\mathrm{Tr}_{\mathrm{anc}}(\widetilde\rho_{\mathrm{out}})
        -\frac{(|0\rangle+e^{-i\pi/4}|1\rangle)
                (\langle0|+e^{i\pi/4}\langle1|)}{2}\right\|_1
 &\le E,
