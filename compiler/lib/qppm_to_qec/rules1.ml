@@ -1396,6 +1396,9 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
             let hidden = hidden count in
             if hidden then None
             else
+              (* THE PRINTED SHAPE IS LOAD-BEARING: PLO = L/D and PHI = L/D + S/D + 2, the same
+                 numerator L and divisor D.  The staged compiler's P2 proves coverage from it
+                 (numerators under the common divisor); change it only together with P2. *)
               let start = fold (Div (low, d)) in
               Some ((tf.lfam, { lo = start; hi = fold (Add (start, count)) }), count)
       | _ -> None in
