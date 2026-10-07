@@ -1727,16 +1727,27 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
               if wx = None && wy = None then begin
                 if conflict ~member_a:(member i) ~member_b:(member j) (Lazy.force base_acc.(i)) (Lazy.force sh.(j))
                 then m := x.p_end - y.p_t
-              end else
-                List.iteri (fun p (a : access) -> List.iteri (fun q (b : access) ->
-                  if a.space = b.space && (a.write || b.write) && Sysc_lin.may_overlap a.sp b.sp
-                     && not (member i p && member j q) then begin
-                    let xe = match wx with
-                      | Some w when p < Array.length w -> x.p_t + snd w.(p) | _ -> x.p_end in
-                    let ys = match wy with
-                      | Some w when q < Array.length w -> y.p_t + fst w.(q) | _ -> y.p_t in
-                    if xe - ys > !m then m := xe - ys
-                  end) (Lazy.force sh.(j))) (Lazy.force base_acc.(i))
+              end else begin
+                (* windowed accesses: the pair's own window bounds first (cheap), the overlap
+                   prover only for a pair that could raise m, and stop once m reaches the most
+                   this pair of items can give, x's end less y's start (F62: a fan helper's
+                   thousands of accesses, every pair through the prover, 1,450 s per loop) *)
+                let cap = x.p_end - y.p_t in
+                let exception Capped in
+                (try
+                  List.iteri (fun p (a : access) -> List.iteri (fun q (b : access) ->
+                    if a.space = b.space && (a.write || b.write) then begin
+                      let xe = match wx with
+                        | Some w when p < Array.length w -> x.p_t + snd w.(p) | _ -> x.p_end in
+                      let ys = match wy with
+                        | Some w when q < Array.length w -> y.p_t + fst w.(q) | _ -> y.p_t in
+                      if xe - ys > !m && not (member i p && member j q) && Sysc_lin.may_overlap a.sp b.sp then begin
+                        m := xe - ys;
+                        if !m >= cap then raise Capped
+                      end
+                    end) (Lazy.force sh.(j))) (Lazy.force base_acc.(i))
+                with Capped -> ())
+              end
             end) pairs;
           Hashtbl.replace memo d !m; !m in
     let ceil_div a b = (a + b - 1) / b in
@@ -1762,7 +1773,17 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
       let reach = ceil_div span p in
       let p' = List.fold_left (fun p d -> max p (ceil_div (need d) d)) p (List.init (max 0 (reach - 1)) (fun i -> i + 1)) in
       if p' = p then p else settle p' in
+    let t_loop = Unix.gettimeofday () in
     let p = settle (max floor_p (if all_free then 1 else need 1)) in
+    (* SYSC_PROFILE: a loop whose pitch search took over 10 s: its distances and suspect pairs *)
+    (let dt = Unix.gettimeofday () -. t_loop in
+     if dt > 10.0 && Sys.getenv_opt "SYSC_PROFILE" = Some "1" then begin
+       let sus = if Lazy.is_val suspect then
+           Array.fold_left (fun a r -> Array.fold_left (fun a b -> if b then a + 1 else a) a r) 0 (Lazy.force suspect) else -1 in
+       Printf.eprintf "[sysc]     pipeline %s: %d items, span %d, pitch %d, %d distances examined, %d suspect pairs, %.1f s
+%!"
+         v n span p (Hashtbl.length memo) sus dt
+     end);
     let cap = capacity_of ctx.m in
     (* The VM admits a loop whose trips overlap by charging each of the ceil(S/P)
        overlapping trips its whole peak (services, private qubits) over the whole trip,
