@@ -4,5 +4,5 @@ spec factory:
   resource { output_qubits: 5278 total, workspace_qubits: 257 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
 
 spec factory_ccz:
-  resource { output_qubits: 15834 total, workspace_qubits: 257 total, latency: 1000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  resource { output_qubits: 15834 total, workspace_qubits: 46 total, latency: 240000000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
 

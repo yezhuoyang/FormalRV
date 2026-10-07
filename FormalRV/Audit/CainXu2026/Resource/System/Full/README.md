@@ -44,3 +44,21 @@ plus `adaptive-pitch,independent-trips`, background maintenance, `--point CainXu
 | `CainXu2026.sysspec` | loose admission contracts for every gadget and the program; not claims |
 | `CainXu2026.paper_point.inputs` | the Lean-proved RSA-2048 point (`Semantic/Validation/PaperPointRequires.lean`, evaluated) |
 | `final_compile_run*`, `staged_compile_*`, `replay_*` | logs of every full compile and replay, kept as evidence |
+
+## Factory contracts (2026-10-07, owner decision: "as consistent as possible with the paper")
+
+`spec factory_ccz` follows the paper's time-efficient architecture (P = 1,160), re-derived here from its inputs:
+
+| Field | Value | Source |
+|---|---|---|
+| `factories` (machine) | 1,160 | P states distilled and consumed at once (`main.tex:753, 780`) |
+| `latency` | 240,000,000 ns | one batch = 8 x 15 x n_batch = 240 code cycles at n_batch = 2 (`:763, :780`), 1 ms per cycle (`:177, :226`) |
+| `workspace_qubits` | 46 per state | five factory blocks of P logical qubits at rate 30 % (`:774, :776`), N = n + floor((n - k)/2) = 5,220 each (`:270`), plus P / n_batch = 580 cultivation patches of 73 qubits (`:614, :626, :776`): 68,440 qubits = 59.0 per state; the three output blocks (13.5 per state) excluded because the output is charged separately below |
+| `output_qubits` | 15,834 (OURS) | three LP24 blocks: our `.qec` layout puts the CCZ output in LP24 blocks; the paper keeps it in factory-code blocks (13.5 per state) and teleports it with one ZZ layer (`:763`). An overcharge of ours until R1 lays the output in a factory-code family |
+
+Labels: with 1,160 independently started slots the VM may stagger production and overlap it with consumption; the
+paper produces a new batch only when the previous one is consumed (`:770`), so this model favours the paper slightly.
+The T-state `spec factory` (IQFT rotation synthesis) has no counterpart in the paper, which charges Toffolis only
+(`:194, :211`): it stays, labelled OURS. Gates, decoders and bandwidths of both factory specs are not stated by the
+paper (OURS). Listings up to M6 used the earlier contract (latency 1,000 ns, workspace 257); M6's machine and
+system spec are kept in `../Milestones/M6_s2_sccx_all/`.
