@@ -29,7 +29,7 @@ let () =
   refuse "unknown operand" bad;
   refuse "hidden loop operand" {bad with body=ForRange("i",Lit 0,Lit 0,bad.body)};
   refuse "hidden guard operand" {bad with body=Guard([],bad.body)};
-  let unused={grequires=[];gname="unused";gformals=[];gtotals=totals;gbody=bad.body} in
+  let unused={grequires=[]; gmagic_in = [];gname="unused";gformals=[];gtotals=totals;gbody=bad.body} in
   refuse "unused gadget operand" {(source "LogicData") with gadgets=[unused]};
   let band={lo=Lit 0;hi=Lit 1} and f=factor "Typo" in
   let extraction={eblk={fam="LogicData";blk=Lit 0;log=Lit 0};eblocks=1;

@@ -386,7 +386,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
                     Call_summary.declaration ~code:code.Code.name ~data_blocks:prog_blocks
                       ~logical_blocks:lanc_blocks l.summary
                 ; gbody = l.body
-                ; grequires = []
+                ; grequires = []; gmagic_in = []
                 ; gtotals =
                     { t_qubits = prog_blocks;
                       t_bits = Qec_ast.max_idx (Call_summary.widths l.summary).syndrome

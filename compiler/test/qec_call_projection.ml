@@ -13,7 +13,7 @@ let spec =
 let family = Qec_ast.FFam(Code.five_qubit.Code.name,Lit 1,"LogicData")
 let source formals actuals : Qec_ast.qec_file =
   let gadget : Qec_ast.gadget =
-    {grequires=[];gname="reserve";gformals=formals;
+    {grequires=[]; gmagic_in = [];gname="reserve";gformals=formals;
      gbody=Qec_ast.Stmt(Qec_ast.Alloc(Qec_ast.APhys,{lo=Lit 0;hi=Var "n"}));
      gtotals={t_bits=Lit 0;t_anc=Var "n";t_qubits=Lit 0}} in
   {params=[];witness=[];codes=[Code.five_qubit];merged_decls=[];gadgets=[gadget];

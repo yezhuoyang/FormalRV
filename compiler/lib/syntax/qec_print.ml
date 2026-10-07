@@ -223,10 +223,12 @@ let render (f : qec_file) : string =
          different language and is what the reader silently swallowed into the formal
          list. *)
       add
-        (Printf.sprintf "gadget %s[LogicData: %s, c: %s, ancilla: %s](%s):" g.gname
+        (Printf.sprintf "gadget %s[LogicData: %s, c: %s, ancilla: %s](%s)%s:" g.gname
            (pp (fold_pr g.gtotals.t_qubits)) (pp (fold_pr g.gtotals.t_bits))
            (pp (fold_pr g.gtotals.t_anc))
-           (String.concat ", " (List.map formal_pretty g.gformals)));
+           (String.concat ", " (List.map formal_pretty g.gformals))
+           (String.concat "" (List.map (fun (k, b) ->
+              " magic_in " ^ magic_pretty k ^ " -> LogicalAncilla" ^ fmt_band b) g.gmagic_in)));
       if g.grequires <> [] then add ("  requires " ^ Requires.to_string g.grequires);
       List.iter add (prog_lines fam 1 g.gbody))
     f.gadgets;

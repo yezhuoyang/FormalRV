@@ -1284,3 +1284,8 @@
  (name extract_over_roundtrip)
  (modules extract_over_roundtrip)
  (libraries formalrv_compile))
+
+(test
+ (name magic_in_admission)
+ (modules magic_in_admission)
+ (libraries formalrv_compile))

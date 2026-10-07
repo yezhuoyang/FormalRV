@@ -52,7 +52,7 @@ let () =
     "codes:\n";
     replace "program[" "gadget orphan[" text;
     text ^ "resource { extracts: 0 }\n"];
-  let g={grequires=[];gname="round";gformals=input.prog_formals;gbody=input.body;gtotals=input.ftotals} in
+  let g={grequires=[]; gmagic_in = [];gname="round";gformals=input.prog_formals;gbody=input.body;gtotals=input.ftotals} in
   let composite={input with params=["n"];witness=["n",2];gadgets=[g];
     body=ForRange("i",Lit 0,Var "n",Call("round",[Var "Q"]))} in
   let parsed=Qec_text_input.parse(Qec_print.render composite) in

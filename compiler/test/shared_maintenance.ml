@@ -75,7 +75,7 @@ let () =
     List.map fold args=[Lit 20;Lit 24;Lit 24] | _ -> false);
   List.iter (fun name ->
     let input=source 1 in
-    let gadget : Qec_ast.gadget={grequires=[];gname=name;gformals=[];gbody=Qec_ast.Skip;
+    let gadget : Qec_ast.gadget={grequires=[]; gmagic_in = [];gname=name;gformals=[];gbody=Qec_ast.Skip;
       gtotals={t_qubits=Lit 0;t_bits=Lit 0;t_anc=Lit 0}} in
     let fields=Machine_decl.required_of_text(machine 64) in
     match Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields code

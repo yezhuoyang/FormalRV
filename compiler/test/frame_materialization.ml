@@ -7,7 +7,7 @@ let source () : Qec_ast.qec_file =
   let factor : Qec_ast.lfactor =
     {lfam="LogicData";patch=Var "p";logical=Lit 0;lkind=Qppm_ast.X;bound_depth=0; lsel = None} in
   let pulse : Qec_ast.gadget =
-    {grequires=[];gname="pulse";gformals=[FIdx "p";FIdx "k";family];
+    {grequires=[]; gmagic_in = [];gname="pulse";gformals=[FIdx "p";FIdx "k";family];
      gbody=ForRange("j",Lit 0,Var "k",Stmt(Frame [factor]));
      gtotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 3}} in
   {params=["n"];witness=["n",3];codes=[code];merged_decls=[];gadgets=[pulse];

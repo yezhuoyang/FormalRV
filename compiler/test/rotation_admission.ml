@@ -62,7 +62,7 @@ let () =
         match system nested with
         | _ -> failwith("R2 accepted "^name^" in "^context)
         | exception Rules2.Refuse2 _ -> ()) contexts;
-      let gadget={Qec_ast.grequires=[];gname="badRotation";gformals=[];
+      let gadget={Qec_ast.grequires=[]; gmagic_in = [];gname="badRotation";gformals=[];
         gbody=input.Qec_ast.body;gtotals=input.Qec_ast.ftotals} in
       let nested={input with Qec_ast.body=Qec_ast.Skip;gadgets=[gadget]} in
       (match Qec_rotation_resources.validate ~code nested with

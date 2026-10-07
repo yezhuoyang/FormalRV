@@ -21,7 +21,7 @@ let source varying : Qec_ast.qec_file =
   let positive = Sub (Lit 1, Sub (Lit 1, Var "depth")) in
   let width = if varying then Add (Var "depth",Lit 1) else Lit 1 in
   let gadget : Qec_ast.gadget =
-    {grequires=[];gname="tree";gformals=[Qec_ast.FIdx "depth"];
+    {grequires=[]; gmagic_in = [];gname="tree";gformals=[Qec_ast.FIdx "depth"];
      gtotals=zero;
      gbody=Qec_ast.Seq (alloc width,
        Qec_ast.ForRange ("recur",Lit 0,positive,

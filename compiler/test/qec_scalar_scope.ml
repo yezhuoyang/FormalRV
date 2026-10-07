@@ -7,7 +7,7 @@ let zero={lo=Lit 0;hi=Lit 1}
 let factor={lfam="LogicData";patch=Lit 0;logical=Lit 0;lkind=Qppm_ast.Z;bound_depth=0; lsel = None}
 let family n=FFam(Code.five_qubit.Code.name,n,"LogicData")
 let totals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 3}
-let callee={grequires=[];gname="touchSized";gformals=[family (Var "n");FIdx "n"];
+let callee={grequires=[]; gmagic_in = [];gname="touchSized";gformals=[family (Var "n");FIdx "n"];
   gbody=Stmt(Frame[{factor with patch=Sub(Var "n",Lit 1)}]);gtotals=totals}
 let source={params=["k"];witness=["k",3];codes=[Code.five_qubit];merged_decls=[];
   gadgets=[callee];prog_formals=[family (Var "k")];prog_q=Some(Var "k");

@@ -468,6 +468,28 @@ let parse text =
             else let s=drop 7 l.txt in match String.index_opt s '[' with
               | Some i -> identifier(trim(String.sub s 0 i)),drop i s
               | None -> bad "gadget requires declared bounds" in
+          (* `gadget NAME[..](..) magic_in |K> -> LogicalAncilla[lo,hi) ...:` (Qec_ast.gadget.gmagic_in) *)
+          let sigtext,gmagic_in=
+            if is_program then sigtext,[] else
+            (* a plain split: the half-open band `[lo,hi)` does not balance as brackets *)
+            let rec plain s =
+              let w=" magic_in " in let k=String.length w and n=String.length s in
+              let rec find i = if i+k>n then None else if String.sub s i k=w then Some i else find (i+1) in
+              match find 0 with None -> [trim s]
+              | Some i -> trim (String.sub s 0 i) :: plain (String.sub s (i+k) (n-i-k)) in
+            match plain sigtext with
+            | [s] -> s,[]
+            | s::clauses ->
+                let n=List.length clauses in
+                let clause i c =
+                  let c=trim c in
+                  let c=if i=n-1 then (if P.ends_with ":" c then String.sub c 0 (String.length c-1) else bad "declaration must end with `:`") else c in
+                  let kind,dst=pair " -> " c in
+                  let kind=match trim kind with "|T>" -> MTState | "|CCZ>" -> MCczState
+                    | "|AutoCCZ>" -> MAutoCczState | _ -> bad "unknown magic state species in `magic_in`" in
+                  kind,band "LogicalAncilla" (trim dst) in
+                s ^ ":",List.mapi clause clauses
+            | [] -> sigtext,[] in
           let totals,formals=signature sigtext in
           let templates=List.map (fun (n,b,k) -> n,(b,k)) !merged in
           (* A gadget's carried precondition (`requires …`, Requires): its first body line. *)
@@ -478,7 +500,7 @@ let parse text =
           let body,rest=match rest with c::_ when c.P.ind>0 -> block formals templates c.ind rest
             | _ -> bad "declaration has no body (write skip explicitly for an empty program)" in
           if is_program then program:=Some(totals,formals,body)
-          else gadgets:={gname=name;gformals=formals;gbody=body;gtotals=totals;grequires=requires}::!gadgets;
+          else gadgets:={gname=name;gformals=formals;gbody=body;gtotals=totals;grequires=requires;gmagic_in}::!gadgets;
           rest
         end else bad ("unsupported top-level QEC declaration `" ^ l.txt ^ "`")) in
       top remaining in

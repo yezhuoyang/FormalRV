@@ -221,7 +221,7 @@ let transform (f : qec_file) (taken : (string, unit) Hashtbl.t) (sh : shape) : p
   and n_last = "spacelikeLast_" ^ stem ^ suffix in
   List.iter (fun n -> Hashtbl.replace taken n ()) [ n_first; n_later; n_last ];
   let mk name body = { gname = name; gformals = box.gformals; gbody = body;
-                       gtotals = totals_env f.gadgets body; grequires = box.grequires } in
+                       gtotals = totals_env f.gadgets body; grequires = box.grequires; gmagic_in = box.gmagic_in } in
   let generated = [ mk n_first first.body; mk n_later later.body; mk n_last last_body ] in
   (* Every trip gets the full per-trip region of every base; record bases as above. *)
   let whole args = List.mapi (fun i a ->

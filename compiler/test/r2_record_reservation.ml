@@ -214,7 +214,7 @@ let () =
   let single={Qppm_ast.empty_file with prog_qubits=Some(Lit 1);
     prog_bits=Some(Lit 0);prog_body=Some(Qppm_ast.Meas(Lit 0,Lit 0))} in
   let input=(Rules1.compile code single).file in
-  let reader : Qec_ast.gadget={grequires=[];gname="futureRead";
+  let reader : Qec_ast.gadget={grequires=[]; gmagic_in = [];gname="futureRead";
     gformals=[Qec_ast.FFam(code.name,Lit 1,"LogicData")];
     gtotals={t_qubits=Lit 1;t_bits=Lit 3;t_anc=Lit 0};
     gbody=future_read} in
@@ -225,7 +225,7 @@ let () =
     (scratch output.body <> [] && List.for_all (fun i -> i <> 2) (scratch output.body));
   let formals=[Qec_ast.FIdx "limit";Qec_ast.FFam(code.name,Lit 1,"LogicData");
     Qec_ast.FIdx Qec_ast.rec_base_formal] in
-  let parametric={Qec_ast.grequires=[];gname="parameterRead";gformals=formals;
+  let parametric={Qec_ast.grequires=[]; gmagic_in = [];gname="parameterRead";gformals=formals;
     gtotals={reader.gtotals with t_bits=Add(Var "limit",Lit 1)};
     gbody=Qec_ast.Stmt(Qec_ast.CondFrame
       ([Qec_ast.SelBits(Qec_ast.CRec,{lo=Var "limit";hi=Add(Var "limit",Lit 1)},0)],

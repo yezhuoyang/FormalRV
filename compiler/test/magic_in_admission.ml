@@ -1,0 +1,90 @@
+(* `magic_in` header clauses (owner decision 2026-10-07, `prefetch-magic`): the reader and printer round-trip
+   them, and Qec_magic_in accepts the delivery shapes it documents and refuses the others. *)
+open Formalrv_compile
+
+let header = String.concat "\n" [
+  "params  i, n";
+  "witness i=0, n=2";
+  "";
+  "codes:";
+  "  Surface [[1,1,1]]:";
+  "    stab    X[0]";
+  "    logX[0] X[0]";
+  "    logZ[0] Z[0]";
+  "" ]
+
+let leaf ?(body = "  frame Z[LogicData[rv_database][0]]") ?(clause = " magic_in |CCZ> -> LogicalAncilla[0,3)") () =
+  Printf.sprintf "gadget leaf[LogicData: 1, c: 0, ancilla: 0](a, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3*n + 3] LogicalAncilla)%s:\n%s\n" clause body
+
+let call base = Printf.sprintf "leaf(0, 0, 0, %s, 0, 0, LogicData, LogicalAncilla)" base
+
+let program lines =
+  "program[LogicData: 1, c: 0, ancilla: 0] (Surface[1] LogicData, Surface[3*n + 3] LogicalAncilla):\n"
+  ^ String.concat "\n" (List.map (fun l -> "  " ^ l) lines) ^ "\n"
+
+let file ?(gadgets = [ leaf () ]) lines = header ^ "\n" ^ String.concat "\n" gadgets ^ "\n" ^ program lines
+
+let verdict text =
+  match Qec_text_input.parse text with
+  | exception Qec_text_input.Error m -> `Unreadable m
+  | f -> (match Qec_magic_in.validate f with Ok () -> `Ok | Error m -> `Refused m)
+
+let accepted = ref 0 and refused = ref 0
+let expect_ok name text =
+  match verdict text with
+  | `Ok -> incr accepted
+  | `Refused m -> Printf.printf "FAIL %s: refused: %s\n" name m; exit 1
+  | `Unreadable m -> Printf.printf "FAIL %s: unreadable: %s\n%s\n" name m text; exit 1
+let expect_refused name text =
+  match verdict text with
+  | `Refused m -> incr refused; Printf.printf "refused %s: %s\n" name m
+  | `Ok -> Printf.printf "FAIL %s: accepted\n" name; exit 1
+  | `Unreadable m -> Printf.printf "FAIL %s: unreadable: %s\n" name m; exit 1
+
+let () =
+  let straight = file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "0" ] in
+  (* round trip: the clause is printed back exactly as read *)
+  let f = Qec_text_input.parse straight in
+  let again = Qec_print.render f in
+  (match Qec_text_input.parse again with
+   | g when Qec_print.render g = again && (List.hd g.gadgets).gmagic_in <> [] -> ()
+   | _ -> print_endline "FAIL: magic_in does not round-trip"; exit 1);
+  if (List.hd f.gadgets).gmagic_in <> [ (Qec_ast.MCczState, { Qec_ast.lo = Gexpr.Lit 0; hi = Gexpr.Lit 3 }) ] then
+    (print_endline "FAIL: clause not parsed"; exit 1);
+  (* two clauses on one header *)
+  expect_ok "two clauses" (file ~gadgets:[ leaf ~clause:" magic_in |CCZ> -> LogicalAncilla[0,3) magic_in |T> -> LogicalAncilla[3,4)" () ]
+    [ "alloc LogicalAncilla[0,4)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; "1 magic |T> -> LogicalAncilla[3,4)"; call "0" ]);
+  expect_ok "straight line" straight;
+  expect_ok "no clause, no rule" (file ~gadgets:[ leaf ~clause:"" () ] [ call "0" ]);
+  expect_ok "passed on by a caller's own clause"
+    (file ~gadgets:[ leaf ();
+       "gadget wrap[LogicData: 1, c: 0, ancilla: 0](a, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3*n + 3] LogicalAncilla) magic_in |CCZ> -> LogicalAncilla[0,3):\n  "
+       ^ call "0" ^ "\n" ]
+       [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)";
+         "wrap(0, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)" ]);
+  expect_ok "loop double buffer"
+    (file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)";
+            "for 0 <= j < n:";
+            "  " ^ call "j*3";
+            "  alloc LogicalAncilla[j*3 + 3,j*3 + 3 + 3*(1 - (1 - (n - 1 - j))))";
+            "  (1 - (1 - (n - 1 - j))) magic |CCZ> -> LogicalAncilla[j*3 + 3,j*3 + 3 + 3*(1 - (1 - (n - 1 - j))))" ]);
+  expect_refused "no delivery" (file [ call "0" ]);
+  expect_refused "a LogicalAncilla statement between delivery and call"
+    (file [ "alloc LogicalAncilla[0,4)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; "prepare |Y+> -> LogicalAncilla[3,4)"; call "0" ]);
+  expect_refused "wrong kind" (file [ "alloc LogicalAncilla[0,3)"; "3 magic |T> -> LogicalAncilla[0,3)"; call "0" ]);
+  expect_refused "wrong band" (file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "3" ]);
+  expect_refused "one state, two calls"
+    (file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "0"; call "0" ]);
+  expect_refused "loop without the next-trip magic"
+    (file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; "for 0 <= j < n:"; "  " ^ call "j*3" ]);
+  expect_refused "loop without the prologue"
+    (file [ "for 0 <= j < n:"; "  " ^ call "j*3";
+            "  alloc LogicalAncilla[j*3 + 3,j*3 + 3 + 3*(1 - (1 - (n - 1 - j))))";
+            "  (1 - (1 - (n - 1 - j))) magic |CCZ> -> LogicalAncilla[j*3 + 3,j*3 + 3 + 3*(1 - (1 - (n - 1 - j))))" ]);
+  expect_refused "loop writing the wrong trip"
+    (file [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; "for 0 <= j < n:"; "  " ^ call "j*3";
+            "  alloc LogicalAncilla[j*3 + 6,j*3 + 9)"; "  1 magic |CCZ> -> LogicalAncilla[j*3 + 6,j*3 + 9)" ]);
+  expect_refused "callee allocates its own clause blocks"
+    (file ~gadgets:[ leaf ~body:"  alloc LogicalAncilla[0,1)\n  prepare |Y+> -> LogicalAncilla[0,1)" () ]
+       [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "0" ]);
+  Printf.printf "magic_in: round trip exact; %d shapes accepted, %d refusal controls refused\n" !accepted !refused

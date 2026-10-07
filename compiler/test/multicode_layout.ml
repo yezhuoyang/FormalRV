@@ -93,7 +93,7 @@ let () =
   let y_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
     ~contracts:(System_contracts.of_text spec_text) Code.steane y_qec) in
   rejected "generated helper names cannot be shadowed" (fun()->
-    let g={grequires=[];gname="surfaceRound__Steane";gformals=parsed.prog_formals;
+    let g={grequires=[]; gmagic_in = [];gname="surfaceRound__Steane";gformals=parsed.prog_formals;
       gbody=Skip;gtotals=parsed.ftotals} in
     ignore(Rules2.compile ~m:(Rules2.machine_of_kvs fields) Code.steane
       {parsed with gadgets=[g]}));

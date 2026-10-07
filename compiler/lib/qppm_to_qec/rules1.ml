@@ -1871,7 +1871,7 @@ let qec_gadgets_so_far (c : ctx) (lg : lenv) : Qec_ast.gadget list =
     ; gformals = Call_summary.declaration ~code:c.code.Code.name ~data_blocks:(Lit 1)
         ~logical_blocks:(Lit 1) l.lsummary
     ; gbody = l.lbody
-    ; gtotals = { t_qubits = Lit 1; t_bits = Lit 0; t_anc = Lit 0 }; grequires = [] }) lg
+    ; gtotals = { t_qubits = Lit 1; t_bits = Lit 0; t_anc = Lit 0 }; grequires = []; gmagic_in = [] }) lg
 
 let rec lower_in ?capture (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) :
     prog * drops * int =
@@ -2702,7 +2702,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
                     Call_summary.declaration ~code:code.Code.name ~data_blocks:prog_blocks
                       ~logical_blocks:lanc_blocks l.lsummary
                 ; gbody = l.lbody
-                ; grequires = []
+                ; grequires = []; gmagic_in = []
                 ; gtotals =
                     { t_qubits = prog_blocks;
                       t_bits = Qec_ast.max_idx (Call_summary.widths l.lsummary).syndrome

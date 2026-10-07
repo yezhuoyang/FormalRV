@@ -750,7 +750,7 @@ let report_pretty (r : report) : string =
 let negative_control () : string =
   let g : gadget =
     { gtotals = { t_bits = Lit 24; t_anc = Lit 0; t_qubits = Lit 1 }
-    ; grequires = []
+    ; grequires = []; gmagic_in = []
     ; gname = "g"
     ; gformals = [ FIdx "rv_ancbase"; FIdx "rv_synbase" ]
     ; gbody =

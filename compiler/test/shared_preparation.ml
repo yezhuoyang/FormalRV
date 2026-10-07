@@ -64,7 +64,7 @@ let () =
       (not (Rules2.file_has_extract input) && Rules2.file_needs_extraction input);
     let empty = {input with Qec_ast.body=Qec_ast.Skip} in
     check "no unused extraction for an empty program" (not (Rules2.file_needs_extraction empty));
-    let gadget : Qec_ast.gadget = {grequires=[];gname="prepareY";gformals=[];
+    let gadget : Qec_ast.gadget = {grequires=[]; gmagic_in = [];gname="prepareY";gformals=[];
       gtotals=input.ftotals;gbody=input.body} in
     check "preparation inside a source gadget is detected"
       (Rules2.file_needs_extraction {empty with gadgets=[gadget]});

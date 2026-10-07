@@ -533,7 +533,12 @@ type totals = { t_bits : idx; t_anc : idx; t_qubits : idx }
 
 type gadget =
   { gname : string; gformals : formal list; gbody : prog; gtotals : totals
-  ; grequires : Requires.t }   (* the `.qppm` spec's precondition, when carried (`requires`) *)
+  ; grequires : Requires.t     (* the `.qppm` spec's precondition, when carried (`requires`) *)
+    (* `magic_in |K> -> LogicalAncilla[lo,hi)` header clauses (owner decision 2026-10-07, the
+       `prefetch-magic` pass): on entry the gadget's own frame blocks [lo, hi) of LogicalAncilla
+       hold one delivered state of kind K, written by the caller (Qec_magic_in checks every call).
+       R1 never prints one; `[]` is the gadget as before. *)
+  ; gmagic_in : (magic_kind * band) list }
 
 type qec_file =
   { (* [!!!] THE PARAMETER NAMES, AND THEY WERE DROPPED AT THIS BOUNDARY.  A `.qppm`
