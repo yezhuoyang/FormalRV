@@ -2322,7 +2322,11 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
     let b = expand_prog e body in
     let b = seq b (flush_pending e) in
     let clauses = match Hashtbl.find_opt magic_inputs name with Some c -> c | None -> [] in
-    let b = if clauses = [] then b else rewrite_magic_in b in
+    (* the clause blocks' qubits become absolute, and their base address (passed to the round
+       helpers) the address formal *)
+    let b = if clauses = [] then b else
+      let subs = List.mapi (fun i _ -> (base_var (magic_in_group i), Var (magic_in_formal i))) clauses in
+      Sysc_ir.map_idx_prog (fun x -> fold (subst_idx subs x)) (rewrite_magic_in b) in
     List.iter (fun h -> if not (List.mem h !helpers) then helpers := !helpers @ [ h ]) e.helpers;
     { uname = name
     ; uformals = List.map rename_formal (Qec_call_arguments.scalar_names formals)

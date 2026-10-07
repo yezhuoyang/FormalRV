@@ -16,38 +16,9 @@ open Sysc_ir
 let unroll_limit = 8
 let unroll_body = 64
 
-(* Substitution of index variables in every expression of a program.  A loop binder
-   (or a parity family binder) shadows the substitution of its own name. *)
-let rec map_idx_prog (s : idx -> idx) (p : prog) : prog =
-  let q = function
-    | QD e -> QD (s e) | QG (g, e) -> QG (g, s e) | QA e -> QA (s e) | QP e -> QP (s e) in
-  let b = function
-    | BQ (k, lo, n) -> BQ (k, s lo, s n) | BI (g, lo, n) -> BI (g, s lo, s n)
-    | BS (r, i) -> BS (r, s i) | BA (k, lo, n) -> BA (k, s lo, s n) in
-  let op = function
-    | G1 (g, x) -> G1 (g, q x)
-    | G2 (g, x, y) -> G2 (g, q x, q y)
-    | Meas (bs, x, r) -> Meas (bs, q x, b r)
-    | Decode (r, bs) -> Decode (s r, List.map b bs)
-    | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
-    | Parity (v, n, mask, bs, d, bits) -> Parity (v, s n, s mask, List.map b bs, b d, s bits)
-    | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
-    | Rotate (neg, e, mg, r, bits, sites) ->
-        Rotate (neg, s e, s mg, s r, s bits, List.map (fun (x, a) -> (q x, a)) sites)
-    | (Req _ | Rel _) as o -> o
-    | Route qs -> Route (List.map q qs)
-    | ReqA (x, n, pt) -> ReqA (s x, s n, pt)
-    | RelA (x, n, pt) -> RelA (s x, s n, pt) in
-  match p with
-  | Skip -> Skip
-  | Op o -> Op (op o)
-  | Seq _ -> seq_all (List.rev (List.rev_map (map_idx_prog s) (items p)))
-  | For (v, lo, hi, body) -> For (v, s lo, s hi, map_idx_prog s body)
-  | Guard (bs, body) -> Guard (List.map b bs, map_idx_prog s body)
-  | Call (name, args) -> Call (name, List.map s args)
-  | Cases (sel, arms) -> Cases (s sel, List.map (fun (j, a) -> (j, map_idx_prog s a)) arms)
-  | Def (g, w, k) -> Def (g, s w, k)
-  | IDef (g, w, k) -> IDef (g, s w, k)
+(* Substitution of index variables in every expression of a program (`Sysc_ir`, shared with
+   P2).  A loop binder (or a parity family binder) shadows the substitution of its own name. *)
+let map_idx_prog = Sysc_ir.map_idx_prog
 
 (* Optimization `decide-presences` (design 4.6a): a presence `1 - (1 - e)` (the .qec's 0/1
    indicator, e.g. of block aliasing `a - b + (b - a)`) is 1 when the unit's carried

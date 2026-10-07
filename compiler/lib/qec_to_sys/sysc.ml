@@ -526,6 +526,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   Sysc_expand.parallel_decode := List.mem "parallel-decode" opts;
   Sysc_expand.cat_checks := List.mem "cat-checks" opts;
   Sysc_expand.fan_ladders := List.mem "fan-ladders" opts;
+  (* `factory-holds` is read by P2 (the request check), P6 and C6: set before all of them *)
+  Sysc_machine.factory_holds := List.mem "factory-holds" opts;
   Sysc_expand.fan_cap := min 256 machine.Sysc_machine.max_parallel_gates;
   Hashtbl.reset Sysc_expand.fan_widths;
   Hashtbl.reset Sysc_expand.independent_binders;
@@ -542,7 +544,6 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     Sysc_schedule.trip_clocks := List.mem "trip-clocks" opts;
     Sysc_schedule.dyadic_clocks := List.mem "dyadic-clocks" opts;
     Sysc_schedule.min_arms := List.mem "min-arms" opts;
-    Sysc_machine.factory_holds := List.mem "factory-holds" opts;
     Sysc_schedule.derive_decoders := List.mem "derive-decoders" opts || (derive && maintain);
     (* `derive-contracts`: the contract declares the round's routing, and it is charged *)
     Sysc_schedule.maintenance_routing := derive;
