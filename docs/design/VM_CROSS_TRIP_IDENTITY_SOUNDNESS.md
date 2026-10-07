@@ -177,3 +177,8 @@ See `out/RESULTS_G.txt`.
 - Gate by its author on the H+I source: corpus 591 x 4 configurations identical; suite 1,294 passed; record generators 6,000 runs with no violation; GE2021 one-call extracts identical.
 - Installed by the owner's decision before an independent review; formalrv-92's attack follows.
 - **Open:** R3, a call that writes and reads back a record bit that another statement rewrites in between. Witness: `compiler/_scratch/vm-differential-campaign-20261006/finding_R1/R3_call.sysprog`.
+
+## Addendum 2026-10-06 (night): per-instance footprint check installed
+
+- Under `--exact-footprints` only, a gadget's `qubits` contract is now compared with the summary's peak plus the largest union of borrowed sites over every point of the region (enumerated up to 4,096 points), instead of the summed site sizes, which double-counted a block whose position is symbolic. Without the flag nothing changes. Per gadget the report gives `qubits_check` (`per_instance` or `region_sum`) and `qubits_checks` counts. Design and tests by formalrv-92: `VM_PER_INSTANCE_FOOTPRINTS.md`.
+- Gate on the tree source with H, I and R (patched sha1 ba1b64d2…): corpus 591 x 4 configurations identical; suite 1,294 passed. formalrv-92's independent review accepted it twice (616 random and built cases, 0 contracts below the true largest instance validated).

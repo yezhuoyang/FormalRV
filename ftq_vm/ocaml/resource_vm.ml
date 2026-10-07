@@ -2531,6 +2531,10 @@ let report_contracts=ref false
 (* --exact-footprints: no footprint is taken from a symbolic region whose borrowed sites may coincide
    (see apply_contract); every reported footprint is then measured at the called instances. *)
 let exact_footprints=ref false
+(* Under --exact-footprints: the most points of a region that are enumerated to measure a footprint
+   per instance (FORMALRV_VM_FOOTPRINT_POINTS). A larger region keeps the region bound. *)
+let footprint_points = match Option.bind (Sys.getenv_opt "FORMALRV_VM_FOOTPRINT_POINTS") int_of_string_opt with
+  | Some n when n>0 -> n | _ -> 4096
 (* a machine input file was given (--machine) *)
 let machine_given=ref false
 (* The fields of a maintenance contract that the round body is measured against. Every other field
@@ -2576,7 +2580,9 @@ type contract_measure={mutable cinstances:int;
   (* footprints: [cfoot] over the checks at called instances (and, under --exact-footprints, over
      symbolic checks whose sites are pairwise disjoint over the region: exact at each instance);
      [cbound] over the other symbolic checks, a bound over their regions; [cmeasured] counts the former *)
-  mutable cbound:Z.t;mutable cmeasured:int;mutable cspan:Z.t;cpeaks:int array;mutable cwindow:(Z.t*Z.t) option}
+  mutable cbound:Z.t;mutable cmeasured:int;
+  (* under --exact-footprints: how many `qubits` checks of each kind (see apply_contract) *)
+  mutable cchecks:(string*int) list;mutable cspan:Z.t;cpeaks:int array;mutable cwindow:(Z.t*Z.t) option}
 let contract_measures : (string, contract_measure) Hashtbl.t = Hashtbl.create 64
 (* (spec, field) pairs some check read in this run. *)
 let spec_reads : (string * string, unit) Hashtbl.t = Hashtbl.create 256
@@ -3251,14 +3257,15 @@ let interpret source =
  let apply_contract ?(reuse=false) name line local bounds duration (s:summary) =
    last_contract_input:=Some (name,s,duration);
    if !explicit_round=Some name && List.exists (fun (x:site)->x.reg="data") s.ports.borrowed then explicit_round_called:=true;
-   let record footprint window =
+   let record ?(measured=true) ?(kind="") footprint window =
      let m=match Hashtbl.find_opt contract_measures name with
        | Some m -> m
-       | None -> let m={cinstances=0;csymbolic=0;cbound=Z.zero;cmeasured=0;cfoot=Z.zero;cspan=Z.zero;cpeaks=Array.make (Array.length s.services) 0;cwindow=None} in
+       | None -> let m={cinstances=0;csymbolic=0;cbound=Z.zero;cmeasured=0;cchecks=[];cfoot=Z.zero;cspan=Z.zero;cpeaks=Array.make (Array.length s.services) 0;cwindow=None} in
          Hashtbl.replace contract_measures name m; m in
      m.cinstances<-m.cinstances+1;
+     if kind<>"" then m.cchecks<-(kind,1+Option.value ~default:0 (List.assoc_opt kind m.cchecks))::List.remove_assoc kind m.cchecks;
      if !speculation>0 then m.csymbolic<-m.csymbolic+1;
-     if !speculation>0 && not !exact_footprints then m.cbound<-Z.max m.cbound footprint
+     if (!speculation>0 && not !exact_footprints) || not measured then m.cbound<-Z.max m.cbound footprint
      else (m.cfoot<-Z.max m.cfoot footprint; m.cmeasured<-m.cmeasured+1);
      m.cspan<-Z.max m.cspan duration;
      Array.iteri (fun i n->m.cpeaks.(i)<-max m.cpeaks.(i) n) s.services;
@@ -3293,6 +3300,50 @@ let interpret source =
            pairs rest in
        pairs (merge_sites line s.ports.borrowed));
      let footprint=if !validate_resources then Z.add (Z.of_int s.peak) (site_count line s.ports.borrowed) else Z.of_int s.peak in
+     (* [footprint] is a bound over the region this summary covers: the private peak (its largest
+        value over the region) plus the SUM of the borrowed sites' sizes. Where the sites are
+        symbolic (a loop index, an abstracted argument), sites that coincide at an instance are
+        counted apart, so the sum can exceed every instance's footprint. The contract's `qubits`
+        speaks of one called instance. Under --exact-footprints, outside the walks a caller may
+        answer with another walk, the check and the report use the largest footprint of an
+        instance: each point of the symbols the borrowed sites depend on is enumerated (a
+        superset of the instances called: the symbols' ranges), the sites are placed there, and
+        the qubits of their union are counted; the result is the region's peak plus the largest
+        such count. It is at least the footprint of every instance and at most the region bound.
+        [measured]: [footprint] is such a per-instance figure (also when no site is symbolic).
+        Not available (a symbol without a finite range, more than [footprint_points] points, a
+        site the table cannot place): the region bound stays, and the report says so. *)
+     let symbolic_sites=List.exists (fun (x:site)->x.base.terms<>[]) s.ports.borrowed in
+     let exception Region_sum of string in
+     let footprint,measured,kind=
+       if not !exact_footprints then footprint,true,""
+       else if not symbolic_sites || not !validate_resources then footprint,true,"concrete"
+       (* a parametric or whole-range walk that passed the test above: its sites are pairwise
+          disjoint at every point, so their sum is every instance's footprint *)
+       else if !speculation>0 then footprint,true,"disjoint_sites" else
+       (try
+         let symbols=List.sort_uniq compare (List.concat_map (fun (x:site)->List.map fst x.base.terms) s.ports.borrowed) in
+         let ranges=List.map (fun v->
+           let lo,hi=(try interval line bounds {c=Z.zero;terms=[v,Z.one]} with Error _ | Not_found -> raise (Region_sum "symbol_without_range")) in
+           if Z.gt lo hi then raise (Region_sum "symbol_without_range"); v,lo,hi) symbols in
+         let points=List.fold_left (fun n (_,lo,hi)->
+           let n=Z.mul n (Z.succ (Z.sub hi lo)) in if Z.gt n (Z.of_int footprint_points) then raise (Region_sum "above_point_limit"); n) Z.one ranges in
+         ignore points;
+         let best=ref Z.zero in
+         let rec walk_points env=function
+           | [] ->
+             let placed=List.map (fun (x:site)->
+               {x with base={c=List.fold_left (fun c (v,k)->Z.add c (Z.mul k (List.assoc v env))) x.base.c x.base.terms;terms=[]};top=None})
+               s.ports.borrowed in
+             best:=Z.max !best (site_count line (merge_sites line placed))
+           | (v,lo,hi)::rest ->
+             let x=ref lo in
+             while Z.leq !x hi do walk_points ((v,!x)::env) rest; x:=Z.succ !x done in
+         walk_points [] ranges;
+         Z.add (Z.of_int s.peak) !best,true,"enumerated"
+       with
+       | Region_sum why -> footprint,false,why
+       | Error _ | Split_loop _ | Not_found -> footprint,false,"site_not_placed") in
      (match List.assoc_opt "qubits" spec with
       | Some _->let limit=spec_value line local bounds spec "qubits" in
         if Z.gt footprint (Z.of_int limit) then contract_refusal line "GADGET_BUDGET" name "qubits" footprint limit
@@ -3343,7 +3394,7 @@ let interpret source =
               (* only when collecting: the caller is charged over both *)
               Some (Z.min lo m0,Z.max hi m1)
             | _ -> Some (lo,hi)) in
-       record footprint measured_window;
+       record ~measured ~kind footprint measured_window;
        (* Measurement mode keeps each gadget's actual demand instead of its
           contract, so tight contracts can be derived bottom-up. *)
        if Sys.getenv_opt "FORMALRV_VM_ACTUAL_SERVICES"=Some "1" then s else
@@ -3363,7 +3414,7 @@ let interpret source =
        | None -> {s with services=profile;busy=Some (Z.zero,duration)}
        (* Held over the declared window, within the span of this instance. *)
        | Some (lo,hi) -> {s with services=profile;busy=Some (lo,Z.min hi duration)})
-     else (record footprint measured_window; s) in
+     else (record ~measured ~kind footprint measured_window; s) in
  let templates : (string,template) Hashtbl.t = Hashtbl.create 16 in
  let translate_template line bounds g args =
    match offset_shape g g.span_text, Hashtbl.find_opt templates g.name with
@@ -5337,7 +5388,14 @@ let verdict_extras : (string * string) list ref = ref []
 let provenance_fields : (string * string) list ref = ref []
 let contracts_json () = obj (List.map (fun (name,m)->name,obj (["instances",json_int m.cinstances;"symbolic_instances",json_int m.csymbolic;
     "qubits",(if m.cmeasured>0 then Z.to_string m.cfoot else "null");
-    "qubits_region_bound",(if m.cmeasured<m.cinstances then Z.to_string m.cbound else "null");
+    "qubits_region_bound",(if m.cmeasured<m.cinstances then Z.to_string m.cbound else "null")]
+  @ (if not !exact_footprints then [] else
+      (* how the `qubits` contract was compared: with a per-instance footprint at every check, or
+         with the sum over a region at one check or more; and the checks of each kind *)
+      ["qubits_check",json_string (if List.exists (fun (k,_)->List.mem k ["above_point_limit";"symbol_without_range";"site_not_placed"]) m.cchecks
+         then "region_sum" else "per_instance");
+       "qubits_checks",obj (List.map (fun (k,n)->k,json_int n) (List.sort compare m.cchecks))])
+  @ [
     "runtime_ns",Z.to_string m.cspan]
   @ Array.to_list (Array.mapi (fun i n->service_fields.(i),json_int n) m.cpeaks)
   @ ["busy_window_ns",(match m.cwindow with Some (a,b) -> "["^Z.to_string a^","^Z.to_string b^"]" | None -> "null")]))
