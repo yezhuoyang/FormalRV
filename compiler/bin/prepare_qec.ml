@@ -145,6 +145,11 @@ let () = try
 %!" n;
     {lowered with Rules1.file=file} end in
   let lowered={lowered with Rules1.file=Spacelike_pass.apply lowered.Rules1.file} in
+  (* --opt prefetch-magic (Prefetch_magic): a gadget's leading magic request moves to its callers *)
+  let lowered=if not (Prefetch_magic.enabled ()) then lowered else begin
+    let file,dropped=Prefetch_magic.apply lowered.Rules1.file in
+    List.iter (fun (g,why) -> Printf.eprintf "prefetch-magic: `%s` left as it is: %s\n%!" g why) dropped;
+    {lowered with Rules1.file=file} end in
   if lowered.Rules1.refusals<>[] then
     failwith (String.concat "\n" (List.map (fun (name,reason) -> name ^ ": " ^ reason)
       lowered.refusals));

@@ -1268,6 +1268,11 @@
  (modules order_facts)
  (libraries formalrv_compile))
 
+(test
+ (name prefetch_magic)
+ (modules prefetch_magic)
+ (libraries formalrv_compile))
+
 ; flexlink's 2 GiB stack reserve for the executables below that recurse deeply on large listings. The flag
 ; is Windows-only (gcc on Linux and macOS rejects `-stack`); there, raise the limit with `ulimit -s`.
 (rule

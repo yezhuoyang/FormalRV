@@ -26,17 +26,38 @@ let ok = function Ok x -> x | Error m -> refuse "%s" m
    other invariants are the validators R2 applies to a mapped file. *)
 (* `magic_in` header clauses (prefetch-magic, owner decision 2026-10-07): every call of a gadget
    that receives a delivered magic state must deliver it, in one of the shapes the authoritative
-   check `Qec_magic_in.validate` (formalrv-54) accepts.  The staged lowering of a clause (the
-   callee's clause blocks are the caller's patches, live across the call) is not written yet, so
-   P1 refuses a file that declares one: fail closed rather than lower it as fresh blocks. *)
+   check `Qec_magic_in.validate` (formalrv-54) accepts.  P2 lowers a clause (Sysc_expand
+   `magic_inputs`) for the straight-line and passed-on shapes; a loop that delivers the next trip's
+   state (the double buffer) would need a group living across two trips, which the staged IR does
+   not have, so P1 refuses it here. *)
 let magic_inputs (f : Qec_ast.qec_file) : (unit, string) result =
   match Qec_magic_in.validate f with
   | Error _ as e -> e
   | Ok () ->
-      (match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gmagic_in <> []) f.Qec_ast.gadgets with
-       | Some g -> Error (Printf.sprintf
-           "gadget `%s` declares `magic_in`: the staged lowering of delivered magic inputs is not written yet" g.Qec_ast.gname)
-       | None -> Ok ())
+      let clauses g = List.exists (fun (h : Qec_ast.gadget) -> h.Qec_ast.gname = g && h.Qec_ast.gmagic_in <> [])
+          f.Qec_ast.gadgets in
+      (* a call of a gadget with clauses inside a loop, whose delivery is not in the same trip *)
+      let rec same_trip (delivered : bool) (p : Qec_ast.prog) : (bool, string) result =
+        match p with
+        | Qec_ast.Skip -> Ok delivered
+        | Qec_ast.Stmt (Qec_ast.Magic _) -> Ok true
+        | Qec_ast.Stmt _ -> Ok delivered
+        | Qec_ast.Seq (a, b) -> Result.bind (same_trip delivered a) (fun d -> same_trip d b)
+        | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) ->
+            Result.map (fun _ -> delivered) (same_trip false b)
+        | Qec_ast.Call (g, _) when clauses g && not delivered ->
+            Error (Printf.sprintf "a call of `%s` whose `magic_in` state is not delivered in the same block \
+              (the loop double buffer is not lowered by the staged compiler)" g)
+        | Qec_ast.Call _ -> Ok false in
+      let check name body = match same_trip false body with
+        | Ok _ -> Ok ()
+        | Error m -> Error (name ^ ": " ^ m) in
+      List.fold_left (fun acc (g : Qec_ast.gadget) ->
+        Result.bind acc (fun () ->
+          (* a gadget's own clauses are delivered at entry *)
+          match same_trip (g.Qec_ast.gmagic_in <> []) g.Qec_ast.gbody with
+          | Ok _ -> Ok () | Error m -> Error (g.Qec_ast.gname ^ ": " ^ m)))
+        (check "program" f.Qec_ast.body) f.Qec_ast.gadgets
 
 let admit_multi (f : Qec_ast.qec_file) : admitted =
   let v name g = Sysc_ir.timed_hook name (fun () -> ok (g ())) in

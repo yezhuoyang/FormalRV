@@ -2135,6 +2135,82 @@ let restore e s =
   e.anc <- s.s_anc; e.port <- s.s_port;
   if e.seam != s.s_seam then e.seam <- None
 
+(* `magic_in |K> -> LogicalAncilla[lo, hi)` (prefetch-magic, owner decision 2026-10-07; syntax and
+   admission by formalrv-54, `Qec_magic_in`): the callee's clause blocks hold a state its caller
+   delivered.  In the .qec they are the callee's own frame blocks; here every `alloc
+   LogicalAncilla` is a fresh group of its own unit, so the clause blocks are the CALLER's group:
+   - the callee gets one address formal per clause, `rv_magicin<i>`, appended to its formals; its
+     clause blocks are the absolute ancilla qubits QP(rv_magicin<i> + j*n + q) (the pseudo-group
+     `@rv_magicin<i>` while the body expands, rewritten at the end of the unit);
+   - a call appends, per clause, the address of the caller's group holding
+     LogicalAncilla[base + lo] (base = the call's `rv_logicalancillabase` argument), every block of
+     the band checked to lie contiguously in that group.  The address names the group's base
+     variable, so P4 keeps the caller's group live across the call and releases it after
+     (`Sysc_syscall.groups_used` reads call arguments). *)
+let magic_inputs : (string, (Qec_ast.magic_kind * Qec_ast.band) list) Hashtbl.t = Hashtbl.create 8
+let magic_in_formal (i : int) = "rv_magicin" ^ string_of_int i
+let magic_in_group (i : int) = "@" ^ magic_in_formal i
+let is_magic_in_group (g : string) = String.length g > 1 && g.[0] = '@'
+
+(* QG("@rv_magicin<i>", o) -> QP(rv_magicin<i> + o), everywhere in a unit body *)
+let rec rewrite_magic_in (p : prog) : prog =
+  let q = function
+    | QG (g, o) when is_magic_in_group g -> QP (fold (Add (Var (String.sub g 1 (String.length g - 1)), o)))
+    | x -> x in
+  let op = function
+    | G1 (g, x) -> G1 (g, q x)
+    | G2 (g, x, y) -> G2 (g, q x, q y)
+    | Meas (bs, x, r) -> Meas (bs, q x, r)
+    | Frame (bs, sites) -> Frame (bs, List.map (fun (x, a) -> (q x, a)) sites)
+    | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
+    | Rotate (neg, ex, mg, r, bits, sites) -> Rotate (neg, ex, mg, r, bits, List.map (fun (x, a) -> (q x, a)) sites)
+    | Route qs -> Route (List.map q qs)
+    | o -> o in
+  match p with
+  | Op o -> Op (op o)
+  | Seq _ -> seq_all (List.map rewrite_magic_in (items p))
+  | For (v, lo, hi, b) -> For (v, lo, hi, rewrite_magic_in b)
+  | Guard (bs, b) -> Guard (bs, rewrite_magic_in b)
+  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, b) -> (j, rewrite_magic_in b)) arms)
+  | Skip | Call _ | Def _ | IDef _ -> p
+
+(* the callee's clause blocks: ports of the pseudo-groups *)
+let enter_magic_inputs (e : env) (name : string) : unit =
+  match Hashtbl.find_opt magic_inputs name with
+  | None -> ()
+  | Some clauses ->
+      let n = n_of e in
+      List.iteri (fun i ((_ : Qec_ast.magic_kind), (b : Qec_ast.band)) ->
+        match fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo)) with
+        | Lit w -> for j = 0 to w - 1 do
+            e.port <- (key "LogicalAncilla" (fold (Add (b.Qec_ast.lo, Lit j))), (magic_in_group i, Lit (j * n))) :: e.port
+          done
+        | w -> refuse "%s: a `magic_in` band of symbolic width %s" name (pp w)) clauses
+
+(* the address arguments of a call of a gadget with clauses *)
+let magic_in_args (e : env) (name : string) (bindings : (string * idx) list) : idx list =
+  match Hashtbl.find_opt magic_inputs name with
+  | None -> []
+  | Some clauses ->
+      let base = match List.assoc_opt Qec_ast.lanc_base_formal bindings with
+        | Some b -> b
+        | None -> refuse "call `%s`: no `%s` argument for its `magic_in`" name Qec_ast.lanc_base_formal in
+      let n = n_of e in
+      List.mapi (fun i ((_ : Qec_ast.magic_kind), (b : Qec_ast.band)) ->
+        let w = match fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo)) with
+          | Lit w -> w
+          | w -> refuse "call `%s`: a `magic_in` band of symbolic width %s" name (pp w) in
+        let first = fold (Add (base, b.Qec_ast.lo)) in
+        let g, off = port_of e first in
+        for j = 1 to w - 1 do
+          let g', off' = port_of e (fold (Add (first, Lit j))) in
+          if g' <> g || not (Sysc_lin.equal off' (fold (Add (off, Lit (j * n))))) then
+            refuse "call `%s`: `magic_in` clause %d: LogicalAncilla[%s] does not continue LogicalAncilla[%s] in one group"
+              name i (pp (fold (Add (first, Lit j)))) (pp first)
+        done;
+        if is_magic_in_group g then fold (Add (Var (String.sub g 1 (String.length g - 1)), off))
+        else fold (Add (Var (base_var g), off))) clauses
+
 let expand_call (e : env) (name : string) (args : idx list) : prog =
   let formals = match List.assoc_opt name e.qec_gadgets with
     | Some f -> f | None -> refuse "call to undeclared gadget `%s`" name in
@@ -2143,7 +2219,7 @@ let expand_call (e : env) (name : string) (args : idx list) : prog =
   Call (name, List.map (fun (f, a) ->
     if f = Qec_ast.syn_base_formal then fold (Add (qframe e Syn, a))
     else if f = Qec_ast.rec_base_formal then fold (Add (qframe e Rec, a))
-    else a) bindings)
+    else a) bindings @ magic_in_args e name bindings)
 
 let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Qec_ast.Skip -> Skip
@@ -2205,6 +2281,9 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->
     if g.grequires <> [] then Hashtbl.replace unit_requires g.gname g.grequires) f.gadgets;
+  Hashtbl.reset magic_inputs;
+  List.iter (fun (g : Qec_ast.gadget) ->
+    if g.Qec_ast.gmagic_in <> [] then Hashtbl.replace magic_inputs g.gname g.Qec_ast.gmagic_in) f.gadgets;
   walk_requests := [];
   let qec_gadgets = List.map (fun (g : Qec_ast.gadget) -> (g.gname, g.gformals)) f.gadgets in
   let helpers = ref [] in
@@ -2220,11 +2299,15 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
             ; families
             ; family_counts = (if families = None then [] else List.filter_map (function
                 | Qec_ast.FFam (_, c, v) when v <> "LogicalAncilla" -> Some (v, c) | _ -> None) formals) } in
+    enter_magic_inputs e name;
     let b = expand_prog e body in
     let b = seq b (flush_pending e) in
+    let clauses = match Hashtbl.find_opt magic_inputs name with Some c -> c | None -> [] in
+    let b = if clauses = [] then b else rewrite_magic_in b in
     List.iter (fun h -> if not (List.mem h !helpers) then helpers := !helpers @ [ h ]) e.helpers;
     { uname = name
     ; uformals = List.map rename_formal (Qec_call_arguments.scalar_names formals)
+                 @ List.mapi (fun i _ -> magic_in_formal i) clauses
     ; ubody = b; uprogram = program } in
   let gadgets = List.map (fun (g : Qec_ast.gadget) ->
     if is_round_helper g.gname then refuse "gadget `%s` shadows a compiler round helper" g.gname;
