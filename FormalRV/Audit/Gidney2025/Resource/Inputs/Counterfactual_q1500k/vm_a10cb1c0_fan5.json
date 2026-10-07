@@ -1,0 +1,1 @@
+{"status":"ERROR","mode":"resource-only-upper-bound","source":"compiler/_scratch/g25-cold-sys-20261004/fan5/Gidney2025.sysprog","code":"CAPACITY_NOT_ADMITTED","message":"classical_data_bandwidth: reservation 939534 exceeds limit 922272","line":0,"cpu_seconds":764.984000}

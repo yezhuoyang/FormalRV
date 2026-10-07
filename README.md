@@ -255,7 +255,13 @@ To recompile:
 ### 6. Gidney2025
 
 - **Semantic results:** reproduced by step 1 (`FormalRV.Targets.Gidney2025`).
-- **Resource figure (63.1 d, 1,329,658 qubits, provisional):** the counterfactual run in
+- **Resource figure (57.2 d, 1,324,152 qubits, provisional):** the cold, fused listing on the paper
+  machine with `qubits` raised to 1,500,000 and every service limit the paper's, validated by the VM
+  with all soundness fixes of 2026-10-06 (`a10cb1c0`). Inputs, stage, VM reports and commands:
+  [`Resource/Inputs/Counterfactual_q1500k`](FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k/README.md).
+  Provisional because its `.qec` comes from the uncommitted `fuse-fanout` pass (Lean proof open); a
+  verified recompile will replace it.
+- **Earlier figure (63.1 d, 1,329,658 qubits, provisional, superseded):** the counterfactual run in
   [`RUNTIME_ATTRIBUTION.md`](FormalRV/Audit/Gidney2025/Resource/Reports/RUNTIME_ATTRIBUTION.md).
   Its inputs, stages and commands are in
   [`Resource/Inputs/Counterfactual_q3M_cdb`](FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb/README.md).

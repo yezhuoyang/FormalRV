@@ -180,3 +180,49 @@ Reproducing: the inputs, stages and commands are in [`../Inputs/Counterfactual_q
   is about 27.6 days at 0.515 s per iteration. The remaining gap is dominated by constructions the paper
   counts as one operation and our schedule serialises. It is not yet attributed item by item.
 - **Qubits.** The 1,329,658 peak is with our 511 hot patches. See the ledger, A-hot.
+
+## Whole-program VM result on the fixed VM (2026-10-07, paper machine with 1,500,000 qubits)
+
+Reproducing: [`../Inputs/Counterfactual_q1500k/README.md`](../Inputs/Counterfactual_q1500k/README.md).
+
+**Inputs**
+
+- **VM.** `a10cb1c0`: the VM of the previous section plus the peak staircase (H), the reuse-by-translation fix (I) and the record-readiness fix (R1, R2).
+- **Listing.** The same fused cold `.qec`, compiled by the staged compiler at `c0eb276e` with the full option list including `fan-ladders`, `derive-decoders`, `reserve-maintenance` and `local-rounds`.
+- **Machine.** The paper machine with `qubits` raised to 1,500,000. Every service limit is the paper's, including `classical_data_bandwidth` 922,272 bits/µs and `decoder_window_rounds` 10.
+- **VM mode.** Measured services, abstract table arguments on, as before.
+
+**Verdicts**
+
+| Listing | Options beyond the base list | Verdict | Runtime | Peak qubits |
+|---|---|---|---|---|
+| fan5 | `fan-ladders`, `derive-decoders` | refused: `classical_data_bandwidth` 939,534 > 922,272 | | |
+| fan6 | + `reserve-maintenance` | validated | 58.54 d | 1,324,152 |
+| fan7 | + `local-rounds` | **validated** | **4,939,112,097,804,232 ns = 57.17 d** | **1,324,152** |
+
+**Services reserved by fan7, against the paper machine**
+
+| Service | Reserved | Limit |
+|---|---|---|
+| decoders | 716 | 1,550 |
+| `classical_data_bandwidth` | 907,062 bits/µs | 922,272 |
+| `qubit_routing_bandwidth` | 121,680 qubits/µs | 121,680 (at the limit) |
+| `max_parallel_gates` | 371,243 | 461,136 |
+| `ancilla_bandwidth` | 1,545,984 qubits/µs | 1,844,544 |
+| CCZ factories | 2 | 6 |
+
+**Decode delay.** The compiler derives it; it is not taken from the paper's 10 µs.
+
+| Blocks | Decoders | Rounds per decode batch | Oldest round's age when its decode ends |
+|---|---|---|---|
+| Hot surface | 1 | 9 | 20.6 µs |
+| Cold `YokedSurface2D_d11_w16` | 22 | 6 | 319 µs |
+
+Both delays are above the paper's assumed 10 µs.
+
+**What the figures are, and are not**
+
+- **Provisional.** The `.qec` comes from the uncommitted `fuse-fanout` pass. Its Lean proof does not cover the empty selection, and the fan-out leaf is not yet linked into the main soundness induction. The owner's decision of 2026-10-07 is a guarded block, then a recompile that replaces this result.
+- **Envelopes over the tables.** As in the previous section.
+- **Compiler checks.** All staged checkers passed with 0 not proved. C6 trips has 82 overlapping loops that it did not compare either way; the VM checked them.
+- **Not yet counted in this section.** The located noise term with these location counts, and the item-by-item attribution of the 57.17 days.
