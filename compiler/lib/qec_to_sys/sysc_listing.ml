@@ -1736,7 +1736,8 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
                    [ (rounds_key ?phase fn.Qec_ast.ffactor, fold (Mul (rounds, Sysc_expand.range_width b.Qec_ast.lo b.Qec_ast.hi))) ]
                | _ ->
               [ (rounds_key ?phase fn.Qec_ast.ffactor,
-                 fold (Mul (rounds, Sysc_prove.sum_range fn.Qec_ast.fbinder fn.Qec_ast.flo fn.Qec_ast.fhi fn.Qec_ast.fmask))) ])
+                 fold (Mul (rounds, Sysc_prove.sum_range fn.Qec_ast.fbinder fn.Qec_ast.flo fn.Qec_ast.fhi
+                                     (Sysc_expand.member_weight fn)))) ])
           | None -> [] in
         (* the blocks of family [fam] the extraction surely covers *)
         let sure fam = List.length (List.filter (fun ((f : Qec_ast.lfactor), first, _) ->

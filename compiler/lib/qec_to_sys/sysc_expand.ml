@@ -343,6 +343,25 @@ let when_present (e : env) (present : idx) (body : prog) : prog =
   | Lit 1 -> body
   | p -> if body = Skip then Skip else For (fresh e "rv_case", Lit 0, p, body)
 
+(* A member's presence in a family merge.  A compile-time mask is a 0/1 index expression
+   (`when_present`).  With `mask=input` (fan.finput, owner decision 2026-10-06, option A) the
+   selection bit is a host input read at run time: member v of an execution reads its own source
+   cell `fsrc + (v - flo)` (R1's source frame `rv_srcbase` makes the cells single-assignment over
+   the program), so the member runs under a guard on that cell.  The mask expression (a table
+   read) then says only which cells exist; its value at the point is not used. *)
+let member_present (e : env) (fn : Qec_ast.fan) (at : idx) (body : prog) : prog =
+  if fn.Qec_ast.finput then
+    match fn.Qec_ast.fsrc with
+    | None -> refuse "%s: a `mask=input` family names no source cell" e.unit_name
+    | Some base ->
+        if body = Skip then Skip
+        else Guard ([ BS (Qppm_ast.C, fold (Add (base, Sub (at, fn.Qec_ast.flo)))) ], body)
+  else when_present e (fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] fn.Qec_ast.fmask)) body
+
+(* What a member weighs in a demand that counts members: its mask, or 1 for an input mask (a
+   guard is charged as taken). *)
+let member_weight (fn : Qec_ast.fan) : idx = if fn.Qec_ast.finput then Lit 1 else fn.Qec_ast.fmask
+
 let factor_sites (e : env) (f : Qec_ast.lfactor) (j : int) : (qubit * Code.pauli) list =
   List.map (fun (q, p) -> (block_qubit e f q, p)) (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.sites
 
@@ -1252,8 +1271,8 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     | None -> []
     | Some fn ->
         let v = fresh e "rv_fan" in
-        let f, j, mask = member fn (Var v) in
-        [ For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e mask (member_ladder f j)) ] in
+        let f, j, _ = member fn (Var v) in
+        [ For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v) (member_ladder f j)) ] in
   let ladders = ladders @ fan_ladder in
   e.seam <- Some { helper; parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2)
                  ; target = tgt; mname = Some m.mname; fan = m.Qec_ast.mfan };
@@ -1454,7 +1473,7 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
            (a block shared by members is extracted once per member, in the member's own slot) *)
         if members_injective ~unit_name:e.unit_name fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
-            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
+            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v)
               (Call (helper,
                  [ block_base e f
                  ; work_at
@@ -1665,7 +1684,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
         (* together only when the members are proved distinct blocks (as above) *)
         if members_injective ~unit_name:e.unit_name fn then Hashtbl.replace family_binders v ();
         [ For (rr, Lit 0, rounds,
-            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, when_present e (sub fn.Qec_ast.fmask)
+            For (v, fn.Qec_ast.flo, fn.Qec_ast.fhi, member_present e fn (Var v)
               (Call (helper,
                  [ block_base e f
                  ; work_at

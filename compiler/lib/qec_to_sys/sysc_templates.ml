@@ -722,6 +722,18 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         let is_data k = (String.length k > 2 && String.sub k 0 2 = "d:") || List.mem k port_keys in
         (* the declared product at this instance: the fixed factors, then the present members *)
         let lo = idx_eval env fn.Qec_ast.flo in
+        (* a source cell reads a value of this instance: any value (the circuit must be right
+           for every host input), fixed per instance mode like a source table's *)
+        let source k = Hashtbl.hash (k, !words) land 1 = 1 in
+        (* `mask=input`: member i is present when its source cell reads 1, the very bit the
+           emitted guard reads (the same key as the simulator's), not the mask's value *)
+        let masks = if not fn.Qec_ast.finput then masks else
+          match fn.Qec_ast.fsrc with
+          | None -> mismatch "%s: a `mask=input` family names no source cell" c.mc_unit
+          | Some fsrc -> List.init size (fun i ->
+              let sub = (fn.Qec_ast.fbinder, Lit (lo + i)) :: base in
+              let cell = literal sub (Add (fsrc, Sub (Var fn.Qec_ast.fbinder, fn.Qec_ast.flo))) in
+              if source (bkey [] (BS (Qppm_ast.C, Lit cell))) then 1 else 0) in
         let rows =
           List.mapi (fun i ((_, f, j), sites) ->
             (Sysc_expand.factor_row codes.(i) f.Qec_ast.lkind j, List.map (fun (q, p) -> (raw_key [] (q_close q), p)) sites))
@@ -752,9 +764,6 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           let what = Printf.sprintf "%s family merge as emitted (%d members, mask %s)" c.mc_unit size
               (String.concat "" (List.map string_of_int masks)) in
           let t1 = Unix.gettimeofday () in
-          (* a source cell reads a value of this instance: any value (the circuit must be right
-             for every host input), fixed per instance mode like a source table's *)
-          let source k = Hashtbl.hash (k, !words) land 1 = 1 in
           let sim = simulate ~key ~is_data ~plus:[ helper ] ~source ~guards:(Hashtbl.find guard_tbl) ops in
           t_run := !t_run +. (Unix.gettimeofday () -. t1);
           let s, plo = c.mc_parity in
