@@ -1693,10 +1693,20 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let need d = match Hashtbl.find_opt memo d with
       | Some r -> r
       | None when Hashtbl.mem Sysc_expand.independent_binders v -> 0
+      (* no pair that can meet at any distance overlaps in time: nothing to read (F56) *)
+      | None when not (Array.exists Fun.id (Array.mapi (fun i x -> Array.exists Fun.id (Array.mapi (fun j y ->
+                         (Lazy.force suspect).(i).(j) && x.p_end - y.p_t > 0) arr)) arr)) ->
+          Hashtbl.replace memo d 0; 0
       | None -> prof "pipeline need" @@ fun () ->
           with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Lit d)) ] (exists_at (Lit d)) @@ fun () ->
-          let base_acc = base_accs () in
-          let sh = Array.map (fun x -> item_accesses ctx ~shift:(at d) x.p_item) arr in
+          (* each item's accesses at the base trip and at trip + d, read only for the items of a
+             suspect pair (F56: reading every item at every distance was the cost) *)
+          let base_c = Array.make (Array.length arr) None and sh_c = Array.make (Array.length arr) None in
+          let lazy_get cache shift i = match cache.(i) with
+            | Some a -> a
+            | None -> let a = item_accesses ctx ~shift arr.(i).p_item in cache.(i) <- Some a; a in
+          let base_acc = Array.init (Array.length arr) (fun i -> lazy (lazy_get base_c (at 0) i))
+          and sh = Array.init (Array.length arr) (fun i -> lazy (lazy_get sh_c (at d) i)) in
           let m = ref 0 in
           (* a packed call's release entry (zero duration) only carries its live count; the
              call's own entry holds its accesses over the whole window *)
@@ -1715,7 +1725,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
             if not (book x) && not (book y) && x.p_end - y.p_t > !m && (Lazy.force suspect).(i).(j) then begin
               let wx = win x and wy = win y in
               if wx = None && wy = None then begin
-                if conflict ~member_a:(member i) ~member_b:(member j) base_acc.(i) sh.(j)
+                if conflict ~member_a:(member i) ~member_b:(member j) (Lazy.force base_acc.(i)) (Lazy.force sh.(j))
                 then m := x.p_end - y.p_t
               end else
                 List.iteri (fun p (a : access) -> List.iteri (fun q (b : access) ->
@@ -1726,7 +1736,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                     let ys = match wy with
                       | Some w when q < Array.length w -> y.p_t + fst w.(q) | _ -> y.p_t in
                     if xe - ys > !m then m := xe - ys
-                  end) sh.(j)) base_acc.(i)
+                  end) (Lazy.force sh.(j))) (Lazy.force base_acc.(i))
             end) pairs;
           Hashtbl.replace memo d !m; !m in
     let ceil_div a b = (a + b - 1) / b in
