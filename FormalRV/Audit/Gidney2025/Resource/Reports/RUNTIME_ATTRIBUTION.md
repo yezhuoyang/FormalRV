@@ -115,6 +115,8 @@ Reading, to be confirmed by the VM run and a per-operation census:
 
 The independent resource VM (9351f04a) walked the whole program in 274 CPU seconds.
 
+Reproducing: the inputs, stages and commands are in [`../Inputs/Counterfactual_q3M_cdb/README.md`](../Inputs/Counterfactual_q3M_cdb/README.md).
+
 **Inputs**
 
 - **Listing.** The fused cold program (`fuse-fanout` through the verified chain), compiled by the staged

@@ -1,0 +1,8 @@
+gadget gidneyForwardProp__Hot1[data: 536207, ancilla: 1399818*nSeg + rv_anc, c: 12270*nSeg + rv_ic + rv_qrec + 2250*(nSeg - 1) + 2250, syndrome: 187200*nSeg + rv_is + rv_qsyn + 1154400*(nSeg - 1) + 1154400](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 997315*nSeg ns:
+  for 0 <= qecSpecial34 < nSeg every 997315 ns:
+    case 1 - (1 - qecSpecial34):
+      1:
+        @0 ns  call gidneyInterior__Hot1(qecSpecial34, rv_database, 1156695*qecSpecial34, 18*qecSpecial34, 1154400*qecSpecial34 + rv_qsyn, 2250*qecSpecial34 + rv_qrec, 1399818*qecSpecial34 + rv_anc, 187200*qecSpecial34 + rv_is, 12270*qecSpecial34 + rv_ic)
+      0:
+        @0 ns  call gidneyFirst__Hot1(rv_database, 1156695*qecSpecial34 + 547071, 18*qecSpecial34 + 8, 1154400*qecSpecial34 + rv_qsyn + 546000, 2250*qecSpecial34 + rv_qrec + 1050, 1399818*qecSpecial34 + rv_anc + 652070, 187200*qecSpecial34 + rv_is + 78000, 12270*qecSpecial34 + rv_ic + 5796)
+

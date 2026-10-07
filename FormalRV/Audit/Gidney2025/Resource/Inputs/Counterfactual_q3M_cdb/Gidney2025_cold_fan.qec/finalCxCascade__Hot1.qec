@@ -1,0 +1,33 @@
+gadget finalCxCascade__Hot1[LogicData: 518, c: n*78150, ancilla: n*78153](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[96] Hot1, Surface[78 + P*1919573 + 6127996] LogicalAncilla, YokedSurface2D_d11_w16[7] Cold, Surface[415] Hot2):
+  requires 1 ≤ n ∧ base + 3*n - 1 ≤ dim
+  for 0 <= qecSpecial35 < n:
+    alloc LogicalAncilla[qecSpecial35,qecSpecial35 + 1)
+    prepare |+> -> LogicalAncilla[qecSpecial35,qecSpecial35 + 1)
+    alloc ancilla[qecSpecial35*78153,qecSpecial35*78153 + 1)
+    prepare |+> -> ancilla[qecSpecial35*78153,qecSpecial35*78153 + 1)
+    alloc ancilla[qecSpecial35*78153 + 1,qecSpecial35*78153 + 51)
+    merged_operand_2 LogicDataMerged0 = merge Z[Hot1[rv_database + qecSpecial35*3][0]] Z[LogicalAncilla[qecSpecial35][0]] with ancilla[qecSpecial35*78153,qecSpecial35*78153 + 1) checks ancilla[qecSpecial35*78153 + 1,qecSpecial35*78153 + 51) -> c[qecSpecial35*150,qecSpecial35*150 + 50) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=25 using ancilla[qecSpecial35*78153 + 51,qecSpecial35*78153 + 31251) -> syndrome[qecSpecial35*78000,qecSpecial35*78000 + 31200)
+    decode rounds=25 syndrome[qecSpecial35*78000,qecSpecial35*78000 + 31200)
+    decode rounds=25 c[qecSpecial35*150,qecSpecial35*150 + 50)
+    Z[Hot1[rv_database + qecSpecial35*3][0]] Z[LogicalAncilla[qecSpecial35][0]] = split LogicDataMerged0
+    alloc ancilla[qecSpecial35*78153 + 31251,qecSpecial35*78153 + 31252)
+    prepare |+> -> ancilla[qecSpecial35*78153 + 31251,qecSpecial35*78153 + 31252)
+    alloc ancilla[qecSpecial35*78153 + 31252,qecSpecial35*78153 + 31302)
+    merged_operand_2 LogicDataMerged1 = merge X[LogicalAncilla[qecSpecial35][0]] X[Hot1[rv_database + qecSpecial35*3 + 1][0]] with ancilla[qecSpecial35*78153 + 31251,qecSpecial35*78153 + 31252) checks ancilla[qecSpecial35*78153 + 31252,qecSpecial35*78153 + 31302) -> c[qecSpecial35*150 + 50,qecSpecial35*150 + 100) commuting=proved
+    extract LogicDataMerged1[0][0] rounds=25 using ancilla[qecSpecial35*78153 + 31302,qecSpecial35*78153 + 62502) -> syndrome[qecSpecial35*78000 + 31200,qecSpecial35*78000 + 62400)
+    decode rounds=25 syndrome[qecSpecial35*78000 + 31200,qecSpecial35*78000 + 62400)
+    decode rounds=25 c[qecSpecial35*150 + 50,qecSpecial35*150 + 100)
+    X[LogicalAncilla[qecSpecial35][0]] X[Hot1[rv_database + qecSpecial35*3 + 1][0]] = split LogicDataMerged1
+    alloc ancilla[qecSpecial35*78153 + 62502,qecSpecial35*78153 + 62503)
+    prepare |+> -> ancilla[qecSpecial35*78153 + 62502,qecSpecial35*78153 + 62503)
+    alloc ancilla[qecSpecial35*78153 + 62503,qecSpecial35*78153 + 62553)
+    merged_operand_1 LogicDataMerged2 = merge Z[LogicalAncilla[qecSpecial35][0]] with ancilla[qecSpecial35*78153 + 62502,qecSpecial35*78153 + 62503) checks ancilla[qecSpecial35*78153 + 62503,qecSpecial35*78153 + 62553) -> c[qecSpecial35*150 + 100,qecSpecial35*150 + 150) commuting=proved
+    extract LogicDataMerged2[0][0] rounds=25 using ancilla[qecSpecial35*78153 + 62553,qecSpecial35*78153 + 78153) -> syndrome[qecSpecial35*78000 + 62400,qecSpecial35*78000 + 78000)
+    decode rounds=25 syndrome[qecSpecial35*78000 + 62400,qecSpecial35*78000 + 78000)
+    decode rounds=25 c[qecSpecial35*150 + 100,qecSpecial35*150 + 150)
+    Z[LogicalAncilla[qecSpecial35][0]] = split LogicDataMerged2
+    frame on c[qecSpecial35*150 + 98,qecSpecial35*150 + 100) Z[Hot1[rv_database + qecSpecial35*3][0]]
+    frame on c[qecSpecial35*150 + 48,qecSpecial35*150 + 50) X[Hot1[rv_database + qecSpecial35*3 + 1][0]]
+    frame on c[qecSpecial35*150 + 148,qecSpecial35*150 + 150) X[Hot1[rv_database + qecSpecial35*3 + 1][0]]
+

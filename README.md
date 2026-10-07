@@ -255,12 +255,21 @@ To recompile:
 ### 6. Gidney2025
 
 - **Semantic results:** reproduced by step 1 (`FormalRV.Targets.Gidney2025`).
-- **Resource figure (63.1 d):** the counterfactual 3 M-qubit run in
-  [`RUNTIME_ATTRIBUTION.md`](FormalRV/Audit/Gidney2025/Resource/Reports/RUNTIME_ATTRIBUTION.md)
-  used a cold-storage listing whose `.qec`, layout, machine and execution inputs are not yet in
-  the repository. **It cannot yet be reproduced from a clone.**
-- **Tracked stages:** the tracked `Gidney2025.qec` and `.sysprog` are the earlier hot-layout
-  listing for the paper's 1 M-qubit machine.
+- **Resource figure (63.1 d, 1,329,658 qubits, provisional):** the counterfactual run in
+  [`RUNTIME_ATTRIBUTION.md`](FormalRV/Audit/Gidney2025/Resource/Reports/RUNTIME_ATTRIBUTION.md).
+  Its inputs, stages and commands are in
+  [`Resource/Inputs/Counterfactual_q3M_cdb`](FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb/README.md).
+  The steps there:
+  - Check out the compiler at `1816cd96` and compile the installed cold `.qec`. This gives the
+    installed listing byte for byte (checked 2026-10-06; 190 min, 1.9 GB).
+  - Raise the machine's `classical_data_bandwidth` in a copy of the listing (one line, md5-checked).
+  - Run the VM at `9351f04a`. Expect 5,455,734,410,801,514 ns = 63.1 d (about 5 min, 4.3 GB).
+- **What a clone cannot regenerate:** the cold `.qec` itself. It came from a `fuse-fanout` pass that is
+  not committed and whose Lean proof is open, so it is installed as is.
+- **Why provisional:** the VM run predates two VM soundness fixes, and final cold listings will
+  replace it.
+- **Tracked paper-root stages:** `Gidney2025.qec` and `.sysprog` are the earlier hot-layout listing
+  for the paper's 1 M-qubit machine.
 
 ### Caveat: same tools, not the same build
 

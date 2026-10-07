@@ -1,0 +1,1 @@
+{"status":"ERROR","mode":"resource-only-upper-bound","source":"compiler/_scratch/vm-merged-20261004/queue/g25_fan3m.sysprog","code":"CAPACITY_NOT_ADMITTED","message":"classical_data_bandwidth: reservation 943298 exceeds limit 922272","line":0,"cpu_seconds":248.422000}

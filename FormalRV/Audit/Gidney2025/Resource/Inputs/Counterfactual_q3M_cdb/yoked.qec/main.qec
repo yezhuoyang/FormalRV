@@ -1,0 +1,5 @@
+program[LogicData: 1, c: 0, ancilla: 30782*rounds] (YokedSurface2D_d11_w16[1] LogicData):
+  extract LogicData[0][0] phase=inner rounds=rounds using ancilla[0,30720*rounds) -> syndrome[0,30720*rounds)
+  decode rounds=rounds syndrome[0,30720*rounds)
+  extract LogicData[0][0] phase=outer rounds=rounds using ancilla[30720*rounds,30782*rounds) -> syndrome[30720*rounds,30782*rounds)
+  decode rounds=rounds syndrome[30720*rounds,30782*rounds)

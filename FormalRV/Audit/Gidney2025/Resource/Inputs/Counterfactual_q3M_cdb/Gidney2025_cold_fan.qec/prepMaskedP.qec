@@ -1,0 +1,34 @@
+gadget prepMaskedP[LogicData: 518, c: (W + 1)*15600 + 46950, ancilla: (W + 1)*15600 + 46953](W, p, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[96] Hot1, Surface[78 + P*1919573 + 6127996] LogicalAncilla, YokedSurface2D_d11_w16[7] Cold, Surface[415] Hot2):
+  requires 3*W ≤ dim ∧ flag < dim ∧ (∀ i < W . flag ≠ 3*i) ∧ 1376 ≤ rv_database + flag ∧ 1376 ≤ rv_database
+  alloc LogicalAncilla[0,1)
+  prepare |+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,51)
+  merged_operand_2 LogicDataMerged0 = merge Z[Hot2[rv_database + flag - 1376][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,51) -> c[0,50) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=25 using ancilla[51,31251) -> syndrome[0,31200)
+  decode rounds=25 syndrome[0,31200)
+  decode rounds=25 c[0,50)
+  Z[Hot2[rv_database + flag - 1376][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  alloc ancilla[31251,31252)
+  prepare |+> -> ancilla[31251,31252)
+  alloc ancilla[31252,31302)
+  merged_operand_1 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] * PROD qecSpecial37 from 0 to W if p/2^qecSpecial37%2 . X[Hot2[rv_database + qecSpecial37*3 - 1376][0]] with ancilla[31251,31252) checks ancilla[31252,31302) -> c[50,100) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=25 using ancilla[31302,(W + 1)*15600 + 31302) -> syndrome[31200,(W + 1)*15600 + 31200)
+  decode rounds=25 syndrome[31200,(W + 1)*15600 + 31200)
+  decode rounds=25 c[50,100)
+  X[LogicalAncilla[0][0]] = split LogicDataMerged1
+  alloc ancilla[(W + 1)*15600 + 31302,(W + 1)*15600 + 31303)
+  prepare |+> -> ancilla[(W + 1)*15600 + 31302,(W + 1)*15600 + 31303)
+  alloc ancilla[(W + 1)*15600 + 31303,(W + 1)*15600 + 31353)
+  merged_operand_1 LogicDataMerged2 = merge Z[LogicalAncilla[0][0]] with ancilla[(W + 1)*15600 + 31302,(W + 1)*15600 + 31303) checks ancilla[(W + 1)*15600 + 31303,(W + 1)*15600 + 31353) -> c[100,150) commuting=proved
+  extract LogicDataMerged2[0][0] rounds=25 using ancilla[(W + 1)*15600 + 31353,(W + 1)*15600 + 46953) -> syndrome[(W + 1)*15600 + 31200,(W + 1)*15600 + 46800)
+  decode rounds=25 syndrome[(W + 1)*15600 + 31200,(W + 1)*15600 + 46800)
+  decode rounds=25 c[100,150)
+  Z[LogicalAncilla[0][0]] = split LogicDataMerged2
+  frame on c[98,100) Z[Hot2[rv_database + flag - 1376][0]]
+  for 0 <= qecSpecial37 < W:
+    for 0 <= rv_fan_g3 < p/2^qecSpecial37%2:
+      frame on c[48,50) X[Hot2[rv_database + qecSpecial37*3 - 1376][0]]
+      frame on c[148,150) X[Hot2[rv_database + qecSpecial37*3 - 1376][0]]
+
