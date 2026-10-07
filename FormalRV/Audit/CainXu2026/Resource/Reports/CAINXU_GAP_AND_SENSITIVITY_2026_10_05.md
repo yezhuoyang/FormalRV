@@ -1,4 +1,4 @@
-# Cain–Xu 2026: gap report and machine-spec sensitivity (2026-10-05)
+# Cain–Xu 2026: gap report and machine-spec sensitivity (2026-10-05) (superseded by CAINXU_GAP_AND_SENSITIVITY_2026_10_07.md for every time figure)
 
 [Resource index](../README.md) · [System stages](../System/README.md) · [full-program provenance](../System/Full/README.md) ·
 [2026-10-02 notes, paper side](gap_audit_notes_2026_10_02) · [2026-10-05 notes](gap_audit_notes_2026_10_05)
