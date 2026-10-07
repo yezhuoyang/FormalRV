@@ -340,6 +340,10 @@ inductive Tmpl where
   /-- The seven π/8 rotations of one Toffoli (`cczRotsSym a b c`): teleportation through one
   `|CCZ⟩`.  Demand: 12 sites, 24 records.  Chosen only by the window rule `S-CCZ`. -/
   | cczTel (a b c : GExpr)
+  /-- The whole Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`: teleportation
+  through one `|CCZ⟩` with the target coupled through `X_t`.  Demand: 12 sites, 24 records.
+  Chosen only by the window rule `S-CCX`. -/
+  | ccxTel (a b t : GExpr)
 
 /-- **The rules of P5**, decided by the VALUE of the depth. -/
 inductive Select : RotSym → Tmpl → Prop where
@@ -397,6 +401,7 @@ def Tmpl.anc : Tmpl → Nat
   | .quarter _ => 1
   | .inject _ => 3
   | .cczTel _ _ _ => 12
+  | .ccxTel _ _ _ => 12
   | _ => 0
 
 /-- Outcome records one instance writes (the negative π/8 runs its second repair). -/
@@ -404,6 +409,7 @@ def Tmpl.recs : Tmpl → Nat
   | .quarter _ => 2
   | .inject r => if r.neg then 6 else 4
   | .cczTel _ _ _ => 24
+  | .ccxTel _ _ _ => 24
   | _ => 0
 
 /-- ★ The demand P5 assigns is the site count the existing compiler reserves. -/
@@ -436,30 +442,64 @@ def matchCcz (d : PauliAlgebra.DistinctWires) :
       | _, _, _ => none
   | _ => none
 
-/-- **P5 on a run**: leftmost-greedy, `S-CCZ` first when enabled.  Structural in a fuel bound
-(the run's length), so the kernel reduces it. -/
-def selectRunF (ccz : Bool) (d : PauliAlgebra.DistinctWires) : Nat → List RotSym → List Tmpl
+/-! ## §4c. The window rule `S-CCX` (OCaml `Pass_select.match_accx`) -/
+
+/-- A closed depth of the given value. -/
+def depthIs (k : Nat) (e : GExpr) : Bool := closedE e && e.eval [] [] == k
+
+/-- A positive rotation of depth `k` on the single factor `P_t`. -/
+def oneOn (k : Nat) (kind : FormalRV.PPM.Prog.PKind) (t : GExpr) (r : RotSym) : Bool :=
+  !r.neg && depthIs k r.exp && r.axis == [⟨t, kind, .q⟩]
+
+/-- `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` at the head of a run, positive quarters, on
+wires the run declares distinct. -/
+def matchCcx (d : PauliAlgebra.DistinctWires) :
+    List RotSym → Option ((GExpr × GExpr × GExpr) × List RotSym)
+  | qz1 :: qx1 :: fz :: rest =>
+      match qz1.axis with
+      | [ft] =>
+          match plainZ ft with
+          | some t =>
+              if oneOn 2 .z t qz1 && oneOn 2 .x t qx1 && depthIs 1 fz.exp &&
+                  fz.axis == [⟨t, .z, .q⟩] then
+                match matchCcz d rest with
+                | some ((a, b, c), qx2 :: qz2 :: rest') =>
+                    if c == t && oneOn 2 .x t qx2 && oneOn 2 .z t qz2
+                    then some ((a, b, t), rest') else none
+                | _ => none
+              else none
+          | none => none
+      | _ => none
+  | _ => none
+
+/-- **P5 on a run**: leftmost-greedy, `S-CCX` then `S-CCZ` first when enabled.  Structural in a
+fuel bound (the run's length), so the kernel reduces it. -/
+def selectRunF (ccz ccx : Bool) (d : PauliAlgebra.DistinctWires) : Nat → List RotSym → List Tmpl
   | _, [] => []
   | 0, _ :: _ => []
   | n + 1, r :: rs =>
-      match (if ccz then matchCcz d (r :: rs) else none) with
-      | some ((a, b, c), rest) => .cczTel a b c :: selectRunF ccz d n rest
-      | none => select r :: selectRunF ccz d n rs
+      match (if ccx then matchCcx d (r :: rs) else none) with
+      | some ((a, b, t), rest) => .ccxTel a b t :: selectRunF ccz ccx d n rest
+      | none =>
+        match (if ccz then matchCcz d (r :: rs) else none) with
+        | some ((a, b, c), rest) => .cczTel a b c :: selectRunF ccz ccx d n rest
+        | none => select r :: selectRunF ccz ccx d n rs
 
-def selectRun (ccz : Bool) (d : PauliAlgebra.DistinctWires) (rs : List RotSym) : List Tmpl :=
-  selectRunF ccz d rs.length rs
+def selectRun (ccz ccx : Bool) (d : PauliAlgebra.DistinctWires) (rs : List RotSym) : List Tmpl :=
+  selectRunF ccz ccx d rs.length rs
 
 theorem selectRunF_false (d : PauliAlgebra.DistinctWires) :
-    ∀ (n : Nat) (rs : List RotSym), rs.length ≤ n → selectRunF false d n rs = rs.map select
+    ∀ (n : Nat) (rs : List RotSym), rs.length ≤ n →
+      selectRunF false false d n rs = rs.map select
   | n, [], _ => by cases n <;> rfl
   | 0, _ :: _, h => by simp at h
   | n + 1, r :: rs, h => by
       simp only [selectRunF, Bool.false_eq_true, if_false, List.map_cons]
       rw [selectRunF_false d n rs (by simp at h; omega)]
 
-/-- Without the option, `selectRun` is the per-rotation map. -/
+/-- Without the options, `selectRun` is the per-rotation map. -/
 theorem selectRun_false (d : PauliAlgebra.DistinctWires) (rs : List RotSym) :
-    selectRun false d rs = rs.map select :=
+    selectRun false false d rs = rs.map select :=
   selectRunF_false d _ rs le_rfl
 
 /-- A block: the templates of one run, in order. -/
@@ -471,11 +511,11 @@ abbrev TmplIR := List (Item Block)
 /-- **P5** over a program. -/
 def selectIR (R : RotIR) : TmplIR := Item.mapLeavesList (fun r => r.rots.map select) R
 
-/-- **P5** with the optional window rule. -/
-def selectIRWith (ccz : Bool) (R : RotIR) : TmplIR :=
-  Item.mapLeavesList (fun r => selectRun ccz r.dist r.rots) R
+/-- **P5** with the optional window rules. -/
+def selectIRWith (ccz ccx : Bool) (R : RotIR) : TmplIR :=
+  Item.mapLeavesList (fun r => selectRun ccz ccx r.dist r.rots) R
 
-theorem selectIRWith_false (R : RotIR) : selectIRWith false R = selectIR R := by
+theorem selectIRWith_false (R : RotIR) : selectIRWith false false R = selectIR R := by
   simp only [selectIRWith, selectIR, selectRun_false]
 
 /-- **P5 ∘ P4 ∘ P3.** -/

@@ -24,8 +24,8 @@ gadget cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow
     measure Z q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)] -> c[cb+i]
   powerProduct(w/2, addrBase, ppLow) @ id()
   powerProduct(w-w/2, addrBase+w/2, ppHigh) @ id()
+  maskedPhaseParity(W, w/2, w-w/2, ppLow, ppHigh, tOff, cb) @ id()
   for 0 <= i < W:
     when c[cb+i]:
-      maskedPhaseFlips(w/2, w-w/2, ppLow, ppHigh, (W·tOff)·2^(w/2)+i·2^(w/2)) @ id()
       frame X q[posBase+posStride·(i mod segLen)+segStride·(i/segLen)]
 

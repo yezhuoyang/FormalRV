@@ -7,5 +7,5 @@ spec mulInPlaceConst:
   ⊗ |0⟩_q[addBase, addBase + bits + 1) }}
   ensures {{ |cst*x%2^bits⟩_q[regBase, regBase + bits) ⊗ |0⟩_q[accBase, accBase + bits) ⊗ |0⟩_q[addBase, addBase + bits + 1) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mulInPlaceConst(bits, cst, cstInv, regBase, accBase, addBase) + pT * NT_mulInPlaceConst(bits, cst, cstInv, regBase, accBase, addBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 18·bits+424·bits^(2), frame: 24·bits+432·bits^(2), magicT: 56·bits^(2), synthEps: 0 }
+  resource   { meas: 18·bits+352·bits^(2), frame: 24·bits+396·bits^(2), magicT: 32·bits^(2), synthEps: 0 }
 

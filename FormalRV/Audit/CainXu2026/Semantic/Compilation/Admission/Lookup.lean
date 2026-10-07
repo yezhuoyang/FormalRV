@@ -66,12 +66,15 @@ theorem pieces_one {b g : Nat} (hg : g = b) (hb : 0 < b) : (b + g - 1) / g = 1 :
 variable (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D)
 
 include hQD in
-theorem ok_flips : GadgetOK Q D ae "maskedPhaseFlips" := by
+theorem ok_parity : GadgetOK Q D ae "maskedPhaseParity" := by
   gadget_intro
-  obtain ⟨rfl, hlo, hhi, hd⟩ := hpre
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
-  intro a ha b hb _
-  leaf_ok
+  obtain ⟨rfl, ⟨hlo, hhi, hd⟩, hcb, hcD⟩ := hpre
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, paritySel, parBodyOK,
+    FormalRV.Descent.Passes.srcL, FormalRV.Descent.Passes.srcI, FormalRV.Descent.Passes.parLeaf,
+    FormalRV.Descent.Passes.leafFree, FormalRV.Descent.Passes.leafWires,
+    FormalRV.Symbolic.NExpr.freeVars]
+  intro a ha b hb
+  obl
 
 include hQD in
 theorem ok_powerProduct : GadgetOK Q D ae "powerProduct" := by

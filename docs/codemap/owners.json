@@ -63,18 +63,18 @@
   "since": "2026-10-02"
  },
  {
-  "session": "formalrv-46",
+  "session": "formalrv-53",
   "lane": ".prog -> .qppm compiler formalization",
-  "rule": "in flight (CCZ pass stages 2-7: Lean core change to Descent/Passes Rules/Allocation and QParamPPM ToCirc/ScopedCalls next; P2b contract and CCZ capsule committed bd62dfd4): do not move, rename or delete",
-  "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/prog_passes.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
+  "rule": "in flight: S-CCX window rule installed and committed 2026-10-06 (CainXu2026 on S-CCX); next S-ACCX (|AutoCCZ>, when !m) for GE2021: do not move, rename or delete",
+  "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/{main,prog_passes}.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/QParamPPM/CczTeleport/{Unitary,Junk,HConj,HQuarter,Block2,CcxCapsule,CcxIdeal,CcxFacts,Fresh}.lean, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
   "since": "2026-10-05"
  },
  {
-  "session": "formalrv-46",
+  "session": "formalrv-53",
   "lane": ".prog -> .qppm compiler formalization",
   "rule": "scratch in use: keep",
-  "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004,ccz-core-20261004,ccz-ocaml-20261004}/**",
-  "since": "2026-10-04"
+  "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004,ccz-core-20261004,ccz-ocaml-20261004,autoccz-20261006,ccz-paper-20261006}/**",
+  "since": "2026-10-06"
  },
  {
   "session": "formalrv-0e",
@@ -91,7 +91,7 @@
   "since": "2026-10-02"
  },
  {
-  "session": "formalrv-46",
+  "session": "formalrv-53",
   "lane": ".prog -> .qppm compiler formalization",
   "rule": "pending install (ground meaning of prepare |CCZ>, CCZ pass stage 3): do not move or rename",
   "paths": "FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",

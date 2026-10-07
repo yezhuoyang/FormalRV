@@ -5,5 +5,5 @@ spec qclaGRounds:
   assumes   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, pRoundsWord(lg, n, getRegS(z, qb, st, n))), qz, 1, 0)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, pRoundsWord(lg, n, getRegS(z, qb, st, n))), qz, n + 1, gTreeWord(lg, n, getRegS(z, qb, st, n), getReg(z, qz + 1, n)))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaGRounds(n, lg, qb, st, qz, qx) + pT * NT_qclaGRounds(n, lg, qb, st, qz, qx) + pI * N_I)
   outcomes  none
-  resource   { meas: 84·(lg·n), frame: 78·(lg·n), magicT: 14·(lg·n), synthEps: 0 }
+  resource   { meas: 48·(lg·n), frame: 60·(lg·n), magicT: 2·(lg·n), synthEps: 0 }
 

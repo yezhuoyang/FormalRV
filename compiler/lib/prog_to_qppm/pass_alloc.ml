@@ -50,6 +50,7 @@ let instantiate (site : gexpr) (mb : gexpr) (t : tmpl) : ast =
   | Inject r -> Ppmc.inject_t_rot site (Add (site, Lit 1)) (Add (site, Lit 2)) mb r
   | Synth r -> Ppmc.ppm_rot_synth r
   | CczTel (a, b, c) -> Ppmc.ccz_tel site mb a b c
+  | CcxTel (a, b, t) -> Ppmc.ccx_tel site mb a b t
 
 (** [A-Block]. *)
 let block (c : cursor) (ts : block) : ast * cursor =

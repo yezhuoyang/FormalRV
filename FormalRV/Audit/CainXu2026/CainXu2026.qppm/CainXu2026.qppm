@@ -8,16 +8,16 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         N_L = NL_cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) + NL_cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) + NL_hadamards(expWire, ehL + nA) + NL_cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lgPiece, pBase, wBase, ancZone, addrZone, expWire, numMults, numWinMul, tSize, ctrlWire, ctrlWire + 1) + NL_cxIQFT(wExp, expWire, ehL + nA, nA, bits, gSep, pieceLen, wMul, numWinMul, ancZone, addrZone) + NL_cxExpMeasure(1, expWire, recBase, ehL + nA, ctrlWire + 2 * (numMults * numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1))) + 1) + (Σ i < (2 * (pieceLen * (max(0, bits + gSep - 1) // gSep)) + max(0, bits + gSep - 1) // gSep) . 1)
         N_T = NT_cosetPrepFromZero(bits, cm, N, Ninv, 1, pBase, accBase, addBase) + NT_cosetPrepFromZero(bits, cm, N, Ninv, 0, wBase, accBase, addBase) + NT_hadamards(expWire, ehL + nA) + NT_cxModExp(wExp, wMul, W, bits, gSep, pieceLen, lgPiece, pBase, wBase, ancZone, addrZone, expWire, numMults, numWinMul, tSize, ctrlWire, ctrlWire + 1) + NT_cxIQFT(wExp, expWire, ehL + nA, nA, bits, gSep, pieceLen, wMul, numWinMul, ancZone, addrZone) + NT_cxExpMeasure(1, expWire, recBase, ehL + nA, ctrlWire + 2 * (numMults * numWinMul * max(0, max(0, W + max(0, 2^(wExp + wMul) - 1) + 2^((wExp + wMul) // 2) - ((wExp + wMul) // 2 + 1)) + 2^max(0, wExp + wMul - (wExp + wMul) // 2) - (max(0, wExp + wMul - (wExp + wMul) // 2) + 1))) + 1)
         N_I = V
-        NL_qclaInitG(n, qa, qb, st, qz) = Σ k < n . 56
-        NT_qclaInitG(n, qa, qb, st, qz) = Σ k < n . 7
+        NL_qclaInitG(n, qa, qb, st, qz) = Σ k < n . 33
+        NT_qclaInitG(n, qa, qb, st, qz) = Σ k < n . 1
         NL_qclaInitP(n, qa, qb, st) = Σ k < n . 9
         NT_qclaInitP(n, qa, qb, st) = 0
-        NL_qclaPLevel(n, qb, st, qx, s) = Σ r < (n // 2^s) . (if r < 1 then 0 else (if max(0, s - 1) = 0 then 56 else 56))
-        NT_qclaPLevel(n, qb, st, qx, s) = Σ r < (n // 2^s) . (if r < 1 then 0 else (if max(0, s - 1) = 0 then 7 else 7))
-        NL_qclaGLevel(n, qb, st, qz, qx, s) = Σ r < (n // 2^s) . (if max(0, s - 1) = 0 then 56 else 56)
-        NT_qclaGLevel(n, qb, st, qz, qx, s) = Σ r < (n // 2^s) . (if max(0, s - 1) = 0 then 7 else 7)
-        NL_qclaCLevel(n, qb, st, qz, qx, s) = Σ r < ((n // 2^s + 1) // 2) . (if r < 1 then 0 else (if s = 0 then 56 else 56))
-        NT_qclaCLevel(n, qb, st, qz, qx, s) = Σ r < ((n // 2^s + 1) // 2) . (if r < 1 then 0 else (if s = 0 then 7 else 7))
+        NL_qclaPLevel(n, qb, st, qx, s) = Σ r < (n // 2^s) . (if r < 1 then 0 else (if max(0, s - 1) = 0 then 33 else 33))
+        NT_qclaPLevel(n, qb, st, qx, s) = Σ r < (n // 2^s) . (if r < 1 then 0 else (if max(0, s - 1) = 0 then 1 else 1))
+        NL_qclaGLevel(n, qb, st, qz, qx, s) = Σ r < (n // 2^s) . (if max(0, s - 1) = 0 then 33 else 33)
+        NT_qclaGLevel(n, qb, st, qz, qx, s) = Σ r < (n // 2^s) . (if max(0, s - 1) = 0 then 1 else 1)
+        NL_qclaCLevel(n, qb, st, qz, qx, s) = Σ r < ((n // 2^s + 1) // 2) . (if r < 1 then 0 else (if s = 0 then 33 else 33))
+        NT_qclaCLevel(n, qb, st, qz, qx, s) = Σ r < ((n // 2^s + 1) // 2) . (if r < 1 then 0 else (if s = 0 then 1 else 1))
         NL_qclaPRounds(n, lg, qb, st, qx) = Σ s < lg . (if s < 1 then 0 else NL_qclaPLevel(n, qb, st, qx, s))
         NT_qclaPRounds(n, lg, qb, st, qx) = Σ s < lg . (if s < 1 then 0 else NT_qclaPLevel(n, qb, st, qx, s))
         NL_qclaPRoundsInv(n, lg, qb, st, qx) = Σ s < lg . (if s ≠ 0 then NL_qclaPLevel(n, qb, st, qx, s) else 0)
@@ -62,8 +62,8 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, ancBase) = Σ p < (max(0, bits + gSep - 1) // gSep) . NT_qclaPieceAddC(pieceLen, lg, p * pieceLen + runBase, p + p * pieceLen + pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, ancBase + p + 2 * (p * pieceLen))
         NL_hadamards(base, n) = Σ i < n . 9
         NT_hadamards(base, n) = 0
-        NL_cuccaroMAJ(a, b, cin) = 68
-        NT_cuccaroMAJ(a, b, cin) = 7
+        NL_cuccaroMAJ(a, b, cin) = 45
+        NT_cuccaroMAJ(a, b, cin) = 1
         NL_cuccaroUMA(a, b, cin) = 68
         NT_cuccaroUMA(a, b, cin) = 7
         NL_relocMajChain(n, accBase, addBase) = Σ k < n . (if k = 0 then NL_cuccaroMAJ(addBase + n, accBase, addBase) else NL_cuccaroMAJ(max(0, addBase + k - 1), accBase + k, addBase + k))
@@ -96,16 +96,16 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_cosetPrepFromZero(bits, cm, N, Ninv, kOff, regBase, accBase, addBase) = NT_hadamards(regBase, cm) + NT_mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) + NT_addConstInto(bits, kOff, regBase, addBase)
         NL_copyWindowTo(w, yBase, j, addrBase) = Σ i < w . 9
         NT_copyWindowTo(w, yBase, j, addrBase) = 0
-        NL_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb) = if d ≠ 0 then (111 + NL_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base + 2^max(0, d - 1), tOff, cb) + NL_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^max(0, W - (j + 1)) % 2) = 1 then 9 else 0))
-        NT_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb) = if d ≠ 0 then (7 + NT_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base + 2^max(0, d - 1), tOff, cb) + NT_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^max(0, W - (j + 1)) % 2) = 1 then 0 else 0))
-        NL_powerProduct(k, addrBase, ppBase) = 9 + (Σ i < k . (if i < 1 then 0 else (9 + (Σ S < (2^i) . (if S < 1 then 0 else 56)))))
-        NT_powerProduct(k, addrBase, ppBase) = Σ i < k . (if i < 1 then 0 else (Σ S < (2^i) . (if S < 1 then 0 else 7)))
+        NL_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb) = if d ≠ 0 then (88 + NL_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base + 2^max(0, d - 1), tOff, cb) + NL_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^max(0, W - (j + 1)) % 2) = 1 then 9 else 0))
+        NT_unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb) = if d ≠ 0 then (1 + NT_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base + 2^max(0, d - 1), tOff, cb) + NT_unaryQROMSegCoh(max(0, d - 1), W, addrBase, ancBase, posBase, posStride, segLen, segStride, max(0, ancBase + d - 1), base, tOff, max(0, cb + 2^max(0, d - 1) - 1))) else (Σ j < W . (if (T[base + tOff] // 2^max(0, W - (j + 1)) % 2) = 1 then 0 else 0))
+        NL_powerProduct(k, addrBase, ppBase) = 9 + (Σ i < k . (if i < 1 then 0 else (9 + (Σ S < (2^i) . (if S < 1 then 0 else 33)))))
+        NT_powerProduct(k, addrBase, ppBase) = Σ i < k . (if i < 1 then 0 else (Σ S < (2^i) . (if S < 1 then 0 else 1)))
         NL_powerProductRelease(k, addrBase, ppBase, cb) = (Σ i < k . (Σ S < (2^max(0, k - (i + 1))) . (if S < 1 then 0 else 19))) + (Σ i < k . 9)
         NT_powerProductRelease(k, addrBase, ppBase, cb) = 0
-        NL_maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff) = Σ mL < (2^kL) . (Σ mH < (2^kH) . (if (Tbar[mL + tOff] // 2^mH % 2) = 1 then 9 else 0))
-        NT_maskedPhaseFlips(kL, kH, ppLow, ppHigh, tOff) = Σ mL < (2^kL) . (Σ mH < (2^kH) . (if (Tbar[mL + tOff] // 2^mH % 2) = 1 then 0 else 0))
-        NL_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = (Σ i < W . 10) + NL_powerProduct(w // 2, addrBase, ppLow) + NL_powerProduct(max(0, w - w // 2), addrBase + w // 2, ppHigh) + (Σ i < W . NL_maskedPhaseFlips(w // 2, max(0, w - w // 2), ppLow, ppHigh, W * tOff * 2^(w // 2) + i * 2^(w // 2)))
-        NT_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = NT_powerProduct(w // 2, addrBase, ppLow) + NT_powerProduct(max(0, w - w // 2), addrBase + w // 2, ppHigh) + (Σ i < W . NT_maskedPhaseFlips(w // 2, max(0, w - w // 2), ppLow, ppHigh, W * tOff * 2^(w // 2) + i * 2^(w // 2)))
+        NL_maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, cb) = Σ mL < (2^kL) . (Σ mH < (2^kH) . 9)
+        NT_maskedPhaseParity(W, kL, kH, ppLow, ppHigh, tOff, cb) = 0
+        NL_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = (Σ i < W . 10) + NL_powerProduct(w // 2, addrBase, ppLow) + NL_powerProduct(max(0, w - w // 2), addrBase + w // 2, ppHigh) + NL_maskedPhaseParity(W, w // 2, max(0, w - w // 2), ppLow, ppHigh, tOff, cb)
+        NT_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = NT_powerProduct(w // 2, addrBase, ppLow) + NT_powerProduct(max(0, w - w // 2), addrBase + w // 2, ppHigh) + NT_maskedPhaseParity(W, w // 2, max(0, w - w // 2), ppLow, ppHigh, tOff, cb)
         NL_cxUnlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = NL_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + NL_powerProductRelease(w // 2, addrBase, ppLow, W + cb) + NL_powerProductRelease(max(0, w - w // 2), addrBase + w // 2, ppHigh, max(0, W + cb + 2^(w // 2) - (w // 2 + 1)))
         NT_cxUnlookup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) = NT_cxPhaseFixup(W, posBase, posStride, segLen, segStride, w, addrBase, ppLow, ppHigh, tOff, cb) + NT_powerProductRelease(w // 2, addrBase, ppLow, W + cb) + NT_powerProductRelease(max(0, w - w // 2), addrBase + w // 2, ppHigh, max(0, W + cb + 2^(w // 2) - (w // 2 + 1)))
         NL_cxLaRunwayAt(w, W, bits, gSep, pieceLen, lg, addrBase, ancBase, ppLow, ppHigh, runBase, anzBase, ctrlIdx, tOff, cb) = NL_unaryQROMSegCoh(w, W, addrBase, ancBase, pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, 1, gSep, pieceLen + 1, ctrlIdx, 0, tOff, cb) + NL_qclaRunwayAddC(bits, gSep, pieceLen, lg, runBase, anzBase) + NL_cxUnlookup(W, pieceLen * (max(0, bits + gSep - 1) // gSep) + runBase, 1, gSep, pieceLen + 1, w, addrBase, ppLow, ppHigh, tOff, max(0, cb + 2^w - 1))
@@ -199,8 +199,7 @@ define cliffPP(k) = k + 1
 define cliffPPRelease(k) = 5*toffPP(k) + k + 1
 define measPPRelease(k) = toffPP(k)
 define toffPhaseup(w) = toffPP(halfLo(w)) + toffPP(halfHi(w))
-define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH))
-define czUnlookup(ww, w, tOff) = Σ i < ww . czMasked(halfLo(w), halfHi(w), tOff*(ww*2^halfLo(w)) + i*2^halfLo(w))
+define czUnlookup(ww, w, tOff) = 2^halfLo(w)*2^halfHi(w)
 define cliffUnlookup(ww, w, tOff) = 2*ww + cliffPP(halfLo(w)) + cliffPP(halfHi(w)) + cliffPPRelease(halfLo(w)) + cliffPPRelease(halfHi(w)) + 3*czUnlookup(ww, w, tOff)
 define measUnlookup(W, w) = W + measPPRelease(halfLo(w)) + measPPRelease(halfHi(w))
 define toffLookupAdd(w, b, sep, plen, lg) = toffQROM(w) + toffRunwayQ(b, sep, plen, lg) + toffPhaseup(w)
@@ -266,6 +265,7 @@ define posXor(n+1, z, posBase, posStride, segLen, segStride, v) = xorBitAt(posXo
 define prepZeroWord(bits, regBase, accBase, addBase, z) = setReg(setReg(setReg(z, regBase, bits, 0), accBase, bits, 0), addBase, bits + 1, 0)
 define ppWord(k, a) = Σ S < 2^k . ppSpec(k, a, S)*2^S
 define maskedPhase(kL, kH, ppLow, ppHigh, tOff, z) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH)*bit(z, ppLow + mL)*bit(z, ppHigh + mH))
+define parityPhase(W, kL, kH, ppLow, ppHigh, tOff, r, z) = Σ i < W . bit(r, i)*maskedPhase(kL, kH, ppLow, ppHigh, tOff*(W*2^kL) + i*2^kL, z)
 define mulPrepWord(bits, low, regBase, accBase, addBase, z) = setReg(setReg(setReg(z, regBase, bits, getReg(z, regBase, low)), accBase, bits, 0), addBase, bits + 1, 0)
 define swapRegS(z, aBase, aStride, yBase, yStride, n) = xorRegS(xorRegS(z, aBase, aStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n)), yBase, yStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n))
 define addConstWord(bits, cst, accBase, z) = setReg(z, accBase, bits, getReg(z, accBase, bits) + cst)

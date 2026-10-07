@@ -39,6 +39,35 @@ Status (2026-10-04):
   leaf rule (stage 5): a `RotsSound` for a seven-rotation block, from `ccz_channel`,
   `invis_cczJunk` and `ccz_ideal` through `OCapsule.of_exact_unitary`.
 
+Status (2026-10-06): stages 2–6 done for `S-CCZ`; a second window rule `S-CCX` installed; CainXu2026
+switched to `S-CCX`.
+
+- **`S-CCX`.** The window is the whole Toffoli `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` (four
+  positive quarters, as P3 writes `H_t`). Its template `ccxTel` is the `|CCZ>` teleportation
+  conjugated by `H` on the target. The target couples through `M(X_t Z_z)`, its frames are `X_t`,
+  and the fix-ups `CZ(b,t)`, `CZ(a,t)` become `CNOT(b,t)`, `CNOT(a,t)`, written joint quarter first
+  (the order R1's fused-CX pattern reads). It uses 12 sites and 24 records, like `cczTel`.
+  - OCaml: `Pass_select.match_ccx`, `Ppmc.ccx_tel`, option `progc --ccx`; the unit table
+    `Progc.uses_ccx` turns it on for CainXu2026 only.
+  - Lean: `Rules.matchCcx`, `Tmpl.ccxTel`, `Allocation.ccxTelAt`; `selectRunF ccz ccx` tries `S-CCX`
+    first.
+- **Proofs.** All with standard axioms, no `sorry`.
+  - `QParamPPM/CczTeleport`: `CcxCapsule.ccx_channel`, `CcxIdeal.ccx_ideal` (the six-step window
+    is `CCX` up to phase, via `ToffoliAlgebra.quarter_ccz`), `HConj` (conjugation by `H` on one
+    wire, closed under sequencing, measurement and fresh commands).
+  - `Descent/Passes/CczLeaf`: the leaves `rotsSound_ccz`, `rotsSound_ccx`, and the pass chain with
+    both options. `compileKW ccz ccx`, `compile_sound_at_with`, the located-noise data condition,
+    `LibCompiledW`, the endpoints `ground_endpoint_synth_with`, `CliffordT.ground_endpoint_ct_with`
+    and `groundOKB_of_admitted_with`, and no-reuse.
+  - The gadget-row lane (`GadgetRow`, `GadgetRowGiven`, `LibRows`) takes the options. The old
+    theorem names are the `false false` corollaries, so GE2021 and Gidney2025 are unchanged.
+- **CainXu2026.** The artifact is `compileKW false true` of the source: the kernel pins in
+  `ArtifactIsTheCompilation` cover every gadget body and the program body. `|T>` preparations go
+  from 78 to 8 and `|CCZ>` from 1 to 11. Downstream, R1 already fused these Toffolis, so the `.qec`
+  is unchanged in counts: 287 merges, 11 `|CCZ>`, 22 `|Y+>`.
+- **Not switched.** Gidney2025 waits for its owner's final results. GE2021 needs the `|AutoCCZ>`
+  form (`S-ACCX`), which is next.
+
 ## 1. What changes
 
 Today `CCX(a,b,t)` is `H t · ccz(a,b,t) · H t`, and `ccz` is seven depth-3 rotations. P5 selects

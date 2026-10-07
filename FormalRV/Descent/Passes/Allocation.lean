@@ -87,6 +87,35 @@ def cczTelAt (s mb a b c : GExpr) : QParamPPMAST :=
     , .cond (mAt mb 0) (.cond (mAt mb 2) (.frameP [⟨b, .z, .q⟩]))
     , .cond (mAt mb 1) (.cond (mAt mb 2) (.frameP [⟨a, .z, .q⟩])) ]
 
+/-- `CNOT(u, t)` as three pi/4 gadgets, joint quarter first: `(+, Z_u X_t)`, `(-, Z_u)`,
+`(-, X_t)` on sites `s, s+1, s+2` and record bands `k, k+2, k+4` (OCaml `Ppmc.fix_quarters`). -/
+def cnotQuartersAt (s k u t : GExpr) : QParamPPMAST :=
+  QParamPPMAST.seqAll
+    [ quarterAt (.add s (.lit 0)) (.add k (.lit 0)) ⟨false, .lit 2, [⟨u, .z, .q⟩, ⟨t, .x, .q⟩]⟩
+    , quarterAt (.add s (.lit 1)) (.add k (.lit 2)) ⟨true, .lit 2, [⟨u, .z, .q⟩]⟩
+    , quarterAt (.add s (.lit 2)) (.add k (.lit 4)) ⟨true, .lit 2, [⟨t, .x, .q⟩]⟩ ]
+
+/-- The S-CCX template (`Ppmc.ccx_tel`) at site `s` and record base `mb`. -/
+def ccxTelAt (s mb a b t : GExpr) : QParamPPMAST :=
+  let site := fun i : Nat => GExpr.add s (.lit i)
+  QParamPPMAST.seqAll
+    [ .prepMagic .cczState s
+    , .measP [⟨a, .z, .q⟩, ⟨site 0, .z, .anc⟩] (mAt mb 0)
+    , .measP [⟨b, .z, .q⟩, ⟨site 1, .z, .anc⟩] (mAt mb 1)
+    , .measP [⟨t, .x, .q⟩, ⟨site 2, .z, .anc⟩] (mAt mb 2)
+    , .measP [⟨site 0, .x, .anc⟩] (mAt mb 3)
+    , .measP [⟨site 1, .x, .anc⟩] (mAt mb 4)
+    , .measP [⟨site 2, .x, .anc⟩] (mAt mb 5)
+    , .cond (mAt mb 3) (.frameP [⟨a, .z, .q⟩])
+    , .cond (mAt mb 4) (.frameP [⟨b, .z, .q⟩])
+    , .cond (mAt mb 5) (.frameP [⟨t, .x, .q⟩])
+    , .cond (mAt mb 0) (cnotQuartersAt (site 3) (.add mb (.lit 6)) b t)
+    , .cond (mAt mb 1) (cnotQuartersAt (site 6) (.add mb (.lit 12)) a t)
+    , .cond (mAt mb 2) (czQuartersAt (site 9) (.add mb (.lit 18)) a b)
+    , .cond (mAt mb 0) (.cond (mAt mb 1) (.frameP [⟨t, .x, .q⟩]))
+    , .cond (mAt mb 0) (.cond (mAt mb 2) (.frameP [⟨b, .z, .q⟩]))
+    , .cond (mAt mb 1) (.cond (mAt mb 2) (.frameP [⟨a, .z, .q⟩])) ]
+
 /-- A template's text at ancilla site `a` and record base `mb`. -/
 def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .phase => .nop
@@ -95,6 +124,7 @@ def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .inject r => injectAt a mb r
   | .synth r => ppmRotSynth r
   | .cczTel x y z => cczTelAt a mb x y z
+  | .ccxTel x y z => ccxTelAt a mb x y z
 
 /-! ## §2. The ground resource semantics -/
 
@@ -243,6 +273,12 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [cczTelAt, czQuartersAt, claims_seqAll, claims, mAt, quarterAt_claims, Tmpl.demand,
           Tmpl.anc, Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
+  | ccxTel x y z =>
+      rw [Tmpl.inst]
+      cases ρ <;> refine ⟨?_, ?_⟩ <;>
+        simp [ccxTelAt, cnotQuartersAt, czQuartersAt, claims_seqAll, claims, mAt,
+          quarterAt_claims, Tmpl.demand, Tmpl.anc, Tmpl.recs, base,
+          FormalRV.Symbolic.NExpr.eval] <;> omega
 
 /-! ## §5. Cursors and blocks -/
 

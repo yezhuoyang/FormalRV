@@ -65,6 +65,8 @@ def prePPR (k ab pp cb : Nat) : Prop :=
 def preFlips (kL kH lo hi : Nat) : Prop :=
   lo + 2 ^ kL ≤ Q ∧ hi + 2 ^ kH ≤ Q ∧ Disj lo (2 ^ kL) hi (2 ^ kH)
 
+def preParity (W kL kH lo hi cb : Nat) : Prop := preFlips Q kL kH lo hi ∧ Q ≤ cb ∧ cb + W ≤ D
+
 def preQROM (d W ab anc pb ps sl ss ctrl cb : Nat) : Prop :=
   ctrl < Q ∧ ab + d ≤ Q ∧ anc + d ≤ Q ∧ Disj ab d anc d ∧ Disj ctrl 1 ab d ∧ Disj ctrl 1 anc d ∧
     (∀ j < W, pos pb ps sl ss j < Q ∧ pos pb ps sl ss j ≠ ctrl ∧
@@ -170,9 +172,9 @@ def K : String → Contract
   | "powerProductRelease" =>
       ⟨fun e o ↦ o = 0 ∧ prePPR Q D (val e "k") (val e "addrBase") (val e "ppBase") (val e "cb"),
         fun _ ↦ 0⟩
-  | "maskedPhaseFlips" =>
-      ⟨fun e o ↦ o = 0 ∧ preFlips Q (val e "kL") (val e "kH") (val e "ppLow") (val e "ppHigh"),
-        fun _ ↦ 0⟩
+  | "maskedPhaseParity" =>
+      ⟨fun e o ↦ o = 0 ∧ preParity Q D (val e "W") (val e "kL") (val e "kH") (val e "ppLow")
+        (val e "ppHigh") (val e "cb"), fun _ ↦ 0⟩
   | "cxIQFTRead" =>
       ⟨fun e o ↦ o = 0 ∧ val e "expWire" + val e "m" * val e "wExp" + val e "wExp" ≤ Q,
         fun _ ↦ 0⟩
@@ -330,7 +332,8 @@ scoped macro "gadget_intro" : tactic => `(tactic| (
   subst hR
   simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preCell, preAdder,
       preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
-      preFlips, preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
+      preFlips, preParity,
+      preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
       preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
       preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] at hpre ⊢))
 
@@ -341,7 +344,8 @@ scoped macro "call_k" ps:term : tactic => `(tactic| (
     simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
       List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCell, preAdder,
       preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
-      preFlips, preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
+      preFlips, preParity,
+      preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
       preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
       preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] <;>
     simp))
@@ -359,7 +363,8 @@ scoped macro "callk" : tactic => `(tactic| (
     simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
       List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCell, preAdder,
       preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
-      preFlips, preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
+      preFlips, preParity,
+      preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
       preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
       preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] <;>
     simp))

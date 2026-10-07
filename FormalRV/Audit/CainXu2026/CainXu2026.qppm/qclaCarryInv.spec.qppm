@@ -5,5 +5,5 @@ spec qclaCarryInv:
   assumes   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, n + 1, cWordPG(n, getRegS(z, qb, st, n), getReg(z, qz + 1, n)))⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, qx, n, 0), qz, 1, 0)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaCarryInv(n, lg, qb, st, qz, qx) + pT * NT_qclaCarryInv(n, lg, qb, st, qz, qx) + pI * N_I)
   outcomes  none
-  resource   { meas: 84·(lg·n)+84·(lg·(n-1))+84·(lg·((n+1)/2-1))+84·n+84·((lg-1)·(n-1)), frame: 78·(lg·n)+78·(lg·(n-1))+78·(lg·((n+1)/2-1))+78·n+78·((lg-1)·(n-1)), magicT: 14·(lg·n)+14·(lg·(n-1))+14·(lg·((n+1)/2-1))+14·n+14·((lg-1)·(n-1)), synthEps: 0 }
+  resource   { meas: 48·(lg·n)+48·(lg·(n-1))+48·(lg·((n+1)/2-1))+48·n+48·((lg-1)·(n-1)), frame: 60·(lg·n)+60·(lg·(n-1))+60·(lg·((n+1)/2-1))+60·n+60·((lg-1)·(n-1)), magicT: 2·(lg·n)+2·(lg·(n-1))+2·(lg·((n+1)/2-1))+2·n+2·((lg-1)·(n-1)), synthEps: 0 }
 

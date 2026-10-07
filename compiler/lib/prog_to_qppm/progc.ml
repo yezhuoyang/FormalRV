@@ -913,11 +913,21 @@ let compile_path (path : string) : string =
     (`Pass_select.ccz_enabled`) is on for no unit yet. *)
 let uses_ccz (_nm : string) : bool = false
 
+(** `S-CCX` (`Pass_select.ccx_enabled`, the whole Toffoli through one plain |CCZ>) is on for
+    CainXu2026; its pins are `compileKW false true` (Lean `CczLeaf.PinTest`). *)
+let uses_ccx (nm : string) : bool = nm = "CainXu2026"
+
 (** `progc --ccz`: compile every named unit with S-CCZ, whatever the table says. *)
 let force_ccz = ref false
+
+(** `progc --ccx`: compile every named unit with S-CCX (whole Toffoli via plain |CCZ>). *)
+let force_ccx = ref false
 
 let compile_unit (nm : string) : string =
   trace_norm_metric := true;
   Pass_select.ccz_enabled := !force_ccz || uses_ccz nm;
-  Fun.protect ~finally:(fun () -> trace_norm_metric := false; Pass_select.ccz_enabled := false)
+  Pass_select.ccx_enabled := !force_ccx || uses_ccx nm;
+  Fun.protect ~finally:(fun () ->
+      trace_norm_metric := false; Pass_select.ccz_enabled := false;
+      Pass_select.ccx_enabled := false)
     (fun () -> compile_path (src_of nm))

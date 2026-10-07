@@ -5,5 +5,5 @@ spec qclaCLevel:
   assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |cLevelWord(n, qb, st, qz, qx, s, z)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaCLevel(n, qb, st, qz, qx, s) + pT * NT_qclaCLevel(n, qb, st, qz, qx, s) + pI * N_I)
   outcomes  none
-  resource   { meas: 84·((n/2^(s)+1)/2-1), frame: 78·((n/2^(s)+1)/2-1), magicT: 14·((n/2^(s)+1)/2-1), synthEps: 0 }
+  resource   { meas: 48·((n/2^(s)+1)/2-1), frame: 60·((n/2^(s)+1)/2-1), magicT: 2·((n/2^(s)+1)/2-1), synthEps: 0 }
 

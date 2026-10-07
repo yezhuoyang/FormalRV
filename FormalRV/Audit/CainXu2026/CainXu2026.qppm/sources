@@ -46,7 +46,7 @@ copyWindowTo.qppm
 unaryQROMSegCoh.qppm
 powerProduct.qppm
 powerProductRelease.qppm
-maskedPhaseFlips.qppm
+maskedPhaseParity.qppm
 cxPhaseFixup.qppm
 cxUnlookup.qppm
 cxLaRunwayAt.qppm
@@ -105,7 +105,7 @@ copyWindowTo.spec.qppm
 unaryQROMSegCoh.spec.qppm
 powerProduct.spec.qppm
 powerProductRelease.spec.qppm
-maskedPhaseFlips.spec.qppm
+maskedPhaseParity.spec.qppm
 cxPhaseFixup.spec.qppm
 cxUnlookup.spec.qppm
 cxLaRunwayAt.spec.qppm

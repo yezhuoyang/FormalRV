@@ -48,7 +48,7 @@ theorem cainxu2026_gadget_rows
     (hc : AgreeOff countS countA env ae c)
     (hwL : ∀ k, (ctDepthL k : ℝ) ≤ (c.lookupArr "synthBits" k).re)
     (hwT : ∀ k, (ctDepthT k : ℝ) ≤ (c.lookupArr "tSynth" k).re)
-    (Tg : QParamPPMAST) (hTg : compileK (cgOf d.g d.xs) = some Tg)
+    (Tg : QParamPPMAST) (hTg : compileKW false true (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst cxArtifact.gadgets ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F)
     (hbud : d.E.isSome = true → ∀ f Gp, inst cxArtifact.gadgets ae f env (printed Tg) = some Gp →
       budget (ctEps ae) Gp ≤ boundValue xCX_defs F c d.E) :
@@ -61,12 +61,12 @@ theorem cainxu2026_gadget_rows
       LocatedRow (blockOf d.art) xCX_defs F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) d.art.bound N := by
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false true] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled cxSourceGadgets L :=
-    libCompiled_raw cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hlib : LibCompiledW false true cxSourceGadgets L :=
+    libCompiledW_raw false true cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   rw [cx_defs] at hbud ⊢
-  have H := lib_row_located (gadgetsOK_of_b source_gadgets_ok) hlib hLp cx_transport cx_facts
+  have H := lib_row_located_with false true (gadgetsOK_of_b source_gadgets_ok) hlib hLp cx_transport cx_facts
     (libKP_of_libK (Admission.libK Q D ae hQD)) hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg hfuel hbud
   have hgiven : d.art.given = none := by
     rw [gadgetRow_given cx_transport cx_facts hd]; exact given_none_of cx_givenRows hd

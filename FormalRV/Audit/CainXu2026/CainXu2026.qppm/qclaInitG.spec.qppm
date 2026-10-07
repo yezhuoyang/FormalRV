@@ -8,5 +8,5 @@ spec qclaInitG:
   assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |ccxWord(n, z, qa, st, qb, st, qz + 1, 1)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_qclaInitG(n, qa, qb, st, qz) + pT * NT_qclaInitG(n, qa, qb, st, qz) + pI * N_I)
   outcomes  none
-  resource   { meas: 42·n, frame: 39·n, magicT: 7·n, synthEps: 0 }
+  resource   { meas: 24·n, frame: 30·n, magicT: n, synthEps: 0 }
 

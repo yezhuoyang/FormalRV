@@ -42,7 +42,7 @@ theorem all_ok : ∀ g ∈ cxSourceGadgets.map (·.name), GadgetOK Q D ae g := b
     "relocUmaChainRev", "relocAdder", "cPrepMasked", "cPrepConst", "ctrlAddConst",
     "addConstInto", "mulAccConst", "mulAccConstLow", "cxCascade", "accYSwapG",
     "mulInPlaceConst", "mulFromLowConst", "cosetPrepFromZero", "copyWindowTo",
-    "unaryQROMSegCoh", "powerProduct", "powerProductRelease", "maskedPhaseFlips",
+    "unaryQROMSegCoh", "powerProduct", "powerProductRelease", "maskedPhaseParity",
     "cxPhaseFixup", "cxUnlookup", "cxLaRunwayAt", "cxLaAt", "cxMultiplyAdd", "cxMultiplication",
     "cxModExp", "cxIQFTRead", "cxIQFT", "cxExpMeasure"] from rfl]
   simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
@@ -60,7 +60,7 @@ theorem all_ok : ∀ g ∈ cxSourceGadgets.map (·.name), GadgetOK Q D ae g := b
     ok_mulAccConst Q D ae, ok_mulAccConstLow Q D ae, ok_cxCascade Q D ae hQD,
     ok_accYSwapG Q D ae, ok_unused Q D ae _ (fun _ _ h ↦ h), ok_mulFromLowConst Q D ae,
     ok_coset Q D ae, ok_copyWindow Q D ae hQD, ok_qrom Q D ae hQD, ok_powerProduct Q D ae hQD,
-    ok_powerProductRelease Q D ae hQD, ok_flips Q D ae hQD, ok_phaseFix Q D ae hQD,
+    ok_powerProductRelease Q D ae hQD, ok_parity Q D ae hQD, ok_phaseFix Q D ae hQD,
     ok_unlookup Q D ae, ok_runwayAt Q D ae, ok_laAt Q D ae, ok_mulAdd Q D ae, ok_mult Q D ae,
     ok_modExp Q D ae, ok_iqftRead Q D ae hQD, ok_iqft Q D ae, ok_expMeas Q D ae⟩
 

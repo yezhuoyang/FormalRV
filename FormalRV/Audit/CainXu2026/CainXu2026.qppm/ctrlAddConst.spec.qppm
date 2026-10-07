@@ -6,5 +6,5 @@ spec ctrlAddConst:
   assumes {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, bits + 1, 0)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |addConstWord(bits, bit(z, ctrlIdx)*cst, accBase, setReg(z, addBase, bits + 1, 0))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_ctrlAddConst(bits, cst, ctrlIdx, accBase, addBase) + pT * NT_ctrlAddConst(bits, cst, ctrlIdx, accBase, addBase) + pI * N_I)
   outcomes none
-  resource   { meas: 212·bits, frame: 216·bits, magicT: 28·bits, synthEps: 0 }
+  resource   { meas: 176·bits, frame: 198·bits, magicT: 16·bits, synthEps: 0 }
 

@@ -346,9 +346,10 @@ theorem transportRow_given {src : SpecBlock} {u : String} {E : Option SExpr} {l 
 (`sourceSemanticAt_none`, `locatedRowGiven_none`).  The extra inputs: the `given` clause reads no
 name of the noise specification (`hfg`), and the printed row's `given` is the transported one
 (`hrg`). -/
-theorem gadget_row_located_given
-    {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiled gs L)
-    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileK cg = some Tg) (hshift : rawShiftFree cg = true)
+theorem gadget_row_located_given_with
+    (ccz ccx : Bool)
+    {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz ccx gs L)
+    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz ccx cg = some Tg) (hshift : rawShiftFree cg = true)
     {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
     (hadm : ∀ R, dict cg = some R →
@@ -385,11 +386,11 @@ theorem gadget_row_located_given
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
       LocatedRowGiven row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) r'.bound N := by
-  have hE := ground_endpoint_ct gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
+  have hE := CliffordT.ground_endpoint_ct_with ccz ccx gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
     hD hA hR hM n hadm
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec rs hrs V xL xT N hN ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_specG hE hsrc f F' sites r hfit hsites hrec
-  have hok := groundOKB_of_admitted gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
+  have hok := groundOKB_of_admitted_with ccz ccx gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
     hM n hadm f F' sites r hfit hsites hrec
   obtain ⟨f₀, G₀, hf₀, hfe₀⟩ := hfuel
   obtain ⟨cNch, -, nL, nT, sL, sT, hb⟩ := located_counts_printed hrs hden hN hTL hTT hrL hrT hp hc
@@ -461,6 +462,50 @@ theorem gadget_row_located_given
     exact (renest_holds de F cN (N ρ) _).mpr
       ((holds_widen_renest de F cN (N ρ) (gadgetLterm g xs) _).mpr hout)
 
+/-- `gadget_row_located_given_with` without the window rules (`S-CCZ`, `S-CCX` off). -/
+theorem gadget_row_located_given
+    {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiled gs L)
+    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileK cg = some Tg) (hshift : rawShiftFree cg = true)
+    {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
+    (hadm : ∀ R, dict cg = some R →
+      AdmitL (AdmitCall gs (SynthOK D ae) D ae n) (SynthOK D ae) D ae env 0 R)
+    {src : SpecBlock} {de : DefEnv} {F : Nat} {c : Ctx}
+    (hsrc : ∀ Cs : BaseCom dim, GAt gs ae dim env 0 cg Cs → SourceSemanticAt src de F c dim Cs)
+    (hdata : OutcomesOnData de F c D src.outcomes)
+    (hde : DefEnvFresh de locNames) (hfa : FreshOff locNames (stateVarsOf src.assumes))
+    (hfe : FreshOff locNames (stateVarsOf src.ensures))
+    (hfo : FreshOff locNames (outcomesVarsOf src.outcomes))
+    (hfg : FreshOff locNames (givenVarsOf src.given))
+    {S A : List String} (hTL : TableOK .L (printedLib L) de S A)
+    (hTT : TableOK .T (printedLib L) de S A)
+    {lL lT : Lin} (hrL : renderLin .L (printed Tg) = .ok lL) (hrT : renderLin .T (printed Tg) = .ok lT)
+    (hp : pOK S A (printed Tg) = true) (hc : AgreeOff S A env ae c)
+    (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
+    (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
+    (hfuel : ∃ f₀ G₀, inst (printedLib L) ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F)
+    {g : String} {xs : List String} {Eopt : Option SExpr} {r' : Row}
+    (hrow : transportRow (Row.ofBlock src none) g Eopt (some (gadgetLterm g xs)) = some r')
+    (hcL : lL.toExpr = .app ("NL_" ++ countIdent g) (xs.map SExpr.var))
+    (hcT : lT.toExpr = .app ("NT_" ++ countIdent g) (xs.map SExpr.var))
+    (hfx : FreshOff locNames xs)
+    (hfE : FreshOff locNames ((Eopt.map SExpr.varsOf).getD []))
+    (hbud : ∀ f Gp, inst (printedLib L) ae f env (printed Tg) = some Gp →
+      budget (ctEps ae) Gp ≤ boundValue de F c Eopt)
+    (row : SpecBlock) (hra : row.assumes = r'.assumes) (hre : row.ensures = r'.ensures)
+    (hro : row.outcomes = r'.outcomes) (hrg : row.given = r'.given) :
+    (∃ f F' sites r, groundFit (ctPolicy ae) (printedLib L) f F' ae ab mb ma env (printed Tg) =
+      some (sites, r)) ∧
+    ∀ f F' sites r, groundFit (ctPolicy ae) (printedLib L) f F' ae ab mb ma env (printed Tg) =
+      some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
+    ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
+      LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
+      LocatedRowGiven row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
+        (pool ma mb (mb + r)) r'.bound N :=
+  gadget_row_located_given_with false false hgs ((libCompiledW_false gs L).2 hlib)
+    ((compileKW_false _).trans hTg) hshift hD hA hR hM n hadm hsrc hdata hde hfa hfe hfo hfg hTL hTT
+    hrL hrT hp hc hwL hwT hfuel hrow hcL hcT hfx hfE hbud row hra hre hro hrg
+
 #verify_clean locatedRowGiven_none
 #verify_clean sourceSemanticAt_iff
 #verify_clean sourceSemanticAt_fields
@@ -472,6 +517,7 @@ theorem gadget_row_located_given
 #verify_clean sourceSemanticAt_defEnv_congr
 #verify_clean locatedRowGiven_ext
 #verify_clean transportRow_given
+#verify_clean gadget_row_located_given_with
 #verify_clean gadget_row_located_given
 
 end FormalRV.Descent.Passes.GadgetRowGiven

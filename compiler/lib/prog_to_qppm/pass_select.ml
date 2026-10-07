@@ -31,6 +31,7 @@ type tmpl =
   | Inject of rot_sym
   | Synth of rot_sym
   | CczTel of gexpr * gexpr * gexpr
+  | CcxTel of gexpr * gexpr * gexpr
 
 type block = tmpl list
 
@@ -52,6 +53,7 @@ let anc_demand : tmpl -> int = function
   | Quarter _ -> 1
   | Inject _ -> 3
   | CczTel _ -> 12
+  | CcxTel _ -> 12
   | _ -> 0
 
 (** Outcome records one instance writes.  A π/4 writes two; a π/8 writes two plus
@@ -60,6 +62,7 @@ let rec_demand : tmpl -> int = function
   | Quarter _ -> 2
   | Inject r -> if r.rneg then 6 else 4
   | CczTel _ -> 24
+  | CcxTel _ -> 24
   | _ -> 0
 
 (* ── The optional window rule S-CCZ (docs/design/CCZ_SELECTION_PASS.md). ──────
@@ -94,10 +97,52 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
       | _ -> None)
   | _ -> None
 
+(* -- The optional window rule S-CCX (user decision 2026-10-06): the whole Toffoli through one
+   plain |CCZ>, the target coupled through X_t (R1's `lower_ccz ~toffoli:true` form).
+
+     d |- a<>b, a<>c, b<>c     d |- rs =>S* ts
+     ------------------------------------------------------------------------ [S-CCX]
+     d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t) ++ rs =>S* CcxTel(a,b,t) :: ts
+
+   Q is a positive pi/4 rotation (all four), as R1's Toffoli fusion and Lean's
+   `ToffoliAlgebra.quarter_ccz`; in time order the six steps are CCX(a,b,t) up to a global
+   phase (Lean `CczTeleport.denote_ccxWindow`). *)
+
+let ccx_enabled = ref false
+
+let is_depth (k : int) (r : rot_sym) = closed_e r.rexp && eval0 r.rexp = k
+
+let one_on (kind : pkind) (t : gexpr) (r : rot_sym) =
+  is_depth 2 r && not r.rneg
+  && (match r.raxis with
+      | [ f ] -> f.kind = kind && f.reg = Q && f.sel = None && f.qubit = t
+      | _ -> false)
+
+let match_ccx (dist : Ppmc.dwires) (rs : rot_sym list) :
+    ((gexpr * gexpr * gexpr) * rot_sym list) option =
+  match rs with
+  | qz1 :: qx1 :: fz :: rest -> (
+      match qz1.raxis with
+      | [ ({ kind = Z; reg = Q; sel = None; qubit = t } : pfactor) ]
+        when one_on Z t qz1 && one_on X t qx1 && is_depth 1 fz
+             && (match fz.raxis with
+                 | [ f ] -> f.kind = Z && f.reg = Q && f.sel = None && f.qubit = t
+                 | _ -> false) -> (
+          match match_ccz dist rest with
+          | Some ((a, b, c), qx2 :: qz2 :: rest')
+            when c = t && one_on X t qx2 && one_on Z t qz2 ->
+              Some ((a, b, t), rest')
+          | _ -> None)
+      | _ -> None)
+  | _ -> None
+
 let rec select_run (dist : Ppmc.dwires) (rs : rot_sym list) : block =
   match rs with
   | [] -> []
   | r :: rest -> (
+      match if !ccx_enabled then match_ccx dist rs else None with
+      | Some ((a, b, t), rest') -> CcxTel (a, b, t) :: select_run dist rest'
+      | None ->
       match if !ccz_enabled then match_ccz dist rs else None with
       | Some ((a, b, c), rest') -> CczTel (a, b, c) :: select_run dist rest'
       | None -> select r :: select_run dist rest)
@@ -116,6 +161,8 @@ let tmpl_pretty : tmpl -> string = function
   | Synth r -> "synth " ^ Ppmc.rot_of r ^ "   [scoped band]"
   | CczTel (a, b, c) ->
       "ccz-teleport " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty c ^ "   [anc 12, rec 24]"
+  | CcxTel (a, b, t) ->
+      "ccz-toffoli " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 12, rec 24]"
 
 let render (p : tmpl_ir) : string list =
   Pass_ir.render (fun i b -> List.map (fun t -> Pass_ir.ind i ^ tmpl_pretty t) b) 2 p

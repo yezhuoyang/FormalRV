@@ -8,5 +8,5 @@ spec mulFromLowConst:
   * |mulPrepWord(bits, low, regBase, accBase, addBase, z)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |setReg(mulPrepWord(bits, low, regBase, accBase, addBase, z), regBase, bits, cst*getReg(z, regBase, low))⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase) + pT * NT_mulFromLowConst(bits, low, cst, cstInv, regBase, accBase, addBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 18·bits+212·(bits·low)+212·bits^(2), frame: 24·bits+216·(bits·low)+216·bits^(2), magicT: 28·(bits·low)+28·bits^(2), synthEps: 0 }
+  resource   { meas: 18·bits+176·(bits·low)+176·bits^(2), frame: 24·bits+198·(bits·low)+198·bits^(2), magicT: 16·(bits·low)+16·bits^(2), synthEps: 0 }
 

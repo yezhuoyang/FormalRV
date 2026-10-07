@@ -203,12 +203,16 @@ def rowChecks (d : GRow) : Bool :=
     (freshB locNames d.xs && (freshB locNames ((d.E.map svK).getD []) &&
     (srcApps d.src).all notCnt))))))))
 
-/-- The compiled call's printed count expressions and its parameter check. -/
-def countsOf (cS cA : List String) (d : GRow) :
+/-- The compiled call's printed count expressions and its parameter check, under the compile
+function `comp` (`compileK`, or `compileKW ccz ccx` with the window rules). -/
+def countsBy (comp : Circ → Option QParamPPMAST) (cS cA : List String) (d : GRow) :
     Option (Except String SExpr × Except String SExpr × Bool) :=
-  (compileK (cgOf d.g d.xs)).map fun T ↦
+  (comp (cgOf d.g d.xs)).map fun T ↦
     ((renderLin .L (printed T)).map Lin.toExpr, (renderLin .T (printed T)).map Lin.toExpr,
       pOK cS cA (printed T))
+
+/-- `countsBy` under the pass chain without window rules. -/
+abbrev countsOf (cS cA : List String) (d : GRow) := countsBy compileK cS cA d
 
 /-- …as the row names them: `NL_g(xs)`, `NT_g(xs)`. -/
 def countsExpected (d : GRow) : Option (Except String SExpr × Except String SExpr × Bool) :=
@@ -218,16 +222,21 @@ def countsExpected (d : GRow) : Option (Except String SExpr × Except String SEx
 /-- The rows printed with no synthesis budget. -/
 def quietRows (rows : List GRow) : List GRow := rows.filter fun d ↦ d.E.isNone
 
-/-- The symbolic synthesis request of a compiled call. -/
-def requestOf (art : PPMGadgetEnv) (quiet : List String) (d : GRow) : Option (Option ReqE) :=
-  (compileK (cgOf d.g d.xs)).map fun T ↦ (reqOf art quiet 64 (printed T)).map ReqE.norm
+/-- The symbolic synthesis request of a compiled call, under the compile function `comp`. -/
+def requestBy (comp : Circ → Option QParamPPMAST) (art : PPMGadgetEnv) (quiet : List String)
+    (d : GRow) : Option (Option ReqE) :=
+  (comp (cgOf d.g d.xs)).map fun T ↦ (reqOf art quiet 64 (printed T)).map ReqE.norm
+
+/-- `requestBy` under the pass chain without window rules. -/
+abbrev requestOf (art : PPMGadgetEnv) (quiet : List String) (d : GRow) :=
+  requestBy compileK art quiet d
 
 /-- ★★ **The library's computed facts** (one kernel evaluation each, over the whole list):
 the count tables against the row table `srcDefs ++ cnt`, the quiet library, freshness of the
 table, the count functions' names, the per-row checks, the callee formals, the printed counts and
-the zero budget of every row printed without one. -/
-structure LibFacts (gs : GadgetEnv) (art : PPMGadgetEnv) (srcDefs cnt : DefEnv)
-    (cS cA quiet : List String) (rows : List GRow) : Prop where
+the zero budget of every row printed without one, under the compile function `comp`. -/
+structure LibFactsBy (comp : Circ → Option QParamPPMAST) (gs : GadgetEnv) (art : PPMGadgetEnv)
+    (srcDefs cnt : DefEnv) (cS cA quiet : List String) (rows : List GRow) : Prop where
   tableL : tableOKB .L art (srcDefs ++ cnt) cS cA = true
   tableT : tableOKB .T art (srcDefs ++ cnt) cS cA = true
   quietLib : LibRotFree art quiet = true
@@ -236,9 +245,14 @@ structure LibFacts (gs : GadgetEnv) (art : PPMGadgetEnv) (srcDefs cnt : DefEnv)
   bodyNames : (bodyApps srcDefs).all notCnt = true
   checks : rows.all rowChecks = true
   params : rows.map (fun d ↦ (gs.find d.g).map (·.params)) = rows.map (fun d ↦ some d.xs)
-  counts : rows.map (countsOf cS cA) = rows.map countsExpected
-  zeroBudget : (quietRows rows).map (requestOf art quiet) =
+  counts : rows.map (countsBy comp cS cA) = rows.map countsExpected
+  zeroBudget : (quietRows rows).map (requestBy comp art quiet) =
     (quietRows rows).map (fun _ ↦ some (some .zero))
+
+/-- `LibFactsBy` under the pass chain without window rules. -/
+abbrev LibFacts (gs : GadgetEnv) (art : PPMGadgetEnv) (srcDefs cnt : DefEnv)
+    (cS cA quiet : List String) (rows : List GRow) : Prop :=
+  LibFactsBy compileK gs art srcDefs cnt cS cA quiet rows
 
 theorem map_eq_mem {α β : Type} {f g : α → β} :
     ∀ {l : List α}, l.map f = l.map g → ∀ a ∈ l, f a = g a
@@ -250,14 +264,14 @@ theorem map_eq_mem {α β : Type} {f g : α → β} :
     · exact map_eq_mem h.2 a ha
 
 /-- Every listed gadget's call compiles. -/
-theorem lib_compiles {gs : GadgetEnv} {art : PPMGadgetEnv} {srcDefs cnt : DefEnv}
-    {cS cA quiet : List String} {rows : List GRow}
-    (hF : LibFacts gs art srcDefs cnt cS cA quiet rows) :
-    ∀ d ∈ rows, ∃ Tg, compileK (cgOf d.g d.xs) = some Tg := by
+theorem lib_compiles {comp : Circ → Option QParamPPMAST} {gs : GadgetEnv} {art : PPMGadgetEnv}
+    {srcDefs cnt : DefEnv} {cS cA quiet : List String} {rows : List GRow}
+    (hF : LibFactsBy comp gs art srcDefs cnt cS cA quiet rows) :
+    ∀ d ∈ rows, ∃ Tg, comp (cgOf d.g d.xs) = some Tg := by
   intro d hd
   have h := map_eq_mem hF.counts d hd
-  unfold countsOf countsExpected at h
-  cases hc : compileK (cgOf d.g d.xs) with
+  unfold countsBy countsExpected at h
+  cases hc : comp (cgOf d.g d.xs) with
   | none => rw [hc] at h; cases h
   | some T => exact ⟨T, rfl⟩
 
@@ -305,14 +319,16 @@ with at most `V` idle locations meets the ARTIFACT'S PARSED ROW for the gadget,
 `ensures … within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)` and the
 relaxed outcomes, read in the source's `define`s followed by the count functions, with `pL`, `pT`,
 `pI`, `N_I = V` bound (`LocatedRowGiven`; `LocatedRow` when the row has no `given`). -/
-theorem lib_row_located
-    {gs : GadgetEnv} {L art : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiled gs L)
+theorem lib_row_located_with
+    (ccz ccx : Bool)
+    {gs : GadgetEnv} {L art : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz ccx gs L)
     (hart : printedLib L = art)
     {srcDefs cnt : DefEnv} {cS cA quiet : List String}
     {fs : List (String × List String)} {src : List Row} {plan : List Step}
     {arts : List (String × Option Row)} {Lp : Option SExpr}
     (htr : transportAll Lp fs src plan = some arts)
-    (hF : LibFacts gs art srcDefs cnt cS cA quiet (gadgetRows fs src plan arts))
+    (hF : LibFactsBy (compileKW ccz ccx) gs art srcDefs cnt cS cA quiet
+      (gadgetRows fs src plan arts))
     {K : String → Contract} {ae : ArrEnv} {D : Nat} (hK : LibKP gs (SynthOK D ae) D ae K)
     {d : GRow} (hd : d ∈ gadgetRows fs src plan arts)
     {Bmax Rmax ab mb ma F : Nat} {env : VarEnv} {c : Ctx}
@@ -324,7 +340,7 @@ theorem lib_row_located
     (hc : AgreeOff cS cA env ae c)
     (hwL : ∀ k, (ctDepthL k : ℝ) ≤ (c.lookupArr "synthBits" k).re)
     (hwT : ∀ k, (ctDepthT k : ℝ) ≤ (c.lookupArr "tSynth" k).re)
-    (Tg : QParamPPMAST) (hTg : compileK (cgOf d.g d.xs) = some Tg)
+    (Tg : QParamPPMAST) (hTg : compileKW ccz ccx (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst art ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F)
     (hbud : d.E.isSome = true → ∀ f Gp, inst art ae f env (printed Tg) = some Gp →
       budget (ctEps ae) Gp ≤ boundValue (srcDefs ++ cnt) F c d.E) :
@@ -377,7 +393,7 @@ theorem lib_row_located
     · exact Or.inl ⟨rfl, by rw [hce]; exact hpre⟩
   -- the printed counts
   have hcnt := map_eq_mem hF.counts d hd
-  simp only [countsOf, countsExpected, hTg, Option.map_some, Option.some.injEq,
+  simp only [countsBy, countsExpected, hTg, Option.map_some, Option.some.injEq,
     Prod.mk.injEq] at hcnt
   obtain ⟨cL, cT, cp⟩ := hcnt
   cases hrL : renderLin .L (printed Tg) with
@@ -405,7 +421,7 @@ theorem lib_row_located
       have hmem : d ∈ quietRows (gadgetRows fs src plan arts) :=
         List.mem_filter.mpr ⟨hd, by simp [hE]⟩
       have hq := map_eq_mem hF.zeroBudget d hmem
-      simp only [requestOf, hTg, Option.map_some, Option.some.injEq] at hq
+      simp only [requestBy, hTg, Option.map_some, Option.some.injEq] at hq
       have := budget_of_reqOf (ctEps ae) hF.quietLib ctDepthEps
         (fun q e he ↦ ctEps_le_depth ae q e he) hGp hq
       simpa [ReqE.eval, boundValue] using this
@@ -425,12 +441,48 @@ theorem lib_row_located
     rw [ofBlock_blockOf d.src hbn, hgu]; exact htrans
   have hfuel' : ∃ f₀ G₀, inst (printedLib L) ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F := by
     rw [hart]; exact hfuel
-  have H := gadget_row_located_given hgs hlib hTg hsh hD hA hR hM _ hadm hsrc' hdata'
+  have H := gadget_row_located_given_with ccz ccx hgs hlib hTg hsh hD hA hR hM _ hadm hsrc' hdata'
     (defEnvFresh_ofK hF.defsFresh) (stateFresh_ofK hfa) (stateFresh_ofK hfe)
     (outcomesFresh_ofK hfo) hfg' hTL hTT hrL hrT cp hc hwL hwT hfuel' hrow cL cT
     (freshOff_of hfx) hfE' hbud' (blockOf d.art) rfl rfl rfl rfl
   rw [hart] at H
   exact H
+
+/-- `lib_row_located_with` without the window rules (`S-CCZ`, `S-CCX` off). -/
+theorem lib_row_located
+    {gs : GadgetEnv} {L art : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiled gs L)
+    (hart : printedLib L = art)
+    {srcDefs cnt : DefEnv} {cS cA quiet : List String}
+    {fs : List (String × List String)} {src : List Row} {plan : List Step}
+    {arts : List (String × Option Row)} {Lp : Option SExpr}
+    (htr : transportAll Lp fs src plan = some arts)
+    (hF : LibFacts gs art srcDefs cnt cS cA quiet (gadgetRows fs src plan arts))
+    {K : String → Contract} {ae : ArrEnv} {D : Nat} (hK : LibKP gs (SynthOK D ae) D ae K)
+    {d : GRow} (hd : d ∈ gadgetRows fs src plan arts)
+    {Bmax Rmax ab mb ma F : Nat} {env : VarEnv} {c : Ctx}
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim)
+    (hpre : (K d.g).pre (callEnv ae env d.xs) 0)
+    (hsrc : ∀ Cs : BaseCom dim, GAt gs ae dim env 0 (cgOf d.g d.xs) Cs →
+      SourceSemanticAt (blockOf d.src) srcDefs F c dim Cs)
+    (hdata : OutcomesOnData srcDefs F c D d.src.outcomes)
+    (hc : AgreeOff cS cA env ae c)
+    (hwL : ∀ k, (ctDepthL k : ℝ) ≤ (c.lookupArr "synthBits" k).re)
+    (hwT : ∀ k, (ctDepthT k : ℝ) ≤ (c.lookupArr "tSynth" k).re)
+    (Tg : QParamPPMAST) (hTg : compileK (cgOf d.g d.xs) = some Tg)
+    (hfuel : ∃ f₀ G₀, inst art ae f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F)
+    (hbud : d.E.isSome = true → ∀ f Gp, inst art ae f env (printed Tg) = some Gp →
+      budget (ctEps ae) Gp ≤ boundValue (srcDefs ++ cnt) F c d.E) :
+    (∃ f F' sites r, groundFit (ctPolicy ae) art f F' ae ab mb ma env (printed Tg) =
+      some (sites, r)) ∧
+    ∀ f F' sites r, groundFit (ctPolicy ae) art f F' ae ab mb ma env (printed Tg) =
+      some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
+    ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
+      LocatedGround rs (ctPolicy ae) art f F' ae dim ab mb ma env (printed Tg) N V →
+      LocatedRowGiven (blockOf d.art) (srcDefs ++ cnt) F
+        (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r)) d.art.bound N :=
+  lib_row_located_with false false hgs ((libCompiledW_false gs L).2 hlib) hart htr
+    (by rw [compileKW_false_eq]; exact hF) hK hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg
+    ((compileKW_false _).trans hTg) hfuel hbud
 
 /-! ## Corollaries for the paper instances -/
 
@@ -440,11 +492,12 @@ theorem libKP_of_libK {gs : GadgetEnv} {admS : Circ → VarEnv → Nat → Prop}
     AdmitL.mono (fun _ _ _ _ _ hc ↦ CallKP.of_callK hc) env off R (h g d hd R hR env off hpre)
 
 /-- A listed artifact row has its source row's `given` clause. -/
-theorem gadgetRow_given {gs : GadgetEnv} {art : PPMGadgetEnv} {srcDefs cnt : DefEnv}
+theorem gadgetRow_given {comp : Circ → Option QParamPPMAST} {gs : GadgetEnv}
+    {art : PPMGadgetEnv} {srcDefs cnt : DefEnv}
     {cS cA quiet : List String} {fs : List (String × List String)} {src : List Row}
     {plan : List Step} {arts : List (String × Option Row)} {Lp : Option SExpr}
     (htr : transportAll Lp fs src plan = some arts)
-    (hF : LibFacts gs art srcDefs cnt cS cA quiet (gadgetRows fs src plan arts))
+    (hF : LibFactsBy comp gs art srcDefs cnt cS cA quiet (gadgetRows fs src plan arts))
     {d : GRow} (hd : d ∈ gadgetRows fs src plan arts) : d.art.given = d.src.given := by
   obtain ⟨p, hp, hgp⟩ := mem_gadgetRows hd
   obtain ⟨-, htrans⟩ := gadgetRow_spec (transportAll_zip htr p hp) hgp

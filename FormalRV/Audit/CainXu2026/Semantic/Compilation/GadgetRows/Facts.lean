@@ -27,7 +27,7 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.CainXu2026.Compilation
 
 /-- ★★ **The CainXu2026 library's facts.** -/
-theorem cx_facts : LibFacts cxSourceGadgets cxArtifact.gadgets xCX_srcDefs cxCnt countS countA
+theorem cx_facts : LibFactsBy (compileKW false true) cxSourceGadgets cxArtifact.gadgets xCX_srcDefs cxCnt countS countA
     quietGadgets cxRows :=
   ⟨f_tableL, f_tableT, f_quiet, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩
 

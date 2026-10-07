@@ -8,5 +8,5 @@ spec cosetPrepFromZero:
   * |prepZeroWord(bits, regBase, accBase, addBase, z)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . (Σ j < 2^cm . (α(z) * (1/sqrt(2^cm))) * |setReg(prepZeroWord(bits, regBase, accBase, addBase, z), regBase, bits, kOff + j*N)⟩_q[0, dim)) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_cosetPrepFromZero(bits, cm, N, Ninv, kOff, regBase, accBase, addBase) + pT * NT_cosetPrepFromZero(bits, cm, N, Ninv, kOff, regBase, accBase, addBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 218·bits+212·(bits·cm)+212·bits^(2)+6·cm, frame: 226·bits+216·(bits·cm)+216·bits^(2)+6·cm, magicT: 28·bits+28·(bits·cm)+28·bits^(2), synthEps: 0 }
+  resource   { meas: 182·bits+176·(bits·cm)+176·bits^(2)+6·cm, frame: 208·bits+198·(bits·cm)+198·bits^(2)+6·cm, magicT: 16·bits+16·(bits·cm)+16·bits^(2), synthEps: 0 }
 

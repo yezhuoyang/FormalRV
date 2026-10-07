@@ -246,6 +246,53 @@ let ccz_tel (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (c : gexpr) : ast =
     ; Cond (m 0, Cond (m 2, FrameP [ zq b ]))
     ; Cond (m 1, Cond (m 2, FrameP [ zq a ])) ]
 
+(** A two-qubit fix-up as three pi/4 gadgets on the factors `u`, `v` (Z or X).  With `u = Z_a`,
+    `v = Z_b` it is `CZ(a,b)`: `(-, u)`, `(-, v)`, `(+, u v)`.  With `v = X_t` it is `CNOT(a,t)`
+    (the CZ conjugated by H on t), written joint quarter first, `(+, u v)`, `(-, u)`, `(-, v)`:
+    the order R1's fused-CX pattern reads.  The three rotations commute. *)
+let fix_quarters (s : gexpr) (k : gexpr) (u : pfactor) (v : pfactor) : ast =
+  let at i = fold_e (Add (s, Lit i)) and rec_ i = fold_e (Add (k, Lit i)) in
+  if v.kind = X then
+    seq_all
+      [ quarter_rot (at 0) (rec_ 0) { rneg = false; rexp = Lit 2; raxis = [ u; v ] }
+      ; quarter_rot (at 1) (rec_ 2) { rneg = true; rexp = Lit 2; raxis = [ u ] }
+      ; quarter_rot (at 2) (rec_ 4) { rneg = true; rexp = Lit 2; raxis = [ v ] } ]
+  else
+    seq_all
+      [ quarter_rot (at 0) (rec_ 0) { rneg = true; rexp = Lit 2; raxis = [ u ] }
+      ; quarter_rot (at 1) (rec_ 2) { rneg = true; rexp = Lit 2; raxis = [ v ] }
+      ; quarter_rot (at 2) (rec_ 4) { rneg = false; rexp = Lit 2; raxis = [ u; v ] } ]
+
+(** CCX(a, b, t) THROUGH ONE PLAIN |CCZ> STATE (rule S-CCX; R1's `lower_ccz ~toffoli:true`):
+    the CCZ teleportation conjugated by H on the target, so the target couples through
+    M(X_t Z_z), its frames are X_t, and the fix-ups CZ(b,t), CZ(a,t) become CNOT(b,t),
+    CNOT(a,t).  12 sites and 24 records, as `ccz_tel`.  Lean: `Allocation.ccxTelAt`,
+    `CczTeleport.ccx_channel`, `rotsSound_ccx`. *)
+let ccx_tel (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
+  let site i = fold_e (Add (s, Lit i)) in
+  let anc_z i = { qubit = site i; kind = Z; reg = Anc; sel = None } in
+  let anc_x i = { qubit = site i; kind = X; reg = Anc; sel = None } in
+  let m i = m_at mb i in
+  let rb i = fold_e (Add (mb, Lit i)) in
+  let fa = zq a and fb = zq b and ft = { (zq t) with kind = X } in
+  seq_all
+    [ PrepMagic (CczState, s)
+    ; MeasP ([ fa; anc_z 0 ], m 0)
+    ; MeasP ([ fb; anc_z 1 ], m 1)
+    ; MeasP ([ ft; anc_z 2 ], m 2)
+    ; MeasP ([ anc_x 0 ], m 3)
+    ; MeasP ([ anc_x 1 ], m 4)
+    ; MeasP ([ anc_x 2 ], m 5)
+    ; Cond (m 3, FrameP [ fa ])
+    ; Cond (m 4, FrameP [ fb ])
+    ; Cond (m 5, FrameP [ ft ])
+    ; Cond (m 0, fix_quarters (site 3) (rb 6) fb ft)
+    ; Cond (m 1, fix_quarters (site 6) (rb 12) fa ft)
+    ; Cond (m 2, fix_quarters (site 9) (rb 18) fa fb)
+    ; Cond (m 0, Cond (m 1, FrameP [ ft ]))
+    ; Cond (m 0, Cond (m 2, FrameP [ fb ]))
+    ; Cond (m 1, Cond (m 2, FrameP [ fa ])) ]
+
 (** ⚠ THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE. *)
 let ppm_rot_synth (r : rot_sym) : ast =
   PpmRot
