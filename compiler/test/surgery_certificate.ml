@@ -1,0 +1,90 @@
+(* The high-rate surgery certificate (Qec_surgery_certificate) on the design's FourTwoTwo windows: accepted as
+   written; each planted defect refused by the rule that names it. Ideal circuit only. *)
+open Formalrv_compile
+
+let text = String.concat "\n" [
+  "codes:";
+  "  FourTwoTwo [[4,2,2]]:";
+  "    stab    X[0]X[1]X[2]X[3]";
+  "    stab    Z[0]Z[1]Z[2]Z[3]";
+  "    logX[0] X[0]X[1]";
+  "    logX[1] X[0]X[2]";
+  "    logZ[0] Z[0]Z[2]";
+  "    logZ[1] Z[0]Z[1]";
+  "  part BothZ on FourTwoTwo sites=3 ancilla=1 cokernel=0:";
+  "    init |0> a[0,1)";
+  "    new Z[0] X[a.0]";
+  "    new Z[1] X[a.0]";
+  "    new Z[2] X[a.0]";
+  "    deform 0 Z[a.0]";
+  "    gives[0] Z[0] = new[0] new[2]";
+  "    gives[1] Z[1] = new[0] new[1]";
+  "    read Z a[0,1)";
+  "  part OnlyZ0 on FourTwoTwo sites=2 ancilla=1 cokernel=0:";
+  "    init |0> a[0,1)";
+  "    new Z[0] X[a.0]";
+  "    new Z[2] X[a.0]";
+  "    deform 0 Z[a.0]";
+  "    gives[0] Z[0] = new[0] new[1]";
+  "    by X[1] a[0]";
+  "    read Z a[0,1)";
+  "  system BothZ1 measures=2 bridges=0:";
+  "    slot 0 BothZ";
+  "    product[0] 0.gives[0]";
+  "    product[1] 0.gives[1]";
+  "  system TwoZ measures=2 bridges=0:";
+  "    slot 0..2 OnlyZ0";
+  "    product[0] 0.gives[0]";
+  "    product[1] 1.gives[0]";
+  "";
+  "program[LogicData: 2, c: 7, ancilla: 8] (FourTwoTwo[2] LogicData):";
+  "  alloc ancilla[0,1)";
+  "  BothZ1 W0 = surgery Z[LogicData[0][0]] & Z[LogicData[0][1]] on LogicData[0] with ancilla[0,1) -> c[0,2) commuting=proved distinct=proved";
+  "  extract surgery W0 rounds=2 using ancilla[1,6) -> syndrome[0,10)";
+  "  decode rounds=2 syndrome[0,10)";
+  "  decode rounds=2 c[0,2)";
+  "  Z[LogicData[0][0]] & Z[LogicData[0][1]] = split W0 -> c[2,3)";
+  "  alloc ancilla[6,8)";
+  "  TwoZ W1 = surgery Z[LogicData[0][0]] & Z[LogicData[1][0]] on LogicData[0], LogicData[1] with ancilla[6,8) -> c[3,5) commuting=proved distinct=proved";
+  "  extract surgery W1 rounds=2 using ancilla[1,6) -> syndrome[10,20)";
+  "  Z[LogicData[0][0]] & Z[LogicData[1][0]] = split W1 -> c[5,7)";
+  "" ]
+
+let replace old next t =
+  let n = String.length old in
+  let rec go i = if i + n > String.length t then failwith ("absent: " ^ old)
+    else if String.sub t i n = old then String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
+    else go (i + 1) in go 0
+
+let verdict t = match Qec_text_input.parse t with
+  | exception Qec_text_input.Error m -> `Unreadable m
+  | f -> (match Qec_surgery_certificate.validate f with Ok () -> `Ok | Error m -> `Refused m)
+
+let refused = ref 0
+let expect_refused name t = match verdict t with
+  | `Refused m -> incr refused; Printf.printf "refused %s: %s\n" name m
+  | `Ok -> Printf.printf "FAIL %s: accepted\n" name; exit 1
+  | `Unreadable m -> Printf.printf "FAIL %s: unreadable: %s\n" name m; exit 1
+
+let () =
+  (match verdict text with
+   | `Ok -> print_endline "the design's windows are accepted"
+   | `Refused m -> Printf.printf "FAIL: refused: %s\n" m; exit 1
+   | `Unreadable m -> Printf.printf "FAIL: unreadable: %s\n" m; exit 1);
+  expect_refused "A-S2 a new check of the wrong letter" (replace "    new Z[1] X[a.0]" "    new X[1] X[a.0]" text);
+  expect_refused "A-S2 the deformed check missing" (replace "    deform 0 Z[a.0]\n    gives[0] Z[0] = new[0] new[2]" "    gives[0] Z[0] = new[0] new[2]" text);
+  expect_refused "A-S3 a gives row off by one check" (replace "gives[0] Z[0] = new[0] new[2]" "gives[0] Z[0] = new[0] new[1]" text);
+  expect_refused "A-S3 a gives row with the wrong sign" (replace "gives[0] Z[0] = new[0] new[2]" "gives[0] -Z[0] = new[0] new[2]" text);
+  expect_refused "A-S4 a window measuring an undeclared logical"
+    (replace "    gives[1] Z[1] = new[0] new[1]\n" "" (replace "product[1] 0.gives[1]" "product[1] 0.gives[0]" text));
+  expect_refused "A-S5 a wrong cokernel" (replace "part BothZ on FourTwoTwo sites=3 ancilla=1 cokernel=0" "part BothZ on FourTwoTwo sites=3 ancilla=1 cokernel=1" text);
+  expect_refused "A-S5 a wrong site count" (replace "part BothZ on FourTwoTwo sites=3" "part BothZ on FourTwoTwo sites=2" text);
+  expect_refused "A-S6 a wrong frame row" (replace "by X[1] a[0]" "by X[0] a[0]" text);
+  expect_refused "A-S6 a missing frame row" (replace "    by X[1] a[0]\n" "" text);
+  expect_refused "A-T6 two slots bound to one block" (replace "on LogicData[0], LogicData[1]" "on LogicData[0], LogicData[0]" text);
+  expect_refused "A-T1 statement products not the system's" (replace "TwoZ W1 = surgery Z[LogicData[0][0]] & Z[LogicData[1][0]]" "TwoZ W1 = surgery Z[LogicData[0][1]] & Z[LogicData[1][0]]" text);
+  expect_refused "A-T3 a wrong outcome band" (replace "-> c[3,5) commuting" "-> c[3,6) commuting" text);
+  expect_refused "A-T4 split before extraction" (replace "  extract surgery W1 rounds=2 using ancilla[1,6) -> syndrome[10,20)\n" "" text);
+  expect_refused "bridged systems are refused by name in this version"
+    (replace "  system TwoZ measures=2 bridges=0:" "  system TwoZ measures=2 bridges=1:" text);
+  Printf.printf "surgery certificate: accepted as written; %d planted defects refused\n" !refused

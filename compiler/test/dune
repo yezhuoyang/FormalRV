@@ -1299,3 +1299,8 @@
  (name surgery_syntax)
  (modules surgery_syntax)
  (libraries formalrv_compile))
+
+(test
+ (name surgery_certificate)
+ (modules surgery_certificate)
+ (libraries formalrv_compile))
