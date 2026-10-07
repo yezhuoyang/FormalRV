@@ -320,27 +320,148 @@ selected emitted artifacts to those rules. Coverage depends on the artifact and
 passes; complete correctness of the system compiler remains open. See the
 [compiler design and proof boundaries](compiler/README.md).
 
+## `.qec` example: parallel lattice surgery
+
+The [checked QEC-language example](FormalRV/Examples/QECLanguage/merge_batch.qec)
+batches two ZZ measurements on four separate Surface $`[[9,1,3]]`$ blocks.
+`P[block][logical]` names a logical qubit inside a block. The complete file
+supplies the code declarations; its program and resource row are:
+
+```python
+program[q: 4, c: 96, anc: 10] (Surface[4] P):
+  alloc anc[0,10)
+  batched2 T0 = mergeBatch Z[P[0][0]] Z[P[1][0]] & Z[P[2][0]] Z[P[3][0]] with anc[0,10)
+  extract T0[0][0] rounds=3 -> c[0,96)
+  Z[P[0][0]] Z[P[1][0]] Z[P[2][0]] Z[P[3][0]] = split T0
+  decode rounds=3 c[0,96)
+
+resource { merges: 1, ppms: 2, ppmrank: 2, extracts: 1, decodes: 1, allocs: 1 }
+```
+
+**Joint measurement.** `mergeBatch` represents one batched seam containing two
+independent products. Extraction collects three rounds of syndrome records;
+`split` restores the named logical ports, and `decode` processes the records.
+The intended ideal measurement of $`Z_0Z_1`$ and $`Z_2Z_3`$ has branch operator
+
+```math
+M_{b_0,b_1}
+=\frac{I+(-1)^{b_0}Z_0Z_1}{2}
+ \frac{I+(-1)^{b_1}Z_2Z_3}{2},
+\qquad b_0,b_1\in\{0,1\}.
+```
+
+The factors commute because they act on disjoint blocks. This is the logical
+opportunity for parallel surgery; a physical implementation must also provide
+disjoint helpers and avoid conflicting gates.
+
+**Resource derivation.** There is one `mergeBatch` statement, two products and
+two independent parities, giving `merges = 1`, `ppms = 2`, `ppmrank = 2`.
+The [source-bound proof](FormalRV/Examples/QECLanguage/Proof.lean) checks exactly
+those facts. `extracts: 1` counts an extraction statement, not one physical round.
+The four blocks contribute $`4\times9=36`$ data qubits; the ten scratch identities
+and 96 record cells are declared address space, not a complete hardware budget.
+
+After physical lowering, suppose the two regions start together, use separate
+helpers and satisfy all readiness dependencies. Let $`T_0,T_1`$ include final
+decoding and cleanup, $`a_0,a_1`$ cover all additional physical storage, and
+$`r_{0j},r_{1j}`$ bound the complete service demand of each region.
+A sufficient parallel resource budget is
+
+```math
+T_{\parallel}=\max(T_0,T_1),\qquad
+Q_{\parallel}\le36+a_0+a_1,\qquad
+r_{0j}+r_{1j}\le C_j\quad\text{for every service }j.
+```
+
+Thus concurrency can shorten the schedule while increasing simultaneous demand.
+The QEC proof above establishes the batch's structure; code distance, physical
+surgery correctness and these schedule inequalities require further evidence.
+The next example isolates the system-level resource check on an existing
+physical protocol; it is not the compiled output of this QEC fixture.
+
 ## Fault-tolerant virtual machine design
 
 The VM reads `.sysprog` and the machine independently, then reconstructs two
 ledgers: **which qubits are live**, and **which services are occupied over time**.
 It recomputes completion and peak demand rather than accepting the compiler's totals.
 
-For example, with a 1,000 ns preparation latency and a 100 ns gate latency:
+### `.sysprog` example and resource proof
+
+The [parallel syscall example](FormalRV/Examples/PublicFrames/parallel.sysprog)
+runs two copies of a small protocol. Below is the first call's body with its
+address parameters set to zero; the full file supplies both calls, the machine
+and the gadget contracts. SysProg ranges are inclusive: `ancilla[0:1]` has two qubits.
 
 ```python
-@0 ns     request_ancilla count=3 ancilla[0:2]
-@1000 ns  H ancilla[0]
-@1100 ns  release_ancilla count=3 ancilla[0:2]
+@0 ns     request_ancilla count=2 ancilla[0:1]
+@1000 ns  route ancilla[0:1]
+@1500 ns  CNOT ancilla[0:1]
+@1700 ns  measure basis=Z ancilla[0] -> syndrome[0]
+@1700 ns  measure basis=Z ancilla[1] -> syndrome[1]
+@1800 ns  syndrome[0:1] -> decode_syndrome rounds=1
+@1800 ns  release_ancilla count=2 ancilla[0:1]
 ```
 
-The inclusive range contains three qubits. Preparation reserves **3 qubits/µs**;
-storage stays live until release. The detailed VM rejects moving H to 999 ns
-because its operand is not ready. [Run this complete example](FormalRV/Examples/SystemAudit/prepare_release.sysprog).
+**System calls carry costs and dependencies.** Preparation allocates storage
+and makes it ready at 1000 ns. Routing finishes at 1500 ns; CNOT at 1700 ns;
+measurement records become ready at 1800 ns. Decoding takes another 200 ns.
+The qubits can be released after measurement while the decoder processes the
+classical records. The call's private-memory reservation lasts until its return
+at 2000 ns, even though the physical qubits were released at 1800 ns.
 
-Gate, routing, factory, decoder and bandwidth reservations add when their time
-windows overlap. Calls also reserve private memory. Every demand must fit the
-declared supply; see the [syscall examples and resource rules](ftq_vm/README.md).
+**Parallel calls add demand.** Both calls start at zero, using qubit identities
+$`\{0,1\}`$ and $`\{10,11\}`$. The twelve declared ancilla addresses need only
+four simultaneously live physical qubits. The machine supplies these capacities:
+
+| Resource | One call | Two concurrent calls |
+|---|---:|---:|
+| Private qubits | 2 | 4 |
+| Gate slots | 1 | 2 |
+| Decoder slots | 1 | 2 |
+| Ancilla preparation | 2 qubits/µs | 4 qubits/µs |
+| Routing | 4 qubits/µs | 8 qubits/µs |
+| Classical traffic | 20 bits/µs | 40 bits/µs |
+
+For example, routing two qubits in 500 ns reserves
+$`1000\times2/500=4`$ qubits/µs per call. Measuring two bits in 100 ns reserves
+$`1000\times2/100=20`$ bits/µs. Gadget contracts reserve their service peaks over
+the whole call; concurrent reservations add even when an internal service is idle.
+
+**Check the resource specification.** The saved program declares
+
+```python
+spec program:
+  resource { qubits: 4 total, runtime: 2000 ns }
+```
+
+The proof checks live storage and reserved memory, then service loads at every
+event boundary and completion after all operations. With service intervals
+$`[s_i,e_i)`$ and reservations $`d_{ij}`$, the obligations are
+
+```math
+\begin{gathered}
+Q_{\mathrm{live}}(t)\le4,\qquad Q_{\mathrm{reserved}}(t)\le4,
+\\
+\sum_{i:\,s_i\le t<e_i}d_{ij}\le C_j\quad\text{for every }t,j,
+\\
+T_{\mathrm{finish}}=\max(2000,2000)=2000\ \mathrm{ns}.
+\end{gathered}
+```
+
+The [Lean certificate](FormalRV/Examples/PublicFrames/Resources.lean) reads the
+saved file and proves its resource bounds; the VM independently replays it.
+[Negative controls](FormalRV/Examples/PublicFrames/Controls.lean) show rejection
+when a used capacity is too small. Neither check establishes the protocol's
+quantum meaning or fault tolerance. Reproduce the resource results from the root:
+
+```sh
+python -m ftq_vm.sysprog FormalRV/Examples/PublicFrames/parallel.sysprog
+lake build FormalRV.Examples.QECLanguage.Proof FormalRV.Examples.PublicFrames.Resources
+```
+
+The VM reports **4 peak qubits, 4 reserved qubits, 2,000 ns and 14 operations**.
+See the [syscall examples and resource rules](ftq_vm/README.md) for factories,
+conditional corrections and larger decoder jobs.
 
 Small Lean certificates prove selected modeled resource properties. The separate
 symbolic VM handles large loops without enumerating each trip. **Its verdict is
