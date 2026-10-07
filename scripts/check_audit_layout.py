@@ -12,8 +12,7 @@ from program_sources import MACHINE_SUFFIX, folder_layout, iter_programs, read_p
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / 'FormalRV/Audit'
-PAPERS = ('CainXu2026', 'Gidney2025', 'GidneyEkera2021', 'Babbush2026',
-          'Peng2022', 'Pinnacle', 'Xu2024', 'Vanilla')
+PAPERS = ('CainXu2026', 'Gidney2025', 'GidneyEkera2021', 'Vanilla')
 PROGRAM_FORMATS = {'.prog', '.qppm', '.qec', '.sysprog'}
 IMPORT = re.compile(r'^(?:(?:public|private)\s+)?import\s+(FormalRV\.[\w.]+)', re.M)
 

@@ -314,7 +314,6 @@ the OCaml-generated stages, and `Resource/` and `Semantic/` proof branches
 - [`GidneyEkera2021`](FormalRV/Audit/GidneyEkera2021): [arXiv:1905.09749](https://arxiv.org/abs/1905.09749); `GE2021` stages `.prog`, `.qppm`, `.qec`, `.sysprog`, plus the shared source library `GE2021.shared.prog`.
 - [`CainXu2026`](FormalRV/Audit/CainXu2026): [arXiv:2603.28627](https://arxiv.org/abs/2603.28627); `.prog`, `.qppm`, `.qec`, `.sysprog`. The `.sysprog` stage (347 MB) is stored in Git LFS.
 - [`Vanilla`](FormalRV/Audit/Vanilla): textbook Shor, the reference lane; proofs only, about [`FormalRV/Examples/Shor/Shor.prog`](FormalRV/Examples/Shor/Shor.prog).
-- [`Babbush2026`](FormalRV/Audit/Babbush2026), [`Peng2022`](FormalRV/Audit/Peng2022), [`Pinnacle`](FormalRV/Audit/Pinnacle), [`Xu2024`](FormalRV/Audit/Xu2024): index pages and earlier reports; no program stages.
 
 Proofs shared across papers are in [`FormalRV/Audit/Semantic/Shared`](FormalRV/Audit/Semantic/Shared).
 Run `python scripts/check_audit_layout.py` after changing the audit layout.

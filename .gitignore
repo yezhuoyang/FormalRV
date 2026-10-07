@@ -83,6 +83,13 @@ _scratch_*.lean
 /docs/diagrams/
 /docs/figures/
 /docs/tikz/
+/docs/history/
+/FormalRV/Audit/DesignReview_2026_09_04/
+/FormalRV/Audit/ExamplePipelineReview_2026_09_04/
+/FormalRV/Audit/Babbush2026/
+/FormalRV/Audit/Peng2022/
+/FormalRV/Audit/Pinnacle/
+/FormalRV/Audit/Xu2024/
 /LP_QLDPC_NEUTRAL_ATOM_STUDY.*
 /checklist
 /check_spectem.py

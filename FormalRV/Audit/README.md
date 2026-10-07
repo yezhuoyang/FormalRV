@@ -77,8 +77,6 @@ run requires missing execution inputs; compilation is not full-paper admission.
 - [Shared semantic rules](Semantic/README.md): cross-paper Hoare contracts, outcomes and validation.
 - [Vanilla reference](Vanilla/Semantic/README.md): textbook Shor, separate from paper implementations; [resource branch](Vanilla/Resource/README.md).
 - The dated compiler-approximation review of 2026-09-05 is retired to `archive/CompilationApproximation_2026_09_05` (not built; kept for provenance).
-- [Design review](DesignReview_2026_09_04) and [example pipeline review](ExamplePipelineReview_2026_09_04): supporting review records and tools.
-- Other paper notes: [Babbush2026](Babbush2026/Semantic/README.md), [Peng2022](Peng2022/Semantic/README.md), [Pinnacle](Pinnacle/Semantic/README.md), [Xu2024](Xu2024/Semantic/README.md).
 
 Earlier overviews are retained in `Semantic/Reports` as historical records. Use
 the current input reports and the actual theorem statements to assess scope.

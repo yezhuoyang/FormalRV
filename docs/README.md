@@ -69,32 +69,10 @@ them mentions `.qppm`, `.qec`, `.sysprog`, the `Passes` rulebooks or `Descent`. 
 no longer exist, among them `FormalRV/Audit/HEADLINES.lean`, `FormalRV/Shor/Main.lean`, a
 `ShorLanguage` layer, a `Public/` layer and the `.audit_digest.md` files. The code map marks the
 three reference files as legacy. `ARCHITECTURE.md`, `API_INDEX.md` and `TECHNICAL_DEBT.md` stay in
-place because CI runs `scripts/checks/check_layering.py`, `scripts/checks/check_closure.py` and
-`scripts/checks/check_claims.py` (`.github/workflows/lean_action_ci.yml`), and those scripts cite them.
+place because CI runs `scripts/checks/check_layering.py` and `scripts/checks/check_closure.py`
+(`.github/workflows/lean_action_ci.yml`), and those scripts cite them.
 `GLOSSARY.md` is linked from many folder READMEs under `FormalRV/`. For the current layout, use the
 code map and the design documents above.
-
-## History (`docs/history/refactoring`)
-
-Plans and session prompts from July and August 2026. They describe the tree as it was then.
-
-| Document | What it covers |
-|---|---|
-| [REFACTOR_PLAN_SPEC_DRIVEN.md](history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md) | Spec-driven refactoring plan v3 (2026-07-24); supersedes v2. Cited by `claims.yaml` and the three CI check scripts |
-| [REFACTOR_PLAN_LOWER_LAYERS.md](history/refactoring/REFACTOR_PLAN_LOWER_LAYERS.md) | Plan for parametric PPM, QEC and system source files with bundled proofs (2026-08-21); not implemented |
-| [SYNTAX_PROPOSAL_2026-08-15.md](history/refactoring/SYNTAX_PROPOSAL_2026-08-15.md) | Proposal to declare register structure in syntax; parts of §3 and §5 marked refuted on 2026-08-16 |
-| [HANDOFF_2026-08-15b.md](history/refactoring/HANDOFF_2026-08-15b.md) | Session handoff: state of `lake build Exercise` on 2026-08-15 |
-| [EXERCISE_CONSOLIDATION_PLAN_2026-08-17.md](history/refactoring/EXERCISE_CONSOLIDATION_PLAN_2026-08-17.md) | Plan to close the five Exercises and use the language design in their programs |
-| [PROMPT_QEC_LANGUAGE.md](history/refactoring/PROMPT_QEC_LANGUAGE.md) | Session prompt: consolidate `QParamQEC` and compile every `PPM/Examples` artifact to `.qec` |
-| [PROMPT_QPARAMPPM_FRESH_SESSION.md](history/refactoring/PROMPT_QPARAMPPM_FRESH_SESSION.md) | Session prompt (2026-08-24): close the `.qppm` Examples and build the PPM semantics |
-| [PPM_TO_SURGERY.md](history/refactoring/PPM_TO_SURGERY.md) | Compiling an arbitrary PPM to merge and split: the pipeline and what was implemented |
-
-## History (`docs/history/compile`)
-
-[docs/history/compile](history/compile) holds the dated checkpoints, completion plans, audits and
-review handoffs of the Lean compiler in `FormalRV/Compile`, from 2026-09-07 to 2026-09-19.
-`FormalRV/Compile/README.md` notes that they may describe retired APIs. The current plan is
-[FormalRV/Compile/COMPLETION_PLAN.md](../FormalRV/Compile/COMPLETION_PLAN.md).
 
 ## Code map (`docs/codemap`)
 
