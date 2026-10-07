@@ -1730,8 +1730,13 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
           | _ -> None in
         let members = match fan with
           | Some fn ->
+              (match site with
+               | Some { Qec_ast.erange = Some (_, b); _ } ->
+                   (* `over FAM[PLO, PHI)`: one round per block of the range, as the .qec states *)
+                   [ (rounds_key ?phase fn.Qec_ast.ffactor, fold (Mul (rounds, Sub (b.Qec_ast.hi, b.Qec_ast.lo)))) ]
+               | _ ->
               [ (rounds_key ?phase fn.Qec_ast.ffactor,
-                 fold (Mul (rounds, Sysc_prove.sum_range fn.Qec_ast.fbinder fn.Qec_ast.flo fn.Qec_ast.fhi fn.Qec_ast.fmask))) ]
+                 fold (Mul (rounds, Sysc_prove.sum_range fn.Qec_ast.fbinder fn.Qec_ast.flo fn.Qec_ast.fhi fn.Qec_ast.fmask))) ])
           | None -> [] in
         (* the blocks of family [fam] the extraction surely covers *)
         let sure fam = List.length (List.filter (fun ((f : Qec_ast.lfactor), first, _) ->

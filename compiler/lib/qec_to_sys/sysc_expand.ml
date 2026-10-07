@@ -1370,6 +1370,8 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
   let fan = match e.seam with
     | Some { fan = Some fn; mname = Some n; _ } when st.Qec_ast.eblk.Qec_ast.fam = n -> Some fn
     | _ -> None in
+  if st.Qec_ast.erange <> None then
+    refuse "%s: `over` in a multi-family file is not lowered yet" e.unit_name;
   let phase = st.Qec_ast.ephase in
   (match phase, e.seam with
    | Some p, Some { mname = Some n; _ } when st.Qec_ast.eblk.Qec_ast.fam = n ->
@@ -1479,6 +1481,54 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
                      :: !cadence_certs;
   body
 
+(* `over FAM[PLO, PHI)` (R1, owner decision 2026-10-06): the members of a family merge are
+   extracted per block of the block range [PLO, PHI) instead of per member.  This is the
+   AUTHORITATIVE check that the range covers every member's block: for lo <= v < hi,
+   PLO <= patch(v) <= PHI - 1, proved from the bounds of patch over the family (natural interval
+   arithmetic, Gexpr.extremes, divisions tight) under the unit's carried requires; a floor
+   quotient (a + b)/k with a literal k > 0 is also bounded by a/k + b/k + 1.  A member outside
+   the range would lose its block's checks from the merged code. *)
+let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx) : bool =
+  let v = fn.Qec_ast.fbinder in
+  let patch = fold fn.Qec_ast.ffactor.Qec_ast.patch in
+  let c0 = Sysc_prove.empty () in
+  let ctx = match Hashtbl.find_opt unit_requires unit_name with
+    | None -> c0
+    | Some r -> List.fold_left (fun c (x, y) ->
+        Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Sysc_lin.ge_pairs r) in
+  let geq a b = try Sysc_prove.geq ~ctx (fold a) (fold b) with _ -> false in
+  (* upper bounds of a quotient of a sum: (a + b)/k <= a/k + b/k + 1 *)
+  let rec split_div (e : idx) : idx list = match e with
+    | Div (Add (a, b), Lit k) when k > 0 ->
+        e :: List.map (fun b' -> fold (Add (Add (Div (a, Lit k), b'), Lit 1))) (split_div (fold (Div (b, Lit k))))
+    | _ -> [ e ] in
+  let saved = !Gexpr.tight_division in
+  Gexpr.tight_division := true;
+  Fun.protect ~finally:(fun () -> Gexpr.tight_division := saved) @@ fun () ->
+  (* the numerators, when the range and the bounds are quotients by one literal k: PLO = y/k;
+     pmin = x0/k, pmax = x1/k; PHI = y/k + X/k + c with c >= 2.  Then x0 >= y gives pmin >= PLO,
+     and x1 <= y + X gives pmax <= y/k + (x1 - y)/k + 1 <= PHI - 1 (floor(a/k) <= floor(b/k)
+     + floor((a - b)/k) + 1 for a >= b; a < b is covered by the first) *)
+  let by_numerators (pmin : idx) (pmax : idx) =
+    match fold plo, fold pmin, fold pmax with
+    | Div (y, Lit k), Div (x0, Lit k0), Div (x1, Lit k1) when k > 0 && k0 = k && k1 = k ->
+        let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
+        let ts = summands (fold phi) in
+        let same a b = fold a = fold b || (try Sysc_prove.equal ~ctx a b with _ -> false) in
+        let has_y = List.exists (fun t -> same t (Div (y, Lit k))) ts in
+        let xs = List.filter_map (function Div (x, Lit k') when k' = k && not (same (Div (x, Lit k')) (Div (y, Lit k))) -> Some x | _ -> None) ts in
+        let c = List.fold_left (fun a t -> match t with Lit n -> a + n | _ -> a) 0 ts in
+        has_y && c >= 2 && List.length ts = 2 + List.length xs
+        && geq x0 y
+        && (match xs with [ x ] -> geq (Add (y, x)) x1 | _ -> false)
+    | _ -> false in
+  match Gexpr.extremes ~v ~lo:fn.Qec_ast.flo ~hi:fn.Qec_ast.fhi patch with
+  | None -> false
+  | Some (pmin, pmax) ->
+      (geq pmin plo
+       && List.exists (fun u -> geq (Sub (phi, Lit 1)) u) (split_div (fold pmax)))
+      || by_numerators pmin pmax
+
 let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option) : prog =
   let st = match site with Some st -> st | None -> refuse "an extraction must name its syndrome band" in
   if e.families <> None then expand_extract_multi e rounds st else
@@ -1493,7 +1543,21 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
   let fan = match e.seam, site with
     | Some { fan = Some fn; mname = Some n; _ }, Some st when st.Qec_ast.eblk.Qec_ast.fam = n -> Some fn
     | _ -> None in
-  let members = match fan with Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo)) | None -> Lit 0 in
+  (* `over FAM[PLO, PHI)`: the members' part of the band is one slot per block of the range *)
+  let over = match st.Qec_ast.erange, fan with
+    | None, _ -> None
+    | Some _, None -> refuse "`over` on an extraction that is not a family merge's (%s)" e.unit_name
+    | Some (fam, b), Some fn ->
+        if fam <> fn.Qec_ast.ffactor.Qec_ast.lfam then
+          refuse "%s: `over %s[..)` names a family other than the members' (%s)" e.unit_name fam fn.Qec_ast.ffactor.Qec_ast.lfam;
+        if not (range_covers ~unit_name:e.unit_name fn b.Qec_ast.lo b.Qec_ast.hi) then
+          refuse "%s: the members' blocks are not proved inside `over %s[%s, %s)`" e.unit_name fam
+            (pp (fold b.Qec_ast.lo)) (pp (fold b.Qec_ast.hi));
+        Some (fold b.Qec_ast.lo, fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) in
+  let members = match over, fan with
+    | Some (_, nb), _ -> nb
+    | None, Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo))
+    | None, None -> Lit 0 in
   (* A check phase (`phase=NAME`) extracts that phase's checks with its own round helper.  A
      merge's extraction keeps extracting every check of every parent block, as before phases
      existed: a phase belongs to one declared code block, not to a merged one. *)
@@ -1547,9 +1611,24 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
            [ block_base e f
            ; fold (Add (Var (base_var work), Mul (Add (Mul (Var rr, parents), prefix), Lit per)))
            ; fold (Add (Add (cbase, slice), Mul (Var rr, Lit per))) ]))) (always @ maybe))) in
-  let family = match fan with
-    | None -> []
-    | Some fn ->
+  let family = match fan, over with
+    | None, _ -> []
+    | Some fn, Some (plo, nb) ->
+        (* one round per block of the range; blocks of one range are distinct *)
+        let bv = fresh e "rv_blk" and rr = fresh e "rv_r" in
+        Hashtbl.replace family_binders bv ();
+        let f = { fn.Qec_ast.ffactor with Qec_ast.patch = fold (Add (plo, Var bv)); logical = Lit 0 } in
+        let helper = helper_of f in
+        use_helper e helper;
+        let prefix = fold (Add (parents, Var bv)) in
+        let slice = fold (Mul (rounds, Mul (prefix, Lit per))) in
+        let work_at = fold (Add (Add (Var (base_var work), Mul (rounds, Mul (parents, Lit per))),
+                                 Mul (Add (Mul (Var rr, nb), Var bv), Lit per))) in
+        [ For (rr, Lit 0, rounds,
+            For (bv, Lit 0, nb,
+              Call (helper,
+                [ block_base e f; work_at; fold (Add (Add (cbase, slice), Mul (Var rr, Lit per))) ]))) ]
+    | Some fn, None ->
         let v = fresh e "rv_fan" in
         let sub x = fold (subst_idx [ (fn.Qec_ast.fbinder, Var v) ] x) in
         let f = { fn.Qec_ast.ffactor with Qec_ast.patch = sub fn.Qec_ast.ffactor.Qec_ast.patch
