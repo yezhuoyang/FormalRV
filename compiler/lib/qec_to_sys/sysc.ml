@@ -320,6 +320,16 @@ let adaptive_cap_of = cap_of "adaptive-pitch"
 let trips_cap_of = cap_of "independent-trips"
 (* `round-room=K` (with `derive-contracts`): a round holds at most K check ancillas at once *)
 let room_cap_of = cap_of "round-room"
+(* `keep-routes=H1+H2..` (with `local-rounds`): round helpers that keep their routes from the first
+   run.  L2b judges the final listing as always and still reroutes any other helper it does not
+   prove; naming a helper whose calls it would prove only routes more gates (an over-charge).
+   It saves the first compile when the helpers are known (Gidney2025: `surfaceRound__Surface`,
+   whose first run cost 4-5 h only to be discarded). *)
+let keep_routes_of (o : string) : string list option =
+  let pre = "keep-routes=" in
+  if String.length o > String.length pre && String.sub o 0 (String.length pre) = pre then
+    Some (List.filter (( <> ) "") (String.split_on_char '+' (String.sub o (String.length pre) (String.length o - String.length pre))))
+  else None
 
 (* `listing_checks`: the checkers of the final listing (Sysc_listing); off only for the
    mutation controls, which plant a fault in the listing and run them themselves. *)
@@ -405,7 +415,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None
-                         && room_cap_of o = None then
+                         && room_cap_of o = None && keep_routes_of o = None then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
   (* each further run adds a helper to the routed ones, so there are at most as many runs as
      round helpers, plus one; with the option off there is one run and no judgement *)
@@ -416,7 +426,14 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
     | exception Reroute more ->
         List.iter (fun (h, m) -> Printf.eprintf "[sysc] local-rounds: `%s` keeps its routes: %s\n%!" h m) more;
         run (routed @ more) in
-  run []
+  let kept = List.concat (List.filter_map keep_routes_of opts) in
+  if kept <> [] && not (List.mem "local-rounds" opts) then refuse "`keep-routes` needs `local-rounds`";
+  let out = run (List.map (fun h -> (h, "named by `keep-routes`")) kept) in
+  (* a named helper must be a round helper of this listing: a misspelt name would be silently inert *)
+  List.iter (fun h ->
+    if not (Sysc_expand.is_round_helper h && List.exists (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = h) out.file.Sys_ast.gadgets)
+    then refuse "`keep-routes` names `%s`, which is not a round helper of this listing" h) kept;
+  out
 
 and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   (* Bounds over a loop index divide exactly by a divisor that does not mention the index
