@@ -1624,6 +1624,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
            Printf.sprintf "C2 templates: %d helper checks and %d merges (%d aliasing cases) match the declared codes %s"
              c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.merge_cases
              (String.concat ", " (List.map (fun (c : Code.block) -> "`" ^ c.Code.name ^ "`") f.Qec_ast.codes)))
+    ; Printf.sprintf "C2 surgery windows: %d emitted rows of %d windows measure their signed merged rows"
+        !Sysc_templates.window_rows (List.length !Sysc_expand.window_certs)
     ; Printf.sprintf "C2 families: %d instances of the emitted family merges (sizes 1-3 at every mask pattern; a family of literal size above 3 at its own size, at the all-zero, the all-ones and two sampled masks) measure the declared product%s%s"
         c2.Sysc_templates.family_cases
         (if !Sysc_templates.shared_instances = 0 then ""

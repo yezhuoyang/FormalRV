@@ -2095,6 +2095,14 @@ type window =
 
 let windows : (string * string, window) Hashtbl.t = Hashtbl.create 4
 
+(* What C2 checks of an emitted window (Sysc_templates.check_window): each row's circuit as emitted
+   (one round; its outcome indexed by the round binder), the qubits and Paulis of the row it must
+   measure, and its sign. *)
+type window_cert =
+  { wc_unit : string; wc_name : string
+  ; wc_rows : (prog * qubit * (qubit * Code.pauli) list * bool) list }   (* circuit, check qubit, row, sign *)
+let window_certs : window_cert list ref = ref []
+
 let find_window (e : env) (w : string) : window =
   match Hashtbl.find_opt windows (e.unit_name, w) with
   | Some x -> x
@@ -2204,13 +2212,14 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   require_width "surgery syndrome band" s (fold (Mul (rounds, Lit w.w_rows)));
   w.w_syn <- Some (rounds, s);
   let rr = fresh e "rv_r" and wk = fresh e "sw" in
-  let row sl j h =
+  let row sl j (h : Code.oper) =
     let at = sl.ws_roff + j in
-    check_circuit ~anc:(QG (wk, Lit at)) ~dq:(window_qubit e w sl)
-      ~out:(BQ (Syn, fold (Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit at))), Lit 1)) h in
-  For (rr, Lit 0, rounds,
-    seq_all (Def (wk, Lit w.w_rows, GPhys)
-             :: List.concat_map (fun sl -> List.mapi (row sl) sl.ws_rows) (Array.to_list w.w_slots)))
+    let chunk = check_circuit ~anc:(QG (wk, Lit at)) ~dq:(window_qubit e w sl)
+        ~out:(BQ (Syn, fold (Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit at))), Lit 1)) h in
+    (chunk, QG (wk, Lit at), List.map (fun (i, p) -> (window_qubit e w sl i, p)) h.Code.sites, h.Code.negative) in
+  let rows = List.concat_map (fun sl -> List.mapi (row sl) sl.ws_rows) (Array.to_list w.w_slots) in
+  window_certs := { wc_unit = e.unit_name; wc_name = wname; wc_rows = rows } :: !window_certs;
+  For (rr, Lit 0, rounds, seq_all (Def (wk, Lit w.w_rows, GPhys) :: List.map (fun (c, _, _, _) -> c) rows))
 
 (* the extracted window whose syndrome band this is *)
 let window_of_syndrome (e : env) (b : Qec_ast.band) : (string * window) option =
@@ -2589,7 +2598,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
-  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows;
+  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := [];
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->

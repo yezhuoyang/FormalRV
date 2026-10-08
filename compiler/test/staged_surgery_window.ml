@@ -107,6 +107,8 @@ let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_s
        | None -> ());
       check (label ^ ": compiled; C4 and C6 hold")
         (List.exists (fun l -> has l "C4 system calls:") report && List.exists (fun l -> has l "C6 capacity:") report);
+      check (Printf.sprintf "%s: C2 simulated the %d emitted rows" label rows)
+        (List.exists (fun l -> has l (Printf.sprintf "C2 surgery windows: %d emitted rows of 1 windows" rows)) report);
       let frames = by_rows parts s in
       check (Printf.sprintf "%s: %d outcome parities and %d frame-row parities" label t (List.length frames))
         (count_lines listing "-> parity" = t + List.length frames);

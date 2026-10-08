@@ -1053,6 +1053,25 @@ let under_unit_facts (unit_name : string) (k : unit -> 'a) : 'a =
   | None -> k ()
   | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k
 
+(* A surgery window's rows, as emitted (Sysc_expand.extract_window): each row's circuit, simulated
+   alone with every qubit but its check qubit carrying data, measures exactly its signed row (the
+   data of the bound blocks and the window band; mixed letters take `check_circuit`'s general
+   path).  Returns the rows checked. *)
+let check_window (c : Sysc_expand.window_cert) : int =
+  List.iteri (fun j (chunk, anc, sites, negative) ->
+      let what = Printf.sprintf "%s: window `%s` row %d" c.Sysc_expand.wc_unit c.Sysc_expand.wc_name j in
+      (* every qubit but the check qubit carries data: a gate on a qubit outside the row shows *)
+      let anc = raw_key [] anc in
+      let sim = simulate ~key:raw_key ~is_data:(fun k -> k <> anc) (unroll [] chunk) in
+      let out = match List.of_seq (Hashtbl.to_seq_values sim.outs) with
+        | [ o ] -> o | _ -> mismatch "%s: the row writes %d outcomes, one expected" what (Hashtbl.length sim.outs) in
+      if List.length sim.data <> List.length sites then
+        mismatch "%s: the circuit touches %d of the row's %d qubits" what (List.length sim.data) (List.length sites);
+      against ~what sim (List.map (fun (q, p) -> (raw_key [] q, p)) sites) negative out) c.Sysc_expand.wc_rows;
+  List.length c.Sysc_expand.wc_rows
+
+let window_rows = ref 0
+
 let check ~(code : Code.block) (units : unit_ list) : report =
   let helper_checks = Sysc_ir.timed_hook "C2 round helpers" (fun () -> List.fold_left (fun a u ->
     if Sysc_expand.is_round_helper u.uname then a + check_helper code u else a) 0 units) in
@@ -1068,6 +1087,8 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   let dispatch_alternatives = Sysc_ir.timed_hook "C2 representatives" (fun () -> List.fold_left (fun a u ->
     if Sysc_expand.is_dispatch_helper u.uname then a + check_dispatch code u else a) 0 units) in
   Sysc_ir.timed_hook "C2 fan callers" (fun () -> List.iter check_fan_callers units);
+  window_rows := Sysc_ir.timed_hook "C2 surgery windows" (fun () ->
+    List.fold_left (fun a c -> a + check_window c) 0 !Sysc_expand.window_certs);
   (* A parametric merge's product must be Hermitian at every instance: proved when the
      .qec says commuting=proved, otherwise a condition on the source. *)
   List.iter (fun c ->
