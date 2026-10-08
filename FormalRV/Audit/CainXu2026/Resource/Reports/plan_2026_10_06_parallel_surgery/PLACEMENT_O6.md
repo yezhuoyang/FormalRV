@@ -74,3 +74,23 @@ grammar is installed (2d52d526). Without placement, M8 also gives the serial fig
 | P1 | A `placement` declaration in the `.qec`, evaluated by the staged compiler and the VM; the `.prog` untouched | yes |
 | P2 | Regions padded to whole blocks; 24 fixed labels per placed block unused; about 51 blocks at the paper point (charged) | yes |
 | P3 | The placement pass in R1, off by default, general | yes |
+
+## 5. Addresses stay affine: resolved per address site (agreed 2026-10-07 with the staged-compiler and VM owners)
+
+A chain of `IfLt` over the regions would be opaque to the staged compiler's prover (allocation separation, trip
+and tiling checks would go open), and it would split VM loops at every sign change. So R1 resolves the region per
+address site. It prints the existing affine form B_i + (p - LO_i) / 1456, (p - LO_i) mod 1456, with
+LO_i <= p < HI_i carried as `requires`, and splits a loop at a region boundary or refuses. No new index form, and
+nothing new in the VM. The block-boundary splits the VM makes are the ones dense addressing (p / 1480) already
+causes.
+
+Measured with `phase0/Y6_placement_sites.py` (COMPUTED at the paper point, the installed adder text, 13 s; output
+`phase0/Y6_placement_sites.out.txt`):
+- 67 LogicData address sites in the adder's gadgets;
+- no site crosses a region boundary within one call, so no loop needs splitting;
+- 36 sites meet different regions in different calls: `qclaPLevel` (15 of 18 sites, one region per level s),
+  `qclaInitG` / `qclaInitP` / `qclaSumIn` (the p or the w register), `qclaGLevel` / `qclaCLevel` (6 of 18 each).
+
+Each of these depends on a gadget argument that is fixed within a call (the level s, the register base), so R1
+specialises such a gadget per region signature of its calls (a clone per signature; about 10 for the P levels,
+times 2 registers where they differ). Each clone's addresses are affine with fixed regions.
