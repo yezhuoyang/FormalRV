@@ -442,12 +442,16 @@ hold at every time $`t`$:
 Q_{\mathrm{live}}(t)\le4,\qquad Q_{\mathrm{reserved}}(t)\le4
 ```
 
-With service intervals $`[s_i,e_i)`$ and reservations $`d_{ij}`$, the following
-bound must hold at every time $`t`$ for every service $`j`$:
+Let $`A(t)`$ contain the operations whose reservations have started but not yet
+finished at time $`t`$. If operation $`i`$ reserves $`d_{ij}`$ units of service
+$`j`$, the active reservations must fit that service's capacity:
 
 ```math
-\sum_{i:\,s_i\le t<e_i}d_{ij}\le C_j
+\sum_{i\in A(t)} d_{ij}\le C_j
 ```
+
+This bound must hold at every time and for every service. In this example,
+the two active calls reserve one decoder each: $`1+1=2`$ decoders.
 
 Finally, both calls finish at 2000 ns:
 
@@ -476,6 +480,21 @@ conditional on its model and implementation:** the whole VM is not proved sound
 in Lean, and the native engine does not establish quantum correctness or full
 routing/classical causality. Factory contracts and physical error models remain
 explicit assumptions.
+
+## More examples to check by hand
+
+The [worked-example guide](FormalRV/Examples/README.md) maps the main features to
+small programs, explicit assumptions, hand calculations and reproduction commands.
+
+| Explore | Detailed examples |
+|---|---|
+| States, measurement, error budgets and gate optimizations | [Quantum and compiler primer](FormalRV/Examples/Primer/README.md) |
+| Parallel surgery, guards, maintenance and code choices | [Feature map and calculations](FormalRV/Examples/README.md#feature-map) |
+| Preparation, routing, decoding, feedback and magic factories | [System calls by hand](FormalRV/Examples/SystemAudit/README.md) |
+| Parallelism, loops, call memory and returned qubits | [Scheduling comparisons](FormalRV/Examples/SystemScheduling/README.md) |
+
+Each guide separates the result to calculate from the proof or VM check that
+supports it, and includes cases that should be refused.
 
 ## The three audits
 

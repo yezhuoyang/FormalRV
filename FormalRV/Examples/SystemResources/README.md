@@ -9,11 +9,18 @@ validation logs described by this directory's handoff do not restore those proof
 
 The useful idea remains simple: an accepted schedule must satisfy a bound at
 every point, rather than just finish under a deadline. If operation $`i`$ reserves
-$`d_{i,a}`$ units of service $`a`$ during $`[s_i,e_i)`$, check
+$`d_{i,a}`$ units of service $`a`$ during $`[s_i,e_i)`$, let $`A(t)`$ contain
+those reservations that have started but not yet finished. For every time and
+service, check
 
 ```math
-\forall t,a:\quad\sum_{i:s_i\le t<e_i}d_{i,a}\le C_a,\qquad
-\forall t:\ Q(t)\le Q_{\max}.
+\sum_{i\in A(t)} d_{i,a}\le C_a.
+```
+
+Physical occupancy must also fit at every time:
+
+```math
+Q(t)\le Q_{\max}.
 ```
 
 For example, four sequential 25 ns Pauli gates take 100 ns; this feasible schedule

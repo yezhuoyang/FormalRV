@@ -13,8 +13,13 @@ The certificate therefore distinguishes **physical allocation** from **call
 reservation**. Likewise, the last gate's finish and the final call's return can
 have different times.
 
-The service condition is
-$`\sum_{i:s_i\le t<e_i}r_{ij}\le C_j`$ for every time t and service j.
+Let $`A(t)`$ contain the reservations that have started but not yet finished
+at time $`t`$. The service condition, for every time and service, is
+
+```math
+\sum_{i\in A(t)} r_{ij}\le C_j.
+```
+
 A resource upper certificate proves that a particular admitted schedule fits;
 a lower-bound theorem must show unavoidable work or dependencies for every
 admitted schedule. A printed lower-bound field alone is not that theorem.
