@@ -1934,9 +1934,13 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
               | Sub (Lit 1, Sub (Lit 1, x)) ->
                   Option.map (fun t -> Sub (n, Sub (n, t))) (threshold x)
               | _ -> None in
+            (* the sum is first split over `+` and binder-free factors (exact over the naturals),
+               so `Σ (p·8 + 8)·3` meets the demand's `(Σ p)·8·3 + n·8·3` (stream_z, `cx`) *)
             (match fold b with
-             | Mul (p, c) when free c && count p <> None -> Mul (Option.get (count p), c)
-             | Mul (c, p) when free c && count p <> None -> Mul (Option.get (count p), c)
+             | Add (x, y) -> Add (presence_sums (Sum (v, n, x)), presence_sums (Sum (v, n, y)))
+             | Mul (x, c) when free c -> Mul (presence_sums (Sum (v, n, x)), c)
+             | Mul (c, x) when free c -> Mul (c, presence_sums (Sum (v, n, x)))
+             | b' when free b' -> Mul (n, b')
              | b' -> (match count b' with Some k -> k | None -> Sum (v, n, b)))
         | Add (a, b) -> Add (presence_sums a, presence_sums b)
         | Mul (a, b) -> Mul (presence_sums a, presence_sums b)
