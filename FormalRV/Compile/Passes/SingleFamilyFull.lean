@@ -35,6 +35,7 @@ open FormalRV.QParamQEC.Syntax (LTarget Prog)
 open FormalRV.Compile.Passes.Desugar (desugar freshPlacements)
 open FormalRV.Compile.Passes.Select
 open FormalRV.Compile.Passes.QecSemantics (Model Env run State)
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Layout
 
@@ -282,6 +283,10 @@ theorem compile_sound_single (hM : M.Laws) (E : Layout.Encoding M fam dc lw k)
     rwa [frontGadgetPL_single]
   have hv' : frontBodyPL (singleLayout fam k dc) (fun _ _ ↦ some fam) (singleModes fam)
       π.eligible p = some v := by rw [frontBodyPL_single]; exact hv
+  have hfan : FanOK M (wireOf (singlePoint fam k dc) dc lw k)
+      (FCallOK M (wireOf (singlePoint fam k dc) dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) q :=
+    lays_single_fanOK hlays M _ _ (fcallOK_single hlaid M _ fuel) _
   obtain ⟨S, T, h1, h2, h3⟩ := compile_soundMP (fams := [fam]) (ck := fun _ ↦ n)
     (πm := ProtocolM.single π) (L := singleLayout fam k dc) (sel := fun _ _ ↦ some fam)
     (μ := singleModes fam) (N := singlePoint fam k dc) hM (Encoding.ofSingle E)
@@ -289,7 +294,7 @@ theorem compile_sound_single (hM : M.Laws) (E : Layout.Encoding M fam dc lw k)
     (gadgetsLaid_single hlaid) hclosed hRg fuel p v q hv' hfresh hfree cur
     (lays_of_single hlays) hbind env aenv
     (inFam_single_global fam k dc _ fuel _ [] _ _)
-    (leavesOK_singleF (callOKs_single hlaid fuel) v _ (lays_inFamF hlays) hok) hq hC R src r y
+    (leavesOK_singleF (callOKs_single hlaid fuel) v _ (lays_inFamF hlays) hok) hq hfan hC R src r y
   exact ⟨S, T, h1, h2, sim_single E h3⟩
 
 end FormalRV.Compile.Passes.LayoutM

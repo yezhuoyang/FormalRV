@@ -1,5 +1,6 @@
 import FormalRV.Compile.Passes.LayoutSound
 import FormalRV.Compile.Passes.LayoutSimM
+import FormalRV.Compile.Passes.FanObligation
 
 /-!
 # L5 over a family table: the per-rule simulation lemmas (core rules)
@@ -136,6 +137,11 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (qcall : CallAlgebra (Fin (2 ^ width))) (R : String → List String) (P : VarEnv)
   (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
   (qcallOK : Env → String → List IdxExpr → Prop)
+  (fcallOK : Env → String → List IdxExpr → Prop)
+
+/-- The layout's wires, as `FanOK` asks for them: a ground factor that names a wire. -/
+def wireOf (N : PLayout) (dc lw k : Nat) (f : GroundFactor) : Prop :=
+  ∃ w, groundWord N dc lw k f = some w
 
 /-- The statement proved for every derivation: at every agreeing pair of environments where
 the operands are valid and the emitted program meets its model obligations, the emitted program
@@ -147,6 +153,7 @@ def Simulates (fams : List String) (C : IdxExpr) (bound : Nat) (F : List Fact) (
     (q : Prog) : Prop :=
   ∀ vctx env, Agrees fams vctx env → Visible (vbelow R v) P vctx → env.globals = P →
     (∀ x ∈ vbinders v, x ∉ vbelow R v) → LeavesOK N dc lw callOK vctx v → QOK M qcallOK env q →
+    FanOK M (wireOf N dc lw k) fcallOK env q →
     FactsHold env F → env.eval C ≤ bound →
     ∃ K, SimK E env Γ Γ' (vevalBody (vLeafL N dc lw) vcall vctx v) (runBody M qcall env q) K
 
@@ -854,15 +861,15 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     (hb : Lays fams πm ck sums C (.nz (.sub (.lit 1) g) :: F) ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
       b qb Γ₂)
     (hgv₁' : gv ∉ Γ₁.cur.freeVars) (hev₂' : ev ∉ Γ₂.cur.freeVars)
-    (iha : Simulates E vcall qcall R P callOK qcallOK fams C bound (.nz g :: F) Γ Γ₁ a qa)
-    (ihb : Simulates E vcall qcall R P callOK qcallOK fams C bound (.nz (.sub (.lit 1) g) :: F)
+    (iha : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound (.nz g :: F) Γ Γ₁ a qa)
+    (ihb : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound (.nz (.sub (.lit 1) g) :: F)
       ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ Γ₂ b qb) :
-    Simulates E vcall qcall R P callOK qcallOK fams C bound F Γ
+    Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ
       { Γ₂ with recs := (written sums a ++ written sums b).map .barrier ++ Γ.recs
                 ports := (pmasks sums a ++ pmasks sums b) ++ Γ.ports }
       (.ite p a b)
       (.seq (.forRange gv (.lit 0) g qa) (.forRange ev (.lit 0) (.sub (.lit 1) g) qb)) := by
-  intro vctx env hA hvis hglob hbind hok hq hF hC
+  intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   have hgv₁ : gv ∉ Γ₁.cur.logical.freeVars [] := fun h ↦ hgv₁' (by simp [Cursors.freeVars, h])
   have hev₂ : ev ∉ Γ₂.cur.logical.freeVars [] := fun h ↦ hev₂' (by simp [Cursors.freeVars, h])
   have hgeval : env.eval g = if p.eval vctx.scope vctx.aenv then 1 else 0 := by
@@ -880,6 +887,9 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     have hqa : QOK M qcallOK (env.bind gv 0) qa := by
       have := hq.1 0 (by rw [hgeval]; simp)
       simpa using this
+    have hfa : FanOK M (wireOf N dc lw k) fcallOK (env.bind gv 0) qa := by
+      have := hfan.1 0 (by rw [hgeval]; simp)
+      simpa using this
     have hag : EnvAgreeOn Γ.freeVars env (env.bind gv 0) := envAgreeOn_bind env hgvΓ 0
     have hgb : (env.bind gv 0).eval g = env.eval g :=
       (envAgreeOn_bind env (not_mem_of_srcFree hgfree hgv) 0).eval (fun x hx ↦ hx)
@@ -887,7 +897,7 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
       (envAgreeOn_bind env hgvC 0).eval (fun x hx ↦ hx)
     obtain ⟨Ka, hKa⟩ := iha vctx (env.bind gv 0) (agrees_bind_reserved hA hgv 0)
       (hvis.mono fun x hx ↦ vbelow_ite_left hx) hglob
-      (fun x hx hx' ↦ hbind x (List.mem_append_left _ hx) (vbelow_ite_left hx')) hok hqa
+      (fun x hx hx' ↦ hbind x (List.mem_append_left _ hx) (vbelow_ite_left hx')) hok hqa hfa
       (fun f hf ↦ by
         rcases List.mem_cons.mp hf with rfl | hf
         · show (env.bind gv 0).eval g ≠ 0
@@ -937,6 +947,9 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     have hqb : QOK M qcallOK (env.bind ev 0) qb := by
       have := hq.2 0 (by rw [Env.eval_sub, hgeval]; simp)
       simpa using this
+    have hfb : FanOK M (wireOf N dc lw k) fcallOK (env.bind ev 0) qb := by
+      have := hfan.2 0 (by rw [Env.eval_sub, hgeval]; simp)
+      simpa using this
     have hag : EnvAgreeOn (⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩ : LState).freeVars env
         (env.bind ev 0) :=
       envAgreeOn_bind env hevΓ 0
@@ -946,7 +959,7 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
       (envAgreeOn_bind env hevC 0).eval (fun x hx ↦ hx)
     obtain ⟨Kb, hKb⟩ := ihb vctx (env.bind ev 0) (agrees_bind_reserved hA hev 0)
       (hvis.mono fun x hx ↦ vbelow_ite_right hx) hglob
-      (fun x hx hx' ↦ hbind x (List.mem_append_right _ hx) (vbelow_ite_right hx')) hok hqb
+      (fun x hx hx' ↦ hbind x (List.mem_append_right _ hx) (vbelow_ite_right hx')) hok hqb hfb
       (fun f hf ↦ by
         rcases List.mem_cons.mp hf with rfl | hf
         · show (env.bind ev 0).eval (.sub (.lit 1) g) ≠ 0
@@ -999,25 +1012,25 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
 
 theorem simulates_iteTrue {Γ Γ₁ : LState} {p : GPred} {a b : VProg} {qa : Prog}
     (hp : ∀ (σ : VarEnv) (aenv : ArrEnv), p.eval σ aenv = true)
-    (iha : Simulates E vcall qcall R P callOK qcallOK fams C bound F Γ Γ₁ a qa) :
-    Simulates E vcall qcall R P callOK qcallOK fams C bound F Γ Γ₁ (.ite p a b) qa := by
-  intro vctx env hA hvis hglob hbind hok hq hF hC
+    (iha : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ₁ a qa) :
+    Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ₁ (.ite p a b) qa := by
+  intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   have hpv := hp vctx.scope vctx.aenv
   simp only [LeavesOK, hpv, if_true] at hok
   obtain ⟨K, hK⟩ := iha vctx env hA (hvis.mono fun x hx ↦ vbelow_ite_left hx) hglob
-    (fun x hx hx' ↦ hbind x (List.mem_append_left _ hx) (vbelow_ite_left hx')) hok hq hF hC
+    (fun x hx hx' ↦ hbind x (List.mem_append_left _ hx) (vbelow_ite_left hx')) hok hq hfan hF hC
   refine ⟨K, simKR_congr hK ?_ rfl⟩
   funext s; simp only [vevalBody, hpv, if_true]
 
 theorem simulates_iteFalse {Γ Γ₁ : LState} {p : GPred} {a b : VProg} {qb : Prog}
     (hp : ∀ (σ : VarEnv) (aenv : ArrEnv), p.eval σ aenv = false)
-    (ihb : Simulates E vcall qcall R P callOK qcallOK fams C bound F Γ Γ₁ b qb) :
-    Simulates E vcall qcall R P callOK qcallOK fams C bound F Γ Γ₁ (.ite p a b) qb := by
-  intro vctx env hA hvis hglob hbind hok hq hF hC
+    (ihb : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ₁ b qb) :
+    Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ₁ (.ite p a b) qb := by
+  intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   have hpv := hp vctx.scope vctx.aenv
   simp only [LeavesOK, hpv, Bool.false_eq_true, if_false] at hok
   obtain ⟨K, hK⟩ := ihb vctx env hA (hvis.mono fun x hx ↦ vbelow_ite_right hx) hglob
-    (fun x hx hx' ↦ hbind x (List.mem_append_right _ hx) (vbelow_ite_right hx')) hok hq hF hC
+    (fun x hx hx' ↦ hbind x (List.mem_append_right _ hx) (vbelow_ite_right hx')) hok hq hfan hF hC
   refine ⟨K, simKR_congr hK ?_ rfl⟩
   funext s; simp only [vevalBody, hpv]; rfl
 
@@ -1458,13 +1471,13 @@ theorem simulates_forRange {Γ Γb : LState} {v : String} {lo hi : IdxExpr} {b :
     (hpitch : ∀ env : Env, env.eval lo ≤ env.eval (.var v) → env.eval (.var v) < env.eval hi →
       Cursors.Within env (Γ.trip sums b (.sub (.var v) lo) W).cur Γb.cur W)
     (last : Bool) (hlast : last = true → ∀ env : Env, env.eval lo < env.eval hi)
-    (ih : Simulates E vcall qcall R P callOK qcallOK fams C bound (.range v lo hi :: F)
+    (ih : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound (.range v lo hi :: F)
       (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb b qb) :
-    Simulates E vcall qcall R P callOK qcallOK fams C bound F Γ
+    Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ
       (Γ.afterLoopX sums b (.sub hi lo) W Γb.blk (ex.map (·.entry lo hi) ++
         lastIf last v (.sub hi (.lit 1)) (Γ.tripX sums b (.sub (.var v) lo) W (famTrip ex lo v)) Γb))
       (.forRange v lo hi b) (.forRange v lo hi qb) := by
-  intro vctx env hA hvis hglob hbind hok hq hF hC
+  intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   set n := vctx.eval hi - vctx.eval lo with hn
   have hlo' : env.eval lo = vctx.eval lo := hA.eval hlo
   have hhi' : env.eval hi = vctx.eval hi := hA.eval hhi
@@ -1478,13 +1491,16 @@ theorem simulates_forRange {Γ Γb : LState} {v : String} {lo hi : IdxExpr} {b :
     · have hqj : QOK M qcallOK (env.bind v (vctx.eval lo + j)) qb := by
         have := hq j (by rw [hhi', hlo']; exact hj)
         rwa [hlo'] at this
+      have hfj : FanOK M (wireOf N dc lw k) fcallOK (env.bind v (vctx.eval lo + j)) qb := by
+        have := hfan j (by rw [hhi', hlo']; exact hj)
+        rwa [hlo'] at this
       have hlo'' : (env.bind v (vctx.eval lo + j)).eval lo = vctx.eval lo :=
         ((envAgreeOn_bind env hvlo _).eval (fun x hx ↦ hx)).trans hlo'
       have hhi'' : (env.bind v (vctx.eval lo + j)).eval hi = vctx.eval hi :=
         ((envAgreeOn_bind env hvhi _).eval (fun x hx ↦ hx)).trans hhi'
       obtain ⟨K, hK⟩ := ih _ _ (agrees_bind_source hA hvd _)
         (visible_bind hvis (hbind v (List.mem_cons_self ..)) _) hglob
-        (fun x hx ↦ hbind x (List.mem_cons_of_mem _ hx)) (hok j hj) hqj
+        (fun x hx ↦ hbind x (List.mem_cons_of_mem _ hx)) (hok j hj) hqj hfj
         (fun f hf ↦ by
           rcases List.mem_cons.mp hf with rfl | hf
           · show _ ∧ _
@@ -1585,15 +1601,15 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
       env.eval (.var v) + env.eval (.var kv) + 1 = env.eval hi →
       Cursors.Within env (Γ.trip sums b (.var kv) W).cur Γb.cur W)
     (last : Bool) (hlast : last = true → ∀ env : Env, 0 < env.eval hi)
-    (ih : Simulates E vcall qcall R P callOK qcallOK fams C bound
+    (ih : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound
       (.range kv (.lit 0) hi :: .range v (.lit 0) hi :: F) (Γ.trip sums b (.var kv) W) Γb b qb) :
-    Simulates E vcall qcall R P callOK qcallOK fams C bound F Γ
+    Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ
       (Γ.afterLoopX sums b hi W Γb.blk
         ((lastIf last v (.lit 0) (Γ.trip sums b (.var kv) W) Γb).map
           (Entry.last kv (.sub hi (.lit 1))))) (.forDown v hi b)
       (.forRange kv (.lit 0) hi (.forRange v (.sub (.sub hi (.lit 1)) (.var kv))
         (.add (.sub (.sub hi (.lit 1)) (.var kv)) (.lit 1)) qb)) := by
-  intro vctx env hA hvis hglob hbind hok hq hF hC
+  intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   set n := vctx.eval hi with hn
   have hhi' : env.eval hi = n := hA.eval hhi
   -- trip `j` binds the counter to `j` and the source binder to `n - 1 - j`
@@ -1621,6 +1637,13 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
     have h2 := h1 0 (by
       rw [Env.eval_add, Env.eval_lit]; omega)
     simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using h2
+  have hfj : ∀ j, j < n → FanOK M (wireOf N dc lw k) fcallOK (envj j) qb := by
+    intro j hj
+    have h1 := hfan j (by rw [hhi', Env.eval_lit]; omega)
+    simp only [Env.eval_lit, Nat.zero_add] at h1
+    have h2 := h1 0 (by
+      rw [Env.eval_add, Env.eval_lit]; omega)
+    simpa [envj, Env.eval_sub, Env.eval_lit, hhij, Env.eval_bind_self] using h2
   have htrip : ∀ j, ∃ K, j < n → SimKR (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj j)
       (LoopInvD (sums := sums) E env Γ b W (tripAdds (Γ.trip sums b (.var kv) W) Γb) envj (j + 1))
       (vevalBody (vLeafL N dc lw) vcall { vctx with env := (v, n - 1 - j) :: vctx.env } b)
@@ -1631,7 +1654,7 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
       obtain ⟨K, hK⟩ := ih _ (envj j)
         (agrees_bind_source (agrees_bind_reserved hA hk j) hvd _)
         (visible_bind hvis (hbind v (List.mem_cons_self ..)) _) hglob
-        (fun x hx ↦ hbind x (List.mem_cons_of_mem _ hx)) (hok _ (by omega)) (hqj j hj)
+        (fun x hx ↦ hbind x (List.mem_cons_of_mem _ hx)) (hok _ (by omega)) (hqj j hj) (hfj j hj)
         (fun f hf ↦ by
           rcases List.mem_cons.mp hf with rfl | hf
           · show _ ∧ _

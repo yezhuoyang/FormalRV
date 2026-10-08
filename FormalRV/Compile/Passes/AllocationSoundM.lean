@@ -151,6 +151,11 @@ theorem lays_phys {fams : List String} {ck : String → Nat} {πm : ProtocolM} {
   | selfCall =>
       simp only [LState.afterSelfCall, Cursors.plus, Env.eval_add]
       exact Nat.le_add_right _ _
+  | fanArm =>
+      simp only [LState.afterFanM, Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂, Cursors.fused₁,
+        Cursors.advance, Env.eval_add]
+      omega
+  | fan _ _ _ ih => exact ih
   | conv _ hc ih => exact le_of_le_of_eq ih (hc env).2.1
 
 /-! ## §7. The rules allocate soundly -/
@@ -1002,6 +1007,99 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
       cases h
     · exact (hgood.ports s p h).mono (hg1.trans (hg14.trans hg47))
 
+/-- **The printed fan surgery allocates as the surgery block does** (its merge and split name only
+the fixed factors, its extraction the same workspace): its helper, its check ancillas and its extraction
+workspace are fresh bands at the physical cursor, sized to the measurements that consume them,
+used only after they are allocated; the cursor moves past all three. -/
+theorem alloc_fanSurgery (call : ACall) (env : Env) (Γ : LState) (L : Ledger) (π : Protocol)
+    (fixed : LTarget) (fan : Fan) (wd reserve : IdxExpr) (dst : CSite)
+    (hres : env.eval wd ≤ env.eval reserve) (hgood : Good env Γ L)
+    (ht : TargetLive env fixed L) :
+    ∃ L', allocBody call env (fanSurgery fixed { Γ.cur.merged π fixed Γ.blk with fan := some fan }
+        (.lit π.rounds) (Γ.cur.syndrome wd) (Γ.cur.parent π wd)) L = .ok L' ∧
+      Good env { cur := Γ.cur.advance π reserve, recs := .bound dst (Γ.cur.selector π) :: Γ.recs
+                 ports := Γ.ports, blk := Γ.blk + 1, mirror := Γ.mirror } L' ∧ Grows L L' := by
+  set m : MergedBlock := { Γ.cur.merged π fixed Γ.blk with fan := some fan } with hm
+  set p := env.physAt Γ.cur.phys with hp
+  set R := 2 * π.rounds with hR
+  set w := env.eval wd with hw
+  have eh : physIv env m.manc = (p, p + 1) := by
+    simp [physIv, hm, Cursors.merged, Cursors.helper, Env.physAt, Env.eval_add, hp]; omega
+  have ec : physIv env m.mcheckAnc = (p + 1, p + 1 + R) := by
+    simp [physIv, hm, Cursors.merged, Cursors.checks, Env.physAt, Env.eval_add, hp, hR]; omega
+  have ew : physIv env (Γ.cur.parent π wd) = (p + 1 + R, p + 1 + R + w) := by
+    simp [physIv, Cursors.parent, Cursors.checks, Env.physAt, Env.eval_add, hp, hR, hw]; omega
+  let L1 : Ledger := { L with phys := (p, p + 1) :: L.phys, physLive := (p, p + 1) :: L.physLive }
+  let L2 : Ledger := { L1 with phys := (p + 1, p + 1 + R) :: L1.phys
+                               physLive := (p + 1, p + 1 + R) :: L1.physLive }
+  let L3 : Ledger := { L2 with phys := (p + 1 + R, p + 1 + R + w) :: L2.phys
+                               physLive := (p + 1 + R, p + 1 + R + w) :: L2.physLive }
+  have hbelow : ∀ j ∈ L.phys, j.empty = true ∨ j.2 ≤ p := hgood.phys
+  have e1 : allocBody call env (.stmt (.alloc .phys m.manc)) L = .ok L1 := by
+    simp only [allocBody, allocStmt]
+    rw [eh]
+    exact allocPhys_ok hbelow
+  have e2 : allocBody call env (.stmt (.prepPlus m.manc)) L1 = .ok L1 := by
+    simp only [allocBody]
+    refine allocStmt_prepPlus (by simp [hm, Cursors.merged, Cursors.helper, width_add_lit]) ?_
+    rw [eh]; exact List.mem_cons_self ..
+  have e3 : allocBody call env (.stmt (.alloc .phys m.mcheckAnc)) L1 = .ok L2 := by
+    simp only [allocBody, allocStmt]
+    rw [ec]
+    refine allocPhys_ok fun j hj ↦ ?_
+    rcases List.mem_cons.mp hj with rfl | hj
+    · exact Or.inr (le_refl _)
+    · exact (hbelow j hj).imp id (fun h ↦ by omega)
+  have htL2 : TargetLive env fixed L2 := ht
+  have e4 : allocBody call env (.stmt (.mergeOp fixed (some m))) L2 = .ok L2 := by
+    simp only [allocBody]
+    refine allocStmt_merge ?_ ?_ ?_ ?_ htL2
+    · simp [hm, Cursors.merged, Cursors.helper, width_add_lit]
+    · simp only [hm, Cursors.merged, Cursors.checks, Cursors.outcome]
+      simp [width, Env.eval_add]
+    · rw [eh]; exact List.mem_cons_of_mem _ (List.mem_cons_self ..)
+    · rw [ec]; exact List.mem_cons_self ..
+  have e5 : allocBody call env (.stmt (.extract (.lit π.rounds)
+      (some { extractionSite fixed m.mname (Γ.cur.syndrome wd) (Γ.cur.parent π wd) with
+        efan := m.fan }))) L2 =
+      .ok L3 := by
+    simp only [allocBody]
+    rw [allocStmt_extract (a := Γ.cur.parent π wd) rfl ?_ ?_, ew]
+    · simp [width, extractionSite, Cursors.parent, Cursors.syndrome, Env.eval_add]
+    · rw [ew]
+      intro j hj
+      rcases List.mem_cons.mp hj with rfl | hj
+      · exact Or.inr (le_refl _)
+      rcases List.mem_cons.mp hj with rfl | hj
+      · exact Or.inr (by show p + 1 ≤ p + 1 + R; omega)
+      · exact (hbelow j hj).imp id (fun h ↦ by show j.2 ≤ p + 1 + R; omega)
+  have e6 : ∀ (r : IdxExpr) (x : Option (FormalRV.QParamQEC.Syntax.CReg × Band)),
+      allocBody call env (.stmt (.decode r x)) L3 = .ok L3 := fun _ _ ↦ rfl
+  have e8 : allocBody call env (.stmt (.split (some { sblk := m.mname, yields := fixed }))) L3 =
+      .ok L3 := by
+    simp only [allocBody, allocStmt]
+    exact useTarget_ok ht
+  refine ⟨L3, ?_, ?_, fun j hj ↦ hj⟩
+  · unfold fanSurgery
+    exact allocBody_seq (allocBody_seq (allocBody_seq e1 e2) e3)
+      (allocBody_seq (allocBody_seq (allocBody_seq (allocBody_seq e4 e5) (e6 _ _)) (e6 _ _)) e8)
+  · have hadv : env.physAt (Γ.cur.advance π reserve).phys = p + 1 + R + env.eval reserve := by
+      simp [Env.physAt, Cursors.advance, Env.eval_add, hp, hR]; omega
+    refine ⟨fun i hi ↦ ?_, fun i hi ↦ hgood.log i hi, fun s q hs ↦ hgood.ports s q hs⟩
+    rw [hadv]
+    rcases List.mem_cons.mp hi with rfl | hi
+    · exact Or.inr (by show p + 1 + R + w ≤ _; omega)
+    rcases List.mem_cons.mp hi with rfl | hi
+    · exact Or.inr (by show p + 1 + R ≤ _; omega)
+    rcases List.mem_cons.mp hi with rfl | hi
+    · exact Or.inr (by show p + 1 ≤ _; omega)
+    · exact (hbelow i hi).imp id (fun h ↦ by omega)
+
+theorem allocTrips_const (f : Nat → Ledger → AResult) (L : Ledger) (h : ∀ j, f j L = .ok L) :
+    ∀ js : List Nat, allocTrips f js L = .ok L
+  | [] => rfl
+  | j :: js => by simp only [allocTrips, h j, allocTrips_const f L h js]
+
 /-- **The fused gates allocate soundly**: the gate's ancilla block is fresh at the logical cursor
 and prepared after it is allocated; the two surgeries allocate as surgeries do; the readout names
 the ancilla block, which is live, and the frames name data blocks only.  Whatever source leaf it
@@ -1088,6 +1186,112 @@ theorem allocSim_fused {Γ : LState} {v : VProg} {c : LFactor} {ts : LTarget}
       (allocBody_seq e3 e4)) (e5 _))
       (allocBody_seq (allocBody_seq (e6 _ [c] (fun f hf ↦ by
         rw [List.mem_singleton.mp hf]; exact hc)) (e6 _ ts hts)) (e6 _ ts hts))
+  · rcases List.mem_append.mp hs with h | h
+    · obtain ⟨a, -, h⟩ := List.mem_map.mp h
+      cases h
+    · exact (hgood.ports s p h).mono hg02
+
+/-- **The printed fan block allocates soundly**, as the fused gate does: its second surgery is the
+printed fan surgery (`alloc_fanSurgery`), and its frame loop names data blocks only. -/
+theorem allocSim_fan {Γ : LState} {v : VProg} {c : LFactor} {fan : Fan} {gname : String}
+    {ports : List IdxExpr} {recs : List CSite} {w : Nat}
+    (π₁ π₂ : Protocol) (width₁ reserve₁ width₂ reserve₂ : IdxExpr) (hc : c.lfam ∈ fams)
+    (hts : fan.factor.lfam ∈ fams)
+    (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
+    (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂) :
+    AllocSim fams R P call C bound F Γ (Γ.afterFanM π₁ π₂ reserve₁ reserve₂ w ports recs) v
+      (fanBlockM π₁ π₂ c fan gname Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w) := by
+  intro _ env hA _ _ _ _ _ L hgood
+  set l := env.frame.logical + env.eval Γ.cur.logical with hl
+  have hiv : logIv env ⟨Γ.cur.logical, .add Γ.cur.logical (.lit 1)⟩ = (l, l + 1) := by
+    simp only [logIv, Env.eval_add, Env.eval_lit, hl, Nat.add_assoc]
+  let L0 : Ledger := { L with log := (l, l + 1) :: L.log, logLive := (l, l + 1) :: L.logLive }
+  have hg0 : Grows L L0 := fun j hj ↦ List.mem_cons_of_mem _ hj
+  have hlive : Live L0 l := ⟨(l, l + 1), List.mem_cons_self .., Iv.inside_self _⟩
+  have e1 : allocBody call env
+      (.stmt (.alloc .logical ⟨Γ.cur.logical, .add Γ.cur.logical (.lit 1)⟩)) L = .ok L0 := by
+    show allocLog _ (logIv env _) L = _
+    rw [hiv]
+    exact allocLog_ok hgood.log
+  have e2 : allocBody call env
+      (.stmt (.prepState .plus ⟨Γ.cur.logical, .add Γ.cur.logical (.lit 1)⟩)) L0 = .ok L0 := by
+    show useLog _ (logIv env _) L0 = _
+    rw [hiv]
+    exact useLog_ok ⟨(l, l + 1), List.mem_cons_self .., Iv.inside_self _⟩
+  -- the ancilla block is the one at the cursor; the data factors name no logical-ancilla block
+  have hancl : ∀ kind, (env.ground (ancillaFactor Γ.cur.logical kind)).2.1 = l := by
+    intro kind
+    simp [Env.ground, ancillaFactor, hA.lfam, hl, Env.eval_lit]
+  have hdata : ∀ f : LFactor, f.lfam ∈ fams → ¬ (env.ground f).1 = env.logicalFamily :=
+    fun f hf h ↦ hA.family f.lfam hf h
+  have ht₁ : TargetLive env [c, ancillaFactor Γ.cur.logical .z] L0 := by
+    intro f hf hfam
+    simp only [Env.target, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
+      or_false] at hf
+    rcases hf with rfl | rfl
+    · exact absurd hfam (hdata c hc)
+    · rw [hancl]; exact hlive
+  have ht₂ : TargetLive env [ancillaFactor Γ.cur.logical .x] L0 := by
+    intro f hf _
+    simp only [Env.target, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
+      or_false] at hf
+    subst hf
+    rw [hancl]; exact hlive
+  -- the two surgeries, at the cursors past the ancilla block
+  have hgood₁ : Good env { Γ with cur := Γ.cur.fused₁ } L0 := by
+    refine ⟨hgood.phys, fun i hi ↦ ?_, fun s p hs ↦ (hgood.ports s p hs).mono hg0⟩
+    show i.empty = true ∨ i.2 ≤ env.frame.logical + env.eval Γ.cur.fused₁.logical
+    have hle : l + 1 ≤ env.frame.logical + env.eval Γ.cur.fused₁.logical := by
+      simp only [Cursors.fused₁, Env.eval_add, Env.eval_lit, hl]
+      omega
+    rcases List.mem_cons.mp hi with rfl | hi
+    · exact Or.inr hle
+    · exact (hgood.log i hi).imp id (fun h ↦ by omega)
+  obtain ⟨L1, e3, hgood₂, hg1⟩ := alloc_surgery call env { Γ with cur := Γ.cur.fused₁ } L0 π₁
+    [c, ancillaFactor Γ.cur.logical .z] width₁ reserve₁ ⟨.lit 0, .c⟩ (hreserve₁ env) hgood₁ ht₁
+  obtain ⟨L2, e4, hgood₃, hg2⟩ := alloc_fanSurgery call env _ L1 π₂
+    [ancillaFactor Γ.cur.logical .x] fan width₂ reserve₂ ⟨.lit 0, .c⟩ (hreserve₂ env) hgood₂
+    (ht₂.mono hg1)
+  have hg02 : Grows L L2 := hg0.trans (hg1.trans hg2)
+  -- the readout names the live ancilla block, and the frames data blocks
+  have e5 : ∀ band : Band,
+      allocBody call env (readoutBlock (ancillaFactor Γ.cur.logical .z) band) L2 = .ok L2 := by
+    intro band
+    refine allocBody_seq (useTarget_ok fun f hf _ ↦ ?_) rfl
+    simp only [Env.target, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
+      or_false] at hf
+    subst hf
+    rw [hancl]
+    exact (hlive.mono hg1).mono hg2
+  have e6 : ∀ (sels : List CSel) (fs : LTarget), (∀ f ∈ fs, f.lfam ∈ fams) →
+      allocBody call env (.stmt (.condFrame sels fs)) L2 = .ok L2 := by
+    intro sels fs hfs
+    refine useTarget_ok fun f' hf' hfam ↦ ?_
+    simp only [Env.target, List.mem_map] at hf'
+    obtain ⟨f, hf, rfl⟩ := hf'
+    exact absurd hfam (hdata f (hfs f hf))
+  -- the frame loop: every trip's frames name the member, a data block
+  have e7 : allocBody call env (.forRange fan.binder fan.lo fan.hi (.forRange gname (.lit 0) fan.mask
+      (.seq (.stmt (.condFrame [.bits .cRec (Γ.cur.fused₁.selector π₁) 0] [fan.factor]))
+        (.stmt (.condFrame [.bits .cRec ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w) 0]
+          [fan.factor]))))) L2 = .ok L2 := by
+    show allocTrips _ _ L2 = _
+    refine allocTrips_const _ L2 (fun j ↦ ?_) _
+    show allocTrips _ _ L2 = _
+    refine allocTrips_const _ L2 (fun j' ↦ ?_) _
+    refine allocBody_seq (useTarget_ok fun f' hf' hfam ↦ ?_) (useTarget_ok fun f' hf' hfam ↦ ?_)
+    · simp only [Env.target, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
+        or_false] at hf'
+      subst hf'
+      exact absurd hfam (hdata fan.factor hts)
+    · simp only [Env.target, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
+        or_false] at hf'
+      subst hf'
+      exact absurd hfam (hdata fan.factor hts)
+  refine ⟨L2, ?_, ⟨hgood₃.phys, hgood₃.log, fun s p hs ↦ ?_⟩, hg02⟩
+  · exact allocBody_seq (allocBody_seq (allocBody_seq (allocBody_seq e1 e2)
+      (allocBody_seq e3 e4)) (e5 _))
+      (allocBody_seq (e6 _ [c] (fun f hf ↦ by rw [List.mem_singleton.mp hf]; exact hc)) e7)
   · rcases List.mem_append.mp hs with h | h
     · obtain ⟨a, -, h⟩ := List.mem_map.mp h
       cases h
@@ -1291,6 +1495,12 @@ theorem lays_alloc {call : ACall} {bound : Nat}
           rcases List.mem_singleton.mp hf with rfl
           exact hpos env hF)
         (by have := hrank env hF; rw [Env.eval_add, Env.eval_lit]; omega)
+  | fanArm _ _ _ w₁ r₁ w₂ r₂ hc ht _ _ _ _ _ _ _ _ _ _ _ _ _ hr₁ hr₂ _ _ _ =>
+      exact allocSim_fan _ _ w₁ r₁ w₂ r₂ hc ht hr₁ hr₂
+  | fan _ _ _ ih =>
+      intro vctx env hA hvis hglob hbind
+      exact ih vctx env hA (by simpa [vbelow, vcalls, fanV] using hvis) hglob
+        (by simp [vbinders, vbelow, vcalls, fanV])
   | conv _ hc ih =>
       intro vctx env hA hvis hglob hbind hF hC L hgood
       obtain ⟨L', h1, h2, h3⟩ := ih vctx env hA hvis hglob hbind hF hC L hgood

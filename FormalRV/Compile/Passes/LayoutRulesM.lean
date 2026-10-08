@@ -32,7 +32,7 @@ namespace FormalRV.Compile.Passes.Layout
 open FormalRV.QParamPPM (CSite CReg)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env)
+open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env extractionSite)
 
 /-- The cursors after a fused block's second surgery, and after its readout. -/
 def Cursors.fused₃M (c : Cursors) (π₁ π₂ : Protocol) (reserve₁ reserve₂ : IdxExpr) : Cursors :=
@@ -67,6 +67,53 @@ def LState.afterFusedM (Γ : LState) (π₁ π₂ : Protocol) (reserve₁ reserv
   { cur := Γ.cur.fused₄M π₁ π₂ reserve₁ reserve₂ w
     recs := records.map .barrier ++ Γ.recs
     ports := ports.map .mask ++ Γ.ports
+    blk := Γ.blk + 2
+    mirror := Γ.mirror }
+
+/-- The printed fan surgery. -/
+def fanSurgery (fixed : LTarget) (m : MergedBlock) (rounds : IdxExpr) (syndrome parent : Band) :
+    Prog :=
+  let inner : Prog :=
+    .seq (.seq (.seq (.seq (.stmt (.mergeOp fixed (some m)))
+      (.stmt (.extract rounds (some { extractionSite fixed m.mname syndrome parent with
+        efan := m.fan }))))
+      (.stmt (.decode rounds (some (.cSyn, syndrome)))))
+      (.stmt (.decode rounds (some (.cRec, m.mout)))))
+      (.stmt (.split (some { sblk := m.mname, yields := fixed })))
+  .seq (.seq (.seq (.stmt (.alloc .phys m.manc)) (.stmt (.prepPlus m.manc)))
+    (.stmt (.alloc .phys m.mcheckAnc))) inner
+
+/-- **The printed fan block** (`Lower_alloc.fan_block`): `|+⟩` on `x`, the surgery of `Z_c Z_x`,
+the printed fan surgery on `[X_x]` (its merge carrying `fan`, its extraction the range), the readout
+of `Z_x`, the frame `Z_c` on the second surgery's outcome, and for every member of the range where
+the mask is set (the guard loop `gname`) the frames `X_t(v)` on the first surgery's outcome and on
+the readout. -/
+def fanBlockM (π₁ π₂ : Protocol) (c : LFactor) (fan : Fan) (gname : String) (cur : Cursors)
+    (blk : Nat) (width₁ reserve₁ width₂ reserve₂ : IdxExpr) (w : Nat) : Prog :=
+  let x : Band := ⟨cur.logical, .add cur.logical (.lit 1)⟩
+  let c₁ := cur.fused₁
+  let c₂ := cur.fused₂ π₁ reserve₁
+  let c₃ := cur.fused₃M π₁ π₂ reserve₁ reserve₂
+  let t₁ : LTarget := [c, ancillaFactor cur.logical .z]
+  let fixed : LTarget := [ancillaFactor cur.logical .x]
+  .seq (.seq (.seq (.seq (.stmt (.alloc .logical x)) (.stmt (.prepState .plus x)))
+    (.seq (surgeryBlock t₁ (c₁.merged π₁ t₁ blk) (.lit π₁.rounds) (c₁.syndrome width₁)
+        (c₁.parent π₁ width₁))
+      (fanSurgery fixed { c₂.merged π₂ fixed (blk + 1) with fan := some fan } (.lit π₂.rounds)
+        (c₂.syndrome width₂) (c₂.parent π₂ width₂))))
+    (readoutBlock (ancillaFactor cur.logical .z) (c₃.readoutBand w)))
+    (.seq (.stmt (.condFrame [.bits .cRec (c₂.selector π₂) 0] [c]))
+      (.forRange fan.binder fan.lo fan.hi (.forRange gname (.lit 0) fan.mask
+        (.seq (.stmt (.condFrame [.bits .cRec (c₁.selector π₁) 0] [fan.factor]))
+          (.stmt (.condFrame [.bits .cRec (c₃.readoutBand w) 0] [fan.factor]))))))
+
+/-- The state after a printed fan block: the fused gate's cursors, and barriers over the loop's
+records and ports (they name the loop's binder, so they hide every slot of their registers). -/
+def LState.afterFanM (Γ : LState) (π₁ π₂ : Protocol) (reserve₁ reserve₂ : IdxExpr) (w : Nat)
+    (ports : List IdxExpr) (records : List CSite) : LState :=
+  { cur := Γ.cur.fused₄M π₁ π₂ reserve₁ reserve₂ w
+    recs := records.map .barrier ++ Γ.recs
+    ports := ports.map .barrier ++ Γ.ports
     blk := Γ.blk + 2
     mirror := Γ.mirror }
 
@@ -206,6 +253,7 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
+  VContext
   toffPorts toffRecords toffV)
 open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env)
 open FormalRV.Compile.PreparationExecution (arity)
@@ -297,6 +345,22 @@ def callActualsM (fams : List String) (args : List IdxExpr) (δ : IdxExpr) (c : 
 
 theorem callActualsM_single (fam : String) (args : List IdxExpr) (δ : IdxExpr) (c : Cursors) :
     callActualsM [fam] args δ c = callActuals fam args δ c := rfl
+
+/-- The loop `fuse-fanout` fuses: `for v in [lo, hi): if g: <ppmc's CX(c, t)>`, the pattern on the
+ports `a₀ a₁ a₂` and the records `r₀ … r₅`; the target, the ports and the records may mention
+`v`. -/
+def fanV (v : String) (lo hi : IdxExpr) (g : GPred) (c t : LFactor) (a₀ a₁ a₂ : IdxExpr)
+    (r₀ r₁ r₂ r₃ r₄ r₅ : CSite) : VProg :=
+  .forRange v lo hi (.ite g (.leaf (.fused .cx c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)) .skip)
+
+/-- The context of trip `i`. -/
+def tripCtx (vctx : VContext) (v : String) (lo : IdxExpr) (i : Nat) : VContext :=
+  { vctx with env := (v, vctx.eval lo + i) :: vctx.env }
+
+/-- The trips the mask selects, ascending. -/
+def fanTrips (vctx : VContext) (v : String) (lo hi : IdxExpr) (g : GPred) : List Nat :=
+  (List.range (vctx.eval hi - vctx.eval lo)).filter fun i ↦
+    g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv
 
 /-! ## §3. The rules -/
 
@@ -647,6 +711,61 @@ inductive Lays (fams : List String) (π : ProtocolM) (ck : String → Nat)
       Lays fams π ck sums C F Γ (.leaf (.toffoli a b t pre x₁ us ns x₂ post)) q
         { Γ₁ with recs := (toffRecords pre x₁ us ns x₂ post).map .barrier ++ Γ.recs
                   ports := (toffPorts pre x₁ us ns x₂ post).map .mask ++ Γ.ports }
+  /-- A-Fan, the arm (`fuse-fanout`): where the guard `G` holds (`.nz G` is a fact here, and some
+  trip is then selected, `hselG`), the loop `fanV` of ppmc's `CX(c, t(v))` is the printed fan
+  block: one lattice-surgery CNOT from `c` onto the selected targets, the merge carrying the
+  family (mask `mask`, the loop's bracket `g`), the extraction its whole range. Afterwards the
+  loop's records and ports are barriers. -/
+  | fanArm {F : List Fact} {Γ : LState} {v : String} {lo hi : IdxExpr} {g : GPred}
+      {c t : LFactor} {a₀ a₁ a₂ : IdxExpr} {r₀ r₁ r₂ r₃ r₄ r₅ : CSite} {w : Nat}
+      (G mask : IdxExpr) (gname : String) (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
+      (hc : c.lfam ∈ fams) (ht : t.lfam ∈ fams) (hfree : opsFree [.data c] = true)
+      (hkind : c.lkind = .z ∧ t.lkind = .x) (hvd : v ≠ rvDatabase)
+      (hsrc : [lo, hi, mask, G, t.patch, t.logical].all srcFree = true)
+      (hG : Fact.nz G ∈ F)
+      (hselG : ∀ vctx : VContext, vctx.eval G ≠ 0 → fanTrips vctx v lo hi g ≠ [])
+      (hmask : ∀ (σ : VarEnv) (aenv : ArrEnv), mask.eval σ aenv = if g.eval σ aenv then 1 else 0)
+      (hcv : ∀ (vctx : VContext) (i : Nat), (tripCtx vctx v lo i).eval c.patch = vctx.eval c.patch ∧
+        (tripCtx vctx v lo i).eval c.logical = vctx.eval c.logical)
+      (hdist : ∀ vctx : VContext, ∀ i ∈ fanTrips vctx v lo hi g,
+        ¬ (r₁.reg = r₀.reg ∧
+            (tripCtx vctx v lo i).eval r₁.idx = (tripCtx vctx v lo i).eval r₀.idx) ∧
+        ¬ (r₃.reg = r₂.reg ∧
+            (tripCtx vctx v lo i).eval r₃.idx = (tripCtx vctx v lo i).eval r₂.idx) ∧
+        ¬ (r₅.reg = r₄.reg ∧
+            (tripCtx vctx v lo i).eval r₅.idx = (tripCtx vctx v lo i).eval r₄.idx))
+      (hgt : ∀ (e : Env) (y : Nat), (e.bind gname y).ground t = e.ground t)
+      (hband : ∀ (e : Env) (x y : Nat) (b : Band),
+        b = Γ.cur.fused₁.selector (π.at [c, ancillaFactor Γ.cur.logical .z]) ∨
+          b = (Γ.cur.fused₃M (π.at [c, ancillaFactor Γ.cur.logical .z])
+            (π.at [ancillaFactor Γ.cur.logical .x, t]) reserve₁ reserve₂).readoutBand w →
+        ((e.bind v x).bind gname y).eval b.lo = e.eval b.lo ∧
+          ((e.bind v x).bind gname y).eval b.hi = e.eval b.hi)
+      (hwidth₁ : ∀ env : Env, env.eval width₁ = (π.at [c, ancillaFactor Γ.cur.logical .z]).rounds *
+        cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
+      (hwidth₂ : ∀ env : Env, env.eval width₂ = (π.at [ancillaFactor Γ.cur.logical .x, t]).rounds *
+        cksum ck (parentBlocks (env.extractParents [ancillaFactor Γ.cur.logical .x]
+          (some ⟨v, lo, hi, mask, t⟩))))
+      (hreserve₁ : ∀ env : Env, env.eval width₁ ≤ env.eval reserve₁)
+      (hreserve₂ : ∀ env : Env, env.eval width₂ ≤ env.eval reserve₂)
+      (hw : π.base.readout .z = some w) (hw0 : 0 < w)
+      (hmir : [r₀, r₁, r₂, r₃, r₄, r₅].all (fun r ↦ !Γ.mirror.contains r.reg) = true) :
+      Lays fams π ck sums C F Γ (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)
+        (fanBlockM (π.at [c, ancillaFactor Γ.cur.logical .z])
+          (π.at [ancillaFactor Γ.cur.logical .x, t]) c ⟨v, lo, hi, mask, t⟩ gname Γ.cur Γ.blk
+          width₁ reserve₁ width₂ reserve₂ w)
+        (Γ.afterFanM (π.at [c, ancillaFactor Γ.cur.logical .z])
+          (π.at [ancillaFactor Γ.cur.logical .x, t]) reserve₁ reserve₂ w [a₀, a₁, a₂]
+          [r₀, r₁, r₂, r₃, r₄, r₅])
+  /-- A-Fan, the guard: the loop is the parameter branch on `p` with the arm above and an empty
+  other arm (the compiler's `forRange g 0 G (block); forRange e 0 (1 - G) skip`), since where
+  `p` fails no trip is selected and the loop is the identity. -/
+  | fan {F : List Fact} {Γ Γ' : LState} {v : String} {lo hi : IdxExpr} {g : GPred}
+      {c t : LFactor} {a₀ a₁ a₂ : IdxExpr} {r₀ r₁ r₂ r₃ r₄ r₅ : CSite} {q : Prog} (p : GPred)
+      (hp : ∀ vctx : VContext, p.eval vctx.scope vctx.aenv = false → fanTrips vctx v lo hi g = [])
+      (hite : Lays fams π ck sums C F Γ (.ite p (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) .skip)
+        q Γ') :
+      Lays fams π ck sums C F Γ (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) q Γ'
   /-- Cursors equal to the derived ones at every parameter point may replace them: `derive`
   keeps its cursors in canonical form (`cCursors`), so a long body's expressions stay small. -/
   | conv {F : List Fact} {Γ Γ₁ : LState} {v : VProg} {q : Prog} {c : Cursors}

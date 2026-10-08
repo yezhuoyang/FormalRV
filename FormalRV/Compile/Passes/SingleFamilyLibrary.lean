@@ -393,7 +393,8 @@ theorem callsOK_fuel_single (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length 
   intro vctx env hA hvis hglob hbind hok hq hF hC
   have hok' : LeavesOK (singlePoint fam k dc) dc lw (CallOKs sums (singlePoint fam k dc) dc lw P vgs m)
       vctx (.call g args δ) := callOKs_single hlaid m vctx g args δ hok
-  obtain ⟨K, hK⟩ := h vctx env (agrees_single hA) hvis hglob hbind hok' hq hF hC
+  obtain ⟨K, hK⟩ := h vctx env (agrees_single hA) hvis hglob hbind hok' hq
+    (fcallOK_single hlaid M _ m g sg hsg env _) hF hC
   refine ⟨K, simK_single E ?_ hK⟩
   rw [vcallAlg_singleF hfamg m]
   rfl

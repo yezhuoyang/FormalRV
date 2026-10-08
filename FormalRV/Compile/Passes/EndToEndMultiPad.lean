@@ -18,6 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.LayoutM
 
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_conv fcallOK_respects)
+
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
@@ -66,6 +68,12 @@ theorem compile_soundM_multiPad (data : List SegP) {anc : CodeBlock}
       (QCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
         (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) q)
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
+        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+      (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
+      (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
+        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k)) (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) q)
     (hC : (qenv { env := env, aenv := aenv, base := 0 }).eval C ≤ fuel)
     (R : Density (segsKP data + anc.k * ca)) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
@@ -81,7 +89,7 @@ theorem compile_soundM_multiPad (data : List SegP) {anc : CodeBlock}
       obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hF
       exact hnames s hs)
     (fun b ↦ multiFamilyPad_checks_length data ancCert ca b) hR hk hg hlaid hclosed hRg fuel p v
-    q hv hfresh hfree cur hlays hbind env aenv hinfam hok hq hC R src r y
+    q hv hfresh hfree cur hlays hbind env aenv hinfam hok hq hfan hC R src r y
 
 end FormalRV.Compile.Passes.LayoutM
 

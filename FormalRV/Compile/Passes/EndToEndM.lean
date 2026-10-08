@@ -93,6 +93,8 @@ end FormalRV.Compile.Passes.Select
 
 namespace FormalRV.Compile.Passes.LayoutM
 
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_conv fcallOK_respects)
+
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
@@ -130,6 +132,8 @@ theorem compile_soundM (hM : M.Laws) (E : Encoding M N dc lw k)
       { env := env, aenv := aenv, base := 0 } (desugar p))
     (hok : LeavesOK N dc lw (CallOK N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) q)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) q)
     (hC : (qenv { env := env, aenv := aenv, base := 0 }).eval C ≤ fuel)
     (R : Density lw) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
@@ -141,7 +145,7 @@ theorem compile_soundM (hM : M.Laws) (E : Encoding M N dc lw k)
     hinfam
   obtain ⟨S, T, hS, hT, hsim⟩ := run_sound hM hchecks hR hk E hlaid hclosed hRg hlays
     { env := env, aenv := aenv, base := 0 } (qenv { env := env, aenv := aenv, base := 0 })
-    (agrees_qenv _ hfams) (fun _ _ _ ↦ rfl) rfl hbind hok hq hC _
+    (agrees_qenv _ hfams) (fun _ _ _ ↦ rfl) rfl hbind hok hq hfan hC _
     ⟨encoded E R, r, y, .idle, src⟩ (rel_start E _ rfl cur mir R src r y)
   exact ⟨S, T, by rw [← hfront]; exact hS, hT, hsim⟩
 
@@ -168,6 +172,8 @@ theorem compile_soundM_derive (hM : M.Laws) (E : Encoding M N dc lw k)
       { env := env, aenv := aenv, base := 0 } (desugar p))
     (hok : LeavesOK N dc lw (CallOK N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) q)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) q)
     (hC : (qenv { env := env, aenv := aenv, base := 0 }).eval C ≤ fuel)
     (R : Density lw) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
@@ -177,7 +183,7 @@ theorem compile_soundM_derive (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
   compile_soundM hM E hfams hchecks hR hk hg hlaid hclosed hRg fuel p v q hv hfresh hfree
     zeroCursors (derive_sound fams πm ck sums C v [] _ 0 q Γ' n' hderive) hbind env aenv
-    hinfam hok hq hC R src r y
+    hinfam hok hq hfan hC R src r y
 
 end FormalRV.Compile.Passes.LayoutM
 

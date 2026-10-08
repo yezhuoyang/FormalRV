@@ -314,6 +314,13 @@ theorem lays_recs {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm ck
       show Covered (callSlots sums _ _ _) r i
       simp only [callSlots, hfind, hrec, Option.isSome_some, ↓reduceIte]
       exact covered_callWrites r i
+  | @fanArm _ _ v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅ =>
+      have hw : written sums (fanV v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅) =
+          [s₀, s₁, s₂, s₃, s₄, s₅] := by simp [written, writtenBy, fanV]
+      exact ⟨_, rfl, hw ▸ coveredBy_barriers _⟩
+  | fan _ _ _ ih =>
+      obtain ⟨pre, h1, s1⟩ := ih
+      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [written, writtenBy] using hw)⟩
   | conv _ _ ih => exact ih
 
 /-! ### Frozen bindings -/
@@ -412,6 +419,12 @@ theorem lays_addRecs {X : List Entry} (hX : X.flatMap Entry.freeVars = []) {F : 
   | selfCall hfind hrec hlen hargs hδ hrank hpos hmir =>
       exact (Lays.selfCall hfind hrec hlen hargs hδ hrank hpos (by exact hmir)).out_eq
         (afterSelfCall_addRecs X _ _ _ _ _)
+  | @fanArm F Γ v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅ w G mask gname w₁ r₁ w₂ r₂ hc ht hfree
+      hkind hvd hsrc hG hselG hmask hcv hdist hgt hband hw₁ hw₂ hr₁ hr₂ hw hw0 hmir =>
+      exact (Lays.fanArm (Γ := Γ.addRecs X) G mask gname w₁ r₁ w₂ r₂ hc ht hfree hkind hvd hsrc hG
+        hselG hmask hcv hdist hgt hband hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq
+        (by simp [LState.addRecs, LState.afterFanM])
+  | fan p hp _ ih => exact .fan p hp ih
   | conv _ hc ih => exact Lays.out_eq (.conv ih hc) rfl
 
 /-! ### Appending inert port bindings -/
@@ -529,6 +542,12 @@ theorem lays_addPorts {X : List PEntry} (hX : X.flatMap PEntry.freeVars = []) {F
   | selfCall hfind hrec hlen hargs hδ hrank hpos hmir =>
       exact (Lays.selfCall hfind hrec hlen hargs hδ hrank hpos (by exact hmir)).out_eq
         (afterSelfCall_addPorts X _ _ _ _ _)
+  | @fanArm F Γ v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅ w G mask gname w₁ r₁ w₂ r₂ hc ht hfree
+      hkind hvd hsrc hG hselG hmask hcv hdist hgt hband hw₁ hw₂ hr₁ hr₂ hw hw0 hmir =>
+      exact (Lays.fanArm (Γ := Γ.addPorts X) G mask gname w₁ r₁ w₂ r₂ hc ht hfree hkind hvd hsrc hG
+        hselG hmask hcv hdist hgt hband hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq
+        (by simp [LState.addPorts, LState.afterFanM])
+  | fan p hp _ ih => exact .fan p hp ih
   | conv _ hc ih => exact Lays.out_eq (.conv ih hc) rfl
 
 theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm ck sums C F Γ v q Γ') :
@@ -608,6 +627,13 @@ theorem lays_ports {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fams πm c
         exact pcoveredBy_barriers ri.pbar e he i hc
       · exact ⟨.var "*", by simp [pwritten, pwrittenBy, pcallSlots, hfind, hrec, hok],
           fun n hn ↦ by cases hn⟩
+  | @fanArm _ _ v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅ =>
+      have hw : pwritten sums (fanV v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅) = [a₀, a₁, a₂] := by
+        simp [pwritten, pwrittenBy, fanV]
+      exact ⟨_, rfl, hw ▸ pcoveredBy_barriers _⟩
+  | fan _ _ _ ih =>
+      obtain ⟨pre, h1, s1⟩ := ih
+      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simpa [pwritten, pwrittenBy] using hw)⟩
   | conv _ _ ih => exact ih
 
 /-- **A body's new port entries are masked by its `pmasks`**, at every parameter point. -/
@@ -689,6 +715,14 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
       obtain ⟨pre, h1, s1⟩ := lays_ports (Lays.selfCall (fams := fams) (π := πm)
         (ck := ck) (C := C) (F := F) (Γ := Γ) hfind hrec hlen hargs hδ hrank hpos hmir)
       exact ⟨pre, h1, fun env ↦ pmaskedBy_barriers env s1⟩
+  | @fanArm _ _ v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅ =>
+      have hw : pmasks sums (fanV v lo hi g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅) =
+          [a₀, a₁, a₂].map PEntry.barrier := by
+        simp [pmasks, pmasksBy, pwrittenBy, fanV]
+      exact ⟨_, rfl, fun env ↦ hw ▸ pmaskedBy_self env _⟩
+  | fan _ _ _ ih =>
+      obtain ⟨pre, h1, s1⟩ := ih
+      exact ⟨pre, h1, fun env ↦ (s1 env).mono fun m hm ↦ by simpa [pmasks, pmasksBy] using hm⟩
   | conv _ _ ih => exact ih
 
 theorem lays_cursor (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
@@ -738,6 +772,11 @@ theorem lays_cursor (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
   | selfCall =>
       simp only [LState.afterSelfCall, Cursors.plus, Env.eval_add]
       exact Nat.le_add_right _ _
+  | fanArm =>
+      simp only [LState.afterFanM, Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂,
+        Cursors.fused₁, Cursors.advance, Env.eval_add, Env.eval_lit]
+      omega
+  | fan _ _ _ ih => exact ih
   | conv _ hc ih => exact le_of_le_of_eq ih (hc env).2.2.2
 
 theorem lays_logical (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
@@ -782,6 +821,11 @@ theorem lays_logical (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
   | selfCall =>
       simp only [LState.afterSelfCall, Cursors.plus, Env.eval_add]
       exact Nat.le_add_right _ _
+  | fanArm =>
+      simp only [LState.afterFanM, Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂,
+        Cursors.fused₁, Cursors.advance, Env.eval_add, Env.eval_lit]
+      omega
+  | fan _ _ _ ih => exact ih
   | conv _ hc ih => exact le_of_le_of_eq ih (hc env).2.2.1
 
 /-- No rule changes the registers kept in the source record register. -/
@@ -794,6 +838,7 @@ theorem lays_mirror {Γ Γ' : LState} {v : VProg} {q : Prog}
   | ite _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihb => exact ihb
   | iteTrue _ _ ih | iteFalse _ _ ih => exact ih
   | conv _ _ ih => exact ih
+  | fan _ _ _ ih => exact ih
   | _ => rfl
 
 theorem lays_recAt (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}

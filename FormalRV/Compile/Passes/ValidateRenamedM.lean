@@ -29,6 +29,7 @@ open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf
   toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK)
 open FormalRV.QEC.Semantics.CanonicalSurgery
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
@@ -73,6 +74,8 @@ theorem compile_sound_renamedWith (hM : M.Laws) (E : Encoding M N dc lw k)
       LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hinfam : InFamilies L sel N dc μ (desugared gs') fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p'))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density lw) (src : FormalRV.QParamPPM.CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
           ⟨(dataWiring dc lw).view R, src⟩ = .ok S ∧
@@ -81,7 +84,7 @@ theorem compile_sound_renamedWith (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateRenamedWith, Bool.and_eq_true] at hvalid
   rw [← eval_hygieneWith _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq R src r y
+  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq hfan R src r y
 
 /-- A library through the renamed gadgets `gs'`, against the summaries `entries`. -/
 def validateLibraryRenamedWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode)
@@ -104,7 +107,7 @@ theorem compile_sound_library_renamedWith (hM : M.Laws) (E : Encoding M N dc lw 
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
         (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
-        (sums := sumsOf c.entries) (fams := fams) n := by
+        (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   simp only [validateLibraryRenamedWith, Bool.and_eq_true] at hvalid
   refine ⟨fun p hp fuel ctx ↦ eval_hygieneWith (Rd := Rd) _ (Hygiene.sourceLeaf_respects dc lw) ?_
     fuel ctx,

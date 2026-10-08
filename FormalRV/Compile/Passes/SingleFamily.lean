@@ -171,6 +171,57 @@ theorem callOK_single {P : VarEnv} {vgs : List VGadget}
 
 variable {π : Protocol} {n : Nat} {sums : String → Option GSum}
 
+/-! ## §1b. The single-family rules emit no fan range
+
+The one-family rules have no fan rule, so every program they lay out, and every gadget body
+they lay out, meets the fan obligation (`FanOK`) outright. -/
+
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_leaf fanOK_conv') in
+/-- **A single-family derivation meets the fan obligation**, given it of the calls it makes. -/
+theorem lays_single_fanOK {width : Nat} {C : IdxExpr} {F : List Fact} {Γ Γ' : LState} {v : VProg}
+    {q : Prog} (h : Layout.Lays fam π n sums C F Γ v q Γ') (M : Model (Fin (2 ^ width)))
+    (wire : QecSemantics.GroundFactor → Prop) (fcallOK : Env → String → List IdxExpr → Prop)
+    (hcall : ∀ g sg, sums g = some sg → ∀ env args, fcallOK env g args) :
+    ∀ env, FanOK M wire fcallOK env q := by
+  induction h with
+  | seq _ _ iha ihb => exact fun env ↦ ⟨iha env, ihb env⟩
+  | guard hs hread hbody ih => exact ih
+  | guardSrc hs hmir hbody ih => exact ih
+  | ite g gv ev hg hgfree hgv hev hgvΓ hevΓ hgvF hevF hgvC hevC ha hb hgv₁ hev₂ iha ihb =>
+      exact fun env ↦ ⟨fun _ _ ↦ iha _, fun _ _ ↦ ihb _⟩
+  | iteTrue hp _ ih => exact ih
+  | iteFalse hp _ ih => exact ih
+  | forRange W ex hvd hlo hhi hvΓ hvlo hvhi hvW hvF hvC hbody hex hexn hpitch last hlast ih =>
+      exact fun env _ _ ↦ ih _
+  | forDown W hvd hk' hhi hkhi hvhi hvk hvΓ hkΓ hvW hkW hvF hkF hvC hkC hbody hpitch last hlast
+      ih => exact fun env _ _ _ _ ↦ ih _
+  | @call _ _ g args δ sg hfind hlen hargs hδ hrank hmir => exact fun env ↦ hcall g sg hfind env _
+  | @selfCall _ _ g args δ sg ri hfind hrec hlen hargs hδ hrank hpos hmir =>
+      exact fun env ↦ hcall g sg hfind env _
+  | toffoli ha hb ht hfree hpfree hrec hdist hkind hlen hmir hbody ih => exact ih
+  | conv _ hc ih => exact ih
+  | @prepare _ _ sp slot _ =>
+      cases sp <;> exact fun env ↦ fanOK_leaf M wire fcallOK _ env rfl rfl
+  | _ => exact fun env ↦ fanOK_leaf M wire fcallOK _ env rfl rfl
+
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_conv' fcallOK_respects) in
+/-- **Calls into single-family gadgets meet the fan obligation**, at every call budget. -/
+theorem fcallOK_single {width : Nat} {rd : String → List String} {vgs : List VGadget}
+    {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
+    (hlaid : Layout.GadgetsLaid fam π n sums rd vgs qgs) (M : Model (Fin (2 ^ width)))
+    (wire : QecSemantics.GroundFactor → Prop) :
+    ∀ fuel g sg, sums g = some sg → ∀ env args, FCallOK M wire qgs fuel env g args
+  | 0, _, _, _, _, _ => trivial
+  | fuel + 1, g, sg, hfind, env, args => by
+      intro qg hqg callee _
+      obtain ⟨vg, qg', hvf, hqf, _, _, ⟨qb, hl, hconv⟩, _⟩ := hlaid g sg hfind
+      rw [hqg] at hqf
+      cases hqf
+      exact fanOK_conv' M wire (fcallOK_respects M wire qgs fuel) hconv
+        (lays_single_fanOK hl M wire _ (fun g' sg' h' env' args' ↦
+          fcallOK_single hlaid M wire fuel g' sg' h' env' args') callee)
+
+
 theorem gadgetsLaid_single {R : String → List String} {vgs : List VGadget} {qgs : List Gadget}
     (h : Layout.GadgetsLaid fam π n sums R vgs qgs) :
     GadgetsLaid [fam] (ProtocolM.single π) (fun _ ↦ n) sums R vgs qgs := by
@@ -203,7 +254,8 @@ theorem run_sound_single (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = n
   obtain ⟨S', T', hS, hT, hsim⟩ := run_sound (fams := [fam]) (πm := ProtocolM.single π)
     (ck := fun _ ↦ n) hM hchecks hR hk (Encoding.ofSingle E) (gadgetsLaid_single hlaid)
     hclosed hRg (lays_of_single h) vctx env (agrees_single hA) hvis hglob hbind
-    (leavesOK_single (callOK_single hfamg m) v vctx hfamv hok) hq hC s t
+    (leavesOK_single (callOK_single hfamg m) v vctx hfamv hok) hq
+    (lays_single_fanOK h M _ _ (fcallOK_single hlaid M _ m) env) hC s t
     ((rel_single E).mpr hr)
   refine ⟨S', T', ?_, hT, sim_single E hsim⟩
   rw [← veval_single (fam := fam) (k := k) (dc := dc) (lw := lw) hfamg m vctx v hfamv]

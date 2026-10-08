@@ -604,6 +604,7 @@ import FormalRV.Compile.Passes.MoveSound
 import FormalRV.Compile.Passes.StreamZ
 import FormalRV.Compile.Passes.FanGuard
 import FormalRV.Compile.Passes.Locality
+import FormalRV.Compile.Passes.FanObligation
 import FormalRV.Compile.Passes.ExtractBlocks
 import FormalRV.Compile.Passes.FuseFan
 import FormalRV.Compile.Passes.LayoutSoundFanM

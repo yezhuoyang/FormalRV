@@ -23,7 +23,7 @@ open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Compile.Passes.Select
 open FormalRV.Compile.Passes.Layout
-open FormalRV.Compile.Passes.QecSemantics (Model Env run State GroundFactor)
+open FormalRV.Compile.Passes.QecSemantics (Model Env run State GroundFactor FanOK FCallOK)
 open FormalRV.Compile.AddressedPauliMatrix
 open FormalRV.Compile.CodeInterpretation (checkCode)
 open FormalRV.Compile.TranslationValidation (factorsCommute)
@@ -174,6 +174,13 @@ theorem compile_sound_certified_distinctM (data : List Seg) {anc : CodeBlock}
     (hq : qokB (distinctBM data anc ca)
       (encDeliverB (segsK data + anc.k * ca) (segsK data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
+    (hfan : FanOK (codeModelM (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc)
+        (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k))
+      (wireOf (segLayout data) (segsK data) (segsK data + anc.k * ca) anc.k)
+      (FCallOK (codeModelM (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc)
+        (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k))
+        (wireOf (segLayout data) (segsK data) (segsK data + anc.k * ca) anc.k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsK data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsK data) (segsK data + anc.k * ca)) gs fuel
@@ -186,7 +193,7 @@ theorem compile_sound_certified_distinctM (data : List Seg) {anc : CodeBlock}
       Sim (multiFamily data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
   compile_sound_certifiedM data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
     (qokB_mono (fun t h ↦ distinctBM_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) R src r y
+      (fun _ _ h ↦ h) hq) hfan R src r y
 
 /-- **Certified end to end through R1's hygiene, by a syntactic model test.** -/
 theorem compile_sound_certified_distinct_hygienicM (data : List Seg) {anc : CodeBlock}
@@ -206,6 +213,13 @@ theorem compile_sound_certified_distinct_hygienicM (data : List Seg) {anc : Code
     (hq : qokB (distinctBM data anc ca)
       (encDeliverB (segsK data + anc.k * ca) (segsK data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
+    (hfan : FanOK (codeModelM (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc)
+        (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k))
+      (wireOf (segLayout data) (segsK data) (segsK data + anc.k * ca) anc.k)
+      (FCallOK (codeModelM (multiCode data anc) (segsN data + anc.n * ca) (multiPlace data anc)
+        (Layout.encDeliver (multiV data ancCert ca).matrix (segsK data) anc.k))
+        (wireOf (segLayout data) (segsK data) (segsK data + anc.k * ca) anc.k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsK data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsK data) (segsK data + anc.k * ca)) gs fuel
@@ -218,7 +232,7 @@ theorem compile_sound_certified_distinct_hygienicM (data : List Seg) {anc : Code
       Sim (multiFamily data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
   compile_sound_certified_hygienicM data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
     (qokB_mono (fun t h ↦ distinctBM_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) R src r y
+      (fun _ _ h ↦ h) hq) hfan R src r y
 
 
 /-! ## §2. The segments `SegP` as a `SegLay` -/
@@ -365,6 +379,13 @@ theorem compile_sound_certified_distinctMPad (data : List SegP) {anc : CodeBlock
     (hq : qokB (distinctBMPad data anc ca)
       (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
+        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+      (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
+      (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
+        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+        (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsKP data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
@@ -377,7 +398,7 @@ theorem compile_sound_certified_distinctMPad (data : List SegP) {anc : CodeBlock
       Sim (multiFamilyPad data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
   compile_sound_certifiedMPad data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
     (qokB_mono (fun t h ↦ distinctBMPad_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) R src r y
+      (fun _ _ h ↦ h) hq) hfan R src r y
 
 /-- **Certified end to end through R1's hygiene, by a syntactic model test.** -/
 theorem compile_sound_certified_distinct_hygienicMPad (data : List SegP) {anc : CodeBlock}
@@ -397,6 +418,13 @@ theorem compile_sound_certified_distinct_hygienicMPad (data : List SegP) {anc : 
     (hq : qokB (distinctBMPad data anc ca)
       (encDeliverB (segsKP data + anc.k * ca) (segsKP data) anc.k) qgs fuel
       (qenv { env := env, aenv := aenv, base := 0 }) body = true)
+    (hfan : FanOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
+        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+      (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k)
+      (FCallOK (codeModelM (multiCodeP data anc) (segsNP data + anc.n * ca) (multiPlaceP data anc)
+        (Layout.encDeliver (multiVP data ancCert ca) (segsKP data) anc.k))
+        (wireOf (segLayoutP data) (segsKP data) (segsKP data + anc.k * ca) anc.k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density (segsKP data + anc.k * ca)) (src : FormalRV.QParamPPM.CReg → Nat → Bool)
     (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf (segsKP data) (segsKP data + anc.k * ca)) gs fuel
@@ -409,7 +437,7 @@ theorem compile_sound_certified_distinct_hygienicMPad (data : List SegP) {anc : 
       Sim (multiFamilyPad data ancCert ca) (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T :=
   compile_sound_certified_hygienicMPad data ancCert ca hnames hk hR hvalid fuel env aenv hfuel hops hinfam
     (qokB_mono (fun t h ↦ distinctBMPad_sound data hnames (fun s _ ↦ s.cert.checked) ancCert.checked ca t h)
-      (fun _ _ h ↦ h) hq) R src r y
+      (fun _ _ h ↦ h) hq) hfan R src r y
 
 end FormalRV.Compile.Passes.LayoutM
 

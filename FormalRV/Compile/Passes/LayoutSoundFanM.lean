@@ -442,19 +442,6 @@ The compiler prints the second surgery of a fan-out as the template on the fixed
 kernel of the template over `all` with the merged target `fixed ++ selected` (`blockKernelOver`):
 the merge measures the selected product, the extraction covers the whole range. -/
 
-/-- The printed fan surgery. -/
-def fanSurgery (fixed : LTarget) (m : MergedBlock) (rounds : IdxExpr) (syndrome parent : Band) :
-    Prog :=
-  let inner : Prog :=
-    .seq (.seq (.seq (.seq (.stmt (.mergeOp fixed (some m)))
-      (.stmt (.extract rounds (some { extractionSite fixed m.mname syndrome parent with
-        efan := m.fan }))))
-      (.stmt (.decode rounds (some (.cSyn, syndrome)))))
-      (.stmt (.decode rounds (some (.cRec, m.mout)))))
-      (.stmt (.split (some { sblk := m.mname, yields := fixed })))
-  .seq (.seq (.seq (.stmt (.alloc .phys m.manc)) (.stmt (.prepPlus m.manc)))
-    (.stmt (.alloc .phys m.mcheckAnc))) inner
-
 /-- **The printed fan surgery is the template over `all`** on idle branches: `t₂` grounds to the
 merged target (the fixed factors, then the selected members), `all` to the extracted blocks (the
 fixed factors, then every member of the range). -/
@@ -628,30 +615,6 @@ theorem runBody_surgery_eq (M : Model d) (call : CallAlgebra d) (env : Env)
     rfl
 
 
-/-- **The printed fan block** (`Lower_alloc.fan_block`): `|+⟩` on `x`, the surgery of `Z_c Z_x`,
-the printed fan surgery on `[X_x]` (its merge carrying `fan`, its extraction the range), the readout
-of `Z_x`, the frame `Z_c` on the second surgery's outcome, and for every member of the range where
-the mask is set (the guard loop `gname`) the frames `X_t(v)` on the first surgery's outcome and on
-the readout. -/
-def fanBlockM (π₁ π₂ : Protocol) (c : LFactor) (fan : Fan) (gname : String) (cur : Cursors)
-    (blk : Nat) (width₁ reserve₁ width₂ reserve₂ : IdxExpr) (w : Nat) : Prog :=
-  let x : Band := ⟨cur.logical, .add cur.logical (.lit 1)⟩
-  let c₁ := cur.fused₁
-  let c₂ := cur.fused₂ π₁ reserve₁
-  let c₃ := cur.fused₃M π₁ π₂ reserve₁ reserve₂
-  let t₁ : LTarget := [c, ancillaFactor cur.logical .z]
-  let fixed : LTarget := [ancillaFactor cur.logical .x]
-  .seq (.seq (.seq (.seq (.stmt (.alloc .logical x)) (.stmt (.prepState .plus x)))
-    (.seq (surgeryBlock t₁ (c₁.merged π₁ t₁ blk) (.lit π₁.rounds) (c₁.syndrome width₁)
-        (c₁.parent π₁ width₁))
-      (fanSurgery fixed { c₂.merged π₂ fixed (blk + 1) with fan := some fan } (.lit π₂.rounds)
-        (c₂.syndrome width₂) (c₂.parent π₂ width₂))))
-    (readoutBlock (ancillaFactor cur.logical .z) (c₃.readoutBand w)))
-    (.seq (.stmt (.condFrame [.bits .cRec (c₂.selector π₂) 0] [c]))
-      (.forRange fan.binder fan.lo fan.hi (.forRange gname (.lit 0) fan.mask
-        (.seq (.stmt (.condFrame [.bits .cRec (c₁.selector π₁) 0] [fan.factor]))
-          (.stmt (.condFrame [.bits .cRec (c₃.readoutBand w) 0] [fan.factor]))))))
-
 /-- **The printed fan block and `fusedBlockFanM` have the same successful runs**, when their second
 surgeries are the same step (`runBody_surgery_eq`) and the frame loop is the two product frames
 (`QecSemantics.runBody_fanFrames`). -/
@@ -802,7 +765,7 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
     (htws : Fusion.DataWords dc lw tws) (hyct : ∀ v ∈ tws, v.2 ≠ yc.val) (hkc : c.lkind = .z)
     (hBsq : product lw tws * product lw tws = 1) (hBh : (product lw tws)ᴴ = product lw tws)
     (hwidth₁ : ∀ env : Env, env.eval width₁ = π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-    (hwidth₂ : ∀ env : Env, env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target all)))
+    (hwidth₂ : env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target all)))
     (hsub : parentBlocks (env.target (ancillaFactor Γ.cur.logical .x :: ts)) ⊆
       parentBlocks (env.target all))
     (hfixAll : ∀ S ∈ (parentBlocks (env.target all)).flatMap M.checks, S * E.V = E.V)
@@ -896,7 +859,7 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
     Γ.cur.fused₁ Γ.blk width₁ (hwidth₁ env) hP₁ hPV₁ hfix₁
   obtain ⟨hS₂, hmix₂⟩ := block_mix_over E qcall hM hchecks hR₂ env
     (ancillaFactor Γ.cur.logical .x :: ts) all (Γ.cur.fused₂ π₁ reserve₁) (Γ.blk + 1) width₂
-    (hwidth₂ env) hP₂ hPV₂ hsub hfixAll (hloc P₂ hP₂)
+    hwidth₂ hP₂ hPV₂ hsub hfixAll (hloc P₂ hP₂)
   have hRO := readout_implements qcall env (ancillaFactor Γ.cur.logical .z)
     ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w) hPz (by rw [hwid]; exact hw0)
   rw [hwid] at hRO
@@ -1234,22 +1197,6 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
 
 /-! ## The loop, its trips and the block's operands -/
 
-/-- The loop `fuse-fanout` fuses: `for v in [lo, hi): if g: <ppmc's CX(c, t)>`, the pattern on the
-ports `a₀ a₁ a₂` and the records `r₀ … r₅`; the target, the ports and the records may mention
-`v`. -/
-def fanV (v : String) (lo hi : IdxExpr) (g : GPred) (c t : LFactor) (a₀ a₁ a₂ : IdxExpr)
-    (r₀ r₁ r₂ r₃ r₄ r₅ : CSite) : VProg :=
-  .forRange v lo hi (.ite g (.leaf (.fused .cx c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)) .skip)
-
-/-- The context of trip `i`. -/
-def tripCtx (vctx : VContext) (v : String) (lo : IdxExpr) (i : Nat) : VContext :=
-  { vctx with env := (v, vctx.eval lo + i) :: vctx.env }
-
-/-- The trips the mask selects, ascending. -/
-def fanTrips (vctx : VContext) (v : String) (lo hi : IdxExpr) (g : GPred) : List Nat :=
-  (List.range (vctx.eval hi - vctx.eval lo)).filter fun i ↦
-    g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv
-
 /-- A factor at a context, its block and logical index as literals. -/
 def litFactor (ctx : VContext) (f : LFactor) : LFactor :=
   { f with patch := .lit (ctx.eval f.patch), logical := .lit (ctx.eval f.logical) }
@@ -1372,7 +1319,7 @@ theorem simK_fan_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
           (tripCtx vctx v lo i).eval r₅.idx = (tripCtx vctx v lo i).eval r₄.idx))
     (hwidth₁ : ∀ env : Env, env.eval width₁ =
       π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-    (hwidth₂ : ∀ env : Env, env.eval width₂ =
+    (hwidth₂ : env.eval width₂ =
       π₂.rounds * cksum ck (parentBlocks
         (env.target (ancillaFactor Γ.cur.logical .x :: fanAllTargets vctx v lo hi t))))
     (L : M.Local)
@@ -1776,7 +1723,7 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
           (tripCtx vctx v lo i).eval r₅.idx = (tripCtx vctx v lo i).eval r₄.idx))
     (hwidth₁ : ∀ env : Env, env.eval width₁ =
       π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-    (hwidth₂ : ∀ env : Env, env.eval width₂ =
+    (hwidth₂ : env.eval width₂ =
       π₂.rounds * cksum ck (parentBlocks
         (env.target (ancillaFactor Γ.cur.logical .x :: fanAllTargets vctx v lo hi t))))
     (hts : env.target (fanTargets vctx v lo hi g t) = fanGround env (some ⟨v, lo, hi, mask, t⟩))
@@ -1864,7 +1811,7 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
   have hsyn : env.eval (c₂.syndrome width₂).hi - env.eval (c₂.syndrome width₂).lo =
       π₂.rounds * ((parentBlocks (env.target all)).flatMap M.checks).length := by
     rw [flatMap_checks_length hchecks]
-    simp only [Cursors.syndrome, Env.eval_add, hwidth₂ env]
+    simp only [Cursors.syndrome, Env.eval_add, hwidth₂]
     omega
   have h₂ := (block_implements_over M env qcall (x :: ts) all m' (.lit π₂.rounds)
     (c₂.syndrome width₂) (c₂.parent π₂ width₂) P₂ hP₂ π₂.rounds hR₂ hout hhelper
@@ -1926,3 +1873,194 @@ end FormalRV.Compile.Passes.LayoutM
 
 open FormalRV.Compile.Passes.LayoutM in
 #verify_clean simK_fanBlock
+
+/-! ## §5. The rules `fanArm` and `fan` simulate -/
+
+namespace FormalRV.Compile.Passes.LayoutM
+
+open Matrix Classical
+open FormalRV.QParamPPM (CSite)
+open FormalRV.QParamQEC.Syntax
+open FormalRV.QEC.Parametric (IdxExpr)
+open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Compile.Passes.Select (VProg Operand VContext vLeafL PLayout vevalBody VCallAlgebra
+  rvDatabase vbelow vcalls vbinders)
+open FormalRV.Compile.Passes.QecSemantics
+open FormalRV.Compile.AddressedPauliMatrix (Density address)
+open FormalRV.Compile.Passes.Layout
+open FormalRV.Compile.Passes.FanOut
+
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+  {dc lw k : Nat} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
+  {C : IdxExpr} {bound : Nat}
+
+/-- The concrete state after the fused fan block (the selected trips' records and ports, as
+literals) is weakened to the rule's state (barriers over the loop's records and ports). -/
+theorem rel_fanExit (E : Encoding M N dc lw k) {env : Env} {vctx : VContext} {Γ : LState}
+    {π₁ π₂ : Protocol} {reserve₁ reserve₂ : IdxExpr} {w : Nat} {v : String} {lo hi : IdxExpr}
+    {g : GPred} (ports : List IdxExpr) (recs : List CSite) {s : SState lw} {t : TState width}
+    (hr : Rel E env (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w (fanPorts vctx v lo hi g ports)
+      (fanRecs vctx v lo hi g recs)) s t) :
+    Rel E env (Γ.afterFanM π₁ π₂ reserve₁ reserve₂ w ports recs) s t := by
+  refine rel_exit E (Γ.cur.fused₄M π₁ π₂ reserve₁ reserve₂ w) (Γ.blk + 2)
+    (Γ₁ := Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w (fanPorts vctx v lo hi g ports)
+      (fanRecs vctx v lo hi g recs))
+    (recs := Γ.recs) (pre := (fanRecs vctx v lo hi g recs).map .barrier) (W := recs)
+    (ports := Γ.ports) (ppre := (fanPorts vctx v lo hi g ports).map .mask) (Wp := ports) rfl ?_ EnvAgreeOn.rfl' (fresh_append env _ Γ.recs _ hr.fresh) le_rfl rfl ?_
+    EnvAgreeOn.rfl' le_rfl rfl hr
+  · intro e he r' i' hc
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp he
+    obtain ⟨i, -, hx⟩ := List.mem_flatMap.mp hx
+    obtain ⟨r, hr', rfl⟩ := List.mem_map.mp hx
+    obtain ⟨hreg, env', hi'⟩ := hc
+    refine ⟨r, hr', hreg, Env.mk (tripCtx vctx v lo i).scope [] (tripCtx vctx v lo i).aenv {}
+      "LogicalAncilla", ?_⟩
+    rw [hi']
+    show (tripCtx vctx v lo i).eval r.idx =
+      r.idx.eval ((tripCtx vctx v lo i).scope ++ []) (tripCtx vctx v lo i).aenv
+    rw [List.append_nil]
+    rfl
+  · intro e he i' hc
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp he
+    obtain ⟨i, -, hx⟩ := List.mem_flatMap.mp hx
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
+    have hi' : i' = (tripCtx vctx v lo i).eval a := hc _ rfl
+    refine ⟨a, ha, fun n hn ↦ ?_⟩
+    subst hn
+    rw [hi']
+    rfl
+
+variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
+  (qcall : CallAlgebra (Fin (2 ^ width))) (R : String → List String) (P : VarEnv)
+  (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
+  (qcallOK : Env → String → List IdxExpr → Prop)
+  (fcallOK : Env → String → List IdxExpr → Prop)
+
+set_option maxHeartbeats 4000000 in
+/-- **The `fanArm` rule simulates.** -/
+theorem simulates_fanArm (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
+    (hR : 0 < πm.floor) {F : List Fact} {Γ : LState} {v : String} {lo hi : IdxExpr} {g : GPred}
+    {c t : LFactor} {a₀ a₁ a₂ : IdxExpr} {r₀ r₁ r₂ r₃ r₄ r₅ : CSite} {w : Nat}
+    (G mask : IdxExpr) (gname : String) (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
+    (hc : c.lfam ∈ fams) (ht : t.lfam ∈ fams) (hfree : opsFree [.data c] = true)
+    (hkind : c.lkind = .z ∧ t.lkind = .x) (hvd : v ≠ rvDatabase)
+    (hsrc : [lo, hi, mask, G, t.patch, t.logical].all srcFree = true)
+    (hG : Fact.nz G ∈ F)
+    (hselG : ∀ vctx : VContext, vctx.eval G ≠ 0 → fanTrips vctx v lo hi g ≠ [])
+    (hmask : ∀ (σ : VarEnv) (aenv : ArrEnv), mask.eval σ aenv = if g.eval σ aenv then 1 else 0)
+    (hcv : ∀ (vctx : VContext) (i : Nat), (tripCtx vctx v lo i).eval c.patch = vctx.eval c.patch ∧
+      (tripCtx vctx v lo i).eval c.logical = vctx.eval c.logical)
+    (hdist : ∀ vctx : VContext, ∀ i ∈ fanTrips vctx v lo hi g,
+      ¬ (r₁.reg = r₀.reg ∧
+          (tripCtx vctx v lo i).eval r₁.idx = (tripCtx vctx v lo i).eval r₀.idx) ∧
+      ¬ (r₃.reg = r₂.reg ∧
+          (tripCtx vctx v lo i).eval r₃.idx = (tripCtx vctx v lo i).eval r₂.idx) ∧
+      ¬ (r₅.reg = r₄.reg ∧
+          (tripCtx vctx v lo i).eval r₅.idx = (tripCtx vctx v lo i).eval r₄.idx))
+    (hgt : ∀ (e : Env) (y : Nat), (e.bind gname y).ground t = e.ground t)
+    (hband : ∀ (e : Env) (x y : Nat) (b : Band),
+      b = Γ.cur.fused₁.selector (πm.at [c, ancillaFactor Γ.cur.logical .z]) ∨
+        b = (Γ.cur.fused₃M (πm.at [c, ancillaFactor Γ.cur.logical .z])
+          (πm.at [ancillaFactor Γ.cur.logical .x, t]) reserve₁ reserve₂).readoutBand w →
+      ((e.bind v x).bind gname y).eval b.lo = e.eval b.lo ∧
+        ((e.bind v x).bind gname y).eval b.hi = e.eval b.hi)
+    (hwidth₁ : ∀ env : Env, env.eval width₁ = (πm.at [c, ancillaFactor Γ.cur.logical .z]).rounds *
+      cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
+    (hwidth₂ : ∀ env : Env, env.eval width₂ = (πm.at [ancillaFactor Γ.cur.logical .x, t]).rounds *
+      cksum ck (parentBlocks (env.extractParents [ancillaFactor Γ.cur.logical .x]
+        (some ⟨v, lo, hi, mask, t⟩))))
+    (hw0 : 0 < w)
+    (hmir : [r₀, r₁, r₂, r₃, r₄, r₅].all (fun r ↦ !Γ.mirror.contains r.reg) = true) :
+    Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ
+      (Γ.afterFanM (πm.at [c, ancillaFactor Γ.cur.logical .z])
+        (πm.at [ancillaFactor Γ.cur.logical .x, t]) reserve₁ reserve₂ w [a₀, a₁, a₂]
+        [r₀, r₁, r₂, r₃, r₄, r₅])
+      (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)
+      (fanBlockM (πm.at [c, ancillaFactor Γ.cur.logical .z])
+        (πm.at [ancillaFactor Γ.cur.logical .x, t]) c ⟨v, lo, hi, mask, t⟩ gname Γ.cur Γ.blk
+        width₁ reserve₁ width₂ reserve₂ w) := by
+  intro vctx env hA _ _ _ hok hq hfan hF _
+  have hs := List.all_eq_true.mp hsrc
+  have hlo : srcFree lo = true := hs lo (by simp)
+  have hhi : srcFree hi = true := hs hi (by simp)
+  have hmf : srcFree mask = true := hs mask (by simp)
+  have hGf : srcFree G = true := hs G (by simp)
+  have htp : srcFree t.patch = true := hs t.patch (by simp)
+  have htl : srcFree t.logical = true := hs t.logical (by simp)
+  set x := ancillaFactor Γ.cur.logical .x with hx
+  have hGv : vctx.eval G ≠ 0 := by rw [← hA.eval hGf]; exact hF _ hG
+  have hts := fanTargets_ground hA hvd hlo hhi hmf htp htl hmask
+  have hall := fanAllTargets_ground hA hvd mask hlo hhi htp htl (t := t)
+  have hEP : env.extractParents [x] (some ⟨v, lo, hi, mask, t⟩) =
+      env.target (x :: fanAllTargets vctx v lo hi t) := by
+    show env.ground x :: fanRange env (some ⟨v, lo, hi, mask, t⟩) =
+      env.ground x :: env.target (fanAllTargets vctx v lo hi t)
+    rw [hall]
+  obtain ⟨L, hL⟩ : ∃ L : M.Local, ∀ f ∈ env.extractParents [x] (some ⟨v, lo, hi, mask, t⟩),
+      address f ∈ L.valid ∧ wireOf N dc lw k f := hfan.1.1.2.2.2.1.1.1.2
+  rw [hEP] at hL
+  have hvalid : ∀ a ∈ parentBlocks (env.target (x :: fanAllTargets vctx v lo hi t)),
+      a ∈ L.valid := by
+    intro a ha
+    rw [parentBlocks, List.mem_eraseDups] at ha
+    obtain ⟨f, hf, rfl⟩ := List.mem_map.mp ha
+    exact (hL f hf).1
+  obtain ⟨K, hK⟩ := simK_fanBlock E vcall qcall callOK qcallOK hM hchecks
+    (πm.at_rounds_pos hR _) (πm.at_rounds_pos hR _) hA Γ mask gname width₁ reserve₁ width₂
+    reserve₂ hc ht hfree hkind (hselG vctx hGv) (hcv vctx) (hdist vctx) hwidth₁
+    (by rw [hwidth₂ env, hEP]) hts hall
+    (fun j ↦ by simp only [Env.eval, hmask]; split <;> omega)
+    (fun j ↦ hgt _ 0) (fun j b hb ↦ hband env _ 0 b hb) L hvalid (fun f hf ↦ (hL f hf).2)
+    hw0 hmir hok hq
+  exact ⟨K, simKR_mono hK (fun _ _ h ↦ h) (fun _ _ h ↦ rel_fanExit E _ _ h)⟩
+
+/-- **The `fan` rule simulates**: the loop is its guarded form, since where the guard fails no
+trip is selected and the loop is the identity. -/
+theorem simulates_fan {F : List Fact} {Γ Γ' : LState} {v : String} {lo hi : IdxExpr} {g : GPred}
+    {c t : LFactor} {a₀ a₁ a₂ : IdxExpr} {r₀ r₁ r₂ r₃ r₄ r₅ : CSite} {q : Prog} (p : GPred)
+    (hp : ∀ vctx : VContext, p.eval vctx.scope vctx.aenv = false → fanTrips vctx v lo hi g = [])
+    (ih : Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ'
+      (.ite p (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) .skip) q) :
+    Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ'
+      (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) q := by
+  intro vctx env hA hvis hglob hbind hok hq hfan hF hC
+  have hok' : LeavesOK N dc lw callOK vctx
+      (.ite p (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) .skip) := by
+    simp only [LeavesOK]
+    split
+    · exact hok
+    · trivial
+  obtain ⟨K, hK⟩ := ih vctx env hA (by simpa [vbelow, vcalls, fanV] using hvis) hglob
+    (by simp [vbinders, vbelow, vcalls, fanV]) hok' hq hfan hF hC
+  refine ⟨K, simKR_congr hK ?_ rfl⟩
+  funext s
+  by_cases hpv : p.eval vctx.scope vctx.aenv = true
+  · show _ = (if p.eval vctx.scope vctx.aenv then _ else _)
+    rw [if_pos hpv]
+  · have hpf : p.eval vctx.scope vctx.aenv = false := by simpa using hpv
+    show _ = (if p.eval vctx.scope vctx.aenv then _ else _)
+    rw [if_neg hpv]
+    have hnone := hp vctx hpf
+    set body : Nat → FormalRV.QParamPPM.Instrument.Step (Density lw) := fun i ↦
+      vevalBody (vLeafL N dc lw) vcall (tripCtx vctx v lo i)
+        (.ite g (.leaf (.fused .cx c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)) .skip) with hbody
+    have hrun : vevalBody (vLeafL N dc lw) vcall vctx (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) =
+        FormalRV.QParamPPM.Instrument.runIndices body (List.range (vctx.eval hi - vctx.eval lo)) :=
+      funext fun _ ↦ rfl
+    rw [hrun, Fusion.runIndices_filter body
+      (fun i ↦ g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv) (fun i hg ↦ by
+        funext s'
+        show (if g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv then _ else _) = _
+        rw [if_neg (by simp [hg])]
+        rfl)]
+    have hf : (List.range (vctx.eval hi - vctx.eval lo)).filter
+        (fun i ↦ g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv) = [] := hnone
+    rw [hf]
+    rfl
+
+end FormalRV.Compile.Passes.LayoutM
+
+open FormalRV.Compile.Passes.LayoutM in
+#verify_clean simulates_fanArm
+open FormalRV.Compile.Passes.LayoutM in
+#verify_clean simulates_fan

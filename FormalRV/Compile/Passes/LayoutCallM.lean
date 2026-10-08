@@ -519,14 +519,15 @@ theorem selfCallsOK_of_callsOK (E : Encoding M N dc lw k) {R : String → List S
     {vgs : List VGadget} {qgs : List Gadget}
     {vcall : VCallAlgebra (Density lw)} {qcall : CallAlgebra (Fin (2 ^ width))}
     {callOK : VContext → String → List IdxExpr → IdxExpr → Prop}
-    {qcallOK : Env → String → List IdxExpr → Prop}
+    {qcallOK : Env → String → List IdxExpr → Prop} {fcallOK : Env → String → List IdxExpr → Prop}
     (hlaid : GadgetsLaid fams πm ck sums R vgs qgs)
     (hRg : ∀ g, ∀ x ∈ R g, reserved x = false ∧ x ≠ rvDatabase) {n : Nat}
-    (hcalls : CallsOK E vcall qcall R P callOK qcallOK (sums := sums) (fams := fams) n) :
-    SelfCallsOK E vcall qcall R P callOK qcallOK (sums := sums) (fams := fams) n := by
-  intro g sg ri hfind hrec Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob hbind hok hq hF hC
+    (hcalls : CallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums) (fams := fams) n) :
+    SelfCallsOK E vcall qcall R P callOK qcallOK fcallOK (sums := sums) (fams := fams) n := by
+  intro g sg ri hfind hrec Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob hbind hok hq hfan hF
+    hC
   obtain ⟨K, hK⟩ := hcalls g sg hfind Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob hbind
-    hok hq
+    hok hq hfan
     (fun _ h ↦ absurd h List.not_mem_nil) hC
   obtain ⟨_, _, _, _, _, _, _, hpar, _, _, hfv, _, hrc⟩ := hlaid g sg hfind
   have hvis' : Visible (R g) P vctx := hvis.mono fun x hx ↦ by simp [vbelow, vcalls, hx]
@@ -565,15 +566,16 @@ theorem callsOK_fuel (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
     (hlaid : GadgetsLaid fams πm ck sums R vgs qgs) (hclosed : VClosed R vgs)
     (hRg : ∀ g, ∀ x ∈ R g, reserved x = false ∧ x ≠ rvDatabase) :
     ∀ n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) vgs n) (qcallAlg M qgs n) R P
-      (CallOK N dc lw P vgs n) (QCallOK M qgs n) (sums := sums) (fams := fams) n := by
+      (CallOK N dc lw P vgs n) (QCallOK M qgs n) (FCallOK M (wireOf N dc lw k) qgs n)
+      (sums := sums) (fams := fams) n := by
   intro n
   induction n with
   | zero =>
-      intro g sg _ Γ args δ _ _ _ _ vctx env _ _ _ _ _ _ _ hC
+      intro g sg _ Γ args δ _ _ _ _ vctx env _ _ _ _ _ _ _ _ hC
       rw [Env.eval_add, Env.eval_lit] at hC
       omega
   | succ n ih =>
-      intro g sg hfind Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob _ hok hqok _ hC
+      intro g sg hfind Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob _ hok hqok hfok _ hC
       obtain ⟨vg, qg, hvf, hqf, hparams, hform, ⟨qb, hlays, hconv⟩, hpar, hbinders, hnb, hfv, hdep,
         _⟩ := hlaid g sg hfind
       have hvis' : Visible (R g) P vctx := hvis.mono fun x hx ↦ by simp [vbelow, vcalls, hx]
@@ -584,6 +586,10 @@ theorem callsOK_fuel (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
           (staticCtx P vctx vg args δ) vg.body := hok vg hvf
       have hqb : QOK M (QCallOK M qgs n) (calleeEnv env sg.params args δ Γ.cur) qb :=
         qok_conv (qcallOK_respects M qgs n) hconv (hqok qg hqf _
+          (enter_eq env qg fams sg.params args δ Γ.cur hform hlen (fun x hx ↦ (hpar x hx).1)))
+      have hfb : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs n)
+          (calleeEnv env sg.params args δ Γ.cur) qb :=
+        fanOK_conv M _ (fcallOK_respects M _ qgs n) hconv (hfok qg hqf _
           (enter_eq env qg fams sg.params args δ Γ.cur hform hlen (fun x hx ↦ (hpar x hx).1)))
       -- the callee body, simulated one budget lower
       have hAc := agrees_callee hA hglob vg args δ Γ.cur hargs hδ hlen' hbase
@@ -598,11 +604,12 @@ theorem callsOK_fuel (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
         show env.eval (sg.callRank args δ) ≤ n
         omega
       obtain ⟨Kc, hKc₀⟩ := lays_simK E (vcallAlg (N := N) (dc := dc) (lw := lw) vgs n)
-        (qcallAlg M qgs n) R P (CallOK N dc lw P vgs n) (QCallOK M qgs n) hM hchecks hR hk ih
+        (qcallAlg M qgs n) R P (CallOK N dc lw P vgs n) (QCallOK M qgs n)
+        (FCallOK M (wireOf N dc lw k) qgs n) hM hchecks hR hk ih
         (selfCallsOK_of_callsOK E hlaid hRg ih) (lays_addPorts (pfreeze_freeVars env Γ.ports)
           (lays_addRecs (freeze_freeVars env Γ.recs) hlays))
         _ _ hAc (static_visible R P vctx vg args δ hlen' hnb') (by simp [calleeEnv, hglob])
-        hbinders hok' hqb (fun _ h ↦ absurd h List.not_mem_nil) hceil
+        hbinders hok' hqb hfb (fun _ h ↦ absurd h List.not_mem_nil) hceil
       have hKc := simK_conv E (qcallAlg_respects M qgs n) hKc₀ hconv
       -- the two call steps are the callee's
       have hv : vevalBody (vLeafL N dc lw) (vcallAlg (N := N) (dc := dc) (lw := lw) vgs (n + 1))
@@ -640,14 +647,15 @@ theorem run_sound (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (vctx : VContext) (env : Env) (hA : Agrees fams vctx env) (hvis : Visible (vbelow R v) P vctx)
     (hglob : env.globals = P) (hbind : ∀ x ∈ vbinders v, x ∉ vbelow R v)
     (hok : LeavesOK N dc lw (CallOK N dc lw P vgs n) vctx v) (hq : QOK M (QCallOK M qgs n) env q)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs n) env q)
     (hC : env.eval C ≤ n) (s : SState lw) (t : TState width) (hr : Rel E env Γ s t) :
     ∃ S' T', veval (vLeafL N dc lw) vgs n vctx v s = .ok S' ∧ run M qgs n env q t = .ok T' ∧
       Sim E env Γ' S' T' := by
   rw [veval_eq, run_eq]
-  exact layout_sound E _ _ R P _ _ hM hchecks hR hk
+  exact layout_sound E _ _ R P _ _ _ hM hchecks hR hk
     (callsOK_fuel hM hchecks hR hk E hlaid hclosed hRg n)
     (selfCallsOK_of_callsOK E hlaid hRg (callsOK_fuel hM hchecks hR hk E hlaid hclosed hRg n)) h vctx env hA hvis hglob hbind hok
-    hq (fun _ h ↦ absurd h List.not_mem_nil) hC s t hr
+    hq hfan (fun _ h ↦ absurd h List.not_mem_nil) hC s t hr
 
 end FormalRV.Compile.Passes.LayoutM
 

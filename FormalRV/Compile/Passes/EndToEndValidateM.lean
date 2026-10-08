@@ -18,6 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.LayoutM
 
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_conv fcallOK_respects)
+
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
@@ -87,6 +89,8 @@ theorem compile_sound_validateM (hM : M.Laws) (E : Encoding M N dc lw k)
     (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0)
       { env := env, aenv := aenv, base := 0 } (desugar p))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (hC : (qenv { env := env, aenv := aenv, base := 0 }).eval C ≤ fuel)
     (R : Density lw) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
@@ -98,7 +102,8 @@ theorem compile_sound_validateM (hM : M.Laws) (E : Encoding M N dc lw k)
   obtain ⟨hbind, hok⟩ := hsel v hv
   obtain ⟨S, T, hS, hT, hsim⟩ := compile_soundMP hM E hfams hchecks hR hk hg hlaid hclosed hRg fuel
     p v q hv hfresh hfree zeroCursors (derive_sound fams πm ck sums C v [] _ 0 q Γ' n' hd) hbind
-    env aenv hinfam hok (qok_conv (qcallOK_respects M qgs fuel) hconv hq) hC R src r y
+    env aenv hinfam hok (qok_conv (qcallOK_respects M qgs fuel) hconv hq)
+    (fanOK_conv M _ (fcallOK_respects M _ qgs fuel) hconv hfan) hC R src r y
   exact ⟨Γ', S, T, hS, run_conv M qgs fuel _ hconv _ hT, hsim⟩
 
 end FormalRV.Compile.Passes.LayoutM

@@ -18,6 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.LayoutM
 
+open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_conv fcallOK_respects)
+
 open Matrix Classical
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM (CSite)
@@ -321,6 +323,8 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M N dc lw k)
       LeavesOK N dc lw (CallOKs (sumsOf c.entries) N dc lw env c.vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density lw) (src : FormalRV.QParamPPM.CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
           ⟨(dataWiring dc lw).view R, src⟩ = .ok S ∧
@@ -332,7 +336,7 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M N dc lw k)
       (programCeiling L sel μ π.base.eligible c.entries p) ≤ fuel := by
     simpa only [programFuel, hc] using hfuel
   refine compile_sound_validateM hM E hfams hchecks hR hk (frontGadgets_spec hvgs) hlaid hclosed hG
-    fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c v hc hv⟩) hinfam hq hC R src r y
+    fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c v hc hv⟩) hinfam hq hfan hC R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
   simpa using hbind x hx
@@ -396,6 +400,8 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M N dc lw k)
       LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hinfam : InFamilies L sel N dc μ (desugared gs) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar p))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density lw) (src : FormalRV.QParamPPM.CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
           ⟨(dataWiring dc lw).view R, src⟩ = .ok S ∧
@@ -404,7 +410,7 @@ theorem compile_sound_programWith (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   obtain ⟨c, rfl, hvgs, hlaid, hclosed, hG, hbind, hbody⟩ := validateProgramWith_spec hvalid
   refine compile_sound_validateM hM E hfams hchecks hR hk (frontGadgets_spec hvgs) hlaid hclosed hG
-    fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hinfam hq hfuel R src r y
+    fuel p body hbody env aenv (fun v hv ↦ ⟨?_, hok c.vgs v hvgs hv⟩) hinfam hq hfan hfuel R src r y
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
   simpa using hbind x hx
@@ -433,7 +439,7 @@ theorem compile_sound_library (hM : M.Laws) (E : Encoding M N dc lw k)
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
         (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
-        (sums := sumsOf c.entries) (fams := fams) n := by
+        (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   unfold validateLibrary at hvalid
   split at hvalid
   · cases hvalid
@@ -478,6 +484,8 @@ theorem compile_sound_hygienic (hM : M.Laws) (E : Encoding M N dc lw k)
       LeavesOK N dc lw (CallOKs (sumsOf c.entries) N dc lw env c.vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hinfam : InFamilies L sel N dc μ (desugared (hygienic h gs p).1) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density lw) (src : FormalRV.QParamPPM.CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
           ⟨(dataWiring dc lw).view R, src⟩ = .ok S ∧
@@ -486,7 +494,7 @@ theorem compile_sound_hygienic (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateHygienic, Bool.and_eq_true] at hvalid
   rw [← Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_program hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq R src r y
+  exact compile_sound_program hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq hfan R src r y
 
 /-- **A library through R1's hygiene**: the gadgets renamed as R1 renames them
 (`Hygiene.normalize`, unverified), checked α-variants of the originals, validated. -/
@@ -510,7 +518,7 @@ theorem compile_sound_library_hygienic (hM : M.Laws) (E : Encoding M N dc lw k)
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
         (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
-        (sums := sumsOf c.entries) (fams := fams) n := by
+        (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   simp only [validateLibraryHygienic, Bool.and_eq_true] at hvalid
   refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_ fuel ctx,
     compile_sound_library hM E hchecks hR hk hvalid.2⟩
@@ -544,6 +552,8 @@ theorem compile_sound_hygienicWith (hM : M.Laws) (E : Encoding M N dc lw k)
       LeavesOK N dc lw (CallOKs (sumsOf entries) N dc lw env vgs fuel) { env := env, aenv := aenv, base := 0 } v)
     (hinfam : InFamilies L sel N dc μ (desugared (hygienic h gs p).1) fuel .global [] (.lit 0) { env := env, aenv := aenv, base := 0 } (desugar (hygienic h gs p).2))
     (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) body)
+    (hfan : FanOK M (wireOf N dc lw k) (FCallOK M (wireOf N dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) body)
     (R : Density lw) (src : FormalRV.QParamPPM.CReg → Nat → Bool) (r y : Nat → Bool) :
     ∃ Γ' S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
           ⟨(dataWiring dc lw).view R, src⟩ = .ok S ∧
@@ -552,7 +562,7 @@ theorem compile_sound_hygienicWith (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   simp only [validateHygienicWith, Bool.and_eq_true] at hvalid
   rw [← Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) hvalid.1]
-  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq R src r y
+  exact compile_sound_programWith hM E hfams hchecks hR hk hvalid.2 fuel env aenv hfuel hok hinfam hq hfan R src r y
 
 /-- `validateLibrary` against the summaries `entries`. -/
 def validateLibraryWith (fams : List String) (π : ProtocolM) (ck : String → Nat) (L : FamLayout) (sel : Chooser) (μ : String → Mode) (gs : PPMGadgetEnv)
@@ -575,7 +585,7 @@ theorem compile_sound_libraryWith (hM : M.Laws) (E : Encoding M N dc lw k)
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
         (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
-        (sums := sumsOf c.entries) (fams := fams) n := by
+        (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   unfold validateLibraryWith at hvalid
   split at hvalid
   · cases hvalid
@@ -615,7 +625,7 @@ theorem compile_sound_library_hygienicWith (hM : M.Laws) (E : Encoding M N dc lw
       (∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg) ∧
       ∀ (P : VarEnv) n, CallsOK E (vcallAlg (N := N) (dc := dc) (lw := lw) c.vgs n)
         (qcallAlg M qgs n) c.reads.get P (CallOKs (sumsOf c.entries) N dc lw P c.vgs n) (QCallOK M qgs n)
-        (sums := sumsOf c.entries) (fams := fams) n := by
+        (FCallOK M (wireOf N dc lw k) qgs n) (sums := sumsOf c.entries) (fams := fams) n := by
   simp only [validateLibraryHygienicWith, Bool.and_eq_true] at hvalid
   refine ⟨fun p hp fuel ctx ↦ Hygiene.eval_hygiene _ (Hygiene.sourceLeaf_respects dc lw) ?_ fuel ctx,
     compile_sound_libraryWith hM E hchecks hR hk hvalid.2⟩
