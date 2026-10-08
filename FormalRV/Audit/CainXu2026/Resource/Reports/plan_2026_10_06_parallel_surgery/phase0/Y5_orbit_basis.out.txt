@@ -1,0 +1,16 @@
+== Y5 part 1: a shift-covariant symplectic basis for LP24 (COMPUTED)
+   header basis: 0 pairings logX[i] . logZ[j] differ from delta_ij (of 2190400)
+   kernel of sigma + 1 on Z classes: dimension 40 (16 from the free orbits + the fixed part)
+   fixed classes independent of the free orbits: 24; total 1480
+   verified on operators: 1480 X rows and 1480 Z rows commute with every check of the other type; all 2190400 pairings are delta_ij; both sets are 1480 independent classes
+   weights min / median / max (sum):
+     Z seeds (header rows, X7)          128 / 462 / 682 (sum 6338)
+     X seeds (duals, reduced)           634 / 1264 / 1680 (sum 18922)
+     X seeds before the reduction       634 / 1372 / 1780 (sum 20126)
+     fixed Z rows (reduced)             182 / 788 / 1224 (sum 16110)
+     fixed X rows (reduced)             182 / 546 / 1274 (sum 14778)
+     all 1,480 Z rows / X rows          128 / 462 / 1224 (sum 592868)  /  182 / 1166 / 1680 (sum 1736680)
+     header rows Z / X, for comparison  128 / 682 / 1532 (sum 1051482)  /  124 / 480 / 1486 (sum 654568)
+   seeds and fixed rows written to Y5_orbit_basis.json
+   code declaration in the orbit basis written to C:\Users\yezhu\AppData\Local\Temp\claude\c--Users-yezhu-Documents-FormalRV\dd7257be-a9fc-431f-8109-e279e2f22068\scratchpad\lp24_orbit_codes.txt (derived data, not kept)
+   23 s, peak 114 MB

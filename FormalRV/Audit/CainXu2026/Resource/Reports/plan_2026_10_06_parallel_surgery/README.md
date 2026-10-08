@@ -18,6 +18,7 @@ Revision 4 scopes fault tolerance out of this experiment: it studies a one-layer
 | [Revision-4 gate](phase0/GATE_rev4.md) | Criteria and obligations under the reduced scope |
 | [Original phase-0 gate](phase0/GATE.md) | Historical findings before the scope changed |
 | [Text-size study](phase0/X7_text_size.md) | Representation size and proposed orbit-based construction |
+| [Orbit basis and whole-orbit windows](phase0/Y5_orbit_basis.md) | The covariant LP24 basis, built and verified; whole-orbit windows generated as shift families and certified |
 | [Paper claims](notes/R1_paper_claims.md) | What the paper actually assumes |
 | [Cited constructions](notes/R2_cited_constructions.md) | Which existing constructions meet which hypotheses |
 | [LP24/compiler study](notes/R3_lp24_and_compiler.md) | Logical supports and lowering constraints |
