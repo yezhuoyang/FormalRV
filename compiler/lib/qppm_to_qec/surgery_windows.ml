@@ -79,7 +79,7 @@ let mentions_ast v (b : ast) =
 
 let subst_ast env (b : ast) = if env = [] then b else map_exprs (fun e -> subst_idx env e) b
 
-let census ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file) (top : string) (args : (string * int) list) : census =
+let census ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file) (top : string) (args : (string * int) list) : census =
   let by_name = Hashtbl.create 64 in
   List.iter (fun g -> Hashtbl.replace by_name g.gname g) file.gadgets;
   let memo = Hashtbl.create 64 in
@@ -105,6 +105,8 @@ let census ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file)
     else match lit (subst_idx [ (v, Lit 0) ] e), lit (subst_idx [ (v, Lit 1) ] e), lit (subst_idx [ (v, Lit 2) ] e) with
       | Some c, Some c1, Some c2 when c1 - c = c2 - c1 -> Some (c, c1 - c)
       | _ -> None in
+  let current = ref "" in
+  let unresolved what = on_unresolved (!current ^ ": " ^ what); { zero with unresolved = 1 } in
   let rec gadget name (args : (string * int) list) : census =
     let key = name ^ "(" ^ String.concat "," (List.map (fun (x, v) -> x ^ "=" ^ string_of_int v) args) ^ ")" in
     match Hashtbl.find_opt memo key with
@@ -112,7 +114,7 @@ let census ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file)
     | None ->
         let r = match Hashtbl.find_opt by_name name with
           | None -> zero
-          | Some g -> body (List.map (fun (x, v) -> (x, Lit v)) (args @ List.filter (fun (x, _) -> not (List.mem_assoc x args)) globals)) None g.gbody in
+          | Some g -> let saved = !current in current := name; Fun.protect ~finally:(fun () -> current := saved) @@ fun () -> body (List.map (fun (x, v) -> (x, Lit v)) (args @ List.filter (fun (x, _) -> not (List.mem_assoc x args)) globals)) None g.gbody in
         Hashtbl.replace memo key r; r
   (* [loop]: the innermost enclosing loop (v, lo, hi) with literal bounds, if any *)
   and body env loop b : census = match b with
@@ -121,7 +123,8 @@ let census ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file)
     | Ite (p, x, y) -> (match pred_value env p with
         | Some true -> body env loop x
         | Some false -> body env loop y
-        | None -> let r = add (body env loop x) (body env loop y) in { r with unresolved = r.unresolved + 1 })
+        | None when (let r = add (body env loop x) (body env loop y) in r.products = 0 && r.unresolved = 0) -> zero
+        | None -> add (unresolved ("condition " ^ (match p with PIsZero e | PNonzero e | PTestBit (e, _) -> pp (fold (subst_idx env e))))) (add (body env loop x) (body env loop y)))
     | Cond (_, x) | Embed (_, x) -> body env loop x
     | ForRange (v, lo, hi, x) | ForRangeH (v, lo, hi, x) -> for_loop env v lo hi x
     | ForRangeDown (v, hi, x) -> for_loop env v (Lit 0) hi x
@@ -132,7 +135,7 @@ let census ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file)
              let vals = List.map (fun a -> lit (subst_idx env a)) args in
              if List.for_all Option.is_some vals then
                gadget callee (List.combine (List.filteri (fun i _ -> i < List.length vals) c.gparams) (List.map Option.get vals))
-             else { zero with unresolved = 1 })
+             else unresolved ("call " ^ callee ^ " with arguments not literal"))
     | MeasP (fs, _) ->
         (match data_factor fs with
          | None -> zero
@@ -160,9 +163,9 @@ let census ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file)
           if not (mentions_ast v (subst_ast env' c)) then times (hi - lo) (body env' None c)
           else if hi - lo <= short_loop then
             List.fold_left add zero (List.init (hi - lo) (fun t -> body ((v, Lit (lo + t)) :: env') None c))
-          else { zero with unresolved = 1 } in
+          else unresolved (Printf.sprintf "loop over %s (%d trips) whose child moves with it" v (hi - lo)) in
         List.fold_left (fun acc c -> add acc (child c)) own (children x)
-    | _ -> { zero with unresolved = 1 }
+    | _ -> unresolved ("loop over " ^ v ^ " with bounds not literal: " ^ pp (fold (subst_idx env hi)))
   and own_part b = match b with
     | Call _ | ForRange _ | ForRangeH _ | ForRangeDown _ -> Nop
     | App (x, y) -> App (own_part x, own_part y)

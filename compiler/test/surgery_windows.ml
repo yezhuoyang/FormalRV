@@ -37,7 +37,7 @@ let census_mode () =
                                            | _ -> [ get "wBase"; get "pBase" ] in
   let t0 = Sys.time () in
   let total = List.fold_left (fun acc base ->
-      let c = Surgery_windows.census ~globals:pp o file "qclaRunwayAddC"
+      let c = Surgery_windows.census ~on_unresolved:(fun w -> Printf.printf "  unresolved: %s\n" w) ~globals:pp o file "qclaRunwayAddC"
           [ ("bits", get "bits"); ("gSep", get "gSep"); ("pieceLen", get "pieceLen"); ("lg", get "lgPiece");
             ("runBase", base); ("ancBase", get "ancZone") ] in
       Printf.printf "run base %d: %d products, %d in whole-orbit windows (%.1f %%), %d unresolved\n" base c.products
