@@ -74,10 +74,11 @@ width is its address space, **not** the simultaneous number of physical qubits.
 Releasing storage permits capacity reuse; it does not permit reusing a retired
 allocation identity.
 
-For every capacity $`C_j`$, the checker requires
+Let $`A(t)`$ contain the reservations that have started but not yet finished
+at time $`t`$. For every time and service capacity $`C_j`$, the checker requires
 
 ```math
-\forall t:\quad\sum_{i:s_i\le t<s_i+D_i}r_{ij}\le C_j.
+\sum_{i\in A(t)} r_{ij}\le C_j.
 ```
 
 For finite intervals it suffices to inspect event boundaries, processing service
