@@ -150,3 +150,19 @@ family) is not enough when a gadget spans regions. The cost depends on whether t
 call site in the `.qec` text, or vary with loop trips (an addition into p or into w chosen by a loop variable).
 That is the next measurement (Y7). If they vary with trips, region placement of the adder needs the loops split
 by that choice, or the adder written once per register, and this route stops being cheap.
+
+## 7. Plan after attempt 4 (owner decision 2026-10-07: continue, at-the-point specialisation in R1)
+
+Y7 (read from the `.qppm`): `cxMultiplyAdd` calls `cxLaAt` with register base
+`pBase + (wBase - pBase)·((m + pass) mod 2)`, so one call site adds into p or into w by the parity of the
+multiplication index. All steps are general passes, off by default, each with a test and a refusal control:
+
+| Piece | What | Why |
+|---|---|---|
+| 1. unroll by modulus | `for v < M: B(v)` with `(v + c) mod k` in a call argument becomes `for j < M/k: B(kj); ...; B(kj+k-1)` plus the remainder, in order | the register selector folds to a literal at each copy; the order of trips (multiplications do not commute) is kept |
+| 2. clone by argument value | a gadget called with different literal values of the arguments that choose a region gets one copy per value | each copy's addresses lie in fixed regions |
+| 3. unroll small literal loops | the level loop of the carry rounds (10 trips at the point) | each level call lies in one segment |
+| 4. segments in `Code_layout` | a family made of block-aligned segments | a register stays one family; its halves and the P levels start blocks |
+| 5. `surgery-windows` | whole-orbit layers become windows | the program figure |
+
+Checkpoints: weekly, with what each piece measured. The serial baseline M8 is independent of all of this.
