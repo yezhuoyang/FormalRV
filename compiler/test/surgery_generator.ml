@@ -305,7 +305,12 @@ let () =
       let line_bytes row = (* bytes of one row as printed (a part holding that row alone, header excluded) *)
         let ls = Qec_print.surgery_decl_lines (Qec_ast.SPart { pname = "P"; pcode = "LP24"; psites = 0; pancilla = 0; pcokernel = 0; prows = [ row ] }) in
         List.fold_left (fun acc l -> acc + String.length l + 1) 0 (List.tl ls) in
+      (* SURGERY_ORBIT_CASES=i,j,..: run only those cases *)
+      let wanted ci = match Sys.getenv_opt "SURGERY_ORBIT_CASES" with
+        | None -> true
+        | Some l -> List.mem (string_of_int ci) (String.split_on_char ',' l) in
       List.iteri (fun ci (label_txt, products) ->
+          if wanted ci then
           let t0 = Sys.time () in
           match Surgery_generator.build_sym ~shift:sh ~name:(Printf.sprintf "Orb%d" ci) lp products with
           | exception Surgery_generator.Refused m -> Printf.printf "%s: generator refused: %s\n%!" label_txt m
