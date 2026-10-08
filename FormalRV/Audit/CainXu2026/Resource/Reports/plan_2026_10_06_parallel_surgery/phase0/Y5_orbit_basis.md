@@ -50,6 +50,19 @@ The Z side gets lighter than the header (sum x0.56). The X side gets heavier (su
 each X class is fixed; only its representative can change, and a greedy pass over the X checks gains 6 %. A
 lighter X side needs other Z seeds (the X duals depend on the whole Z basis); that search was not done.
 
+### 1.1 Other seed choices (COMPUTED by `Y5b_seed_search.py`, 104 s, peak 58 MB; output `Y5b_seed_search.out.txt`)
+
+| Strategy | Z seed sum | X seed sum | Larger side |
+|---|---:|---:|---:|
+| A. Z first, greedy by weight (section 1) | 6,338 | 18,922 | 18,922 |
+| B. X first, greedy by weight | 16,748 | 8,186 | 16,748 |
+| C. Z first, best of 6 random orders of all header Z rows | 11,058 | 16,224 | 16,224 |
+
+Choosing seeds among the header rows moves weight between the two sides; it does not remove it. The total of
+both sides stays at 25,000 to 33,000 in every trial, and the heavier side drops by at most 14 %. A real
+reduction would need seeds that are not header rows (an invertible change of generators over GF(2)[Z_91],
+mixing orbits); that was not tried.
+
 ## 2. Whole-orbit windows (COMPUTED (W))
 
 The generator has a symmetry mode (a permutation of the data qubits mapping checks to checks, with its action
@@ -98,6 +111,8 @@ What the table shows:
 
 - The Z side is ready to be used as soon as a declared basis, family rows and a layout exist: small windows,
   small text, a few logical checks.
-- Before adopting the basis, one more small study is worth doing: a search for Z seeds whose X duals are
-  lighter, since the X side decides both the window size and the certification time.
+- Seed choice among header rows trades one side against the other (section 1.1). Whichever side the program
+  measures in whole orbits more often should get the light seeds: X7 counts 14 Z parts and 10 X parts in the
+  adder, so strategy A (light Z) is the default; a generator change over GF(2)[Z_91] is the open way to
+  lighten both.
 - The decision N5 (b) stays with the owner. This study does not change any program figure.
