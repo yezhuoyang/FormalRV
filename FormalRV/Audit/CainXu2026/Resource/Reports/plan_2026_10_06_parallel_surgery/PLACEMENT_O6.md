@@ -166,3 +166,26 @@ multiplication index. All steps are general passes, off by default, each with a 
 | 5. `surgery-windows` | whole-orbit layers become windows | the program figure |
 
 Checkpoints: weekly, with what each piece measured. The serial baseline M8 is independent of all of this.
+
+### 7.1 Piece 1 in detail: specialisation by residue (`--opt split-residues`, QPPM -> QPPM)
+
+In CainXu the residue is chosen two calls away from the loop. `cxModExp` loops over m and calls
+`cxMultiplication(.., m, ..)`, which passes m to `cxMultiplyAdd`, where `(m + pass) mod 2` chooses the register.
+The pass:
+1. Sites: in a gadget g, a term `e mod k` (k literal, 2 <= k <= 8) whose dividend is a natural polynomial
+   (`+`, `*`, literals, variables; no truncated subtraction) in a formal x of g.
+2. Upward: a call `g(.., a, ..)` in h, whose argument a for x is a polynomial in a formal y of h, makes y a site
+   of h with the same k. If a is in a loop variable v of h, the loop over v is the one to unroll.
+3. Loop: `for v in [lo, hi): B` becomes `for j < (hi - lo) / k: B[v := lo + k j]; ..; B[v := lo + k j + k - 1]`
+   followed by the tail `for t < (hi - lo) mod k: B[v := lo + k ((hi - lo) / k) + t]`. The trips keep their order,
+   because the multiplications do not commute. The tail calls the unspecialised gadget.
+4. Clones: a call whose argument for x has a known residue r (a = k a' + r as polynomials) calls `g__x_r` with
+   a'. The clone is g with x := k x' + r, its `requires` instantiated by the same substitution, and every
+   `e mod k` reduced on the polynomial (coefficients mod k). Clones of clones follow down the chain until the
+   residue folds to a literal.
+5. Semantics: unrolling in order, and substituting a formal by an expression equal to the actual argument, are
+   identities. Each rewrite is checked by the existing admission (`Qppm_admission`) and by a test that compares
+   the program's resource census before and after.
+
+The census comparison covers operations, records and qubits. The register choice is then a literal at each
+`cxLaAt` call, and piece 2 (clone by value) places the adder per register.
