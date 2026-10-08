@@ -447,6 +447,40 @@ let match_toffoli (p : prog) : (prog option * leaf * prog option * prog) option 
       else None
   | _ -> None
 
+let enabled_fan () = !(Optional_passes.fuse_fanout.cell)
+
+(** R1's `fanout_target` and the rule that calls it, on VQEC: the loop
+    `for v in [lo, hi): if g: <ppmc's CX(c, t(v))>` with no else arm ([src] is the loop's source
+    body), the control not mentioning [v] and the target mentioning it.  The mask is the folded
+    bracket `g`.  The verified pass also asks that neither factor carry a record selector, that
+    the bracket be not literally 0 (selection keeps no arm to match then), and [family_ok] of
+    the target's family: under a layout the family merge's extraction is sized by the ancilla
+    code, so the family must have that code.  A target wire that spans two families is not
+    mapped by selection, so the family is one.  [None] when a condition fails; the loop is then
+    lowered as with the pass off. *)
+(* The 0/1 bracket "some trip of [lo, hi) is selected" for a test-bit mask `X / 2^v % 2`, X free of
+   the binder v: `1 - (1 - X / 2^lo % 2^(hi - lo))`.  [None] for any other mask. *)
+let fan_guard (v : string) (lo : idx) (hi : idx) (mask : idx) : idx option =
+  match mask with
+  | Mod (Div (x, Pow (Lit 2, Var v')), Lit 2) when v' = v && not (mentions v x) ->
+      Some (Sub (Lit 1, Sub (Lit 1, Mod (Div (x, Pow (Lit 2, lo)), Pow (Lit 2, Sub (hi, lo))))))
+  | _ -> None
+
+let match_fan ~(family_ok : string -> bool) (v : string) (lo : idx) (hi : idx) (b : prog)
+    (src : Qppm_ast.ast) : leaf option =
+  match b, src with
+  | If (g, x, (Skip | Dead)), Qppm_ast.Ite (_, _, Qppm_ast.Nop) when g <> Lit 0 -> (
+      match spine_take 17 x with
+      | Some (items, Skip) -> (
+          match match_fused items with
+          | Some (CX, (Data (c, None) as ctrl), (Data (t, None) as targ), _, _)
+            when not (mentions v c.patch) && not (mentions v c.logical)
+                 && (mentions v t.patch || mentions v t.logical) && family_ok t.lfam ->
+              Some (Fan { ctrl; binder = v; lo; hi; mask = g; targ })
+          | _ -> None)
+      | _ -> None)
+  | _ -> None
+
 (** R1's `fusable_cx`, then `fusable_h`: which fused gate, if any, starts at this node. *)
 let rec fusable (p : prog) : (leaf * prog) option =
   match fusable_fused p with
@@ -494,7 +528,7 @@ and fusable_fused (p : prog) : (leaf * prog) option =
 (** Fusions made since [reset_counts], by kind, for the driver's report. *)
 let counts : (string * int ref) list =
   [ ("toffoli", ref 0); ("ccz", ref 0); ("cx", ref 0); ("cz", ref 0); ("cx-pair", ref 0);
-    ("h", ref 0) ]
+    ("h", ref 0); ("fan-out", ref 0) ]
 
 let reset_counts () = List.iter (fun (_, r) -> r := 0) counts
 
@@ -508,7 +542,8 @@ let kind_of : leaf -> string = function
   | Had _ -> "h"
   | _ -> ""
 
-let rec apply (p : prog) : prog =
+let rec apply ?(family_ok = fun (_ : string) -> true) (p : prog) : prog =
+  let apply = apply ~family_ok in
   match (if enabled_toffoli () then match_toffoli p else None) with
   | Some (pre, fused, post, rest) ->
       count "toffoli";
@@ -522,7 +557,20 @@ let rec apply (p : prog) : prog =
   | None -> (
       match p with
       | Seq (a, b) -> Seq (apply a, apply b)
-      | For (v, lo, hi, b, src) -> For (v, lo, hi, apply b, src)
+      (* `fuse-fanout`, at R1's place: before the loop rule. *)
+      | For (v, lo, hi, b, src) -> (
+          match (if enabled_fan () then match_fan ~family_ok v lo hi b src else None) with
+          | Some (Fan f as fan) -> (
+              (* Guarded fan-out (owner decision 2026-10-07): the block runs only when the mask
+                 selects a trip.  For the mask `X / 2^v % 2` (X free of v) that is the window
+                 `X / 2^lo % 2^(hi - lo) <> 0`, as a 0/1 bracket; the A-If rule lowers it to the
+                 parameter branch.  Any other mask: the loop is not fused (the Lean rule
+                 `simK_fan` needs a selected trip, and an unguarded empty selection would run the
+                 block on no target). *)
+              match fan_guard v lo hi f.mask with
+              | Some g -> count "fan-out"; If (g, Leaf fan, Skip)
+              | None -> For (v, lo, hi, apply b, src))
+          | Some _ | None -> For (v, lo, hi, apply b, src))
       | ForDown (v, hi, b, src) -> ForDown (v, hi, apply b, src)
       | If (g, a, b) -> If (g, apply a, apply b)
       | When (s, b) -> When (s, apply b)

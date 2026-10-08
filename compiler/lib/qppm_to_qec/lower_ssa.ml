@@ -59,6 +59,8 @@ type leaf =
   | Fused of { gate : Lower_ir.gate; ctrl : operand; targs : operand list }
   | Had of { targ : operand }
   | Ccz of { za : operand; zb : operand; zc : operand }
+  | Fan of
+      { ctrl : operand; binder : string; lo : idx; hi : idx; mask : idx; targ : operand }
   | Parity of
       { label : int; binder : string; count : idx; src : read; src_site : Qppm_ast.csite
       ; mask : (idx, exn) result; dst : Qppm_ast.csite; slot : slot; store : bool }

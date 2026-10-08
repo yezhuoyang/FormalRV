@@ -84,6 +84,7 @@ let rec blocker (p : Lower_ir.prog) : string option =
   | V.Leaf (V.Had _) -> Some "had"
   | V.Leaf (V.FusedPair _) -> Some "fused pair"
   | V.Leaf (V.Ccz _) -> Some "ccz"
+  | V.Leaf (V.Fan _) -> Some "fan"
   | V.Leaf (V.Refused _) | V.Stop _ -> Some "refused"
 
 (* The record discipline of the Lean rules: a read resolves by last-writer lookup with

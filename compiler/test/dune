@@ -1099,6 +1099,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name fuse_fanout_chain)
+ (modules fuse_fanout_chain)
+ (libraries formalrv_compile))
+
+(test
  (name canon_service_test)
  (modules canon_service_test)
  (libraries formalrv_compile str))

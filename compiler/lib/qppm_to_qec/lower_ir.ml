@@ -60,6 +60,13 @@ type leaf =
   | Ccz of
       { za : operand; zb : operand; zc : operand; ports : idx list
       ; records : Qppm_ast.csite list }
+  (* The loop `for binder in [lo, hi): if mask: <ppmc's CX(ctrl, targ)>` fused (`fuse-fanout`,
+     Lower_fuse): one CNOT from [ctrl], which does not mention [binder], onto the product of
+     [targ] over the trips where [mask] is 1.  Its source meaning is the loop's; its layout is
+     R1's `lower_fanout`, one merge over the family (`Qec_ast.fan`), which binds none of the
+     loop's record slots and ports. *)
+  | Fan of
+      { ctrl : operand; binder : string; lo : idx; hi : idx; mask : idx; targ : operand }
   (* Record parity keeps its source expressions: R1 converts them only after resolving the
      family read, and the order of those refusals is observable. *)
   | Parity of

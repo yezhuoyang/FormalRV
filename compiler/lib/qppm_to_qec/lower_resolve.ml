@@ -468,6 +468,11 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
       match operands st [ za; zb; zc ] with
       | [ a; b; c ] -> L.Leaf (L.Ccz { za = a; zb = b; zc = c })
       | _ -> assert false)
+  | V.Fan { ctrl; binder; lo; hi; mask; targ } -> (                         (* R-Fan *)
+      (* R1 [lower_fanout] binds none of the loop's record slots and ports. *)
+      match operands st [ ctrl; targ ] with
+      | [ c; t ] -> L.Leaf (L.Fan { ctrl = c; binder; lo; hi; mask; targ = t })
+      | _ -> assert false)
   | V.Parity { binder = v; count; src; mask; dst } -> (                     (* R-Parity *)
       match attempt (fun () -> of_gexpr count) with
       | Error e -> L.Leaf (L.Refused (e, []))

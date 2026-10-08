@@ -291,7 +291,12 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   (* The optional VQEC passes (Optional_passes). *)
   let readout p =
     if Lower_readout.enabled ~layout then Lower_readout.apply ~code:c.code p else p in
-  let passes p = readout (Lower_fuse.apply p) in
+  (* `fuse-fanout` under a layout: the family's code must be the ancilla code (Lower_fuse.match_fan) *)
+  let family_ok family = match layout with
+    | None -> true
+    | Some fs -> (try Code_layout.code_for fs ~ancilla:c.code family = c.code with
+                  | Code_layout.Invalid _ -> false) in
+  let passes p = readout (Lower_fuse.apply ~family_ok p) in
   let vgadgets = List.map (fun (g : V.gadget) -> { g with body = passes g.body }) vgadgets in
   let vbody = Option.map passes vbody in
   (* S5 + S6 + S7 *)

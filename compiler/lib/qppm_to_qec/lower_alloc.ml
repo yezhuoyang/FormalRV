@@ -164,6 +164,62 @@ let fused_block (st : state) (cf : lfactor) (tfs : lfactor list) : prog =
     ; readout; Stmt (CondFrame ([ m2 ], [ cf ])); Stmt (CondFrame ([ m1 ], tfs))
     ; Stmt (CondFrame ([ m3 ], tfs)) ]
 
+(** R1 [lower_fanout]: |+> on a fresh logical-ancilla block x; M(Z_c Z_x) -> m1; one merge of
+    X_x and the family X_t(v), v in [lo, hi) where [mask] is 1 -> m2, with one helper, 2*rounds
+    checks and outcomes and extraction for 1 + (hi - lo) parents; the readout of Z_x -> m3;
+    frames Z_c^m2 and, for every selected v, X_t(v)^m1 and X_t(v)^m3.  The family's code is the
+    ancilla code (`Lower_fuse.match_fan` declines otherwise), so every parent has its width. *)
+let fan_block (st : state) (cf : lfactor) (v : string) (lo : idx) (hi : idx) (mask : idx)
+    (tf : lfactor) : prog =
+  let start = cursors st in
+  let block = { lo = start.logical; hi = fold (Add (start.logical, Lit 1)) } in
+  set_cursors st { start with logical = block.hi };
+  let port kind =
+    { lfam = st.logical_family; patch = block.lo; logical = Lit 0; lkind = kind
+    ; bound_depth = st.depth; lsel = None } in
+  let zz, m1 = surgery_block st [ cf; port Qppm_ast.Z ] in
+  let rounds = Code.rounds st.code in
+  let per_round = Code.check_count st.code in
+  let parents = fold (Add (Lit 1, Sub (hi, lo))) in
+  let at = cursors st in
+  let helper = { lo = at.physical; hi = fold (Add (at.physical, Lit 1)) } in
+  let checks = { lo = helper.hi; hi = fold (Add (helper.hi, Lit (2 * rounds))) } in
+  let width = fold (Mul (parents, Lit (rounds * per_round))) in
+  let workspace = { lo = checks.hi; hi = fold (Add (checks.hi, width)) } in
+  let outcome = { lo = at.records; hi = fold (Add (at.records, Lit (2 * rounds))) } in
+  let syndrome = { lo = at.syndrome; hi = fold (Add (at.syndrome, width)) } in
+  set_cursors st
+    { at with syndrome = syndrome.hi; physical = workspace.hi; logical = at.logical; records = outcome.hi };
+  (* The verified chain's mask is a parameter expression at the point (the Lean model's `fanGround`);
+     host-input selection bits (`finput`, R1's option for array masks) are not proved here. *)
+  let fam = { fbinder = v; flo = lo; fhi = hi; fmask = mask; ffactor = tf; finput = false; fsrc = None } in
+  let fixed = [ port Qppm_ast.X ] in
+  let merged =
+    { mty = (match st.layout with None -> Code.merged_type_name st.code 1
+                                | Some _ -> Qec_families.merged_name 1)
+    ; mname = Printf.sprintf "LogicDataMerged%d" st.blk_next
+    ; manc = helper; mcheck_anc = checks; mout = outcome; mcommuting = true; mfan = Some fam } in
+  st.blk_next <- st.blk_next + 1;
+  let extraction =
+    { eblk = { fam = merged.mname; blk = Lit 0; log = Lit 0 }; edst = syndrome
+    ; eblocks = List.length fixed; eanc = Some workspace; eparents = Some fixed; ephase = None
+    ; erange = None } in
+  let fanout = seq_all
+    [ Stmt (Alloc (APhys, helper)); Stmt (PrepPlus helper); Stmt (Alloc (APhys, checks))
+    ; Stmt (MergeOp (fixed, Some merged))
+    ; Stmt (Extract (Lit rounds, Some extraction))
+    ; Stmt (Decode (Lit rounds, Some (CSyn, syndrome)))
+    ; Stmt (Decode (Lit rounds, Some (CRec, outcome)))
+    ; Stmt (Split (Some { sblk = merged.mname; yields = fixed })) ] in
+  let m2 = SelBits (CRec, { lo = fold (Sub (outcome.hi, Lit 2)); hi = outcome.hi }, st.depth) in
+  let readout, m3 = readout_block st (port Qppm_ast.Z) in
+  let guard = Printf.sprintf "rv_fan_g%d" st.blk_next in
+  seq_all
+    [ Stmt (Alloc (ALogical, block)); Stmt (PrepState (PSPlus, PFresh block)); zz; fanout; readout
+    ; Stmt (CondFrame ([ m2 ], [ cf ]))
+    ; ForRange (v, lo, hi, ForRange (guard, Lit 0, mask,
+        seq_all [ Stmt (CondFrame ([ m1 ], [ tf ])); Stmt (CondFrame ([ m3 ], [ tf ])) ])) ]
+
 (* ── The walk ────────────────────────────────────────────────────────────────────────────── *)
 
 let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
@@ -348,6 +404,9 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
           ; Guard ([ ma ], Stmt (CondFrame ([ mc ], [ fb ])))
           ; Guard ([ mb ], Stmt (CondFrame ([ mc ], [ fa ]))) ]
       , drops_zero )
+  | L.Fan { ctrl; binder; lo; hi; mask; targ } ->                            (* A-Fan *)
+      let cf = operand st ctrl in
+      (fan_block st cf binder lo hi mask (operand st targ), drops_zero)
   | L.Had { targ } ->                                                        (* A-Had *)
       (* R1 [lower_h]: |+> on a fresh logical-ancilla block x; M(X_q Z_x) -> m1; M(Z_q) -> m2;
          frame X_q^m2; M(X_x X_q) -> m3; the readout of Z_x -> m4; the corrections X_q^(m1 xor m4)

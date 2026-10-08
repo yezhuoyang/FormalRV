@@ -1,0 +1,133 @@
+(* `fuse-fanout` in the pass chain (Lower_fuse.match_fan, Lower_alloc.fan_block;
+   docs/design/QPPM_TO_QEC_PASSES.md §8.5).
+
+   A table-masked row `for j < 3: if (T[0] >> j) % 2 = 1: <ppmc's CX(q[0], q[1 + j])>`:
+   - without a layout the chain fuses it into one family merge and prints R1's bytes;
+   - under a two-family layout it fuses when the targets' family has the ancilla code, and the
+     family factor names that one family;
+   - it declines, and prints the bytes it prints with the pass off, when the targets' family has
+     another code, and when another use of the control stands in the loop body;
+   - a target axis that spans two families is refused with the pass on as with it off. *)
+open Formalrv_compile
+open Qec_ast
+
+let check what b = if not b then (prerr_endline ("fuse_fanout_chain: " ^ what); exit 1)
+let has s sub = Prog.contains_sub sub s
+
+let cx_row extra =
+  String.concat "\n"
+    ([ "  for 0 <= j < 3:"
+     ; "    if (T[0] >> j) % 2 = 1:"
+     ; "      prepare |Y+> -> anc[3·j]"
+     ; "      measure Z q[0] X q[1+j] Z anc[3·j] -> m[6·j]"
+     ; "      measure X anc[3·j] -> m[6·j+1]"
+     ; "      when m[6·j]:"
+     ; "        frame Z q[0] X q[1+j]"
+     ; "      when m[6·j+1]:"
+     ; "        frame Z q[0] X q[1+j]"
+     ; "      prepare |Y+> -> anc[3·j+1]"
+     ; "      measure Z q[0] Z anc[3·j+1] -> m[6·j+2]"
+     ; "      measure X anc[3·j+1] -> m[6·j+3]"
+     ; "      when m[6·j+2]:"
+     ; "        frame Z q[0]"
+     ; "      when m[6·j+3]:"
+     ; "        frame Z q[0]"
+     ; "      frame Z q[0]"
+     ; "      prepare |Y+> -> anc[3·j+2]"
+     ; "      measure X q[1+j] Z anc[3·j+2] -> m[6·j+4]"
+     ; "      measure X anc[3·j+2] -> m[6·j+5]"
+     ; "      when m[6·j+4]:"
+     ; "        frame X q[1+j]"
+     ; "      when m[6·j+5]:"
+     ; "        frame X q[1+j]"
+     ; "      frame X q[1+j]" ] @ extra) ^ "\n"
+
+let text extra = "arrays  T\n\nprogram[q: 4, c: 4]:\n" ^ cx_row extra
+let row = Qppm_parse.parse_file (text [])
+(* the control is used once more in every trip: the body is not exactly the pattern *)
+let blocked = Qppm_parse.parse_file (text [ "      frame Z q[0]" ])
+
+let layout s = Code_layout.parse ~declared:[] s
+
+type outcome = Printed of string * int | Refused of string
+
+(* [fans]: the family merges of the printed program, with the family factor's family. *)
+let fans (f : qec_file) : string list =
+  let rec go = function
+    | Stmt (MergeOp (_, Some { mfan = Some fn; _ })) -> [ fn.ffactor.lfam ]
+    | Seq (a, b) -> go a @ go b
+    | ForRange (_, _, _, b) | Guard (_, b) -> go b
+    | _ -> [] in
+  go f.body
+
+let last_fans = ref []
+
+let compile ?layout ~chain ~fan source : outcome =
+  Optional_passes.fuse_fanout.cell := fan;
+  let run () =
+    let r = Qec_lowering.compile_with (if chain then Qec_lowering.Chain else Qec_lowering.R1 "test")
+        ?layout Code.steane source in
+    match r.Rules1.refusals with
+    | (name, why) :: _ -> Refused (name ^ ": " ^ why)
+    | [] -> last_fans := fans r.file;
+        Printed (Qec_print.render r.file, List.assoc "fan-out" Lower_fuse.counts |> ( ! )) in
+  let result = try run () with
+    | Rules1.Refuse1 why | Gexpr.Refused why -> Refused why
+    | Code_layout.Invalid why | Qec_families.Invalid why -> Refused why in
+  Optional_passes.fuse_fanout.cell := false;
+  result
+
+let printed what = function
+  | Printed (s, n) -> (s, n)
+  | Refused why -> prerr_endline ("fuse_fanout_chain: " ^ what ^ ": refused: " ^ why); exit 1
+
+let () =
+  (* the pass is the chain's: selecting it no longer selects R1 *)
+  Optional_passes.fuse_fanout.cell := true;
+  check "selected in the chain" (Qec_lowering.lowering_of ~layout:None = Qec_lowering.Chain);
+  Optional_passes.fuse_fanout.cell := false;
+
+  (* 1. one family *)
+  let off, n_off = printed "pass off" (compile ~chain:true ~fan:false row) in
+  check "pass off: no family merge" (n_off = 0 && !last_fans = []);
+  let on, n_on = printed "one family" (compile ~chain:true ~fan:true row) in
+  check "one family: one fused loop" (n_on = 1);
+  check "one family: one family merge on the data family" (!last_fans = [ "LogicData" ]);
+  check "one family: the mask is the table bit" (has on
+    " * PROD j from 0 to 3 if T[0]/2^j%2 . X[LogicData[j + 1][0]]");
+  let r1, _ = printed "R1" (compile ~chain:false ~fan:true row) in
+  check "one family: the chain prints R1's bytes" (String.equal on r1);
+  check "one family: the output differs from the unfused one" (not (String.equal on off));
+
+  (* 2. two families: the control in one, the targets in the other, whose code is the ancilla's *)
+  let two = layout "Ctl surface d=3 wires=[0,1)\nTgt steane d=3 wires=[1,4)\n" in
+  let on2, n2 = printed "two families" (compile ~layout:two ~chain:true ~fan:true row) in
+  check "two families: one fused loop" (n2 = 1);
+  check "two families: the family merge lies in the targets' family" (!last_fans = [ "Tgt" ]);
+  check "two families: the control keeps its family" (has on2
+    "merge Z[Ctl[0][0]] Z[LogicalAncilla[0][0]]");
+  ignore (Qec_families.admit ~allow_default:false (Qec_text_input.parse on2));
+
+  (* 3. the targets' family has another code than the ancilla: declined *)
+  let other = layout "Ctl steane d=3 wires=[0,1)\nTgt surface d=3 wires=[1,4)\n" in
+  let off3, _ = printed "other code, pass off" (compile ~layout:other ~chain:true ~fan:false row) in
+  let on3, n3 = printed "other code" (compile ~layout:other ~chain:true ~fan:true row) in
+  check "other code: declined" (n3 = 0 && !last_fans = []);
+  check "other code: the output is unchanged" (String.equal on3 off3);
+
+  (* 4. the target axis spans two families: refused alike with the pass on and off *)
+  let cross = layout "A steane d=3 wires=[0,2)\nB steane d=3 wires=[2,4)\n" in
+  (match compile ~layout:cross ~chain:true ~fan:false row,
+         compile ~layout:cross ~chain:true ~fan:true row with
+   | Refused a, Refused b ->
+       check "cross-family axis: the same refusal" (String.equal a b);
+       check "cross-family axis: the refusal names the boundary"
+         (has a "crosses a family boundary")
+   | _ -> check "cross-family axis: refused with the pass on and off" false);
+
+  (* 5. another use of the control in the loop body: declined *)
+  let off5, _ = printed "blocked, pass off" (compile ~chain:true ~fan:false blocked) in
+  let on5, n5 = printed "blocked" (compile ~chain:true ~fan:true blocked) in
+  check "intervening control use: declined" (n5 = 0 && !last_fans = []);
+  check "intervening control use: the output is unchanged" (String.equal on5 off5);
+  print_endline "fuse_fanout_chain: fused in one family and under a two-family layout; three declines"
