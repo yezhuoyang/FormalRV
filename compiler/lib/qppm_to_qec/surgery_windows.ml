@@ -1,0 +1,180 @@
+(* Whole-orbit surgery windows (`--opt surgery-windows`, CainXu O6 step 5, variant A; owner decision 2026-10-08).
+
+   A code with a declared shift symmetry of order [ell] whose logical labels come in [nfree] free orbits
+   (`symmetry NAME of CODE shift=ell labels=nfree`, the LP24 orbit basis: label l = nfree * s + o, s < ell, o <
+   nfree; labels from nfree * ell on are fixed) measures a set of single-label products in one window whose rows
+   are families `ALL s < ell .` when the set is a union of whole orbits. Program wire w sits in block w / k at
+   label w mod k (the dense Logical Qubit Assignment of a single family, k the code's logical count).
+
+   A loop `for lo <= r < hi` measuring one product on wire c + a * r per trip hits, in block b, the labels
+   congruent to (c - k b) mod a. When a divides nfree, orbit o (o congruent to that residue) is hit whole exactly
+   when the progression runs from label o to label o + nfree * (ell - 1) of the block: the whole orbits of a
+   block are an arithmetic progression of orbit indices, computed from the progression's end points. Everything
+   here is arithmetic on (c, a, lo, hi): no trip is enumerated, and the work is linear in the number of blocks
+   the progression touches. *)
+
+type orbits = { k : int; ell : int; nfree : int }
+
+(* floor division and modulo for possibly negative numerators *)
+let fdiv x y = if x >= 0 then x / y else - ((- x + y - 1) / y)
+let fmod x y = x - y * fdiv x y
+
+(** The whole orbits a progression measures in one block: orbits first_orbit, first_orbit + stride, ...
+    ([count] of them), each with ell products. *)
+type window = { block : int; first_orbit : int; stride : int; count : int }
+
+let products o w = w.count * o.ell
+
+(** The blocks in which the progression c + a*r (lo <= r < hi) measures whole orbits, with each block's orbit
+    progression. [] when a does not divide nfree or the loop is empty. *)
+let windows (o : orbits) ~c ~a ~lo ~hi : window list =
+  if hi <= lo || a <= 0 || o.nfree mod a <> 0 || c < 0 then []
+  else
+    let first = c + a * lo and last = c + a * (hi - 1) in
+    let span = o.nfree * (o.ell - 1) in
+    let b0 = max 0 (fdiv first o.k) and b1 = fdiv last o.k in
+    let rec go b acc =
+      if b > b1 then List.rev acc
+      else
+        let base = o.k * b in
+        let r0 = fmod (c - base) a in                        (* the hit orbits are r0, r0 + a, ... < nfree *)
+        (* orbit o is whole when first <= base + o and base + o + span <= last *)
+        let omin = max r0 (first - base) and omax = min (o.nfree - 1) (last - base - span) in
+        let o_lo = r0 + a * (max 0 (fdiv (omin - r0 + a - 1) a)) in   (* least hit orbit >= omin *)
+        let acc =
+          if omax < o_lo then acc
+          else { block = b; first_orbit = o_lo; stride = a; count = (omax - o_lo) / a + 1 } :: acc in
+        go (b + 1) acc in
+    go b0 []
+
+(** The number of products of the progression that whole-orbit windows measure. *)
+let window_products o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + products o w) 0 (windows o ~c ~a ~lo ~hi)
+
+(* ── Census of a gadget at literal arguments (the cross-check of variant A against an enumeration) ───────────
+
+   Products are measurements that name exactly one data qubit (`q[...]`) and possibly ancillas; a loop of them
+   whose address is affine in the loop variable, c + a * r with c and a literal, contributes (hi - lo) products
+   and Surgery_windows.window_products of them in whole-orbit windows. Every distinct call context is evaluated
+   once (memo on the callee and its folded arguments). A loop whose body calls a gadget with arguments that
+   depend on the loop variable is walked per trip only when it has at most [short_loop] literal trips (the
+   adder's levels); a longer one is counted as unresolved, never enumerated. *)
+
+open Gexpr
+open Qppm_ast
+
+type census = { products : int; in_windows : int; unresolved : int; shapes : (string * int * int * int) list }
+(* shapes: (letter, first orbit, stride, count) of every whole-orbit window met, deduplicated by the caller *)
+
+let zero = { products = 0; in_windows = 0; unresolved = 0; shapes = [] }
+let add x y = { products = x.products + y.products; in_windows = x.in_windows + y.in_windows;
+                unresolved = x.unresolved + y.unresolved; shapes = List.rev_append x.shapes y.shapes }
+let times n x = { x with products = n * x.products; in_windows = n * x.in_windows; unresolved = n * x.unresolved }
+
+let short_loop = 64
+
+(* does a body mention v anywhere (an index, a bound, a condition, an argument) *)
+let mentions_ast v (b : ast) =
+  let found = ref false in
+  ignore (map_exprs (fun e -> if mentions v e then found := true; e) b); !found
+
+let subst_ast env (b : ast) = if env = [] then b else map_exprs (fun e -> subst_idx env e) b
+
+let census ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file) (top : string) (args : (string * int) list) : census =
+  let by_name = Hashtbl.create 64 in
+  List.iter (fun g -> Hashtbl.replace by_name g.gname g) file.gadgets;
+  let memo = Hashtbl.create 64 in
+  let lit e = match (try fold e with Refused _ -> e) with Lit n -> Some n | _ -> None in
+  let pred_value env p =
+    let s e = subst_idx env e in
+    match p with
+    | PIsZero e -> Option.map (fun n -> n = 0) (lit (s e))
+    | PNonzero e -> Option.map (fun n -> n <> 0) (lit (s e))
+    | PTestBit (e, k) -> (match lit (s e), lit (s k) with Some x, Some k -> Some ((x lsr k) land 1 = 1) | _ -> None) in
+  let data_factor fs = match List.filter (fun (f : pfactor) -> f.reg = Q) fs with [ f ] -> Some f | _ -> None in
+  let letter (f : pfactor) = match f.kind with X -> "X" | Z -> "Z" | Y -> "Y" in
+  (* an address affine in v: (c, a) with c, a literal, checked at three points and by the shape of the term *)
+  let rec linear v e = match e with
+    | _ when not (mentions v e) -> true
+    | Var _ -> true
+    | Add (x, y) | Sub (x, y) -> linear v x && linear v y
+    | Mul (x, y) -> (linear v x && not (mentions v y)) || (linear v y && not (mentions v x))
+    | _ -> false in
+  let affine env v e =
+    let e = fold (subst_idx env e) in
+    if not (linear v e) then None
+    else match lit (subst_idx [ (v, Lit 0) ] e), lit (subst_idx [ (v, Lit 1) ] e), lit (subst_idx [ (v, Lit 2) ] e) with
+      | Some c, Some c1, Some c2 when c1 - c = c2 - c1 -> Some (c, c1 - c)
+      | _ -> None in
+  let rec gadget name (args : (string * int) list) : census =
+    let key = name ^ "(" ^ String.concat "," (List.map (fun (x, v) -> x ^ "=" ^ string_of_int v) args) ^ ")" in
+    match Hashtbl.find_opt memo key with
+    | Some r -> r
+    | None ->
+        let r = match Hashtbl.find_opt by_name name with
+          | None -> zero
+          | Some g -> body (List.map (fun (x, v) -> (x, Lit v)) (args @ List.filter (fun (x, _) -> not (List.mem_assoc x args)) globals)) None g.gbody in
+        Hashtbl.replace memo key r; r
+  (* [loop]: the innermost enclosing loop (v, lo, hi) with literal bounds, if any *)
+  and body env loop b : census = match b with
+    | Nop -> zero
+    | App (x, y) -> add (body env loop x) (body env loop y)
+    | Ite (p, x, y) -> (match pred_value env p with
+        | Some true -> body env loop x
+        | Some false -> body env loop y
+        | None -> let r = add (body env loop x) (body env loop y) in { r with unresolved = r.unresolved + 1 })
+    | Cond (_, x) | Embed (_, x) -> body env loop x
+    | ForRange (v, lo, hi, x) | ForRangeH (v, lo, hi, x) -> for_loop env v lo hi x
+    | ForRangeDown (v, hi, x) -> for_loop env v (Lit 0) hi x
+    | Call (callee, args, _) ->
+        (match Hashtbl.find_opt by_name callee with
+         | None -> zero
+         | Some c ->
+             let vals = List.map (fun a -> lit (subst_idx env a)) args in
+             if List.for_all Option.is_some vals then
+               gadget callee (List.combine (List.filteri (fun i _ -> i < List.length vals) c.gparams) (List.map Option.get vals))
+             else { zero with unresolved = 1 })
+    | MeasP (fs, _) ->
+        (match data_factor fs with
+         | None -> zero
+         | Some f ->
+             (match loop with
+              | Some (v, lo, hi) ->
+                  (match affine env v f.qubit with
+                   | Some (c, a) ->
+                       let ws = windows o ~c ~a ~lo ~hi in
+                       { products = hi - lo; in_windows = List.fold_left (fun n w -> n + products o w) 0 ws; unresolved = 0;
+                         shapes = List.map (fun w -> (letter f, w.first_orbit, w.stride, w.count)) ws }
+                   | None -> { zero with products = hi - lo })
+              | None -> { zero with products = 1 }))
+    | _ -> zero
+  and for_loop env v lo hi x =
+    match lit (subst_idx env lo), lit (subst_idx env hi) with
+    | Some lo, Some hi when hi <= lo -> zero
+    | Some lo, Some hi ->
+        let env' = List.remove_assoc v env in
+        (* the loop's own measurements (outside nested loops and calls) are progressions over v; each nested loop
+           or call, with the conditions around it, is a child: the same every trip when it does not mention v
+           (counted hi - lo times), else walked per trip when the loop is short, else unresolved *)
+        let own = body env' (Some (v, lo, hi)) (own_part x) in
+        let child c =
+          if not (mentions_ast v (subst_ast env' c)) then times (hi - lo) (body env' None c)
+          else if hi - lo <= short_loop then
+            List.fold_left add zero (List.init (hi - lo) (fun t -> body ((v, Lit (lo + t)) :: env') None c))
+          else { zero with unresolved = 1 } in
+        List.fold_left (fun acc c -> add acc (child c)) own (children x)
+    | _ -> { zero with unresolved = 1 }
+  and own_part b = match b with
+    | Call _ | ForRange _ | ForRangeH _ | ForRangeDown _ -> Nop
+    | App (x, y) -> App (own_part x, own_part y)
+    | Ite (p, x, y) -> Ite (p, own_part x, own_part y)
+    | Cond (c, x) -> Cond (c, own_part x)
+    | Embed (e, x) -> Embed (e, own_part x)
+    | leaf -> leaf
+  and children b = match b with
+    | Call _ | ForRange _ | ForRangeH _ | ForRangeDown _ -> [ b ]
+    | App (x, y) -> children x @ children y
+    | Ite (p, x, y) -> List.map (fun c -> Ite (p, c, Nop)) (children x) @ List.map (fun c -> Ite (p, Nop, c)) (children y)
+    | Cond (c, x) -> List.map (fun y -> Cond (c, y)) (children x)
+    | Embed (e, x) -> List.map (fun y -> Embed (e, y)) (children x)
+    | _ -> [] in
+  gadget top args

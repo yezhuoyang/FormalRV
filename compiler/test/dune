@@ -1324,3 +1324,8 @@
  (name split_residues)
  (modules split_residues qppm_oracle)
  (libraries formalrv_compile))
+
+(test
+ (name surgery_windows)
+ (modules surgery_windows)
+ (libraries formalrv_compile))
