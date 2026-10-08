@@ -208,8 +208,18 @@ and build_sym ?shift ~(name : string) (code : Code.block) (products : (Qppm_ast.
               let members = orbit j0 [] in
               if List.length members <> 1 && List.length members <> sh.order then
                 refuse "label %d has an orbit of %d under the shift (1 or %d supported)" j0 (List.length members) sh.order;
-              let rhs = List.filter (fun t -> get kcls.(t) j0) (List.init (Array.length kcls) (fun t -> t)) in
-              if rhs <> [] then begin
+              let nt = Array.length kcls in
+              let values j = bits_of nt (List.filter (fun t -> get kcls.(t) j) (List.init nt (fun t -> t))) in
+              (* the orbit's functionals on the kernel span an invariant space; of rank 1 it is spanned by their sum
+                 (nonzero: the orbit is transitive and odd), and one invariant row replaces the family *)
+              let vals = List.map values members in
+              let r = List.length (fst (rref nt vals)) in
+              let members, rhs =
+                if r = 1 && List.length members > 1 then begin
+                  let sum = bv nt in List.iter (fun v -> xor_into sum v) vals;
+                  ([ j0 ], ones nt sum)
+                end else (members, ones nt (List.hd vals)) in
+              if r > 0 then begin
                 let seed = match ks.solve rhs with Some x -> x | None -> refuse "no logical-check row for label %d (internal)" j0 in
                 match members with
                 | [ _ ] ->
