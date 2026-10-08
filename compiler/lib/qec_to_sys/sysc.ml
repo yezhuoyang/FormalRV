@@ -734,21 +734,29 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
      the band is the one every call has (none when the calls disagree: slower, never unsound). *)
   let unit_calls = Hashtbl.create 8 in
-  List.iter (fun (u : unit_) ->
-    Sysc_ir.fold_prog (fun () -> function
-      | Call (name, args) when Sysc_expand.is_window_unit name ->
-          let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
-            | Some c -> c | None -> refuse "a call of the window unit `%s`, which P5 did not place" name in
-          let bound = try List.combine callee.uformals args with Invalid_argument _ ->
-            refuse "the call of `%s` in `%s` has %d arguments for %d formals" name u.uname (List.length args) (List.length callee.uformals) in
-          Hashtbl.replace unit_calls name ((u.uname, bound) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
-      | _ -> ()) () u.ubody) al.Sysc_alloc.aunits;
+  (* each call with the ranges of the loops around it (lo <= v <= hi - 1), as its prover context *)
+  let rec walk (caller : string) (ranges : (idx * idx) list) (p : prog) = match p with
+    | Seq _ -> List.iter (walk caller ranges) (Sysc_ir.items p)
+    | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (fold (Sub (hi, Lit 1)), Var v) :: ranges) b
+    | Guard (_, b) -> walk caller ranges b
+    | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
+    | Call (name, args) when Sysc_expand.is_window_unit name ->
+        let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
+          | Some c -> c | None -> refuse "a call of the window unit `%s`, which P5 did not place" name in
+        let bound = try List.combine callee.uformals args with Invalid_argument _ ->
+          refuse "the call of `%s` in `%s` has %d arguments for %d formals" name caller (List.length args) (List.length callee.uformals) in
+        Hashtbl.replace unit_calls name ((caller, bound, ranges) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
+    | _ -> () in
+  List.iter (fun (u : unit_) -> walk u.uname [] u.ubody) al.Sysc_alloc.aunits;
   Hashtbl.iter (fun name (wu : Sysc_expand.window_unit) ->
     let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
-    let holds (a, b, k) = List.for_all (fun (caller, bound) ->
+    let holds (a, b, k) = List.for_all (fun (caller, bound, ranges) ->
         let arg f = match List.assoc_opt f bound with
           | Some x -> x | None -> refuse "the call of `%s` in `%s` passes no `%s`" name caller f in
-        Sysc_prove.geq (arg a) (fold (Add (arg b, k)))) calls in
+        let c0 = Sysc_prove.empty () in
+        let ctx = List.fold_left (fun c (x, y) ->
+            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 ranges in
+        Sysc_prove.geq ~ctx (arg a) (fold (Add (arg b, k)))) calls in
     (* the frame above the window band, and above a port block *)
     let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
                 :: (if wu.Sysc_expand.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Sysc_expand.wu_n) ] else [])

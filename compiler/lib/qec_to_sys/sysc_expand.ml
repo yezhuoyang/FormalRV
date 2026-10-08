@@ -2270,13 +2270,52 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   Hashtbl.replace window_calls (e.unit_name, wname) (Hashtbl.fold (fun k v acc -> (k, v) :: acc) counts []);
   let band = fold (Add (Var (base_var w.w_group), w.w_off)) in
   let rr = fresh e "rv_r" in
-  For (rr, Lit 0, rounds, seq_all (Array.to_list (Array.map (fun (sl : window_slot) ->
-      Call (sl.ws_unit,
-            [ block_base e sl.ws_factor
-            ; fold (Add (band, Lit sl.ws_aoff))
-            ; fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit sl.ws_roff))))
-            ; fold (Add (band, Lit w.w_anc)) ]
-            @ Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites))) w.w_slots)))
+  let args (sl : window_slot) =
+    [ block_base e sl.ws_factor
+    ; fold (Add (band, Lit sl.ws_aoff))
+    ; fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit sl.ws_roff))))
+    ; fold (Add (band, Lit w.w_anc)) ]
+    @ Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites) in
+  (* A run of consecutive slots of one round unit whose arguments advance by one literal step (a
+     family `ALL v . LogicalAncilla[f(v)]`, f affine) is one loop over the run: a window of 1,456
+     ports is one call line a round, not 1,456.  Its trips may run together (`family_binders`)
+     when every argument that names qubits or outcomes advances by at least what one call covers
+     there (a block, the part ancilla, the rows, every bridge site of the unit) and `wtop` does not move:
+     disjoint trips, from literals. *)
+  (* b - a when it is a literal: equal linear terms (Sysc_lin.exact), the constants' difference *)
+  let step a b =
+    let ta, ca = Sysc_lin.exact (fold a) and tb, cb = Sysc_lin.exact (fold b) in
+    if List.sort compare ta = List.sort compare tb then Some (cb - ca) else None in
+  (* the runs, in slot order: (first slot, its arguments, length, common step) *)
+  let rec runs acc = function
+    | [] -> List.rev acc
+    | sl :: rest ->
+        let a0 = args sl in
+        let rec extend len prev ds = function
+          | (sl' : window_slot) :: more when sl'.ws_unit = sl.ws_unit ->
+              let a' = args sl' in
+              let d' = List.map2 step prev a' in
+              if List.mem None d' then (len, ds)
+              else (match ds with
+                    | Some d when d <> d' -> (len, ds)
+                    | _ -> extend (len + 1) a' (Some d') more)
+          | _ -> (len, ds) in
+        let len, ds = extend 1 a0 None rest in
+        runs ((sl, a0, len, ds) :: acc) (List.filteri (fun i _ -> i >= len - 1) rest) in
+  let emit (sl, a0, len, ds) = match ds with
+    | Some ds when len >= 3 ->
+        let d = List.map Option.get ds in
+        let u = Hashtbl.find window_units sl.ws_unit in
+        let v = fresh e "rv_slot" in
+        let cover = u.wu_n :: u.wu_pancilla :: u.wu_rows :: 0 :: List.init u.wu_bridges (fun _ -> u.wu_bridges) in
+        if List.nth d 3 = 0 && List.for_all2 (fun d c -> c = 0 || abs d >= c) d cover then Hashtbl.replace family_binders v ();
+        [ For (v, Lit 0, Lit len, Call (sl.ws_unit, List.map2 (fun a d -> fold (Add (a, Mul (Lit d, Var v)))) a0 d)) ]
+    | Some ds ->
+        (* two slots: the second at the first's arguments plus the step *)
+        let d = List.map Option.get ds in
+        List.init len (fun k -> Call (sl.ws_unit, List.map2 (fun a d -> fold (Add (a, Lit (k * d)))) a0 d))
+    | None -> [ Call (sl.ws_unit, a0) ] in
+  For (rr, Lit 0, rounds, seq_all (List.concat_map emit (runs [] (Array.to_list w.w_slots))))
 
 (* the extracted window whose syndrome band this is *)
 let window_of_syndrome (e : env) (b : Qec_ast.band) : (string * window) option =

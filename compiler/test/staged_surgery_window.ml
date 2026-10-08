@@ -87,6 +87,16 @@ let by_rows (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system) : Q
           Some (List.map (fun (_, l, _) -> l) ops)
       | _ -> None) s.Qec_ast.srows
 
+(* parts with equal code and rows are one part: each slot binds the first of its class *)
+let merge_parts (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system) =
+  let rep (p : Qec_ast.surgery_part) =
+    List.find (fun (q : Qec_ast.surgery_part) -> q.Qec_ast.pcode = p.Qec_ast.pcode && q.Qec_ast.prows = p.Qec_ast.prows) parts in
+  let name_of n = (rep (List.find (fun (q : Qec_ast.surgery_part) -> q.Qec_ast.pname = n) parts)).Qec_ast.pname in
+  let srows = List.map (function
+      | Qec_ast.SrSlot (lo, hi, n) -> Qec_ast.SrSlot (lo, hi, name_of n) | r -> r) s.Qec_ast.srows in
+  let used = List.sort_uniq compare (List.filter_map (function Qec_ast.SrSlot (_, _, n) -> Some n | _ -> None) srows) in
+  (List.filter (fun (p : Qec_ast.surgery_part) -> List.mem p.Qec_ast.pname used) parts, { s with Qec_ast.srows })
+
 let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system) prods t =
   let decl = String.concat "\n" (List.concat_map (fun p -> Qec_print.surgery_decl_lines (Qec_ast.SPart p)) parts
                                  @ Qec_print.surgery_decl_lines (Qec_ast.SSystem s)) in
@@ -146,9 +156,17 @@ let () =
   List.iteri (fun i (cn, ns, products) ->
       let w = Surgery_generator.generate_system ~name:(Printf.sprintf "Br%d" i) (List.init ns (fun _ -> code cn)) products in
       one (Printf.sprintf "bridged %d" i) ~cn ~ns w.parts w.bsystem
-        (String.concat " & " (List.map starget products)) (List.length products))
+        (String.concat " & " (List.map starget products)) (List.length products);
+      (* the same window with parts of equal rows merged: slots that bind one part share a round
+         unit, and a run of them is one loop a round (the certificate checks the merged window) *)
+      let parts, sys = merge_parts w.parts w.bsystem in
+      if List.length parts < List.length w.parts then
+        one (Printf.sprintf "bridged %d merged" i) ~cn ~ns parts sys
+          (String.concat " & " (List.map starget products)) (List.length products))
     [ "FourTwoTwo", 2, [ [ 0, Qppm_ast.Z, 0; 1, Qppm_ast.Z, 0 ] ];
       "FourTwoTwo", 2, [ [ 0, Qppm_ast.Z, 0; 1, Qppm_ast.Z, 0 ]; [ 0, Qppm_ast.Z, 1; 1, Qppm_ast.Z, 1 ] ];
       "FourTwoTwo", 3, [ [ 0, Qppm_ast.Z, 0; 1, Qppm_ast.Z, 0 ]; [ 1, Qppm_ast.Z, 0; 2, Qppm_ast.Z, 0 ] ];
-      "Steane", 2, [ [ 0, Qppm_ast.X, 0; 1, Qppm_ast.X, 0 ] ] ];
+      "Steane", 2, [ [ 0, Qppm_ast.X, 0; 1, Qppm_ast.X, 0 ] ];
+      (* a star: slot 0 with each of slots 1..4, whose shapes agree (one loop over them a round) *)
+      "FourTwoTwo", 5, List.init 4 (fun k -> [ 0, Qppm_ast.Z, 0; k + 1, Qppm_ast.Z, 0 ]) ];
   if !fails > 0 then exit 1
