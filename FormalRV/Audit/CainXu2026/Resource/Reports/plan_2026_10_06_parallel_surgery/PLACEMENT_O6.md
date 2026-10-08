@@ -189,3 +189,20 @@ The pass:
 
 The census comparison covers operations, records and qubits. The register choice is then a literal at each
 `cxLaAt` call, and piece 2 (clone by value) places the adder per register.
+
+### 7.2 Status, 2026-10-08 night
+
+- Piece 1, `split-residues`, is built and tested (4044b7a4). Its test checks the same traces as the source on a
+  shared interpreter. On CainXu it unrolls `cxModExp`'s loop by 2, and the four `cxMultiplyAdd` copies call
+  `cxLaAt` with `pBase` or `wBase` literally. R1 accepts the program in 22 s.
+- Piece 2, first form (`clone-by-value`: a copy for every closed argument of a formal that reaches an
+  address), failed:
+  - the first run, without a budget, reached 27 GB before I killed it (no other session's job was lost);
+  - with budgets it refuses cleanly at 256 copies, in `unaryQROMSegCoh` (the address zone).
+  A copy must be made only where the values put the gadget's addresses, through its whole call subtree, in
+  different layout families. That holds for the register of `cxLaAt` (p or w) and the level of
+  `qclaPLevel`; the address zone stays in `Rest`. That criterion needs family resolution, by
+  `Code_layout.resolve` under the program's `requires`, of each copy's subtree inside the pass. It is the next
+  step.
+- The surgery certificate is about 17 times faster on LP24: the largest window takes 34 s instead of 584 s
+  (6f131cce).
