@@ -94,3 +94,31 @@ Measured with `phase0/Y6_placement_sites.py` (COMPUTED at the paper point, the i
 Each of these depends on a gadget argument that is fixed within a call (the level s, the register base), so R1
 specialises such a gadget per region signature of its calls (a clone per signature; about 10 for the P levels,
 times 2 registers where they differ). Each clone's addresses are affine with fixed regions.
+
+## 6. Building it on the existing layout mechanism (first attempt, 2026-10-07)
+
+R1 already places program wires on code families: `prepare_qec --layout FILE`, with lines
+`FAMILY CODE d=D wires=[LO,HI)` and symbolic endpoints (`compiler/lib/inputs/code_layout.ml`). Each family gets
+its own blocks and family-local addresses. `Clone_by_family` copies a gadget per family its calls need, and its
+semantics preservation is `FormalRV/Compile/Passes/ClonePass.lean`. The staged compiler and the VM already handle
+multi-family `.qec` files (the Gidney yoked layout). Placement by families therefore needs nothing new in their
+lanes.
+
+The attempt: `Resource/System/Placement/CainXu2026.layout`, one family per region of section 1 (the register
+halves, `Qz`, `P1`-`P10`, `Rest`; 16 families, about 51 blocks). R1's log is
+`Resource/System/Placement/r1_layout_attempt_2026_10_07.txt`. R1 refuses:
+`cosetPrepFromZero` calls `hadamards` over a whole register, and a register split into two families gives that
+call no single family. The finding: families must contain the footprint of every call, but the adder addresses a
+register in halves while other gadgets touch it whole.
+
+What placement needs beyond the existing mechanism (my lane):
+1. segments: a family made of block-aligned segments (a register stays one family; each half, and each P level,
+   starts a block inside it);
+2. loop splitting at a segment boundary in R1, for whole-register gadgets (Y6: none of the adder's sites crosses
+   a boundary within a call);
+3. unrolling small literal loops whose calls fall in different segments (the loop over the level s, 10 trips at
+   the paper point), so that each `qclaPLevel` call lies in one segment;
+4. the specialisation to the paper point that 1-3 need (`--specialize`; the placed `.qec` represents that
+   parameter slice, as R1 reports).
+
+Estimate: 3 to 5 days on my side. Still nothing new for the staged compiler or the VM.
