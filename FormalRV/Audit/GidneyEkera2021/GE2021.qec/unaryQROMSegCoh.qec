@@ -37,80 +37,77 @@ gadget unaryQROMSegCoh[LogicData: ctrl + 1, c: (1 - (1 - d))*((2^(d - 1 + 1) - 1
       measure Z[LogicalAncilla[3][0]] -> c[243,270)
       decode rounds=1 c[243,270)
     when ¬c[52,54):
-      measure X[LogicalAncilla[3][0]] -> c[270,297)
-      decode rounds=1 c[270,297)
-    when c[52,54):
-      measure Z[LogicalAncilla[4][0]] -> c[297,324)
+      measure X[LogicalAncilla[3][0]] -> c[297,324)
       decode rounds=1 c[297,324)
+    when c[52,54):
+      measure Z[LogicalAncilla[4][0]] -> c[270,297)
+      decode rounds=1 c[270,297)
     when ¬c[52,54):
       measure X[LogicalAncilla[4][0]] -> c[324,351)
       decode rounds=1 c[324,351)
-    when c[106,108):
-      measure Z[LogicalAncilla[5][0]] -> c[351,378)
-      decode rounds=1 c[351,378)
-    when ¬c[106,108):
-      measure X[LogicalAncilla[5][0]] -> c[378,405)
-      decode rounds=1 c[378,405)
-    when c[106,108):
-      measure Z[LogicalAncilla[6][0]] -> c[405,432)
-      decode rounds=1 c[405,432)
-    when ¬c[106,108):
-      measure X[LogicalAncilla[6][0]] -> c[432,459)
-      decode rounds=1 c[432,459)
-    when c[160,162):
-      measure Z[LogicalAncilla[7][0]] -> c[459,486)
-      decode rounds=1 c[459,486)
-    when ¬c[160,162):
-      measure X[LogicalAncilla[7][0]] -> c[486,513)
-      decode rounds=1 c[486,513)
-    when c[160,162):
-      measure Z[LogicalAncilla[8][0]] -> c[513,540)
-      decode rounds=1 c[513,540)
-    when ¬c[160,162):
-      measure X[LogicalAncilla[8][0]] -> c[540,567)
-      decode rounds=1 c[540,567)
-    frame on c[162,189) Z[LogicData[rv_database + qecParam63][0]]
-    frame on c[189,216) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
-    frame on c[216,243) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     when c[52,54):
-      frame on c[297,324) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+      frame on c[270,297) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
     when c[52,54):
       frame on c[160,162) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
     when c[52,54):
       frame on c[243,270) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     when c[52,54):
       frame on c[106,108) X[LogicData[rv_database + (ancBase + d - 1)][0]]
-    frame on c[270,297) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    frame on c[297,324) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
     when c[52,54):
-      frame on c[270,297) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+      frame on c[297,324) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
     frame on c[324,351) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     when c[52,54):
       frame on c[324,351) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     when c[106,108):
-      frame on c[405,432) Z[LogicData[rv_database + qecParam63][0]]
+      measure Z[LogicalAncilla[5][0]] -> c[351,378)
+      decode rounds=1 c[351,378)
+    when ¬c[106,108):
+      measure X[LogicalAncilla[5][0]] -> c[405,432)
+      decode rounds=1 c[405,432)
+    when c[106,108):
+      measure Z[LogicalAncilla[6][0]] -> c[378,405)
+      decode rounds=1 c[378,405)
+    when ¬c[106,108):
+      measure X[LogicalAncilla[6][0]] -> c[432,459)
+      decode rounds=1 c[432,459)
+    when c[106,108):
+      frame on c[378,405) Z[LogicData[rv_database + qecParam63][0]]
     when c[106,108):
       frame on c[160,162) Z[LogicData[rv_database + qecParam63][0]]
     when c[106,108):
       frame on c[351,378) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     when c[106,108):
       frame on c[52,54) X[LogicData[rv_database + (ancBase + d - 1)][0]]
-    frame on c[378,405) Z[LogicData[rv_database + qecParam63][0]]
+    frame on c[405,432) Z[LogicData[rv_database + qecParam63][0]]
     when c[106,108):
-      frame on c[378,405) Z[LogicData[rv_database + qecParam63][0]]
+      frame on c[405,432) Z[LogicData[rv_database + qecParam63][0]]
     frame on c[432,459) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     when c[106,108):
       frame on c[432,459) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     when c[160,162):
-      frame on c[513,540) Z[LogicData[rv_database + qecParam63][0]]
+      measure Z[LogicalAncilla[7][0]] -> c[459,486)
+      decode rounds=1 c[459,486)
+    when ¬c[160,162):
+      measure X[LogicalAncilla[7][0]] -> c[513,540)
+      decode rounds=1 c[513,540)
+    when c[160,162):
+      measure Z[LogicalAncilla[8][0]] -> c[486,513)
+      decode rounds=1 c[486,513)
+    when ¬c[160,162):
+      measure X[LogicalAncilla[8][0]] -> c[540,567)
+      decode rounds=1 c[540,567)
+    when c[160,162):
+      frame on c[486,513) Z[LogicData[rv_database + qecParam63][0]]
     when c[160,162):
       frame on c[106,108) Z[LogicData[rv_database + qecParam63][0]]
     when c[160,162):
       frame on c[459,486) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
     when c[160,162):
       frame on c[52,54) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
-    frame on c[486,513) Z[LogicData[rv_database + qecParam63][0]]
+    frame on c[513,540) Z[LogicData[rv_database + qecParam63][0]]
     when c[160,162):
-      frame on c[486,513) Z[LogicData[rv_database + qecParam63][0]]
+      frame on c[513,540) Z[LogicData[rv_database + qecParam63][0]]
     frame on c[540,567) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
     when c[160,162):
       frame on c[540,567) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
@@ -120,6 +117,9 @@ gadget unaryQROMSegCoh[LogicData: ctrl + 1, c: (1 - (1 - d))*((2^(d - 1 + 1) - 1
       frame on c[160,162) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
     when c[106,108):
       frame on c[160,162) Z[LogicData[rv_database + qecParam63][0]]
+    frame on c[162,189) Z[LogicData[rv_database + qecParam63][0]]
+    frame on c[189,216) Z[LogicData[rv_database + (addrBase + d - 1)][0]]
+    frame on c[216,243) X[LogicData[rv_database + (ancBase + d - 1)][0]]
     unaryQROMSegCoh(d - 1, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ancBase + d - 1, base + 2^(d - 1), tOff, qecParam64, rv_database, 118101, 9, 117936, 567, LogicData, LogicalAncilla)
     alloc LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*13) + 9,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*13) + 10)
     prepare |+> -> LogicalAncilla[(1 - (1 - d))*((2^(d - 1 + 1) - 1)*13) + 9,(1 - (1 - d))*((2^(d - 1 + 1) - 1)*13) + 10)

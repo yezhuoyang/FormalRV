@@ -59,80 +59,77 @@ gadget cuccaroMAJ[LogicData: ctrl + 1, c: 216216, ancilla: 216491](a, b, cin, rv
     measure Z[LogicalAncilla[4][0]] -> c[378,405)
     decode rounds=1 c[378,405)
   when ¬c[187,189):
-    measure X[LogicalAncilla[4][0]] -> c[405,432)
-    decode rounds=1 c[405,432)
-  when c[187,189):
-    measure Z[LogicalAncilla[5][0]] -> c[432,459)
+    measure X[LogicalAncilla[4][0]] -> c[432,459)
     decode rounds=1 c[432,459)
+  when c[187,189):
+    measure Z[LogicalAncilla[5][0]] -> c[405,432)
+    decode rounds=1 c[405,432)
   when ¬c[187,189):
     measure X[LogicalAncilla[5][0]] -> c[459,486)
     decode rounds=1 c[459,486)
-  when c[241,243):
-    measure Z[LogicalAncilla[6][0]] -> c[486,513)
-    decode rounds=1 c[486,513)
-  when ¬c[241,243):
-    measure X[LogicalAncilla[6][0]] -> c[513,540)
-    decode rounds=1 c[513,540)
-  when c[241,243):
-    measure Z[LogicalAncilla[7][0]] -> c[540,567)
-    decode rounds=1 c[540,567)
-  when ¬c[241,243):
-    measure X[LogicalAncilla[7][0]] -> c[567,594)
-    decode rounds=1 c[567,594)
-  when c[295,297):
-    measure Z[LogicalAncilla[8][0]] -> c[594,621)
-    decode rounds=1 c[594,621)
-  when ¬c[295,297):
-    measure X[LogicalAncilla[8][0]] -> c[621,648)
-    decode rounds=1 c[621,648)
-  when c[295,297):
-    measure Z[LogicalAncilla[9][0]] -> c[648,675)
-    decode rounds=1 c[648,675)
-  when ¬c[295,297):
-    measure X[LogicalAncilla[9][0]] -> c[675,702)
-    decode rounds=1 c[675,702)
-  frame on c[297,324) Z[LogicData[rv_database + a][0]]
-  frame on c[324,351) Z[LogicData[rv_database + b][0]]
-  frame on c[351,378) X[LogicData[rv_database + cin][0]]
   when c[187,189):
-    frame on c[432,459) Z[LogicData[rv_database + b][0]]
+    frame on c[405,432) Z[LogicData[rv_database + b][0]]
   when c[187,189):
     frame on c[295,297) Z[LogicData[rv_database + b][0]]
   when c[187,189):
     frame on c[378,405) X[LogicData[rv_database + cin][0]]
   when c[187,189):
     frame on c[241,243) X[LogicData[rv_database + cin][0]]
-  frame on c[405,432) Z[LogicData[rv_database + b][0]]
+  frame on c[432,459) Z[LogicData[rv_database + b][0]]
   when c[187,189):
-    frame on c[405,432) Z[LogicData[rv_database + b][0]]
+    frame on c[432,459) Z[LogicData[rv_database + b][0]]
   frame on c[459,486) X[LogicData[rv_database + cin][0]]
   when c[187,189):
     frame on c[459,486) X[LogicData[rv_database + cin][0]]
   when c[241,243):
-    frame on c[540,567) Z[LogicData[rv_database + a][0]]
+    measure Z[LogicalAncilla[6][0]] -> c[486,513)
+    decode rounds=1 c[486,513)
+  when ¬c[241,243):
+    measure X[LogicalAncilla[6][0]] -> c[540,567)
+    decode rounds=1 c[540,567)
+  when c[241,243):
+    measure Z[LogicalAncilla[7][0]] -> c[513,540)
+    decode rounds=1 c[513,540)
+  when ¬c[241,243):
+    measure X[LogicalAncilla[7][0]] -> c[567,594)
+    decode rounds=1 c[567,594)
+  when c[241,243):
+    frame on c[513,540) Z[LogicData[rv_database + a][0]]
   when c[241,243):
     frame on c[295,297) Z[LogicData[rv_database + a][0]]
   when c[241,243):
     frame on c[486,513) X[LogicData[rv_database + cin][0]]
   when c[241,243):
     frame on c[187,189) X[LogicData[rv_database + cin][0]]
-  frame on c[513,540) Z[LogicData[rv_database + a][0]]
+  frame on c[540,567) Z[LogicData[rv_database + a][0]]
   when c[241,243):
-    frame on c[513,540) Z[LogicData[rv_database + a][0]]
+    frame on c[540,567) Z[LogicData[rv_database + a][0]]
   frame on c[567,594) X[LogicData[rv_database + cin][0]]
   when c[241,243):
     frame on c[567,594) X[LogicData[rv_database + cin][0]]
   when c[295,297):
-    frame on c[648,675) Z[LogicData[rv_database + a][0]]
+    measure Z[LogicalAncilla[8][0]] -> c[594,621)
+    decode rounds=1 c[594,621)
+  when ¬c[295,297):
+    measure X[LogicalAncilla[8][0]] -> c[648,675)
+    decode rounds=1 c[648,675)
+  when c[295,297):
+    measure Z[LogicalAncilla[9][0]] -> c[621,648)
+    decode rounds=1 c[621,648)
+  when ¬c[295,297):
+    measure X[LogicalAncilla[9][0]] -> c[675,702)
+    decode rounds=1 c[675,702)
+  when c[295,297):
+    frame on c[621,648) Z[LogicData[rv_database + a][0]]
   when c[295,297):
     frame on c[241,243) Z[LogicData[rv_database + a][0]]
   when c[295,297):
     frame on c[594,621) Z[LogicData[rv_database + b][0]]
   when c[295,297):
     frame on c[187,189) Z[LogicData[rv_database + b][0]]
-  frame on c[621,648) Z[LogicData[rv_database + a][0]]
+  frame on c[648,675) Z[LogicData[rv_database + a][0]]
   when c[295,297):
-    frame on c[621,648) Z[LogicData[rv_database + a][0]]
+    frame on c[648,675) Z[LogicData[rv_database + a][0]]
   frame on c[675,702) Z[LogicData[rv_database + b][0]]
   when c[295,297):
     frame on c[675,702) Z[LogicData[rv_database + b][0]]
@@ -142,4 +139,7 @@ gadget cuccaroMAJ[LogicData: ctrl + 1, c: 216216, ancilla: 216491](a, b, cin, rv
     frame on c[295,297) Z[LogicData[rv_database + b][0]]
   when c[241,243):
     frame on c[295,297) Z[LogicData[rv_database + a][0]]
+  frame on c[297,324) Z[LogicData[rv_database + a][0]]
+  frame on c[324,351) Z[LogicData[rv_database + b][0]]
+  frame on c[351,378) X[LogicData[rv_database + cin][0]]
 
