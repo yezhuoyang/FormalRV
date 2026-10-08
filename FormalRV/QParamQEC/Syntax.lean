@@ -52,6 +52,18 @@ inductive AllocReg where
   | logical | phys
   deriving DecidableEq, Repr
 
+/-- A parametric family of factors of a merge target (`fuse-fanout`; the compiler's
+`Qec_ast.fan`, printed `* PROD binder from lo to hi if mask . factor`): for `binder` in `[lo, hi)`
+where `mask` is not 0, the factor `factor`; `mask` and `factor` may mention `binder`, which takes
+its own value (not an offset from `lo`). -/
+structure Fan where
+  binder : String
+  lo : IdxExpr
+  hi : IdxExpr
+  mask : IdxExpr
+  factor : LFactor
+  deriving DecidableEq, Repr
+
 structure MergedBlock where
   mty : String
   mname : String
@@ -59,6 +71,8 @@ structure MergedBlock where
   mcheckAnc : Band
   mout : Band
   mcommuting : Bool
+  /-- The family the merge's target also ranges over, after its fixed factors. -/
+  fan : Option Fan := none
   deriving DecidableEq, Repr
 
 structure SplitSite where
@@ -72,6 +86,10 @@ structure ExtractSite where
   eblocks : Nat
   eanc : Option Band
   eparents : Option LTarget
+  /-- The family range the extraction also covers, every member of `[lo, hi)` whatever the
+  mask: the extraction of a `fuse-fanout` merge (`QecSemantics.Env.extractParents`). The reader
+  copies the paired merge's `fan`. -/
+  efan : Option Fan := none
   deriving DecidableEq, Repr
 
 inductive Region where
@@ -155,6 +173,11 @@ structure Gadget where
   gformals : List Formal
   gbody : Prog
   gtotals : Totals
+  /-- The header clauses `magic_in |K> -> LogicalAncilla[lo, hi)`: on entry, these blocks of the
+  gadget's own logical-ancilla frame hold the state a `magic K` statement delivers there, written
+  by the caller (the `prefetch-magic` pass, docs/design/QEC_TO_SYS_PASSES.md).  R1 prints none;
+  the semantics does not read the field (`QecSemantics.magicInBands` locates the blocks). -/
+  gmagicIn : List (MagicKind × Band) := []
   deriving DecidableEq, Repr
 
 /-- One signed Pauli row of a code declaration, exactly as written: `-X[0]Z[1]Y[2]` is

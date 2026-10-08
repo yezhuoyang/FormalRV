@@ -15,6 +15,7 @@ deriving instance Lean.ToExpr for FormalRV.QParamPPM.CReg
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.CSel
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.SAddr
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.AllocReg
+deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.Fan
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.MergedBlock
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.SplitSite
 deriving instance Lean.ToExpr for FormalRV.QParamQEC.Syntax.ExtractSite

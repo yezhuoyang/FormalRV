@@ -168,7 +168,11 @@ names are represented, and the resource states it asks for are delivered. -/
 def StmtOK (M : Model (Fin (2 ^ width))) (env : Env) : Stmt → Prop
   | .frame t => ∃ P, M.logical (env.target t) = some P
   | .condFrame _ t => ∃ P, M.logical (env.target t) = some P
-  | .mergeOp t _ => ∃ P, M.logical (env.target t) = some P
+  -- a `fuse-fanout` merge measures its fixed factors and the fan's selected members
+  | .mergeOp t m => ∃ P, M.logical (env.mergedTarget t (m.bind (·.fan))) = some P
+  -- every member of an extracted fan range is represented (`ExtractSite.efan`)
+  | .extract _ (some ⟨_, _, _, _, _, some fan⟩) =>
+      ∀ f ∈ fanRange env (some fan), ∃ P, M.logical [f] = some P
   | .magic kind _ (some band) => ∃ ch, M.deliver (.magic kind) (env.logicalFamily,
       env.frame.logical + env.eval band.lo, env.frame.logical + env.eval band.hi) = some ch
   | .prepState st band => ∃ ch, M.deliver (.state st) (env.logicalFamily,
@@ -191,10 +195,13 @@ def QOK (M : Model (Fin (2 ^ width))) (qcallOK : Env → String → List IdxExpr
 
 theorem qok_surgery {qcallOK : Env → String → List IdxExpr → Prop} {env : Env}
     {target : LTarget} {m : MergedBlock} {rounds : IdxExpr} {syn par : Band}
-    (h : QOK M qcallOK env (surgeryBlock target m rounds syn par)) :
+    (h : QOK M qcallOK env (surgeryBlock target m rounds syn par))
+    (hfan : m.fan = none := by rfl) :
     ∃ P, M.logical (env.target target) = some P := by
   simp only [surgeryBlock, QOK] at h
-  exact h.2.1.1.1.1
+  have h' := h.2.1.1.1.1
+  simp only [StmtOK, Option.bind_some, hfan, Env.mergedTarget_none] at h'
+  exact h'
 
 /-- **The product of a request, both sides.**  In a branch's wiring, a represented target's
 representative intertwines an extended product, which passes through the view as the source

@@ -1268,4 +1268,40 @@ theorem three_injections_gen {P₁ P₂ P₃ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)
 
 end hadamard
 
+/-! ## §9. A fan-out: controlled operators sharing a control (`fuse-fanout`) -/
+
+section fan
+
+variable {n : Nat}
+
+/-- **Controlled operators sharing a control compose to one controlled product**: for an
+involution `A` and operators commuting with it, `∏ (Π₊(A) + Π₋(A) B) = Π₊(A) + Π₋(A) ∏ B`.  The
+cross terms vanish because `Π₊ Π₋ = 0`, and `Π₋` is idempotent. -/
+theorem fan_op {A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (hA : A * A = 1) :
+    ∀ Bs : List (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ), (∀ B ∈ Bs, B * A = A * B) →
+      (Bs.map fun B ↦ eigP A + eigM A * B).prod = eigP A + eigM A * Bs.prod
+  | [], _ => by
+      simp only [List.map_nil, List.prod_nil, Matrix.mul_one]
+      exact eigP_add_eigM.symm
+  | B :: Bs, h => by
+      have ih := fan_op hA Bs (fun C hC ↦ h C (List.mem_cons_of_mem _ hC))
+      have hB : B * A = A * B := h B (List.mem_cons_self ..)
+      have hBm : B * eigM A = eigM A * B := by
+        simp only [eigM, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.sub_mul,
+          Matrix.mul_one, Matrix.one_mul, hB]
+      have hBp : B * eigP A = eigP A * B := by
+        simp only [eigP, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
+          Matrix.mul_one, Matrix.one_mul, hB]
+      have t1 : eigP A * (eigM A * Bs.prod) = 0 := by
+        rw [← Matrix.mul_assoc, eigP_eigM hA, Matrix.zero_mul]
+      have t2 : eigM A * B * eigP A = 0 := by
+        rw [Matrix.mul_assoc, hBp, ← Matrix.mul_assoc, eigM_eigP hA, Matrix.zero_mul]
+      have t3 : eigM A * B * (eigM A * Bs.prod) = eigM A * (B * Bs.prod) := by
+        rw [Matrix.mul_assoc, ← Matrix.mul_assoc B, hBm, Matrix.mul_assoc,
+          ← Matrix.mul_assoc (eigM A) (eigM A), eigM_idem hA]
+      rw [List.map_cons, List.prod_cons, List.prod_cons, ih, Matrix.add_mul, Matrix.mul_add,
+        Matrix.mul_add, eigP_idem hA, t1, t2, t3, add_zero, zero_add]
+
+end fan
+
 end FormalRV.Compile.Passes.Fusion

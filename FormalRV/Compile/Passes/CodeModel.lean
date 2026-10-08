@@ -122,7 +122,8 @@ theorem surgeryBlock_measures_code (code : CodeBlock) (width : Nat) (place : Pla
         (codeModel code width place deliver).checks).length)
     (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ)
     (hcode : (codeModel code width place deliver).InCodespace (parentBlocks (env.target target)) ρ)
-    (r y : Nat → Bool) (z : FormalRV.QParamPPM.CReg → Nat → Bool) :
+    (r y : Nat → Bool) (z : FormalRV.QParamPPM.CReg → Nat → Bool)
+    (hfan : m.fan = none := by rfl) :
     ∃ L, runBody (codeModel code width place deliver) call env
         (surgeryBlock target m rounds syndrome parent) ⟨ρ ⊗ₖ zeroState, r, y, .idle, z⟩ = .ok L ∧
       mix L = mix
@@ -136,7 +137,7 @@ theorem surgeryBlock_measures_code (code : CodeBlock) (width : Nat) (place : Pla
       some (observable width I) := by
     simp only [codeModel, hI, hcheck, if_true]
   exact surgeryBlock_measures _ env (codeModel_laws code width place deliver) call target m
-    rounds syndrome parent _ hP R hRpos hout hhelper hrounds hsyn ρ hcode r y z
+    rounds syndrome parent _ hP R hRpos hout hhelper hrounds hsyn ρ hcode r y z hfan
 
 /-! ## Non-vacuity: the certificate holds for a real code and a mixed two-block product -/
 

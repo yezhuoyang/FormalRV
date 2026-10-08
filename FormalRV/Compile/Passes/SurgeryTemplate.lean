@@ -320,13 +320,13 @@ theorem stmt_prepPlus (band : Band) (s : State d) (hs : s.seam = .idle)
 theorem stmt_merge (target : LTarget) (m : MergedBlock) (s : State d)
     (P : Matrix d d ℂ) (hP : M.logical (env.target target) = some P) (R : Nat) (hR : 0 < R)
     (hw : env.eval m.mout.hi - env.eval m.mout.lo = 2 * R)
-    (hs : s.seam = .prepared (env.physAt m.manc.lo)) :
+    (hs : s.seam = .prepared (env.physAt m.manc.lo)) (hfan : m.fan = none := by rfl) :
     stmt M env (.mergeOp target (some m)) s =
       measureSeq (mergeSchedule P (env.recAt m.mout.lo) R)
         { s with seam := .merged m.mname (env.target target) (env.physAt m.manc.lo) } := by
   have hdiv : 2 * R / 2 = R := by omega
   have hpos : 0 < 2 * R := by omega
-  simp [stmt, hs, logicalOf, hP, hw, hdiv, hpos]
+  simp [stmt, hs, hfan, hP, hw, hdiv, hpos]
 
 theorem stmt_extract (target : LTarget) (name : String) (rounds : IdxExpr)
     (syndrome parent : Band) (h : Nat) (R : Nat) (hrounds : env.eval rounds = R)
@@ -341,7 +341,8 @@ theorem stmt_extract (target : LTarget) (name : String) (rounds : IdxExpr)
   have hm := implements_measureSeq (extractSchedule ((parentBlocks (env.target target)).flatMap
     M.checks) (env.synAt syndrome.lo)
     (R * ((parentBlocks (env.target target)).flatMap M.checks).length)) s trivial
-  simp only [stmt, extractionSite, hs', and_self, if_true, hrounds, hsyn]
+  simp only [stmt, extractionSite, hs', Env.extractParents_none, List.Subset.refl, and_self,
+    if_true, hrounds, hsyn]
   exact hm
 
 theorem stmt_split (target : LTarget) (name : String) (h : Nat) :
@@ -349,7 +350,7 @@ theorem stmt_split (target : LTarget) (name : String) (h : Nat) :
       (stmt M env (.split (some { sblk := name, yields := target }))) Kernel.split := by
   intro s hs
   have hs' : s.seam = .merged name (env.target target) h := hs
-  simp only [stmt, hs', and_self, if_true]
+  simp only [stmt, hs', List.prefix_refl, and_self, if_true]
   rfl
 
 /-! ## §9. The block -/
@@ -383,7 +384,8 @@ theorem surgeryBlock_measures (hM : M.Laws) (call : CallAlgebra d)
     (hsyn : env.eval syndrome.hi - env.eval syndrome.lo =
       R * ((parentBlocks (env.target target)).flatMap M.checks).length)
     (ρ : Matrix d d ℂ) (hcode : M.InCodespace (parentBlocks (env.target target)) ρ)
-    (r y : Nat → Bool) (z : FormalRV.QParamPPM.CReg → Nat → Bool) :
+    (r y : Nat → Bool) (z : FormalRV.QParamPPM.CReg → Nat → Bool)
+    (hfan : m.fan = none := by rfl) :
     ∃ L, runBody M call env (surgeryBlock target m rounds syndrome parent)
         ⟨ρ ⊗ₖ zeroState, r, y, .idle, z⟩ = .ok L ∧
       mix L = mix [surgeryOutcome P ρ r y z (env.recAt m.mout.lo) (env.synAt syndrome.lo) R
@@ -400,7 +402,7 @@ theorem surgeryBlock_measures (hM : M.Laws) (call : CallAlgebra d)
   have hmerge : stmt M env (.mergeOp target (some m))
       ⟨ρ ⊗ₖ plusState, r, y, .prepared (env.physAt m.manc.lo), z⟩ =
       measureSeq (mergeSchedule P (env.recAt m.mout.lo) R) (c1.with (ρ ⊗ₖ plusState)) :=
-    stmt_merge M env target m _ P hP R hRpos hout rfl
+    stmt_merge M env target m _ P hP R hRpos hout rfl hfan
   -- the merge output
   let L1 := (Kernel.schedule (mergeSchedule P (env.recAt m.mout.lo) R)).apply
     (c1.with (ρ ⊗ₖ plusState))

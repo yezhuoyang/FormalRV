@@ -61,7 +61,11 @@ theorem stmtB_mono (hl : ∀ t, lb₁ t = true → lb₂ t = true)
   | .request _, _ => rfl
   | .condMerge _ _ _, _ => rfl
   | .mergeBatch _, _ => rfl
-  | .extract _ _, _ => rfl
+  | .extract _ none, _ => rfl
+  | .extract _ (some ⟨_, _, _, _, _, none⟩), _ => rfl
+  | .extract _ (some ⟨_, _, _, _, _, some _⟩), h => by
+      simp only [stmtB, List.all_eq_true] at h ⊢
+      exact fun f hf ↦ hl _ (h f hf)
   | .split _, _ => rfl
   | .release, _ => rfl
   | .decode _ _, _ => rfl

@@ -774,7 +774,31 @@ def readCodes : Nat → File → Lines → Option (File × Lines)
             let decl ← readMerged text
             readCodes fuel { f with mergedDecls := f.mergedDecls ++ [decl] } rest
 
-abbrev Parents := List (String × LTarget)
+/-- The open merges: name, printed target, and the `fuse-fanout` family the merge also ranges over
+(which the paired extraction covers). -/
+abbrev Parents := List (String × LTarget × Option Fan)
+
+/-- The `fuse-fanout` part of a merge target, `PROD v from lo to hi if mask . F`: the binder a
+plain identifier, three index expressions and one factor. Anything else is refused. -/
+def readFan (text : List Char) : Option Fan := do
+  let (binder, rest) ← cut " from " text
+  let (lo, rest) ← cut " to " rest
+  let (hi, rest) ← cut " if " rest
+  let (mask, factor) ← cut " . " rest
+  let binder := trim binder
+  if binder.isEmpty || !binder.all (fun c ↦ c.isAlphanum || c == '_') then none else
+  let [f] ← readTarget (factor.length + 1) factor | none
+  return ⟨String.ofList binder, ← parseIdxChars (trim lo), ← parseIdxChars (trim hi),
+    ← parseIdxChars (trim mask), f⟩
+
+/-- A merge target: its fixed factors, then optionally ` * PROD …` (`readFan`). A malformed
+`PROD` refuses the line. -/
+def readMergeAxis (text : List Char) : Option (LTarget × Option Fan) :=
+  match cut " * PROD " text with
+  | none => do return (← readTarget (text.length + 1) text, none)
+  | some (fixed, prod) => do
+      let axis ← readTarget (fixed.length + 1) fixed
+      return (axis, some (← readFan prod))
 
 def readRecord (text : List Char) : Option ((FormalRV.QParamQEC.Syntax.CReg × Band) × List Char) := do
   if let some rest := consumePrefix "c" (trim text) then
@@ -850,7 +874,7 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
     let ty := String.ofList ty
     let name := String.ofList name
     let (axis, rest) ← cut " with ancilla" rest
-    let axis ← readTarget (axis.length + 1) axis
+    let (axis, fan) ← readMergeAxis axis
     let (anc, rest) ← readBand rest
     let rest ← consumePrefix "checks ancilla" rest
     let (checks, rest) ← readBand rest
@@ -859,21 +883,21 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
     let comm ← if same rest "commuting=proved" then some true
       else if same rest "commuting=required" then some false else none
     if parents.any (fun pair ↦ equal pair.1 name) then none else
-      return (.mergeOp axis (some ⟨ty, name, anc, checks, out, comm⟩), (name, axis) :: parents)
+      return (.mergeOp axis (some ⟨ty, name, anc, checks, out, comm, fan⟩), (name, axis, fan) :: parents)
   else if let some rest := consumePrefix "extract " text then
     let (addr, rest) ← cut " rounds=" rest
     let addr ← readAddress addr
-    let axis ← match parents.find? (fun pair ↦ equal pair.1 addr.fam) with
-      | some (_, axis) => some axis
+    let (axis, efan) ← match parents.find? (fun pair ↦ equal pair.1 addr.fam) with
+      | some (_, axis, fan) => some (axis, fan)
       | none => if families.any (equal · addr.fam) then
-          some [⟨addr.fam, addr.blk, addr.log, .z, depth⟩] else none
+          some ([⟨addr.fam, addr.blk, addr.log, .z, depth⟩], none) else none
     let (rounds, rest) ← cut " using ancilla" rest
     let rounds ← parseIdxChars (trim rounds)
     let (anc, rest) ← readBand rest
     let rest ← consumePrefix "-> syndrome" rest
     let (dst, rest) ← readBand rest
     if !rest.isEmpty then none else
-      return (.extract rounds (some ⟨addr, dst, axis.length, some anc, some axis⟩), parents)
+      return (.extract rounds (some ⟨addr, dst, axis.length, some anc, some axis, efan⟩), parents)
   else if let some rest := consumePrefix "decode rounds=" text then
     let (rounds, record) ← cut " " rest
     let (record, rest) ← readRecord record
@@ -1005,7 +1029,7 @@ def readGadgetHeader (text : List Char) (f : File) : Option Gadget := do
   let (name, rest) ← cut "[" rest
   let name ← readSourceName name
   let header ← readProgramHeader ("program[".toList ++ rest) f
-  return ⟨name, header.progFormals, .skip, header.ftotals⟩
+  return ⟨name, header.progFormals, .skip, header.ftotals, []⟩
 
 def resourceMatches (text : List Char) (f : File) : Bool :=
   match readResource text with

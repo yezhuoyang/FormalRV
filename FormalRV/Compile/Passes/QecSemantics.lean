@@ -83,6 +83,39 @@ def Env.target (e : Env) (t : LTarget) : List GroundFactor := t.map e.ground
 def parentBlocks (t : List GroundFactor) : List (String × Nat) :=
   (t.map fun f ↦ (f.1, f.2.1)).eraseDups
 
+/-- The points of a fan's range: the environment with the binder bound to each of its own values
+`v ∈ [lo, hi)`, in order. -/
+def Fan.points (e : Env) (f : Fan) : List Env :=
+  (List.range (e.eval f.hi - e.eval f.lo)).map fun j ↦ e.bind f.binder (e.eval f.lo + j)
+
+/-- **The selected members of a fan** (`fuse-fanout`): the factor at every point of the range
+where the mask, read with the binder at its own value, is not `0`. For the printed
+`if X/2^v%2` this is bit `v` of `X`; it is the condition under which the printed frame loop
+`for 0 <= g < mask` runs its body. -/
+def fanGround (e : Env) : Option Fan → List GroundFactor
+  | none => []
+  | some f => ((Fan.points e f).filter fun e' ↦ e'.eval f.mask != 0).map fun e' ↦ e'.ground f.factor
+
+/-- Every member of a fan's range, whatever the mask: the blocks its extraction covers. -/
+def fanRange (e : Env) : Option Fan → List GroundFactor
+  | none => []
+  | some f => (Fan.points e f).map fun e' ↦ e'.ground f.factor
+
+/-- The target a merge measures: its fixed factors, then the fan's selected members. -/
+def Env.mergedTarget (e : Env) (t : LTarget) (fan : Option Fan) : List GroundFactor :=
+  e.target t ++ fanGround e fan
+
+/-- The blocks an extraction covers: its printed parents, then every member of its fan range. -/
+def Env.extractParents (e : Env) (parents : LTarget) (fan : Option Fan) : List GroundFactor :=
+  e.target parents ++ fanRange e fan
+
+@[simp] theorem fanGround_none (e : Env) : fanGround e none = [] := rfl
+@[simp] theorem fanRange_none (e : Env) : fanRange e none = [] := rfl
+@[simp] theorem Env.mergedTarget_none (e : Env) (t : LTarget) :
+    e.mergedTarget t none = e.target t := List.append_nil _
+@[simp] theorem Env.extractParents_none (e : Env) (t : LTarget) :
+    e.extractParents t none = e.target t := List.append_nil _
+
 /-! ## §2. The code model -/
 
 /-- What an encoded logical preparation delivers. -/
@@ -278,21 +311,25 @@ noncomputable def stmt (env : Env) : Stmt → Step d
       match s.seam with
       | .prepared h =>
           if h = env.physAt m.manc.lo then
-            match logicalOf M env target with
-            | .error e => .error e
-            | .ok P =>
+            -- the fixed factors and, for a `fuse-fanout` merge, the fan's selected members
+            match M.logical (env.mergedTarget target m.fan) with
+            | none => .error (.protocol "operand has no logical representative in this model")
+            | some P =>
                 let width := env.eval m.mout.hi - env.eval m.mout.lo
                 if width % 2 = 0 ∧ 0 < width then
                   measureSeq (mergeSchedule P (env.recAt m.mout.lo) (width / 2))
-                    { s with seam := .merged m.mname (env.target target) h }
+                    { s with seam := .merged m.mname (env.mergedTarget target m.fan) h }
                 else .error (.protocol "merge: outcome band is not a positive number of rounds")
           else .error (.protocol "merge: the helper is not the prepared qubit")
       | _ => .error (.protocol "merge: no prepared helper")
   | .extract rounds (some site), s =>
       match s.seam, site.eparents with
       | .merged name tgt _, some parents =>
-          if name = site.eblk.fam ∧ env.target parents = tgt then
-            let checks := (parentBlocks tgt).flatMap M.checks
+          -- the extraction may cover more blocks than the merge (a fan's whole range): its
+          -- parents must contain the seam's, and their checks are measured
+          if name = site.eblk.fam ∧
+              parentBlocks tgt ⊆ parentBlocks (env.extractParents parents site.efan) then
+            let checks := (parentBlocks (env.extractParents parents site.efan)).flatMap M.checks
             let r := env.eval rounds
             if env.eval site.edst.hi - env.eval site.edst.lo = r * checks.length then
               measureSeq (extractSchedule checks (env.synAt site.edst.lo) (r * checks.length)) s
@@ -302,7 +339,8 @@ noncomputable def stmt (env : Env) : Stmt → Step d
   | .split (some site), s =>
       match s.seam with
       | .merged name tgt _ =>
-          if name = site.sblk ∧ env.target site.yields = tgt then
+          -- the printed yields are the fixed factors; a fan's members follow them in the seam
+          if name = site.sblk ∧ env.target site.yields <+: tgt then
             .ok [ { s with quantum := splitBranch false s.quantum ⊗ₖ zeroState, seam := .idle },
                   { s with quantum := splitBranch true s.quantum ⊗ₖ zeroState, seam := .idle } ]
           else .error (.protocol "split: does not yield what was merged")
@@ -361,6 +399,57 @@ noncomputable def stmt (env : Env) : Stmt → Step d
       | _, _ => .error (.protocol "prepare state: no delivery, or a seam is open")
   | _, _ => .error (.unsupported "statement outside the R1 fragment")
 
+/-! ## §4b. Without a fan, the extended statements are the strict ones
+
+`mergeOp`, `extract` and `split` read the `fuse-fanout` fields (`MergedBlock.fan`,
+`ExtractSite.efan`) and accept an extraction over more blocks than the merge. On a program without
+a fan, whose extraction names exactly the merge's target, each is the statement as it was before
+the extension: proofs that unfold them need at most `Env.mergedTarget_none`,
+`Env.extractParents_none`, `List.Subset.refl` or `List.prefix_refl`. -/
+
+/-- A merge without a fan opens the seam on its printed target and measures that target's
+logical. -/
+theorem stmt_mergeOp_seam (env : Env) (target : LTarget) (m : MergedBlock) (s : State d)
+    (P : Matrix d d ℂ) (hP : M.logical (env.mergedTarget target m.fan) = some P) (h : Nat)
+    (hs : s.seam = .prepared h) (hh : h = env.physAt m.manc.lo)
+    (hw : (env.eval m.mout.hi - env.eval m.mout.lo) % 2 = 0 ∧
+      0 < env.eval m.mout.hi - env.eval m.mout.lo) :
+    stmt M env (.mergeOp target (some m)) s =
+      measureSeq (mergeSchedule P (env.recAt m.mout.lo)
+          ((env.eval m.mout.hi - env.eval m.mout.lo) / 2))
+        { s with seam := .merged m.mname (env.mergedTarget target m.fan) h } := by
+  subst hh
+  simp only [stmt, hs, if_true, hP, hw, and_self]
+
+/-- An extraction without a fan range, whose parents ground to the seam's target, is the strict
+extraction: the seam's own blocks, the name checked. -/
+theorem stmt_extract_strict (env : Env) (rounds : IdxExpr) (site : ExtractSite) (s : State d)
+    {name : String} {tgt : List GroundFactor} {h : Nat} {parents : LTarget}
+    (hs : s.seam = .merged name tgt h) (hp : site.eparents = some parents)
+    (hfan : site.efan = none) (heq : env.target parents = tgt) :
+    stmt M env (.extract rounds (some site)) s =
+      if name = site.eblk.fam then
+        if env.eval site.edst.hi - env.eval site.edst.lo =
+            env.eval rounds * ((parentBlocks tgt).flatMap M.checks).length then
+          measureSeq (extractSchedule ((parentBlocks tgt).flatMap M.checks)
+            (env.synAt site.edst.lo) (env.eval rounds * ((parentBlocks tgt).flatMap M.checks).length)) s
+        else .error (.protocol "extract: syndrome band width differs from rounds × checks")
+      else .error (.protocol "extract: not the open seam's parents") := by
+  subst heq
+  simp only [stmt, hs, hp, hfan, Env.extractParents_none, List.Subset.refl, and_true]
+
+/-- A split whose yields ground to the seam's target is the strict split. -/
+theorem stmt_split_strict (env : Env) (site : SplitSite) (s : State d) {name : String}
+    {tgt : List GroundFactor} {h : Nat} (hs : s.seam = .merged name tgt h)
+    (heq : env.target site.yields = tgt) :
+    stmt M env (.split (some site)) s =
+      if name = site.sblk then
+        .ok [ { s with quantum := splitBranch false s.quantum ⊗ₖ zeroState, seam := .idle },
+              { s with quantum := splitBranch true s.quantum ⊗ₖ zeroState, seam := .idle } ]
+      else .error (.protocol "split: does not yield what was merged") := by
+  subst heq
+  simp only [stmt, hs, List.prefix_refl, and_true]
+
 /-! ## §5. Programs -/
 
 variable (d) in
@@ -400,6 +489,30 @@ def enter (env : Env) (g : Gadget) (args : List IdxExpr) : Option Env :=
                  syndrome := env.frame.syndrome + base "rv_synbase"
                  record := env.frame.record + base "rv_recbase" } }
   else none
+
+/-- The blocks a callee's `magic_in` clauses name, at a call: (kind, family, first, last+1), read
+with the callee's frame logical base exactly as `enter` computes it, so that a caller's
+`magic K -> LogicalAncilla[base + lo, base + hi)` and the callee's `magic K -> LogicalAncilla[lo, hi)`
+name the same blocks.  The semantics does not consult the clauses: a call runs the callee's
+body on the state it is given, and the `prefetch-magic` pass is sound when the state given is
+the one the removed leading `magic` statements would have produced. -/
+def magicInBands (env : Env) (g : Gadget) (args : List IdxExpr) :
+    Option (List (MagicKind × String × Nat × Nat)) :=
+  (enter env g args).map fun callee ↦
+    g.gmagicIn.map fun (k, b) ↦
+      (k, callee.logicalFamily, callee.frame.logical + callee.eval b.lo,
+        callee.frame.logical + callee.eval b.hi)
+
+/-- The callee's frame logical base is the caller's plus the `rv_logicalancillabase` actual. -/
+theorem enter_logical (env : Env) (g : Gadget) (args : List IdxExpr) (callee : Env)
+    (h : enter env g args = some callee) :
+    callee.frame.logical = env.frame.logical
+      + (((g.gformals.zip (args.map env.eval)).filterMap scalarOf).lookup
+          "rv_logicalancillabase").getD 0 := by
+  unfold enter at h
+  split at h
+  · cases h; rfl
+  · cases h
 
 /-- Whole programs, with a call-depth budget; exhaustion and missing gadgets are errors. -/
 noncomputable def run (gadgets : List Gadget) : Nat → Env → Prog → Step d

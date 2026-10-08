@@ -20,9 +20,9 @@ def emit (code : CodeBlock) (target : LTarget) (typeName blockName : String)
   let syn := span syndrome parentWidth
   let outcome := span record (.lit (2 * code.d))
   { allocatedData := helper, preparedData := helper, allocatedChecks := checks, target := target
-    merged := ⟨typeName, blockName, helper, checks, outcome, true⟩
+    merged := ⟨typeName, blockName, helper, checks, outcome, true, none⟩
     rounds := .lit code.d
-    extraction := ⟨⟨blockName, .lit 0, .lit 0⟩, syn, target.length, some parent, some target⟩
+    extraction := ⟨⟨blockName, .lit 0, .lit 0⟩, syn, target.length, some parent, some target, none⟩
     parentDecodeRounds := .lit code.d, parentDecodeReg := .cSyn, parentDecodeBand := syn
     outcomeDecodeRounds := .lit code.d, outcomeDecodeReg := .cRec, outcomeDecodeBand := outcome
     split := ⟨blockName, target⟩ }

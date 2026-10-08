@@ -652,7 +652,9 @@ theorem stmtOK_c (env : Env) (i : Stmt) : StmtOK M env (Conv.cStmt i) ↔ StmtOK
   cases i with
   | frame t => simp only [Conv.cStmt, StmtOK, Conv.target_c]
   | condFrame sels t => simp only [Conv.cStmt, StmtOK, Conv.target_c]
-  | mergeOp t m => simp only [Conv.cStmt, StmtOK, Conv.target_c]
+  | mergeOp t m =>
+      cases m <;> simp only [Conv.cStmt, StmtOK, Option.map_none, Option.map_some,
+        Option.bind_none, Option.bind_some, Conv.cMerged, Env.mergedTarget, Conv.target_c]
   | magic kind c d =>
       cases d with
       | none => simp only [Conv.cStmt, Option.map_none, StmtOK]
@@ -660,7 +662,12 @@ theorem stmtOK_c (env : Env) (i : Stmt) : StmtOK M env (Conv.cStmt i) ↔ StmtOK
   | prepState st b => simp only [Conv.cStmt, Conv.cBand, StmtOK, Conv.eval_ce]
   | alloc r b => simp only [Conv.cStmt, StmtOK]
   | prepPlus b => simp only [Conv.cStmt, StmtOK]
-  | extract r x => cases x <;> simp only [Conv.cStmt, Option.map_none, Option.map_some, StmtOK]
+  | extract r x =>
+      cases x with
+      | none => simp only [Conv.cStmt, Option.map_none, StmtOK]
+      | some x =>
+          obtain ⟨eblk, edst, eblocks, eanc, eparents, efan⟩ := x
+          cases efan <;> simp only [Conv.cStmt, Option.map_some, Conv.cExtract, StmtOK]
   | split x => cases x <;> simp only [Conv.cStmt, Option.map_none, Option.map_some, StmtOK]
   | decode r x => simp only [Conv.cStmt, StmtOK]
   | ppmRot r => simp only [Conv.cStmt, StmtOK, Conv.target_c]

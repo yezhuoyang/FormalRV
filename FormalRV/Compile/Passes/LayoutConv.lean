@@ -228,16 +228,16 @@ theorem stmt_c (i : Stmt) : stmt M env (cStmt i) = stmt M env i := by
       | none => rfl
       | some m =>
           simp only [cStmt, Option.map_some, cMerged, cBand, stmt, physAt_ce, logicalOf_c,
-            eval_ce, recAt_ce, target_c]
+            eval_ce, recAt_ce, Env.mergedTarget, target_c]
   | extract r x =>
       cases x with
       | none => rfl
       | some x =>
-          obtain ⟨eblk, edst, eblocks, eanc, eparents⟩ := x
+          obtain ⟨eblk, edst, eblocks, eanc, eparents, efan⟩ := x
           obtain ⟨q, rr, y, seam, src⟩ := s
           cases seam <;> cases eparents <;>
             simp only [cStmt, Option.map_some, Option.map_none, cExtract, cBand, stmt, target_c,
-              eval_ce, synAt_ce]
+              Env.extractParents, eval_ce, synAt_ce]
   | split x =>
       cases x with
       | none => rfl

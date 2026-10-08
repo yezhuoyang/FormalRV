@@ -129,12 +129,21 @@ def saddr (a b : SAddr) : Bool :=
 @[simp] theorem saddr_iff (a b : SAddr) : saddr a b = true ↔ a = b := by
   obtain ⟨_, _, _⟩ := a; obtain ⟨_, _, _⟩ := b; simp [saddr, and_assoc]
 
+def fan (a b : Fan) : Bool :=
+  decide (a.binder = b.binder) && nexpr a.lo b.lo && nexpr a.hi b.hi && nexpr a.mask b.mask &&
+    lfactor a.factor b.factor
+
+@[simp] theorem fan_iff (a b : Fan) : fan a b = true ↔ a = b := by
+  obtain ⟨_, _, _, _, _⟩ := a; obtain ⟨_, _, _, _, _⟩ := b; simp [fan, and_assoc]
+
 def merged (a b : MergedBlock) : Bool :=
   decide (a.mty = b.mty) && decide (a.mname = b.mname) && band a.manc b.manc &&
-    band a.mcheckAnc b.mcheckAnc && band a.mout b.mout && decide (a.mcommuting = b.mcommuting)
+    band a.mcheckAnc b.mcheckAnc && band a.mout b.mout && decide (a.mcommuting = b.mcommuting) &&
+    optB fan a.fan b.fan
 
 @[simp] theorem merged_iff (a b : MergedBlock) : merged a b = true ↔ a = b := by
-  obtain ⟨_, _, _, _, _, _⟩ := a; obtain ⟨_, _, _, _, _, _⟩ := b; simp [merged, and_assoc]
+  obtain ⟨_, _, _, _, _, _, _⟩ := a; obtain ⟨_, _, _, _, _, _, _⟩ := b
+  simp [merged, and_assoc, optB_iff fan_iff]
 
 def splitSite (a b : SplitSite) : Bool := decide (a.sblk = b.sblk) && ltarget a.yields b.yields
 
@@ -143,11 +152,11 @@ def splitSite (a b : SplitSite) : Bool := decide (a.sblk = b.sblk) && ltarget a.
 
 def extractSite (a b : ExtractSite) : Bool :=
   saddr a.eblk b.eblk && band a.edst b.edst && decide (a.eblocks = b.eblocks) &&
-    optB band a.eanc b.eanc && optB ltarget a.eparents b.eparents
+    optB band a.eanc b.eanc && optB ltarget a.eparents b.eparents && optB fan a.efan b.efan
 
 @[simp] theorem extractSite_iff (a b : ExtractSite) : extractSite a b = true ↔ a = b := by
-  obtain ⟨_, _, _, _, _⟩ := a; obtain ⟨_, _, _, _, _⟩ := b
-  simp [extractSite, optB_iff band_iff, optB_iff ltarget_iff, and_assoc]
+  obtain ⟨_, _, _, _, _, _⟩ := a; obtain ⟨_, _, _, _, _, _⟩ := b
+  simp [extractSite, optB_iff band_iff, optB_iff ltarget_iff, optB_iff fan_iff, and_assoc]
 
 def region : Region → Region → Bool
   | .cells s, .cells s' => listB (pairB nexpr nexpr) s s'

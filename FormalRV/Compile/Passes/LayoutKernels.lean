@@ -149,7 +149,8 @@ theorem block_implements (target : LTarget) (m : MergedBlock) (rounds : IdxExpr)
     (hhelper : env.eval m.manc.hi = env.eval m.manc.lo + 1)
     (hrounds : env.eval rounds = R)
     (hsyn : env.eval syndrome.hi - env.eval syndrome.lo =
-      R * ((parentBlocks (env.target target)).flatMap M.checks).length) :
+      R * ((parentBlocks (env.target target)).flatMap M.checks).length)
+    (hfan : m.fan = none := by rfl) :
     ImplementsOn (fun c ↦ c.seam = .idle)
         (runBody M call env (surgeryBlock target m rounds syndrome parent))
         (blockKernel M env target m P R syndrome) ∧
@@ -185,7 +186,7 @@ theorem block_implements (target : LTarget) (m : MergedBlock) (rounds : IdxExpr)
       (runBody M call env (.stmt (.mergeOp target (some m))))
       (Kernel.merge m.mname tgt h (mergeSchedule P (env.recAt m.mout.lo) R)) := by
     intro s hs
-    rw [runBody_stmt, stmt_merge M env target m s P hP R hRpos hout hs,
+    rw [runBody_stmt, stmt_merge M env target m s P hP R hRpos hout hs hfan,
       implements_measureSeq _ _ trivial]
     simp only [Kernel.merge, Kernel.apply, Kernel.andThen, Kernel.relabel, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.map_map, Function.comp_def, id]

@@ -228,7 +228,9 @@ variable (logicalB : List GroundFactor → Bool) (deliverB : Delivery → String
 def stmtB (env : Env) : Stmt → Bool
   | .frame t => logicalB (env.target t)
   | .condFrame _ t => logicalB (env.target t)
-  | .mergeOp t _ => logicalB (env.target t)
+  | .mergeOp t m => logicalB (env.mergedTarget t (m.bind (·.fan)))
+  | .extract _ (some ⟨_, _, _, _, _, some fan⟩) =>
+      (QecSemantics.fanRange env (some fan)).all fun f ↦ logicalB [f]
   | .magic kind _ (some band) => deliverB (.magic kind) (env.logicalFamily,
       env.frame.logical + env.eval band.lo, env.frame.logical + env.eval band.hi)
   | .prepState st band => deliverB (.state st) (env.logicalFamily,
@@ -283,7 +285,11 @@ theorem stmtB_sound (hlog : ∀ t, logicalB t = true → ∃ P, M.logical t = so
   | .request _, _ => trivial
   | .condMerge _ _ _, _ => trivial
   | .mergeBatch _, _ => trivial
-  | .extract _ _, _ => trivial
+  | .extract _ none, _ => trivial
+  | .extract _ (some ⟨_, _, _, _, _, none⟩), _ => trivial
+  | .extract _ (some ⟨_, _, _, _, _, some _⟩), h => by
+      simp only [stmtB, List.all_eq_true] at h
+      exact fun f hf ↦ hlog _ (h f hf)
   | .split _, _ => trivial
   | .release, _ => trivial
   | .decode _ _, _ => trivial

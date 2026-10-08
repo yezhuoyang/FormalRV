@@ -29,10 +29,10 @@ structure Data where
 def Data.protocol (d : Data) : Protocol :=
   { allocatedData := d.helper, preparedData := d.helper, allocatedChecks := d.checks
     target := d.factors
-    merged := ⟨d.typeName, d.blockName, d.helper, d.checks, d.outcome, d.commuting⟩
+    merged := ⟨d.typeName, d.blockName, d.helper, d.checks, d.outcome, d.commuting, none⟩
     rounds := d.rounds
     extraction := ⟨⟨d.blockName, .lit 0, .lit 0⟩, d.syndrome, d.factors.length, d.parent,
-      some d.factors⟩
+      some d.factors, none⟩
     parentDecodeRounds := d.parentRounds, parentDecodeReg := .cSyn, parentDecodeBand := d.syndrome
     outcomeDecodeRounds := d.outcomeRounds, outcomeDecodeReg := .cRec
     outcomeDecodeBand := d.outcome

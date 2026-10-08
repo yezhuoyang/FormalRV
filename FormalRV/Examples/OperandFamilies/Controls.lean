@@ -29,7 +29,7 @@ theorem hidden_loop_refused (lo hi : FormalRV.QEC.Parametric.IdxExpr) :
 theorem hidden_guard_refused (selectors : List CSel) :
     QecOperandFamilies.checkBody "LogicData" (.guard selectors bad) = false := rfl
 
-def unused : Gadget := ⟨"unused", [], bad, Frame70.source.ftotals⟩
+def unused : Gadget := ⟨"unused", [], bad, Frame70.source.ftotals, []⟩
 
 theorem unused_body_refused :
     QecOperandFamilies.checkFile {Frame70.source with gadgets := [unused]} = false := by
