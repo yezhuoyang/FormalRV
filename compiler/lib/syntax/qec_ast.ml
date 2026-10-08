@@ -330,7 +330,15 @@ type surgery_system = { sname : string; smeasures : int; sbridges : int; srows :
    checks it exactly: each check maps to the check of the shifted index, each orbit row to the row of the shifted
    label, as operators. *)
 type code_symmetry = { yname : string; ycode : string; yorder : int; ystride : int }
-type surgery_decl = SPart of surgery_part | SSystem of surgery_system | SSym of code_symmetry
+(* `placement FAMILY:` with rows `region [LO, HI) at block B` (adoption design O6, step 4 revised:
+   plan_2026_10_06_parallel_surgery/PLACEMENT_O6.md; owner decision 2026-10-07). Placement is a renaming of the
+   family's flat qubit indices onto (block, label), chosen by the compiler; the program does not see it. An index
+   p in region i lives at block B_i + (p - LO_i) / u, label (p - LO_i) mod u, with u = the code's orbit labels per
+   block (the 16 x 91 = 1456 of LP24; the fixed labels of a placed block stay unused); every other index is packed
+   densely in the first blocks, at p minus the lengths of the regions below it. Bounds are index expressions in
+   the parameters. *)
+type placement = { plfam : string; plunit : int; plregions : (Gexpr.idx * Gexpr.idx * Gexpr.idx) list }
+type surgery_decl = SPart of surgery_part | SSystem of surgery_system | SSym of code_symmetry | SPlace of placement
 
 (* The index maps of a symmetry of order m and stride c, applied s times: block-cyclic for qubits, checks, new
    checks and the cyclic part of the ancilla / gives / products; by c per step for orbit labels. *)
@@ -347,7 +355,9 @@ let expand_part_row ~m ~c ~a_cyc ~g_cyc (r : part_row) (s : int) : part_row =
       PrNew (neg, Option.map (fun (l, q) -> (l, sym_cyc m q s)) site, List.sort compare (anc ancs))
   | PrDeform (i, k) -> PrDeform (sym_cyc m i s, sym_below a_cyc m k s)
   | PrGives (g, neg, ops, ns, bs) ->
-      PrGives (sym_below g_cyc m g s, neg, lab ops, List.map (fun i -> sym_cyc m i s) ns, List.map (fun i -> sym_cyc m i s) bs)
+      (* the lists of a `gives` row are sets: kept sorted, as the generator prints them *)
+      PrGives (sym_below g_cyc m g s, neg, lab ops, List.sort compare (List.map (fun i -> sym_cyc m i s) ns),
+               List.sort compare (List.map (fun i -> sym_cyc m i s) bs))
   | PrBy (ops, bits) -> PrBy (lab ops, List.sort compare (anc bits))
   | PrInit _ | PrRead _ -> r
 let expand_system_row ~m ~g_cyc (r : system_row) (s : int) : system_row =
