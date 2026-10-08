@@ -35,6 +35,10 @@ open Surgery_algebra
 
 (* the positions of the ones of a bit row over m positions, and a basis of { u : r . u = 0 for every row r } *)
 let ones_of m b = List.filter (fun i -> get b i) (List.init m (fun i -> i))
+(* does the string r anticommute with the one-qubit Pauli l at q: read off r's letter at q *)
+let anti_at (r : ps) (l : Qppm_ast.pkind) q =
+  let x = get r.x q and z = get r.z q in
+  match l with Qppm_ast.X -> z | Qppm_ast.Z -> x | Qppm_ast.Y -> x <> z
 let null_space_of m (rows : Bytes.t list) : Bytes.t list =
   let rows = ref (List.map Bytes.copy rows) and piv = ref [] in
   for c = 0 to m - 1 do
@@ -145,11 +149,31 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
                       refuse "part `%s`: not invariant under `%s`: deformed check %d has no image" pt.pname yn i) deforms;
         Some (List.filter (fun i -> i mod m = 0) (List.init (Array.length na) (fun i -> i))) in
   let new_arr = Array.of_list new_rows in
+  (* Rows with disjoint supports commute, so a new check is compared only with the rows that touch one of its
+     qubits (its data site and its ancilla): an index from each qubit to the rows on it. *)
+  let kept_arr = Array.of_list kept and def_arr = Array.of_list deformed_rows in
+  let on_qubit = Array.make nq [] in
+  let note q r = on_qubit.(q) <- r :: on_qubit.(q) in
+  let kept_base = List.filteri (fun i _ -> not (deformed i)) (List.mapi (fun i o -> (i, o)) code.stabs) in
+  List.iteri (fun j (_, (o : Code.oper)) -> List.iter (fun (q, _) -> note q (`Kept j)) o.sites) kept_base;
+  List.iteri (fun j (i, k) -> List.iter (fun (q, _) -> note q (`Def j)) (List.nth code.stabs i).sites; note (n + k) (`Def j)) deforms;
+  List.iteri (fun j (_, site, anc) ->
+      (match site with Some (_, q) -> note q (`New j) | None -> ());
+      List.iter (fun k -> note (n + k) (`New j)) anc) news;
+  let news_arr = Array.of_list news in
   let check_new i r all_pairs =
-    List.iteri (fun j (s : ps) -> if not (commute r s) then refuse "part `%s`: new check %d anticommutes with kept check %d" pt.pname i j) kept;
-    List.iteri (fun j s -> if not (commute r s) then refuse "part `%s`: new check %d anticommutes with deformed check %d" pt.pname i j) deformed_rows;
-    Array.iteri (fun j s -> if (if all_pairs then i <> j else i < j) && not (commute r s) then
-                    refuse "part `%s`: new checks %d and %d anticommute" pt.pname i j) new_arr in
+    let seen = Hashtbl.create 16 in
+    let qubits = (match news_arr.(i) with (_, Some (_, q), anc) -> q :: List.map (fun k -> n + k) anc
+                                         | (_, None, anc) -> List.map (fun k -> n + k) anc) in
+    List.iter (fun q -> List.iter (fun row ->
+        if not (Hashtbl.mem seen row) then begin
+          Hashtbl.replace seen row ();
+          match row with
+          | `Kept j -> if not (commute r kept_arr.(j)) then refuse "part `%s`: new check %d anticommutes with kept check %d" pt.pname i j
+          | `Def j -> if not (commute r def_arr.(j)) then refuse "part `%s`: new check %d anticommutes with deformed check %d" pt.pname i j
+          | `New j -> if (if all_pairs then i <> j else i < j) && not (commute r new_arr.(j)) then
+                refuse "part `%s`: new checks %d and %d anticommute" pt.pname i j
+        end) on_qubit.(q)) qubits in
   (match reps with
    | None -> Array.iteri (fun i r -> check_new i r false) new_arr
    | Some rs -> List.iter (fun i -> check_new i new_arr.(i) true) rs);
@@ -172,17 +196,6 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
           Some (g, want)
       | _ -> None) pt.prows in
   List.iteri (fun i (g, _) -> List.iteri (fun j (g', _) -> if i < j && g = g' then refuse "part `%s`: gives[%d] twice" pt.pname g) gives) gives;
-  (* A-S4: data-only part of the merged group, with the base checks, spans exactly base checks + products *)
-  let anc_cols = List.concat_map (fun k -> [ n + k; nq + n + k ]) (List.init a (fun k -> k)) in
-  let merged = List.map (row_bits nq) (kept @ deformed_rows @ new_rows) in
-  let data_only = eliminate_on merged anc_cols in
-  let base_bits = List.map (row_bits nq) base in
-  let prod_bits = List.map (fun (_, p) -> row_bits nq p) gives in
-  let r1 = rank (data_only @ base_bits) (2 * nq) and r2 = rank (base_bits @ prod_bits) (2 * nq) in
-  let r12 = rank (data_only @ base_bits @ prod_bits) (2 * nq) in
-  if r1 <> r12 || r2 <> r12 then
-    refuse "part `%s`: not exact: the merged code measures %s than the declared products (ranks %d, %d, %d)"
-      pt.pname (if r1 > r2 then "more" else "less") r1 r2 r12;
   (* A-S5 *)
   let sites = List.sort_uniq compare (List.filter_map (fun (_, s, _) -> Option.map snd s) news) in
   if List.length sites <> pt.psites then refuse "part `%s`: sites=%d, recomputed %d" pt.pname pt.psites (List.length sites);
@@ -190,17 +203,18 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   let cok = a - rank inc a in
   if cok <> pt.pcokernel then refuse "part `%s`: cokernel=%d, recomputed %d" pt.pname pt.pcokernel cok;
   (* A-S6: by rows *)
-  let flipped (r : ps) = (* f_R(q) per new check with a data site *)
+  let flipped (r : ps) = (* f_R(q) per new check with a data site: a one-qubit anticommutation, read off r at q *)
     List.map (fun (_, site, anc) -> match site with
         | None -> (false, anc)
-        | Some (l, q) ->
-            let s = mk nq in add_letter s q (code_pauli l);
-            (not (commute r s), anc)) news in
+        | Some (l, q) -> (anti_at r l q, anc)) news in
   let bys = List.filter_map (function PrBy (ops, bits) -> Some (ops, bits) | _ -> None) pt.prows in
+  let anc_sets = Array.of_list inc in
   List.iter (fun (ops, bits) ->
       let r = product_of_rows nq code ops in
-      List.iteri (fun i (f, anc) ->
-          let z = List.length (List.filter (fun k -> List.mem k bits) anc) land 1 = 1 in
+      let zs = Bytes.make ((a + 7) / 8) '\000' in
+      List.iter (fun k -> if k < a then flip zs k) bits;
+      List.iteri (fun i (f, _) ->
+          let z = popcount_and anc_sets.(i) zs land 1 = 1 in
           if z <> f then refuse "part `%s`: frame row `by` %s is wrong at new check %d" pt.pname
               (String.concat "" (List.map (fun (l, i) -> Printf.sprintf "%s[%d]" (Qppm_ast.pkind_pretty l) i) ops)) i)
         (flipped r)) bys;
@@ -222,6 +236,29 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
       let b = Bytes.make ((2 * k + 7) / 8) '\000' in
       Array.iteri (fun j r -> if not (commute r p) then flip b j) lrows; b) gives in
   let by_f = List.map (fun (ops, _) -> fbits (flipped (product_of_rows nq code ops))) bys in
+  (* A-S4: the data-only part of the merged group, with the base checks, spans exactly the base checks and the
+     products. By the row shapes (a new check is one data letter times X on ancilla, a deformed check is a base
+     check times one Z on ancilla) the data-only part is the kept checks times { L(u) : u in the kernel of the
+     ancilla incidence }, and after A-S2 every L(u) commutes with every base check. So the statement holds on
+     logical classes: the classes of the L(u) (anticommutation with the 2k declared rows) span exactly the
+     products' classes. Same verdict as the rank over 2 (n + a) columns, at the size of the incidence. *)
+  let nl = Array.length lrows in
+  let anc_rows = List.init a (fun k ->
+      let r = Bytes.make ((nnew + 7) / 8) '\000' in
+      List.iteri (fun i (_, _, anc) -> if List.mem k anc then flip r i) news; r) in
+  let qcls = Array.init nnew (fun i ->
+      let c = Bytes.make ((nl + 7) / 8) '\000' in
+      Array.iteri (fun j f -> if get f i then flip c j) f_row; c) in
+  let data_cls = List.map (fun u ->
+      let c = Bytes.make ((nl + 7) / 8) '\000' in
+      List.iter (fun i -> xor_into c qcls.(i)) (ones_of nnew u); c) (null_space_of nnew anc_rows) in
+  let prod_cls = List.map (fun (_, p) ->
+      let c = Bytes.make ((nl + 7) / 8) '\000' in
+      Array.iteri (fun j r -> if not (commute r p) then flip c j) lrows; c) gives in
+  let r1 = rank data_cls nl and r2 = rank prod_cls nl and r12 = rank (data_cls @ prod_cls) nl in
+  if r1 <> r12 || r2 <> r12 then
+    refuse "part `%s`: not exact: the merged code measures %s than the declared products (ranks %d, %d, %d)"
+      pt.pname (if r1 > r2 then "more" else "less") r1 r2 r12;
   let basis = ref [] in
   let reduce v = List.iter (fun (w, c) -> if get v c then xor_into v w) !basis; v in
   let first_one v = let rec go i = if i >= 8 * Bytes.length v then None else if get v i then Some i else go (i + 1) in go 0 in
@@ -252,7 +289,7 @@ let zbits m = Bytes.make ((m + 7) / 8) (Char.chr 0)
 let flips_of (v : part_view) (g : ps) =
   let b = zbits (Array.length v.newsv) in
   Array.iteri (fun i site -> match site with
-      | Some (l, q) -> let t = mk v.nq in add_letter t q (code_pauli l); if not (commute g t) then flip b i
+      | Some (l, q) -> if anti_at g l q then flip b i
       | None -> ()) v.newsv; b
 
 let check_system (parts : (string * part_view) list) (s : surgery_system) =
