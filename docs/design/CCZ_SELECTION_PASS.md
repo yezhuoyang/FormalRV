@@ -370,3 +370,15 @@ lake slot.
   (`progc --check`: 22 line-identical).
 - GE2021 is not switched yet. R1 (`.qppm` → `.qec`) has no `CondNot` case, and the switch rule needs
   formalrv-92's `.qec` merges to be at most today's.
+
+### 8.11 Status (2026-10-08, GE2021 switched)
+
+- GE2021 compiles with S-ACCX (`progc` unit table: `GE2021 = TofAuto`). Its `.qppm` holds 3 `|AutoCCZ>`
+  windows (2000 lines, was 2204). The Lean pins (`ArtifactIsTheCompilation`, `PrintedSpec`, `EndToEnd`,
+  `GadgetRows`) use `compileKW false .auto`, so the window is proved at the `.qppm` level with explicit E and L.
+- R1 support for `when !` (caad2311) was reviewed adversarially by formalrv-92. R1 also emits each routing
+  pair as per-readout complementary pairs (`split_qec_pairs`), the shape the staged `.sysprog` compiler
+  takes. The resulting `.qec` has every instruction count of the previous one (merges 6/104/8, measure 183,
+  prepare 176, magic unchanged). formalrv-92's staged compile on the title machine gives the same
+  runtime (13.618 d) and qubits (15,657,397), with all 62 per-gadget contracts identical. The VM verdict
+  waits on the VM fixes in progress.

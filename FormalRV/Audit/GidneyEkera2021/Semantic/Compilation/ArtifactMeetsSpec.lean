@@ -6,8 +6,8 @@ import FormalRV.Descent.Passes.GroundAdmit
 /-!
 # `GE2021.qppm` meets the `ge2021Ideal` specification
 
-The pass chain's endpoint (`ground_endpoint_synth`) composed with the source's proved row
-(`GERunway.rw_top_semantic`) by specification transport (`endpoint_spec`).
+The pass chain's endpoint with `S-ACCX` (`ground_endpoint_synth_with false .auto`) composed with
+the source's proved row (`GERunway.rw_top_semantic`) by specification transport (`endpoint_spec`).
 
 At every parameter point meeting the row's `requires`, the artifact on disk, read by
 `groundDenote` under a certified synthesis policy, meets the approximate contract
@@ -91,10 +91,11 @@ theorem artifact_meets_spec
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .auto] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled geSourceGadgets L :=
-    libCompiled_raw geSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hlib : LibCompiledW false .auto geSourceGadgets L :=
+    libCompiledW_raw false .auto geSourceGadgets L hL
+      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hadm' : ∀ R, dict geSourceProgram = some R →
       AdmitL (AdmitCall geSourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0
         R := by
@@ -102,8 +103,8 @@ theorem artifact_meets_spec
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b geSourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth geSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
-    ma env geSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
+  have hE := ground_endpoint_synth_with false .auto geSourceGadgets policy eps L aenv (v "dim") D
+    Bmax Rmax ab mb ma env geSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
   have hsrc : ∀ Cs : BaseCom (v "dim"), GAt geSourceGadgets aenv (v "dim") env 0 geSourceProgram Cs →
       SemanticAt GEFullStatePilot.newTop GEFullStatePilot.newDefs (F + 6) c (v "dim") Cs := by

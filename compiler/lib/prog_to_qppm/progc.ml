@@ -918,7 +918,9 @@ let uses_ccz (_nm : string) : bool = false
     (Lean `CczLeaf.PinTest`); `TofOff` for every other unit.  `TofAuto` (S-ACCX, |AutoCCZ>)
     is on for no unit; switching GE2021 needs its owner. *)
 let uses_tof (nm : string) : Pass_select.tof_form =
-  if nm = "CainXu2026" then Pass_select.TofPlain else Pass_select.TofOff
+  if nm = "CainXu2026" then Pass_select.TofPlain
+  else if nm = "GE2021" then Pass_select.TofAuto
+  else Pass_select.TofOff
 
 (** `progc --ccz`: compile every named unit with S-CCZ, whatever the table says. *)
 let force_ccz = ref false

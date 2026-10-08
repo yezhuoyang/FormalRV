@@ -27,8 +27,8 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.GidneyEkera2021.Compilation
 
 /-- ★★ **The GE2021 library's facts.** -/
-theorem ge_facts : LibFacts geSourceGadgets geArtifact.gadgets xGE_srcDefs geCnt countS countA
-    quietGadgets geRows :=
+theorem ge_facts : LibFactsBy (compileKW false .auto) geSourceGadgets geArtifact.gadgets
+    xGE_srcDefs geCnt countS countA quietGadgets geRows :=
   ⟨f_tableL, f_tableT, f_quiet, f_fresh, f_cnt, f_body, f_checks, f_params, f_counts, f_zero⟩
 
 #verify_clean ge_transport

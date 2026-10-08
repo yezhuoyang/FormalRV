@@ -45,7 +45,7 @@ names `pL`, `pT`, `pI`, `N_L`, `N_T`, `N_I` are bound as the noise specification
 
 There is no trace-preservation hypothesis and no per-point check: the machine's run preserves
 trace because the artifact passes the located checker `groundOKB` at every admitted, fitted point
-(`artifact_checked`, from `groundOKB_of_admitted`).
+(`artifact_checked`, from `groundOKB_of_admitted_with false .auto`).
 
 The proof composes:
 * `artifact_meets_spec_e2e`: the approximate contract of the source row for the ideal program;
@@ -264,13 +264,15 @@ theorem artifact_checked
       (Admission.main_admitted (v "ctrl" + 1) D aenv v T tb env hargs Rq rfl hdata R hR)
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .auto] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled geSourceGadgets L :=
-    libCompiled_raw geSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hlib : LibCompiledW false .auto geSourceGadgets L :=
+    libCompiledW_raw false .auto geSourceGadgets L hL
+      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
-  have h := groundOKB_of_admitted geSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
+  have h := groundOKB_of_admitted_with false .auto geSourceGadgets L aenv (v "dim") D Bmax Rmax
+    ab mb ma env
     geSourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h

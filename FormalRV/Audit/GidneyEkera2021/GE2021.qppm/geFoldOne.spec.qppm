@@ -5,5 +5,5 @@ spec geFoldOne:
   assumes   {{ Σ z < 2^dim . α(z) * |setReg(setReg(z, zPos, 1, 0), addBase, cm + 2, 0)⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |setReg(setReg(setReg(setReg(z, zPos, 1, 0), addBase, cm + 2, 0), accBase, cm, (getReg(z, accBase, cm) + getReg(z, rBase, cm))%2^cm), zPos, 1, (getReg(z, accBase, cm) + getReg(z, rBase, cm)) >> cm)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_geFoldOne(cm, rBase, accBase, zPos, addBase) + pT * NT_geFoldOne(cm, rBase, accBase, zPos, addBase) + pI * N_I)
   outcomes  none
-  resource   { meas: 212·cm+236, frame: 216·cm+248, magicT: 28·cm+28, synthEps: 0 }
+  resource   { meas: 164·cm+188, frame: 186·cm+218, magicT: 16·cm+16, synthEps: 0 }
 

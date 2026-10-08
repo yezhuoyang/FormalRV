@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactMeetsSpec
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.Admission.Top
 import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 /-!
 # `GE2021.qppm` meets `ge2021Ideal`, end to end
@@ -8,7 +9,8 @@ import FormalRV.Descent.Passes.CliffordTEndpoint
 `artifact_meets_spec_e2e` composes:
 
 * the pins: the artifact is the pass chain's compilation of the source (`ArtifactIsTheCompilation`);
-* the pass chain's endpoint under the certified Clifford+T policy (`ground_endpoint_ct`);
+* the pass chain's endpoint under the certified Clifford+T policy, with `S-ACCX`
+  (`ground_endpoint_ct_with false .auto`);
 * admission at every parameter point, from the gadget contracts (`Admission.libK`,
   `Admission.main_admitted`), in place of the per-point computation `admitLB`;
 * the proved source row with runways (`GERunway.rw_top_semantic`), by specification transport.
@@ -81,11 +83,13 @@ theorem artifact_meets_spec_e2e
   -- the pins and the endpoint
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .auto] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled geSourceGadgets L :=
-    libCompiled_raw geSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hE := ground_endpoint_ct geSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
+  have hlib : LibCompiledW false .auto geSourceGadgets L :=
+    libCompiledW_raw false .auto geSourceGadgets L hL
+      (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hE := CliffordT.ground_endpoint_ct_with false .auto geSourceGadgets L aenv (v "dim") D
+    Bmax Rmax ab mb ma env
     geSourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA hR
     hM _ hadm
   -- the source row

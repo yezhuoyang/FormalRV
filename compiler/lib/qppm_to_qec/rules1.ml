@@ -1925,6 +1925,46 @@ let qec_gadgets_so_far (c : ctx) (lg : lenv) : Qec_ast.gadget list =
     ; gbody = l.lbody
     ; gtotals = { t_qubits = Lit 1; t_bits = Lit 0; t_anc = Lit 0 }; grequires = []; gmagic_in = [] }) lg
 
+(* S-ACCX routing pairs in the emitted `.qec`: `when s { readouts; frames }` followed by
+   `when ¬s { readouts of the same ports; frames }` becomes per-readout complementary pairs, then each
+   positive frame under `when s`, then each negative frame under `when ¬s` (the `.qec` passes
+   expand negated frames themselves).  Each branch keeps its own order and the branches are exclusive, so
+   the channel is the same; it is the shape R1's own |AutoCCZ> lowering emits and the staged
+   `.sysprog` complementary-readout rule takes.  A program with no such pair is returned unchanged. *)
+let split_qec_pairs (p : prog) : prog =
+  let rec flat = function Seq (a, b) -> flat a @ flat b | Skip -> [] | x -> [ x ] in
+  let rec reads acc = function
+    | Stmt (MeasLogical (f, bd)) :: Stmt (Decode (r, Some (rg, bd'))) :: rest when bd = bd' ->
+        reads ((f, [ Stmt (MeasLogical (f, bd)); Stmt (Decode (r, Some (rg, bd'))) ]) :: acc) rest
+    | rest -> (List.rev acc, rest) in
+  let frame = function Stmt (CondFrame _) -> true | _ -> false in
+  let same_port (a : lfactor) (b : lfactor) = { a with lkind = b.lkind } = b in
+  let split s s' b1 b2 =
+    let r1, f1 = reads [] (flat b1) and r2, f2 = reads [] (flat b2) in
+    if r1 <> [] && List.length r1 = List.length r2
+       && (List.length r1 > 1 || f1 <> [] || f2 <> [])
+       && List.for_all2 (fun (a, _) (b, _) -> same_port a b) r1 r2
+       && List.for_all frame f1 && List.for_all frame f2
+    then Some (List.concat (List.map2 (fun (_, x) (_, y) ->
+                 [ Guard ([ s ], seq_all x); Guard ([ s' ], seq_all y) ]) r1 r2)
+               @ List.map (fun f -> Guard ([ s ], f)) f1
+               @ List.map (fun f -> Guard ([ s' ], f)) f2)
+    else None in
+  let changed = ref false in
+  let rec go = function
+    | (Guard ([ s ], b1) as g1) :: (Guard ([ s' ], b2) as g2) :: rest when s' = negate s ->
+        (match split s s' b1 b2 with
+         | Some items -> changed := true; items @ go rest
+         | None -> descend g1 :: go (g2 :: rest))
+    | x :: rest -> descend x :: go rest
+    | [] -> []
+  and descend = function
+    | Guard (sl, b) -> Guard (sl, seq_all (go (flat b)))
+    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, seq_all (go (flat b)))
+    | x -> x in
+  let q = seq_all (go (flat p)) in
+  if !changed then q else p
+
 let rec lower_in ?capture (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) :
     prog * drops * int =
   match capture with
@@ -2579,7 +2619,7 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
         a @ [ { lname = g.gname
               ; lsummary = (let r = resource_cursors gc in
                   Call_summary.create (Call_summary.with_source signature (fold r.source <> Lit 0)) r)
-              ; lbody = p
+              ; lbody = split_qec_pairs p
               ; ldrops = dr
               ; lcmap = compact_record_exports gc.c_exports
               ; lamap = compact_port_exports gc.anc_env
@@ -2740,7 +2780,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
     | Some b -> (
         let capture = Option.map (fun emit -> emit None) plans in
         match lower_in ?capture c declared lg 0 b with
-        | p, d, _ -> (p, d)
+        | p, d, _ -> (split_qec_pairs p, d)
         | exception Refuse1 e -> refuse "program body: %s" e
         | exception Gexpr.Refused e -> refuse "program body: %s" e)
   in
