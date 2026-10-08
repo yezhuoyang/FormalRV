@@ -150,7 +150,11 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listi
    | _ -> ());
   (* C6, dependences between the trips of a loop (F32): from the listing alone *)
   let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
-  List.iter (fun (g : Sys_ast.gadget) -> Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody) file.Sys_ast.gadgets;
+  List.iter (fun (g : Sys_ast.gadget) ->
+    let t0 = Unix.gettimeofday () in
+    Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody;
+    let dt = Unix.gettimeofday () -. t0 in
+    if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C6 trips %-22s %8.2f s\n%!" g.Sys_ast.gname dt) file.Sys_ast.gadgets;
   Sysc_keep.c6_trips ~dur tr "program" file.Sys_ast.body;
   (match List.rev tr.Sysc_keep.trip_open with
    | x :: rest when not report_only ->
@@ -171,7 +175,10 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listi
     @ List.filteri (fun k _ -> k < 12) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Sysc_keep.span_open)) in
   (* the round helpers' names are read with the file's codes (a replayed dump has not run P2) *)
   Sysc_expand.file_codes := (if Qec_families.is_multi i.lqec then i.lqec.Qec_ast.codes else []);
-  let l = try Sysc_listing.templates ~local_rounds:i.llocal_rounds ~machine:i.lmachine ~code:i.lcode file
+  let tm name f = let t0 = Unix.gettimeofday () in let r = f () in
+    let dt = Unix.gettimeofday () -. t0 in
+    if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   %-30s %8.2f s\n%!" name dt; r in
+  let l = try tm "L1 templates" @@ fun () -> Sysc_listing.templates ~local_rounds:i.llocal_rounds ~machine:i.lmachine ~code:i.lcode file
     with Sysc_listing.Refusal m -> refuse "L1 (listing templates) refused: %s" m in
   (* `local-rounds` only (off, the listing checkers are the old ones): L1r, a completed route
      before every two-qubit gate outside the compiler helpers, and L2b, every call of a
@@ -192,7 +199,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listi
      | (_, m) :: rest -> refuse "L2 (round blocks) refused: %s%s" m
                            (if rest = [] then "" else Printf.sprintf " (and calls of %d more round helpers)" (List.length rest)));
     Some b in
-  let d = try Sysc_listing.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
+  let d = try tm "L2 demand" @@ fun () -> Sysc_listing.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
     with Sysc_listing.Refusal m -> refuse "L2 (listing demand) refused: %s" m in
   let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
   (match d.Sysc_listing.unproved with
@@ -223,7 +230,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listi
                          (the listing's own gadgets)" d.Sysc_listing.cadence ])
   @ List.map (fun x -> "L2 more: " ^ line x) d.Sysc_listing.more
   @ List.map (fun u -> "L2 unchecked: " ^ u) d.Sysc_listing.unchecked
-  @ (let r = try Sysc_listing.records ~machine:i.lmachine file
+  @ (let r = try tm "L3 records" @@ fun () -> Sysc_listing.records ~machine:i.lmachine file
        with Sysc_listing.Refusal m -> refuse "L3 (record discipline) refused: %s" m in
      let some tag l = List.filteri (fun k _ -> k < (if Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" then 400 else 6)) (List.map (fun x -> "L3 " ^ tag ^ ": " ^ x) (List.rev l)) in
      let fail what l = match List.rev l with
