@@ -87,7 +87,8 @@ theorem expandBody (handlers : String → Flags) (calls : SourceExecution.CallEx
       exact ih _
   | call name args placement => exact bounded ctx name args placement
   | gate _ | rot _ | meas _ _ | measP _ _ | frameP _ | frameC _ | prepMagic _ _
-  | ppmRot _ _ _ _ _ _ _ _ | parityC _ _ _ _ _ => exact covers_refl _
+  | ppmRot _ _ _ _ _ _ _ _ | parityC _ _ _ _ _ | prepAutoCcz _ | condNot _ _ =>
+      exact covers_refl _
 
 theorem expanded (table : EffectInference.Table)
     (checked : EffectInference.check gadgets table = true)

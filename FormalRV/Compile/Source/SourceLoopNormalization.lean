@@ -22,18 +22,21 @@ def shape : QParamPPMAST → Shape
   | .frameC _ => .leaf 6 | .call _ _ _ => .leaf 7 | .prepMagic _ _ => .leaf 8
   | .ppmRot _ _ _ _ _ _ _ _ => .leaf 9
   | .parityC _ _ _ _ _ => .leaf 10
+  | .prepAutoCcz _ => .leaf 11
   | .app a b => .two 0 (shape a) (shape b)
   | .ite _ a b => .two 1 (shape a) (shape b)
   | .cond _ b => .one 0 (shape b) | .embed _ b => .one 1 (shape b)
   | .forRange _ _ _ b => .one 2 (shape b)
   | .forRangeH _ _ _ b => .one 3 (shape b)
   | .forRangeDown _ _ b => .one 4 (shape b)
+  | .condNot _ b => .one 5 (shape b)
 
 /-- Retain all local fields except the loop name; children have their own checks. -/
 def head : QParamPPMAST → QParamPPMAST
   | .app _ _ => .app .nop .nop
   | .ite p _ _ => .ite p .nop .nop
   | .cond c _ => .cond c .nop | .embed e _ => .embed e .nop
+  | .condNot c _ => .condNot c .nop
   | .forRange _ lo hi _ => .forRange "" lo hi .nop
   | .forRangeH _ lo hi _ => .forRangeH "" lo hi .nop
   | .forRangeDown _ hi _ => .forRangeDown "" hi .nop
@@ -52,7 +55,7 @@ def nodes (aliases : Aliases) (source target : QParamPPMAST) : List Node :=
   ⟨aliases, source, target⟩ :: (match source, target with
   | .app a b, .app x y | .ite _ a b, .ite _ x y =>
       nodes aliases a x ++ nodes aliases b y
-  | .cond _ b, .cond _ q | .embed _ b, .embed _ q => nodes aliases b q
+  | .cond _ b, .cond _ q | .condNot _ b, .condNot _ q | .embed _ b, .embed _ q => nodes aliases b q
   | .forRange v _ _ b, .forRange w _ _ q
   | .forRangeH v _ _ b, .forRangeH w _ _ q
   | .forRangeDown v _ b, .forRangeDown w _ q => nodes (under aliases v w) b q
@@ -62,7 +65,7 @@ termination_by structural source
 def sourceNodes (source : QParamPPMAST) : List QParamPPMAST :=
   source :: (match source with
   | .app a b | .ite _ a b => sourceNodes a ++ sourceNodes b
-  | .cond _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b
+  | .cond _ b | .condNot _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b
   | .forRangeDown _ _ b => sourceNodes b
   | _ => [])
 

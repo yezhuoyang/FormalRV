@@ -126,6 +126,8 @@ def renderBody : Nat → QParamPPMAST → List String
   --   it is not one of the program's qubits, and an `anc` site is the one a call's `@ shift` does
   --   not move.  There is no `prepare ... -> q[..]` form.
   | i, .prepMagic sp d => [ind i ++ "prepare " ++ sp.pretty ++ " -> anc[" ++ d.pretty ++ "]"]
+  -- ★ THE NINE-SITE `|AutoCCZ⟩`, named by its base site (the OCaml printer's spelling).
+  | i, .prepAutoCcz d  => [ind i ++ "prepare |AutoCCZ> -> anc[" ++ d.pretty ++ "]"]
   -- ★ THE PARAMETRIC ROTATION CARRIES ITS COST ON ITS OWN LINE.  A reader can price it without
   --   knowing a synthesis algorithm, and a checker can hold the program to what it wrote.
   -- ★ THE SITES ARE NAMED, NOT COUNTED: `anc[lo,hi)` and `c[lo,hi)`, the same half-open form
@@ -145,6 +147,9 @@ def renderBody : Nat → QParamPPMAST → List String
   | i, .app a b        => renderBody i a ++ renderBody i b
   | i, .cond c b       =>
       (ind i ++ "when " ++ c.pretty ++ ":") :: renderBody (i + 2) b
+  -- ★ THE NEGATED GUARD, `when !m[k]:` (the OCaml printer's spelling).
+  | i, .condNot c b    =>
+      (ind i ++ "when !" ++ c.pretty ++ ":") :: renderBody (i + 2) b
   | i, .embed off b    =>
       (ind i ++ "@ shift(" ++ off.pretty ++ "):") :: renderBody (i + 2) b
   | i, .forRange v lo hi b =>

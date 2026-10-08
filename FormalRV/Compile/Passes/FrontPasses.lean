@@ -77,6 +77,8 @@ theorem reservedFree_desugar : ∀ p : QParamPPMAST, reservedFree p = true →
   | .prepMagic _ _, h => h
   | .ppmRot _ _ _ _ _ _ _ _, h => h
   | .parityC _ _ _ _ _, h => h
+  | .prepAutoCcz _, h => h
+  | .condNot _ _, h => h
 
 /-- A gadget through L3 and L4: its body desugared, then selected at base `rv_database`. -/
 def frontGadget₀ (fam : String) (k : Nat) (g : PPMGadget) : Option VGadget :=

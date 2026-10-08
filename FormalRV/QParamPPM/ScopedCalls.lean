@@ -80,6 +80,17 @@ def inlineAt (genv : PPMGadgetEnv) : Nat → GExpr → AMap → QParamPPMAST →
                 (addIndex a (.lit 1), addIndex base (.lit 1)) :: (a, base) :: am)
           else
           pure (.prepMagic sp base, addIndex base (.lit 1), (a, base) :: am)
+      | .prepAutoCcz a =>
+          -- nine sites: the source's `a, …, a+8` bind to `base, …, base+8`
+          pure (.prepAutoCcz base, addIndex base (.lit 9),
+            (addIndex a (.lit 8), addIndex base (.lit 8)) ::
+              (addIndex a (.lit 7), addIndex base (.lit 7)) ::
+              (addIndex a (.lit 6), addIndex base (.lit 6)) ::
+              (addIndex a (.lit 5), addIndex base (.lit 5)) ::
+              (addIndex a (.lit 4), addIndex base (.lit 4)) ::
+              (addIndex a (.lit 3), addIndex base (.lit 3)) ::
+              (addIndex a (.lit 2), addIndex base (.lit 2)) ::
+              (addIndex a (.lit 1), addIndex base (.lit 1)) :: (a, base) :: am)
       | .app a b =>
           let (a', next, am') ← inlineAt genv fuel base am a
           let (b', last, am'') ← inlineAt genv fuel next am' b
@@ -88,6 +99,9 @@ def inlineAt (genv : PPMGadgetEnv) : Nat → GExpr → AMap → QParamPPMAST →
           let (b', next, _) ← inlineAt genv fuel base am b
           -- A conditional preparation has no unconditional return binding.
           pure (.cond c b', next, [])
+      | .condNot c b =>
+          let (b', next, _) ← inlineAt genv fuel base am b
+          pure (.condNot c b', next, [])
       | .embed off b =>
           let (b', next, am') ← inlineAt genv fuel base am
             (b.substEWithAvoid (off.freeVars []) [])

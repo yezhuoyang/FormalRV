@@ -187,8 +187,10 @@ def renderLin (k : CountKind) : QParamPPMAST → Except String Lin
   | .measP P d => pure (k.leaf (.measP P d), [])
   | .frameP P => pure (k.leaf (.frameP P), [])
   | .prepMagic sp a => pure (k.leaf (.prepMagic sp a), [])
+  | .prepAutoCcz a => pure (k.leaf (.prepAutoCcz a), [])
   | .app a b => return (← renderLin k a).add (← renderLin k b)
   | .cond _ b => renderLin k b
+  | .condNot _ b => renderLin k b
   | .embed _ b => renderLin k b
   | .ite p a b => do
       let x ← renderLin k a
@@ -234,7 +236,7 @@ def predOK (S A : List String) : GPred → Bool
 bound. -/
 def pOK (S A : List String) : QParamPPMAST → Bool
   | .app a b => pOK S A a && pOK S A b
-  | .cond _ b | .embed _ b => pOK S A b
+  | .cond _ b | .condNot _ b | .embed _ b => pOK S A b
   | .ite p a b => predOK S A p && pOK S A a && pOK S A b
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       !S.contains v && gOK S A lo && gOK S A hi && gFree v lo && pOK S A b
@@ -579,6 +581,11 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
       simp only [renderLin, pure, Except.pure, Except.ok.injEq] at hl; subst hl
       cases k <;> cases sp <;> simp [Lin.val, CountKind.gcount, CountKind.leaf, reqCountL,
         reqCountT, countL, countT]
+    | prepAutoCcz a =>
+      simp only [inst, Option.some.injEq] at hG; subst hG
+      simp only [renderLin, pure, Except.pure, Except.ok.injEq] at hl; subst hl
+      cases k <;> simp [Lin.val, CountKind.gcount, CountKind.leaf, reqCountL, reqCountT,
+        countL, countT]
     | app a b =>
       simp only [inst, Option.bind_eq_bind, Option.pure_def] at hG
       obtain ⟨x, hx, hG⟩ := Option.bind_eq_some_iff.mp hG
@@ -607,6 +614,18 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
       simp only [pOK] at hp
       have h1 := ih env b x hx l hl hp c hc hw F (by omega)
       have e : k.gcount ae w (.cond (litC env ae cs) (QParamPPMAST.seqAll x)) =
+          (x.map (k.gcount ae w)).sum := by
+        rw [← gcount_seqAll]; cases k <;> rfl
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, e]
+      exact h1
+    | condNot cs b =>
+      simp only [inst, Option.bind_eq_bind, Option.pure_def] at hG
+      obtain ⟨x, hx, hG⟩ := Option.bind_eq_some_iff.mp hG
+      cases hG
+      simp only [renderLin] at hl
+      simp only [pOK] at hp
+      have h1 := ih env b x hx l hl hp c hc hw F (by omega)
+      have e : k.gcount ae w (.condNot (litC env ae cs) (QParamPPMAST.seqAll x)) =
           (x.map (k.gcount ae w)).sum := by
         rw [← gcount_seqAll]; cases k <;> rfl
       simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, e]

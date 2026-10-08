@@ -318,6 +318,24 @@ inductive QParamPPMAST where
   resource and noise counts are zero, and `.cond dst body` after it is an ordinary guard.  `v` is
   bound in `src` and `cond` only; `dst` is outside it.  This is what `Circ.cifPar` compiles to. -/
   | parityC (v : String) (n : GExpr) (src : CSite) (cond : GPred) (dst : CSite)
+  /-- ★★ **AN AUTO-CORRECTED `|CCZ⟩` STATE** — `prepare |AutoCCZ> -> anc[a]`
+  (`docs/design/CCZ_SELECTION_PASS.md` §8.3; Gidney & Fowler 2019).  ⚠ APPENDED AT THE END.
+
+  It claims NINE resource sites `a, …, a+8`: `a, a+1, a+2` hold the `|CCZ⟩` state `x, y, z`, and
+  the pairs `(a+3, a+4)`, `(a+5, a+6)`, `(a+7, a+8)` are the routing pairs of the three possible
+  `CZ` fix-ups, each prepared as `CZ|++⟩` and CNOT-linked from two state qubits.  It is ONE
+  distilled resource (one magic state in every counter, like `|CCZ⟩`), not seven `T`.
+
+  ⚠ A CONSTRUCTOR, NOT A `MagicSpecies`: several consumers test `sp = .cczState` to decide a site
+  count, and a new species would fall through those tests with the wrong count.  A constructor
+  makes every match handle it. -/
+  | prepAutoCcz (a : GExpr)
+  /-- ★★ **THE NEGATED GUARD** — `when !c:` (`CCZ_SELECTION_PASS.md` §8.3).  ⚠ APPENDED AT THE END.
+
+  Everything in `body`, gated on the record `c` being `0`.  Ground meaning with existing `Circ`
+  steps only: `X w; cif w body; X w` on the record wire `w`.  Side condition (checked by the
+  located admission, not here): `body` neither reads nor writes `c`. -/
+  | condNot (c : CSite) (body : QParamPPMAST)
   deriving Repr, DecidableEq
 
 /-- Every scalar name, including nested binders, which an alpha-renaming must avoid. -/
@@ -346,6 +364,8 @@ def QParamPPMAST.scalarNames : QParamPPMAST → List String
         [e, m, al, ah, cl, ch].flatMap (fun x ↦ x.freeVars [])
   | .parityC v n s q d =>
       v :: (n.freeVars [] ++ s.idx.freeVars [] ++ q.freeVars [] ++ d.idx.freeVars [])
+  | .prepAutoCcz a => a.freeVars []
+  | .condNot c b => c.idx.freeVars [] ++ b.scalarNames
 
 /-- An identifier strictly longer than every forbidden name. -/
 def QParamPPMAST.freshScalar (avoid : List String) : String :=
@@ -417,6 +437,9 @@ def QParamPPMAST.substEWithAvoid (avoid : List String) (σ : List (String × GEx
   | .parityC v n s q d =>
       let (v', σ') := QParamPPMAST.underBinder σ v (.ite q (.cond s .nop) .nop) avoid
       .parityC v' (n.subst σ) (s.subst σ') (q.subst σ') (d.subst σ)
+  -- ★ the nine-site preparation substitutes its base exactly as `prepMagic` does
+  | .prepAutoCcz a  => .prepAutoCcz (a.subst σ)
+  | .condNot c b    => .condNot (c.subst σ) (QParamPPMAST.substEWithAvoid avoid σ b)
 
 /-- **SUBSTITUTE A GADGET'S PARAMETERS.**  ⚠ Phase L0: inlining a `call` means replacing the
 callee's parameter names by the caller's argument expressions, everywhere an index appears. -/

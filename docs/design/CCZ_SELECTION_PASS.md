@@ -201,3 +201,147 @@ regenerated with the option.
   the `CczAlgebra` operator forms is new.
 - Scoper keys are syntactic: `a+1` must match after instantiation. This is fine at ground level and
   untested for the symbolic scoper.
+
+## 8. `S-ACCX`: the Toffoli through one `|AutoCCZ>` state (design, 2026-10-07)
+
+GE2021's adder uses the auto-corrected CCZ state of Gidney & Fowler 2019 (arXiv:1905.08916;
+GE2021 main.tex 773–775). Today only the unverified `.qppm` → `.qec` rule R1 builds it
+(`Rules1.lower_autoccz`), and GE2021's `.qppm` still spends seven `|T>` states per Toffoli. The
+owner approved two language additions for it: `prepare |AutoCCZ> -> anc[s]` and the negated guard
+`when !m[k]:`.
+
+**Goal.** GE2021's Toffoli becomes one proved template at the `.qppm` layer. The downstream `.qec`
+is unchanged in counts: a private OCaml measurement gave 115 merges, 8 `|AutoCCZ>`, 16 `|Y+>` and
+183 readouts, the same as today.
+
+### 8.1 The template
+
+The window is the S-CCX window: `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`, four positive
+quarters. The template `accxTel(a, b, t)` uses 9 sites and 18 records. In time order:
+
+1. `prepare |AutoCCZ> -> anc[s]`. Sites `s, s+1, s+2` are the CCZ state `x, y, z`. Each possible
+   fix-up has a routing pair: `(s+3, s+4)` for `(b,t)`, `(s+5, s+6)` for `(a,t)`, `(s+7, s+8)` for
+   `(a,b)`. Each pair is prepared as `CZ|++>`, then CNOT-linked from its two state qubits (state
+   qubit = control).
+2. The surgeries `M(Z_a Z_x) -> m0`, `M(Z_b Z_y) -> m1` and `M(X_t Z_z) -> m2`; then `x, y, z`
+   are read in `X` (`m3 m4 m5`).
+3. The frames `Z_a^m3`, `Z_b^m4`, `X_t^m5`.
+4. For each pair `(u, v)` with choice record `c` (`m0` for `(b,t)`, `m1` for `(a,t)`, `m2` for
+   `(a,b)`):
+   - `when c:` read both sites in `Z` (`z1`, `z2`), with frames `u^(z2 + p_v)` and `v^(z1 + p_u)`;
+   - `when !c:` read both sites in `X` (`x1`, `x2`), with frames `u^x1` and `v^x2`.
+
+   Here `p_u` is `u`'s own surgery record.
+5. The doubly guarded frames, as in `ccxTel`.
+
+The fix-ups are measurement bases chosen after the decode; no Clifford touches the data. The OCaml
+template exists privately (`compiler/_scratch/autoccz-20261006/c`, `Ppmc.auto_ccx`).
+
+### 8.2 Why it is `CCX`: the proof route
+
+The template is the S-ACCZ template (target coupled through `Z_z`) conjugated by `H_t`, so the
+target step reuses the S-CCX layer (`HConj`, `HRel`) unchanged. The ideal side is `ccx_ideal`
+unchanged, because the window is the same. Only the channel of the template is new.
+
+- **Pair lemma.** A linked pair on state qubits `(y, z)` is `Σ (-1)^((p⊕y)(q⊕z)) |p q>/2`.
+  - Reading it in `Z` with outcomes `(z1, z2)` multiplies the state by the phase
+    `(-1)^(yz) (-1)^(z1·z) (-1)^(y·z2)`: a `CZ(y, z)` plus two `Z` frames.
+  - Reading it in `X` with outcomes `(x1, x2)` gives `(-1)^(y·x1) (-1)^(z·x2)`: frames only.
+
+  One branch of the pair reading is therefore a diagonal phase on the CCZ state's qubits, times a
+  junk state on the pair sites.
+- **Commuting the readings.** The pair readings act on wires disjoint from the `X` readouts of
+  `x, y, z`. Per outcome branch, all the steps are projectors on disjoint wires, so they commute.
+  The proof moves the pair readings before the `X` readouts.
+- **Phase-state teleport.** `CczAlgebra.ccz_teleport` is proved for `|CCZ>`; its proof only uses
+  the diagonal phase `cczPhase`. Generalise it to any phase state `Σ φ(p,q,r) |pqr>/√8`: the
+  surgeries and readouts send it to `diag3 (φ(p⊕m0, q⊕m1, r⊕m2))` on the data. The S-CCZ statement
+  becomes the corollary at `φ = cczPhase`.
+- **Auto shift.** The analogue of `fixups_shift`, a pure Boolean identity on `diag3`. The pairs'
+  phases, shifted by the surgery records, together with the frames, give `CCZ` up to a global sign:
+  `CZ(y⊕m1, z⊕m2) = CZ(b,t) Z_b^(m2) Z_t^(m1)`, which is where the `p_u`, `p_v` frames come from.
+- **Capsule.** On clean sites and records, the template is `CCX` on the data, followed by a junk
+  map on its sites and records. The junk is invisible to data observables (the
+  `ccx_channel`/`invis_ccxJunk` pattern). The pair junk is a product of normalised single-qubit
+  states, so the weight count matches the CCZ one.
+
+New Lean modules, estimated 1,000–1,800 lines:
+
+- in `QParamPPM/CczTeleport/`: `AutoPrep` (the 9-site preparation circuit is `|CCZ>` with linked
+  pairs), `AutoPair`, `AutoTeleport` (phase-state teleport and auto shift), `AutoCapsule`
+  (`accx_channel`), `AutoFacts`;
+- in `Descent/Passes/CczLeaf/`: `AccxText`, `AccxAlloc`, `AccxChannel`, `AccxSound`
+  (`rotsSound_accx`), plus a branch in `Mixed` and in `LocW`.
+
+### 8.3 Language: two new `QParamPPMAST` constructors
+
+- `prepAutoCcz (a : GExpr)`, printed `prepare |AutoCCZ> -> anc[a]`.
+  - Ground meaning: the 9-site preparation circuit (three resets for the CCZ state as today, six for
+    the pairs).
+  - Claims 9 sites; the scoper binds `a … a+8`.
+  - It is a constructor, not a new `MagicSpecies`. Several places test `sp = .cczState` to decide
+    the site count, and a new species would silently fall through those tests with the wrong count.
+    A constructor makes every match handle it.
+- `condNot (c : CSite) (body)`, printed `when !c:`.
+  - Ground meaning, with existing `Circ` steps only: `X w; cif w body; X w` on the record wire `w`.
+  - Side condition: `body` neither writes nor reads `c`. The located admission checks it
+    syntactically. `S-ACCX`'s branch bodies satisfy it.
+  - The rejected alternative was positive guards plus an extra `X` readout, which reads a patch
+    already destroyed downstream.
+- **Cost.** About 91 files name `QParamPPMAST` constructors in their matches or inductions: 15 in
+  `Descent/Passes`, about 40 in `Compile`, 1 in `Audit`. Each exhaustive match or listed induction
+  gets two arms. The Lean surface parser (`FromQppm`) reads both forms. One full rebuild.
+
+### 8.4 Pass option
+
+`S-CCX` and `S-ACCX` match the same window and are alternatives. Replace the flag `ccx : Bool` by a
+three-valued Toffoli form `tof : TofForm` (`off | plain | auto`), giving `selectRunF ccz tof`. The
+CainXu pins become `compileKW false .plain`, a mechanical re-pin inside the same full rebuild. The
+OCaml unit table: `uses_tof "CainXu2026" = Plain`, `uses_tof "GE2021" = Auto`.
+
+### 8.5 Downstream
+
+- **R1 (`.qppm` → `.qec`).** R1 needs three changes:
+  - a `CondNot` guard arm (negate);
+  - guard-aware destructive-read consumption: a port consumed under `when s` stays readable under
+    `when !s`;
+  - the `anc_lookup` disjointness fallback, which formalrv-54 carries on branch `r1-fan-blocks`.
+
+  All three are private and measured. They belong to the R1 lane and are installed with its
+  owner's agreement.
+- **GE2021 `.qec` and `.sysprog`.** formalrv-92 regenerates them and runs the VM. Switch rule: the
+  `.qec` counts must not exceed today's.
+- **VM.** It already has the `|AutoCCZ>` factory service (`factory_autoccz`).
+
+### 8.6 Stages
+
+| # | Step | Size | Notes |
+|---|---|---|---|
+| 1 | Capsule (8.2), in scratch | 1,000–1,800 lines | independent of the AST; starts first |
+| 2 | AST: `prepAutoCcz`, `condNot`; ground meaning, claims, scoper, printer and parser; all matches | ~91 files | one full rebuild |
+| 3 | Leaf `rotsSound_accx`, `TofForm`, the `Mixed`/`LocW` branches, located admission, counts | ~600 lines | with stage 2's rebuild |
+| 4 | OCaml: `AutoCczState`, `CondNot`, `Ppmc.auto_ccx`, unit table; `progc --check` | from the private copy | 21 units identical |
+| 5 | GE2021: regenerate the `.qppm`, re-pin the GE2021 Compilation files (as for CainXu), targeted build; R1 and 92's `.qec`/VM | per paper | owners: R1 lane, 92 |
+
+The estimate is 3–5 days. Stages 1 and 2 can run in parallel; stage 2's rebuild takes the shared
+lake slot.
+
+### 8.7 Risks
+
+- The 91-file AST change is mechanical but needs a full rebuild, which takes hours.
+- The commuting step (pair readings before the `X` readouts) needs a lemma about the branch-sum
+  form, not the step-by-step form used in stage 4.
+- `condNot`'s side condition must be checked by the located admission, or a body that reads its own
+  guard would get the wrong meaning.
+- R1 coordination: GE2021 cannot switch until R1 accepts `when !` and 92 regenerates the `.qec`.
+
+### 8.8 Status (2026-10-08)
+
+- Stage 1 (capsule) and stage 2 (AST) are installed. `QParamPPM/CczTeleport/Auto*` proves the template is `CCZ`
+  then junk (`auto_channel`), `CCX` then junk through `X_t` (`auto_ccx_channel`), and that the junk is invisible
+  and local (`invis_autoJunk`, `invis_autoJunkX`, `autoJunkX_supp`). Every branch of the 4096 weighs `1/4096`.
+- Stage 2 is the constructor form of 8.3; the private OCaml copy uses a magic species with the same text.
+  For now `condNot` is a leaf of `Instrument.evalBody`, the hygiene check refuses it, and the located
+  admission, located noise and allocated normalization refuse both constructors. Stage 3 lifts these.
+- Stage 3 also changes the scoper: a guard whose body prepares nothing keeps the bindings made before it.
+  Today every guard drops them, and the S-ACCX text reads its pair sites after guards.

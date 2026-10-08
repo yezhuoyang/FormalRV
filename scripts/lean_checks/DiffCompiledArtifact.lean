@@ -48,6 +48,9 @@ def ctorTag : QParamPPMAST → String
   | .prepMagic _ _      => "prepMagic"
   | .ppmRot _ _ _ _ _ _ _ _ => "ppmRot"
   | .frameC _           => "frameC"
+  | .parityC _ _ _ _ _  => "parityC"
+  | .prepAutoCcz _      => "prepAutoCcz"
+  | .condNot _ _        => "condNot"
 
 /-- `.app` flattened and `.nop` dropped — the form `railNorm` normalises INTO, so comparing at this
 level cannot report a pure bracketing difference as a real one. -/
@@ -68,6 +71,9 @@ partial def diffAt (path : String) (l r : QParamPPMAST) : List String :=
   | .cond c₁ b₁, .cond c₂ b₂ =>
       (if c₁ == c₂ then [] else [s!"{path}: cond SITE differs: {repr c₁} vs {repr c₂}"])
         ++ diffAt (path ++ "/cond") b₁ b₂
+  | .condNot c₁ b₁, .condNot c₂ b₂ =>
+      (if c₁ == c₂ then [] else [s!"{path}: condNot SITE differs: {repr c₁} vs {repr c₂}"])
+        ++ diffAt (path ++ "/condNot") b₁ b₂
   | .embed o₁ b₁, .embed o₂ b₂ =>
       (if o₁ == o₂ then [] else [s!"{path}: embed OFFSET differs: {repr o₁} vs {repr o₂}"])
         ++ diffAt (path ++ "/embed") b₁ b₂
@@ -119,6 +125,7 @@ partial def leafCount : QParamPPMAST → Nat
   | .app a b            => leafCount a + leafCount b
   | .nop                => 0
   | .cond _ b           => leafCount b
+  | .condNot _ b        => leafCount b
   | .embed _ b          => leafCount b
   | .ite _ x y          => leafCount x + leafCount y
   | .forRange _ _ _ b   => leafCount b
@@ -131,6 +138,7 @@ def tagHistogram (p : QParamPPMAST) : List (String × Nat) := Id.run do
     | .app a b            => go a ++ go b
     | .nop                => []
     | .cond _ b           => "cond" :: go b
+    | .condNot _ b        => "condNot" :: go b
     | .embed _ b          => "embed" :: go b
     | .ite _ x y          => "ite" :: (go x ++ go y)
     | .forRange _ _ _ b   => "forRange" :: go b

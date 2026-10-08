@@ -90,6 +90,11 @@ inductive Desugars : QParamPPMAST → QParamPPMAST → Prop where
       Desugars (.ppmRot ng ps exp magic al ah cl ch) (.ppmRot ng ps exp magic al ah cl ch)
   | parityC (v : String) (n : GExpr) (s : CSite) (q : GPred) (d : CSite) :
       Desugars (.parityC v n s q d) (.parityC v n s q d)
+  | prepAutoCcz (a : GExpr) : Desugars (.prepAutoCcz a) (.prepAutoCcz a)
+  /-- ⚠ STAGE 2: a negated guard is an `Instrument` LEAF, so it is kept whole (no congruence into
+      its body).  The congruence `Desugars b b' → Desugars (.condNot s b) (.condNot s b')` needs
+      the structural `evalBody` arm of stage 3 (`CCZ_SELECTION_PASS.md` §8.6). -/
+  | condNot (s : CSite) (b : QParamPPMAST) : Desugars (.condNot s b) (.condNot s b)
 
 /-! ## §2. The function, and agreement with the rules -/
 
@@ -154,6 +159,8 @@ theorem desugars_desugar : ∀ p : QParamPPMAST, freshPlacements p = true → De
   | .prepMagic sp d, _ => .prepMagic sp d
   | .ppmRot ng ps exp magic al ah cl ch, _ => .ppmRot ng ps exp magic al ah cl ch
   | .parityC v n s q d, _ => .parityC v n s q d
+  | .prepAutoCcz a, _ => .prepAutoCcz a
+  | .condNot s b, _ => .condNot s b
 
 /-- The rules are deterministic, and they are exactly the function's graph. -/
 theorem desugars_function {p q : QParamPPMAST} (h : Desugars p q) :
@@ -185,6 +192,8 @@ theorem desugars_function {p q : QParamPPMAST} (h : Desugars p q) :
   | prepMagic sp d => exact ⟨rfl, rfl⟩
   | ppmRot ng ps exp magic al ah cl ch => exact ⟨rfl, rfl⟩
   | parityC v n s q d => exact ⟨rfl, rfl⟩
+  | prepAutoCcz a => exact ⟨rfl, rfl⟩
+  | condNot s b => exact ⟨rfl, rfl⟩
 
 theorem desugars_iff {p q : QParamPPMAST} :
     Desugars p q ↔ freshPlacements p = true ∧ q = desugar p :=
@@ -249,6 +258,8 @@ theorem evalBody_sound {α : Type*} (leaf : LeafAlgebra α) (hleaf : MeasLaw lea
   | prepMagic sp d => intro ctx; rfl
   | ppmRot ng ps exp magic al ah cl ch => intro ctx; rfl
   | parityC v n s q d => intro ctx; rfl
+  | prepAutoCcz a => intro ctx; rfl
+  | condNot s b => intro ctx; rfl
 
 /-- Gadget environments related by desugaring every body, keeping names and formals. -/
 def GadgetsDesugar (gs gs' : PPMGadgetEnv) : Prop :=

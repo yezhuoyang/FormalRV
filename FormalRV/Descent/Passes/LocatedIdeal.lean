@@ -141,6 +141,8 @@ def locShape : QParamPPMAST → Bool
   | .nop => true
   | .app a b => locShape a && locShape b
   | .cond _ b => locShape b
+  -- ⚠ S-ACCX stage 2: no located realisation of the negated guard yet (stage 3)
+  | .condNot _ _ => false
   | .embed _ b => locShape b
   | x => isLeaf x
 
@@ -409,6 +411,8 @@ theorem idealAs_of_allocated {ae : ArrEnv} {env : VarEnv} :
   | .call _ _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
   | .ppmRot _ _ _ _ _ _ _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
   | .frameC _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
+  | .prepAutoCcz _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
+  | .condNot _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
 
 /-! ## Every located realisation of a checked program preserves trace -/
 

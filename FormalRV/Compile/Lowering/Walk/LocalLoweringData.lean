@@ -13,6 +13,7 @@ def embeddedFactor (offset : FormalRV.Shor.Program.GateLang.GExpr) (factor : PFa
 def operands : QParamPPMAST → List PFactorS
   | .app first second => operands first ++ operands second
   | .cond _ body => operands body
+  | .condNot _ body => operands body
   | .embed offset body => (operands body).map (embeddedFactor offset)
   | .meas qubit _ => ExecutionMatch.ordinaryFactors qubit
   | .measP factors _ | .frameP factors | .ppmRot _ factors _ _ _ _ _ _ => factors
@@ -56,7 +57,8 @@ theorem leaf_data (accepted : leaf cfg state program = .ok op)
       case frameP factors =>
         exact List.all_eq_true.mpr (fun f hf ↦ factor_bound ctx width f (bounded f hf))
   | nop | app _ _ | gate _ | rot _ | frameC _ | call _ _ _ | embed _ _ | ite _ _ _
-  | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | parityC _ _ _ _ _ =>
+  | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | parityC _ _ _ _ _
+  | prepAutoCcz _ | condNot _ _ =>
       simp [leaf] at accepted
 
 theorem leaf_expands (accepted : leaf cfg state program = .ok op) :

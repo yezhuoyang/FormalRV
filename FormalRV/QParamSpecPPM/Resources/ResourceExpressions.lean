@@ -87,11 +87,13 @@ def derive (functions : List Functions) (pending : Option SynthesisNames) :
   | .prepMagic .tState _ => pure { magicT := .lit 1 }
   | .prepMagic .yState _ => pure {}
   | .parityC _ _ _ _ _ => pure {}
+  | .prepAutoCcz _ => throw "AutoCCZ resource is not a single T state"
   | .app a b | .ite _ a b => do
       let a ← derive functions pending a
       let b ← derive functions pending b
       pure (a.add b)
   | .cond _ b | .embed _ b => derive functions pending b
+  | .condNot _ b => derive functions pending b
   | .forRange v lo hi b | .forRangeH v lo hi b => do
       let lo ← index lo
       let hi ← index hi

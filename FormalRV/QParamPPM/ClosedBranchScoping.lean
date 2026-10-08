@@ -47,6 +47,9 @@ def inlineAt (genv : PPMGadgetEnv) : Nat → GExpr → AMap → QParamPPMAST →
     | .cond c b =>
       let (b', next, _) ← inlineAt genv fuel base am b
       pure (.cond c b', next, [])
+    | .condNot c b =>
+      let (b', next, _) ← inlineAt genv fuel base am b
+      pure (.condNot c b', next, [])
     | .embed off b =>
       let (b', next, am') ← inlineAt genv fuel base am
         (b.substEWithAvoid (off.freeVars []) [])

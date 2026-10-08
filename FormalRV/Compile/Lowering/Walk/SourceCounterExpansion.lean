@@ -73,7 +73,8 @@ theorem body (callsA callsB : SourceExecution.CallExpansion)
       intro i _
       exact ih _ _ (same.binder name i) free.2.2
   | call name args placement => exact calls a b same name args placement free
-  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC =>
+  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC | prepAutoCcz
+  | condNot =>
       exact .leaf same free
 
 theorem emptyGadgets (fuel : Nat) (a b : Instrument.Context) (same : Apart counter a b)

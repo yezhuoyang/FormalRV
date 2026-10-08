@@ -11,7 +11,7 @@ open FormalRV.QParamPPM Instrument SourceExecution
 /-- Inspect both parameter branches, including those not selected in a particular environment. -/
 def body (calls : String → Nat → Bool) : QParamPPMAST → Bool
   | .app a b | .ite _ a b => body calls a && body calls b
-  | .cond _ inside | .embed _ inside
+  | .cond _ inside | .condNot _ inside | .embed _ inside
   | .forRange _ _ _ inside | .forRangeH _ _ _ inside
   | .forRangeDown _ _ inside => body calls inside
   | .call name args _ => calls name args.length

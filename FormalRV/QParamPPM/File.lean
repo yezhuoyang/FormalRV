@@ -196,13 +196,20 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     match (l.drop 8).toString.splitOn "->" with
     | [sp, dst] =>
         let spT := sp.trim
+        -- ★ `|AutoCCZ>` IS A CONSTRUCTOR OF ITS OWN (nine sites), not a species.
+        if spT == "|AutoCCZ>" then
+          let d := dst.trim
+          if !(d.startsWith "anc[" && d.endsWith "]") then
+            .error s!"line {ln}: expected `prepare |AutoCCZ> -> anc[e]`"
+          else return (.prepAutoCcz (← parseExpr ((d.drop 4).toString.dropRight 1)), rest)
+        else
         let species :=
           if spT == "|T>" then some MagicSpecies.tState
           else if spT == "|CCZ>" then some MagicSpecies.cczState
           else if spT == "|Y+>" then some MagicSpecies.yState
           else none
         match species with
-        | none => .error s!"line {ln}: unknown resource species `{spT}` (|T>, |CCZ> or |Y+>)"
+        | none => .error s!"line {ln}: unknown resource species `{spT}` (|T>, |CCZ>, |AutoCCZ> or |Y+>)"
         | some sp2 =>
           let d := dst.trim
           -- ★ `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource, never one of the
@@ -239,6 +246,12 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         | _ => bad "bad range"
       | _ => bad "no ` . `"
     | _ => bad "no ` <- `"
+  -- ★ THE NEGATED GUARD `when !m[k]:`.  ⚠ Tested BEFORE `when `, which is a prefix of it.
+  else if l.startsWith "when !" && l.endsWith ":" then
+    let sel ← parseSlot ((l.drop 6).toString.dropRight 1)
+    let (body, rest') ← parseBlock ind rest
+    if body.isEmpty then .error s!"line {ln}: `when !` has an empty body"
+    else return (.condNot sel (seqAll body), rest')
   else if l.startsWith "when " && l.endsWith ":" then
     let sel ← parseSlot ((l.drop 5).toString.dropRight 1)
     let (body, rest') ← parseBlock ind rest

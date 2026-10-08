@@ -103,7 +103,7 @@ theorem tri_pad {u v : Nat} (hu : u < dim) (hv : v < dim) (huv : u ≠ v) :
   ⟨pad_z_sq hu, pad_z_sq hv, by simp, pad_u_disjoint_comm' dim v u σz σz (Ne.symm huv),
     by simp, by simp⟩
 
-private theorem paulis_z1 (u : Nat) : paulis dim [⟨u, .z⟩] = pad_u dim u σz := by
+theorem paulis_z1 (u : Nat) : paulis dim [⟨u, .z⟩] = pad_u dim u σz := by
   simp [paulis_cons, FormalRV.QParamSpecPPM.GateDictionary.pauliMatrix]
 
 private theorem paulis_z2 (u v : Nat) :

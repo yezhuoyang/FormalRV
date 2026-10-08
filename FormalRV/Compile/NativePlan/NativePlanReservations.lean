@@ -120,6 +120,7 @@ def localCheck (p : Plan) : Bool :=
       loopCheck s child v (.lit 0) hi (.var counter) hi body
     | _ => false
   | .prepMagic .cczState _, [] => preparationCheck s 3
+  | .prepAutoCcz _, [] => preparationCheck s 9
   | .prepMagic _ _, [] => preparationCheck s 1
   | .embed _ _, [child] | .cond _ _, [child] | .ite _ _ _, [child] =>
     sameResources s.before.resources child.step.before.resources &&

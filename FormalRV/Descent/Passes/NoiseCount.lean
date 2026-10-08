@@ -29,6 +29,7 @@ def reqCountL (ae : ArrEnv) (w : Nat → Nat) : QParamPPMAST → Nat
   | .ppmRot _ _ e _ _ _ _ _ => w (e.eval [] ae)
   | .app a b => reqCountL ae w a + reqCountL ae w b
   | .cond _ b => reqCountL ae w b
+  | .condNot _ b => reqCountL ae w b
   | .embed _ b => reqCountL ae w b
   | x => countL x
 
@@ -37,6 +38,7 @@ def reqCountT (ae : ArrEnv) (w : Nat → Nat) : QParamPPMAST → Nat
   | .ppmRot _ _ e _ _ _ _ _ => w (e.eval [] ae)
   | .app a b => reqCountT ae w a + reqCountT ae w b
   | .cond _ b => reqCountT ae w b
+  | .condNot _ b => reqCountT ae w b
   | .embed _ b => reqCountT ae w b
   | x => countT x
 
@@ -65,6 +67,11 @@ theorem resolve_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Na
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
       cases h
       simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
+  | .condNot c b, x', h => by
+      simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
+      obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
+      cases h
+      simpa [countL, countT, reqCountL, reqCountT] using resolve_count hpol b b' hb
   | .embed o b, x', h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
@@ -88,7 +95,7 @@ theorem resolve_count {ae : ArrEnv} {pol : Synthesis.Policy} {wL wT : Nat → Na
       simp [countL, countT, reqCountL, reqCountT]
   | .nop, x', h | .gate _, x', h | .rot _, x', h | .meas _ _, x', h | .measP _ _, x', h
   | .frameP _, x', h | .call _ _ _, x', h | .prepMagic _ _, x', h | .frameC _, x', h
-  | .parityC _ _ _ _ _, x', h => by
+  | .parityC _ _ _ _ _, x', h | .prepAutoCcz _, x', h => by
       simp only [Synthesis.resolve, Option.some.injEq] at h
       subst h
       exact ⟨le_of_eq (by simp [reqCountL]), le_of_eq (by simp [reqCountT])⟩
@@ -156,6 +163,9 @@ theorem countL_substE (avoid : List String) : ∀ (σ : List (String × GExpr)) 
   | σ, .cond c b => by
       simp only [QParamPPMAST.substEWithAvoid, countL, countT]
       exact countL_substE avoid σ b
+  | σ, .condNot c b => by
+      simp only [QParamPPMAST.substEWithAvoid, countL, countT]
+      exact countL_substE avoid σ b
   | σ, .embed o b => by
       simp only [QParamPPMAST.substEWithAvoid, countL, countT]
       exact countL_substE avoid σ b
@@ -163,7 +173,7 @@ theorem countL_substE (avoid : List String) : ∀ (σ : List (String × GExpr)) 
   | σ, .gate g => by cases g <;> simp [QParamPPMAST.substEWithAvoid, countL, countT]
   | σ, .nop | σ, .rot _ | σ, .meas _ _ | σ, .measP _ _ | σ, .frameP _ | σ, .frameC _
   | σ, .ite _ _ _ | σ, .forRange _ _ _ _ | σ, .forRangeH _ _ _ _ | σ, .forRangeDown _ _ _
-  | σ, .call _ _ _ | σ, .ppmRot _ _ _ _ _ _ _ _ | σ, .parityC _ _ _ _ _ => by
+  | σ, .call _ _ _ | σ, .ppmRot _ _ _ _ _ _ _ _ | σ, .parityC _ _ _ _ _ | σ, .prepAutoCcz _ => by
       simp [QParamPPMAST.substEWithAvoid, countL, countT]
 
 theorem CallFree_substE (avoid : List String) : ∀ (σ : List (String × GExpr)) (x : QParamPPMAST),
@@ -175,6 +185,9 @@ theorem CallFree_substE (avoid : List String) : ∀ (σ : List (String × GExpr)
       simp only [QParamPPMAST.substEWithAvoid, CallFree]
       rw [CallFree_substE avoid σ a, CallFree_substE avoid σ b]
   | σ, .cond c b => by
+      simp only [QParamPPMAST.substEWithAvoid, CallFree]
+      exact CallFree_substE avoid σ b
+  | σ, .condNot c b => by
       simp only [QParamPPMAST.substEWithAvoid, CallFree]
       exact CallFree_substE avoid σ b
   | σ, .embed o b => by
@@ -191,7 +204,8 @@ theorem CallFree_substE (avoid : List String) : ∀ (σ : List (String × GExpr)
       exact CallFree_substE avoid _ b
   | σ, .gate g => by cases g <;> simp [QParamPPMAST.substEWithAvoid, CallFree]
   | σ, .nop | σ, .rot _ | σ, .meas _ _ | σ, .measP _ _ | σ, .frameP _ | σ, .frameC _
-  | σ, .call _ _ _ | σ, .ppmRot _ _ _ _ _ _ _ _ | σ, .prepMagic _ _ | σ, .parityC _ _ _ _ _ => by
+  | σ, .call _ _ _ | σ, .ppmRot _ _ _ _ _ _ _ _ | σ, .prepMagic _ _ | σ, .parityC _ _ _ _ _
+  | σ, .prepAutoCcz _ => by
       simp [QParamPPMAST.substEWithAvoid, CallFree]
 
 /-- ★ **The resource scoper preserves both counts** of a call-free instruction. -/
@@ -216,6 +230,7 @@ theorem inlineAt_count (genv : PPMGadgetEnv) :
     | prepMagic sp a =>
         simp only [inlineAt] at h
         split at h <;> (cases h; cases sp <;> simp [countL, countT])
+    | prepAutoCcz a => simp [inlineAt] at h; subst h; simp [countL, countT]
     | app a b =>
         simp only [CallFree, Bool.and_eq_true] at hc
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
@@ -227,6 +242,12 @@ theorem inlineAt_count (genv : PPMGadgetEnv) :
         simp only [countL, countT] at e1 e2 ⊢
         exact ⟨by rw [e1.1, e2.1], by rw [e1.2, e2.2]⟩
     | cond c b =>
+        simp only [CallFree] at hc
+        simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
+        obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
+        cases h
+        simpa [countL, countT] using inlineAt_count genv fuel base am b _ hc hb
+    | condNot c b =>
         simp only [CallFree] at hc
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h

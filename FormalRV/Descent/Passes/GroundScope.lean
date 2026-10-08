@@ -45,6 +45,11 @@ theorem inlineAt_mono (genv : PPMGadgetEnv) :
       obtain ⟨⟨b', n1, am1⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
       rw [ih' _ _ _ _ hb]
       simpa using h
+    | condNot c b =>
+      simp only [inlineAt, Option.bind_eq_bind] at h ⊢
+      obtain ⟨⟨b', n1, am1⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
+      rw [ih' _ _ _ _ hb]
+      simpa using h
     | embed o b =>
       simp only [inlineAt, Option.bind_eq_bind] at h ⊢
       obtain ⟨⟨b', n1, am1⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h

@@ -88,6 +88,7 @@ def renLeaf (σ : Ren) : QParamPPMAST → QParamPPMAST
   | .parityC v n s q d =>
       .parityC v (renE σ n) (renS ((v, v) :: σ.filter (·.1 != v)) s)
         (renP ((v, v) :: σ.filter (·.1 != v)) q) (renS σ d)
+  | .prepAutoCcz e => .prepAutoCcz (renE σ e)
   | p => p
 
 /-! ## §2. R1's scope functions (`Qppm_scope`, `Qppm_hygiene`) -/
@@ -131,6 +132,8 @@ def expressions : QParamPPMAST → List NExpr
   | .frameC r | .rot r => r.exp :: r.axis.map (·.qubit)
   | .gate g => gateExprs g
   | .parityC _ n _ _ d => [n, d.idx]
+  | .prepAutoCcz e => [e]
+  | .condNot s _ => [s.idx]
   | _ => []
 
 /-- The free names of a call placement: a generated map binds the placement variable. -/
@@ -147,6 +150,7 @@ def free (bound : List String) : QParamPPMAST → List String
       lo.freeVars bound ++ hi.freeVars bound ++ free (v :: bound) b
   | .forRangeDown v hi b => hi.freeVars bound ++ free (v :: bound) b
   | .cond s b => s.idx.freeVars bound ++ free bound b
+  | .condNot s b => s.idx.freeVars bound ++ free bound b
   | .embed e b => e.freeVars bound ++ free bound b
   | .call _ args m => args.flatMap (·.freeVars bound) ++ mapFree bound m
   | .parityC v n s q d =>
@@ -161,6 +165,7 @@ def names : QParamPPMAST → List String
   | .forRange v lo hi b | .forRangeH v lo hi b => v :: (exprNames lo ++ exprNames hi ++ names b)
   | .forRangeDown v hi b => v :: (exprNames hi ++ names b)
   | .cond s b => exprNames s.idx ++ names b
+  | .condNot s b => exprNames s.idx ++ names b
   | .embed e b => exprNames e ++ names b
   | .call n args m => (args ++ mapExprs m).flatMap exprNames ++ [n]
   | p => (expressions p).flatMap exprNames
@@ -170,7 +175,7 @@ def scopeBody (scope : List String) : QParamPPMAST → Option String
   | .forRange v _ _ b | .forRangeH v _ _ b | .forRangeDown v _ b =>
       if scope.contains v then some v else scopeBody (v :: scope) b
   | .app a b | .ite _ a b => (scopeBody scope a).orElse fun _ ↦ scopeBody scope b
-  | .cond _ b | .embed _ b => scopeBody scope b
+  | .cond _ b | .condNot _ b | .embed _ b => scopeBody scope b
   | .parityC v _ _ _ _ => if scope.contains v then some v else none
   | _ => none
 
@@ -185,7 +190,7 @@ def changed (gs : PPMGadgetEnv) : QParamPPMAST → List String
       | none => []
   | .app a b | .ite _ a b => changed gs a ++ changed gs b
   | .forRange v _ _ b | .forRangeH v _ _ b | .forRangeDown v _ b => v :: changed gs b
-  | .cond _ b | .embed _ b => changed gs b
+  | .cond _ b | .condNot _ b | .embed _ b => changed gs b
   | _ => []
 
 /-! ## §3. R1's renaming (`Qppm_hygiene.normalize`), unverified -/
@@ -221,6 +226,9 @@ def walk : List String → Ren → QParamPPMAST → Supply → QParamPPMAST × S
   | scope, σ, .cond c b, s =>
       let (b', s) := walk scope σ b s
       (.cond (renS σ c) b', s)
+  | scope, σ, .condNot c b, s =>
+      let (b', s) := walk scope σ b s
+      (.condNot (renS σ c) b', s)
   | scope, σ, .embed o b, s =>
       let (b', s) := walk scope σ b s
       (.embed (renE σ o) b', s)
@@ -292,7 +300,8 @@ def normalize (h : Header) (gs : PPMGadgetEnv) (body : Option QParamPPMAST) :
 def hasCalls : QParamPPMAST → Bool
   | .call _ _ _ => true
   | .app a b | .ite _ a b => hasCalls a || hasCalls b
-  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b | .cond _ b | .embed _ b =>
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b | .cond _ b | .condNot _ b
+  | .embed _ b =>
       hasCalls b
   | _ => false
 
@@ -300,7 +309,8 @@ def hasCalls : QParamPPMAST → Bool
 def callNames : QParamPPMAST → List String
   | .call n _ _ => [n]
   | .app a b | .ite _ a b => callNames a ++ callNames b
-  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b | .cond _ b | .embed _ b =>
+  | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b | .cond _ b | .condNot _ b
+  | .embed _ b =>
       callNames b
   | _ => []
 
@@ -345,10 +355,12 @@ def binderOK (R : String → List String) (σ : Ren) (v v' : String) (b : QParam
   (v' == v || (!(below R b).contains v && !(below R b).contains v')) && v != idxVar &&
     v' != idxVar && (free [] b).all fun x ↦ x == v || rn σ x != v'
 
-/-- The executable leaves (`Instrument.IsLeaf`), decided. -/
+/-- The executable leaves (`Instrument.IsLeaf`), decided.  ⚠ STAGE 2: `condNot` is an
+`Instrument` leaf but NOT one here — the α-variant check refuses it (see `alphaB`); its renaming
+law needs the structural `evalBody` arm of stage 3 (`CCZ_SELECTION_PASS.md` §8.6). -/
 def isLeafB : QParamPPMAST → Bool
   | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ | .frameC _ | .prepMagic _ _ |
-      .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ => true
+      .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ | .prepAutoCcz _ => true
   | _ => false
 
 /-- **`p'` is an α-variant of `p` under `σ`.** -/
@@ -366,6 +378,8 @@ def alphaB (R : String → List String) : Ren → QParamPPMAST → QParamPPMAST 
   | σ, .forRangeDown v hi b, .forRangeDown v' hi' b' =>
       hi' == renE σ hi && binderOK R σ v v' b && alphaB R ((v, v') :: σ) b b'
   | σ, .call n args m, .call n' args' m' => n' == n && args' == args.map (renE σ) && m' == renM σ m
+  -- ⚠ STAGE 2 REFUSAL: a negated guard is an `Instrument` leaf whose body would need renaming
+  | _, .condNot _ _, _ => false
   | _, .nop, .nop => true
   | σ, p, p' => isLeafB p && p' == renLeaf σ p
 
@@ -564,8 +578,10 @@ theorem mem_free : ∀ (p : QParamPPMAST) (bound : List String) (x : String),
       tauto
   | .gate _, bound, x | .rot _, bound, x | .meas _ _, bound, x | .measP _ _, bound, x
   | .frameP _, bound, x | .frameC _, bound, x | .prepMagic _ _, bound, x
-  | .ppmRot _ _ _ _ _ _ _ _, bound, x | .nop, bound, x => by
+  | .ppmRot _ _ _ _ _ _ _ _, bound, x | .nop, bound, x | .prepAutoCcz _, bound, x => by
       simp only [free]; exact mem_flatMap_freeVars _ bound x
+  | .condNot s b, bound, x => by
+      simp only [free, List.mem_append, mem_freeVars s.idx bound x, mem_free b bound x]; tauto
   | .parityC v n s q d, bound, x => by
       simp only [free, List.mem_append, mem_flatMap_freeVars _ bound x,
         mem_freeVars s.idx (v :: bound) x, mem_freeVars s.idx [v] x,
@@ -908,6 +924,13 @@ theorem evalBody_alpha {α : Type*} (leaf : LeafAlgebra α) (hleaf : RespectsRen
       intro p' σ c c' h hk hg hr
       rw [alphaB_leaf rfl h, evalBody_leaf _ _ _ _ (by rfl), evalBody_leaf _ _ _ _ rfl]
       exact hleaf σ c c' _ rfl (hr.mono fun x hx ↦ by simp [dom, hx])
+  | prepAutoCcz d =>
+      intro p' σ c c' h hk hg hr
+      rw [alphaB_leaf rfl h, evalBody_leaf _ _ _ _ (by rfl), evalBody_leaf _ _ _ _ rfl]
+      exact hleaf σ c c' _ rfl (hr.mono fun x hx ↦ by simp [dom, hx])
+  | condNot dst b _ =>
+      intro p' σ c c' h _ _ _
+      cases p' <;> simp only [alphaB, Bool.false_eq_true] at h
   | ppmRot ng ax e mg al ah cl ch =>
       intro p' σ c c' h hk hg hr
       rw [alphaB_leaf rfl h, evalBody_leaf _ _ _ _ (by rfl), evalBody_leaf _ _ _ _ rfl]
@@ -1203,6 +1226,8 @@ theorem sourceLeaf_respects (dc lw : Nat) : RespectsRen (CanonicalPreparation.so
   | rot r => rfl
   | frameC r => rfl
   | parityC v n s q d => rfl
+  -- the canonical source leaf has no `|AutoCCZ>` carrier in stage 2: both sides are its error
+  | prepAutoCcz d => rfl
   | _ => simp [isLeafB] at hp
 
 end leaf

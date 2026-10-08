@@ -39,6 +39,7 @@ theorem claims_mapExprs {f : GExpr → GExpr}
   induction p with
   | app a b iha ihb => intro env; simp [QParamPPMAST.mapExprs, claims, iha, ihb]
   | cond c b ih => intro env; simp [QParamPPMAST.mapExprs, claims, ih]
+  | condNot c b ih => intro env; simp [QParamPPMAST.mapExprs, claims, ih]
   | embed o b ih => intro env; simp [QParamPPMAST.mapExprs, claims, ih]
   | ite p x y ihx ihy =>
       intro env
@@ -49,6 +50,7 @@ theorem claims_mapExprs {f : GExpr → GExpr}
   | prepMagic sp d => intro env; simp [QParamPPMAST.mapExprs, claims, hf]
   | measP P d => intro env; simp [QParamPPMAST.mapExprs, claims, CSite.mapExprs, hf]
   | parityC v n s q d => intro env; simp [QParamPPMAST.mapExprs, claims, CSite.mapExprs, hf]
+  | prepAutoCcz d => intro env; simp [QParamPPMAST.mapExprs, claims, hf]
   | gate g => intro env; cases g <;> simp [QParamPPMAST.mapExprs, claims]
   | _ => intro env; simp [QParamPPMAST.mapExprs, claims]
 
@@ -61,6 +63,7 @@ theorem claims_measNorm (ρ : Res) (aenv : ArrEnv) :
   | meas q c => intro env; simp [measNorm, claims]
   | app a b iha ihb => intro env; simp [measNorm, claims, iha, ihb]
   | cond c b ih => intro env; simp [measNorm, claims, ih]
+  | condNot c b ih => intro env; simp [measNorm, claims, ih]
   | embed o b ih => intro env; simp [measNorm, claims, ih]
   | ite p x y ihx ihy => intro env; simp [measNorm, claims, ihx, ihy]
   | forRange v lo hi b ih => intro env; simp [measNorm, claims, ih]
@@ -76,6 +79,7 @@ theorem claims_leavesOf (ρ : Res) (aenv : ArrEnv) :
   | app a b iha ihb => intro env; simp [leavesOf, claims, List.flatMap_append, iha, ihb]
   | nop => intro env; simp [leavesOf, claims]
   | cond c b ih => intro env; simp [leavesOf, claims, claims_seqAll, ih]
+  | condNot c b ih => intro env; simp [leavesOf, claims, claims_seqAll, ih]
   | embed o b ih => intro env; simp [leavesOf, claims, claims_seqAll, ih]
   | ite p x y ihx ihy => intro env; simp [leavesOf, claims, claims_seqAll, ihx, ihy]
   | forRange v lo hi b ih => intro env; simp [leavesOf, claims, claims_seqAll, ih]

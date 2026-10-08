@@ -61,7 +61,8 @@ theorem body (callsA callsB : SourceExecution.CallExpansion)
       intro i _
       exact ih _ _ (same.binder name i)
   | call name args placement => exact calls a b same name args placement
-  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC => exact .leaf same
+  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC | prepAutoCcz
+  | condNot => exact .leaf same
 
 theorem expansion (gadgets : PPMGadgetEnv) (fuel : Nat) (a b : Instrument.Context)
     (same : Equivalent a b) (source : QParamPPMAST) :

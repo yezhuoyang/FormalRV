@@ -54,6 +54,7 @@ partial def shape : QParamPPMAST → Nat × Nat
   | .forRangeDown _ _ b => let (c, l) := shape b; (c, l + 1)
   | .app a b           => let (c1, l1) := shape a; let (c2, l2) := shape b; (c1 + c2, l1 + l2)
   | .cond _ b          => shape b
+  | .condNot _ b       => shape b
   | .embed _ b         => shape b
   | .ite _ x y         => let (c1, l1) := shape x; let (c2, l2) := shape y; (c1 + c2, l1 + l2)
   | _                  => (0, 0)
@@ -98,6 +99,7 @@ where
     | .app a b | .ite _ a b => requests a || requests b
     | .cond _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b
     | .forRangeDown _ _ b => requests b
+    | .condNot _ b => requests b
     | _ => false
 
 def resourceLine (fields : List (String × String)) : String :=

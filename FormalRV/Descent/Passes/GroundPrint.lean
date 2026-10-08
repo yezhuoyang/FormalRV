@@ -65,8 +65,10 @@ theorem inst_canon (genv : PPMGadgetEnv) (ae : ArrEnv) :
     | frameP P =>
         simp [inst, QParamPPMAST.mapExprs, List.map_map, Function.comp_def, litF_canon ae]
     | prepMagic sp a => simp [inst, QParamPPMAST.mapExprs, litE_canon]
+    | prepAutoCcz a => simp [inst, QParamPPMAST.mapExprs, litE_canon]
     | app a b => simp [inst, QParamPPMAST.mapExprs, ih]
     | cond c b => simp [inst, QParamPPMAST.mapExprs, ih, litC_canon ae]
+    | condNot c b => simp [inst, QParamPPMAST.mapExprs, ih, litC_canon ae]
     | embed o b => simp [inst, QParamPPMAST.mapExprs, ih, litE_canon]
     | ite c a b => simp [inst, QParamPPMAST.mapExprs, ih, gpred_canon_eval ae]
     | forRange v lo hi b =>
@@ -96,6 +98,7 @@ theorem inst_canon (genv : PPMGadgetEnv) (ae : ArrEnv) :
 
 theorem measNorm_embed (o b : _) : measNorm (.embed o b) = .embed o (measNorm b) := rfl
 theorem measNorm_cond (c b : _) : measNorm (.cond c b) = .cond c (measNorm b) := rfl
+theorem measNorm_condNot (c b : _) : measNorm (.condNot c b) = .condNot c (measNorm b) := rfl
 
 theorem inst_measNorm (genv : PPMGadgetEnv) (ae : ArrEnv) :
     ∀ (f : Nat) (env : VarEnv) (p : QParamPPMAST),
@@ -113,6 +116,7 @@ theorem inst_measNorm (genv : PPMGadgetEnv) (ae : ArrEnv) :
     | frameP P => rfl
     | prepMagic sp a => rfl
     | parityC v n s q d => rfl
+    | prepAutoCcz a => rfl
     | app a b =>
         show inst _ ae (f + 1) env (.app (measNorm a) (measNorm b)) = _
         simp only [inst, Option.bind_eq_bind, ih]
@@ -121,6 +125,10 @@ theorem inst_measNorm (genv : PPMGadgetEnv) (ae : ArrEnv) :
         show inst _ ae (f + 1) env (.cond c (measNorm b)) = _
         simp only [inst, Option.bind_eq_bind, ih]
         cases inst genv ae f env b <;> simp [measNorm_cond, measNorm_seqAll]
+    | condNot c b =>
+        show inst _ ae (f + 1) env (.condNot c (measNorm b)) = _
+        simp only [inst, Option.bind_eq_bind, ih]
+        cases inst genv ae f env b <;> simp [measNorm_condNot, measNorm_seqAll]
     | embed o b =>
         show inst _ ae (f + 1) env (.embed o (measNorm b)) = _
         simp only [inst, Option.bind_eq_bind, ih]
@@ -240,6 +248,10 @@ theorem inst_normApp (genv : PPMGadgetEnv) (ae : ArrEnv) :
         simp only [inst, Option.some.injEq] at h
         subst h
         exact ⟨1, rfl⟩
+    | prepAutoCcz a =>
+        simp only [inst, Option.some.injEq] at h
+        subst h
+        exact ⟨1, rfl⟩
     | parityC v n s q d =>
         simp only [inst, Option.some.injEq] at h
         subst h
@@ -257,6 +269,12 @@ theorem inst_normApp (genv : PPMGadgetEnv) (ae : ArrEnv) :
         simp only [Option.pure_def, Option.some.injEq] at h
         subst h
         exact (ih env b B hb).cond
+    | condNot c b =>
+        simp only [inst, Option.bind_eq_bind] at h
+        obtain ⟨B, hb, h⟩ := Option.bind_eq_some_iff.mp h
+        simp only [Option.pure_def, Option.some.injEq] at h
+        subst h
+        exact (ih env b B hb).condNot
     | embed o b =>
         simp only [inst, Option.bind_eq_bind] at h
         obtain ⟨B, hb, h⟩ := Option.bind_eq_some_iff.mp h

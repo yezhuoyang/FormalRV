@@ -22,6 +22,7 @@ both prefixes, so body input agreement is required for every natural binder valu
 def ResourceInputs (env : VarEnv) (ae : ArrEnv) (context : Ctx) : QParamPPMAST → Prop
   | .app a b | .ite _ a b => ResourceInputs env ae context a ∧ ResourceInputs env ae context b
   | .cond _ b | .embed _ b => ResourceInputs env ae context b
+  | .condNot _ b => ResourceInputs env ae context b
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       IndexInputs env ae context lo ∧ IndexInputs env ae context hi ∧
         ∀ k : Nat, ResourceInputs ((v, k) :: env) ae (context.withVar v (k : ℂ)) b
@@ -35,6 +36,7 @@ theorem IndexContext.resourceInputs (p : QParamPPMAST)
   induction p generalizing env context with
   | app a b iha ihb | ite g a b iha ihb => exact ⟨iha hc, ihb hc⟩
   | cond g b ih | embed off b ih => exact ih hc
+  | condNot g b ih => exact ih hc
   | forRange v lo hi b ih | forRangeH v lo hi b ih =>
     exact ⟨hc.inputs lo, hc.inputs hi, fun k ↦ ih (hc.withVar v k)⟩
   | forRangeDown v hi b ih => exact ⟨hc.inputs hi, fun k ↦ ih (hc.withVar v k)⟩
@@ -150,6 +152,7 @@ theorem derive_value_local (p : QParamPPMAST) (c : Counts) (generated : derive [
         have xb := ihb cb hb env context hc.2
         exact ⟨by simp [supported, xa.1, xb.1], xa.2.add xb.2⟩
   | cond g b ih | embed off b ih => exact ih c generated env context hc
+  | condNot g b ih => exact ih c generated env context hc
   | forRange v lo hi b ih | forRangeH v lo hi b ih =>
     cases hl : index lo <;> cases hh : index hi <;> cases hb : derive [] none b <;>
       simp [derive, hl, hh, hb, bind, Except.bind] at generated
@@ -170,6 +173,7 @@ theorem derive_value_local (p : QParamPPMAST) (c : Counts) (generated : derive [
         (fun k ↦ (ih _ hb _ _ (hc.2 k)).2)
   | gate g | rot r | frameC fr | ppmRot ax an e m s t u f | call n a m =>
     simp [derive] at generated
+  | prepAutoCcz q => simp [derive] at generated
 
 /-- No program-specific resource induction is needed after the real synthesis/scoping pass.
 The zero here is the residual request error: the compiler's already incurred approximation

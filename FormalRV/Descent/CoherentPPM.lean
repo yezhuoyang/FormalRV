@@ -312,8 +312,11 @@ def QParamPPMAST.magicCountRaw : QParamPPMAST → GExpr
   --   no factory anywhere -- so charging for it would invent magic the program never drew.  The
   --   corpus has 1032 S-type rotations, so scoring them 1 each would roughly TRIPLE the T count.
   | .prepMagic sp _     => if sp.isMagic then .lit 1 else .lit 0
+  -- ★ ONE distilled resource, like `|CCZ⟩` — not seven `T`, and not zero (the wildcard below).
+  | .prepAutoCcz _      => .lit 1
   | .app a b            => .add a.magicCountRaw b.magicCountRaw
   | .cond _ b           => b.magicCountRaw
+  | .condNot _ b        => b.magicCountRaw
   | .embed _ b          => b.magicCountRaw
   | .ite _ x y          => .add x.magicCountRaw y.magicCountRaw
   | .forRange _ lo hi b => .mul (.sub hi lo) b.magicCountRaw
@@ -877,10 +880,14 @@ def QParamPPMAST.countsWith (memo : CountMemo) : QParamPPMAST → PPMCounts
   | .ppmRot _ _ e m _ _ _ _ => ⟨.lit 0, .lit 0, m, .idx "synthEps" e⟩
   -- ★ A RECORD PARITY IS CLASSICAL: no measurement, no frame, no magic, no synthesis error.
   | .parityC _ _ _ _ _  => ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
+  -- ★ an `|AutoCCZ⟩` is ONE magic state (as `|CCZ⟩`); its nine sites are resource, not counts
+  | .prepAutoCcz _      => ⟨.lit 0, .lit 0, .lit 1, .lit 0⟩
   -- ⚠ A ROTATION IS NOT COUNTED: after `injectT` there are none, and the emitter refuses a file
   --   that still has one.  Pricing it would give the illegal instruction a cost.
   | .app a b            => (a.countsWith memo).add (b.countsWith memo)
   | .cond _ b           => b.countsWith memo
+  -- ⚠ a negated guard is charged unconditionally too: a resource CEILING, as `.cond`
+  | .condNot _ b        => b.countsWith memo
   | .embed _ b          => b.countsWith memo
   -- ⚠ A BRANCH IS THE **SUM**, NOT THE MAX: this is a resource CEILING.  Which arm runs is not
   --   known until the outcome is, so a max would understate the requirement.
@@ -930,6 +937,12 @@ theorem magicCount_agrees_on_species (memo : CountMemo) (sp : MagicSpecies) (a :
       = (QParamPPMAST.prepMagic sp a).magicCountRaw := by
   cases sp <;> rfl
 
+/-- ★ `|AutoCCZ⟩` costs ONE magic state in BOTH counters (not seven `T`, not zero). -/
+theorem prepAutoCcz_costs_one_magic (memo : CountMemo) (a : GExpr) :
+    (QParamPPMAST.prepAutoCcz a).magicCountRaw = .lit 1
+      ∧ ((QParamPPMAST.prepAutoCcz a).countsWith memo).magicT = .lit 1 :=
+  ⟨rfl, rfl⟩
+
 /-- One pass: each gadget counted against what this pass has produced so far, plus `seed`. -/
 def memoPass (gs : List PPMGadget) (seed : CountMemo) : CountMemo :=
   gs.foldl (fun memo g =>
@@ -957,6 +970,7 @@ def QParamPPMAST.countsGap (memo : CountMemo) : QParamPPMAST → List String
   | .call nm _ _        => if (memo.find? (fun e => e.1 == nm)).isSome then [] else [nm]
   | .app a b            => a.countsGap memo ++ b.countsGap memo
   | .cond _ b           => b.countsGap memo
+  | .condNot _ b        => b.countsGap memo
   | .embed _ b          => b.countsGap memo
   | .ite _ x y          => x.countsGap memo ++ y.countsGap memo
   | .forRange _ _ _ b   => b.countsGap memo
@@ -969,6 +983,7 @@ def QParamPPMAST.calleesOf : QParamPPMAST → List String
   | .call nm _ _        => [nm]
   | .app a b            => a.calleesOf ++ b.calleesOf
   | .cond _ b           => b.calleesOf
+  | .condNot _ b        => b.calleesOf
   | .embed _ b          => b.calleesOf
   | .ite _ x y          => x.calleesOf ++ y.calleesOf
   | .forRange _ _ _ b   => b.calleesOf
@@ -1011,6 +1026,7 @@ grounds a program must check this first. -/
 def QParamPPMAST.needsCliffordFrame : QParamPPMAST → Bool
   | .frameC _           => true
   | .cond _ b           => b.needsCliffordFrame
+  | .condNot _ b        => b.needsCliffordFrame
   | .app a b            => a.needsCliffordFrame || b.needsCliffordFrame
   | .embed _ b          => b.needsCliffordFrame
   | .ite _ x y          => x.needsCliffordFrame || y.needsCliffordFrame
@@ -1024,6 +1040,7 @@ this MUST be empty -- the emitter refuses to write a file otherwise. -/
 def QParamPPMAST.strayRots : QParamPPMAST → List RotSym
   | .rot r              => [r]
   | .cond _ b           => b.strayRots
+  | .condNot _ b        => b.strayRots
   | .app a b            => a.strayRots ++ b.strayRots
   | .embed _ b          => b.strayRots
   | .ite _ x y          => x.strayRots ++ y.strayRots
@@ -1039,6 +1056,7 @@ def QParamPPMAST.needsMBase : QParamPPMAST → Bool
   | .meas _ _           => false
   | .parityC _ _ s _ d  => s.reg == .m || d.reg == .m
   | .cond c b           => c.reg == .m || b.needsMBase
+  | .condNot c b        => c.reg == .m || b.needsMBase
   | .app a b            => a.needsMBase || b.needsMBase
   | .embed _ b          => b.needsMBase
   | .ite _ x y          => x.needsMBase || y.needsMBase
@@ -1063,6 +1081,7 @@ def QParamPPMAST.nonCliffordT : QParamPPMAST → List RotSym
   | .rot r              => if r.isPrimitive then [] else [r]
   | .app a b            => a.nonCliffordT ++ b.nonCliffordT
   | .cond _ b           => b.nonCliffordT
+  | .condNot _ b        => b.nonCliffordT
   | .embed _ b          => b.nonCliffordT
   | .ite _ x y          => x.nonCliffordT ++ y.nonCliffordT
   | .forRange _ _ _ b   => b.nonCliffordT
@@ -1148,6 +1167,11 @@ def QParamPPMAST.eventsStep (genv : PPMGadgetEnv)
   -- ⚠⚠ A RECORD PARITY HAS NO GROUND `Event` either.  Nothing is emitted and `callRefusals`
   --   counts it, so a consumer requiring zero refusals refuses the program.
   | .parityC _ _ _ _ _ => []
+  -- ⚠⚠ A NEGATED GUARD HAS NO GROUND `Event` (`Event.cond` is positive only).  Nothing is emitted
+  --   and `callRefusals` counts it, exactly as for a record parity.
+  | .condNot _ _ => []
+  -- ⚠ invisible on the ground rail, exactly as `prepMagic` (no `Event` draws a resource)
+  | .prepAutoCcz _ => []
   | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.eventsStep genv recCall env aenv off ancBase b)]
   | .app p q     => QParamPPMAST.eventsStep genv recCall env aenv off ancBase p ++ QParamPPMAST.eventsStep genv recCall env aenv off ancBase q
   | .embed o b   => QParamPPMAST.eventsStep genv recCall env aenv (off + o.eval env aenv) ancBase b
@@ -1243,6 +1267,10 @@ partial def QParamPPMAST.callRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv
   | .nop | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ => 0
   -- ⚠ the ground elaboration drops a record parity (no `Event` carries one): a refusal
   | .parityC _ _ _ _ _ => 1
+  -- ⚠ the ground elaboration drops a negated guard (no `Event` carries one): a refusal
+  | .condNot _ _ => 1
+  -- an `|AutoCCZ⟩` preparation contains no call
+  | .prepAutoCcz _ => 0
   | .cond _ b    => QParamPPMAST.callRefusals genv env aenv b
   | .app p q     => QParamPPMAST.callRefusals genv env aenv p + QParamPPMAST.callRefusals genv env aenv q
   | .embed _ b   => QParamPPMAST.callRefusals genv env aenv b
@@ -1284,6 +1312,8 @@ def QParamPPMAST.events (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ancBase : Na
   --   than defended by a default; a consumer that grounds a program must check it first.
   | .frameC _    => []
   | .parityC _ _ _ _ _ => []
+  | .condNot _ _ => []
+  | .prepAutoCcz _ => []
   | .cond c b    => [.cond (c.eval env aenv) (QParamPPMAST.events env aenv off ancBase b)]
   | .app p q     => QParamPPMAST.events env aenv off ancBase p ++ QParamPPMAST.events env aenv off ancBase q
   | .embed o b   => QParamPPMAST.events env aenv (off + o.eval env aenv) ancBase b
@@ -1794,12 +1824,14 @@ would pass with an empty witness and prove nothing about `Circ.runDistinct`. -/
 the published-paper headlines are pinned against and the other two are what the merge moves. -/
 private def ppmTally : QParamPPMAST → Nat × Nat × Nat
   | .prepMagic sp _ => (if sp.isMagic then 1 else 0, 0, 0)
+  | .prepAutoCcz _  => (1, 0, 0)
   | .measP _ _      => (0, 1, 0)
   | .frameP _       => (0, 0, 1)
   | .app a b | .ite _ a b =>
       let x := ppmTally a; let y := ppmTally b
       (x.1 + y.1, x.2.1 + y.2.1, x.2.2 + y.2.2)
-  | .cond _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b =>
+  | .cond _ b | .condNot _ b | .embed _ b | .forRange _ _ _ b | .forRangeH _ _ _ b
+  | .forRangeDown _ _ b =>
       ppmTally b
   | _ => (0, 0, 0)
 

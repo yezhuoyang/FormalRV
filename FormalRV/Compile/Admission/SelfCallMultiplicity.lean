@@ -32,6 +32,7 @@ def visits (name : String) (ctx : Context) : QParamPPMAST → Nat
   | .app a b => visits name ctx a + visits name ctx b
   | .ite pred a b => if pred.eval ctx.env ctx.aenv then visits name ctx a else visits name ctx b
   | .cond _ body => visits name ctx body
+  | .condNot _ body => visits name ctx body
   | .embed off body => visits name (ctx.embedded off) body
   | .forRange binder lo hi body | .forRangeH binder lo hi body =>
       ((List.range (ctx.index hi - ctx.index lo)).map fun i ↦
@@ -49,6 +50,7 @@ inductive Bound (name : String) : QParamPPMAST → Nat → Type where
   | choice (a : Bound name first x) (b : Bound name second y) :
       Bound name (.ite pred first second) (x + y)
   | guard (inside : Bound name body count) : Bound name (.cond site body) count
+  | guardNot (inside : Bound name body count) : Bound name (.condNot site body) count
   | embed (inside : Bound name body count) : Bound name (.embed off body) count
   | range (lower : Constant lo l) (upper : Constant hi h) (inside : Bound name body count) :
       Bound name (.forRange binder lo hi body) ((h - l) * count)
@@ -86,6 +88,7 @@ theorem Bound.sound (b : Bound name program bound) (ctx : Context) :
       · exact (ia ctx).trans (Nat.le_add_right _ _)
       · exact (ib ctx).trans (Nat.le_add_left _ _)
   | guard body ih => exact ih ctx
+  | guardNot body ih => exact ih ctx
   | embed body ih => exact ih _
   | @range loIndex lower hiIndex upper program count binder lo hi body ih
     | @headFirst loIndex lower hiIndex upper program count binder lo hi body ih =>
@@ -136,6 +139,9 @@ def generate (name : String) (program : QParamPPMAST) :
   | .cond _site body => do
       let b ← generate name body
       return ⟨_, .guard b.2⟩
+  | .condNot _site body => do
+      let b ← generate name body
+      return ⟨_, .guardNot b.2⟩
   | .embed _off body => do
       let b ← generate name body
       return ⟨_, .embed b.2⟩
@@ -158,7 +164,8 @@ def generate (name : String) (program : QParamPPMAST) :
         let h ← constant hi
         return ⟨_, .descending h.2 b.2⟩
   | .nop | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ | .frameC _
-      | .prepMagic _ _ | .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ => some ⟨0, .leaf (fun _ ↦ rfl)⟩
+      | .prepMagic _ _ | .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _
+      | .prepAutoCcz _ => some ⟨0, .leaf (fun _ ↦ rfl)⟩
 
 #verify_clean Constant.sound
 #verify_clean Bound.sound

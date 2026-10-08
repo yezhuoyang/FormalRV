@@ -68,6 +68,7 @@ def locRate (rs : LocRates) : QParamPPMAST → ℝ
   | .prepMagic .yState _ => rs.pL
   | .prepMagic .tState _ => rs.pT
   | .prepMagic .cczState _ => rs.pT
+  | .prepAutoCcz _ => rs.pT
   | _ => 0
 
 theorem locRate_nonneg {rs : LocRates} (hrs : rs.Nonneg) (x : QParamPPMAST) :

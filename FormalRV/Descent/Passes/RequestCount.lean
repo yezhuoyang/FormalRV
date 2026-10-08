@@ -51,6 +51,7 @@ def rotFree (S : List String) : QParamPPMAST → Bool
   | .ppmRot .. => false
   | .app a b => rotFree S a && rotFree S b
   | .cond _ b => rotFree S b
+  | .condNot _ b => rotFree S b
   | .embed _ b => rotFree S b
   | .ite _ a b => rotFree S a && rotFree S b
   | .forRange _ _ _ b => rotFree S b
@@ -71,6 +72,7 @@ def countOf (genv : PPMGadgetEnv) (S : List String) : Nat → QParamPPMAST → O
     | .ppmRot .. => some (.lit 1)
     | .app a b => do pure (.add (← countOf genv S k a) (← countOf genv S k b))
     | .cond _ b => countOf genv S k b
+    | .condNot _ b => countOf genv S k b
     | .embed _ b => countOf genv S k b
     | .ite c a b => do pure (.branch c (← countOf genv S k a) (← countOf genv S k b))
     | .forRange v lo hi b => (countOf genv S k b).map (.loop v lo hi)
@@ -188,6 +190,16 @@ theorem countAll_rotFree {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
         simp only [countAll, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, reqCount,
           reqCount_seqAll, add_zero]
         exact ih env b x hp hb
+    | condNot c b =>
+      simp only [inst, Option.bind_eq_bind, Option.pure_def] at h
+      cases hb : inst genv ae f env b with
+      | none => simp [hb] at h
+      | some x =>
+        simp only [hb, Option.bind_some, Option.some.injEq] at h
+        subst h
+        simp only [countAll, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, reqCount,
+          reqCount_seqAll, add_zero]
+        exact ih env b x hp hb
     | embed o b =>
       simp only [inst, Option.bind_eq_bind, Option.pure_def] at h
       cases hb : inst genv ae f env b with
@@ -230,6 +242,7 @@ theorem countAll_rotFree {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
     | measP P d => simp only [inst, Option.some.injEq] at h; subst h; rfl
     | frameP P => simp only [inst, Option.some.injEq] at h; subst h; rfl
     | prepMagic sp a => simp only [inst, Option.some.injEq] at h; subst h; rfl
+    | prepAutoCcz a => simp only [inst, Option.some.injEq] at h; subst h; rfl
     | parityC v n s q d =>
       simp only [inst, Option.some.injEq] at h; subst h; simp [countAll, reqCount]
     | gate => simp [inst] at h
@@ -277,6 +290,17 @@ theorem countOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
               rw [countAll_append, ih k env a x ea ha ca, ih k env b y eb hb cb]
               rfl
     | cond c b =>
+      simp only [inst, Option.bind_eq_bind, Option.pure_def] at h
+      simp only [countOf] at hc
+      cases hb : inst genv ae f env b with
+      | none => simp [hb] at h
+      | some x =>
+        simp only [hb, Option.bind_some, Option.some.injEq] at h
+        subst h
+        simp only [countAll, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, reqCount,
+          reqCount_seqAll, add_zero]
+        exact ih k env b x ce hb hc
+    | condNot c b =>
       simp only [inst, Option.bind_eq_bind, Option.pure_def] at h
       simp only [countOf] at hc
       cases hb : inst genv ae f env b with
@@ -377,6 +401,9 @@ theorem countOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
       simp only [inst, Option.some.injEq] at h; simp only [countOf, Option.some.injEq] at hc
       subst h hc; rfl
     | prepMagic sp a =>
+      simp only [inst, Option.some.injEq] at h; simp only [countOf, Option.some.injEq] at hc
+      subst h hc; rfl
+    | prepAutoCcz a =>
       simp only [inst, Option.some.injEq] at h; simp only [countOf, Option.some.injEq] at hc
       subst h hc; rfl
     | parityC v n s q d =>

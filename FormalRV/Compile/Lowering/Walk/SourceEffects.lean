@@ -35,9 +35,11 @@ def body (calls : String → Flags) : QParamPPMAST → Flags
   | .measP _ destination => Flags.write destination.reg
   -- ★ a record parity writes its destination record (it reads, never writes, the sources)
   | .parityC _ _ _ _ destination => Flags.write destination.reg
+  -- ★ an |AutoCCZ> preparation binds ancilla ports exactly as `prepMagic` does
+  | .prepAutoCcz _ => ⟨true, false, false⟩
   | .app first second | .ite _ first second => (body calls first).join (body calls second)
   | .forRange _ _ _ inside | .forRangeH _ _ _ inside | .forRangeDown _ _ inside
-  | .embed _ inside | .cond _ inside => body calls inside
+  | .embed _ inside | .cond _ inside | .condNot _ inside => body calls inside
   | .call name _ _ => calls name
   | .nop | .gate _ | .rot _ | .frameP _ | .frameC _ | .ppmRot _ _ _ _ _ _ _ _ => {}
 

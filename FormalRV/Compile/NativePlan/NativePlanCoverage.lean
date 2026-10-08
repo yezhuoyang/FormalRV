@@ -19,6 +19,7 @@ def sourceChildren : QParamPPMAST → Option (List QParamPPMAST)
       return match index with | .lit 0 => [b] | .lit 1 => [a] | _ => [a, b]
   | .cond _ (.measP _ _) | .cond _ (.frameP _) => some []
   | .cond _ b => some [b]
+  | .condNot _ b => some [b]
   | _ => some []
 
 def instructionTag : Stmt → Nat

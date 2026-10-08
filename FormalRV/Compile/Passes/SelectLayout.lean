@@ -287,6 +287,9 @@ theorem selectL_sound_rules :
   | _, _, .rot _, _, h => by cases h
   | _, _, .frameC _, _, h => by cases h
   | _, _, .parityC _ _ _ _ _, _, h => by cases h
+  -- ⚠ refused by `selectL`'s wildcard: VQEC has no `|AutoCCZ>` request and no negated guard yet
+  | _, _, .prepAutoCcz _, _, h => by cases h
+  | _, _, .condNot _ _, _, h => by cases h
 
 theorem rules_selectL {bs : Binders} {δ : GExpr} {p : QParamPPMAST} {v : VProg}
     (h : SelectsL L sel μ π bs δ p v) : selectL L sel μ π bs δ p = some v := by
@@ -534,6 +537,7 @@ def InFamBody (callOK : VContext → String → List GExpr → GExpr → Prop) (
       if p.eval vctx.scope vctx.aenv then InFamBody callOK π bs δ vctx a
       else InFamBody callOK π bs δ vctx b
   | bs, δ, vctx, .cond _ b => InFamBody callOK π bs δ vctx b
+  | bs, δ, vctx, .condNot _ b => InFamBody callOK π bs δ vctx b
   | bs, δ, vctx, .embed e b => InFamBody callOK π bs (.add δ e) vctx b
   | _, δ, vctx, .call g args _ => callOK vctx g args δ
   | bs, δ, vctx, .measP ps _ => factorsOK L sel N dc π bs δ vctx ps
@@ -565,6 +569,7 @@ def famsBody (cb : VContext → String → List GExpr → GExpr → Bool) (π : 
   | bs, δ, vctx, .ite p a b =>
       if p.eval vctx.scope vctx.aenv then famsBody cb π bs δ vctx a else famsBody cb π bs δ vctx b
   | bs, δ, vctx, .cond _ b => famsBody cb π bs δ vctx b
+  | bs, δ, vctx, .condNot _ b => famsBody cb π bs δ vctx b
   | bs, δ, vctx, .embed e b => famsBody cb π bs (.add δ e) vctx b
   | _, δ, vctx, .call g args _ => cb vctx g args δ
   | bs, δ, vctx, .measP ps _ => factorsB L sel N dc π bs δ vctx ps
@@ -616,12 +621,14 @@ theorem famsBody_sound {cb : VContext → String → List GExpr → GExpr → Bo
       · rename_i hp; rw [if_pos hp] at h; exact iha _ _ _ h
       · rename_i hp; rw [if_neg hp] at h; exact ihb _ _ _ h
   | cond s b ih => intro bs δ vctx h; exact ih _ _ _ h
+  | condNot s b ih => intro bs δ vctx h; exact ih _ _ _ h
   | embed e b ih => intro bs δ vctx h; exact ih _ _ _ h
   | call g args m => intro bs δ vctx h; exact hcall _ _ _ _ h
   | measP ps d => intro bs δ vctx h; exact factorsB_sound L sel N dc h
   | frameP ps => intro bs δ vctx h; exact factorsB_sound L sel N dc h
   | ppmRot ng ps exp magic al ah cl ch => intro bs δ vctx h; exact factorsB_sound L sel N dc h
-  | gate _ | rot _ | meas _ _ | frameC _ | prepMagic _ _ | parityC _ _ _ _ _ | nop =>
+  | gate _ | rot _ | meas _ _ | frameC _ | prepMagic _ _ | parityC _ _ _ _ _ | nop
+  | prepAutoCcz _ =>
       intro _ _ _ _; trivial
   | forRangeH _ _ _ _ _ => intro _ _ _ _; trivial
 
@@ -1278,6 +1285,8 @@ theorem select_single {fam : String} {k dc : Nat} {sel : Chooser} {μ : String �
       intro bs δ; simp [selectL, select, operandsL_single (hπ bs) ps]
   | nop | prepMagic _ _ | gate _ | rot _ | meas _ _ | frameC _ | parityC _ _ _ _ _ =>
       intro _ _; rfl
+  -- both refused by `selectL` and `select` alike (their wildcards)
+  | prepAutoCcz _ | condNot _ _ _ => intro _ _; rfl
   | forRangeH _ _ _ _ _ => intro _ _; rfl
 
 theorem famOf_single_placed (fam : String) (k dc : Nat) (sel : Chooser) (bs : Binders)
@@ -1475,6 +1484,7 @@ theorem inFamBody_single (fam : String) (k dc : Nat) (sel : Chooser)
       · exact iha bs δ vctx
       · exact ihb bs δ vctx
   | cond s b ih => intro bs δ vctx; exact ih bs δ vctx
+  | condNot s b ih => intro bs δ vctx; exact ih bs δ vctx
   | embed e b ih => intro bs δ vctx; exact ih bs _ vctx
   | call g args m => intro bs δ vctx; exact hcall _ _ _ _
   | measP ps d | frameP ps | ppmRot _ ps _ _ _ _ _ _ =>
@@ -1483,7 +1493,8 @@ theorem inFamBody_single (fam : String) (k dc : Nat) (sel : Chooser)
       cases hfr
       exact ⟨⟨fam, k, 0, dc⟩, by simp [PLayout.lookup, singlePoint], rfl,
         by simp [VContext.eval, NExpr.eval], fun hd ↦ ⟨Nat.zero_le _, hd⟩⟩
-  | nop | prepMagic _ _ | gate _ | rot _ | meas _ _ | frameC _ | parityC _ _ _ _ _ =>
+  | nop | prepMagic _ _ | gate _ | rot _ | meas _ _ | frameC _ | parityC _ _ _ _ _
+  | prepAutoCcz _ =>
       intro _ _ _; trivial
   | forRangeH _ _ _ _ _ => intro _ _ _; trivial
 

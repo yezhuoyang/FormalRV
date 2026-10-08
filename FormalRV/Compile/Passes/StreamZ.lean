@@ -553,6 +553,8 @@ theorem AllAtoms.mono {Pr Pr' : QParamPPMAST → Prop} (h : ∀ p, Pr p → Pr' 
   | .ppmRot neg ps e m al ah cl ch, hp => h _ hp
   | .frameC r, hp => h _ hp
   | .parityC v n src q dst, hp => h _ hp
+  | .prepAutoCcz dst, hp => h _ hp
+  | .condNot cs b, hp => h _ hp
 
 theorem applyK_comp (q : Recs × Matrix d d ℂ) (M : KList d) (s : State (Density d)) :
     applyK (M.map fun q' => (q'.1, q'.2 * q.2)) s = applyK M ⟨q.2 * s.quantum * q.2ᴴ, q.1⟩ := by
@@ -609,6 +611,8 @@ theorem evalBody_kraus (K : AtomK d) (ctx : Context) (p : QParamPPMAST)
   | ppmRot neg ps e m al ah cl ch => rfl
   | frameC r => rfl
   | parityC v n src q dst => rfl
+  | prepAutoCcz dst => rfl
+  | condNot cs b _ => rfl
 
 /-- Loop trips of Kraus form are one Kraus form. -/
 theorem runIndices_kraus (g : Nat → Recs → KList d) (is : List Nat) (s : State (Density d)) :
@@ -705,6 +709,8 @@ theorem evalBody_krausL (K : AtomK d) (p : QParamPPMAST) (hp : WinL p) :
   | ppmRot neg ps e m al ah cl ch => intro ctx s; rfl
   | frameC r => intro ctx s; rfl
   | parityC v n src q dst => intro ctx s; rfl
+  | prepAutoCcz dst => intro ctx s; rfl
+  | condNot cs b _ => intro ctx s; rfl
 
 end Kraus
 
@@ -1343,6 +1349,10 @@ theorem leafWin_rewrites {W : Wires d} {axis : Context → List PFactorS → Mat
       refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
   | parityC v n src q dst =>
       refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+  | prepAutoCcz dst =>
+      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
+  | condNot cs b _ =>
+      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
 
 theorem leafWin_obl {W : Wires d} {axis : Context → List PFactorS → Matrix d d ℂ}
     {other : AtomK d} {ctx : Context} {c h : GExpr}
@@ -1372,6 +1382,8 @@ theorem leafWin_obl {W : Wires d} {axis : Context → List PFactorS → Matrix d
   | ppmRot neg ps e m al ah cl cH => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
   | frameC r => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
   | parityC v n src q dst => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
+  | prepAutoCcz dst => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
+  | condNot cs b _ => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
 
 /-- **`stream_sound`.**  Let `U` be a window of Pauli-product measurements and frames that reads the
 cold wire `c` only as `Z` and does not touch the scratch wire `h` (`LeafWin`), within the contract
@@ -1872,6 +1884,8 @@ theorem allAtoms_winL : ∀ (p : QParamPPMAST), AllAtoms (fun _ => True) p → W
   | .ppmRot neg ps e m al ah cl ch, _ => trivial
   | .frameC r, _ => trivial
   | .parityC v n src q dst, _ => trivial
+  | .prepAutoCcz dst, _ => trivial
+  | .condNot cs b, _ => trivial
 
 /-- The window `U'` rewrites the window `U` up to the contract relation `KR`. -/
 inductive RewritesR (KR : Recs × Matrix d d ℂ → Recs × Matrix d d ℂ → Prop) (K : AtomK d)

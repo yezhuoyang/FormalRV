@@ -57,6 +57,7 @@ def deriveRecursive (cycles : List String) (functions : List Functions)
       let cb ← deriveRecursive cycles functions pending b
       if guardsRecursion cycles a b then ca.guarded g cb else pure (ca.add cb)
   | .cond _ b | .embed _ b => deriveRecursive cycles functions pending b
+  | .condNot _ b => deriveRecursive cycles functions pending b
   | .forRange v lo hi b | .forRangeH v lo hi b => do
       let lo ← index lo
       let hi ← index hi

@@ -34,8 +34,11 @@ reads `v = 0` and reports only the FIRST trip's sites — leaving every later tr
 unprepared in the checker's input, which reads as a compiler failure that is not one. -/
 partial def magicSitesOf (env : VarEnv) : QParamPPMAST → List (Nat × MagicSpecies)
   | .prepMagic sp d => [(d.eval env [], sp)]
+  -- ★ all nine sites start from `|0>` (the ground program prepares them); `.cczState` prints "zero"
+  | .prepAutoCcz d  => (List.range 9).map (fun k => (d.eval env [] + k, MagicSpecies.cczState))
   | .app a b        => magicSitesOf env a ++ magicSitesOf env b
   | .cond _ b       => magicSitesOf env b
+  | .condNot _ b    => magicSitesOf env b
   | .embed _ b      => magicSitesOf env b
   | .ite _ x y      => magicSitesOf env x ++ magicSitesOf env y
   | .forRange v lo hi b =>

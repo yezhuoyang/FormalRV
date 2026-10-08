@@ -248,6 +248,9 @@ def validatePrefixWith
   | .frameC _ => .error "unsupported source: signed-angle Clifford frame"
   | .parityC _ _ _ _ _ => .error "unsupported source: record parity needs a parity-record target check"
   | .ppmRot _ _ _ _ _ _ _ _ => .error "unsupported source: symbolic rotation needs a synthesis contract"
+  -- ⚠ STAGE 2: the `.qec` has no `|AutoCCZ>` magic kind and no negated selector yet
+  | .prepAutoCcz _ => .error "unsupported source: |AutoCCZ> preparation needs a .qec magic kind"
+  | .condNot _ _ => .error "unsupported source: negated runtime guard needs a negated .qec selector"
 
 def validatePrefix (code : CodeBlock) (decls : List (String × String × Nat))
     (state : State) (source : QParamPPMAST) (target : List Prog) :

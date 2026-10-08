@@ -264,6 +264,36 @@ def prepCirc (ancBase a : GExpr) : MagicSpecies → Option Circ
       let s2 := GExpr.add ancBase (.add a (.lit 2))
       some (.seq (.H s0) (.seq (.H s1) (.seq (.CCX s0 s1 s2) (.H s2))))
 
+/-- **ONE ROUTING PAIR OF AN `|AutoCCZ⟩` STATE** on sites `p, q`, linked from state qubits `u, v`:
+`H p; CNOT p q; H q` makes `CZ|++⟩ = Σ (-1)^(pq) |pq⟩/2` from `|00⟩`, and `CNOT u p; CNOT v q`
+(state qubit = control) links it, giving `Σ (-1)^((p⊕u)(q⊕v)) |pq⟩/2` per state branch
+(`CCZ_SELECTION_PASS.md` §8.2, pair lemma). -/
+def autoPairCirc (p q u v : GExpr) : Circ :=
+  .seq (.H p) (.seq (.CX p q) (.seq (.H q) (.seq (.CX u p) (.CX v q))))
+
+/-- **`prepare |AutoCCZ> -> anc[a]` — THE NINE-SITE RESOURCE, PREPARED FROM `|0…0⟩`.**
+
+    sites a, a+1, a+2        the |CCZ> state x, y, z:  H, H, CCX, H   (= `prepCirc .cczState`)
+    pair (a+3, a+4)          linked from (y, z) = (a+1, a+2)          the (b, t) fix-up
+    pair (a+5, a+6)          linked from (x, z) = (a,   a+2)          the (a, t) fix-up
+    pair (a+7, a+8)          linked from (x, y) = (a,   a+1)          the (a, b) fix-up
+
+⚠ Under the same `|0⟩` precondition as `prepCirc` (`PrepFromZero`, per site); `allocCircAt`
+discharges it with nine resets first.  The site expressions are spelled as `prepCirc .cczState`
+spells its three (`ancBase + a` for site 0, `ancBase + (a + k)` otherwise). -/
+def prepAutoCirc (ancBase a : GExpr) : Circ :=
+  let s0 := GExpr.add ancBase a
+  let s1 := GExpr.add ancBase (.add a (.lit 1))
+  let s2 := GExpr.add ancBase (.add a (.lit 2))
+  let s3 := GExpr.add ancBase (.add a (.lit 3))
+  let s4 := GExpr.add ancBase (.add a (.lit 4))
+  let s5 := GExpr.add ancBase (.add a (.lit 5))
+  let s6 := GExpr.add ancBase (.add a (.lit 6))
+  let s7 := GExpr.add ancBase (.add a (.lit 7))
+  let s8 := GExpr.add ancBase (.add a (.lit 8))
+  .seq (.seq (.H s0) (.seq (.H s1) (.seq (.CCX s0 s1 s2) (.H s2))))
+    (.seq (autoPairCirc s3 s4 s1 s2) (.seq (autoPairCirc s5 s6 s0 s2) (autoPairCirc s7 s8 s0 s1)))
+
 /-! ## §4. ★★★ THE ARROW. -/
 
 /-- **`QParamPPMAST → Circ`, at an accumulated placement offset.**
@@ -290,7 +320,12 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
   | _,   .prepMagic sp a => prepCirc ancBase a sp
   -- ⚠ A RECORD PARITY IS REFUSED: `Circ` has no classical record write to interpret it by.
   | _,   .parityC _ _ _ _ _ => none
+  -- ★ the nine-site `|AutoCCZ⟩`, under `PrepFromZero` on each site (as `prepCirc`)
+  | _,   .prepAutoCcz a  => some (prepAutoCirc ancBase a)
   | off, .cond cs b      => (toCircAt ancBase mBase measAnc off b).map (Circ.cif (recOf mBase cs))
+  -- ★ THE NEGATED GUARD WITH EXISTING STEPS ONLY: flip the record wire, guard, flip it back.
+  | off, .condNot cs b   => (toCircAt ancBase mBase measAnc off b).map (fun b' =>
+      .seq (.X (recOf mBase cs)) (.seq (.cif (recOf mBase cs) b') (.X (recOf mBase cs))))
   | off, .embed o b      => toCircAt ancBase mBase measAnc (.add off o) b
   | off, .app a b        =>
       match toCircAt ancBase mBase measAnc off a, toCircAt ancBase mBase measAnc off b with
@@ -370,6 +405,7 @@ def inlineCalls (genv : PPMGadgetEnv) : Nat → QParamPPMAST → QParamPPMAST
       | .app a b            => .app (inlineCalls genv fuel a) (inlineCalls genv fuel b)
       | .ite p' x y         => .ite p' (inlineCalls genv fuel x) (inlineCalls genv fuel y)
       | .cond c b           => .cond c (inlineCalls genv fuel b)
+      | .condNot c b        => .condNot c (inlineCalls genv fuel b)
       | .embed o b          => .embedHygienic o (inlineCalls genv fuel b)
       | .forRange v lo hi b => .forRange v lo hi (inlineCalls genv fuel b)
       | .forRangeH v lo hi b => .forRangeH v lo hi (inlineCalls genv fuel b)
@@ -445,7 +481,7 @@ def mWrites : QParamPPMAST → List GExpr
   | .meas _ _    => []          -- `.meas` always names the `c` register
   | .parityC _ _ _ _ dst => match dst.reg with | .m => [dst.idx] | .c => []
   | .app a b | .ite _ a b => mWrites a ++ mWrites b
-  | .cond _ b | .embed _ b => mWrites b
+  | .cond _ b | .condNot _ b | .embed _ b => mWrites b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => mWrites b
   | _ => []
 
@@ -454,7 +490,7 @@ into the SAME slot unless its index mentions the binder, so this is refused whol
 def mWriteUnderLoop : QParamPPMAST → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => !(mWrites b).isEmpty
   | .app a b | .ite _ a b => mWriteUnderLoop a || mWriteUnderLoop b
-  | .cond _ b | .embed _ b => mWriteUnderLoop b
+  | .cond _ b | .condNot _ b | .embed _ b => mWriteUnderLoop b
   | _ => false
 
 /-- **THE PRECONDITION `toCirc` SILENTLY NEEDS.**  Each `m` slot written at most once, and no `m`
@@ -516,9 +552,11 @@ def mWidth : QParamPPMAST → GExpr
   --   `toBaseCom`'s XOR would cancel them IN PAIRS — the exact defect the freshening exists to
   --   prevent, reintroduced through the back door.
   | .prepMagic sp _       => if sp == .cczState then .lit 3 else .lit 1
+  -- ⚠ NINE resets, nine emitter slots — the same stride argument as the arm above
+  | .prepAutoCcz _        => .lit 9
   | .parityC _ _ _ _ dst  => match dst.reg with | .m => .lit 1 | .c => .lit 0
   | .app a b | .ite _ a b => .add (mWidth a) (mWidth b)
-  | .cond _ b | .embed _ b => mWidth b
+  | .cond _ b | .condNot _ b | .embed _ b => mWidth b
   | .forRange v lo hi b   => .mul (.sub hi lo) (recordPitch v hi (mWidth b))
   | .forRangeH v lo hi b  => .mul (.sub hi lo) (recordPitch v hi (mWidth b))
   | .forRangeDown v hi b  => .mul hi (recordPitch v hi (mWidth b))
@@ -613,6 +651,28 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
       (prepCirc ancBase a sp).map
         (fun c => (Circ.seq (Circ.mzInto (.add ancBase a) (.add mBase base)) c,
                    .add base (.lit 1), cm))
+  -- ★ `|AutoCCZ⟩`: nine sites, nine resets in site order, nine emitter records, then the
+  --   preparation circuit.  Spelled as the `.cczState` branch above spells its three.
+  | _,   base, cm, .prepAutoCcz a =>
+      some (Circ.seq (Circ.mzInto (.add ancBase a) (.add mBase base))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 1)))
+                         (.add mBase (.add base (.lit 1))))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 2)))
+                         (.add mBase (.add base (.lit 2))))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 3)))
+                         (.add mBase (.add base (.lit 3))))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 4)))
+                         (.add mBase (.add base (.lit 4))))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 5)))
+                         (.add mBase (.add base (.lit 5))))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 6)))
+                         (.add mBase (.add base (.lit 6))))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 7)))
+                         (.add mBase (.add base (.lit 7))))
+             (Circ.seq (Circ.mzInto (.add ancBase (.add a (.lit 8)))
+                         (.add mBase (.add base (.lit 8))))
+               (prepAutoCirc ancBase a))))))))),
+            .add base (.lit 9), cm)
   | off, base, cm, .cond cs b      =>
       let wire? : Option GExpr :=
         match cs.reg with
@@ -623,6 +683,17 @@ def allocCircAt (ancBase mBase measAnc : GExpr) :
       | some wire =>
           (allocCircAt ancBase mBase measAnc off base cm b).map
             (fun r => (Circ.cif wire r.1, r.2.1, r.2.2))
+  -- ★ THE NEGATED GUARD: the same wire resolution, then `X w; cif w body; X w`.
+  | off, base, cm, .condNot cs b   =>
+      let wire? : Option GExpr :=
+        match cs.reg with
+        | .c => some cs.idx
+        | .m => (cm.find? (fun e => e.1 == cs.idx)).map Prod.snd
+      match wire? with
+      | none      => none                    -- ⚠ conditioning on an unwritten outcome: REFUSE
+      | some wire =>
+          (allocCircAt ancBase mBase measAnc off base cm b).map
+            (fun r => (Circ.seq (.X wire) (Circ.seq (Circ.cif wire r.1) (.X wire)), r.2.1, r.2.2))
   | off, base, cm, .app a b        =>
       match allocCircAt ancBase mBase measAnc off base cm a with
       | none => none
@@ -720,6 +791,13 @@ example : toCircAt cfg.1 cfg.2.1 cfg.2.2 (.lit 7) (.frameP [⟨.lit 3, PKind.x, 
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .tState (.lit 0))
         ≠ toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .yState (.lit 0)) := by decide
 example : (toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepMagic .cczState (.lit 0))).isSome := by decide
+
+/-- ★ THE NINE-SITE `|AutoCCZ⟩` TRANSLATES, takes nine record slots, and differs from `|CCZ⟩`. -/
+example : (toCirc cfg.1 cfg.2.1 cfg.2.2 (.prepAutoCcz (.lit 0))).isSome := by decide
+example : (mWidth (.prepAutoCcz (.lit 0))).eval [] [] = 9 := by decide
+example : (toCircFresh (.lit 100) (.lit 200) (.lit 99) (.prepAutoCcz (.lit 0))).isSome := by decide
+example : toCircFresh (.lit 100) (.lit 200) (.lit 99) (.prepAutoCcz (.lit 0))
+        ≠ toCircFresh (.lit 100) (.lit 200) (.lit 99) (.prepMagic .cczState (.lit 0)) := by decide
 
 /-- ⚠ THE REFUSALS, pinned so none of them can be quietly given a circuit. -/
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.rot ⟨false, .lit 2, dz⟩) = none := by decide
@@ -833,6 +911,18 @@ example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
 /-- ★ …and the same block DOES translate once the outcome is written first. -/
 example : (toCircFresh (.lit 100) (.lit 200) (.lit 99)
             (.app (.measP dz ⟨.lit 7, .m⟩) (.cond ⟨.lit 7, .m⟩ (.frameP dz)))).isSome := by decide
+
+/-- ★ THE NEGATED GUARD: refused on an unwritten outcome, translated once it is written, and a
+DIFFERENT circuit from the positive guard (the record wire is flipped around the `cif`). -/
+example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.condNot ⟨.lit 7, .m⟩ (.frameP dz)) = none := by decide
+example : (toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.app (.measP dz ⟨.lit 7, .m⟩) (.condNot ⟨.lit 7, .m⟩ (.frameP dz)))).isSome := by
+  decide
+example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.app (.measP dz ⟨.lit 7, .m⟩) (.condNot ⟨.lit 7, .m⟩ (.frameP dz)))
+        ≠ toCircFresh (.lit 100) (.lit 200) (.lit 99)
+            (.app (.measP dz ⟨.lit 7, .m⟩) (.cond ⟨.lit 7, .m⟩ (.frameP dz))) := by decide
 
 /-- ⚠ A BINDING MADE INSIDE A LOOP DOES NOT ESCAPE IT — a later `when` refuses rather than
 resolving to the last trip's wire by accident. -/

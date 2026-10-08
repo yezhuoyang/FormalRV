@@ -107,6 +107,7 @@ def inst (genv : PPMGadgetEnv) (ae : ArrEnv) : Nat → VarEnv → QParamPPMAST �
     | .measP P d => some [.measP (P.map (litF env ae)) (litC env ae d)]
     | .frameP P => some [.frameP (P.map (litF env ae))]
     | .prepMagic sp a => some [.prepMagic sp (litE env ae a)]
+    | .prepAutoCcz a => some [.prepAutoCcz (litE env ae a)]
     | .app a b => do
         let x ← inst genv ae f env a
         let y ← inst genv ae f env b
@@ -114,6 +115,9 @@ def inst (genv : PPMGadgetEnv) (ae : ArrEnv) : Nat → VarEnv → QParamPPMAST �
     | .cond c b => do
         let x ← inst genv ae f env b
         pure [.cond (litC env ae c) (QParamPPMAST.seqAll x)]
+    | .condNot c b => do
+        let x ← inst genv ae f env b
+        pure [.condNot (litC env ae c) (QParamPPMAST.seqAll x)]
     | .embed o b => do
         let x ← inst genv ae f env b
         pure [.embed (litE env ae o) (QParamPPMAST.seqAll x)]
@@ -194,6 +198,11 @@ theorem inst_mono (genv : PPMGadgetEnv) (ae : ArrEnv) :
         | none => simp [ha, hb] at h
         | some y => simp only [ha, hb, Option.bind_some] at h; simp [ih' env a x ha, ih' env b y hb, h]
     | cond c b =>
+      simp only [inst, Option.bind_eq_bind, Option.pure_def] at h ⊢
+      cases hb : inst genv ae f env b with
+      | none => simp [hb] at h
+      | some y => simp only [hb, Option.bind_some] at h; simp [ih' env b y hb, h]
+    | condNot c b =>
       simp only [inst, Option.bind_eq_bind, Option.pure_def] at h ⊢
       cases hb : inst genv ae f env b with
       | none => simp [hb] at h

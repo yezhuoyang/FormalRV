@@ -107,7 +107,8 @@ theorem runIndices_congr (f g : Nat → Step α) (h : ∀ i, f i = g i) (is : Li
 /-- Exactly the executable leaves of the existing syntax. Structural nodes are not leaf contracts. -/
 def IsLeaf : QParamPPMAST → Prop
   | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ | .frameC _ |
-      .prepMagic _ _ | .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ => True
+      .prepMagic _ _ | .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ | .prepAutoCcz _ |
+      .condNot _ _ => True
   | _ => False
 
 /-- Structural interpretation. Every executable leaf is delegated explicitly to the algebra. -/
@@ -158,6 +159,8 @@ theorem evalBody_congr (a b : LeafAlgebra α) (ca cb : CallAlgebra α)
   | prepMagic sp dst => exact hleaf ctx _ trivial
   | ppmRot ng ps exp magic al ah cl ch => exact hleaf ctx _ trivial
   | parityC v n src q dst => exact hleaf ctx _ trivial
+  | prepAutoCcz a => exact hleaf ctx _ trivial
+  | condNot c p ih => exact hleaf ctx _ trivial
 
 /-- A fuel unit is consumed only when entering a resolved gadget body. Every other constructor,
 including every loop iteration, uses the current call-depth budget. -/
@@ -283,6 +286,8 @@ theorem evalBody_contract (inv : State α → Prop) (a b : LeafAlgebra α)
   | prepMagic sp dst => exact hleaf ctx _ trivial
   | ppmRot ng ps exp magic al ah cl ch => exact hleaf ctx _ trivial
   | parityC v n src q dst => exact hleaf ctx _ trivial
+  | prepAutoCcz a => exact hleaf ctx _ trivial
+  | condNot c p ih => exact hleaf ctx _ trivial
 
 /-- The admissible-state version of compositional correctness: every local contract proves
 both its branch instrument and preservation, so the premises remain available after sequencing,

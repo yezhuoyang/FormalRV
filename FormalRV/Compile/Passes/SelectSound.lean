@@ -123,6 +123,8 @@ def reservedFree : QParamPPMAST → Bool
   | .frameP ps => factorsFree ps
   | .prepMagic _ d => free d
   | .ppmRot _ ps exp _ _ _ _ _ => factorsFree ps && free exp
+  | .prepAutoCcz d => free d
+  | .condNot s b => free s.idx && reservedFree b
   | _ => true
 
 /-! ## §3. The VQEC semantics -/

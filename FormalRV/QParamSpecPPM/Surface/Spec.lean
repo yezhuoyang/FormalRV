@@ -120,6 +120,7 @@ partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
           | _ => 0
   | .app a b | .ite _ a b => frameRefusals genv env aenv a + frameRefusals genv env aenv b
   | .cond _ b | .embed _ b => frameRefusals genv env aenv b
+  | .condNot _ b => frameRefusals genv env aenv b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b =>
       frameRefusals genv env aenv b
   | _ => 0

@@ -106,6 +106,12 @@ theorem Inst.cond {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {c : CSite}
   obtain ⟨f, hf⟩ := hb
   exact ⟨f + 1, by simp [inst, hf]⟩
 
+theorem Inst.condNot {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {c : CSite}
+    {b : QParamPPMAST} {B : List QParamPPMAST} (hb : Inst genv ae env b B) :
+    Inst genv ae env (.condNot c b) [.condNot (litC env ae c) (QParamPPMAST.seqAll B)] := by
+  obtain ⟨f, hf⟩ := hb
+  exact ⟨f + 1, by simp [inst, hf]⟩
+
 theorem Inst.ite {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {p : GPred}
     {x y : QParamPPMAST} {L : List QParamPPMAST}
     (h : Inst genv ae env (if p.eval env ae then x else y) L) :

@@ -101,6 +101,8 @@ theorem GOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A n 
   | .forRangeDown _ _ _, _, h => by simp [GOK] at h
   | .call _ _ _, _, h => by simp [GOK] at h
   | .frameC _, _, h => by simp [GOK] at h
+  | .prepAutoCcz _, _, h => by simp [GOK] at h
+  | .condNot _ _, _, h => by simp [GOK] at h
 
 theorem GOK_seqAll {ae : ArrEnv} {D : Nat} {A : Nat → Prop} {off : Nat} :
     ∀ L : List QParamPPMAST, (∀ x ∈ L, GOK ae D A off x) → GOK ae D A off (QParamPPMAST.seqAll L)
@@ -166,6 +168,8 @@ theorem resolve_GOK {ae : ArrEnv} {D : Nat} {pol : Synthesis.Policy} (hpol : Pol
   | .forRangeDown _ _ _, _, _, _, hx => by simp [GOK] at hx
   | .call _ _ _, _, _, _, hx => by simp [GOK] at hx
   | .frameC _, _, _, _, hx => by simp [GOK] at hx
+  | .prepAutoCcz _, _, _, _, hx => by simp [GOK] at hx
+  | .condNot _ _, _, _, _, hx => by simp [GOK] at hx
 
 theorem rsv_GOK {ae : ArrEnv} {D : Nat} {pol : Synthesis.Policy} (hpol : PolicyOK ae D pol)
     (off : Nat) : ∀ (G G' : List QParamPPMAST), rsv pol G = some G' →
@@ -312,6 +316,8 @@ theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
     | forRangeDown v hi b => simp [GOK] at hx
     | call n args pl => simp [GOK] at hx
     | frameC r => simp [GOK] at hx
+    | prepAutoCcz a => simp [GOK] at hx
+    | condNot c b => simp [GOK] at hx
 
 theorem scopeL_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} (F : Nat) (off : Nat) :
     ∀ (L : List QParamPPMAST) (base : GExpr) (am : AMap) (outs : List QParamPPMAST) (b : GExpr)
@@ -410,6 +416,8 @@ theorem alloc_mono {ae : ArrEnv} : ∀ (x : QParamPPMAST) (cfg : Placement) (bas
   | .call _ _ _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
   | .ppmRot _ _ _ _ _ _ _ _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
   | .frameC _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
+  | .prepAutoCcz _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
+  | .condNot _ _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
 
 theorem fac_wire {ae : ArrEnv} {D B ancB mB : Nat} {cfg : Placement} {o : Nat} (hD : D ≤ ancB)
     (hA : ancB + B ≤ mB) (ha : cfg.ancBase.eval [] ae = ancB) (ho : cfg.dataOff.eval [] ae = o)
@@ -586,6 +594,8 @@ theorem alloc_circOK {ae : ArrEnv} {dim D B R ancB mB mA : Nat} (hD : D ≤ ancB
   | .forRangeDown _ _ _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
   | .call _ _ _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
   | .frameC _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
+  | .prepAutoCcz _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
+  | .condNot _ _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
 
 /-! ## The checker, from the data condition -/
 
@@ -1210,6 +1220,8 @@ theorem DOK_measNorm {ae : ArrEnv} {D : Nat} :
   | .forRangeDown _ _ _, _, h => by simp [GOK] at h
   | .call _ _ _, _, h => by simp [GOK] at h
   | .frameC _, _, h => by simp [GOK] at h
+  | .prepAutoCcz _, _, h => by simp [GOK] at h
+  | .condNot _ _, _, h => by simp [GOK] at h
 
 /-- ★★ **The Clifford+T policy's blocks keep the data condition**: every block acts on the
 request's own data wires and on fresh ancilla sites. -/

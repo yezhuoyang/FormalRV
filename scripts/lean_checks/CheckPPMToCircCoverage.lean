@@ -55,6 +55,10 @@ partial def refusedIn (acc : Refused) : List QParamPPMAST → Refused
       | .call _ _ _           => refusedIn { acc with call := acc.call + 1 } ps
       | .app a b | .ite _ a b => refusedIn acc (a :: b :: ps)
       | .cond _ b | .embed _ b => refusedIn acc (b :: ps)
+      -- ★ a refused leaf under a negated guard is still refused: walk the body
+      | .condNot _ b          => refusedIn acc (b :: ps)
+      -- not a refused leaf: `allocCircAt` lowers it (`ToCirc.prepAutoCirc`)
+      | .prepAutoCcz _        => refusedIn acc ps
       | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => refusedIn acc (b :: ps)
       | _                     => refusedIn acc ps
 

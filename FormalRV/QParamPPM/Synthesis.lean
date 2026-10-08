@@ -42,6 +42,7 @@ def resolve (policy : Policy) : QParamPPMAST → Option QParamPPMAST
   | .ppmRot neg axis exp magic al ah cl ch => policy ⟨neg, axis, exp, magic, al, ah, cl, ch⟩
   | .app a b => return .app (← resolve policy a) (← resolve policy b)
   | .cond c b => return .cond c (← resolve policy b)
+  | .condNot c b => return .condNot c (← resolve policy b)
   | .embed o b => return .embed o (← resolve policy b)
   | .ite p a b => return .ite p (← resolve policy a) (← resolve policy b)
   | .forRange v lo hi b => return .forRange v lo hi (← resolve policy b)

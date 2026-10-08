@@ -36,6 +36,7 @@ theorem inFamBody_single_of (fam : String) (k dc : Nat) (sel : Chooser) (π : Mo
       · exact iha bs δ vctx
       · exact ihb bs δ vctx
   | cond s b ih => intro bs δ vctx; exact ih bs δ vctx
+  | condNot s b ih => intro bs δ vctx; exact ih bs δ vctx
   | embed e b ih => intro bs δ vctx; exact ih bs _ vctx
   | call g args m => intro bs δ vctx; exact hcall _ _ _ _
   | measP ps d | frameP ps | ppmRot _ ps _ _ _ _ _ _ =>
@@ -44,7 +45,8 @@ theorem inFamBody_single_of (fam : String) (k dc : Nat) (sel : Chooser) (π : Mo
       cases hfr
       exact ⟨⟨fam, k, 0, dc⟩, by simp [PLayout.lookup, singlePoint], rfl,
         by simp [VContext.eval, NExpr.eval], fun hd ↦ ⟨Nat.zero_le _, hd⟩⟩
-  | nop | prepMagic _ _ | gate _ | rot _ | meas _ _ | frameC _ | parityC _ _ _ _ _ =>
+  | nop | prepMagic _ _ | gate _ | rot _ | meas _ _ | frameC _ | parityC _ _ _ _ _
+  | prepAutoCcz _ =>
       intro _ _ _; trivial
   | forRangeH _ _ _ _ _ => intro _ _ _; trivial
 

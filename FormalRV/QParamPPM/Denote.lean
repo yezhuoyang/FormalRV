@@ -181,6 +181,10 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
           then xor acc (s.rdC src.reg (src.idx.eval ((v, k) :: env) aenv)) else acc) false)
   -- ★ THE OUTCOME-CONDITIONED FORM — `Circ.denote`'s `.cif`, reading the register the site names.
   | .cond cs b, s => if s.rdC cs.reg (cs.idx.eval env aenv) then b.denote env aenv s else s
+  -- ★ THE NEGATED GUARD — the body runs when the record reads `0`.
+  | .condNot cs b, s => if s.rdC cs.reg (cs.idx.eval env aenv) then s else b.denote env aenv s
+  -- ⚠ ERASED, as `prepMagic`: an `|AutoCCZ⟩` is not a basis state.  `basisDefinedN` refuses it.
+  | .prepAutoCcz _, s => s
   -- ⚠ A CALL HAS NO MEANING UNTIL INLINED — `Circ.denote` makes the same choice for `.call`.
   | .call _ _ _, s => s
   | .app a b, s => b.denote env aenv (a.denote env aenv s)
@@ -210,7 +214,7 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
 reap that deleted `Circ.denote?` called *"not a guard; a false receipt"*.  This one does not repeat
 it: every constructor `denote` sends to the identity is refused here. -/
 def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
-  | .rot _ | .ppmRot _ _ _ _ _ _ _ _ | .prepMagic _ _ | .call _ _ _ => false
+  | .rot _ | .ppmRot _ _ _ _ _ _ _ _ | .prepMagic _ _ | .prepAutoCcz _ | .call _ _ _ => false
   | .gate _ | .meas _ _ | .nop => true
   -- ★ a record parity moves no wire; its value action is exact
   | .parityC _ _ _ _ _ => true
@@ -222,7 +226,7 @@ def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   --   test is deliberate: `basisDefinedN` has no environment, so a symbolic exponent cannot be
   --   shown to be 1 and must be refused rather than guessed.
   | .frameC r => r.exp == .lit 1 && r.axis.all (fun f => f.kind == .z || f.kind == .x)
-  | .cond _ b | .embed _ b => b.basisDefinedN
+  | .cond _ b | .condNot _ b | .embed _ b => b.basisDefinedN
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.basisDefinedN
   | .app a b | .ite _ a b => a.basisDefinedN && b.basisDefinedN
 

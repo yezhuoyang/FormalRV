@@ -66,6 +66,7 @@ partial def reqs : QParamPPMAST → List (Nat × Bool × Nat)
   | .ppmRot neg P e _ _ _ _ _ => [(e.eval [] [], neg, P.length)]
   | .app a b => reqs a ++ reqs b
   | .cond _ b | .embed _ b => reqs b
+  | .condNot _ b => reqs b
   | _ => []
 
 def ratF (x : ℚ) : Float := Float.ofInt x.num / Float.ofNat x.den

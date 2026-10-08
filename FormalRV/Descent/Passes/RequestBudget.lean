@@ -51,6 +51,7 @@ def reqOf (genv : PPMGadgetEnv) (S : List String) : Nat → QParamPPMAST → Opt
     | .ppmRot _ _ e .. => some (.req e)
     | .app a b => do pure (.add (← reqOf genv S k a) (← reqOf genv S k b))
     | .cond _ b => reqOf genv S k b
+    | .condNot _ b => reqOf genv S k b
     | .embed _ b => reqOf genv S k b
     | .ite c a b => do pure (.branch c (← reqOf genv S k a) (← reqOf genv S k b))
     | .forRange v lo hi b => (reqOf genv S k b).map (.loop v lo hi)
@@ -81,11 +82,12 @@ theorem reqBudget_of_count : ∀ x : QParamPPMAST, reqCount x = 0 → reqBudget 
       simp only [reqCount, Nat.add_eq_zero_iff] at h
       simp [reqBudget, reqBudget_of_count a h.1, reqBudget_of_count b h.2]
   | .cond _ b, h => by simpa [reqBudget] using reqBudget_of_count b (by simpa [reqCount] using h)
+  | .condNot _ b, h => by simpa [reqBudget] using reqBudget_of_count b (by simpa [reqCount] using h)
   | .embed _ b, h => by simpa [reqBudget] using reqBudget_of_count b (by simpa [reqCount] using h)
   | .nop, _ | .gate _, _ | .rot _, _ | .meas _ _, _ | .measP _ _, _ | .frameP _, _
   | .frameC _, _ | .prepMagic _ _, _ | .ite _ _ _, _ | .forRange _ _ _ _, _
   | .forRangeH _ _ _ _, _ | .forRangeDown _ _ _, _ | .call _ _ _, _
-  | .parityC _ _ _ _ _, _ => by simp [reqBudget]
+  | .parityC _ _ _ _ _, _ | .prepAutoCcz _, _ => by simp [reqBudget]
 
 theorem budget_of_count {L : List QParamPPMAST} (h : countAll L = 0) : budget eps L = 0 := by
   induction L with
@@ -158,6 +160,17 @@ theorem reqOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
               rw [budget_append]
               exact add_le_add (ih k env a x ea ha ca) (ih k env b y eb hb cb)
     | cond c b =>
+      simp only [inst, Option.bind_eq_bind, Option.pure_def] at h
+      simp only [reqOf] at hc
+      cases hb : inst genv ae f env b with
+      | none => simp [hb] at h
+      | some x =>
+        simp only [hb, Option.bind_some, Option.some.injEq] at h
+        subst h
+        simp only [budget, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
+          reqBudget, reqBudget_seqAll]
+        exact ih k env b x re hb hc
+    | condNot c b =>
       simp only [inst, Option.bind_eq_bind, Option.pure_def] at h
       simp only [reqOf] at hc
       cases hb : inst genv ae f env b with
@@ -274,6 +287,9 @@ theorem reqOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
       simp only [inst, Option.some.injEq] at h; simp only [reqOf, Option.some.injEq] at hc
       subst h hc; simp [budget, reqBudget, ReqE.eval]
     | prepMagic sp a =>
+      simp only [inst, Option.some.injEq] at h; simp only [reqOf, Option.some.injEq] at hc
+      subst h hc; simp [budget, reqBudget, ReqE.eval]
+    | prepAutoCcz a =>
       simp only [inst, Option.some.injEq] at h; simp only [reqOf, Option.some.injEq] at hc
       subst h hc; simp [budget, reqBudget, ReqE.eval]
     | parityC v n s q d =>

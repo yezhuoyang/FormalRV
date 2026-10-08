@@ -63,6 +63,9 @@ def NoiseRates.Nonneg (ns : NoiseRates) : Prop := 0 ≤ ns.pL ∧ 0 ≤ ns.pT
 /-- A ground instruction the allocator emits as one physical step. -/
 def isLeaf : QParamPPMAST → Bool
   | .gate _ | .meas _ _ | .measP _ _ | .frameP _ | .prepMagic _ _ | .parityC _ _ _ _ _ => true
+  -- ⚠ S-ACCX stage 2: `|AutoCCZ⟩` and the negated guard are not yet located/noisy steps (no
+  --   realisation is proved for them); they get their arms with the stage-3 leaf.
+  | .prepAutoCcz _ | .condNot _ _ => false
   | _ => false
 
 /-- The error bound of one physical step. -/
@@ -73,6 +76,7 @@ def leafRate (ns : NoiseRates) : QParamPPMAST → ℝ
   | .prepMagic .yState _ => ns.pL
   | .prepMagic .tState _ => ns.pT
   | .prepMagic .cczState _ => ns.pT
+  | .prepAutoCcz _ => ns.pT
   | _ => 0
 
 /-- Steps charged `pL`: logical measurements, `|Y+>` preparations and gate leaves, including those
@@ -84,6 +88,7 @@ def countL : QParamPPMAST → Nat
   | .prepMagic .yState _ => 1
   | .app a b => countL a + countL b
   | .cond _ b => countL b
+  | .condNot _ b => countL b
   | .embed _ b => countL b
   | _ => 0
 
@@ -91,8 +96,10 @@ def countL : QParamPPMAST → Nat
 def countT : QParamPPMAST → Nat
   | .prepMagic .tState _ => 1
   | .prepMagic .cczState _ => 1
+  | .prepAutoCcz _ => 1
   | .app a b => countT a + countT b
   | .cond _ b => countT b
+  | .condNot _ b => countT b
   | .embed _ b => countT b
   | _ => 0
 
@@ -100,6 +107,7 @@ def countT : QParamPPMAST → Nat
 noncomputable def noiseFactor (ns : NoiseRates) : QParamPPMAST → ℝ
   | .app a b => noiseFactor ns a * noiseFactor ns b
   | .cond _ b => noiseFactor ns b
+  | .condNot _ b => noiseFactor ns b
   | .embed _ b => noiseFactor ns b
   | x => 1 + leafRate ns x
 
@@ -111,9 +119,11 @@ theorem noiseFactor_eq (ns : NoiseRates) : ∀ x : QParamPPMAST,
       simp only [countL, countT, pow_add]
       ring
   | .cond _ b => by rw [noiseFactor, noiseFactor_eq ns b]; rfl
+  | .condNot _ b => by rw [noiseFactor, noiseFactor_eq ns b]; rfl
   | .embed _ b => by rw [noiseFactor, noiseFactor_eq ns b]; rfl
   | .prepMagic sp _ => by
       cases sp <;> simp [noiseFactor, leafRate, countL, countT]
+  | .prepAutoCcz _ => by simp [noiseFactor, leafRate, countL, countT]
   | .gate _ | .meas _ _ | .measP _ _ => by simp [noiseFactor, leafRate, countL, countT]
   | .rot _ | .nop | .ite _ _ _ | .forRange _ _ _ _ | .forRangeH _ _ _ _ | .forRangeDown _ _ _
   | .frameP _ | .call _ _ _ | .ppmRot _ _ _ _ _ _ _ _ | .frameC _ | .parityC _ _ _ _ _ => by

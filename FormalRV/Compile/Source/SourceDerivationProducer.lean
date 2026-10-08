@@ -176,6 +176,10 @@ def body (code : CodeBlock) (decls : List (String × String × Nat))
   | .parityC binder count source predicate site =>
       leaf code decls gadgets fuel ctx (.parityC binder count source predicate site) trivial
         before input
+  -- an executable leaf: the independent atom checker decides (the `.qec` has no |AutoCCZ> yet)
+  | .prepAutoCcz site => leaf code decls gadgets fuel ctx (.prepAutoCcz site) trivial before input
+  -- ⚠ STAGE 2 REFUSAL: a negated guard has no `.qec` target form (no negated selector) yet
+  | .condNot _ _ => none
 
 def certify (code : CodeBlock) (decls : List (String × String × Nat))
     (gadgets : PPMGadgetEnv) : (fuel : Nat) → (ctx : Instrument.Context) →

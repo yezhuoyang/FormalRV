@@ -110,6 +110,8 @@ theorem run_expandBody (leaf : LeafAlgebra α) (calls : CallExpansion)
   | prepMagic kind site => rfl
   | ppmRot negative factors exponent magic ancLo ancHi bitLo bitHi => rfl
   | parityC binder count source predicate site => rfl
+  | prepAutoCcz site => rfl
+  | condNot site body _ => rfl
 
 /-- Faithful expansion for every source AST, parameter and array environment, placement,
 runtime record state, and finite call budget. No leaf quantum correctness is assumed here. -/

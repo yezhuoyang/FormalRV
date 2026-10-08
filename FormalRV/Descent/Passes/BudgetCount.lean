@@ -21,6 +21,7 @@ def reqCount : QParamPPMAST → Nat
   | .ppmRot .. => 1
   | .app a b => reqCount a + reqCount b
   | .cond _ b => reqCount b
+  | .condNot _ b => reqCount b
   | .embed _ b => reqCount b
   | _ => 0
 
@@ -30,6 +31,7 @@ def reqLit : QParamPPMAST → Bool
   | .ppmRot .. => false
   | .app a b => reqLit a && reqLit b
   | .cond _ b => reqLit b
+  | .condNot _ b => reqLit b
   | .embed _ b => reqLit b
   | _ => true
 
@@ -51,13 +53,16 @@ theorem reqBudget_le_count (eps : Synthesis.Request → ℝ) {δ : ℝ}
   | .cond _ b, hx => by
       simp only [reqLit] at hx
       simpa [reqBudget, reqCount] using reqBudget_le_count eps h hδ b hx
+  | .condNot _ b, hx => by
+      simp only [reqLit] at hx
+      simpa [reqBudget, reqCount] using reqBudget_le_count eps h hδ b hx
   | .embed _ b, hx => by
       simp only [reqLit] at hx
       simpa [reqBudget, reqCount] using reqBudget_le_count eps h hδ b hx
   | .nop, _ | .gate _, _ | .rot _, _ | .meas _ _, _ | .measP _ _, _ | .frameP _, _
   | .frameC _, _ | .prepMagic _ _, _ | .ite _ _ _, _ | .forRange _ _ _ _, _
   | .forRangeH _ _ _ _, _ | .forRangeDown _ _ _, _ | .call _ _ _, _
-  | .parityC _ _ _ _ _, _ => by
+  | .parityC _ _ _ _ _, _ | .prepAutoCcz _, _ => by
       simp [reqBudget, reqCount]
 
 /-- ★ **The budget is at most `δ` per request.** -/
@@ -111,6 +116,7 @@ theorem inst_reqLit (genv : PPMGadgetEnv) (ae : ArrEnv) :
     | measP P d => simp [inst] at h; subst h; simp [reqLit]
     | frameP P => simp [inst] at h; subst h; simp [reqLit]
     | prepMagic sp a => simp [inst] at h; subst h; simp [reqLit]
+    | prepAutoCcz a => simp [inst] at h; subst h; simp [reqLit]
     | ppmRot neg P e m al ah cl ch =>
         simp [inst] at h; subst h; simp [reqLit, litE]
     | app a b =>
@@ -124,6 +130,15 @@ theorem inst_reqLit (genv : PPMGadgetEnv) (ae : ArrEnv) :
         · exact ih env a x hx z hz
         · exact ih env b y hy z hz
     | cond c b =>
+        simp only [inst, Option.bind_eq_bind] at h
+        obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+        simp only [Option.pure_def, Option.some.injEq] at h
+        subst h
+        intro z hz
+        simp only [List.mem_singleton] at hz
+        subst hz
+        exact reqLit_seqAll x (ih env b x hx)
+    | condNot c b =>
         simp only [inst, Option.bind_eq_bind] at h
         obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
         simp only [Option.pure_def, Option.some.injEq] at h

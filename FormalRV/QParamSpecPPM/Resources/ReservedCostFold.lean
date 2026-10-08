@@ -22,8 +22,10 @@ def fold (env : VarEnv) (ae : ArrEnv) : QParamPPMAST → ResourceUsage.Cost
   | .meas _ _ | .measP _ _ => ⟨1, 0, 0⟩
   | .frameP _ => ⟨0, 1, 0⟩
   | .prepMagic sp _ => ⟨0, 0, if sp == .tState then 1 else 0⟩
+  | .prepAutoCcz _ => {}
   | .app a b | .ite _ a b => (fold env ae a).add (fold env ae b)
   | .cond _ b | .embed _ b => fold env ae b
+  | .condNot _ b => fold env ae b
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       ResourceUsage.Cost.sum ((List.range (hi.eval env ae - lo.eval env ae)).map fun k ↦
         fold ((v, lo.eval env ae + k) :: env) ae b)
@@ -38,6 +40,7 @@ theorem costAt_eq_fold (p : QParamPPMAST) (env : VarEnv) (ae : ArrEnv)
   induction p generalizing env choose with
   | app a b iha ihb => exact congrArg₂ ResourceUsage.Cost.add (iha env _) (ihb env _)
   | cond c p ih => simpa only [costAt, fold, Bool.true_or, ite_true] using ih env _
+  | condNot c p ih => simpa only [costAt, fold, Bool.true_or, ite_true] using ih env _
   | embed off p ih => exact ih env choose
   | ite c a b iha ihb => exact congrArg₂ ResourceUsage.Cost.add (iha env _) (ihb env _)
   | forRange v lo hi p ih | forRangeH v lo hi p ih =>
@@ -68,11 +71,14 @@ theorem execution_le_fold (p : QParamPPMAST) (env : VarEnv) (ae : ArrEnv)
 symbolic allocation ceiling, including its binder-dependent `recordPitch` calculation. -/
 def recordWidth (env : VarEnv) (ae : ArrEnv) : QParamPPMAST → Nat
   | .measP _ dst => match dst.reg with | .m => 1 | .c => 0
-  | .prepMagic _ _ => 1
+  -- ★ as `ToCirc.mWidth`: each prepared site's reset takes one slot (`|CCZ>` 3, `|AutoCCZ>` 9)
+  | .prepMagic sp _ => if sp == .cczState then 3 else 1
+  | .prepAutoCcz _ => 9
   -- ★ a record parity's destination takes one fresh record, as a measurement's does
   | .parityC _ _ _ _ dst => match dst.reg with | .m => 1 | .c => 0
   | .app a b | .ite _ a b => recordWidth env ae a + recordWidth env ae b
   | .cond _ b | .embed _ b => recordWidth env ae b
+  | .condNot _ b => recordWidth env ae b
   | .forRange v lo hi b => (ToCirc.mWidth (.forRange v lo hi b)).eval env ae
   | .forRangeH v lo hi b => (ToCirc.mWidth (.forRangeH v lo hi b)).eval env ae
   | .forRangeDown v hi b => (ToCirc.mWidth (.forRangeDown v hi b)).eval env ae
@@ -85,6 +91,8 @@ theorem mWidth_eval_eq (env : VarEnv) (ae : ArrEnv) (p : QParamPPMAST) :
   | app a b iha ihb => exact congrArg₂ Nat.add iha ihb
   | ite c a b iha ihb => exact congrArg₂ Nat.add iha ihb
   | cond c p ih | embed off p ih => exact ih
+  | condNot c p ih => exact ih
+  | prepMagic sp a => cases sp <;> rfl
   | measP ps dst =>
       cases hr : dst.reg <;> simp only [ToCirc.mWidth, recordWidth, hr, nexpr_eval]
   | parityC v n s q dst =>

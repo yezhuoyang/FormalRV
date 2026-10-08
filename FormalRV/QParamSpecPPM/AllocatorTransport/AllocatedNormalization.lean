@@ -81,6 +81,8 @@ def runFragment : QParamPPMAST → Bool
   | .app a b => runFragment a && runFragment b
   | .cond _ p => runFragment p
   | .embed .. | .ite .. | .forRange .. | .forRangeH .. | .forRangeDown .. => false
+  -- ⚠ STAGE 2 REFUSAL: a negated guard has no allocation-inversion lemma (`cond_inv`) yet
+  | .condNot .. => false
   | _ => true
 
 /-- Flattening the renderer's straight-line statement association preserves the exact
@@ -101,6 +103,7 @@ theorem normApp {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim : N
     obtain ⟨wire, A, hw, hA, he⟩ := cond_inv h
     exact (cond hw (ih hp hA)).congr he
   | embed | ite | forRange | forRangeH | forRangeDown => cases hp
+  | condNot => cases hp
   | _ => exact h
 
 #verify_clean FormalRV.QParamSpecPPM.AllocatedNormalization.cond

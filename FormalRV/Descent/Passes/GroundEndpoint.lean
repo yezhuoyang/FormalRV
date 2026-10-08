@@ -34,6 +34,7 @@ def CallFree : QParamPPMAST → Bool
   | .app a b => CallFree a && CallFree b
   | .ite _ a b => CallFree a && CallFree b
   | .cond _ b => CallFree b
+  | .condNot _ b => CallFree b
   | .embed _ b => CallFree b
   | .forRange _ _ _ b => CallFree b
   | .forRangeH _ _ _ b => CallFree b
@@ -74,6 +75,7 @@ theorem inst_callFree (genv : PPMGadgetEnv) (ae : ArrEnv) :
     | frameP P => simp [inst] at h; subst h; simp at hx; subst hx; rfl
     | prepMagic sp a => simp [inst] at h; subst h; simp at hx; subst hx; rfl
     | parityC v n s q d => simp [inst] at h; subst h; simp at hx; subst hx; rfl
+    | prepAutoCcz a => simp [inst] at h; subst h; simp at hx; subst hx; rfl
     | app a b =>
         simp only [inst, Option.bind_eq_bind] at h
         obtain ⟨A, ha, h⟩ := Option.bind_eq_some_iff.mp h
@@ -84,6 +86,14 @@ theorem inst_callFree (genv : PPMGadgetEnv) (ae : ArrEnv) :
         · exact ih env a A ha x hx
         · exact ih env b B hb x hx
     | cond c b =>
+        simp only [inst, Option.bind_eq_bind] at h
+        obtain ⟨B, hb, h⟩ := Option.bind_eq_some_iff.mp h
+        simp only [Option.pure_def, Option.some.injEq] at h
+        subst h
+        simp only [List.mem_singleton] at hx
+        subst hx
+        exact callFree_seqAll B (ih env b B hb)
+    | condNot c b =>
         simp only [inst, Option.bind_eq_bind] at h
         obtain ⟨B, hb, h⟩ := Option.bind_eq_some_iff.mp h
         simp only [Option.pure_def, Option.some.injEq] at h
@@ -147,6 +157,7 @@ theorem callFree_measNorm : ∀ p : QParamPPMAST, CallFree p = true → CallFree
       exact (by simp only [measNorm, CallFree, Bool.and_eq_true];
                 exact ⟨callFree_measNorm a h.1, callFree_measNorm b h.2⟩)
   | .cond c b, h => callFree_measNorm b h
+  | .condNot c b, h => callFree_measNorm b h
   | .embed o b, h => callFree_measNorm b h
   | .forRange _ _ _ b, h => callFree_measNorm b h
   | .forRangeH _ _ _ b, h => callFree_measNorm b h
@@ -161,6 +172,7 @@ theorem callFree_measNorm : ∀ p : QParamPPMAST, CallFree p = true → CallFree
   | .prepMagic _ _, _ => rfl
   | .parityC _ _ _ _ _, _ => rfl
   | .ppmRot _ _ _ _ _ _ _ _, _ => rfl
+  | .prepAutoCcz _, _ => rfl
 
 theorem callFree_subst (avoid : List String) :
     ∀ (p : QParamPPMAST) (σ : List (String × GExpr)),
@@ -170,6 +182,7 @@ theorem callFree_subst (avoid : List String) :
   | app a b iha ihb => intro σ; simp [QParamPPMAST.substEWithAvoid, CallFree, iha, ihb]
   | ite q a b iha ihb => intro σ; simp [QParamPPMAST.substEWithAvoid, CallFree, iha, ihb]
   | cond c b ih => intro σ; simp [QParamPPMAST.substEWithAvoid, CallFree, ih]
+  | condNot c b ih => intro σ; simp [QParamPPMAST.substEWithAvoid, CallFree, ih]
   | embed o b ih => intro σ; simp [QParamPPMAST.substEWithAvoid, CallFree, ih]
   | forRange v l h b ih => intro σ; simp [QParamPPMAST.substEWithAvoid, CallFree, ih]
   | forRangeH v l h b ih => intro σ; simp [QParamPPMAST.substEWithAvoid, CallFree, ih]
@@ -198,6 +211,9 @@ theorem inlineAt_callFree (genv genv' : PPMGadgetEnv) :
         have hb := fun base am ↦ ih base am b hp.2
         simp only [inlineAt, ha, hb]
     | cond c b =>
+        have hb := fun base am ↦ ih base am b hp
+        simp only [inlineAt, hb]
+    | condNot c b =>
         have hb := fun base am ↦ ih base am b hp
         simp only [inlineAt, hb]
     | embed o b =>
@@ -246,6 +262,12 @@ theorem callFree_resolve (pol : Synthesis.Policy)
       simp only [Option.some.injEq] at h
       subst h
       exact callFree_resolve pol hpol b b' hx hb
+  | .condNot c b, y, hx, h => by
+      simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
+      obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
+      simp only [Option.some.injEq] at h
+      subst h
+      exact callFree_resolve pol hpol b b' hx hb
   | .embed o b, y, hx, h => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
@@ -281,7 +303,7 @@ theorem callFree_resolve (pol : Synthesis.Policy)
   | .call .., _, hx, _ => by simp [CallFree] at hx
   | .nop, y, _, h | .meas _ _, y, _, h | .measP _ _, y, _, h | .frameP _, y, _, h
   | .prepMagic _ _, y, _, h | .gate _, y, _, h | .rot _, y, _, h | .frameC _, y, _, h
-  | .parityC _ _ _ _ _, y, _, h => by
+  | .parityC _ _ _ _ _, y, _, h | .prepAutoCcz _, y, _, h => by
       simp only [Synthesis.resolve, Option.some.injEq] at h; subst h; rfl
 
 theorem callFree_rsv (pol : Synthesis.Policy)

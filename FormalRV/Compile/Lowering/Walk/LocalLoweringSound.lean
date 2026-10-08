@@ -186,7 +186,8 @@ theorem leaf_match (valid : Invariant cfg env ctx state cursor)
                           exact valid.selector destination.reg index band hr
                         · exact valid.factors positive source target hf
   | nop | app _ _ | gate _ | rot _ | frameC _ | call _ _ _ | embed _ _ | ite _ _ _
-  | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | parityC _ _ _ _ _ =>
+  | forRange _ _ _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ | parityC _ _ _ _ _
+  | prepAutoCcz _ | condNot _ _ =>
       simp [leaf] at accepted
 
 def leaf_derivation (cfg : Config) (env : Environment) (ctx : Instrument.Context)

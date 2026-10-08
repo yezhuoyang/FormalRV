@@ -39,6 +39,7 @@ def measNorm : QParamPPMAST → QParamPPMAST
   | .meas q c           => .measP [⟨q, FormalRV.PPM.Prog.PKind.z, PReg.q⟩] ⟨c, CReg.c⟩
   | .app a b            => .app (measNorm a) (measNorm b)
   | .cond c b           => .cond c (measNorm b)
+  | .condNot c b        => .condNot c (measNorm b)
   | .embed o b          => .embed o (measNorm b)
   | .ite q x y          => .ite q (measNorm x) (measNorm y)
   | .forRange v l h b   => .forRange v l h (measNorm b)
@@ -57,6 +58,7 @@ def leavesOf : QParamPPMAST → List QParamPPMAST
   | .app a b            => leavesOf a ++ leavesOf b
   | .nop                => []
   | .cond c b           => [.cond c (QParamPPMAST.seqAll (leavesOf b))]
+  | .condNot c b        => [.condNot c (QParamPPMAST.seqAll (leavesOf b))]
   | .embed o b          => [.embed o (QParamPPMAST.seqAll (leavesOf b))]
   | .ite q x y          => [.ite q (QParamPPMAST.seqAll (leavesOf x)) (QParamPPMAST.seqAll (leavesOf y))]
   | .forRange v l h b   => [.forRange v l h (QParamPPMAST.seqAll (leavesOf b))]

@@ -26,7 +26,7 @@ open FormalRV.Shor.Program.GateLang
 def callArgs : QParamPPMAST → List (String × List GExpr)
   | .call n as _           => [(n, as)]
   | .app a b | .ite _ a b  => callArgs a ++ callArgs b
-  | .cond _ b | .embed _ b => callArgs b
+  | .cond _ b | .condNot _ b | .embed _ b => callArgs b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callArgs b
   | _                      => []
 

@@ -59,8 +59,11 @@ def approxSources : QParamPPMAST → Nat
   | .ppmRot _ _ _ _ _ _ _ _ => 1
   | .rot _                => 1
   | .prepMagic sp _       => if sp.isMagic then 1 else 0
+  -- ★ a distilled `|CCZ>` with linked pairs: one approximating resource, as `|CCZ>` is
+  | .prepAutoCcz _        => 1
   | .app a b | .ite _ a b => approxSources a + approxSources b
   | .cond _ b | .embed _ b => approxSources b
+  | .condNot _ b          => approxSources b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => approxSources b
   | _ => 0
 
@@ -74,6 +77,7 @@ def hasBareMeas : QParamPPMAST → Bool
   | .meas _ _             => true
   | .app a b | .ite _ a b => hasBareMeas a || hasBareMeas b
   | .cond _ b | .embed _ b => hasBareMeas b
+  | .condNot _ b          => hasBareMeas b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasBareMeas b
   | _ => false
 
@@ -90,14 +94,17 @@ def frameCs : QParamPPMAST → Nat
   | .frameC _             => 1
   | .app a b | .ite _ a b => frameCs a + frameCs b
   | .cond _ b | .embed _ b => frameCs b
+  | .condNot _ b          => frameCs b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => frameCs b
   | _ => 0
 
 /-- ★ **DISTILLED resource states only** — the ones a stabiliser semantics cannot represent. -/
 def prepMagics : QParamPPMAST → Nat
   | .prepMagic sp _       => if sp.isMagic then 1 else 0
+  | .prepAutoCcz _        => 1
   | .app a b | .ite _ a b => prepMagics a + prepMagics b
   | .cond _ b | .embed _ b => prepMagics b
+  | .condNot _ b          => prepMagics b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => prepMagics b
   | _ => 0
 
@@ -107,8 +114,10 @@ def prepMagics : QParamPPMAST → Nat
 π/4 repair is FALSE of every Clifford-bearing program in the corpus. -/
 def prepAll : QParamPPMAST → Nat
   | .prepMagic _ _        => 1
+  | .prepAutoCcz _        => 1
   | .app a b | .ite _ a b => prepAll a + prepAll b
   | .cond _ b | .embed _ b => prepAll b
+  | .condNot _ b          => prepAll b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => prepAll b
   | _ => 0
 
@@ -150,6 +159,7 @@ def callsIn : QParamPPMAST → List String
   | .call nm _ _          => [nm]
   | .app a b | .ite _ a b => callsIn a ++ callsIn b
   | .cond _ b | .embed _ b => callsIn b
+  | .condNot _ b          => callsIn b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => callsIn b
   | _ => []
 

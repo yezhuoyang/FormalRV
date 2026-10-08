@@ -28,6 +28,7 @@ def reqBudget (eps : Synthesis.Request → ℝ) : QParamPPMAST → ℝ
   | .ppmRot neg P e m al ah cl ch => eps ⟨neg, P, e, m, al, ah, cl, ch⟩
   | .app a b => reqBudget eps a + reqBudget eps b
   | .cond _ b => reqBudget eps b
+  | .condNot _ b => reqBudget eps b
   | .embed _ b => reqBudget eps b
   | _ => 0
 
@@ -64,10 +65,11 @@ theorem reqBudget_seqAll : ∀ L : List QParamPPMAST,
 theorem reqBudget_measNorm : ∀ x : QParamPPMAST, reqBudget eps (measNorm x) = reqBudget eps x
   | .app a b => by simp [measNorm, reqBudget, reqBudget_measNorm a, reqBudget_measNorm b]
   | .cond c b => by simp [measNorm, reqBudget, reqBudget_measNorm b]
+  | .condNot c b => by simp [measNorm, reqBudget, reqBudget_measNorm b]
   | .embed o b => by simp [measNorm, reqBudget, reqBudget_measNorm b]
   | .meas _ _ | .nop | .measP _ _ | .frameP _ | .prepMagic _ _ | .gate _ | .rot _ | .frameC _
   | .ppmRot .. | .call .. | .ite .. | .forRange .. | .forRangeH .. | .forRangeDown ..
-  | .parityC .. => rfl
+  | .parityC .. | .prepAutoCcz _ => rfl
 
 theorem budget_measNorm (L : List QParamPPMAST) : budget eps (L.map measNorm) = budget eps L := by
   simp [budget, Function.comp_def, reqBudget_measNorm]
@@ -79,6 +81,7 @@ def ReqFree : QParamPPMAST → Bool
   | .ppmRot .. => false
   | .app a b => ReqFree a && ReqFree b
   | .cond _ b => ReqFree b
+  | .condNot _ b => ReqFree b
   | .embed _ b => ReqFree b
   | .ite _ a b => ReqFree a && ReqFree b
   | .forRange _ _ _ b => ReqFree b
@@ -101,6 +104,7 @@ theorem resolve_free (pol : Synthesis.Policy) :
       simp only [ReqFree, Bool.and_eq_true] at h
       simp [Synthesis.resolve, resolve_free pol a h.1, resolve_free pol b h.2]
   | .cond c b, h => by simp [Synthesis.resolve, resolve_free pol b h]
+  | .condNot c b, h => by simp [Synthesis.resolve, resolve_free pol b h]
   | .embed o b, h => by simp [Synthesis.resolve, resolve_free pol b h]
   | .ite p a b, h => by
       simp only [ReqFree, Bool.and_eq_true] at h
@@ -110,18 +114,19 @@ theorem resolve_free (pol : Synthesis.Policy) :
   | .forRangeDown v hi b, h => by simp [Synthesis.resolve, resolve_free pol b h]
   | .ppmRot .., h => by simp [ReqFree] at h
   | .meas _ _, _ | .nop, _ | .measP _ _, _ | .frameP _, _ | .prepMagic _ _, _ | .gate _, _
-  | .rot _, _ | .frameC _, _ | .call .., _ | .parityC .., _ => rfl
+  | .rot _, _ | .frameC _, _ | .call .., _ | .parityC .., _ | .prepAutoCcz _, _ => rfl
 
 theorem reqBudget_free : ∀ x : QParamPPMAST, ReqFree x = true → reqBudget eps x = 0
   | .app a b, h => by
       simp only [ReqFree, Bool.and_eq_true] at h
       simp [reqBudget, reqBudget_free a h.1, reqBudget_free b h.2]
   | .cond c b, h => by simp [reqBudget, reqBudget_free b h]
+  | .condNot c b, h => by simp [reqBudget, reqBudget_free b h]
   | .embed o b, h => by simp [reqBudget, reqBudget_free b h]
   | .ppmRot .., h => by simp [ReqFree] at h
   | .meas _ _, _ | .nop, _ | .measP _ _, _ | .frameP _, _ | .prepMagic _ _, _ | .gate _, _
   | .rot _, _ | .frameC _, _ | .call .., _ | .ite .., _ | .forRange .., _ | .forRangeH .., _
-  | .forRangeDown .., _ | .parityC .., _ => rfl
+  | .forRangeDown .., _ | .parityC .., _ | .prepAutoCcz _, _ => rfl
 
 theorem budget_free (L : List QParamPPMAST) (h : ∀ x ∈ L, ReqFree x = true) :
     budget eps L = 0 := by

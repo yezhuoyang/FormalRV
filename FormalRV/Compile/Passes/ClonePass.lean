@@ -175,6 +175,9 @@ theorem evalBody_rename (o : String → String) (leaf : LeafAlgebra α) (call ca
   | prepMagic sp dst => intro ctx s; exact hleaf ctx _ s
   | ppmRot ng ps exp magic al ah cl ch => intro ctx s; exact hleaf ctx _ s
   | parityC v n src q dst => intro ctx s; exact hleaf ctx _ s
+  | prepAutoCcz a => intro ctx s; exact hleaf ctx _ s
+  -- ⚠ stage 2: `condNot` is an `Instrument` LEAF, and `eraseCalls` leaves it whole (its wildcard)
+  | condNot c p _ => intro ctx s; exact hleaf ctx _ s
 
 /-- **Clone soundness.**  Under a cloned library, a program evaluates as its renaming evaluates
 under the source library; an error names a gadget by its origin. -/

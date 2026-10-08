@@ -14,6 +14,7 @@ partial def callNames : QParamPPMAST → List String
   | .app a b | .ite _ a b => callNames a ++ callNames b
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b |
     .embed _ b | .cond _ b => callNames b
+  | .condNot _ b => callNames b
   | _ => []
 
 def main : IO Unit := do

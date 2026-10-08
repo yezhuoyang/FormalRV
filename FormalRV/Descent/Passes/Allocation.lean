@@ -145,11 +145,19 @@ def claims (ρ : Res) (aenv : ArrEnv) : QParamPPMAST → VarEnv → List Nat
         (if sp = .cczState then [d.eval env aenv, d.eval env aenv + 1, d.eval env aenv + 2]
          else [d.eval env aenv])
       else []
+  -- ★ an `|AutoCCZ⟩` claims its nine sites `d, …, d+8` (a `|CCZ⟩` claims three)
+  | .prepAutoCcz d, env =>
+      if ρ = .anc then
+        [d.eval env aenv, d.eval env aenv + 1, d.eval env aenv + 2, d.eval env aenv + 3,
+         d.eval env aenv + 4, d.eval env aenv + 5, d.eval env aenv + 6, d.eval env aenv + 7,
+         d.eval env aenv + 8]
+      else []
   | .measP _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
   -- ★ a record parity WRITES its destination record, exactly as a measurement writes one
   | .parityC _ _ _ _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
   | .app a b, env => claims ρ aenv a env ++ claims ρ aenv b env
   | .cond _ b, env => claims ρ aenv b env
+  | .condNot _ b, env => claims ρ aenv b env
   | .embed _ b, env => claims ρ aenv b env
   | .ite p x y, env => if p.eval env aenv then claims ρ aenv x env else claims ρ aenv y env
   | .forRange v lo hi b, env =>
