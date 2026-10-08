@@ -16,7 +16,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.CainXu2026.Compilation
 
-theorem f_zero : (quietRows cxRows).map (requestBy (compileKW false true) cxArtifact.gadgets quietGadgets) =
+theorem f_zero : (quietRows cxRows).map (requestBy (compileKW false .plain) cxArtifact.gadgets quietGadgets) =
     (quietRows cxRows).map (fun _ ↦ some (some .zero)) := by qppm_kernel_rfl
 
 end FormalRV.Audit.CainXu2026.Compilation.GadgetRows

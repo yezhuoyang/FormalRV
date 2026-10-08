@@ -3,10 +3,12 @@ import FormalRV.Descent.Passes.CczLeaf.CcxSound
 /-!
 # A run with the window rules `S-CCX` and `S-CCZ`
 
-`selectRun ccz ccx d rs` lays an S-CCX template where the head of the run is a Toffoli window
-`Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`, a `|CCZ>` template where it is the seven rotations
+`selectRun ccz tof d rs` lays the Toffoli window rule's template (`tof.tmpl`) where the head of
+the run is a Toffoli window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`, a `|CCZ>` template where it is the seven rotations
 of a Toffoli, both on declared-distinct wires, and the per-rotation template elsewhere.  Each choice is a
 capsule for its rotations, so the block is one for the run (`mixed_acc_with`, `mixed_sound_with`).
+⚠ Not for `S-ACCX` (`tof = .auto`): its leaf rule `rotsSound_accx` is not installed, so both
+theorems take `tof ≠ .auto`.
 -/
 
 set_option autoImplicit false
@@ -114,36 +116,35 @@ declared-distinct wires and `S-CCZ` is on, one `|CCZ>` template; elsewhere the r
 template.  The block instantiates, resolves, and is one capsule for the product of the run's
 rotations within the sum of `eps` over its synthesis requests. -/
 theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
-    (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) (ccz ccx : Bool)
+    (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) (ccz : Bool)
+    (tof : TofForm) (htof : tof ≠ .auto)
     (d : PauliAlgebra.DistinctWires) (hd : DistinctValid d env ae) :
     ∀ (fuel : Nat) (rs : List RotSym) (n mn : Nat), rs.length ≤ fuel →
       (∀ r ∈ rs, DataAxis D env ae (cfg.dataOff.eval env ae) r.axis) →
       ∃ G, Inst genv ae env
-          (QParamPPMAST.seqAll (blockList σ n mn (selectRunF ccz ccx d fuel rs))) G ∧
+          (QParamPPMAST.seqAll (blockList σ n mn (selectRunF ccz tof d fuel rs))) G ∧
         ∃ G', rsv pol (G.map measNorm) = some G' ∧
           RotsSound genv ae dim D Bmax Rmax eps cfg env G G' rs
   | fuel, [], _, _, _, _ =>
       ⟨[], ⟨1, by cases fuel <;> rfl⟩, [], rfl, RotsSound.nil cfg hL env⟩
   | 0, _ :: _, _, _, h, _ => by simp at h
   | fuel + 1, r :: rs, n, mn, hlen, hax => by
-      cases hmx : (if ccx then matchCcx d (r :: rs) else none) with
+      cases hmx : (if tof.window then matchCcx d (r :: rs) else none) with
       | some v =>
         obtain ⟨⟨a, b, t⟩, rest⟩ := v
-        have hccx : ccx = true := by
-          cases ccx
-          · simp at hmx
-          · rfl
-        subst hccx
-        simp only [if_true] at hmx
+        have hmx' : matchCcx d (r :: rs) = some ((a, b, t), rest) := by
+          cases hw : tof.window
+          · simp [hw] at hmx
+          · simpa [hw] using hmx
         obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, hrs, d1, d2, d3, d4, d5, hab, hac, hbc⟩ :=
-          matchCcx_spec hmx
+          matchCcx_spec hmx'
         have hrl : rest.length ≤ fuel := by
           have := congrArg List.length hrs
           simp [ccxWindow, cczRotsSym] at this hlen
           omega
         have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
             DataAxis D env ae (cfg.dataOff.eval env ae) x.axis := fun x hx ↦ hax x (hrs ▸ hx)
-        obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz true d hd fuel rest
+        obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz tof htof d hd fuel rest
           (n + 12) (mn + 24) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
         have ha := (hax' ⟨false, .lit 3, [⟨a, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
           ⟨a, .z, .q⟩ (by simp)
@@ -152,9 +153,9 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
         have hc := (hax' ⟨false, .lit 3, [⟨t, .z, .q⟩]⟩ (by simp [ccxWindow, cczRotsSym])).bounded
           ⟨t, .z, .q⟩ (by simp)
         simp only [wire, PReg.offset] at ha hb hc
-        have e : selectRunF ccz true d (fuel + 1) (r :: rs) =
-            .ccxTel a b t :: selectRunF ccz true d fuel rest := by
-          simp only [selectRunF, if_true, hmx]
+        have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
+            .ccxTel a b t :: selectRunF ccz tof d fuel rest := by
+          simp only [selectRunF, hmx, TofForm.tmpl_of_ne_auto htof]
         rw [e, hrs]
         simp only [blockList, Tmpl.inst, Tmpl.anc, Tmpl.recs]
         exact ⟨_, Inst.seqAll_cons ⟨_, inst_ccx genv ae env 0 _ _ a b t⟩ hi2, _,
@@ -181,7 +182,7 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
           omega
         have hax' : ∀ x ∈ cczRotsSym a b c ++ rest,
             DataAxis D env ae (cfg.dataOff.eval env ae) x.axis := fun x hx ↦ hax x (hrs ▸ hx)
-        obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ true ccx d hd fuel rest
+        obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ true tof htof d hd fuel rest
           (n + 12) (mn + 24) hrl (fun x hx ↦ hax' x (List.mem_append_right _ hx))
         have ha := (hax' ⟨false, .lit 3, [⟨a, .z, .q⟩]⟩ (by simp [cczRotsSym])).bounded
           ⟨a, .z, .q⟩ (by simp)
@@ -190,8 +191,8 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
         have hc := (hax' ⟨false, .lit 3, [⟨c, .z, .q⟩]⟩ (by simp [cczRotsSym])).bounded
           ⟨c, .z, .q⟩ (by simp)
         simp only [wire, PReg.offset] at ha hb hc
-        have e : selectRunF true ccx d (fuel + 1) (r :: rs) =
-            .cczTel a b c :: selectRunF true ccx d fuel rest := by
+        have e : selectRunF true tof d (fuel + 1) (r :: rs) =
+            .cczTel a b c :: selectRunF true tof d fuel rest := by
           simp only [selectRunF, hmx, if_true, hmc]
         rw [e, hrs]
         simp only [blockList, Tmpl.inst, Tmpl.anc, Tmpl.recs]
@@ -201,12 +202,12 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
           (rotsSound_ccz cfg hL env _ _ a b c ha hb hc (knownDistinct_sound hd a b hab)
             (knownDistinct_sound hd a c hac) (knownDistinct_sound hd b c hbc)).append h2⟩
       | none =>
-        obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz ccx d hd fuel rs
+        obtain ⟨G2, hi2, G2', hv2, h2⟩ := mixed_acc_with hcert cfg hL env σ ccz tof htof d hd fuel rs
           (n + (select r).anc) (mn + (select r).recs) (by simp at hlen; omega)
           (fun x hx ↦ hax x (by simp [hx]))
         have hr := hax r (by simp)
-        have e : selectRunF ccz ccx d (fuel + 1) (r :: rs) =
-            select r :: selectRunF ccz ccx d fuel rs := by
+        have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
+            select r :: selectRunF ccz tof d fuel rs := by
           simp only [selectRunF, hmx, hmc]
         rw [e]
         simp only [blockList]
@@ -230,18 +231,19 @@ theorem mixed_acc_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg 
 with or without `S-CCZ` and `S-CCX` and resolved by a certified policy, is sound against the source run
 within the sum of `eps` over its synthesis requests. -/
 theorem mixed_sound_with (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Placement)
-    (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) (ccz ccx : Bool)
+    (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) (ccz : Bool)
+    (tof : TofForm) (htof : tof ≠ .auto)
     (n mn : Nat)
     (c : Circ) (st : ACursor) (bb : Nat) (am : AMap) (hst : ClosedE ae st.base)
     (hcheck : check D env ae (cfg.dataOff.eval env ae) c = true) :
     Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am c
       (QParamPPMAST.seqAll (blockList σ n mn
-        (selectRun ccz ccx (RunCertificateProducer.distinct c) (merged c)))) := by
+        (selectRun ccz tof (RunCertificateProducer.distinct c) (merged c)))) := by
   have hoff : cfg.dataOff.eval env ae = cfg.dataOff.eval [] ae := hL.closed.data env
   have hax := ScopedCheckedRunIntervals.merged_axes D env ae _ c hcheck
   have hd := CheckedRunCompilation.admitted_distinct
     (RunCertificateProducer.checked D env ae _ c hcheck)
-  obtain ⟨G, hi, G', hv, hrun⟩ := mixed_acc_with hcert cfg hL env σ ccz ccx _ hd _ (merged c) n mn
+  obtain ⟨G, hi, G', hv, hrun⟩ := mixed_acc_with hcert cfg hL env σ ccz tof htof _ hd _ (merged c) n mn
     le_rfl (fun r hr ↦ hax r hr)
   obtain ⟨outs, bb', am', st', hs, hc, hb, hr, ha0, hg⟩ := hrun st bb am hst
   refine ⟨G, hi, G', hv, outs, bb', am', st', hs, hc, hb, hr, ha0, fun hB hR ↦ ?_⟩

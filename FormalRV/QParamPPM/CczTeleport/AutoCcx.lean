@@ -34,10 +34,11 @@ noncomputable def autoBodyX (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m�
     (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) : BaseCom dim :=
   Com.useq (autoPrepCom x y z p1 q1 p2 q2 p3 q3)
     (Com.useq (measComX a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
-      (Com.useq (Com.useq (Com.meas s₁ Fa Com.cskip) (Com.useq (Com.meas s₂ Fb Com.cskip)
-          (Com.meas s₃ Fc Com.cskip)))
+      (Com.useq
         (pairsCom a b c p1 q1 p2 q2 p3 q3 M m₁ m₂ m₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂
-          Fa Fb Fc)))
+          Fa Fb Fc)
+        (Com.useq (Com.meas s₁ Fa Com.cskip) (Com.useq (Com.meas s₂ Fb Com.cskip)
+          (Com.meas s₃ Fc Com.cskip)))))
 
 /-! ## The routing pairs are related piecewise -/
 
@@ -155,10 +156,11 @@ theorem hrel_autoBody (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m�
   unfold autoBodyX autoBody
   refine HRel.useq hc (HRel.fresh hc _ (fresh_autoPrep _ x y z p1 q1 p2 q2 p3 q3 ?_))
     (HRel.useq hc (hrel_measComX a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃ ca cb cx cy cz cM cm₁ cm₂ cs₁
-      cs₂ cs₃) (HRel.useq hc (HRel.useq hc (HRel.meas hc (Ne.symm cs₁) rFa)
-        (HRel.useq hc (HRel.meas hc (Ne.symm cs₂) rFb) (HRel.meas hc (Ne.symm cs₃) rFc)))
+      cs₂ cs₃) (HRel.useq hc
       (hrel_pairsCom hc a b c p1 q1 p2 q2 p3 q3 M m₁ m₂ m₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂
-        xc₁ xc₂ ?_ ?_ rFa rFb rFc)))
+        xc₁ xc₂ ?_ ?_ rFa rFb rFc)
+      (HRel.useq hc (HRel.meas hc (Ne.symm cs₁) rFa)
+        (HRel.useq hc (HRel.meas hc (Ne.symm cs₂) rFb) (HRel.meas hc (Ne.symm cs₃) rFc)))))
   · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
     exact ⟨cx, cy, cz, cp1, cq1, cp2, cq2, cp3, cq3⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]

@@ -194,10 +194,12 @@ theorem scopeL_cond (genv : PPMGadgetEnv) (F : Nat) (base : GExpr) (am : AMap) (
     (B B' : List QParamPPMAST) (b' : GExpr) (am' : AMap)
     (h : scopeL genv F base am B = some (B', b', am')) :
     scopeL genv (F + B.length + 2) base am [.cond c (QParamPPMAST.seqAll B)] =
-      some ([.cond c (QParamPPMAST.seqAll B')], b', []) := by
+      some ([.cond c (QParamPPMAST.seqAll B')], b',
+        if b' == base && readsAnc (QParamPPMAST.seqAll B) then am else []) := by
   have hs := inlineAt_seqAll genv F B B' base b' am am' h
   have he : inlineAt genv (F + B.length + 2) base am (.cond c (QParamPPMAST.seqAll B)) =
-      some (.cond c (QParamPPMAST.seqAll B'), b', []) := by
+      some (.cond c (QParamPPMAST.seqAll B'), b',
+        if b' == base && readsAnc (QParamPPMAST.seqAll B) then am else []) := by
     show (inlineAt genv (F + B.length + 1) base am (QParamPPMAST.seqAll B)).bind _ = _
     rw [hs]; rfl
   simp only [scopeL_cons genv base am he, scopeL_nil, Option.map_some]
@@ -445,7 +447,8 @@ theorem cond_sound (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat) (a
     | mk idx reg => simp only at hs; subst hs; rfl
   refine ⟨[.cond (litC env ae s) (QParamPPMAST.seqAll G)], hi.cond,
     [.cond (litC env ae s) (QParamPPMAST.seqAll G')], ?_,
-    [.cond (litC env ae s) (QParamPPMAST.seqAll outs)], b', [], s',
+    [.cond (litC env ae s) (QParamPPMAST.seqAll outs)], b',
+    (if GExpr.lit b' == GExpr.lit bb && readsAnc (QParamPPMAST.seqAll G') then am else []), s',
     ⟨F0 + G'.length + 2, fun F hF ↦ ?_⟩, hc, hb, hrr,
     ⟨_, by rw [hlit]; simpa [QParamPPMAST.seqAll] using allocated_cond hq⟩, fun hB hR ↦ ?_⟩
   · simpa [measNorm_seqAll, measNorm] using rsv_cond pol (litC env ae s) _ _ hv
@@ -492,7 +495,8 @@ theorem condPar_sound (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
       using allocated_parity (v := v) (rs := rs) (d := d) hqb
   refine ⟨[P] ++ [.cond ⟨.lit d, .m⟩ (QParamPPMAST.seqAll Gb)], hinstP.app (hlit ▸ hib.cond),
     [P] ++ [.cond ⟨.lit d, .m⟩ (QParamPPMAST.seqAll Gb')], ?_,
-    [P] ++ [.cond ⟨.lit d, .m⟩ (QParamPPMAST.seqAll outsb)], bbb, [], stb,
+    [P] ++ [.cond ⟨.lit d, .m⟩ (QParamPPMAST.seqAll outsb)], bbb,
+    (if GExpr.lit bbb == GExpr.lit bb && readsAnc (QParamPPMAST.seqAll Gb') then am else []), stb,
     ⟨Fb + Gb'.length + 3, fun F hF ↦ ?_⟩, hcb, hbbb, ?_, ⟨_, hA⟩, fun hB hR ↦ ?_⟩
   · simp only [List.map_append, List.map_cons, List.map_nil]
     exact rsv_append pol (rsv_free pol [P] (fun x hx ↦ by simp at hx; subst hx; exact hP))

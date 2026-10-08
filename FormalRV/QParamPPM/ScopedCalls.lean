@@ -41,6 +41,14 @@ theorem addIndex_eval (a b : GExpr) (env : VarEnv) (ae : ArrEnv) :
   unfold addIndex
   split <;> simp_all [nexpr_eval]
 
+/-- A positive offset never returns the same address: the guard rule `next == base` sees it. -/
+theorem addIndex_lit_beq (e : GExpr) {k : Nat} (hk : k ≠ 0) : (addIndex e (.lit k) == e) = false := by
+  rw [beq_eq_false_iff_ne]
+  intro h
+  have := congrArg (fun g : GExpr ↦ g.eval [] []) h
+  simp only [addIndex_eval, nexpr_eval] at this
+  omega
+
 theorem mulIndex_eval (a b : GExpr) (env : VarEnv) (ae : ArrEnv) :
     (mulIndex a b).eval env ae = a.eval env ae * b.eval env ae := by
   unfold mulIndex
@@ -57,6 +65,21 @@ def factor (am : AMap) (f : PFactorS) : Option PFactorS :=
       pure { f with qubit := a }
 
 def axis (am : AMap) (p : List PFactorS) : Option (List PFactorS) := p.mapM (factor am)
+
+/-- Does a body read an ancilla site?  A guard whose body prepares nothing and reads one keeps
+the bindings made before it (the other branch may read the same sites). -/
+def readsAnc : QParamPPMAST → Bool
+  | .measP ps _ | .frameP ps => ps.any (fun f => f.reg == .anc)
+  | .app a b => readsAnc a || readsAnc b
+  | .cond _ b | .condNot _ b | .embed _ b => readsAnc b
+  | _ => false
+
+theorem readsAnc_frameP_data {P : List PFactorS} (hq : ∀ f ∈ P, f.reg = .q) :
+    readsAnc (.frameP P) = false := by
+  simp only [readsAnc, List.any_eq_false]
+  intro f hf h
+  rw [hq f hf] at h
+  exact absurd h (by decide)
 
 /-- Output syntax, next unused ancilla, and the still-local preparation bindings. -/
 abbrev Result := QParamPPMAST × GExpr × AMap
@@ -97,11 +120,12 @@ def inlineAt (genv : PPMGadgetEnv) : Nat → GExpr → AMap → QParamPPMAST →
           pure (.app a' b', last, am'')
       | .cond c b =>
           let (b', next, _) ← inlineAt genv fuel base am b
-          -- A conditional preparation has no unconditional return binding.
-          pure (.cond c b', next, [])
+          -- A conditional preparation has no unconditional return binding; a guard whose body
+          -- prepares nothing and reads an ancilla keeps the bindings made before it.
+          pure (.cond c b', next, if next == base && readsAnc b then am else [])
       | .condNot c b =>
           let (b', next, _) ← inlineAt genv fuel base am b
-          pure (.condNot c b', next, [])
+          pure (.condNot c b', next, if next == base && readsAnc b then am else [])
       | .embed off b =>
           let (b', next, am') ← inlineAt genv fuel base am
             (b.substEWithAvoid (off.freeVars []) [])

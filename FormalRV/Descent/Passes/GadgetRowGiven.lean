@@ -347,9 +347,9 @@ theorem transportRow_given {src : SpecBlock} {u : String} {E : Option SExpr} {l 
 name of the noise specification (`hfg`), and the printed row's `given` is the transported one
 (`hrg`). -/
 theorem gadget_row_located_given_with
-    (ccz ccx : Bool)
-    {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz ccx gs L)
-    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz ccx cg = some Tg) (hshift : rawShiftFree cg = true)
+    (ccz : Bool) (tof : TofForm) (htof : tof ≠ .auto)
+    {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)
+    {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz tof cg = some Tg) (hshift : rawShiftFree cg = true)
     {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) (n : Nat)
     (hadm : ∀ R, dict cg = some R →
@@ -386,11 +386,11 @@ theorem gadget_row_located_given_with
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
       LocatedRowGiven row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) r'.bound N := by
-  have hE := CliffordT.ground_endpoint_ct_with ccz ccx gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
+  have hE := CliffordT.ground_endpoint_ct_with ccz tof htof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
     hD hA hR hM n hadm
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec rs hrs V xL xT N hN ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_specG hE hsrc f F' sites r hfit hsites hrec
-  have hok := groundOKB_of_admitted_with ccz ccx gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
+  have hok := groundOKB_of_admitted_with ccz tof htof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
     hM n hadm f F' sites r hfit hsites hrec
   obtain ⟨f₀, G₀, hf₀, hfe₀⟩ := hfuel
   obtain ⟨cNch, -, nL, nT, sL, sT, hb⟩ := located_counts_printed hrs hden hN hTL hTT hrL hrT hp hc
@@ -502,7 +502,7 @@ theorem gadget_row_located_given
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
       LocatedRowGiven row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) r'.bound N :=
-  gadget_row_located_given_with false false hgs ((libCompiledW_false gs L).2 hlib)
+  gadget_row_located_given_with false .off (by decide) hgs ((libCompiledW_false gs L).2 hlib)
     ((compileKW_false _).trans hTg) hshift hD hA hR hM n hadm hsrc hdata hde hfa hfe hfo hfg hTL hTT
     hrL hrT hp hc hwL hwT hfuel hrow hcL hcT hfx hfE hbud row hra hre hro hrg
 

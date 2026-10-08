@@ -260,15 +260,117 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
   beta_reduce
   rfl
 
+/-! ## The readout frames commute with the routing pairs -/
+
+theorem comm_ifD_pad (s t : Bool) (u v : Nat) :
+    Commute (ifD s (pad_u dim u σz)) (ifD t (pad_u dim v σz)) := by
+  have h : Commute (pad_u dim u σz) (pad_u dim v σz) := by
+    by_cases huv : u = v
+    · subst huv; exact Commute.refl _
+    · exact pad_u_disjoint_comm' dim u v σz σz huv
+  cases s <;> cases t <;> simp [ifD, h]
+
+theorem comm_ifD_pad1 (s : Bool) (u v : Nat) :
+    Commute (ifD s (pad_u dim u σz)) (pad_u dim v σz) := comm_ifD_pad s true u v
+
+theorem comm_ifD_proj {u : Nat} {p : Fin dim} (h : u ≠ (p : Nat)) (s : Bool) (k : PKind) (b : Bool) :
+    Commute (ifD s (pad_u dim u σz)) (projHalf (paulis dim [⟨p, k⟩]) b) := by
+  have hc : CommutesAt (projHalf (paulis dim [⟨p, k⟩]) b) u :=
+    cProj (within_paulis (S := [(p : Nat)]) _ (fun f hf ↦ by
+      rw [List.mem_singleton] at hf; subst hf; exact List.mem_singleton_self _) u
+      (by simpa using h)) b
+  cases s
+  · exact Commute.one_left _
+  · exact (hc σz).symm
+
+/-- A factor that commutes with a pair's frames and readouts passes through the pair. -/
+theorem pairK_pull {p q : Fin dim} {Du Dv K D : Square dim} (hu : Commute D Du)
+    (hv : Commute D Dv) (hp : ∀ k b, Commute D (projHalf (paulis dim [⟨p, k⟩]) b))
+    (hq : ∀ k b, Commute D (projHalf (paulis dim [⟨q, k⟩]) b)) (c s1 s2 su sv : Bool) :
+    pairK p q Du Dv c s1 s2 su sv (D * K) = D * pairK p q Du Dv c s1 s2 su sv K := by
+  have cI : ∀ (s : Bool) {E : Square dim}, Commute D E → Commute D (ifD s E) := by
+    intro s E h; cases s
+    · exact Commute.one_right _
+    · exact h
+  unfold pairK; split
+  · rw [(hp .z s1).symm.left_comm, (hq .z s2).symm.left_comm, (cI s2 hu).symm.left_comm,
+      (cI sv hu).symm.left_comm, (cI s1 hv).symm.left_comm, (cI su hv).symm.left_comm]
+  · rw [(hp .x s1).symm.left_comm, (hq .x s2).symm.left_comm, (cI s1 hu).symm.left_comm,
+      (cI s2 hv).symm.left_comm]
+
+theorem within_pairsK {S : List Nat} {a b c p1 q1 p2 q2 p3 q3 : Fin dim} {K : Idx → Square dim}
+    (hin : ∀ q : Fin dim, q ∈ [a, b, c, p1, q1, p2, q2, p3, q3] → (q : Nat) ∈ S)
+    (hK : ∀ p, Within S (K p)) (i : AIdx) : Within S (pairsK a b c p1 q1 p2 q2 p3 q3 K i) := by
+  have W : ∀ q : Fin dim, q ∈ [a, b, c, p1, q1, p2, q2, p3, q3] → Within S (pad_u dim q σz) :=
+    fun q hq ↦ Within.pad (hin q hq) σz
+  unfold pairsK
+  exact (within_ifD (W a (by simp)) _).mul ((within_ifD (W b (by simp)) _).mul
+    ((within_ifD (W c (by simp)) _).mul
+      (within_pairK (hin p3 (by simp)) (hin q3 (by simp)) (W a (by simp)) (W b (by simp))
+        (within_pairK (hin p2 (by simp)) (hin q2 (by simp)) (W a (by simp)) (W c (by simp))
+          (within_pairK (hin p1 (by simp)) (hin q1 (by simp)) (W b (by simp)) (W c (by simp))
+            (hK _) _ _ _ _ _) _ _ _ _ _) _ _ _ _ _)))
+
+set_option maxHeartbeats 1000000 in
+/-- ★ **The readout frames last**: the branch operator with the three readout frames after the
+pairs and the doubly guarded frames is `autoKI`. -/
+theorem autoKI_heads {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
+    (hD : [a, b, c, x, y, z, p1, q1, p2, q2, p3, q3].Nodup) (i : AIdx) :
+    autoKI a b c x y z p1 q1 p2 q2 p3 q3 i =
+      ifD i.base.sz (pad_u dim c σz) * (ifD i.base.sy (pad_u dim b σz) *
+        (ifD i.base.sx (pad_u dim a σz) *
+          pairsK a b c p1 q1 p2 q2 p3 q3
+            (fun p ↦ measKG a b c x y z (autoPrepP x y z p1 q1 p2 q2 p3 q3) p) i)) := by
+  have nd : ∀ u ∈ [a, b, c], ∀ w ∈ [p1, q1, p2, q2, p3, q3], (u : Nat) ≠ (w : Nat) := by
+    intro u hu w hw e
+    have hdis := List.disjoint_of_nodup_append
+      (show ([a, b, c, x, y, z] ++ [p1, q1, p2, q2, p3, q3]).Nodup from hD)
+    have hu6 : u ∈ [a, b, c, x, y, z] := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu ⊢
+      rcases hu with h | h | h <;> simp [h]
+    exact hdis hu6 (by rw [Fin.ext e]; exact hw)
+  have J : ∀ (s : Bool) (u w : Fin dim), u ∈ [a, b, c] → w ∈ [p1, q1, p2, q2, p3, q3] →
+      ∀ k bb, Commute (ifD s (pad_u dim u σz)) (projHalf (paulis dim [⟨w, k⟩]) bb) :=
+    fun s u w hu hw ↦ comm_ifD_proj (nd u hu w hw) s
+  unfold autoKI autoK pairsK
+  -- `Z_c` on the readout record sz
+  rw [pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ c p1 (by simp) (by simp))
+      (J _ c q1 (by simp) (by simp)),
+    pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ c p2 (by simp) (by simp))
+      (J _ c q2 (by simp) (by simp)),
+    pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ c p3 (by simp) (by simp))
+      (J _ c q3 (by simp) (by simp)),
+    (comm_ifD_pad i.base.sz _ c c).symm.left_comm, (comm_ifD_pad i.base.sz _ c b).symm.left_comm,
+    (comm_ifD_pad i.base.sz _ c a).symm.left_comm]
+  -- `Z_b` on sy
+  rw [pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ b p1 (by simp) (by simp))
+      (J _ b q1 (by simp) (by simp)),
+    pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ b p2 (by simp) (by simp))
+      (J _ b q2 (by simp) (by simp)),
+    pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ b p3 (by simp) (by simp))
+      (J _ b q3 (by simp) (by simp)),
+    (comm_ifD_pad i.base.sy _ b c).symm.left_comm, (comm_ifD_pad i.base.sy _ b b).symm.left_comm,
+    (comm_ifD_pad i.base.sy _ b a).symm.left_comm]
+  -- `Z_a` on sx
+  rw [pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ a p1 (by simp) (by simp))
+      (J _ a q1 (by simp) (by simp)),
+    pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ a p2 (by simp) (by simp))
+      (J _ a q2 (by simp) (by simp)),
+    pairK_pull (comm_ifD_pad1 _ _ _) (comm_ifD_pad1 _ _ _) (J _ a p3 (by simp) (by simp))
+      (J _ a q3 (by simp) (by simp)),
+    (comm_ifD_pad i.base.sx _ a c).symm.left_comm, (comm_ifD_pad i.base.sx _ a b).symm.left_comm,
+    (comm_ifD_pad i.base.sx _ a a).symm.left_comm]
+
 /-- The template after its reset. -/
 noncomputable def autoBody (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim) : BaseCom dim :=
   Com.useq (autoPrepCom x y z p1 q1 p2 q2 p3 q3)
     (Com.useq (measCom a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃)
-      (Com.useq (Com.useq (Com.meas s₁ Fa Com.cskip) (Com.useq (Com.meas s₂ Fb Com.cskip)
-          (Com.meas s₃ Fc Com.cskip)))
+      (Com.useq
         (pairsCom a b c p1 q1 p2 q2 p3 q3 M m₁ m₂ m₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂
-          Fa Fb Fc)))
+          Fa Fb Fc)
+        (Com.useq (Com.meas s₁ Fa Com.cskip) (Com.useq (Com.meas s₂ Fb Com.cskip)
+          (Com.meas s₃ Fc Com.cskip)))))
 
 set_option maxHeartbeats 0 in
 /-- ★★ **The template after its reset is the branch sum of `autoK`.** -/
@@ -333,24 +435,15 @@ theorem auto_body (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s�
   rw [after_meas_gen a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃ _ [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3]
     (fun q hq ↦ inD q (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hq; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> simp))
     W0 hw0_w3 hw1_w4 hw2_w5 (hRlt M (by simp)) (fun r hr ↦ hRD r ((show ∀ w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃], w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) r hr)) hRM τ (hτR M (by simp))]
-  -- the readout frames
-  rw [frame1 s₁ Fa (pad_u dim a σz) hFa _ (fun p ↦ cm (WM p) s₁ (by simp)) _ (fun p ↦ p.sx)
-    (fun p ↦ (RS p).2.2.2.1)]
-  rw [frame1 s₂ Fb (pad_u dim b σz) hFb _ (fun p ↦ cm ((within_ifD WDa _).mul (WM p)) s₂ (by simp)) _
-    (fun p ↦ p.sy) (fun p ↦ (RS p).2.2.2.2.1)]
-  rw [frame1 s₃ Fc (pad_u dim c σz) hFc _
-    (fun p ↦ cm ((within_ifD WDb _).mul ((within_ifD WDa _).mul (WM p))) s₃ (by simp)) _
-    (fun p ↦ p.sz) (fun p ↦ (RS p).2.2.2.2.2)]
   have hR13 : [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂].Nodup := hR.sublist
     ((((((((List.Sublist.refl [za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂]).cons s₃).cons s₂).cons s₁).cons₂ m₃).cons₂ m₂).cons₂ m₁).cons₂ M)
   rw [auto_pairs a b c p1 q1 p2 q2 p3 q3 M m₁ m₂ m₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂
     Fa Fb Fc [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3]
     (fun q hq ↦ inD q (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hq; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp))
     (fun r hr ↦ hRD r ((show ∀ w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂], w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) r hr)) hR13 (fun r hr ↦ hRlt r ((show ∀ w ∈ [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂], w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) r hr)) hFa hFb hFc hFfresh
-    (fun p ↦ ifD p.sz (pad_u dim c σz) * (ifD p.sy (pad_u dim b σz) * (ifD p.sx (pad_u dim a σz) *
-      measKG a b c x y z (autoPrepP x y z p1 q1 p2 q2 p3 q3) p)))
+    (fun p ↦ measKG a b c x y z (autoPrepP x y z p1 q1 p2 q2 p3 q3) p)
     (fun p ↦ recs m₁ m₂ m₃ s₁ s₂ s₃ p τ)
-    (fun p ↦ (within_ifD WDc _).mul ((within_ifD WDb _).mul ((within_ifD WDa _).mul (WM p))))
+    (fun p ↦ WM p)
     (fun p w hw ↦ by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with h | h | h | h | h | h | h | h | h | h | h | h | h
@@ -369,6 +462,24 @@ theorem auto_body (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s�
       · rw [h]; exact recs_other (by simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]; exact ⟨(Ne.symm hr1_r18), (Ne.symm hr2_r18), (Ne.symm hr3_r18), (Ne.symm hr4_r18), (Ne.symm hr5_r18), (Ne.symm hr6_r18)⟩) p false (hτR xc₂ (by simp))
       )
     (fun p ↦ ⟨(RS p).1, (RS p).2.1, (RS p).2.2.1⟩)]
+  -- the readout frames, after the pairs
+  have WP : ∀ i : AIdx, Within [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3] (pairsK a b c p1 q1 p2 q2 p3 q3 (fun p ↦ measKG a b c x y z (autoPrepP x y z p1 q1 p2 q2 p3 q3) p) i) := fun i ↦
+    within_pairsK (fun q hq ↦ inD q (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hq; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp)) WM i
+  have S1 : ∀ i : AIdx, SuppAt dim s₁ i.base.sx (pairsT za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ (fun p ↦ recs m₁ m₂ m₃ s₁ s₂ s₃ p τ) i) := fun i ↦ by
+    unfold pairsT; exact (pairT_supp_other (Ne.symm hr4_r15) (Ne.symm hr4_r16) (Ne.symm hr4_r17) (Ne.symm hr4_r18) _ _ _ _ (pairT_supp_other (Ne.symm hr4_r11) (Ne.symm hr4_r12) (Ne.symm hr4_r13) (Ne.symm hr4_r14) _ _ _ _ (pairT_supp_other (Ne.symm hr4_r7) (Ne.symm hr4_r8) (Ne.symm hr4_r9) (Ne.symm hr4_r10) _ _ _ _ ((RS i.base).2.2.2.1))))
+  have S2 : ∀ i : AIdx, SuppAt dim s₂ i.base.sy (pairsT za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ (fun p ↦ recs m₁ m₂ m₃ s₁ s₂ s₃ p τ) i) := fun i ↦ by
+    unfold pairsT; exact (pairT_supp_other (Ne.symm hr5_r15) (Ne.symm hr5_r16) (Ne.symm hr5_r17) (Ne.symm hr5_r18) _ _ _ _ (pairT_supp_other (Ne.symm hr5_r11) (Ne.symm hr5_r12) (Ne.symm hr5_r13) (Ne.symm hr5_r14) _ _ _ _ (pairT_supp_other (Ne.symm hr5_r7) (Ne.symm hr5_r8) (Ne.symm hr5_r9) (Ne.symm hr5_r10) _ _ _ _ ((RS i.base).2.2.2.2.1))))
+  have S3 : ∀ i : AIdx, SuppAt dim s₃ i.base.sz (pairsT za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ (fun p ↦ recs m₁ m₂ m₃ s₁ s₂ s₃ p τ) i) := fun i ↦ by
+    unfold pairsT; exact (pairT_supp_other (Ne.symm hr6_r15) (Ne.symm hr6_r16) (Ne.symm hr6_r17) (Ne.symm hr6_r18) _ _ _ _ (pairT_supp_other (Ne.symm hr6_r11) (Ne.symm hr6_r12) (Ne.symm hr6_r13) (Ne.symm hr6_r14) _ _ _ _ (pairT_supp_other (Ne.symm hr6_r7) (Ne.symm hr6_r8) (Ne.symm hr6_r9) (Ne.symm hr6_r10) _ _ _ _ ((RS i.base).2.2.2.2.2))))
+  rw [frame1 (ι := AIdx) s₁ Fa (pad_u dim a σz) hFa _ (fun i ↦ cm (WP i) s₁ (by simp)) _
+    (fun i ↦ i.base.sx) S1]
+  rw [frame1 (ι := AIdx) s₂ Fb (pad_u dim b σz) hFb _
+    (fun i ↦ cm ((within_ifD WDa _).mul (WP i)) s₂ (by simp)) _ (fun i ↦ i.base.sy) S2]
+  rw [frame1 (ι := AIdx) s₃ Fc (pad_u dim c σz) hFc _
+    (fun i ↦ cm ((within_ifD WDb _).mul ((within_ifD WDa _).mul (WP i))) s₃ (by simp)) _
+    (fun i ↦ i.base.sz) S3]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [autoKI_heads hD i]
   rfl
 
 end FormalRV.QParamPPM.CczTeleport

@@ -4,7 +4,7 @@ import FormalRV.Descent.Passes.CczLeaf.Blocks
 # The pass chain under the window rule
 
 `level_sound_with`, `item_sound_with`: the structural induction of `GroundSound`, over the blocks
-of `tirW ccz ccx` and a run rule `RunSound ccz ccx`.
+of `tirW ccz tof` and a run rule `RunSound ccz tof`.
 -/
 
 set_option autoImplicit false
@@ -26,20 +26,20 @@ variable (gs : GadgetEnv) (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax :
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
 /-- One barrier item after pending runs, then the rest of the body. -/
-theorem barrier_step_with (ccz ccx : Bool) (admS : Circ → VarEnv → Nat → Prop)
-    (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz ccx
+theorem barrier_step_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → Nat → Prop)
+    (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
     (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (σ : Cursor) (ps : List Run) (it : Item Run) (rest : List (Item Run)) (out : QParamPPMAST)
-    (σ' : Cursor) (hnl : ∀ ts, it.mapLeaves (tirW ccz ccx) ≠ .leaf ts)
-    (halloc : allocL σ (blocksOf ccz ccx ps)
-      (it.mapLeaves (tirW ccz ccx) :: Item.mapLeavesList (tirW ccz ccx) rest) = some (out, σ'))
+    (σ' : Cursor) (hnl : ∀ ts, it.mapLeaves (tirW ccz tof) ≠ .leaf ts)
+    (halloc : allocL σ (blocksOf ccz tof ps)
+      (it.mapLeaves (tirW ccz tof) :: Item.mapLeavesList (tirW ccz tof) rest) = some (out, σ'))
     (hps : ∀ r ∈ ps, RunOK D env ae (cfg.dataOff.eval env ae) r.src ∨
       admS r.src env (cfg.dataOff.eval env ae))
-    (hit : ∀ out₁ σ₁, allocI (blockAt σ (blocksOf ccz ccx ps)).2 (it.mapLeaves (tirW ccz ccx)) =
+    (hit : ∀ out₁ σ₁, allocI (blockAt σ (blocksOf ccz tof ps)).2 (it.mapLeaves (tirW ccz tof)) =
         some (out₁, σ₁) → ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
         Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcI it) out₁)
-    (hrest : ∀ σ₁ out₂ σ₂, allocL σ₁ [] (Item.mapLeavesList (tirW ccz ccx) rest) = some (out₂, σ₂) →
+    (hrest : ∀ σ₁ out₂ σ₂, allocL σ₁ [] (Item.mapLeavesList (tirW ccz tof) rest) = some (out₂, σ₂) →
         ∀ (st : ACursor) (bb : Nat) (am : AMap), ClosedE ae st.base →
         Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcL rest) out₂)
     (st : ACursor) (bb : Nat) (am : AMap) (hst : ClosedE ae st.base) :
@@ -52,7 +52,7 @@ theorem barrier_step_with (ccz ccx : Bool) (admS : Circ → VarEnv → Nat → P
     simp only [Prod.mk.injEq] at he
     obtain ⟨rfl, rfl⟩ := he
     have h := Sound.seq gs genv ae dim D Bmax Rmax pol eps
-      (pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz ccx _ hrun cfg hL env σ ps 0 0 st bb am
+      (pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz tof _ hrun cfg hL env σ ps 0 0 st bb am
         hst hps)
       (fun st bb am hst ↦ Sound.seq gs genv ae dim D Bmax Rmax pol eps
         (hit r₁.1 r₁.2 h₁ st bb am hst)
@@ -62,8 +62,8 @@ theorem barrier_step_with (ccz ccx : Bool) (admS : Circ → VarEnv → Nat → P
 
 variable (admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop)
 variable (hcall : CallSound gs genv ae dim D Bmax Rmax pol eps admC)
-variable (ccz ccx : Bool) (admS : Circ → VarEnv → Nat → Prop)
-variable (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz ccx
+variable (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → Nat → Prop)
+variable (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
 include hcall hrun
 
@@ -72,7 +72,7 @@ mutual
 theorem level_sound_with :
     ∀ (is : List (Item Run)) (σ : Cursor) (ps : List Run) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ ps, r.Faithful) → (∀ r ∈ leavesL is, r.Faithful) →
-      allocL σ (blocksOf ccz ccx ps) (Item.mapLeavesList (tirW ccz ccx) is) = some (out, σ') →
+      allocL σ (blocksOf ccz tof ps) (Item.mapLeavesList (tirW ccz tof) is) = some (out, σ') →
       ∀ (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat) (am : AMap),
         GLayout cfg ae dim D Bmax Rmax → ClosedE ae st.base →
         (∀ r ∈ ps, RunOK D env ae (cfg.dataOff.eval env ae) r.src ∨
@@ -81,16 +81,16 @@ theorem level_sound_with :
         Sound gs genv ae dim D Bmax Rmax pol eps cfg env st bb am (srcL (ps.map .leaf ++ is)) out
   | [], σ, ps, out, σ', _, _, halloc, cfg, env, st, bb, am, hL, hst, hps, _ => by
       simp only [Item.mapLeavesList_nil, allocL, Option.some.injEq] at halloc
-      have hout : out = (blockAt σ (blocksOf ccz ccx ps)).1 := by rw [halloc]
+      have hout : out = (blockAt σ (blocksOf ccz tof ps)).1 := by rw [halloc]
       subst hout
-      simpa [blockAt] using pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz ccx _ hrun cfg hL env
+      simpa [blockAt] using pendL_sound_with gs genv ae dim D Bmax Rmax pol eps ccz tof _ hrun cfg hL env
         σ ps 0 0 st bb am hst hps
   | .leaf r :: rest, σ, ps, out, σ', hfp, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm => by
       have hr : r.Faithful := hfi r (by simp [leavesL, leavesI])
-      have h' : allocL σ (blocksOf ccz ccx (ps ++ [r])) (Item.mapLeavesList (tirW ccz ccx) rest) =
+      have h' : allocL σ (blocksOf ccz tof (ps ++ [r])) (Item.mapLeavesList (tirW ccz tof) rest) =
           some (out, σ') := by
-        simpa [allocL, Item.mapLeaves, tirW_faithful ccz ccx hr, blocksOf] using halloc
+        simpa [allocL, Item.mapLeaves, tirW_faithful ccz tof hr, blocksOf] using halloc
       have := level_sound_with rest σ (ps ++ [r]) out σ'
         (fun x hx ↦ by
           rcases List.mem_append.mp hx with hx | hx
@@ -106,7 +106,7 @@ theorem level_sound_with :
       simpa [List.map_append, List.append_assoc] using this
   | .meas q k :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz ccx admS hrun cfg hL env σ ps (.meas q k) rest out σ'
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.meas q k) rest out σ'
         (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.meas q k) _ out₁ σ₁ (by simp [leavesI]) h cfg env
           st bb am hL hst hadm.1)
@@ -117,7 +117,7 @@ theorem level_sound_with :
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .embed o b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz ccx admS hrun cfg hL env σ ps (.embed o b) rest out σ'
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.embed o b) rest out σ'
         (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.embed o b) _ out₁ σ₁
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h cfg env
@@ -129,7 +129,7 @@ theorem level_sound_with :
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .loop κ v lo hi b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst,
       hps, hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz ccx admS hrun cfg hL env σ ps (.loop κ v lo hi b) rest out σ'
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.loop κ v lo hi b) rest out σ'
         (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.loop κ v lo hi b) _ out₁ σ₁
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h cfg env
@@ -141,7 +141,7 @@ theorem level_sound_with :
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .ite p x y :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz ccx admS hrun cfg hL env σ ps (.ite p x y) rest out σ'
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.ite p x y) rest out σ'
         (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.ite p x y) _ out₁ σ₁
           (fun z hz ↦ hfi z (by simp [leavesL, leavesI] at hz ⊢; tauto)) h cfg env
@@ -153,7 +153,7 @@ theorem level_sound_with :
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .cond s b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz ccx admS hrun cfg hL env σ ps (.cond s b) rest
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.cond s b) rest
         out σ' (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.cond s b) _ out₁ σ₁
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h cfg env
@@ -165,7 +165,7 @@ theorem level_sound_with :
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .condPar v n s q b :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst,
       hps, hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz ccx admS hrun cfg hL env σ ps
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps
         (.condPar v n s q b) rest out σ' (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.condPar v n s q b) _ out₁ σ₁
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI] at hx ⊢; exact Or.inl hx)) h cfg env
@@ -177,7 +177,7 @@ theorem level_sound_with :
             cfg env st bb am hL hst (by simp) hadm.2) st bb am hst
   | .call g as m :: rest, σ, ps, out, σ', _, hfi, halloc, cfg, env, st, bb, am, hL, hst, hps,
       hadm =>
-      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz ccx admS hrun cfg hL env σ ps (.call g as m) rest out σ'
+      barrier_step_with gs genv ae dim D Bmax Rmax pol eps ccz tof admS hrun cfg hL env σ ps (.call g as m) rest out σ'
         (fun _ h ↦ by cases h) halloc hps
         (fun out₁ σ₁ h st bb am hst ↦ item_sound_with (.call g as m) _ out₁ σ₁ (by simp [leavesI]) h
           cfg env st bb am hL hst hadm.1)
@@ -191,7 +191,7 @@ theorem level_sound_with :
 theorem item_sound_with :
     ∀ (it : Item Run) (σ : Cursor) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ leavesI it, r.Faithful) →
-      allocI σ (it.mapLeaves (tirW ccz ccx)) = some (out, σ') →
+      allocI σ (it.mapLeaves (tirW ccz tof)) = some (out, σ') →
       ∀ (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat) (am : AMap),
         GLayout cfg ae dim D Bmax Rmax → ClosedE ae st.base →
         AdmitI admC admS D ae env (cfg.dataOff.eval env ae) it →
@@ -295,20 +295,20 @@ end
 omit hcall hrun
 
 /-- **The pass chain with the optional window rule**, kernel-evaluable. -/
-def compileKW (ccz ccx : Bool) (c : Circ) : Option QParamPPMAST :=
-  (dict c).bind fun R => (allocL origin [] (selectIRWith ccz ccx (merge R))).map Prod.fst
+def compileKW (ccz : Bool) (tof : TofForm) (c : Circ) : Option QParamPPMAST :=
+  (dict c).bind fun R => (allocL origin [] (selectIRWith ccz tof (merge R))).map Prod.fst
 
-theorem compileKW_false (c : Circ) : compileKW false false c = compileK c := by
+theorem compileKW_false (c : Circ) : compileKW false .off c = compileK c := by
   simp only [compileKW, compileK, selectIRWith_false]
 
-theorem compileKW_false_eq : compileKW false false = compileK := funext compileKW_false
+theorem compileKW_false_eq : compileKW false .off = compileK := funext compileKW_false
 
 /-- ★★★★ **The pass chain is sound, with or without `S-CCZ` and `S-CCX`**, from any scoper base and
 allocator state. -/
 theorem compile_sound_at_with (hcall : CallSound gs genv ae dim D Bmax Rmax pol eps admC)
-    (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz ccx
+    (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
-    (c : Circ) (T : QParamPPMAST) (hT : compileKW ccz ccx c = some T)
+    (c : Circ) (T : QParamPPMAST) (hT : compileKW ccz tof c = some T)
     (hshift : rawShiftFree c = true) (cfg : Placement) (env : VarEnv) (st : ACursor) (bb : Nat)
     (am : AMap) (hst : ClosedE ae st.base) (hL : GLayout cfg ae dim D Bmax Rmax)
     (hadm : ∀ R, dict c = some R → AdmitL admC admS D ae env (cfg.dataOff.eval env ae) R) :
@@ -317,7 +317,7 @@ theorem compile_sound_at_with (hcall : CallSound gs genv ae dim D Bmax Rmax pol 
   obtain ⟨R, hR, ⟨T', σ'⟩, ha, rfl⟩ := hT
   have hD := Dict_of_dict hR
   rw [selectIRWith_merge] at ha
-  have h := level_sound_with gs genv ae dim D Bmax Rmax pol eps admC hcall ccz ccx admS hrun R origin
+  have h := level_sound_with gs genv ae dim D Bmax Rmax pol eps admC hcall ccz tof admS hrun R origin
     [] T' σ' (by simp)
     (dict_faithful hD) (by simpa [blocksOf] using ha) cfg env st bb am hL hst (by simp) (hadm R hR)
   exact Sound.source_congr gs genv ae dim D Bmax Rmax pol eps (dict_regroup hD hshift)

@@ -344,6 +344,37 @@ inductive Tmpl where
   through one `|CCZ⟩` with the target coupled through `X_t`.  Demand: 12 sites, 24 records.
   Chosen only by the window rule `S-CCX`. -/
   | ccxTel (a b t : GExpr)
+  /-- The same Toffoli window through one `|AutoCCZ⟩` (`Ppmc.auto_ccx`): each routing pair is
+  measured in `Z` or in `X` by its choice record, with no Clifford correction.  Demand: 9 sites,
+  18 records.  Chosen only by the window rule `S-ACCX`. -/
+  | accxTel (a b t : GExpr)
+
+/-- **The Toffoli form** of the window rule on `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`
+(`docs/design/CCZ_SELECTION_PASS.md` §8.4, OCaml `Pass_select.tof_form`): no window rule (`off`),
+`S-CCX` through one plain `|CCZ⟩` (`plain`), or `S-ACCX` through one `|AutoCCZ⟩` (`auto`). -/
+inductive TofForm where
+  | off
+  | plain
+  | auto
+  deriving DecidableEq, Repr
+
+/-- Whether the Toffoli window rule is on. -/
+def TofForm.window : TofForm → Bool
+  | .off => false
+  | _ => true
+
+/-- The template the Toffoli window rule lays on `(a, b, t)`. -/
+def TofForm.tmpl : TofForm → GExpr → GExpr → GExpr → Tmpl
+  | .auto, a, b, t => .accxTel a b t
+  | _, a, b, t => .ccxTel a b t
+
+/-- Away from `S-ACCX`, the window rule lays the S-CCX template. -/
+theorem TofForm.tmpl_of_ne_auto {tof : TofForm} (h : tof ≠ .auto) (a b t : GExpr) :
+    tof.tmpl a b t = .ccxTel a b t := by
+  cases tof
+  · rfl
+  · rfl
+  · exact absurd rfl h
 
 /-- **The rules of P5**, decided by the VALUE of the depth. -/
 inductive Select : RotSym → Tmpl → Prop where
@@ -402,6 +433,7 @@ def Tmpl.anc : Tmpl → Nat
   | .inject _ => 3
   | .cczTel _ _ _ => 12
   | .ccxTel _ _ _ => 12
+  | .accxTel _ _ _ => 9
   | _ => 0
 
 /-- Outcome records one instance writes (the negative π/8 runs its second repair). -/
@@ -410,6 +442,7 @@ def Tmpl.recs : Tmpl → Nat
   | .inject r => if r.neg then 6 else 4
   | .cczTel _ _ _ => 24
   | .ccxTel _ _ _ => 24
+  | .accxTel _ _ _ => 18
   | _ => 0
 
 /-- ★ The demand P5 assigns is the site count the existing compiler reserves. -/
@@ -442,7 +475,7 @@ def matchCcz (d : PauliAlgebra.DistinctWires) :
       | _, _, _ => none
   | _ => none
 
-/-! ## §4c. The window rule `S-CCX` (OCaml `Pass_select.match_accx`) -/
+/-! ## §4c. The window rules `S-CCX` and `S-ACCX` (OCaml `Pass_select.match_accx`) -/
 
 /-- A closed depth of the given value. -/
 def depthIs (k : Nat) (e : GExpr) : Bool := closedE e && e.eval [] [] == k
@@ -472,34 +505,37 @@ def matchCcx (d : PauliAlgebra.DistinctWires) :
       | _ => none
   | _ => none
 
-/-- **P5 on a run**: leftmost-greedy, `S-CCX` then `S-CCZ` first when enabled.  Structural in a
-fuel bound (the run's length), so the kernel reduces it. -/
-def selectRunF (ccz ccx : Bool) (d : PauliAlgebra.DistinctWires) : Nat → List RotSym → List Tmpl
+/-- **P5 on a run**: leftmost-greedy, the Toffoli window rule (`S-CCX` or `S-ACCX`, by `tof`)
+then `S-CCZ` first when enabled.  Structural in a fuel bound (the run's length), so the kernel
+reduces it. -/
+def selectRunF (ccz : Bool) (tof : TofForm) (d : PauliAlgebra.DistinctWires) :
+    Nat → List RotSym → List Tmpl
   | _, [] => []
   | 0, _ :: _ => []
   | n + 1, r :: rs =>
-      match (if ccx then matchCcx d (r :: rs) else none) with
-      | some ((a, b, t), rest) => .ccxTel a b t :: selectRunF ccz ccx d n rest
+      match (if tof.window then matchCcx d (r :: rs) else none) with
+      | some ((a, b, t), rest) => tof.tmpl a b t :: selectRunF ccz tof d n rest
       | none =>
         match (if ccz then matchCcz d (r :: rs) else none) with
-        | some ((a, b, c), rest) => .cczTel a b c :: selectRunF ccz ccx d n rest
-        | none => select r :: selectRunF ccz ccx d n rs
+        | some ((a, b, c), rest) => .cczTel a b c :: selectRunF ccz tof d n rest
+        | none => select r :: selectRunF ccz tof d n rs
 
-def selectRun (ccz ccx : Bool) (d : PauliAlgebra.DistinctWires) (rs : List RotSym) : List Tmpl :=
-  selectRunF ccz ccx d rs.length rs
+def selectRun (ccz : Bool) (tof : TofForm) (d : PauliAlgebra.DistinctWires) (rs : List RotSym) :
+    List Tmpl :=
+  selectRunF ccz tof d rs.length rs
 
 theorem selectRunF_false (d : PauliAlgebra.DistinctWires) :
     ∀ (n : Nat) (rs : List RotSym), rs.length ≤ n →
-      selectRunF false false d n rs = rs.map select
+      selectRunF false .off d n rs = rs.map select
   | n, [], _ => by cases n <;> rfl
   | 0, _ :: _, h => by simp at h
   | n + 1, r :: rs, h => by
-      simp only [selectRunF, Bool.false_eq_true, if_false, List.map_cons]
+      simp only [selectRunF, TofForm.window, Bool.false_eq_true, if_false, List.map_cons]
       rw [selectRunF_false d n rs (by simp at h; omega)]
 
 /-- Without the options, `selectRun` is the per-rotation map. -/
 theorem selectRun_false (d : PauliAlgebra.DistinctWires) (rs : List RotSym) :
-    selectRun false false d rs = rs.map select :=
+    selectRun false .off d rs = rs.map select :=
   selectRunF_false d _ rs le_rfl
 
 /-- A block: the templates of one run, in order. -/
@@ -512,10 +548,10 @@ abbrev TmplIR := List (Item Block)
 def selectIR (R : RotIR) : TmplIR := Item.mapLeavesList (fun r => r.rots.map select) R
 
 /-- **P5** with the optional window rules. -/
-def selectIRWith (ccz ccx : Bool) (R : RotIR) : TmplIR :=
-  Item.mapLeavesList (fun r => selectRun ccz ccx r.dist r.rots) R
+def selectIRWith (ccz : Bool) (tof : TofForm) (R : RotIR) : TmplIR :=
+  Item.mapLeavesList (fun r => selectRun ccz tof r.dist r.rots) R
 
-theorem selectIRWith_false (R : RotIR) : selectIRWith false false R = selectIR R := by
+theorem selectIRWith_false (R : RotIR) : selectIRWith false .off R = selectIR R := by
   simp only [selectIRWith, selectIR, selectRun_false]
 
 /-- **P5 ∘ P4 ∘ P3.** -/

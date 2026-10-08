@@ -345,3 +345,15 @@ lake slot.
   admission, located noise and allocated normalization refuse both constructors. Stage 3 lifts these.
 - Stage 3 also changes the scoper: a guard whose body prepares nothing keeps the bindings made before it.
   Today every guard drops them, and the S-ACCX text reads its pair sites after guards.
+
+### 8.9 Status (2026-10-08, stage 3)
+
+- The scoper keeps the bindings made before a guard when the guard's body prepares nothing and reads an
+  ancilla (`ScopedCalls.readsAnc`). Every existing template keeps its stated output map.
+- The readout frames of `m3 m4 m5` come last in the S-ACCX text, after the doubly guarded frames, so the
+  pairs read their sites through the earlier guards. The capsule follows the same order
+  (`AutoBody.autoKI_heads`); its statements are unchanged.
+- `ccx : Bool` is replaced by `tof : TofForm` (`off | plain | auto`). `Tmpl.accxTel` uses 9 sites and 18
+  records. The leaf rule `CczLeaf.AccxSound.rotsSound_accx` is proved.
+- In this commit the pass-chain theorems still restrict `tof ≠ .auto`; stage 3b lifts the restriction
+  (located admission and noise for `prepAutoCcz` and `condNot`).

@@ -296,7 +296,10 @@ theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
         simp only [GOK] at hx
         obtain ⟨gb, sb, lb, -⟩ := inlineAt_GOK genv fuel base am b _ off hb hx.2 ham
         simp only [GOK, locShape] at gb ⊢
-        exact ⟨⟨hx.1, gb⟩, sb, lb, by simp⟩
+        refine ⟨⟨hx.1, gb⟩, sb, lb, fun e he ↦ ?_⟩
+        split at he
+        · exact lt_of_lt_of_le (ham e he) lb
+        · simp at he
     | embed o b =>
         simp only [GOK] at hx
         obtain ⟨n, rfl, hb'⟩ := hx

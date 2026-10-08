@@ -14,7 +14,7 @@ Lean transcription.
 The compiler on the left is the rule-based pass chain of `FormalRV/Descent/Passes`
 (`docs/design/PROG_TO_QPPM_PASSES.md`): dictionary → Clifford merge → selection → allocation, with
 the loop pitch from the verified interval analysis, and selection with the window rule `S-CCX`
-(`compileKW false true`, `docs/design/CCZ_SELECTION_PASS.md`): every Toffoli window
+(`compileKW false .plain`, `docs/design/CCZ_SELECTION_PASS.md`): every Toffoli window
 `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one plain `|CCZ>` teleportation.  `printed` is the printer's view of a term
 (verified normal form of every index, one flat `App` chain).  Both equations are checked by the
 kernel (`qppm_kernel_rfl`), with no `native_decide`.
@@ -46,12 +46,12 @@ qppm_file_def cxArtifact from "FormalRV/Audit/CainXu2026/CainXu2026.qppm"
 /-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**,
 in the same order, with the same formals. -/
 theorem gadgets_are_the_compilation :
-    compileGadgetsW false true cxSourceGadgets = some cxArtifact.gadgets := by
+    compileGadgetsW false .plain cxSourceGadgets = some cxArtifact.gadgets := by
   qppm_kernel_rfl
 
 /-- ★★★ **The artifact's program body is the compilation of the source program.** -/
 theorem program_is_the_compilation :
-    (compileKW false true cxSourceProgram).map printed = some cxArtifact.prog := by
+    (compileKW false .plain cxSourceProgram).map printed = some cxArtifact.prog := by
   qppm_kernel_rfl
 
 /-- ★★ **No gadget body of `GE2021.qppm` reuses a resource**: in every execution and at every

@@ -128,11 +128,11 @@ theorem artifact_meets_spec_e2e
   -- the pins and the endpoint
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hgs := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false true] at hgs
+  rw [compileGadgetsW_raw false .plain] at hgs
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hgs
-  have hlib : LibCompiledW false true cxSourceGadgets L :=
-    libCompiledW_raw false true cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hE := CliffordT.ground_endpoint_ct_with false true cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
+  have hlib : LibCompiledW false .plain cxSourceGadgets L :=
+    libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hE := CliffordT.ground_endpoint_ct_with false .plain (by decide) cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
     cxSourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA hR
     hM _ hadm
   -- the source row

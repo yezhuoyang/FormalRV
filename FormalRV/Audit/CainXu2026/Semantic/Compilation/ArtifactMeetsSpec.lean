@@ -88,10 +88,10 @@ theorem artifact_meets_spec
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false true] at hg
+  rw [compileGadgetsW_raw false .plain] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false true cxSourceGadgets L :=
-    libCompiledW_raw false true cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  have hlib : LibCompiledW false .plain cxSourceGadgets L :=
+    libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hadm' : ∀ R, dict cxSourceProgram = some R →
       AdmitL (AdmitCall cxSourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env 0
         R := by
@@ -99,7 +99,7 @@ theorem artifact_meets_spec
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b cxSourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth_with false true cxSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
+  have hE := ground_endpoint_synth_with false .plain (by decide) cxSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
     ma env cxSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
   have hsrc : ∀ Cs : BaseCom (v "dim"), GAt cxSourceGadgets aenv (v "dim") env 0 cxSourceProgram Cs →

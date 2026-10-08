@@ -5,7 +5,9 @@ import FormalRV.Descent.Passes.LocatedAdmit
 # The data condition under the window rule
 
 Every block P5 lays for a run whose rotations act on the data, with or without `S-CCZ` and
-`S-CCX`, instantiates to instructions with the data condition (`W_selectRun`).
+`S-CCX`, instantiates to instructions with the data condition (`W_selectRun`).  ⚠ Not for `S-ACCX`
+(`tof = .auto`): the data condition of its template is not proved, so both theorems take
+`tof ≠ .auto`.
 -/
 
 set_option autoImplicit false
@@ -212,29 +214,27 @@ theorem W.cons {env : VarEnv} {off : Nat} {x : QParamPPMAST} {L : List QParamPPM
 
 /-- ★ **Every block P5 lays, with or without `S-CCZ` and `S-CCX`, has the claim** when the run's
 rotations act on the data. -/
-theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz ccx : Bool)
-    (d : PauliAlgebra.DistinctWires) :
+theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof : TofForm)
+    (htof : tof ≠ .auto) (d : PauliAlgebra.DistinctWires) :
     ∀ (fuel : Nat) (rs : List RotSym) (n mn : Nat), (∀ r ∈ rs, AxisOK ae D env off r.axis) →
-      W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (selectRunF ccz ccx d fuel rs)))
+      W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (selectRunF ccz tof d fuel rs)))
   | fuel, [], _, _, _ => by
       cases fuel <;> exact W.skip env off
   | 0, _ :: _, _, _, _ => W.skip env off
   | fuel + 1, r :: rs, n, mn, hax => by
-      cases hmx : (if ccx then matchCcx d (r :: rs) else none) with
+      cases hmx : (if tof.window then matchCcx d (r :: rs) else none) with
       | some v =>
         obtain ⟨⟨a, b, t⟩, rest⟩ := v
-        have hccx : ccx = true := by
-          cases ccx
-          · simp at hmx
-          · rfl
-        subst hccx
-        simp only [if_true] at hmx
-        obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, hrs, -⟩ := matchCcx_spec hmx
+        have hmx' : matchCcx d (r :: rs) = some ((a, b, t), rest) := by
+          cases hw : tof.window
+          · simp [hw] at hmx
+          · simpa [hw] using hmx
+        obtain ⟨e₁, e₂, e₃, e₄, e₅, fneg, hrs, -⟩ := matchCcx_spec hmx'
         have hax' : ∀ x ∈ ccxWindow a b t e₁ e₂ e₃ e₄ e₅ fneg ++ rest,
             AxisOK ae D env off x.axis := fun x hx ↦ hax x (hrs ▸ hx)
-        have e : selectRunF ccz true d (fuel + 1) (r :: rs) =
-            .ccxTel a b t :: selectRunF ccz true d fuel rest := by
-          simp only [selectRunF, if_true, hmx]
+        have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
+            .ccxTel a b t :: selectRunF ccz tof d fuel rest := by
+          simp only [selectRunF, hmx, TofForm.tmpl_of_ne_auto htof]
         rw [e]
         simp only [blockList]
         have op : ∀ u, (⟨false, .lit 3, [⟨u, .z, .q⟩]⟩ : RotSym) ∈
@@ -246,7 +246,7 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz ccx : Bool)
             (by simpa [litE, nexpr_eval] using op a (by simp [ccxWindow, cczRotsSym]))
             (by simpa [litE, nexpr_eval] using op b (by simp [ccxWindow, cczRotsSym]))
             (by simpa [litE, nexpr_eval] using op t (by simp [ccxWindow, cczRotsSym]))⟩
-        exact W.cons head (W_selectRun env off σ ccz true d fuel rest _ _
+        exact W.cons head (W_selectRun env off σ ccz tof htof d fuel rest _ _
           (fun x hx ↦ hax' x (List.mem_append_right _ hx)))
       | none =>
       cases hmc : (if ccz then matchCcz d (r :: rs) else none) with
@@ -261,8 +261,8 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz ccx : Bool)
         obtain ⟨hrs, -, -, -⟩ := matchCcz_spec hmc
         have hax' : ∀ x ∈ cczRotsSym a b c ++ rest, AxisOK ae D env off x.axis :=
           fun x hx ↦ hax x (hrs ▸ hx)
-        have e : selectRunF true ccx d (fuel + 1) (r :: rs) =
-            .cczTel a b c :: selectRunF true ccx d fuel rest := by
+        have e : selectRunF true tof d (fuel + 1) (r :: rs) =
+            .cczTel a b c :: selectRunF true tof d fuel rest := by
           simp only [selectRunF, hmx, if_true, hmc]
         rw [e]
         simp only [blockList]
@@ -275,22 +275,23 @@ theorem W_selectRun (env : VarEnv) (off : Nat) (σ : Cursor) (ccz ccx : Bool)
             (by simpa [litE, nexpr_eval] using op a (by simp [cczRotsSym]))
             (by simpa [litE, nexpr_eval] using op b (by simp [cczRotsSym]))
             (by simpa [litE, nexpr_eval] using op c (by simp [cczRotsSym]))⟩
-        exact W.cons head (W_selectRun env off σ true ccx d fuel rest _ _
+        exact W.cons head (W_selectRun env off σ true tof htof d fuel rest _ _
           (fun x hx ↦ hax' x (List.mem_append_right _ hx)))
       | none =>
-        have e : selectRunF ccz ccx d (fuel + 1) (r :: rs) =
-            select r :: selectRunF ccz ccx d fuel rs := by
+        have e : selectRunF ccz tof d (fuel + 1) (r :: rs) =
+            select r :: selectRunF ccz tof d fuel rs := by
           simp only [selectRunF, hmx, hmc]
         rw [e]
         simp only [blockList]
         exact W.cons (W.select1 (genv := genv) env off σ r n mn (hax r (by simp)))
-          (W_selectRun env off σ ccz ccx d fuel rs _ _ (fun x hx ↦ hax x (by simp [hx])))
+          (W_selectRun env off σ ccz tof htof d fuel rs _ _ (fun x hx ↦ hax x (by simp [hx])))
 
 /-- A checked run's block, with or without `S-CCZ` and `S-CCX`, has the claim. -/
-theorem W_selC (env : VarEnv) (off : Nat) (σ : Cursor) (ccz ccx : Bool) (c : Circ) (n mn : Nat)
+theorem W_selC (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof : TofForm)
+    (htof : tof ≠ .auto) (c : Circ) (n mn : Nat)
     (hc : check D env ae off c = true) :
-    W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (selC ccz ccx c))) :=
-  W_selectRun env off σ ccz ccx _ _ (merged c) n mn (check_axes hc)
+    W genv ae D env off (QParamPPMAST.seqAll (blockList σ n mn (selC ccz tof c))) :=
+  W_selectRun env off σ ccz tof htof _ _ (merged c) n mn (check_axes hc)
 
 #verify_clean W_selectRun
 

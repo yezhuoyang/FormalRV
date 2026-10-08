@@ -129,7 +129,7 @@ theorem sc_frameP (P : List PFactorS) (hq : ∀ x ∈ P, x.reg = .q) :
 
 theorem sc_condFrame (c : CSite) (P : List PFactorS) (hq : ∀ x ∈ P, x.reg = .q) :
     inlineAt genv (f + 2) base am (.cond c (.frameP P)) = some (.cond c (.frameP P), base, []) := by
-  simp [inlineAt, axis_data am P hq]
+  simp [inlineAt, axis_data am P hq, readsAnc_frameP_data hq]
 
 theorem sc_condQuarter (c : CSite) (b m2 m3 : GExpr) (q : RotSym)
     (hq : ∀ x ∈ q.axis, x.reg = .q) :
@@ -140,6 +140,8 @@ theorem sc_condQuarter (c : CSite) (b m2 m3 : GExpr) (q : RotSym)
   have h := namedQuarter_inline genv f base b m2 m3 am q hq
   show (inlineAt genv (f + 16) base am _).bind _ = _
   rw [h]
+  simp only [Option.bind_eq_bind, Option.bind_some, Option.pure_def, next]
+  rw [addIndex_lit_beq base one_ne_zero]
   rfl
 
 theorem scopeL_cons {F : Nat} {p p' : QParamPPMAST} {ps : List QParamPPMAST} {b1 : GExpr}

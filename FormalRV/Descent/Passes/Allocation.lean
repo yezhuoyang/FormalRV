@@ -116,6 +116,51 @@ def ccxTelAt (s mb a b t : GExpr) : QParamPPMAST :=
     , .cond (mAt mb 0) (.cond (mAt mb 2) (.frameP [⟨b, .z, .q⟩]))
     , .cond (mAt mb 1) (.cond (mAt mb 2) (.frameP [⟨a, .z, .q⟩])) ]
 
+/-- One `|AutoCCZ>` routing pair (`Ppmc.auto_ccx`, `pair`): with choice record `c`, read the sites
+`k1 k2` in `Z` (records `r`, `r+2`) with frames `u^(z2 + pv)`, `v^(z1 + pu)` when `c`, and in `X`
+(records `r+1`, `r+3`) with frames `u^x1`, `v^x2` when not. -/
+def accxPairAt (c : CSite) (u : PFactorS) (pu : CSite) (v : PFactorS) (pv : CSite)
+    (k1 k2 mb : GExpr) (r : Nat) : List QParamPPMAST :=
+  let z1 := mAt mb r
+  let x1 := mAt mb (r + 1)
+  let z2 := mAt mb (r + 2)
+  let x2 := mAt mb (r + 3)
+  [ .cond c (QParamPPMAST.seqAll
+      [ .measP [⟨k1, .z, .anc⟩] z1, .measP [⟨k2, .z, .anc⟩] z2
+      , .cond z2 (.frameP [u]), .cond pv (.frameP [u])
+      , .cond z1 (.frameP [v]), .cond pu (.frameP [v]) ])
+  , .condNot c (QParamPPMAST.seqAll
+      [ .measP [⟨k1, .x, .anc⟩] x1, .measP [⟨k2, .x, .anc⟩] x2
+      , .cond x1 (.frameP [u]), .cond x2 (.frameP [v]) ]) ]
+
+/-- The S-ACCX template (`Ppmc.auto_ccx`) at site `s` and record base `mb`: one `|AutoCCZ>` on
+nine sites, eighteen records.  The readout frames of `m3 m4 m5` come last: the scoper keeps the
+site bindings only through guards that read an ancilla, and the pairs read their sites after the
+surgeries. -/
+def accxTelAt (s mb a b t : GExpr) : QParamPPMAST :=
+  let site := fun i : Nat => GExpr.add s (.lit i)
+  let fa : PFactorS := ⟨a, .z, .q⟩
+  let fb : PFactorS := ⟨b, .z, .q⟩
+  let ft : PFactorS := ⟨t, .x, .q⟩
+  QParamPPMAST.seqAll
+    ([ .prepAutoCcz s
+     , .measP [fa, ⟨site 0, .z, .anc⟩] (mAt mb 0)
+     , .measP [fb, ⟨site 1, .z, .anc⟩] (mAt mb 1)
+     , .measP [ft, ⟨site 2, .z, .anc⟩] (mAt mb 2)
+     , .measP [⟨site 0, .x, .anc⟩] (mAt mb 3)
+     , .measP [⟨site 1, .x, .anc⟩] (mAt mb 4)
+     , .measP [⟨site 2, .x, .anc⟩] (mAt mb 5)
+     ] ++
+     accxPairAt (mAt mb 0) fb (mAt mb 1) ft (mAt mb 2) (site 3) (site 4) mb 6 ++
+     accxPairAt (mAt mb 1) fa (mAt mb 0) ft (mAt mb 2) (site 5) (site 6) mb 10 ++
+     accxPairAt (mAt mb 2) fa (mAt mb 0) fb (mAt mb 1) (site 7) (site 8) mb 14 ++
+     [ .cond (mAt mb 0) (.cond (mAt mb 1) (.frameP [ft]))
+     , .cond (mAt mb 0) (.cond (mAt mb 2) (.frameP [fb]))
+     , .cond (mAt mb 1) (.cond (mAt mb 2) (.frameP [fa]))
+     , .cond (mAt mb 3) (.frameP [fa])
+     , .cond (mAt mb 4) (.frameP [fb])
+     , .cond (mAt mb 5) (.frameP [ft]) ])
+
 /-- A template's text at ancilla site `a` and record base `mb`. -/
 def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .phase => .nop
@@ -125,6 +170,7 @@ def Tmpl.inst (a mb : GExpr) : Tmpl → QParamPPMAST
   | .synth r => ppmRotSynth r
   | .cczTel x y z => cczTelAt a mb x y z
   | .ccxTel x y z => ccxTelAt a mb x y z
+  | .accxTel x y z => accxTelAt a mb x y z
 
 /-! ## §2. The ground resource semantics -/
 
@@ -287,6 +333,11 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
         simp [ccxTelAt, cnotQuartersAt, czQuartersAt, claims_seqAll, claims, mAt,
           quarterAt_claims, Tmpl.demand, Tmpl.anc, Tmpl.recs, base,
           FormalRV.Symbolic.NExpr.eval] <;> omega
+  | accxTel x y z =>
+      rw [Tmpl.inst]
+      cases ρ <;> refine ⟨?_, ?_⟩ <;>
+        simp [accxTelAt, accxPairAt, claims_seqAll, claims, mAt, Tmpl.demand, Tmpl.anc,
+          Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
 
 /-! ## §5. Cursors and blocks -/
 

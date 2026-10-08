@@ -21,30 +21,30 @@ open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
 /-- The target library is the source library, compiled gadget by gadget, with the option. -/
-def LibCompiledW (ccz ccx : Bool) (gs : GadgetEnv) (genvC : PPMGadgetEnv) : Prop :=
+def LibCompiledW (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (genvC : PPMGadgetEnv) : Prop :=
   ∀ n d, gs.find n = some d → ∃ pg : PPMGadget,
     genvC.find? (fun g ↦ g.name == n) = some pg ∧ pg.params = d.params ∧
-      compileKW ccz ccx d.body = some pg.body ∧ rawShiftFree d.body = true
+      compileKW ccz tof d.body = some pg.body ∧ rawShiftFree d.body = true
 
 theorem libCompiledW_false (gs : GadgetEnv) (genvC : PPMGadgetEnv) :
-    LibCompiledW false false gs genvC ↔ LibCompiled gs genvC := by
+    LibCompiledW false .off gs genvC ↔ LibCompiled gs genvC := by
   simp only [LibCompiledW, LibCompiled, compileKW_false]
 
 variable (gs : GadgetEnv) (genvC : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
 /-- ★★★ **The call rule, discharged**: to every call depth, every admitted call site is sound. -/
-theorem callSound_with (ccz ccx : Bool) (admS : Circ → VarEnv → Nat → Prop)
-    (hrun : RunSound gs genvC ae dim D Bmax Rmax pol eps ccz ccx
+theorem callSound_with (ccz : Bool) (tof : TofForm) (admS : Circ → VarEnv → Nat → Prop)
+    (hrun : RunSound gs genvC ae dim D Bmax Rmax pol eps ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
-    (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz ccx gs genvC) :
+    (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs genvC) :
     ∀ n, CallSound gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n)
   | 0 => fun _ _ _ _ _ _ _ _ _ _ h ↦ h.elim
   | n + 1 => by
       intro g as m cfg env st bb am hL hst hadm
       obtain ⟨d, hd, hr, har, hcase⟩ := hadm
       obtain ⟨pg, hpg, hpar, hcomp, hshift⟩ := hlib g d hd
-      have ih := callSound_with ccz ccx admS hrun hgs hlib n
+      have ih := callSound_with ccz tof admS hrun hgs hlib n
       have hdata : ∀ (c' : Placement), GLayout c' ae dim D Bmax Rmax → ∀ e : VarEnv,
           c'.dataOff.eval e ae = c'.dataOff.eval env ae :=
         fun c' hL' e ↦ by rw [hL'.closed.data e, hL'.closed.data env]
@@ -54,7 +54,7 @@ theorem callSound_with (ccz ccx : Bool) (admS : Circ → VarEnv → Nat → Prop
         rw [hsrc]
         refine call_idM_sound gs genvC ae dim D Bmax Rmax pol eps hgs hd hr hpg hpar har cfg hL env st
           bb am ?_
-        exact compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) ccz ccx admS ih hrun
+        exact compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) ccz tof admS ih hrun
           d.body pg.body
           hcomp hshift cfg _ st bb am hst hL (fun R hR' ↦ by rw [hdata cfg hL]; exact hR R hR')
       · have hsrc : callSrc g as m = .embed o (.call g as .idM) := by simp [callSrc, ho]
@@ -62,7 +62,7 @@ theorem callSound_with (ccz ccx : Bool) (admS : Circ → VarEnv → Nat → Prop
         let cfg' : Placement := { cfg with dataOff := .add cfg.dataOff (.lit (o.eval env ae)) }
         have hL' : GLayout cfg' ae dim D Bmax Rmax := hL.embed _
         have hin := call_idM_sound gs genvC ae dim D Bmax Rmax pol eps hgs hd hr hpg hpar har cfg' hL' env
-          st bb am (compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) ccz ccx admS ih
+          st bb am (compile_sound_at_with gs genvC ae dim D Bmax Rmax pol eps (AdmitCall gs admS D ae n) ccz tof admS ih
             hrun d.body pg.body hcomp hshift cfg' _ st bb am hst hL' (fun R hR' ↦ by
               rw [hdata cfg' hL']
               simpa [cfg', nexpr_eval] using hR R hR'))
