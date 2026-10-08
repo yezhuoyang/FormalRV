@@ -41,7 +41,7 @@ let validate (file : qec_file) =
   let reject where text = raise (Invalid (where ^ ": " ^ text)) in
   let unique where names = try Sys_scope.unique where names
     with Sys_scope.Invalid message -> raise (Invalid message) in
-  let expressions where scope es =
+  let rec expressions where scope es =
     let rec walk = function
       | [] -> ()
       | Lit n :: rest -> if n < 0 then reject where "negative scalar literal"; walk rest
@@ -50,7 +50,11 @@ let validate (file : qec_file) =
           walk rest
       | (Arr(_,i) | TableMax(_,i)) :: rest -> walk (i :: rest)
       | (Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b)) :: rest ->
-          walk (a :: b :: rest) in
+          walk (a :: b :: rest)
+      | IfLt(a,b,c,d) :: rest -> walk (a :: b :: c :: d :: rest)
+      | RecBand(a,b,c) :: rest -> walk (a :: b :: c :: rest)
+      (* the binder of a sum is in scope in its body only *)
+      | Sum(v,hi,body) :: rest -> walk [ hi ]; expressions where (v :: scope) [ body ]; walk rest in
     walk es in
   try
     unique "QEC parameters" file.params;
