@@ -1304,3 +1304,8 @@
  (name surgery_certificate)
  (modules surgery_certificate)
  (libraries formalrv_compile))
+
+(test
+ (name surgery_generator)
+ (modules surgery_generator)
+ (libraries formalrv_compile))
