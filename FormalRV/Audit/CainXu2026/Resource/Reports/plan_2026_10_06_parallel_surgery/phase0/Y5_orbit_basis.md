@@ -78,7 +78,7 @@ shift orbit of rows plus 16 bytes for the family binder, and every fixed row lit
 | Z orbits 0-3 | 364 | 637 | 275 (2) | 2 | 647 (637) | 6 | 1.06 MB / 18 KB | 2.7 s / 20.3 s |
 | Z orbits 0-15 (all free) | 1,456 | 2,548 | 1,103 (11) | 11 | 19 (0) | 10 | 5.74 MB / 83 KB | 11.8 s / 99 s |
 | X orbit 0 | 91 | 4,186 | 3,116 (1,205) | 196 | 1,388 (1,365) | 539 | 14.98 MB / 223 KB | 9.5 s / 5,097 s |
-| X orbits 0-3 | 364 | running | | | | | | |
+| X orbits 0-3 | 364 | 4,732 | 2,934 (1,023) | 194 | 1,115 (1,092) | 483 | 13.20 MB / 199 KB | 12.5 s / 1,797 s |
 
 Every window above is invariant under the shift (checked) and certified. Peak memory of each run is below
 0.7 GB.
