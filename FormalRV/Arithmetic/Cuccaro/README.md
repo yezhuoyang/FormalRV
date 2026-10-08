@@ -2,6 +2,10 @@
 
 A forward MAJ chain computes carries; a reverse UMA chain deposits sum bits and restores the input/scratch structure.
 
+The [complete adder walkthrough](../../Examples/Cuccaro/README.md) gives the actual
+program and specification, a gate-by-gate example, the mathematical carry proof,
+resource derivations and reproduction commands.
+
 ## A small example
 
 For a=2 and b=3 on three value bits, the sum register becomes 5. Reversing the cleanup order matters: the carry information needed by each UMA must still be available.

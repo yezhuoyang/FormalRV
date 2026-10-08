@@ -7,6 +7,21 @@ that calculation with a proof or the independent VM. The examples use explicit
 test assumptions; none is a substitute for a paper's complete algorithm.
 Commands run from the repository root unless a guide says otherwise.
 
+## Complete algorithm walkthroughs
+
+These longer guides connect the entire calculation to the actual program and
+its proof evidence. Each states its register layout, works through a concrete
+input, proves the general result, derives resource counts and gives reproduction
+commands. The compiled stages have their own clearly stated proof boundaries.
+
+| Algorithm | Mathematical development | System features |
+|---|---|---|
+| [Deutsch–Jozsa with a parity oracle](DJ/README.md) | Phase kickback, interference, exact output probabilities and measurement/reset | Loops, oracle calls, classical records and compiled PPM proof boundaries |
+| [Cuccaro ripple-carry adder](Cuccaro/README.md) | Boolean gate identities, carry invariants, reverse cleanup and modular addition | Composable gadgets, coherent arithmetic and costs derived from the same circuit |
+
+For shorter introductions to individual gates and error budgets, start with the
+[quantum primer](Primer/README.md).
+
 ## Feature map
 
 The four main guides contain short programs, input assumptions, worked results,

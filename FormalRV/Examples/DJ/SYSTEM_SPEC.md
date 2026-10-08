@@ -1,53 +1,64 @@
-# DJ system specifications
+# DJ physical resource status
 
-The declarations are directly in **DJ.sysprog**, immediately after the `resource` line:
+[Complete algorithm walkthrough](README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-**DJ.machine** is the matching, required input to the compiler. Lowering reads it before
-emitting instructions; the `.sysprog` machine block records those inputs for verification.
-The recursive example checker rejects disagreement between this input and the artifact.
+The saved [DJ.sysprog](DJ.sysprog) contains a physical listing, a machine block
+and a factory contract. It currently has **no program or gadget resource
+contracts and no parameter witness**. It is not an admitted whole-program
+resource result. This status concerns the physical stage; the walkthrough
+separately derives the algorithm's semantics and source-level costs.
 
-- `machine { ... }`: 9,739 physical qubits, one factory job, one parallel gate, five decoders,
-  64 bits/µs classical bandwidth and 16 qubits/µs routing bandwidth.
-- A factory specification: nine output qubits and 819 workspace qubits, with explicit assumed
-  internal service reservations. The footprint matches the existing 91-tile, distance-3 header.
-- A program specification: a **target** of at most 9,739 live physical qubits and one second.
-- A named specification for **each of the 14 gadgets**. `surfaceRound` has a 10-qubit,
-  15,700-ns budget; the others initially have 9,739-qubit / 100-ms admission targets.
-- An explicit small parameter point: `theta=0, phaseNum=0, phaseDen=1, n=2, a=1`.
+## Saved machine assumptions
 
-This existing artifact uses the compiler's **test timing profile**: gate1q 25 ns, gate2q 50 ns,
-measurement 550 ns, reset 250 ns, routing 1,000 ns, decode 10,000 ns, magic 135,000 ns and
-frame update 25 ns. Those values are now printed in the machine block and checked against
-the schedule header. There is no independent QEC-cycle input. Attaching the much slower reference
-machine timings would invalidate this schedule; those require recompilation and rescheduling.
-Capacities, bandwidth and factory internal reservations are provisional assumptions.
+[DJ.machine](DJ.machine) agrees with the machine block in the saved listing:
 
-`SystemSpec.lean` uses QParamSys to read this exact file and QParamSpecSys to read its
-declarations. It checks machine/header agreement, the parameter point, factory assumptions,
-and budget coverage for every actual gadget name. It proves the actual `surfaceRound` at
-`dbase=abase=cbase=0` peaks at ten physical qubits, finishes within 15,700 ns, fits every
-machine service limit, and returns all its check ancillas while retaining nine data qubits.
+| Capacity | Value |
+|---|---:|
+| Physical qubits | 9,739 |
+| Factories / gate slots / decoders | 1 / 1 / 5 |
+| Classical bandwidth | 64 bits/µs |
+| Routing / preparation bandwidth | 16 / 64 qubits/µs |
 
-That gadget returns **eight pending syndrome bits**. Its caller must decode them; the proof
-explicitly establishes that its protocol state is not closed. This is a composable gadget
-postcondition, not permission to omit the decoding syscall from the complete computation.
+| Operation | Duration (ns) |
+|---|---:|
+| One-qubit / two-qubit gate | 25 / 50 |
+| Measurement / reset | 550 / 250 |
+| Route / decode | 1,000 / 10,000 |
+| Magic request / frame update | 135,000 / 25 |
 
-The whole DJ program and the other thirteen gadget budgets are **declared obligations, not
-proved resource bounds**. Guarded operations, unresolved compiler operands and full call/frame
-admission still need work. Factory encoding/fidelity also remains an implementation assumption.
-No old reporting walk is used to label the complete DJ program certified.
+The factory contract declares 9 output qubits, 819 workspace qubits and
+135,000 ns latency. Its internal reservations are one gate slot, one decoder,
+8 bits/µs of classical traffic and 2 qubits/µs of routing. These are explicit
+test assumptions, not a proof of factory implementation or fidelity.
 
-The compiler preserves authored `machine { ... }`, named `spec name:` resource blocks and `witness` lines
-when lowering. It may collect the named specification blocks near the top of the file; their
-names preserve their association with gadgets. For example:
+## Missing physical obligations
 
-```text
-spec surfaceRoundLogicalAncilla:
-  resource { qubits: 9739 total, runtime: 100000000 ns }
+The listing retains the parameters `theta`, `phaseNum`, `phaseDen`, `n` and `a`.
+Its program has `9*n + 9` resident data qubits and symbolic ancillary and record
+register widths. There are fourteen gadget definitions, but the only named
+specification is `spec factory`.
+
+[SystemSpec.lean](SystemSpec.lean) was written against an earlier declaration set:
+it expects program/gadget budgets and a witness including `n=2, a=1` that are
+absent from the current saved listing. Its old surface-round certificate and
+one-second program target must not be reported as a fresh certificate for these
+bytes. A 15,700 ns span printed on a round is not by itself a resource proof.
+
+From the repository root, these commands expose the missing contracts:
+
+```sh
+python -X utf8 scripts/artifact_checks/check_sysprog_specs.py --root FormalRV/Examples/DJ
+python -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
 ```
 
-`qubits` bounds maximum live physical qubits; `runtime` bounds total completion time. Both
-carry explicit units. Instruction bodies and timestamps were
-not changed to add these declarations.
+**Expected: rejection.** The first command checks this folder's current and
+legacy listings and reports missing budgets/service profiles. The detailed VM
+rejects the current listing with `missing required declarations: spec program`.
+A passing parse of instructions, a machine capacity, or a declared factory
+contract does not establish the missing whole-program obligations.
 
-Recheck from the repository root with `powershell -File scripts/drivers/CheckDJSystemSpec.ps1`.
+For complete small examples with independently checked physical schedules,
+continue with [system calls](../SystemAudit/README.md) and
+[scheduling](../SystemScheduling/README.md). The DJ listing needs valid contracts,
+a concrete parameter point and successful resource/protocol checks before it
+can support a physical resource result.

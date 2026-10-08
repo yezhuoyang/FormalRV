@@ -483,6 +483,10 @@ explicit assumptions.
 
 ## More examples to check by hand
 
+For complete algorithm walkthroughs, follow [Deutsch–Jozsa](FormalRV/Examples/DJ/README.md)
+from phase kickback to its measured answer, or the [Cuccaro adder](FormalRV/Examples/Cuccaro/README.md)
+from carry propagation to a clean sum. Both include mathematical proofs and resource derivations.
+
 The [worked-example guide](FormalRV/Examples/README.md) maps the main features to
 small programs, explicit assumptions, hand calculations and reproduction commands.
 
