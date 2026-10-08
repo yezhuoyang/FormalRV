@@ -630,6 +630,35 @@ let lift_loop_anc ?entry (c : ctx) (sub : ctx) (lo : idx) (hi : idx) : unit =
 
 (** Resolve a source ancilla slot to the patch the compiler allocated for it, and
     the loop depth that allocation was made at. *)
+(* `when !m` (S-ACCX): the selectors of the enclosing guards, and the guard under which each
+   destructive readout consumed its port.  A port consumed under `when s` is still readable under
+   `when !s` (the branches are exclusive), and nowhere else.  Only a guard on an SSA record band
+   (`SelBits`, written once) makes a mark, and a mark is honoured only in the gadget frame that made
+   it: a callee's band and a caller's band can print the same and be different records. *)
+let guard_stack : Qec_ast.csel list ref = ref []
+let guarded_marks : (int, int * Qec_ast.csel) Hashtbl.t = Hashtbl.create 16
+let next_mark = ref 0
+let cur_frame = ref 0
+let next_frame = ref 0
+let guarded_prefix = "consumed by a destructive readout under guard #"
+
+let guarded_id (why : string) : int option =
+  let n = String.length guarded_prefix in
+  if String.length why > n && String.sub why 0 n = guarded_prefix
+  then int_of_string_opt (String.sub why n (String.length why - n)) else None
+
+(* Only an SSA record band can carry a mark: a source-register cell or a seam may be rewritten. *)
+let markable (sel : Qec_ast.csel) : bool =
+  match sel with Qec_ast.SelBits _ | Qec_ast.SelNot (Qec_ast.SelBits _) -> true | _ -> false
+
+(* Lower one gadget body in a fresh frame with an empty guard stack; restore both on every exit. *)
+let with_frame (f : unit -> 'a) : 'a =
+  let saved_stack = !guard_stack and saved_frame = !cur_frame in
+  incr next_frame;
+  cur_frame := !next_frame;
+  guard_stack := [];
+  Fun.protect ~finally:(fun () -> guard_stack := saved_stack; cur_frame := saved_frame) f
+
 let anc_lookup (c : ctx) (e : idx) : idx * int =
   let e = norm (fold e) in
   let disjoint x y =
@@ -652,8 +681,13 @@ let anc_lookup (c : ctx) (e : idx) : idx * int =
         else if disjoint source e then lookup rest
         else refuse "source ancilla anc[%s] may alias a newer preparation anc[%s]; selecting its latest logical port requires an explicit alias/state selection" (pp e) (pp source)
     | UncertainPort (source, why) :: rest ->
-        (match source with
-         | Some source when disjoint (norm (fold source)) e -> lookup rest
+        (match source, guarded_id why with
+         | Some source, _ when disjoint (norm (fold source)) e -> lookup rest
+         | Some source, Some id when norm (fold source) = e ->
+             (match Hashtbl.find_opt guarded_marks id with
+              | Some (frame, sel) when frame = !cur_frame && List.mem (negate sel) !guard_stack ->
+                  lookup rest
+              | _ -> refuse "source ancilla anc[%s]: consumed by a destructive readout under another guard" (pp e))
          | _ -> refuse "source ancilla anc[%s]: %s" (pp e) why) in
   lookup c.anc_env
 
@@ -777,7 +811,7 @@ let rec q_keys (p : ast) : idx list option =
   | Nop | PrepMagic _ -> Some []
   | App (a, b) ->
       (match q_keys a, q_keys b with Some x, Some y -> Some (x @ y) | _ -> None)
-  | Cond (_, b) -> q_keys b
+  | Cond (_, b) | CondNot (_, b) -> q_keys b
   | MeasP (pl, _) | FrameP pl ->
       Some (List.filter_map (fun (f : pfactor) ->
         if f.reg = Q then Some (norm (fold (of_gexpr f.qubit))) else None) pl)
@@ -2262,13 +2296,17 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
                know better."
               nm)
   (* R1.8 — the one runtime-adaptive primitive.                          [A9] *)
-  | Cond (cs, body) ->
+  | (Cond (cs, body) | CondNot (cs, body)) as guard_node ->
       (* ⚠ RESOLVED BEFORE THE BODY IS LOWERED.  A guard names a slot an EARLIER measurement
          wrote; resolving after would let the body's own measurement rebind it. *)
       let sel, dsel = read_record c cs in
+      (* `when !m`: the same guard on the negated selector *)
+      let sel = (match guard_node with CondNot _ -> negate sel | _ -> sel) in
       let exports_before = List.length c.c_exports in
       let anc_before = List.length c.anc_env in
-      let result = (match body with
+      let saved_guards = !guard_stack in
+      guard_stack := sel :: saved_guards;
+      let result = Fun.protect ~finally:(fun () -> guard_stack := saved_guards) (fun () -> match body with
       (* Guard the complete nondestructive measurement protocol, including
          preparation, extraction, decoding, and split, for every arity. *)
       | MeasP (pl, dst) ->
@@ -2299,6 +2337,11 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
         if i >= new_anc then port else match port with
         | PreparedPort (source, _, _) -> UncertainPort (Some source,
             "runtime-guarded preparation requires guarded lifetime/state selection")
+        | UncertainPort (src, "consumed by a destructive readout") when markable sel ->
+            let id = !next_mark in
+            incr next_mark;
+            Hashtbl.add guarded_marks id (!cur_frame, sel);
+            UncertainPort (src, guarded_prefix ^ string_of_int id)
         | UncertainPort _ -> port) c.anc_env;
       result
   (* Record parity.  The family c[e(v)] resolves, for the binder v in
@@ -2509,7 +2552,7 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
               in
               let saved = !unprepared_total in
               Fun.protect ~finally:(fun () -> unprepared_total := saved)
-                (fun () -> ignore (lower_in probe declared a0 0 g.gbody));
+                (fun () -> ignore (with_frame (fun () -> lower_in probe declared a0 0 g.gbody)));
               let report = recursive_check (fun () -> Recursive_contract.solve_report plan
                 { syndrome = probe.syn_next; physical = probe.anc_next;
                   logical = probe.lanc_next; records = probe.c_next; source = probe.src_next }) in
@@ -2521,7 +2564,7 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
               (a @ [final_stub], Some report)
         in
         let capture = Option.map (fun emit -> emit (Some g.gname)) plans in
-        let p, dr, _ = lower_in ?capture gc declared a 0 g.gbody in
+        let p, dr, _ = with_frame (fun () -> lower_in ?capture gc declared a 0 g.gbody) in
         (match recursion with
          | Some contract when not (Recursive_contract.emitted_guarded contract p) ->
              refuse "gadget `%s`: emitted recursive call lost positive-rank protection"
@@ -2573,7 +2616,7 @@ let lower_env_of (c : ctx) (gs : Qppm_ast.gadget list) : lenv =
   match List.find_opt (fun (g : Qppm_ast.gadget) -> lenv_find lg g.gname = None) gs with
   | None -> lg
   | Some g -> (
-      match lower_in c declared lg 0 g.gbody with
+      match with_frame (fun () -> lower_in c declared lg 0 g.gbody) with
       | _ -> refuse "gadget `%s` lowers in isolation but was not reached by the fixpoint" g.gname
       | exception Refuse1 e -> refuse "gadget `%s`: %s" g.gname e
       | exception Gexpr.Refused e -> refuse "gadget `%s`: %s" g.gname e)
@@ -2629,6 +2672,9 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
      would inherit the first's stale reasons.  Cleared per compile. *)
   Hashtbl.reset failed;
   Hashtbl.reset pitched;
+  guard_stack := [];
+  Hashtbl.reset guarded_marks;
+  cur_frame := 0;
   bound_obligations := [];
   Hashtbl.reset unresolved_slots;
   let c = { (ctx_of_code ~fam code) with layout;
@@ -2653,7 +2699,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
   let reason_for (lg : lenv) (g : Qppm_ast.gadget) : (string * string) option =
     if lenv_find lg g.gname <> None then None
     else
-      match lower_in (probe ()) declared lg 0 g.gbody with
+      match with_frame (fun () -> lower_in (probe ()) declared lg 0 g.gbody) with
       | _ -> Some (g.gname, "not reached by the fixpoint (internal)")
       | exception Refuse1 e -> Some (g.gname, e)
       | exception Gexpr.Refused e -> Some (g.gname, e)
