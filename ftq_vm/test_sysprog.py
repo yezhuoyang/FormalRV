@@ -103,7 +103,9 @@ class TextVMTests(unittest.TestCase):
             ('@6000 ns  release_ancilla  count=2', '@5999 ns  release_ancilla  count=2', 'QUBIT_BUSY'),
             ('with ancilla[1:2]', 'with ancilla[0:1]', 'DOUBLE_ALLOCATION'),
             ('with ancilla[1:2]', 'with ancilla[1]', 'FACTORY_WORKSPACE'),
-            ('latency: 5000 ns', 'latency: 5001 ns', 'FACTORY_LATENCY'),
+            # Factory holds (owner decision 2026-10-07): a factory slower than the machine's magic
+            # hold is held for its own latency, so the listing's later use of the workspace collides.
+            ('latency: 5000 ns', 'latency: 5001 ns', 'QUBIT_BUSY'),
             ('output_qubits: 1 total', 'output_qubits: 2 total', 'FACTORY_OUTPUT'),
         ]:
             with self.subTest(code=code): self.mutation('factory', old, new, code)
@@ -129,7 +131,10 @@ class TextVMTests(unittest.TestCase):
                 ('prepare_release', 'reset_ns', 1000, 'QUBIT_BUSY'),
                 ('gates_decode_frame', 'route_latency_ns', 1000, 'QUBIT_BUSY'),
                 ('gates_decode_frame', 'decoder_latency_ns', 2000, 'DECODE_REQUIRED'),
-                ('factory', 'magic_state_latency_ns', 5000, 'QUBIT_BUSY'),
+                # Factory holds (owner decision 2026-10-07): a magic request is held for its
+                # factory's own `latency`; the machine's magic_state_latency_ns applies only to a
+                # contract without one.
+                ('factory', 'latency', 5000, 'QUBIT_BUSY'),
                 ('gates_decode_frame', 'pauli_frame_update_ns', 50, 'PROGRAM_BUDGET')]:
             with self.subTest(key=key):
                 self.mutation(fixture, f'{key}: {value} ns', f'{key}: {value+1} ns', code)

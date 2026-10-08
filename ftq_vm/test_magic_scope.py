@@ -59,7 +59,9 @@ class MagicScopeTests(unittest.TestCase):
                               ('qubit_routing_bandwidth: 3 qubits/us', 'qubit_routing_bandwidth: 0 qubits/us'),
                               ('ancilla_bandwidth: 32 qubits/us', 'ancilla_bandwidth: 3 qubits/us'),
                               ('qubits: 32 total', 'qubits: 4 total'),
-                              ('magic_state_latency_ns: 500 ns', 'magic_state_latency_ns: 501 ns')]:
+                              # Factory holds (owner decision 2026-10-07): the factory's own latency
+                              # times a magic request; the machine-wide value applies without one.
+                              ('latency: 500 ns', 'latency: 501 ns')]:
             with self.subTest(parameter=before), self.assertRaises(VMError):
                 self.evaluate(text.replace(before, after, 1))
         result, _ = self.evaluate(text.replace('ancilla_bandwidth: 32 qubits/us',

@@ -21,6 +21,10 @@ class MachineSensitivityTests(unittest.TestCase):
         changes = dict(CAPACITY_CONTROLS)
         changes.update({name: original.machine[name] + 1 for name in LATENCY_HEADERS})
         self.assertEqual(set(changes), set(original.machine))
+        # Factory holds (owner decision 2026-10-07): a magic request is held for its factory's own
+        # `latency`; magic_state_latency_ns applies only to a factory contract without one, and this
+        # reader requires a latency in every factory contract, so the field is not live here.
+        changes.pop('magic_state_latency_ns', None)
         for parameter, value in changes.items():
             with self.subTest(parameter=parameter), tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / 'mutation.sysprog'

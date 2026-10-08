@@ -67,7 +67,9 @@ class DeliveryPortTests(unittest.TestCase):
                 self.assertEqual(self.refuse(before, after), 'SERVICE_CAPACITY')
 
     def test_factory_latency_and_missing_workspace_release(self):
-        self.assertEqual(self.refuse('latency: 500 ns', 'latency: 600 ns'), 'FACTORY_LATENCY')
+        # Factory holds (owner decision 2026-10-07): the request is held for the factory's own
+        # 600 ns, so the listing scheduled for 500 ns collides on the workspace.
+        self.assertEqual(self.refuse('latency: 500 ns', 'latency: 600 ns'), 'QUBIT_BUSY')
         self.assertEqual(self.refuse('  @1500 ns  release_ancilla  count=2  ancilla[14:15]\n', ''),
                          'ANCILLA_LEAK')
 
