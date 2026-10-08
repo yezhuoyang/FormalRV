@@ -342,6 +342,27 @@ type surgery_decl = SPart of surgery_part | SSystem of surgery_system | SSym of 
 
 (* The index maps of a symmetry of order m and stride c, applied s times: block-cyclic for qubits, checks, new
    checks and the cyclic part of the ancilla / gives / products; by c per step for orbit labels. *)
+(** The values of a statement family's binder: LO .. HI - 1, both literal after folding. *)
+let family_range (lo : idx) (hi : idx) : int list =
+  match fold lo, fold hi with
+  | Lit a, Lit b -> List.init (max 0 (b - a)) (fun i -> a + i)
+  | _ -> raise (Refused "a surgery family's bounds are not literal")
+
+let subst_lfactor (env : (string * idx) list) (f : lfactor) : lfactor =
+  { f with patch = fold (subst_idx env f.patch); logical = fold (subst_idx env f.logical) }
+
+(** A surgery statement's products, the family expanded after the listed ones (linear in the window's size). *)
+let surgery_products ~products ~(pfam : (string * idx * idx * ltarget) option) : ltarget list =
+  match pfam with
+  | None -> products
+  | Some (v, lo, hi, t) -> products @ List.map (fun x -> List.map (subst_lfactor [ (v, Lit x) ]) t) (family_range lo hi)
+
+(** A surgery statement's bound blocks, the family expanded after the listed ones. *)
+let surgery_blocks ~blocks ~(bfam : (string * idx * idx * string * idx) option) : (string * idx) list =
+  match bfam with
+  | None -> blocks
+  | Some (v, lo, hi, f, e) -> blocks @ List.map (fun x -> (f, fold (subst_idx [ (v, Lit x) ] e))) (family_range lo hi)
+
 let sym_cyc m x s = m * (x / m) + (x mod m + s) mod m
 let sym_below bound m x s = if x < bound then sym_cyc m x s else x
 let sym_label c m l s = if l < c * m then (l + c * s) mod (c * m) else l
@@ -399,12 +420,18 @@ type stmt =
   | Extract of idx * extract_site option
   | Split of split_site option
   (* `SYS W = surgery P0 & P1 .. on B0, B1 .. with ancilla[lo,hi) -> c[lo,hi) commuting=.. distinct=..` *)
+  (* `pfam`: a product family `& ALL v from LO to HI . TARGET` after the listed products; `bfam`: a block family
+     `, ALL v from LO to HI . FAM[e]` after the listed blocks. LO and HI fold to literals. Read the statement's
+     products and blocks through `surgery_products` / `surgery_blocks`, which expand the families (in v order,
+     after the listed entries), never through the raw fields. *)
   | Surgery of { sys : string; wname : string; products : ltarget list; blocks : (string * idx) list
+               ; pfam : (string * idx * idx * ltarget) option; bfam : (string * idx * idx * string * idx) option
                ; sanc : band; sout : band; scommuting : bool; sdistinct : bool }
   (* `extract surgery W rounds=r using ancilla[..) -> syndrome[..)` *)
   | ExtractSurgery of string * idx * band * band
   (* `P0 & P1 .. = split W -> c[lo,hi)` *)
-  | SplitSurgery of ltarget list * string * band
+  (* the yielded products: the listed ones, then the family `& ALL v from LO to HI . TARGET` (surgery_products) *)
+  | SplitSurgery of ltarget list * (string * idx * idx * ltarget) option * string * band
   | Release                                             (* SYSCALL *)
   (* ★ A DECODE NAMES ITS REGISTER AS WELL AS ITS RANGE.  A logical
      measurement's decode reads `c`; a seam's reads `syndrome`.  Hardcoding one

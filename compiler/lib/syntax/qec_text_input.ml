@@ -333,10 +333,26 @@ let leaf families templates active t =
     let anc,rest=pair " -> " rest in
     let out,rest=pair " commuting=" rest in
     let comm,dist=pair " distinct=" rest in
-    let products=List.map (target families) (split_list " & " prods) in
-    let blocks=List.map (fun b -> let f,(i,tail)=named_group b in
-      if tail<>"" then bad "a bound block is FAMILY[index]"; f,expr i) (split_list ", " blks) in
-    Stmt(Surgery{sys;wname;products;blocks;sanc=band "ancilla" anc;sout=band "c" out;
+    (* a family `ALL v from LO to HI . ITEM`, last in its list *)
+    let family item = if not (prefix "ALL " item) then None else begin
+      let head,body=pair " . " (drop 4 item) in
+      let v,range=pair " from " head in
+      let lo,hi=pair " to " range in
+      Some (identifier (trim v),expr lo,expr hi,body) end in
+    let split_family items = match List.rev items with
+      | last :: rest when family last <> None -> List.rev rest,family last
+      | _ -> items,None in
+    let plist,pfam=split_family (split_list " & " prods) in
+    let blist,bfam=split_family (split_list ", " blks) in
+    let block b = let f,(i,tail)=named_group b in
+      if tail<>"" then bad "a bound block is FAMILY[index]"; f,expr i in
+    let products=List.map (target families) plist in
+    let blocks=List.map block blist in
+    let pfam=Option.map (fun (v,lo,hi,t) -> (v,lo,hi,target families t)) pfam in
+    let bfam=Option.map (fun (v,lo,hi,b) -> let f,i=block b in (v,lo,hi,f,i)) bfam in
+    List.iter (fun x -> if family x <> None then bad "a surgery family is the last item of its list")
+      (List.filteri (fun i _ -> i < List.length plist) (split_list " & " prods));
+    Stmt(Surgery{sys;wname;products;blocks;pfam;bfam;sanc=band "ancilla" anc;sout=band "c" out;
       scommuting=commuting comm;sdistinct=commuting dist})
   end else if prefix "extract surgery " t then begin
     let name,rest=pair " rounds=" (drop 16 t) in
@@ -346,7 +362,16 @@ let leaf families templates active t =
   end else if List.length (split " = split " t)=2 && List.length (split " -> c[" t)=2 then begin
     let prods,rest=pair " = split " t in
     let name,out=pair " -> " rest in
-    Stmt(SplitSurgery(List.map (target families) (split_list " & " prods),identifier name,band "c" out))
+    let items=split_list " & " prods in
+    let plist,pfam=match List.rev items with
+      | last :: rest when prefix "ALL " last ->
+          let head,body=pair " . " (drop 4 last) in
+          let v,range=pair " from " head in
+          let lo,hi=pair " to " range in
+          List.rev rest,Some (identifier (trim v),expr lo,expr hi,target families body)
+      | _ -> items,None in
+    if List.exists (prefix "ALL ") plist then bad "a split family is the last item of its list";
+    Stmt(SplitSurgery(List.map (target families) plist,pfam,identifier name,band "c" out))
   end
   else if List.length (split " = merge " t)=2 then begin
     if !active<>None then bad "a canonical merge is already active in this block";

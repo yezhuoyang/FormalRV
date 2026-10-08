@@ -1815,7 +1815,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         List.map (fun (u, slots) -> (call_key u, fold (Mul (rounds, Lit slots))))
           (Option.value ~default:[] (Hashtbl.find_opt Sysc_expand.window_calls (e.dunit, w)))
     (* a surgery window's split decodes its readout band (Sysc_expand.split_window) *)
-    | Qec_ast.SplitSurgery (_, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
+    | Qec_ast.SplitSurgery (_, _, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
     | Qec_ast.PrepState (_, Qec_ast.PFresh _) -> reencode ~port:true e.dcode
     | Qec_ast.PrepState (_, Qec_ast.PLogical f) -> reencode ~port:false (code_of f)
     | Qec_ast.MeasLogical (f, _) -> if Sysc_expand.is_port f then [] else reencode ~port:false (code_of f)

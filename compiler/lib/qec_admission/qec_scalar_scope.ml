@@ -31,9 +31,10 @@ let statement = function
   | ParityRec(_,n,_,_,b) -> n :: band b
   | StoreSrc(_,i,s) -> i :: selectors [s]
   | PpmRot r -> [r.rexp;r.rmagic;r.rrounds] @ target r.raxis @ band r.ranc @ band r.rbits
-  | Surgery x -> List.concat_map target x.products @ List.map snd x.blocks @ band x.sanc @ band x.sout
+  | Surgery x -> List.concat_map target (surgery_products ~products:x.products ~pfam:x.pfam)
+                 @ List.map snd (surgery_blocks ~blocks:x.blocks ~bfam:x.bfam) @ band x.sanc @ band x.sout
   | ExtractSurgery (_, r, u, s) -> r :: band u @ band s
-  | SplitSurgery (ts, _, b) -> List.concat_map target ts @ band b
+  | SplitSurgery (ts, f, _, b) -> List.concat_map target (surgery_products ~products:ts ~pfam:f) @ band b
 let totals t = [t.t_bits;t.t_anc;t.t_qubits]
 
 let validate (file : qec_file) =

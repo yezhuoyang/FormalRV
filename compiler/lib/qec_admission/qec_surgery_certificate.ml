@@ -437,27 +437,47 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
     | Stmt (Surgery x) ->
         let sys, (slots, products) = match List.assoc_opt x.sys systems with
           | Some v -> v | None -> refuse "surgery `%s` names unknown system `%s`" x.wname x.sys in
-        if List.length x.blocks <> List.length slots then
-          refuse "surgery `%s`: %d bound blocks for %d slots" x.wname (List.length x.blocks) (List.length slots);
+        (* the statement's blocks and products with their families expanded; arrays and hash tables keep A-T1 and
+           A-T6 linear in the window's size *)
+        let xblocks = Array.of_list (try surgery_blocks ~blocks:x.blocks ~bfam:x.bfam
+                                     with Refused m -> refuse "surgery `%s`: %s" x.wname m) in
+        let xproducts = Array.of_list (try surgery_products ~products:x.products ~pfam:x.pfam
+                                       with Refused m -> refuse "surgery `%s`: %s" x.wname m) in
+        let slot_part = Hashtbl.create 16 in
+        List.iter (fun (sl, p) -> Hashtbl.replace slot_part sl p) slots;
+        if Array.length xblocks <> List.length slots then
+          refuse "surgery `%s`: %d bound blocks for %d slots" x.wname (Array.length xblocks) (List.length slots);
         (* A-T6: distinct literal blocks *)
-        List.iteri (fun i (f, b) -> List.iteri (fun j (f', b') ->
-            if i < j && f = f' && fold b = fold b' then refuse "surgery `%s`: slots %d and %d bound to one block" x.wname i j) x.blocks)
-          x.blocks;
+        let seen = Hashtbl.create (Array.length xblocks) in
+        Array.iteri (fun i (f, b) ->
+            let key = (f, Gexpr.pp (fold b)) in
+            (match Hashtbl.find_opt seen key with
+             | Some j -> refuse "surgery `%s`: slots %d and %d bound to one block" x.wname j i
+             | None -> Hashtbl.replace seen key i)) xblocks;
         (* A-T1: the statement's products are the system's under the binding *)
-        if List.length x.products <> List.length products then
-          refuse "surgery `%s`: %d products for a system that measures %d" x.wname (List.length x.products) (List.length products);
-        List.iteri (fun j (tgt : ltarget) ->
-            let _, l = List.nth products j in
+        let products = Array.of_list products in
+        if Array.length xproducts <> Array.length products then
+          refuse "surgery `%s`: %d products for a system that measures %d" x.wname (Array.length xproducts) (Array.length products);
+        (* each part's `gives` rows by index, built once per part *)
+        let gives_of = Hashtbl.create 8 in
+        let gives pname g =
+          let tbl = match Hashtbl.find_opt gives_of pname with
+            | Some t -> t
+            | None ->
+                let t = Hashtbl.create 64 in
+                List.iter (function PrGives (g', _, ops, _, _) -> Hashtbl.replace t g' ops | _ -> ()) (List.assoc pname parts).part.prows;
+                Hashtbl.replace gives_of pname t; t in
+          Hashtbl.find tbl g in
+        Array.iteri (fun j (tgt : ltarget) ->
+            let _, l = products.(j) in
             let want = List.concat_map (fun (sl, g) ->
-                let f, blk = List.nth x.blocks sl in
-                let pv = List.assoc (List.assoc sl slots) parts in
-                let ops = List.find_map (function PrGives (g', _, ops, _, _) when g' = g -> Some ops | _ -> None) pv.part.prows in
-                List.map (fun (lt, li) -> (f, fold blk, li, lt)) (Option.get ops)) l in
+                let f, blk = xblocks.(sl) in
+                List.map (fun (lt, li) -> (f, fold blk, li, lt)) (gives (Hashtbl.find slot_part sl) g)) l in
             let have = List.map (fun (f : lfactor) ->
                 (f.lfam, fold f.patch, (match fold f.logical with Lit v -> v | _ -> refuse "surgery `%s`: a symbolic logical index (option O1 is literal)" x.wname), f.lkind)) tgt in
             if List.sort compare want <> List.sort compare have then
               refuse "surgery `%s`: product %d is not the system's product[%d] under the `on` binding" x.wname j j)
-          x.products;
+          xproducts;
         (* A-T3 *)
         let anc = List.fold_left (fun acc (_, p) -> acc + (List.assoc p parts).part.pancilla) sys.sbridges slots in
         let width (b : band) = fold (Sub (b.hi, b.lo)) in
@@ -468,7 +488,7 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
         let rows = List.fold_left (fun acc (_, p) -> let v = List.assoc p parts in
                                     acc + List.length v.code.stabs + Array.length v.newsv) 0 slots in
         Hashtbl.replace geom x.wname (x.sanc, rows);
-        Hashtbl.replace open_ x.wname (x.products, anc, `Open)
+        Hashtbl.replace open_ x.wname (Array.to_list xproducts, anc, `Open)
     | Stmt (ExtractSurgery (w, rounds, using, syn)) ->
         (match Hashtbl.find_opt open_ w with
          | Some (ps, anc, `Open) ->
@@ -498,7 +518,8 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
                   refuse "decode of `%s`'s syndrome over %s rounds, the extraction has %s" w (Gexpr.pp (fold r)) (Gexpr.pp (fold rounds));
                 Hashtbl.replace open_ w (ps, anc, `Decoded)
             | _ -> ()) extracted
-    | Stmt (SplitSurgery (ps, w, b)) ->
+    | Stmt (SplitSurgery (ps, pf, w, b)) ->
+        let ps = try surgery_products ~products:ps ~pfam:pf with Refused m -> refuse "split of `%s`: %s" w m in
         (match Hashtbl.find_opt open_ w with
          | Some (_, _, `Extracted) -> refuse "split of `%s` before the decode of its syndrome band" w
          | Some (want, anc, `Decoded) ->

@@ -2508,10 +2508,12 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ band ], BS (r, i), band_len band))
   | Qec_ast.PpmRot { rneg; raxis; rexp; rmagic; rrounds; _ } ->
       expand_rotation e ~neg:rneg ~axis:raxis ~exp:rexp ~magic:rmagic ~rounds:rrounds
-  | Qec_ast.Surgery { sys; wname; products; blocks; sanc; sout; _ } ->
-      open_window e ~sys ~wname ~products ~blocks ~sanc ~sout
+  | Qec_ast.Surgery { sys; wname; products; blocks; pfam; bfam; sanc; sout; _ } ->
+      (* families expanded to the literal lists (Qec_ast.surgery_products / surgery_blocks) *)
+      open_window e ~sys ~wname ~products:(Qec_ast.surgery_products ~products ~pfam)
+        ~blocks:(Qec_ast.surgery_blocks ~blocks ~bfam) ~sanc ~sout
   | Qec_ast.ExtractSurgery (w, rounds, u, s) -> extract_window e w rounds u s
-  | Qec_ast.SplitSurgery (_, w, b) -> split_window e w b
+  | Qec_ast.SplitSurgery (_, _, w, b) -> split_window e w b
   | Qec_ast.MergeBatch _ -> refuse "mergebatch is an optional R2 extension outside the staged core"
   | Qec_ast.CondMerge _ -> refuse "legacy condmerge has no explicit resource descriptor"
   | Qec_ast.Request _ -> refuse "legacy region request has no physical operand binding"
@@ -2791,7 +2793,7 @@ let qec_extents (f : Qec_ast.qec_file) : (string * (idx * idx)) list =
     | Qec_ast.StoreSrc (_, _, sel) -> sels [ sel ]
     | Qec_ast.Surgery { sout; _ } -> b Rec sout
     | Qec_ast.ExtractSurgery (_, _, _, s) -> b Syn s
-    | Qec_ast.SplitSurgery (_, _, x) -> b Rec x
+    | Qec_ast.SplitSurgery (_, _, _, x) -> b Rec x
     | _ -> [] in
   (* self: the gadget being solved and its self calls; guards: the enclosing presences *)
   let rec walk ~self ~(guards : idx list) (p : Qec_ast.prog) : idx list * idx list =

@@ -101,4 +101,25 @@ let () =
   expect_refused "A-S4 system: a product across slots with no bridge measures each half"
     (replace "    product[0] 0.gives[0]\n    product[1] 1.gives[0]" "    product[0] 0.gives[0] 1.gives[0]"
        (replace "  system TwoZ measures=2 bridges=0:" "  system TwoZ measures=1 bridges=0:" text));
-  Printf.printf "surgery certificate: accepted as written; %d planted defects refused\n" !refused
+  (* statement families (`ALL v from LO to HI . ITEM`): the same windows written as families are accepted, print
+     back as families, and a wrong range or a block family binding one block twice is refused *)
+  let family =
+    replace "Z[LogicData[0][0]] & Z[LogicData[0][1]] = split W0" "ALL v from 0 to 2 . Z[LogicData[0][v]] = split W0"
+      (replace "BothZ1 W0 = surgery Z[LogicData[0][0]] & Z[LogicData[0][1]] on" "BothZ1 W0 = surgery ALL v from 0 to 2 . Z[LogicData[0][v]] on"
+         (replace "on LogicData[0], LogicData[1] with" "on ALL b from 0 to 2 . LogicData[b] with" text)) in
+  (match verdict family with
+   | `Ok -> ()
+   | `Refused m | `Unreadable m -> Printf.printf "FAIL: the family form is not accepted: %s\n" m; exit 1);
+  let printed = Qec_print.render (Qec_text_input.parse family) in
+  let contains s sub = let n = String.length sub in
+    let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in go 0 in
+  if not (contains printed "surgery ALL v from 0 to 2 . Z[LogicData[0][v]] on" && contains printed "on ALL b from 0 to 2 . LogicData[b] with"
+          && contains printed "ALL v from 0 to 2 . Z[LogicData[0][v]] = split W0") then
+    (print_endline "FAIL: the family form does not print back as families"; exit 1);
+  (match verdict printed with
+   | `Ok -> ()
+   | `Refused m | `Unreadable m -> Printf.printf "FAIL: the printed family form is not accepted: %s\n" m; exit 1);
+  expect_refused "A-T1 a product family one too long" (replace "surgery ALL v from 0 to 2 ." "surgery ALL v from 0 to 3 ." family);
+  expect_refused "A-T6 a block family binding one block twice" (replace "ALL b from 0 to 2 . LogicData[b]" "ALL b from 0 to 2 . LogicData[0]" family);
+  expect_refused "A-T4 a split family that is not the surgery's products" (replace "ALL v from 0 to 2 . Z[LogicData[0][v]] = split" "ALL v from 1 to 3 . Z[LogicData[0][v]] = split" family);
+  Printf.printf "surgery certificate: accepted as written and as families (printed back as families); %d planted defects refused\n" !refused

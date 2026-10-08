@@ -11,8 +11,8 @@ let factors = function
   | Split(Some s) -> s.yields
   | MeasLogical(f,_) | PrepState(_,PLogical f) -> [f]
   | PpmRot r -> r.raxis
-  | Surgery x -> List.concat x.products
-  | SplitSurgery (ts, _, _) -> List.concat ts
+  | Surgery x -> List.concat (surgery_products ~products:x.products ~pfam:x.pfam)
+  | SplitSurgery (ts, f, _, _) -> List.concat (surgery_products ~products:ts ~pfam:f)
   | ExtractSurgery _ -> []
   | Alloc _ | PrepPlus _ | PrepState(_,PFresh _) | Request _ | Extract(_,None)
   | Split None | Release | Decode _ | Magic _ | ParityRec _ | StoreSrc _ -> []
@@ -44,11 +44,12 @@ let validate (file : qec_file) =
                 where f.lfam data))) (factors s);
           (* the bound blocks of a surgery window name families too *)
           (match s with
-           | Surgery x -> List.iter (fun (fam, _) ->
+           | Surgery x -> List.iter (fun ((fam : string), _) ->
                if fam <> data && fam <> "LogicalAncilla" then
                  raise (Invalid (Printf.sprintf
                    "%s: surgery `%s` binds a block of unknown family `%s`; this unit has data family `%s` and LogicalAncilla"
-                   where x.wname fam data))) x.blocks
+                   where x.wname fam data)))
+               (x.blocks @ (match x.bfam with Some (_, _, _, f, i) -> [ (f, i) ] | None -> []))
            | _ -> ());
           walk rest in
     walk [body] in

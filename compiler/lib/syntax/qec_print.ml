@@ -185,14 +185,20 @@ let stmt_lines (fam : string) (s : stmt) : string list =
           (fmt_band st.edst) ]
   | Surgery x ->
       [ Printf.sprintf "%s %s = surgery %s on %s with ancilla%s -> c%s commuting=%s distinct=%s" x.sys x.wname
-          (String.concat " & " (List.map (fmt_target fam) x.products))
-          (String.concat ", " (List.map (fun (f, i) -> f ^ "[" ^ pp (fold_pr i) ^ "]") x.blocks))
+          (String.concat " & " (List.map (fmt_target fam) x.products
+                                @ (match x.pfam with None -> [] | Some (v, lo, hi, t) ->
+                                    [ Printf.sprintf "ALL %s from %s to %s . %s" v (pp (fold_pr lo)) (pp (fold_pr hi)) (fmt_target fam t) ])))
+          (String.concat ", " (List.map (fun (f, i) -> f ^ "[" ^ pp (fold_pr i) ^ "]") x.blocks
+                               @ (match x.bfam with None -> [] | Some (v, lo, hi, f, i) ->
+                                   [ Printf.sprintf "ALL %s from %s to %s . %s[%s]" v (pp (fold_pr lo)) (pp (fold_pr hi)) f (pp (fold_pr i)) ])))
           (fmt_band x.sanc) (fmt_band x.sout)
           (if x.scommuting then "proved" else "required") (if x.sdistinct then "proved" else "required") ]
   | ExtractSurgery (n, r, a, s) ->
       [ Printf.sprintf "extract surgery %s rounds=%s using ancilla%s -> syndrome%s" n (pp (fold_pr r)) (fmt_band a) (fmt_band s) ]
-  | SplitSurgery (ps, n, b) ->
-      [ Printf.sprintf "%s = split %s -> c%s" (String.concat " & " (List.map (fmt_target fam) ps)) n (fmt_band b) ]
+  | SplitSurgery (ps, pf, n, b) ->
+      [ Printf.sprintf "%s = split %s -> c%s" (String.concat " & " (List.map (fmt_target fam) ps
+          @ (match pf with None -> [] | Some (v, lo, hi, t) ->
+              [ Printf.sprintf "ALL %s from %s to %s . %s" v (pp (fold_pr lo)) (pp (fold_pr hi)) (fmt_target fam t) ]))) n (fmt_band b) ]
   | Split None -> [ "split" ]
   | Split (Some st) -> [ Printf.sprintf "%s = split %s" (fmt_target fam st.yields) st.sblk ]
   | Release -> [ "syscall release" ]
