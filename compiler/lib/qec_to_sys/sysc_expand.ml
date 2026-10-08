@@ -2080,7 +2080,9 @@ type window_slot =
   ; ws_checks : int                    (* its code's checks *)
   ; ws_aoff : int                      (* its part ancilla in the window band *)
   ; ws_roff : int                      (* its rows in a round *)
-  ; ws_rows : Code.oper list }         (* data q < n, part ancilla n + k, bridge n + pancilla + b *)
+  ; ws_bsites : int array              (* its bridge sites: local id j is window bridge ws_bsites.(j) *)
+  ; ws_unit : string                   (* the round unit it calls (shared by every slot of one shape) *)
+  ; ws_rows : Code.oper list }         (* data q < n, part ancilla n + k, bridge site n + pancilla + j *)
 
 type window =
   { w_sys : Qec_ast.surgery_system
@@ -2095,22 +2097,33 @@ type window =
 
 let windows : (string * string, window) Hashtbl.t = Hashtbl.create 4
 
-(* What C2 checks of an emitted window (Sysc_templates.check_window): each row's circuit as emitted
-   (one round; its outcome indexed by the round binder), the qubits and Paulis of the row it must
-   measure, and its sign. *)
+(* What C2 checks of a round unit (Sysc_templates.check_window): each row's circuit as emitted, the
+   qubits and Paulis of the row it must measure, and its sign. *)
 type window_cert =
   { wc_unit : string; wc_name : string
   ; wc_rows : (prog * qubit * (qubit * Code.pauli) list * bool) list }   (* circuit, check qubit, row, sign *)
 let window_certs : window_cert list ref = ref []
 
-(* The generated round units of the windows: name -> rows per round, window qubits, the end of the
-   bound encoded-ancilla blocks it addresses (their `dbase<k> + n`, summed), for its header, and the
-   data qubits of its bound blocks (with the rows and the window, its derived `qubits`). *)
-let window_units : (string, int * int * idx * int) Hashtbl.t = Hashtbl.create 4
+(* Form B' (design 3.5, revision 3): one round unit per slot SHAPE, shared by every slot and window
+   of that shape: the part, whether its block is an encoded ancilla (port), and the pattern of its
+   bridge sites (which new checks carry which local bridge id).  Formals: `dbase` its block,
+   `pbase` its part ancilla, `cbase` its rows' outcomes (absolute syndrome), `wtop` the end of the
+   window band, `bq<j>` bridge site j.  A unit is checked once (row commutation, C2), however many
+   slots call it. *)
+type window_unit =
+  { wu_rows : int; wu_n : int; wu_pancilla : int; wu_bridges : int; wu_port : bool
+  ; mutable wu_facts : (string * string * idx) list }
+    (* frame facts `a >= b + k` P6 and C6 read (Sysc_schedule.frame_facts), each proved at every
+       call after P5 (Sysc.compile): the frame above the window band (and above a port block), the
+       part ancilla and the bridge sites inside the band; a port block and the band in the order
+       every call places them *)
+let window_units : (string, window_unit) Hashtbl.t = Hashtbl.create 4
 let window_unit_qubits n = match Hashtbl.find_opt window_units n with
-  | Some (rows, wanc, _, data) -> Some (data + wanc + rows) | None -> None
+  | Some u -> Some (u.wu_n + u.wu_pancilla + u.wu_bridges + u.wu_rows) | None -> None
 let is_window_unit n = Hashtbl.mem window_units n
-let window_unit_name (unit_name : string) (wname : string) = Printf.sprintf "surgeryRound_%s_%s" unit_name wname
+let bq_formal j = "bq" ^ string_of_int j
+(* the calls of round units an `extract surgery` emits, per (unit, window): (round unit, slots) *)
+let window_calls : (string * string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
 let find_window (e : env) (w : string) : window =
   match Hashtbl.find_opt windows (e.unit_name, w) with
@@ -2124,6 +2137,7 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
     | Some x -> x | None -> refuse "%s: %s is not declared" e.unit_name what in
   let s = decl ("system `" ^ sys ^ "`") (function Qec_ast.SSystem s when s.Qec_ast.sname = sys -> Some s | _ -> None) in
   let nslots = List.length blocks in
+  let blocks = Array.of_list blocks in
   let parts = Array.make nslots None in
   List.iter (function
       | Qec_ast.SrSlot (lo, hi, p) ->
@@ -2146,7 +2160,7 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
   let template = match products with (f :: _) :: _ -> f | _ -> refuse "%s: window `%s` measures no product" e.unit_name wname in
   let aoff = ref 0 and roff = ref 0 in
   let slots = Array.mapi (fun sl (part : Qec_ast.surgery_part) ->
-      let fam, blk = List.nth blocks sl in
+      let fam, blk = blocks.(sl) in
       let f = { template with Qec_ast.lfam = fam; patch = blk; logical = Lit 0; lkind = Qppm_ast.Z } in
       check_family e f;
       let code = factor_code e f in
@@ -2154,48 +2168,58 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
         refuse "%s: window `%s`: slot %d is bound to a `%s` block, its part `%s` is on `%s`" e.unit_name wname sl
           code.Code.name part.Qec_ast.pname part.Qec_ast.pcode;
       let n = code.Code.n in
-      let anc k = n + k and bridge b = n + part.Qec_ast.pancilla + b in
+      let news = List.filter_map (function Qec_ast.PrNew (neg, site, ancs) -> Some (neg, site, ancs) | _ -> None) part.Qec_ast.prows in
+      (* the slot's bridge sites, local ids in first-use order (two new checks naming one bridge
+         share its id) *)
+      let bsites = ref [] in
+      let local b = match List.assoc_opt b !bsites with
+        | Some j -> j | None -> let j = List.length !bsites in bsites := !bsites @ [ (b, j) ]; j in
+      let pattern = List.mapi (fun i _ ->
+          (i, List.map local (List.sort_uniq compare (Option.value ~default:[] (Hashtbl.find_opt bridged (sl, i)))))) news in
+      let anc k = n + k and bsite j = n + part.Qec_ast.pancilla + j in
       let deform i = List.find_map (function Qec_ast.PrDeform (j, k) when j = i -> Some k | _ -> None) part.Qec_ast.prows in
       let sorted sites = List.sort (fun (a, _) (b, _) -> compare a b) sites in
       let base = List.mapi (fun i (h : Code.oper) -> match deform i with
           | Some k -> { h with Code.sites = sorted (h.Code.sites @ [ (anc k, Code.PZ) ]) }
           | None -> h) code.Code.stabs in
-      let news = List.filter_map (function Qec_ast.PrNew (neg, site, ancs) -> Some (neg, site, ancs) | _ -> None) part.Qec_ast.prows in
-      let news = List.mapi (fun i (neg, site, ancs) ->
+      let news = List.map2 (fun (neg, site, ancs) (_, js) ->
           { Code.negative = neg
           ; sites = sorted ((match site with Some (l, q) -> [ (q, Surgery_algebra.code_pauli l) ] | None -> [])
                             @ List.map (fun k -> (anc k, Code.PX)) ancs
-                            @ List.map (fun b -> (bridge b, Code.PX)) (Option.value ~default:[] (Hashtbl.find_opt bridged (sl, i)))) })
-          news in
+                            @ List.map (fun j -> (bsite j, Code.PX)) js) }) news pattern in
       let rows = base @ news in
+      let port = is_port f in
+      let shape = String.concat "" (List.filter_map (fun (i, js) ->
+          if js = [] then None else Some (Printf.sprintf "_n%db%s" i (String.concat "b" (List.map string_of_int js)))) pattern) in
+      let unit = Printf.sprintf "surgeryRound_%s%s%s" part.Qec_ast.pname (if port then "_port" else "") shape in
+      let nb = List.length !bsites in
+      (match Hashtbl.find_opt window_units unit with
+       | Some u when u.wu_rows <> List.length rows || u.wu_n <> n || u.wu_bridges <> nb ->
+           refuse "%s: window `%s`: round unit `%s` has two shapes" e.unit_name wname unit
+       | Some _ -> ()
+       | None ->
+           (* the unit's rows commute, as placed in it (pairs sharing a qubit): a deform or bridge site
+              on the wrong row or qubit shows here.  Rows of two slots share only bridge sites, where
+              both carry X, so the units' checks cover the window. *)
+           let at = Hashtbl.create 1024 in
+           let arr = Array.of_list rows in
+           Array.iteri (fun r (h : Code.oper) ->
+               let odd = Hashtbl.create 16 in
+               List.iter (fun (q, p) -> List.iter (fun (r', p') ->
+                   if p' <> p then Hashtbl.replace odd r' (not (Option.value ~default:false (Hashtbl.find_opt odd r'))))
+                   (Hashtbl.find_all at q)) h.Code.sites;
+               Hashtbl.iter (fun r' flip -> if flip then
+                   refuse "%s: window `%s`: rows %d and %d of part `%s` anticommute (a lowering or declaration error)"
+                     e.unit_name wname r' r part.Qec_ast.pname) odd;
+               List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) h.Code.sites) arr;
+           Hashtbl.replace window_units unit
+             { wu_rows = List.length rows; wu_n = n; wu_pancilla = part.Qec_ast.pancilla; wu_bridges = nb; wu_port = port
+             ; wu_facts = [] });
       let x = { ws_part = part; ws_factor = f; ws_n = n; ws_checks = List.length code.Code.stabs
-              ; ws_aoff = !aoff; ws_roff = !roff; ws_rows = rows } in
+              ; ws_aoff = !aoff; ws_roff = !roff; ws_bsites = Array.of_list (List.map fst !bsites); ws_unit = unit
+              ; ws_rows = rows } in
       aoff := !aoff + part.Qec_ast.pancilla; roff := !roff + List.length rows; x) parts in
   let w_anc = w_parts + s.Qec_ast.sbridges in
-  (* every two rows the window measures commute, as placed (data of each slot, the window band): a
-     deform or bridge site put on the wrong row or qubit shows here.  Pairs that share a qubit only. *)
-  let ndata = Array.fold_left (fun a x -> a + x.ws_n) 0 slots in
-  let doff = ref 0 in
-  let placed = List.concat (Array.to_list (Array.mapi (fun sl x ->
-      let d = !doff in
-      doff := !doff + x.ws_n;
-      List.mapi (fun j (h : Code.oper) ->
-          ((sl, j), List.map (fun (i, p) ->
-               let q = if i < x.ws_n then d + i
-                 else if i < x.ws_n + x.ws_part.Qec_ast.pancilla then ndata + x.ws_aoff + i - x.ws_n
-                 else ndata + w_parts + i - x.ws_n - x.ws_part.Qec_ast.pancilla in
-               (q, p)) h.Code.sites)) x.ws_rows) slots)) in
-  let at = Hashtbl.create 1024 in
-  List.iteri (fun r (_, sites) -> List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) sites) placed;
-  let rows = Array.of_list placed in
-  Array.iteri (fun r ((sl, j), sites) ->
-      let odd = Hashtbl.create 16 in
-      List.iter (fun (q, p) -> List.iter (fun (r', p') ->
-          if r' < r && p' <> p then Hashtbl.replace odd r' (not (Option.value ~default:false (Hashtbl.find_opt odd r')))) (Hashtbl.find_all at q)) sites;
-      Hashtbl.iter (fun r' flip -> if flip then
-          let (sl', j'), _ = rows.(r') in
-          refuse "%s: window `%s`: row %d of slot %d anticommutes with row %d of slot %d (a lowering or declaration error)"
-            e.unit_name wname j sl j' sl') odd) rows;
   require_width "surgery window ancilla band" sanc (Lit w_anc);
   require_width "surgery window outcome band" sout (Lit s.Qec_ast.smeasures);
   let g, off = anc_group e sanc in
@@ -2214,41 +2238,45 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   require_width "surgery check band" u (Lit w.w_rows);
   require_width "surgery syndrome band" s (fold (Mul (rounds, Lit w.w_rows)));
   w.w_syn <- Some (rounds, s);
-  (* One round is a generated unit, called once per round: its qubits are absolute, the window
-     band at `sbase`, slot k's block at `dbase<k>`, its outcomes at `cbase` (absolute syndrome).  A
-     round written inline made C6's trip check compare every two operations of consecutive rounds on
-     a common qubit (LP24 window0: over 2,000 s); a call is compared by its footprint. *)
-  let name = window_unit_name e.unit_name wname in
-  if List.mem_assoc name e.qec_gadgets then refuse "gadget `%s` shadows the round unit of window `%s`" name wname;
-  let dformal k = "dbase" ^ string_of_int k in
-  let qubit k (sl : window_slot) i =
-    if i < sl.ws_n then
-      (let a = fold (Add (Var (dformal k), Lit i)) in if is_port sl.ws_factor then QP a else QD a)
-    else if i < sl.ws_n + sl.ws_part.Qec_ast.pancilla then QP (fold (Add (Var "sbase", Lit (sl.ws_aoff + i - sl.ws_n))))
-    else QP (fold (Add (Var "sbase", Lit (w.w_parts + i - sl.ws_n - sl.ws_part.Qec_ast.pancilla)))) in
-  let wk = "sw" in
-  let row k sl j (h : Code.oper) =
-    let at = sl.ws_roff + j in
-    let chunk = check_circuit ~anc:(QG (wk, Lit at)) ~dq:(qubit k sl)
-        ~out:(BQ (Syn, fold (Add (Var "cbase", Lit at)), Lit 1)) h in
-    (chunk, QG (wk, Lit at), List.map (fun (i, p) -> (qubit k sl i, p)) h.Code.sites, h.Code.negative) in
-  let rows = List.concat (List.mapi (fun k sl -> List.mapi (row k sl) sl.ws_rows) (Array.to_list w.w_slots)) in
-  window_certs := { wc_unit = name; wc_name = wname; wc_rows = rows } :: !window_certs;
-  let nslots = Array.length w.w_slots in
-  let ports = List.fold_left (fun acc (k, (sl : window_slot)) ->
-      if is_port sl.ws_factor then fold (Add (acc, Add (Var (dformal k), Lit sl.ws_n))) else acc)
-      (Lit 0) (List.mapi (fun k sl -> (k, sl)) (Array.to_list w.w_slots)) in
-  Hashtbl.replace window_units name
-    (w.w_rows, w.w_anc, ports, Array.fold_left (fun a (sl : window_slot) -> a + sl.ws_n) 0 w.w_slots);
-  need_helper (lazy { uname = name
-                    ; uformals = "sbase" :: "cbase" :: List.init nslots dformal
-                    ; ubody = seq_all (Def (wk, Lit w.w_rows, GPhys) :: List.map (fun (c, _, _, _) -> c) rows)
-                    ; uprogram = false }) name;
+  (* Each round calls every slot's round unit (one generated unit per slot shape, see `window_unit`).
+     A round written inline made C6's trip check compare every two operations of consecutive rounds
+     on a common qubit (LP24 window0: over 2,000 s); a call is compared by its footprint. *)
+  Array.iter (fun (sl : window_slot) ->
+      if List.mem_assoc sl.ws_unit e.qec_gadgets then refuse "gadget `%s` shadows a surgery round unit" sl.ws_unit;
+      let u = Hashtbl.find window_units sl.ws_unit in
+      if not (Hashtbl.mem dispatch_units sl.ws_unit) then begin
+        let qubit i =
+          if i < sl.ws_n then (let a = fold (Add (Var "dbase", Lit i)) in if u.wu_port then QP a else QD a)
+          else if i < sl.ws_n + u.wu_pancilla then QP (fold (Add (Var "pbase", Lit (i - sl.ws_n))))
+          else QP (Var (bq_formal (i - sl.ws_n - u.wu_pancilla))) in
+        let wk = "sw" in
+        let rows = List.mapi (fun j (h : Code.oper) ->
+            let chunk = check_circuit ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1)) h in
+            (chunk, QG (wk, Lit j), List.map (fun (i, p) -> (qubit i, p)) h.Code.sites, h.Code.negative)) sl.ws_rows in
+        window_certs := { wc_unit = sl.ws_unit; wc_name = wname; wc_rows = rows } :: !window_certs;
+        let bqs = List.init u.wu_bridges bq_formal in
+        (* the facts every call must establish inside the band (proved after P5); the frame's facts
+           and a port block's order against the band are added there (Sysc.compile) *)
+        u.wu_facts <- ("wtop", "pbase", Lit u.wu_pancilla)
+                      :: List.concat_map (fun q -> [ ("wtop", q, Lit 1); (q, "pbase", Lit u.wu_pancilla) ]) bqs;
+        Hashtbl.replace dispatch_units sl.ws_unit
+          { uname = sl.ws_unit
+          ; uformals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bqs
+          ; ubody = seq_all (Def (wk, Lit u.wu_rows, GPhys) :: List.map (fun (c, _, _, _) -> c) rows)
+          ; uprogram = false }
+      end) w.w_slots;
+  let counts = Hashtbl.create 4 in
+  Array.iter (fun sl -> Hashtbl.replace counts sl.ws_unit (1 + Option.value ~default:0 (Hashtbl.find_opt counts sl.ws_unit))) w.w_slots;
+  Hashtbl.replace window_calls (e.unit_name, wname) (Hashtbl.fold (fun k v acc -> (k, v) :: acc) counts []);
+  let band = fold (Add (Var (base_var w.w_group), w.w_off)) in
   let rr = fresh e "rv_r" in
-  For (rr, Lit 0, rounds,
-    Call (name, fold (Add (Var (base_var w.w_group), w.w_off))
-                :: fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Mul (Var rr, Lit w.w_rows))))
-                :: List.map (fun sl -> block_base e sl.ws_factor) (Array.to_list w.w_slots)))
+  For (rr, Lit 0, rounds, seq_all (Array.to_list (Array.map (fun (sl : window_slot) ->
+      Call (sl.ws_unit,
+            [ block_base e sl.ws_factor
+            ; fold (Add (band, Lit sl.ws_aoff))
+            ; fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit sl.ws_roff))))
+            ; fold (Add (band, Lit w.w_anc)) ]
+            @ Array.to_list (Array.map (fun b -> fold (Add (band, Lit (w.w_parts + b)))) sl.ws_bsites))) w.w_slots)))
 
 (* the extracted window whose syndrome band this is *)
 let window_of_syndrome (e : env) (b : Qec_ast.band) : (string * window) option =
@@ -2281,44 +2309,61 @@ let parity_of_bits (e : env) ~(at : idx -> idx -> band) (bits : int list) (dst :
    included, with no ancilla or bridge support.  Re-derived from the rows this lowering emits and the
    statement's targets (the certificate checks the part's algebra; this checks the lowering's indices). *)
 let check_window_product (e : env) (wname : string) (w : window) (j : int) (target : Qec_ast.ltarget) (bits : int list) =
-  let open Surgery_algebra in
-  let slots = Array.to_list w.w_slots in
-  let doff = Array.make (Array.length w.w_slots) 0 in
-  ignore (List.fold_left (fun (i, a) (x : window_slot) -> doff.(i) <- a; (i + 1, a + x.ws_n)) (0, 0) slots);
-  let ndata = List.fold_left (fun a (x : window_slot) -> a + x.ws_n) 0 slots in
-  let nq = ndata + w.w_anc in
-  let place sl (i : int) =
-    let x = w.w_slots.(sl) in
-    if i < x.ws_n then doff.(sl) + i
-    else if i < x.ws_n + x.ws_part.Qec_ast.pancilla then ndata + x.ws_aoff + i - x.ws_n
-    else ndata + w.w_parts + i - x.ws_n - x.ws_part.Qec_ast.pancilla in
-  let got = mk nq in
+  (* Pauli strings kept sparse (qubit key -> (x, z), phase i^e), multiplied site by site as
+     Surgery_algebra.add_letter does: the cost is the rows read, not the window's qubits *)
+  let product () = (Hashtbl.create 64, ref 0) in
+  let mul_site (tbl, e4) key (l : Code.pauli) =
+    let x, z = Option.value ~default:(false, false) (Hashtbl.find_opt tbl key) in
+    let x', z', de = match l with
+      | Code.PX -> (not x, z, if z then 2 else 0)
+      | Code.PZ -> (x, not z, 0)
+      | Code.PY -> (not x, not z, 1 + (if z then 2 else 0)) in
+    e4 := (!e4 + de) land 3;
+    if x' || z' then Hashtbl.replace tbl key (x', z') else Hashtbl.remove tbl key in
+  let got = product () in
+  let nslots = Array.length w.w_slots in
+  let slot_of_row k =
+    let lo = ref 0 and hi = ref (nslots - 1) in
+    while !lo < !hi do
+      let mid = (!lo + !hi + 1) / 2 in
+      if w.w_slots.(mid).ws_roff <= k then lo := mid else hi := mid - 1
+    done; !lo in
   List.iter (fun k ->
       if k < 0 || k >= w.w_rows then
         refuse "%s: window `%s`: product %d reads row %d of a round of %d rows (a lowering index error)" e.unit_name wname j k w.w_rows;
-      let sl = ref 0 in
-      Array.iteri (fun i (x : window_slot) -> if k >= x.ws_roff then sl := i) w.w_slots;
-      let h = List.nth w.w_slots.(!sl).ws_rows (k - w.w_slots.(!sl).ws_roff) in
-      mul_into got (of_oper nq { h with Code.sites = List.map (fun (q, l) -> (place !sl q, l)) h.Code.sites })) bits;
-  let want = mk nq in
+      let sl = slot_of_row k in
+      let x = w.w_slots.(sl) in
+      let h = List.nth x.ws_rows (k - x.ws_roff) in
+      let key i =
+        if i < x.ws_n then Printf.sprintf "d%d:%d" sl i
+        else if i < x.ws_n + x.ws_part.Qec_ast.pancilla then Printf.sprintf "a%d" (x.ws_aoff + i - x.ws_n)
+        else Printf.sprintf "b%d" x.ws_bsites.(i - x.ws_n - x.ws_part.Qec_ast.pancilla) in
+      List.iter (fun (i, l) -> mul_site got (key i) l) h.Code.sites;
+      if h.Code.negative then (snd got) := (!(snd got) + 2) land 3) bits;
+  let want = product () in
+  let slot_of_block = Hashtbl.create 64 in
+  Array.iteri (fun i (x : window_slot) ->
+      Hashtbl.replace slot_of_block (x.ws_factor.Qec_ast.lfam, pp (fold x.ws_factor.Qec_ast.patch)) i) w.w_slots;
   List.iter (fun (f : Qec_ast.lfactor) ->
-      let sl = match List.find_opt (fun i -> let b = w.w_slots.(i).ws_factor in
-                   b.Qec_ast.lfam = f.Qec_ast.lfam && lit_eq b.Qec_ast.patch f.Qec_ast.patch)
-                 (List.init (Array.length w.w_slots) Fun.id) with
+      let sl = match Hashtbl.find_opt slot_of_block (f.Qec_ast.lfam, pp (fold f.Qec_ast.patch)) with
         | Some i -> i | None -> refuse "%s: window `%s`: product %d names a block no slot binds" e.unit_name wname j in
       let l = match fold f.Qec_ast.logical with Lit l -> l | _ -> refuse "%s: window `%s`: a symbolic logical index" e.unit_name wname in
       let x = w.w_slots.(sl) in
-      let one = product_of_rows x.ws_n (factor_code e x.ws_factor) [ (f.Qec_ast.lkind, l) ] in
-      let moved = mk nq in
+      let one = Surgery_algebra.product_of_rows x.ws_n (factor_code e x.ws_factor) [ (f.Qec_ast.lkind, l) ] in
+      (* want := want * one: the phase of `one`, then its letters site by site (X before Z at a
+         qubit: i^e X^x Z^z) *)
+      (snd want) := (!(snd want) + one.Surgery_algebra.e) land 3;
       for q = 0 to x.ws_n - 1 do
-        if get one.x q then flip moved.x (doff.(sl) + q);
-        if get one.z q then flip moved.z (doff.(sl) + q)
-      done;
-      moved.e <- one.e;
-      mul_into want moved) target;
-  if not (zero_on got ndata nq) then
-    refuse "%s: window `%s`: the rows product %d reads leave ancilla or bridge support (a lowering index error)" e.unit_name wname j;
-  if not (equal got want) then
+        let key = Printf.sprintf "d%d:%d" sl q in
+        if Surgery_algebra.get one.Surgery_algebra.x q then mul_site want key Code.PX;
+        if Surgery_algebra.get one.Surgery_algebra.z q then mul_site want key Code.PZ
+      done) target;
+  Hashtbl.iter (fun key _ -> if key.[0] <> 'd' then
+      refuse "%s: window `%s`: the rows product %d reads leave ancilla or bridge support (a lowering index error)" e.unit_name wname j)
+    (fst got);
+  let same = !(snd got) = !(snd want) && Hashtbl.length (fst got) = Hashtbl.length (fst want)
+             && Hashtbl.fold (fun k v ok -> ok && Hashtbl.find_opt (fst want) k = Some v) (fst got) true in
+  if not same then
     refuse "%s: window `%s`: the rows product %d reads do not multiply to its declared product (a lowering index error)" e.unit_name wname j
 
 let decode_window (e : env) (rounds : idx) (wname : string) (w : window) : prog =
@@ -2627,7 +2672,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
-  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_units;
+  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_units; Hashtbl.reset window_calls;
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->

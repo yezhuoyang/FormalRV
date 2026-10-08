@@ -723,35 +723,44 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     Hashtbl.replace Sysc_schedule.frame_facts name
       [ (Sysc_alloc.frame_is, Sysc_expand.qec_syn_frame, syn)
       ; (Sysc_alloc.frame_ic, Sysc_expand.qec_rec_frame, rc) ]) extents;
-  (* a surgery window's round unit: its frame lies above the window band it is passed, so its
-     check qubits and the band never alias (without this P6 serialized every row touching the band
-     against every check qubit: LP24 window0, 1.09 ms a round).  Proved at every call after P5. *)
-  Hashtbl.iter (fun name (_, wanc, _, _) ->
-    let prev = Option.value ~default:[] (Hashtbl.find_opt Sysc_schedule.frame_facts name) in
-    Hashtbl.replace Sysc_schedule.frame_facts name ((Sysc_alloc.frame_anc, "sbase", Lit wanc) :: prev))
-    Sysc_expand.window_units;
   let qec_syn, qec_rec = List.assoc "program" extents in
   let al = timed "P5 allocate" (fun () -> Sysc_alloc.file ~maintain ~qec_syn ~qec_rec vsc) in
   timed "K5 allocation keeps" (fun () -> List.iter (fun (b : unit_) ->
     match List.find_opt (fun (a : unit_) -> a.uname = b.uname) vsc with
     | Some a -> keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b)
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
-  (* the window round units' frame fact, at every call as placed: rv_anc >= sbase + window *)
+  (* the window round units' frame facts (Sysc_expand.window_unit), each proved at every call as
+     placed; then P6 and C6 read them.  Without them P6 serialized every row touching the window
+     band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
+     the band is the one every call has (none when the calls disagree: slower, never unsound). *)
+  let unit_calls = Hashtbl.create 8 in
   List.iter (fun (u : unit_) ->
     Sysc_ir.fold_prog (fun () -> function
       | Call (name, args) when Sysc_expand.is_window_unit name ->
           let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
             | Some c -> c | None -> refuse "a call of the window unit `%s`, which P5 did not place" name in
-          let arg f = match List.assoc_opt f (List.combine callee.uformals args) with
-            | Some a -> a
-            | None -> refuse "the call of `%s` in `%s` passes no `%s`" name u.uname f
-            | exception Invalid_argument _ -> refuse "the call of `%s` in `%s` has %d arguments for %d formals"
-                                                name u.uname (List.length args) (List.length callee.uformals) in
-          let _, wanc, _, _ = Hashtbl.find Sysc_expand.window_units name in
-          if not (Sysc_prove.geq (arg Sysc_alloc.frame_anc) (fold (Add (arg "sbase", Lit wanc)))) then
-            refuse "P5: the call of `%s` in `%s` places its frame (%s) not above its window band (%s + %d)"
-              name u.uname (pp (arg Sysc_alloc.frame_anc)) (pp (arg "sbase")) wanc
+          let bound = try List.combine callee.uformals args with Invalid_argument _ ->
+            refuse "the call of `%s` in `%s` has %d arguments for %d formals" name u.uname (List.length args) (List.length callee.uformals) in
+          Hashtbl.replace unit_calls name ((u.uname, bound) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
       | _ -> ()) () u.ubody) al.Sysc_alloc.aunits;
+  Hashtbl.iter (fun name (wu : Sysc_expand.window_unit) ->
+    let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
+    let holds (a, b, k) = List.for_all (fun (caller, bound) ->
+        let arg f = match List.assoc_opt f bound with
+          | Some x -> x | None -> refuse "the call of `%s` in `%s` passes no `%s`" name caller f in
+        Sysc_prove.geq (arg a) (fold (Add (arg b, k)))) calls in
+    (* the frame above the window band, and above a port block *)
+    let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
+                :: (if wu.Sysc_expand.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Sysc_expand.wu_n) ] else [])
+                @ wu.Sysc_expand.wu_facts in
+    List.iter (fun ((a, b, k) as fact) -> if not (holds fact) then
+        refuse "P5: a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k)) facts;
+    let order = if not wu.Sysc_expand.wu_port then [] else
+      let above = [ ("dbase", "wtop", Lit 0) ]
+      and below = ("pbase", "dbase", Lit wu.Sysc_expand.wu_n)
+                  :: List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n)) in
+      if List.for_all holds above then above else if List.for_all holds below then below else [] in
+    Hashtbl.replace Sysc_schedule.frame_facts name (facts @ order)) Sysc_expand.window_units;
   (* C5: the ancilla allocations of every placed unit never overlap *)
   let c5_in = { c5_helper_width = Code.check_count code
               ; c5_widths = List.map (fun (n, w) -> (n, w.Sysc_alloc.w_anc)) al.Sysc_alloc.unit_widths
@@ -1157,15 +1166,16 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
       ; t_syn = fold (Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is)) }
     end
     else if Sysc_expand.is_window_unit u.uname then begin
-      (* a surgery window's round (Sysc_expand.extract_window): its check qubits in its frame, the
-         window band at `sbase`, data blocks of the program's register, encoded-ancilla blocks at
-         their `dbase<k>`, outcomes at `cbase`; the absolute ancilla ends are summed (a bound) *)
+      (* a surgery window's round unit (Sysc_expand.window_unit): its check qubits in its frame, its
+         window-band qubits below `wtop`, a data block of the program's register or an encoded
+         ancilla block at `dbase`, outcomes at `cbase`; the absolute ancilla ends are summed (a bound) *)
       let w = widths u.uname in
-      let rows, wanc, ports, _ = Hashtbl.find Sysc_expand.window_units u.uname in
+      let wu = Hashtbl.find Sysc_expand.window_units u.uname in
+      let port = if wu.Sysc_expand.wu_port then Add (Var "dbase", Lit wu.Sysc_expand.wu_n) else Lit 0 in
       { Sys_ast.t_data = data_width
-      ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Add (Var "sbase", Lit wanc), ports)))
+      ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Var "wtop", port)))
       ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
-      ; t_syn = fold (Add (Add (Var "cbase", Lit rows), Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
+      ; t_syn = fold (Add (Add (Var "cbase", Lit wu.Sysc_expand.wu_rows), Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
     end
     else if Sysc_expand.is_derived_helper u.uname then begin
       (* absolute operands: the block at dbase, the check qubit cq, the read bands *)
@@ -1684,7 +1694,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
            Printf.sprintf "C2 templates: %d helper checks and %d merges (%d aliasing cases) match the declared codes %s"
              c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.merge_cases
              (String.concat ", " (List.map (fun (c : Code.block) -> "`" ^ c.Code.name ^ "`") f.Qec_ast.codes)))
-    ; Printf.sprintf "C2 surgery windows: %d emitted rows of %d windows measure their signed merged rows"
+    ; Printf.sprintf "C2 surgery windows: %d emitted rows of %d round units measure their signed merged rows"
         !Sysc_templates.window_rows (List.length !Sysc_expand.window_certs)
     ; Printf.sprintf "C2 families: %d instances of the emitted family merges (sizes 1-3 at every mask pattern; a family of literal size above 3 at its own size, at the all-zero, the all-ones and two sampled masks) measure the declared product%s%s"
         c2.Sysc_templates.family_cases

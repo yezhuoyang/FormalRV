@@ -1810,8 +1810,10 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
     | Qec_ast.Decode (_, Some (reg, b)) ->
         [ ((match reg with Qec_ast.CSyn -> "decoded:syndrome" | Qec_ast.CRec -> "decoded:c"),
            fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
-    (* a surgery window's rounds are `rounds` calls of its round unit (Sysc_expand.extract_window) *)
-    | Qec_ast.ExtractSurgery (w, rounds, _, _) -> [ (call_key (Sysc_expand.window_unit_name e.dunit w), rounds) ]
+    (* a surgery window's rounds: per round one call of each slot's round unit (Sysc_expand.extract_window) *)
+    | Qec_ast.ExtractSurgery (w, rounds, _, _) ->
+        List.map (fun (u, slots) -> (call_key u, fold (Mul (rounds, Lit slots))))
+          (Option.value ~default:[] (Hashtbl.find_opt Sysc_expand.window_calls (e.dunit, w)))
     (* a surgery window's split decodes its readout band (Sysc_expand.split_window) *)
     | Qec_ast.SplitSurgery (_, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
     | Qec_ast.PrepState (_, Qec_ast.PFresh _) -> reencode ~port:true e.dcode
