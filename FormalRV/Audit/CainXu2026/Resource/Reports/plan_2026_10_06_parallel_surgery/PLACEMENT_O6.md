@@ -1,0 +1,76 @@
+# Placement of program qubits on code blocks, chosen by the compiler (O6 step 4, revised)
+
+Date 2026-10-07. Owner's answer on step 4: "The whole point of a VM is to avoid considering layout." So the
+`.prog`, the `.qppm` and their Lean proofs keep their index arithmetic as written. Where a program qubit sits in
+which LP24 block is a choice of the compiler, declared and checked below the program. This replaces step 4 of
+`ADOPTION_O6.md` (".prog edit with Lean re-proof"). The scoping that led here: a `.prog` relayout touches about
+30 Lean modules (~18k lines, ~130 theorems name the offsets), one of them shared with GE2021.
+
+## 1. What a whole-orbit window needs from placement
+
+In the orbit basis a block's labels are l = 16 s + o (o < 16, s < 91). A layer of single-row products is a union
+of whole orbits when, inside each block, its label set is a union of residue classes mod 16 over all 91 values
+of s. For the adder's layers (progressions of stride 1 to 16, X7 2.4 (c)) that holds if every region the layer
+runs over starts at label 0 of its own block and the region is padded to whole blocks (an idle logical in the
+padding is measured alone; it holds no data). Regions at the paper point (scoping of 2026-10-07, all
+`.prog` formulas unchanged):
+
+| Region | Program indices | Length |
+|---|---|---|
+| p register: acc half, addend half | [0, 2086), [2086, 4173) | 2,086 / 2,087 |
+| w register: acc half, addend half | [4173, 6259), [6259, 8346) | 2,086 / 2,087 |
+| adder scratch qz | [8346, 10433) | 2,087 |
+| adder scratch qx: P-tree level s = 1 .. 10 | qx + n' - n'//2^(s-1) + [1, n'//2^s) | 1,042 down to 2 |
+| address zone, coset registers, exponent, records, control | as declared by `cxLayout` | |
+
+Present placement: block = p / 1480, label = p mod 1480 (dense). Proposed: about 51 blocks instead of 40.
+
+## 2. The mechanism
+
+A placement declaration in the `.qec` header, a list of regions with symbolic bounds in the program's
+parameters:
+
+```
+placement LogicData:
+  region [LO, HI) at block B          (LO, HI, B: expressions in the parameters)
+  ...
+  rest dense from block B0
+```
+
+- Meaning: a program index p in region i lives at block B_i + (p - LO_i) / 1456, label (p - LO_i) mod 1456. An
+  index in no region is packed densely from block B0, as today. Labels 1456..1479 of a placed region's blocks are
+  unused, so the regions are padded to whole blocks.
+- Why a declared function and not new address formulas from R1: gadget bodies address qubits through their
+  arguments (`qx + n - n//2^(s-1) + r`). Which region an address falls in is known only where the arguments
+  are concrete, at the paper point. So R1 prints addresses as `place(p)`. The staged compiler evaluates them
+  with the declaration, as it evaluates every other index expression at the point.
+- Checks:
+  - in R1 / admission: the regions are disjoint and inside the program's qubit range;
+  - at the point: every region's blocks fit the block count;
+  - placement is a bijection onto its image (no two program qubits share a slot).
+
+  Placement is a renaming of qubits. The program's semantics, and every proof about it, do not change.
+- Who chooses the regions: a placement pass in R1 reads the layer index sets of the gadgets that the
+  `surgery-windows` pass (step 5) targets. It takes the base registers from the layout predicate of the
+  program's spec (`cxLayout`) and the scratch levels from the gadget arguments. For CainXu at the paper point
+  this gives the table of section 1. The pass is general, not a CainXu pass; off by default.
+
+## 3. Lanes and order
+
+| Piece | Lane | Size |
+|---|---|---|
+| `placement` declaration (syntax, admission checks), R1 printing addresses through it, the placement pass | mine | 2 days |
+| the staged compiler evaluates `place(p)` at the point (one index form), block count from the declaration | formalrv-89 | their estimate (one index form) |
+| the VM evaluates the same form | formalrv-70 | their estimate (one index form) |
+| step 5 (the `surgery-windows` pass) uses the placed index sets | mine | 2 to 3 days, as in ADOPTION_O6 |
+
+Steps 1-3 of `ADOPTION_O6.md` are unchanged: the basis is generated, the M8 compile is queued and the family
+grammar is installed (2d52d526). Without placement, M8 also gives the serial figure on the new basis.
+
+## 4. Decision
+
+| # | Decision | Recommendation |
+|---|---|---|
+| P1 | A `placement` declaration in the `.qec`, evaluated by the staged compiler and the VM; the `.prog` untouched | yes |
+| P2 | Regions padded to whole blocks; 24 fixed labels per placed block unused; about 51 blocks at the paper point (charged) | yes |
+| P3 | The placement pass in R1, off by default, general | yes |
