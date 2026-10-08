@@ -310,7 +310,11 @@ type part_row =
   | PrBy of (Qppm_ast.pkind * int) list * int list          (* by L[l].. a[k]..: frame row, operator then bits *)
   | PrRead of int * int                                     (* read Z a[lo,hi) *)
 type surgery_part =
-  { pname : string; pcode : string; psites : int; pancilla : int; pcokernel : int; prows : part_row list }
+  { pname : string; pcode : string; psites : int; pancilla : int; pcokernel : int; prows : part_row list
+  ; pfamily : (string * int * int) option
+      (* `symmetry=NAME cyclic=A,G` (adoption design O6, step 3): the part is invariant under the code
+         symmetry NAME; its ancilla below A and its gives below G are laid out block-cyclically, so that rows may
+         be written as families `ALL s < m . ROW` (expanded by the reader; the rows here are literal) *) }
 type system_bit = SbAnc of int * int | SbBridge of int      (* s.a[k] | bridge[b] *)
 type system_row =
   | SrSlot of int * int * string                            (* slot lo[..hi) PART: slots lo .. hi-1 *)
@@ -318,8 +322,38 @@ type system_row =
   | SrBridge of int * (int * int) list                      (* bridge[b] s.new[i]..: X site in each named check *)
   | SrBy of (int * Qppm_ast.pkind * int) list * system_bit list
       (* by L[s.l].. bits: frame row of slot-qualified logical rows *)
-type surgery_system = { sname : string; smeasures : int; sbridges : int; srows : system_row list }
-type surgery_decl = SPart of surgery_part | SSystem of surgery_system
+type surgery_system = { sname : string; smeasures : int; sbridges : int; srows : system_row list
+                       ; sfamily : (string * int) option   (* `symmetry=NAME cyclic=G`: products below G cyclic *) }
+(* `symmetry NAME of CODE shift=m labels=c` (adoption design O6, step 3): the permutation that shifts every
+   qubit index and every check index cyclically inside its block of m (x -> m (x / m) + (x mod m + 1) mod m),
+   acting on the declared rows' labels by i -> (i + c) mod (c m) below c m and fixing the others. Admission
+   checks it exactly: each check maps to the check of the shifted index, each orbit row to the row of the shifted
+   label, as operators. *)
+type code_symmetry = { yname : string; ycode : string; yorder : int; ystride : int }
+type surgery_decl = SPart of surgery_part | SSystem of surgery_system | SSym of code_symmetry
+
+(* The index maps of a symmetry of order m and stride c, applied s times: block-cyclic for qubits, checks, new
+   checks and the cyclic part of the ancilla / gives / products; by c per step for orbit labels. *)
+let sym_cyc m x s = m * (x / m) + (x mod m + s) mod m
+let sym_below bound m x s = if x < bound then sym_cyc m x s else x
+let sym_label c m l s = if l < c * m then (l + c * s) mod (c * m) else l
+
+(* Row s of the family whose seed is [r] (s = 0 gives [r] itself). *)
+let expand_part_row ~m ~c ~a_cyc ~g_cyc (r : part_row) (s : int) : part_row =
+  let anc = List.map (fun k -> sym_below a_cyc m k s) in
+  let lab = List.map (fun (l, i) -> (l, sym_label c m i s)) in
+  match r with
+  | PrNew (neg, site, ancs) ->
+      PrNew (neg, Option.map (fun (l, q) -> (l, sym_cyc m q s)) site, List.sort compare (anc ancs))
+  | PrDeform (i, k) -> PrDeform (sym_cyc m i s, sym_below a_cyc m k s)
+  | PrGives (g, neg, ops, ns, bs) ->
+      PrGives (sym_below g_cyc m g s, neg, lab ops, List.map (fun i -> sym_cyc m i s) ns, List.map (fun i -> sym_cyc m i s) bs)
+  | PrBy (ops, bits) -> PrBy (lab ops, List.sort compare (anc bits))
+  | PrInit _ | PrRead _ -> r
+let expand_system_row ~m ~g_cyc (r : system_row) (s : int) : system_row =
+  match r with
+  | SrProduct (j, l) -> SrProduct (sym_below g_cyc m j s, List.map (fun (sl, g) -> (sl, sym_below g_cyc m g s)) l)
+  | r -> r
 
 type stmt =
   (* ★ THE TAG SAYS WHICH REGISTER.  `alloc ancilla[…)` is a surgery corridor;

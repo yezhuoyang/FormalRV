@@ -211,17 +211,58 @@ let system_row t =
                           else let s,r=dotted w in SbAnc(s,indexed "a" r)) bits)
   | _ -> bad ("unsupported system row `" ^ t ^ "`")
 
-(* A `part` or `system` block of the codes section: its header line and its deeper rows. *)
-let surgery_decl (hdr : string) (rows : string list) : surgery_decl =
+(* A `part` or `system` block of the codes section: its header line and its deeper rows. A row
+   `ALL s < m . ROW` is a family (adoption design O6, step 3): the seed ROW and its images under the declared
+   symmetry, s = 0 .. m - 1, in order; the reader expands it, so the declaration holds literal rows. *)
+let surgery_decl ?(syms : code_symmetry list = []) (hdr : string) (rows : string list) : surgery_decl =
   if not (P.ends_with ":" hdr) then bad "a part/system header ends with `:`";
   let hdr=String.sub hdr 0 (String.length hdr-1) in
+  let sym name = match List.find_opt (fun y -> y.yname = name) syms with
+    | Some y -> y | None -> bad ("undeclared symmetry `" ^ name ^ "` (declare it before the part)") in
+  let family m expand parse rows = List.concat_map (fun t ->
+      let t = trim t in
+      if prefix "ALL s < " t then begin
+        let n,row = pair " . " (drop 8 t) in
+        if nat n <> m then bad ("a family runs over s < " ^ string_of_int m ^ ", the symmetry's order");
+        let seed = parse row in
+        List.init m (fun s -> expand seed s)
+      end else [ parse t ]) rows in
+  let no_family rows = List.iter (fun t -> if prefix "ALL s < " (trim t) then
+                                    bad "a family row needs `symmetry=NAME cyclic=..` in its header") rows in
   match words hdr with
-  | ["part";name;"on";code;s;a;k] when prefix "sites=" s && prefix "ancilla=" a && prefix "cokernel=" k ->
+  | "part"::name::"on"::code::s::a::k::extra when prefix "sites=" s && prefix "ancilla=" a && prefix "cokernel=" k ->
+      let pfamily,prows = match extra with
+        | [] -> no_family rows; None, List.map part_row rows
+        | [y;c] when prefix "symmetry=" y && prefix "cyclic=" c ->
+            let y=sym (identifier (drop 9 y)) in
+            let a_cyc,g_cyc = match String.split_on_char ',' (drop 7 c) with
+              | [x;z] -> nat x, nat z | _ -> bad "expected `cyclic=A,G`" in
+            if a_cyc mod y.yorder <> 0 || g_cyc mod y.yorder <> 0 then bad "cyclic bounds are whole blocks of the symmetry's order";
+            Some (y.yname,a_cyc,g_cyc),
+            family y.yorder (expand_part_row ~m:y.yorder ~c:y.ystride ~a_cyc ~g_cyc) part_row rows
+        | _ -> bad ("unsupported part header `" ^ hdr ^ "`") in
       SPart{pname=identifier name;pcode=identifier code;psites=nat (drop 6 s);pancilla=nat (drop 8 a);
-            pcokernel=nat (drop 9 k);prows=List.map part_row rows}
-  | ["system";name;m;b] when prefix "measures=" m && prefix "bridges=" b ->
-      SSystem{sname=identifier name;smeasures=nat (drop 9 m);sbridges=nat (drop 8 b);srows=List.map system_row rows}
+            pcokernel=nat (drop 9 k);prows;pfamily}
+  | "system"::name::m::b::extra when prefix "measures=" m && prefix "bridges=" b ->
+      let sfamily,srows = match extra with
+        | [] -> no_family rows; None, List.map system_row rows
+        | [y;c] when prefix "symmetry=" y && prefix "cyclic=" c ->
+            let y=sym (identifier (drop 9 y)) in
+            let g_cyc=nat (drop 7 c) in
+            if g_cyc mod y.yorder <> 0 then bad "cyclic bounds are whole blocks of the symmetry's order";
+            Some (y.yname,g_cyc), family y.yorder (expand_system_row ~m:y.yorder ~g_cyc) system_row rows
+        | _ -> bad ("unsupported system header `" ^ hdr ^ "`") in
+      SSystem{sname=identifier name;smeasures=nat (drop 9 m);sbridges=nat (drop 8 b);srows;sfamily}
   | _ -> bad ("unsupported part/system header `" ^ hdr ^ "`")
+
+(* `symmetry NAME of CODE shift=m labels=c` *)
+let symmetry_decl (t : string) : surgery_decl =
+  match words t with
+  | ["symmetry";name;"of";code;m;c] when prefix "shift=" m && prefix "labels=" c ->
+      let yorder=nat (drop 6 m) and ystride=nat (drop 7 c) in
+      if yorder < 2 || ystride < 1 then bad "a symmetry has order >= 2 and stride >= 1";
+      SSym{yname=identifier name;ycode=identifier code;yorder;ystride}
+  | _ -> bad ("expected `symmetry NAME of CODE shift=m labels=c`, got `" ^ t ^ "`")
 
 let commuting = function
   | "proved" -> true | "required" -> false
@@ -540,10 +581,14 @@ let parse text =
             let ind0=r0.P.ind in
             let rec sep keep acc = function
               | [] -> List.rev keep
+              | (c:P.line)::cs when c.P.ind=ind0 && prefix "symmetry " c.txt ->
+                  surgery:=at c (fun () -> symmetry_decl c.txt) :: !surgery;
+                  sep keep acc cs
               | (c:P.line)::cs when c.P.ind=ind0 && (prefix "part " c.txt || prefix "system " c.txt) ->
                   let body,more=let rec b acc = function (d:P.line)::ds when d.P.ind>ind0 -> b (d::acc) ds
                     | ds -> List.rev acc,ds in b [] cs in
-                  surgery:=at c (fun () -> surgery_decl c.txt (List.map (fun (d:P.line) -> d.txt) body)) :: !surgery;
+                  let syms=List.filter_map (function SSym y -> Some y | _ -> None) !surgery in
+                  surgery:=at c (fun () -> surgery_decl ~syms c.txt (List.map (fun (d:P.line) -> d.txt) body)) :: !surgery;
                   sep keep acc more
               | c::cs -> sep (c::keep) acc cs in
             sep [] [] rows in

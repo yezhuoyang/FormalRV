@@ -29,6 +29,14 @@ let checks_of = Hashtbl.create 4
 let rows_of_part (p : Qec_ast.surgery_part) =
   Hashtbl.find checks_of p.pcode + List.length (List.filter (function Qec_ast.PrNew _ -> true | _ -> false) p.prows)
 
+(* the declared codes section of a .qec file (read through Artifact_io): "codes:" and its indented rows *)
+let codes_section path =
+  let lines = String.split_on_char '\n' (Formalrv_compile.Artifact_io.read_file path) in
+  let rec from = function [] -> [] | l :: r -> if String.trim l = "codes:" then l :: body r else from r
+  and body = function l :: r when String.length l > 0 && (l.[0] = ' ' || l.[0] = '\t') -> l :: body r | _ -> [] in
+  String.concat "\n" (List.map (fun l -> let n = String.length l in
+      if n > 0 && l.[n - 1] = '\r' then String.sub l 0 (n - 1) else l) (from lines))
+
 (* the admission checks a window file meets besides the certificate (operand families, scalar scope): their
    matches must cover the surgery statements *)
 let admit (f : Qec_ast.qec_file) =
@@ -59,8 +67,12 @@ let window_text ~gadget code_text code_name ns decl sys prods a t rows =
        else (Printf.sprintf "program%s (%s[%d] LogicData):" frame code_name ns :: indent body))
     @ [ "" ])
 
-let file_for ?(gadget = false) ?(code_text = code_text) code_name (w : Surgery_generator.window) (products : (Qppm_ast.pkind * int) list list) =
-  let decl = String.concat "\n" (Qec_print.surgery_decl_lines (Qec_ast.SPart w.part) @ Qec_print.surgery_decl_lines (Qec_ast.SSystem w.system)) in
+(* [sym]: a code symmetry printed before the part; the part's and system's rows are then printed as families *)
+let file_for ?(gadget = false) ?(code_text = code_text) ?sym code_name (w : Surgery_generator.window) (products : (Qppm_ast.pkind * int) list list) =
+  let syms = Option.to_list sym in
+  let decl = String.concat "\n" (List.concat_map (fun y -> Qec_print.surgery_decl_lines (Qec_ast.SSym y)) syms
+                                 @ Qec_print.surgery_decl_lines ~syms (Qec_ast.SPart w.part)
+                                 @ Qec_print.surgery_decl_lines ~syms (Qec_ast.SSystem w.system)) in
   let target ops = String.concat " " (List.map (fun (l, i) -> Printf.sprintf "%s[LogicData[0][%d]]" (Qppm_ast.pkind_pretty l) i) ops) in
   window_text ~gadget code_text code_name 1 decl w.system.sname (String.concat " & " (List.map target products))
     w.part.pancilla (List.length products)
@@ -238,18 +250,65 @@ let () =
                | exception Failure _ -> print_string " (oracle too)")) mutants;
       print_newline ())
     bridged;
+  (* families (adoption design O6, step 3): three interleaved copies of [[4,2,2]], qubit 3 q + c; tau cycles the
+     copies (shift=3); labels 2 s + o (labels=2) *)
+  let il_text = String.concat "\n" [
+    "codes:";
+    "  Il422 [[12,6,2]]:";
+    "    stab    X[0]X[3]X[6]X[9]"; "    stab    X[1]X[4]X[7]X[10]"; "    stab    X[2]X[5]X[8]X[11]";
+    "    stab    Z[0]Z[3]Z[6]Z[9]"; "    stab    Z[1]Z[4]Z[7]Z[10]"; "    stab    Z[2]Z[5]Z[8]Z[11]";
+    "    logX[0] X[0]X[3]"; "    logX[1] X[0]X[6]"; "    logX[2] X[1]X[4]"; "    logX[3] X[1]X[7]"; "    logX[4] X[2]X[5]"; "    logX[5] X[2]X[8]";
+    "    logZ[0] Z[0]Z[6]"; "    logZ[1] Z[0]Z[3]"; "    logZ[2] Z[1]Z[7]"; "    logZ[3] Z[1]Z[4]"; "    logZ[4] Z[2]Z[8]"; "    logZ[5] Z[2]Z[5]" ] in
+  let il = match (Qec_text_input.parse (il_text ^ "\n\nprogram[LogicData: 1, c: 0, ancilla: 0] (Il422[1] LogicData):\n  skip\n")).Qec_ast.codes with
+    | [ c ] -> c | _ -> failwith "Il422" in
+  Hashtbl.replace checks_of "Il422" (List.length il.stabs);
+  let tau = { Qec_ast.yname = "tau"; ycode = "Il422"; yorder = 3; ystride = 2 } in
+  let k = il.k in
+  let sh = { Surgery_generator.perm = Array.init il.n (fun q -> Qec_ast.sym_cyc 3 q 1); order = 3
+           ; label = Array.init (2 * k) (fun j -> if j < k then Qec_ast.sym_label 2 3 j 1 else k + Qec_ast.sym_label 2 3 (j - k) 1)
+           ; sym_name = "tau"; stride = 2 } in
+  let products = [ [ (Qppm_ast.Z, 0) ]; [ (Qppm_ast.Z, 2) ]; [ (Qppm_ast.Z, 4) ] ] in
+  let b, _ = Surgery_generator.build_sym ~shift:sh ~name:"Orb" il products in
+  let w = b.window in
+  let text = file_for ~code_text:il_text ~sym:tau "Il422" w products in
+  let has sub = let n = String.length sub in
+    let rec go i = i + n <= String.length text && (String.sub text i n = sub || go (i + 1)) in go 0 in
+  if not (has "ALL s < 3 . new") then (print_endline ("FAIL families: no family row\n" ^ text); exit 1);
+  let f = Qec_text_input.parse text in
+  let back = List.find_map (function Qec_ast.SPart p -> Some p | _ -> None) f.Qec_ast.fsurgery in
+  if back <> Some w.part then (print_endline "FAIL families: the reader's expansion differs from the generated rows"; exit 1);
+  (match admit f with
+   | Ok () -> ()
+   | Error m -> Printf.printf "FAIL families: refused: %s\n%s\n" m text; exit 1);
+  let expect_refused label t = match admit (Qec_text_input.parse t) with
+    | Ok () -> Printf.printf "FAIL families: accepted %s\n" label; exit 1
+    | Error m -> Printf.printf "families: refused %s: %s\n" label m
+    | exception Qec_text_input.Error m -> Printf.printf "families: refused %s (unreadable): %s\n" label m in
+  let replace old next t = let n = String.length old in
+    let rec go i = if i + n > String.length t then failwith ("absent: " ^ old)
+      else if String.sub t i n = old then String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
+      else go (i + 1) in go 0 in
+  expect_refused "a symmetry whose label map is not the code's"
+    (replace "symmetry tau of Il422 shift=3 labels=2" "symmetry tau of Il422 shift=3 labels=1" text);
+  expect_refused "a symmetry that is not an automorphism of the code"
+    (replace "    logZ[2] Z[1]Z[7]" "    logZ[2] Z[1]Z[4]Z[7]Z[10]Z[1]Z[7]" text);
+  (* a part declared invariant whose second new check (not an orbit seed) is changed: the invariance check must
+     refuse it, since A-S2 then checks seeds only *)
+  let broken = { w.part with prows = List.mapi (fun i r -> match r with
+      | Qec_ast.PrNew (neg, site, anc) when i = 2 -> Qec_ast.PrNew (neg, site, List.filter (fun x -> x <> List.hd anc) anc)
+      | r -> r) w.part.prows } in
+  let ptext = String.concat "\n" (Qec_print.surgery_decl_lines ~syms:[ tau ] (Qec_ast.SPart broken)) in
+  let old_ptext = String.concat "\n" (Qec_print.surgery_decl_lines ~syms:[ tau ] (Qec_ast.SPart w.part)) in
+  expect_refused "an invariant part with a changed non-seed new check" (replace old_ptext ptext text);
+  Printf.printf "families: Il422 whole-orbit window printed as families, read back identical, certified; %d bytes as text\n"
+    (String.length text - String.length il_text);
   (match Surgery_generator.generate ~name:"Bad" (code "FourTwoTwo") [ [ Qppm_ast.Z, 0 ]; [ Qppm_ast.X, 0 ] ] with
    | _ -> print_endline "FAIL: an anticommuting pair was generated"; exit 1
    | exception Surgery_generator.Refused m -> Printf.printf "refused an anticommuting pair: %s\n" m);
   print_endline "surgery generator: every generated window certified";
   match Array.to_list Sys.argv with
   | [ _; "--qec"; path ] ->
-      (* the declared codes section of FILE: "codes:" and its indented rows *)
-      let lines = String.split_on_char '\n' (Formalrv_compile.Artifact_io.read_file path) in
-      let rec from = function [] -> [] | l :: r -> if String.trim l = "codes:" then l :: body r else from r
-      and body = function l :: r when String.length l > 0 && (l.[0] = ' ' || l.[0] = '\t') -> l :: body r | _ -> [] in
-      let lp_text = String.concat "\n" (List.map (fun l -> let n = String.length l in
-          if n > 0 && l.[n - 1] = '\r' then String.sub l 0 (n - 1) else l) (from lines)) in
+      let lp_text = codes_section path in
       let lp = match (Qec_text_input.parse (lp_text ^ "\n\nprogram[LogicData: 1, c: 0, ancilla: 0] (LP24[1] LogicData):\n  skip\n")).Qec_ast.codes with
         | [ c ] -> c | _ -> failwith "--qec: one declared code expected" in
       Hashtbl.replace checks_of lp.name (List.length lp.stabs);
@@ -284,7 +343,7 @@ let () =
         cases
   | [ _; "--orbit"; path ] ->
       (* Y5: LP24 in the orbit basis (phase0/Y5_orbit_basis.py --codes PATH); sigma is the lift shift *)
-      let text = Formalrv_compile.Artifact_io.read_file path in
+      let text = codes_section path in
       let lp = match (Qec_text_input.parse (text ^ "\nprogram[LogicData: 1, c: 0, ancilla: 0] (LP24[1] LogicData):\n  skip\n")).Qec_ast.codes with
         | [ c ] -> c | _ -> failwith "--orbit: one declared code expected" in
       Hashtbl.replace checks_of lp.name (List.length lp.stabs);
@@ -293,7 +352,8 @@ let () =
       let perm = Array.init lp.n (fun q -> ell * (q / ell) + (q mod ell + 1) mod ell) in
       let lbl i = if i < nfree * ell then (i + nfree) mod (nfree * ell) else i in
       let label = Array.init (2 * k) (fun j -> if j < k then lbl j else k + lbl (j - k)) in
-      let sh = { Surgery_generator.perm; order = ell; label } in
+      let sh = { Surgery_generator.perm; order = ell; label; sym_name = "sigma"; stride = nfree } in
+      let sigma = { Qec_ast.yname = "sigma"; ycode = lp.name; yorder = ell; ystride = nfree } in
       let orbit_products l os = List.concat_map (fun o -> List.init ell (fun s -> [ (l, nfree * s + o) ])) os in
       let cases = [
         "Z orbit 0 (seed weight 128)", orbit_products Qppm_ast.Z [ 0 ];
@@ -303,7 +363,7 @@ let () =
         "X orbit 0", orbit_products Qppm_ast.X [ 0 ];
         "X orbits 0-3", orbit_products Qppm_ast.X [ 0; 1; 2; 3 ] ] in
       let line_bytes row = (* bytes of one row as printed (a part holding that row alone, header excluded) *)
-        let ls = Qec_print.surgery_decl_lines (Qec_ast.SPart { pname = "P"; pcode = "LP24"; psites = 0; pancilla = 0; pcokernel = 0; prows = [ row ] }) in
+        let ls = Qec_print.surgery_decl_lines (Qec_ast.SPart { pname = "P"; pcode = "LP24"; psites = 0; pancilla = 0; pcokernel = 0; prows = [ row ]; pfamily = None }) in
         List.fold_left (fun acc l -> acc + String.length l + 1) 0 (List.tl ls) in
       (* SURGERY_ORBIT_CASES=i,j,..: run only those cases *)
       let wanted ci = match Sys.getenv_opt "SURGERY_ORBIT_CASES" with
@@ -339,13 +399,14 @@ let () =
                   | Qec_ast.PrNew _ | Qec_ast.PrDeform _ | Qec_ast.PrGives _ -> acc + (line_bytes r + 16) / ell
                   | Qec_ast.PrBy ([ li ], _) when label.(lab_index li) <> lab_index li -> acc + (line_bytes r + 16) / ell
                   | r -> acc + line_bytes r) 0 rows in
-              let wtxt = file_for ~gadget:true ~code_text:text lp.name w (List.map (fun p -> p) products) in
+              let wtxt = file_for ~gadget:true ~code_text:text ~sym:sigma lp.name w products in
+              let fam_text = String.length wtxt - String.length text in
               let verdict = match Qec_surgery_certificate.validate (Qec_text_input.parse wtxt) with
                 | Ok () -> "certified" | Error m -> "REFUSED: " ^ m | exception Qec_text_input.Error m -> "UNREADABLE: " ^ m in
               let t2 = Sys.time () in
               let maxw = Array.fold_left (fun m (_, _, l) -> max m (1 + List.length l)) 0 news in
-              Printf.printf "%s: |Q| %d, ancilla %d (logical checks %d), cokernel %d, by rows %d (%d in label orbits), max new-check weight %d; invariant under sigma: %b; part text literal %d B, as shift families about %d B; generate %.1f s, certify %.1f s: %s\n%!"
+              Printf.printf "%s: |Q| %d, ancilla %d (logical checks %d), cokernel %d, by rows %d (%d in label orbits), max new-check weight %d; invariant under sigma: %b; part text literal %d B, as shift families about %d B, printed with families %d B; generate %.1f s, certify %.1f s: %s\n%!"
                 label_txt w.part.psites w.part.pancilla (Array.length b.anc - Array.length b.anc + w.part.pancilla - List.length deforms)
-                w.part.pcokernel (List.length bys) (List.length orbit_bys) maxw !ok lit_bytes fam_bytes (t1 -. t0) (t2 -. t1) verdict)
+                w.part.pcokernel (List.length bys) (List.length orbit_bys) maxw !ok lit_bytes fam_bytes fam_text (t1 -. t0) (t2 -. t1) verdict)
         cases
   | _ -> ()

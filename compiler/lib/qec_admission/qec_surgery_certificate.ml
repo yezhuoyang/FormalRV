@@ -19,7 +19,9 @@
    the extraction's check band = the merged rows of one round, disjoint from the window's ancilla, and its
    syndrome band = rounds x rows); order surgery, extract, decode of exactly the extraction's syndrome band over
    its rounds, split (A-T4); bound
-   blocks distinct (A-T6).  Per system, at the level of logical classes: bridge rows well-formed, the bridge
+   blocks distinct (A-T6).  A-Y1: a declared code symmetry is an automorphism of the declared form (checks and
+   orbit rows, as operators); a part declared with it is checked to be invariant and A-S2 then runs on one new
+   check per orbit.  Per system, at the level of logical classes: bridge rows well-formed, the bridge
    support of every product cancels (A-S3), exactness of the whole system (A-S4: the parts' kernels with zero
    bridge parity span exactly the products' classes), `bridges=` (A-S5), and the system frame rows: right on
    every new check of every slot, commuting with the products, complete on the cross-slot commutant (A-S6). *)
@@ -64,7 +66,29 @@ type part_view = {
   by_f : Bytes.t list;                    (* the flip patterns of the part's `by` operators *)
 }
 
-let check_part (codes : Code.block list) (pt : surgery_part) : part_view =
+(* A-Y1 (adoption design O6, step 3): a declared symmetry is a code automorphism of the declared form, exactly:
+   every check maps to the check of the shifted index and every orbit row to the row of the shifted label, as
+   operators (sign included). *)
+let check_symmetry (codes : Code.block list) (y : code_symmetry) =
+  let code = match List.find_opt (fun (c : Code.block) -> c.name = y.ycode) codes with
+    | Some c -> c | None -> refuse "symmetry `%s` names undeclared code `%s`" y.yname y.ycode in
+  let n = code.n and m = y.yorder in
+  if n mod m <> 0 then refuse "symmetry `%s`: %d qubits are not whole blocks of %d" y.yname n m;
+  let st = Array.of_list code.stabs in
+  if Array.length st mod m <> 0 then refuse "symmetry `%s`: %d checks are not whole blocks of %d" y.yname (Array.length st) m;
+  let shifted (o : Code.oper) = of_oper n { o with sites = List.map (fun (q, l) -> (sym_cyc m q 1, l)) o.sites } in
+  Array.iteri (fun i o -> if not (equal (shifted o) (of_oper n st.(sym_cyc m i 1))) then
+                  refuse "symmetry `%s`: check %d is not mapped to check %d" y.yname i (sym_cyc m i 1)) st;
+  if y.ystride * m > code.k then refuse "symmetry `%s`: %d orbit labels exceed k = %d" y.yname (y.ystride * m) code.k;
+  List.iter (fun (name, rows) ->
+      let r = Array.of_list rows in
+      for i = 0 to y.ystride * m - 1 do
+        let j = sym_label y.ystride m i 1 in
+        if not (equal (shifted r.(i)) (of_oper n r.(j))) then
+          refuse "symmetry `%s`: log%s[%d] is not mapped to log%s[%d]" y.yname name i name j
+      done) [ ("X", code.log_x); ("Z", code.log_z) ]
+
+let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt : surgery_part) : part_view =
   let code = match List.find_opt (fun (c : Code.block) -> c.name = pt.pcode) codes with
     | Some c -> c | None -> refuse "part `%s` names undeclared code `%s`" pt.pname pt.pcode in
   let n = code.n and a = pt.pancilla in
@@ -99,12 +123,36 @@ let check_part (codes : Code.block list) (pt : surgery_part) : part_view =
   let base = List.map (of_oper nq) code.stabs in
   let deformed_rows = List.map (fun (i, k) -> let p = copy (List.nth base i) in add_letter p (n + k) Code.PZ; p) deforms in
   let kept = List.filteri (fun i _ -> not (deformed i)) base in
-  (* A-S2 *)
-  List.iteri (fun i r ->
-      List.iteri (fun j (s : ps) -> if not (commute r s) then refuse "part `%s`: new check %d anticommutes with kept check %d" pt.pname i j) kept;
-      List.iteri (fun j s -> if not (commute r s) then refuse "part `%s`: new check %d anticommutes with deformed check %d" pt.pname i j) deformed_rows;
-      List.iteri (fun j s -> if i < j && not (commute r s) then refuse "part `%s`: new checks %d and %d anticommute" pt.pname i j) new_rows)
-    new_rows;
+  (* A-S2. With a declared symmetry (O6, step 3) the merged rows are first checked to be invariant, positionally:
+     the new check at the shifted index is the image of the new check, and every deformed check maps to a
+     deformed check. The symmetry is a code automorphism (A-Y1), so it then maps merged rows to merged rows and
+     keeps commutation, and one new check per orbit is checked against all rows. *)
+  let reps = match pt.pfamily with
+    | None -> None
+    | Some (yn, a_cyc, _) ->
+        let y = match List.find_opt (fun y -> y.yname = yn) syms with
+          | Some y -> y | None -> refuse "part `%s`: undeclared symmetry `%s`" pt.pname yn in
+        if y.ycode <> pt.pcode then refuse "part `%s`: symmetry `%s` is of code `%s`, not `%s`" pt.pname yn y.ycode pt.pcode;
+        let m = y.yorder in
+        if a_cyc > a || a_cyc mod m <> 0 then refuse "part `%s`: cyclic=%d is not whole blocks inside the ancilla" pt.pname a_cyc;
+        let na = Array.of_list news in
+        if Array.length na mod m <> 0 then refuse "part `%s`: %d new checks are not whole blocks of %d" pt.pname (Array.length na) m;
+        let row (neg, site, anc) = PrNew (neg, site, List.sort compare anc) in
+        let ex r = expand_part_row ~m ~c:y.ystride ~a_cyc ~g_cyc:0 r 1 in
+        Array.iteri (fun i nw -> if ex (row nw) <> row na.(sym_cyc m i 1) then
+                        refuse "part `%s`: not invariant under `%s`: new check %d does not map to new check %d" pt.pname yn i (sym_cyc m i 1)) na;
+        List.iter (fun (i, k) -> if not (List.mem (sym_cyc m i 1, sym_below a_cyc m k 1) deforms) then
+                      refuse "part `%s`: not invariant under `%s`: deformed check %d has no image" pt.pname yn i) deforms;
+        Some (List.filter (fun i -> i mod m = 0) (List.init (Array.length na) (fun i -> i))) in
+  let new_arr = Array.of_list new_rows in
+  let check_new i r all_pairs =
+    List.iteri (fun j (s : ps) -> if not (commute r s) then refuse "part `%s`: new check %d anticommutes with kept check %d" pt.pname i j) kept;
+    List.iteri (fun j s -> if not (commute r s) then refuse "part `%s`: new check %d anticommutes with deformed check %d" pt.pname i j) deformed_rows;
+    Array.iteri (fun j s -> if (if all_pairs then i <> j else i < j) && not (commute r s) then
+                    refuse "part `%s`: new checks %d and %d anticommute" pt.pname i j) new_arr in
+  (match reps with
+   | None -> Array.iteri (fun i r -> check_new i r false) new_arr
+   | Some rs -> List.iter (fun i -> check_new i new_arr.(i) true) rs);
   (* A-S3 *)
   let nnew = List.length new_rows in
   let gives = List.filter_map (function
@@ -428,7 +476,9 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
 
 let validate (f : qec_file) : (unit, string) result =
   try
-    let parts = List.filter_map (function SPart p -> Some (p.pname, check_part f.codes p) | _ -> None) f.fsurgery in
+    let syms = List.filter_map (function SSym y -> Some y | _ -> None) f.fsurgery in
+    List.iter (check_symmetry f.codes) syms;
+    let parts = List.filter_map (function SPart p -> Some (p.pname, check_part ~syms f.codes p) | _ -> None) f.fsurgery in
     let systems = List.filter_map (function SSystem s -> Some (s.sname, (s, check_system parts s)) | _ -> None) f.fsurgery in
     check_statements systems parts f.body;
     List.iter (fun g -> check_statements systems parts g.gbody) f.gadgets;

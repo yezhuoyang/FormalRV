@@ -109,13 +109,44 @@ let system_row_line = function
         (String.concat "" (List.map (fun (s, l, i) -> Printf.sprintf "%s[%d.%d]" (surgery_letter l) s i) ops))
         (String.concat "" (List.map (function SbAnc (s, k) -> Printf.sprintf " %d.a[%d]" s k
                                              | SbBridge b -> Printf.sprintf " bridge[%d]" b) bits))
-let surgery_decl_lines = function
+(* Rows as families (adoption design O6, step 3): a row is printed as `ALL s < m . ROW` when the next m rows are
+   its images under the symmetry, in order, so that the reader's expansion gives back the same rows. *)
+let family_lines ~m expand line rows =
+  let a = Array.of_list rows in
+  let n = Array.length a in
+  let rec go i acc =
+    if i >= n then List.rev acc
+    else if m > 1 && i + m <= n && (let ok = ref true in
+                                    for s = 1 to m - 1 do if a.(i + s) <> expand a.(i) s then ok := false done;
+                                    !ok && a.(i + 1) <> a.(i))
+    then go (i + m) (Printf.sprintf "ALL s < %d . %s" m (line a.(i)) :: acc)
+    else go (i + 1) (line a.(i) :: acc) in
+  go 0 []
+
+let surgery_decl_lines ?(syms : code_symmetry list = []) d =
+  let sym name = List.find_opt (fun y -> y.yname = name) syms in
+  match d with
   | SPart p ->
-      Printf.sprintf "  part %s on %s sites=%d ancilla=%d cokernel=%d:" p.pname p.pcode p.psites p.pancilla p.pcokernel
-      :: List.map (fun r -> "    " ^ part_row_line r) p.prows
+      let header = Printf.sprintf "  part %s on %s sites=%d ancilla=%d cokernel=%d" p.pname p.pcode p.psites p.pancilla p.pcokernel in
+      (match p.pfamily with
+       | Some (y, a_cyc, g_cyc) ->
+           Printf.sprintf "%s symmetry=%s cyclic=%d,%d:" header y a_cyc g_cyc
+           :: List.map (fun l -> "    " ^ l)
+                (match sym y with
+                 | Some y -> family_lines ~m:y.yorder (Qec_ast.expand_part_row ~m:y.yorder ~c:y.ystride ~a_cyc ~g_cyc) part_row_line p.prows
+                 | None -> List.map part_row_line p.prows)
+       | None -> (header ^ ":") :: List.map (fun r -> "    " ^ part_row_line r) p.prows)
   | SSystem s ->
-      Printf.sprintf "  system %s measures=%d bridges=%d:" s.sname s.smeasures s.sbridges
-      :: List.map (fun r -> "    " ^ system_row_line r) s.srows
+      let header = Printf.sprintf "  system %s measures=%d bridges=%d" s.sname s.smeasures s.sbridges in
+      (match s.sfamily with
+       | Some (y, g_cyc) ->
+           Printf.sprintf "%s symmetry=%s cyclic=%d:" header y g_cyc
+           :: List.map (fun l -> "    " ^ l)
+                (match sym y with
+                 | Some y -> family_lines ~m:y.yorder (Qec_ast.expand_system_row ~m:y.yorder ~g_cyc) system_row_line s.srows
+                 | None -> List.map system_row_line s.srows)
+       | None -> (header ^ ":") :: List.map (fun r -> "    " ^ system_row_line r) s.srows)
+  | SSym y -> [ Printf.sprintf "  symmetry %s of %s shift=%d labels=%d" y.yname y.ycode y.yorder y.ystride ]
 
 let stmt_lines (fam : string) (s : stmt) : string list =
   match s with
@@ -262,7 +293,8 @@ let render (f : qec_file) : string =
         "  %s = canonical_product base=%s factors=%d requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"
         nm base factors))
     f.merged_decls;
-  List.iter (fun d -> List.iter add (surgery_decl_lines d)) f.fsurgery;
+  let syms = List.filter_map (function SSym y -> Some y | _ -> None) f.fsurgery in
+  List.iter (fun d -> List.iter add (surgery_decl_lines ~syms d)) f.fsurgery;
   let fam = match f.prog_formals with FFam (x, _, _) :: _ -> x | _ -> "LogicData" in
   List.iter
     (fun (g : gadget) ->

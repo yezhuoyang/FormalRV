@@ -110,7 +110,9 @@ type built = {
    is fixed.  With a symmetry, a window whose products are single labels closed under [label] is generated
    equivariantly: the logical-check and frame rows of a label orbit are one seed row moved by perm; the rows of
    a fixed label are averaged over the group (the order is odd), so the whole part is invariant. *)
-type shift = { perm : int array; order : int; label : int array }
+type shift = { perm : int array; order : int; label : int array; sym_name : string; stride : int }
+(* [sym_name] and [stride]: the `.qec` symmetry declaration this shift is (`symmetry NAME of CODE shift=order
+   labels=stride`), used to print the part's rows as families; [perm] and [label] must be its maps. *)
 
 (* the symmetry as it acts on one generated part: Q positions, part ancilla, base checks *)
 type part_symmetry = { pos : int array; anc_perm : int array; checks : int array }
@@ -232,7 +234,12 @@ and build_sym ?shift ~(name : string) (code : Code.block) (products : (Qppm_ast.
                     List.iteri (fun s _ -> out := (!cur, (j0, s)) :: !out; cur := permute_pos pos !cur) members
               end
             end) commutant;
+        (* canonical layout: the rows of label orbits first (block-cyclic ancilla), the fixed ones last *)
         let l = List.rev !out in
+        let count = Hashtbl.create 16 in
+        List.iter (fun (_, (j0, _)) -> Hashtbl.replace count j0 (1 + Option.value ~default:0 (Hashtbl.find_opt count j0))) l;
+        let orbit, fixed = List.partition (fun (_, (j0, _)) -> Hashtbl.find count j0 > 1) l in
+        let l = orbit @ fixed in
         (Array.of_list (List.map fst l), Array.of_list (List.map snd l)) in
   let nb = Array.length rhos in
   let a = ne + nb in
@@ -304,10 +311,24 @@ and build_sym ?shift ~(name : string) (code : Code.block) (products : (Qppm_ast.
                  | Some z -> Some (PrBy (List.map (fun j -> lab.(j)) js, ones a z))
                  | None -> refuse "no frame row for a preserved operator (internal)"))
           (null_space nl eqs) in
+  (* with a symmetry: the cyclic bounds of the layout. Ancilla: E and the label-orbit logical checks. Gives: the
+     leading run of products that the shift maps to the product m places on, in blocks of the order *)
+  let family = match sym with
+    | None -> None
+    | Some (sh, _, _, plabel) ->
+        let m = sh.order in
+        let orbit_rows = Array.fold_left (fun acc (j0, _) -> if Array.exists (fun (j, s) -> j = j0 && s > 0) rho_orbit then acc + 1 else acc) 0 rho_orbit in
+        let pl = Array.of_list plabel in
+        let rec run b = if (b + 1) * m > Array.length pl then b * m
+          else if List.for_all (fun s -> pl.(b * m + s) = (let rec it x t = if t = 0 then x else it sh.label.(x) (t - 1) in it pl.(b * m) s))
+                    (List.init m (fun s -> s)) && sh.label.(pl.(b * m)) <> pl.(b * m) then run (b + 1) else b * m in
+        Some (sh.sym_name, ne + orbit_rows, run 0) in
   let part = { pname = name; pcode = code.name; psites = nq_; pancilla = a; pcokernel = a - fs.rank
-             ; prows = (PrInit (0, a) :: news) @ deforms @ gives @ bys @ [ PrRead (0, a) ] } in
+             ; prows = (PrInit (0, a) :: news) @ deforms @ gives @ bys @ [ PrRead (0, a) ]
+             ; pfamily = family } in
   let system = { sname = name ^ "Sys"; smeasures = List.length products; sbridges = 0
-               ; srows = SrSlot (0, 1, name) :: List.mapi (fun j _ -> SrProduct (j, [ (0, j) ])) products } in
+               ; srows = SrSlot (0, 1, name) :: List.mapi (fun j _ -> SrProduct (j, [ (0, j) ])) products
+               ; sfamily = Option.map (fun (y, _, g) -> (y, g)) family } in
   (* the kernel of the whole incidence (E and the logical checks) and its solver, for bridges *)
   let kfull = null_space nq_ (erows @ Array.to_list rhos) in
   ({ window = { part; system }; nq = nq_; a; anc; kfull; qcls; f_row; lstr; halves = strings; fsolver = fs
@@ -442,4 +463,4 @@ let generate_system ~(name : string) (codes : Code.block list) (products : (int 
     @ List.mapi (fun j r -> SrProduct (j, r)) refs
     @ List.init nbr (fun bi -> SrBridge (bi, List.concat (List.init ns (fun s -> List.map (fun i -> (s, i)) bridge_pos.(bi).(s)))))
     @ sbys in
-  { parts; bsystem = { sname = name ^ "Sys"; smeasures = List.length products; sbridges = nbr; srows } }
+  { parts; bsystem = { sname = name ^ "Sys"; smeasures = List.length products; sbridges = nbr; srows; sfamily = None } }
