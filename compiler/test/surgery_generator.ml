@@ -46,6 +46,8 @@ let window_text ~gadget code_text code_name ns decl sys prods a t rows =
     Printf.sprintf "%s W = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved" sys prods
       (String.concat ", " (List.init ns (fun s -> Printf.sprintf "LogicData[%d]" s))) a t;
     Printf.sprintf "extract surgery W rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" a (a + rows) (2 * rows);
+    Printf.sprintf "decode rounds=2 syndrome[0,%d)" (2 * rows);
+    Printf.sprintf "decode rounds=2 c[0,%d)" t;
     Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a) ] in
   let indent l = List.map (fun s -> "  " ^ s) l in
   let frame = Printf.sprintf "[LogicData: %d, c: %d, ancilla: %d]" ns (t + a) (a + rows) in

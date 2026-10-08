@@ -17,7 +17,8 @@
    and, per `system` and statement: slots tile, products are well-formed (A-S1); statement products equal the
    system's under the `on` binding (A-T1); band widths (A-T3: the window's ancilla, outcome and readout bands;
    the extraction's check band = the merged rows of one round, disjoint from the window's ancilla, and its
-   syndrome band = rounds x rows); order surgery, extract, split (A-T4); bound
+   syndrome band = rounds x rows); order surgery, extract, decode of exactly the extraction's syndrome band over
+   its rounds, split (A-T4); bound
    blocks distinct (A-T6).  Per system, at the level of logical classes: bridge rows well-formed, the bridge
    support of every product cancels (A-S3), exactness of the whole system (A-S4: the parts' kernels with zero
    bridge parity span exactly the products' classes), `bridges=` (A-S5), and the system frame rows: right on
@@ -342,7 +343,7 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
 
 let check_statements (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
     (parts : (string * part_view) list) (body : prog) =
-  let open_ = Hashtbl.create 4 and geom = Hashtbl.create 4 in
+  let open_ = Hashtbl.create 4 and geom = Hashtbl.create 4 and extracted = Hashtbl.create 4 in
   let rec walk = function
     | Skip -> ()
     | Seq (a, b) -> walk a; walk b
@@ -398,11 +399,24 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
                refuse "extract surgery `%s`: the check band is not provably disjoint from the window's ancilla band" w;
              if not (same (width syn) (Mul (rounds, Lit rows))) then
                refuse "extract surgery `%s`: the syndrome band is not rounds x %d merged rows" w rows;
+             Hashtbl.replace extracted w (rounds, syn);
              Hashtbl.replace open_ w (ps, anc, `Extracted)
          | _ -> refuse "extract surgery `%s` without an open surgery of that name" w)
+    | Stmt (Decode (r, Some (CSyn, b))) ->
+        (* A-T4: the outcome parities read decoded values, so the window's syndrome band is decoded, over the
+           extraction's rounds, between the extraction and the split *)
+        let same a b = fold (Sub (a, b)) = Lit 0 && fold (Sub (b, a)) = Lit 0 in
+        Hashtbl.iter (fun w (rounds, syn) ->
+            match Hashtbl.find_opt open_ w with
+            | Some (ps, anc, `Extracted) when same b.lo syn.lo && same b.hi syn.hi ->
+                if not (same r rounds) then
+                  refuse "decode of `%s`'s syndrome over %s rounds, the extraction has %s" w (Gexpr.pp (fold r)) (Gexpr.pp (fold rounds));
+                Hashtbl.replace open_ w (ps, anc, `Decoded)
+            | _ -> ()) extracted
     | Stmt (SplitSurgery (ps, w, b)) ->
         (match Hashtbl.find_opt open_ w with
-         | Some (want, anc, `Extracted) ->
+         | Some (_, _, `Extracted) -> refuse "split of `%s` before the decode of its syndrome band" w
+         | Some (want, anc, `Decoded) ->
              if ps <> want then refuse "split of `%s` does not return its surgery's products" w;
              if fold (Sub (b.hi, b.lo)) <> Lit anc then refuse "split of `%s`: readout band width is not %d" w anc;
              Hashtbl.remove open_ w

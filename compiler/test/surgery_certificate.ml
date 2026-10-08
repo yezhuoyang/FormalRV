@@ -47,6 +47,7 @@ let text = String.concat "\n" [
   "  alloc ancilla[6,8)";
   "  TwoZ W1 = surgery Z[LogicData[0][0]] & Z[LogicData[1][0]] on LogicData[0], LogicData[1] with ancilla[6,8) -> c[3,5) commuting=proved distinct=proved";
   "  extract surgery W1 rounds=2 using ancilla[8,16) -> syndrome[10,26)";
+  "  decode rounds=2 syndrome[10,26)";
   "  Z[LogicData[0][0]] & Z[LogicData[1][0]] = split W1 -> c[5,7)";
   "" ]
 
@@ -89,6 +90,10 @@ let () =
     (replace "using ancilla[8,16) -> syndrome[10,26)" "using ancilla[6,14) -> syndrome[10,26)" text);
   expect_refused "A-T3 a syndrome band that is not rounds x rows"
     (replace "using ancilla[8,16) -> syndrome[10,26)" "using ancilla[8,16) -> syndrome[10,20)" text);
+  expect_refused "A-T4 split before the decode of the syndrome band"
+    (replace "  decode rounds=2 syndrome[10,26)\n" "" text);
+  expect_refused "A-T4 a decode of the syndrome band over other rounds"
+    (replace "  decode rounds=2 syndrome[10,26)" "  decode rounds=3 syndrome[10,26)" text);
   expect_refused "A-T3 a wrong outcome band" (replace "-> c[3,5) commuting" "-> c[3,6) commuting" text);
   expect_refused "A-T4 split before extraction" (replace "  extract surgery W1 rounds=2 using ancilla[8,16) -> syndrome[10,26)\n" "" text);
   expect_refused "A-S5 bridges= without its bridge rows"
