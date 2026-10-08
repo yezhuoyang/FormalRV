@@ -192,3 +192,15 @@ See `out/RESULTS_G.txt`.
   - suite 1,294 passed;
   - GE2021 full listing and the Gidney2025 cold listing (fan7): validated, every figure identical.
 - **Still open:** defect A (a read covered by its own frame's write is never compared with other trips or other statements). A fix (A + A2) is gating.
+
+## Addendum 2026-10-08: fix A3 (covered record reads) and bounded `case` installed
+
+- **Fix A3 (defect A, and R3).** A record read that its own frame's write covers now leaves the frame as a port, so other trips of an enclosing loop and other statements of an enclosing frame are compared with it (`check_records`). A loop's reads covered by the previous trip's write leave for every trip (`repeat_reads`, A2). Covered reads leave as ONE coarse port per (register, address shape): the hull of the cells and the window [first read, last read]. A coarser port only widens the comparisons, so it stays sound.
+  - Independent attack (formalrv-92): ACCEPT, 0 wrong admissions in 6,000 runs (installed VM before: 374).
+  - Known over-refusals: interleaved strided bands, reuse of a band by a later phase, ring buffers, and a cell inside the hull rewritten by an enclosing statement.
+- **Bounded `case` (owner decision 2026-10-08).** A `case` whose selector reads a table known only by its bounds has no exact value. Every arm whose label lies in the selector's interval is charged as an alternative; with one reachable arm, that arm is walked as taken, like a guard. This is a sound over-approximation, and it admits the guarded `fuse-fanout` blocks.
+- **Gate.**
+  - Corpus 591 × 4: identical except one hand-written negative control now refused (`IdleMaintenance/controls/shared_records`, which is meant to be refused).
+  - Suite: 1,294 passed.
+  - Gidney2025 cold fan7: validated, identical. fan8 (guarded) validated at 2M qubits.
+  - Installed by owner decision BEFORE the full GE2021 run finished. That run continues as a post-check. On the installed VM it took 5,304 CPU s; under A3 it had passed 24,000 CPU s without ending, so A3's cost on GE2021 is at least 4.5×. Open performance item.

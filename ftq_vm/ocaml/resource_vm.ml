@@ -1760,13 +1760,26 @@ let rec_windows items =
      and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
      let s=fst (List.hd ps) in
      ({s with base={s.base with c=lo};count=Z.sub hi lo},(f,l))::acc))groups []
+(* Fix A3: one port per (register, shape): the hull of the pieces and the widest window. *)
+let rec_windows_coarse items =
+ let w=window_sites items in
+ let groups=Hashtbl.create 8 in
+ List.iter(fun ((s:site),f,l)->let key=s.reg,s.base.terms in
+   Hashtbl.replace groups key ((s,(f,l))::Option.value ~default:[] (Hashtbl.find_opt groups key)))w;
+ Hashtbl.fold(fun _ ps acc->
+   let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
+   and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))Z.zero ps
+   and f=List.fold_left(fun a (_,(f,_))->Z.min a f)(fst (snd (List.hd ps))) ps
+   and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
+   let s=fst (List.hd ps) in
+   ({s with base={s.base with c=lo};count=Z.sub hi lo},(f,l))::acc)groups []
 let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event list) ports =
  let writes=index_create () and decodes=index_create () in
  List.iter(fun e->match e.rkind with
    | 2->index_add writes e.rsite ((e.rtime,e.rissue),e.rowner)
    | 3->index_add decodes e.rsite ((e.rtime,e.rissue),e.rowner)
    | _->())events;
- let ext_reads=ref [] and ext_raw=ref [] in
+ let ext_reads=ref [] and ext_raw=ref [] and cov_reads=ref [] and cov_raw=ref [] in
  List.iter(fun e->time_probe "check_records"; if e.rkind<=1 then (
    let line=e.rline in
    (* A cell may be written again: a write or decode issued after the read
@@ -1785,13 +1798,21 @@ let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event lis
        && not (defer_overlap e.rsite x.isite) then
      fail line "RECORD_UNDECODED" (Printf.sprintf "a record bit is read at %s ns; its decode completes at %s ns"
        (Z.to_string e.rtime) (Z.to_string t)))(others decodes);
-   (* Bits no other action of this frame writes are the caller's or another trip's. *)
+   (* Fix A: every read leaves the frame as a port, also one that a write of this frame covers.
+      Another trip of an enclosing loop, or another statement of an enclosing frame, may produce
+      the same bits between this frame's own write and the read (review of fix R, defects A and
+      R3); only the enclosing checks see those producers. A covered read is compared like any
+      other: a producer of theirs issued by the read's last time must be complete by its first. *)
+   (* Fix A3 (cost): a covered read leaves as one coarse port per address shape: the hull of
+      its sites and the window from its first to its last read. A coarser port only widens the
+      comparisons, so it stays sound; it keeps the number of ports small. *)
    let same=List.filter(fun x->x.isite.base.terms=e.rsite.base.terms && x.isite.reg=e.rsite.reg)ws in
-   let covered=merge_sites line (List.map(fun x->x.isite)same) in
-   if not(List.exists(fun c->contains_site line bounds c e.rsite)covered) then (
-     if e.rkind=0 then ext_reads:=(e.rsite,e.rtime,e.rlast)::!ext_reads else ext_raw:=(e.rsite,e.rtime,e.rlast)::!ext_raw)))events;
+   let covered=List.exists(fun c->contains_site line bounds c e.rsite)(merge_sites line (List.map(fun x->x.isite)same)) in
+   let item=(e.rsite,e.rtime,e.rlast) in
+   if covered then (if e.rkind=0 then cov_reads:=item:: !cov_reads else cov_raw:=item:: !cov_raw)
+   else if e.rkind=0 then ext_reads:=item::!ext_reads else ext_raw:=item::!ext_raw))events;
  let of_kind k=List.filter_map(fun e->if e.rkind=k then Some (e.rsite,e.rtime) else None)events in
- {ports with rreads=rec_windows !ext_reads;rraw=rec_windows !ext_raw;
+ {ports with rreads=rec_windows !ext_reads @ rec_windows_coarse !cov_reads;rraw=rec_windows !ext_raw @ rec_windows_coarse !cov_raw;
    rwrites=rec_pieces true (of_kind 2);rdecodes=rec_pieces true (of_kind 3)}
 (* Trips k and k+j (1 <= j < overlap): trip k+j reads only after trip k's
    writes (and, for a value read, decodes) of the same bits complete. *)
@@ -1901,8 +1922,10 @@ let repeat_reads line bounds symbol first count origin span reads writes =
    let rec first_covered = function
      | []->None
      | j::rest->if covered j then Some j else first_covered rest in
-   let external_trips=match first_covered (List.filteri (fun i _->i<16) candidates) with
-     | Some j->min j count | None->count in
+   (* Review of fix A: a read covered by an earlier trip's write leaves the loop for every trip,
+      as fix A makes a read covered inside one frame leave it: an enclosing producer may rewrite
+      the bits between that trip's write and this trip's read. *)
+   let external_trips=ignore first_covered; count in
    (* Fix R: the reads run from the first trip's first to the last trip's last. *)
    (range r first (first+external_trips),(Z.sub tr origin,Z.add (Z.sub trl origin) span)))reads
 let repeat_ports ?span line bounds symbol first count period width origin stop ports =
@@ -3769,9 +3792,19 @@ let interpret source =
       | Some v -> (match List.assoc_opt v arms with Some arm -> walk_nodes env bounds arm.children | None -> ())
       | None ->
         (* Exclusive alternatives: one arm runs per point of the region. *)
-        let sel=seval line env bounds (expression line sel_text) in
+        (* Bounded case (owner decision 2026-10-08): a selector that reads a table known only by
+           its bounds has no exact value; every arm whose label lies in the selector's interval is
+           charged, as alternatives (a sound over-approximation). *)
+        table_blocked:=None;
+        let sel_opt=try Some (seval line env bounds (expression line sel_text))
+          with Error("NONUNIFORM_LOOP",_,_) when (match !table_blocked with Some (_,true) -> true | _ -> false) -> None in
+        let arms=match sel_opt with
+          | None ->
+            (match (try Some (range_eval_z line env bounds (expression line sel_text)) with Error _ -> None) with
+             | Some (lo,hi) -> List.filter (fun (l,_) -> Z.leq lo l && Z.leq l hi) arms
+             | None -> arms)
+          | Some sel ->
         (* Only arms whose label the selector takes somewhere in the region are charged. *)
-        let arms=
           let taken=ref [] in
           match (try for_all_points line bounds [sel] (fun point ->
                    let x=Symsum.eval (fun v -> List.assoc v point) sel in
@@ -3779,6 +3812,13 @@ let interpret source =
                  with Symsum.Unsupported _ | Not_found -> None) with
           | Some true -> List.filter (fun (l,_) -> List.exists (Q.equal (Q.of_bigint l)) !taken) arms
           | _ -> arms in
+        (match sel_opt, arms with
+         | None, [(_,(arm:node))] ->
+           (* Bounded case with one reachable arm: the arm is walked as taken, like a guard. The
+              alternative runs nothing, which adds no use, so this is the sound upper bound and keeps
+              the arm's exact timing. *)
+           walk_nodes env bounds arm.children
+         | _ ->
         if arms<>[] then begin
         let arms=List.map (fun (label,(arm:node)) -> label, (frame_base_in:=current_base (); walk stack env bounds arm.children)) arms in
         List.iter (fun (_,s) -> if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
@@ -3787,9 +3827,9 @@ let interpret source =
         let start=List.fold_left (fun a s -> Z.min a s.start) (List.hd ss).start ss
         and finish=List.fold_left (fun a s -> Z.max a s.finish) (List.hd ss).finish ss in
         let zmax f=List.fold_left (fun a s -> Z.max a (f s)) Z.zero ss in
-        let merge f=List.concat_map f ss in
         (* Review fix B: the arms' port times are on the frame clock; [absorb] adds [start]. *)
         let rel x=Z.sub x start in
+        let merge f=List.concat_map f ss in
         let ports={borrowed=merge_sites line (merge (fun s->s.ports.borrowed));returned=[];consumed=[];
           private_names=merge_sites line (merge (fun s->s.ports.private_names));
           windows=merge (fun s->List.map (fun (x,f,l)->(x,rel f,rel l)) s.ports.windows);unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
@@ -3807,9 +3847,9 @@ let interpret source =
           envelope=envelope_max (List.map (fun s->s.envelope) ss);
           (* absorbed at [start]: the arms' windows relative to it *)
           busy=busy_rel start (busy_hull (List.map (fun s->s.busy) ss))} in
-        only_case:=Some (sel, spans);
+        only_case:=(match sel_opt with Some sel -> Some (sel, spans) | None -> None);
         absorb line start (Z.sub finish start) combined
-        end)
+        end))
     else if starts "when " text && ends ":" text then (
       structured:=true;
       let guard_sites=sites line ~records:true (sub text 5 (String.length text-1)) in
