@@ -37,7 +37,7 @@ let text = String.concat "\n" [
   "    product[0] 0.gives[0]";
   "    product[1] 1.gives[0]";
   "";
-  "program[LogicData: 2, c: 7, ancilla: 8] (FourTwoTwo[2] LogicData):";
+  "program[LogicData: 2, c: 7, ancilla: 16] (FourTwoTwo[2] LogicData):";
   "  alloc ancilla[0,1)";
   "  BothZ1 W0 = surgery Z[LogicData[0][0]] & Z[LogicData[0][1]] on LogicData[0] with ancilla[0,1) -> c[0,2) commuting=proved distinct=proved";
   "  extract surgery W0 rounds=2 using ancilla[1,6) -> syndrome[0,10)";
@@ -46,7 +46,7 @@ let text = String.concat "\n" [
   "  Z[LogicData[0][0]] & Z[LogicData[0][1]] = split W0 -> c[2,3)";
   "  alloc ancilla[6,8)";
   "  TwoZ W1 = surgery Z[LogicData[0][0]] & Z[LogicData[1][0]] on LogicData[0], LogicData[1] with ancilla[6,8) -> c[3,5) commuting=proved distinct=proved";
-  "  extract surgery W1 rounds=2 using ancilla[1,6) -> syndrome[10,20)";
+  "  extract surgery W1 rounds=2 using ancilla[8,16) -> syndrome[10,26)";
   "  Z[LogicData[0][0]] & Z[LogicData[1][0]] = split W1 -> c[5,7)";
   "" ]
 
@@ -83,8 +83,14 @@ let () =
   expect_refused "A-S6 a missing frame row" (replace "    by X[1] a[0]\n" "" text);
   expect_refused "A-T6 two slots bound to one block" (replace "on LogicData[0], LogicData[1]" "on LogicData[0], LogicData[0]" text);
   expect_refused "A-T1 statement products not the system's" (replace "TwoZ W1 = surgery Z[LogicData[0][0]] & Z[LogicData[1][0]]" "TwoZ W1 = surgery Z[LogicData[0][1]] & Z[LogicData[1][0]]" text);
+  expect_refused "A-T3 an extraction check band narrower than the merged rows"
+    (replace "using ancilla[8,16) -> syndrome[10,26)" "using ancilla[8,13) -> syndrome[10,20)" text);
+  expect_refused "A-T3 an extraction check band overlapping the window's ancilla"
+    (replace "using ancilla[8,16) -> syndrome[10,26)" "using ancilla[6,14) -> syndrome[10,26)" text);
+  expect_refused "A-T3 a syndrome band that is not rounds x rows"
+    (replace "using ancilla[8,16) -> syndrome[10,26)" "using ancilla[8,16) -> syndrome[10,20)" text);
   expect_refused "A-T3 a wrong outcome band" (replace "-> c[3,5) commuting" "-> c[3,6) commuting" text);
-  expect_refused "A-T4 split before extraction" (replace "  extract surgery W1 rounds=2 using ancilla[1,6) -> syndrome[10,20)\n" "" text);
+  expect_refused "A-T4 split before extraction" (replace "  extract surgery W1 rounds=2 using ancilla[8,16) -> syndrome[10,26)\n" "" text);
   expect_refused "A-S5 bridges= without its bridge rows"
     (replace "  system TwoZ measures=2 bridges=0:" "  system TwoZ measures=2 bridges=1:" text);
   expect_refused "A-S4 system: a product across slots with no bridge measures each half"

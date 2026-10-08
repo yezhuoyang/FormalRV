@@ -104,7 +104,21 @@ type built = {
   ksolver : solver;                          (* rho . u = value(u) over the kernel basis *)
 }
 
-let build ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * int) list list) : built =
+(* A declared symmetry of the code (phase 0b, Y5): a permutation [perm] of the data qubits, of order [order], that
+   maps checks to checks, and the permutation [label] it induces on the 2k labels (X rows, then Z rows): the row
+   of label (label j) is perm applied to the row of label j, as an operator, or label j = j for a row whose class
+   is fixed.  With a symmetry, a window whose products are single labels closed under [label] is generated
+   equivariantly: the logical-check and frame rows of a label orbit are one seed row moved by perm; the rows of
+   a fixed label are averaged over the group (the order is odd), so the whole part is invariant. *)
+type shift = { perm : int array; order : int; label : int array }
+
+(* the symmetry as it acts on one generated part: Q positions, part ancilla, base checks *)
+type part_symmetry = { pos : int array; anc_perm : int array; checks : int array }
+
+let rec build ?shift ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * int) list list) : built =
+  let b, _ = build_sym ?shift ~name code products in b
+
+and build_sym ?shift ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * int) list list) : built * part_symmetry option =
   let n = code.n in
   let strings = List.map (product_of_rows n code) products in
   List.iteri (fun i p -> List.iteri (fun j q -> if i < j && not (commute p q) then
@@ -145,20 +159,72 @@ let build ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * int
   let qcls = Array.init nq_ (fun _ -> bv nl) in
   Array.iteri (fun j f -> List.iter (fun i -> flip qcls.(i) j) (ones nq_ f)) f_row;
   let cls_of_positions l = let c = bv nl in List.iter (fun i -> xor_into c qcls.(i)) l; c in
-  let span_s, _ = rref nl (List.map (fun p ->
-      cls_of_positions (List.filter_map (fun q -> if letter_at p q <> None then Some qpos.(q) else None) (Array.to_list qs))) strings) in
-  let residual v = let v = Bytes.copy v in List.iter (fun (r, _, c) -> if get v c then xor_into v r) span_s; v in
-  let res = List.map (fun u -> residual (cls_of_positions (ones nq_ u))) kernel in
-  let rb, _ = rref nl res in
-  let nb = List.length rb in
-  (* coordinates of each kernel vector's residual in the residual basis *)
-  let coord v = let v = Bytes.copy v and c = bv nb in
-    List.iteri (fun i (r, _, col) -> if get v col then (xor_into v r; flip c i)) rb; c in
-  let coords = Array.of_list (List.map coord res) in
+  (* the symmetry, when one is given: positions, checks and labels it permutes; refused unless the window is
+     invariant and its products are single labels *)
+  let sym = match shift with
+    | None -> None
+    | Some sh ->
+        let pos = Array.map (fun q -> let q' = sh.perm.(q) in
+                              if qpos.(q') < 0 || letter.(q') <> letter.(q) then refuse "the window is not invariant under the shift (data qubit %d)" q;
+                              qpos.(q')) qs in
+        let key (o : Code.oper) = List.sort compare (List.map (fun (q, l) -> (q, l)) o.sites) in
+        let idx = Hashtbl.create 4096 in
+        List.iteri (fun i o -> Hashtbl.replace idx (key o) i) code.stabs;
+        let checks = Array.of_list (List.mapi (fun i (o : Code.oper) ->
+            match Hashtbl.find_opt idx (List.sort compare (List.map (fun (q, l) -> (sh.perm.(q), l)) o.sites)) with
+            | Some j -> j | None -> refuse "the shift does not map check %d to a check" i) code.stabs) in
+        let plabel = List.map (function
+            | [ (Qppm_ast.X, i) ] -> i | [ (Qppm_ast.Z, i) ] -> k + i
+            | _ -> refuse "with a shift, every product must be one declared row") products in
+        List.iter (fun j -> if not (List.mem sh.label.(j) plabel) then refuse "the products are not closed under the shift (label %d)" j) plabel;
+        Some (sh, pos, checks, plabel) in
+  let permute_pos (pos : int array) v = let w = bv nq_ in List.iter (fun i -> flip w pos.(i)) (ones nq_ v); w in
   let ks = solver nq_ kernel in
-  let rhos = Array.init nb (fun i ->
-      match ks.solve (List.filter (fun t -> get coords.(t) i) (List.init (Array.length coords) (fun t -> t))) with
-      | Some x -> x | None -> refuse "no logical-check row for class %d (internal)" i) in
+  let kcls = Array.of_list (List.map (fun u -> cls_of_positions (ones nq_ u)) kernel) in
+  (* logical-check rows, and (with a symmetry) the label orbit each one belongs to *)
+  let rhos, rho_orbit = match sym with
+    | None ->
+        let span_s, _ = rref nl (List.map (fun p ->
+            cls_of_positions (List.filter_map (fun q -> if letter_at p q <> None then Some qpos.(q) else None) (Array.to_list qs))) strings) in
+        let residual v = let v = Bytes.copy v in List.iter (fun (r, _, c) -> if get v c then xor_into v r) span_s; v in
+        let res = Array.to_list (Array.map residual kcls) in
+        let rb, _ = rref nl res in
+        let nb = List.length rb in
+        (* coordinates of each kernel vector's residual in the residual basis *)
+        let coord v = let v = Bytes.copy v and c = bv nb in
+          List.iteri (fun i (r, _, col) -> if get v col then (xor_into v r; flip c i)) rb; c in
+        let coords = Array.of_list (List.map coord res) in
+        (Array.init nb (fun i ->
+             match ks.solve (List.filter (fun t -> get coords.(t) i) (List.init (Array.length coords) (fun t -> t))) with
+             | Some x -> x | None -> refuse "no logical-check row for class %d (internal)" i), [||])
+    | Some (sh, pos, _, _) ->
+        (* one functional per label of the commutant: [L(u) anticommutes with that row]; together they vanish
+           exactly on the products' span when the products are single rows *)
+        let commutant = List.filter (fun j -> List.for_all (commute lstr.(j)) strings) (List.init nl (fun j -> j)) in
+        let seen = Array.make nl false and out = ref [] in
+        List.iter (fun j0 ->
+            if not seen.(j0) then begin
+              let rec orbit j acc = if seen.(j) then List.rev acc else (seen.(j) <- true; orbit sh.label.(j) (j :: acc)) in
+              let members = orbit j0 [] in
+              if List.length members <> 1 && List.length members <> sh.order then
+                refuse "label %d has an orbit of %d under the shift (1 or %d supported)" j0 (List.length members) sh.order;
+              let rhs = List.filter (fun t -> get kcls.(t) j0) (List.init (Array.length kcls) (fun t -> t)) in
+              if rhs <> [] then begin
+                let seed = match ks.solve rhs with Some x -> x | None -> refuse "no logical-check row for label %d (internal)" j0 in
+                match members with
+                | [ _ ] ->
+                    (* a fixed label: the group average is an invariant solution (the order is odd) *)
+                    let acc = bv nq_ and cur = ref seed in
+                    for _ = 1 to sh.order do xor_into acc !cur; cur := permute_pos pos !cur done;
+                    out := (acc, (j0, 0)) :: !out
+                | _ ->
+                    let cur = ref seed in
+                    List.iteri (fun s _ -> out := (!cur, (j0, s)) :: !out; cur := permute_pos pos !cur) members
+              end
+            end) commutant;
+        let l = List.rev !out in
+        (Array.of_list (List.map fst l), Array.of_list (List.map snd l)) in
+  let nb = Array.length rhos in
   let a = ne + nb in
   (* rows: the ancilla qubits of each Q position *)
   let anc = Array.make nq_ [] in
@@ -176,32 +242,66 @@ let build ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * int
       PrGives (j, neg, ops, List.map (fun q -> qpos.(q)) u, [])) (List.combine products strings) in
   (* frame rows: z . d(q) = f(q) on Q, one elimination of the incidence for all rows *)
   let fs = solver a (Array.to_list (Array.map (fun l -> bits_of a l) anc)) in
-  (* frame rows on the commutant C of the products, in labels over the 2k declared rows: one row for each
-     independent f_v, v in a basis of C; products of rows count (revision 3, E1) *)
-  let eqs = List.map (fun p -> bits_of nl (List.filter (fun j -> not (commute lstr.(j) p)) (List.init nl (fun j -> j)))) strings in
-  let basis = ref [] in
-  let reduce v = List.iter (fun (w, c) -> if get v c then xor_into v w) !basis; v in
-  let bys = List.filter_map (fun u ->
-      let js = ones nl u in
-      let fv = bv nq_ in List.iter (fun j -> xor_into fv f_row.(j)) js;
-      let flipped = ones nq_ fv in
-      let red = reduce fv in
-      match ones nq_ red with
-      | [] -> None
-      | c :: _ ->
-          basis := !basis @ [ (red, c) ];
-          (match fs.solve flipped with
-           | Some z -> Some (PrBy (List.map (fun j -> lab.(j)) js, ones a z))
-           | None -> refuse "no frame row for a preserved operator (internal)"))
-      (null_space nl eqs) in
+  (* the symmetry on the part ancilla: E by the check permutation, a logical check of a label orbit to the next *)
+  let part_sym = match sym with
+    | None -> None
+    | Some (_, pos, checks, _) ->
+        let anc_perm = Array.make a 0 in
+        List.iteri (fun ai s -> match Hashtbl.find_opt eidx checks.(s) with
+            | Some ai' -> anc_perm.(ai) <- ai'
+            | None -> refuse "the window is not invariant under the shift (check %d leaves E)" s) e;
+        let where = Hashtbl.create nb in
+        Array.iteri (fun r key -> Hashtbl.replace where key (ne + r)) rho_orbit;
+        Array.iteri (fun r (j0, s) ->
+            anc_perm.(ne + r) <- (match Hashtbl.find_opt where (j0, s + 1) with
+                | Some r' -> r' | None -> (match Hashtbl.find_opt where (j0, 0) with Some r' -> r' | None -> ne + r))) rho_orbit;
+        Some { pos; anc_perm; checks } in
+  let bys = match sym, part_sym with
+    | Some (sh, _, _, _), Some ps ->
+        (* one row per flipped label of the commutant: a seed per label orbit, moved by the symmetry *)
+        let commutant = List.filter (fun j -> List.for_all (commute lstr.(j)) strings) (List.init nl (fun j -> j)) in
+        let seen = Array.make nl false and out = ref [] in
+        let move z = let w = bv a in List.iter (fun i -> flip w ps.anc_perm.(i)) (ones a z); w in
+        List.iter (fun j0 ->
+            if not seen.(j0) then begin
+              let rec orbit j acc = if seen.(j) then List.rev acc else (seen.(j) <- true; orbit sh.label.(j) (j :: acc)) in
+              let members = orbit j0 [] in
+              let solve j = match fs.solve (ones nq_ f_row.(j)) with
+                | Some z -> z | None -> refuse "no frame row for label %d (internal)" j in
+              if ones nq_ f_row.(j0) <> [] then
+                match members with
+                | [ j ] -> out := PrBy ([ lab.(j) ], ones a (solve j)) :: !out
+                | _ -> let cur = ref (solve j0) in
+                    List.iter (fun j -> out := PrBy ([ lab.(j) ], ones a !cur) :: !out; cur := move !cur) members
+            end) commutant;
+        List.rev !out
+    | _ ->
+        (* frame rows on the commutant C of the products, in labels over the 2k declared rows: one row for each
+           independent f_v, v in a basis of C; products of rows count (revision 3, E1) *)
+        let eqs = List.map (fun p -> bits_of nl (List.filter (fun j -> not (commute lstr.(j) p)) (List.init nl (fun j -> j)))) strings in
+        let basis = ref [] in
+        let reduce v = List.iter (fun (w, c) -> if get v c then xor_into v w) !basis; v in
+        List.filter_map (fun u ->
+            let js = ones nl u in
+            let fv = bv nq_ in List.iter (fun j -> xor_into fv f_row.(j)) js;
+            let flipped = ones nq_ fv in
+            let red = reduce fv in
+            match ones nq_ red with
+            | [] -> None
+            | c :: _ ->
+                basis := !basis @ [ (red, c) ];
+                (match fs.solve flipped with
+                 | Some z -> Some (PrBy (List.map (fun j -> lab.(j)) js, ones a z))
+                 | None -> refuse "no frame row for a preserved operator (internal)"))
+          (null_space nl eqs) in
   let part = { pname = name; pcode = code.name; psites = nq_; pancilla = a; pcokernel = a - fs.rank
              ; prows = (PrInit (0, a) :: news) @ deforms @ gives @ bys @ [ PrRead (0, a) ] } in
   let system = { sname = name ^ "Sys"; smeasures = List.length products; sbridges = 0
                ; srows = SrSlot (0, 1, name) :: List.mapi (fun j _ -> SrProduct (j, [ (0, j) ])) products } in
   (* the kernel of the whole incidence (E and the logical checks) and its solver, for bridges *)
   let kfull = null_space nq_ (erows @ Array.to_list rhos) in
-  { window = { part; system }; nq = nq_; a; anc; kfull; qcls; f_row; lstr; halves = strings; fsolver = fs
-  ; ksolver = solver nq_ kfull }
+  ({ window = { part; system }; nq = nq_; a; anc; kfull; qcls; f_row; lstr; halves = strings; fsolver = fs
+   ; ksolver = solver nq_ kfull }, part_sym)
 
 let generate ~name code products = (build ~name code products).window
 

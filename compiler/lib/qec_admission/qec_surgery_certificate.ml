@@ -15,7 +15,9 @@
            `by` rows are complete: for every operator v in the label span of the declared rows that commutes with
            the products (products of rows included), f_v lies in the span of the `by` rows' f.
    and, per `system` and statement: slots tile, products are well-formed (A-S1); statement products equal the
-   system's under the `on` binding (A-T1); band widths (A-T3); order surgery, extract, split (A-T4); bound
+   system's under the `on` binding (A-T1); band widths (A-T3: the window's ancilla, outcome and readout bands;
+   the extraction's check band = the merged rows of one round, disjoint from the window's ancilla, and its
+   syndrome band = rounds x rows); order surgery, extract, split (A-T4); bound
    blocks distinct (A-T6).  Per system, at the level of logical classes: bridge rows well-formed, the bridge
    support of every product cancels (A-S3), exactness of the whole system (A-S4: the parts' kernels with zero
    bridge parity span exactly the products' classes), `bridges=` (A-S5), and the system frame rows: right on
@@ -340,7 +342,7 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
 
 let check_statements (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
     (parts : (string * part_view) list) (body : prog) =
-  let open_ = Hashtbl.create 4 in
+  let open_ = Hashtbl.create 4 and geom = Hashtbl.create 4 in
   let rec walk = function
     | Skip -> ()
     | Seq (a, b) -> walk a; walk b
@@ -375,10 +377,28 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
         let width (b : band) = fold (Sub (b.hi, b.lo)) in
         if width x.sanc <> Lit anc then refuse "surgery `%s`: ancilla band width is not the system's %d qubits" x.wname anc;
         if width x.sout <> Lit sys.smeasures then refuse "surgery `%s`: outcome band width is not %d" x.wname sys.smeasures;
+        (* the merged rows of one round: every slot's base checks (kept or deformed) and new checks; the
+           bridged new checks are rows like the others *)
+        let rows = List.fold_left (fun acc (_, p) -> let v = List.assoc p parts in
+                                    acc + List.length v.code.stabs + Array.length v.newsv) 0 slots in
+        Hashtbl.replace geom x.wname (x.sanc, rows);
         Hashtbl.replace open_ x.wname (x.products, anc, `Open)
-    | Stmt (ExtractSurgery (w, _, _, _)) ->
+    | Stmt (ExtractSurgery (w, rounds, using, syn)) ->
         (match Hashtbl.find_opt open_ w with
-         | Some (ps, anc, `Open) -> Hashtbl.replace open_ w (ps, anc, `Extracted)
+         | Some (ps, anc, `Open) ->
+             (* A-T3, extraction: one check qubit per merged row, disjoint from the window's ancilla band, and
+                one syndrome bit per merged row per round *)
+             let sanc, rows = Hashtbl.find geom w in
+             let width (b : band) = fold (Sub (b.hi, b.lo)) in
+             let same a b = fold (Sub (a, b)) = Lit 0 && fold (Sub (b, a)) = Lit 0 in
+             let le a b = fold (Sub (a, b)) = Lit 0 in
+             if width using <> Lit rows then
+               refuse "extract surgery `%s`: the check band is %s qubits, the window has %d merged rows" w (Gexpr.pp (width using)) rows;
+             if not (le using.hi sanc.lo || le sanc.hi using.lo) then
+               refuse "extract surgery `%s`: the check band is not provably disjoint from the window's ancilla band" w;
+             if not (same (width syn) (Mul (rounds, Lit rows))) then
+               refuse "extract surgery `%s`: the syndrome band is not rounds x %d merged rows" w rows;
+             Hashtbl.replace open_ w (ps, anc, `Extracted)
          | _ -> refuse "extract surgery `%s` without an open surgery of that name" w)
     | Stmt (SplitSurgery (ps, w, b)) ->
         (match Hashtbl.find_opt open_ w with
