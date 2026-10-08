@@ -29,6 +29,15 @@ let checks_of = Hashtbl.create 4
 let rows_of_part (p : Qec_ast.surgery_part) =
   Hashtbl.find checks_of p.pcode + List.length (List.filter (function Qec_ast.PrNew _ -> true | _ -> false) p.prows)
 
+(* the admission checks a window file meets besides the certificate (operand families, scalar scope): their
+   matches must cover the surgery statements *)
+let admit (f : Qec_ast.qec_file) =
+  match Qec_operand_families.validate f with
+  | Error m -> Error ("operand families: " ^ m)
+  | Ok () -> (match Qec_scalar_scope.validate f with
+      | Error m -> Error ("scalar scope: " ^ m)
+      | Ok () -> Qec_surgery_certificate.validate f)
+
 (* A window as a program: either the statements in the program body, or (~gadget:true) one gadget holding them
    and a program that calls it, so that the staged compiler sees a call (form asked for by its owner). *)
 let window_text ~gadget code_text code_name ns decl sys prods a t rows =
@@ -70,7 +79,7 @@ let () =
   List.iteri (fun i (cn, products) ->
       let w = Surgery_generator.generate ~name:(Printf.sprintf "Gen%d" i) (code cn) products in
       let text = file_for cn w products in
-      (match Qec_surgery_certificate.validate (Qec_text_input.parse (file_for ~gadget:true cn w products)) with
+      (match admit (Qec_text_input.parse (file_for ~gadget:true cn w products)) with
        | Ok () -> ()
        | Error m -> Printf.printf "FAIL case %d: gadget form refused: %s" i m; exit 1
        | exception Qec_text_input.Error m -> Printf.printf "FAIL case %d: gadget form unreadable: %s" i m; exit 1);
@@ -104,7 +113,7 @@ let () =
     window_text ~gadget code_text cn ns decl w.bsystem.sname (String.concat " & " (List.map target products)) a (List.length products)
       (List.fold_left (fun acc p -> acc + rows_of_part p) 0 w.parts) in
   let verdict_of text =
-    match Qec_surgery_certificate.validate (Qec_text_input.parse text) with
+    match admit (Qec_text_input.parse text) with
     | exception Qec_text_input.Error m -> `Unreadable m
     | Ok () -> `Ok
     | Error m -> `Refused m in
