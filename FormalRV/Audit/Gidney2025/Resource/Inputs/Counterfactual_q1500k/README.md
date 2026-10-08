@@ -1,5 +1,8 @@
 # Gidney2025 · 1.5M-qubit replay (2026-10-07, provisional)
 
+> **Superseded (2026-10-08)** by [`../Counterfactual_q2M/`](../Counterfactual_q2M/README.md): the same program from the now installed and proved
+> `fuse-fanout` pass, with the guard. Kept for the history of the figures; its `.qec` came from the pass before the proof.
+
 [Resource guide](../../README.md) · [Paper machine](../Paper/README.md) · [Earlier experiment](../Counterfactual_q3M_cdb/README.md)
 
 The cold, fused Gidney2025 program on the paper's machine with one change: `qubits` 1,500,000 instead of

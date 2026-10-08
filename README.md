@@ -479,7 +479,7 @@ compiled schedule is not a lower bound on what the authors could achieve.
 | Paper | Published target | State of the repository evidence, 2026-10-07 |
 |---|---|---|
 | [Gidney–Ekerå 2021](FormalRV/Audit/GidneyEkera2021/README.md) | About 20 million qubits, 8 hours ([paper](https://arxiv.org/abs/1905.09749)) | Saved 16.30-day run is provisional after VM soundness findings; machine and scheduling gaps are itemized |
-| [Gidney 2025](FormalRV/Audit/Gidney2025/README.md) | Below 1 million qubits, below a week ([paper](https://arxiv.org/abs/2505.15917)) | Paper-machine compilation is refused; the saved 57.17-day run uses 1.5 million qubits and remains provisional after compiler and VM findings |
+| [Gidney 2025](FormalRV/Audit/Gidney2025/README.md) | Below 1 million qubits, below a week ([paper](https://arxiv.org/abs/2505.15917)) | Paper-machine compilation is refused (qubits). With the proved fan-out pass, the 57.17-day run validates on the VM at 2 million qubits (peak bound 1.60 million; [details](FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q2M/README.md)) |
 | [Cain–Xu 2026](FormalRV/Audit/CainXu2026/README.md) | Selected RSA-2048 point: 102,000 qubits, 97 days ([paper](https://arxiv.org/abs/2603.28627)) | Newer compiler schedules improve the historical baseline; no full VM replay establishes a resource result |
 
 Semantic coverage is separate: Gidney 2025 retains the paper's **Assumption 2**.

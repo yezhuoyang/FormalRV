@@ -32,7 +32,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | The paper machine refuses: the initial data reservation is 1,119,375 qubits, against 1,000,000 | A: cold storage is not expressible yet (G-cold below) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,791 declared (`top`), all hot | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 57.17 d, VM-validated on the paper machine with 1.5 M qubits (cold, fused listing; provisional, see 2026-10-07) | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 57.17 d, VM-validated with the proved fan-out pass on the paper machine with 2 M qubits (VM peak bound 1,602,223; see 2026-10-08 in RUNTIME_ATTRIBUTION) | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | `tbl:logical-costs`, n = 2048 row | not yet extracted from the VM | open |
 
 ## Program

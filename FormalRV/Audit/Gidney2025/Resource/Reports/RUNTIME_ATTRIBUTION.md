@@ -226,3 +226,18 @@ Both delays are above the paper's assumed 10 µs.
 - **Envelopes over the tables.** As in the previous section.
 - **Compiler checks.** All staged checkers passed with 0 not proved. C6 trips has 82 overlapping loops that it did not compare either way; the VM checked them.
 - **Not yet counted in this section.** The located noise term with these location counts, and the item-by-item attribution of the 57.17 days.
+
+## Final result with the proved fan-out pass (2026-10-08)
+
+Reproducing: [`../Inputs/Counterfactual_q2M/README.md`](../Inputs/Counterfactual_q2M/README.md).
+
+- **The program.** `fuse-fanout` is now installed in the compiler (`d1b6545a`), and proved end to end in Lean
+  (`b1601828`, `3907f365`). Each fused fan-out block is guarded: it runs only when its table bits select a
+  target. The compiler regenerates the `.qec` byte-identically.
+- **The verdicts.** The VM is the installed VM plus A3 and the bounded-case rule, source sha1 `ff89f6cb…`.
+  - On the paper machine with 1,500,000 qubits: refused only on qubits (1,602,223).
+  - With 2,000,000 qubits: **validated, 4,939,112,097,804,232 ns = 57.17 d.** The runtime and every service
+    are identical to the provisional fan7 result.
+- **Open.** The VM's peak-qubit bound rose from 1,324,152 (fan7) to 1,602,223, with the schedule unchanged. It is
+  not attributed yet: either the VM over-approximating the guarded blocks, or a staged-compiler change between
+  `c0eb276e` and `432e1c2d`.
