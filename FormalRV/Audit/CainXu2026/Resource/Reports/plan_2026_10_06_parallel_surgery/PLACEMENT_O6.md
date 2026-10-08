@@ -122,3 +122,18 @@ What placement needs beyond the existing mechanism (my lane):
    parameter slice, as R1 reports).
 
 Estimate: 3 to 5 days on my side. Still nothing new for the staged compiler or the VM.
+
+Second and third attempts (same evening):
+- with every small parameter of the paper point specialised (50 `--specialize` bindings), the refusal is the
+  same (`hadamards`, wire `base + ...`). Each call of `hadamards` does lie in one family (the coset preparation's
+  first 38 qubits of p or w, and the exponent register in `Rest`). The gadget is not cloned because cloning by
+  family runs only in the verified pass chain (`lower_passes.ml`, `Clone_by_family.apply`).
+- CainXu is lowered with R1 because three of its optional passes are not in the verified chain yet: `autoccz`,
+  `reset-read` and `fuse-fanout` (R1 says so in its log).
+
+So placement by families needs one of the following:
+- (i) cloning by family inside R1, a port of `Clone_by_family` to the R1 path;
+- (ii) those three passes in the verified chain, after which CainXu's lowering takes the chain and its cloning.
+
+Item (ii) also moves CainXu onto the verified chain, which is worth having in itself. Either one comes before
+segments (6.1) and unrolling (6.3).
