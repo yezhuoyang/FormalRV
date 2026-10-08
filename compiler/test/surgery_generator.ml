@@ -24,20 +24,30 @@ let code_text = String.concat "\n" [
   "    logX[0] X[0]X[1]X[2]";
   "    logZ[0] Z[0]Z[1]Z[2]" ]
 
-let file_for ?(code_text = code_text) code_name (w : Surgery_generator.window) (products : (Qppm_ast.pkind * int) list list) =
+(* A window as a program: either the statements in the program body, or (~gadget:true) one gadget holding them
+   and a program that calls it, so that the staged compiler sees a call (form asked for by its owner). *)
+let window_text ~gadget code_text code_name ns decl sys prods a t =
+  let body = [
+    Printf.sprintf "alloc ancilla[0,%d)" a;
+    Printf.sprintf "%s W = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved" sys prods
+      (String.concat ", " (List.init ns (fun s -> Printf.sprintf "LogicData[%d]" s))) a t;
+    Printf.sprintf "extract surgery W rounds=2 using ancilla[0,%d) -> syndrome[0,%d)" a a;
+    Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a) ] in
+  let indent l = List.map (fun s -> "  " ^ s) l in
+  let frame = Printf.sprintf "[LogicData: %d, c: %d, ancilla: %d]" ns (t + a) a in
+  String.concat "\n" ([ code_text; decl; "" ]
+    @ (if gadget then
+         (Printf.sprintf "gadget surgeryWindow%s(rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, %s[%d] LogicData):" frame code_name ns
+          :: indent body)
+         @ [ ""; Printf.sprintf "program%s (%s[%d] LogicData):" frame code_name ns; "  surgeryWindow(0, 0, 0, 0, 0, LogicData)" ]
+       else (Printf.sprintf "program%s (%s[%d] LogicData):" frame code_name ns :: indent body))
+    @ [ "" ])
+
+let file_for ?(gadget = false) ?(code_text = code_text) code_name (w : Surgery_generator.window) (products : (Qppm_ast.pkind * int) list list) =
   let decl = String.concat "\n" (Qec_print.surgery_decl_lines (Qec_ast.SPart w.part) @ Qec_print.surgery_decl_lines (Qec_ast.SSystem w.system)) in
-  let t = List.length products in
   let target ops = String.concat " " (List.map (fun (l, i) -> Printf.sprintf "%s[LogicData[0][%d]]" (Qppm_ast.pkind_pretty l) i) ops) in
-  let prods = String.concat " & " (List.map target products) in
-  let a = w.part.pancilla in
-  String.concat "\n" [
-    code_text; decl; "";
-    Printf.sprintf "program[LogicData: 1, c: %d, ancilla: %d] (%s[1] LogicData):" (t + a) a code_name;
-    Printf.sprintf "  alloc ancilla[0,%d)" a;
-    Printf.sprintf "  %s W = surgery %s on LogicData[0] with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved" w.system.sname prods a t;
-    Printf.sprintf "  extract surgery W rounds=2 using ancilla[0,%d) -> syndrome[0,%d)" a a;
-    Printf.sprintf "  %s = split W -> c[%d,%d)" prods t (t + a);
-    "" ]
+  window_text ~gadget code_text code_name 1 decl w.system.sname (String.concat " & " (List.map target products))
+    w.part.pancilla (List.length products)
 
 let () =
   let codes = (Qec_text_input.parse (code_text ^ "\n\nprogram[LogicData: 1, c: 0, ancilla: 0] (FourTwoTwo[1] LogicData):\n  skip\n")).Qec_ast.codes in
@@ -53,6 +63,10 @@ let () =
   List.iteri (fun i (cn, products) ->
       let w = Surgery_generator.generate ~name:(Printf.sprintf "Gen%d" i) (code cn) products in
       let text = file_for cn w products in
+      (match Qec_surgery_certificate.validate (Qec_text_input.parse (file_for ~gadget:true cn w products)) with
+       | Ok () -> ()
+       | Error m -> Printf.printf "FAIL case %d: gadget form refused: %s" i m; exit 1
+       | exception Qec_text_input.Error m -> Printf.printf "FAIL case %d: gadget form unreadable: %s" i m; exit 1);
       match Qec_text_input.parse text with
       | exception Qec_text_input.Error m -> Printf.printf "FAIL case %d: unreadable: %s\n%s\n" i m text; exit 1
       | f -> (match Qec_surgery_certificate.validate f with
@@ -75,27 +89,23 @@ let () =
           | Error m -> Printf.printf "FAIL case %d: refused: %s\n%s\n" i m text; exit 1))
     cases;
   (* bridged systems: products across bound blocks; slot s is bound to LogicData[s] *)
-  let sys_file cn ns (w : Surgery_generator.system_window) (products : (int * Qppm_ast.pkind * int) list list) =
+  let sys_file ?(gadget = false) cn ns (w : Surgery_generator.system_window) (products : (int * Qppm_ast.pkind * int) list list) =
     let decl = String.concat "\n" (List.concat_map (fun p -> Qec_print.surgery_decl_lines (Qec_ast.SPart p)) w.parts
                                    @ Qec_print.surgery_decl_lines (Qec_ast.SSystem w.bsystem)) in
-    let t = List.length products in
     let a = List.fold_left (fun acc (p : Qec_ast.surgery_part) -> acc + p.pancilla) w.bsystem.sbridges w.parts in
     let target ops = String.concat " " (List.map (fun (s, l, i) -> Printf.sprintf "%s[LogicData[%d][%d]]" (Qppm_ast.pkind_pretty l) s i) ops) in
-    let prods = String.concat " & " (List.map target products) in
-    let blocks = String.concat ", " (List.init ns (fun s -> Printf.sprintf "LogicData[%d]" s)) in
-    String.concat "\n" [
-      code_text; decl; "";
-      Printf.sprintf "program[LogicData: %d, c: %d, ancilla: %d] (%s[%d] LogicData):" ns (t + a) a cn ns;
-      Printf.sprintf "  alloc ancilla[0,%d)" a;
-      Printf.sprintf "  %s W = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved" w.bsystem.sname prods blocks a t;
-      Printf.sprintf "  extract surgery W rounds=2 using ancilla[0,%d) -> syndrome[0,%d)" a a;
-      Printf.sprintf "  %s = split W -> c[%d,%d)" prods t (t + a);
-      "" ] in
-  let check_sys label cn ns w products =
-    match Qec_surgery_certificate.validate (Qec_text_input.parse (sys_file cn ns w products)) with
+    window_text ~gadget code_text cn ns decl w.bsystem.sname (String.concat " & " (List.map target products)) a (List.length products) in
+  let verdict_of text =
+    match Qec_surgery_certificate.validate (Qec_text_input.parse text) with
     | exception Qec_text_input.Error m -> `Unreadable m
     | Ok () -> `Ok
-    | Error m -> ignore label; `Refused m in
+    | Error m -> `Refused m in
+  (* both forms must agree: statements in the program, and one gadget called by the program *)
+  let check_sys label cn ns w products =
+    match verdict_of (sys_file cn ns w products), verdict_of (sys_file ~gadget:true cn ns w products) with
+    | `Ok, `Ok -> `Ok
+    | `Ok, (`Refused m | `Unreadable m) -> `Refused ("gadget form only: " ^ m)
+    | (`Refused m | `Unreadable m), _ -> ignore label; `Refused m in
   (* An oracle that does not share the certificate's argument: the whole merged group on every qubit (data of all
      slots, then each part's ancilla, then the bridges), exactness checked on bits, and the frame checked by
      enumerating every operator in the label span (2^(2k x slots) subsets) that commutes with the products. *)
@@ -238,7 +248,7 @@ let () =
           | exception Surgery_generator.Refused m -> Printf.printf "%s: generator refused: %s\n%!" label m
           | w ->
               let t1 = Sys.time () in
-              let text = file_for ~code_text:lp_text lp.name w products in
+              let text = file_for ~gadget:true ~code_text:lp_text lp.name w products in
               let bys = List.length (List.filter (function Qec_ast.PrBy _ -> true | _ -> false) w.part.prows) in
               let maxw = List.fold_left (fun m r -> match r with Qec_ast.PrNew (_, _, l) -> max m (1 + List.length l) | _ -> m) 0 w.part.prows in
               (match Sys.getenv_opt "SURGERY_WINDOW_DUMP" with
