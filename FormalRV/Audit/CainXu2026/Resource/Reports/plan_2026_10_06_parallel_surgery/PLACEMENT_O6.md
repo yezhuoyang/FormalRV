@@ -137,3 +137,16 @@ So placement by families needs one of the following:
 
 Item (ii) also moves CainXu onto the verified chain, which is worth having in itself. Either one comes before
 segments (6.1) and unrolling (6.3).
+
+Fourth attempt (same evening): R1 ran the chain's family cloning first (an experiment; reverted, not committed).
+Cloning copied the synthesis items into `Rest` but not `hadamards`. Its call sits inside
+`cosetPrepFromZero(regBase)`, called with the p and the w register. `cosetPrepFromZero` itself touches several
+regions (its register, and the coset registers in `Rest`), so no family holds it, and family cloning cannot
+separate its two calls.
+
+Finding. Placement by regions needs gadgets specialised by the values of the arguments that choose a region (the
+register base, the level s): a copy per value, called from the matching call site. Family cloning (one copy per
+family) is not enough when a gadget spans regions. The cost depends on whether those arguments are fixed at each
+call site in the `.qec` text, or vary with loop trips (an addition into p or into w chosen by a loop variable).
+That is the next measurement (Y7). If they vary with trips, region placement of the adder needs the loops split
+by that choice, or the adder written once per register, and this route stops being cheap.
