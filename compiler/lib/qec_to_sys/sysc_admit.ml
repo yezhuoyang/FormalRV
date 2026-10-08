@@ -86,6 +86,7 @@ let admit_multi (f : Qec_ast.qec_file) : admitted =
   v "rotation resources" (fun () -> Qec_rotation_resources.validate ~code f);
   v "global capacity" (fun () -> Qec_global_capacity.validate f);
   v "magic inputs" (fun () -> magic_inputs f);
+  v "surgery windows" (fun () -> Qec_surgery_certificate.validate f);
   { file = f; code
   ; data_family = (List.hd (Qec_families.data fs)).Qec_families.name
   ; data_blocks = Qec_families.blocks fs
@@ -117,6 +118,7 @@ let admit (f : Qec_ast.qec_file) : admitted =
   v "rotation resources" (fun () -> Qec_rotation_resources.validate ~code f);
   v "global capacity" (fun () -> Qec_global_capacity.validate f);
   v "magic inputs" (fun () -> magic_inputs f);
+  v "surgery windows" (fun () -> Qec_surgery_certificate.validate f);
   let cap = v "data capacity" (fun () -> Qec_data_capacity.admit f) in
   { file = f; code
   ; data_family = Qec_data_capacity.family cap

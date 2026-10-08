@@ -2053,6 +2053,292 @@ let band_len = function
   | BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> len
   | BS _ -> Lit 1
 
+(* ---- high-rate surgery windows (design plan_2026_10_06_parallel_surgery, sections 2.4 and 3.5;
+   owner decision 2026-10-07 "Parallel surgery lowering") ----
+
+   A window `SYS W = surgery P.. on B.. with ancilla[..) -> c[..)` binds the system's slots to blocks; its
+   ancilla band (already allocated) holds every slot's part ancilla in slot order, then the bridges.  A slot's
+   rows in a round are the code's checks in declared order (a deformed check times Z on its ancilla site),
+   then the part's new checks (data site, X on its ancilla sites, X on every bridge that names it), so a
+   round measures rows = sum over slots of (checks + new checks) rows, slot after slot.
+
+   First form: the rounds are written in the unit (one fresh check qubit per row and round, as
+   `check_circuit` writes a check); the per-part helpers of form B' are the scale step.
+   - `extract surgery W rounds=r using U -> syndrome[S)`: round t's row i writes syndrome[S.lo + t*rows + i].
+   - the decode of S: the decode, then product j's outcome record c[lo + j], the parity of the last round's
+     rows its `gives` rows name (a record parity reads decoded bits only, so the outcomes follow the decode).
+   - `split`: every ancilla qubit measured in Z into the readout band, that band decoded, then each `by` row
+     (the parts', then the system's) a parity of its readout bits into a fresh record and the frame of its
+     logical rows conditioned on that record (a frame's reads are a conjunction, so the parity is explicit).
+   The ancilla group is released by P4 after its last use. *)
+let file_surgery : Qec_ast.surgery_decl list ref = ref []
+
+type window_slot =
+  { ws_part : Qec_ast.surgery_part
+  ; ws_factor : Qec_ast.lfactor        (* the bound block, logical 0 *)
+  ; ws_n : int                         (* its code's data qubits *)
+  ; ws_checks : int                    (* its code's checks *)
+  ; ws_aoff : int                      (* its part ancilla in the window band *)
+  ; ws_roff : int                      (* its rows in a round *)
+  ; ws_rows : Code.oper list }         (* data q < n, part ancilla n + k, bridge n + pancilla + b *)
+
+type window =
+  { w_sys : Qec_ast.surgery_system
+  ; w_slots : window_slot array
+  ; w_group : string; w_off : idx      (* the window band: group and offset *)
+  ; w_parts : int                      (* the parts' ancilla; the bridges follow *)
+  ; w_anc : int; w_rows : int
+  ; w_out : Qec_ast.band
+  ; w_targets : Qec_ast.ltarget list   (* the statement's products, in outcome order *)
+  ; mutable w_syn : (idx * Qec_ast.band) option   (* extracted: rounds, syndrome band *)
+  ; mutable w_decoded : bool }
+
+let windows : (string * string, window) Hashtbl.t = Hashtbl.create 4
+
+let find_window (e : env) (w : string) : window =
+  match Hashtbl.find_opt windows (e.unit_name, w) with
+  | Some x -> x
+  | None -> refuse "%s: no open surgery window `%s`" e.unit_name w
+
+let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast.ltarget list)
+    ~(blocks : (string * idx) list) ~(sanc : Qec_ast.band) ~(sout : Qec_ast.band) : prog =
+  if Hashtbl.mem windows (e.unit_name, wname) then refuse "%s: surgery window `%s` opened twice" e.unit_name wname;
+  let decl what f = match List.find_map f !file_surgery with
+    | Some x -> x | None -> refuse "%s: %s is not declared" e.unit_name what in
+  let s = decl ("system `" ^ sys ^ "`") (function Qec_ast.SSystem s when s.Qec_ast.sname = sys -> Some s | _ -> None) in
+  let nslots = List.length blocks in
+  let parts = Array.make nslots None in
+  List.iter (function
+      | Qec_ast.SrSlot (lo, hi, p) ->
+          let part = decl ("part `" ^ p ^ "`") (function Qec_ast.SPart q when q.Qec_ast.pname = p -> Some q | _ -> None) in
+          for i = lo to hi - 1 do
+            if i < 0 || i >= nslots || parts.(i) <> None then
+              refuse "%s: window `%s`: slot %d of system `%s` is outside its %d bound blocks or bound twice" e.unit_name wname i sys nslots;
+            parts.(i) <- Some part
+          done
+      | _ -> ()) s.Qec_ast.srows;
+  let parts = Array.mapi (fun i p -> match p with
+      | Some p -> p | None -> refuse "%s: window `%s`: slot %d has no part" e.unit_name wname i) parts in
+  let bridged = Hashtbl.create 8 in
+  List.iter (function
+      | Qec_ast.SrBridge (b, l) ->
+          if b < 0 || b >= s.Qec_ast.sbridges then refuse "%s: window `%s`: bridge %d outside %d" e.unit_name wname b s.Qec_ast.sbridges;
+          List.iter (fun key -> Hashtbl.replace bridged key (b :: Option.value ~default:[] (Hashtbl.find_opt bridged key))) l
+      | _ -> ()) s.Qec_ast.srows;
+  let w_parts = Array.fold_left (fun a (p : Qec_ast.surgery_part) -> a + p.Qec_ast.pancilla) 0 parts in
+  let template = match products with (f :: _) :: _ -> f | _ -> refuse "%s: window `%s` measures no product" e.unit_name wname in
+  let aoff = ref 0 and roff = ref 0 in
+  let slots = Array.mapi (fun sl (part : Qec_ast.surgery_part) ->
+      let fam, blk = List.nth blocks sl in
+      let f = { template with Qec_ast.lfam = fam; patch = blk; logical = Lit 0; lkind = Qppm_ast.Z } in
+      check_family e f;
+      let code = factor_code e f in
+      if code.Code.name <> part.Qec_ast.pcode then
+        refuse "%s: window `%s`: slot %d is bound to a `%s` block, its part `%s` is on `%s`" e.unit_name wname sl
+          code.Code.name part.Qec_ast.pname part.Qec_ast.pcode;
+      let n = code.Code.n in
+      let anc k = n + k and bridge b = n + part.Qec_ast.pancilla + b in
+      let deform i = List.find_map (function Qec_ast.PrDeform (j, k) when j = i -> Some k | _ -> None) part.Qec_ast.prows in
+      let sorted sites = List.sort (fun (a, _) (b, _) -> compare a b) sites in
+      let base = List.mapi (fun i (h : Code.oper) -> match deform i with
+          | Some k -> { h with Code.sites = sorted (h.Code.sites @ [ (anc k, Code.PZ) ]) }
+          | None -> h) code.Code.stabs in
+      let news = List.filter_map (function Qec_ast.PrNew (neg, site, ancs) -> Some (neg, site, ancs) | _ -> None) part.Qec_ast.prows in
+      let news = List.mapi (fun i (neg, site, ancs) ->
+          { Code.negative = neg
+          ; sites = sorted ((match site with Some (l, q) -> [ (q, Surgery_algebra.code_pauli l) ] | None -> [])
+                            @ List.map (fun k -> (anc k, Code.PX)) ancs
+                            @ List.map (fun b -> (bridge b, Code.PX)) (Option.value ~default:[] (Hashtbl.find_opt bridged (sl, i)))) })
+          news in
+      let rows = base @ news in
+      let x = { ws_part = part; ws_factor = f; ws_n = n; ws_checks = List.length code.Code.stabs
+              ; ws_aoff = !aoff; ws_roff = !roff; ws_rows = rows } in
+      aoff := !aoff + part.Qec_ast.pancilla; roff := !roff + List.length rows; x) parts in
+  let w_anc = w_parts + s.Qec_ast.sbridges in
+  (* every two rows the window measures commute, as placed (data of each slot, the window band): a
+     deform or bridge site put on the wrong row or qubit shows here.  Pairs that share a qubit only. *)
+  let ndata = Array.fold_left (fun a x -> a + x.ws_n) 0 slots in
+  let doff = ref 0 in
+  let placed = List.concat (Array.to_list (Array.mapi (fun sl x ->
+      let d = !doff in
+      doff := !doff + x.ws_n;
+      List.mapi (fun j (h : Code.oper) ->
+          ((sl, j), List.map (fun (i, p) ->
+               let q = if i < x.ws_n then d + i
+                 else if i < x.ws_n + x.ws_part.Qec_ast.pancilla then ndata + x.ws_aoff + i - x.ws_n
+                 else ndata + w_parts + i - x.ws_n - x.ws_part.Qec_ast.pancilla in
+               (q, p)) h.Code.sites)) x.ws_rows) slots)) in
+  let at = Hashtbl.create 1024 in
+  List.iteri (fun r (_, sites) -> List.iter (fun (q, p) -> Hashtbl.add at q (r, p)) sites) placed;
+  let rows = Array.of_list placed in
+  Array.iteri (fun r ((sl, j), sites) ->
+      let odd = Hashtbl.create 16 in
+      List.iter (fun (q, p) -> List.iter (fun (r', p') ->
+          if r' < r && p' <> p then Hashtbl.replace odd r' (not (Option.value ~default:false (Hashtbl.find_opt odd r')))) (Hashtbl.find_all at q)) sites;
+      Hashtbl.iter (fun r' flip -> if flip then
+          let (sl', j'), _ = rows.(r') in
+          refuse "%s: window `%s`: row %d of slot %d anticommutes with row %d of slot %d (a lowering or declaration error)"
+            e.unit_name wname j sl j' sl') odd) rows;
+  require_width "surgery window ancilla band" sanc (Lit w_anc);
+  require_width "surgery window outcome band" sout (Lit s.Qec_ast.smeasures);
+  let g, off = anc_group e sanc in
+  Hashtbl.replace windows (e.unit_name, wname)
+    { w_sys = s; w_slots = slots; w_group = g; w_off = off; w_parts; w_anc; w_rows = !roff; w_out = sout; w_targets = products
+    ; w_syn = None; w_decoded = false };
+  Skip
+
+(* a slot's row index -> its qubit *)
+let window_qubit (e : env) (w : window) (sl : window_slot) (i : int) : qubit =
+  if i < sl.ws_n then block_qubit e sl.ws_factor i
+  else if i < sl.ws_n + sl.ws_part.Qec_ast.pancilla then QG (w.w_group, fold (Add (w.w_off, Lit (sl.ws_aoff + i - sl.ws_n))))
+  else QG (w.w_group, fold (Add (w.w_off, Lit (w.w_parts + i - sl.ws_n - sl.ws_part.Qec_ast.pancilla))))
+
+let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) (s : Qec_ast.band) : prog =
+  let w = find_window e wname in
+  if w.w_syn <> None then refuse "%s: surgery window `%s` extracted twice" e.unit_name wname;
+  (* the outcomes read the last round *)
+  (match fold rounds with
+   | Lit r when r >= 1 -> ()
+   | r -> refuse "%s: window `%s` is extracted over %s rounds; a literal count of at least 1 is required" e.unit_name wname (pp r));
+  require_width "surgery check band" u (Lit w.w_rows);
+  require_width "surgery syndrome band" s (fold (Mul (rounds, Lit w.w_rows)));
+  w.w_syn <- Some (rounds, s);
+  let rr = fresh e "rv_r" and wk = fresh e "sw" in
+  let row sl j h =
+    let at = sl.ws_roff + j in
+    check_circuit ~anc:(QG (wk, Lit at)) ~dq:(window_qubit e w sl)
+      ~out:(BQ (Syn, fold (Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit at))), Lit 1)) h in
+  For (rr, Lit 0, rounds,
+    seq_all (Def (wk, Lit w.w_rows, GPhys)
+             :: List.concat_map (fun sl -> List.mapi (row sl) sl.ws_rows) (Array.to_list w.w_slots)))
+
+(* the extracted window whose syndrome band this is *)
+let window_of_syndrome (e : env) (b : Qec_ast.band) : (string * window) option =
+  Hashtbl.fold (fun (u, n) w acc -> match acc, w.w_syn with
+      | None, Some (_, s) when u = e.unit_name && lit_eq s.Qec_ast.lo b.Qec_ast.lo && lit_eq s.Qec_ast.hi b.Qec_ast.hi -> Some (n, w)
+      | _ -> acc) windows None
+
+(* The XOR of the bits at the given offsets of one register band, into `dst`.  A parity's band list is
+   a conjunction of the bands' parities (Qec_ast.ParityRec), so a set of scattered bits is never a list
+   of one-bit bands: a contiguous run is one band, any other set a masked parity over its hull, the
+   0/1 mask a listing table (design 3.5, "use the masked form"). *)
+let mask_tables = ref 0
+let parity_of_bits (e : env) ~(at : idx -> idx -> band) (bits : int list) (dst : band) : prog =
+  let bits = List.filter (fun k -> List.length (List.filter (( = ) k) bits) mod 2 = 1) (List.sort_uniq compare bits) in
+  match bits with
+  | [] -> refuse "%s: a window parity reads no bit" e.unit_name
+  | lo :: _ ->
+      let hi = List.fold_left max lo bits in
+      let n = hi - lo + 1 in
+      if n = List.length bits then Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ at (Lit lo) (Lit n) ], dst, Lit n))
+      else begin
+        incr mask_tables;
+        let name = Printf.sprintf "surgeryMask%d" !mask_tables in
+        Sys_ast.register_table name (Array.init n (fun i -> if List.mem (lo + i) bits then 1 else 0));
+        let v = fresh e "rv_parity" in
+        Op (Parity (v, Lit n, Arr (name, Var v), [ at (fold (Add (Lit lo, Var v))) (Lit 1) ], dst, Lit n))
+      end
+
+(* The rows a product's outcome reads, multiplied: the declared product on the bound blocks, sign
+   included, with no ancilla or bridge support.  Re-derived from the rows this lowering emits and the
+   statement's targets (the certificate checks the part's algebra; this checks the lowering's indices). *)
+let check_window_product (e : env) (wname : string) (w : window) (j : int) (target : Qec_ast.ltarget) (bits : int list) =
+  let open Surgery_algebra in
+  let slots = Array.to_list w.w_slots in
+  let doff = Array.make (Array.length w.w_slots) 0 in
+  ignore (List.fold_left (fun (i, a) (x : window_slot) -> doff.(i) <- a; (i + 1, a + x.ws_n)) (0, 0) slots);
+  let ndata = List.fold_left (fun a (x : window_slot) -> a + x.ws_n) 0 slots in
+  let nq = ndata + w.w_anc in
+  let place sl (i : int) =
+    let x = w.w_slots.(sl) in
+    if i < x.ws_n then doff.(sl) + i
+    else if i < x.ws_n + x.ws_part.Qec_ast.pancilla then ndata + x.ws_aoff + i - x.ws_n
+    else ndata + w.w_parts + i - x.ws_n - x.ws_part.Qec_ast.pancilla in
+  let got = mk nq in
+  List.iter (fun k ->
+      if k < 0 || k >= w.w_rows then
+        refuse "%s: window `%s`: product %d reads row %d of a round of %d rows (a lowering index error)" e.unit_name wname j k w.w_rows;
+      let sl = ref 0 in
+      Array.iteri (fun i (x : window_slot) -> if k >= x.ws_roff then sl := i) w.w_slots;
+      let h = List.nth w.w_slots.(!sl).ws_rows (k - w.w_slots.(!sl).ws_roff) in
+      mul_into got (of_oper nq { h with Code.sites = List.map (fun (q, l) -> (place !sl q, l)) h.Code.sites })) bits;
+  let want = mk nq in
+  List.iter (fun (f : Qec_ast.lfactor) ->
+      let sl = match List.find_opt (fun i -> let b = w.w_slots.(i).ws_factor in
+                   b.Qec_ast.lfam = f.Qec_ast.lfam && lit_eq b.Qec_ast.patch f.Qec_ast.patch)
+                 (List.init (Array.length w.w_slots) Fun.id) with
+        | Some i -> i | None -> refuse "%s: window `%s`: product %d names a block no slot binds" e.unit_name wname j in
+      let l = match fold f.Qec_ast.logical with Lit l -> l | _ -> refuse "%s: window `%s`: a symbolic logical index" e.unit_name wname in
+      let x = w.w_slots.(sl) in
+      let one = product_of_rows x.ws_n (factor_code e x.ws_factor) [ (f.Qec_ast.lkind, l) ] in
+      let moved = mk nq in
+      for q = 0 to x.ws_n - 1 do
+        if get one.x q then flip moved.x (doff.(sl) + q);
+        if get one.z q then flip moved.z (doff.(sl) + q)
+      done;
+      moved.e <- one.e;
+      mul_into want moved) target;
+  if not (zero_on got ndata nq) then
+    refuse "%s: window `%s`: the rows product %d reads leave ancilla or bridge support (a lowering index error)" e.unit_name wname j;
+  if not (equal got want) then
+    refuse "%s: window `%s`: the rows product %d reads do not multiply to its declared product (a lowering index error)" e.unit_name wname j
+
+let decode_window (e : env) (rounds : idx) (wname : string) (w : window) : prog =
+  let r, s = Option.get w.w_syn in
+  if not (lit_eq r rounds) then refuse "%s: window `%s` is decoded over %s rounds, extracted over %s" e.unit_name wname (pp rounds) (pp r);
+  if w.w_decoded then refuse "%s: window `%s` decoded twice" e.unit_name wname;
+  w.w_decoded <- true;
+  let last = fold (Mul (Sub (r, Lit 1), Lit w.w_rows)) in
+  let outcome (j, l) =
+    let bits = List.concat_map (fun (sl, g) ->
+        if sl < 0 || sl >= Array.length w.w_slots then refuse "%s: window `%s`: product %d names slot %d" e.unit_name wname j sl;
+        let x = w.w_slots.(sl) in
+        match List.find_map (function Qec_ast.PrGives (g', neg, _, ns, bs) when g' = g -> Some (neg, ns, bs) | _ -> None) x.ws_part.Qec_ast.prows with
+        | None -> refuse "%s: window `%s`: product %d names gives[%d] of part `%s`, which has none" e.unit_name wname j g x.ws_part.Qec_ast.pname
+        | Some (true, _, _) ->
+            refuse "%s: window `%s`: product %d uses a signed gives row; a constant flip of a record has no .sysprog form yet" e.unit_name wname j
+        | Some (false, ns, bs) -> List.map (fun b -> x.ws_roff + b) bs @ List.map (fun i -> x.ws_roff + x.ws_checks + i) ns) l in
+    (* a row named twice cancels *)
+    let bits = List.filter (fun k -> List.length (List.filter (( = ) k) bits) mod 2 = 1) (List.sort_uniq compare bits) in
+    if bits = [] then refuse "%s: window `%s`: product %d reads no row" e.unit_name wname j;
+    check_window_product e wname w j (List.nth w.w_targets j) bits;
+    parity_of_bits e ~at:(fun k len -> BQ (Syn, fold (Add (s.Qec_ast.lo, Add (last, k))), len)) bits
+      (BQ (Rec, fold (Add (w.w_out.Qec_ast.lo, Lit j)), Lit 1)) in
+  let products = List.filter_map (function Qec_ast.SrProduct (j, l) -> Some (j, l) | _ -> None) w.w_sys.Qec_ast.srows in
+  seq_all (Op (Decode (rounds, [ BQ (Syn, s.Qec_ast.lo, width_of s) ])) :: List.map outcome products)
+
+let split_window (e : env) (wname : string) (b : Qec_ast.band) : prog =
+  let w = find_window e wname in
+  if w.w_syn = None then refuse "%s: window `%s` is split before its extraction" e.unit_name wname;
+  if not w.w_decoded then refuse "%s: window `%s`: its syndrome band is not decoded before its split" e.unit_name wname;
+  Hashtbl.remove windows (e.unit_name, wname);
+  require_width "surgery readout band" b (Lit w.w_anc);
+  let bit k = BQ (Rec, fold (Add (b.Qec_ast.lo, Lit k)), Lit 1) in
+  let at k len = BQ (Rec, fold (Add (b.Qec_ast.lo, k)), len) in
+  let reads = List.init w.w_anc (fun k -> Op (Meas (Sys_ast.BZ, QG (w.w_group, fold (Add (w.w_off, Lit k))), bit k))) in
+  let decode = Op (Decode (Lit 1, [ BQ (Rec, b.Qec_ast.lo, Lit w.w_anc) ])) in
+  (* one frame row: the parity of its readout bits, then its logical rows' frame on that record *)
+  let frame_row (factors : Qec_ast.lfactor list) (bits : int list) =
+    let bits = List.filter (fun k -> List.length (List.filter (( = ) k) bits) mod 2 = 1) (List.sort_uniq compare bits) in
+    if bits = [] || factors = [] then Skip else
+    let r = fresh e "sby" in
+    seq_all [ IDef (r, Lit 1, Rec)
+            ; parity_of_bits e ~at bits (BI (r, Lit 0, Lit 1))
+            ; frame_ops e [ BI (r, Lit 0, Lit 1) ] factors ] in
+  let logical (x : window_slot) (l, i) = { x.ws_factor with Qec_ast.logical = Lit i; lkind = l } in
+  let slot_frames = List.concat_map (fun x ->
+      List.filter_map (function
+          | Qec_ast.PrBy (ops, ks) -> Some (frame_row (List.map (logical x) ops) (List.map (fun k -> x.ws_aoff + k) ks))
+          | _ -> None) x.ws_part.Qec_ast.prows) (Array.to_list w.w_slots) in
+  let slot sl = if sl < 0 || sl >= Array.length w.w_slots then refuse "%s: window `%s`: a frame row names slot %d" e.unit_name wname sl
+    else w.w_slots.(sl) in
+  let system_frames = List.filter_map (function
+      | Qec_ast.SrBy (ops, ks) ->
+          Some (frame_row (List.map (fun (sl, l, i) -> logical (slot sl) (l, i)) ops)
+                  (List.map (function Qec_ast.SbAnc (sl, k) -> (slot sl).ws_aoff + k | Qec_ast.SbBridge bb -> w.w_parts + bb) ks))
+      | _ -> None) w.w_sys.Qec_ast.srows in
+  seq_all (reads @ [ decode ] @ slot_frames @ system_frames)
+
 let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   match s with
   | Qec_ast.Alloc (Qec_ast.APhys, b) ->
@@ -2076,6 +2362,9 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | Qec_ast.Extract (rounds, site) -> expand_extract e rounds site
   | Qec_ast.Split site -> expand_split e site
   | Qec_ast.Decode (_, None) -> refuse "decode requires an explicit record band"
+  | Qec_ast.Decode (rounds, Some (Qec_ast.CSyn, b)) when window_of_syndrome e b <> None ->
+      let n, w = Option.get (window_of_syndrome e b) in
+      decode_window e rounds n w
   | Qec_ast.Decode (rounds, Some (reg, b)) ->
       let k = match reg with Qec_ast.CSyn -> Syn | Qec_ast.CRec -> Rec in
       (match fold (width_of b) with
@@ -2136,6 +2425,10 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       Op (Parity (fresh e "rv_parity", Lit 1, Lit 1, [ band ], BS (r, i), band_len band))
   | Qec_ast.PpmRot { rneg; raxis; rexp; rmagic; rrounds; _ } ->
       expand_rotation e ~neg:rneg ~axis:raxis ~exp:rexp ~magic:rmagic ~rounds:rrounds
+  | Qec_ast.Surgery { sys; wname; products; blocks; sanc; sout; _ } ->
+      open_window e ~sys ~wname ~products ~blocks ~sanc ~sout
+  | Qec_ast.ExtractSurgery (w, rounds, u, s) -> extract_window e w rounds u s
+  | Qec_ast.SplitSurgery (_, w, b) -> split_window e w b
   | Qec_ast.MergeBatch _ -> refuse "mergebatch is an optional R2 extension outside the staged core"
   | Qec_ast.CondMerge _ -> refuse "legacy condmerge has no explicit resource descriptor"
   | Qec_ast.Request _ -> refuse "legacy region request has no physical operand binding"
@@ -2296,6 +2589,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
+  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows;
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->
@@ -2412,6 +2706,9 @@ let qec_extents (f : Qec_ast.qec_file) : (string * (idx * idx)) list =
     | Qec_ast.Decode (_, Some (Qec_ast.CRec, x)) -> b Rec x
     | Qec_ast.CondFrame (ss, _) | Qec_ast.CondMerge (ss, _, _) -> sels ss
     | Qec_ast.StoreSrc (_, _, sel) -> sels [ sel ]
+    | Qec_ast.Surgery { sout; _ } -> b Rec sout
+    | Qec_ast.ExtractSurgery (_, _, _, s) -> b Syn s
+    | Qec_ast.SplitSurgery (_, _, x) -> b Rec x
     | _ -> [] in
   (* self: the gadget being solved and its self calls; guards: the enclosing presences *)
   let rec walk ~self ~(guards : idx list) (p : Qec_ast.prog) : idx list * idx list =

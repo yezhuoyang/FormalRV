@@ -1,0 +1,150 @@
+(* The staged compiler's lowering of high-rate surgery windows (Sysc_expand `open_window`,
+   `extract_window`, `decode_window`, `split_window`; design plan_2026_10_06_parallel_surgery 2.4, 3.5).
+   Windows from the generator (one block, and bridged systems over several blocks) are compiled end to end
+   in the one-gadget form; the listing must carry one outcome parity per product, one Z readout per window
+   ancilla qubit, one frame update per `by` row, and the program's record register must cover the readout
+   band.  Refusal controls: a split whose syndrome band was never decoded, a decode over other rounds (admission's A-T4
+   refuses both first since ff410c38; P2 refuses them too). *)
+open Formalrv_compile
+
+let fails = ref 0
+let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
+let has s sub = let n = String.length sub in
+  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in go 0
+let count_lines text sub = List.length (List.filter (fun l -> has l sub) (String.split_on_char '\n' text))
+
+let code_text = String.concat "\n" [
+  "codes:";
+  "  FourTwoTwo [[4,2,2]]:";
+  "    stab    X[0]X[1]X[2]X[3]";
+  "    stab    Z[0]Z[1]Z[2]Z[3]";
+  "    logX[0] X[0]X[1]";
+  "    logX[1] X[0]X[2]";
+  "    logZ[0] Z[0]Z[2]";
+  "    logZ[1] Z[0]Z[1]";
+  "  Steane [[7,1,3]]:";
+  "    stab    X[3]X[4]X[5]X[6]";
+  "    stab    X[1]X[2]X[5]X[6]";
+  "    stab    X[0]X[2]X[4]X[6]";
+  "    stab    Z[3]Z[4]Z[5]Z[6]";
+  "    stab    Z[1]Z[2]Z[5]Z[6]";
+  "    stab    Z[0]Z[2]Z[4]Z[6]";
+  "    logX[0] X[0]X[1]X[2]";
+  "    logZ[0] Z[0]Z[1]Z[2]" ]
+
+let codes = (Qec_text_input.parse (code_text ^ "\n\nprogram[LogicData: 1, c: 0, ancilla: 0] (FourTwoTwo[1] LogicData):\n  skip\n")).Qec_ast.codes
+let code name = List.find (fun (c : Code.block) -> c.Code.name = name) codes
+
+let machine_text = String.concat "" [
+  "machine { qubits: 1000000 total, factories: 1 total, max_parallel_gates: 64 total, ";
+  "decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ";
+  "ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, ";
+  "route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, ";
+  "pauli_frame_update_ns: 25 ns }\n" ]
+let spec_text = String.concat "" [
+  "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n";
+  "spec surgeryWindow:\n  resource { qubits: 1000000 total, runtime: 100000000000 ns, gates: 64 total, factories: 1 total, \
+   decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us }\n" ]
+
+(* a window as one gadget the program calls: `decode` false leaves the syndrome band undecoded; `drounds`
+   the rounds its decode states *)
+let window_file ?(decode = true) ?(drounds = 2) ~cn ~ns ~decl ~sys ~prods ~a ~t ~rows () =
+  let body = [
+    Printf.sprintf "alloc ancilla[0,%d)" a;
+    Printf.sprintf "%s W = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved" sys prods
+      (String.concat ", " (List.init ns (fun s -> Printf.sprintf "LogicData[%d]" s))) a t;
+    Printf.sprintf "extract surgery W rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" a (a + rows) (2 * rows) ]
+    @ (if decode then [ Printf.sprintf "decode rounds=%d syndrome[0,%d)" drounds (2 * rows);
+                        Printf.sprintf "decode rounds=2 c[0,%d)" t ] else [])
+    @ [ Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a) ] in
+  let frame = Printf.sprintf "[LogicData: %d, c: %d, ancilla: %d]" ns (t + a) (a + rows) in
+  String.concat "\n" ([ code_text; decl; "" ]
+    @ [ Printf.sprintf "gadget surgeryWindow%s(rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, %s[%d] LogicData):" frame cn ns ]
+    @ List.map (fun l -> "  " ^ l) body
+    @ [ ""; Printf.sprintf "program%s (%s[%d] LogicData):" frame cn ns; "  surgeryWindow(0, 0, 0, 0, 0, LogicData)"; "" ])
+
+let compile text =
+  match Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text
+          (Qec_text_input.parse text) with
+  | out -> Ok (Sys_ast.render out.Sysc.file, out.Sysc.report)
+  | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)
+
+let rows_of (parts : Qec_ast.surgery_part list) =
+  List.fold_left (fun acc (p : Qec_ast.surgery_part) ->
+      acc + List.length (code p.Qec_ast.pcode).Code.stabs
+      + List.length (List.filter (function Qec_ast.PrNew _ -> true | _ -> false) p.Qec_ast.prows)) 0 parts
+
+(* the frame rows whose readout bits do not cancel: one parity each, one frame update per logical row *)
+let odd l = List.filter (fun k -> List.length (List.filter (( = ) k) l) mod 2 = 1) (List.sort_uniq compare l)
+let by_rows (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system) : Qppm_ast.pkind list list =
+  let slot_parts = List.concat_map (function Qec_ast.SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> p) | _ -> []) s.Qec_ast.srows in
+  List.concat_map (fun pn ->
+      let p = List.find (fun (p : Qec_ast.surgery_part) -> p.Qec_ast.pname = pn) parts in
+      List.filter_map (function Qec_ast.PrBy (ops, ks) when ops <> [] && odd ks <> [] -> Some (List.map fst ops) | _ -> None)
+        p.Qec_ast.prows) slot_parts
+  @ List.filter_map (function
+      | Qec_ast.SrBy (ops, ks) when ops <> [] && odd (List.map (function Qec_ast.SbAnc (s, k) -> 1000 * s + k | Qec_ast.SbBridge b -> -1 - b) ks) <> [] ->
+          Some (List.map (fun (_, l, _) -> l) ops)
+      | _ -> None) s.Qec_ast.srows
+
+let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system) prods t =
+  let decl = String.concat "\n" (List.concat_map (fun p -> Qec_print.surgery_decl_lines (Qec_ast.SPart p)) parts
+                                 @ Qec_print.surgery_decl_lines (Qec_ast.SSystem s)) in
+  let pmap = List.map (fun (p : Qec_ast.surgery_part) -> (p.Qec_ast.pname, p)) parts in
+  let a = s.Qec_ast.sbridges + List.fold_left (fun acc r -> match r with
+      | Qec_ast.SrSlot (lo, hi, p) -> acc + (hi - lo) * (List.assoc p pmap).Qec_ast.pancilla | _ -> acc) 0 s.Qec_ast.srows in
+  let slot_parts = List.concat_map (function Qec_ast.SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> List.assoc p pmap) | _ -> []) s.Qec_ast.srows in
+  let rows = rows_of slot_parts in
+  let file = window_file ~cn ~ns ~decl ~sys:s.Qec_ast.sname ~prods ~a ~t ~rows in
+  match compile (file ()) with
+  | Error m -> check (label ^ ": compiled (" ^ m ^ ")") false
+  | Ok (listing, report) ->
+      (match Sys.getenv_opt "STAGED_SURGERY_DUMP" with
+       | Some d ->
+           let stem = Filename.concat d (String.map (fun c -> if c = ' ' then '_' else c) label) in
+           Out_channel.with_open_bin (stem ^ ".sysprog") (fun oc -> output_string oc listing);
+           Out_channel.with_open_bin (stem ^ ".qec") (fun oc -> output_string oc (file ()))
+       | None -> ());
+      check (label ^ ": compiled; C4 and C6 hold")
+        (List.exists (fun l -> has l "C4 system calls:") report && List.exists (fun l -> has l "C6 capacity:") report);
+      let frames = by_rows parts s in
+      check (Printf.sprintf "%s: %d outcome parities and %d frame-row parities" label t (List.length frames))
+        (count_lines listing "-> parity" = t + List.length frames);
+      check (Printf.sprintf "%s: %d Z readouts of the window ancilla" label a) (count_lines listing "measure  basis=Z  ancilla[" >= a);
+      let updates = List.length (List.concat frames) in
+      check (Printf.sprintf "%s: %d frame updates" label updates) (count_lines listing "-> pauli_frame_update" = updates);
+      let program_c = List.find_map (fun l -> if has l "program[data:" then
+          (match String.split_on_char ',' l with
+           | _ :: _ :: c :: _ -> int_of_string_opt (String.trim (List.nth (String.split_on_char ':' c) 1))
+           | _ -> None) else None) (String.split_on_char '\n' listing) in
+      check (label ^ ": the program's record register covers the readout band")
+        (match program_c with Some c -> c >= t + a | None -> false);
+      if label = "one block 1" then begin
+        (match compile (file ~decode:false ()) with
+         | Error m -> check "a split whose syndrome band is never decoded is refused" (has m "is not decoded before its split" || has m "before the decode of its syndrome band")
+         | Ok _ -> check "a split whose syndrome band is never decoded is refused" false);
+        (match compile (file ~drounds:1 ()) with
+         | Error m -> check "a decode over other rounds than the extraction is refused" (has m "is decoded over" || has m "rounds, the extraction has")
+         | Ok _ -> check "a decode over other rounds than the extraction is refused" false)
+      end
+
+let () =
+  let target ops = String.concat " " (List.map (fun (l, i) -> Printf.sprintf "%s[LogicData[0][%d]]" (Qppm_ast.pkind_pretty l) i) ops) in
+  List.iteri (fun i (cn, products) ->
+      let w = Surgery_generator.generate ~name:(Printf.sprintf "Gen%d" i) (code cn) products in
+      one (Printf.sprintf "one block %d" i) ~cn ~ns:1 [ w.part ] w.system
+        (String.concat " & " (List.map target products)) (List.length products))
+    [ "FourTwoTwo", [ [ Qppm_ast.Z, 0 ] ];
+      "FourTwoTwo", [ [ Qppm_ast.Z, 0 ]; [ Qppm_ast.Z, 1 ] ];
+      "FourTwoTwo", [ [ Qppm_ast.X, 0 ]; [ Qppm_ast.X, 1 ] ];
+      "Steane", [ [ Qppm_ast.X, 0 ] ] ];
+  let starget ops = String.concat " " (List.map (fun (s, l, i) -> Printf.sprintf "%s[LogicData[%d][%d]]" (Qppm_ast.pkind_pretty l) s i) ops) in
+  List.iteri (fun i (cn, ns, products) ->
+      let w = Surgery_generator.generate_system ~name:(Printf.sprintf "Br%d" i) (List.init ns (fun _ -> code cn)) products in
+      one (Printf.sprintf "bridged %d" i) ~cn ~ns w.parts w.bsystem
+        (String.concat " & " (List.map starget products)) (List.length products))
+    [ "FourTwoTwo", 2, [ [ 0, Qppm_ast.Z, 0; 1, Qppm_ast.Z, 0 ] ];
+      "FourTwoTwo", 2, [ [ 0, Qppm_ast.Z, 0; 1, Qppm_ast.Z, 0 ]; [ 0, Qppm_ast.Z, 1; 1, Qppm_ast.Z, 1 ] ];
+      "FourTwoTwo", 3, [ [ 0, Qppm_ast.Z, 0; 1, Qppm_ast.Z, 0 ]; [ 1, Qppm_ast.Z, 0; 2, Qppm_ast.Z, 0 ] ];
+      "Steane", 2, [ [ 0, Qppm_ast.X, 0; 1, Qppm_ast.X, 0 ] ] ];
+  if !fails > 0 then exit 1

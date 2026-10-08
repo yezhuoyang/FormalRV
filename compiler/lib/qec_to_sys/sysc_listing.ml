@@ -1809,6 +1809,8 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
     | Qec_ast.Decode (_, Some (reg, b)) ->
         [ ((match reg with Qec_ast.CSyn -> "decoded:syndrome" | Qec_ast.CRec -> "decoded:c"),
            fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
+    (* a surgery window's split decodes its readout band (Sysc_expand.split_window) *)
+    | Qec_ast.SplitSurgery (_, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
     | Qec_ast.PrepState (_, Qec_ast.PFresh _) -> reencode ~port:true e.dcode
     | Qec_ast.PrepState (_, Qec_ast.PLogical f) -> reencode ~port:false (code_of f)
     | Qec_ast.MeasLogical (f, _) -> if Sysc_expand.is_port f then [] else reencode ~port:false (code_of f)
