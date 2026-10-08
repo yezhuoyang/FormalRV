@@ -51,6 +51,7 @@ let instantiate (site : gexpr) (mb : gexpr) (t : tmpl) : ast =
   | Synth r -> Ppmc.ppm_rot_synth r
   | CczTel (a, b, c) -> Ppmc.ccz_tel site mb a b c
   | CcxTel (a, b, t) -> Ppmc.ccx_tel site mb a b t
+  | AutoCcx (a, b, t) -> Ppmc.auto_ccx site mb a b t
 
 (** [A-Block]. *)
 let block (c : cursor) (ts : block) : ast * cursor =

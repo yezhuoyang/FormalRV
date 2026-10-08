@@ -293,6 +293,49 @@ let ccx_tel (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
     ; Cond (m 0, Cond (m 2, FrameP [ fb ]))
     ; Cond (m 1, Cond (m 2, FrameP [ fa ])) ]
 
+(** CCX(a, b, t) THROUGH ONE |AutoCCZ> STATE (rule S-ACCX; R1's `lower_autoccz ~toffoli:true`,
+    Gidney & Fowler 2019).  Nine sites: the CCZ state x y z at s, s+1, s+2 and one routing pair
+    per possible CZ fix-up, (s+3, s+4) for (b,t), (s+5, s+6) for (a,t), (s+7, s+8) for (a,b),
+    each prepared as CZ|++> and CNOT-linked from its two state qubits.  The target couples
+    through M(X_t Z_z), so its frames are X_t.  A pair is read in Z when its choice record is 1
+    (applying the fix-up) and in X when it is 0: the fix-ups are measurement bases, and no
+    Clifford touches the data.  18 records: 3 surgeries, 3 X readouts, and two slots per
+    routing block (its Z and its X reading). *)
+let auto_ccx (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
+  let site i = fold_e (Add (s, Lit i)) in
+  let anc k i = { qubit = site i; kind = k; reg = Anc; sel = None } in
+  let m i = m_at mb i in
+  let fa = zq a and fb = zq b and ft = { (zq t) with kind = X } in
+  (* A pair, branch by branch; each branch's frames read only records written in it, so no
+     record is read after the guard that wrote it closes. *)
+  let pair choice (u, pu) (v, pv) (k1, k2) r =
+    let z1 = m r and x1 = m (r + 1) and z2 = m (r + 2) and x2 = m (r + 3) in
+    [ Cond (choice, seq_all
+        [ MeasP ([ anc Z k1 ], z1); MeasP ([ anc Z k2 ], z2)
+        ; Cond (z2, FrameP [ u ]); Cond (pv, FrameP [ u ])
+        ; Cond (z1, FrameP [ v ]); Cond (pu, FrameP [ v ]) ])
+    ; CondNot (choice, seq_all
+        [ MeasP ([ anc X k1 ], x1); MeasP ([ anc X k2 ], x2)
+        ; Cond (x1, FrameP [ u ]); Cond (x2, FrameP [ v ]) ]) ] in
+  let pair_bt = pair (m 0) (fb, m 1) (ft, m 2) (3, 4) 6 in
+  let pair_at = pair (m 1) (fa, m 0) (ft, m 2) (5, 6) 10 in
+  let pair_ab = pair (m 2) (fa, m 0) (fb, m 1) (7, 8) 14 in
+  seq_all
+    ([ PrepMagic (AutoCczState, s)
+     ; MeasP ([ fa; anc Z 0 ], m 0)
+     ; MeasP ([ fb; anc Z 1 ], m 1)
+     ; MeasP ([ ft; anc Z 2 ], m 2)
+     ; MeasP ([ anc X 0 ], m 3)
+     ; MeasP ([ anc X 1 ], m 4)
+     ; MeasP ([ anc X 2 ], m 5) ]
+     @ pair_bt @ pair_at @ pair_ab
+     @ [ Cond (m 0, Cond (m 1, FrameP [ ft ]))
+       ; Cond (m 0, Cond (m 2, FrameP [ fb ]))
+       ; Cond (m 1, Cond (m 2, FrameP [ fa ])) ]
+     (* the readout frames last: the scoper keeps the site bindings only through guards that
+        read an ancilla, and the pairs read their sites after the surgeries *)
+     @ [ Cond (m 3, FrameP [ fa ]); Cond (m 4, FrameP [ fb ]); Cond (m 5, FrameP [ ft ]) ])
+
 (** ⚠ THE RESOURCE FIELDS ARE ARRAY PARAMETERS, NOT NUMBERS THIS FILE CHOSE. *)
 let ppm_rot_synth (r : rot_sym) : ast =
   PpmRot
@@ -450,6 +493,7 @@ let rec counts_with (m : memo) (p : ast) : counts =
   (* ⚠ A GUARDED BODY IS CHARGED UNCONDITIONALLY.  Whether the outcome fires is a
      RUN-TIME fact; the declaration must cover the branch that does.  A CEILING. *)
   | Cond (_, b) -> { (counts_with m b) with ceil = true }
+  | CondNot (_, b) -> { (counts_with m b) with ceil = true }
   (* ⚠ A BRANCH IS THE **SUM**, NOT THE MAX: this is a resource CEILING. *)
   | Ite (_, x, y) -> { (add_counts (counts_with m x) (counts_with m y)) with ceil = true }
   (* ⚠⚠⚠ **`trips * body` REQUIRES A BODY COUNT THAT DOES NOT MENTION THE BINDER.**
@@ -592,6 +636,7 @@ let species_pretty = function
   | TState -> "|T>"
   | CczState -> "|CCZ>"
   | YPlus -> "|Y+>"
+  | AutoCczState -> "|AutoCCZ>"
 
 let ind n = String.make n ' '
 
@@ -637,6 +682,7 @@ let rec render_body (i : int) (p : ast) : string list =
       [ ind i ^ head ^ "(" ^ argtxt ^ ") " ^ map_of m ]
   | App (a, b) -> render_body i a @ render_body i b
   | Cond (c, b) -> (ind i ^ "when " ^ csite_pretty c ^ ":") :: render_body (i + 2) b
+  | CondNot (c, b) -> (ind i ^ "when !" ^ csite_pretty c ^ ":") :: render_body (i + 2) b
   (* ⚠ A PLACED BLOCK IS NOT ARTIFACT SYNTAX (owner, 2026-09-21; `Parser.lean` refuses it).
      A placement rides on the instruction: an embedded call takes the offset into its own
      map, and anything else under an `Embed` is refused rather than printed as a block. *)

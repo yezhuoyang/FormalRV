@@ -201,6 +201,7 @@ let rec iter_exprs (f : gexpr -> unit) (p : ast) : unit =
   | ForRangeDown (_, hi, b) -> f hi; iter_exprs f b
   | Ite (q, a, b) -> pred q; iter_exprs f a; iter_exprs f b
   | Cond (c, b) -> f c.cidx; iter_exprs f b
+  | CondNot (c, b) -> f c.cidx; iter_exprs f b
   | Embed (e, b) -> f e; iter_exprs f b
   | Call (_, args, m) -> List.iter f args; (match m with MapId -> () | MapShift e -> f e)
   | MeasP (fs, d) -> List.iter factor fs; f d.cidx
@@ -258,6 +259,7 @@ let rec collect sm stack off binders (p : ast) (out : access list ref) : unit =
   | ForRangeDown (v, hi, b) -> go ((v, Lit 0, hi) :: binders) b
   | Ite (_, a, b) -> go binders a; go binders b
   | Cond (_, b) -> go binders b
+  | CondNot (_, b) -> go binders b
   | Embed (e, b) -> collect sm stack (shift_by off e) binders b out
   | MeasP (fs, _) | FrameP fs -> List.iter factor fs
   | FrameC fs -> List.iter (fun (f : pfactor) -> if f.reg = Q then add X f.qubit) fs
@@ -316,7 +318,7 @@ let rec base_only sm stack name p : bool =
           | App (a, b) -> walk a; walk b
           | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) -> walk b
           | Ite (_, a, b) -> walk a; walk b
-          | Cond (_, b) | Embed (_, b) -> walk b
+          | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> walk b
           | MeasP (fs, _) | FrameP fs -> List.iter factor fs
           | PpmRot r -> List.iter factor r.paxis
           | Rot r -> List.iter factor r.raxis

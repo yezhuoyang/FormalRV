@@ -132,7 +132,7 @@ type report = { mutable requests : int; mutable shapes : int; mutable items : in
 let rec requests (acc : (bool * pkind list) list) (p : ast) : (bool * pkind list) list =
   match p with
   | App (a, b) | Ite (_, a, b) -> requests (requests acc a) b
-  | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | Embed (_, b) ->
+  | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | CondNot (_, b) | Embed (_, b) ->
       requests acc b
   | PpmRot r ->
       List.iter (fun (f : pfactor) ->

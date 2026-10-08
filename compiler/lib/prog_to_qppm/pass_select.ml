@@ -32,6 +32,7 @@ type tmpl =
   | Synth of rot_sym
   | CczTel of gexpr * gexpr * gexpr
   | CcxTel of gexpr * gexpr * gexpr
+  | AutoCcx of gexpr * gexpr * gexpr
 
 type block = tmpl list
 
@@ -54,6 +55,7 @@ let anc_demand : tmpl -> int = function
   | Inject _ -> 3
   | CczTel _ -> 12
   | CcxTel _ -> 12
+  | AutoCcx _ -> 9
   | _ -> 0
 
 (** Outcome records one instance writes.  A π/4 writes two; a π/8 writes two plus
@@ -63,6 +65,7 @@ let rec_demand : tmpl -> int = function
   | Inject r -> if r.rneg then 6 else 4
   | CczTel _ -> 24
   | CcxTel _ -> 24
+  | AutoCcx _ -> 18
   | _ -> 0
 
 (* ── The optional window rule S-CCZ (docs/design/CCZ_SELECTION_PASS.md). ──────
@@ -106,9 +109,19 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
 
    Q is a positive pi/4 rotation (all four), as R1's Toffoli fusion and Lean's
    `ToffoliAlgebra.quarter_ccz`; in time order the six steps are CCX(a,b,t) up to a global
-   phase (Lean `CczTeleport.denote_ccxWindow`). *)
+   phase (Lean `CczTeleport.denote_ccxWindow`).
 
-let ccx_enabled = ref false
+   The rule S-ACCX matches the same window and emits the whole Toffoli through one |AutoCCZ>
+   state instead (R1's `lower_autoccz ~toffoli:true` form; `Ppmc.auto_ccx`):
+
+     d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t) ++ rs =>S* AutoCcx(a,b,t) :: ts   [S-ACCX]
+
+   Which of the two fires is ONE three-valued option, the Toffoli form (user decision
+   2026-10-06): `TofOff` (neither), `TofPlain` (S-CCX) or `TofAuto` (S-ACCX). *)
+
+type tof_form = TofOff | TofPlain | TofAuto
+
+let tof_form : tof_form ref = ref TofOff
 
 let is_depth (k : int) (r : rot_sym) = closed_e r.rexp && eval0 r.rexp = k
 
@@ -140,8 +153,10 @@ let rec select_run (dist : Ppmc.dwires) (rs : rot_sym list) : block =
   match rs with
   | [] -> []
   | r :: rest -> (
-      match if !ccx_enabled then match_ccx dist rs else None with
-      | Some ((a, b, t), rest') -> CcxTel (a, b, t) :: select_run dist rest'
+      match if !tof_form <> TofOff then match_ccx dist rs else None with
+      | Some ((a, b, t), rest') ->
+          (if !tof_form = TofAuto then AutoCcx (a, b, t) else CcxTel (a, b, t))
+          :: select_run dist rest'
       | None ->
       match if !ccz_enabled then match_ccz dist rs else None with
       | Some ((a, b, c), rest') -> CczTel (a, b, c) :: select_run dist rest'
@@ -163,6 +178,8 @@ let tmpl_pretty : tmpl -> string = function
       "ccz-teleport " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty c ^ "   [anc 12, rec 24]"
   | CcxTel (a, b, t) ->
       "ccz-toffoli " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 12, rec 24]"
+  | AutoCcx (a, b, t) ->
+      "autoccz-toffoli " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 9, rec 18]"
 
 let render (p : tmpl_ir) : string list =
   Pass_ir.render (fun i b -> List.map (fun t -> Pass_ir.ind i ^ tmpl_pretty t) b) 2 p

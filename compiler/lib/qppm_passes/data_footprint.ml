@@ -60,6 +60,7 @@ let events (body : ast) : event list =
          | _ -> walk off binders x; walk off binders y
          | exception Refused _ -> ())
     | Cond (_, b) -> walk off binders b
+    | CondNot (_, b) -> walk off binders b
     | Embed (e, b) ->
         (match of_gexpr e with
          | e -> walk (fold (Add (off, e))) binders b

@@ -74,7 +74,7 @@ type preparation =
   ; destination : band; bindings : (idx * idx) list }
 
 let preparation ~(start:Resource_frame.t) ~source species =
-  let width = match species with Qppm_ast.CczState -> 3 | TState | YPlus -> 1 in
+  let width = match species with Qppm_ast.CczState -> 3 | AutoCczState -> 9 | TState | YPlus -> 1 in
   (* Advance one block at a time, preserving the compiler's existing expression
      shape as well as CCZ's ordered, individually addressable logical ports. *)
   let rec ports i next =
@@ -92,6 +92,7 @@ let preparation_body p =
   let state = match p.species with
     | Qppm_ast.TState -> Magic(MTState,Lit 1,Some p.destination)
     | CczState -> Magic(MCczState,Lit 1,Some p.destination)
+    | AutoCczState -> Magic(MAutoCczState,Lit 1,Some p.destination)
     | YPlus -> PrepState(PSYPlus,PFresh p.destination) in
   seq_all [Stmt(Alloc(ALogical,p.destination));Stmt state]
 

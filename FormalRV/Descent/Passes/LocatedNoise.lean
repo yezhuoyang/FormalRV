@@ -40,13 +40,39 @@ section Model
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
-open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire)
-open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
+open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire condNotCom)
+open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving ComOK c_eval_trace_preserving)
 open scoped Matrix ComplexOrder
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
 variable {dim : Nat}
+
+/-! ## The negated guard
+
+`condNot c b` is allocated as `X w; cif w b; X w` on the record wire `w` the guard resolves to
+(`ToCirc.allocCircAt`; command `AllocatedNormalization.condNotCom`, allocation facts
+`AllocatedNormalization.condNot`/`condNot_inv`).  The record flips are classical: they carry no
+location. -/
+
+/-- The record flip of a negated guard: `X` on the record wire `k`. -/
+noncomputable def recFlipCom (k : Nat) : BaseCom dim := Com.embedU (BaseUCom.X k)
+
+/-- Its channel. -/
+noncomputable def recFlip (k : Nat) : Square dim → Square dim := c_eval (recFlipCom (dim := dim) k)
+
+theorem comOK_recFlip {k : Nat} (hk : k < dim) : ComOK (recFlipCom (dim := dim) k) :=
+  .embedU (UCom.WellTyped.app1 hk)
+
+theorem chan_recFlip {k : Nat} (hk : k < dim) : Chan (recFlip (dim := dim) k) :=
+  chan_c_eval (comOK_recFlip hk)
+
+theorem recFlip_trace {k : Nat} (hk : k < dim) (ρ : Square dim) : (recFlip k ρ).trace = ρ.trace :=
+  c_eval_trace_preserving (comOK_recFlip hk) ρ
+
+theorem c_eval_condNotCom (k : Nat) (Cb : BaseCom dim) (ρ : Square dim) :
+    c_eval (condNotCom k Cb) ρ = recFlip k (c_eval (Com.meas k Cb Com.cskip) (recFlip k ρ)) := by
+  simp only [condNotCom, recFlip, recFlipCom, c_eval_useq]
 
 /-- ★ **The located error rates of the PPM machine**, one per kind of location. -/
 structure LocRates where
@@ -87,6 +113,7 @@ theorem locRate_eq (rs : LocRates) (x : QParamPPMAST) (hx : isLeaf x = true) :
   | measP ps c => simp [locRate, countL, countT]
   | frameP ps => simp [locRate, countL, countT]
   | parityC v n s q d => simp [locRate, countL, countT]
+  | prepAutoCcz a => simp [locRate, countL, countT]
   | _ => simp [isLeaf] at hx
 
 /-- ★ **The noise at one location of rate `p`**: a channel, trace preserving, within `2·p` of the
@@ -143,6 +170,14 @@ inductive LocatedAs (rs : LocRates) (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
       {Nb : Square dim → Square dim} {v : Nat}
       (hw : controlWire s c = some w) (hb : LocatedAs rs ae dim env cfg s s' b Nb v) :
       LocatedAs rs ae dim env cfg s s' (.cond c b) (condMap (w.eval env ae) Nb) v
+  /-- A negated guard: the record flipped, the body's realisation on its `1` branch, the record
+  flipped back.  The flips are classical and carry no location. -/
+  | condNot {cfg : Placement} {s s' : ACursor} {c : CSite} {w : GExpr} {b : QParamPPMAST}
+      {Nb : Square dim → Square dim} {v : Nat}
+      (hw : controlWire s c = some w) (hk : w.eval env ae < dim)
+      (hb : LocatedAs rs ae dim env cfg s s' b Nb v) :
+      LocatedAs rs ae dim env cfg s s' (.condNot c b)
+        (recFlip (w.eval env ae) ∘ condMap (w.eval env ae) Nb ∘ recFlip (w.eval env ae)) v
   | embed {cfg : Placement} {s s' : ACursor} {o : GExpr} {b : QParamPPMAST}
       {N : Square dim → Square dim} {v : Nat}
       (hb : LocatedAs rs ae dim env { cfg with dataOff := .add cfg.dataOff o } s s' b N v) :
@@ -166,6 +201,62 @@ theorem locSum_mono {rs : LocRates} (hrs : rs.Nonneg) (x : QParamPPMAST) {v V : 
   have := mul_le_mul_of_nonneg_left hc hrs.2.2
   simp only [locSum]
   linarith
+
+/-- The `when` step: a body realisation within `2·L` of its ideal command gives a guarded
+realisation within `2·L` of the guarded command, and the guarded command loses no trace. -/
+theorem cond_step {k : Nat} {Nb : Square dim → Square dim} {Cb : BaseCom dim} {L : ℝ}
+    (hL : 0 ≤ L) (cNb : Chan Nb)
+    (trb : ∀ ρ : Square dim, ρ.PosSemidef → (c_eval Cb ρ).trace.re ≤ ρ.trace.re)
+    (erb : ∀ ρ : Square dim, ρ.PosSemidef → ∀ O : Square dim, Obs O →
+      ‖(O * (Nb ρ - c_eval Cb ρ)).trace‖ ≤ 2 * L * ρ.trace.re) :
+    Chan (condMap k Nb) ∧
+      (∀ ρ : Square dim, ρ.PosSemidef →
+        (c_eval (Com.meas k Cb Com.cskip) ρ).trace.re ≤ ρ.trace.re) ∧
+      ∀ ρ : Square dim, ρ.PosSemidef → ∀ O : Square dim, Obs O →
+        ‖(O * (condMap k Nb ρ - c_eval (Com.meas k Cb Com.cskip) ρ)).trace‖ ≤
+          2 * L * ρ.trace.re := by
+  refine ⟨chan_branch k cNb chan_id, fun ρ hρ ↦ ?_, fun ρ hρ O hO ↦ ?_⟩
+  · have hP := branch_psd (dim := dim) k true hρ
+    have t := trb _ hP
+    have hs := branch_trace_le (dim := dim) k hρ
+    simp only [c_eval_meas, c_eval_skip, Matrix.trace_add, Complex.add_re]
+    linarith
+  · have hP := branch_psd (dim := dim) k true hρ
+    have hQ := branch_psd (dim := dim) k false hρ
+    have hs := branch_trace_le (dim := dim) k hρ
+    have q0 := re_trace_nonneg hQ
+    have nb : 0 ≤ 2 * L := by linarith
+    have e : condMap k Nb ρ - c_eval (Com.meas k Cb Com.cskip) ρ =
+        Nb (BaseUCom.proj k dim true * ρ * (BaseUCom.proj k dim true)ᴴ) -
+          c_eval Cb (BaseUCom.proj k dim true * ρ * (BaseUCom.proj k dim true)ᴴ) := by
+      simp only [condMap, c_eval_meas, c_eval_skip]
+      abel
+    rw [e]
+    calc _ ≤ 2 * L * (BaseUCom.proj k dim true * ρ * (BaseUCom.proj k dim true)ᴴ).trace.re :=
+          erb _ hP O hO
+      _ ≤ 2 * L * ρ.trace.re := mul_le_mul_of_nonneg_left (by linarith) nb
+
+/-- Conjugating by a trace-preserving channel `F` (the record flips) keeps a step's bounds. -/
+theorem conj_step {F M I : Square dim → Square dim} {L : ℝ} (cF : Chan F)
+    (tF : ∀ ρ : Square dim, (F ρ).trace = ρ.trace) (cM : Chan M)
+    (tI : ∀ ρ : Square dim, ρ.PosSemidef → (I ρ).trace.re ≤ ρ.trace.re)
+    (er : ∀ ρ : Square dim, ρ.PosSemidef → ∀ O : Square dim, Obs O →
+      ‖(O * (M ρ - I ρ)).trace‖ ≤ 2 * L * ρ.trace.re) :
+    Chan (F ∘ M ∘ F) ∧
+      (∀ ρ : Square dim, ρ.PosSemidef → (F (I (F ρ))).trace.re ≤ ρ.trace.re) ∧
+      ∀ ρ : Square dim, ρ.PosSemidef → ∀ O : Square dim, Obs O →
+        ‖(O * (F (M (F ρ)) - F (I (F ρ)))).trace‖ ≤ 2 * L * ρ.trace.re := by
+  refine ⟨cF.comp (cM.comp cF), fun ρ hρ ↦ ?_, fun ρ hρ O hO ↦ ?_⟩
+  · have h := tI _ (cF.psd ρ hρ)
+    rw [tF] at h
+    rw [tF]
+    exact h
+  · obtain ⟨O', hO', eO⟩ := cF.dual O hO
+    have e : (O * (F (M (F ρ)) - F (I (F ρ)))).trace = (O' * (M (F ρ) - I (F ρ))).trace := by
+      rw [Matrix.mul_sub, Matrix.trace_sub, eO, eO, Matrix.mul_sub, Matrix.trace_sub]
+    rw [e]
+    have h := er _ (cF.psd ρ hρ) O' hO'
+    rwa [tF] at h
 
 /-- ★★★ **Located errors add.**  A located realisation of an allocated ground program is a channel
 within `2·(pL·N_L + pT·N_T + pI·v)` of the ideal one on every observable; and the ideal channel is
@@ -257,29 +348,25 @@ theorem LocatedAs.close {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : V
   | @cond cfg s s' c w b Nb v hw hb ihb =>
     obtain ⟨Cb, hCb, cNb, trb, erb⟩ := ihb
     set k := w.eval env ae
+    obtain ⟨cM, tM, eM⟩ := cond_step (k := k) (locSum_nonneg hrs b v) cNb trb erb
+    have el : locSum rs (.cond c b) v = locSum rs b v := by simp only [locSum, countL, countT]
     refine ⟨Com.meas k Cb Com.cskip,
-      FormalRV.QParamSpecPPM.AllocatedNormalization.cond hw hCb,
-      chan_branch k cNb chan_id, fun ρ hρ ↦ ?_, fun ρ hρ O hO ↦ ?_⟩
-    · have hP := branch_psd (dim := dim) k true hρ
-      have t := trb _ hP
-      have hs := branch_trace_le (dim := dim) k hρ
-      simp only [c_eval_meas, c_eval_skip, Matrix.trace_add, Complex.add_re]
-      linarith
-    · have hP := branch_psd (dim := dim) k true hρ
-      have hQ := branch_psd (dim := dim) k false hρ
-      have hs := branch_trace_le (dim := dim) k hρ
-      have q0 := re_trace_nonneg hQ
-      have nb : 0 ≤ 2 * locSum rs b v := by linarith [locSum_nonneg hrs b v]
-      have e : condMap k Nb ρ - c_eval (Com.meas k Cb Com.cskip) ρ =
-          Nb (BaseUCom.proj k dim true * ρ * (BaseUCom.proj k dim true)ᴴ) -
-            c_eval Cb (BaseUCom.proj k dim true * ρ * (BaseUCom.proj k dim true)ᴴ) := by
-        simp only [condMap, c_eval_meas, c_eval_skip]
-        abel
-      have el : locSum rs (.cond c b) v = locSum rs b v := by simp only [locSum, countL, countT]
-      rw [e, el]
-      calc _ ≤ 2 * locSum rs b v *
-            (BaseUCom.proj k dim true * ρ * (BaseUCom.proj k dim true)ᴴ).trace.re := erb _ hP O hO
-        _ ≤ 2 * locSum rs b v * ρ.trace.re := mul_le_mul_of_nonneg_left (by linarith) nb
+      FormalRV.QParamSpecPPM.AllocatedNormalization.cond hw hCb, cM, tM, fun ρ hρ O hO ↦ ?_⟩
+    rw [el]
+    exact eM ρ hρ O hO
+  | @condNot cfg s s' c w b Nb v hw hk hb ihb =>
+    obtain ⟨Cb, hCb, cNb, trb, erb⟩ := ihb
+    set k := w.eval env ae
+    obtain ⟨cM, tM, eM⟩ := cond_step (k := k) (locSum_nonneg hrs b v) cNb trb erb
+    obtain ⟨cN, tN, eN⟩ := conj_step (chan_recFlip hk) (recFlip_trace hk) cM tM eM
+    have el : locSum rs (.condNot c b) v = locSum rs b v := by
+      simp only [locSum, countL, countT]
+    refine ⟨condNotCom k Cb, FormalRV.QParamSpecPPM.AllocatedNormalization.condNot hw hCb, cN,
+      fun ρ hρ ↦ ?_, fun ρ hρ O hO ↦ ?_⟩
+    · rw [c_eval_condNotCom]
+      exact tN ρ hρ
+    · rw [c_eval_condNotCom, el]
+      exact eN ρ hρ O hO
   | @embed cfg s s' o b N v hb ihb =>
     obtain ⟨C, hC, cN, tr, er⟩ := ihb
     have el : locSum rs (.embed o b) v = locSum rs b v := by simp only [locSum, countL, countT]
@@ -303,6 +390,10 @@ inductive IdealAs (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
       {Cb : BaseCom dim} (hw : controlWire s c = some w)
       (hb : IdealAs ae dim env cfg s s' b Cb) :
       IdealAs ae dim env cfg s s' (.cond c b) (Com.meas (w.eval env ae) Cb Com.cskip)
+  | condNot {cfg : Placement} {s s' : ACursor} {c : CSite} {w : GExpr} {b : QParamPPMAST}
+      {Cb : BaseCom dim} (hw : controlWire s c = some w) (hk : w.eval env ae < dim)
+      (hb : IdealAs ae dim env cfg s s' b Cb) :
+      IdealAs ae dim env cfg s s' (.condNot c b) (condNotCom (w.eval env ae) Cb)
   | embed {cfg : Placement} {s s' : ACursor} {o : GExpr} {b : QParamPPMAST} {C : BaseCom dim}
       (hb : IdealAs ae dim env { cfg with dataOff := .add cfg.dataOff o } s s' b C) :
       IdealAs ae dim env cfg s s' (.embed o b) C
@@ -333,6 +424,13 @@ theorem LocatedAs.ideal {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : V
       funext ρ; simp only [condMap, c_eval_meas, c_eval_skip]
     rw [e]
     exact LocatedAs.cond hw ihb
+  | @condNot cfg s s' c w b Cb hw hk hb ihb =>
+    have e : c_eval (condNotCom (w.eval env ae) Cb) =
+        recFlip (w.eval env ae) ∘ condMap (w.eval env ae) (c_eval Cb) ∘ recFlip (w.eval env ae) := by
+      funext ρ
+      simp only [c_eval_condNotCom, Function.comp, condMap, c_eval_meas, c_eval_skip]
+    rw [e]
+    exact LocatedAs.condNot hw hk ihb
   | embed hb ihb => exact LocatedAs.embed ihb
 
 end Model

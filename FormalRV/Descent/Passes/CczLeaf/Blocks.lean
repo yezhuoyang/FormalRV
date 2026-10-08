@@ -82,12 +82,11 @@ theorem runSound_false (admS : Circ → VarEnv → Nat → Prop)
   exact pend1_sound gs genv ae dim D Bmax Rmax pol eps admS hsynth cfg hL env σ ⟨[], [], c⟩ n mn
     st bb am hst h
 
-/-- With a certified policy: every checked run, with or without the window rules.
-⚠ Not for `S-ACCX` (`tof = .auto`): its leaf rule `rotsSound_accx` is not installed. -/
-theorem runSound_mixed (ccz : Bool) (tof : TofForm) (htof : tof ≠ .auto) (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) :
+/-- With a certified policy: every checked run, with or without the window rules. -/
+theorem runSound_mixed (ccz : Bool) (tof : TofForm) (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) :
     RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof (MixedOK D ae) :=
   fun cfg env σ n mn c st bb am hL hst h ↦
-    mixed_sound_with hcert cfg hL env σ ccz tof htof n mn c st bb am hst h
+    mixed_sound_with hcert cfg hL env σ ccz tof n mn c st bb am hst h
 
 /-- ★ **Pending runs**, flushed at block offsets `n mn`. -/
 theorem pendL_sound_with (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop)

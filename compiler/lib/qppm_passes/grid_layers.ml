@@ -84,6 +84,7 @@ let rec subst_ast v r p =
   | ForRangeDown (x, hi, b) -> ForRangeDown (x, s hi, under x b)
   | Ite (pr, a, b) -> Ite (subst_pred v r pr, sa a, sa b)
   | Cond (c, b) -> Cond (subst_site v r c, sa b)
+  | CondNot (c, b) -> CondNot (subst_site v r c, sa b)
   | Embed (e, b) -> Embed (s e, sa b)
   | Call (n, args, m) ->
       Call (n, List.map s args, (match m with MapId -> MapId | MapShift e -> MapShift (s e)))
@@ -134,6 +135,7 @@ let check_trip a b body =
     | App (x, y) -> go x; go y
     | Ite (_, x, y) -> go x; go y
     | Cond (c, x) -> own_read c; go x
+    | CondNot (c, x) -> own_read c; go x
     | MeasP (fs, dst) -> List.iter (factor ~frame:false) fs; write dst
     | Meas (q, d) -> data q; write { creg = C; cidx = d }
     | ParityC (_, _, _, _, dst) -> write dst

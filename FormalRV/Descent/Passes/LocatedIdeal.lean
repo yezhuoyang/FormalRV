@@ -31,7 +31,7 @@ open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
-open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire)
+open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire condNotCom alloc_condNot_eq)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
 open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
 open scoped Matrix ComplexOrder
@@ -134,6 +134,44 @@ theorem comOK_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Na
   | .call _ _ _, _, _, _, hok, _ => by simp [circOKB] at hok
   | .prim _ _, _, _, _, hok, _ => by simp [circOKB] at hok
 
+/-- ★ **A checked circuit lowers**: `circOKB` refuses every constructor `toBaseCom` refuses. -/
+theorem toBaseCom_some_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Nat),
+    circOKB ae dim env off c = true → ∃ C : BaseCom dim, c.toBaseCom ae dim env off = some C
+  | .skip, _, _, _ => ⟨_, rfl⟩
+  | .X _, _, _, _ => ⟨_, rfl⟩
+  | .H _, _, _, _ => ⟨_, rfl⟩
+  | .Rz _ _, _, _, _ => ⟨_, rfl⟩
+  | .CX _ _, _, _, _ => ⟨_, rfl⟩
+  | .CCX _ _ _, _, _, _ => ⟨_, rfl⟩
+  | .measure _ _, _, _, _ => ⟨_, rfl⟩
+  | .cif c b, env, off, hok => by
+      simp only [circOKB, Bool.and_eq_true] at hok
+      obtain ⟨B, hB⟩ := toBaseCom_some_of_circOKB ae b env off hok.2
+      exact ⟨Com.meas (c.eval env ae) B Com.cskip, by simp only [Circ.toBaseCom, hB]⟩
+  | .seq a b, env, off, hok => by
+      simp only [circOKB, Bool.and_eq_true] at hok
+      obtain ⟨A, hA⟩ := toBaseCom_some_of_circOKB ae a env off hok.1
+      obtain ⟨B, hB⟩ := toBaseCom_some_of_circOKB ae b env off hok.2
+      exact ⟨Com.useq A B, by simp only [Circ.toBaseCom, hA, hB]⟩
+  | .ite p a b, env, off, hok => by
+      cases hp : p.eval env ae with
+      | true =>
+        simp only [circOKB, hp, if_true] at hok
+        obtain ⟨A, hA⟩ := toBaseCom_some_of_circOKB ae a env off hok
+        exact ⟨A, by simp only [Circ.toBaseCom, hp, if_true, hA]⟩
+      | false =>
+        simp only [circOKB, hp, Bool.false_eq_true, if_false] at hok
+        obtain ⟨B, hB⟩ := toBaseCom_some_of_circOKB ae b env off hok
+        exact ⟨B, by simp only [Circ.toBaseCom, hp, Bool.false_eq_true, if_false, hB]⟩
+  | .cifPar _ _ _ _ _, _, _, hok => by simp [circOKB] at hok
+  | .ctrl _ _, _, _, hok => by simp [circOKB] at hok
+  | .embed _ _, _, _, hok => by simp [circOKB] at hok
+  | .forRange _ _ _ _, _, _, hok => by simp [circOKB] at hok
+  | .forRangeH _ _ _ _, _, _, hok => by simp [circOKB] at hok
+  | .forRangeDown _ _ _, _, _, hok => by simp [circOKB] at hok
+  | .call _ _ _, _, _, hok => by simp [circOKB] at hok
+  | .prim _ _, _, _, hok => by simp [circOKB] at hok
+
 /-! ## The program checker -/
 
 /-- The programs a located realisation exists for: leaves, `nop`, sequence, `when`, placement. -/
@@ -141,8 +179,7 @@ def locShape : QParamPPMAST → Bool
   | .nop => true
   | .app a b => locShape a && locShape b
   | .cond _ b => locShape b
-  -- ⚠ S-ACCX stage 2: no located realisation of the negated guard yet (stage 3)
-  | .condNot _ _ => false
+  | .condNot _ b => locShape b
   | .embed _ b => locShape b
   | x => isLeaf x
 
@@ -236,6 +273,21 @@ theorem progOKB_cond {cfg : Placement} {s : ACursor} {ae : ArrEnv} {env : VarEnv
   | some r =>
     simp only [hb, Option.map_some, circOKB, Bool.and_eq_true, decide_eq_true_eq] at hc
     exact ⟨hc.1, lb, hc.2⟩
+
+theorem progOKB_condNot {cfg : Placement} {s : ACursor} {ae : ArrEnv} {env : VarEnv}
+    {c : CSite} {w : GExpr} {b : QParamPPMAST}
+    (hok : progOKB cfg s ae dim env (.condNot c b) = true) (hw : controlWire s c = some w) :
+    w.eval env ae < dim ∧ progOKB cfg s ae dim env b = true := by
+  simp only [progOKB, locShape, Bool.and_eq_true] at hok ⊢
+  obtain ⟨lb, hc⟩ := hok
+  rw [alloc_condNot_eq, hw] at hc
+  simp only [Option.bind_some] at hc
+  cases hb : allocCircAt cfg.ancBase cfg.mBase cfg.measAnc cfg.dataOff s.base s.cmap b with
+  | none => simp [hb] at hc
+  | some r =>
+    simp only [hb, Option.map_some, circOKB, Bool.and_eq_true, decide_eq_true_eq,
+      Nat.zero_add] at hc
+    exact ⟨hc.1, lb, hc.2.1.2⟩
 
 theorem progOKB_embed (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : VarEnv) (o : GExpr)
     (b : QParamPPMAST) :
@@ -351,6 +403,17 @@ theorem progOKB_prepCcz (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : Var
     FormalRV.Symbolic.NExpr.eval]
   omega
 
+/-- A `|AutoCCZ>` preparation: the nine ancillas `ancBase + a + i` and the nine reset records
+`mBase + base + i` on the device. -/
+theorem progOKB_prepAutoCcz (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : VarEnv)
+    (a : GExpr) (ha : (GExpr.add cfg.ancBase a).eval env ae + 8 < dim)
+    (hr : (GExpr.add cfg.mBase s.base).eval env ae + 8 < dim) :
+    progOKB cfg s ae dim env (.prepAutoCcz a) = true := by
+  simp only [FormalRV.Symbolic.NExpr.eval] at ha hr
+  simp [progOKB, locShape, isLeaf, allocCircAt, prepAutoCirc, autoPairCirc, Circ.mzInto, circOKB,
+    FormalRV.Symbolic.NExpr.eval]
+  omega
+
 /-- A record parity: the fresh destination wire `mBase + base` and every source record on the
 device. -/
 theorem progOKB_parityC (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : VarEnv)
@@ -392,6 +455,12 @@ theorem idealAs_of_allocated {ae : ArrEnv} {env : VarEnv} :
       obtain ⟨A', iA, eA⟩ := idealAs_of_allocated b cfg s s' A hA ob
       exact ⟨Com.meas (w.eval env ae) A' Com.cskip, .cond hw iA,
         fun ρ ↦ by rw [e ρ]; simp only [c_eval_meas, eA]⟩
+  | .condNot c b, cfg, s, s', C, h, hok => by
+      obtain ⟨w, A, hw, hA, e⟩ := FormalRV.QParamSpecPPM.AllocatedNormalization.condNot_inv h
+      obtain ⟨hk, ob⟩ := progOKB_condNot hok hw
+      obtain ⟨A', iA, eA⟩ := idealAs_of_allocated b cfg s s' A hA ob
+      exact ⟨condNotCom (w.eval env ae) A', .condNot hw hk iA,
+        fun ρ ↦ by rw [e ρ]; simp only [c_eval_condNotCom, c_eval_meas, eA]⟩
   | .embed o b, cfg, s, s', C, h, hok => by
       rw [progOKB_embed] at hok
       obtain ⟨C', iC, eC⟩ := idealAs_of_allocated b { cfg with dataOff := .add cfg.dataOff o }
@@ -403,6 +472,7 @@ theorem idealAs_of_allocated {ae : ArrEnv} {env : VarEnv} :
   | .frameP _, _, _, _, _, h, hok => idealAs_leaf rfl h hok
   | .prepMagic _ _, _, _, _, _, h, hok => idealAs_leaf rfl h hok
   | .parityC _ _ _ _ _, _, _, _, _, h, hok => idealAs_leaf rfl h hok
+  | .prepAutoCcz _, _, _, _, _, h, hok => idealAs_leaf rfl h hok
   | .rot _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
   | .ite _ _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
   | .forRange _ _ _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
@@ -411,8 +481,6 @@ theorem idealAs_of_allocated {ae : ArrEnv} {env : VarEnv} :
   | .call _ _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
   | .ppmRot _ _ _ _ _ _ _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
   | .frameC _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
-  | .prepAutoCcz _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
-  | .condNot _ _, _, _, _, _, _, hok => by simp [progOKB, locShape, isLeaf] at hok
 
 /-! ## Every located realisation of a checked program preserves trace -/
 
@@ -452,6 +520,17 @@ theorem LocatedAs.trace_eq {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env 
     simp only [condMap, Matrix.trace_add]
     rw [ihb ob]
     exact t
+  | @condNot cfg s s' c w b Nb v hw hk hb ihb =>
+    obtain ⟨-, ob⟩ := progOKB_condNot hok hw
+    intro ρ
+    have t := c_eval_trace_preserving (ComOK.meas hk .cskip .cskip)
+      (recFlip (dim := dim) (w.eval env ae) ρ)
+    simp only [c_eval_meas, c_eval_skip, Matrix.trace_add] at t
+    show (recFlip (w.eval env ae) (condMap (w.eval env ae) Nb
+      (recFlip (w.eval env ae) ρ))).trace = ρ.trace
+    rw [recFlip_trace hk]
+    simp only [condMap, Matrix.trace_add]
+    rw [ihb ob, t, recFlip_trace hk]
   | @embed cfg s s' o b N v hb ihb =>
     rw [progOKB_embed] at hok
     exact ihb hok
@@ -484,6 +563,36 @@ def groundOKB (policy : Synthesis.Policy) (genv : PPMGadgetEnv) (f F : Nat) (ae 
       match scopeL genv F (.lit 0) [] G' with
       | none => false
       | some r => progOKB (rootCfg ab mb ma) rootCursor ae dim [] (QParamPPMAST.seqAll r.1)
+
+/-- ★★ **A checked program has a meaning**: `groundOKB` gives `groundDenote`'s command. -/
+theorem groundDenote_of_groundOKB {policy : Synthesis.Policy} {genv : PPMGadgetEnv} {f F : Nat}
+    {ae : ArrEnv} {ab mb ma : Nat} {env : VarEnv} {p : QParamPPMAST}
+    (hok : groundOKB policy genv f F ae dim ab mb ma env p = true) :
+    ∃ actual : BaseCom dim, groundDenote policy genv f F ae dim ab mb ma env p = some actual := by
+  cases hi : inst genv ae f env p with
+  | none => simp [groundOKB, hi] at hok
+  | some G =>
+    cases hv : rsv policy G with
+    | none => simp [groundOKB, hi, hv] at hok
+    | some G' =>
+      cases hs : scopeL genv F (.lit 0) [] G' with
+      | none => simp [groundOKB, hi, hv, hs] at hok
+      | some r =>
+        obtain ⟨outs, bx, am⟩ := r
+        simp only [groundOKB, hi, hv, hs] at hok
+        cases ha : allocCircAt (.lit ab) (.lit mb) (.lit ma) (.lit 0) (.lit 0) []
+            (QParamPPMAST.seqAll outs) with
+        | none => simp [progOKB, rootCfg, rootCursor, ha] at hok
+        | some r =>
+          obtain ⟨c, next, cm⟩ := r
+          have hc : circOKB ae dim [] 0 c = true :=
+            progOKB_circ (cfg := rootCfg ab mb ma) (s := rootCursor) hok ha
+          obtain ⟨C, hC⟩ := toBaseCom_some_of_circOKB ae c [] 0 hc
+          have ht : toCircFresh (.lit ab) (.lit mb) (.lit ma) (QParamPPMAST.seqAll outs) =
+              some c := by
+            simp only [toCircFresh, ha, Option.map_some]
+          refine ⟨C, ?_⟩
+          simp only [groundDenote, hi, hv, hs, Option.bind_eq_bind, Option.bind_some, ht, hC]
 
 /-- ★★★★ **The ideal run is a located realisation and preserves trace.**  For a program that
 `groundDenote` gives a meaning and that passes the checker, the ideal channel is a located
@@ -569,9 +678,13 @@ theorem locatedRow_of_checked {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthe
 #verify_clean progOKB_measP
 #verify_clean progOKB_prepMagic
 #verify_clean progOKB_parityC
+#verify_clean progOKB_condNot
+#verify_clean progOKB_prepAutoCcz
 #verify_clean idealAs_of_allocated
 #verify_clean LocatedAs.trace_eq
 #verify_clean LocatedAs.stochastic_leaf
+#verify_clean toBaseCom_some_of_circOKB
+#verify_clean groundDenote_of_groundOKB
 #verify_clean locatedGround_ideal
 #verify_clean locatedGround_trace_eq
 #verify_clean locatedRow_of_checked

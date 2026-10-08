@@ -66,6 +66,7 @@ let rewrite_body pick (body : ast) : ast =
          | exception Refused _ -> p)
     | Ite (c, a, b) -> Ite (c, walk off binders a, walk off binders b)
     | Cond (c, b) -> Cond (c, walk off binders b)
+    | CondNot (c, b) -> CondNot (c, walk off binders b)
     | Embed (e, b) ->
         (match of_gexpr e with
          | e' -> Embed (e, walk (fold (Add (off, e'))) binders b)
@@ -120,7 +121,7 @@ let rotations (body : ast) : (bool * pfactor list * idx * (string * idx * idx) l
          | Lit 1 -> walk off binders x
          | _ -> walk off binders x; walk off binders y
          | exception Gexpr.Refused _ -> ())
-    | Cond (_, b) -> walk off binders b
+    | Cond (_, b) | CondNot (_, b) -> walk off binders b
     | Embed (e, b) ->
         (match of_gexpr e with
          | e -> walk (fold (Add (off, e))) binders b
@@ -293,7 +294,7 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
       let used = Hashtbl.create 16 in
       let rec calls p = match p with
         | App (a, b) | Ite (_, a, b) -> calls a; calls b
-        | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | Embed (_, b) -> calls b
+        | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> calls b
         | Call (g, _, _) -> Hashtbl.replace used g ()
         | _ -> () in
       List.iter (fun g -> calls g.gbody) file'.gadgets;

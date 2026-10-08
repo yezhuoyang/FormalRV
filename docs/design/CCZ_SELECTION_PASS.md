@@ -357,3 +357,16 @@ lake slot.
   records. The leaf rule `CczLeaf.AccxSound.rotsSound_accx` is proved.
 - In this commit the pass-chain theorems still restrict `tof ≠ .auto`; stage 3b lifts the restriction
   (located admission and noise for `prepAutoCcz` and `condNot`).
+
+### 8.10 Status (2026-10-08, stage 3b and OCaml)
+
+- The located admission and located noise cover `prepAutoCcz` (9 sites; one magic location at rate `pT`,
+  as for `|CCZ>`) and `condNot` (`X w; when w; X w`, the flips carry no location). `LocW.accx_DOK` gives
+  the data condition of the S-ACCX text. The `tof ≠ .auto` restriction is gone; `Mixed` has an `.auto`
+  branch through `rotsSound_accx`.
+  The allocation facts of the negated guard are in `AllocatedNormalization` (`condNot`, `condNot_inv`).
+- Still refused: `AllocatedNormalization.runFragment` and `LogicalNoise.NoisyAs`.
+- OCaml: `progc --accx` selects S-ACCX (`Ppmc.auto_ccx`, readout frames last). The default is unchanged
+  (`progc --check`: 22 line-identical).
+- GE2021 is not switched yet. R1 (`.qppm` → `.qec`) has no `CondNot` case, and the switch rule needs
+  formalrv-92's `.qec` merges to be at most today's.

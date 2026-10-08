@@ -24,6 +24,7 @@ let rec desugar (p : ast) : ast =
   | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, desugar b)
   | Ite (c, a, b) -> Ite (c, desugar a, desugar b)
   | Cond (s, b) -> Cond (s, desugar b)
+  | CondNot (s, b) -> CondNot (s, desugar b)
   | Embed (e, b) -> Embed (e, desugar b)
 
 (** The core fragment: no `meas`, no `forH`, no placed call. *)
@@ -33,6 +34,6 @@ let rec is_core (p : ast) : bool =
   | Nop | Call _ | MeasP _ | ParityC _ | PrepMagic _ | PpmRot _
   | FrameP _ | FrameC _ | Gate _ | Rot _ -> true
   | App (a, b) | Ite (_, a, b) -> is_core a && is_core b
-  | ForRange (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | Embed (_, b) -> is_core b
+  | ForRange (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> is_core b
 
 let gadget (g : gadget) : gadget = { g with gbody = desugar g.gbody }

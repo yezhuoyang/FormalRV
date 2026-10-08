@@ -62,6 +62,10 @@ let check ?(fuel = 5_000_000) (env : (string * int) list) (p : ast) : report =
         (* one `|CCZ⟩` occupies three consecutive sites *)
         let k = eval_e env d in
         prep k; prep (k + 1); prep (k + 2)
+    | PrepMagic (AutoCczState, d) ->
+        (* one `|AutoCCZ>` occupies nine consecutive sites *)
+        let k = eval_e env d in
+        for i = 0 to 8 do prep (k + i) done
     | PrepMagic (_, d) -> prep (eval_e env d)
     | MeasP (_, dst) -> if dst.creg = M then write (eval_e env dst.cidx)
     | ParityC (v, n, src, _, dst) ->
@@ -69,6 +73,9 @@ let check ?(fuel = 5_000_000) (env : (string * int) list) (p : ast) : report =
           for i = 0 to eval_e env n - 1 do read (eval_e ((v, i) :: env) src.cidx) done;
         if dst.creg = M then write (eval_e env dst.cidx)
     | Cond (c, b) ->
+        if c.creg = M then read (eval_e env c.cidx);
+        walk env b
+    | CondNot (c, b) ->
         if c.creg = M then read (eval_e env c.cidx);
         walk env b
     | Embed (_, b) -> walk env b

@@ -116,7 +116,7 @@ let leaf (k : kind) (p : ast) : int =
   match k, p with
   | L, (Meas _ | MeasP _) -> 1
   | L, PrepMagic (YPlus, _) -> 1
-  | T, PrepMagic ((TState | CczState), _) -> 1
+  | T, PrepMagic ((TState | CczState | AutoCczState), _) -> 1
   | _ -> 0
 
 type lin = int * sx list
@@ -152,6 +152,7 @@ let rec render_lin (k : kind) (p : ast) : lin =
   | Meas _ | MeasP _ | FrameP _ | PrepMagic _ -> (leaf k p, [])
   | App (a, b) -> lin_add (render_lin k a) (render_lin k b)
   | Cond (_, b) -> render_lin k b
+  | CondNot (_, b) -> render_lin k b
   | Embed (_, b) -> render_lin k b
   | Ite (pr, a, b) ->
       let x = render_lin k a and y = render_lin k b in

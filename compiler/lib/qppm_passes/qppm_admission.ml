@@ -42,6 +42,7 @@ let check_reserved_names (f : qppm_file) : unit =
     | ForRangeDown (v,hi,b) -> name v; expr hi; body b
     | Ite (p,a,b) -> pred p; body a; body b
     | Cond (s,b) -> expr s.cidx; body b
+    | CondNot (s,b) -> expr s.cidx; body b
     | Embed (e,b) -> expr e; body b
     | Call (nm,args,mp) -> name nm; List.iter expr args;
         (match mp with MapId -> () | MapShift e -> expr e)

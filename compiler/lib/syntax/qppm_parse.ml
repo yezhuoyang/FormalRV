@@ -388,7 +388,8 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
           | "|T>" -> TState
           | "|CCZ>" -> CczState
           | "|Y+>" -> YPlus
-          | x -> fail "line %d: unknown resource species `%s` (|T>, |CCZ> or |Y+>)" ln x
+          | "|AutoCCZ>" -> AutoCczState
+          | x -> fail "line %d: unknown resource species `%s` (|T>, |CCZ>, |AutoCCZ> or |Y+>)" ln x
         in
         let d = trim dst in
         (* ★ `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource,
@@ -426,6 +427,11 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
               | _ -> bad "no AND")
          | _ -> bad "no dot")
     | _ -> bad "no arrow")
+  else if starts_with "when !" t && ends_with ":" t then (
+    let sel = parse_slot (drop_r 1 (drop 6 t)) in
+    let body, rest' = parse_block l.ind rest in
+    if body = [] then fail "line %d: `when !` has an empty body" ln;
+    (CondNot (sel, seq_all body), rest'))
   else if starts_with "when " t && ends_with ":" t then (
     let sel = parse_slot (drop_r 1 (drop 5 t)) in
     let body, rest' = parse_block l.ind rest in

@@ -68,6 +68,7 @@ let apply ?(bindings=[]) source =
         | PTestBit(x,y)->PTestBit(e x,e y) in
         Ite(pred,walk aliases a,walk aliases b)
     | Cond(s,b)->Cond(site s,walk aliases b)
+    | CondNot(s,b)->CondNot(site s,walk aliases b)
     | Embed(off,b)->Embed(e off,walk aliases b)
     | Call(name,args,placement)->
         Call(name,List.map e args,match placement with MapId->MapId | MapShift off->MapShift(e off))

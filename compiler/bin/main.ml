@@ -855,6 +855,7 @@ let () =
       (* `--ccz`: the optional selection rule S-CCZ, for every named unit. *)
       Progc.force_ccz := List.mem "--ccz" rest;
       Progc.force_ccx := List.mem "--ccx" rest;
+      Progc.force_accx := List.mem "--accx" rest;
       Canon_emit.enable ();
       (* `--out DIR`: write each compiled unit to DIR under its artifact's basename and touch
          NOTHING under the corpus — the way to look at `--canon` output (plan §2.8, G2). *)

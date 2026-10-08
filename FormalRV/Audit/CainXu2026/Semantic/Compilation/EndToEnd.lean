@@ -132,7 +132,7 @@ theorem artifact_meets_spec_e2e
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hgs
   have hlib : LibCompiledW false .plain cxSourceGadgets L :=
     libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hE := CliffordT.ground_endpoint_ct_with false .plain (by decide) cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
+  have hE := CliffordT.ground_endpoint_ct_with false .plain cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
     cxSourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA hR
     hM _ hadm
   -- the source row

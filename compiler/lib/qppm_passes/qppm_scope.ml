@@ -18,6 +18,7 @@ let expressions = function
   | Ite (p,_,_) -> (match p with
       | PIsZero e | PNonzero e -> [e] | PTestBit (a,b) -> [a;b])
   | Cond (s,_) -> [s.cidx]
+  | CondNot (s,_) -> [s.cidx]
   | Embed (e,_) -> [e]
   | Call (_,args,mp) -> args @ (match mp with MapId -> [] | MapShift e -> [e])
   | MeasP (fs,s) -> s.cidx :: List.map (fun f -> f.qubit) fs

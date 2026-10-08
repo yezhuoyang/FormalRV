@@ -99,7 +99,7 @@ theorem artifact_meets_spec
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b cxSourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth_with false .plain (by decide) cxSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
+  have hE := ground_endpoint_synth_with false .plain cxSourceGadgets policy eps L aenv (v "dim") D Bmax Rmax ab mb
     ma env cxSourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
   have hsrc : ∀ Cs : BaseCom (v "dim"), GAt cxSourceGadgets aenv (v "dim") env 0 cxSourceProgram Cs →

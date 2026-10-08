@@ -302,7 +302,7 @@ theorem artifact_checked
     libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
-  have h := groundOKB_of_admitted_with false .plain (by decide) cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
+  have h := groundOKB_of_admitted_with false .plain cxSourceGadgets L aenv (v "dim") D Bmax Rmax ab mb ma env
     cxSourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h

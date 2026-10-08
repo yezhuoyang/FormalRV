@@ -66,7 +66,7 @@ theorem cainxu2026_gadget_rows
   have hlib : LibCompiledW false .plain cxSourceGadgets L :=
     libCompiledW_raw false .plain cxSourceGadgets L hL (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   rw [cx_defs] at hbud ⊢
-  have H := lib_row_located_with false .plain (by decide) (gadgetsOK_of_b source_gadgets_ok) hlib hLp cx_transport cx_facts
+  have H := lib_row_located_with false .plain (gadgetsOK_of_b source_gadgets_ok) hlib hLp cx_transport cx_facts
     (libKP_of_libK (Admission.libK Q D ae hQD)) hd hD hA hR hM hpre hsrc hdata hc hwL hwT Tg hTg hfuel hbud
   have hgiven : d.art.given = none := by
     rw [gadgetRow_given cx_transport cx_facts hd]; exact given_none_of cx_givenRows hd

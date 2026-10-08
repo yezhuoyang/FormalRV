@@ -63,9 +63,9 @@ def NoiseRates.Nonneg (ns : NoiseRates) : Prop := 0 ≤ ns.pL ∧ 0 ≤ ns.pT
 /-- A ground instruction the allocator emits as one physical step. -/
 def isLeaf : QParamPPMAST → Bool
   | .gate _ | .meas _ _ | .measP _ _ | .frameP _ | .prepMagic _ _ | .parityC _ _ _ _ _ => true
-  -- ⚠ S-ACCX stage 2: `|AutoCCZ⟩` and the negated guard are not yet located/noisy steps (no
-  --   realisation is proved for them); they get their arms with the stage-3 leaf.
-  | .prepAutoCcz _ | .condNot _ _ => false
+  -- ★ the nine-site `|AutoCCZ⟩` is one step, one magic-state location (as `|CCZ⟩`); the negated
+  --   guard is not a step: like `when`, it composes its body (`LocatedAs.condNot`)
+  | .prepAutoCcz _ => true
   | _ => false
 
 /-- The error bound of one physical step. -/

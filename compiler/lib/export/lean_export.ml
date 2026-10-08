@@ -144,7 +144,7 @@ let source_factor (f : Qppm_ast.pfactor) =
 let source_site (s : Qppm_ast.csite) =
   record ["idx",gexpr s.cidx;"reg",source_creg s.creg]
 let species = function
-  | Qppm_ast.TState -> text ".tState" | CczState -> text ".cczState" | YPlus -> text ".yState"
+  | Qppm_ast.TState -> text ".tState" | CczState -> text ".cczState" | AutoCczState -> text ".autoCczState" | YPlus -> text ".yState"
 let source_gate = function
   | Qppm_ast.GateX q -> node "X" [gexpr q]
   | Qppm_ast.GateCX (a,b) -> node "CX" [gexpr a;gexpr b]
@@ -163,6 +163,7 @@ let source_prog_layer recurse = function
   | ForRangeDown (v,hi,b) -> node "forRangeDown" [string v;gexpr hi;recurse b]
   | Ite (p,a,b) -> node "ite" [gpred p;recurse a;recurse b]
   | Cond (s,b) -> node "cond" [source_site s;recurse b]
+  | CondNot (s,b) -> node "condNot" [source_site s;recurse b]
   | Embed (off,b) -> node "embed" [gexpr off;recurse b]
   | Call (name,args,map) -> node "call" [string name;list gexpr args;source_map map]
   | MeasP (f,s) -> node "measP" [list source_factor f;source_site s]

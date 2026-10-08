@@ -391,7 +391,7 @@ let rec callees_of : Qppm_ast.ast -> string list = function
      wrong the moment a gadget is only ever reached backwards. *)
   | Call (nm, _, _) -> [ nm ]
   | App (a, b) -> callees_of a @ callees_of b
-  | Cond (_, b) | Embed (_, b) -> callees_of b
+  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> callees_of b
   | Ite (_, x, y) -> callees_of x @ callees_of y
   | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) -> callees_of b
   | _ -> []
@@ -913,9 +913,12 @@ let compile_path (path : string) : string =
     (`Pass_select.ccz_enabled`) is on for no unit yet. *)
 let uses_ccz (_nm : string) : bool = false
 
-(** `S-CCX` (`Pass_select.ccx_enabled`, the whole Toffoli through one plain |CCZ>) is on for
-    CainXu2026; its pins are `compileKW false true` (Lean `CczLeaf.PinTest`). *)
-let uses_ccx (nm : string) : bool = nm = "CainXu2026"
+(** The Toffoli form (`Pass_select.tof_form`) of each unit: `TofPlain` (S-CCX, the whole
+    Toffoli through one plain |CCZ>) for CainXu2026, whose pins are `compileKW false true`
+    (Lean `CczLeaf.PinTest`); `TofOff` for every other unit.  `TofAuto` (S-ACCX, |AutoCCZ>)
+    is on for no unit; switching GE2021 needs its owner. *)
+let uses_tof (nm : string) : Pass_select.tof_form =
+  if nm = "CainXu2026" then Pass_select.TofPlain else Pass_select.TofOff
 
 (** `progc --ccz`: compile every named unit with S-CCZ, whatever the table says. *)
 let force_ccz = ref false
@@ -923,11 +926,18 @@ let force_ccz = ref false
 (** `progc --ccx`: compile every named unit with S-CCX (whole Toffoli via plain |CCZ>). *)
 let force_ccx = ref false
 
+(** `progc --accx`: compile every named unit with S-ACCX (whole Toffoli via |AutoCCZ>);
+    it wins over `--ccx`. *)
+let force_accx = ref false
+
 let compile_unit (nm : string) : string =
   trace_norm_metric := true;
   Pass_select.ccz_enabled := !force_ccz || uses_ccz nm;
-  Pass_select.ccx_enabled := !force_ccx || uses_ccx nm;
+  Pass_select.tof_form :=
+    if !force_accx then Pass_select.TofAuto
+    else if !force_ccx then Pass_select.TofPlain
+    else uses_tof nm;
   Fun.protect ~finally:(fun () ->
       trace_norm_metric := false; Pass_select.ccz_enabled := false;
-      Pass_select.ccx_enabled := false)
+      Pass_select.tof_form := Pass_select.TofOff)
     (fun () -> compile_path (src_of nm))

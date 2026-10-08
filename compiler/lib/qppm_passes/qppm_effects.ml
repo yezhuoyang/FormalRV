@@ -19,7 +19,7 @@ let rec body calls = function
   | MeasP (_, site) | ParityC (_, _, _, _, site) -> { empty with c = site.creg = C; m = site.creg = M }
   | App (a,b) | Ite (_,a,b) -> join (body calls a) (body calls b)
   | ForRange (_,_,_,b) | ForRangeH (_,_,_,b) | ForRangeDown (_,_,b)
-  | Embed (_,b) | Cond (_,b) -> body calls b
+  | Embed (_,b) | Cond (_,b) | CondNot (_,b) -> body calls b
   | Call (name,_,_) -> calls name
   | Nop | Gate _ | Rot _ | FrameP _ | FrameC _ | PpmRot _ -> empty
 

@@ -25,7 +25,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLan
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
-open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire)
+open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire alloc_condNot_eq)
 open FormalRV.QParamSpecPPM.AllocatorStructure (alloc_app_some_iff)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
@@ -55,7 +55,9 @@ def GOK (ae : ArrEnv) (D : Nat) (A : Nat → Prop) : Nat → QParamPPMAST → Pr
   | off, .ppmRot _ P _ _ _ _ _ _ => ∀ f ∈ P, f.reg = .q ∧ off + f.qubit.eval [] ae < D
   | off, .app a b => GOK ae D A off a ∧ GOK ae D A off b
   | off, .cond c b => (c.reg = .c → c.idx.eval [] ae < D) ∧ GOK ae D A off b
+  | off, .condNot c b => (c.reg = .c → c.idx.eval [] ae < D) ∧ GOK ae D A off b
   | off, .embed o b => ∃ n, o = .lit n ∧ GOK ae D A (off + n) b
+  | _, .prepAutoCcz a => ∀ k < 9, A (a.eval [] ae + k)
   | _, _ => False
 
 /-- The data condition before the scoper: no condition on ancilla handles. -/
@@ -89,6 +91,12 @@ theorem GOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A n 
   | .cond c b, off, h => by
       simp only [GOK] at h ⊢
       exact ⟨h.1, GOK.mono hA b off h.2⟩
+  | .condNot c b, off, h => by
+      simp only [GOK] at h ⊢
+      exact ⟨h.1, GOK.mono hA b off h.2⟩
+  | .prepAutoCcz a, _, h => by
+      simp only [GOK] at h ⊢
+      exact fun k hk ↦ hA _ (h k hk)
   | .embed o b, off, h => by
       simp only [GOK] at h ⊢
       obtain ⟨n, hn, hb⟩ := h
@@ -101,8 +109,6 @@ theorem GOK.mono {ae : ArrEnv} {D : Nat} {A A' : Nat → Prop} (hA : ∀ n, A n 
   | .forRangeDown _ _ _, _, h => by simp [GOK] at h
   | .call _ _ _, _, h => by simp [GOK] at h
   | .frameC _, _, h => by simp [GOK] at h
-  | .prepAutoCcz _, _, h => by simp [GOK] at h
-  | .condNot _ _, _, h => by simp [GOK] at h
 
 theorem GOK_seqAll {ae : ArrEnv} {D : Nat} {A : Nat → Prop} {off : Nat} :
     ∀ L : List QParamPPMAST, (∀ x ∈ L, GOK ae D A off x) → GOK ae D A off (QParamPPMAST.seqAll L)
@@ -148,6 +154,12 @@ theorem resolve_GOK {ae : ArrEnv} {D : Nat} {pol : Synthesis.Policy} (hpol : Pol
       cases h
       simp only [GOK] at hx ⊢
       exact ⟨hx.1, resolve_GOK hpol b b' off hb hx.2⟩
+  | .condNot c b, x', off, h, hx => by
+      simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
+      obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
+      cases h
+      simp only [GOK] at hx ⊢
+      exact ⟨hx.1, resolve_GOK hpol b b' off hb hx.2⟩
   | .embed o b, x', off, h, hx => by
       simp only [Synthesis.resolve, Option.bind_eq_bind, Option.pure_def] at h
       obtain ⟨b', hb, h⟩ := Option.bind_eq_some_iff.mp h
@@ -156,7 +168,8 @@ theorem resolve_GOK {ae : ArrEnv} {D : Nat} {pol : Synthesis.Policy} (hpol : Pol
       obtain ⟨n, hn, hb'⟩ := hx
       exact ⟨n, hn, resolve_GOK hpol b b' _ hb hb'⟩
   | .nop, x', _, h, hx | .meas _ _, x', _, h, hx | .measP _ _, x', _, h, hx
-  | .frameP _, x', _, h, hx | .prepMagic _ _, x', _, h, hx | .parityC _ _ _ _ _, x', _, h, hx => by
+  | .frameP _, x', _, h, hx | .prepMagic _ _, x', _, h, hx | .parityC _ _ _ _ _, x', _, h, hx
+  | .prepAutoCcz _, x', _, h, hx => by
       simp only [Synthesis.resolve, Option.some.injEq] at h
       subst h
       exact hx
@@ -168,8 +181,6 @@ theorem resolve_GOK {ae : ArrEnv} {D : Nat} {pol : Synthesis.Policy} (hpol : Pol
   | .forRangeDown _ _ _, _, _, _, hx => by simp [GOK] at hx
   | .call _ _ _, _, _, _, hx => by simp [GOK] at hx
   | .frameC _, _, _, _, hx => by simp [GOK] at hx
-  | .prepAutoCcz _, _, _, _, hx => by simp [GOK] at hx
-  | .condNot _ _, _, _, _, hx => by simp [GOK] at hx
 
 theorem rsv_GOK {ae : ArrEnv} {D : Nat} {pol : Synthesis.Policy} (hpol : PolicyOK ae D pol)
     (off : Nat) : ∀ (G G' : List QParamPPMAST), rsv pol G = some G' →
@@ -278,6 +289,17 @@ theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
           rcases List.mem_cons.mp he with rfl | he
           · simp only; omega
           · have := ham e he; omega
+    | prepAutoCcz a =>
+        simp only [inlineAt] at h
+        cases h
+        simp only [GOK, addIndex_eval, nexpr_eval]
+        refine ⟨fun k hk ↦ by omega, rfl, by omega, fun e he ↦ ?_⟩
+        simp only [List.mem_cons] at he
+        rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | he
+        all_goals first
+          | (have := ham e he; omega)
+          | (simp only [addIndex_eval, nexpr_eval]; omega)
+          | (simp only; omega)
     | app a b =>
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨⟨a', na, ama⟩, ha, h⟩ := Option.bind_eq_some_iff.mp h
@@ -290,6 +312,17 @@ theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
         exact ⟨⟨GOK.mono (fun n hn ↦ lt_of_lt_of_le hn lb) _ _ ga, gb⟩, ⟨sa, sb⟩,
           le_trans la lb, mb⟩
     | cond c b =>
+        simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
+        obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
+        cases h
+        simp only [GOK] at hx
+        obtain ⟨gb, sb, lb, -⟩ := inlineAt_GOK genv fuel base am b _ off hb hx.2 ham
+        simp only [GOK, locShape] at gb ⊢
+        refine ⟨⟨hx.1, gb⟩, sb, lb, fun e he ↦ ?_⟩
+        split at he
+        · exact lt_of_lt_of_le (ham e he) lb
+        · simp at he
+    | condNot c b =>
         simp only [inlineAt, Option.bind_eq_bind, Option.pure_def] at h
         obtain ⟨⟨b', nb, amb⟩, hb, h⟩ := Option.bind_eq_some_iff.mp h
         cases h
@@ -319,8 +352,6 @@ theorem inlineAt_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} :
     | forRangeDown v hi b => simp [GOK] at hx
     | call n args pl => simp [GOK] at hx
     | frameC r => simp [GOK] at hx
-    | prepAutoCcz a => simp [GOK] at hx
-    | condNot c b => simp [GOK] at hx
 
 theorem scopeL_GOK (genv : PPMGadgetEnv) {ae : ArrEnv} {D : Nat} (F : Nat) (off : Nat) :
     ∀ (L : List QParamPPMAST) (base : GExpr) (am : AMap) (outs : List QParamPPMAST) (b : GExpr)
@@ -355,6 +386,14 @@ theorem alloc_cond_raw (cfg : Placement) (base : GExpr) (cm : CMap) (c : CSite)
         (allocCircAt cfg.ancBase cfg.mBase cfg.measAnc cfg.dataOff base cm p).map
           (fun r ↦ (Circ.cif w r.1, r.2.1, r.2.2))) :=
   alloc_cond_eq' cfg ⟨base, cm⟩ c p
+
+theorem alloc_condNot_raw (cfg : Placement) (base : GExpr) (cm : CMap) (c : CSite)
+    (p : QParamPPMAST) :
+    allocCircAt cfg.ancBase cfg.mBase cfg.measAnc cfg.dataOff base cm (.condNot c p) =
+      (controlWire ⟨base, cm⟩ c).bind (fun w ↦
+        (allocCircAt cfg.ancBase cfg.mBase cfg.measAnc cfg.dataOff base cm p).map
+          (fun r ↦ (Circ.seq (.X w) (Circ.seq (Circ.cif w r.1) (.X w)), r.2.1, r.2.2))) :=
+  alloc_condNot_eq cfg ⟨base, cm⟩ c p
 
 /-- The allocator's record cursor never decreases. -/
 theorem alloc_mono {ae : ArrEnv} : ∀ (x : QParamPPMAST) (cfg : Placement) (base : GExpr)
@@ -409,6 +448,20 @@ theorem alloc_mono {ae : ArrEnv} : ∀ (x : QParamPPMAST) (cfg : Placement) (bas
         simp only [Prod.mk.injEq] at heq
         obtain ⟨-, rfl, -⟩ := heq
         exact alloc_mono b cfg base cm cb b2 cm2 hs hb
+  | .condNot cs b, cfg, base, cm, c, base', cm', hs, h => by
+      rw [alloc_condNot_raw] at h
+      cases hw : controlWire ⟨base, cm⟩ cs with
+      | none => simp [hw] at h
+      | some w =>
+        simp only [hw, Option.bind_some, Option.map_eq_some_iff] at h
+        obtain ⟨⟨cb, b2, cm2⟩, hb, heq⟩ := h
+        simp only [Prod.mk.injEq] at heq
+        obtain ⟨-, rfl, -⟩ := heq
+        exact alloc_mono b cfg base cm cb b2 cm2 hs hb
+  | .prepAutoCcz a, cfg, base, cm, c, base', cm', _, h => by
+      simp only [allocCircAt, Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨-, rfl, -⟩ := h
+      simp only [nexpr_eval]; omega
   | .embed o b, cfg, base, cm, c, base', cm', hs, h =>
       alloc_mono b { cfg with dataOff := .add cfg.dataOff o } base cm c base' cm' hs h
   | .rot _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
@@ -419,8 +472,6 @@ theorem alloc_mono {ae : ArrEnv} : ∀ (x : QParamPPMAST) (cfg : Placement) (bas
   | .call _ _ _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
   | .ppmRot _ _ _ _ _ _ _ _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
   | .frameC _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
-  | .prepAutoCcz _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
-  | .condNot _ _, _, _, _, _, _, _, hs, _ => by simp [locShape, isLeaf] at hs
 
 theorem fac_wire {ae : ArrEnv} {D B ancB mB : Nat} {cfg : Placement} {o : Nat} (hD : D ≤ ancB)
     (hA : ancB + B ≤ mB) (ha : cfg.ancBase.eval [] ae = ancB) (ho : cfg.dataOff.eval [] ae = o)
@@ -582,6 +633,31 @@ theorem alloc_circOK {ae : ArrEnv} {dim D B R ancB mB mA : Nat} (hD : D ≤ ancB
         have hwd : w.eval [] ae < dim :=
           controlWire_lt hw (fun hr ↦ by have := hx.1 hr; omega) hcm
         exact ⟨by simp only [circOKB, c1, hwd, decide_true, Bool.and_self], i1⟩
+  | .condNot cs b, cfg, o, base, cm, c, base', cm', ha, hmb, hma, ho, hx, hs, h, hbR, hcm => by
+      simp only [GOK] at hx
+      rw [alloc_condNot_raw] at h
+      cases hw : controlWire ⟨base, cm⟩ cs with
+      | none => simp [hw] at h
+      | some w =>
+        simp only [hw, Option.bind_some, Option.map_eq_some_iff] at h
+        obtain ⟨⟨cb, b2, cm2⟩, hb, heq⟩ := h
+        simp only [Prod.mk.injEq] at heq
+        obtain ⟨rfl, rfl, rfl⟩ := heq
+        obtain ⟨c1, i1⟩ := alloc_circOK hD hA hR hM b cfg o base cm cb b2 cm2 ha hmb hma ho hx.2
+          hs hb hbR hcm
+        have hwd : w.eval [] ae < dim :=
+          controlWire_lt hw (fun hr ↦ by have := hx.1 hr; omega) hcm
+        exact ⟨by simp only [circOKB, c1, hwd, Nat.zero_add, decide_true, Bool.and_self], i1⟩
+  | .prepAutoCcz a, cfg, o, base, cm, c, base', cm', ha, hmb, hma, ho, hx, _, h, hbR, hcm => by
+      simp only [GOK] at hx
+      have h0 := h
+      simp only [allocCircAt, Option.some.injEq, Prod.mk.injEq] at h0
+      obtain ⟨-, rfl, rfl⟩ := h0
+      simp only [nexpr_eval] at hbR
+      have h8 := hx 8 (by omega)
+      have hok := progOKB_prepAutoCcz (dim := dim) cfg ⟨base, cm⟩ ae [] a
+        (by simp only [nexpr_eval]; omega) (by simp only [nexpr_eval]; omega)
+      exact ⟨progOKB_circ hok h, hcm⟩
   | .embed e b, cfg, o, base, cm, c, base', cm', ha, hmb, hma, ho, hx, hs, h, hbR, hcm => by
       simp only [GOK] at hx
       obtain ⟨n, rfl, hb⟩ := hx
@@ -597,8 +673,6 @@ theorem alloc_circOK {ae : ArrEnv} {dim D B R ancB mB mA : Nat} (hD : D ≤ ancB
   | .forRangeDown _ _ _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
   | .call _ _ _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
   | .frameC _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
-  | .prepAutoCcz _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
-  | .condNot _ _, _, _, _, _, _, _, _, _, _, _, _, hx, _, _, _, _ => by simp [GOK] at hx
 
 /-! ## The checker, from the data condition -/
 
@@ -1204,6 +1278,10 @@ theorem DOK_measNorm {ae : ArrEnv} {D : Nat} :
       simp only [GOK] at h
       simp only [measNorm, GOK]
       exact ⟨h.1, DOK_measNorm b off h.2⟩
+  | .condNot c b, off, h => by
+      simp only [GOK] at h
+      simp only [measNorm, GOK]
+      exact ⟨h.1, DOK_measNorm b off h.2⟩
   | .embed o b, off, h => by
       simp only [GOK] at h
       simp only [measNorm, GOK]
@@ -1214,6 +1292,7 @@ theorem DOK_measNorm {ae : ArrEnv} {D : Nat} :
   | .frameP _, _, h => h
   | .prepMagic _ _, _, h => h
   | .parityC _ _ _ _ _, _, h => h
+  | .prepAutoCcz _, _, h => h
   | .ppmRot _ _ _ _ _ _ _ _, _, h => h
   | .gate _, _, h => by simp [GOK] at h
   | .rot _, _, h => by simp [GOK] at h
@@ -1223,8 +1302,6 @@ theorem DOK_measNorm {ae : ArrEnv} {D : Nat} :
   | .forRangeDown _ _ _, _, h => by simp [GOK] at h
   | .call _ _ _, _, h => by simp [GOK] at h
   | .frameC _, _, h => by simp [GOK] at h
-  | .prepAutoCcz _, _, h => by simp [GOK] at h
-  | .condNot _ _, _, h => by simp [GOK] at h
 
 /-- ★★ **The Clifford+T policy's blocks keep the data condition**: every block acts on the
 request's own data wires and on fresh ancilla sites. -/

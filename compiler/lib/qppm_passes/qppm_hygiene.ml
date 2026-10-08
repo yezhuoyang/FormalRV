@@ -87,6 +87,7 @@ let normalize (f : qppm_file) : qppm_file =
           | PTestBit(x,y) -> PTestBit(e x,e y) in
         Ite(pred',walk scope aliases a,walk scope aliases b)
     | Cond(s,b) -> Cond(site s,walk scope aliases b)
+    | CondNot(s,b) -> CondNot(site s,walk scope aliases b)
     | Embed(off,b) -> Embed(e off,walk scope aliases b)
     | Call(name,args,placement) -> Call(name,List.map e args,
         match placement with MapId -> MapId | MapShift off -> MapShift(e off))

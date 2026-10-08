@@ -42,7 +42,7 @@ let source_trace (file : S.qppm_file) env seed =
         run (fuel-1) (enter env (List.combine g.gparams (List.map eval args)))
           (offset+extra) g.gbody
     | PrepMagic(species,dst) ->
-        let width = match species with S.CczState -> 3 | TState | YPlus -> 1 in
+        let width = match species with S.CczState -> 3 | S.AutoCczState -> 9 | TState | YPlus -> 1 in
         for i=0 to width-1 do
           Hashtbl.replace ports (eval dst+i) !port; incr port
         done;
@@ -168,7 +168,7 @@ let () =
   let checks = ref 0 in
   let sample = ref None in
   List.iter (fun species ->
-  let ports = match species with S.CczState -> [a 0;a 1;a 2] | TState | YPlus -> [a 0] in
+  let ports = match species with S.CczState -> [a 0;a 1;a 2] | S.AutoCczState -> List.init 9 a | TState | YPlus -> [a 0] in
   let local = S.seq_all [S.PrepMagic(species,Lit 0);
     MeasP(q (Var "x")::ports,site); Cond(site,FrameP[q (Var "x")])] in
   List.iter (fun (shape,children) ->

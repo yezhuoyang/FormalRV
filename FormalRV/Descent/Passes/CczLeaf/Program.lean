@@ -153,9 +153,8 @@ theorem ground_endpoint_calls_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv)
 /-- ★★★★★★ **The pass chain's endpoint, with synthesis.**  As `ground_endpoint_calls`, with the
 synthesised runs admitted by `SynthOK` and the policy certified (`SynthCert`): the artifact's
 channel is within `Σ eps` of its synthesis requests — the `Σ synthEps` of the cost model — of the
-source's, in the observable (trace-distance) sense, up to junk on fresh resources.
-⚠ Not for `S-ACCX` (`tof = .auto`): its leaf rule `rotsSound_accx` is not installed (`runSound_mixed`). -/
-theorem ground_endpoint_synth_with (ccz : Bool) (tof : TofForm) (htof : tof ≠ .auto) (gs : GadgetEnv) (policy : Synthesis.Policy)
+source's, in the observable (trace-distance) sense, up to junk on fresh resources. -/
+theorem ground_endpoint_synth_with (ccz : Bool) (tof : TofForm) (gs : GadgetEnv) (policy : Synthesis.Policy)
     (eps : Synthesis.Request → ℝ) (genvC : PPMGadgetEnv) (ae : ArrEnv)
     (dim D Bmax Rmax ab mb ma : Nat) (env : VarEnv) (c : Circ) (T : QParamPPMAST)
     (hcert : SynthCert genvC ae dim D Bmax Rmax policy eps)
@@ -168,7 +167,7 @@ theorem ground_endpoint_synth_with (ccz : Bool) (tof : TofForm) (htof : tof ≠ 
     Endpoint gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T :=
   ground_endpoint_calls_with ccz tof gs policy eps genvC ae dim D Bmax Rmax ab mb ma env c T
     (SynthOK D ae) (runSound_mono (fun c env off h ↦ by rcases h with h | h <;> exact h.1)
-      (runSound_mixed gs genvC ae dim D Bmax Rmax policy eps ccz tof htof hcert)) hgs hlibC hT hshift hpol hD hA hR hM n hadm
+      (runSound_mixed gs genvC ae dim D Bmax Rmax policy eps ccz tof hcert)) hgs hlibC hT hshift hpol hD hA hR hM n hadm
 
 #verify_clean compileGadgetsW_raw
 #verify_clean libCompiledW_raw

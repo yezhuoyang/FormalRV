@@ -34,7 +34,7 @@ let width (code : Code.block) (kind : Qppm_ast.pkind) : int option =
 
 (** The source slots a preparation binds (`Local_plan.preparation`'s ports). *)
 let prepared (species : Qppm_ast.magic_species) (slot : Gexpr.idx) : Gexpr.idx list =
-  let width = match species with Qppm_ast.CczState -> 3 | TState | YPlus -> 1 in
+  let width = match species with Qppm_ast.CczState -> 3 | AutoCczState -> 9 | TState | YPlus -> 1 in
   List.init width (fun i -> Gexpr.norm (Gexpr.fold (if i = 0 then slot else Gexpr.Add (slot, Gexpr.Lit i))))
 
 (** The pass on one body, from the slots prepared earlier in the current loop trip ([local]);

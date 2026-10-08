@@ -36,7 +36,7 @@ let child_count (g : Qppm_ast.gadget) : int =
         loop v (fun () -> fold (Sub (of_gexpr hi, of_gexpr lo))) b
     | Qppm_ast.ForRangeDown (v, hi, b) ->
         loop v (fun () -> fold (of_gexpr hi)) b
-    | Qppm_ast.Embed (_, b) | Qppm_ast.Cond (_, b) -> go b
+    | Qppm_ast.Embed (_, b) | Qppm_ast.Cond (_, b) | Qppm_ast.CondNot (_, b) -> go b
     | _ -> 0
   and loop binder trips body =
     let children = go body in
@@ -71,7 +71,8 @@ let infer_rank (g : Qppm_ast.gadget) : string option =
     | Qppm_ast.ForRangeH (_, _, _, b)
     | Qppm_ast.ForRangeDown (_, _, b)
     | Qppm_ast.Embed (_, b)
-    | Qppm_ast.Cond (_, b) -> scan b
+    | Qppm_ast.Cond (_, b)
+    | Qppm_ast.CondNot (_, b) -> scan b
     | _ -> None
   in
   scan g.Qppm_ast.gbody
@@ -104,7 +105,7 @@ let analyze (g : gadget) : t option =
             if binder = rank then
               refuse "gadget `%s`: loop binder shadows recursion rank `%s`" g.gname rank;
             visit positive body
-        | Cond (_, body) | Embed (_, body) -> visit positive body
+        | Cond (_, body) | CondNot (_, body) | Embed (_, body) -> visit positive body
         | _ -> []
       in
       let actuals = visit false g.gbody in

@@ -193,7 +193,7 @@ every idle bound `V`, any values of `N_L`, `N_T`, and every located realisation 
 idle locations, the printed row holds of `N` in the row's context with `pL`, `pT`, `pI`, `N_I = V`
 bound (`withLoc`). -/
 theorem gadget_row_located_with
-    (ccz : Bool) (tof : TofForm) (htof : tof ≠ .auto)
+    (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)
     {cg : Circ} {Tg : QParamPPMAST} (hTg : compileKW ccz tof cg = some Tg) (hshift : rawShiftFree cg = true)
     {ae : ArrEnv} {D Bmax Rmax ab mb ma : Nat} {env : VarEnv}
@@ -231,11 +231,11 @@ theorem gadget_row_located_with
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
       LocatedRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         r'.bound N := by
-  have hE := CliffordT.ground_endpoint_ct_with ccz tof htof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
+  have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
     hD hA hR hM n hadm
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec rs hrs V xL xT N hN ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := endpoint_spec hE hsrc f F' sites r hfit hsites hrec
-  have hok := groundOKB_of_admitted_with ccz tof htof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
+  have hok := groundOKB_of_admitted_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hlib hTg hD hA hR
     hM n hadm f F' sites r hfit hsites hrec
   -- the counts
   obtain ⟨f₀, G₀, hf₀, hfe₀⟩ := hfuel
@@ -347,7 +347,7 @@ theorem gadget_row_located
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
       LocatedRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         r'.bound N :=
-  gadget_row_located_with false .off (by decide) hgs ((libCompiledW_false gs L).2 hlib)
+  gadget_row_located_with false .off hgs ((libCompiledW_false gs L).2 hlib)
     ((compileKW_false _).trans hTg) hshift hD hA hR hM n hadm hsrc hdata hde hfa hfe hfo hTL hTT hrL
     hrT hp hc hwL hwT hfuel hrow hcL hcT hfx hfE hbud row hra hre hro
 

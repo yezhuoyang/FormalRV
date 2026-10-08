@@ -113,6 +113,7 @@ let rec select (s : env) (p : ast) : V.prog =
       | Ok g -> V.If (g, select s x, select s y))
   | Cond (site, FrameP pl) -> V.Leaf (V.CondFrame (site, operands s pl))   (* S-CondFrame *)
   | Cond (site, body) -> V.When (site, select s body)
+  | CondNot _ -> failwith "lower_select: `when !m` is not in the verified chain yet"
   | Embed (off, body) -> (                                                  (* S-Embed *)
       match attempt (fun () -> of_gexpr off) with
       | Error m -> V.Stop m

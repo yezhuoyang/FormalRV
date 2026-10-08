@@ -427,7 +427,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
                         ; store = List.mem dst.creg st.kept; commuting; mixed })
   | V.Prepare { species; slot } ->                                           (* R-Prepare *)
       let l = label st in
-      let width = match species with Qppm_ast.CczState -> 3 | TState | YPlus -> 1 in
+      let width = match species with Qppm_ast.CczState -> 3 | AutoCczState -> 9 | TState | YPlus -> 1 in
       List.iter (fun i ->
         let source = if i = 0 then fold slot else fold (Add (slot, Lit i)) in
         st.ports <- L.PreparedPort (source, L.PLeaf (l, i)) :: st.ports)

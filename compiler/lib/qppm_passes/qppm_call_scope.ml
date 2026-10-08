@@ -11,7 +11,7 @@ let rec callees = function
   | Call (name, _, _) -> Names.singleton name
   | App (a,b) | Ite (_,a,b) -> Names.union (callees a) (callees b)
   | ForRange (_,_,_,b) | ForRangeH (_,_,_,b) | ForRangeDown (_,_,b)
-  | Cond (_,b) | Embed (_,b) -> callees b
+  | Cond (_,b) | CondNot (_,b) | Embed (_,b) -> callees b
   | _ -> Names.empty
 
 let footprints (f : qppm_file) =
@@ -47,7 +47,7 @@ let check (f : qppm_file) =
          | None -> walk caller locals b)
     | ForRange (v,_,_,b) | ForRangeH (v,_,_,b) | ForRangeDown (v,_,b) ->
         walk caller (Names.add v locals) b
-    | Cond (_,b) | Embed (_,b) -> walk caller locals b
+    | Cond (_,b) | CondNot (_,b) | Embed (_,b) -> walk caller locals b
     | _ -> None in
   match List.find_map (fun g -> walk ("gadget " ^ g.gname)
     (Names.of_list g.gparams) g.gbody) f.gadgets with

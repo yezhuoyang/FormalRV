@@ -43,7 +43,7 @@ type pfactor = { qubit : gexpr; kind : pkind; reg : preg; sel : csite option }
     because |Y+> is a STABILISER state — a Clifford makes one from |0> and no
     factory is involved.  Routing it to a factory would inflate the corpus's
     T count by roughly five. *)
-type magic_species = TState | CczState | YPlus
+type magic_species = TState | CczState | YPlus | AutoCczState
 
 type gate = GateX of gexpr | GateCX of gexpr * gexpr | GateCCX of gexpr * gexpr * gexpr
 
@@ -94,6 +94,9 @@ type ast =
   (* circuit leaves — REFUSED by R1.16, see rules1.ml *)
   | Gate of gate
   | Rot of rot_sym
+  (* ★ A NEGATED RECORD GUARD — `when !m[k]:` (user decision 2026-10-06, for the
+     |AutoCCZ> delayed choice).  Appended at the end, as in the Lean AST. *)
+  | CondNot of csite * ast
 
 (** Right-nested sequencing.  Mirrors `QParamPPMAST.seqAll`. *)
 let rec seq_all = function
@@ -170,6 +173,7 @@ let rec census (acc : census) (p : ast) : census =
   | ForRangeDown (_, _, b) -> census { acc with c_fordown = acc.c_fordown + 1 } b
   | Ite (_, x, y) -> census (census { acc with c_ite = acc.c_ite + 1 } x) y
   | Cond (_, b) -> census { acc with c_cond = acc.c_cond + 1 } b
+  | CondNot (_, b) -> census { acc with c_cond = acc.c_cond + 1 } b
   | Embed (_, b) -> census { acc with c_embed = acc.c_embed + 1 } b
   | Call _ -> { acc with c_call = acc.c_call + 1 }
   | MeasP _ -> { acc with c_measp = acc.c_measp + 1 }
@@ -215,6 +219,7 @@ let rec map_exprs (f : gexpr -> gexpr) (p : ast) : ast =
   | ForRangeDown (v, hi, b) -> ForRangeDown (v, f hi, map_exprs f b)
   | Ite (p, x, y) -> Ite (pr p, map_exprs f x, map_exprs f y)
   | Cond (c, b) -> Cond (cs c, map_exprs f b)
+  | CondNot (c, b) -> CondNot (cs c, map_exprs f b)
   | Embed (off, b) -> Embed (f off, map_exprs f b)
   | Call (nm, args, m) -> Call (nm, List.map f args, mp m)
   | MeasP (axis, dst) -> MeasP (List.map pf axis, cs dst)
