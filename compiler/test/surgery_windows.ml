@@ -51,6 +51,78 @@ let census_mode () =
 
 let () = if Array.length Sys.argv > 2 then (census_mode (); exit 0)
 
+
+(* The pass (Surgery_windows_pass) on R1's output for `for r < 12: measure Z q[r]` then `for r < 12: when c[r]: frame
+   X q[r]` on Il422 (k = 6, a shift of order 3 over 2 free orbits, declared `symmetry tau of Il422 shift=3 labels=2`):
+   two windows, one per block, of one shape generated once; the frame loop reads the windows' record bits; the
+   result prints, reads back, and is admitted (operand families, scalar scope, the surgery certificate). *)
+let pass_test () =
+  let toy = String.concat "\n" [
+    "params  n";
+    "";
+    "codes:";
+    "  Il422 [[12,6,2]]:";
+    "    stab    X[0]X[3]X[6]X[9]";
+    "    stab    X[1]X[4]X[7]X[10]";
+    "    stab    X[2]X[5]X[8]X[11]";
+    "    stab    Z[0]Z[3]Z[6]Z[9]";
+    "    stab    Z[1]Z[4]Z[7]Z[10]";
+    "    stab    Z[2]Z[5]Z[8]Z[11]";
+    "    logX[0] X[0]X[3]";
+    "    logX[1] X[0]X[6]";
+    "    logX[2] X[1]X[4]";
+    "    logX[3] X[1]X[7]";
+    "    logX[4] X[2]X[5]";
+    "    logX[5] X[2]X[8]";
+    "    logZ[0] Z[0]Z[6]";
+    "    logZ[1] Z[0]Z[3]";
+    "    logZ[2] Z[1]Z[7]";
+    "    logZ[3] Z[1]Z[4]";
+    "    logZ[4] Z[2]Z[8]";
+    "    logZ[5] Z[2]Z[5]";
+    "  merged1 = canonical_product base=Il422 factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z";
+    "";
+    "program[LogicData: 2, c: 144, ancilla: 204] (Il422[2] LogicData, Il422[0] LogicalAncilla):";
+    "  for 0 <= r < 12:";
+    "    alloc ancilla[r*17,r*17 + 1)";
+    "    prepare |+> -> ancilla[r*17,r*17 + 1)";
+    "    alloc ancilla[r*17 + 1,r*17 + 5)";
+    "    merged1 LogicDataMerged0 = merge Z[LogicData[r/6][r%6]] with ancilla[r*17,r*17 + 1) checks ancilla[r*17 + 1,r*17 + 5) -> c[r*4,r*4 + 4) commuting=proved";
+    "    extract LogicDataMerged0[0][0] rounds=2 using ancilla[r*17 + 5,r*17 + 17) -> syndrome[r*12,r*12 + 12)";
+    "    decode rounds=2 syndrome[r*12,r*12 + 12)";
+    "    decode rounds=2 c[r*4,r*4 + 4)";
+    "    Z[LogicData[r/6][r%6]] = split LogicDataMerged0";
+    "  for 0 <= r < 12:";
+    "    frame on c[r*4 + 2,r*4 + 4) X[LogicData[r/6][r%6]]";
+  ] in
+  let sym = String.concat "\n" (Qec_print.surgery_decl_lines (Qec_ast.SSym { Qec_ast.yname = "tau"; ycode = "Il422"; yorder = 3; ystride = 2 })) in
+  let cut = let rec find i = if String.sub toy i 9 = "\nprogram[" then i else find (i + 1) in find 0 in
+  let text = String.sub toy 0 cut ^ "\n" ^ sym ^ String.sub toy cut (String.length toy - cut) in
+  let admit (f : Qec_ast.qec_file) =
+    match Qec_operand_families.validate f with
+    | Error m -> Error ("operand families: " ^ m)
+    | Ok () -> (match Qec_scalar_scope.validate f with
+        | Error m -> Error ("scalar scope: " ^ m)
+        | Ok () -> Qec_surgery_certificate.validate f) in
+  let f = Qec_text_input.parse text in
+  (match admit f with Ok () -> () | Error m -> check ("the toy as R1 wrote it is admitted: " ^ m) false);
+  Unix.putenv "FORMALRV_WINDOW_CAP" "6";
+  let g, log = Surgery_windows_pass.apply f in
+  List.iter (fun l -> Printf.printf "  %s\n" l) log;
+  let out = Qec_print.render g in
+  let contains sub = let n = String.length sub in
+    let rec go i = i + n <= String.length out && (String.sub out i n = sub || go (i + 1)) in go 0 in
+  if not (List.exists (fun l -> l = "surgery-windows: 2 windows of 1 shapes") log) then print_endline out;
+  check "two windows of one shape" (List.exists (fun l -> l = "surgery-windows: 2 windows of 1 shapes") log);
+  check "a window is a product family" (contains "= surgery ALL r from 0 to 6 . Z[LogicData[0][r]] on LogicData[0]");
+  check "the frames read the windows' record bits" (not (contains "frame on c[r*4 + 2,r*4 + 4)"));
+  if Sys.getenv_opt "SURGERY_PRINT" <> None then print_string out;
+  let back = Qec_text_input.parse out in
+  (match admit back with
+   | Ok () -> ()
+   | Error m -> print_endline out; check ("the windowed program is admitted: " ^ m) false);
+  print_endline "surgery windows pass: toy loop windowed per block (one shape, generated once), frames read the window records, admitted"
+
 let () =
   let shapes = [ { Surgery_windows.k = 1480; ell = 91; nfree = 16 }; { k = 37; ell = 4; nfree = 8 };
                  { k = 20; ell = 3; nfree = 4 } ] in
@@ -75,4 +147,5 @@ let () =
   (match Surgery_windows.windows lp ~c:1481 ~a:2 ~lo:0 ~hi:1000 with
    | [ w ] -> check "stride 2 over block 1 from label 1: orbits 1, 3, .., 15" (w.block = 1 && w.first_orbit = 1 && w.stride = 2 && w.count = 8)
    | ws -> check (Printf.sprintf "stride 2: one window, got %d" (List.length ws)) false);
-  Printf.printf "surgery windows: %d progressions equal to the brute-force oracle; orbit sets literal\n" !cases
+  Printf.printf "surgery windows: %d progressions equal to the brute-force oracle; orbit sets literal\n" !cases;
+  pass_test ()

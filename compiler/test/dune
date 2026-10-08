@@ -1328,4 +1328,4 @@
 (test
  (name surgery_windows)
  (modules surgery_windows)
- (libraries formalrv_compile))
+ (libraries unix formalrv_compile))
