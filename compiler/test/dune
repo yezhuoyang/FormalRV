@@ -1085,7 +1085,7 @@
 
 (test
  (name qppm_specialize)
- (modules qppm_specialize)
+ (modules qppm_specialize qppm_oracle)
  (libraries formalrv_compile))
 
 (test
@@ -1313,4 +1313,9 @@
 (test
  (name surgery_generator)
  (modules surgery_generator)
+ (libraries formalrv_compile))
+
+(test
+ (name split_residues)
+ (modules split_residues qppm_oracle)
  (libraries formalrv_compile))

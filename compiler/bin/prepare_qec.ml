@@ -80,6 +80,12 @@ let () = try
     Printf.eprintf "Grid layers: %d grids laid out as parallel layers\n%!" r.grids;
     List.iter (fun (g,why) -> Printf.eprintf "Grid layers: %s keeps a nest: %s\n%!" g why) (List.rev r.skipped);
     input) in
+  (* Specialisation by residue (--opt split-residues): a choice by `e mod k` on a gadget's formals becomes a
+     literal at each call, through copies of the gadget and loops unrolled in order. *)
+  let input=if not (Split_residues.enabled ()) then input else (
+    let input,log=Split_residues.apply input in
+    List.iter (Printf.eprintf "Split residues: %s\n%!") log;
+    input) in
   List.iter(fun(name,value)->Printf.eprintf
     "Specialized declared scalar %s=%d; output represents this parameter slice, not all source inputs.\n%!"
     name value) report.specialized;

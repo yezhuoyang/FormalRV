@@ -87,6 +87,10 @@ let with_facts (fs : (idx * idx) list) f =
 (** Gadgets the clone pass (`Clone_by_family`) made: (clone, source).  A clone has its source's `requires`. *)
 let clone_origin : (string * string) list ref = ref []
 let origin_of (g : string) = Option.value ~default:g (List.assoc_opt g !clone_origin)
+(** Copies made by a QPPM pass that runs before `Clone_by_family` (`Split_residues`): (copy, source). They
+    are in [clone_origin] too; `Clone_by_family` keeps them when it starts afresh. *)
+let pre_clone_origin : (string * string) list ref = ref []
+let origin_of_pre (g : string) = Option.value ~default:g (List.assoc_opt g !pre_clone_origin)
 
 (** Facts of a gadget's formals that hold at every reachable call site (`Site_facts`). *)
 let site_facts : (string -> (idx * idx) list) ref = ref (fun _ -> [])

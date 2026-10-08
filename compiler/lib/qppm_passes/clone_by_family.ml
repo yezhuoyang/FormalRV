@@ -219,7 +219,7 @@ let synth_items (fs : Code_layout.t) (file : qppm_file) : qppm_file * string lis
   end
 
 let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
-  Code_layout.clone_origin := [];
+  Code_layout.clone_origin := !Code_layout.pre_clone_origin;
   family_local := [];
   last_log := [];
   let log = ref [] in
@@ -302,7 +302,7 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
       List.iter (fun n -> say "source %s is no longer called and is dropped" n) dropped;
       let file' = { file' with gadgets = List.filter (fun g -> not (List.mem g.gname dropped)) file'.gadgets } in
       round (n - 1) file' end in
-  let file' = try round max_rounds file with _ -> Code_layout.clone_origin := []; log := []; file in
+  let file' = try round max_rounds file with _ -> Code_layout.clone_origin := !Code_layout.pre_clone_origin; log := []; file in
   (* the synthesis items, after the call sites have their copies (a `Refused` propagates) *)
   let file', synth_log = synth_items fs file' in
   last_log := List.rev !log @ synth_log;
