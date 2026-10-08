@@ -435,17 +435,24 @@ spec program:
 ```
 
 The proof checks live storage and reserved memory, then service loads at every
-event boundary and completion after all operations. With service intervals
-$`[s_i,e_i)`$ and reservations $`d_{ij}`$, the obligations are
+event boundary and completion after all operations. Both storage bounds must
+hold at every time $`t`$:
 
 ```math
-\begin{gathered}
-Q_{\mathrm{live}}(t)\le4,\qquad Q_{\mathrm{reserved}}(t)\le4,
-\\
-\sum_{i:\,s_i\le t<e_i}d_{ij}\le C_j\quad\text{for every }t,j,
-\\
-T_{\mathrm{finish}}=\max(2000,2000)=2000\ \mathrm{ns}.
-\end{gathered}
+Q_{\mathrm{live}}(t)\le4,\qquad Q_{\mathrm{reserved}}(t)\le4
+```
+
+With service intervals $`[s_i,e_i)`$ and reservations $`d_{ij}`$, the following
+bound must hold at every time $`t`$ for every service $`j`$:
+
+```math
+\sum_{i:\,s_i\le t<e_i}d_{ij}\le C_j
+```
+
+Finally, both calls finish at 2000 ns:
+
+```math
+T_{\mathrm{finish}}=\max(2000,2000)=2000\ \mathrm{ns}
 ```
 
 The [Lean certificate](FormalRV/Examples/PublicFrames/Resources.lean) reads the
