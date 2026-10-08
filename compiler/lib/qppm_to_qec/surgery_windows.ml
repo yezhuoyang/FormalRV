@@ -27,7 +27,7 @@ let products o w = w.count * o.ell
 
 (** The blocks in which the progression c + a*r (lo <= r < hi) measures whole orbits, with each block's orbit
     progression. [] when a does not divide nfree or the loop is empty. *)
-let windows (o : orbits) ~c ~a ~lo ~hi : window list =
+let windows ?(complete = false) (o : orbits) ~c ~a ~lo ~hi : window list =
   if hi <= lo || a <= 0 || o.nfree mod a <> 0 || c < 0 then []
   else
     let first = c + a * lo and last = c + a * (hi - 1) in
@@ -42,13 +42,13 @@ let windows (o : orbits) ~c ~a ~lo ~hi : window list =
         let omin = max r0 (first - base) and omax = min (o.nfree - 1) (last - base - span) in
         let o_lo = r0 + a * (max 0 (fdiv (omin - r0 + a - 1) a)) in   (* least hit orbit >= omin *)
         let acc =
-          if omax < o_lo then acc
+          if omax < o_lo || (complete && (omax - o_lo) / a + 1 < o.nfree / a) then acc
           else { block = b; first_orbit = o_lo; stride = a; count = (omax - o_lo) / a + 1 } :: acc in
         go (b + 1) acc in
     go b0 []
 
 (** The number of products of the progression that whole-orbit windows measure. *)
-let window_products o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + products o w) 0 (windows o ~c ~a ~lo ~hi)
+let window_products ?complete o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + products o w) 0 (windows ?complete o ~c ~a ~lo ~hi)
 
 (* ── Census of a gadget at literal arguments (the cross-check of variant A against an enumeration) ───────────
 
@@ -79,7 +79,7 @@ let mentions_ast v (b : ast) =
 
 let subst_ast env (b : ast) = if env = [] then b else map_exprs (fun e -> subst_idx env e) b
 
-let census ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file) (top : string) (args : (string * int) list) : census =
+let census ?complete ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file) (top : string) (args : (string * int) list) : census =
   let by_name = Hashtbl.create 64 in
   List.iter (fun g -> Hashtbl.replace by_name g.gname g) file.gadgets;
   let memo = Hashtbl.create 64 in
@@ -144,7 +144,7 @@ let census ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals : (string *
               | Some (v, lo, hi) ->
                   (match affine env v f.qubit with
                    | Some (c, a) ->
-                       let ws = windows o ~c ~a ~lo ~hi in
+                       let ws = windows ?complete o ~c ~a ~lo ~hi in
                        { products = hi - lo; in_windows = List.fold_left (fun n w -> n + products o w) 0 ws; unresolved = 0;
                          shapes = List.map (fun w -> (letter f, w.first_orbit, w.stride, w.count)) ws }
                    | None -> { zero with products = hi - lo })

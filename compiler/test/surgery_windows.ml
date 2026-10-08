@@ -36,8 +36,10 @@ let census_mode () =
   let bases = match Array.to_list Sys.argv with _ :: _ :: _ :: rest when rest <> [] -> List.map int_of_string rest
                                            | _ -> [ get "wBase"; get "pBase" ] in
   let t0 = Sys.time () in
+  let complete = Sys.getenv_opt "SURGERY_COMPLETE" <> None in
+  if complete then print_endline "complete orbit sets only (the window's trips are contiguous)";
   let total = List.fold_left (fun acc base ->
-      let c = Surgery_windows.census ~on_unresolved:(fun w -> Printf.printf "  unresolved: %s\n" w) ~globals:pp o file "qclaRunwayAddC"
+      let c = Surgery_windows.census ~complete ~on_unresolved:(fun w -> Printf.printf "  unresolved: %s\n" w) ~globals:pp o file "qclaRunwayAddC"
           [ ("bits", get "bits"); ("gSep", get "gSep"); ("pieceLen", get "pieceLen"); ("lg", get "lgPiece");
             ("runBase", base); ("ancBase", get "ancZone") ] in
       Printf.printf "run base %d: %d products, %d in whole-orbit windows (%.1f %%), %d unresolved\n" base c.products
