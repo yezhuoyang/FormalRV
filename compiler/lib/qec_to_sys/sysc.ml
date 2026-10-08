@@ -706,12 +706,35 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     Hashtbl.replace Sysc_schedule.frame_facts name
       [ (Sysc_alloc.frame_is, Sysc_expand.qec_syn_frame, syn)
       ; (Sysc_alloc.frame_ic, Sysc_expand.qec_rec_frame, rc) ]) extents;
+  (* a surgery window's round unit: its frame lies above the window band it is passed, so its
+     check qubits and the band never alias (without this P6 serialized every row touching the band
+     against every check qubit: LP24 window0, 1.09 ms a round).  Proved at every call after P5. *)
+  Hashtbl.iter (fun name (_, wanc, _, _) ->
+    let prev = Option.value ~default:[] (Hashtbl.find_opt Sysc_schedule.frame_facts name) in
+    Hashtbl.replace Sysc_schedule.frame_facts name ((Sysc_alloc.frame_anc, "sbase", Lit wanc) :: prev))
+    Sysc_expand.window_units;
   let qec_syn, qec_rec = List.assoc "program" extents in
   let al = timed "P5 allocate" (fun () -> Sysc_alloc.file ~maintain ~qec_syn ~qec_rec vsc) in
   timed "K5 allocation keeps" (fun () -> List.iter (fun (b : unit_) ->
     match List.find_opt (fun (a : unit_) -> a.uname = b.uname) vsc with
     | Some a -> keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b)
     | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
+  (* the window round units' frame fact, at every call as placed: rv_anc >= sbase + window *)
+  List.iter (fun (u : unit_) ->
+    Sysc_ir.fold_prog (fun () -> function
+      | Call (name, args) when Sysc_expand.is_window_unit name ->
+          let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
+            | Some c -> c | None -> refuse "a call of the window unit `%s`, which P5 did not place" name in
+          let arg f = match List.assoc_opt f (List.combine callee.uformals args) with
+            | Some a -> a
+            | None -> refuse "the call of `%s` in `%s` passes no `%s`" name u.uname f
+            | exception Invalid_argument _ -> refuse "the call of `%s` in `%s` has %d arguments for %d formals"
+                                                name u.uname (List.length args) (List.length callee.uformals) in
+          let _, wanc, _, _ = Hashtbl.find Sysc_expand.window_units name in
+          if not (Sysc_prove.geq (arg Sysc_alloc.frame_anc) (fold (Add (arg "sbase", Lit wanc)))) then
+            refuse "P5: the call of `%s` in `%s` places its frame (%s) not above its window band (%s + %d)"
+              name u.uname (pp (arg Sysc_alloc.frame_anc)) (pp (arg "sbase")) wanc
+      | _ -> ()) () u.ubody) al.Sysc_alloc.aunits;
   (* C5: the ancilla allocations of every placed unit never overlap *)
   let c5_in = { c5_helper_width = Code.check_count code
               ; c5_widths = List.map (fun (n, w) -> (n, w.Sysc_alloc.w_anc)) al.Sysc_alloc.unit_widths
@@ -1116,6 +1139,17 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
       ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
       ; t_syn = fold (Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is)) }
     end
+    else if Sysc_expand.is_window_unit u.uname then begin
+      (* a surgery window's round (Sysc_expand.extract_window): its check qubits in its frame, the
+         window band at `sbase`, data blocks of the program's register, encoded-ancilla blocks at
+         their `dbase<k>`, outcomes at `cbase`; the absolute ancilla ends are summed (a bound) *)
+      let w = widths u.uname in
+      let rows, wanc, ports, _ = Hashtbl.find Sysc_expand.window_units u.uname in
+      { Sys_ast.t_data = data_width
+      ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Add (Var "sbase", Lit wanc), ports)))
+      ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
+      ; t_syn = fold (Add (Add (Var "cbase", Lit rows), Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
+    end
     else if Sysc_expand.is_derived_helper u.uname then begin
       (* absolute operands: the block at dbase, the check qubit cq, the read bands *)
       let port = Option.value ~default:false (Hashtbl.find_opt helper_port u.uname) in
@@ -1182,6 +1216,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
                     factories: %d total, decoders: %d total, classical_data_bandwidth: %d bits/us, \
                     qubit_routing_bandwidth: %d qubits/us, ancilla_bandwidth: %d qubits/us }"
       name (if Sysc_expand.is_walk name then machine.Sysc_machine.qubits
+            else if Sysc_expand.is_window_unit name then Option.get (Sysc_expand.window_unit_qubits name)
             else if Sysc_expand.is_round_helper name then helper_n name + helper_per name
             else helper_n name + 1
                  + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
@@ -1189,7 +1224,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   let contract name = match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> d.System_contracts.text
     | None when Sysc_expand.is_derived_helper name || Sysc_expand.is_walk name
-                || Sysc_expand.is_round_helper name -> derived_contract name
+                || Sysc_expand.is_round_helper name || Sysc_expand.is_window_unit name -> derived_contract name
     | None -> refuse "missing system resource contract for `%s`" name in
   (* P3: every data block, and every logical-ancilla block while it is live, is
      maintained in the background.  Its load is the round helper's own: the block's n
@@ -1403,6 +1438,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     let data = at data_width in
     let helper name =
       if Sysc_expand.is_walk name then None
+      else if Sysc_expand.is_window_unit name then Sysc_expand.window_unit_qubits name
       else if Sysc_expand.is_round_helper name then Some (helper_n name + helper_per name)
       else if Sysc_expand.is_derived_helper name then
         Some (helper_n name + 1 + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
@@ -1783,7 +1819,8 @@ let qubits_replay ?(region = false) ~(params : (string * int) list) (i : listing
   let env = List.map (fun (k, v) -> (k, Sysc_box.point v)) params in
   let helper name =
     if Sysc_expand.is_walk name then None
-    else if Sysc_expand.is_round_helper name || Sysc_expand.is_derived_helper name then Option.bind (spec name) (fun t -> field t "qubits")
+    else if Sysc_expand.is_round_helper name || Sysc_expand.is_derived_helper name || Sysc_expand.is_window_unit name then
+      Option.bind (spec name) (fun t -> field t "qubits")
     else None in
   let qb = qubits_contracts ~region ~machine:i.lmachine ~patch ~params:env ~roots:[]
       ~footprint:(fun name -> Option.join (Hashtbl.find_opt table name))

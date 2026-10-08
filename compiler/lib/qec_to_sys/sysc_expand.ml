@@ -2103,6 +2103,15 @@ type window_cert =
   ; wc_rows : (prog * qubit * (qubit * Code.pauli) list * bool) list }   (* circuit, check qubit, row, sign *)
 let window_certs : window_cert list ref = ref []
 
+(* The generated round units of the windows: name -> rows per round, window qubits, the end of the
+   bound encoded-ancilla blocks it addresses (their `dbase<k> + n`, summed), for its header, and the
+   data qubits of its bound blocks (with the rows and the window, its derived `qubits`). *)
+let window_units : (string, int * int * idx * int) Hashtbl.t = Hashtbl.create 4
+let window_unit_qubits n = match Hashtbl.find_opt window_units n with
+  | Some (rows, wanc, _, data) -> Some (data + wanc + rows) | None -> None
+let is_window_unit n = Hashtbl.mem window_units n
+let window_unit_name (unit_name : string) (wname : string) = Printf.sprintf "surgeryRound_%s_%s" unit_name wname
+
 let find_window (e : env) (w : string) : window =
   match Hashtbl.find_opt windows (e.unit_name, w) with
   | Some x -> x
@@ -2195,12 +2204,6 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
     ; w_syn = None; w_decoded = false };
   Skip
 
-(* a slot's row index -> its qubit *)
-let window_qubit (e : env) (w : window) (sl : window_slot) (i : int) : qubit =
-  if i < sl.ws_n then block_qubit e sl.ws_factor i
-  else if i < sl.ws_n + sl.ws_part.Qec_ast.pancilla then QG (w.w_group, fold (Add (w.w_off, Lit (sl.ws_aoff + i - sl.ws_n))))
-  else QG (w.w_group, fold (Add (w.w_off, Lit (w.w_parts + i - sl.ws_n - sl.ws_part.Qec_ast.pancilla))))
-
 let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) (s : Qec_ast.band) : prog =
   let w = find_window e wname in
   if w.w_syn <> None then refuse "%s: surgery window `%s` extracted twice" e.unit_name wname;
@@ -2211,15 +2214,41 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   require_width "surgery check band" u (Lit w.w_rows);
   require_width "surgery syndrome band" s (fold (Mul (rounds, Lit w.w_rows)));
   w.w_syn <- Some (rounds, s);
-  let rr = fresh e "rv_r" and wk = fresh e "sw" in
-  let row sl j (h : Code.oper) =
+  (* One round is a generated unit, called once per round: its qubits are absolute, the window
+     band at `sbase`, slot k's block at `dbase<k>`, its outcomes at `cbase` (absolute syndrome).  A
+     round written inline made C6's trip check compare every two operations of consecutive rounds on
+     a common qubit (LP24 window0: over 2,000 s); a call is compared by its footprint. *)
+  let name = window_unit_name e.unit_name wname in
+  if List.mem_assoc name e.qec_gadgets then refuse "gadget `%s` shadows the round unit of window `%s`" name wname;
+  let dformal k = "dbase" ^ string_of_int k in
+  let qubit k (sl : window_slot) i =
+    if i < sl.ws_n then
+      (let a = fold (Add (Var (dformal k), Lit i)) in if is_port sl.ws_factor then QP a else QD a)
+    else if i < sl.ws_n + sl.ws_part.Qec_ast.pancilla then QP (fold (Add (Var "sbase", Lit (sl.ws_aoff + i - sl.ws_n))))
+    else QP (fold (Add (Var "sbase", Lit (w.w_parts + i - sl.ws_n - sl.ws_part.Qec_ast.pancilla)))) in
+  let wk = "sw" in
+  let row k sl j (h : Code.oper) =
     let at = sl.ws_roff + j in
-    let chunk = check_circuit ~anc:(QG (wk, Lit at)) ~dq:(window_qubit e w sl)
-        ~out:(BQ (Syn, fold (Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit at))), Lit 1)) h in
-    (chunk, QG (wk, Lit at), List.map (fun (i, p) -> (window_qubit e w sl i, p)) h.Code.sites, h.Code.negative) in
-  let rows = List.concat_map (fun sl -> List.mapi (row sl) sl.ws_rows) (Array.to_list w.w_slots) in
-  window_certs := { wc_unit = e.unit_name; wc_name = wname; wc_rows = rows } :: !window_certs;
-  For (rr, Lit 0, rounds, seq_all (Def (wk, Lit w.w_rows, GPhys) :: List.map (fun (c, _, _, _) -> c) rows))
+    let chunk = check_circuit ~anc:(QG (wk, Lit at)) ~dq:(qubit k sl)
+        ~out:(BQ (Syn, fold (Add (Var "cbase", Lit at)), Lit 1)) h in
+    (chunk, QG (wk, Lit at), List.map (fun (i, p) -> (qubit k sl i, p)) h.Code.sites, h.Code.negative) in
+  let rows = List.concat (List.mapi (fun k sl -> List.mapi (row k sl) sl.ws_rows) (Array.to_list w.w_slots)) in
+  window_certs := { wc_unit = name; wc_name = wname; wc_rows = rows } :: !window_certs;
+  let nslots = Array.length w.w_slots in
+  let ports = List.fold_left (fun acc (k, (sl : window_slot)) ->
+      if is_port sl.ws_factor then fold (Add (acc, Add (Var (dformal k), Lit sl.ws_n))) else acc)
+      (Lit 0) (List.mapi (fun k sl -> (k, sl)) (Array.to_list w.w_slots)) in
+  Hashtbl.replace window_units name
+    (w.w_rows, w.w_anc, ports, Array.fold_left (fun a (sl : window_slot) -> a + sl.ws_n) 0 w.w_slots);
+  need_helper (lazy { uname = name
+                    ; uformals = "sbase" :: "cbase" :: List.init nslots dformal
+                    ; ubody = seq_all (Def (wk, Lit w.w_rows, GPhys) :: List.map (fun (c, _, _, _) -> c) rows)
+                    ; uprogram = false }) name;
+  let rr = fresh e "rv_r" in
+  For (rr, Lit 0, rounds,
+    Call (name, fold (Add (Var (base_var w.w_group), w.w_off))
+                :: fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Mul (Var rr, Lit w.w_rows))))
+                :: List.map (fun sl -> block_base e sl.ws_factor) (Array.to_list w.w_slots)))
 
 (* the extracted window whose syndrome band this is *)
 let window_of_syndrome (e : env) (b : Qec_ast.band) : (string * window) option =
@@ -2598,7 +2627,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
-  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := [];
+  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_units;
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->

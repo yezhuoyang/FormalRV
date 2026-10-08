@@ -1653,7 +1653,8 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
   go p
 
 type demand_env =
-  { dcode : Code.block
+  { dunit : string                 (* the unit's name *)
+  ; dcode : Code.block
   ; dfamily : string
   ; dcount : idx option          (* the blocks of the unit's data register *)
   ; dsynth : bool
@@ -1809,6 +1810,8 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
     | Qec_ast.Decode (_, Some (reg, b)) ->
         [ ((match reg with Qec_ast.CSyn -> "decoded:syndrome" | Qec_ast.CRec -> "decoded:c"),
            fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
+    (* a surgery window's rounds are `rounds` calls of its round unit (Sysc_expand.extract_window) *)
+    | Qec_ast.ExtractSurgery (w, rounds, _, _) -> [ (call_key (Sysc_expand.window_unit_name e.dunit w), rounds) ]
     (* a surgery window's split decodes its readout band (Sysc_expand.split_window) *)
     | Qec_ast.SplitSurgery (_, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
     | Qec_ast.PrepState (_, Qec_ast.PFresh _) -> reencode ~port:true e.dcode
@@ -1873,7 +1876,7 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
     | Some g -> (match fold g.S.gspan with Lit v -> Some v | _ -> None)
     | None -> None in
   let unit_ name formals qbody lbody =
-    let e = { dcode = code; dfamily = data_family; dcount = count formals; dsynth = synth
+    let e = { dunit = name; dcode = code; dfamily = data_family; dcount = count formals; dsynth = synth
             ; dfamilies = families formals; dspan; dcadence = 0; dseam = None } in
     (* A gadget names its invented frames; the program's start at its .qec extents. *)
     let invented (reg : S.creg) (base : idx) =
@@ -1977,7 +1980,10 @@ demand %s
     | Some x ->
         if selected only g.S.gname then
           prof "L2" g.S.gname (fun () -> unit_ g.S.gname x.Qec_ast.gformals x.Qec_ast.gbody g.S.gbody)
-    | None -> if not (Sysc_expand.is_local_helper g.S.gname) then unchecked := g.S.gname :: !unchecked) f.S.gadgets;
+    | None ->
+        (* a window's round unit is checked by C2 row by row and counted by its caller's demand *)
+        if not (Sysc_expand.is_local_helper g.S.gname || Sysc_expand.is_window_unit g.S.gname) then
+          unchecked := g.S.gname :: !unchecked) f.S.gadgets;
   List.iter (fun (x : Qec_ast.gadget) ->
     if not (List.exists (fun (g : S.gadget) -> g.S.gname = x.Qec_ast.gname) f.S.gadgets) then
       refusal "the .qec gadget `%s` has no unit in the listing" x.Qec_ast.gname) q.Qec_ast.gadgets;
