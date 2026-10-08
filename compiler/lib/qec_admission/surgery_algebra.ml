@@ -6,29 +6,43 @@ type ps = { x : Bytes.t; z : Bytes.t; mutable e : int }
 let mk nq = { x = Bytes.make ((nq + 7) / 8) '\000'; z = Bytes.make ((nq + 7) / 8) '\000'; e = 0 }
 let get b i = (Char.code (Bytes.get b (i / 8)) lsr (i mod 8)) land 1 = 1
 let flip b i = Bytes.set b (i / 8) (Char.chr (Char.code (Bytes.get b (i / 8)) lxor (1 lsl (i mod 8))))
+let popcount64 v =
+  let v = Int64.sub v (Int64.logand (Int64.shift_right_logical v 1) 0x5555555555555555L) in
+  let v = Int64.add (Int64.logand v 0x3333333333333333L) (Int64.logand (Int64.shift_right_logical v 2) 0x3333333333333333L) in
+  let v = Int64.logand (Int64.add v (Int64.shift_right_logical v 4)) 0x0F0F0F0F0F0F0F0FL in
+  Int64.to_int (Int64.shift_right_logical (Int64.mul v 0x0101010101010101L) 56)
 let popcount_and a b =
-  let c = ref 0 in
-  for i = 0 to Bytes.length a - 1 do
+  let n = Bytes.length a in
+  let w = n / 8 and c = ref 0 in
+  for i = 0 to w - 1 do
+    c := !c + popcount64 (Int64.logand (Bytes.get_int64_le a (8 * i)) (Bytes.get_int64_le b (8 * i)))
+  done;
+  for i = 8 * w to n - 1 do
     let v = ref (Char.code (Bytes.get a i) land Char.code (Bytes.get b i)) in
     while !v <> 0 do incr c; v := !v land (!v - 1) done
   done; !c
+let xor_into a b =
+  let n = Bytes.length a in
+  let w = n / 8 in
+  for i = 0 to w - 1 do
+    Bytes.set_int64_le a (8 * i) (Int64.logxor (Bytes.get_int64_le a (8 * i)) (Bytes.get_int64_le b (8 * i)))
+  done;
+  for i = 8 * w to n - 1 do
+    Bytes.set a i (Char.chr (Char.code (Bytes.get a i) lxor Char.code (Bytes.get b i)))
+  done
 let copy p = { x = Bytes.copy p.x; z = Bytes.copy p.z; e = p.e }
 (* p := p * q *)
 let mul_into p q =
   p.e <- (p.e + q.e + 2 * popcount_and p.z q.x) land 3;
-  for i = 0 to Bytes.length p.x - 1 do
-    Bytes.set p.x i (Char.chr (Char.code (Bytes.get p.x i) lxor Char.code (Bytes.get q.x i)));
-    Bytes.set p.z i (Char.chr (Char.code (Bytes.get p.z i) lxor Char.code (Bytes.get q.z i)))
-  done
+  xor_into p.x q.x;
+  xor_into p.z q.z
 let commute p q = (popcount_and p.x q.z + popcount_and p.z q.x) land 1 = 0
 let add_letter p q (l : Code.pauli) =
-  (* multiply on the right by the single-qubit Pauli l at q *)
-  let s = mk (8 * Bytes.length p.x) in
-  (match l with
-   | Code.PX -> flip s.x q
-   | Code.PZ -> flip s.z q
-   | Code.PY -> flip s.x q; flip s.z q; s.e <- 1);
-  mul_into p s
+  (* multiply on the right by the single-qubit Pauli l at q: i^e X^x Z^z . X_q picks up (-1)^{z_q} *)
+  match l with
+  | Code.PX -> if get p.z q then p.e <- (p.e + 2) land 3; flip p.x q
+  | Code.PZ -> flip p.z q
+  | Code.PY -> p.e <- (p.e + 1 + (if get p.z q then 2 else 0)) land 3; flip p.x q; flip p.z q
 let of_oper nq (o : Code.oper) =
   let p = mk nq in
   List.iter (fun (q, l) -> add_letter p q l) o.sites;
@@ -42,8 +56,6 @@ let zero_on p lo hi =
 let row_bits nq p =
   let b = Bytes.make ((2 * nq + 7) / 8) '\000' in
   for i = 0 to nq - 1 do if get p.x i then flip b i; if get p.z i then flip b (nq + i) done; b
-let xor_into a b = for i = 0 to Bytes.length a - 1 do
-    Bytes.set a i (Char.chr (Char.code (Bytes.get a i) lxor Char.code (Bytes.get b i))) done
 (* rows that remain after eliminating every pivot found in [cols]: the subspace zero on [cols] *)
 let eliminate_on (rows : Bytes.t list) (cols : int list) : Bytes.t list =
   let rows = ref (List.map Bytes.copy rows) in

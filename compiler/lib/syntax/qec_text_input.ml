@@ -19,6 +19,10 @@ let identifier s =
    Feeding them back through the QPPM source grammar rejects valid compiler output. *)
 let expr s = Resource_expr.parse ~tables:true (trim s)
 let split sep s = List.map trim (P.split_top_str sep s)
+(* every top-level operand of a list (`split` cuts at the first separator only) *)
+let rec split_list sep s = match split sep s with
+  | [ a; b ] -> a :: split_list sep b
+  | l -> l
 let pair sep s = match split sep s with
   | [a;b] when a <> "" && b <> "" -> a,b
   | _ -> bad ("expected two operands separated by `" ^ sep ^ "`")
@@ -288,9 +292,9 @@ let leaf families templates active t =
     let anc,rest=pair " -> " rest in
     let out,rest=pair " commuting=" rest in
     let comm,dist=pair " distinct=" rest in
-    let products=List.map (target families) (split " & " prods) in
+    let products=List.map (target families) (split_list " & " prods) in
     let blocks=List.map (fun b -> let f,(i,tail)=named_group b in
-      if tail<>"" then bad "a bound block is FAMILY[index]"; f,expr i) (split ", " blks) in
+      if tail<>"" then bad "a bound block is FAMILY[index]"; f,expr i) (split_list ", " blks) in
     Stmt(Surgery{sys;wname;products;blocks;sanc=band "ancilla" anc;sout=band "c" out;
       scommuting=commuting comm;sdistinct=commuting dist})
   end else if prefix "extract surgery " t then begin
@@ -301,7 +305,7 @@ let leaf families templates active t =
   end else if List.length (split " = split " t)=2 && List.length (split " -> c[" t)=2 then begin
     let prods,rest=pair " = split " t in
     let name,out=pair " -> " rest in
-    Stmt(SplitSurgery(List.map (target families) (split " & " prods),identifier name,band "c" out))
+    Stmt(SplitSurgery(List.map (target families) (split_list " & " prods),identifier name,band "c" out))
   end
   else if List.length (split " = merge " t)=2 then begin
     if !active<>None then bad "a canonical merge is already active in this block";

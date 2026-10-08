@@ -11,9 +11,9 @@
      A-S4  exactness: the data-only part of the merged group, together with the base checks, spans exactly the
            base checks and the declared products: the window measures nothing else;
      A-S5  `sites=`, `ancilla=`, `cokernel=` equal the recomputed values;
-     A-S6  every `by` row is right (z . d(q) = f_R(q) at every new check), and the `by` rows are complete: every
-           declared logical row that commutes with the products and is flipped by the window is in the label
-           span of the `by` operators, the unflipped rows and the products.
+     A-S6  every `by` row is right (z . d(q) = f_R(q) at every new check, R commutes with the products), and the
+           `by` rows are complete: for every operator v in the label span of the declared rows that commutes with
+           the products (products of rows included), f_v lies in the span of the `by` rows' f.
    and, per `system` and statement: slots tile, products are well-formed (A-S1); statement products equal the
    system's under the `on` binding (A-T1); band widths (A-T3); order surgery, extract, split (A-T4); bound
    blocks distinct (A-T6).  Bridged systems (`bridges` > 0) are refused by name in this first version. *)
@@ -24,6 +24,28 @@ exception Invalid of string
 let refuse fmt = Printf.ksprintf (fun m -> raise (Invalid m)) fmt
 
 open Surgery_algebra
+
+(* the positions of the ones of a bit row over m positions, and a basis of { u : r . u = 0 for every row r } *)
+let ones_of m b = List.filter (fun i -> get b i) (List.init m (fun i -> i))
+let null_space_of m (rows : Bytes.t list) : Bytes.t list =
+  let rows = ref (List.map Bytes.copy rows) and piv = ref [] in
+  for c = 0 to m - 1 do
+    match List.partition (fun r -> get r c) !rows with
+    | [], _ -> ()
+    | pr :: others, rest ->
+        List.iter (fun r -> xor_into r pr) others;
+        List.iter (fun (r, _) -> if get r c then xor_into r pr) !piv;
+        piv := (pr, c) :: !piv; rows := others @ rest
+  done;
+  let pcols = List.map snd !piv in
+  List.filter_map (fun f ->
+      if List.mem f pcols then None
+      else begin
+        let u = Bytes.make ((m + 7) / 8) '\000' in
+        flip u f;
+        List.iter (fun (r, c) -> if get r f then flip u c) !piv;
+        Some u
+      end) (List.init m (fun i -> i))
 
 (* ---- one part against its code ---- *)
 type part_view = { part : surgery_part; code : Code.block; gives : (int * ps) list }
@@ -120,27 +142,37 @@ let check_part (codes : Code.block list) (pt : surgery_part) : part_view =
           if z <> f then refuse "part `%s`: frame row `by` %s is wrong at new check %d" pt.pname
               (String.concat "" (List.map (fun (l, i) -> Printf.sprintf "%s[%d]" (Qppm_ast.pkind_pretty l) i) ops)) i)
         (flipped r)) bys;
-  (* completeness on labels: 2k labels, X rows then Z rows *)
+  (* every `by` operator commutes with every product *)
+  List.iter (fun (ops, _) ->
+      let r = product_of_rows nq code ops in
+      List.iter (fun (g, p) -> if not (commute r p) then
+          refuse "part `%s`: frame row `by` %s anticommutes with gives[%d]" pt.pname
+            (String.concat "" (List.map (fun (l, i) -> Printf.sprintf "%s[%d]" (Qppm_ast.pkind_pretty l) i) ops)) g) gives) bys;
+  (* completeness on labels (revision 3, 2.4 item 3): C is the set of label vectors over the 2k declared rows
+     (X rows then Z rows) whose operator commutes with every product; f is linear on labels; every f(v), v in C,
+     must lie in the span of the f of the `by` operators.  Products of rows count, not single rows only. *)
   let k = code.k in
-  let label (l, i) = match l with Qppm_ast.X -> [ i ] | Qppm_ast.Z -> [ k + i ] | Qppm_ast.Y -> [ i; k + i ] in
-  let lab_bits ops = let b = Bytes.make ((2 * k + 7) / 8) '\000' in
-    List.iter (fun li -> List.iter (fun c -> flip b c) (label li)) ops; b in
-  let prod_labels = List.filter_map (function PrGives (_, _, ops, _, _) -> Some (lab_bits ops) | _ -> None) pt.prows in
-  let by_labels = List.map (fun (ops, _) -> lab_bits ops) bys in
-  let candidates = List.init k (fun i -> (Qppm_ast.X, i)) @ List.init k (fun i -> (Qppm_ast.Z, i)) in
-  let unflipped = ref [] and need = ref [] in
-  List.iter (fun li ->
-      let r = product_of_rows nq code [ li ] in
-      if List.for_all (fun (_, p) -> commute r p) gives then
-        if List.exists fst (flipped r) then need := li :: !need else unflipped := lab_bits [ li ] :: !unflipped)
-    candidates;
-  let span = by_labels @ !unflipped @ prod_labels in
-  let rs = rank span (2 * k) in
-  List.iter (fun li ->
-      if rank (lab_bits [ li ] :: span) (2 * k) <> rs then
-        refuse "part `%s`: frame rows incomplete: logical %s[%d] is flipped by the window and no `by` row covers it"
-          pt.pname (Qppm_ast.pkind_pretty (fst li)) (snd li))
-    !need;
+  let fbits f = let b = Bytes.make ((nnew + 7) / 8) '\000' in List.iteri (fun i (x, _) -> if x then flip b i) f; b in
+  let lrows = Array.of_list (List.map (fun li -> product_of_rows nq code [ li ])
+                               (List.init k (fun i -> (Qppm_ast.X, i)) @ List.init k (fun i -> (Qppm_ast.Z, i)))) in
+  let f_row = Array.map (fun r -> fbits (flipped r)) lrows in
+  let eqs = List.map (fun (_, p) ->
+      let b = Bytes.make ((2 * k + 7) / 8) '\000' in
+      Array.iteri (fun j r -> if not (commute r p) then flip b j) lrows; b) gives in
+  let by_f = List.map (fun (ops, _) -> fbits (flipped (product_of_rows nq code ops))) bys in
+  let basis = ref [] in
+  let reduce v = List.iter (fun (w, c) -> if get v c then xor_into v w) !basis; v in
+  let first_one v = let rec go i = if i >= 8 * Bytes.length v then None else if get v i then Some i else go (i + 1) in go 0 in
+  List.iter (fun f -> let v = reduce (Bytes.copy f) in
+              match first_one v with Some c -> basis := !basis @ [ (v, c) ] | None -> ()) by_f;
+  List.iter (fun u ->
+      let fv = Bytes.make ((nnew + 7) / 8) '\000' in
+      List.iter (fun j -> xor_into fv f_row.(j)) (ones_of (2 * k) u);
+      if first_one (reduce fv) <> None then
+        refuse "part `%s`: frame rows incomplete: the preserved operator %s is flipped by the window and no `by` row covers it"
+          pt.pname (String.concat "" (List.map (fun j -> if j < k then Printf.sprintf "X[%d]" j else Printf.sprintf "Z[%d]" (j - k))
+                                        (ones_of (2 * k) u))))
+    (null_space_of (2 * k) eqs);
   { part = pt; code; gives }
 
 (* ---- systems and statements ---- *)
