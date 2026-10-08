@@ -16,7 +16,10 @@
            the products (products of rows included), f_v lies in the span of the `by` rows' f.
    and, per `system` and statement: slots tile, products are well-formed (A-S1); statement products equal the
    system's under the `on` binding (A-T1); band widths (A-T3); order surgery, extract, split (A-T4); bound
-   blocks distinct (A-T6).  Bridged systems (`bridges` > 0) are refused by name in this first version. *)
+   blocks distinct (A-T6).  Per system, at the level of logical classes: bridge rows well-formed, the bridge
+   support of every product cancels (A-S3), exactness of the whole system (A-S4: the parts' kernels with zero
+   bridge parity span exactly the products' classes), `bridges=` (A-S5), and the system frame rows: right on
+   every new check of every slot, commuting with the products, complete on the cross-slot commutant (A-S6). *)
 open Qec_ast
 open Gexpr
 
@@ -48,7 +51,15 @@ let null_space_of m (rows : Bytes.t list) : Bytes.t list =
       end) (List.init m (fun i -> i))
 
 (* ---- one part against its code ---- *)
-type part_view = { part : surgery_part; code : Code.block; gives : (int * ps) list }
+type part_view = {
+  part : surgery_part; code : Code.block; gives : (int * ps) list;
+  nq : int;                               (* data qubits + part ancilla: the width of the strings below *)
+  newsv : (Qppm_ast.pkind * int) option array;  (* the data site of each new check *)
+  ancv : int list array;                  (* the part ancilla of each new check *)
+  f_row : Bytes.t array;                  (* per declared row (X rows, then Z rows): the new checks it flips *)
+  lrows : ps array;                       (* the declared rows *)
+  by_f : Bytes.t list;                    (* the flip patterns of the part's `by` operators *)
+}
 
 let check_part (codes : Code.block list) (pt : surgery_part) : part_view =
   let code = match List.find_opt (fun (c : Code.block) -> c.name = pt.pcode) codes with
@@ -173,12 +184,27 @@ let check_part (codes : Code.block list) (pt : surgery_part) : part_view =
           pt.pname (String.concat "" (List.map (fun j -> if j < k then Printf.sprintf "X[%d]" j else Printf.sprintf "Z[%d]" (j - k))
                                         (ones_of (2 * k) u))))
     (null_space_of (2 * k) eqs);
-  { part = pt; code; gives }
+  { part = pt; code; gives; nq; newsv = Array.of_list (List.map (fun (_, site, _) -> site) news)
+  ; ancv = Array.of_list (List.map (fun (_, _, anc) -> anc) news); f_row; lrows; by_f }
 
 (* ---- systems and statements ---- *)
+(* echelon bases over GF(2): [add] keeps a vector if it is independent, [reduce] clears every pivot *)
+let first_one v = let rec go i = if i >= 8 * Bytes.length v then None else if get v i then Some i else go (i + 1) in go 0
+let echelon () =
+  let basis = ref [] in
+  let reduce v = List.iter (fun (w, c) -> if get v c then xor_into v w) !basis; v in
+  let add v = let v = reduce (Bytes.copy v) in
+    match first_one v with Some c -> basis := !basis @ [ (v, c) ] | None -> () in
+  (reduce, add)
+let zbits m = Bytes.make ((m + 7) / 8) (Char.chr 0)
+(* the flip pattern of a string over a part's new checks *)
+let flips_of (v : part_view) (g : ps) =
+  let b = zbits (Array.length v.newsv) in
+  Array.iteri (fun i site -> match site with
+      | Some (l, q) -> let t = mk v.nq in add_letter t q (code_pauli l); if not (commute g t) then flip b i
+      | None -> ()) v.newsv; b
+
 let check_system (parts : (string * part_view) list) (s : surgery_system) =
-  if s.sbridges > 0 then
-    refuse "system `%s`: bridged systems are not checked yet (this first version checks unbridged windows)" s.sname;
   let slots = List.concat_map (function
       | SrSlot (lo, hi, p) ->
           if not (List.mem_assoc p parts) then refuse "system `%s`: slot names unknown part `%s`" s.sname p;
@@ -198,9 +224,118 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
           | Some p -> if not (List.mem_assoc g (List.assoc p parts).gives) then
                 refuse "system `%s`: product[%d] names %d.gives[%d], which part `%s` does not declare" s.sname j sl g p) l)
     products;
-  List.iter (function
-      | SrBridge _ | SrBy _ -> refuse "system `%s`: bridge and frame rows need bridges > 0" s.sname
-      | _ -> ()) s.srows;
+  let view = Array.init nslots (fun sl -> List.assoc (List.assoc sl slots) parts) in
+  let nnew sl = Array.length view.(sl).newsv in
+  let gives_string sl g = List.assoc g view.(sl).gives in
+  let gives_news sl g =
+    match List.find_map (function PrGives (g', _, _, ns, _) when g' = g -> Some ns | _ -> None) view.(sl).part.prows with
+    | Some ns -> ns | None -> [] in
+  (* bridge rows (A-S1, A-S5) *)
+  let nb = s.sbridges in
+  let bridges = List.filter_map (function SrBridge (b, l) -> Some (b, l) | _ -> None) s.srows in
+  if List.length bridges <> nb then refuse "system `%s`: bridges=%d but %d bridge rows" s.sname nb (List.length bridges);
+  let bset = Array.init nb (fun _ -> Array.init nslots (fun sl -> zbits (nnew sl))) in
+  List.iteri (fun i (b, l) ->
+      if b <> i then refuse "system `%s`: bridge[%d] out of order (expected %d)" s.sname b i;
+      if l = [] then refuse "system `%s`: bridge[%d] has no site" s.sname b;
+      List.iter (fun (sl, k) ->
+          if sl >= nslots then refuse "system `%s`: bridge[%d] names slot %d of %d" s.sname b sl nslots;
+          if k >= nnew sl then refuse "system `%s`: bridge[%d] names %d.new[%d] of %d" s.sname b sl k (nnew sl);
+          if view.(sl).newsv.(k) = None then
+            refuse "system `%s`: bridge[%d] on %d.new[%d], a check without a data site" s.sname b sl k;
+          if get bset.(b).(sl) k then refuse "system `%s`: bridge[%d] names %d.new[%d] twice" s.sname b sl k;
+          flip bset.(b).(sl) k) l)
+    bridges;
+  (* A-S2 holds for bridges by form: a bridge qubit carries X only, and only in new checks. *)
+  (* A-S3, system: the bridge support of every product cancels *)
+  List.iter (fun (j, l) ->
+      for b = 0 to nb - 1 do
+        let odd = List.fold_left (fun acc (sl, g) ->
+            acc <> (List.length (List.filter (fun k -> get bset.(b).(sl) k) (gives_news sl g)) land 1 = 1)) false l in
+        if odd then refuse "system `%s`: product[%d] has support on bridge[%d]" s.sname j b
+      done) products;
+  (* classes over the joint labels: the 2k declared rows of every slot *)
+  let loff = Array.make (nslots + 1) 0 in
+  Array.iteri (fun sl v -> loff.(sl + 1) <- loff.(sl) + Array.length v.lrows) view;
+  let lt = loff.(nslots) in
+  let cls_string sl g = let c = zbits (lt + nb) in
+    Array.iteri (fun j r -> if not (commute r g) then flip c (loff.(sl) + j)) view.(sl).lrows; c in
+  let pvecs = List.map (fun (_, l) -> let c = zbits (lt + nb) in
+                         List.iter (fun (sl, g) -> xor_into c (cls_string sl (gives_string sl g))) l; c) products in
+  (* A-S4, system (design 3.4): the data-only part of the merged group is { L(u) : u in the kernel of every part's
+     incidence, with zero bridge parity }, times kept checks; its classes must span exactly the products' classes.
+     Part-level A-S4 does not imply this: halves on different slots are measured separately without bridges. *)
+  let rows = List.concat (Array.to_list (Array.mapi (fun sl v ->
+      let m = nnew sl in
+      let inc = List.init v.part.pancilla (fun k ->
+          let r = zbits m in Array.iteri (fun i anc -> if List.mem k anc then flip r i) v.ancv; r) in
+      List.map (fun u ->
+          let c = zbits (lt + nb) in
+          List.iter (fun i -> Array.iteri (fun j f -> if get f i then flip c (loff.(sl) + j)) v.f_row) (ones_of m u);
+          for b = 0 to nb - 1 do if popcount_and u bset.(b).(sl) land 1 = 1 then flip c (lt + b) done;
+          c) (null_space_of m inc)) view)) in
+  let data_only = eliminate_on rows (List.init nb (fun b -> lt + b)) in
+  let r1 = rank data_only (lt + nb) and r2 = rank pvecs (lt + nb) and r12 = rank (data_only @ pvecs) (lt + nb) in
+  if r1 <> r12 || r2 <> r12 then
+    refuse "system `%s`: not exact: the merged system measures %s than its products (ranks %d, %d, %d)"
+      s.sname (if r1 > r2 then "more" else "less") r1 r2 r12;
+  (* A-S6, system frame rows *)
+  let qoff = Array.make (nslots + 1) 0 in
+  Array.iteri (fun sl _ -> qoff.(sl + 1) <- qoff.(sl) + nnew sl) view;
+  let qt = qoff.(nslots) in
+  let bys = List.filter_map (function SrBy (ops, bits) -> Some (ops, bits) | _ -> None) s.srows in
+  if nb = 0 && bys <> [] then refuse "system `%s`: frame rows of a system need bridges > 0" s.sname;
+  let joint_flips (per_slot : Bytes.t array) = let f = zbits qt in
+    Array.iteri (fun sl b -> List.iter (fun i -> flip f (qoff.(sl) + i)) (ones_of (nnew sl) b)) per_slot; f in
+  let sys_f = List.map (fun (ops, bits) ->
+      let g = Array.map (fun v -> mk v.nq) view in
+      List.iter (fun (sl, l, i) ->
+          if sl >= nslots then refuse "system `%s`: frame row names slot %d of %d" s.sname sl nslots;
+          mul_into g.(sl) (product_of_rows view.(sl).nq view.(sl).code [ (l, i) ])) ops;
+      List.iter (fun (j, l) ->
+          let odd = List.fold_left (fun acc (sl, gi) -> acc <> not (commute g.(sl) (gives_string sl gi))) false l in
+          if odd then refuse "system `%s`: a frame row anticommutes with product[%d]" s.sname j) products;
+      let za = Array.make nslots [] and zb = ref [] in
+      List.iter (function
+          | SbAnc (sl, k) ->
+              if sl >= nslots || k >= view.(sl).part.pancilla then
+                refuse "system `%s`: frame bit %d.a[%d] out of range" s.sname sl k;
+              za.(sl) <- k :: za.(sl)
+          | SbBridge b -> if b >= nb then refuse "system `%s`: frame bit bridge[%d] of %d" s.sname b nb; zb := b :: !zb) bits;
+      let fl = Array.mapi (fun sl v -> flips_of v g.(sl)) view in
+      Array.iteri (fun sl v -> Array.iteri (fun i anc ->
+          let lhs = (List.length (List.filter (fun k -> List.mem k za.(sl)) anc)
+                     + List.length (List.filter (fun b -> get bset.(b).(sl) i) !zb)) land 1 = 1 in
+          if lhs <> get fl.(sl) i then refuse "system `%s`: a frame row is wrong at %d.new[%d]" s.sname sl i) v.ancv) view;
+      fl) bys in
+  (* completeness: every operator of the joint commutant that spans several slots is covered modulo the parts'
+     own rows; a single-slot operator of the joint commutant lies in that part's commutant (covered by its A-S6) *)
+  let part_red = Array.map (fun v -> let red, add = echelon () in List.iter add v.by_f; red) view in
+  let project (per_slot : Bytes.t array) = joint_flips (Array.mapi (fun sl b -> part_red.(sl) (Bytes.copy b)) per_slot) in
+  let sys_red, sys_add = echelon () in
+  List.iter (fun fl -> sys_add (project fl)) sys_f;
+  let piv = ref [] and rest = ref (List.map (fun c -> let e = zbits lt in
+                                                for j = 0 to lt - 1 do if get c j then flip e j done; e) pvecs) in
+  for c = 0 to lt - 1 do
+    match List.partition (fun r -> get r c) !rest with
+    | [], _ -> ()
+    | pr :: others, others' ->
+        List.iter (fun r -> xor_into r pr) others;
+        List.iter (fun (r, _) -> if get r c then xor_into r pr) !piv;
+        piv := (pr, c) :: !piv; rest := others @ others'
+  done;
+  let slot_of l = let rec go sl = if l < loff.(sl + 1) then sl else go (sl + 1) in go 0 in
+  for f = 0 to lt - 1 do
+    if not (List.exists (fun (_, c) -> c = f) !piv) && List.exists (fun (r, _) -> get r f) !piv then begin
+      let ls = f :: List.filter_map (fun (r, c) -> if get r f then Some c else None) !piv in
+      if List.length (List.sort_uniq compare (List.map slot_of ls)) > 1 then begin
+        let per = Array.init nslots (fun sl -> zbits (nnew sl)) in
+        List.iter (fun l -> let sl = slot_of l in xor_into per.(sl) view.(sl).f_row.(l - loff.(sl))) ls;
+        if first_one (sys_red (project per)) <> None then
+          refuse "system `%s`: frame rows incomplete: a preserved operator across slots (label %d) is flipped and no `by` row covers it" s.sname f
+      end
+    end
+  done;
   (slots, products)
 
 let check_statements (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
@@ -236,7 +371,7 @@ let check_statements (systems : (string * (surgery_system * ((int * string) list
               refuse "surgery `%s`: product %d is not the system's product[%d] under the `on` binding" x.wname j j)
           x.products;
         (* A-T3 *)
-        let anc = List.fold_left (fun acc (_, p) -> acc + (List.assoc p parts).part.pancilla) 0 slots in
+        let anc = List.fold_left (fun acc (_, p) -> acc + (List.assoc p parts).part.pancilla) sys.sbridges slots in
         let width (b : band) = fold (Sub (b.hi, b.lo)) in
         if width x.sanc <> Lit anc then refuse "surgery `%s`: ancilla band width is not the system's %d qubits" x.wname anc;
         if width x.sout <> Lit sys.smeasures then refuse "surgery `%s`: outcome band width is not %d" x.wname sys.smeasures;

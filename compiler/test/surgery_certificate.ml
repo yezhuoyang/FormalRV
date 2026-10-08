@@ -85,6 +85,9 @@ let () =
   expect_refused "A-T1 statement products not the system's" (replace "TwoZ W1 = surgery Z[LogicData[0][0]] & Z[LogicData[1][0]]" "TwoZ W1 = surgery Z[LogicData[0][1]] & Z[LogicData[1][0]]" text);
   expect_refused "A-T3 a wrong outcome band" (replace "-> c[3,5) commuting" "-> c[3,6) commuting" text);
   expect_refused "A-T4 split before extraction" (replace "  extract surgery W1 rounds=2 using ancilla[1,6) -> syndrome[10,20)\n" "" text);
-  expect_refused "bridged systems are refused by name in this version"
+  expect_refused "A-S5 bridges= without its bridge rows"
     (replace "  system TwoZ measures=2 bridges=0:" "  system TwoZ measures=2 bridges=1:" text);
+  expect_refused "A-S4 system: a product across slots with no bridge measures each half"
+    (replace "    product[0] 0.gives[0]\n    product[1] 1.gives[0]" "    product[0] 0.gives[0] 1.gives[0]"
+       (replace "  system TwoZ measures=2 bridges=0:" "  system TwoZ measures=1 bridges=0:" text));
   Printf.printf "surgery certificate: accepted as written; %d planted defects refused\n" !refused

@@ -57,9 +57,11 @@ let null_space m (rows : Bytes.t list) : Bytes.t list =
       end) (List.init m (fun i -> i))
 
 (* A factored solver for x . a_t = b_t (t < T, a_t over m positions): one elimination, then each right-hand
-   side, given as the set of t with b_t = 1, costs only its own weight.  Returns the rank and the solve function
-   (None when the right-hand side is inconsistent); free variables are 0. *)
-let solver m (rows : Bytes.t list) : int * (int list -> Bytes.t option) =
+   side, given as the set of t with b_t = 1, costs only its own weight.  [solve] gives None when the right-hand
+   side is inconsistent (free variables are 0); [parity] gives the consistency parities, zero exactly when it is
+   consistent, and is linear in the right-hand side. *)
+type solver = { rank : int; nz : int; solve : int list -> Bytes.t option; parity : int list -> Bytes.t }
+let solver m (rows : Bytes.t list) : solver =
   let nt = List.length rows in
   let piv, zero = rref m rows in
   let np = List.length piv and nz = List.length zero in
@@ -68,16 +70,17 @@ let solver m (rows : Bytes.t list) : int * (int list -> Bytes.t option) =
   let ct = Array.init nt (fun _ -> bv np) and zt = Array.init nt (fun _ -> bv nz) in
   List.iteri (fun p (_, comb, _) -> List.iter (fun t -> flip ct.(t) p) (ones nt comb)) piv;
   List.iteri (fun j comb -> List.iter (fun t -> flip zt.(t) j) (ones nt comb)) zero;
+  let parity rhs = let zacc = bv nz in List.iter (fun t -> xor_into zacc zt.(t)) rhs; zacc in
   let solve rhs =
-    let acc = bv np and zacc = bv nz in
-    List.iter (fun t -> xor_into acc ct.(t); xor_into zacc zt.(t)) rhs;
-    if ones nz zacc <> [] then None
+    if ones nz (parity rhs) <> [] then None
     else begin
+      let acc = bv np in
+      List.iter (fun t -> xor_into acc ct.(t)) rhs;
       let x = bv m in
       List.iter (fun p -> flip x pcol.(p)) (ones np acc);
       Some x
     end in
-  (np, solve)
+  { rank = np; nz; solve; parity }
 
 let letter_at (p : ps) q = match get p.x q, get p.z q with
   | true, false -> Some Qppm_ast.X | false, true -> Some Qppm_ast.Z | true, true -> Some Qppm_ast.Y | _ -> None
@@ -85,7 +88,23 @@ let anticommutes l1 l2 = l1 <> l2
 
 type window = { part : surgery_part; system : surgery_system }
 
-let generate ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * int) list list) : window =
+(* What the system generator needs from one slot's part, beyond its text. Positions are Q positions, which are
+   also the indices of the part's new checks. *)
+type built = {
+  window : window;
+  nq : int;                                  (* |Q| *)
+  a : int;                                   (* ancilla qubits of the part *)
+  anc : int list array;                      (* the part ancilla of each new check *)
+  kfull : Bytes.t list;                      (* a basis of the kernel of the part's whole incidence *)
+  qcls : Bytes.t array;                      (* class of the letter at each position, over the 2k labels *)
+  f_row : Bytes.t array;                     (* per label: the positions where that declared row is flipped *)
+  lstr : ps array;                           (* the declared rows, X rows then Z rows *)
+  halves : ps list;                          (* the part's products (gives strings) *)
+  fsolver : solver;                          (* z . d(q) = f(q) over the part ancilla *)
+  ksolver : solver;                          (* rho . u = value(u) over the kernel basis *)
+}
+
+let build ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * int) list list) : built =
   let n = code.n in
   let strings = List.map (product_of_rows n code) products in
   List.iteri (fun i p -> List.iteri (fun j q -> if i < j && not (commute p q) then
@@ -116,12 +135,15 @@ let generate ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * 
   let eidx = Hashtbl.create ne in List.iteri (fun a s -> Hashtbl.add eidx s a) e;
   let erows = List.map (fun (_, l) -> bits_of nq_ l) e_anti in
   let kernel = null_space nq_ erows in
-  (* class vectors: anticommutation with every declared logical row; linear in the letters on Q *)
-  let lrows = code.log_x @ code.log_z in
-  let nl = List.length lrows in
+  (* the declared rows (X rows, then Z rows), their flip patterns on Q, and the class of each letter of Q *)
+  let k = code.k in
+  let lab = Array.of_list (List.init k (fun i -> (Qppm_ast.X, i)) @ List.init k (fun i -> (Qppm_ast.Z, i))) in
+  let lrow = Array.of_list (code.log_x @ code.log_z) in
+  let lstr = Array.map (of_oper n) lrow in
+  let f_row = Array.mapi (fun j (o : Code.oper) -> bits_of nq_ (anti_positions lstr.(j) (List.map fst o.sites))) lrow in
+  let nl = 2 * k in
   let qcls = Array.init nq_ (fun _ -> bv nl) in
-  List.iteri (fun j (o : Code.oper) ->
-      List.iter (fun i -> flip qcls.(i) j) (anti_positions (of_oper n o) (List.map fst o.sites))) lrows;
+  Array.iteri (fun j f -> List.iter (fun i -> flip qcls.(i) j) (ones nq_ f)) f_row;
   let cls_of_positions l = let c = bv nl in List.iter (fun i -> xor_into c qcls.(i)) l; c in
   let span_s, _ = rref nl (List.map (fun p ->
       cls_of_positions (List.filter_map (fun q -> if letter_at p q <> None then Some qpos.(q) else None) (Array.to_list qs))) strings) in
@@ -133,9 +155,9 @@ let generate ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * 
   let coord v = let v = Bytes.copy v and c = bv nb in
     List.iteri (fun i (r, _, col) -> if get v col then (xor_into v r; flip c i)) rb; c in
   let coords = Array.of_list (List.map coord res) in
-  let _, ksolve = solver nq_ kernel in
+  let ks = solver nq_ kernel in
   let rhos = Array.init nb (fun i ->
-      match ksolve (List.filter (fun t -> get coords.(t) i) (List.init (Array.length coords) (fun t -> t))) with
+      match ks.solve (List.filter (fun t -> get coords.(t) i) (List.init (Array.length coords) (fun t -> t))) with
       | Some x -> x | None -> refuse "no logical-check row for class %d (internal)" i) in
   let a = ne + nb in
   (* rows: the ancilla qubits of each Q position *)
@@ -153,19 +175,14 @@ let generate ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * 
         else refuse "product %d: the new checks give it up to a phase i (Y factors); not supported" j in
       PrGives (j, neg, ops, List.map (fun q -> qpos.(q)) u, [])) (List.combine products strings) in
   (* frame rows: z . d(q) = f(q) on Q, one elimination of the incidence for all rows *)
-  let rk, fsolve = solver a (Array.to_list (Array.map (fun l -> bits_of a l) anc)) in
-  (* frame rows on the commutant C of the products, in labels over the 2k declared rows (X rows, then Z rows):
-     one row for each independent f_v, v in a basis of C; products of rows count (revision 3, E1) *)
-  let k = code.k in
-  let lab = Array.of_list (List.init k (fun i -> (Qppm_ast.X, i)) @ List.init k (fun i -> (Qppm_ast.Z, i))) in
-  let lrow = Array.of_list (code.log_x @ code.log_z) in
-  let lstr = Array.map (of_oper n) lrow in
-  let f_row = Array.mapi (fun j (o : Code.oper) -> bits_of nq_ (anti_positions lstr.(j) (List.map fst o.sites))) lrow in
-  let eqs = List.map (fun p -> bits_of (2 * k) (List.filter (fun j -> not (commute lstr.(j) p)) (List.init (2 * k) (fun j -> j)))) strings in
+  let fs = solver a (Array.to_list (Array.map (fun l -> bits_of a l) anc)) in
+  (* frame rows on the commutant C of the products, in labels over the 2k declared rows: one row for each
+     independent f_v, v in a basis of C; products of rows count (revision 3, E1) *)
+  let eqs = List.map (fun p -> bits_of nl (List.filter (fun j -> not (commute lstr.(j) p)) (List.init nl (fun j -> j)))) strings in
   let basis = ref [] in
   let reduce v = List.iter (fun (w, c) -> if get v c then xor_into v w) !basis; v in
   let bys = List.filter_map (fun u ->
-      let js = ones (2 * k) u in
+      let js = ones nl u in
       let fv = bv nq_ in List.iter (fun j -> xor_into fv f_row.(j)) js;
       let flipped = ones nq_ fv in
       let red = reduce fv in
@@ -173,12 +190,146 @@ let generate ~(name : string) (code : Code.block) (products : (Qppm_ast.pkind * 
       | [] -> None
       | c :: _ ->
           basis := !basis @ [ (red, c) ];
-          (match fsolve flipped with
+          (match fs.solve flipped with
            | Some z -> Some (PrBy (List.map (fun j -> lab.(j)) js, ones a z))
            | None -> refuse "no frame row for a preserved operator (internal)"))
-      (null_space (2 * k) eqs) in
-  let part = { pname = name; pcode = code.name; psites = nq_; pancilla = a; pcokernel = a - rk
+      (null_space nl eqs) in
+  let part = { pname = name; pcode = code.name; psites = nq_; pancilla = a; pcokernel = a - fs.rank
              ; prows = (PrInit (0, a) :: news) @ deforms @ gives @ bys @ [ PrRead (0, a) ] } in
   let system = { sname = name ^ "Sys"; smeasures = List.length products; sbridges = 0
                ; srows = SrSlot (0, 1, name) :: List.mapi (fun j _ -> SrProduct (j, [ (0, j) ])) products } in
-  { part; system }
+  (* the kernel of the whole incidence (E and the logical checks) and its solver, for bridges *)
+  let kfull = null_space nq_ (erows @ Array.to_list rhos) in
+  { window = { part; system }; nq = nq_; a; anc; kfull; qcls; f_row; lstr; halves = strings; fsolver = fs
+  ; ksolver = solver nq_ kfull }
+
+let generate ~name code products = (build ~name code products).window
+
+(* ---- bridged systems: products across bound blocks (design 2.3 step 4, 2.4 items 4-5) ----
+   Each slot gets an unbridged part that measures its half-products (the factors of the products on that block),
+   so its data-only group is exactly the span of those halves.  The bridges are a basis of the functionals on
+   H = sum over slots of span(halves) that vanish on the system's products (and on the dependencies among the
+   halves of a slot): dim H - dim span(products) of them, t for t two-body products on disjoint factors.  Bridge
+   b has an X site in the new checks of slot s on the support of a row rho_(b,s) with rho . u = lambda_b(class u)
+   on the kernel of the part.  System frame rows cover the operators of the joint commutant that span several
+   slots; single-slot ones are covered by the parts' own rows. *)
+type system_window = { parts : surgery_part list; bsystem : surgery_system }
+
+let generate_system ~(name : string) (codes : Code.block list) (products : (int * Qppm_ast.pkind * int) list list)
+  : system_window =
+  let codes = Array.of_list codes in
+  let ns = Array.length codes in
+  (* the halves of every slot, in first-appearance order, and each product as (slot, half) references *)
+  let halves = Array.make ns [] in
+  let half s ops =
+    let rec find i = function [] -> None | h :: r -> if h = ops then Some i else find (i + 1) r in
+    match find 0 halves.(s) with
+    | Some i -> i
+    | None -> halves.(s) <- halves.(s) @ [ ops ]; List.length halves.(s) - 1 in
+  let refs = List.mapi (fun j factors ->
+      if factors = [] then refuse "product %d is empty" j;
+      List.iter (fun (s, _, _) -> if s < 0 || s >= ns then refuse "product %d names slot %d of %d" j s ns) factors;
+      let slots = List.sort_uniq compare (List.map (fun (s, _, _) -> s) factors) in
+      List.map (fun s -> (s, half s (List.filter_map (fun (s', l, i) -> if s' = s then Some (l, i) else None) factors))) slots)
+      products in
+  Array.iteri (fun s h -> if h = [] then refuse "slot %d carries no factor of any product" s) halves;
+  let b = Array.mapi (fun s c -> build ~name:(Printf.sprintf "%sS%d" name s) c halves.(s)) codes in
+  let hstr s g = List.nth b.(s).halves g in
+  (* the system's products commute: the anticommuting halves on common slots are even in number *)
+  List.iteri (fun j r -> List.iteri (fun j' r' -> if j < j' then begin
+      let odd = List.fold_left (fun acc (s, g) -> match List.assoc_opt s r' with
+          | Some g' -> acc <> not (commute (hstr s g) (hstr s g')) | None -> acc) false r in
+      if odd then refuse "products %d and %d anticommute" j j' end) refs) refs;
+  (* H: one coordinate per (slot, half) *)
+  let hoff = Array.make (ns + 1) 0 in
+  Array.iteri (fun s h -> hoff.(s + 1) <- hoff.(s) + List.length h) halves;
+  let ht = hoff.(ns) in
+  let pvec = List.map (fun r -> bits_of ht (List.map (fun (s, g) -> hoff.(s) + g) r)) refs in
+  (* per slot: the halves' classes in echelon form with their combinations, the dependencies among them *)
+  let hcls = Array.mapi (fun s bs ->
+      let nl = Array.length bs.lstr in
+      List.map (fun p -> bits_of nl (List.filter (fun j -> not (commute bs.lstr.(j) p)) (List.init nl (fun j -> j)))) bs.halves) b in
+  let hech = Array.mapi (fun s cl -> rref (Array.length b.(s).lstr) cl) hcls in
+  let relations = List.concat (Array.to_list (Array.mapi (fun s (_, zero) ->
+      List.map (fun comb -> bits_of ht (List.map (fun g -> hoff.(s) + g) (ones (List.length halves.(s)) comb))) zero) hech)) in
+  let lambdas = Array.of_list (null_space ht (pvec @ relations)) in
+  let nbr = Array.length lambdas in
+  (* bridge rows per slot: rho_(b,s) . u = lambda_b(coordinates of class u) on the part's kernel basis *)
+  let bridge_pos = Array.make_matrix nbr ns [] in
+  Array.iteri (fun s bs ->
+      let piv, _ = fst hech.(s), () in
+      let nh = List.length halves.(s) in
+      let coords = List.map (fun u ->
+          let c = bv (Array.length bs.lstr) in
+          List.iter (fun i -> xor_into c bs.qcls.(i)) (ones bs.nq u);
+          let co = bv nh in
+          List.iter (fun (r, comb, col) -> if get c col then (xor_into c r; xor_into co comb)) piv;
+          if ones (Array.length bs.lstr) c <> [] then refuse "slot %d: a kernel class outside the halves (internal)" s;
+          co) bs.kfull in
+      Array.iteri (fun bi lam ->
+          let value co = List.fold_left (fun acc g -> acc <> get lam (hoff.(s) + g)) false (ones nh co) in
+          let rhs = List.concat (List.mapi (fun t co -> if value co then [ t ] else []) coords) in
+          match bs.ksolver.solve rhs with
+          | Some rho -> bridge_pos.(bi).(s) <- ones bs.nq rho
+          | None -> refuse "slot %d: no row for bridge %d (internal)" s bi) lambdas) b;
+  (* system frame rows: the joint commutant, cross-slot vectors only *)
+  let loff = Array.make (ns + 1) 0 in
+  Array.iteri (fun s bs -> loff.(s + 1) <- loff.(s) + Array.length bs.lstr) b;
+  let lt = loff.(ns) in
+  let qoff = Array.make (ns + 1) 0 in
+  Array.iteri (fun s bs -> qoff.(s + 1) <- qoff.(s) + bs.nq) b;
+  let qt = qoff.(ns) in
+  let slot_of_label l = let rec go s = if l < loff.(s + 1) then s else go (s + 1) in go 0 in
+  let eqs = List.map (fun r ->
+      bits_of lt (List.concat_map (fun (s, g) ->
+          List.filter_map (fun j -> if commute b.(s).lstr.(j) (hstr s g) then None else Some (loff.(s) + j))
+            (List.init (Array.length b.(s).lstr) (fun j -> j))) r)) refs in
+  let piv, _ = rref lt eqs in
+  let pcols = List.map (fun (_, _, c) -> c) piv in
+  let cross = List.filter_map (fun f ->
+      if List.mem f pcols || not (List.exists (fun (r, _, _) -> get r f) piv) then None
+      else begin
+        let u = bits_of lt [ f ] in
+        List.iter (fun (r, _, c) -> if get r f then flip u c) piv;
+        let ls = ones lt u in
+        if List.length (List.sort_uniq compare (List.map slot_of_label ls)) > 1 then Some ls else None
+      end) (List.init lt (fun i -> i)) in
+  (* z on the bridges first (the slots' consistency parities), then each slot's own ancilla *)
+  let zoff = Array.make (ns + 1) 0 in
+  Array.iteri (fun s bs -> zoff.(s + 1) <- zoff.(s) + bs.fsolver.nz) b;
+  let pb = Array.init nbr (fun bi -> let v = bv zoff.(ns) in
+    Array.iteri (fun s bs -> List.iter (fun j -> flip v (zoff.(s) + j)) (ones bs.fsolver.nz (bs.fsolver.parity bridge_pos.(bi).(s)))) b; v) in
+  let bsolve = solver nbr (List.init zoff.(ns) (fun j -> bits_of nbr (List.filter (fun bi -> get pb.(bi) j) (List.init nbr (fun bi -> bi))))) in
+  let basis = ref [] in
+  let reduce v = List.iter (fun (w, c) -> if get v c then xor_into v w) !basis; v in
+  let label l = let s = slot_of_label l in let j = l - loff.(s) and k = Array.length b.(s).lstr / 2 in
+    if j < k then (s, Qppm_ast.X, j) else (s, Qppm_ast.Z, j - k) in
+  let sbys = List.filter_map (fun ls ->
+      let fs = Array.init ns (fun s -> bv b.(s).nq) in
+      List.iter (fun l -> let s = slot_of_label l in xor_into fs.(s) b.(s).f_row.(l - loff.(s))) ls;
+      let joint = bv qt in
+      Array.iteri (fun s f -> List.iter (fun i -> flip joint (qoff.(s) + i)) (ones b.(s).nq f)) fs;
+      let red = reduce joint in
+      match ones qt red with
+      | [] -> None
+      | c :: _ ->
+          basis := !basis @ [ (red, c) ];
+          let par = bv zoff.(ns) in
+          Array.iteri (fun s bs -> List.iter (fun j -> flip par (zoff.(s) + j)) (ones bs.fsolver.nz (bs.fsolver.parity (ones bs.nq fs.(s))))) b;
+          let zb = match bsolve.solve (ones zoff.(ns) par) with
+            | Some z -> ones nbr z | None -> refuse "no bridge part of a system frame row (internal)" in
+          let bits = List.concat (Array.to_list (Array.mapi (fun s bs ->
+              let rhs = bits_of bs.nq (ones bs.nq fs.(s)) in
+              List.iter (fun bi -> List.iter (fun i -> flip rhs i) bridge_pos.(bi).(s)) zb;
+              match bs.fsolver.solve (ones bs.nq rhs) with
+              | Some z -> List.map (fun k -> SbAnc (s, k)) (ones bs.a z)
+              | None -> refuse "no slot part of a system frame row (internal)") b)) in
+          Some (SrBy (List.map label ls, bits @ List.map (fun bi -> SbBridge bi) zb)))
+      cross in
+  let parts = Array.to_list (Array.map (fun bs -> bs.window.part) b) in
+  let srows =
+    List.init ns (fun s -> SrSlot (s, s + 1, b.(s).window.part.pname))
+    @ List.mapi (fun j r -> SrProduct (j, r)) refs
+    @ List.init nbr (fun bi -> SrBridge (bi, List.concat (List.init ns (fun s -> List.map (fun i -> (s, i)) bridge_pos.(bi).(s)))))
+    @ sbys in
+  { parts; bsystem = { sname = name ^ "Sys"; smeasures = List.length products; sbridges = nbr; srows } }
