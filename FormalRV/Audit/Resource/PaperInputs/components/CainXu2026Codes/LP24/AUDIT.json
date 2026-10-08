@@ -12,13 +12,13 @@
   ],
   "paper_sha256": "84f02d113c82b5656f971c40a006c22c9208747cb5013e0e66ad94bf02a56175",
   "basis_source": "FormalRV\\QEC\\Codes\\LiftedProduct\\LP24BasisImport.lean",
-  "basis_sha256": "5a674b45d0c01aa900fdf4f15b47fbf3413bc878bef11788ccea4f2a500a71b2",
-  "qec_sha256": "b13aa0f0132843ef3be448ea7450af5be6c29d16c7242fac81e0a5e29d2a56a0",
+  "basis_sha256": "d44d123fcc87ceaad5c345588a8e8a79cdbe9ca8e10c5a6ba1a3ac4550539336",
+  "qec_sha256": "c47ed196c6ee1de555811374ca395d1c63a823c7de8391c0c849977a0c5cb526",
   "machine_sha256": "2d1a76044c9fd66190c637f6a01badb0d9b87b63a3801df81d5b7aa9a8916ebf",
   "spec_sha256": "eb622c43c62514c1c40c144bf8f0972eae91cc624d5d7f866185642a5691d9f4",
-  "compiler_sha256": "c5af3df40509a418622508e3e0d17e86739545f42a3c6d93024771bef51ef529",
-  "sysprog_sha256": "19c6caafbcfb13958cae54452cda496cfc1b12a682fa6ded14210f2905a51b5d",
-  "compile_seconds": 12.51385,
+  "compiler_sha256": "ebb33606deec767b164188724c808a41fef458f16be904fae75928f5afaf2a74",
+  "sysprog_sha256": "8ec3166dbd0ca7fef1fe2f87f61cf0f164f722e6b871fe066931e18ef0a77f97",
+  "compile_seconds": 17.411544,
   "results": [
     {
       "rounds": 1,
@@ -92,6 +92,39 @@
           }
         },
         "peak_qubits_upper_bound": 8147,
+        "location": {
+          "mode": "checked",
+          "block_ns": 0,
+          "qubit_ns_all": 25690294266000,
+          "qubit_ns_block_allocations": 20204959866000,
+          "block_allocation_threshold": 2,
+          "initial_data_qubits": 5278,
+          "block_rounds": null,
+          "round_ns": null,
+          "data_blocks": 0,
+          "opcode_counts": {
+            "H": 1911,
+            "S": 0,
+            "X": 0,
+            "Z": 0,
+            "Sdg": 0,
+            "CNOT": 38220,
+            "CZ": 0,
+            "CY": 0,
+            "measure": 3822,
+            "request_ancilla": 3822,
+            "release_ancilla": 3822,
+            "route": 3822,
+            "decode_syndrome": 1,
+            "request_magic": 0,
+            "pauli_frame_update": 0,
+            "parity": 0,
+            "magic |T>": 0,
+            "magic |CCZ>": 0,
+            "magic |AutoCCZ>": 0,
+            "decoded rounds": 1
+          }
+        },
         "runtime_upper_bound_ns": 3828147000,
         "service_reservations": {
           "max_parallel_gates": 16,
@@ -104,16 +137,17 @@
         "dynamic_instruction_count": 55420,
         "dynamic_call_count": 1,
         "instruction_count_interpretation": "upper bounds, including optional branches",
+        "universally_bounded_tables": [],
         "summary_nodes_visited": 55423,
         "cached_gadget_instances": 1,
         "summary_cache_hits": 0,
         "compressed_loops": true,
         "inferred_gadget_specs": [],
-        "cpu_seconds": 8.031,
+        "cpu_seconds": 2.89,
         "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality.",
-        "source_sha256": "19c6caafbcfb13958cae54452cda496cfc1b12a682fa6ded14210f2905a51b5d",
-        "evaluator_sha256": "a425c6b6098828a79166efaa833b59f4a83164759f3ec56ecd08121f538cb2d0",
-        "evaluator_wall_seconds": 10.813035
+        "source_sha256": "8ec3166dbd0ca7fef1fe2f87f61cf0f164f722e6b871fe066931e18ef0a77f97",
+        "evaluator_sha256": "cbbde506ba85f9db9bf2c6e6069d3ec3a0de3bf9c063cb28ea6e231503e28528",
+        "evaluator_wall_seconds": 4.360796
       },
       "exit_code": 0
     },
@@ -189,6 +223,39 @@
           }
         },
         "peak_qubits_upper_bound": 8147,
+        "location": {
+          "mode": "checked",
+          "block_ns": 0,
+          "qubit_ns_all": 616445668384000,
+          "qubit_ns_block_allocations": 484797642784000,
+          "block_allocation_threshold": 2,
+          "initial_data_qubits": 5278,
+          "block_rounds": null,
+          "round_ns": null,
+          "data_blocks": 0,
+          "opcode_counts": {
+            "H": 45864,
+            "S": 0,
+            "X": 0,
+            "Z": 0,
+            "Sdg": 0,
+            "CNOT": 917280,
+            "CZ": 0,
+            "CY": 0,
+            "measure": 91728,
+            "request_ancilla": 91728,
+            "release_ancilla": 91728,
+            "route": 91728,
+            "decode_syndrome": 1,
+            "request_magic": 0,
+            "pauli_frame_update": 0,
+            "parity": 0,
+            "magic |T>": 0,
+            "magic |CCZ>": 0,
+            "magic |AutoCCZ>": 0,
+            "decoded rounds": 24
+          }
+        },
         "runtime_upper_bound_ns": 91852528000,
         "service_reservations": {
           "max_parallel_gates": 16,
@@ -201,16 +268,17 @@
         "dynamic_instruction_count": 1330057,
         "dynamic_call_count": 24,
         "instruction_count_interpretation": "upper bounds, including optional branches",
+        "universally_bounded_tables": [],
         "summary_nodes_visited": 55423,
         "cached_gadget_instances": 1,
         "summary_cache_hits": 0,
         "compressed_loops": true,
         "inferred_gadget_specs": [],
-        "cpu_seconds": 11.844,
+        "cpu_seconds": 3.0,
         "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality.",
-        "source_sha256": "4f2abda041f965f182e71d03ae0432323c3829636713038691f8c2df52499d12",
-        "evaluator_sha256": "a425c6b6098828a79166efaa833b59f4a83164759f3ec56ecd08121f538cb2d0",
-        "evaluator_wall_seconds": 18.881529
+        "source_sha256": "2d90f8a8fe60a111062657c63c6ad7a27d1942cec85ae3151186538dedb35b2e",
+        "evaluator_sha256": "cbbde506ba85f9db9bf2c6e6069d3ec3a0de3bf9c063cb28ea6e231503e28528",
+        "evaluator_wall_seconds": 3.840172
       },
       "exit_code": 0
     }
@@ -220,43 +288,43 @@
       "mutation": "qubit_capacity",
       "code": "CAPACITY_NOT_ADMITTED",
       "message": "peak qubits upper bound: reservation 8147 exceeds limit 8146",
-      "input_sha256": "bad943d95786dc4053545964f5e02bb990222abe14ffae34c894aa939bb352df"
+      "input_sha256": "11cab81a710bedb25f922c302477a8c43d196f3477c5c62a0e5cd79db89766ee"
     },
     {
       "mutation": "decoder_capacity",
       "code": "CAPACITY_NOT_ADMITTED",
       "message": "decoders: reservation 4 exceeds limit 0",
-      "input_sha256": "f77cd6f911ae93da2c89225e673a6c6b2e27391937413807804436440a7a2e76"
+      "input_sha256": "5b1385301eb9e5a830191a66336e5fd57fe5a969fae5e95a8d09fe3eb7c71fb5"
     },
     {
       "mutation": "classical_bandwidth",
       "code": "CAPACITY_NOT_ADMITTED",
       "message": "classical_data_bandwidth: reservation 1 exceeds limit 0",
-      "input_sha256": "804241396750956f6a97f5f07e721ef9b211ccd883dee2bddccc9109089233fc"
+      "input_sha256": "437b2c3e9a28ed6e96d60448f4e8e0fa57d611e6b3f707c20deb2012a09a4a30"
     },
     {
       "mutation": "routing_bandwidth",
       "code": "CAPACITY_NOT_ADMITTED",
       "message": "qubit_routing_bandwidth: reservation 1 exceeds limit 0",
-      "input_sha256": "5201599f96881f27f2d0da4e90f7d4d9ccefe9b4fb8a58c378a23a55cb9c0a2f"
+      "input_sha256": "81ee827ff436df23458d6645b787d2f786d72240e6689987f718e3a4aecc3c3c"
     },
     {
       "mutation": "ancilla_bandwidth",
       "code": "CAPACITY_NOT_ADMITTED",
       "message": "ancilla_bandwidth: reservation 1 exceeds limit 0",
-      "input_sha256": "5f15fe1f813c63f970be38c4b8c52838f0eed1b4e88cef7e9f17be4fff7fd039"
+      "input_sha256": "aaf42ee5e2912823a8fda8469b2b60e57fff6b30fffa9ee068a9752aed5f4f94"
     },
     {
       "mutation": "gate_duration",
       "code": "QUBIT_BUSY",
       "message": "operand is reserved until 1325001 ns",
-      "input_sha256": "4d187092ae7e7d4c5ea35019cd102cbdeb03c01014a3688351a47fad4fa3f0e6"
+      "input_sha256": "7b13966150d9362ac917adc8b79d00290b6bb453dc39371104de45ebfb8f173b"
     },
     {
       "mutation": "missing_release",
       "code": "ANCILLA_LEAK",
       "message": "1 allocated ancillas/workspace remain at program return",
-      "input_sha256": "0eac64621d2a2f52e6b1df8033d492a86696d3dcc255efe0dc1c43a6eb01af6c"
+      "input_sha256": "f60e794b0914c1ea87fa2430a38803207805d1e0f4847ecca9c3d9348b0da5b0"
     }
   ],
   "independent_literal_vm": null,

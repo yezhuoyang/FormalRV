@@ -1,4 +1,4 @@
-gadget surfaceRoundLogicalAncilla[data: 0, ancilla: dbase + abase + 9100, c: 0, syndrome: cbase + 3822](dbase, abase, cbase) spans 3823325000 ns:
+gadget surfaceRoundLogicalAncilla[data: 0, ancilla: abase + dbase + 9100, c: 0, syndrome: cbase + 3822](dbase, abase, cbase) spans 3823325000 ns:
   @0 ns  request_ancilla  count=1  ancilla[abase]
   @250000 ns  request_ancilla  count=1  ancilla[abase + 1]
   @250000 ns  H  ancilla[abase]
