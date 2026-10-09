@@ -194,10 +194,15 @@ let stmt_info ~(wire : lfactor -> idx option) (s : stmt) : ((reg * band) list * 
   | CondFrame (ss, t) when List.for_all sel_known ss -> with_ (List.concat_map sel_reads ss) (facs t)
   | CondMerge (ss, a, b) when List.for_all sel_known ss -> with_ (List.concat_map sel_reads ss) (facs (a @ b))
   | MeasLogical (f, b) -> with_ [ (RC, b) ] (facs [ f ])
+  (* a store into the source register reads its selector and writes one cell: an operand, so that two trips never
+     write one cell *)
+  | StoreSrc (r, i, sel) when sel_known sel ->
+      Some (sel_reads sel, [ ("source:" ^ Qppm_ast.creg_pretty r, i) ])
   | _ -> None
 
 let rec prog_reads (p : prog) : band list = match p with
   | Stmt (CondFrame (ss, _)) | Stmt (CondMerge (ss, _, _)) -> List.concat_map sel_bands ss
+  | Stmt (StoreSrc (_, _, s)) -> sel_bands s
   | Seq (a, b) -> prog_reads a @ prog_reads b
   | ForRange (_, _, _, b) -> prog_reads b
   | Guard (ss, b) -> List.concat_map sel_bands ss @ prog_reads b
@@ -212,6 +217,7 @@ let rec rewrite_sel old next depth s = match s with
 
 let rec rewrite_reads old next depth (p : prog) : prog = match p with
   | Stmt (CondFrame (ss, t)) -> Stmt (CondFrame (List.map (rewrite_sel old next depth) ss, t))
+  | Stmt (StoreSrc (r, i, s)) -> Stmt (StoreSrc (r, i, rewrite_sel old next depth s))
   | Stmt (CondMerge (ss, a, b)) -> Stmt (CondMerge (List.map (rewrite_sel old next depth) ss, a, b))
   | Seq (a, b) -> Seq (rewrite_reads old next depth a, rewrite_reads old next depth b)
   | ForRange (x, l, h, b) -> ForRange (x, l, h, rewrite_reads old next depth b)
@@ -260,6 +266,7 @@ let sstmt env (s : stmt) : stmt =
   | CondFrame (ss, x) -> CondFrame (List.map (ssel env) ss, t x)
   | CondMerge (ss, a, b) -> CondMerge (List.map (ssel env) ss, t a, t b)
   | MeasLogical (f, b) -> MeasLogical (sfac env f, sb env b)
+  | StoreSrc (r, i, sel) -> StoreSrc (r, si env i, ssel env sel)
   | _ -> raise Unsupported
 let rec sprog env (p : prog) : prog = match p with
   | Skip -> Skip
@@ -307,7 +314,7 @@ let groups (body : prog list) : group list =
 let independence ~wire v lo hi (items : prog list) : string option =
   (* per register: its pitch P and the offsets [l, h) of its bands, which must all fit in one cell of width P, so
      that the bands of two trips never meet *)
-  let pitch = Hashtbl.create 4 and why = ref None and forms = Hashtbl.create 8 in
+  let pitch = Hashtbl.create 4 and why = ref None and forms = Hashtbl.create 8 and sources = Hashtbl.create 2 in
   let fail m = if !why = None then why := Some m in
   let band r (b : band) =
     match affine ~range:(lo, hi) v b.lo, affine ~range:(lo, hi) v b.hi with
@@ -322,7 +329,18 @@ let independence ~wire v lo hi (items : prog list) : string option =
         | None -> fail "a statement this pass does not know"
         | Some (bands, ops) ->
             List.iter (fun (r, b) -> band r b) bands;
-            List.iter (fun (fam, e) -> match affine ~range:(lo, hi) v e with
+            List.iter (fun (fam, e) ->
+                if String.length fam > 7 && String.sub fam 0 7 = "source:" then begin
+                  (* a source cell: base + a v with a symbolic base the loop does not change (a record base formal);
+                     one such store per register, with a literal a <> 0, writes a cell of its own each trip *)
+                  let others = List.filter (fun x -> x <> v) (free_vars e) in
+                  match affine ~range:(lo, hi) v (fold_ (subst_idx (List.map (fun x -> (x, Lit 0)) others) e)) with
+                  | Some (a, _) when a <> 0 ->
+                      (match Hashtbl.find_opt sources fam with
+                       | Some e' when e' <> fold_ e -> fail (Printf.sprintf "two stores into the source register %s" fam)
+                       | _ -> Hashtbl.replace sources fam (fold_ e))
+                  | _ -> fail (Printf.sprintf "source cell %s[%s] is not a distinct cell per trip of %s" fam (Gexpr.pp e) v)
+                end else match affine ~range:(lo, hi) v e with
                 | Some f -> Hashtbl.replace forms (fam, f) ()
                 | None -> fail (Printf.sprintf "operand %s[%s] is not affine in %s" fam (Gexpr.pp e) v)) ops)
     | Seq (a, b) -> walk a; walk b
@@ -492,6 +510,7 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
 (* every selector read of a unit with its enclosing loops (innermost first) *)
 let rec reads_in binders (p : prog) : (band * (string * idx * idx) list) list = match p with
   | Stmt (CondFrame (ss, _)) | Stmt (CondMerge (ss, _, _)) -> List.map (fun b -> (b, binders)) (List.concat_map sel_bands ss)
+  | Stmt (StoreSrc (_, _, s)) -> List.map (fun b -> (b, binders)) (sel_bands s)
   | Seq (a, b) -> reads_in binders a @ reads_in binders b
   | ForRange (u, l, h, b) -> reads_in ((u, l, h) :: binders) b
   | Guard (ss, b) -> List.map (fun x -> (x, binders)) (List.concat_map sel_bands ss) @ reads_in binders b
