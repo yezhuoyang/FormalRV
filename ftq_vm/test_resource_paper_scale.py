@@ -5,11 +5,18 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ftq_vm.paper_inputs import ROOT, inspect, profiles
-from scripts.vm_audits.audit_resource_paper_scale import ge2021_scale
+from scripts.vm_audits.audit_resource_paper_scale import ESTIMATOR, ge2021_scale
+from scripts.vm_audits.library_sources import require_library
+
+
+def require_ge2021_paper():
+    """`inspect` of the GE2021 profile reads the paper's main.tex."""
+    require_library(profiles()['gidneyekera2021_rsa2048']['source'])
 
 
 class PaperScaleTests(unittest.TestCase):
     def test_original_estimator_workload_at_rsa2048(self):
+        require_library(ESTIMATOR)
         s = ge2021_scale()
         self.assertEqual((s['bits'], s['exponent_bits'], s['cm'], s['pieceLen']),
                          (2048, 3029, 38, 1062))
@@ -19,6 +26,7 @@ class PaperScaleTests(unittest.TestCase):
     def test_all_old_paper_snapshots_fail_code_or_scale_gate(self):
         for p in profiles().values():
             with self.subTest(profile=p['id']):
+                require_library(p['source'])
                 result = inspect(p['id'], ROOT / p['legacy_qec'], ROOT / p['legacy_sysprog'])
                 self.assertFalse(result['paper_comparison_allowed'])
                 self.assertTrue(result['blockers'])
@@ -27,6 +35,7 @@ class PaperScaleTests(unittest.TestCase):
                     self.assertTrue(any(not c.get('matching_declaration') for c in result['required_codes']))
 
     def test_correct_distance_does_not_hide_tiny_workload(self):
+        require_ge2021_paper()
         result = inspect('gidneyekera2021_rsa2048',
                          ROOT / 'FormalRV/Examples/GE2021Readout/readout.qec',
                          ROOT / 'FormalRV/Examples/GE2021Readout/readout.sysprog')
@@ -35,6 +44,7 @@ class PaperScaleTests(unittest.TestCase):
         self.assertFalse(result['paper_comparison_allowed'])
 
     def test_changing_only_distance_header_does_not_admit_paper(self):
+        require_ge2021_paper()
         p = profiles()['gidneyekera2021_rsa2048']
         text = 'codes:\n  Surface [[9,1,3]]:\n'
         with TemporaryDirectory() as directory:
@@ -47,6 +57,7 @@ class PaperScaleTests(unittest.TestCase):
     def test_gate_has_positive_control_and_rejects_stale_receipt(self):
         # Synthetic gate-only input, deliberately not presented as a compiled
         # algorithm. Demonstrates that the validation predicate isn't constant false.
+        require_ge2021_paper()
         with TemporaryDirectory() as directory:
             root = Path(directory)
             qec, sysprog, compiler, receipt = (root / n for n in ['case.qec', 'case.sysprog', 'compiler', 'receipt.json'])
