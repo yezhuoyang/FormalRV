@@ -258,7 +258,46 @@ What is still serial in a Toffoli layer:
   GE2019's circuit (T23), whose lookup is this sequential chain. This is a gap on the paper's side (AUTHOR),
   measured in the gap report.
 
-## 9. Open
+## 9. The adder made log-depth: orbit completion (2026-10-09)
+
+Owner, 2026-10-09: "for the adder, first see if we are using QCLA adder, and try to make it log-depth first".
+
+The program's adder is the carry-lookahead adder of Draper, Kutin, Rains and Svore, which the paper names (R1 table,
+T21): `qclaRunwayAddC` calls `qclaPieceAddC`, then `qclaInPlace`, then `qclaCompute` (`InitG`, `InitP`, then the P, G and C
+rounds over lg = 11 levels). Each level is a loop of independent Toffolis, so the source has about 4 log2 n Toffoli
+layers. The compile did not keep that depth: the logical qubits of one LP24 block are measured one product at a
+time unless a window takes them, and a window measured only whole orbits of the shift symmetry. The adder's level
+s reads its registers at stride 2^s, so on the dense Logical Qubit Assignment most levels are not whole orbits, and
+from s = 5 (stride 32) none is.
+
+**Orbit completion** (`--opt window-completion`; 73f6ff0c, d2dc370c, 445b8058). In every block that a two-body
+product group touches, one window measures all the orbits its trips touch. Each label that completes those orbits
+gets a dummy product: a fresh port in |+> (|0> for an X port), read out after the window in the other basis, and a
+Pauli frame on the data label from that readout. The product followed by the readout is the identity up to that
+frame (exact on every outcome for Z and X data and ports: `test/uniform_fixups.ml`). The window lists its products in
+label order over its orbits, so its system depends on the orbits only (CainXu: 40 systems for 1,163 windows).
+Trip r's record is bit pos0 + slope (r - r1). A block where that position is not affine in r stays serial. Trips on
+the code's 24 fixed labels stay serial. So does a completed window with fewer than 4 real products: on a two-trip
+layer the window and its dummy readouts were slower than the serial merges (toy: 398,575 ns against 310,400 ns).
+Toys end to end on the VM at 9dabe3ba, with background maintenance and derive-contracts, are RESOURCE_VALIDATED (a
+Toffoli layer with fix-ups on two thirds of each orbit: serial 620,800 ns, completed windows 436,450 ns).
+
+The main-path adder, one in-place addition of 2,086 bits (`qclaInPlace` on registers 0 and 2086, as
+`cxModExp -> cxMultiplication -> cxMultiplyAdd -> cxLaAt -> cxLaRunwayAt` calls it at the paper point), COMPUTED
+from the `.qec`:
+
+| `.qec` | Serial data merges per addition | Windows per addition |
+|---|---:|---:|
+| M9u (X windows, 2d/3 rounds, uniform fix-ups) | 90,716 | 65 |
+| M9c (and orbit completion) | 3,003 | 515 |
+
+The sequential surgeries of the adder drop by 26 times. The remainder is mostly the fixed labels (up to 24 per
+block per product group) and the levels with fewer than 4 Toffolis in a block. M9c: 1,163 windows, 433,143 dummy
+products over the program, 584 MB of `.qec` (md5 5e9c6b2b). Each dummy is a fresh LP24 block, held for one window:
+the qubit cost of this depth is reported with the compile. A Logical Qubit Assignment that groups each level's
+operands into whole orbits (by 2-adic valuation, orbit-major) would cut most dummies; it is not built.
+
+## 10. Open
 
 1. The machine sensitivity study (after the paper-consistent compile): the paper's bandwidths, and the maintenance
    charge of section 7.3 (one instruction per check, each rounded up to 1 bit/us, in the compiler and the VM; one
