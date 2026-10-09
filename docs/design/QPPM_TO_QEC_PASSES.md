@@ -1142,7 +1142,8 @@ meaning:
 | record-selected factor `Z[..]^c[..]` | `CCZ_TWIST` | `LFactor` has no selector | — |
 | `* PROD v from lo to hi if g . X[..]` (fan family) | `fuse-fanout` | `MergedBlock` has no family | — |
 | `mergebatch` | `batch` | exists | unsupported |
-| `magic \|AutoCCZ>` | `AUTOCCZ` | `MagicKind` has `tState`, `cczState` | — |
+| `magic \|AutoCCZ>` | `AUTOCCZ`; the chain's S-ACCX `prepare \|AutoCCZ>` | `MagicKind.autoCczState` (2026-10-08) | generic `M.deliver`; no model delivers it yet (`EncodingInstance.speciesOf` is `none`) |
+| `when ¬c[..]:`, `frame on ¬c[..]` (negated selector) | R1 and the chain, for `when !m` | `CSel` has no negation; the readers refuse `¬` | — |
 
 Each construct needs four things:
 

@@ -10,13 +10,14 @@
      Σ ⊢ ppmrot(±,e,P,…)     ⇒  Rotate(±,e,⟦P⟧_Σ,…)                     [S-Rot]
      Σ ⊢ frame P             ⇒  Frame ⟦P⟧_Σ                             [S-Frame]
      Σ ⊢ when r (frame P)    ⇒  CondFrame r ⟦P⟧_Σ                       [S-CondFrame]
+     Σ ⊢ when !r (frame P)   ⇒  CondFrameNot r ⟦P⟧_Σ                    [S-CondFrameNot]
      Σ ⊢ parity …            ⇒  Parity …                                [S-Parity]
      Σ[δ ↦ δ+e] ⊢ s ⇒ v     ⟹  Σ ⊢ embed e s ⇒ v                       [S-Embed]
      Σ ⊢ call g(ē) @ id      ⇒  call g(ē; δ)                            [S-Call]
      placed(Σ) = F            ⟹  ⟦q[e]⟧_Σ = (F, (δ+e ∸ LO_F)/k_F, (δ+e ∸ LO_F) mod k_F)   [S-Placed]
      frameC, gate, rot       ⇒  refused (R1.15, R1.16)                  [S-Refuse]
 
-   and congruences for sequence, both loop forms, `if` and `when`.  A literal `if` keeps only
+   and congruences for sequence, both loop forms, `if`, `when` and `when !`.  A literal `if` keeps only
    the arm R1 lowers; the other becomes `Dead`.  Refusals are recorded, never raised. *)
 
 open Gexpr
@@ -113,7 +114,8 @@ let rec select (s : env) (p : ast) : V.prog =
       | Ok g -> V.If (g, select s x, select s y))
   | Cond (site, FrameP pl) -> V.Leaf (V.CondFrame (site, operands s pl))   (* S-CondFrame *)
   | Cond (site, body) -> V.When (site, select s body)
-  | CondNot _ -> failwith "lower_select: `when !m` is not in the verified chain yet"
+  | CondNot (site, FrameP pl) -> V.Leaf (V.CondFrameNot (site, operands s pl))   (* S-CondFrameNot *)
+  | CondNot (site, body) -> V.WhenNot (site, select s body)
   | Embed (off, body) -> (                                                  (* S-Embed *)
       match attempt (fun () -> of_gexpr off) with
       | Error m -> V.Stop m

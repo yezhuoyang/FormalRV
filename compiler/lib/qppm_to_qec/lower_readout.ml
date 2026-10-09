@@ -65,5 +65,8 @@ let rec apply_in ~(code : Code.block) (local : Gexpr.idx list) (p : prog) : prog
   | When (s, b) ->
       let b', lb = apply_in ~code local b in
       (When (s, b'), lb)
+  | WhenNot (s, b) ->
+      let b', lb = apply_in ~code local b in
+      (WhenNot (s, b'), lb)
 
 let apply ~(code : Code.block) (p : prog) : prog = fst (apply_in ~code [] p)

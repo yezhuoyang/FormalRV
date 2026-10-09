@@ -46,6 +46,48 @@ There are no per-paper compilers, and no second compiler that merely has to agre
 5. **Reproducible.** `python scripts/check_paper_generation.py --compiler compiler/_build/default/bin/main.exe`
    reports all three papers `OK`.
 
+## Status 2026-10-08 (read this first; supersedes the 10-02 section below where they differ)
+
+The CCZ window pass (first optimization pass of the chain) is installed for all three papers.
+Design and per-stage status: `docs/design/CCZ_SELECTION_PASS.md` §8.8–§8.13.
+
+| Paper | Toffoli form (`progc.ml` `uses_tof`) | Lean pins | `.qppm` | Downstream stages |
+|---|---|---|---|---|
+| GE2021 | S-ACCX: one 9-site `\|AutoCCZ>` (`TofAuto`) | `compileKW false .auto` | 2000 lines (3bf99614) | `.qec` regenerated (40992724); `.sysprog` unchanged on purpose (same 13.618 d, 15,657,397 qubits) |
+| CainXu2026 | S-CCX: one plain `\|CCZ>` (`TofPlain`) | `compileKW false .plain` | 3035 lines | current |
+| Gidney2025 | S-CCX (`TofPlain`) | `compileKW false .plain` | 3221 lines (1c8b66b3) | **`.qec`/`.sysprog` stale**; formalrv-70 regenerates them with the cold point |
+
+Commits of this lane, oldest first: 10469b17 (capsule + AST), b707e960 (stage 3 leaf + scoper), 6391035c
+(stage 3b located E+L, OCaml `--accx`), caad2311 (R1 `when !`), 3bf99614 (GE2021 switch), 1c8b66b3
+(Gidney2025 switch), then the verified-chain commit that adds this section.
+
+Checks at the last commit: `main.exe progc --check` 22/22 line-identical; `dune test` exit 0;
+`python scripts/check_paper_generation.py --compiler compiler/_build/default/bin/main.exe` PASS on all
+three papers and the GE2021 `.qec` (the script's default `--compiler` path is a stale private build;
+always pass the current one). Root `lake build` 10099 jobs green before the Gidney switch was committed.
+
+**Open, in order:**
+1. **Confirm the Gidney2025 targeted build.** `lake build FormalRV.Targets.Gidney2025` plus every module
+   under `FormalRV/Audit/Gidney2025/Semantic/Compilation/` (audit Compilation modules are not in the root
+   build). The run was stopped after about 4 hours with no error; the 31 changed modules compiled green
+   in a private mirror.
+2. **Install the Lean `.qec` constructor `MagicKind.autoCczState`.** The patch is
+   `docs/maintenance/PROG_TO_QPPM_AUTOCCZ_LEAN_2026-10-08.patch` (8 files, additive; formalrv-70
+   approved the `Syntax.lean`/`ArtifactRead.lean` edits). Apply with `git apply`, then run the full root
+   build plus the targeted audit builds of all three papers. It is a cone of about 1,600 modules, so
+   announce the lake slot first. Fix any exhaustive `match` on `MagicKind` the build reports.
+3. **The Lean L4/L5 proof for `when !` and `|AutoCCZ>` in the verified chain** (estimated 7–10 days).
+   The 5-step plan is in `CCZ_SELECTION_PASS.md` §8.13. Until then `prepare_qec` prints "lowered by the
+   chain, L4/L5 Lean proof pending, not verified end to end" for GE2021.
+4. **Small follow-ups.** `dict_of_compileKW` / `lib_dicts_of_compiledW` belong in
+   `Descent/Passes/CczLeaf` (the Gidney pins prove `hdict` inline); `--opt dead-port-read` refuses the
+   S-ACCX routing pairs in the chain (R1 accepts them).
+
+Build notes: OCaml needs `source compiler/ocamlenv.sh` (an absolute-path convenience script for the
+original Windows machine) or an opam switch with dune on `PATH`. `progc --check` must run from the repo
+root and takes about 10 minutes (Gidney2025 is about 8). Reading `.lean` files with an IDE-backed reader
+spawns a Lean worker per file; on a shared machine, read Lean with grep/sed while builds run.
+
 ## Where it stands (verified 2026-10-02)
 
 Read `docs/design/PROG_TO_QPPM_PASSES.md` first. It has the pass chain (P1 well-formedness, P2

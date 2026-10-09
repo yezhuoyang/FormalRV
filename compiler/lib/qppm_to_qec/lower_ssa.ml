@@ -53,6 +53,7 @@ type leaf =
       ; anc_lo : idx; anc_hi : idx; c_lo : idx; c_hi : idx }
   | Frame of operand list
   | CondFrame of read * operand list
+  | CondFrameNot of read * operand list        (* the frame when the read is 0 *)
   | Readout of
       { label : int; operand : operand; dst : Qppm_ast.csite; slot : slot; store : bool
       ; width : int }
@@ -75,6 +76,7 @@ type prog =
   | If of idx * prog * prog                  (* the folded bracket; a literal keeps one arm *)
   | Dead
   | When of read * prog
+  | WhenNot of read * prog                   (* the body when the read is 0 *)
   | Call of { label : int; name : string; args : idx list; data_base : idx }
   | Stop of exn                              (* a refused node: raised when reached *)
 

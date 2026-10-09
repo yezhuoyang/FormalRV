@@ -8,6 +8,8 @@
 
      Γ ⊢ Measure@ℓ ō' ⇝ surgery block at the cursors ⊣ cursors advanced, D[ℓ ↦ selector]  [A-Measure]
      Γ ⊢ CondFrame d ō' ⇝ condFrame [D(d)] ō'                                            [A-Read]
+     Γ ⊢ CondFrameNot d ō' ⇝ condFrame [¬D(d)] ō'                                        [A-ReadNot]
+     Γ ⊢ s ⇝ s'  ⟹  Γ ⊢ WhenNot d s ⇝ guard [¬D(d)] s'                                  [A-WhenNot]
      Γ ⊢ for v∈[lo,hi) b ⇝ trips at cursors + (v − lo)·W                                 [A-For]
      Γ ⊢ call@κ g(ē) ⇝ call g(ē, cursors) ⊣ cursors + W_g[ē]                              [A-Call]
 
@@ -298,6 +300,10 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
       let sel = selector st r in
       let pb, db, n1 = lower st n body in
       (Guard ([ sel ], pb), db, n1)
+  | L.WhenNot (r, body) ->                                                   (* A-WhenNot *)
+      let sel = negate (selector st r) in
+      let pb, db, n1 = lower st n body in
+      (Guard ([ sel ], pb), db, n1)
   | L.Call { label; name; args; data_base } ->                               (* A-Call *)
       let l = match st.find name with
         | Some l -> l
@@ -313,6 +319,9 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
       (Call (name, Call_summary.arguments invocation), l.drops, n + 1)
   | L.Leaf (L.CondFrame (r, ops)) ->                                         (* A-Read *)
       let sel = selector st r in
+      (Stmt (CondFrame ([ sel ], List.map (operand st) ops)), drops_zero, n)
+  | L.Leaf (L.CondFrameNot (r, ops)) ->                                      (* A-ReadNot *)
+      let sel = negate (selector st r) in
       (Stmt (CondFrame ([ sel ], List.map (operand st) ops)), drops_zero, n)
   | L.Leaf leaf -> let q, d = leaf_rule st leaf in (q, d, n)
 
@@ -472,7 +481,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       let mask = match mask with Ok m -> m | Error e -> raise e in
       let bound = SelBits (CRec, bits, st.depth) in
       (store dst keep slot bound (Stmt (ParityRec (v, n', mask, [ sel ], bits))), drops_zero)
-  | L.CondFrame _ -> assert false   (* handled in [lower] *)
+  | L.CondFrame _ | L.CondFrameNot _ -> assert false   (* handled in [lower] *)
 
 (** A unit's start: zero cursors in its own frame. *)
 let start ~code ~layout ~data_family ~logical_family ~find : state =

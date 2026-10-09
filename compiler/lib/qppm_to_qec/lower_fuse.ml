@@ -574,4 +574,5 @@ let rec apply ?(family_ok = fun (_ : string) -> true) (p : prog) : prog =
       | ForDown (v, hi, b, src) -> ForDown (v, hi, apply b, src)
       | If (g, a, b) -> If (g, apply a, apply b)
       | When (s, b) -> When (s, apply b)
+      | WhenNot (s, b) -> WhenNot (s, apply b)
       | Skip | Leaf _ | Dead | Call _ | Stop _ -> p)

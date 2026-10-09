@@ -33,6 +33,26 @@ let lowering_of ~(layout : 'a option) : lowering =
 let layout_status =
   "multi-family layout: L4/L5 Lean proof pending, not verified end to end"
 
+(** The S-ACCX constructs the chain lowers (`when !m`, `prepare |AutoCCZ>`;
+    docs/design/CCZ_SELECTION_PASS.md §8.12): byte-identical to R1, but no Lean L4/L5 rule covers
+    them yet (their `Instrument` source semantics is an unsupported leaf), so a program that
+    uses one is not verified end to end. *)
+let s_accx_status =
+  "`when !` / `|AutoCCZ>`: lowered by the chain, L4/L5 Lean proof pending, not verified end to end"
+
+let rec uses_s_accx (p : Qppm_ast.ast) : bool =
+  match p with
+  | Qppm_ast.CondNot _ | Qppm_ast.PrepMagic (Qppm_ast.AutoCczState, _) -> true
+  | Qppm_ast.App (a, b) | Qppm_ast.Ite (_, a, b) -> uses_s_accx a || uses_s_accx b
+  | Qppm_ast.ForRange (_, _, _, b) | Qppm_ast.ForRangeH (_, _, _, b)
+  | Qppm_ast.ForRangeDown (_, _, b) | Qppm_ast.Cond (_, b) | Qppm_ast.Embed (_, b) -> uses_s_accx b
+  | _ -> false
+
+(** Whether a source uses an S-ACCX construct, in its body or any gadget. *)
+let source_uses_s_accx (f : Qppm_ast.qppm_file) : bool =
+  List.exists (fun (g : Qppm_ast.gadget) -> uses_s_accx g.gbody) f.Qppm_ast.gadgets
+  || (match f.Qppm_ast.prog_body with Some b -> uses_s_accx b | None -> false)
+
 let describe ?(layout : 'a option) = function
   | Chain when layout <> None -> "the pass chain (" ^ layout_status ^ ")"
   | Chain -> "the verified pass chain"

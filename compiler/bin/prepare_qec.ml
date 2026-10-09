@@ -145,6 +145,8 @@ let () = try
   if Spacelike_pass.enabled () then Rules1.loop_record_need := (fun p gs -> Spacelike_pass.record_need gs p);
   let lowering=Qec_lowering.lowering_of ~layout in
   Printf.printf "Lowering with %s\n%!" (Qec_lowering.describe ?layout lowering);
+  if lowering = Qec_lowering.Chain && Qec_lowering.source_uses_s_accx input then
+    Printf.printf "  (%s)\n%!" Qec_lowering.s_accx_status;
   let lowered=Qec_lowering.compile_with lowering ?layout code input in
   (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
      the spacelike rewrite, whose trips inherit it *)
@@ -214,6 +216,8 @@ let () = try
     lowered.pitched;
   if layout <> None && lowering = Qec_lowering.Chain then
     Buffer.add_string notes ("# " ^ Qec_lowering.layout_status ^ "\n");
+  if lowering = Qec_lowering.Chain && Qec_lowering.source_uses_s_accx input then
+    Buffer.add_string notes ("# " ^ Qec_lowering.s_accx_status ^ "\n");
   List.iter (fun note -> Buffer.add_string notes ("# layout requires: " ^ note ^ "\n"))
     !Code_layout.obligations;
   (* the unproved ones are executable `requires` conjuncts of the .qec (Qec_families.carry_obligations) *)

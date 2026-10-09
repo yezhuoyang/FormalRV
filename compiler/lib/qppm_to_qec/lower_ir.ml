@@ -31,6 +31,9 @@ type leaf =
       ; anc_lo : idx; anc_hi : idx; c_lo : idx; c_hi : idx }
   | Frame of operand list
   | CondFrame of Qppm_ast.csite * operand list
+  (* `when !r: frame P` (S-ACCX, docs/design/CCZ_SELECTION_PASS.md §8): the frame when the
+     record is 0.  Lowered to `condFrame [¬r] P`, R1's form. *)
+  | CondFrameNot of Qppm_ast.csite * operand list
   (* A measurement of one port factor read out destructively (`dead-port-read`, Lower_readout):
      its source meaning is the measurement's; [width] is the readout band's. *)
   | Readout of { operand : operand; dst : Qppm_ast.csite; width : int }
@@ -87,6 +90,8 @@ type prog =
   | If of idx * prog * prog
   | Dead
   | When of Qppm_ast.csite * prog
+  (* `when !r: body`: the body when the record is 0, a guard on the negated selector. *)
+  | WhenNot of Qppm_ast.csite * prog
   | Call of string * idx list * idx             (* converted arguments, data base *)
   | Stop of string                              (* a refused structural node *)
 
@@ -96,7 +101,7 @@ let rec live_callees (p : prog) : string list =
   match p with
   | Skip | Leaf _ | Dead | Stop _ -> []
   | Seq (a, b) | If (_, a, b) -> live_callees a @ live_callees b
-  | For (_, _, _, b, _) | ForDown (_, _, b, _) | When (_, b) -> live_callees b
+  | For (_, _, _, b, _) | ForDown (_, _, b, _) | When (_, b) | WhenNot (_, b) -> live_callees b
   | Call (name, _, _) -> [ name ]
 
 type gadget = { name : string; body : prog; source : Qppm_ast.gadget }

@@ -393,3 +393,36 @@ lake slot.
   `EndToEnd`, `GadgetRows`) use `compileKW false .plain`; the RSA-2048 paper-point theorems are rebuilt on it.
 - The paper-root Gidney2025 `.qec` and `.sysprog` stages are stale against this `.qppm`; formalrv-70
   regenerates them (with the cold point) after the compiler speed-ups land.
+
+### 8.13 Status (2026-10-08, the pass chain)
+
+- The OCaml pass chain (`prepare_qec` without `--r1`/`--opt`) lowers `when !m` and `|AutoCCZ>`:
+  L4 `CondNot` selects `WhenNot` (or `CondFrameNot` for a frame), S6 resolves the read as for `when`,
+  S7 prints the guard on `Qec_ast.negate` of the selector. GE2021's `.qppm` lowers to a `.qec`
+  byte-identical to R1's (no options), which the reader and the staged compiler's P1 admission accept.
+  The corpus oracle (`--chain`) agrees with R1 on 48/77/32 programs.
+- `prepare_qec` prints that such a program is not verified end to end
+  (`Qec_lowering.s_accx_status`): in Lean, `Instrument.evalBody` runs `condNot` and `prepAutoCcz` as leaves
+  and the canonical source algebra (`CanonicalPreparation.sourceLeaf`) refuses both, so L4 (`Selects`) has
+  no rule for them. The `.qec` syntax has `MagicKind.autoCczState` (nine blocks, `request_magic` state 2);
+  `CSel` has no negation yet.
+- With `dead-port-read`, the chain refuses the S-ACCX routing pairs (a port read out in `when m` and again
+  in `when !m`), where R1 reads out both arms.
+- `PaperInputs/GE2021/program.qec` is the chain's output (byte-identical to R1 without options), and
+  `scripts/check_paper_generation.py` passes on all three papers and the GE2021 `.qec`.
+
+#### Open: the Lean L4/L5 proof for `when !` and `|AutoCCZ>` (estimated 7-10 days; owner decision 2026-10-08)
+
+1. Source semantics: `condNot` structural in `Instrument.evalBody` (out of `IsLeaf`), and a nine-site canonical
+   carrier for `|AutoCCZ>` (PreparationStates, Tensor, CanonicalDelivery).
+2. L3/L4: the Desugar congruence; VQEC nodes `guardNot`, `condFrameNot` and the AutoCCZ preparation;
+   `Selects`/`select`/`select_iff` and the SelectSound cases; congruence arms in the readout and fuse passes.
+3. `CSel.not` in the `.qec` syntax (readers, printer, KernelEq) and the `QecSemantics.selector` arm
+   `| .not c => (selector env s c).map (!·)` (formalrv-70's file).
+4. L5: `Lays`, `Resolves` and `Allocates` rules, then Bridge, Split, Derive, Sound (as `simK_guard`, and
+   `simK_prepare` over nine blocks), Main, AllocationSound, Conv, Validate and Certify, with the M twins.
+5. Delivery: `EncodingInstance` for `|AutoCCZ>`, and in LayoutSim's `Encoding` a law `deliverAuto`: delivering
+   `.magic .autoCczState` on blocks b..b+8 is additive and maps `encodeDensity V R` to the encoding of
+   `prepW` of `autoKet` on the nine ancilla wires, where (sites x y z p1 q1 p2 q2 p3 q3, as
+   `ToCirc.prepAutoCirc`)
+   `autoKet v = (1/8)·(sqrt 8)⁻¹ · cczPhase (v 0) (v 1) (v 2) · pr (v 3) (v 4) (v 1) (v 2) · pr (v 5) (v 6) (v 0) (v 2) · pr (v 7) (v 8) (v 0) (v 1)`.

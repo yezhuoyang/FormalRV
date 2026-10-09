@@ -77,6 +77,9 @@ let rec blocker (p : Lower_ir.prog) : string option =
   | V.Leaf (V.Measure _) | V.Leaf (V.Frame _) | V.Leaf (V.CondFrame _)
   | V.Leaf (V.Readout _) -> None
   | V.Call _ -> Some "call"
+  (* `when !r` and `|AutoCCZ>`: L4 selects them; the L5 rules do not cover them yet *)
+  | V.WhenNot _ | V.Leaf (V.CondFrameNot _) -> Some "negated guard"
+  | V.Leaf (V.Prepare { species = Qppm_ast.AutoCczState; _ }) -> Some "autoccz"
   | V.Leaf (V.Prepare _) -> None
   | V.Leaf (V.Rotate _) -> None
   | V.Leaf (V.Parity _) -> Some "parity"
@@ -108,7 +111,7 @@ let rec written (p : Lower_ir.prog) : Qppm_ast.csite list =
   match p with
   | V.Leaf (V.Measure { dst; _ }) | V.Leaf (V.Readout { dst; _ }) -> [ dst ]
   | V.Seq (a, b) | V.If (_, a, b) -> written a @ written b
-  | V.When (_, b) | V.For (_, _, _, b, _) | V.ForDown (_, _, b, _) -> written b
+  | V.When (_, b) | V.WhenNot (_, b) | V.For (_, _, _, b, _) | V.ForDown (_, _, b, _) -> written b
   | _ -> []
 
 let barriers p recs = List.map (fun s -> Barrier s) (written p) @ recs
@@ -119,10 +122,11 @@ let rec resolves (recs : entry list) (p : Lower_ir.prog) : (entry list, string) 
   match p with
   | V.Skip | V.Dead | V.Call _ | V.Stop _ -> Ok recs
   | V.Leaf (V.Measure { dst; _ }) | V.Leaf (V.Readout { dst; _ }) -> Ok (Bound dst :: recs)
-  | V.Leaf (V.CondFrame (s, _)) -> read s (fun () -> Ok recs)
+  | V.Leaf (V.CondFrame (s, _)) | V.Leaf (V.CondFrameNot (s, _)) -> read s (fun () -> Ok recs)
   | V.Leaf _ -> Ok recs
   | V.Seq (a, b) -> Result.bind (resolves recs a) (fun r -> resolves r b)
-  | V.When (s, b) -> read s (fun () -> Result.map (fun _ -> barriers b recs) (resolves recs b))
+  | V.When (s, b) | V.WhenNot (s, b) ->
+      read s (fun () -> Result.map (fun _ -> barriers b recs) (resolves recs b))
   | V.For (_, _, _, b, _) | V.ForDown (_, _, b, _) ->
       Result.map (fun _ -> barriers b recs) (resolves (barriers b recs) b)
   | V.If (Gexpr.Lit 1, a, _) -> resolves recs a
@@ -149,6 +153,7 @@ let census_of path =
          | Some g -> Option.map (fun r -> "callee:" ^ r) (deep (nm :: seen) g.body))
     | V.Seq (a, b) | V.If (_, a, b) -> (match deep seen a with None -> deep seen b | r -> r)
     | V.For (_, _, _, b, _) | V.ForDown (_, _, b, _) | V.When (_, b) -> deep seen b
+    | V.WhenNot _ -> blocker p
     | _ -> blocker p in
   let calls_ok = Array.exists (( = ) "--calls") Sys.argv in
   match Lower_passes.body_vqec code f with

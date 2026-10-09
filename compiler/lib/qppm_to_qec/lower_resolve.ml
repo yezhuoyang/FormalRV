@@ -414,6 +414,14 @@ let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
   | V.When (s, body) ->                                                      (* R-When *)
       let r = read_record st s in
       guarded st (fun () -> L.When (r, go st body))
+  (* `when !r`: the same reads, writes and bindings as R-Read and R-When; only the polarity
+     of the selector differs, and allocation prints it. *)
+  | V.Leaf (V.CondFrameNot (s, ops)) ->                                      (* R-ReadNot *)
+      let r = read_record st s in
+      guarded st (fun () -> L.Leaf (L.CondFrameNot (r, operands st ops)))
+  | V.WhenNot (s, body) ->                                                   (* R-WhenNot *)
+      let r = read_record st s in
+      guarded st (fun () -> L.WhenNot (r, go st body))
   | V.Leaf leaf -> leaf_rule st leaf
 
 and leaf_rule (st : state) : V.leaf -> L.prog = function
@@ -488,7 +496,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
       let mask = attempt (fun () -> fold (of_gpred mask)) in
       L.Leaf (L.Parity { label = l; binder = v; count = n'; src = r; src_site = src; mask
                        ; dst; slot; store = List.mem dst.creg st.kept }))
-  | V.CondFrame _ -> assert false   (* handled with the guard rules in [resolve] *)
+  | V.CondFrame _ | V.CondFrameNot _ -> assert false   (* handled with the guard rules in [resolve] *)
 
 (** R1 [compact_record_exports] / [compact_port_exports]: a gadget's summary keeps only the
     latest definite writer of each literal slot. *)
