@@ -213,24 +213,50 @@ copies of the toy machine with a smaller classical bandwidth.
    (MODEL, in canonical form with `decoder_window_rounds: 10`; every other field as the paper machine). The
    paper-bandwidth M8 compile was stopped after 1.5 hours and moves to the sensitivity study.
 
-## 8. M9 with X windows (2026-10-09)
+## 8. A paper-consistent M9 (2026-10-09)
 
 Owner, 2026-10-09: "do whatever you can to make the compilation consistent with the paper". The paper runs each
-batch of Toffolis as one layer of parallel ZZ teleports and two layers of parallel ZZ or ZX fix-ups (R1 table,
-T8-T10). A5 kept X products serial; it is lifted. The orbit basis is shift-covariant on both sides
-(`logX[16 s + o] = sigma^s(xseed_o)`, Y5), so a product `X data x Z port` gets a symmetric hub part as a Z product
-does (fbc71b91; the two-body toy is admitted and compiled for both letters).
+batch of Toffolis as one layer of parallel ZZ teleports and two layers of parallel ZZ or ZX fix-ups, each layer
+one surgery cycle of 2d/3 rounds (R1 table, T8-T10, S2, S8). Three changes bring the compile closer to that:
 
-CainXu at the paper point (COMPUTED, R1 output): 63 windows of 19 shapes (29 of them X windows), 37,492 products
-in windows (Z only: 33 windows, 19,110 products), 192.6 MB of `.qec` (md5 b39382ae).
+1. **X windows** (fbc71b91). A5 kept X products serial; it is lifted. The orbit basis is shift-covariant on both
+   sides (`logX[16 s + o] = sigma^s(xseed_o)`, Y5), so a product `X data x Z port` gets a symmetric hub part as a Z
+   product does.
+2. **Surgery cycle of 2d/3 rounds** (3529a531). `Code.rounds` gives ceil(2d/3) = 16 rounds for LP24 with
+   `FORMALRV_SURGERY_TWO_THIRDS=LP24`, for every surgery of the run (R1, windows, staged compiler, admission). Ours
+   was d = 24 (gap A2 of the 10-07 report, "2d/3 to compile").
+3. **Uniform fix-ups** (`--opt uniform-fixups`, 0772d641). A CCZ teleport's CX or CZ fix-ups are guarded by the
+   teleport outcomes, so their data measurements could not be windowed: a window measures a fixed set of
+   products. With the option, R1 lowers each fix-up on two fresh blocks, x in |+> and y in |0>. `M(P1 Z_x)` and
+   `M(X_y P2)` always run. Only when the fix-up is needed, a Bell measurement of x and y joins them into the gate;
+   then `X_x` and `Z_y` are read out. Only ancilla measurements depend on the outcome, through a positive guard
+   (the listing has no negated guard). This is exact for CX and CZ on every outcome (`test/uniform_fixups.ml`,
+   a stabilizer simulation with symbolic outcomes, which also checks R1's one-block gadget). The two data
+   measurements commute, so a single layer can take both. Each fix-up has its own ancillas, as in the paper's
+   "up to 3P ancilla logical qubits".
 
-What still runs serially in a Toffoli layer, from the window log and one adder level (`qclaGLevel`, s = 4):
-- R1 lowers a CCZ teleport into three teleport merges on the data (`Z a x port`, `Z b x port`, `X c x port`),
-  three X measurements on the port blocks, and two conditional fix-up merges on the data
-  (`Z b x new block`, `X new block x X c`). Only teleports whose labels form whole orbits get windows.
-- 30 loops (28,398 products) have no complete orbit set on the dense Logical Qubit Assignment: a range that does
-  not cover a whole block (for example 2,086 wires from label 271 of block 32) contains no whole orbit.
-- The fix-ups are conditional on measurement records; no window measures a record-selected set.
+The pass's port hoisting now takes ports from several allocations in one loop (the CCZ state's and each fix-up's).
+Before, such a loop kept every two-body product serial.
+
+CainXu at the paper point (COMPUTED, R1 output; FORMALRV_SURGERY_TWO_THIRDS=LP24):
+
+| `.qec` | Windows (shapes) | Products in windows | Size | md5 |
+|---|---:|---:|---:|---|
+| M9, Z windows (24 rounds; section 5) | 33 (9) | 19,110 | 76.0 MB | ce0c9890 |
+| M9x, Z and X windows | 63 (19) | 37,492 | 192.6 MB | 3583dc24 |
+| M9u, Z and X windows, uniform fix-ups | 172 (30) | 87,724 | 340.1 MB | b13b2ce2 |
+
+With the hoisting fix, M9x gets 66 windows (41,860 products); its file above predates the fix. M9u is the compile
+in progress; M8x (the serial baseline: 2d/3 rounds, no windows; 17.7 MB, md5 68e31d4b) follows it on the same
+machine.
+
+What is still serial in a Toffoli layer:
+- 30 loops (28,398 products in M9x) have no complete orbit set on the dense Logical Qubit Assignment. A range that
+  does not cover a whole block (for example 2,086 wires from label 271 of block 32) contains no whole orbit.
+- The lookup is a unary-iteration chain of Toffolis on the same few control and ancilla qubits, one after another:
+  no window applies. The paper takes the adder's log-depth speedup as the whole circuit's (T21) while using
+  GE2019's circuit (T23), whose lookup is this sequential chain. This is a gap on the paper's side (AUTHOR),
+  measured in the gap report.
 
 ## 9. Open
 
