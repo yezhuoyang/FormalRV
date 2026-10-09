@@ -59,10 +59,14 @@ let window_products ?complete o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + p
    depend on the loop variable is walked per trip only when it has at most [short_loop] literal trips (the
    adder's levels); a longer one is counted as unresolved, never enumerated. A call whose arguments are partly
    literal is walked with those bound: what depends on the others is not counted in windows. [only]: count
-   products of that letter in windows, the others as serial (X windows stay serial, owner decision A5). *)
+   products of those letters in windows, the others as serial. *)
 
 open Gexpr
 open Qppm_ast
+
+(* The letters of the data factor a window measures: Z and X (owner, 2026-10-09: compile as the paper assumes,
+   parallel ZZ and ZX layers; the orbit basis is shift-covariant on both sides, Y5). *)
+let window_letters = [ Z; X ]
 
 type census = { products : int; in_windows : int; unresolved : int; shapes : (string * int * int * int) list }
 (* shapes: (letter, first orbit, stride, count) of every whole-orbit window met, deduplicated by the caller *)
@@ -151,7 +155,7 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ()) ?(glo
              (match loop with
               | Some (v, lo, hi) ->
                   (match affine env v f.qubit with
-                   | Some _ when (match only with Some l -> f.kind <> l | None -> false) -> { zero with products = hi - lo }
+                   | Some _ when (match only with Some ls -> not (List.mem f.kind ls) | None -> false) -> { zero with products = hi - lo }
                    | Some (c, a) ->
                        let ws = windows ?complete o ~c ~a ~lo ~hi in
                        { products = hi - lo; in_windows = List.fold_left (fun n w -> n + products o w) 0 ws; unresolved = 0;

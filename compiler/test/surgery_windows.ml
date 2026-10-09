@@ -154,7 +154,7 @@ let conflict_test () =
    symmetry. R1 lowers it twice (the second time with the gadget's tail reserved), the pass places four star
    windows (one shape) in the tail and hoists the CCZ ports; the result is admitted (operand families, scalar
    scope, the surgery certificate) and compiled by the staged compiler like the serial program. *)
-let two_body_test () =
+let two_body_test letter =
   let il = String.concat "\n" [
     "codes:"; "  Il422 [[12,6,2]]:";
     "    stab    X[0]X[3]X[6]X[9]"; "    stab    X[1]X[4]X[7]X[10]"; "    stab    X[2]X[5]X[8]X[11]";
@@ -166,7 +166,7 @@ let two_body_test () =
   let qppm = String.concat "\n" [
     "gadget toyAdd():"; "  for 0 <= k < 12:";
     "    prepare |CCZ> -> anc[3·k]";
-    "    measure Z q[k] Z anc[3·k] -> m[6·k]"; "    measure Z q[12+k] Z anc[3·k+1] -> m[6·k+1]";
+    "    measure " ^ letter ^ " q[k] Z anc[3·k] -> m[6·k]"; "    measure " ^ letter ^ " q[12+k] Z anc[3·k+1] -> m[6·k+1]";
     "    measure X anc[3·k] -> m[6·k+2]"; "    measure X anc[3·k+1] -> m[6·k+3]";
     "    when m[6·k+2]:"; "      frame Z q[k]"; "    when m[6·k]:"; "      frame X q[12+k]"; "";
     "program[q: 24, c: 1]:"; "  toyAdd()"; "" ] in
@@ -186,7 +186,8 @@ let two_body_test () =
     let rec go i = i + n <= String.length out && (String.sub out i n = sub || go (i + 1)) in go 0 in
   check "four two-body windows of one shape" (List.mem "surgery-windows: 4 windows of 1 shapes" log);
   check "the gadget reserved its tail" (List.exists (fun l -> String.length l > 34 && String.sub l 0 34 = "surgery-windows: gadget toyAdd res") log);
-  check "a window measures data and port products" (contains "Z[LogicData[0][k]] Z[LogicalAncilla[k*3 + 36][0]] on LogicData[0], ALL k from 0 to 6 . LogicalAncilla[k*3 + 36]");
+  check "a window measures data and port products"
+    (contains (letter ^ "[LogicData[0][k]] Z[LogicalAncilla[k*3 + 36][0]] on LogicData[0], ALL k from 0 to 6 . LogicalAncilla[k*3 + 36]"));
   check "the CCZ ports are allocated once, in the tail" (contains "  alloc LogicalAncilla[36,72)\n");
   check "the frames read the windows' record bits" (contains "frame on c[k + 192,k + 193)");
   check "no empty loop is left" (not (contains "skip"));
@@ -218,7 +219,7 @@ let two_body_test () =
   let has l sub = let n = String.length sub in
     let rec go i = i + n <= String.length l && (String.sub l i n = sub || go (i + 1)) in go 0 in
   check "the staged compiler lowered the windows into round units" (List.exists (fun l -> has l "C2 surgery windows:") report);
-  print_endline "surgery windows pass: two-body windows (data and CCZ port) through R1's reserved tail, admitted and compiled"
+  Printf.printf "surgery windows pass: two-body windows (%s on the data, Z on the CCZ port) through R1's reserved tail, admitted and compiled\n" letter
 
 let () =
   let shapes = [ { Surgery_windows.k = 1480; ell = 91; nfree = 16 }; { k = 37; ell = 4; nfree = 8 };
@@ -247,4 +248,5 @@ let () =
   Printf.printf "surgery windows: %d progressions equal to the brute-force oracle; orbit sets literal\n" !cases;
   pass_test ();
   conflict_test ();
-  two_body_test ()
+  two_body_test "Z";
+  two_body_test "X"

@@ -25,10 +25,10 @@
    most 16 literal trips whose variable reaches such a formal is unrolled completely, so each call has a closed
    argument. Each copy's addresses are then expressions of the parameters that a layout can place.
    WINDOW COPIES (`--opt window-copies`, with `prepare_qec --point FILE`; CainXu variant A, the surgery-windows
-   pass's literal contexts): a formal that reaches the data address of a Z product (one data factor of letter Z,
-   ancillas beside it) inside a loop, or the bounds of such a loop, is relevant too, through calls as above. A
-   call whose arguments for such formals take literal values at the parameter point calls a copy for those
-   values, when the census (Surgery_windows.census, Z products in complete orbit sets) finds whole-orbit windows
+   pass's literal contexts): a formal that reaches the data address of a window product (one data factor of letter
+   Z or X, Surgery_windows.window_letters, ancillas beside it) inside a loop, or the bounds of such a loop, is
+   relevant too, through calls as above. A call whose arguments for such formals take literal values at the parameter point calls a copy for those
+   values, when the census (Surgery_windows.census, products in complete orbit sets) finds whole-orbit windows
    in that context; otherwise the call stays. A loop of at most 16 literal trips whose variable reaches such a
    formal is unrolled completely. The copy's values hold only at the point, so each is PINNED: the copy carries
    `requires x = v` for every value it was made for (`pins`; `attach_pins` writes them on the lowered copies),
@@ -53,7 +53,7 @@ let pins : (string * (string * int) list) list ref = ref []   (* per copy: the u
 let add_pins n vs =
   let old = Option.value ~default:[] (List.assoc_opt n !pins) in
   pins := (n, List.sort_uniq compare (old @ vs)) :: List.remove_assoc n !pins
-let window_k = -1   (* the relevance mark of a formal that reaches a Z product's address or its loop's bounds *)
+let window_k = -1   (* the relevance mark of a formal that reaches a window product's address or its loop's bounds *)
 let max_unroll = 16
 (* budgets: a pass that copies and unrolls must not grow without bound on a paper program; beyond them it
    refuses by name (lesson of 2026-10-08: a first run reached 27 GB) *)
@@ -163,13 +163,15 @@ let rec addr_exprs (b : ast) : expr list =
   | Gate (GateCCX (a, c, d)) -> [ a; c; d ]
   | ParityC _ | PrepMagic _ | Rot _ -> []
 
-(* the expressions of a body that reach a Z product inside a loop: its data address and the bounds of every loop
-   around it (a measurement with exactly one data factor, of letter Z; the others ancillas) *)
+(* the expressions of a body that reach a window product inside a loop: its data address and the bounds of every
+   loop around it (a measurement with exactly one data factor, of a letter in Surgery_windows.window_letters; the
+   others ancillas) *)
 let window_sites (b : ast) : expr list =
   let out = ref [] in
-  (* a Z product with one data factor directly in this body (not in a nested loop) *)
+  (* a window product with one data factor directly in this body (not in a nested loop) *)
   let rec has_candidate b = match b with
-    | MeasP (fs, _) -> (match List.filter (fun (f : pfactor) -> f.reg = Q) fs with [ f ] -> f.kind = Z | _ -> false)
+    | MeasP (fs, _) -> (match List.filter (fun (f : pfactor) -> f.reg = Q) fs with
+        | [ f ] -> List.mem f.kind Surgery_windows.window_letters | _ -> false)
     | App (x, y) | Ite (_, x, y) -> has_candidate x || has_candidate y
     | Cond (_, x) | Embed (_, x) -> has_candidate x
     | _ -> false in
@@ -178,7 +180,7 @@ let window_sites (b : ast) : expr list =
   let rec go bounds inloop b = match b with
     | MeasP (fs, _) ->
         (match List.filter (fun (f : pfactor) -> f.reg = Q) fs with
-         | [ f ] when f.kind = Z && inloop -> out := f.qubit :: bounds @ !out
+         | [ f ] when List.mem f.kind Surgery_windows.window_letters && inloop -> out := f.qubit :: bounds @ !out
          | _ -> ())
     | App (x, y) | Ite (_, x, y) -> go bounds inloop x; go bounds inloop y
     | ForRange (_, lo, hi, x) | ForRangeH (_, lo, hi, x) ->
@@ -311,7 +313,7 @@ let apply (file : qppm_file) : qppm_file * string list =
                         | [] -> []))
               | _ -> []) c.gparams)) in
     (* window copies: a value of a window-relevant formal that holds only at the point is kept when the census
-       finds whole-orbit Z windows under the copy's literal values; the copy is pinned to them *)
+       finds whole-orbit windows under the copy's literal values; the copy is pinned to them *)
     let point_values callee (args : expr list) (fs : facts) : (string * int) list =
       match Hashtbl.find_opt by_name callee with
       | None -> []
@@ -324,8 +326,8 @@ let apply (file : qppm_file) : qppm_file * string list =
       | None -> false
       | Some o ->
           let literal = List.filter_map (fun (y, f) -> match f with Val n -> Some (y, n) | _ -> None) fs in
-          let c = Surgery_windows.census ~complete:true ~only:Z ~globals:!point o file callee literal in
-          (* a context the census resolves completely without a Z window gets no copy; an undecided one does, so
+          let c = Surgery_windows.census ~complete:true ~only:Surgery_windows.window_letters ~globals:!point o file callee literal in
+          (* a context the census resolves completely without a window gets no copy; an undecided one does, so
              that the values reach the adder below a long loop the census does not walk *)
           c.in_windows > 0 || c.unresolved > 0 in
     let window_facts (env : facts) callee (args : expr list) : facts * (string * int) list =

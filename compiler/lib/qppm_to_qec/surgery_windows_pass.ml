@@ -13,12 +13,12 @@
    - the body holds only statements whose operands and bands are known here (otherwise the loop is left as it is).
    Trips on disjoint operands and bands commute, so running the groups one after the other is the same program.
 
-   A product group measuring Z on one data wire `c + a * v` (a dividing the code's free-orbit count), alone or
-   with Z, X or Y on one port block `LogicalAncilla[p(v)][l]` (p affine and increasing, l literal: the adder's
-   CCZ teleports), is cut, per data block, into the trips whose labels form complete whole orbits
-   (Surgery_windows.windows ~complete:true, a contiguous trip range), each measured by one window in trip order;
-   the trips before, between and after keep the serial loop. X products on the data stay serial (owner decision
-   A5). A later group that reads the merge's outcome band (its last two record bits) is cut at the same points and
+   A product group measuring Z or X (Surgery_windows.window_letters) on one data wire `c + a * v` (a dividing the
+   code's free-orbit count), alone or with Z, X or Y on one port block `LogicalAncilla[p(v)][l]` (p affine and
+   increasing, l literal: the adder's CCZ teleports), is cut, per data block, into the trips whose labels form
+   complete whole orbits (Surgery_windows.windows ~complete:true, a contiguous trip range), each measured by one
+   window in trip order; the trips before, between and after keep the serial loop. X products were serial until
+   2026-10-09 (owner decision A5, lifted: compile as the paper assumes, with parallel ZX layers). A later group that reads the merge's outcome band (its last two record bits) is cut at the same points and
    reads the window's one-bit record instead; a merge whose record band is read in any other way stays serial.
 
    A window needs more classical records than the serial merges it replaces (each port part reads out its own
@@ -425,7 +425,8 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
   let items = flatten body in
   let note m = if diag then env.log <- Printf.sprintf "no window: %s: loop %s in [%d,%d): %s" env.unit_name v lo hi m :: env.log in
   let z_product = List.exists (fun (g : group) -> match g.merge with
-      | Some (t, _, _) -> List.exists (fun (f : lfactor) -> f.lfam = env.data && f.lkind = Qppm_ast.Z) t | None -> false) (groups items) in
+      | Some (t, _, _) -> List.exists (fun (f : lfactor) -> f.lfam = env.data && List.mem f.lkind Surgery_windows.window_letters) t
+      | None -> false) (groups items) in
   match independence ~wire:(wire_of env) v lo hi items with
   | Some why -> if z_product then note why; None
   | None ->
@@ -434,8 +435,8 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
         | Some (t, m, rounds) when m.mfan = None && lit rounds <> None ->
             let datas, others = List.partition (fun (f : lfactor) -> f.lfam = env.data) t in
             let prod = match datas, others with
-              | [ d ], [] when d.lkind = Qppm_ast.Z -> Some { dfac = d; pfac = None }
-              | [ d ], [ p ] when d.lkind = Qppm_ast.Z && p.lfam = "LogicalAncilla" && env.port_code <> None
+              | [ d ], [] when List.mem d.lkind Surgery_windows.window_letters -> Some { dfac = d; pfac = None }
+              | [ d ], [ p ] when List.mem d.lkind Surgery_windows.window_letters && p.lfam = "LogicalAncilla" && env.port_code <> None
                                   && lit p.logical <> None
                                   && (match affine ~range:(lo, hi) v p.patch with Some (pa, _) -> pa > 0 | None -> false) ->
                   Some { dfac = d; pfac = Some p }
