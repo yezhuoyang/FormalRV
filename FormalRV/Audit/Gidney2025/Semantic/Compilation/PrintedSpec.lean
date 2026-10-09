@@ -39,8 +39,8 @@ certified Clifford+T policy (`LocatedRow`), at every parameter point meeting the
 
 There is no trace-preservation hypothesis and no per-point check: the machine's run preserves
 trace because the artifact passes the located checker `groundOKB` at every admitted, fitted point
-(`artifact_checked`, from `groundOKB_of_admitted`; Assumption 2 is not used there).  `N_I = V` is
-a free quantity of the `.qppm`, which has no time; the schedule bounds it.
+(`artifact_checked`, from `groundOKB_of_admitted_with false .plain`; Assumption 2 is not used
+there).  `N_I = V` is a free quantity of the `.qppm`, which has no time; the schedule bounds it.
 -/
 
 set_option autoImplicit false
@@ -267,14 +267,15 @@ theorem artifact_checked
   -- the pins and the checker
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .plain] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled g25SourceGadgets L :=
-    libCompiled_raw g25SourceGadgets L hL
+  have hlib : LibCompiledW false .plain g25SourceGadgets L :=
+    libCompiledW_raw false .plain g25SourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hfit' : groundFit (ctPolicy aenv) (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit
-  have h := groundOKB_of_admitted g25SourceGadgets L aenv (u "dim") D Bmax Rmax ab mb ma env
+  have h := groundOKB_of_admitted_with false .plain g25SourceGadgets L aenv (u "dim") D Bmax
+    Rmax ab mb ma env
     g25SourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h

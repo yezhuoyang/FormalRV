@@ -1,4 +1,5 @@
 import FormalRV.Descent.Passes.Printed
+import FormalRV.Descent.Passes.CczLeaf.Program
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 import FormalRV.QParamSpecPPM.Surface.KernelSyntax
@@ -12,14 +13,18 @@ Lean transcription.
 
 The compiler on the left is the rule-based pass chain of `FormalRV/Descent/Passes`
 (`docs/design/PROG_TO_QPPM_PASSES.md`): dictionary → Clifford merge → selection → allocation, with
-the loop pitch from the verified interval analysis.  `printed` is the printer's view of a term
+the loop pitch from the verified interval analysis, and selection with the window rule `S-CCX`
+(`compileKW false .plain`, `docs/design/CCZ_SELECTION_PASS.md`): every Toffoli window
+`Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)` is one teleportation through a plain `|CCZ>` state
+(3 windows: `gidneyInterior`, `gidneyLast`, `powerProduct`).  `printed` is the printer's view
+of a term
 (verified normal form of every index, one flat `App` chain).  Both equations are checked by the
 kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
 What this buys, and what it does not:
 * ★ Every one of the 53 gadget bodies and the program body is exactly what the verified rules
   produce from the source; the OCaml compiler is not trusted for it.
-* ★ By the allocation theorem (`Alloc.fits`, through `compileGadgets_no_reuse`), no gadget body
+* ★ By the allocation theorem (`Alloc.fits`, through `compileGadgetsW_no_reuse`), no gadget body
   and no program body of the artifact prepares an ancilla site twice or writes an outcome record
   twice, in any execution, at any parameter point.
 * ⚠ It is a statement about SYNTAX and RESOURCE LAYOUT.  The channel semantics of the chain (P3–P5
@@ -38,27 +43,29 @@ prog_env g25SourceGadgets from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 prog_def g25SourceProgram from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 qppm_file_def g25Artifact from "FormalRV/Audit/Gidney2025/Gidney2025.qppm"
 
-/-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**,
-in the same order, with the same formals. -/
+/-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**
+by the rule-based pass chain with `S-CCX` (`compileGadgetsW false .plain`), in the same order,
+with the same formals. -/
 theorem gadgets_are_the_compilation :
-    compileGadgets g25SourceGadgets = some g25Artifact.gadgets := by
+    compileGadgetsW false .plain g25SourceGadgets = some g25Artifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★★★ **The artifact's program body is the compilation of the source program.** -/
+/-- ★★★ **The artifact's program body is the compilation of the source program** by the
+rule-based pass chain with `S-CCX` (`compileKW false .plain`). -/
 theorem program_is_the_compilation :
-    (compileK g25SourceProgram).map printed = some g25Artifact.prog := by
+    (compileKW false .plain g25SourceProgram).map printed = some g25Artifact.prog := by
   qppm_kernel_rfl
 
-/-- ★★ **No gadget body of `GE2021.qppm` reuses a resource**: in every execution and at every
+/-- ★★ **No gadget body of `Gidney2025.qppm` reuses a resource**: in every execution and at every
 parameter point, its ancilla sites and its outcome records are pairwise distinct. -/
 theorem gadgets_no_reuse (t : PPMGadget) (ht : t ∈ g25Artifact.gadgets)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv t.body env).Nodup :=
-  compileGadgets_no_reuse gadgets_are_the_compilation t ht ρ aenv env
+  compileGadgetsW_no_reuse gadgets_are_the_compilation t ht ρ aenv env
 
 /-- ★★ **Nor does its program body.** -/
 theorem program_no_reuse (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (claims ρ aenv g25Artifact.prog env).Nodup :=
-  printed_no_reuse program_is_the_compilation ρ aenv env
+  printedW_no_reuse program_is_the_compilation ρ aenv env
 
 /-- Anti-vacuity: the artifact has all 53 gadgets, so `gadgets_no_reuse` is about real bodies. -/
 theorem artifact_gadget_count : g25Artifact.gadgets.length = 53 := by

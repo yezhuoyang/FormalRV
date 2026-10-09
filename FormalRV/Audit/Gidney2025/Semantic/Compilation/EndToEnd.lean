@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactMeetsSpec
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.Admission.Top
 import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 /-!
 # `Gidney2025.qppm` meets `gidney2025`, end to end
@@ -8,7 +9,8 @@ import FormalRV.Descent.Passes.CliffordTEndpoint
 `artifact_meets_spec_e2e` composes:
 
 * the pins: the artifact is the pass chain's compilation of the source (`ArtifactIsTheCompilation`);
-* the pass chain's endpoint under the certified Clifford+T policy (`ground_endpoint_ct`);
+* the pass chain's endpoint under the certified Clifford+T policy, with `S-CCX`
+  (`ground_endpoint_ct_with false .plain`);
 * admission at every parameter point, from the gadget contracts with both placements
   (`Admission.main_admitCall_of_requires`), in place of the per-point computation `admitLB`;
 * the source's trace preservation at that admission (`GroundChannel.source_tracePres`) and the
@@ -75,12 +77,13 @@ theorem artifact_meets_spec_e2e
   -- the pins and the endpoint
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .plain] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled g25SourceGadgets L :=
-    libCompiled_raw g25SourceGadgets L hL
+  have hlib : LibCompiledW false .plain g25SourceGadgets L :=
+    libCompiledW_raw false .plain g25SourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hE := ground_endpoint_ct g25SourceGadgets L aenv (u "dim") D Bmax Rmax ab mb ma env
+  have hE := CliffordT.ground_endpoint_ct_with false .plain g25SourceGadgets L aenv (u "dim") D
+    Bmax Rmax ab mb ma env
     g25SourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA
     hR hM _ hadm
   -- the source row

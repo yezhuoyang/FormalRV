@@ -5,8 +5,9 @@ import FormalRV.Descent.Passes.GroundSpec
 /-!
 # `Gidney2025.qppm` meets the `gidney2025` specification
 
-The pass chain's endpoint (`ground_endpoint_synth`) composed with the source's proved row
-(`TopSemantic.top_semantic`, from `TopRow4`) by specification transport (`endpoint_spec`).
+The pass chain's endpoint with `S-CCX` (`ground_endpoint_synth_with false .plain`) composed with
+the source's proved row (`TopSemantic.top_semantic`, from `TopRow4`) by specification transport
+(`endpoint_spec`).
 
 At every parameter point meeting the row's `requires`, the artifact on disk, read by
 `groundDenote` under a certified synthesis policy, meets the approximate contract
@@ -71,14 +72,24 @@ theorem source_semantic (D n : Nat) (hD : D ≤ u "dim")
     SemanticAt trow gDefs (topFuel F u) c (u "dim") Cs := by
   obtain ⟨T0, hT0, -⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .plain] at hg
   obtain ⟨L, hL, -⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled g25SourceGadgets L :=
-    libCompiled_raw g25SourceGadgets L hL
+  have hlib : LibCompiledW false .plain g25SourceGadgets L :=
+    libCompiledW_raw false .plain g25SourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
+  -- a body the chain compiles has a dictionary IR: `compileKW` starts with `dict`
+  have hdict : ∀ (b : Circ) (Tb : QParamPPMAST), compileKW false .plain b = some Tb →
+      ∃ R, dict b = some R := by
+    intro b Tb hTb
+    simp only [compileKW, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hTb
+    obtain ⟨R, hR, -⟩ := hTb
+    exact ⟨R, hR⟩
   have htp : TracePres Cs :=
-    source_tracePres D hD (gadgetsOK_of_b source_gadgets_ok) (lib_dicts_of_compiled hlib) n env
-      g25SourceProgram source_shift_free.1 hadm (dict_of_compileK hT0) hCs
+    source_tracePres D hD (gadgetsOK_of_b source_gadgets_ok)
+      (fun g d hd ↦ by
+        obtain ⟨pg, -, -, hcomp, hshift⟩ := hlib g d hd
+        exact ⟨hdict _ _ hcomp, hshift⟩) n env
+      g25SourceProgram source_shift_free.1 hadm (hdict _ _ hT0) hCs
   have hlow := top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr
   obtain ⟨f, hf⟩ := hCs
   have e : Cs = topCmd u (aCmd T (uA u) aenv tb) := by
@@ -111,10 +122,10 @@ theorem artifact_meets_spec
       ApproxSemanticAt trow gDefs (topFuel F u) c (u "dim") D (pool ma mb (mb + r)) ε actual := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .plain] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled g25SourceGadgets L :=
-    libCompiled_raw g25SourceGadgets L hL
+  have hlib : LibCompiledW false .plain g25SourceGadgets L :=
+    libCompiledW_raw false .plain g25SourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hadm' : ∀ R, dict g25SourceProgram = some R →
       AdmitL (AdmitCall g25SourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env
@@ -123,8 +134,9 @@ theorem artifact_meets_spec
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b g25SourceGadgets n env 0 R h
-  have hE := ground_endpoint_synth g25SourceGadgets policy eps L aenv (u "dim") D Bmax Rmax ab mb
-    ma env g25SourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok) hlib hT0
+  have hE := ground_endpoint_synth_with false .plain g25SourceGadgets policy eps L aenv (u "dim")
+    D Bmax Rmax ab mb ma env g25SourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok)
+    hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
   have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr δ hA2 hδ D n
     (by omega) hadm'

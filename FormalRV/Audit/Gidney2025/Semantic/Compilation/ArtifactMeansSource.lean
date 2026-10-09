@@ -1,12 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CczLeaf.CliffordT
 import FormalRV.Descent.Passes.GroundAdmit
 
 /-!
 # `Gidney2025.qppm` means `Gidney2025.prog`
 
-The pass chain's endpoint under the Clifford+T policy (`ground_endpoint_ct`), composed with the
-pins (`ArtifactIsTheCompilation`).  At every parameter point where the source is admitted, the
+The pass chain's endpoint under the Clifford+T policy, with `S-CCX`
+(`ground_endpoint_ct_with false .plain`), composed with the pins (`ArtifactIsTheCompilation`).  At every parameter point where the source is admitted, the
 artifact on disk, read by `groundDenote`, is an observable capsule of the source program's
 channel within `2·10⁻⁹` per synthesis request, up to junk on fresh resources.
 
@@ -62,10 +63,10 @@ theorem artifact_means_source (aenv : ArrEnv) (env : VarEnv) (dim D Bmax Rmax ab
       OCapsule dim D ma mb (mb + r) actual (c_eval Cs) ε := by
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
+  rw [compileGadgetsW_raw false .plain] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled g25SourceGadgets L :=
-    libCompiled_raw g25SourceGadgets L hL
+  have hlib : LibCompiledW false .plain g25SourceGadgets L :=
+    libCompiledW_raw false .plain g25SourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
   have hadm' : ∀ R, dict g25SourceProgram = some R →
       AdmitL (AdmitCall g25SourceGadgets (SynthOK D aenv) D aenv n) (SynthOK D aenv) D aenv env
@@ -74,7 +75,8 @@ theorem artifact_means_source (aenv : ArrEnv) (env : VarEnv) (dim D Bmax Rmax ab
     have h := hadm
     rw [hR, Option.map_some, Option.some.injEq] at h
     exact admit_of_b g25SourceGadgets n env 0 R h
-  have hE := ground_endpoint_ct g25SourceGadgets L aenv dim D Bmax Rmax ab mb ma env
+  have hE := CliffordT.ground_endpoint_ct_with false .plain g25SourceGadgets L aenv dim D Bmax
+    Rmax ab mb ma env
     g25SourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA
     hR hM n hadm'
   refine ⟨?_, fun f F' sites r hfit hsites hrec ↦ ?_⟩

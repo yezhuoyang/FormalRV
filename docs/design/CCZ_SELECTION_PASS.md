@@ -382,3 +382,14 @@ lake slot.
   prepare 176, magic unchanged). formalrv-92's staged compile on the title machine gives the same
   runtime (13.618 d) and qubits (15,657,397), with all 62 per-gadget contracts identical. The VM verdict
   waits on the VM fixes in progress.
+
+### 8.12 Status (2026-10-08, Gidney2025 switched)
+
+- Gidney2025 compiles with S-CCX (`progc` unit table: `Gidney2025 = TofPlain`). Only the bodies of
+  `gidneyInterior`, `gidneyLast` and `powerProduct` change, each Toffoli now one plain `|CCZ>` window;
+  the 53 gadget names are unchanged. Every `.spec.qppm` `resource` line shrinks (magicT 7 T to 1 CCZ per
+  Toffoli). The stage is 3221 lines (was 3371).
+- The Lean pins (`ArtifactIsTheCompilation`, `ArtifactMeansSource`, `ArtifactMeetsSpec`, `PrintedSpec`,
+  `EndToEnd`, `GadgetRows`) use `compileKW false .plain`; the RSA-2048 paper-point theorems are rebuilt on it.
+- The paper-root Gidney2025 `.qec` and `.sysprog` stages are stale against this `.qppm`; formalrv-70
+  regenerates them (with the cold point) after the compiler speed-ups land.
