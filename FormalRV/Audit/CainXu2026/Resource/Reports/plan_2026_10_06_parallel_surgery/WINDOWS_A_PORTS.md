@@ -168,28 +168,31 @@ Assignment (parked), which turns most of these sets into whole orbits for A.
 
 ## 7. Capacity on the paper machine (2026-10-09)
 
-The toy's refusals under background maintenance (`--maintenance none` was needed to validate it) come from how
-the listings declare services, and the same holds for CainXu. Toy evidence is COMPUTED with the staged compiler at
-f3bbfba3 and the resource VM at 9dabe3ba, on copies of the toy machine with a smaller classical bandwidth.
+The toy needed `--maintenance none` to pass the VM. The reason is how the listings declare services, and the same
+holds for CainXu. Toy evidence is COMPUTED with the staged compiler at f3bbfba3 and the resource VM at 9dabe3ba, on
+copies of the toy machine with a smaller classical bandwidth.
 
-1. **Gadget contracts at the machine's whole bandwidth cannot be admitted beside background maintenance.**
+1. **Gadget contracts at the machine's whole bandwidth pass only in the VM's measurement mode.**
    `System/Full/CainXu2026.sysspec` declares each of its 68 gadget contracts at the full classical, ancilla and
-   routing bandwidth (10^6 per us). The VM charges a caller its callee's contract, and it adds the data blocks'
-   maintenance for the whole run (40 LP24 blocks at 3,822 bits/us each, 152,880). So a replay of the M6 to M8
-   listings would end `CAPACITY_NOT_ADMITTED` after hours. On the toy (contract `toyAdd` at the machine's 200
-   bits/us, 48 reserved for 4 data blocks): `classical_data_bandwidth: reservation 248 exceeds limit 200`. The
-   staged compiler accepts such listings; it does not hold an authored contract to the capacity left beside the
-   maintenance reserve (OURS, staged-compiler lane). The frame helpers over a band of symbolic width
-   (`logicalFrame*_c`) are declared at the whole capacity as well. Inside a gadget whose CCZ ports are live during
-   the frame, that is over capacity even when the helper is declared at capacity minus the reserve (toy: 188 > 152).
-   How Gidney2025's listing (contracts at its whole 922,272 bits/us) was validated by VM a10cb1c0 is not explained
-   here; that VM already charged contracts.
-2. **`derive-contracts` admits them.** With it there is no authored spec: each contract is derived from the
-   schedule and a symbolic width is bounded at the point. It needs the machine in canonical form with
-   `decoder_window_rounds` (10, as in Gidney2025's machines; OURS). Toy, background maintenance, VM-VALIDATED:
-   serial 1.468 ms at every classical bandwidth tried from 200 bits/us up, windows 0.572 ms (2.6 times faster)
-   from 12,000 bits/us up. The LP24 component on the CainXu machine is VM-VALIDATED too. M8 is recompiled this way (the attempt under the old
-   configuration was stopped).
+   routing bandwidth (10^6 per us). By default the VM charges a caller its callee's contract, and it adds the data
+   blocks' maintenance for the whole run (40 LP24 blocks at 3,822 bits/us each, 152,880). So in that mode a replay
+   of the M6 to M8 listings would end `CAPACITY_NOT_ADMITTED` after hours. On the toy (contract `toyAdd` at the
+   machine's 200 bits/us, 48 reserved for 4 data blocks): `classical_data_bandwidth: reservation 248 exceeds limit
+   200`. With `FORMALRV_VM_ACTUAL_SERVICES=1` the VM charges callers their measured use, and each gadget's measured
+   profile is still held to its contract. Gidney2025's replays run in that mode (formalrv-e1, 2026-10-09: four
+   listings RESOURCE_VALIDATED on 9dabe3ba), and so do the toy's: serial 2.804 ms and windows 2.550 ms,
+   VM-VALIDATED with background maintenance. The staged compiler has two gaps here (OURS, staged-compiler lane).
+   It does not hold an authored contract to the capacity left beside the maintenance reserve. It also declares the
+   frame helpers over a band of symbolic width (`logicalFrame*_c`) at the whole capacity. Both pass in measurement
+   mode and are refused when contracts are charged.
+2. **`derive-contracts` passes when contracts are charged.** With it there is no authored spec: each contract is
+   derived from the schedule, and a symbolic width is bounded at the point. It needs the machine in canonical form
+   with `decoder_window_rounds` (10, as in Gidney2025's machines; OURS). Toy, background maintenance, default VM
+   mode, VM-VALIDATED: serial 1.468 ms at every classical bandwidth tried from 200 bits/us up, windows 0.572 ms from
+   12,000 bits/us up. Its schedules are also tighter than the authored configuration's (toy serial 1.468 ms against
+   2.804 ms), so figures under the two configurations are not comparable. The LP24 component on the CainXu machine
+   is VM-VALIDATED this way too. M8 is recompiled this way; the attempt under the old configuration was stopped
+   after 56 minutes.
 3. **The maintenance charge of an LP24 block is 3,822 bits/us and 3,822 qubits/us.** Both the scheduler and the
    VM charge an instruction `ceil(1000 x bits / duration)`, and the round helper measures each of its 3,822 checks
    with its own instruction: `ceil(1000 x 1 / 400,000)` = 1 bit/us each, all at once (likewise one ancilla request
@@ -213,8 +216,9 @@ f3bbfba3 and the resource VM at 9dabe3ba, on copies of the toy machine with a sm
 1. Owner decisions: (a) the maintenance charge of section 7.3 (one instruction per check, each rounded up to 1
    bit/us, in the compiler and the VM; one instruction per layer would be charged about 400 times less); (b)
    windows sized to the machine, or the machine of section 7.5 as a labelled sensitivity point.
-2. The staged compiler: an authored contract above the capacity left beside the maintenance reserve, and a frame
-   helper declared at the whole capacity (section 7.1), are accepted without a refusal.
+2. The staged compiler accepts, without a refusal, an authored contract above the capacity left beside the
+   maintenance reserve and a frame helper declared at the whole capacity (section 7.1). Such listings pass only in
+   the VM's measurement mode.
 3. The `requires` conjuncts of M9 that `check_qec_requires` cannot decide (section 4). About 300 of them read
    `dim`, the qubit dimension of the `.prog` specs, which no input binds.
 4. Bridge rows as shift families (text size).
