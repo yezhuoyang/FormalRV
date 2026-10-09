@@ -473,3 +473,15 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
 - **Reproduction note.** A VM built from `e19f4c95`, before the skip-arm fix, refuses this listing at
   1,563,631 peak qubits. Check the VM build's `resource_vm.ml` against the installed source before quoting a
   verdict.
+
+**The gap study (2026-10-09, formalrv-e1): [GAP_ATTRIBUTION.md](GAP_ATTRIBUTION.md).** Every headline figure
+of the paper is split into terms against the current point. Two findings are new:
+- **Our cold storage under-counts its outer checks (A, ours).** The yoked code measures each of its 62 outer
+  checks with one ancilla qubit. Yoked surface codes measure them through an extra row and column of
+  workspace patches, which the paper's 430 qubits per logical includes. At our accounting that is about
+  7,953 qubits per instance, about 55,700 for the seven, not charged by the current point. The runtime does
+  not depend on it.
+- **Three of the paper's figures do not follow from its formulas.** Its time model, `tbl:subroutine-tallies` at
+  2/2/1 ms, gives 10.59 h per shot, not the stated 12.07 h (l.1215). Its peak, m + 3f + 2ℓ + len m, is 1,432,
+  not 1,409 (l.1167). Its hot count, 3f + 2ℓ + len m, is 152, not 131 (l.1169); at 152 the board is 926,256
+  qubits, still under a million.

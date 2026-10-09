@@ -2,6 +2,8 @@
 
 [Paper audit](../README.md) · [Semantic proof](../Semantic/README.md) · [Machine derivation](Inputs/Paper/README.md)
 
+**Every gap against the paper, attributed:** [Reports/GAP_ATTRIBUTION.md](Reports/GAP_ATTRIBUTION.md) (runtime by loop, operation and AND; qubits by region; logical qubits by register).
+
 **Latest whole-program result: 2026-10-09, one record-parity grid per phaseup, on the installed VM.** The VM accepts the cold-storage schedule, compiled through the verified chain, on the paper machine with its qubit capacity raised to 1,500,000. Its resource upper bounds are **28.42 days and 1,116,399 peak qubits** ([point](Inputs/Counterfactual_q1500k_parity/README.md)). Two schedule fixes made it, each with the same peak and services. Telescoped power-product levels (`b95781ca`) took the S-CCX program from 57.17 to 39.64 days ([point](Inputs/Counterfactual_q1500k_sccx/README.md#history-of-this-point)). One grid per phaseup, instead of one pass per output bit, took it to 28.42 days. No other machine service limit is raised. The first verdict on this listing (2026-10-08) reported 1,602,223 peak qubits: the VM over-reserved guarded blocks, fixed in `9dabe3ba` (see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)).
 
 ## Read the result with its machine

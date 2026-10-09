@@ -2,6 +2,9 @@
 
 [Back to resource index](../README.md) · [Faithfulness ledger](FAITHFULNESS_LEDGER.md)
 
+This file is the history of runs and their attributions. The current point's gaps against the paper,
+runtime included, are attributed in [GAP_ATTRIBUTION.md](GAP_ATTRIBUTION.md).
+
 The paper's runtime is about 12 hours per shot (l.1151). This report will attribute the VM's
 runtime to its causes, as `GidneyEkera2021/Resource/Reports/RUNTIME_GAP_ATTRIBUTION_2026_09_29.md`
 does for GE2021. The VM has not yet produced a figure for the RSA-2048 listing. The list below
