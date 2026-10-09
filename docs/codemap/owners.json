@@ -1,10 +1,10 @@
 [
  {
-  "session": "formalrv-0e",
-  "lane": "Gidney2025 lane install",
+  "session": "formalrv-cd (Gidney2025 audit; resumed 2026-10-08 from formalrv-70/0e, per docs/maintenance/HANDOFF_GIDNEY2025_VM_COMPILE_2026-10-08.md)",
+  "lane": "Gidney2025 audit: S-CCX regeneration (.qec, .sysprog, VM point), Toffoli-count and peak-qubit attribution, README refresh",
   "rule": "in flight (cold-storage results, reports): do not move, rename or delete",
   "paths": "FormalRV/Audit/Gidney2025/**, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL}.md, Library/2312.04522/**",
-  "since": "2026-10-02"
+  "since": "2026-10-08"
  },
  {
   "session": "formalrv-0e",
