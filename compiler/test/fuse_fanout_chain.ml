@@ -2,7 +2,8 @@
    docs/design/QPPM_TO_QEC_PASSES.md §8.5).
 
    A table-masked row `for j < 3: if (T[0] >> j) % 2 = 1: <ppmc's CX(q[0], q[1 + j])>`:
-   - without a layout the chain fuses it into one family merge and prints R1's bytes;
+   - without a layout the chain fuses it into one family merge and prints R1's bytes inside
+     the guard `some trip selected` (the empty arm prints `skip`);
    - under a two-family layout it fuses when the targets' family has the ancilla code, and the
      family factor names that one family;
    - it declines, and prints the bytes it prints with the pass off, when the targets' family has
@@ -96,7 +97,20 @@ let () =
   check "one family: the mask is the table bit" (has on
     " * PROD j from 0 to 3 if T[0]/2^j%2 . X[LogicData[j + 1][0]]");
   let r1, _ = printed "R1" (compile ~chain:false ~fan:true row) in
-  check "one family: the chain prints R1's bytes" (String.equal on r1);
+  (* Guarded fan-out (owner decision 2026-10-07): the chain prints R1's bytes inside the guard
+     `for 0 <= rv_g0 < 1 - (1 - T[0]%8):` (some trip selected), then the empty arm. *)
+  let guard = "  for 0 <= rv_g0 < 1 - (1 - T[0]%8):" and other = "  for 0 <= rv_e0 < 1 - (1 - (1 - T[0]%8)):" in
+  let unguard text =
+    let rec go acc inside = function
+      | [] -> List.rev acc
+      | l :: rest when l = guard -> go acc true rest
+      | l :: _ :: rest when l = other -> go acc false rest
+      | l :: rest when inside && String.length l >= 4 && String.sub l 0 4 = "    " ->
+          go (String.sub l 2 (String.length l - 2) :: acc) true rest
+      | l :: rest -> go (l :: acc) false rest in
+    String.concat "\n" (go [] false (String.split_on_char '\n' text)) in
+  check "one family: the chain is guarded" (has on guard && has on other);
+  check "one family: inside its guard the chain prints R1's bytes" (String.equal (unguard on) r1);
   check "one family: the output differs from the unfused one" (not (String.equal on off));
 
   (* 2. two families: the control in one, the targets in the other, whose code is the ancilla's *)
