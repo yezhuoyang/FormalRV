@@ -2167,6 +2167,9 @@ let find_window (e : env) (w : string) : window =
   | Some x -> x
   | None -> refuse "%s: no open surgery window `%s`" e.unit_name w
 
+(* per part name: the code's checks with the part's deforms (open_window) *)
+let deformed_checks : (string, Code.oper list) Hashtbl.t = Hashtbl.create 8
+
 let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast.ltarget list)
     ~(blocks : (string * idx) list) ~(sanc : Qec_ast.band) ~(sout : Qec_ast.band) : prog =
   if Hashtbl.mem windows (e.unit_name, wname) then refuse "%s: surgery window `%s` opened twice" e.unit_name wname;
@@ -2214,11 +2217,20 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
       let pattern = List.mapi (fun i _ ->
           (i, List.map local (List.sort_uniq compare (Option.value ~default:[] (Hashtbl.find_opt bridged (sl, i)))))) news in
       let anc k = n + k and bsite j = n + part.Qec_ast.pancilla + j in
-      let deform i = List.find_map (function Qec_ast.PrDeform (j, k) when j = i -> Some k | _ -> None) part.Qec_ast.prows in
       let sorted sites = List.sort (fun (a, _) (b, _) -> compare a b) sites in
-      let base = List.mapi (fun i (h : Code.oper) -> match deform i with
-          | Some k -> { h with Code.sites = sorted (h.Code.sites @ [ (anc k, Code.PZ) ]) }
-          | None -> h) code.Code.stabs in
+      (* the code's checks with the part's deforms, once per part (every slot of a part shares them: a window of
+         1,456 port slots searched the part's rows once per check and slot, for hours) *)
+      let base = match Hashtbl.find_opt deformed_checks part.Qec_ast.pname with
+        | Some b -> b
+        | None ->
+            let deforms = Hashtbl.create 64 in
+            List.iter (function
+                | Qec_ast.PrDeform (j, k) -> if not (Hashtbl.mem deforms j) then Hashtbl.replace deforms j k
+                | _ -> ()) part.Qec_ast.prows;
+            let b = List.mapi (fun i (h : Code.oper) -> match Hashtbl.find_opt deforms i with
+                | Some k -> { h with Code.sites = sorted (h.Code.sites @ [ (anc k, Code.PZ) ]) }
+                | None -> h) code.Code.stabs in
+            Hashtbl.replace deformed_checks part.Qec_ast.pname b; b in
       let news = List.map2 (fun (neg, site, ancs) (_, js) ->
           { Code.negative = neg
           ; sites = sorted ((match site with Some (l, q) -> [ (q, Surgery_algebra.code_pauli l) ] | None -> [])
@@ -2384,6 +2396,9 @@ let parity_of_bits (e : env) ~(at : idx -> idx -> band) (bits : int list) (dst :
 (* The rows a product's outcome reads, multiplied: the declared product on the bound blocks, sign
    included, with no ancilla or bridge support.  Re-derived from the rows this lowering emits and the
    statement's targets (the certificate checks the part's algebra; this checks the lowering's indices). *)
+(* a window slot's rows as an array, for the products' reads (check_window_product) *)
+let slot_rows : (string * string * int, Code.oper array) Hashtbl.t = Hashtbl.create 64
+
 let check_window_product (e : env) (wname : string) (w : window) (j : int) (target : Qec_ast.ltarget) (bits : int list) =
   (* Pauli strings kept sparse (qubit key -> (x, z), phase i^e), multiplied site by site as
      Surgery_algebra.add_letter does: the cost is the rows read, not the window's qubits *)
@@ -2409,7 +2424,10 @@ let check_window_product (e : env) (wname : string) (w : window) (j : int) (targ
         refuse "%s: window `%s`: product %d reads row %d of a round of %d rows (a lowering index error)" e.unit_name wname j k w.w_rows;
       let sl = slot_of_row k in
       let x = w.w_slots.(sl) in
-      let h = List.nth x.ws_rows (k - x.ws_roff) in
+      let rows = match Hashtbl.find_opt slot_rows (e.unit_name, wname, sl) with
+        | Some a -> a
+        | None -> let a = Array.of_list x.ws_rows in Hashtbl.replace slot_rows (e.unit_name, wname, sl) a; a in
+      let h = rows.(k - x.ws_roff) in
       let key i =
         if i < x.ws_n then Printf.sprintf "d%d:%d" sl i
         else if i < x.ws_n + x.ws_part.Qec_ast.pancilla then Printf.sprintf "a%d" (x.ws_aoff + i - x.ws_n)
@@ -2754,7 +2772,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   (* a multi-code file: its codes name its helpers (P2-sys) *)
   file_codes := (if families = None then [] else f.Qec_ast.codes);
   Hashtbl.reset uniform_syndrome; merge_certs := []; unverified := []; port_groups := []; Hashtbl.reset dispatch_units;
-  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_units; Hashtbl.reset window_calls;
+  file_surgery := f.Qec_ast.fsurgery; Hashtbl.reset windows; window_certs := []; Hashtbl.reset window_units; Hashtbl.reset window_calls; Hashtbl.reset deformed_checks; Hashtbl.reset slot_rows;
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter (fun (g : Qec_ast.gadget) ->
