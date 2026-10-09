@@ -27,6 +27,12 @@ open HoareLookupWriters (clearBand)
 open HoareConstAddCoherent (writeBits_ite1 writeBits_ite3)
 open ReadoutGraphSupport (Meets)
 
+/-- Settle an `if` chain one test at a time, each test by `omega`. `simp (disch := omega)` built
+proofs here that the kernel checked in over 3 GB a lemma, past the build's `-M 8000` (2026-10-09). -/
+local macro "ite_omega" : tactic =>
+  `(tactic| (repeat (first | rw [if_pos (by omega)] | rw [if_neg (by omega)])
+             try (first | rfl | (exfalso; omega))))
+
 /-! ### The half's geometry -/
 
 /-- HalfB's saved band start. -/
@@ -183,58 +189,58 @@ include h
 theorem hLabB_slot (k : Nat) (hk : k < v "W3b") :
     hLabB v ms z x r a (slotB v k) = ms.testBit (v "W3b" - 1 - k) := by
   rw [hLabB_ite]; unfold slotB
-  simp (disch := omega) only [if_pos, if_true]
+  ite_omega
   congr 1; omega
 
 theorem hLabB_flag : hLabB v ms z x r a (flag v) = false := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
 
 theorem hLabB_rail2 (i : Nat) (hi : i < v "ell" + 1) :
     hLabB v ms z x r a (v "helpBase" + 2 + 3 * i) = false := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
 
 theorem hLabB_rail1 (i : Nat) (hi : i < v "ell" + 1) :
     hLabB v ms z x r a (v "helpBase" + 1 + 3 * i) = a.testBit i := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
   congr 1; omega
 
 theorem hLabB_rail0 (i : Nat) (hi : i < v "ell" + 1) :
     hLabB v ms z x r a (v "helpBase" + 3 * i) = false := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
 
 theorem hLabB_pp (t : Nat) (ht : t < 2 ^ (2 * v "w3")) :
     hLabB v ms z x r a (v "ppBase" + t) = false := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
 
 theorem hLabB_addr (t : Nat) (ht : t < 2 * v "w3") :
     hLabB v ms z x r a (v "addrBase" + t) = false := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
 
 theorem hLabB_res (i : Nat) (hi : i < v "W3b" * v "w3") :
     hLabB v ms z x r a (v "resBase" + 1 + 3 * i) = r.testBit i := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
   congr 1; omega
 
 theorem hLabB_dlog (i : Nat) (hi : i < v "w3") :
     hLabB v ms z x r a (dlogLo v + 3 * i) = x.testBit i := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
   congr 1; omega
 
 theorem hLabB_band (q : Nat) (hq : v "cb" ≤ q ∧ q < hEnd v) : hLabB v ms z x r a q = false := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
 
 theorem hLabB_out (q : Nat) (hq : v "dim" ≤ q) : hLabB v ms z x r a q = false := by
   have hh := h.all
-  rw [hLabB_ite]; simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  rw [hLabB_ite]; ite_omega
 
 theorem hLabB_acc (a' q : Nat)
     (hq : ¬ (v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
@@ -279,12 +285,12 @@ theorem hInLabB_eq (v : String → Nat) (h : HLayB v) (ms z x r a : Nat) :
   · rw [if_pos c1, if_pos c1]
   rw [if_neg c1, if_neg c1]
   by_cases c2 : v "cb" ≤ q ∧ q < hEnd v
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  · ite_omega
   by_cases c3 : v "dim" ≤ q
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+  · ite_omega
   by_cases c4 : q < v "cb"
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, Nat.sub_zero]
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, Nat.sub_zero]
+  · split_ifs <;> first | rfl | (exfalso; omega) | simp only [Nat.sub_zero]
+  · (ite_omega <;> try simp only [Nat.sub_zero])
     rw [Nat.testBit_shiftRight]
     congr 1; omega
 
@@ -385,7 +391,7 @@ theorem outLabelB_trip_low (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k 
   simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase, trB_helpBase,
     trB_dim, trB_j, trB_k, trB_cb, trB_rOff, trB_bw, trB_flag]
   unfold slotB0 at hh
-  simp (disch := omega) only [if_pos, if_neg, if_true, if_false, Nat.sub_zero]
+  (ite_omega <;> try simp only [Nat.sub_zero])
 
 /-- ★ The trip row's exit label on the half's label is the half's label at the row's output. -/
 theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b")
@@ -403,7 +409,7 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
     simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase,
       trB_helpBase, trB_dim, trB_j, trB_k, hsl, trB_cb, trB_bw, trB_flag]
     unfold slotB slotB0 at *
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+    ite_omega
   have hqd : q < v "dim" := by omega
   rw [outLabel_ite]
   simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase, trB_helpBase,
@@ -417,7 +423,7 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
   · obtain ⟨i, hi, rfl⟩ : ∃ i < v "ell" + 1, q = v "helpBase" + 1 + 3 * i :=
       ⟨(q - (v "helpBase" + 1)) / 3, by omega, by omega⟩
     rw [hLabB_rail1 v h ms z x r o i hi]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+    ite_omega
     congr 1; omega
   have hacc : hLabB v ms z x r o q = hLabB v ms z x r a q := hLabB_acc v h ms z x r o a q c4
   rw [hacc]
@@ -430,7 +436,7 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
     rw [show v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1 + 3 * i =
         v "resBase" + 1 + 3 * ((v "W3b" - 1 - k) * v "w3" + i) by ring,
       hLabB_res v h _ _ _ _ _ _ (by omega)]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+    ite_omega
     rw [show (v "resBase" + 1 + 3 * ((v "W3b" - 1 - k) * v "w3" + i) -
         (v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1)) / 3 = i by omega]
     unfold winR
@@ -441,23 +447,22 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
       ⟨(q - dlogLo v) / 3, by omega, by omega⟩
     rw [hLabB_dlog v h _ _ _ _ _ _ hi]
     have e : v "dlogBase" + 3 * ((v "W3a" - 1 - v "u2") * v "w3") + 1 = dlogLo v := rfl
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, e]
+    (ite_omega <;> try simp only [e])
     congr 1; omega
   by_cases cB : v "cb" + k * bandWidth v ≤ q ∧ q < v "cb" + k * bandWidth v + bandWidth v
   · rw [hLabB_band v h _ _ _ _ _ q (by omega)]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false]
+    ite_omega
   have e1 := ZB_testBit v h k hk ms z x r a q hqd
   by_cases cT : q < v "top"
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, Nat.sub_zero]
+  · (ite_omega <;> try simp only [Nat.sub_zero])
     rw [e1]
     split_ifs <;> first
       | rfl
-      | (rw [hLabB_ite]; unfold slotB0 at *; simp (disch := omega) only [if_pos, if_neg,
-          if_true, if_false])
+      | (rw [hLabB_ite]; unfold slotB0 at *; ite_omega)
   by_cases cL : q < v "cb" + k * bandWidth v
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, Nat.sub_zero]
+  · (ite_omega <;> try simp only [Nat.sub_zero])
     exact e1
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, Nat.sub_zero]
+  · (ite_omega <;> try simp only [Nat.sub_zero])
     rw [Nat.testBit_shiftRight,
       show v "cb" + k * bandWidth v + bandWidth v + (q - (v "cb" + k * bandWidth v +
         bandWidth v)) = q by omega, e1]
