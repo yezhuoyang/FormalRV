@@ -51,8 +51,10 @@ let windows ?(complete = false) (o : orbits) ~c ~a ~lo ~hi : window list =
     trips on orbit labels [r1, r2] (labels below nfree * ell; the fixed labels come after them in the block and stay
     serial), and the labels that complete the orbits those trips touch. A window measures the orbits whole: each
     completing label with a dummy port, the identity up to a Pauli frame (test/uniform_fixups.ml). The labels of one
-    block are listed (at most k of them); no trip outside a block's window is visited. *)
-type completion = { cblock : int; r1 : int; r2 : int; dummies : int list }
+    block are listed (at most k of them); no trip outside a block's window is visited. The window lists its
+    products in label order over its orbits, so that its system depends on its orbits only; trip r's product is at
+    position pos0 + slope (r - r1) (a block whose positions are not affine in the trip is left serial). *)
+type completion = { cblock : int; r1 : int; r2 : int; dummies : int list; pos0 : int; slope : int }
 
 let completions (o : orbits) ~c ~a ~lo ~hi : completion list =
   if hi <= lo || a <= 0 || c + a * lo < 0 then []
@@ -73,7 +75,16 @@ let completions (o : orbits) ~c ~a ~lo ~hi : completion list =
             let orbs = List.sort_uniq compare (Hashtbl.fold (fun l () acc -> (l mod o.nfree) :: acc) real []) in
             let dummies = List.concat_map (fun ob ->
                 List.filter (fun l -> not (Hashtbl.mem real l)) (List.init o.ell (fun sh -> ob + o.nfree * sh))) orbs in
-            { cblock = b; r1 = rlo; r2 = rhi; dummies = List.sort compare dummies } :: acc in
+            let order = List.sort compare (Hashtbl.fold (fun l () acc -> l :: acc) real [] @ dummies) in
+            let pos = Hashtbl.create 64 in
+            List.iteri (fun i l -> Hashtbl.replace pos l i) order;
+            let at r = Hashtbl.find pos (c + a * r - base) in
+            let pos0 = at rlo in
+            let slope = if rhi > rlo then at (rlo + 1) - pos0 else 1 in
+            let affine = ref true in
+            for r = rlo to rhi do if at r <> pos0 + slope * (r - rlo) then affine := false done;
+            if !affine then { cblock = b; r1 = rlo; r2 = rhi; dummies = List.sort compare dummies; pos0; slope } :: acc
+            else acc in
         go (b + 1) acc in
     go (max 0 (fdiv first o.k)) []
 

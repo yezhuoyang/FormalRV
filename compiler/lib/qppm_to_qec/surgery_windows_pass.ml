@@ -40,6 +40,8 @@ open Qec_ast
 let enabled () = !(Optional_passes.surgery_windows.cell)
 
 let cap () = match Option.bind (Sys.getenv_opt "FORMALRV_WINDOW_CAP") int_of_string_opt with Some n -> n | None -> 2048
+(* `window-completion`: the fewest real products a completed window takes (FORMALRV_COMPLETION_MIN, default 4) *)
+let completion_min () = match Option.bind (Sys.getenv_opt "FORMALRV_COMPLETION_MIN") int_of_string_opt with Some n -> n | None -> 4
 
 let fold_ e = try fold e with Refused _ -> e
 let lit e = match fold_ e with Lit n -> Some n | _ -> None
@@ -409,11 +411,11 @@ let outcome (m : merged_blk) = { lo = fold_ (Sub (m.mout.hi, Lit 2)); hi = m.mou
    trips [lo, hi), or lie outside the merge's record space; otherwise the merge stays serial. *)
 (* a window of a moved merge: its block, its trips [wr1, wr2] in trip order, and the labels that complete its orbits
    (`window-completion`; none for a whole-orbit window) *)
-type win = { wblk : int; wr1 : int; wr2 : int; dummies : int list }
+type win = { wblk : int; wr1 : int; wr2 : int; dummies : int list; pos0 : int; slope : int }
 
 type moved = { pitch : int; ml : int; mh : int; out : int; lo : int; hi : int; a : int; b : int
              ; ws : win list; depth : int
-             ; mutable c0 : (win * idx) list }
+             ; mutable c0 : (win * (idx * int)) list }   (* trip r's record bit: base + slope (r - r1) *)
 
 (* the trips of a window *)
 let range (_ : env) (_ : moved) (w : win) = (w.wr1, w.wr2)
@@ -421,7 +423,7 @@ let range (_ : env) (_ : moved) (w : win) = (w.wr1, w.wr2)
 (* a whole-orbit window as a [win]: labels l0, l0 + a, .. of block B are the wires k B + l *)
 let win_of env ~a ~b (w : Surgery_windows.window) =
   let r1 = (env.code.k * w.block + w.first_orbit - b) / a in
-  { wblk = w.block; wr1 = r1; wr2 = r1 + Surgery_windows.products env.orbits w - 1; dummies = [] }
+  { wblk = w.block; wr1 = r1; wr2 = r1 + Surgery_windows.products env.orbits w - 1; dummies = []; pos0 = 0; slope = 1 }
 
 (* what a windowed group measures: the data factor, the port factor (two-body) *)
 type product = { dfac : lfactor; pfac : lfactor option }
@@ -456,8 +458,11 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                       let ws =
                         if !(Optional_passes.window_completion.cell) && pr.pfac <> None then
                           List.filter_map (fun (cw : Surgery_windows.completion) ->
-                              let w = { wblk = cw.cblock; wr1 = cw.r1; wr2 = cw.r2; dummies = cw.dummies } in
-                              if w.wr2 - w.wr1 + 1 + List.length w.dummies <= env.cap then Some w else None)
+                              let w = { wblk = cw.cblock; wr1 = cw.r1; wr2 = cw.r2; dummies = cw.dummies; pos0 = cw.pos0; slope = cw.slope } in
+                              (* a completed window with fewer real products than the minimum is slower than the
+                                 serial merges (its dummy readouts and its hub cost one window each) *)
+                              let real = w.wr2 - w.wr1 + 1 in
+                              if real + List.length w.dummies <= env.cap && (w.dummies = [] || real >= completion_min ()) then Some w else None)
                             (Surgery_windows.completions o ~c:b ~a ~lo ~hi)
                         else
                           List.filter_map (fun w -> if Surgery_windows.products o w <= env.cap then Some (win_of env ~a ~b w) else None)
@@ -564,8 +569,9 @@ let cut_reader env u lo hi items (moved : moved list) : prog =
           let items = List.fold_left (fun items mv ->
               match List.find_opt (fun w -> let r1, r2 = range env mv w in r1 <= l && h - 1 <= r2) mv.ws with
               | Some w ->
-                  let r1, _ = range env mv w and c0 = List.assq w mv.c0 in
-                  let bit = { lo = fold_ (Add (c0, Sub (Var u, Lit r1))); hi = fold_ (Add (c0, Sub (Add (Var u, Lit 1), Lit r1))) } in
+                  let r1, _ = range env mv w and c0, slope = List.assq w mv.c0 in
+                  let at = fold_ (Add (c0, Mul (Lit slope, Sub (Var u, Lit r1)))) in
+                  let bit = { lo = at; hi = fold_ (Add (at, Lit 1)) } in
                   List.map (rewrite_reads (tbl mv) bit mv.depth) items
               | None -> items) items rs in
           loop u l h items :: segs rest
@@ -612,9 +618,11 @@ let hoist_ports (cur : cursor) v lo hi (pl : plan) =
   end
 
 (* the windows of one product group, with serial loops before, between and after; bands from the tail. A completed
-   window (`window-completion`) measures its dummy products first: data label d with a dummy port in |+> (|0> for an
-   X port), read out after the window in the other basis, and the data's Pauli frame on that readout (the product
-   then the readout is the identity up to that frame: test/uniform_fixups.ml). *)
+   window (`window-completion`) lists every product in label order over its orbits (so that its system depends on
+   the orbits only, and is generated once for all windows over them); a completing label d gets a dummy product with
+   a fresh port in |+> (|0> for an X port), read out after the window in the other basis by one surgery of its block,
+   and the data's Pauli frame on that readout (the product then the readout is the identity up to that frame:
+   test/uniform_fixups.ml). Trip r's record is bit pos0 + slope (r - r1) of the window's. *)
 let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk), rounds, (mv : moved)) : prog =
   let k = env.code.k in
   let nrounds = Option.get (lit rounds) in
@@ -622,8 +630,9 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
       let r1, r2 = range env mv w in
       let n = r2 - r1 + 1 and nd = List.length w.dummies in
       let labels = List.init n (fun i -> mv.b + mv.a * (r1 + i) - k * w.wblk) in
+      let order = if nd = 0 then labels else List.sort compare (labels @ w.dummies) in
       let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (lit p.logical))) pr.pfac in
-      let sh = shape_of env pr.dfac.lkind (w.dummies @ labels) port in
+      let sh = shape_of env pr.dfac.lkind order port in
       env.count <- env.count + 1;
       if not (List.mem sh.sys env.used) then env.used <- env.used @ [ sh.sys ];
       let wname = Printf.sprintf "%s_%d" sh.sys env.count in
@@ -634,20 +643,34 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
       let syn = take cur `S (nrounds * sh.rows) in
       let sout = take cur `R (nd + n) in
       let rd = take cur `R sh.anc in
-      mv.c0 <- (w, fold_ (Add (sout.lo, Lit nd))) :: mv.c0;
+      mv.c0 <- (w, (fold_ (Add (sout.lo, Lit w.pos0)), w.slope)) :: mv.c0;
       (* the label a v + b - k B, nonnegative over the window's trips: a monus when b < k B *)
       let d = mv.b - k * w.wblk in
       let label = if d >= 0 then fold_ (Add (Mul (Lit mv.a, Var v), Lit d)) else fold_ (Sub (Mul (Lit mv.a, Var v), Lit (- d))) in
       let dfac = { pr.dfac with patch = Lit w.wblk; logical = label; bound_depth = 0; lsel = None } in
       let target = dfac :: (match pr.pfac with Some p -> [ { p with bound_depth = 0; lsel = None } ] | None -> []) in
-      let fam = Some (v, Lit r1, Lit (r2 + 1), target) in
-      let bfam = Option.map (fun (p : lfactor) -> (v, Lit r1, Lit (r2 + 1), p.lfam, p.patch)) pr.pfac in
       let pletter = match pr.pfac with Some p -> p.lkind | None -> Qppm_ast.Z in
       let dport j = { lfam = "LogicalAncilla"; patch = (match dports with Some b -> fold_ (Add (b.lo, Lit j)) | None -> Lit 0)
                     ; logical = Lit 0; lkind = pletter; bound_depth = 0; lsel = None } in
       let ddata l = { pr.dfac with patch = Lit w.wblk; logical = Lit l; bound_depth = 0; lsel = None } in
-      let dproducts = List.mapi (fun j l -> [ ddata l; dport j ]) w.dummies in
-      let dblocks = List.mapi (fun j _ -> ("LogicalAncilla", (dport j).patch)) w.dummies in
+      (* the products and bound blocks: a family over the trips, or (completed) every product listed in label order *)
+      let products, blocks, fam, bfam =
+        if nd = 0 then
+          ([], [ (env.data, Lit w.wblk) ], Some (v, Lit r1, Lit (r2 + 1), target),
+           Option.map (fun (p : lfactor) -> (v, Lit r1, Lit (r2 + 1), p.lfam, p.patch)) pr.pfac)
+        else begin
+          let trip_of = Hashtbl.create 64 and dummy_of = Hashtbl.create 64 in
+          List.iteri (fun i l -> Hashtbl.replace trip_of l (r1 + i)) labels;
+          List.iteri (fun j l -> Hashtbl.replace dummy_of l j) w.dummies;
+          let real_port r = match pr.pfac with
+            | Some p -> { p with patch = fold_ (subst_idx [ (v, Lit r) ] p.patch); bound_depth = 0; lsel = None }
+            | None -> failwith "surgery-windows: a completed window needs two-body products" in
+          let items = List.map (fun l -> match Hashtbl.find_opt trip_of l with
+              | Some r -> (ddata l, real_port r)
+              | None -> (ddata l, dport (Hashtbl.find dummy_of l))) order in
+          (List.map (fun (x, y) -> [ x; y ]) items,
+           (env.data, Lit w.wblk) :: List.map (fun (_, (y : lfactor)) -> ("LogicalAncilla", y.patch)) items, None, None)
+        end in
       (* a dummy port is prepared in the eigenbasis of the other letter and read out in it *)
       let other = if pletter = Qppm_ast.X then Qppm_ast.Z else Qppm_ast.X in
       let prep, readout = match dports with
@@ -677,13 +700,13 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
           (if nd = 0 then "" else Printf.sprintf ", completed by %d dummy products" nd) :: env.log;
       (acc @ [ loop v curtrip r1 g.items;
                seq (prep @ [ Stmt (Alloc (APhys, sanc));
-                     Stmt (Surgery { sys = sh.sys; wname; products = dproducts; blocks = (env.data, Lit w.wblk) :: dblocks;
-                                     pfam = fam; bfam; sanc; sout; scommuting = true; sdistinct = true });
+                     Stmt (Surgery { sys = sh.sys; wname; products; blocks; pfam = fam; bfam; sanc; sout
+                                   ; scommuting = true; sdistinct = true });
                      Stmt (Alloc (APhys, chk));
                      Stmt (ExtractSurgery (wname, rounds, chk, syn));
                      Stmt (Decode (rounds, Some (CSyn, syn)));
                      Stmt (Decode (rounds, Some (CRec, sout)));
-                     Stmt (SplitSurgery (dproducts, fam, wname, rd)) ] @ readouts) ], r2 + 1)) ([], lo) mv.ws in
+                     Stmt (SplitSurgery (products, fam, wname, rd)) ] @ readouts) ], r2 + 1)) ([], lo) mv.ws in
   seq (pieces @ [ loop v last hi g.items ])
 
 (* The unit: plan every loop with literal bounds, keep the merges whose records every read of the unit allows,
