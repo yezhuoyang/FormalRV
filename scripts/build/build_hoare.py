@@ -21,8 +21,9 @@ from program_sources import is_stage_folder, read_program_bytes
 
 TARGET = "FormalRV.Audit.Semantic.Shared.Composition.Hoare"
 BINDING = re.compile(
-    r"^\s*(?:prog_def|prog_env|spec_def|qparmspec_def|qparmspec_defs|"
-    r"qppm_def|qppm_file_def|qppm_spec_def|qppm_compilation_def|"
+    r"^\s*(?:prog_def|prog_env|spec_def|qparmspec_def|qparmspec_defs|lib_rows_def|"
+    r"qppm_def|qppm_file_def|qppm_spec_def|qppm_compilation_def|qppm_resource_def|"
+    r"qppm_noise_def|qppm_tracenorm_def|qppm_locrow_def|"
     r"qppm_scoped_def|qppm_gadget_contract_def|qppm_program_contract_def|"
     r"qppm_authored_gadget_contract_def|qppm_authored_program_contract_def|"
     r"qppm_authored_contracts_def)\s+",
