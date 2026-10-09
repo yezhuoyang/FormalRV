@@ -119,13 +119,18 @@ let () =
           | Error m -> Printf.printf "FAIL case %d: refused: %s\n%s\n" i m text; exit 1))
     cases;
   (* bridged systems: products across bound blocks; slot s is bound to LogicData[s] *)
+  (* the part bound to each slot (slots may share a part: `slot lo..hi PART`) *)
+  let slot_parts (w : Surgery_generator.system_window) =
+    Array.of_list (List.concat_map (function
+        | Qec_ast.SrSlot (lo, hi, n) -> List.init (hi - lo) (fun _ -> List.find (fun (p : Qec_ast.surgery_part) -> p.pname = n) w.parts)
+        | _ -> []) w.bsystem.srows) in
   let sys_file ?(gadget = false) cn ns (w : Surgery_generator.system_window) (products : (int * Qppm_ast.pkind * int) list list) =
     let decl = String.concat "\n" (List.concat_map (fun p -> Qec_print.surgery_decl_lines (Qec_ast.SPart p)) w.parts
                                    @ Qec_print.surgery_decl_lines (Qec_ast.SSystem w.bsystem)) in
-    let a = List.fold_left (fun acc (p : Qec_ast.surgery_part) -> acc + p.pancilla) w.bsystem.sbridges w.parts in
+    let a = Array.fold_left (fun acc (p : Qec_ast.surgery_part) -> acc + p.pancilla) w.bsystem.sbridges (slot_parts w) in
     let target ops = String.concat " " (List.map (fun (s, l, i) -> Printf.sprintf "%s[LogicData[%d][%d]]" (Qppm_ast.pkind_pretty l) s i) ops) in
     window_text ~gadget code_text cn ns decl w.bsystem.sname (String.concat " & " (List.map target products)) a (List.length products)
-      (List.fold_left (fun acc p -> acc + rows_of_part p) 0 w.parts) in
+      (Array.fold_left (fun acc p -> acc + rows_of_part p) 0 (slot_parts w)) in
   let verdict_of text =
     match admit (Qec_text_input.parse text) with
     | exception Qec_text_input.Error m -> `Unreadable m
@@ -140,25 +145,28 @@ let () =
   (* An oracle that does not share the certificate's argument: the whole merged group on every qubit (data of all
      slots, then each part's ancilla, then the bridges), exactness checked on bits, and the frame checked by
      enumerating every operator in the label span (2^(2k x slots) subsets) that commutes with the products. *)
-  let oracle cn ns (w : Surgery_generator.system_window) (products : (int * Qppm_ast.pkind * int) list list) =
+  let oracle_codes (cs : Code.block array) (w : Surgery_generator.system_window) (products : (int * Qppm_ast.pkind * int) list list) =
     let open Surgery_algebra in
-    let c = code cn in
-    let n = c.n and nslots = ns in
-    let parts = Array.of_list w.parts in
-    let doff s = s * n in
-    let aoff = Array.make (nslots + 1) (nslots * n) in
+    let nslots = Array.length cs in
+    let doffs = Array.make (nslots + 1) 0 in
+    Array.iteri (fun s (c : Code.block) -> doffs.(s + 1) <- doffs.(s) + c.n) cs;
+    let ndata = doffs.(nslots) in
+    let parts = slot_parts w in
+    let doff s = doffs.(s) in
+    let aoff = Array.make (nslots + 1) ndata in
     Array.iteri (fun s (p : Qec_ast.surgery_part) -> aoff.(s + 1) <- aoff.(s) + p.pancilla) parts;
     let boff = aoff.(nslots) in
     let nq = boff + w.bsystem.sbridges in
     let oper_at off (o : Code.oper) = let p = mk nq in
       List.iter (fun (q, l) -> add_letter p (off + q) l) o.sites; if o.negative then p.e <- (p.e + 2) land 3; p in
-    let row_at s (l, i) = oper_at (doff s) (List.nth (match l with Qppm_ast.X -> c.log_x | _ -> c.log_z) i) in
-    let base = List.concat (List.init nslots (fun s -> List.map (oper_at (doff s)) c.stabs)) in
+    let row_at s (l, i) = let c = cs.(s) in oper_at (doff s) (List.nth (match l with Qppm_ast.X -> c.log_x | _ -> c.log_z) i) in
+    let base = List.concat (List.init nslots (fun s -> List.map (oper_at (doff s)) cs.(s).stabs)) in
     let bridge_of = Hashtbl.create 8 in
     List.iter (function Qec_ast.SrBridge (b, l) -> List.iter (fun si -> Hashtbl.add bridge_of si b) l | _ -> ()) w.bsystem.srows;
     let merged = List.concat (List.init nslots (fun s ->
         let p = parts.(s) in
         let deformed = List.filter_map (function Qec_ast.PrDeform (i, k) -> Some (i, k) | _ -> None) p.prows in
+        let c = cs.(s) in
         let kept = List.filteri (fun i _ -> not (List.mem_assoc i deformed)) c.stabs in
         let news = List.filter_map (function Qec_ast.PrNew (neg, site, anc) -> Some (neg, site, anc) | _ -> None) p.prows in
         List.map (oper_at (doff s)) kept
@@ -171,7 +179,7 @@ let () =
             if neg then r.e <- (r.e + 2) land 3; r) news)) in
     List.iteri (fun i r -> List.iteri (fun j r' -> if i < j && not (commute r r') then failwith "oracle: merged rows anticommute") merged) merged;
     let prods = List.map (fun ops -> let p = mk nq in List.iter (fun (s, l, i) -> mul_into p (row_at s (l, i))) ops; p) products in
-    let anc_cols = List.concat_map (fun q -> [ q; nq + q ]) (List.init (nq - nslots * n) (fun i -> nslots * n + i)) in
+    let anc_cols = List.concat_map (fun q -> [ q; nq + q ]) (List.init (nq - ndata) (fun i -> ndata + i)) in
     let data_only = eliminate_on (List.map (row_bits nq) merged) anc_cols in
     let bb = List.map (row_bits nq) base and pb = List.map (row_bits nq) prods in
     let r1 = rank (data_only @ bb) (2 * nq) and r2 = rank (bb @ pb) (2 * nq) and r12 = rank (data_only @ bb @ pb) (2 * nq) in
@@ -197,7 +205,7 @@ let () =
         List.filter_map (function Qec_ast.PrBy (ops, _) -> Some (let p = mk nq in List.iter (fun li -> mul_into p (row_at s li)) ops; fvec p) | _ -> None) parts.(s).prows))
       @ List.filter_map (function Qec_ast.SrBy (ops, _) -> Some (let p = mk nq in List.iter (fun (s, l, i) -> mul_into p (row_at s (l, i))) ops; fvec p) | _ -> None) w.bsystem.srows in
     let rp = rank printed (List.length newchecks) in
-    let labels = List.concat (List.init nslots (fun s -> List.init c.k (fun i -> (s, Qppm_ast.X, i)) @ List.init c.k (fun i -> (s, Qppm_ast.Z, i)))) in
+    let labels = List.concat (List.init nslots (fun s -> let c = cs.(s) in List.init c.k (fun i -> (s, Qppm_ast.X, i)) @ List.init c.k (fun i -> (s, Qppm_ast.Z, i)))) in
     let nlab = List.length labels in
     for mask = 1 to (1 lsl nlab) - 1 do
       let p = mk nq in
@@ -221,7 +229,7 @@ let () =
                   (List.length products) w.bsystem.sbridges (List.length sbys)
                   (String.concat "+" (List.map (fun (p : Qec_ast.surgery_part) -> string_of_int p.pancilla) w.parts))
        | `Refused m | `Unreadable m -> Printf.printf "FAIL bridged %d: %s\n%s\n" i m (sys_file cn ns w products); exit 1);
-      (match oracle cn ns w products with
+      (match oracle_codes (Array.make ns (code cn)) w products with
        | () -> print_string "; oracle agrees"
        | exception Failure m -> Printf.printf "\nFAIL bridged %d: %s\n" i m; exit 1);
       (* planted defects: each must be refused *)
@@ -245,7 +253,7 @@ let () =
           | `Refused _ | `Unreadable _ ->
               Printf.printf "; %s: refused" label;
               (* the oracle must reject it as well, or it checks nothing *)
-              (match oracle cn ns w' products with
+              (match oracle_codes (Array.make ns (code cn)) w' products with
                | () -> Printf.printf "\nFAIL bridged %d: the oracle accepts %s\n" i label; exit 1
                | exception Failure _ -> print_string " (oracle too)")) mutants;
       print_newline ())
@@ -305,6 +313,93 @@ let () =
   (match Surgery_generator.generate ~name:"Bad" (code "FourTwoTwo") [ [ Qppm_ast.Z, 0 ]; [ Qppm_ast.X, 0 ] ] with
    | _ -> print_endline "FAIL: an anticommuting pair was generated"; exit 1
    | exception Surgery_generator.Refused m -> Printf.printf "refused an anticommuting pair: %s\n" m);
+  (* star systems (two-body windows): a hub block of LogicData in symmetric mode measuring whole orbits, product
+     j paired with Z[0] of its own port block, a LogicalAncilla block of another code (the CCZ teleports of the
+     adder). Hub and ports are separate families, as in R1's output. Checked by the certificate in both forms,
+     by the oracle (whole merged group, frame by enumeration) where the label count allows, and refused when a
+     bridge, a bridge site or a system frame row is removed. *)
+  let steane = code "Steane" in
+  let st_codes = String.concat "\n" (il_text :: List.filteri (fun i _ -> i >= 8) (String.split_on_char '\n' code_text)) in
+  Hashtbl.replace checks_of "Steane" (List.length steane.stabs);
+  let star_file ~gadget (w : Surgery_generator.system_window) (hub : (Qppm_ast.pkind * int) list) =
+    let t = List.length hub in
+    let decl = String.concat "\n" (Qec_print.surgery_decl_lines (Qec_ast.SSym tau)
+                                   @ List.concat_map (fun p -> Qec_print.surgery_decl_lines ~syms:[ tau ] (Qec_ast.SPart p)) w.parts
+                                   @ Qec_print.surgery_decl_lines ~syms:[ tau ] (Qec_ast.SSystem w.bsystem)) in
+    let sp = slot_parts w in
+    let a = Array.fold_left (fun acc (p : Qec_ast.surgery_part) -> acc + p.pancilla) w.bsystem.sbridges sp in
+    let rows = Array.fold_left (fun acc p -> acc + rows_of_part p) 0 sp in
+    let prods = String.concat " & " (List.mapi (fun j (l, i) ->
+        Printf.sprintf "%s[LogicData[0][%d]] Z[LogicalAncilla[%d][0]]" (Qppm_ast.pkind_pretty l) i j) hub) in
+    let body = [
+      Printf.sprintf "alloc LogicalAncilla[0,%d)" t;
+      Printf.sprintf "alloc ancilla[0,%d)" a;
+      Printf.sprintf "%s W = surgery %s on LogicData[0], %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved"
+        w.bsystem.sname prods (String.concat ", " (List.init t (Printf.sprintf "LogicalAncilla[%d]"))) a t;
+      Printf.sprintf "extract surgery W rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" a (a + rows) (2 * rows);
+      Printf.sprintf "decode rounds=2 syndrome[0,%d)" (2 * rows);
+      Printf.sprintf "decode rounds=2 c[0,%d)" t;
+      Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a) ] in
+    let frame = Printf.sprintf "[LogicData: 1, c: %d, ancilla: %d]" (t + a) (a + rows) in
+    let fams = Printf.sprintf "Il422[1] LogicData, Steane[%d] LogicalAncilla" t in
+    let indent l = List.map (fun s -> "  " ^ s) l in
+    String.concat "\n" ([ st_codes; decl; "" ]
+      @ (if gadget then
+           (Printf.sprintf "gadget starWindow%s(rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, %s):" frame fams
+            :: indent body)
+           @ [ ""; Printf.sprintf "program%s (%s):" frame fams; "  starWindow(0, 0, 0, 0, 0, LogicData, LogicalAncilla)" ]
+         else (Printf.sprintf "program%s (%s):" frame fams :: indent body))
+      @ [ "" ]) in
+  let star_verdict w hub =
+    match verdict_of (star_file ~gadget:false w hub), verdict_of (star_file ~gadget:true w hub) with
+    | `Ok, `Ok -> `Ok
+    | `Ok, (`Refused m | `Unreadable m) -> `Refused ("gadget form only: " ^ m)
+    | (`Refused m | `Unreadable m), _ -> `Refused m in
+  List.iteri (fun i (hub, with_oracle) ->
+      let t = List.length hub in
+      let products = List.mapi (fun j (l, x) -> [ (0, l, x); (j + 1, Qppm_ast.Z, 0) ]) hub in
+      let cs = Array.init (t + 1) (fun s -> if s = 0 then il else steane) in
+      let w = Surgery_generator.generate_system ~shift:(fun s -> if s = 0 then Some sh else None) ~name:(Printf.sprintf "St%d" i)
+          (Array.to_list cs) products in
+      let nslot_rows = List.length (List.filter (function Qec_ast.SrSlot _ -> true | _ -> false) w.bsystem.srows) in
+      (match star_verdict w hub with
+       | `Ok -> Printf.printf "star %d (Il422 hub, %d Steane ports): parts %d in %d slot rows, bridges %d: certified" i t
+                  (List.length w.parts) nslot_rows w.bsystem.sbridges
+       | `Refused m | `Unreadable m -> Printf.printf "FAIL star %d: %s\n%s\n" i m (star_file ~gadget:false w hub); exit 1);
+      if nslot_rows <> 2 then (Printf.printf "\nFAIL star %d: the ports should share one part (%d slot rows)\n" i nslot_rows; exit 1);
+      let hub_text = star_file ~gadget:false w hub in
+      let has sub = let n = String.length sub in
+        let rec go k = k + n <= String.length hub_text && (String.sub hub_text k n = sub || go (k + 1)) in go 0 in
+      if not (has "ALL s < 3 . new") then (Printf.printf "\nFAIL star %d: the hub is not printed as families\n" i; exit 1);
+      if with_oracle then
+        (match oracle_codes cs w products with
+         | () -> print_string "; oracle agrees"
+         | exception Failure m -> Printf.printf "\nFAIL star %d: %s\n" i m; exit 1);
+      let with_rows srows = { w with bsystem = { w.bsystem with srows } } in
+      let sbys = List.filter (function Qec_ast.SrBy _ -> true | _ -> false) w.bsystem.srows in
+      let mutants =
+        (match List.rev (List.filter (function Qec_ast.SrBridge _ -> true | _ -> false) w.bsystem.srows) with
+         | (Qec_ast.SrBridge (b, l) as last) :: _ ->
+             [ "without its last bridge", { w with bsystem = { w.bsystem with sbridges = w.bsystem.sbridges - 1
+                                                                          ; srows = List.filter (fun r -> r != last) w.bsystem.srows } };
+               "a bridge site removed", with_rows (List.map (fun r -> if r == last then Qec_ast.SrBridge (b, List.tl l) else r) w.bsystem.srows) ]
+         | _ -> [])
+        @ (match List.rev sbys with
+           | last :: _ -> [ "without its last system by row", with_rows (List.filter (fun r -> r != last) w.bsystem.srows) ]
+           | [] -> []) in
+      List.iter (fun (label, w') ->
+          match star_verdict w' hub with
+          | `Ok -> Printf.printf "\nFAIL star %d: accepted %s\n" i label; exit 1
+          | `Refused _ | `Unreadable _ ->
+              Printf.printf "; %s: refused" label;
+              if with_oracle then
+                (match oracle_codes cs w' products with
+                 | () -> Printf.printf "\nFAIL star %d: the oracle accepts %s\n" i label; exit 1
+                 | exception Failure _ -> print_string " (oracle too)")) mutants;
+      print_newline ())
+    [ [ (Qppm_ast.Z, 0); (Qppm_ast.Z, 2); (Qppm_ast.Z, 4) ], true;
+      [ (Qppm_ast.X, 1); (Qppm_ast.X, 3); (Qppm_ast.X, 5) ], true;
+      List.init 6 (fun x -> (Qppm_ast.Z, x)), false ];
   print_endline "surgery generator: every generated window certified";
   match Array.to_list Sys.argv with
   | [ _; "--qec"; path ] ->
@@ -409,4 +504,134 @@ let () =
                 label_txt w.part.psites w.part.pancilla (Array.length b.anc - Array.length b.anc + w.part.pancilla - List.length deforms)
                 w.part.pcokernel (List.length bys) (List.length orbit_bys) maxw !ok lit_bytes fam_bytes fam_text (t1 -. t0) (t2 -. t1) verdict)
         cases
+  | [ _; "--star"; path ] ->
+      (* two-body windows at LP24 scale (orbit basis): a hub block measuring whole Z orbits in trip order, each
+         product with Z[0] of its own LP24 port block; generator and certificate time, text size, peak heap.
+         STAR_CASES=i,j,.. selects cases. *)
+      let text = codes_section path in
+      let lp = match (Qec_text_input.parse (text ^ "\nprogram[LogicData: 1, c: 0, ancilla: 0] (LP24[1] LogicData):\n  skip\n")).Qec_ast.codes with
+        | [ c ] -> c | _ -> failwith "--star: one declared code expected" in
+      Hashtbl.replace checks_of lp.name (List.length lp.stabs);
+      let ell = 91 and nfree = 16 in
+      let k = lp.k in
+      let perm = Array.init lp.n (fun q -> ell * (q / ell) + (q mod ell + 1) mod ell) in
+      let lbl i = if i < nfree * ell then (i + nfree) mod (nfree * ell) else i in
+      let label = Array.init (2 * k) (fun j -> if j < k then lbl j else k + lbl (j - k)) in
+      let sh = { Surgery_generator.perm; order = ell; label; sym_name = "sigma"; stride = nfree } in
+      let sigma = { Qec_ast.yname = "sigma"; ycode = lp.name; yorder = ell; ystride = nfree } in
+      (* the hub's labels in trip order: a progression of stride a over the orbits it covers (a = 16 / count) *)
+      let hub os = List.sort compare (List.concat_map (fun o -> List.init ell (fun s -> nfree * s + o)) os) in
+      let cases = [ "1 orbit (91 products)", hub [ 0 ];
+                    "2 orbits stride 8 (182)", hub [ 0; 8 ];
+                    "8 orbits stride 2 (728)", hub (List.init 8 (fun i -> 2 * i));
+                    "16 orbits stride 1 (1456)", hub (List.init 16 (fun i -> i)) ] in
+      let wanted ci = match Sys.getenv_opt "STAR_CASES" with
+        | None -> true | Some l -> List.mem (string_of_int ci) (String.split_on_char ',' l) in
+      List.iteri (fun ci (label_txt, labels) ->
+          if wanted ci then begin
+            let t = List.length labels in
+            let products = List.mapi (fun j x -> [ (0, Qppm_ast.Z, x); (j + 1, Qppm_ast.Z, 0) ]) labels in
+            let t0 = Sys.time () in
+            match Surgery_generator.generate_system ~shift:(fun s -> if s = 0 then Some sh else None) ~name:(Printf.sprintf "Lps%d" ci)
+                    (List.init (t + 1) (fun _ -> lp)) products with
+            | exception Surgery_generator.Refused m -> Printf.printf "%s: generator refused: %s\n%!" label_txt m
+            | w ->
+                let t1 = Sys.time () in
+                let decl = String.concat "\n" (Qec_print.surgery_decl_lines (Qec_ast.SSym sigma)
+                                               @ List.concat_map (fun p -> Qec_print.surgery_decl_lines ~syms:[ sigma ] (Qec_ast.SPart p)) w.parts
+                                               @ Qec_print.surgery_decl_lines ~syms:[ sigma ] (Qec_ast.SSystem w.bsystem)) in
+                let sp = slot_parts w in
+                let a = Array.fold_left (fun acc (p : Qec_ast.surgery_part) -> acc + p.pancilla) w.bsystem.sbridges sp in
+                let rows = Array.fold_left (fun acc p -> acc + rows_of_part p) 0 sp in
+                let prods = String.concat " & " (List.mapi (fun j x -> Printf.sprintf "Z[LogicData[0][%d]] Z[LogicalAncilla[%d][0]]" x j) labels) in
+                let body = [
+                  Printf.sprintf "alloc LogicalAncilla[0,%d)" t;
+                  Printf.sprintf "alloc ancilla[0,%d)" a;
+                  Printf.sprintf "%s W = surgery %s on LogicData[0], %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved"
+                    w.bsystem.sname prods (String.concat ", " (List.init t (Printf.sprintf "LogicalAncilla[%d]"))) a t;
+                  Printf.sprintf "extract surgery W rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" a (a + rows) (2 * rows);
+                  Printf.sprintf "decode rounds=2 syndrome[0,%d)" (2 * rows);
+                  Printf.sprintf "decode rounds=2 c[0,%d)" t;
+                  Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a) ] in
+                let file = String.concat "\n" ([ text; decl; "";
+                                                 Printf.sprintf "program[LogicData: 1, c: %d, ancilla: %d] (LP24[1] LogicData, LP24[%d] LogicalAncilla):" (t + a) (a + rows) t ]
+                                               @ List.map (fun l -> "  " ^ l) body @ [ "" ]) in
+                (match Sys.getenv_opt "SURGERY_WINDOW_DUMP" with
+                 | Some d -> Out_channel.with_open_bin (Filename.concat d (Printf.sprintf "star%d.qec" ci)) (fun oc -> output_string oc file)
+                 | None -> ());
+                Printf.printf "%s: generated in %.1f s\n%!" label_txt (t1 -. t0);
+                let stage name f = let t = Sys.time () in let r = f () in Printf.printf "  %s %.1f s\n%!" name (Sys.time () -. t); r in
+                let verdict = match stage "parse" (fun () -> Qec_text_input.parse file) with
+                  | exception Qec_text_input.Error m -> "UNREADABLE: " ^ m
+                  | f ->
+                      (match stage "operand families" (fun () -> Qec_operand_families.validate f) with
+                       | Error m -> "REFUSED (operand families): " ^ m
+                       | Ok () -> (match stage "scalar scope" (fun () -> Qec_scalar_scope.validate f) with
+                           | Error m -> "REFUSED (scalar scope): " ^ m
+                           | Ok () -> (match stage "certificate" (fun () -> Qec_surgery_certificate.validate f) with
+                               | Ok () -> "certified" | Error m -> "REFUSED: " ^ m))) in
+                let t2 = Sys.time () in
+                let site_count = List.fold_left (fun acc r -> match r with Qec_ast.SrBridge (_, l) -> acc + List.length l | _ -> acc) 0 w.bsystem.srows in
+                Printf.printf "%s: parts %s, bridges %d (%d sites), system rows %d, window ancilla %d, merged rows %d, declarations %d B; generate %.1f s, admit %.1f s, peak heap %d MB: %s\n%!"
+                  label_txt (String.concat "+" (List.map (fun (p : Qec_ast.surgery_part) -> Printf.sprintf "%s(a=%d)" p.pname p.pancilla) w.parts))
+                  w.bsystem.sbridges site_count (List.length w.bsystem.srows) a rows (String.length decl) (t1 -. t0) (t2 -. t1)
+                  ((Gc.quick_stat ()).Gc.top_heap_words * 8 / 1048576) verdict
+          end) cases
+  | [ _; "--star-literal"; path ] ->
+      (* variant B, measured before it is built (owner decision 2026-10-08): a window of the labels an adder loop
+         measures in one block that are not whole orbits, generated literally (no symmetry), each product with
+         Z[0] of its own LP24 port block. The cases are leftover progressions of M9's w-register addition
+         (WINDOWS_A_PORTS.md, section 5): wire c + a r for lo <= r < hi, the block holding most of its labels.
+         STAR_CASES=i,j,.. selects cases. *)
+      let text = codes_section path in
+      let lp = match (Qec_text_input.parse (text ^ "\nprogram[LogicData: 1, c: 0, ancilla: 0] (LP24[1] LogicData):\n  skip\n")).Qec_ast.codes with
+        | [ c ] -> c | _ -> failwith "--star-literal: one declared code expected" in
+      Hashtbl.replace checks_of lp.name (List.length lp.stabs);
+      let k = lp.k in
+      let largest c a lo hi =
+        let by_block = Hashtbl.create 4 in
+        for r = lo to hi - 1 do let w = c + a * r in
+          Hashtbl.replace by_block (w / k) ((w mod k) :: Option.value ~default:[] (Hashtbl.find_opt by_block (w / k))) done;
+        Hashtbl.fold (fun b ls (bb, best) -> if List.length ls > List.length best then (b, List.rev ls) else (bb, best)) by_block (0, []) in
+      let cases = [ "qclaInitG w addend half: 6259 + k, k < 2085", (6259, 1, 0, 2085);
+                    "qclaGLevel s=2: 10434 + 2r, r < 521", (10434, 2, 0, 521);
+                    "qclaGLevel s=5: 8362 + 32r, r < 65", (8362, 32, 0, 65) ] in
+      let wanted ci = match Sys.getenv_opt "STAR_CASES" with
+        | None -> true | Some l -> List.mem (string_of_int ci) (String.split_on_char ',' l) in
+      List.iteri (fun ci (label_txt, (c, a, lo, hi)) ->
+          if wanted ci then begin
+            let block, labels = largest c a lo hi in
+            let t = List.length labels in
+            let products = List.mapi (fun j x -> [ (0, Qppm_ast.Z, x); (j + 1, Qppm_ast.Z, 0) ]) labels in
+            let t0 = Sys.time () in
+            match Surgery_generator.generate_system ~name:(Printf.sprintf "Lit%d" ci) (List.init (t + 1) (fun _ -> lp)) products with
+            | exception Surgery_generator.Refused m -> Printf.printf "%s: generator refused: %s\n%!" label_txt m
+            | w ->
+                let t1 = Sys.time () in
+                let decl = String.concat "\n" (List.concat_map (fun p -> Qec_print.surgery_decl_lines (Qec_ast.SPart p)) w.parts
+                                               @ Qec_print.surgery_decl_lines (Qec_ast.SSystem w.bsystem)) in
+                let sp = slot_parts w in
+                let a_w = Array.fold_left (fun acc (p : Qec_ast.surgery_part) -> acc + p.pancilla) w.bsystem.sbridges sp in
+                let rows = Array.fold_left (fun acc p -> acc + rows_of_part p) 0 sp in
+                let prods = String.concat " & " (List.mapi (fun j x -> Printf.sprintf "Z[LogicData[0][%d]] Z[LogicalAncilla[%d][0]]" x j) labels) in
+                let body = [
+                  Printf.sprintf "alloc LogicalAncilla[0,%d)" t;
+                  Printf.sprintf "alloc ancilla[0,%d)" a_w;
+                  Printf.sprintf "%s W = surgery %s on LogicData[0], %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved"
+                    w.bsystem.sname prods (String.concat ", " (List.init t (Printf.sprintf "LogicalAncilla[%d]"))) a_w t;
+                  Printf.sprintf "extract surgery W rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" a_w (a_w + rows) (2 * rows);
+                  Printf.sprintf "decode rounds=2 syndrome[0,%d)" (2 * rows);
+                  Printf.sprintf "decode rounds=2 c[0,%d)" t;
+                  Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a_w) ] in
+                let file = String.concat "\n" ([ text; decl; "";
+                                                 Printf.sprintf "program[LogicData: 1, c: %d, ancilla: %d] (LP24[1] LogicData, LP24[%d] LogicalAncilla):" (t + a_w) (a_w + rows) t ]
+                                               @ List.map (fun l -> "  " ^ l) body @ [ "" ]) in
+                let verdict = match admit (Qec_text_input.parse file) with
+                  | Ok () -> "certified" | Error m -> "REFUSED: " ^ m | exception Qec_text_input.Error m -> "UNREADABLE: " ^ m in
+                let t2 = Sys.time () in
+                let hub = List.hd w.parts in
+                Printf.printf "%s: block %d, %d products (labels %d..%d); hub part a=%d, %d rows; bridges %d; window ancilla %d, merged rows %d; declarations %d B; generate %.1f s, admit %.1f s, peak heap %d MB: %s\n%!"
+                  label_txt block t (List.hd labels) (List.nth labels (t - 1)) hub.pancilla (List.length hub.prows) w.bsystem.sbridges
+                  a_w rows (String.length decl) (t1 -. t0) (t2 -. t1) ((Gc.quick_stat ()).Gc.top_heap_words * 8 / 1048576) verdict
+          end) cases
   | _ -> ()

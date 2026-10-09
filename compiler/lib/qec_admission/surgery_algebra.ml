@@ -94,3 +94,64 @@ let product_of_rows nq code ops =
       | l -> mul_into p (of_oper nq (logical_row code l i)))
     ops; p
 
+(* ---- bit vectors over m positions, row reduction, null spaces and a factored solver (shared by the generator
+   and the certificate) ---- *)
+let bv m = Bytes.make ((m + 7) / 8) '\000'
+let bits_of m l = let b = bv m in List.iter (fun i -> flip b i) l; b
+let ones m b = List.filter (fun i -> get b i) (List.init m (fun i -> i))
+let dot a b = popcount_and a b land 1
+
+(* Reduced row echelon form with each row's combination of the input rows tracked. *)
+let rref m (rows : Bytes.t list) : (Bytes.t * Bytes.t * int) list * Bytes.t list =
+  let nr = List.length rows in
+  let work = List.mapi (fun i r -> (Bytes.copy r, bits_of nr [ i ])) rows in
+  let pivots = ref [] and rest = ref work in
+  for c = 0 to m - 1 do
+    match List.partition (fun (r, _) -> get r c) !rest with
+    | [], _ -> ()
+    | (pr, pc) :: others, others' ->
+        List.iter (fun (r, t) -> xor_into r pr; xor_into t pc) others;
+        List.iter (fun (r, t, _) -> if get r c then (xor_into r pr; xor_into t pc)) !pivots;
+        pivots := (pr, pc, c) :: !pivots;
+        rest := others @ others'
+  done;
+  (List.rev !pivots, List.map snd (List.filter (fun (r, _) -> ones m r = []) !rest))
+
+(* A basis of the null space { u : M u = 0 } of the matrix with the given rows, over m columns. *)
+let null_space m (rows : Bytes.t list) : Bytes.t list =
+  let piv, _ = rref m rows in
+  let pcols = List.map (fun (_, _, c) -> c) piv in
+  List.filter_map (fun f ->
+      if List.mem f pcols then None
+      else begin
+        let u = bits_of m [ f ] in
+        List.iter (fun (r, _, c) -> if get r f then flip u c) piv;
+        Some u
+      end) (List.init m (fun i -> i))
+
+(* A factored solver for x . a_t = b_t (t < T, a_t over m positions): one elimination, then each right-hand
+   side, given as the set of t with b_t = 1, costs only its own weight.  [solve] gives None when the right-hand
+   side is inconsistent (free variables are 0); [parity] gives the consistency parities, zero exactly when it is
+   consistent, and is linear in the right-hand side. *)
+type solver = { rank : int; nz : int; solve : int list -> Bytes.t option; parity : int list -> Bytes.t }
+let solver m (rows : Bytes.t list) : solver =
+  let nt = List.length rows in
+  let piv, zero = rref m rows in
+  let np = List.length piv and nz = List.length zero in
+  let pcol = Array.of_list (List.map (fun (_, _, c) -> c) piv) in
+  (* transposed combinations: for each t, the pivots (and the zero rows) whose combination contains t *)
+  let ct = Array.init nt (fun _ -> bv np) and zt = Array.init nt (fun _ -> bv nz) in
+  List.iteri (fun p (_, comb, _) -> List.iter (fun t -> flip ct.(t) p) (ones nt comb)) piv;
+  List.iteri (fun j comb -> List.iter (fun t -> flip zt.(t) j) (ones nt comb)) zero;
+  let parity rhs = let zacc = bv nz in List.iter (fun t -> xor_into zacc zt.(t)) rhs; zacc in
+  let solve rhs =
+    if ones nz (parity rhs) <> [] then None
+    else begin
+      let acc = bv np in
+      List.iter (fun t -> xor_into acc ct.(t)) rhs;
+      let x = bv m in
+      List.iter (fun p -> flip x pcol.(p)) (ones np acc);
+      Some x
+    end in
+  { rank = np; nz; solve; parity }
+
