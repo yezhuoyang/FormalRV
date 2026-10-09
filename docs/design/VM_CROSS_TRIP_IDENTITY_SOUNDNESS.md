@@ -204,3 +204,22 @@ See `out/RESULTS_G.txt`.
   - Suite: 1,294 passed.
   - Gidney2025 cold fan7: validated, identical. fan8 (guarded) validated at 2M qubits.
   - Installed by owner decision BEFORE the full GE2021 run finished. That run continues as a post-check. On the installed VM it took 5,304 CPU s; under A3 it had passed 24,000 CPU s without ending, so A3's cost on GE2021 is at least 4.5×. Open performance item.
+
+## Addendum 2026-10-08 (evening): per-node index speedup installed (formalrv-92)
+
+- One cause behind the GE2021 slowdowns: index queries on the other-shape path never excluded anything, so every query folded over whole groups.
+- **C1:** busy, write and decode entries become timed indices (issue, end, owner; owners ordered by earliest issue, bucketed by span class).
+- **C2:** busy entries that have ended are dropped from the per-start search.
+- **C3:** the refined disjointness test reuses memoised terms of the shape difference.
+- No result changes. Design and identity argument: `compiler/_scratch/vm-perf-20261008/README.md`. Review ACCEPT, with a brute-force cross-check of about 8M queries and 18M refined tests, 0 mismatches.
+- Gate:
+  - corpus 591 × 4 identical;
+  - suite 1,294 passed;
+  - Gidney2025 fan8 audit identical in every figure, 1,521 → 784 CPU s.
+- GE2021 reproducers (CPU s):
+
+  | Reproducer | Before | After |
+  |---|---|---|
+  | qrom | 832 | 176 |
+  | modexp m8 | 183 | 47 |
+  | IQFT self time at n240 | 421 | 14 |

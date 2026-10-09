@@ -1389,20 +1389,34 @@ let above_cut line bounds (s:site) (t:site) = match s.top with
    thousands of sites of a few shapes: the shape part is computed once per pair of shapes and
    region (the same [combine] and [interval] as before, so the same value and the same refusals)
    and the difference itself is built only where the triangular refinement needs it. *)
-let shape_memo : ((string*Z.t) list * (string*Z.t) list, Z.t * Z.t) Hashtbl.t = Hashtbl.create 64
+(* Cost C3: the memo also keeps the terms of the shape difference. [combine line (-1) b a] has
+   exactly those terms (the terms of a combination do not depend on the constants) and the constant
+   [dc] computed here, and [interval] of it is the shifted shape interval; so the refinement is given
+   that difference without building it again, and [refined_interval]'s own box test, which would
+   recompute the same [lo, hi] that [decided] has just refused, is not repeated. *)
+let shape_memo : ((string*Z.t) list * (string*Z.t) list, Z.t * Z.t * (string*Z.t) list) Hashtbl.t = Hashtbl.create 64
 let shape_memo_bounds : (string * (int * int)) list ref = ref []
-let shape_interval line bounds (b:affine) (a:affine) =
+let shape_difference line bounds (b:affine) (a:affine) =
   if bounds != !shape_memo_bounds then (Hashtbl.reset shape_memo; shape_memo_bounds := bounds);
   let dc=limited_z line (Z.sub b.c a.c) in
-  let l,h=match Hashtbl.find_opt shape_memo (b.terms,a.terms) with
+  let l,h,terms=match Hashtbl.find_opt shape_memo (b.terms,a.terms) with
     | Some r -> r
     | None ->
-      let r=interval line bounds (combine line (-1) {c=Z.zero;terms=b.terms} {c=Z.zero;terms=a.terms}) in
+      let d=combine line (-1) {c=Z.zero;terms=b.terms} {c=Z.zero;terms=a.terms} in
+      let l,h=interval line bounds d in
+      let r=(l,h,d.terms) in
       Hashtbl.replace shape_memo (b.terms,a.terms) r; r in
-  Z.add l dc,Z.add h dc
+  Z.add l dc,Z.add h dc,{c=dc;terms}
+let shape_interval line bounds (b:affine) (a:affine) =
+  let lo,hi,_=shape_difference line bounds b a in lo,hi
 let difference_interval refine line bounds (b:affine) (a:affine) decided =
-  let lo,hi=shape_interval line bounds b a in
-  if refine && not (decided lo hi) then refined_interval line bounds (combine line (-1) b a) decided else lo,hi
+  let lo,hi,d=shape_difference line bounds b a in
+  if refine && not (decided lo hi) then (
+    let () = probe_bump "relational refinement" in
+    match !relational_range line bounds d with
+    | Some (l,h) -> Z.max lo l,Z.min hi h
+    | None -> lo,hi)
+  else lo,hi
 let sites_disjoint refine line bounds a b =
  if a.reg<>b.reg || Z.equal a.count Z.zero || Z.equal b.count Z.zero then true else
  (if a.base.terms=b.base.terms then
@@ -1433,7 +1447,11 @@ let contains_site_refined line bounds outer inner = site_contains true line boun
    whole-list scan; only the search is indexed. Sequence numbers reproduce the
    former recency order wherever a fold over candidates is order sensitive. *)
 module ZMap = Map.Make(struct type t=Z.t let compare=Z.compare end)
-type 'a ientry = {isite:site; ipay:'a; iseq:int}
+type 'a ientry = {isite:site; ipay:'a; iseq:int; iwin:(Z.t*Z.t) option; iown:int}
+(* Cost C1: the entries of one owner in a timed index, by measure, with the least issue and
+   the greatest measure of every entry the owner was ever given. *)
+type 'a iowner = {mutable oent:'a ientry list ZMap.t; mutable oissue:Z.t; mutable omeas:Z.t}
+module ISet = Set.Make(Int)
 (* Entries of a group are kept per size class k (2^(k-1) <= count < 2^k),
    each class ordered by start. An entry of class k that meets [tlo, thi)
    starts in (tlo - 2^k, thi), so every query visits only near neighbours in
@@ -1442,38 +1460,89 @@ type 'a ientry = {isite:site; ipay:'a; iseq:int}
 type 'a igroup = {mutable cls:(int * 'a ientry list ZMap.t) list;
   mutable hlo:Z.t; mutable hhi:Z.t; gterms:(string*Z.t) list; greg:string;
   (* An upper bound of the measure (a time) of every entry ever added, when each had one. *)
-  mutable gtop:Z.t option; mutable gmeasured:bool}
+  mutable gtop:Z.t option; mutable gmeasured:bool;
+  (* Cost C1: in an index created [~timed:true], every entry carries a window (issue,
+     measure) and an owner. The owners of the group are kept per class j of their span (greatest
+     measure - least issue: 2^(j-1) <= it < 2^j, class 0 when it is at most 0), ordered by least
+     issue. An owner of class j with an entry whose measure exceeds [lo] has its least issue after
+     [lo - 2^j]. *)
+  owners:(int,'a iowner) Hashtbl.t; mutable obycls:(int * ISet.t ZMap.t) list;
+  (* Cost C2: entries taken out of [cls] by [index_expire]; still part of [group_entries]. *)
+  mutable expired:'a ientry list}
 type 'a index = {groups:(string*(string*Z.t) list,'a igroup) Hashtbl.t;
-  byreg:(string,(string*(string*Z.t) list) list) Hashtbl.t; mutable seq:int}
-let index_create () = {groups=Hashtbl.create 8;byreg=Hashtbl.create 4;seq=0}
+  byreg:(string,(string*(string*Z.t) list) list) Hashtbl.t; mutable seq:int; timed:bool}
+let index_create ?(timed=false) () = {groups=Hashtbl.create 8;byreg=Hashtbl.create 4;seq=0;timed}
 let index_group ix s =
   let key=(s.reg,s.base.terms) in
   match Hashtbl.find_opt ix.groups key with
   | Some g->g
   | None->
-    let g={cls=[];hlo=s.base.c;hhi=Z.add s.base.c s.count;gterms=s.base.terms;greg=s.reg;gtop=None;gmeasured=true} in
+    let g={cls=[];hlo=s.base.c;hhi=Z.add s.base.c s.count;gterms=s.base.terms;greg=s.reg;gtop=None;gmeasured=true;
+      owners=Hashtbl.create 1;obycls=[];expired=[]} in
     Hashtbl.add ix.groups key g;
     Hashtbl.replace ix.byreg s.reg (key::Option.value ~default:[] (Hashtbl.find_opt ix.byreg s.reg)); g
 let class_update g k f =
   let m=f (Option.value ~default:ZMap.empty (List.assoc_opt k g.cls)) in
   g.cls<-(if ZMap.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
-let index_add_seq ?measure ix s p seq =
-  if Z.sign s.count>0 then (
-    let g=index_group ix s and e={isite=s;ipay=p;iseq=seq} in
+let span_class issue m = let d=Z.sub m issue in if Z.sign d<=0 then 0 else Z.numbits d
+let owner_place g id o add =
+  let k=span_class o.oissue o.omeas in
+  let m=ZMap.update o.oissue (fun l->let l=Option.value ~default:ISet.empty l in
+      let l=if add then ISet.add id l else ISet.remove id l in if ISet.is_empty l then None else Some l)
+    (Option.value ~default:ZMap.empty (List.assoc_opt k g.obycls)) in
+  g.obycls<-(if ZMap.is_empty m then List.remove_assoc k g.obycls else (k,m)::List.remove_assoc k g.obycls)
+let rec index_add_seq ?measure ?issue ?owner ix s p seq = ignore (index_add_entry ?measure ?issue ?owner ix s p seq)
+and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
+  if Z.sign s.count<=0 then None else (
+    let iwin=match issue,measure with Some i,Some m when ix.timed -> Some (i,m) | _ -> None in
+    let g=index_group ix s and e={isite=s;ipay=p;iseq=seq;iwin;iown=owner} in
     (match measure with
      | Some m when g.gmeasured -> g.gtop<-Some (match g.gtop with Some x -> Z.max x m | None -> m)
      | _ -> g.gmeasured<-false; g.gtop<-None);
+    (match iwin with
+     | None -> ()
+     | Some (i,m) ->
+       let o=match Hashtbl.find_opt g.owners owner with
+         | Some o ->
+           if Z.lt i o.oissue || Z.gt m o.omeas then (
+             owner_place g owner o false;
+             o.oissue<-Z.min o.oissue i; o.omeas<-Z.max o.omeas m;
+             owner_place g owner o true); o
+         | None ->
+           let o={oent=ZMap.empty;oissue=i;omeas=m} in
+           Hashtbl.add g.owners owner o; owner_place g owner o true; o in
+       o.oent<-ZMap.update m (fun l->Some(e::Option.value ~default:[] l)) o.oent);
     g.hlo<-Z.min g.hlo s.base.c; g.hhi<-Z.max g.hhi (Z.add s.base.c s.count);
-    class_update g (Z.numbits s.count) (ZMap.update s.base.c (fun l->Some(e::Option.value ~default:[] l))))
-let index_add ?measure ix s p = ix.seq<-ix.seq+1; index_add_seq ?measure ix s p ix.seq
+    class_update g (Z.numbits s.count) (ZMap.update s.base.c (fun l->Some(e::Option.value ~default:[] l)));
+    Some e)
+let index_add ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_seq ?measure ?issue ?owner ix s p ix.seq
+let index_add_get ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_entry ?measure ?issue ?owner ix s p ix.seq
 let index_remove ix e =
+  match Hashtbl.find_opt ix.groups (e.isite.reg,e.isite.base.terms) with
+  | None->()
+  | Some g->
+    (match e.iwin,Hashtbl.find_opt g.owners e.iown with
+     | Some (_,m),Some o -> o.oent<-ZMap.update m (function
+         | None->None
+         | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)) o.oent
+     | _ -> ());
+    class_update g (Z.numbits e.isite.count) (ZMap.update e.isite.base.c (function
+      | None->None
+      | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)))
+(* Cost C2: [index_expire] takes an entry out of the per-start search ([cls], read by the
+   same-shape path and the constant-by-constant path) and keeps it in [group_entries]. Only for an
+   index whose every query is made at a time [t] by a caller that drops, by a first test with no
+   effect, every entry whose measure is at most [t], and only for entries whose measure is at most
+   the time of every later query. *)
+let index_expire ix e =
   match Hashtbl.find_opt ix.groups (e.isite.reg,e.isite.base.terms) with
   | None->()
   | Some g->
     class_update g (Z.numbits e.isite.count) (ZMap.update e.isite.base.c (function
       | None->None
-      | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)))
-let group_entries g = List.fold_left(fun acc (_,m)->ZMap.fold(fun _ l acc->List.rev_append l acc) m acc) [] g.cls
+      | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)));
+    g.expired<-e::g.expired
+let group_entries g = List.fold_left(fun acc (_,m)->ZMap.fold(fun _ l acc->List.rev_append l acc) m acc) g.expired g.cls
 let index_all ix = Hashtbl.fold(fun _ g acc->List.rev_append (group_entries g) acc) ix.groups []
 let same_group_overlapping g t =
   let tlo=t.base.c and thi=Z.add t.base.c t.count and hits=ref [] in
@@ -1493,8 +1562,18 @@ let same_group_overlapping g t =
    group against the target computed once (the one the hull test has just used), and the cut test
    only where a site has a cut. The entries reported, and their order, are those of the former
    filter over [group_entries]. *)
+(* Cost C1: [window] (lo, hi, skip), for an index created [~timed:true] whose entries were all
+   added by [index_add] with an issue, a measure and an owner. The caller drops, by tests that come
+   before any other and have no effect, every entry whose measure is at most [lo], (when [hi] is
+   given) whose issue exceeds [hi], or (when [skip] is given) whose owner is [skip]. In a group of
+   another symbolic shape that takes the constant-by-constant path below, the search then visits
+   only the entries with a measure above [lo] of the owners other than [skip] whose least issue is
+   after [lo - 2^j] (j the owner's span class) and by [hi]: that is every entry the caller keeps.
+   Sequence numbers are distinct (index_add), so the reported order, by sequence number, is that of
+   the full search, and the entries that reach the caller's later tests, in their order, are the
+   same. The same-shape path and the path for large constants are unchanged. *)
 let small_constant z = Z.numbits z <= 500000
-let index_overlapping ?above line bounds ix t =
+let index_overlapping ?above ?window line bounds ix t =
   if Z.sign t.count=0 then [] else
   let keys=Option.value ~default:[] (Hashtbl.find_opt ix.byreg t.reg) in
   let hits=List.concat_map(fun key->
@@ -1517,7 +1596,20 @@ let index_overlapping ?above line bounds ix t =
           if Z.geq (Z.add l s.base.c) lo_need || Z.leq (Z.add (Z.add h s.base.c) s.count) t.base.c then acc
           else if t.top=None && s.top=None then e::acc
           else if above_cut line bounds t s || above_cut line bounds s t then acc else e::acc in
-        List.fold_left(fun acc (_,m)->ZMap.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) keys in
+        match window with
+        | Some (lo,hi,skip) when ix.timed ->
+          let entries acc id =
+            if skip=Some id then acc else
+            let o=Hashtbl.find g.owners id in
+            if Z.leq o.omeas lo then acc else
+            Seq.fold_left (fun acc (_,es)->List.fold_left keep acc es) acc (ZMap.to_seq_from (Z.succ lo) o.oent) in
+          List.fold_left(fun acc (j,m)->
+            let rec scan acc seq = match seq () with
+              | Seq.Cons((issue,ids),rest) when (match hi with Some h -> Z.leq issue h | None -> true) ->
+                scan (ISet.fold (fun id acc->entries acc id) ids acc) rest
+              | _ -> acc in
+            scan acc (ZMap.to_seq_from (Z.succ (Z.sub lo (Z.shift_left Z.one j))) m)) [] g.obycls
+        | _ -> List.fold_left(fun acc (_,m)->ZMap.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) keys in
   List.sort(fun a b->compare b.iseq a.iseq) hits
 (* Retired private identities are only ever added and asked whether a target
    intersects any of them. Each (register, symbolic shape) group keeps the exact
@@ -1590,8 +1682,11 @@ let window_sites uses =
    done;
    List.rev_append (List.map(fun (a,b,f,l)->({reg;base={c=a;terms};count=Z.sub b a;top=None},f,l)) !pieces) acc)groups []
 let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
- let live=index_create () and retired=rindex_create () and busy=index_create ()
+ let live=index_create () and retired=rindex_create () and busy=index_create ~timed:true ()
  and inputs=ref [] and private_names=ref [] and consumed=ref [] and uses=ref [] in
+ (* Cost C2: busy reservations by their end; event times never decrease, so one that has ended by
+    an event's time has ended for every later query. *)
+ let busy_due=ref ZMap.empty in
  (* Live entries carry readiness and whether ownership is borrowed. *)
  let live_overlapping line target = index_overlapping line bounds live target in
  let add_live site ready borrowed =
@@ -1655,7 +1750,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      (List.filter_map(fun e->let u,o=e.ipay in
         if (o<>0 && o=owner) || not (Z.gt u time) || disjoint_sites_refined line bounds e.isite target
            || defer_overlap e.isite target then None else Some {e with ipay=u})
-       (index_overlapping ~above:time line bounds busy target));
+       (index_overlapping ~above:time ~window:(time,None,if owner<>0 then Some owner else None) line bounds busy target));
    List.iter(fun e->let ready,_=e.ipay in if Z.gt ready time && not (disjoint_sites_refined line bounds e.isite target)
        && not (defer_overlap e.isite target) then
      fail line "QUBIT_BUSY" (Printf.sprintf "operand is reserved until %s ns" (Z.to_string ready)))
@@ -1669,6 +1764,10 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      compare finish finish') in
  List.iter(fun(time,_,finish,a)->
    time_probe "check_frame";
+   let rec expire () = match ZMap.min_binding_opt !busy_due with
+     | Some (u,es) when Z.leq u time -> busy_due:=ZMap.remove u !busy_due; List.iter (index_expire busy) es; expire ()
+     | _ -> () in
+   expire ();
    let line=a.at_line in
    (* Expired busy reservations are ignored by the [until > time] test; event
       times never decrease, so an expired entry can never become active again. *)
@@ -1711,7 +1810,10 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      (* Step W3: checked above against other actions only; now reserved together. *)
      List.iter(fun s->private_names:=s::!private_names;add_live s a.until false)(a.allocate @ a.private_frame);
      List.iter free a.release;
-     List.iter(fun s->if Z.gt a.until time then index_add ~measure:a.until busy s (a.until,a.owner))a.borrow)
+     List.iter(fun s->if Z.gt a.until time then (
+       match index_add_get ~measure:a.until ~issue:time ~owner:a.owner busy s (a.until,a.owner) with
+       | Some e -> busy_due:=ZMap.update a.until (fun l->Some(e::Option.value ~default:[] l)) !busy_due
+       | None -> ()))a.borrow)
  )events;
  let borrowed=merge_sites 0 !inputs in
  let inix=index_create () in List.iter(fun s->index_add inix s ())borrowed;
@@ -1774,10 +1876,10 @@ let rec_windows_coarse items =
    let s=fst (List.hd ps) in
    ({s with base={s.base with c=lo};count=Z.sub hi lo},(f,l))::acc)groups []
 let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event list) ports =
- let writes=index_create () and decodes=index_create () in
+ let writes=index_create ~timed:true () and decodes=index_create ~timed:true () in
  List.iter(fun e->match e.rkind with
-   | 2->index_add writes e.rsite ((e.rtime,e.rissue),e.rowner)
-   | 3->index_add decodes e.rsite ((e.rtime,e.rissue),e.rowner)
+   | 2->index_add ~measure:e.rtime ~issue:e.rissue ~owner:e.rowner writes e.rsite ((e.rtime,e.rissue),e.rowner)
+   | 3->index_add ~measure:e.rtime ~issue:e.rissue ~owner:e.rowner decodes e.rsite ((e.rtime,e.rissue),e.rowner)
    | _->())events;
  let ext_reads=ref [] and ext_raw=ref [] and cov_reads=ref [] and cov_raw=ref [] in
  List.iter(fun e->time_probe "check_records"; if e.rkind<=1 then (
@@ -1787,8 +1889,11 @@ let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event lis
       issued at or before the read must complete by then. Fix R: a read port
       stands for reads from [rtime] to [rlast]; a producer issued by the last
       of them must be complete by the first. *)
+   (* Cost C1: a producer of the read's own owner, or issued after [rlast], fails the filter here;
+      one of another address shape that completes by [rtime] is passed over by both loops below
+      before anything else is tested. The search skips all three. *)
    let others ix=List.filter(fun x->let (_,issue),o=x.ipay in o<>e.rowner && Z.leq issue e.rlast)
-     (index_overlapping line bounds ix e.rsite) in
+     (index_overlapping ~window:(e.rtime,Some e.rlast,Some e.rowner) line bounds ix e.rsite) in
    let ws=others writes in
    List.iter(fun x->let (t,_),_=x.ipay in if Z.gt t e.rtime && not (disjoint_sites_refined line bounds e.rsite x.isite)
        && not (defer_overlap e.rsite x.isite) then
