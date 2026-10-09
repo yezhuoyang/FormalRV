@@ -1261,6 +1261,19 @@ let pipeline_loops = ref false
    a count reads is not trip-clocked. *)
 let pipelined_inside : string list ref = ref []
 
+(* The same variables, read outside the exponents of powers only.  A count that reads an index
+   only in an exponent (`2^l`) cannot be an `every` loop the VM walks as `step P`: the VM does not
+   evaluate a power there, and walks the enclosing loop trip by trip instead.  So `dyadic-clocks`
+   is vetoed by this list, not by `pipelined_inside`. *)
+let pipelined_plain : string list ref = ref []
+
+(* The variables of [e] outside the exponents of its powers. *)
+let rec vars_outside_pow (e : idx) : string list =
+  match e with
+  | Pow (a, _) -> vars_outside_pow a
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) -> vars_outside_pow a @ vars_outside_pow b
+  | _ -> expr_vars e
+
 (* Optimization `adaptive-pitch` (leaf_artifacts.md Fix A, with its check's corrections).  Off by
    default.  A pipelined loop whose trips conflict at no distance (`all_free`) runs every trip at
    once (`every 0 ns`) when its trip count n is at most B, the most trips whose peaks fit every
@@ -1502,6 +1515,23 @@ let dyadic_clock (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) o
       when free n && mono false v x ->
         let m = Div (n, Pow (Lit 2, x)) and q = Div (n, Pow (Lit 2, Add (x, Lit 1))) in
         Some (Sub (m, q), Sub (at (Sub (hi, Lit 1)) m, at lo q))
+    (* A power of two whose exponent moves with v (a loop over the levels of a power product):
+         E never decreasing:  2^E  <=  2^E[v + 1] - 2^E     summed: 2^E(hi) - 2^E(lo)
+         E never increasing:  2^E  <=  2^(E+1) - 2^(E[v + 1] + 1)    summed: 2^(E(lo)+1) - 2^(E(hi)+1)
+       The first is F(v) - G(v) with F = G(v + 1), the second P(v) - P(v + 1); each fits when E
+       moves by one per trip, which the fit below proves with the facts on powers of two. *)
+    | Pow (Lit 2, x) when mono true v x ->
+        let f = next e in
+        Some (Sub (f, e), Sub (at (Sub (hi, Lit 1)) f, at lo e))
+    | Pow (Lit 2, x) when mono false v x ->
+        (* P = 2^(E+1).  An exponent a - (v + c) is written a - (v + c - 1): equal where a >= v + c,
+           and free of the truncation that P(v + 1) would otherwise meet at the last trip. *)
+        let succ = match x with
+          | Sub (a, Add (Var w, Lit c)) | Sub (a, Add (Lit c, Var w)) when w = v && c >= 1 ->
+              Sub (a, if c = 1 then Var v else Add (Var v, Lit (c - 1)))
+          | _ -> Add (x, Lit 1) in
+        let p = Pow (Lit 2, succ) in
+        Some (Sub (p, next p), Sub (at lo p, at hi p))
     | _ -> None in
   match go (fold trip) with
   | None -> None
@@ -1516,7 +1546,9 @@ let dyadic_clock (v : string) (lo : idx) (hi : idx) (trip : idx) : (idx * idx) o
       let abs = dyadic_abstract (step :: trip :: List.concat_map (fun (x, y) -> [ x; y ]) facts) in
       let ctx = List.fold_left (fun c (x, y) ->
         Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 (abs x)) (Sysc_prove.poly c0 (abs y)))) ctx facts in
-      let ok = try Sysc_prove.geq ~ctx (abs step) (abs trip) with _ -> false in
+      let fits () = try Sysc_prove.geq ~ctx (abs step) (abs trip) with _ -> false in
+      (* the facts on powers of two are the prover's strong ones *)
+      let ok = fits () || (Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) fits) in
       if Sys.getenv_opt "SYSC_DYADIC_TRACE" <> None then
         List.iter (fun (x, y) -> Printf.eprintf "[dyadic]   fact %s >= %s
 %!" (pp x) (pp y)) (dyadic_facts ~equal [ step; trip ]);
@@ -2715,8 +2747,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       [ Sysc_lin.fsub (Sysc_lin.form_of (Var v)) (Sysc_lin.form_of lo)
       ; Sysc_lin.fadd (Sysc_lin.fsub (Sysc_lin.below_form hi) (Sysc_lin.form_of (Var v))) ([], -1) ]
       @ Sysc_lin.choice_facts lo @ Sysc_lin.choice_facts hi in
-    let saved_pipelined = !pipelined_inside in
-    pipelined_inside := [];
+    let saved_pipelined = !pipelined_inside and saved_plain = !pipelined_plain in
+    pipelined_inside := []; pipelined_plain := [];
     let b, finish, live_after = with_enclosing v lo hi @@ fun () ->
       if range = [] then nested ctx ~budget:(inner_budget ()) ~live0:(Some 0) at body
       else with_more_facts ~frames:false ~terms:[ Var v ] range (fun () ->
@@ -2725,8 +2757,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     let loop_trips k (seg : placed list) (s : int) =
       if !derive_contracts then
         printed_trips ~count:(Sub (hi, lo)) k (printed_trip seg s) (seg_patch_peak seg) in
-    let body_pipelined = !pipelined_inside in
+    let body_pipelined = !pipelined_inside and body_plain = !pipelined_plain in
     pipelined_inside := body_pipelined @ saved_pipelined;
+    pipelined_plain := body_plain @ saved_plain;
     let span = relative_span finish at in
     let clocked = !trip_clocks && List.mem v (expr_vars (span_bound span))
                   && clockable v (span_bound span)
@@ -2744,7 +2777,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     last_presence := (match !last_body with
       | (0, [ seg ]) when single -> Some seg
       | _ -> None);
-    if piped <> None then pipelined_inside := expr_vars lo @ expr_vars hi @ !pipelined_inside;
+    if piped <> None then begin
+      pipelined_inside := expr_vars lo @ expr_vars hi @ !pipelined_inside;
+      pipelined_plain := vars_outside_pow lo @ vars_outside_pow hi @ !pipelined_plain end;
     let indep = if !independent_trips && piped = None && not clocked && not single
       then independent_loop v lo hi body (span_bound span) live_after else None in
     match piped with
@@ -2867,6 +2902,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     | None when indep <> None ->
         let period, total = Option.get indep in
         pipelined_inside := expr_vars lo @ expr_vars hi @ !pipelined_inside;
+        pipelined_plain := vars_outside_pow lo @ vars_outside_pow hi @ !pipelined_plain;
         ("independent loop " ^ v, S.ForRange (v, lo, hi, period, b), total, live_after)
     | None ->
         let trip = span_bound span in
@@ -2877,7 +2913,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         end else
         (* `dyadic-clocks`: the fallback's own alternative, before the widest trip *)
         let dyadic = if !dyadic_clocks && not single && List.mem v (expr_vars trip)
-                        && not (List.mem v (expr_vars lo @ expr_vars hi)) && not (List.mem v body_pipelined)
+                        && not (List.mem v (expr_vars lo @ expr_vars hi)) && not (List.mem v body_plain)
           then dyadic_clock v lo hi trip else None in
         match dyadic with
         | Some (step, total) when S.declared_step v step ->
