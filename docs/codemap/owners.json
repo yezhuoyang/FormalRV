@@ -131,12 +131,5 @@
   "rule": "in flight (owner decisions 2026-10-06; design FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery): additive edits for the `part`/`system` blocks and the `surgery`/`extract surgery`/`split` statements; developed on a git worktree branch, merged only after review; tell me before restructuring these files",
   "paths": "compiler/lib/syntax/{qec_ast,qec_print,qec_text_input}.ml, compiler/lib/qec_admission/**, compiler/lib/qppm_to_qec/lower_surgery*.ml (new), compiler/bin/prepare_qec.ml (one --opt arm), compiler/test/surgery_*.ml (new)",
   "since": "2026-10-06"
- },
- {
-  "session": "formalrv-70 (VM, Gidney2025; was 0e/33/9e)",
-  "lane": "fuse-fanout link into the Lean .qec model (owner decision 2026-10-07, Option A)",
-  "rule": "in flight: optional MergedBlock.fan field, its semantics, reader and the Lays/LayoutMainM case; design compiler/_scratch/fanout-guard-20261007/DESIGN_fan_link.md (reviewed by formalrv-53); tell me before editing these files",
-  "paths": "FormalRV/QParamQEC/Syntax.lean, FormalRV/Compile/Passes/QecSemantics.lean, FormalRV/Compile/Artifact/ArtifactRead.lean, FormalRV/Compile/Passes/LayoutRulesM.lean, FormalRV/Compile/Passes/LayoutMainM.lean",
-  "since": "2026-10-07"
  }
 ]
