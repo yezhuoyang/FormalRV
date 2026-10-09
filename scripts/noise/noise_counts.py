@@ -195,7 +195,7 @@ def read_block(path):
 
 
 # ---- relevance: which parameters a count depends on ------------------------------------------
-TABLES = ('T', 'Tbar')
+TABLES = ('T', 'Tbar', 'Tanf')   # Tanf: Gidney2025's lookup table (its unary QROM leaves)
 
 
 def reads(e, defs, rel, table_mode):
@@ -286,6 +286,8 @@ class Ev:
                 return ct_l(i)
             if e[1] == 'tSynth':
                 return ct_t(i)
+            if isinstance(self.point.get(e[1]), list):    # a table the point supplies (a prime list)
+                return self.point[e[1]][i]
             raise KeyError(f'array {e[1]}')
         if k == 'ite':
             op, l, r, a, b = e[1:]
