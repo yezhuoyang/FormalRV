@@ -41,7 +41,12 @@ let decide_presences ?(sums = false) (e : idx) : idx =
 
 let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
   if sub = [] then p else
-  let s e = fold (subst_idx sub e) in
+  (* one memo for the whole substitution: a node shared by many indices (a factory's work
+     qubits, `base + k` for thousands of k) is substituted once, so the results share it too
+     and the physical fold and form caches see it once (P6 read a magic state's 18,099 work
+     qubits at a shifted trip, each copy of the base folded and split anew) *)
+  let memo = IndexNodes.create 64 in
+  let s e = fold (subst_idx ~memo sub e) in
   let q = function
     | QD e -> QD (s e) | QG (g, e) -> QG (g, s e) | QA e -> QA (s e) | QP e -> QP (s e) in
   let b = function

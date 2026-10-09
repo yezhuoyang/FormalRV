@@ -40,10 +40,20 @@ let rec terms (e : idx) : ((string * int) list * int) =
       List.map (fun (v, x) -> (v, k * x)) t, k * c
   | Var v -> [ (v, 1) ], 0
   | e -> [ (atom_name e, 1) ], 0
+(* The sum of two term lists: each atom's coefficients added, zeros dropped, sorted by atom
+   (the atoms are distinct, so by `compare` on the pairs).  A sort and one pass: the prover
+   adds forms millions of times (`two_facts` tries every pair of facts). *)
 and merge a b =
-  let tbl = Hashtbl.create 8 in
-  List.iter (fun (v, k) -> Hashtbl.replace tbl v (k + Option.value ~default:0 (Hashtbl.find_opt tbl v))) (a @ b);
-  Hashtbl.fold (fun v k acc -> if k = 0 then acc else (v, k) :: acc) tbl [] |> List.sort compare
+  let l = List.stable_sort (fun (x, _) (y, _) -> compare (x : string) y) (List.rev_append (List.rev a) b) in
+  let rec go acc = function
+    | [] -> List.rev acc
+    | (v, k) :: rest ->
+        let rec sum k = function
+          | (v', k') :: rest when v' = v -> sum (k + k') rest
+          | rest -> (k, rest) in
+        let k, rest = sum k rest in
+        go (if k = 0 then acc else (v, k) :: acc) rest in
+  go [] l
 
 let split_terms (e : idx) : string * int =
   let t, c = terms (fold e) in
@@ -63,7 +73,15 @@ let point (e : idx) : span = let s, c = split e in { sig_ = s; lo = c; len = Som
 
 (* A signature's terms `k*atom`, split at the top level (an atom may contain `+` inside its
    parentheses). *)
-let sig_terms (s : string) : (string * int) list =
+let sig_terms_memo : (string, (string * int) list) Hashtbl.t = Hashtbl.create 1024
+let rec sig_terms (s : string) : (string * int) list =
+  match Hashtbl.find_opt sig_terms_memo s with
+  | Some t -> t
+  | None ->
+      let t = sig_terms_uncached s in
+      if Hashtbl.length sig_terms_memo > 200_000 then Hashtbl.reset sig_terms_memo;
+      Hashtbl.replace sig_terms_memo s t; t
+and sig_terms_uncached (s : string) : (string * int) list =
   if s = "" then [] else begin
     let parts = ref [] and depth = ref 0 and start = ref 0 in
     String.iteri (fun i c ->
@@ -266,10 +284,11 @@ let two_facts (fs : form list) (f : form) : bool =
       match List.assoc_opt v (fst g) with
       | Some gk when gk <> 0 && k <> 0 && (k > 0) = (gk > 0) && k mod gk = 0 -> Some (k / gk)
       | _ -> None) t) in
-  let step f = List.concat_map (fun g ->
-      if helps f g then List.map (fun l -> fsub f (fscale l g)) (scales f g) else []) fs in
-  let once = step f in
-  List.exists nonneg once || List.exists (fun f' -> List.exists nonneg (step f')) once
+  (* the same candidates in the same order, each built when it is reached *)
+  let step f = Seq.concat_map (fun g ->
+      if helps f g then Seq.map (fun l -> fsub f (fscale l g)) (List.to_seq (scales f g)) else Seq.empty) (List.to_seq fs) in
+  let once = Seq.memoize (step f) in
+  Seq.exists nonneg once || Seq.exists (fun f' -> Seq.exists nonneg (step f')) once
 
 (* ---- a fact times an atom (off unless a caller asks, `with_fact_atoms`) ----
    Atoms denote naturals, so a nonnegative fact g times an atom x is nonnegative:
@@ -466,8 +485,21 @@ let geq_by ?(extra = []) (sa : string) (ca : int) (sb : string) (cb : int) : boo
    facts?  One lies above the other's end, or, for a known-nonzero form, it does in each of
    the two strict cases. *)
 let separated_memo : (int * string * int * int * string * int * int, bool) Hashtbl.t = Hashtbl.create 4096
+(* `geq_by` asks about the form sb - sa + (cb - ca) alone: two span pairs of the same two
+   signatures whose ends differ by the same constant ask the same question (a fan of spans at
+   one stride asks it once per distance, not once per pair).  Kept per fact context, as
+   `separated_memo` is. *)
+let geq_memo : (int * form list * string * string * int, bool) Hashtbl.t = Hashtbl.create 4096
+let geq_by_memo ~(extra : form list) (sa : string) (ca : int) (sb : string) (cb : int) : bool =
+  let key = (!facts_gen, extra, sa, sb, cb - ca) in
+  match Hashtbl.find_opt geq_memo key with
+  | Some x -> x
+  | None ->
+      let x = geq_by ~extra sa ca sb cb in
+      if Hashtbl.length geq_memo > 1_000_000 then Hashtbl.reset geq_memo;
+      Hashtbl.replace geq_memo key x; x
 let separated (sa : string) (alo : int) (ahi : int) (sb : string) (blo : int) (bhi : int) : bool =
-  let apart extra = geq_by ~extra sa ahi sb blo || geq_by ~extra sb bhi sa alo in
+  let apart extra = geq_by_memo ~extra sa ahi sb blo || geq_by_memo ~extra sb bhi sa alo in
   if not (has_facts ()) then apart [] else
   let key = (!facts_gen, sa, alo, ahi, sb, blo, bhi) in
   match Hashtbl.find_opt separated_memo key with
@@ -477,6 +509,22 @@ let separated (sa : string) (alo : int) (ahi : int) (sb : string) (blo : int) (b
         apart [ fadd e ([], -1) ] && apart [ fadd (fneg e) ([], -1) ]) !facts_ne in
       if Hashtbl.length separated_memo > 1_000_000 then Hashtbl.reset separated_memo;
       Hashtbl.replace separated_memo key x; x
+
+(* `rising sa sb`: does `provable_ge (sb - sa + c)` only stay true as the constant c grows, so that
+   one answer at c settles every larger c?  It does when the form's atoms all have positive
+   coefficients, it reads no quotient (no lemmas, no simplex) and the product rules are off:
+   then `provable_ge` is `nonneg f || two_facts fs f`, and
+   * a fact g can help f (`two_facts`) only through the constant (f has no negative atom): if
+     f - l*g is nonnegative, f + d - l*g is too, and once the constant c + d is nonnegative f + d
+     itself is;
+   * on a second step from f' = f - l*g: a fact that helps f' through an atom helps f' + d with
+     the same scales (they depend on the atoms only); one that helps only through the constant
+     leaves f' with no negative atom, so f' + d is nonnegative once its constant is, and f' + d
+     is among the first step's forms.
+   So `geq_by sa ca sb cb` at one (ca, cb) is also true at every pair with a larger cb - ca. *)
+let rising (sa : string) (sb : string) : bool =
+  let d = merge (sig_terms sb) (List.map (fun (v, k) -> (v, - k)) (sig_terms sa)) in
+  d <> [] && List.for_all (fun (_, k) -> k > 0) d && not !fact_atoms && not (reads_quotient (d, 0))
 
 (* May the two spans share an address?  Same-signature spans with literal lengths are
    compared by their constants; spans of different signatures are separated when one lies
