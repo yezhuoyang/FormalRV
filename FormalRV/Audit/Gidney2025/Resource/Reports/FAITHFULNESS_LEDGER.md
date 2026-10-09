@@ -411,3 +411,23 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
     - `N_T` is unchanged and `N_L` drops 16% (2.39·10¹¹ → 2.00·10¹¹).
     - The `.qppm` and the cold `.qec` regenerate. The combined staged compile is running.
     - The Lean repair, about 30 modules, has started on the branch.
+
+**The two schedule fixes, measured (2026-10-09, provisional: branch artifacts, not installed).**
+- **Listing.** Branch `g25-phaseup-parity` (the phaseup as one record-parity grid, first in its
+  gadget form), compiled by branch `sysc-dyadic-pow` (telescoped power-product levels) with the S-CCX
+  point's recipe. md5 `7f025aaf…`, 45 min to compile. Checkers: C5 all proved; C6 0 not proved and the
+  same 82 overlapping loops left to the VM.
+- **VM** (installed `9dabe3ba`, 1.5M-qubit machine): RESOURCE_VALIDATED,
+  **2,455,617,834,660,964 ns = 28.42 d**, 1,116,399 peak qubits, every service unchanged. That is −50%
+  against the S-CCX point's 57.17 d.
+  - Per prime: 228.2 s → 113.5 s.
+  - `gUnloop3`: 104.8 s → 37.7 s. `gLoop1`: 99.5 s → 61.2 s.
+- **Still open before either fix is installed.**
+  - **The parity rewrite** changes the source program, so its Lean proofs must be repaired first
+    (plan: `docs/design/GIDNEY2025_PHASEUP_PARITY.md` on the branch). Its inline form, which the Lean
+    front end accepts, needs its own compile.
+  - **The compiler fix:** the corpus (66 examples, 65 listings) is identical.
+    - GE2021's listing changes: 16.304 d → 16.052 d by `fast_span`, accepted by C6. Its VM check
+      needs that lane's machine, which has `decoder_window_rounds`.
+    - CainXu2026's current `.qec` is refused by both compilers (`unaryQROMSegCoh: a mask=input family
+      names no source cell`), so it could not be compared.

@@ -336,3 +336,8 @@ serial path. Without them the same program would schedule at about 25.9 days.
   bound on any schedule of the program.
 - The two removable items are estimates of the declared time each would save. Neither has been
   compiled and VM-checked.
+
+**Measured 2026-10-09 (provisional).** The two fixes were applied together on branches and the
+listing was recompiled. The VM validates it on the 1.5M-qubit machine at **28.42 days**, against
+57.17. The estimate above was 25.9; the telescoped level steps are slightly longer than the exact
+level sums. Details and what remains before installation: the faithfulness ledger, 2026-10-09.
