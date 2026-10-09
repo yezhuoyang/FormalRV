@@ -8,14 +8,26 @@
 exception Error of string * string * int
 (* OCaml 4.14's List.map, List.mapi, List.concat and (@) recurse once per element, and a frame's
    record and window lists reach millions of entries at paper scale. These build the same lists,
-   applying the function in the same order, in constant stack. *)
+   applying the function in the same order (left to right), in constant stack: tail recursion
+   modulo cons (OCaml >= 4.14) fills each cell in place, so each list is allocated once, not
+   built reversed and reversed again. *)
 module List = struct
   include List
-  let map f l = rev (rev_map f l)
-  let mapi f l = let i=ref (-1) in rev (rev_map (fun x -> incr i; f !i x) l)
-  let concat ls = rev (fold_left (fun acc l -> rev_append l acc) [] ls)
+  let[@tail_mod_cons] rec map f = function [] -> [] | x :: l -> let y = f x in y :: map f l
+  let mapi f l =
+    let[@tail_mod_cons] rec go i = function [] -> [] | x :: l -> let y = f i x in y :: go (i + 1) l in
+    go 0 l
+  let[@tail_mod_cons] rec append a b = match a with [] -> b | x :: r -> x :: append r b
+  let[@tail_mod_cons] rec concat = function [] -> [] | l :: r -> prepend l r
+  and[@tail_mod_cons] prepend l r = match l with [] -> concat r | x :: l' -> x :: prepend l' r
 end
-let (@) a b = List.rev_append (List.rev a) b
+let (@) = List.append
+(* Collector setting for paper-scale runs: a 64 MiB minor heap (8M words, against the runtime's
+   default 256K) about halves the time of the paper listings, because most values here die young
+   and are no longer promoted and marked.  It changes when memory is reclaimed, never a result.
+   OCAMLRUNPARAM, when set, keeps the runtime's own parsing of it. *)
+let () = if Sys.getenv_opt "OCAMLRUNPARAM"=None && Sys.getenv_opt "CAMLRUNPARAM"=None then
+  Gc.set {(Gc.get ()) with Gc.minor_heap_size=8*1024*1024}
 exception Split_loop of string * int
 (* Gap bases (see the statement rule in [walk_frame]). [gap_ok]: the `every` loop regions being
    walked whose index may carry a gap base, each with the depth of the call stack its body is
@@ -31,7 +43,56 @@ let diag_tick : (unit -> unit) ref = ref (fun () -> ())
 let diag_line = ref 0
 let diag_active : string list ref = ref []
 let probe_sites : (string, int) Hashtbl.t = Hashtbl.create 16
-let probe_bump k = Hashtbl.replace probe_sites k (1 + Option.value ~default:0 (Hashtbl.find_opt probe_sites k))
+(* The probe counts are read only by the diagnostics (FORMALRV_VM_DIAG, FORMALRV_VM_PROGRESS); a
+   hot path bumps one per event, so they are kept only when one of those is asked for. *)
+let probe_on = Sys.getenv_opt "FORMALRV_VM_DIAG"<>None || Sys.getenv_opt "FORMALRV_VM_PROGRESS"=Some "1"
+let probe_bump k = if probe_on then Hashtbl.replace probe_sites k (1 + Option.value ~default:0 (Hashtbl.find_opt probe_sites k))
+(* FORMALRV_VM_MEMPROF=FILE[:RATE] (diagnostics only; no verdict depends on it): a statistical
+   allocation profile by call stack (Gc.Memprof, RATE samples per allocated word, default 1e-6),
+   written at exit: which functions allocate the words the collector then has to scan. *)
+let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
+  | None -> ()
+  | Some spec ->
+    let path, rate = match String.rindex_opt spec ':' with
+      | Some i when i > 1 && Option.is_some (float_of_string_opt (String.sub spec (i+1) (String.length spec - i - 1))) ->
+        String.sub spec 0 i, float_of_string (String.sub spec (i+1) (String.length spec - i - 1))
+      | _ -> spec, 1e-6 in
+    let stacks : (string, int ref) Hashtbl.t = Hashtbl.create 4096 in
+    (* FORMALRV_VM_MEMPROF_TIME=1: weigh each sample by the process cpu time (microseconds) since
+       the previous one instead of its words, a cpu profile sampled at the allocation points *)
+    let timed = Sys.getenv_opt "FORMALRV_VM_MEMPROF_TIME" = Some "1" in
+    let last = ref (Sys.time ()) in
+    let record (a : Gc.Memprof.allocation) =
+      let w = if not timed then a.Gc.Memprof.n_samples else begin
+        let now = Sys.time () in let d = now -. !last in last := now; int_of_float (d *. 1e6) end in
+      if w > 0 then begin
+      let names = match Printexc.backtrace_slots a.Gc.Memprof.callstack with
+        | None -> [] | Some s -> List.filter_map Printexc.Slot.name (Array.to_list s) in
+      let key = String.concat ";" (List.rev names) in
+      (match Hashtbl.find_opt stacks key with
+       | Some r -> r := !r + w
+       | None -> Hashtbl.add stacks key (ref w))
+      end;
+      None in
+    ignore (Gc.Memprof.start ~sampling_rate:rate ~callstack_size:64
+              { Gc.Memprof.null_tracker with Gc.Memprof.alloc_minor = record; alloc_major = record });
+    at_exit (fun () ->
+      Gc.Memprof.stop ();
+      let incl = Hashtbl.create 1024 and excl = Hashtbl.create 1024 and total = ref 0 in
+      let bump t k n = Hashtbl.replace t k (n + Option.value ~default:0 (Hashtbl.find_opt t k)) in
+      Hashtbl.iter (fun key r ->
+        total := !total + !r;
+        let fs = String.split_on_char ';' key in
+        List.iter (fun f -> bump incl f !r) (List.sort_uniq compare fs);
+        (match List.rev fs with f :: _ -> bump excl f !r | [] -> ())) stacks;
+      let o = open_out path in
+      let dump label t = Hashtbl.fold (fun k n acc -> (n, k) :: acc) t [] |> List.sort compare |> List.rev
+        |> List.iteri (fun i (n, k) -> if i < 300 then
+             Printf.fprintf o "%s %d %.1f%% %s\n" label n (100. *. float n /. float (max 1 !total)) k) in
+      Printf.fprintf o "samples %d rate %g\n" !total rate;
+      dump "self" excl; dump "incl" incl;
+      dump "stack" (let t = Hashtbl.create 1024 in Hashtbl.iter (fun k r -> Hashtbl.replace t k !r) stacks; t);
+      close_out o)
 let time_probe where =
   probe_bump where;
   incr time_probe_count;
@@ -1751,10 +1812,15 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
         if (o<>0 && o=owner) || not (Z.gt u time) || disjoint_sites_refined line bounds e.isite target
            || defer_overlap e.isite target then None else Some {e with ipay=u})
        (index_overlapping ~above:time ~window:(time,None,if owner<>0 then Some owner else None) line bounds busy target));
+   (* The live entries not ready at [time], from [compatible]: since it was read, this cover has
+      only added (and coalesced) borrowed entries ready at 0, which this test never reports, and a
+      search sorts its hits by sequence number, so the entries reported, and their order, are those
+      of a second search of [live] (the groups of other shapes, the only ones a search can refuse
+      on, are unchanged and were searched for [compatible]). *)
    List.iter(fun e->let ready,_=e.ipay in if Z.gt ready time && not (disjoint_sites_refined line bounds e.isite target)
        && not (defer_overlap e.isite target) then
      fail line "QUBIT_BUSY" (Printf.sprintf "operand is reserved until %s ns" (Z.to_string ready)))
-     (index_overlapping ~above:time line bounds live target) in
+     compatible in
  let events=List.concat_map(fun a->
    [a.at_time,a.rank,false,a] @ (if a.private_frame=[] && a.give=[] && a.take=[] then [] else [a.until,a.rank,true,a]))actions
    |> List.sort(fun(t,r,finish,a)(u,s,finish',b)->let c=Z.compare t u in if c<>0 then c else
@@ -2417,7 +2483,7 @@ let cm_value evs s e n syndrome =
    instant the callee stopped charging it; if the caller reads it, the caller charges it from that
    origin, so a value is charged to its last read wherever that read is, and never-read values die
    at their write (owner, 2026-09-29). *)
-let record_liveness ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
+let record_liveness_ref ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
   let evs=ref [] and exp=ref [] and imp=ref [] and never=ref Z.zero and undecoded=ref Z.zero
   and unwritten=ref Z.zero and tail=ref finish in
   let accs=List.filter (fun (_,_,(s:site),_)->Z.sign s.count>0) accs in
@@ -2493,6 +2559,139 @@ let record_liveness ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
     done) groups;
   if root then (cm_never_read:= !never; cm_never_decoded:= !undecoded; cm_unwritten:= !unwritten);
   !evs, cm_merge_exp !exp, merge_sites 0 !imp, !tail
+(* [record_liveness]: the same result as [record_liveness_ref] (the same events in the same order,
+   the same exports, imports, tail and program counts, and the same calls of [disjoint] in the same
+   order), in time linear in the accesses of each piece instead of a sort per piece and a pass over
+   every open value per read.
+   * Sorting.  A piece's own accesses are a subsequence of the group's items in reverse array order
+     (the order the reference's cover lists hold), and a stable sort of a subsequence is the
+     subsequence of the stable sort: the items are sorted once and distributed to the pieces in
+     that order.  Likewise the expanded foreign reads are sorted once, and a piece keeps those whose
+     read [disjoint] does not separate from it (asked in the reference's order).  The reference
+     sorts [own @ other] stably, so equal keys keep own entries first: the two sorted lists are
+     merged with own entries winning ties.
+   * Open values.  A read updates every open value the same way, so each value records, when it
+     opens, the count of own reads and of foreign reads so far and the running sums of foreign read
+     widths: its last own read is the latest own read when any came after it, likewise its last
+     foreign read, and its foreign width is the sum of the kind-0 foreign widths after it plus the
+     kind-4 foreign widths at its own start instant after it ([lv_cell] holds the running kind-4
+     sum at the end of the instant it opened in, when it opened at its start). *)
+type lv={lv_s:Z.t;lv_o:Z.t;lv_own:int;lv_f:int;lv_p0:Z.t;lv_p4:Z.t;lv_cell:Z.t option ref option}
+let record_liveness ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
+  let evs=ref [] and exp=ref [] and imp=ref [] and never=ref Z.zero and undecoded=ref Z.zero
+  and unwritten=ref Z.zero and tail=ref finish in
+  let accs=List.filter (fun (_,_,(s:site),_)->Z.sign s.count>0) accs in
+  List.iter (fun (_,_,(s:site),_)->if starts "source" s.reg then cm_source:=true) accs;
+  let groups=Hashtbl.create 16 and byreg=Hashtbl.create 4 in
+  List.iter (fun ((_,_,(s:site),_) as a)->let key=(s.reg,s.base.terms) in
+    match Hashtbl.find_opt groups key with
+    | None->Hashtbl.add groups key [a];
+      Hashtbl.replace byreg s.reg (key::Option.value ~default:[] (Hashtbl.find_opt byreg s.reg))
+    | Some l->Hashtbl.replace groups key (a::l)) accs;
+  let disjoint=cm_disjoint bounds in
+  let order k=if k=0 then 0 else if k=4 then 2 else 1 in
+  let cmp (t1,k1,_,_) (t2,k2,_,_)=let c=Z.compare t1 t2 in if c<>0 then c else compare (order k1) (order k2) in
+  Hashtbl.iter (fun ((reg,terms) as key) items->
+    let syndrome=reg="syndrome" in
+    let items=Array.of_list items in
+    let lo=Array.fold_left (fun m (_,_,(s:site),_)->Z.min m s.base.c) (let (_,_,(s:site),_)=items.(0) in s.base.c) items
+    and hi=Array.fold_left (fun m (_,_,(s:site),_)->Z.max m (Z.add s.base.c s.count)) Z.zero items in
+    let hull={reg;base={c=lo;terms};count=Z.sub hi lo;top=None} in
+    let foreign=List.concat_map (fun k->if k=key then [] else
+        List.filter (fun (_,kind,s,_)->(kind=0 || kind=4) && not (disjoint hull s)) (Hashtbl.find groups k))
+      (Hashtbl.find byreg reg) in
+    let points=Array.of_list (List.sort_uniq Z.compare
+      (Array.fold_left (fun acc (_,_,(s:site),_)->s.base.c::Z.add s.base.c s.count::acc) [] items)) in
+    let n=Array.length points in
+    let find x=let rec go l h=if l>=h then l else let m=(l+h)/2 in if Z.lt points.(m) x then go (m+1) h else go l m in go 0 n in
+    (* the items in reverse array order, sorted once; each piece's list in that order *)
+    let ni=Array.length items in
+    let sorted_items=List.stable_sort (fun (_,a) (_,b)->cmp a b)
+      (List.init ni (fun j->let i=ni-1-j in let (t,k,s,o)=items.(i) in (s,(t,k,false,o)))) in
+    let cover=Array.make (max 0 (n-1)) [] in
+    List.iter (fun ((s:site),e)->
+      for i=find s.base.c to find (Z.add s.base.c s.count)-1 do cover.(i)<-e::cover.(i) done) (List.rev sorted_items);
+    let farr=Array.of_list foreign in
+    let nf=Array.length farr in
+    let wide=nf*(max 1 (n-1))>2_000_000 in
+    (* the foreign reads expanded as the reference expands them (a kind-0 and a kind-4 entry each),
+       with their index, sorted once *)
+    let fsorted=List.stable_sort (fun (_,a) (_,b)->cmp a b)
+      (List.concat (List.mapi (fun j (t,_,(s:site),_)->[(j,(t,0,true,s.count));(j,(t,4,true,s.count))]) foreign)) in
+    let fall=List.map snd fsorted in
+    for i=0 to n-2 do if cover.(i)<>[] then (
+      let piece={reg;base={c=points.(i);terms};count=Z.sub points.(i+1) points.(i);top=None} in
+      let other=if wide || nf=0 then fall else (
+        let keep=Array.map (fun (_,_,s,_)->not (disjoint piece s)) farr in
+        List.filter_map (fun (j,e)->if keep.(j) then Some e else None) fsorted) in
+      let must=ref false and imported=ref false and init=ref false and seen=ref false in
+      let own_seq=ref 0 and own_last=ref Z.zero and f_seq=ref 0 and f_last=ref Z.zero
+      and p0=ref Z.zero and p4=ref Z.zero in
+      let inst=ref None and inst_cell=ref (ref None) in
+      let opened=ref [] in
+      let open_value s o t=
+        {lv_s=s;lv_o=o;lv_own= !own_seq;lv_f= !f_seq;lv_p0= !p0;lv_p4= !p4;
+         lv_cell=if Z.equal s t then Some !inst_cell else None} in
+      let value v=
+        let last=if !own_seq>v.lv_own then Some !own_last else None in
+        let fl=if !f_seq>v.lv_f then Some !f_last else None in
+        let at_start=match v.lv_cell with
+          | None->Z.zero
+          | Some c->Z.sub (match !c with Some e->e | None-> !p4) v.lv_p4 in
+        (v.lv_s,last,v.lv_o,fl,Z.add (Z.sub !p0 v.lv_p0) at_start) in
+      let charge (_,last,o,fl,fw)=
+        (match last with Some l->cm_value evs o l piece.count syndrome | None->());
+        (match fl with Some l->cm_value evs o l (Z.min piece.count fw) syndrome | None->());
+        if Option.is_none last && Option.is_none fl && root && not !seen then (
+          if syndrome then undecoded:=Z.add !undecoded piece.count else never:=Z.add !never piece.count) in
+      let step (t,k,foreign,o)=
+        (match !inst with
+         | Some u when Z.equal u t->()
+         | _->(!inst_cell):=Some !p4; inst_cell:=ref None; inst:=Some t);
+        if k=0 || k=4 then (
+          if not foreign then seen:=true;
+          if not foreign && not !must then (
+            imported:=true;
+            if root && not !init then (init:=true;
+              if starts "source" reg then opened:=open_value Z.zero Z.zero t :: !opened
+              else unwritten:=Z.add !unwritten piece.count));
+          if foreign then (incr f_seq; f_last:=t; if k=0 then p0:=Z.add !p0 o else p4:=Z.add !p4 o)
+          else (incr own_seq; own_last:=t))
+        else if k=2 || k=5 then (if k=5 then seen:=true; List.iter (fun v->charge (value v)) !opened; must:=true;
+          opened:=[open_value t o t])
+        else (if k=6 then seen:=true; opened:=open_value t o t :: !opened) in
+      (* the stable merge of the two sorted lists, own entries first on equal keys *)
+      let rec merge a b=match a,b with
+        | [],l | l,[]->List.iter step l
+        | x::a',y::b'->if cmp x y<=0 then (step x; merge a' b) else (step y; merge a b') in
+      merge cover.(i) other;
+      let opened=List.map value !opened in
+      if !imported && not root then imp:=piece:: !imp;
+      if not root && opened<>[] then (
+        exp:=(piece,(if !must then 2 else 0) lor (if !seen then 4 else 0)):: !exp;
+        List.iter (fun (_,last,o,_,_)->tail:=Z.min !tail (match last with Some l->l | None->o)) opened);
+      List.iter (fun ((_,last,_,fl,_) as v)->if root || Option.is_some last || Option.is_some fl then charge v) opened)
+    done) groups;
+  if root then (cm_never_read:= !never; cm_never_decoded:= !undecoded; cm_unwritten:= !unwritten);
+  !evs, cm_merge_exp !exp, merge_sites 0 !imp, !tail
+(* FORMALRV_VM_CHECK_LIVENESS=1 (verification of the above): run both and require the same result. *)
+let record_liveness =
+  if Sys.getenv_opt "FORMALRV_VM_CHECK_LIVENESS"<>Some "1" then record_liveness else
+  fun ~root bounds accs finish ->
+    let snap ()=(!cm_never_read, !cm_never_decoded, !cm_unwritten, !cm_source) in
+    let run f=match f ~root bounds accs finish with
+      | r->let s=snap () in Ok (r, s)
+      | exception (Error _ | Not_found | Invalid_argument _ | Failure _ | Division_by_zero as e)->Error (Printexc.to_string e) in
+    let a=run record_liveness_ref in
+    let b=run record_liveness in
+    let same=match a,b with
+      | Ok ((ea,xa,ia,ta),sa), Ok ((eb,xb,ib,tb),sb)->
+        let ev e=List.map (fun c->(c.cat,c.ckey,c.cmem,Array.to_list c.cd)) e in
+        ev ea=ev eb && xa=xb && ia=ib && Z.equal ta tb && sa=sb
+      | Error x, Error y->x=y
+      | _->false in
+    if not same then fail 0 "INTERNAL" "record_liveness differs from record_liveness_ref";
+    match b with Ok (r,_)->r | Error _->record_liveness_ref ~root bounds accs finish
 (* The same charges without matching reads to writes: every written value is live to the frame's
    end, every read is an import (at the root, live from time 0). Used only if the matcher fails. *)
 let cm_fallback ~root (accs:(Z.t*int*site*Z.t) list) finish =
@@ -2543,12 +2742,23 @@ let cm_loop ?(may=false) ?(seq=false) bounds symbol first trips (child:summary) 
        else Z.succ (Z.fdiv (Z.sub hi x) a),Z.pred (Z.cdiv (Z.sub lo x) a) in
      let l=Z.max dlo (Z.of_int (if seq then 1 else 1-trips)) and u=Z.min dhi (Z.of_int (trips-1)) in
      Z.leq l u && not (Z.equal l Z.zero && Z.equal u Z.zero)) in
-  let hull s=let h,_,_=cm_hull symbol first trips s in h in
-  let held syndrome=if trips<=1 then Z.zero else
-    Z.min (cells syndrome) (List.fold_left (fun a ((s:site),_)->if (s.reg="syndrome")<>syndrome then a else
-      let h,n,_=cm_hull symbol first trips s in
-      let m=List.fold_left (fun m i->if cross_trip s i then Z.add m (meet h (hull i)) else m) Z.zero child.cimp in
-      Z.add a (Z.min n m)) Z.zero child.cexp) in
+  (* The import hulls, once (cm_hull is a function of the site).  Every term below is at least
+     zero, so a sum already at its cap is final: an export stops adding meets at its own count n,
+     and the loop stops adding exports at [cells] (the same minimum, fewer disjointness tests). *)
+  let imports=List.map (fun i->(i,lazy (let h,_,_=cm_hull symbol first trips i in h))) child.cimp in
+  let held syndrome=if trips<=1 then Z.zero else begin
+    let cap=cells syndrome in
+    let rec exports a=function
+      | [] -> a
+      | _ when Z.geq a cap -> a
+      | ((s:site),_)::rest->if (s.reg="syndrome")<>syndrome then exports a rest else
+        let h,n,_=cm_hull symbol first trips s in
+        let rec meets m=function
+          | [] -> m
+          | _ when Z.geq m n -> m
+          | (i,hi)::rest->meets (if cross_trip s i then Z.add m (meet h (Lazy.force hi)) else m) rest in
+        exports (Z.add a (Z.min n (meets Z.zero imports))) rest in
+    Z.min cap (exports Z.zero child.cexp) end in
   held false,held true,cm_merge_exp (List.map (fun (h,k,_)->(h,k)) ex),imps
 (* The cells a parity's family `⊕ v < n . (band ∧ ... ∧ mask)` reads: every band at every term,
    whatever its mask. Up to 4096 terms one by one; beyond that, or when n is not a number here, the

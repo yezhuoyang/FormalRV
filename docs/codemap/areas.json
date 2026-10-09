@@ -185,7 +185,7 @@
     "status": "active",
     "purpose": "Checkers, generators, audit wrappers and Lean scripts. scripts/program_sources.py is the only Python reader of program stage folders; scripts/codemap is this index.",
     "add_here": "A checker that CI or agents run repeatedly. One-off probes belong in compiler/_scratch or the session scratchpad, not here.",
-    "entry_points": "program_sources.py, check_audit_layout.py, point_folder.py (install / install-paper / verify [--rerun VM] / recover: one complete folder per fixed machine point, with its machine file, stage folder, compile report and VM verdict; design docs/design/SYSPROG_GENERATED_CONTRACTS.md), check_staged_corpus.py, check_prover_certificates.py (Lean kernel re-check of the staged prover's Farkas leaves), codemap/codemap.py",
+    "entry_points": "program_sources.py, check_audit_layout.py, point_folder.py (install / install-paper / verify [--rerun VM] / recover: one complete folder per fixed machine point, with its machine file, stage folder, compile report and VM verdict; design docs/design/SYSPROG_GENERATED_CONTRACTS.md), check_staged_corpus.py, check_prover_certificates.py (Lean kernel re-check of the staged prover's Farkas leaves), checks/check_perf_equivalence.py (a performance change to the VM or the staged compiler changes no verdict and no listing: base vs candidate binary on the corpus, the generated VM cases and the examples; docs/design/VM_COMPILER_PERFORMANCE.md), codemap/codemap.py",
     "level": "layer"
   },
   {

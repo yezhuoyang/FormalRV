@@ -17,6 +17,7 @@ open Formalrv_compile
 
 let () =
   Printexc.record_backtrace (Sys.getenv_opt "SYSC_BACKTRACE" = Some "1");
+  Compile_profile.gc_defaults ();
   try
     let args = Array.to_list Sys.argv in
     let get flag = let rec go = function
