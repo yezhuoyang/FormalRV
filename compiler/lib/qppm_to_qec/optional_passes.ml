@@ -66,6 +66,8 @@ let port_read_any_k = make "port-read-any-k" "FORMALRV_PORT_READ_ANY_K" "VQEC"
   "the transversal port readouts also at k > 1 (a port uses logical 0 of its own fresh block)"
 let pipeline_carry = make "pipeline-carry" "FORMALRV_PIPELINE_CARRY" "QEC"
   "a loop carrying one block between trips becomes teleported trips"
+let surgery_windows = make "surgery-windows" "FORMALRV_SURGERY_WINDOWS" "QEC"
+  "a loop of single-product measurements whose labels form complete whole orbits of the code's declared symmetry is measured by one surgery window per block (cap FORMALRV_WINDOW_CAP products)"
 let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
   "a gadget whose body opens with its magic request receives the state from its caller (`magic_in`)"
 
@@ -73,7 +75,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
    QEC pass last. *)
 let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli;
             fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
-            dead_port_read; port_read_any_k; pipeline_carry; prefetch_magic ]
+            dead_port_read; port_read_any_k; pipeline_carry; prefetch_magic; surgery_windows ]
 
 let unselectable : (string * string) list = []
 

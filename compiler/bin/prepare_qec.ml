@@ -106,6 +106,9 @@ let () = try
       | None -> declared @ [code]) declared catalog.Qec_ast.codes)
       input.Qppm_ast.codes_decl code_inputs in
   let input={input with Qppm_ast.codes_decl=declared} in
+  (* the code symmetries of the --codes-from files (`symmetry NAME of CODE shift=m labels=c`), for --opt surgery-windows *)
+  let code_symmetries=List.concat_map (fun (_,text) ->
+    List.filter (function Qec_ast.SSym _ -> true | _ -> false) (Qec_text_input.parse text).Qec_ast.fsurgery) code_inputs in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in
   (* A layout's symbolic endpoints follow the specialized parameter slice. *)
@@ -155,6 +158,13 @@ let () = try
   let lowered=if not (Prefetch_magic.enabled ()) then lowered else begin
     let file,dropped=Prefetch_magic.apply lowered.Rules1.file in
     List.iter (fun (g,why) -> Printf.eprintf "prefetch-magic: `%s` left as it is: %s\n%!" g why) dropped;
+    {lowered with Rules1.file=file} end in
+  (* --opt surgery-windows (Surgery_windows_pass): whole-orbit windows; the code symmetries are declared in the output *)
+  let lowered=if not (Surgery_windows_pass.enabled ()) then lowered else begin
+    let file=lowered.Rules1.file in
+    let file={file with Qec_ast.fsurgery=file.Qec_ast.fsurgery @ code_symmetries} in
+    let file,log=Surgery_windows_pass.apply file in
+    List.iter (Printf.eprintf "%s\n%!") log;
     {lowered with Rules1.file=file} end in
   if lowered.Rules1.refusals<>[] then
     failwith (String.concat "\n" (List.map (fun (name,reason) -> name ^ ": " ^ reason)

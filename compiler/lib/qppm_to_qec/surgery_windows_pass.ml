@@ -20,6 +20,8 @@
 open Gexpr
 open Qec_ast
 
+let enabled () = !(Optional_passes.surgery_windows.cell)
+
 let cap () = match Option.bind (Sys.getenv_opt "FORMALRV_WINDOW_CAP") int_of_string_opt with Some n -> n | None -> 4
 
 let fold_ e = try fold e with Refused _ -> e
