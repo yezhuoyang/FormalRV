@@ -44,6 +44,7 @@ jobs:
           python -m pip install pytest
       - name: Production VM tests
         run: |
+          mkdir -p compiler/_scratch  # tests put private dune build directories here; git ignores it
           deselect=$(sed -e '/^\s*$/d' -e 's/^/--deselect /' ftq_vm/known_failing_tests.txt)
           opam exec -- python -m pytest ftq_vm --ignore=ftq_vm/backend -q $deselect
 
@@ -55,8 +56,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install pytest
-        run: python -m pip install pytest
+      - name: Install the backend's Python dependencies
+        run: python -m pip install -r ftq_vm/requirements.txt
 
       - name: Unit + fault-table regressions
         run: python -m pytest ftq_vm/backend/tests -q
