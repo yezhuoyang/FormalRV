@@ -78,7 +78,6 @@ import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
 import FormalRV.QParamSpec.Hoare.Readout
 import FormalRV.Audit.Semantic.Shared.Composition.TableLayout
 import FormalRV.Audit.Semantic.Shared.Arithmetic.PhaseProducts.HoarePowerProductContracts
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseConsume
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.MaskedPhaseContractRegression
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.HoareLayout
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFT

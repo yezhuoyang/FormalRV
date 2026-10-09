@@ -19,14 +19,14 @@ gadget gLoop4Step[q: top,
     mxDescending(f+1, accBase, 3, cb + 2*(2^w4 - w4) + 4*f + 1) @ id()
   powerProduct(w4 // 2, addrBase, ppBase) @ id()
   powerProduct(w4 - w4 // 2, addrBase + w4 // 2, ppBase + 2^(w4 // 2)) @ id()
-  for 0 ≤ b < f+1:
-    when c[cb + 2^w4 - w4 - 1 + f + b]:
-      maskedPhaseFlips(w4 // 2, w4 - w4 // 2, ppBase, ppBase + 2^(w4 // 2),
-                       tOff*4096 + b*2^(w4 // 2)) @ id()
-  for 0 ≤ b < f+1:
-    when c[cb + 2*(2^w4 - w4) + 4*f + 1 + b]:
-      maskedPhaseFlips(w4 // 2, w4 - w4 // 2, ppBase, ppBase + 2^(w4 // 2),
-                       (tOff + 2^w4)*4096 + b*2^(w4 // 2)) @ id()
+  for 0 ≤ mL < 2^(w4 // 2):
+    for 0 ≤ mH < 2^(w4 - w4 // 2):
+      when ⊕ i < f+1 . (c[cb + 2^w4 - w4 - 1 + f + i] ∧ (Tbar[tOff*4096 + i*2^(w4 // 2) + mL] >> mH) % 2 = 1):
+        CZ(ppBase + mL, ppBase + 2^(w4 // 2) + mH)
+  for 0 ≤ mL < 2^(w4 // 2):
+    for 0 ≤ mH < 2^(w4 - w4 // 2):
+      when ⊕ i < f+1 . (c[cb + 2*(2^w4 - w4) + 4*f + 1 + i] ∧ (Tbar[(tOff + 2^w4)*4096 + i*2^(w4 // 2) + mL] >> mH) % 2 = 1):
+        CZ(ppBase + mL, ppBase + 2^(w4 // 2) + mH)
   powerProductRelease(w4 // 2, addrBase, ppBase,
                       cb + 2*(2^w4 - w4) + 5*f + 2) @ id()
   powerProductRelease(w4 - w4 // 2, addrBase + w4 // 2, ppBase + 2^(w4 // 2),

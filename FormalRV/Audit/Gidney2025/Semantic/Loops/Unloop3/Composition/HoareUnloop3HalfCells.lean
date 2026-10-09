@@ -29,7 +29,7 @@ open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC ba
   widthE cbWidthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW
   addrBand ppBand carryBand flagBand rowOutput withAddr addr_values)
 open HoareUnloop3StepLowering (copyCmd lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
-  fix1Cmd fixPCmd meas2Cmd fix2Cmd cmpCmd mx2Cmd condCmd ppLCmd ppHCmd phaseCell phaseCom
+  fix1Cmd fixPCmd meas2Cmd fix2Cmd cmpCmd mx2Cmd condCmd ppLCmd ppHCmd phaseCom
   phaseACmd phaseBCmd relLCmd relHCmd release records fixup flag)
 open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)

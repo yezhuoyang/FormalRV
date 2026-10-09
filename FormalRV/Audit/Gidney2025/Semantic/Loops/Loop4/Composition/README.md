@@ -42,7 +42,6 @@ Compose the actual call sequence from its callees’ parsed pre/postconditions. 
 - [HoareLoop4LoopStep](HoareLoop4LoopStep.lean)
 - [HoareLoop4LoopWriters](HoareLoop4LoopWriters.lean)
 - [HoareLoop4PhaseConsume](HoareLoop4PhaseConsume.lean)
-- [HoareLoop4PhaseRows](HoareLoop4PhaseRows.lean)
 - [HoareLoop4PrefixRows](HoareLoop4PrefixRows.lean)
 - [HoareLoop4ProductConsume](HoareLoop4ProductConsume.lean)
 - [HoareLoop4ProductRows](HoareLoop4ProductRows.lean)

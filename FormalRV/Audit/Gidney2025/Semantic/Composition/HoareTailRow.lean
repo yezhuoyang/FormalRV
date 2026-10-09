@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
+import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryAvoids
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Contract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupAgreement
@@ -10,7 +11,6 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerPro
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseConsume
 import FormalRV.QParamSpec.Hoare.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 
@@ -111,9 +111,6 @@ def kHE : GExpr := .sub (.var "w1") kLE
 def ppHighE : GExpr := .add (.var "ppBase") (.pow (.lit 2) kLE)
 def relStrideE : GExpr :=
   .sub (.sub (.add (.pow (.lit 2) kLE) (.pow (.lit 2) kHE)) (.var "w1")) (.lit 2)
-def phaseOffE : GExpr :=
-  .add (.mul (.mul (.var "j") (.pow (.lit 2) (.var "w1"))) (.lit 4096))
-    (.mul (.var "b") (.pow (.lit 2) kLE))
 
 def loopArgsAt (cbv : Nat) : List GExpr :=
   [.var "W1", .var "w1", .var "m", .var "D", .var "expBase", .var "dlogBase", .var "addrBase",
@@ -129,9 +126,15 @@ def relBase2E (cbv : Nat) : GExpr :=
 def mzLoopAt (cbv : Nat) : Circ :=
   .forRange "b" (.lit 0) (.var "D")
     (.seq (.measure mzWireE (mzRecE cbv)) (.cif (mzRecE cbv) (.X mzWireE)))
+/-- the window's phaseup: one grid of `CZ(pp + mL, ppHigh + mH)`, each under the parity of the
+    readout records `mzBase + i` whose table bit `Tbar[j·2^w1·4096 + i·2^kL + mL] >> mH` is set -/
 def phaseLoopAt (cbv : Nat) : Circ :=
-  .forRange "b" (.lit 0) (.var "D") (.cif (mzRecE cbv)
-    (.call "maskedPhaseFlips" [kLE, kHE, .var "ppBase", ppHighE, phaseOffE] .idM))
+  .forRange "mL" (.lit 0) (.pow (.lit 2) kLE) (.forRange "mH" (.lit 0) (.pow (.lit 2) kHE)
+    (.cifPar "i" (.var "D") (.add (mzBaseE cbv) (.var "i"))
+      (.testBit (.idx "Tbar" (.add (.add
+          (.mul (.mul (.var "j") (.pow (.lit 2) (.var "w1"))) (.lit 4096))
+          (.mul (.var "i") (.pow (.lit 2) kLE))) (.var "mL"))) (.var "mH"))
+      (.ctrl (.add (.var "ppBase") (.var "mL")) (.Rz (.add ppHighE (.var "mH")) (.lit 0)))))
 def windowAt (cbv : Nat) : Circ :=
   .seq copyCall (.seq (.call "powerProduct" [kLE, .var "addrBase", .var "ppBase"] .idM)
     (.seq (.call "powerProduct" [kHE, .add (.var "addrBase") kLE, ppHighE] .idM)
@@ -451,18 +454,18 @@ theorem mz_loop_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
 
 /-! ## §6 ONE WINDOW, LOWERED -/
 
-/-- the phase-flip table offset of window `j`, record `b` -/
+/-- the phase table offset of window `j`, record `b` -/
 def phaseOff (v : String → Nat) (j b : Nat) : Nat := j * 2 ^ v "w1" * 4096 + b * 2 ^ (v "w1" / 2)
 
-noncomputable def phaseCell (v : String → Nat) (tb : Nat → Nat) (j b : Nat) : BaseCom (v "dim") :=
-  Com.meas (mzBase v + b)
-    (FormalRV.Audit.GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-      (fun i k ↦ Nat.testBit (tb (phaseOff v j b + i)) k) (v "ppBase")
-      (v "ppBase" + 2 ^ (v "w1" / 2)) (2 ^ (v "w1" / 2)) (2 ^ (v "w1" - v "w1" / 2)))
-    Com.cskip
+/-- the mask of window `j`'s grid: record `b` selects cell `(lo, hi)` when bit `hi` of
+    `Tbar[phaseOff j b + lo]` is set -/
+def phaseMask (v : String → Nat) (tb : Nat → Nat) (j : Nat) : Nat → Nat → Nat → Bool :=
+  fun b lo hi ↦ (tb (phaseOff v j b + lo)).testBit hi
 
+/-- window `j`'s phaseup grid over the `D` readout records -/
 noncomputable def phaseCom (v : String → Nat) (tb : Nat → Nat) (j : Nat) : BaseCom (v "dim") :=
-  (List.range (v "D")).foldl (fun acc b ↦ Com.useq acc (phaseCell v tb j b)) Com.cskip
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom (v "dim") (phaseMask v tb j) (v "ppBase") (v "ppBase" + 2 ^ (v "w1" / 2))
+    (mzBase v) (v "D") (2 ^ (v "w1" / 2)) (2 ^ (v "w1" - v "w1" / 2))
 
 noncomputable def ppLow (v : String → Nat) : BaseCom (v "dim") :=
   LookupPP.ppCom (v "dim") (v "addrBase") (v "ppBase") (v "w1" / 2)
@@ -527,22 +530,6 @@ theorem release_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   rw [hc]
   exact HoarePowerProductRelease.parsed_call_lower G (v "dim") k ab pb cbv aenv env
 
-/-- the masked phase flips, on the Gidney gadget table (the same gadget as GE2021's) -/
-theorem mpf_call_lower (f : Nat) (v : String → Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
-    (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
-    (kLE' kHE' plE phE toE : GExpr) (kL kH ppLow' ppHigh' tOff : Nat)
-    (hkL : kLE'.eval eenv aenv = kL) (hkH : kHE'.eval eenv aenv = kH)
-    (hpl : plE.eval eenv aenv = ppLow') (hph : phE.eval eenv aenv = ppHigh')
-    (hto : toE.eval eenv aenv = tOff) :
-    (elabAt gGadgets aenv (f + 6) eenv
-        (Circ.call "maskedPhaseFlips" [kLE', kHE', plE, phE, toE] .idM)).toBaseCom
-          aenv (v "dim") venv 0
-      = some (FormalRV.Audit.GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-          (fun i j ↦ Nat.testBit (tb (tOff + i)) j) ppLow' ppHigh' (2 ^ kL) (2 ^ kH)) :=
-  FormalRV.Audit.GidneyEkera2021.SemanticProof.mpf_arg_lower gGadgets ⟨_, rfl, rfl, rfl⟩ (v "dim")
-    f aenv eenv venv
-    kLE' kHE' plE phE toE .idM rfl tb hT kL kH ppLow' ppHigh' tOff hkL hkH hpl hph hto
-
 theorem window_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (j : Nat)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hvj : (GExpr.var "j").eval env aenv = j)
@@ -588,25 +575,15 @@ theorem window_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEn
     (pp_call_lower (G + 7) v aenv env _ _ _ _ _ _ hkH hab2 hph) ?_
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ ?_ ?_
-  · -- the record-conditioned phase flips
+  · -- the phaseup grid
     unfold phaseLoopAt
-    rw [elab_forRange]
-    simp only [nexpr_eval, hD, Nat.sub_zero]
-    rw [phaseCom, ← HoarePrimeLoopLowering.comAsc_eq_fold]
-    apply ExE.toBaseCom_unrollAsc_lt aenv env 0 _ (phaseCell v tb j) (v "D")
-    intro b _
-    have hrec : (mzRecE (v "cb")).eval (("b", 0 + b) :: env) aenv = mzBase v + b := by
-      simp [mzRecE, mzBaseE, strideE, nexpr_eval, hW1, hw, hD, mzBase, recordStride]
-    rw [elab_cif, hrec]
-    apply toBaseCom_cif aenv (v "dim") env _ _ _
-    apply mpf_call_lower (G + 5) v aenv _ env tb hT kLE kHE (.var "ppBase") ppHighE phaseOffE
-      (v "w1" / 2) (v "w1" - v "w1" / 2) (v "ppBase") (v "ppBase" + 2 ^ (v "w1" / 2))
-      (phaseOff v j b)
-    · simp [kLE, nexpr_eval, hw]
-    · simp [kHE, kLE, nexpr_eval, hw]
-    · simp [nexpr_eval, hpb]
-    · simp [ppHighE, kLE, nexpr_eval, hw, hpb]
-    · simp [phaseOffE, kLE, nexpr_eval, hw, hvj, phaseOff]
+    rw [show G + 13 = (G + 8) + 5 from rfl]
+    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (G + 8) aenv env env _ _ _ _ _ _ _
+      (phaseMask v tb j) (v "ppBase") (v "ppBase" + 2 ^ (v "w1" / 2)) (mzBase v) (v "D")
+      (2 ^ (v "w1" / 2)) (2 ^ (v "w1" - v "w1" / 2)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
+      intros <;>
+      simp [GPred.eval, hT, phaseMask, phaseOff, mzBaseE, strideE, kLE, kHE, ppHighE, nexpr_eval,
+        hW1, hw, hD, hvj, hpb, mzBase, recordStride, Nat.add_assoc]
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _
     (release_call_lower (G + 2) v aenv env _ _ _ _ _ _ _ _ hkL hab hpb hrel) ?_

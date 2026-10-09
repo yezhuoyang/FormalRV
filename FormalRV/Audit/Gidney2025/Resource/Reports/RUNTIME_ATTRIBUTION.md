@@ -308,7 +308,7 @@ and is now 0.405 ms. The window is now dominated by the power products that addr
      863,621,875,118,492 ns (releases), that is **20.31 days, 35.5% of the runtime**.
    - Exact per-level steps would remove it: a `step` loop whose step reads the level, or unrolling the
      5–6 levels.
-2. **One masked phase flip per output bit (A, program): 10.97 d removable of 11.48 d.**
+2. **One masked phase flip per output bit (A, program): 10.97 d removable of 11.48 d.** Removed by the installed rewrite (2026-10-09): one record-parity grid per phaseup. The program now validates at 28.42 d, 11.22 d less than with item 1 alone.
    - Each phaseup applies `maskedPhaseFlips` once per measured output bit, each pass under its own record.
    - That is 22 passes of 14.0 ms twice per unloop-3 step, and 34 passes of 7.0 ms twice per loop-4 step.
    - The flips are diagonal and commute, so the controller can XOR the selected masks and run one pass
@@ -338,8 +338,8 @@ serial path. Without them the same program would schedule at about 25.9 days.
 - The two removable items are estimates of the declared time each would save. Neither has been
   compiled and VM-checked.
 
-**Measured 2026-10-09.** Item 1 alone, installed: **39.64 days** (the S-CCX point). Both fixes
-together (provisional: the parity rewrite is still on its branch) were applied on branches and the
-listing was recompiled. The VM validates it on the 1.5M-qubit machine at **28.42 days**, against
-57.17. The estimate above was 25.9; the telescoped level steps are slightly longer than the exact
-level sums. Details and what remains before installation: the faithfulness ledger, 2026-10-09.
+**Measured 2026-10-09, both installed.** Item 1 alone gives **39.64 days** (the S-CCX point). Items 1
+and 2 together give **28.42 days** on the 1.5M-qubit machine, against 57.17
+([point](../Inputs/Counterfactual_q1500k_parity/README.md)). The estimate above was 25.9; the telescoped
+level steps are slightly longer than the exact level sums. Details: the faithfulness ledger,
+2026-10-09.

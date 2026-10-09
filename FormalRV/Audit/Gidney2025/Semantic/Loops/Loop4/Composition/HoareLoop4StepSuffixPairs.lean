@@ -2,8 +2,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictSuffix
 
 /-!
-Fourth-loop step: the products, vent loops and releases on one pair of labels. The data labels
-return, multiplied by the recorded vent phases of the product labels.
+Fourth-loop step: the products, the two phaseup grids and the releases on one pair of labels.
+The data labels return, multiplied by the grids' coefficients on the product labels.
 -/
 
 set_option autoImplicit false
@@ -18,50 +18,20 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa cif_pair_channel)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
-open HoareLoop4StepCoherent (bands)
+open HoareLoop4StepCoherent (bands split_geo)
 open HoareLoop4StepChannel (ventSign)
 open HoareUnloop3StepCells (forgetLin)
 open ReadoutGraphSupport (evalLin pair_of_two_family range_phase_pair)
 open scoped BigOperators ComplexOrder
 
-/-- The masked phase flips of one vent cell, through their parsed row, on a pair. -/
-theorem vent_body_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (base b : Nat) (f g : Nat → Bool) :
-    c_eval (HoareLoop4PhaseConsume.command v tb base b) (outerOf (v "dim") f g) =
-      (ventSign v tb base b f * star (ventSign v tb base b g)) • outerOf (v "dim") f g := by
-  have hp := pair_of_two_family (evalLin (HoareLoop4PhaseConsume.command v tb base b))
-    LinearMap.id f g id id (ventSign v tb base b) (fun β ↦ by
-      have step := HoareLoop4PhaseConsume.vent_step F c v h tb ht base b Finset.univ β
-        (fun z ↦ if z then g else f)
-        (HoareMaskedPhaseConsume.source_row F (HoareLoop4PhaseConsume.context c v base b)
-          (HoareLoop4PhaseConsume.values v base b)
-          (HoareLoop4PhaseConsume.context_values c v base b) tb (fun j ↦ ht j))
-      simpa only [id] using step)
-  simpa only [id] using hp
-
-/-- One vent cell on a pair: record-disagreeing pairs vanish, otherwise the recorded phase. -/
-theorem vent_cell_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (rec base b : Nat) (hr : rec + b < v "dim")
-    (f g : Nat → Bool) (z : ℂ) :
-    c_eval (phaseCell v tb rec base b) (z • outerOf (v "dim") f g) =
-      (z * cifKappa (rec + b) (fun f' g' ↦ ventSign v tb base b f' *
-        star (ventSign v tb base b g')) f g) • outerOf (v "dim") f g := by
-  have e : phaseCell v tb rec base b =
-      Com.meas (rec + b) (HoareLoop4PhaseConsume.command v tb base b) Com.cskip := rfl
-  rw [c_eval_smul, e, cif_pair_channel (v "dim") (rec + b) hr _ id _
-    (fun f' g' ↦ vent_body_pair F c v h tb ht base b f' g') f g, smul_smul]
-  congr 2 <;> simp [FormalRV.Shor.ProgramAdapters.CircPairRail.cifSem]
-
-/-- A whole record-conditioned vent loop on a pair. -/
-theorem vent_loop_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (rec base : Nat)
-    (hr : rec + (v "f" + 1) ≤ v "dim") (f g : Nat → Bool) :
+/-- A whole phaseup grid on a pair: its coefficient. -/
+theorem vent_loop_pair (v : String → Nat) (h : Layout v) (tb : Nat → Nat) (rec base : Nat)
+    (hc : v "cb" ≤ rec) (hr : rec + (v "f" + 1) ≤ v "dim") (f g : Nat → Bool) :
     c_eval (phaseCom v tb rec base) (outerOf (v "dim") f g) =
-      (∏ b ∈ Finset.range (v "f" + 1), cifKappa (rec + b) (fun f' g' ↦
-        ventSign v tb base b f' * star (ventSign v tb base b g')) f g) •
-        outerOf (v "dim") f g :=
-  range_phase_pair (v "dim") (phaseCell v tb rec base) _ (v "f" + 1) f g
-    (fun b hb z ↦ vent_cell_pair F c v h tb ht rec base b (by omega) f g z)
+      FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ half v) rec
+        (v "f" + 1) (2 ^ half v) (2 ^ rest v) f g • outerOf (v "dim") f g := by
+  obtain ⟨_, _, _, _, _, hpc⟩ := split_geo v h
+  exact HoareLoop4PhaseConsume.vent_grid_pair v tb rec base (by omega) hr f g
 
 /-- Both product calls on a pair, through their parsed rows. -/
 theorem products_pair (c : Ctx) (v : String → Nat) (h : Layout v)
@@ -101,13 +71,12 @@ theorem releases_pair (c : Ctx) (v : String → Nat) (h : Layout v)
       simpa only [mul_one, id] using this)
   simpa using hp
 
-/-- The two vent phases on a pair of product labels. -/
+/-- The two phaseup grids' coefficients on a pair of product labels. -/
 noncomputable def ventPhase (v : String → Nat) (tb : Nat → Nat) (f g : Nat → Bool) : ℂ :=
-  (∏ b ∈ Finset.range (v "f" + 1), cifKappa (recordBase v + v "f" + b) (fun f' g' ↦
-    ventSign v tb (v "tOff" * 4096) b f' * star (ventSign v tb (v "tOff" * 4096) b g')) f g) *
-  ∏ b ∈ Finset.range (v "f" + 1), cifKappa (mx2Base v + b) (fun f' g' ↦
-    ventSign v tb ((v "tOff" + 2 ^ v "w4") * 4096) b f' *
-      star (ventSign v tb ((v "tOff" + 2 ^ v "w4") * 4096) b g')) f g
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb (v "tOff" * 4096)) (v "ppBase")
+      (v "ppBase" + 2 ^ half v) (recordBase v + v "f") (v "f" + 1) (2 ^ half v) (2 ^ rest v) f g *
+    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb ((v "tOff" + 2 ^ v "w4") * 4096)) (v "ppBase")
+      (v "ppBase" + 2 ^ half v) (mx2Base v) (v "f" + 1) (2 ^ half v) (2 ^ rest v) f g
 
 /-- Both products, both vent loops and both releases on a pair: the data labels return,
 multiplied by the recorded vent phases of the product labels. -/
@@ -134,15 +103,13 @@ theorem suffix_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   simp only [c_eval_useq] at hpp hrel ⊢
   rw [hpp]
   unfold phaseACmd phaseBCmd
-  rw [vent_loop_pair F c v h tb ht _ _ hA]
+  rw [vent_loop_pair v h tb _ _ (by omega) hA]
   simp only [c_eval_smul]
-  rw [vent_loop_pair F c v h tb ht _ _ hB]
+  rw [vent_loop_pair v h tb _ _ (by omega) hB]
   simp only [c_eval_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
   rw [hrel]
   rfl
 
-#verify_clean vent_body_pair
-#verify_clean vent_cell_pair
 #verify_clean vent_loop_pair
 #verify_clean products_pair
 #verify_clean releases_pair

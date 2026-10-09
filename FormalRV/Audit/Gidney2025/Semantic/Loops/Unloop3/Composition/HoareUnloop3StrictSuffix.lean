@@ -69,46 +69,14 @@ open HoareUnloop3StepLowering
 open ReadoutGraphSupport (evalLin pair_of_two_family range_phase_pair)
 open scoped BigOperators ComplexOrder
 
-/-- The masked phase flips of one vent cell, through their proved source row, on a pair. -/
-theorem vent_body_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (base b : Nat) (f g : Nat → Bool) :
-    c_eval (GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-        (fun i k ↦ Nat.testBit (tb (base + b * 2 ^ v "w3" + i)) k) (v "ppBase")
-        (v "ppBase" + 2 ^ v "w3") (2 ^ v "w3") (2 ^ v "w3")) (outerOf (v "dim") f g) =
-      (ventSign v tb base b f * star (ventSign v tb base b g)) • outerOf (v "dim") f g := by
-  have hp := pair_of_two_family (evalLin (GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-      (fun i k ↦ Nat.testBit (tb (base + b * 2 ^ v "w3" + i)) k) (v "ppBase")
-      (v "ppBase" + 2 ^ v "w3") (2 ^ v "w3") (2 ^ v "w3"))) LinearMap.id f g id id
-    (ventSign v tb base b) (fun β ↦ by
-      have step := HoareMaskedPhaseConsume.row_on_superposition F (phaseContext c v base b)
-        (phaseValues v base b) (phaseContext_values c v base b) tb ht
-        (phase_requires F c v h base b) Finset.univ β (fun z ↦ if z then g else f) _
-        (HoareMaskedPhaseConsume.source_row F (phaseContext c v base b)
-          (phaseValues v base b) (phaseContext_values c v base b) tb ht)
-      simpa only [HoareMaskedPhaseConsume.sign_value, id] using step)
-  simpa only [id] using hp
-
-/-- One vent cell on a pair: record-disagreeing pairs vanish, otherwise the recorded phase. -/
-theorem vent_cell_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (rec base b : Nat) (hr : rec + b < v "dim")
-    (f g : Nat → Bool) (z : ℂ) :
-    c_eval (phaseCell v tb rec base b) (z • outerOf (v "dim") f g) =
-      (z * cifKappa (rec + b) (fun f' g' ↦ ventSign v tb base b f' *
-        star (ventSign v tb base b g')) f g) • outerOf (v "dim") f g := by
-  rw [c_eval_smul, phaseCell, cif_pair_channel (v "dim") (rec + b) hr _ id _
-    (fun f' g' ↦ vent_body_pair F c v h tb ht base b f' g') f g, smul_smul]
-  congr 2 <;> simp [FormalRV.Shor.ProgramAdapters.CircPairRail.cifSem]
-
-/-- A whole record-conditioned vent loop on a pair. -/
-theorem vent_loop_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (rec base : Nat)
-    (hr : rec + (v "ell" + 1) ≤ v "dim") (f g : Nat → Bool) :
+/-- A whole phaseup grid on a pair: its coefficient. -/
+theorem vent_loop_pair (v : String → Nat) (h : Layout v) (tb : Nat → Nat) (rec base : Nat)
+    (hc : v "cb" ≤ rec) (hr : rec + (v "ell" + 1) ≤ v "dim") (f g : Nat → Bool) :
     c_eval (phaseCom v tb rec base) (outerOf (v "dim") f g) =
-      (∏ b ∈ Finset.range (v "ell" + 1), cifKappa (rec + b) (fun f' g' ↦
-        ventSign v tb base b f' * star (ventSign v tb base b g')) f g) •
-        outerOf (v "dim") f g :=
-  range_phase_pair (v "dim") (phaseCell v tb rec base) _ (v "ell" + 1) f g
-    (fun b hb z ↦ vent_cell_pair F c v h tb ht rec base b (by omega) f g z)
+      FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ v "w3") rec
+        (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3") f g • outerOf (v "dim") f g := by
+  have hg := geo v h
+  exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_any _ _ _ _ _ _ _ _ le_rfl (by omega) hr f g
 
 /-- Both actual product calls on a pair, through their proved source rows. -/
 theorem products_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
@@ -155,16 +123,16 @@ theorem releases_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
       simpa only [mul_one, id] using this)
   simpa using hp
 
-/-- The two vent phases of statements 18-19 on a pair of product labels. -/
+/-- The two phaseup grids' coefficients (statements 18-19) on a pair of product labels. -/
 noncomputable def ventPhase (v : String → Nat) (tb : Nat → Nat) (f g : Nat → Bool) : ℂ :=
-  (∏ b ∈ Finset.range (v "ell" + 1), cifKappa (release v + v "ell" + b) (fun f' g' ↦
-    ventSign v tb (v "tOff" * 4096) b f' * star (ventSign v tb (v "tOff" * 4096) b g')) f g) *
-  ∏ b ∈ Finset.range (v "ell" + 1), cifKappa (records v + 4 * v "ell" + 4 + b) (fun f' g' ↦
-    ventSign v tb ((v "tOff" + 2 ^ (2 * v "w3")) * 4096) b f' *
-      star (ventSign v tb ((v "tOff" + 2 ^ (2 * v "w3")) * 4096) b g')) f g
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb (v "tOff" * 4096)) (v "ppBase") (v "ppBase" + 2 ^ v "w3")
+      (release v + v "ell") (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3") f g *
+    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb ((v "tOff" + 2 ^ (2 * v "w3")) * 4096)) (v "ppBase")
+      (v "ppBase" + 2 ^ v "w3") (records v + 4 * v "ell" + 4) (v "ell" + 1) (2 ^ v "w3")
+      (2 ^ v "w3") f g
 
 /-- Statements 16-21 of the reverse step (both products, both vent loops, both releases) on a
-pair: the data labels return, multiplied by the recorded vent phases of the product labels. -/
+pair: the data labels return, multiplied by the grids' coefficients on the product labels. -/
 theorem suffix_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
     (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (f g : Nat → Bool)
     (hpf : ∀ j < 2 ^ (2 * v "w3"), f (v "ppBase" + j) = false)
@@ -189,15 +157,13 @@ theorem suffix_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb 
   simp only [c_eval_useq] at hpp hrel ⊢
   rw [hpp]
   unfold phaseACmd phaseBCmd
-  rw [vent_loop_pair F c v h tb ht _ _ hA]
+  rw [vent_loop_pair v h tb _ _ (by unfold release; omega) hA]
   simp only [c_eval_smul]
-  rw [vent_loop_pair F c v h tb ht _ _ hB]
+  rw [vent_loop_pair v h tb _ _ (by unfold records; omega) hB]
   simp only [c_eval_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
   rw [hrel]
   rfl
 
-#verify_clean vent_body_pair
-#verify_clean vent_cell_pair
 #verify_clean vent_loop_pair
 #verify_clean products_pair
 #verify_clean releases_pair
@@ -319,27 +285,27 @@ theorem ventPhase_congr (v : String → Nat) (tb : Nat → Nat) (u w u' w' : Nat
       (records v + 4 * v "ell" + 4 ≤ q ∧ q < records v + 4 * v "ell" + 4 + (v "ell" + 1)) →
       w q = w' q) :
     ventPhase v tb u w = ventPhase v tb u' w' := by
-  have sg (x x' : Nat → Bool) (hx : ∀ q, (v "ppBase" ≤ q ∧
+  have hq := Nat.two_pow_pos (v "w3")
+  have pp (x x' : Nat → Bool) (hx : ∀ q, (v "ppBase" ≤ q ∧
       q < v "ppBase" + 2 ^ v "w3" + 2 ^ v "w3") ∨
       (release v + v "ell" ≤ q ∧ q < release v + v "ell" + (v "ell" + 1)) ∨
       (records v + 4 * v "ell" + 4 ≤ q ∧ q < records v + 4 * v "ell" + 4 + (v "ell" + 1)) →
-      x q = x' q) (base b : Nat) : ventSign v tb base b x = ventSign v tb base b x' :=
-    ventSign_congr v tb base b x x' (fun i hi ↦ hx _ (Or.inl ⟨by omega, by omega⟩))
-      (fun i hi ↦ hx _ (Or.inl ⟨by omega, by omega⟩))
+      x q = x' q) :
+      (∀ i, i < 2 ^ v "w3" → x (v "ppBase" + i) = x' (v "ppBase" + i)) ∧
+      ∀ j, j < 2 ^ v "w3" → x (v "ppBase" + 2 ^ v "w3" + j) = x' (v "ppBase" + 2 ^ v "w3" + j) :=
+    ⟨fun i hi ↦ hx _ (Or.inl ⟨by omega, by omega⟩), fun j hj ↦ hx _ (Or.inl ⟨by omega, by omega⟩)⟩
   unfold ventPhase
   congr 1
-  · apply Finset.prod_congr rfl
-    intro b hb
-    have hb' := Finset.mem_range.mp hb
-    simp only [cifKappa]
-    rw [hu _ (Or.inr (Or.inl ⟨by omega, by omega⟩)), hw _ (Or.inr (Or.inl ⟨by omega, by omega⟩)),
-      sg u u' hu, sg w w' hw]
-  · apply Finset.prod_congr rfl
-    intro b hb
-    have hb' := Finset.mem_range.mp hb
-    simp only [cifKappa]
-    rw [hu _ (Or.inr (Or.inr ⟨by omega, by omega⟩)), hw _ (Or.inr (Or.inr ⟨by omega, by omega⟩)),
-      sg u u' hu, sg w w' hw]
+  · exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_congr _ _ _ _ _ _ _ _ _ _ _
+      (fun i hi ↦ ⟨(pp u u' hu).1 i hi, (pp w w' hw).1 i hi⟩)
+      (fun j hj ↦ ⟨(pp u u' hu).2 j hj, (pp w w' hw).2 j hj⟩)
+      (fun k hk ↦ ⟨hu _ (Or.inr (Or.inl ⟨by omega, by omega⟩)),
+        hw _ (Or.inr (Or.inl ⟨by omega, by omega⟩))⟩)
+  · exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_congr _ _ _ _ _ _ _ _ _ _ _
+      (fun i hi ↦ ⟨(pp u u' hu).1 i hi, (pp w w' hw).1 i hi⟩)
+      (fun j hj ↦ ⟨(pp u u' hu).2 j hj, (pp w w' hw).2 j hj⟩)
+      (fun k hk ↦ ⟨hu _ (Or.inr (Or.inr ⟨by omega, by omega⟩)),
+        hw _ (Or.inr (Or.inr ⟨by omega, by omega⟩))⟩)
 
 #verify_clean productsLabel_band
 #verify_clean ventSign_congr
@@ -937,13 +903,12 @@ theorem ventPhase_signs (v : String → Nat) (h : Layout v) (tanf tb : Nat → N
     refine Finset.prod_congr rfl (fun b hb' ↦ ?_)
     rw [hrw b (Finset.mem_range.mp hb'), testBit_bitWord _ _ _ (Finset.mem_range.mp hb')]
   unfold ventPhase
-  rw [cifKappa_records (release v + v "ell") (v "ell" + 1)
-      (fun b w ↦ ventSign v tb (v "tOff" * 4096) b w) _ _
+  rw [FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_agree _ _ _ _ _ _ _ _ _
       (fun b hb ↦ by rw [hr1 u b hb, hr1 u' b hb]; exact h1 b hb),
     show records v + 4 * v "ell" + 4 = rec2 v from rfl,
-    cifKappa_records (rec2 v) (v "ell" + 1)
-      (fun b w ↦ ventSign v tb ((v "tOff" + 2 ^ (2 * v "w3")) * 4096) b w) _ _
+    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_agree _ _ _ _ _ _ _ _ _
       (fun b hb ↦ by rw [hr2 u b hb, hr2 u' b hb]; exact h2 b hb)]
+  simp only [grid_sign_self]
   rw [side _ hA _ u hpu (hr1 u), side _ hA _ u' hpu' (hr1 u'), side _ hB _ u hpu (hr2 u),
     side _ hB _ u' hpu' (hr2 u'), star_mul]
   ring

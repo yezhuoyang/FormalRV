@@ -22,7 +22,7 @@ of a term
 kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
 What this buys, and what it does not:
-* ★ Every one of the 53 gadget bodies and the program body is exactly what the verified rules
+* ★ Every one of the 52 gadget bodies and the program body is exactly what the verified rules
   produce from the source; the OCaml compiler is not trusted for it.
 * ★ By the allocation theorem (`Alloc.fits`, through `compileGadgetsW_no_reuse`), no gadget body
   and no program body of the artifact prepares an ancilla site twice or writes an outcome record
@@ -67,8 +67,8 @@ theorem program_no_reuse (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (claims ρ aenv g25Artifact.prog env).Nodup :=
   printedW_no_reuse program_is_the_compilation ρ aenv env
 
-/-- Anti-vacuity: the artifact has all 53 gadgets, so `gadgets_no_reuse` is about real bodies. -/
-theorem artifact_gadget_count : g25Artifact.gadgets.length = 53 := by
+/-- Anti-vacuity: the artifact has all 52 gadgets, so `gadgets_no_reuse` is about real bodies. -/
+theorem artifact_gadget_count : g25Artifact.gadgets.length = 52 := by
   qppm_kernel_rfl
 
 end FormalRV.Audit.Gidney2025.Compilation

@@ -128,27 +128,26 @@ theorem ventPhase_congr (v : String → Nat) (tb : Nat → Nat) (u w u' w' : Nat
       w q = w' q) :
     ventPhase v tb u w = ventPhase v tb u' w' := by
   obtain ⟨hq1, hq2, hq3⟩ := pow_pos3 v
-  have sg (x x' : Nat → Bool) (hx : ∀ q, (v "ppBase" ≤ q ∧
+  have pp (x x' : Nat → Bool) (hx : ∀ q, (v "ppBase" ≤ q ∧
       q < v "ppBase" + 2 ^ half v + 2 ^ rest v) ∨
       (recordBase v + v "f" ≤ q ∧ q < recordBase v + v "f" + (v "f" + 1)) ∨
       (mx2Base v ≤ q ∧ q < mx2Base v + (v "f" + 1)) →
-      x q = x' q) (base b : Nat) : ventSign v tb base b x = ventSign v tb base b x' :=
-    ventSign_congr v tb base b x x' (fun i hi ↦ hx _ (Or.inl ⟨by omega, by omega⟩))
-      (fun i hi ↦ hx _ (Or.inl ⟨by omega, by omega⟩))
+      x q = x' q) :
+      (∀ i, i < 2 ^ half v → x (v "ppBase" + i) = x' (v "ppBase" + i)) ∧
+      ∀ j, j < 2 ^ rest v → x (v "ppBase" + 2 ^ half v + j) = x' (v "ppBase" + 2 ^ half v + j) :=
+    ⟨fun i hi ↦ hx _ (Or.inl ⟨by omega, by omega⟩), fun j hj ↦ hx _ (Or.inl ⟨by omega, by omega⟩)⟩
   unfold ventPhase
   congr 1
-  · apply Finset.prod_congr rfl
-    intro b hb
-    have hb' := Finset.mem_range.mp hb
-    simp only [cifKappa]
-    rw [hu _ (Or.inr (Or.inl ⟨by omega, by omega⟩)), hw _ (Or.inr (Or.inl ⟨by omega, by omega⟩)),
-      sg u u' hu, sg w w' hw]
-  · apply Finset.prod_congr rfl
-    intro b hb
-    have hb' := Finset.mem_range.mp hb
-    simp only [cifKappa]
-    rw [hu _ (Or.inr (Or.inr ⟨by omega, by omega⟩)), hw _ (Or.inr (Or.inr ⟨by omega, by omega⟩)),
-      sg u u' hu, sg w w' hw]
+  · exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_congr _ _ _ _ _ _ _ _ _ _ _
+      (fun i hi ↦ ⟨(pp u u' hu).1 i hi, (pp w w' hw).1 i hi⟩)
+      (fun j hj ↦ ⟨(pp u u' hu).2 j hj, (pp w w' hw).2 j hj⟩)
+      (fun k hk ↦ ⟨hu _ (Or.inr (Or.inl ⟨by omega, by omega⟩)),
+        hw _ (Or.inr (Or.inl ⟨by omega, by omega⟩))⟩)
+  · exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_congr _ _ _ _ _ _ _ _ _ _ _
+      (fun i hi ↦ ⟨(pp u u' hu).1 i hi, (pp w w' hw).1 i hi⟩)
+      (fun j hj ↦ ⟨(pp u u' hu).2 j hj, (pp w w' hw).2 j hj⟩)
+      (fun k hk ↦ ⟨hu _ (Or.inr (Or.inr ⟨by omega, by omega⟩)),
+        hw _ (Or.inr (Or.inr ⟨by omega, by omega⟩))⟩)
 
 /-- The product band and the release records must be clean before the suffix. -/
 def suffixCells (v : String → Nat) : List (Nat × Bool) :=

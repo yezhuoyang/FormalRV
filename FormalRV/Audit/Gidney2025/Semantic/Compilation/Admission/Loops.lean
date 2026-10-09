@@ -80,22 +80,30 @@ theorem ok_loop3Step : GadgetOK Q D ae "gLoop3Step" := by
   obl'
   all_goals (callk <;> obl')
 
+set_option maxHeartbeats 1000000 in
 include hQD in
 theorem ok_loop4Step : GadgetOK Q D ae "gLoop4Step" := by
   gadget_intro
   obtain ⟨rfl, hpre⟩ := hpre
   have h1 := pow_halves hpre.1.1
   have h2 := two_pow_le (show lk "w4" / 2 ≤ lk "w4" by omega)
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, paritySel, parBodyOK,
+    FormalRV.Descent.Passes.srcL, FormalRV.Descent.Passes.srcI, FormalRV.Descent.Passes.parLeaf,
+    FormalRV.Descent.Passes.leafFree, FormalRV.Descent.Passes.leafWires,
+    FormalRV.Symbolic.NExpr.freeVars]
   obl'
   all_goals (callk <;> obl')
 
+set_option maxHeartbeats 1000000 in
 include hQD in
 theorem ok_unloop3Step : GadgetOK Q D ae "gUnloop3Step" := by
   gadget_intro
   obtain ⟨rfl, hpre⟩ := hpre
   have h1 := pow_double hpre.1.1
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, paritySel, parBodyOK,
+    FormalRV.Descent.Passes.srcL, FormalRV.Descent.Passes.srcI, FormalRV.Descent.Passes.parLeaf,
+    FormalRV.Descent.Passes.leafFree, FormalRV.Descent.Passes.leafWires,
+    FormalRV.Symbolic.NExpr.freeVars]
   obl'
   all_goals (callk <;> obl')
 

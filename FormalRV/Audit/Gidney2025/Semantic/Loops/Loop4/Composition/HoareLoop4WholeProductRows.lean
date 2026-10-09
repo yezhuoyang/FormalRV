@@ -33,7 +33,6 @@ open HoareConstAddCoherent (maskedRow)
 open ResourceProof (gDefs)
 
 open HoareLoop4AddBackRows (addRecords)
-open HoareLoop4TailRows (PhaseRows)
 open HoareLoop4ProductTailRows (ProductRows ReleaseRows)
 
 section Whole
@@ -51,8 +50,6 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
   (hsecond : ∀ x ∈ S, t2 v (arrAt aenv "Tanf") (res x) =
     2 ^ (v "f" + 1) - (v "trunc" - s x))
   (htb : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ))
-  (phaseRowsA : PhaseRows F c v tb (v "tOff" * 4096))
-  (phaseRowsB : PhaseRows F c v tb ((v "tOff" + 2 ^ v "w4") * 4096))
   (productRows : ProductRows F c v) (releaseRows : ReleaseRows F c v)
   (addRow : underBinders gDefs F maskedRow.binders.tail (context c v)
     (fun cc ↦ SProp'.holds gDefs F cc maskedRow.requires →
@@ -66,7 +63,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
     (fun cc ↦ SProp'.holds gDefs (F + 1) cc ResourceProof.gCmpReq.requires →
       BlockAt ResourceProof.gCmpReq gDefs (F + 1) cc (v "dim") (cmpCmd v)))
 
-include h ht hv hsp hA hB s ha hs hfirst hsecond htb phaseRowsA phaseRowsB
+include h ht hv hsp hA hB s ha hs hfirst hsecond htb
   productRows releaseRows
   addRow secondLookupRow compareRow
 

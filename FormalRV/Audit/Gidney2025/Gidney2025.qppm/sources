@@ -20,7 +20,6 @@ gUnloop3.qppm
 mxDescending.qppm
 mzDescending.qppm
 lookupPP.qppm
-maskedPhaseFlips.qppm
 ventCorrectAt.qppm
 gidneyModAddSub.qppm
 gidneyModAddBack.qppm
@@ -74,7 +73,6 @@ gUnloop3.spec.qppm
 mxDescending.spec.qppm
 mzDescending.spec.qppm
 lookupPP.spec.qppm
-maskedPhaseFlips.spec.qppm
 ventCorrectAt.spec.qppm
 gidneyModAddSub.spec.qppm
 gidneyModAddBack.spec.qppm

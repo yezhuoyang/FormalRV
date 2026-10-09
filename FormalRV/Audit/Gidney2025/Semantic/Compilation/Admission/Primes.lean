@@ -26,7 +26,10 @@ theorem ok_tail : GadgetOK Q D ae "tailAfterPrimes" := by
   obtain ⟨rfl, hpre⟩ := hpre
   have h1 := pow_halves hpre.1.1
   have h2 := two_pow_le (show lk "w1" / 2 ≤ lk "w1" by omega)
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, paritySel, parBodyOK,
+    FormalRV.Descent.Passes.srcL, FormalRV.Descent.Passes.srcI, FormalRV.Descent.Passes.parLeaf,
+    FormalRV.Descent.Passes.leafFree, FormalRV.Descent.Passes.leafWires,
+    FormalRV.Symbolic.NExpr.freeVars]
   refine ⟨by callk <;> obl', by obl', fun j hj ↦ ?_⟩
   have h3 := mul_step (r2W (lk "w1")) hj
   simp only [r2W] at h3

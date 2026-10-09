@@ -551,7 +551,7 @@ theorem tripsA : ∀ k, k ≤ v "W3b" →
       · have := (memBk w).mp hw
         exact (memBk1 w).mpr ⟨by omega, by omega⟩
     have hfit : ∀ w ∈ Rk ++ Bk, w < v "dim" := hRBdim
-    rw [tripsCmd_succ]
+    rw [tripsCmd_succ, FormalRV.Framework.BaseCom.c_eval_useq]
     show forgetRest (v "dim") Bk1 (c_eval (stepCmd v false aenv tb k) sigma) = _
     rw [← forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit
       (c_eval (stepCmd v false aenv tb k) sigma)]

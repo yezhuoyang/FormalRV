@@ -15,7 +15,7 @@ flowchart LR
 
 | Check | Evidence | Scope |
 |---|---|---|
-| Artifact is the compilation | [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | 53 gadget bodies and the program match the normalized pass-chain output with the `S-CCX` window rule (`compileKW false .plain`: each Toffoli through one plain `\|CCZ>` state); allocation supplies no-reuse properties |
+| Artifact is the compilation | [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | 52 gadget bodies and the program match the normalized pass-chain output with the `S-CCX` window rule (`compileKW false .plain`: each Toffoli through one plain `\|CCZ>` state); allocation supplies no-reuse properties |
 | Meaning is preserved | [ArtifactMeansSource](ArtifactMeansSource.lean) | Observable source/artifact relationship under admitted execution and synthesis policy |
 | Source row holds | [TopSemantic](TopSemantic.lean) | Clean input, restored work rails and stated outcome event; Assumption 2 remains explicit |
 | Calls are admitted | [Admission/Top](Admission/Top.lean) | Parsed `requires` imply call, placement and bounds obligations; 48 reachable gadgets, call depth at most 12 |

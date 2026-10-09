@@ -63,14 +63,6 @@ theorem ok_accYSwapG : GadgetOK Q D ae "accYSwapG" := by
     exact hc
 
 include hQD in
-theorem ok_flips : GadgetOK Q D ae "maskedPhaseFlips" := by
-  gadget_intro
-  obtain ⟨rfl, hlo, hhi, hd⟩ := hpre
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
-  intro a ha b hb _
-  obl
-
-include hQD in
 theorem ok_powerProduct : GadgetOK Q D ae "powerProduct" := by
   gadget_intro
   obtain ⟨rfl, hk, hpp, hab, hd⟩ := hpre
@@ -175,7 +167,6 @@ theorem ok_lookupPP : GadgetOK Q D ae "lookupPP" := by
 #verify_clean half_pow
 #verify_clean ok_cxCascade
 #verify_clean ok_accYSwapG
-#verify_clean ok_flips
 #verify_clean ok_powerProduct
 #verify_clean ok_powerProductRelease
 #verify_clean ok_mx

@@ -6,7 +6,6 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4WholePhaseRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4WholeProductRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ProductRows
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4PhaseRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepAvoids
 import FormalRV.QParamSpec.Hoare.PreparedFrame
 

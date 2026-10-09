@@ -108,8 +108,8 @@ define cliffPPTotal(k)                     = 5*(2^k - k - 1) + 2*k + 2
 define cxTable(a, W, tOff)                 = Σ s < 2^a . popCountBelow(W, Tanf[tOff + s])
 define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOff)
 define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
-define czVent(n, W, tOff)                  = Σ b < W . Σ mL < 2^(n // 2) . popCountBelow(2^(n - n // 2), Tbar[tOff + b*2^(n // 2) + mL])
-define cliffVent(n, W, tOff)               = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czVent(n, W, tOff)
+define czParity(n)                         = 2^(n // 2) * 2^(n - n // 2)
+define cliffVent(n)                        = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czParity(n)
 define cliffAdd(n)                         = 14*n - 15
 define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
 define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
@@ -138,17 +138,17 @@ define cliffL3(wW, WA, WB, ellW, md, tOff) = 4*wW + cliffLk(2*wW, ellW+1, tOff) 
 
 define toffL4Step(wW, fW)                  = 2*toffLk(wW) + 3*fW + 1 + toffVent(wW)
 define measL4Step(wW, fW)                  = 2*toffLk(wW) + 5*fW + 4 + toffVent(wW)
-define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW, fW+1, tOff*4096) + 3*czVent(wW, fW+1, (tOff + 2^wW)*4096)
+define cliffL4Step(wW, fW, tr, tOff)       = 2*wW + cliffLk(wW, fW+1, tOff) + cliffAdd(fW+1) + 2*(fW+1) + cliffBack(fW, tr) + cliffLk(wW, fW+1, tOff + 2^wW) + cliffCmp(fW+1) + 2*(fW+1) + cliffVent(wW) + 3*czParity(wW)
 define toffL4(wW, WF, fW)                  = WF*toffL4Step(wW, fW)
 define measL4(wW, WF, fW)                  = WF*measL4Step(wW, fW)
 define cliffL4(wW, WF, fW, tr, tOff)       = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
 
 define toffU3Step(wW, ellW)                = 2*toffLk(2*wW) + 3*ellW + 1 + toffVent(2*wW)
 define measU3Step(wW, ellW)                = 2*toffLk(2*wW) + 5*ellW + 5 + toffVent(2*wW)
-define cliffU3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW, ellW+1, tOff*4096) + 3*czVent(2*wW, ellW+1, (tOff + 2^(2*wW))*4096) + 2*(ellW+1)
+define cliffU3Step(wW, ellW, md, tOff)     = 4*wW + cliffLk(2*wW, ellW+1, tOff) + cliffAdd(ellW+1) + 2*(ellW+1) + cliffBack(ellW, md) + 3 + cliffLk(2*wW, ellW+1, tOff + 2^(2*wW)) + cliffCmp(ellW+1) + 2*(ellW+1) + cliffVent(2*wW) + 3*czParity(2*wW) + 2*(ellW+1)
 define toffU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*toffU3Step(wW, ellW) + toffVent(2*wW)
 define measU3(wW, WA, WB, ellW)            = (WA - 2)*2*WB*measU3Step(wW, ellW) + 2*(ellW+1) + toffVent(2*wW)
-define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW, ellW+1, vC*4096)
+define cliffU3(wW, WA, WB, ellW, md, tOff, vA, vC) = (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + k)*2^(2*wW))) + (Σ u < WA - 2 . Σ k < WB . cliffU3Step(wW, ellW, md, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW))) + (WA - 2)*4*(ellW+1) + 3*(ellW+1) + 4*wW + cliffVent(2*wW)
 
 define toffOnePrime(i)                     = toffL1(W1, w1, D) + toffL2(D, cl) + toffL3(w3, W3a, W3b, ell) + toffL4(w4, W4, f) + toffU3(w3, W3a, W3b, ell) + toffU2(D, cl)
 define measOnePrime(i)                     = measL1(W1, w1, D) + toffL2(D, cl) + measL3(w3, W3a, W3b, ell) + measL4(w4, W4, f) + measU3(w3, W3a, W3b, ell) + toffU2(D, cl)
@@ -156,7 +156,7 @@ define cliffOnePrime(i)                    = cliffL1(W1, w1, m, D, i*primeStride
 
 define toffTail(tOff)                      = toffL1(W1, w1, D) + W1*toffVent(w1)
 define measTail(tOff)                      = measL1(W1, w1, D) + D + W1*toffVent(w1)
-define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (Σ j < W1 . (2*min(w1, m - j*w1) + cliffVent(w1, D, j*2^w1*4096)))
+define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (Σ j < W1 . (2*min(w1, m - j*w1) + cliffVent(w1)))
 
 define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + toffTail(nP*primeStride)
 define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
@@ -169,7 +169,6 @@ define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w,
 define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
 define toffPP(k) = 2^k - k - 1
 define cliffPP(k) = k + 1
-define czMasked(kL, kH, tOff) = Σ mL < 2^kL . (Σ mH < 2^kH . bit(Tbar[tOff + mL], mH))
 
 map shift(b)(i) = b + i
 

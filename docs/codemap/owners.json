@@ -1,9 +1,9 @@
 [
  {
   "session": "formalrv-e1 (continues formalrv-cd's Gidney2025 lane, 2026-10-09)",
-  "lane": "Gidney2025 audit: S-CCX point, schedule fixes (dyadic levels installed b95781ca; phaseup parity grid on branch g25-phaseup-parity with its Lean repair)",
+  "lane": "Gidney2025 audit: cold-storage point and reports (both schedule fixes installed 2026-10-09: dyadic levels b95781ca, one record-parity grid per phaseup; current point Counterfactual_q1500k_parity, 28.42 d)",
   "rule": "in flight (cold-storage results, reports): do not move, rename or delete",
-  "paths": "FormalRV/Audit/Gidney2025/**, FormalRV/Shor/ProgramAdapters/Semantics/Pair/ParityGridPair.lean, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL}.md, Library/2312.04522/**",
+  "paths": "FormalRV/Audit/Gidney2025/**, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL,GIDNEY2025_PHASEUP_PARITY}.md",
   "since": "2026-10-08"
  },
  {

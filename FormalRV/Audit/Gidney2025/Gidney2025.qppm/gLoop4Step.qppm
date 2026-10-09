@@ -57,12 +57,60 @@ gadget gLoop4Step(w4, f, trunc, resBase, accBase, addrBase, ppBase, j, tOff, cb)
     mxDescending(f+1, accBase, 3, cb+4·f+2·(2^(w4)-w4)+1) @ id()
   powerProduct(w4/2, addrBase, ppBase) @ id()
   powerProduct(w4-w4/2, addrBase+w4/2, ppBase+2^(w4/2)) @ id()
-  for 0 <= b < f+1:
-    when c[b+f+(cb+2^(w4)-(w4+1))]:
-      maskedPhaseFlips(w4/2, w4-w4/2, ppBase, ppBase+2^(w4/2), b·2^(w4/2)+4096·tOff) @ id()
-  for 0 <= b < f+1:
-    when c[b+cb+4·f+2·(2^(w4)-w4)+1]:
-      maskedPhaseFlips(w4/2, w4-w4/2, ppBase, ppBase+2^(w4/2), b·2^(w4/2)+4096·tOff+4096·2^(w4)) @ id()
+  for 0 <= mL < 2^(w4/2):
+    for 0 <= mH < 2^(w4-w4/2):
+      parity m[7·mH+7·(mL·2^(w4-w4/2))+12] <- ⊕ i < f+1 . (c[f+i+(cb+2^(w4)-(w4+1))] ∧ (Tbar[i·2^(w4/2)+mL+4096·tOff] >> mH) % 2 = 1)
+      when m[7·mH+7·(mL·2^(w4-w4/2))+12]:
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(w4-w4/2))+6]
+        measure Z q[mL+ppBase] Z anc[3·mH+3·(mL·2^(w4-w4/2))+6] -> m[7·mH+7·(mL·2^(w4-w4/2))+13]
+        measure X anc[3·mH+3·(mL·2^(w4-w4/2))+6] -> m[7·mH+7·(mL·2^(w4-w4/2))+14]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+13]:
+          frame Z q[mL+ppBase]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+14]:
+          frame Z q[mL+ppBase]
+        frame Z q[mL+ppBase]
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(w4-w4/2))+7]
+        measure Z q[mH+ppBase+2^(w4/2)] Z anc[3·mH+3·(mL·2^(w4-w4/2))+7] -> m[7·mH+7·(mL·2^(w4-w4/2))+15]
+        measure X anc[3·mH+3·(mL·2^(w4-w4/2))+7] -> m[7·mH+7·(mL·2^(w4-w4/2))+16]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+15]:
+          frame Z q[mH+ppBase+2^(w4/2)]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+16]:
+          frame Z q[mH+ppBase+2^(w4/2)]
+        frame Z q[mH+ppBase+2^(w4/2)]
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(w4-w4/2))+8]
+        measure Z q[mL+ppBase] Z q[mH+ppBase+2^(w4/2)] Z anc[3·mH+3·(mL·2^(w4-w4/2))+8] -> m[7·mH+7·(mL·2^(w4-w4/2))+17]
+        measure X anc[3·mH+3·(mL·2^(w4-w4/2))+8] -> m[7·mH+7·(mL·2^(w4-w4/2))+18]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+17]:
+          frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w4/2)]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+18]:
+          frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w4/2)]
+  for 0 <= mL < 2^(w4/2):
+    for 0 <= mH < 2^(w4-w4/2):
+      parity m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+12] <- ⊕ i < f+1 . (c[cb+4·f+i+2·(2^(w4)-w4)+1] ∧ (Tbar[i·2^(w4/2)+mL+4096·tOff+4096·2^(w4)] >> mH) % 2 = 1)
+      when m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+12]:
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+6]
+        measure Z q[mL+ppBase] Z anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+6] -> m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+13]
+        measure X anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+6] -> m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+14]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+13]:
+          frame Z q[mL+ppBase]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+14]:
+          frame Z q[mL+ppBase]
+        frame Z q[mL+ppBase]
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+7]
+        measure Z q[mH+ppBase+2^(w4/2)] Z anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+7] -> m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+15]
+        measure X anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+7] -> m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+16]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+15]:
+          frame Z q[mH+ppBase+2^(w4/2)]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+16]:
+          frame Z q[mH+ppBase+2^(w4/2)]
+        frame Z q[mH+ppBase+2^(w4/2)]
+        prepare |Y+> -> anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+8]
+        measure Z q[mL+ppBase] Z q[mH+ppBase+2^(w4/2)] Z anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+8] -> m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+17]
+        measure X anc[3·mH+3·(mL·2^(w4-w4/2))+3·(2^(w4-w4/2)·2^(w4/2))+8] -> m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+18]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+17]:
+          frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w4/2)]
+        when m[7·mH+7·(mL·2^(w4-w4/2))+7·(2^(w4-w4/2)·2^(w4/2))+18]:
+          frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w4/2)]
   powerProductRelease(w4/2, addrBase, ppBase, cb+5·f+2·(2^(w4)-w4)+2) @ id()
   powerProductRelease(w4-w4/2, addrBase+w4/2, ppBase+2^(w4/2), cb+5·f+2·(2^(w4)-w4)+2^(w4/2)+1-w4/2) @ id()
   cxCascade(w4, 3, 3·(j·w4)+resBase+1, 1, addrBase) @ id()

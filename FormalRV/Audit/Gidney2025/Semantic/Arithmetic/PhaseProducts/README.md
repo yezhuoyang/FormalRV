@@ -7,7 +7,7 @@ Build the address products used by lookup and release their workspace through me
 **Example.** Measuring a product bit in X can attach a sign to the retained address. The release correction must cancel that sign before the workspace can be forgotten.
 
 <details>
-<summary>Proof modules (26)</summary>
+<summary>Proof modules (25)</summary>
 
 - [AnfFoldValue](AnfFoldValue.lean)
 - [HoareAnfAddBackConsume](HoareAnfAddBackConsume.lean)
@@ -17,7 +17,6 @@ Build the address products used by lookup and release their workspace through me
 - [HoareAnfMiddleConsume](HoareAnfMiddleConsume.lean)
 - [HoareAnfPhysical](HoareAnfPhysical.lean)
 - [HoareAnfSubCleanup](HoareAnfSubCleanup.lean)
-- [HoareMaskedPhaseConsume](HoareMaskedPhaseConsume.lean)
 - [HoarePowerProductRelease](HoarePowerProductRelease.lean)
 - [HoarePowerProductReleaseSupport](HoarePowerProductReleaseSupport.lean)
 - [HoareProductActionConsume](HoareProductActionConsume.lean)

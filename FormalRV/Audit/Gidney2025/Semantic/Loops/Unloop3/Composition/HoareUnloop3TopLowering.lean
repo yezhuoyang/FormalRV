@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundsCells
+import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareOutcomes
 
 /-! # `gUnloop3`, LOWERED
@@ -49,10 +50,16 @@ def cxCall : Circ := .call "cxCascade" cxArgs .idM
 def ppLCall : Circ := .call "powerProduct" [.var "w3", .var "addrBase", .var "ppBase"] .idM
 def ppHCall : Circ := .call "powerProduct" [.var "w3", .add (.var "addrBase") (.var "w3"),
   .add (.var "ppBase") pow2wG] .idM
-def ventLoop : Circ := .forRange "b" (.lit 0) (.add (.var "ell") (.lit 1))
-  (.cif rbG (.call "maskedPhaseFlips" [.var "w3", .var "w3", .var "ppBase",
-    .add (.var "ppBase") pow2wG, .add (.mul (.var "ventC") (.lit 4096)) (.mul (.var "b") pow2wG)]
-    .idM))
+/-- the X-readout record of parity term `i` -/
+def riG : GExpr := .add (.add (.add baseG (.var "ell")) (.lit 1)) (.var "i")
+/-- the closing phaseup: one grid, each `CZ` under the parity of the X-readout records whose table
+    bit `Tbar[ventC·4096 + i·2^w3 + mL] >> mH` is set -/
+def ventLoop : Circ := .forRange "mL" (.lit 0) pow2wG (.forRange "mH" (.lit 0) pow2wG
+  (.cifPar "i" (.add (.var "ell") (.lit 1)) riG
+    (.testBit (.idx "Tbar" (.add (.add (.mul (.var "ventC") (.lit 4096)) (.mul (.var "i") pow2wG))
+      (.var "mL"))) (.var "mH"))
+    (.ctrl (.add (.var "ppBase") (.var "mL"))
+      (.Rz (.add (.add (.var "ppBase") pow2wG) (.var "mH")) (.lit 0)))))
 def relBaseG : GExpr := .add (.add baseG (.mul (.lit 2) (.var "ell"))) (.lit 2)
 def relLCall : Circ := .call "powerProductRelease" [.var "w3", .var "addrBase", .var "ppBase",
   relBaseG] .idM
@@ -212,28 +219,17 @@ include hT in
 theorem vent_lower :
     (elabAt gGadgets aenv (G + 8) env (ventLoop.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (ventCmd v tb) := by
-  show (elabAt gGadgets aenv ((G + 7) + 1) env (.forRange "b" (.lit 0)
-    (.add (.lit (v "ell")) (.lit 1)) ((Circ.cif rbG (.call "maskedPhaseFlips" [.var "w3", .var "w3",
-      .var "ppBase", .add (.var "ppBase") pow2wG, .add (.mul (.var "ventC") (.lit 4096))
-        (.mul (.var "b") pow2wG)] .idM)).substE
-      ((substitution v).filter (fun p ↦ p.1 != "b"))))).toBaseCom aenv (v "dim") env 0 = _
-  rw [elab_forRange, filter_b]
-  simp only [nexpr_eval, Nat.sub_zero, Nat.zero_add]
+  simp only [ventLoop, Circ.substE]
   unfold ventCmd HoareUnloop3StepLowering.phaseCom
-  rw [← HoarePrimeLoopLowering.comAsc_eq_fold]
-  apply ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "ell" + 1)
-  intro b _
-  have hr : (rbG.subst (substitution v)).eval (("b", b) :: env) aenv =
-      base v + v "ell" + 1 + b := by
-    simp [rbG, baseG, roundG, widthG, HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG,
-      substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
-  show (elabAt gGadgets aenv ((G + 6) + 1) (("b", b) :: env) (Circ.cif _ _)).toBaseCom
-    _ _ _ _ = _
-  rw [elab_cif, hr]
-  apply toBaseCom_cif aenv (v "dim") env _ _ _
-  apply HoareTailRow.mpf_call_lower G v aenv _ env tb hT _ _ _ _ _ (v "w3") (v "w3")
-    (v "ppBase") (v "ppBase" + 2 ^ v "w3") (v "ventC" * 4096 + b * 2 ^ v "w3") <;>
-    simp [pow2wG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  rw [show G + 8 = (G + 3) + 5 from rfl]
+  refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (G + 3) aenv env env
+    _ _ _ _ _ _ _ (HoareUnloop3StepLowering.phaseMask v tb (v "ventC" * 4096)) (v "ppBase")
+    (v "ppBase" + 2 ^ v "w3") (base v + v "ell" + 1) (v "ell" + 1) (2 ^ v "w3") (2 ^ v "w3")
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
+    intros <;>
+    simp [GPred.eval, GPred.subst, hT, HoareUnloop3StepLowering.phaseMask, riG, baseG, roundG, widthG, pow2wG,
+      HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG, substitution, params,
+      FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth, Nat.add_assoc]
 
 theorem relL_lower :
     (elabAt gGadgets aenv (G + 10) env (relLCall.substE (substitution v))).toBaseCom

@@ -85,7 +85,7 @@ qparmspec_def gMxDescendingReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 than silently re-pointing every theorem below at a different circuit.  ⚠⚠ And this line is only a
 real test under `lake env lean` — a stale olean will replay the OLD number without complaint
 (`a-mid-inductive-constructor-shifts-stale-olean-reads`). -/
-theorem gGadgets_count : gGadgets.length = 53 := rfl
+theorem gGadgets_count : gGadgets.length = 52 := rfl
 
 
 /-! ## §1 THE PARSE PINS — `mzDescending`'s body, binders and the two assertions -/

@@ -1,9 +1,0 @@
-spec maskedPhaseFlips:
-  ∀α .
-    requires  0 < kL  ∧  0 < kH  ∧  ppLow + 2^kL ≤ ppHigh  ∧  ppHigh + 2^kH ≤ dim
-    assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
-    ensures   {{ Σ z < 2^dim . α(z) * ((-1)^(Σ mL < 2^kL . (Σ mH < 2^kH .
-                   bit(Tbar[tOff + mL], mH)*bit(z, ppLow + mL)*bit(z, ppHigh + mH)))
-                   * |z⟩_q[0, dim)) }}
-    outcomes  none
-

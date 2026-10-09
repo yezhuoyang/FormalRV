@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4PhaseConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 
-/-! Both phase loops consume their parsed masked-phase rows.
+/-! Both phaseup grids on the step's thirteenth-stage labels, whose records are fixed.
 
 Reviewed proofs using callee-body locality, and their dependent claims,
 were removed on 2026-09-25. Whole-parent composition remains open.
@@ -24,22 +24,14 @@ open HoareLoop4StepCells (Layout lk relW relWH)
 open HoareLoop4StepComposition (tailCommand branchPhase all_phases_cancel)
 open HoareLoop4StepOutput (records forget_finalBranch)
 open HoareLoop1Coherent (superOf_congr_amp)
-open TransplantedLeafSpecs (g25MaskedPhaseFlipsReq)
-open TransplantedLeafSpecs.Row (gDefsHere)
-
-def PhaseRows (Fu : Nat) (c : Ctx) (v : String → Nat) (tb : Nat → Nat) (base : Nat) : Prop :=
-  ∀ b < v "f" + 1, Block g25MaskedPhaseFlipsReq gDefsHere (Fu + 1)
-    (HoareLoop4PhaseConsume.context c v base b) (v "dim")
-    (HoareLoop4PhaseConsume.command v tb base b)
-
 section Tail
-variable {ι : Type} (Fu : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
-  (tanf tb : Nat → Nat) (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ))
+variable {ι : Type} (v : String → Nat) (h : Layout v)
+  (tanf tb : Nat → Nat)
   (S : Finset ι) (α : ι → ℂ) (sp : ι → Nat → Bool) (a r : ι → Nat)
 
-include h ht
+include h
 
-theorem phaseA_step (rows : PhaseRows Fu c v tb (v "tOff" * 4096)) (m1 m m2 : Nat) (hm : m < 2) :
+theorem phaseA_step (m1 m m2 : Nat) (hm : m < 2) :
     c_eval (phaseACmd v tb)
         (superOf (v "dim") S α (fun x ↦ g13 v tanf (sp x) (a x) (r x) m1 m m2)) =
       superOf (v "dim") S (fun x ↦ α x * ∏ b ∈ Finset.range (v "f" + 1),
@@ -47,16 +39,16 @@ theorem phaseA_step (rows : PhaseRows Fu c v tb (v "tOff" * 4096)) (m1 m m2 : Na
           (g13 v tanf (sp x) (a x) (r x) m1 m m2) else 1)
         (fun x ↦ g13 v tanf (sp x) (a x) (r x) m1 m m2) := by
   obtain ⟨hrb, hmx, hnx, hfx, htl, hcm, hm2, hrl, hend⟩ := bands v h
+  obtain ⟨_, _, _, _, _, hpc⟩ := split_geo v h
   have hd := h.band_dim
-  apply HoareLoop4PhaseConsume.vent_fold Fu c v h tb ht _ _ (by omega) S α _
-    (fun b ↦ m1.testBit b) _ rows _ le_rfl
+  apply HoareLoop4PhaseConsume.vent_grid v tb _ _ (by omega) (by omega) S α _
+    (fun b ↦ m1.testBit b)
   intro x hx b hb
   change g13 v tanf (sp x) (a x) (r x) m1 m m2 (mx1Base v + b) = _
   rw [g13_record v tanf (sp x) (a x) (r x) h m1 m m2 _ (by omega)]
   exact g11_mx1 v tanf (sp x) (a x) (r x) h m1 m m2 b hm hb
 
-theorem phaseB_step
-    (rows : PhaseRows Fu c v tb ((v "tOff" + 2 ^ v "w4") * 4096)) (m1 m m2 : Nat) :
+theorem phaseB_step (m1 m m2 : Nat) :
     c_eval (phaseBCmd v tb)
         (superOf (v "dim") S α (fun x ↦ g13 v tanf (sp x) (a x) (r x) m1 m m2)) =
       superOf (v "dim") S (fun x ↦ α x * ∏ b ∈ Finset.range (v "f" + 1),
@@ -65,9 +57,10 @@ theorem phaseB_step
             (g13 v tanf (sp x) (a x) (r x) m1 m m2) else 1)
         (fun x ↦ g13 v tanf (sp x) (a x) (r x) m1 m m2) := by
   obtain ⟨hrb, hmx, hnx, hfx, htl, hcm, hm2, hrl, hend⟩ := bands v h
+  obtain ⟨_, _, _, _, _, hpc⟩ := split_geo v h
   have hd := h.band_dim
-  apply HoareLoop4PhaseConsume.vent_fold Fu c v h tb ht _ _ (by omega) S α _
-    (fun b ↦ if m = 0 then false else m2.testBit b) _ rows _ le_rfl
+  apply HoareLoop4PhaseConsume.vent_grid v tb _ _ (by omega) (by omega) S α _
+    (fun b ↦ if m = 0 then false else m2.testBit b)
   intro x hx b hb
   rw [g13_record v tanf (sp x) (a x) (r x) h m1 m m2 _ (by omega)]
   exact g11_mx2 v tanf (sp x) (a x) (r x) h m1 m m2 b hb

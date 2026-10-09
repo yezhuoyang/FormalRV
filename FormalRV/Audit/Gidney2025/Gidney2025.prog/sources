@@ -43,8 +43,6 @@ mzDescending.prog
 mzDescending.spec.prog
 lookupPP.prog
 lookupPP.spec.prog
-maskedPhaseFlips.prog
-maskedPhaseFlips.spec.prog
 ventCorrectAt.prog
 ventCorrectAt.spec.prog
 gidneyModAddSub.prog

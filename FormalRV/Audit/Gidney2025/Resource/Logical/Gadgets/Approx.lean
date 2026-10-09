@@ -37,7 +37,7 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §32a THE PARSE — `gPrimes` and `gApproxModexp`, off the `repr` dump
 
-⚠ `gPrimes` HAS NO `spec` BLOCK.  It is one of the 53 gadgets and NOT one of the 25 `resource`
+⚠ `gPrimes` HAS NO `spec` BLOCK.  It is one of the 52 gadgets and NOT one of the 25 `resource`
 blocks; it exists because `firstOriginsX` refuses a `for` loop as a `surelyOrigin`, so the loop had
 to become a unit of its own.  It therefore gets a pricing lemma and no column. -/
 

@@ -32,7 +32,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | The paper machine refuses: the initial data reservation is 1,119,375 qubits, against 1,000,000 | A: cold storage is not expressible yet (G-cold below) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,791 declared (`top`), all hot | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 39.64 d, VM-validated with the proved fan-out pass and telescoped power-product levels on the paper machine with 1.5 M qubits (1,116,399 peak; see 2026-10-09). Before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 28.42 d, VM-validated with the proved fan-out pass, telescoped power-product levels and one record-parity grid per phaseup, on the paper machine with 1.5 M qubits (1,116,399 peak; see 2026-10-09). Before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -449,3 +449,27 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   133,578 Cliffords, was 183,963; Toffoli, T and measurement counts unchanged). The shared grid lemmas
   are in `ParityGridPair` (`mppCom_lower`, `mpp_super`, `mppKappa_agree`, …). The semantic consumers
   are being restated over them.
+
+**The phaseup rewrite, installed (2026-10-09, formalrv-e1).**
+- **Program.** Each phaseup is one record-parity grid. The four sites are `gUnloop3Step` and `gLoop4Step` (two
+  grids each), `gUnloop3`, and `tailAfterPrimes` (one per window). Each `CZ` is guarded by the parity of the
+  records whose table bit is set (`docs/design/GIDNEY2025_PHASEUP_PARITY.md`). `maskedPhaseFlips` had no caller
+  and is deleted, with `czMasked`, `HoareMaskedPhaseConsume`, its spec row and its admission contract. The
+  `.qppm` (joined md5 `d4519e19`), the root `.qec` (`d5398505`) and `Inputs/Paper/gadgets.sysspec` are
+  regenerated. The compiler at `8940e15c` reproduces the previous root `.qec` (`51493794`) byte for byte from
+  the previous `.qppm`.
+- **Lean.** `lake build FormalRV.Targets.Gidney2025` and `Semantic.Compilation.SpecText` are green (5,400
+  jobs). The shared grid lemmas are in `FormalRV/Shor/ProgramAdapters/Semantics/Pair/ParityGridPair.lean`.
+  `N_T` is unchanged (878,807,443); one prime prices 133,578 Cliffords, down from 183,963.
+- **Point** `../Inputs/Counterfactual_q1500k_parity/`. The cold `.qec` (`713b41c1`) and listing (`f807fada`)
+  were compiled by `8940e15c`. C2 has 0 unverified; C5 proves 35,124 separations; C6 proves 878,122 pairs, 0 not
+  proved, with the same 82 overlapping loops left to the VM. The installed VM `9dabe3ba` returns
+  RESOURCE_VALIDATED: **2,455,618,125,564,004 ns = 28.42 d**, 1,116,399 peak qubits, every service reservation
+  unchanged, and the same magic-state and CCZ counts.
+  - The rewrite saves 11.22 d (28.3%) against the S-CCX point's 39.64 d. With the scheduler fix, the two fixes
+    save 28.75 d (50.3%) against 57.17 d.
+  - These are the branch measurement's figures to the nanosecond: its cold `.qec` and listing (`017c300a`,
+    `ecab4714`) equal these up to one consistent renaming of the specialised loop names.
+- **Reproduction note.** A VM built from `e19f4c95`, before the skip-arm fix, refuses this listing at
+  1,563,631 peak qubits. Check the VM build's `resource_vm.ml` against the installed source before quoting a
+  verdict.

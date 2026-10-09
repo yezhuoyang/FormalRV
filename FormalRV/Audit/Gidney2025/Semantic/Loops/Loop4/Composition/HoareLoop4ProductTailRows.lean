@@ -22,7 +22,7 @@ open HoareLoop4StepCoherent HoareLoop4StepLowering
 open HoareLoop4StepCells (Layout relW relWH)
 open HoareLoop4StepComposition (tailCommand branchPhase all_phases_cancel)
 open HoareLoop4StepOutput (records forget_final_label)
-open HoareLoop4TailRows (PhaseRows phaseA_step phaseB_step)
+open HoareLoop4TailRows (phaseA_step phaseB_step)
 open HoareLoop4ProductConsume (context compute_low compute_high)
 open HoareLoop4ReleaseConsume (release_low release_high)
 open HoareLoop4ConditionalRows (marginal_transport)

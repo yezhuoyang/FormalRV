@@ -50,7 +50,7 @@ theorem gOnePrime_witness_cost :
   ∧ (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).rot = 0
   ∧ (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 183963 := by
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 133578 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     · simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       decide
@@ -78,29 +78,23 @@ theorem gOnePrime_declared_band_is_meas_minus_persistent_fixups :
   decide
 
 set_option maxHeartbeats 8000000 in
-/-- ⚠⚠⚠ **BOTH TABLE CHANNELS ARE LOAD-BEARING, SEPARATELY, AND THE TWO DEFICITS ARE DIFFERENT
-    NUMBERS THAT ADD.**
+/-- ⚠⚠⚠ **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**
 
-Zeroing `Tanf` alone drops `clifford` by **6956**; zeroing `Tbar` alone drops it by **59673**;
-zeroing both drops it by **66629 = 6956 + 59673** (re-measured 2026-09-30). So the two channels
-enter ADDITIVELY, as they must, and a column that read one table through the other's channel would
-not survive this check.
-
-★ `59673 ≫ 6956` because the `Tbar` channel is the vent ledger, which this witness runs at
-`(W3a − 2)·2·W3b = 96` `gUnloop3Step` bodies plus `(W3a − 2)·W3b = 48` `gLoop3` inner cubes, while
-`Tanf` is read only by the `lookupPP` cascades.  `gadget-slot-base-is-added-twice`'s sibling
-failure — a column that is TRUE and BLIND because its context carries one table and
-`Ctx.lookupArr` returns `fun _ => 0` for the missing one — is exactly what these four numbers
-exclude. -/
-theorem gOnePrime_column_is_not_table_blind :
+Zeroing `Tanf` drops `clifford` by **6956** (the `cxTable` terms of the `lookupPP` cascades).
+Zeroing `Tbar` changes nothing: every phaseup is one record-parity grid, `czParity(n)` cells
+whatever the table. (The per-bit vent bands they replaced priced `59673` here; the grids price
+`9288`, so the witness fell from `183963` to `133578`.)  `gadget-slot-base-is-added-twice`'s
+sibling failure — a column that is TRUE and BLIND because its context carries one table and
+`Ctx.lookupArr` returns `fun _ => 0` for the missing one — is what the `Tanf` pair excludes. -/
+theorem gOnePrime_column_reads_Tanf_not_Tbar :
     (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 183963
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 133578
   ∧ (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
-       (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 177007
+       (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 126622
   ∧ (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
-       (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 124290
+       (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 133578
   ∧ (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
-       (fun _ => 0) (fun _ => 0)).cliff = 117334 := by
+       (fun _ => 0) (fun _ => 0)).cliff = 126622 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     · simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       decide
@@ -108,6 +102,6 @@ theorem gOnePrime_column_is_not_table_blind :
 
 #print axioms gOnePrime_witness_cost
 #print axioms gOnePrime_declared_band_is_meas_minus_persistent_fixups
-#print axioms gOnePrime_column_is_not_table_blind
+#print axioms gOnePrime_column_reads_Tanf_not_Tbar
 
 end FormalRV.Audit.Gidney2025.ResourceProof

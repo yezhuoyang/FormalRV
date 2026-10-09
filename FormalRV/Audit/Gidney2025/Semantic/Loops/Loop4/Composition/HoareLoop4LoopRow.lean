@@ -320,7 +320,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       rcases List.mem_append.mp hw with hw | hw
       · exact hRkdim w hw
       · exact hBkdim w hw
-    rw [tripsCmd_succ]
+    rw [tripsCmd_succ, FormalRV.Framework.BaseCom.c_eval_useq]
     show forgetRest (v "dim") Bk1
       (c_eval (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma) = _
     rw [← forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit

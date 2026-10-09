@@ -25,7 +25,7 @@ open HoareLoop4Admission (LoopGuard StepGuard stepSize stepValues stepCtx step_v
   step_accumulator_at_prefix loopAccumulatorExpr loop_accumulator_value stepAccumulatorExpr)
 open HoareLoop4StepLowering (half rest fixSlot flag cmpBase mx2Base relBase copyCmd lookup1Cmd
   lookup2Cmd subCmd mx1Cmd cxFCmd condAddCmd hCmd measCmd fixCmd cmpCmd mx2Cmd condCmd ppLCmd
-  ppHCmd phaseCell phaseCom phaseACmd phaseBCmd relLCmd relHCmd)
+  ppHCmd phaseCom phaseACmd phaseBCmd relLCmd relHCmd)
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4StepCells (Layout layout geo lk relW relWH addrC ppZ rail0 rail1 carryZ flagC resW
   band pos_record pos_next pos_fix pos_tail pos_cmp pos_mx2 pos_rel pos_relH encoded state_mem

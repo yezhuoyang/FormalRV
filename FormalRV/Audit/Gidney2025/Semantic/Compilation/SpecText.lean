@@ -70,7 +70,7 @@ theorem bare_units :
 /-- Anti-vacuity: the numbers of source rows, of artifact rows, and of rows transported with a
 synthesis budget. -/
 theorem spec_counts :
-    g25Specs_source.length = 52 ∧ g25Specs_artifact.length = 54 ∧
+    g25Specs_source.length = 51 ∧ g25Specs_artifact.length = 53 ∧
       (g25Specs_plan.filter (·.budget.isSome)).length = 2 := by
   decide
 

@@ -711,7 +711,7 @@ theorem t10 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : L
       · exact (hoff p hp).2 i hi
 
 
-/-- 7. the closing vent: diagonal, a frame for every cell list -/
+/-- 7. the closing phaseup grid: diagonal, a frame for every cell list -/
 theorem t7 (v : String → Nat) (h : TopLayout v) (tb : Nat → Nat) (L : List (Nat × Bool))
     (hL : ∀ p ∈ L, p.1 < v "dim") :
     Triple (satCells (v "dim") L) (ventCmd v tb) (satCells (v "dim") L) := by
@@ -722,29 +722,12 @@ theorem t7 (v : String → Nat) (h : TopLayout v) (tb : Nat → Nat) (L : List (
   apply triple_of_basis_support _ _ _ hL
   intro f hf
   change satCells (v "dim") L (c_eval (ventCmd v tb) (pureOf (v "dim") f))
-  have hpure : ∀ n, n ≤ v "ell" + 1 →
-      c_eval ((List.range n).foldl (fun acc b ↦ Com.useq acc
-        (HoareUnloop3StepLowering.phaseCell v tb (base v + v "ell" + 1) (v "ventC" * 4096) b))
-        Com.cskip) (pureOf (v "dim") f) = pureOf (v "dim") f := by
-    intro n
-    induction n with
-    | zero => intro _; exact c_eval_cskip_pure f
-    | succ n ih =>
-      intro hn
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq,
-        ih (by omega)]
-      unfold HoareUnloop3StepLowering.phaseCell
-      rw [FormalRV.QParamSpec.BasisMeasBasis.c_eval_meas_pure _ _ (by omega) _ _ f]
-      split_ifs
-      · have hm := FormalRV.Audit.GidneyEkera2021.SemanticProof.mpf_fixes_smul_pureOf (v "dim")
-          (fun i k ↦ Nat.testBit (tb (v "ventC" * 4096 + n * 2 ^ v "w3" + i)) k) (v "ppBase")
-          (v "ppBase" + 2 ^ v "w3") (2 ^ v "w3") (2 ^ v "w3") (fun i hi ↦ by omega)
-          (fun i hi ↦ by omega) (fun i hi k hk ↦ by omega) (1 : ℂ) f
-        rw [one_smul] at hm
-        exact hm
-      · exact c_eval_cskip_pure f
+  have := h.pp_top; have := h.top_cb
   unfold ventCmd HoareUnloop3StepLowering.phaseCom
-  rw [hpure (v "ell" + 1) le_rfl]
+  rw [show pureOf (v "dim") f = FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf (v "dim") f f
+      from rfl,
+    FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_diag _ _ _ _ _ _ _ _ le_rfl (by unfold base; omega)
+      hrec f]
   exact satCells_outerOf L hL f f hf hf
 
 

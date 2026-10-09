@@ -88,7 +88,10 @@ theorem ok_unloop3 : GadgetOK Q D ae "gUnloop3" := by
   obtain ⟨rfl, hpre⟩ := hpre
   have h0 := mul_le_of_le (lk "w3") hpre.2.1
   have h1 := pow_double hpre.1.1
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, paritySel, parBodyOK,
+    FormalRV.Descent.Passes.srcL, FormalRV.Descent.Passes.srcI, FormalRV.Descent.Passes.parLeaf,
+    FormalRV.Descent.Passes.leafFree, FormalRV.Descent.Passes.leafWires,
+    FormalRV.Symbolic.NExpr.freeVars]
   obl'
   all_goals (callk <;> obl')
 

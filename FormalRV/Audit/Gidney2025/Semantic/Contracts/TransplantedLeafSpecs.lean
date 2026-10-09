@@ -9,7 +9,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 Actual leaf source bindings, and the agreement of the `ppSpec`/`bit` definitions with GE2021's
 source. Each leaf row is proved from its own parsed source: the product row in
-`HoareLeafContracts`, the full-state masked-phase row in `HoareMaskedPhaseConsume`.
+`HoareLeafContracts`.
 -/
 
 set_option autoImplicit false
@@ -21,21 +21,11 @@ open FormalRV.QParamSpec.QParamSpec
 
 qparmspec_def g25PowerProductReq from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "powerProduct"
-qparmspec_def g25MaskedPhaseFlipsReq from
-  "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "maskedPhaseFlips"
 
 theorem powerProduct_has_both_state_columns :
     g25PowerProductReq.assumes.isSome = true ∧ g25PowerProductReq.ensures.isSome = true :=
   ⟨rfl, rfl⟩
 
-theorem maskedPhaseFlips_has_both_state_columns :
-    g25MaskedPhaseFlipsReq.assumes.isSome = true ∧ g25MaskedPhaseFlipsReq.ensures.isSome = true :=
-  ⟨rfl, rfl⟩
-
-theorem maskedPhaseFlips_width_covers_both_tables :
-    g25MaskedPhaseFlipsReq.qWidth
-      = some (SExpr.max ((SExpr.var "ppLow").add ((SExpr.lit 2).pow (SExpr.var "kL")))
-                        ((SExpr.var "ppHigh").add ((SExpr.lit 2).pow (SExpr.var "kH")))) := rfl
 
 
 namespace Row
@@ -72,7 +62,5 @@ theorem ppDefinitions_closed : DefClosedOn geDefsHere ppNames := by
 end Row
 
 #verify_clean powerProduct_has_both_state_columns
-#verify_clean maskedPhaseFlips_has_both_state_columns
-#verify_clean maskedPhaseFlips_width_covers_both_tables
 
 end FormalRV.Audit.Gidney2025.TransplantedLeafSpecs

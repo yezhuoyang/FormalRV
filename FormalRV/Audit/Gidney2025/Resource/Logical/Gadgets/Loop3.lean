@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.ModAddLeaves
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2ResourceArguments
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
+import FormalRV.QParamSpec.CostEnvCongr
 
 /-! Resource claims for the repaired third loop and the fourth-loop vents. -/
 
@@ -1177,7 +1178,7 @@ theorem gLoop3_unelaborated_call_refuses_to_price (env : VarEnv) (tb : Nat → N
          .lit 66, .lit 0, .lit 1024, .lit 0] MapExpr.idM) = none :=
   rfl
 
-/-! ## §25 ★★★★★★ THE VENT LEDGER — `maskedPhaseFlips`, AND THE BAND OF CUBES IT IS CALLED IN
+/-! ## §25 ★★★★★★ THE VENT LEDGER — ONE RECORD-PARITY GRID PER PHASEUP
 
 ★ **THE PRE-FLIGHT WAS RUN FIRST** (`scripts/lean_checks/ProbeSpecPreflight.lean`, owner's standing
 instruction), on the three columns this section serves:
@@ -1192,50 +1193,18 @@ all five keys compared separately, **0 DIVERGES**, every point GROUND and fuel-s
 family this file did not carry, and it is exactly what separates `gLoop3Step` (vent-free) from its
 two twins.  It is built ONCE here, at arbitrary widths and an arbitrary table.
 
-⚠⚠ **A CZ IS THREE CLIFFORDS, AND THE ARTIFACT'S `czVent` COUNTS CZ GATES, NOT CLIFFORDS.**
-`maskedPhaseFlips` emits `Circ.ctrl _ (Circ.Rz _ 0)`; MEASURED on the elaborate, one such gate
-prices to `{ cliff := 3 }` (`scripts/ProbeG25Cz.lean`).  `cliffVent`/`cliffL4Step`/`cliffU3Step`
-all carry the `3 *` in the artifact, and `czVentN` below is the BARE gate count so that the two
-sides multiply by three in the same place. -/
-
-/-- ★ the CZ layer of ONE cube: `Σ_{mL < 2^kL} popCountBelow(2^kH, Tbar[tOff + mL])`, the inner
-    double sum of the artifact's `czVent`. -/
-def czTableN (kL kH tOff : Nat) (tb : Nat → Nat) : Nat :=
-  ∑ mL ∈ Finset.range (2 ^ kL), popCount (tb (tOff + mL)) (2 ^ kH)
-
-/-- ★ the vent of a whole released outcome word: one cube per bit `b`, at stride `2^kL`.  This is
-    `czVent(n, W, tOff)` with `kL = n/2`, `kH = n − n/2`. -/
-def czVentN (kL kH W tOff : Nat) (tb : Nat → Nat) : Nat :=
-  ∑ b ∈ Finset.range W, czTableN kL kH (tOff + b * 2 ^ kL) tb
+⚠⚠ **A CZ IS THREE CLIFFORDS, AND THE ARTIFACT'S `czParity` COUNTS CZ GATES, NOT CLIFFORDS.**
+A phaseup cell emits `Circ.ctrl _ (Circ.Rz _ 0)`; MEASURED on the elaborate, one such gate prices
+to `{ cliff := 3 }` (`scripts/ProbeG25Cz.lean`).  `cliffVent`/`cliffL4Step`/`cliffU3Step` all carry
+the `3 *` in the artifact, and `gParityGrid_cost` below charges three a cell, so the two sides
+multiply by three in the same place.  (Until 2026-10-09 each phaseup was one `maskedPhaseFlips`
+pass per output bit, priced by a per-bit band of table cubes; the grid replaced it at every site.) -/
 
 /-- `cliffPPTotal(k)` — the power-product bracket, opened AND released. -/
 def cliffPPTotalN (k : Nat) : Nat := 5 * (2 ^ k - k - 1) + 2 * k + 2
 
 /-- `toffVent(n)` — the two half-brackets' Toffolis (and, identically, their measurements). -/
 def toffVentN (n : Nat) : Nat := (2 ^ (n / 2) - n / 2 - 1) + (2 ^ (n - n / 2) - (n - n / 2) - 1)
-
-/-- ★ the CZ analogue of §12b's `gSum_testBit_eq_popCount`: the `3` rides OUT of the sum. -/
-theorem gSum_testBit_eq_three_popCount (s m : Nat) :
-    (∑ k ∈ Finset.range m, (if s.testBit k then 3 else 0)) = 3 * popCount s m := by
-  rw [← gSum_testBit_eq_popCount s m, Finset.mul_sum]
-  exact Finset.sum_congr rfl (fun k _ => by split <;> simp)
-
-/-- three Cliffords where the mask bit is set, nothing where it is not. -/
-def gCzCell (p : Nat) (k : Nat) : Cost := if p.testBit k then { cliff := 3 } else {}
-
-theorem gMaskedPhaseFlips_defines :
-    ∃ d : GadgetDef, GadgetEnv.find gGadgets "maskedPhaseFlips" = some d
-      ∧ d.params = ["kL", "kH", "ppLow", "ppHigh", "tOff"]
-      ∧ d.body =
-          Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) (.var "kL"))
-            (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) (.var "kH"))
-              (Circ.ite
-                (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (.var "tOff") (.var "mL")))
-                  (.var "mH"))
-                (Circ.ctrl (GExpr.add (.var "ppLow") (.var "mL"))
-                  (Circ.Rz (GExpr.add (.var "ppHigh") (.var "mH")) (.lit 0)))
-                Circ.skip)) :=
-  ⟨_, rfl, rfl, rfl⟩
 
 /-- ★ `Circ.cif` is TRANSPARENT to the cost walk, as a theorem on the elaborate — the classical
     guard never reaches the tally.  §17a's `cif_fan_cost` uses this fact through `rfl` on a leaf
@@ -1245,112 +1214,41 @@ theorem cost_cif_body {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e : GExpr) 
     (elabAt gGadgets aenv (f + 1) env (Circ.cif e b)).costN? 0 lenv aenv = some c := by
   rw [FormalRV.QParam.elab_cif]; exact h
 
-/-! ★★ **ONE CUBE OF THE VENT, AT ARBITRARY WIDTHS AND AN ARBITRARY `Tbar`.**  Same shape as §20e's
-`gLookupPP_table_cost` — a `for`-over-`for`-over-`if` — and the same two bridges close it, with `3`
-in place of `1` because the leaf is a CZ.  ⚠ THE CELL NEEDS `f + 3`, NOT `f + 1`: the leaf is
-`ctrl (Rz _ 0)`, TWO constructors below the `ite`, and `elabAt` at a bare variable fuel does not
-reduce.  §20e's cell is one `CX` and got away with `cases f`. -/
+/-! ★★★ **ONE RECORD-PARITY GRID** (2026-10-09, `docs/design/GIDNEY2025_PHASEUP_PARITY.md`).  A phaseup
+is one grid: cell `(mL, mH)` is `when ⊕ i < W . (c[…] ∧ bit): CZ(…)`.  The kept parity costs its CZ
+ONCE (`costN?_cifPar`), whatever the records and the mask: three Cliffords a cell. -/
 set_option maxHeartbeats 1000000 in
-theorem gMaskedPhaseFlips_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (kLE kHE plE phE tE : GExpr) (m : MapExpr) (hm : m.isId = true)
-    (kLv kHv tv : Nat) (tb : Nat → Nat)
-    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
-    (hkL : kLE.eval eenv aenv = kLv) (hkH : kHE.eval eenv aenv = kHv)
-    (htE : tE.eval eenv aenv = tv) :
-    (elabAt gGadgets aenv (f + 6) eenv
-        (Circ.call "maskedPhaseFlips" [kLE, kHE, plE, phE, tE] m)).costN? 0 lenv aenv
-      = some { cliff := 3 * czTableN kLv kHv tv tb } := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := gMaskedPhaseFlips_defines
-  have hsub : d.body.substE (d.params.zip
-      ([kLE, kHE, plE, phE, tE].map (fun e => GExpr.lit (e.eval eenv aenv))))
-      = Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) (.lit (kLE.eval eenv aenv)))
-          (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) (.lit (kHE.eval eenv aenv)))
-            (Circ.ite
-              (GPred.testBit (GExpr.idx "Tbar"
-                  (GExpr.add (.lit (tE.eval eenv aenv)) (.var "mL"))) (.var "mH"))
-              (Circ.ctrl (GExpr.add (.lit (plE.eval eenv aenv)) (.var "mL"))
-                (Circ.Rz (GExpr.add (.lit (phE.eval eenv aenv)) (.var "mH")) (.lit 0)))
-              Circ.skip)) := by
-    rw [hparams, hbody]; rfl
-  rw [show f + 6 = (f + 5) + 1 from rfl,
-      FormalRV.QParam.elab_call_idM gGadgets aenv (f + 5) eenv hfind
-        [kLE, kHE, plE, phE, tE] hm, hsub, hkL, hkH, htE]
+theorem gParityGrid_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
+    (kLE kHE nE recE loE hiE : GExpr) (q : GPred) (kLv kHv : Nat)
+    (hkL : kLE.eval eenv aenv = kLv)
+    (hkH : ∀ s : Nat, kHE.eval (("mL", s) :: eenv) aenv = kHv)
+    (hkeep : FormalRV.QParam.parKeeps "i" (Circ.ctrl loE (Circ.Rz hiE (.lit 0))) = true) :
+    (elabAt gGadgets aenv (f + 5) eenv
+        (Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) kLE)
+          (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) kHE)
+            (Circ.cifPar "i" nE recE q (Circ.ctrl loE (Circ.Rz hiE (.lit 0))))))).costN? 0 lenv aenv
+      = some { cliff := 3 * (2 ^ kLv * 2 ^ kHv) } := by
   refine Eq.trans (cost_forRange_body_sum lenv (f + 4) eenv "mL" (.lit 0)
-    (GExpr.pow (.lit 2) (.lit kLv)) _
-    (fun s => ({ cliff := 3 * popCount (tb (tv + s)) (2 ^ kHv) } : Cost)) (2 ^ kLv)
-    (by simp [nexpr_eval]) ?_) ?_
+    (GExpr.pow (.lit 2) kLE) _ (fun _ => ({ cliff := 3 * 2 ^ kHv } : Cost)) (2 ^ kLv)
+    (by simp [nexpr_eval, hkL]) ?_) ?_
   · intro s _
-    refine Eq.trans (cost_forRange_body_sum (aenv := aenv) lenv (f + 3)
-      (("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) "mH" (.lit 0)
-      (GExpr.pow (.lit 2) (.lit kHv)) _
-      (gCzCell (tb (tv + s))) (2 ^ kHv) (by simp [nexpr_eval]) ?_) ?_
+    refine Eq.trans (cost_forRange_body_sum lenv (f + 3) _ "mH" (.lit 0)
+      (GExpr.pow (.lit 2) kHE) _ (fun _ => ({ cliff := 3 } : Cost)) (2 ^ kHv)
+      (by simp [nexpr_eval, hkH s]) ?_) ?_
     · intro j _
-      by_cases hb : (tb (tv + s)).testBit j
-      · have hq : (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (.lit tv) (.var "mL")))
-            (GExpr.var "mH")).eval
-              (("mH", (GExpr.lit 0).eval
-                  (("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
-                :: ("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = true := by
-          simp [GPred.eval, nexpr_eval, hbar, hb]
-        rw [show f + 3 = (f + 2) + 1 from rfl,
-            FormalRV.QParam.elab_ite_true gGadgets aenv (f + 2) _ hq, gCzCell, if_pos hb]
-        rfl
-      · have hq : (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (.lit tv) (.var "mL")))
-            (GExpr.var "mH")).eval
-              (("mH", (GExpr.lit 0).eval
-                  (("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
-                :: ("mL", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = false := by
-          simp [GPred.eval, nexpr_eval, hbar, hb]
-        rw [show f + 3 = (f + 2) + 1 from rfl,
-            FormalRV.QParam.elab_ite_false gGadgets aenv (f + 2) _ hq, gCzCell, if_neg hb]
-        rfl
+      rw [show f + 3 = (f + 2) + 1 from rfl,
+        FormalRV.QParam.elab_cifPar_keep gGadgets aenv (f + 2) _ hkeep,
+        FormalRV.QParamSpec.CostEnvCongr.costN?_cifPar]
+      rfl
     · congr 1
-      simp only [gCzCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
-        apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
+      simp only [Cost.mk.injEq]
       refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-      simpa using gSum_testBit_eq_three_popCount (tb (tv + s)) (2 ^ kHv)
+      simp [Finset.sum_const, Finset.card_range, mul_comm]
   · congr 1
     simp only [Cost.mk.injEq]
     refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-    rw [czTableN, Finset.mul_sum]
-
-/-! ★★★ **THE WHOLE VENT BAND — one cube per released bit, at stride `2^kL`.**
-⚠ STATED AT ARBITRARY ARGUMENT EXPRESSIONS AND WITH THE INDEX DEPENDENCE AS A HYPOTHESIS, so that
-the two call sites in `gLoop4Step` (cubes `tOff` and `tOff + 2^w4`) and the two in `gUnloop3Step`
-spend the SAME lemma. -/
-theorem gVent_band_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
-    (WE condE kLE kHE plE phE tE : GExpr) (m : MapExpr) (hm : m.isId = true)
-    (Wv kLv kHv tv : Nat) (tb : Nat → Nat)
-    (hbar : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
-    (hWE : WE.eval eenv aenv = Wv)
-    (hkL : ∀ k : Nat, kLE.eval (("b", (0 : Nat) + k) :: eenv) aenv = kLv)
-    (hkH : ∀ k : Nat, kHE.eval (("b", (0 : Nat) + k) :: eenv) aenv = kHv)
-    (htE : ∀ k : Nat, tE.eval (("b", (0 : Nat) + k) :: eenv) aenv = tv + k * 2 ^ kLv) :
-    (elabAt gGadgets aenv (f + 8) eenv
-        (Circ.forRange "b" (.lit 0) WE
-          (Circ.cif condE
-            (Circ.call "maskedPhaseFlips" [kLE, kHE, plE, phE, tE] m)))).costN? 0 lenv aenv
-      = some { cliff := 3 * czVentN kLv kHv Wv tv tb } := by
-  refine Eq.trans (cost_forRange_body_sum lenv (f + 7) eenv "b" (.lit 0) WE _
-    (fun b => ({ cliff := 3 * czTableN kLv kHv (tv + b * 2 ^ kLv) tb } : Cost)) Wv
-    (by simpa using hWE) ?_) ?_
-  · intro k _
-    exact cost_cif_body lenv _ (f + 6) _ _ _
-      (gMaskedPhaseFlips_elab_cost (aenv := aenv) _ lenv f kLE kHE plE phE tE m hm
-        kLv kHv (tv + k * 2 ^ kLv) tb hbar (hkL k) (hkH k) (htE k))
-  · congr 1
-    simp only [Cost.mk.injEq]
-    refine ⟨by simp, by simp, ?_, by simp, by simp⟩
-    rw [czVentN, Finset.mul_sum]
-
-/-- ⚠ ANTI-VACUITY FOR THE VENT ITSELF — a vent that priced to ZERO would satisfy every column
-    below and test nothing.  At `Tbar = id`: `kL = kH = 2` gives `Σ_{mL<4} popCount(mL, 4)
-    = 0+1+1+2 = 4` CZ, and the band of `W = 3` cubes at stride `4` reads rows `0..11`. -/
-theorem gVent_is_not_zero :
-    czTableN 2 2 0 (fun i => i) = 4
-  ∧ czVentN 2 2 3 0 (fun i => i) = 4 + 6 + 10
-  ∧ czVentN 2 2 3 0 (fun _ => 0) = 0 :=
-  ⟨by decide, by decide, by decide⟩
+    simp [Finset.sum_const, Finset.card_range]
+    ring
 
 /-! ### §25b THE TWO INLINED BLOCKS OF `gLoop4Step`, EACH AS ITS OWN THEOREM
 
@@ -1555,43 +1453,8 @@ theorem gLoop4Step_defines :
                                       (GExpr.var "addrBase").add ((GExpr.var "w4").div (GExpr.lit 2)),
                                       (GExpr.var "ppBase").add ((GExpr.lit 2).pow ((GExpr.var "w4").div (GExpr.lit 2)))]
                                     (MapExpr.gen (GExpr.var "#i")) ⨾
-                                  Circ.forRange "b" (GExpr.lit 0) ((GExpr.var "f").add (GExpr.lit 1))
-                                      (Circ.cif
-                                        ((((((GExpr.var "cb").add ((GExpr.lit 2).pow (GExpr.var "w4"))).sub
-                                                      (GExpr.var "w4")).sub
-                                                  (GExpr.lit 1)).add
-                                              (GExpr.var "f")).add
-                                          (GExpr.var "b"))
-                                        (Circ.call "maskedPhaseFlips"
-                                          [(GExpr.var "w4").div (GExpr.lit 2),
-                                            (GExpr.var "w4").sub ((GExpr.var "w4").div (GExpr.lit 2)),
-                                            GExpr.var "ppBase",
-                                            (GExpr.var "ppBase").add
-                                              ((GExpr.lit 2).pow ((GExpr.var "w4").div (GExpr.lit 2))),
-                                            ((GExpr.var "tOff").mul (GExpr.lit 4096)).add
-                                              ((GExpr.var "b").mul
-                                                ((GExpr.lit 2).pow ((GExpr.var "w4").div (GExpr.lit 2))))]
-                                          (MapExpr.gen (GExpr.var "#i")))) ⨾
-                                    Circ.forRange "b" (GExpr.lit 0) ((GExpr.var "f").add (GExpr.lit 1))
-                                        (Circ.cif
-                                          (((((GExpr.var "cb").add
-                                                        ((GExpr.lit 2).mul
-                                                          (((GExpr.lit 2).pow (GExpr.var "w4")).sub
-                                                            (GExpr.var "w4")))).add
-                                                    ((GExpr.lit 4).mul (GExpr.var "f"))).add
-                                                (GExpr.lit 1)).add
-                                            (GExpr.var "b"))
-                                          (Circ.call "maskedPhaseFlips"
-                                            [(GExpr.var "w4").div (GExpr.lit 2),
-                                              (GExpr.var "w4").sub ((GExpr.var "w4").div (GExpr.lit 2)),
-                                              GExpr.var "ppBase",
-                                              (GExpr.var "ppBase").add
-                                                ((GExpr.lit 2).pow ((GExpr.var "w4").div (GExpr.lit 2))),
-                                              (((GExpr.var "tOff").add ((GExpr.lit 2).pow (GExpr.var "w4"))).mul
-                                                    (GExpr.lit 4096)).add
-                                                ((GExpr.var "b").mul
-                                                  ((GExpr.lit 2).pow ((GExpr.var "w4").div (GExpr.lit 2))))]
-                                            (MapExpr.gen (GExpr.var "#i")))) ⨾
+                                  (Circ.forRange "mL" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))) (Circ.forRange "mH" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.sub (GExpr.var "w4") (GExpr.div (GExpr.var "w4") (GExpr.lit 2)))) (Circ.cifPar "i" (GExpr.add (GExpr.var "f") (GExpr.lit 1)) (GExpr.add (GExpr.add (GExpr.sub (GExpr.sub (GExpr.add (GExpr.var "cb") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))) (GExpr.var "w4")) (GExpr.lit 1)) (GExpr.var "f")) (GExpr.var "i")) (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (GExpr.add (GExpr.mul (GExpr.var "tOff") (GExpr.lit 4096)) (GExpr.mul (GExpr.var "i") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))))) (GExpr.var "mL"))) (GExpr.var "mH")) (Circ.ctrl (GExpr.add (GExpr.var "ppBase") (GExpr.var "mL")) (Circ.Rz (GExpr.add (GExpr.add (GExpr.var "ppBase") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2)))) (GExpr.var "mH")) (GExpr.lit 0)))))) ⨾
+                                  (Circ.forRange "mL" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))) (Circ.forRange "mH" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.sub (GExpr.var "w4") (GExpr.div (GExpr.var "w4") (GExpr.lit 2)))) (Circ.cifPar "i" (GExpr.add (GExpr.var "f") (GExpr.lit 1)) (GExpr.add (GExpr.add (GExpr.add (GExpr.add (GExpr.var "cb") (GExpr.mul (GExpr.lit 2) (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.var "w4")) (GExpr.var "w4")))) (GExpr.mul (GExpr.lit 4) (GExpr.var "f"))) (GExpr.lit 1)) (GExpr.var "i")) (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (GExpr.add (GExpr.mul (GExpr.add (GExpr.var "tOff") (GExpr.pow (GExpr.lit 2) (GExpr.var "w4"))) (GExpr.lit 4096)) (GExpr.mul (GExpr.var "i") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2))))) (GExpr.var "mL"))) (GExpr.var "mH")) (Circ.ctrl (GExpr.add (GExpr.var "ppBase") (GExpr.var "mL")) (Circ.Rz (GExpr.add (GExpr.add (GExpr.var "ppBase") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w4") (GExpr.lit 2)))) (GExpr.var "mH")) (GExpr.lit 0)))))) ⨾
                                       Circ.call "powerProductRelease"
                                           [(GExpr.var "w4").div (GExpr.lit 2), GExpr.var "addrBase", GExpr.var "ppBase",
                                             (((GExpr.var "cb").add
@@ -1635,8 +1498,8 @@ def l4StepCost (w4 e tv trv : Nat) (tanf tbar : Nat → Nat) : Cost :=
              + (2 * popCount trv (e + 2) + 14 * (e + 1) + 2)
              + (lookupPPCost w4 (e + 2) (tv + 2 ^ w4) tanf).cliff + (11 * e + 19) + 2 * (e + 2)
              + (cliffPPTotalN (w4 / 2) + cliffPPTotalN (w4 - w4 / 2)
-                + 3 * czVentN (w4 / 2) (w4 - w4 / 2) (e + 2) (tv * 4096) tbar)
-             + 3 * czVentN (w4 / 2) (w4 - w4 / 2) (e + 2) ((tv + 2 ^ w4) * 4096) tbar
+                + 3 * (2 ^ (w4 / 2) * 2 ^ (w4 - w4 / 2)))
+             + 3 * (2 ^ (w4 / 2) * 2 ^ (w4 - w4 / 2))
   , meas  := 2 * (2 ^ w4 - w4 - 1) + 5 * (e + 1) + 4 + toffVentN w4 }
 
 set_option maxHeartbeats 4000000 in
@@ -1706,11 +1569,9 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (gPowerProduct_elab_cost eenv lenv (f + 12) _ _ _ MapExpr.idM rfl (w4v - w4v / 2) ?_
       (by omega))
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-    (gVent_band_cost eenv lenv (f + 10) _ _ _ _ _ _ _ MapExpr.idM rfl
-      (e + 2) (w4v / 2) (w4v - w4v / 2) (tv * 4096) tbar hbar ?_ ?_ ?_ ?_)
+    (gParityGrid_cost eenv lenv (f + 13) _ _ _ _ _ _ _ (w4v / 2) (w4v - w4v / 2) ?_ ?_ ?_)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-    (gVent_band_cost eenv lenv (f + 9) _ _ _ _ _ _ _ MapExpr.idM rfl
-      (e + 2) (w4v / 2) (w4v - w4v / 2) ((tv + 2 ^ w4v) * 4096) tbar hbar ?_ ?_ ?_ ?_)
+    (gParityGrid_cost eenv lenv (f + 12) _ _ _ _ _ _ _ (w4v / 2) (w4v - w4v / 2) ?_ ?_ ?_)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gPowerProductRelease_elab_cost eenv lenv (f + 3) _ _ _ _ MapExpr.idM rfl (w4v / 2) ?_)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
@@ -1750,40 +1611,20 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · show (GExpr.sub (.lit (wE.eval eenv aenv))
         (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
     simp only [nexpr_eval, hwE]
-  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
-    simp only [nexpr_eval, hfE]
-  · intro k
-    show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
+  · show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
     simp only [nexpr_eval, hwE]
-  · intro k
+  · intro s
     show (GExpr.sub (.lit (wE.eval eenv aenv))
         (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
     simp only [nexpr_eval, hwE]
-  · intro k
-    show (GExpr.add (GExpr.mul (.lit (tE.eval eenv aenv)) (.lit 4096))
-        (GExpr.mul (.var "b")
-          (GExpr.pow (.lit 2) (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))))).eval _ aenv
-      = tv * 4096 + k * 2 ^ (w4v / 2)
-    simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
-      Option.getD_some, hwE, htE, Nat.zero_add]
-  · show (GExpr.add (.lit (fE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
-    simp only [nexpr_eval, hfE]
-  · intro k
-    show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
+  · rfl
+  · show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
     simp only [nexpr_eval, hwE]
-  · intro k
+  · intro s
     show (GExpr.sub (.lit (wE.eval eenv aenv))
         (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))).eval _ aenv = w4v - w4v / 2
     simp only [nexpr_eval, hwE]
-  · intro k
-    show (GExpr.add
-        (GExpr.mul (GExpr.add (.lit (tE.eval eenv aenv))
-          (GExpr.pow (.lit 2) (.lit (wE.eval eenv aenv)))) (.lit 4096))
-        (GExpr.mul (.var "b")
-          (GExpr.pow (.lit 2) (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2))))).eval _ aenv
-      = (tv + 2 ^ w4v) * 4096 + k * 2 ^ (w4v / 2)
-    simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
-      Option.getD_some, hwE, htE, Nat.zero_add]
+  · rfl
   · show (GExpr.div (.lit (wE.eval eenv aenv)) (.lit 2)).eval _ aenv = w4v / 2
     simp only [nexpr_eval, hwE]
   · show (GExpr.sub (.lit (wE.eval eenv aenv))
@@ -1841,29 +1682,21 @@ theorem gToffVent_lookup :
           (SExpr.app "toffLk" [SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2))]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-theorem gCzVent_lookup :
-    ∃ d : Defn, gDefs.find? (fun p => p.1 == "czVent") = some ("czVent", d)
-      ∧ d.params = ["n", "W", "tOff"]
-      ∧ d.body = SExpr.sum "b" (.var "W")
-          (SExpr.sum "mL" (SExpr.pow (.lit 2) (SExpr.fdiv (.var "n") (.lit 2)))
-            (SExpr.app "popCountBelow"
-              [ SExpr.pow (.lit 2) (SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2)))
-              , SExpr.idx "Tbar"
-                  (SExpr.add
-                    (SExpr.add (.var "tOff")
-                      (SExpr.mul (.var "b")
-                        (SExpr.pow (.lit 2) (SExpr.fdiv (.var "n") (.lit 2)))))
-                    (.var "mL")) ])) :=
+theorem gCzParity_lookup :
+    ∃ d : Defn, gDefs.find? (fun p => p.1 == "czParity") = some ("czParity", d)
+      ∧ d.params = ["n"]
+      ∧ d.body = SExpr.mul (SExpr.pow (.lit 2) (SExpr.fdiv (.var "n") (.lit 2)))
+          (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2)))) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem gCliffVent_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffVent") = some ("cliffVent", d)
-      ∧ d.params = ["n", "W", "tOff"]
+      ∧ d.params = ["n"]
       ∧ d.body = SExpr.add
           (SExpr.add
             (SExpr.app "cliffPPTotal" [SExpr.fdiv (.var "n") (.lit 2)])
             (SExpr.app "cliffPPTotal" [SExpr.sub (.var "n") (SExpr.fdiv (.var "n") (.lit 2))]))
-          (SExpr.mul (.lit 3) (SExpr.app "czVent" [.var "n", .var "W", .var "tOff"])) :=
+          (SExpr.mul (.lit 3) (SExpr.app "czParity" [.var "n"])) :=
   ⟨_, rfl, rfl, rfl⟩
 
 theorem gToffL4Step_lookup :
@@ -1914,14 +1747,8 @@ theorem gCliffL4Step_lookup :
                      SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (.var "wW"))]))
                 (SExpr.app "cliffCmp" [SExpr.add (.var "fW") (.lit 1)]))
               (SExpr.mul (.lit 2) (SExpr.add (.var "fW") (.lit 1))))
-            (SExpr.app "cliffVent"
-              [.var "wW", SExpr.add (.var "fW") (.lit 1),
-               SExpr.mul (.var "tOff") (.lit 4096)]))
-          (SExpr.mul (.lit 3)
-            (SExpr.app "czVent"
-              [.var "wW", SExpr.add (.var "fW") (.lit 1),
-               SExpr.mul (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (.var "wW")))
-                 (.lit 4096)])) :=
+            (SExpr.app "cliffVent" [.var "wW"]))
+          (SExpr.mul (.lit 3) (SExpr.app "czParity" [.var "wW"])) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-! ### §26b THE TWO BINDER FACTS, EXTRACTED ONCE
@@ -2017,114 +1844,41 @@ theorem toffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (toffLk_app_value F c1 _ (nv / 2) hlo)
     (toffLk_app_value F c1 _ (nv - nv / 2) hhi)
 
-/-- ★★★★★★ **`czVent(n, W, tOff)` — A DOUBLE `Σ`, AND THE SECOND TABLE-READING LINE IN THIS FILE.**
-
-`Σ b < W . Σ mL < 2^(n//2) . popCountBelow(2^(n − n//2), Tbar[tOff + b·2^(n//2) + mL])`.
-
-★ NO NEW RULE.  `evalF_app_sum_nat` peels the `define` AND the outer `Σ` in one step;
-`evalF_sum_nat` takes the inner `Σ`; `gPopCountBelow_app_value` prices the cell; and
-`sum_map_range_eq_finset_sum` moves the `List`-fold answer to the `Finset.range` form `czVentN` is
-written in.  All four predate this section.
-
-⚠⚠ **THE TABLE IS `Tbar`, NOT `Tanf`.**  `cxTable` reads `Tanf`; this reads `Tbar`.  A context that
-carries only one of them makes the OTHER line read `0` silently — which is why §26e's `gCtxL4S`
-carries both and §26f exercises the `Tbar` channel on purpose. -/
-theorem czVent_app_value (F : Nat) (c : Ctx) (nE WE TE : SExpr) (nv Wv tv : Nat) (tb : Nat → Nat)
-    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ))
-    (hn : SExpr.evalF gDefs (F + 2) c nE = ((nv : ℕ) : ℂ))
-    (hW : SExpr.evalF gDefs (F + 2) c WE = ((Wv : ℕ) : ℂ))
-    (hT : SExpr.evalF gDefs (F + 2) c TE = ((tv : ℕ) : ℂ)) :
-    SExpr.evalF gDefs (F + 3) c (SExpr.app "czVent" [nE, WE, TE])
-      = ((czVentN (nv / 2) (nv - nv / 2) Wv tv tb : ℕ) : ℂ) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := gCzVent_lookup
-  set c1 : Ctx := calleeCtx gDefs (F + 2) c d [nE, WE, TE] with hc1
-  have hvn : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by
-    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hn]
-  have hvW : c1.lookupVar "W" = ((Wv : ℕ) : ℂ) := by
-    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hW]
-  have hvT : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
-    rw [hc1]; simp [calleeCtx, hparams, Ctx.lookupVar, hT]
-  have harr1 : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by rw [hc1]; exact harr
-  refine Eq.trans (evalF_app_sum_nat gDefs (F + 2) c "czVent" "czVent" [nE, WE, TE] d "b"
-    _ _ Wv (fun b => czTableN (nv / 2) (nv - nv / 2) (tv + b * 2 ^ (nv / 2)) tb)
-    hfind hbody ?_ ?_) ?_
-  · rw [← hc1, evalF_var_any, hvW]; exact toN_of_natCast _
-  · intro i _
-    rw [← hc1]
-    set c2 : Ctx := c1.withVar "b" ((i : Nat) : ℂ) with hc2
-    have hn2 : c2.lookupVar "n" = ((nv : ℕ) : ℂ) :=
-      lookupVar_withVar_of_ne c1 "b" "n" _ _ (by decide) hvn
-    have hT2 : c2.lookupVar "tOff" = ((tv : ℕ) : ℂ) :=
-      lookupVar_withVar_of_ne c1 "b" "tOff" _ _ (by decide) hvT
-    have hb2 : c2.lookupVar "b" = ((i : Nat) : ℂ) := lookupVar_withVar_self c1 "b" _
-    have harr2 : ∀ j, c2.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := fun j => harr1 j
-    refine Eq.trans (evalF_sum_nat gDefs (F + 2) c2 "mL" _ _ (2 ^ (nv / 2))
-      (fun j => popCount (tb (tv + i * 2 ^ (nv / 2) + j)) (2 ^ (nv - nv / 2))) ?_ ?_) ?_
-    · rw [evalF_pow_nat gDefs (F + 2) c2 _ _ 2 (nv / 2) (evalF_lit_any _ _ _ _)
-        (evalF_fdiv_nat gDefs (F + 2) c2 _ _ nv 2 (by rw [evalF_var_any, hn2])
-          (evalF_lit_any _ _ _ _))]
-      exact toN_of_natCast _
-    · intro j _
-      set c3 : Ctx := c2.withVar "mL" ((j : ℕ) : ℂ) with hc3
-      have hn3 : c3.lookupVar "n" = ((nv : ℕ) : ℂ) :=
-        lookupVar_withVar_of_ne c2 "mL" "n" _ _ (by decide) hn2
-      have hT3 : c3.lookupVar "tOff" = ((tv : ℕ) : ℂ) :=
-        lookupVar_withVar_of_ne c2 "mL" "tOff" _ _ (by decide) hT2
-      have hb3 : c3.lookupVar "b" = ((i : Nat) : ℂ) :=
-        lookupVar_withVar_of_ne c2 "mL" "b" _ _ (by decide) hb2
-      have hm3 : c3.lookupVar "mL" = ((j : ℕ) : ℂ) := lookupVar_withVar_self c2 "mL" _
-      have harr3 : ∀ k, c3.lookupArr "Tbar" k = ((tb k : ℕ) : ℂ) := fun k => harr2 k
-      refine gPopCountBelow_app_value F c3 _ _ (2 ^ (nv - nv / 2))
-        (tb (tv + i * 2 ^ (nv / 2) + j)) ?_ ?_
-      · exact evalF_pow_nat gDefs (F + 1) c3 _ _ 2 (nv - nv / 2) (evalF_lit_any _ _ _ _)
-          (evalF_sub_nat gDefs (F + 1) c3 _ _ nv (nv / 2) (Nat.div_le_self nv 2)
-            (by rw [evalF_var_any, hn3])
-            (evalF_fdiv_nat gDefs (F + 1) c3 _ _ nv 2 (by rw [evalF_var_any, hn3])
-              (evalF_lit_any _ _ _ _)))
-      · rw [evalF_idx_any,
-          evalF_add_nat gDefs (F + 1) c3 _ _ (tv + i * 2 ^ (nv / 2)) j
-            (evalF_add_nat gDefs (F + 1) c3 _ _ tv (i * 2 ^ (nv / 2))
-              (by rw [evalF_var_any, hT3])
-              (evalF_mul_nat gDefs (F + 1) c3 _ _ i (2 ^ (nv / 2))
-                (by rw [evalF_var_any, hb3])
-                (evalF_pow_nat gDefs (F + 1) c3 _ _ 2 (nv / 2) (evalF_lit_any _ _ _ _)
-                  (evalF_fdiv_nat gDefs (F + 1) c3 _ _ nv 2 (by rw [evalF_var_any, hn3])
-                    (evalF_lit_any _ _ _ _)))))
-            (by rw [evalF_var_any, hm3]),
-          show toN (((tv + i * 2 ^ (nv / 2) + j : ℕ) : ℂ)) = tv + i * 2 ^ (nv / 2) + j from
-            toN_of_natCast _]
-        exact harr3 _
-    -- ⚠ `simp only`, NOT `rw`: `evalF_app_sum_nat` hands the cell back as `g i` with `g` still a
-    -- LAMBDA, so `czTableN` does not occur SYNTACTICALLY and `rw` refuses.  `simp only` beta-reduces
-    -- first.  (The outer sum below has no redex and `rw` is fine there.)
-    · simp only [czTableN, sum_map_range_eq_finset_sum]
-  · rw [czVentN]
+/-- ★★★ `czParity(n) = 2^(n//2) · 2^(n − n//2)`: the cells of one record-parity grid (2026-10-09),
+    each one guarded `CZ`.  It reads no table: the grid guards every cell by a record parity, so its
+    count does not depend on `Tbar` (the per-bit vent's `czVent` did). -/
+theorem czParity_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
+    (hn : SExpr.evalF gDefs F c nE = ((nv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 1) c (SExpr.app "czParity" [nE])
+      = ((2 ^ (nv / 2) * 2 ^ (nv - nv / 2) : ℕ) : ℂ) := by
+  obtain ⟨d, hfind, hparams, hbody⟩ := gCzParity_lookup
+  rw [evalF_app_any gDefs F c "czParity" "czParity" [nE] d hfind, hparams, hbody]
+  set c1 : Ctx := { c with
+      vars := (["n"].zip ([nE].map (fun a => SExpr.evalF gDefs F c a))) ++ c.vars } with hc1
+  have hn1 : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hn]
+  have hlo : SExpr.evalF gDefs F c1 (SExpr.fdiv (.var "n") (.lit 2)) = ((nv / 2 : ℕ) : ℂ) :=
+    evalF_fdiv_nat gDefs F c1 _ _ nv 2 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
+  exact evalF_mul_nat gDefs F c1 _ _ (2 ^ (nv / 2)) (2 ^ (nv - nv / 2))
+    (evalF_pow_nat gDefs F c1 _ _ 2 (nv / 2) (evalF_lit_any _ _ _ _) hlo)
+    (evalF_pow_nat gDefs F c1 _ _ 2 (nv - nv / 2) (evalF_lit_any _ _ _ _)
+      (evalF_sub_nat gDefs F c1 _ _ nv (nv / 2) (Nat.div_le_self nv 2)
+        (by rw [evalF_var_any, hn1]) hlo))
 
 /-! ### §26d `cliffVent`, THE TWO STEP TALLIES, AND `cliffL4Step` -/
 
-/-- ★★★★ `cliffVent(n, W, tOff) = cliffPPTotal(n//2) + cliffPPTotal(n − n//2) + 3·czVent(…)`.
-    ⚠ THE `3·` IS HERE AND NOT INSIDE `czVentN`: `czVent` counts CZ GATES and one CZ prices to
-    THREE Cliffords (§25, measured on the elaborate), so both sides multiply by three in the same
-    place and the two counters can be compared key by key. -/
-theorem cliffVent_app_value (F : Nat) (c : Ctx) (nE WE TE : SExpr) (nv Wv tv : Nat)
-    (tb : Nat → Nat)
-    (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ))
-    (hn : SExpr.evalF gDefs (F + 3) c nE = ((nv : ℕ) : ℂ))
-    (hW : SExpr.evalF gDefs (F + 3) c WE = ((Wv : ℕ) : ℂ))
-    (hT : SExpr.evalF gDefs (F + 3) c TE = ((tv : ℕ) : ℂ)) :
-    SExpr.evalF gDefs (F + 4) c (SExpr.app "cliffVent" [nE, WE, TE])
+/-- ★★★★ `cliffVent(n) = cliffPPTotal(n//2) + cliffPPTotal(n − n//2) + 3·czParity(n)`: the two
+    power-product brackets and one record-parity grid, three Cliffords a `CZ` (§25, measured). -/
+theorem cliffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
+    (hn : SExpr.evalF gDefs (F + 3) c nE = ((nv : ℕ) : ℂ)) :
+    SExpr.evalF gDefs (F + 4) c (SExpr.app "cliffVent" [nE])
       = ((cliffPPTotalN (nv / 2) + cliffPPTotalN (nv - nv / 2)
-            + 3 * czVentN (nv / 2) (nv - nv / 2) Wv tv tb : ℕ) : ℂ) := by
+            + 3 * (2 ^ (nv / 2) * 2 ^ (nv - nv / 2)) : ℕ) : ℂ) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gCliffVent_lookup
   rw [show F + 4 = (F + 3) + 1 from rfl,
-      evalF_app_any gDefs (F + 3) c "cliffVent" "cliffVent" [nE, WE, TE] d hfind, hparams, hbody]
+      evalF_app_any gDefs (F + 3) c "cliffVent" "cliffVent" [nE] d hfind, hparams, hbody]
   set c1 : Ctx := { c with vars :=
-      (["n", "W", "tOff"].zip
-        ([nE, WE, TE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
+      (["n"].zip ([nE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
   have hn1 : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hn]
-  have hW1 : c1.lookupVar "W" = ((Wv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hW]
-  have hT1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hT]
-  have harr1 : ∀ j, c1.lookupArr "Tbar" j = ((tb j : ℕ) : ℂ) := by rw [hc1]; exact harr
   have hlo : SExpr.evalF gDefs (F + 2) c1 (SExpr.fdiv (.var "n") (.lit 2))
       = ((nv / 2 : ℕ) : ℂ) :=
     evalF_fdiv_nat gDefs (F + 2) c1 _ _ nv 2 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
@@ -2134,15 +1888,13 @@ theorem cliffVent_app_value (F : Nat) (c : Ctx) (nE WE TE : SExpr) (nv Wv tv : N
       (by rw [evalF_var_any, hn1]) hlo
   exact evalF_add_nat gDefs (F + 3) c1 _ _
     (cliffPPTotalN (nv / 2) + cliffPPTotalN (nv - nv / 2))
-    (3 * czVentN (nv / 2) (nv - nv / 2) Wv tv tb)
+    (3 * (2 ^ (nv / 2) * 2 ^ (nv - nv / 2)))
     (evalF_add_nat gDefs (F + 3) c1 _ _ (cliffPPTotalN (nv / 2))
       (cliffPPTotalN (nv - nv / 2))
       (cliffPPTotal_app_value (F + 2) c1 _ (nv / 2) hlo)
       (cliffPPTotal_app_value (F + 2) c1 _ (nv - nv / 2) hhi))
     (evalF_mul_nat gDefs (F + 3) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
-      (czVent_app_value F c1 _ _ _ nv Wv tv tb harr1
-        (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hW1])
-        (by rw [evalF_var_any, hT1])))
+      (czParity_app_value (F + 2) c1 _ nv (by rw [evalF_var_any, hn1])))
 
 /-- ★ `toffL4Step(wW, fW) = 2·toffLk(wW) + 3·fW + 1 + toffVent(wW)`, at arbitrary arguments.
     Stated at a fully general `fW` — `gLoop4Step` instantiates it at `e+1`, but `toffL4`'s
@@ -2272,10 +2024,10 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
     Eq.trans (cliffCmp_app_value (F + 3) c1 _ (e + 2) he3 (by omega))
       (Nat.cast_inj.mpr (by omega))
   exact evalF_add_nat gDefs (F + 4) c1 _ _ _
-      (3 * czVentN (wv / 2) (wv - wv / 2) (e + 2) ((tv + 2 ^ wv) * 4096) tbar)
+      (3 * (2 ^ (wv / 2) * 2 ^ (wv - wv / 2)))
     (evalF_add_nat gDefs (F + 4) c1 _ _ _
         (cliffPPTotalN (wv / 2) + cliffPPTotalN (wv - wv / 2)
-          + 3 * czVentN (wv / 2) (wv - wv / 2) (e + 2) (tv * 4096) tbar)
+          + 3 * (2 ^ (wv / 2) * 2 ^ (wv - wv / 2)))
       (evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2))
         (evalF_add_nat gDefs (F + 4) c1 _ _ _ (11 * e + 19)
           (evalF_add_nat gDefs (F + 4) c1 _ _ _
@@ -2298,15 +2050,9 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
               (by rw [evalF_var_any, hw1]) he3 ht2))
           hcmp)
         (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 (e + 2) (evalF_lit_any _ _ _ _) he4))
-      (cliffVent_app_value F c1 _ _ _ wv (e + 2) (tv * 4096) tbar hbar1
-        (by rw [evalF_var_any, hw1]) he3
-        (evalF_mul_nat gDefs (F + 3) c1 _ _ tv 4096 (by rw [evalF_var_any, ht1])
-          (evalF_lit_any _ _ _ _))))
+      (cliffVent_app_value F c1 _ wv (by rw [evalF_var_any, hw1])))
     (evalF_mul_nat gDefs (F + 4) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
-      (czVent_app_value (F + 1) c1 _ _ _ wv (e + 2) ((tv + 2 ^ wv) * 4096) tbar hbar1
-        (by rw [evalF_var_any, hw1]) he3
-        (evalF_mul_nat gDefs (F + 3) c1 _ _ (tv + 2 ^ wv) 4096 ht2
-          (evalF_lit_any _ _ _ _))))
+      (czParity_app_value (F + 3) c1 _ wv (by rw [evalF_var_any, hw1])))
 
 /-! ### §26e ★★★ **`gCtxL4S` — THE FIRST CONTEXT IN THIS FILE CARRYING *TWO* ARRAY CHANNELS**
 
@@ -2368,66 +2114,39 @@ theorem vent_spec_leaves_are_satisfiable :
     (11 * 5 - 3 : Nat) = 52
   ∧ cliffPPTotalN 3 = 28
   ∧ toffVentN 5 = 5
-  ∧ czVentN 2 2 3 0 (fun i => i) = 20
-  ∧ (cliffPPTotalN 2 + cliffPPTotalN 2 + 3 * czVentN 2 2 3 0 (fun i => i)) = 82
+  ∧ (2 ^ 2 * 2 ^ 2 : Nat) = 16
+  ∧ (cliffPPTotalN 2 + cliffPPTotalN 2 + 3 * (2 ^ 2 * 2 ^ 2)) = 70
   ∧ (2 * (2 ^ 4 - 4 - 1) + 3 * 2 + 1 + toffVentN 4 : Nat) = 31
   ∧ (2 * (2 ^ 4 - 4 - 1) + 5 * 2 + 4 + toffVentN 4 : Nat) = 38 :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 /-- ★★ **`cliffL4Step`'s ANSWER IS A SPECIFIC, LARGE, NONZERO NUMBER.**  At `w4 = 4`, `e = 1`
     (i.e. `f = 2`), `tOff = 0`, `trunc = 3`, `Tanf = Tbar = id`: `431` Cliffords, of which the two
-    `cliffLk` cubes contribute `89` each and the two vent bands `82 + 60`.  ⚠ A step that priced to
-    zero — or whose vent terms priced to zero — would satisfy the column and test nothing. -/
+    `cliffLk` cubes contribute `89` each and the two parity-grid vents `70 + 48`.  ⚠ A step that
+    priced to zero — or whose vent terms priced to zero — would satisfy the column and test nothing. -/
 theorem cliffL4Step_value_is_nonzero_and_measured :
-    (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).cliff = 431
+    (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).cliff = 407
   ∧ (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).toff = 31
   ∧ (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).meas = 38 :=
   ⟨by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **THE TABLE-NOT-BLIND CONTROL — `czVent` MUST MOVE WITH `Tbar`.**
-
-A latent `3*czUnlookup` defect in the sibling paper was **invisible at `Tbar ≡ 0`** and had to be
-exercised on purpose.  This states the same `czVent` application, at the SAME context shape and the
-SAME arguments, against two different tables, and the values differ: `20` against `Tbar = id`, `0`
-against `Tbar ≡ 0`.  ★ Both go through `czVent_app_value` itself — the control tests the LEMMA, not
-a re-derivation of `czVentN`. -/
-theorem czVent_app_value_is_not_table_blind (dim w4 f trunc tOff : Nat) (tanf : Nat → Nat) :
-    SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun i => i))
-        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0]) = ((20 : ℕ) : ℂ)
-  ∧ SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun _ => 0))
-        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0]) = ((0 : ℕ) : ℂ) := by
-  constructor
-  · rw [show (64 : Nat) = 61 + 3 from rfl,
-        czVent_app_value 61 _ _ _ _ 4 3 0 (fun i => i)
-          (fun j => (gCtxL4S_arrs dim w4 f trunc tOff tanf (fun i => i) j).2)
-          (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
-    congr 1
-  · rw [show (64 : Nat) = 61 + 3 from rfl,
-        czVent_app_value 61 _ _ _ _ 4 3 0 (fun _ => 0)
-          (fun j => (gCtxL4S_arrs dim w4 f trunc tOff tanf (fun _ => 0) j).2)
-          (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
-    congr 1
-
-/-- ⚠ …and the two are genuinely different values, stated as a `≠` so that a future edit collapsing
-    the `Tbar` channel is a BUILD FAILURE and not a quieter number. -/
-theorem czVent_app_value_moves_with_the_table (dim w4 f trunc tOff : Nat) (tanf : Nat → Nat) :
-    SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun i => i))
-        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0])
-      ≠ SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf (fun _ => 0))
-        (SExpr.app "czVent" [.lit 4, .lit 3, .lit 0]) := by
-  obtain ⟨h1, h2⟩ := czVent_app_value_is_not_table_blind dim w4 f trunc tOff tanf
-  rw [h1, h2]
+/-- ★ THE PARITY GRID'S COUNT, THROUGH `czParity_app_value` ITSELF, at a two-table context: `16` cells
+    at `n = 4`, at any `Tbar` — the grid guards every cell by a record parity, so the table chooses
+    which records a cell reads, not whether the cell is there. -/
+theorem czParity_app_value_is_sixteen (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
+    SExpr.evalF gDefs 64 (gCtxL4S dim w4 f trunc tOff tanf tbar)
+        (SExpr.app "czParity" [.lit 4]) = ((16 : ℕ) : ℂ) := by
+  rw [show (64 : Nat) = 63 + 1 from rfl, czParity_app_value 63 _ _ 4 (evalF_lit_any _ _ _ _)]
   norm_num
 
-/-- ⚠ AND THE `Tanf` CHANNEL IS LOAD-BEARING TOO, in the SAME term: `cliffL4Step`'s two `cliffLk`
-    cubes read `Tanf`, and `l4StepCost` moves when `Tanf` does with `Tbar` held fixed.  Together
-    with the previous control this says the step's Clifford line sees BOTH tables — which is the
-    whole reason `gCtxL4S` needed two channels. -/
-theorem l4StepCost_moves_with_each_table_separately :
+/-- ⚠ AND THE `Tanf` CHANNEL IS STILL LOAD-BEARING: `cliffL4Step`'s two `cliffLk` cubes read `Tanf`,
+    and `l4StepCost` moves when `Tanf` does.  ★ `Tbar` no longer moves it (2026-10-09): the vent is a
+    parity grid whose cell count reads no table. -/
+theorem l4StepCost_reads_Tanf_and_not_Tbar :
     (l4StepCost 4 1 0 3 (fun i => i) (fun _ => 0)).cliff
       ≠ (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff
   ∧ (l4StepCost 4 1 0 3 (fun _ => 0) (fun i => i)).cliff
-      ≠ (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff :=
+      = (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff :=
   ⟨by decide, by decide⟩
 
 /-! ### §26g ★★★★★★ **`gLoop4Step` — THE EIGHTEENTH COLUMN, WELDED**
@@ -2559,32 +2278,27 @@ theorem gLoop4Step_column_is_satisfiable :
     as `8 + 89 + 27 + 6 + 30 + 89 + 30 + 6 + 82 + 60`: two `cxCascade(4)`, two `lookupPP(4, 3)`
     cubes reading a REAL `Tanf` (`65 + 24` each), one `cliffAdd(3)`, two `mxDescending(3)`, the
     inlined `gidneyModAddBack` (`0 + 28 + 2` — `trunc = 2000000` is divisible by `2^7`, so its
-    popcount below bit 3 is **zero**), one `gidneyCompare(3)`, and the two vent bands `82` and `60`
-    reading a REAL `Tbar`. -/
+    popcount below bit 3 is **zero**), one `gidneyCompare(3)`, and the two parity-grid vents `70`
+    and `48`. -/
 theorem gLoop4Step_witness_cost_is_nonzero :
     l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)
-      = { t := 217, toff := 31, cliff := 427, meas := 38 } := by
+      = { t := 217, toff := 31, cliff := 403, meas := 38 } := by
   simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **AND BOTH TABLES ARE LOAD-BEARING, SEPARATELY.**  This is the control the sibling paper's
-    latent `3*czUnlookup` defect needed and did not have: it was **invisible at `Tbar ≡ 0`**.
-
-  `Tbar ≡ 0` alone drops `clifford` by `120` — the two vent bands' `3·czVent` terms, `60` each.
-  `Tanf ≡ 0` alone drops it by `48` — the two `cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each.
-
-★ THE TWO DEFICITS ARE DIFFERENT NUMBERS, so a column that read one table through the other's
-  channel would not survive this check either. -/
-theorem gLoop4Step_column_is_not_table_blind :
-    (l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)).cliff = 427
-  ∧ (l4StepCost 4 1 0 2000000 (fun i => i) (fun _ => 0)).cliff = 307
-  ∧ (l4StepCost 4 1 0 2000000 (fun _ => 0) (fun i => i)).cliff = 379
-  ∧ (l4StepCost 4 1 0 2000000 (fun _ => 0) (fun _ => 0)).cliff = 259 := by
+/-- ⚠⚠⚠ **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` drops `clifford` by
+    `48` — the two `cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each.  `Tbar ≡ 0` changes nothing:
+    the vent is a record-parity grid charged three Cliffords a cell whatever the table. -/
+theorem gLoop4Step_column_reads_Tanf_not_Tbar :
+    (l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)).cliff = 403
+  ∧ (l4StepCost 4 1 0 2000000 (fun i => i) (fun _ => 0)).cliff = 403
+  ∧ (l4StepCost 4 1 0 2000000 (fun _ => 0) (fun i => i)).cliff = 355
+  ∧ (l4StepCost 4 1 0 2000000 (fun _ => 0) (fun _ => 0)).cliff = 355 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     · simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN]; decide
 
 /-- ⚠⚠ **THE VENT IS NOT FREE, AND IT IS NOT INVISIBLE.**  `toffVent` moves the Toffoli AND the
-    measurement lines and NOT the Clifford line; `czVent` moves the Clifford line and NOT the
+    measurement lines and NOT the Clifford line; `czParity` moves the Clifford line and NOT the
     Toffoli line.  Both are checked here because a ledger that folded them together would agree on
     the total and be wrong on both keys. -/
 theorem gLoop4Step_vent_moves_the_right_keys :
@@ -2607,13 +2321,13 @@ theorem gLoop4Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar 
 #print axioms gLoop4Step_R_count_parsed_holds
 #print axioms gLoop4Step_column_is_satisfiable
 #print axioms gLoop4Step_witness_cost_is_nonzero
-#print axioms gLoop4Step_column_is_not_table_blind
+#print axioms gLoop4Step_column_reads_Tanf_not_Tbar
 #print axioms gLoop4Step_vent_moves_the_right_keys
 #print axioms gLoop4Step_unelaborated_call_refuses_to_price
 
 #print axioms gCliffCmp_lookup
 #print axioms gToffVent_lookup
-#print axioms gCzVent_lookup
+#print axioms gCzParity_lookup
 #print axioms gCliffVent_lookup
 #print axioms gToffL4Step_lookup
 #print axioms gMeasL4Step_lookup
@@ -2621,7 +2335,7 @@ theorem gLoop4Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar 
 #print axioms cliffCmp_app_value
 #print axioms cliffPPTotal_app_value
 #print axioms toffVent_app_value
-#print axioms czVent_app_value
+#print axioms czParity_app_value
 #print axioms cliffVent_app_value
 #print axioms toffL4Step_app_value
 #print axioms measL4Step_app_value
@@ -2629,9 +2343,8 @@ theorem gLoop4Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar 
 #print axioms gCtxL4S_arrs
 #print axioms vent_spec_leaves_are_satisfiable
 #print axioms cliffL4Step_value_is_nonzero_and_measured
-#print axioms czVent_app_value_is_not_table_blind
-#print axioms czVent_app_value_moves_with_the_table
-#print axioms l4StepCost_moves_with_each_table_separately
+#print axioms czParity_app_value_is_sixteen
+#print axioms l4StepCost_reads_Tanf_and_not_Tbar
 
 #print axioms gLoop3_R_count_parsed_holds
 #print axioms gLoop3_column_is_satisfiable

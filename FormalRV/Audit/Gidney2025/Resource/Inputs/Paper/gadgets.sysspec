@@ -12,8 +12,6 @@ spec mxDescending:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec mzDescending:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec maskedPhaseFlips:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec ventCorrectAt:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyFirst:

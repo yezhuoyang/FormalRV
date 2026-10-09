@@ -34,13 +34,14 @@ gadget gUnloop3Step[q: top,
 
   powerProduct(w3, addrBase, ppBase) @ id()
   powerProduct(w3, addrBase + w3, ppBase + 2^w3) @ id()
-  for 0 ≤ b < ell+1:
-    when c[cb + 2^(2*w3) - 2*w3 - 1 + ell + b]:
-      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3, tOff*4096 + b*2^w3) @ id()
-  for 0 ≤ b < ell+1:
-    when c[cb + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4 + b]:
-      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3,
-                       (tOff + 2^(2*w3))*4096 + b*2^w3) @ id()
+  for 0 ≤ mL < 2^w3:
+    for 0 ≤ mH < 2^w3:
+      when ⊕ i < ell+1 . (c[cb + 2^(2*w3) - 2*w3 - 1 + ell + i] ∧ (Tbar[tOff*4096 + i*2^w3 + mL] >> mH) % 2 = 1):
+        CZ(ppBase + mL, ppBase + 2^w3 + mH)
+  for 0 ≤ mL < 2^w3:
+    for 0 ≤ mH < 2^w3:
+      when ⊕ i < ell+1 . (c[cb + 2*(2^(2*w3) - 2*w3 - 1) + 4*ell + 4 + i] ∧ (Tbar[(tOff + 2^(2*w3))*4096 + i*2^w3 + mL] >> mH) % 2 = 1):
+        CZ(ppBase + mL, ppBase + 2^w3 + mH)
   powerProductRelease(w3, addrBase, ppBase,
                       cb + 2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5) @ id()
   powerProductRelease(w3, addrBase + w3, ppBase + 2^w3,

@@ -115,13 +115,12 @@ theorem ventPhase_signs (v : String → Nat) (h : Layout v) (tanf tb : Nat → N
     refine Finset.prod_congr rfl (fun b hb' ↦ ?_)
     rw [hrw b (Finset.mem_range.mp hb'), testBit_bitWord _ _ _ (Finset.mem_range.mp hb')]
   unfold ventPhase
-  rw [cifKappa_records (recordBase v + v "f") (v "f" + 1)
-      (fun b w ↦ ventSign v tb (v "tOff" * 4096) b w) _ _
+  rw [FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_agree _ _ _ _ _ _ _ _ _
       (fun b hb ↦ by rw [hr1 u b hb, hr1 u' b hb]; exact h1 b hb),
     show mx2Base v = rec2 v from rfl,
-    cifKappa_records (rec2 v) (v "f" + 1)
-      (fun b w ↦ ventSign v tb ((v "tOff" + 2 ^ (v "w4")) * 4096) b w) _ _
+    FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_agree _ _ _ _ _ _ _ _ _
       (fun b hb ↦ by rw [hr2 u b hb, hr2 u' b hb]; exact h2 b hb)]
+  simp only [HoareLoop4PhaseConsume.grid_sign_self]
   rw [side _ hA _ u hpu (hr1 u), side _ hA _ u' hpu' (hr1 u'), side _ hB _ u hpu (hr2 u),
     side _ hB _ u' hpu' (hr2 u'), star_mul]
   ring

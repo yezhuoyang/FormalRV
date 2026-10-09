@@ -49,7 +49,7 @@ qparmspec_def gMzDescReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "m
 qparmspec_def gVentCorrectReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ventCorrectAt"
 
 /-- ★ The shape of the file, pinned, so a drifting `.prog` moves this line. -/
-theorem gGadgets_count : gGadgets.length = 53 := rfl
+theorem gGadgets_count : gGadgets.length = 52 := rfl
 
 /-- ★ …and the program block is bound to the unit it NAMES. -/
 theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl

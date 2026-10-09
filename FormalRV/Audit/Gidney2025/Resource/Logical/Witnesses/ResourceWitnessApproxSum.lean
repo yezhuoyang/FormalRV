@@ -31,19 +31,19 @@ set_option maxHeartbeats 8000000 in
 /-- ★★★★★★ **THE `Σ` REALLY VARIES WITH `i` — AND THIS IS THE CONTROL `P = 1` COULD NOT BE.**
 
 `cliffOnePrime(i)` reads `pAt(i)` in four places and three `i·primeStride + off…` cube offsets. At
-the witness the two primes cost **183963** and **184255** Cliffords (re-measured 2026-09-30):
+the witness the two primes cost **133578** and **133870** Cliffords (re-measured 2026-10-09):
 DIFFERENT numbers. A ledger that had collapsed `Σ i < P . cliffOnePrime(i)` to `P ·
 cliffOnePrime(0)` — the single most likely way to get a prime-indexed sum wrong, and the shape
-`toffApprox` and `measApprox` genuinely DO have — would give `367926` here and fail.
+`toffApprox` and `measApprox` genuinely DO have — would give `267156` here and fail.
 
 ⚠ The `toffoli` and `meas` keys are NOT protected by this: `toffOnePrime` and `measOnePrime` do not
 read `i` at all, so for those two keys the collapse is CORRECT and this control says nothing.
 That asymmetry is the artifact's, not ours, and it is why the control is stated on `clifford`. -/
 theorem gApproxModexp_sum_is_not_a_product :
     (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0).cliff = 183963
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0).cliff = 133578
   ∧ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
-       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1).cliff = 184255
+       (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1).cliff = 133870
   ∧ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0).cliff
       ≠ (onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096

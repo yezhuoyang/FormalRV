@@ -31,7 +31,7 @@
 
   ⚠ SEPARATELY, AND STILL OPEN: the vents are AIMED wrong — the mask and the band are read from
   different tables (`main.tex:1304-1313`; adjudicated CONFIRMED).  That is a real defect, it is
-  PHASE-ONLY (`maskedPhaseFlips` emits only CZ; a value-level check cannot see it, measured
+  PHASE-ONLY (a phaseup emits only CZ; a value-level check cannot see it, measured
   0/3000), and it costs **zero Toffolis** to fix.  It does not affect any column below, and our
   `spec` blocks cannot currently see it at all — they are stated per basis with product-state
   writers, and `specTriple` is phase-blind.  Tracked, not folded in.
@@ -149,10 +149,11 @@
   ✅ **AND THAT BLOCKER IS NOW SHUT, BY CARRYING THE TABLE ON `Ctx.arrs` INSTEAD OF FIXING `ctxOf`**
   — `gCtxPP` (§20h), `gCtxL3S` (§22d) and `gCtxL4S` (§26e) each override `arrs`, and the five
   columns it gated (`lookupPP`, `gLoop1`, `gLoop3Step`, `gLoop3`, `gLoop4Step`) are welded above.
-  ⚠⚠ `gCtxL4S` is the first with **TWO** channels: `cliffLk` reads `Tanf`, `czVent` reads `Tbar`,
-  and `Ctx.lookupArr` returns `fun _ => 0` for a missing one — so a one-table context would have
-  made the column TRUE and BLIND.  §26f exercises both on purpose, and the two deficits are
-  DIFFERENT numbers (`−120` for `Tbar`, `−48` for `Tanf`).
+  ⚠⚠ `gCtxL4S` carries **TWO** channels, and `Ctx.lookupArr` returns `fun _ => 0` for a missing
+  one — so a one-table context would make a table-reading column TRUE and BLIND.  `cliffLk` reads
+  `Tanf` (`−48` at `Tanf ≡ 0`, §26f).  Since 2026-10-09 no cost line reads `Tbar`: each phaseup is
+  one record-parity grid, `czParity(n)` cells whatever the table, and §26f checks that `Tbar ≡ 0`
+  leaves the column unchanged.
 
   ★ 22 welded columns that are true beat 25 that are asserted.
 
@@ -167,7 +168,7 @@
   ## ⚠⚠ THE NUMERIC CONTROLS LIVE IN `ResourceWitness.lean`, AND THE SPLIT IS A MEASUREMENT
 
   `gOnePrime_witness_cost`, `gOnePrime_declared_band_is_meas_minus_persistent_fixups`,
-  `gOnePrime_column_is_not_table_blind`, `gApproxModexp_witness_cost` and
+  `gOnePrime_column_reads_Tanf_not_Tbar`, `gApproxModexp_witness_cost` and
   `gApproxModexp_sum_is_not_a_product` were HERE and the build FAILED —
   `(kernel) excessive memory consumption detected` at three of them.  `lakefile.toml`'s
   `moreLeanArgs = ["-M", "8000"]` is a PER-PROCESS cap added after two Lean OOM crashes on this

@@ -1,7 +1,11 @@
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepChannel
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepLowering
+import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 
-/-! Each fourth-loop vent call and its conditional fold consume the actual masked-phase row. -/
+/-! Each fourth-loop phaseup is one record-parity grid (`HoareLoop4StepLowering.phaseCom`, an
+instance of `FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom`). On a superposition whose records are fixed it multiplies
+each branch by the product, over the records that read `1`, of that record's masked-phase sign
+(`vent_grid`); on any pair it multiplies by the grid's pair coefficient (`vent_grid_pair`). -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -11,113 +15,53 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop4PhaseConsume
 
 open scoped BigOperators
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCZ
-open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open HoareLoop4StepLowering HoareLoop4StepCoherent
-open HoareLoop4StepCells (Layout)
-open HoareLoop4StepChannel (ventSign cif_deterministic)
+open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
+open HoareLoop4StepLowering
+open HoareLoop4StepChannel (ventSign)
 open HoareLoop1Coherent (superOf_congr_amp)
-open TransplantedLeafSpecs TransplantedLeafSpecs.Row
-open GidneyEkera2021.HoareMaskedPhaseFlips (Values names)
 
-def values (v : String → Nat) (base b : Nat) : String → Nat
-  | "dim" => v "dim"
-  | "kL" => half v
-  | "kH" => rest v
-  | "ppLow" => v "ppBase"
-  | "ppHigh" => v "ppBase" + 2 ^ half v
-  | "tOff" => base + b * 2 ^ half v
-  | _ => 0
+/-- the grid's sign on one label whose records are fixed: the product of the selected records'
+    masked-phase signs -/
+theorem grid_sign (v : String → Nat) (tb : Nat → Nat) (rec base : Nat) (a : Nat → Bool)
+    (record : Nat → Bool) (hrec : ∀ b < v "f" + 1, a (rec + b) = record b) :
+    (-1 : ℂ) ^ FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCount (phaseMask v tb base) (v "ppBase")
+        (v "ppBase" + 2 ^ half v) rec (v "f" + 1) (2 ^ half v) (2 ^ rest v) a =
+      ∏ b ∈ Finset.range (v "f" + 1), if record b then ventSign v tb base b a else 1 := by
+  rw [FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCount_sign _ _ _ _ _ _ _ a record (fun k hk ↦ hrec k hk)]
+  rfl
 
-noncomputable def context (c : Ctx) (v : String → Nat) (base b : Nat) : Ctx :=
-  { c with vars := [("dim", (v "dim" : ℂ)), ("kL", (half v : ℂ)), ("kH", (rest v : ℂ)),
-      ("ppLow", (v "ppBase" : ℂ)), ("ppHigh", (v "ppBase" + 2 ^ half v : Nat)),
-      ("tOff", (base + b * 2 ^ half v : Nat))] ++ c.vars }
+/-- the grid's sign on one label, its records read off the label itself -/
+theorem grid_sign_self (v : String → Nat) (tb : Nat → Nat) (rec base : Nat) (a : Nat → Bool) :
+    (-1 : ℂ) ^ FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCount (phaseMask v tb base) (v "ppBase")
+        (v "ppBase" + 2 ^ half v) rec (v "f" + 1) (2 ^ half v) (2 ^ rest v) a =
+      ∏ b ∈ Finset.range (v "f" + 1), if a (rec + b) then ventSign v tb base b a else 1 :=
+  grid_sign v tb rec base a (fun b ↦ a (rec + b)) (fun _ _ ↦ rfl)
 
-theorem context_values (c : Ctx) (v : String → Nat) (base b : Nat) :
-    Values (context c v base b) (values v base b) := by
-  intro n hn
-  simp only [names, List.mem_cons, List.not_mem_nil, or_false] at hn
-  rcases hn with rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [context, values, Ctx.lookupVar]
+/-- one phaseup on a superposition whose records are fixed -/
+theorem vent_grid (v : String → Nat) (tb : Nat → Nat) (rec base : Nat)
+    (hpr : v "ppBase" + 2 ^ half v + 2 ^ rest v ≤ rec) (hr : rec + (v "f" + 1) ≤ v "dim")
+    {ι : Type} (S : Finset ι) (α : ι → ℂ) (lab : ι → Nat → Bool) (record : Nat → Bool)
+    (hrec : ∀ x ∈ S, ∀ b < v "f" + 1, lab x (rec + b) = record b) :
+    c_eval (phaseCom v tb rec base) (superOf (v "dim") S α lab) =
+      superOf (v "dim") S (fun x ↦ α x * ∏ b ∈ Finset.range (v "f" + 1),
+        if record b then ventSign v tb base b (lab x) else 1) lab := by
+  rw [phaseCom, FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_super _ _ _ _ _ _ _ _ le_rfl hpr hr S α lab record
+    (fun x hx k hk ↦ hrec x hx k hk)]
+  exact superOf_congr_amp _ S _ _ lab (fun x hx ↦ by
+    rw [grid_sign v tb rec base (lab x) record (fun b hb ↦ hrec x hx b hb)])
 
-theorem requires_of_layout (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
-    (base b : Nat) :
-    SProp'.holds gDefsHere (F + 1) (context c v base b) g25MaskedPhaseFlipsReq.requires := by
-  have hv := context_values c v base b
-  have va (n : String) (hn : n ∈ names) :=
-    valN_var gDefsHere (F + 1) (context c v base b) n (values v base b n) (hv n hn)
-  have vpL := valN_pow gDefsHere (F + 1) (context c v base b) (.lit 2) (.var "kL")
-    2 (half v) (valN_lit _ _ _ _) (va _ (by simp [names]))
-  have vpH := valN_pow gDefsHere (F + 1) (context c v base b) (.lit 2) (.var "kH")
-    2 (rest v) (valN_lit _ _ _ _) (va _ (by simp [names]))
-  have hg := split_geo v h
-  have hd := h.band_dim
-  change _ ∧ _ ∧ _ ∧ _
-  refine ⟨holds_lt _ _ _ _ _ 0 (half v) (valN_lit _ _ _ _)
-    (va _ (by simp [names])) h.half_pos,
-    holds_lt _ _ _ _ _ 0 (rest v) (valN_lit _ _ _ _)
-      (va _ (by simp [names])) h.rest_pos, ?_, ?_⟩
-  · exact holds_le _ _ _ _ _ (v "ppBase" + 2 ^ half v) (v "ppBase" + 2 ^ half v)
-      (valN_add _ _ _ _ _ _ _ (va _ (by simp [names])) vpL)
-      (va _ (by simp [names])) le_rfl
-  · exact holds_le _ _ _ _ _ (v "ppBase" + 2 ^ half v + 2 ^ rest v) (v "dim")
-      (valN_add _ _ _ _ _ _ _ (va _ (by simp [names])) vpH)
-      (va _ (by simp [names])) (by omega)
+/-- one phaseup on any pair: the grid's coefficient -/
+theorem vent_grid_pair (v : String → Nat) (tb : Nat → Nat) (rec base : Nat)
+    (hpr : v "ppBase" + 2 ^ half v + 2 ^ rest v ≤ rec) (hr : rec + (v "f" + 1) ≤ v "dim")
+    (f g : Nat → Bool) :
+    c_eval (phaseCom v tb rec base) (outerOf (v "dim") f g) =
+      FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ half v) rec
+        (v "f" + 1) (2 ^ half v) (2 ^ rest v) f g • outerOf (v "dim") f g :=
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_any _ _ _ _ _ _ _ _ le_rfl hpr hr f g
 
-noncomputable def command (v : String → Nat) (tb : Nat → Nat) (base b : Nat) :
-    BaseCom (v "dim") :=
-  GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-    (fun lo hi ↦ (tb (base + b * 2 ^ half v + lo)).testBit hi)
-    (v "ppBase") (v "ppBase" + 2 ^ half v) (2 ^ half v) (2 ^ rest v)
-
-theorem sign_value (v : String → Nat) (tb : Nat → Nat) (base b : Nat) (f : Nat → Bool) :
-    GidneyEkera2021.HoareMaskedPhaseFamily.sign (values v base b) tb
-      (GidneyEkera2021.HoareMaskedPhaseConsume.canonical (values v base b) f) =
-        ventSign v tb base b f := by
-  exact HoareMaskedPhaseConsume.sign_value (values v base b) tb f
-
-theorem vent_step (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (base b : Nat)
-    {ι : Type} (S : Finset ι) (α : ι → ℂ) (Fl : ι → Nat → Bool)
-    (callee : Block g25MaskedPhaseFlipsReq gDefsHere (F + 1)
-      (context c v base b) (v "dim") (command v tb base b)) :
-    c_eval (command v tb base b) (superOf (v "dim") S α Fl) =
-      superOf (v "dim") S (fun x ↦ α x * ventSign v tb base b (Fl x)) Fl := by
-  have he := HoareMaskedPhaseConsume.row_on_superposition F (context c v base b)
-    (values v base b) (context_values c v base b) tb ht
-    (requires_of_layout F c v h base b) S α Fl (command v tb base b) callee
-  simpa only [sign_value] using he
-
-theorem vent_fold (Fu : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ))
-    (rec base : Nat) (hr : rec + (v "f" + 1) ≤ v "dim")
-    {ι : Type} (S : Finset ι) (α : ι → ℂ) (Fl : ι → Nat → Bool) (record : Nat → Bool)
-    (hF : ∀ x ∈ S, ∀ b < v "f" + 1, Fl x (rec + b) = record b)
-    (callees : ∀ b < v "f" + 1, Block g25MaskedPhaseFlipsReq gDefsHere (Fu + 1)
-      (context c v base b) (v "dim") (command v tb base b)) :
-    ∀ n, n ≤ v "f" + 1 →
-      c_eval ((List.range n).foldl (fun acc b ↦ Com.useq acc (phaseCell v tb rec base b))
-        Com.cskip) (superOf (v "dim") S α Fl) =
-      superOf (v "dim") S (fun x ↦ α x * ∏ b ∈ Finset.range n,
-        if record b then ventSign v tb base b (Fl x) else 1) Fl := by
-  intro n hn
-  apply range_phase_family
-  intro b hb β
-  rw [phaseCell,
-    cif_deterministic (v "dim") S β Fl (rec + b) (by omega) _ _ (record b)
-      (fun x hx ↦ hF x hx b (by omega))]
-  cases he : record b with
-  | false => simp [c_eval_skip]
-  | true =>
-    simp only [if_true]
-    exact vent_step Fu c v h tb ht base b S β Fl (callees b (by omega))
-
-#verify_clean context_values
-#verify_clean requires_of_layout
-#verify_clean sign_value
-#verify_clean vent_step
-#verify_clean vent_fold
+#verify_clean grid_sign
+#verify_clean grid_sign_self
+#verify_clean vent_grid
+#verify_clean vent_grid_pair
 
 end FormalRV.Audit.Gidney2025.HoareLoop4PhaseConsume

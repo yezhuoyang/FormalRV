@@ -1138,7 +1138,6 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
     rw [hc1]; simp [Ctx.lookupVar, hell]
   have hmd1 : c1.lookupVar "md" = ((md : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hmd]
   have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
-  have hvC1 : c1.lookupVar "vC" = ((vC : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hvC]
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
   have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
   have hmidA : ∀ u k : Nat,
@@ -1173,24 +1172,16 @@ theorem cliffU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE vAE vCE : 
     hw1 hWA1 hWB1 hell1 hmd1 ht1 hanf1 hbar1 hWa hmidB
   simp only [Nat.add_zero] at hSA
   have hvent : SExpr.evalF gDefs (F + 5) c1
-      (SExpr.app "cliffVent"
-        [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
-         SExpr.mul (.var "vC") (.lit 4096)])
-      = ((cliffPPTotalN w3 + cliffPPTotalN w3
-            + 3 * czVentN w3 w3 (e + 1 + 1) (vC * 4096) tbar : ℕ) : ℂ) := by
+      (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")])
+      = ((cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3) : ℕ) : ℂ) := by
     have hdiv : 2 * w3 / 2 = w3 := by omega
     have hsub2 : 2 * w3 - w3 = w3 := by omega
     simpa only [hdiv, hsub2] using
-      cliffVent_app_value (F + 1) c1 _ _ _ (2 * w3) (e + 1 + 1) (vC * 4096) tbar hbar1
+      cliffVent_app_value (F + 1) c1 _ (2 * w3)
         (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
           (by rw [evalF_var_any, hw1]))
-        (evalF_add_nat gDefs (F + 4) c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell1])
-          (evalF_lit_any _ _ _ _))
-        (evalF_mul_nat gDefs (F + 4) c1 _ _ vC 4096 (by rw [evalF_var_any, hvC1])
-          (evalF_lit_any _ _ _ _))
   rw [evalF_add_nat gDefs (F + 5) c1 _ _ _
-      (cliffPPTotalN w3 + cliffPPTotalN w3
-        + 3 * czVentN w3 w3 (e + 1 + 1) (vC * 4096) tbar)
+      (cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3))
       (evalF_add_nat gDefs (F + 5) c1 _ _ _ (4 * w3)
         (evalF_add_nat gDefs (F + 5) c1 _ _ _ (3 * (e + 1 + 1))
           (evalF_add_nat gDefs (F + 5) c1 _ _ _ ((W3a - 2) * 4 * (e + 1 + 1))

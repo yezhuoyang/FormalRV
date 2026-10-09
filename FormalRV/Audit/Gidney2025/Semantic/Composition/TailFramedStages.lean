@@ -375,19 +375,14 @@ theorem mzChain_zero (dim base stride cb N : Nat) (hq : ∀ k, k < N → base + 
     exact mzCell_zero dim base stride cb n (hq n (by omega)) (by omega) f g
       (hf n (by omega)).1 (hg n (by omega)).1 (hf n (by omega)).2 (hg n (by omega)).2
 
-/-- the phase flips of window `j` on clean readout records do nothing -/
+/-- window `j`'s phaseup grid on clean readout records does nothing -/
 theorem phaseCom_zero (v : String → Nat) (tb : Nat → Nat) (j : Nat)
+    (hpp : v "ppBase" + 2 ^ (v "w1" / 2) + 2 ^ (v "w1" - v "w1" / 2) ≤ mzBase v)
     (hfit : mzBase v + v "D" ≤ v "dim") (f g : Nat → Bool)
     (hf : ∀ b, b < v "D" → f (mzBase v + b) = false)
     (hg : ∀ b, b < v "D" → g (mzBase v + b) = false) :
-    ∀ n, n ≤ v "D" → c_eval ((List.range n).foldl
-        (fun acc b ↦ Com.useq acc (HoareTailRow.phaseCell v tb j b)) Com.cskip)
-      (outerOf (v "dim") f g) = outerOf (v "dim") f g
-  | 0, _ => by simp
-  | n + 1, hn => by
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq,
-      phaseCom_zero v tb j hfit f g hf hg n (by omega)]
-    exact meas_skip_zero (mzBase v + n) (by omega) _ f g (hf n (by omega)) (hg n (by omega))
+    c_eval (HoareTailRow.phaseCom v tb j) (outerOf (v "dim") f g) = outerOf (v "dim") f g :=
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_clean _ _ _ _ _ _ _ _ le_rfl hpp hfit f g hf hg
 
 #verify_clean mzChain_zero
 #verify_clean phaseCom_zero

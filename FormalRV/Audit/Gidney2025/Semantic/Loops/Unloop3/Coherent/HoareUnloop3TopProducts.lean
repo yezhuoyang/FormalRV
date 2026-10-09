@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 
 /-!
 The reverse third loop's closing products, vent and releases, through the parsed
-`powerProduct`, `maskedPhaseFlips` and `powerProductRelease` rows, at the top's own placement:
+`powerProduct` and `powerProductRelease` rows and the closing phaseup grid, at the top's own placement:
 the reverse step's family lemmas restated on the few layout facts they read, with the release
 records at any base.
 -/
@@ -21,9 +21,9 @@ open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa cif_pair_channel)
-open HoareUnloop3StepLowering (phaseCom phaseCell)
+open HoareUnloop3StepLowering (phaseCom)
 open HoareUnloop3StepCells (powerValues powerContext powerContext_values productsLabel ventSign
-  phaseValues phaseContext phaseContext_values relW)
+  relW)
 open ReadoutGraphSupport (evalLin pair_of_two_family range_phase_pair)
 open LookupPP (ppAct ppAct_bands relAct)
 open GidneyEkera2021.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k ppUpto)
@@ -293,68 +293,5 @@ theorem rel_pair (v : String → Nat) (h : PLay v) (rb : Nat)
 
 #verify_clean rel_pair
 
-/-! ### The closing vent -/
-
-theorem phase_req (F : Nat) (c : Ctx) (v : String → Nat) (h : PLay v) (base b : Nat) :
-    SProp'.holds TransplantedLeafSpecs.Row.gDefsHere (F + 1) (phaseContext c v base b)
-      TransplantedLeafSpecs.g25MaskedPhaseFlipsReq.requires := by
-  have hv := phaseContext_values c v base b
-  have va (n : String) (hn : n ∈ GidneyEkera2021.HoareMaskedPhaseFlips.names) :=
-    valN_var TransplantedLeafSpecs.Row.gDefsHere (F + 1) (phaseContext c v base b) n
-      (phaseValues v base b n) (hv n hn)
-  have vl := valN_pow TransplantedLeafSpecs.Row.gDefsHere (F + 1) (phaseContext c v base b)
-    (.lit 2) (.var "kL") 2 (v "w3") (valN_lit _ _ _ _)
-    (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names]))
-  have vh := valN_pow TransplantedLeafSpecs.Row.gDefsHere (F + 1) (phaseContext c v base b)
-    (.lit 2) (.var "kH") 2 (v "w3") (valN_lit _ _ _ _)
-    (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names]))
-  obtain ⟨hg1, hg2, hg3⟩ := h.pow
-  have hd := h.pp_dim
-  change _ ∧ _ ∧ _ ∧ _
-  refine ⟨holds_lt _ _ _ _ _ 0 (v "w3") (valN_lit _ _ _ _)
-    (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names])) h.w_pos,
-    holds_lt _ _ _ _ _ 0 (v "w3") (valN_lit _ _ _ _)
-      (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names])) h.w_pos, ?_, ?_⟩
-  · exact holds_le _ _ _ _ _ (v "ppBase" + 2 ^ v "w3") (v "ppBase" + 2 ^ v "w3")
-      (valN_add _ _ _ _ _ _ _
-        (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names])) vl)
-      (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names])) le_rfl
-  · exact holds_le _ _ _ _ _ (v "ppBase" + 2 ^ v "w3" + 2 ^ v "w3") (v "dim")
-      (valN_add _ _ _ _ _ _ _
-        (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names])) vh)
-      (va _ (by simp [GidneyEkera2021.HoareMaskedPhaseFlips.names])) (by omega)
-
-theorem vent_body_pairT (F : Nat) (c : Ctx) (v : String → Nat) (h : PLay v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (base b : Nat) (f g : Nat → Bool) :
-    c_eval (GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-        (fun i k ↦ Nat.testBit (tb (base + b * 2 ^ v "w3" + i)) k) (v "ppBase")
-        (v "ppBase" + 2 ^ v "w3") (2 ^ v "w3") (2 ^ v "w3")) (outerOf (v "dim") f g) =
-      (ventSign v tb base b f * star (ventSign v tb base b g)) • outerOf (v "dim") f g := by
-  have hp := pair_of_two_family (evalLin (GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-      (fun i k ↦ Nat.testBit (tb (base + b * 2 ^ v "w3" + i)) k) (v "ppBase")
-      (v "ppBase" + 2 ^ v "w3") (2 ^ v "w3") (2 ^ v "w3"))) LinearMap.id f g id id
-    (ventSign v tb base b) (fun β ↦ by
-      have step := HoareMaskedPhaseConsume.row_on_superposition F (phaseContext c v base b)
-        (phaseValues v base b) (phaseContext_values c v base b) tb ht
-        (phase_req F c v h base b) Finset.univ β (fun z ↦ if z then g else f) _
-        (HoareMaskedPhaseConsume.source_row F (phaseContext c v base b)
-          (phaseValues v base b) (phaseContext_values c v base b) tb ht)
-      simpa only [HoareMaskedPhaseConsume.sign_value, id] using step)
-  simpa only [id] using hp
-
-theorem vent_loop_pairT (F : Nat) (c : Ctx) (v : String → Nat) (h : PLay v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (rec base : Nat)
-    (hr : rec + (v "ell" + 1) ≤ v "dim") (f g : Nat → Bool) :
-    c_eval (phaseCom v tb rec base) (outerOf (v "dim") f g) =
-      (∏ b ∈ Finset.range (v "ell" + 1), cifKappa (rec + b) (fun f' g' ↦
-        ventSign v tb base b f' * star (ventSign v tb base b g')) f g) •
-        outerOf (v "dim") f g := by
-  apply range_phase_pair (v "dim") (phaseCell v tb rec base) _ (v "ell" + 1) f g
-  intro b hb z
-  rw [c_eval_smul, phaseCell, cif_pair_channel (v "dim") (rec + b) (by omega) _ id _
-    (fun f' g' ↦ vent_body_pairT F c v h tb ht base b f' g') f g, smul_smul]
-  congr 2 <;> simp [FormalRV.Shor.ProgramAdapters.CircPairRail.cifSem]
-
-#verify_clean vent_loop_pairT
 
 end FormalRV.Audit.Gidney2025.HoareUnloop3Coherent

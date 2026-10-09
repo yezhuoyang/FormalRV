@@ -223,30 +223,34 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
   have hbr (m : Nat) : c_eval (HoareUnloop3TopLowering.ventCmd v tb)
       (c_eval (HoareUnloop3TopLowering.ppHCmd v) (c_eval (HoareUnloop3TopLowering.ppLCmd v)
         (c_eval (HoareUnloop3TopLowering.cxCmd v) (outerOf (v "dim") (brX v m f) (brX v m g))))) =
-      (∏ b ∈ Finset.range W, cifKappa (mr + b) (fun f' g' ↦
-        HoareUnloop3StepCells.ventSign v tb (v "ventC" * 4096) b f' *
-          star (HoareUnloop3StepCells.ventSign v tb (v "ventC" * 4096) b g'))
+      (FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa
+        (HoareUnloop3StepLowering.phaseMask v tb (v "ventC" * 4096)) (v "ppBase")
+        (v "ppBase" + 2 ^ v "w3") mr W (2 ^ v "w3") (2 ^ v "w3")
         (pl (cp (brX v m f))) (pl (cp (brX v m g)))) •
         outerOf (v "dim") (pl (cp (brX v m f))) (pl (cp (brX v m g))) := by
     rw [cx_pair F c v hgeo]
     have e := pp_pair v hP _ _ (hppZ f d m hf) (hppZ g d' m hg)
     rw [c_eval_useq] at e
     rw [e]
-    exact vent_loop_pairT F c v hP tb ht mr (v "ventC" * 4096) (by omega) _ _
+    have hg3 := (HoareUnloop3TopCells.pow3 (v "w3") lay.w_pos).2.2
+    unfold HoareUnloop3TopLowering.ventCmd HoareUnloop3StepLowering.phaseCom
+    exact FormalRV.Shor.ProgramAdapters.ParityGridPair.mpp_pair_any _ _ _ _ _ _ _ _ le_rfl (by omega)
+      (by omega) _ _
   -- the coefficient of a branch
   have hcoef (m : Nat) :
       (HoareXReadoutInstrument.phase (v "resBase" + 1) 3 W m f *
         HoareXReadoutInstrument.phase (v "resBase" + 1) 3 W m g) *
-      (∏ b ∈ Finset.range W, cifKappa (mr + b) (fun f' g' ↦
-        HoareUnloop3StepCells.ventSign v tb (v "ventC" * 4096) b f' *
-          star (HoareUnloop3StepCells.ventSign v tb (v "ventC" * 4096) b g'))
+      (FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa
+        (HoareUnloop3StepLowering.phaseMask v tb (v "ventC" * 4096)) (v "ppBase")
+        (v "ppBase" + 2 ^ v "w3") mr W (2 ^ v "w3") (2 ^ v "w3")
         (pl (cp (brX v m f))) (pl (cp (brX v m g)))) = 1 := by
     have hrecEq (u : Nat → Bool) (b : Nat) (hb : b < W) :
         pl (cp (brX v m u)) (mr + b) = m.testBit b := by
       rw [plOff _ _ (Or.inl (by omega)),
         cpOff _ _ (fun i hi ↦ by omega), brRec u m b hb]
-    rw [HoareUnloop3StepCells.cifKappa_records mr W _ _ _ (fun b hb ↦ by
-      rw [hrecEq f b hb, hrecEq g b hb])]
+    rw [FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa_agree _ _ _ _ _ _ _ _ _ (fun b hb ↦ by
+      rw [hrecEq f b hb, hrecEq g b hb]), HoareUnloop3StepCells.grid_sign_self,
+      HoareUnloop3StepCells.grid_sign_self]
     have ef : (∏ b ∈ Finset.range W, if pl (cp (brX v m f)) (mr + b) then
         HoareUnloop3StepCells.ventSign v tb (v "ventC" * 4096) b (pl (cp (brX v m f))) else 1) =
         ∏ b ∈ Finset.range W, if m.testBit b then
@@ -290,9 +294,9 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
   have hcoef₂ (m : Nat) : (1 / 2 : ℂ) ^ W *
       ((HoareXReadoutInstrument.phase (v "resBase" + 1) 3 W m f *
         HoareXReadoutInstrument.phase (v "resBase" + 1) 3 W m g) *
-      (∏ b ∈ Finset.range W, cifKappa (mr + b) (fun f₁ g₁ ↦
-        HoareUnloop3StepCells.ventSign v tb (v "ventC" * 4096) b f₁ *
-          star (HoareUnloop3StepCells.ventSign v tb (v "ventC" * 4096) b g₁))
+      (FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa
+        (HoareUnloop3StepLowering.phaseMask v tb (v "ventC" * 4096)) (v "ppBase")
+        (v "ppBase" + 2 ^ v "w3") mr W (2 ^ v "w3") (2 ^ v "w3")
         (pl (cp (brX v m f))) (pl (cp (brX v m g))))) = (1 / 2 : ℂ) ^ W := by
     rw [hcoef m, mul_one]
   -- the state after the vent

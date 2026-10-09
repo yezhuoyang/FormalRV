@@ -1,4 +1,6 @@
-# Counterfactual machine: the paper machine with 1,500,000 qubits (S-CCX program, current point)
+# Counterfactual machine: the paper machine with 1,500,000 qubits (S-CCX program)
+
+**Superseded 2026-10-09 by [`../Counterfactual_q1500k_parity/`](../Counterfactual_q1500k_parity/README.md)**, the program with one record-parity grid per phaseup: 28.42 d, the same peak and services.
 
 This is the cold Gidney2025 program compiled from the committed S-CCX `.qppm` (`1c8b66b3`, each Toffoli
 window through one plain `|CCZ>`). It replaces [`../Counterfactual_q2M/`](../Counterfactual_q2M/README.md)

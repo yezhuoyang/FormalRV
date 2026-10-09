@@ -529,9 +529,8 @@ theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "d
     (HoareTailRow.phaseCom v tb j) (fun _ ↦ 1) (fun f ↦ f) (fun _ _ _ _ ↦ rfl)
     (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ hag w hw hwB ↦ hag w hw hwB) (fun _ _ _ _ _ ↦ rfl)
     (fun f g hf hg ↦ by
-      rw [show HoareTailRow.phaseCom v tb j = (List.range (v "D")).foldl
-          (fun acc b ↦ Com.useq acc (HoareTailRow.phaseCell v tb j b)) Com.cskip from rfl,
-        phaseCom_zero v tb j (by omega) f g hf hg (v "D") le_rfl]
+      rw [phaseCom_zero v tb j (by
+          have := hhl; unfold kL kH at this; unfold mzBase; omega) (by omega) f g hf hg]
       simp only [star_one, mul_one, one_smul])
   -- the low half's release
   have I5 := stage_frames [] (TB R v j) (recsL v j) (nil_lt _) hBd

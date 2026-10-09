@@ -10,10 +10,10 @@ gadget tailAfterPrimes[q: top,
     cxCascade(min(w1, m - j*w1), 1, expBase+j*w1, 1, addrBase) @ id()
     powerProduct(w1 // 2, addrBase, ppBase) @ id()
     powerProduct(w1 - w1 // 2, addrBase + w1 // 2, ppBase + 2^(w1 // 2)) @ id()
-    for 0 ≤ b < D:
-      when c[cb + W1*(2^w1 - w1 + 2*D - 2) + b]:
-        maskedPhaseFlips(w1 // 2, w1 - w1 // 2, ppBase, ppBase + 2^(w1 // 2),
-                         j*2^w1*4096 + b*2^(w1 // 2)) @ id()
+    for 0 ≤ mL < 2^(w1 // 2):
+      for 0 ≤ mH < 2^(w1 - w1 // 2):
+        when ⊕ i < D . (c[cb + W1*(2^w1 - w1 + 2*D - 2) + i] ∧ (Tbar[j*2^w1*4096 + i*2^(w1 // 2) + mL] >> mH) % 2 = 1):
+          CZ(ppBase + mL, ppBase + 2^(w1 // 2) + mH)
     powerProductRelease(w1 // 2, addrBase, ppBase,
                         cb + W1*(2^w1 - w1 + 2*D - 2) + D
                            + j*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)) @ id()

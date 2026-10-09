@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundChain
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Cascade
 
 /-!
 The round's four label maps and sign phases, and the facts `round_chain` needs about

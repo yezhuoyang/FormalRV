@@ -23,10 +23,10 @@ gadget gUnloop3[q: top,
   cxCascade(2*w3, 3, dlogBase+1, 1, addrBase) @ id()
   powerProduct(w3, addrBase, ppBase) @ id()
   powerProduct(w3, addrBase + w3, ppBase + 2^w3) @ id()
-  for 0 ≤ b < ell+1:
-    when c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
-                                + 2*(2^w3 - w3 - 1))) + ell + 1 + b]:
-      maskedPhaseFlips(w3, w3, ppBase, ppBase + 2^w3, ventC*4096 + b*2^w3) @ id()
+  for 0 ≤ mL < 2^w3:
+    for 0 ≤ mH < 2^w3:
+      when ⊕ i < ell+1 . (c[cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + ell + 1 + i] ∧ (Tbar[ventC*4096 + i*2^w3 + mL] >> mH) % 2 = 1):
+        CZ(ppBase + mL, ppBase + 2^w3 + mH)
   powerProductRelease(w3, addrBase, ppBase,
                       cb + (W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5
                                            + 2*(2^w3 - w3 - 1))) + 2*ell + 2) @ id()

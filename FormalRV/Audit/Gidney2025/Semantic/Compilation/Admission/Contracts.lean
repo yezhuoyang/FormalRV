@@ -78,9 +78,6 @@ def prePP (k ab pp : Nat) : Prop := 1 ≤ k ∧ pp + 2 ^ k ≤ Q ∧ ab + k ≤ 
 def prePPR (k ab pp cb : Nat) : Prop :=
   pp + 2 ^ k ≤ Q ∧ ab + k ≤ Q ∧ Disj ab k pp (2 ^ k) ∧ Q ≤ cb ∧ cb + (2 ^ k - k - 1) ≤ D
 
-def preFlips (kL kH lo hi : Nat) : Prop :=
-  lo + 2 ^ kL ≤ Q ∧ hi + 2 ^ kH ≤ Q ∧ Disj lo (2 ^ kL) hi (2 ^ kH)
-
 /-- A strided measured band: `W` wires `base + stride·k`, records `[cb, cb + W)`. -/
 def preBand (W base stride cb : Nat) : Prop :=
   (∀ k < W, base + stride * k < Q) ∧ Q ≤ cb ∧ cb + W ≤ D
@@ -204,9 +201,6 @@ def K : String → Contract
       ⟨fun e o ↦ o = 0 ∧ prePP Q (val e "k") (val e "addrBase") (val e "ppBase"), fun _ ↦ 0⟩
   | "powerProductRelease" =>
       ⟨fun e o ↦ o = 0 ∧ prePPR Q D (val e "k") (val e "addrBase") (val e "ppBase") (val e "cb"),
-        fun _ ↦ 0⟩
-  | "maskedPhaseFlips" =>
-      ⟨fun e o ↦ o = 0 ∧ preFlips Q (val e "kL") (val e "kH") (val e "ppLow") (val e "ppHigh"),
         fun _ ↦ 0⟩
   | "mxDescending" | "mzDescending" =>
       ⟨fun e o ↦ o = 0 ∧ preBand Q D (val e "W") (val e "base") (val e "stride") (val e "cb"),
@@ -360,7 +354,7 @@ scoped macro "gadget_intro" : tactic => `(tactic| (
   simp [dict, fuse, MapExpr.idM, idxVar] at hR
   subst hR
   simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preCascade, prePP, prePPR,
-      preFlips, preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2, preStep3, preL3,
+      preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2, preStep3, preL3,
       preL4, preL4All, Lay, pWE, tailE, rsE, Disj, r1W, r2W, l2W, y3W, x3W, l3W, r4W, ruW,
       u3W] at hpre ⊢))
 
@@ -378,7 +372,7 @@ scoped macro "callk" : tactic => `(tactic| (
     | refine callKP_shift Q D ae _ (params_of rfl) ⟨_, rfl⟩ (by decide) rfl _ ?_ ?_
   all_goals (simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
       List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCascade, prePP,
-      prePPR, preFlips, preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2, preStep3,
+      prePPR, preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2, preStep3,
       preL3, preL4, preL4All, Lay, pWE, tailE, rsE, Disj, r1W, r2W, l2W, y3W, x3W, l3W, r4W, ruW,
       u3W] <;>
     try simp)))

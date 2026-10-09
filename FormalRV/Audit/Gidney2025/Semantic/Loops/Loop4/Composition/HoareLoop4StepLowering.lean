@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupPrefix
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupCompare
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
+import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 
 /-!
 # `gLoop4Step`, lowered
@@ -8,8 +9,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
 The parsed 17-statement body of `gLoop4Step` (`HoareLoop4Window.body`) lowers, at any caller
 environment and array environment, to one explicit `BaseCom` built from the maintained per-callee
 lowerings: the cascade, lookup, shifted subtract, readout, conditional adder, comparator, power
-product, phase-flip and release call lowerings, and the statement lowerings of
-`CX`/`H`/`measure`/`when`. The nine-statement prefix is spelled with the fourth-loop modules' own
+product and release call lowerings, the two phaseup grids (`FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower`), and
+the statement lowerings of `CX`/`H`/`measure`/`when`. The nine-statement prefix is spelled with the fourth-loop modules' own
 commands, so `HoareLoop4LookupPrefix.parsed_prefix_with_frame` pins to it; the cells proof of the
 row lives in `HoareLoop4StepCells`.
 -/
@@ -76,14 +77,17 @@ def mx2 : Circ := .call "mxDescending" [widthE, abE, .lit 3,
 def condS : Circ := .cif fixE (lookup2 ⨾ cmpS ⨾ mx2)
 def ppL : Circ := .call "powerProduct" [halfE, adE, pbE] .idM
 def ppH : Circ := .call "powerProduct" [restE, adE.add halfE, pbE.add powHalfE] .idM
-def phaseA : Circ := .forRange "b" (.lit 0) widthE
-  (.cif ((recordE.add fE).add (.var "b"))
-    (.call "maskedPhaseFlips" [halfE, restE, pbE, pbE.add powHalfE,
-      (toffE.mul (.lit 4096)).add ((GExpr.var "b").mul powHalfE)] .idM))
-def phaseB : Circ := .forRange "b" (.lit 0) widthE
-  (.cif (((twoLkE.add ((GExpr.lit 4).mul fE)).add (.lit 1)).add (.var "b"))
-    (.call "maskedPhaseFlips" [halfE, restE, pbE, pbE.add powHalfE,
-      ((toffE.add pow2wE).mul (.lit 4096)).add ((GExpr.var "b").mul powHalfE)] .idM))
+/-- one phaseup: `CZ(pb + mL, pb + 2^half + mH)` under the parity of the records `rec + i` whose
+    table bit `Tbar[tb + i·2^half + mL] >> mH` is set -/
+def phaseGrid (rec tb : GExpr) : Circ :=
+  .forRange "mL" (.lit 0) powHalfE (.forRange "mH" (.lit 0) ((GExpr.lit 2).pow restE)
+    (.cifPar "i" widthE (rec.add (.var "i"))
+      (.testBit (.idx "Tbar" ((tb.add ((GExpr.var "i").mul powHalfE)).add (.var "mL")))
+        (.var "mH"))
+      (.ctrl (pbE.add (.var "mL")) (.Rz ((pbE.add powHalfE).add (.var "mH")) (.lit 0)))))
+def phaseA : Circ := phaseGrid (recordE.add fE) (toffE.mul (.lit 4096))
+def phaseB : Circ := phaseGrid ((twoLkE.add ((GExpr.lit 4).mul fE)).add (.lit 1))
+  ((toffE.add pow2wE).mul (.lit 4096))
 def relL : Circ := .call "powerProductRelease" [halfE, adE, pbE, relBaseE] .idM
 def relH : Circ := .call "powerProductRelease" [restE, adE.add halfE, pbE.add powHalfE,
   ((relBaseE.add powHalfE).sub halfE).sub (.lit 1)] .idM
@@ -147,18 +151,15 @@ noncomputable def ppLCmd (v : String → Nat) : BaseCom (v "dim") :=
   LookupPP.ppCom (v "dim") (v "addrBase") (v "ppBase") (half v)
 noncomputable def ppHCmd (v : String → Nat) : BaseCom (v "dim") :=
   LookupPP.ppCom (v "dim") (v "addrBase" + half v) (v "ppBase" + 2 ^ half v) (rest v)
-/-- one record-conditioned phase flip of a vent loop: record `rec + b`, table offset `base` -/
-noncomputable def phaseCell (v : String → Nat) (tb : Nat → Nat) (rec base b : Nat) :
-    BaseCom (v "dim") :=
-  Com.meas (rec + b)
-    (FormalRV.Audit.GidneyEkera2021.SemanticProof.mpfCom (v "dim")
-      (fun i k ↦ Nat.testBit (tb (base + b * 2 ^ half v + i)) k) (v "ppBase")
-      (v "ppBase" + 2 ^ half v) (2 ^ half v) (2 ^ rest v))
-    Com.cskip
+/-- the mask of a phaseup grid: record `k` selects cell `(lo, hi)` when bit `hi` of
+    `Tbar[base + k·2^half + lo]` is set -/
+def phaseMask (v : String → Nat) (tb : Nat → Nat) (base : Nat) : Nat → Nat → Nat → Bool :=
+  fun k lo hi ↦ (tb (base + k * 2 ^ half v + lo)).testBit hi
+/-- one phaseup grid over the `f + 1` records from `rec`, table offset `base` -/
 noncomputable def phaseCom (v : String → Nat) (tb : Nat → Nat) (rec base : Nat) :
     BaseCom (v "dim") :=
-  (List.range (v "f" + 1)).foldl (fun acc b ↦ Com.useq acc (phaseCell v tb rec base b))
-    Com.cskip
+  FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom (v "dim") (phaseMask v tb base) (v "ppBase") (v "ppBase" + 2 ^ half v)
+    rec (v "f" + 1) (2 ^ half v) (2 ^ rest v)
 noncomputable def phaseACmd (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
   phaseCom v tb (recordBase v + v "f") (v "tOff" * 4096)
 noncomputable def phaseBCmd (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
@@ -344,50 +345,27 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   have phaseLoopA (H : Nat) :
       (elabAt gGadgets aenv (H + 8) env (phaseA.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (phaseACmd v tb) := by
-    simp only [phaseA, Circ.substE, phaseACmd]
-    rw [elab_forRange]
-    have hlo : ((GExpr.lit 0).subst (substitution v)).eval env aenv = 0 := by
-      simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval]
-    simp only [nexpr_eval, ev_width, hlo, Nat.sub_zero]
-    rw [phaseCom, ← HoarePrimeLoopLowering.comAsc_eq_fold]
-    apply ExE.toBaseCom_unrollAsc_lt aenv env 0 _ (phaseCell v tb (recordBase v + v "f")
-      (v "tOff" * 4096)) (v "f" + 1)
-    intro b _
-    have hrec : (((recordE.add fE).add (.var "b")).subst
-        ((substitution v).filter (fun p ↦ p.1 != "b"))).eval (("b", 0 + b) :: env) aenv =
-        recordBase v + v "f" + b := by
-      simp [recordE, fE, cbE, pow2wE, wE, recordBase, substitution, params, stepParameters,
-        FormalRV.Symbolic.NExpr.subst, nexpr_eval]
-    rw [elab_cif, hrec]
-    apply toBaseCom_cif aenv (v "dim") env _ _ _
-    apply HoareTailRow.mpf_call_lower H v aenv _ env tb hT _ _ _ _ _ (half v) (rest v)
-      (v "ppBase") (v "ppBase" + 2 ^ half v) (v "tOff" * 4096 + b * 2 ^ half v) <;>
-      simp [halfE, restE, wE, pbE, powHalfE, toffE, half, rest, substitution, params,
-        stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp only [phaseA, phaseGrid, Circ.substE, phaseACmd, phaseCom]
+    rw [show H + 8 = (H + 3) + 5 from rfl]
+    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (H + 3) aenv env env _ _ _ _ _ _ _
+      (phaseMask v tb (v "tOff" * 4096)) (v "ppBase") (v "ppBase" + 2 ^ half v)
+      (recordBase v + v "f") (v "f" + 1) (2 ^ half v) (2 ^ rest v) ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
+      intros <;>
+      simp [GPred.eval, GPred.subst, hT, phaseMask, recordE, fE, cbE, pow2wE, wE, halfE, restE, powHalfE, pbE,
+        toffE, widthE, recordBase, half, rest, substitution, params, stepParameters,
+        FormalRV.Symbolic.NExpr.subst, nexpr_eval, Nat.add_assoc]
   have phaseLoopB (H : Nat) :
       (elabAt gGadgets aenv (H + 8) env (phaseB.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (phaseBCmd v tb) := by
-    simp only [phaseB, Circ.substE, phaseBCmd]
-    rw [elab_forRange]
-    have hlo : ((GExpr.lit 0).subst (substitution v)).eval env aenv = 0 := by
-      simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval]
-    simp only [nexpr_eval, ev_width, hlo, Nat.sub_zero]
-    rw [phaseCom, ← HoarePrimeLoopLowering.comAsc_eq_fold]
-    apply ExE.toBaseCom_unrollAsc_lt aenv env 0 _ (phaseCell v tb (mx2Base v)
-      ((v "tOff" + 2 ^ v "w4") * 4096)) (v "f" + 1)
-    intro b _
-    have hrec : ((((twoLkE.add ((GExpr.lit 4).mul fE)).add (.lit 1)).add (.var "b")).subst
-        ((substitution v).filter (fun p ↦ p.1 != "b"))).eval (("b", 0 + b) :: env) aenv =
-        mx2Base v + b := by
-      simp [twoLkE, fE, cbE, pow2wE, wE, mx2Base, twoLk, substitution, params, stepParameters,
-        FormalRV.Symbolic.NExpr.subst, nexpr_eval]
-    rw [elab_cif, hrec]
-    apply toBaseCom_cif aenv (v "dim") env _ _ _
-    apply HoareTailRow.mpf_call_lower H v aenv _ env tb hT _ _ _ _ _ (half v) (rest v)
-      (v "ppBase") (v "ppBase" + 2 ^ half v) ((v "tOff" + 2 ^ v "w4") * 4096 +
-        b * 2 ^ half v) <;>
-      simp [halfE, restE, wE, pbE, powHalfE, toffE, pow2wE, half, rest, substitution, params,
-        stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp only [phaseB, phaseGrid, Circ.substE, phaseBCmd, phaseCom]
+    rw [show H + 8 = (H + 3) + 5 from rfl]
+    refine FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower gGadgets (v "dim") (H + 3) aenv env env _ _ _ _ _ _ _
+      (phaseMask v tb ((v "tOff" + 2 ^ v "w4") * 4096)) (v "ppBase") (v "ppBase" + 2 ^ half v)
+      (mx2Base v) (v "f" + 1) (2 ^ half v) (2 ^ rest v) ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl <;>
+      intros <;>
+      simp [GPred.eval, GPred.subst, hT, phaseMask, twoLkE, fE, cbE, pow2wE, wE, halfE, restE, powHalfE, pbE,
+        toffE, widthE, mx2Base, twoLk, half, rest, substitution, params, stepParameters,
+        FormalRV.Symbolic.NExpr.subst, nexpr_eval, Nat.add_assoc]
   have cond (H : Nat) :
       (elabAt gGadgets aenv (H + 20) env (condS.substE (substitution v))).toBaseCom
         aenv (v "dim") env 0 = some (condCmd v aenv) := by

@@ -8,9 +8,33 @@ gadget tailAfterPrimes(cb):
     cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, addrBase) @ id()
     powerProduct(w1/2, addrBase, ppBase) @ id()
     powerProduct(w1-w1/2, addrBase+w1/2, ppBase+2^(w1/2)) @ id()
-    for 0 <= b < D:
-      when c[W1·(2·D+(2^(w1)-w1)-2)+b+cb]:
-        maskedPhaseFlips(w1/2, w1-w1/2, ppBase, ppBase+2^(w1/2), b·2^(w1/2)+4096·(j·2^(w1))) @ id()
+    for 0 <= mL < 2^(w1/2):
+      for 0 <= mH < 2^(w1-w1/2):
+        parity m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))] <- ⊕ i < D . (c[W1·(2·D+(2^(w1)-w1)-2)+cb+i] ∧ (Tbar[i·2^(w1/2)+4096·(j·2^(w1))+mL] >> mH) % 2 = 1)
+        when m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))]:
+          prepare |Y+> -> anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))]
+          measure Z q[mL+ppBase] Z anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))] -> m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+1]
+          measure X anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))] -> m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+2]
+          when m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+1]:
+            frame Z q[mL+ppBase]
+          when m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+2]:
+            frame Z q[mL+ppBase]
+          frame Z q[mL+ppBase]
+          prepare |Y+> -> anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))+1]
+          measure Z q[mH+ppBase+2^(w1/2)] Z anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))+1] -> m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+3]
+          measure X anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))+1] -> m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+4]
+          when m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+3]:
+            frame Z q[mH+ppBase+2^(w1/2)]
+          when m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+4]:
+            frame Z q[mH+ppBase+2^(w1/2)]
+          frame Z q[mH+ppBase+2^(w1/2)]
+          prepare |Y+> -> anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))+2]
+          measure Z q[mL+ppBase] Z q[mH+ppBase+2^(w1/2)] Z anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))+2] -> m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+5]
+          measure X anc[3·((j·2^(w1-w1/2))·2^(w1/2))+3·mH+3·(mL·2^(w1-w1/2))+2] -> m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+6]
+          when m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+5]:
+            frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w1/2)]
+          when m[7·((j·2^(w1-w1/2))·2^(w1/2))+7·mH+7·(mL·2^(w1-w1/2))+6]:
+            frame Z q[mL+ppBase] Z q[mH+ppBase+2^(w1/2)]
     powerProductRelease(w1/2, addrBase, ppBase, D+W1·(2·D+(2^(w1)-w1)-2)+cb+j·(2^(w1-w1/2)+2^(w1/2)-(w1+2))) @ id()
     powerProductRelease(w1-w1/2, addrBase+w1/2, ppBase+2^(w1/2), D+W1·(2·D+(2^(w1)-w1)-2)+cb+j·(2^(w1-w1/2)+2^(w1/2)-(w1+2))+2^(w1/2)-(w1/2+1)) @ id()
     cxCascade((if w1 < m-j·w1 then w1 else m-j·w1), 1, expBase+j·w1, 1, addrBase) @ id()

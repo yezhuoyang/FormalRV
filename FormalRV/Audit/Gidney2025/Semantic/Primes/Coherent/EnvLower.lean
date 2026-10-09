@@ -88,6 +88,11 @@ theorem eOnly_mono (V W : List String) (hVW : ∀ s ∈ V, s ∈ W) :
       exact ⟨⟨eOnly_mono V W hVW lo h.1.1, eOnly_mono V W hVW hi h.1.2⟩,
         eOnly_mono V W hVW st h.2⟩
 
+/-- closed values read every name list -/
+theorem eOnly_closed (W : List String) (σ : List (String × NExpr))
+    (h : ∀ p ∈ σ, eOnly [] p.2 = true) : ∀ p ∈ σ, eOnly W p.2 = true :=
+  fun p hp => eOnly_mono [] W (fun s hs => absurd hs List.not_mem_nil) _ (h p hp)
+
 /-- replacing names by expressions reading `W` leaves an expression reading `W` -/
 theorem eOnly_subst (V W : List String) (σ : List (String × NExpr))
     (hσ : ∀ p ∈ σ, eOnly W p.2 = true)
@@ -172,7 +177,10 @@ def cOnly : List String → Circ → Bool
   | V, .Rz q k => eOnly V q && eOnly V k
   | V, .measure q c => eOnly V q && eOnly V c
   | V, .cif c b => eOnly V c && cOnly V b
-  | _, .cifPar _ _ _ _ _ => false
+  -- a record parity: its count reads `V`; its records and selection may read the binder; its body
+  -- (one parity leaf, which never reads the binder) reads `V` without it
+  | V, .cifPar v n c q b => eOnly V n && eOnly (v :: V) c && pOnly (v :: V) q &&
+      cOnly (V.filter (· != v)) b
   | V, .prim _ args => args.all (eOnly V)
   | V, .call _ args m => args.all (eOnly V) && m.isId
   | V, .ctrl c b => eOnly V c && cOnly V b
@@ -209,7 +217,18 @@ theorem cOnly_mono : ∀ (c : Circ) (V W : List String), (∀ s ∈ V, s ∈ W) 
     cOnly V c = true → cOnly W c = true := by
   intro c
   induction c with
-  | cifPar => intros; simp_all [cOnly, isGround]
+  | cifPar v n k q b ih =>
+      intro V W hVW h
+      simp only [cOnly, Bool.and_eq_true] at h ⊢
+      have hvW : ∀ s ∈ v :: V, s ∈ v :: W := fun s hs => by
+        rcases List.mem_cons.mp hs with rfl | hs
+        · exact List.mem_cons_self
+        · exact List.mem_cons_of_mem _ (hVW s hs)
+      have hfW : ∀ s ∈ V.filter (· != v), s ∈ W.filter (· != v) := fun s hs => by
+        obtain ⟨hs1, hs2⟩ := List.mem_filter.mp hs
+        exact List.mem_filter.mpr ⟨hVW s hs1, hs2⟩
+      exact ⟨⟨⟨eOnly_mono V W hVW n h.1.1.1, eOnly_mono _ _ hvW k h.1.1.2⟩,
+        pOnly_mono _ _ hvW q h.1.2⟩, ih _ _ hfW h.2⟩
   | skip => intro _ _ _ _; rfl
   | X q | H q => intro V W hVW h; exact eOnly_mono V W hVW q h
   | CX a b | Rz a b | measure a b =>
@@ -273,74 +292,99 @@ theorem cover_bind (V W : List String) (σ : List (String × NExpr)) (v : String
         exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨hp, by simpa using hsv⟩, rfl⟩
 
 theorem cOnly_substE : ∀ (c : Circ) (V W : List String) (σ : List (String × NExpr)),
-    (∀ p ∈ σ, eOnly W p.2 = true) → (∀ s ∈ V, s ∈ W ∨ s ∈ σ.map Prod.fst) →
+    (∀ p ∈ σ, eOnly [] p.2 = true) → (∀ s ∈ V, s ∈ W ∨ s ∈ σ.map Prod.fst) →
     cOnly V c = true → cOnly W (c.substE σ) = true ∧ callsA (c.substE σ) = callsA c := by
   intro c
   induction c with
-  | cifPar => intros; simp_all [cOnly, isGround]
+  | cifPar v n k q b ih =>
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
+      simp only [cOnly, Bool.and_eq_true] at h
+      have hσ' : ∀ p ∈ σ.filter (fun p => p.1 != v), eOnly [] p.2 = true :=
+        fun p hp => hσ0 p (List.mem_filter.mp hp).1
+      have hVf : ∀ s ∈ V.filter (· != v), s ∈ W.filter (· != v) ∨
+          s ∈ (σ.filter (fun p => p.1 != v)).map Prod.fst := by
+        intro s hs
+        obtain ⟨hs1, hs2⟩ := List.mem_filter.mp hs
+        rcases hV s hs1 with hw | hk
+        · exact Or.inl (List.mem_filter.mpr ⟨hw, hs2⟩)
+        · right
+          obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
+          exact List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨hp, hs2⟩, rfl⟩
+      obtain ⟨h1, h2⟩ := ih (V.filter (· != v)) (W.filter (· != v)) _ hσ' hVf h.2
+      have hσv := eOnly_closed (v :: W) _ hσ'
+      exact ⟨by simp only [Circ.substE, cOnly, eOnly_subst V W σ hσ hV n h.1.1.1,
+          eOnly_subst (v :: V) (v :: W) _ hσv (cover_bind V W σ v hV) k h.1.1.2,
+          pOnly_subst (v :: V) (v :: W) _ hσv (cover_bind V W σ v hV) q h.1.2, h1, Bool.and_self],
+        by simp only [Circ.substE, callsA, h2]⟩
   | skip => intro _ _ _ _ _ _; exact ⟨rfl, rfl⟩
-  | X q | H q => intro V W σ hσ hV h; exact ⟨eOnly_subst V W σ hσ hV q h, rfl⟩
+  | X q | H q => intro V W σ hσ0 hV h; exact ⟨eOnly_subst V W σ (eOnly_closed W σ hσ0) hV q h, rfl⟩
   | CX a b | Rz a b | measure a b =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true] at h
       exact ⟨by simp only [Circ.substE, cOnly, eOnly_subst V W σ hσ hV a h.1,
         eOnly_subst V W σ hσ hV b h.2, Bool.and_self], rfl⟩
   | CCX a b c =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true] at h
       exact ⟨by simp only [Circ.substE, cOnly, eOnly_subst V W σ hσ hV a h.1.1,
         eOnly_subst V W σ hσ hV b h.1.2, eOnly_subst V W σ hσ hV c h.2, Bool.and_self], rfl⟩
   | prim n args =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, List.all_eq_true] at h
       refine ⟨?_, rfl⟩
       simp only [Circ.substE, cOnly, List.all_eq_true, List.mem_map]
       rintro _ ⟨e, he, rfl⟩
       exact eOnly_subst V W σ hσ hV e (h e he)
   | call n args m =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true, List.all_eq_true] at h
       refine ⟨?_, by simp [Circ.substE, callsA]⟩
       simp only [Circ.substE, cOnly, Bool.and_eq_true, List.all_eq_true, List.mem_map]
       exact ⟨by rintro _ ⟨e, he, rfl⟩; exact eOnly_subst V W σ hσ hV e (h.1 e he),
         isId_subst σ m h.2⟩
   | cif c b ih | ctrl c b ih | embed c b ih =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true] at h
-      obtain ⟨h1, h2⟩ := ih V W σ hσ hV h.2
+      obtain ⟨h1, h2⟩ := ih V W σ hσ0 hV h.2
       exact ⟨by simp only [Circ.substE, cOnly, eOnly_subst V W σ hσ hV c h.1, h1, Bool.and_self],
         by simp only [Circ.substE, callsA, h2]⟩
   | ite p a b iha ihb =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true] at h
-      obtain ⟨a1, a2⟩ := iha V W σ hσ hV h.1.2
-      obtain ⟨b1, b2⟩ := ihb V W σ hσ hV h.2
+      obtain ⟨a1, a2⟩ := iha V W σ hσ0 hV h.1.2
+      obtain ⟨b1, b2⟩ := ihb V W σ hσ0 hV h.2
       exact ⟨by simp only [Circ.substE, cOnly, pOnly_subst V W σ hσ hV p h.1.1, a1, b1,
         Bool.and_self], by simp only [Circ.substE, callsA, a2, b2]⟩
   | seq a b iha ihb =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true] at h
-      obtain ⟨a1, a2⟩ := iha V W σ hσ hV h.1
-      obtain ⟨b1, b2⟩ := ihb V W σ hσ hV h.2
+      obtain ⟨a1, a2⟩ := iha V W σ hσ0 hV h.1
+      obtain ⟨b1, b2⟩ := ihb V W σ hσ0 hV h.2
       exact ⟨by simp only [Circ.substE, cOnly, a1, b1, Bool.and_self],
         by simp only [Circ.substE, callsA, a2, b2]⟩
   | forRange v lo hi b ih | forRangeH v lo hi b ih =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true] at h
-      have hσ' : ∀ p ∈ σ.filter (fun p => p.1 != v), eOnly (v :: W) p.2 = true :=
-        fun p hp => eOnly_mono W _ (fun s hs => List.mem_cons_of_mem _ hs) _
-          (hσ p (List.mem_filter.mp hp).1)
-      obtain ⟨h1, h2⟩ := ih (v :: V) (v :: W) _ hσ' (cover_bind V W σ v hV) h.2
+      obtain ⟨h1, h2⟩ := ih (v :: V) (v :: W) _ (fun p hp => hσ0 p (List.mem_filter.mp hp).1)
+        (cover_bind V W σ v hV) h.2
       exact ⟨by simp only [Circ.substE, cOnly, eOnly_subst V W σ hσ hV lo h.1.1,
           eOnly_subst V W σ hσ hV hi h.1.2, h1, Bool.and_self],
         by simp only [Circ.substE, callsA, h2]⟩
   | forRangeDown v hi b ih =>
-      intro V W σ hσ hV h
+      intro V W σ hσ0 hV h
+      have hσ := eOnly_closed W σ hσ0
       simp only [cOnly, Bool.and_eq_true] at h
-      have hσ' : ∀ p ∈ σ.filter (fun p => p.1 != v), eOnly (v :: W) p.2 = true :=
-        fun p hp => eOnly_mono W _ (fun s hs => List.mem_cons_of_mem _ hs) _
-          (hσ p (List.mem_filter.mp hp).1)
-      obtain ⟨h1, h2⟩ := ih (v :: V) (v :: W) _ hσ' (cover_bind V W σ v hV) h.2
+      obtain ⟨h1, h2⟩ := ih (v :: V) (v :: W) _ (fun p hp => hσ0 p (List.mem_filter.mp hp).1)
+        (cover_bind V W σ v hV) h.2
       exact ⟨by simp only [Circ.substE, cOnly, eOnly_subst V W σ hσ hV hi h.1, h1, Bool.and_self],
         by simp only [Circ.substE, callsA, h2]⟩
 
@@ -423,6 +467,21 @@ theorem get_bind_swap (β : List (String × Nat)) (E : VarEnv) (v : String) (x :
             simp [List.filter_cons, hpv]
           rw [hf, List.cons_append, List.cons_append, get_cons, get_cons, ih]
 
+/-- dropping the bindings of one name leaves every other name's value -/
+theorem get_filter_ne (β : List (String × Nat)) (E : VarEnv) (v s : String) (hs : s ≠ v) :
+    get (β.filter (fun p => p.1 != v) ++ E) s = get (β ++ E) s := by
+  induction β with
+  | nil => rfl
+  | cons p t ih =>
+      by_cases hpv : p.1 = v
+      · have hf : (p :: t).filter (fun p => p.1 != v) = t.filter (fun p => p.1 != v) := by
+          simp [hpv]
+        have hps : p.1 ≠ s := fun e => hs (by rw [← e]; exact hpv)
+        rw [hf, ih, List.cons_append, get_cons, if_neg hps]
+      · have hf : (p :: t).filter (fun p => p.1 != v) = p :: t.filter (fun p => p.1 != v) := by
+          simp [hpv]
+        rw [hf, List.cons_append, List.cons_append, get_cons, get_cons, ih]
+
 theorem substE_ground : ∀ (c : Circ) (σ : List (String × NExpr)), isGround c = true →
     c.substE σ = c := by
   intro c
@@ -501,7 +560,29 @@ theorem inst_env_congr : ∀ (f : Nat) (E1 E2 : VarEnv) (c : Circ) (V : List Str
   | succ f ih =>
     intro E1 E2 c V hc hcalls hE
     cases c with
-    | cifPar => simp [cOnly] at hc
+    | cifPar v n k q b =>
+        simp only [cOnly, Bool.and_eq_true] at hc
+        have hcb := callsIn_sub hcalls (c' := b) (fun q hq => hq)
+        have hEx : ∀ x : Nat, ∀ s ∈ v :: V, get ((v, x) :: E1) s = get ((v, x) :: E2) s :=
+          fun x s hs => by
+            rw [get_cons, get_cons]
+            split
+            · rfl
+            · rcases List.mem_cons.mp hs with rfl | hs
+              · contradiction
+              · exact hE s hs
+        have hn := eval_eOnly V E1 E2 a hE n hc.1.1.1
+        have hk : ∀ x : Nat, NExpr.eval ((v, x) :: E1) a k = NExpr.eval ((v, x) :: E2) a k :=
+          fun x => eval_eOnly (v :: V) _ _ a (hEx x) k hc.1.1.2
+        have hq : ∀ x : Nat, q.eval ((v, x) :: E1) a = q.eval ((v, x) :: E2) a :=
+          fun x => peval_pOnly (v :: V) _ _ a (hEx x) q hc.1.2
+        have hb0 : Circ.instantiate genv a f E1 b = Circ.instantiate genv a f E2 b :=
+          ih E1 E2 b _ hc.2 hcb (fun s hs => hE s (List.mem_filter.mp hs).1)
+        have hbx : ∀ x : Nat, Circ.instantiate genv a f ((v, x) :: E1) b =
+            Circ.instantiate genv a f ((v, x) :: E2) b :=
+          fun x => ih _ _ b _ hc.2 hcb (fun s hs =>
+            hEx x s (List.mem_cons_of_mem _ (List.mem_filter.mp hs).1))
+        simp only [Circ.instantiate, hn, hk, hq, hb0, hbx]
     | skip => rfl
     | X q | H q =>
         simp only [cOnly] at hc
@@ -599,7 +680,40 @@ theorem bridge : ∀ (f : Nat) (E : VarEnv) (c : Circ) (V : List String)
   | succ f ih =>
     intro E c V β hg hc hcalls
     cases c with
-    | cifPar => simp [cOnly] at hc
+    | cifPar v n k q b =>
+        simp only [cOnly, Bool.and_eq_true] at hc
+        simp only [groundAfter] at hg
+        have hcb := callsIn_sub hcalls (c' := b) (fun q hq => hq)
+        have hkey : ∀ p ∈ litS (β.filter (fun p => p.1 != v)), p.1 ≠ v := by
+          intro p hp
+          obtain ⟨p0, hp0, rfl⟩ := List.mem_map.mp hp
+          simpa using (List.mem_filter.mp hp0).2
+        have hval : ∀ p ∈ litS (β.filter (fun p => p.1 != v)), v ∉ p.2.freeVars [] := by
+          intro p hp
+          obtain ⟨p0, hp0, rfl⟩ := List.mem_map.mp hp
+          exact fun hm => by cases hm
+        have hpk : (Circ.parBody (b.substE (litS (β.filter (fun p => p.1 != v)))) &&
+            !((Circ.freeVars [] (b.substE (litS (β.filter (fun p => p.1 != v))))).contains v)) =
+            (Circ.parBody b && !((Circ.freeVars [] b).contains v)) :=
+          FormalRV.QParam.parKeeps_substE v _ hkey hval b
+        have hk : ∀ x : Nat, NExpr.eval (β.filter (fun p => p.1 != v) ++ (v, x) :: E) a k =
+            NExpr.eval ((v, x) :: (β ++ E)) a k :=
+          fun x => eval_eOnly (v :: V) _ _ a (fun s _ => get_bind_swap β E v x s) k hc.1.1.2
+        have hq : ∀ x : Nat, q.eval (β.filter (fun p => p.1 != v) ++ (v, x) :: E) a =
+            q.eval ((v, x) :: (β ++ E)) a :=
+          fun x => peval_pOnly (v :: V) _ _ a (fun s _ => get_bind_swap β E v x s) q hc.1.2
+        have hb0 : Circ.instantiate genv a f E (b.substE (litS (β.filter (fun p => p.1 != v)))) =
+            Circ.instantiate genv a f (β ++ E) b := by
+          rw [ih E b _ _ hg hc.2 hcb]
+          exact inst_env_congr genv R hR a f _ _ b _ hc.2 hcb
+            (fun s hs => get_filter_ne β E v s (by simpa using (List.mem_filter.mp hs).2))
+        have hbx : ∀ x : Nat, Circ.instantiate genv a f ((v, x) :: E)
+            (b.substE (litS (β.filter (fun p => p.1 != v)))) =
+            Circ.instantiate genv a f ((v, x) :: (β ++ E)) b := fun x => by
+          rw [ih ((v, x) :: E) b _ _ hg hc.2 hcb]
+          exact inst_env_congr genv R hR a f _ _ b _ hc.2 hcb (fun s _ => get_bind_swap β E v x s)
+        simp only [Circ.substE, litS_filter, Circ.instantiate, hpk, eval_litS, peval_litS, hk, hq,
+          hb0, hbx]
     | skip => rfl
     | X q | H q => simp only [Circ.substE, Circ.instantiate, eval_litS]
     | CX x y | Rz x y | measure x y => simp only [Circ.substE, Circ.instantiate, eval_litS]

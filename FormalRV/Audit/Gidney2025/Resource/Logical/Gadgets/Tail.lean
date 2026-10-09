@@ -57,7 +57,7 @@ a different circuit.  Each of the five that MOVE a key is pinned by its own hypo
 
 ★ THE LEDGER IS `gLoop1` + AN INLINED `mzDescending` + A VENT BAND, and every one of those three
 already exists: §21 (`l1Total`), §6b (`mzDescCost`, reproved here as a leaf because the artifact
-INLINES it), §25a (`gVent_band_cost`). -/
+INLINES it), §25a (`gParityGrid_cost`). -/
 
 /-! ### §27a THE PARSE — the body, off the dump, with its ONE parameter abstracted
 
@@ -192,62 +192,7 @@ def tailBody (cb : GExpr) : Circ :=
                        (GExpr.lit 2)))]
                 (MapExpr.idM))
               (Circ.seq
-                (Circ.forRange
-                  "b"
-                  (GExpr.lit 0)
-                  (GExpr.var "D")
-                  (Circ.cif
-                    (GExpr.add
-                      (GExpr.add
-                        (cb)
-                        (GExpr.mul
-                          (GExpr.var "W1")
-                          (GExpr.sub
-                            (GExpr.add
-                              (GExpr.sub
-                                (GExpr.pow
-                                  (GExpr.lit 2)
-                                  (GExpr.var "w1"))
-                                (GExpr.var "w1"))
-                              (GExpr.mul
-                                (GExpr.lit 2)
-                                (GExpr.var "D")))
-                            (GExpr.lit 2))))
-                      (GExpr.var "b"))
-                    (Circ.call
-                      "maskedPhaseFlips"
-                      [GExpr.div
-                         (GExpr.var "w1")
-                         (GExpr.lit 2),
-                       GExpr.sub
-                         (GExpr.var "w1")
-                         (GExpr.div
-                           (GExpr.var "w1")
-                           (GExpr.lit 2)),
-                       GExpr.var "ppBase",
-                       GExpr.add
-                         (GExpr.var "ppBase")
-                         (GExpr.pow
-                           (GExpr.lit 2)
-                           (GExpr.div
-                             (GExpr.var "w1")
-                             (GExpr.lit 2))),
-                       GExpr.add
-                         (GExpr.mul
-                           (GExpr.mul
-                             (GExpr.var "j")
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.var "w1")))
-                           (GExpr.lit 4096))
-                         (GExpr.mul
-                           (GExpr.var "b")
-                           (GExpr.pow
-                             (GExpr.lit 2)
-                             (GExpr.div
-                               (GExpr.var "w1")
-                               (GExpr.lit 2))))]
-                      (MapExpr.idM))))
+                (Circ.forRange "mL" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2))) (Circ.forRange "mH" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.sub (GExpr.var "w1") (GExpr.div (GExpr.var "w1") (GExpr.lit 2)))) (Circ.cifPar "i" (GExpr.var "D") (GExpr.add (GExpr.add (cb) (GExpr.mul (GExpr.var "W1") (GExpr.sub (GExpr.add (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.var "w1")) (GExpr.var "w1")) (GExpr.mul (GExpr.lit 2) (GExpr.var "D"))) (GExpr.lit 2)))) (GExpr.var "i")) (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (GExpr.add (GExpr.mul (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.var "w1"))) (GExpr.lit 4096)) (GExpr.mul (GExpr.var "i") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2))))) (GExpr.var "mL"))) (GExpr.var "mH")) (Circ.ctrl (GExpr.add (GExpr.var "ppBase") (GExpr.var "mL")) (Circ.Rz (GExpr.add (GExpr.add (GExpr.var "ppBase") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2)))) (GExpr.var "mH")) (GExpr.lit 0))))))
                 (Circ.seq
                   (Circ.call
                     "powerProductRelease"
@@ -402,7 +347,7 @@ def tailTrip (w1 m D : Nat) (tb : Nat → Nat) (j : Nat) : Cost :=
   { t     := 7 * toffVentN w1
   , toff  := toffVentN w1
   , cliff := 2 * min w1 (m - j * w1) + (cliffPPTotalN (w1 / 2) + cliffPPTotalN (w1 - w1 / 2)
-               + 3 * czVentN (w1 / 2) (w1 - w1 / 2) D (j * 2 ^ w1 * 4096) tb)
+               + 3 * (2 ^ (w1 / 2) * 2 ^ (w1 - w1 / 2)))
   , rot   := 0
   , meas  := toffVentN w1 }
 
@@ -474,8 +419,8 @@ set_option maxHeartbeats 1000000 in
 the fuel at the call: the call peel puts the body at `F₀−1`; the body is a two-deep `⨾` spine, so
 `gLoop1` sits at `F₀−2` and the two loops at `F₀−3`.  `gLoop1` demands `+23` ⇒ `F₀ ≥ 25`.  The `j`
 loop's cell sits at `F₀−4` and is a SEVEN-statement spine, so its last two statements sit at
-`F₀−10`; `powerProductRelease` demands `+13` ⇒ `F₀ ≥ 23`.  The vent band at `F₀−8` demands `+8` ⇒
-`F₀ ≥ 16`.  **The deepest demand is `gLoop1`'s, not the loop's**, and `F₀ = 25` is that maximum.
+`F₀−10`; `powerProductRelease` demands `+13` ⇒ `F₀ ≥ 23`.  The parity grid at `F₀−8` demands `+5` ⇒
+`F₀ ≥ 13`.  **The deepest demand is `gLoop1`'s, not the loop's**, and `F₀ = 25` is that maximum.
 
 ⚠⚠ EVERY ARGUMENT EXPRESSION THAT CARRIES A VALUE HYPOTHESIS IS WRITTEN OUT, not left as `_`.
 MEASURED: with `_` the hypothesis goals still contain the metavariable, `simpa … using hw1` reports
@@ -545,15 +490,6 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (GExpr.var "w1").eval je aenv) = _
       rw [hw1j, hmvj, hj]
       split <;> omega
-    have hw1b : ∀ b : Nat, (GExpr.var "w1").eval
-        (("b", (0 : Nat) + b) :: ("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = w1v := by
-      intro b; rw [eval_var_cons _ _ (by decide)]; exact hw1j
-    have hjb : ∀ b : Nat, (GExpr.var "j").eval
-        (("b", (0 : Nat) + b) :: ("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = k := by
-      intro b; rw [eval_var_cons _ _ (by decide)]; simp [nexpr_eval]
-    have hbb : ∀ b : Nat, (GExpr.var "b").eval
-        (("b", (0 : Nat) + b) :: ("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = b := by
-      intro b; simp [nexpr_eval]
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cxCascade_elab_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 18)
         tailCopyWidth
@@ -569,28 +505,15 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
             (by show (GExpr.var "w1").eval _ aenv - (GExpr.var "w1").eval _ aenv / 2 = _;
                 rw [hw1j]) hkH)
           (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-            (gVent_band_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 10)
-              (GExpr.var "D") _
+            (gParityGrid_cost (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 13)
               (GExpr.div (GExpr.var "w1") (GExpr.lit 2))
-              (GExpr.sub (GExpr.var "w1") (GExpr.div (GExpr.var "w1") (GExpr.lit 2))) _ _
-              (GExpr.add
-                (GExpr.mul (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.var "w1")))
-                  (GExpr.lit 4096))
-                (GExpr.mul (GExpr.var "b")
-                  (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2)))))
-              MapExpr.idM rfl
-              Dv (w1v / 2) (w1v - w1v / 2) (k * 2 ^ w1v * 4096) tbar hbar hDvj
-              (fun b => by
-                show (GExpr.var "w1").eval _ aenv / 2 = w1v / 2
-                rw [hw1b b])
-              (fun b => by
+              (GExpr.sub (GExpr.var "w1") (GExpr.div (GExpr.var "w1") (GExpr.lit 2))) _ _ _ _ _
+              (w1v / 2) (w1v - w1v / 2)
+              (by show (GExpr.var "w1").eval _ aenv / 2 = w1v / 2; rw [hw1j])
+              (fun s => by
                 show (GExpr.var "w1").eval _ aenv - (GExpr.var "w1").eval _ aenv / 2 = _
-                rw [hw1b b])
-              (fun b => by
-                show (GExpr.var "j").eval _ aenv * 2 ^ ((GExpr.var "w1").eval _ aenv) * 4096
-                    + (GExpr.var "b").eval _ aenv
-                        * 2 ^ ((GExpr.var "w1").eval _ aenv / 2) = _
-                rw [hw1b b, hjb b, hbb b]))
+                rw [eval_var_cons _ _ (by decide), hw1j])
+              rfl)
             (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
               (gPowerProductRelease_elab_cost
                 (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) lenv (f + 4)
@@ -798,10 +721,7 @@ theorem gCliffTail_lookup :
           (SExpr.sum "j" (.var "W1")
             (SExpr.add (SExpr.mul (.lit 2)
               (.min (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))))
-              (SExpr.app "cliffVent"
-                [.var "w1", .var "D",
-                 SExpr.mul (SExpr.mul (.var "j") (SExpr.pow (.lit 2) (.var "w1")))
-                   (.lit 4096)]))) :=
+              (SExpr.app "cliffVent" [.var "w1"]))) :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-- ⚠ `toffTail`'s ARGUMENT IS DEAD AND ITS FREE NAMES ARE NOT.  `toffTail(tOff)` never mentions
@@ -862,9 +782,10 @@ theorem measTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
       (toffVent_app_value (F + 1) c1 _ w1v (by rw [evalF_var_any, hw1])))
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **`cliffTail(tOff)` — THE ONLY LINE OF THIS COLUMN THAT READS EITHER TABLE, AND IT
-    READS BOTH.**  `cliffL1 → cliffLk → cxTable → Tanf[·]`; the `Σ j < W1` → `cliffVent → czVent →
-    Tbar[·]`.  ⚠ THE `Σ`'s CELL IS NOT CONSTANT IN `j` — the cube offset is `j·2^w1·4096` — so this
+/-- ★★★★★★ **`cliffTail(tOff)` — THE ONLY LINE OF THIS COLUMN THAT READS A TABLE.**
+    `cliffL1 → cliffLk → cxTable → Tanf[·]`.  The `Σ j < W1`'s `cliffVent(w1)` reads none (2026-10-09:
+    each window's phaseup is one record-parity grid, `czParity(w1)` cells).  ⚠ THE `Σ`'s CELL IS
+    STILL NOT CONSTANT IN `j` — the last window's copy is clipped to `min(w1, m − j·w1)` — so this
     is the one key that cannot collapse to a product, on either side.
 
 ⚠ `tOff` IS LIVE HERE, unlike in `toffTail`/`measTail`: `cliffL1`'s fifth argument IS `tOff`, so
@@ -897,15 +818,12 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
     rw [hc1]; simpa [Ctx.lookupVar] using hD
   have hTT : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hT]
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
-  have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
   -- the `Σ j < W1` half
   have hsum : SExpr.evalF gDefs (F + 5) c1
       (SExpr.sum "j" (.var "W1")
         (SExpr.add (SExpr.mul (.lit 2)
           (.min (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))))
-          (SExpr.app "cliffVent"
-            [.var "w1", .var "D",
-             SExpr.mul (SExpr.mul (.var "j") (SExpr.pow (.lit 2) (.var "w1"))) (.lit 4096)])))
+          (SExpr.app "cliffVent" [.var "w1"])))
       = ((∑ j ∈ Finset.range W1v, (tailTrip w1v mv Dv tbar j).cliff : ℕ) : ℂ) := by
     rw [evalF_sum_nat gDefs (F + 5) c1 "j" _ _ W1v
         (fun j => (tailTrip w1v mv Dv tbar j).cliff) ?hbd ?hbo, sum_map_range_eq_finset_sum]
@@ -915,17 +833,13 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
       have hlt : i * w1v ≤ mv := l1_trip_lt W1v w1v mv i hm2 hi
       have hw2 : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
         rw [Ctx.withVar]; rw [← hw1]; simp [Ctx.lookupVar]
-      have hD2' : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "D" = ((Dv : ℕ) : ℂ) := by
-        rw [Ctx.withVar]; rw [← hDD]; simp [Ctx.lookupVar]
       have hm2' : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "m" = (mv : ℂ) := by
         rw [Ctx.withVar]; rw [← hmm]; simp [Ctx.lookupVar]
       have hj2 : (c1.withVar "j" ((i : ℕ) : ℂ)).lookupVar "j" = ((i : ℕ) : ℂ) := by
         simp [Ctx.withVar, Ctx.lookupVar]
-      have hbar2 : ∀ j, (c1.withVar "j" ((i : ℕ) : ℂ)).lookupArr "Tbar" j
-          = ((tbar j : ℕ) : ℂ) := fun j => hbar1 j
       exact evalF_add_nat gDefs (F + 5) _ _ _ (2 * min w1v (mv - i * w1v))
         (cliffPPTotalN (w1v / 2) + cliffPPTotalN (w1v - w1v / 2)
-          + 3 * czVentN (w1v / 2) (w1v - w1v / 2) Dv (i * 2 ^ w1v * 4096) tbar)
+          + 3 * (2 ^ (w1v / 2) * 2 ^ (w1v - w1v / 2)))
         (evalF_mul_nat gDefs (F + 5) _ _ _ 2 (min w1v (mv - i * w1v))
           (evalF_lit_any _ _ _ _)
           (evalF_min_nat gDefs (F + 5) _ _ _ w1v (mv - i * w1v)
@@ -934,13 +848,7 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
               (by rw [evalF_var_any, hm2'])
               (evalF_mul_nat gDefs (F + 5) _ _ _ i w1v
                 (by rw [evalF_var_any, hj2]) (by rw [evalF_var_any, hw2])))))
-        (cliffVent_app_value (F + 1) _ _ _ _ w1v Dv (i * 2 ^ w1v * 4096) tbar hbar2
-          (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2'])
-          (evalF_mul_nat gDefs (F + 4) _ _ _ (i * 2 ^ w1v) 4096
-            (evalF_mul_nat gDefs (F + 4) _ _ _ i (2 ^ w1v) (by rw [evalF_var_any, hj2])
-              (evalF_pow_nat gDefs (F + 4) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
-                (by rw [evalF_var_any, hw2])))
-            (evalF_lit_any _ _ _ _)))
+        (cliffVent_app_value (F + 1) _ _ w1v (by rw [evalF_var_any, hw2]))
   exact evalF_add_nat gDefs (F + 5) c1 _ _
     ((∑ j ∈ Finset.range W1v, (l1Trip w1v mv Dv tv tanf j).cliff) + Dv)
     (∑ j ∈ Finset.range W1v, (tailTrip w1v mv Dv tbar j).cliff)
@@ -1135,25 +1043,24 @@ theorem tailAfterPrimes_witness_cost_is_nonzero :
     tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
       = { t := 28, toff := 4, cliff := 126, rot := 0, meas := 10 } := by
   simp only [tailCost, tailToffN, tailMeasN, tailCliffN, tailTrip, l1Total, l1Trip, lookupPPCost,
-    cxTableN, cliffPPTotalN, toffVentN, czVentN, czTableN, Cost.mk.injEq]
+    cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **AND BOTH TABLES ARE LOAD-BEARING, SEPARATELY.**
+/-- ⚠⚠⚠ **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**
 
-  `Tbar ≡ 0` alone drops `clifford` by `24` — the two vent bands' `3·czVent` terms, `12` each.
-  `Tanf ≡ 0` alone drops it by `8`  — the two `cxTable` terms inside `gLoop1`'s `lookupPP`.
-
-★ THE TWO DEFICITS ARE DIFFERENT NUMBERS, so a column that read one table through the other's
-  channel would not survive this check either. The corrected partial-window copies reduce
-  each historical witness count by two; the all-zero corner is now 86. -/
-theorem tailAfterPrimes_column_is_not_table_blind :
+  `Tanf ≡ 0` drops `clifford` by `16` — the two windows' `cxTable` terms inside `gLoop1`'s
+  `lookupPP`s, `8` each.
+  `Tbar ≡ 0` changes nothing: each window's phaseup is one record-parity grid, `3·2·2 = 12`
+  Cliffords whatever the table.  (The per-bit vent it replaced also priced `12` per window at
+  these tables, so the witness count `126` did not move.) -/
+theorem tailAfterPrimes_column_reads_Tanf_not_Tbar :
     (tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 126
-  ∧ (tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 102
+  ∧ (tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 126
   ∧ (tailCost 2 2 3 2 3 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 110
-  ∧ (tailCost 2 2 3 2 3 (fun _ => 0) (fun _ => 0)).cliff = 86 := by
+  ∧ (tailCost 2 2 3 2 3 (fun _ => 0) (fun _ => 0)).cliff = 110 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     · simp only [tailCost, tailCliffN, tailTrip, l1Total, l1Trip, lookupPPCost, cxTableN,
-        cliffPPTotalN, czVentN, czTableN]
+        cliffPPTotalN]
       decide
 
 /-- ⚠ THE `∃` IN `SpecCost` IS LOAD-BEARING.  `Circ.cost?` is `none` on a surviving `.call`, so a
@@ -1168,7 +1075,7 @@ theorem tailAfterPrimes_unelaborated_call_refuses_to_price (env : VarEnv) (tanf 
 #print axioms tailAfterPrimes_R_count_parsed_holds
 #print axioms tailAfterPrimes_column_is_satisfiable
 #print axioms tailAfterPrimes_witness_cost_is_nonzero
-#print axioms tailAfterPrimes_column_is_not_table_blind
+#print axioms tailAfterPrimes_column_reads_Tanf_not_Tbar
 #print axioms tailAfterPrimes_unelaborated_call_refuses_to_price
 #print axioms gTailAfterPrimes_defines
 #print axioms tailBody_substE
@@ -1556,26 +1463,27 @@ theorem gLoop4_column_is_satisfiable :
     (.lit 4) (.lit 2) (.lit 21) (.lit 2000000) (.lit 0) (.lit 16384) (.lit 24576) (.lit 28672)
     (.lit 12288) (.lit 8192) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl rfl (by norm_num)
 
-/-- The repaired witness costs 3,860 Cliffords. Its two width-22 comparisons each
-remove 44 incorrect X gates from the old total of 3,948. Other resource keys are unchanged. -/
+/-- The witness costs 2,468 Cliffords: the comparator repair's 3,860 (its two width-22 comparisons
+each removed 44 incorrect X gates from 3,948), less the per-bit vent bands' `1584`, plus the four
+parity grids' `4·48` (2026-10-09). Other resource keys are unchanged. -/
 theorem gLoop4_witness_cost_is_nonzero :
     l4Total 4 2 20 2000000 12288 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
-      = { t := 1232, toff := 176, cliff := 3860, rot := 0, meas := 266 } := by
+      = { t := 1232, toff := 176, cliff := 2468, rot := 0, meas := 266 } := by
   simp only [l4Total, l4Trip, l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN,
-    czVentN, czTableN, Cost.mk.injEq]
+    Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **BOTH TABLES LOAD-BEARING, SEPARATELY.**  `Tbar ≡ 0` costs `1584`, `Tanf ≡ 0` costs `96`.
-    TWO DIFFERENT DEFICITS, so a column reading one table through the other's channel fails here. -/
-theorem gLoop4_column_is_not_table_blind :
+/-- ⚠⚠⚠ **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` costs `96`; `Tbar ≡ 0`
+    costs nothing, because each step's two phaseups are record-parity grids (`3·16` Cliffords each,
+    whatever the table).  The per-bit vent bands they replaced cost `1584` at these tables. -/
+theorem gLoop4_column_reads_Tanf_not_Tbar :
     (l4Total 4 2 20 2000000 12288 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff
-      = 3860
-  ∧ (l4Total 4 2 20 2000000 12288 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 2276
-  ∧ (l4Total 4 2 20 2000000 12288 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 3764
-  ∧ (l4Total 4 2 20 2000000 12288 (fun _ => 0) (fun _ => 0)).cliff = 2180 := by
+      = 2468
+  ∧ (l4Total 4 2 20 2000000 12288 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 2468
+  ∧ (l4Total 4 2 20 2000000 12288 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 2372
+  ∧ (l4Total 4 2 20 2000000 12288 (fun _ => 0) (fun _ => 0)).cliff = 2372 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    · simp only [l4Total, l4Trip, l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN,
-        czVentN, czTableN]
+    · simp only [l4Total, l4Trip, l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN]
       decide
 
 theorem gLoop4_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
@@ -1592,7 +1500,7 @@ theorem gLoop4_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Na
 #print axioms gLoop4_R_count_parsed_holds
 #print axioms gLoop4_column_is_satisfiable
 #print axioms gLoop4_witness_cost_is_nonzero
-#print axioms gLoop4_column_is_not_table_blind
+#print axioms gLoop4_column_reads_Tanf_not_Tbar
 #print axioms gLoop4_unelaborated_call_refuses_to_price
 #print axioms gToffL4_lookup
 #print axioms gMeasL4_lookup
@@ -1635,9 +1543,8 @@ def u3StepCost (w3 e md tv : Nat) (tanf tbar : Nat → Nat) : Cost :=
              + 2 * (e + 2) + (2 * popCount md (e + 2) + 14 * (e + 1) + 2) + 3
              + (lookupPPCost (2 * w3) (e + 2) (tv + 2 ^ (2 * w3)) tanf).cliff + (11 * e + 19)
              + 2 * (e + 2)
-             + (cliffPPTotalN w3 + cliffPPTotalN w3
-                + 3 * czVentN w3 w3 (e + 2) (tv * 4096) tbar)
-             + 3 * czVentN w3 w3 (e + 2) ((tv + 2 ^ (2 * w3)) * 4096) tbar
+             + (cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3))
+             + 3 * (2 ^ w3 * 2 ^ w3)
              + 2 * (e + 2)
   , meas  := 2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 5 * (e + 1) + 5 + 2 * (2 ^ w3 - w3 - 1) }
 
@@ -1678,6 +1585,12 @@ def u3StepBody : Circ :=
   let call := fun name args => Circ.call name args MapExpr.idM
   let flip := Circ.forRange "b" (.lit 0) width
     (Circ.X ((hb.add ((GExpr.lit 3).mul (.var "b"))).add (.lit 1)))
+  let grid := fun (rec tb : GExpr) =>
+    Circ.forRange "mL" (.lit 0) poww (Circ.forRange "mH" (.lit 0) poww
+      (Circ.cifPar "i" width (rec.add (.var "i"))
+        (GPred.testBit (GExpr.idx "Tbar" ((tb.add ((GExpr.var "i").mul poww)).add (.var "mL")))
+          (.var "mH"))
+        (Circ.ctrl (pb.add (.var "mL")) (Circ.Rz ((pb.add poww).add (.var "mH")) (.lit 0)))))
   let cxD := call "cxCascade" [w, .lit 3,
     ((GExpr.var "dlogBase").add ((GExpr.lit 3).mul ((GExpr.var "j").mul w))).add (.lit 1),
     .lit 1, ab.add w]
@@ -1708,14 +1621,8 @@ def u3StepBody : Circ :=
        (records.add ((GExpr.lit 4).mul e)).add (.lit 4)]) ⨾
   call "powerProduct" [w, ab, pb] ⨾
   call "powerProduct" [w, ab.add w, pb.add poww] ⨾
-  Circ.forRange "b" (.lit 0) width
-    (Circ.cif ((release.add e).add (.var "b"))
-      (call "maskedPhaseFlips" [w, w, pb, pb.add poww,
-        (toff.mul (.lit 4096)).add ((GExpr.var "b").mul poww)])) ⨾
-  Circ.forRange "b" (.lit 0) width
-    (Circ.cif (((records.add ((GExpr.lit 4).mul e)).add (.lit 4)).add (.var "b"))
-      (call "maskedPhaseFlips" [w, w, pb, pb.add poww,
-        ((toff.add pow2w).mul (.lit 4096)).add ((GExpr.var "b").mul poww)])) ⨾
+  grid (release.add e) (toff.mul (.lit 4096)) ⨾
+  grid ((records.add ((GExpr.lit 4).mul e)).add (.lit 4)) ((toff.add pow2w).mul (.lit 4096)) ⨾
   call "powerProductRelease" [w, ab, pb,
     (records.add ((GExpr.lit 5).mul e)).add (.lit 5)] ⨾
   call "powerProductRelease" [w, ab.add w, pb.add poww,
@@ -1751,8 +1658,8 @@ theorem u3StepCost_of_parts (w e md tv : Nat) (tanf tbar : Nat → Nat) :
           (({ cliff := e + 2 } : Cost) + mxDescCost (e + 2))))) +
       (ppCost w +
       (ppCost w +
-      (({ cliff := 3 * czVentN w w (e + 2) (tv * 4096) tbar } : Cost) +
-      (({ cliff := 3 * czVentN w w (e + 2) ((tv + 2 ^ (2 * w)) * 4096) tbar } : Cost) +
+      (({ cliff := 3 * (2 ^ w * 2 ^ w) } : Cost) +
+      (({ cliff := 3 * (2 ^ w * 2 ^ w) } : Cost) +
       (ppRelCost w +
       (ppRelCost w +
       (cxCascadeCost w +
@@ -1874,11 +1781,9 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gPowerProduct_elab_cost eenv lenv (f + 12) _ _ _ MapExpr.idM rfl w3v ?_ hw)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-    (gVent_band_cost eenv lenv (f + 10) _ _ _ _ _ _ _ MapExpr.idM rfl
-      (e + 2) w3v w3v (tv * 4096) tbar hbar ?_ ?_ ?_ ?_)
+    (gParityGrid_cost eenv lenv (f + 13) _ _ _ _ _ _ _ w3v w3v ?_ ?_ rfl)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-    (gVent_band_cost eenv lenv (f + 9) _ _ _ _ _ _ _ MapExpr.idM rfl
-      (e + 2) w3v w3v ((tv + 2 ^ (2 * w3v)) * 4096) tbar hbar ?_ ?_ ?_ ?_)
+    (gParityGrid_cost eenv lenv (f + 12) _ _ _ _ _ _ _ w3v w3v ?_ ?_ rfl)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gPowerProductRelease_elab_cost eenv lenv (f + 3) _ _ _ _ MapExpr.idM rfl w3v ?_)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
@@ -1923,36 +1828,16 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     simpa using hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
     simpa using hwE
-  · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
-    simp only [nexpr_eval, helE]
-  · intro kk
+  · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
+    simpa using hwE
+  · intro s
     show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
     simpa using hwE
-  · intro kk
+  · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
+    simpa using hwE
+  · intro s
     show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
     simpa using hwE
-  · intro kk
-    show (GExpr.add (GExpr.mul (.lit (tE.eval eenv aenv)) (.lit 4096))
-      (GExpr.mul (.var "b") (GExpr.pow (.lit 2) (.lit (wE.eval eenv aenv))))).eval _ aenv
-      = tv * 4096 + kk * 2 ^ w3v
-    simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
-      Option.getD_some, hwE, htE, Nat.zero_add]
-  · show (GExpr.add (.lit (elE.eval eenv aenv)) (.lit 1)).eval _ aenv = e + 2
-    simp only [nexpr_eval, helE]
-  · intro kk
-    show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
-  · intro kk
-    show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
-    simpa using hwE
-  · intro kk
-    show (GExpr.add
-        (GExpr.mul (GExpr.add (.lit (tE.eval eenv aenv))
-          (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.lit (wE.eval eenv aenv))))) (.lit 4096))
-        (GExpr.mul (.var "b") (GExpr.pow (.lit 2) (.lit (wE.eval eenv aenv))))).eval _ aenv
-      = (tv + 2 ^ (2 * w3v)) * 4096 + kk * 2 ^ w3v
-    simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
-      Option.getD_some, hwE, htE, Nat.zero_add]
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
     simpa using hwE
   · show (GExpr.lit (wE.eval eenv aenv)).eval _ aenv = w3v
@@ -1971,7 +1856,7 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 /-! ### §29b THE SPEC HALF — three `define`s, the last of them an ELEVEN-summand chain
 
 ⚠ EVERY LEAF IS ALREADY `Ctx`-GENERAL.  `cliffLk` (§20), `cliffAdd`/`cliffCmp` (§14/§26),
-`cliffBack` (§22), `cliffVent`/`czVent` (§26), `toffLk`/`toffVent` (§21/§26).  Nothing new is
+`cliffBack` (§22), `cliffVent`/`czParity` (§26), `toffLk`/`toffVent` (§21/§26).  Nothing new is
 built here; what is built is the ASSEMBLY, and the one thing the assembly needs that `gLoop4Step`'s
 did not is `2*w3/2 = w3`. -/
 
@@ -2079,15 +1964,8 @@ theorem gCliffU3Step_lookup :
                        (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))]))
                 (SExpr.app "cliffCmp" [SExpr.add (.var "ellW") (.lit 1)]))
               (SExpr.mul (.lit 2) (SExpr.add (.var "ellW") (.lit 1))))
-            (SExpr.app "cliffVent"
-              [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
-               SExpr.mul (.var "tOff") (.lit 4096)]))
-          (SExpr.mul (.lit 3)
-            (SExpr.app "czVent"
-              [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
-               SExpr.mul
-                 (SExpr.add (.var "tOff")
-                   (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))) (.lit 4096)])))
+            (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")]))
+          (SExpr.mul (.lit 3) (SExpr.app "czParity" [SExpr.mul (.lit 2) (.var "wW")])))
           (SExpr.mul (.lit 2) (SExpr.add (.var "ellW") (.lit 1))) :=
   ⟨_, rfl, rfl, rfl⟩
 
@@ -2102,7 +1980,7 @@ proves of the elaborated circuit, so the two halves meet on a TERM and not on a 
 `14·(e+2) − 15` and `cliffCmp(ellW+1)`'s `11·(e+2) − 3` honest ℕ subtractions; both are restated as
 `14·e + 13` / `13·e + 23` right where they are produced.
 
-⚠⚠ AND THE ONE STEP `gLoop4Step`'s CHAIN DID NOT NEED: `cliffVent`/`czVent` answer in `nv/2` and
+⚠⚠ AND THE ONE STEP `gLoop4Step`'s CHAIN DID NOT NEED: `cliffVent`/`czParity` answer in `nv/2` and
 `nv − nv/2`, and here `nv = 2·w3`.  `2*w3/2` is `w3` and `omega` does not know it inside an
 exponent, so `hdiv`/`hsub` are rewritten INTO the two answers before they are spent. -/
 theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
@@ -2129,7 +2007,6 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
   have hm1 : c1.lookupVar "md" = ((mdv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hmd]
   have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
-  have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
   -- the sub-expressions, each at the ONE fuel it is read at
   have h2w3 : SExpr.evalF gDefs (F + 3) c1 (SExpr.mul (.lit 2) (.var "wW"))
       = ((2 * wv : ℕ) : ℂ) :=
@@ -2154,26 +2031,13 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
     evalF_add_nat gDefs (F + 3) c1 _ _ tv (2 ^ (2 * wv)) (by rw [evalF_var_any, ht1])
       (evalF_pow_nat gDefs (F + 3) c1 _ _ 2 (2 * wv) (evalF_lit_any _ _ _ _) h2w3)
   have hvent : SExpr.evalF gDefs (F + 4) c1
-      (SExpr.app "cliffVent"
-        [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
-         SExpr.mul (.var "tOff") (.lit 4096)])
-      = ((cliffPPTotalN wv + cliffPPTotalN wv
-            + 3 * czVentN wv wv (e + 2) (tv * 4096) tbar : ℕ) : ℂ) := by
-    simpa only [hdiv, hsub] using
-      cliffVent_app_value F c1 _ _ _ (2 * wv) (e + 2) (tv * 4096) tbar hbar1 h2w3 he3
-        (evalF_mul_nat gDefs (F + 3) c1 _ _ tv 4096 (by rw [evalF_var_any, ht1])
-          (evalF_lit_any _ _ _ _))
+      (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")])
+      = ((cliffPPTotalN wv + cliffPPTotalN wv + 3 * (2 ^ wv * 2 ^ wv) : ℕ) : ℂ) := by
+    simpa only [hdiv, hsub] using cliffVent_app_value F c1 _ (2 * wv) h2w3
   have hcz : SExpr.evalF gDefs (F + 4) c1
-      (SExpr.app "czVent"
-        [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
-         SExpr.mul (SExpr.add (.var "tOff")
-           (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))) (.lit 4096)])
-      = ((czVentN wv wv (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar : ℕ) : ℂ) := by
-    simpa only [hdiv, hsub] using
-      czVent_app_value (F + 1) c1 _ _ _ (2 * wv) (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar hbar1
-        h2w3 he3
-        (evalF_mul_nat gDefs (F + 3) c1 _ _ (tv + 2 ^ (2 * wv)) 4096 hcube
-          (evalF_lit_any _ _ _ _))
+      (SExpr.app "czParity" [SExpr.mul (.lit 2) (.var "wW")])
+      = ((2 ^ wv * 2 ^ wv : ℕ) : ℂ) := by
+    simpa only [hdiv, hsub] using czParity_app_value (F + 3) c1 _ (2 * wv) h2w3
   have hback : SExpr.evalF gDefs (F + 4) c1 (SExpr.app "cliffBack" [.var "ellW", .var "md"])
       = ((2 * popCount mdv (e + 1 + 1) + 14 * (e + 1) + 2 : ℕ) : ℂ) :=
     cliffBack_app_value (F + 1) c1 _ _ (e + 1) mdv (by rw [evalF_var_any, he1])
@@ -2193,9 +2057,9 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
   refine evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2)) ?_
     (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 (e + 2) (evalF_lit_any _ _ _ _) he4)
   exact evalF_add_nat gDefs (F + 4) c1 _ _ _
-    (3 * czVentN wv wv (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar)
+    (3 * (2 ^ wv * 2 ^ wv))
     (evalF_add_nat gDefs (F + 4) c1 _ _ _
-      (cliffPPTotalN wv + cliffPPTotalN wv + 3 * czVentN wv wv (e + 2) (tv * 4096) tbar)
+      (cliffPPTotalN wv + cliffPPTotalN wv + 3 * (2 ^ wv * 2 ^ wv))
       (evalF_add_nat gDefs (F + 4) c1 _ _ _ (2 * (e + 2))
         (evalF_add_nat gDefs (F + 4) c1 _ _ _ (11 * e + 19)
           (evalF_add_nat gDefs (F + 4) c1 _ _ _
@@ -2220,8 +2084,7 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
           hcmp)
         (evalF_mul_nat gDefs (F + 4) c1 _ _ 2 (e + 2) (evalF_lit_any _ _ _ _) he4))
       hvent)
-    (evalF_mul_nat gDefs (F + 4) c1 _ _ 3
-      (czVentN wv wv (e + 2) ((tv + 2 ^ (2 * wv)) * 4096) tbar) (evalF_lit_any _ _ _ _) hcz)
+    (evalF_mul_nat gDefs (F + 4) c1 _ _ 3 (2 ^ wv * 2 ^ wv) (evalF_lit_any _ _ _ _) hcz)
 
 /-! ### §29c ★★★★★★ **`gUnloop3Step` — THE TWENTY-FIRST COLUMN, WELDED** -/
 
@@ -2345,31 +2208,27 @@ theorem gUnloop3Step_column_is_satisfiable :
     (.lit 2) (.lit 0) (.lit 69632) (.lit 16384) (.lit 4096) MapExpr.idM rfl rfl rfl rfl rfl rfl
     rfl (by norm_num) (by omega)
 
-/-- The strict width-three step costs 434 Cliffords: the comparator repair's 428 plus the two
-three-gate flip loops. The Toffoli, T and measurement counts remain 31, 217 and 39. -/
+/-- The strict width-three step costs 416 Cliffords: the comparator repair's 428 plus the two
+three-gate flip loops gave 434, and the two parity grids (`3·16` each, 2026-10-09) replace two
+per-bit vent bands that priced `114` together at these tables. The Toffoli, T and measurement
+counts remain 31, 217 and 39. -/
 theorem gUnloop3Step_witness_cost_is_nonzero :
     u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
-      = { t := 217, toff := 31, cliff := 434, rot := 0, meas := 39 } := by
-  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN, Cost.mk.injEq]
+      = { t := 217, toff := 31, cliff := 416, rot := 0, meas := 39 } := by
+  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- ⚠⚠⚠ **BOTH TABLES LOAD-BEARING, SEPARATELY.**  `Tbar ≡ 0` alone drops `clifford` by `114` —
-    the two `3·czVent` bands; `Tanf ≡ 0` alone drops it by `48` — the two `cxTable` terms inside
-    the two `lookupPP`s.  TWO DIFFERENT DEFICITS, so a column reading one table through the other's
-    channel would not survive this check either.
-
-⚠ Historical counts before the 2026-09-11 comparator repair: I first wrote `386` and `402`
-for the two single-table corners by analogy with
-`gLoop4Step`'s pattern rather than by computing them.  Both were wrong (`320` and `386`), and the
-`386` I guessed for `Tbar ≡ 0` is the value of the OTHER corner — a control that would still have
-been a true `∧` of four `decide`s, and still would have been a lie about which table does what. -/
-theorem gUnloop3Step_column_is_not_table_blind :
-    (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 434
-  ∧ (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 320
-  ∧ (u3StepCost 2 1 3 69632 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 386
-  ∧ (u3StepCost 2 1 3 69632 (fun _ => 0) (fun _ => 0)).cliff = 272 := by
+/-- ⚠⚠⚠ **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  `Tanf ≡ 0` drops `clifford` by
+    `48` — the two `cxTable` terms inside the two `lookupPP`s.  `Tbar ≡ 0` changes nothing: the two
+    phaseups are record-parity grids, `3·16` Cliffords each whatever the table.  (The per-bit vent
+    bands they replaced priced `114` at these tables and `0` at `Tbar ≡ 0`.) -/
+theorem gUnloop3Step_column_reads_Tanf_not_Tbar :
+    (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 416
+  ∧ (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 416
+  ∧ (u3StepCost 2 1 3 69632 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 368
+  ∧ (u3StepCost 2 1 3 69632 (fun _ => 0) (fun _ => 0)).cliff = 368 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    · simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN]
+    · simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN]
       decide
 
 theorem gUnloop3Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
@@ -2384,7 +2243,7 @@ theorem gUnloop3Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tba
 #print axioms gUnloop3Step_R_count_parsed_holds
 #print axioms gUnloop3Step_column_is_satisfiable
 #print axioms gUnloop3Step_witness_cost_is_nonzero
-#print axioms gUnloop3Step_column_is_not_table_blind
+#print axioms gUnloop3Step_column_reads_Tanf_not_Tbar
 #print axioms gUnloop3Step_unelaborated_call_refuses_to_price
 #print axioms gToffU3Step_lookup
 #print axioms gMeasU3Step_lookup
@@ -2432,7 +2291,7 @@ the `u2 < W3a-2` / `k2 < W3b` the loop bounds already supply.
 `gUnloop3Round`) → `gUnloop3` (Rounds ⨾ a TEN-statement tail).  Every leaf is already priced:
 `gUnloop3Step_elab_cost` (§29), `ventCorrectAt_elab_cost`/`accYSwapG_elab_cost`/
 `mzDescending_elab_cost`/`cxCascade_elab_cost` (§6/§23), `gPowerProduct_elab_cost`/
-`gPowerProductRelease_elab_cost` (§20), `gVent_band_cost` (§25).
+`gPowerProductRelease_elab_cost` (§20), `gParityGrid_cost` (§25).
 
 ⚠ FAITHFULNESS.  Gidney 2025 publishes Toffolis and qubits (`tbl:logical-costs`) and
 `Additions|Lookups|Phaseups|Toffolis` (`tbl:subroutine-tallies`) — **there is no Clifford, T or
@@ -2602,7 +2461,7 @@ def u3Round (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 : Nat) : Co
       the INLINED `mxDescending` `2·(e+2)` cliff, `e+2` meas
       `cxCascade(2·w3)`          `2·w3` cliff
       `powerProduct(w3)` ×2      `2^w3 − w3 − 1` toff and `2^w3` cliff each
-      the vent band              `3·czVent(w3,w3,e+2,vC·4096)` cliff
+      the parity grid            `3·2^w3·2^w3` cliff
       `powerProductRelease(w3)`×2 `2^w3 − w3 − 1` meas each
       `cxCascade(2·w3)`          `2·w3` cliff -/
 def u3Total (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) : Cost :=
@@ -2616,7 +2475,7 @@ def u3Total (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) : Cost :=
              + 2 * (ppCost w3).toff
   , cliff := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).cliff
              + (e + 2) + 2 * (e + 2) + 2 * w3
-             + 2 * (ppCost w3).cliff + 3 * czVentN w3 w3 (e + 2) (vC * 4096) tbar
+             + 2 * (ppCost w3).cliff + 3 * (2 ^ w3 * 2 ^ w3)
              + 2 * (ppRelCost w3).cliff + 2 * w3
   , rot   := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).rot
   , meas  := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).meas
@@ -2949,7 +2808,7 @@ theorem gUnloop3_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gUnloop3" = some d
       ∧ d.params = ["w3", "W3a", "W3b", "ell", "modulus", "dlogBase", "resBase", "addrBase",
                     "ppBase", "helpBase", "tOff", "ventC", "ventA", "recBase", "cb"]
-      ∧ ∃ mzE qE sE cE vcE r1E r2E : GExpr, d.body =
+      ∧ ∃ (mzE qE sE cE vcE r1E r2E : GExpr) (vq : GPred), d.body =
           Circ.seq
             (Circ.call "gUnloop3Rounds"
               [.var "w3", .var "W3a", .var "W3b", .var "ell", .var "modulus", .var "dlogBase",
@@ -2973,13 +2832,14 @@ theorem gUnloop3_defines :
               [.var "w3", GExpr.add (.var "addrBase") (.var "w3"),
                GExpr.add (.var "ppBase") (GExpr.pow (.lit 2) (.var "w3"))] MapExpr.idM)
           (Circ.seq
-            (Circ.forRange "b" (.lit 0) (GExpr.add (.var "ell") (.lit 1))
-              (Circ.cif vcE
-                (Circ.call "maskedPhaseFlips"
-                  [.var "w3", .var "w3", .var "ppBase",
-                   GExpr.add (.var "ppBase") (GExpr.pow (.lit 2) (.var "w3")),
-                   GExpr.add (GExpr.mul (.var "ventC") (.lit 4096))
-                     (GExpr.mul (.var "b") (GExpr.pow (.lit 2) (.var "w3")))] MapExpr.idM)))
+            (Circ.forRange "mL" (.lit 0) (GExpr.pow (.lit 2) (.var "w3"))
+              (Circ.forRange "mH" (.lit 0) (GExpr.pow (.lit 2) (.var "w3"))
+                (Circ.cifPar "i" (GExpr.add (.var "ell") (.lit 1)) vcE vq
+                  (Circ.ctrl (GExpr.add (.var "ppBase") (.var "mL"))
+                    (Circ.Rz
+                      (GExpr.add (GExpr.add (.var "ppBase") (GExpr.pow (.lit 2) (.var "w3")))
+                        (.var "mH"))
+                      (.lit 0))))))
           (Circ.seq
             (Circ.call "powerProductRelease"
               [.var "w3", .var "addrBase", .var "ppBase", r1E] MapExpr.idM)
@@ -2990,7 +2850,7 @@ theorem gUnloop3_defines :
             (Circ.call "cxCascade"
               [GExpr.mul (.lit 2) (.var "w3"), .lit 3, GExpr.add (.var "dlogBase") (.lit 1),
                .lit 1, .var "addrBase"] MapExpr.idM))))))))) :=
-  ⟨_, rfl, rfl, _, _, _, _, _, _, _, rfl⟩
+  ⟨_, rfl, rfl, _, _, _, _, _, _, _, _, rfl⟩
 
 set_option maxHeartbeats 2000000 in
 /-- ★★★★★★ **`gUnloop3`'s CIRCUIT HALF.**  Ten statements; fuel `f + 47`, computed in §30d's
@@ -3013,7 +2873,7 @@ theorem gUnloop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
            .lit pbv, .lit hbv, .lit tv, .lit vCv, .lit vAv, .lit rcv, .lit cbv] mm)).costN?
             0 lenv aenv
       = some (u3Total w3v W3av W3bv e mdv tv vCv tanf tbar) := by
-  obtain ⟨d, hfind, hparams, mzE, qE, sE, cE, vcE, r1E, r2E, hbody⟩ := gUnloop3_defines
+  obtain ⟨d, hfind, hparams, mzE, qE, sE, cE, vcE, r1E, r2E, vq, hbody⟩ := gUnloop3_defines
   rw [show f + 47 = f + 46 + 1 from by omega,
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 46) eenv hfind
         [GExpr.lit w3v, .lit W3av, .lit W3bv, .lit (e + 1), .lit mdv, .lit dbv, .lit rbv,
@@ -3034,21 +2894,13 @@ theorem gUnloop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gPowerProduct_elab_cost eenv lenv (f + 33) _ _ _ MapExpr.idM rfl w3v rfl hw)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
-    (gVent_band_cost eenv lenv (f + 31) _ _ _ _ _ _ _ MapExpr.idM rfl
-      (e + 2) w3v w3v (vCv * 4096) tbar hbar rfl (fun _ => rfl) (fun _ => rfl) ?_)
+    (gParityGrid_cost eenv lenv (f + 34) _ _ _ _ _ _ _ w3v w3v rfl (fun _ => rfl) rfl)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gPowerProductRelease_elab_cost eenv lenv (f + 25) _ _ _ _ MapExpr.idM rfl w3v rfl)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (gPowerProductRelease_elab_cost eenv lenv (f + 24) _ _ _ _ MapExpr.idM rfl w3v rfl)
     (cxCascade_elab_cost eenv lenv (f + 34) _ _ _ _ _ MapExpr.idM rfl (2 * w3v) rfl)
     ))))))))) ?_
-  · intro kk
-    show (GExpr.add (GExpr.mul (.lit vCv) (.lit 4096))
-        (GExpr.mul (.var "b") (GExpr.pow (.lit 2) (.lit w3v)))).eval
-          (("b", (GExpr.lit 0).eval eenv aenv + kk) :: eenv) aenv
-      = vCv * 4096 + kk * 2 ^ w3v
-    simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
-      Option.getD_some, Nat.zero_add]
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, u3Total, mzDescCost,
       mxDescCost, cxCascadeCost, ppCost, ppRelCost, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
@@ -3110,8 +2962,7 @@ theorem u3Total_cliff_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
              (u3StepCost w3 e md (tv + 2 * ((u + 2) * (2 * W3b) + W3b + k) * 2 ^ (2 * w3))
                tanf tbar).cliff)
         + (W3a - 2) * 4 * (e + 1 + 1) + 3 * (e + 1 + 1) + 4 * w3
-        + (cliffPPTotalN w3 + cliffPPTotalN w3
-           + 3 * czVentN w3 w3 (e + 1 + 1) (vC * 4096) tbar) := by
+        + (cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3)) := by
   have hA : (∑ u2 ∈ Finset.range (W3a - 2), ∑ k2 ∈ Finset.range W3b,
         (u3TripA w3 W3a W3b e md tv tanf tbar u2 k2).cliff)
       = ∑ u ∈ Finset.range (W3a - 2), ∑ k ∈ Finset.range W3b,
@@ -3132,7 +2983,7 @@ theorem u3Total_cliff_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat)
   rw [hA, hB]
   -- ⚠⚠ `e + 1 + 1` AND `e + 2` ARE THE SAME NUMBER AND TWO DIFFERENT ATOMS TO `omega`.  MEASURED:
   -- without this line the failure report lists `↑(W3a-2) * ↑(3*(e+1+1))` and `↑(W3a-2) * ↑(3*(e+2))`
-  -- as SEPARATE atoms `d` and `l`, and `czVentN … (e+1+1)` and `czVentN … (e+2)` as `i` and `m` —
+  -- as SEPARATE atoms `d` and `l` —
   -- a counterexample that reads as an arithmetic failure and is nothing of the kind.  `u3Total`
   -- says `e+2` (it is built from `ell = e+1` plus one) and `cliffU3`'s `ellW + 1` says `e+1+1`.
   simp only [show e + 1 + 1 = e + 2 from rfl]
@@ -3252,9 +3103,7 @@ theorem gCliffU3_lookup :
                   (SExpr.add (.var "ellW") (.lit 1))))
               (SExpr.mul (.lit 3) (SExpr.add (.var "ellW") (.lit 1))))
             (SExpr.mul (.lit 4) (.var "wW")))
-          (SExpr.app "cliffVent"
-            [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
-             SExpr.mul (.var "vC") (.lit 4096)]) :=
+          (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")]) :=
   ⟨_, rfl, rfl, rfl⟩
 
 
@@ -3488,8 +3337,6 @@ theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → 
     rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, hc0, gCtxU3_vars]
   have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by
     rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, hc0, gCtxU3_vars]
-  have hvC1 : c1.lookupVar "vC" = ((vC : ℕ) : ℂ) := by
-    rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, hc0, gCtxU3_vars]
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by
     rw [hc1, hc0]; exact fun j => (gCtxU3_arrs dim w3 W3a W3b (e + 1) md tv vA vC tanf tbar j).1
   have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by
@@ -3526,24 +3373,16 @@ theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → 
     hw1 hWA1 hWB1 hell1 hmd1 ht1 hanf1 hbar1 hWa hmidB
   simp only [Nat.add_zero] at hSA
   have hvent : SExpr.evalF gDefs 63 c1
-      (SExpr.app "cliffVent"
-        [SExpr.mul (.lit 2) (.var "wW"), SExpr.add (.var "ellW") (.lit 1),
-         SExpr.mul (.var "vC") (.lit 4096)])
-      = ((cliffPPTotalN w3 + cliffPPTotalN w3
-            + 3 * czVentN w3 w3 (e + 1 + 1) (vC * 4096) tbar : ℕ) : ℂ) := by
+      (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")])
+      = ((cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3) : ℕ) : ℂ) := by
     have hdiv : 2 * w3 / 2 = w3 := by omega
     have hsub2 : 2 * w3 - w3 = w3 := by omega
     simpa only [hdiv, hsub2] using
-      cliffVent_app_value 59 c1 _ _ _ (2 * w3) (e + 1 + 1) (vC * 4096) tbar hbar1
+      cliffVent_app_value 59 c1 _ (2 * w3)
         (evalF_mul_nat gDefs 62 c1 _ _ 2 w3 (evalF_lit_any _ _ _ _)
           (by rw [evalF_var_any, hw1]))
-        (evalF_add_nat gDefs 62 c1 _ _ (e + 1) 1 (by rw [evalF_var_any, hell1])
-          (evalF_lit_any _ _ _ _))
-        (evalF_mul_nat gDefs 62 c1 _ _ vC 4096 (by rw [evalF_var_any, hvC1])
-          (evalF_lit_any _ _ _ _))
   rw [evalF_add_nat gDefs 63 c1 _ _ _
-      (cliffPPTotalN w3 + cliffPPTotalN w3
-        + 3 * czVentN w3 w3 (e + 1 + 1) (vC * 4096) tbar)
+      (cliffPPTotalN w3 + cliffPPTotalN w3 + 3 * (2 ^ w3 * 2 ^ w3))
       (evalF_add_nat gDefs 63 c1 _ _ _ (4 * w3)
         (evalF_add_nat gDefs 63 c1 _ _ _ (3 * (e + 1 + 1))
           (evalF_add_nat gDefs 63 c1 _ _ _ ((W3a - 2) * 4 * (e + 1 + 1))
@@ -3665,24 +3504,22 @@ theorem gUnloop3_witness_table_free_keys (tanf tbar : Nat → Nat) :
     · simp only [u3Total_toff_eq, u3Total_t_eq, u3Total_meas_eq, u3Total_rot_eq]
       try decide
 
-/-- ⚠⚠⚠ **BOTH TABLES LOAD-BEARING, SEPARATELY, AND THE TWO DEFICITS ARE DIFFERENT NUMBERS.**
-    Zeroing `Tbar` alone drops `clifford` by **513** (the `3·czVent` bands of the four steps plus
-    the tail's); zeroing `Tanf` alone drops it by **192** (the `cxTable` terms inside the steps'
-    eight `lookupPP`s).  `513 ≠ 192`, so a column that read one table through the other's channel
-    would not survive this check; and `513 + 192 = 705`, which is exactly what the both-zero
-    corner loses — the two channels enter additively, as they must.
+/-- ⚠⚠⚠ **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT (2026-10-09).**  Zeroing `Tanf` drops `clifford` by
+    **192** (the `cxTable` terms inside the steps' eight `lookupPP`s).  Zeroing `Tbar` changes
+    nothing: the four steps' eight phaseups and the tail's one are record-parity grids, `3·16`
+    Cliffords each whatever the table.  (The per-bit vent bands they replaced priced `513` at these
+    tables; the grids price `432`.)
 
-The four strict-comparison totals are 1,844, 1,331, 1,652 and 1,139: the comparator repair's
-counts plus the four steps' two three-gate flip loops (24 X gates).
-The separate table deficits remain 513 and 192. -/
-theorem gUnloop3_column_is_not_table_blind :
-    (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 1844
-  ∧ (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 1331
-  ∧ (u3Total 2 3 2 1 3 4096 2 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 1652
-  ∧ (u3Total 2 3 2 1 3 4096 2 (fun _ => 0) (fun _ => 0)).cliff = 1139 := by
+The two corners are 1,763 and 1,571: the strict-comparison totals 1,844 and 1,652 less `513`, plus
+`432`. -/
+theorem gUnloop3_column_reads_Tanf_not_Tbar :
+    (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 1763
+  ∧ (u3Total 2 3 2 1 3 4096 2 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 1763
+  ∧ (u3Total 2 3 2 1 3 4096 2 (fun _ => 0) (fun j => (7 * j + 8) % 8)).cliff = 1571
+  ∧ (u3Total 2 3 2 1 3 4096 2 (fun _ => 0) (fun _ => 0)).cliff = 1571 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     · simp only [u3Total, sumCost, u3Round, u3TripA, u3TripB, u3CubeA, u3CubeB, u3StepCost,
-        lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN, ppCost, ppRelCost]
+        lookupPPCost, cxTableN, cliffPPTotalN, ppCost, ppRelCost]
       decide
 
 /-- ⚠⚠⚠ **A RETRACTION, AND THE FINDING THAT REPLACED IT.**
@@ -3698,7 +3535,7 @@ two blocks give the SAME total, and the cause is not the ledger:
 ★ **SO THE `+ WB` IS INVISIBLE TO THE PRE-FLIGHT'S OWN DEFAULT TABLES.**  That does not make the
 column wrong — `u3_double_reflect_B` carries the `+ WB` symbolically and `cliffU3_evalF` does not
 close without it — but it does mean the pre-flight's `AGREES` and
-`gUnloop3_column_is_not_table_blind` above are **not evidence** for that part of the cube.  A
+`gUnloop3_column_reads_Tanf_not_Tbar` above are **not evidence** for that part of the cube.  A
 `HalfB` mis-summed over `HalfA`'s block would have passed both.  Recorded as an equality, with the
 cause named, rather than deleted. -/
 theorem gUnloop3_halfB_block_is_invisible_at_period_8_tables :
@@ -3708,7 +3545,7 @@ theorem gUnloop3_halfB_block_is_invisible_at_period_8_tables :
     = (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,
          (u3StepCost 2 1 3 (4096 + 2 * ((u + 2) * (2 * 2) + 2 + k) * 2 ^ (2 * 2))
            (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff) := by
-  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN]
+  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN]
   decide
 
 /-- ★★★ **AND HERE IS A TABLE THAT DOES SEE IT.**  `fun j => (j / 64) % 8` is constant on each
@@ -3726,7 +3563,7 @@ theorem gUnloop3_halfB_block_is_visible_at_a_coarse_table :
     ≠ (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,
          (u3StepCost 2 1 3 (4096 + 2 * ((u + 2) * (2 * 2) + 2 + k) * 2 ^ (2 * 2))
            (fun j => (j / 64) % 8) (fun j => (7 * j + 8) % 8)).cliff) := by
-  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, czVentN, czTableN]
+  simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN]
   decide
 
 theorem gUnloop3_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
@@ -3767,7 +3604,7 @@ theorem gUnloop3_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : 
 #print axioms gUnloop3_R_count_parsed_holds
 #print axioms gUnloop3_column_is_satisfiable
 #print axioms gUnloop3_witness_table_free_keys
-#print axioms gUnloop3_column_is_not_table_blind
+#print axioms gUnloop3_column_reads_Tanf_not_Tbar
 #print axioms gUnloop3_halfB_block_is_invisible_at_period_8_tables
 #print axioms gUnloop3_halfB_block_is_visible_at_a_coarse_table
 #print axioms gUnloop3_unelaborated_call_refuses_to_price

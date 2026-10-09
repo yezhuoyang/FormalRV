@@ -56,7 +56,7 @@ theorem scatter_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim A M : Nat)
 /-- the tail's callee closure: every gadget reads only its parameters -/
 def RT : List String := ["gidneyFirst", "gidneyInterior", "gidneyMeasFirstRev",
   "gidneyMeasInteriorRev", "finalCxCascade", "gidneyForwardProp", "mxDescending",
-  "gidneyAddNoCarry", "powerProductRelease", "maskedPhaseFlips", "powerProduct", "cxCascade",
+  "gidneyAddNoCarry", "powerProductRelease", "powerProduct", "cxCascade",
   "gLoop1"]
 
 theorem RT_closed : EnvLower.Closed gGadgets RT := by decide

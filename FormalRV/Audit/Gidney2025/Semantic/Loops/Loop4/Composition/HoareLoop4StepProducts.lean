@@ -74,22 +74,18 @@ theorem productsLabel_record (v : String → Nat) (h : Layout v) (f : Nat → Bo
   rw [ppAct_off _ _ _ hr hhi _ _ (by rintro ⟨k, hk, he⟩; omega)]
   exact ppAct_off _ _ _ hh hlo _ _ (by rintro ⟨k, hk, he⟩; omega)
 
-/-- One record-conditioned vent loop, every iteration through the parsed masked-phase row. -/
-theorem vent_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
-    (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ))
-    (rec base : Nat) (hr : rec + (v "f" + 1) ≤ v "dim")
+/-- One phaseup grid on a superposition whose records are fixed. -/
+theorem vent_family (v : String → Nat) (h : Layout v) (tb : Nat → Nat)
+    (rec base : Nat) (hc : v "cb" ≤ rec) (hr : rec + (v "f" + 1) ≤ v "dim")
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (lab : ι → Nat → Bool) (record : Nat → Bool)
     (hrec : ∀ x ∈ S, ∀ b < v "f" + 1, lab x (rec + b) = record b) :
     c_eval (phaseCom v tb rec base) (superOf (v "dim") S α lab) =
       superOf (v "dim") S (fun x ↦ α x * ∏ b ∈ Finset.range (v "f" + 1),
-        if record b then HoareLoop4StepChannel.ventSign v tb base b (lab x) else 1) lab :=
-  HoareLoop4PhaseConsume.vent_fold F c v h tb ht rec base hr S α lab record hrec
-    (fun b _ ↦ HoareMaskedPhaseConsume.source_row F (HoareLoop4PhaseConsume.context c v base b)
-      (HoareLoop4PhaseConsume.values v base b)
-      (HoareLoop4PhaseConsume.context_values c v base b) tb (fun j ↦ ht j))
-    (v "f" + 1) le_rfl
+        if record b then HoareLoop4StepChannel.ventSign v tb base b (lab x) else 1) lab := by
+  obtain ⟨_, _, _, _, _, hpc⟩ := split_geo v h
+  exact HoareLoop4PhaseConsume.vent_grid v tb rec base (by omega) hr S α lab record hrec
 
-/-- Both products and both record-conditioned vent loops through their parsed rows. -/
+/-- Both products through their parsed rows, then both phaseup grids. -/
 theorem products_vents_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
     (tb : Nat → Nat) (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ))
@@ -126,8 +122,8 @@ theorem products_vents_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
   change c_eval (phaseCom v tb (mx2Base v) _)
     (c_eval (phaseCom v tb (recordBase v + v "f") _)
       (superOf (v "dim") S α (fun x ↦ productsLabel v (lab x)))) = _
-  rw [vent_family F c v h tb ht _ (v "tOff" * 4096) hA S α _ first hArec]
-  exact vent_family F c v h tb ht _ _ hB S _ _ second hBrec
+  rw [vent_family v h tb _ (v "tOff" * 4096) (by omega) hA S α _ first hArec]
+  exact vent_family v h tb _ _ (by omega) hB S _ _ second hBrec
 
 /-- The high release's command at its record base. -/
 theorem relH_eq (v : String → Nat) :
