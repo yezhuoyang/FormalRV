@@ -207,22 +207,47 @@ copies of the toy machine with a smaller classical bandwidth.
    once, above the machine's 8000"; refused at 9,500, VM-VALIDATED from 12,000 up with a measured peak of 10,280
    bits/us). Capping windows does not rescue the loops with three blocks per trip (at most 73 products, less than
    one orbit).
-5. **What runs now.** M8 under `derive-contracts` on the paper machine (the VM-admissible serial baseline). Then M9
-   and M8 under `derive-contracts` on a sensitivity machine with classical, ancilla and routing bandwidth at 10^8
-   per us (MODEL), which holds M9's live blocks at the current charge.
+5. **What runs now** (owner, 2026-10-09: "set the bandwidth much larger just to allow the paper's compilation to
+   go through; the sensitivity study comes later; there is no need to fix one machine spec now"). M9 and M8 compile
+   under `derive-contracts` on the CainXu machine with classical, ancilla and routing bandwidth at 10^9 per us
+   (MODEL, in canonical form with `decoder_window_rounds: 10`; every other field as the paper machine). The
+   paper-bandwidth M8 compile was stopped after 1.5 hours and moves to the sensitivity study.
 
-## 8. Open
+## 8. M9 with X windows (2026-10-09)
 
-1. Owner decisions: (a) the maintenance charge of section 7.3 (one instruction per check, each rounded up to 1
-   bit/us, in the compiler and the VM; one instruction per layer would be charged about 400 times less); (b)
-   windows sized to the machine, or the machine of section 7.5 as a labelled sensitivity point.
-2. The staged compiler accepts, without a refusal, an authored contract above the capacity left beside the
+Owner, 2026-10-09: "do whatever you can to make the compilation consistent with the paper". The paper runs each
+batch of Toffolis as one layer of parallel ZZ teleports and two layers of parallel ZZ or ZX fix-ups (R1 table,
+T8-T10). A5 kept X products serial; it is lifted. The orbit basis is shift-covariant on both sides
+(`logX[16 s + o] = sigma^s(xseed_o)`, Y5), so a product `X data x Z port` gets a symmetric hub part as a Z product
+does (fbc71b91; the two-body toy is admitted and compiled for both letters).
+
+CainXu at the paper point (COMPUTED, R1 output): 63 windows of 19 shapes (29 of them X windows), 37,492 products
+in windows (Z only: 33 windows, 19,110 products), 192.6 MB of `.qec` (md5 b39382ae).
+
+What still runs serially in a Toffoli layer, from the window log and one adder level (`qclaGLevel`, s = 4):
+- R1 lowers a CCZ teleport into three teleport merges on the data (`Z a x port`, `Z b x port`, `X c x port`),
+  three X measurements on the port blocks, and two conditional fix-up merges on the data
+  (`Z b x new block`, `X new block x X c`). Only teleports whose labels form whole orbits get windows.
+- 30 loops (28,398 products) have no complete orbit set on the dense Logical Qubit Assignment: a range that does
+  not cover a whole block (for example 2,086 wires from label 271 of block 32) contains no whole orbit.
+- The fix-ups are conditional on measurement records; no window measures a record-selected set.
+
+## 9. Open
+
+1. The machine sensitivity study (after the paper-consistent compile): the paper's bandwidths, and the maintenance
+   charge of section 7.3 (one instruction per check, each rounded up to 1 bit/us, in the compiler and the VM; one
+   instruction per layer would be charged about 400 times less).
+2. More of each Toffoli layer in parallel (section 8): the teleports whose labels form no whole orbit (variant B,
+   or a Logical Qubit Assignment aligned to the adder's registers), and the conditional fix-ups.
+3. The lookup and the unlookup (M7: 40,059 s and 28,624 s of each lookup-addition's 102,004 s, against 33,320 s
+   for the adder): the paper takes the adder's speedup as the whole circuit's (R1 table, T21).
+4. The staged compiler accepts, without a refusal, an authored contract above the capacity left beside the
    maintenance reserve and a frame helper declared at the whole capacity (section 7.1). Such listings pass only in
    the VM's measurement mode.
-3. The `requires` conjuncts of M9 that `check_qec_requires` cannot decide (section 4). About 300 of them read
+5. The `requires` conjuncts of M9 that `check_qec_requires` cannot decide (section 4). About 300 of them read
    `dim`, the qubit dimension of the `.prog` specs, which no input binds.
-4. Bridge rows as shift families (text size).
-5. A decision on B (owner), given section 6; then the gap report: M7, M8, M9.
-6. The LP24 component with its `symmetry` line: `scripts/vm_audits/audit_cainxu_code_blocks.py` now emits it; the
+6. Bridge rows as shift families (text size).
+7. A decision on B (owner), given section 6; then the gap report: M7, M8, M9.
+8. The LP24 component with its `symmetry` line: `scripts/vm_audits/audit_cainxu_code_blocks.py` now emits it; the
    component is regenerated (and re-validated by the VM) when the shared VM build is free. Until then M9's codes
    file is the component's text with that one line added.
