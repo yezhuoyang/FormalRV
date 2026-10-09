@@ -8,9 +8,12 @@ installed in the compiler (`d1b6545a`), and its Lean proof is complete:
 It replaces the provisional point `Counterfactual_q1500k`, whose `.qec` came from the pass before it was
 proved.
 
-**Result.** On the resource VM, with every service limit the paper's and `qubits` 2,000,000, the listing is
-**validated: 4,939,112,097,804,232 ns = 57.17 d, 1,602,223 peak qubits** (see below). On the paper
-machine with `qubits` 1,500,000, the VM refuses only the qubit capacity (1,602,223 > 1,500,000).
+**Result (installed VM `9dabe3ba`, 2026-10-09).** The listing as compiled, on the paper machine with `qubits`
+1,500,000 and every service limit the paper's, is **validated: 4,939,112,097,804,232 ns = 57.17 d, 1,116,399
+peak qubits**. With `qubits` 2,000,000 the figures are the same.
+
+The first verdicts of 2026-10-08 (VM `ff89f6cb`) gave 1,602,223 peak qubits, refused at 1,500,000. That bound
+was the VM closing each guard into a frame; see "Attributed" below.
 
 ## How it differs from the provisional fan7 result
 
@@ -31,13 +34,14 @@ This has not been attributed yet. It is either an over-approximation of the VM o
 change of the staged compiler between the two compiles (`c0eb276e` → `432e1c2d`). Until it is explained,
 1,602,223 is the reported bound.
 
-**Attributed 2026-10-08** ([ledger](../../Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): the installed VM gives fan7 its old figures exactly, so the staged compiler did not move the bound. The rise is the VM closing each two-arm guard (`1:` block, `0: skip`) into a frame. An experimental, uninstalled VM rule that walks such an arm in place validates this same listing at 1,116,399 peak qubits, with runtime and services unchanged.
+**Attributed 2026-10-08, fixed 2026-10-09** ([ledger](../../Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): the installed VM gives fan7 its old figures exactly, so the staged compiler did not move the bound. The rise is the VM closing each two-arm guard (`1:` block, `0: skip`) into a frame. A VM rule that walks such an arm in place, installed as `9dabe3ba` (design: `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, addendum 2026-10-09), validates this same listing at 1,116,399 peak qubits, with runtime and services unchanged. fan7 gives the same 1,116,399 under it.
 
 ## Status of the figures
 
-- **VM.** The resource VM source is sha1 `ff89f6cb…`: the installed VM plus fix A3 (record readiness) and the
-  bounded-case rule, both gated and being installed. It ran in measured-services mode with table arguments
-  abstracted, so every figure is an upper bound over the table ranges.
+- **VM.** Current verdicts: the installed VM `9dabe3ba` (source sha1 `f6c2b2bf…`). The first verdicts came from
+  sha1 `ff89f6cb…`, the VM before fix A3 and the bounded-case rule were installed. Both runs used
+  measured-services mode with table arguments abstracted, so every figure is an upper bound over the table
+  ranges.
 - **Compile.** The staged compiler at `432e1c2d` compiled the listing. Every staged checker passed with 0 not
   proved; C6 trips has 82 overlapping loops not compared either way, and the VM checked them.
 
@@ -49,8 +53,10 @@ change of the staged compiler between the two compiles (`c0eb276e` → `432e1c2d
 | `Gidney2025.sysprog/` | the listing as compiled, for 1,500,000 qubits | `c10687d496b3e70544744f5c63d166c9` |
 | `paper_q1500k.machine` | the compiler's machine: `Paper/paper.machine` with `qubits` 1,500,000 | |
 | `paper_q2M.machine` | the same with `qubits` 2,000,000 | |
-| `vm_fan8_q1500k.json` | VM on the listing as compiled: `CAPACITY_NOT_ADMITTED`, peak qubits 1,602,223 > 1,500,000 | |
-| `vm_fan8_q2M.json` | VM on the listing with its machine line's `qubits` set to 2,000,000: `RESOURCE_VALIDATED` | edited text `05876f968ec51bcc1e3c5bc4ad0b515c` |
+| `vm_fan8_q1500k_9dabe3ba.json` | installed VM on the listing as compiled: `RESOURCE_VALIDATED`, 57.17 d, 1,116,399 peak qubits | |
+| `vm_fan8_q2M_9dabe3ba.json` | installed VM with `qubits` set to 2,000,000: the same figures | edited text `05876f968ec51bcc1e3c5bc4ad0b515c` |
+| `vm_fan8_q1500k.json` | first verdict (VM `ff89f6cb`) on the listing as compiled: `CAPACITY_NOT_ADMITTED`, peak qubits 1,602,223 > 1,500,000 | |
+| `vm_fan8_q2M.json` | first verdict (VM `ff89f6cb`) with `qubits` 2,000,000: `RESOURCE_VALIDATED`, 1,602,223 peak qubits | edited text `05876f968ec51bcc1e3c5bc4ad0b515c` |
 
 The other inputs are those of [`../Counterfactual_q3M_cdb/`](../Counterfactual_q3M_cdb/README.md):
 - `yoked.qec/`, `gidney2025.sym.layout`, `spec.args`;

@@ -67,7 +67,7 @@ three papers and the GE2021 `.qec` (the script's default `--compiler` path is a 
 always pass the current one). Root `lake build` 10099 jobs green before the Gidney switch was committed.
 
 **Open, in order:**
-1. **Confirm the Gidney2025 targeted build.** `lake build FormalRV.Targets.Gidney2025` plus every module
+1. **Confirm the Gidney2025 targeted build.** *Done 2026-10-09 (formalrv-cd): `FormalRV.Targets.Gidney2025` plus `Semantic.Compilation.SpecText`, 5,410 jobs green; see the Gidney2025 faithfulness ledger, 2026-10-09.* `lake build FormalRV.Targets.Gidney2025` plus every module
    under `FormalRV/Audit/Gidney2025/Semantic/Compilation/` (audit Compilation modules are not in the root
    build). The run was stopped after about 4 hours with no error; the 31 changed modules compiled green
    in a private mirror.

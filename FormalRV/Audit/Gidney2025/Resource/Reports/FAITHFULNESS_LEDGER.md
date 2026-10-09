@@ -351,8 +351,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   - 1,116,399 is still above the paper machine's 1,000,000. The maintained baseline alone is 1,070,545
     (A-hot, 511 hot patches).
 - **Status.** The rule is a VM change, so it belongs to the VM owner's gate (corpus × configurations,
-  suite, paper listings). Until it is installed, **1,602,223 remains the reported bound**. The
-  experimental figure is the evidence that the rise is over-approximation.
+  suite, paper listings). It was installed on 2026-10-09 (below); the reported bound is now 1,116,399.
 
 **The S-CCX switch (`1c8b66b3`) downstream.**
 - **The cold `.qec`** has been regenerated from the S-CCX `.qppm` with the 2M-qubit point's recipe:
@@ -381,3 +380,34 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
     data qubits.
   - The choice is between deleting it and making the root stages the cold point's.
   - **Owner decision 2026-10-09: deleted.** The audited listing is the 2M-qubit point's.
+
+### Findings added 2026-10-09 (formalrv-cd)
+
+- **The skip-arm VM rule is installed (`9dabe3ba`, owner decision 2026-10-09).** On fan8 and fan7 alike:
+  57.17 d, **1,116,399 peak qubits**, every service unchanged.
+  - The listing as compiled for 1,500,000 qubits is now validated on that machine. The first verdict
+    refused it on qubits at 1,602,223.
+  - Gate and design: `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, addendum 2026-10-09.
+  - Verdicts: `../Inputs/Counterfactual_q2M/vm_fan8_{q1500k,q2M}_9dabe3ba.json`.
+- **The S-CCX switch is confirmed in Lean.** `lake build FormalRV.Targets.Gidney2025` plus
+  `Semantic.Compilation.SpecText` ran green: 5,410 jobs, 402 rebuilt, 7,996 verifier acceptances, no
+  rejection but the gate's own self-test fixture.
+  - The 2026-10-08 cache could not be trusted. `QParamPPM.Ast` had been built from an uncommitted
+    variant that was reverted at 22:23, so every proof downstream of it had to be rebuilt.
+- **The S-CCX cold listing is compiled.** Staged compiler at HEAD, the 2M point's recipe, 71 min:
+  md5 `b2cbb2bc`, 335,092 lines.
+  - With the numbers normalised and the lines sorted, it equals fan8's listing.
+  - Checkers: C5 all proved; C6 0 not proved; the same 82 overlapping loops are left to the VM.
+  - VM verdicts are pending; a new point folder follows them.
+- **The two schedule fixes are under way, on branches.** Both are owner decisions of 2026-10-09.
+  - `sysc-dyadic-pow`: `dyadic-clocks` telescopes a power of two in a level loop.
+    - `powerProduct(k)`'s level loop totals `c·(2^k − 2) + (k − 1)·d`; `powerProductRelease(k)`'s
+      totals `c'·(2^k − 1)`. Both fit on a test program; C6 and the VM are still to accept them on
+      the full listing.
+    - For `powerProduct`, the veto on pipelined counts is narrowed to counts that read the loop
+      index outside an exponent.
+  - `g25-phaseup-parity`: each phaseup becomes one record-parity grid (`maskedPhaseParityG`, after
+    GE2021's `maskedPhaseParity`) instead of one masked pass per output bit, at all four sites.
+    - `N_T` is unchanged and `N_L` drops 16% (2.39·10¹¹ → 2.00·10¹¹).
+    - The `.qppm` and the cold `.qec` regenerate. The combined staged compile is running.
+    - The Lean repair, about 30 modules, has started on the branch.
