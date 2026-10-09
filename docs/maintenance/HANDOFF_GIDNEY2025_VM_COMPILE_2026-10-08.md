@@ -30,9 +30,12 @@ whatever a clone needs from them has been copied into `docs/`.
    change between `c0eb276e` and `432e1c2d`.
 2. **Toffoli count.** The VM counts 806,994,122 CCZ requests; the paper states 6.5 billion (l.1191). Not
    attributed.
-3. **S-CCX switch.** formalrv-53 is switching `Gidney2025.qppm` to S-CCX: the bodies of gidneyInterior,
-   gidneyLast and powerProduct, with spec lines 7 T → 1 CCZ. At the time of writing it is in the working
-   tree, not committed. After it lands:
+3. **S-CCX switch.** formalrv-53 switched `Gidney2025.qppm` to S-CCX, committed as `1c8b66b3`: the bodies of
+   gidneyInterior, gidneyLast and powerProduct, with spec lines 7 T → 1 CCZ, names unchanged.
+   - Its targeted Lean build of the 32 Gidney2025 Semantic/Compilation modules plus
+     `FormalRV.Targets.Gidney2025` was stopped after about 4 h with no error. Rerun it:
+     `lake build FormalRV.Targets.Gidney2025`.
+   - Next:
    - regenerate the `.qec` (recipe in the `Counterfactual_q2M` README; `prepare_qec` takes about 10 min);
    - recompile the `.sysprog` (now about 1.5 h, see §3);
    - rerun the VM (about 13 min);
