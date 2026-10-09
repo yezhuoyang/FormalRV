@@ -117,5 +117,12 @@
   "rule": "paused (owner: consolidate 2026-10-08); whoever resumes takes this claim over from the handoff; the parked Logical Qubit Assignment passes are on branch qec-surgery-orbit (origin), not on this branch",
   "paths": "compiler/lib/qppm_to_qec/{surgery_generator,surgery_windows,surgery_windows_pass}.ml, compiler/lib/qec_admission/{qec_surgery_certificate,surgery_algebra}.ml, compiler/test/{surgery_*,split_residues,qppm_oracle}.ml, compiler/lib/qppm_passes/split_residues.ml, FormalRV/Audit/CainXu2026/Resource/{Reports/plan_2026_10_06_parallel_surgery,System/Milestones,System/Placement}/**",
   "since": "2026-10-06"
+ },
+ {
+  "session": "formalrv-92 (GE2021 audit)",
+  "lane": "GE2021 .sysprog stage: replaced by the paper folder (title machine, derive-contracts) once the VM can walk it",
+  "rule": "handed off 2026-10-08 (docs/maintenance/HANDOFF_GE2021_GAP_STUDY_2026-10-08.md): do not regenerate or edit GE2021.sysprog; it is replaced by the paper folder after a strict VM verdict on the S-ACCX title-machine listing (md5 a65ecc9b)",
+  "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
+  "since": "2026-10-08"
  }
 ]
