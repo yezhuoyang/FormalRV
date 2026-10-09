@@ -5,7 +5,7 @@ window through one plain `|CCZ>`). It replaces [`../Counterfactual_q2M/`](../Cou
 (fan8), which was compiled from the `.qppm` before the switch.
 
 **Result (installed VM `9dabe3ba`, 2026-10-09).** On the paper machine with `qubits` 1,500,000 and every other
-service limit the paper's, the listing as compiled is **validated: 4,939,112,097,804,232 ns = 57.17 d,
+service limit the paper's, the listing as compiled is **validated: 3,424,616,790,293,988 ns = 39.64 d,
 1,116,399 peak qubits**.
 
 | Service | VM reservation | Machine limit |
@@ -20,6 +20,16 @@ service limit the paper's, the listing as compiled is **validated: 4,939,112,097
 On the paper's own 1,000,000 qubits the layout cannot fit: its maintained baseline is 1,070,545 qubits
 ([Resource README](../../README.md#why-the-paper-machine-refuses-our-layout)).
 
+## History of this point
+
+- **First listing (2026-10-09, `7b0ca742`): 57.17 d.** The staged compiler built from `b4835e7f` clocked each
+  power-product level loop at its longest trip. Listing md5 `b2cbb2bcab2ec1d3db1203417d0fdc56`.
+- **Current listing (2026-10-09): 39.64 d.** The same cold `.qec`, recompiled after `dyadic-clocks` learned to
+  telescope a level loop whose trip time is a power of two in the index (`b95781ca`). Peak qubits and every
+  service reservation are unchanged. The saving, 17.53 d, is most of the 20.31 d of idle uniform level steps
+  that item 1 of the [runtime attribution](../../Reports/RUNTIME_ATTRIBUTION.md) located; a telescoped step is
+  slightly longer than the exact level sum.
+
 ## How it relates to fan8
 
 The S-CCX switch moved the one-`|CCZ>`-per-Toffoli choice from the `.qec` pass `fuse-toffoli` into the verified
@@ -27,9 +37,8 @@ The S-CCX switch moved the one-`|CCZ>`-per-Toffoli choice from the `.qec` pass `
 
 - **`.qec`.** Normalise every number and sort the lines, and the `.qec` equals fan8's (`b9fe374c`) up to the
   order of the conjuncts in 16 `requires` lines.
-- **Listing.** The same normalisation makes the listing equal fan8's (`c10687d4`); 352 lines differ textually,
-  in ancilla numbering.
-- **VM.** Every figure is identical to fan8's under the installed VM.
+- **First listing.** The same normalisation made the first listing equal fan8's (`c10687d4`); 352 lines
+  differed textually, in ancilla numbering. Under the installed VM every figure was identical to fan8's.
 
 The Lean side of the switch is confirmed: `lake build FormalRV.Targets.Gidney2025` plus
 `Semantic.Compilation.SpecText` is green (5,410 jobs, 2026-10-09).
@@ -38,9 +47,10 @@ The Lean side of the switch is confirmed: `lake build FormalRV.Targets.Gidney202
 
 - **VM.** Installed VM `9dabe3ba` (source sha1 `f6c2b2bf…`), in measured-services mode with table arguments
   abstracted, so every figure is an upper bound over the table ranges.
-- **Compile.** The staged compiler built from `b4835e7f` (compiler sources as of `3c6b7019`). Every staged
-  checker passed with 0 not proved: C5 has 35,062 separations proved; C6 has 863,967 trip pairs proved in
-  order, 37 loops not compared and 82 overlapping loops left to the VM, which checked them.
+- **Compile.** The staged compiler built from `a1fea066`: `compiler/lib/qec_to_sys/sysc_schedule.ml` as installed
+  in `b95781ca`, every other compiler source as of `4e24243d`. Every staged checker passed with 0 not proved:
+  C2 0 unverified; C5 has 35,062 separations proved; C6 has 855,958 trip pairs proved in order, 36 loops not
+  compared and 82 overlapping loops left to the VM, which checked them.
 - **Not covered.** The staged `.qec` → `.sysprog` scheduler has no end-to-end Lean theorem. The OCaml VM does
   not independently require a completed route before each inter-patch gate. Factories are contracts.
 
@@ -49,7 +59,7 @@ The Lean side of the switch is confirmed: `lake build FormalRV.Targets.Gidney202
 | File | What it is | md5 of the joined text |
 |---|---|---|
 | `Gidney2025.qec/` | the cold `.qec` from the S-CCX `.qppm` | `518addb46936ffd776d5d9e870059a39` |
-| `Gidney2025.sysprog/` | the listing as compiled, for 1,500,000 qubits | `b2cbb2bcab2ec1d3db1203417d0fdc56` |
+| `Gidney2025.sysprog/` | the listing as compiled, for 1,500,000 qubits | `b20aaa3597e969ca1d609e5066988f50` |
 | `paper_q1500k.machine` | the compiler's machine: `Paper/paper.machine` with `qubits` 1,500,000 | |
 | `vm_sccx_q1500k_9dabe3ba.json` | the installed VM's verdict on the listing as compiled: `RESOURCE_VALIDATED` | |
 
@@ -74,7 +84,7 @@ From the repository root, with `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Coun
          --opt synth-rotations --opt fuse-toffoli --opt fuse-ccz --opt fuse-hcxh --opt fuse-cx-pair \
          --opt fuse-cx --opt fuse-cz --opt dead-port-read --opt stream-z --opt fuse-fanout --requires -o cold.qec
 
-2. **The listing** (71 min). Use the staged compiler as its 4 GiB-stack copy
+2. **The listing** (37 min). Use the staged compiler as its 4 GiB-stack copy
    (`scripts/regenerate_paper_listings.py`, `big_stack_copy`), and run it with the working directory inside
    the repository, which is where it finds `nexpr_canon`.
 
@@ -84,7 +94,7 @@ From the repository root, with `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Coun
        layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,\
        reserve-maintenance,local-rounds
 
-3. **The VM verdict** (about 9 min, about 5 GB):
+3. **The VM verdict** (about 6 min, about 5 GB):
 
        FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 \
          resource_vm.exe g25.sysprog --json --validate-resources --inputs $C/execution.cold.inputs

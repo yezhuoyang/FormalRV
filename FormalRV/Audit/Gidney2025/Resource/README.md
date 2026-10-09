@@ -2,7 +2,7 @@
 
 [Paper audit](../README.md) · [Semantic proof](../Semantic/README.md) · [Machine derivation](Inputs/Paper/README.md)
 
-**Latest whole-program result: 2026-10-09, the proved fan-out pass on the installed VM.** The VM accepts the cold-storage schedule, compiled through the verified chain, on the paper machine with its qubit capacity raised to 1,500,000. Its resource upper bounds are **57.17 days and 1,116,399 peak qubits**. No other machine service limit is raised. The first verdict on this listing (2026-10-08) reported 1,602,223 peak qubits: the VM over-reserved guarded blocks, fixed in `9dabe3ba` (see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)).
+**Latest whole-program result: 2026-10-09, the proved fan-out pass and telescoped power-product levels on the installed VM.** The VM accepts the cold-storage schedule, compiled through the verified chain, on the paper machine with its qubit capacity raised to 1,500,000. Its resource upper bounds are **39.64 days and 1,116,399 peak qubits**. The same program compiled before the scheduler fix (`b95781ca`) validated at 57.17 days with the same peak and services ([point](Inputs/Counterfactual_q1500k_sccx/README.md#history-of-this-point)). No other machine service limit is raised. The first verdict on this listing (2026-10-08) reported 1,602,223 peak qubits: the VM over-reserved guarded blocks, fixed in `9dabe3ba` (see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)).
 
 ## Read the result with its machine
 

@@ -1,5 +1,5 @@
-gadget gidneyForwardProp__Hot2[data: 536207, ancilla: 1399818*nSeg + rv_anc, c: 12270*nSeg + rv_ic + rv_qrec + 2250*(nSeg - 1) + 2250, syndrome: 187200*nSeg + rv_is + rv_qsyn + 2308800*(nSeg - 1) + 15600*(1 - (1 - (rv_database - (rv_database - 1373 + 1374) + (rv_database - (rv_database - 1374 + 1373))))) + 15600*(1 - (1 - (rv_database + 3*(nSeg - 1) - (rv_database - 1372 + 1373) + (rv_database + 3*(nSeg - 1) - (rv_database - 1373 + 1372))))) + 2667600](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1155770*nSeg ns:
-  for 0 <= qecSpecial34 < nSeg every 1155770 ns:
+gadget gidneyForwardProp__Hot2[data: 536207, ancilla: 1399818*nSeg + rv_anc, c: 12270*nSeg + rv_ic + rv_qrec + 2250*(nSeg - 1) + 2250, syndrome: 187200*nSeg + rv_is + rv_qsyn + 2308800*(nSeg - 1) + 15600*(1 - (1 - (rv_database - (rv_database - 1373 + 1374) + (rv_database - (rv_database - 1374 + 1373))))) + 15600*(1 - (1 - (rv_database + 3*(nSeg - 1) - (rv_database - 1372 + 1373) + (rv_database + 3*(nSeg - 1) - (rv_database - 1373 + 1372))))) + 2667600](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1170770*nSeg ns:
+  for 0 <= qecSpecial34 < nSeg every 1170770 ns:
     case 1 - (1 - qecSpecial34):
       1:
         @0 ns  call gidneyInterior__Hot2(qecSpecial34, rv_database, 1156695*qecSpecial34, 18*qecSpecial34, 1154400*qecSpecial34 + rv_qsyn, 2250*qecSpecial34 + rv_qrec, 1399818*qecSpecial34 + rv_anc, 187200*qecSpecial34 + rv_is, 12270*qecSpecial34 + rv_ic)

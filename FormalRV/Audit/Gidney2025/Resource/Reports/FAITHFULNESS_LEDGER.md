@@ -32,7 +32,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | The paper machine refuses: the initial data reservation is 1,119,375 qubits, against 1,000,000 | A: cold storage is not expressible yet (G-cold below) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,791 declared (`top`), all hot | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 57.17 d, VM-validated with the proved fan-out pass on the paper machine with 2 M qubits (VM peak bound 1,602,223; see 2026-10-08 in RUNTIME_ATTRIBUTION) | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 39.64 d, VM-validated with the proved fan-out pass and telescoped power-product levels on the paper machine with 1.5 M qubits (1,116,399 peak; see 2026-10-09). Before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -431,3 +431,21 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
       needs that lane's machine, which has `decoder_window_rounds`.
     - CainXu2026's current `.qec` is refused by both compilers (`unaryQROMSegCoh: a mask=input family
       names no source cell`), so it could not be compared.
+
+**The compiler fix, installed (2026-10-09, `b95781ca`).**
+- Gating, all on the patched compiler (`a1fea066`):
+  - The committed S-CCX cold `.qec` compiles in 37 min (md5 `b20aaa35`). C2 0 unverified; C5 35,062
+    separations proved; C6 855,958 trip pairs proved in order, 0 not proved, the same 82 overlapping
+    loops left to the VM.
+  - The installed VM `9dabe3ba` validates it on the 1.5M-qubit machine: **3,424,616,790,293,988 ns =
+    39.64 d**, 1,116,399 peak qubits, every service reservation unchanged.
+  - `check_staged_corpus.py` 65/65 ok; the unit tests `sysc_lin_fact_atoms`, `guarded_parity`,
+    `order_facts`, `staged_surgery_window`, `prefetch_magic` and `requires_defines` pass.
+- The point `../Inputs/Counterfactual_q1500k_sccx/` now holds this listing and verdict; its first
+  listing (57.17 d) is at `7b0ca742`.
+- GE2021 and CainXu2026 are as above: not VM-checked here.
+- **The parity rewrite is still on its branch.** On `g25-phaseup-parity` the resource ledger is
+  repaired and green (Loop3, Tail, OnePrime, the summary and the witnesses: one prime now prices
+  133,578 Cliffords, was 183,963; Toffoli, T and measurement counts unchanged). The shared grid lemmas
+  are in `ParityGridPair` (`mppCom_lower`, `mpp_super`, `mppKappa_agree`, …). The semantic consumers
+  are being restated over them.
