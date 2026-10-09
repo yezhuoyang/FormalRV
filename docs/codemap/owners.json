@@ -124,5 +124,12 @@
   "rule": "handed off 2026-10-08 (docs/maintenance/HANDOFF_GE2021_GAP_STUDY_2026-10-08.md): do not regenerate or edit GE2021.sysprog; it is replaced by the paper folder after a strict VM verdict on the S-ACCX title-machine listing (md5 a65ecc9b)",
   "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
   "since": "2026-10-08"
+ },
+ {
+  "session": "formalrv-17 (CainXu2026 audit; by agreement with formalrv-e1, 2026-10-09)",
+  "lane": "surgery-window section of the staged compiler: open_window, extract_window, check_window_product and their window-only helpers (ws_rows, slot_rows, the per-compile resets); memory and time of large orbit-completed windows",
+  "rule": "in flight: do not edit the window section; formalrv-e1 keeps the rest of sysc_expand.ml",
+  "paths": "compiler/lib/qec_to_sys/sysc_expand.ml (surgery-window section only)",
+  "since": "2026-10-09"
  }
 ]
