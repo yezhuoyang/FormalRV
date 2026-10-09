@@ -65,16 +65,23 @@
  {
   "session": "formalrv-53",
   "lane": ".prog -> .qppm compiler formalization",
-  "rule": "paused 2026-10-08 (owner: stop and commit): the CCZ window pass is installed for all three papers; open items are in docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md, section \"Status 2026-10-08\". Ask the owner before taking the lane over.",
+  "rule": "in flight: S-CCX window rule installed and committed 2026-10-06 (CainXu2026 on S-CCX); next S-ACCX (|AutoCCZ>, when !m) for GE2021: do not move, rename or delete",
   "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/{main,prog_passes}.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/QParamPPM/CczTeleport/{Unitary,Junk,HConj,HQuarter,Block2,CcxCapsule,CcxIdeal,CcxFacts,Fresh}.lean, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
-  "since": "2026-10-08"
+  "since": "2026-10-05"
  },
  {
   "session": "formalrv-53",
   "lane": ".prog -> .qppm compiler formalization",
-  "rule": "local scratch only (not in git), contents installed or recorded in docs: delete when no session needs it",
+  "rule": "S-ACCX stage 2 (QParamPPMAST.prepAutoCcz + condNot arms, S-ACCX capsule modules) installed and committed 2026-10-08; stage 3 in flight (scoper guard-binding fix in ScopedCalls, leaf rule rotsSound_accx, TofForm): tell me before editing these files",
+  "paths": "FormalRV/Compile/Admission/SelfCallMultiplicity.lean, FormalRV/Compile/Artifact/ArtifactSurface.lean, FormalRV/Compile/Execution/SourceExecution.lean, FormalRV/Compile/Lowering/Walk/LocalLoweringData.lean, FormalRV/Compile/Lowering/Walk/LocalLoweringSound.lean, FormalRV/Compile/Lowering/Walk/SourceCounterExpansion.lean, FormalRV/Compile/Lowering/Walk/SourceEffects.lean, FormalRV/Compile/Lowering/Walk/SourceExpansionTransport.lean, FormalRV/Compile/Lowering/Walk/SparseSourceEffects.lean, FormalRV/Compile/NativePlan/NativePlanCoverage.lean, FormalRV/Compile/NativePlan/NativePlanReservations.lean, FormalRV/Compile/Passes/ClonePass.lean, FormalRV/Compile/Passes/Desugar.lean, FormalRV/Compile/Passes/FrontPasses.lean, FormalRV/Compile/Passes/Hygiene.lean, FormalRV/Compile/Passes/Select.lean, FormalRV/Compile/Passes/SelectLayout.lean, FormalRV/Compile/Passes/SelectLayoutGlobal.lean, FormalRV/Compile/Passes/SelectSound.lean, FormalRV/Compile/Passes/StreamZ.lean, FormalRV/Compile/Source/SourceCallBudget.lean, FormalRV/Compile/Source/SourceDerivationProducer.lean, FormalRV/Compile/Source/SourceLoopNormalization.lean, FormalRV/Compile/Validation/ValidationTraversal.lean, FormalRV/Descent/CoherentPPM.lean, FormalRV/QParamPPM/Ast.lean, FormalRV/QParamPPM/CallArgs.lean, FormalRV/QParamPPM/CanonExprs.lean, FormalRV/QParamPPM/ClosedBranchScoping.lean, FormalRV/QParamPPM/Denote.lean, FormalRV/QParamPPM/File.lean, FormalRV/QParamPPM/Instrument.lean, FormalRV/QParamPPM/Render.lean, FormalRV/QParamPPM/Synthesis.lean, FormalRV/QParamSpecPPM/AllocatorTransport/AllocatedNormalization.lean, FormalRV/QParamSpecPPM/RecursiveResources/RecursiveResourceExpressions.lean, FormalRV/QParamSpecPPM/Resources/ReservedCostFold.lean, FormalRV/QParamSpecPPM/Resources/ResourceDerivationSoundness.lean, FormalRV/QParamSpecPPM/Resources/ResourceExpressions.lean, FormalRV/QParamSpecPPM/Resources/ResourceUsage.lean, FormalRV/QParamSpecPPM/Surface/Census.lean, FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean, FormalRV/QParamSpecPPM/Surface/Spec.lean, scripts/cliffordt/ExportCirc.lean, scripts/emitters/EmitNumericCases.lean, scripts/emitters/EmitQppmExamples.lean, scripts/lean_checks/CheckPPMToCircCoverage.lean, scripts/lean_checks/CheckReverseArtifact.lean, scripts/lean_checks/DiffCompiledArtifact.lean, FormalRV/QParamPPM/CczTeleport/{Block,Auto*}.lean",
+  "since": "2026-10-07"
+ },
+ {
+  "session": "formalrv-53",
+  "lane": ".prog -> .qppm compiler formalization",
+  "rule": "scratch in use: keep",
   "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004,ccz-core-20261004,ccz-ocaml-20261004,autoccz-20261006,ccz-paper-20261006}/**",
-  "since": "2026-10-08"
+  "since": "2026-10-06"
  },
  {
   "session": "formalrv-0e",
@@ -89,6 +96,13 @@
   "rule": "new untracked mutation controls and listing replay, two appended stanzas in the shared compiler/test/dune: do not move or rewrite",
   "paths": "compiler/test/sysc_listing_mutants.ml, compiler/test/sysc_listing_replay.ml, compiler/test/dune",
   "since": "2026-10-02"
+ },
+ {
+  "session": "formalrv-53",
+  "lane": ".prog -> .qppm compiler formalization",
+  "rule": "pending install (ground meaning of prepare |CCZ>, CCZ pass stage 3): do not move or rename",
+  "paths": "FormalRV/QParamPPM/{ToCirc,ScopedCalls}.lean",
+  "since": "2026-10-04"
  },
  {
   "session": "formalrv-0e",
@@ -113,9 +127,9 @@
  },
  {
   "session": "formalrv-54 (CainXu2026 audit; was 8e/3e)",
-  "lane": "high-rate (parallel) surgery as .qec syntax, phase 1",
-  "rule": "in flight (owner decisions 2026-10-06; design FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery): additive edits for the `part`/`system` blocks and the `surgery`/`extract surgery`/`split` statements; developed on a git worktree branch, merged only after review; tell me before restructuring these files",
-  "paths": "compiler/lib/syntax/{qec_ast,qec_print,qec_text_input}.ml, compiler/lib/qec_admission/**, compiler/lib/qppm_to_qec/lower_surgery*.ml (new), compiler/bin/prepare_qec.ml (one --opt arm), compiler/test/surgery_*.ml (new)",
+  "lane": "high-rate (parallel) surgery as .qec syntax (phase 1, Y5 orbit basis, statement families) and the surgery-windows pass (variant A); PAUSED 2026-10-08 for handoff: FormalRV/Audit/CainXu2026/Resource/Reports/HANDOFF_2026-10-08.md",
+  "rule": "paused (owner: consolidate 2026-10-08); whoever resumes takes this claim over from the handoff; the parked Logical Qubit Assignment passes are on branch qec-surgery-orbit (origin), not on this branch",
+  "paths": "compiler/lib/qppm_to_qec/{surgery_generator,surgery_windows,surgery_windows_pass}.ml, compiler/lib/qec_admission/{qec_surgery_certificate,surgery_algebra}.ml, compiler/test/{surgery_*,split_residues,qppm_oracle}.ml, compiler/lib/qppm_passes/split_residues.ml, FormalRV/Audit/CainXu2026/Resource/{Reports/plan_2026_10_06_parallel_surgery,System/Milestones,System/Placement}/**",
   "since": "2026-10-06"
  }
 ]
