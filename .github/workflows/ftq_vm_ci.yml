@@ -55,6 +55,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install pytest
+        run: python -m pip install pytest
+
       - name: Unit + fault-table regressions
         run: python -m pytest ftq_vm/backend/tests -q
 
