@@ -37,6 +37,23 @@ jobs:
         working-directory: compiler
         run: opam exec -- dune build
 
+      # qec_sys and qec_sys_staged call the verified normaliser `nexpr_canon`, a Lean executable
+      # (FormalRV/Tools/NExprCanon.lean; it imports no Mathlib module) that they find at
+      # .lake/build/bin/nexpr_canon. Lake still clones the declared dependencies, hence the cache.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: nexpr-canon-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+      - name: Build the verified normaliser (lake build nexpr_canon)
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake build nexpr_canon
+          test -x .lake/build/bin/nexpr_canon
       - name: Run the dune test suite
         working-directory: compiler
         run: opam exec -- dune test
