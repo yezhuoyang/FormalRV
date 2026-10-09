@@ -63,20 +63,6 @@
   "since": "2026-10-02"
  },
  {
-  "session": "formalrv-53",
-  "lane": ".prog -> .qppm compiler formalization",
-  "rule": "paused 2026-10-08 (owner: stop and commit): the CCZ window pass is installed for all three papers; open items are in docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md, section \"Status 2026-10-08\". Ask the owner before taking the lane over.",
-  "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/{main,prog_passes}.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/QParamPPM/CczTeleport/{Unitary,Junk,HConj,HQuarter,Block2,CcxCapsule,CcxIdeal,CcxFacts,Fresh}.lean, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
-  "since": "2026-10-08"
- },
- {
-  "session": "formalrv-53",
-  "lane": ".prog -> .qppm compiler formalization",
-  "rule": "local scratch only (not in git), contents installed or recorded in docs: delete when no session needs it",
-  "paths": "compiler/_scratch/{passes-switch-20261002,p2b-contract-20261004,ccz-core-20261004,ccz-ocaml-20261004,autoccz-20261006,ccz-paper-20261006}/**",
-  "since": "2026-10-08"
- },
- {
   "session": "formalrv-0e",
   "lane": "resource VM: merged install c1c1d401 done; formalrv-71 GE2021 refinements (seam staircase, A1, maintenance routing) to be merged by formalrv-0e",
   "rule": "coordinate before editing: send VM diffs against the tree file to formalrv-0e",
