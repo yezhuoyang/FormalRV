@@ -190,10 +190,14 @@ f3bbfba3 and the resource VM at 9dabe3ba, on copies of the toy machine with a sm
    serial 1.468 ms at every classical bandwidth tried from 200 bits/us up, windows 0.572 ms (2.6 times faster)
    from 12,000 bits/us up. The LP24 component on the CainXu machine is VM-VALIDATED too. M8 is recompiled this way (the attempt under the old
    configuration was stopped).
-3. **The maintenance charge of an LP24 block is 3,822 bits/us and 3,822 qubits/us.** Each measurement is charged
-   `ceil(1000 x 1 bit / 400,000 ns)` = 1 bit/us, and the 3,822 measurements of a round run together. While they run,
-   the round actually produces about 10 bits/us (3,822 bits in 400 us). At this charge, the paper machine (10^6 per
-   us) can hold at most about 221 LP24 blocks beyond the 40 data blocks.
+3. **The maintenance charge of an LP24 block is 3,822 bits/us and 3,822 qubits/us.** Both the scheduler and the
+   VM charge an instruction `ceil(1000 x bits / duration)`, and the round helper measures each of its 3,822 checks
+   with its own instruction: `ceil(1000 x 1 / 400,000)` = 1 bit/us each, all at once (likewise one ancilla request
+   per check over the 100 us reset). The VM measures the round at 3,822 as well: a contract lowered to 10 bits/us is
+   refused (`MAINTENANCE_ROUND ... classical_data_bandwidth 10 is below the measured 3822 of surfaceRound`). While
+   they run, the round's measurements produce about 10 bits/us (3,822 bits in 400 us), which is what one instruction
+   over the whole layer would be charged. At the present charge, the paper machine (10^6 per us) can hold at most
+   about 221 LP24 blocks beyond the 40 data blocks.
 4. **M9's windows exceed that.** A windowed gadget keeps its CCZ blocks live from their preparation to the window:
    2,085 to 6,255 LP24 blocks (the tails in M9's prepare log), 8 to 24 million bits/us. Under `derive-contracts` the
    staged compiler refuses such a listing (toy at 8,000 bits/us: "`toyAdd` holds classical_data_bandwidth 8352 at
@@ -206,8 +210,9 @@ f3bbfba3 and the resource VM at 9dabe3ba, on copies of the toy machine with a sm
 
 ## 8. Open
 
-1. Owner decisions: (a) the maintenance charge of section 7.3 (rates rounded up per operation, in the compiler
-   and the VM); (b) windows sized to the machine, or the machine of section 7.5 as a labelled sensitivity point.
+1. Owner decisions: (a) the maintenance charge of section 7.3 (one instruction per check, each rounded up to 1
+   bit/us, in the compiler and the VM; one instruction per layer would be charged about 400 times less); (b)
+   windows sized to the machine, or the machine of section 7.5 as a labelled sensitivity point.
 2. The staged compiler: an authored contract above the capacity left beside the maintenance reserve, and a frame
    helper declared at the whole capacity (section 7.1), are accepted without a refusal.
 3. The `requires` conjuncts of M9 that `check_qec_requires` cannot decide (section 4). About 300 of them read
