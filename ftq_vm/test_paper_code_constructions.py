@@ -1,12 +1,14 @@
 """Primary-source code data and an independent dense circulant-product oracle."""
 import random
 import unittest
-from scripts.vm_audits.audit_cainxu_code_blocks import (lp_checks, bb_checks, SEED,
+from scripts.vm_audits.audit_cainxu_code_blocks import (PAPER, lp_checks, bb_checks, SEED,
     check_paper_parameters, read_bb_basis_and_check, read_lp_basis)
+from scripts.vm_audits.library_sources import require_library
 
 
 class PaperCodeConstructions(unittest.TestCase):
     def test_primary_paper_parameters_and_existing_bases(self):
+        require_library(PAPER)
         check_paper_parameters()
         hx,hz=lp_checks(SEED,91)
         self.assertEqual((len(hx),len(hz)),(1911,1911))
