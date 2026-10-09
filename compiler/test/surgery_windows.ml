@@ -265,7 +265,8 @@ let fixup_test () =
                            Optional_passes.surgery_windows.cell := false)
       (fun () -> let r, log = Surgery_windows_pass.lower_with_windows ~lower ~syms in
         (Qec_print.render r.Rules1.file, log)) in
-  let windows log = List.find_map (fun l -> Scanf.sscanf_opt l "surgery-windows: %d windows of %d shapes" (fun w _ -> w)) log in
+  let windows log = List.find_map (fun l ->
+      try Some (Scanf.sscanf l "surgery-windows: %d windows of %d shapes" (fun w _ -> w)) with _ -> None) log in
   let plain, plain_log = run false and out, log = run true in
   let contains text sub = let n = String.length sub in
     let rec go i = i + n <= String.length text && (String.sub text i n = sub || go (i + 1)) in go 0 in
