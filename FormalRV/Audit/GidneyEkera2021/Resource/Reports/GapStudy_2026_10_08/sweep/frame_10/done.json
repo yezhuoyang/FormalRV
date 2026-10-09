@@ -1,0 +1,37 @@
+{
+ "name": "frame_10",
+ "point": {
+  "pauli_frame_update_ns": 10
+ },
+ "machine": {
+  "qubits": 19248768,
+  "decoders": 12276,
+  "factories": 28,
+  "classical_data_bandwidth": 17873856,
+  "qubit_routing_bandwidth": 1862784,
+  "ancilla_bandwidth": 35747712,
+  "max_parallel_gates": 8936928,
+  "decoder_bandwidth": 728,
+  "gate1q_ns": 25,
+  "gate2q_ns": 50,
+  "measure_ns": 550,
+  "reset_ns": 250,
+  "route_latency_ns": 100,
+  "decoder_latency_ns": 10000,
+  "magic_state_latency_ns": 135000,
+  "pauli_frame_update_ns": 10,
+  "decoder_window_rounds": 10
+ },
+ "rc": 0,
+ "wall_s": 4521,
+ "runtime_ns": 1111872671159051,
+ "days": 12.86889665693346,
+ "md5": "c13b635681a830f3d3d4577193a76c27",
+ "log_tail": [
+  "[sysc] reserve-maintenance: `Surface` one block max_parallel_gates=704 decoders=1 classical_data_bandwidth=1456 ancilla_bandwidth=2912; 9493 data blocks",
+  "[sysc] reserve-maintenance: reserved (max_parallel_gates=6683072 decoders=9493 classical_data_bandwidth=13821808 ancilla_bandwidth=27643616)",
+  "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits",
+  "C1 root (the program's services with the background maintenance, against the machine; an upper bound unless exact, the VM decides): gates 8316352/8936928 (upper bound: 1633280 of `gePrepareRunways` at the printed contracts, each over its whole window, 6683072 of the background maintenance), factories 8/28 (upper bound: 8 of `gModExpIdealLoaded` at the printed contracts, each over its whole window), decoders 11814/12276 (upper bound: 2321 of `gePrepareRunways` at the printed contracts, each over its whole window, 9493 of the background maintenance), classical_data_bandwidth 18212512/17873856 ABOVE (upper bound: 4390704 of `gePrepareRunways` at the printed contracts, each over its whole window, 13821808 of the background maintenance), qubit_routing_bandwidth 1858950/1862784 (upper bound: 1858950 of `gModExpIdealLoaded` at the printed contracts, each over its whole window), ancilla_bandwidth 34399456/35747712 (upper bound: 6755840 of `gePrepareRunways` at the printed contracts, each over its whole window, 27643616 of the background maintenance)",
+  "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\GidneyEkera2021\\GE2021.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep3\\frame_10\\out.sysprog (staged). VM admission and Lean certification are separate checks."
+ ]
+}

@@ -1,0 +1,9 @@
+                         0 ns  +         1,592,531,359,509 ns  call gePrepareRunways
+         1,592,531,359,509 ns  +         1,592,531,359,509 ns  call gePrepareRunways
+         3,185,062,719,018 ns  +                 8,756,819 ns  call hadamards
+         3,185,071,475,837 ns  +                         0 ns  pauli_frame_update
+         3,185,071,475,877 ns  +     1,157,556,239,293,896 ns  call gModExpIdealLoaded
+     1,160,741,310,769,773 ns  +        15,870,679,748,375 ns  call gIdealIQFT
+     1,176,611,990,518,148 ns  +                   384,447 ns  call gExpAllMeasure
+     1,176,611,990,902,595 ns  +                   295,050 ns  call readout
+program end: 1,176,611,991,197,645 ns = 326.837 h = 13.618 d

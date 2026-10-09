@@ -1,0 +1,39 @@
+                         0 ns  +         1,592,597,050,329 ns  call gePrepareRunways
+         1,592,597,050,329 ns  +         1,592,597,050,329 ns  call gePrepareRunways
+         3,185,194,100,658 ns  +                 8,781,763 ns  call hadamards
+         3,185,202,882,421 ns  +                         0 ns  pauli_frame_update
+         3,185,202,882,821 ns  +     1,934,389,137,468,912 ns  call gModExpIdealLoaded
+     1,937,574,340,351,733 ns  +        15,916,365,935,675 ns  call gIdealIQFT
+     1,953,490,706,287,408 ns  +                   269,383 ns  call gExpAllMeasure
+     1,953,490,706,556,791 ns  +                   214,300 ns  call readout
+program end: 1,953,490,706,771,091 ns = 542.636 h = 22.610 d
+gadget gLaRwAtLoaded: not called at top level; formals bound by name from the inputs (unbound: srcBase, tgtBase, eBase, eWin, m, k, qecParam48, tOff, qecParam49, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+gadget gLaRwAtLoaded (at the inputs): declared span 3,818,176,832 ns, 28 additive terms
+                 1,677,721,600 ns   43.940%  (800 * (W * (2 ^ (qecParam46 + wMul))))
+                   952,694,325 ns   24.952%  (931275 * ((2 ^ (qecParam46 + wMul)) - 1))
+                   396,262,400 ns   10.378%  (386975 * (2 ^ (qecParam46 + wMul)))
+                   267,079,800 ns    6.995%  (252200 * (pieceLen - 3))
+                   185,830,400 ns    4.867%  (181475 * ((2 ^ ((qecParam46 + wMul) - ((qecParam46 + wMul) / 2))) * (2 ^ ((qecParam46 + wMul) / 2))))
+                   112,307,000 ns    2.941%  (105950 * (pieceLen - 2))
+                    77,817,856 ns    2.038%  ((((27000 * W) + 27727) / 728) * (2 ^ (qecParam46 + wMul)))
+                    49,766,400 ns    1.303%  (4050 * ((2 ^ (qecParam46 + wMul)) * rvCatLayers[(W + 1)]))
+                    21,333,000 ns    0.559%  (355550 * (((qecParam46 + wMul) - (((qecParam46 + wMul) / 2) + 1)) * ((2 ^ ((qecParam46 + wMul) - (((qecParam46 + wMul) / 2) + 1))) - 1)))
+                    21,333,000 ns    0.559%  (355550 * ((((qecParam46 + wMul) / 2) - 1) * ((2 ^ (((qecParam46 + wMul) / 2) - 1)) - 1)))
+                    19,395,250 ns    0.508%  (277075 * (((qecParam46 + wMul) - ((qecParam46 + wMul) / 2)) * ((2 ^ ((qecParam46 + wMul) - (((qecParam46 + wMul) / 2) + 1))) - 2)))
+                    19,395,250 ns    0.508%  (277075 * (((2 ^ (((qecParam46 + wMul) / 2) - 1)) - 2) * ((qecParam46 + wMul) / 2)))
+                     7,180,876 ns    0.188%  (3508 * ((W - 1) * (W - ((W - 86) + 85))))
+                     4,302,025 ns    0.113%  4302025
+                     1,490,700 ns    0.039%  (372675 * ((qecParam46 + wMul) - (((qecParam46 + wMul) / 2) + 1)))
+                     1,490,700 ns    0.039%  (372675 * (((qecParam46 + wMul) / 2) - 1))
+                     1,388,125 ns    0.036%  (277625 * ((qecParam46 + wMul) - ((qecParam46 + wMul) / 2)))
+                     1,388,125 ns    0.036%  (277625 * ((qecParam46 + wMul) / 2))
+                             0 ns    0.000%  (14 * ((W * (W - ((W - 2783) + 2782))) * (2 ^ (qecParam46 + wMul))))
+                             0 ns    0.000%  (27 * ((W * (W - ((W - 2026024) + 2026023))) * (2 ^ (qecParam46 + wMul))))
+                             0 ns    0.000%  (27 * (((W - 1) * (W - ((W - 2784) + 2783))) * (2 ^ (qecParam46 + wMul))))
+                             0 ns    0.000%  (27 * (((W - 1) * (W - ((W - 6653) + 6652))) * (2 ^ (qecParam46 + wMul))))
+                             0 ns    0.000%  (1062 * ((qecParam46 - 1) * (qecParam46 - ((qecParam46 - 310) + 309))))
+                             0 ns    0.000%  (1760 * ((wMul - 1) * (wMul - ((wMul - 207) + 206))))
+                             0 ns    0.000%  (2088 * ((wMul - 1) * (wMul - ((wMul - 348) + 347))))
+                             0 ns    0.000%  ((((((gSep + qecParam47) - 1) / gSep) - 1) * ((((gSep + qecParam47) - 1) / gSep) - (((((gSep + qecParam47) - 1) / gSep) - 6) + 5))) * ((((105950 * (pieceLen - 2)) + (252200 * (pieceLen - 3))) + 189...
+                             0 ns    0.000%  (27 * ((((tablemax(rvPow2, ((rvCatLayers[(W + 1)] - 1) + 1)) - 1) * (tablemax(rvPow2, ((rvCatLayers[(W + 1)] - 1) + 1)) - ((tablemax(rvPow2, ((rvCatLayers[(W + 1)] - 1) + 1)) - 93140) + 93139))) * ...
+                             0 ns    0.000%  (250 * ((((27 * W) + 26) / 8936928) * (2 ^ (qecParam46 + wMul))))

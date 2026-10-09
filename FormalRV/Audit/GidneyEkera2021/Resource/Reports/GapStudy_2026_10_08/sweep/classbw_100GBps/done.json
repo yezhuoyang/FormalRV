@@ -1,0 +1,35 @@
+{
+ "name": "classbw_100GBps",
+ "point": {
+  "classical_data_bandwidth": 800000
+ },
+ "machine": {
+  "qubits": 19248768,
+  "decoders": 12276,
+  "factories": 28,
+  "classical_data_bandwidth": 800000,
+  "qubit_routing_bandwidth": 1862784,
+  "ancilla_bandwidth": 35747712,
+  "max_parallel_gates": 8936928,
+  "decoder_bandwidth": 728,
+  "gate1q_ns": 25,
+  "gate2q_ns": 50,
+  "measure_ns": 550,
+  "reset_ns": 250,
+  "route_latency_ns": 100,
+  "decoder_latency_ns": 10000,
+  "magic_state_latency_ns": 135000,
+  "pauli_frame_update_ns": 40,
+  "decoder_window_rounds": 10
+ },
+ "rc": 1,
+ "wall_s": 329,
+ "runtime_ns": null,
+ "days": null,
+ "md5": null,
+ "log_tail": [
+  "[sysc] C2 families: 26 instances of emitted family merges",
+  "[sysc] presence-split: 0 loops cut, 0 cuts not taken (the second proof or the work census disagreed)",
+  "staged compilation refused: `reserve-maintenance`: the background maintenance of the data blocks needs 13821808 of classical_data_bandwidth, above the machine's 800000"
+ ]
+}

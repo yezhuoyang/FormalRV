@@ -1,0 +1,41 @@
+{
+ "name": "route_1000",
+ "point": {
+  "route_latency_ns": 1000
+ },
+ "machine": {
+  "qubits": 22325184,
+  "factories": 28,
+  "max_parallel_gates": 10365264,
+  "decoders": 14238,
+  "decoder_bandwidth": 728,
+  "classical_data_bandwidth": 20730528,
+  "qubit_routing_bandwidth": 2834944,
+  "ancilla_bandwidth": 41461056,
+  "gate1q_ns": 25,
+  "gate2q_ns": 50,
+  "measure_ns": 550,
+  "reset_ns": 250,
+  "route_latency_ns": 1000,
+  "decoder_latency_ns": 10000,
+  "magic_state_latency_ns": 135000,
+  "pauli_frame_update_ns": 40
+ },
+ "compile_rc": 0,
+ "compile_s": 968,
+ "log_tail": [
+  "C4 group bounds: every group element is provably in bounds",
+  "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+  "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
+ ],
+ "runtime_ns": 2139255728904254,
+ "days": 24.759904269725162,
+ "calls_ns": {
+  "gePrepareRunways": 5534560031788,
+  "hadamards": 2801091,
+  "gModExpIdealLoaded": 2107090530150336,
+  "gIdealIQFT": 26630635172750,
+  "gExpAllMeasure": 411599,
+  "readout": 336650
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "route_10": {
+  "route_latency_ns": 10
+ },
+ "route_30": {
+  "route_latency_ns": 30
+ },
+ "route_300": {
+  "route_latency_ns": 300
+ },
+ "route_1000": {
+  "route_latency_ns": 1000
+ },
+ "declat_1000": {
+  "decoder_latency_ns": 1000
+ },
+ "declat_100000": {
+  "decoder_latency_ns": 100000
+ },
+ "decbw_x10": {
+  "decoder_bandwidth": "x10"
+ },
+ "magic_13500": {
+  "magic_state_latency_ns": 13500
+ },
+ "magic_67500": {
+  "magic_state_latency_ns": 67500
+ },
+ "magic_270000": {
+  "magic_state_latency_ns": 270000
+ },
+ "factories_14": {
+  "factories": 14
+ },
+ "routebw_x0.5": {
+  "qubit_routing_bandwidth": "x0.5"
+ },
+ "routebw_x2": {
+  "qubit_routing_bandwidth": "x2"
+ },
+ "routebw_x10": {
+  "qubit_routing_bandwidth": "x10"
+ },
+ "gates_x0.5": {
+  "gate_scale": 0.5
+ },
+ "gates_x2": {
+  "gate_scale": 2
+ },
+ "classbw_x0.1": {
+  "classical_data_bandwidth": "x0.1"
+ },
+ "ancbw_x0.5": {
+  "ancilla_bandwidth": "x0.5"
+ },
+ "paper_literal": {
+  "measure_ns": 375,
+  "classical_data_bandwidth": "x1.5",
+  "decoder_bandwidth": 7280
+ },
+ "joint_x2": {
+  "gate_scale": 2,
+  "route_latency_ns": 200,
+  "decoder_latency_ns": 20000,
+  "magic_state_latency_ns": 270000,
+  "pauli_frame_update_ns": 80,
+  "decoder_bandwidth": 364
+ },
+ "optimistic": {
+  "qubit_routing_bandwidth": "x10",
+  "magic_state_latency_ns": 13500,
+  "decoder_latency_ns": 1000,
+  "decoder_bandwidth": 7280,
+  "pauli_frame_update_ns": 10
+ },
+ "pessimistic": {
+  "route_latency_ns": 1000,
+  "decoder_latency_ns": 100000,
+  "magic_state_latency_ns": 270000,
+  "decoder_bandwidth": 364
+ },
+ "frame_10": {
+  "pauli_frame_update_ns": 10
+ },
+ "frame_400": {
+  "pauli_frame_update_ns": 400
+ },
+ "route_1": {
+  "route_latency_ns": 1
+ },
+ "route10_bw_x10": {
+  "route_latency_ns": 10,
+  "qubit_routing_bandwidth": "x10"
+ },
+ "decbw_2000": {
+  "decoder_bandwidth": 2000
+ },
+ "decbw_x0.5": {
+  "decoder_bandwidth": 364
+ },
+ "decoders_2000": {
+  "decoders": 2000
+ },
+ "factories_1": {
+  "factories": 1
+ },
+ "board_half": {
+  "max_parallel_gates": "x0.5",
+  "classical_data_bandwidth": "x0.5",
+  "ancilla_bandwidth": "x0.5"
+ },
+ "decoders_x0.1": {
+  "decoders": "x0.1"
+ },
+ "pargates_x0.1": {
+  "max_parallel_gates": "x0.1"
+ },
+ "routebw_x0.1": {
+  "qubit_routing_bandwidth": "x0.1"
+ },
+ "ancbw_x0.1": {
+  "ancilla_bandwidth": "x0.1"
+ },
+ "decoders_x0.02": {
+  "decoders": "x0.02"
+ },
+ "classbw_x0.02": {
+  "classical_data_bandwidth": "x0.02"
+ },
+ "pargates_x0.02": {
+  "max_parallel_gates": "x0.02"
+ },
+ "ancbw_x0.02": {
+  "ancilla_bandwidth": "x0.02"
+ },
+ "all_caps_x0.1": {
+  "decoders": "x0.1",
+  "classical_data_bandwidth": "x0.1",
+  "max_parallel_gates": "x0.1",
+  "ancilla_bandwidth": "x0.1",
+  "qubit_routing_bandwidth": "x0.1"
+ },
+ "classbw_1GBps": {
+  "classical_data_bandwidth": 8000
+ },
+ "classbw_10GBps": {
+  "classical_data_bandwidth": 80000
+ },
+ "classbw_100GBps": {
+  "classical_data_bandwidth": 800000
+ },
+ "pargates_x0.001": {
+  "max_parallel_gates": "x0.001"
+ },
+ "pargates_125000": {
+  "max_parallel_gates": 125000
+ },
+ "pargates_500000": {
+  "max_parallel_gates": 500000
+ },
+ "routebw_x0.25": {
+  "qubit_routing_bandwidth": "x0.25"
+ },
+ "base": {}
+}

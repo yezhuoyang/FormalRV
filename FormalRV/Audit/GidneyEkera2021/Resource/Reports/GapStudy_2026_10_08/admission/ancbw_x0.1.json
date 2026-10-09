@@ -1,0 +1,354 @@
+{
+ "machine_file": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\report2\\admission3\\machines\\ancbw_x0.1.machine",
+ "listing": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\g3\\out.sysprog",
+ "inputs": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\GidneyEkera2021\\Resource\\Inputs\\RuntimeGap\\execution.inputs",
+ "notes": [],
+ "idle": {
+  "blocks": 9493,
+  "data_qubits": 6920397,
+  "contract_source": "listing compiled for a machine with the same primitive times (differs in ancilla_bandwidth)",
+  "round_helper": "surfaceRound",
+  "per_block": {
+   "block_qubits": 729,
+   "measure_qubits": 728,
+   "round_ns": 1075,
+   "gates": 704,
+   "decoders": 1,
+   "classical_contract_bits_per_us": 1456,
+   "ancilla_contract_qubits_per_us": 2912,
+   "stream_bits_per_us": 677.2093023255813,
+   "gate_ns_per_round": 149500,
+   "round_opcodes": {
+    "request_ancilla": 728,
+    "H": 364,
+    "CNOT": 2808,
+    "measure": 728,
+    "release_ancilla": 728
+   }
+  },
+  "stream_bits_per_us": 6428747.9069767445,
+  "rows": [
+   {
+    "service": "parallel gates",
+    "kind": "contract",
+    "demand": 6683072,
+    "capacity": 8936928,
+    "unit": "gates in flight",
+    "ratio": 1.337248498893922,
+    "verdict": "OK",
+    "charged_by_model": true,
+    "rule": "blocks x maintenance.gates (the round's peak, held for the whole run)"
+   },
+   {
+    "service": "parallel gates",
+    "kind": "necessary at the listing's round cadence",
+    "demand": 1320189.3023255814,
+    "capacity": 8936928,
+    "unit": "gates in flight",
+    "ratio": 6.769429190387425,
+    "verdict": "OK",
+    "charged_by_model": true,
+    "rule": "blocks x (round gate-time 2808 CNOT + 364 H) / round: the time average"
+   },
+   {
+    "service": "decoders (count)",
+    "kind": "contract",
+    "demand": 9493,
+    "capacity": 12276,
+    "unit": "decoders",
+    "ratio": 1.2931633835457705,
+    "verdict": "OK",
+    "charged_by_model": true,
+    "rule": "blocks x maintenance.decoders (one decoder per block, whatever its bandwidth)"
+   },
+   {
+    "service": "decoder throughput",
+    "kind": "necessary at the listing's round cadence",
+    "demand": 6428747.9069767445,
+    "capacity": 8936928,
+    "unit": "bits/us",
+    "ratio": 1.3901506373117032,
+    "verdict": "OK",
+    "charged_by_model": true,
+    "rule": "blocks x measure_qubits x 1000 / round_ns against decoders x decoder_bandwidth"
+   },
+   {
+    "service": "classical bandwidth (physical rate)",
+    "kind": "necessary at the listing's round cadence",
+    "demand": 6428747.9069767445,
+    "capacity": 17873856,
+    "unit": "bits/us",
+    "ratio": 2.7803012746234064,
+    "verdict": "OK",
+    "charged_by_model": true,
+    "rule": "blocks x measure_qubits x 1000 / round_ns"
+   },
+   {
+    "service": "classical bandwidth (contract rate)",
+    "kind": "contract",
+    "demand": 13821808,
+    "capacity": 17873856,
+    "unit": "bits/us",
+    "ratio": 1.2931633835457705,
+    "verdict": "OK",
+    "charged_by_model": true,
+    "rule": "blocks x maintenance.classical_data_bandwidth"
+   },
+   {
+    "service": "ancilla bandwidth (physical rate)",
+    "kind": "necessary at the listing's round cadence",
+    "demand": 6428747.9069767445,
+    "capacity": 3574771,
+    "unit": "qubits/us",
+    "ratio": 0.5560602238144242,
+    "verdict": "NO",
+    "charged_by_model": true,
+    "rule": "blocks x measure_qubits resets per round"
+   },
+   {
+    "service": "ancilla bandwidth (contract rate)",
+    "kind": "contract",
+    "demand": 27643616,
+    "capacity": 3574771,
+    "unit": "qubits/us",
+    "ratio": 0.12931633111963356,
+    "verdict": "NO",
+    "charged_by_model": true,
+    "rule": "blocks x maintenance.ancilla_bandwidth"
+   },
+   {
+    "service": "routing, if rounds were routed (average)",
+    "kind": "not charged",
+    "demand": 12866326.511627907,
+    "capacity": 1862784,
+    "unit": "qubits/us",
+    "ratio": 0.1447797860808611,
+    "verdict": "NO",
+    "charged_by_model": false,
+    "rule": "blocks x round qubits x 1000 / round_ns; not charged by the model"
+   },
+   {
+    "service": "routing, if rounds were routed (contract peak)",
+    "kind": "not charged",
+    "demand": 0,
+    "capacity": 1862784,
+    "unit": "qubits/us",
+    "ratio": null,
+    "verdict": "OK",
+    "charged_by_model": false,
+    "rule": "blocks x surfaceRound.qubit_routing_bandwidth; not charged by the model"
+   },
+   {
+    "service": "qubits (one factory)",
+    "kind": "necessary at the listing's round cadence",
+    "demand": 14041702,
+    "capacity": 19248768,
+    "unit": "qubits",
+    "ratio": 1.3708286929889268,
+    "verdict": "OK",
+    "charged_by_model": true,
+    "rule": "blocks x (block_qubits + measure_qubits) + max over requested kinds of (workspace + output)"
+   },
+   {
+    "service": "qubits (factories declared)",
+    "kind": "declared",
+    "demand": 19538821,
+    "capacity": 19248768,
+    "unit": "qubits",
+    "ratio": 0.9851550408287173,
+    "verdict": "NO",
+    "charged_by_model": true,
+    "rule": "blocks x (block_qubits + measure_qubits) + factories x the largest requested factory's workspace"
+   }
+  ],
+  "fails_necessary": [
+   "ancilla bandwidth"
+  ],
+  "fails_contract_only": [],
+  "declared_factories_fit": false,
+  "factories_that_fit_beside_the_data": 26,
+  "verdict": "NO at the listing's round cadence; the data keeps up at >= 1,933.2 ns",
+  "keep_up_cadence_ns": {
+   "ancilla bandwidth": 1933.24383575899
+  }
+ },
+ "memory": {
+  "window_rounds": 10,
+  "window_source": "machine field decoder_window_rounds",
+  "syndrome_buffer_bits": 69109040,
+  "pauli_frame_bits_min": 27662602,
+  "pauli_frame_bits_cap": 38497536,
+  "retained_record_bits": 5155,
+  "retained_source": "nA + ehL + 2*(pieceLen + 1)",
+  "tables": [
+   {
+    "table": "T",
+    "extent": 518774784,
+    "word_bits": 2048,
+    "bits": 1062450757632,
+    "storage": "generated",
+    "charged_bits": 0
+   },
+   {
+    "table": "Tbar",
+    "extent": 33998357200896,
+    "word_bits": 32,
+    "bits": 1087947430428672,
+    "storage": "generated",
+    "charged_bits": 0
+   }
+  ],
+  "stored_table_bits": 0,
+  "declared_table_bits": 1089009881186304,
+  "static_bits_min": 96776797,
+  "static_bits_with_frame_cap": 107611731,
+  "capacity_bits": null,
+  "not_included": "peaks of the active schedule (live records, undecoded syndrome of merges, factory buffers): they need a VM walk",
+  "verdict": "no classical_memory declared: nothing to compare",
+  "idle_stream_bits_per_us": 6428747.9069767445,
+  "idle_drain_bits_per_us": 8936928
+ },
+ "floors": {
+  "magic_counts": {
+   "AutoCCZ": {
+    "min": 2714641288,
+    "max": 2714641288
+   },
+   "T": {
+    "min": 25606545,
+    "max": 25606545
+   }
+  },
+  "magic_source": "the listing's loop structure evaluated at the inputs (every request_magic counted once per execution)",
+  "factories": 28,
+  "magic_state_latency_ns": 135000,
+  "factory_spec": {
+   "AutoCCZ": "factory_autoccz",
+   "T": "factory"
+  },
+  "requests_min": 2740247833,
+  "factory_floor_s": 13211.90919482143,
+  "services": [
+   {
+    "service": "max_parallel_gates",
+    "capacity": 8936928,
+    "volume_unit_ns": 34912354575079800000,
+    "free_necessary": 7616738.697674419,
+    "floor_s_idle_necessary": 4583.63559009047,
+    "free_contract": 2253856,
+    "floor_s_idle_contract": 15490.055520441325
+   },
+   {
+    "service": "decoders",
+    "capacity": 12276,
+    "volume_unit_ns": 47956531009725000,
+    "free_necessary": 3445.302325581395,
+    "floor_s_idle_necessary": 13919.397044969728,
+    "free_contract": 2783,
+    "floor_s_idle_contract": 17231.955087935683
+   },
+   {
+    "service": "classical_data_bandwidth",
+    "capacity": 17873856,
+    "volume_unit_ns": 69824709150159600000,
+    "free_necessary": 11445108.093023255,
+    "floor_s_idle_necessary": 6100.834398647888,
+    "free_contract": 4052048,
+    "floor_s_idle_contract": 17231.955087935683
+   },
+   {
+    "service": "ancilla_bandwidth",
+    "capacity": 3574771,
+    "volume_unit_ns": 557033552497575000,
+    "free_necessary": -2853976.9069767445,
+    "floor_s_idle_necessary": "inf",
+    "free_contract": -24068845,
+    "floor_s_idle_contract": "inf"
+   },
+   {
+    "service": "qubit_routing_bandwidth",
+    "capacity": 1862784,
+    "volume_unit_ns": 2406972869352855000,
+    "free_necessary": 1862784,
+    "floor_s_idle_necessary": 1292.1373972252582,
+    "free_contract": 1862784,
+    "floor_s_idle_contract": 1292.1373972252582
+   },
+   {
+    "service": "qubits",
+    "capacity": 19248768,
+    "volume_unit_ns": 75195840623248800000,
+    "free_necessary": 5417467,
+    "floor_s_idle_necessary": 13880.25817660704,
+    "free_contract": 5417467,
+    "floor_s_idle_contract": 13880.25817660704
+   }
+  ],
+  "floor_s_listing_cadence": "inf",
+  "floor_binding_listing_cadence": "ancilla_bandwidth",
+  "floor_s_vm_rule": "inf",
+  "cadence": {
+   "rule": "split",
+   "R0_ns": 1075,
+   "keep_up_cadence_ns": {
+    "max_parallel_gates": 1075,
+    "decoders": 1075,
+    "classical_data_bandwidth": 1075,
+    "ancilla_bandwidth": 1933.24383575899,
+    "qubit_routing_bandwidth": 1075
+   },
+   "hard": {
+    "qubits": false
+   },
+   "blocked_by": [],
+   "floor_s_at_listing_cadence": "inf",
+   "binding_at_listing_cadence": "ancilla_bandwidth",
+   "s_min": 1.798366358845572,
+   "cadence_min_ns": 1933.24383575899,
+   "floor_s": 13880.25817660704,
+   "terms": {
+    "factories": 13211.90919482143,
+    "qubits": 13880.25817660704,
+    "qubit_routing_bandwidth": 1292.1373972252582,
+    "max_parallel_gates": 3906.527452730939,
+    "decoders": 3906.527452730939,
+    "classical_data_bandwidth": 3906.527452730939,
+    "ancilla_bandwidth": 155.8235625436077
+   },
+   "binding": "qubits",
+   "attained": true,
+   "s_attained": 1.8187845298430676,
+   "data_cadence_ns": 1955.1933695812977
+  },
+  "floor_s": 13880.25817660704,
+  "floor_binding": "qubits",
+  "common_cadence": {
+   "rule": "common",
+   "premise": "premise: every round of the machine, factories included, runs at one common cadence s x R0; it bounds only the schedules that keep that premise, not every schedule",
+   "R0_ns": 1075,
+   "keep_up_cadence_ns": {
+    "max_parallel_gates": 1075,
+    "decoders": 1075,
+    "classical_data_bandwidth": 1075,
+    "ancilla_bandwidth": 1933.24383575899,
+    "qubit_routing_bandwidth": 1075
+   },
+   "hard": {
+    "qubits": false
+   },
+   "floor_s_at_listing_cadence": "inf",
+   "binding_at_listing_cadence": "ancilla_bandwidth",
+   "blocked_by": [],
+   "s_min": 1.798366358845572,
+   "cadence_min_ns": 1933.24383575899,
+   "s_star": 1.809592631481208,
+   "cadence_ns": 1945.3120788422987,
+   "floor_s": 25117.612919444888,
+   "binding": "qubits = ancilla_bandwidth"
+  },
+  "common_cadence_figure_s": 25117.612919444888
+ },
+ "_key": "36d2f374adb1f6b3e5e93a61390f5765f071a106",
+ "_listing_kind": "baseline",
+ "_machine": "C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\report2\\admission3\\machines\\ancbw_x0.1.machine"
+}

@@ -1,0 +1,16 @@
+{
+ "name": "section2",
+ "point": {
+  "machine": "paper_route100.machine (section-2 example)"
+ },
+ "rc": 0,
+ "wall_s": 5391,
+ "runtime_ns": 1175375829493526,
+ "days": 13.603886915434328,
+ "md5": "31162245dd70f832d5dbf7324c3cafac",
+ "log_tail": [
+  "[sysc] reserve-maintenance: `Surface` one block max_parallel_gates=704 decoders=1 classical_data_bandwidth=1456 ancilla_bandwidth=2912; 9493 data blocks",
+  "[sysc] reserve-maintenance: reserved (max_parallel_gates=6683072 decoders=9493 classical_data_bandwidth=13821808 ancilla_bandwidth=27643616)",
+  "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
+ ]
+}

@@ -881,8 +881,8 @@
     "name": "GidneyEkera2021 Resource",
     "paths": "FormalRV/Audit/GidneyEkera2021/Resource/{Logical,Inputs,Reports,Tools}/",
     "status": "active",
-    "purpose": "Logical/{Gadgets 7 (8,010 lines; Loops.lean 3,586), Readout 1, Summary 1, Runway 9 (3,180 lines, not in root)}; Inputs (2 .machine, .inputs, .sysspec); Reports (6 md, 6 json, 2 .patch); Tools (11 py used by scripts/tests/test_ge2021_*.py).",
-    "add_here": "",
+    "purpose": "Logical/{Gadgets 7 (8,010 lines; Loops.lean 3,586), Readout 1, Summary 1, Runway 9 (3,180 lines, not in root)}; Inputs (2 .machine, .inputs, .sysspec); Reports (6 md, 6 json, 2 .patch); Tools (11 py used by scripts/tests/test_ge2021_*.py). Tools/gap_study (2026-10-08): the gap and sensitivity study (report generator, sweep drivers, schedule-free floor, VM reproducers; README gives the layout); its data is Reports/GapStudy_2026_10_08 and the report Reports/GAP_AND_SENSITIVITY_2026_10_02.md; handoff docs/maintenance/HANDOFF_GE2021_GAP_STUDY_2026-10-08.md.",
+    "add_here": "New gap-study scripts go in Tools/gap_study; study results in Reports/GapStudy_<date>/.",
     "entry_points": "Resource/Logical/Summary/ResourceProof (root import), Resource/Logical/Runway/TopColumn",
     "level": "component",
     "inventory": "audit-papers"
