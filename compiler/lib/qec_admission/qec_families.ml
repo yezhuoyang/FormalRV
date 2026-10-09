@@ -14,15 +14,9 @@ let code fs name = (find fs name).code
 let physical_width fs = List.fold_left (fun sum f -> fold(Add(sum,Mul(f.count,Lit f.code.n)))) (Lit 0) (data fs)
 let blocks fs = List.fold_left (fun sum f -> fold(Add(sum,f.count))) (Lit 0) (data fs)
 let base fs (f:lfactor) = let family=find fs f.lfam in fold(Add(family.base,Mul(f.patch,Lit family.code.n)))
-(* Scratch FORMALRV_SURGERY_TWO_THIRDS=NAME[,NAME..]: a surgery measurement touching only the
-   named codes runs ceil(2d/3) rounds (Cain-Xu tau_s ~ 2d/3, benchmarked for their bb18);
-   any other participating code keeps d, and the measurement takes the maximum. *)
-let two_thirds_codes =
-  match Sys.getenv_opt "FORMALRV_SURGERY_TWO_THIRDS" with
-  | Some s -> String.split_on_char ',' s | None -> []
-let surgery_rounds (c : Code.block) =
-  if List.mem c.Code.name two_thirds_codes then (2 * c.Code.d + 2) / 3 else Code.rounds c
-let rounds code_of target = List.fold_left (fun n (f:lfactor) -> max n (surgery_rounds(code_of f.lfam))) 1 target
+(* A surgery measurement runs the most rounds any participating code needs (Code.rounds: d, or ceil(2d/3) for
+   the codes FORMALRV_SURGERY_TWO_THIRDS names). *)
+let rounds code_of target = List.fold_left (fun n (f:lfactor) -> max n (Code.rounds (code_of f.lfam))) 1 target
 let weighted_slots code_of target =
   let slots,_=distinct_block_slots target in
   let finish=ref(Lit 0) in

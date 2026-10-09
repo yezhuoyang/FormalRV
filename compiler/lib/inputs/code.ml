@@ -151,8 +151,17 @@ let check_count (b : block) : int = List.length b.stabs
 (** The selected repetition count is the declaration's d field. This fixes the
     emitted schedule and its resource count; it is not a fault-tolerance proof.
     In particular, repetitions do not distinguish the Steane hook-fault witness
-    in test/resource_protocol_audit.ml. An FT claim needs its own protocol contract. *)
-let rounds (b : block) : int = b.d
+    in test/resource_protocol_audit.ml. An FT claim needs its own protocol contract.
+
+    FORMALRV_SURGERY_TWO_THIRDS=NAME[,NAME..]: a block of a named code runs ceil(2d/3) rounds instead (Cain-Xu's
+    surgery cycle tau_s ~ 2d/3, main.tex:211 and :489). Every surgery round count of the compiler is this one
+    (R1's merges, fan-outs and rotations, the surgery windows, the staged compiler and the admission checks), so
+    one setting holds for a whole run; it is read once. Names match without regard to case, as code names do. *)
+let two_thirds_codes = lazy (match Sys.getenv_opt "FORMALRV_SURGERY_TWO_THIRDS" with
+  | Some s -> List.filter (( <> ) "") (List.map (fun n -> String.lowercase_ascii (String.trim n)) (String.split_on_char ',' s))
+  | None -> [])
+let rounds (b : block) : int =
+  if List.mem (String.lowercase_ascii b.name) (Lazy.force two_thirds_codes) then (2 * b.d + 2) / 3 else b.d
 
 (** Syndrome bits one extraction of this block writes.             [A8c]
       width = rounds x checkCount
