@@ -3,7 +3,8 @@ import json
 import unittest
 
 from scripts.vm_audits.audit_paper_architectures import PROFILES, ROOT, code_inventory, source_references
-from scripts.vm_audits.paper_factory_reference import ge2021_factory
+from scripts.vm_audits.library_sources import require_library
+from scripts.vm_audits.paper_factory_reference import SOURCE as GE2021_ESTIMATOR, ge2021_factory
 from scripts.program_sources import read_program
 
 
@@ -22,6 +23,7 @@ class PaperArchitectureInputsTests(unittest.TestCase):
         catalog = json.loads(PROFILES.read_text(encoding='utf-8'))
         self.assertEqual({p['paper'] for p in catalog['profiles']},
                          {'CainXu2026', 'Gidney2025', 'GidneyEkera2021'})
+        require_library(*(profile['source'] for profile in catalog['profiles']))
         for profile in catalog['profiles']:
             text = (ROOT / profile['source']).read_text(encoding='utf-8')
             refs = source_references(profile, text)
@@ -37,6 +39,7 @@ class PaperArchitectureInputsTests(unittest.TestCase):
         self.assertFalse(any(c['parameters'].replace(' ', '') == '625,1,25' for c in codes))
 
     def test_ge2021_original_estimator_factory_geometry(self):
+        require_library(GE2021_ESTIMATOR)
         result = ge2021_factory()
         self.assertEqual(result['independent_ccz_factories'], 28)
         self.assertEqual(result['single_factory_layout_in_logical_patches'], [13, 7])
