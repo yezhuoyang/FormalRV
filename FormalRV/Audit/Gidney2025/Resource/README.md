@@ -2,19 +2,20 @@
 
 [Paper audit](../README.md) · [Semantic proof](../Semantic/README.md) · [Machine derivation](Inputs/Paper/README.md)
 
-**Latest recorded whole-program result: 2026-10-07, provisional.** The saved VM run accepted the stored cold-storage schedule on the paper machine with its qubit capacity raised to 1,500,000. Its resource upper bounds are **57.17 days and 1,324,152 peak qubits**. No other machine service limit is raised in this run.
+**Latest whole-program result: 2026-10-08, the proved fan-out pass.** The VM accepted the cold-storage schedule, compiled through the verified chain, on the paper machine with its qubit capacity raised to 2,000,000. Its resource upper bounds are **57.17 days and 1,602,223 peak qubits**. No other machine service limit is raised. The peak bound is a VM over-approximation of guarded blocks. An experimental VM rule, not installed, gives **1,116,399** for the same schedule; see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd).
 
 ## Read the result with its machine
 
 | Run | Machine change | Result | How to reproduce |
 |---|---|---|---|
 | Paper target | None: 1,000,000 qubits | Our cold layout cannot fit even its maintained baseline | [Capacity calculation below](#why-the-paper-machine-refuses-our-layout) |
-| 2026-10-07, fan7 | Qubits → 1,500,000 | `RESOURCE_VALIDATED`: 4,939,112,097,804,232 ns; 1,324,152 peak qubits | [Inputs and commands](Inputs/Counterfactual_q1500k/README.md) |
+| 2026-10-08, fan8 (current) | Qubits → 2,000,000 | `RESOURCE_VALIDATED`: 4,939,112,097,804,232 ns; 1,602,223 peak qubits (refused at 1,500,000 on qubits only) | [Inputs and commands](Inputs/Counterfactual_q2M/README.md) |
+| 2026-10-07, fan7 | Qubits → 1,500,000 | Superseded (provisional fan-out pass): same runtime, 1,324,152 peak qubits | [Historical replay](Inputs/Counterfactual_q1500k/README.md) |
 | 2026-10-06 | Qubits → 3,000,000; classical bandwidth → 2,000,000 bits/µs | Historical 63.1 days; predates later VM fixes | [Historical replay](Inputs/Counterfactual_q3M_cdb/README.md) |
 
-The current quoted result is an envelope over bounded table values and optional branches, in **measured-services mode**. The VM derives service demands from bodies instead of relying on the loose gadget resource declarations. It validates resource admission of the printed schedule; it does not prove that this is the fastest schedule or that its provisional fused compiler pass preserves the source semantics.
+The current quoted result is an envelope over bounded table values and optional branches, in **measured-services mode**. The VM derives service demands from bodies instead of relying on the loose gadget resource declarations. It validates resource admission of the printed schedule; it does not prove that this is the fastest schedule. The fused fan-out pass that produced the `.qec` is proved in Lean; the staged `.qec` → `.sysprog` scheduler is checked by the compiler’s checkers and the VM, without an end-to-end Lean theorem.
 
-For fan7, all reported services fit their declared limits:
+For fan8, all reported services fit their declared limits (identical to fan7):
 
 | Service | VM reservation | Machine limit |
 |---|---:|---:|
@@ -25,7 +26,7 @@ For fan7, all reported services fit their declared limits:
 | Ancilla supply, qubits/µs | 1,545,984 | 1,844,544 |
 | Factories | 2 | 6 |
 
-Evidence: the saved [fan7 VM report](Inputs/Counterfactual_q1500k/vm_a10cb1c0_fan7.json), produced by VM `a10cb1c0` from staged compiler `c0eb276e`. Later compiler fixes are not retroactive validation of that listing.
+Evidence: the saved [fan8 VM report](Inputs/Counterfactual_q2M/vm_fan8_q2M.json), from the installed VM plus fixes A3 and the bounded `case` rule (both since installed), on the listing from staged compiler `432e1c2d`. The installed VM `e19f4c95` reproduces fan7’s figures exactly (2026-10-08).
 
 ## Why the paper machine refuses our layout
 
@@ -51,9 +52,9 @@ flowchart LR
 
 A count such as “one lookup” leaves unanswered how many targets it touches, which code stores them, when it decodes, and whether another operation can share the resources. The [runtime attribution](Reports/RUNTIME_ATTRIBUTION.md) follows these differences. The [paper audit’s gap table](../README.md#gaps-assumptions-and-differences) separates paper assumptions from our choices and missing checks.
 
-The saved VM `a10cb1c0` predates the [later case-arm timing and record-causality findings](../../GidneyEkera2021/Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md#1-summary). The report identifies affected case shapes in all three papers; Gidney2025 must be replayed after those fixes before its admission is treated as current. This is a separate qualification from the compiler proof gap.
+The fan8 run includes the record-causality fix A3 and the bounded `case` rule; the older fan7 run (`a10cb1c0`, with B) predates them, and the installed VM reproduces its figures exactly. The [runtime attribution](Reports/RUNTIME_ATTRIBUTION.md#item-by-item-attribution-of-the-5717-days-2026-10-08-formalrv-cd) splits the 57.17 days item by item: 31.3 of them are the shape of our schedule (uniform power-product steps, per-bit phase flips), not the program’s operation counts.
 
-Physical result limits also include the provisional fusion proof, route-before-gate validation, contracted factory internals and the missing schedule-instantiated numeric noise bound. The 10 µs decoder latency is only one part of the modeled feedback delay.
+Physical result limits also include route-before-gate validation, contracted factory internals and the missing schedule-instantiated numeric noise bound. The 10 µs decoder latency is only one part of the modeled feedback delay.
 
 ## Proofs, inputs and tools
 

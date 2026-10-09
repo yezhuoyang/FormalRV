@@ -238,6 +238,101 @@ Reproducing: [`../Inputs/Counterfactual_q2M/README.md`](../Inputs/Counterfactual
   - On the paper machine with 1,500,000 qubits: refused only on qubits (1,602,223).
   - With 2,000,000 qubits: **validated, 4,939,112,097,804,232 ns = 57.17 d.** The runtime and every service
     are identical to the provisional fan7 result.
-- **Open.** The VM's peak-qubit bound rose from 1,324,152 (fan7) to 1,602,223, with the schedule unchanged. It is
+- **Open when recorded; attributed 2026-10-08** (ledger, 2026-10-08: VM over-approximation of the guarded blocks,
+  not a compiler change). The VM's peak-qubit bound rose from 1,324,152 (fan7) to 1,602,223, with the schedule unchanged. It was
   not attributed yet: either the VM over-approximating the guarded blocks, or a staged-compiler change between
   `c0eb276e` and `432e1c2d`.
+
+## Item-by-item attribution of the 57.17 days (2026-10-08, formalrv-cd)
+
+Listing: the fan8 point, `../Inputs/Counterfactual_q2M/Gidney2025.sysprog` (md5 `c10687d4`).
+
+**Method.**
+- `GidneyEkera2021/Resource/Tools/gap_study/fast_span.py` evaluates the listing's declared start
+  times and spans exactly at `execution.cold.inputs`.
+- Its program end is 4,939,112,097,804,232 ns, the VM's runtime bound to the nanosecond.
+- Gadget bodies are split with that tool's evaluator.
+- Whole-program sums use `scripts/noise/noise_counts.py`'s call-tree evaluator. Each step-shape
+  expression is substituted for the counted gadget, so a sum covers every call in the program.
+
+**Where a shot's time goes.** 57.17 d = 21,640 primes × 228.22 s. The rest is minutes:
+- 212.8 s for the final loop-1 pass and the vent clearing;
+- 15.2 s before `gApproxModexp` starts;
+- 104.0 s after it, for the gradient preparation and the Fourier readout.
+
+| Per prime | Time | Share |
+|---|---:|---:|
+| `gUnloop3` (70 steps of 1.49 s, then cleanup) | 104.85 s | 45.9% |
+| `gLoop1` (214 windows of 0.465 s) | 99.50 s | 43.6% |
+| `gLoop3` (startup lookup, then 35 steps of 0.437 s) | 15.73 s | 6.9% |
+| `gLoop4` (5 steps of 1.02 s) | 5.09 s | 2.2% |
+| `gLoop2`, `gUnloop2` | 3.05 s | 1.3% |
+
+The paper's own timing model charges 2 ms per addition, 2 ms per lookup and 1 ms per phaseup
+(l.1196–1214). That gives 12.07 h per shot, about 2.09 s per prime: ours is about 109 times longer.
+
+**One loop-1 window, 465 ms:**
+
+| Part | Time | Share |
+|---|---:|---:|
+| `powerProduct(6)`, the lookup's 57 ANDs | 166.4 ms | 35.8% |
+| `powerProductRelease(6)` | 145.3 ms | 31.3% |
+| the 32-bit addition | 66.8 ms | 14.4% |
+| cold → hot and hot → cold streaming of the 6 exponent qubits | 48.3 ms | 10.4% |
+| the fused fan-out, 64 entries at 0.405 ms | 25.9 ms | 5.6% |
+| X readout of the lookup output | 9.2 ms | 2.0% |
+
+The fused fan-out did its job: the lookup proper was 7.84 ms per entry before fusion (2026-10-05)
+and is now 0.405 ms. The window is now dominated by the power products that address it.
+
+**One unloop-3 step, 1.49 s:**
+
+| Part | Time | Share |
+|---|---:|---:|
+| the phaseup's masked phase flips: 2 × 22 trips of 14.0 ms | 616.1 ms | 41.3% |
+| the measured fix-up (`when c[…]`): second lookup and comparison, reserved as taken | 398.9 ms | 26.7% |
+| `lookupPP(6)` | 345.9 ms | 23.2% |
+| the modular add-sub, readout and conditional addition | 98.0 ms | 6.6% |
+| the phaseup's two `powerProduct(3)` and their releases | 29.9 ms | 2.0% |
+
+**Two items are the shape of our schedule.** Neither changes the program or its counts.
+
+1. **Uniform steps in the power products (A, staged compiler): 20.31 d.**
+   - `powerProduct` is printed as `for 1 <= l < k every 1059542*(2^(k-1) - 2) + 1449791 ns`. Every
+     level is charged the widest level's 30 ANDs, although level `l` has `2^l − 1`.
+   - `powerProductRelease` is likewise `for q < k every 774302*(2^(k-1) - 1)`: every level is charged
+     31 releases, although the levels have 31, 15, 7, 3, 1 and 0.
+   - At k = 6 that is 166.4 ms against 62.5 ms of AND work, and 145.3 ms against 45.4 ms.
+   - Over the program the idle steps sum to 890,886,634,626,296 ns (products) plus
+     863,621,875,118,492 ns (releases), that is **20.31 days, 35.5% of the runtime**.
+   - Exact per-level steps would remove it: a `step` loop whose step reads the level, or unrolling the
+     5–6 levels.
+2. **One masked phase flip per output bit (A, program): 10.97 d removable of 11.48 d.**
+   - Each phaseup applies `maskedPhaseFlips` once per measured output bit, each pass under its own record.
+   - That is 22 passes of 14.0 ms twice per unloop-3 step, and 34 passes of 7.0 ms twice per loop-4 step.
+   - The flips are diagonal and commute, so the controller can XOR the selected masks and run one pass
+     per phaseup. That is the paper's phaseup, one per uncomputation (l.1210).
+   - It costs no Toffoli: `NT_maskedPhaseFlips` is 0. Only lattice surgery is saved.
+
+Together, items 1 and 2 are 31.3 of the 57.17 days. They are additive, being different gadgets on the
+serial path. Without them the same program would schedule at about 25.9 days.
+
+**The rest is per-operation latency, against the paper's operation model:**
+- **One AND is 1.06 ms; the paper's model is about 25 µs per CCZ.**
+  - It requests its `|CCZ>` state and waits the 150 µs factory latency, because factories are requested
+    on demand. The paper runs them continuously, one state every 25 µs (l.1192).
+  - It then makes about 15 lattice-surgery merges in sequence, about 50 µs each (25 rounds of
+    1.175 µs, plus decode).
+- **A 32-bit addition is 66.8 ms; the paper charges 2 ms.** Our adder cell (forward 1.16 ms, reverse
+  0.80 ms, per bit) is the same chain of sequential merges.
+- **Streaming the exponent from cold storage is 2.59 d** (48.3 ms per loop-1 window). This is the
+  paper's own open item (G-stream in the ledger).
+- **Worst case against expectation.** The unloop-3 measured fix-up is reserved in every step, 6.99 d
+  in all. The paper's count takes it at one half, which would be 3.50 d. A static schedule must
+  reserve it unless the controller skips it at run time.
+
+**What this does not establish.**
+- These are the listing's declared times, which the VM validated as admissible. They are not a lower
+  bound on any schedule of the program.
+- The two removable items are estimates of the declared time each would save. Neither has been
+  compiled and VM-checked.

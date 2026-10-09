@@ -33,7 +33,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | The paper machine refuses: the initial data reservation is 1,119,375 qubits, against 1,000,000 | A: cold storage is not expressible yet (G-cold below) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,791 declared (`top`), all hot | A: see the register layout below |
 | Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 57.17 d, VM-validated with the proved fan-out pass on the paper machine with 2 M qubits (VM peak bound 1,602,223; see 2026-10-08 in RUNTIME_ATTRIBUTION) | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
-| Toffoli count | `tbl:logical-costs`, n = 2048 row | not yet extracted from the VM | open |
+| Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
 
@@ -244,7 +244,7 @@ which is not yet installed. Its Lean proof has three open parts:
   6.9·10¹³ logical qubit rounds (l.1158) assume its 12-hour shot.
 - CCZ term: 806,994,122 CCZ requests × 28·(10⁻⁷)² < 10⁻¹² (l.1190) gives `2·pT·N_T` ≤ 1.6·10⁻³.
 
-**Open discrepancy: the Toffoli count.**
+**Open discrepancy: the Toffoli count.** *Resolved 2026-10-08: see "Findings added 2026-10-08" below.*
 - The VM counts 806,994,122 CCZ requests (plus 10,101 T).
 - The paper states a Toffoli count of 6.5 billion (l.1191).
 - The factor of about 8 is not explained yet. Candidates:
@@ -269,3 +269,114 @@ which is not yet installed. Its Lean proof has three open parts:
 **VM soundness during this audit.** Six holes were found and fixed in the resource VM between
 2026-10-05 and 2026-10-07 (F, G, I, R1/R2, B; A awaits install). Every figure above was re-derived on
 the fixed VM. GE2021's admission was re-validated identically under each fix.
+
+### Findings added 2026-10-08 (Toffoli count attributed; formalrv-cd)
+
+**The Toffoli count is attributed exactly.** This closes the 2026-10-07 open discrepancy above.
+
+- **The factor of about 8 was a unit difference.** The paper's 6.5·10⁹ (l.1191, `tbl:logical-costs`) is
+  expected Toffolis *per factoring* (table caption, l.1125), with E(shots) = 9.2 at n = 2048. Per shot,
+  the paper's model gives **709,068,218** (`FormalRV/Shor/Program/Gidney2025PaperCost.lean`,
+  `paperPerShotToffoli`; the model reproduces all seven rows of the paper's cost table to within 3%).
+- **The VM's 806,994,122 CCZ per shot is the source program's own count, exactly.**
+  - `scripts/noise/noise_counts.py` evaluates the `.qppm`'s `N_T` at the paper point to 878,807,443.
+  - The `.qec` fuses each 7-T first adder cell into one CCZ: 11,968,412 cells, 6 states fewer each.
+  - The remaining 2,849 are the gradient preparation's synthesis T states.
+  - The VM's own T count (10,101) comes from the `.qec`'s synthesized rotation words, not from the
+    `.qppm` policy table. It is negligible either way.
+- **Per subroutine, at the program's prime count |P| = 21,640:**
+
+| Subroutine | Iterations | Ours per iteration | Paper per iteration | Ours | Paper model, same \|P\| |
+|---|---:|---:|---:|---:|---:|
+| loop 1, including the final window pass | 4,631,174 | 88 | 88 | 407,543,312 | 407,543,312 |
+| loops 2 and 2⁻¹ | 43,280 | 561 | 561 | 24,280,080 | 24,280,080 |
+| loop 3, startup | 21,640 | 57 | 57 | 1,233,480 | 1,233,480 |
+| loop 3, body | 757,400 | 99 | 97 | 74,982,600 | 73,467,800 |
+| loop 4 | 108,200 | 157 | 124 | 16,987,400 | 13,416,800 |
+| unloop 3, body | 1,514,800 | 186 | 143.5 | 281,752,800 | 217,373,800 |
+| unloop 3, cleanup | 21,640 | 8 | 8 | 173,120 | 173,120 |
+| vent clearing after loop 1 | 214 | 8 | 8 | 1,712 | 1,712 |
+| Fourier readout additions | 1,278 | 31 | — | 39,618 | 0 |
+| **Total per shot** | | | | **806,994,122** | **737,490,104** |
+
+  "Paper per iteration" is the code-structure model of `Gidney2025PaperCost` (`rowsOf`). The
+  `Ours` column sums to the VM's count with no remainder.
+
+- **Where the 97,925,904 above the paper's 709,068,218 comes from:**
+  1. **The prime count (F): +28,421,886 (4.0%).** The program uses the reference code's set of
+     ascending 21-bit primes, 21,640 of them (`Tools/GridSearch/prime_set.py`). The paper's table uses
+     the symbolic |P| ≈ nm/(ℓw₁) = 20,806, which counts every prime as a full ℓ = 21 bits.
+  2. **Worst case against expectation (F, accounting): +63,080,600.** Loop 4 and unloop 3 run a
+     second lookup and a comparison under a measured record (`when c[…]` in `gLoop4Step` and
+     `gUnloop3Step`). The paper counts that fix-up at its expected half: 1.5 lookups and 2.5
+     additions. The VM and `N_T` charge every guarded branch as taken, so they are bounds over all
+     records, not expectations.
+  3. **One extra register bit (A, small): +6,383,800.** Our ℓ-bit modular adders run on ℓ + 1 qubits,
+     one Toffoli more per addition than the paper's `r − 1`. That is +2 per step in loop 3. Loop 4 and
+     unloop 3 add +3 per step, because their comparison, counted at its half, is one bit wider as well.
+  4. **Fourier-readout additions (not in the paper's table): +39,618.** These are the semiclassical
+     readout's 1,151 + 127 phase-gradient additions of 32 bits.
+- **In expectation the program matches the paper to 0.9%.** Suppose each guarded fix-up runs with
+  probability one half, as the paper assumes. Then our count is 743,913,522 per shot: 0.87% above the
+  paper's model at the same |P|, entirely items 3 and 4. Per factoring (× 9.2) that is 6.84·10⁹,
+  against the paper's 6.52·10⁹ from the same model at the symbolic |P|. The worst-case bound is
+  7.42·10⁹.
+- **Effect on the located-noise term:** none to correct. The 2026-10-07 CCZ term already used the
+  per-shot count, which is the right unit for a per-shot bound.
+- **Reproduce.** Join the `.qppm` with `scripts/program_sources.py`. Build a point JSON from
+  `Counterfactual_q3M_cdb/spec.args` and the scalar and `Pm1`/`Pmod` lines of `execution.cold.inputs`.
+  Then run `python scripts/noise/noise_counts.py Gidney2025.qppm point.json --tables ones`. The
+  2026-10-08 fix lets the script read this artifact: `Tanf` is now a table, and the point may supply
+  prime lists.
+
+**The peak-qubit rise from fan7 to fan8 is the VM's, not the schedule's (A-vm, attributed).**
+- **The listings differ only by four guards.** `diff` of the joined fan7 and fan8 listings shows only
+  the indentation of four blocks, which fan8 wraps as `case 1 - (1 - X): 1: <block>  0: skip`. They
+  are the fused fan-out in `lookupPP`, `gLoop1` and `gLoop3Step`, selector on `Tanf`, and the masked
+  preparation `prepMaskedP`, selector on the modulus `p`.
+- **The VM version did not move it.** The installed VM (`e19f4c95`, source sha1 `9a460e9e`) gives the
+  fan7 listing exactly its earlier figures (1,324,152 peak; 57.17 d; same services).
+- **Mechanism.** The selector's interval is {0, 1}, so both labels are reachable. The VM then walks the
+  arm as a closed frame and absorbs it with its peak reserved over the arm's whole span
+  (`resource_vm.ml`, `case`, the alternatives path). Without the guard, the block was walked in place,
+  allocation by allocation. Only a bounded case with exactly one reachable arm is walked in place.
+- **Experiment (not installed).** A scratch copy of the VM walks a `case` in place when every other
+  reachable arm is `skip`, as taken. This is the argument the VM already makes for one reachable
+  arm: `skip` uses nothing, so the arm's own staircase bounds both alternatives at every instant.
+  - On fan8 at 2,000,000 qubits it validates the same schedule with **1,116,399 peak qubits**. Runtime,
+    every service and every operation count are unchanged.
+  - It is lower than fan7's 1,324,152 because fan7's own two skip-arm cases, both in `gidneyCompare`,
+    also stop being closed. fan7's other eight cases have no `skip` arm, so the rule does not touch
+    them.
+  - 1,116,399 is still above the paper machine's 1,000,000. The maintained baseline alone is 1,070,545
+    (A-hot, 511 hot patches).
+- **Status.** The rule is a VM change, so it belongs to the VM owner's gate (corpus × configurations,
+  suite, paper listings). Until it is installed, **1,602,223 remains the reported bound**. The
+  experimental figure is the evidence that the rise is over-approximation.
+
+**The S-CCX switch (`1c8b66b3`) downstream.**
+- **The cold `.qec`** has been regenerated from the S-CCX `.qppm` with the 2M-qubit point's recipe:
+  md5 `518addb4…`, 35,823 lines like fan8's `.qec`.
+  - Normalise the numbers and sort the lines, and it equals fan8's `.qec` (`b9fe374c`) up to the
+    order of conjuncts in 16 `requires` lines. No operation changed; ancillas are renumbered.
+  - The fan7/fan8 cells already drew one `|CCZ>` per Toffoli through `fuse-toffoli`, so the switch
+    moves that choice from the `.qec` pass into the verified `.prog` → `.qppm` chain.
+  - The same compiler reproduces `b9fe374c` byte for byte from the pre-switch `.qppm`.
+  - Pending: the staged compile of this `.qec`, its VM verdict and a new point folder. Memory on the
+    shared machine was the limit on 2026-10-08.
+- **The paper-root `Gidney2025.qec`** is regenerated (`36756299`), md5 `51493794`. Recipe, which
+  reproduces the previous root stage `21c379fb` byte for byte from the pre-switch `.qppm`:
+  `prepare_qec Gidney2025.qppm --code surface --distance 25 --opt synth-rotations --opt fuse-toffoli
+  --opt fuse-ccz --opt fuse-hcxh --opt fuse-cx-pair --opt fuse-cx --opt fuse-cz --opt dead-port-read
+  --requires`, with no `--specialize`. `Inputs/Paper/{paper.machine,gadgets.sysspec}` regenerate from
+  it byte-identically.
+- **The paper-root `Gidney2025.sysprog` cannot be regenerated as it was made (owner decision needed).**
+  - It is the hot-layout listing of 2026-10-03 on `paper.machine`, compiled before the F50 capacity
+    fix.
+  - `regenerate_paper_listings.py`'s Gidney2025 recipe is now refused at HEAD: `reserve-maintenance`
+    needs `--point`.
+  - With the cold execution inputs as the point, the unspecialised root `.qec`'s data register `top`
+    does not evaluate.
+  - Its all-hot layout could not fit `paper.machine` in any case: 1,791 hot blocks × 625 = 1,119,375
+    data qubits.
+  - The choice is between deleting it and making the root stages the cold point's.
