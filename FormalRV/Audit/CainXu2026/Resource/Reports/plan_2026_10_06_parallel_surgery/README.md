@@ -21,6 +21,8 @@ Revision 4 scopes fault tolerance out of this experiment: it studies a one-layer
 | [Orbit basis and whole-orbit windows](phase0/Y5_orbit_basis.md) | The covariant LP24 basis, built and verified; whole-orbit windows generated as shift families and certified |
 | [Adopting the orbit basis (O6): design for approval](ADOPTION_O6.md) | Steps, lanes, gates and the decisions A1-A5 |
 | [Placement chosen by the compiler (O6 step 4, revised)](PLACEMENT_O6.md) | A `placement` declaration instead of a .prog relayout; decisions P1-P3 (approved) |
+| [Surgery windows, variant A](WINDOWS_A.md) | Whole-orbit windows on the dense Logical Qubit Assignment: the census and the first form of the pass |
+| [Variant A with CCZ ports](WINDOWS_A_PORTS.md) | Two-body windows (star systems), the certificate at LP24 scale, R1 frame tails, window copies at the point, the CainXu M9 `.qec` (33 windows), and variant B measured |
 | [Paper claims](notes/R1_paper_claims.md) | What the paper actually assumes |
 | [Cited constructions](notes/R2_cited_constructions.md) | Which existing constructions meet which hypotheses |
 | [LP24/compiler study](notes/R3_lp24_and_compiler.md) | Logical supports and lowering constraints |

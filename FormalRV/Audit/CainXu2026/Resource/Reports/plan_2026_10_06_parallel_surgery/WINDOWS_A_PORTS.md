@@ -101,6 +101,19 @@ reaching such a formal is unrolled (the carry levels). Each copy is pinned: it c
 value taken at the point, which the staged compiler assumes and `check_qec_requires` evaluates at the point. An
 expression the substitution would overflow (`2^2086`) keeps its formals.
 
+A pin names the copy's formal as R1 lowered it (`Split_residues.attach_pins`). R1's hygiene renames a formal that
+shadows a program parameter (`numMults` becomes `qecParam145`), and the first M9 file (md5 f352cad8) wrote five
+copies' pins with the source names, so they stated facts about program parameters. One of them was false at the
+point (`numMults = 3029`; the parameter is 606), and the staged compiler would have assumed it. `check_qec_requires`
+found it before the M9 compile started; 0c59dd1c fixed it (only those five `requires` lines change, md5 ce0c9890).
+
+`check_qec_requires` gives up on a gadget called more than 10^6 distinct times, which covers most adder copies.
+It now also evaluates a conjunct over formals once per call site in the text when every site passes those
+formals closed arguments (names of inputs only), since each site then gives one value at every call. On M9 at
+the paper point: 2,368 conjuncts hold, 0 fail, 934 are not decidable here (COMPUTED), and all 36 pins hold. The
+undecided ones are enumerations over 10^6 points, conjuncts that read `dim` (the specs' qubit dimension, which no
+input binds), and the 2,086-bit `N`.
+
 ## 5. Results so far
 
 **Toy, end to end (VM-VALIDATED).** 12 CCZ-style teleports into four Il422 blocks (`test/surgery_windows.exe`,
@@ -157,10 +170,15 @@ Assignment (parked), which turns most of these sets into whole orbits for A.
 
 1. The M9 staged compile and its VM run (memory: the staged compile needs about 16 GB free; this machine's other
    sessions hold most of it).
-2. `check_qec_requires` on M9 at the paper point (the pins).
+2. The `requires` conjuncts of M9 that `check_qec_requires` cannot decide (section 4). About 300 of them read
+   `dim`, the qubit dimension of the `.prog` specs, which no input binds.
 3. Bridge rows as shift families (text size), and the frame-row bandwidth interaction found on the toy: a frame
    helper reserves the machine's whole classical bandwidth, so a frame concurrent with background maintenance exceeds
-   capacity in the VM (the toy validates only with `--maintenance none`; CainXu's VM run may meet the same refusal).
+   capacity in the VM (the toy validates only with `--maintenance none`, with or without `reserve-maintenance`;
+   the serial toy is refused the same way, so this is not a property of windows). CainXu's listings carry the same
+   helpers (`logicalFrame*_c` at 1,000,000 bits/us). Gidney2025's listing, compiled with the same options, has them
+   too and is RESOURCE_VALIDATED with a measured total of 907,062 of 922,272 bits/us, so the question is open
+   until a CainXu VM run answers it (M6's and M7's never finished).
 4. A decision on B (owner), given section 6; then the gap report: M7, M8, M9.
 5. The LP24 component with its `symmetry` line: `scripts/vm_audits/audit_cainxu_code_blocks.py` now emits it; the
    component is regenerated (and re-validated by the VM) when the shared VM build is free. Until then M9's codes
