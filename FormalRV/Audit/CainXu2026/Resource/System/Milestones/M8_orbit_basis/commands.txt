@@ -1,0 +1,32 @@
+M8: the serial baseline on the LP24 orbit basis (owner decisions O6 A1/A2, 2026-10-07).
+
+The verified full Logical Qubit Assignment: one family, LogicData, of 40 LP24 blocks; wire w sits in block w/1480
+at label w mod 1480.
+
+Stage 1, .qppm -> .qec (done 2026-10-07; CainXu2026.qec here; R1 log in prepare_qec.txt). The command is the M7
+one, with the orbit-basis extraction stage. Only the header rows differ from M7's .qec; the bodies are identical.
+
+Stage 2, .qec -> .sysprog (started 2026-10-08 16:04 on the original machine, not finished at the time of this
+commit). Run from the repository root, with the compiler built at the commit in compiler_head.txt or later:
+
+  S=FormalRV/Audit/CainXu2026/Resource/System; R=$S/Milestones/M8_orbit_basis
+  OPTS=pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance,factory-holds
+  SYSC_CLEAN_MEMO=1 SYSC_PROFILE=1 compiler/_build/default/bin/qec_sys_staged.exe $R/CainXu2026.qec \
+    --machine $S/Full/CainXu2026.machine --system-spec $S/Full/CainXu2026.sysspec -o M8.sysprog \
+    --maintenance background --opt $OPTS --point $S/Full/CainXu2026.paper_point.inputs \
+    > $R/compile.report.txt 2> $R/compile.stderr.log
+
+  It needs at least 16 GB free; M7 took 10,806 s. Copy the executable with
+  scripts/regenerate_paper_listings.big_stack_copy first (large stack).
+
+Then the runtime at the paper point:
+
+  python FormalRV/Audit/GidneyEkera2021/Resource/Tools/sysprog_span.py M8.sysprog $S/Full/CainXu2026.paper_point.inputs
+  python FormalRV/Audit/CainXu2026/Resource/Tools/gap_audit_2026_10_02/span_tree.py M8.sysprog $S/Full/CainXu2026.paper_point.inputs
+
+Then the VM, one at a time, with at least 30 GB free. A full CainXu replay takes about 30 GB:
+
+  FORMALRV_VM_STRUCTURE_LIMIT=4000000000 resource_vm.exe M8.sysprog --json --validate-resources \
+    --inputs $S/Full/CainXu2026.paper_point.inputs > $R/vm_<VMHEAD>/vm.json
+
+Install M8 as the paper stage only after the VM accepts it. The installed stage is M6, on the old basis.

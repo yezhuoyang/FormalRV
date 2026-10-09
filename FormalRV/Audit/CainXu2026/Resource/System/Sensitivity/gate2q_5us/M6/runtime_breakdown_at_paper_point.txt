@@ -1,0 +1,37 @@
+cosetPrepFromZero: 6,144,668,952,086,000 ns = 6,144,668.952 s = 71.1189 d
+  hadamards: 125,432,376,000 ns = 125.432 s = 0.0015 d
+    fanLadderZ: 121,000 ns = 0.000 s = 0.0000 d
+    fanLadderX: 121,000 ns = 0.000 s = 0.0000 d
+  mulFromLowConst: 6,141,664,729,152,000 ns = 6,141,664.729 s = 71.0841 d
+    mulAccConstLow: 109,865,717,116,000 ns = 109,865.717 s = 1.2716 d
+    accYSwapG: 749,382,984,000 ns = 749.383 s = 0.0087 d
+    mulAccConst: 6,031,049,629,052,000 ns = 6,031,049.629 s = 69.8038 d
+  addConstInto: 2,878,790,558,000 ns = 2,878.791 s = 0.0333 d
+    cPrepConst: 2,086,000 ns = 0.002 s = 0.0000 d
+    relocAdder: 2,878,786,386,000 ns = 2,878.786 s = 0.0333 d
+cosetPrepFromZero: 6,144,668,952,086,000 ns = 6,144,668.952 s = 71.1189 d
+  hadamards: 125,432,376,000 ns = 125.432 s = 0.0015 d
+    fanLadderZ: 121,000 ns = 0.000 s = 0.0000 d
+    fanLadderX: 121,000 ns = 0.000 s = 0.0000 d
+  mulFromLowConst: 6,141,664,729,152,000 ns = 6,141,664.729 s = 71.0841 d
+    mulAccConstLow: 109,865,717,116,000 ns = 109,865.717 s = 1.2716 d
+    accYSwapG: 749,382,984,000 ns = 749.383 s = 0.0087 d
+    mulAccConst: 6,031,049,629,052,000 ns = 6,031,049.629 s = 69.8038 d
+  addConstInto: 2,878,790,558,000 ns = 2,878.791 s = 0.0333 d
+    cPrepConst: 2,086,000 ns = 0.002 s = 0.0000 d
+    relocAdder: 2,878,786,386,000 ns = 2,878.786 s = 0.0333 d
+cxModExp: 14,964,482,779,848,888,000 ns = 14,964,482,779.849 s = 173,200.0322 d
+  cxMultiplication: 24,693,865,973,348,000 ns = 24,693,865.973 s = 285.8086 d
+    cxMultiplyAdd: 12,346,932,986,674,000 ns = 12,346,932.987 s = 142.9043 d
+      cxLaAt: 29,538,117,193,000 ns = 29,538.117 s = 0.3419 d
+        copyWindowTo: 598,740,000 ns = 0.599 s = 0.0000 d
+          fanLadderZ: 121,000 ns = 0.000 s = 0.0000 d
+          fanLadderX: 121,000 ns = 0.000 s = 0.0000 d
+        cxLaRunwayAt: 29,535,722,233,000 ns = 29,535.722 s = 0.3418 d
+          unaryQROMSegCoh: 10,559,277,435,000 ns = 10,559.277 s = 0.1222 d
+          qclaRunwayAddC: 11,466,239,472,000 ns = 11,466.239 s = 0.1327 d
+          cxUnlookup: 7,510,205,326,000 ns = 7,510.205 s = 0.0869 d
+cxIQFT: 92,428,334,182,084,000 ns = 92,428,334.182 s = 1,069.7724 d
+  cxIQFTRead: 3,329,220,000 ns = 3.329 s = 0.0000 d
+    fanLadderZ: 121,000 ns = 0.000 s = 0.0000 d
+    fanLadderX: 121,000 ns = 0.000 s = 0.0000 d

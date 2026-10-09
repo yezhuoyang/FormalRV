@@ -1,0 +1,3 @@
+M7's VM verdict (VM 51879ba0) did not complete. The run needs about 30 GB free. On 2026-10-08 the memory guard
+stopped it five times (guard.log), while other sessions' jobs held the memory. It is queued after M8's VM.
+M8 supersedes M7: same .qec bodies, orbit-basis header.
