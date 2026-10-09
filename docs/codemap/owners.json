@@ -35,9 +35,9 @@
   "since": "2026-10-02"
  },
  {
-  "session": "formalrv-45",
-  "lane": "staged .qec -> .sysprog compiler and formalization",
-  "rule": "in flight (committed locally at checkpoints since e5f5d31b): do not move, rename or delete",
+  "session": "formalrv-45, continued by formalrv-e1 from 2026-10-09 (owner decision: the Gidney2025 gap study takes the staged compiler)",
+  "lane": "staged .qec -> .sysprog compiler and formalization; formalrv-e1: surgery model (merge steps, fan-out rounds, cold accesses) and negated selectors, as opt-in passes",
+  "rule": "in flight: do not move, rename or delete",
   "paths": "compiler/lib/qec_to_sys/sysc*.ml, compiler/lib/syntax/requires.ml, compiler/lib/qppm_to_qec/qec_requires.ml, compiler/bin/qec_sys_staged.ml",
   "since": "2026-10-02"
  },
@@ -63,9 +63,9 @@
   "since": "2026-10-02"
  },
  {
-  "session": "formalrv-53",
-  "lane": ".prog -> .qppm compiler formalization",
-  "rule": "paused 2026-10-08 (owner: stop and commit): the CCZ window pass is installed for all three papers; open items are in docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md, section \"Status 2026-10-08\". Ask the owner before taking the lane over.",
+  "session": "formalrv-53, continued by formalrv-e1 from 2026-10-09 (owner decision: the Gidney2025 gap study takes the .prog -> .qppm templates)",
+  "lane": ".prog -> .qppm compiler formalization; formalrv-e1: S-ACCX for Gidney2025, the paper's adder block, wandering ANDs",
+  "rule": "in flight: do not move, rename or delete",
   "paths": "compiler/lib/prog_to_qppm/{progc,ppmc,pass_select,pass_alloc,ppm_ssa,prog_check,noise_count}.ml, compiler/bin/{main,prog_passes}.ml, compiler/test/{pass_pipeline,noise_emission}.ml, FormalRV/Descent/Passes/**, FormalRV/QParamPPM/CczTeleport/{Unitary,Junk,HConj,HQuarter,Block2,CcxCapsule,CcxIdeal,CcxFacts,Fresh}.lean, FormalRV/Audit/{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**, docs/design/{PROG_TO_QPPM_PASSES,LOGICAL_NOISE_LOCATIONS,CCZ_SELECTION_PASS}.md",
   "since": "2026-10-08"
  },
