@@ -1021,7 +1021,7 @@
     "name": "Library/ (vendored paper sources)",
     "paths": "Library/<arxiv-id>/",
     "status": "active",
-    "purpose": "21 arXiv e-prints with sources and author software (129 MB, 686 files, gitignored, untracked). Live dependency: scripts/vm_audits/audit_cainxu_code_blocks.py, scripts/vm_audits/audit_resource_paper_scale.py, scripts/vm_audits/paper_factory_reference.py, scripts/surveys/ledger_run_arbiters.py, ftq_vm/backend/crosscheck_scale.py and factory_geometry.py, and line citations in MachineSpectable.md. Keep at root, keep ignored.",
+    "purpose": "21 arXiv e-prints with sources and author software (129 MB, 686 files, gitignored, untracked). Live dependency: scripts/vm_audits/audit_cainxu_code_blocks.py, scripts/vm_audits/audit_resource_paper_scale.py, scripts/vm_audits/paper_factory_reference.py, scripts/surveys/ledger_run_arbiters.py, ftq_vm/backend/crosscheck_scale.py and factory_geometry.py, and line citations in MachineSpectable.md. Keep at root, keep ignored. A test that reads it calls scripts/vm_audits/library_sources.require_library first: absent files skip the test with the paths in the reason; FORMALRV_REQUIRE_LIBRARY=1 makes absence a failure.",
     "add_here": "",
     "entry_points": "Library/1905.09749/source/anc/estimate_costs.py, Library/2505.15917/software/gidney2025-code, Library/2603.28627/source/main.tex",
     "level": "component",

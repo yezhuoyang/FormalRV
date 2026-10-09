@@ -52,12 +52,20 @@ def is_stage_folder(path) -> bool:
     return p.suffix in STAGE_EXTENSIONS and p.is_dir()
 
 
+def read_exact(path) -> str:
+    """A file's text exactly as stored (UTF-8, no newline translation).  The same as
+    `Path.read_text(encoding='utf-8', newline='')`, whose `newline` argument needs Python
+    3.13; this form also runs on the 3.12 that CI uses."""
+    with open(path, encoding='utf-8', newline='') as f:
+        return f.read()
+
+
 def read_program(path) -> str:
     """The text of a program stage: a folder's listed sources joined, or a single file's text."""
     p = Path(path)
     if is_stage_folder(p):
         return join(p)
-    return p.read_text(encoding='utf-8', newline='')
+    return read_exact(p)
 
 
 def read_program_bytes(path) -> bytes:
@@ -268,7 +276,7 @@ def split(src: Path, out: Path, layout: str | None = None) -> None:
     ext = out.suffix  # the folder's name is the stage's: it names the header and the members' extension
     if ext not in STAGE_EXTENSIONS:
         raise SystemExit(f'{out}: a stage folder is named NAME{"|".join(STAGE_EXTENSIONS)}')
-    text = src.read_text(encoding='utf-8', newline='')
+    text = read_exact(src)
     runs = plan(text, stage_stem(out), ext, layout)
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f'{out} exists and is not empty')
@@ -287,7 +295,7 @@ def join(stage: Path) -> str:
     unlisted = sorted(present - set(names))
     if missing or unlisted:
         raise SystemExit(f'{stage}: missing {missing}, not in sources {unlisted}')
-    return ''.join((stage / n).read_text(encoding='utf-8', newline='') for n in names)
+    return ''.join(read_exact(stage / n) for n in names)
 
 
 def check(stage: Path, original: Path) -> None:
@@ -363,7 +371,7 @@ def survey(paths: list[str], layout: str | None = None) -> None:
     bad = 0
     for p in map(Path, paths):
         try:
-            runs = plan(p.read_text(encoding='utf-8', newline=''), stage_stem(p), p.suffix, layout)
+            runs = plan(read_exact(p), stage_stem(p), p.suffix, layout)
             print(f'OK {p}: {len(runs)} files')
         except (ValueError, UnicodeDecodeError) as e:
             bad += 1

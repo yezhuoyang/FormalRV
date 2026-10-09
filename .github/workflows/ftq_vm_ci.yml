@@ -42,8 +42,26 @@ jobs:
         run: |
           opam install --yes dune zarith
           python -m pip install pytest
+      # qec_sys and qec_sys_staged call the verified normaliser `nexpr_canon`, a Lean executable
+      # (FormalRV/Tools/NExprCanon.lean; it imports no Mathlib module) that they find at
+      # .lake/build/bin/nexpr_canon. Lake still clones the declared dependencies, hence the cache.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: nexpr-canon-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+      - name: Build the verified normaliser (lake build nexpr_canon)
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake build nexpr_canon
+          test -x .lake/build/bin/nexpr_canon
       - name: Production VM tests
         run: |
+          mkdir -p compiler/_scratch  # tests put private dune build directories here; git ignores it
           deselect=$(sed -e '/^\s*$/d' -e 's/^/--deselect /' ftq_vm/known_failing_tests.txt)
           opam exec -- python -m pytest ftq_vm --ignore=ftq_vm/backend -q $deselect
 
@@ -54,6 +72,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Install the backend's Python dependencies
+        run: python -m pip install -r ftq_vm/requirements.txt
 
       - name: Unit + fault-table regressions
         run: python -m pytest ftq_vm/backend/tests -q
