@@ -1,5 +1,7 @@
 # Counterfactual machine: the paper machine with 2,000,000 qubits (verified pass chain)
 
+**Superseded 2026-10-09 by [`../Counterfactual_q1500k_sccx/`](../Counterfactual_q1500k_sccx/README.md)**, the same schedule compiled from the S-CCX `.qppm`, with identical VM figures.
+
 This is the cold Gidney2025 program with fused lookups, compiled with the `fuse-fanout` pass. That pass is now
 installed in the compiler (`d1b6545a`), and its Lean proof is complete:
 - stage 1, `b1601828`: the printed fan merge in the `.qec` model and the fused block;

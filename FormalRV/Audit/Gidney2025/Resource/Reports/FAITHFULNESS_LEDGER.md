@@ -398,7 +398,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   md5 `b2cbb2bc`, 335,092 lines.
   - With the numbers normalised and the lines sorted, it equals fan8's listing.
   - Checkers: C5 all proved; C6 0 not proved; the same 82 overlapping loops are left to the VM.
-  - VM verdicts are pending; a new point folder follows them.
+  - Installed as the point `../Inputs/Counterfactual_q1500k_sccx/`: validated on the 1.5M machine with fan8's figures (57.17 d, 1,116,399 peak qubits).
 - **The two schedule fixes are under way, on branches.** Both are owner decisions of 2026-10-09.
   - `sysc-dyadic-pow`: `dyadic-clocks` telescopes a power of two in a level loop.
     - `powerProduct(k)`'s level loop totals `c·(2^k − 2) + (k − 1)·d`; `powerProductRelease(k)`'s

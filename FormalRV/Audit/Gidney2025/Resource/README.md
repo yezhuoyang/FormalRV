@@ -9,8 +9,8 @@
 | Run | Machine change | Result | How to reproduce |
 |---|---|---|---|
 | Paper target | None: 1,000,000 qubits | Our cold layout cannot fit even its maintained baseline | [Capacity calculation below](#why-the-paper-machine-refuses-our-layout) |
-| 2026-10-09, fan8 (current) | Qubits → 1,500,000 | `RESOURCE_VALIDATED`: 4,939,112,097,804,232 ns; 1,116,399 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/Counterfactual_q2M/README.md) |
-| 2026-10-08, fan8 | Qubits → 2,000,000 | `RESOURCE_VALIDATED`: same runtime; 1,602,223 peak qubits (VM `ff89f6cb`, before the skip-arm fix) | [Inputs and commands](Inputs/Counterfactual_q2M/README.md) |
+| 2026-10-09, S-CCX (current) | Qubits → 1,500,000 | `RESOURCE_VALIDATED`: 4,939,112,097,804,232 ns; 1,116,399 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/Counterfactual_q1500k_sccx/README.md) |
+| 2026-10-09, fan8 | Qubits → 1,500,000 | the same figures; the same schedule from the pre-switch `.qppm` | [Inputs and commands](Inputs/Counterfactual_q2M/README.md) |
 | 2026-10-07, fan7 | Qubits → 1,500,000 | Superseded (provisional fan-out pass): same runtime, 1,324,152 peak qubits | [Historical replay](Inputs/Counterfactual_q1500k/README.md) |
 | 2026-10-06 | Qubits → 3,000,000; classical bandwidth → 2,000,000 bits/µs | Historical 63.1 days; predates later VM fixes | [Historical replay](Inputs/Counterfactual_q3M_cdb/README.md) |
 
@@ -27,7 +27,7 @@ For fan8, all reported services fit their declared limits (identical to fan7):
 | Ancilla supply, qubits/µs | 1,545,984 | 1,844,544 |
 | Factories | 2 | 6 |
 
-Evidence: the saved [fan8 VM report](Inputs/Counterfactual_q2M/vm_fan8_q1500k_9dabe3ba.json) of the installed VM `9dabe3ba` on the listing from staged compiler `432e1c2d`. The installed VM gives fan7 the same figures.
+Evidence: the saved [S-CCX VM report](Inputs/Counterfactual_q1500k_sccx/vm_sccx_q1500k_9dabe3ba.json) of the installed VM `9dabe3ba`. The fan8 and fan7 listings give the same figures under it.
 
 ## Why the paper machine refuses our layout
 
