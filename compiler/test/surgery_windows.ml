@@ -224,7 +224,7 @@ let two_body_test letter =
 (* A Toffoli layer as CainXu's source writes it: a CCZ teleport and its fix-up CX, guarded by the first teleport's
    outcome (the seventeen-statement pattern R1 fuses). With `--opt uniform-fixups` the fix-up's data measurements
    run on both outcomes, so they get windows of their own beside the teleports'. *)
-let fixup_test () =
+let fixup_test ?(trips = 12) ?(complete = false) () =
   let il = String.concat "\n" [
     "codes:"; "  Il422 [[12,6,2]]:";
     "    stab    X[0]X[3]X[6]X[9]"; "    stab    X[1]X[4]X[7]X[10]"; "    stab    X[2]X[5]X[8]X[11]";
@@ -240,7 +240,7 @@ let fixup_test () =
     "      when m[" ^ r ^ "]:"; "        frame " ^ fs;
     "      when m[" ^ r ^ "+1]:"; "        frame " ^ fs ] in
   let qppm = String.concat "\n" ([
-    "gadget toyTof():"; "  for 0 <= k < 12:";
+    "gadget toyTof():"; Printf.sprintf "  for 0 <= k < %d:" trips;
     "    prepare |CCZ> -> anc[8·k]";
     "    measure Z q[k] Z anc[8·k] -> m[16·k]"; "    measure Z q[12+k] Z anc[8·k+1] -> m[16·k+1]";
     "    measure X q[24+k] Z anc[8·k+2] -> m[16·k+2]";
@@ -260,9 +260,9 @@ let fixup_test () =
   let lower ~quiet:_ = Qec_lowering.compile_with (Qec_lowering.R1 "test") code source in
   let run uniform =
     Optional_passes.fuse_cx.cell := true; Optional_passes.uniform_fixups.cell := uniform;
-    Optional_passes.surgery_windows.cell := true;
+    Optional_passes.surgery_windows.cell := true; Optional_passes.window_completion.cell := complete;
     Fun.protect ~finally:(fun () -> Optional_passes.fuse_cx.cell := false; Optional_passes.uniform_fixups.cell := false;
-                           Optional_passes.surgery_windows.cell := false)
+                           Optional_passes.surgery_windows.cell := false; Optional_passes.window_completion.cell := false)
       (fun () -> let r, log = Surgery_windows_pass.lower_with_windows ~lower ~syms in
         (Qec_print.render r.Rules1.file, log)) in
   let windows log = List.find_map (fun l ->
@@ -272,8 +272,14 @@ let fixup_test () =
     let rec go i = i + n <= String.length text && (String.sub text i n = sub || go (i + 1)) in go 0 in
   check "without uniform fix-ups the fix-up stays guarded" (contains plain "when c[" && not (contains plain "when ¬"));
   check "with them, the readouts of the fresh block are guarded by the negated outcome" (contains out "when ¬");
-  check "the teleports get windows either way (6)" (windows plain_log = Some 6);
-  check "the fix-up's two data measurements get windows too (10)" (windows log = Some 10);
+  (* 12 trips cover whole orbits (two blocks of six labels); 4 trips cover two thirds of each orbit, which only
+     completion windows, with two dummy products per window *)
+  let want_plain, want = if trips = 12 then (Some 6, Some 10) else if complete then (Some 3, Some 5) else (Some 0, Some 0) in
+  check "the teleports' windows" (windows plain_log = want_plain);
+  check "the teleports' and the fix-ups' windows" (windows log = want);
+  if complete then check "completed windows measure dummy products" (List.exists (fun l ->
+      let n = String.length "completed by 2 dummy products" in
+      String.length l >= n && String.sub l (String.length l - n) n = "completed by 2 dummy products") log);
   let admit text =
     let f = Qec_text_input.parse text in
     match Qec_operand_families.validate f with
@@ -296,7 +302,9 @@ let fixup_test () =
   (match Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse out) with
    | _ -> ()
    | exception e -> check ("the windowed fix-ups compile: " ^ (match e with Failure m -> m | e -> Printexc.to_string e)) false);
-  print_endline "surgery windows pass: uniform fix-ups give the fix-up's data measurements windows; admitted and compiled"
+  Printf.printf "surgery windows pass: uniform fix-ups give the fix-up's data measurements windows (%d trips%s); admitted and compiled
+"
+    trips (if complete then ", orbits completed by dummy products" else "")
 
 let () =
   let shapes = [ { Surgery_windows.k = 1480; ell = 91; nfree = 16 }; { k = 37; ell = 4; nfree = 8 };
@@ -327,4 +335,5 @@ let () =
   conflict_test ();
   two_body_test "Z";
   two_body_test "X";
-  fixup_test ()
+  fixup_test ();
+  fixup_test ~trips:4 ~complete:true ()

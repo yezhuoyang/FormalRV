@@ -407,14 +407,21 @@ let outcome (m : merged_blk) = { lo = fold_ (Sub (m.mout.hi, Lit 2)); hi = m.mou
 (* A windowed merge's records move: its outcome band `P v + [out, out + 2)` over the trips of window w becomes the
    window's bit `c[c0 + v - r1]`. A read anywhere in the unit must be that outcome band in a loop over the same
    trips [lo, hi), or lie outside the merge's record space; otherwise the merge stays serial. *)
-type moved = { pitch : int; ml : int; mh : int; out : int; lo : int; hi : int; a : int; b : int
-             ; ws : Surgery_windows.window list; depth : int
-             ; mutable c0 : (Surgery_windows.window * idx) list }
+(* a window of a moved merge: its block, its trips [wr1, wr2] in trip order, and the labels that complete its orbits
+   (`window-completion`; none for a whole-orbit window) *)
+type win = { wblk : int; wr1 : int; wr2 : int; dummies : int list }
 
-(* the trips of a window, in trip order: labels l0, l0 + a, .. of block B are the wires k B + l *)
-let range env (mv : moved) (w : Surgery_windows.window) =
-  let r1 = (env.code.k * w.block + w.first_orbit - mv.b) / mv.a in
-  (r1, r1 + Surgery_windows.products env.orbits w - 1)
+type moved = { pitch : int; ml : int; mh : int; out : int; lo : int; hi : int; a : int; b : int
+             ; ws : win list; depth : int
+             ; mutable c0 : (win * idx) list }
+
+(* the trips of a window *)
+let range (_ : env) (_ : moved) (w : win) = (w.wr1, w.wr2)
+
+(* a whole-orbit window as a [win]: labels l0, l0 + a, .. of block B are the wires k B + l *)
+let win_of env ~a ~b (w : Surgery_windows.window) =
+  let r1 = (env.code.k * w.block + w.first_orbit - b) / a in
+  { wblk = w.block; wr1 = r1; wr2 = r1 + Surgery_windows.products env.orbits w - 1; dummies = [] }
 
 (* what a windowed group measures: the data factor, the port factor (two-body) *)
 type product = { dfac : lfactor; pfac : lfactor option }
@@ -446,8 +453,15 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
              | Some pr ->
                  (match Option.bind (wire_of env pr.dfac) (affine ~range:(lo, hi) v), affine ~range:(lo, hi) v m.mout.lo, affine ~range:(lo, hi) v m.mout.hi with
                   | Some (a, b), Some (p, ml), Some (p', mh) when a > 0 && p = p' ->
-                      let fits (w : Surgery_windows.window) = Surgery_windows.products o w <= env.cap in
-                      let ws = List.filter fits (Surgery_windows.windows ~complete:true o ~c:b ~a ~lo ~hi) in
+                      let ws =
+                        if !(Optional_passes.window_completion.cell) && pr.pfac <> None then
+                          List.filter_map (fun (cw : Surgery_windows.completion) ->
+                              let w = { wblk = cw.cblock; wr1 = cw.r1; wr2 = cw.r2; dummies = cw.dummies } in
+                              if w.wr2 - w.wr1 + 1 + List.length w.dummies <= env.cap then Some w else None)
+                            (Surgery_windows.completions o ~c:b ~a ~lo ~hi)
+                        else
+                          List.filter_map (fun w -> if Surgery_windows.products o w <= env.cap then Some (win_of env ~a ~b w) else None)
+                            (Surgery_windows.windows ~complete:true o ~c:b ~a ~lo ~hi) in
                       if ws = [] then (note (Printf.sprintf "wire %d + %d %s: no complete orbit set" b a v); None)
                       else Some (pr, m, rounds, { pitch = p; ml; mh; out = mh - 2; lo; hi; a; b; ws; depth; c0 = [] })
                   | _ -> None))
@@ -597,43 +611,79 @@ let hoist_ports (cur : cursor) v lo hi (pl : plan) =
     end
   end
 
-(* the windows of one product group, with serial loops before, between and after; bands from the tail *)
+(* the windows of one product group, with serial loops before, between and after; bands from the tail. A completed
+   window (`window-completion`) measures its dummy products first: data label d with a dummy port in |+> (|0> for an
+   X port), read out after the window in the other basis, and the data's Pauli frame on that readout (the product
+   then the readout is the identity up to that frame: test/uniform_fixups.ml). *)
 let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk), rounds, (mv : moved)) : prog =
   let k = env.code.k in
   let nrounds = Option.get (lit rounds) in
-  let pieces, last = List.fold_left (fun (acc, curtrip) (w : Surgery_windows.window) ->
+  let pieces, last = List.fold_left (fun (acc, curtrip) (w : win) ->
       let r1, r2 = range env mv w in
-      let n = r2 - r1 + 1 in
-      let labels = List.init n (fun i -> mv.b + mv.a * (r1 + i) - k * w.block) in
+      let n = r2 - r1 + 1 and nd = List.length w.dummies in
+      let labels = List.init n (fun i -> mv.b + mv.a * (r1 + i) - k * w.wblk) in
       let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (lit p.logical))) pr.pfac in
-      let sh = shape_of env pr.dfac.lkind labels port in
+      let sh = shape_of env pr.dfac.lkind (w.dummies @ labels) port in
       env.count <- env.count + 1;
       if not (List.mem sh.sys env.used) then env.used <- env.used @ [ sh.sys ];
       let wname = Printf.sprintf "%s_%d" sh.sys env.count in
+      (* the dummy ports: fresh blocks of the tail *)
+      let dports = if nd = 0 then None else Some (take cur `L nd) in
       let sanc = take cur `P sh.anc in
       let chk = take cur `P sh.rows in
       let syn = take cur `S (nrounds * sh.rows) in
-      let sout = take cur `R n in
+      let sout = take cur `R (nd + n) in
       let rd = take cur `R sh.anc in
-      mv.c0 <- (w, sout.lo) :: mv.c0;
+      mv.c0 <- (w, fold_ (Add (sout.lo, Lit nd))) :: mv.c0;
       (* the label a v + b - k B, nonnegative over the window's trips: a monus when b < k B *)
-      let d = mv.b - k * w.block in
+      let d = mv.b - k * w.wblk in
       let label = if d >= 0 then fold_ (Add (Mul (Lit mv.a, Var v), Lit d)) else fold_ (Sub (Mul (Lit mv.a, Var v), Lit (- d))) in
-      let dfac = { pr.dfac with patch = Lit w.block; logical = label; bound_depth = 0; lsel = None } in
+      let dfac = { pr.dfac with patch = Lit w.wblk; logical = label; bound_depth = 0; lsel = None } in
       let target = dfac :: (match pr.pfac with Some p -> [ { p with bound_depth = 0; lsel = None } ] | None -> []) in
       let fam = Some (v, Lit r1, Lit (r2 + 1), target) in
       let bfam = Option.map (fun (p : lfactor) -> (v, Lit r1, Lit (r2 + 1), p.lfam, p.patch)) pr.pfac in
-      env.log <- Printf.sprintf "window %s: %d products of block %d, trips %d .. %d%s" wname n w.block r1 r2
-          (if pr.pfac = None then "" else ", each with its port") :: env.log;
+      let pletter = match pr.pfac with Some p -> p.lkind | None -> Qppm_ast.Z in
+      let dport j = { lfam = "LogicalAncilla"; patch = (match dports with Some b -> fold_ (Add (b.lo, Lit j)) | None -> Lit 0)
+                    ; logical = Lit 0; lkind = pletter; bound_depth = 0; lsel = None } in
+      let ddata l = { pr.dfac with patch = Lit w.wblk; logical = Lit l; bound_depth = 0; lsel = None } in
+      let dproducts = List.mapi (fun j l -> [ ddata l; dport j ]) w.dummies in
+      let dblocks = List.mapi (fun j _ -> ("LogicalAncilla", (dport j).patch)) w.dummies in
+      (* a dummy port is prepared in the eigenbasis of the other letter and read out in it *)
+      let other = if pletter = Qppm_ast.X then Qppm_ast.Z else Qppm_ast.X in
+      let prep, readout = match dports with
+        | None -> ([], fun () -> [])
+        | Some band ->
+            let pc = match env.port_code with Some pc -> pc | None -> failwith "surgery-windows: a dummy port needs the port code" in
+            let ps = if pletter = Qppm_ast.X then PSZero else PSPlus in
+            ([ Stmt (Alloc (ALogical, band));
+               ForRange (v ^ "_d", Lit 0, Lit nd,
+                         Stmt (PrepState (ps, PFresh { lo = fold_ (Add (band.lo, Var (v ^ "_d"))); hi = fold_ (Add (band.lo, Add (Var (v ^ "_d"), Lit 1))) }))) ],
+             (* each dummy port read out by one surgery of its block, laid out after the window's bands (a destructive
+                readout of one logical is admitted only at k = 1) *)
+             fun () -> List.concat (List.mapi (fun j l ->
+                 let start : Resource_frame.t =
+                   { physical = Lit cur.phys; syndrome = Lit cur.syn; records = Lit cur.recs; logical = Lit cur.logi; source = Lit 0 } in
+                 let plan = Local_plan.place_measurement ~start ~block_name:(Printf.sprintf "%sD%d" wname j)
+                     ~destination:{ Qppm_ast.cidx = Lit 0; creg = Qppm_ast.M }
+                     (Local_plan.measurement_protocol ~code:pc ~commuting:true [ { (dport j) with lkind = other } ]) in
+                 let fin = Local_plan.measurement_finish plan in
+                 let int e = match lit e with Some n -> n | None -> failwith "surgery-windows: a dummy readout band is not literal" in
+                 cur.phys <- int fin.physical; cur.syn <- int fin.syndrome; cur.recs <- int fin.records;
+                 let _, sel = Local_plan.measurement_binding ~depth:mv.depth plan in
+                 [ Local_plan.measurement_body plan; Stmt (CondFrame ([ sel ], [ ddata l ])) ]) w.dummies)) in
+      let readouts = readout () in
+      env.log <- Printf.sprintf "window %s: %d products of block %d, trips %d .. %d%s%s" wname n w.wblk r1 r2
+          (if pr.pfac = None then "" else ", each with its port")
+          (if nd = 0 then "" else Printf.sprintf ", completed by %d dummy products" nd) :: env.log;
       (acc @ [ loop v curtrip r1 g.items;
-               seq [ Stmt (Alloc (APhys, sanc));
-                     Stmt (Surgery { sys = sh.sys; wname; products = []; blocks = [ (env.data, Lit w.block) ];
+               seq (prep @ [ Stmt (Alloc (APhys, sanc));
+                     Stmt (Surgery { sys = sh.sys; wname; products = dproducts; blocks = (env.data, Lit w.wblk) :: dblocks;
                                      pfam = fam; bfam; sanc; sout; scommuting = true; sdistinct = true });
                      Stmt (Alloc (APhys, chk));
                      Stmt (ExtractSurgery (wname, rounds, chk, syn));
                      Stmt (Decode (rounds, Some (CSyn, syn)));
                      Stmt (Decode (rounds, Some (CRec, sout)));
-                     Stmt (SplitSurgery ([], fam, wname, rd)) ] ], r2 + 1)) ([], lo) mv.ws in
+                     Stmt (SplitSurgery (dproducts, fam, wname, rd)) ] @ readouts) ], r2 + 1)) ([], lo) mv.ws in
   seq (pieces @ [ loop v last hi g.items ])
 
 (* The unit: plan every loop with literal bounds, keep the merges whose records every read of the unit allows,

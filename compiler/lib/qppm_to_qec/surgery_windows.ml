@@ -47,6 +47,36 @@ let windows ?(complete = false) (o : orbits) ~c ~a ~lo ~hi : window list =
         go (b + 1) acc in
     go b0 []
 
+(** Orbit completion (`--opt window-completion`): in each block the progression c + a*r (lo <= r < hi) touches, its
+    trips on orbit labels [r1, r2] (labels below nfree * ell; the fixed labels come after them in the block and stay
+    serial), and the labels that complete the orbits those trips touch. A window measures the orbits whole: each
+    completing label with a dummy port, the identity up to a Pauli frame (test/uniform_fixups.ml). The labels of one
+    block are listed (at most k of them); no trip outside a block's window is visited. *)
+type completion = { cblock : int; r1 : int; r2 : int; dummies : int list }
+
+let completions (o : orbits) ~c ~a ~lo ~hi : completion list =
+  if hi <= lo || a <= 0 || c + a * lo < 0 then []
+  else
+    let first = c + a * lo and last = c + a * (hi - 1) in
+    let nl = o.nfree * o.ell in
+    let cdiv x y = - (fdiv (- x) y) in
+    let rec go b acc =
+      if o.k * b > last then List.rev acc
+      else
+        let base = o.k * b in
+        let rlo = max lo (cdiv (base - c) a) and rhi = min (hi - 1) (fdiv (base + nl - 1 - c) a) in
+        let acc =
+          if rlo > rhi then acc
+          else
+            let real = Hashtbl.create 64 in
+            for r = rlo to rhi do Hashtbl.replace real (c + a * r - base) () done;
+            let orbs = List.sort_uniq compare (Hashtbl.fold (fun l () acc -> (l mod o.nfree) :: acc) real []) in
+            let dummies = List.concat_map (fun ob ->
+                List.filter (fun l -> not (Hashtbl.mem real l)) (List.init o.ell (fun sh -> ob + o.nfree * sh))) orbs in
+            { cblock = b; r1 = rlo; r2 = rhi; dummies = List.sort compare dummies } :: acc in
+        go (b + 1) acc in
+    go (max 0 (fdiv first o.k)) []
+
 (** The number of products of the progression that whole-orbit windows measure. *)
 let window_products ?complete o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + products o w) 0 (windows ?complete o ~c ~a ~lo ~hi)
 

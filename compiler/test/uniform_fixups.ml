@@ -66,4 +66,17 @@ let () =
       ("CZ", Code.PZ,
        [ ([ (b, Code.PX); (c, Code.PZ) ], (rb, Code.PX)); ([ (b, Code.PZ) ], (rb, Code.PZ));
          ([ (b, Code.PZ); (c, Code.PX) ], (rc, Code.PX)); ([ (c, Code.PZ) ], (rc, Code.PZ)) ]) ];
-  print_endline "uniform fix-ups: R1's gadget and the uniform form, needed, are the CX and CZ gates; not needed, the identity (exact, every outcome)"
+  (* the dummy product of a completed window (Surgery_windows_pass, `window-completion`): P_d x Z_N with N in |+>,
+     then X_N, frame P_d on that readout; and P_d x X_N with N in |0>, then Z_N: the identity on every outcome *)
+  List.iter (fun (pname, p, port, readout, prepare) ->
+      let t = create 6 in
+      h t b; cnot t b rb; h t c; cnot t c rc; prepare t;
+      let _ = measure t ([ (b, p) ] @ [ (x, port) ]) in
+      let r = measure t [ (x, readout) ] in
+      frame t r [ (b, p) ];
+      check ("a dummy product " ^ pname ^ " is the identity for every outcome") (is_gate t identity))
+    [ ("Z_d x Z_N, N in |+>", Code.PZ, Code.PZ, Code.PX, (fun t -> h t x));
+      ("X_d x Z_N, N in |+>", Code.PX, Code.PZ, Code.PX, (fun t -> h t x));
+      ("Z_d x X_N, N in |0>", Code.PZ, Code.PX, Code.PZ, (fun _ -> ()));
+      ("X_d x X_N, N in |0>", Code.PX, Code.PX, Code.PZ, (fun _ -> ())) ];
+  print_endline "uniform fix-ups: R1's gadget and the uniform form, needed, are the CX and CZ gates; not needed, the identity; dummy products are the identity (exact, every outcome)"
