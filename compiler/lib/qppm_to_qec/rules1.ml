@@ -1685,6 +1685,40 @@ let lower_h (c : ctx) (q : pfactor) : prog =
     [ Stmt (Alloc (ALogical, block)); Stmt (PrepState (PSPlus, PFresh block)); s1; s2; fix; s3; s4
     ; Stmt (CondFrame ([ m1; m4 ], [ xq ])); Stmt (CondFrame ([ m2; m3 ], [ zq ])) ]
 
+(* `--opt uniform-fixups`: the CX or CZ fix-up selected by [m] (`lower_fused` lays it out on one fresh block x:
+   |+>_x, M(P1 Z_x), M(X_x P2), M(Z_x)), with its two data measurements run whether or not it is needed, on two
+   fresh blocks: x in |+> and y in |0>; M(P1 Z_x) -> d1 and M(X_y P2) -> d2 (they commute); when needed, the Bell
+   measurement M(Z_x Z_y) -> b1, M(X_x X_y) -> b2 joins the two into the gate; then M(X_x) -> r1 and M(Z_y) -> r2.
+   Frames: needed, P1 on d2 and b2, P2 on d1 and b1; not needed, P1 on r1, P2 on r2. Only ancilla measurements
+   depend on [m], and only through a positive guard (the listing has no negated guard; the frames' negations are
+   expanded). The paper runs these fix-ups as layers of parallel ZZ or ZX measurements on up to 3P ancilla logical
+   qubits (Cain-Xu main.tex:764); a surgery window measures a fixed set, not one chosen by outcomes. Exact on every
+   outcome for CX and CZ: test/uniform_fixups.ml (stabilizer simulation with symbolic outcomes). *)
+let uniform_fixups = Optional_passes.uniform_fixups.cell
+
+let uniform_fused (c : ctx) (m : csel) (ctrl : pfactor) (targ : pfactor) : prog =
+  let cf = of_factor c ctrl and tf = of_factor c targ in
+  let start = resource_cursors c in
+  let blocks = { lo = start.logical; hi = fold (Add (start.logical, Lit 2)) } in
+  set_resource_cursors c { start with logical = blocks.hi };
+  let at k = fold (Add (blocks.lo, Lit k)) in
+  let one k = { lo = at k; hi = at (k + 1) } in
+  let port k kind =
+    { lfam = c.lanc_band.fam; patch = at k; logical = Lit 0; lkind = kind; bound_depth = c.depth; lsel = None } in
+  let d1, s1 = rv_surgery c [ cf; port 0 Z ] in
+  let d2, s2 = rv_surgery c [ port 1 X; tf ] in
+  let b1, t1 = rv_surgery c [ port 0 Z; port 1 Z ] in
+  let b2, t2 = rv_surgery c [ port 0 X; port 1 X ] in
+  let r1, u1 = rv_readout c (port 0 X) in
+  let r2, u2 = rv_readout c (port 1 Z) in
+  let skip = Qec_ast.negate m in
+  let when_ g sel f = Guard ([ g ], Stmt (CondFrame ([ sel ], [ f ]))) in
+  seq_all
+    [ Stmt (Alloc (ALogical, blocks)); Stmt (PrepState (PSPlus, PFresh (one 0))); Stmt (PrepState (PSZero, PFresh (one 1)))
+    ; d1; d2; Guard ([ m ], seq_all [ b1; b2 ]); r1; r2
+    ; when_ m s2 cf; when_ m t2 cf; when_ m s1 tf; when_ m t1 tf
+    ; when_ skip u1 cf; when_ skip u2 tf ]
+
 let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : pfactor) : prog =
   let zc = if toffoli then { zc with kind = X } else zc in
   let fa = of_factor c za and fb = of_factor c zb and fc = of_factor c zc in
@@ -1737,8 +1771,9 @@ let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : p
     end else
       [ magic; pa; pb; pc; rx; ry; rz
       ; Stmt (CondFrame ([ sx ], [ fa ])); Stmt (CondFrame ([ sy ], [ fb ])); Stmt (CondFrame ([ sz ], [ fc ]))
-      ; Guard ([ ma ], lower_fused c zb zc); Guard ([ mb ], lower_fused c za zc)
-      ; Guard ([ mc ], lower_fused c za zb) ] in
+      ; (if !uniform_fixups then uniform_fused c ma zb zc else Guard ([ ma ], lower_fused c zb zc))
+      ; (if !uniform_fixups then uniform_fused c mb za zc else Guard ([ mb ], lower_fused c za zc))
+      ; (if !uniform_fixups then uniform_fused c mc za zb else Guard ([ mc ], lower_fused c za zb)) ] in
   seq_all
     (body @ [
       Guard ([ ma ], Stmt (CondFrame ([ mb ], [ fc ])))
@@ -2361,6 +2396,22 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
           (Stmt (CondFrame ([ sel ], tgt)), dsel, n)
       | FrameC _ ->
           refuse "FrameC has no signed angle in the OCaml source representation; it cannot be compiled as a Pauli frame"
+      (* `--opt uniform-fixups`: a guard whose body is exactly one fused CX or CZ (the source's CCZ fix-ups) runs its
+         data measurements on both outcomes (`uniform_fused`) *)
+      | _ when !uniform_fixups && capture = None
+               && (match spine_take 17 body with
+                   | Some (items, Nop) -> (match match_fused items with
+                       | Some (FusedCX, _, _) -> !fuse_cx_enabled
+                       | Some (FusedCZ, _, _) -> !fuse_cz_enabled
+                       | None -> false)
+                   | _ -> false)
+               && (match fusable_cx body with Some (_, _, Nop) -> true | _ -> false) ->
+          (match spine_take 17 body with
+           | Some (items, Nop) ->
+               (match match_fused items with
+                | Some (_, ctrl, targ) -> (uniform_fused c sel ctrl targ, dsel, n)
+                | None -> assert false)
+           | _ -> assert false)
       | _ ->
           let pb, db, n1 = lower_in ?capture c declared lg n body in
           (* Retain nested and empty guard nodes for source-aligned replay.

@@ -48,6 +48,8 @@ let batch = make "batch" "FORMALRV_QEC_BATCH" "QEC"
   "with ccz-twist: the three commuting twisted readouts become one mergebatch"
 let parallel_toffoli = make "parallel-toffoli" "FORMALRV_PARALLEL_TOFFOLI" "QEC"
   "independent fused Toffolis are wrapped in one-trip loops (a scheduling hint for R2)"
+let uniform_fixups = make "uniform-fixups" "FORMALRV_UNIFORM_FIXUPS" "QEC"
+  "with fuse-ccz or fuse-toffoli: the data measurements of each CZ fixup run whether or not it is needed (an X and a Z readout of its fresh block make an unneeded one the identity), so that they can be measured in parallel"
 let fuse_hcxh = make "fuse-hcxh" "FORMALRV_FUSE_HCXH" "VQEC"
   "H_t CX(c,t) H_t becomes one lattice-surgery CZ"
 let reset_read = make "reset-read" "FORMALRV_RESET_READ" "VQEC"
@@ -75,7 +77,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
-let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli;
+let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; pipeline_carry; prefetch_magic; surgery_windows ]
 

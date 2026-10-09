@@ -558,35 +558,43 @@ let cut_reader env u lo hi items (moved : moved list) : prog =
       | _ -> [] in
     seq (segs (List.filter (fun c -> c >= lo && c <= hi) cuts))
 
-(* the CCZ ports of a planned loop: the group allocating the blocks its two-body windows name, renamed into the
-   tail; the plan's groups and products are renamed in place, the allocation goes before the loops *)
+(* the ports of a planned loop: every group allocating blocks that its two-body windows name (the CCZ state's, and
+   with `uniform-fixups` each fix-up's fresh block), renamed into a band of the tail of its own; the plan's groups
+   and products are renamed in place, the allocations go before the loops. A two-body product whose port no
+   allocation of the loop covers stays serial. *)
 let hoist_ports (cur : cursor) v lo hi (pl : plan) =
   let ports = List.filter_map (function Some ((pr : product), _, _, _) -> pr.pfac | None -> None) (Array.to_list pl.per) in
   if ports <> [] then begin
-    let js = List.map (fun (f : lfactor) -> affine ~range:(lo, hi) v f.patch) ports in
-    let alloc = List.find_map (fun (i, (g : group)) -> match g.items with
+    let form (f : lfactor) = affine ~range:(lo, hi) v f.patch in
+    let allocs = List.filter_map (fun (i, (g : group)) -> match g.items with
         | [ Stmt (Alloc (ALogical, b)) ] ->
             (match affine ~range:(lo, hi) v b.lo, affine ~range:(lo, hi) v b.hi with
-             | Some (p, l), Some (p', h) when p = p' && List.for_all (function Some (q, j) -> q = p && l <= j && j < h | None -> false) js ->
-                 Some (i, p, l, h)
+             | Some (p, l), Some (p', h) when p = p' && l < h -> Some (i, p, l, h)
              | _ -> None)
         | _ -> None) (List.mapi (fun i g -> (i, g)) (Array.to_list pl.gs)) in
-    match alloc with
-    | None ->
-        (* no allocation of the ports in this loop: its two-body products stay serial *)
-        Array.iteri (fun i x -> match x with Some ((pr : product), _, _, _) when pr.pfac <> None -> pl.per.(i) <- None | _ -> ()) pl.per
-    | Some (ia, pitch, l, h) ->
-        let tail = take cur `L ((h - l) * (hi - lo)) in
-        let t0 = Option.get (lit tail.lo) in
-        let f = relocate v ~pitch ~l ~h ~lo ~hi ~t0 in
-        pl.gs <- Array.mapi (fun i (g : group) ->
-            if i = ia then { items = []; merge = None } else { g with items = List.map (map_lanc f) g.items }) pl.gs;
-        Array.iteri (fun i x -> match x with
-            | Some ((pr : product), m, r, mv) ->
-                pl.per.(i) <- Some ({ pr with pfac = Option.map (fun (x : lfactor) ->
-                    { x with patch = Option.value ~default:x.patch (f x.patch) }) pr.pfac }, m, r, mv)
-            | None -> ()) pl.per;
-        pl.pre <- [ Stmt (Alloc (ALogical, tail)) ]
+    let covers (_, p, l, h) = function Some (q, j) -> q = p && l <= j && j < h | None -> false in
+    let used = List.filter (fun a -> List.exists (fun f -> covers a (form f)) ports) allocs in
+    Array.iteri (fun i x -> match x with
+        | Some ((pr : product), _, _, _) ->
+            (match pr.pfac with
+             | Some f when not (List.exists (fun a -> covers a (form f)) used) -> pl.per.(i) <- None
+             | _ -> ())
+        | None -> ()) pl.per;
+    if used <> [] then begin
+      let moved = List.map (fun (ia, pitch, l, h) ->
+          let tail = take cur `L ((h - l) * (hi - lo)) in
+          (ia, tail, relocate v ~pitch ~l ~h ~lo ~hi ~t0:(Option.get (lit tail.lo)))) used in
+      let f e = List.find_map (fun (_, _, g) -> g e) moved in
+      pl.gs <- Array.mapi (fun i (g : group) ->
+          if List.exists (fun (ia, _, _) -> ia = i) moved then { items = []; merge = None }
+          else { g with items = List.map (map_lanc f) g.items }) pl.gs;
+      Array.iteri (fun i x -> match x with
+          | Some ((pr : product), m, r, mv) ->
+              pl.per.(i) <- Some ({ pr with pfac = Option.map (fun (x : lfactor) ->
+                  { x with patch = Option.value ~default:x.patch (f x.patch) }) pr.pfac }, m, r, mv)
+          | None -> ()) pl.per;
+      pl.pre <- List.map (fun (_, tail, _) -> Stmt (Alloc (ALogical, tail))) moved
+    end
   end
 
 (* the windows of one product group, with serial loops before, between and after; bands from the tail *)

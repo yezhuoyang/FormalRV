@@ -221,6 +221,82 @@ let two_body_test letter =
   check "the staged compiler lowered the windows into round units" (List.exists (fun l -> has l "C2 surgery windows:") report);
   Printf.printf "surgery windows pass: two-body windows (%s on the data, Z on the CCZ port) through R1's reserved tail, admitted and compiled\n" letter
 
+(* A Toffoli layer as CainXu's source writes it: a CCZ teleport and its fix-up CX, guarded by the first teleport's
+   outcome (the seventeen-statement pattern R1 fuses). With `--opt uniform-fixups` the fix-up's data measurements
+   run on both outcomes, so they get windows of their own beside the teleports'. *)
+let fixup_test () =
+  let il = String.concat "\n" [
+    "codes:"; "  Il422 [[12,6,2]]:";
+    "    stab    X[0]X[3]X[6]X[9]"; "    stab    X[1]X[4]X[7]X[10]"; "    stab    X[2]X[5]X[8]X[11]";
+    "    stab    Z[0]Z[3]Z[6]Z[9]"; "    stab    Z[1]Z[4]Z[7]Z[10]"; "    stab    Z[2]Z[5]Z[8]Z[11]";
+    "    logX[0] X[0]X[3]"; "    logX[1] X[0]X[6]"; "    logX[2] X[1]X[4]"; "    logX[3] X[1]X[7]"; "    logX[4] X[2]X[5]"; "    logX[5] X[2]X[8]";
+    "    logZ[0] Z[0]Z[6]"; "    logZ[1] Z[0]Z[3]"; "    logZ[2] Z[1]Z[7]"; "    logZ[3] Z[1]Z[4]"; "    logZ[4] Z[2]Z[8]"; "    logZ[5] Z[2]Z[5]";
+    "  symmetry tau of Il422 shift=3 labels=2"; "";
+    "program[LogicData: 1, c: 0, ancilla: 0] (Il422[1] LogicData):"; "  skip"; "" ] in
+  let quarter a fs r = [
+    "      prepare |Y+> -> anc[" ^ a ^ "]";
+    "      measure " ^ fs ^ " Z anc[" ^ a ^ "] -> m[" ^ r ^ "]";
+    "      measure X anc[" ^ a ^ "] -> m[" ^ r ^ "+1]";
+    "      when m[" ^ r ^ "]:"; "        frame " ^ fs;
+    "      when m[" ^ r ^ "+1]:"; "        frame " ^ fs ] in
+  let qppm = String.concat "\n" ([
+    "gadget toyTof():"; "  for 0 <= k < 12:";
+    "    prepare |CCZ> -> anc[8·k]";
+    "    measure Z q[k] Z anc[8·k] -> m[16·k]"; "    measure Z q[12+k] Z anc[8·k+1] -> m[16·k+1]";
+    "    measure X q[24+k] Z anc[8·k+2] -> m[16·k+2]";
+    "    measure X anc[8·k] -> m[16·k+3]"; "    measure X anc[8·k+1] -> m[16·k+4]"; "    measure X anc[8·k+2] -> m[16·k+5]";
+    "    when m[16·k+3]:"; "      frame Z q[k]"; "    when m[16·k+4]:"; "      frame Z q[12+k]";
+    "    when m[16·k+5]:"; "      frame X q[24+k]";
+    "    when m[16·k]:" ]
+    @ quarter "8·k+3" "Z q[12+k] X q[24+k]" "16·k+6"
+    @ quarter "8·k+4" "Z q[12+k]" "16·k+8" @ [ "      frame Z q[12+k]" ]
+    @ quarter "8·k+5" "X q[24+k]" "16·k+10" @ [ "      frame X q[24+k]";
+    ""; "program[q: 36, c: 1]:"; "  toyTof()"; "" ]) in
+  let catalog = Qec_text_input.parse il in
+  let source = Qppm_parse.parse_file qppm in
+  let source = { source with Qppm_ast.codes_decl = source.Qppm_ast.codes_decl @ catalog.Qec_ast.codes } in
+  let code = Code.resolve ~declared:source.Qppm_ast.codes_decl "Il422" 2 in
+  let syms = List.filter (function Qec_ast.SSym _ -> true | _ -> false) catalog.Qec_ast.fsurgery in
+  let lower ~quiet:_ = Qec_lowering.compile_with (Qec_lowering.R1 "test") code source in
+  let run uniform =
+    Optional_passes.fuse_cx.cell := true; Optional_passes.uniform_fixups.cell := uniform;
+    Optional_passes.surgery_windows.cell := true;
+    Fun.protect ~finally:(fun () -> Optional_passes.fuse_cx.cell := false; Optional_passes.uniform_fixups.cell := false;
+                           Optional_passes.surgery_windows.cell := false)
+      (fun () -> let r, log = Surgery_windows_pass.lower_with_windows ~lower ~syms in
+        (Qec_print.render r.Rules1.file, log)) in
+  let windows log = List.find_map (fun l -> Scanf.sscanf_opt l "surgery-windows: %d windows of %d shapes" (fun w _ -> w)) log in
+  let plain, plain_log = run false and out, log = run true in
+  let contains text sub = let n = String.length sub in
+    let rec go i = i + n <= String.length text && (String.sub text i n = sub || go (i + 1)) in go 0 in
+  check "without uniform fix-ups the fix-up stays guarded" (contains plain "when c[" && not (contains plain "when ¬"));
+  check "with them, the readouts of the fresh block are guarded by the negated outcome" (contains out "when ¬");
+  check "the teleports get windows either way (6)" (windows plain_log = Some 6);
+  check "the fix-up's two data measurements get windows too (10)" (windows log = Some 10);
+  let admit text =
+    let f = Qec_text_input.parse text in
+    match Qec_operand_families.validate f with
+    | Error m -> Error ("operand families: " ^ m)
+    | Ok () -> (match Qec_scalar_scope.validate f with
+        | Error m -> Error ("scalar scope: " ^ m)
+        | Ok () -> Qec_surgery_certificate.validate f) in
+  (match admit out with Ok () -> () | Error m -> check ("the windowed fix-ups are admitted: " ^ m) false);
+  let machine = String.concat "" [
+    "machine { qubits: 1000000000 total, factories: 4 total, max_parallel_gates: 1000000000 total, decoders: 1000000000 total, ";
+    "classical_data_bandwidth: 1000000000 bits/us, qubit_routing_bandwidth: 1000000000 qubits/us, ancilla_bandwidth: 1000000000 qubits/us, ";
+    "gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, ";
+    "magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }\n\n";
+    "spec factory:\n  resource { output_qubits: 12 total, workspace_qubits: 10 total, latency: 100000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }\n\n";
+    "spec factory_ccz:\n  resource { output_qubits: 36 total, workspace_qubits: 10 total, latency: 100000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }\n" ] in
+  let spec_text = String.concat "" [
+    "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n";
+    "spec toyTof:\n  resource { qubits: 1000000000 total, runtime: 100000000000 ns, gates: 999990000 total, factories: 4 total, decoders: 999990000 total, ";
+    "classical_data_bandwidth: 1000000000 bits/us, qubit_routing_bandwidth: 1000000000 qubits/us, ancilla_bandwidth: 1000000000 qubits/us }\n" ] in
+  (match Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse out) with
+   | _ -> ()
+   | exception e -> check ("the windowed fix-ups compile: " ^ (match e with Failure m -> m | e -> Printexc.to_string e)) false);
+  print_endline "surgery windows pass: uniform fix-ups give the fix-up's data measurements windows; admitted and compiled"
+
 let () =
   let shapes = [ { Surgery_windows.k = 1480; ell = 91; nfree = 16 }; { k = 37; ell = 4; nfree = 8 };
                  { k = 20; ell = 3; nfree = 4 } ] in
@@ -249,4 +325,5 @@ let () =
   pass_test ();
   conflict_test ();
   two_body_test "Z";
-  two_body_test "X"
+  two_body_test "X";
+  fixup_test ()

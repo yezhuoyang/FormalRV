@@ -1326,6 +1326,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name uniform_fixups)
+ (modules uniform_fixups)
+ (libraries formalrv_compile))
+
+(test
  (name surgery_rounds)
  (modules surgery_rounds)
  (libraries unix formalrv_compile))
