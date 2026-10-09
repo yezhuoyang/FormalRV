@@ -1696,6 +1696,47 @@ let lower_h (c : ctx) (q : pfactor) : prog =
    outcome for CX and CZ: test/uniform_fixups.ml (stabilizer simulation with symbolic outcomes). *)
 let uniform_fixups = Optional_passes.uniform_fixups.cell
 
+(* A guarded body that `uniform_fused` takes: one fused CX or CZ (`match_fused`; with `fuse-hcxh` also
+   `match_hcxh`'s H_t CX(c,t) H_t, a CZ), then nothing but Pauli frames.  [count] records the fusion as
+   `fusable_cx` and the H.CX.H rule do. *)
+let guard_fused_frames ?(count = false) (body : ast) : (pfactor * pfactor * pfactor list list) option =
+  let key f = norm (fold (of_gexpr f.qubit)) in
+  let positive = function Lit n -> n > 0 | _ -> false in
+  let rec frames acc = function
+    | Nop -> Some (List.rev acc)
+    | FrameP pl -> Some (List.rev (pl :: acc))
+    | App (App (a, b), rest) -> frames acc (App (a, App (b, rest)))
+    | App (Nop, rest) -> frames acc rest
+    | App (FrameP pl, rest) -> frames (pl :: acc) rest
+    | _ -> None in
+  let fused = match spine_take 17 body with
+    | Some (items, rest) ->
+        (match match_fused items with
+         | Some (FusedCX, ctrl, targ) when !fuse_cx_enabled -> Some (`CX, ctrl, targ, rest)
+         | Some (FusedCZ, a, b) when !fuse_cz_enabled && key a <> key b -> Some (`CZ, a, b, rest)
+         | _ -> None)
+    | None -> None in
+  let fused = match fused with
+    | Some _ -> fused
+    | None when !fuse_hcxh_enabled ->
+        (match spine_take 47 body with
+         | Some (items, rest) -> Option.map (fun (ctrl, targ) -> (`HCXH, ctrl, targ, rest)) (match_hcxh items)
+         | None -> None)
+    | None -> None in
+  Option.bind fused (fun (kind, ctrl, targ, rest) ->
+      Option.map (fun fr ->
+          if count then begin
+            match kind with
+            | `CX -> if not (check_pauli_factors "fused CX" [ ctrl; targ ]) then incr fused_cx_obligations;
+                incr fused_cx_count
+            | `CZ -> if not (positive (fold (Sub (key ctrl, key targ))) || positive (fold (Sub (key targ, key ctrl))))
+                then incr fused_cx_obligations;
+                incr fused_cz_count
+            | `HCXH -> if not (check_pauli_factors "fused CZ" [ ctrl; targ ]) then incr fused_cx_obligations;
+                incr fused_hcxh_count
+          end;
+          (ctrl, targ, fr)) (frames [] rest))
+
 let uniform_fused (c : ctx) (m : csel) (ctrl : pfactor) (targ : pfactor) : prog =
   let cf = of_factor c ctrl and tf = of_factor c targ in
   let start = resource_cursors c in
@@ -2396,22 +2437,13 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
           (Stmt (CondFrame ([ sel ], tgt)), dsel, n)
       | FrameC _ ->
           refuse "FrameC has no signed angle in the OCaml source representation; it cannot be compiled as a Pauli frame"
-      (* `--opt uniform-fixups`: a guard whose body is exactly one fused CX or CZ (the source's CCZ fix-ups) runs its
-         data measurements on both outcomes (`uniform_fused`) *)
-      | _ when !uniform_fixups && capture = None
-               && (match spine_take 17 body with
-                   | Some (items, Nop) -> (match match_fused items with
-                       | Some (FusedCX, _, _) -> !fuse_cx_enabled
-                       | Some (FusedCZ, _, _) -> !fuse_cz_enabled
-                       | None -> false)
-                   | _ -> false)
-               && (match fusable_cx body with Some (_, _, Nop) -> true | _ -> false) ->
-          (match spine_take 17 body with
-           | Some (items, Nop) ->
-               (match match_fused items with
-                | Some (_, ctrl, targ) -> (uniform_fused c sel ctrl targ, dsel, n)
-                | None -> assert false)
-           | _ -> assert false)
+      (* `--opt uniform-fixups`: a guard whose body is one fused CX or CZ (the source's CCZ fix-ups; with `fuse-hcxh`
+         also H_t CX(c,t) H_t) followed only by Pauli frames (a measured uncompute's flip of its ancilla) runs its data
+         measurements on both outcomes (`uniform_fused`), then the frames under the guard *)
+      | _ when !uniform_fixups && capture = None && guard_fused_frames body <> None ->
+          let ctrl, targ, frames = Option.get (guard_fused_frames ~count:true body) in
+          (seq_all (uniform_fused c sel ctrl targ
+                    :: List.map (fun pl -> Stmt (CondFrame ([ sel ], List.map (of_factor c) pl))) frames), dsel, n)
       | _ ->
           let pb, db, n1 = lower_in ?capture c declared lg n body in
           (* Retain nested and empty guard nodes for source-aligned replay.

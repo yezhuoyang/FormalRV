@@ -90,4 +90,31 @@ let () =
         (sign_of t [ (b, p) ] = Some s && holds t [ (c, Code.PX); (rc, Code.PX) ] && holds t [ (c, Code.PZ); (rc, Code.PZ) ]
          && holds t [ (b, p); (rb, p) ]))
     [ ("Z_d", Code.PZ); ("X_d", Code.PX) ];
-  print_endline "uniform fix-ups: R1's gadget and the uniform form, needed, are the CX and CZ gates; not needed, the identity; dummy products are the identity; a |0> port measures the data product (exact, every outcome)"
+  (* R1's guard rule: a measured uncompute `H a; measure a -> c; when c: H t; CX(s, t); H t; X a` (the decoded
+     lookup's cell, GE2019's AND uncompute) is the uniform fix-up then the frame on a: no merge on a data qubit
+     stays under a guard.  Without `uniform-fixups` the CZ's data merges are guarded. *)
+  let guarded_data uniform =
+    let trivial : Code.block =
+      { name = "Trivial"; n = 1; k = 1; d = 1; stabs = []
+      ; log_x = [ Code.uniform Code.PX [ 0 ] ]; log_z = [ Code.uniform Code.PZ [ 0 ] ]; phases = [] } in
+    let open Gexpr in
+    let body = Prog.CSeq (Prog.CH (Lit 2), Prog.CSeq (Prog.CCXg (Lit 1, Lit 2), Prog.CSeq (Prog.CH (Lit 2), Prog.CX_ (Lit 0)))) in
+    let circ = Prog.CSeq (Prog.CH (Lit 0), Prog.CSeq (Prog.CMeasure (Lit 0, Lit 0), Prog.CCif (Lit 0, body))) in
+    Rules1.uniform_fixups := uniform;
+    Rules1.fuse_cx_enabled := true; Rules1.fuse_cz_enabled := true; Rules1.fuse_hcxh_enabled := true;
+    Rules1.fused_hcxh_count := 0;
+    let qec, _, _ = Rules1.lower_in (Rules1.ctx_of_code trivial) [] [] 0 (Passes.to_ppm circ) in
+    Rules1.uniform_fixups := false;
+    Rules1.fuse_cx_enabled := false; Rules1.fuse_cz_enabled := false; Rules1.fuse_hcxh_enabled := false;
+    check "the guarded H.CX.H is one fused CZ" (!Rules1.fused_hcxh_count = 1);
+    let rec count inside = function
+      | Qec_ast.Stmt (Qec_ast.MergeOp (t, _)) ->
+          if inside && List.exists (fun (f : Qec_ast.lfactor) -> f.lfam <> "LogicalAncilla") t then 1 else 0
+      | Qec_ast.Seq (a, b) -> count inside a + count inside b
+      | Qec_ast.Guard (_, p) -> count true p
+      | Qec_ast.ForRange (_, _, _, p) -> count inside p
+      | _ -> 0 in
+    count false qec in
+  check "a measured uncompute's fix-up is uniform: no data merge under its guard" (guarded_data true = 0);
+  check "without uniform-fixups its data merges are guarded" (guarded_data false > 0);
+  print_endline "uniform fix-ups: R1's gadget and the uniform form, needed, are the CX and CZ gates; not needed, the identity; dummy products are the identity; a |0> port measures the data product (exact, every outcome); a measured uncompute's guarded H.CX.H and flip lower uniformly"
