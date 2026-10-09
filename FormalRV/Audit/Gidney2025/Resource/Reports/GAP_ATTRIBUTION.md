@@ -87,10 +87,10 @@ around the operations: the steps leave 0.6% of their pitch idle.
 
 | Kind | Per prime | Share | Class |
 |---|---:|---:|---|
-| lookups (power products, fan-out, release) | 50.905 s | 44.9% | A (2.5) |
+| lookups (power products, fan-out, release) | 50.905 s | 44.9% | A (2.5, 2.6, 2.8) |
 | additions (in-place, modular, conditional, comparison) | 27.445 s | 24.2% | A (2.5) |
 | measured fix-ups, reserved as taken | 15.809 s | 13.9% | F as a bound; at the paper's one half it would be 7.9 s |
-| streaming the exponent from cold storage and back | 10.377 s | 9.1% | G-stream: the paper leaves it to its 100K-qubit slack and to future work (l.1176–1180) |
+| streaming the exponent from cold storage and back | 10.377 s | 9.1% | mostly A: our cold-code model merges and decodes the whole yoked block (2.8); the paper leaves the schedule to future work (G-stream, l.1176–1180) |
 | phaseups (power products, parity grids, release) | 4.502 s | 4.0% | A (2.5) |
 | X readouts after each addition | 2.774 s | 2.4% | A |
 | copies (CX cascades, register swaps) | 1.021 s | 0.9% | A |
@@ -117,8 +117,12 @@ from the listing's start times:
 | 236.0 – 856.5 µs | 620.5 µs | three conditional correction blocks in sequence, about 207 µs each, every one reserved as taken | Clifford corrections teleported into Pauli products and applied after the operation, "rather than in a reaction limited fashion" (l.1346–1349; caption of fig. `adder-step-mock-ups`, l.1413) |
 | 874.9 – 1,170.7 µs | 295.8 µs | the carry's CNOTs as three more waves of merges, then frame updates | the adder identity's three Z-parity products (l.1329–1338): the carry is computed by the same surgery that consumes the state |
 
-Every merge is 25 rounds of 1,175 ns plus its decode, so sequential merges start about 47 µs apart. The
-paper's surgery step is 25 rounds of 1 µs.
+**Every merge step is about 47 µs; the paper's is 25 µs.** Our listing does not model a merge as one merged
+patch. It first measures the logical product 25 times in sequence, each time through a 13-qubit cat state
+(`for rv_s < 25 every 700 ns`, 17.5 µs), and only then runs the patches' 25 rounds of 1,175 ns (29.4 µs). In
+lattice surgery the seam checks are measured inside the merged patch's own d rounds of 1 µs (l.1192). So
+the AND is about 25 sequential surgery steps at 1.9 times the paper's step: ours (A), both the number of
+steps and the time per step.
 
 The lookups and phaseups use the same AND. The paper lets those ANDs *wander*: it teleports them without
 correction and folds the corrections into the classical control (l.1509–1518, l.1558–1559). Ours corrects
@@ -138,6 +142,27 @@ vacuous. Break-even, `2·pI·V ≤ 0.1`, needs pI ≤ 4.6·10⁻¹⁷, about 22 
 larger code distance and more qubits. A yoked block-round counts once here although the block holds 194
 logical qubits, so per logical qubit the cold term is larger. This is a consequence of the runtime gap, not
 a separate gap in the paper.
+
+### 2.8 Two more costs of ours: the fan-out rounds and the cold accesses
+
+**A lookup's fan-out entry (0.54 ms; 34.7 ms of a 6-bit lookup).** Each entry is a multi-target CX through
+a cat state. Our listing stretches every round of its merge by 131 ns per target: the round is
+`131·(W − 1) + 1175` ns, 3.9 µs for W = 22 targets. A merged patch measures its stabilizers in parallel,
+so its round does not grow with the weight of the product it measures. The paper relies on exactly this
+("the marginal cost of targeting a larger Pauli product is notably lower than the marginal cost of doing
+another gate", l.1483). **A**, the staged compiler's model of a fan-out merge.
+
+**Streaming one exponent qubit (4.03 ms; 10.4 s per prime, 9.1%).** A Z-split copy from the yoked block to
+a hot patch. Its two large parts are:
+- **1.69 ms: 44 merge rounds at 38.4 µs.** Each round runs the whole yoked block's round helper: all 30,782
+  checks of its 30,976 qubits, the 62 outer checks among them on one ancilla each, which stretches the
+  round to 37.2 µs.
+- **About 2.2 ms decoding** that whole volume, 44 × 30,782 syndrome bits, through one 624 bits/µs decoder.
+
+In a yoked code only the accessed inner patch (d = 11) takes part in the merge each round; the yoke
+checks run on their own outer cycle. The paper leaves the streaming schedule to future work (G-stream,
+l.1176–1180), but most of our 4 ms is our cold-code model (**A**, the same cause as 3.3), not the paper's
+omission.
 
 ## 3. Physical qubits
 
@@ -197,6 +222,26 @@ own range for the whole run:
 | power products | 64 | — (the paper's compute-region workspace) |
 | **total** | **1,791** | **1,432** by the formula; 1,409 stated |
 
+The 380 hot blocks above the paper's stated 131 split exactly:
+
+| Cause | Blocks | Class |
+|---|---:|---|
+| the phase gradient is maintained for the whole run; it serves only the final frequency measurement | 96 | A |
+| stride 3 on registers the paper counts at width 1 at its peak: dlog 102 against ℓ + len m = 32, residue 69 against ℓ = 21 | 118 | A |
+| the helper register (loops 3 and unloop 3 only) is maintained through loop 4 | 69 | A |
+| address and power-product workspace in hot storage (the paper's compute region holds it) | 70 | A |
+| the accumulator: (f + 2) × 3 = 105 against 3f = 99 | 6 | A |
+| the paper's own formula gives 152, not the stated 131 (section 5) | 21 | paper |
+| **total** | **380** | |
+
+The registers each phase uses (`gOnePrime.prog`): loop 1 dlog, address and power products; loops 2 and 2⁻¹
+dlog; loop 3 and unloop 3 dlog, residue, helper, address and power products; loop 4 residue, accumulator,
+address and power products, with dlog live across the prime. With blocks allocated per phase, the hot peak
+would be loop 3's live set, not the union of all phases: dlog 102, residue and helper 138, address and power
+products 70, accumulator 105, **415 blocks**. That removes only the gradient (96). Against the paper's
+loop-3 tally (f + 4ℓ + len m = 128 hot qubits) the rest is the stride-3 interleaving: every register keeps
+its adder temporaries all the time, where the paper allocates them only during an addition.
+
 - **Stride 3 (A).** Each bit of an arithmetic register takes three blocks, for the in-place adder's carry
   and temporary.
 - **No reuse across loops (A).** The paper's peak counts only the registers live in loop 4; ours keeps all
@@ -212,21 +257,24 @@ own range for the whole run:
 | peak logical qubits | 1,409 (l.1167); 1,399 (`tbl:logical-costs`) | m + 3f + 2ℓ + len m = 1,280 + 99 + 42 + 11 = 1,432 | 23 more |
 | hot logical qubits | 131 (l.1169) | 3f + 2ℓ + len m = 152 | 21 more hot patches: +28,392 qubits, 926,256 in all, still under a million |
 
-## 6. Next measurements
+## 6. Counterfactual measurements
 
-Each estimate above can be turned into a measurement by a counterfactual run: change one input, recompile,
-and have the VM validate it. On this machine each run is about 45 min of staged compile and 7 min of VM.
+Each run changes one input of the current point, recompiles the listing with the same staged recipe
+(compiler at `56aed46a`), and has the installed VM `9dabe3ba` validate it on the same 1.5M-qubit machine.
+A run takes about 40 min of compile and 7 min of VM.
 
-| Run | What it measures |
-|---|---|
-| machine with `magic_state_latency_ns` 25,000 | the share of the factory wait in each AND |
-| surface round of 1,000 ns (the paper's cycle) | the effect of our 1,175 ns round |
-| measured fix-ups at one half (a second listing with each fix-up scheduled half the time) | the paper's expectation instead of our bound |
-| the yoked code with its outer workspace patches | the cold under-count of 3.3 |
+| Run | Change | VM verdict | Runtime | Against 28.42 d | What it shows |
+|---|---|---|---:|---:|---|
+| factories at 25 µs | `magic_state_latency_ns` and `factory_ccz` latency 150,000 → 25,000 ns | RESOURCE_VALIDATED, 1,116,399 peak qubits, services unchanged | 27.90 d | −0.52 d (−1.8%) | The factory wait is minor. Power-product ANDs already request their state early; only the adder cells wait (additions −5.7%). |
+| corrections by AutoCCZ (S-ACCX) | `progc --accx`: each Toffoli consumes a `|AutoCCZ>` state; its fixups become readout bases chosen after the decode | running | | | |
+| no routing latency | `route_latency_ns` 100 → 0 (the paper models no routing; our surface round pays 100 ns of it) | queued | | | |
+| measured fix-ups at one half (analytic) | each `when` fix-up block counted at the paper's expectation instead of as taken; the blocks are serial in their steps, so the listing gives this exactly | not a VM run | 26.44 d | −1.98 d (−7.0%) | The bound against the expectation is F; this is what the paper's accounting would charge. |
 
-Closing the AND latency itself needs the paper's constructions in the program and compiler: wandering ANDs
-with classically tracked corrections, deferred Clifford corrections, and the Z-port adder block. That is a
-design decision for the project owner.
+Still to measure: the cold code with its outer workspace patches (3.3, 2.8).
+
+The constructions that would remove the largest terms of ours are not in our program: the paper's adder
+block (2.6), wandering ANDs in lookups and phaseups, fan-out merges whose rounds do not grow with their
+weight, and cold accesses that merge only the accessed inner patch (2.8).
 
 ## Reproduce
 
