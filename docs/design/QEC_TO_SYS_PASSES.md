@@ -1369,6 +1369,39 @@ each judgement, proves the checker sound, and proves the semantic lemma. The tru
 the rule definitions, their soundness proofs, the template check's stabilizer simulator, and the
 readers.
 
+## 7a. Where to pick up (2026-10-08)
+
+The staged compiler's state at the end of the 2026-10-07/08 sessions, for whoever continues. Regression set:
+`dune build @test/runtest-{staged_surgery_window,stream_z,multicode_sys,code_phases,phased_maintenance,synth_multicode,prefetch_magic,order_facts}`
+(all green at this commit). Every item below is described in section 4.6a and the findings table.
+
+Done:
+- High-rate surgery windows (owner order "Parallel surgery lowering", design `FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/`):
+  P1 runs the surgery certificate; P2 lowers `surgery` / `extract surgery` / decodes / `split` (c7065cd6); C2 simulates every row of every round unit (36f180a5);
+  rounds are generated units, one per slot shape, shared (form B', b490fc99, d7e1707d); a run of slots with a literal step is one loop (6459cc26).
+  LP24 windows 0-4 of formalrv-54's generator are RESOURCE_VALIDATED by the OCaml VM; window 5 compiles but its VM run gave no verdict in 3 h.
+  Regenerate the LP24 windows with `SURGERY_WINDOW_DUMP=<dir>` and `compiler/test/surgery_generator.exe --qec FormalRV/Audit/CainXu2026/CainXu2026.qec`.
+- `prefetch-magic` base case (336a21e0, 89af1169, 186266cf); the Lean locality law's two halves: `FormalRV/Compile/Passes/Locality.lean` (Pauli) and
+  `MagicDelivery.lean` (encoded deliveries), standard axioms.
+- `mask=input` members under source-cell guards (S1 phase 2a, part 1; c9912b9a); CainXu's families pass P1-P5, C2 as emitted and P6 of unaryQROMSegCoh.
+- Compile time: `keep-routes` (ea234d39); fast P6 by formalrv-70 (8dc620b2: Gidney2025 fan8 15.2 h to 6,018 s; GE2021 byte-identical).
+- F65 (L2 census sums), `code_phases` test input.
+
+Open, in the owner's order:
+1. Surgery windows: orbit-family round units (CainXu O6 step 6, formalrv-54's symmetry rows); formalrv-54's variant A (windows inside the adder gadgets,
+   `prepare_qec --opt surgery-windows`) end to end through P6 and the VM; an L1 rule for window rounds in the final listing; maintenance of bound blocks during
+   a window (decision D4: today the VM charges both, an upper bound); routing of window gates (D6: every gate routed today).
+2. S1 phase 2a part 2 (the product form of the masked block-product ladder).
+3. Routing charge: formalrv-92 found contract routing 250-370x over the summed peak, with an unexplained 27x inner-loop charge in `hadamards`
+   (trace with SYSC_P6_ONLY=hadamards), then a design to the owner.
+4. `prefetch-magic`: the program-level lemma (a delivery moved ahead of a call is the same channel) from MagicDelivery; then the non-base cases
+   (a request not first, one trip ahead in a loop).
+5. Compile time: decide local-rounds' routed helpers before P4 (replaces `keep-routes`; L2b's `round_blocks` holds the rule); confirm
+   `keep-routes` on Gidney2025 fan8 byte-identical; formalrv-70 continues on the yoked phase helpers' C2/C4, L2 demand, C4, L2b powerProductRelease;
+   formalrv-92 on C1 contracts (73% of GE2021's 54 min) and C5. Same gate for all: byte-identical listings (corpus, GE2021, and the paper concerned),
+   an independent review, the staged-compiler owner installs.
+6. Measurements not taken (memory): Gidney2025's magic-wait share (base compiled, the 1 us-factory compile not run) and GE2021 with `prefetch-magic`.
+
 ## 7. Status (2026-09-30)
 
 ### OCaml (`compiler/lib/qec_to_sys/sysc_*.ml`, executable `compiler/bin/qec_sys_staged.ml`)

@@ -2269,7 +2269,7 @@
   },
   {
     "name": "Passes: fuse-fanout soundness (fan merge, extraction over the family range)",
-    "paths": "FormalRV/Compile/Passes/{FanGuard,Locality,FanObligation,ExtractBlocks,FuseFan,LayoutSoundFanM}.lean",
+    "paths": "FormalRV/Compile/Passes/{FanGuard,Locality,MagicDelivery,FanObligation,ExtractBlocks,FuseFan,LayoutSoundFanM}.lean",
     "status": "core",
     "level": "proof",
     "purpose": "Soundness of the optional fuse-fanout pass (OCaml Lower_fuse.match_fan with fan_guard, Lower_alloc.fan_block). FanGuard: the printed guard 1-(1-c/2^lo%2^n) is 1 iff a trip is selected. Locality: Model.Local (disjoint-block commutation, logical product law) and its instance for codeModelM. ExtractBlocks: extraction over any code-space block list whose checks commute with the merged logical. FuseFan: the fan-out loop as one controlled product. LayoutSoundFanM: simK_fan_all, simK_fanBlock (the printed block simulates the source loop), simulates_fanArm/simulates_fan. FanObligation: FanOK/FCallOK, discharged by fanOK_of_noFan for fan-free programs. LayoutRulesM holds the Lays rules fanArm/fan.",
