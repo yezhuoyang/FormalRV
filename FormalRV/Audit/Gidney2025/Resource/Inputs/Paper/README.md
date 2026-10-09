@@ -70,7 +70,7 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 
 ## Known differences from the paper's machine model (2026-10-07)
 
-- **Round time.** The paper's surface code cycle is 1 µs (l.1158, l.1223), and the factory latency assumes it. Our compiled rounds are longer: the cold listings print 1175 ns for a hot `Surface` round (4 × 50 ns gates, 550 ns readout, 250 ns reset, plus single-qubit gates as compiled), and the older hot-layout listing at the paper root prints 8825 ns. Factories therefore run fast relative to data rounds in our model. OURS.
+- **Round time.** The paper's surface code cycle is 1 µs (l.1158, l.1223), and the factory latency assumes it. Our compiled rounds are longer: the cold listings print 1175 ns for a hot `Surface` round (4 × 50 ns gates, 550 ns readout, 250 ns reset, plus single-qubit gates as compiled), and the older hot-layout listing, deleted from the paper root on 2026-10-09, printed 8825 ns. Factories therefore run fast relative to data rounds in our model. OURS.
 - **Hot patch.** We charge 1249 = 625 + 624 physical qubits per hot patch (data and measure qubits); the paper charges 2(d + 1)² = 1352 (l.1162), which includes space between patches. The factory workspace (16,224) uses the paper's 1352, so the two are not yet consistent.
 - **Factory schedule.** The paper runs the factories continuously, one CCZ every 25 µs (l.1192). The compiler issues `request_magic` when a Toffoli needs one, so a chain of dependent Toffolis can pay the 150 µs latency each. This overstates time against the paper; it is a compiler scheduling question (sent to the staged-compiler owner).
 

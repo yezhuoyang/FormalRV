@@ -1,4 +1,0 @@
-gadget gidneyForward[data: 625*top, ancilla: rv_anc + 521087*(n - 2) + 1011548, c: rv_ic + rv_qrec + 1800*(n - 1) + 1813*(n - 2) + 2550, syndrome: rv_is + rv_qsyn + 873600*(n - 1) + 951600*(n - 2) + 1388400](n, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 9111040*(n - 2) + 17635157 ns:
-  @0 ns  call gidneyForwardProp(n - 1, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
-  @9111040*(n - 2) + 10195916 ns  call gidneyLast(n - 1, rv_database, 874977*(n - 1), 18*(n - 1), rv_qsyn + 873600*(n - 1), rv_qrec + 1800*(n - 1), rv_anc + 521087*(n - 2) + 584788, rv_is + 78000*(n - 2) + 109200, rv_ic + 13*(n - 2) + 14)
-

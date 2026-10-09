@@ -380,3 +380,4 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   - Its all-hot layout could not fit `paper.machine` in any case: 1,791 hot blocks × 625 = 1,119,375
     data qubits.
   - The choice is between deleting it and making the root stages the cold point's.
+  - **Owner decision 2026-10-09: deleted.** The audited listing is the 2M-qubit point's.

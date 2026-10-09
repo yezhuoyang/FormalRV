@@ -1,6 +1,0 @@
-gadget gidneyMeasReverse[data: 625*top, ancilla: rv_anc + 409860*(n - 2) + 646666, c: rv_ic + rv_qrec + 10*(n - 2) + 650*((n - 2)*(1 - (1 - (n - 2)))) + 650*((n - 2)*(1 - (1 - (n - 2))) - 1) + 2241, syndrome: rv_is + rv_qsyn + 93600*(n - 2) + 312000*((n - 2)*(1 - (1 - (n - 2)))) + 312000*((n - 2)*(1 - (1 - (n - 2))) - 1) + 1185600](n, qecParam56, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 7229447*(n - 2) + 11397371 ns:
-  @0 ns  call gidneyMeasLastRev(n - 1, qecParam56, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
-  for 0 <= k < (n - 2)*(1 - (1 - (n - 2))) every 7229447 ns:
-    @5562848 ns  call gidneyMeasInteriorRev(n - (k + 2), k + qecParam56 + 1, rv_database, 312510*k + 234408, 6*k + 5, 312000*k + rv_qsyn + 234000, 650*k + rv_qrec + 525, 409860*k + rv_anc + 315533, 93600*k + rv_is + 78000, 10*k + rv_ic + 8)
-  @7229447*(n - 2) + 5562848 ns  call gidneyMeasFirstRev(n + qecParam56 - 1, rv_database, 312510*((n - 2)*(1 - (1 - (n - 2)))) + 234408, 6*((n - 2)*(1 - (1 - (n - 2)))) + 5, rv_qsyn + 312000*((n - 2)*(1 - (1 - (n - 2)))) + 234000, rv_qrec + 650*((n - 2)*(1 - (1 - (n - 2)))) + 525, rv_anc + 409860*(n - 2) + 315533, rv_is + 93600*(n - 2) + 78000, rv_ic + 10*(n - 2) + 8)
-

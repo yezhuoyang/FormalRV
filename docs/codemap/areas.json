@@ -918,10 +918,10 @@
     "inventory": "audit-papers"
   },
   {
-    "name": "Gidney2025 (owned by formalrv-0e, in flight; inventory only)",
+    "name": "Gidney2025 (owned by formalrv-cd, in flight; inventory only)",
     "paths": "FormalRV/Audit/Gidney2025/**",
     "status": "active",
-    "purpose": "815 Lean / 187,593 lines, 717 in root. Stages: Gidney2025.prog (107), .qppm (109), .qec (60). Resource/Logical 25 (20,611 lines: Gadgets 11, Loop3A2 6, Witnesses 7, Summary 1), Resource/System/Surface25 52 (4,113 lines, none in root), Resource/{Inputs,Tools}. Semantic: Loops 377 (85,710 lines: Loop1 25, Loop2 15, Loop3 161, Loop4 94, Unloop2 10, Unloop3 72), Arithmetic 98 (Adders 25, Modular 46, PhaseProducts 26, Contracts 1), Primes 89 (Coherent 69), Readout 55 (Fourier 15, Graph 21, Outcomes 19), Composition 53, Compilation 16 (none in root), Cleanup 14, Lookup 14, Preparation 8, Validation 6, Contracts 5, Bindings 3; Reports 9 (+History 2), Tools 1 py.",
+    "purpose": "815 Lean / 187,593 lines, 717 in root. Root stages: Gidney2025.prog (107), .qppm (109), .qec (60; the verified chain's hot stage, regenerated from the S-CCX .qppm 2026-10-08); no root .sysprog (the hot listing was deleted 2026-10-09, owner decision). The audited cold listing is the point folder Resource/Inputs/Counterfactual_q2M (VM verdict, md5s, recipe); Counterfactual_q1500k and _q3M_cdb are superseded points. Resource/Logical 25 (20,611 lines: Gadgets 11, Loop3A2 6, Witnesses 7, Summary 1), Resource/{Inputs,Reports,Tools}; the Surface25 system proof set was retired in October 2026. Semantic: Loops 377 (85,710 lines: Loop1 25, Loop2 15, Loop3 161, Loop4 94, Unloop2 10, Unloop3 72), Arithmetic 98 (Adders 25, Modular 46, PhaseProducts 26, Contracts 1), Primes 89 (Coherent 69), Readout 55 (Fourier 15, Graph 21, Outcomes 19), Composition 53, Compilation 16 (none in root), Cleanup 14, Lookup 14, Preparation 8, Validation 6, Contracts 5, Bindings 3; Reports 9 (+History 2), Tools 1 py.",
     "add_here": "",
     "entry_points": "Semantic/Composition/TopNonvacuous (root import, sole root path to 121 modules), Semantic/Arithmetic/Adders/{CxCascade,HoareCascadeFamily,MeasAdderShared}, Semantic/Lookup/{LookupPPValue,LookupPPRow} (imported by GE2021)",
     "level": "component",

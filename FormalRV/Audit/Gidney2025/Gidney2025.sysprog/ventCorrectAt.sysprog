@@ -1,4 +1,0 @@
-gadget ventCorrectAt[data: 625*top, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](mBase, stride, width, tgtBase, tgtStride, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans width - 1 + 40 ns:
-  for 0 <= b < width every 1 ns:
-    @0 ns  source c[b*stride + mBase] -> pauli_frame_update  Z data[625*(b*tgtStride) + 625*rv_database + 625*tgtBase:625*(b*tgtStride) + 625*rv_database + 625*tgtBase + 24]
-

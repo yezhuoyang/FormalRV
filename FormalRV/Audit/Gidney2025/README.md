@@ -75,4 +75,4 @@ The default `lake build` checks the core, so use this explicit paper target. It 
 
 For physical resources, follow the [2M-qubit point](Resource/Inputs/Counterfactual_q2M/README.md): it lists the inputs, md5s and commands that regenerate the cold `.qec` and the listing and rerun the VM. The [1.5M-qubit replay](Resource/Inputs/Counterfactual_q1500k/README.md) and the older [3M-qubit experiment](Resource/Inputs/Counterfactual_q3M_cdb/README.md) are retained as superseded evidence.
 
-Program stages here are folders. Read their joined text through `scripts/program_sources.py`; individual members are not standalone programs. The root’s older hot `.sysprog` is not the cold counterfactual whose result is quoted above.
+Program stages here are folders. Read their joined text through `scripts/program_sources.py`; individual members are not standalone programs. The root holds the source, the `.qppm` and the verified chain’s hot `.qec`. Its older hot `.sysprog`, compiled before the capacity fix and no longer reproducible, was deleted on 2026-10-09 (owner decision). The audited listing is the [2M-qubit point’s](Resource/Inputs/Counterfactual_q2M/README.md).
