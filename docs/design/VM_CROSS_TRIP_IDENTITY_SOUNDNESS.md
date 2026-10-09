@@ -223,3 +223,36 @@ See `out/RESULTS_G.txt`.
   | qrom | 832 | 176 |
   | modexp m8 | 183 | 47 |
   | IQFT self time at n240 | 421 | 14 |
+
+## Addendum 2026-10-09: skip-arm `case` walked in place (formalrv-cd, owner decision 2026-10-09)
+
+- **What changed.** A `case` whose reachable arms are all bare `skip` but one is walked with that arm
+  in place, as taken: the arm's allocations join the enclosing frame's staircase.
+  - Before, both labels being reachable, the arm was closed into a frame of alternatives, and its
+    peak was reserved over the arm's whole span.
+  - The argument is the one already made for a bounded `case` with one reachable arm: `skip` runs
+    nothing, so at every instant the arm taken bounds both alternatives.
+- **Where it does not apply.** A `case` that is its frame's only statement and whose selector has an
+  exact value per point keeps the alternatives path. An enclosing `step` loop then checks each trip
+  against the arm it selects (`select`), which an arm walked in place would lose. A targeted test
+  of this shape is refused STEP_FIT without the exception.
+- **Why it matters.** Gidney2025 fan8 wraps each fused fan-out block in
+  `case 1 - (1 - X): 1: <block> 0: skip`. The installed VM gave the same schedule 1,602,223 peak
+  qubits; fan7, without the guards, gave 1,324,152. With this rule both give **1,116,399**, the
+  remainder being `gidneyCompare`'s two skip-arm cases. Runtime, every service and every operation
+  count are unchanged.
+- **Gate** (base: installed `9a460e9e`):
+  - corpus: 582 listings of `ftq_vm/{listings,fixtures}`, `compiler/{examples,test}` and
+    `FormalRV/Examples` (≤ 3 MB) × 4 configurations (default and measured services, each with and
+    without `--classical-memory`, all with `--report-contracts`), 2,328 runs identical. No corpus
+    listing has a `case`;
+  - ftq_vm OCaml-driven test modules (13 modules, 100 tests): identical outcome test by test (the 29
+    failures and errors are the same environment failures for base and patched);
+  - targeted listings (scratch, D:/formalrv_work/vm-skiparm-20261009/targeted):
+    - a skip-arm case beside a parent allocation, with a binder selector and with a bounded table
+      selector: refused 6 > 4 before, validated at peak 4 now;
+    - the arm alone over capacity: refused by both;
+    - two bodied arms and a skip: identical;
+    - the sole-statement step-loop case, with both selector kinds: identical;
+  - paper listings: GE2021 (8 cases) and CainXu2026 (19 cases) have no skip-arm case, so the rule
+    cannot reach them. Gidney2025 fan8 and fan7: 1,116,399, as above.

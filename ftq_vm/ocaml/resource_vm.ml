@@ -1031,6 +1031,9 @@ let fields line allowed s =
   let names=List.map fst result in if List.length names<>List.length(List.sort_uniq compare names) then fail line "DUPLICATE_FIELD" "duplicate quantity"; result
 
 type node={text:string;line:int;children:node list}
+(* A `case` arm whose body is only bare `skip` statements: it runs nothing. *)
+let is_skip_arm (arm:node) =
+  arm.children<>[] && List.for_all (fun (c:node) -> c.text="skip" && c.children=[]) arm.children
 type gadget={name:string;formals:string list;span:expr;span_text:string;body:node list;line:int;
  extents:string (* the header's register extents, text; read only for a maintenance round body *)}
 type source={machine:(string*int)list; specs:(string*(string*expr)list)list; env:(string*affine)list;
@@ -3922,6 +3925,18 @@ let interpret source =
            (* Bounded case with one reachable arm: the arm is walked as taken, like a guard. The
               alternative runs nothing, which adds no use, so this is the sound upper bound and keeps
               the arm's exact timing. *)
+           walk_nodes env bounds arm.children
+         | _ when (sel_opt=None || List.length nodes>1)
+                  && (match List.partition (fun (_,(a:node)) -> is_skip_arm a) arms with
+                      | _::_, [_] -> true | _ -> false) ->
+           (* Skip-arm case (owner decision 2026-10-09): every reachable arm but one is a bare `skip`.
+              A `skip` runs nothing, so the one arm with a body, walked as taken and in place, bounds
+              every alternative at every instant, as in the one-arm case above. Closing it into a frame
+              instead reserves its peak over its whole span (Gidney2025's guarded fan-out blocks).
+              Not for a case that is its frame's only statement and whose selector has an exact value
+              per point: an enclosing step loop then checks each trip against the arm it selects
+              (`select`, below), which an arm walked in place would lose. *)
+           let (_,(arm:node))=List.find (fun (_,(a:node)) -> not (is_skip_arm a)) arms in
            walk_nodes env bounds arm.children
          | _ ->
         if arms<>[] then begin
