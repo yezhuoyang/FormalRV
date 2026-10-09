@@ -125,6 +125,16 @@ let pass_test () =
 
 (* Two operand forms a1 v + b1, a2 v' + b2 meet at two different trips of [lo, hi): the pass decides it by the
    extended gcd; the oracle enumerates the trip pairs. *)
+(* `x / m` and `x mod m` are affine where x stays within one multiple of m over the loop (the unlookup's address) *)
+let divmod_test () =
+  let open Gexpr in
+  let e = Add (Add (Mod (Var "i", Lit 2086), Mul (Div (Var "i", Lit 2086), Lit 2087)), Lit 2086) in
+  check "i mod 2086 + 2087 (i / 2086) + 2086 over [0, 2048) is i + 2086"
+    (Surgery_windows_pass.affine ~range:(0, 2048) "i" e = Some (1, 2086));
+  check "over [2086, 4000) it is i + 2087" (Surgery_windows_pass.affine ~range:(2086, 4000) "i" e = Some (1, 2087));
+  check "across 2086 it is not affine" (Surgery_windows_pass.affine ~range:(2000, 2100) "i" e = None);
+  print_endline "surgery windows pass: mod and div within one multiple are affine"
+
 let conflict_test () =
   let cases = ref 0 in
   for a1 = -3 to 4 do for a2 = -3 to 4 do for b1 = 0 to 6 do for b2 = 0 to 6 do
@@ -332,6 +342,7 @@ let () =
    | ws -> check (Printf.sprintf "stride 2: one window, got %d" (List.length ws)) false);
   Printf.printf "surgery windows: %d progressions equal to the brute-force oracle; orbit sets literal\n" !cases;
   pass_test ();
+  divmod_test ();
   conflict_test ();
   two_body_test "Z";
   two_body_test "X";

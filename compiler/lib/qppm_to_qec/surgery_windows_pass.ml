@@ -81,7 +81,23 @@ let rec linear v e = match e with
    affine on [lo, hi) when no subtraction truncates there: its operands, affine themselves, are ordered at both
    ends (their difference is affine, so its least value is at an end). R1 writes `(r - 1)*P` in loops from 1. *)
 let affine ~range v e =
-  let e = fold_ e in
+  (* `x / m` and `x mod m` (m a literal, x affine in v) where x stays in [q m, q m + m) over the range: q and x - q m
+     (the unlookup's `i%2086 + i/2086*2087` over i < 2048) *)
+  let lo, hi = range in
+  let rec strip x = match x with
+    | Div (y, Lit m) | Mod (y, Lit m) when m > 0 && linear v (strip y) && hi > lo ->
+        let y = strip y in
+        let at t = lit (subst_idx [ (v, Lit t) ] y) in
+        (match at lo, at (hi - 1) with
+         | Some a, Some b when a >= 0 && b >= 0 && a / m = b / m ->
+             let q = a / m in
+             (match x with Div _ -> Lit q | _ -> fold_ (Sub (y, Lit (q * m))))
+         | _ -> x)
+    | Add (a, b) -> Add (strip a, strip b)
+    | Sub (a, b) -> Sub (strip a, strip b)
+    | Mul (a, b) -> Mul (strip a, strip b)
+    | x -> x in
+  let e = fold_ (strip (fold_ e)) in
   if not (linear v e) then None
   else match range with
     | (lo, hi) ->
@@ -456,7 +472,7 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                  (match Option.bind (wire_of env pr.dfac) (affine ~range:(lo, hi) v), affine ~range:(lo, hi) v m.mout.lo, affine ~range:(lo, hi) v m.mout.hi with
                   | Some (a, b), Some (p, ml), Some (p', mh) when a > 0 && p = p' ->
                       let ws =
-                        if !(Optional_passes.window_completion.cell) && pr.pfac <> None then
+                        if !(Optional_passes.window_completion.cell) then
                           List.filter_map (fun (cw : Surgery_windows.completion) ->
                               let w = { wblk = cw.cblock; wr1 = cw.r1; wr2 = cw.r2; dummies = cw.dummies; pos0 = cw.pos0; slope = cw.slope } in
                               (* a completed window with fewer real products than the minimum is slower than the
@@ -631,13 +647,17 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
       let n = r2 - r1 + 1 and nd = List.length w.dummies in
       let labels = List.init n (fun i -> mv.b + mv.a * (r1 + i) - k * w.wblk) in
       let order = if nd = 0 then labels else List.sort compare (labels @ w.dummies) in
-      let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (lit p.logical))) pr.pfac in
+      (* a completed single-body group measures P_d x Z_N with a fresh port N in |0> (Z_N = +1: the product's outcome) *)
+      let port = match pr.pfac with
+        | Some p -> Some (p.lkind, Option.get (lit p.logical))
+        | None -> if nd = 0 then None else Some (Qppm_ast.Z, 0) in
       let sh = shape_of env pr.dfac.lkind order port in
       env.count <- env.count + 1;
       if not (List.mem sh.sys env.used) then env.used <- env.used @ [ sh.sys ];
       let wname = Printf.sprintf "%s_%d" sh.sys env.count in
-      (* the dummy ports: fresh blocks of the tail *)
+      (* the dummy ports, and a completed single-body group's real ports: fresh blocks of the tail *)
       let dports = if nd = 0 then None else Some (take cur `L nd) in
+      let rports = if nd > 0 && pr.pfac = None then Some (take cur `L n) else None in
       let sanc = take cur `P sh.anc in
       let chk = take cur `P sh.rows in
       let syn = take cur `S (nrounds * sh.rows) in
@@ -662,9 +682,11 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
           let trip_of = Hashtbl.create 64 and dummy_of = Hashtbl.create 64 in
           List.iteri (fun i l -> Hashtbl.replace trip_of l (r1 + i)) labels;
           List.iteri (fun j l -> Hashtbl.replace dummy_of l j) w.dummies;
-          let real_port r = match pr.pfac with
-            | Some p -> { p with patch = fold_ (subst_idx [ (v, Lit r) ] p.patch); bound_depth = 0; lsel = None }
-            | None -> failwith "surgery-windows: a completed window needs two-body products" in
+          let real_port r = match pr.pfac, rports with
+            | Some p, _ -> { p with patch = fold_ (subst_idx [ (v, Lit r) ] p.patch); bound_depth = 0; lsel = None }
+            | None, Some b -> { lfam = "LogicalAncilla"; patch = fold_ (Add (b.lo, Lit (r - r1))); logical = Lit 0
+                              ; lkind = Qppm_ast.Z; bound_depth = 0; lsel = None }
+            | None, None -> failwith "surgery-windows: a completed single-body window has no real ports" in
           let items = List.map (fun l -> match Hashtbl.find_opt trip_of l with
               | Some r -> (ddata l, real_port r)
               | None -> (ddata l, dport (Hashtbl.find dummy_of l))) order in
@@ -678,9 +700,11 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
         | Some band ->
             let pc = match env.port_code with Some pc -> pc | None -> failwith "surgery-windows: a dummy port needs the port code" in
             let ps = if pletter = Qppm_ast.X then PSZero else PSPlus in
-            ([ Stmt (Alloc (ALogical, band));
-               ForRange (v ^ "_d", Lit 0, Lit nd,
-                         Stmt (PrepState (ps, PFresh { lo = fold_ (Add (band.lo, Var (v ^ "_d"))); hi = fold_ (Add (band.lo, Add (Var (v ^ "_d"), Lit 1))) }))) ],
+            let fresh_loop (b : band) cnt st =
+              [ Stmt (Alloc (ALogical, b));
+                ForRange (v ^ "_d", Lit 0, Lit cnt,
+                          Stmt (PrepState (st, PFresh { lo = fold_ (Add (b.lo, Var (v ^ "_d"))); hi = fold_ (Add (b.lo, Add (Var (v ^ "_d"), Lit 1))) }))) ] in
+            (fresh_loop band nd ps @ (match rports with Some rb -> fresh_loop rb n PSZero | None -> []),
              (* the dummy ports read out by one surgery of each block, in one loop over the band (each surgery's bands
                 pitched by its width, after the window's); a destructive readout of one logical is admitted only at k = 1.
                 Then each dummy's frame on its data label. *)

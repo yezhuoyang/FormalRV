@@ -79,4 +79,15 @@ let () =
       ("X_d x Z_N, N in |+>", Code.PX, Code.PZ, Code.PX, (fun t -> h t x));
       ("Z_d x X_N, N in |0>", Code.PZ, Code.PX, Code.PZ, (fun _ -> ()));
       ("X_d x X_N, N in |0>", Code.PX, Code.PX, Code.PZ, (fun _ -> ())) ];
-  print_endline "uniform fix-ups: R1's gadget and the uniform form, needed, are the CX and CZ gates; not needed, the identity; dummy products are the identity (exact, every outcome)"
+  (* a completed single-body window's real product: P_d x Z_N with N in |0> leaves the state a measurement of P_d
+     leaves, with the same outcome (P_d stabilizes it with the outcome's sign; the other Choi stabilizers that
+     commute with P_d are kept) *)
+  List.iter (fun (pname, p) ->
+      let t = create 6 in
+      h t b; cnot t b rb; h t c; cnot t c rc;
+      let s = measure t [ (b, p); (x, Code.PZ) ] in
+      check ("a real product " ^ pname ^ " x Z_N, N in |0>, measures " ^ pname)
+        (sign_of t [ (b, p) ] = Some s && holds t [ (c, Code.PX); (rc, Code.PX) ] && holds t [ (c, Code.PZ); (rc, Code.PZ) ]
+         && holds t [ (b, p); (rb, p) ]))
+    [ ("Z_d", Code.PZ); ("X_d", Code.PX) ];
+  print_endline "uniform fix-ups: R1's gadget and the uniform form, needed, are the CX and CZ gates; not needed, the identity; dummy products are the identity; a |0> port measures the data product (exact, every outcome)"
