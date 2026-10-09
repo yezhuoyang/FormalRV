@@ -166,20 +166,54 @@ So B would roughly double the windowed products of the adders (A: 19,110 over al
 apply (the sets are not unions of orbits); what would make B cheaper is the register-aligned Logical Qubit
 Assignment (parked), which turns most of these sets into whole orbits for A.
 
-## 7. Open
+## 7. Capacity on the paper machine (2026-10-09)
 
-1. The M9 staged compile and its VM run (memory: the staged compile needs about 16 GB free; this machine's other
-   sessions hold most of it).
-2. The `requires` conjuncts of M9 that `check_qec_requires` cannot decide (section 4). About 300 of them read
+The toy's refusals under background maintenance (`--maintenance none` was needed to validate it) come from how
+the listings declare services, and the same holds for CainXu. Toy evidence is COMPUTED with the staged compiler at
+f3bbfba3 and the resource VM at 9dabe3ba, on copies of the toy machine with a smaller classical bandwidth.
+
+1. **Gadget contracts at the machine's whole bandwidth cannot be admitted beside background maintenance.**
+   `System/Full/CainXu2026.sysspec` declares each of its 68 gadget contracts at the full classical, ancilla and
+   routing bandwidth (10^6 per us). The VM charges a caller its callee's contract, and it adds the data blocks'
+   maintenance for the whole run (40 LP24 blocks at 3,822 bits/us each, 152,880). So a replay of the M6 to M8
+   listings would end `CAPACITY_NOT_ADMITTED` after hours. On the toy (contract `toyAdd` at the machine's 200
+   bits/us, 48 reserved for 4 data blocks): `classical_data_bandwidth: reservation 248 exceeds limit 200`. The
+   staged compiler accepts such listings; it does not hold an authored contract to the capacity left beside the
+   maintenance reserve (OURS, staged-compiler lane). The frame helpers over a band of symbolic width
+   (`logicalFrame*_c`) are declared at the whole capacity as well. Inside a gadget whose CCZ ports are live during
+   the frame, that is over capacity even when the helper is declared at capacity minus the reserve (toy: 188 > 152).
+   How Gidney2025's listing (contracts at its whole 922,272 bits/us) was validated by VM a10cb1c0 is not explained
+   here; that VM already charged contracts.
+2. **`derive-contracts` admits them.** With it there is no authored spec: each contract is derived from the
+   schedule and a symbolic width is bounded at the point. It needs the machine in canonical form with
+   `decoder_window_rounds` (10, as in Gidney2025's machines; OURS). Toy, background maintenance, VM-VALIDATED:
+   serial 1.468 ms at every classical bandwidth tried from 200 bits/us up, windows 0.572 ms (2.6 times faster)
+   from 12,000 bits/us up. The LP24 component on the CainXu machine is VM-VALIDATED too. M8 is recompiled this way (the attempt under the old
+   configuration was stopped).
+3. **The maintenance charge of an LP24 block is 3,822 bits/us and 3,822 qubits/us.** Each measurement is charged
+   `ceil(1000 x 1 bit / 400,000 ns)` = 1 bit/us, and the 3,822 measurements of a round run together. While they run,
+   the round actually produces about 10 bits/us (3,822 bits in 400 us). At this charge, the paper machine (10^6 per
+   us) can hold at most about 221 LP24 blocks beyond the 40 data blocks.
+4. **M9's windows exceed that.** A windowed gadget keeps its CCZ blocks live from their preparation to the window:
+   2,085 to 6,255 LP24 blocks (the tails in M9's prepare log), 8 to 24 million bits/us. Under `derive-contracts` the
+   staged compiler refuses such a listing (toy at 8,000 bits/us: "`toyAdd` holds classical_data_bandwidth 8352 at
+   once, above the machine's 8000"; refused at 9,500, VM-VALIDATED from 12,000 up with a measured peak of 10,280
+   bits/us). Capping windows does not rescue the loops with three blocks per trip (at most 73 products, less than
+   one orbit).
+5. **What runs now.** M8 under `derive-contracts` on the paper machine (the VM-admissible serial baseline). Then M9
+   and M8 under `derive-contracts` on a sensitivity machine with classical, ancilla and routing bandwidth at 10^8
+   per us (MODEL), which holds M9's live blocks at the current charge.
+
+## 8. Open
+
+1. Owner decisions: (a) the maintenance charge of section 7.3 (rates rounded up per operation, in the compiler
+   and the VM); (b) windows sized to the machine, or the machine of section 7.5 as a labelled sensitivity point.
+2. The staged compiler: an authored contract above the capacity left beside the maintenance reserve, and a frame
+   helper declared at the whole capacity (section 7.1), are accepted without a refusal.
+3. The `requires` conjuncts of M9 that `check_qec_requires` cannot decide (section 4). About 300 of them read
    `dim`, the qubit dimension of the `.prog` specs, which no input binds.
-3. Bridge rows as shift families (text size), and the frame-row bandwidth interaction found on the toy: a frame
-   helper reserves the machine's whole classical bandwidth, so a frame concurrent with background maintenance exceeds
-   capacity in the VM (the toy validates only with `--maintenance none`, with or without `reserve-maintenance`;
-   the serial toy is refused the same way, so this is not a property of windows). CainXu's listings carry the same
-   helpers (`logicalFrame*_c` at 1,000,000 bits/us). Gidney2025's listing, compiled with the same options, has them
-   too and is RESOURCE_VALIDATED with a measured total of 907,062 of 922,272 bits/us, so the question is open
-   until a CainXu VM run answers it (M6's and M7's never finished).
-4. A decision on B (owner), given section 6; then the gap report: M7, M8, M9.
-5. The LP24 component with its `symmetry` line: `scripts/vm_audits/audit_cainxu_code_blocks.py` now emits it; the
+4. Bridge rows as shift families (text size).
+5. A decision on B (owner), given section 6; then the gap report: M7, M8, M9.
+6. The LP24 component with its `symmetry` line: `scripts/vm_audits/audit_cainxu_code_blocks.py` now emits it; the
    component is regenerated (and re-validated by the VM) when the shared VM build is free. Until then M9's codes
    file is the component's text with that one line added.
