@@ -27,6 +27,7 @@ a counterfactual compile yet (section 6).
 | Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. |
 | Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). |
 | Logical qubits | 1,409 at the loop-4 peak; 1,537 with idle hot patches (l.1167, l.1173) | 1,791 declared, all live for the whole run | 1.27 | **Attributed by register** (section 4): every register keeps its own range, arithmetic registers take 3 blocks per bit, and the phase gradient and power-product workspace stay allocated. |
+| Logical failure per shot | 6.7% at 10⁻¹⁵ per logical-qubit round, d = 25 (l.1155–1160) | the located-noise term is 2.16 at that rate: vacuous | — | **A consequence of the runtime** (section 2.7): the error budget needs pI ≤ 4.6·10⁻¹⁷ on our schedule. |
 
 Three of the paper's own figures do not follow from its formulas (section 5). None of them changes a
 conclusion.
@@ -127,6 +128,17 @@ each AND in place.
 specified as mock-ups, not as compiled programs. This report does not show that its 25 µs per CCZ is
 achievable; settling that needs the constructions built and measured (section 6).
 
+### 2.7 What the runtime does to the error budget
+
+The paper picks d = 25 so that a 12-hour shot of about 1,600 logical qubits, 6.9·10¹³ logical-qubit rounds,
+fails with probability 6.7% at 10⁻¹⁵ per logical-qubit round (l.1155–1160). The current point maintains
+**V = 1,081,447,773,963,572 block-rounds** (`location.block_rounds` of the VM report; 1,074,054,515,090,906 of
+them hot). With the ledger's located-noise term, `2·pI·V` = 2.16 at the paper's 10⁻¹⁵: the bound is
+vacuous. Break-even, `2·pI·V ≤ 0.1`, needs pI ≤ 4.6·10⁻¹⁷, about 22 times below the paper's target, so a
+larger code distance and more qubits. A yoked block-round counts once here although the block holds 194
+logical qubits, so per logical qubit the cold term is larger. This is a consequence of the runtime gap, not
+a separate gap in the paper.
+
 ## 3. Physical qubits
 
 ### 3.1 The paper's board and ours
@@ -196,7 +208,7 @@ own range for the whole run:
 
 | Figure | Stated | From the paper's own formula | Effect |
 |---|---|---|---|
-| runtime per shot | 12.07 h (l.1215) | 10.59 h from `tbl:subroutine-tallies` at 2/2/1 ms and \|P\| = 20,806 | the stated figure is 14% higher, so it is conservative; we could not reproduce it |
+| runtime per shot | 12.07 h (l.1215) | 10.59 h from `tbl:subroutine-tallies` at 2/2/1 ms and \|P\| = 20,806 | the stated figure is 14% higher, so it is conservative. No natural variant of the model reproduces it: \|P\| from ℓ or ℓ − 1 bits per prime, loop counts W or W + 1, a phaseup at 1 or 2 ms, loop 2 over len m or ℓ |
 | peak logical qubits | 1,409 (l.1167); 1,399 (`tbl:logical-costs`) | m + 3f + 2ℓ + len m = 1,280 + 99 + 42 + 11 = 1,432 | 23 more |
 | hot logical qubits | 131 (l.1169) | 3f + 2ℓ + len m = 152 | 21 more hot patches: +28,392 qubits, 926,256 in all, still under a million |
 
