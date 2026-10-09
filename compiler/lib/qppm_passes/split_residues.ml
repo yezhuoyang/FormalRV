@@ -24,16 +24,36 @@
    `pBase + (wBase - pBase)`, a literal) calls the copy for that expression, the formal substituted. A loop of at
    most 16 literal trips whose variable reaches such a formal is unrolled completely, so each call has a closed
    argument. Each copy's addresses are then expressions of the parameters that a layout can place.
+   WINDOW COPIES (`--opt window-copies`, with `prepare_qec --point FILE`; CainXu variant A, the surgery-windows
+   pass's literal contexts): a formal that reaches the data address of a Z product (one data factor of letter Z,
+   ancillas beside it) inside a loop, or the bounds of such a loop, is relevant too, through calls as above. A
+   call whose arguments for such formals take literal values at the parameter point calls a copy for those
+   values, when the census (Surgery_windows.census, Z products in complete orbit sets) finds whole-orbit windows
+   in that context; otherwise the call stays. A loop of at most 16 literal trips whose variable reaches such a
+   formal is unrolled completely. The copy's values hold only at the point, so each is PINNED: the copy carries
+   `requires x = v` for every value it was made for (`pins`, attached by prepare_qec), which the staged compiler
+   assumes and check_qec_requires evaluates at the point.
    Soundness: unrolling a loop in order, substituting a formal by the literal every caller passes, and reducing
-   `e mod k` by residues that hold at every call of the clone are identities of the program. A program with no
-   `e mod k` on a formal comes back unchanged. *)
+   `e mod k` by residues that hold at every call of the clone are identities of the program. A window copy is the
+   same identity under its pins. A program with no `e mod k` on a formal comes back unchanged. *)
 open Gexpr
 open Qppm_ast
 
 exception Refused of string
 
-let enabled () = !(Optional_passes.split_residues.cell) || !(Optional_passes.clone_by_value.cell)
+let enabled () = !(Optional_passes.split_residues.cell) || !(Optional_passes.clone_by_value.cell) || !(Optional_passes.window_copies.cell)
 let value_mode () = !(Optional_passes.clone_by_value.cell)
+let window_mode () = !(Optional_passes.window_copies.cell)
+
+(* window copies: the parameter point they are made at, the orbits of the data code (its declared symmetry), and
+   the pins made: copy name -> (formal, value) *)
+let point : (string * int) list ref = ref []
+let orbits : Surgery_windows.orbits option ref = ref None
+let pins : (string * (string * int) list) list ref = ref []   (* per copy: the union over every call of it *)
+let add_pins n vs =
+  let old = Option.value ~default:[] (List.assoc_opt n !pins) in
+  pins := (n, List.sort_uniq compare (old @ vs)) :: List.remove_assoc n !pins
+let window_k = -1   (* the relevance mark of a formal that reaches a Z product's address or its loop's bounds *)
 let max_unroll = 16
 (* budgets: a pass that copies and unrolls must not grow without bound on a paper program; beyond them it
    refuses by name (lesson of 2026-10-08: a first run reached 27 GB) *)
@@ -97,6 +117,11 @@ let rec simp (facts : facts) (e : expr) : expr =
   | RecBand (a, b, c) -> RecBand (s a, s b, s c)
   | Sum (v, n, body) -> Sum (v, s n, simp (List.remove_assoc v facts) body)
 
+(* substitute and fold; an expression the substitution makes overflow (a literal 2^2086 in a copy made at the
+   paper point) keeps its formals: the facts hold at every call of the copy, so it is the same value *)
+let sfold (facts : facts) (e : expr) : expr =
+  let e' = simp facts e in match Gexpr.fold e' with r -> r | exception Gexpr.Refused _ -> e
+
 let rec mentions v = function
   | Var x -> String.equal x v
   | Lit _ -> false
@@ -138,6 +163,35 @@ let rec addr_exprs (b : ast) : expr list =
   | Gate (GateCCX (a, c, d)) -> [ a; c; d ]
   | ParityC _ | PrepMagic _ | Rot _ -> []
 
+(* the expressions of a body that reach a Z product inside a loop: its data address and the bounds of every loop
+   around it (a measurement with exactly one data factor, of letter Z; the others ancillas) *)
+let window_sites (b : ast) : expr list =
+  let out = ref [] in
+  (* a Z product with one data factor directly in this body (not in a nested loop) *)
+  let rec has_candidate b = match b with
+    | MeasP (fs, _) -> (match List.filter (fun (f : pfactor) -> f.reg = Q) fs with [ f ] -> f.kind = Z | _ -> false)
+    | App (x, y) | Ite (_, x, y) -> has_candidate x || has_candidate y
+    | Cond (_, x) | Embed (_, x) -> has_candidate x
+    | _ -> false in
+  (* in a loop around such a product, every data address of the loop's body counts too: the surgery-windows pass
+     splits the loop by its statements only when it can tell every operand of a trip from every other's *)
+  let rec go bounds inloop b = match b with
+    | MeasP (fs, _) ->
+        (match List.filter (fun (f : pfactor) -> f.reg = Q) fs with
+         | [ f ] when f.kind = Z && inloop -> out := f.qubit :: bounds @ !out
+         | _ -> ())
+    | App (x, y) | Ite (_, x, y) -> go bounds inloop x; go bounds inloop y
+    | ForRange (_, lo, hi, x) | ForRangeH (_, lo, hi, x) ->
+        if has_candidate x then out := lo :: hi :: addr_exprs x @ !out;
+        go (lo :: hi :: bounds) true x
+    | ForRangeDown (_, hi, x) ->
+        if has_candidate x then out := hi :: addr_exprs x @ !out;
+        go (hi :: bounds) true x
+    | Cond (_, x) -> go bounds inloop x
+    | Embed (off, x) -> go (off :: bounds) inloop x
+    | _ -> () in
+  go [] false b; !out
+
 (* every expression of a body, in order *)
 let exprs_of (b : ast) : expr list =
   let acc = ref [] in
@@ -168,9 +222,30 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
       if value_mode () then begin
         let ad = addr_exprs g.gbody in
         List.iter (fun x -> if List.exists (mentions x) ad then ignore (add g.gname x [ 0 ])) g.gparams
+      end;
+      if window_mode () then begin
+        let ws = window_sites g.gbody in
+        List.iter (fun x -> if List.exists (mentions x) ws then ignore (add g.gname x [ window_k ])) g.gparams
       end)
     file.gadgets;
   let changed = ref true in
+  (* window mode: an argument for a window-relevant formal that mentions a loop variable of the caller makes
+     that loop's bounds relevant too (the loop is unrolled where its trips are few, so the argument is literal) *)
+  let rec window_loops g loops (b : ast) = match b with
+    | Call (callee, args, _) ->
+        (match List.find_opt (fun c -> c.gname = callee) file.gadgets with
+         | None -> ()
+         | Some c ->
+             List.iteri (fun i y -> match List.assoc_opt y (get callee), List.nth_opt args i with
+                 | Some ks, Some a when List.mem window_k ks ->
+                     List.iter (fun (v, bounds) -> if mentions v a then
+                                   List.iter (fun x -> if List.exists (mentions x) bounds && add g.gname x [ window_k ] then changed := true) g.gparams) loops
+                 | _ -> ()) c.gparams)
+    | App (x, y) | Ite (_, x, y) -> window_loops g loops x; window_loops g loops y
+    | ForRange (v, lo, hi, x) | ForRangeH (v, lo, hi, x) -> window_loops g ((v, [ lo; hi ]) :: loops) x
+    | ForRangeDown (v, hi, x) -> window_loops g ((v, [ hi ]) :: loops) x
+    | Cond (_, x) | Embed (_, x) -> window_loops g loops x
+    | _ -> () in
   while !changed do
     changed := false;
     List.iter (fun g ->
@@ -182,7 +257,8 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
                     | Some ks, Some a ->
                         List.iter (fun x -> if mentions x a && add g.gname x ks then changed := true) g.gparams
                     | _ -> ()) c.gparams)
-          (calls g.gbody)) file.gadgets
+          (calls g.gbody);
+        if window_mode () then window_loops g [] g.gbody) file.gadgets
   done;
   rel
 
@@ -210,6 +286,11 @@ let apply (file : qppm_file) : qppm_file * string list =
       | IfLt (a, b, c, d) -> closed a && closed b && closed c && closed d
       | RecBand _ | Sum _ -> false in
     (* the facts a call establishes on the callee's relevant formals *)
+    (* the formals of the body being rewritten: an argument naming one is not a parameter of the program, whatever
+       its name (CainXu's gadgets name their formals after the parameters they are passed) *)
+    let current_formals = ref [] and bound = ref [] in
+    let closed_here a = closed a && not (List.exists (fun x -> mentions x a) (!current_formals @ !bound)) in
+    let under v f = let saved = !bound in bound := v :: saved; Fun.protect ~finally:(fun () -> bound := saved) f in
     let call_facts (env : facts) callee args : facts =
       let relf = Option.value ~default:[] (Hashtbl.find_opt rel callee) in
       match Hashtbl.find_opt by_name callee with
@@ -218,21 +299,48 @@ let apply (file : qppm_file) : qppm_file * string list =
           List.sort compare (List.concat (List.mapi (fun i y -> match List.assoc_opt y relf, List.nth_opt args i with
               | Some ks, Some a ->
                   let a = fold (simp env a) in
-                  (match a with
-                   | Lit n -> [ (y, Val n) ]
-                   | _ when List.mem 0 ks && closed a -> [ (y, Eq a) ]
+                  let at_point = if List.mem window_k ks && closed_here a then fold (subst_idx (List.map (fun (x, n) -> (x, Lit n)) !point) a) else a in
+                  (match a, at_point with
+                   | Lit n, _ -> [ (y, Val n) ]
+                   | _, Lit n -> [ (y, Val n) ]
+                   | _ when List.mem 0 ks && closed_here a -> [ (y, Eq a) ]
                    | _ ->
                        (* the largest modulus among those decided *)
                        (match List.filter_map (fun k -> if k < 2 then None else Option.map (fun r -> (k, r)) (residue env k a)) (List.rev ks) with
                         | (k, r) :: _ -> [ (y, Res (k, r)) ]
                         | [] -> []))
               | _ -> []) c.gparams)) in
-    let clone_of callee (fs : facts) =
+    (* window copies: a value of a window-relevant formal that holds only at the point is kept when the census
+       finds whole-orbit Z windows under the copy's literal values; the copy is pinned to them *)
+    let point_values callee (args : expr list) (fs : facts) : (string * int) list =
+      match Hashtbl.find_opt by_name callee with
+      | None -> []
+      | Some c ->
+          List.filter_map (fun (y, f) -> match f, List.nth_opt args (let rec ix i = function [] -> -1 | z :: r -> if z = y then i else ix (i + 1) r in ix 0 c.gparams) with
+              | Val n, Some a when (match fold a with Lit _ -> false | _ -> true) -> Some (y, n)
+              | _ -> None) fs in
+    let window_gate callee (fs : facts) : bool =
+      match !orbits with
+      | None -> false
+      | Some o ->
+          let literal = List.filter_map (fun (y, f) -> match f with Val n -> Some (y, n) | _ -> None) fs in
+          let c = Surgery_windows.census ~complete:true ~only:Z ~globals:!point o file callee literal in
+          (* a context the census resolves completely without a Z window gets no copy; an undecided one does, so
+             that the values reach the adder below a long loop the census does not walk *)
+          c.in_windows > 0 || c.unresolved > 0 in
+    let window_facts (env : facts) callee (args : expr list) : facts * (string * int) list =
+      let args = List.map (fun a -> fold (simp env a)) args in
+      let fs = call_facts env callee args in
+      let pv = point_values callee args fs in
+      if pv = [] then (fs, [])
+      else if window_gate (Code_layout.origin_of_pre callee) fs then (fs, pv)
+      else (List.filter (fun (y, _) -> not (List.mem_assoc y pv)) fs, []) in
+    let clone_of ?(pinned = []) callee (fs : facts) =
       if fs = [] then callee
       else
         let key = (callee, fs) in
         match Hashtbl.find_opt clones key with
-        | Some n -> n
+        | Some n -> if pinned <> [] then add_pins n pinned; n
         | None ->
             let base = Code_layout.origin_of_pre callee in
             if Hashtbl.length clones >= max_copies () then
@@ -244,18 +352,21 @@ let apply (file : qppm_file) : qppm_file * string list =
             Code_layout.clone_origin := (n, base) :: !Code_layout.clone_origin;
             order := n :: !order;
             Queue.push (n, callee, fs) work;
-            say "%s called with %s: copy %s" callee (String.concat ", " (List.map fact_name fs)) n;
+            if pinned <> [] then add_pins n pinned;
+            say "%s called with %s: copy %s%s" callee (String.concat ", " (List.map fact_name fs)) n
+              (if pinned = [] then "" else Printf.sprintf " (pinned at the point: %s)" (String.concat ", " (List.map (fun (x, v) -> Printf.sprintf "%s = %d" x v) pinned)));
             n in
     (* a body under facts: substitute, unroll loops that reach relevant formals, redirect calls *)
     let rec body (env : facts) (b : ast) : ast =
       match b with
       | Call (nm, args, m) ->
-          let args = List.map (fun a -> fold (simp env a)) args in
-          Call (clone_of nm (call_facts env nm args), args, m)
+          let fs, pinned = window_facts env nm args in
+          let args = List.map (fun a -> (sfold env a)) args in
+          Call (clone_of ~pinned nm fs, args, m)
       | App (a, c) -> App (body env a, body env c)
       | ForRange (v, lo, hi, x) ->
           let env' = List.remove_assoc v env in
-          let lo = fold (simp env lo) and hi = fold (simp env hi) in
+          let lo = (sfold env lo) and hi = (sfold env hi) in
           (* the moduli under which v reaches a relevant formal of a call in the body *)
           let ks = List.sort_uniq compare (List.concat_map (fun (callee, args) ->
               let relf = Option.value ~default:[] (Hashtbl.find_opt rel callee) in
@@ -265,7 +376,7 @@ let apply (file : qppm_file) : qppm_file * string list =
                   | Some ks, Some a when mentions v a -> ks | _ -> []) c.gparams)) (calls x)) in
           let k = List.fold_left max 0 ks in
           let trips = match lo, hi with Lit a, Lit b -> Some (b - a) | _ -> None in
-          if List.mem 0 ks && (match trips with Some t -> t >= 0 && t <= max_unroll | None -> false) then begin
+          if (List.mem 0 ks || List.mem window_k ks) && (match trips with Some t -> t >= 0 && t <= max_unroll | None -> false) then begin
             (* a short literal loop reaching an address: unrolled completely, in order *)
             let a = match lo with Lit a -> a | _ -> 0 in
             unrolled := !unrolled + Option.get trips;
@@ -275,7 +386,7 @@ let apply (file : qppm_file) : qppm_file * string list =
             say "loop over %s unrolled completely (%d trips; its variable reaches an address)" v (Option.get trips);
             seq_all (List.init (Option.get trips) (fun t -> body env' (subst_body v (Lit (a + t)) x)))
           end
-          else if k < 2 || residue env' k lo = None then ForRange (v, lo, hi, body env' x)
+          else if k < 2 || residue env' k lo = None then ForRange (v, lo, hi, under v (fun () -> body env' x))
           else begin
             incr fresh;
             let j = Printf.sprintf "%s__u%d" v !fresh and t = Printf.sprintf "%s__t%d" v !fresh in
@@ -287,21 +398,23 @@ let apply (file : qppm_file) : qppm_file * string list =
             say "loop over %s unrolled by %d in order (its variable reaches a residue choice)" v k;
             App (ForRange (j, Lit 0, fold (Div (span, Lit k)), seq_all copies), tail)
           end
-      | ForRangeH (v, lo, hi, x) -> ForRangeH (v, fold (simp env lo), fold (simp env hi), body (List.remove_assoc v env) x)
-      | ForRangeDown (v, hi, x) -> ForRangeDown (v, fold (simp env hi), body (List.remove_assoc v env) x)
-      | Ite (p, x, y) -> map_exprs (fun e -> fold (simp env e)) (Ite (p, Nop, Nop)) |> (function
+      | ForRangeH (v, lo, hi, x) -> ForRangeH (v, (sfold env lo), (sfold env hi), under v (fun () -> body (List.remove_assoc v env) x))
+      | ForRangeDown (v, hi, x) -> ForRangeDown (v, (sfold env hi), under v (fun () -> body (List.remove_assoc v env) x))
+      | Ite (p, x, y) -> map_exprs (fun e -> (sfold env e)) (Ite (p, Nop, Nop)) |> (function
           | Ite (p', _, _) -> Ite (p', body env x, body env y) | other -> other)
-      | Cond (c, x) -> (match map_exprs (fun e -> fold (simp env e)) (Cond (c, Nop)) with
+      | Cond (c, x) -> (match map_exprs (fun e -> (sfold env e)) (Cond (c, Nop)) with
           | Cond (c', _) -> Cond (c', body env x) | other -> other)
-      | Embed (off, x) -> Embed (fold (simp env off), body env x)
-      | leaf -> map_exprs (fun e -> fold (simp env e)) leaf
+      | Embed (off, x) -> Embed ((sfold env off), body env x)
+      | leaf -> map_exprs (fun e -> (sfold env e)) leaf
     and subst_body v e x = map_exprs (fun a -> fold (subst_idx [ (v, e) ] a)) x in
-    let gadgets = List.map (fun g -> { g with gbody = body [] g.gbody }) file.gadgets in
+    let gadgets = List.map (fun g -> current_formals := g.gparams; { g with gbody = body [] g.gbody }) file.gadgets in
+    current_formals := [];
     let prog_body = Option.map (body []) file.prog_body in
     let made = ref [] in
     while not (Queue.is_empty work) do
       let n, src, fs = Queue.pop work in
       let g = Hashtbl.find by_name src in
+      current_formals := g.gparams;
       made := { g with gname = n; gbody = body fs g.gbody } :: !made
     done;
     let made = List.rev !made in

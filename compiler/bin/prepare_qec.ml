@@ -8,13 +8,14 @@ let () = try
   let usage () =
     prerr_endline ("Optional passes, off by default (--opt NAME; docs/design/QPPM_TO_QEC_PASSES.md, 8.5):\n"
       ^ Optional_passes.describe ());
-    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec] [--specialize NAME=NAT] [--opt NAME]... [--r1] [--requires] -o output.qec" in
+    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] -o output.qec" in
   let source,arguments=match Array.to_list Sys.argv with
     | _::source::arguments -> source,arguments | _ -> usage () in
   let code_name=ref None and distance=ref None and target=ref None and layout_path=ref None in
   let code_paths=ref [] in
   let bindings=ref [] in
   let carry_requires=ref false in
+  let point_path=ref None in
   (* Retired 2026-09-28 (docs/design/QPPM_TO_QEC_PASSES.md §8.8, Q3): the source record
      register reads every record whose latest writer a static lookup cannot name, soundly and
      without a candidate bound or an assumed contract. *)
@@ -40,6 +41,7 @@ let () = try
     | "--zero-on-skip"::_ -> retired "--zero-on-skip"
     | "--r1"::rest -> Qec_lowering.force_r1 := true; options rest
     | "--requires"::rest -> carry_requires := true; options rest
+    | "--point"::value::rest -> set "--point" point_path value; options rest
     | "--opt"::name::rest ->
         (match Optional_passes.select name with Ok () -> () | Error message -> failwith message);
         options rest
@@ -80,12 +82,6 @@ let () = try
     Printf.eprintf "Grid layers: %d grids laid out as parallel layers\n%!" r.grids;
     List.iter (fun (g,why) -> Printf.eprintf "Grid layers: %s keeps a nest: %s\n%!" g why) (List.rev r.skipped);
     input) in
-  (* Specialisation by residue (--opt split-residues): a choice by `e mod k` on a gadget's formals becomes a
-     literal at each call, through copies of the gadget and loops unrolled in order. *)
-  let input=if not (Split_residues.enabled ()) then input else (
-    let input,log=Split_residues.apply input in
-    List.iter (Printf.eprintf "Split residues: %s\n%!") log;
-    input) in
   List.iter(fun(name,value)->Printf.eprintf
     "Specialized declared scalar %s=%d; output represents this parameter slice, not all source inputs.\n%!"
     name value) report.specialized;
@@ -109,6 +105,30 @@ let () = try
   (* the code symmetries of the --codes-from files (`symmetry NAME of CODE shift=m labels=c`), for --opt surgery-windows *)
   let code_symmetries=List.concat_map (fun (_,text) ->
     List.filter (function Qec_ast.SSym _ -> true | _ -> false) (Qec_text_input.parse text).Qec_ast.fsurgery) code_inputs in
+  (* Specialisation by residue (--opt split-residues): a choice by `e mod k` on a gadget's formals becomes a
+     literal at each call, through copies of the gadget and loops unrolled in order. With --opt window-copies and
+     --point FILE (the VM's inputs format), also the copies at the point where the surgery-windows pass finds
+     whole-orbit windows (Split_residues, window copies): the data code's orbits come from its declared symmetry,
+     and each copy's pins are carried as `requires` below. *)
+  if Optional_passes.window_copies.cell.contents then begin
+    let path=match !point_path with Some p -> p | None -> failwith "--opt window-copies needs --point FILE" in
+    Split_residues.point := List.filter_map (fun line ->
+      let line=String.trim (match String.index_opt line '#' with Some i -> String.sub line 0 i | None -> line) in
+      match String.split_on_char '=' line with
+      | [name;value] -> Option.map (fun n -> (String.trim name,n)) (int_of_string_opt (String.trim value))
+      | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file path));
+    let k=match List.find_opt (fun (c:Code.block) -> String.lowercase_ascii c.name=String.lowercase_ascii code_name) declared with
+      | Some c -> c.Code.k | None -> failwith ("--opt window-copies: code " ^ code_name ^ " is not declared by --codes-from") in
+    Split_residues.orbits := List.find_map (function
+      | Qec_ast.SSym y when String.lowercase_ascii y.Qec_ast.ycode=String.lowercase_ascii code_name ->
+          Some { Surgery_windows.k; ell=y.Qec_ast.yorder; nfree=y.Qec_ast.ystride }
+      | _ -> None) code_symmetries;
+    if !Split_residues.orbits=None then failwith ("--opt window-copies: no `symmetry` of " ^ code_name ^ " in the --codes-from files")
+  end;
+  let input=if not (Split_residues.enabled ()) then input else (
+    let input,log=Split_residues.apply input in
+    List.iter (Printf.eprintf "Split residues: %s\n%!") log;
+    input) in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in
   (* A layout's symbolic endpoints follow the specialized parameter slice. *)
@@ -147,27 +167,38 @@ let () = try
   Printf.printf "Lowering with %s\n%!" (Qec_lowering.describe ?layout lowering);
   if lowering = Qec_lowering.Chain && Qec_lowering.source_uses_s_accx input then
     Printf.printf "  (%s)\n%!" Qec_lowering.s_accx_status;
-  let lowered=Qec_lowering.compile_with lowering ?layout code input in
-  (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
-     the spacelike rewrite, whose trips inherit it *)
-  let lowered=if not !carry_requires then lowered else begin
-    let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls)) ~source:source_before lowered.Rules1.file in
-    Printf.eprintf "Carried requires: %d gadgets
+  let lower ~quiet =
+    let lowered=Qec_lowering.compile_with lowering ?layout code input in
+    (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
+       the spacelike rewrite, whose trips inherit it *)
+    let lowered=if not !carry_requires then lowered else begin
+      let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls)) ~source:source_before lowered.Rules1.file in
+      if not quiet then Printf.eprintf "Carried requires: %d gadgets
 %!" n;
-    {lowered with Rules1.file=file} end in
-  let lowered={lowered with Rules1.file=Spacelike_pass.apply lowered.Rules1.file} in
-  (* --opt prefetch-magic (Prefetch_magic): a gadget's leading magic request moves to its callers *)
-  let lowered=if not (Prefetch_magic.enabled ()) then lowered else begin
-    let file,dropped=Prefetch_magic.apply lowered.Rules1.file in
-    List.iter (fun (g,why) -> Printf.eprintf "prefetch-magic: `%s` left as it is: %s\n%!" g why) dropped;
-    {lowered with Rules1.file=file} end in
-  (* --opt surgery-windows (Surgery_windows_pass): whole-orbit windows; the code symmetries are declared in the output *)
-  let lowered=if not (Surgery_windows_pass.enabled ()) then lowered else begin
-    let file=lowered.Rules1.file in
-    let file={file with Qec_ast.fsurgery=file.Qec_ast.fsurgery @ code_symmetries} in
-    let file,log=Surgery_windows_pass.apply file in
+      {lowered with Rules1.file=file} end in
+    (* window copies (Split_residues): each copy's values at the point, as `requires x = v` *)
+    let lowered=if !Split_residues.pins=[] then lowered else begin
+      List.iter (fun (n,_) -> if not (List.exists (fun (g:Qec_ast.gadget) -> g.Qec_ast.gname=n) lowered.Rules1.file.Qec_ast.gadgets) then
+        failwith ("window copies: copy " ^ n ^ " has pins but was not lowered")) !Split_residues.pins;
+      {lowered with Rules1.file={lowered.Rules1.file with Qec_ast.gadgets=List.map (fun (g:Qec_ast.gadget) ->
+         match List.assoc_opt g.Qec_ast.gname !Split_residues.pins with
+         | None -> g
+         | Some vs ->
+             let pin (x,v) = { Requires.qvars=[]; premise=[]; disj=[ { Requires.rel=Requires.Eq; lhs=Gexpr.Var x; rhs=Gexpr.Lit v } ] } in
+             {g with Qec_ast.grequires=g.Qec_ast.grequires @ List.map pin vs}) lowered.Rules1.file.Qec_ast.gadgets}} end in
+    let lowered={lowered with Rules1.file=Spacelike_pass.apply lowered.Rules1.file} in
+    (* --opt prefetch-magic (Prefetch_magic): a gadget's leading magic request moves to its callers *)
+    if not (Prefetch_magic.enabled ()) then lowered else begin
+      let file,dropped=Prefetch_magic.apply lowered.Rules1.file in
+      if not quiet then List.iter (fun (g,why) -> Printf.eprintf "prefetch-magic: `%s` left as it is: %s\n%!" g why) dropped;
+      {lowered with Rules1.file=file} end in
+  (* --opt surgery-windows (Surgery_windows_pass): whole-orbit windows; the code symmetries are declared in the
+     output. A window's bands go in a tail of its gadget's frame: the source is lowered twice, the second time
+     with each gadget's tail reserved (Surgery_windows_pass.lower_with_windows). *)
+  let lowered=if not (Surgery_windows_pass.enabled ()) then lower ~quiet:false else begin
+    let lowered,log=Surgery_windows_pass.lower_with_windows ~lower ~syms:code_symmetries in
     List.iter (Printf.eprintf "%s\n%!") log;
-    {lowered with Rules1.file=file} end in
+    lowered end in
   if lowered.Rules1.refusals<>[] then
     failwith (String.concat "\n" (List.map (fun (name,reason) -> name ^ ": " ^ reason)
       lowered.refusals));
@@ -246,4 +277,6 @@ let () = try
   Printf.printf "Prepared %s (%d bytes); system compilation and proof remain separate.\n%!"
     target (String.length contents)
 with error ->
-  Printf.eprintf "QEC input preparation refused: %s\n%!" (Printexc.to_string error);exit 1
+  Printf.eprintf "QEC input preparation refused: %s\n%!" (Printexc.to_string error);
+  if Printexc.backtrace_status () then Printexc.print_backtrace stderr;
+  exit 1

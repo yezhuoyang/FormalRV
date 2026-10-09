@@ -1,28 +1,45 @@
 (* The `surgery-windows` pass (`--opt surgery-windows`, QEC -> QEC after R1; off by default): whole-orbit surgery
    windows, variant A. Design: FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/
-   WINDOWS_A.md.
+   WINDOWS_A.md (single products) and WINDOWS_A_PORTS.md (two-body products with a port block).
 
    A loop `for lo <= v < hi` (literal bounds) of R1's output whose body is a sequence of GROUPS (a product group:
    the allocs, the merge, its extraction, decodes and split; or one other statement) is FISSIONED into one loop
-   per group when the trips are provably independent: every band of the body is `P * v + [l, h)` with
-   0 <= l <= h <= P, one pitch per register. A product group measuring one data factor on wire `c + a * v` (a
-   dividing the code's free-orbit count) is cut, per block, into the trips whose labels form complete whole
-   orbits (Surgery_windows.windows ~complete:true, a contiguous trip range), each measured by one window in trip
-   order, and the trips before, between and after, which keep the serial loop. A later group that reads the
-   merge's outcome band (its last two record bits) is cut at the same points and reads the window's one-bit
-   record instead. A merge whose record band is read in any other way stays serial.
+   per group when its trips are provably independent:
+   - every band of the body, written or read, is `P * v + [l, h)` with 0 <= l <= h <= P, one pitch P per
+     register;
+   - no two trips act on one operand: every data wire and every LogicalAncilla block the body names is affine in
+     v with literal coefficients, and no two forms meet at different trips (a linear Diophantine condition,
+     decided by the extended gcd, never by enumerating trips);
+   - the body holds only statements whose operands and bands are known here (otherwise the loop is left as it is).
+   Trips on disjoint operands and bands commute, so running the groups one after the other is the same program.
 
-   Everything is symbolic in v: affine forms checked at three points, literal bounds and the arithmetic of
-   Surgery_windows; no trip is enumerated. Each distinct window shape (letter and labels) is generated once by
-   Surgery_generator in symmetric mode from the code's declared `symmetry`, and its part and system are added to
-   the file's declarations. The pass is not trusted: Qec_surgery_certificate checks every window it emits. *)
+   A product group measuring Z on one data wire `c + a * v` (a dividing the code's free-orbit count), alone or
+   with Z, X or Y on one port block `LogicalAncilla[p(v)][l]` (p affine and increasing, l literal: the adder's
+   CCZ teleports), is cut, per data block, into the trips whose labels form complete whole orbits
+   (Surgery_windows.windows ~complete:true, a contiguous trip range), each measured by one window in trip order;
+   the trips before, between and after keep the serial loop. X products on the data stay serial (owner decision
+   A5). A later group that reads the merge's outcome band (its last two record bits) is cut at the same points and
+   reads the window's one-bit record instead; a merge whose record band is read in any other way stays serial.
+
+   A window needs more classical records than the serial merges it replaces (each port part reads out its own
+   ancilla), so its bands are not placed in the trips' space: they go in a TAIL of the gadget's frame that R1
+   reserves (Rules1.tail_reserve). prepare_qec lowers once, asks [plan] for each gadget's tail, lowers again with
+   the tails reserved, and calls [apply] with their starts; the program body has no caller, so its windows go
+   after its own bands and its header grows.
+
+   Before planning, one-trip loops are replaced by their body (R1 writes `for 0 <= g < 1 - (1 - (1 - (s - 1)))`
+   around a level of the carry tree) and `rv_database` is read as 0 when every call passes it through from the
+   program's 0; a unit gets these rewrites only when it gets a window. Each window shape is generated once
+   (Surgery_generator: a part in symmetric mode from the code's declared `symmetry`, and for two-body products a
+   star system of that part and one port part per product); its declarations are added to the file. The pass is
+   not trusted: Qec_surgery_certificate checks every window it emits. *)
 
 open Gexpr
 open Qec_ast
 
 let enabled () = !(Optional_passes.surgery_windows.cell)
 
-let cap () = match Option.bind (Sys.getenv_opt "FORMALRV_WINDOW_CAP") int_of_string_opt with Some n -> n | None -> 4
+let cap () = match Option.bind (Sys.getenv_opt "FORMALRV_WINDOW_CAP") int_of_string_opt with Some n -> n | None -> 2048
 
 let fold_ e = try fold e with Refused _ -> e
 let lit e = match fold_ e with Lit n -> Some n | _ -> None
@@ -58,30 +75,108 @@ let rec linear v e = match e with
   | Mul (x, y) -> (linear v x && not (mentions v y)) || (linear v y && not (mentions v x))
   | _ -> false
 
-let affine v e =
+(* With [range] = [lo, hi): affine on the trips of the loop. Every subtraction of the form is truncated, so it is
+   affine on [lo, hi) when no subtraction truncates there: its operands, affine themselves, are ordered at both
+   ends (their difference is affine, so its least value is at an end). R1 writes `(r - 1)*P` in loops from 1. *)
+let affine ~range v e =
   let e = fold_ e in
   if not (linear v e) then None
-  else match lit (subst_idx [ (v, Lit 0) ] e), lit (subst_idx [ (v, Lit 1) ] e), lit (subst_idx [ (v, Lit 2) ] e) with
-    | Some b, Some b1, Some b2 when b1 - b = b2 - b1 -> Some (b1 - b, b)
-    | _ -> None
+  else match range with
+    | (lo, hi) ->
+        let at t x = lit (subst_idx [ (v, Lit t) ] x) in
+        let rec no_trunc x = match x with
+          | Sub (a, b) ->
+              no_trunc a && no_trunc b
+              && List.for_all (fun t -> match at t a, at t b with Some p, Some q -> p >= q | _ -> false) [ lo; hi - 1 ]
+          | Add (a, b) | Mul (a, b) -> no_trunc a && no_trunc b
+          | _ -> true in
+        if hi <= lo || not (no_trunc e) then None
+        else match at lo e, at (if hi - lo >= 2 then lo + 1 else lo) e with
+          | Some e0, Some e1 -> let a = if hi - lo >= 2 then e1 - e0 else 0 in Some (a, e0 - a * lo)
+          | _ -> None
 
-(* ── bands a statement uses, selectors a body reads ──────────────────────────────────────────────────── *)
+(* ── two trips on one operand ─────────────────────────────────────────────────────────────────────────── *)
+
+let floor_div a b = let q = a / b and r = a mod b in if r <> 0 && (r < 0) <> (b < 0) then q - 1 else q
+let ceil_div a b = - (floor_div (- a) b)
+let rec egcd a b = if b = 0 then (abs a, (if a < 0 then -1 else 1), 0)
+  else let g, x, y = egcd b (a mod b) in (g, y, x - (a / b) * y)
+
+(** Do two operand forms a1 v + b1 and a2 v' + b2 meet at two different trips v <> v' of [lo, hi)?  Decided on the
+    integer solutions of a1 u - a2 u' = d (u = v - lo), a line in the plane: its points in the trip square, less
+    the one on the diagonal. Linear in nothing: a constant number of divisions. *)
+let conflict (a1, b1) (a2, b2) lo hi =
+  let n = hi - lo in
+  if n < 2 then false
+  else
+    let d = b2 - b1 + (a2 - a1) * lo in
+    let inside u = 0 <= u && u < n in
+    if a1 = 0 && a2 = 0 then d = 0
+    else if a1 = 0 then d mod a2 = 0 && inside (- d / a2)
+    else if a2 = 0 then d mod a1 = 0 && inside (d / a1)
+    else
+      let g, x, y = egcd a1 (- a2) in
+      if d mod g <> 0 then false
+      else
+        (* a1 x - a2 y' = g with y' = - y: u = x d/g + (a2/g') t, u' = ... ; with egcd of (a1, -a2) *)
+        let k = d / g in
+        let u0 = x * k and w0 = y * k in            (* a1 u0 + (- a2) w0 = d: u' = w0 *)
+        let p = (- a2) / g and q = a1 / g in        (* the solutions: u = u0 - p t, u' = w0 + q t *)
+        (* the t with 0 <= c + s t <= n - 1, for s <> 0 *)
+        let range c s = if s > 0 then (ceil_div (- c) s, floor_div (n - 1 - c) s) else (ceil_div (n - 1 - c) s, floor_div (- c) s) in
+        let l1, h1 = range u0 (- p) and l2, h2 = range w0 q in
+        let tlo = max l1 l2 and thi = min h1 h2 in
+        if tlo > thi then false
+        else
+          (* u = u' exactly when (- p - q) t = w0 - u0 *)
+          let den = - p - q and num = w0 - u0 in
+          if den = 0 then num <> 0
+          else if num mod den <> 0 then true
+          else let t0 = num / den in not (tlo = thi && tlo = t0)
+
+(* ── statements: bands, operands, substitution ────────────────────────────────────────────────────────── *)
 
 type reg = RAnc | RSyn | RC | RLanc
 
-let stmt_bands (s : stmt) : (reg * band) list =
-  match s with
-  | Alloc (APhys, b) | PrepPlus b -> [ (RAnc, b) ]
-  | Alloc (ALogical, b) -> [ (RLanc, b) ]
-  | MergeOp (_, Some m) -> [ (RAnc, m.manc); (RAnc, m.mcheck_anc); (RC, m.mout) ]
-  | Extract (_, Some e) -> (match e.eanc with Some b -> [ (RAnc, b) ] | None -> []) @ [ (RSyn, e.edst) ]
-  | Decode (_, Some (CSyn, b)) -> [ (RSyn, b) ]
-  | Decode (_, Some (CRec, b)) -> [ (RC, b) ]
-  | Magic (_, _, Some b) -> [ (RLanc, b) ]
-  | PrepState (_, PFresh b) -> [ (RLanc, b) ]
-  | _ -> []
-
+(* the record bands a selector reads (the moved outcome bands are records); [sel_reads]: every band it reads, with
+   its register *)
 let rec sel_bands = function SelBits (CRec, b, _) -> [ b ] | SelNot s -> sel_bands s | _ -> []
+let rec sel_reads = function
+  | SelBits (CRec, b, _) -> [ (RC, b) ] | SelBits (CSyn, b, _) -> [ (RSyn, b) ]
+  | SelNot s -> sel_reads s | SelSrc _ | SelSeam -> []
+let rec sel_known = function SelBits _ | SelSrc _ -> true | SelNot s -> sel_known s | SelSeam -> false
+
+(* the bands a statement writes, allocates or reads, and the operands it acts on (family, address: a data wire,
+   a LogicalAncilla block); None for a statement this pass does not know *)
+let stmt_info ~(wire : lfactor -> idx option) (s : stmt) : ((reg * band) list * (string * idx) list) option =
+  (* a factor read through a record selector (`lsel`) is not handled here: the statement is unknown *)
+  let fac (f : lfactor) = if f.lsel <> None then None else match f.lfam with
+    | "LogicalAncilla" -> Some (f.lfam, f.patch)
+    | _ -> Option.map (fun w -> (f.lfam, w)) (wire f) in
+  let facs t = let l = List.map fac t in if List.mem None l then None else Some (List.filter_map Fun.id l) in
+  (* a LogicalAncilla block a statement acts on is also a one-block band of its register, so that it is held to
+     the cell of the trip that allocates or prepares it (else a later group could act on a block an earlier trip's
+     group has not prepared yet, once the loop is split) *)
+  let with_ bands ops = Option.map (fun o ->
+      (bands @ List.filter_map (fun (fam, e) -> if fam = "LogicalAncilla" then Some (RLanc, { lo = e; hi = fold_ (Add (e, Lit 1)) }) else None) o, o)) ops in
+  match s with
+  | Alloc (APhys, b) | PrepPlus b -> Some ([ (RAnc, b) ], [])
+  | Alloc (ALogical, b) -> Some ([ (RLanc, b) ], [])
+  | MergeOp (t, Some m) when m.mfan = None -> with_ [ (RAnc, m.manc); (RAnc, m.mcheck_anc); (RC, m.mout) ] (facs t)
+  | Extract (_, Some e) when e.erange = None ->
+      with_ ((match e.eanc with Some b -> [ (RAnc, b) ] | None -> []) @ [ (RSyn, e.edst) ])
+        (match e.eparents with Some t -> facs t | None -> Some [])
+  | Decode (_, Some (CSyn, b)) -> Some ([ (RSyn, b) ], [])
+  | Decode (_, Some (CRec, b)) -> Some ([ (RC, b) ], [])
+  | Split (Some sp) -> with_ [] (facs sp.yields)
+  | Magic (_, _, Some b) -> Some ([ (RLanc, b) ], [])
+  | PrepState (_, PFresh b) -> Some ([ (RLanc, b) ], [])
+  | PrepState (_, PLogical f) -> with_ [] (facs [ f ])
+  | Frame t -> with_ [] (facs t)
+  | CondFrame (ss, t) when List.for_all sel_known ss -> with_ (List.concat_map sel_reads ss) (facs t)
+  | CondMerge (ss, a, b) when List.for_all sel_known ss -> with_ (List.concat_map sel_reads ss) (facs (a @ b))
+  | MeasLogical (f, b) -> with_ [ (RC, b) ] (facs [ f ])
+  | _ -> None
 
 let rec prog_reads (p : prog) : band list = match p with
   | Stmt (CondFrame (ss, _)) | Stmt (CondMerge (ss, _, _)) -> List.concat_map sel_bands ss
@@ -114,6 +209,60 @@ let seq items = match List.filter (fun p -> p <> Skip) items with
   | [] -> Skip
   | x :: rest -> List.fold_left (fun a b -> Seq (a, b)) x rest
 
+(* substitution of index variables in a unit body; a statement this pass does not know raises [Unsupported] *)
+exception Unsupported
+let sb env (b : band) = { lo = fold_ (subst_idx env b.lo); hi = fold_ (subst_idx env b.hi) }
+let si env e = fold_ (subst_idx env e)
+let rec ssel env = function
+  | SelBits (r, b, d) -> SelBits (r, sb env b, d)
+  | SelNot s -> SelNot (ssel env s)
+  | SelSrc (r, i) -> SelSrc (r, si env i)
+  | SelSeam -> SelSeam
+let sfac env (f : lfactor) = { f with patch = si env f.patch; logical = si env f.logical; lsel = Option.map (ssel env) f.lsel }
+let sstmt env (s : stmt) : stmt =
+  let t = List.map (sfac env) in
+  match s with
+  | Alloc (r, b) -> Alloc (r, sb env b)
+  | PrepPlus b -> PrepPlus (sb env b)
+  | MergeOp (x, m) ->
+      MergeOp (t x, Option.map (fun (m : merged_blk) ->
+          if m.mfan <> None then raise Unsupported;
+          { m with manc = sb env m.manc; mcheck_anc = sb env m.mcheck_anc; mout = sb env m.mout }) m)
+  | Extract (r, e) ->
+      Extract (si env r, Option.map (fun (e : extract_site) ->
+          { e with eblk = { e.eblk with blk = si env e.eblk.blk; log = si env e.eblk.log }; edst = sb env e.edst
+                 ; eanc = Option.map (sb env) e.eanc; eparents = Option.map t e.eparents
+                 ; erange = Option.map (fun (f, b) -> (f, sb env b)) e.erange }) e)
+  | Split sp -> Split (Option.map (fun (x : split_site) -> { x with yields = t x.yields }) sp)
+  | Decode (r, x) -> Decode (si env r, Option.map (fun (c, b) -> (c, sb env b)) x)
+  | Magic (k, n, b) -> Magic (k, si env n, Option.map (sb env) b)
+  | PrepState (p, PFresh b) -> PrepState (p, PFresh (sb env b))
+  | PrepState (p, PLogical f) -> PrepState (p, PLogical (sfac env f))
+  | Frame x -> Frame (t x)
+  | CondFrame (ss, x) -> CondFrame (List.map (ssel env) ss, t x)
+  | CondMerge (ss, a, b) -> CondMerge (List.map (ssel env) ss, t a, t b)
+  | MeasLogical (f, b) -> MeasLogical (sfac env f, sb env b)
+  | _ -> raise Unsupported
+let rec sprog env (p : prog) : prog = match p with
+  | Skip -> Skip
+  | Stmt s -> Stmt (sstmt env s)
+  | Seq (a, b) -> Seq (sprog env a, sprog env b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, si env lo, si env hi, sprog (List.remove_assoc v env) b)
+  | Guard (ss, b) -> Guard (List.map (ssel env) ss, sprog env b)
+  | Call (n, args) -> Call (n, List.map (si env) args)
+
+(* one-trip loops become their body, loops of no trip vanish (a body this pass cannot substitute keeps its loop) *)
+let rec unloop (p : prog) : prog = match p with
+  | Seq (a, b) -> seq [ unloop a; unloop b ]
+  | Guard (ss, b) -> Guard (ss, unloop b)
+  | ForRange (v, lo, hi, b) ->
+      let b = unloop b in
+      (match lit lo, lit hi with
+       | Some l, Some h when h <= l -> Skip
+       | Some l, Some h when h = l + 1 -> (try sprog [ (v, Lit l) ] b with Unsupported -> ForRange (v, lo, hi, b))
+       | _ -> ForRange (v, lo, hi, b))
+  | p -> p
+
 (* ── groups and independence ───────────────────────────────────────────────────────────────────────────── *)
 
 (* a group: its statements and, for a product group, the merge's target, block and extraction rounds *)
@@ -135,58 +284,120 @@ let groups (body : prog list) : group list =
     | p :: rest -> go (single p :: List.rev_map single (List.rev pending) @ acc) [] rest in
   go [] [] body
 
-(* every band of the body is P * v + [l, h) with 0 <= l <= h <= P, one pitch per register *)
-let pitched v (items : prog list) : bool =
-  let pitch = Hashtbl.create 4 and ok = ref true in
+(* the loop's trips are independent: every band pitched in v, every operand form disjoint across trips; the
+   first reason they are not, otherwise *)
+let independence ~wire v lo hi (items : prog list) : string option =
+  (* per register: its pitch P and the offsets [l, h) of its bands, which must all fit in one cell of width P, so
+     that the bands of two trips never meet *)
+  let pitch = Hashtbl.create 4 and why = ref None and forms = Hashtbl.create 8 in
+  let fail m = if !why = None then why := Some m in
+  let band r (b : band) =
+    match affine ~range:(lo, hi) v b.lo, affine ~range:(lo, hi) v b.hi with
+    | Some (p, l), Some (p', h) when p = p' && p > 0 && l <= h ->
+        (match Hashtbl.find_opt pitch r with
+         | Some (q, _, _) when q <> p -> fail (Printf.sprintf "two pitches %d and %d in one register" q p)
+         | Some (_, l0, h0) -> Hashtbl.replace pitch r (p, min l l0, max h h0)
+         | None -> Hashtbl.replace pitch r (p, l, h))
+    | _ -> fail (Printf.sprintf "band [%s,%s) is not pitched in %s" (Gexpr.pp b.lo) (Gexpr.pp b.hi) v) in
   let rec walk = function
-    | Stmt s -> List.iter (fun (r, (b : band)) ->
-        match affine v b.lo, affine v b.hi with
-        | Some (p, l), Some (p', h) when p = p' && p > 0 && 0 <= l && l <= h && h <= p ->
-            (match Hashtbl.find_opt pitch r with
-             | Some q when q <> p -> ok := false
-             | _ -> Hashtbl.replace pitch r p)
-        | _ -> ok := false) (stmt_bands s)
+    | Stmt s -> (match stmt_info ~wire s with
+        | None -> fail "a statement this pass does not know"
+        | Some (bands, ops) ->
+            List.iter (fun (r, b) -> band r b) bands;
+            List.iter (fun (fam, e) -> match affine ~range:(lo, hi) v e with
+                | Some f -> Hashtbl.replace forms (fam, f) ()
+                | None -> fail (Printf.sprintf "operand %s[%s] is not affine in %s" fam (Gexpr.pp e) v)) ops)
     | Seq (a, b) -> walk a; walk b
-    | Guard (_, b) -> walk b
-    | ForRange _ | Call _ -> ok := false
+    | Guard (ss, b) -> if List.for_all sel_known ss then (List.iter (fun (r, x) -> band r x) (List.concat_map sel_reads ss); walk b) else fail "a guard on a seam"
+    | ForRange _ -> fail "a nested loop"
+    | Call _ -> fail "a call"
     | Skip -> () in
   List.iter walk items;
-  !ok
+  Hashtbl.iter (fun _ (p, l, h) -> if h - l > p then fail (Printf.sprintf "bands of one register span %d, more than the pitch %d" (h - l) p)) pitch;
+  match !why with
+  | Some _ as w -> w
+  | None ->
+      let fs = Hashtbl.fold (fun k () acc -> k :: acc) forms [] in
+      List.find_map (fun (fam, f) -> List.find_map (fun (fam', f') ->
+          if fam = fam' && conflict f f' lo hi then
+            Some (Printf.sprintf "two trips act on one %s operand (%d %s + %d and %d %s + %d)" fam (fst f) v (snd f) (fst f') v (snd f'))
+          else None) fs) fs
 
-(* ── the pass ─────────────────────────────────────────────────────────────────────────────────────────── *)
+let independent ~wire v lo hi items = independence ~wire v lo hi items = None
+
+(* FORMALRV_WINDOW_LOG=1: why a loop with a Z product on the data gets no window *)
+let diag = Sys.getenv_opt "FORMALRV_WINDOW_LOG" <> None
+
+(* ── shapes and the pass's state ──────────────────────────────────────────────────────────────────────── *)
+
+(* a window shape: its declarations, system name, ancilla (parts and bridges) and merged rows of one round *)
+type shape = { decls : surgery_decl list; sys : string; anc : int; rows : int }
+
+(* shapes are generated once per process: [plan] and [apply] see the same shapes under the same names *)
+let shape_cache : (string, shape) Hashtbl.t = Hashtbl.create 8
 
 type env = {
   code : Code.block;
+  port_code : Code.block option;
   orbits : Surgery_windows.orbits;
   shift : Surgery_generator.shift;
   data : string;
+  db_zero : bool;               (* every call passes rv_database through from the program's 0 *)
   cap : int;
-  made : (Qppm_ast.pkind * int list, Surgery_generator.window * int) Hashtbl.t;
-  mutable order : (Qppm_ast.pkind * int list) list;
+  mutable order : string list;
+  mutable used : string list;
   mutable count : int;
   mutable log : string list;
+  mutable unit_name : string;   (* the unit being rewritten, for the log *)
 }
 
-(* the window of a shape, generated once; with its merged rows per round *)
-let window_of env letter labels =
-  let key = (letter, labels) in
-  match Hashtbl.find_opt env.made key with
-  | Some w -> w
-  | None ->
-      let name = Printf.sprintf "W%s%d" (Qppm_ast.pkind_pretty letter) (Hashtbl.length env.made) in
-      let b, _ = Surgery_generator.build_sym ~shift:env.shift ~name env.code (List.map (fun l -> [ (letter, l) ]) labels) in
-      let w = b.Surgery_generator.window in
-      let rows = List.length env.code.stabs + List.length (List.filter (function PrNew _ -> true | _ -> false) w.part.prows) in
-      Hashtbl.replace env.made key (w, rows);
-      env.order <- env.order @ [ key ];
-      (w, rows)
+let rows_of (code_of : string -> Code.block) (parts : surgery_part list) (slots : string list) =
+  List.fold_left (fun acc pn ->
+      let p = List.find (fun (p : surgery_part) -> p.pname = pn) parts in
+      acc + List.length (code_of p.pcode).stabs + List.length (List.filter (function PrNew _ -> true | _ -> false) p.prows)) 0 slots
 
-(* the data wire of one data factor: patch = W / k and logical = W % k, or both literal *)
-let wire_of k (f : lfactor) : idx option =
-  match fold_ f.patch, fold_ f.logical with
-  | Div (w, Lit k1), Mod (w', Lit k2) when k1 = k && k2 = k && w = w' -> Some w
-  | Lit p, Lit l -> Some (Lit (p * k + l))
-  | _ -> None
+(* the window of a shape, generated once: single products on the data block, or two-body products with a port *)
+let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
+  let key = Printf.sprintf "%s/%s|%s|%s|%s" env.code.name (match env.port_code with Some c -> c.name | None -> "-")
+      (Qppm_ast.pkind_pretty letter) (String.concat "," (List.map string_of_int labels))
+      (match port with None -> "-" | Some (l, i) -> Printf.sprintf "%s%d" (Qppm_ast.pkind_pretty l) i) in
+  if not (List.mem key env.order) then env.order <- env.order @ [ key ];
+  match Hashtbl.find_opt shape_cache key with
+  | Some s -> s
+  | None ->
+      let name = Printf.sprintf "W%s%s%d" (Qppm_ast.pkind_pretty letter) (if port = None then "" else "P") (Hashtbl.length shape_cache) in
+      let code_of n = if n = env.code.name then env.code else match env.port_code with
+          | Some c when c.name = n -> c | _ -> failwith ("surgery-windows: no code " ^ n) in
+      let s = match port with
+        | None ->
+            let b, _ = Surgery_generator.build_sym ~shift:env.shift ~name env.code (List.map (fun l -> [ (letter, l) ]) labels) in
+            let w = b.Surgery_generator.window in
+            { decls = [ SPart w.part; SSystem w.system ]; sys = w.system.sname; anc = w.part.pancilla
+            ; rows = rows_of code_of [ w.part ] [ w.part.pname ] }
+        | Some (pl, pi) ->
+            let pc = match env.port_code with Some c -> c | None -> failwith "surgery-windows: no port code" in
+            let t = List.length labels in
+            let w = Surgery_generator.generate_system ~shift:(fun s -> if s = 0 then Some env.shift else None) ~name
+                (env.code :: List.init t (fun _ -> pc)) (List.mapi (fun j l -> [ (0, letter, l); (j + 1, pl, pi) ]) labels) in
+            let slots = List.concat_map (function SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> p) | _ -> []) w.bsystem.srows in
+            let anc = w.bsystem.sbridges + List.fold_left (fun acc pn ->
+                acc + (List.find (fun (p : surgery_part) -> p.pname = pn) w.parts).pancilla) 0 slots in
+            { decls = List.map (fun p -> SPart p) w.parts @ [ SSystem w.bsystem ]; sys = w.bsystem.sname; anc
+            ; rows = rows_of code_of w.parts slots } in
+      Hashtbl.replace shape_cache key s;
+      s
+
+(* the data wire of one data factor: patch = W / k and logical = W % k, or both literal; rv_database read as 0
+   when every call passes it through from 0 *)
+let wire_of env (f : lfactor) : idx option =
+  if f.lfam <> env.data then None
+  else
+    let z e = if env.db_zero then fold_ (subst_idx [ ("rv_database", Lit 0) ] e) else fold_ e in
+    let k = env.code.k in
+    match z f.patch, z f.logical with
+    | Div (w, Lit k1), Mod (w', Lit k2) when k1 = k && k2 = k && w = w' -> Some w
+    | Lit p, Lit l -> Some (Lit (p * k + l))
+    | _ -> None
 
 (* the outcome band of a merge: its last two record bits *)
 let outcome (m : merged_blk) = { lo = fold_ (Sub (m.mout.hi, Lit 2)); hi = m.mout.hi }
@@ -197,45 +408,50 @@ let outcome (m : merged_blk) = { lo = fold_ (Sub (m.mout.hi, Lit 2)); hi = m.mou
    window's bit `c[c0 + v - r1]`. A read anywhere in the unit must be that outcome band in a loop over the same
    trips [lo, hi), or lie outside the merge's record space; otherwise the merge stays serial. *)
 type moved = { pitch : int; ml : int; mh : int; out : int; lo : int; hi : int; a : int; b : int
-             ; ws : Surgery_windows.window list; c0 : Surgery_windows.window -> idx; depth : int }
+             ; ws : Surgery_windows.window list; depth : int
+             ; mutable c0 : (Surgery_windows.window * idx) list }
 
 (* the trips of a window, in trip order: labels l0, l0 + a, .. of block B are the wires k B + l *)
 let range env (mv : moved) (w : Surgery_windows.window) =
   let r1 = (env.code.k * w.block + w.first_orbit - mv.b) / mv.a in
   (r1, r1 + Surgery_windows.products env.orbits w - 1)
 
-type plan = { loop_body : prog; gs : group array; per : (lfactor * merged_blk * idx * moved) option array }
+(* what a windowed group measures: the data factor, the port factor (two-body) *)
+type product = { dfac : lfactor; pfac : lfactor option }
+
+type plan = { mutable gs : group array; per : (product * merged_blk * idx * moved) option array; mutable pre : prog list }
 
 let plan_loop env depth v lo hi (body : prog) : plan option =
   let items = flatten body in
-  if not (pitched v items) then None
-  else
-    let gs = Array.of_list (groups items) and k = env.code.k and o = env.orbits in
+  let note m = if diag then env.log <- Printf.sprintf "no window: %s: loop %s in [%d,%d): %s" env.unit_name v lo hi m :: env.log in
+  let z_product = List.exists (fun (g : group) -> match g.merge with
+      | Some (t, _, _) -> List.exists (fun (f : lfactor) -> f.lfam = env.data && f.lkind = Qppm_ast.Z) t | None -> false) (groups items) in
+  match independence ~wire:(wire_of env) v lo hi items with
+  | Some why -> if z_product then note why; None
+  | None ->
+    let gs = Array.of_list (groups items) and o = env.orbits in
     let per = Array.map (fun g -> match g.merge with
-        | Some ([ f ], m, rounds) when f.lfam = env.data ->
-            (match Option.bind (wire_of k f) (affine v), affine v m.mout.lo, affine v m.mout.hi with
-             | Some (a, b), Some (p, ml), Some (p', mh) when a > 0 && p = p' ->
-                 (* a window fits in the space its trips no longer use: ancilla (part + check qubits), records
-                    (outcomes + readout), syndrome (rounds x rows); else those trips stay serial *)
-                 let pitch e = match affine v e with Some (q, _) -> q | None -> 0 in
-                 let syn_pitch = match List.find_map (function Stmt (Extract (_, Some e)) -> Some e.edst.lo | _ -> None) g.items with
-                   | Some e -> pitch e | None -> 0 in
-                 let fits (w : Surgery_windows.window) =
-                   let n = Surgery_windows.products o w in
-                   n <= env.cap &&
-                   (let win, rows = window_of env f.lkind (List.init n (fun i -> w.first_orbit + a * i)) in
-                    win.part.pancilla + rows <= pitch m.manc.lo * n
-                    && n + win.part.pancilla <= p * n
-                    && (match lit rounds with Some r -> r * rows <= syn_pitch * n | None -> false)) in
-                 let ws = List.filter fits (Surgery_windows.windows ~complete:true o ~c:b ~a ~lo ~hi) in
-                 if ws = [] then None
-                 else
-                   let mv0 = { pitch = p; ml; mh; out = mh - 2; lo; hi; a; b; ws; c0 = (fun _ -> Lit 0); depth } in
-                   let mv = { mv0 with c0 = (fun w -> let r1, _ = range env mv0 w in fold_ (subst_idx [ (v, Lit r1) ] m.mout.lo)) } in
-                   Some (f, m, rounds, mv)
-             | _ -> None)
+        | Some (t, m, rounds) when m.mfan = None && lit rounds <> None ->
+            let datas, others = List.partition (fun (f : lfactor) -> f.lfam = env.data) t in
+            let prod = match datas, others with
+              | [ d ], [] when d.lkind = Qppm_ast.Z -> Some { dfac = d; pfac = None }
+              | [ d ], [ p ] when d.lkind = Qppm_ast.Z && p.lfam = "LogicalAncilla" && env.port_code <> None
+                                  && lit p.logical <> None
+                                  && (match affine ~range:(lo, hi) v p.patch with Some (pa, _) -> pa > 0 | None -> false) ->
+                  Some { dfac = d; pfac = Some p }
+              | _ -> None in
+            (match prod with
+             | None -> None
+             | Some pr ->
+                 (match Option.bind (wire_of env pr.dfac) (affine ~range:(lo, hi) v), affine ~range:(lo, hi) v m.mout.lo, affine ~range:(lo, hi) v m.mout.hi with
+                  | Some (a, b), Some (p, ml), Some (p', mh) when a > 0 && p = p' ->
+                      let fits (w : Surgery_windows.window) = Surgery_windows.products o w <= env.cap in
+                      let ws = List.filter fits (Surgery_windows.windows ~complete:true o ~c:b ~a ~lo ~hi) in
+                      if ws = [] then (note (Printf.sprintf "wire %d + %d %s: no complete orbit set" b a v); None)
+                      else Some (pr, m, rounds, { pitch = p; ml; mh; out = mh - 2; lo; hi; a; b; ws; depth; c0 = [] })
+                  | _ -> None))
         | _ -> None) gs in
-    if Array.for_all Option.is_none per then None else Some { loop_body = body; gs; per }
+    if Array.for_all Option.is_none per then None else Some { gs; per; pre = [] }
 
 (* every selector read of a unit with its enclosing loops (innermost first) *)
 let rec reads_in binders (p : prog) : (band * (string * idx * idx) list) list = match p with
@@ -245,13 +461,27 @@ let rec reads_in binders (p : prog) : (band * (string * idx * idx) list) list = 
   | Guard (ss, b) -> List.map (fun x -> (x, binders)) (List.concat_map sel_bands ss) @ reads_in binders b
   | _ -> []
 
-(* a read is the moved outcome band (in a loop over the same trips), or outside the merge's record space *)
+(* a read is the moved outcome band (in a loop over the same trips), or outside the merge's record space: in the
+   same pitch cells at offsets disjoint from the merge's (cell u holds [P u, P u + P), so two bands of different
+   cells never meet), or before the first and after the last of the merge's bands *)
 let read_ok (mv : moved) ((b : band), binders) =
+  let range_of l h = match lit l, lit h with Some a, Some b -> Some (a, b) | _ -> None in
   let template = match binders with
     | (u, l, h) :: _ when lit l = Some mv.lo && lit h = Some mv.hi ->
-        affine u b.lo = Some (mv.pitch, mv.out) && affine u b.hi = Some (mv.pitch, mv.out + 2)
+        affine ~range:(mv.lo, mv.hi) u b.lo = Some (mv.pitch, mv.out) && affine ~range:(mv.lo, mv.hi) u b.hi = Some (mv.pitch, mv.out + 2)
     | _ -> false in
-  template ||
+  (* the read and the merge's records in cells of one alignment (both fit in [m0, m0 + P)), at disjoint offsets *)
+  let other_offsets = match binders with
+    | (u, l0, h0) :: _ ->
+        (match range_of l0 h0 with
+         | None -> false
+         | Some r ->
+             (match affine ~range:r u b.lo, affine ~range:r u b.hi with
+              | Some (p, l), Some (p', h) -> p = mv.pitch && p' = mv.pitch && l <= h
+                                             && max h mv.mh - min l mv.ml <= p && (h <= mv.ml || l >= mv.mh)
+              | _ -> false))
+    | [] -> false in
+  template || other_offsets ||
   (let ib = List.map (fun (u, l, h) -> (u, (l, h))) binders in
    match Code_layout.interval ib b.lo, Code_layout.interval ib (fold_ (Sub (b.hi, Lit 1))) with
    | Some (x, _), Some (_, y) -> y < mv.pitch * mv.lo + mv.ml || x >= mv.pitch * (mv.hi - 1) + mv.mh
@@ -259,7 +489,51 @@ let read_ok (mv : moved) ((b : band), binders) =
 
 (* ── phase 2: the rewrite ────────────────────────────────────────────────────────────────────────────── *)
 
-let loop v l h items = if h <= l then Skip else ForRange (v, Lit l, Lit h, seq items)
+(* the tail cursor of a unit: physical ancilla, syndrome and record bits, LogicalAncilla blocks *)
+type cursor = { mutable phys : int; mutable syn : int; mutable recs : int; mutable logi : int }
+let take (c : cursor) which n =
+  let at = match which with `P -> c.phys | `S -> c.syn | `R -> c.recs | `L -> c.logi in
+  (match which with `P -> c.phys <- at + n | `S -> c.syn <- at + n | `R -> c.recs <- at + n | `L -> c.logi <- at + n);
+  { lo = Lit at; hi = Lit (at + n) }
+
+(* Port blocks of a windowed loop: the CCZ blocks a trip allocates, `P v + [l, h)`, are renamed to a band of the
+   unit's tail allocated once before the loops, `T + w (v - lo) + [0, w)` (w = h - l), so that a window sees the
+   ports of all its trips. Every reference to them in the loop is renamed with them (they are fresh per trip and
+   named only by their trip, by independence), so this is a renaming of fresh blocks. *)
+let relocate v ~pitch ~l ~h ~lo ~hi ~t0 (e : idx) : idx option =
+  match affine ~range:(lo, hi) v e with
+  | Some (p, j) when p = pitch && l <= j && j < h ->
+      let w = h - l in
+      let c = t0 - w * lo + (j - l) in
+      Some (fold_ (if c >= 0 then Add (Mul (Lit w, Var v), Lit c) else Sub (Mul (Lit w, Var v), Lit (- c))))
+  | _ -> None
+let rec map_lanc (f : idx -> idx option) (p : prog) : prog =
+  let fac (x : lfactor) = if x.lfam = "LogicalAncilla" then (match f x.patch with Some e -> { x with patch = e } | None -> x) else x in
+  let band (b : band) = match f b.lo with
+    | Some lo' -> { lo = lo'; hi = fold_ (Add (lo', Sub (b.hi, b.lo))) }
+    | None -> b in
+  let t = List.map fac in
+  let st (s : stmt) : stmt = match s with
+    | Alloc (ALogical, b) -> Alloc (ALogical, band b)
+    | Magic (k, n, Some b) -> Magic (k, n, Some (band b))
+    | PrepState (ps, PFresh b) -> PrepState (ps, PFresh (band b))
+    | PrepState (ps, PLogical x) -> PrepState (ps, PLogical (fac x))
+    | MergeOp (x, m) -> MergeOp (t x, m)
+    | Extract (r, Some e) -> Extract (r, Some { e with eparents = Option.map t e.eparents })
+    | Split (Some sp) -> Split (Some { sp with yields = t sp.yields })
+    | Frame x -> Frame (t x)
+    | CondFrame (ss, x) -> CondFrame (ss, t x)
+    | CondMerge (ss, a, b) -> CondMerge (ss, t a, t b)
+    | MeasLogical (x, b) -> MeasLogical (fac x, b)
+    | s -> s in
+  match p with
+  | Stmt s -> Stmt (st s)
+  | Seq (a, b) -> Seq (map_lanc f a, map_lanc f b)
+  | Guard (ss, b) -> Guard (ss, map_lanc f b)
+  | ForRange (x, lo, hi, b) -> ForRange (x, lo, hi, map_lanc f b)
+  | p -> p
+
+let loop v l h items = match seq items with Skip -> Skip | b -> if h <= l then Skip else ForRange (v, Lit l, Lit h, b)
 
 (* a loop over [lo, hi) that reads moved outcome bands: cut at the windows' ends; inside a window, read its bit *)
 let cut_reader env u lo hi items (moved : moved list) : prog =
@@ -275,7 +549,7 @@ let cut_reader env u lo hi items (moved : moved list) : prog =
           let items = List.fold_left (fun items mv ->
               match List.find_opt (fun w -> let r1, r2 = range env mv w in r1 <= l && h - 1 <= r2) mv.ws with
               | Some w ->
-                  let r1, _ = range env mv w and c0 = mv.c0 w in
+                  let r1, _ = range env mv w and c0 = List.assq w mv.c0 in
                   let bit = { lo = fold_ (Add (c0, Sub (Var u, Lit r1))); hi = fold_ (Add (c0, Sub (Add (Var u, Lit 1), Lit r1))) } in
                   List.map (rewrite_reads (tbl mv) bit mv.depth) items
               | None -> items) items rs in
@@ -283,43 +557,80 @@ let cut_reader env u lo hi items (moved : moved list) : prog =
       | _ -> [] in
     seq (segs (List.filter (fun c -> c >= lo && c <= hi) cuts))
 
-(* the windows of one product group, with serial loops before, between and after *)
-let emit env v lo hi (g : group) ((f : lfactor), (m : merged_blk), rounds, (mv : moved)) : prog =
+(* the CCZ ports of a planned loop: the group allocating the blocks its two-body windows name, renamed into the
+   tail; the plan's groups and products are renamed in place, the allocation goes before the loops *)
+let hoist_ports (cur : cursor) v lo hi (pl : plan) =
+  let ports = List.filter_map (function Some ((pr : product), _, _, _) -> pr.pfac | None -> None) (Array.to_list pl.per) in
+  if ports <> [] then begin
+    let js = List.map (fun (f : lfactor) -> affine ~range:(lo, hi) v f.patch) ports in
+    let alloc = List.find_map (fun (i, (g : group)) -> match g.items with
+        | [ Stmt (Alloc (ALogical, b)) ] ->
+            (match affine ~range:(lo, hi) v b.lo, affine ~range:(lo, hi) v b.hi with
+             | Some (p, l), Some (p', h) when p = p' && List.for_all (function Some (q, j) -> q = p && l <= j && j < h | None -> false) js ->
+                 Some (i, p, l, h)
+             | _ -> None)
+        | _ -> None) (List.mapi (fun i g -> (i, g)) (Array.to_list pl.gs)) in
+    match alloc with
+    | None ->
+        (* no allocation of the ports in this loop: its two-body products stay serial *)
+        Array.iteri (fun i x -> match x with Some ((pr : product), _, _, _) when pr.pfac <> None -> pl.per.(i) <- None | _ -> ()) pl.per
+    | Some (ia, pitch, l, h) ->
+        let tail = take cur `L ((h - l) * (hi - lo)) in
+        let t0 = Option.get (lit tail.lo) in
+        let f = relocate v ~pitch ~l ~h ~lo ~hi ~t0 in
+        pl.gs <- Array.mapi (fun i (g : group) ->
+            if i = ia then { items = []; merge = None } else { g with items = List.map (map_lanc f) g.items }) pl.gs;
+        Array.iteri (fun i x -> match x with
+            | Some ((pr : product), m, r, mv) ->
+                pl.per.(i) <- Some ({ pr with pfac = Option.map (fun (x : lfactor) ->
+                    { x with patch = Option.value ~default:x.patch (f x.patch) }) pr.pfac }, m, r, mv)
+            | None -> ()) pl.per;
+        pl.pre <- [ Stmt (Alloc (ALogical, tail)) ]
+  end
+
+(* the windows of one product group, with serial loops before, between and after; bands from the tail *)
+let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk), rounds, (mv : moved)) : prog =
   let k = env.code.k in
-  let pieces, last = List.fold_left (fun (acc, cur) (w : Surgery_windows.window) ->
+  let nrounds = Option.get (lit rounds) in
+  let pieces, last = List.fold_left (fun (acc, curtrip) (w : Surgery_windows.window) ->
       let r1, r2 = range env mv w in
       let n = r2 - r1 + 1 in
-      let win, rows = window_of env f.lkind (List.init n (fun i -> mv.b + mv.a * (r1 + i) - k * w.block)) in
+      let labels = List.init n (fun i -> mv.b + mv.a * (r1 + i) - k * w.block) in
+      let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (lit p.logical))) pr.pfac in
+      let sh = shape_of env pr.dfac.lkind labels port in
       env.count <- env.count + 1;
-      let wname = Printf.sprintf "%s_%d" win.system.sname env.count in
-      let at e = fold_ (subst_idx [ (v, Lit r1) ] e) in
-      let sanc = { lo = at m.manc.lo; hi = fold_ (Add (at m.manc.lo, Lit win.part.pancilla)) } in
-      let chk = { lo = sanc.hi; hi = fold_ (Add (sanc.hi, Lit rows)) } in
-      let syn_lo = match List.find_map (function Stmt (Extract (_, Some e)) -> Some e.edst.lo | _ -> None) g.items with
-        | Some e -> at e | None -> Lit 0 in
-      let syn = { lo = syn_lo; hi = fold_ (Add (syn_lo, Mul (rounds, Lit rows))) } in
-      let sout = { lo = mv.c0 w; hi = fold_ (Add (mv.c0 w, Lit n)) } in
-      let rd = { lo = sout.hi; hi = fold_ (Add (sout.hi, Lit win.part.pancilla)) } in
+      if not (List.mem sh.sys env.used) then env.used <- env.used @ [ sh.sys ];
+      let wname = Printf.sprintf "%s_%d" sh.sys env.count in
+      let sanc = take cur `P sh.anc in
+      let chk = take cur `P sh.rows in
+      let syn = take cur `S (nrounds * sh.rows) in
+      let sout = take cur `R n in
+      let rd = take cur `R sh.anc in
+      mv.c0 <- (w, sout.lo) :: mv.c0;
       (* the label a v + b - k B, nonnegative over the window's trips: a monus when b < k B *)
       let d = mv.b - k * w.block in
       let label = if d >= 0 then fold_ (Add (Mul (Lit mv.a, Var v), Lit d)) else fold_ (Sub (Mul (Lit mv.a, Var v), Lit (- d))) in
-      let fam = Some (v, Lit r1, Lit (r2 + 1), [ { f with patch = Lit w.block; logical = label } ]) in
-      env.log <- Printf.sprintf "window %s: %d products of block %d, trips %d .. %d" wname n w.block r1 r2 :: env.log;
-      (acc @ [ loop v cur r1 g.items;
+      let dfac = { pr.dfac with patch = Lit w.block; logical = label; bound_depth = 0; lsel = None } in
+      let target = dfac :: (match pr.pfac with Some p -> [ { p with bound_depth = 0; lsel = None } ] | None -> []) in
+      let fam = Some (v, Lit r1, Lit (r2 + 1), target) in
+      let bfam = Option.map (fun (p : lfactor) -> (v, Lit r1, Lit (r2 + 1), p.lfam, p.patch)) pr.pfac in
+      env.log <- Printf.sprintf "window %s: %d products of block %d, trips %d .. %d%s" wname n w.block r1 r2
+          (if pr.pfac = None then "" else ", each with its port") :: env.log;
+      (acc @ [ loop v curtrip r1 g.items;
                seq [ Stmt (Alloc (APhys, sanc));
-                     Stmt (Surgery { sys = win.system.sname; wname; products = []; blocks = [ (env.data, Lit w.block) ];
-                                     pfam = fam; bfam = None; sanc; sout; scommuting = true; sdistinct = true });
+                     Stmt (Surgery { sys = sh.sys; wname; products = []; blocks = [ (env.data, Lit w.block) ];
+                                     pfam = fam; bfam; sanc; sout; scommuting = true; sdistinct = true });
                      Stmt (Alloc (APhys, chk));
                      Stmt (ExtractSurgery (wname, rounds, chk, syn));
                      Stmt (Decode (rounds, Some (CSyn, syn)));
                      Stmt (Decode (rounds, Some (CRec, sout)));
                      Stmt (SplitSurgery ([], fam, wname, rd)) ] ], r2 + 1)) ([], lo) mv.ws in
-  ignore lo; ignore hi;
   seq (pieces @ [ loop v last hi g.items ])
 
-(* the unit: plan every innermost loop with literal bounds, keep the merges whose records every read of the unit
-   allows, then rewrite the planned loops and cut every reader *)
-let unit_rewrite env (body : prog) : prog =
+(* The unit: plan every loop with literal bounds, keep the merges whose records every read of the unit allows,
+   then rewrite the planned loops and cut every reader. The tail widths it used, or None when it has no window. *)
+let unit_rewrite env (cur : cursor) (body0 : prog) : (prog * cursor) option =
+  let body = unloop body0 in
   let plans = ref [] in
   let rec plan_walk depth binders (p : prog) = match p with
     | Seq (a, b) -> plan_walk depth binders a; plan_walk depth binders b
@@ -339,49 +650,184 @@ let unit_rewrite env (body : prog) : prog =
               env.log <- "a merge stays serial: its records are read outside its outcome band" :: env.log;
               pl.per.(i) <- None
           | _ -> ()) pl.per) !plans;
+  (* the CCZ ports of each planned loop renamed into the tail, before the moved merges are known: a two-body
+     product whose ports have no allocation in its loop stays serial *)
+  let start = { phys = cur.phys; syn = cur.syn; recs = cur.recs; logi = cur.logi } in
+  List.iter (fun (_, (v, l, h, pl)) -> hoist_ports cur v l h pl) (List.rev !plans);
   let moved = List.concat_map (fun (_, (_, _, _, pl)) -> List.filter_map (Option.map (fun (_, _, _, mv) -> mv)) (Array.to_list pl.per)) !plans in
-  let rec rw (p : prog) : prog = match p with
-    | Seq (a, b) -> Seq (rw a, rw b)
-    | Guard (ss, b) -> Guard (ss, rw b)
-    | ForRange (v, lo, hi, b) ->
-        (match List.assq_opt b !plans with
-         | Some (_, l, h, pl) when Array.exists Option.is_some pl.per ->
-             seq (Array.to_list (Array.mapi (fun i (g : group) -> match pl.per.(i) with
-                 | Some x -> emit env v l h g x
-                 | None -> cut_reader env v l h g.items moved) pl.gs))
-         | _ ->
-             let b = rw b in
-             (match lit lo, lit hi with
-              | Some l, Some h when moved <> [] -> cut_reader env v l h (flatten b) moved
-              | _ -> ForRange (v, lo, hi, b)))
-    | p -> p in
-  if moved = [] then body else rw body
+  if moved = [] then begin cur.phys <- start.phys; cur.syn <- start.syn; cur.recs <- start.recs; cur.logi <- start.logi; None end
+  else begin
+    (* the window groups first (in order), so every moved merge knows its record bits before any reader is cut *)
+    let emitted = ref [] in
+    List.iter (fun (b, (v, l, h, pl)) ->
+        Array.iteri (fun i g -> match pl.per.(i) with
+            | Some x -> emitted := ((b, i), emit env cur v l h g x) :: !emitted
+            | None -> ()) pl.gs) (List.rev !plans);
+    (* by the loop body's identity: two equal loops of one unit are two places *)
+    let emitted_of b i = snd (List.find (fun ((b', i'), _) -> b' == b && i' = i) !emitted) in
+    let rec rw (p : prog) : prog = match p with
+      | Seq (a, b) -> Seq (rw a, rw b)
+      | Guard (ss, b) -> Guard (ss, rw b)
+      | ForRange (v, lo, hi, b) ->
+          (match List.assq_opt b !plans with
+           | Some (_, l, h, pl) when Array.exists Option.is_some pl.per ->
+               seq (pl.pre @ Array.to_list (Array.mapi (fun i (g : group) -> match pl.per.(i) with
+                   | Some _ -> emitted_of b i
+                   | None -> cut_reader env v l h g.items moved) pl.gs))
+           | _ ->
+               let b = rw b in
+               (match lit lo, lit hi with
+                | Some l, Some h -> cut_reader env v l h (flatten b) moved
+                | _ -> ForRange (v, lo, hi, b)))
+      | p -> p in
+    let out = rw body in
+    Some (out, { phys = cur.phys - start.phys; syn = cur.syn - start.syn; recs = cur.recs - start.recs; logi = cur.logi - start.logi })
+  end
 
-(** The pass over a file: the data family's code and its declared `symmetry` decide the orbits; without a
-    symmetry for that code, nothing changes. *)
-let apply (file : qec_file) : qec_file * string list =
+(* ── the pass over a file ─────────────────────────────────────────────────────────────────────────────── *)
+
+(* every call passes rv_database through (the callee's own formal) or 0, and the program passes 0 *)
+let db_zero (file : qec_file) : bool =
+  let pos = Hashtbl.create 64 in
+  List.iter (fun (g : gadget) ->
+      let names = List.filter_map (function FIdx x -> Some x | _ -> None) g.gformals in
+      let rec find i = function [] -> None | x :: r -> if x = "rv_database" then Some i else find (i + 1) r in
+      Option.iter (fun i -> Hashtbl.replace pos g.gname i) (find 0 names)) file.gadgets;
+  let ok = ref true in
+  let rec walk inside (p : prog) = match p with
+    | Call (n, args) ->
+        (match Hashtbl.find_opt pos n with
+         | Some i -> (match List.nth_opt args i with
+             | Some (Lit 0) -> ()
+             | Some (Var "rv_database") when inside -> ()
+             | _ -> ok := false)
+         | None -> ())
+    | Seq (a, b) -> walk inside a; walk inside b
+    | ForRange (_, _, _, b) | Guard (_, b) -> walk inside b
+    | _ -> () in
+  walk false file.body;
+  List.iter (fun (g : gadget) -> walk (Hashtbl.mem pos g.gname) g.gbody) file.gadgets;
+  !ok
+
+let make_env (file : qec_file) : (env, string) result =
   let data_code = List.find_map (function FFam (c, _, name) when name <> "LogicalAncilla" -> Some (c, name) | _ -> None) file.prog_formals in
   let sym = Option.bind data_code (fun (c, _) ->
       List.find_map (function SSym y when String.lowercase_ascii y.ycode = String.lowercase_ascii c -> Some y | _ -> None) file.fsurgery) in
+  let find c = List.find_opt (fun (b : Code.block) -> String.lowercase_ascii b.name = String.lowercase_ascii c) file.codes in
   match data_code, sym with
   | Some (cname, data), Some y ->
-      (match List.find_opt (fun (c : Code.block) -> String.lowercase_ascii c.name = String.lowercase_ascii cname) file.codes with
-       | None -> (file, [ "surgery-windows: no code " ^ cname ])
+      (match find cname with
+       | None -> Error ("surgery-windows: no code " ^ cname)
        | Some code ->
            let k = code.k and m = y.yorder and stride = y.ystride in
            let shift = { Surgery_generator.perm = Array.init code.n (fun q -> sym_cyc m q 1); order = m
                        ; label = Array.init (2 * k) (fun j -> if j < k then sym_label stride m j 1 else k + sym_label stride m (j - k) 1)
                        ; sym_name = y.yname; stride } in
-           let env = { code; orbits = { Surgery_windows.k; ell = m; nfree = stride }; shift; data; cap = cap ()
-                     ; made = Hashtbl.create 8; order = []; count = 0; log = [] } in
-           let body = unit_rewrite env file.body in
-           let gadgets = List.map (fun g -> { g with gbody = unit_rewrite env g.gbody }) file.gadgets in
-           (* the shapes of the windows emitted (a shape generated for a fit test only is not declared) *)
-           let used = List.filter (fun key -> let w, _ = Hashtbl.find env.made key in
-                                     List.exists (fun l -> String.length l > 7 && String.sub l 0 7 = "window "
-                                                            && (let n = String.length w.system.sname in
-                                                                String.length l > 7 + n && String.sub l 7 n = w.system.sname)) env.log) env.order in
-           let decls = List.concat_map (fun key -> let w, _ = Hashtbl.find env.made key in [ SPart w.part; SSystem w.system ]) used in
-           ({ file with body; gadgets; fsurgery = file.fsurgery @ decls },
-            List.rev env.log @ [ Printf.sprintf "surgery-windows: %d windows of %d shapes" env.count (List.length used) ]))
-  | _ -> (file, [ "surgery-windows: the data family's code declares no symmetry; nothing changed" ])
+           let port_code = Option.bind (List.find_map (function FFam (c, _, "LogicalAncilla") -> Some c | _ -> None) file.prog_formals) find in
+           Ok { code; port_code; orbits = { Surgery_windows.k; ell = m; nfree = stride }; shift; data; db_zero = db_zero file
+              ; cap = cap (); order = []; used = []; count = 0; log = []; unit_name = "program" })
+  | _ -> Error "surgery-windows: the data family's code declares no symmetry; nothing changed"
+
+(* the tail widths a unit's windows take, in R1's coordinates *)
+let widths (c : cursor) : Recursive_contract.resources =
+  { syndrome = Lit c.syn; physical = Lit c.phys; logical = Lit c.logi; records = Lit c.recs; source = Lit 0 }
+
+(** The frame tail each gadget's windows need (gadgets with no window are absent). The program body is not
+    planned here: its windows are placed after its own bands by [apply]. *)
+let plan (file : qec_file) : (string * Recursive_contract.resources) list * string list =
+  match make_env file with
+  | Error m -> ([], [ m ])
+  | Ok env ->
+      let needs = List.filter_map (fun (g : gadget) ->
+          env.unit_name <- g.gname;
+          match unit_rewrite env { phys = 0; syn = 0; recs = 0; logi = 0 } g.gbody with
+          | Some (_, used) -> Some (g.gname, widths used)
+          | None -> None) file.gadgets in
+      (needs, List.rev env.log)
+
+(* the end of every band a body names, per register: where a program body's windows may start *)
+let band_ends (body : prog) : cursor option =
+  let c = { phys = 0; syn = 0; recs = 0; logi = 0 } and ok = ref true in
+  let note r (b : band) = match lit b.hi with
+    | Some h -> (match r with RAnc -> c.phys <- max c.phys h | RSyn -> c.syn <- max c.syn h | RC -> c.recs <- max c.recs h | RLanc -> c.logi <- max c.logi h)
+    | None -> ok := false in
+  let rec walk binders (p : prog) = match p with
+    | Stmt s -> (match stmt_info ~wire:(fun _ -> Some (Lit 0)) s with
+        | Some (bands, _) -> List.iter (fun (r, (b : band)) ->
+            let ib = List.map (fun (u, l, h) -> (u, (l, h))) binders in
+            match Code_layout.interval ib (fold_ (Sub (b.hi, Lit 1))) with
+            | Some (_, y) -> note r { b with hi = Lit (y + 1) }
+            | None -> ok := false) bands
+        | None -> ok := false)
+    | Seq (a, b) -> walk binders a; walk binders b
+    | ForRange (u, l, h, b) -> walk ((u, l, h) :: binders) b
+    | Guard (_, b) -> walk binders b
+    | Call _ -> ok := false
+    | Skip -> () in
+  walk [] body;
+  if !ok then Some c else None
+
+(** The pass over a file: windows in every gadget whose tail R1 reserved ([tails]: its start and the reserved
+    widths, which must be exactly what [plan] asked for), and in the program body after its own bands. The code
+    of the data family and its declared `symmetry` decide the orbits; without a symmetry nothing changes. *)
+let apply ?(tails : string -> (Recursive_contract.resources * Recursive_contract.resources) option = fun _ -> None)
+    (file : qec_file) : qec_file * string list =
+  match make_env file with
+  | Error m -> (file, [ m ])
+  | Ok env ->
+      let as_int e = match lit e with Some n -> n | None -> -1 in
+      let gadgets = List.map (fun (g : gadget) ->
+          match tails g.gname with
+          | None -> g
+          | Some (start, reserved) ->
+              let cur = { phys = as_int start.physical; syn = as_int start.syndrome; recs = as_int start.records; logi = as_int start.logical } in
+              if cur.phys < 0 || cur.syn < 0 || cur.recs < 0 || cur.logi < 0 then begin
+                env.log <- Printf.sprintf "gadget %s: its tail starts at a symbolic offset; no window" g.gname :: env.log; g
+              end else
+                (match unit_rewrite env cur g.gbody with
+                 | None -> g
+                 | Some (b, used) ->
+                     if widths used <> { reserved with source = Lit 0 } then
+                       failwith (Printf.sprintf "surgery-windows: gadget %s: its windows take %s, R1 reserved %s" g.gname
+                                   (String.concat ", " (List.map Gexpr.pp [ (widths used).physical; (widths used).syndrome; (widths used).records; (widths used).logical ]))
+                                   (String.concat ", " (List.map Gexpr.pp [ reserved.physical; reserved.syndrome; reserved.records; reserved.logical ])));
+                     { g with gbody = b })) file.gadgets in
+      let file = { file with gadgets } in
+      let file = match band_ends (unloop file.body) with
+        | None -> file
+        | Some ends ->
+            let cur = { phys = ends.phys; syn = ends.syn; recs = ends.recs; logi = ends.logi } in
+            (match unit_rewrite env cur file.body with
+             | None -> file
+             | Some (b, _) ->
+                 let grow old n = match old with Some e -> Some (fold_ (Qec_ast.max_idx e (Lit n))) | None -> Some (Lit n) in
+                 let prog_formals = List.map (function
+                     | FFam (c, n, "LogicalAncilla") -> FFam (c, fold_ (Qec_ast.max_idx n (Lit cur.logi)), "LogicalAncilla")
+                     | f -> f) file.prog_formals in
+                 { file with body = b; prog_formals; prog_c = grow file.prog_c (max cur.syn cur.recs); prog_anc = grow file.prog_anc cur.phys }) in
+      let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
+                                    if List.mem s.sys env.used then s.decls else []) env.order in
+      ({ file with fsurgery = file.fsurgery @ decls },
+       List.rev env.log @ [ Printf.sprintf "surgery-windows: %d windows of %d shapes" env.count (List.length env.used) ])
+
+(** The pass as prepare_qec runs it: [lower ~quiet] lowers the whole source with R1, [syms] are the code
+    symmetries to declare in the output. The first lowering is planned; when a gadget's windows need a tail the
+    source is lowered again with the tails reserved (Rules1.tail_reserve, emptied again afterwards) and the
+    windows are placed there. A lowering that does not record tails (the verified chain) gets no gadget window. *)
+let lower_with_windows ~(lower : quiet:bool -> Rules1.result) ~(syms : surgery_decl list) : Rules1.result * string list =
+  let with_syms (l : Rules1.result) = { l.Rules1.file with fsurgery = l.Rules1.file.fsurgery @ syms } in
+  Hashtbl.reset Rules1.tail_reserve;
+  Hashtbl.reset Rules1.tail_start;
+  let first = lower ~quiet:false in
+  let needs, plan_log = plan (with_syms first) in
+  List.iter (fun (g, r) -> Hashtbl.replace Rules1.tail_reserve g r) needs;
+  let reserved = List.map (fun (g, (r : Recursive_contract.resources)) ->
+      Printf.sprintf "surgery-windows: gadget %s reserves a tail of %s ancilla qubits, %s syndrome bits, %s record bits and %s LogicalAncilla blocks"
+        g (Gexpr.pp r.physical) (Gexpr.pp r.syndrome) (Gexpr.pp r.records) (Gexpr.pp r.logical)) needs in
+  let lowered = if needs = [] then first else lower ~quiet:true in
+  let tails g = match Hashtbl.find_opt Rules1.tail_reserve g, Hashtbl.find_opt Rules1.tail_start g with
+    | Some r, Some s -> Some (s, r) | _ -> None in
+  let missing = List.filter_map (fun (g, _) -> if tails g = None then Some ("surgery-windows: gadget " ^ g ^ ": its lowering recorded no tail; no window") else None) needs in
+  let file, log = Fun.protect ~finally:(fun () -> Hashtbl.reset Rules1.tail_reserve) (fun () -> apply ~tails (with_syms lowered)) in
+  let plan_notes = List.filter (fun l -> not (String.length l > 7 && String.sub l 0 7 = "window ")) plan_log in
+  ({ lowered with Rules1.file = file }, List.map (fun l -> "surgery-windows plan: " ^ l) plan_notes @ reserved @ missing @ log)

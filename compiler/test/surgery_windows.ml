@@ -123,6 +123,103 @@ let pass_test () =
    | Error m -> print_endline out; check ("the windowed program is admitted: " ^ m) false);
   print_endline "surgery windows pass: toy loop windowed per block (one shape, generated once), frames read the window records, admitted"
 
+(* Two operand forms a1 v + b1, a2 v' + b2 meet at two different trips of [lo, hi): the pass decides it by the
+   extended gcd; the oracle enumerates the trip pairs. *)
+let conflict_test () =
+  let cases = ref 0 in
+  for a1 = -3 to 4 do for a2 = -3 to 4 do for b1 = 0 to 6 do for b2 = 0 to 6 do
+    List.iter (fun (lo, hi) ->
+        let want = ref false in
+        for v = lo to hi - 1 do for v' = lo to hi - 1 do
+          if v <> v' && a1 * v + b1 = a2 * v' + b2 then want := true done done;
+        incr cases;
+        check (Printf.sprintf "conflict (%d v + %d) (%d v' + %d) on [%d,%d)" a1 b1 a2 b2 lo hi)
+          (Surgery_windows_pass.conflict (a1, b1) (a2, b2) lo hi = !want)) [ (0, 1); (0, 2); (0, 5); (3, 9); (2, 12) ]
+  done done done done;
+  Printf.printf "surgery windows: %d operand-form pairs decided as the trip enumeration does\n" !cases;
+  (* a frame on the block the next trip prepares: split, the frame of trip 1 would act on block 2 before trip 2's
+     magic prepares it (independent review, 2026-10-09). The block is held to its trip's cell of LogicalAncilla. *)
+  let la e = { Qec_ast.lfam = "LogicalAncilla"; patch = e; logical = Gexpr.Lit 0; lkind = Qppm_ast.X; bound_depth = 0; lsel = None } in
+  let v = Gexpr.Var "v" in
+  let items = [ Qec_ast.Stmt (Qec_ast.Frame [ la (Gexpr.Add (v, Gexpr.Lit 1)) ]);
+                Qec_ast.Stmt (Qec_ast.Magic (Qec_ast.MTState, Gexpr.Lit 1, Some { Qec_ast.lo = v; hi = Gexpr.Add (v, Gexpr.Lit 1) })) ] in
+  check "a trip acting on the block another trip prepares is not independent"
+    (Surgery_windows_pass.independence ~wire:(fun _ -> None) "v" 1 3 items <> None);
+  let own = [ Qec_ast.Stmt (Qec_ast.Magic (Qec_ast.MTState, Gexpr.Lit 1, Some { Qec_ast.lo = v; hi = Gexpr.Add (v, Gexpr.Lit 1) }));
+              Qec_ast.Stmt (Qec_ast.Frame [ la v ]) ] in
+  check "a trip acting on its own block is independent" (Surgery_windows_pass.independence ~wire:(fun _ -> None) "v" 1 3 own = None)
+
+(* Two-body windows end to end, in process: a gadget of 12 CCZ-style teleports, `measure Z q[k] Z anc[3k]` and
+   `measure Z q[12 + k] Z anc[3k + 1]`, X readouts of the ports, frames on the outcomes; Il422 with its shift
+   symmetry. R1 lowers it twice (the second time with the gadget's tail reserved), the pass places four star
+   windows (one shape) in the tail and hoists the CCZ ports; the result is admitted (operand families, scalar
+   scope, the surgery certificate) and compiled by the staged compiler like the serial program. *)
+let two_body_test () =
+  let il = String.concat "\n" [
+    "codes:"; "  Il422 [[12,6,2]]:";
+    "    stab    X[0]X[3]X[6]X[9]"; "    stab    X[1]X[4]X[7]X[10]"; "    stab    X[2]X[5]X[8]X[11]";
+    "    stab    Z[0]Z[3]Z[6]Z[9]"; "    stab    Z[1]Z[4]Z[7]Z[10]"; "    stab    Z[2]Z[5]Z[8]Z[11]";
+    "    logX[0] X[0]X[3]"; "    logX[1] X[0]X[6]"; "    logX[2] X[1]X[4]"; "    logX[3] X[1]X[7]"; "    logX[4] X[2]X[5]"; "    logX[5] X[2]X[8]";
+    "    logZ[0] Z[0]Z[6]"; "    logZ[1] Z[0]Z[3]"; "    logZ[2] Z[1]Z[7]"; "    logZ[3] Z[1]Z[4]"; "    logZ[4] Z[2]Z[8]"; "    logZ[5] Z[2]Z[5]";
+    "  symmetry tau of Il422 shift=3 labels=2"; "";
+    "program[LogicData: 1, c: 0, ancilla: 0] (Il422[1] LogicData):"; "  skip"; "" ] in
+  let qppm = String.concat "\n" [
+    "gadget toyAdd():"; "  for 0 <= k < 12:";
+    "    prepare |CCZ> -> anc[3·k]";
+    "    measure Z q[k] Z anc[3·k] -> m[6·k]"; "    measure Z q[12+k] Z anc[3·k+1] -> m[6·k+1]";
+    "    measure X anc[3·k] -> m[6·k+2]"; "    measure X anc[3·k+1] -> m[6·k+3]";
+    "    when m[6·k+2]:"; "      frame Z q[k]"; "    when m[6·k]:"; "      frame X q[12+k]"; "";
+    "program[q: 24, c: 1]:"; "  toyAdd()"; "" ] in
+  let catalog = Qec_text_input.parse il in
+  let source = Qppm_parse.parse_file qppm in
+  let source = { source with Qppm_ast.codes_decl = source.Qppm_ast.codes_decl @ catalog.Qec_ast.codes } in
+  let code = Code.resolve ~declared:source.Qppm_ast.codes_decl "Il422" 2 in
+  let syms = List.filter (function Qec_ast.SSym _ -> true | _ -> false) catalog.Qec_ast.fsurgery in
+  let lower ~quiet:_ = Qec_lowering.compile_with (Qec_lowering.R1 "test") code source in
+  let serial = Qec_print.render (lower ~quiet:false).Rules1.file in
+  Optional_passes.surgery_windows.cell := true;
+  let r, log = Fun.protect ~finally:(fun () -> Optional_passes.surgery_windows.cell := false)
+      (fun () -> Surgery_windows_pass.lower_with_windows ~lower ~syms) in
+  List.iter (fun l -> Printf.printf "  %s\n" l) log;
+  let out = Qec_print.render r.Rules1.file in
+  let contains sub = let n = String.length sub in
+    let rec go i = i + n <= String.length out && (String.sub out i n = sub || go (i + 1)) in go 0 in
+  check "four two-body windows of one shape" (List.mem "surgery-windows: 4 windows of 1 shapes" log);
+  check "the gadget reserved its tail" (List.exists (fun l -> String.length l > 34 && String.sub l 0 34 = "surgery-windows: gadget toyAdd res") log);
+  check "a window measures data and port products" (contains "Z[LogicData[0][k]] Z[LogicalAncilla[k*3 + 36][0]] on LogicData[0], ALL k from 0 to 6 . LogicalAncilla[k*3 + 36]");
+  check "the CCZ ports are allocated once, in the tail" (contains "  alloc LogicalAncilla[36,72)\n");
+  check "the frames read the windows' record bits" (contains "frame on c[k + 192,k + 193)");
+  check "no empty loop is left" (not (contains "skip"));
+  let admit text =
+    let f = Qec_text_input.parse text in
+    match Qec_operand_families.validate f with
+    | Error m -> Error ("operand families: " ^ m)
+    | Ok () -> (match Qec_scalar_scope.validate f with
+        | Error m -> Error ("scalar scope: " ^ m)
+        | Ok () -> Qec_surgery_certificate.validate f) in
+  (match admit out with Ok () -> () | Error m -> print_endline out; check ("the windowed program is admitted: " ^ m) false);
+  let machine = String.concat "" [
+    "machine { qubits: 1000000000 total, factories: 4 total, max_parallel_gates: 1000000000 total, decoders: 1000000000 total, ";
+    "classical_data_bandwidth: 1000000000 bits/us, qubit_routing_bandwidth: 1000000000 qubits/us, ancilla_bandwidth: 1000000000 qubits/us, ";
+    "gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, ";
+    "magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }\n\n";
+    "spec factory:\n  resource { output_qubits: 12 total, workspace_qubits: 10 total, latency: 100000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }\n\n";
+    "spec factory_ccz:\n  resource { output_qubits: 36 total, workspace_qubits: 10 total, latency: 100000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }\n" ] in
+  let spec_text = String.concat "" [
+    "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n";
+    "spec toyAdd:\n  resource { qubits: 1000000000 total, runtime: 100000000000 ns, gates: 999990000 total, factories: 4 total, decoders: 999990000 total, ";
+    "classical_data_bandwidth: 1000000000 bits/us, qubit_routing_bandwidth: 1000000000 qubits/us, ancilla_bandwidth: 1000000000 qubits/us }\n" ] in
+  let staged label text =
+    match Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse text) with
+    | out -> out.Sysc.report
+    | exception e -> check (label ^ " compiles: " ^ (match e with Failure m -> m | e -> Printexc.to_string e)) false; [] in
+  ignore (staged "the serial program" serial);
+  let report = staged "the windowed program" out in
+  let has l sub = let n = String.length sub in
+    let rec go i = i + n <= String.length l && (String.sub l i n = sub || go (i + 1)) in go 0 in
+  check "the staged compiler lowered the windows into round units" (List.exists (fun l -> has l "C2 surgery windows:") report);
+  print_endline "surgery windows pass: two-body windows (data and CCZ port) through R1's reserved tail, admitted and compiled"
+
 let () =
   let shapes = [ { Surgery_windows.k = 1480; ell = 91; nfree = 16 }; { k = 37; ell = 4; nfree = 8 };
                  { k = 20; ell = 3; nfree = 4 } ] in
@@ -148,4 +245,6 @@ let () =
    | [ w ] -> check "stride 2 over block 1 from label 1: orbits 1, 3, .., 15" (w.block = 1 && w.first_orbit = 1 && w.stride = 2 && w.count = 8)
    | ws -> check (Printf.sprintf "stride 2: one window, got %d" (List.length ws)) false);
   Printf.printf "surgery windows: %d progressions equal to the brute-force oracle; orbit sets literal\n" !cases;
-  pass_test ()
+  pass_test ();
+  conflict_test ();
+  two_body_test ()

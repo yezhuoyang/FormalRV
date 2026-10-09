@@ -2553,6 +2553,13 @@ let compact_port_exports (exports : aexport list) : aexport list =
     | UncertainPort (Some (Lit n),_) -> not (Hashtbl.mem covered n)
     | _ -> true) exports
 
+(* Frame tails (`--opt surgery-windows`, Surgery_windows_pass): widths appended to a gadget's frame after its
+   body, by gadget name, so that callers lay the gadget out with room for what a QEC -> QEC pass places there.
+   Empty unless that pass asks; the body's own placement never changes. [tail_start] records, per lowered
+   gadget, the cursors where its tail begins (its frame without the tail). *)
+let tail_reserve : (string, Recursive_contract.resources) Hashtbl.t = Hashtbl.create 8
+let tail_start : (string, Recursive_contract.resources) Hashtbl.t = Hashtbl.create 8
+
 let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget list) (acc : lenv) :
     lenv =
   List.fold_left
@@ -2611,6 +2618,10 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
                g.gname
          | _ -> ());
         Hashtbl.remove failed g.gname;
+        Hashtbl.replace tail_start g.gname (resource_cursors gc);
+        (match Hashtbl.find_opt tail_reserve g.gname with
+         | Some r -> set_resource_cursors gc (Resource_frame.advance ~start:(resource_cursors gc) r)
+         | None -> ());
         (* Store the emitted body with its actual final cursors. Resource frames are
            added on callee entry, rather than baked into each local instruction. *)
         (* drop the stub before recording the real entry *)
@@ -2715,6 +2726,12 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
   guard_stack := [];
   Hashtbl.reset guarded_marks;
   cur_frame := 0;
+  (* a second compile in one process (prepare_qec lowers twice for --opt surgery-windows) reports its own fusion
+     tallies. The mark and frame counters are NOT restarted: their ids name guarded ports across compiles, and
+     a restarted id met a stale one (recursive_record_context); they are never printed. *)
+  List.iter (fun r -> r := 0)
+    [ reset_read_count; reset_read_obligations; fused_cx_count; fused_cz_count; fused_cx_obligations; fused_hcxh_count;
+      fused_cx_pair_count; fused_fanout_count; fused_ccz_count; fused_h_count; autoccz_count; fused_toffoli_count ];
   bound_obligations := [];
   Hashtbl.reset unresolved_slots;
   let c = { (ctx_of_code ~fam code) with layout;

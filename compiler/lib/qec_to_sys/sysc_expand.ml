@@ -182,6 +182,8 @@ type env =
   ; mutable counter : int
   ; mutable anc : (string * (string * idx * idx)) list   (* key -> group, offset, capacity *)
   ; mutable port : (string * (string * idx)) list        (* key -> group, offset *)
+  ; mutable port_bands : (idx * int * string) list      (* every `alloc LogicalAncilla[lo, lo + w)` in scope, w literal *)
+  ; mutable loops : (string * idx * idx) list           (* the enclosing loops, innermost first *)
   ; mutable seam : seam option
   ; mutable helpers : string list
   ; mutable pending : prog list        (* a cat check's decode and parities, deferred past its extraction *)
@@ -241,10 +243,45 @@ let anc_group (e : env) (b : Qec_ast.band) : string * idx =
       (g, off)
   | None -> refuse "ancilla band [%s,%s) has no allocation in unit `%s`" (pp b.lo) (pp b.hi) e.unit_name
 
-let port_of (e : env) (patch : idx) : string * idx =
+(* A block named exactly as an allocation of the scope names it, or else (the blocks [patch .. last], last = patch
+   by default) an index inside an allocation of an enclosing scope, found by interval bounds over the literal
+   ranges of the enclosing loops: the allocations in scope are walked newest first; one that provably misses the
+   blocks is passed over, the first that may meet them must be literal and contain them all, and no literal block
+   among them may be named by another group (a newer allocation, a `magic_in` clause). The block is at offset
+   (patch - lo) * n of that group. This is the surgery-windows pass's hoisted ports: a trip names
+   `LogicalAncilla[w v + c]` of a band allocated once before its loop (the exact form alone refused it). *)
+let port_of ?last (e : env) (patch : idx) : string * idx =
   match List.assoc_opt (key "LogicalAncilla" patch) e.port with
   | Some x -> x
-  | None -> refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name
+  | None ->
+      let no () = refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name in
+      let ib = List.map (fun (v, lo, hi) -> (v, (lo, hi))) e.loops in
+      let range x = Code_layout.interval ib (fold x) in
+      let last = match last with Some l -> l | None -> patch in
+      match range patch, range last with
+      | Some (a, _), Some (_, b) when a <= b ->
+          let rec find = function
+            | [] -> None
+            | (lo, w, _) :: rest when w < 0 ->
+                (* an allocation of symbolic width: passed over only when it provably starts after the blocks *)
+                (match range lo with Some (l0, _) when l0 > b -> find rest | _ -> None)
+            | (lo, w, g) :: rest ->
+                (match range lo, range (Add (lo, Lit (w - 1))) with
+                 | Some (l0, _), Some (_, l1) when l1 < a || l0 > b -> find rest
+                 | _ ->
+                     (match fold lo with
+                      | Lit l when l <= a && b < l + w -> Some (lo, g)
+                      | _ -> None)) in
+          (match find e.port_bands with
+           | None -> no ()
+           | Some (lo, g) ->
+               let literal_key k = match String.index_opt k '|' with
+                 | Some i -> int_of_string_opt (String.sub k (i + 1) (String.length k - i - 1))
+                 | None -> None in
+               if List.exists (fun (k, (g', _)) -> g' <> g && (match literal_key k with Some n -> a <= n && n <= b | None -> false)) e.port
+               then no ()
+               else (g, fold (Mul (Sub (patch, lo), Lit (n_of e)))))
+      | _ -> no ()
 
 let is_port (f : Qec_ast.lfactor) = String.equal f.Qec_ast.lfam "LogicalAncilla"
 
@@ -1902,7 +1939,7 @@ let expand_magic (e : env) (k : Qec_ast.magic_kind) (count : idx) (dst : Qec_ast
   (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns:(Sysc_machine.magic_hold e.machine kind) factory with
    | Ok () -> () | Error m -> refuse "%s" m);
   let wq = Factory_decl.workspace_qubits factory in
-  let g, off = port_of e b.lo in
+  let g, off = port_of ~last:(fold (Sub (b.hi, Lit 1))) e b.lo in
   let one (offset : idx) =
     let w = fresh e "f" in
     let out = List.init out_q (fun i -> QG (g, fold (Add (off, Add (offset, Lit i))))) in
@@ -2471,8 +2508,9 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       let w = width_of b and g = fresh e "p" and n = n_of e in
       (match fold w with
        | Lit k -> for j = 0 to k - 1 do
-           e.port <- (key "LogicalAncilla" (fold (Add (b.lo, Lit j))), (g, Lit (j * n))) :: e.port done
-       | _ -> e.port <- (key "LogicalAncilla" b.lo, (g, Lit 0)) :: e.port);
+           e.port <- (key "LogicalAncilla" (fold (Add (b.lo, Lit j))), (g, Lit (j * n))) :: e.port done;
+           e.port_bands <- (fold b.lo, k, g) :: e.port_bands
+       | _ -> e.port <- (key "LogicalAncilla" b.lo, (g, Lit 0)) :: e.port; e.port_bands <- (fold b.lo, -1, g) :: e.port_bands);
       port_groups := (e.unit_name, g) :: !port_groups;
       Def (g, fold (Mul (w, Lit n)), GPhys)
   | Qec_ast.PrepPlus b ->
@@ -2561,14 +2599,15 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
 type snapshot =
   { s_anc : (string * (string * idx * idx)) list
   ; s_port : (string * (string * idx)) list
+  ; s_port_bands : (idx * int * string) list
   ; s_seam : seam option }
 
-let snapshot e = { s_anc = e.anc; s_port = e.port; s_seam = e.seam }
+let snapshot e = { s_anc = e.anc; s_port = e.port; s_port_bands = e.port_bands; s_seam = e.seam }
 
 (* A loop trip or a guard body may not export its groups; a seam changed inside
    it is unknown afterwards. *)
 let restore e s =
-  e.anc <- s.s_anc; e.port <- s.s_port;
+  e.anc <- s.s_anc; e.port <- s.s_port; e.port_bands <- s.s_port_bands;
   if e.seam != s.s_seam then e.seam <- None
 
 (* `magic_in |K> -> LogicalAncilla[lo, hi)` (prefetch-magic, owner decision 2026-10-07; syntax and
@@ -2677,7 +2716,9 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Qec_ast.ForRange (v, lo, hi, body) ->
       let pre = flush_pending e in
       let s = snapshot e in
-      let b = expand_prog e body in
+      let outer = e.loops in
+      e.loops <- (v, lo, hi) :: outer;
+      let b = Fun.protect ~finally:(fun () -> e.loops <- outer) (fun () -> expand_prog e body) in
       let b = seq b (flush_pending e) in
       restore e s;
       seq pre (For (v, lo, hi, b))
@@ -2728,7 +2769,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
     let reserved = names_of_prog (List.map (function Qec_ast.FIdx v | Qec_ast.FFam (_, _, v) -> v) formals) body in
     let e = { code; machine; data_family; unit_name = name; program; reserved
             ; formals = Qec_call_arguments.scalar_names formals; counter = 0
-            ; anc = []; port = []; seam = None; helpers = []; qec_gadgets; pending = []
+            ; anc = []; port = []; port_bands = []; loops = []; seam = None; helpers = []; qec_gadgets; pending = []
             ; data_count = List.find_map (function
                 | Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals
             ; data_base = (if List.mem "rv_database" (Qec_call_arguments.scalar_names formals)

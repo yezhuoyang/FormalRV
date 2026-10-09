@@ -28,7 +28,7 @@ let products o w = w.count * o.ell
 (** The blocks in which the progression c + a*r (lo <= r < hi) measures whole orbits, with each block's orbit
     progression. [] when a does not divide nfree or the loop is empty. *)
 let windows ?(complete = false) (o : orbits) ~c ~a ~lo ~hi : window list =
-  if hi <= lo || a <= 0 || o.nfree mod a <> 0 || c < 0 then []
+  if hi <= lo || a <= 0 || o.nfree mod a <> 0 || c + a * lo < 0 then []
   else
     let first = c + a * lo and last = c + a * (hi - 1) in
     let span = o.nfree * (o.ell - 1) in
@@ -57,7 +57,9 @@ let window_products ?complete o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + p
    and Surgery_windows.window_products of them in whole-orbit windows. Every distinct call context is evaluated
    once (memo on the callee and its folded arguments). A loop whose body calls a gadget with arguments that
    depend on the loop variable is walked per trip only when it has at most [short_loop] literal trips (the
-   adder's levels); a longer one is counted as unresolved, never enumerated. *)
+   adder's levels); a longer one is counted as unresolved, never enumerated. A call whose arguments are partly
+   literal is walked with those bound: what depends on the others is not counted in windows. [only]: count
+   products of that letter in windows, the others as serial (X windows stay serial, owner decision A5). *)
 
 open Gexpr
 open Qppm_ast
@@ -79,10 +81,10 @@ let mentions_ast v (b : ast) =
 
 let subst_ast env (b : ast) = if env = [] then b else map_exprs (fun e -> subst_idx env e) b
 
-let census ?complete ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file) (top : string) (args : (string * int) list) : census =
+let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals : (string * int) list = []) (o : orbits) (file : qppm_file) (top : string) (args : (string * int) list) : census =
   let by_name = Hashtbl.create 64 in
   List.iter (fun g -> Hashtbl.replace by_name g.gname g) file.gadgets;
-  let memo = Hashtbl.create 64 in
+  let memo = Hashtbl.create 64 and active = Hashtbl.create 8 in
   let lit e = match (try fold e with Refused _ -> e) with Lit n -> Some n | _ -> None in
   let pred_value env p =
     let s e = subst_idx env e in
@@ -111,10 +113,15 @@ let census ?complete ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals :
     let key = name ^ "(" ^ String.concat "," (List.map (fun (x, v) -> x ^ "=" ^ string_of_int v) args) ^ ")" in
     match Hashtbl.find_opt memo key with
     | Some r -> r
+    | None when Hashtbl.mem active key ->
+        (* a recursive gadget reached again in the same context (its arguments not literal): not counted *)
+        unresolved ("recursion into " ^ key)
     | None ->
+        Hashtbl.replace active key ();
         let r = match Hashtbl.find_opt by_name name with
           | None -> zero
-          | Some g -> let saved = !current in current := name; Fun.protect ~finally:(fun () -> current := saved) @@ fun () -> body (List.map (fun (x, v) -> (x, Lit v)) (args @ List.filter (fun (x, _) -> not (List.mem_assoc x args)) globals)) None g.gbody in
+          | Some g -> let saved = !current in current := name; Fun.protect ~finally:(fun () -> current := saved; Hashtbl.remove active key) @@ fun () -> body (List.map (fun (x, v) -> (x, Lit v)) (args @ List.filter (fun (x, _) -> not (List.mem_assoc x args)) globals)) None g.gbody in
+        Hashtbl.remove active key;
         Hashtbl.replace memo key r; r
   (* [loop]: the innermost enclosing loop (v, lo, hi) with literal bounds, if any *)
   and body env loop b : census = match b with
@@ -133,9 +140,10 @@ let census ?complete ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals :
          | None -> zero
          | Some c ->
              let vals = List.map (fun a -> lit (subst_idx env a)) args in
-             if List.for_all Option.is_some vals then
-               gadget callee (List.combine (List.filteri (fun i _ -> i < List.length vals) c.gparams) (List.map Option.get vals))
-             else unresolved ("call " ^ callee ^ " with arguments not literal"))
+             let known = List.filter_map (fun (x, v) -> Option.map (fun n -> (x, n)) v)
+                 (List.combine (List.filteri (fun i _ -> i < List.length vals) c.gparams) vals) in
+             if List.length known = List.length vals then gadget callee known
+             else add (unresolved ("call " ^ callee ^ " with arguments not literal")) (gadget callee known))
     | MeasP (fs, _) ->
         (match data_factor fs with
          | None -> zero
@@ -143,6 +151,7 @@ let census ?complete ?(on_unresolved : string -> unit = fun _ -> ()) ?(globals :
              (match loop with
               | Some (v, lo, hi) ->
                   (match affine env v f.qubit with
+                   | Some _ when (match only with Some l -> f.kind <> l | None -> false) -> { zero with products = hi - lo }
                    | Some (c, a) ->
                        let ws = windows ?complete o ~c ~a ~lo ~hi in
                        { products = hi - lo; in_windows = List.fold_left (fun n w -> n + products o w) 0 ws; unresolved = 0;

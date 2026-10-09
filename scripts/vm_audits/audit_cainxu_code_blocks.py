@@ -125,7 +125,7 @@ def read_bb_basis_and_check(hx, hz):
     return parsed['logX'], parsed['logZ']
 
 
-def declaration(name, n, k, d, hx, hz, lx, lz):
+def declaration(name, n, k, d, hx, hz, lx, lz, symmetry=None):
     lines = ['codes:', f'  {name} [[{n},{k},{d}]]:']
     for axis, rows in [('X',hx),('Z',hz)]:
         for row in rows:
@@ -135,6 +135,11 @@ def declaration(name, n, k, d, hx, hz, lx, lz):
     for axis, rows in [('X',lx),('Z',lz)]:
         for i, row in enumerate(rows):
             lines.append(f'    log{axis}[{i}] '+''.join(f'{axis}[{q}]' for q in row))
+    if symmetry:
+        # `symmetry NAME of CODE shift=m labels=c`: the lift shift and the orbit labels of the basis
+        # (scripts/generators/gen_lp24_orbit_basis.py); the surgery certificate checks it exactly (A-Y1)
+        sym, shift, labels = symmetry
+        lines.append(f'  symmetry {sym} of {name} shift={shift} labels={labels}')
     return '\n'.join(lines)+'\n'
 
 
@@ -188,7 +193,9 @@ def audit(name, exe):
     folder = DEST/name
     folder.mkdir(parents=True,exist_ok=True)
     checks = len(hx)+len(hz)
-    text = 'params rounds\nwitness rounds=1\n'+declaration(name,n,k,d,hx,hz,lx,lz)
+    # LP24's basis is in orbit form (owner decision A1, 2026-10-07): the lift shift of order 91 over 16 free orbits
+    symmetry = ('sigma', 91, 16) if name=='LP24' else None
+    text = 'params rounds\nwitness rounds=1\n'+declaration(name,n,k,d,hx,hz,lx,lz,symmetry)
     text += (f'\nprogram[LogicData: 1, c: 0, ancilla: {checks}*rounds] ({name}[1] LogicData):\n'
              f'  extract LogicData[0][0] rounds=rounds using ancilla[0,{checks}*rounds) -> syndrome[0,{checks}*rounds)\n'
              f'  decode rounds=rounds syndrome[0,{checks}*rounds)\n')

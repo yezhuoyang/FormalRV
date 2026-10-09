@@ -32,6 +32,8 @@ let split_residues = make "split-residues" "FORMALRV_SPLIT_RESIDUES" "QPPM"
   "a choice by `e mod k` on a gadget's formals becomes a literal: copies of the gadget under the residues its calls establish, loops reaching such a formal unrolled by k in order"
 let clone_by_value = make "clone-by-value" "FORMALRV_CLONE_BY_VALUE" "QPPM"
   "a gadget whose formal reaches a data-qubit address gets a copy per closed parameter expression its calls pass; short literal loops reaching an address are unrolled (placement by regions)"
+let window_copies = make "window-copies" "FORMALRV_WINDOW_COPIES" "QPPM"
+  "with --point FILE: a gadget whose formals reach the data address or the loop bounds of a Z product gets a copy for the values its calls pass at that point, when the census finds whole-orbit windows there; each copy pins those values as `requires`; short loops reaching such a formal are unrolled"
 let stream_z = make "stream-z" "FORMALRV_STREAM_Z" "QPPM"
   "a run of leaves reading a cold logical only as Z, beside hot operands, runs on a hot scratch copy: split_z, the run with Z_cold as Z_scratch, erase_z_branch"
 let fuse_toffoli = make "fuse-toffoli" "FORMALRV_FUSE_TOFFOLI" "VQEC"
@@ -73,7 +75,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
-let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli;
+let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli;
             fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; pipeline_carry; prefetch_magic; surgery_windows ]
 
