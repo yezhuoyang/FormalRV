@@ -13,12 +13,12 @@
   "paper_sha256": "84f02d113c82b5656f971c40a006c22c9208747cb5013e0e66ad94bf02a56175",
   "basis_source": "FormalRV\\QEC\\Codes\\LiftedProduct\\LP24BasisImport.lean",
   "basis_sha256": "d44d123fcc87ceaad5c345588a8e8a79cdbe9ca8e10c5a6ba1a3ac4550539336",
-  "qec_sha256": "c47ed196c6ee1de555811374ca395d1c63a823c7de8391c0c849977a0c5cb526",
+  "qec_sha256": "9bab5f58196298a1577a4708dc454470b1aa466130a3b170b31205a0f3cda7ad",
   "machine_sha256": "2d1a76044c9fd66190c637f6a01badb0d9b87b63a3801df81d5b7aa9a8916ebf",
   "spec_sha256": "eb622c43c62514c1c40c144bf8f0972eae91cc624d5d7f866185642a5691d9f4",
-  "compiler_sha256": "ebb33606deec767b164188724c808a41fef458f16be904fae75928f5afaf2a74",
+  "compiler_sha256": "185ac75b4384ba6cca795a4b084de93b1500d2ede5a26b4b90c09ada1eab5674",
   "sysprog_sha256": "8ec3166dbd0ca7fef1fe2f87f61cf0f164f722e6b871fe066931e18ef0a77f97",
-  "compile_seconds": 17.411544,
+  "compile_seconds": 8.701594,
   "results": [
     {
       "rounds": 1,
@@ -27,7 +27,7 @@
         "mode": "resource-only-upper-bound",
         "full_resource_validation": true,
         "allocation_lifetimes": "checked_compositionally",
-        "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\LP24\\extraction.sysprog",
+        "source": "C:\\Users\\yezhu\\GitRepos\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\LP24\\extraction.sysprog",
         "initial_data_qubits": 5278,
         "machine": {
           "qubits": {
@@ -143,11 +143,11 @@
         "summary_cache_hits": 0,
         "compressed_loops": true,
         "inferred_gadget_specs": [],
-        "cpu_seconds": 2.89,
+        "cpu_seconds": 1.484,
         "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality.",
         "source_sha256": "8ec3166dbd0ca7fef1fe2f87f61cf0f164f722e6b871fe066931e18ef0a77f97",
-        "evaluator_sha256": "cbbde506ba85f9db9bf2c6e6069d3ec3a0de3bf9c063cb28ea6e231503e28528",
-        "evaluator_wall_seconds": 4.360796
+        "evaluator_sha256": "efad5a4b8caced8eef0159fab6c9c87a2f3ea7840262d7fa5732a638a4edcaed",
+        "evaluator_wall_seconds": 1.528894
       },
       "exit_code": 0
     },
@@ -158,7 +158,7 @@
         "mode": "resource-only-upper-bound",
         "full_resource_validation": true,
         "allocation_lifetimes": "checked_compositionally",
-        "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\LP24\\repeated.sysprog",
+        "source": "C:\\Users\\yezhu\\GitRepos\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\LP24\\repeated.sysprog",
         "initial_data_qubits": 5278,
         "machine": {
           "qubits": {
@@ -274,11 +274,11 @@
         "summary_cache_hits": 0,
         "compressed_loops": true,
         "inferred_gadget_specs": [],
-        "cpu_seconds": 3.0,
+        "cpu_seconds": 1.625,
         "scope": "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality.",
         "source_sha256": "2d90f8a8fe60a111062657c63c6ad7a27d1942cec85ae3151186538dedb35b2e",
-        "evaluator_sha256": "cbbde506ba85f9db9bf2c6e6069d3ec3a0de3bf9c063cb28ea6e231503e28528",
-        "evaluator_wall_seconds": 3.840172
+        "evaluator_sha256": "efad5a4b8caced8eef0159fab6c9c87a2f3ea7840262d7fa5732a638a4edcaed",
+        "evaluator_wall_seconds": 1.653036
       },
       "exit_code": 0
     }

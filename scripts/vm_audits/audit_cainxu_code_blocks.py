@@ -21,11 +21,15 @@ from ftq_vm.symbolic import build, run
 from scripts.program_sources import read_program_bytes, write_program
 
 DEST = ROOT / 'FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes'
-PAPER = ROOT / 'Library/2603.28627/source/main.tex'
+# Library/ is not tracked; a checkout names the paper's folder by its arXiv id or by the paper (the hash is recorded)
+PAPER = next((p for p in (ROOT / 'Library/2603.28627/source/main.tex', ROOT / 'Library/CainXu2026/source/main.tex')
+              if p.exists()), ROOT / 'Library/2603.28627/source/main.tex')
 BASIS = ROOT / 'FormalRV/QEC/Codes/LiftedProduct/LP24BasisImport.lean'
 BB_SOURCE = ROOT / 'FormalRV/QEC/Codes/BB18.qec'
 MACHINE = ROOT / 'FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Surface7/input.machine'
-COMPILER = ROOT / 'compiler/_build_resource_audit_fast/default/bin/qec_sys.exe'
+# FORMALRV_AUDIT_QEC_SYS: an already built qec_sys executable to use instead of building one here
+COMPILER = (Path(os.environ['FORMALRV_AUDIT_QEC_SYS']) if os.environ.get('FORMALRV_AUDIT_QEC_SYS')
+            else ROOT / 'compiler/_build_resource_audit_fast/default/bin/qec_sys.exe')
 SEED = [[57, 75, 42, 80, 7, 67, 27], [57, 73, 34, 12, 27, 50, 87],
         [21, 53, 70, 18, 1, 3, 18]]
 
@@ -271,7 +275,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--code',choices=['LP24','BB18','all'],default='all')
     args=parser.parse_args()
-    build_compiler()
+    if not os.environ.get('FORMALRV_AUDIT_QEC_SYS'):
+        build_compiler()
     exe=build()
     for name in (['BB18','LP24'] if args.code=='all' else [args.code]):
         result=audit(name,exe)
