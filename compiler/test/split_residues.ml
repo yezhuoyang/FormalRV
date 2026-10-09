@@ -66,4 +66,25 @@ let () =
   done;
   check "undecided residue: the call keeps the source gadget"
     (match kept.prog_body with Some (Call ("choose", _, _)) -> true | _ -> false);
+  (* the pins of a window copy (Split_residues.attach_pins) name the copy's formals as R1 lowered them: a formal
+     that shadows a program parameter is renamed by the hygiene (`m` -> `qecParamN`), and a pin written with the
+     source name would state a fact about the parameter (CainXu M9, 2026-10-09: `numMults = 3029` read as the
+     parameter, 606) *)
+  let shadow = parse "params m\ncode surface d=1\ngadget leaf(m, b):\n  frame X data[b + m]\nprogram[q: 8, c: 8]:\n  leaf(2, 1)\n" in
+  let lowered = (Rules1.compile (Code.of_name "surface" 1) shadow).Rules1.file in
+  let normalized = Qppm_admission.source (Qppm_admission.prepare shadow) in
+  let renamed = match find_gadget normalized "leaf" with
+    | Some g -> List.hd g.gparams | None -> check "leaf normalized" false; "" in
+  check "the shadowing formal is renamed" (renamed <> "m");
+  let pinned, dropped = Split_residues.attach_pins ~source:shadow ~normalized [ ("leaf", [ ("m", 2); ("gone", 5) ]) ] lowered in
+  let leaf = List.find (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = "leaf") pinned.Qec_ast.gadgets in
+  let pins = List.filter_map (fun (c : Requires.clause) -> match c.Requires.disj with
+    | [ { Requires.rel = Requires.Eq; lhs = Gexpr.Var x; rhs = Gexpr.Lit v } ] -> Some (x, v) | _ -> None) leaf.Qec_ast.grequires in
+  check "the pin names the lowered formal" (List.mem (renamed, 2) pins);
+  check "no pin names the program parameter" (not (List.mem_assoc "m" pins));
+  check "a pin on a formal the gadget does not have is reported" (dropped = [ ("leaf", "gone = 5") ]);
+  check "a copy with pins that was not lowered is refused"
+    (match Split_residues.attach_pins ~source:shadow ~normalized [ ("nope", [ ("m", 1) ]) ] lowered with
+     | _ -> false | exception Failure _ -> true);
+  print_endline "split residues: window-copy pins name the lowered formals";
   print_endline "split residues: same traces at n = 0..7, copies made, loop unrolled in order, unchanged without a residue choice"

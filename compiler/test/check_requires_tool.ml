@@ -98,4 +98,22 @@ let () =
   check "limit 2: the quantifiers over hot = 3 values and the 5 calls are no longer decided (exit 3: nothing fails, nothing is called true)"
     (code = 3 && has out "not decidable here  (\xe2\x88\x80 i < hot . i < hot)"
      && has out "not decidable here  (\xe2\x88\x80 i < hot . U[i] < 5)");
+  (* calls beyond the limit: a conjunct over formals that every call site passes closed arguments is evaluated
+     once per site (the window-copy pins, `x = 5`); false at such a site, it is not decidable (the site may not be
+     reached); over a formal a site binds to its loop variable, it stays not decidable *)
+  let sites_src = "params m\ncode surface d=1\ngadget leaf(x):\n  frame X data[x]\ngadget step(y):\n  frame X data[y]\n\
+                   program[q: m + 8, c: 2]:\n  for 0 <= j < m:\n    leaf(5)\n  for 0 <= j < m:\n    step(j)\n" in
+  let lowered = (Rules1.compile (Code.of_name "surface" 1) (Qppm_parse.parse_file sites_src)).Rules1.file in
+  let with_requires n text (g : Qec_ast.gadget) =
+    if g.Qec_ast.gname = n then { g with Qec_ast.grequires = Requires.parse text } else g in
+  let lowered = { lowered with Qec_ast.gadgets = List.map (fun g -> with_requires "step" "y < m"
+      (with_requires "leaf" ("x = 5" ^ conj ^ "x < 5") g)) lowered.Qec_ast.gadgets } in
+  write "requires_sites.qec" (Qec_print.render lowered);
+  let code, out = run ~limit:[ "--limit"; "3" ] "sites" "requires_sites.qec" "m=10\n" in
+  check "sites: nothing fails, something is not decided (exit 3)" (code = 3);
+  check "sites: a pin over closed arguments holds at every call site"
+    (has out "holds               x = 5" && has out "[at every call site of `leaf` (1), whose arguments for x are closed");
+  check "sites: false at a closed site is not decidable, never failing"
+    (has out "not decidable here  x < 5" && has out "false at a call site in `program` whose arguments are closed (x=5)");
+  check "sites: a formal bound to a loop variable is not decided" (has out "not decidable here  y < m");
   print_endline "check_qec_requires: nonempty and empty families, calls, quantifier limit and bounded tables passed"

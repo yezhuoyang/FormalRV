@@ -173,19 +173,15 @@ let () = try
        the spacelike rewrite, whose trips inherit it *)
     let lowered=if not !carry_requires then lowered else begin
       let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls)) ~source:source_before lowered.Rules1.file in
-      if not quiet then Printf.eprintf "Carried requires: %d gadgets
-%!" n;
+      if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
       {lowered with Rules1.file=file} end in
-    (* window copies (Split_residues): each copy's values at the point, as `requires x = v` *)
+    (* window copies (Split_residues): each copy's values at the point, as `requires x = v`, in the names R1's
+       hygiene gave the copy's formals (Split_residues.attach_pins) *)
     let lowered=if !Split_residues.pins=[] then lowered else begin
-      List.iter (fun (n,_) -> if not (List.exists (fun (g:Qec_ast.gadget) -> g.Qec_ast.gname=n) lowered.Rules1.file.Qec_ast.gadgets) then
-        failwith ("window copies: copy " ^ n ^ " has pins but was not lowered")) !Split_residues.pins;
-      {lowered with Rules1.file={lowered.Rules1.file with Qec_ast.gadgets=List.map (fun (g:Qec_ast.gadget) ->
-         match List.assoc_opt g.Qec_ast.gname !Split_residues.pins with
-         | None -> g
-         | Some vs ->
-             let pin (x,v) = { Requires.qvars=[]; premise=[]; disj=[ { Requires.rel=Requires.Eq; lhs=Gexpr.Var x; rhs=Gexpr.Lit v } ] } in
-             {g with Qec_ast.grequires=g.Qec_ast.grequires @ List.map pin vs}) lowered.Rules1.file.Qec_ast.gadgets}} end in
+      let normalized=Qppm_admission.source (Qppm_admission.prepare input) in
+      let file,dropped=Split_residues.attach_pins ~source:input ~normalized !Split_residues.pins lowered.Rules1.file in
+      if not quiet then List.iter (fun (g,pin) -> Printf.eprintf "window copies: pin %s of %s not carried (the lowered gadget has no such formal)\n%!" pin g) dropped;
+      {lowered with Rules1.file=file} end in
     let lowered={lowered with Rules1.file=Spacelike_pass.apply lowered.Rules1.file} in
     (* --opt prefetch-magic (Prefetch_magic): a gadget's leading magic request moves to its callers *)
     if not (Prefetch_magic.enabled ()) then lowered else begin

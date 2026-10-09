@@ -20,13 +20,17 @@
      reached from the program at the inputs (loops enumerated, a call under a runtime guard
      taken); with no call it holds vacuously, and the report says so;
    - a quantifier `∀ v < B` is enumerated only when its range, and the points of the conjunct
-     in all, are at most the limit (10^6 unless `--limit`).
+     in all, are at most the limit (10^6 unless `--limit`);
+   - a conjunct over formals of a gadget whose calls could not all be enumerated is evaluated
+     once per call site of the gadget in the text, when every site passes those formals CLOSED
+     arguments (naming only the inputs): each site gives them one value at every call.
 
    What is not decidable here: a quantifier over a larger range; any read of a `bound[...]`
    table (it stands for every table within its bounds, so no value is known); a name no input
    binds; a value outside OCaml's machine integers; a conjunct outside the clause language of
    `Requires` (the `.qec` reader drops it; it is listed here); calls that could not all be
-   enumerated.
+   enumerated, unless every call site passes closed arguments (above; a conjunct false at such a
+   site is not decidable here, since the site may not be reached).
 
    Exit status: 0 every conjunct holds; 1 a conjunct fails; 3 none fails and one is not
    decidable here; 2 a usage or input error. *)
@@ -276,6 +280,46 @@ let () =
                     end
                   end)) in
   walk [] file.Qec_ast.body;
+  (* ---- the call sites, for a gadget whose calls were not all enumerated ---- *)
+  (* Every call of a gadget is made at one of its call sites in the text.  At a site whose arguments for some
+     formals are CLOSED (they name no formal of the calling unit and no loop variable around the site, only the
+     program's inputs), those formals take one value at every call made there.  So a conjunct over such formals
+     holds at every call when it holds at every site, reached or not (a site the inputs never reach only adds
+     points).  A conjunct false at a site is not reported as failing: the site may not be reached. *)
+  let sites : (string, (string * (string * idx) list * string list) list) Hashtbl.t = Hashtbl.create 64 in
+  let rec collect caller around (p : Qec_ast.prog) = match p with
+    | Qec_ast.Skip | Qec_ast.Stmt _ -> ()
+    | Qec_ast.Seq (a, b) -> collect caller around a; collect caller around b
+    | Qec_ast.ForRange (v, _, _, b) -> collect caller (v :: around) b
+    | Qec_ast.Guard (_, b) -> collect caller around b
+    | Qec_ast.Call (n, args) ->
+        (match gadget n with
+         | None -> ()
+         | Some g ->
+             let rec zip fs xs = match fs, xs with
+               | Qec_ast.FIdx f :: fs', x :: xs' -> (f, x) :: zip fs' xs'
+               | _ :: fs', _ :: xs' -> zip fs' xs'
+               | _ -> [] in
+             Hashtbl.replace sites n ((caller, zip g.Qec_ast.gformals args, around)
+                                      :: Option.value ~default:[] (Hashtbl.find_opt sites n))) in
+  List.iter (fun (g : Qec_ast.gadget) ->
+    collect g.Qec_ast.gname (Qec_call_arguments.scalar_names g.Qec_ast.gformals) g.Qec_ast.gbody) file.Qec_ast.gadgets;
+  collect "program" [] file.Qec_ast.body;
+  (* the values of [formals] at each call site of [u], when every site's arguments for them are closed *)
+  let closed_sites (u : string) (formals : string list) : (string * (string * int) list) list option =
+    let at_site (caller, args, around) =
+      let closed = List.filter_map (fun f -> match List.assoc_opt f args with
+          | Some a when not (List.exists (fun v -> List.mem v around) (vars_of a)) -> Some (f, a)
+          | _ -> None) formals in
+      if List.length closed <> List.length formals then None
+      else match List.map (fun (f, a) -> (f, eval [] a)) closed with
+        | exception Undecidable _ -> None
+        | env -> Some (caller, env) in
+    match Hashtbl.find_opt sites u with
+    | None | Some [] -> None
+    | Some ss ->
+        let decided = List.filter_map at_site ss in
+        if List.length decided = List.length ss then Some decided else None in
   (* ---- the report ---- *)
   let n_holds = ref 0 and n_fails = ref 0 and n_unknown = ref 0 in
   let print tag text note =
@@ -320,7 +364,24 @@ let () =
                   | _ ->
                       match Hashtbl.find_opt unreached u,
                             List.find_opt (fun (_, v) -> match v with Unknown _ -> true | _ -> false) verdicts with
-                      | Some why, _ -> report shown (Unknown ("not every call of `" ^ u ^ "` was enumerated: " ^ why))
+                      | Some why, _ ->
+                          let unknown = "not every call of `" ^ u ^ "` was enumerated: " ^ why in
+                          (match closed_sites u of_formals with
+                           | None -> report shown (Unknown unknown)
+                           | Some ss ->
+                               let vs = List.map (fun (caller, env) -> (caller, env, clause_at (List.rev env) c)) ss in
+                               match List.find_opt (fun (_, _, v) -> match v with Holds _ -> false | _ -> true) vs with
+                               | None ->
+                                   report shown (Holds (Printf.sprintf
+                                     "at every call site of `%s` (%d), whose arguments for %s are closed (%s)"
+                                     u (List.length ss) (String.concat ", " of_formals) unknown))
+                               | Some (caller, env, Fails m) ->
+                                   report shown (Unknown (Printf.sprintf
+                                     "false at a call site in `%s` whose arguments are closed (%s): %s; that site may not be reached (%s)"
+                                     caller (show (List.rev env)) m unknown))
+                               | Some (caller, env, v) ->
+                                   report shown (Unknown (Printf.sprintf "at a call site in `%s` whose arguments are closed (%s): %s (%s)"
+                                     caller (show (List.rev env)) (match v with Unknown m | Fails m | Holds m -> m) unknown)))
                       | None, Some (env, Unknown m) -> report shown (Unknown (at env ^ ": " ^ m))
                       | None, _ ->
                           report shown (Holds (if calls = [] then

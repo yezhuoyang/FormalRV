@@ -31,8 +31,8 @@
    values, when the census (Surgery_windows.census, Z products in complete orbit sets) finds whole-orbit windows
    in that context; otherwise the call stays. A loop of at most 16 literal trips whose variable reaches such a
    formal is unrolled completely. The copy's values hold only at the point, so each is PINNED: the copy carries
-   `requires x = v` for every value it was made for (`pins`, attached by prepare_qec), which the staged compiler
-   assumes and check_qec_requires evaluates at the point.
+   `requires x = v` for every value it was made for (`pins`; `attach_pins` writes them on the lowered copies),
+   which the staged compiler assumes and check_qec_requires evaluates at the point.
    Soundness: unrolling a loop in order, substituting a formal by the literal every caller passes, and reducing
    `e mod k` by residues that hold at every call of the clone are identities of the program. A window copy is the
    same identity under its pins. A program with no `e mod k` on a formal comes back unchanged. *)
@@ -421,3 +421,35 @@ let apply (file : qppm_file) : qppm_file * string list =
     let file' = { file with gadgets = gadgets @ made; prog_body } in
     (file', List.rev !log)
   end
+
+(* THE PINS OF THE WINDOW COPIES (Split_residues, `--opt window-copies`): each copy carries `requires x = v` for
+   every value it was made for.  A pin names a formal of the copy in `source` (the program R1 lowered), but the
+   lowering's hygiene renames a formal that shadows a program parameter (`numMults` -> `qecParam145`,
+   Qppm_hygiene), so a pin written with the source name would state a fact about the PROGRAM PARAMETER.  Each pin
+   is written with the formal's name in `normalized` (`source` after Qppm_admission's normalization, the gadgets
+   in the same order); a pin whose formal the lowered gadget no longer has is not carried (a weaker
+   precondition) and is returned with the copy's name.  A copy with pins that was not lowered is refused. *)
+let attach_pins ~(source : Qppm_ast.qppm_file) ~(normalized : Qppm_ast.qppm_file) (pins : (string * (string * int) list) list)
+    (f : Qec_ast.qec_file) : Qec_ast.qec_file * (string * string) list =
+  let renaming = try List.map2 (fun (o : Qppm_ast.gadget) (r : Qppm_ast.gadget) ->
+      if o.Qppm_ast.gname <> r.Qppm_ast.gname || List.length o.Qppm_ast.gparams <> List.length r.Qppm_ast.gparams then
+        failwith ("window copies: the normalized program does not match the source at gadget " ^ o.Qppm_ast.gname);
+      o.Qppm_ast.gname, List.combine o.Qppm_ast.gparams r.Qppm_ast.gparams) source.Qppm_ast.gadgets normalized.Qppm_ast.gadgets
+    with Invalid_argument _ -> failwith "window copies: the normalized program has other gadgets than the source" in
+  List.iter (fun (n, _) -> if not (List.exists (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = n) f.Qec_ast.gadgets) then
+    failwith ("window copies: copy " ^ n ^ " has pins but was not lowered")) pins;
+  let dropped = ref [] in
+  let gadgets = List.map (fun (g : Qec_ast.gadget) ->
+    match List.assoc_opt g.Qec_ast.gname pins with
+    | None -> g
+    | Some vs ->
+        let names = Qec_call_arguments.scalar_names g.Qec_ast.gformals in
+        let formals = Option.value ~default:[] (List.assoc_opt g.Qec_ast.gname renaming) in
+        let pin (x, v) = match List.assoc_opt x formals with
+          | Some y when List.mem y names ->
+              Some { Requires.qvars = []; premise = []
+                   ; disj = [ { Requires.rel = Requires.Eq; lhs = Gexpr.Var y; rhs = Gexpr.Lit v } ] }
+          | _ -> dropped := (g.Qec_ast.gname, Printf.sprintf "%s = %d" x v) :: !dropped; None in
+        let fresh = List.filter (fun c -> not (List.mem c g.Qec_ast.grequires)) (List.filter_map pin vs) in
+        { g with Qec_ast.grequires = g.Qec_ast.grequires @ fresh }) f.Qec_ast.gadgets in
+  ({ f with Qec_ast.gadgets = gadgets }, List.rev !dropped)
