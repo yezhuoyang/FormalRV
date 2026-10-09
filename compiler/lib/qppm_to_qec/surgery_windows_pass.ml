@@ -681,19 +681,28 @@ let emit env (cur : cursor) v lo hi (g : group) ((pr : product), (_ : merged_blk
             ([ Stmt (Alloc (ALogical, band));
                ForRange (v ^ "_d", Lit 0, Lit nd,
                          Stmt (PrepState (ps, PFresh { lo = fold_ (Add (band.lo, Var (v ^ "_d"))); hi = fold_ (Add (band.lo, Add (Var (v ^ "_d"), Lit 1))) }))) ],
-             (* each dummy port read out by one surgery of its block, laid out after the window's bands (a destructive
-                readout of one logical is admitted only at k = 1) *)
-             fun () -> List.concat (List.mapi (fun j l ->
-                 let start : Resource_frame.t =
-                   { physical = Lit cur.phys; syndrome = Lit cur.syn; records = Lit cur.recs; logical = Lit cur.logi; source = Lit 0 } in
-                 let plan = Local_plan.place_measurement ~start ~block_name:(Printf.sprintf "%sD%d" wname j)
-                     ~destination:{ Qppm_ast.cidx = Lit 0; creg = Qppm_ast.M }
-                     (Local_plan.measurement_protocol ~code:pc ~commuting:true [ { (dport j) with lkind = other } ]) in
-                 let fin = Local_plan.measurement_finish plan in
-                 let int e = match lit e with Some n -> n | None -> failwith "surgery-windows: a dummy readout band is not literal" in
-                 cur.phys <- int fin.physical; cur.syn <- int fin.syndrome; cur.recs <- int fin.records;
-                 let _, sel = Local_plan.measurement_binding ~depth:mv.depth plan in
-                 [ Local_plan.measurement_body plan; Stmt (CondFrame ([ sel ], [ ddata l ])) ]) w.dummies)) in
+             (* the dummy ports read out by one surgery of each block, in one loop over the band (each surgery's bands
+                pitched by its width, after the window's); a destructive readout of one logical is admitted only at k = 1.
+                Then each dummy's frame on its data label. *)
+             fun () ->
+               let jv = v ^ "_r" in
+               let protocol = Local_plan.measurement_protocol ~code:pc ~commuting:true [ { (dport 0) with lkind = other } ] in
+               let width = Local_plan.measurement_resources protocol in
+               let int e = match lit e with Some n -> n | None -> failwith "surgery-windows: a dummy readout width is not literal" in
+               let wp = int width.physical and ws = int width.syndrome and wr = int width.records in
+               let at base w = fold_ (Add (Lit base, Mul (Lit w, Var jv))) in
+               let start : Resource_frame.t =
+                 { physical = at cur.phys wp; syndrome = at cur.syn ws; records = at cur.recs wr; logical = Lit cur.logi; source = Lit 0 } in
+               let target = [ { (dport 0) with lkind = other; patch = fold_ (Add (band.lo, Var jv)) } ] in
+               let plan = Local_plan.place_measurement ~start ~block_name:(wname ^ "D")
+                   ~destination:{ Qppm_ast.cidx = Lit 0; creg = Qppm_ast.M }
+                   (Local_plan.measurement_protocol ~code:pc ~commuting:true target) in
+               let r0 = cur.recs and ow = wr in   (* a surgery's records are its outcome band *)
+               cur.phys <- cur.phys + nd * wp; cur.syn <- cur.syn + nd * ws; cur.recs <- cur.recs + nd * wr;
+               ForRange (jv, Lit 0, Lit nd, Local_plan.measurement_body plan)
+               :: List.mapi (fun j l ->
+                   let hi = r0 + j * wr + ow in
+                   Stmt (CondFrame ([ SelBits (CRec, { lo = Lit (hi - 2); hi = Lit hi }, mv.depth) ], [ ddata l ]))) w.dummies) in
       let readouts = readout () in
       env.log <- Printf.sprintf "window %s: %d products of block %d, trips %d .. %d%s%s" wname n w.wblk r1 r2
           (if pr.pfac = None then "" else ", each with its port")
