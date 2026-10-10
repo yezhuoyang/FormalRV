@@ -1779,7 +1779,12 @@ let index_overlapping ?above ?window line bounds ix t =
               | _ -> acc in
             scan acc (ZMap.to_seq_from (Z.succ (Z.sub lo (Z.shift_left Z.one j))) m)) [] g.obycls
         | _ -> List.fold_left(fun acc (_,m)->Starts.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) keys in
-  List.sort(fun a b->compare b.iseq a.iseq) hits
+  (* Hits by decreasing sequence number, equal numbers in the order found (a stable sort); a list
+     already in that order, as most are, is the sort's own result and is not sorted again. *)
+  let rec ordered = function
+    | a::(b::_ as rest) -> a.iseq>=b.iseq && ordered rest
+    | _ -> true in
+  if ordered hits then hits else List.sort(fun a b->compare b.iseq a.iseq) hits
 (* Retired private identities are only ever added and asked whether a target
    intersects any of them. Each (register, symbolic shape) group keeps the exact
    union of its constant intervals as merged disjoint intervals, so a same-group
