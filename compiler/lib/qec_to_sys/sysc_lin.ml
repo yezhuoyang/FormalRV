@@ -188,11 +188,15 @@ let export_leaf (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : unit
       end
   | Some _ -> ()
 
+(* set when a simplex run stops at its pivot limit (an answer that proves nothing either way) *)
+let farkas_cut = ref false
+(* the certificate the last successful `farkas` accepted *)
+let last_cert : (form array * Z.t * Z.t array) option ref = ref None
 let rec farkas (gs : form list) (f : form) : bool =
   match farkas_cert gs f with
   | None -> false
   | Some (gs, c, lams) ->
-      if leaf_holds gs f c lams then (incr leaves_checked; export_leaf gs f c lams; true)
+      if leaf_holds gs f c lams then (incr leaves_checked; export_leaf gs f c lams; last_cert := Some (gs, c, lams); true)
       else begin
         incr leaves_rejected;
         Printf.eprintf "[prove] a simplex certificate did not re-check: answer withdrawn\n%!";
@@ -223,7 +227,7 @@ and farkas_cert (gs : form list) (f : form) : (form array * Z.t * Z.t array) opt
      problem (a bound fixed at 400 cut off certificates once facts were added) *)
   let limit = max 400 (4 * (n + m)) in
   let rec iterate k =
-    if k > limit then None else
+    if k > limit then (farkas_cut := true; None) else
     let arows = List.filter (fun i -> basis.(i) >= n + m) (List.init m Fun.id) in
     if List.for_all (fun i -> Q.sign t.(i).(cols) = 0) arows then begin
       let lam = Array.make n Q.zero in
@@ -324,6 +328,40 @@ let product_rule (fs : form list) (f : form) : bool =
 
 (* the certificates over lemmas, per fact context (a form with no extra facts) *)
 let farkas_memo : (int * form, bool) Hashtbl.t = Hashtbl.create 4096
+(* Per fact context and atom part (the form without its constant), what is known along the constant: the
+   least constant with a certificate (its facts, scale and multipliers) and the greatest without one.  The
+   lemmas and the relevant facts read the atoms only, so the linear problem differs only in its constant, and
+   E >= 0 only gets easier as the constant grows: a problem with no solution at c has none below c, and a
+   certificate at c is one above c once `leaf_holds` re-checks it there (the check every certificate passes).
+   A run stopped at its pivot limit records nothing.  The disjointness of many spans of two signatures asks
+   one atom part at many constants (an accx pipeline unit: 210,000-420,000 calls, 20-34 s in the simplex).
+   A hit returns a re-checked certificate without a new simplex run: SYSC_CERT_OUT exports one certificate per
+   atom part, not one per constant, and `leaves_checked` counts the re-checks. *)
+type along = { mutable yes : (int * form array * Z.t * Z.t array) option; mutable no : int option }
+let along_memo : (int * (string * int) list, along) Hashtbl.t = Hashtbl.create 4096
+let by_constant ((t, c) as f : form) (decide : unit -> bool) : bool =
+  let key = (!facts_gen, List.sort compare t) in
+  let a = match Hashtbl.find_opt along_memo key with
+    | Some a -> a
+    | None ->
+        let a = { yes = None; no = None } in
+        if Hashtbl.length along_memo > 1_000_000 then Hashtbl.reset along_memo;
+        Hashtbl.replace along_memo key a; a in
+  match a.yes, a.no with
+  | Some (c0, gs, k, lams), _ when c >= c0 && leaf_holds gs f k lams -> incr leaves_checked; true
+  | _, Some c1 when c <= c1 -> false
+  | _ ->
+      farkas_cut := false;
+      last_cert := None;
+      let x = decide () in
+      (if x then (match !last_cert, a.yes with
+          | Some _, Some (c0, _, _, _) when c0 <= c -> ()
+          | Some (gs, k, lams), _ -> a.yes <- Some (c, gs, k, lams)
+          | None, _ -> ())
+       else if not !farkas_cut then (match a.no with
+          | Some c1 when c1 >= c -> ()
+          | _ -> a.no <- Some c));
+      x
 let provable_ge ?(extra = []) (f : form) : bool =
   nonneg f ||
   let fs = extra @ !facts_ge in
@@ -335,7 +373,7 @@ let provable_ge ?(extra = []) (f : form) : bool =
     match Hashtbl.find_opt farkas_memo key with
     | Some x -> x
     | None ->
-        let x = decide () in
+        let x = by_constant f decide in
         if Hashtbl.length farkas_memo > 1_000_000 then Hashtbl.reset farkas_memo;
         Hashtbl.replace farkas_memo key x; x))
   || (!fact_atoms && not !in_lemmas && product_rule fs f)
