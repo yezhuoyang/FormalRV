@@ -145,5 +145,12 @@
   "rule": "in flight: do not edit the C5 checker or the P6 scheduler without asking formalrv-17",
   "paths": "compiler/lib/qec_to_sys/sysc_keep.ml (c5 and its helpers), compiler/lib/qec_to_sys/sysc_schedule.ml, compiler/lib/qec_to_sys/sysc_expand.ml (the representative helpers: helper_block, ladder_alt, fan_alt, frame_helper), compiler/lib/qec_to_sys/sysc_alloc.ml (op and place: copy on write), compiler/lib/expr/gexpr.ml (BoundedIndexMemo), compiler/lib/qec_to_sys/sysc_prove.ml (sum_bodies_equal: the classes of sums), compiler/lib/qec_to_sys/sysc_lin.ml (provable_ge and farkas: the along-the-constant memo), compiler/test/c4_routes.ml, compiler/test/sysc_listing_replay.ml (the SYSC_REPLAY_TRIPS branch), compiler/lib/qec_to_sys/sysc_listing.ml (demand: L2 demand), compiler/lib/qec_to_sys/sysc_check.ml (syscalls, group_bounds: C4), compiler/lib/qec_to_sys/sysc_keep.ml (c6_trips: C6 trips), compiler/lib/qec_to_sys/sysc.ml (the P3 maintenance contract only; not budget/program_room)",
   "since": "2026-10-09"
+ },
+ {
+  "session": "formalrv-3d (soundness audit, owner's brief of 2026-10-10)",
+  "lane": "soundness repairs S1 (paper-point theorems vacuous: dim = recTop) and S2 (Assumption2Gap claims), by agreement with formalrv-e1 (Gidney2025) and formalrv-17 (CainXu2026)",
+  "rule": "in flight: do not edit",
+  "paths": "FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPoint{Tables,Requires,EndToEnd}.lean, FormalRV/Audit/Gidney2025/Semantic/Composition/TopNonvacuous.lean, FormalRV/Audit/CainXu2026/Semantic/Validation/PaperPointRequires.lean, FormalRV/Audit/GidneyEkera2021/Semantic/Validation/**",
+  "since": "2026-10-10"
  }
 ]
