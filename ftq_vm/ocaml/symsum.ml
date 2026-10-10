@@ -149,18 +149,22 @@ and atom_mentions v = function
   | Tab (_, i) -> mentions v i
   | Floor (p, _) -> mentions v p
 
+(* Every atom is an integer, so a monomial's value is an integer product; the terms with integer
+   coefficients are summed as integers and the others as rationals (exact arithmetic: the same
+   rational as summing every term as a rational). Atoms are evaluated in the same order. *)
 let rec eval (env : string -> Z.t) (p : poly) : Q.t =
-  List.fold_left (fun acc (m, c) ->
-      Q.add acc (Q.mul c (List.fold_left (fun acc (a, k) ->
-          let x = eval_atom env a in
-          let r = ref Q.one in for _ = 1 to k do r := Q.mul !r x done; Q.mul acc !r) Q.one m)))
-    Q.zero p
+  let zsum = ref Z.zero and qsum = ref Q.zero in
+  List.iter (fun (m, c) ->
+      let prod = List.fold_left (fun acc (a, k) -> let x = eval_atom env a in Z.mul acc (if k <= 0 then Z.one else Z.pow x k)) Z.one m in
+      if Z.equal (Q.den c) Z.one then zsum := Z.add !zsum (Z.mul (Q.num c) prod)
+      else qsum := Q.add !qsum (Q.mul c (Q.of_bigint prod))) p;
+  Q.add !qsum (Q.of_bigint !zsum)
 and eval_atom env = function
-  | Sym v -> Q.of_bigint (env v)
+  | Sym v -> env v
   | Tab (t, i) -> let x = eval env i in
       if not (Z.equal (Q.den x) Z.one) then unsupported "table index is not an integer";
-      Q.of_bigint (read t (Q.num x))
-  | Floor (p, q) -> let x = eval env p in Q.of_bigint (Z.fdiv (Q.num x) (Z.mul (Q.den x) q))
+      read t (Q.num x)
+  | Floor (p, q) -> let x = eval env p in Z.fdiv (Q.num x) (Z.mul (Q.den x) q)
 
 let eval_z env p =
   let x = eval env p in
