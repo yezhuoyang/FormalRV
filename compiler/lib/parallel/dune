@@ -1,0 +1,12 @@
+; Work_pool_impl: domains under OCaml 5, a sequential map under 4.14 (CI)
+(rule
+ (targets work_pool_impl.ml)
+ (deps work_pool_domains.in)
+ (enabled_if (>= %{ocaml_version} 5.0))
+ (action (copy %{deps} %{targets})))
+
+(rule
+ (targets work_pool_impl.ml)
+ (deps work_pool_serial.in)
+ (enabled_if (< %{ocaml_version} 5.0))
+ (action (copy %{deps} %{targets})))

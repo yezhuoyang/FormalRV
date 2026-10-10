@@ -78,27 +78,55 @@ let c2_trace = Sys.getenv_opt "SYSC_C2_TRACE" = Some "1"
    check ancilla of every round (an LP24 merge: 6,689 fresh qubits, a tableau of 10,025 for 1,668 data).  Only
    for a fragment whose state is compared on the data and references alone (`against`: check_merge and the family
    instances). *)
-let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
+(* A simulation in two phases.  [prepare] evaluates every name the fragment uses (qubit keys, record keys, guard
+   bands, the bits a parity reads, source cells): index normalization (Sysc_lin, Gexpr) shares memo tables, so it
+   runs on the caller's domain.  [run] is the tableau work on those strings alone, so the runs of independent
+   fragments may go in parallel (Work_pool).  A name that does not evaluate keeps its error, raised when its
+   operation runs, as a single pass raised it. *)
+type step =
+  | SG1 of string * string                          (* a gate on a qubit key *)
+  | SG2 of string * string * string
+  | SMeas of Sys_ast.basis * string * string        (* basis, qubit key, record key *)
+  | SPar of string list * string                    (* the read bits (their XOR), the destination *)
+  | SNop
+  | SFail of exn                                    (* a name that does not evaluate, or an operation C2 refuses *)
+
+type plan = {
+  p_data : string list; p_fresh : string list; p_plus : string list;
+  p_steps : step array;
+  p_guards : (string, exn) result list array;      (* each operation's guard bits, in order *)
+  p_retires : (string * Sys_ast.basis) list array;
+  p_nfresh : int; p_recycle : bool;
+  p_source : (string, (bool, exn) result) Hashtbl.t;   (* the source cells the fragment reads *)
+}
+
+let prepare ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
     ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option) ?(recycle = false)
-    (ops : (op * (string * int) list) list) : sim =
-  (* the keys in first-use order; a table for membership (a list scan per operand was
-     quadratic in the fragment's size) *)
+    (ops : (op * (string * int) list) list) : plan =
   (* each operand's key, computed once (a data key normalizes a symbolic address: computed per pass and per
      operand, it was most of an LP24 merge's check) *)
   let ops_a = Array.of_list ops in
   let op_keys = Array.map (fun (o, env) -> List.map (fun q -> (q, key env q)) (op_qubits o)) ops_a in
+  (* `is_data` once per key (it is read per operand below) *)
+  let is_data =
+    let seen = Hashtbl.create 1024 in
+    fun k -> match Hashtbl.find_opt seen k with
+      | Some b -> b
+      | None -> let b = is_data k in Hashtbl.replace seen k b; b in
+  (* the keys in first-use order; a table for membership (a list scan per operand was
+     quadratic in the fragment's size) *)
+  let plus = List.map (fun q -> key [] q) plus in
   let keys = ref [] and seen = Hashtbl.create 1024 in
   let note k = if not (Hashtbl.mem seen k) then (Hashtbl.replace seen k (); keys := k :: !keys) in
-  List.iter (fun q -> note (key [] q)) plus;
+  List.iter note plus;
   Array.iter (List.iter (fun (_, k) -> note k)) op_keys;
-  let keys = ref (List.rev !keys) in
-  let data = List.filter is_data !keys and fresh = List.filter (fun k -> not (is_data k)) !keys in
-  let nd = List.length data in
+  let keys = List.rev !keys in
+  let data = List.filter is_data keys and fresh = List.filter (fun k -> not (is_data k)) keys in
   (* recycling: each fresh key's last operation (-1: the `plus` preparation), and the keys an operation retires
      (its last use, a measurement of that qubit) *)
   let last = Hashtbl.create 1024 in
   if recycle then begin
-    List.iter (fun q -> Hashtbl.replace last (key [] q) (-1)) plus;
+    List.iter (fun k -> Hashtbl.replace last k (-1)) plus;
     Array.iteri (fun i ks -> List.iter (fun (_, k) -> if not (is_data k) then Hashtbl.replace last k i) ks) op_keys
   end;
   let retires = Array.make (Array.length ops_a) [] in
@@ -112,67 +140,43 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
     else begin
       let live = Hashtbl.create 1024 and peak = ref 0 and cur = ref 0 in
       let use k = if not (is_data k) && not (Hashtbl.mem live k) then (Hashtbl.replace live k (); incr cur; peak := max !peak !cur) in
-      List.iter (fun q -> use (key [] q)) plus;
+      List.iter use plus;
       Array.iteri (fun i ks ->
           List.iter (fun (_, k) -> use k) ks;
           List.iter (fun (k, _) -> Hashtbl.remove live k; decr cur) retires.(i)) op_keys;
       !peak
     end in
-  let t = T.create (nfresh + 2 * nd) in
-  let index = Hashtbl.create 32 in
-  List.iteri (fun i k -> Hashtbl.replace index k i) data;
-  let free = ref [] and next = ref (2 * nd) in
-  if not recycle then List.iteri (fun i k -> Hashtbl.replace index k (2 * nd + i)) fresh;
-  for i = 0 to nd - 1 do T.h t i; T.cnot t i (nd + i) done;   (* data i ~ reference nd + i *)
-  let ixk k =
-    match Hashtbl.find_opt index k with
-    | Some i -> i
-    | None ->
-        (* recycling: a fresh qubit's first use takes a free index (|0>) or the next one *)
-        let i = match !free with i :: r -> free := r; i | [] -> let i = !next in incr next; i in
-        Hashtbl.replace index k i; i in
-  List.iter (fun q -> T.h t (ixk (key [] q))) plus;
-  let outs = Hashtbl.create 16 in
-  let read_bit (k : string) : T.aff option = match Hashtbl.find_opt outs k with
-    | Some a -> Some a
-    | None ->
-        (match source with
-         | Some f when String.length k > 4 && String.sub k 0 4 = "src:" -> Some (T.aconst (f k))
-         | _ -> None) in
-  let runs env = List.for_all (fun (x, gid) ->
-      x <> guard_name ||
-      (match guards with
-       | None -> mismatch "a guarded operation in a fragment without guards"
-       | Some g ->
-           List.for_all (fun b ->
-             let k = match b with
-               | BQ (_, _, l) | BA (_, _, l) | BI (_, _, l) when lit_of env l <> 1 ->
-                   mismatch "a guard on a band of several bits is not simulated"
-               | b -> bkey env b in
-             match read_bit k with
-             | Some { T.c; vs = [] } -> c
-             | Some _ -> mismatch "a guard reads %s, a measured record: the simulation does not branch" k
-             | None -> mismatch "a guard reads %s, which the fragment never wrote" k) (g gid))) env in
-  (* consecutive gates are applied in one pass over the rows (Sysc_stab.apply_gates); any other operation, and
-     the end, applies the gates before it *)
-  let pending = ref [] in
-  let flush () = if !pending <> [] then (T.apply_gates t (Array.of_list (List.rev !pending)); pending := []) in
-  Array.iteri (fun pos (o, env) ->
-    let ix q = ixk (List.assq q op_keys.(pos)) in
-    let ran = runs env in
-    (match o with G1 _ | G2 _ -> () | _ -> flush ());
-    (if ran then match o with
-    | G1 (g, q) -> pending := List.rev_append (T.rgates1 g (ix q)) !pending
-    | G2 (g, a, b) -> pending := List.rev_append (T.rgates2 g (ix a) (ix b)) !pending
-    | Meas (b, q, r) ->
-        let p = match b with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ in
-        Hashtbl.replace outs (bkey env r) (T.measure t [ (ix q, p) ])
+  (* a source record cell (`src:` key) that no operation wrote reads `source key` *)
+  let src = Hashtbl.create 8 in
+  let read k = (match source with
+    | Some f when String.length k > 4 && String.sub k 0 4 = "src:" && not (Hashtbl.mem src k) ->
+        Hashtbl.replace src k (try Ok (f k) with e -> Error e)
+    | _ -> ()); k in
+  let guard_bits env = List.concat_map (fun (x, gid) ->
+      if x <> guard_name then []
+      else match guards with
+        | None -> [ Error (Mismatch "a guarded operation in a fragment without guards") ]
+        | Some g ->
+            match g gid with
+            | exception e -> [ Error e ]
+            | bands -> List.map (fun b ->
+                try Ok (read (match b with
+                  | BQ (_, _, l) | BA (_, _, l) | BI (_, _, l) when lit_of env l <> 1 ->
+                      mismatch "a guard on a band of several bits is not simulated"
+                  | b -> bkey env b))
+                with e -> Error e) bands) env in
+  let step i (o, env) =
+    let k q = List.assq q op_keys.(i) in
+    try match o with
+    | G1 (g, q) -> SG1 (g, k q)
+    | G2 (g, a, b) -> SG2 (g, k a, k b)
+    | Meas (b, q, r) -> SMeas (b, k q, bkey env r)
     | Parity (_, _, _, bs, _, _) when List.length bs > 1 ->
         (* the AND of several bands' parities is not affine in the outcomes *)
         mismatch "a record parity over %d bands (a conjunction) is not simulated" (List.length bs)
     | Parity (v, n, mask, bs, dst, _) ->
         (* the destination bit is the XOR of every read bit whose mask is 1 *)
-        let acc = ref (T.aconst false) in
+        let reads = ref [] in
         for w = 0 to lit_of env n - 1 do
           let env' = (v, w) :: env in
           if lit_of env' mask <> 0 then
@@ -181,38 +185,97 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
                 | BQ (_, lo, l) | BA (_, lo, l) | BI (_, lo, l) -> (lo, lit_of env' l)
                 | BS (_, i) -> (i, 1) in
               for k = 0 to len - 1 do
-                let key = bkey env' (match b with
+                reads := read (bkey env' (match b with
                   | BQ (c, _, _) -> BQ (c, Add (base, Lit k), Lit 1)
                   | BA (c, _, _) -> BA (c, Add (base, Lit k), Lit 1)
                   | BI (g, _, _) -> BI (g, Add (base, Lit k), Lit 1)
-                  | BS (r, _) -> BS (r, base)) in
-                match read_bit key with
-                | Some a -> acc := T.axor !acc a
-                | None -> mismatch "a record parity reads %s, which the fragment never wrote" key
+                  | BS (r, _) -> BS (r, base))) :: !reads
               done) bs
         done;
-        Hashtbl.replace outs (bkey env dst) !acc
-    | Frame _ | Decode _ -> ()
-    | o -> mismatch "unexpected operation in a template fragment: %s" (op_pretty o));
+        SPar (List.rev !reads, bkey env dst)
+    | Frame _ | Decode _ -> SNop
+    | o -> mismatch "unexpected operation in a template fragment: %s" (op_pretty o)
+    with e -> SFail e in
+  { p_data = data; p_fresh = fresh; p_plus = plus; p_steps = Array.mapi step ops_a
+  ; p_guards = Array.map (fun (_, env) -> guard_bits env) ops_a; p_retires = retires; p_nfresh = nfresh
+  ; p_recycle = recycle; p_source = src }
+
+let run (p : plan) : sim =
+  let nd = List.length p.p_data in
+  let t = T.create (p.p_nfresh + 2 * nd) in
+  let index = Hashtbl.create 32 in
+  List.iteri (fun i k -> Hashtbl.replace index k i) p.p_data;
+  let free = ref [] and next = ref (2 * nd) in
+  if not p.p_recycle then List.iteri (fun i k -> Hashtbl.replace index k (2 * nd + i)) p.p_fresh;
+  (* data i ~ reference nd + i: the Choi state, in one pass over the rows *)
+  T.apply_gates t (Array.of_list (List.concat (List.init nd (fun i -> T.rgates1 "H" i @ T.rgates2 "CNOT" i (nd + i)))));
+  let ixk k =
+    match Hashtbl.find_opt index k with
+    | Some i -> i
+    | None ->
+        (* recycling: a fresh qubit's first use takes a free index (|0>) or the next one *)
+        let i = match !free with i :: r -> free := r; i | [] -> let i = !next in incr next; i in
+        Hashtbl.replace index k i; i in
+  List.iter (fun k -> T.h t (ixk k)) p.p_plus;
+  let outs = Hashtbl.create 16 in
+  let read_bit (k : string) : T.aff option = match Hashtbl.find_opt outs k with
+    | Some a -> Some a
+    | None ->
+        (match Hashtbl.find_opt p.p_source k with
+         | Some (Ok b) -> Some (T.aconst b)
+         | Some (Error e) -> raise e
+         | None -> None) in
+  let runs i = List.for_all (function
+      | Error e -> raise e
+      | Ok k ->
+          match read_bit k with
+          | Some { T.c; vs = [] } -> c
+          | Some _ -> mismatch "a guard reads %s, a measured record: the simulation does not branch" k
+          | None -> mismatch "a guard reads %s, which the fragment never wrote" k) p.p_guards.(i) in
+  (* consecutive gates are applied in one pass over the rows (Sysc_stab.apply_gates); any other operation, and
+     the end, applies the gates before it *)
+  let pending = ref [] in
+  let flush () = if !pending <> [] then (T.apply_gates t (Array.of_list (List.rev !pending)); pending := []) in
+  Array.iteri (fun pos s ->
+    let ran = runs pos in
+    (match s with SG1 _ | SG2 _ -> () | _ -> flush ());
+    (if ran then match s with
+    | SG1 (g, q) -> pending := List.rev_append (T.rgates1 g (ixk q)) !pending
+    | SG2 (g, a, b) -> pending := List.rev_append (T.rgates2 g (ixk a) (ixk b)) !pending
+    | SMeas (b, q, r) ->
+        let pl = match b with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ in
+        Hashtbl.replace outs r (T.measure t [ (ixk q, pl) ])
+    | SPar (reads, dst) ->
+        let acc = List.fold_left (fun acc k -> match read_bit k with
+            | Some a -> T.axor acc a
+            | None -> mismatch "a record parity reads %s, which the fragment never wrote" k) (T.aconst false) reads in
+        Hashtbl.replace outs dst acc
+    | SNop -> ()
+    | SFail e -> raise e);
     (* recycling: the qubits this operation measured for the last time, back to |0>: an X-basis outcome turned
        into a Z one by H, then X^m (m its outcome) flips the sign of every row with Z there.  A measurement its
        guard skipped measured nothing: that qubit is not recycled. *)
-    if ran && retires.(pos) <> [] then flush ();
+    if ran && p.p_retires.(pos) <> [] then flush ();
     if ran then List.iter (fun (k, b) ->
         let i = Hashtbl.find index k in
-        let m = match o with Meas (_, _, r) -> (match Hashtbl.find_opt outs (bkey env r) with
+        let m = match s with SMeas (_, _, r) -> (match Hashtbl.find_opt outs r with
             | Some m -> m | None -> mismatch "a recycled qubit's outcome was not recorded") | _ -> assert false in
         if b = Sys_ast.BX then T.h t i;
         Array.iter (fun (r : T.row) -> if T.get r.T.z i then r.T.s <- T.axor r.T.s m) t.T.rows;
         Hashtbl.remove index k;
-        free := i :: !free) retires.(pos)) ops_a;
+        free := i :: !free) p.p_retires.(pos)) p.p_steps;
   flush ();
   if c2_trace then begin
     let lens = Array.map (fun (r : T.row) -> List.length r.T.s.T.vs) t.T.rows in
     Printf.eprintf "[c2 sim] %d data, %d fresh qubits (tableau n = %d), %d ops, %d variables; sign lengths max %d, total %d\n%!"
-      nd (List.length fresh) t.T.n (Array.length ops_a) t.T.next_var (Array.fold_left max 0 lens) (Array.fold_left ( + ) 0 lens)
+      nd (List.length p.p_fresh) t.T.n (Array.length p.p_steps) t.T.next_var (Array.fold_left max 0 lens) (Array.fold_left ( + ) 0 lens)
   end;
-  { t; data; outs }
+  { t; data = p.p_data; outs }
+
+let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
+    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option) ?(recycle = false)
+    (ops : (op * (string * int) list) list) : sim =
+  run (prepare ~key ~is_data ~plus ?source ?guards ~recycle ops)
 
 (* Compare with "measure the signed observable `obs` on the same data". *)
 let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (negative : bool) (outcome : T.aff) =
@@ -419,22 +482,17 @@ let record_undefined (c : Sysc_expand.merge_cert) (parts : int list list list) =
                                      this (commuting=required) to its source preconditions" c.mc_unit cond
                      :: !obligations) parts
 
-let rec check_merge (code : Code.block) (c : Sysc_expand.merge_cert) : int =
-  let key = merge_shape c in
-  let n, parts = match Hashtbl.find_opt shape_memo key with
-    | Some r -> r
-    | None ->
-        let t0 = Unix.gettimeofday () in
-        let r = check_merge_uncached code c in
-        if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
-          Printf.eprintf "[c2] %s: shape %s: %.1f s\n%!" c.Sysc_expand.mc_unit
-            (if String.length key > 80 then String.sub key 0 80 else key) (Unix.gettimeofday () -. t0);
-        Hashtbl.replace shape_memo key r; r in
-  record_undefined c parts; n
+(* A merge's check under one identification of its blocks, prepared (every name evaluated, on the caller's
+   domain, under the unit's facts) to run on any domain: the simulation's plan, the records of the last check
+   pair, and the declared observable and sign (or what evaluating them raised, raised where the check reads them). *)
+type merge_job = {
+  mj_unit : string; mj_what : string; mj_plan : plan; mj_lasts : (string, exn) result array;
+  mj_obs : ((string * Code.pauli) list * bool, exn) result }
 
-and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int * int list list list =
+(* The identifications a merge is checked under (as block positions, for `record_undefined`), each prepared;
+   a preparation that fails is the last one *)
+let prepare_merge (code : Code.block) (c : Sysc_expand.merge_cert) : (int list list * (merge_job, exn) result) list =
   let codes = factor_codes code c in
-  let undefined = ref [] in
   let positions = List.map fst (data_blocks c) in
   let pos k = let rec go i = function [] -> -1 | x :: r -> if x = k then i else go (i + 1) r in go 0 positions in
   (* Data blocks are the patch expressions of data factors (with their family, multi-code); ports
@@ -451,8 +509,9 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
         Hashtbl.replace where ("d:" ^ Sysc_lin.canon_key (Add (base, Lit i)))
           (block_key c f, i)
       done) c.mc_factors codes;
-  let port_keys = List.concat_map (List.filter_map (fun (q, _) -> match q with
-    | QG _ -> Some (raw_key [] q) | _ -> None)) c.mc_sites in
+  let port_keys = Hashtbl.create 64 in
+  List.iter (List.iter (fun (q, _) -> match q with
+    | QG _ -> Hashtbl.replace port_keys (raw_key [] q) () | _ -> ())) c.mc_sites;
   (* Only identifications that can hold: two blocks whose exact linear forms have the same
      variable part and different constants are never equal. *)
   let patch_of = data_blocks c in
@@ -464,24 +523,19 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
   let partitions =
     if c.Sysc_expand.mc_parametric then [ List.map (fun b -> [ b ]) blocks ]
     else List.filter possible (partitions blocks) in
-  List.iter (fun part -> try
+  let prepare_part part =
     let rep b = List.hd (List.find (fun cls -> List.mem b cls) part) in
     let key env q =
       let k = raw_key env q in
       match Hashtbl.find_opt where k with
       | Some (b, i) -> Printf.sprintf "B[%s]#%d" (rep b) i
       | None -> k in
-    let is_data k = (String.length k > 2 && String.sub k 0 2 = "B[") || List.mem k port_keys in
+    let is_data k = (String.length k > 2 && String.sub k 0 2 = "B[") || Hashtbl.mem port_keys k in
     let split = (Meas (Sys_ast.BZ, c.mc_helper, BI ("split", Lit 0, Lit 1)), []) in
-    let t0 = Unix.gettimeofday () in
-    let sim = simulate ~key ~is_data ~plus:[ c.mc_helper ] ~recycle:true (unroll [] c.mc_loop @ [ split ]) in
-    if c2_trace then Printf.eprintf "[c2 sim] %s: simulated in %.1f s\n%!" c.mc_unit (Unix.gettimeofday () -. t0);
+    let plan = prepare ~key ~is_data ~plus:[ c.mc_helper ] ~recycle:true (unroll [] c.mc_loop @ [ split ]) in
     let s, lo = c.mc_parity in
     let r = c.mc_rounds in
-    let last j = match Hashtbl.find_opt sim.outs
-        ("c:" ^ ck [ (s, r - 1) ] (Add (lo, Lit (2 * (r - 1) + j)))) with
-      | Some o -> o | None -> mismatch "%s: the merge's last check pair is not written" c.mc_unit in
-    let outcome = T.axor (last 0) (last 1) in
+    let last j = try Ok ("c:" ^ ck [ (s, r - 1) ] (Add (lo, Lit (2 * (r - 1) + j)))) with e -> Error e in
     (* The declared product: the signed rows, multiplied site by site with the
        phase kept (X Z = -iY, Z X = iY, ...).  It is an observable only when the
        total phase is real. *)
@@ -490,34 +544,52 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
       | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
       | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
       | _ -> None, 0 in
-    let obs, phase = List.fold_left2 (fun (acc, ph) ((_, f, j), (fc, _)) sites ->
-      let row = Sysc_expand.factor_row fc f.Qec_ast.lkind j in
-      List.fold_left (fun (acc, ph) (q, p) ->
-        let k = key [] q in
-        match List.assoc_opt k acc with
-        | None -> (acc @ [ (k, p) ], ph)
-        | Some p' ->
-            let r, dph = mul p' p in
-            let acc = List.remove_assoc k acc in
-            ((match r with Some r -> acc @ [ (k, r) ] | None -> acc), ph + dph))
-        (acc, ph + (if row.Code.negative then 2 else 0)) sites) ([], 0)
-        (List.combine c.mc_factors codes) c.mc_sites in
-    let negative = match phase mod 4 with
-      | 0 -> false | 2 -> true
-      | _ -> raise (Undefined (String.concat "," (List.map fst obs))) in
+    let obs () =
+      let obs, phase = List.fold_left2 (fun (acc, ph) ((_, f, j), (fc, _)) sites ->
+        let row = Sysc_expand.factor_row fc f.Qec_ast.lkind j in
+        List.fold_left (fun (acc, ph) (q, p) ->
+          let k = key [] q in
+          match List.assoc_opt k acc with
+          | None -> (acc @ [ (k, p) ], ph)
+          | Some p' ->
+              let r, dph = mul p' p in
+              let acc = List.remove_assoc k acc in
+              ((match r with Some r -> acc @ [ (k, r) ] | None -> acc), ph + dph))
+          (acc, ph + (if row.Code.negative then 2 else 0)) sites) ([], 0)
+          (List.combine c.mc_factors codes) c.mc_sites in
+      let negative = match phase mod 4 with
+        | 0 -> false | 2 -> true
+        | _ -> raise (Undefined (String.concat "," (List.map fst obs))) in
+      (obs, negative) in
     let what = Printf.sprintf "%s merge (blocks %s)" c.mc_unit
         (String.concat " | " (List.map (String.concat " = ") part)) in
-    if obs = [] then begin
-      if outcome <> T.aconst negative then
-        mismatch "%s: the product is the identity but the reported outcome is %s" what (T.aff_pretty outcome)
-    end else begin
-      let t1 = Unix.gettimeofday () in
-      against ~what sim obs negative outcome;
-      if c2_trace then Printf.eprintf "[c2 sim] %s: compared in %.1f s\n%!" c.mc_unit (Unix.gettimeofday () -. t1)
-    end
-    with Undefined _ ->
-      undefined := List.map (List.map pos) part :: !undefined) partitions;
-  (List.length partitions, List.rev !undefined)
+    { mj_unit = c.mc_unit; mj_what = what; mj_plan = plan; mj_lasts = [| last 0; last 1 |]
+    ; mj_obs = (try Ok (obs ()) with e -> Error e) } in
+  let rec go = function
+    | [] -> []
+    | part :: rest ->
+        let at = List.map (List.map pos) part in
+        match prepare_part part with
+        | job -> (at, Ok job) :: go rest
+        | exception e -> [ (at, Error e) ] in
+  go partitions
+
+(* the simulation and comparison of a prepared partition: its times *)
+let run_merge (j : merge_job) : float * float =
+  let t0 = Unix.gettimeofday () in
+  let sim = run j.mj_plan in
+  let t1 = Unix.gettimeofday () in
+  let last i = match j.mj_lasts.(i) with
+    | Error e -> raise e
+    | Ok k -> (match Hashtbl.find_opt sim.outs k with
+        | Some o -> o | None -> mismatch "%s: the merge's last check pair is not written" j.mj_unit) in
+  let outcome = T.axor (last 0) (last 1) in
+  let obs, negative = match j.mj_obs with Ok r -> r | Error e -> raise e in
+  if obs = [] then begin
+    if outcome <> T.aconst negative then
+      mismatch "%s: the product is the identity but the reported outcome is %s" j.mj_what (T.aff_pretty outcome)
+  end else against ~what:j.mj_what sim obs negative outcome;
+  (t1 -. t0, Unix.gettimeofday () -. t1)
 
 (* ---- family merges and cat checks, as emitted ----
 
@@ -650,8 +722,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         obligations := Printf.sprintf "%s: no instance of the family merge was found to simulate (%d shape \
                                        variables)" c.mc_unit (List.length shape) :: !obligations;
       if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
-        Printf.eprintf "[sysc]     family %s: %d candidates, %d shape variables, %d instances chosen in %.1f s
-%!"
+        Printf.eprintf "[sysc]     family %s: %d candidates, %d shape variables, %d instances chosen in %.1f s\n%!"
           c.mc_unit (List.length candidates) (List.length shape) (Hashtbl.length chosen) (Unix.gettimeofday () -. t_sel);
       let t_sim = Unix.gettimeofday () in
       let t_inst = ref 0.0 and t_run = ref 0.0 and n_ops = ref 0 in
@@ -660,7 +731,12 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
          product past the machine integer: `Gexpr.Refused`) is not simulated; counted, and an
          obligation when no instance of the family remains *)
       let unevaluated = ref 0 in
+      (* every instance is prepared here, in order (its names evaluated: Sysc_lin and Gexpr share memo tables); the
+         simulations and comparisons then run in parallel (Work_pool) and are counted in that order.  The first
+         instance that fails ends the preparation, as it ended the check. *)
+      let t_prep = ref 0.0 and items = ref [] and stopped = ref false in
       Hashtbl.iter (fun (size, masks, partition) (assign, mode) ->
+        if not !stopped then begin
         words := mode;
         try
         let shared = List.exists2 (fun i cls -> i <> cls) (List.init size Fun.id) partition in
@@ -791,9 +867,10 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         let ops = inst base c.mc_emitted @ [ (Meas (Sys_ast.BZ, helper, BI ("split", Lit 0, Lit 1)), []) ] in
         t_inst := !t_inst +. (Unix.gettimeofday () -. t0); n_ops := !n_ops + List.length ops;
         let key env q = raw_key env q in
-        let port_keys = List.concat_map (List.filter_map (fun (q, _) -> match q with
-          | QG _ -> Some (raw_key [] (q_close q)) | _ -> None)) fixed_sites in
-        let is_data k = (String.length k > 2 && String.sub k 0 2 = "d:") || List.mem k port_keys in
+        let port_keys = Hashtbl.create 64 in
+        List.iter (List.iter (fun (q, _) -> match q with
+          | QG _ -> Hashtbl.replace port_keys (raw_key [] (q_close q)) () | _ -> ())) fixed_sites;
+        let is_data k = (String.length k > 2 && String.sub k 0 2 = "d:") || Hashtbl.mem port_keys k in
         (* the declared product at this instance: the fixed factors, then the present members *)
         let lo = idx_eval env fn.Qec_ast.flo in
         (* a source cell reads a value of this instance: any value (the circuit must be right
@@ -839,29 +916,48 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           let what = Printf.sprintf "%s family merge as emitted (%d members, mask %s)" c.mc_unit size
               (String.concat "" (List.map string_of_int masks)) in
           let t1 = Unix.gettimeofday () in
-          let sim = simulate ~key ~is_data ~plus:[ helper ] ~source ~guards:(Hashtbl.find guard_tbl) ~recycle:true ops in
-          t_run := !t_run +. (Unix.gettimeofday () -. t1);
+          let plan = prepare ~key ~is_data ~plus:[ helper ] ~source ~guards:(Hashtbl.find guard_tbl) ~recycle:true ops in
+          t_prep := !t_prep +. (Unix.gettimeofday () -. t1);
           let s, plo = c.mc_parity in
           let r = c.mc_rounds in
-          let last j = match Hashtbl.find_opt sim.outs
-              ("c:" ^ Sysc_lin.canon_key (close ((s, Lit (r - 1)) :: base) (Add (plo, Lit (2 * (r - 1) + j))))) with
-            | Some o -> o | None -> mismatch "%s: the last check pair is not written" what in
-          let outcome = T.axor (last 0) (last 1) in
+          (* the last check pair's records: a key that does not evaluate fails where its read did *)
+          let last_key j = try Ok ("c:" ^ Sysc_lin.canon_key (close ((s, Lit (r - 1)) :: base) (Add (plo, Lit (2 * (r - 1) + j)))))
+            with e -> Error e in
           let negative = phase mod 4 = 2 in
-          let t2 = Unix.gettimeofday () in
-          (if obs = [] then begin
-             if outcome <> T.aconst negative then mismatch "%s: the product is the identity but the outcome is not constant" what
-           end else against ~what sim obs negative outcome);
-          if c2_trace then Printf.eprintf "[c2 fam] %s: observable %d sites, built in %.1f s; simulated in %.1f s; compared in %.1f s\n%!"
-              c.mc_unit (List.length obs) (t1 -. t_obs) (t2 -. t1) (Unix.gettimeofday () -. t2);
-          incr checked;
-          if shared then incr shared_instances
+          items := `Run (what, plan, [| last_key 0; last_key 1 |], obs, negative, shared, t1 -. t_obs) :: !items
         end
-        with Gexpr.Refused _ -> incr unevaluated) chosen;
+        with
+        | Gexpr.Refused _ -> items := `Refused :: !items
+        | e -> stopped := true; items := `Fail e :: !items
+        end) chosen;
+      let items = List.rev !items in
+      let results = Work_pool.map_results (function
+        | `Run (what, plan, lasts, obs, negative, _, _) ->
+            let t1 = Unix.gettimeofday () in
+            let sim = run plan in
+            let t2 = Unix.gettimeofday () in
+            let last j = match lasts.(j) with
+              | Error e -> raise e
+              | Ok k -> (match Hashtbl.find_opt sim.outs k with
+                  | Some o -> o | None -> mismatch "%s: the last check pair is not written" what) in
+            let outcome = T.axor (last 0) (last 1) in
+            (if obs = [] then begin
+               if outcome <> T.aconst negative then mismatch "%s: the product is the identity but the outcome is not constant" what
+             end else against ~what sim obs negative outcome);
+            (t2 -. t1, Unix.gettimeofday () -. t2)
+        | `Refused | `Fail _ -> (0.0, 0.0)) items in
+      List.iter2 (fun item res -> match item, res with
+        | `Refused, _ | `Run _, Error (Gexpr.Refused _) -> incr unevaluated
+        | `Fail e, _ | `Run _, Error e -> raise e
+        | `Run (_, _, _, obs, _, shared, built), Ok (simulated, compared) ->
+            t_run := !t_run +. simulated +. compared;
+            if c2_trace then Printf.eprintf "[c2 fam] %s: observable %d sites, built in %.1f s; simulated in %.1f s; compared in %.1f s\n%!"
+                c.mc_unit (List.length obs) built simulated compared;
+            incr checked;
+            if shared then incr shared_instances) items results;
       if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
-        Printf.eprintf "[sysc]     family %s: %d instances simulated in %.1f s (instantiation %.1f s, %d operations; simulation %.1f s)
-%!"
-          c.mc_unit !checked (Unix.gettimeofday () -. t_sim) !t_inst !n_ops !t_run;
+        Printf.eprintf "[sysc]     family %s: %d instances simulated in %.1f s (instantiation %.1f s, %d operations; preparation %.1f s; simulation and comparison %.1f s on %d domains)\n%!"
+          c.mc_unit !checked (Unix.gettimeofday () -. t_sim) !t_inst !n_ops !t_prep !t_run Work_pool.jobs;
       if !checked = 0 && !unevaluated > 0 then
         obligations := Printf.sprintf "%s: none of the %d chosen instances of the family merge could be evaluated (an index past the machine integer at the sampled values)" c.mc_unit !unevaluated
                        :: !obligations;
@@ -1131,21 +1227,79 @@ let under_unit_facts (unit_name : string) (k : unit -> 'a) : 'a =
   | None -> k ()
   | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k
 
+(* Every merge, its shape checked once (`shape_memo`): the identifications of each new shape are prepared in
+   order, under the unit's facts; their simulations and comparisons run in parallel (Work_pool); the results are
+   read in order.  The first merge whose preparation fails ends the preparation, and the check fails at the first
+   failure in that order, as the sequential check did. *)
+let check_merges (code : Code.block) (certs : Sysc_expand.merge_cert list) : int =
+  let pending = Hashtbl.create 16 and items = ref [] and stopped = ref false in
+  List.iter (fun (c : Sysc_expand.merge_cert) ->
+    if not !stopped then
+      match under_unit_facts c.mc_unit (fun () ->
+          let key = merge_shape c in
+          if Hashtbl.mem shape_memo key || Hashtbl.mem pending key then `Seen (c, key)
+          else begin
+            let t0 = Unix.gettimeofday () in
+            let parts = prepare_merge code c in
+            Hashtbl.replace pending key ();
+            `New (c, key, parts, Unix.gettimeofday () -. t0)
+          end) with
+      | item ->
+          (match item with
+           | `New (_, _, parts, _) when List.exists (fun (_, j) -> Result.is_error j) parts -> stopped := true
+           | _ -> ());
+          items := item :: !items
+      | exception e -> stopped := true; items := `Fail e :: !items) certs;
+  let items = List.rev !items in
+  let jobs = List.concat_map (function `New (_, _, parts, _) -> List.map snd parts | _ -> []) items in
+  let results = ref (Work_pool.map_results (function Ok j -> run_merge j | Error e -> raise e) jobs) in
+  let next () = match !results with r :: rest -> results := rest; r | [] -> assert false in
+  List.fold_left (fun cases item ->
+    match item with
+    | `Fail e -> raise e
+    | `Seen (c, key) ->
+        let n, parts = Hashtbl.find shape_memo key in
+        record_undefined c parts; cases + n
+    | `New (c, key, parts, prepared) ->
+        let ran = ref 0.0 in
+        let undefined = List.fold_left (fun acc (at, _) ->
+            match next () with
+            | Ok (s, k) -> ran := !ran +. s +. k; acc
+            | Error (Undefined _) -> at :: acc
+            | Error e -> raise e) [] parts in
+        let r = (List.length parts, List.rev undefined) in
+        if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
+          Printf.eprintf "[c2] %s: shape %s: prepared in %.1f s, simulated and compared in %.1f s\n%!" c.Sysc_expand.mc_unit
+            (if String.length key > 80 then String.sub key 0 80 else key) prepared !ran;
+        Hashtbl.replace shape_memo key r;
+        record_undefined c (snd r); cases + fst r) 0 items
+
 (* A surgery window's rows, as emitted (Sysc_expand.extract_window): each row's circuit, simulated
    alone with every qubit but its check qubit carrying data, measures exactly its signed row (the
    data of the bound blocks and the window band; mixed letters take `check_circuit`'s general
-   path).  Returns the rows checked. *)
+   path).  Returns the rows checked.  The rows are prepared in order (their names evaluated), then
+   simulated and compared in parallel (Work_pool); the first row that fails, in order, fails the check. *)
 let check_window (c : Sysc_expand.window_cert) : int =
-  List.iteri (fun j (chunk, anc, sites, negative) ->
-      let what = Printf.sprintf "%s: window `%s` row %d" c.Sysc_expand.wc_unit c.Sysc_expand.wc_name j in
-      (* every qubit but the check qubit carries data: a gate on a qubit outside the row shows *)
-      let anc = raw_key [] anc in
-      let sim = simulate ~key:raw_key ~is_data:(fun k -> k <> anc) (unroll [] chunk) in
-      let out = match List.of_seq (Hashtbl.to_seq_values sim.outs) with
-        | [ o ] -> o | _ -> mismatch "%s: the row writes %d outcomes, one expected" what (Hashtbl.length sim.outs) in
-      if List.length sim.data <> List.length sites then
-        mismatch "%s: the circuit touches %d of the row's %d qubits" what (List.length sim.data) (List.length sites);
-      against ~what sim (List.map (fun (q, p) -> (raw_key [] q, p)) sites) negative out) c.Sysc_expand.wc_rows;
+  let rec prep j = function
+    | [] -> []
+    | (chunk, anc, sites, negative) :: rest ->
+        let what = Printf.sprintf "%s: window `%s` row %d" c.Sysc_expand.wc_unit c.Sysc_expand.wc_name j in
+        (* every qubit but the check qubit carries data: a gate on a qubit outside the row shows *)
+        match (let anc = raw_key [] anc in prepare ~key:raw_key ~is_data:(fun k -> k <> anc) (unroll [] chunk)) with
+        | plan ->
+            let obs = try Ok (List.map (fun (q, p) -> (raw_key [] q, p)) sites) with e -> Error e in
+            Ok (what, plan, List.length sites, obs, negative) :: prep (j + 1) rest
+        | exception e -> [ Error e ] in
+  let rows = prep 0 c.Sysc_expand.wc_rows in
+  List.iter (function Ok () -> () | Error e -> raise e) (Work_pool.map_results (function
+    | Error e -> raise e
+    | Ok (what, plan, nsites, obs, negative) ->
+        let sim = run plan in
+        let out = match List.of_seq (Hashtbl.to_seq_values sim.outs) with
+          | [ o ] -> o | _ -> mismatch "%s: the row writes %d outcomes, one expected" what (Hashtbl.length sim.outs) in
+        if List.length sim.data <> nsites then
+          mismatch "%s: the circuit touches %d of the row's %d qubits" what (List.length sim.data) nsites;
+        against ~what sim (match obs with Ok o -> o | Error e -> raise e) negative out) rows);
   List.length c.Sysc_expand.wc_rows
 
 let window_rows = ref 0
@@ -1157,8 +1311,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   obligations := [];
   shared_instances := 0;
   Hashtbl.reset shape_memo;
-  let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () ->
-    List.fold_left (fun a c -> a + under_unit_facts c.Sysc_expand.mc_unit (fun () -> check_merge code c)) 0 certs) in
+  let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () -> check_merges code certs) in
   let family_cases = Sysc_ir.timed_hook "C2 families as emitted" (fun () ->
     List.fold_left (fun a c -> a + under_unit_facts c.Sysc_expand.mc_unit (fun () -> family_instances code c)) 0 certs) in
   Hashtbl.reset fan_used;

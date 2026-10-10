@@ -1344,3 +1344,8 @@
  (name surgery_windows)
  (modules surgery_windows)
  (libraries unix formalrv_compile))
+
+(test
+ (name work_pool)
+ (modules work_pool)
+ (libraries formalrv_compile))

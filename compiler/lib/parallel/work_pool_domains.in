@@ -1,0 +1,61 @@
+(* Work_pool_impl under OCaml 5: the jobs on [jobs] domains, this one and [jobs - 1] workers spawned at the
+   first parallel map and kept for the next ones (a domain's start allocates its minor heap: OCAMLRUNPARAM s=8M
+   is 64 MB).  Each domain takes the next unclaimed job.  A job runs where it is taken, so it must not touch
+   state another job writes (memo tables, counters): see Work_pool. *)
+let jobs =
+  match Option.bind (Sys.getenv_opt "FORMALRV_JOBS") int_of_string_opt with
+  | Some n -> max 1 n
+  | None -> max 1 (min 4 (Domain.recommended_domain_count () - 1))
+
+(* one map at a time: a job that maps again runs its map on its own domain *)
+let busy = Atomic.make false
+
+(* the workers wait for a new round; each runs the round's work once, and the map waits for all of them *)
+let lock = Mutex.create ()
+let wake = Condition.create ()
+let idle = Condition.create ()
+let round = ref 0
+let work : (unit -> unit) ref = ref ignore
+let running = ref 0
+let workers = ref 0
+
+let rec worker seen () =
+  Mutex.lock lock;
+  while !round = seen do Condition.wait wake lock done;
+  let r = !round and w = !work in
+  Mutex.unlock lock;
+  w ();
+  Mutex.lock lock;
+  decr running;
+  if !running = 0 then Condition.signal idle;
+  Mutex.unlock lock;
+  worker r ()
+
+let map_results (f : 'a -> 'b) (xs : 'a list) : ('b, exn) result list =
+  let run x = try Ok (f x) with e -> Error e in
+  let n = List.length xs in
+  if jobs <= 1 || n <= 1 || not (Atomic.compare_and_set busy false true) then List.map run xs
+  else
+    Fun.protect ~finally:(fun () -> Atomic.set busy false) (fun () ->
+        while !workers < jobs - 1 do
+          let seen = !round in
+          ignore (Domain.spawn (worker seen));
+          incr workers
+        done;
+        let a = Array.of_list xs in
+        let out = Array.make n None and next = Atomic.make 0 in
+        let rec take () =
+          let i = Atomic.fetch_and_add next 1 in
+          if i < n then (out.(i) <- Some (run a.(i)); take ()) in
+        Mutex.lock lock;
+        work := take;
+        running := !workers;
+        incr round;
+        Condition.broadcast wake;
+        Mutex.unlock lock;
+        take ();
+        Mutex.lock lock;
+        while !running > 0 do Condition.wait idle lock done;
+        work := ignore;
+        Mutex.unlock lock;
+        Array.to_list (Array.map Option.get out))

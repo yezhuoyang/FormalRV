@@ -1,0 +1,4 @@
+(* Work_pool_impl under OCaml 4 (no domains): the jobs run one after another. *)
+let jobs = 1
+let map_results (f : 'a -> 'b) (xs : 'a list) : ('b, exn) result list =
+  List.map (fun x -> try Ok (f x) with e -> Error e) xs
