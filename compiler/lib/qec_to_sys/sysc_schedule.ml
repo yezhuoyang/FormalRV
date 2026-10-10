@@ -166,7 +166,7 @@ let shortest_round (ctx : ctx) : int option =
   Hashtbl.fold (fun name span acc ->
     if not (Sysc_expand.is_round_helper name) then acc
     else match lit span, acc with
-      | Some x, Some y -> Some (min x y)
+      | Some x, Some y when x > 0 -> Some (min x y)
       | Some x, None when x > 0 -> Some x
       | _ -> acc) ctx.spans None
 
@@ -196,23 +196,29 @@ let facts (ctx : ctx) (o : op) : facts =
            { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = Some d; live = n }
        | None -> { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = None; live = n })
   | RelA (_, n, _) -> { kind = S.ReleaseAncilla n; dur = Lit 0; demand = Some d; live = fold (Sub (Lit 0, n)) }
-  | Decode (r, bs) when !stream_decodes
-                       && bs <> [] && List.for_all (function BA (Syn, _, _) -> true | _ -> false) bs
-                       && (match lit r, lit (bits_of bs), shortest_round ctx with
-                           | Some x, Some b, Some _ -> x >= 1 && b >= 1 | _ -> false) ->
-      let rounds = Option.get (lit r) and bits = Option.get (lit (bits_of bs)) in
-      let window = Gexpr.checked_mul rounds (Option.get (shortest_round ctx)) in
-      let dur, k = M.streamed_decode m ~rounds ~bits ~window in
-      d.(2) <- k;
-      { kind = S.DecodeSyndromeStreamed (Lit rounds, Lit bits, Lit window); dur = Lit dur; demand = Some d; live = Lit 0 }
   | Decode (r, bs) ->
       let bits = bits_of bs in
+      let streamed =
+        if not !stream_decodes || bs = [] || not (List.for_all (function BA (Syn, _, _) -> true | _ -> false) bs)
+        then None
+        else match lit r, lit bits with
+          | Some x, Some b when x >= 1 && b >= 1 ->
+              Option.map (fun span ->
+                  let window = Gexpr.checked_mul x span in
+                  let dur, k = M.streamed_decode m ~rounds:x ~bits:b ~window in
+                  (x, b, window, dur, k)) (shortest_round ctx)
+          | _ -> None in
+      (match streamed with
+      | Some (rounds, b, window, dur, k) ->
+          d.(2) <- k;
+          { kind = S.DecodeSyndromeStreamed (Lit rounds, Lit b, Lit window); dur = Lit dur; demand = Some d; live = Lit 0 }
+      | None ->
       let kind, dur = decode_kind m r bits in
       d.(2) <- 1;
       let input = match kind with S.DecodeSyndromeInput (_, i) -> i | _ -> dur in
       (match traffic_rate bits input with
        | Some rt -> d.(3) <- rt; { kind; dur; demand = (if lit dur = None then None else Some d); live = Lit 0 }
-       | None -> { kind; dur; demand = None; live = Lit 0 })
+       | None -> { kind; dur; demand = None; live = Lit 0 }))
   | Frame (bs, _) -> with_classical (bits_of bs) (Lit m.M.frame_ns) S.PauliFrameUpdate
   | Parity (v, n, mask, bs, dst, bits) ->
       with_classical (fold (Add (bits, Lit 1))) (Lit m.M.frame_ns)
@@ -1498,7 +1504,8 @@ let printed_symbolic ctx (o : op) =
         d.(2) <- 1;
         d.(3) <- (match ub (bits_of bs) with
           | Some 0 -> 0
-          | Some b -> min cap (M.rate b (M.decode_latency m b))
+          (* the latency only grows with the width, so the narrowest band's is the rate's bound *)
+          | Some b -> min cap (M.rate b (M.decode_latency m 0))
           | None -> cap);
         raise_printed d
     | ReqA (_, n, _) ->

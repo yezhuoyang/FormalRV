@@ -365,32 +365,31 @@ let call_key (n : string) (args : idx list) : string = "call:" ^ n ^ ":" ^ Strin
 
 type c6_report = { mutable ordered : int; mutable not_compared : int; mutable c6_open : string list }
 
-let c6_durations : (S.op -> int) option ref = ref None
+let c6_durations : (S.op -> idx) option ref = ref None
 
 (* The bits a decode reads: its read bands' widths. *)
 let decode_bits (o : S.op) : Gexpr.idx =
   fold (List.fold_left (fun acc (b : S.rec_band) -> Add (acc, b.S.rlen)) (Lit 0) o.S.reads)
 
-(* An operation's duration on the machine, as P6 charges it (the resource VM's model).  A decode
-   of a symbolic width under `decoder_latency_model` is charged at its literal upper bound, and at
-   the narrowest band's latency when it has none (as a symbolic input phase counts 0 here). *)
-let durations_of (m : Sysc_machine.t) (o : S.op) : int =
-  let latency () = match fold (Sysc_machine.decode_latency_idx m (decode_bits o)) with
-    | Lit n -> n
-    | e -> (match Sysc_ir.upper e with Some n -> n | None -> Sysc_machine.decode_latency m 0) in
+(* An operation's duration on the machine, as P6 charges it (the resource VM's model).  A decode's
+   latency is the machine's at its width (`decoder_latency_model`): symbolic when the width is, so
+   C6 compares the decode's true end (a model with `log2` of a width with no literal bound is
+   refused, Sysc_machine.decode_latency_idx).  A symbolic input phase still counts 0 here. *)
+let durations_of (m : Sysc_machine.t) (o : S.op) : idx =
+  let latency () = Sysc_machine.decode_latency_idx m (decode_bits o) in
   match o.S.kind with
-  | S.Gate1q _ -> m.Sysc_machine.gate1q_ns | S.Gate2q _ -> m.Sysc_machine.gate2q_ns
-  | S.Measure _ -> m.Sysc_machine.measure_ns | S.Route -> m.Sysc_machine.route_ns
-  | S.RequestAncilla _ -> m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> 0
-  | S.PauliFrameUpdate | S.ParityRecord _ -> m.Sysc_machine.frame_ns
-  | S.RequestMagic k -> Sysc_machine.magic_hold m k
+  | S.Gate1q _ -> Lit m.Sysc_machine.gate1q_ns | S.Gate2q _ -> Lit m.Sysc_machine.gate2q_ns
+  | S.Measure _ -> Lit m.Sysc_machine.measure_ns | S.Route -> Lit m.Sysc_machine.route_ns
+  | S.RequestAncilla _ -> Lit m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> Lit 0
+  | S.PauliFrameUpdate | S.ParityRecord _ -> Lit m.Sysc_machine.frame_ns
+  | S.RequestMagic k -> Lit (Sysc_machine.magic_hold m k)
   | S.DecodeSyndrome _ -> latency ()
-  | S.DecodeSyndromeInput (_, i) -> latency () + (match fold i with Lit n -> n | _ -> 0)
+  | S.DecodeSyndromeInput (_, i) -> fold (Add (latency (), Lit (match fold i with Lit n -> n | _ -> 0)))
   | S.DecodeSyndromeStreamed (r, b, w) ->
       (match fold r, fold b, fold w with
-       | Lit rounds, Lit bits, Lit window -> fst (Sysc_machine.streamed_decode m ~rounds ~bits ~window)
+       | Lit rounds, Lit bits, Lit window -> Lit (fst (Sysc_machine.streamed_decode m ~rounds ~bits ~window))
        | _ -> latency ())
-  | _ -> 0
+  | _ -> Lit 0
 
 (* The listing's gadgets, for the footprint of a call (set by the listing checks). *)
 let c6_gadgets : S.gadget list ref = ref []
@@ -620,7 +619,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                 let accs = match o.S.kind with
                   | S.ParityRecord _ -> List.filter (fun (_, _, _, w) -> w) (access o')
                   | _ -> access o' in
-                let e = fold (Add (o.S.at, Lit (dur o))) in
+                let e = fold (Add (o.S.at, dur o)) in
                 Some (List.map (fun a -> (a, o.S.at, e, false)) accs)
           | S.Seq _ -> all (List.map (extent binders) (s_items x))
           | S.ForRange (v, lo, hi, per, b) ->
@@ -687,7 +686,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                    match Hashtbl.find_opt by_key k with
                    | Some q when not (Queue.is_empty q) ->
                        let o = Queue.pop q in
-                       let start = o.S.at and finish = fold (Add (o.S.at, Lit (dur o))) in
+                       let start = o.S.at and finish = fold (Add (o.S.at, dur o)) in
                        List.iter (fun acc -> check k [ start ] acc; record [ finish ] acc) (access o)
                    | _ -> ())
           | For _ | Guard _ | Cases _ ->
@@ -795,7 +794,7 @@ let rec gcd_int a b = if b = 0 then abs a else gcd_int b (a mod b)
    summed (Lean Spans.clock_prefix).  Keyed by the unit, the binder and the printed step. *)
 let serial_fits : (string * string * string, unit) Hashtbl.t = Hashtbl.create 16
 
-let rec c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
+let rec c6_trips ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
   (* the unit's carried preconditions as facts (every call establishes them), then its frame
      facts (P6: its invented frames lie above its `.qec` frames' extents) *)
   let framed pre () = Sysc_lin.with_facts ~ge:(frame_forms name) (fun () -> c6_trips_in ~pre ~dur rep name body) in
@@ -806,7 +805,7 @@ let rec c6_trips ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (b
       Sysc_lin.quantified := Sysc_lin.quantified_of r;
       let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne (framed (Sysc_lin.ge_pairs r))
   | None -> Sysc_lin.quantified := []; framed [] ()
-and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
+and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
   (* a >= b: a literal difference, the linear prover under the unit's facts, the polynomial
      prover (with the precondition and `extra`, pairs x >= y, as its context) *)
   (* x + p >= x + q exactly when p >= q (naturals): the summands both sides share are dropped *)
@@ -888,7 +887,7 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
   (* its one trip: the body at v2 := lo2 *)
   and only_trip v2 lo2 b2 = S.map_indices (fun e -> fold (subst_idx [ (v2, lo2) ] e)) b2
   and times (p : S.prog) : (idx * (idx * idx) list) list * (idx * (idx * idx) list) list = match p with
-    | S.Op o -> ([ (fold o.S.at, []) ], [ (fold (Add (o.S.at, Lit (dur o))), []) ])
+    | S.Op o -> ([ (fold o.S.at, []) ], [ (fold (Add (o.S.at, dur o)), []) ])
     | S.Call (n, args, at) ->
         let span = match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) !c6_gadgets with
           | Some g when List.length g.S.gformals = List.length args ->
@@ -1105,7 +1104,7 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
           match lit_len (fold bd.S.rlen) with
           | Some n -> lin inner sp bd.S.rbase n write
           | None -> let l = fold bd.S.rlen in fail (Printf.sprintf "a symbolic length `%s`" (pp l)); lin inner sp bd.S.rbase 0 write in
-        (S.op_line o, fold o.S.at, fold (Add (o.S.at, Lit (dur o))),
+        (S.op_line o, fold o.S.at, fold (Add (o.S.at, dur o)),
          List.map site (o.S.sites @ o.S.work) @ List.map (band true) o.S.writes
          @ List.map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ -> true | _ -> false)) o.S.reads) in
       (* a call: from its time over the span it charges, on its callee's footprint (every entry
@@ -2255,7 +2254,7 @@ let span_formal = "rv_span"
 let span_tracing (name : string) =
   match Sys.getenv_opt "SYSC_SPAN_TRACE" with Some u -> u = name || u = "*" | None -> false
 
-let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
+let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
     ?(at_call : string -> idx list -> Sysc_prove.ctx -> unit = fun _ _ _ -> ())
     ?(check_ends = true) (rep : span_report) (name : string) (span : idx) (body : S.prog) : unit =
   let c0 = Sysc_prove.empty () in
@@ -2295,7 +2294,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
     | S.Skip -> Some []
     (* a time that reads an enclosing loop's index (a trip whose statements follow a variable
        length one) is bounded by that loop, over its range, with every other end *)
-    | S.Op o -> Some [ fold (Add (o.S.at, Lit (dur o))) ]
+    | S.Op o -> Some [ fold (Add (o.S.at, dur o)) ]
     | S.Seq _ -> List.fold_left (fun acc it -> join acc (ends binders it)) (Some []) (s_items p)
     | S.ForRange (v, lo, hi, per, b) ->
         (* one trip at most: the period plays no part *)
@@ -2603,7 +2602,7 @@ let c6_span ~(dur : S.op -> int) ~(span_of : string -> idx list -> idx option)
 
 (* Every unit of a listing.  For a self-recursive unit (its last formal its span), the
    closed form of the comment above. *)
-let c6_spans ~(dur : S.op -> int) ?(only : string list option) ?(program : S.prog option)
+let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.prog option)
     (rep : span_report) (gadgets : S.gadget list) : unit =
   let by_name = Hashtbl.create 64 in
   List.iter (fun (g : S.gadget) -> Hashtbl.replace by_name g.S.gname g) gadgets;

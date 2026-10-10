@@ -365,7 +365,7 @@ let op_hold (m : Sysc_machine.t) (o : Sys_ast.op) : idx option =
   | Sys_ast.DecodeSyndrome _ -> Some (Sysc_machine.decode_latency_idx m (Sysc_keep.decode_bits o))
   | Sys_ast.DecodeSyndromeInput (_, input) ->
       Some (fold (Add (Sysc_machine.decode_latency_idx m (Sysc_keep.decode_bits o), input)))
-  | Sys_ast.DecodeSyndromeStreamed _ -> Some (Lit (Sysc_keep.durations_of m o))
+  | Sys_ast.DecodeSyndromeStreamed _ -> Some (Sysc_keep.durations_of m o)
   | Sys_ast.PauliFrameUpdate | Sys_ast.ParityRecord _ -> Some (Lit m.Sysc_machine.frame_ns)
   | _ -> None
 
