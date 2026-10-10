@@ -1,6 +1,6 @@
 spec gQftMeasure:
   ∀ r < 2^w . ∀α .
-  requires     0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base
+  requires     0 < w ∧ 2 ≤ g ∧ (gradBase + 3*g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3*g ≤ top))
   ∧ base + w ≤ top ∧ top ≤ dim
   ∧ cb + w + (w-1)*(g-1) ≤ dim ∧ top ≤ cb
   assumes      {{ Σ z < 2^dim . (Σ s < 2^w . (Σ x < 2^w . (Σ k < 2^g .

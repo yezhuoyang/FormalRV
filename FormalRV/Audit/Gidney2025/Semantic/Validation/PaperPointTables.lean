@@ -75,11 +75,11 @@ def params : List (String × Nat) :=
   , ("modN", FormalRV.Shor.Witness.RSA2048.N), ("baseG", 5)
   , ("baseH", FormalRV.Shor.Witness.RSA2048Residue.baseH)
   , ("ehLogD", FormalRV.Shor.Witness.RSA2048.ehD), ("shT", 2032), ("trunc", 8589934592)
-  , ("maskBits", 26), ("gradBits", 32), ("gradBase", 0), ("expBase", 96), ("dlogBase", 1376)
-  , ("accBase", 1478), ("resBase", 1583), ("helpBase", 1652), ("addrBase", 1721)
-  , ("ppBase", 1727), ("top", 1791), ("offL1", 0), ("offL3c", 13696), ("offL3b", 16960)
+  , ("maskBits", 26), ("gradBits", 32), ("gradBase", 1280), ("expBase", 0), ("dlogBase", 1280)
+  , ("accBase", 1382), ("resBase", 1487), ("helpBase", 1556), ("addrBase", 1625)
+  , ("ppBase", 1631), ("top", 1695), ("offL1", 0), ("offL3c", 13696), ("offL3b", 16960)
   , ("offL3a", 31360), ("offL4", 31424), ("primeStride", 32768), ("cb", 1052770178)
-  , ("recBase", 1052812867), ("recTop", 1053613547), ("dim", 1053613547) ]
+  , ("recBase", 1052812771), ("recTop", 1053613451), ("dim", 1053613451) ]
 
 theorem pr_bounds (i : Nat) (hi : i < 21640) :
     2 ≤ TR.pr i ∧ TR.pr i - 1 < 2 ^ 21 ∧ TR.pr i ≤ 2 ^ 21 := by
@@ -270,16 +270,16 @@ theorem hOfR_hi (base : Nat) (h : 31424 ≤ base % 32768) : 2 ^ hOfR base = 4 :=
   unfold hOfR; rw [if_pos h]; rfl
 
 /-- ★ THE PAPER-POINT CONTEXT: the point's variables, the constructed tables, the instance
-arrays, and the record base at the program's declared width `q: top = 1791`. -/
+arrays, and the record base at the program's declared width `q: top = 1695`. -/
 noncomputable def pctx : Ctx :=
   { vars := natEnv params
     arrs := [ ("Tanf", fun j => ((tanfR j : Nat) : ℂ)), ("Tbar", fun j => ((tbarR j : Nat) : ℂ))
             , ("Pmod", fun j => ((prR j : Nat) : ℂ)), ("Pm1", fun j => ((prR j - 1 : Nat) : ℂ))
             , ("Gpr", fun j => ((grR j : Nat) : ℂ)), ("DLG", fun j => ((dgT j : Nat) : ℂ))
             , ("DLH", fun j => ((dhT j : Nat) : ℂ)) ]
-    rbase := 1791 }
+    rbase := 1695 }
 
-theorem pctx_rbase : pctx.recBase = 1791 := rfl
+theorem pctx_rbase : pctx.recBase = 1695 := rfl
 
 section vals
 @[simp] theorem pv_P : pctx.lookupVar "P" = ((21640 : Nat) : ℂ) := rfl
@@ -308,15 +308,15 @@ section vals
 @[simp] theorem pv_trunc : pctx.lookupVar "trunc" = ((8589934592 : Nat) : ℂ) := rfl
 @[simp] theorem pv_maskBits : pctx.lookupVar "maskBits" = ((26 : Nat) : ℂ) := rfl
 @[simp] theorem pv_gradBits : pctx.lookupVar "gradBits" = ((32 : Nat) : ℂ) := rfl
-@[simp] theorem pv_gradBase : pctx.lookupVar "gradBase" = ((0 : Nat) : ℂ) := rfl
-@[simp] theorem pv_expBase : pctx.lookupVar "expBase" = ((96 : Nat) : ℂ) := rfl
-@[simp] theorem pv_dlogBase : pctx.lookupVar "dlogBase" = ((1376 : Nat) : ℂ) := rfl
-@[simp] theorem pv_accBase : pctx.lookupVar "accBase" = ((1478 : Nat) : ℂ) := rfl
-@[simp] theorem pv_resBase : pctx.lookupVar "resBase" = ((1583 : Nat) : ℂ) := rfl
-@[simp] theorem pv_helpBase : pctx.lookupVar "helpBase" = ((1652 : Nat) : ℂ) := rfl
-@[simp] theorem pv_addrBase : pctx.lookupVar "addrBase" = ((1721 : Nat) : ℂ) := rfl
-@[simp] theorem pv_ppBase : pctx.lookupVar "ppBase" = ((1727 : Nat) : ℂ) := rfl
-@[simp] theorem pv_top : pctx.lookupVar "top" = ((1791 : Nat) : ℂ) := rfl
+@[simp] theorem pv_gradBase : pctx.lookupVar "gradBase" = ((1280 : Nat) : ℂ) := rfl
+@[simp] theorem pv_expBase : pctx.lookupVar "expBase" = ((0 : Nat) : ℂ) := rfl
+@[simp] theorem pv_dlogBase : pctx.lookupVar "dlogBase" = ((1280 : Nat) : ℂ) := rfl
+@[simp] theorem pv_accBase : pctx.lookupVar "accBase" = ((1382 : Nat) : ℂ) := rfl
+@[simp] theorem pv_resBase : pctx.lookupVar "resBase" = ((1487 : Nat) : ℂ) := rfl
+@[simp] theorem pv_helpBase : pctx.lookupVar "helpBase" = ((1556 : Nat) : ℂ) := rfl
+@[simp] theorem pv_addrBase : pctx.lookupVar "addrBase" = ((1625 : Nat) : ℂ) := rfl
+@[simp] theorem pv_ppBase : pctx.lookupVar "ppBase" = ((1631 : Nat) : ℂ) := rfl
+@[simp] theorem pv_top : pctx.lookupVar "top" = ((1695 : Nat) : ℂ) := rfl
 @[simp] theorem pv_offL1 : pctx.lookupVar "offL1" = ((0 : Nat) : ℂ) := rfl
 @[simp] theorem pv_offL3c : pctx.lookupVar "offL3c" = ((13696 : Nat) : ℂ) := rfl
 @[simp] theorem pv_offL3b : pctx.lookupVar "offL3b" = ((16960 : Nat) : ℂ) := rfl
@@ -324,9 +324,9 @@ section vals
 @[simp] theorem pv_offL4 : pctx.lookupVar "offL4" = ((31424 : Nat) : ℂ) := rfl
 @[simp] theorem pv_primeStride : pctx.lookupVar "primeStride" = ((32768 : Nat) : ℂ) := rfl
 @[simp] theorem pv_cb : pctx.lookupVar "cb" = ((1052770178 : Nat) : ℂ) := rfl
-@[simp] theorem pv_recBase : pctx.lookupVar "recBase" = ((1052812867 : Nat) : ℂ) := rfl
-@[simp] theorem pv_recTop : pctx.lookupVar "recTop" = ((1053613547 : Nat) : ℂ) := rfl
-@[simp] theorem pv_dim : pctx.lookupVar "dim" = ((1053613547 : Nat) : ℂ) := rfl
+@[simp] theorem pv_recBase : pctx.lookupVar "recBase" = ((1052812771 : Nat) : ℂ) := rfl
+@[simp] theorem pv_recTop : pctx.lookupVar "recTop" = ((1053613451 : Nat) : ℂ) := rfl
+@[simp] theorem pv_dim : pctx.lookupVar "dim" = ((1053613451 : Nat) : ℂ) := rfl
 
 theorem pa_Tanf (j : Nat) : pctx.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ) := by
   simp [Ctx.lookupArr, pctx]

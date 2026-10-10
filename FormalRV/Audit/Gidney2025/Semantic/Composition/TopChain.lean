@@ -97,14 +97,16 @@ theorem vM_geo : Geometry (vM u) := by
 theorem v1_num : QNum (v1 u) := by
   have := N.expDlog; have := N.dlogAcc; have := N.accRes; have := res_top u N
   have := N.recs; have := N.recTop; have := N.recDim; have := N.mxy; have := N.mx1
-  have := N.g2; have := N.gb; have := N.gradExp; have := N.topDim
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [v1, q1B] <;> omega
+  have := N.g2; have := N.gb; have := N.gD; have := N.topDim; have := N.resHelp
+  have := N.helpAddr; have := N.addrPP; have := N.ppTop; have := Nat.one_le_two_pow (n := u "w1")
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [v1, q1B] <;> omega
 
 theorem v2_num : QNum (v2 u) := by
   have := N.expDlog; have := N.dlogAcc; have := N.accRes; have := res_top u N
   have := N.recs; have := N.recTop; have := N.recDim; have := N.mxy; have := N.my1
-  have := N.g2; have := N.gb; have := N.gradExp; have := N.topDim
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [v2, q2B, q1B] <;> omega
+  have := N.g2; have := N.gb; have := N.gD; have := N.topDim; have := N.resHelp
+  have := N.helpAddr; have := N.addrPP; have := N.ppTop; have := Nat.one_le_two_pow (n := u "w1")
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [v2, q2B, q1B] <;> omega
 
 end layout
 

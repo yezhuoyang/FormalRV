@@ -61,11 +61,11 @@ theorem frame_outer (dim A M : Nat) (a b : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
   rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
 /-- the `ensures` pair of two labels' tables -/
-theorem outer_out (Q : Inst) (G : Geo Q) (hgb : Q.gradBase = 0) (f g : Nat → Bool) (k : Nat)
+theorem outer_out (Q : Inst) (G : Geo Q) (f g : Nat → Bool) (k : Nat)
     (hk : k < 2 ^ Q.w) :
     outV Q k (αf Q f) * (outV Q k (αf Q g))ᴴ = (qφ Q k f * star (qφ Q k g)) •
-      (gU Q.dim 0 Q.g * outerOf Q.dim (qπ Q k f) (qπ Q k g) * (gU Q.dim 0 Q.g)ᴴ) := by
-  rw [out_f Q G hgb f k hk, out_f Q G hgb g k hk, conjTranspose_smul, Matrix.smul_mul,
+      (gU Q.dim Q.gradBase Q.g * outerOf Q.dim (qπ Q k f) (qπ Q k g) * (gU Q.dim Q.gradBase Q.g)ᴴ) := by
+  rw [out_f Q G f k hk, out_f Q G g k hk, conjTranspose_smul, Matrix.smul_mul,
     Matrix.mul_smul, smul_smul, outerOf, frame_outer]
 
 section stage
@@ -88,21 +88,20 @@ theorem qft_stage {ι : Type} (W B : List Nat)
         qφ (HoareQftMeasureValues.inst v 0) (M / 2 ^ W.length) (lab (M % 2 ^ W.length) x))
       (fun M x ↦ qπ (HoareQftMeasureValues.inst v 0) (M / 2 ^ W.length)
         (lab (M % 2 ^ W.length) x))
-      (frameL (v "dim") 0 (v "g") C rho) := by
+      (frameL (v "dim") (v "gradBase") (v "g") C rho) := by
   set Q := HoareQftMeasureValues.inst v 0 with hQ
   have G : Geo Q := qgeo v N 0 (Nat.two_pow_pos _)
-  have hgb : Q.gradBase = 0 := N.gb
-  have hgb3 := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim; have hg2 := G.g2
+  have hgb3 := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim; have hg2 := G.g2
   have hw1 := G.w_pos
-  set U := gU (v "dim") 0 (v "g") with hU
-  have hfit : ∀ i, i < v "g" → 0 + 1 + 3 * i < v "dim" := by
-    intro i hi; show 0 + 1 + 3 * i < Q.dim; have : i < Q.g := hi; omega
-  obtain ⟨hUU, -⟩ := gU_unitary (v "dim") 0 (v "g") hfit
-  have band_of (q : Nat) (hq : 3 * Q.g ≤ q) : ∀ i, i < v "g" → 0 + 1 + 3 * i ≠ q := by
-    intro i hi; have : i < Q.g := hi; omega
-  have hNamed_off (q : Nat) (hq : ¬ Named Q q) : 3 * Q.g ≤ q := by
-    by_contra h
-    exact hq (Or.inl ⟨by omega, by omega⟩)
+  set U := gU (v "dim") (v "gradBase") (v "g") with hU
+  have hfit : ∀ i, i < v "g" → v "gradBase" + 1 + 3 * i < v "dim" := by
+    intro i hi; show Q.gradBase + 1 + 3 * i < Q.dim; have : i < Q.g := hi; omega
+  obtain ⟨hUU, -⟩ := gU_unitary (v "dim") (v "gradBase") (v "g") hfit
+  have band_of (q : Nat) (hq : ¬ (Q.gradBase ≤ q ∧ q < Q.gradBase + 3 * Q.g)) :
+      ∀ i, i < v "g" → v "gradBase" + 1 + 3 * i ≠ q := by
+    intro i hi; have : i < Q.g := hi; show Q.gradBase + 1 + 3 * i ≠ q; omega
+  have hNamed_off (q : Nat) (hq : ¬ Named Q q) :
+      ¬ (Q.gradBase ≤ q ∧ q < Q.gradBase + 3 * Q.g) := fun h ↦ hq (Or.inl h)
   have hNlt : ∀ w ∈ Wr Q (v "w"), w < v "dim" ∧ Q.cb ≤ w ∧ w < Q.cb + Q.w := by
     intro w hw
     obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr Q _ w).mp hw
@@ -156,35 +155,35 @@ theorem qft_stage {ι : Type} (W B : List Nat)
   -- the frame on a pair of admitted labels is the row's input pair
   have hin (f g : Nat → Bool) (hf : Adm f) (hg : Adm g) :
       U * outerOf (v "dim") f g * Uᴴ = inV Q (αf Q f) * (inV Q (αf Q g))ᴴ := by
-    rw [in_f Q G hgb f hf, in_f Q G hgb g hg]
+    rw [in_f Q G f hf, in_f Q G g hg]
     exact frame_outer _ _ _ _ _
-  have hK (K : List Nat) (hK : ∀ q ∈ K, 3 * Q.g ≤ q) :
-      ∀ q ∈ K, ∀ i, i < v "g" → 0 + 1 + 3 * i ≠ q :=
+  have hK (K : List Nat) (hK : ∀ q ∈ K, ¬ (Q.gradBase ≤ q ∧ q < Q.gradBase + 3 * Q.g)) :
+      ∀ q ∈ K, ∀ i, i < v "g" → v "gradBase" + 1 + 3 * i ≠ q :=
     fun q hq ↦ band_of q (hK q hq)
-  have hRB3 : ∀ q ∈ Bn Q (v "w" - 1) ++ B, 3 * Q.g ≤ q := by
+  have hRB3 : ∀ q ∈ Bn Q (v "w" - 1) ++ B, ¬ (Q.gradBase ≤ q ∧ q < Q.gradBase + 3 * Q.g) := by
     intro q hq
     rcases List.mem_append.mp hq with h | h
     · have := hRm q h; omega
     · exact hNamed_off q (hoff q (Or.inr h)).2
-  have hN3 : ∀ q ∈ Wr Q (v "w"), 3 * Q.g ≤ q := by
+  have hN3 : ∀ q ∈ Wr Q (v "w"), ¬ (Q.gradBase ≤ q ∧ q < Q.gradBase + 3 * Q.g) := by
     intro q hq; have := hNlt q hq; omega
   have hcl : ∀ f g, Adm f → Adm g →
       ClassicalOnWires (v "dim") (Wr Q (v "w"))
-        (frameL (v "dim") 0 (v "g") C (outerOf (v "dim") f g)) := by
+        (frameL (v "dim") (v "gradBase") (v "g") C (outerOf (v "dim") f g)) := by
     intro f g hf hg
     rw [frameL_apply, ← hU, hin f g hf hg]
     exact classical_frame _ _ _ _ (hK _ hN3) _ (q_classical F v c hc N C hrow _ _)
   have rows : ∀ k < 2 ^ (Wr Q (v "w")).length, ∀ f g, Adm f → Adm g →
       forgetRest (v "dim") (Bn Q (v "w" - 1) ++ B)
           (keyBranch (v "dim") (Wr Q (v "w")) k
-            (frameL (v "dim") 0 (v "g") C (outerOf (v "dim") f g))) =
+            (frameL (v "dim") (v "gradBase") (v "g") C (outerOf (v "dim") f g))) =
         forgetRest (v "dim") (Bn Q (v "w" - 1) ++ B)
           ((qφ Q k f * star (qφ Q k g)) • outerOf (v "dim") (qπ Q k f) (qπ Q k g)) := by
     intro k hk f g hf hg
     rw [QftMeasureFramed.Wr_length] at hk
     rw [frameL_apply, ← hU, hin f g hf hg, gU_keyBranch' _ _ _ _ (hK _ hN3),
       gU_forget' _ _ _ _ (hK _ hRB3), forgetRest_append,
-      q_branch F v c hc N C hrow k hk, outer_out Q G hgb f g k hk]
+      q_branch F v c hc N C hrow k hk, outer_out Q G f g k hk]
     show Uᴴ * forgetRest (v "dim") B (forgetRest (v "dim") (Bn Q (v "w" - 1))
         ((qφ Q k f * star (qφ Q k g)) •
           (U * outerOf (v "dim") (qπ Q k f) (qπ Q k g) * Uᴴ))) * U = _
@@ -199,7 +198,7 @@ theorem qft_stage {ι : Type} (W B : List Nat)
     rw [QftMeasureFramed.Wr_length] at hk
     exact QftMeasureFramed.keyL_clab Q G Q.w k (bitWord f Q.dim, 0, 0, 0) le_rfl hk
   exact stage_branchL W B (Bn Q (v "w" - 1)) (Wr Q (v "w")) hW hB hR hNN hWB hWR hNB hNR S amp lab
-    rho I Adm hAdm hlab (frameL (v "dim") 0 (v "g") C) (frameL_psd _ _ _ C) (qφ Q) (qπ Q)
+    rho I Adm hAdm hlab (frameL (v "dim") (v "gradBase") (v "g") C) (frameL_psd _ _ _ C) (qφ Q) (qπ Q)
     (fun k f _ w hw ↦ spect k f w (hB w hw) (hoff w (Or.inr hw)).2)
     (fun k f _ w hw ↦ spect k f w (hW w hw) (hoff w (Or.inl hw)).2)
     hkey

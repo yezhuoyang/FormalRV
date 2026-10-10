@@ -162,7 +162,7 @@ theorem not_named (Q : Inst) (i : Nat)
 
 theorem inLabel_eq (Q : Inst) (G : Geo Q) (z x k : Nat) :
     inLabel Q z x k = labZ (Qr Q 0) z 0 0 x k := by
-  have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim; have hg := G.g2
+  have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim; have hg := G.g2
   have hG0 := geo_r Q G 0 (Nat.two_pow_pos _)
   funext i
   unfold inLabel
@@ -233,7 +233,7 @@ def outLabel (Q : Inst) (z k r : Nat) : Nat → Bool :=
 
 theorem outLabel_eq (Q : Inst) (G : Geo Q) (z k r : Nat) (hr : r < 2 ^ Q.w) :
     outLabel Q z k r = labZ (Qr Q r) z Q.w Q.w 0 k := by
-  have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim; have hg := G.g2
+  have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim; have hg := G.g2
   have hw1 := G.w_pos
   have hGr := geo_r Q G r hr
   have ht : topW Q = Q.cb + Q.w + (Q.w - 1) * (Q.g - 1) := rfl
@@ -526,7 +526,7 @@ theorem outW_wires (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) :
 theorem mem_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q : Nat) :
     q ∈ Ket.wires gDefs (F + 2) c outKet ↔
       q < Q.cb ∨ (topW Q ≤ q ∧ q < Q.dim) ∨ (Q.cb ≤ q ∧ q < Q.cb + Q.w) := by
-  have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim
+  have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
   have ht : topW Q = Q.cb + Q.w + (Q.w - 1) * (Q.g - 1) := rfl
   rw [outKet, HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.dim)
     (valN_toN (valN_pow _ _ _ _ _ 2 Q.dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.dim))) q]

@@ -1553,7 +1553,7 @@ def gTopEnv : VarEnv :=
   , ("trunc", 14000000), ("primeStride", 8192)
   , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096)
   , ("mx", 3), ("my", 1), ("gradBits", 4)
-  , ("gradBase", 0), ("expBase", 12), ("dlogBase", 16), ("accBase", 85), ("resBase", 163)
+  , ("gradBase", 16), ("expBase", 12), ("dlogBase", 16), ("accBase", 85), ("resBase", 163)
   , ("helpBase", 217), ("addrBase", 271), ("ppBase", 279), ("top", 295)
   , ("recBase", 34949), ("recTop", 35065), ("ehLogD", 3) ]
 

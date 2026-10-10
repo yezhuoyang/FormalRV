@@ -27,9 +27,9 @@ open HoareQftMeasureState (lab)
 
 /-- a read label's gradient band is clear -/
 theorem qπ_grad (Q : HoareQftMeasureState.Inst) (G : HoareQftMeasureState.Geo Q)
-    (hgb : Q.gradBase = 0) (r : Nat) (f : Nat → Bool) (q : Nat) (hq : q < 3 * Q.g) :
-    qπ Q r f q = false := by
-  have := G.grad_base; have := G.base_cb
+    (r : Nat) (f : Nat → Bool) (q : Nat) (hq1 : Q.gradBase ≤ q)
+    (hq2 : q < Q.gradBase + 3 * Q.g) : qπ Q r f q = false := by
+  have := G.grad_sep; have := G.base_cb
   unfold qπ
   rw [QftMeasureFramed.labZ_named (Qr Q r) _ _ _ _ _ _
     (Or.inl ⟨by show Q.gradBase ≤ q; omega, by show q < Q.gradBase + 3 * Q.g; omega⟩)]
@@ -52,7 +52,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
-  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") 0 (u "gradBits") cP)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
   (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
   (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
   (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
@@ -63,13 +63,14 @@ include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 /-- ★★★ the invariant after the whole top body -/
 theorem chain_inv :
     BrInv (W6 u) (B6 u) (S2 u) (amp6 T u) (lab6 T u)
-      ((gU (u "dim") 0 (u "gradBits"))ᴴ *
+      ((gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ *
         c_eval C2 (c_eval C1 (c_eval CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) *
-        gU (u "dim") 0 (u "gradBits")) := by
+        gU (u "dim") (u "gradBase") (u "gradBits")) := by
   have hed := N.expDlog; have hda := N.dlogAcc; have har := N.accRes
   have hrt := res_top u N; have hrecs := N.recs; have hrtop := N.recTop; have hrd := N.recDim
   have hcb := cb_eq u N; have hmxy := N.mxy; have hmx := N.mx1; have hmy := N.my1
-  have hg2 := N.g2; have hgb := N.gb; have hge := N.gradExp; have htd := N.topDim
+  have hg2 := N.g2; have hgb := N.gb; have hgD := N.gD; have htd := N.topDim
+  have hdd := N.dlogDim
   have hacd := N.accDim
   have htm : u "top" ≤ mzB u := Nat.le_add_right _ _
   have hmzB : mzB u = u "top" + cWA u := rfl
@@ -77,8 +78,8 @@ theorem chain_inv :
   have hq1 : q1B u = u "top" + u "cb" := rfl
   have hq2 : q2B u = q1B u + u "mx" + (u "mx" - 1) * (u "gradBits" - 1) := rfl
   have hmzq : mzB u + (u "f" + 1) = q1B u := by unfold q1B mzB; rw [hcb]; ring
-  have hfit : ∀ i, i < u "gradBits" → 0 + 1 + 3 * i < u "dim" := by
-    intro i hi; have := N.expDlog; omega
+  have hfit : ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i < u "dim" := by
+    intro i hi; omega
   -- stage 1: the Hadamards and the approximate modexp
   have I2 := start_inv F c T u hu hTab N CA hra hrowA
   -- stage 2: the measured accumulator, its records forgotten
@@ -108,29 +109,32 @@ theorem chain_inv :
       rcases this.2 with h2 | h2
       · exact ⟨this.1, h2.1, Or.inl (by omega)⟩
       · exact ⟨this.1, by omega, Or.inr h2⟩
-  have I4 := prep_stage FP (u "dim") 0 (u "gradBits") cP hvP (by omega) rfl hfit CP hblockP
+  have I4 := prep_stage FP (u "dim") (u "gradBase") (u "gradBits") cP hvP (by omega) hfit CP hblockP
     [] (mzR (vM u) ++ RAw u) (fun w hw ↦ absurd hw List.not_mem_nil)
     (fun w hw ↦ (hB3 w hw).1) (fun _ _ q hq ↦ absurd hq List.not_mem_nil)
     (fun q hq i hi ↦ by
       have := hB3 q hq; unfold ScatterBandFramed.wire; omega)
     (S2 u) _ _ _ I3
     (fun _ _ x _ i hi ↦ by
-      show L3 T u x (ScatterBandFramed.wire 0 i) = false
+      show L3 T u x (ScatterBandFramed.wire (u "gradBase") i) = false
       unfold ScatterBandFramed.wire
-      rw [mz_off_low T u N _ (by omega) (by omega), L2_low u N _ _ _ (by omega)])
+      rw [mz_off_dlog T u N _ (by omega) (by omega) (by omega),
+        L2_dlog u N _ _ _ (by omega) (by omega)])
   -- stage 4: the first readout
   have G1 := qgeo (v1 u) (v1_num u N) 0 (Nat.two_pow_pos _)
   have G2 := qgeo (v2 u) (v2_num u N) 0 (Nat.two_pow_pos _)
-  have hN1 (q : Nat) : Named (Q1 u) q ↔ (q < 3 * u "gradBits") ∨
+  have hN1 (q : Nat) : Named (Q1 u) q ↔
+      (u "gradBase" ≤ q ∧ q < u "gradBase" + 3 * u "gradBits") ∨
       (u "expBase" ≤ q ∧ q < u "expBase" + u "mx") ∨
       (q1B u ≤ q ∧ q < q1B u + (u "mx" + (u "mx" - 1) * (u "gradBits" - 1))) := by
     unfold Named Q1 HoareQftMeasureValues.inst
-    simp only [v1]; simp [hgb]
-  have hN2 (q : Nat) : Named (Q2 u) q ↔ (q < 3 * u "gradBits") ∨
+    simp only [v1]; simp
+  have hN2 (q : Nat) : Named (Q2 u) q ↔
+      (u "gradBase" ≤ q ∧ q < u "gradBase" + 3 * u "gradBits") ∨
       (u "expBase" + u "mx" ≤ q ∧ q < u "expBase" + u "mx" + u "my") ∨
       (q2B u ≤ q ∧ q < q2B u + (u "my" + (u "my" - 1) * (u "gradBits" - 1))) := by
     unfold Named Q2 HoareQftMeasureValues.inst
-    simp only [v2]; simp [hgb]
+    simp only [v2]; simp
   have I5 := qft_stage F1 (v1 u) c1 hc1 (v1_num u N) C1 hrow1 [] (mzR (vM u) ++ RAw u)
     (fun q hq ↦ by
       rcases hq with hq | hq
@@ -144,7 +148,8 @@ theorem chain_inv :
       refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
       · simp only [HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢
         show L3 T u x (u "gradBase" + j) = false
-        rw [mz_off_low T u N _ (by omega) (by omega), L2_low u N _ _ _ (by omega)]
+        rw [mz_off_dlog T u N _ (by omega) (by omega) (by omega),
+          L2_dlog u N _ _ _ (by omega) (by omega)]
       · simp only [HoareQftMeasureValues.inst, v1] at hj ⊢; simp at hj ⊢
         show L3 T u x (q1B u + j) = false
         rw [mz_off_high T u N _ (by omega) (by omega), L2_high u N _ _ _ (by omega)])
@@ -184,8 +189,8 @@ theorem chain_inv :
     (fun m _ x _ ↦ by
       refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
       · simp only [HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢
-        exact qπ_grad _ G1 (by simp [HoareQftMeasureValues.inst, v1, hgb]) _ _ _
-          (by simp [HoareQftMeasureValues.inst, v1, hgb]; omega)
+        exact qπ_grad _ G1 _ _ _ (by simp [HoareQftMeasureValues.inst, v1])
+          (by simp [HoareQftMeasureValues.inst, v1]; omega)
       · simp only [HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢
         have hq : q2B u + j < u "dim" := by omega
         rw [qπ_off _ _ _ _ (by simpa [HoareQftMeasureValues.inst, v1] using hq)
@@ -212,12 +217,12 @@ theorem chain_inv :
       rw [hlen]
       simp only [List.length_nil, pow_zero, Nat.div_one, lab6]
       rfl)
-  have hstate : frameL (u "dim") 0 (u "gradBits") C2 (frameL (u "dim") 0 (u "gradBits") C1
-      (frameP (u "dim") 0 (u "gradBits") CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) =
-      (gU (u "dim") 0 (u "gradBits"))ᴴ *
+  have hstate : frameL (u "dim") (u "gradBase") (u "gradBits") C2 (frameL (u "dim") (u "gradBase") (u "gradBits") C1
+      (frameP (u "dim") (u "gradBase") (u "gradBits") CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) =
+      (gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ *
         c_eval C2 (c_eval C1 (c_eval CP (c_eval CM (c_eval CA (ψ1 u * (ψ1 u)ᴴ))))) *
-        gU (u "dim") 0 (u "gradBits") :=
-    frames_collapse (u "dim") (u "gradBits") hfit CP C1 C2 _
+        gU (u "dim") (u "gradBase") (u "gradBits") :=
+    frames_collapse (u "dim") (u "gradBase") (u "gradBits") hfit CP C1 C2 _
   rw [← hstate]
   exact key
 

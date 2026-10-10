@@ -55,7 +55,7 @@ theorem gradient_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (htop : SProp'.holds gDefs F c gTopReq.requires) :
     SemanticProof.gGradReq.pre gDefs F (c.withVar "g" (v "gradBits" : ℂ)) := by
-  obtain ⟨_, _, hg, hz, hgb, he, ht, _⟩ := HoareQftAdmission.bounds_of_top F c v hv htop
+  obtain ⟨_, _, hg, hab, hgt, he, ht, _⟩ := HoareQftAdmission.bounds_of_top F c v hv htop
   show ∀ α : ℕ → ℂ, _
   intro α
   let cg : Ctx := { c.withVar "g" (v "gradBits" : ℂ) with
@@ -65,10 +65,9 @@ theorem gradient_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [cg, Ctx.withVar, Ctx.lookupVar] using hv "gradBase"
   change SProp'.holds gDefs F cg
     (.and (.cmp .lt (.lit 0) (.var "g"))
-      (.and (.cmp .eq (.var "gradBase") (.lit 0)) (.allLt "k" (.var "g") (.cmp .lt
-        (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1)) (.var "dim")))))
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ vg) (by omega),
-    holds_eq _ _ _ _ _ _ _ (valN_var _ _ _ _ _ vb) (valN_lit _ _ _ _) hz, ?_⟩
+      (.allLt "k" (.var "g") (.cmp .lt
+        (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1)) (.var "dim"))))
+  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ vg) (by omega), ?_⟩
   intro k hk
   rw [valN_toN (valN_var _ _ _ _ _ vg)] at hk
   have vk (name : String) (hne : name ≠ "k") (hng : name ≠ "g") :

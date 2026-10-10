@@ -18,8 +18,8 @@ open HoareRequirements (qftSpec)
 private def fields : SProp' :=
   ([.cmp .eq (.add (.var "mx") (.var "my")) (.var "m"),
     .cmp .le (.lit 1) (.var "mx"), .cmp .le (.lit 1) (.var "my"),
-    .cmp .le (.lit 2) (.var "gradBits"), .cmp .eq (.var "gradBase") (.lit 0),
-    .cmp .le (.add (.var "gradBase") (.mul (.lit 3) (.var "gradBits"))) (.var "expBase"),
+    .cmp .le (.lit 2) (.var "gradBits"), .cmp .eq (.var "gradBase") (.var "dlogBase"),
+    .cmp .le (.var "gradBits") (.var "D"),
     .cmp .le (.add (.var "expBase") (.var "m")) (.var "dlogBase"),
     .cmp .le (.add (.var "dlogBase") (.mul (.lit 3) (.add (.var "D") (.lit 2)))) (.var "accBase"),
     .cmp .le (.add (.var "accBase") (.mul (.lit 3) (.add (.var "f") (.lit 2)))) (.var "resBase"),
@@ -39,8 +39,8 @@ private def fields : SProp' :=
 theorem bounds_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (htop : SProp'.holds gDefs F c gTopReq.requires) :
-    0 < v "mx" ∧ 0 < v "my" ∧ 2 ≤ v "gradBits" ∧ v "gradBase" = 0 ∧
-      v "gradBase" + 3 * v "gradBits" ≤ v "expBase" ∧
+    0 < v "mx" ∧ 0 < v "my" ∧ 2 ≤ v "gradBits" ∧
+      v "expBase" + v "mx" + v "my" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "gradBits" ≤ v "top" ∧
       v "expBase" + v "mx" + v "my" ≤ v "top" ∧ v "top" ≤ v "dim" ∧
       v "top" + v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) +
         v "my" + (v "my" - 1) * (v "gradBits" - 1) ≤ v "dim" := by
@@ -85,8 +85,9 @@ private theorem pre_of_bounds (de : DefEnv) (F : Nat) (c : Ctx)
     (dim base w gradBase g top cb : Nat)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hb : c.lookupVar "gradBase" = (gradBase : ℂ))
     (ht : c.lookupVar "top" = (top : ℂ))
-    (hw : 0 < w) (hg : 2 ≤ g) (hz : gradBase = 0)
-    (hgb : gradBase + 3 * g ≤ base) (hwt : base + w ≤ top) (htd : top ≤ dim)
+    (hw : 0 < w) (hg : 2 ≤ g)
+    (hgb : gradBase + 3 * g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3 * g ≤ top))
+    (hwt : base + w ≤ top) (htd : top ≤ dim)
     (hcd : cb + w + (w - 1) * (g - 1) ≤ dim) (htc : top ≤ cb) :
     qftSpec.pre de F (callCtx c base w g cb) := by
   show ∀ r : Nat, _ → _
@@ -108,9 +109,10 @@ private theorem pre_of_bounds (de : DefEnv) (F : Nat) (c : Ctx)
     evalF_var_any, evalF_lit_any, ld, lb, lt, lw, lg, lbase, lcb,
     ← Nat.cast_sub (show 1 ≤ w by omega), ← Nat.cast_sub (show 1 ≤ g by omega),
     ← Nat.cast_add, ← Nat.cast_mul, toI_natCast]
-  exact_mod_cast (show 0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3*g ≤ base ∧
+  exact_mod_cast (show 0 < w ∧ 2 ≤ g ∧
+    (gradBase + 3*g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3*g ≤ top)) ∧
     base + w ≤ top ∧ top ≤ dim ∧ cb + w + (w-1)*(g-1) ≤ dim ∧ top ≤ cb from
-    ⟨hw, hg, hz, hgb, hwt, htd, hcd, htc⟩)
+    ⟨hw, hg, hgb, hwt, htd, hcd, htc⟩)
 
 /-- Both parsed row guards follow from the top guard at their respective call coordinates.
 The top `cb` is a surface slot; adding `top` here is its single physical rebase. -/
@@ -120,12 +122,12 @@ theorem both_preconditions_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     qftSpec.pre gDefs F (callCtx c (v "expBase") (v "mx") (v "gradBits") (v "top" + v "cb")) ∧
       qftSpec.pre gDefs F (callCtx c (v "expBase" + v "mx") (v "my") (v "gradBits")
         (v "top" + v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1))) := by
-  obtain ⟨hx, hy, hg, hz, hgb, hfit, htd, hrec⟩ := bounds_of_top F c v hv htop
+  obtain ⟨hx, hy, hg, hab, hgt, hfit, htd, hrec⟩ := bounds_of_top F c v hv htop
   constructor
   · exact pre_of_bounds gDefs F c _ _ _ _ _ _ _ (hv "dim") (hv "gradBase") (hv "top")
-      hx hg hz hgb (by omega) htd (by omega) (by omega)
+      hx hg (Or.inr ⟨by omega, hgt⟩) (by omega) htd (by omega) (by omega)
   · exact pre_of_bounds gDefs F c _ _ _ _ _ _ _ (hv "dim") (hv "gradBase") (hv "top")
-      hy hg hz (by omega) hfit htd hrec (by omega)
+      hy hg (Or.inr ⟨by omega, hgt⟩) hfit htd hrec (by omega)
 
 #verify_clean callCtx_record_base
 #verify_clean bounds_of_top

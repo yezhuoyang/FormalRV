@@ -110,7 +110,7 @@ theorem kickCell_superOf (Q : Inst) (G : Geo Q) (u m : Nat) (hu : u < Q.w)
     c_eval (kickCell Q.dim Q.base Q.w Q.gradBase Q.g Q.cb u (1 + m)) (superOf Q.dim S α F) =
       superOf Q.dim S α (fun x ↦ cellAct Q u m (F x)) := by
   have hkt := kickTrips_le Q u
-  have hg := G.g2; have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim
+  have hg := G.g2; have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
   show c_eval (Com.meas (kickR Q u m)
     (Com.embedU (BaseUCom.CNOT (ctrlW Q u) (kickT Q m))) Com.cskip) _ = _
   rw [cif_superOf Q.dim S α F (kickR Q u m) (by unfold kickR; omega) _
@@ -152,7 +152,7 @@ theorem kickFold_superOf (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w)
     · refine superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
       simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     · have := kickTrips_le Q u
-      have := G.grad_base; have := G.base_cb
+      have := G.grad_sep; have := G.base_cb
       rw [kickFold_rest Q u (F x) n (kickR Q u n) (fun m hm ↦ by unfold kickR kickT; omega)]
       exact hrec x hx n (by omega)
 
@@ -175,7 +175,7 @@ theorem kickAct_kickR (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k m : N
     (hm : m < kickTrips Q.g u) :
     kickAct Q u (lab Q u u x k) (kickR Q u m) = Q.r.testBit (u - 1 - m) := by
   have := kickTrips_le Q u
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   rw [(kickAct_spec Q G u hu _ (fun m' hm' ↦ lab_kickR Q G u hu x k m' hm')).1 _
     (fun m' hm' ↦ by unfold kickR kickT; omega), lab_kickR Q G u hu x k m hm]
 
@@ -188,7 +188,7 @@ theorem kickAct_carry (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k j : N
 theorem kickAct_adderRec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k i : Nat)
     (hi : i < Q.g - 1) :
     kickAct Q u (lab Q u u x k) (adderRec Q.w Q.g Q.cb u + i) = false := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   rw [(kickAct_spec Q G u hu _ (fun m' hm' ↦ lab_kickR Q G u hu x k m' hm')).1 _
     (fun m hm ↦ by unfold kickT adderRec; omega)]
   exact lab_zero Q _ _ _ _ _ (fun j hj ↦ by unfold adderRec; omega)
@@ -198,7 +198,7 @@ theorem addAct_kickR (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k m : Na
     (hm : m < kickTrips Q.g u) :
     addAct Q.gradBase (Q.g - 2) (kickAct Q u (lab Q u u x k)) (kickR Q u m) =
       Q.r.testBit (u - 1 - m) := by
-  have hg := G.g2; have := G.grad_base; have := G.base_cb
+  have hg := G.g2; have := G.grad_sep; have := G.base_cb
   have := kickTrips_le Q u
   obtain ⟨J, hJ⟩ : ∃ J, Q.g = J + 2 := ⟨Q.g - 2, by omega⟩
   rw [show Q.g - 2 = J by omega]
@@ -211,7 +211,7 @@ theorem addAct_kickR (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k m : Na
 theorem kick_avoids_rec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (i : Nat)
     (hi : i < Q.g - 1) :
     ComAvoids (adderRec Q.w Q.g Q.cb u + i) (kick Q.dim Q.base Q.w Q.gradBase Q.g Q.cb u) := by
-  have := kickTrips_le Q u; have := G.grad_base; have := G.base_cb
+  have := kickTrips_le Q u; have := G.grad_sep; have := G.base_cb
   refine ComAvoids.foldl_range _ _ _ (fun k hk ↦ ?_)
   refine .meas _ (by unfold adderRec; omega)
     (.embedU _ ((BaseUCom.fresh_CNOT _ _ _).mp ⟨by unfold adderRec; omega,

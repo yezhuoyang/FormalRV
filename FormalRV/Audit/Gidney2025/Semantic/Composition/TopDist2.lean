@@ -64,7 +64,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
-  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") 0 (u "gradBits") cP)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
   (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
   (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
   (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)

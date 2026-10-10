@@ -1,10 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopDist2
 
 /-!
-★★ The `ensures` column of `gidney2025` at the top's output: the discrete-log rail and the
-accumulator rail read zero. Every branch of the composed invariant is a family whose labels hold
-zero there, and these wires are neither forgotten nor in the gradient frame, so the output is
-supported on them reading zero.
+★★ The `ensures` column of `gidney2025` at the top's output: the discrete-log rail above the
+gradient (which sits on the rail's first `gradBits` cells) and the accumulator rail read zero.
+Every branch of the composed invariant is a family whose labels hold zero there, and these wires
+are neither forgotten nor in the gradient frame, so the output is supported on them reading zero.
 -/
 
 set_option autoImplicit false
@@ -28,7 +28,8 @@ open ApproxFramed (arow aFuel)
 open ReadoutGraphSupport (Supported)
 
 /-- the `ensures` bands -/
-def eb1 : Band := .strided .q ((SExpr.var "dlogBase").add (.lit 1))
+def eb1 : Band := .strided .q
+  (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "gradBits"))).add (.lit 1))
   (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "D"))).add (.lit 1)) (.lit 3)
 def eb2 : Band := .strided .q ((SExpr.var "accBase").add (.lit 1))
   (((SExpr.var "accBase").add ((SExpr.lit 3).mul ((SExpr.var "f").add (.lit 1)))).add (.lit 1))
@@ -41,7 +42,8 @@ theorem trow_ensures :
   rfl
 
 /-- the two rails -/
-def rail1W (u : String → Nat) : List Nat := strideWires (u "dlogBase" + 1) 3 (u "D")
+def rail1W (u : String → Nat) : List Nat :=
+  strideWires (u "dlogBase" + 3 * u "gradBits" + 1) 3 (u "D" - u "gradBits")
 def rail2W (u : String → Nat) : List Nat := strideWires (u "accBase" + 1) 3 (u "f" + 1)
 
 theorem eb_wires (FL : Nat) (c : Ctx) (u : String → Nat)
@@ -49,13 +51,16 @@ theorem eb_wires (FL : Nat) (c : Ctx) (u : String → Nat)
     eb1.wires gDefs FL c = rail1W u ∧ eb2.wires gDefs FL c = rail2W u := by
   have V (s : String) := valN_var gDefs FL c s (u s) (hu s)
   constructor
-  · rw [eb1, wires_strided_q _ _ _ _ _ _ (u "dlogBase" + 1) (u "dlogBase" + 3 * u "D" + 1) 3
-      (valN_add _ _ _ _ _ _ _ (V "dlogBase") (valN_lit _ _ _ _))
+  · rw [eb1, wires_strided_q _ _ _ _ _ _ (u "dlogBase" + 3 * u "gradBits" + 1)
+      (u "dlogBase" + 3 * u "D" + 1) 3
+      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "dlogBase")
+        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "gradBits"))) (valN_lit _ _ _ _))
       (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "dlogBase")
         (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "D"))) (valN_lit _ _ _ _))
       (valN_lit _ _ _ _) (by norm_num), rail1W]
     congr 1
-    rw [show u "dlogBase" + 3 * u "D" + 1 - (u "dlogBase" + 1) = 3 * u "D" by omega]
+    rw [show u "dlogBase" + 3 * u "D" + 1 - (u "dlogBase" + 3 * u "gradBits" + 1) =
+      3 * (u "D" - u "gradBits") by omega]
     exact stride_cells _ _ (by norm_num)
   · rw [eb2, wires_strided_q _ _ _ _ _ _ (u "accBase" + 1) (u "accBase" + 3 * (u "f" + 1) + 1) 3
       (valN_add _ _ _ _ _ _ _ (V "accBase") (valN_lit _ _ _ _))
@@ -84,7 +89,7 @@ include N
 /-- every branch label of the composed invariant reads zero on both rails -/
 theorem lab6_adm (M : Nat) (x : Nat × Nat) : AdmR u (lab6 T u M x) := by
   have hed := N.expDlog; have hda := N.dlogAcc; have har := N.accRes
-  have hrt := res_top u N; have hge := N.gradExp; have hacd := N.accDim
+  have hrt := res_top u N; have hgD := N.gD; have hacd := N.accDim
   have hrecs := N.recs; have hrd := N.recDim; have hrtop := N.recTop
   have hmxy := N.mxy; have hmx := N.mx1; have hmy := N.my1; have hg2 := N.g2; have hgb := N.gb
   have htm : u "top" ≤ mzB u := Nat.le_add_right _ _
@@ -92,19 +97,19 @@ theorem lab6_adm (M : Nat) (x : Nat × Nat) : AdmR u (lab6 T u M x) := by
   have hq2 : q2B u = q1B u + u "mx" + (u "mx" - 1) * (u "gradBits" - 1) := rfl
   have hcb := cb_eq u N
   have hmzB : mzB u = u "top" + cWA u := rfl
-  have hN1 (q : Nat) (hq : ¬ ((q < 3 * u "gradBits") ∨
+  have hN1 (q : Nat) (hq : ¬ ((u "gradBase" ≤ q ∧ q < u "gradBase" + 3 * u "gradBits") ∨
       (u "expBase" ≤ q ∧ q < u "expBase" + u "mx") ∨
       (q1B u ≤ q ∧ q < q1B u + (u "mx" + (u "mx" - 1) * (u "gradBits" - 1))))) :
       ¬ Named (Q1 u) q := by
     unfold Named Q1 HoareQftMeasureValues.inst
-    simp only [v1]; simp [hgb]; omega
-  have hN2 (q : Nat) (hq : ¬ ((q < 3 * u "gradBits") ∨
+    simp only [v1]; simp; omega
+  have hN2 (q : Nat) (hq : ¬ ((u "gradBase" ≤ q ∧ q < u "gradBase" + 3 * u "gradBits") ∨
       (u "expBase" + u "mx" ≤ q ∧ q < u "expBase" + u "mx" + u "my") ∨
       (q2B u ≤ q ∧ q < q2B u + (u "my" + (u "my" - 1) * (u "gradBits" - 1))))) :
       ¬ Named (Q2 u) q := by
     unfold Named Q2 HoareQftMeasureValues.inst
-    simp only [v2]; simp [hgb]; omega
-  have hoff (q : Nat) (h1 : u "dlogBase" ≤ q) (h2 : q < u "resBase") :
+    simp only [v2]; simp; omega
+  have hoff (q : Nat) (h1 : u "gradBase" + 3 * u "gradBits" ≤ q) (h2 : q < u "resBase") :
       lab6 T u M x q = L3 T u x q := by
     unfold lab6
     rw [qπ_off _ _ _ q (by simp [Q2, HoareQftMeasureValues.inst, v2]; omega)
@@ -202,7 +207,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
-  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") 0 (u "gradBits") cP)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
   (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
   (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
   (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
@@ -215,9 +220,11 @@ theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
   have I := chain_inv F c T u hu hTab N CA CM CP C1 C2 hra hrowA FM cM hvM hblockM FP cP hvP hblockP
     F1 c1 hc1 hrow1 F2 c2 hc2 hrow2
   have hed := N.expDlog; have hda := N.dlogAcc; have har := N.accRes
-  have hrt := res_top u N; have hge := N.gradExp; have hacd := N.accDim
-  have hfit : ∀ i, i < u "gradBits" → 0 + 1 + 3 * i < u "dim" := by intro i hi; omega
-  obtain ⟨hUU, hUU'⟩ := gU_unitary (u "dim") 0 (u "gradBits") hfit
+  have hrt := res_top u N; have hgD := N.gD; have hacd := N.accDim
+  have hgb := N.gb
+  have hfit : ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i < u "dim" := by
+    intro i hi; omega
+  obtain ⟨hUU, hUU'⟩ := gU_unitary (u "dim") (u "gradBase") (u "gradBits") hfit
   have hr1 : ∀ w ∈ rail1W u, w < u "dim" := by
     intro w hw; obtain ⟨k, hk, rfl⟩ := (mem_stride3 _ _ w).mp hw; omega
   have hr2 : ∀ w ∈ rail2W u, w < u "dim" := by
@@ -231,8 +238,8 @@ theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
     refine ⟨fun w hw ↦ ?_, fun w hw ↦ ?_⟩
     · rw [← hag w (hr1 w hw) (hrailB w (Or.inl hw))]; exact hf.1 w hw
     · rw [← hag w (hr2 w hw) (hrailB w (Or.inr hw))]; exact hf.2 w hw
-  set ρ' := (gU (u "dim") 0 (u "gradBits"))ᴴ * ρ6 u CA CM CP C1 C2 *
-    gU (u "dim") 0 (u "gradBits") with hρ'
+  set ρ' := (gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ * ρ6 u CA CM CP C1 C2 *
+    gU (u "dim") (u "gradBase") (u "gradBits") with hρ'
   have hbr (M : Fin (2 ^ (W6 u).length)) :
       Pe u * keyBranch (u "dim") (W6 u) M.val ρ' = keyBranch (u "dim") (W6 u) M.val ρ' :=
     Pe_support u hr1 hr2 _ (HoareUnloop3Coherent.supported_of_family_off (B6 u) (B6_lt u N)
@@ -243,14 +250,14 @@ theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
     rw [Matrix.mul_sum]
     conv_rhs => rw [HoareLoop3Coherent.sum_branches (W6 u) ρ' I.cl]
     exact Finset.sum_congr rfl (fun M _ ↦ hbr M)
-  have hback : ρ6 u CA CM CP C1 C2 = gU (u "dim") 0 (u "gradBits") * ρ' *
-      (gU (u "dim") 0 (u "gradBits"))ᴴ := by
+  have hback : ρ6 u CA CM CP C1 C2 = gU (u "dim") (u "gradBase") (u "gradBits") * ρ' *
+      (gU (u "dim") (u "gradBase") (u "gradBits"))ᴴ := by
     rw [hρ']
     simp only [← Matrix.mul_assoc]
     rw [hUU', Matrix.one_mul, Matrix.mul_assoc, hUU', Matrix.mul_one]
-  have hcomm : Pe u * gU (u "dim") 0 (u "gradBits") = gU (u "dim") 0 (u "gradBits") * Pe u := by
-    have hb (ws : List Nat) (hws : ∀ w ∈ ws, u "dlogBase" ≤ w) :
-        ∀ q ∈ ws, ∀ i, i < u "gradBits" → 0 + 1 + 3 * i ≠ q := by
+  have hcomm : Pe u * gU (u "dim") (u "gradBase") (u "gradBits") = gU (u "dim") (u "gradBase") (u "gradBits") * Pe u := by
+    have hb (ws : List Nat) (hws : ∀ w ∈ ws, u "gradBase" + 3 * u "gradBits" ≤ w) :
+        ∀ q ∈ ws, ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i ≠ q := by
       intro q hq i hi; have := hws q hq; omega
     rw [Pe, Matrix.mul_assoc, gU_bandProj _ _ _ _ _ (hb _ (fun w hw ↦ by
         obtain ⟨k, hk, rfl⟩ := (mem_stride3 _ _ w).mp hw; omega)),

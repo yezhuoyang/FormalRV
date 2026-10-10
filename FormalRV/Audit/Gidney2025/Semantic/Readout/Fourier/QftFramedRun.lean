@@ -82,7 +82,7 @@ theorem mem_Bn (n w : Nat) (hw : w ∈ Bn Q n) :
 theorem adm_after_kick (u m : Nat) (hu : 1 ≤ u) (huw : u < Q.w) (hm : m < 2 ^ Q.w) (i : Idx) :
     AdderAdm (Q.g - 2) (adderRec Q.w Q.g Q.cb u) Q.gradBase
       (kickAct Q u (trunc Q.dim (clab Q u m i))) := by
-  have hg := G.g2; have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim
+  have hg := G.g2; have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
   have htop := adderRec_top Q G u hu huw
   have hge := adderRec_ge Q G u
   have hG' := geo_r Q G m hm
@@ -106,7 +106,7 @@ theorem adm_after_kick (u m : Nat) (hu : 1 ≤ u) (huw : u < Q.w) (hm : m < 2 ^ 
       (fun j hj ↦ by simp only [Qr_cb] at hj ⊢; omega)
 
 /-- ★ Trip `u` moves the canonical family of `u` stages to the pre-stage family. -/
-theorem trip_step (hgb0 : Q.gradBase = 0) (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
+theorem trip_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < adderRec Q.w Q.g Q.cb u)
     (C : BaseCom Q.dim) (R : AdderRows Q u C) (rho : DensityMat Q.dim)
     (I : BrInv (Wr Q u) B (SS Q u) (camp Q α u) (clab Q u) rho) :
@@ -118,7 +118,7 @@ theorem trip_step (hgb0 : Q.gradBase = 0) (u : Nat) (hu : 1 ≤ u) (huw : u < Q.
   have hB1 : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.dim :=
     fun w hw ↦ ⟨(hB w hw).1, by have := (hB w hw).2; omega⟩
   have I1 := kick_step Q G u huw B hB1 (SS Q u) (camp Q α u) (clab Q u) rho I
-  have I2 := adder_step Q G hgb0 u hu huw B hB C R (SS Q u) (camp Q α u) _ _ I1
+  have I2 := adder_step Q G u hu huw B hB C R (SS Q u) (camp Q α u) _ _ I1
     (fun m hm i _ ↦ adm_after_kick Q G u m hu huw
       (lt_of_lt_of_le (by rwa [Wr_length] at hm) (Nat.pow_le_pow_right (by decide) huw.le)) i)
   have hB2 : ∀ w ∈ recsD (adderRec Q.w Q.g Q.cb u) (Q.g - 2 + 1) ++ B,
@@ -142,12 +142,12 @@ theorem trip_step (hgb0 : Q.gradBase = 0) (u : Nat) (hu : 1 ≤ u) (huw : u < Q.
       Finset.sum_congr rfl (fun x _ ↦ ?_)))
     have e := reindex_core Q u m s x z (α (z + 2 ^ Q.dim * s))
     refine Eq.trans (Finset.sum_congr rfl (fun k _ ↦ ?_)) (e.trans rfl)
-    rw [trip_labels_clab Q G hgb0 u m huw hmw (z, s, x, k)]
+    rw [trip_labels_clab Q G u m huw hmw (z, s, x, k)]
     rfl
   rw [hv]
 
 /-- the invariant after the first stage and `n` trips -/
-theorem run_trips (hgb0 : Q.gradBase = 0) (Ca Cs : Nat → BaseCom Q.dim)
+theorem run_trips (Ca Cs : Nat → BaseCom Q.dim)
     (hA : ∀ u, 1 ≤ u → u < Q.w → AdderRows Q u (Ca u))
     (hS : ∀ u, u < Q.w → StageRows Q u (Cs u)) (rho : DensityMat Q.dim)
     (I0 : BrInv (Wr Q 1) [] (SS Q 1) (camp Q α 1) (clab Q 1) rho) :
@@ -156,7 +156,7 @@ theorem run_trips (hgb0 : Q.gradBase = 0) (Ca Cs : Nat → BaseCom Q.dim)
         (c_eval (tripsG Q Ca Cs n) rho)
   | 0, _ => I0
   | n + 1, hn => by
-    have ih := run_trips hgb0 Ca Cs hA hS rho I0 n (by omega)
+    have ih := run_trips Ca Cs hA hS rho I0 n (by omega)
     have hcd := G.cb_dim
     unfold tripsG
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq]
@@ -164,7 +164,7 @@ theorem run_trips (hgb0 : Q.gradBase = 0) (Ca Cs : Nat → BaseCom Q.dim)
     simp only [c_eval_useq]
     have hB : ∀ w ∈ Bn Q n, Q.cb + Q.w ≤ w ∧ w < adderRec Q.w Q.g Q.cb (1 + n) :=
       fun w hw ↦ mem_Bn Q G n w hw
-    have I1 := trip_step Q G α hgb0 (1 + n) (by omega) (by omega) (Bn Q n) hB (Ca (1 + n))
+    have I1 := trip_step Q G α (1 + n) (by omega) (by omega) (Bn Q n) hB (Ca (1 + n))
       (hA (1 + n) (by omega) (by omega)) _ (by rw [show 1 + n = n + 1 by omega]; exact ih)
     have htop := adderRec_top Q G (1 + n) (by omega) (by omega)
     have I2 := stage_step Q G α (1 + n) (by omega) _ (fun w hw ↦ by
@@ -178,7 +178,7 @@ theorem run_trips (hgb0 : Q.gradBase = 0) (Ca Cs : Nat → BaseCom Q.dim)
     exact I2
 
 /-- ★ The whole unit: from the canonical family of no stage to that of `w` stages. -/
-theorem run (hgb0 : Q.gradBase = 0) (Ca Cs : Nat → BaseCom Q.dim)
+theorem run (Ca Cs : Nat → BaseCom Q.dim)
     (hA : ∀ u, 1 ≤ u → u < Q.w → AdderRows Q u (Ca u))
     (hS : ∀ u, u < Q.w → StageRows Q u (Cs u)) (rho : DensityMat Q.dim)
     (hpos : rho.PosSemidef)
@@ -198,7 +198,7 @@ theorem run (hgb0 : Q.gradBase = 0) (Ca Cs : Nat → BaseCom Q.dim)
         subst this; rfl)
   have I0 := stage_step Q G α 0 hw [] (fun w hw ↦ absurd hw List.not_mem_nil) (Cs 0)
     (hS 0 hw) rho I00
-  have I := run_trips Q G α hgb0 Ca Cs hA hS _ I0 (Q.w - 1) (by omega)
+  have I := run_trips Q G α Ca Cs hA hS _ I0 (Q.w - 1) (by omega)
   rw [show Q.w - 1 + 1 = Q.w by omega] at I
   unfold commandG
   rw [c_eval_useq]

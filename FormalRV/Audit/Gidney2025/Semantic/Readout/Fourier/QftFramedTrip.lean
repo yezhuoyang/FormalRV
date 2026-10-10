@@ -123,7 +123,7 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
     (I : BrInv (Wr Q u) B (SS Q u) (pamp Q α u) (clab Q u) rho) :
     BrInv (Wr Q (u + 1)) B (SS Q (u + 1)) (camp Q α (u + 1)) (clab Q (u + 1))
       (c_eval C rho) := by
-  have hcb := G.cb_dim; have hbc := G.base_cb; have hgb := G.grad_base
+  have hcb := G.cb_dim; have hbc := G.base_cb; have hgb := G.grad_sep
   have hW := Wr_lt Q G u hu.le
   have hB' : ∀ w ∈ B, w < Q.dim := fun w hw ↦ (hB w hw).2
   have hN : ∀ w ∈ [Q.cb + u], w < Q.dim := by
@@ -217,7 +217,7 @@ theorem kick_pair (u : Nat) (hu : u < Q.w) (f g : Nat → Bool)
   | 0, _ => by simp
   | n + 1, hn => by
     have hkt := kickTrips_le Q u
-    have hg := G.g2; have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim
+    have hg := G.g2; have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq,
       kick_pair u hu f g hfg n (by omega)]
     simp only [List.foldl_append, List.foldl_cons, List.foldl_nil]
@@ -247,7 +247,7 @@ theorem kick_rows (u : Nat) (hu : u < Q.w) (f g : Nat → Bool)
 theorem kickFree_B (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.dim) :
     ∀ w ∈ B, KickFree Q w := by
   intro w hw
-  have := (hB w hw).1; have := G.grad_base; have := G.base_cb
+  have := (hB w hw).1; have := G.grad_sep; have := G.base_cb
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
 /-- ★ The kickback of trip `u` on the invariant: labels move by `kickAct`. -/
@@ -272,7 +272,7 @@ theorem kick_step (u : Nat) (hu : u < Q.w) (B : List Nat)
     (fun f _ w hw ↦ keep_of_framesIn B hB' (KickFree Q) hBK (kickAct Q u) hK f w hw)
     (fun f _ w hw ↦ by
       obtain ⟨j, hj, rfl⟩ := (mem_Wr Q u w).mp hw
-      have := G.grad_base; have := G.base_cb; have := G.cb_dim
+      have := G.grad_sep; have := G.base_cb; have := G.cb_dim; have := G.g2
       show kickAct Q u (trunc Q.dim f) (Q.cb + j) = f (Q.cb + j)
       unfold kickAct
       rw [kickFold_rest Q u _ _ _ (fun m hm ↦ by unfold kickT; omega),
@@ -302,7 +302,7 @@ theorem adderRec_top (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w) :
 
 /-- ★ The adder of trip `u` on the invariant: labels move by `addAct`, its records join the
 forgotten wires. -/
-theorem adder_step (hgb0 : Q.gradBase = 0) (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
+theorem adder_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < adderRec Q.w Q.g Q.cb u)
     (C : BaseCom Q.dim) (R : AdderRows Q u C) {ι : Type} (S : Finset ι) (a : Nat → ι → ℂ)
     (L : Nat → ι → Nat → Bool) (rho : DensityMat Q.dim) (I : BrInv (Wr Q u) B S a L rho)
@@ -310,7 +310,7 @@ theorem adder_step (hgb0 : Q.gradBase = 0) (u : Nat) (hu : 1 ≤ u) (huw : u < Q
       AdderAdm (Q.g - 2) (adderRec Q.w Q.g Q.cb u) Q.gradBase (L m x)) :
     BrInv (Wr Q u) (recsD (adderRec Q.w Q.g Q.cb u) (Q.g - 2 + 1) ++ B) S a
       (fun m x ↦ addAct Q.gradBase (Q.g - 2) (trunc Q.dim (L m x))) (c_eval C rho) := by
-  have hg := G.g2; have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim
+  have hg := G.g2; have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
   have htop := adderRec_top Q G u hu huw
   have hge := adderRec_ge Q G u
   have hW := Wr_lt Q G u huw.le
@@ -325,7 +325,7 @@ theorem adder_step (hgb0 : Q.gradBase = 0) (u : Nat) (hu : 1 ≤ u) (huw : u < Q
     intro w hw q hq he
     obtain ⟨j, hj, rfl⟩ := (mem_Wr Q u q).mp hq
     have := (mem_recsD _ _ _).mp hw; omega
-  have hA : FramesIn (OffGrad Q) (addAct Q.gradBase (Q.g - 2)) := framesIn_addAct Q G hgb0
+  have hA : FramesIn (OffGrad Q) (addAct Q.gradBase (Q.g - 2)) := framesIn_addAct Q G
   have hBP : ∀ w ∈ B, OffGrad Q w := fun w hw ↦ by
     have := (hB w hw).1; unfold OffGrad; omega
   have hWP : ∀ w ∈ Wr Q u, OffGrad Q w := fun w hw ↦ by
@@ -355,13 +355,13 @@ theorem clab_high (u M : Nat) (hu : u ≤ Q.w) (hM : M < 2 ^ Q.w) (i : Idx) :
   exact writeAll_high (Qr Q M) i.1 _
     (fun q' hq' ↦ lab_high (Qr Q M) (geo_r Q G M hM) _ _ _ _ q' hu hq') q hq
 
-theorem trip_labels_clab (hgb0 : Q.gradBase = 0) (u M : Nat) (huw : u < Q.w)
+theorem trip_labels_clab (u M : Nat) (huw : u < Q.w)
     (hM : M < 2 ^ Q.w) (i : Idx) :
     kickAct Q u (trunc Q.dim (addAct Q.gradBase (Q.g - 2) (trunc Q.dim
         (kickAct Q u (trunc Q.dim (clab Q u M i)))))) =
       labZ (Qr Q M) i.1 u u i.2.2.1 ((kickWord (Qr Q M) u i.2.2.1 + i.2.2.2) % 2 ^ Q.g) := by
-  have hA : FramesIn (OffGrad Q) (addAct Q.gradBase (Q.g - 2)) := framesIn_addAct Q G hgb0
-  have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim
+  have hA : FramesIn (OffGrad Q) (addAct Q.gradBase (Q.g - 2)) := framesIn_addAct Q G
+  have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
   rw [trunc_of_high _ (clab_high Q G u M huw.le hM i)]
   have hhigh : ∀ q, Q.dim ≤ q →
       addAct Q.gradBase (Q.g - 2) (trunc Q.dim (kickAct Q u (clab Q u M i))) q = false := by
@@ -369,7 +369,7 @@ theorem trip_labels_clab (hgb0 : Q.gradBase = 0) (u M : Nat) (huw : u < Q.w)
     rw [hA.fixes _ q (by unfold OffGrad; omega)]
     unfold trunc; rw [if_neg (by omega)]
   rw [trunc_of_high _ hhigh]
-  exact trip_labZ (Qr Q M) (geo_r Q G M hM) hgb0 u huw i.1 i.2.2.1 i.2.2.2
+  exact trip_labZ (Qr Q M) (geo_r Q G M hM) u huw i.1 i.2.2.1 i.2.2.2
 
 end steps
 

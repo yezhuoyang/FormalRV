@@ -238,11 +238,11 @@ theorem wires_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
 theorem hfit_of_requires (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c)
     (hr : SProp'.holds gDefs F c row.requires) : ∀ i, i < M → wire A i < dim := by
   change SProp'.holds gDefs F c (.and (.cmp .lt (.lit 0) (.var "g"))
-    (.and (.cmp .eq (.var "gradBase") (.lit 0)) (.allLt "k" (.var "g") (.cmp .lt
+    (.allLt "k" (.var "g") (.cmp .lt
       (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1))
-      (.var "dim"))))) at hr
+      (.var "dim")))) at hr
   intro i hi
-  have hh := hr.2.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using hi)
+  have hh := hr.2 i (by simpa only [evalF_var_any, h.hM, toN_natCast] using hi)
   have hk := h.bind "k" (by decide) (by decide) (by decide) (i : ℂ)
   have hki : (c.withVar "k" (i : ℂ)).lookupVar "k" = (i : ℂ) := lookupVar_withVar_shadows _ _ _
   have he : SExpr.evalF gDefs F (c.withVar "k" (i : ℂ))

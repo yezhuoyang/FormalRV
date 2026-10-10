@@ -109,7 +109,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrowA : SourceRow arow gDefs (aFuel F (uA u)) (cA c u) (u "dim") CA)
   (FM : Nat) (cM : Ctx) (hvM : HoareMzFramedRow.Values cM (vM u))
   (hblockM : Block mzRow gDefs FM cM (u "dim") CM)
-  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") 0 (u "gradBits") cP)
+  (FP : Nat) (cP : Ctx) (hvP : GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") cP)
   (hblockP : Block GradientPrepFramed.row gDefs FP cP (u "dim") CP)
   (F1 : Nat) (c1 : Ctx) (hc1 : HoareQftMeasureValues.RowCtx (v1 u) c1)
   (hrow1 : SourceRow mrow gDefs (F1 + 2) c1 (u "dim") C1)
@@ -125,13 +125,14 @@ theorem branch_trace (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     F1 c1 hc1 hrow1 F2 c2 hc2 hrow2
   have hed := N.expDlog; have hda := N.dlogAcc; have har := N.accRes
   have hrt := res_top u N; have hrecs := N.recs; have hrtop := N.recTop; have hrd := N.recDim
-  have hcb := cb_eq u N; have hg2 := N.g2; have hge := N.gradExp; have htd := N.topDim
+  have hcb := cb_eq u N; have hg2 := N.g2; have hgb := N.gb; have hgD := N.gD; have htd := N.topDim
   have hmx := N.mx1; have hmy := N.my1; have hmxy := N.mxy
   have hmzB : mzB u = u "top" + cWA u := rfl
   have hq1 : q1B u = u "top" + u "cb" := rfl
   have hq2 : q2B u = q1B u + u "mx" + (u "mx" - 1) * (u "gradBits" - 1) := rfl
-  have hfit : ∀ i, i < u "gradBits" → 0 + 1 + 3 * i < u "dim" := by intro i hi; omega
-  obtain ⟨hUU, hUU'⟩ := gU_unitary (u "dim") 0 (u "gradBits") hfit
+  have hfit : ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i < u "dim" := by
+    intro i hi; omega
+  obtain ⟨hUU, hUU'⟩ := gU_unitary (u "dim") (u "gradBase") (u "gradBits") hfit
   have G1 := qgeo (v1 u) (v1_num u N) 0 (Nat.two_pow_pos _)
   have G2 := qgeo (v2 u) (v2_num u N) 0 (Nat.two_pow_pos _)
   -- every forgotten wire is on the device, every record wire off the gradient band
@@ -148,7 +149,7 @@ theorem branch_trace (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     · obtain ⟨k, hk, rfl⟩ := (mem_mzR (vM u) w).mp h
       simp only [vM] at hk ⊢; simp at hk ⊢; omega
     · exact ((mem_RAw u w).mp h).1
-  have hW6 : ∀ q ∈ W6 u, ∀ i, i < u "gradBits" → 0 + 1 + 3 * i ≠ q := by
+  have hW6 : ∀ q ∈ W6 u, ∀ i, i < u "gradBits" → u "gradBase" + 1 + 3 * i ≠ q := by
     intro q hq i hi
     unfold W6 at hq
     rcases List.mem_append.mp hq with h | h

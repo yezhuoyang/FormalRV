@@ -310,9 +310,9 @@ def uP (s : String) : Nat := (GExpr.var s).eval params []
 noncomputable def aenvP : ArrEnv :=
   [ ("Tanf", tanfR), ("Tbar", tbarR), ("Pmod", prR), ("Pm1", fun k => prR k - 1) ]
 
-theorem uP_recTop : uP "recTop" = 1053613547 := rfl
-theorem uP_dim : uP "dim" = 1053613547 := rfl
-theorem uP_top : uP "top" = 1791 := rfl
+theorem uP_recTop : uP "recTop" = 1053613451 := rfl
+theorem uP_dim : uP "dim" = 1053613451 := rfl
+theorem uP_top : uP "top" = 1695 := rfl
 theorem uP_P : uP "P" = 21640 := rfl
 theorem uP_modN : uP "modN" = FormalRV.Shor.Witness.RSA2048.N := rfl
 

@@ -39,7 +39,9 @@ structure Inst where
 structure Geo (Q : Inst) : Prop where
   w_pos : 0 < Q.w
   g2 : 2 ≤ Q.g
-  grad_base : Q.gradBase + 3 * Q.g ≤ Q.base
+  /-- the gradient band lies below the data word, or between the data word and the records -/
+  grad_sep : Q.gradBase + 3 * Q.g ≤ Q.base ∨
+    (Q.base + Q.w ≤ Q.gradBase ∧ Q.gradBase + 3 * Q.g ≤ Q.cb)
   base_cb : Q.base + Q.w ≤ Q.cb
   cb_dim : Q.cb + Q.w + (Q.w - 1) * (Q.g - 1) ≤ Q.dim
   r_lt : Q.r < 2 ^ Q.w
@@ -90,33 +92,33 @@ theorem lab_rail1 (Q : Inst) (sd sr x k j : Nat) (hj : j < Q.g) :
 
 theorem lab_rail0 (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.g) :
     lab Q sd sr x k (rail0 Q j) = false := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   unfold lab rail0
   rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
 theorem lab_rail2 (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.g) :
     lab Q sd sr x k (rail2 Q j) = false := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   unfold lab rail2
   rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
 theorem lab_data_lo (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.w - sd) :
     lab Q sd sr x k (Q.base + j) = x.testBit j := by
-  have := G.grad_base
+  have := G.grad_sep
   unfold lab
   rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩]
   congr 1; omega
 
 theorem lab_data_hi (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (h1 : Q.w - sd ≤ j)
     (h2 : j < Q.w) : lab Q sd sr x k (Q.base + j) = Q.r.testBit (Q.w - 1 - j) := by
-  have := G.grad_base
+  have := G.grad_sep
   unfold lab
   rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
   congr 1; omega
 
 theorem lab_rec (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < sr) :
     lab Q sd sr x k (Q.cb + j) = Q.r.testBit j := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   unfold lab
   rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
   congr 1; omega
@@ -157,7 +159,7 @@ theorem classify (Q : Inst) (G : Geo Q) (i : Nat) :
     (∃ j, j < Q.g ∧ i = rail2 Q j) ∨ (∃ j, j < Q.w ∧ i = Q.base + j) ∨
     (∃ j, j < Q.w + (Q.w - 1) * (Q.g - 1) ∧ i = Q.cb + j) ∨
     Outside Q.base Q.w Q.gradBase Q.g Q.cb i := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   by_cases h1 : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g
   · rcases (by omega : (i - Q.gradBase) % 3 = 0 ∨ (i - Q.gradBase) % 3 = 1 ∨
         (i - Q.gradBase) % 3 = 2) with h | h | h
@@ -320,7 +322,7 @@ theorem kickAct_spec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (f : Nat �
     (∀ m, m < kickTrips Q.g u → kickAct Q u f (kickT Q m) =
       xor (f (kickT Q m)) (Q.r.testBit (u - 1 - m) && f (ctrlW Q u))) := by
   have hkt := kickTrips_le Q u
-  have hg := G.g2; have hgb := G.grad_base; have hbc := G.base_cb
+  have hg := G.g2; have hgb := G.grad_sep; have hbc := G.base_cb
   have key : ∀ n, n ≤ kickTrips Q.g u →
       (∀ i, (∀ m, m < n → i ≠ kickT Q m) →
         (List.range n).foldl (fun f m ↦ cellAct Q u m f) f i = f i) ∧
@@ -378,7 +380,7 @@ and nothing else changes -/
 theorem trip_labels (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k : Nat) :
     kickAct Q u (addAct Q.gradBase (Q.g - 2) (kickAct Q u (lab Q u u x k))) =
       lab Q u u x ((kickWord Q u x + k) % 2 ^ Q.g) := by
-  have hg := G.g2; have hgb := G.grad_base; have hbc := G.base_cb
+  have hg := G.g2; have hgb := G.grad_sep; have hbc := G.base_cb
   have hkt := kickTrips_le Q u
   set f0 := lab Q u u x k with hf0
   have hrec0 : ∀ m, m < kickTrips Q.g u → f0 (kickR Q u m) = Q.r.testBit (u - 1 - m) := by
@@ -584,14 +586,14 @@ theorem lab_next_data : lab Q (u + 1) u x k (dataW Q u) = Q.r.testBit u := by
   congr 1; omega
 
 theorem lab_next_rec : lab Q (u + 1) u x k (Q.cb + u) = false := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   unfold lab
   rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
 /-- away from the stage wire, the stage-`u` label at `x` is the next label at `x` -/
 theorem lab_stage_lo_off (i : Nat) (hi : i ≠ dataW Q u) :
     lab Q u u x k i = lab Q (u + 1) u x k i := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   unfold dataW at hi
   unfold lab
   by_cases h1 : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g ∧ (i - Q.gradBase) % 3 = 1
@@ -611,7 +613,7 @@ theorem lab_stage_lo_off (i : Nat) (hi : i ≠ dataW Q u) :
 /-- away from the stage wire, the stage-`u` label at `2^p + x` is the next label at `x` -/
 theorem lab_stage_hi_off (i : Nat) (hi : i ≠ dataW Q u) :
     lab Q u u (2 ^ (Q.w - 1 - u) + x) k i = lab Q (u + 1) u x k i := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   unfold dataW at hi
   unfold lab
   by_cases h1 : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g ∧ (i - Q.gradBase) % 3 = 1
@@ -651,7 +653,7 @@ theorem update_stage_self :
 
 theorem update_stage_rec :
     update (lab Q (u + 1) u x k) (Q.cb + u) (Q.r.testBit u) = lab Q (u + 1) (u + 1) x k := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   funext i
   by_cases hi : i = Q.cb + u
   · subst hi

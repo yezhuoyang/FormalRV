@@ -85,17 +85,17 @@ end top
 theorem analytic_top (FL : Nat) (c : Ctx) (u : String → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c trow.requires) :
     2 ≤ u "mx" - u "my" ∧ 0 < u "ehLogD" ∧ u "ehLogD" < 2 ^ (u "mx" - u "my") := by
-  have h31 := holds_conj _ _ _ 31 _ hr
-  change SProp'.holds gDefs FL c (.cmp .le (.lit 2) (.sub (.var "mx") (.var "my"))) at h31
+  have h32 := holds_conj _ _ _ 32 _ hr
+  change SProp'.holds gDefs FL c (.cmp .le (.lit 2) (.sub (.var "mx") (.var "my"))) at h32
   simp only [SProp'.holds, CmpOp.rel, evalF_sub_any, evalF_var_any, evalF_lit_any, hu, toI,
-    Complex.sub_re, Complex.natCast_re, Int.floor_natCast] at h31
-  norm_num at h31
+    Complex.sub_re, Complex.natCast_re, Int.floor_natCast] at h32
+  norm_num at h32
   have hm : 2 ≤ u "mx" - u "my" := by omega
   have hmxy : u "my" ≤ u "mx" := by omega
   have V (s : String) := valN_var gDefs FL c s (u s) (hu s)
-  refine ⟨hm, lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "ehLogD") (holds_conj _ _ _ 32 _ hr),
+  refine ⟨hm, lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "ehLogD") (holds_conj _ _ _ 33 _ hr),
     lt_of_holds _ _ _ _ _ _ _ (V "ehLogD") (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-      (valN_sub _ _ _ _ _ _ _ (V "mx") (V "my") hmxy)) (holds_conj _ _ _ 33 _ hr)⟩
+      (valN_sub _ _ _ _ _ _ _ (V "mx") (V "my") hmxy)) (holds_conj _ _ _ 34 _ hr)⟩
 
 /-- the measured accumulator's row at its context -/
 theorem mz_block (FM : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) :
@@ -105,22 +105,22 @@ theorem mz_block (FM : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookup
 
 /-- the readouts' rows at their contexts -/
 theorem q1_row (F1 : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
-    (hrb : c.recBase = u "top") (hgb : u "gradBase" = 0) :
+    (hrb : c.recBase = u "top") :
     SourceRow mrow gDefs (F1 + 2) (cQ1 c u) (u "dim")
-      (HoareQftMeasureLowering.command (u "dim") (u "expBase") (u "mx") 0 (u "gradBits")
-        (q1B u)) := by
+      (HoareQftMeasureLowering.command (u "dim") (u "expBase") (u "mx") (u "gradBase")
+        (u "gradBits") (q1B u)) := by
   have h := QftMeasureFramed.gqft_source_row F1 (v1 u) (cQ1 c u) (cQ1_row c u hu hrb)
-  have hg : v1 u "gradBase" = 0 := by simp [v1, hgb]
+  have hg : v1 u "gradBase" = u "gradBase" := by simp [v1]
   rw [hg] at h
   exact h
 
 theorem q2_row (F2 : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
-    (hrb : c.recBase = u "top") (hgb : u "gradBase" = 0) :
+    (hrb : c.recBase = u "top") :
     SourceRow mrow gDefs (F2 + 2) (cQ2 c u) (u "dim")
-      (HoareQftMeasureLowering.command (u "dim") (u "expBase" + u "mx") (u "my") 0
+      (HoareQftMeasureLowering.command (u "dim") (u "expBase" + u "mx") (u "my") (u "gradBase")
         (u "gradBits") (q2B u)) := by
   have h := QftMeasureFramed.gqft_source_row F2 (v2 u) (cQ2 c u) (cQ2_row c u hu hrb)
-  have hg : v2 u "gradBase" = 0 := by simp [v2, hgb]
+  have hg : v2 u "gradBase" = u "gradBase" := by simp [v2]
   rw [hg] at h
   exact h
 
@@ -128,10 +128,10 @@ theorem q2_row (F2 : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVa
 theorem top_output (u : String → Nat) (N : TopNum u) (CA : BaseCom (u "dim")) :
     c_eval (topCmd u CA) (outerOf (u "dim") (fun _ ↦ false) (fun _ ↦ false)) =
       ρ6 u CA (MzOutcomes.mzChain (u "dim") (u "accBase" + 1) 3 (mzB u) (u "f" + 1))
-        (SemanticProof.gpCom (u "dim") 0 (u "gradBits"))
-        (HoareQftMeasureLowering.command (u "dim") (u "expBase") (u "mx") 0 (u "gradBits")
-          (q1B u))
-        (HoareQftMeasureLowering.command (u "dim") (u "expBase" + u "mx") (u "my") 0
+        (SemanticProof.gpCom (u "dim") (u "gradBase") (u "gradBits"))
+        (HoareQftMeasureLowering.command (u "dim") (u "expBase") (u "mx") (u "gradBase")
+          (u "gradBits") (q1B u))
+        (HoareQftMeasureLowering.command (u "dim") (u "expBase" + u "mx") (u "my") (u "gradBase")
           (u "gradBits") (q2B u)) := by
   have hE : u "expBase" + u "m" ≤ u "dim" := by
     have := N.expDlog; have := N.dlogAcc; have := N.accRes; have := res_top u N

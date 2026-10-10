@@ -97,7 +97,7 @@ theorem stage_rows (F : Nat) (v : String → Nat) (c : Ctx)
     (hu : u < v "w") :
     StageRows (HoareQftMeasureValues.inst v r) u
       (HoareQftStageContract.stageCom (v "dim") (v "base" + (v "w" - 1 - u)) (v "cb" + u)) := by
-  have hgb := G.grad_base; have hbc := G.base_cb; have hcd := G.cb_dim
+  have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
   simp only [HoareQftMeasureValues.inst] at hgb hbc hcd
   have hcu := stC_row v c hc (v "w") u (v "cb")
   have hgu : HoareQftStageContract.Geometry (stV v (v "w") u (v "cb")) := by
@@ -127,7 +127,7 @@ theorem adder_rows_q (F : Nat) (c : Ctx) (Q : Inst) (G : Geo Q) (u : Nat) (hu : 
     (huw : u < Q.w) :
     AdderRows Q u (ConstAdders.addNoCarryComAt Q.dim Q.gradBase Q.g (adderRec Q.w Q.g Q.cb u)) := by
   refine ⟨fun f g hf hg ↦ ?_⟩
-  have hg2 := G.g2; have hgb := G.grad_base; have hbc := G.base_cb
+  have hg2 := G.g2; have hgb := G.grad_sep; have hbc := G.base_cb
   have htop := adderRec_top Q G u hu huw
   have hge := adderRec_ge Q G u
   set cb := adderRec Q.w Q.g Q.cb u with hcbdef
@@ -197,9 +197,7 @@ theorem gqft_source_row (F : Nat) (v : String → Nat) (c : Ctx)
   have hreq' := hreq
   change SProp'.holds gDefs (F + 2) _ ResourceProof.gQftReq.requires at hreq'
   rw [HoareQftMeasureValues.requires_shape] at hreq'
-  obtain ⟨_, _, h3, _, _, _, _, h8⟩ := hreq'
-  have hgb0 : v "gradBase" = 0 := eq_of_holds _ _ _ _ _ _ _
-    (hvv "gradBase" (by simp [HoareQftMeasureValues.names])) (valN_lit _ _ _ _) h3
+  obtain ⟨_, _, _, _, _, _, h8⟩ := hreq'
   have htc : v "top" ≤ v "cb" := le_of_holds _ _ _ _ _ _ _
     (hvv "top" (by simp [HoareQftMeasureValues.names]))
     (hvv "cb" (by simp [HoareQftMeasureValues.names])) h8
@@ -239,7 +237,7 @@ theorem gqft_source_row (F : Nat) (v : String → Nat) (c : Ctx)
   rw [vec_in _ G F _ hQV] at hin
   have hpos : ρ.PosSemidef := by rw [hin]; exact Matrix.posSemidef_self_mul_conjTranspose _
   have h0 := hin.trans (FormalRV.QParamSpec.BasisTransport.superOf_eq_ket _ _ _ _).symm
-  have I := run _ G _ hgb0 _ _ (fun u hu1 hu2 ↦ adder_rows_q (F + 2) c _ G u hu1 hu2)
+  have I := run _ G _ _ _ (fun u hu1 hu2 ↦ adder_rows_q (F + 2) c _ G u hu1 hu2)
     (fun u hu ↦ stage_rows (F + 2) v _ hcr r G htc u hu) ρ hpos h0
   exact post_of_inv _ G F _ hQV r hrw hrv htop hrec _ I
 

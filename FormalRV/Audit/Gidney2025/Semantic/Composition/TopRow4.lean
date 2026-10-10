@@ -54,10 +54,10 @@ theorem top_state (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) :
   obtain ⟨hra, -, hrowA⟩ := approx_at F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr 0
   rw [top_output u N]
   exact top_rails (F + 1) c T u hu hTab N _ _ _ _ _ hra hrowA 0 (cM c u) (cM_values c u hu)
-    (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu N.gb)
-    (GradientPrepFramed.block 0 (u "dim") 0 (u "gradBits") (cP c u) (cP_vals c u hu N.gb))
-    0 (cQ1 c u) (cQ1_row c u hu hrb) (q1_row 0 c u hu hrb N.gb)
-    0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb N.gb)
+    (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu)
+    (GradientPrepFramed.block 0 (u "dim") (u "gradBase") (u "gradBits") (cP c u) (cP_vals c u hu))
+    0 (cQ1 c u) (cQ1_row c u hu hrb) (q1_row 0 c u hu hrb)
+    0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb)
 
 /-- ★★★ the framed `gidney2025` row at the lowered program: from `|0⟩` on every wire, the
 discrete-log rail and the accumulator rail read zero -/
@@ -117,10 +117,10 @@ theorem top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     ⟨topFuel F u - 3, by have := topFuel_three F u; omega⟩
   rw [top_output u N, hF3]
   exact top_outcome_iff (F + 1) c T u hu hTab N _ _ _ _ _ hra hrowA 0 (cM c u) (cM_values c u hu)
-    (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu N.gb)
-    (GradientPrepFramed.block 0 (u "dim") 0 (u "gradBits") (cP c u) (cP_vals c u hu N.gb))
-    0 (cQ1 c u) (cQ1_row c u hu hrb) (q1_row 0 c u hu hrb N.gb)
-    0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb N.gb) F3 hrb
+    (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu)
+    (GradientPrepFramed.block 0 (u "dim") (u "gradBase") (u "gradBits") (cP c u) (cP_vals c u hu))
+    0 (cQ1 c u) (cQ1_row c u hu hrb) (q1_row 0 c u hu hrb)
+    0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb) F3 hrb
     (analytic_top _ c u hu hr).1
 
 /-- ★★★ under the paper's Assumption 2 (`Assumption2Gap`, a deviant budget `δ ≤ 1/4`), the

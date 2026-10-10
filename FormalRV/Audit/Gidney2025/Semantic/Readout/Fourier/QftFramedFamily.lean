@@ -29,7 +29,7 @@ open QftStageFramed (om om_zero om_one_zero om_one_one)
 def Qr (Q : Inst) (r : Nat) : Inst := { Q with r := r }
 
 theorem geo_r (Q : Inst) (G : Geo Q) (r : Nat) (hr : r < 2 ^ Q.w) : Geo (Qr Q r) :=
-  ⟨G.w_pos, G.g2, G.grad_base, G.base_cb, G.cb_dim, hr⟩
+  ⟨G.w_pos, G.g2, G.grad_sep, G.base_cb, G.cb_dim, hr⟩
 
 /-- `lab` after `u` stages reads the readout word only below `u` -/
 theorem lab_r_congr (Q : Inst) (r1 r2 u x k : Nat) (hu : u ≤ Q.w)

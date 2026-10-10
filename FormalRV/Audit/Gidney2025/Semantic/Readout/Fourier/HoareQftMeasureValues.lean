@@ -69,14 +69,15 @@ theorem binders_shape :
 theorem requires_shape : gQftReq.requires =
     .and (.cmp .lt (.lit 0) (.var "w"))
       (.and (.cmp .le (.lit 2) (.var "g"))
-        (.and (.cmp .eq (.var "gradBase") (.lit 0))
-          (.and (.cmp .le ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))) (.var "base"))
-            (.and (.cmp .le ((SExpr.var "base").add (.var "w")) (.var "top"))
-              (.and (.cmp .le (.var "top") (.var "dim"))
-                (.and (.cmp .le (((SExpr.var "cb").add (.var "w")).add
-                    (((SExpr.var "w").sub (.lit 1)).mul ((SExpr.var "g").sub (.lit 1))))
-                    (.var "dim"))
-                  (.cmp .le (.var "top") (.var "cb")))))))) := rfl
+        (.and (.or (.cmp .le ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))) (.var "base"))
+            (.and (.cmp .le ((SExpr.var "base").add (.var "w")) (.var "gradBase"))
+              (.cmp .le ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))) (.var "top"))))
+          (.and (.cmp .le ((SExpr.var "base").add (.var "w")) (.var "top"))
+            (.and (.cmp .le (.var "top") (.var "dim"))
+              (.and (.cmp .le (((SExpr.var "cb").add (.var "w")).add
+                  (((SExpr.var "w").sub (.lit 1)).mul ((SExpr.var "g").sub (.lit 1))))
+                  (.var "dim"))
+                (.cmp .le (.var "top") (.var "cb"))))))) := rfl
 
 /-- the two parsed defines the columns call -/
 def phaseBody : SExpr :=
@@ -142,15 +143,26 @@ theorem hv (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (s : Strin
 theorem geo_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (r : Nat)
     (hr : r < 2 ^ v "w") (hreq : SProp'.holds gDefs F c gQftReq.requires) : Geo (inst v r) := by
   rw [requires_shape] at hreq
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hreq
+  obtain ⟨h1, h2, h3, h5, h6, h7, h8⟩ := hreq
   have hw : 0 < v "w" := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _)
     (hv F v c hc "w" (by simp [names])) h1
   have hg : 2 ≤ v "g" := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _)
     (hv F v c hc "g" (by simp [names])) h2
-  have hgb : v "gradBase" + 3 * v "g" ≤ v "base" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv F v c hc "g" (by simp [names]))))
-    (hv F v c hc "base" (by simp [names])) h4
+  have hgb : v "gradBase" + 3 * v "g" ≤ v "base" ∨
+      (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "top") := by
+    rcases h3 with h4 | ⟨h4a, h4b⟩
+    · exact Or.inl (le_of_holds _ _ _ _ _ _ _
+        (valN_add _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
+          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv F v c hc "g" (by simp [names]))))
+        (hv F v c hc "base" (by simp [names])) h4)
+    · exact Or.inr ⟨le_of_holds _ _ _ _ _ _ _
+          (valN_add _ _ _ _ _ _ _ (hv F v c hc "base" (by simp [names]))
+            (hv F v c hc "w" (by simp [names])))
+          (hv F v c hc "gradBase" (by simp [names])) h4a,
+        le_of_holds _ _ _ _ _ _ _
+          (valN_add _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
+            (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv F v c hc "g" (by simp [names]))))
+          (hv F v c hc "top" (by simp [names])) h4b⟩
   have hbt : v "base" + v "w" ≤ v "top" := le_of_holds _ _ _ _ _ _ _
     (valN_add _ _ _ _ _ _ _ (hv F v c hc "base" (by simp [names]))
       (hv F v c hc "w" (by simp [names]))) (hv F v c hc "top" (by simp [names])) h5
@@ -165,7 +177,10 @@ theorem geo_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v 
     (hv F v c hc "dim" (by simp [names])) h7
   have htc : v "top" ≤ v "cb" := le_of_holds _ _ _ _ _ _ _
     (hv F v c hc "top" (by simp [names])) (hv F v c hc "cb" (by simp [names])) h8
-  exact ⟨hw, hg, hgb, by show v "base" + v "w" ≤ v "cb"; omega, hcd, hr⟩
+  exact ⟨hw, hg, by
+      show v "gradBase" + 3 * v "g" ≤ v "base" ∨
+        (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "cb")
+      omega, by show v "base" + v "w" ≤ v "cb"; omega, hcd, hr⟩
 
 /-! ## §2 THE BANDS ARE THE WIRES -/
 
@@ -370,7 +385,7 @@ theorem slot_mem (Q : Inst) (i : Nat) (hi : i < Q.w) : Q.cb + i ∈ allW Q := by
   exact ⟨i, by omega, by ring⟩
 
 theorem rec_not_out (Q : Inst) (G : Geo Q) (i : Nat) : Q.cb + i ∉ outW Q := by
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   simp only [outW, List.mem_append, mem_strideWires, not_or, not_exists, not_and]
   refine ⟨⟨⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩, fun j hj ↦ ?_⟩, fun j hj ↦ ?_⟩ <;> omega
 
@@ -570,7 +585,7 @@ def labE (Q : Inst) (k : Nat) : Nat → Bool :=
 theorem in_basis (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) (x k : Nat)
     (hk : c.lookupVar "k" = (k : ℂ)) (hx : c.lookupVar "x" = (x : ℂ)) :
     basisOf gDefs F c inWriter (fun _ ↦ false) = lab Q 0 0 x k := by
-  have hgb := G.grad_base; have hbc := G.base_cb
+  have hgb := G.grad_sep; have hbc := G.base_cb
   have hw1 : 1 ≤ Q.w := G.w_pos
   have hg1 : 1 ≤ Q.g := by have := G.g2; omega
   have e0 := rail0_wires Q F c h.g h.gradBase
@@ -638,7 +653,7 @@ theorem in_basis (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) (x k 
 theorem out_basis (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) (k : Nat)
     (hk : c.lookupVar "k" = (k : ℂ)) :
     basisOf gDefs (F + 2) c outWriter (fun _ ↦ false) = labE Q k := by
-  have hgb := G.grad_base; have hbc := G.base_cb
+  have hgb := G.grad_sep; have hbc := G.base_cb
   have hw1 : 1 ≤ Q.w := G.w_pos
   have e0 := rail0_wires Q (F + 2) c h.g h.gradBase
   have e1 := rail1_wires Q (F + 2) c h.g h.gradBase

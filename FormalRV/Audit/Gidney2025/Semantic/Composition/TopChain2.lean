@@ -31,6 +31,12 @@ theorem L2_low (y e q : Nat) (hq : q < u "expBase") : L2 u y e q = false := by
   have := N.expDlog; have := N.dlogAcc
   unfold L2; rw [if_neg (by omega), if_neg (by omega)]
 
+/-- the discrete-log band reads zero after the approximate modexp (the gradient's home) -/
+theorem L2_dlog (y e q : Nat) (h1 : u "dlogBase" ≤ q) (h2 : q < u "dlogBase" + 3 * (u "D" + 2)) :
+    L2 u y e q = false := by
+  have := N.expDlog; have := N.dlogAcc
+  unfold L2; rw [if_neg (by omega), if_neg (by omega)]
+
 theorem L2_high (y e q : Nat) (hq : u "top" ≤ q) : L2 u y e q = false := by
   have := N.accRes; have := res_top u N; have := N.expDlog; have := N.dlogAcc
   unfold L2; rw [if_neg (by omega), if_neg (by omega)]
@@ -46,6 +52,15 @@ theorem mz_off_high (q : Nat) (hq : mzB u + (u "f" + 1) ≤ q) (hqd : q < u "dim
 
 theorem mz_off_low (q : Nat) (hq : q < u "expBase") (hqd : q < u "dim") (x : Nat × Nat) :
     L3 T u x q = L2 u x.1 (eA T u x) q := by
+  have := N.expDlog; have := N.dlogAcc; have := res_top u N; have := N.accRes
+  unfold L3
+  refine mzOut_off (vM u) _ q (by simpa [vM] using hqd) (fun k hk ↦ ?_)
+  simp only [vM, mzB] at hk ⊢; simp at hk ⊢
+  constructor <;> omega
+
+/-- the measured stage leaves the discrete-log band alone -/
+theorem mz_off_dlog (q : Nat) (h1 : u "dlogBase" ≤ q) (h2 : q < u "dlogBase" + 3 * (u "D" + 2))
+    (hqd : q < u "dim") (x : Nat × Nat) : L3 T u x q = L2 u x.1 (eA T u x) q := by
   have := N.expDlog; have := N.dlogAcc; have := res_top u N; have := N.accRes
   unfold L3
   refine mzOut_off (vM u) _ q (by simpa [vM] using hqd) (fun k hk ↦ ?_)
@@ -70,14 +85,14 @@ open ApproxFramed (arow aFuel)
 
 /-- the three frame changes collapse: the readout states in the frame are the frame of the
 states the commands produce -/
-theorem frames_collapse (dim g : Nat) (hfit : ∀ i, i < g → 0 + 1 + 3 * i < dim)
+theorem frames_collapse (dim A g : Nat) (hfit : ∀ i, i < g → A + 1 + 3 * i < dim)
     (CP C1 C2 : BaseCom dim) (ρ : DensityMat dim) :
-    frameL dim 0 g C2 (frameL dim 0 g C1 (frameP dim 0 g CP ρ)) =
-      (gU dim 0 g)ᴴ * c_eval C2 (c_eval C1 (c_eval CP ρ)) * gU dim 0 g := by
-  obtain ⟨-, hUU'⟩ := gU_unitary dim 0 g hfit
+    frameL dim A g C2 (frameL dim A g C1 (frameP dim A g CP ρ)) =
+      (gU dim A g)ᴴ * c_eval C2 (c_eval C1 (c_eval CP ρ)) * gU dim A g := by
+  obtain ⟨-, hUU'⟩ := gU_unitary dim A g hfit
   rw [frameL_apply, frameL_apply, frameP_apply]
   have e (X : DensityMat dim) :
-      gU dim 0 g * ((gU dim 0 g)ᴴ * X * gU dim 0 g) * (gU dim 0 g)ᴴ = X := by
+      gU dim A g * ((gU dim A g)ᴴ * X * gU dim A g) * (gU dim A g)ᴴ = X := by
     simp only [← Matrix.mul_assoc]
     rw [hUU', Matrix.one_mul, Matrix.mul_assoc, hUU', Matrix.mul_one]
   rw [e, e]

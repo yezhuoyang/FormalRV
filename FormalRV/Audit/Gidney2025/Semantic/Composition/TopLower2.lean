@@ -24,11 +24,11 @@ noncomputable def topCmd (u : String → Nat) (CA : BaseCom (u "dim")) : BaseCom
   .useq (hBandComW (u "dim") (fun i ↦ u "expBase" + i) (u "m"))
     (.useq CA
       (.useq (MzOutcomes.mzChain (u "dim") (u "accBase" + 1) 3 (mzB u) (u "f" + 1))
-        (.useq (SemanticProof.gpCom (u "dim") 0 (u "gradBits"))
-          (.useq (HoareQftMeasureLowering.command (u "dim") (u "expBase") (u "mx") 0
+        (.useq (SemanticProof.gpCom (u "dim") (u "gradBase") (u "gradBits"))
+          (.useq (HoareQftMeasureLowering.command (u "dim") (u "expBase") (u "mx") (u "gradBase")
               (u "gradBits") (q1B u))
-            (HoareQftMeasureLowering.command (u "dim") (u "expBase" + u "mx") (u "my") 0
-              (u "gradBits") (q2B u))))))
+            (HoareQftMeasureLowering.command (u "dim") (u "expBase" + u "mx") (u "my")
+              (u "gradBase") (u "gradBits") (q2B u))))))
 
 /-- the measured accumulator's call at the top's arguments -/
 theorem mz_top_lower (F : Nat) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
@@ -72,22 +72,22 @@ theorem top_lower (G : Nat) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   · exact mz_top_lower (G + 62) u aenv env hv hcwa
   rw [show G + 69 = (G + 68) + 1 from rfl, elab_seq]
   refine toBaseCom_seq_some aenv (u "dim") env 0 _ _ _ _ ?_ ?_
-  · exact gp_call_lower (G + 64) aenv env (u "dim") (u "gradBits") 0 _ (by
+  · exact gp_call_lower (G + 64) aenv env (u "dim") (u "gradBits") (u "gradBase") _ (by
       simp only [List.map_cons, List.map_nil, List.cons.injEq]
-      exact ⟨hv _, by rw [hv]; exact N.gb, trivial⟩)
+      exact ⟨hv _, hv _, trivial⟩)
   rw [show G + 68 = (G + 67) + 1 from rfl, elab_seq]
   refine toBaseCom_seq_some aenv (u "dim") env 0 _ _ _ _ ?_ ?_
-  · exact HoareQftMeasureLowering.call_lower (u "dim") (u "expBase") (u "mx") 0 (u "gradBits")
-      (q1B u) (G + 41) aenv env _ (by
+  · exact HoareQftMeasureLowering.call_lower (u "dim") (u "expBase") (u "mx") (u "gradBase")
+      (u "gradBits") (q1B u) (G + 41) aenv env _ (by
         simp only [List.map_cons, List.map_nil, List.cons.injEq]
-        refine ⟨hv _, hv _, by rw [hv]; exact N.gb, hv _, ?_, trivial⟩
+        refine ⟨hv _, hv _, hv _, hv _, ?_, trivial⟩
         show (GExpr.var "top").eval env aenv + (cwaG.eval env aenv +
           (GExpr.var "f").eval env aenv + 1) = _
         rw [hv, hv, hcwa, q1B, hcb])
-  · exact HoareQftMeasureLowering.call_lower (u "dim") (u "expBase" + u "mx") (u "my") 0
-      (u "gradBits") (q2B u) (G + 41) aenv env _ (by
+  · exact HoareQftMeasureLowering.call_lower (u "dim") (u "expBase" + u "mx") (u "my")
+      (u "gradBase") (u "gradBits") (q2B u) (G + 41) aenv env _ (by
         simp only [List.map_cons, List.map_nil, List.cons.injEq]
-        refine ⟨?_, hv _, by rw [hv]; exact N.gb, hv _, ?_, trivial⟩
+        refine ⟨?_, hv _, hv _, hv _, ?_, trivial⟩
         · show (GExpr.var "expBase").eval env aenv + (GExpr.var "mx").eval env aenv = _
           rw [hv, hv]
         · show (GExpr.var "top").eval env aenv + (cwaG.eval env aenv +

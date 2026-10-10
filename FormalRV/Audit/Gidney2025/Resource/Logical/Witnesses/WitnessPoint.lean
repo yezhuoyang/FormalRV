@@ -48,7 +48,7 @@ theorem conjunct_count : (leaves gAdmTopReq.requires).length = 60 := rfl
 
 /-- the thirteen layout names the column context does not bind -/
 def admLayout : List (String × ℂ) :=
-  [ ("gradBase", ((0 : Nat) : ℂ)), ("expBase", ((12 : Nat) : ℂ))
+  [ ("gradBase", ((16 : Nat) : ℂ)), ("expBase", ((12 : Nat) : ℂ))
   , ("dlogBase", ((16 : Nat) : ℂ)), ("accBase", ((85 : Nat) : ℂ))
   , ("resBase", ((163 : Nat) : ℂ)), ("helpBase", ((217 : Nat) : ℂ))
   , ("addrBase", ((271 : Nat) : ℂ)), ("ppBase", ((279 : Nat) : ℂ))
@@ -122,7 +122,7 @@ variable (tanf tbar : Nat → Nat)
 @[simp] theorem adm_mx : (admCtx tanf tbar).lookupVar "mx" = ((3 : Nat) : ℂ) := rfl
 @[simp] theorem adm_my : (admCtx tanf tbar).lookupVar "my" = ((1 : Nat) : ℂ) := rfl
 @[simp] theorem adm_gradBits : (admCtx tanf tbar).lookupVar "gradBits" = ((4 : Nat) : ℂ) := rfl
-@[simp] theorem adm_gradBase : (admCtx tanf tbar).lookupVar "gradBase" = ((0 : Nat) : ℂ) := rfl
+@[simp] theorem adm_gradBase : (admCtx tanf tbar).lookupVar "gradBase" = ((16 : Nat) : ℂ) := rfl
 @[simp] theorem adm_expBase : (admCtx tanf tbar).lookupVar "expBase" = ((12 : Nat) : ℂ) := rfl
 @[simp] theorem adm_dlogBase : (admCtx tanf tbar).lookupVar "dlogBase" = ((16 : Nat) : ℂ) := rfl
 @[simp] theorem adm_accBase : (admCtx tanf tbar).lookupVar "accBase" = ((85 : Nat) : ℂ) := rfl

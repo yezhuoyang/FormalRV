@@ -63,7 +63,8 @@ noncomputable def outL (Q : Inst) (r : Nat) :
 /-- the requirement from the row's values -/
 theorem qreq_of (F : Nat) (v : String → Nat) (cc : Ctx)
     (hc : HoareQftMeasureValues.RowCtx v cc) (hw : 0 < v "w") (hg : 2 ≤ v "g")
-    (hgb : v "gradBase" = 0) (hgbb : v "gradBase" + 3 * v "g" ≤ v "base")
+    (hgs : v "gradBase" + 3 * v "g" ≤ v "base" ∨
+      (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "top"))
     (hbt : v "base" + v "w" ≤ v "top") (htd : v "top" ≤ v "dim")
     (hcd : v "cb" + v "w" + (v "w" - 1) * (v "g" - 1) ≤ v "dim") (htc : v "top" ≤ v "cb") :
     SProp'.holds gDefs F cc mrow.requires := by
@@ -72,10 +73,16 @@ theorem qreq_of (F : Nat) (v : String → Nat) (cc : Ctx)
   rw [QftMeasureFramed.mrow_requires, HoareQftMeasureValues.requires_shape]
   refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "w" (by decide)) hw,
     holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "g" (by decide)) hg,
-    holds_eq _ _ _ _ _ _ _ (V "gradBase" (by decide)) (valN_lit _ _ _ _) hgb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "gradBase" (by decide))
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "g" (by decide)))) (V "base" (by decide))
-      hgbb,
+    by
+      rcases hgs with h | ⟨h1, h2⟩
+      · exact Or.inl (holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "gradBase" (by decide))
+          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "g" (by decide)))) (V "base" (by decide))
+          h)
+      · exact Or.inr ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "base" (by decide))
+            (V "w" (by decide))) (V "gradBase" (by decide)) h1,
+          holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "gradBase" (by decide))
+            (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "g" (by decide)))) (V "top" (by decide))
+            h2⟩,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "base" (by decide)) (V "w" (by decide)))
       (V "top" (by decide)) hbt,
     holds_le _ _ _ _ _ _ _ (V "top" (by decide)) (V "dim" (by decide)) htd,
@@ -89,8 +96,9 @@ theorem qreq_of (F : Nat) (v : String → Nat) (cc : Ctx)
 structure QNum (v : String → Nat) : Prop where
   w : 0 < v "w"
   g : 2 ≤ v "g"
-  gb : v "gradBase" = 0
-  gbb : v "gradBase" + 3 * v "g" ≤ v "base"
+  /-- the gradient band below the data word, or between the data word and `top` -/
+  gs : v "gradBase" + 3 * v "g" ≤ v "base" ∨
+    (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "top")
   bt : v "base" + v "w" ≤ v "top"
   td : v "top" ≤ v "dim"
   cd : v "cb" + v "w" + (v "w" - 1) * (v "g" - 1) ≤ v "dim"
@@ -98,8 +106,12 @@ structure QNum (v : String → Nat) : Prop where
 
 theorem qgeo (v : String → Nat) (N : QNum v) (r : Nat) (hr : r < 2 ^ v "w") :
     Geo (HoareQftMeasureValues.inst v r) :=
-  ⟨N.w, N.g, N.gbb, by have := N.bt; have := N.tc; show v "base" + v "w" ≤ v "cb"; omega,
-    N.cd, hr⟩
+  ⟨N.w, N.g, by
+      have := N.gs; have := N.tc
+      show v "gradBase" + 3 * v "g" ≤ v "base" ∨
+        (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "cb")
+      omega,
+    by have := N.bt; have := N.tc; show v "base" + v "w" ≤ v "cb"; omega, N.cd, hr⟩
 
 section row
 variable (F : Nat) (v : String → Nat) (c : Ctx) (hc : HoareQftMeasureValues.RowCtx v c)
@@ -135,7 +147,7 @@ theorem q_post (r : Nat) (hr : r < 2 ^ v "w") (α : Nat → ℂ) :
       hcr.values "dim" (by simp [HoareQftMeasureValues.names])⟩
   have hrv : cc.lookupVar "r" = (r : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
   have hamp : cc.lookupAmp "α" = α := by simp [cc, Ctx.lookupAmp]
-  have hreq := qreq_of (F + 2) v cc hcr N.w N.g N.gb N.gbb N.bt N.td N.cd N.tc
+  have hreq := qreq_of (F + 2) v cc hcr N.w N.g N.gs N.bt N.td N.cd N.tc
   have hrow' := hrow
   unfold SourceRow RecordRows.Row at hrow'
   rw [QftMeasureFramed.mrow_binders] at hrow'

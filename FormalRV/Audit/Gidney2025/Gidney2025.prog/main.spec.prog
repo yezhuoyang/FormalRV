@@ -16,9 +16,9 @@ spec gidney2025:
                                        = powMod(gpAt(i), x0, pAt(i))))
                  ∧ (∀ i < P . ∀ y < 2^m . dlogAfter(i+1, y) < (pAt(i) - 1) * 2^(D-cl))
                  ∧ (∀ y < 2^m . dlogAfter(P+1, y) = 0)
-                 ∧ offL1 = 0 ∧ gradBase = 0 ∧ top ≤ dim
+                 ∧ offL1 = 0 ∧ gradBase = dlogBase ∧ gradBits ≤ D ∧ top ≤ dim
                  ∧ 2 ≤ mx - my ∧ 0 < ehLogD ∧ ehLogD < 2^(mx - my)
-                 ∧ gradBase + 3*gradBits ≤ expBase ∧ expBase + m ≤ dlogBase
+                 ∧ expBase + m ≤ dlogBase
                  ∧ dlogBase + 3*(D+2) ≤ accBase ∧ accBase + 3*(f+2) ≤ resBase
                  ∧ resBase + 3*(ell+2) ≤ helpBase ∧ helpBase + 3*(ell+2) ≤ addrBase
                  ∧ addrBase + w1 ≤ ppBase ∧ addrBase + 2*w3 ≤ ppBase ∧ addrBase + w4 ≤ ppBase
@@ -52,7 +52,7 @@ spec gidney2025:
                  ∧ (∀ j < W1 . ∀ addr < 2^w1 . lookupVal(w1, D, P*primeStride + j*2^w1, addr) = lookup1(P, mx, D, w1, P, j, addr))
                  ∧ 1 ≤ Mtrunc(modN, shT)
   assumes        {{ |0⟩_q[0, dim) }}
-  ensures        {{ |0⟩_q[dlogBase+1, dlogBase+3*D+1 : 3)
+  ensures        {{ |0⟩_q[dlogBase+3*gradBits+1, dlogBase+3*D+1 : 3)
                       ⊗ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) }}
   outcomes       Pr[ ehGoodPair(mx - my, my, ehLogD,
                                 wordRev(mx, c[cb, cb + mx)),

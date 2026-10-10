@@ -54,14 +54,14 @@ noncomputable def conjU (dim A M : Nat) : DensityMat dim →ₗ[ℂ] DensityMat 
   map_smul' t X := by simp only [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply]
 
 theorem gp_req (F dim A M : Nat) (c : Ctx) (h : GradientPrepFramed.Vals dim A M c)
-    (hM : 0 < M) (hA : A = 0) (hfit : ∀ i, i < M → A + 1 + 3 * i < dim) :
+    (hM : 0 < M) (hfit : ∀ i, i < M → A + 1 + 3 * i < dim) :
     SProp'.holds gDefs F c GradientPrepFramed.row.requires := by
   change SProp'.holds gDefs F c (.and (.cmp .lt (.lit 0) (.var "g"))
-    (.and (.cmp .eq (.var "gradBase") (.lit 0)) (.allLt "k" (.var "g") (.cmp .lt
+    (.allLt "k" (.var "g") (.cmp .lt
       (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1))
-      (.var "dim")))))
+      (.var "dim"))))
   refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.hM) hM,
-    holds_eq _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.hA) (valN_lit _ _ _ _) hA, ?_⟩
+    ?_⟩
   intro i hi
   rw [valN_toN (valN_var _ _ _ _ _ h.hM)] at hi
   have hk := h.bind "k" (by decide) (by decide) (by decide) (i : ℂ)
@@ -74,11 +74,11 @@ theorem gp_req (F dim A M : Nat) (c : Ctx) (h : GradientPrepFramed.Vals dim A M 
 
 section prep
 variable (F dim A M : Nat) (c : Ctx) (h : GradientPrepFramed.Vals dim A M c)
-  (hM : 0 < M) (hA : A = 0) (hfit : ∀ i, i < M → A + 1 + 3 * i < dim) (C : BaseCom dim)
+  (hM : 0 < M) (hfit : ∀ i, i < M → A + 1 + 3 * i < dim) (C : BaseCom dim)
   (hblock : Block GradientPrepFramed.row gDefs F c dim C)
-include h hM hA hfit hblock
+include h hM hfit hblock
 
-omit h hM hA hblock in
+omit h hM hblock in
 /-- the row's `ensures` column is the frame applied to its `assumes` column -/
 theorem gp_vec (α : Nat → ℂ) :
     ∑ z ∈ Finset.range (2 ^ dim), ∑ s ∈ Finset.range (2 ^ M),
@@ -102,7 +102,7 @@ theorem gp_row (α : Nat → ℂ) :
   have hb := hblock
   unfold Block at hb
   rw [GradientPrepFramed.row_binders] at hb
-  have hBA := hb α (gp_req F dim A M cc hcc hM hA hfit)
+  have hBA := hb α (gp_req F dim A M cc hcc hM hfit)
   have hin : Ket.toVec gDefs F cc dim GradientPrepFramed.inKet = gpIn dim A M α := by
     rw [GradientPrepFramed.vec_in F dim A M cc hcc, hamp]; rfl
   have hpre : AssertionHolds gDefs F cc dim GradientPrepFramed.row.assumes
@@ -128,7 +128,7 @@ theorem gp_pair (z z' : Nat) (hz : z < 2 ^ dim) (hz' : z' < 2 ^ dim) :
     c_eval C (outerOf dim (lin dim A M z) (lin dim A M z')) =
       gU dim A M * outerOf dim (lin dim A M z) (lin dim A M z') * (gU dim A M)ᴴ := by
   have hp := linear_pair_of_pure_family (ReadoutGraphSupport.evalLin C) (conjU dim A M)
-    (gpIn dim A M) (gpIn dim A M) (gp_row F dim A M c h hM hA hfit C hblock)
+    (gpIn dim A M) (gpIn dim A M) (gp_row F dim A M c h hM hfit C hblock)
     (fun n ↦ if n = z then 1 else 0) (fun n ↦ if n = z' then 1 else 0)
   have hd (y : Nat) (hy : y < 2 ^ dim) :
       gpIn dim A M (fun n ↦ if n = y then 1 else 0) = f_to_vec dim (lin dim A M y) := by
@@ -170,7 +170,7 @@ theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
         (lin dim A M (bitWord g dim)) :=
       OnePrimeFramed.outerOf_congr_below _ _ _ _ _ (fun q hq ↦ (hcanon f hf q hq).symm)
         (fun q hq ↦ (hcanon g hg q hq).symm)
-    rw [e, frameP_apply, gp_pair F dim A M c h hM hA hfit C hblock _ _ (bitWord_lt _ _)
+    rw [e, frameP_apply, gp_pair F dim A M c h hM hfit C hblock _ _ (bitWord_lt _ _)
       (bitWord_lt _ _)]
     congr 1
     simp only [← Matrix.mul_assoc]

@@ -83,7 +83,7 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
   intro R hR
   have e : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
     fun s ↦ by simpa [nexpr_eval] using hv s
-  obtain ⟨cl2, clD, mW, W3a2, mb0, mbf, mxy, mx1, my1, g2, w1, w3, f1, P0, gb, topDim, gradExp,
+  obtain ⟨cl2, clD, mW, W3a2, mb0, mbf, mxy, mx1, my1, g2, w1, w3, f1, P0, gb, gD, topDim,
     expDlog, dlogAcc, accRes, resHelp, helpAddr, addrPP, ppTop, cbv, recs, recTop, recDim,
     dlogDim, accDim⟩ := N
   obtain ⟨W3aD, resHelp3, w4, ell, addrPP3, addrPP4, ppTop3, ppTop4, resAddr4⟩ := X

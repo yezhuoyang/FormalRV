@@ -275,7 +275,8 @@ theorem call_lower (dim base w gradBase g cb G : Nat) (aenv : ArrEnv) (env : Var
 structure Geometry (dim base w gradBase g cb : Nat) : Prop where
   w_pos : 0 < w
   g2 : 2 ≤ g
-  grad_base : gradBase + 3 * g ≤ base
+  /-- the gradient band lies below the data word, or between the data word and the records -/
+  grad_sep : gradBase + 3 * g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3 * g ≤ cb)
   base_cb : base + w ≤ cb
   cb_dim : cb + w + (w - 1) * (g - 1) ≤ dim
 
@@ -346,13 +347,13 @@ theorem kick_comOK (dim base w gradBase g cb u : Nat) (h : Geometry dim base w g
     (hu : u < w) : ComOK (kick dim base w gradBase g cb u) := by
   refine comOK_foldl _ _ _ .cskip (fun k hk ↦ ?_)
   rw [List.mem_range, kickTrips] at hk
-  have := h.w_pos; have := h.g2; have := h.grad_base; have := h.base_cb; have := h.cb_dim
+  have := h.w_pos; have := h.g2; have := h.grad_sep; have := h.base_cb; have := h.cb_dim
   have hg : 3 * (g - (1 + k) - 1) < 3 * g := by omega
   exact .meas (by omega) (.embedU (.app2 (by omega) (by omega) (by omega))) .cskip
 
 theorem trip_comOK (dim base w gradBase g cb u : Nat) (h : Geometry dim base w gradBase g cb)
     (hu : 1 ≤ u) (huw : u < w) : ComOK (trip dim base w gradBase g cb u) := by
-  have := h.w_pos; have := h.g2; have := h.grad_base; have := h.base_cb; have := h.cb_dim
+  have := h.w_pos; have := h.g2; have := h.grad_sep; have := h.base_cb; have := h.cb_dim
   have hrec : adderRec w g cb u + (g - 1) ≤ dim := by
     unfold adderRec
     have : (u - 1) * (g - 1) + (g - 1) ≤ (w - 1) * (g - 1) := by
@@ -405,7 +406,8 @@ theorem Outside.trip (base w gradBase g cb u q : Nat) (hu : 1 ≤ u) (huw : u < 
 
 /-- another trip's adder record is outside trip `u` -/
 theorem OutsideTrip.of_other (base w gradBase g cb u u' i : Nat) (hg : 2 ≤ g)
-    (hgb : gradBase + 3 * g ≤ base) (hbc : base + w ≤ cb) (hu : 1 ≤ u) (hu' : 1 ≤ u')
+    (hgb : gradBase + 3 * g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3 * g ≤ cb))
+    (hbc : base + w ≤ cb) (hu : 1 ≤ u) (hu' : 1 ≤ u')
     (huw : u < w) (hu'w : u' < w) (hne : u ≠ u') (hi : i < g - 1) :
     OutsideTrip base w gradBase g cb u (adderRec w g cb u' + i) where
   grad := fun j hj ↦ by unfold adderRec; omega

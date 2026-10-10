@@ -510,10 +510,11 @@ theorem gQftMeasure_R_count_parsed_holds (dim wv jg : Nat) (env : VarEnv) (off :
     (gQftMeasure_R_count_parsed dim wv jg hw)
 
 /-- ⚠ ANTI-VACUITY, **INSIDE THE BLOCK'S OWN `requires`.**  `gQftMeasure` requires
-    `0 < w ∧ 2 ≤ g ∧ gradBase = 0 ∧ gradBase + 3·g ≤ base ∧ base + w ≤ top ∧ top ≤ dim
-    ∧ cb + w + (w−1)(g−1) ≤ dim`.  At `w = 4, g = 3, gradBase = 0, base = 16, cb = 64, top = 20,
-    dim = 128`: `0 < 4` ✓, `2 ≤ 3` ✓, `0 = 0` ✓, `0 + 9 ≤ 16` ✓, `16 + 4 = 20 ≤ 20` ✓,
-    `20 ≤ 128` ✓, `64 + 4 + 3·2 = 74 ≤ 128` ✓ — **every conjunct**, checked numerically. -/
+    `0 < w ∧ 2 ≤ g ∧ (gradBase + 3·g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3·g ≤ top))
+    ∧ base + w ≤ top ∧ top ≤ dim ∧ cb + w + (w−1)(g−1) ≤ dim ∧ top ≤ cb`.  At `w = 4, g = 3,
+    gradBase = 0, base = 16, cb = 64, top = 20, dim = 128`: `0 < 4` ✓, `2 ≤ 3` ✓, `0 + 9 ≤ 16` ✓
+    (the gradient below the data word), `16 + 4 = 20 ≤ 20` ✓, `20 ≤ 128` ✓,
+    `64 + 4 + 3·2 = 74 ≤ 128` ✓, `20 ≤ 64` ✓ — **every conjunct**, checked numerically. -/
 theorem gQftMeasure_column_is_satisfiable :
     SpecCost [("w", 4)] []
       (elabAt gGadgets [] (0 + 24) [("w", 4)]

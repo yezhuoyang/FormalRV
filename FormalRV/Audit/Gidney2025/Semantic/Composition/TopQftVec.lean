@@ -54,30 +54,30 @@ noncomputable def outV (Q : Inst) (r : Nat) (α : Nat → ℂ) : Matrix (Fin (2 
   ∑ i ∈ SS Q Q.w, camp Q α Q.w r i • f_to_vec Q.dim (clab Q Q.w r i)
 
 section labels
-variable (Q : Inst) (G : Geo Q) (hgb : Q.gradBase = 0)
-include G hgb
+variable (Q : Inst) (G : Geo Q)
+include G
 
-theorem wire0_eq (i : Nat) : ScatterBandFramed.wire 0 i = rail1 Q i := by
-  unfold ScatterBandFramed.wire rail1; rw [hgb]; omega
+theorem wire0_eq (i : Nat) : ScatterBandFramed.wire Q.gradBase i = rail1 Q i := by
+  unfold ScatterBandFramed.wire rail1; omega
 
 omit G in
 theorem band_fit (i : Nat) (hi : i < Q.g) (hd : Q.gradBase + 3 * Q.g ≤ Q.dim) :
-    0 + 1 + 3 * i < Q.dim := by omega
+    Q.gradBase + 1 + 3 * i < Q.dim := by omega
 
 /-- a label is its gradient-clear canonical label with the gradient written in -/
 theorem labZ_k (R : Inst) (hR : R.g = Q.g ∧ R.gradBase = Q.gradBase) (z sd sr x k q : Nat) :
-    bandOverW (labZ R z sd sr x 0) (ScatterBandFramed.wire 0) Q.g k q = labZ R z sd sr x k q := by
+    bandOverW (labZ R z sd sr x 0) (ScatterBandFramed.wire Q.gradBase) Q.g k q = labZ R z sd sr x k q := by
   have hinj : ∀ a b, a < Q.g → b < Q.g →
-      ScatterBandFramed.wire 0 a = ScatterBandFramed.wire 0 b → a = b := by
+      ScatterBandFramed.wire Q.gradBase a = ScatterBandFramed.wire Q.gradBase b → a = b := by
     intro a b _ _ h; unfold ScatterBandFramed.wire at h; omega
-  by_cases hq : ∃ j, j < Q.g ∧ q = ScatterBandFramed.wire 0 j
+  by_cases hq : ∃ j, j < Q.g ∧ q = ScatterBandFramed.wire Q.gradBase j
   · obtain ⟨j, hj, rfl⟩ := hq
     rw [bandOverW_at _ _ _ Q.g j hj hinj]
-    have hn : QftMeasureFramed.Named R (ScatterBandFramed.wire 0 j) := by
-      left; unfold ScatterBandFramed.wire; rw [hR.1, hR.2, hgb]; omega
+    have hn : QftMeasureFramed.Named R (ScatterBandFramed.wire Q.gradBase j) := by
+      left; unfold ScatterBandFramed.wire; rw [hR.1, hR.2]; omega
     rw [QftMeasureFramed.labZ_named _ _ _ _ _ _ _ hn,
-      show ScatterBandFramed.wire 0 j = rail1 R j by
-        unfold ScatterBandFramed.wire rail1; rw [hR.2, hgb]; omega,
+      show ScatterBandFramed.wire Q.gradBase j = rail1 R j by
+        unfold ScatterBandFramed.wire rail1; rw [hR.2]; omega,
       HoareQftMeasureState.lab_rail1 R _ _ _ _ j (by rw [hR.1]; exact hj)]
   · push Not at hq
     rw [bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hq i hi h)]
@@ -88,13 +88,13 @@ theorem labZ_k (R : Inst) (hR : R.g = Q.g ∧ R.gradBase = Q.gradBase) (z sd sr 
     · apply HoareQftMeasureState.lab_congr_k
       intro j hj he
       apply hq j (by rw [← hR.1]; exact hj)
-      rw [he]; unfold ScatterBandFramed.wire rail1; rw [hR.2, hgb]; omega
+      rw [he]; unfold ScatterBandFramed.wire rail1; rw [hR.2]; omega
 
 /-- an admitted label is its canonical input label -/
 theorem labZ_adm (f : Nat → Bool) (hf : QAdm Q f) (q : Nat) (hq : q < Q.dim) :
     labZ (Qr Q 0) (bitWord f Q.dim) 0 0 (xw Q f) 0 q = f q := by
   have G0 := QftMeasureFramed.geo_r Q G 0 (Nat.two_pow_pos _)
-  have := G.grad_base; have := G.base_cb
+  have := G.grad_sep; have := G.base_cb
   rcases HoareQftMeasureState.classify (Qr Q 0) G0 q with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ |
     ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | ho
   · rw [QftMeasureFramed.labZ_named _ _ _ _ _ _ _
@@ -199,16 +199,16 @@ theorem in_coef (Q : Inst) (hg : 1 ≤ Q.g) (f : Nat → Bool) (x k : Nat) (hx :
   · rw [zero_mul]
 
 /-- ★ an admitted label dressed with the gradient state is the `assumes` column at its table -/
-theorem in_f (Q : Inst) (G : Geo Q) (hgb : Q.gradBase = 0) (f : Nat → Bool) (hf : QAdm Q f) :
-    inV Q (αf Q f) = gU Q.dim 0 Q.g * f_to_vec Q.dim f := by
+theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
+    inV Q (αf Q f) = gU Q.dim Q.gradBase Q.g * f_to_vec Q.dim f := by
   have hg1 : 1 ≤ Q.g := by have := G.g2; omega
   have hd : Q.gradBase + 3 * Q.g ≤ Q.dim := by
-    have := G.grad_base; have := G.base_cb; have := G.cb_dim; omega
-  have hband : ∀ i, i < Q.g → f (0 + 1 + 3 * i) = false := by
+    have := G.grad_sep; have := G.base_cb; have := G.cb_dim; omega
+  have hband : ∀ i, i < Q.g → f (Q.gradBase + 1 + 3 * i) = false := by
     intro i hi
     have := hf.1 (3 * i + 1) (by omega)
-    rw [hgb] at this; rw [show 0 + 1 + 3 * i = 0 + (3 * i + 1) by ring]; exact this
-  rw [gU_vec Q.dim 0 Q.g (fun i hi ↦ band_fit Q hgb i hi hd) f hband, inV_expand Q G]
+    rw [show Q.gradBase + 1 + 3 * i = Q.gradBase + (3 * i + 1) by ring]; exact this
+  rw [gU_vec Q.dim Q.gradBase Q.g (fun i hi ↦ band_fit Q i hi hd) f hband, inV_expand Q G]
   have hzf : bitWord f Q.dim < 2 ^ Q.dim := bitWord_lt _ _
   rw [Finset.sum_eq_single_of_mem (bitWord f Q.dim) (Finset.mem_range.mpr hzf) (fun z hz hne ↦
     Finset.sum_eq_zero (fun s _ ↦ Finset.sum_eq_zero (fun x _ ↦ Finset.sum_eq_zero (fun k _ ↦ by
@@ -227,31 +227,32 @@ theorem in_f (Q : Inst) (G : Geo Q) (hgb : Q.gradBase = 0) (f : Nat → Bool) (h
   congr 1
   apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
   intro q hq
-  rw [← labZ_k Q G hgb (Qr Q 0) ⟨rfl, rfl⟩]
-  by_cases hb : ∃ j, j < Q.g ∧ q = ScatterBandFramed.wire 0 j
+  rw [← labZ_k Q G (Qr Q 0) ⟨rfl, rfl⟩]
+  by_cases hb : ∃ j, j < Q.g ∧ q = ScatterBandFramed.wire Q.gradBase j
   · obtain ⟨j, hj, rfl⟩ := hb
     have hinj : ∀ a b, a < Q.g → b < Q.g →
-        ScatterBandFramed.wire 0 a = ScatterBandFramed.wire 0 b → a = b := by
+        ScatterBandFramed.wire Q.gradBase a = ScatterBandFramed.wire Q.gradBase b → a = b := by
       intro a b _ _ h; unfold ScatterBandFramed.wire at h; omega
     rw [bandOverW_at _ _ _ Q.g j hj hinj, bandOverW_at _ _ _ Q.g j hj hinj]
   · push Not at hb
     rw [bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hb i hi h),
-      bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hb i hi h), labZ_adm Q G hgb f hf q hq]
+      bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hb i hi h), labZ_adm Q G f hf q hq]
 
 /-- ★ at a label's table the `ensures` column of reading `r` is the read label, dressed -/
-theorem out_f (Q : Inst) (G : Geo Q) (hgb : Q.gradBase = 0) (f : Nat → Bool) (r : Nat)
+theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
     (hr : r < 2 ^ Q.w) :
-    outV Q r (αf Q f) = qφ Q r f • (gU Q.dim 0 Q.g * f_to_vec Q.dim (qπ Q r f)) := by
+    outV Q r (αf Q f) = qφ Q r f • (gU Q.dim Q.gradBase Q.g * f_to_vec Q.dim (qπ Q r f)) := by
   have hd : Q.gradBase + 3 * Q.g ≤ Q.dim := by
-    have := G.grad_base; have := G.base_cb; have := G.cb_dim; omega
+    have := G.grad_sep; have := G.base_cb; have := G.cb_dim; omega
   have Gr := QftMeasureFramed.geo_r Q G r hr
-  have hband : ∀ i, i < Q.g → qπ Q r f (0 + 1 + 3 * i) = false := by
+  have hband : ∀ i, i < Q.g → qπ Q r f (Q.gradBase + 1 + 3 * i) = false := by
     intro i hi
     unfold qπ
-    rw [show 0 + 1 + 3 * i = rail1 (Qr Q r) i by unfold rail1; simp [hgb]; ring,
-      QftMeasureFramed.labZ_named _ _ _ _ _ _ _ (by left; unfold rail1; simp [hgb]; omega),
+    rw [show Q.gradBase + 1 + 3 * i = rail1 (Qr Q r) i by unfold rail1; simp only [Qr_gradBase]; ring,
+      QftMeasureFramed.labZ_named _ _ _ _ _ _ _
+        (by left; unfold rail1; simp only [Qr_gradBase, Qr_g]; omega),
       HoareQftMeasureState.lab_rail1 _ _ _ _ _ i (by simpa using hi), Nat.zero_testBit]
-  rw [gU_vec Q.dim 0 Q.g (fun i hi ↦ band_fit Q hgb i hi hd) _ hband, Finset.smul_sum]
+  rw [gU_vec Q.dim Q.gradBase Q.g (fun i hi ↦ band_fit Q i hi hd) _ hband, Finset.smul_sum]
   unfold outV
   rw [sum_SS]
   have hzf : bitWord f Q.dim < 2 ^ Q.dim := bitWord_lt _ _
@@ -281,7 +282,7 @@ theorem out_f (Q : Inst) (G : Geo Q) (hgb : Q.gradBase = 0) (f : Nat → Bool) (
   apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
   intro q _
   unfold qπ QftMeasureFramed.clab
-  exact (labZ_k Q G hgb (Qr Q r) ⟨rfl, rfl⟩ _ _ _ _ k q).symm
+  exact (labZ_k Q G (Qr Q r) ⟨rfl, rfl⟩ _ _ _ _ k q).symm
 
 #verify_clean in_f
 #verify_clean out_f

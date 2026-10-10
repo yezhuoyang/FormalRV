@@ -133,9 +133,9 @@ structure TopNum (u : String → Nat) : Prop where
   w3 : 2 ≤ u "w3"
   f1 : 1 ≤ u "f"
   P0 : 0 < u "P"
-  gb : u "gradBase" = 0
+  gb : u "gradBase" = u "dlogBase"
+  gD : u "gradBits" ≤ u "D"
   topDim : u "top" ≤ u "dim"
-  gradExp : u "gradBase" + 3 * u "gradBits" ≤ u "expBase"
   expDlog : u "expBase" + u "m" ≤ u "dlogBase"
   dlogAcc : u "dlogBase" + 3 * (u "D" + 2) ≤ u "accBase"
   accRes : u "accBase" + 3 * (u "f" + 2) ≤ u "resBase"
@@ -191,10 +191,9 @@ theorem top_num : TopNum u := by
     w3 := le_of_holds _ _ _ _ _ _ _ (L 2) (VC "w3") (H 20)
     f1 := le_of_holds _ _ _ _ _ _ _ (L 1) (VC "f") (H 23)
     P0 := lt_of_holds _ _ _ _ _ _ _ (L 0) (VC "P") (H 24)
-    gb := eq_of_holds _ _ _ _ _ _ _ (VC "gradBase") (L 0) (H 29)
-    topDim := le_of_holds _ _ _ _ _ _ _ (VC "top") (VC "dim") (H 30)
-    gradExp := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "gradBase")
-      (valN_mul _ _ _ _ _ _ _ (L 3) (VC "gradBits"))) (VC "expBase") (H 34)
+    gb := eq_of_holds _ _ _ _ _ _ _ (VC "gradBase") (VC "dlogBase") (H 29)
+    gD := le_of_holds _ _ _ _ _ _ _ (VC "gradBits") (VC "D") (H 30)
+    topDim := le_of_holds _ _ _ _ _ _ _ (VC "top") (VC "dim") (H 31)
     expDlog := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "expBase") (VC "m"))
       (VC "dlogBase") (H 35)
     dlogAcc := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "dlogBase")
@@ -263,7 +262,7 @@ def aSrc : List (Nat × Nat) :=
   [(0, 13), (1, 14), (3, 19), (5, 24), (6, 3), (7, 4), (8, 28), (9, 0), (10, 1), (11, 2),
     (13, 10), (14, 5), (15, 6), (16, 7), (17, 8), (18, 21), (19, 23), (20, 9), (21, 22),
     (23, 11), (24, 12), (25, 35), (26, 36), (27, 37), (28, 38), (29, 39), (30, 41), (31, 40),
-    (32, 42), (33, 43), (34, 44), (35, 45), (36, 30), (39, 48), (40, 49), (41, 25), (42, 26),
+    (32, 42), (33, 43), (34, 44), (35, 45), (36, 31), (39, 48), (40, 49), (41, 25), (42, 26),
     (43, 27), (44, 54), (45, 57), (46, 58), (47, 59)]
 
 theorem aSrc_eq : ∀ p ∈ aSrc, conj p.1 arow.requires = conj p.2 trow.requires := by
@@ -346,7 +345,7 @@ theorem top_req_approx (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat
   · exact T 43 (by decide)
   · exact T 44 (by decide)
   · exact T 45 (by decide)
-  · exact T 30 (by decide)
+  · exact T 31 (by decide)
   · exact holds_le _ _ _ _ _ _ _ (V "top" (by decide)) Vcb le_rfl
   · obtain ⟨G, rfl⟩ : ∃ G, FL = G + 2 := ⟨FL - 2, by omega⟩
     have hcw := cwa_value G (cA c u) (uA u) hw (.var "P") (u "P")

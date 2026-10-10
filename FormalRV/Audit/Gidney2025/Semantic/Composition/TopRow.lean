@@ -61,9 +61,9 @@ theorem cM_values : HoareMzFramedRow.Values (cM c u) (vM u) := by
   rcases hn with rfl | rfl | rfl | rfl | rfl <;>
     simp [cM, vM, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu]
 
-theorem cP_vals (hgb : u "gradBase" = 0) :
-    GradientPrepFramed.Vals (u "dim") 0 (u "gradBits") (cP c u) :=
-  ⟨by simp [cP, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu, hgb],
+theorem cP_vals :
+    GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") (cP c u) :=
+  ⟨by simp [cP, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu],
     by simp [cP, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar],
     by simp [cP, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu]⟩
 
