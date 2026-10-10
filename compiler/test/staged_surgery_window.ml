@@ -11,7 +11,26 @@ let fails = ref 0
 let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
 let has s sub = let n = String.length sub in
   let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in go 0
-let count_lines text sub = List.length (List.filter (fun l -> has l sub) (String.split_on_char '\n' text))
+(* the lines holding one of [subs], each counted as often as it runs: times the trips of the literal loops
+   around it in its gadget (P2 emits a run of rows, readouts or frame rows as one loop).  The frame helpers'
+   alternatives (`gadget logicalFrame...`) are not counted: their calls are. *)
+let count_runs text subs =
+  let indent l = let rec go i = if i < String.length l && l.[i] = ' ' then go (i + 1) else i in go 0 in
+  let trips l = match String.split_on_char ' ' (String.trim l) with
+    | "for" :: _ :: "<=" :: _ :: "<" :: n :: _ ->
+        Some (Option.value ~default:1 (int_of_string_opt (String.concat "" (String.split_on_char ':' n))))
+    | _ -> None in
+  let loops = ref [] and helper = ref false and total = ref 0 in
+  List.iter (fun l ->
+      let i = indent l in
+      if String.trim l <> "" then begin
+        loops := List.filter (fun (j, _) -> j < i) !loops;
+        if i = 0 then helper := has l "gadget logicalFrame";
+        if not !helper && List.exists (has l) subs then
+          total := !total + List.fold_left (fun a (_, n) -> a * n) 1 !loops;
+        match trips l with Some n -> loops := (i, n) :: !loops | None -> ()
+      end) (String.split_on_char '\n' text);
+  !total
 
 let code_text = String.concat "\n" [
   "codes:";
@@ -123,10 +142,12 @@ let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_s
                                       else "round units measure their signed merged rows")) report);
       let frames = by_rows parts s in
       check (Printf.sprintf "%s: %d outcome parities and %d frame-row parities" label t (List.length frames))
-        (count_lines listing "-> parity" = t + List.length frames);
-      check (Printf.sprintf "%s: %d Z readouts of the window ancilla" label a) (count_lines listing "measure  basis=Z  ancilla[" >= a);
+        (count_runs listing [ "-> parity" ] = t + List.length frames);
+      check (Printf.sprintf "%s: %d Z readouts of the window ancilla" label a) (count_runs listing [ "measure  basis=Z  ancilla[" ] >= a);
+      (* a frame update is a call of the logical frame helper (Sysc_expand `window_frame_calls`) *)
       let updates = List.length (List.concat frames) in
-      check (Printf.sprintf "%s: %d frame updates" label updates) (count_lines listing "-> pauli_frame_update" = updates);
+      check (Printf.sprintf "%s: %d frame updates" label updates)
+        (count_runs listing [ "-> pauli_frame_update"; "call logicalFrame" ] = updates);
       let program_c = List.find_map (fun l -> if has l "program[data:" then
           (match String.split_on_char ',' l with
            | _ :: _ :: c :: _ -> int_of_string_opt (String.trim (List.nth (String.split_on_char ':' c) 1))
