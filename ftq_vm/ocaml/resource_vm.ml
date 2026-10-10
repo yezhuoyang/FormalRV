@@ -1563,6 +1563,64 @@ let contains_site_refined line bounds outer inner = site_contains true line boun
    whole-list scan; only the search is indexed. Sequence numbers reproduce the
    former recency order wherever a fold over candidates is order sensitive. *)
 module ZMap = Map.Make(struct type t=Z.t let compare=Z.compare end)
+(* The entries of one size class by start: a balanced tree with the operations of Stdlib's [Map]
+   that the index uses ([update] and [fold] are Map's, with its balance rule), and [iter_range],
+   which visits a range of keys in increasing order without allocating: the search of
+   [same_group_overlapping] visits the same keys in the same order as a [Map.to_seq_from] scan,
+   which allocates a cell per key. *)
+module Starts = struct
+  type 'a t = Empty | Node of {l:'a t; k:Z.t; v:'a; r:'a t; h:int}
+  let empty = Empty
+  let is_empty = function Empty -> true | Node _ -> false
+  let height = function Empty -> 0 | Node {h;_} -> h
+  let create l k v r = let hl=height l and hr=height r in Node{l;k;v;r;h=(if hl>=hr then hl+1 else hr+1)}
+  let bal l k v r =
+    let hl=height l and hr=height r in
+    if hl>hr+2 then (match l with
+      | Node{l=ll;k=lk;v=lv;r=lr;_} ->
+        if height ll>=height lr then create ll lk lv (create lr k v r)
+        else (match lr with
+          | Node{l=lrl;k=lrk;v=lrv;r=lrr;_} -> create (create ll lk lv lrl) lrk lrv (create lrr k v r)
+          | Empty -> invalid_arg "Starts.bal")
+      | Empty -> invalid_arg "Starts.bal")
+    else if hr>hl+2 then (match r with
+      | Node{l=rl;k=rk;v=rv;r=rr;_} ->
+        if height rr>=height rl then create (create l k v rl) rk rv rr
+        else (match rl with
+          | Node{l=rll;k=rlk;v=rlv;r=rlr;_} -> create (create l k v rll) rlk rlv (create rlr rk rv rr)
+          | Empty -> invalid_arg "Starts.bal")
+      | Empty -> invalid_arg "Starts.bal")
+    else Node{l;k;v;r;h=(if hl>=hr then hl+1 else hr+1)}
+  let rec min_binding = function
+    | Node{l=Empty;k;v;_} -> k,v
+    | Node{l;_} -> min_binding l
+    | Empty -> invalid_arg "Starts.min_binding"
+  let rec remove_min_binding = function
+    | Node{l=Empty;r;_} -> r
+    | Node{l;k;v;r;_} -> bal (remove_min_binding l) k v r
+    | Empty -> invalid_arg "Starts.remove_min_binding"
+  let merge t1 t2 = match t1,t2 with
+    | Empty,t | t,Empty -> t
+    | _ -> let k,v=min_binding t2 in bal t1 k v (remove_min_binding t2)
+  let rec update x f = function
+    | Empty -> (match f None with None -> Empty | Some v -> Node{l=Empty;k=x;v;r=Empty;h=1})
+    | Node{l;k;v;r;h} as m ->
+      let c=Z.compare x k in
+      if c=0 then (match f (Some v) with
+        | None -> merge l r
+        | Some data -> if v==data then m else Node{l;k=x;v=data;r;h})
+      else if c<0 then (let ll=update x f l in if l==ll then m else bal ll k v r)
+      else (let rr=update x f r in if r==rr then m else bal l k v rr)
+  let rec fold f m acc = match m with
+    | Empty -> acc
+    | Node{l;k;v;r;_} -> fold f r (f k v (fold f l acc))
+  (* [f k v] for every key [lo <= k < hi], in increasing order of [k]. *)
+  let rec iter_range lo hi f = function
+    | Empty -> ()
+    | Node{l;k;v;r;_} ->
+      if Z.lt k lo then iter_range lo hi f r
+      else (iter_range lo hi f l; if Z.lt k hi then (f k v; iter_range lo hi f r))
+end
 type 'a ientry = {isite:site; ipay:'a; iseq:int; iwin:(Z.t*Z.t) option; iown:int}
 (* Cost C1: the entries of one owner in a timed index, by measure, with the least issue and
    the greatest measure of every entry the owner was ever given. *)
@@ -1573,7 +1631,7 @@ module ISet = Set.Make(Int)
    starts in (tlo - 2^k, thi), so every query visits only near neighbours in
    each class instead of everything within the group's largest length. The
    set of reported entries is unchanged. *)
-type 'a igroup = {mutable cls:(int * 'a ientry list ZMap.t) list;
+type 'a igroup = {mutable cls:(int * 'a ientry list Starts.t) list;
   mutable hlo:Z.t; mutable hhi:Z.t; gterms:(string*Z.t) list; greg:string;
   (* An upper bound of the measure (a time) of every entry ever added, when each had one. *)
   mutable gtop:Z.t option; mutable gmeasured:bool;
@@ -1598,8 +1656,8 @@ let index_group ix s =
     Hashtbl.add ix.groups key g;
     Hashtbl.replace ix.byreg s.reg (key::Option.value ~default:[] (Hashtbl.find_opt ix.byreg s.reg)); g
 let class_update g k f =
-  let m=f (Option.value ~default:ZMap.empty (List.assoc_opt k g.cls)) in
-  g.cls<-(if ZMap.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
+  let m=f (Option.value ~default:Starts.empty (List.assoc_opt k g.cls)) in
+  g.cls<-(if Starts.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
 let span_class issue m = let d=Z.sub m issue in if Z.sign d<=0 then 0 else Z.numbits d
 let owner_place g id o add =
   let k=span_class o.oissue o.omeas in
@@ -1629,7 +1687,7 @@ and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
            Hashtbl.add g.owners owner o; owner_place g owner o true; o in
        o.oent<-ZMap.update m (fun l->Some(e::Option.value ~default:[] l)) o.oent);
     g.hlo<-Z.min g.hlo s.base.c; g.hhi<-Z.max g.hhi (Z.add s.base.c s.count);
-    class_update g (Z.numbits s.count) (ZMap.update s.base.c (fun l->Some(e::Option.value ~default:[] l)));
+    class_update g (Z.numbits s.count) (Starts.update s.base.c (fun l->Some(e::Option.value ~default:[] l)));
     Some e)
 let index_add ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_seq ?measure ?issue ?owner ix s p ix.seq
 let index_add_get ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_entry ?measure ?issue ?owner ix s p ix.seq
@@ -1642,7 +1700,7 @@ let index_remove ix e =
          | None->None
          | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)) o.oent
      | _ -> ());
-    class_update g (Z.numbits e.isite.count) (ZMap.update e.isite.base.c (function
+    class_update g (Z.numbits e.isite.count) (Starts.update e.isite.base.c (function
       | None->None
       | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)))
 (* Cost C2: [index_expire] takes an entry out of the per-start search ([cls], read by the
@@ -1654,21 +1712,16 @@ let index_expire ix e =
   match Hashtbl.find_opt ix.groups (e.isite.reg,e.isite.base.terms) with
   | None->()
   | Some g->
-    class_update g (Z.numbits e.isite.count) (ZMap.update e.isite.base.c (function
+    class_update g (Z.numbits e.isite.count) (Starts.update e.isite.base.c (function
       | None->None
       | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)));
     g.expired<-e::g.expired
-let group_entries g = List.fold_left(fun acc (_,m)->ZMap.fold(fun _ l acc->List.rev_append l acc) m acc) g.expired g.cls
+let group_entries g = List.fold_left(fun acc (_,m)->Starts.fold(fun _ l acc->List.rev_append l acc) m acc) g.expired g.cls
 let index_all ix = Hashtbl.fold(fun _ g acc->List.rev_append (group_entries g) acc) ix.groups []
 let same_group_overlapping g t =
   let tlo=t.base.c and thi=Z.add t.base.c t.count and hits=ref [] in
-  let rec scan seq = match seq () with
-    | Seq.Nil->()
-    | Seq.Cons((start,l),rest)->
-      if Z.lt start thi then (
-        List.iter(fun e->if Z.lt tlo (Z.add e.isite.base.c e.isite.count) then hits:=e:: !hits) l;
-        scan rest) in
-  List.iter (fun (k,m)->scan (ZMap.to_seq_from (Z.sub tlo (Z.shift_left Z.one k)) m)) g.cls;
+  let visit _ l = List.iter(fun e->if Z.lt tlo (Z.add e.isite.base.c e.isite.count) then hits:=e:: !hits) l in
+  List.iter (fun (k,m)->Starts.iter_range (Z.sub tlo (Z.shift_left Z.one k)) thi visit m) g.cls;
   !hits
 (* [above]: the caller uses only entries whose measure exceeds this time. A group whose every
    entry was added with a measure at most that time holds none of them: its entries are not
@@ -1725,7 +1778,7 @@ let index_overlapping ?above ?window line bounds ix t =
                 scan (ISet.fold (fun id acc->entries acc id) ids acc) rest
               | _ -> acc in
             scan acc (ZMap.to_seq_from (Z.succ (Z.sub lo (Z.shift_left Z.one j))) m)) [] g.obycls
-        | _ -> List.fold_left(fun acc (_,m)->ZMap.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) keys in
+        | _ -> List.fold_left(fun acc (_,m)->Starts.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) keys in
   List.sort(fun a b->compare b.iseq a.iseq) hits
 (* Retired private identities are only ever added and asked whether a target
    intersects any of them. Each (register, symbolic shape) group keeps the exact
