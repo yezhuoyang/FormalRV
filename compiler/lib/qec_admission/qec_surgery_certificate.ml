@@ -66,7 +66,42 @@ type part_view = {
   f_row : Bytes.t array;                  (* per declared row (X rows, then Z rows): the new checks it flips *)
   lrows : ps array;                       (* the declared rows *)
   by_f : Bytes.t list;                    (* the flip patterns of the part's `by` operators *)
+  gcls : (int * Bytes.t) list;            (* per gives: the declared rows (X then Z) its string anticommutes with *)
 }
+
+(* Per code, the declared logical rows (X rows, then Z rows) on its data qubits, and for each declared row the
+   declared rows it anticommutes with.  A string that is a product of declared rows anticommutes with a declared
+   row exactly when an odd number of its factors do, so a `gives` string's class is the XOR of its factors'
+   columns: computed once per code, not once per part and per system (a part of LP24 compared each of its 1,456
+   `gives` strings with all 2,960 declared rows, three times over).  Keyed by the code value itself. *)
+let decl_cache : (string, Code.block * ps array * Bytes.t option array) Hashtbl.t = Hashtbl.create 4
+let decl_of (code : Code.block) =
+  match Hashtbl.find_opt decl_cache code.name with
+  | Some (c, rows, cols) when c == code -> (rows, cols)
+  | _ ->
+      let k = code.k in
+      let rows = Array.init (2 * k) (fun j ->
+          product_of_rows code.n code [ ((if j < k then Qppm_ast.X else Qppm_ast.Z), (if j < k then j else j - k)) ]) in
+      let cols = Array.make (2 * k) None in
+      Hashtbl.replace decl_cache code.name (code, rows, cols);
+      (rows, cols)
+let anti_col (code : Code.block) (j : int) : Bytes.t =
+  let rows, cols = decl_of code in
+  match cols.(j) with
+  | Some b -> b
+  | None ->
+      let b = bv (Array.length rows) in
+      Array.iteri (fun j' r -> if not (commute r rows.(j)) then flip b j') rows;
+      cols.(j) <- Some b; b
+(* the declared rows the product of [ops] anticommutes with *)
+let class_of (code : Code.block) (ops : (Qppm_ast.pkind * int) list) : Bytes.t =
+  let k = code.k in
+  let b = bv (2 * k) in
+  List.iter (fun (l, i) ->
+      if i < 0 || i >= k then refuse "logical row %s[%d] is not declared by code `%s`" (Qppm_ast.pkind_pretty l) i code.name;
+      let js = match l with Qppm_ast.X -> [ i ] | Qppm_ast.Z -> [ k + i ] | Qppm_ast.Y -> [ i; k + i ] in
+      List.iter (fun j -> xor_into b (anti_col code j)) js) ops;
+  b
 
 (* A-Y1 (adoption design O6, step 3): a declared symmetry is a code automorphism of the declared form, exactly:
    every check maps to the check of the shifted index and every orbit row to the row of the shifted label, as
@@ -110,7 +145,9 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   List.iter (fun (i, k) ->
       if i >= nstab then refuse "part `%s`: deform %d, but code `%s` has %d checks" pt.pname i code.name nstab;
       if k >= a then refuse "part `%s`: deform %d Z[a.%d] outside the ancilla" pt.pname i k) deforms;
-  let deformed i = List.exists (fun (j, _) -> j = i) deforms in
+  let is_def = Array.make (max nstab 1) false in
+  List.iter (fun (j, _) -> if j >= 0 && j < nstab then is_def.(j) <- true) deforms;
+  let deformed i = i >= 0 && i < nstab && is_def.(i) in
   List.iteri (fun i (j, _) -> List.iteri (fun i' (j', _) -> if i < i' && j = j' then
       refuse "part `%s`: base check %d deformed twice" pt.pname j) deforms) deforms;
   List.iter (fun (_, site, anc) ->
@@ -177,14 +214,15 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
    | Some rs -> List.iter (fun i -> check_new i new_arr.(i) true) rs);
   (* A-S3 *)
   let nnew = List.length new_rows in
-  let gives = List.filter_map (function
+  let new_a = Array.of_list new_rows and base_a = Array.of_list base in
+  let gives = acc "part: gives" @@ fun () -> List.filter_map (function
       | PrGives (g, neg, ops, ns, bs) ->
           let p = mk nq in
-          List.iter (fun i -> if i >= nnew then refuse "part `%s`: gives[%d] names new[%d] of %d" pt.pname g i nnew;
-                      mul_into p (List.nth new_rows i)) ns;
-          List.iter (fun i -> if i >= nstab then refuse "part `%s`: gives[%d] names base %d of %d" pt.pname g i nstab;
+          List.iter (fun i -> if i < 0 || i >= nnew then refuse "part `%s`: gives[%d] names new[%d] of %d" pt.pname g i nnew;
+                      mul_into p new_a.(i)) ns;
+          List.iter (fun i -> if i < 0 || i >= nstab then refuse "part `%s`: gives[%d] names base %d of %d" pt.pname g i nstab;
                       if deformed i then refuse "part `%s`: gives[%d] names deformed base check %d (a kept check is required)" pt.pname g i;
-                      mul_into p (List.nth base i)) bs;
+                      mul_into p base_a.(i)) bs;
           if not (zero_on p n nq) then refuse "part `%s`: gives[%d] has ancilla support" pt.pname g;
           let want = product_of_rows nq code ops in
           if neg then want.e <- (want.e + 2) land 3;
@@ -227,12 +265,13 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
      must lie in the span of the f of the `by` operators.  Products of rows count, not single rows only. *)
   let k = code.k in
   let fbits f = let b = Bytes.make ((nnew + 7) / 8) '\000' in List.iteri (fun i (x, _) -> if x then flip b i) f; b in
-  let lrows = Array.of_list (List.map (fun li -> product_of_rows nq code [ li ])
+  let lrows = acc "part: logical rows" @@ fun () -> Array.of_list (List.map (fun li -> product_of_rows nq code [ li ])
                                (List.init k (fun i -> (Qppm_ast.X, i)) @ List.init k (fun i -> (Qppm_ast.Z, i)))) in
-  let f_row = Array.map (fun r -> fbits (flipped r)) lrows in
-  let eqs = List.map (fun (_, p) ->
-      let b = Bytes.make ((2 * k + 7) / 8) '\000' in
-      Array.iteri (fun j r -> if not (commute r p) then flip b j) lrows; b) gives in
+  let f_row = acc "part: f rows" @@ fun () -> Array.map (fun r -> fbits (flipped r)) lrows in
+  (* the classes of the gives' strings, from their declared factors (class_of) *)
+  let gives_ops = List.filter_map (function PrGives (g, _, ops, _, _) -> Some (g, ops) | _ -> None) pt.prows in
+  let gcls = acc "part: classes" @@ fun () -> List.map (fun (g, _) -> (g, class_of code (List.assoc g gives_ops))) gives in
+  let eqs = List.map snd gcls in
   let by_f = List.map (fun (ops, _) -> fbits (flipped (product_of_rows nq code ops))) bys in
   (* A-S4: the data-only part of the merged group, with the base checks, spans exactly the base checks and the
      products. By the row shapes (a new check is one data letter times X on ancilla, a deformed check is a base
@@ -250,10 +289,8 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   let data_cls = List.map (fun u ->
       let c = Bytes.make ((nl + 7) / 8) '\000' in
       List.iter (fun i -> xor_into c qcls.(i)) (ones nnew u); c) (null_space nnew anc_rows) in
-  let prod_cls = List.map (fun (_, p) ->
-      let c = Bytes.make ((nl + 7) / 8) '\000' in
-      Array.iteri (fun j r -> if not (commute r p) then flip c j) lrows; c) gives in
-  let r1 = rank data_cls nl and r2 = rank prod_cls nl and r12 = rank (data_cls @ prod_cls) nl in
+  let prod_cls = eqs in
+  let r1, r2, r12 = acc "part: ranks" @@ fun () -> (rank data_cls nl, rank prod_cls nl, rank (data_cls @ prod_cls) nl) in
   if r1 <> r12 || r2 <> r12 then
     refuse "part `%s`: not exact: the merged code measures %s than the declared products (ranks %d, %d, %d)"
       pt.pname (if r1 > r2 then "more" else "less") r1 r2 r12;
@@ -262,7 +299,7 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   let first_one v = let rec go i = if i >= 8 * Bytes.length v then None else if get v i then Some i else go (i + 1) in go 0 in
   List.iter (fun f -> let v = reduce (Bytes.copy f) in
               match first_one v with Some c -> basis := !basis @ [ (v, c) ] | None -> ()) by_f;
-  List.iter (fun u ->
+  acc "part: completeness" @@ fun () -> List.iter (fun u ->
       let fv = Bytes.make ((nnew + 7) / 8) '\000' in
       List.iter (fun j -> xor_into fv f_row.(j)) (ones (2 * k) u);
       if first_one (reduce fv) <> None then
@@ -270,8 +307,9 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
           pt.pname (String.concat "" (List.map (fun j -> if j < k then Printf.sprintf "X[%d]" j else Printf.sprintf "Z[%d]" (j - k))
                                         (ones (2 * k) u))))
     (null_space (2 * k) eqs);
+  acc_report ("part " ^ pt.pname);
   { part = pt; code; gives; nq; newsv = Array.of_list (List.map (fun (_, site, _) -> site) news)
-  ; ancv = Array.of_list (List.map (fun (_, _, anc) -> anc) news); f_row; lrows; by_f }
+  ; ancv = Array.of_list (List.map (fun (_, _, anc) -> anc) news); f_row; lrows; by_f; gcls }
 
 (* ---- systems and statements ---- *)
 (* echelon bases over GF(2): [add] keeps a vector if it is independent, [reduce] clears every pivot *)
@@ -321,9 +359,7 @@ let part_sys (v : part_view) : part_sys =
   let gpos = Hashtbl.create (max 1 m) in
   List.iteri (fun i (g, _) -> Hashtbl.replace gpos g i) gl;
   let gnews = Array.of_list (List.map (fun (_, ns) -> bits_of nnew ns) gl) in
-  let gcls = Array.of_list (List.map (fun (g, _) ->
-      let p = List.assoc g v.gives in
-      let c = bv nl in Array.iteri (fun j r -> if not (commute r p) then flip c j) v.lrows; c) gl) in
+  let gcls = Array.of_list (List.map (fun (g, _) -> List.assoc g v.gcls) gl) in
   let piv, zero = rref nl (Array.to_list gcls) in
   (* the class of each new check's letter, then of each kernel vector, as coordinates in the gives *)
   let qcls = Array.init nnew (fun _ -> bv nl) in
