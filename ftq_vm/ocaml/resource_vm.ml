@@ -1587,7 +1587,7 @@ module ZMap = Map.Make(struct type t=Z.t let compare=Z.compare end)
    (Stdlib Map's balance rule) changed in place, with the operations the index uses: [update]
    (Map.update's meaning; it returns the tree's root, and the tree given to it is not to be used
    again; [push] and [drop] are two of its cases), [fold] (increasing keys, as Map.fold), and
-   [iter_range], which visits a range of keys in increasing order without allocating: the search
+   [fold_range], which visits a range of keys in increasing order without allocating: the search
    of [same_group_overlapping] visits the same keys in the same order as a Map.to_seq_from scan,
    which allocates a cell per key. Every tree is changed only through the field or reference that
    holds it, which keeps the returned root; nothing else holds one. *)
@@ -1657,12 +1657,12 @@ module Starts = struct
   let rec fold f m acc = match m with
     | Empty -> acc
     | Node{l;k;v;r;_} -> fold f r (f k v (fold f l acc))
-  (* [f k v] for every key [lo <= k < hi], in increasing order of [k]. *)
-  let rec iter_range lo hi f = function
-    | Empty -> ()
+  (* [f] folded over the keys [lo <= k < hi] in increasing order. *)
+  let rec fold_range lo hi f m acc = match m with
+    | Empty -> acc
     | Node{l;k;v;r;_} ->
-      if Z.lt k lo then iter_range lo hi f r
-      else (iter_range lo hi f l; if Z.lt k hi then (f k v; iter_range lo hi f r))
+      if Z.lt k lo then fold_range lo hi f r acc
+      else (let acc=fold_range lo hi f l acc in if Z.lt k hi then fold_range lo hi f r (f k v acc) else acc)
   (* [f] folded over the keys [lo <= k] (and [k <= hi] when [hi] is given) in increasing order:
      a fold over Map.to_seq_from lo, stopped at the first key above [hi]. *)
   let rec fold_from ?hi lo f m acc = match m with
@@ -1777,10 +1777,13 @@ let index_expire ix e =
 let group_entries g = List.fold_left(fun acc (_,m)->Starts.fold(fun _ l acc->List.rev_append l acc) m acc) g.expired g.cls
 let index_all ix = Hashtbl.fold(fun _ g acc->List.rev_append (group_entries g) acc) ix.groups []
 let same_group_overlapping g t =
-  let tlo=t.base.c and thi=Z.add t.base.c t.count and hits=ref [] in
-  let visit _ l = List.iter(fun e->if Z.lt tlo (Z.add e.isite.base.c e.isite.count) then hits:=e:: !hits) l in
-  List.iter (fun (k,m)->Starts.iter_range (Z.sub tlo (Z.shift_left Z.one k)) thi visit m) g.cls;
-  !hits
+  let tlo=t.base.c and thi=Z.add t.base.c t.count in
+  (* The entries met, each put in front as it is visited. *)
+  let rec keep acc = function
+    | [] -> acc
+    | e::l -> keep (if Z.lt tlo (Z.add e.isite.base.c e.isite.count) then e::acc else acc) l in
+  let visit _ l acc = keep acc l in
+  List.fold_left (fun acc (k,m)->Starts.fold_range (Z.sub tlo (Z.shift_left Z.one k)) thi visit m acc) [] g.cls
 (* [above]: the caller uses only entries whose measure exceeds this time. A group whose every
    entry was added with a measure at most that time holds none of them: its entries are not
    reported (the hull test still runs, as before).
