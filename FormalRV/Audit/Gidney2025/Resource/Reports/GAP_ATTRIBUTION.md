@@ -90,7 +90,7 @@ around the operations: the steps leave 0.6% of their pitch idle.
 | lookups (power products, fan-out, release) | 50.905 s | 44.9% | A (2.5, 2.6, 2.8) |
 | additions (in-place, modular, conditional, comparison) | 27.445 s | 24.2% | A (2.5) |
 | measured fix-ups, reserved as taken | 15.809 s | 13.9% | F as a bound; at the paper's one half it would be 7.9 s |
-| streaming the exponent from cold storage and back | 10.377 s | 9.1% | mostly A: our cold-code model merges and decodes the whole yoked block (2.8); the paper leaves the schedule to future work (G-stream, l.1176–1180) |
+| streaming the exponent from cold storage and back | 10.377 s | 9.1% | open: our model is conservative (it merges and decodes the whole yoked block, 2.8); the paper gives no model and names this as its worry (G-stream, l.1176–1180) |
 | phaseups (power products, parity grids, release) | 4.502 s | 4.0% | A (2.5) |
 | X readouts after each addition | 2.774 s | 2.4% | A |
 | copies (CX cascades, register swaps) | 1.021 s | 0.9% | A |
@@ -159,10 +159,12 @@ a hot patch. Its two large parts are:
   round to 37.2 µs.
 - **About 2.2 ms decoding** that whole volume, 44 × 30,782 syndrome bits, through one 624 bits/µs decoder.
 
-In a yoked code only the accessed inner patch (d = 11) takes part in the merge each round; the yoke
-checks run on their own outer cycle. The paper leaves the streaming schedule to future work (G-stream,
-l.1176–1180), but most of our 4 ms is our cold-code model (**A**, the same cause as 3.3), not the paper's
-omission.
+A faithful merge would run rounds only on the inner patches the logical's support touches, about 1.2 µs
+each, and leave the yoke checks to their own outer cycle; streaming one qubit would then take about
+0.2 ms. The staged compiler deliberately makes a merge's extraction measure every check of its parent
+blocks, so this is a choice of our model. How lattice surgery should run on a yoked logical is settled
+neither by our model nor by the paper, which names the yoke measurements during streaming as its worry and
+leaves the schedule to future work (G-stream, l.1176–1180). **Open; ours is conservative.**
 
 ## 3. Physical qubits
 
@@ -266,8 +268,11 @@ A run takes about 40 min of compile and 7 min of VM.
 | Run | Change | VM verdict | Runtime | Against 28.42 d | What it shows |
 |---|---|---|---:|---:|---|
 | factories at 25 µs | `magic_state_latency_ns` and `factory_ccz` latency 150,000 → 25,000 ns | RESOURCE_VALIDATED, 1,116,399 peak qubits, services unchanged | 27.90 d | −0.52 d (−1.8%) | The factory wait is minor. Power-product ANDs already request their state early; only the adder cells wait (additions −5.7%). |
-| corrections by AutoCCZ (S-ACCX) | `progc --accx`: each Toffoli consumes a `|AutoCCZ>` state; its fixups become readout bases chosen after the decode | running | | | |
-| no routing latency | `route_latency_ns` 100 → 0 (the paper models no routing; our surface round pays 100 ns of it) | queued | | | |
+| transversal port readouts under the layout (compiler change, branch `g25-gap-constructions`, `ca1c3c96`) | `dead-port-read` was off whenever a layout file is in use; every port is a hot `LogicalAncilla` block of the ancilla code, so a dead port is read out in one round instead of by a merge. 75 of 373 merges become readouts | RESOURCE_VALIDATED, 1,116,093 peak qubits, services unchanged; C2 0 unverified, C5 and C6 0 not proved | 25.84 d | −2.58 d (−9.1%) | **Ours removed.** The corpus oracle renders every other program byte-identically. |
+| corrections by AutoCCZ (S-ACCX), with the transversal readouts | `progc --accx`: each Toffoli consumes a `|AutoCCZ>` state, whose fixups become readout bases chosen after the decode (the method the paper cites, l.1346); the chain now reads both arms of a routing pair out (`ca1c3c96`) | RESOURCE_VALIDATED, 1,114,390 peak qubits, one factory at a time; C2 0 unverified, C5 and C6 0 not proved | 20.78 d | −7.64 d (−26.9%) | **Ours removed.** `powerProduct(6)` 74.3 → 22.7 ms; a 6-bit lookup 160.3 → 101.1 ms; an adder cell 1,171 → 523 µs. |
+| the adder's first cell (finding) | `gidneyFirst`'s Toffoli is not matched by the S-CCX/S-ACCX window (its depth-1 `Z_t` is merged away upstream), so it stays a seven-T Toffoli with guarded CZ fixups, 944 µs. The ripple loop clocks every trip at its longest arm, so all 31 trips pay 944 µs although 30 run the 523 µs cell. | with the staged option `peel-first` (the first trip split off; on top of the two rows above): RESOURCE_VALIDATED, 1,114,390 peak qubits; C2 0 unverified, C5 and C6 0 not proved | 19.21 d | −9.21 d (−32.4%) | **Ours removed.** The first cell itself still waits for a seven-T Toffoli; matching it needs a window variant without the depth-1 `Z_t` and its Lean identity. |
+| no routing latency | `route_latency_ns` 100 → 1 ns (0 is refused; the paper models no routing; our surface round pays 100 ns of it) | RESOURCE_VALIDATED, 1,102,732 peak qubits | 55.85 d | +27.43 d (+96%) | **Not a usable counterfactual, and a finding about our compiler (A).** On this machine the staged compiler emits a slower round template (1,635 ns instead of 1,175; a seam step of 1,327 ns instead of 700) and pipelines less (C6 orders 177,531 trip pairs instead of 878,122). Its choices are not monotone in the machine's latencies. Read from the listing, routing is 100 of every 1,175 ns round (8.5%). |
+| 10× routing bandwidth | `qubit_routing_bandwidth` 121,680 → 1,216,800 qubits/µs (the derived limit is saturated by the fan-out merges) | refused by the compiler: `reserve-maintenance` then derives background maintenance needing 508,760 parallel gates, above the machine's 461,136 | — | — | **Not a usable counterfactual.** Like the route run, the compiler's derived contracts are not monotone in the machine. |
 | measured fix-ups at one half (analytic) | each `when` fix-up block counted at the paper's expectation instead of as taken; the blocks are serial in their steps, so the listing gives this exactly | not a VM run | 26.44 d | −1.98 d (−7.0%) | The bound against the expectation is F; this is what the paper's accounting would charge. |
 
 Still to measure: the cold code with its outer workspace patches (3.3, 2.8).
