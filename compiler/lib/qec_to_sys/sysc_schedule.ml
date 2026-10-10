@@ -672,6 +672,35 @@ let prof_count (cat : string) =
    they do) and the unit's quantified requires (the memo is cleared per unit), so equal
    expressions under one generation clean alike (P6 performance; SYSC_CLEAN_MEMO=0 turns it off;
    byte-identical listings on the corpus and GE2021). *)
+(* `List.mem v (expr_vars e)` (v free in e: a sum's binder hides its body's occurrences), answered by a walk
+   that stops at the first occurrence, each shared node read once (physical identity).  A placed packed loop
+   is emitted by rewriting every index of its listing that reads its start; the listing is read again at every
+   placement, and building each index's variable list was 105 of the 106 s that emission took in a CainXu
+   unit (282 placements, 564,208 indices).  The answer depends on the node and the variable only. *)
+let occurs_memo : (string, bool Sysc_ir.PhysNode.t) Hashtbl.t = Hashtbl.create 8
+let occurs (v : string) (e : idx) : bool =
+  let memo = match Hashtbl.find_opt occurs_memo v with
+    | Some m -> if Sysc_ir.PhysNode.length m > 2_000_000 then Sysc_ir.PhysNode.reset m; m
+    | None ->
+        if Hashtbl.length occurs_memo >= 64 then Hashtbl.reset occurs_memo;
+        let m = Sysc_ir.PhysNode.create 1024 in Hashtbl.replace occurs_memo v m; m in
+  let rec go (x : idx) = match x with
+    | Lit _ -> false
+    | Var u -> String.equal u v
+    | _ ->
+        match Sysc_ir.PhysNode.find_opt memo x with
+        | Some r -> r
+        | None ->
+            let r = match x with
+              | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> go a || go b
+              | Arr (_, a) | TableMax (_, a) -> go a
+              | IfLt (a, b, c, d) -> go a || go b || go c || go d
+              | RecBand (a, b, c) -> go a || go b || go c
+              | Sum (w, n, b) -> go n || (not (String.equal w v) && go b)
+              | Lit _ | Var _ -> false in
+            Sysc_ir.PhysNode.replace memo x r; r in
+  go e
+
 let clean_memo : (int * idx, idx) Hashtbl.t = Hashtbl.create 1024
 let clean_memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" <> Some "0"
 let clean (e : idx) : idx = prof "clean" (fun () ->
@@ -2377,7 +2406,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (t, fun t ->
           let at = fold (Add (!base, Lit t)) in
           S.map_indices (fun e ->
-            if List.mem lp.lvar (expr_vars e) then clean (subst_idx [ (lp.lvar, at) ] e) else e) lp.lprog) in
+            if occurs lp.lvar e then clean (subst_idx [ (lp.lvar, at) ] e) else e) lp.lprog) in
       let n_timed = ref 0 and n_infos = ref 0 in
       let tpos = ref [] and ipos = ref [] in
       let added before now = let rec go l k = if l == before then k else match l with
