@@ -1,6 +1,7 @@
 """Write a `codes:` catalog (.qec) for a 2D yoked surface code.
 
 usage: python scripts/generators/make_yoked_code.py D_IN W OUT.qec [--outer-period EXPR] [--check-table TEX]
+                                                    [--workspace]
 
 The code (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1):
 
@@ -37,6 +38,14 @@ The code (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1):
   `--outer-period` gives an expression).
 * Header: [[W^2*D_IN^2, W^2-4W+2, 4*D_IN]], the distance being the product of the inner and
   outer distances.
+* `--workspace`: the outer checks are measured by lattice surgery through "an extra row and column
+  of workspace surface code patches" (2312.04522 l.355-371), which the paper's 430 qubits per
+  logical includes.  The catalog then declares those 2W+1 patches after the W^2 code patches
+  (patch W^2 + i holds data qubits [(W^2+i)*D_IN^2, (W^2+i+1)*D_IN^2)): their surface checks join
+  the `inner` phase, and each one's logical Z joins the `outer` phase, fixing the patch so that k
+  and the distance are unchanged.  The code is named `..._ws` and its header is
+  [[(W^2+2W+1)*D_IN^2, W^2-4W+2, 4*D_IN]].  The outer checks keep their one-ancilla extraction; the
+  workspace charges the qubits and the per-round maintenance of the patches that measure them.
 
 The catalog carries a program that extracts one round of each phase, so it is also a fixture
 for the `phase=` extraction syntax.  Validate it with scripts/artifact_checks/check_code_catalog.py.
@@ -180,24 +189,26 @@ def row(letter, support):
     return ''.join(f'{letter}[{s}]' for s in support)
 
 
-def catalog(d, w, period):
+def catalog(d, w, period, workspace=False):
     if d < 1 or d % 2 == 0:
         raise ValueError('the inner distance must be odd and positive')
     sx, sz, lx, lz = rotated_surface(d)
     x_col, x_row, z_bicol, z_birow, oxl, ozl, _ = outer_code(w)
     nn = d * d
     patches = w * w
-    n, k, dist = patches * nn, w * w - 4 * w + 2, 4 * d
-    name = f'YokedSurface2D_d{d}_w{w}'
+    spare = 2 * w + 1 if workspace else 0
+    n, k, dist = (patches + spare) * nn, w * w - 4 * w + 2, 4 * d
+    name = f'YokedSurface2D_d{d}_w{w}' + ('_ws' if workspace else '')
     lines = ['params rounds', 'witness rounds=1', '', 'codes:', f'  {name} [[{n},{k},{dist}]]:']
     shift = lambda supp, p: [p * nn + s for s in supp]
-    for p in range(patches):
+    for p in range(patches + spare):
         lines += ['    stab    ' + row('X', shift(s, p)) for s in sx]
         lines += ['    stab    ' + row('Z', shift(s, p)) for s in sz]
-    inner = patches * len(sx + sz)
+    inner = (patches + spare) * len(sx + sz)
     lift = lambda outer, logical: [s for p in outer for s in shift(logical, p)]
     outer = ([row('X', lift(c, lx)) for c in x_col] + [row('X', lift(c, lx)) for c in x_row[:-1]]
-             + [row('Z', lift(c, lz)) for c in z_bicol] + [row('Z', lift(c, lz)) for c in z_birow[:-1]])
+             + [row('Z', lift(c, lz)) for c in z_bicol] + [row('Z', lift(c, lz)) for c in z_birow[:-1]]
+             + [row('Z', shift(lz, patches + i)) for i in range(spare)])
     lines += ['    stab    ' + o for o in outer]
     lines += [f'    logX[{i}] ' + row('X', lift(o, lx)) for i, o in enumerate(oxl)]
     lines += [f'    logZ[{i}] ' + row('Z', lift(o, lz)) for i, o in enumerate(ozl)]
@@ -223,11 +234,13 @@ def main():
     ap.add_argument('out', type=Path)
     ap.add_argument('--outer-period', help='the outer phase period (an expression); default 25*D_IN*W + 4*D_IN')
     ap.add_argument('--check-table', type=Path, help='also compare the W=8 outer code with this squareberg-table.tex')
+    ap.add_argument('--workspace', action='store_true',
+                    help='declare the extra row and column of workspace patches that measure the outer checks')
     a = ap.parse_args()
     if a.check_table:
         print(f'table: the W=8 construction matches all 4x8 checks and {check_table(a.check_table)} Y observables')
     period = a.outer_period.strip() if a.outer_period else str(25 * a.d_in * a.w + 4 * a.d_in)
-    text, (n, k, dist, inner, total) = catalog(a.d_in, a.w, period)
+    text, (n, k, dist, inner, total) = catalog(a.d_in, a.w, period, a.workspace)
     a.out.write_bytes(text.encode('utf-8'))
     print(f'{a.out}: [[{n},{k},{dist}]], {inner} inner + {total - inner} outer checks, outer period {period}')
 

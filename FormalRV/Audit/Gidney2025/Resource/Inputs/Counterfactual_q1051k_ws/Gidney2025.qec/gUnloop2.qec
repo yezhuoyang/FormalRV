@@ -1,0 +1,5 @@
+gadget gUnloop2[LogicData: 422, c: 1050020400, ancilla: 1051943508](modulus, qecParam9, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[78 + P*1948598 + 5949390] LogicalAncilla, Surface[415] Hot2):
+  requires 2 ≤ 21 ∧ 21 ≤ 32 ∧ modulus < 2097152 ∧ qecParam9 + 561 ≤ dim ∧ 1382 ≤ qecParam9
+  for 0 <= qecSpecial72 < 11:
+    gUnloop2Step(qecSpecial72 + 21, modulus, qecParam9 + qecSpecial72*(qecSpecial72 + 42 - 2), 0, qecSpecial72*95631228, qecSpecial72*2017, qecSpecial72*95456400, qecSpecial72*208000, Cold, LogicalAncilla, Hot2)
+

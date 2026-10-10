@@ -4,13 +4,14 @@
 
 **Every gap against the paper, attributed:** [Reports/GAP_ATTRIBUTION.md](Reports/GAP_ATTRIBUTION.md) (runtime by loop, operation and AND; qubits by region; logical qubits by register).
 
-**Latest whole-program result: 2026-10-10, on the paper's own machine.** The VM accepts the cold-storage schedule, compiled through the verified chain, on the paper machine at its own 1,000,000 qubits, with an AutoCCZ factory contract of ours. Its resource upper bounds are **18.86 days and 994,486 peak qubits** ([point](Inputs/PaperMachine_q1M/README.md)). This needs two changes: the phase gradient on the discrete-log register's blocks (Lean repaired, `bdd1c8cc`), and the staged option `program-room` ([gap study §3.4](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). Before that, the program needed 1,500,000 qubits: 19.21 days and 1,114,390 peak qubits ([point](Inputs/Counterfactual_q1500k_accx/README.md)). Telescoped power-product levels (`b95781ca`) took the S-CCX program from 57.17 to 39.64 days ([point](Inputs/Counterfactual_q1500k_sccx/README.md#history-of-this-point)); one grid per phaseup, instead of one pass per output bit, to 28.42 days ([point](Inputs/Counterfactual_q1500k_parity/README.md)); removing three costs of ours, measured one by one in the [gap study](Reports/GAP_ATTRIBUTION.md#6-counterfactual-measurements), to 19.21 days. No other machine service limit is raised. The first verdict on this listing (2026-10-08) reported 1,602,223 peak qubits: the VM over-reserved guarded blocks, fixed in `9dabe3ba` (see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)).
+**Latest whole-program result: 2026-10-10.** With the yoked code's outer-check workspace charged, the VM validates the cold-storage schedule at **19.05 days and 1,050,388 peak qubits** on the paper machine raised to 1,051,000 qubits ([point](Inputs/Counterfactual_q1051k_ws/README.md)). At its own 1,000,000 qubits the paper machine refuses: the maintained baseline alone is 1,006,543. The excess over one million is our hot-register layout. **Without that workspace, on the paper's own machine:** The VM accepts the cold-storage schedule, compiled through the verified chain, on the paper machine at its own 1,000,000 qubits, with an AutoCCZ factory contract of ours. Its resource upper bounds are **18.86 days and 994,486 peak qubits** ([point](Inputs/PaperMachine_q1M/README.md)). This needs two changes: the phase gradient on the discrete-log register's blocks (Lean repaired, `bdd1c8cc`), and the staged option `program-room` ([gap study §3.4](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). Before that, the program needed 1,500,000 qubits: 19.21 days and 1,114,390 peak qubits ([point](Inputs/Counterfactual_q1500k_accx/README.md)). Telescoped power-product levels (`b95781ca`) took the S-CCX program from 57.17 to 39.64 days ([point](Inputs/Counterfactual_q1500k_sccx/README.md#history-of-this-point)); one grid per phaseup, instead of one pass per output bit, to 28.42 days ([point](Inputs/Counterfactual_q1500k_parity/README.md)); removing three costs of ours, measured one by one in the [gap study](Reports/GAP_ATTRIBUTION.md#6-counterfactual-measurements), to 19.21 days. No other machine service limit is raised. The first verdict on this listing (2026-10-08) reported 1,602,223 peak qubits: the VM over-reserved guarded blocks, fixed in `9dabe3ba` (see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)).
 
 ## Read the result with its machine
 
 | Run | Machine change | Result | How to reproduce |
 |---|---|---|---|
-| 2026-10-10, the paper's machine (current) | None: 1,000,000 qubits; `factory_autoccz` contract (ours) | `RESOURCE_VALIDATED`: 1,629,848,364,870,939 ns = 18.86 d; 994,486 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/PaperMachine_q1M/README.md) |
+| 2026-10-10, yoked workspace charged (current) | Qubits → 1,051,000; `factory_autoccz` contract (ours) | `RESOURCE_VALIDATED`: 1,645,788,084,223,391 ns = 19.05 d; 1,050,388 peak qubits. At 1,000,000 the compiler refuses (baseline 1,006,543) | [Inputs and commands](Inputs/Counterfactual_q1051k_ws/README.md) |
+| 2026-10-10, the paper's machine, workspace not charged | None: 1,000,000 qubits; `factory_autoccz` contract (ours) | `RESOURCE_VALIDATED`: 1,629,848,364,870,939 ns = 18.86 d; 994,486 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/PaperMachine_q1M/README.md) |
 | 2026-10-09, AutoCCZ corrections | Qubits → 1,500,000; `factory_autoccz` contract (ours) | `RESOURCE_VALIDATED`: 1,659,928,715,609,605 ns; 1,114,390 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/Counterfactual_q1500k_accx/README.md) |
 | 2026-10-09, record-parity phaseups | Qubits → 1,500,000 | `RESOURCE_VALIDATED`: 2,455,618,125,564,004 ns; 1,116,399 peak qubits | [Inputs and commands](Inputs/Counterfactual_q1500k_parity/README.md) |
 | 2026-10-09, S-CCX | Qubits → 1,500,000 | the same peak and services: 3,424,616,790,293,988 ns (57.17 d before the scheduler fix) | [Inputs and commands](Inputs/Counterfactual_q1500k_sccx/README.md) |
@@ -24,14 +25,14 @@ For the current point, all reported services fit their declared limits:
 
 | Service | VM reservation | Machine limit |
 |---|---:|---:|
-| Decoders | 716 | 1,550 |
-| Classical data, bits/µs | 907,694 | 922,272 |
+| Decoders | 632 | 1,550 |
+| Classical data, bits/µs | 824,430 | 922,272 |
 | Qubit routing, qubits/µs | 121,680 | 121,680 |
-| Parallel gates | 372,915 | 461,136 |
-| Ancilla supply, qubits/µs | 1,565,792 | 1,844,544 |
+| Parallel gates | 314,325 | 461,136 |
+| Ancilla supply, qubits/µs | 1,327,100 | 1,844,544 |
 | Factories | 1 | 6 |
 
-Evidence: the saved [VM report](Inputs/Counterfactual_q1500k_accx/vm_accx_q1500k_9dabe3ba.json) of the installed VM `9dabe3ba`.
+Evidence: the saved [VM report](Inputs/Counterfactual_q1051k_ws/vm_ws_q1051k_9dabe3ba.json) of the installed VM `9dabe3ba`.
 
 ## How the program fits the paper machine
 
@@ -49,7 +50,7 @@ The 96 gradient blocks serve only the final frequency measurement, after the mod
 Q_{\rm maintained}=415(625+624)+7(30976+30720+62)=950{,}641.
 ```
 
-The program's own requests add at most 43,845 at the peak, packed within the 49,359 left by the staged option `program-room`: **994,486** ([gap study §3.4](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). The yoked code's outer-check workspace is not charged (about 55,700, §3.3). With it, the point would be about 1,050,000 qubits.
+The program's own requests add at most 43,845 at the peak, packed within the 49,359 left by the staged option `program-room`: **994,486** ([gap study §3.4](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). With the yoked code's outer-check workspace charged (§3.3), the workspace patches of the seven instances add 55,902 to the baseline (1,006,543) and the peak is 1,050,388: 5.0% over one million ([point](Inputs/Counterfactual_q1051k_ws/README.md)). That excess is our hot-register layout: three blocks per arithmetic bit and every register kept live.
 
 This example also explains why counting only data qubits is unsound for capacity: the data register is **476,207**, but maintaining its codes requires **474,434 additional measurement qubits**. The compiler’s earlier data-only check was repaired to include them.
 

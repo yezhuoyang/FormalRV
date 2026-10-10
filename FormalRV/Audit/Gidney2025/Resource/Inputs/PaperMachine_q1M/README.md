@@ -1,4 +1,4 @@
-# The paper's machine: 1,000,000 qubits (current point)
+# The paper's machine: 1,000,000 qubits, the yoked workspace not charged
 
 This is the cold Gidney2025 program compiled from the committed `.qppm` for the paper machine at its own
 1,000,000 qubits (`../Paper/paper.machine`). In this program the phase gradient lives on the discrete-log
@@ -47,8 +47,9 @@ gradient family and its gadget copies (`__Hot1`) are gone. This run does not spl
   and `|AutoCCZ>`, nor for the multi-family layout. The staged scheduler has no end-to-end Lean theorem.
   Factories are contracts.
 - **Not charged.** The yoked code's outer checks are measured on one ancilla each, not through the extra row
-  and column of workspace patches that yoked surface codes use. That workspace is about 55,700 qubits
-  (gap study §3.3); charged, this point would be about 1,050,000 qubits.
+  and column of workspace patches that yoked surface codes use. Charged, the program needs 1,050,388 qubits
+  and the paper machine refuses it: [`../Counterfactual_q1051k_ws/`](../Counterfactual_q1051k_ws/README.md),
+  the current point since 2026-10-10.
 
 ## Files
 

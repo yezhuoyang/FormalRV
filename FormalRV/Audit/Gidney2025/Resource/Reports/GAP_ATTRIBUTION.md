@@ -15,10 +15,13 @@ ledger:
 first trip) are installed: the current point is [`Counterfactual_q1500k_accx`](../Inputs/Counterfactual_q1500k_accx/README.md), **19.21 d**, 1,114,390 peak
 qubits. The decomposition below is of the 28.42 d listing that the removals started from.
 
-**Installed 2026-10-10: the paper's own machine.** The phase gradient now lives on the discrete-log
-register's blocks (Lean repaired, `bdd1c8cc`). The current point is
-[`PaperMachine_q1M`](../Inputs/PaperMachine_q1M/README.md): the paper machine at its own 1,000,000 qubits,
-**18.86 d, 994,486 peak qubits** (section 3.4). It needs the opt-in staged option `program-room`.
+**Current point, 2026-10-10: the yoked workspace charged.** The phase gradient lives on the discrete-log
+register's blocks (Lean repaired, `bdd1c8cc`).
+- **Without the yoked outer-check workspace**, the program fits the paper's own machine:
+  [`PaperMachine_q1M`](../Inputs/PaperMachine_q1M/README.md), 18.86 d and 994,486 peak qubits (section 3.4).
+- **With the workspace charged** (section 3.3), the current point is
+  [`Counterfactual_q1051k_ws`](../Inputs/Counterfactual_q1051k_ws/README.md): **19.05 d and 1,050,388 peak
+  qubits**. That is 5.0% over the paper's one million, and the excess is our hot-register layout.
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
@@ -34,7 +37,7 @@ a counterfactual compile yet (section 6).
 |---|---|---|---:|---|
 | Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger, 2026-10-08](FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
 | Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. |
-| Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). **On the paper's 1,000,000-qubit machine** (installed 2026-10-10): with the phase gradient on the discrete-log blocks, 994,486 qubits and 18.86 d (3.4). |
+| Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). **On the paper's 1,000,000-qubit machine** (installed 2026-10-10): with the phase gradient on the discrete-log blocks, 994,486 qubits and 18.86 d (3.4). **With the yoked outer-check workspace charged** (3.3): 1,050,388 qubits and 19.05 d, 5.0% over one million, the excess our hot registers. |
 | Logical qubits | 1,409 at the loop-4 peak; 1,537 with idle hot patches (l.1167, l.1173) | 1,791 declared, all live for the whole run | 1.27 | **Attributed by register** (section 4): every register keeps its own range, arithmetic registers take 3 blocks per bit, and the phase gradient and power-product workspace stay allocated. |
 | Logical failure per shot | 6.7% at 10⁻¹⁵ per logical-qubit round, d = 25 (l.1155–1160) | the located-noise term is 2.16 at that rate: vacuous | — | **A consequence of the runtime** (section 2.7): the error budget needs pI ≤ 4.6·10⁻¹⁷ on our schedule. |
 
@@ -213,8 +216,20 @@ Its `outer` phase measures each of the 62 outer checks every 4,444 rounds with o
 surface codes measure those checks by lattice surgery through "an extra row and column of workspace surface
 code patches" (arXiv 2312.04522, l.355–371, as cited in the design document). The paper's 430 qubits per logical includes that workspace:
 256 × 288 + 33 × 288 = 83,232 per instance, 429 per logical. At our accounting the workspace is about
-33 × 241 = 7,953 qubits per instance, **about 55,700 for the seven**, which the current point does not
-charge. The outer cycle's time is not on the critical path, so the runtime figure does not depend on it.
+33 × 241 = 7,953 qubits per instance, **about 55,700 for the seven**, which the
+points up to `PaperMachine_q1M` do not charge. The outer cycle's time is not on the critical path, so the
+runtime figure does not depend on it.
+
+**Charged 2026-10-10** ([`Counterfactual_q1051k_ws`](../Inputs/Counterfactual_q1051k_ws/README.md)).
+`scripts/generators/make_yoked_code.py --workspace` declares the 33 workspace patches in the code
+(`YokedSurface2D_d11_w16_ws` [[34969,194,44]]):
+- their checks join the inner phase;
+- their logical Z joins the outer phase, so k and the distance are unchanged.
+
+This adds 7,986 qubits per instance, 55,902 for the seven. The maintained baseline becomes 1,006,543, above
+one million before any ancilla is requested, and the staged compiler refuses the paper's machine. At
+1,051,000 qubits the VM validates 1,050,388 peak qubits and 19.05 d. The 0.18 d over `PaperMachine_q1M` comes
+from the cold accesses: their merged rounds run the larger block (2.8).
 
 ### 3.4 On the paper's machine: 1,000,000 qubits (measured 2026-10-09)
 
@@ -374,7 +389,8 @@ A run takes about 40 min of compile and 7 min of VM.
 | measured fix-ups at one half (analytic) | each `when` fix-up block counted at the paper's expectation instead of as taken; the blocks are serial in their steps, so the listing gives this exactly | not a VM run | 26.44 d | −1.98 d (−7.0%) | The bound against the expectation is F; this is what the paper's accounting would charge. |
 | the paper's machine | the phase gradient reuses the discrete-log blocks (a `.prog` variant), with `peel-first` and the new option `program-room`; the paper machine at its own 1,000,000 qubits | RESOURCE_VALIDATED, 994,486 peak qubits, one factory at a time; C2 0 unverified, C5 and C6 0 not proved | 18.86 d | −9.56 d (−33.6%) | **The paper's machine admits our schedule** once the gradient's 96 blocks go (3.4). Both refusals on the way were ours: loose gadget contracts, and a packed segment's profile charged at its items' peaks. **Installed 2026-10-10** ([`PaperMachine_q1M`](../Inputs/PaperMachine_q1M/README.md)). |
 
-Still to measure: the cold code with its outer workspace patches (3.3, 2.8).
+Measured 2026-10-10: the cold code with its outer workspace patches (3.3): 1,050,388 qubits and 19.05 d on
+1,051,000 qubits; refused at 1,000,000.
 
 The constructions that would remove the largest terms of ours are not in our program: the paper's adder
 block (2.6), wandering ANDs in lookups and phaseups, fan-out merges whose rounds do not grow with their

@@ -1,0 +1,250 @@
+program[data: 504158, ancilla: 983229097419*P + 4132960*tablemax(synthLennZ, 33) + 2195626613528, c: 1639636928*P + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 38496*tablemax(synthLennZ, 33) + 6878252877, syndrome: 990459902848*P + 973963246048*(P - 1) + 3993600*tablemax(synthLennZ, 33) + 2917297400784]:
+  for 0 <= qecSpecial65 < 1280 every 12902892 ns:
+    @0 ns  request_ancilla  count=625  patch  ancilla[4721658*qecSpecial65:4721658*qecSpecial65 + 624]
+    @250 ns  call encodeYPlus(4721658*qecSpecial65)
+    for 0 <= rv_round4 < 25 every 1175 ns:
+      @5200 ns  call surfaceRoundLogicalAncilla__Surface(4721658*qecSpecial65, 4721658*qecSpecial65 + 624*rv_round4 + 625, 973963246048*P + 46800*qecSpecial65 + 624*rv_round4 + 973963246048*(P - 1) + 2846726963184)
+    @4265884 ns  syndrome[973963246048*P + 46800*qecSpecial65 + 973963246048*(P - 1) + 2846726963184:973963246048*P + 46800*qecSpecial65 + 973963246048*(P - 1) + 2846726978783] -> decode_syndrome  rounds=25  input_ns=25000 ns
+    @34300 ns  request_ancilla  count=1  ancilla[4721658*qecSpecial65 + 16225]
+    @34550 ns  H  ancilla[4721658*qecSpecial65 + 16225]
+    @34325 ns  request_ancilla  count=88  ancilla[4721658*qecSpecial65 + 16226:4721658*qecSpecial65 + 16313]
+    @34325 ns  request_ancilla  count=16  ancilla[4721658*qecSpecial65 + 16314:4721658*qecSpecial65 + 16329]
+    for 0 <= rv_s8 < 44 every 1475 ns:
+      @34575 ns  H  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226]
+      @34600 ns  call fanLadderZ__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 4721658*qecSpecial65 + 2*rv_s8 + 16226, 34969*(qecSpecial65/194), 4721658*qecSpecial65 + 16314)
+      @35350 ns  route  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65:4721658*qecSpecial65 + 24], ancilla[4721658*qecSpecial65 + 16225], ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16227]
+      @35450 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65]
+      @35500 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 1]
+      @35550 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 2]
+      @35600 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 3]
+      @35650 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 4]
+      @35700 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 5]
+      @35750 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 6]
+      @35800 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 7]
+      @35850 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 8]
+      @35900 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 9]
+      @35950 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 10]
+      @36000 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 11]
+      @36050 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 12]
+      @36100 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 13]
+      @36150 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 14]
+      @36200 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 15]
+      @36250 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 16]
+      @36300 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 17]
+      @36350 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 18]
+      @36400 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 19]
+      @36450 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 20]
+      @36500 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 21]
+      @36550 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 22]
+      @36600 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 23]
+      @36650 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 24]
+      @36700 ns  CNOT  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226], ancilla[4721658*qecSpecial65 + 16225]
+      @36825 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16226]  -> c[339*qecSpecial65 + 2*rv_s8]
+      @36750 ns  H  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16227]
+      @36775 ns  CNOT  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16227], ancilla[4721658*qecSpecial65 + 16225]
+      @36825 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 2*rv_s8 + 16227]  -> c[339*qecSpecial65 + 2*rv_s8 + 1]
+    @4300884 ns  release_ancilla  count=88  ancilla[4721658*qecSpecial65 + 16226:4721658*qecSpecial65 + 16313]
+    @4300884 ns  release_ancilla  count=16  ancilla[4721658*qecSpecial65 + 16314:4721658*qecSpecial65 + 16329]
+    for 0 <= rv_r11 < 44 every 38500 ns:
+      @100800 ns  call surfaceRound__YokedSurface2D_d11_w16_ws(34969*(qecSpecial65/194), 4721658*qecSpecial65 + 35399*rv_r11 + 16330, 4672668*qecSpecial65 + 34775*rv_r11)
+      @138125 ns  call surfaceRoundLogicalAncilla__Surface(4721658*qecSpecial65, 4721658*qecSpecial65 + 35399*rv_r11 + 51105, 4672668*qecSpecial65 + 624*rv_r11 + 1530100)
+    @1794800 ns  syndrome[4672668*qecSpecial65:4672668*qecSpecial65 + 1557555] -> decode_syndrome  rounds=44  input_ns=2496084 ns
+    @4290884 ns  c[339*qecSpecial65:339*qecSpecial65 + 87] -> decode_syndrome  rounds=44
+    @4300334 ns  measure  basis=Z  ancilla[4721658*qecSpecial65 + 16225]  -> c[615189946*P + 3*qecSpecial65 + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 2777966605]
+    @4300884 ns  release_ancilla  count=1  ancilla[4721658*qecSpecial65 + 16225]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65]  -> c[339*qecSpecial65 + 88]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 25]  -> c[339*qecSpecial65 + 89]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 50]  -> c[339*qecSpecial65 + 90]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 75]  -> c[339*qecSpecial65 + 91]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 100]  -> c[339*qecSpecial65 + 92]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 125]  -> c[339*qecSpecial65 + 93]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 150]  -> c[339*qecSpecial65 + 94]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 175]  -> c[339*qecSpecial65 + 95]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 200]  -> c[339*qecSpecial65 + 96]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 225]  -> c[339*qecSpecial65 + 97]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 250]  -> c[339*qecSpecial65 + 98]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 275]  -> c[339*qecSpecial65 + 99]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 300]  -> c[339*qecSpecial65 + 100]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 325]  -> c[339*qecSpecial65 + 101]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 350]  -> c[339*qecSpecial65 + 102]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 375]  -> c[339*qecSpecial65 + 103]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 400]  -> c[339*qecSpecial65 + 104]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 425]  -> c[339*qecSpecial65 + 105]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 450]  -> c[339*qecSpecial65 + 106]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 475]  -> c[339*qecSpecial65 + 107]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 500]  -> c[339*qecSpecial65 + 108]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 525]  -> c[339*qecSpecial65 + 109]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 550]  -> c[339*qecSpecial65 + 110]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 575]  -> c[339*qecSpecial65 + 111]
+    @4290334 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 600]  -> c[339*qecSpecial65 + 112]
+    @4300884 ns  release_ancilla  count=625  patch  ancilla[4721658*qecSpecial65:4721658*qecSpecial65 + 624]
+    @4290884 ns  c[339*qecSpecial65 + 88:339*qecSpecial65 + 112] -> decode_syndrome  rounds=1
+    @4300884 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 34969*(qecSpecial65/194), 339*qecSpecial65 + 86, 2)
+    @4300924 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 34969*(qecSpecial65/194), 339*qecSpecial65 + 88, 25)
+    @4300964 ns  request_ancilla  count=625  patch  ancilla[4721658*qecSpecial65 + 1573886:4721658*qecSpecial65 + 1574510]
+    @4301214 ns  call encodeYPlus(4721658*qecSpecial65 + 1573886)
+    for 0 <= rv_round16 < 25 every 1175 ns:
+      @4306164 ns  call surfaceRoundLogicalAncilla__Surface(4721658*qecSpecial65 + 1573886, 4721658*qecSpecial65 + 624*rv_round16 + 1574511, 973963246048*P + 46800*qecSpecial65 + 624*rv_round16 + 973963246048*(P - 1) + 2846726978784)
+    @8566848 ns  syndrome[973963246048*P + 46800*qecSpecial65 + 973963246048*(P - 1) + 2846726978784:973963246048*P + 46800*qecSpecial65 + 973963246048*(P - 1) + 2846726994383] -> decode_syndrome  rounds=25  input_ns=25000 ns
+    @4335264 ns  request_ancilla  count=1  ancilla[4721658*qecSpecial65 + 1590111]
+    @4335514 ns  H  ancilla[4721658*qecSpecial65 + 1590111]
+    @4335289 ns  request_ancilla  count=88  ancilla[4721658*qecSpecial65 + 1590112:4721658*qecSpecial65 + 1590199]
+    @4335289 ns  request_ancilla  count=16  ancilla[4721658*qecSpecial65 + 1590200:4721658*qecSpecial65 + 1590215]
+    for 0 <= rv_s20 < 44 every 1475 ns:
+      @4335539 ns  H  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112]
+      @4335564 ns  call fanLadderX__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 4721658*qecSpecial65 + 2*rv_s20 + 1590112, 34969*(qecSpecial65/194), 4721658*qecSpecial65 + 1590200)
+      @4336314 ns  route  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573886:4721658*qecSpecial65 + 1573910], ancilla[4721658*qecSpecial65 + 1590111], ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590113]
+      @4336414 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573886]
+      @4336464 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573887]
+      @4336514 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573888]
+      @4336564 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573889]
+      @4336614 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573890]
+      @4336664 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573891]
+      @4336714 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573892]
+      @4336764 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573893]
+      @4336814 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573894]
+      @4336864 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573895]
+      @4336914 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573896]
+      @4336964 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573897]
+      @4337014 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573898]
+      @4337064 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573899]
+      @4337114 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573900]
+      @4337164 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573901]
+      @4337214 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573902]
+      @4337264 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573903]
+      @4337314 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573904]
+      @4337364 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573905]
+      @4337414 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573906]
+      @4337464 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573907]
+      @4337514 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573908]
+      @4337564 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573909]
+      @4337614 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1573910]
+      @4337664 ns  CNOT  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112], ancilla[4721658*qecSpecial65 + 1590111]
+      @4337789 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590112]  -> c[339*qecSpecial65 + 2*rv_s20 + 113]
+      @4337714 ns  H  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590113]
+      @4337739 ns  CNOT  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590113], ancilla[4721658*qecSpecial65 + 1590111]
+      @4337789 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 2*rv_s20 + 1590113]  -> c[339*qecSpecial65 + 2*rv_s20 + 114]
+    @8601848 ns  release_ancilla  count=88  ancilla[4721658*qecSpecial65 + 1590112:4721658*qecSpecial65 + 1590199]
+    @8601848 ns  release_ancilla  count=16  ancilla[4721658*qecSpecial65 + 1590200:4721658*qecSpecial65 + 1590215]
+    for 0 <= rv_r23 < 44 every 38500 ns:
+      @4401764 ns  call surfaceRound__YokedSurface2D_d11_w16_ws(34969*(qecSpecial65/194), 4721658*qecSpecial65 + 35399*rv_r23 + 1590216, 4672668*qecSpecial65 + 34775*rv_r23 + 1557556)
+      @4439089 ns  call surfaceRoundLogicalAncilla__Surface(4721658*qecSpecial65 + 1573886, 4721658*qecSpecial65 + 35399*rv_r23 + 1624991, 4672668*qecSpecial65 + 624*rv_r23 + 3087656)
+    @6095764 ns  syndrome[4672668*qecSpecial65 + 1557556:4672668*qecSpecial65 + 3115111] -> decode_syndrome  rounds=44  input_ns=2496084 ns
+    @8591848 ns  c[339*qecSpecial65 + 113:339*qecSpecial65 + 200] -> decode_syndrome  rounds=44
+    @8601298 ns  measure  basis=Z  ancilla[4721658*qecSpecial65 + 1590111]  -> c[615189946*P + 3*qecSpecial65 + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 2777966606]
+    @8601848 ns  release_ancilla  count=1  ancilla[4721658*qecSpecial65 + 1590111]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1573886]  -> c[339*qecSpecial65 + 201]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1573911]  -> c[339*qecSpecial65 + 202]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1573936]  -> c[339*qecSpecial65 + 203]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1573961]  -> c[339*qecSpecial65 + 204]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1573986]  -> c[339*qecSpecial65 + 205]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574011]  -> c[339*qecSpecial65 + 206]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574036]  -> c[339*qecSpecial65 + 207]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574061]  -> c[339*qecSpecial65 + 208]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574086]  -> c[339*qecSpecial65 + 209]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574111]  -> c[339*qecSpecial65 + 210]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574136]  -> c[339*qecSpecial65 + 211]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574161]  -> c[339*qecSpecial65 + 212]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574186]  -> c[339*qecSpecial65 + 213]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574211]  -> c[339*qecSpecial65 + 214]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574236]  -> c[339*qecSpecial65 + 215]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574261]  -> c[339*qecSpecial65 + 216]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574286]  -> c[339*qecSpecial65 + 217]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574311]  -> c[339*qecSpecial65 + 218]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574336]  -> c[339*qecSpecial65 + 219]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574361]  -> c[339*qecSpecial65 + 220]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574386]  -> c[339*qecSpecial65 + 221]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574411]  -> c[339*qecSpecial65 + 222]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574436]  -> c[339*qecSpecial65 + 223]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574461]  -> c[339*qecSpecial65 + 224]
+    @8591298 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 1574486]  -> c[339*qecSpecial65 + 225]
+    @8601848 ns  release_ancilla  count=625  patch  ancilla[4721658*qecSpecial65 + 1573886:4721658*qecSpecial65 + 1574510]
+    @8591848 ns  c[339*qecSpecial65 + 201:339*qecSpecial65 + 225] -> decode_syndrome  rounds=1
+    @8601848 ns  call logicalFrameX_c__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 34969*(qecSpecial65/194), 339*qecSpecial65 + 199, 2)
+    @8601888 ns  call logicalFrameX_c__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 34969*(qecSpecial65/194), 339*qecSpecial65 + 201, 25)
+    @8601928 ns  request_ancilla  count=625  patch  ancilla[4721658*qecSpecial65 + 3147772:4721658*qecSpecial65 + 3148396]
+    @8602178 ns  call encodeYPlus(4721658*qecSpecial65 + 3147772)
+    for 0 <= rv_round28 < 25 every 1175 ns:
+      @8607128 ns  call surfaceRoundLogicalAncilla__Surface(4721658*qecSpecial65 + 3147772, 4721658*qecSpecial65 + 624*rv_round28 + 3148397, 973963246048*P + 46800*qecSpecial65 + 624*rv_round28 + 973963246048*(P - 1) + 2846726994384)
+    @12867812 ns  syndrome[973963246048*P + 46800*qecSpecial65 + 973963246048*(P - 1) + 2846726994384:973963246048*P + 46800*qecSpecial65 + 973963246048*(P - 1) + 2846727009983] -> decode_syndrome  rounds=25  input_ns=25000 ns
+    @8636228 ns  request_ancilla  count=1  ancilla[4721658*qecSpecial65 + 3163997]
+    @8636478 ns  H  ancilla[4721658*qecSpecial65 + 3163997]
+    @8636253 ns  request_ancilla  count=88  ancilla[4721658*qecSpecial65 + 3163998:4721658*qecSpecial65 + 3164085]
+    @8636253 ns  request_ancilla  count=16  ancilla[4721658*qecSpecial65 + 3164086:4721658*qecSpecial65 + 3164101]
+    for 0 <= rv_s32 < 44 every 1475 ns:
+      @8636503 ns  H  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998]
+      @8636528 ns  call fanLadderZ__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 4721658*qecSpecial65 + 2*rv_s32 + 3163998, 34969*(qecSpecial65/194), 4721658*qecSpecial65 + 3164086)
+      @8637278 ns  route  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147772:4721658*qecSpecial65 + 3147796], ancilla[4721658*qecSpecial65 + 3163997], ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163999]
+      @8637378 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147772]
+      @8637428 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147773]
+      @8637478 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147774]
+      @8637528 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147775]
+      @8637578 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147776]
+      @8637628 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147777]
+      @8637678 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147778]
+      @8637728 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147779]
+      @8637778 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147780]
+      @8637828 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147781]
+      @8637878 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147782]
+      @8637928 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147783]
+      @8637978 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147784]
+      @8638028 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147785]
+      @8638078 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147786]
+      @8638128 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147787]
+      @8638178 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147788]
+      @8638228 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147789]
+      @8638278 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147790]
+      @8638328 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147791]
+      @8638378 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147792]
+      @8638428 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147793]
+      @8638478 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147794]
+      @8638528 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147795]
+      @8638578 ns  CZ  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3147796]
+      @8638628 ns  CNOT  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998], ancilla[4721658*qecSpecial65 + 3163997]
+      @8638753 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163998]  -> c[339*qecSpecial65 + 2*rv_s32 + 226]
+      @8638678 ns  H  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163999]
+      @8638703 ns  CNOT  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163999], ancilla[4721658*qecSpecial65 + 3163997]
+      @8638753 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 2*rv_s32 + 3163999]  -> c[339*qecSpecial65 + 2*rv_s32 + 227]
+    @12902812 ns  release_ancilla  count=88  ancilla[4721658*qecSpecial65 + 3163998:4721658*qecSpecial65 + 3164085]
+    @12902812 ns  release_ancilla  count=16  ancilla[4721658*qecSpecial65 + 3164086:4721658*qecSpecial65 + 3164101]
+    for 0 <= rv_r35 < 44 every 38500 ns:
+      @8702728 ns  call surfaceRound__YokedSurface2D_d11_w16_ws(34969*(qecSpecial65/194), 4721658*qecSpecial65 + 35399*rv_r35 + 3164102, 4672668*qecSpecial65 + 34775*rv_r35 + 3115112)
+      @8740053 ns  call surfaceRoundLogicalAncilla__Surface(4721658*qecSpecial65 + 3147772, 4721658*qecSpecial65 + 35399*rv_r35 + 3198877, 4672668*qecSpecial65 + 624*rv_r35 + 4645212)
+    @10396728 ns  syndrome[4672668*qecSpecial65 + 3115112:4672668*qecSpecial65 + 4672667] -> decode_syndrome  rounds=44  input_ns=2496084 ns
+    @12892812 ns  c[339*qecSpecial65 + 226:339*qecSpecial65 + 313] -> decode_syndrome  rounds=44
+    @12902262 ns  measure  basis=Z  ancilla[4721658*qecSpecial65 + 3163997]  -> c[615189946*P + 3*qecSpecial65 + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 2777966607]
+    @12902812 ns  release_ancilla  count=1  ancilla[4721658*qecSpecial65 + 3163997]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147772]  -> c[339*qecSpecial65 + 314]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147797]  -> c[339*qecSpecial65 + 315]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147822]  -> c[339*qecSpecial65 + 316]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147847]  -> c[339*qecSpecial65 + 317]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147872]  -> c[339*qecSpecial65 + 318]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147897]  -> c[339*qecSpecial65 + 319]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147922]  -> c[339*qecSpecial65 + 320]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147947]  -> c[339*qecSpecial65 + 321]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147972]  -> c[339*qecSpecial65 + 322]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3147997]  -> c[339*qecSpecial65 + 323]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148022]  -> c[339*qecSpecial65 + 324]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148047]  -> c[339*qecSpecial65 + 325]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148072]  -> c[339*qecSpecial65 + 326]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148097]  -> c[339*qecSpecial65 + 327]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148122]  -> c[339*qecSpecial65 + 328]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148147]  -> c[339*qecSpecial65 + 329]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148172]  -> c[339*qecSpecial65 + 330]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148197]  -> c[339*qecSpecial65 + 331]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148222]  -> c[339*qecSpecial65 + 332]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148247]  -> c[339*qecSpecial65 + 333]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148272]  -> c[339*qecSpecial65 + 334]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148297]  -> c[339*qecSpecial65 + 335]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148322]  -> c[339*qecSpecial65 + 336]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148347]  -> c[339*qecSpecial65 + 337]
+    @12892262 ns  measure  basis=X  ancilla[4721658*qecSpecial65 + 3148372]  -> c[339*qecSpecial65 + 338]
+    @12902812 ns  release_ancilla  count=625  patch  ancilla[4721658*qecSpecial65 + 3147772:4721658*qecSpecial65 + 3148396]
+    @12892812 ns  c[339*qecSpecial65 + 314:339*qecSpecial65 + 338] -> decode_syndrome  rounds=1
+    @12902812 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 34969*(qecSpecial65/194), 339*qecSpecial65 + 312, 2)
+    @12902852 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws(qecSpecial65%194, 34969*(qecSpecial65/194), 339*qecSpecial65 + 314, 25)
+  @16515701760 ns  call gApproxModexp(0, 5981356800, 3840, 5981015040, 433920, 6043722240, 973963246048*P + 973963246048*(P - 1) + 2846786867184, 615189946*P + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 2777970445)
+  @6848*(Σ rv_trip19 < 64 . 40) + 770*((Σ rv_trip27 < 64 . 40)*P) + 6848*((Σ rv_trip19 < 64 . 40)*P) + 75407821050*P + 286850*(P*(tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 342400*(P*(tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 8250*(P*(tablemax(rvPow2, rvCatLayers[35] - 1 + 1) - 1)*rvCatLayers[35]) + 1100*(P*(tablemax(rvPow2, tablemax(rvCatLayers, 33) - 1 + 1) - 1)*tablemax(rvCatLayers, 33)) + 43027500*(P*rvCatLayers[23]) + 51360000*(P*rvCatLayers[33]) + 1237500*(P*rvCatLayers[35]) + 165000*(P*tablemax(rvCatLayers, 33)) + 342400*((tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 51360000*rvCatLayers[33] + 77830729173 ns  call mzDescending(34, 1383, 48648*P + 29119, 0, 974237602788*P + 1872889147938, 1948598*P + 1873208, 973963246048*P + 1872463713536, 307594973*P + 439197224, 983229097419*P + 1892732138230, 990459902848*P + 973963246048*(P - 1) + 2868460976784, 1639636928*P + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 4290995201)
+  @6848*(Σ rv_trip19 < 64 . 40) + 770*((Σ rv_trip27 < 64 . 40)*P) + 6848*((Σ rv_trip19 < 64 . 40)*P) + 75407821050*P + 286850*(P*(tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 342400*(P*(tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 8250*(P*(tablemax(rvPow2, rvCatLayers[35] - 1 + 1) - 1)*rvCatLayers[35]) + 1100*(P*(tablemax(rvPow2, tablemax(rvCatLayers, 33) - 1 + 1) - 1)*tablemax(rvCatLayers, 33)) + 43027500*(P*rvCatLayers[23]) + 51360000*(P*rvCatLayers[33]) + 1237500*(P*rvCatLayers[35]) + 165000*(P*tablemax(rvCatLayers, 33)) + 342400*((tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 51360000*rvCatLayers[33] + 77831110571 ns  call gGradientPrep(0, 974237602788*P + 1872889680072, 1948598*P + 1873208, 973963246048*P + 1872464243936, 307594973*P + 439198924, 983229097419*P + 1892732676314, 990459902848*P + 973963246048*(P - 1) + 2868460976784, 1639636928*P + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 4291001185)
+  @(Σ rv_trip3 < 32 . (Σ rv_step1 < synthLennZ[31 - rv_trip3 + 1] . synthCodenZStep[rv_step1 + synthStartnZ[31 - rv_trip3 + 1]])) + 6848*(Σ rv_trip19 < 64 . 40) + 770*((Σ rv_trip27 < 64 . 40)*P) + 6848*((Σ rv_trip19 < 64 . 40)*P) + 75407821050*P + 286850*(P*(tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 342400*(P*(tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 8250*(P*(tablemax(rvPow2, rvCatLayers[35] - 1 + 1) - 1)*rvCatLayers[35]) + 1100*(P*(tablemax(rvPow2, tablemax(rvCatLayers, 33) - 1 + 1) - 1)*tablemax(rvCatLayers, 33)) + 43027500*(P*rvCatLayers[23]) + 51360000*(P*rvCatLayers[33]) + 1237500*(P*rvCatLayers[35]) + 165000*(P*tablemax(rvCatLayers, 33)) + 342400*((tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 51360000*rvCatLayers[33] + 77833760938 ns  call gQftMeasure(0, 1152, 48648*P + 29153, 0, 974237602788*P + 32*tablemax(synthAnc, 33) + 1872892680168, 1948598*P + 1873304, 973963246048*P + 1872467239136, 307594973*P + 32*tablemax(synthBits, 33) + 439206124, 983229097419*P + 4132960*tablemax(synthLennZ, 33) + 1892737265210, 990459902848*P + 973963246048*(P - 1) + 3993600*tablemax(synthLennZ, 33) + 2868462474384, 1639636928*P + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 38496*tablemax(synthLennZ, 33) + 4291032481)
+  @(Σ rv_trip3 < 32 . (Σ rv_step1 < synthLennZ[31 - rv_trip3 + 1] . synthCodenZStep[rv_step1 + synthStartnZ[31 - rv_trip3 + 1]])) + 6848*(Σ rv_trip19 < 64 . 40) + 770*((Σ rv_trip27 < 64 . 40)*P) + 6848*((Σ rv_trip19 < 64 . 40)*P) + 75407821050*P + 286850*(P*(tablemax(rvPow2, rvCatLayers[23] - 1 + 1) - 1)*rvCatLayers[23]) + 342400*(P*(tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 8250*(P*(tablemax(rvPow2, rvCatLayers[35] - 1 + 1) - 1)*rvCatLayers[35]) + 1100*(P*(tablemax(rvPow2, tablemax(rvCatLayers, 33) - 1 + 1) - 1)*tablemax(rvCatLayers, 33)) + 43027500*(P*rvCatLayers[23]) + 51360000*(P*rvCatLayers[33]) + 1237500*(P*rvCatLayers[35]) + 165000*(P*tablemax(rvCatLayers, 33)) + 342400*((tablemax(rvPow2, rvCatLayers[33] - 1 + 1) - 1)*rvCatLayers[33]) + 51360000*rvCatLayers[33] + 149417176151 ns  call gQftMeasure(1152, 128, 48648*P + 65986, 0, 974237602788*P + 32*tablemax(synthAnc, 33) + 2144725921668, 1948598*P + 5778650, 973963246048*P + 2143781241160, 307594973*P + 32*tablemax(synthBits, 33) + 969761152, 983229097419*P + 4132960*tablemax(synthLennZ, 33) + 2187823499433, 990459902848*P + 973963246048*(P - 1) + 3993600*tablemax(synthLennZ, 33) + 2916098727984, 1639636928*P + 307594973*(P - 1) + 32*tablemax(synthBits, 33) + 38496*tablemax(synthLennZ, 33) + 6815108727)

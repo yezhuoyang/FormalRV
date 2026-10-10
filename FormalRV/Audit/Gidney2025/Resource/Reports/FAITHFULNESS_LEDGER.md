@@ -30,7 +30,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 994,486 peak, VM-validated on the paper machine at its own 1,000,000 qubits (2026-10-10). The yoked outer-check workspace (about 55,700) is not charged | A: +96,622 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.4) |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
 | Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 18.86 d on the paper machine at 1,000,000 qubits (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
@@ -550,3 +550,17 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   - The yoked outer-check workspace (about 55,700 qubits, uncharged). Charged, the point would be about
     1,050,000 qubits, over the paper's machine again; that excess is ours (the three-blocks-per-bit hot
     registers).
+
+**The yoked workspace charged (2026-10-10, formalrv-e1).** The current point is
+[`../Inputs/Counterfactual_q1051k_ws/`](../Inputs/Counterfactual_q1051k_ws/README.md).
+- **Code.** `scripts/generators/make_yoked_code.py --workspace` declares the extra row and column of 33
+  workspace patches that measure the outer checks (2312.04522 l.355–371). Their checks join the inner phase
+  and their logical Z the outer phase. The result is `YokedSurface2D_d11_w16_ws` [[34969,194,44]], which
+  passes `check_code_catalog.py`. Without the option the generator's output is byte-identical.
+- **Result.** The maintained baseline is 1,006,543, so the paper's 1,000,000-qubit machine refuses before
+  any ancilla. On 1,051,000 qubits the installed VM `9dabe3ba` validates **1,050,388 peak qubits and
+  19.05 d**. Every staged checker passes (C5 38,013 / 0; C6 1,057,088 / 0).
+- **Attribution (A).** The 50,388 over one million is ours: hot storage is +341,223 against the paper
+  (415 blocks, three per arithmetic bit, all live for the whole run). Cold storage (−62,192) and the compute
+  peak (−126,507) are below the paper's. The paper's own one-million claim keeps 102,136 of slack; our cold
+  storage and compute fit inside its figures.
