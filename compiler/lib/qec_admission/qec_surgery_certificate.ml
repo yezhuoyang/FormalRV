@@ -43,6 +43,20 @@ let timed what f =
   else let t = Sys.time () in let r = f () in Printf.eprintf "[surgery certificate] %s %.2f s
 %!" what (Sys.time () -. t); r
 
+(* FORMALRV_SURGERY_PROFILE=1: time accumulated in named sub-steps, printed by [acc_report] *)
+let acc_on = Sys.getenv_opt "FORMALRV_SURGERY_PROFILE" <> None
+let acc_tbl : (string, float) Hashtbl.t = Hashtbl.create 16
+let acc what f =
+  if not acc_on then f ()
+  else let t = Sys.time () in let r = f () in
+    Hashtbl.replace acc_tbl what ((Sys.time () -. t) +. Option.value ~default:0. (Hashtbl.find_opt acc_tbl what)); r
+let acc_report what =
+  if acc_on then begin
+    Hashtbl.iter (fun k v -> Printf.eprintf "[surgery certificate]     %s: %s %.2f s
+%!" what k v) acc_tbl;
+    Hashtbl.reset acc_tbl
+  end
+
 (* ---- one part against its code ---- *)
 type part_view = {
   part : surgery_part; code : Code.block; gives : (int * ps) list;
@@ -466,8 +480,23 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
   let red_of sl = match Hashtbl.find_opt part_red pname.(sl) with
     | Some r -> r
     | None -> let red, add = echelon () in List.iter add view.(sl).by_f; Hashtbl.replace part_red pname.(sl) red; red in
+  (* The system echelon eliminates slot by slot in the order of [rank]: the slots fewest frame rows touch first, so a
+     slot every row shares (the data block of a two-body window) is eliminated last.  Membership in a span does not
+     depend on the order; in slot order a window of 1,456 ports pivoted on the data slot first and every reduction
+     filled in across the ports. *)
+  let tcount = Array.make nslots 0 in
+  List.iter (fun (ops, bits) ->
+      let sls = List.concat_map (function
+          | SbAnc (sl, _) -> [ sl ]
+          | SbBridge b -> if b >= 0 && b < nb then List.map fst bsites.(b) else []) bits
+                @ List.map (fun (sl, _, _) -> sl) ops in
+      List.iter (fun sl -> if sl >= 0 && sl < nslots then tcount.(sl) <- tcount.(sl) + 1) (List.sort_uniq compare sls)) bys;
+  let rank = Array.make nslots 0 in
+  List.iteri (fun r sl -> rank.(sl) <- r)
+    (List.sort (fun a b -> compare (tcount.(a), a) (tcount.(b), b)) (List.init nslots (fun sl -> sl)));
   let project (per : (int * Bytes.t) list) =
-    List.filter_map (fun (sl, b) -> let x = red_of sl (Bytes.copy b) in if first_one x = None then None else Some (sl, x)) per in
+    List.sort (fun (a, _) (b, _) -> compare a b)
+      (List.filter_map (fun (sl, b) -> let x = red_of sl (Bytes.copy b) in if first_one x = None then None else Some (rank.(sl), x)) per) in
   let sys_reduce, sys_add = sp_echelon () in
   timed "  A-S6 rows" @@ fun () -> List.iter (fun (ops, bits) ->
       let za = Hashtbl.create 4 and zb = ref [] in
@@ -482,15 +511,17 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
                                             @ Hashtbl.fold (fun sl _ acc -> sl :: acc) za []
                                             @ List.concat_map (fun b -> List.map fst bsites.(b)) !zb) in
       let g = Hashtbl.create 4 in
+      acc "rows: operators" (fun () ->
       List.iter (fun sl -> Hashtbl.replace g sl (mk view.(sl).nq)) touched;
-      List.iter (fun (sl, l, i) -> mul_into (Hashtbl.find g sl) (product_of_rows view.(sl).nq view.(sl).code [ (l, i) ])) ops;
+      List.iter (fun (sl, l, i) -> mul_into (Hashtbl.find g sl) (product_of_rows view.(sl).nq view.(sl).code [ (l, i) ])) ops);
       (* the row commutes with every product (only a product on a touched slot can anticommute with it) *)
       let odd = Hashtbl.create 16 in
+      acc "rows: commute with products" (fun () ->
       List.iter (fun sl -> let gs = Hashtbl.find g sl in
                   List.iter (fun (j, gi) -> if not (commute gs (ps_of sl).gstr.(gp sl gi)) then
-                                Hashtbl.replace odd j (not (Option.value ~default:false (Hashtbl.find_opt odd j)))) prods_on.(sl)) touched;
+                                Hashtbl.replace odd j (not (Option.value ~default:false (Hashtbl.find_opt odd j)))) prods_on.(sl)) touched);
       Hashtbl.iter (fun j o -> if o then refuse "system `%s`: a frame row anticommutes with product[%d]" s.sname j) odd;
-      let fl = List.map (fun sl ->
+      let fl = acc "rows: flips" (fun () -> List.map (fun sl ->
           let v = view.(sl) in
           let f = flips_of v (Hashtbl.find g sl) in
           let ks = bv v.part.pancilla in
@@ -500,12 +531,13 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
               let lhs = (List.length (List.filter (fun k -> get ks k) anc)
                          + List.length (List.filter (fun x -> get x i) bs)) land 1 = 1 in
               if lhs <> get f i then refuse "system `%s`: a frame row is wrong at %d.new[%d]" s.sname sl i) v.ancv;
-          (sl, f)) touched in
-      sys_add (project fl)) bys;
+          (sl, f)) touched) in
+      acc "rows: echelon" (fun () -> sys_add (project fl))) bys;
+  acc_report "A-S6 rows";
   (* completeness: one lift per basis vector of Y = { y : y vanishes on the products and the relations } *)
-  let ys = null_space ht (pvecs ht @ rels ht) in
+  let ys = acc "completeness: commutant" (fun () -> null_space ht (pvecs ht @ rels ht)) in
   timed "  A-S6 completeness" @@ fun () -> List.iteri (fun yi y ->
-      let per = List.filter_map (fun sl ->
+      let per = acc "completeness: lifts" (fun () -> List.filter_map (fun sl ->
           let d = ps_of sl in
           let m = Hashtbl.length d.gpos in
           let want = List.filter (fun i -> get y (hoff.(sl) + i)) (List.init m (fun i -> i)) in
@@ -515,10 +547,11 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
             | Some x ->
                 let f = bv (nnew sl) in
                 List.iter (fun j -> xor_into f view.(sl).f_row.(j)) (ones d.ncls x);
-                Some (sl, f)) (List.init nslots (fun sl -> sl)) in
-      if sp_first (sys_reduce (project per)) <> None then
+                Some (sl, f)) (List.init nslots (fun sl -> sl))) in
+      if acc "completeness: reduce" (fun () -> sp_first (sys_reduce (project per))) <> None then
         refuse "system `%s`: frame rows incomplete: a preserved operator across slots (commutant vector %d) is flipped and no `by` row covers it" s.sname yi)
     ys;
+  acc_report "A-S6 completeness";
   (slots, products)
 
 let check_statements (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
