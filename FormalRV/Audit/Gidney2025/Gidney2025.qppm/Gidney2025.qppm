@@ -132,15 +132,14 @@ define isSubmask(n+1, s, a)                = isSubmask(n, s, a) * (1 - bit(s, n)
 define pAt(i)  = Pmod[i]
 define gpAt(i) = Gpr[i]
 define resProd(nP) = Π i < nP . pAt(i)
-define dgAt(i, k) = DLG[i*mx + k]
-define dhAt(i, k) = DLH[i*my + k]
-define dAtD(nP, i, k)                      = if nP ≤ i then 0 else dgAt(i, k)
-define dAtH(nP, i, k)                      = if nP ≤ i then 0 else dhAt(i, k)
-define dAtEH(nP, mxW, i, k)                = if k < mxW then dAtD(nP, i, k) else dAtH(nP, i, k - mxW)
-define dPrevEH(nP, mxW, i, k)              = if i = 0 then 0 else dAtEH(nP, mxW, i - 1, k)
-define lk1(0, nP, mxW, DW, wW, i, j, addr)   = 0
-define lk1(b+1, nP, mxW, DW, wW, i, j, addr) = if bit(addr, b) = 1 then (lk1(b, nP, mxW, DW, wW, i, j, addr) + (dAtEH(nP, mxW, i, j*wW + b) + 2^DW - dPrevEH(nP, mxW, i, j*wW + b) % 2^DW)) % 2^DW else lk1(b, nP, mxW, DW, wW, i, j, addr)
-define lookup1(nP, mxW, DW, wW, i, j, addr)  = lk1(wW, nP, mxW, DW, wW, i, j, addr)
+define winBitG(wW, mxW, j, b)   = if j*wW + b < mxW then 2^(j*wW + b) else 0
+define winBitH(wW, mxW, j, b)   = (if j*wW + b < mxW then 0 else 2^(j*wW + b - mxW)) * (if j*wW + b < m then 1 else 0)
+define winProd(wW, mxW, j, a)   = (powMod(baseG, Σ b < wW . bit(a, b)*winBitG(wW, mxW, j, b), modN)
+  * powMod(baseH, Σ b < wW . bit(a, b)*winBitH(wW, mxW, j, b), modN)) % modN
+define dwAt(wW, i, j, a)        = DLW[(i*W1 + j)*2^wW + a]
+define dwAtP(nP, wW, i, j, a)   = if nP ≤ i then 0 else dwAt(wW, i, j, a)
+define dwPrev(nP, wW, i, j, a)  = if i = 0 then 0 else dwAtP(nP, wW, i - 1, j, a)
+define lookup1(nP, mxW, DW, wW, i, j, addr) = (dwAtP(nP, wW, i, j, addr) + 2^DW - dwPrev(nP, wW, i, j, addr) % 2^DW) % 2^DW
 define pyLoop1At(0, nP, mxW, DW, wW, i, x0, y)   = x0
 define pyLoop1At(j+1, nP, mxW, DW, wW, i, x0, y) = (pyLoop1At(j, nP, mxW, DW, wW, i, x0, y) + lookup1(nP, mxW, DW, wW, i, j, (y >> j*wW) % 2^wW)) % 2^DW
 define pyLoop1(nP, mxW, DW, wW, WW, i, x0, y)    = pyLoop1At(WW, nP, mxW, DW, wW, i, x0, y)
