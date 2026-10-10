@@ -705,12 +705,33 @@ let prof_count (cat : string) =
    expressions under one generation clean alike (P6 performance; SYSC_CLEAN_MEMO=0 turns it off;
    byte-identical listings on the corpus and GE2021). *)
 (* `List.mem v (expr_vars e)` (v free in e: a sum's binder hides its body's occurrences), answered by a walk
-   that stops at the first occurrence, each shared node read once (physical identity).  A placed packed loop
-   is emitted by rewriting every index of its listing that reads its start; the listing is read again at every
-   placement, and building each index's variable list was 105 of the 106 s that emission took in a CainXu
-   unit (282 placements, 564,208 indices).  The answer depends on the node and the variable only. *)
+   that stops at the first occurrence.  A placed packed loop is emitted by rewriting every index of its listing
+   that reads its start; the listing is read again at every placement, and building each index's variable list
+   was 105 of the 106 s that emission took in a CainXu unit (282 placements, 564,208 indices).  Those indices
+   are small (at most 99 nodes, 6 on average) and every placement's start is a fresh variable, so they are
+   walked directly; an index of more than `occurs_budget` nodes is walked with a memo per variable that reads
+   each shared node once (physical identity).  A memo for every index cost 14 of the 15 s emission still took:
+   similar indices hash alike, and chains of thousands of entries were scanned. *)
 let occurs_memo : (string, bool Sysc_ir.PhysNode.t) Hashtbl.t = Hashtbl.create 8
+let occurs_budget = 256
 let occurs (v : string) (e : idx) : bool =
+  let budget = ref occurs_budget in
+  let rec small (x : idx) = match x with
+    | Lit _ -> false
+    | Var u -> String.equal u v
+    | _ ->
+        decr budget;
+        if !budget < 0 then raise_notrace Exit;
+        match x with
+        | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> small a || small b
+        | Arr (_, a) | TableMax (_, a) -> small a
+        | IfLt (a, b, c, d) -> small a || small b || small c || small d
+        | RecBand (a, b, c) -> small a || small b || small c
+        | Sum (w, n, b) -> small n || (not (String.equal w v) && small b)
+        | Lit _ | Var _ -> false in
+  match small e with
+  | r -> r
+  | exception Exit ->
   let memo = match Hashtbl.find_opt occurs_memo v with
     | Some m -> if Sysc_ir.PhysNode.length m > 2_000_000 then Sysc_ir.PhysNode.reset m; m
     | None ->
