@@ -264,3 +264,65 @@ let sign_of (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff 
       Some (if negative then aflip scratch.s else scratch.s)
     else None
   end
+
+(* ---- a finished tableau read by qubit ----
+
+   The template checker compares a finished simulation with its specification stabilizer by
+   stabilizer (`Sysc_templates.against`): hundreds of thousands of `sign_of` queries in a CainXu2026
+   compile, each testing every one of thousands of rows against a Pauli, a bit at a time per site
+   (64% of C2's time).  The rows' bits by qubit answer the same question for every row at once: row
+   r anticommutes with p exactly when the XOR over p's qubits q of (x_r[q] and z_p[q]) xor
+   (z_r[q] and x_p[q]) is 1, the symplectic product `anticommutes` and `anti_sites` compute. *)
+
+(* [cx.(q)] (resp. [cz.(q)]) has bit r set when row r has an X (resp. Z) bit at qubit q, for the
+   qubits below [upto]; read only while the tableau does not change *)
+type cols = { upto : int; cx : Bytes.t array; cz : Bytes.t array }
+
+let columns (t : t) ~(upto : int) : cols =
+  let upto = max 0 (min upto t.n) in
+  let m = 2 * t.n in
+  let cx = Array.init upto (fun _ -> mk_bits m) and cz = Array.init upto (fun _ -> mk_bits m) in
+  Array.iteri (fun r (row : row) ->
+    let k = r lsr 3 and bit = 1 lsl (r land 7) in
+    for b = 0 to (upto - 1) / 8 do
+      let xb = byte_of row.x b and zb = byte_of row.z b in
+      if xb lor zb <> 0 then
+        for j = 0 to 7 do
+          let q = 8 * b + j in
+          if q < upto then begin
+            if xb land (1 lsl j) <> 0 then toggle cx.(q) k bit;
+            if zb land (1 lsl j) <> 0 then toggle cz.(q) k bit
+          end
+        done
+    done) t.rows;
+  { upto; cx; cz }
+
+(* [sign_of], read through [columns] taken of this tableau: the same rows multiplied in the same
+   order, so the same answer.  A site at or above [upto] falls back to [sign_of]. *)
+let sign_of_cols (t : t) (c : cols) ?(negative = false) (sites : (int * Code.pauli) list) : aff option =
+  if List.exists (fun (q, _) -> q < 0 || q >= c.upto) sites then sign_of t ~negative sites
+  else begin
+    let n = t.n in
+    let p = pauli_row n sites in
+    let mask = mk_bits (2 * n) in
+    let fold_in col =
+      for w = 0 to Bytes.length mask / 8 - 1 do
+        Bytes.set_int64_le mask (8 * w) (Int64.logxor (Bytes.get_int64_le mask (8 * w)) (Bytes.get_int64_le col (8 * w)))
+      done in
+    List.iter (fun q ->
+      if get p.z q then fold_in c.cx.(q);
+      if get p.x q then fold_in c.cz.(q)) (List.sort_uniq compare (List.map fst sites));
+    let anti r = get mask r in
+    let stab_anti = ref false in
+    for r = n to 2 * n - 1 do if anti r then stab_anti := true done;
+    if !stab_anti then None
+    else begin
+      let scratch = { x = mk_bits n; z = mk_bits n; s = aconst false } in
+      for i = 0 to n - 1 do
+        if anti i then rowmul n scratch t.rows.(i + n)
+      done;
+      if Bytes.equal scratch.x p.x && Bytes.equal scratch.z p.z then
+        Some (if negative then aflip scratch.s else scratch.s)
+      else None
+    end
+  end

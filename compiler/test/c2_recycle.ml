@@ -102,6 +102,20 @@ let () =
           check (Printf.sprintf "fragment %d: sparse anticommutation" f)
             (Sysc_stab.anti_sites r sites = Sysc_stab.anticommutes n r p)) t.Sysc_stab.rows
     done;
+    (* the finished tableau read by qubit (`columns`) answers every sign query as `sign_of` does: the
+       data and references, random Paulis of any weight with repeated sites, and sites above the
+       columns (the fallback) *)
+    List.iter (fun upto ->
+        let c = Sysc_stab.columns t ~upto in
+        let random () =
+          let k = 1 + Random.int n in
+          List.init k (fun _ -> (Random.int n, List.nth paulis (Random.int 3))) in
+        List.iter (fun sites ->
+            let negative = Random.bool () in
+            check (Printf.sprintf "fragment %d: a sign read by qubit (columns below %d)" f upto)
+              (Sysc_stab.sign_of t ~negative sites = Sysc_stab.sign_of_cols t c ~negative sites))
+          (singles @ pairs @ List.init 40 (fun _ -> random ())))
+      [ 2 * m; n ];
     (* a row's sites, read a byte at a time, are its letters read a bit at a time *)
     Array.iter (fun r ->
         let naive = List.filter_map (fun q -> match Sysc_stab.get r.Sysc_stab.x q, Sysc_stab.get r.Sysc_stab.z q with
@@ -111,5 +125,5 @@ let () =
   done;
   check "recycling shrinks the tableau of some fragments" (!smaller > 0);
   guarded_skip ();
-  Printf.printf "c2 recycle: %d random fragments, outcomes and data+reference signs equal with and without recycling (%d tableaux smaller); sparse anticommutation equals the symplectic product\n"
+  Printf.printf "c2 recycle: %d random fragments, outcomes and data+reference signs equal with and without recycling (%d tableaux smaller); sparse anticommutation equals the symplectic product; signs read by qubit equal sign_of\n"
     fragments !smaller

@@ -292,11 +292,14 @@ let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (neg
   let wv = match w.T.vs with [ v ] -> v | _ -> mismatch "%s: the specification's outcome is not random" what in
   let subst (a : T.aff) =
     if List.mem wv a.T.vs then T.axor { a with T.vs = List.filter (( <> ) wv) a.T.vs } outcome else a in
+  (* the finished simulation read by qubit, once: every required stabilizer acts on the data and
+     references only (indices below 2 nd), and each query then reads its own qubits' columns *)
+  let cols = T.columns sim.t ~upto:(2 * nd) in
   for r = spec.T.n to 2 * spec.T.n - 1 do
     let row = spec.T.rows.(r) in
     let sites = T.row_sites row spec.T.n in
     (* spec index i < nd is data i and nd + i its reference: the same indices in the impl *)
-    match T.sign_of sim.t sites with
+    match T.sign_of_cols sim.t cols sites with
     | None -> mismatch "%s: the emitted circuit does not keep a required stabilizer (an ancilla may stay entangled with the data)" what
     | Some s ->
         let expect = subst row.T.s in
