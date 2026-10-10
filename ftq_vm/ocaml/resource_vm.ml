@@ -1786,9 +1786,9 @@ let small_constant z = Z.numbits z <= 500000
 let index_overlapping ?above ?window line bounds ix t =
   if Z.sign t.count=0 then [] else
   let groups=Option.value ~default:[] (Hashtbl.find_opt ix.byreg t.reg) in
-  let hits=List.concat_map(fun g->
+  let search g=
     let unused=match above,g.gtop with Some time,Some top -> g.gmeasured && Z.leq top time | _ -> false in
-    if g.gterms=t.base.terms then (if unused then [] else same_group_overlapping g t)
+    if g.gterms==t.base.terms || g.gterms=t.base.terms then (if unused then [] else same_group_overlapping g t)
     else (
       let hull={reg=g.greg;base={c=g.hlo;terms=g.gterms};count=Z.sub g.hhi g.hlo;top=None} in
       (* constants far below the evaluation limit: no difference of two of them reaches it *)
@@ -1814,7 +1814,10 @@ let index_overlapping ?above ?window line bounds ix t =
             Starts.fold_from (Z.succ lo) (fun _ es acc->List.fold_left keep acc es) o.oent acc in
           List.fold_left(fun acc (j,m)->
             Starts.fold_from ?hi (Z.succ (Z.sub lo (Z.shift_left Z.one j))) (fun _ ids acc->ISet.fold (fun id acc->entries acc id) ids acc) m acc) [] g.obycls
-        | _ -> List.fold_left(fun acc (_,m)->Starts.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) groups in
+        | _ -> List.fold_left(fun acc (_,m)->Starts.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls)) in
+  (* A register's groups searched in order and their hits concatenated (one group's hits as they
+     are). *)
+  let hits=match groups with [g] -> search g | _ -> List.concat_map search groups in
   (* Hits by decreasing sequence number, equal numbers in the order found (a stable sort); a list
      already in that order, as most are, is the sort's own result and is not sorted again. *)
   let rec ordered = function
