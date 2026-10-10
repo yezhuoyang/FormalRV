@@ -1343,7 +1343,7 @@
     "status": "active",
     "purpose": "31 text-level guards. CI runs 10: check_sysprog_specs, check_layering, check_closure, check_claims, check_system_ledger, check_semantics_rails, check_prog_sole_source, check_record_slot_disjoint, check_one_grammar, plus ProbeG25OnePrimeAdmissible.py --top. check_audit_layout.py is required by AGENTS.md but is not in CI. The rest are run by hand.",
     "add_here": "",
-    "entry_points": "python scripts/check_audit_layout.py; python scripts/check_staged_corpus.py; python scripts/check_paper_generation.py",
+    "entry_points": "python scripts/check_audit_layout.py; python scripts/check_staged_corpus.py; python scripts/check_paper_generation.py; python scripts/checks/invalidate_stale_program_reads.py [--delete] (before trusting an incremental lake build: Lean modules built before a program file they read changed)",
     "level": "component",
     "inventory": "vm-scripts-ci"
   },
