@@ -30,9 +30,9 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | The paper machine refuses: the initial data reservation is 1,119,375 qubits, against 1,000,000 | A: cold storage is not expressible yet (G-cold below) |
-| Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,791 declared (`top`), all hot | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 19.21 d, VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`, on the paper machine with 1.5 M qubits (1,114,390 peak; see 2026-10-09). Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 994,486 peak, VM-validated on the paper machine at its own 1,000,000 qubits (2026-10-10). The yoked outer-check workspace (about 55,700) is not charged | A: +96,622 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.4) |
+| Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 18.86 d on the paper machine at 1,000,000 qubits (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -523,3 +523,30 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Status.** The variant is a measurement, not the audited program. Its three changed preconditions
   (`main`, `gGradientPrep`, `gQftMeasure`) are not repaired in Lean. The listing and inputs are on `D:`
   scratch, with md5s in the report.
+
+**The paper's machine, installed (2026-10-10, owner decision; formalrv-e1).** The current point is
+[`../Inputs/PaperMachine_q1M/`](../Inputs/PaperMachine_q1M/README.md).
+- **Program.** The phase gradient sits on the discrete-log register's first `gradBits` rail-1 cells
+  (`gradBase = dlogBase`). The separate gradient region is gone: 415 hot blocks, 1,695 declared logical
+  qubits.
+  - The `.prog` specs change for `main`, `gGradientPrep` and `gQftMeasure`. The `.qppm` (joined md5
+    `8e43c2fc`) and the root `.qec` (`da1258bc`) are regenerated; only spec text changes.
+  - The install corrects two lines of the measured variant that were not provable. `gQftMeasure` needs a
+    gradient above the measured word to lie below `top`. `main`'s `ensures` reads the discrete-log rail
+    only above the gradient.
+- **Lean** (`bdd1c8cc`, 43 files).
+  - The readout's geometry allows the gradient on either side of the measured word.
+  - The placed adder leaves every wire outside its band alone, at any base.
+  - The top chain prepares the gradient where the post-modexp label reads zero (the discrete-log band).
+  - The witnesses and the paper point move to the new bases.
+  - `FormalRV.Targets.Gidney2025` builds (5,400 jobs, every `#verify_clean` accepted).
+- **Point.** Cold `.qec` `3448f864`, listing `09d6efea`. The staged compiler at `c7a47bb1` runs with
+  `peel-first`, `program-room` and `keep-routes`. The installed VM `9dabe3ba` returns RESOURCE_VALIDATED on
+  the paper machine at its own 1,000,000 qubits: **1,629,848,364,870,939 ns = 18.86 d, 994,486 peak qubits**,
+  one factory at a time. Every staged checker passes (C2 0 unverified; C5 34,020 / 0; C6 1,057,088 / 0).
+- **Still open.**
+  - The `.qppm` → `.qec` chain's Lean L4/L5 rule for `when !` / `|AutoCCZ>` and for the multi-family
+    layout.
+  - The yoked outer-check workspace (about 55,700 qubits, uncharged). Charged, the point would be about
+    1,050,000 qubits, over the paper's machine again; that excess is ours (the three-blocks-per-bit hot
+    registers).

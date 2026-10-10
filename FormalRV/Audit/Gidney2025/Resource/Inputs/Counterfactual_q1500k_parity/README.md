@@ -23,7 +23,7 @@ saves 11.22 d (28.3%), with the same peak and every service reservation unchange
 | Factories | 2 | 6 |
 
 On the paper's own 1,000,000 qubits the layout cannot fit: its maintained baseline is 1,070,545 qubits
-([Resource README](../../README.md#why-the-paper-machine-refuses-our-layout)).
+([Resource README](../../README.md#how-the-program-fits-the-paper-machine)).
 
 ## What changed against the S-CCX point
 

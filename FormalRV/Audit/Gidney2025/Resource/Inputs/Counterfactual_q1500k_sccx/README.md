@@ -20,7 +20,7 @@ service limit the paper's, the listing as compiled is **validated: 3,424,616,790
 | Factories | 2 | 6 |
 
 On the paper's own 1,000,000 qubits the layout cannot fit: its maintained baseline is 1,070,545 qubits
-([Resource README](../../README.md#why-the-paper-machine-refuses-our-layout)).
+([Resource README](../../README.md#how-the-program-fits-the-paper-machine)).
 
 ## History of this point
 

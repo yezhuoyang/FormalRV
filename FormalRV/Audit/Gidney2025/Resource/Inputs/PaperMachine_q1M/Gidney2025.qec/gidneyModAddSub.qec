@@ -1,0 +1,4 @@
+gadget gidneyModAddSub[LogicData: 422, c: bits*1469650 + (bits + 1)*78150, ancilla: bits*1469103 + (bits + 1)*78153](bits, qecParam51, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16[7] Cold, Surface[78 + P*1948598 + 5949390] LogicalAncilla, Surface[415] Hot2):
+  requires 1 ≤ bits ∧ base + 3*(bits + 1) ≤ qecParam51 ∧ qecParam51 + bits ≤ dim ∧ 1280 ≤ rv_database ∧ 1280 ≤ rv_database + 1 ∧ 1280 ≤ rv_database + 2 ∧ 1280 ≤ rv_database + 3 ∧ 1280 ≤ rv_database + 4 ∧ 1280 ≤ rv_database + (3*(bits + 1 - (bits - 1 + 2)) + 2) ∧ 1280 ≤ rv_database + (3*(bits + 1 - (bits - 1 + 2)) + 4) ∧ 1280 ≤ rv_database + (3*(bits + 1 - (bits - 1 + 2)) + 3) ∧ 1280 ≤ rv_database + (3*(bits + 1 - (bits - 1 + 2) - 1) + 2) ∧ 1280 ≤ rv_database + (3*(bits + 1 - (bits - 1 + 2)) + 1) ∧ 1280 ≤ rv_database + 3*(bits + 1 - (bits - 1 + 2))
+  gidneyAddNoCarry(bits + 1, qecParam51, rv_database, 0, 0, 0, 0, Cold, LogicalAncilla, Hot2)
+
