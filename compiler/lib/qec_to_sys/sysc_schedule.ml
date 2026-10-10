@@ -984,38 +984,41 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
 (* Literal-length accesses of one (space, mode, signature) merged into maximal runs,
    each run based at the group's least address, so the offsets added are nonnegative
    and the signature is kept. *)
+(* One group of `compress`: its entry at the least address, that address, its intervals, and
+   (under `independent-trips`) the loop guards its members agree on. *)
+type cgroup = { mutable g0 : fp; mutable glo : int; mutable givs : (int * int) list; mutable gguard : (idx * idx) list }
+
 let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun () ->
   if profiling then List.iter (fun _ -> prof_count "footprint entries calls") fps;
   let groups = Hashtbl.create 16 and keys = ref [] and rest = ref [] in
-  (* under `independent-trips`: a run keeps its members' loop guards only when they all agree *)
-  let guards = Hashtbl.create 16 in
-  let note_guard key (f : fp) = if !fp_guards then
-      Hashtbl.replace guards key (match Hashtbl.find_opt guards key with
-        | None -> f.fguard | Some g when g = f.fguard -> g | Some _ -> []) in
   List.iter (fun f ->
     let sp = prof "footprint span_of" (fun () -> Sysc_lin.span_of f.fbase f.flen) in
     match sp.Sysc_lin.len with
     | Some 0 -> ()
     | Some n ->
         let key = (f.fspace, f.fwrite, f.fopen, sp.Sysc_lin.sig_) in
-        note_guard key f;
+        let lo = sp.Sysc_lin.lo in
         (match Hashtbl.find_opt groups key with
-         | None -> keys := key :: !keys; Hashtbl.replace groups key (f, sp.Sysc_lin.lo, [ (sp.Sysc_lin.lo, sp.Sysc_lin.lo + n) ])
-         | Some (f0, lo0, ivs) ->
-             let f0, lo0 = if sp.Sysc_lin.lo < lo0 then (f, sp.Sysc_lin.lo) else (f0, lo0) in
-             Hashtbl.replace groups key (f0, lo0, (sp.Sysc_lin.lo, sp.Sysc_lin.lo + n) :: ivs))
+         | None ->
+             keys := key :: !keys;
+             Hashtbl.replace groups key { g0 = f; glo = lo; givs = [ (lo, lo + n) ]; gguard = f.fguard }
+         | Some g ->
+             (* under `independent-trips`: a run keeps its members' loop guards only when they all agree *)
+             if !fp_guards && g.gguard <> f.fguard then g.gguard <- [];
+             if lo < g.glo then (g.g0 <- f; g.glo <- lo);
+             g.givs <- (lo, lo + n) :: g.givs)
     | None -> rest := f :: !rest) fps;
   (* Overlapping runs are merged.  Adjacent runs are kept apart while the footprint stays small,
      so each keeps its own port window (a trip's carry records, written last, are then not one
      run with the records it reads first); a large footprint merges them too. *)
-  let merged adjacent = List.concat_map (fun key ->
-    let f0, lo0, ivs = Hashtbl.find groups key in
-    let runs = List.fold_left (fun acc (a, e) -> match acc with
-      | (a', e') :: tl when a < e' || (adjacent && a = e') -> (a', max e e') :: tl
-      | _ -> (a, e) :: acc) [] (List.sort compare ivs) in
-    let f0 = if !fp_guards then { f0 with fguard = Option.value ~default:[] (Hashtbl.find_opt guards key) } else f0 in
+  let groups = List.rev_map (fun key -> let g = Hashtbl.find groups key in (g, List.sort compare g.givs)) !keys in
+  let runs adjacent ivs = List.fold_left (fun acc (a, e) -> match acc with
+    | (a', e') :: tl when a < e' || (adjacent && a = e') -> (a', max e e') :: tl
+    | _ -> (a, e) :: acc) [] ivs in
+  let merged adjacent = List.concat_map (fun ((g : cgroup), ivs) ->
+    let f0 = if !fp_guards then { g.g0 with fguard = g.gguard } else g.g0 in
     List.map (fun (a, e) ->
-      { f0 with fbase = fold (Add (f0.fbase, Lit (a - lo0))); flen = Lit (e - a) }) runs) (List.rev !keys) in
+      { f0 with fbase = fold (Add (f0.fbase, Lit (a - g.glo))); flen = Lit (e - a) }) (runs adjacent ivs)) groups in
   let rest = if not !fp_guards then List.sort_uniq compare !rest else begin
       (* the same entries as without guards (an entry met under two guard sets is one entry,
          kept with its guards only when they agree) *)
@@ -1026,8 +1029,9 @@ let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun
       List.map (fun k -> { k with fguard = Hashtbl.find g k })
         (List.sort_uniq compare (List.map (fun f -> { f with fguard = [] }) !rest))
     end in
-  let fine = merged false in
-  let all = if List.length fine + List.length rest <= fine_limit then List.rev_append (List.rev fine) rest
+  (* the runs are counted before any entry is built: a large footprint builds only its merged ones *)
+  let n_fine = List.fold_left (fun acc (_, ivs) -> acc + List.length (runs false ivs)) 0 groups in
+  let all = if n_fine + List.length rest <= fine_limit then List.rev_append (List.rev (merged false)) rest
             else List.rev_append (List.rev (merged true)) rest in
   if List.length all > fp_limit then None else Some all
 
