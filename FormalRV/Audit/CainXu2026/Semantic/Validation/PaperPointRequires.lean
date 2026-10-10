@@ -73,9 +73,13 @@ def recSlots : Nat :=
   ResourceProof.measLaChainN 5 5 2048 606 418 + 2026 + 1003 +
     ResourceProof.regWidthN 2086 2086 2086
 
+/- `dim` is `ctrlWire + 1 + recSlots + 2·2^64 + 1`: above the data region `[0, ctrlWire + 1 + recSlots)`
+the lowered artifact gets a pool of `2^64` sites and then `2^64` record slots (`layout_satisfiable`).
+The parsed `requires` only bound `dim` from below. Until 2026-10-10 `dim` was the data region's end,
+which made the layout premises of `Compilation.artifact_meets_spec_e2e` contradictory. -/
 /-- every parameter of `cainxu2026` that its `requires` reads -/
 def params : List (String × Nat) :=
-  [("dim", 57864 + 1 + recSlots), ("bits", 2086), ("cm", 38),
+  [("dim", 57864 + 1 + recSlots + 2 * 2 ^ 64 + 1), ("bits", 2086), ("cm", 38),
     ("N", FormalRV.Shor.Witness.RSA2048.N), ("Ninv", Ninv), ("g", FormalRV.Shor.Witness.RSA2048.g),
     ("gInv", gInv), ("pBase", 0), ("wBase", 4173), ("accBase", 47631),
     ("addBase", 49717), ("wExp", 5), ("wMul", 5), ("W", 2048), ("gSep", 2086),
@@ -119,7 +123,8 @@ theorem context_Tbar (j : Nat) : context.lookupArr "Tbar" j = (tb j : ℂ) := rf
 section
 open FormalRV.Shor.Witness.RSA2048
 
-theorem v_eq : v "dim" = 57864 + 1 + recSlots ∧ v "bits" = 2086 ∧ v "cm" = 38 ∧ v "N" = N ∧
+theorem v_eq : v "dim" = 57864 + 1 + recSlots + 2 * 2 ^ 64 + 1 ∧
+    v "bits" = 2086 ∧ v "cm" = 38 ∧ v "N" = N ∧
     v "Ninv" = Ninv ∧ v "g" = g ∧ v "gInv" = gInv ∧ v "pBase" = 0 ∧ v "wBase" = 4173 ∧
     v "accBase" = 47631 ∧ v "addBase" = 49717 ∧ v "wExp" = 5 ∧ v "wMul" = 5 ∧
     v "W" = 2048 ∧ v "gSep" = 2086 ∧ v "pieceLen" = 2086 ∧ v "lgPiece" = 11 ∧
@@ -184,10 +189,24 @@ theorem top_requires_holds (F : Nat) :
     SProp'.holds CxFullLeaves.cxNewDefs (F + 6) context CxTop.sTop.requires :=
   (CxTop.top_req_iff (F + 6) context).mpr (requires_holds F)
 
+/-- ★ The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
+`Compilation.artifact_meets_printed_spec` are jointly satisfiable at this point: the data region
+ends at `ctrlWire + 1 + recSlots`, then a pool of `2^64` sites and `2^64` record slots fit below `dim`.
+Not shown here: that the artifact's computed footprint fits that pool (it is not evaluated at the
+paper point), and those two theorems are not instantiated at this point. -/
+theorem layout_satisfiable :
+    ∃ D Bmax Rmax ab mb ma : Nat, v "ctrlWire" + 1 + v "recSlots" ≤ D ∧ D ≤ ab ∧ ab + Bmax ≤ mb ∧
+      mb + Rmax ≤ ma ∧ ma < v "dim" ∧ Bmax = 2 ^ 64 ∧ Rmax = 2 ^ 64 := by
+  have hd : v "dim" = 57864 + 1 + recSlots + 2 * 2 ^ 64 + 1 := v_eq.1
+  have hc : v "ctrlWire" + 1 + v "recSlots" = 57864 + 1 + recSlots := by simp [v, params]
+  exact ⟨57864 + 1 + recSlots, 2 ^ 64, 2 ^ 64, 57864 + 1 + recSlots, 57864 + 1 + recSlots + 2 ^ 64,
+    57864 + 1 + recSlots + 2 ^ 64 + 2 ^ 64, hc.le, le_rfl, le_rfl, le_rfl, by rw [hd]; omega, rfl, rfl⟩
+
 end
 
 end FormalRV.Audit.CainXu2026.PaperPointRequires
 
+#verify_clean FormalRV.Audit.CainXu2026.PaperPointRequires.layout_satisfiable
 #verify_clean FormalRV.Audit.CainXu2026.PaperPointRequires.requires_holds
 #verify_clean FormalRV.Audit.CainXu2026.PaperPointRequires.top_requires_holds
 #verify_clean FormalRV.Audit.CainXu2026.PaperPointRequires.success_bound_at_point

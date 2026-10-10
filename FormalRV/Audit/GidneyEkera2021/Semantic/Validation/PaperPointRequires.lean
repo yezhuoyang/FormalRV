@@ -17,8 +17,10 @@ hold for every index at once, and no entry is computed. The register bases are t
 the parsed clauses. The witness is RSA-2048-shaped; it is not a particular RSA challenge modulus.
 
 At this point the exact part of the printed success bound is at least `99/100`
-(`success_bound_at_point`): `1 - ehTail(1003, 1023, 2^1030, 2^1006) - 1/2^8 ≥ 0.99`, so
-`Compilation.success_probability_value` reads `Pr[ ehRecoverable(…) ] ≥ 0.99 - E - L` here.
+(`success_bound_at_point`): `1 - ehTail(1003, 1023, 2^1030, 2^1006) - 1/2^8 ≥ 0.99`. With it,
+`Compilation.success_probability_value` would read `Pr[ ehRecoverable(…) ] ≥ 0.99 - E - L` here, but
+that theorem is not instantiated at this point: its layout premises are satisfiable here
+(`layout_satisfiable`), and its footprint premise (the artifact fits the pool) is not evaluated.
 -/
 
 set_option autoImplicit false
@@ -49,9 +51,13 @@ def gInv : Nat :=
 def recSlots : Nat :=
   measLaChainN 5 5 2048 606 418 + 2026 + 1003 + 2 * (1062 + 1)
 
+/- `dim` is `ctrl + 1 + recSlots + 2·2^64 + 1`: above the data region `[0, ctrl + 1 + recSlots)`
+the lowered artifact gets a pool of `2^64` sites and then `2^64` record slots (`layout_satisfiable`).
+The parsed `requires` only bound `dim` from below. Until 2026-10-10 `dim` was the data region's end,
+which made the layout premises of `Compilation.artifact_meets_spec_e2e` contradictory. -/
 /-- every parameter of `ge2021Ideal` that its `requires` reads -/
 def params : List (String × Nat) :=
-  [("dim", 46607 + 1 + recSlots), ("bits", 2048), ("cm", 38),
+  [("dim", 46607 + 1 + recSlots + 2 * 2 ^ 64 + 1), ("bits", 2048), ("cm", 38),
     ("N", FormalRV.Shor.Witness.RSA2048.N), ("Ninv", Ninv), ("g", FormalRV.Shor.Witness.RSA2048.g),
     ("gInv", gInv), ("pBase", 0), ("wBase", 2126), ("outBase", 4252),
     ("addBase", 6378), ("wExp", 5), ("wMul", 5), ("W", 2048), ("gSep", 1024),
@@ -93,7 +99,8 @@ theorem context_Tbar (j : Nat) : context.lookupArr "Tbar" j = (tb j : ℂ) := rf
 section
 open FormalRV.Shor.Witness.RSA2048
 
-theorem v_eq : v "dim" = 46607 + 1 + recSlots ∧ v "bits" = 2048 ∧ v "cm" = 38 ∧ v "N" = N ∧
+theorem v_eq : v "dim" = 46607 + 1 + recSlots + 2 * 2 ^ 64 + 1 ∧
+    v "bits" = 2048 ∧ v "cm" = 38 ∧ v "N" = N ∧
     v "Ninv" = Ninv ∧ v "g" = g ∧ v "gInv" = gInv ∧ v "pBase" = 0 ∧ v "wBase" = 2126 ∧
     v "outBase" = 4252 ∧ v "addBase" = 6378 ∧ v "wExp" = 5 ∧ v "wMul" = 5 ∧
     v "W" = 2048 ∧ v "gSep" = 1024 ∧ v "pieceLen" = 1062 ∧ v "addrZone" = 8465 ∧
@@ -158,9 +165,23 @@ theorem requires_holds (F : Nat) : SProp'.holds newDefs (F + 6) context newTop.r
     (by rw [vgInv]; decide +kernel) (by rw [vgInv, vN]; decide +kernel)
     (by rw [vN, vW]; exact size_clauses.2.2.2.1)
 
+/-- ★ The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
+`Compilation.artifact_meets_printed_spec` are jointly satisfiable at this point: the data region
+ends at `ctrl + 1 + recSlots`, then a pool of `2^64` sites and `2^64` record slots fit below `dim`.
+Not shown here: that the artifact's computed footprint fits that pool (it is not evaluated at the
+paper point), and those two theorems are not instantiated at this point. -/
+theorem layout_satisfiable :
+    ∃ D Bmax Rmax ab mb ma : Nat, v "ctrl" + 1 + v "recSlots" ≤ D ∧ D ≤ ab ∧ ab + Bmax ≤ mb ∧
+      mb + Rmax ≤ ma ∧ ma < v "dim" ∧ Bmax = 2 ^ 64 ∧ Rmax = 2 ^ 64 := by
+  have hd : v "dim" = 46607 + 1 + recSlots + 2 * 2 ^ 64 + 1 := v_eq.1
+  have hc : v "ctrl" + 1 + v "recSlots" = 46607 + 1 + recSlots := by simp [v, params]
+  exact ⟨46607 + 1 + recSlots, 2 ^ 64, 2 ^ 64, 46607 + 1 + recSlots, 46607 + 1 + recSlots + 2 ^ 64,
+    46607 + 1 + recSlots + 2 ^ 64 + 2 ^ 64, hc.le, le_rfl, le_rfl, le_rfl, by rw [hd]; omega, rfl, rfl⟩
+
 end
 
 end FormalRV.Audit.GidneyEkera2021.PaperPointRequires
 
+#verify_clean FormalRV.Audit.GidneyEkera2021.PaperPointRequires.layout_satisfiable
 #verify_clean FormalRV.Audit.GidneyEkera2021.PaperPointRequires.requires_holds
 #verify_clean FormalRV.Audit.GidneyEkera2021.PaperPointRequires.success_bound_at_point

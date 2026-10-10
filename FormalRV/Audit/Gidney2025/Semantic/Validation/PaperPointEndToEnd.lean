@@ -8,8 +8,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointRequires
 `Compilation.artifact_meets_spec_e2e` (`EndToEnd`) and `Compilation.artifact_meets_printed_spec`
 (`PrintedSpec`) are stated at every context meeting the parsed top `requires`.  This module
 instantiates both at the paper point of the generalized `Gidney2025.prog`
-(`PaperPointTables.pctx`, the certified residue-system tables `TR`), so that neither is vacuous
-there.
+(`PaperPointTables.pctx`, the certified residue-system tables `TR`). The point's `dim` leaves room
+above the record register for the artifact's pool, and `paper_point_layout_satisfiable` shows the
+layout premises can all hold. Two premises are still not discharged at the point: that the
+artifact's computed footprint fits that pool, and the paper's Assumption 2 as `Assumption2Gap`,
+which is stronger than the paper's assumption and which no context is known to satisfy (see
+`Semantic/README.md` and docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and S2).
 
 * `uP`, `aenvP`, `PaperPointTables.params`: the point's values (`point.json`), its program array
   environment (`Tanf`, `Tbar`, `Pmod`, `Pm1`) and its program variable environment.
@@ -311,7 +315,20 @@ noncomputable def aenvP : ArrEnv :=
   [ ("Tanf", tanfR), ("Tbar", tbarR), ("Pmod", prR), ("Pm1", fun k => prR k - 1) ]
 
 theorem uP_recTop : uP "recTop" = 1053613451 := rfl
-theorem uP_dim : uP "dim" = 1053613451 := rfl
+theorem uP_dim : uP "dim" = 36893488148472716684 := rfl
+
+/-- ★ **The layout premises of the two paper-point theorems are jointly satisfiable.** The data
+region is the program's own `[0, recTop)`; above it a pool of `2^64` ancilla sites and then `2^64`
+record slots fit below `dim`. (Before 2026-10-10 the point had `dim = recTop`, which made the
+premises `recTop ≤ D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma`, `ma < dim` contradictory, so both
+theorems held vacuously.) Not shown here: that the artifact's computed footprint fits the pool
+(`sites ≤ Bmax`, `r ≤ Rmax`; the footprint is not evaluated at the paper point), nor
+`Assumption2Gap`. -/
+theorem paper_point_layout_satisfiable :
+    ∃ D Bmax Rmax ab mb ma : Nat, uP "recTop" ≤ D ∧ D ≤ ab ∧ ab + Bmax ≤ mb ∧ mb + Rmax ≤ ma ∧
+      ma < uP "dim" ∧ Bmax = 2 ^ 64 ∧ Rmax = 2 ^ 64 :=
+  ⟨uP "recTop", 2 ^ 64, 2 ^ 64, uP "recTop", uP "recTop" + 2 ^ 64, uP "recTop" + 2 ^ 64 + 2 ^ 64,
+    le_rfl, le_rfl, le_rfl, le_rfl, by rw [uP_recTop, uP_dim]; norm_num, rfl, rfl⟩
 theorem uP_top : uP "top" = 1695 := rfl
 theorem uP_P : uP "P" = 21640 := rfl
 theorem uP_modN : uP "modN" = FormalRV.Shor.Witness.RSA2048.N := rfl
@@ -512,6 +529,7 @@ theorem paper_point_meets_printed_spec
     ⟨f₀, G₀, hf₀, hF.trans (by have := topFuel_ge F; omega)⟩
     D Bmax Rmax ab mb ma hdata hD hA hR hM
 
+#verify_clean paper_point_layout_satisfiable
 #verify_clean paper_point_requires_at_top_fuel
 #verify_clean requires_transport
 #verify_clean paper_point_meets_spec_e2e

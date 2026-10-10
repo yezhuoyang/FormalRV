@@ -5,8 +5,13 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessAdmis
 ★★★ The top row is not vacuous. At the admissible witness of `ResourceWitnessAdmissible`
 (`cl = 18`, disjoint table regions, constructed tables, the instance tables `admTables`) every
 section hypothesis of `TopRow4` holds
-and the parsed `gidney2025` `requires` holds at the row's own fuel, so `top_row`, `top_lowering`,
-`top_outcomes_iff` and `top_outcomes_of_gap` all apply to an actual context.
+and the parsed `gidney2025` `requires` holds at the row's own fuel, so `top_row`, `top_lowering`
+and `top_outcomes_iff` apply to an actual context.
+
+Not covered: `top_outcomes_of_gap` also assumes `Assumption2Gap`, which nothing here (or anywhere)
+shows to hold. At this witness it appears not to: the accumulator words `pre` (kernel-checked in the
+audit's probe) give a good-outcome mass of about 0.19-0.20, below the 0.35 the hypothesis needs
+(docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S2; an estimate, not a Lean proof).
 -/
 
 set_option autoImplicit false

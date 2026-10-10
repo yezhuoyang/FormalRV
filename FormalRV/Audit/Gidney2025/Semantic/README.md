@@ -29,7 +29,7 @@ Here assertions include coherent amplitudes, clean work registers and measuremen
 
 ## What the success bound means
 
-The ideal useful-outcome mass is at least `1/6`. The paper’s explicit Assumption 2 is represented as
+The ideal useful-outcome mass is at least `1/6`. The paper’s explicit Assumption 2 is carried as the hypothesis `Assumption2Gap`:
 
 ```math
 (1-\delta)\,p_{\rm ideal}\le p_{\rm program},\qquad\delta\le\tfrac14.
@@ -41,7 +41,9 @@ Therefore
 p_{\rm program}\ge(1-\tfrac14)\tfrac16=\tfrac18.
 ```
 
-This is a bound on the stated good-record event. It is conditional on the paper assumption and the source requirements, not a proof of Assumption 2 or an unconditional experimental factoring-success claim. [TopRow4](Composition/TopRow4.lean) supplies the top row and outcome connection; [TopNonvacuous](Composition/TopNonvacuous.lean) shows its hypotheses can be satisfied. The [paper-point validation](Validation/README.md) separately connects certified RSA-2048 data to those requirements.
+This is a bound on the stated good-record event. It is conditional on the hypothesis and the source requirements, not a proof of Assumption 2 or an unconditional experimental factoring-success claim. [TopRow4](Composition/TopRow4.lean) supplies the top row and outcome connection; [TopNonvacuous](Composition/TopNonvacuous.lean) shows that the row's other hypotheses and the parsed `requires` can be satisfied. The [paper-point validation](Validation/README.md) separately connects certified RSA-2048 data to those requirements.
+
+**What `Assumption2Gap` assumes, and where it fails** ([soundness audit 2026-10-10](../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md), S2). It is stated on the program’s own outcome mass $`p_{\rm program}`$, so it is stronger than the paper’s Assumption 2: it also absorbs the approximation error the paper derives (ε/S), the instance relation $`h = g^d`$, and the correctness of the residue arithmetic. No context is known to satisfy it. The program’s `requires` (`2^maskBits + P·W4·(Mtrunc−1) ≤ trunc`) forbids the accumulator wraparound modulo $`N \gg t`$ that the paper relies on, so after the accumulator is measured most of the mass falls on the zero readout. At the `TopNonvacuous` witness the kernel-checked accumulator words give $`p_{\rm program}\approx0.19`$–$`0.20`$, against the $`0.35`$ the hypothesis needs; at the paper point a random-residue estimate gives at most about $`0.055`$, against $`0.125`$. Both are estimates, not Lean proofs; they mean the `1/8` theorem should not be read as a success bound for this program.
 
 ## Follow the algorithm
 

@@ -79,7 +79,12 @@ def params : List (String × Nat) :=
   , ("accBase", 1382), ("resBase", 1487), ("helpBase", 1556), ("addrBase", 1625)
   , ("ppBase", 1631), ("top", 1695), ("offL1", 0), ("offL3c", 13696), ("offL3b", 16960)
   , ("offL3a", 31360), ("offL4", 31424), ("primeStride", 32768), ("cb", 1052770178)
-  , ("recBase", 1052812771), ("recTop", 1053613451), ("dim", 1053613451) ]
+  , ("recBase", 1052812771), ("recTop", 1053613451)
+    -- dim = recTop + 2 * 2^64 + 1: room above the record register for the lowered artifact's pool
+    -- (2^64 sites, then 2^64 records; `PaperPointEndToEnd.paper_point_layout_satisfiable`). The
+    -- parsed `requires` only bound `dim` from below; the resource inputs do not read it. With
+    -- dim = recTop the layout premises of the paper-point theorems contradicted each other.
+  , ("dim", 36893488148472716684) ]
 
 theorem pr_bounds (i : Nat) (hi : i < 21640) :
     2 ≤ TR.pr i ∧ TR.pr i - 1 < 2 ^ 21 ∧ TR.pr i ≤ 2 ^ 21 := by
@@ -326,7 +331,7 @@ section vals
 @[simp] theorem pv_cb : pctx.lookupVar "cb" = ((1052770178 : Nat) : ℂ) := rfl
 @[simp] theorem pv_recBase : pctx.lookupVar "recBase" = ((1052812771 : Nat) : ℂ) := rfl
 @[simp] theorem pv_recTop : pctx.lookupVar "recTop" = ((1053613451 : Nat) : ℂ) := rfl
-@[simp] theorem pv_dim : pctx.lookupVar "dim" = ((1053613451 : Nat) : ℂ) := rfl
+@[simp] theorem pv_dim : pctx.lookupVar "dim" = ((36893488148472716684 : Nat) : ℂ) := rfl
 
 theorem pa_Tanf (j : Nat) : pctx.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ) := by
   simp [Ctx.lookupArr, pctx]
