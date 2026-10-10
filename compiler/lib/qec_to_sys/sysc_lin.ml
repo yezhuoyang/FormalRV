@@ -762,10 +762,19 @@ let split_memo : (int * idx, string * int) Hashtbl.t = Hashtbl.create 1024
 let memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" <> Some "0"
 let reset_memos () = Hashtbl.reset split_memo
 
-let () = split_ref := (fun e ->
+(* A base plus a literal, `x + k` after folding, splits as x does with the constant moved by k: `exact` reads
+   `Add (x, Lit k)` as x's terms (already merged) and x's constant plus k.  So the signature is x's, found in the
+   memo when x is a shared base: footprint compression builds `base + offset` for every run it merges, and
+   splitting each anew (the signature printed from the terms) was most of P6's span reading in a CainXu
+   unit (447,096 misses, 28 s). *)
+let rec split_impl (e : idx) : string * int =
   let compute () =
-    let t, c = exact (fold e) in
-    (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c) in
+    match fold e with
+    | Add (x, Lit k) when (match x with Lit _ -> false | _ -> true) ->
+        let s, c = split_impl x in (s, c + k)
+    | f ->
+        let t, c = exact f in
+        (String.concat "+" (List.map (fun (v, k) -> string_of_int k ^ "*" ^ v) t), c) in
   if not memo_on || !in_lemmas then compute ()
   else begin
     let key = (!facts_gen, e) in
@@ -775,7 +784,8 @@ let () = split_ref := (fun e ->
         let r = compute () in
         if Hashtbl.length split_memo > 200_000 then Hashtbl.reset split_memo;
         Hashtbl.replace split_memo key r; r
-  end)
+  end
+let () = split_ref := split_impl
 
 (* ---- a polynomial normal form with monus atoms ----
 
