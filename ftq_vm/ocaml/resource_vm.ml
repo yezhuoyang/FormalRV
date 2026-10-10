@@ -1858,23 +1858,31 @@ let rindex_overlaps ?(disjoint=disjoint_sites) line bounds ix t =
    and join neighbouring pieces only when their windows are equal. *)
 let absorb_owner=ref 0
 let window_sites uses =
+ (* One hash per use: a group's list is extended in place ([Hashtbl.add] for a new group puts it
+    where [Hashtbl.replace] did, and the groups are folded in the same order). *)
  let groups=Hashtbl.create 8 in
  List.iter(fun (s,t0,t1)->if Z.sign s.count>0 then (
-   let key=s.reg,s.base.terms in
-   Hashtbl.replace groups key ((s.base.c,Z.add s.base.c s.count,t0,t1)::Option.value ~default:[] (Hashtbl.find_opt groups key))))uses;
+   let key=s.reg,s.base.terms and r=(s.base.c,Z.add s.base.c s.count,t0,t1) in
+   match Hashtbl.find_opt groups key with
+   | Some l -> l:=r:: !l
+   | None -> Hashtbl.add groups key (ref [r])))uses;
  Hashtbl.fold(fun (reg,terms) recs acc->
-   let points=Array.of_list (List.sort_uniq Z.compare (List.concat_map(fun (a,b,_,_)->[a;b])recs)) in
+   let recs= !recs in
+   let points=Array.of_list (List.sort_uniq Z.compare (List.fold_left(fun ps (a,b,_,_)->a::b::ps) [] recs)) in
    let n=Array.length points in
-   let lo=Array.make (max 0 (n-1)) None in
+   (* Piece i's window: the least first time ([lf]) and greatest last time ([ll]) of the uses
+      covering it, when [covered]. *)
+   let covered=Array.make (max 0 (n-1)) false and lf=Array.make (max 0 (n-1)) Z.zero and ll=Array.make (max 0 (n-1)) Z.zero in
    let find x=let rec go l h=if l>=h then l else let m=(l+h)/2 in if Z.lt points.(m) x then go (m+1) h else go l m in go 0 n in
    List.iter(fun (a,b,t0,t1)->
      for i=find a to find b-1 do
-       lo.(i)<-(match lo.(i) with None->Some (t0,t1) | Some (f,l)->Some (Z.min f t0,Z.max l t1))
+       if covered.(i) then (lf.(i)<-Z.min lf.(i) t0; ll.(i)<-Z.max ll.(i) t1)
+       else (covered.(i)<-true; lf.(i)<-t0; ll.(i)<-t1)
      done)recs;
    let pieces=ref [] in
-   for i=0 to n-2 do match lo.(i) with
-     | None->()
-     | Some (f,l)->(match !pieces with
+   for i=0 to n-2 do if covered.(i) then (
+     let f=lf.(i) and l=ll.(i) in
+     match !pieces with
        | (a,b,f2,l2)::rest when Z.equal b points.(i) && Z.equal f f2 && Z.equal l l2->pieces:=(a,points.(i+1),f,l)::rest
        | _->pieces:=(points.(i),points.(i+1),f,l)::!pieces)
    done;
