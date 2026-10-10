@@ -257,6 +257,27 @@ let baccess write = function
 (* The members of a record-parity family `⊕ v < n`, when n is a small literal. *)
 let family_members (v : string) (n : idx) : int list option =
   match fold n with Lit k when k >= 1 && k <= 16 -> Some (List.init k Fun.id) | _ -> None
+(* `layered-windows`: the band a record-parity family `⊕ v < n` reads, when its base reads v only as
+   one entry of a listing table, `c + t[v]` (a window's outcome over the rows of distant slots,
+   Sysc_expand.parity_of_bits): every member lies in [c + min t[0, n), c + max t[0, n) + len).  A
+   superset of the bits read, of literal length, so the family is not read as its whole signature. *)
+let table_hull (v : string) (n : idx) (b : band) : band option =
+  let free e = not (List.mem v (expr_vars e)) in
+  let rec terms = function Add (x, y) -> terms x @ terms y | e -> [ e ] in
+  match fold n, b with
+  | Lit k, BA (kd, base, len) when k >= 1 && free len ->
+      (match List.partition (function Arr (_, Var x) -> x = v | _ -> false) (terms (fold base)) with
+       | [ Arr (t, _) ], rest when List.for_all free rest ->
+           (match Hashtbl.find_opt S.listing_tables t with
+            | Some vals when Array.length vals >= k ->
+                let sub = Array.sub vals 0 k in
+                let lo = Array.fold_left min max_int sub and hi = Array.fold_left max min_int sub in
+                let c = List.fold_left (fun a x -> Add (a, x)) (Lit 0) rest in
+                Some (BA (kd, fold (Add (c, Lit lo)), fold (Add (Lit (hi - lo), len))))
+            | _ -> None)
+       | _ -> None)
+  | _ -> None
+
 let band_at (v : string) (k : int) (b : band) : band =
   let s e = Sysc_lin.simplify_exact (fold (subst_idx [ (v, Lit k) ] e)) in
   match b with
@@ -281,7 +302,10 @@ let accesses ctx (o : op) : access list =
         if not (mentions b) then [ baccess false b ]
         else match family_members v n with
           | Some ks -> List.map (fun k -> baccess false (band_at v k b)) ks
-          | None -> let a = baccess false b in [ { a with sp = { a.sp with Sysc_lin.len = None } } ]) bs
+          | None ->
+              (match (if !Sysc_expand.layered_windows then table_hull v n b else None) with
+               | Some h -> [ baccess false h ]
+               | None -> let a = baccess false b in [ { a with sp = { a.sp with Sysc_lin.len = None } } ])) bs
       @ [ baccess true d ]
   | Meas (_, q, r) -> [ qaccess ctx q; baccess true r ]
   | o -> qs (op_qubits o)
@@ -948,7 +972,10 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
       (* a small literal family: each member band exactly (as `accesses` reads them) *)
       let reads = List.concat_map (fun x -> match family_members v n with
         | Some ks -> List.map (fun k -> Some (b false (band_at v k x))) ks
-        | None -> [ hull_over v (Lit 0) n (b false x) ]) bs in
+        | None ->
+            (match (if !Sysc_expand.layered_windows then table_hull v n x else None) with
+             | Some h -> [ Some (b false h) ]
+             | None -> [ hull_over v (Lit 0) n (b false x) ])) bs in
       if List.mem None reads then None else Some (b true d :: List.filter_map Fun.id reads)
   | Meas (_, x, r) -> Some [ q false x; b true r ]
   | Req _ | Rel _ -> None

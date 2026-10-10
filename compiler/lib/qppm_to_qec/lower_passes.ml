@@ -149,9 +149,16 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
          refuse "gadget `%s`: emitted recursive call lost positive-rank protection" src.gname
      | _ -> ());
     Hashtbl.remove R.failed src.gname;
+    (* a frame tail a QEC -> QEC pass asked for (Rules1.tail_reserve, surgery and merge windows): where the gadget's
+       own frame ends, then its frame widened by the tail; empty unless such a pass asks *)
+    let finish = Lower_alloc.cursors st in
+    Hashtbl.replace R.tail_start src.gname finish;
+    let finish = match Hashtbl.find_opt R.tail_reserve src.gname with
+      | Some t -> Resource_frame.advance ~start:finish t
+      | None -> finish in
     let a = List.filter (fun (l : lowered) -> l.name <> src.gname) a in
     a @ [ { name = src.gname
-          ; summary = Call_summary.create signature (Lower_alloc.cursors st)
+          ; summary = Call_summary.create signature finish
           ; body = p
           ; drops = dr
           ; exports = Lower_resolve.compact_exports resolved.exports

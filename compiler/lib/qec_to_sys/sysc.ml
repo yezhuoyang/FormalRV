@@ -306,7 +306,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -514,6 +514,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   Sysc_expand.shallow_prep := List.mem "shallow-prep" opts;
   Sysc_expand.colour_rounds := List.mem "colour-rounds" opts;
   Sysc_expand.route_rounds := List.mem "route-rounds" opts;
+  Sysc_expand.layered_windows := List.mem "layered-windows" opts;
   Sysc_expand.round_major := List.mem "round-major" opts;
   Sysc_expand.layered_rounds := List.mem "layered-rounds" opts;
   Sysc_expand.local_rounds := List.mem "local-rounds" opts;
@@ -695,7 +696,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   (* P4 and C4 *)
   let limit = Sysc_syscall.route_limit machine in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->
-      Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && Sysc_expand.is_round_helper u.uname)
+      Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && (Sysc_expand.is_round_helper u.uname
+                                       || (!Sysc_expand.layered_windows && Sysc_expand.is_window_unit u.uname)))
         ?local:(p4_local u) ~limit u) units) in
   timed "C4 syscalls" (fun () -> List.iter (fun u ->
     try Sysc_check.syscalls ?local_rounds:(c4_local u) u

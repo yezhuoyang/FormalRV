@@ -1279,7 +1279,63 @@ let check_merges (code : Code.block) (certs : Sysc_expand.merge_cert list) : int
    data of the bound blocks and the window band; mixed letters take `check_circuit`'s general
    path).  Returns the rows checked.  The rows are prepared in order (their names evaluated), then
    simulated and compared in parallel (Work_pool); the first row that fails, in order, fails the check. *)
-let check_window (c : Sysc_expand.window_cert) : int =
+(* `layered-windows`: the rows' circuits read from the round unit's body as emitted (its group of
+   check qubits, then operations).  Every operation acts on exactly one row's check qubit and is
+   returned to that row.  Row r precedes row r' when an operation of r comes before an operation of
+   r' of another Pauli on a common qubit (operations of one Pauli on a qubit commute); with no cycle
+   the body is the rows' circuits one after another in a topological order, up to commuting
+   operations, and each row's circuit is its operations in body order. *)
+let window_rows_of_body (c : Sysc_expand.window_cert) (body : prog) : prog array =
+  let what = Printf.sprintf "%s: window `%s`" c.Sysc_expand.wc_unit c.Sysc_expand.wc_name in
+  let rows = Array.of_list c.Sysc_expand.wc_rows in
+  let n = Array.length rows in
+  let owner = Hashtbl.create (2 * n + 1) in
+  Array.iteri (fun j (_, anc, _, _) -> Hashtbl.replace owner (raw_key [] anc) j) rows;
+  let per = Array.make n [] in
+  let seen : (string * char, int list) Hashtbl.t = Hashtbl.create 4096 in
+  let before : (int * int, unit) Hashtbl.t = Hashtbl.create 4096 in
+  List.iteri (fun pos it -> match it with
+    | Def (_, _, GPhys) when pos = 0 -> ()
+    | Op o ->
+        let qs = match o with
+          | G1 (_, x) | Meas (_, x, _) -> [ x ]
+          | G2 (_, x, y) -> [ x; y ]
+          | _ -> mismatch "%s: operation %d of the round is not a gate or measurement" what pos in
+        let r = match List.sort_uniq compare (List.filter_map (fun q -> Hashtbl.find_opt owner (raw_key [] q)) qs) with
+          | [ r ] -> r
+          | _ -> mismatch "%s: operation %d of the round must act on exactly one row's check qubit" what pos in
+        let cls = match o with
+          | G2 ("CNOT", _, _) -> [ 'Z'; 'X' ]
+          | G2 ("CY", _, _) -> [ 'Z'; 'Y' ]
+          | G2 ("CZ", _, _) -> [ 'Z'; 'Z' ]
+          | _ -> List.map (fun _ -> 'O') qs in
+        List.iter2 (fun q cl -> let k = raw_key [] q in
+          List.iter (fun cl' ->
+            if cl' <> cl || cl = 'O' then
+              List.iter (fun r' -> if r' <> r then Hashtbl.replace before (r', r) ())
+                (Option.value ~default:[] (Hashtbl.find_opt seen (k, cl')))) [ 'X'; 'Y'; 'Z'; 'O' ];
+          let l = Option.value ~default:[] (Hashtbl.find_opt seen (k, cl)) in
+          if not (List.mem r l) then Hashtbl.replace seen (k, cl) (r :: l)) qs cls;
+        per.(r) <- it :: per.(r)
+    | _ -> mismatch "%s: item %d of the round is neither its check qubits nor an operation" what pos) (Sysc_ir.items body);
+  Array.iteri (fun j l -> if l = [] then mismatch "%s: row %d has no operation in the round" what j) per;
+  let indeg = Array.make n 0 and succ = Array.make n [] in
+  Hashtbl.iter (fun (a, b) () -> indeg.(b) <- indeg.(b) + 1; succ.(a) <- b :: succ.(a)) before;
+  let ready = ref (List.filter (fun i -> indeg.(i) = 0) (List.init n Fun.id)) and done_ = ref 0 in
+  while !ready <> [] do
+    let i = List.hd !ready in
+    ready := List.tl !ready; incr done_;
+    List.iter (fun b -> indeg.(b) <- indeg.(b) - 1; if indeg.(b) = 0 then ready := b :: !ready) succ.(i)
+  done;
+  if !done_ <> n then mismatch "%s: the rows' operations interleave in no order of the rows (non-commuting gates cross)" what;
+  Array.map (fun l -> seq_all (List.rev l)) per
+
+let check_window ?(body : prog option) (c : Sysc_expand.window_cert) : int =
+  let rows = match body with
+    | None -> c.Sysc_expand.wc_rows
+    | Some b ->
+        let chunks = window_rows_of_body c b in
+        List.mapi (fun j (_, anc, sites, negative) -> (chunks.(j), anc, sites, negative)) c.Sysc_expand.wc_rows in
   let rec prep j = function
     | [] -> []
     | (chunk, anc, sites, negative) :: rest ->
@@ -1290,7 +1346,7 @@ let check_window (c : Sysc_expand.window_cert) : int =
             let obs = try Ok (List.map (fun (q, p) -> (raw_key [] q, p)) sites) with e -> Error e in
             Ok (what, plan, List.length sites, obs, negative) :: prep (j + 1) rest
         | exception e -> [ Error e ] in
-  let rows = prep 0 c.Sysc_expand.wc_rows in
+  let checked = prep 0 rows in
   List.iter (function Ok () -> () | Error e -> raise e) (Work_pool.map_results (function
     | Error e -> raise e
     | Ok (what, plan, nsites, obs, negative) ->
@@ -1299,7 +1355,7 @@ let check_window (c : Sysc_expand.window_cert) : int =
           | [ o ] -> o | _ -> mismatch "%s: the row writes %d outcomes, one expected" what (Hashtbl.length sim.outs) in
         if List.length sim.data <> nsites then
           mismatch "%s: the circuit touches %d of the row's %d qubits" what (List.length sim.data) nsites;
-        against ~what sim (match obs with Ok o -> o | Error e -> raise e) negative out) rows);
+        against ~what sim (match obs with Ok o -> o | Error e -> raise e) negative out) checked);
   List.length c.Sysc_expand.wc_rows
 
 let window_rows = ref 0
@@ -1319,7 +1375,12 @@ let check ~(code : Code.block) (units : unit_ list) : report =
     if Sysc_expand.is_dispatch_helper u.uname then a + check_dispatch code u else a) 0 units) in
   Sysc_ir.timed_hook "C2 fan callers" (fun () -> List.iter check_fan_callers units);
   window_rows := Sysc_ir.timed_hook "C2 surgery windows" (fun () ->
-    List.fold_left (fun a c -> a + check_window c) 0 !Sysc_expand.window_certs);
+    List.fold_left (fun a c ->
+        let body = if not c.Sysc_expand.wc_layered then None else
+            match List.find_opt (fun (u : unit_) -> u.uname = c.Sysc_expand.wc_unit) units with
+            | Some u -> Some u.ubody
+            | None -> mismatch "%s: the window's round unit is not among the units" c.Sysc_expand.wc_unit in
+        a + check_window ?body c) 0 !Sysc_expand.window_certs);
   (* A parametric merge's product must be Hermitian at every instance: proved when the
      .qec says commuting=proved, otherwise a condition on the source. *)
   List.iter (fun c ->

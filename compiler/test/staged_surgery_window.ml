@@ -4,7 +4,10 @@
    in the one-gadget form; the listing must carry one outcome parity per product, one Z readout per window
    ancilla qubit, one frame update per `by` row, and the program's record register must cover the readout
    band.  Refusal controls: a split whose syndrome band was never decoded, a decode over other rounds (admission's A-T4
-   refuses both first since ff410c38; P2 refuses them too). *)
+   refuses both first since ff410c38; P2 refuses them too).  Every window is compiled again with `layered-windows`,
+   `route-rounds` and `parallel-decode` (its round units as layered rounds, C2 reading the rows from the emitted body; a
+   window of several slots with its syndrome slot by slot and one decode per slot); C2 refuses a body whose rows'
+   non-commuting gates cross. *)
 open Formalrv_compile
 
 let fails = ref 0
@@ -82,8 +85,8 @@ let window_file ?(decode = true) ?(drounds = 2) ~cn ~ns ~decl ~sys ~prods ~a ~t 
     @ List.map (fun l -> "  " ^ l) body
     @ [ ""; Printf.sprintf "program%s (%s[%d] LogicData):" frame cn ns; "  surgeryWindow(0, 0, 0, 0, 0, LogicData)"; "" ])
 
-let compile text =
-  match Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text
+let compile ?(opts = []) text =
+  match Sysc.compile ~maintain:true ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
           (Qec_text_input.parse text) with
   | out -> Ok (Sys_ast.render out.Sysc.file, out.Sysc.report)
   | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)
@@ -116,7 +119,7 @@ let merge_parts (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system)
   let used = List.sort_uniq compare (List.filter_map (function Qec_ast.SrSlot (_, _, n) -> Some n | _ -> None) srows) in
   (List.filter (fun (p : Qec_ast.surgery_part) -> List.mem p.Qec_ast.pname used) parts, { s with Qec_ast.srows })
 
-let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system) prods t =
+let one ?(opts = []) label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_system) prods t =
   let decl = String.concat "\n" (List.concat_map (fun p -> Qec_print.surgery_decl_lines (Qec_ast.SPart p)) parts
                                  @ Qec_print.surgery_decl_lines (Qec_ast.SSystem s)) in
   let pmap = List.map (fun (p : Qec_ast.surgery_part) -> (p.Qec_ast.pname, p)) parts in
@@ -125,7 +128,7 @@ let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_s
   let slot_parts = List.concat_map (function Qec_ast.SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> List.assoc p pmap) | _ -> []) s.Qec_ast.srows in
   let rows = rows_of slot_parts in
   let file = window_file ~cn ~ns ~decl ~sys:s.Qec_ast.sname ~prods ~a ~t ~rows in
-  match compile (file ()) with
+  match compile ~opts (file ()) with
   | Error m -> check (label ^ ": compiled (" ^ m ^ ")") false
   | Ok (listing, report) ->
       (match Sys.getenv_opt "STAGED_SURGERY_DUMP" with
@@ -154,7 +157,7 @@ let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_s
            | _ -> None) else None) (String.split_on_char '\n' listing) in
       check (label ^ ": the program's record register covers the readout band")
         (match program_c with Some c -> c >= t + a | None -> false);
-      if label = "one block 1" then begin
+      if label = "one block 1" && opts = [] then begin
         (match compile (file ~decode:false ()) with
          | Error m -> check "a split whose syndrome band is never decoded is refused" (has m "is not decoded before its split" || has m "before the decode of its syndrome band")
          | Ok _ -> check "a split whose syndrome band is never decoded is refused" false);
@@ -163,12 +166,36 @@ let one label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_ast.surgery_s
          | Ok _ -> check "a decode over other rounds than the extraction is refused" false)
       end
 
+(* `layered-windows`: two rows sharing two qubits, X X and Z Z, whose gates on those qubits cross (row 0 first on
+   d0, row 1 first on d1) interleave in no order of the rows; the same gates with row 0 first on both are accepted *)
+let crossing () =
+  let open Sysc_ir in
+  let d i = QD (Gexpr.Lit i) and a j = QG ("sw", Gexpr.Lit j) in
+  let row j (h : Code.oper) = (Skip, a j, List.map (fun (i, p) -> (d i, p)) h.Code.sites, false) in
+  let xx = { Code.negative = false; sites = [ (0, Code.PX); (1, Code.PX) ] }
+  and zz = { Code.negative = false; sites = [ (0, Code.PZ); (1, Code.PZ) ] } in
+  let c = { Sysc_expand.wc_unit = "crossing"; wc_name = "W"; wc_rows = [ row 0 xx; row 1 zz ]; wc_layered = true } in
+  let body gates = seq_all (Def ("sw", Gexpr.Lit 2, GPhys) :: Op (G1 ("H", a 0)) :: List.map (fun g -> Op g) gates
+                             @ [ Op (Meas (Sys_ast.BX, a 0, BQ (Syn, Gexpr.Lit 0, Gexpr.Lit 1)));
+                                 Op (Meas (Sys_ast.BZ, a 1, BQ (Syn, Gexpr.Lit 1, Gexpr.Lit 1))) ]) in
+  let x0 i = G2 ("CNOT", a 0, d i) and z1 i = G2 ("CNOT", d i, a 1) in
+  (match Sysc_templates.check_window ~body:(body [ x0 0; z1 0; z1 1; x0 1 ]) c with
+   | _ -> check "a layered window whose rows' gates cross is refused" false
+   | exception Sysc_templates.Mismatch m -> check "a layered window whose rows' gates cross is refused" (has m "interleave in no order"));
+  (match Sysc_templates.check_window ~body:(body [ x0 0; x0 1; z1 0; z1 1 ]) c with
+   | n -> check "a layered window whose rows keep one order is accepted" (n = 2)
+   | exception Sysc_templates.Mismatch m -> check ("a layered window whose rows keep one order is accepted (" ^ m ^ ")") false)
+
+let layered = [ "layered-windows"; "route-rounds"; "parallel-decode" ]
+
 let () =
+  crossing ();
   let target ops = String.concat " " (List.map (fun (l, i) -> Printf.sprintf "%s[LogicData[0][%d]]" (Qppm_ast.pkind_pretty l) i) ops) in
   List.iteri (fun i (cn, products) ->
       let w = Surgery_generator.generate ~name:(Printf.sprintf "Gen%d" i) (code cn) products in
-      one (Printf.sprintf "one block %d" i) ~cn ~ns:1 [ w.part ] w.system
-        (String.concat " & " (List.map target products)) (List.length products))
+      List.iter (fun opts ->
+          one ~opts (Printf.sprintf "one block %d%s" i (if opts = [] then "" else " layered")) ~cn ~ns:1 [ w.part ] w.system
+            (String.concat " & " (List.map target products)) (List.length products)) [ []; layered ])
     [ "FourTwoTwo", [ [ Qppm_ast.Z, 0 ] ];
       "FourTwoTwo", [ [ Qppm_ast.Z, 0 ]; [ Qppm_ast.Z, 1 ] ];
       "FourTwoTwo", [ [ Qppm_ast.X, 0 ]; [ Qppm_ast.X, 1 ] ];
@@ -176,8 +203,9 @@ let () =
   let starget ops = String.concat " " (List.map (fun (s, l, i) -> Printf.sprintf "%s[LogicData[%d][%d]]" (Qppm_ast.pkind_pretty l) s i) ops) in
   List.iteri (fun i (cn, ns, products) ->
       let w = Surgery_generator.generate_system ~name:(Printf.sprintf "Br%d" i) (List.init ns (fun _ -> code cn)) products in
-      one (Printf.sprintf "bridged %d" i) ~cn ~ns w.parts w.bsystem
-        (String.concat " & " (List.map starget products)) (List.length products);
+      List.iter (fun opts ->
+          one ~opts (Printf.sprintf "bridged %d%s" i (if opts = [] then "" else " layered")) ~cn ~ns w.parts w.bsystem
+            (String.concat " & " (List.map starget products)) (List.length products)) [ []; layered ];
       (* the same window with parts of equal rows merged: slots that bind one part share a round
          unit, and a run of them is one loop a round (the certificate checks the merged window) *)
       let parts, sys = merge_parts w.parts w.bsystem in
