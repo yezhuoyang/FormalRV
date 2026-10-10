@@ -1,0 +1,3 @@
+seed 1: T=8207 A=36 |L mod N|=568: max cdist = 76, bound = 196.8, ok=True
+seed 2: T=8207 A=36 |L mod N|=187: max cdist = 24, bound = 89.6, ok=True
+seed 3: T=8207 A=36 |L mod N|=458: max cdist = 64, bound = 165.8, ok=True

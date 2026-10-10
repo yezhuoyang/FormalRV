@@ -1,0 +1,15 @@
+[A] toy: N=1050589 (len 21), m=12 (mx=8, my=4), w1=3, W1=4, |P|=9, ell=10
+    log_N L = 4.30  (N^W1 needs 4; per-bit unreduced product needs up to 12);  Delta_N(L) = 5.41e-04 vs 2^-f = 6.10e-05
+    f=14, t=shT=7, Mtrunc=N>>t=8207, P*W4=36 additions
+    residues encode g^x h^y mod N exactly: program tables 1852/4096, window-dlog tables 4096/4096
+    max/mean Delta_N(program, accumulator unreduced (today)) = 4.999e-01 / 1.161e-01
+    max/mean Delta_N(program tables, accumulator mod N>>t) = 5.000e-01 / 1.166e-01
+    max/mean Delta_N(window tables + accumulator mod N>>t (repair)) = 9.203e-03 / 5.717e-03
+    paper-style bound A*(2*2^-f + Delta_N(L)) with A=|P|*W4: 2.386e-02
+    exponents whose unreduced per-bit product X(e) >= L: 2244/4096
+[B] RSA-2048 point: |P|=21640, len L = 436918 bits, log_N L ~ 213.34, L >= N^W1 (W1=214): False
+    Delta_N(L) = 4.973e-01  (paper Assumption 1 / eq. requireddeviation needs < 2^-f = 1.164e-10)
+    N >> shT: today shT=2032 -> 36269 (16 bits); paper t = len N - f = 2015 -> 4753864465 (33 bits)
+    e#0: popcount 636, len X(e) = 1287780 bits (> len L: True); Delta_N(X mod L mod N, truth) = 0.241; window-reduced product < L: True, equals truth mod N: True
+    e#1: popcount 639, len X(e) = 1294176 bits (> len L: True); Delta_N(X mod L mod N, truth) = 0.177; window-reduced product < L: True, equals truth mod N: True
+    e#2: popcount 638, len X(e) = 1295229 bits (> len L: True); Delta_N(X mod L mod N, truth) = 0.223; window-reduced product < L: True, equals truth mod N: True

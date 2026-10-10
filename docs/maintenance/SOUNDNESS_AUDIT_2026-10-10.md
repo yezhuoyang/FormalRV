@@ -11,7 +11,7 @@ owners (formalrv-e1, formalrv-17).
 | # | Severity | Finding | Status |
 |---|---|---|---|
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
-| S2 | critical (estimate) | Gidney2025 `Assumption2Gap` appears false at both concrete points | claims corrected; the program repair needs an owner decision |
+| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | claims corrected; repair approved 2026-10-10, in progress on `g25-s2-repair` |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | open (owner) |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
@@ -77,6 +77,30 @@ that it is not known to hold; `PaperPointEndToEnd`'s docstring lists it as undis
 every Gidney2025 resource point (formalrv-e1 reruns them, about 1 h each); (ii) the infidelity bound
 ε/S; (iii) a Born-probability transfer lemma; (iv) the unmasked ideal distribution equal to `ehProb`.
 The assumption would then be stated on the ideal masked state, as in the paper.
+
+### S2b. A gap in the paper's own argument (owner: "fix it, but point out the gap")
+
+The paper bounds the approximation's infidelity by ε/S (ml.496-506) and then treats that number as
+the chance that a shot fails ("as contributing a chance of the algorithm failing", ml.508), so
+P_deviant ≤ S + ε/S (ml.797-803). That step is not sound as stated: for two pure states whose
+squared distance is η, the probability of an event can move by order √η, not η. The rigorous bound
+is P_actual ≥ (√((1−S)·P_ideal) − √(2δ/W))² with δ the accumulated truncation error (in units of
+N≫t) and W = 2^maskBits; the paper's ε/S corresponds to δ/W. (The design also finds the paper's
+infidelity estimate itself about 2× low, since 1 − (1 − x)² ≈ 2x.)
+
+At the paper's own mask (maskBits 26, δ ≈ 168,532 at the RSA-2048 point): the paper's accounting
+gives a deviation of δ/W ≈ 0.25%, while the rigorous loss term is √(2δ/W) ≈ 0.071 in amplitude, which
+takes the proved ideal success mass 1/6 down to 0.112 per shot, so the 1/8 target is not
+established at the paper's parameters. The repair keeps the paper's construction and states the
+rigorous bound; it reaches 1/8 with maskBits 28 (S ≈ 5.6% of the output space against the paper's
+≈ 0.6%), the owner's choice of 2026-10-10. Design and numbers: [GIDNEY2025_S2_REPAIR.md](../design/GIDNEY2025_S2_REPAIR.md) §4c.
+
+The repair also found that the audited program computes the wrong value at the paper point: its
+residues are those of the unreduced per-bit product, about 1.29 M bits against a residue system
+`L` of about 437 k bits, so the encoded value is off from `g^x h^y mod N` by 0.18-0.24 of `N`; and
+the point's instance broke the paper's own conditions (Δ_N(L) = 0.497 against the required
+< 2^-33; L ≈ N^213.34 against N^214). Both are being repaired on branch `g25-s2-repair` (window
+tables of discrete logs; a new set of 21,696 primes with Δ_N(L) = 2^-35.7 and L ≥ N^214.006).
 
 ## S3. The VM admitted a `case` arm that transfers storage (defect C) — fixed
 

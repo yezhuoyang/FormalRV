@@ -1,0 +1,5 @@
+min/max prime 1048583 1351897 count 21640
+extra primes for L >= N^214 (ascending): 58 -> 21698
+N>>2015 = 4753864465 popcount 16  N mod 2^2015 / 2^2015 = 0.27994980114993634
+A=108200: delta_T <= 168081; 2*delta/T = 7.0714e-05
+A=108490: delta_T <= 168532; 2*delta/T = 7.0903e-05

@@ -1,0 +1,213 @@
+# Gidney2025: repair of finding S2 (design)
+
+[Soundness audit](../maintenance/SOUNDNESS_AUDIT_2026-10-10.md) · checks in [`soundness-2026-10-10/s2design/`](../maintenance/soundness-2026-10-10/s2design)
+
+Owner decisions of 2026-10-10: repair approved; (a) maskBits 28, and the paper's ε/S step is documented as a gap (audit report, S2b); (b) L ≥ N^214 and Δ_N(L) < 2^-33; (c) witness h = g^-d; (d) exact QFT in the assumption, AQFT gap proved; (e) the ideal masked state in program units (N≫t). Agreed with formalrv-e1 (Gidney2025 lane). Work proceeds on branch `g25-s2-repair` and lands when `FormalRV.Targets.All` is green.
+
+
+2026-10-10. Read-only analysis of `D:/formalrv_work/soundness-20261010/tree`. Paper: `Library/Gidney2025/source/main.tex` (written ml.), with its reference code `assets/gen/{simple,detailed}_example_code.py` (sec./det.). Stage files are in `FormalRV/Audit/Gidney2025/Gidney2025.prog/`. Checks and outputs are in `docs/maintenance/soundness-2026-10-10/s2design/`: `check_item2`, `check_sign`, `check_delta`, `count_primes`, `bound_table` (`.py`/`.out`).
+
+**V** means verified, by reading the code or by running a check. **I** means inferred.
+
+## 0. Findings
+
+| # | Finding | Status |
+|---|---|---|
+| F1 | The loop4 circuit is already the paper's modular adder: `gLoop4Step.spec` ensures `(acc + C) % trunc`. Only the `requires` of `gOnePrime`, `gPrimes`, `gApproxModexp` and `main` force `trunc` so large that it never wraps, and they state the word unreduced. | V |
+| F2 | Item 2 holds: the residues are those of the unreduced per-bit product ∏M_k^{e_k}. Toy: 1852/4096 exponents correct; window-dlog tables give 4096/4096. RSA point (3 random e): len X(e) ≈ 1.29M bits against len L = 436,918, and Δ_N(X mod L mod N, truth) = 0.18–0.24. | V (`check_item2.out`) |
+| F3 | The point's instance breaks the paper's conditions: Δ_N(L) = 0.497 (needs < 2^-33); log_N L = 213.34 < W1 = 214; shT = 2032 gives N≫t = 36,269 (16 bits). The paper's t = 2015 gives 4,753,864,465. | V |
+| F4 | Sign. `ehGoodPair(d·j + 2^m·k)` (header :104) fits the label g^{a−db}, as does `modular_fourier_sum_eq_ehProb`. The witness has h = g^{+d} (`RSA2048Residue/Multipliers.lean:31`). On a toy the predicate then catches 0.23 of the mass, not 0.46. | V on toy (`check_sign.out`); I at the point |
+| F5 | `Assumption2Gap` also absorbs the approximate frequency readout (gradBits = 32). | V |
+| F6 | The rigorous transfer loses √(2ε/S). At f = 33 the bound is ≈ 0.112 with maskBits = 26 and ≈ 0.130 with maskBits = 28. | V (arithmetic) |
+
+## 1. The paper's construction
+
+- **Residue system.** L = ∏P of ℓ-bit primes (ml.198-206). M_k = g^{2^k} mod N (ml.240-244). L ≥ N^m, where m is "the number of multiplications" (ml.254-257, 864).
+  - r_j = (∏M_k^{e_k}) mod p_j and u_j = (L/p_j)·inv(L/p_j) (ml.262-269).
+  - V = (Σ r_j u_j) mod L mod N (ml.271-288).
+- **Truncation and accumulator.** t = len N − f. The circuit adds (s mod N)≫t, and the accumulator is "operated modulo N≫t" (ml.302-305, 313-326).
+- **Multiple-of-L error.** It is not corrected. It is made negligible by choosing P with Δ_N(L) < 2^-f (ml.328-343).
+  - Then Ṽ = (Σ (s_k mod L mod N)≫t) mod (N≫t), with deviation O(A·2^-f + A·Δ_N(L)) (eq deviated-sum-2, ml.367-380).
+  - C_{j,k} = (((u_j≪k) mod L mod N)≫t) mod (N≫t) (ml.384-397). eq modevbound is at ml.401-404.
+- **Assumption 1** (ml.346): "A set P of small primes satisfying (∏P) ≥ N^m and Δ_N(∏P) < 2^{-f} can be found in O(2^f · poly(m · len N)) expected time by randomly varying the primes included in P." The proof only needs the inequality, checked on the concrete P.
+- **Windows.** D_{p,k} = dlog_{g_p}(M_k mod p) (ml.888-892). Prime condition (ml.899-906): "M also depends on windowing". V_p = g_p^{S_p mod (p−1)} (ml.917-926).
+  - Loop1 tables hold "the discrete logarithm of the combined product" (ml.932-934). Larger w1 "reduces the effective number of multiplications, which by eq bound-L reduces the required size of the residue system" (ml.936-937).
+  - So the window product is reduced mod N, and L ≥ N^{W1} with W1 = ⌈m/w1⌉ (ml.1035).
+  - Merged differences D_{p_j} − D_{p_{j−1}} (ml.947-958); windowed loop4 (ml.943).
+- **Modular adder.** Subtract p − T, then fix the borrow (ml.972-978). det.213-247 (loop4) runs `Q_acc −= table`, `Q_acc[:-1] += Q_acc[-1].ghz_lookup(trunc)`, then `mx_rz` and a compare-phase fix, with `trunc = conf.truncated_modulus`. sec.30 asserts `L >= N**m and L % N < N >> f`.
+- **Mask.** s is uniform on [0,⌈SN⌉), the output register is initialised to s, f̃ is added, and the whole register is measured (ml.455-459). States are at ml.466-494; det.24-28 uses `len_accumulator+1` qubits and `scatter_range = 1<<mask_bits`.
+- **Deviant shots.** Infidelity ≤ ε/S (ml.496-506), treated "as contributing a chance of the algorithm failing" (ml.508).
+  - **Assumption 2** (ml.789-791): "When using a superposition mask that covers a proportion S of the output space, the cost of using masking can be roughly estimated by multiplying the expected number of shots by 1/(1−S)."
+  - P_deviant ≤ S + ε/S (ml.797-803); S = √ε gives 2√ε (ml.805-815).
+  - RSA-2048 row (`logical-cost-table.tex`): f = 33, m = 1280, w1 = 6, w4 = 5, ℓ = 21, P_dev = 1.25%.
+
+## 2. The program today, compared with the paper
+
+| Element | Program (file:line) | Matches? |
+|---|---|---|
+| Loop1 tables | header `Gidney2025.prog:37-47` (`lk1` sums per-bit dlog differences); laws `main.spec.prog:46-50`; `HoareDlogTelescoping.lean:12` | **no** (unreduced product) |
+| C table | header :88 `lookup4Val` | yes |
+| Loop4 adder | `gLoop4Step.prog:4-19` (`gidneyModAddSub`, borrow CX, `conditionalAddPNC(trunc)`, X-measure, `when`: `lookupPP`+`gidneyCompare`); `gLoop4Step.spec.prog:34`, `gLoop4.spec.prog:34` ensure `% trunc` | yes |
+| Accumulator modulus | no-wrap `requires`: `main.spec.prog:5`, `gApproxModexp.spec.prog:8`, `gPrimes.spec.prog:9`, `gOnePrime.spec.prog:9,36,59`; unreduced ensures `gOnePrime.spec.prog:69`, `gPrimes.spec.prog:63`, `gApproxModexp.spec.prog:63`; `TopStart.lean:113` `eA` | **no** |
+| Point parameters | `PaperPointTables.lean:312-314`: shT = 2032, trunc = 2^33, maskBits = 26 | **no** (paper: t = 2015, trunc = N≫t) |
+| L | `Shor/Witness/RSA2048Residue/Primes.lean:144`: N^1280 ≤ L^6 | **no** (needs N^214 and Δ_N(L) < 2^-33) |
+| Prime condition | `Multipliers.lean:57`, per-bit only | **no** |
+
+`check_item2.py` transcribes the header defines literally (`lk1` … `approxResidue`) and adds the repaired `lookup1`. Toy instance: N = 1050589, m = 12, w1 = 3, |P| = 9, log_N L = 4.30, f = 14.
+
+| Variant | max Δ_N | mean Δ_N |
+|---|---|---|
+| Today (accumulator unreduced) | 0.4999 | 0.116 |
+| Today's tables, accumulator mod T | 0.5 | 0.117 |
+| Window tables, accumulator mod T (the repair) | 0.0092 | 0.0057 |
+
+`check_delta.py`: the repaired word stays within the bound δ of §4c on 3 seeds (for example 76 ≤ 197 in T-units).
+
+## 3. Minimal faithful program change
+
+No gadget body (`.prog`) changes, and no new adder is needed: `gLoop4Step` already reuses `gidneyModAddSub`, `conditionalAddPNC` and `gidneyCompare`.
+
+| File | Change |
+|---|---|
+| `Gidney2025.prog` | `arrays` :7 becomes `Tanf, Tbar, Pmod, Pm1, Gpr, DLW`. :37-47 are replaced by the definitions below. `lookup1` keeps its name and signature, so `gLoop1.spec`, `tailAfterPrimes.spec` and every `lookupVal(…) = lookup1(…)` conjunct are unchanged. |
+| `gApproxModexp.spec.prog`, `gPrimes.spec.prog` | :8/:9 become `2^maskBits ≤ trunc ∧ trunc ≤ 2^f`. :31 becomes `1 ≤ Mtrunc(modN, shT) ∧ Mtrunc(modN, shT) ≤ trunc`. :63 becomes `\|(s + approxResidue(P, y)) % trunc⟩`. |
+| `gOnePrime.spec.prog` | :9 becomes `Mtrunc(modN, shT) ≤ trunc ∧ trunc ≤ 2^f`. The binders at :36/:59 become `Σ a < trunc`. :69 becomes `\|(a + accContrib(i, resAt(i, y))) % trunc⟩`. |
+| `main.spec.prog` | :5 as for `gApproxModexp`. :46-50 and :53 as below. |
+
+```
+define winBitG(wW, mxW, j, b)   = if j*wW + b < mxW then 2^(j*wW + b) else 0
+define winBitH(wW, mxW, j, b)   = (if j*wW + b < mxW then 0 else 2^(j*wW + b - mxW)) * (if j*wW + b < m then 1 else 0)
+define winProd(wW, mxW, j, a)   = (powMod(baseG, Σ b < wW . bit(a, b)*winBitG(wW, mxW, j, b), modN)
+                                   * powMod(baseH, Σ b < wW . bit(a, b)*winBitH(wW, mxW, j, b), modN)) % modN
+define dwAt(wW, i, j, a)        = DLW[(i*W1 + j)*2^wW + a]
+define dwAtP(nP, wW, i, j, a)   = if nP ≤ i then 0 else dwAt(wW, i, j, a)
+define dwPrev(nP, wW, i, j, a)  = if i = 0 then 0 else dwAtP(nP, wW, i - 1, j, a)
+define lookup1(nP, mxW, DW, wW, i, j, addr) = (dwAtP(nP, wW, i, j, addr) + 2^DW - dwPrev(nP, wW, i, j, addr) % 2^DW) % 2^DW
+
+main.spec.prog :46-50 (two conjuncts for two):
+  ∧ (∀ i < P . ∀ j < W1 . ∀ a < 2^w1 . dwAt(w1, i, j, a) < pAt(i) - 1)
+  ∧ (∀ i < P . ∀ j < W1 . ∀ a < 2^w1 . powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i))
+main.spec.prog :53 (appended last, so earlier conjunct indices are kept):
+  ∧ 1 ≤ Mtrunc(modN, shT) ∧ trunc = Mtrunc(modN, shT)
+  ∧ modN^W1 ≤ resProd(P) ∧ 2^f * bmodAbs(resProd(P), modN) < modN
+  ∧ powMod(baseG, ehLogD, modN) * baseH % modN = 1
+```
+
+Notes on these changes:
+
+- The dlog law implies the windowed prime condition.
+- The last conjunct is F4 option (c), h = g^{−d}.
+- Gadget specs keep `trunc ≥ Mtrunc`. Only `main` pins the paper's `trunc = N≫t`.
+- The `dlogAfter` bounds keep their text and get easier: 214(p−1) < (p−1)·2^11.
+
+**Coordination with the lookup-gadget session.** No changed file is, defines or edits `lookupPP`, `powerProduct`, `powerProductRelease`, a `phaseup*` gadget (none exists by that name today), `ventCorrectAt`, `gLoop1`, `gLoop4` or `gLoop4Step`. The links are indirect:
+
+- The unchanged bodies of `gOnePrime` and `tailAfterPrimes` call `gLoop1` and `gLoop4`. Those call `powerProduct`, `powerProductRelease` and `lookupPP` (`gLoop1.prog`, `gLoop4Step.prog:5,16,20-33`).
+- The repair changes the data they read: the `Tanf`/`Tbar` contents of loop1 (window dlogs) and of loop4 (new shT).
+
+Coordination points:
+
+- (i) The new lookup and phaseup gadgets must stay generic in `Tanf`/`Tbar`, as today's specs are.
+- (ii) The `gLoop1`/`gLoop4` spec text must stay stable, or both sessions must rebase on one text.
+- (iii) Both changes regenerate the same `.qppm`/`.qec`/`.sysprog`; formalrv-e1 sequences them.
+
+## 4. Lean side
+
+**(a) Modules affected.** 139 modules read this program. After the text change, run `scripts/checks/invalidate_stale_program_reads.py --delete` (S8).
+
+| Group | Modules (in `Audit/Gidney2025/` unless rooted) | Area | Work |
+|---|---|---|---|
+| G0 | `Resource/Logical/Gadgets/{Bindings,Approx,OnePrime,Tail,Program}`, `Semantic/Bindings/HoareAdmissionDefinitions`, rfl shape lemmas | — | re-elaborate; fix conjunct indices |
+| G1 window tables | `Loops/Loop1/{Composition/HoareLoop1Lookup,Composition/HoareLoop1LookupAgreement,State/HoareLoop1Value}`, `Primes/HoareDlog{Tables,Values,Telescoping,After,Bounds,Admission}`, `Primes/HoarePrimeResidueValue`, `Composition/HoareTailRow`, `Resource/Logical/Witnesses/{WitnessTablesAt,ResourceWitnessAdmissible,WitnessPoint}`, `Validation/PaperPoint{Tables,Requires,EndToEnd}`, `FormalRV/Shor/Witness/RSA2048Residue/{Primes,Chunk*,Logs,Multipliers}` | ≈6.4k lines | telescoping per window, not per bit; new primes; window logs |
+| G2 accumulator | the 21 modules using the no-wrap reserve (`Primes/HoarePrime{AccumulatorBounds,StepAdmission,RecordWidth,CoherentInput,PrefixHandoff}`, `HoareContributionBounds`, `Contracts/HoareMaskAdmission`, `Primes/Coherent/{OnePrime*,Primes*}`, listed by grep), `Composition/Approx*`, `TopStart` (`eA := (x.2 + pre) % trunc`) | ≈7.8k lines | mostly deleting reserve arithmetic. Loop4 modules are unchanged. |
+| G3 | `Composition/{TopRow,TopRow3,TopRow4,TopNonvacuous}`, `Compilation/{TopSemantic,ArtifactMeetsSpec,ArtifactMeetsSpecCT,EndToEnd,PrintedSpec}`, `Validation/PaperPointEndToEnd`; retire the duplicate `FullSemanticCorrectness.Assumption2_MaskedPeriodFinding` | ≈2k lines | hypothesis swap |
+
+**(b) The new assumption.** It is stated on the instance's ideal masked state, in program units (T = N≫t, W = 2^maskBits):
+
+```lean
+def fExact (u) (y : ℕ) : ℕ := u "baseG" ^ (y % 2 ^ u "mx") * u "baseH" ^ (y / 2 ^ u "mx") % u "modN"
+def tModN (u) : ℕ := u "modN" / 2 ^ u "shT"
+def eI (u) (x : ℕ × ℕ) : ℕ := (x.2 + fExact u x.1 / 2 ^ u "shT") % tModN u          -- ψ₁, ml.486-494
+/-- good-pair mass of Σ_{y,s<W} |y⟩|eI(y,s)⟩/√(2^m W), output measured, exponents read by the
+    EXACT two-register QFT (explicit Fourier sum, as in `ModularFourier`) -/
+noncomputable def maskedIdealMass (u) : ℝ := ∑ e < tModN u, ∑ j k, [EHGoodPair … j k ∧ j ≠ 0] *
+  ‖∑ y < 2^m, ∑ s < W, [eI u (y,s) = e] * ω(y,j,k)‖² / (2^(2m) * W)
+/-- ★ Assumption 2 (ml.785-792): a mask covering S = W/(N≫t) of the output space costs ≤ a factor 1−S. -/
+def Assumption2 (u) : Prop := (1 - (2:ℝ) ^ u "maskBits" / tModN u) * idealMass u ≤ maskedIdealMass u
+```
+
+`idealMass` (`TopRow3.lean:44`, Σ ehProb) is kept. No program object appears in the assumption.
+
+**(c) Theorems.** δ := A·(1 + (T+1)/2^f) + 1, with A = |P|·W4.
+
+| Theorem | Statement | Home | Lines |
+|---|---|---|---|
+| T1 | resAt(i,y) = X(y) mod p_i, X = ∏_j winProd(j,y_j) < N^{W1} ≤ L | `Primes/` | ~300 |
+| T2 | Σ r_i u_i ≡ X (mod L) | general, beside `Shor/Program/Gidney2025Residue.lean` (has contribOf/powMod) | ~150 |
+| T3 | eq deviated-sum-2 with an explicit constant: cdist_T(Σ C mod T, ⌊(X mod N)/2^t⌋ mod T) ≤ δ | same | ~400 |
+| T4 | ∀ y, cdist_T(eA, eI) ≤ δ under the audit's requires | `Composition/` | ~150 |
+| T5 | ‖Ψ_eA − Ψ_eI‖² ≤ 2δ/W | reuses `PermutationOverlap.sum_normSq_sub_eq_card_symmDiff`; new cyclic-interval Δ lemma | ~150 |
+| T6 | √progMass ≥ √mass_K(eI) − ‖Ψ_eA − Ψ_eI‖, K = the program's readout | generalise `TopChain`/`TopDist` to (amplitude, word) families; completeness from `c_eval_trace_preserving`; a √ sibling of `born_event_isometry_sub_sq_le` | ~500 |
+| T7 | \|√mass_K(eI) − √maskedIdealMass\| ≤ η = 2π·mx·2^-gradBits ≈ 1.7e-6 (option B: put K in the assumption and skip T7) | `Readout/` | ~800 |
+| T8 | unmasked exact ideal (W = 1, t = 0) good mass = idealMass, given `Coprime g N`, h·g^d ≡ 1, `hguard` | via `ModularFourier.modular_fourier_sum_eq_ehProb`. Faithfulness lemma; not on the bound's path. | ~250 |
+| T9 | `top_outcomes_of_assumption2` replaces `top_outcomes_of_gap` | `TopRow4` | ~150 |
+
+The bound that can be proved is progMass ≥ (√((1−S)·idealMass) − √(2δ/W) − η)². The paper's ε/S becomes √(2ε/S). Its own "≤ ε/S" infidelity is also about 2× low, since 1−(1−x)² ≈ 2x.
+
+At the point (T ≈ 4.754e9, A = 108,490, δ ≈ 168,532, idealMass ≥ 1/6 from `NonzeroSuccess.eh_nonzero_good_event_ge_sixth`):
+
+| maskBits | 26 | 27 | 28 | 29 |
+|---|---|---|---|---|
+| Bound | 0.112 | 0.124 | **0.130** | 0.129 |
+
+With Δ_N(L) < 2^-36 the bound is 0.135 at maskBits = 28. The additive form (|ΔP| ≤ ‖·‖) never reaches 1/8, so the √ form is needed. A loose δ = 2A+1 gives 0.124, so T3 must keep the cancellation between floor errors (≤ 0) and N-wrap errors (≥ 0).
+
+**(d) Reuse.**
+
+- `QParamSpec/Basis/PureEventDistance` (`born_event_sub_le_sqrt`, `born_event_isometry_sub_sq_le`, `sum_normSq_isometry`); the new √ lemma goes here.
+- `QParamSpec/Basis/PermutationOverlap`.
+- `Shor/EkeraHastad/{ModularFourier,ModularLabels,NonzeroSuccess,EkeraEndToEnd}`.
+- `Shor/ProgramAdapters/BaseComCPTP.c_eval_trace_preserving`.
+- `Descent/Passes/{ObsError,TraceNorm}` (`Obs`, `chan_c_eval`, `dualC`, `trace_obs_le`), if T6 is done at density level.
+- `RSA2048Residue/Logs.exists_log`.
+- The GE2021 `Runway/RwIdeal` pattern.
+- History only, to mine and not to restore: `Shor/CFS/EHWeldedA2Transfer.lean` and `EHWeldedAssumption2.lean` (deleted in `d76de297`).
+
+## 5. Resource impact
+
+- **Modular reduction: 0 extra operations per window.** `gLoop4Step` already does the paper's 1.5 additions, 2.5 lookups and 1 phaseup per loop4 iteration (ml.1061), and the VM envelope already includes the `when` branch. Only Clifford data change: trunc's popcount in `cliffBack`, and the enveloped table contents.
+- **Item 2: 0 extra quantum operations.** Table contents change; the table size (2^w1 × 32 bits) does not.
+- **Instance.** L ≥ N^214 needs |P| = 21,698, that is +58 primes and +0.27% of all per-prime work.
+  - Toffoli: header formulas give 37,289 per prime, so +2.16M on 8.07e8 per shot.
+  - Runtime ≈ 18.86 d → 18.91 d (I; formalrv-e1 to measure). Peak qubits are unchanged.
+  - maskBits = 28 adds 2 H gates.
+- **f = 34 alternative:** +1 accumulator bit, ≈ +3.7k physical qubits (I: three blocks per bit, ≈ 998k on the 1M machine), +15 Toffoli per prime.
+
+## 6. Staging plan
+
+1. **Instance inputs (≈ 1 d).**
+   - Choose P: 21,698 21-bit primes, windowed prime condition, L ≥ N^214, Δ_N(L) < 2^-33 by random swaps (about 2^33 modmuls).
+   - Compute DLW (3e8 logs via per-prime log tables).
+   - Set baseH = g^{−d}, shT = 2015, trunc = N≫2015, maskBits = 28.
+   - Green: `check_item2`-style transcription at the point (sampled y).
+2. **Program text (§3, 0.5 d).** Green: G0 parse modules, `check_audit_layout.py`, the S8 checker.
+3. **formalrv-e1 regenerates** `.qppm`/`.qec`/`.sysprog` and reruns the VM points (about 1 h each), sequenced with the lookup-gadget session.
+4. **Witness Lean (1–2 d).** Prime chunks, `prod_bound` at N^214, the Δ_N(L) kernel check, the windowed prime condition (chunked gcd), window logs. Green: `#verify_clean`.
+5. **G1, then G2, bottom-up (6–10 d).** Green: every touched module, and `#verify_clean` on the rows.
+6. **Derivation.** T1–T4 (5–7 d), T5–T6 (4–5 d), T7 (4–6 d, or option B), T8 (2 d), T9 and G3 (1–2 d). Green: `paper_point_satisfies_parsed_requires`, and `PaperPointEndToEnd` with `Assumption2` as its only probabilistic hypothesis.
+
+**Owner decisions.**
+
+- **(a) maskBits.** 26 → 28 (S = 5.6%, against the paper's √ε ≈ 0.6%), forced by the √ transfer. Alternatives: f = 34, proving idealMass ≥ 0.2 (bound 0.159), or lowering the spec's 1/8.
+- **(b) L bound.** L ≥ N^{W1} (+58 primes), or the paper's literal N^{m/w1} (ml.1019). The literal form does not guarantee no wraparound.
+- **(c) F4 sign.** h = g^{−d} in the witness, or flip k in `outcomes`.
+- **(d) Readout.** Option A (exact QFT in the assumption plus T7) or option B (the program's AQFT inside it).
+- **(e) The ideal in program units** (T = N≫t), not N-units. Assumption 2 is informal, so this modelling choice needs approval.
+
+The paper is ambiguous in three places:
+
+- the L bound (eq bound-L against ml.1019);
+- whether loop1's "combined product" is reduced mod N (ml.933 against 937);
+- infidelity "as a chance of failing" (ml.508).
+
+No item requires changing the paper's f, w or ℓ.
