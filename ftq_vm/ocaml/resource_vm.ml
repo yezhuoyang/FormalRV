@@ -4023,10 +4023,11 @@ let interpret source =
         table_blocked:=None;
         let sel_opt=try Some (seval line env bounds (expression line sel_text))
           with Error("NONUNIFORM_LOOP",_,_) when (match !table_blocked with Some (_,true) -> true | _ -> false) -> None in
+        let always=ref false in
         let arms=match sel_opt with
           | None ->
             (match (try Some (range_eval_z line env bounds (expression line sel_text)) with Error _ -> None) with
-             | Some (lo,hi) -> List.filter (fun (l,_) -> Z.leq lo l && Z.leq l hi) arms
+             | Some (lo,hi) -> always:=Z.equal lo hi; List.filter (fun (l,_) -> Z.leq lo l && Z.leq l hi) arms
              | None -> arms)
           | Some sel ->
         (* Only arms whose label the selector takes somewhere in the region are charged. *)
@@ -4037,11 +4038,21 @@ let interpret source =
                  with Symsum.Unsupported _ | Not_found -> None) with
           | Some true -> List.filter (fun (l,_) -> List.exists (Q.equal (Q.of_bigint l)) !taken) arms
           | _ -> arms in
+        (* An arm walked in place below must close its own storage, as alternatives and guards must
+           (CASE_RETURNS_STORAGE, GUARD_RETURNS_STORAGE): when the arm may not run, an arm that
+           releases or consumes the enclosing frame's storage, or keeps storage of its own, is not
+           bounded by the alternative that runs nothing. The arm is walked once as a closed frame for
+           this check only. *)
+        let closes_own_storage (arm:node) =
+          let s=(frame_base_in:=current_base (); walk stack env bounds arm.children) in
+          if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
+            fail line "CASE_RETURNS_STORAGE" "a case arm transfers storage; arms must close their own allocations" in
         (match sel_opt, arms with
          | None, [(_,(arm:node))] ->
            (* Bounded case with one reachable arm: the arm is walked as taken, like a guard. The
               alternative runs nothing, which adds no use, so this is the sound upper bound and keeps
               the arm's exact timing. *)
+           if not !always then closes_own_storage arm;
            walk_nodes env bounds arm.children
          | _ when (sel_opt=None || List.length nodes>1)
                   && (match List.partition (fun (_,(a:node)) -> is_skip_arm a) arms with
@@ -4054,6 +4065,7 @@ let interpret source =
               per point: an enclosing step loop then checks each trip against the arm it selects
               (`select`, below), which an arm walked in place would lose. *)
            let (_,(arm:node))=List.find (fun (_,(a:node)) -> not (is_skip_arm a)) arms in
+           closes_own_storage arm;
            walk_nodes env bounds arm.children
          | _ ->
         if arms<>[] then begin

@@ -256,3 +256,32 @@ See `out/RESULTS_G.txt`.
     - the sole-statement step-loop case, with both selector kinds: identical;
   - paper listings: GE2021 (8 cases) and CainXu2026 (19 cases) have no skip-arm case, so the rule
     cannot reach them. Gidney2025 fan8 and fan7: 1,116,399, as above.
+
+## Addendum 2026-10-10: an arm walked in place must close its own storage (defect C)
+
+- **Defect C.** Two shortcuts walk one `case` arm in place, as taken: a bounded `case` with one
+  reachable arm (`c53f7de1`, 2026-10-08) and a skip-arm `case` (`9dabe3ba`, 2026-10-09). Neither
+  applied the check that alternatives (`CASE_RETURNS_STORAGE`) and guards (`GUARD_RETURNS_STORAGE`)
+  apply. "The alternative runs nothing, so the arm bounds it" fails when the arm releases or consumes
+  the enclosing frame's storage: on the path that does not run the arm, that storage stays allocated.
+  Found by a targeted attack on the skip-arm rule (formalrv-3d); the 2026-10-09 gate's corpus has no
+  `case`, so it could not see it.
+- **Witness.** The parent requests `ancilla[0]`; `case 1 - (1 - T[0]%2): 1: release ancilla[0]`
+  (with or without `0: skip`); the parent then requests `ancilla[1]`, on a machine with room for one
+  ancilla. With `T=bound[1,0,1]` the installed VM validated it at the machine's capacity. The same
+  listing with `T=[0]` is refused `ANCILLA_LEAK` (and needs one qubit more than the machine has);
+  with `T=[1]` it validates. Before `9dabe3ba` the skip-arm form was refused `CASE_RETURNS_STORAGE`;
+  the one-arm form was admitted since `c53f7de1`.
+- **The fix.** The arm is walked once as a closed frame and refused `CASE_RETURNS_STORAGE` when it
+  retains storage or returns or consumes the frame's, as alternatives are; then it is walked in place
+  as before, so the staircase benefit of `9dabe3ba` is kept. A bounded selector whose interval is the
+  arm's single label always runs the arm, and keeps the old behaviour. Regression test:
+  `ftq_vm/test_bounded_table_inputs.py`, `test_optional_case_arm_storage_transfer_is_not_admitted`.
+- **Gate** (base: the merged tree before the fix):
+  - corpus 594 listings × 5 configurations: 2,970 identical; random differential cases: 5,436
+    identical;
+  - the skip-arm targeted listings of 2026-10-09 (7 listings, with and without bounded inputs): 14
+    verdict reports byte-identical, including the staircase peaks the skip-arm rule earns;
+  - Gidney2025 `PaperMachine_q1M` (the only paper listings with skip-arm cases): every result field
+    identical to the recorded `vm_paper_q1M_9dabe3ba.json` (994,486 qubits, same runtime and
+    services); CPU 560 s → 614 s, the extra closed walk of each in-place arm.

@@ -72,5 +72,24 @@ class BoundedTableInputs(unittest.TestCase):
         self.assertEqual(code,2,report)
         self.assertEqual(report['code'],'GUARD_RETURNS_STORAGE',report)
 
+    def test_optional_case_arm_storage_transfer_is_not_admitted(self):
+        # An arm walked in place (one reachable arm, or every other arm a bare `skip`) that releases
+        # the parent's ancilla: with T[0]=0 nothing releases it (ANCILLA_LEAK), so the bound refuses.
+        parent='  @0 ns request_ancilla count=1 ancilla[0]\n'
+        arm='    1:\n      @1500 ns release_ancilla count=1 ancilla[0]\n'
+        after='  @2000 ns request_ancilla count=1 ancilla[1]\n  @4000 ns release_ancilla count=1 ancilla[1]\n'
+        for arms in (arm, arm+'    0:\n      skip\n'):
+            source=program(parent+'  case 1 - (1 - T[0]%2):\n'+arms+after,ancilla=2,peak=2,time=10000)
+            report,code=self.run_case(source,'T=[0]')
+            self.assertEqual((code,report['code']),(2,'ANCILLA_LEAK'),report)
+            report,code=self.run_case(source,'T=[1]')
+            self.assertEqual(code,0,report)
+            report,code=self.run_case(source,'T=bound[1,0,1]')
+            self.assertEqual((code,report['code']),(2,'CASE_RETURNS_STORAGE'),report)
+        # an arm the selector's interval always takes may hand storage back: it is the only path
+        source=program(parent+'  case T[0]:\n'+arm+after,ancilla=2,peak=2,time=10000)
+        report,code=self.run_case(source,'T=bound[1,1,1]')
+        self.assertEqual(code,0,report)
+
 
 if __name__=='__main__': unittest.main()
