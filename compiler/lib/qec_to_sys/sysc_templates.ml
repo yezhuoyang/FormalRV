@@ -153,12 +153,17 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
              | Some { T.c; vs = [] } -> c
              | Some _ -> mismatch "a guard reads %s, a measured record: the simulation does not branch" k
              | None -> mismatch "a guard reads %s, which the fragment never wrote" k) (g gid))) env in
+  (* consecutive gates are applied in one pass over the rows (Sysc_stab.apply_gates); any other operation, and
+     the end, applies the gates before it *)
+  let pending = ref [] in
+  let flush () = if !pending <> [] then (T.apply_gates t (Array.of_list (List.rev !pending)); pending := []) in
   Array.iteri (fun pos (o, env) ->
     let ix q = ixk (List.assq q op_keys.(pos)) in
     let ran = runs env in
+    (match o with G1 _ | G2 _ -> () | _ -> flush ());
     (if ran then match o with
-    | G1 (g, q) -> T.gate1 t g (ix q)
-    | G2 (g, a, b) -> T.gate2 t g (ix a) (ix b)
+    | G1 (g, q) -> pending := List.rev_append (T.rgates1 g (ix q)) !pending
+    | G2 (g, a, b) -> pending := List.rev_append (T.rgates2 g (ix a) (ix b)) !pending
     | Meas (b, q, r) ->
         let p = match b with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ in
         Hashtbl.replace outs (bkey env r) (T.measure t [ (ix q, p) ])
@@ -192,6 +197,7 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
     (* recycling: the qubits this operation measured for the last time, back to |0>: an X-basis outcome turned
        into a Z one by H, then X^m (m its outcome) flips the sign of every row with Z there.  A measurement its
        guard skipped measured nothing: that qubit is not recycled. *)
+    if ran && retires.(pos) <> [] then flush ();
     if ran then List.iter (fun (k, b) ->
         let i = Hashtbl.find index k in
         let m = match o with Meas (_, _, r) -> (match Hashtbl.find_opt outs (bkey env r) with
@@ -200,6 +206,7 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
         Array.iter (fun (r : T.row) -> if T.get r.T.z i then r.T.s <- T.axor r.T.s m) t.T.rows;
         Hashtbl.remove index k;
         free := i :: !free) retires.(pos)) ops_a;
+  flush ();
   if c2_trace then begin
     let lens = Array.map (fun (r : T.row) -> List.length r.T.s.T.vs) t.T.rows in
     Printf.eprintf "[c2 sim] %d data, %d fresh qubits (tableau n = %d), %d ops, %d variables; sign lengths max %d, total %d\n%!"
@@ -210,22 +217,21 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
 (* Compare with "measure the signed observable `obs` on the same data". *)
 let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (negative : bool) (outcome : T.aff) =
   let nd = List.length sim.data in
-  List.iter (fun (k, _) -> if not (List.mem k sim.data) then
+  let index = Hashtbl.create (2 * nd) in
+  List.iteri (fun i k -> Hashtbl.replace index k i) sim.data;
+  List.iter (fun (k, _) -> if not (Hashtbl.mem index k) then
     mismatch "%s: the observable acts on %s, which the emitted circuit never touches" what k) obs;
   let spec = T.create (2 * nd) in
-  for i = 0 to nd - 1 do T.h spec i; T.cnot spec i (nd + i) done;
-  let pos k = let rec go i = function [] -> assert false | x :: r -> if x = k then i else go (i + 1) r in go 0 sim.data in
+  (* the Choi state, in one pass over the rows: H on data i, then CNOT to its reference *)
+  T.apply_gates spec (Array.of_list (List.concat (List.init nd (fun i -> T.rgates1 "H" i @ T.rgates2 "CNOT" i (nd + i)))));
+  let pos k = Hashtbl.find index k in
   let w = T.measure spec ~negative (List.map (fun (k, p) -> (pos k, p)) obs) in
   let wv = match w.T.vs with [ v ] -> v | _ -> mismatch "%s: the specification's outcome is not random" what in
   let subst (a : T.aff) =
     if List.mem wv a.T.vs then T.axor { a with T.vs = List.filter (( <> ) wv) a.T.vs } outcome else a in
   for r = spec.T.n to 2 * spec.T.n - 1 do
     let row = spec.T.rows.(r) in
-    let sites = List.filter_map (fun q ->
-      match T.get row.T.x q, T.get row.T.z q with
-      | false, false -> None
-      | true, false -> Some (q, Code.PX) | false, true -> Some (q, Code.PZ)
-      | true, true -> Some (q, Code.PY)) (List.init spec.T.n Fun.id) in
+    let sites = T.row_sites row spec.T.n in
     (* spec index i < nd is data i and nd + i its reference: the same indices in the impl *)
     match T.sign_of sim.t sites with
     | None -> mismatch "%s: the emitted circuit does not keep a required stabilizer (an ancilla may stay entangled with the data)" what
@@ -819,6 +825,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
           | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
           | _ -> None, 0 in
+        let t_obs = Unix.gettimeofday () in
         let obs, phase = List.fold_left (fun (acc, ph) ((row : Code.oper), sites) ->
           List.fold_left (fun (acc, ph) (k, p) ->
             match List.assoc_opt k acc with
@@ -841,9 +848,12 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
             | Some o -> o | None -> mismatch "%s: the last check pair is not written" what in
           let outcome = T.axor (last 0) (last 1) in
           let negative = phase mod 4 = 2 in
+          let t2 = Unix.gettimeofday () in
           (if obs = [] then begin
              if outcome <> T.aconst negative then mismatch "%s: the product is the identity but the outcome is not constant" what
            end else against ~what sim obs negative outcome);
+          if c2_trace then Printf.eprintf "[c2 fam] %s: observable %d sites, built in %.1f s; simulated in %.1f s; compared in %.1f s\n%!"
+              c.mc_unit (List.length obs) (t1 -. t_obs) (t2 -. t1) (Unix.gettimeofday () -. t2);
           incr checked;
           if shared then incr shared_instances
         end

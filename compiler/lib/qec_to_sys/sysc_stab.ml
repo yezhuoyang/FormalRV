@@ -99,52 +99,87 @@ let create (n : int) : t =
 
 let fresh_var t = let v = t.next_var in t.next_var <- v + 1; v
 
-(* The gates visit every row; a qubit's byte and mask are computed once per gate, not per row (the template
-   checker runs tens of thousands of gates on tableaux of thousands of rows). *)
+(* A gate acts on every row by itself (conjugation is row-local), so a run of gates is one pass over the rows,
+   each row taking every gate of the run in order (the template checker runs tens of thousands of gates on
+   tableaux of thousands of rows).  A qubit's byte and mask are computed once per gate. *)
 let byte_of b k = Char.code (Bytes.unsafe_get b k)
 let toggle b k m = Bytes.unsafe_set b k (Char.unsafe_chr (byte_of b k lxor m))
 
-let h t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
-  Array.iter (fun r ->
-    let xa = byte_of r.x k land m <> 0 and za = byte_of r.z k land m <> 0 in
-    if xa && za then r.s <- aflip r.s;
-    if xa <> za then (toggle r.x k m; toggle r.z k m)) t.rows
+(* a gate on rows: H, S, X, Z on (byte, mask); CNOT on (control byte, mask, target byte, mask) *)
+type rgate = RH of int * int | RS of int * int | RX of int * int | RZ of int * int | RCX of int * int * int * int
 
-let s t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
-  Array.iter (fun r ->
-    let xa = byte_of r.x k land m <> 0 in
-    if xa then begin
-      if byte_of r.z k land m <> 0 then r.s <- aflip r.s;
-      toggle r.z k m
-    end) t.rows
+let at a = (a lsr 3, 1 lsl (a land 7))
 
-let cnot t a b =
-  let ka = a lsr 3 and ma = 1 lsl (a land 7) and kb = b lsr 3 and mb = 1 lsl (b land 7) in
-  Array.iter (fun r ->
-    let xa = byte_of r.x ka land ma <> 0 and zb = byte_of r.z kb land mb <> 0 in
-    if xa || zb then begin
-      let xb = byte_of r.x kb land mb <> 0 and za = byte_of r.z ka land ma <> 0 in
-      if xa && zb && (xb = za) then r.s <- aflip r.s;
-      if xa then toggle r.x kb mb;
-      if zb then toggle r.z ka ma
-    end) t.rows
+let apply_row (g : rgate) (r : row) = match g with
+  | RH (k, m) ->
+      let xa = byte_of r.x k land m <> 0 and za = byte_of r.z k land m <> 0 in
+      if xa && za then r.s <- aflip r.s;
+      if xa <> za then (toggle r.x k m; toggle r.z k m)
+  | RS (k, m) ->
+      if byte_of r.x k land m <> 0 then begin
+        if byte_of r.z k land m <> 0 then r.s <- aflip r.s;
+        toggle r.z k m
+      end
+  | RX (k, m) -> if byte_of r.z k land m <> 0 then r.s <- aflip r.s
+  | RZ (k, m) -> if byte_of r.x k land m <> 0 then r.s <- aflip r.s
+  | RCX (ka, ma, kb, mb) ->
+      let xa = byte_of r.x ka land ma <> 0 and zb = byte_of r.z kb land mb <> 0 in
+      if xa || zb then begin
+        let xb = byte_of r.x kb land mb <> 0 and za = byte_of r.z ka land ma <> 0 in
+        if xa && zb && (xb = za) then r.s <- aflip r.s;
+        if xa then toggle r.x kb mb;
+        if zb then toggle r.z ka ma
+      end
 
-let pauli_x t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
-  Array.iter (fun r -> if byte_of r.z k land m <> 0 then r.s <- aflip r.s) t.rows
-let pauli_z t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
-  Array.iter (fun r -> if byte_of r.x k land m <> 0 then r.s <- aflip r.s) t.rows
+(* a run of gates, in order, in one pass over the rows *)
+let apply_gates t (gs : rgate array) =
+  match Array.length gs with
+  | 0 -> ()
+  | 1 -> let g = gs.(0) in Array.iter (fun r -> apply_row g r) t.rows
+  | _ -> Array.iter (fun r -> Array.iter (fun g -> apply_row g r) gs) t.rows
+
+(* the named gates as row gates *)
+let rgates1 (name : string) (a : int) : rgate list =
+  let k, m = at a in
+  match name with
+  | "H" -> [ RH (k, m) ] | "S" -> [ RS (k, m) ] | "Sdg" -> [ RS (k, m); RS (k, m); RS (k, m) ]
+  | "X" -> [ RX (k, m) ] | "Z" -> [ RZ (k, m) ] | "Y" -> [ RX (k, m); RZ (k, m) ]
+  | g -> invalid_arg ("stabilizer simulator: unknown gate " ^ g)
+let rgates2 (name : string) (a : int) (b : int) : rgate list =
+  let ka, ma = at a and kb, mb = at b in
+  let cx = RCX (ka, ma, kb, mb) and hb = RH (kb, mb) and sb = RS (kb, mb) in
+  match name with
+  | "CNOT" -> [ cx ] | "CZ" -> [ hb; cx; hb ] | "CY" -> [ sb; sb; sb; cx; sb ]
+  | g -> invalid_arg ("stabilizer simulator: unknown gate " ^ g)
+
+let h t a = apply_gates t (Array.of_list (rgates1 "H" a))
+let s t a = apply_gates t (Array.of_list (rgates1 "S" a))
+let cnot t a b = apply_gates t (Array.of_list (rgates2 "CNOT" a b))
+let pauli_x t a = apply_gates t (Array.of_list (rgates1 "X" a))
+let pauli_z t a = apply_gates t (Array.of_list (rgates1 "Z" a))
 let sdg t a = s t a; s t a; s t a
 let cz t a b = h t b; cnot t a b; h t b
 let cy t a b = sdg t b; cnot t a b; s t b
 
-let gate1 t name a = match name with
-  | "H" -> h t a | "S" -> s t a | "Sdg" -> sdg t a | "X" -> pauli_x t a | "Z" -> pauli_z t a
-  | "Y" -> pauli_x t a; pauli_z t a
-  | g -> invalid_arg ("stabilizer simulator: unknown gate " ^ g)
+let gate1 t name a = apply_gates t (Array.of_list (rgates1 name a))
+let gate2 t name a b = apply_gates t (Array.of_list (rgates2 name a b))
 
-let gate2 t name a b = match name with
-  | "CNOT" -> cnot t a b | "CZ" -> cz t a b | "CY" -> cy t a b
-  | g -> invalid_arg ("stabilizer simulator: unknown gate " ^ g)
+(* A row's sites, the letter of each (Y where both bits are set), in qubit order, a byte at a time: a
+   comparison reads every stabilizer of a tableau of thousands of qubits. *)
+let row_sites (r : row) (n : int) : (int * Code.pauli) list =
+  let acc = ref [] in
+  for k = (n - 1) / 8 downto 0 do
+    let x = Char.code (Bytes.unsafe_get r.x k) and z = Char.code (Bytes.unsafe_get r.z k) in
+    if x lor z <> 0 then
+      for b = 7 downto 0 do
+        let q = 8 * k + b in
+        if q < n then begin
+          let xb = x land (1 lsl b) <> 0 and zb = z land (1 lsl b) <> 0 in
+          if xb || zb then acc := (q, (if xb && zb then Code.PY else if xb then Code.PX else Code.PZ)) :: !acc
+        end
+      done
+  done;
+  !acc
 
 (* A Pauli operator as a row (sign +). *)
 let pauli_row n (sites : (int * Code.pauli) list) : row =

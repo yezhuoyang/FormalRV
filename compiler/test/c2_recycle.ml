@@ -101,7 +101,13 @@ let () =
       Array.iter (fun r ->
           check (Printf.sprintf "fragment %d: sparse anticommutation" f)
             (Sysc_stab.anti_sites r sites = Sysc_stab.anticommutes n r p)) t.Sysc_stab.rows
-    done
+    done;
+    (* a row's sites, read a byte at a time, are its letters read a bit at a time *)
+    Array.iter (fun r ->
+        let naive = List.filter_map (fun q -> match Sysc_stab.get r.Sysc_stab.x q, Sysc_stab.get r.Sysc_stab.z q with
+            | false, false -> None | true, false -> Some (q, Code.PX) | false, true -> Some (q, Code.PZ)
+            | true, true -> Some (q, Code.PY)) (List.init n Fun.id) in
+        check (Printf.sprintf "fragment %d: a row's sites" f) (Sysc_stab.row_sites r n = naive)) t.Sysc_stab.rows
   done;
   check "recycling shrinks the tableau of some fragments" (!smaller > 0);
   guarded_skip ();
