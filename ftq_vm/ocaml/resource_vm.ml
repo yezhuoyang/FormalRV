@@ -1643,17 +1643,18 @@ module Starts = struct
     | Node{l=Empty;k;v;_} -> Some (k,v)
     | Node{l;_} -> min_binding_opt l
 end
-type 'a ientry = {isite:site; ipay:'a; iseq:int; iwin:(Z.t*Z.t) option; iown:int}
+module ISet = Set.Make(Int)
+(* [igrp]: the group of the index the entry was added to (the group of its register and shape). *)
+type 'a ientry = {isite:site; ipay:'a; iseq:int; iwin:(Z.t*Z.t) option; iown:int; igrp:'a igroup}
 (* Cost C1: the entries of one owner in a timed index, by measure, with the least issue and
    the greatest measure of every entry the owner was ever given. *)
-type 'a iowner = {mutable oent:'a ientry list Starts.t; mutable oissue:Z.t; mutable omeas:Z.t}
-module ISet = Set.Make(Int)
+and 'a iowner = {mutable oent:'a ientry list Starts.t; mutable oissue:Z.t; mutable omeas:Z.t}
 (* Entries of a group are kept per size class k (2^(k-1) <= count < 2^k),
    each class ordered by start. An entry of class k that meets [tlo, thi)
    starts in (tlo - 2^k, thi), so every query visits only near neighbours in
    each class instead of everything within the group's largest length. The
    set of reported entries is unchanged. *)
-type 'a igroup = {mutable cls:(int * 'a ientry list Starts.t) list;
+and 'a igroup = {mutable cls:(int * 'a ientry list Starts.t) list;
   mutable hlo:Z.t; mutable hhi:Z.t; gterms:(string*Z.t) list; greg:string;
   (* An upper bound of the measure (a time) of every entry ever added, when each had one. *)
   mutable gtop:Z.t option; mutable gmeasured:bool;
@@ -1678,9 +1679,16 @@ let index_group ix s =
       owners=Hashtbl.create 1;obycls=[];expired=[]} in
     Hashtbl.add ix.groups key g;
     Hashtbl.replace ix.byreg s.reg (g::Option.value ~default:[] (Hashtbl.find_opt ix.byreg s.reg)); g
+(* The class changed moves to the front of [cls] (a class left empty is dropped); when it is
+   already in front and its tree keeps its root, the list stays as it is. *)
 let class_update g k f =
-  let m=f (Option.value ~default:Starts.empty (List.assoc_opt k g.cls)) in
-  g.cls<-(if Starts.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
+  match g.cls with
+  | (k0,m0)::rest when k0=k ->
+    let m=f m0 in
+    if Starts.is_empty m then g.cls<-rest else if m!=m0 then g.cls<-(k,m)::rest
+  | _ ->
+    let m=f (Option.value ~default:Starts.empty (List.assoc_opt k g.cls)) in
+    g.cls<-(if Starts.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
 let span_class issue m = let d=Z.sub m issue in if Z.sign d<=0 then 0 else Z.numbits d
 let owner_place g id o add =
   let k=span_class o.oissue o.omeas in
@@ -1692,7 +1700,8 @@ let rec index_add_seq ?measure ?issue ?owner ix s p seq = ignore (index_add_entr
 and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
   if Z.sign s.count<=0 then None else (
     let iwin=match issue,measure with Some i,Some m when ix.timed -> Some (i,m) | _ -> None in
-    let g=index_group ix s and e={isite=s;ipay=p;iseq=seq;iwin;iown=owner} in
+    let g=index_group ix s in
+    let e={isite=s;ipay=p;iseq=seq;iwin;iown=owner;igrp=g} in
     (match measure with
      | Some m when g.gmeasured -> g.gtop<-Some (match g.gtop with Some x -> Z.max x m | None -> m)
      | _ -> g.gmeasured<-false; g.gtop<-None);
@@ -1714,10 +1723,10 @@ and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
     Some e)
 let index_add ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_seq ?measure ?issue ?owner ix s p ix.seq
 let index_add_get ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_entry ?measure ?issue ?owner ix s p ix.seq
+(* [index_remove ix e] and [index_expire ix e] take an entry [e] of [ix]: [e.igrp] is the group of
+   [ix] that holds it. *)
 let index_remove ix e =
-  match Hashtbl.find_opt ix.groups (e.isite.reg,e.isite.base.terms) with
-  | None->()
-  | Some g->
+    let g=e.igrp in
     (match e.iwin,Hashtbl.find_opt g.owners e.iown with
      | Some (_,m),Some o -> o.oent<-Starts.update m (function
          | None->None
@@ -1732,9 +1741,7 @@ let index_remove ix e =
    effect, every entry whose measure is at most [t], and only for entries whose measure is at most
    the time of every later query. *)
 let index_expire ix e =
-  match Hashtbl.find_opt ix.groups (e.isite.reg,e.isite.base.terms) with
-  | None->()
-  | Some g->
+    let g=e.igrp in
     class_update g (Z.numbits e.isite.count) (Starts.update e.isite.base.c (function
       | None->None
       | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)));
@@ -1935,14 +1942,14 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      if rindex_overlaps line bounds retired t && rindex_overlaps ~disjoint:disjoint_sites_refined line bounds retired t then
        fail line "USE_AFTER_RELEASE" "operand intersects a retired private allocation";
      inputs:=t::!inputs;add_live t Z.zero true)missing;
-   List.iter(fun e->if Z.gt e.ipay time then (
+   List.iter(fun (site,u)->if Z.gt u time then (
      if Sys.getenv_opt "V44_TRACE"=Some "1" then Printf.eprintf "BUSY %s[%s+%s] until %s; wanted %s[%s+%s] at %s
-%!" e.isite.reg (String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) e.isite.base.terms)) (Z.to_string e.isite.base.c)
-       (Z.to_string e.ipay) target.reg (String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) target.base.terms)) (Z.to_string target.base.c) (Z.to_string time);
-     fail line "QUBIT_BUSY" (Printf.sprintf "operand is reserved until %s ns" (Z.to_string e.ipay))))
+%!" site.reg (String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) site.base.terms)) (Z.to_string site.base.c)
+       (Z.to_string u) target.reg (String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) target.base.terms)) (Z.to_string target.base.c) (Z.to_string time);
+     fail line "QUBIT_BUSY" (Printf.sprintf "operand is reserved until %s ns" (Z.to_string u))))
      (List.filter_map(fun e->let u,o=e.ipay in
         if (o<>0 && o=owner) || not (Z.gt u time) || disjoint_sites_refined line bounds e.isite target
-           || defer_overlap e.isite target then None else Some {e with ipay=u})
+           || defer_overlap e.isite target then None else Some (e.isite,u))
        (index_overlapping ~above:time ~window:(time,None,if owner<>0 then Some owner else None) line bounds busy target));
    (* The live entries not ready at [time], from [compatible]: since it was read, this cover has
       only added (and coalesced) borrowed entries ready at 0, which this test never reports, and a
