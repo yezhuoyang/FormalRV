@@ -38,7 +38,13 @@ let ck_n = ref 0 and ck_t = ref 0.0 and ck_len = ref 0 and ck_max = ref 0 and ck
 let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
 let ck (e : idx) : string =
   let t0 = if ck_stats then Unix.gettimeofday () else 0.0 in
-  let f = fold e in
+  (* a variable, a literal, or a variable plus a nonzero literal is its own fold, so it is looked
+     up as it is: folding a freshly built `base + k` (~400 ns) was most of a key's cost, and K6 keys
+     every operand of every operation (35 million keys in the CainXu2026 fan ladders) *)
+  let f = match e with
+    | Var _ | Lit _ -> e
+    | Add (Var _, Lit k) when k <> 0 -> e
+    | _ -> fold e in
   let r = match Hashtbl.find_opt ck_memo f with
     | Some k -> k
     | None ->
