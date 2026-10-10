@@ -1566,54 +1566,59 @@ let contains_site_refined line bounds outer inner = site_contains true line boun
    whole-list scan; only the search is indexed. Sequence numbers reproduce the
    former recency order wherever a fold over candidates is order sensitive. *)
 module ZMap = Map.Make(struct type t=Z.t let compare=Z.compare end)
-(* The entries of one size class by start: a balanced tree with the operations of Stdlib's [Map]
-   that the index uses ([update] and [fold] are Map's, with its balance rule), and [iter_range],
-   which visits a range of keys in increasing order without allocating: the search of
-   [same_group_overlapping] visits the same keys in the same order as a [Map.to_seq_from] scan,
-   which allocates a cell per key. *)
+(* The entries of one size class by start: an AVL tree (Stdlib Map's balance rule) changed in
+   place, with the operations the index uses: [update] (Map.update's meaning; it returns the
+   tree's root, and the tree given to it is not to be used again), [fold] (increasing keys, as
+   Map.fold), and [iter_range], which visits a range of keys in increasing order without
+   allocating: the search of [same_group_overlapping] visits the same keys in the same order as a
+   Map.to_seq_from scan, which allocates a cell per key. An index changes these trees only through
+   [class_update], which keeps the returned root; nothing else holds one. *)
 module Starts = struct
-  type 'a t = Empty | Node of {l:'a t; k:Z.t; v:'a; r:'a t; h:int}
+  type 'a t = Empty | Node of {mutable l:'a t; k:Z.t; mutable v:'a; mutable r:'a t; mutable h:int}
   let empty = Empty
   let is_empty = function Empty -> true | Node _ -> false
   let height = function Empty -> 0 | Node {h;_} -> h
-  let create l k v r = let hl=height l and hr=height r in Node{l;k;v;r;h=(if hl>=hr then hl+1 else hr+1)}
-  let bal l k v r =
-    let hl=height l and hr=height r in
-    if hl>hr+2 then (match l with
-      | Node{l=ll;k=lk;v=lv;r=lr;_} ->
-        if height ll>=height lr then create ll lk lv (create lr k v r)
-        else (match lr with
-          | Node{l=lrl;k=lrk;v=lrv;r=lrr;_} -> create (create ll lk lv lrl) lrk lrv (create lrr k v r)
-          | Empty -> invalid_arg "Starts.bal")
-      | Empty -> invalid_arg "Starts.bal")
-    else if hr>hl+2 then (match r with
-      | Node{l=rl;k=rk;v=rv;r=rr;_} ->
-        if height rr>=height rl then create (create l k v rl) rk rv rr
-        else (match rl with
-          | Node{l=rll;k=rlk;v=rlv;r=rlr;_} -> create (create l k v rll) rlk rlv (create rlr rk rv rr)
-          | Empty -> invalid_arg "Starts.bal")
-      | Empty -> invalid_arg "Starts.bal")
-    else Node{l;k;v;r;h=(if hl>=hr then hl+1 else hr+1)}
-  let rec min_binding = function
-    | Node{l=Empty;k;v;_} -> k,v
-    | Node{l;_} -> min_binding l
-    | Empty -> invalid_arg "Starts.min_binding"
-  let rec remove_min_binding = function
-    | Node{l=Empty;r;_} -> r
-    | Node{l;k;v;r;_} -> bal (remove_min_binding l) k v r
-    | Empty -> invalid_arg "Starts.remove_min_binding"
-  let merge t1 t2 = match t1,t2 with
+  let fix = function Node n -> let hl=height n.l and hr=height n.r in n.h <- (if hl>=hr then hl+1 else hr+1) | Empty -> ()
+  (* [t]'s children are balanced trees whose heights differ by at most 3: the balanced tree with
+     the same in-order keys, by the rotations of Map's [bal]. *)
+  let bal t = match t with
+    | Empty -> t
+    | Node n ->
+      let hl=height n.l and hr=height n.r in
+      if hl>hr+2 then (match n.l with
+        | Node ln as l ->
+          if height ln.l>=height ln.r then (n.l <- ln.r; fix t; ln.r <- t; fix l; l)
+          else (match ln.r with
+            | Node lrn as lr -> ln.r <- lrn.l; n.l <- lrn.r; fix l; fix t; lrn.l <- l; lrn.r <- t; fix lr; lr
+            | Empty -> invalid_arg "Starts.bal")
+        | Empty -> invalid_arg "Starts.bal")
+      else if hr>hl+2 then (match n.r with
+        | Node rn as r ->
+          if height rn.r>=height rn.l then (n.r <- rn.l; fix t; rn.l <- t; fix r; r)
+          else (match rn.l with
+            | Node rln as rl -> rn.l <- rln.r; n.r <- rln.l; fix r; fix t; rln.r <- r; rln.l <- t; fix rl; rl
+            | Empty -> invalid_arg "Starts.bal")
+        | Empty -> invalid_arg "Starts.bal")
+      else (n.h <- (if hl>=hr then hl+1 else hr+1); t)
+  (* The least node of a nonempty [t], taken out: the node and the rest of the tree. *)
+  let rec take_min t = match t with
+    | Node ({l=Empty;_} as n) -> t, n.r
+    | Node n -> let m,l=take_min n.l in n.l <- l; m, bal t
+    | Empty -> invalid_arg "Starts.take_min"
+  let join l r = match l,r with
     | Empty,t | t,Empty -> t
-    | _ -> let k,v=min_binding t2 in bal t1 k v (remove_min_binding t2)
-  let rec update x f = function
+    | _ -> (match take_min r with
+      | (Node mn as m), r -> mn.l <- l; mn.r <- r; bal m
+      | Empty, _ -> invalid_arg "Starts.join")
+  let rec update x f t = match t with
     | Empty -> (match f None with None -> Empty | Some v -> Node{l=Empty;k=x;v;r=Empty;h=1})
-    | Node{l;k;v;r;h} as m ->
-      let c=Z.compare x k in
-      if c=0 then (match f (Some v) with
-        | None -> merge l r
-        | Some data -> if v==data then m else Node{l;k=x;v=data;r;h})
-      else if c<0 then (let ll=update x f l in if l==ll then m else bal ll k v r)
-      else (let rr=update x f r in if r==rr then m else bal l k v rr)
+    | Node n ->
+      let c=Z.compare x n.k in
+      if c=0 then (match f (Some n.v) with
+        | None -> join n.l n.r
+        | Some data -> n.v <- data; t)
+      else if c<0 then (n.l <- update x f n.l; bal t)
+      else (n.r <- update x f n.r; bal t)
   let rec fold f m acc = match m with
     | Empty -> acc
     | Node{l;k;v;r;_} -> fold f r (f k v (fold f l acc))
