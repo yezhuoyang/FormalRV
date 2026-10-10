@@ -333,6 +333,9 @@ let space_of name = match Hashtbl.find_opt deps name with
   | None -> let t = { sigs = Hashtbl.create 8; top_w = []; top_r = [] } in Hashtbl.replace deps name t; t
 
 let bump top sg v =
+  match top with
+  | (s, x) :: _ when s = sg && x >= v -> top    (* already first, at least v: unchanged *)
+  | _ ->
   let others = List.filter (fun (s', _) -> s' <> sg) top in
   let cur = match List.assoc_opt sg top with Some x -> max x v | None -> v in
   let l = List.sort (fun (_, a) (_, b) -> compare b a) ((sg, cur) :: others) in
@@ -619,10 +622,15 @@ let reset_segment () =
    every request.  A violation is a scheduler defect: the compile is refused. *)
 let c6_checked = ref 0
 
+(* The order `compare` gives two pairs of integers, without the generic comparison (a segment's
+   sweeps and `compress` sort millions of pairs in the CainXu2026 fan ladders). *)
+let compare_ints ((a, b) : int * int) ((c, d) : int * int) : int =
+  if a <> c then Int.compare a c else Int.compare b d
+
 let c6_segment (cap : int array) ~(budget : (int * int) option)
     (ops : (int * int * int array * int) list) : unit =
   let sorted_prefix xs =
-    let a = Array.of_list (List.sort compare xs) in
+    let a = Array.of_list (List.sort compare_ints xs) in
     let n = Array.length a in
     let pre = Array.make (n + 1) 0 in
     Array.iteri (fun i (_, d) -> pre.(i + 1) <- pre.(i) + d) a;
@@ -1011,7 +1019,7 @@ let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun
   (* Overlapping runs are merged.  Adjacent runs are kept apart while the footprint stays small,
      so each keeps its own port window (a trip's carry records, written last, are then not one
      run with the records it reads first); a large footprint merges them too. *)
-  let groups = List.rev_map (fun key -> let g = Hashtbl.find groups key in (g, List.sort compare g.givs)) !keys in
+  let groups = List.rev_map (fun key -> let g = Hashtbl.find groups key in (g, List.sort compare_ints g.givs)) !keys in
   let runs adjacent ivs = List.fold_left (fun acc (a, e) -> match acc with
     | (a', e') :: tl when a < e' || (adjacent && a = e') -> (a', max e e') :: tl
     | _ -> (a, e) :: acc) [] ivs in
