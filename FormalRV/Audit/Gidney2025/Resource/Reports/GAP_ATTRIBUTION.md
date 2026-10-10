@@ -15,6 +15,11 @@ ledger:
 first trip) are installed: the current point is [`Counterfactual_q1500k_accx`](../Inputs/Counterfactual_q1500k_accx/README.md), **19.21 d**, 1,114,390 peak
 qubits. The decomposition below is of the 28.42 d listing that the removals started from.
 
+**The paper's own machine (2026-10-09).** A variant in which the phase gradient reuses the discrete-log
+register's blocks is validated on the paper machine with its 1,000,000 qubits: 994,486 peak qubits,
+18.86 d (section 3.4). It needs the opt-in staged option `program-room`. Its three changed preconditions are
+not yet repaired in Lean, so it is a measurement, not the audited program.
+
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
 validated by the installed VM `9dabe3ba` at 2,455,618,125,564,004 ns and 1,116,399 peak qubits on the paper
@@ -29,7 +34,7 @@ a counterfactual compile yet (section 6).
 |---|---|---|---:|---|
 | Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger, 2026-10-08](FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
 | Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. |
-| Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). |
+| Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). **On the paper's 1,000,000-qubit machine** a variant whose phase gradient reuses the discrete-log blocks is validated at 994,486 qubits and 18.86 d (3.4; its Lean pins are not repaired yet). |
 | Logical qubits | 1,409 at the loop-4 peak; 1,537 with idle hot patches (l.1167, l.1173) | 1,791 declared, all live for the whole run | 1.27 | **Attributed by register** (section 4): every register keeps its own range, arithmetic registers take 3 blocks per bit, and the phase gradient and power-product workspace stay allocated. |
 | Logical failure per shot | 6.7% at 10⁻¹⁵ per logical-qubit round, d = 25 (l.1155–1160) | the located-noise term is 2.16 at that rate: vacuous | — | **A consequence of the runtime** (section 2.7): the error budget needs pI ≤ 4.6·10⁻¹⁷ on our schedule. |
 
@@ -211,6 +216,81 @@ code patches" (arXiv 2312.04522, l.355–371, as cited in the design document). 
 33 × 241 = 7,953 qubits per instance, **about 55,700 for the seven**, which the current point does not
 charge. The outer cycle's time is not on the critical path, so the runtime figure does not depend on it.
 
+### 3.4 On the paper's machine: 1,000,000 qubits (measured 2026-10-09)
+
+**Result.** A variant of our program, compiled with one more opt-in compiler option, is validated by the
+installed VM `9dabe3ba` on the installed paper machine (`Inputs/Paper/paper.machine`, md5 `99fe35c6`: its
+own 1,000,000 qubits, and `factory_autoccz` the only contract of ours):
+1,629,848,364,870,939 ns = **18.86 d**, **994,486 peak qubits**. The variant is not the audited program yet
+(its Lean pins are not repaired, below).
+
+The installed program cannot be admitted there: its maintained baseline alone, 1,070,545, is above the
+limit (`../README.md`, "Why the paper machine refuses our layout"). The 96 gradient blocks of section 4 are
+the one register no phase of the modular exponentiation uses, so the variant removes them.
+
+**The variant** (`D:` scratch, `make_variant.py` md5 `f337e3f4`). The phase gradient reuses the
+discrete-log register's blocks, which the modexp's proved `ensures` leaves |0⟩ at every offset. The
+separate Hot1 region `[0, expBase)` is gone. Three preconditions change:
+- `main.spec.prog`: `gradBase = dlogBase ∧ gradBits ≤ D`, in place of `gradBase = 0` and
+  `gradBase + 3*gradBits ≤ expBase`;
+- `gGradientPrep.spec.prog`: no `gradBase = 0`;
+- `gQftMeasure.spec.prog`: the gradient lies on either side of the measured range.
+
+Every base moves 96 lower (`top` = 1,695), and the layout loses its Hot1 line. The chain compiles it
+unchanged: `.qppm` `e9b17586`, cold `.qec` `fb789116`.
+
+| | Installed point (1.5M machine) | Variant, 1.03M machine | Variant, 1M machine, `program-room` |
+|---|---:|---:|---:|
+| hot blocks | 511 | 415 | 415 |
+| maintained baseline (data + measure) | 1,070,545 | 950,641 | 950,641 |
+| the modexp's private peak (= the program's peak above the baseline) | 43,845 | 74,008 | 43,845 |
+| VM peak | 1,114,390 | 1,024,649 | **994,486** |
+| runtime | 19.21 d | 18.86 d | **18.86 d** |
+| listing md5 | `f19ee683` | `d99fca9e` | `bd61dc28` |
+
+Every staged checker passes on both variant listings: C2 0 unverified; C5 34,020 separations, 0 not
+proved; C6 1,057,088 trip pairs, 0 not proved. The recipe is the current point's, with `peel-first`. The
+loose system specification (`cb8b7d5d`) is `Tools/Staged/make_paper_machine.py`'s for the variant's `.qec`.
+
+**Two refusals on the way, both ours (A).**
+- **Without `program-room`, the compiler refuses at 1,000,000.** The refusal reads "a call of `gQftMeasure`
+  holding 70216 ancillas exceeds the live-qubit budget 49359". The program's room is
+  1,000,000 − 950,641 = 49,359. The loose system specification gives every gadget `qubits: 10¹²`, and the
+  staged compiler takes a gadget's contract as its packing budget, so each gadget was packed as if qubits
+  were free. The compiler also charges each packed item its peak over the item's whole window, so two
+  packed items whose peaks fall at different times count at once: 70,216 where the VM bounds the same
+  gadget by 43,845 (it runs alone at the top level of the installed point). `program-room` caps every
+  authored gadget's budget by the program's room (`docs/design/QEC_TO_SYS_PASSES.md` §4.6a); C6 and the
+  VM judge the result as before.
+- **Compiled for 1,030,000 without the option, the VM refuses the same listing at 1,000,000:**
+  "reservation 1024649 exceeds limit 1000000". The VM's per-gadget measurements (`--report-contracts`)
+  place the peak in loop 4: the modexp borrows every data qubit except the six stream-to blocks
+  (472,457), so its private peak is 546,465 − 472,457 = 74,008 there and 516,302 − 472,457 = 43,845 at
+  the installed point. The 30,163 between them is all in `gLoop4Step` (169,633 against 139,470). With 96
+  fewer maintained blocks, `reserve-maintenance` reserves less of the gate, decoder and bandwidth
+  services. The scheduler spent the freed capacity packing loop 4 tighter, up to the 1,030,000 it was
+  given. With the program's room as the budget, it packs loop 4 as at the installed point (139,470), and
+  the runtime is the 1.03M listing's to 0.01%.
+
+**Attribution against the paper's 897,864.** +96,622 in all, inside the paper's own one million:
+
+| Region | Paper (l.1166–1174) | Variant on 1M | Change | Class |
+|---|---:|---:|---:|---|
+| cold storage | 1,280 × 430 = 550,400 | 7 × 61,758 = 432,306 | −118,094 | A: whole instances, our patch accounting, and the outer-check workspace we do not charge (3.2, 3.3) |
+| hot storage | 131 × 1,352 = 177,112 | 415 × 1,249 = 518,335 | +341,223 | A: stride 3 and registers kept live for the whole run (section 4, less the gradient). 21 of the 284 extra blocks are the paper's own formula (section 5) |
+| compute: factories, workspace, cold accesses | 7 × 18 × 1,352 = 170,352 | 43,845 (the VM's peak above the baseline) | −126,507 | A: on demand, one factory at a time |
+| **total** | **897,864** | **994,486** | **+96,622** | |
+
+At our accounting the uncharged outer-check workspace (3.3, about 55,700) would put the variant at about
+1,050,000. With it, the variant fits only if one more source of ours goes: the stride-3 registers or the
+whole-instance cold accesses.
+
+**To install it.** The `.prog` change needs its Lean pins repaired. These are the Fourier readout proofs
+(`Semantic/Readout/Fourier/{QftFramedTrip,QftFramedRun,QftFramedLabels,HoareQftAdmission}`), the
+composition proofs (`Semantic/Composition/{TopChain3,TopQftVec,TopQftBr}`),
+`Resource/Logical/Gadgets/Qft.lean` and the paper-point bases (`Semantic/Validation/PaperPoint*`). The
+stages and bindings are then regenerated.
+
 ## 4. Logical qubits
 
 The paper's peak (l.1167, `tbl:subroutine-qubit-tallies`) is loop 4: m + 3f + 2ℓ + len m live qubits, with
@@ -278,6 +358,7 @@ A run takes about 40 min of compile and 7 min of VM.
 | no routing latency | `route_latency_ns` 100 → 1 ns (0 is refused; the paper models no routing; our surface round pays 100 ns of it) | RESOURCE_VALIDATED, 1,102,732 peak qubits | 55.85 d | +27.43 d (+96%) | **Not a usable counterfactual, and a finding about our compiler (A).** On this machine the staged compiler emits a slower round template (1,635 ns instead of 1,175; a seam step of 1,327 ns instead of 700) and pipelines less (C6 orders 177,531 trip pairs instead of 878,122). Its choices are not monotone in the machine's latencies. Read from the listing, routing is 100 of every 1,175 ns round (8.5%). |
 | 10× routing bandwidth | `qubit_routing_bandwidth` 121,680 → 1,216,800 qubits/µs (the derived limit is saturated by the fan-out merges) | refused by the compiler: `reserve-maintenance` then derives background maintenance needing 508,760 parallel gates, above the machine's 461,136 | — | — | **Not a usable counterfactual.** Like the route run, the compiler's derived contracts are not monotone in the machine. |
 | measured fix-ups at one half (analytic) | each `when` fix-up block counted at the paper's expectation instead of as taken; the blocks are serial in their steps, so the listing gives this exactly | not a VM run | 26.44 d | −1.98 d (−7.0%) | The bound against the expectation is F; this is what the paper's accounting would charge. |
+| the paper's machine | the phase gradient reuses the discrete-log blocks (a `.prog` variant), with `peel-first` and the new option `program-room`; the paper machine at its own 1,000,000 qubits | RESOURCE_VALIDATED, 994,486 peak qubits, one factory at a time; C2 0 unverified, C5 and C6 0 not proved | 18.86 d | −9.56 d (−33.6%) | **The paper's machine admits our schedule** once the gradient's 96 blocks go (3.4). Both refusals on the way were ours: loose gadget contracts, and a packed segment's profile charged at its items' peaks. |
 
 Still to measure: the cold code with its outer workspace patches (3.3, 2.8).
 

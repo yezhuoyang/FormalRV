@@ -57,7 +57,7 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 
 ## What this machine does not model
 
-- **Register reuse and geometry.** Cold storage and streaming are now expressible. The stored cold layout still keeps 511 hot blocks and exceeds the machine’s qubit capacity once maintenance is counted. The paper uses fewer hot patches. See the [capacity calculation](../../README.md#why-the-paper-machine-refuses-our-layout).
+- **Register reuse and geometry.** Cold storage and streaming are now expressible. The stored cold layout still keeps 511 hot blocks and exceeds the machine’s qubit capacity once maintenance is counted. The paper uses fewer hot patches. A variant whose phase gradient reuses the discrete-log blocks (415 hot blocks) fits this machine with the staged option `program-room`: 994,486 peak qubits ([gap study §3.4](../../Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). Without that option, the loose `gadgets.sysspec` (`qubits: 10¹²` per gadget) lets the compiler pack each gadget as if qubits were free. See the [capacity calculation](../../README.md#why-the-paper-machine-refuses-our-layout).
 - **Reaction as a single constant.** The 10 µs decoder job latency is combined with syndrome transfer and scheduling. In the provisional fan7 report, oldest-round completion is 20.6 µs for hot blocks and 319 µs for cold blocks; these depend on our derived bandwidth and batching model.
 - **Factory internals.** Cultivation and 8T→CCZ distillation are contracts (latency, footprint,
   output), not compiled programs.

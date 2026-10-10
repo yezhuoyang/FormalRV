@@ -10,7 +10,7 @@
 
 | Run | Machine change | Result | How to reproduce |
 |---|---|---|---|
-| Paper target | None: 1,000,000 qubits | Our cold layout cannot fit even its maintained baseline | [Capacity calculation below](#why-the-paper-machine-refuses-our-layout) |
+| Paper target | None: 1,000,000 qubits | The installed layout cannot fit even its maintained baseline. A variant whose phase gradient reuses the discrete-log blocks, compiled with `program-room`, is `RESOURCE_VALIDATED`: 1,629,848,364,870,939 ns = 18.86 d; 994,486 peak qubits (2026-10-09; its Lean pins are not repaired yet) | [Capacity calculation below](#why-the-paper-machine-refuses-our-layout); [the variant](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09) |
 | 2026-10-09, AutoCCZ corrections (current) | Qubits → 1,500,000; `factory_autoccz` contract (ours) | `RESOURCE_VALIDATED`: 1,659,928,715,609,605 ns; 1,114,390 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/Counterfactual_q1500k_accx/README.md) |
 | 2026-10-09, record-parity phaseups | Qubits → 1,500,000 | `RESOURCE_VALIDATED`: 2,455,618,125,564,004 ns; 1,116,399 peak qubits | [Inputs and commands](Inputs/Counterfactual_q1500k_parity/README.md) |
 | 2026-10-09, S-CCX | Qubits → 1,500,000 | the same peak and services: 3,424,616,790,293,988 ns (57.17 d before the scheduler fix) | [Inputs and commands](Inputs/Counterfactual_q1500k_sccx/README.md) |
@@ -42,6 +42,8 @@ Q_{\rm maintained}=511(625+624)+7(30976+30720+62)=1{,}070{,}545.
 ```
 
 This already exceeds one million before operation-specific workspace and factories are added. The VM’s scheduled peak is larger still. The excess is primarily **our disjoint register layout**, not evidence that the paper cannot fit: its board uses far fewer hot patches. Cold storage itself is supported; the older “all registers are hot” limitation is historical.
+
+The 96 gradient blocks serve only the final frequency measurement, after the modular exponentiation has returned the discrete-log register to |0⟩. A variant that puts the gradient on those blocks has 415 hot blocks and a baseline of 950,641. With the staged option `program-room` it is validated on this machine at 994,486 peak qubits and 18.86 days ([gap study §3.4](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). It becomes the audited program only when its three changed preconditions are repaired in Lean.
 
 This example also explains why counting only data qubits is unsound for capacity: the data register is **536,207**, but maintaining its codes requires **534,338 additional measurement qubits**. The compiler’s earlier data-only check was repaired to include them.
 

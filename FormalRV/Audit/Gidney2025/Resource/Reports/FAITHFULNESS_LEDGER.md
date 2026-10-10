@@ -503,3 +503,23 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Verification status.** The `.prog` → `.qppm` stage stays proved. The `.qppm` → `.qec` chain prints that
   `when !` and `|AutoCCZ>` have no Lean L4/L5 rule yet, so the root `.qec` is not verified end to end until
   that proof lands (as for GE2021); the cold point already was not (its multi-family layout).
+
+**The paper's machine admits a variant of ours (2026-10-09, formalrv-e1; [GAP_ATTRIBUTION §3.4](GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)).**
+- **Result.** The variant puts the phase gradient on the discrete-log register's blocks, which the modexp's
+  proved `ensures` leaves |0⟩. On the installed paper machine (`Inputs/Paper/paper.machine`, 1,000,000
+  qubits), the installed VM `9dabe3ba` returns RESOURCE_VALIDATED: 1,629,848,364,870,939 ns = 18.86 d,
+  **994,486 peak qubits**. Every staged checker passes.
+- **Against the paper's 897,864: +96,622 (A).** Hot storage is +341,223 (415 blocks; stride 3 and
+  registers kept live), cold storage −118,094, and the compute peak −126,507. Charging the yoked outer-check
+  workspace that we omit (about 55,700) would put the variant above one million again.
+- **Two refusals on the way, both ours (A).**
+  - The loose `gadgets.sysspec` (`qubits: 10¹²`) let the staged compiler pack each gadget as if qubits were
+    free, and its packed-segment profile charges every item at its peak over its whole window. Together they
+    refused `gQftMeasure` at 70,216 against a room of 49,359; the VM bounds that gadget by 43,845.
+  - Compiled for 1,030,000, loop 4 packed into the services the smaller baseline frees: 74,008 above the
+    baseline, refused at 1,000,000.
+  - The new opt-in staged option `program-room` caps every authored gadget's packing budget by the
+    program's room. It is off by default, so no other listing changes.
+- **Status.** The variant is a measurement, not the audited program. Its three changed preconditions
+  (`main`, `gGradientPrep`, `gQftMeasure`) are not repaired in Lean. The listing and inputs are on `D:`
+  scratch, with md5s in the report.

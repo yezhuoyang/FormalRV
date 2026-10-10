@@ -306,7 +306,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -855,6 +855,18 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
                maintained blocks (%d) are %d qubits, above the machine's %d, before any ancilla is requested"
          dw bm (dw + bm) machine.Sysc_machine.qubits
    | _ -> ());
+  (* `program-room`: an authored gadget is scheduled within the room the program leaves, the
+     machine's qubits less the data register and its blocks' measure qubits.  No call of the gadget
+     can hold more private ancillas than that, so a schedule above it would only be refused at its
+     call (the loose contracts of a paper machine bound nothing). *)
+  let program_room =
+    if not (List.mem "program-room" opts) then None else
+    match eval data_width, eval background_measure with
+    | Some dw, Some bm ->
+        let cap = match contract_qubits "program" with
+          | Some q -> min q machine.Sysc_machine.qubits | None -> machine.Sysc_machine.qubits in
+        Some (max 0 (cap - dw - bm))
+    | _ -> None in
   let budget (u : unit_) = cap_private u.uname @@
     if Sysc_expand.is_round_helper u.uname then
       (if derive then derived_room else Option.map (fun q -> q - helper_n u.uname) (contract_qubits u.uname))
@@ -871,7 +883,10 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     else
       (* An authored gadget: its private ancillas may not exceed its contract's qubits (the
          VM checks borrowed plus private against the same number). *)
-      contract_qubits u.uname in
+      match contract_qubits u.uname, program_room with
+      | Some q, Some r -> Some (min q r)
+      | q, None -> q
+      | None, r -> r in
   Sysc_schedule.c6_checked := 0;
   set_schedule_flags ();
 
