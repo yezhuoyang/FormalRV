@@ -68,9 +68,9 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_gidneyForwardProp(nSeg) = Σ i < nSeg . (if i ≠ 0 then NT_gidneyInterior(i) else NT_gidneyFirst())
         NL_gidneyFirst() = 68
         NT_gidneyFirst() = 7
-        NL_gidneyInterior(i) = 54
+        NL_gidneyInterior(i) = 39
         NT_gidneyInterior(i) = 1
-        NL_gidneyLast(i) = 33 + (if i ≠ 0 then 9 else 0)
+        NL_gidneyLast(i) = 18 + (if i ≠ 0 then 9 else 0)
         NT_gidneyLast(i) = 1 + (if i ≠ 0 then 0 else 0)
         NL_finalCxCascade(n) = Σ i < n . 9
         NT_finalCxCascade(n) = 0
@@ -106,7 +106,7 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_gQftStage(base, k, mb) = 0
         NL_gQftMeasure(base, w, gradBase, g, cb) = NL_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else ((Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + (Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gQftStage(base, max(0, w - (u + 1)), cb + u))))
         NT_gQftMeasure(base, w, gradBase, g, cb) = NT_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else (NT_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + NT_gQftStage(base, max(0, w - (u + 1)), cb + u))))
-        NL_powerProduct(k, addrBase, ppBase) = 9 + (Σ i < k . (if i < 1 then 0 else (9 + (Σ S < (2^i) . (if S < 1 then 0 else 33)))))
+        NL_powerProduct(k, addrBase, ppBase) = 9 + (Σ i < k . (if i < 1 then 0 else (9 + (Σ S < (2^i) . (if S < 1 then 0 else 18)))))
         NT_powerProduct(k, addrBase, ppBase) = Σ i < k . (if i < 1 then 0 else (Σ S < (2^i) . (if S < 1 then 0 else 1)))
         NL_powerProductRelease(k, addrBase, ppBase, cb) = (Σ i < k . (Σ S < (2^max(0, k - (i + 1))) . (if S < 1 then 0 else 19))) + (Σ i < k . 9)
         NT_powerProductRelease(k, addrBase, ppBase, cb) = 0

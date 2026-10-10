@@ -4,14 +4,15 @@
 
 **Every gap against the paper, attributed:** [Reports/GAP_ATTRIBUTION.md](Reports/GAP_ATTRIBUTION.md) (runtime by loop, operation and AND; qubits by region; logical qubits by register).
 
-**Latest whole-program result: 2026-10-09, one record-parity grid per phaseup, on the installed VM.** The VM accepts the cold-storage schedule, compiled through the verified chain, on the paper machine with its qubit capacity raised to 1,500,000. Its resource upper bounds are **28.42 days and 1,116,399 peak qubits** ([point](Inputs/Counterfactual_q1500k_parity/README.md)). Two schedule fixes made it, each with the same peak and services. Telescoped power-product levels (`b95781ca`) took the S-CCX program from 57.17 to 39.64 days ([point](Inputs/Counterfactual_q1500k_sccx/README.md#history-of-this-point)). One grid per phaseup, instead of one pass per output bit, took it to 28.42 days. No other machine service limit is raised. The first verdict on this listing (2026-10-08) reported 1,602,223 peak qubits: the VM over-reserved guarded blocks, fixed in `9dabe3ba` (see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)).
+**Latest whole-program result: 2026-10-09, Toffolis through `|AutoCCZ>`, on the installed VM.** The VM accepts the cold-storage schedule, compiled through the verified chain, on the paper machine with its qubit capacity raised to 1,500,000 and an AutoCCZ factory contract of ours. Its resource upper bounds are **19.21 days and 1,114,390 peak qubits** ([point](Inputs/Counterfactual_q1500k_accx/README.md)). Telescoped power-product levels (`b95781ca`) took the S-CCX program from 57.17 to 39.64 days ([point](Inputs/Counterfactual_q1500k_sccx/README.md#history-of-this-point)); one grid per phaseup, instead of one pass per output bit, to 28.42 days ([point](Inputs/Counterfactual_q1500k_parity/README.md)); removing three costs of ours, measured one by one in the [gap study](Reports/GAP_ATTRIBUTION.md#6-counterfactual-measurements), to 19.21 days. No other machine service limit is raised. The first verdict on this listing (2026-10-08) reported 1,602,223 peak qubits: the VM over-reserved guarded blocks, fixed in `9dabe3ba` (see the [ledger, 2026-10-08](Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)).
 
 ## Read the result with its machine
 
 | Run | Machine change | Result | How to reproduce |
 |---|---|---|---|
 | Paper target | None: 1,000,000 qubits | Our cold layout cannot fit even its maintained baseline | [Capacity calculation below](#why-the-paper-machine-refuses-our-layout) |
-| 2026-10-09, record-parity phaseups (current) | Qubits → 1,500,000 | `RESOURCE_VALIDATED`: 2,455,618,125,564,004 ns; 1,116,399 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/Counterfactual_q1500k_parity/README.md) |
+| 2026-10-09, AutoCCZ corrections (current) | Qubits → 1,500,000; `factory_autoccz` contract (ours) | `RESOURCE_VALIDATED`: 1,659,928,715,609,605 ns; 1,114,390 peak qubits (installed VM `9dabe3ba`) | [Inputs and commands](Inputs/Counterfactual_q1500k_accx/README.md) |
+| 2026-10-09, record-parity phaseups | Qubits → 1,500,000 | `RESOURCE_VALIDATED`: 2,455,618,125,564,004 ns; 1,116,399 peak qubits | [Inputs and commands](Inputs/Counterfactual_q1500k_parity/README.md) |
 | 2026-10-09, S-CCX | Qubits → 1,500,000 | the same peak and services: 3,424,616,790,293,988 ns (57.17 d before the scheduler fix) | [Inputs and commands](Inputs/Counterfactual_q1500k_sccx/README.md) |
 | 2026-10-09, fan8 | Qubits → 1,500,000 | the same figures; the same schedule from the pre-switch `.qppm` | [Inputs and commands](Inputs/Counterfactual_q2M/README.md) |
 | 2026-10-07, fan7 | Qubits → 1,500,000 | Superseded (provisional fan-out pass): same runtime, 1,324,152 peak qubits | [Historical replay](Inputs/Counterfactual_q1500k/README.md) |
@@ -19,18 +20,18 @@
 
 The current quoted result is an envelope over bounded table values and optional branches, in **measured-services mode**. The VM derives service demands from bodies instead of relying on the loose gadget resource declarations. It validates resource admission of the printed schedule; it does not prove that this is the fastest schedule. The fused fan-out pass that produced the `.qec` is proved in Lean; the staged `.qec` → `.sysprog` scheduler is checked by the compiler’s checkers and the VM, without an end-to-end Lean theorem.
 
-For the current point, all reported services fit their declared limits (identical to the S-CCX, fan8 and fan7 points):
+For the current point, all reported services fit their declared limits:
 
 | Service | VM reservation | Machine limit |
 |---|---:|---:|
 | Decoders | 716 | 1,550 |
-| Classical data, bits/µs | 907,062 | 922,272 |
+| Classical data, bits/µs | 907,694 | 922,272 |
 | Qubit routing, qubits/µs | 121,680 | 121,680 |
-| Parallel gates | 371,243 | 461,136 |
-| Ancilla supply, qubits/µs | 1,545,984 | 1,844,544 |
-| Factories | 2 | 6 |
+| Parallel gates | 372,915 | 461,136 |
+| Ancilla supply, qubits/µs | 1,565,792 | 1,844,544 |
+| Factories | 1 | 6 |
 
-Evidence: the saved [VM report](Inputs/Counterfactual_q1500k_parity/vm_parity_q1500k_9dabe3ba.json) of the installed VM `9dabe3ba`. The S-CCX, fan8 and fan7 listings give the same peak and services under it.
+Evidence: the saved [VM report](Inputs/Counterfactual_q1500k_accx/vm_accx_q1500k_9dabe3ba.json) of the installed VM `9dabe3ba`.
 
 ## Why the paper machine refuses our layout
 

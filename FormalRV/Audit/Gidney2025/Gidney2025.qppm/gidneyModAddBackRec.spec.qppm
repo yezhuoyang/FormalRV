@@ -10,5 +10,5 @@ spec gidneyModAddBackRec:
   ⊗ |0⟩_q[cb, cb+bits) ⊗ |0⟩_q[cb+rOff] )) }}
   ensures {{ sqrt(1/2) * (Σ z < 2^dim . (Σ b < 2^(bits+1) . α(z + 2^dim*b) * (-1)^(m*bit(b,bits)) * ( |z⟩_q[0, cb) ⊗ |z >> (cb+bits)⟩_q[cb+bits, dim) ⊗ |0⟩_q[base, base+3*(bits+1) : 3) ⊗ |(b+bit(b,bits)*p)%2^(bits+1)⟩_q[base+1, base+3*(bits+1)+1 : 3) ⊗ |0⟩_q[base+2, base+3*(bits+1)+2 : 3) ⊗ |0⟩_q[base+3*(bits+1)+2] ⊗ |m⟩_q[cb+rOff] ))) }} given c[cb+rOff-3*(bits+2), cb+rOff+1-3*(bits+2)) = m  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_gidneyModAddBackRec(bits, p, rOff, cb) + pT * NT_gidneyModAddBackRec(bits, p, rOff, cb) + pI * N_I)
   outcomes none
-  resource   { meas: 154·bits+31, frame: 187·bits+39, magicT: 8·bits, synthEps: 0 }
+  resource   { meas: 148·bits+31, frame: 181·bits+39, magicT: 8·bits, synthEps: 0 }
 

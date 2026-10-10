@@ -32,7 +32,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | The paper machine refuses: the initial data reservation is 1,119,375 qubits, against 1,000,000 | A: cold storage is not expressible yet (G-cold below) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,791 declared (`top`), all hot | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 28.42 d, VM-validated with the proved fan-out pass, telescoped power-product levels and one record-parity grid per phaseup, on the paper machine with 1.5 M qubits (1,116,399 peak; see 2026-10-09). Before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 19.21 d, VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`, on the paper machine with 1.5 M qubits (1,114,390 peak; see 2026-10-09). Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -485,3 +485,21 @@ of the paper is split into terms against the current point. Two findings are new
   2/2/1 ms, gives 10.59 h per shot, not the stated 12.07 h (l.1215). Its peak, m + 3f + 2ℓ + len m, is 1,432,
   not 1,409 (l.1167). Its hot count, 3f + 2ℓ + len m, is 152, not 131 (l.1169); at 152 the board is 926,256
   qubits, still under a million.
+
+**The AutoCCZ switch, installed (2026-10-09, owner decision; formalrv-e1).** The gap study measured three
+costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION.md#6-counterfactual-measurements)).
+- **Program.** `progc`'s table compiles Gidney2025 with S-ACCX: each Toffoli window is one teleportation
+  through `|AutoCCZ>`, whose fixups are readout bases chosen after the decode, the method the paper cites
+  (l.1346). The `.qppm` (joined md5 `2b38d9c2`) has the same gadgets; `N_T` is unchanged. The Lean pins use
+  `compileKW false .auto`, as GE2021's do, and the targeted build is green (5,400 jobs).
+- **Compiler** (`35e1e3df`, repaired in `bccd270e`): `dead-port-read` also runs under a layout file, and the
+  chain reads both arms of an S-ACCX routing pair out.
+- **Root `.qec`** regenerated (md5 `b468e15e`). `Inputs/Paper/paper.machine` gains `factory_autoccz`: nine
+  blocks, the CCZ factory's 12 tiles plus 6 for the routing pairs, at its 150 µs (ours; the paper does not
+  tally its correction qubits as a factory). `gadgets.sysspec` is unchanged.
+- **Point** `../Inputs/Counterfactual_q1500k_accx/`: cold `.qec` `81f028d8`, listing `f19ee683` with `peel-first` in the recipe.
+  The installed VM `9dabe3ba` returns RESOURCE_VALIDATED: **1,659,928,715,609,605 ns = 19.21 d**, 1,114,390 peak
+  qubits, one factory at a time.
+- **Verification status.** The `.prog` → `.qppm` stage stays proved. The `.qppm` → `.qec` chain prints that
+  `when !` and `|AutoCCZ>` have no Lean L4/L5 rule yet, so the root `.qec` is not verified end to end until
+  that proof lands (as for GE2021); the cold point already was not (its multi-family layout).

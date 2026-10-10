@@ -345,4 +345,6 @@ serial path. Without them the same program would schedule at about 25.9 days.
 and 2 together give **28.42 days** on the 1.5M-qubit machine, against 57.17
 ([point](../Inputs/Counterfactual_q1500k_parity/README.md)). The estimate above was 25.9; the telescoped
 level steps are slightly longer than the exact level sums. Details: the faithfulness ledger,
-2026-10-09.
+2026-10-09. With Toffolis through `|AutoCCZ>`, transversal port readouts and a peeled first adder
+trip, three costs of ours the gap study measured, the point validates at **19.21 days**
+([point](../Inputs/Counterfactual_q1500k_accx/README.md)).

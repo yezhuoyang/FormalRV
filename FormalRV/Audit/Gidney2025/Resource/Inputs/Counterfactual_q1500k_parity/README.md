@@ -1,4 +1,6 @@
-# Counterfactual machine: the paper machine with 1,500,000 qubits (record-parity phaseups, current point)
+# Counterfactual machine: the paper machine with 1,500,000 qubits (record-parity phaseups)
+
+**Superseded 2026-10-09 by [`../Counterfactual_q1500k_accx/`](../Counterfactual_q1500k_accx/README.md)**: the same program with AutoCCZ corrections, transversal port readouts and `peel-first`, 19.21 d.
 
 This is the cold Gidney2025 program compiled from the committed `.qppm` after the phaseup rewrite: each
 phaseup is one record-parity grid instead of one masked pass per measured output bit

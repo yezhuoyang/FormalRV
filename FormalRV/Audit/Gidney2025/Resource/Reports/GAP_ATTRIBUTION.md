@@ -11,6 +11,10 @@ ledger:
 - **A**: ours; a choice or limit of our program, compiler, machine model or layout.
 - **G**: a candidate gap in the paper; it omits a cost that a faithful implementation pays.
 
+**Installed 2026-10-09.** The removals of section 6 (transversal readouts, AutoCCZ corrections, the peeled
+first trip) are installed: the current point is [`Counterfactual_q1500k_accx`](../Inputs/Counterfactual_q1500k_accx/README.md), **19.21 d**, 1,114,390 peak
+qubits. The decomposition below is of the 28.42 d listing that the removals started from.
+
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
 validated by the installed VM `9dabe3ba` at 2,455,618,125,564,004 ns and 1,116,399 peak qubits on the paper

@@ -411,6 +411,20 @@ lake slot.
 - `PaperInputs/GE2021/program.qec` is the chain's output (byte-identical to R1 without options), and
   `scripts/check_paper_generation.py` passes on all three papers and the GE2021 `.qec`.
 
+### 8.14 Status (2026-10-09, Gidney2025 switched to S-ACCX)
+
+- Owner decision 2026-10-09 (formalrv-e1): `progc`'s table compiles Gidney2025 with `TofAuto`. The `.qppm` has
+  the same 52 gadgets; the three windows (`gidneyInterior`, `gidneyLast`, `powerProduct`) consume `|AutoCCZ>`.
+  `gidneyFirst`'s Toffoli is not matched (its depth-1 `Z_t` is merged away upstream) and stays seven `|T>`.
+- The Lean pins use `compileKW false .auto`; `FormalRV.Targets.Gidney2025` and `SpecText` are green (5,400 jobs).
+- The chain now reads both arms of a routing pair out under `dead-port-read` (`35e1e3df`, `Lower_resolve.arm`):
+  the arms are exclusive, so a port consumed in one is live in the other, as R1 reads out both.
+- Measured on the cold point: 28.42 d → 19.21 d with the transversal readouts and `peel-first`
+  (`FormalRV/Audit/Gidney2025/Resource/Reports/GAP_ATTRIBUTION.md` §6).
+- Correction to §8.13: Lean's `MagicKind` (`FormalRV/QParamQEC/Syntax.lean`) does not have `autoCczState` yet;
+  the constructor is in the unapplied `docs/maintenance/PROG_TO_QPPM_AUTOCCZ_LEAN_2026-10-08.patch`. Applying it
+  is the first step of the proof below.
+
 #### Open: the Lean L4/L5 proof for `when !` and `|AutoCCZ>` (estimated 7-10 days; owner decision 2026-10-08)
 
 1. Source semantics: `condNot` structural in `Instrument.evalBody` (out of `IsLeaf`), and a nine-site canonical

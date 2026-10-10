@@ -37,6 +37,7 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 | `magic_state_latency_ns`, `factory_ccz` `latency` | 150,000 | l.1185–1189: 114.7 rounds per CCZ, rounded up to 150 rounds of 1 µs |
 | `factory_ccz` `workspace_qubits` | 16,224 | l.1186: 3 · 4 · 26² · 2 |
 | `factory` (T) `latency`, `workspace_qubits` | 23,000 ns, 1352 | OURS, from l.1185–1186: one cultivated T state at 10⁻⁷ costs 30,000 qubit-rounds; on one 1352-qubit patch that is 23 rounds. Only the phase-gradient preparation consumes T states, through the certified synthesis words. Two known differences from the paper: its phase-gradient T states need 10⁻⁷/4 (l.1663, with four neighbour patches l.1650–1651), so this cost is understated; and here every `request_magic`, T included, takes one of the 6 factory slots, while the paper keeps the T supply separate. |
+| `factory_autoccz` | 9 × 625 output qubits; 18 tiles of workspace; 150,000 ns | OURS (owner decision 2026-10-09, the program's Toffolis are S-ACCX): the CCZ factory plus six tiles for the routing pairs, at its latency. The paper corrects through delayed-choice routing qubits it does not tally as a factory (l.1346–1349) |
 | factory `output_qubits` | 625 (T), 1875 (CCZ) | one, or three, `Surface [[625,1,25]]` blocks of the `.qec` |
 
 ## Extension fields (OURS: derived by the audit, not stated in the paper)

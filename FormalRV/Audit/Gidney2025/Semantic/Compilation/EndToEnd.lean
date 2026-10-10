@@ -9,8 +9,8 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
 `artifact_meets_spec_e2e` composes:
 
 * the pins: the artifact is the pass chain's compilation of the source (`ArtifactIsTheCompilation`);
-* the pass chain's endpoint under the certified Clifford+T policy, with `S-CCX`
-  (`ground_endpoint_ct_with false .plain`);
+* the pass chain's endpoint under the certified Clifford+T policy, with `S-ACCX`
+  (`ground_endpoint_ct_with false .auto`);
 * admission at every parameter point, from the gadget contracts with both placements
   (`Admission.main_admitCall_of_requires`), in place of the per-point computation `admitLB`;
 * the source's trace preservation at that admission (`GroundChannel.source_tracePres`) and the
@@ -77,12 +77,12 @@ theorem artifact_meets_spec_e2e
   -- the pins and the endpoint
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hg := gadgets_are_the_compilation
-  rw [compileGadgetsW_raw false .plain] at hg
+  rw [compileGadgetsW_raw false .auto] at hg
   obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiledW false .plain g25SourceGadgets L :=
-    libCompiledW_raw false .plain g25SourceGadgets L hL
+  have hlib : LibCompiledW false .auto g25SourceGadgets L :=
+    libCompiledW_raw false .auto g25SourceGadgets L hL
       (fun d hd ↦ List.all_eq_true.mp source_shift_free.2 d hd)
-  have hE := CliffordT.ground_endpoint_ct_with false .plain g25SourceGadgets L aenv (u "dim") D
+  have hE := CliffordT.ground_endpoint_ct_with false .auto g25SourceGadgets L aenv (u "dim") D
     Bmax Rmax ab mb ma env
     g25SourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA
     hR hM _ hadm

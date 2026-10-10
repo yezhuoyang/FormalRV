@@ -51,7 +51,7 @@ theorem vent_row_lib
     (Q D Bmax Rmax ab mb ma : Nat) (hQD : Q ≤ D)
     (hpre : ∀ b < v "width", v "mBase" + v "stride" * b < D ∧ v "tgtBase" + v "tgtStride" * b < Q)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
-    (Tg : QParamPPMAST) (hTg : compileKW false .plain (cgOf d.g d.xs) = some Tg)
+    (Tg : QParamPPMAST) (hTg : compileKW false .auto (cgOf d.g d.xs) = some Tg)
     (hfuel : ∃ f₀ G₀, inst g25Artifact.gadgets aenv f₀ env (printed Tg) = some G₀ ∧ f₀ ≤ F + 2) :
     (∃ f F' sites r, groundFit (ctPolicy aenv) g25Artifact.gadgets f F' aenv ab mb ma env
       (printed Tg) = some (sites, r)) ∧

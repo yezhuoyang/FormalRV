@@ -5,3 +5,6 @@ spec factory:
 
 spec factory_ccz:
   resource { output_qubits: 1875 total, workspace_qubits: 16224 total, latency: 150000 ns, gates: 7488 total, decoders: 12 total, classical_data_bandwidth: 14976 bits/us, qubit_routing_bandwidth: 1875 qubits/us }
+
+spec factory_autoccz:
+  resource { output_qubits: 5625 total, workspace_qubits: 24336 total, latency: 150000 ns, gates: 11232 total, decoders: 18 total, classical_data_bandwidth: 22464 bits/us, qubit_routing_bandwidth: 5625 qubits/us }

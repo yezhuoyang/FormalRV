@@ -17,7 +17,7 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Gidney2025.Compilation
 
 theorem f_zero :
-    (quietRows g25Rows).map (requestBy (compileKW false .plain) g25Artifact.gadgets quietGadgets) =
+    (quietRows g25Rows).map (requestBy (compileKW false .auto) g25Artifact.gadgets quietGadgets) =
     (quietRows g25Rows).map (fun _ ↦ some (some .zero)) := by qppm_kernel_rfl
 
 end FormalRV.Audit.Gidney2025.Compilation.GadgetRows
