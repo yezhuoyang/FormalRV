@@ -41,12 +41,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutGraphRet
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointEndToEnd
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Theorem
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Inst
+import FormalRV.Audit.Gidney2025.Semantic.Compilation.SpecText
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
 
 The Gidney 2025 paper audit: the modules of `FormalRV/Audit/Gidney2025` that `FormalRV.lean` listed before the target split of 2026-10-02,
 plus the lane's compilation and validation tops, which no aggregator imported before.
+
+Since 2026-10-10 it also builds the compilation and validation modules that the paper's Compilation README lists as
+checked guarantees (`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no
+aggregator imported before (docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S5).
 
 Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/
