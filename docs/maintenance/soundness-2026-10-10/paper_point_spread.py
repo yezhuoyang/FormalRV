@@ -1,15 +1,17 @@
 """Paper point (PaperPointTables.lean:72-82): spread of the accumulator word pre(y) and the resulting
 probability that the first readout is nonzero, under the model "residues r_i uniform in [1, p_i)".
-Uses the repo's actual 21640 primes (RSA2048Residue/Chunk*.lean), the repo's N (RSA2048.lean), and
+Uses the pre-repair instance's 21640 primes (RSA2048Residue/Chunk*.lean at 9a8c64c2), the repo's N (RSA2048.lean), and
 the repo's windowContribution (HoareContributionValues.lean:164):
   ((crtCoefficient(L,p) * 2^(j*w4) * addr) % L % N) >> shT, then % (N >> shT).
 Mask: s uniform in [0, 2^maskBits) added WITHOUT reduction (eA, TopStart.lean:113)."""
-import re, glob, random, math, os, sys
+import re, glob, random, math, os, sys, subprocess
 
 root = sys.argv[1]
 primes = []
 for k in range(11):
-    txt = open(os.path.join(root, f"FormalRV/Shor/Witness/RSA2048Residue/Chunk{k:02d}.lean"), encoding="utf-8").read()
+    # the pre-repair instance (S2 replaced the primes after 9a8c64c2): read it from that commit
+    txt = subprocess.run(["git", "-C", root, "show", f"9a8c64c2:FormalRV/Shor/Witness/RSA2048Residue/Chunk{k:02d}.lean"],
+                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
     body = txt.split("def certs", 1)[1]
     primes += [int(a) for a in re.findall(r"\((\d+), \d+, \[", body)]
 assert len(primes) == 21640, len(primes)
