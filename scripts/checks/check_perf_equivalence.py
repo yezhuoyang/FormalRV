@@ -23,8 +23,7 @@ usage (repository root):
   python scripts/checks/check_perf_equivalence.py vm-corpus BASE CAND [--jobs N] [--max-mb M]
   python scripts/checks/check_perf_equivalence.py vm-random BASE CAND [--count N] [--seed S] [--jobs N]
   python scripts/checks/check_perf_equivalence.py compiler-corpus BASE CAND [--jobs N]
-Exit code 1 when any case differs.  Set FORMALRV_VM_CHECK_LIVENESS=1 to have a candidate VM also
-cross-check its classical-memory liveness against the reference implementation on every frame.
+Exit code 1 when any case differs.
 """
 from __future__ import annotations
 

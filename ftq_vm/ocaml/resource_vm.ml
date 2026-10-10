@@ -2486,83 +2486,8 @@ let cm_value evs s e n syndrome =
    instant the callee stopped charging it; if the caller reads it, the caller charges it from that
    origin, so a value is charged to its last read wherever that read is, and never-read values die
    at their write (owner, 2026-09-29). *)
-let record_liveness_ref ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
-  let evs=ref [] and exp=ref [] and imp=ref [] and never=ref Z.zero and undecoded=ref Z.zero
-  and unwritten=ref Z.zero and tail=ref finish in
-  let accs=List.filter (fun (_,_,(s:site),_)->Z.sign s.count>0) accs in
-  List.iter (fun (_,_,(s:site),_)->if starts "source" s.reg then cm_source:=true) accs;
-  let groups=Hashtbl.create 16 and byreg=Hashtbl.create 4 in
-  List.iter (fun ((_,_,(s:site),_) as a)->let key=(s.reg,s.base.terms) in
-    match Hashtbl.find_opt groups key with
-    | None->Hashtbl.add groups key [a];
-      Hashtbl.replace byreg s.reg (key::Option.value ~default:[] (Hashtbl.find_opt byreg s.reg))
-    | Some l->Hashtbl.replace groups key (a::l)) accs;
-  let disjoint=cm_disjoint bounds in
-  Hashtbl.iter (fun ((reg,terms) as key) items->
-    let syndrome=reg="syndrome" in
-    let items=Array.of_list items in
-    let lo=Array.fold_left (fun m (_,_,(s:site),_)->Z.min m s.base.c) (let (_,_,(s:site),_)=items.(0) in s.base.c) items
-    and hi=Array.fold_left (fun m (_,_,(s:site),_)->Z.max m (Z.add s.base.c s.count)) Z.zero items in
-    let hull={reg;base={c=lo;terms};count=Z.sub hi lo;top=None} in
-    (* reads of other shapes of the register that may meet these cells *)
-    let foreign=List.concat_map (fun k->if k=key then [] else
-        List.filter (fun (_,kind,s,_)->(kind=0 || kind=4) && not (disjoint hull s)) (Hashtbl.find groups k))
-      (Hashtbl.find byreg reg) in
-    let points=Array.of_list (List.sort_uniq Z.compare
-      (Array.fold_left (fun acc (_,_,(s:site),_)->s.base.c::Z.add s.base.c s.count::acc) [] items)) in
-    let n=Array.length points in
-    let find x=let rec go l h=if l>=h then l else let m=(l+h)/2 in if Z.lt points.(m) x then go (m+1) h else go l m in go 0 n in
-    let cover=Array.make (max 0 (n-1)) [] in
-    Array.iter (fun ((_,_,(s:site),_) as a)->
-      for i=find s.base.c to find (Z.add s.base.c s.count)-1 do cover.(i)<-a::cover.(i) done) items;
-    let nf=List.length foreign in
-    let wide=nf*(max 1 (n-1))>2_000_000 in
-    let order k=if k=0 then 0 else if k=4 then 2 else 1 in
-    for i=0 to n-2 do if cover.(i)<>[] then (
-      let piece={reg;base={c=points.(i);terms};count=Z.sub points.(i+1) points.(i);top=None} in
-      let own=List.rev (List.rev_map (fun (t,k,_,o)->(t,k,false,o)) cover.(i)) in
-      (* reads of other shapes that may meet the piece; for them the last field is the read's width *)
-      let other=List.concat_map (fun (t,_,(s:site),_)->[(t,0,true,s.count);(t,4,true,s.count)])
-        (if wide || nf=0 then foreign else List.filter (fun (_,_,s,_)->not (disjoint piece s)) foreign) in
-      let all=List.stable_sort (fun (t1,k1,_,_) (t2,k2,_,_)->let c=Z.compare t1 t2 in
-        if c<>0 then c else compare (order k1) (order k2)) (List.rev_append (List.rev own) other) in
-      let opened=ref [] and must=ref false and imported=ref false and init=ref false and seen=ref false in
-      (* A value: start, last same-shape read, origin, last other-shape read, and the total width
-         of those reads. A same-shape read covers the whole piece; a read of width w keeps at most
-         w of its cells, so the other-shape part is charged min(width, sum w). *)
-      let charge (s,last,o,fl,fw)=
-        (match last with Some l->cm_value evs o l piece.count syndrome | None->());
-        (match fl with Some l->cm_value evs o l (Z.min piece.count fw) syndrome | None->());
-        (* a value nothing reads dies at its write: no bits over any interval *)
-        if Option.is_none last && Option.is_none fl && root && not !seen then (
-          if syndrome then undecoded:=Z.add !undecoded piece.count else never:=Z.add !never piece.count) in
-      List.iter (fun (t,k,foreign,o)->
-        if k=0 || k=4 then (
-          if not foreign then seen:=true;
-          if not foreign && not !must then (
-            imported:=true;
-            (* a source cell is a host input, live from time 0; a c or syndrome cell nothing has
-               written holds no value *)
-            if root && not !init then (init:=true;
-              if starts "source" reg then opened:=(Z.zero,None,Z.zero,None,Z.zero):: !opened
-              else unwritten:=Z.add !unwritten piece.count));
-          opened:=List.rev @@ List.rev_map (fun (s,l,o0,fl,fw)->
-            (* each other-shape read appears twice (before and after same-instant writes): count its
-               width once per value, at the first entry that sees the value *)
-            if foreign then (s,l,o0,Some t,if k=0 || Z.equal s t then Z.add fw o else fw) else (s,Some t,o0,fl,fw)) !opened)
-        else if k=2 || k=5 then (if k=5 then seen:=true; List.iter charge !opened; must:=true; opened:=[(t,None,o,None,Z.zero)])
-        else (if k=6 then seen:=true; opened:=(t,None,o,None,Z.zero):: !opened)) all;
-      if !imported && not root then imp:=piece:: !imp;
-      if not root && !opened<>[] then (
-        exp:=(piece,(if !must then 2 else 0) lor (if !seen then 4 else 0)):: !exp;
-        List.iter (fun (_,last,o,_,_)->tail:=Z.min !tail (match last with Some l->l | None->o)) !opened);
-      (* an exported value this frame never read is the caller's to charge: from its origin if the
-         caller reads it, not at all otherwise *)
-      List.iter (fun ((_,last,_,fl,_) as v)->if root || Option.is_some last || Option.is_some fl then charge v) !opened)
-    done) groups;
-  if root then (cm_never_read:= !never; cm_never_decoded:= !undecoded; cm_unwritten:= !unwritten);
-  !evs, cm_merge_exp !exp, merge_sites 0 !imp, !tail
-(* [record_liveness]: the same result as [record_liveness_ref] (the same events in the same order,
+(* [record_liveness]: the same result as the reference matcher it replaced (03d0b452; removed
+   2026-10-10, owner decision, after a last whole-corpus cross-check) (the same events in the same order,
    the same exports, imports, tail and program counts, and the same calls of [disjoint] in the same
    order), in time linear in the accesses of each piece instead of a sort per piece and a pass over
    every open value per read.
@@ -2677,24 +2602,6 @@ let record_liveness ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
     done) groups;
   if root then (cm_never_read:= !never; cm_never_decoded:= !undecoded; cm_unwritten:= !unwritten);
   !evs, cm_merge_exp !exp, merge_sites 0 !imp, !tail
-(* FORMALRV_VM_CHECK_LIVENESS=1 (verification of the above): run both and require the same result. *)
-let record_liveness =
-  if Sys.getenv_opt "FORMALRV_VM_CHECK_LIVENESS"<>Some "1" then record_liveness else
-  fun ~root bounds accs finish ->
-    let snap ()=(!cm_never_read, !cm_never_decoded, !cm_unwritten, !cm_source) in
-    let run f=match f ~root bounds accs finish with
-      | r->let s=snap () in Ok (r, s)
-      | exception (Error _ | Not_found | Invalid_argument _ | Failure _ | Division_by_zero as e)->Error (Printexc.to_string e) in
-    let a=run record_liveness_ref in
-    let b=run record_liveness in
-    let same=match a,b with
-      | Ok ((ea,xa,ia,ta),sa), Ok ((eb,xb,ib,tb),sb)->
-        let ev e=List.map (fun c->(c.cat,c.ckey,c.cmem,Array.to_list c.cd)) e in
-        ev ea=ev eb && xa=xb && ia=ib && Z.equal ta tb && sa=sb
-      | Error x, Error y->x=y
-      | _->false in
-    if not same then fail 0 "INTERNAL" "record_liveness differs from record_liveness_ref";
-    match b with Ok (r,_)->r | Error _->record_liveness_ref ~root bounds accs finish
 (* The same charges without matching reads to writes: every written value is live to the frame's
    end, every read is an import (at the root, live from time 0). Used only if the matcher fails. *)
 let cm_fallback ~root (accs:(Z.t*int*site*Z.t) list) finish =
