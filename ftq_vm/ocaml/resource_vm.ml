@@ -1882,7 +1882,9 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
            | [merged]->absorb merged
            | _->fail 0 "INTERNAL" "borrowed coalescing produced a disconnected union") in
      index_add ~measure:ready live (absorb site) (ready,true)) in
- let remove_exact line target =
+ (* [found]: the live entries that meet [target] (a search of [live] for it, made after the last
+    change to [live]). *)
+ let remove_exact line target found =
    List.iter(fun e->
      let s=e.isite and payload=e.ipay in
      if target.reg=s.reg && target.base.terms=s.base.terms then (
@@ -1891,7 +1893,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
        if Z.lt a c then index_add_seq ~measure:(fst payload) live {s with count=Z.sub c a} payload e.iseq;
        if Z.lt d b then index_add_seq ~measure:(fst payload) live {s with base={s.base with c=d};count=Z.sub b d} payload e.iseq)
      else fail line "SYMBOLIC_OWNERSHIP" "release needs an exact affine interval partition")
-     (live_overlapping line target) in
+     found in
  let cover ?(owner=0) line time target =
    let compatible=live_overlapping line target in
    let missing = if compatible<>[] && List.for_all(fun e->snd e.ipay)compatible &&
@@ -1955,7 +1957,8 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      if List.exists(fun e->snd e.ipay)touched then (
        if List.exists(fun e->not(snd e.ipay))touched then fail line "SYMBOLIC_OWNERSHIP" "release mixes owned and borrowed allocations";
        consumed:=s::!consumed);
-     remove_exact line s;rindex_add retired s in
+     (* [live] has not changed since [touched] was found. *)
+     remove_exact line s touched;rindex_add retired s in
    if finish then (
      (* Step W3: the action's own entries, by identity. *)
      List.iter(fun s->
