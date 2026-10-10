@@ -199,6 +199,14 @@ let decode (answer : string) : expr =
 
 (* ── the API ──────────────────────────────────────────────────────────────── *)
 
+module Canon_memo = Hashtbl.Make (struct
+  type t = expr
+  let equal a b = a == b || compare a b = 0
+  let hash = Hashtbl.hash
+end)
+let canon_memo : expr Canon_memo.t = Canon_memo.create 4096
+let canon_memo_limit = 1 lsl 20
+
 (** The canonical re-spelling — `IdxExpr.canon` / `GExpr.canon`; an expression with no index
     image (a record band) comes back unchanged. *)
 (* ★ A BOUNDED SUM IS AN OPAQUE ATOM.  The normaliser never rewrote inside a `Σ` (it was an atom
@@ -208,7 +216,7 @@ let decode (answer : string) : expr =
    body are canonicalised on their own, and the placeholder is put back as a TREE after decoding.
    Value preservation is the atom argument of the normal form itself: the answer is valid for
    every assignment of the atoms, in particular for the sum's value. *)
-let rec canon (e : expr) : expr =
+let rec canon_uncached (e : expr) : expr =
   let sums : (string * expr) list ref = ref [] in
   let rec abstract = function
     | Sum (v, bd, b) ->
@@ -242,6 +250,20 @@ let rec canon (e : expr) : expr =
   | req ->
       let result = decode (ok (ask ("norm " ^ req))) in
       if !sums=[] then result else restore result
+
+(* `canon` is a function of its argument's value: the answers are memoised by request text, the
+   sums are numbered in order, and the decoder rebuilds the same tree from the same answer.  A
+   printer asks for the same index millions of times, and each request was encoded, looked up by
+   its text and its answer decoded again; the value is now looked up first.  Equality is exact
+   syntax (`compare`, which stops at physically shared subterms). *)
+and canon (e : expr) : expr =
+  match Canon_memo.find_opt canon_memo e with
+  | Some r -> r
+  | None ->
+      let r = canon_uncached e in
+      if Canon_memo.length canon_memo >= canon_memo_limit then Canon_memo.reset canon_memo;
+      Canon_memo.replace canon_memo e r;
+      r
 
 let canon_idx = canon
 let canon_gexpr = canon
