@@ -1,4 +1,8 @@
-# The yoked outer-check workspace charged: 1,051,000 qubits (current point)
+# The yoked outer-check workspace charged: 1,051,000 qubits, batch decodes
+
+No longer the current point: [`../Counterfactual_q1051k_stream/`](../Counterfactual_q1051k_stream/README.md)
+compiles this `.qec` with streamed decodes (16.11 d, the same peak). This folder's cold `.qec` and
+`gadgets.sysspec` remain its inputs.
 
 This is [`../PaperMachine_q1M/`](../PaperMachine_q1M/README.md) with the yoked code's outer-check workspace
 charged. The outer checks of a yoked surface code are measured by lattice surgery through "an extra row and

@@ -32,7 +32,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 18.86 d on the paper machine at 1,000,000 qubits (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 16.11 d with streamed decodes and the yoked workspace charged, on 1,051,000 qubits (current point, 2026-10-10; 19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -587,3 +587,20 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   fan's merged extraction round is `131*(W - 1) + 1175 ns`.
 - **Still open.** The paper's adder block, wandering ANDs (the lookup release, 47.4 of a 6-bit lookup's
   104.4 ms), cold accesses that merge only the accessed patch, and the L2b proof for the surface helpers.
+
+**Streamed decodes installed (2026-10-10, owner decision; formalrv-47).** The current point is
+[`../Inputs/Counterfactual_q1051k_stream/`](../Inputs/Counterfactual_q1051k_stream/README.md).
+- **Model.** A machine may declare `decoder_latency_model: F ns`, the latency of a decoding job of `n` bits as
+  a nondecreasing expression in `n` (naturals, `+`, `*`, division by a constant, powers, `log2`;
+  `MachineSpectable.md` §7h). The staged option `stream-decodes` decodes each syndrome band in jobs of the
+  machine's `decoder_window_rounds` rounds while the rounds run, so a decode ends `F(last job)` after its last
+  round instead of after its whole input (`docs/design/STREAMED_DECODE.md`). Compiler and VM `bdc535d0`, the
+  review fixes `b8f0bd1c`.
+- **Result (A reduced).** With `F = 10000 + 1000*n/624 ns` (10 µs plus the job's bits at the machine's
+  624 bits/µs), the VM validates **16.11 d and 1,050,388 peak qubits** on 1,051,000 qubits, 1,107 decoders at
+  the peak (listing `ac2198b9`). One prime takes 64.30 s, against 76.05 s with batch decodes. With a constant
+  `F = 10000 ns`, the paper's reaction time (l.91), it is 15.01 d: the remaining 1.10 d is the latency
+  function we declare, ours (A).
+- **Assumption (A).** A streamed decode's window is its rounds times the shortest round-helper span, a lower
+  bound on the rounds' time while no rounds loop runs faster than its helper; all 490 rounds loops of the
+  listing satisfy it. The VM checks only that the window lies inside the decode's frame.

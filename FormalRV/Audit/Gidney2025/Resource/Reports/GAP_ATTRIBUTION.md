@@ -15,13 +15,17 @@ ledger:
 first trip) are installed: the current point is [`Counterfactual_q1500k_accx`](../Inputs/Counterfactual_q1500k_accx/README.md), **19.21 d**, 1,114,390 peak
 qubits. The decomposition below is of the 28.42 d listing that the removals started from.
 
-**Current point, 2026-10-10: the yoked workspace charged.** The phase gradient lives on the discrete-log
-register's blocks (Lean repaired, `bdd1c8cc`).
+**Current point, 2026-10-10: streamed decodes.** The phase gradient lives on the discrete-log register's
+blocks (Lean repaired, `bdd1c8cc`).
 - **Without the yoked outer-check workspace**, the program fits the paper's own machine:
   [`PaperMachine_q1M`](../Inputs/PaperMachine_q1M/README.md), 18.86 d and 994,486 peak qubits (section 3.4).
-- **With the workspace charged** (section 3.3), the current point is
-  [`Counterfactual_q1051k_ws`](../Inputs/Counterfactual_q1051k_ws/README.md): **19.05 d and 1,050,388 peak
-  qubits**. That is 5.0% over the paper's one million, and the excess is our hot-register layout.
+- **With the workspace charged** (section 3.3):
+  [`Counterfactual_q1051k_ws`](../Inputs/Counterfactual_q1051k_ws/README.md), 19.05 d and 1,050,388 peak
+  qubits. That is 5.0% over the paper's one million, and the excess is our hot-register layout.
+- **With streamed decodes** (owner decision; section 6), the current point is
+  [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md): the same program and
+  machine, with the decoder latency `10000 + 1000*n/624 ns` per job of 10 rounds. **16.11 d and 1,050,388
+  peak qubits.**
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
@@ -36,7 +40,7 @@ a counterfactual compile yet (section 6).
 | Quantity | Paper | Ours | Factor | Where the difference goes |
 |---|---|---|---:|---|
 | Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger, 2026-10-08](FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
-| Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. **At the current point (19.05 d)**, our decoder model, which charges a decode's whole input after its last round where the paper assumes a 10 µs reaction time, is 3.92 d (2.9, 6); merged surgery rounds change the runtime by under 0.6 d either way (2.9). |
+| Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. **At the current point (19.05 d)**, our decoder model, which charges a decode's whole input after its last round where the paper assumes a 10 µs reaction time, is 3.92 d (2.9, 6); merged surgery rounds change the runtime by under 0.6 d either way (2.9). **Streamed decodes** with a latency growing with the job (installed 2026-10-10): 16.11 d (6). |
 | Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). **On the paper's 1,000,000-qubit machine** (installed 2026-10-10): with the phase gradient on the discrete-log blocks, 994,486 qubits and 18.86 d (3.4). **With the yoked outer-check workspace charged** (3.3): 1,050,388 qubits and 19.05 d, 5.0% over one million, the excess our hot registers. |
 | Logical qubits | 1,409 at the loop-4 peak; 1,537 with idle hot patches (l.1167, l.1173) | 1,791 declared, all live for the whole run | 1.27 | **Attributed by register** (section 4): every register keeps its own range, arithmetic registers take 3 blocks per bit, and the phase gradient and power-product workspace stay allocated. |
 | Logical failure per shot | 6.7% at 10⁻¹⁵ per logical-qubit round, d = 25 (l.1155–1160) | the located-noise term is 2.16 at that rate: vacuous | — | **A consequence of the runtime** (section 2.7): the error budget needs pI ≤ 4.6·10⁻¹⁷ on our schedule. |
@@ -508,6 +512,8 @@ Measured 2026-10-10 against that point (19.05 d), staged compiler with the same 
 | streaming decoder | `decoder_bandwidth` 624 → 15,600 bits/µs (×25: a 25-round decode's input costs one round, as for a decoder that keeps pace with the syndrome stream, the paper's 10 µs reaction time) | RESOURCE_VALIDATED, 1,050,388 peak qubits | 15.13 d | −3.92 d (−20.6%) | **Ours (A): our decoder model** charges a decode's whole input after its last round. Per prime 76.05 → 60.40 s: streaming between cold and hot −6.16 s (each cold access decodes the whole yoked block's syndrome through one decoder), lookups −6.04 s, fix-ups −1.52 s, additions −0.81 s, phaseups −0.69 s. |
 | merged surgery rounds | `merge-windows` and `layered-windows` (2.9) | RESOURCE_VALIDATED, 1,057,940 peak qubits | 19.64 d | +0.59 d | On our decoder model a window's outcome waits for its merged decode; the serial merge's does not. |
 | both | the two rows above together | RESOURCE_VALIDATED, 1,057,940 peak qubits | 15.05 d | −4.00 d (−21.0%) | Against the streaming decoder alone, the windows save 0.08 d (0.5%). |
+| streamed decodes, constant latency | `stream-decodes` with `decoder_latency_model: 10000 ns` (the compiler and VM of the decoder-latency change; MachineSpectable.md §7h): every syndrome decode is decoded while its rounds run, and reacts 10 µs after its last round, as the paper assumes | RESOURCE_VALIDATED on 1,051,000 qubits as compiled, 1,050,388 peak qubits, 689 decoders | 15.01 d | −4.04 d (−21.2%) | The bandwidth row above, now as a model rather than a scaled constant: per prime 59.93 s. |
+| streamed decodes, latency growing with the input | the same with `decoder_latency_model: 10000 + 1000*n/624 ns` and the machine's `decoder_window_rounds: 10`: each job of 10 rounds takes 10 µs plus its bits at 624 bits/µs, about 20 µs | RESOURCE_VALIDATED, 1,050,388 peak qubits, 1,107 decoders | 16.11 d | −2.94 d (−15.4%) | Per prime 64.30 s. Which latency function to install is the machine's statement, not the compiler's. **Installed 2026-10-10** (owner decision; [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), listing `ac2198b9`). |
 
 The constructions that would remove the largest terms of ours are not in our program: the paper's adder
 block (2.6), wandering ANDs in lookups and phaseups, fan-out merges whose rounds do not grow with their

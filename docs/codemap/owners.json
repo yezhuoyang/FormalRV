@@ -1,7 +1,7 @@
 [
  {
   "session": "formalrv-e1 (continues formalrv-cd's Gidney2025 lane, 2026-10-09)",
-  "lane": "Gidney2025 audit: cold-storage point and reports (current point Counterfactual_q1051k_ws: the yoked workspace charged, 19.05 d, 1,050,388 qubits on 1,051,000 (PaperMachine_q1M fits the paper's 1M without it))",
+  "lane": "Gidney2025 audit: cold-storage point and reports (current point Counterfactual_q1051k_stream: the yoked workspace charged and streamed decodes, 16.11 d, 1,050,388 qubits on 1,051,000; batch decodes 19.05 d (Counterfactual_q1051k_ws); PaperMachine_q1M fits the paper's 1M without the workspace)",
   "rule": "in flight (cold-storage results, reports): do not move, rename or delete",
   "paths": "FormalRV/Audit/Gidney2025/**, docs/design/{YOKED_COLD_STORAGE_PROPOSAL,VM_BOUNDED_TABLE_TRIPS_PROPOSAL,GIDNEY2025_PHASEUP_PARITY}.md",
   "since": "2026-10-08"
