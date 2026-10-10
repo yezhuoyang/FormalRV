@@ -2162,8 +2162,10 @@ let layered_windows = ref false
    slot by slot (slot k's rows of every round together, from k's row offset times the rounds), and
    its decode is one job per slot, as `parallel-decode` decodes an extraction block by block; the
    outcome parities read the last round of each slot where it lies.  Otherwise round by round, one
-   job. *)
-let slot_major_windows (slots : int) : bool = !layered_windows && !parallel_decode && slots > 1
+   job.  Only over a literal count of rounds (extract_window already refuses any other; checked here
+   too, since the layout multiplies by it). *)
+let slot_major_windows (slots : int) (rounds : idx) : bool =
+  !layered_windows && !parallel_decode && slots > 1 && (match fold rounds with Lit r -> r >= 1 | _ -> false)
 
 type window =
   { w_sys : Qec_ast.surgery_system
@@ -2396,7 +2398,7 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   let args (sl : window_slot) =
     [ block_base e sl.ws_factor
     ; fold (Add (band, Lit sl.ws_aoff))
-    ; (if slot_major_windows (Array.length w.w_slots) then
+    ; (if slot_major_windows (Array.length w.w_slots) rounds then
          let nrows = Array.length sl.ws_base + Array.length sl.ws_news in
          fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Lit (sl.ws_roff * lit_rounds), Mul (Var rr, Lit nrows)))))
        else fold (Add (qframe e Syn, Add (s.Qec_ast.lo, Add (Mul (Var rr, Lit w.w_rows), Lit sl.ws_roff)))))
@@ -2624,7 +2626,7 @@ let decode_window (e : env) (rounds : idx) (wname : string) (w : window) : prog 
   if w.w_decoded then refuse "%s: window `%s` decoded twice" e.unit_name wname;
   w.w_decoded <- true;
   let last = fold (Mul (Sub (r, Lit 1), Lit w.w_rows)) in
-  let slot_major = slot_major_windows (Array.length w.w_slots) in
+  let slot_major = slot_major_windows (Array.length w.w_slots) r in
   let rl = match fold r with Lit n -> n | _ -> 0 in
   let slot_rows (x : window_slot) = Array.length x.ws_base + Array.length x.ws_news in
   let slot_of_block = window_slot_of_block w in

@@ -120,6 +120,11 @@ let unique out =
     out;
   out
 
+(* `decoder_latency_model: F ns` (owner decision 2026-10-10): the decoder's latency as an expression
+   in a job's input bits `n` (Decoder_latency).  Not an integer field: [parse_block] leaves it out
+   and [latency_model_of_text] reads its text. *)
+let latency_model_key = "decoder_latency_model"
+
 (* Canonical source/output syntax. Units are checked before normalization to integers. *)
 let parse_block line =
   let t = String.split_on_char '\n' line |> List.map (fun part ->
@@ -131,8 +136,9 @@ let parse_block line =
     bad "machine: expected a closed { key: value unit, ... } block";
   let body = String.sub body 1 (String.length body - 2) in
   if trim body = "" then bad "machine declares nothing";
-  unique (List.map (fun entry -> match String.split_on_char ':' entry with
-    | [key; value] -> let key = trim key in key, quantity key value
+  unique (List.filter_map (fun entry -> match String.split_on_char ':' entry with
+    | [key; _] when trim key = latency_model_key -> None
+    | [key; value] -> let key = trim key in Some (key, quantity key value)
     | _ -> bad "machine: malformed field `%s`" entry) (String.split_on_char ',' body))
 
 let parse_line line =
@@ -150,6 +156,8 @@ let parse_line line =
       | Some value -> fields @ ["decode_syndrome", value] | None -> fields)
   else begin
     if not (starts_with "machine " t) then bad "not a machine declaration";
+    if List.exists (fun w -> starts_with latency_model_key w) (words t) then
+      bad "machine: `%s` needs the `machine { key: value unit, ... }` form" latency_model_key;
     let rec entries = function
       | [] -> []
       | kv :: unit :: rest ->
@@ -171,7 +179,7 @@ let parse_line line =
     ⚠ TOP-LEVEL ONLY (column 0), because an indented `machine` inside a block is
       not a header line.  ⚠ AT MOST ONE: two would mean two answers to "what
       machine is this listing scheduled on", and picking either is inventing. *)
-let of_lines (lines : string list) : (string * int) list option =
+let block_of_lines (lines : string list) : string option =
   let strip_comment line = match String.index_opt line '#' with
     | Some i -> String.sub line 0 i | None -> line in
   let rec collect pending found = function
@@ -195,12 +203,36 @@ let of_lines (lines : string list) : (string * int) list option =
   in
   match hits with
   | [] -> None
-  | [ l ] -> Some (parse_line l)
+  | [ l ] -> Some l
   | _ -> bad "%d `machine` declarations; a listing is scheduled on ONE machine"
            (List.length hits)
 
+let of_lines (lines : string list) : (string * int) list option =
+  Option.map parse_line (block_of_lines lines)
+
 let of_text (txt : string) : (string * int) list option =
   of_lines (String.split_on_char '\n' txt)
+
+(** The text `F` of `decoder_latency_model: F ns`, when the machine declares it (Decoder_latency
+    reads it). *)
+let latency_model_of_text (txt : string) : string option =
+  match block_of_lines (String.split_on_char '\n' txt) with
+  | None -> None
+  | Some line ->
+      let t = trim line in
+      let body = match String.index_opt t '{', String.rindex_opt t '}' with
+        | Some i, Some j when j > i -> String.sub t (i + 1) (j - i - 1)
+        | _ -> "" in
+      let found = List.filter_map (fun entry -> match String.split_on_char ':' entry with
+        | [key; value] when trim key = latency_model_key ->
+            (match List.rev (words value) with
+             | "ns" :: (_ :: _ as rest) -> Some (String.concat " " (List.rev rest))
+             | _ -> bad "machine: `%s` must be an expression followed by its unit `ns`" latency_model_key)
+        | _ -> None) (String.split_on_char ',' body) in
+      (match found with
+       | [] -> None
+       | [ f ] -> Some f
+       | _ -> bad "`machine`: field `%s` declared twice" latency_model_key)
 
 (** Production lowering needs a complete machine. Partial declarations remain useful only
     as explicit record overrides in internal tests; they are not standalone compiler inputs. *)

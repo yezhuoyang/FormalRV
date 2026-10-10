@@ -157,6 +157,16 @@ let one ?(opts = []) label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_
            | _ -> None) else None) (String.split_on_char '\n' listing) in
       check (label ^ ": the program's record register covers the readout band")
         (match program_c with Some c -> c >= t + a | None -> false);
+      (* a window over a symbolic count of rounds is refused (slot-major layout multiplies by it) *)
+      if label = "bridged 0 layered" then begin
+        let text = file () and pat = "extract surgery W rounds=2" in
+        let i = let rec find k = if String.sub text k (String.length pat) = pat then k else find (k + 1) in find 0 in
+        let symbolic = String.sub text 0 i ^ "extract surgery W rounds=rv_database + 2"
+                       ^ String.sub text (i + String.length pat) (String.length text - i - String.length pat) in
+        (match compile ~opts symbolic with
+         | Error _ -> check "a window over symbolic rounds is refused under layered-windows and parallel-decode" true
+         | Ok _ -> check "a window over symbolic rounds is refused under layered-windows and parallel-decode" false)
+      end;
       if label = "one block 1" && opts = [] then begin
         (match compile (file ~decode:false ()) with
          | Error m -> check "a split whose syndrome band is never decoded is refused" (has m "is not decoded before its split" || has m "before the decode of its syndrome band")

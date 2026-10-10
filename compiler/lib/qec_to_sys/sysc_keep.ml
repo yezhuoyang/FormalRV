@@ -299,7 +299,7 @@ let listing_key (o : S.op) : string option =
   | S.Route, qs -> Some ("route:" ^ String.concat "," (List.map site_key qs))
   | S.ReleaseAncilla n, [ s ] ->
       Some ("release:ancilla:" ^ ck s.S.sidx ^ ":" ^ (match s.S.shi with Some h -> ck h | None -> "") ^ "+" ^ ck n)
-  | (S.DecodeSyndrome r | S.DecodeSyndromeInput (r, _)), [] ->
+  | (S.DecodeSyndrome r | S.DecodeSyndromeInput (r, _) | S.DecodeSyndromeStreamed (r, _, _)), [] ->
       Some ("decode:" ^ ck r ^ ":" ^ String.concat "," (List.map band_key o.S.reads))
   | S.PauliFrameUpdate, ss ->
       Some ("frame:" ^ String.concat "," (List.map band_key o.S.reads) ^ ":"
@@ -367,16 +367,29 @@ type c6_report = { mutable ordered : int; mutable not_compared : int; mutable c6
 
 let c6_durations : (S.op -> int) option ref = ref None
 
-(* An operation's duration on the machine, as P6 charges it (the resource VM's model). *)
+(* The bits a decode reads: its read bands' widths. *)
+let decode_bits (o : S.op) : Gexpr.idx =
+  fold (List.fold_left (fun acc (b : S.rec_band) -> Add (acc, b.S.rlen)) (Lit 0) o.S.reads)
+
+(* An operation's duration on the machine, as P6 charges it (the resource VM's model).  A decode
+   of a symbolic width under `decoder_latency_model` is charged at its literal upper bound, and at
+   the narrowest band's latency when it has none (as a symbolic input phase counts 0 here). *)
 let durations_of (m : Sysc_machine.t) (o : S.op) : int =
+  let latency () = match fold (Sysc_machine.decode_latency_idx m (decode_bits o)) with
+    | Lit n -> n
+    | e -> (match Sysc_ir.upper e with Some n -> n | None -> Sysc_machine.decode_latency m 0) in
   match o.S.kind with
   | S.Gate1q _ -> m.Sysc_machine.gate1q_ns | S.Gate2q _ -> m.Sysc_machine.gate2q_ns
   | S.Measure _ -> m.Sysc_machine.measure_ns | S.Route -> m.Sysc_machine.route_ns
   | S.RequestAncilla _ -> m.Sysc_machine.reset_ns | S.ReleaseAncilla _ -> 0
   | S.PauliFrameUpdate | S.ParityRecord _ -> m.Sysc_machine.frame_ns
   | S.RequestMagic k -> Sysc_machine.magic_hold m k
-  | S.DecodeSyndrome _ -> m.Sysc_machine.decoder_ns
-  | S.DecodeSyndromeInput (_, i) -> m.Sysc_machine.decoder_ns + (match fold i with Lit n -> n | _ -> 0)
+  | S.DecodeSyndrome _ -> latency ()
+  | S.DecodeSyndromeInput (_, i) -> latency () + (match fold i with Lit n -> n | _ -> 0)
+  | S.DecodeSyndromeStreamed (r, b, w) ->
+      (match fold r, fold b, fold w with
+       | Lit rounds, Lit bits, Lit window -> fst (Sysc_machine.streamed_decode m ~rounds ~bits ~window)
+       | _ -> latency ())
   | _ -> 0
 
 (* The listing's gadgets, for the footprint of a call (set by the listing checks). *)
@@ -535,7 +548,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
             | _ -> o.S.reads in
           List.map site (o.S.sites @ o.S.work)
           @ List.filter_map (band true) o.S.writes
-          @ List.filter_map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ -> true | _ -> false)) reads in
+          @ List.filter_map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ -> true | _ -> false)) reads in
         (* a time no earlier than another: by their literal difference, else by the prover *)
         let after (start : idx) (e : idx) : bool option =
           let t0 = if c6_stats then Unix.gettimeofday () else 0.0 in
@@ -1094,7 +1107,7 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
           | None -> let l = fold bd.S.rlen in fail (Printf.sprintf "a symbolic length `%s`" (pp l)); lin inner sp bd.S.rbase 0 write in
         (S.op_line o, fold o.S.at, fold (Add (o.S.at, Lit (dur o))),
          List.map site (o.S.sites @ o.S.work) @ List.map (band true) o.S.writes
-         @ List.map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ -> true | _ -> false)) o.S.reads) in
+         @ List.map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ -> true | _ -> false)) o.S.reads) in
       (* a call: from its time over the span it charges, on its callee's footprint (every entry
          written: the footprint does not tell reads apart) *)
       let of_call inner n args at =

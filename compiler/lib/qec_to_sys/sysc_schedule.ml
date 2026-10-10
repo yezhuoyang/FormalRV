@@ -80,15 +80,16 @@ let bits_of (bs : band list) : idx =
 (* The decoder's input rate: the classical capacity, or one job's rate when declared. *)
 let decode_cap (m : M.t) = match m.M.decoder_bw with Some d -> min d m.M.classical_bw | None -> m.M.classical_bw
 
-(* A decode whose input does not fit the fixed decoder latency receives an
-   explicit input phase long enough for the capacity. *)
+(* A decode whose input does not fit the decoder latency receives an explicit input phase long
+   enough for the capacity.  The latency is the machine's for the band's width (`decoder_latency_model`,
+   Sysc_machine.decode_latency; the constant `decoder_latency_ns` without it). *)
 let decode_kind (m : M.t) (rounds : idx) (bits : idx) : S.opkind * idx =
   let cap = decode_cap m in
   match lit bits with
-  | Some b when b > 0 && M.rate b m.M.decoder_ns <= cap -> S.DecodeSyndrome rounds, Lit m.M.decoder_ns
+  | Some b when b > 0 && M.rate b (M.decode_latency m b) <= cap -> S.DecodeSyndrome rounds, Lit (M.decode_latency m b)
   | _ ->
       let input = fold (Div (Add (Mul (Lit 1000, bits), Lit (cap - 1)), Lit cap)) in
-      S.DecodeSyndromeInput (rounds, input), fold (Add (Lit m.M.decoder_ns, input))
+      S.DecodeSyndromeInput (rounds, input), fold (Add (M.decode_latency_idx m bits, input))
 
 (* Optimization `derive-decoders` (background maintenance; design 4.6a, F44): the decoders one
    maintained block holds, derived instead of the constant 1.  The block's syndrome is a
@@ -150,6 +151,25 @@ type facts =
   ; demand : int array option         (* None when symbolic *)
   ; live : idx }                      (* change of live ancilla qubits at its start *)
 
+(* Optimization `stream-decodes` (off by default; owner decision 2026-10-10, with
+   `decoder_latency_model`): a decode of a literal syndrome band over literal rounds is the VM's
+   streamed decode (docs/design/STREAMED_DECODE.md): the decoder takes the syndrome while the rounds
+   run, so after the last round it takes the latency of its last job (Sysc_machine.streamed_decode),
+   not of the whole band.  Its window is the rounds times the shortest span of a round helper this
+   compile has scheduled, a lower bound of the time its rounds took (a shorter window charges more
+   decoders, and the VM requires only that the window lie inside the decode's frame).  It charges
+   no classical transfer (the measurements sent the bits) and holds its decoders over
+   [start - window, end] in the VM; here over its own span.  Record and readout decodes stay batch. *)
+let stream_decodes = ref false
+
+let shortest_round (ctx : ctx) : int option =
+  Hashtbl.fold (fun name span acc ->
+    if not (Sysc_expand.is_round_helper name) then acc
+    else match lit span, acc with
+      | Some x, Some y -> Some (min x y)
+      | Some x, None when x > 0 -> Some x
+      | _ -> acc) ctx.spans None
+
 let facts (ctx : ctx) (o : op) : facts =
   let m = ctx.m in
   let d = M.zero_services () in
@@ -176,6 +196,15 @@ let facts (ctx : ctx) (o : op) : facts =
            { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = Some d; live = n }
        | None -> { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = None; live = n })
   | RelA (_, n, _) -> { kind = S.ReleaseAncilla n; dur = Lit 0; demand = Some d; live = fold (Sub (Lit 0, n)) }
+  | Decode (r, bs) when !stream_decodes
+                       && bs <> [] && List.for_all (function BA (Syn, _, _) -> true | _ -> false) bs
+                       && (match lit r, lit (bits_of bs), shortest_round ctx with
+                           | Some x, Some b, Some _ -> x >= 1 && b >= 1 | _ -> false) ->
+      let rounds = Option.get (lit r) and bits = Option.get (lit (bits_of bs)) in
+      let window = Gexpr.checked_mul rounds (Option.get (shortest_round ctx)) in
+      let dur, k = M.streamed_decode m ~rounds ~bits ~window in
+      d.(2) <- k;
+      { kind = S.DecodeSyndromeStreamed (Lit rounds, Lit bits, Lit window); dur = Lit dur; demand = Some d; live = Lit 0 }
   | Decode (r, bs) ->
       let bits = bits_of bs in
       let kind, dur = decode_kind m r bits in
@@ -1216,7 +1245,7 @@ let yield ctx (items : item list) : item list =
              let d' = Array.copy d in
              d'.(3) <- M.rate b input;
              SOp (o, { f with kind = S.DecodeSyndromeInput (r, Lit input)
-                            ; dur = Lit (ctx.m.M.decoder_ns + input); demand = Some d' })
+                            ; dur = Lit (M.decode_latency ctx.m b + input); demand = Some d' })
          | _ -> it)
     | _ -> it) arr)
 
@@ -1469,7 +1498,7 @@ let printed_symbolic ctx (o : op) =
         d.(2) <- 1;
         d.(3) <- (match ub (bits_of bs) with
           | Some 0 -> 0
-          | Some b -> min cap (M.rate b m.M.decoder_ns)
+          | Some b -> min cap (M.rate b (M.decode_latency m b))
           | None -> cap);
         raise_printed d
     | ReqA (_, n, _) ->
@@ -3150,9 +3179,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              note_symbolic o;
              if not (never pr) then printed_symbolic ctx o;
              let bits = bits_of bs and m = ctx.m in
-             let t = decode_cap m * m.M.decoder_ns / 1000 in
+             (* every width up to t fits the latency of the narrowest band (the latency only grows
+                with the width): the plain form there, at the latency of its own width *)
+             let t = decode_cap m * M.decode_latency m 0 / 1000 in
              let pres e = Sub (Lit 1, Sub (Lit 1, e)) in
-             let plain = { f with kind = S.DecodeSyndrome r; dur = Lit m.M.decoder_ns } in
+             let plain = { f with kind = S.DecodeSyndrome r; dur = M.decode_latency_idx m bits } in
              let v = fresh ctx "rv_present" in
              (* a literal upper bound of the width: presences at most 1, `x % m` at most m - 1 *)
              let width_bound = match lit (bound_all_presence bits) with
@@ -3164,7 +3195,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               | _ ->
                   let small = fold (Mul (pr, pres (Sub (Lit (t + 1), bits)))) and big = fold (pres (Sub (bits, Lit t))) in
                   let w = fresh ctx "rv_present" in
-                  let input = fold (Sub (f.dur, Lit m.M.decoder_ns)) in
+                  let input = fold (Sub (f.dur, plain.dur)) in
                   (* exactly one form runs when the band is nonempty: the latency once, the
                      input phase only for the wide form *)
                   barrier (S.Seq (S.ForRange (v, Lit 0, small, plain.dur, emit o plain !base),

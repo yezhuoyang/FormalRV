@@ -1198,6 +1198,35 @@ refusal at parse time, on the listing that has the problem.
 
 ---
 
+### §7h. The decoder's latency as a function of its input (`decoder_latency_model`, 2026-10-10)
+
+`decoder_latency_ns` is one number for every decode, whatever it reads. A decoder's work grows with its
+input, so the machine may instead declare the latency as a function of a job's input bits `n`, with the
+decoder's complexity and its constants (owner decision 2026-10-10):
+
+    machine { ..., decoder_latency_ns: 10000 ns, decoder_latency_model: 10000 + 1000*n/624 ns }
+
+- **Grammar.** The resource-expression grammar over naturals: decimal integers, `n`, `+`, `*`, `/` by a
+  positive constant (floor), `^` by an exponent that does not read `n`, parentheses, and `log2(x)` =
+  ⌈log₂ x⌉ (0 for x ≤ 1; printed `log2[x]` in a listing). `-` and `%` are refused, so the latency never
+  falls as the input grows. Examples: `10000 + 2*n` (linear), `5000 + n*log2(n)/4` (n log n),
+  `10000 + n^2/1000000`.
+- **A batch decode** of `n` bits lasts F(n) after its input. As with the constant, the input is taken
+  during the latency when it fits at the decoder's rate (`decoder_bandwidth`, else the link's), and in an
+  input phase before it otherwise (`input_ns`).
+- **A streamed decode** (`decode_syndrome rounds=R bits=N streamed window_ns=W`, the staged compiler's
+  opt-in `stream-decodes`; `docs/design/STREAMED_DECODE.md`) takes its syndrome while the rounds run, in
+  jobs of `decoder_window_rounds` rounds (all R without the field). After the last round it lasts F of the
+  last job's bits, ⌈N·min(w, R)/R⌉, and holds ⌈F / (W·w/R)⌉ decoders so that the jobs keep pace (more when
+  the bandwidth needs them).
+- **Without the field** every decode lasts `decoder_latency_ns`, as before; `decoder_latency_ns` stays
+  required.
+
+The staged compiler (`compiler/lib/inputs/decoder_latency.ml`, `Sysc_machine.decode_latency`,
+`streamed_decode`) and the resource VM (`decoder_latency_model` in `ftq_vm/ocaml/resource_vm.ml`) read the
+same text and compute the same numbers (`compiler/test/decoder_latency.ml`,
+`ftq_vm/test_ocaml_decoder_latency.py`).
+
 ## §4. Decisions needed, in the order they unblock each other
 
 **A. The one that blocks everything — §3.6.** Is `qubits` **logical patch slots** or **physical

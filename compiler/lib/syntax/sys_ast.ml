@@ -360,6 +360,9 @@ type opkind =
   | RequestMagic of int
   | DecodeSyndrome of idx
   | DecodeSyndromeInput of idx * idx
+  (* `stream-decodes` (docs/design/STREAMED_DECODE.md): rounds, the bits, the window (ns) over
+     which its rounds wrote them; the VM's streamed decode *)
+  | DecodeSyndromeStreamed of idx * idx * idx
   | PauliFrameUpdate
   (* Record parity: write one record bit, the XOR over binder < count of
      (the AND of the bands' parities, AND the 0/1 mask).  A singleton list is
@@ -434,6 +437,8 @@ let opkind_pretty = function
   | DecodeSyndrome r -> Printf.sprintf "decode_syndrome  rounds=%s" (pp (fold_pr r))
   | DecodeSyndromeInput (r, input) -> Printf.sprintf
       "decode_syndrome  rounds=%s  input_ns=%s ns" (pp (fold_pr r)) (pp (fold_pr input))
+  | DecodeSyndromeStreamed (r, bits, window) -> Printf.sprintf
+      "decode_syndrome  rounds=%s  bits=%s  streamed  window_ns=%s ns" (pp (fold_pr r)) (pp (fold_pr bits)) (pp (fold_pr window))
   | PauliFrameUpdate -> "pauli_frame_update"
   | ParityRecord (v, n, m, bd, bits) ->
       Printf.sprintf "parity  bits=%s  \xe2\x8a\x95 %s < %s . (%s \xe2\x88\xa7 %s)"
@@ -612,6 +617,7 @@ let map_indices e body =
     | ReleaseAncilla n -> ReleaseAncilla(e n)
     | DecodeSyndrome n -> DecodeSyndrome(e n)
     | DecodeSyndromeInput(n,t) -> DecodeSyndromeInput(e n,e t)
+    | DecodeSyndromeStreamed(n,b,w) -> DecodeSyndromeStreamed(e n,e b,e w)
     | IdleExtract(n,r) -> IdleExtract(e n,e r)
     | PpmRotate r -> PpmRotate {r with pexp=e r.pexp;pmagic=e r.pmagic;
         prounds=e r.prounds;pbits=e r.pbits}
@@ -985,7 +991,7 @@ let rec count (a : counts) (p : prog) : counts =
           { a with measures = a.measures + 1
           ; merge_reads = a.merge_reads + (if is_merge then 1 else 0) }
       | Route -> { a with routes = a.routes + 1 }
-      | DecodeSyndrome _ | DecodeSyndromeInput _ -> { a with decodes = a.decodes + 1 }
+      | DecodeSyndrome _ | DecodeSyndromeInput _ | DecodeSyndromeStreamed _ -> { a with decodes = a.decodes + 1 }
       | RequestMagic _ -> { a with magic = a.magic + 1 }
       | PauliFrameUpdate ->
           (* A frame update that READS a record band is OUTCOME-CONDITIONED — the
@@ -1322,6 +1328,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
       | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate -> ()
       | DecodeSyndrome r -> ge bound r
       | DecodeSyndromeInput (r, input) -> ge bound r; ge bound input
+      | DecodeSyndromeStreamed (r, bits, window) -> ge bound r; ge bound bits; ge bound window
       | IdleExtract (a, b) -> ge bound a; ge bound b
       | RequestAncilla n | ReleaseAncilla n -> ge bound n
       | PpmRotate r -> ge bound r.pexp; ge bound r.pmagic; ge bound r.prounds; ge bound r.pbits

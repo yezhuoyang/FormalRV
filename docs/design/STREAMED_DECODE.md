@@ -22,6 +22,16 @@ installer is `compiler/_scratch/port_final`, and the pre-install copies are in `
   fallback: 149 of 201. The other 52 are refused.
 - **Still open.** R2 does not queue decodes, or any other service, against machine capacities. For
   GE2021 this shows only with AutoCCZ (see `DECLARED_TRIP_CLOCKS.md`).
+- **The staged compiler (2026-10-10, owner decision; formalrv-e1).** `qec_sys_staged --opt stream-decodes`
+  emits the streamed form for every decode of a literal syndrome band over literal rounds
+  (`Sysc_schedule.stream_decodes`). Its window is the rounds times the shortest round-helper span of the
+  compile, a lower bound of the rounds' time (fewer ns of window charge more decoders, and the VM checks
+  only that the window lies inside the frame). Record and readout decodes stay batch.
+- **The latency as a function of the input (2026-10-10).** With the machine's `decoder_latency_model`
+  (`MachineSpectable.md` §7h) a batch decode lasts F(its bits), and a streamed one F of its last job of
+  `decoder_window_rounds` rounds, holding enough decoders for the jobs to keep pace. This answers point 1
+  below (a uniform reaction time) for any model the machine states; without the field the rule is the
+  one below, unchanged.
 
 ## The rule today
 

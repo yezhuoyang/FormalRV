@@ -1036,6 +1036,39 @@ let quantity line expected text =
     (match List.assoc_opt b units with Some n->n | None->fail line "UNIT" ("expected ns, found "^b))
     else fail line "UNIT" ("expected "^expected^", found "^b) in
   Bin('*',expression line a,N factor)
+(* `decoder_latency_model: F ns` (owner decision 2026-10-10): the decoder's latency as an expression in
+   a decode job's input bits `n`, the record bits it reads (the compiler's Decoder_latency, the same
+   rules): naturals, `n`, `+`, `*`, `/` by a positive constant (floor), `^` by an exponent that does not
+   read `n`, and `log2[x]` = ceil(log2 x) (0 for x <= 1).  `-` and `%` are refused, so F is
+   nondecreasing in n.  A decode then lasts F(n) after its input; without the field, the constant
+   decoder_latency_ns. *)
+let decoder_model : (string * expr) option ref = ref None
+let rec check_decoder_model line = function
+  | N _ | Large _ -> ()
+  | V "n" -> ()
+  | V v -> fail line "DECODER_MODEL" ("decoder_latency_model reads "^v^"; only n is defined")
+  | Bin (('+'|'*'),a,b) -> check_decoder_model line a; check_decoder_model line b
+  | Bin ('/',a,b) -> check_decoder_model line a;
+    (match b with N d when d>0 -> () | Large z when Z.sign z>0 -> ()
+     | _ -> fail line "DECODER_MODEL" "a divisor of decoder_latency_model must be a positive constant")
+  | Bin ('^',a,b) -> check_decoder_model line a; check_decoder_model line b;
+    if expr_mentions "n" b then fail line "DECODER_MODEL" "an exponent of decoder_latency_model must not read n"
+  | Table ("log2",a) -> check_decoder_model line a
+  | Bin (('-'|'%'),_,_) -> fail line "DECODER_MODEL" "decoder_latency_model refuses - and % (the latency must not decrease as the input grows)"
+  | _ -> fail line "DECODER_MODEL" "decoder_latency_model: constants, n, +, *, /, ^ and log2[...] only"
+let decoder_model_latency line f n =
+  let rec ev = function
+    | N c -> Z.of_int c | Large z -> z | V _ -> Z.of_int n
+    | Bin ('+',a,b) -> Z.add (ev a) (ev b)
+    | Bin ('*',a,b) -> Z.mul (ev a) (ev b)
+    | Bin ('/',a,b) -> Z.div (ev a) (ev b)
+    | Bin ('^',a,b) -> let k=ev b in
+      if Z.gt k (Z.of_int 64) && Z.gt (ev a) Z.one then fail line "DECODER_MODEL" "decoder latency exceeds the integer range";
+      Z.pow (ev a) (Z.to_int k)
+    | Table (_,a) -> let x=ev a in if Z.leq x Z.one then Z.zero else Z.of_int (Z.numbits (Z.sub x Z.one))
+    | _ -> fail line "DECODER_MODEL" "unsupported decoder_latency_model term" in
+  let z=ev f in
+  if Z.sign z>=0 && Z.fits_int z then Z.to_int z else fail line "DECODER_MODEL" "decoder latency exceeds the integer range"
 let qvalue line env bounds expected text = constant line expected (eval line env bounds (quantity line expected text))
 let qvalue_z line env bounds expected text =
   let a=eval line env bounds (quantity line expected text) in
@@ -1077,7 +1110,18 @@ let optional_machine_units = ["decoder_bandwidth","bits/us";"classical_memory","
 let fields line allowed s =
   let prefix,s=split_at line s "{" in let s,suffix=split_at line s "}" in
   if not(List.mem prefix ["machine";"resource"]) || suffix<>"" then fail line "SPEC_SYNTAX" "unexpected text outside quantity block";
+  let models=ref 0 in
+  if List.mem_assoc "decoder_latency_ns" allowed then decoder_model:=None;
   let result=List.concat(List.map(fun field->let k,v=split_at line field ":" in
+    if k="decoder_latency_model" && List.mem_assoc "decoder_latency_ns" allowed then (
+      (* the machine's latency model: kept apart from the integer fields *)
+      let t=trim v in
+      let i=try String.rindex t ' ' with Not_found->fail line "UNIT" "decoder_latency_model needs its unit ns" in
+      let a,u=cut t i in
+      if trim u<>"ns" then fail line "UNIT" ("decoder_latency_model is in ns, found "^u);
+      incr models; if !models>1 then fail line "DUPLICATE_FIELD" "duplicate decoder_latency_model";
+      let f=expression line (trim a) in check_decoder_model line f;
+      decoder_model:=Some (trim a,f); []) else
     let unit=match List.assoc_opt k allowed with Some u->u | None->fail line "SPEC_FIELD" ("unknown field "^k) in
     if k<>"service_window" then [k,quantity line unit v] else (
       (* both ends carry the one written unit *)
@@ -3280,6 +3324,7 @@ let interpret source =
  let factory_autoccz=List.assoc_opt "factory_autoccz" source.specs in
  let maintenance=List.assoc_opt "maintenance" source.specs in
  let decoder_bandwidth=List.assoc_opt "decoder_bandwidth" source.machine in
+ let decoder_window_rounds=List.assoc_opt "decoder_window_rounds" source.machine in
  let maintenance_round=match maintenance with
    | Some spec when List.mem_assoc "round" spec -> Some (spec_value 0 source.env [] spec "round")
    | _ -> None in
@@ -5136,6 +5181,11 @@ let interpret source =
         if opcode="parity" && !parity_bits>nr then fail line "PARITY" "parity reads more bits than its read hull holds";
         let nr=if opcode="parity" then !parity_bits else nr in
         let traffic=add line nr nw in
+        (* decoder_latency_model: a batch decode lasts F(its input bits) after its input phase *)
+        let duration=if opcode<>"decode_syndrome" || streamed then duration else
+          (match !decoder_model with
+           | None -> duration
+           | Some (_,f) -> add line (decoder_model_latency line f traffic) (Option.value ~default:0 input)) in
         if opcode="measure" && nw<>1 then fail line "MEASUREMENT_OUTPUT" "one explicit record output required";
         if opcode<>"measure" && opcode<>"parity" && nw<>0 then fail line "RECORD_WRITER" "only measurement and record parity produce records";
         if opcode="decode_syndrome" && (traffic=0 || writes<>"") then fail line "DECODE_INPUT" "decoder requires nonempty record input and no writes";
@@ -5149,6 +5199,19 @@ let interpret source =
             | _ -> fail line "DECODE_INPUT"
                 "a streamed decode needs its input window: window_ns=, or a machine maintenance_round")) in
         let stream_decoders=ref 1 in
+        (* decoder_latency_model and a streamed decode: the stream is decoded in jobs of the machine's
+           decoder_window_rounds rounds (every round of the decode without it), arriving every
+           window x w / rounds ns; the last job's latency F(its bits) follows the last round, and at
+           least ceil(F / arrival) decoders run so the jobs keep pace *)
+        let stream_latency,stream_jobs=if not streamed then duration,1 else (match !decoder_model with
+          | None -> duration,1
+          | Some (_,f) ->
+            let nbits=Option.value ~default:traffic stream_bits and r=max 1 !decode_rounds in
+            let w=match decoder_window_rounds with Some w when w>0 -> min w r | _ -> r in
+            let lat=decoder_model_latency line f ((mul line nbits w + r - 1)/r) in
+            let arrival=max 1 (mul line stream_window w / r) in
+            lat,max 1 ((lat + arrival - 1)/arrival)) in
+        let duration=if streamed then stream_latency else duration in
         let duration=match decoder_bandwidth with
           | Some bw when opcode="decode_syndrome" ->
             if bw<=0 then fail line "DECODER_THROUGHPUT" "decoder_bandwidth must be positive";
@@ -5156,14 +5219,14 @@ let interpret source =
             if streamed then (
               let nbits=Option.value ~default:traffic stream_bits in
               let per_window=mul line stream_window bw in
-              let k=max 1 ((mul line nbits 1000 + per_window - 1)/per_window) in
+              let k=max stream_jobs ((mul line nbits 1000 + per_window - 1)/per_window) in
               stream_decoders:=k;
               let per=(mul line nbits 1000 + mul line k bw - 1)/(mul line k bw) in
               add line duration (max 0 (per - stream_window)))
             else (let span=Option.value ~default:duration input in
               if need>span then fail line "DECODER_THROUGHPUT" (Printf.sprintf "decode reads %d bits in %d ns, faster than decoder_bandwidth %d bits/us" traffic span bw);
               duration)
-          | _ -> duration in
+          | _ -> (if streamed then stream_decoders:=stream_jobs); duration in
         (* Factory holds (owner decision 2026-10-07): a magic request is held for its own factory's
            latency, not the machine-wide magic_state_latency_ns, which is used only for a contract
            without a latency. *)

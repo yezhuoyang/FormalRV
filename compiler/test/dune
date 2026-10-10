@@ -1288,6 +1288,11 @@
  (modules staged_surgery_window)
  (libraries formalrv_compile))
 
+(test
+ (name decoder_latency)
+ (modules decoder_latency)
+ (libraries formalrv_compile))
+
 ; flexlink's 2 GiB stack reserve for the executables below that recurse deeply on large listings. The flag
 ; is Windows-only (gcc on Linux and macOS rejects `-stack`); there, raise the limit with `ulimit -s`.
 (rule

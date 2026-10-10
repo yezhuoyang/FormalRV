@@ -45,6 +45,7 @@ let mentions_name name body =
     | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate -> false
     | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> index n
     | DecodeSyndromeInput (n, input) -> index n || index input
+    | DecodeSyndromeStreamed (n, b, w) -> index n || index b || index w
     | IdleExtract(n,r) -> index n || index r
     | PpmRotate r -> List.exists index [r.pexp;r.pmagic;r.prounds;r.pbits]
     | ParityRecord (v,n,m,bd,bits) ->
@@ -129,6 +130,7 @@ let validate (file : sys_file) =
         | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate -> ()
         | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> index n
         | DecodeSyndromeInput (n, input) -> index n; index input
+        | DecodeSyndromeStreamed (n, b, w) -> index n; index b; index w
         | IdleExtract (n,r) -> index n; index r
         | PpmRotate r -> List.iter index [r.pexp;r.pmagic;r.prounds;r.pbits]
         | ParityRecord (v,n,m,bd,bits) ->

@@ -31,6 +31,7 @@ type t =
   ; routes : int option          (* route operations in flight *)
   ; classical_memory : int option       (* bits of live classical state; an admission capacity *)
   ; decoder_window_rounds : int option  (* rounds of syndrome history per maintained block *)
+  ; decoder_model : Decoder_latency.t option  (* `decoder_latency_model`: the latency as F(input bits) *)
   ; kvs : (string * int) list    (* the authored declaration, for the output block *)
   ; factory : Factory_decl.t option
   ; factory_ccz : Factory_decl.t option
@@ -63,6 +64,9 @@ let of_text (text : string) : t =
   ; routes = List.assoc_opt "routes" kvs
   ; classical_memory = List.assoc_opt "classical_memory" kvs
   ; decoder_window_rounds = List.assoc_opt "decoder_window_rounds" kvs
+  ; decoder_model = (match Machine_decl.latency_model_of_text text with
+      | None -> None
+      | Some f -> (try Some (Decoder_latency.parse f) with Decoder_latency.Bad msg -> refuse "%s" msg))
   ; kvs
   ; factory = Factory_decl.of_text text
   ; factory_ccz = Factory_decl.of_text_named "factory_ccz" text
@@ -85,6 +89,64 @@ let rate (count : int) (duration : int) : int =
   if duration <= 0 then refuse "a service with traffic needs a positive duration";
   let n = Gexpr.checked_mul 1000 count in
   n / duration + (if n mod duration = 0 then 0 else 1)
+
+(* The decoder's latency for a job of [bits] input bits (`decoder_latency_model`, F(bits);
+   without it the constant `decoder_latency_ns`), after its input has arrived. *)
+let decode_latency (m : t) (bits : int) : int =
+  match m.decoder_model with
+  | None -> m.decoder_ns
+  | Some f -> (try Decoder_latency.eval f bits with Decoder_latency.Bad msg -> refuse "%s" msg)
+
+(* The same for a width that may be symbolic: F with `n` the width.  A `log2` term is taken at
+   its argument's literal value, else at its literal upper bound (F is nondecreasing, so the
+   bound charges at least the latency of every width); one with neither is refused. *)
+let decode_latency_idx (m : t) (bits : Gexpr.idx) : Gexpr.idx =
+  match m.decoder_model with
+  | None -> Gexpr.Lit m.decoder_ns
+  | Some f ->
+      let open Gexpr in
+      let rec go = function
+        | Lit c -> Lit c
+        | Var _ -> bits
+        | Add (a, b) -> Add (go a, go b)
+        | Mul (a, b) -> Mul (go a, go b)
+        | Div (a, b) -> Div (go a, go b)
+        | Pow (a, b) -> Pow (go a, go b)
+        | Arr (_, a) ->
+            let a = fold (go a) in
+            (match fold a with
+             | Lit x -> Lit (Decoder_latency.ceil_log2 x)
+             | _ -> (match Sysc_ir.upper (Sysc_ir.bound_all_presence a) with
+                 | Some u -> Lit (Decoder_latency.ceil_log2 u)
+                 | None -> refuse "decoder_latency_model: log2 of the symbolic width %s, which has no literal bound" (pp a)))
+        | e -> refuse "decoder_latency_model: unsupported term %s" (pp e) in
+      fold (go f.Decoder_latency.expr)
+
+(* A streamed decode (`stream-decodes`; the VM's stage SD, docs/design/STREAMED_DECODE.md) of [bits]
+   bits over [rounds] rounds that wrote them within [window] ns: its duration after its last round
+   and the decoders it holds over [start - window, start + duration], as the VM computes them.  With
+   `decoder_latency_model` the stream is decoded in jobs of `decoder_window_rounds` rounds (every
+   round without it): the last job's latency F(its bits) follows the last round, and at least
+   ceil(F / the jobs' arrival interval) decoders run so the jobs keep pace.  With
+   `decoder_bandwidth`, enough decoders to take the bits within the window, and any remainder of
+   the input after the window added. *)
+let streamed_decode (m : t) ~(rounds : int) ~(bits : int) ~(window : int) : int * int =
+  let mul = Gexpr.checked_mul in
+  let latency, jobs = match m.decoder_model with
+    | None -> m.decoder_ns, 1
+    | Some _ ->
+        let r = max 1 rounds in
+        let w = match m.decoder_window_rounds with Some w when w > 0 -> min w r | _ -> r in
+        let lat = decode_latency m ((mul bits w + r - 1) / r) in
+        let arrival = max 1 (mul window w / r) in
+        lat, max 1 ((lat + arrival - 1) / arrival) in
+  match m.decoder_bw with
+  | Some bw ->
+      let per_window = mul window bw in
+      let k = max jobs ((mul bits 1000 + per_window - 1) / per_window) in
+      let per = (mul bits 1000 + mul k bw - 1) / mul k bw in
+      (latency + max 0 (per - window), k)
+  | None -> (latency, jobs)
 
 let factory_for (m : t) (kind : int) : Factory_decl.t =
   match kind, m.factory_ccz, m.factory with

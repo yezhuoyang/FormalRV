@@ -1623,7 +1623,7 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
     | S.Seq (a, b) -> cadd (go a) (go b)
     | S.Op o ->
         (match o.S.kind with
-         | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ ->
+         | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ ->
              List.fold_left (fun acc (r : S.rec_band) ->
                let k = match r.S.rreg with
                  | S.CSyn | S.CSeam -> "decoded:syndrome"
@@ -2590,7 +2590,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
                ws := List.filter_map (band (fold (Add (o.S.at, Lit machine.M.measure_ns))) "a measurement") o.S.writes @ !ws
            | S.ParityRecord _ ->
                ws := List.filter_map (band (fold (Add (o.S.at, Lit machine.M.frame_ns))) "a record parity") o.S.writes @ !ws
-           | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ ->
+           | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ ->
                rs := List.filter_map (band o.S.at "a decode") o.S.reads @ !rs
            | _ -> ())
       | S.ForRange (v, lo, hi, per, b) ->

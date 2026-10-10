@@ -35,7 +35,10 @@ let machine_block (m : Sysc_machine.t) : string list =
   let fields = List.filter_map (fun (k, out) ->
     Option.map (fun v -> Printf.sprintf "%s: %d %s" out v (Machine_decl.unit_for out))
       (List.assoc_opt k m.Sysc_machine.kvs)) order in
-  [ "machine { " ^ String.concat ", " fields ^ " }" ]
+  let model = match m.Sysc_machine.decoder_model with
+    | Some f -> [ Printf.sprintf "%s: %s ns" Machine_decl.latency_model_key f.Decoder_latency.text ]
+    | None -> [] in
+  [ "machine { " ^ String.concat ", " (fields @ model) ^ " }" ]
 
 (* The machine's own specs (its factories), as the listing prints them back. *)
 let machine_specs (m : Sysc_machine.t) : string list =
@@ -306,7 +309,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -350,8 +353,8 @@ type qubits_contracts =
   ; q_per_instance : (string * int * int) list }
 
 (* how long an operation of a listing lasts on the machine *)
-let op_hold (m : Sysc_machine.t) (k : Sys_ast.opkind) : idx option =
-  match k with
+let op_hold (m : Sysc_machine.t) (o : Sys_ast.op) : idx option =
+  match o.Sys_ast.kind with
   | Sys_ast.Gate1q _ -> Some (Lit m.Sysc_machine.gate1q_ns)
   | Sys_ast.Gate2q _ -> Some (Lit m.Sysc_machine.gate2q_ns)
   | Sys_ast.Measure _ -> Some (Lit m.Sysc_machine.measure_ns)
@@ -359,8 +362,10 @@ let op_hold (m : Sysc_machine.t) (k : Sys_ast.opkind) : idx option =
   | Sys_ast.RequestAncilla _ -> Some (Lit m.Sysc_machine.reset_ns)
   | Sys_ast.ReleaseAncilla _ -> Some (Lit 0)
   | Sys_ast.RequestMagic k -> Some (Lit (Sysc_machine.magic_hold m k))
-  | Sys_ast.DecodeSyndrome _ -> Some (Lit m.Sysc_machine.decoder_ns)
-  | Sys_ast.DecodeSyndromeInput (_, input) -> Some (fold (Add (Lit m.Sysc_machine.decoder_ns, input)))
+  | Sys_ast.DecodeSyndrome _ -> Some (Sysc_machine.decode_latency_idx m (Sysc_keep.decode_bits o))
+  | Sys_ast.DecodeSyndromeInput (_, input) ->
+      Some (fold (Add (Sysc_machine.decode_latency_idx m (Sysc_keep.decode_bits o), input)))
+  | Sys_ast.DecodeSyndromeStreamed _ -> Some (Lit (Sysc_keep.durations_of m o))
   | Sys_ast.PauliFrameUpdate | Sys_ast.ParityRecord _ -> Some (Lit m.Sysc_machine.frame_ns)
   | _ -> None
 
@@ -515,6 +520,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   Sysc_expand.colour_rounds := List.mem "colour-rounds" opts;
   Sysc_expand.route_rounds := List.mem "route-rounds" opts;
   Sysc_expand.layered_windows := List.mem "layered-windows" opts;
+  Sysc_schedule.stream_decodes := List.mem "stream-decodes" opts;
   Sysc_expand.round_major := List.mem "round-major" opts;
   Sysc_expand.layered_rounds := List.mem "layered-rounds" opts;
   Sysc_expand.local_rounds := List.mem "local-rounds" opts;

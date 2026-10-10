@@ -46,7 +46,7 @@ type ctx =
      many measure qubits per block while it is held *)
   ; patch : (int * int) option
   (* how long an operation lasts (None: not known) *)
-  ; hold : S.opkind -> idx option
+  ; hold : S.op -> idx option
   (* the footprint rule.  false: per instance, the footprint of one called instance (the
      meaning of a gadget's `qubits`).  true: per summarised region, for a VM that measures a
      callee once for a whole loop of calls and adds the lent sites of several trips: a call in
@@ -58,7 +58,7 @@ type ctx =
   ; mutable order : int                               (* the statements met, in listing order *)
   ; weights : (string, int) Hashtbl.t }               (* the statements of a gadget and of all it calls *)
 
-let make ?(region = false) ~(params : B.env) ~(patch : (int * int) option) ~(hold : S.opkind -> idx option)
+let make ?(region = false) ~(params : B.env) ~(patch : (int * int) option) ~(hold : S.op -> idx option)
     (gadgets : S.gadget list) : ctx =
   let t = Hashtbl.create 64 in
   List.iter (fun (g : S.gadget) -> Hashtbl.replace t g.S.gname g) gadgets;
@@ -180,7 +180,7 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
     | S.Op o :: rest ->
         next ();
         let maintained = List.exists (fun (s : S.site) -> s.S.spauli <> None) o.S.sites in
-        spans (lower sc o.S.at) (after (late o.S.at) (match c.hold o.S.kind with Some d -> late d | None -> never));
+        spans (lower sc o.S.at) (after (late o.S.at) (match c.hold o with Some d -> late d | None -> never));
         (match o.S.kind with
          | S.RequestAncilla n ->
              let k = upper "a request's size" sc n in

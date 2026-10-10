@@ -5359,6 +5359,7 @@ let hold_of (m : machine) (k : opkind) : int =
       (match fold input with
        | Lit n when n > 0 && n <= max_int - m.decoder_latency_ns -> n + m.decoder_latency_ns
        | _ -> refuse "decoder input interval must be evaluated before concrete scheduling")
+  | DecodeSyndromeStreamed _ -> refuse "a streamed decode is the staged compiler's (stream-decodes); R2 does not schedule one"
   | RequestMagic _ -> m.magic_state_latency_ns
   | PpmRotate _ -> rotation_hold_ns m
   | IdleExtract _ -> checked_add (checked_add (checked_mul 4 m.gate2q_ns) m.measure_ns) m.reset_ns
