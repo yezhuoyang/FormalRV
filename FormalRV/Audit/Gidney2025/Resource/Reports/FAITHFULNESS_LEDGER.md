@@ -564,3 +564,26 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   (415 blocks, three per arithmetic bit, all live for the whole run). Cold storage (−62,192) and the compute
   peak (−126,507) are below the paper's. The paper's own one-million claim keeps 102,136 of slack; our cold
   storage and compute fit inside its figures.
+
+**Merged surgery rounds and the decoder model (2026-10-10, formalrv-e1).** Measured against the current point
+(19.05 d); [gap study 2.9, 2.10 and 6](GAP_ATTRIBUTION.md#29-merged-surgery-rounds-and-the-decoder-model-measured-2026-10-10).
+- **Merged rounds.** Branch `g25-merge-windows` (local, not installed; for formalrv-17's review): `prepare_qec --opt merge-windows` measures 70
+  top-level product groups by surgery windows (merged-code rounds, certified), and `qec_sys_staged --opt
+  layered-windows` runs a window round as one layered round (1,175 ns), checked by C2 from the emitted body.
+  Validated at 19.64 d (+0.59 d), 1,057,940 peak qubits. A window's outcome waits for the decode of its merged
+  syndrome; a serial merge's outcome does not.
+- **Decoder model (A).** Our decoder starts after a decode's last round and charges its whole input at
+  624 bits/µs; the paper assumes a 10 µs reaction time (l.91). With `decoder_bandwidth` ×25 (a decoder that
+  keeps pace with the stream) the current point is validated at **15.13 d (−3.92 d, −20.6%)** and the windows
+  at 15.05 d: merged rounds save 0.08 d there. Per prime 76.05 → 60.40 s, cold streaming and lookups about
+  6 s each.
+- **Serial merge timing is optimistic (A).** Its outcome is decided from its cat-state records before the
+  blocks' syndromes are decoded (about 197 µs against 488 µs in an adder cell); correcting the outcome with
+  the data syndrome would add about 35 µs per merge step on our decoder model. No VM verdict changes.
+- **Routing (A).** No surface round uses the `local-rounds` exemption (`L2 round blocks: 0 calls`): L2b does
+  not prove one call of each surface helper (`mxDescending`: the upper bound needs `rv_database = 0`, a
+  quantified `requires` and `dim ≤ 1695`; `powerProductRelease`: a release not proved apart from the held
+  block), so every surface round keeps a 1,249-qubit route, and nine of them saturate the routing service. A
+  fan's merged extraction round is `131*(W - 1) + 1175 ns`.
+- **Still open.** The paper's adder block, wandering ANDs (the lookup release, 47.4 of a 6-bit lookup's
+  104.4 ms), cold accesses that merge only the accessed patch, and the L2b proof for the surface helpers.

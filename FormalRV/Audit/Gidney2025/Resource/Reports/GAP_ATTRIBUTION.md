@@ -36,7 +36,7 @@ a counterfactual compile yet (section 6).
 | Quantity | Paper | Ours | Factor | Where the difference goes |
 |---|---|---|---:|---|
 | Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger, 2026-10-08](FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
-| Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. |
+| Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. **At the current point (19.05 d)**, our decoder model, which charges a decode's whole input after its last round where the paper assumes a 10 µs reaction time, is 3.92 d (2.9, 6); merged surgery rounds change the runtime by under 0.6 d either way (2.9). |
 | Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). **On the paper's 1,000,000-qubit machine** (installed 2026-10-10): with the phase gradient on the discrete-log blocks, 994,486 qubits and 18.86 d (3.4). **With the yoked outer-check workspace charged** (3.3): 1,050,388 qubits and 19.05 d, 5.0% over one million, the excess our hot registers. |
 | Logical qubits | 1,409 at the loop-4 peak; 1,537 with idle hot patches (l.1167, l.1173) | 1,791 declared, all live for the whole run | 1.27 | **Attributed by register** (section 4): every register keeps its own range, arithmetic registers take 3 blocks per bit, and the phase gradient and power-product workspace stay allocated. |
 | Logical failure per shot | 6.7% at 10⁻¹⁵ per logical-qubit round, d = 25 (l.1155–1160) | the located-noise term is 2.16 at that rate: vacuous | — | **A consequence of the runtime** (section 2.7): the error budget needs pI ≤ 4.6·10⁻¹⁷ on our schedule. |
@@ -177,6 +177,114 @@ each, and leave the yoke checks to their own outer cycle; streaming one qubit wo
 blocks, so this is a choice of our model. How lattice surgery should run on a yoked logical is settled
 neither by our model nor by the paper, which names the yoke measurements during streaming as its worry and
 leaves the schedule to future work (G-stream, l.1176–1180). **Open; ours is conservative.**
+
+### 2.9 Merged surgery rounds and the decoder model (measured 2026-10-10)
+
+Section 2.6 found that our merge step measures the logical product 25 times through a cat state and only then
+runs the blocks' 25 rounds; lattice surgery measures the seam inside the merged patch's own rounds. We built
+that construction and measured it. **It is not installed.**
+
+**What was built** (branch `g25-merge-windows`, local and awaiting formalrv-17's review; both options off by default; every staged checker passing):
+- `prepare_qec --opt merge-windows`: a product group at the top of a unit body is measured by one surgery
+  window, the merged code's rounds (formalrv-17's generator: a part, or a bridged system over several
+  blocks), certified by `Qec_surgery_certificate`. In this program: 70 windows of 7 shapes (the adder cells'
+  state-consuming products, the Y-state synthesis items, the QFT stage); the 136 merges inside loops and
+  guards stay serial.
+- `qec_sys_staged --opt layered-windows`: a window round runs as one layered round, as our round helpers do:
+  1,175 ns instead of 8,925 ns in row order. C2 reads every row's circuit from the emitted round and refuses
+  an interleaving whose non-commuting gates cross. P6 reads a window's outcome parity by its band, not as the
+  whole syndrome register (which ran an adder cell's three windows one after another). With `parallel-decode`
+  a window decodes one job per slot, as a serial merge decodes block by block.
+
+**Result.** The same `.qppm` and `.qec` recipe with `merge-windows`, the current point's machine and staged
+recipe; the VM (installed `9dabe3ba`) with the listing's header raised to 1,100,000 qubits, so runtimes are
+compared:
+
+| Listing | VM verdict | Runtime | Peak qubits |
+|---|---|---:|---:|
+| current point, serial merges (`Counterfactual_q1051k_ws`) | RESOURCE_VALIDATED | 19.05 d | 1,050,388 |
+| windows, rounds in row order | RESOURCE_VALIDATED | 35.68 d | 1,056,067 |
+| windows, layered rounds, outcome read by its band | RESOURCE_VALIDATED | 20.24 d | 1,057,940 |
+| windows, also decoded per slot | RESOURCE_VALIDATED | 19.64 d | 1,057,940 |
+
+**Why windows lose on our machine model.** A window's merged rounds are shorter than a serial merge:
+25 × 1,550 ns = 38.75 µs, against 17.5 µs of cat-state products plus 29.4 µs of block rounds. But a window's
+outcome is a parity of the merged code's last round, so it waits for the decode of the merged syndrome. Our
+decoder model starts a decode after its last round and charges the whole input, at 624 bits/µs per decoder,
+before the 10 µs latency: 26.0 µs per slot. The serial merge reads its outcome from its 50 cat-state records
+alone (10 µs), and decodes the blocks' syndromes off the critical path. To the outcome: window ≈ 75 µs, serial
+≈ 57 µs. An adder cell takes 561 µs with windows, 523 µs serial.
+
+**The paper's assumption.** The paper assumes "a control system reaction time of 10 microseconds" (l.91,
+l.1223): a decoder that keeps pace with the syndrome stream and answers 10 µs after the last round.
+Counterfactual: `decoder_bandwidth` 624 → 15,600 bits/µs (×25, so a 25-round decode's input costs one round,
+as if streamed), everything else unchanged:
+
+| Listing, streaming decoder | Runtime | Against the same listing at 624 bits/µs |
+|---|---:|---:|
+| serial merges (the current point) | 15.13 d | −3.92 d (−20.6%) |
+| windows (layered, decoded per slot) | 15.05 d | −4.59 d (−23.4%) |
+
+With the paper's decoder the windows are 0.08 d (0.5%) faster than the serial merges on the same decoder;
+on ours they are 0.59 d slower. **Merged rounds, as we build them, are not where the runtime gap is; our
+decoder model is (3.92 d, section 6).** The window construction stays on its branch.
+
+**A second finding: the serial merge decides its outcome before its data syndrome is decoded.** In the current
+listing an adder cell's merge outcomes are decoded by about 197 µs and steer the readouts that follow, while the
+blocks' syndromes are decoded at about 488 µs. A data error during the cat-state products flips every later
+product outcome; telling it from measurement errors needs the data syndrome. A decoder that corrects the
+outcome with the data syndrome puts the blocks' decode (25 µs input and 10 µs latency, blocks in parallel) on
+the serial merge's critical path too, about 35 µs per merge step. Our serial timing is in this sense optimistic
+under our own decoder model (A). The VM checks the listing's times and services, not what a decode can
+infer, so no verdict changes; the critical path would.
+
+**Qubits.** A window holds every check qubit of its merged rounds at once (1,298 for two slots), and the
+adder cell's three windows run together: the peak rises by 7,552 to 1,057,940, above the current point's
+1,051,000-qubit machine.
+
+**Left open.** The two slots of a window round serialize on their shared bridge qubit (1,550 ns instead of
+1,175 ns per round, 9.4 µs per window); one round unit per window would remove it. C6 leaves 173 overlapping
+loops to the VM (92 serial): consecutive rounds' slot calls overlap by 800 ns on the bridge qubit, whose gates
+commute.
+
+### 2.10 The current point's prime (measured 2026-10-10)
+
+Sections 2.3–2.6 decompose the 28.42 d listing. The current point (19.05 d) spends **76.0 s per prime**
+against the paper model's 1.832 s (42×; `Tools/GapStudy/gap_tables.py` on the listing):
+
+| Kind | Per prime | Share |
+|---|---:|---:|
+| lookups | 32.87 s | 43.2% |
+| streaming the exponent between cold and hot storage | 11.10 s | 14.6% |
+| measured fix-ups, reserved as taken | 9.82 s | 12.9% |
+| additions (in-place adder 8.72 s, the others 7.89 s) | 16.61 s | 21.8% |
+| phaseups | 3.64 s | 4.8% |
+| X readouts, copies, pitch remainder | 2.01 s | 2.6% |
+
+A 6-bit lookup (`lookupPP`) is 104.4 ms (the paper: at most 2 ms):
+- **its release, 47.4 ms**: each of the power product's ANDs is uncomputed and corrected in place, a step of
+  667 µs: seven blocks of 25 rounds in sequence and a fix-up of four more, reserved as taken. The paper's ANDs *wander*:
+  their corrections fold into the classical control (l.1509–1518). **A**: a `.prog` construction we have not
+  built;
+- **its 64 fan-out entries, 34.4 ms** (537 µs each): 25 cat rounds of the 23-member fan at 5,060 ns, 25 rounds
+  of the fan's merged extraction over 23 blocks at 3,926 ns, and six 25-round blocks;
+- **its power product, 22.7 ms.**
+
+**Routing.** The fan's extraction round is `every 131*(W - 1) + 1175 ns`, 3,926 ns at W = 22: its 22 members'
+rounds start 131 ns apart (section 2.8 found the same). Each surface round reserves its route's bandwidth,
+1,249 qubits per 100 ns route latency (12,490 qubits/µs), for the round's span, and the machine's 121,680
+qubits/µs admits nine at once: 1,175 ns / 9 ≈ 131 ns. Every VM verdict of this program has the routing service
+at its limit. A surface patch's own round is nearest-neighbour and needs no route (the `local-rounds`
+exemption), but in this program L2b does not prove that the round helpers' calls each name one block, so both
+surface helpers keep their routes (`keep-routes`) and no call uses the exemption (`L2 round blocks: 0 calls`).
+A compile without `keep-routes` names the two calls it does not prove:
+- `surfaceRound__Surface` in `mxDescending`, block `244783 + 625·(rv_database + base + 3q − 1280)`: its upper
+  bound needs `rv_database = 0` (every call passes the program's 0, but no fact says so), the gadget's
+  quantified `requires` `∀ k < W . base + 3k < dim` at k = q, and `dim ≤ 1695`;
+- `surfaceRoundLogicalAncilla__Surface` in `powerProductRelease`: a call in the same trip is not proved apart
+  from the held block (the logical-ancilla clause (b)).
+
+**A**: a gap in our prover, not in the machine.
 
 ## 3. Physical qubits
 
@@ -391,6 +499,15 @@ A run takes about 40 min of compile and 7 min of VM.
 
 Measured 2026-10-10: the cold code with its outer workspace patches (3.3): 1,050,388 qubits and 19.05 d on
 1,051,000 qubits; refused at 1,000,000.
+
+Measured 2026-10-10 against that point (19.05 d), staged compiler with the same recipe, installed VM
+`9dabe3ba`, the listing's header raised to 1,100,000 qubits:
+
+| Run | Change | VM verdict | Runtime | Against 19.05 d | What it shows |
+|---|---|---|---:|---:|---|
+| streaming decoder | `decoder_bandwidth` 624 → 15,600 bits/µs (×25: a 25-round decode's input costs one round, as for a decoder that keeps pace with the syndrome stream, the paper's 10 µs reaction time) | RESOURCE_VALIDATED, 1,050,388 peak qubits | 15.13 d | −3.92 d (−20.6%) | **Ours (A): our decoder model** charges a decode's whole input after its last round. Per prime 76.05 → 60.40 s: streaming between cold and hot −6.16 s (each cold access decodes the whole yoked block's syndrome through one decoder), lookups −6.04 s, fix-ups −1.52 s, additions −0.81 s, phaseups −0.69 s. |
+| merged surgery rounds | `merge-windows` and `layered-windows` (2.9) | RESOURCE_VALIDATED, 1,057,940 peak qubits | 19.64 d | +0.59 d | On our decoder model a window's outcome waits for its merged decode; the serial merge's does not. |
+| both | the two rows above together | RESOURCE_VALIDATED, 1,057,940 peak qubits | 15.05 d | −4.00 d (−21.0%) | Against the streaming decoder alone, the windows save 0.08 d (0.5%). |
 
 The constructions that would remove the largest terms of ours are not in our program: the paper's adder
 block (2.6), wandering ANDs in lookups and phaseups, fan-out merges whose rounds do not grow with their
