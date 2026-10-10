@@ -1031,9 +1031,9 @@ let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun
             else List.rev_append (List.rev (merged true)) rest in
   if List.length all > fp_limit then None else Some all
 
-let rec summarize ?(fr = no_frame) ?(table = footprints) (formals : (string, string list) Hashtbl.t) (p : prog) : fp list option =
+let rec summarize_node ?(fr = no_frame) ?(table = footprints) (formals : (string, string list) Hashtbl.t) (p : prog) : fp list option =
   let ( let* ) = Option.bind in
-  let summarize = summarize ~fr ~table in
+  let summarize = summarize_node ~fr ~table in
   let all ps = List.fold_left (fun acc p ->
     let* a = acc in let* b = summarize formals p in Some (List.rev_append b a)) (Some []) ps in
   match p with
@@ -1061,6 +1061,51 @@ let rec summarize ?(fr = no_frame) ?(table = footprints) (formals : (string, str
                                              ; fguard = List.map (fun (h, l) -> (fold (subst_idx sub h), fold (subst_idx sub l))) f.fguard }) fps))
        | _ -> None)
   | Def _ | IDef _ -> None
+
+(* A statement's footprint is read again within a unit: the window log reads every top-level
+   item's, `try_pack` every loop and guard it tries, and the unit's footprint the whole body.
+   It is a function of the statement, the frame, the callee table and formals, and the facts in
+   force (`span_of` and `clean` read them; the unit's quantified requires are fixed while it is
+   scheduled), so under the same fact lists (physically: a fact scope restores the lists it
+   replaced) a statement read again is answered by the footprint already summarized.  Kept for
+   the statements a caller names and the items of a sequence it names, while one unit is
+   scheduled.  P6 performance: in the CainXu2026 fan ladders (one `case` of 1,480 alternatives
+   of ~1,700 gates) the unit's footprint summarized the whole body a second time. *)
+module PhysProg = Hashtbl.Make (struct
+  type t = prog
+  let equal = ( == )
+  let hash = Hashtbl.hash
+end)
+type summary_key =
+  { k_fr : frame; k_table : (string, fp list option) Hashtbl.t; k_formals : (string, string list) Hashtbl.t
+  ; k_ge : Sysc_lin.form list; k_ne : Sysc_lin.form list; k_ranks : string list }
+let summary_memo : (summary_key * fp list option) list PhysProg.t = PhysProg.create 1024
+let summarize ?(fr = no_frame) ?(table = footprints) (formals : (string, string list) Hashtbl.t) (p : prog) : fp list option =
+  let ( let* ) = Option.bind in
+  let memo (q : prog) : fp list option =
+    match q with
+    | Skip | Op _ -> summarize_node ~fr ~table formals q
+    | _ when !Sysc_lin.fact_atoms || !Sysc_lin.in_lemmas -> summarize_node ~fr ~table formals q
+    | _ ->
+        let key = { k_fr = fr; k_table = table; k_formals = formals; k_ge = !Sysc_lin.facts_ge
+                  ; k_ne = !Sysc_lin.facts_ne; k_ranks = !exact_ranks } in
+        let same ((k, _) : summary_key * fp list option) =
+          k.k_fr == key.k_fr && k.k_table == key.k_table && k.k_formals == key.k_formals
+          && k.k_ge == key.k_ge && k.k_ne == key.k_ne && k.k_ranks == key.k_ranks in
+        let known = Option.value ~default:[] (PhysProg.find_opt summary_memo q) in
+        match List.find_opt same known with
+        | Some (_, r) -> r
+        | None ->
+            let r = summarize_node ~fr ~table formals q in
+            let known = Option.value ~default:[] (PhysProg.find_opt summary_memo q) in
+            PhysProg.replace summary_memo q ((key, r) :: known); r in
+  match p with
+  | Seq _ ->
+      (* as `summarize_node` reads a sequence: its items' footprints in order, compressed *)
+      let* fps = List.fold_left (fun acc q ->
+        let* a = acc in let* b = memo q in Some (List.rev_append b a)) (Some []) (items p) in
+      compress fps
+  | _ -> memo p
 
 (* A derived helper's services: its measured peaks; a service an operation of symbolic
    demand may use, and every service of a walk (whose callees the VM charges from their
@@ -3244,6 +3289,7 @@ let requires_facts = Sysc_lin.facts_of_requires
 let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   current_unit := u.uname;
   Hashtbl.reset clean_memo;
+  PhysProg.reset summary_memo;
   Sysc_lin.reset_memos ();
   let ctx = { ctx with helper = Sysc_expand.is_round_helper u.uname } in
   Hashtbl.replace ctx.formals u.uname u.uformals;
@@ -3376,5 +3422,6 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     | None -> finish in
   Hashtbl.replace ctx.spans u.uname finish;
   Hashtbl.replace ctx.formals u.uname u.uformals;
+  PhysProg.reset summary_memo;
   prof_report u.uname;
   (body, finish)
