@@ -773,7 +773,8 @@ let check_pauli_factors (operation : string) (p : pfactor list) : bool =
 let dead_port_read = Optional_passes.dead_port_read.cell
 
 let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
-  if not !dead_port_read || f.reg <> Anc || c.layout <> None
+  (* Under a layout too: a port is a `LogicalAncilla` block of [c.code] (`Lower_readout.enabled`). *)
+  if not !dead_port_read || f.reg <> Anc
      || not (f.kind = X || f.kind = Z)
      || snd (anc_lookup c (of_gexpr f.qubit)) <> c.depth then None else
   let pauli = if f.kind = X then Code.PX else Code.PZ in
@@ -1696,47 +1697,6 @@ let lower_h (c : ctx) (q : pfactor) : prog =
    outcome for CX and CZ: test/uniform_fixups.ml (stabilizer simulation with symbolic outcomes). *)
 let uniform_fixups = Optional_passes.uniform_fixups.cell
 
-(* A guarded body that `uniform_fused` takes: one fused CX or CZ (`match_fused`; with `fuse-hcxh` also
-   `match_hcxh`'s H_t CX(c,t) H_t, a CZ), then nothing but Pauli frames.  [count] records the fusion as
-   `fusable_cx` and the H.CX.H rule do. *)
-let guard_fused_frames ?(count = false) (body : ast) : (pfactor * pfactor * pfactor list list) option =
-  let key f = norm (fold (of_gexpr f.qubit)) in
-  let positive = function Lit n -> n > 0 | _ -> false in
-  let rec frames acc = function
-    | Nop -> Some (List.rev acc)
-    | FrameP pl -> Some (List.rev (pl :: acc))
-    | App (App (a, b), rest) -> frames acc (App (a, App (b, rest)))
-    | App (Nop, rest) -> frames acc rest
-    | App (FrameP pl, rest) -> frames (pl :: acc) rest
-    | _ -> None in
-  let fused = match spine_take 17 body with
-    | Some (items, rest) ->
-        (match match_fused items with
-         | Some (FusedCX, ctrl, targ) when !fuse_cx_enabled -> Some (`CX, ctrl, targ, rest)
-         | Some (FusedCZ, a, b) when !fuse_cz_enabled && key a <> key b -> Some (`CZ, a, b, rest)
-         | _ -> None)
-    | None -> None in
-  let fused = match fused with
-    | Some _ -> fused
-    | None when !fuse_hcxh_enabled ->
-        (match spine_take 47 body with
-         | Some (items, rest) -> Option.map (fun (ctrl, targ) -> (`HCXH, ctrl, targ, rest)) (match_hcxh items)
-         | None -> None)
-    | None -> None in
-  Option.bind fused (fun (kind, ctrl, targ, rest) ->
-      Option.map (fun fr ->
-          if count then begin
-            match kind with
-            | `CX -> if not (check_pauli_factors "fused CX" [ ctrl; targ ]) then incr fused_cx_obligations;
-                incr fused_cx_count
-            | `CZ -> if not (positive (fold (Sub (key ctrl, key targ))) || positive (fold (Sub (key targ, key ctrl))))
-                then incr fused_cx_obligations;
-                incr fused_cz_count
-            | `HCXH -> if not (check_pauli_factors "fused CZ" [ ctrl; targ ]) then incr fused_cx_obligations;
-                incr fused_hcxh_count
-          end;
-          (ctrl, targ, fr)) (frames [] rest))
-
 let uniform_fused (c : ctx) (m : csel) (ctrl : pfactor) (targ : pfactor) : prog =
   let cf = of_factor c ctrl and tf = of_factor c targ in
   let start = resource_cursors c in
@@ -2000,46 +1960,6 @@ let qec_gadgets_so_far (c : ctx) (lg : lenv) : Qec_ast.gadget list =
         ~logical_blocks:(Lit 1) l.lsummary
     ; gbody = l.lbody
     ; gtotals = { t_qubits = Lit 1; t_bits = Lit 0; t_anc = Lit 0 }; grequires = []; gmagic_in = [] }) lg
-
-(* S-ACCX routing pairs in the emitted `.qec`: `when s { readouts; frames }` followed by
-   `when ¬s { readouts of the same ports; frames }` becomes per-readout complementary pairs, then each
-   positive frame under `when s`, then each negative frame under `when ¬s` (the `.qec` passes
-   expand negated frames themselves).  Each branch keeps its own order and the branches are exclusive, so
-   the channel is the same; it is the shape R1's own |AutoCCZ> lowering emits and the staged
-   `.sysprog` complementary-readout rule takes.  A program with no such pair is returned unchanged. *)
-let split_qec_pairs (p : prog) : prog =
-  let rec flat = function Seq (a, b) -> flat a @ flat b | Skip -> [] | x -> [ x ] in
-  let rec reads acc = function
-    | Stmt (MeasLogical (f, bd)) :: Stmt (Decode (r, Some (rg, bd'))) :: rest when bd = bd' ->
-        reads ((f, [ Stmt (MeasLogical (f, bd)); Stmt (Decode (r, Some (rg, bd'))) ]) :: acc) rest
-    | rest -> (List.rev acc, rest) in
-  let frame = function Stmt (CondFrame _) -> true | _ -> false in
-  let same_port (a : lfactor) (b : lfactor) = { a with lkind = b.lkind } = b in
-  let split s s' b1 b2 =
-    let r1, f1 = reads [] (flat b1) and r2, f2 = reads [] (flat b2) in
-    if r1 <> [] && List.length r1 = List.length r2
-       && (List.length r1 > 1 || f1 <> [] || f2 <> [])
-       && List.for_all2 (fun (a, _) (b, _) -> same_port a b) r1 r2
-       && List.for_all frame f1 && List.for_all frame f2
-    then Some (List.concat (List.map2 (fun (_, x) (_, y) ->
-                 [ Guard ([ s ], seq_all x); Guard ([ s' ], seq_all y) ]) r1 r2)
-               @ List.map (fun f -> Guard ([ s ], f)) f1
-               @ List.map (fun f -> Guard ([ s' ], f)) f2)
-    else None in
-  let changed = ref false in
-  let rec go = function
-    | (Guard ([ s ], b1) as g1) :: (Guard ([ s' ], b2) as g2) :: rest when s' = negate s ->
-        (match split s s' b1 b2 with
-         | Some items -> changed := true; items @ go rest
-         | None -> descend g1 :: go (g2 :: rest))
-    | x :: rest -> descend x :: go rest
-    | [] -> []
-  and descend = function
-    | Guard (sl, b) -> Guard (sl, seq_all (go (flat b)))
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, seq_all (go (flat b)))
-    | x -> x in
-  let q = seq_all (go (flat p)) in
-  if !changed then q else p
 
 let rec lower_in ?capture (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) :
     prog * drops * int =
@@ -2437,13 +2357,22 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
           (Stmt (CondFrame ([ sel ], tgt)), dsel, n)
       | FrameC _ ->
           refuse "FrameC has no signed angle in the OCaml source representation; it cannot be compiled as a Pauli frame"
-      (* `--opt uniform-fixups`: a guard whose body is one fused CX or CZ (the source's CCZ fix-ups; with `fuse-hcxh`
-         also H_t CX(c,t) H_t) followed only by Pauli frames (a measured uncompute's flip of its ancilla) runs its data
-         measurements on both outcomes (`uniform_fused`), then the frames under the guard *)
-      | _ when !uniform_fixups && capture = None && guard_fused_frames body <> None ->
-          let ctrl, targ, frames = Option.get (guard_fused_frames ~count:true body) in
-          (seq_all (uniform_fused c sel ctrl targ
-                    :: List.map (fun pl -> Stmt (CondFrame ([ sel ], List.map (of_factor c) pl))) frames), dsel, n)
+      (* `--opt uniform-fixups`: a guard whose body is exactly one fused CX or CZ (the source's CCZ fix-ups) runs its
+         data measurements on both outcomes (`uniform_fused`) *)
+      | _ when !uniform_fixups && capture = None
+               && (match spine_take 17 body with
+                   | Some (items, Nop) -> (match match_fused items with
+                       | Some (FusedCX, _, _) -> !fuse_cx_enabled
+                       | Some (FusedCZ, _, _) -> !fuse_cz_enabled
+                       | None -> false)
+                   | _ -> false)
+               && (match fusable_cx body with Some (_, _, Nop) -> true | _ -> false) ->
+          (match spine_take 17 body with
+           | Some (items, Nop) ->
+               (match match_fused items with
+                | Some (_, ctrl, targ) -> (uniform_fused c sel ctrl targ, dsel, n)
+                | None -> assert false)
+           | _ -> assert false)
       | _ ->
           let pb, db, n1 = lower_in ?capture c declared lg n body in
           (* Retain nested and empty guard nodes for source-aligned replay.
@@ -2713,7 +2642,7 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
         a @ [ { lname = g.gname
               ; lsummary = (let r = resource_cursors gc in
                   Call_summary.create (Call_summary.with_source signature (fold r.source <> Lit 0)) r)
-              ; lbody = split_qec_pairs p
+              ; lbody = Qec_pairs.split_qec_pairs p
               ; ldrops = dr
               ; lcmap = compact_record_exports gc.c_exports
               ; lamap = compact_port_exports gc.anc_env
@@ -2880,7 +2809,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
     | Some b -> (
         let capture = Option.map (fun emit -> emit None) plans in
         match lower_in ?capture c declared lg 0 b with
-        | p, d, _ -> (split_qec_pairs p, d)
+        | p, d, _ -> (Qec_pairs.split_qec_pairs p, d)
         | exception Refuse1 e -> refuse "program body: %s" e
         | exception Gexpr.Refused e -> refuse "program body: %s" e)
   in

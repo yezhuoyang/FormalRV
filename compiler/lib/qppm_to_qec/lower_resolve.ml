@@ -357,6 +357,29 @@ let call (st : state) ~(find : string -> callee option) ~(declared : string list
            know better."
           name
 
+(* ── Complementary arms ─────────────────────────────────────────────────────────────────── *)
+
+let consumed = "consumed by a destructive readout"
+
+(** One arm of a complementary pair `when s: A` / `when !s: B` (S-ACCX's routing pairs, read out by
+    `dead-port-read`).  The arms are exclusive, so a port one arm consumes by a destructive readout is
+    still live in the other, as R1 reads out both arms.  A consumption inside an arm is tagged with
+    its arm, and the opposite arm of the same selector does not see it; after both arms each
+    consumption stands, so a later reference is still refused. *)
+let arm (st : state) ~(pos : bool) (s : Qppm_ast.csite) (k : unit -> 'a) : 'a =
+  let key = Digest.to_hex (Digest.string (Marshal.to_string s [ Marshal.No_sharing ])) in
+  let tag p = Printf.sprintf "%s in the `when%s` arm of selector %s" consumed (if p then "" else " !") key in
+  let hidden, kept =
+    List.partition (function L.UncertainPort (_, why) -> why = tag (not pos) | _ -> false) st.ports in
+  st.ports <- kept;
+  let before = List.length st.ports in
+  let result = k () in
+  let fresh = List.length st.ports - before in
+  st.ports <- List.mapi (fun i p -> match p with
+      | L.UncertainPort (src, why) when i < fresh && why = consumed -> L.UncertainPort (src, tag pos)
+      | p -> p) st.ports @ hidden;
+  result
+
 (* ── The walk ────────────────────────────────────────────────────────────────────────────── *)
 
 let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
@@ -413,7 +436,7 @@ let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
       guarded st (fun () -> L.Leaf (L.CondFrame (r, operands st ops)))
   | V.When (s, body) ->                                                      (* R-When *)
       let r = read_record st s in
-      guarded st (fun () -> L.When (r, go st body))
+      guarded st (fun () -> L.When (r, arm st ~pos:true s (fun () -> go st body)))
   (* `when !r`: the same reads, writes and bindings as R-Read and R-When; only the polarity
      of the selector differs, and allocation prints it. *)
   | V.Leaf (V.CondFrameNot (s, ops)) ->                                      (* R-ReadNot *)
@@ -421,7 +444,7 @@ let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
       guarded st (fun () -> L.Leaf (L.CondFrameNot (r, operands st ops)))
   | V.WhenNot (s, body) ->                                                   (* R-WhenNot *)
       let r = read_record st s in
-      guarded st (fun () -> L.WhenNot (r, go st body))
+      guarded st (fun () -> L.WhenNot (r, arm st ~pos:false s (fun () -> go st body)))
   | V.Leaf leaf -> leaf_rule st leaf
 
 and leaf_rule (st : state) : V.leaf -> L.prog = function
@@ -453,8 +476,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
       (* R1 [dead_port_readout]: the port is consumed; a later reference is refused. *)
       (match op with
        | V.Port (e, _, _) ->
-           st.ports <- L.UncertainPort (Some (norm (fold e)),
-             "consumed by a destructive readout") :: st.ports
+           st.ports <- L.UncertainPort (Some (norm (fold e)), consumed) :: st.ports
        | _ -> ());
       L.Leaf (L.Readout { label = l; operand = resolved; dst; slot
                         ; store = List.mem dst.creg st.kept; width })

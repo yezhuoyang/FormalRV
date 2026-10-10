@@ -2,9 +2,11 @@
    Lean: FormalRV/Compile/Passes/ReadoutPass.lean, `readoutPass`).
 
    R1's policy (`Rules1.dead_port_readout`): every measurement of one port factor of kind X or Z
-   becomes a destructive readout of its block, when no layout file is in use and the code's
-   logical-0 representative of that kind is uniform (every non-identity factor is that kind) and
-   positive, with k = 1 or `port-read-any-k`.  The readout band is the representative's support.
+   becomes a destructive readout of its block, when the code's logical-0 representative of that
+   kind is uniform (every non-identity factor is that kind) and positive, with k = 1 or
+   `port-read-any-k`.  Under a layout file too (2026-10-09, formalrv-e1): every port is a
+   `LogicalAncilla` block of the ancilla code (`Lower_passes`), the [code] the pass reads its width
+   from, whatever codes the data families use.  The readout band is the representative's support.
    Only a port prepared earlier in the same loop trip is read out (R1: the port's preparation is
    at the measurement's loop depth): a port prepared before an enclosing loop is measured again
    by the next trip.
@@ -15,7 +17,7 @@
 
 open Lower_ir
 
-let enabled ~(layout : 'a option) = !(Optional_passes.dead_port_read.cell) && layout = None
+let enabled ~(layout : 'a option) = ignore layout; !(Optional_passes.dead_port_read.cell)
 
 (** The readout band's width for a port of [kind], when the code reads that kind out. *)
 let width (code : Code.block) (kind : Qppm_ast.pkind) : int option =

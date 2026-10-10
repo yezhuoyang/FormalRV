@@ -373,6 +373,8 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
 (** L6: every declaration is derived from the lowered units and the final cursors. *)
 and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_frame.t)
     ~(lg : lenv) ~body ~dr ~refusals : R.result =
+  (* S-ACCX routing pairs read out by `dead-port-read`: per-readout complementary pairs, as R1 emits. *)
+  let body = Qec_pairs.split_qec_pairs body in
   let total =
     let t = List.fold_left (fun a (l : lowered) -> drops_add a l.drops) dr lg in
     { t with Qec_ast.anc_unprepared = !R.unprepared_total }
@@ -390,7 +392,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
                 ; gformals =
                     Call_summary.declaration ~code:code.Code.name ~data_blocks:prog_blocks
                       ~logical_blocks:lanc_blocks l.summary
-                ; gbody = l.body
+                ; gbody = Qec_pairs.split_qec_pairs l.body
                 ; grequires = []; gmagic_in = []
                 ; gtotals =
                     { t_qubits = prog_blocks;
