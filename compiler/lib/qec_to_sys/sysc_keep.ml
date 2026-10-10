@@ -481,7 +481,7 @@ let c6_note k t0 =
   end
 let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) : unit =
   match !c6_durations with
-  | None -> ()
+  | None -> failwith "C6 (order of dependent operations): the operations' durations are not set, so the check cannot run"
   | Some dur ->
       let rec scope (asc : prog) (listing : S.prog) =
         (* the listing's operations by key, in occurrence order *)
