@@ -131,5 +131,12 @@
   "rule": "in flight: do not edit the window section; formalrv-e1 keeps the rest of sysc_expand.ml",
   "paths": "compiler/lib/qec_to_sys/sysc_expand.ml (surgery-window section only)",
   "since": "2026-10-09"
+ },
+ {
+  "session": "formalrv-17 (CainXu2026 audit; owner decision 2026-10-09: formalrv-e1's session has ended)",
+  "lane": "C2 merge verification speed and memory: the symbolic stabilizer simulator and the merge template checker (an LP24 X-type merge shape took 1,613 s and 10 GB, its Z twin 1.1 s); verdicts unchanged",
+  "rule": "in flight: do not edit; formalrv-e1's other sysc*.ml work is unaffected",
+  "paths": "compiler/lib/qec_to_sys/{sysc_templates,sysc_stab}.ml",
+  "since": "2026-10-09"
  }
 ]
