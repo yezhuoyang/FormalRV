@@ -2,7 +2,7 @@ spec gidney2025:
   requires       2 ≤ cl ∧ cl ≤ D ∧ m < 2^(D-cl) ∧ m ≤ W1*w1 ∧ W1*w1 < m + w1
                  ∧ ell ≤ W3b*w3 ∧ W3a*w3 ≤ cl
                  ∧ W3a*w3 ≤ D ∧ resBase + 3*(W3b*w3) ≤ helpBase ∧ ell + 1 ≤ W4*w4 ∧ 2 ≤ W3a
-                 ∧ 2^maskBits + P*W4*(Mtrunc(modN, shT) - 1) ≤ trunc ∧ trunc ≤ 2^f
+                 ∧ 2^maskBits ≤ trunc ∧ trunc ≤ 2^f
                  ∧ 0 < maskBits ∧ maskBits ≤ f + 1
                  ∧ mx + my = m ∧ 1 ≤ mx ∧ 1 ≤ my ∧ 2 ≤ gradBits
                  ∧ 2 ≤ w1 ∧ 2 ≤ w3 ∧ 2 ≤ w4 ∧ 2 ≤ ell ∧ 1 ≤ f ∧ 0 < P
@@ -43,14 +43,13 @@ spec gidney2025:
                  ∧ top + cb + mx ≤ dim
                  ∧ top + cb + mx + (mx-1)*(gradBits-1) + my ≤ dim
                  ∧ resBase + 3*(W4*w4) ≤ addrBase
-                 ∧ (∀ i < P . ∀ k < mx . dgAt(i, k) < pAt(i) - 1 ∧
-                      powMod(gpAt(i), dgAt(i, k), pAt(i)) = powMod(baseG, 2^k, modN) % pAt(i))
-                 ∧ (∀ i < P . ∀ k < my . dhAt(i, k) < pAt(i) - 1 ∧
-                      powMod(gpAt(i), dhAt(i, k), pAt(i)) =
-                        powMod(baseH, 2^k, modN) % pAt(i))
+                 ∧ (∀ i < P . ∀ j < W1 . ∀ a < 2^w1 . dwAt(w1, i, j, a) < pAt(i) - 1)
+                 ∧ (∀ i < P . ∀ j < W1 . ∀ a < 2^w1 . powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i))
                  ∧ (∀ i < P . (∀ j < W1 . ∀ addr < 2^w1 . lookupVal(w1, D, (i*primeStride + offL1) + j*2^w1, addr) = lookup1(P, mx, D, w1, i, j, addr)) ∧ (∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, (i*primeStride + offL3c), addr) = lookup3cVal(i, addr)) ∧ (∀ u < W3a-2 . ∀ k < W3b . ∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, (i*primeStride + offL3c) + 2^(2*w3) + ((u+2)*W3b+k)*2^(2*w3), addr) = (2^(ell+1) - ((pAt(i) - lookup3aVal(w3, i, u+2, k, addr)) % pAt(i))) % 2^(ell+1)) ∧ ((∀ j < W4 . ∀ addr < 2^w4 . lookupVal(w4, f+1, (i*primeStride + offL4) + j*2*2^w4, addr) = (2^(f+1) - ((trunc - lookup4Val(w4, i, j, addr)) % trunc)) % 2^(f+1)) ∧ (∀ j < W4 . ∀ cube < 2 . ∀ b < f+1 . ∀ mL < 2^(w4 // 2) . ∀ mH < 2^(w4 - w4 // 2) . bit(Tbar[((i*primeStride + offL4) + j*2*2^w4 + cube*2^w4)*4096 + b*2^(w4 // 2) + mL], mH) = bit(Tanf[((i*primeStride + offL4) + j*2*2^w4 + cube*2^w4) + mL + 2^(w4 // 2)*mH], b)) ∧ (∀ j < W4 . ∀ addr < 2^w4 . lookupVal(w4, f+1, (i*primeStride + offL4) + j*2*2^w4 + 2^w4, addr) = 2^(f+1) - (trunc - (trunc - lookup4Val(w4, i, j, addr)) % trunc))) ∧ (∀ b < ell+1 . ∀ mL < 2^w3 . ∀ mH < 2^w3 . bit(Tbar[(i*primeStride + offL3c)*4096 + b*2^w3 + mL], mH) = bit(Tanf[(i*primeStride + offL3c) + mL + 2^w3*mH], b)) ∧ (∀ u2 < W3a - 2 . (∀ k < W3b . ∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + k)*2^(2*w3)) + 2^(2*w3), addr) = lookup3aInvVal(w3, i, W3a-1-u2, k, addr) ∧ lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + k)*2^(2*w3)) + 2^(2*w3), addr) = (pAt(i) - lookup3aVal(w3, i, W3a-1-u2, k, addr)) % pAt(i)) ∧ (∀ k2 < W3b . pAt(i) ≤ 2^ell ∧ (∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr) < pAt(i) ∧ lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)), addr) = (2^(ell+1) - (pAt(i) - lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr))) % 2^(ell+1)) ∧ (∀ cube < 2 . ∀ b < ell+1 . ∀ mL < 2^w3 . ∀ mH < 2^w3 . bit(Tbar[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3))*4096 + b*2^w3 + mL], mH) = bit(Tanf[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3)) + mL + 2^w3*mH], b)) ∧ pAt(i) ≤ 2^ell ∧ (∀ addr < 2^(2*w3) . lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr) < pAt(i) ∧ lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)), addr) = (2^(ell+1) - (pAt(i) - lookupVal(2*w3, ell+1, ((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + 2^(2*w3), addr))) % 2^(ell+1)) ∧ (∀ cube < 2 . ∀ b < ell+1 . ∀ mL < 2^w3 . ∀ mH < 2^w3 . bit(Tbar[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3))*4096 + b*2^w3 + mL], mH) = bit(Tanf[(((i*primeStride + offL3b) + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b-1-k2)*2^(2*w3)) + cube*2^(2*w3)) + mL + 2^w3*mH], b)))))
                  ∧ (∀ j < W1 . ∀ addr < 2^w1 . lookupVal(w1, D, P*primeStride + j*2^w1, addr) = lookup1(P, mx, D, w1, P, j, addr))
-                 ∧ 1 ≤ Mtrunc(modN, shT)
+                 ∧ 1 ≤ Mtrunc(modN, shT) ∧ trunc = Mtrunc(modN, shT)
+                 ∧ modN^W1 ≤ resProd(P) ∧ 2^f * bmodAbs(resProd(P), modN) < modN
+                 ∧ powMod(baseG, ehLogD, modN) * baseH % modN = 1
   assumes        {{ |0⟩_q[0, dim) }}
   ensures        {{ |0⟩_q[dlogBase+3*gradBits+1, dlogBase+3*D+1 : 3)
                       ⊗ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) }}
