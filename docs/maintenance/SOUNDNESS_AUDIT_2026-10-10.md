@@ -142,7 +142,17 @@ is to be repaired or deleted (job 3).
 
 - GE2021 16.30 d / 16,096,437 qubits: the listing (`c43296e0`) predates fix A3 and today's `.qec`
   (`efbc1648`); the machine is the section-2 example board, not labelled so in the READMEs.
-- GE2021 13.62 d: no committed listing; recorded md5s conflict (`8eaae05b`, `a65ecc9b`).
+- GE2021 13.62 d: no committed listing; recorded md5s conflict (`8eaae05b`, `a65ecc9b`). The
+  gap study's baseline `a65ecc9b` is also out of date: on identical inputs the compiler gives it up
+  to `a7621607` and `50cf91f6` from `b95781ca` ("dyadic-clocks telescopes a power of two in a level
+  loop", an owner-accepted change of 2026-10-09 whose message says the GE2021 listing changes)
+  through `11847189`; the 37 compiler commits after it, every performance commit included, leave
+  the listing byte-identical (bisect by formalrv-17). Open for the GE2021 lane: re-record the
+  baseline, and a quality regression of `b95781ca`: the telescoped clock
+  `276715*(2^k - 1) + 277265*k + 275` can no longer be proved apart from the block window, so 183
+  logical-ancilla round-helper calls lose their route exemption (L2 round blocks 301 → 118).
+- GE2021 16.30 d: re-validated on 2026-10-10 by the current VM (after fixes A3, B and C) with every
+  figure unchanged (16,096,437 qubits; 2,275 cpu-s, 8.9 GB).
 - Cain–Xu M6 571,649.725 d uses a 1 µs CCZ factory (the paper's is 240 ms); the paper-factory
   compile M7 (602,630.816 d) is in no README.
 - No committed verdict JSON records its listing, machine and VM (`--provenance` not used).
