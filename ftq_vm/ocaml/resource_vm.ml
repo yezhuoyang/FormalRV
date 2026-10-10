@@ -1566,13 +1566,14 @@ let contains_site_refined line bounds outer inner = site_contains true line boun
    whole-list scan; only the search is indexed. Sequence numbers reproduce the
    former recency order wherever a fold over candidates is order sensitive. *)
 module ZMap = Map.Make(struct type t=Z.t let compare=Z.compare end)
-(* The entries of one size class by start: an AVL tree (Stdlib Map's balance rule) changed in
-   place, with the operations the index uses: [update] (Map.update's meaning; it returns the
-   tree's root, and the tree given to it is not to be used again), [fold] (increasing keys, as
-   Map.fold), and [iter_range], which visits a range of keys in increasing order without
-   allocating: the search of [same_group_overlapping] visits the same keys in the same order as a
-   Map.to_seq_from scan, which allocates a cell per key. An index changes these trees only through
-   [class_update], which keeps the returned root; nothing else holds one. *)
+(* The entries of one size class by start (and the index's other ordered tables): an AVL tree
+   (Stdlib Map's balance rule) changed in place, with the operations the index uses: [update]
+   (Map.update's meaning; it returns the tree's root, and the tree given to it is not to be used
+   again; [push] and [drop] are two of its cases), [fold] (increasing keys, as Map.fold), and
+   [iter_range], which visits a range of keys in increasing order without allocating: the search
+   of [same_group_overlapping] visits the same keys in the same order as a Map.to_seq_from scan,
+   which allocates a cell per key. Every tree is changed only through the field or reference that
+   holds it, which keeps the returned root; nothing else holds one. *)
 module Starts = struct
   type 'a t = Empty | Node of {mutable l:'a t; k:Z.t; mutable v:'a; mutable r:'a t; mutable h:int}
   let empty = Empty
@@ -1619,6 +1620,23 @@ module Starts = struct
         | Some data -> n.v <- data; t)
       else if c<0 then (n.l <- update x f n.l; bal t)
       else (n.r <- update x f n.r; bal t)
+  (* [update x (fun l -> Some (e :: Option.value ~default:[] l))] for a tree of lists. *)
+  let rec push x e t = match t with
+    | Empty -> Node{l=Empty;k=x;v=[e];r=Empty;h=1}
+    | Node n ->
+      let c=Z.compare x n.k in
+      if c=0 then (n.v <- e :: n.v; t)
+      else if c<0 then (n.l <- push x e n.l; bal t)
+      else (n.r <- push x e n.r; bal t)
+  (* [update x] taking [e] (physically) out of the list at [x], and [x] out with a list left
+     empty, for a tree of lists. *)
+  let rec drop x e t = match t with
+    | Empty -> Empty
+    | Node n ->
+      let c=Z.compare x n.k in
+      if c=0 then (match List.filter (fun y -> y != e) n.v with [] -> join n.l n.r | l -> n.v <- l; t)
+      else if c<0 then (n.l <- drop x e n.l; bal t)
+      else (n.r <- drop x e n.r; bal t)
   let rec fold f m acc = match m with
     | Empty -> acc
     | Node{l;k;v;r;_} -> fold f r (f k v (fold f l acc))
@@ -1679,16 +1697,15 @@ let index_group ix s =
       owners=Hashtbl.create 1;obycls=[];expired=[]} in
     Hashtbl.add ix.groups key g;
     Hashtbl.replace ix.byreg s.reg (g::Option.value ~default:[] (Hashtbl.find_opt ix.byreg s.reg)); g
-(* The class changed moves to the front of [cls] (a class left empty is dropped); when it is
-   already in front and its tree keeps its root, the list stays as it is. *)
-let class_update g k f =
+(* Entry [e] put in (or taken out of) the tree of class [k] at start [x]. The class changed moves
+   to the front of [cls] (a class left empty is dropped); when it is already in front and its tree
+   keeps its root, the list stays as it is. *)
+let class_change g k x e push =
+  let m0=match g.cls with (k0,m0)::_ when k0=k -> m0 | _ -> Option.value ~default:Starts.empty (List.assoc_opt k g.cls) in
+  let m=if push then Starts.push x e m0 else Starts.drop x e m0 in
   match g.cls with
-  | (k0,m0)::rest when k0=k ->
-    let m=f m0 in
-    if Starts.is_empty m then g.cls<-rest else if m!=m0 then g.cls<-(k,m)::rest
-  | _ ->
-    let m=f (Option.value ~default:Starts.empty (List.assoc_opt k g.cls)) in
-    g.cls<-(if Starts.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
+  | (k0,_)::rest when k0=k -> if Starts.is_empty m then g.cls<-rest else if m!=m0 then g.cls<-(k,m)::rest
+  | _ -> g.cls<-(if Starts.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
 let span_class issue m = let d=Z.sub m issue in if Z.sign d<=0 then 0 else Z.numbits d
 let owner_place g id o add =
   let k=span_class o.oissue o.omeas in
@@ -1703,7 +1720,7 @@ and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
     let g=index_group ix s in
     let e={isite=s;ipay=p;iseq=seq;iwin;iown=owner;igrp=g} in
     (match measure with
-     | Some m when g.gmeasured -> g.gtop<-Some (match g.gtop with Some x -> Z.max x m | None -> m)
+     | Some m when g.gmeasured -> (match g.gtop with Some x when Z.geq x m -> () | _ -> g.gtop<-Some m)
      | _ -> g.gmeasured<-false; g.gtop<-None);
     (match iwin with
      | None -> ()
@@ -1717,9 +1734,9 @@ and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
          | None ->
            let o={oent=Starts.empty;oissue=i;omeas=m} in
            Hashtbl.add g.owners owner o; owner_place g owner o true; o in
-       o.oent<-Starts.update m (fun l->Some(e::Option.value ~default:[] l)) o.oent);
+       o.oent<-Starts.push m e o.oent);
     g.hlo<-Z.min g.hlo s.base.c; g.hhi<-Z.max g.hhi (Z.add s.base.c s.count);
-    class_update g (Z.numbits s.count) (Starts.update s.base.c (fun l->Some(e::Option.value ~default:[] l)));
+    class_change g (Z.numbits s.count) s.base.c e true;
     Some e)
 let index_add ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_seq ?measure ?issue ?owner ix s p ix.seq
 let index_add_get ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_entry ?measure ?issue ?owner ix s p ix.seq
@@ -1728,13 +1745,9 @@ let index_add_get ?measure ?issue ?owner ix s p = ix.seq<-ix.seq+1; index_add_en
 let index_remove ix e =
     let g=e.igrp in
     (match e.iwin,Hashtbl.find_opt g.owners e.iown with
-     | Some (_,m),Some o -> o.oent<-Starts.update m (function
-         | None->None
-         | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)) o.oent
+     | Some (_,m),Some o -> o.oent<-Starts.drop m e o.oent
      | _ -> ());
-    class_update g (Z.numbits e.isite.count) (Starts.update e.isite.base.c (function
-      | None->None
-      | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)))
+    class_change g (Z.numbits e.isite.count) e.isite.base.c e false
 (* Cost C2: [index_expire] takes an entry out of the per-start search ([cls], read by the
    same-shape path and the constant-by-constant path) and keeps it in [group_entries]. Only for an
    index whose every query is made at a time [t] by a caller that drops, by a first test with no
@@ -1742,9 +1755,7 @@ let index_remove ix e =
    the time of every later query. *)
 let index_expire ix e =
     let g=e.igrp in
-    class_update g (Z.numbits e.isite.count) (Starts.update e.isite.base.c (function
-      | None->None
-      | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)));
+    class_change g (Z.numbits e.isite.count) e.isite.base.c e false;
     g.expired<-e::g.expired
 let group_entries g = List.fold_left(fun acc (_,m)->Starts.fold(fun _ l acc->List.rev_append l acc) m acc) g.expired g.cls
 let index_all ix = Hashtbl.fold(fun _ g acc->List.rev_append (group_entries g) acc) ix.groups []
@@ -2026,7 +2037,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      List.iter free a.release;
      List.iter(fun s->if Z.gt a.until time then (
        match index_add_get ~measure:a.until ~issue:time ~owner:a.owner busy s (a.until,a.owner) with
-       | Some e -> busy_due:=Starts.update a.until (fun l->Some(e::Option.value ~default:[] l)) !busy_due
+       | Some e -> busy_due:=Starts.push a.until e !busy_due
        | None -> ()))a.borrow)
  )events;
  let borrowed=merge_sites 0 !inputs in
