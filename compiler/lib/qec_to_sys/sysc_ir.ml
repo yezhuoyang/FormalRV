@@ -236,15 +236,43 @@ end)
 
 let vars_memo : string list PhysNode.t = PhysNode.create 4096
 
+let union_vars a b = List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) a b
+
+(* An index of at most `vars_budget` nodes (most are: a time, an address) is read directly, the same
+   list the memo below builds: the memo's key is a bounded structural hash, so indices alike near
+   their root share a bucket, and one probe scanned chains of thousands (the CainXu2026 unary unit's
+   dependence check spent 32 s finding loop variables in times and addresses). *)
+let vars_budget = 64
+exception Too_large
+let small_vars (e : idx) : string list =
+  let budget = ref vars_budget in
+  let rec go (e : idx) = match e with
+    | Lit _ -> []
+    | Var v -> [ v ]
+    | _ ->
+        decr budget;
+        if !budget < 0 then raise_notrace Too_large;
+        match e with
+        | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> union_vars (go a) (go b)
+        | Arr (_, a) | TableMax (_, a) -> go a
+        | IfLt (a, b, c, d) -> union_vars (union_vars (go a) (go b)) (union_vars (go c) (go d))
+        | RecBand (a, b, c) -> union_vars (union_vars (go a) (go b)) (go c)
+        | Sum (v, a, b) -> union_vars (go a) (List.filter (fun x -> x <> v) (go b))
+        | Lit _ | Var _ -> [] in
+  go e
+
 let rec expr_vars (e : idx) : string list =
   match e with
   | Lit _ -> []
   | Var v -> [ v ]
   | _ ->
+      match small_vars e with
+      | vs -> vs
+      | exception Too_large ->
       match PhysNode.find_opt vars_memo e with
       | Some vs -> vs
       | None ->
-          let union a b = List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) a b in
+          let union = union_vars in
           let vs = match e with
             | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
                 union (expr_vars a) (expr_vars b)
