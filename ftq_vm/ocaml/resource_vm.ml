@@ -330,12 +330,20 @@ let combine line sign a b =
   let signed x = if sign>=0 then x else Z.neg x in
   let c=limited_z line (Z.add a.c (signed b.c)) in
   if a.terms=[] && b.terms=[] then {c;terms=[]} else
-  let table=Hashtbl.create 8 in
-  List.iter (fun (v,k)->Hashtbl.replace table v k) a.terms;
-  List.iter (fun (v,k)->Hashtbl.replace table v
-    (limited_z line (Z.add (Option.value ~default:Z.zero (Hashtbl.find_opt table v)) (signed k)))) b.terms;
-  {c;terms=Hashtbl.fold (fun v k xs->if Z.equal k Z.zero then xs else (v,k)::xs) table []
-    |> List.sort (fun (x,_) (y,_)->compare x y)}
+  (* The terms of [a] (a later coefficient of a symbol replacing an earlier one), then each term of
+     [b] in order added to its symbol's coefficient (0 when absent); the result has the nonzero
+     coefficients, sorted by symbol. Kept as a list sorted by symbol while it is built: terms are
+     few, and a list sorted by distinct symbols is the result's order. *)
+  let rec put v f = function
+    | [] -> [v,f Z.zero]
+    | ((w,x) as p)::rest -> let o=compare v w in
+      if o=0 then (v,f x)::rest else if o<0 then (v,f Z.zero)::p::rest else p::put v f rest in
+  let rec sorted = function
+    | (v,_)::(((w,_)::_) as rest) -> compare v w<0 && sorted rest
+    | _ -> true in
+  let terms=if sorted a.terms then a.terms else List.fold_left (fun t (v,k)->put v (fun _->k) t) [] a.terms in
+  let terms=List.fold_left (fun t (v,k)->put v (fun x->limited_z line (Z.add x (signed k))) t) terms b.terms in
+  {c;terms=List.filter (fun (_,k)->not (Z.equal k Z.zero)) terms}
 let scale line k a = if Z.equal k Z.zero then scalar 0 else
   {c=limited_z line (Z.mul k a.c);terms=List.map(fun(v,n)->v,limited_z line (Z.mul k n))a.terms}
 (* Abstract classical call arguments: a value that is exact per trip but not
