@@ -359,7 +359,13 @@ let dag_stats e =
    never identify nodes; bounded chains avoid quadratic identity scans. Missing
    entries must always be recomputed, so this is not a general mutable table. *)
 module BoundedIndexMemo = struct
-  type 'a t = (int,(idx * 'a) list) Hashtbl.t
+  (* Per hash value, the 32 most recent (expression, value) pairs, searched newest first.  They
+     are kept in a ring, written in place: structurally equal but unshared expressions share a
+     hash, so a bucket is often full, and a list rebuilt on every insert copied 31 cells (a
+     fifth of a large unit's allocation in P6). *)
+  type 'a ring = { entries : (idx * 'a) array; mutable next : int; mutable count : int }
+  type 'a t = (int,'a ring) Hashtbl.t
+  let capacity = 32
   let create n = Hashtbl.create n
   let clear = Hashtbl.clear
   let same a b = a==b || match a,b with
@@ -367,13 +373,20 @@ module BoundedIndexMemo = struct
   let find_opt table expression =
     match Hashtbl.find_opt table (index_node_hash expression) with
     | None->None
-    | Some bucket->List.find_map(fun(key,value)->if same key expression then Some value else None)bucket
+    | Some r->
+      let rec look k=if k>=r.count then None else
+        let (key,value)=r.entries.((r.next-1-k+capacity) mod capacity) in
+        if same key expression then Some value else look(k+1) in
+      look 0
   let mem table expression = Option.is_some(find_opt table expression)
   let add table expression value =
     let key=index_node_hash expression in
-    let bucket=Option.value ~default:[] (Hashtbl.find_opt table key) in
-    let rec take n=function []->[] | _ when n=0->[] | x::xs->x::take(n-1)xs in
-    Hashtbl.replace table key ((expression,value)::take 31 bucket)
+    match Hashtbl.find_opt table key with
+    | None->Hashtbl.replace table key {entries=Array.make capacity (expression,value);next=1 mod capacity;count=1}
+    | Some r->
+      r.entries.(r.next)<-(expression,value);
+      r.next<-(r.next+1) mod capacity;
+      if r.count<capacity then r.count<-r.count+1
 end
 
 (* Preserve the ordinary printer's exact spelling and precedence while sharing
