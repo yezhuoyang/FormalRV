@@ -199,19 +199,31 @@ let band (pl : place) : band -> band = function
       BA (k, fold (Add (base_of pl g, lo)), len)
   | b -> b
 
+(* Copy on write: an operation, or a list of operands, whose every operand maps to itself is returned as it was,
+   so the placed program shares it with P4's (a representative helper's 1480 LP24 arms are not copied).  The
+   operands are mapped in the order the constructors evaluated them (right to left; a list left to right), so a
+   refusal names the same operand. *)
+let map_same (f : 'a -> 'a) (l : 'a list) : 'a list =
+  let l' = List.map f l in
+  if List.for_all2 ( == ) l l' then l else l'
+
 let op (pl : place) (o : op) : op =
   let q = qubit pl and b = band pl in
-  let sites = List.map (fun (x, a) -> (q x, a)) in
+  let sites = map_same (fun ((x, a) as s) -> let x' = q x in if x' == x then s else (x', a)) in
   match o with
-  | G1 (g, x) -> G1 (g, q x)
-  | G2 (g, x, y) -> G2 (g, q x, q y)
-  | Meas (k, x, r) -> Meas (k, q x, b r)
-  | Decode (r, bs) -> Decode (r, List.map b bs)
-  | Frame (bs, s) -> Frame (List.map b bs, sites s)
-  | Parity (v, n, m, bs, d, bits) -> Parity (v, n, m, List.map b bs, b d, bits)
-  | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
-  | Rotate (neg, e, m, r, bits, s) -> Rotate (neg, e, m, r, bits, sites s)
-  | Route qs -> Route (List.map q qs)
+  | G1 (g, x) -> let x' = q x in if x' == x then o else G1 (g, x')
+  | G2 (g, x, y) -> let y' = q y in let x' = q x in if x' == x && y' == y then o else G2 (g, x', y')
+  | Meas (k, x, r) -> let r' = b r in let x' = q x in if x' == x && r' == r then o else Meas (k, x', r')
+  | Decode (r, bs) -> let bs' = map_same b bs in if bs' == bs then o else Decode (r, bs')
+  | Frame (bs, s) -> let s' = sites s in let bs' = map_same b bs in if bs' == bs && s' == s then o else Frame (bs', s')
+  | Parity (v, n, m, bs, d, bits) ->
+      let d' = b d in let bs' = map_same b bs in
+      if bs' == bs && d' == d then o else Parity (v, n, m, bs', d', bits)
+  | Magic (k, out, work) ->
+      let work' = map_same q work in let out' = map_same q out in
+      if out' == out && work' == work then o else Magic (k, out', work')
+  | Rotate (neg, e, m, r, bits, s) -> let s' = sites s in if s' == s then o else Rotate (neg, e, m, r, bits, s')
+  | Route qs -> let qs' = map_same q qs in if qs' == qs then o else Route qs'
   | Req g -> let base, w = Hashtbl.find pl.bases g in ReqA (base, w, pl.patch g)
   | Rel g -> let base, w = Hashtbl.find pl.bases g in RelA (base, w, pl.patch g)
   | ReqA _ | RelA _ -> o
@@ -230,7 +242,7 @@ let rec place (pl : place) (origin : widths) (p : prog) : prog * widths =
                 Skip, { origin with w_is = exact (Add (origin.w_is, reserve w)) }
        | Rec -> Hashtbl.replace pl.bases g (origin.w_ic, w);
                 Skip, { origin with w_ic = exact (Add (origin.w_ic, reserve w)) })
-  | Op o -> Op (op pl o), origin
+  | Op o -> let o' = op pl o in (if o' == o then p else Op o'), origin
   | Seq _ ->
       let out, o = List.fold_left (fun (acc, o) it ->
         let it', o' = place pl o it in (it' :: acc, o')) ([], origin) (items p) in

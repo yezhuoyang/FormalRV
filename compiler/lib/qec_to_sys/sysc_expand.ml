@@ -411,8 +411,23 @@ let factor_sites (e : env) (f : Qec_ast.lfactor) (j : int) : (qubit * Code.pauli
    on the read bands [r_i, r_i + n_i).  Every declared representative is one alternative,
    so the helper is linear in the declared basis. *)
 let kind_name (k : Qppm_ast.pkind) = Qppm_ast.pkind_pretty k
+(* one value per (register, offset): a helper's alternatives name the same qubits (1480 LP24 rows of ~1668 sites
+   each), so their operands, and the gates on them, are shared, not allocated per site.  Sharing is invisible to
+   the passes: every table keyed by physical identity (Sysc_lin.Phys, Sysc_ir.PhysNode, Gexpr's memos) holds a
+   function of the value alone. *)
+let helper_blocks : (bool * int, qubit) Hashtbl.t = Hashtbl.create 1024
 let helper_block ~(port : bool) (q : int) : qubit =
-  let x = fold (Add (Var "dbase", Lit q)) in if port then QP x else QD x
+  match Hashtbl.find_opt helper_blocks (port, q) with
+  | Some b -> b
+  | None ->
+      let x = fold (Add (Var "dbase", Lit q)) in
+      let b = if port then QP x else QD x in
+      Hashtbl.replace helper_blocks (port, q) b; b
+let shared_ops : (string * qubit * qubit, prog) Hashtbl.t = Hashtbl.create 1024
+let shared_g2 (g : string) (a : qubit) (b : qubit) : prog =
+  match Hashtbl.find_opt shared_ops (g, a, b) with
+  | Some o -> o
+  | None -> let o = Op (G2 (g, a, b)) in Hashtbl.replace shared_ops (g, a, b) o; o
 
 (* `tag`: the code, in a multi-code file *)
 let tag_suffix = function None -> "" | Some c -> phase_sep ^ c
@@ -421,7 +436,7 @@ let ladder_name ?tag kind ~port = ladder_prefix ^ kind_name kind ^ (if port then
 
 let ladder_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) (j : int) : prog =
   let row = factor_row code kind j in
-  seq_all (List.map (fun (q, p) -> Op (G2 (ctrl_gate p, cq, helper_block ~port q))) row.Code.sites
+  seq_all (List.map (fun (q, p) -> shared_g2 (ctrl_gate p) cq (helper_block ~port q)) row.Code.sites
            @ (if row.Code.negative then [ Op (G1 ("Z", cq)) ] else []))
 
 let ladder_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) : unit_ =
@@ -481,10 +496,10 @@ let fan_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) ~(cw
   let size = (w + m - 1) / m in
   let layers = List.init (ceil_log2 m) Fun.id in
   let layer l = List.filter_map (fun i ->
-    if i + (1 lsl l) < m then Some (Op (G2 ("CNOT", cw i, cw (i + (1 lsl l))))) else None)
+    if i + (1 lsl l) < m then Some (shared_g2 "CNOT" (cw i) (cw (i + (1 lsl l)))) else None)
     (List.init (1 lsl l) Fun.id) in
   let fan = List.concat_map layer layers and unfan = List.concat_map layer (List.rev layers) in
-  let chunks = List.mapi (fun i (q, p) -> Op (G2 (ctrl_gate p, cw (i / size), helper_block ~port q))) row.Code.sites in
+  let chunks = List.mapi (fun i (q, p) -> shared_g2 (ctrl_gate p) (cw (i / size)) (helper_block ~port q)) row.Code.sites in
   seq_all ([ Op (G2 ("CNOT", cq, cw 0)) ] @ fan @ chunks @ unfan @ [ Op (G2 ("CNOT", cq, cw 0)) ]
            @ (if row.Code.negative then [ Op (G1 ("Z", cq)) ] else []))
 
