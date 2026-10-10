@@ -1628,11 +1628,25 @@ module Starts = struct
     | Node{l;k;v;r;_} ->
       if Z.lt k lo then iter_range lo hi f r
       else (iter_range lo hi f l; if Z.lt k hi then (f k v; iter_range lo hi f r))
+  (* [f] folded over the keys [lo <= k] (and [k <= hi] when [hi] is given) in increasing order:
+     a fold over Map.to_seq_from lo, stopped at the first key above [hi]. *)
+  let rec fold_from ?hi lo f m acc = match m with
+    | Empty -> acc
+    | Node{l;k;v;r;_} ->
+      if Z.lt k lo then fold_from ?hi lo f r acc
+      else (let acc=fold_from ?hi lo f l acc in
+        match hi with
+        | Some h when Z.gt k h -> acc
+        | _ -> fold_from ?hi lo f r (f k v acc))
+  let rec min_binding_opt = function
+    | Empty -> None
+    | Node{l=Empty;k;v;_} -> Some (k,v)
+    | Node{l;_} -> min_binding_opt l
 end
 type 'a ientry = {isite:site; ipay:'a; iseq:int; iwin:(Z.t*Z.t) option; iown:int}
 (* Cost C1: the entries of one owner in a timed index, by measure, with the least issue and
    the greatest measure of every entry the owner was ever given. *)
-type 'a iowner = {mutable oent:'a ientry list ZMap.t; mutable oissue:Z.t; mutable omeas:Z.t}
+type 'a iowner = {mutable oent:'a ientry list Starts.t; mutable oissue:Z.t; mutable omeas:Z.t}
 module ISet = Set.Make(Int)
 (* Entries of a group are kept per size class k (2^(k-1) <= count < 2^k),
    each class ordered by start. An entry of class k that meets [tlo, thi)
@@ -1648,7 +1662,7 @@ type 'a igroup = {mutable cls:(int * 'a ientry list Starts.t) list;
      measure - least issue: 2^(j-1) <= it < 2^j, class 0 when it is at most 0), ordered by least
      issue. An owner of class j with an entry whose measure exceeds [lo] has its least issue after
      [lo - 2^j]. *)
-  owners:(int,'a iowner) Hashtbl.t; mutable obycls:(int * ISet.t ZMap.t) list;
+  owners:(int,'a iowner) Hashtbl.t; mutable obycls:(int * ISet.t Starts.t) list;
   (* Cost C2: entries taken out of [cls] by [index_expire]; still part of [group_entries]. *)
   mutable expired:'a ientry list}
 (* [byreg]: the groups of each register, the most recently created first. *)
@@ -1670,10 +1684,10 @@ let class_update g k f =
 let span_class issue m = let d=Z.sub m issue in if Z.sign d<=0 then 0 else Z.numbits d
 let owner_place g id o add =
   let k=span_class o.oissue o.omeas in
-  let m=ZMap.update o.oissue (fun l->let l=Option.value ~default:ISet.empty l in
+  let m=Starts.update o.oissue (fun l->let l=Option.value ~default:ISet.empty l in
       let l=if add then ISet.add id l else ISet.remove id l in if ISet.is_empty l then None else Some l)
-    (Option.value ~default:ZMap.empty (List.assoc_opt k g.obycls)) in
-  g.obycls<-(if ZMap.is_empty m then List.remove_assoc k g.obycls else (k,m)::List.remove_assoc k g.obycls)
+    (Option.value ~default:Starts.empty (List.assoc_opt k g.obycls)) in
+  g.obycls<-(if Starts.is_empty m then List.remove_assoc k g.obycls else (k,m)::List.remove_assoc k g.obycls)
 let rec index_add_seq ?measure ?issue ?owner ix s p seq = ignore (index_add_entry ?measure ?issue ?owner ix s p seq)
 and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
   if Z.sign s.count<=0 then None else (
@@ -1692,9 +1706,9 @@ and index_add_entry ?measure ?issue ?(owner=0) ix s p seq =
              o.oissue<-Z.min o.oissue i; o.omeas<-Z.max o.omeas m;
              owner_place g owner o true); o
          | None ->
-           let o={oent=ZMap.empty;oissue=i;omeas=m} in
+           let o={oent=Starts.empty;oissue=i;omeas=m} in
            Hashtbl.add g.owners owner o; owner_place g owner o true; o in
-       o.oent<-ZMap.update m (fun l->Some(e::Option.value ~default:[] l)) o.oent);
+       o.oent<-Starts.update m (fun l->Some(e::Option.value ~default:[] l)) o.oent);
     g.hlo<-Z.min g.hlo s.base.c; g.hhi<-Z.max g.hhi (Z.add s.base.c s.count);
     class_update g (Z.numbits s.count) (Starts.update s.base.c (fun l->Some(e::Option.value ~default:[] l)));
     Some e)
@@ -1705,7 +1719,7 @@ let index_remove ix e =
   | None->()
   | Some g->
     (match e.iwin,Hashtbl.find_opt g.owners e.iown with
-     | Some (_,m),Some o -> o.oent<-ZMap.update m (function
+     | Some (_,m),Some o -> o.oent<-Starts.update m (function
          | None->None
          | Some l->(match List.filter(fun x->x!=e) l with []->None | l->Some l)) o.oent
      | _ -> ());
@@ -1779,13 +1793,9 @@ let index_overlapping ?above ?window line bounds ix t =
             if skip=Some id then acc else
             let o=Hashtbl.find g.owners id in
             if Z.leq o.omeas lo then acc else
-            Seq.fold_left (fun acc (_,es)->List.fold_left keep acc es) acc (ZMap.to_seq_from (Z.succ lo) o.oent) in
+            Starts.fold_from (Z.succ lo) (fun _ es acc->List.fold_left keep acc es) o.oent acc in
           List.fold_left(fun acc (j,m)->
-            let rec scan acc seq = match seq () with
-              | Seq.Cons((issue,ids),rest) when (match hi with Some h -> Z.leq issue h | None -> true) ->
-                scan (ISet.fold (fun id acc->entries acc id) ids acc) rest
-              | _ -> acc in
-            scan acc (ZMap.to_seq_from (Z.succ (Z.sub lo (Z.shift_left Z.one j))) m)) [] g.obycls
+            Starts.fold_from ?hi (Z.succ (Z.sub lo (Z.shift_left Z.one j))) (fun _ ids acc->ISet.fold (fun id acc->entries acc id) ids acc) m acc) [] g.obycls
         | _ -> List.fold_left(fun acc (_,m)->Starts.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) groups in
   (* Hits by decreasing sequence number, equal numbers in the order found (a stable sort); a list
      already in that order, as most are, is the sort's own result and is not sorted again. *)
@@ -1867,7 +1877,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
  and inputs=ref [] and private_names=ref [] and consumed=ref [] and uses=ref [] in
  (* Cost C2: busy reservations by their end; event times never decrease, so one that has ended by
     an event's time has ended for every later query. *)
- let busy_due=ref ZMap.empty in
+ let busy_due=ref Starts.empty in
  (* Live entries carry readiness and whether ownership is borrowed. *)
  let live_overlapping line target = index_overlapping line bounds live target in
  let add_live site ready borrowed =
@@ -1952,8 +1962,8 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      compare finish finish') in
  List.iter(fun(time,_,finish,a)->
    time_probe "check_frame";
-   let rec expire () = match ZMap.min_binding_opt !busy_due with
-     | Some (u,es) when Z.leq u time -> busy_due:=ZMap.remove u !busy_due; List.iter (index_expire busy) es; expire ()
+   let rec expire () = match Starts.min_binding_opt !busy_due with
+     | Some (u,es) when Z.leq u time -> busy_due:=Starts.update u (fun _->None) !busy_due; List.iter (index_expire busy) es; expire ()
      | _ -> () in
    expire ();
    let line=a.at_line in
@@ -2001,7 +2011,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      List.iter free a.release;
      List.iter(fun s->if Z.gt a.until time then (
        match index_add_get ~measure:a.until ~issue:time ~owner:a.owner busy s (a.until,a.owner) with
-       | Some e -> busy_due:=ZMap.update a.until (fun l->Some(e::Option.value ~default:[] l)) !busy_due
+       | Some e -> busy_due:=Starts.update a.until (fun l->Some(e::Option.value ~default:[] l)) !busy_due
        | None -> ()))a.borrow)
  )events;
  let borrowed=merge_sites 0 !inputs in
