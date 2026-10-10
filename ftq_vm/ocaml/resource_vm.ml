@@ -1480,8 +1480,11 @@ type frame_action={at_time:Z.t;until:Z.t;rank:int;at_line:int;owner:int;
    Convex hulls may overstate borrows/private footprints; returned allocations
    must be exact, so a hull can never manufacture an allocated qubit. *)
 let merge_sites line sites =
+ (* By register, then shape, then start (the order of [compare] on the pair (register, shape),
+    compared field by field without building the pairs). *)
  let sorted=List.sort(fun a b->
-     let c=compare (a.reg,a.base.terms) (b.reg,b.base.terms) in if c<>0 then c else Z.compare a.base.c b.base.c)
+     let c=compare a.reg b.reg in if c<>0 then c else
+     let c=compare a.base.terms b.base.terms in if c<>0 then c else Z.compare a.base.c b.base.c)
    (List.filter(fun s->Z.sign s.count>0)sites) in
  let rec go acc=function
  | []->List.rev acc
