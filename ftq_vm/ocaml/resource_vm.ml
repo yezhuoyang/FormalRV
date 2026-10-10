@@ -1426,9 +1426,21 @@ let () = at_exit (fun () -> match Sys.getenv_opt "FORMALRV_VM_MEASURE" with
     close_out o)
 (* [top]: an exclusive affine upper cut, every qubit of the band lies below it (step W). *)
 type site = {reg:string; base:affine; count:Z.t; top:affine option}
-let parse_sites line env bounds ~records ?(fallback=1) text =
-  let allowed=if records then ["c";"syndrome";"source c";"source m"] else ["data";"ancilla"] in
-  let one part =
+(* The text of an operand list and of each operand depends only on that text (and, for an operand,
+   on whether the list holds records): the list's operand texts, and an operand's register and
+   endpoint texts, are cut once and kept (successful cuts only: malformed text fails each time it
+   is read, with its own line; the tables are emptied past 100,000 entries). What the endpoints
+   evaluate to is computed at every use, as before. *)
+let operand_list_cache : (string, string list) Hashtbl.t = Hashtbl.create 4096
+let operand_cache : (bool * string, string * string list) Hashtbl.t = Hashtbl.create 4096
+let cached_put t k v = if Hashtbl.length t>=100000 then Hashtbl.reset t; Hashtbl.add t k v
+let operand_list text = match Hashtbl.find_opt operand_list_cache text with
+  | Some parts -> parts
+  | None -> let parts=split text in cached_put operand_list_cache text parts; parts
+let operand_syntax line ~records part = match Hashtbl.find_opt operand_cache (records,part) with
+  | Some r -> r
+  | None ->
+    let allowed=if records then ["c";"syndrome";"source c";"source m"] else ["data";"ancilla"] in
     let prefix,rest=split_at line part "[" in
     if not(ends "]" rest) then fail line "OPERAND" "operand must end with ]";
     let reg=match String.split_on_char ' ' prefix |> List.filter((<>)"") with
@@ -1439,7 +1451,12 @@ let parse_sites line env bounds ~records ?(fallback=1) text =
     let reg=match reg with "d"->"data"|"a"->"ancilla"|"s"->"syndrome"|r->r in
     if not(List.mem reg allowed) then fail line "REGISTER_KIND" ("unexpected register "^reg);
     let endpoint=sub rest 0 (String.length rest-1) in
-    let base,count=match split ~sep:':' endpoint with
+    let r=(reg,split ~sep:':' endpoint) in
+    cached_put operand_cache (records,part) r; r
+let parse_sites line env bounds ~records ?(fallback=1) text =
+  let one part =
+    let reg,endpoints=operand_syntax line ~records part in
+    let base,count=match endpoints with
       | [lo]->value line env bounds lo,Z.of_int fallback
       | [lo;hi]->let lo=value line env bounds lo and hi=value line env bounds hi in
         let delta=combine line (-1) hi lo in
@@ -1450,7 +1467,7 @@ let parse_sites line env bounds ~records ?(fallback=1) text =
     let lo,_=interval line bounds base in
     if Z.sign lo<0 then fail line "OPERAND" "negative physical index";
     {reg;base;count;top=None} in
-  let sites=List.map one (split text) in
+  let sites=List.map one (operand_list text) in
   List.iteri(fun i a->List.iteri(fun j b->if i<j && a.reg=b.reg && Z.sign a.count>0 && Z.sign b.count>0 then (
     let d=combine line (-1) b.base a.base in
     if d.terms=[] && Z.lt d.c a.count && Z.gt d.c (Z.neg b.count) then
