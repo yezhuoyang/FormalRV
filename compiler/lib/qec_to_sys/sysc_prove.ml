@@ -621,7 +621,37 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
     self @ anti @ mono @ tables
   end
 
-let () = sum_bodies_equal := (fun a b -> equal ~depth:6 a b)
+(* Two sum bodies that evaluate apart at one valuation are never proved equal: a context-free
+   "proved" holds at every valuation, the variables and the table entries arbitrary naturals (what
+   the prover control above evaluates, SYSC_PROVE_CHECK).  A sum's class is looked up by comparing
+   its body with every known body of its bound, and those comparisons are many and mostly apart (an
+   LP24 lookup's L2 demand: 54,628 comparisons, none equal, 337 s of its 339 s).  A valuation where
+   the two differ answers one at once, and the pair is remembered; any other pair goes to the
+   prover as before.  Invariant: `eval_bounded` reads every operation as the prover does (truncated
+   subtraction, floor division and remainder, a table entry or a variable any natural, a table
+   maximum over the entries it names); a valuation it cannot evaluate (a division by zero, a
+   budget, an overflow) decides nothing.  Were the two to disagree, a pair the prover proves equal
+   could be answered apart: sound still, but a lost sharing that changes the listing. *)
+let apart_pairs : (string * string, unit) Hashtbl.t = Hashtbl.create 1024
+let apart (a : idx) (b : idx) : bool =
+  let key = (pp a, pp b) in
+  Hashtbl.mem apart_pairs key
+  || (let rng = Random.State.make [| Hashtbl.hash key; 29 |] in
+      let rec trial k =
+        k <= 24
+        && ((let range = if k <= 8 then 1 else if k <= 16 then 3 else 40 in
+             let memo = Hashtbl.create 16 in
+             let env v = match Hashtbl.find_opt memo v with
+               | Some x -> x
+               | None -> let x = Random.State.int rng (range + 1) in Hashtbl.replace memo v x; x in
+             match eval_bounded env a, eval_bounded env b with
+             | x, y -> x <> y
+             | exception _ -> false)
+            || trial (k + 1)) in
+      let r = trial 1 in
+      if r then Hashtbl.replace apart_pairs key ();
+      r)
+let () = sum_bodies_equal := (fun a b -> not (apart a b) && equal ~depth:6 a b)
 
 let () = aux_ge := (fun c facts a b ->
   let c0 = empty () in
