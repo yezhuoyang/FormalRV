@@ -99,23 +99,40 @@ let create (n : int) : t =
 
 let fresh_var t = let v = t.next_var in t.next_var <- v + 1; v
 
-let h t a = Array.iter (fun r ->
-  let xa = get r.x a and za = get r.z a in
-  if xa && za then r.s <- aflip r.s;
-  set r.x a za; set r.z a xa) t.rows
+(* The gates visit every row; a qubit's byte and mask are computed once per gate, not per row (the template
+   checker runs tens of thousands of gates on tableaux of thousands of rows). *)
+let byte_of b k = Char.code (Bytes.unsafe_get b k)
+let toggle b k m = Bytes.unsafe_set b k (Char.unsafe_chr (byte_of b k lxor m))
 
-let s t a = Array.iter (fun r ->
-  let xa = get r.x a and za = get r.z a in
-  if xa && za then r.s <- aflip r.s;
-  set r.z a (za <> xa)) t.rows
+let h t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
+  Array.iter (fun r ->
+    let xa = byte_of r.x k land m <> 0 and za = byte_of r.z k land m <> 0 in
+    if xa && za then r.s <- aflip r.s;
+    if xa <> za then (toggle r.x k m; toggle r.z k m)) t.rows
 
-let cnot t a b = Array.iter (fun r ->
-  let xa = get r.x a and za = get r.z a and xb = get r.x b and zb = get r.z b in
-  if xa && zb && (xb = za) then r.s <- aflip r.s;
-  set r.x b (xb <> xa); set r.z a (za <> zb)) t.rows
+let s t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
+  Array.iter (fun r ->
+    let xa = byte_of r.x k land m <> 0 in
+    if xa then begin
+      if byte_of r.z k land m <> 0 then r.s <- aflip r.s;
+      toggle r.z k m
+    end) t.rows
 
-let pauli_x t a = Array.iter (fun r -> if get r.z a then r.s <- aflip r.s) t.rows
-let pauli_z t a = Array.iter (fun r -> if get r.x a then r.s <- aflip r.s) t.rows
+let cnot t a b =
+  let ka = a lsr 3 and ma = 1 lsl (a land 7) and kb = b lsr 3 and mb = 1 lsl (b land 7) in
+  Array.iter (fun r ->
+    let xa = byte_of r.x ka land ma <> 0 and zb = byte_of r.z kb land mb <> 0 in
+    if xa || zb then begin
+      let xb = byte_of r.x kb land mb <> 0 and za = byte_of r.z ka land ma <> 0 in
+      if xa && zb && (xb = za) then r.s <- aflip r.s;
+      if xa then toggle r.x kb mb;
+      if zb then toggle r.z ka ma
+    end) t.rows
+
+let pauli_x t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
+  Array.iter (fun r -> if byte_of r.z k land m <> 0 then r.s <- aflip r.s) t.rows
+let pauli_z t a = let k = a lsr 3 and m = 1 lsl (a land 7) in
+  Array.iter (fun r -> if byte_of r.x k land m <> 0 then r.s <- aflip r.s) t.rows
 let sdg t a = s t a; s t a; s t a
 let cz t a b = h t b; cnot t a b; h t b
 let cy t a b = sdg t b; cnot t a b; s t b
@@ -148,6 +165,22 @@ let anticommutes _n (a : row) (b : row) =
   done;
   !c land 1 = 1
 
+(* Anticommutation with a Pauli given by few distinct sites: a bit test per site, not the full-width product
+   (the template checker measures one qubit at a time on tableaux of thousands of qubits). *)
+let sparse_limit = 64
+let anti_sites (r : row) (sites : (int * Code.pauli) list) : bool =
+  List.fold_left (fun acc (q, p) ->
+      let x = get r.x q and z = get r.z q in
+      acc <> (match p with Code.PX -> z | Code.PZ -> x | Code.PY -> x <> z)) false sites
+let distinct_sites (sites : (int * Code.pauli) list) =
+  let qs = List.sort compare (List.map fst sites) in
+  let rec ok = function a :: (b :: _ as r) -> a <> b && ok r | _ -> true in
+  ok qs
+(* the anticommutation test of rows against the Pauli of [sites] (row [p]) *)
+let anti_test (n : int) (sites : (int * Code.pauli) list) (p : row) : row -> bool =
+  if List.length sites <= sparse_limit && distinct_sites sites then fun r -> anti_sites r sites
+  else fun r -> anticommutes n r p
+
 (* Rows use the Aaronson-Gottesman encoding: (x, z) = (1, 1) IS the letter Y,
    so a row is a Hermitian Pauli product and its sign is its eigenvalue sign. *)
 (* Measure the observable (+1 or -1) * sites; return the outcome as an affine
@@ -155,15 +188,16 @@ let anticommutes _n (a : row) (b : row) =
 let measure (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff =
   let n = t.n in
   let p = pauli_row n sites in
+  let anti_p = anti_test n sites p in
   let base_flip = negative in
-  let anti = List.filter (fun r -> anticommutes n t.rows.(r) p) (List.init n (fun i -> n + i)) in
+  let anti = List.filter (fun r -> anti_p t.rows.(r)) (List.init n (fun i -> n + i)) in
   match anti with
   | pr :: _ ->
       (* Random outcome. *)
       (* Row pr - n (pr's own destabilizer) is overwritten below; it anticommutes
          with row pr, so it is not multiplied. *)
       for r = 0 to 2 * n - 1 do
-        if r <> pr && r <> pr - n && anticommutes n t.rows.(r) p then rowmul n t.rows.(r) t.rows.(pr)
+        if r <> pr && r <> pr - n && anti_p t.rows.(r) then rowmul n t.rows.(r) t.rows.(pr)
       done;
       t.rows.(pr - n) <- copy_row t.rows.(pr);
       let v = fresh_var t in
@@ -175,7 +209,7 @@ let measure (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff 
       (* Deterministic: the product of the stabilizers whose destabilizers anticommute. *)
       let scratch = { x = mk_bits n; z = mk_bits n; s = aconst false } in
       for i = 0 to n - 1 do
-        if anticommutes n t.rows.(i) p then rowmul n scratch t.rows.(i + n)
+        if anti_p t.rows.(i) then rowmul n scratch t.rows.(i + n)
       done;
       (* scratch = (-1)^s p, so the signed observable's value is s xor negative. *)
       if base_flip then aflip scratch.s else scratch.s
@@ -184,11 +218,12 @@ let measure (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff 
 let sign_of (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff option =
   let n = t.n in
   let p = pauli_row n sites in
-  if List.exists (fun r -> anticommutes n t.rows.(r) p) (List.init n (fun i -> n + i)) then None
+  let anti_p = anti_test n sites p in
+  if List.exists (fun r -> anti_p t.rows.(r)) (List.init n (fun i -> n + i)) then None
   else begin
     let scratch = { x = mk_bits n; z = mk_bits n; s = aconst false } in
     for i = 0 to n - 1 do
-      if anticommutes n t.rows.(i) p then rowmul n scratch t.rows.(i + n)
+      if anti_p t.rows.(i) then rowmul n scratch t.rows.(i + n)
     done;
     if Bytes.equal scratch.x p.x && Bytes.equal scratch.z p.z then
       Some (if negative then aflip scratch.s else scratch.s)

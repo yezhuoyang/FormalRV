@@ -1269,6 +1269,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name c2_recycle)
+ (modules c2_recycle)
+ (libraries formalrv_compile))
+
+(test
  (name order_facts)
  (modules order_facts)
  (libraries formalrv_compile))

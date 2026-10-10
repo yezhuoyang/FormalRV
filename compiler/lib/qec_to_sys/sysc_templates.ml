@@ -70,25 +70,68 @@ type sim = { t : T.t; data : string list; outs : (string, T.aff) Hashtbl.t }
      from source cells and constants), and it runs only when all are 1.  A guard on a measured
      (random) record is refused: the simulation does not branch. *)
 let guard_name = "?g"
+(* SYSC_C2_TRACE=1 (diagnostic): the size of each simulated fragment and the time of its comparison *)
+let c2_trace = Sys.getenv_opt "SYSC_C2_TRACE" = Some "1"
+(* [recycle]: a fresh qubit whose last operation measures it is reset to |0> after that measurement (an
+   affine sign update: the measured qubit is in product with the rest) and its tableau index serves the next
+   fresh qubit, so the tableau holds the data, their references and the fresh qubits live at once, not every
+   check ancilla of every round (an LP24 merge: 6,689 fresh qubits, a tableau of 10,025 for 1,668 data).  Only
+   for a fragment whose state is compared on the data and references alone (`against`: check_merge and the family
+   instances). *)
 let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool)
-    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option)
+    ?(plus = []) ?(source : (string -> bool) option) ?(guards : (int -> band list) option) ?(recycle = false)
     (ops : (op * (string * int) list) list) : sim =
   (* the keys in first-use order; a table for membership (a list scan per operand was
      quadratic in the fragment's size) *)
+  (* each operand's key, computed once (a data key normalizes a symbolic address: computed per pass and per
+     operand, it was most of an LP24 merge's check) *)
+  let ops_a = Array.of_list ops in
+  let op_keys = Array.map (fun (o, env) -> List.map (fun q -> (q, key env q)) (op_qubits o)) ops_a in
   let keys = ref [] and seen = Hashtbl.create 1024 in
   let note k = if not (Hashtbl.mem seen k) then (Hashtbl.replace seen k (); keys := k :: !keys) in
   List.iter (fun q -> note (key [] q)) plus;
-  List.iter (fun (o, env) -> List.iter (fun q -> note (key env q)) (op_qubits o)) ops;
+  Array.iter (List.iter (fun (_, k) -> note k)) op_keys;
   let keys = ref (List.rev !keys) in
   let data = List.filter is_data !keys and fresh = List.filter (fun k -> not (is_data k)) !keys in
   let nd = List.length data in
-  let t = T.create (List.length fresh + 2 * nd) in
+  (* recycling: each fresh key's last operation (-1: the `plus` preparation), and the keys an operation retires
+     (its last use, a measurement of that qubit) *)
+  let last = Hashtbl.create 1024 in
+  if recycle then begin
+    List.iter (fun q -> Hashtbl.replace last (key [] q) (-1)) plus;
+    Array.iteri (fun i ks -> List.iter (fun (_, k) -> if not (is_data k) then Hashtbl.replace last k i) ks) op_keys
+  end;
+  let retires = Array.make (Array.length ops_a) [] in
+  if recycle then
+    Hashtbl.iter (fun k i -> if i >= 0 then match fst ops_a.(i) with
+        | Meas (b, q, _) when List.assq q op_keys.(i) = k -> retires.(i) <- (k, b) :: retires.(i)
+        | _ -> ()) last;
+  (* the fresh indices needed: all of them, or (recycling) the most live at once *)
+  let nfresh =
+    if not recycle then List.length fresh
+    else begin
+      let live = Hashtbl.create 1024 and peak = ref 0 and cur = ref 0 in
+      let use k = if not (is_data k) && not (Hashtbl.mem live k) then (Hashtbl.replace live k (); incr cur; peak := max !peak !cur) in
+      List.iter (fun q -> use (key [] q)) plus;
+      Array.iteri (fun i ks ->
+          List.iter (fun (_, k) -> use k) ks;
+          List.iter (fun (k, _) -> Hashtbl.remove live k; decr cur) retires.(i)) op_keys;
+      !peak
+    end in
+  let t = T.create (nfresh + 2 * nd) in
   let index = Hashtbl.create 32 in
   List.iteri (fun i k -> Hashtbl.replace index k i) data;
-  List.iteri (fun i k -> Hashtbl.replace index k (2 * nd + i)) fresh;
+  let free = ref [] and next = ref (2 * nd) in
+  if not recycle then List.iteri (fun i k -> Hashtbl.replace index k (2 * nd + i)) fresh;
   for i = 0 to nd - 1 do T.h t i; T.cnot t i (nd + i) done;   (* data i ~ reference nd + i *)
-  let ix env q = Hashtbl.find index (key env q) in
-  List.iter (fun q -> T.h t (ix [] q)) plus;
+  let ixk k =
+    match Hashtbl.find_opt index k with
+    | Some i -> i
+    | None ->
+        (* recycling: a fresh qubit's first use takes a free index (|0>) or the next one *)
+        let i = match !free with i :: r -> free := r; i | [] -> let i = !next in incr next; i in
+        Hashtbl.replace index k i; i in
+  List.iter (fun q -> T.h t (ixk (key [] q))) plus;
   let outs = Hashtbl.create 16 in
   let read_bit (k : string) : T.aff option = match Hashtbl.find_opt outs k with
     | Some a -> Some a
@@ -110,12 +153,15 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
              | Some { T.c; vs = [] } -> c
              | Some _ -> mismatch "a guard reads %s, a measured record: the simulation does not branch" k
              | None -> mismatch "a guard reads %s, which the fragment never wrote" k) (g gid))) env in
-  List.iter (fun (o, env) -> if runs env then match o with
-    | G1 (g, q) -> T.gate1 t g (ix env q)
-    | G2 (g, a, b) -> T.gate2 t g (ix env a) (ix env b)
+  Array.iteri (fun pos (o, env) ->
+    let ix q = ixk (List.assq q op_keys.(pos)) in
+    let ran = runs env in
+    (if ran then match o with
+    | G1 (g, q) -> T.gate1 t g (ix q)
+    | G2 (g, a, b) -> T.gate2 t g (ix a) (ix b)
     | Meas (b, q, r) ->
         let p = match b with Sys_ast.BX -> Code.PX | Sys_ast.BZ -> Code.PZ in
-        Hashtbl.replace outs (bkey env r) (T.measure t [ (ix env q, p) ])
+        Hashtbl.replace outs (bkey env r) (T.measure t [ (ix q, p) ])
     | Parity (_, _, _, bs, _, _) when List.length bs > 1 ->
         (* the AND of several bands' parities is not affine in the outcomes *)
         mismatch "a record parity over %d bands (a conjunction) is not simulated" (List.length bs)
@@ -142,7 +188,23 @@ let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string 
         done;
         Hashtbl.replace outs (bkey env dst) !acc
     | Frame _ | Decode _ -> ()
-    | o -> mismatch "unexpected operation in a template fragment: %s" (op_pretty o)) ops;
+    | o -> mismatch "unexpected operation in a template fragment: %s" (op_pretty o));
+    (* recycling: the qubits this operation measured for the last time, back to |0>: an X-basis outcome turned
+       into a Z one by H, then X^m (m its outcome) flips the sign of every row with Z there.  A measurement its
+       guard skipped measured nothing: that qubit is not recycled. *)
+    if ran then List.iter (fun (k, b) ->
+        let i = Hashtbl.find index k in
+        let m = match o with Meas (_, _, r) -> (match Hashtbl.find_opt outs (bkey env r) with
+            | Some m -> m | None -> mismatch "a recycled qubit's outcome was not recorded") | _ -> assert false in
+        if b = Sys_ast.BX then T.h t i;
+        Array.iter (fun (r : T.row) -> if T.get r.T.z i then r.T.s <- T.axor r.T.s m) t.T.rows;
+        Hashtbl.remove index k;
+        free := i :: !free) retires.(pos)) ops_a;
+  if c2_trace then begin
+    let lens = Array.map (fun (r : T.row) -> List.length r.T.s.T.vs) t.T.rows in
+    Printf.eprintf "[c2 sim] %d data, %d fresh qubits (tableau n = %d), %d ops, %d variables; sign lengths max %d, total %d\n%!"
+      nd (List.length fresh) t.T.n (Array.length ops_a) t.T.next_var (Array.fold_left max 0 lens) (Array.fold_left ( + ) 0 lens)
+  end;
   { t; data; outs }
 
 (* Compare with "measure the signed observable `obs` on the same data". *)
@@ -405,7 +467,9 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
       | None -> k in
     let is_data k = (String.length k > 2 && String.sub k 0 2 = "B[") || List.mem k port_keys in
     let split = (Meas (Sys_ast.BZ, c.mc_helper, BI ("split", Lit 0, Lit 1)), []) in
-    let sim = simulate ~key ~is_data ~plus:[ c.mc_helper ] (unroll [] c.mc_loop @ [ split ]) in
+    let t0 = Unix.gettimeofday () in
+    let sim = simulate ~key ~is_data ~plus:[ c.mc_helper ] ~recycle:true (unroll [] c.mc_loop @ [ split ]) in
+    if c2_trace then Printf.eprintf "[c2 sim] %s: simulated in %.1f s\n%!" c.mc_unit (Unix.gettimeofday () -. t0);
     let s, lo = c.mc_parity in
     let r = c.mc_rounds in
     let last j = match Hashtbl.find_opt sim.outs
@@ -440,7 +504,11 @@ and check_merge_uncached (code : Code.block) (c : Sysc_expand.merge_cert) : int 
     if obs = [] then begin
       if outcome <> T.aconst negative then
         mismatch "%s: the product is the identity but the reported outcome is %s" what (T.aff_pretty outcome)
-    end else against ~what sim obs negative outcome
+    end else begin
+      let t1 = Unix.gettimeofday () in
+      against ~what sim obs negative outcome;
+      if c2_trace then Printf.eprintf "[c2 sim] %s: compared in %.1f s\n%!" c.mc_unit (Unix.gettimeofday () -. t1)
+    end
     with Undefined _ ->
       undefined := List.map (List.map pos) part :: !undefined) partitions;
   (List.length partitions, List.rev !undefined)
@@ -764,7 +832,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
           let what = Printf.sprintf "%s family merge as emitted (%d members, mask %s)" c.mc_unit size
               (String.concat "" (List.map string_of_int masks)) in
           let t1 = Unix.gettimeofday () in
-          let sim = simulate ~key ~is_data ~plus:[ helper ] ~source ~guards:(Hashtbl.find guard_tbl) ops in
+          let sim = simulate ~key ~is_data ~plus:[ helper ] ~source ~guards:(Hashtbl.find guard_tbl) ~recycle:true ops in
           t_run := !t_run +. (Unix.gettimeofday () -. t1);
           let s, plo = c.mc_parity in
           let r = c.mc_rounds in
