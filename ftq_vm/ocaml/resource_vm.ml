@@ -1643,8 +1643,9 @@ type 'a igroup = {mutable cls:(int * 'a ientry list Starts.t) list;
   owners:(int,'a iowner) Hashtbl.t; mutable obycls:(int * ISet.t ZMap.t) list;
   (* Cost C2: entries taken out of [cls] by [index_expire]; still part of [group_entries]. *)
   mutable expired:'a ientry list}
+(* [byreg]: the groups of each register, the most recently created first. *)
 type 'a index = {groups:(string*(string*Z.t) list,'a igroup) Hashtbl.t;
-  byreg:(string,(string*(string*Z.t) list) list) Hashtbl.t; mutable seq:int; timed:bool}
+  byreg:(string,'a igroup list) Hashtbl.t; mutable seq:int; timed:bool}
 let index_create ?(timed=false) () = {groups=Hashtbl.create 8;byreg=Hashtbl.create 4;seq=0;timed}
 let index_group ix s =
   let key=(s.reg,s.base.terms) in
@@ -1654,7 +1655,7 @@ let index_group ix s =
     let g={cls=[];hlo=s.base.c;hhi=Z.add s.base.c s.count;gterms=s.base.terms;greg=s.reg;gtop=None;gmeasured=true;
       owners=Hashtbl.create 1;obycls=[];expired=[]} in
     Hashtbl.add ix.groups key g;
-    Hashtbl.replace ix.byreg s.reg (key::Option.value ~default:[] (Hashtbl.find_opt ix.byreg s.reg)); g
+    Hashtbl.replace ix.byreg s.reg (g::Option.value ~default:[] (Hashtbl.find_opt ix.byreg s.reg)); g
 let class_update g k f =
   let m=f (Option.value ~default:Starts.empty (List.assoc_opt k g.cls)) in
   g.cls<-(if Starts.is_empty m then List.remove_assoc k g.cls else (k,m)::List.remove_assoc k g.cls)
@@ -1744,9 +1745,8 @@ let same_group_overlapping g t =
 let small_constant z = Z.numbits z <= 500000
 let index_overlapping ?above ?window line bounds ix t =
   if Z.sign t.count=0 then [] else
-  let keys=Option.value ~default:[] (Hashtbl.find_opt ix.byreg t.reg) in
-  let hits=List.concat_map(fun key->
-    let g=Hashtbl.find ix.groups key in
+  let groups=Option.value ~default:[] (Hashtbl.find_opt ix.byreg t.reg) in
+  let hits=List.concat_map(fun g->
     let unused=match above,g.gtop with Some time,Some top -> g.gmeasured && Z.leq top time | _ -> false in
     if g.gterms=t.base.terms then (if unused then [] else same_group_overlapping g t)
     else (
@@ -1778,7 +1778,7 @@ let index_overlapping ?above ?window line bounds ix t =
                 scan (ISet.fold (fun id acc->entries acc id) ids acc) rest
               | _ -> acc in
             scan acc (ZMap.to_seq_from (Z.succ (Z.sub lo (Z.shift_left Z.one j))) m)) [] g.obycls
-        | _ -> List.fold_left(fun acc (_,m)->Starts.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) keys in
+        | _ -> List.fold_left(fun acc (_,m)->Starts.fold(fun _ es acc->List.fold_left keep acc es) m acc) [] g.cls))) groups in
   (* Hits by decreasing sequence number, equal numbers in the order found (a stable sort); a list
      already in that order, as most are, is the sort's own result and is not sorted again. *)
   let rec ordered = function
@@ -1792,7 +1792,7 @@ let index_overlapping ?above ?window line bounds ix t =
    hull test and then [disjoint_sites] per merged interval, which is exact
    because a merged interval is precisely the union of the entries it replaces. *)
 type rgroup = {mutable ivs:Z.t ZMap.t; mutable rlo:Z.t; mutable rhi:Z.t; rterms:(string*Z.t) list; rreg:string}
-type rindex = {rgroups:(string*(string*Z.t) list,rgroup) Hashtbl.t; rbyreg:(string,(string*(string*Z.t) list) list) Hashtbl.t;
+type rindex = {rgroups:(string*(string*Z.t) list,rgroup) Hashtbl.t; rbyreg:(string,rgroup list) Hashtbl.t;
   mutable rcuts:site list}
 let rindex_create () = {rgroups=Hashtbl.create 8; rbyreg=Hashtbl.create 4; rcuts=[]}
 let rindex_add ix s =
@@ -1803,7 +1803,7 @@ let rindex_add ix s =
       | Some g->g
       | None->let g={ivs=ZMap.empty;rlo=s.base.c;rhi=Z.add s.base.c s.count;rterms=s.base.terms;rreg=s.reg} in
         Hashtbl.add ix.rgroups key g;
-        Hashtbl.replace ix.rbyreg s.reg (key::Option.value ~default:[] (Hashtbl.find_opt ix.rbyreg s.reg)); g in
+        Hashtbl.replace ix.rbyreg s.reg (g::Option.value ~default:[] (Hashtbl.find_opt ix.rbyreg s.reg)); g in
     let lo=ref s.base.c and hi=ref (Z.add s.base.c s.count) in
     (match ZMap.find_last_opt (fun k->Z.leq k !lo) g.ivs with
      | Some (a,b) when Z.geq b !lo -> g.ivs<-ZMap.remove a g.ivs; lo:=a; hi:=Z.max !hi b
@@ -1816,9 +1816,8 @@ let rindex_add ix s =
     g.rlo<-Z.min g.rlo !lo; g.rhi<-Z.max g.rhi !hi)
 let rindex_overlaps ?(disjoint=disjoint_sites) line bounds ix t =
   Z.sign t.count>0 &&
-  let keys=Option.value ~default:[] (Hashtbl.find_opt ix.rbyreg t.reg) in
-  List.exists (fun key->
-    let g=Hashtbl.find ix.rgroups key in
+  let groups=Option.value ~default:[] (Hashtbl.find_opt ix.rbyreg t.reg) in
+  List.exists (fun g->
     if g.rterms=t.base.terms then (
       let tlo=t.base.c and thi=Z.add t.base.c t.count in
       match ZMap.find_last_opt (fun k->Z.lt k thi) g.ivs with
@@ -1827,7 +1826,7 @@ let rindex_overlaps ?(disjoint=disjoint_sites) line bounds ix t =
     else (
       let hull={reg=g.rreg;base={c=g.rlo;terms=g.rterms};count=Z.sub g.rhi g.rlo;top=None} in
       not (disjoint line bounds t hull) &&
-      ZMap.exists (fun a b->not (disjoint line bounds t {reg=g.rreg;base={c=a;terms=g.rterms};count=Z.sub b a;top=None})) g.ivs)) keys
+      ZMap.exists (fun a b->not (disjoint line bounds t {reg=g.rreg;base={c=a;terms=g.rterms};count=Z.sub b a;top=None})) g.ivs)) groups
   || List.exists (fun s -> not (disjoint line bounds t s)) ix.rcuts
 (* Pieces of used sites with their use windows: split every group at all use
    endpoints, give each elementary piece the hull of the windows covering it,
@@ -1981,7 +1980,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
            Printf.eprintf "SSA line %d owner %d at %s: %s; bounds %s; retired groups:%s
 %!" line a.owner (Z.to_string time) (show s)
              (String.concat "," (List.map (fun (v,(l,h))->Printf.sprintf "%s=%d..%d" v l h) bounds))
-             (String.concat "" (List.concat_map (fun key->let g=Hashtbl.find retired.rgroups key in
+             (String.concat "" (List.concat_map (fun g->
                ZMap.fold (fun a b acc->Printf.sprintf " [%s %s+(%s..%s)]" g.rreg (String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) g.rterms)) (Z.to_string a) (Z.to_string b)::acc) g.ivs [])
                (Option.value ~default:[] (Hashtbl.find_opt retired.rbyreg s.reg)))));
          fail line "SSA_REALLOCATION" "retired allocation identity reused");
