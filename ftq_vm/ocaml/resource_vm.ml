@@ -2115,37 +2115,20 @@ let repeat_record_check line bounds symbol first count period width origin ports
    check ports.rraw ports.rwrites;
    later ports.rreads (ports.rwrites @ ports.rdecodes);
    later ports.rraw ports.rwrites)
-(* A loop's external reads: a read that the writes of the trip j before cover
-   is external only on the first j trips. *)
-let repeat_reads line bounds symbol first count origin span reads writes =
+(* A loop's external reads: every read of the body, over every trip.
+   Review of fix A: a read covered by an earlier trip's write leaves the loop for every trip, as
+   fix A makes a read covered inside one frame leave it: an enclosing producer may rewrite the bits
+   between that trip's write and this trip's read. (The search for the first covering trip that
+   this replaced had no effect on the result: it was computed and then ignored.) *)
+let repeat_reads symbol first count origin span reads =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
- let shape s=List.remove_assoc symbol s.base.terms in
  let range s a b =
    let k=coefficient s in
    let at=if Z.sign k>=0 then a else b-1 in
-   {s with base={c=Z.add s.base.c (Z.mul k (Z.of_int at));terms=shape s};count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (b-a-1)))} in
+   {s with base={c=Z.add s.base.c (Z.mul k (Z.of_int at));terms=List.remove_assoc symbol s.base.terms};count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (b-a-1)))} in
+ (* Fix R: the reads run from the first trip's first to the last trip's last. *)
  List.map(fun ((r:site),(tr,trl))->
-   let a=coefficient r in
-   let mine=List.filter(fun ((w:site),_)->w.reg=r.reg && shape w=shape r && Z.equal (coefficient w) a)writes in
-   let covered j=
-     let shifted=List.map(fun ((w:site),_)->{w with base={c=Z.sub w.base.c (Z.mul a (Z.of_int j));terms=[]}})mine in
-     let merged=merge_sites line shifted in
-     List.exists(fun (m:site)->Z.leq m.base.c r.base.c && Z.leq (Z.add r.base.c r.count) (Z.add m.base.c m.count))merged in
-   let candidates=if Z.sign a=0 then [] else
-     List.sort_uniq compare (List.filter_map(fun ((w:site),_)->
-       let x=Z.sub (Z.sub w.base.c r.base.c) r.count in
-       let j=if Z.sign a>0 then Z.max Z.one (Z.succ (Z.fdiv x a))
-         else Z.max Z.one (Z.succ (Z.fdiv (Z.neg (Z.sub (Z.add w.base.c w.count) r.base.c)) (Z.neg a))) in
-       if Z.lt j (Z.of_int count) then Some (Z.to_int j) else None)mine) in
-   let rec first_covered = function
-     | []->None
-     | j::rest->if covered j then Some j else first_covered rest in
-   (* Review of fix A: a read covered by an earlier trip's write leaves the loop for every trip,
-      as fix A makes a read covered inside one frame leave it: an enclosing producer may rewrite
-      the bits between that trip's write and this trip's read. *)
-   let external_trips=ignore first_covered; count in
-   (* Fix R: the reads run from the first trip's first to the last trip's last. *)
-   (range r first (first+external_trips),(Z.sub tr origin,Z.add (Z.sub trl origin) span)))reads
+   (range r first (first+count),(Z.sub tr origin,Z.add (Z.sub trl origin) span)))reads
 let repeat_ports ?span line bounds symbol first count period width origin stop ports =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
  let hull s =
@@ -2284,10 +2267,11 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
         whole-loop hulls. *)
      let overlap=if Z.sign period=0 then count else
        (let o=Z.cdiv width period in if Z.lt o (Z.of_int count) then Z.to_int o else count) in
-     List.iter(fun (s1,f1,l1)->List.iter(fun (s2,f2,l2)->
+     (* Each window's shape without the loop index, stride and whole-loop hull, computed once
+        rather than once per pair (all three are pure functions of the window's site). *)
+     let wins=List.map(fun (s,f,l)->(s,f,l,List.remove_assoc symbol s.base.terms,coefficient s,hull s))wins in
+     List.iter(fun (s1,f1,l1,t1,a1,x)->List.iter(fun (s2,f2,l2,t2,a2,y)->
        if s1.reg=s2.reg then (
-         let t1=List.remove_assoc symbol s1.base.terms and t2=List.remove_assoc symbol s2.base.terms in
-         let a1=coefficient s1 and a2=coefficient s2 in
          if t1=t2 && Z.equal a1 a2 then (
            let clash j=
              let c1=s1.base.c and c2=Z.add s2.base.c (Z.mul a1 (Z.of_int j)) in
@@ -2307,7 +2291,6 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
            done)
          else (
            (* Disjoint for every value the enclosing bounds allow. *)
-           let x=hull s1 and y=hull s2 in
            if not (try disjoint_sites_refined line bounds x y with _ -> false) then (
              if (has_param x.base || has_param y.base) && x.base.terms<>y.base.terms then (
                (* Shapes that differ through a parameter: overlapping for every parameter value
@@ -2355,8 +2338,8 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
   windows=List.map(fun (s,f,l)->(hull s,Z.sub f origin,Z.add (Z.sub l origin) span))
     (ports.windows @ List.map(fun s->(s,origin,stop))ports.unwindowed);
   unwindowed=[];
-  rreads=repeat_reads line bounds symbol first count origin span ports.rreads ports.rwrites;
-  rraw=repeat_reads line bounds symbol first count origin span ports.rraw ports.rwrites;
+  rreads=repeat_reads symbol first count origin span ports.rreads;
+  rraw=repeat_reads symbol first count origin span ports.rraw;
   rwrites=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rwrites;
   rdecodes=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rdecodes}
 (* Additional exact interval check for a straight-line root scope. No qubit
