@@ -14,7 +14,50 @@ let key = Sysc_syscall.qubit_key
 
 (* ---------------- C4: ⊢wc ---------------- *)
 
-type wc = { live : string list; routes : string list list }
+(* The live routes, each with the keys of its qubits, indexed by key and by the group of a key
+   (its text before the first `:`, a group element's key being `g:index`), so that a gate's
+   covering route, and the routes a request, a release or a new route ends, are found without
+   scanning every live route (a round helper of a yoked LP code keeps thousands live at once:
+   the list scans took 137 s of C4 per check of it, three checks per compile). *)
+module IS = Set.Make (Int)
+module IM = Map.Make (Int)
+module SM = Map.Make (String)
+type routes = { keys_of : string list IM.t; by_key : IS.t SM.t; by_group : IS.t SM.t; next : int }
+let no_routes = { keys_of = IM.empty; by_key = SM.empty; by_group = SM.empty; next = 0 }
+let group_of_key k = match String.index_opt k ':' with Some i -> Some (String.sub k 0 i) | None -> None
+let ids_of m k = Option.value ~default:IS.empty (SM.find_opt k m)
+let add_route (r : routes) (ks : string list) : routes =
+  let id = r.next in
+  let put m k = SM.add k (IS.add id (ids_of m k)) m in
+  { keys_of = IM.add id ks r.keys_of
+  ; by_key = List.fold_left put r.by_key ks
+  ; by_group = List.fold_left (fun m k -> match group_of_key k with Some g -> put m g | None -> m) r.by_group ks
+  ; next = id + 1 }
+let remove_routes (r : routes) (ids : IS.t) : routes =
+  IS.fold (fun id r ->
+    match IM.find_opt id r.keys_of with
+    | None -> r
+    | Some ks ->
+        let drop m k = let s = IS.remove id (ids_of m k) in if IS.is_empty s then SM.remove k m else SM.add k s m in
+        { r with keys_of = IM.remove id r.keys_of
+               ; by_key = List.fold_left drop r.by_key ks
+               ; by_group = List.fold_left (fun m k -> match group_of_key k with Some g -> drop m g | None -> m) r.by_group ks })
+    ids r
+(* a live route holds both keys *)
+let covers (r : routes) (ka : string) (kb : string) : bool =
+  let b = ids_of r.by_key kb in
+  IS.exists (fun id -> IS.mem id b) (ids_of r.by_key ka)
+
+(* the live groups: the list (in the order the messages print it) and a set for membership (a
+   round helper of a yoked LP code holds thousands at once) *)
+module SS = Set.Make (String)
+type wc = { live : string list; live_set : SS.t; routes : routes }
+
+(* `List.assoc_opt` over a unit's definitions, as a table: the binding found first in [l] *)
+let first_bindings (l : (string * 'a) list) : (string, 'a) Hashtbl.t =
+  let t = Hashtbl.create 64 in
+  List.iter (fun (k, v) -> if not (Hashtbl.mem t k) then Hashtbl.replace t k v) l;
+  t
 
 let defs_of (p : prog) : (string * gkind) list =
   fold_prog (fun acc -> function Def (g, _, k) -> (g, k) :: acc | _ -> acc) [] p
@@ -32,7 +75,7 @@ let defs_of (p : prog) : (string * gkind) list =
    two-qubit gates are check gates inside the patch), so a body with a route is a helper that
    keeps its routes, and then every gate of it needs one, whatever the caller passes. *)
 let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
-  let kinds = defs_of u.ubody in
+  let kinds = first_bindings (defs_of u.ubody) in
   let has_route = fold_prog (fun acc -> function Op (Route _) -> true | _ -> acc) false u.ubody in
   let in_patch : qubit -> bool = match local_rounds, Sysc_expand.round_helper_info u.uname with
     | Some code, Some k when not has_route && Sysc_expand.planar_patch (Sysc_expand.helper_code code u.uname) ->
@@ -41,74 +84,81 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
           | [ ("dbase", 1) ], i -> i >= 0 && i < n
           | _ -> false in
         (function
-          | QG (g, _) -> List.assoc_opt g kinds = Some GPhys
+          | QG (g, _) -> Hashtbl.find_opt kinds g = Some GPhys
           | QD e -> not k.Sysc_expand.hport && site e
           | QP e -> k.Sysc_expand.hport && site e
           | QA _ -> false)
     | _ -> fun _ -> false in
   let records = fold_prog (fun acc -> function IDef (g, _, _) -> g :: acc | _ -> acc) [] u.ubody in
-  let kind g = match List.assoc_opt g kinds with
+  let kind g = match Hashtbl.find_opt kinds g with
     | Some k -> k | None -> violation "%s: group `%s` is used but never defined" u.uname g in
   let where = u.uname in
   let is_live st q = match q with
-    | QG (g, _) -> List.mem g st.live
+    | QG (g, _) -> SS.mem g st.live_set
     | QD _ | QP _ -> true
     | QA _ -> violation "%s: an allocated qubit %s reached the system-call check" where (qubit_pretty q) in
   let need_live st what q =
     if not (is_live st q) then
       violation "%s: %s uses %s, which is not between its request and its release" where what (qubit_pretty q) in
-  let kill st gs = { st with routes = List.filter (fun r ->
-    not (List.exists (fun k -> List.exists (fun g -> String.length k > String.length g
-      && String.sub k 0 (String.length g + 1) = g ^ ":") gs) r)) st.routes } in
-  let kill_keys st ks = { st with routes = List.filter (fun r -> not (List.exists (fun k -> List.mem k ks) r)) st.routes } in
+  (* the routes with a key of one of the groups [gs] (a key `g:...`) end; for a group name with a
+     `:` (none is), every route is read *)
+  let kill st gs =
+    let ids = List.fold_left (fun acc g ->
+        if String.contains g ':' then
+          IM.fold (fun id ks acc -> if List.exists (fun k -> String.length k > String.length g
+              && String.sub k 0 (String.length g + 1) = g ^ ":") ks then IS.add id acc else acc) st.routes.keys_of acc
+        else IS.union acc (ids_of st.routes.by_group g)) IS.empty gs in
+    { st with routes = remove_routes st.routes ids } in
+  let kill_keys st ks =
+    { st with routes = remove_routes st.routes (List.fold_left (fun acc k -> IS.union acc (ids_of st.routes.by_key k)) IS.empty ks) } in
   let rec go st p = match p with
     | Skip | Def _ | IDef _ -> st
     | Seq _ as p -> List.fold_left go st (items p)
     | Op o -> op st o
     | For (_, _, _, b) | Guard (_, b) ->
-        let st' = go { st with routes = [] } b in
-        if List.sort compare st'.live <> List.sort compare st.live then
+        let st' = go { st with routes = no_routes } b in
+        if not (SS.equal st'.live_set st.live_set) then
           violation "%s: a loop or guard body changes the live groups (entry {%s}, exit {%s})" where
             (String.concat "," st.live) (String.concat "," st'.live);
-        { st with routes = [] }
+        { st with routes = no_routes }
     | Cases (_, alts) ->
         (* each alternative from the same state, with no live route; none may change
            the live groups, since which one runs is decided at run time *)
         List.iter (fun (j, b) ->
-          let st' = go { st with routes = [] } b in
-          if List.sort compare st'.live <> List.sort compare st.live then
+          let st' = go { st with routes = no_routes } b in
+          if not (SS.equal st'.live_set st.live_set) then
             violation "%s: case alternative %d changes the live groups" where j) alts;
-        { st with routes = [] }
+        { st with routes = no_routes }
     | Call (name, args) ->
         List.iter (fun v ->
           if Sysc_expand.is_base_var v && not (List.mem (Sysc_expand.group_of_base_var v) records) then
             let g = Sysc_expand.group_of_base_var v in
             match kind g with
-            | GPhys -> if not (List.mem g st.live) then
+            | GPhys -> if not (SS.mem g st.live_set) then
                 violation "%s: call `%s` reads group `%s` outside its lifetime" where name g
             | GWork -> violation "%s: call `%s` receives factory workspace `%s`" where name g
             | GFrame -> ()) (List.concat_map expr_vars args);
-        { st with routes = [] }
+        { st with routes = no_routes }
   and op st o = match o with
     | Req g ->
         if kind g <> GPhys then violation "%s: request of non-physical group `%s`" where g;
-        if List.mem g st.live then violation "%s: group `%s` requested twice" where g;
-        kill { st with live = g :: st.live } [ g ]
+        if SS.mem g st.live_set then violation "%s: group `%s` requested twice" where g;
+        kill { st with live = g :: st.live; live_set = SS.add g st.live_set } [ g ]
     | Rel g ->
-        if not (List.mem g st.live) then violation "%s: release of `%s`, which is not live" where g;
-        kill { st with live = List.filter (( <> ) g) st.live } [ g ]
+        if not (SS.mem g st.live_set) then violation "%s: release of `%s`, which is not live" where g;
+        kill { st with live = List.filter (( <> ) g) st.live; live_set = SS.remove g st.live_set } [ g ]
     | Route qs ->
         if List.length qs < 2 then violation "%s: a route names fewer than two qubits" where;
         List.iter (need_live st "a route") qs;
         let ks = List.map key qs in
         let st = kill_keys st ks in
-        { st with routes = ks :: st.routes }
+        { st with routes = add_route st.routes ks }
     | G2 (g, a, b) ->
         need_live st g a; need_live st g b;
         let ka = key a and kb = key b in
         if ka = kb then violation "%s: %s acts on one qubit twice" where g;
         if not (in_patch a && in_patch b)
-           && not (List.exists (fun r -> List.mem ka r && List.mem kb r) st.routes) then
+           && not (covers st.routes ka kb) then
           violation "%s: %s %s, %s has no live route covering both operands" where g
             (qubit_pretty a) (qubit_pretty b);
         st
@@ -118,15 +168,15 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
         (match ws with
          | [ w ] ->
              if kind w <> GWork then violation "%s: magic workspace `%s` is not a workspace group" where w;
-             if List.mem w st.live then violation "%s: magic workspace `%s` acquired twice" where w;
-             kill { st with live = w :: st.live } [ w ]
+             if SS.mem w st.live_set then violation "%s: magic workspace `%s` acquired twice" where w;
+             kill { st with live = w :: st.live; live_set = SS.add w st.live_set } [ w ]
          | [] when work = [] -> st
          | _ -> violation "%s: magic workspace must be one workspace group" where)
     | G1 _ | Meas _ | Frame _ | Rotate _ ->
         List.iter (need_live st (op_pretty o)) (op_qubits o); st
     | Decode _ | Parity _ -> st
     | ReqA _ | RelA _ -> violation "%s: an allocated request reached the system-call check" where in
-  let final = go { live = []; routes = [] } u.ubody in
+  let final = go { live = []; live_set = SS.empty; routes = no_routes } u.ubody in
   if final.live <> [] then
     violation "%s: groups never released: %s" where (String.concat ", " final.live)
 
@@ -138,7 +188,7 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
    and constant.  An index that cannot be proved in bounds is returned as an
    obligation (it is not silently accepted). *)
 let group_bounds (u : unit_) : string list =
-  let widths = fold_prog (fun acc -> function Def (g, w, _) -> (g, w) :: acc | _ -> acc) [] u.ubody in
+  let widths = first_bindings (fold_prog (fun acc -> function Def (g, w, _) -> (g, w) :: acc | _ -> acc) [] u.ubody) in
   let unproved = ref [] in
   let upper (loops : (string * Gexpr.idx * Gexpr.idx) list) (e : Gexpr.idx) : Gexpr.idx option =
     List.fold_left (fun acc (v, lo, hi) -> match acc with
@@ -250,7 +300,7 @@ let group_bounds (u : unit_) : string list =
         | _ -> nonneg (Gexpr.Sub (w, Gexpr.Add (m, Gexpr.Lit 1)))
                && Sysc_lin.equal (Gexpr.Add (Gexpr.Sub (w, Gexpr.Add (m, Gexpr.Lit 1)), Gexpr.Add (m, Gexpr.Lit 1))) w in
   let check ctx loops q = match q with
-    | QG (g, e) -> (match List.assoc_opt g widths with
+    | QG (g, e) -> (match Hashtbl.find_opt widths g with
         | None -> ()
         | Some w ->
             let k = (g, e, ctx) in

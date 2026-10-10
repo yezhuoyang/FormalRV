@@ -142,7 +142,9 @@ let () =
   (* SYSC_REPLAY_TRIPS=1 (every unit) or a,b (these units; `program` for the program): the
      cross-trip dependence check (F32), open items in full.  As in the compile, the span check
      of the same units runs first: it is what proves a declared-step loop's trips serial. *)
-  if Sys.getenv_opt "SYSC_REPLAY_TRIPS" <> None then begin
+  (* under the physical fold cache, as the compile runs C6 (without it a replay of a
+     sum-heavy unit took minutes where the compile took seconds) *)
+  if Sys.getenv_opt "SYSC_REPLAY_TRIPS" <> None then Gexpr.with_physical_fold_cache (fun () ->
     let sel = Option.get (Sys.getenv_opt "SYSC_REPLAY_TRIPS") in
     let only = if sel = "1" then None else Some (String.split_on_char ',' sel) in
     let chosen n = match only with None -> true | Some l -> List.mem n l in
@@ -180,8 +182,7 @@ let () =
       tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open) (List.length tr.Sysc_keep.trip_unverified) (Unix.gettimeofday () -. t0);
     List.iter (fun m -> print_endline ("C6 TRIP UNVERIFIED: " ^ m)) (List.rev tr.Sysc_keep.trip_unverified);
     List.iteri (fun i m -> if i < (match Sys.getenv_opt "SYSC_TRIPS_SHOW" with Some n -> int_of_string n | None -> 40) then print_endline ("C6 TRIP OPEN: " ^ m)) (List.rev tr.Sysc_keep.trip_open);
-    exit 3
-  end;
+    exit 3);
   (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3).
      `program` selects the program unit, which L1's fan callers' rule checks too.  Before
      754c50b5 (F61) the callers' rule skipped the program under ANY selection, `*` included:
