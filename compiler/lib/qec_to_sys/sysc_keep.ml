@@ -1338,12 +1338,15 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
         (match dists with
          | `Lit (p, r) ->
              (* literal times and period: for each pair, the distances where the later trip starts
-                before the earlier one's item ends (1 .. dmax), and whether the cells meet there *)
+                before the earlier one's item ends (1 .. dmax), and whether the cells meet there.
+                Each item's start and end on the common base are read once (`r` folds and looks up
+                the time: read per pair, a loop of 2,510 items spent 35 s on it) *)
+             let r_fin = Array.init n (fun i -> r (fin i)) and r_st = Array.init n (fun j -> r (st j)) in
              Hashtbl.iter (fun _ l ->
                let seen = Hashtbl.create 16 in
                List.iter (fun (i, a) -> List.iter (fun (j, b) ->
                  if not (Hashtbl.mem seen (i, j)) then begin
-                   let gap = r (fin i) - r (st j) in
+                   let gap = r_fin.(i) - r_st.(j) in
                    let dmax = if gap <= 0 then 0 else fdiv (gap - 1) p in
                    if dmax >= 1 then begin
                      rep.trip_pairs <- rep.trip_pairs + 1;
@@ -1364,11 +1367,11 @@ and c6_trips_in ~pre ~(dur : S.op -> int) (rep : c6_trips_report) (name : string
                        if definite then
                          rep.trip_open <-
                            Printf.sprintf "%s: in the loop over `%s`, trip %s+d's `%s` (1 <= d <= %d) starts before trip %s's `%s` ends (by %d ns at d = 1), on a common cell (%s; %s)"
-                             name v v (lbl j) dmax v (lbl i) (r (fin i) - p - r (st j)) (cell a) (cell b) :: rep.trip_open
+                             name v v (lbl j) dmax v (lbl i) (r_fin.(i) - p - r_st.(j)) (cell a) (cell b) :: rep.trip_open
                        else if not definite_only then
                          rep.trip_unverified <-
                            Printf.sprintf "%s: in the loop over `%s`, trip %s+d's `%s` (1 <= d <= %d) starts before trip %s's `%s` ends (by %d ns at d = 1), on cells not proved apart (%s; %s)"
-                             name v v (lbl j) dmax v (lbl i) (r (fin i) - p - r (st j)) (cell a) (cell b) :: rep.trip_unverified
+                             name v v (lbl j) dmax v (lbl i) (r_fin.(i) - p - r_st.(j)) (cell a) (cell b) :: rep.trip_unverified
                      end
                    end
                  end) l) l) by_space
