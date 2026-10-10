@@ -567,7 +567,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 
 **Merged surgery rounds and the decoder model (2026-10-10, formalrv-e1).** Measured against the current point
 (19.05 d); [gap study 2.9, 2.10 and 6](GAP_ATTRIBUTION.md#29-merged-surgery-rounds-and-the-decoder-model-measured-2026-10-10).
-- **Merged rounds.** Branch `g25-merge-windows` (local, not installed; for formalrv-17's review): `prepare_qec --opt merge-windows` measures 70
+- **Merged rounds.** In the compiler since `bd1f014c` (off by default; the current point does not use it): `prepare_qec --opt merge-windows` measures 70
   top-level product groups by surgery windows (merged-code rounds, certified), and `qec_sys_staged --opt
   layered-windows` runs a window round as one layered round (1,175 ns), checked by C2 from the emitted body.
   Validated at 19.64 d (+0.59 d), 1,057,940 peak qubits. A window's outcome waits for the decode of its merged

@@ -184,7 +184,7 @@ Section 2.6 found that our merge step measures the logical product 25 times thro
 runs the blocks' 25 rounds; lattice surgery measures the seam inside the merged patch's own rounds. We built
 that construction and measured it. **It is not installed.**
 
-**What was built** (branch `g25-merge-windows`, local and awaiting formalrv-17's review; both options off by default; every staged checker passing):
+**What was built** (in the compiler since `bd1f014c`, both options off by default; every staged checker passing):
 - `prepare_qec --opt merge-windows`: a product group at the top of a unit body is measured by one surgery
   window, the merged code's rounds (formalrv-17's generator: a part, or a bridged system over several
   blocks), certified by `Qec_surgery_certificate`. In this program: 70 windows of 7 shapes (the adder cells'
@@ -227,7 +227,7 @@ as if streamed), everything else unchanged:
 
 With the paper's decoder the windows are 0.08 d (0.5%) faster than the serial merges on the same decoder;
 on ours they are 0.59 d slower. **Merged rounds, as we build them, are not where the runtime gap is; our
-decoder model is (3.92 d, section 6).** The window construction stays on its branch.
+decoder model is (3.92 d, section 6).** The current point does not use the windows.
 
 **A second finding: the serial merge decides its outcome before its data syndrome is decoded.** In the current
 listing an adder cell's merge outcomes are decoded by about 197 µs and steer the readouts that follow, while the
