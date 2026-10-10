@@ -1,0 +1,150 @@
+# Soundness audit, 2026-10-10
+
+[Documentation guide](../README.md) · reproducers in [`soundness-2026-10-10/`](soundness-2026-10-10)
+
+Job 1 of the owner's brief of 2026-10-10: places where the project claims more than it proves, or
+where the VM admits what it should refuse. Branch `refactor/vanilla-shor-program-layer`, examined at
+`47b7ac81`/`a2a11a24`. Each finding gives what is claimed, what holds, a reproducer, a severity and
+its status. Session `formalrv-3d`; the Gidney2025 and Cain–Xu items were agreed with their lane
+owners (formalrv-e1, formalrv-17).
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
+| S2 | critical (estimate) | Gidney2025 `Assumption2Gap` appears false at both concrete points | claims corrected; the program repair needs an owner decision |
+| S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
+| S4 | high | Lean CI has not run a Lean build since 2026-06-06 | open (owner) |
+| S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
+| S6 | medium | Headline figures not reproducible from the inputs committed today | open (lane owners) |
+| S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | open (compiler lane) |
+| S8 | high | Incremental Lean builds replay proofs elaborated against an older program text | checker added; Lake-level fix open |
+
+## S1. The paper-point theorems were vacuous
+
+**Claimed.** `PaperPointEndToEnd.lean` (Gidney2025) instantiated `artifact_meets_spec_e2e` and
+`artifact_meets_printed_spec` at the RSA-2048 point "so that neither is vacuous there".
+
+**What held.** Both take the layout premises `recTop ≤ D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma`,
+`ma < dim`, which force `recTop < dim`; the point had `dim = recTop = 1053613451` (`uP_recTop`,
+`uP_dim`, both `rfl`). Reproducer: [`PaperPointVacuity.lean.txt`](soundness-2026-10-10/PaperPointVacuity.lean.txt)
+derives `False` from the premises by `omega` (axioms `propext`, `Quot.sound`). GE2021's and
+Cain–Xu's points had the same shape (`dim = ctrl(Wire) + 1 + recSlots` against
+`ctrl(Wire) + 1 + recSlots ≤ D`), and their end-to-end modules are not built (S5).
+
+**Repair.** Each point's `dim` is now its data region's end plus `2·2^64 + 1`, room for a pool of
+`2^64` sites and `2^64` record slots; the parsed `requires` only bound `dim` from below, and the
+resource inputs do not read it. New lemmas show the layout premises are jointly satisfiable:
+`PaperPointEndToEnd.paper_point_layout_satisfiable`, `CainXu2026.PaperPointRequires.layout_satisfiable`,
+`GidneyEkera2021.PaperPointRequires.layout_satisfiable` (each `#verify_clean`).
+
+**Still open.** The conclusion is conditional on the artifact's computed footprint fitting the pool
+(`sites ≤ Bmax`, `r ≤ Rmax`), which is not evaluated at any paper point. GE2021's and Cain–Xu's
+end-to-end theorems are not instantiated at their points.
+
+## S2. `Assumption2Gap` appears false where it is used
+
+**Claimed.** Gidney2025's success bound `1/8 ≤ progMass` holds "under the paper's Assumption 2",
+carried as `Assumption2Gap T u δ := (1 − δ)·idealMass u ≤ progMass T u`
+(`Composition/TopRow3.lean:56`), and `TopNonvacuous` said `top_outcomes_of_gap` applies to an
+actual context.
+
+**What holds.**
+- The hypothesis is stated on the program's own outcome mass. It assumes more than the paper's
+  Assumption 2: it also absorbs the approximation error ε/S that the paper derives, the instance
+  relation `h = g^d` and the correctness of the residue arithmetic. The `1/8` is `nlinarith` on it
+  (`TopRow4.lean:133-140`). No context is shown to satisfy it.
+- The program's `requires` `2^maskBits + P·W4·(Mtrunc − 1) ≤ trunc ≤ 2^f`
+  (`gApproxModexp.spec.prog:8`) forbids the accumulator wraparound modulo `N ≫ t` that the paper
+  relies on, so the accumulator word is `eA = s + pre(y)` unreduced (`TopStart.lean:113`). After the
+  accumulator is measured, a branch's label depends on `y` only through `eA`
+  (`TopChain.lean:61-76`), so the exponent register's coherence is the overlap of shifted masks and
+  `P[first readout = 0] ≥ 1 − E|pre(y) − pre(y')| / 2^maskBits`.
+- At the `TopNonvacuous` witness, the words `pre(y)` are kernel-checked
+  ([`AccumulatorWords.lean.txt`](soundness-2026-10-10/AccumulatorWords.lean.txt), `decide +kernel`);
+  [`witness_mass.py`](soundness-2026-10-10/witness_mass.py) gives `progMass ≈ 0.19–0.20` against
+  the `0.35` the hypothesis needs (`idealMass = 0.462`, from [`ideal_mass.py`](soundness-2026-10-10/ideal_mass.py)).
+- At the paper point, [`paper_point_spread.py`](soundness-2026-10-10/paper_point_spread.py) (the
+  repo's 21,640 primes, its `N` and window tables, residues modelled as uniform) gives
+  `progMass ≲ 0.055` against `0.125`.
+
+These are estimates (the paper point's residues are modelled), not Lean proofs.
+
+**Done.** `Semantic/README.md` and `TopNonvacuous.lean` now say what the hypothesis assumes and
+that it is not known to hold; `PaperPointEndToEnd`'s docstring lists it as undischarged.
+
+**Open (owner decision).** A paper-faithful repair needs (i) a modular accumulator in the `.prog`
+(reduced window tables, `L ≥ N^{W1}`, a check of `Δ_N(L)`), which changes the audited program and
+every Gidney2025 resource point (formalrv-e1 reruns them, about 1 h each); (ii) the infidelity bound
+ε/S; (iii) a Born-probability transfer lemma; (iv) the unmasked ideal distribution equal to `ehProb`.
+The assumption would then be stated on the ideal masked state, as in the paper.
+
+## S3. The VM admitted a `case` arm that transfers storage (defect C) — fixed
+
+A bounded `case` with one reachable arm (`c53f7de1`) and a skip-arm `case` (`9dabe3ba`) walked the
+arm in place, as taken, without the `CASE_RETURNS_STORAGE` check. An arm releasing the parent's
+ancilla was validated at the machine's capacity although the path that skips it leaks the ancilla
+and needs one more qubit; the same listing with the table exact at 0 is refused `ANCILLA_LEAK`.
+Fixed in `8edab0b2`; history and gate in
+[VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md](../design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md) (defect C);
+regression test `ftq_vm/test_bounded_table_inputs.py`; the attack generator is
+[`vm_case_arm_attack.py`](soundness-2026-10-10/vm_case_arm_attack.py). No paper figure changes.
+
+Probed and not a defect: a decode that happens only inside a branch (the written-out form without
+the decode is itself admitted), and records written only in an arm (a never-written record is not an
+error in this VM).
+
+## S4. No Lean build in CI since 2026-06-06
+
+Every Lean Action CI run since 2026-06-06 fails within about 25 s at a check step, so
+`lake build FormalRV.Targets.All`, the semantics guard and every `#verify_clean` gate run only in
+local builds. The failing step (`check_sysprog_specs.py`) is the owner's; the point here is that the
+Lean build depends on it.
+
+## S5. Modules outside every build target
+
+1,359 of 5,149 tracked modules (about 191,000 lines) are not reachable from
+`FormalRV.Targets.All`; 855 of them are named by some README, script, CI file or emitter. A build of
+all 263 out-of-target roots at `47b7ac81`: **1,036 build, 29 fail, 294 are blocked** behind a failing
+import. Every paper module among them builds, including GE2021's and Cain–Xu's
+`Compilation/{EndToEnd,PrintedSpec,SpecText,ArtifactMeetsSpecCT}`, which their Compilation READMEs
+list as "Checked guarantees"; those, both papers' `Validation/PaperPointRequires` and Gidney2025's
+`Compilation/SpecText` are now imported by their paper targets. The 29 failures are all under
+`FormalRV/Examples`, `Compile/System` and `QParamSpec{PPM,Sys}` (for example
+`Examples/AutomaticRenaming/Proofs`, where `decide` proves the stated claim false, and
+`Compile/System/Physical/SystemArenaPrimitive`, which names namespaces that no longer exist); each
+is to be repaired or deleted (job 3).
+
+## S6. Figures and their inputs
+
+- GE2021 16.30 d / 16,096,437 qubits: the listing (`c43296e0`) predates fix A3 and today's `.qec`
+  (`efbc1648`); the machine is the section-2 example board, not labelled so in the READMEs.
+- GE2021 13.62 d: no committed listing; recorded md5s conflict (`8eaae05b`, `a65ecc9b`).
+- Cain–Xu M6 571,649.725 d uses a 1 µs CCZ factory (the paper's is 240 ms); the paper-factory
+  compile M7 (602,630.816 d) is in no README.
+- No committed verdict JSON records its listing, machine and VM (`--provenance` not used).
+- Stale headline pages: the root README's Gidney2025 57.17 d / 1.60 M, the Gidney2025 README's
+  19.21 d point.
+
+## S7. Compiler accepts what the VM refuses
+
+With `derive-decoders` (or `derive-contracts` with maintenance, `sysc.ml:571`) and no
+`decoder_window_rounds`, the compiler prints `decode_batch_rounds` (`sysc.ml:1363-1366`) and the VM
+refuses `MAINTENANCE_DECODE` (`resource_vm.ml:3309-3310`).
+`scripts/regenerate_paper_listings.py:48-53` does this for GE2021 (`paper_route100.machine`).
+No wrong admission; a compile can be wasted. Proposed: the compiler refuses the option without the
+field.
+
+## S8. Incremental builds replay proofs against an older program text
+
+Modules that read a program file while elaborating (`qparmspec_def … from "…"`, `prog_def`,
+`prog_env`, `qppm_file_def`, …; 545 modules) do not list that file as a Lake input: a module's trace
+is its source and its imports' artifacts. After `bdd1c8cc` changed `Gidney2025.prog`, 40 such
+modules kept `.olean`s parsed from the older text, and Lake replayed them as up to date. In a build
+seeded from the shared cache this surfaced as a false failure in
+`Readout/Outcomes/HoareReadoutContracts` (two parses of `mxDescending` from different revisions);
+the same mechanism can as well replay a proof as green after the text it was proved about has
+changed. With CI not building Lean (S4), local incremental builds are the only evidence.
+`scripts/checks/invalidate_stale_program_reads.py` lists the readers whose build is older than a
+file they read, and with `--delete` removes their build files, so the next `lake build`
+re-elaborates them (their importers follow through Lake's artifact hashes). Open: making the read
+files Lake inputs, so that no manual step is needed.

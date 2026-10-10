@@ -1,0 +1,19 @@
+import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointEndToEnd
+
+open FormalRV.Audit.Gidney2025.PaperPointEndToEnd
+open FormalRV.Audit.Gidney2025.TopFramed
+
+/-- The layout hypotheses of `paper_point_meets_spec_e2e` / `paper_point_meets_printed_spec`
+are jointly unsatisfiable: the paper point has `dim = recTop`. -/
+theorem paper_point_layout_unsat (D Bmax Rmax ab mb ma : Nat)
+    (hdata : uP "recTop" ≤ D)
+    (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uP "dim") : False := by
+  rw [uP_recTop] at hdata
+  rw [uP_dim] at hM
+  omega
+
+#print axioms paper_point_layout_unsat
+
+/-- The non-vacuity witness `witnessEnv` also has `dim = recTop`. -/
+example : uW "dim" = uW "recTop" := rfl
+#eval (uW "dim", uW "recTop")
