@@ -566,6 +566,13 @@ let max_level_in (m : int IM.t) (a : int) (b : int) : int =
    port windows a pipelined caller sees. *)
 let late_items = ref false
 
+(* `prompt-releases` (with `late-items`): a release stays where the list scheduler placed it,
+   after the last use of its ancillas.  A release that moves later frees nothing sooner and
+   lets nothing else start sooner: it only keeps its ancillas live, and counted in the unit's
+   peak, for longer.  Gidney2025's adder cell held its factory's workspace (24,336 qubits) to
+   the cell's end, 490 us, where the state is delivered after 150 us. *)
+let prompt_releases = ref false
+
 let note_live (t : int) (dl : int) =
   live_events := (t, dl) :: !live_events;
   live_profile := add_range !live_profile t max_int dl
@@ -2627,6 +2634,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       let movable = function
         | SOp ((Parity _ | Decode _), f) -> f.demand <> None && lit f.dur <> None
         | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && lit f.dur <> None
+        | SOp (RelA _, _) when !prompt_releases -> false
         | SOp ((ReqA (_, n, _) | RelA (_, n, _)), f) when late ->
             f.demand <> None && lit f.dur <> None && lit n <> None
         | SLoop lp when late -> lp.lslots = 0
@@ -3563,6 +3571,7 @@ let reset () =
   live_profile := IM.empty;
   live_events := [];
   late_items := false;
+  prompt_releases := false;
   Hashtbl.reset last_peaks;
   Array.fill unit_peaks 0 (Array.length unit_peaks) 0;
   Array.fill unit_symbolic 0 (Array.length unit_symbolic) false;

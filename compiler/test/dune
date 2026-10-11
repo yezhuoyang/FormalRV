@@ -1308,6 +1308,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name prompt_releases)
+ (modules prompt_releases)
+ (libraries formalrv_compile))
+
+(test
  (name box_sums)
  (modules box_sums)
  (libraries formalrv_compile unix))
