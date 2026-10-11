@@ -4,6 +4,14 @@
 
 **Owner decisions (2026-10-11).** (1) The OCaml VM is the evaluator of record (decided 2026-10-10). (2) The protocol rules that only the Python VM enforces are investigated rule by rule (does the OCaml VM cover it another way, or admit a violation: one reproducer each), then the missing ones are ported into the OCaml VM under the soundness rules (independent attack, corpus identical, paper listings re-run). (3) Every paper figure or audit verdict that rests on a Python evaluator is re-derived from the OCaml VM or the compiler's report, the Python result kept as an equality check; until then its report labels it as Python-evaluated. (4) The Python VM is labelled an oracle in place (no move of `sysprog.py`: 262 import sites, 66 evidence files and 5 Lean path strings); `ftq_vm/backend/` (a retired listing dialect) is retired after a reference check.
 
+**Owner rule (2026-10-11, later the same day): no Python checkers.** "I don't like the idea to build check script/VM in python. Everything should be built in verifiable OCaml." This supersedes decision (4)'s "oracle" role: the Python VM is retired once its rules and tests are in the OCaml VM, and decision (3)'s "kept as an equality check": the figures are re-derived by OCaml tools and the Python span evaluators retired. Order, by the owner's choice (trust path first):
+
+1. Port the Python VM's rules the OCaml VM lacks (finding S9, per-rule results first), move the 146 Python-only test modules' cases to OCaml (dune) tests, retire `ftq_vm/sysprog.py` and the analyses built on it; retire `ftq_vm/backend/`; re-derive the report figures of S10 with OCaml tools and retire the span evaluators.
+2. The checkers that gate results: `scripts/checks/check_perf_equivalence.py`, `scripts/checks/invalidate_stale_program_reads.py`, `ftq_vm/differential`.
+3. Last, the repository-hygiene guards (`scripts/check_duplication.py` and the checks it runs, the layout checks, the code map).
+
+No new Python checker is added from now on (AGENTS.md).
+
 The survey below is as written on 2026-10-11, before those decisions were acted on.
 
 

@@ -12,6 +12,11 @@ No legacy code, no leftover temporary files and no duplicated code. Every agent 
 - Scratch work lives in `compiler/_scratch/<topic>-<date>/` or the session scratchpad and is deleted by its owner when the work is installed. Private build directories (`compiler/_build_*`) are deleted the same way.
 - In this shared tree, stage and commit by explicit path (`git add <paths>`, `git commit -- <paths>`); never `git add -A` or `git commit -a`.
 
+# Checkers and evaluators (owner rule, 2026-10-11)
+
+- Anything that judges, checks or evaluates (the resource VM and its rules, listing evaluators, verdict and equivalence checkers, guards) is written in verifiable OCaml (`compiler/`, `ftq_vm/ocaml`, with dune tests). Do not add a Python check script, guard or evaluator, and do not extend an existing one.
+- When a Python checker's rule matters, port it to OCaml and retire the Python one; it does not stay as an "oracle". Order of migration (trust path first: the Python VM's rules and tests, the span evaluators behind report figures, then the result-gating checkers, last the repository-hygiene guards): `docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md`.
+
 # Program artifacts and paper audits
 
 - Do not add `#` comments to `.prog`, `.qppm`, `.qec`, or `.sysprog` files. Put explanations, assumptions, diagnostics and provenance in adjacent Markdown/JSON reports or compiler output. Preserve explicit machine declarations and specifications as executable syntax.
