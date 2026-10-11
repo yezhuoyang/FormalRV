@@ -19,12 +19,14 @@ for the listing evaluators the sources under ftq_vm/) and compares them with the
   |+>/|-> projector       FormalRV/QParamSpec/QParamMeaning.lean  `pmProj` / `pmMat`
   Born read-off           FormalRV/QParamSpec/QParamMeaning.lean  `bandReadsProb`
   band -> wires           FormalRV/QParamSpec/QParamAst.lean      `Band.wires`
-  Hoare triple            FormalRV/QParamSpec/Hoare.lean          `Triple`; a site is a triple-like
-                          definition that is NOT defined from it
+  Hoare triple            FormalRV/QParamSpec/Hoare.lean          `Triple`, the ONLY home; a site is a
+                          triple-like definition that is NOT defined from it
   cost of <IR>            one cost function beside each syntax; a site is a `def` named
                           `…cost…`/`…count…`/`…depth…` that takes the IR and returns a quantity
-  listing evaluator       a site is an interpreter of a `.sysprog`/`.qec` listing: a Lean `run`/`exec`
-                          over the listing types, or an entry point of a VM under ftq_vm/
+  listing evaluator       ftq_vm/ocaml/resource_vm.ml, the evaluator of RECORD; a site is anything that
+                          runs or admits a `.sysprog`/`.qec` listing (a Lean `run`/`exec`/`admits` over
+                          the listing types, an entry point of a source under ftq_vm/), and its baseline
+                          line must say which it is: record, oracle, model, interpreter or driver
 
 (Until 2026-10-10 a concept passed as soon as ONE pin theorem existed, whatever the number of
 extra sites, so a new copy was not refused; the scan covered `QParamSpec` and `Examples` only.  The
@@ -126,6 +128,9 @@ def text_sites(concept) -> dict[str, str]:
 #   (shaped) a `def … : Prop` whose body quantifies a state and applies an evaluator to it.
 # A definition whose body applies `Triple` is an instance of the one logic and is not a site.
 # The shape cannot tell a triple from a relation between two commands; the baseline says which is which.
+# Owner decision of 2026-10-10: `Hoare.Triple` is the only triple.  The call-memory `Triple` is a
+# different judgment and will be renamed; until then it is a baseline line, and `triple_home_ok`
+# refuses a second line marked HOME.
 HOARE_HOME = "FormalRV.QParamSpec.Hoare::Triple"
 ANY_DECL = re.compile(
     r"^(?:@\[[^\]]*\]\s*)*" + ratchet.MODIFIERS + r"(def|abbrev|structure|inductive)\s+([^\s(:{\[⦃]+)", re.M)
@@ -162,6 +167,15 @@ def triples_in(body: str, rel: str) -> dict[str, str]:
             continue                                   # defined from the one triple
         sites.setdefault(site, f"{rel}:{ratchet.line_of(body, m.start())}")
     return sites
+
+
+def triple_home_ok(base: dict[str, str]) -> bool:
+    """The baseline marks exactly one triple as HOME, and it is `Hoare.Triple`."""
+    homes = sorted(site for site, role in base.items() if role.startswith(HOME))
+    if homes == [HOARE_HOME]:
+        return True
+    print(f"FAIL [Hoare triple] the only home is {HOARE_HOME}; the baseline marks {homes or 'none'} as HOME")
+    return False
 
 
 def triple_sites() -> dict[str, str]:
@@ -228,12 +242,25 @@ def cost_sites() -> dict[str, dict[str, str]]:
 
 
 # ── listing evaluators ───────────────────────────────────────────────────────────────
-# What runs a `.sysprog` or kernel `.qec` listing and reports its resources.  A Lean site is a `def`
-# named `run`, `exec`, `execute`, `interpret` or `simulate` that takes a listing type as data; a
-# site outside Lean is a top-level entry point of that name in a source under ftq_vm/ (tests and
-# fixtures excluded).  The baseline says what each one is used for.  Which one is the evaluator of
-# record is an owner decision, so no line is marked HOME.
-EVAL_NAME = re.compile(r"^(?:run|exec|execute|interpret|simulate)$")
+# What runs or admits a `.sysprog` or kernel `.qec` listing and reports its resources.  A Lean site
+# is a `def` named `run`, `exec`, `execute`, `interpret`, `simulate` or `admits` that takes a listing
+# type as data (`admits` is the verdict of the VM model `FormalRV/System/VM.lean`); a site outside
+# Lean is a top-level entry point of that name in a source under ftq_vm/ (tests and fixtures
+# excluded).
+#
+# Owner decision of 2026-10-10: the OCaml VM is the evaluator of record; the Python evaluators are
+# test-only oracles; `System/VM.lean` is a model, kept only if tied to the interpreters the proofs
+# use.  So every baseline line of this concept begins with its ROLE, and a line without one is
+# refused: a new evaluator cannot be recorded without saying what it is.
+EVALUATOR_OF_RECORD = "ftq_vm/ocaml/resource_vm.ml::interpret"
+EVALUATOR_ROLES = {
+    "record": "the evaluator of record: the paper verdicts are its output.  Exactly one.",
+    "oracle": "a second evaluator kept for tests only; no result is quoted from it.",
+    "model": "a Lean model of the machine that no listing is run through.",
+    "interpreter": "a Lean interpreter that proofs are stated on.",
+    "driver": "launches, audits or tests an evaluator; evaluates nothing itself.",
+}
+EVAL_NAME = re.compile(r"^(?:run|exec|execute|interpret|simulate|admits)$")
 LISTING_TYPE = re.compile(r"\b(?:SysProg|SysOp|SysFile|Event|QECOp|QECProg|Trace)\b(?!\s*\.)")
 PY_ENTRY = re.compile(r"^def\s+(execute|interpret|run|run_\w+|simulate\w*)\s*\(", re.M)
 ML_ENTRY = re.compile(r"^let\s+(?:rec\s+)?(execute|interpret|run|run_\w+|simulate\w*)\b", re.M)
@@ -254,6 +281,26 @@ def evaluators_in(body: str, rel: str) -> dict[str, str]:
 def entry_points(text: str, rel: str) -> dict[str, str]:
     pattern = PY_ENTRY if rel.endswith(".py") else ML_ENTRY
     return {f"{rel}::{m.group(1)}": f"{rel}:{ratchet.line_of(text, m.start())}" for m in pattern.finditer(text)}
+
+
+def evaluator_roles_ok(base: dict[str, str]) -> tuple[bool, dict[str, int]]:
+    """Every evaluator line of the baseline carries a role, and `record` is the OCaml VM alone."""
+    ok, counts = True, {role: 0 for role in EVALUATOR_ROLES}
+    for site, note in sorted(base.items()):
+        role = (note.split() or [""])[0].rstrip(":")
+        if role not in EVALUATOR_ROLES:
+            print(f"FAIL [listing evaluator] {site} has no role in the baseline ({note[:40]!r}): "
+                  f"begin its note with one of {', '.join(EVALUATOR_ROLES)}")
+            ok = False
+            continue
+        counts[role] += 1
+        if role == "record" and site != EVALUATOR_OF_RECORD:
+            print(f"FAIL [listing evaluator] {site} is marked `record`; the evaluator of record is {EVALUATOR_OF_RECORD}")
+            ok = False
+    if ok and counts["record"] != 1:
+        print(f"FAIL [listing evaluator] {EVALUATOR_OF_RECORD} must be in the baseline with the role `record`")
+        ok = False
+    return ok, counts
 
 
 def evaluator_sites() -> dict[str, str]:
@@ -322,14 +369,32 @@ def selftest() -> int:
            sorted(evaluators_in("def run (P : SysParams) : List SysOp → State → Option State\n  | [], s => some s\n",
                                 "FormalRV/X/Y.lean")), ["FormalRV.X.Y::run"])
     expect("a run of something else", sorted(evaluators_in("def run (n : Nat) : Nat := n\n", "FormalRV/X/Y.lean")), [])
+    expect("a Lean admission verdict",
+           sorted(evaluators_in("def admits (B : Board) (t : Trace) : Bool := true\n", "FormalRV/X/Y.lean")),
+           ["FormalRV.X.Y::admits"])
     expect("a Python entry point", sorted(entry_points("def execute(source):\n    pass\n", "ftq_vm/x.py")), ["ftq_vm/x.py::execute"])
     expect("an OCaml entry point", sorted(entry_points("let rec interpret source =\n", "ftq_vm/x.ml")), ["ftq_vm/x.ml::interpret"])
     expect("a Python helper", sorted(entry_points("def parse_source(path):\n    pass\n", "ftq_vm/x.py")), [])
 
+    import contextlib
+    import io
+    record = {EVALUATOR_OF_RECORD: "record: the OCaml VM"}
+    with contextlib.redirect_stdout(io.StringIO()):
+        roles = [evaluator_roles_ok(dict(record, **{"ftq_vm/x.py::execute": "oracle: tests only"}))[0],
+                 evaluator_roles_ok(dict(record, **{"ftq_vm/x.py::execute": "a new VM"}))[0],
+                 evaluator_roles_ok(dict(record, **{"ftq_vm/x.py::execute": ""}))[0],
+                 evaluator_roles_ok(dict(record, **{"ftq_vm/x.py::execute": "record: another one"}))[0],
+                 evaluator_roles_ok({"ftq_vm/x.py::execute": "oracle"})[0]]
+        homes = [triple_home_ok({HOARE_HOME: "HOME"}),
+                 triple_home_ok({HOARE_HOME: "HOME", "FormalRV.X::Triple": "HOME"}),
+                 triple_home_ok({HOARE_HOME: "the triple"})]
+    expect("evaluator roles (marked, unmarked, empty, second record, no record)", roles, [True, False, False, False, False])
+    expect("the one triple home (one, two, none)", homes, [True, False, False])
+
     for b in bad:
         print(f"  selftest x: {b}")
     if not bad:
-        print("  selftest ok: 18 samples, every detector fires on its copy and leaves its control alone")
+        print("  selftest ok: 21 samples, every detector fires on its copy and leaves its control alone")
     return 1 if bad else 0
 
 
@@ -378,7 +443,14 @@ def main() -> int:
                 print(f"FAIL [{name}] pin theorem(s) vanished from the tree: {', '.join(missing)}")
                 ok = False
             total += len(base)
-            if sites or base:
+            if key == "triple":
+                ok &= triple_home_ok(base)
+                parts.append(f"{len(sites) - 1} not defined from `Hoare.Triple`, 1 home")
+            elif key == "evaluator":
+                roles_ok, counts = evaluator_roles_ok(base)
+                ok &= roles_ok
+                parts.append(", ".join(f"{role} {n}" for role, n in counts.items()))
+            elif sites or base:
                 parts.append(f"{key.split(':')[-1]} {len(sites)}")
         ratchet.summary(category, ok, f"{', '.join(parts)}; baseline {total} sites")
         all_ok &= ok

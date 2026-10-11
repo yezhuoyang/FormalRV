@@ -13,7 +13,7 @@
 #  Notes: HOME            the one definition to extend
 #         HOME candidate  proposed as the home (duplication inventory of 2026-10-10); owner decision
 #         anything else   what the copy is, and what the inventory proposes for it
-#  A line without a note has not been classified.
+#  A line without a note has not been classified.  An evaluator line must begin with its role.
 # ============================================================================
 
 # ── CONSOLIDATED CONCEPTS ───────────────────────────────────────────────────
@@ -38,7 +38,7 @@ FormalRV.QParamSpec.QParamAst::Band.wires  band-wires        HOME
 
 # ── HOARE TRIPLES ───────────────────────────────────────────────────────────
 # a triple-like definition that is not defined from `Hoare.Triple`
-FormalRV.QParamSpec.Hoare::Triple                                              triple            HOME: `∀ ρ, P ρ → Q (c_eval C ρ)`, with the rules
+FormalRV.QParamSpec.Hoare::Triple                                              triple            HOME: the only triple (owner decision 2026-10-10): `∀ ρ, P ρ → Q (c_eval C ρ)`, with the rules
 FormalRV.Descent.Passes.GadgetRowGiven::ApproxGiven                            triple            relation between two commands, not a triple
 FormalRV.Descent.Passes.P2bContract.Program::PRel                              triple            relation between two commands, not a triple
 FormalRV.Descent.Passes.SpecTransport::ApproxSemanticAt                        triple            relation between two commands, not a triple
@@ -57,7 +57,7 @@ FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::conditions                 t
 FormalRV.QParamSpecPPM.Semantics.ApproximateSpec::approxSpecTriple             triple            approximate triple (14 user files); give it one unfolding lemma to `Triple`
 FormalRV.QParamSpecPPM.Semantics.Approximation::ApproxLowersUpToJunkOn         triple            relation between two commands, not a triple
 FormalRV.QParamSpecPPM.Semantics.CleanLowering::LowersUpToJunkOn               triple            relation between two commands, not a triple
-FormalRV.QParamSpecSys.CallMemory.CallMemoryRules::Triple                      triple            another judgment: total correctness of a partial run over `CallMemory.State`. OPEN: rename, or generalise `Hoare.Triple`
+FormalRV.QParamSpecSys.CallMemory.CallMemoryRules::Triple                      triple            a different judgment (total correctness of a partial run over `CallMemory.State`); to be renamed in a later PR (owner decision 2026-10-10)
 FormalRV.Shor.ProgramAdapters.Gidney2025.Program.HoareDensity::HTriple         triple            triple over `toBaseCom`; no user, the file has no importer: delete
 FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleFF       triple            triple over `toBaseComFF`; no user: delete
 FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleRec      triple            the same, pointwise in the record; no user: delete
@@ -178,25 +178,32 @@ FormalRV.Compile.Artifact.ArtifactSurface::countStatement  cost:Prog
 
 
 # ── LISTING EVALUATORS ──────────────────────────────────────────────────────
-# what runs a listing and reports its resources
-FormalRV.Compile.Extraction.MaintenancePrimitives::run       evaluator
-FormalRV.Compile.Extraction.MaintenanceQuantum::run          evaluator
-FormalRV.QEC.Kernel.Exec::exec                               evaluator         kernel `.qec` program run over `ResourceKernel`
-FormalRV.QEC.Kernel.ResourceKernel::run                      evaluator         Lean interpreter of the kernel `.qec` operations (2,110 dependents)
-FormalRV.QParamSpecSys.CallMemory.CallMemory::run            evaluator         Lean interpreter that proofs use (840 dependents)
-FormalRV.QParamSpecSys.Certificate.MagicUse::run             evaluator
-FormalRV.QParamSpecSys.Execution.Lifetimes::run              evaluator         Lean interpreter that proofs use (about 1,650 dependents)
-FormalRV.QParamSpecSys.Execution.Protocol::run               evaluator         Lean interpreter that proofs use (about 1,650 dependents)
-FormalRV.QParamSpecSys.Instrument.SystemInstrument::execute  evaluator
-FormalRV.QParamSpecSys.Instrument.SystemInstrument::run      evaluator
-ftq_vm/audit_boundary.py::run_audit                          evaluator         audit driver, not an evaluator
-ftq_vm/audit_composition.py::run_audit                       evaluator         audit driver, not an evaluator
-ftq_vm/audit_mixed_calls.py::run_audit                       evaluator         audit driver, not an evaluator
-ftq_vm/audit_parameters.py::run_audit                        evaluator         audit driver, not an evaluator
-ftq_vm/backend/main.py::run                                  evaluator         Python backend (legacy listing VM): CI difftest, crosscheck and roundtrip only
-ftq_vm/backend/parametric.py::run                            evaluator         Python backend (legacy listing VM)
-ftq_vm/backend/simulator.py::run_simulation                  evaluator         Python backend (legacy listing VM)
-ftq_vm/differential/runner.py::run                           evaluator         runs a VM binary for the differential campaign, not an evaluator
-ftq_vm/ocaml/resource_vm.ml::interpret                       evaluator         OCaml VM: the paper verdicts are its output (`run-symbolic`)
-ftq_vm/symbolic.py::run                                      evaluator         launcher of the OCaml VM, not an evaluator
-ftq_vm/sysprog.py::execute                                   evaluator         Python text VM: tests and small audits; the reference of ftq_vm/differential
+# what runs or admits a listing and reports its resources.  Every line begins with its role:
+#   record       the evaluator of record: the paper verdicts are its output (exactly one)
+#   oracle       a second evaluator kept for tests only; no result is quoted from it
+#   model        a Lean model of the machine that no listing is run through
+#   interpreter  a Lean interpreter that proofs are stated on
+#   driver       launches, audits or tests an evaluator; evaluates nothing itself
+ftq_vm/ocaml/resource_vm.ml::interpret                        evaluator         record: the OCaml VM (owner decision 2026-10-10); the paper verdicts are its output (`run-symbolic`)
+ftq_vm/backend/main.py::run                                   evaluator         oracle: Python backend, test-only (owner decision 2026-10-10); CI difftest, crosscheck and roundtrip
+ftq_vm/backend/parametric.py::run                             evaluator         oracle: Python backend, test-only (owner decision 2026-10-10)
+ftq_vm/backend/simulator.py::run_simulation                   evaluator         oracle: Python backend, test-only (owner decision 2026-10-10)
+ftq_vm/sysprog.py::execute                                    evaluator         oracle: Python text VM, test-only (owner decision 2026-10-10); tests, small audits, the reference of ftq_vm/differential
+FormalRV.System.VM::admits                                    evaluator         model: the Lean VM model (occupancy, time, ownership); kept only if tied to the interpreters the proofs use (owner decision 2026-10-10)
+FormalRV.Compile.Extraction.MaintenancePrimitives::run        evaluator         interpreter
+FormalRV.Compile.Extraction.MaintenanceQuantum::run           evaluator         interpreter
+FormalRV.QEC.Kernel.Exec::exec                                evaluator         interpreter: kernel `.qec` program run over `ResourceKernel`
+FormalRV.QEC.Kernel.ResourceKernel::run                       evaluator         interpreter: of the kernel `.qec` operations (2,110 dependents)
+FormalRV.QParamSpecSys.CallMemory.CallMemory::run             evaluator         interpreter: proofs use it (840 dependents)
+FormalRV.QParamSpecSys.Certificate.MagicUse::run              evaluator         interpreter
+FormalRV.QParamSpecSys.Execution.Lifetimes::run               evaluator         interpreter: proofs use it (about 1,650 dependents)
+FormalRV.QParamSpecSys.Execution.Protocol::run                evaluator         interpreter: proofs use it (about 1,650 dependents)
+FormalRV.QParamSpecSys.Instrument.SystemInstrument::execute   evaluator         interpreter
+FormalRV.QParamSpecSys.Instrument.SystemInstrument::run       evaluator         interpreter
+FormalRV.QParamSpecSys.Tests.ScheduledResourcesTests::admits  evaluator         driver: a test predicate over the schedule certificate checker
+ftq_vm/audit_boundary.py::run_audit                           evaluator         driver: audit
+ftq_vm/audit_composition.py::run_audit                        evaluator         driver: audit
+ftq_vm/audit_mixed_calls.py::run_audit                        evaluator         driver: audit
+ftq_vm/audit_parameters.py::run_audit                         evaluator         driver: audit
+ftq_vm/differential/runner.py::run                            evaluator         driver: runs a VM binary for the differential campaign
+ftq_vm/symbolic.py::run                                       evaluator         driver: launcher of the OCaml VM
