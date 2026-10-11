@@ -863,9 +863,19 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
     let d = Sysc_prove.psub (Sysc_prove.poly c0 a) (Sysc_prove.poly c0 b) in
     Sysc_prove.Mono.cardinal d <= 16
     && Sysc_prove.Mono.for_all (fun m _ -> List.for_all (fun k -> not (String.length k > 4 && String.sub k 0 4 = "{sum")) m) d in
+  let rec reads_pow (e : idx) : bool = match e with
+    | Pow _ -> true
+    | Lit _ | Var _ -> false
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) -> reads_pow a || reads_pow b
+    | Arr (_, a) | TableMax (_, a) -> reads_pow a
+    | IfLt (a, b, c, d) -> reads_pow a || reads_pow b || reads_pow c || reads_pow d
+    | RecBand (a, b, c) -> reads_pow a || reads_pow b || reads_pow c
+    | Sum (_, n, b) -> reads_pow n || reads_pow b in
   (* a >= b in a context, by tiers: the prover, plainly; then with every truncated subtraction
-     kept a natural atom; then with its costly facts.  In the empty context, the prover's own
-     retry *)
+     kept a natural atom; then with its costly facts, and for a goal that reads a power of two
+     once more with a fact times `2^e - 1` (`Sysc_prove.pow_products`: blocks laid out in k rows
+     of `2^(k-1) - 1`, Gidney2025's `powerProductRelease`).  In the empty context, the prover's
+     own retry *)
   let tiers (c : Sysc_prove.ctx) : (idx -> idx -> bool) list =
     if c == c0 then
       [ (fun a b -> Sysc_prove.geq a b)
@@ -873,7 +883,10 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
     else
       [ (fun a b -> Sysc_prove.geq ~ctx:c a b)
       ; (fun a b -> with_flag Sysc_prove.use_monus_facts false (fun () -> Sysc_prove.geq ~ctx:c a b))
-      ; (fun a b -> small a b && with_flag Sysc_prove.strong true (fun () -> Sysc_prove.geq ~ctx:c a b)) ] in
+      ; (fun a b -> small a b && with_flag Sysc_prove.strong true (fun () ->
+            Sysc_prove.geq ~ctx:c a b
+            || ((reads_pow a || reads_pow b)
+                && with_flag Sysc_prove.pow_products true (fun () -> Sysc_prove.geq ~ctx:c a b)))) ] in
   (* one of the goals a >= b, each in its context, at tier k *)
   let run (goals : (Sysc_prove.ctx * idx * idx) list) (k : int) : bool =
     List.exists (fun (c, a, b) -> match List.nth_opt (tiers c) k with
@@ -1654,7 +1667,19 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                           offset_max cin), sc span)) in
                         let start = fold (Add (Add (xat, (match trip vr with Some o -> o | None -> Lit 0)), offset_min renamed)) in
                         let case = Printf.sprintf "%s%d" (match dir with `Later -> "+" | `Earlier -> "-") lid in
-                        let time c = [ (c, start, c_end) ] in
+                        (* the operation, in an earlier trip, is over before the request of the call's
+                           own trip starts (a request inside the loop: each trip has its own).  The
+                           times are compared as printed, so a part both read cancels (a unit whose
+                           times all start with one symbolic term), where `in_sequence` compares the
+                           operation's end with a literal bound of the request's start *)
+                        let before_request c = match dir, x.F.edur, trip vc, trip vr with
+                          | `Earlier, Some dx, Some oc, Some ox
+                            when List.exists (function F.Loop (i, _, _, _, _) -> i = lid | _ -> false) rq.F.qframes ->
+                              let rq_in = List.map (on ec) (List.tl (from lid rq.F.qframes)) in
+                              [ (c, fold (Add (Add (sc rq.F.qat, oc), offset_min rq_in)),
+                                 fold (Add (Add (Add (xat, ox), offset_max renamed), sr dx))) ]
+                          | _ -> [] in
+                        let time c = (c, start, c_end) :: before_request c in
                         (match space case ctx lean sr b' ~deeply:false with
                          | Some true -> true
                          | found ->

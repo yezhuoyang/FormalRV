@@ -248,6 +248,16 @@ let () =
          (List.length d.Sysc_listing.unproved) (List.length d.Sysc_listing.unchecked)
        :: List.map (fun x -> "NOT PROVED: " ^ line x) d.Sysc_listing.unproved)
    | None -> ());
+  (* SYSC_REPLAY_L2B=a,b: the round-block check (L2b) on these units only.  SYSC_L2B_ALL=1 prints
+     every call that is not proved, SYSC_L2B_TRACE=1 the operation it is not proved apart from *)
+  (match units "SYSC_REPLAY_L2B" with
+   | Some only -> part "L2b" only (fun () ->
+       let b = Sysc_listing.round_blocks ~only ~machine:checked.Sysc.lmachine ~code:checked.Sysc.lcode checked.Sysc.lqec file in
+       Printf.sprintf "%d data calls inside a family's extent, %d aligned only, %d logical-ancilla calls on a held block, %d calls of routed helpers, %d helpers with a call not proved"
+         b.Sysc_listing.rb_data_extent b.Sysc_listing.rb_data_aligned b.Sysc_listing.rb_held b.Sysc_listing.rb_routed
+         (List.length b.Sysc_listing.rb_unproved)
+       :: List.map (fun (h, m) -> Printf.sprintf "NOT PROVED: `%s`: %s" h m) b.Sysc_listing.rb_unproved)
+   | None -> ());
   (* SYSC_L3_MUTATE=unit[,k] (control for L3's indicator case split): the k-th decode (default
      the first) inside a loop whose bound reads a 0/1 indicator `1 - y` reads its band one bit
      later; L3 must refuse the unit *)

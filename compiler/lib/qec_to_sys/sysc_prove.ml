@@ -135,6 +135,13 @@ let tmax_atoms : (string, string * poly) Hashtbl.t = Hashtbl.create 64
    sets it for a second attempt). *)
 let strong = ref false
 
+(* `pow_products`, with `strong`: a fact times `2^e - 1` is a fact too, for a power of two the
+   goal reads (it is at least 1).  The products of two facts are formed for at most 12 facts;
+   this one is formed wherever a fact times an atom is.  Set by the round-block check (L2b) for
+   a goal that reads a power of two: `(k - j - 1)*(2^(k-1) - 1) >= 0` puts the j-th of k rows of
+   `2^(k-1) - 1` blocks below the end of the rows. *)
+let pow_products = ref false
+
 (* A nested proof inside the strong facts (a table fact's side condition, a sum's term by term
    domination): `geq` with extra facts `a >= b`, set once `geq` exists; at most two levels deep. *)
 let aux_ge : (ctx -> (idx * idx) list -> idx -> idx -> bool) ref = ref (fun _ _ _ _ -> false)
@@ -216,6 +223,10 @@ let ge0 (c : ctx) (p : poly) : bool =
    let linear = List.filter (fun g -> Mono.for_all (fun m _ -> List.length m <= 1) g) (c.ge @ pow_facts) in
    List.length atoms <= 16 && List.length linear <= 24 && linear <> [] &&
    (let by_atoms = List.concat_map (fun a -> List.map (fun g -> pmul (patom a) g) linear) atoms in
+    (* `pow_products`: and times 2^e - 1, for a power of two of the goal *)
+    let by_atoms = if not !pow_products then by_atoms else
+      by_atoms @ List.concat_map (fun a ->
+        if Hashtbl.mem pow_atoms a then List.map (fun g -> pmul (psub (patom a) (pconst 1)) g) linear else []) atoms in
     certified (facts @ by_atoms) p
     (* and the product of two facts *)
     || (List.length linear <= 12
@@ -765,6 +776,7 @@ let reset () =
   Hashtbl.reset arr_atoms;
   Hashtbl.reset tmax_atoms;
   strong := false;
+  pow_products := false;
   aux_depth := 0;
   use_monus_facts := true;
   Hashtbl.reset sum_classes;

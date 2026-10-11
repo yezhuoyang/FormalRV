@@ -1291,6 +1291,16 @@
  (libraries formalrv_compile))
 
 (test
+ (name pow_products)
+ (modules pow_products)
+ (libraries formalrv_compile))
+
+(test
+ (name round_blocks_trips)
+ (modules round_blocks_trips)
+ (libraries formalrv_compile))
+
+(test
  (name box_sums)
  (modules box_sums)
  (libraries formalrv_compile unix))

@@ -22,7 +22,9 @@ a bounded sum):
 * a prefix maximum: `tablemax(t, b) ≥ t[j]` when `j + 1 ≤ b`, and monotone in `b`;
 * a bounded sum: monotone in its bound and its terms (`Monotone.sumBelow_mono`), and additive
   over a split body;
-* a product of a fact and an atom is a fact (atoms are naturals).
+* a product of a fact and an atom is a fact (atoms are naturals);
+* a product of two facts is a fact (`ge0`'s products of two linear facts), in particular a fact
+  times `2^e - 1` (`Sysc_prove.pow_products`, set by the round-block check).
 -/
 
 set_option autoImplicit false
@@ -167,5 +169,12 @@ theorem telescope_shift (F G : ℕ → ℕ) (hG : ∀ k, G k ≤ G (k + 1)) (n :
 
 /-- A fact times a natural is a fact. -/
 theorem fact_mul (f : ℤ) (a : ℕ) (h : 0 ≤ f) : 0 ≤ (a : ℤ) * f := mul_nonneg (by positivity) h
+
+/-- A product of two facts is a fact. -/
+theorem fact_mul_fact (f g : ℤ) (hf : 0 ≤ f) (hg : 0 ≤ g) : 0 ≤ f * g := mul_nonneg hf hg
+
+/-- `2 ^ e - 1` is a fact, so a fact times it is one (`Sysc_prove.pow_products`). -/
+theorem fact_mul_pow_pred (f : ℤ) (e : ℕ) (h : 0 ≤ f) : 0 ≤ ((2 : ℤ) ^ e - 1) * f :=
+  fact_mul_fact _ _ (sub_nonneg.mpr (by exact_mod_cast pow_pos' e)) h
 
 end FormalRV.Compile.SysPasses.ProverFacts

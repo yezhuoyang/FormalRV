@@ -1499,6 +1499,19 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   if !Sysc_expand.local_rounds && routed = [] then begin
     let early = { Sys_ast.mhdr = []; mblock = []; sblock = []; params = f.Qec_ast.params; witness = f.Qec_ast.witness
                 ; gadgets; body = prog_body; ftotals = totals prog_u } in
+    (* SYSC_DUMP_EARLY=path (development): this listing in the format of SYSC_DUMP_LISTING, written
+       before the judgement, so that `SYSC_REPLAY_L2B` can read a pass the judgement abandons *)
+    (match Sys.getenv_opt "SYSC_DUMP_EARLY" with
+     | Some path ->
+         let oc = open_out_bin path in
+         let tables = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sys_ast.listing_tables [] in
+         let inputs = { lmachine = machine; lcode = code; lqec = f; lfamily = adm.Sysc_admit.data_family
+                      ; lextent = (qec_syn, qec_rec); lasc = []
+                      ; lrecursive = Hashtbl.fold (fun n _ acc -> n :: acc) Sysc_alloc.recursions []
+                      ; llocal_rounds = true } in
+         Marshal.to_channel oc (inputs, early, tables, !Sysc_expand.explicit_maintenance) [];
+         close_out oc
+     | None -> ());
     match timed "L2b round blocks, early" (fun () ->
         try (Sysc_listing.round_blocks ~machine ~code f early).Sysc_listing.rb_unproved
         with Sysc_listing.Refusal _ -> []) with
