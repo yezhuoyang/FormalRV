@@ -18,6 +18,8 @@ owners (formalrv-e1, formalrv-17).
 | S6 | medium | Headline figures not reproducible from the inputs committed today | open (lane owners) |
 | S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | open (compiler lane) |
 | S8 | high | Incremental Lean builds replay proofs elaborated against an older program text | checker added; Lake-level fix open |
+| S9 | high | Protocol rules enforced only by the Python VM are not checked by the evaluator of record | per-rule investigation, then port (owner decision 2026-10-11) |
+| S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -187,3 +189,19 @@ changed. With CI not building Lean (S4), local incremental builds are the only e
 file they read, and with `--delete` removes their build files, so the next `lake build`
 re-elaborates them (their importers follow through Lake's artifact hashes). Open: making the read
 files Lake inputs, so that no manual step is needed.
+
+## S9. Rules only the Python VM enforces
+
+The OCaml VM is the evaluator of record, but the Python text VM (`ftq_vm/sysprog.py`) enforces protocol rules the OCaml VM has no
+counterpart for by name: a route before a gate, a decode before a parity read, a pending syndrome, authored lower bounds; 146 of the 169
+`ftq_vm` test modules exercise only the Python VM. Whether the OCaml VM covers each rule another way or admits a violation is being
+established rule by rule, with a reproducer each; the missing ones are then ported under the rules of this audit
+([evaluator inventory](EVALUATOR_INVENTORY_2026-10-11.md)).
+
+## S10. Evidence that rests on Python evaluators
+
+GE2021's gap-report "program end" figures are `fast_span.py` output and its "idle data kept alive" verdicts `admission.py`'s;
+Cain–Xu's runtime at the paper point is saved `sysprog_span.py` output; the shared paper inputs' `VM_AUDIT.json` and GE2021's
+`QEC_INPUT_AUDIT.json` rest on the Python VM alone; the root README quotes a Python VM result as "the VM". No paper-point folder takes
+a Python result (`scripts/point_folder.py` accepts only the OCaml VM's JSON). Each is to be re-derived from the OCaml VM or the
+compiler's report, the Python result kept as an equality check (file:line list in the evaluator inventory).
