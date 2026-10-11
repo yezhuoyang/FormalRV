@@ -12,7 +12,9 @@
      options   further VM options separated by spaces, or `-`
      expect    `path=value` pairs separated by spaces: `path` names a field of the verdict (keys
                joined by `.`), `value` is its text: a string without its quotes, a number as
-               printed, `true`, `false`, `null`, or `<absent>` for a field the verdict lacks
+               printed, `true`, `false`, `null`, or `<absent>` for a field the verdict lacks.
+               Two short forms for the verdict's `protocol_findings`: `no-findings` (the five
+               rule counts are 0) and `only:RULE` (the four other rule counts are 0)
 
    Checked for every row besides the pairs: the VM prints exactly one JSON object, and its exit
    code is 2 for status ERROR and 0 otherwise.  The test fails when any row differs. *)
@@ -117,6 +119,18 @@ let write path text =
 
 let words s = List.filter (( <> ) "") (String.split_on_char ' ' s)
 
+let rules = [ "gate_without_route"; "read_before_decode"; "read_unwritten"; "syndrome_never_decoded"; "record_overwrite" ]
+
+(* The short forms written out as path=value pairs. *)
+let expand pair =
+  let zero rule = Printf.sprintf "protocol_findings.%s.count=0" rule in
+  if pair = "no-findings" then List.map zero rules
+  else if String.length pair > 5 && String.sub pair 0 5 = "only:" then (
+    let rule = String.sub pair 5 (String.length pair - 5) in
+    if not (List.mem rule rules) then (prerr_endline ("unknown rule " ^ rule); exit 2);
+    List.map zero (List.filter (( <> ) rule) rules))
+  else [ pair ]
+
 let () =
   let vm, fixtures, table = match Sys.argv with
     | [| _; vm; fixtures; table |] -> vm, fixtures, table
@@ -151,7 +165,7 @@ let () =
         | Some at ->
           let path = String.sub pair 0 at and want = String.sub pair (at + 1) (String.length pair - at - 1) in
           let got = shown (field verdict (String.split_on_char '.' path)) in
-          if got <> want then complain "%s is %s, expected %s" path got want) (words expect)) rows;
+          if got <> want then complain "%s is %s, expected %s" path got want) (List.concat_map expand (words expect))) rows;
   List.iter (fun f -> try Sys.remove f with Sys_error _ -> ()) [ out; err; copy ];
   Printf.printf "%d rows, %d failures\n" (List.length rows) !failures;
   if !failures > 0 then exit 1

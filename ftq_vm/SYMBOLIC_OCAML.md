@@ -93,7 +93,9 @@ service reservations, and summary/operation counts.
 
 This deliberately narrower audit does **not** establish quantum correctness,
 route-before-gate causality, classical record SSA, declarative protocol
-interfaces, or a lower bound. Record timing is checked (below); it is not a
+interfaces, or a lower bound. Routes, producers of record reads, undecoded
+syndrome and record rewrites are counted, not enforced: see
+[Protocol findings](#protocol-findings-report-only). Record timing is checked (below); it is not a
 proof of record SSA or of complete classical causality. Operand
 grammar, register kinds and bounds, measurement outputs, magic-state names and
 decoder round counts are checked. Straight-line root programs additionally get
@@ -186,6 +188,82 @@ parameters and compilation provenance first. Missing/mismatched inputs return
 validated resource bound: that returns `RESOURCE_VALIDATION_INCOMPLETE`.
 The gate validates necessary input conditions; it is not a semantic verifier for
 the QEC implementation or a proof of the compilation receipt's claims.
+
+## Protocol findings (report only)
+
+Every verdict carries `protocol_findings`: rules of the retired Python VM that this VM does not
+enforce (owner decision of 2026-10-11,
+[the rule-by-rule investigation](../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md)). They are
+counted in every configuration. Nothing in the object refuses, and no check reads it: every other
+field, verdict and code is what it was. A refusal and `--bounds-only` give `complete: false` and
+null counts (the rules are read by the allocation and record checkers, which did not finish).
+
+| Key | What is counted | Bound when the program has a loop, guard, case or call |
+|---|---|---|
+| `gate_without_route` | executions of a two-qubit gate with no live, completed route of its own frame over every operand | `upper` |
+| `read_before_decode` | record bits a parity, frame update or guard reads with no earlier decode (or parity output) | `upper` |
+| `read_unwritten` | record bits read with no earlier write | `upper` |
+| `syndrome_never_decoded` | syndrome-register bits written and read by no decode | `ports` |
+| `record_overwrite` | record bits outside `source` registers written again | `frame_sum` |
+| `would_refuse_require_specs` | the code and line `--require-specs` would refuse with, or `null` | |
+| `comment_lines` | lines of the listing that hold a `#` (the VM drops the text from it on) | exact |
+
+Each rule gives `count`, `first_line` (the least line of a counted finding, `null` at 0) and
+`bound`. A program that is one straight line of statements is compared cell by cell and every
+`bound` is `exact`. Otherwise:
+
+* **Frames.** A frame is the program body, a gadget body, or the body of a loop, guard or case arm.
+  Its events are its own statements and, for each child (call, loop, guard, case), the child's
+  ports: hulls of the cells the child reads and writes, with times.
+* **`gate_without_route`** is rule C4 of the staged compiler (`Sysc_check.syscalls`) read on a
+  frame's own statements, in the frame checker's event order. A route statement is live from its
+  start. A later route statement that names one of its qubits, an allocation or release of one, or
+  a child that uses one ends it. A gate is counted unless one live route, complete by the gate's
+  start, holds every operand (a containment that cannot be shown counts). A frame's count is taken
+  times the calls and trips that run it, with guards as taken and the larger of two alternatives.
+  Two differences from C4: C4 reads source order and ends every route at any call, loop, guard or
+  case; and C4 exempts the gates of a `local-rounds` round helper, which the VM cannot recognise,
+  so such gates are counted.
+* **`read_unwritten`, `read_before_decode`.** A read's cells, less the cells that other statements
+  and children of its frame produce (same register and address shape, issued by the read's last
+  time and complete by its first), leave the frame as a *need*, which the enclosing frame compares
+  with its own producers, up to the program. The count is the cells of the needs left at program
+  scope; `registers` splits it by register. Producers are writes for `read_unwritten`; decodes and
+  parity outputs for `read_before_decode` (a parity writes decoded values). A loop's need leaves as
+  the hull of its cells over the trips, except that a producer of the same body with the same
+  shape and stride, complete in time, answers the later trips and leaves the need on the first
+  trips only. More than 256 needs of a frame leave as one hull per register and shape. These are
+  upper bounds under two conventions this VM already uses for resources: a producer under a guard
+  or in a case arm counts as run, and a producer port that is a hull (a loop whose trips' cells
+  leave gaps, a group of more than 4096 pieces) counts for every cell of the hull. A cell that is
+  written again keeps the credit of an earlier decode (see `record_overwrite`). Cells of a
+  `source` register are counted like any other here, although the classical-memory model gives
+  them an initial value; `registers` shows them apart.
+* **`syndrome_never_decoded`** is read at program scope only, without times: the cells of the
+  syndrome register that a statement or a child's write port writes and that no decode's input
+  holds. Both sides are ports, so a loop's cells are hulls on both sides (`ports`: not a bound).
+  `first_line` is the line of the program statement, a call's or loop's line for cells of its ports.
+* **`record_overwrite`**: bits that two statements or children of one frame both write (same
+  address shape; each bit once per further writer), and bits a loop body's write port writes again
+  on a later trip (stride below width). Summed over walked frames times calls and trips
+  (`frame_sum`: not a bound; writes of different address shapes are not compared).
+* **`would_refuse_require_specs`** is the first refusal that the checks of `--require-specs` reach
+  in this run, which is the same walk up to that point. With `FORMALRV_VM_ACTUAL_SERVICES=1` it is
+  `MODE`. Where the option's refusal is raised inside a walk that a caller answers with another
+  walk, the option's own run goes on and may end elsewhere; on the repository's listings the two
+  agree (see the investigation).
+* **`untracked_ports`** counts needs dropped where a site could not be moved or compared; above 0
+  the two read counts may miss reads.
+
+`FORMALRV_VM_FINDINGS_TRACE=1` prints the needs left at program scope and the lines of the
+per-frame findings on stderr (diagnostics; no field depends on it).
+
+## Tests
+
+`cd ftq_vm/ocaml && dune runtest` builds the VM and runs `test/vm_verdicts` (OCaml, standard
+library only) on the fixture listings of `test/fixtures`, comparing verdict fields with
+`test/expected.tsv`. New VM tests go there (owner rule of 2026-10-11: checkers and their tests
+are OCaml).
 
 ## Resource rules
 

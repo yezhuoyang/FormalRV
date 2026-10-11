@@ -1,4 +1,53 @@
 listing	variant	options	expect
-rev_parity_bare.v.sysprog	plain	-	status=ERROR code=PARITY line=10
+rev_parity_bare.v.sysprog	plain	-	status=ERROR code=PARITY line=10 protocol_findings.complete=false protocol_findings.read_unwritten.count=null
 rev_parity_bare.v.sysprog	plain	--classical-memory	status=ERROR code=PARITY line=10
-rev_parity_bare.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=2350
+rev_parity_bare.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=2350 protocol_findings.complete=true no-findings
+route_missing.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.gate_without_route.count=1 protocol_findings.gate_without_route.first_line=8 protocol_findings.gate_without_route.bound=exact only:gate_without_route
+route_missing.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+route_stale.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.gate_without_route.count=1 protocol_findings.gate_without_route.first_line=10 protocol_findings.gate_without_route.bound=exact only:gate_without_route
+route_stale.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+route_outside_gadget.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.gate_without_route.count=1 protocol_findings.gate_without_route.first_line=9 protocol_findings.gate_without_route.bound=upper only:gate_without_route
+route_outside_gadget.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+loop_route_missing.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.gate_without_route.count=3 protocol_findings.gate_without_route.first_line=11 protocol_findings.gate_without_route.bound=upper only:gate_without_route
+decode_missing_parity.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_before_decode.count=1 protocol_findings.read_before_decode.first_line=9 protocol_findings.read_before_decode.bound=exact only:read_before_decode protocol_findings.read_before_decode.registers.c=1
+decode_missing_parity.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+decode_missing_frame.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_before_decode.count=1 protocol_findings.read_before_decode.first_line=9 protocol_findings.read_before_decode.bound=exact only:read_before_decode
+decode_missing_frame.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+decode_after_read.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_before_decode.count=1 protocol_findings.read_before_decode.first_line=9 protocol_findings.read_before_decode.bound=exact only:read_before_decode
+decode_after_read.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+decode_missing_syndrome_frame.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_before_decode.count=1 protocol_findings.read_before_decode.first_line=9 protocol_findings.read_before_decode.bound=exact only:read_before_decode protocol_findings.read_before_decode.registers.syndrome=1
+decode_missing_syndrome_frame.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+call_decode_missing.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_before_decode.count=1 protocol_findings.read_before_decode.first_line=8 protocol_findings.read_before_decode.bound=upper only:read_before_decode
+guard_decode_missing.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_before_decode.count=1 protocol_findings.read_before_decode.first_line=9 protocol_findings.read_before_decode.bound=upper only:read_before_decode
+guard_decode_missing.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+parity_output_read.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+record_never_written.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_unwritten.count=1 protocol_findings.read_unwritten.first_line=8 protocol_findings.read_unwritten.bound=exact only:read_unwritten protocol_findings.read_unwritten.registers.c=1
+record_never_written.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+record_written_later.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_unwritten.count=1 protocol_findings.read_unwritten.first_line=8 protocol_findings.read_unwritten.bound=exact only:read_unwritten
+record_written_later.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+call_record_never_written.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_unwritten.count=1 protocol_findings.read_unwritten.first_line=8 protocol_findings.read_unwritten.bound=upper only:read_unwritten
+call_record_never_written.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+loop_carried_record.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.read_unwritten.count=1 protocol_findings.read_unwritten.first_line=9 protocol_findings.read_unwritten.bound=upper only:read_unwritten
+loop_carried_record.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+pending_syndrome.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.syndrome_never_decoded.count=1 protocol_findings.syndrome_never_decoded.first_line=8 protocol_findings.syndrome_never_decoded.bound=exact only:syndrome_never_decoded
+pending_syndrome.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+pending_syndrome_in_call.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.syndrome_never_decoded.count=1 protocol_findings.syndrome_never_decoded.first_line=12 protocol_findings.syndrome_never_decoded.bound=ports only:syndrome_never_decoded
+pending_syndrome_in_call.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+record_overwrite.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.record_overwrite.count=1 protocol_findings.record_overwrite.first_line=9 protocol_findings.record_overwrite.bound=exact only:record_overwrite
+record_overwrite.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+loop_record_overwrite.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.record_overwrite.count=2 protocol_findings.record_overwrite.first_line=8 protocol_findings.record_overwrite.bound=frame_sum only:record_overwrite
+loop_record_overwrite.c.sysprog	plain	-	status=RESOURCE_VALIDATED no-findings
+record_never_written.v.sysprog	plain	--classical-memory	status=RESOURCE_VALIDATED protocol_findings.read_unwritten.count=1 protocol_findings.read_unwritten.first_line=8 protocol_findings.read_unwritten.bound=exact only:read_unwritten classical_memory_breakdown.records_read_unwritten=1
+record_written_later.v.sysprog	plain	--classical-memory	status=RESOURCE_VALIDATED protocol_findings.read_unwritten.count=1 protocol_findings.read_unwritten.first_line=8 protocol_findings.read_unwritten.bound=exact only:read_unwritten classical_memory_breakdown.records_read_unwritten=1
+pending_syndrome.v.sysprog	plain	--classical-memory	status=RESOURCE_VALIDATED protocol_findings.syndrome_never_decoded.count=1 protocol_findings.syndrome_never_decoded.first_line=8 protocol_findings.syndrome_never_decoded.bound=exact only:syndrome_never_decoded classical_memory_breakdown.syndrome_never_decoded=1
+decode_missing_frame.v.sysprog	plain	--classical-memory	status=RESOURCE_VALIDATED protocol_findings.read_before_decode.count=1 protocol_findings.read_before_decode.first_line=9 protocol_findings.read_before_decode.bound=exact only:read_before_decode
+route_missing.v.sysprog	plain	--classical-memory	status=RESOURCE_VALIDATED protocol_findings.gate_without_route.count=1 protocol_findings.gate_without_route.first_line=8 protocol_findings.gate_without_route.bound=exact only:gate_without_route
+record_never_written.v.sysprog	plain	--bounds-only	status=RESOURCE_BOUND protocol_findings.complete=false protocol_findings.read_unwritten.count=null protocol_findings.gate_without_route.count=null
+gadget_no_spec.v.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.would_refuse_require_specs.code=MISSING_SPEC protocol_findings.would_refuse_require_specs.line=10 no-findings
+gadget_no_spec.v.sysprog	plain	--require-specs	status=ERROR code=MISSING_SPEC line=10
+gadget_no_spec.c.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.would_refuse_require_specs=null no-findings
+gadget_no_spec.c.sysprog	plain	--require-specs	status=RESOURCE_VALIDATED
+lower_qubits_unsupported.c.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.would_refuse_require_specs.code=UNCHECKED_FIELD protocol_findings.would_refuse_require_specs.line=0
+lower_qubits_unsupported.c.sysprog	plain	--require-specs	status=ERROR code=UNCHECKED_FIELD line=0
+route_missing.c.sysprog	plain	-	status=RESOURCE_VALIDATED protocol_findings.comment_lines.count=0 protocol_findings.comment_lines.first_line=null
+route_missing.v.sysprog	hash-line	-	status=RESOURCE_VALIDATED protocol_findings.comment_lines.count=1 protocol_findings.comment_lines.first_line=1 protocol_findings.gate_without_route.count=1 protocol_findings.gate_without_route.first_line=9

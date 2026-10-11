@@ -1143,6 +1143,17 @@ let fields line allowed s =
       [window_lo,quantity line unit (lo^" "^u);window_hi,quantity line unit hi])) (split s)) in
   let names=List.map fst result in if List.length names<>List.length(List.sort_uniq compare names) then fail line "DUPLICATE_FIELD" "duplicate quantity"; result
 
+(* Protocol findings (report only; owner decision of 2026-10-11, docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).
+   Rules of the retired Python VM that this VM does not enforce are counted and reported in the
+   verdict's `protocol_findings`, in every configuration, with the least offending line. Nothing
+   here refuses, and nothing here is read by any check: every other field of the verdict is what it
+   was. What each count means is in ftq_vm/SYMBOLIC_OCAML.md ("Protocol findings") and in the
+   object's own `scope` text. The parts, where the checks they belong to are:
+     comment_lines               [parse]: lines of the listing that hold a `#`
+     would_refuse_require_specs  [rs_check]: the first refusal the checks of --require-specs reach
+     gate_without_route          [check_frame]: two-qubit gate statements without a live route
+     read_unwritten, read_before_decode, syndrome_never_decoded, record_overwrite  [check_records] *)
+let pf_comments=ref 0 and pf_comment_line=ref 0
 type node={text:string;line:int;children:node list}
 (* A `case` arm whose body is only bare `skip` statements: it runs nothing. *)
 let is_skip_arm (arm:node) =
@@ -1182,6 +1193,7 @@ let parse path =
   (try while true do incr n; let s=input_line channel in
     let s=if !n=1 && starts "\239\187\191" s then sub s 3 (String.length s) else s in
     if starts "# cycle" s then fail !n "HEADER" "independent QEC cycle is forbidden";
+    if String.contains s '#' then (incr pf_comments; if !pf_comment_line=0 then pf_comment_line:= !n);
     let s=List.hd(String.split_on_char '#' s) in
     if trim s<>"" then (
       let depth=ref 0 in while !depth<String.length s && s.[!depth]=' ' do incr depth done;
@@ -1483,12 +1495,41 @@ let site_count line sites = List.fold_left(fun n s->Z.add n s.count) Z.zero site
 let site_count_int line sites = zint line "physical site count" (site_count line sites)
 
 type action={time:Z.t;stop:Z.t;order:int;line:int;kind:string;qubits:site list;work:site list}
+(* Protocol findings on records: what a frame still owes when it ends, beside its record ports.
+   [nw]: record cells a statement reads for which no earlier write was found in the frame, with the
+   first and last time of the read and the reading statement's line; [nd]: the same for a value
+   read (a parity, a frame update, a guard) and an earlier decode; [dq]: cells a parity writes
+   (a parity's output is a decoded value), with the completion time. Times are on the clock of the
+   record ports beside them. Read by [check_records] only, for the report. *)
+type pf_need={nsite:site;nfirst:Z.t;nlast:Z.t;nline:int}
+type pf_ports={nw:pf_need list;nd:pf_need list;dq:(site*Z.t) list}
+let pf_none={nw=[];nd=[];dq=[]}
+(* Ports dropped because a site could not be moved or a comparison failed: a count above 0 says
+   the record findings may miss a read (reported as `untracked_ports`). *)
+let pf_lost=ref 0
+(* A frame left more needs than are kept apart: they left as hulls ([pf_compact]). *)
+let pf_coarse=ref false
+(* Findings ports with sites moved by [fs] and times by [ft]. A site [fs] cannot move is dropped
+   and counted: a finding never refuses and never asks for another walk. *)
+let pf_map fs ft (p:pf_ports) =
+  if p==pf_none then p else
+  let keep f x=try Some (f x) with Time_limit _ as e -> raise e | _ -> incr pf_lost; None in
+  let need (n:pf_need)={n with nsite=fs n.nsite;nfirst=ft n.nfirst;nlast=ft n.nlast} in
+  {nw=List.filter_map (keep need) p.nw;nd=List.filter_map (keep need) p.nd;
+   dq=List.filter_map (keep (fun (s,t)->(fs s,ft t))) p.dq}
+let pf_join (ps:pf_ports list) = match List.filter (fun p->p!=pf_none) ps with
+  | [] -> pf_none
+  | [p] -> p
+  | ps -> {nw=List.concat_map (fun p->p.nw) ps;nd=List.concat_map (fun p->p.nd) ps;dq=List.concat_map (fun p->p.dq) ps}
 type ports={borrowed:site list;returned:site list;consumed:site list;private_names:site list;
   windows:(site*Z.t*Z.t) list;unwindowed:site list;
-  rreads:(site*(Z.t*Z.t)) list;rraw:(site*(Z.t*Z.t)) list;rwrites:(site*Z.t) list;rdecodes:(site*Z.t) list}
+  rreads:(site*(Z.t*Z.t)) list;rraw:(site*(Z.t*Z.t)) list;rwrites:(site*Z.t) list;rdecodes:(site*Z.t) list;
+  pf:pf_ports}
 let no_ports={borrowed=[];returned=[];consumed=[];private_names=[];windows=[];unwindowed=[];
-  rreads=[];rraw=[];rwrites=[];rdecodes=[]}
-type frame_action={at_time:Z.t;until:Z.t;rank:int;at_line:int;owner:int;
+  rreads=[];rraw=[];rwrites=[];rdecodes=[];pf=pf_none}
+(* [akind]: 1 a route statement, 2 a two-qubit gate statement, 0 anything else (read for the
+   protocol finding `gate_without_route` only). *)
+type frame_action={at_time:Z.t;until:Z.t;rank:int;at_line:int;owner:int;akind:int;
   allocate:site list;borrow:site list;release:site list;private_frame:site list;give:site list;take:site list}
 
 (* Allocation summaries are checked independently of quantitative event counts.
@@ -1921,9 +1962,61 @@ let window_sites uses =
        | _->pieces:=(points.(i),points.(i+1),f,l)::!pieces)
    done;
    List.rev_append (List.map(fun (a,b,f,l)->({reg;base={c=a;terms};count=Z.sub b a;top=None},f,l)) !pieces) acc)groups []
+(* Protocol findings counted per walked frame: 0 two-qubit gate statements without a route
+   ([check_frame]), 1 record bits written again ([check_records], and a loop's trips). A frame's
+   counts ride in two more cells of its summary's opcode counts, so they compose as those do: a
+   child's are added, a loop's are its body's times its trips, alternatives give the larger.
+   [pf_first]: the least line a counted finding was met at, in any walked frame. *)
+let pf_frame=[|Z.zero;Z.zero|]
+let pf_first=[|0;0|]
+(* FORMALRV_VM_FINDINGS_TRACE (diagnostics): per finding and line, in how many walked frames. *)
+let pf_lines : (int * int * string, Z.t) Hashtbl.t = Hashtbl.create 16
+let pf_tracing=Sys.getenv_opt "FORMALRV_VM_FINDINGS_TRACE"<>None
+let pf_found ?(reg="") slot line n =
+  if Z.sign n>0 then (
+    if pf_tracing then Hashtbl.replace pf_lines (slot,line,reg) (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines (slot,line,reg))));
+    pf_frame.(slot)<-Z.add pf_frame.(slot) n;
+    if line>0 && (pf_first.(slot)=0 || line<pf_first.(slot)) then pf_first.(slot)<-line)
 let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
  let live=index_create () and retired=rindex_create () and busy=index_create ~timed:true ()
  and inputs=ref [] and private_names=ref [] and consumed=ref [] and uses=ref [] in
+ (* Protocol finding `gate_without_route` (report only). The rule is C4's of the staged compiler
+    (Sysc_check.syscalls), read on the frame's own statements in this checker's event order: a
+    route statement is live from its start; a later route statement that names one of its qubits,
+    an allocation or release of one, or a child (call, loop, guard, case) that uses one ends it. A
+    two-qubit gate statement is counted when no live route that has completed by the gate's start
+    holds every operand (box containment; a comparison that fails counts the gate). Differences
+    from C4: C4 reads source order and ends every route at a call, loop, guard or case; it exempts
+    the gates of a `local-rounds` round helper, which the VM cannot tell. *)
+ pf_frame.(0)<-Z.zero;
+ let has_gate=List.exists (fun a->a.akind=2) actions in
+ let routes=index_create () and route_live:(int,site list*Z.t*int ientry list) Hashtbl.t=Hashtbl.create 8
+ and route_seq=ref 0 and route_blind=ref false in
+ let route_end line s =
+   if Hashtbl.length route_live>0 then List.iter (fun e->match Hashtbl.find_opt route_live e.ipay with
+     | Some (_,_,es) -> List.iter (index_remove routes) es; Hashtbl.remove route_live e.ipay
+     | None -> ()) (index_overlapping line bounds routes s) in
+ let route_step line time a =
+   if a.owner<>0 then List.iter (route_end line) (a.borrow @ a.take)
+   else (
+     List.iter (route_end line) (a.allocate @ a.release);
+     if a.akind=1 then (
+       List.iter (route_end line) a.borrow;
+       incr route_seq;
+       let sites=merge_sites line a.borrow in
+       Hashtbl.replace route_live !route_seq (sites,a.until,List.filter_map (fun s->index_add_get routes s !route_seq) sites))
+     else if a.akind=2 then (
+       let held=(not !route_blind) && (match a.borrow with
+         | [] -> true
+         | q::_ -> List.exists (fun e->match Hashtbl.find_opt route_live e.ipay with
+             | Some (sites,ready,_) -> Z.leq ready time
+               && List.for_all (fun q->List.exists (fun s->contains_site line bounds s q) sites) a.borrow
+             | None -> false) (index_overlapping line bounds routes q)) in
+       if not held then pf_found 0 line Z.one)) in
+ let route_note line time a =
+   try route_step line time a with
+   | Time_limit _ as e -> raise e
+   | _ -> route_blind:=true; if a.owner=0 && a.akind=2 then pf_found 0 line Z.one in
  (* Cost C2: busy reservations by their end; event times never decrease, so one that has ended by
     an event's time has ended for every later query. *)
  let busy_due=ref Starts.empty in
@@ -2061,7 +2154,8 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
      List.iter(fun s->if Z.gt a.until time then (
        match index_add_get ~measure:a.until ~issue:time ~owner:a.owner busy s (a.until,a.owner) with
        | Some e -> busy_due:=Starts.push a.until e !busy_due
-       | None -> ()))a.borrow)
+       | None -> ()))a.borrow;
+     if has_gate then route_note line time a)
  )events;
  let borrowed=merge_sites 0 !inputs in
  let inix=index_create () in List.iter(fun s->index_add inix s ())borrowed;
@@ -2073,7 +2167,7 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
   returned=merge_sites 0 (List.filter_map(fun e->if snd e.ipay then None else Some e.isite)(index_all live));
   consumed=merge_sites 0 !consumed;
   private_names=merge_sites 0 !private_names;windows;unwindowed;
-  rreads=[];rraw=[];rwrites=[];rdecodes=[]}
+  rreads=[];rraw=[];rwrites=[];rdecodes=[];pf=pf_none}
 
 (* v42: record timing.  Events of one frame: kind 0 a read, 1 a decode's read,
    2 a write (time = completion), 3 a decode (time = completion).  [rissue] is
@@ -2123,12 +2217,125 @@ let rec_windows_coarse items =
    and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
    let s=fst (List.hd ps) in
    ({s with base={s.base with c=lo};count=Z.sub hi lo},(f,l))::acc)groups []
-let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event list) ports =
+(* Protocol findings on records (report only). Cells of [t] outside the union of [covers], which
+   credits only cells of the same register and address shape: [pf_cover_table] sorts and merges the
+   covering intervals once, [pf_minus_table] cuts them out of [t] by binary search. *)
+let pf_cover_table (covers:site list) =
+  let t=Hashtbl.create 8 in
+  List.iter (fun (c:site)->if Z.sign c.count>0 then (
+    let k=(c.reg,c.base.terms) in
+    Hashtbl.replace t k ((c.base.c,Z.add c.base.c c.count)::Option.value ~default:[] (Hashtbl.find_opt t k)))) covers;
+  let r=Hashtbl.create 8 in
+  Hashtbl.iter (fun k l->
+    let rec merge acc=function
+      | [] -> List.rev acc
+      | (a,b)::rest -> (match acc with
+        | (c,d)::acc' when Z.leq a d -> merge ((c,Z.max b d)::acc') rest
+        | _ -> merge ((a,b)::acc) rest) in
+    Hashtbl.replace r k (Array.of_list (merge [] (List.sort (fun (a,_) (b,_)->Z.compare a b) l)))) t;
+  r
+let pf_minus_table table (t:site) =
+  if Z.sign t.count<=0 then [] else
+  match Hashtbl.find_opt table (t.reg,t.base.terms) with
+  | None -> [t]
+  | Some ivs ->
+    let lo=t.base.c and hi=Z.add t.base.c t.count and n=Array.length ivs in
+    (* the first covering interval that ends after [lo] *)
+    let rec find l h=if l>=h then l else let m=(l+h)/2 in if Z.leq (snd ivs.(m)) lo then find (m+1) h else find l m in
+    let rec go i cur acc =
+      if Z.geq cur hi then acc
+      else if i>=n || Z.geq (fst ivs.(i)) hi then (cur,hi)::acc
+      else (let a,b=ivs.(i) in go (i+1) (Z.max cur b) (if Z.gt a cur then (cur,a)::acc else acc)) in
+    List.rev_map (fun (a,b)->{t with base={t.base with c=a};count=Z.sub b a}) (go (find 0 n) lo [])
+let pf_minus (t:site) covers = if covers=[] then (if Z.sign t.count>0 then [t] else []) else pf_minus_table (pf_cover_table covers) t
+let pf_bits (sites:site list) = List.fold_left (fun n (s:site)->Z.add n s.count) Z.zero sites
+(* More than 256 needs leave a frame as one per register and address shape: the hull of their
+   cells, the window from the first read to the last, the least line. A hull only adds cells, and
+   a need is credited only by a producer complete before its first read, so the count stays an
+   upper bound. *)
+let pf_compact (l:pf_need list) =
+  if List.compare_length_with l 256<=0 then l else (
+    pf_coarse:=true;
+    let t=Hashtbl.create 16 in
+    List.iter (fun (n:pf_need)->
+      let k=(n.nsite.reg,n.nsite.base.terms) in
+      Hashtbl.replace t k (match Hashtbl.find_opt t k with
+        | None -> n
+        | Some (m:pf_need) ->
+          let lo=Z.min m.nsite.base.c n.nsite.base.c
+          and hi=Z.max (Z.add m.nsite.base.c m.nsite.count) (Z.add n.nsite.base.c n.nsite.count) in
+          {nsite={m.nsite with base={m.nsite.base with c=lo};count=Z.sub hi lo};
+           nfirst=Z.min m.nfirst n.nfirst;nlast=Z.max m.nlast n.nlast;nline=min m.nline n.nline})) l;
+    Hashtbl.fold (fun _ n acc->n::acc) t [])
+(* What a frame gives [check_records] for the findings. [pf_stmt]: the owners that are record-reading
+   statements of this frame (a statement or a guard; not a child's ports), true for a value read;
+   [pf_needs]: the children's needs (a need for a decode?, the child's owner, the need on this
+   frame's clock); [pf_dq]: parity outputs of this frame's statements and children (cells,
+   completion, issue, owner); [pf_root]: the frame is the program's. *)
+type pf_frame_in={pf_root:bool;pf_stmt:(int,bool) Hashtbl.t;pf_needs:(bool*int*pf_need) list;
+  pf_dq:(site*Z.t*Z.t*int) list}
+(* The program frame's findings: the needs no statement of the program answers, and the syndrome
+   bits written and never read by a decode (bits, least line of such a write). *)
+let pf_root_needs : pf_ports option ref = ref None
+let pf_root_pending : (Z.t * int) option ref = ref None
+(* Protocol finding `record_overwrite` (report only): record bits (not of a `source` register)
+   that two statements or children of one frame both write, each such bit once per further writer.
+   Per register and address shape: the cells each owner writes (a child's own pieces may meet; its
+   rewrites are in its own count), then the cells under k owners count k - 1. Writes of different
+   address shapes are not compared. The line is the least line of a writer whose cells begin
+   inside cells already met (at equal starts, the later line). *)
+let pf_overwrites (events:rec_event list) =
+  let groups=Hashtbl.create 8 in
+  List.iter (fun e->if e.rkind=2 && Z.sign e.rsite.count>0 && not (starts "source" e.rsite.reg) then (
+    let k=(e.rsite.reg,e.rsite.base.terms) in
+    Hashtbl.replace groups k (e::Option.value ~default:[] (Hashtbl.find_opt groups k)))) events;
+  Hashtbl.iter (fun (reg,_) es->
+    let owners=Hashtbl.create 8 in
+    List.iter (fun e->Hashtbl.replace owners e.rowner (e::Option.value ~default:[] (Hashtbl.find_opt owners e.rowner))) es;
+    if Hashtbl.length owners>1 then (
+      let ivs=Hashtbl.fold (fun _ es acc->
+          let line=List.fold_left (fun l e->min l e.rline) max_int es in
+          List.fold_left (fun acc (s:site)->(s.base.c,Z.add s.base.c s.count,line)::acc) acc
+            (merge_sites 0 (List.map (fun e->e.rsite) es))) owners [] in
+      let ivs=List.sort (fun (a,_,l) (b,_,m)->let c=Z.compare a b in if c<>0 then c else compare l m) ivs in
+      let total=ref Z.zero and union=ref Z.zero and top=ref None and line=ref 0 in
+      List.iter (fun (a,b,l)->
+        total:=Z.add !total (Z.sub b a);
+        (match !top with
+         | Some t when Z.lt a t ->
+           if !line=0 || l< !line then line:=l;
+           if Z.gt b t then (union:=Z.add !union (Z.sub b t); top:=Some b)
+         | _ -> union:=Z.add !union (Z.sub b a); top:=Some b)) ivs;
+      pf_found ~reg 1 !line (Z.sub !total !union))) groups
+let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event list) ports =
  let writes=index_create ~timed:true () and decodes=index_create ~timed:true () in
+ pf_frame.(1)<-Z.zero;
  List.iter(fun e->match e.rkind with
    | 2->index_add ~measure:e.rtime ~issue:e.rissue ~owner:e.rowner writes e.rsite ((e.rtime,e.rissue),e.rowner)
    | 3->index_add ~measure:e.rtime ~issue:e.rissue ~owner:e.rowner decodes e.rsite ((e.rtime,e.rissue),e.rowner)
    | _->())events;
+ (* The producers of [ix] another owner issued by [last] that meet [site] (every one of the same
+    address shape; of another shape, those not complete by [first]). *)
+ let producers ix (site:site) first last owner line =
+   List.filter(fun x->let (_,issue),o=x.ipay in o<>owner && Z.leq issue last)
+     (index_overlapping ~window:(first,Some last,Some owner) line bounds ix site) in
+ (* Protocol findings `read_unwritten` and `read_before_decode` (report only). A need is a read's
+    cells, less the cells that producers of other statements or children of this frame hold: the
+    same address shape, issued by the read's last time and complete by its first. A read needs a
+    write; a value read also needs a decode or a parity's output (a parity writes decoded values).
+    What is left leaves the frame as a need and is compared again in the enclosing frame. *)
+ let pf_w=ref [] and pf_d=ref [] in
+ let ready=index_create ~timed:true () in
+ (match pf with
+  | Some f -> List.iter (fun (s,t,issue,owner)->index_add ~measure:t ~issue ~owner ready s ((t,issue),owner)) f.pf_dq
+  | None -> ());
+ let done_by first xs=List.filter_map (fun x->let (t,_),_=x.ipay in if Z.leq t first then Some x.isite else None) xs in
+ let left (n:pf_need) covers=List.rev_map (fun s->{n with nsite=s}) (pf_minus n.nsite covers) in
+ let need decode owner (n:pf_need) ws ds =
+   try
+     if decode then pf_d:=List.rev_append (left n (done_by n.nfirst (ds ()) @ done_by n.nfirst (producers ready n.nsite n.nfirst n.nlast owner n.nline))) !pf_d
+     else pf_w:=List.rev_append (left n (done_by n.nfirst (ws ()))) !pf_w
+   with Time_limit _ as x -> raise x | _ -> if decode then pf_d:=n:: !pf_d else pf_w:=n:: !pf_w in
  let ext_reads=ref [] and ext_raw=ref [] and cov_reads=ref [] and cov_raw=ref [] in
  List.iter(fun e->time_probe "check_records"; if e.rkind<=1 then (
    let line=e.rline in
@@ -2140,17 +2347,17 @@ let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event lis
    (* Cost C1: a producer of the read's own owner, or issued after [rlast], fails the filter here;
       one of another address shape that completes by [rtime] is passed over by both loops below
       before anything else is tested. The search skips all three. *)
-   let others ix=List.filter(fun x->let (_,issue),o=x.ipay in o<>e.rowner && Z.leq issue e.rlast)
-     (index_overlapping ~window:(e.rtime,Some e.rlast,Some e.rowner) line bounds ix e.rsite) in
+   let others ix=producers ix e.rsite e.rtime e.rlast e.rowner line in
    let ws=others writes in
    List.iter(fun x->let (t,_),_=x.ipay in if Z.gt t e.rtime && not (disjoint_sites_refined line bounds e.rsite x.isite)
        && not (defer_overlap e.rsite x.isite) then
      fail line "RECORD_NOT_READY" (Printf.sprintf "a record bit is read at %s ns; its write completes at %s ns"
        (Z.to_string e.rtime) (Z.to_string t)))ws;
-   if e.rkind=0 then List.iter(fun x->let (t,_),_=x.ipay in if Z.gt t e.rtime && not (disjoint_sites_refined line bounds e.rsite x.isite)
+   let ds=if e.rkind=0 then others decodes else [] in
+   List.iter(fun x->let (t,_),_=x.ipay in if Z.gt t e.rtime && not (disjoint_sites_refined line bounds e.rsite x.isite)
        && not (defer_overlap e.rsite x.isite) then
      fail line "RECORD_UNDECODED" (Printf.sprintf "a record bit is read at %s ns; its decode completes at %s ns"
-       (Z.to_string e.rtime) (Z.to_string t)))(others decodes);
+       (Z.to_string e.rtime) (Z.to_string t)))ds;
    (* Fix A: every read leaves the frame as a port, also one that a write of this frame covers.
       Another trip of an enclosing loop, or another statement of an enclosing frame, may produce
       the same bits between this frame's own write and the read (review of fix R, defects A and
@@ -2163,10 +2370,66 @@ let check_records ?(defer_overlap=fun _ _ -> false) bounds (events:rec_event lis
    let covered=List.exists(fun c->contains_site line bounds c e.rsite)(merge_sites line (List.map(fun x->x.isite)same)) in
    let item=(e.rsite,e.rtime,e.rlast) in
    if covered then (if e.rkind=0 then cov_reads:=item:: !cov_reads else cov_raw:=item:: !cov_raw)
-   else if e.rkind=0 then ext_reads:=item::!ext_reads else ext_raw:=item::!ext_raw))events;
+   else if e.rkind=0 then ext_reads:=item::!ext_reads else ext_raw:=item::!ext_raw;
+   (* a statement's own read (a child's reads come back below, as the needs it left) *)
+   (match pf with
+    | Some f -> (match Hashtbl.find_opt f.pf_stmt e.rowner with
+      | Some value ->
+        let n={nsite=e.rsite;nfirst=e.rtime;nlast=e.rlast;nline=line} in
+        need false e.rowner n (fun () -> ws) (fun () -> []);
+        if value then need true e.rowner n (fun () -> []) (fun () -> ds)
+      | None -> ())
+    | None -> ())))events;
  let of_kind k=List.filter_map(fun e->if e.rkind=k then Some (e.rsite,e.rtime) else None)events in
+ let pf_out=match pf with
+   | None -> pf_none
+   | Some f ->
+     List.iter (fun (decode,owner,(n:pf_need))->
+       let from ix () = (try producers ix n.nsite n.nfirst n.nlast owner n.nline with Time_limit _ as x -> raise x | _ -> []) in
+       need decode owner n (from writes) (from decodes)) f.pf_needs;
+     (try pf_overwrites events with Time_limit _ as x -> raise x | _ -> ());
+     let out=(try {nw=pf_compact !pf_w;nd=pf_compact !pf_d;dq=rec_pieces true (List.map (fun (s,t,_,_)->(s,t)) f.pf_dq)}
+       with Time_limit _ as x -> raise x | _ -> incr pf_lost; pf_none) in
+     if f.pf_root then (
+       pf_root_needs:=Some out;
+       (* diagnostics: the program's writes that meet a need left at program scope *)
+       if pf_tracing then List.iter (fun (n:pf_need)->
+           List.iter (fun e->if e.rkind=2 && e.rsite.reg=n.nsite.reg && Z.lt e.rsite.base.c (Z.add n.nsite.base.c n.nsite.count)
+               && Z.lt n.nsite.base.c (Z.add e.rsite.base.c e.rsite.count) then
+             Printf.eprintf "FINDING read_unwritten line %d: %s[%s] bits %s read from %s ns; a write of %s[%s] bits %s by line %d is issued at %s ns and complete at %s ns\n"
+               n.nline n.nsite.reg (Z.to_string n.nsite.base.c) (Z.to_string n.nsite.count) (Z.to_string n.nfirst)
+               e.rsite.reg (Z.to_string e.rsite.base.c) (Z.to_string e.rsite.count) e.rline (Z.to_string e.rissue) (Z.to_string e.rtime)) events)
+         (match out.nw with a::b::_ -> [a;b] | l -> l);
+       (* Protocol finding `syndrome_never_decoded` (report only), at program scope and without
+          times: the cells of the syndrome register that a statement or a child's write port
+          writes and no decode's input (a statement's, or a child's read port) holds. *)
+       pf_root_pending:=(try
+           let syndrome k=List.filter (fun e->e.rkind=k && e.rsite.reg="syndrome") events in
+           let decoded=pf_cover_table (List.map (fun e->e.rsite) (syndrome 1)) in
+           let first=ref 0 in
+           let undecoded=List.concat_map (fun e->
+             let l=pf_minus_table decoded e.rsite in
+             if l<>[] && (!first=0 || e.rline< !first) then first:=e.rline;
+             l) (syndrome 2) in
+           let undecoded=merge_sites 0 undecoded in
+           (* diagnostics: the cells, and the write and decode ports beside the first of them *)
+           if pf_tracing then (
+             Printf.eprintf "FINDING syndrome_never_decoded in %d intervals\n" (List.length undecoded);
+             List.iteri (fun i (s:site)->if i<40 then Printf.eprintf "FINDING syndrome_never_decoded syndrome[%s] bits %s\n"
+               (Z.to_string s.base.c) (Z.to_string s.count)) undecoded;
+             (match undecoded with
+              | (u:site)::_ ->
+                let near (e:rec_event)=Z.lt (Z.abs (Z.sub e.rsite.base.c u.base.c)) (Z.of_int 4000000)
+                  || (Z.leq e.rsite.base.c u.base.c && Z.lt u.base.c (Z.add e.rsite.base.c e.rsite.count)) in
+                List.iteri (fun i e->if i<60 then Printf.eprintf "FINDING syndrome_never_decoded near: %s of syndrome[%s] bits %s by line %d\n"
+                  (if e.rkind=2 then "write" else "decode input") (Z.to_string e.rsite.base.c) (Z.to_string e.rsite.count) e.rline)
+                  (List.filter near (syndrome 2 @ syndrome 1))
+              | [] -> ()));
+           Some (pf_bits undecoded, !first)
+         with Time_limit _ as x -> raise x | _ -> None));
+     out in
  {ports with rreads=rec_windows !ext_reads @ rec_windows_coarse !cov_reads;rraw=rec_windows !ext_raw @ rec_windows_coarse !cov_raw;
-   rwrites=rec_pieces true (of_kind 2);rdecodes=rec_pieces true (of_kind 3)}
+   rwrites=rec_pieces true (of_kind 2);rdecodes=rec_pieces true (of_kind 3);pf=pf_out}
 (* Trips k and k+j (1 <= j < overlap): trip k+j reads only after trip k's
    writes (and, for a value read, decodes) of the same bits complete. *)
 let repeat_record_check line bounds symbol first count period width origin ports =
@@ -2264,6 +2527,75 @@ let repeat_reads symbol first count origin span reads =
  (* Fix R: the reads run from the first trip's first to the last trip's last. *)
  List.map(fun ((r:site),(tr,trl))->
    (range r first (first+count),(Z.sub tr origin,Z.add (Z.sub trl origin) span)))reads
+(* A loop's findings ports (report only). A need of the body leaves for every trip: the hull of its
+   cells, from the first trip's first read to the last trip's last. Except where an earlier trip
+   produces the cells: a producer port of the body with the need's register, address shape and
+   stride whose cells, j trips earlier, hold the need's cells, and which is complete before the
+   need's first read j trips later (least j >= 1), leaves the need on the first j trips only.
+   [period]: the time between two trips' starts, or a lower bound of it. A parity's outputs leave
+   as the body's writes do. *)
+let pf_repeat symbol first count period origin span (p:ports) =
+  if p.pf==pf_none || (p.pf.nw=[] && p.pf.nd=[] && p.pf.dq=[]) then pf_none else
+  try
+    let coefficient (s:site)=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
+    let shape (s:site)=List.remove_assoc symbol s.base.terms in
+    let range (s:site) a b =
+      let k=coefficient s in
+      let at=if Z.sign k>=0 then a else b-1 in
+      {s with base={c=Z.add s.base.c (Z.mul k (Z.of_int at));terms=shape s};count=Z.add s.count (Z.mul (Z.abs k) (Z.of_int (b-a-1)))} in
+    let table producers =
+      let t=Hashtbl.create 16 in
+      List.iter (fun (((w:site),_) as x)->let k=(w.reg,shape w,coefficient w) in
+        Hashtbl.replace t k (x::Option.value ~default:[] (Hashtbl.find_opt t k))) producers;
+      t in
+    let need producers (n:pf_need) =
+      let a=coefficient n.nsite in
+      (* trip k's cells n.c + a*k + [0, n.count) inside trip k-j's w.c + a*(k-j) + [0, w.count):
+         -d <= a*j <= room - d, with d = n.c - w.c and room = w.count - n.count; and the producer of
+         trip k-j complete by trip k's first read: tw <= nfirst + j*period *)
+      let j=List.fold_left (fun best ((w:site),tw)->
+          let d=Z.sub n.nsite.base.c w.base.c and room=Z.sub w.count n.nsite.count in
+          if Z.sign room<0 then best else
+          let cells=
+            if Z.sign a=0 then (if Z.sign d>=0 && Z.leq d room then Some (Z.one,Z.of_int (count-1)) else None)
+            else if Z.sign a>0 then Some (Z.cdiv (Z.neg d) a,Z.fdiv (Z.sub room d) a)
+            else (let u=Z.neg a in Some (Z.cdiv (Z.sub d room) u,Z.fdiv d u)) in
+          match cells with
+          | None -> best
+          | Some (jlo,jhi) ->
+            let jt=if Z.leq tw n.nfirst then Z.one else if Z.sign period<=0 then Z.of_int count
+              else Z.cdiv (Z.sub tw n.nfirst) period in
+            let j=Z.max Z.one (Z.max jlo jt) in
+            if Z.leq j jhi && Z.lt j (Z.of_int count) then (match best with Some b when Z.leq b j -> best | _ -> Some j)
+            else best)
+        None (Option.value ~default:[] (Hashtbl.find_opt producers (n.nsite.reg,shape n.nsite,a))) in
+      let trips=match j with Some j -> Z.to_int j | None -> count in
+      {nsite=range n.nsite first (first+trips);nfirst=Z.sub n.nfirst origin;
+       nlast=Z.add (Z.sub n.nlast origin) (if trips=count then span else Z.mul (Z.of_int (trips-1)) period);nline=n.nline} in
+    let nw=if p.pf.nw=[] then [] else (let t=table p.rwrites in List.map (need t) p.pf.nw)
+    and nd=if p.pf.nd=[] then [] else (let t=table (p.rdecodes @ p.pf.dq) in List.map (need t) p.pf.nd) in
+    {nw=pf_compact nw;nd=pf_compact nd;
+     dq=List.map (fun (s,t)->(range s first (first+count),Z.add (Z.sub t origin) span)) p.pf.dq}
+  with Time_limit _ as e -> raise e | _ -> incr pf_lost; pf_none
+(* Protocol finding `record_overwrite` across a loop's trips (report only): a write port of the
+   body (not of a `source` register) whose stride is below its width is written again on every
+   later trip, on width - stride cells. The body's ports of one register and address shape are
+   united first; ports of different shapes are not compared. *)
+let pf_repeat_overwrites line symbol count (p:ports) =
+  if count<=1 || p.rwrites=[] then Z.zero else
+  try
+    let n=List.fold_left (fun n (s:site)->
+        if starts "source" s.reg then n else
+        let k=Z.abs (Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms)) in
+        if Z.lt k s.count then (
+          if pf_tracing then (let key=(1,line,s.reg^" across trips") in
+            Hashtbl.replace pf_lines key (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines key))));
+          Z.add n (Z.mul (Z.of_int (count-1)) (Z.sub s.count k)))
+        else n)
+      Z.zero (merge_sites 0 (List.map fst p.rwrites)) in
+    if Z.sign n>0 && line>0 && (pf_first.(1)=0 || line<pf_first.(1)) then pf_first.(1)<-line;
+    n
+  with Time_limit _ as e -> raise e | _ -> Z.zero
 let repeat_ports ?span line bounds symbol first count period width origin stop ports =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
  let hull s =
@@ -2476,7 +2808,8 @@ let repeat_ports ?span line bounds symbol first count period width origin stop p
   rreads=repeat_reads symbol first count origin span ports.rreads;
   rraw=repeat_reads symbol first count origin span ports.rraw;
   rwrites=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rwrites;
-  rdecodes=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rdecodes}
+  rdecodes=List.map(fun (s,t)->(hull s,Z.add (Z.sub t origin) span))ports.rdecodes;
+  pf=pf_repeat symbol first count period origin span ports}
 (* Additional exact interval check for a straight-line root scope. No qubit
    enumeration; structured programs use the compositional checker above. *)
 let check_flat_lifetimes initial actions =
@@ -2553,10 +2886,20 @@ let envelope_trip_lines : (int, unit) Hashtbl.t = Hashtbl.create 16
    trip count times the body for loops. *)
 let loc_ops=[|"H";"S";"X";"Z";"Sdg";"CNOT";"CZ";"CY";"measure";"request_ancilla";"release_ancilla";"route";
   "decode_syndrome";"request_magic";"pauli_frame_update";"parity";"magic |T>";"magic |CCZ>";"magic |AutoCCZ>";"decoded rounds"|]
-let nopc=Array.length loc_ops
+(* Two more cells follow the reported ones: the protocol findings counted per walked frame
+   ([pf_frame]), which compose as the opcode counts do and are reported apart. *)
+let pf_opc=Array.length loc_ops
+let nopc=pf_opc+2
 let opc_index name=let r=ref (-1) in Array.iteri (fun i n->if n=name then r:=i) loc_ops; !r
 let opc_add a b=Array.init nopc (fun i->Z.add a.(i) b.(i))
 let opc_scale k a=Array.map (Z.mul k) a
+(* A loop's opcode counts: its body's times its trips, and, for the protocol finding
+   `record_overwrite`, the record bits its trips write again. *)
+let pf_repeat_opc line symbol count (child:summary) =
+  let a=opc_scale (Z.of_int count) child.opc in
+  let n=pf_repeat_overwrites line symbol count child.ports in
+  if Z.sign n>0 then a.(pf_opc+1)<-Z.add a.(pf_opc+1) n;
+  a
 let location_out:(string*string) list ref=ref []
 let loc_block=match Sys.getenv_opt "FORMALRV_VM_LOC_BLOCK" with
   | Some n -> (try max 1 (int_of_string n) with Failure _ -> 2) | None -> 2
@@ -2567,7 +2910,7 @@ let strip_cuts (p:ports) =
    private_names=List.map s p.private_names;windows=List.map (fun (x,f,l)->(s x,f,l)) p.windows;
    unwindowed=List.map s p.unwindowed;rreads=List.map (fun (x,u)->(s x,u)) p.rreads;
    rraw=List.map (fun (x,u)->(s x,u)) p.rraw;rwrites=List.map (fun (x,u)->(s x,u)) p.rwrites;
-   rdecodes=List.map (fun (x,u)->(s x,u)) p.rdecodes}
+   rdecodes=List.map (fun (x,u)->(s x,u)) p.rdecodes;pf=pf_map s Fun.id p.pf}
 (* The residue-class symbol s read as the loop symbol t again (step U). *)
 let rename_symbol s t (a:affine) = match List.assoc_opt s a.terms with
   | None -> a
@@ -2580,7 +2923,7 @@ let rename_summary s t (x:summary) =
      private_names=List.map site p.private_names;windows=List.map (fun (y,f,l)->(site y,f,l)) p.windows;
      unwindowed=List.map site p.unwindowed;rreads=List.map (fun (y,u)->(site y,u)) p.rreads;
      rraw=List.map (fun (y,u)->(site y,u)) p.rraw;rwrites=List.map (fun (y,u)->(site y,u)) p.rwrites;
-     rdecodes=List.map (fun (y,u)->(site y,u)) p.rdecodes};
+     rdecodes=List.map (fun (y,u)->(site y,u)) p.rdecodes;pf=pf_map site Fun.id p.pf};
    cexp=List.map (fun (y,k)->(site y,k)) x.cexp;cimp=List.map site x.cimp;
    obligations=List.map (fun (r,b,c)->(r,rename_symbol s t b,c)) x.obligations;
    exact=Option.map poly x.exact;
@@ -2895,7 +3238,8 @@ let merge_exclusive line (ss:summary list) =
     private_names=merge_sites line (merge (fun s->s.ports.private_names));
     windows=merge (fun s->s.ports.windows);unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
     rreads=merge (fun s->s.ports.rreads);rraw=merge (fun s->s.ports.rraw);
-    rwrites=merge (fun s->s.ports.rwrites);rdecodes=merge (fun s->s.ports.rdecodes)} in
+    rwrites=merge (fun s->s.ports.rwrites);rdecodes=merge (fun s->s.ports.rdecodes);
+    pf=pf_join (List.map (fun s->s.ports.pf) ss)} in
   cm_alternatives line ss {(List.hd ss) with start;finish;
     peak=List.fold_left (fun a s -> max a s.peak) 0 ss;
     minimum=List.fold_left (fun a s -> min a s.minimum) 0 ss;retained=0;
@@ -2935,6 +3279,22 @@ let inferred=ref []
    was checked against a body in this run. --collect-contract-violations: contract refusals are
    listed, never admitted. *)
 let require_specs=ref false
+(* Protocol finding `would_refuse_require_specs` (report only). A check that --require-specs adds
+   is written inside [rs_check]. With the option it runs as written. Without it, it runs to find
+   what the option would refuse: its first refusal is kept (code, line) and nothing is raised;
+   once one is kept the later checks are skipped, as the option's run would have ended there.
+   Up to that refusal the two runs are the same walk (the option changes nothing else), so the
+   kept refusal is the option's own, except where the option's refusal is raised inside a walk
+   that a caller answers with another walk (a parametric or whole-range walk): the option's run
+   then goes on and ends at the first refusal that no caller answers. *)
+let pf_would_refuse : (string * int) option ref = ref None
+let rs_check f =
+  if !require_specs then f ()
+  else if !pf_would_refuse=None then (try f () with
+    | Error(code,_,line) -> pf_would_refuse:=Some (code,line)
+    | Time_limit _ as e -> raise e
+    | Split_loop _ | Residue_split _ -> pf_would_refuse:=Some ("NONUNIFORM_LOOP",0)
+    | _ -> pf_would_refuse:=Some ("EXCEPTION",0))
 (* --report-contracts: the per-gadget measurements (`contracts`, `unreached_gadgets`) in the report,
    as under --require-specs, with no other effect. *)
 let report_contracts=ref false
@@ -3433,7 +3793,8 @@ let interpret source =
  let widths_now=ref widths in
  let spec_value line env bounds spec key = match List.assoc_opt key spec with
    | Some e->
-     if !require_specs then (match List.find_opt (fun (_,s)->s==spec) source.specs with
+     (* kept in every run: the end-of-run check of --require-specs reads it, also as a finding *)
+     (match List.find_opt (fun (_,s)->s==spec) source.specs with
        | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
      constant line key (eval line env bounds e)
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
@@ -3540,11 +3901,11 @@ let interpret source =
   | Some "background",[] -> fail 0 "MAINTENANCE_MODE" "the listing declares `maintenance background` and carries no maintenance contract"
   | _ -> ());
  (* `explicit` is a checked claim under --require-specs: it names the round call (measured below). *)
- if !require_specs && source.mmode=Some "explicit" && source.mround=None then fail 0 "MAINTENANCE_MODE"
-   "`maintenance explicit` names its round call under --require-specs: `maintenance explicit <gadget>(<literal arguments>)`";
+ if source.mmode=Some "explicit" && source.mround=None then rs_check (fun () -> fail 0 "MAINTENANCE_MODE"
+   "`maintenance explicit` names its round call under --require-specs: `maintenance explicit <gadget>(<literal arguments>)`");
  (* --require-specs: nothing a reader ignores may sit in the listing. A resource_interface clause is
     not read by this VM; its keys must at least be the ones the interface reader knows. *)
- if !require_specs then List.iter (fun (name,(text,l))->
+ rs_check (fun () -> List.iter (fun (name,(text,l))->
      let inner=match find text "{",String.rindex_opt text '}' with
        | Some a,Some b when b>a -> sub text (a+1) b
        | _ -> fail l "UNCHECKED_FIELD" ("spec "^name^": resource_interface is not one closed clause") in
@@ -3552,7 +3913,7 @@ let interpret source =
          let key=trim (match String.index_opt entry ':' with Some c -> String.sub entry 0 c | None -> entry) in
          if not (List.mem key ["borrows";"private";"returns";"private_qubits";"reads";"controls";"writes";"pending";"decodes";"routing"]) then
            fail l "UNCHECKED_FIELD" (Printf.sprintf "spec %s: resource_interface key %s is read by no reader" name key)))
-       (String.split_on_char ';' inner)) (List.rev source.interfaces);
+       (String.split_on_char ';' inner)) (List.rev source.interfaces));
  (* `spec inputs.<contract>`: authored values of the fields of a maintenance contract that no round
     body verifies. Each must be such a field and equal the contract's. *)
  List.iter (fun (name,spec)->match input_name name with
@@ -3616,7 +3977,7 @@ let interpret source =
    | _ -> ()) (List.rev source.specs);
  let gadget_read=["qubits";"runtime";"returned_ancilla_qubits";window_lo;window_hi] @ Array.to_list service_fields
  and program_read=["qubits";"runtime";"classical_memory"] in
- if !require_specs then (
+ rs_check (fun () ->
    (* 1. the modes whose verdict is not the default check of the printed contracts *)
    if Sys.getenv_opt "FORMALRV_VM_ACTUAL_SERVICES"=Some "1" then
      fail 0 "MODE" "--require-specs: FORMALRV_VM_ACTUAL_SERVICES=1 charges callers measured services, not the printed contracts";
@@ -3683,13 +4044,13 @@ let interpret source =
      m.cwindow<-busy_hull [m.cwindow;window] in
    match List.assoc_opt name source.specs with
    | None->
-     if !require_specs then fail line "MISSING_SPEC" ("called gadget "^name^" has no spec");
+     rs_check (fun () -> fail line "MISSING_SPEC" ("called gadget "^name^" has no spec"));
      if not reuse then inferred:=name::!inferred;
      s
    | Some spec->
-     if !require_specs then List.iter (fun k->if not (List.mem_assoc k spec) then fail line "MISSING_SPEC"
+     rs_check (fun () -> List.iter (fun k->if not (List.mem_assoc k spec) then fail line "MISSING_SPEC"
          (Printf.sprintf "spec %s lacks %s: a called gadget declares qubits, runtime and the six services" name k))
-       ("qubits"::"runtime"::Array.to_list service_fields);
+       ("qubits"::"runtime"::Array.to_list service_fields));
      (* Inside a parametric or whole-range walk the borrowed sites are symbolic. Two sites that
         the region cannot prove disjoint (they coincide at some arguments, for example the block
         at [base] and the block at [base + w] when w = 0) are counted apart there: a bound over the
@@ -3870,7 +4231,8 @@ let interpret source =
          consumed=List.map move p.consumed;private_names=List.map move p.private_names;
          windows=List.map(fun (s,f,l)->(move s,f,l))p.windows;unwindowed=List.map move p.unwindowed;
          rreads=List.map(fun (s,x)->(move s,x))p.rreads;rraw=List.map(fun (s,x)->(move s,x))p.rraw;
-         rwrites=List.map(fun (s,x)->(move s,x))p.rwrites;rdecodes=List.map(fun (s,x)->(move s,x))p.rdecodes};
+         rwrites=List.map(fun (s,x)->(move s,x))p.rwrites;rdecodes=List.map(fun (s,x)->(move s,x))p.rdecodes;
+         pf=pf_map move Fun.id p.pf};
          cexp=List.map (fun (s,k)->(move s,k)) t.tsummary.cexp;cimp=List.map move t.tsummary.cimp}
      with Exit | Not_found | Error _ -> None)
    | _ -> None in
@@ -3929,7 +4291,8 @@ let interpret source =
      consumed=sites p.consumed;private_names=sites p.private_names;
      windows=List.map(fun (x,f,l)->(one x,f,l))p.windows;unwindowed=sites p.unwindowed;
      rreads=List.map(fun (x,t)->(one x,t))p.rreads;rraw=List.map(fun (x,t)->(one x,t))p.rraw;
-     rwrites=List.map(fun (x,t)->(one x,t))p.rwrites;rdecodes=List.map(fun (x,t)->(one x,t))p.rdecodes};
+     rwrites=List.map(fun (x,t)->(one x,t))p.rwrites;rdecodes=List.map(fun (x,t)->(one x,t))p.rdecodes;
+     pf=pf_map one Fun.id p.pf};
      cexp=List.map (fun (x,k)->(one x,k)) s.cexp;cimp=List.map one s.cimp} in
  let summaries_old_t=ref (Hashtbl.create 1) in
  let param_summaries=Hashtbl.create 64 and param_summaries_old=ref (Hashtbl.create 1) and param_failures=Hashtbl.create 16 and param_successes=Hashtbl.create 16 in
@@ -3955,6 +4318,9 @@ let interpret source =
   let events=ref [] and finish=ref Z.zero and ops=ref Z.zero and calls=ref Z.zero and loops=ref Z.zero and compressed=ref false and frames=ref [] and recs=ref [] in
   let bvol=ref Z.zero and qvol=ref Z.zero and qbvol=ref Z.zero and opc=ref (Array.make nopc Z.zero) and envelope=ref [] in
   let cacc=ref [] and cevents=ref [] and cm_root= !cm_root_next in cm_root_next:=false;
+  (* protocol findings (report only): this frame's record-reading statements, its children's
+     needs and the parity outputs, for [check_records] *)
+  let pfstmt:(int,bool) Hashtbl.t=Hashtbl.create 4 and pfneeds=ref [] and pfdq=ref [] in
   (* The timing base (docs/design/DECLARED_TRIP_CLOCKS.md): after a statement whose span varies
      with a loop symbol, later statements are declared at base + c for a constant c >= 0 and laid
      out at the base's numeric upper bound + c. Moving together keeps their order, overlaps and
@@ -3973,8 +4339,8 @@ let interpret source =
   let snapshot () =
     let e= !events and f= !finish and o= !ops and c= !calls and l= !loops and cp= !compressed and bv= !bvol and qv0= !qvol and qbv0= !qbvol and oc0= !opc and ca0= !cacc and ce0= !cevents
     and fr= !frames and r= !recs and b= !bases and ix= !inexact and oc= !only_case and st= !statements and en= !envelope and fm= !first_moved
-    and pend=Hashtbl.copy pending and owner= !absorb_owner in
-    (fun () -> events:=e; finish:=f; ops:=o; bvol:=bv; qvol:=qv0; qbvol:=qbv0; opc:=oc0; cacc:=ca0; cevents:=ce0; calls:=c; loops:=l; compressed:=cp; frames:=fr; recs:=r;
+    and pend=Hashtbl.copy pending and owner= !absorb_owner and pn= !pfneeds and pq= !pfdq in
+    (fun () -> pfneeds:=pn; pfdq:=pq; events:=e; finish:=f; ops:=o; bvol:=bv; qvol:=qv0; qbvol:=qbv0; opc:=oc0; cacc:=ca0; cevents:=ce0; calls:=c; loops:=l; compressed:=cp; frames:=fr; recs:=r;
        bases:=b; inexact:=ix; only_case:=oc; statements:=st; envelope:=en; first_moved:=fm; absorb_owner:=max owner !absorb_owner;
        Hashtbl.reset pending; Hashtbl.iter (Hashtbl.replace pending) pend) in
   (* A statement's numeric time for events, its exact time, and, when it is declared from an
@@ -4039,17 +4405,22 @@ let interpret source =
     let stop=Z.add start duration in finish:=Z.max !finish stop;
     if !validate_resources then (
       incr absorb_owner;let owner= !absorb_owner in
-      frames:={at_time=start;until=stop;rank=line;at_line=line;owner;
+      frames:={at_time=start;until=stop;rank=line;at_line=line;owner;akind=0;
         allocate=[];borrow=s.ports.unwindowed;release=[];private_frame=s.ports.private_names;give=s.ports.returned;take=s.ports.consumed}::!frames;
       if Sys.getenv_opt "V44_TRACE"=Some "2" then List.iter (fun (site,f,l) -> Printf.eprintf "WINDOW line %d owner %d %s[%s+%s] [%s, %s] (start %s, duration %s)
 %!" line owner site.reg (String.concat "+" (List.map (fun (v,k)->Z.to_string k^"*"^v) site.base.terms)) (Z.to_string site.base.c)
         (Z.to_string (Z.add start f)) (Z.to_string (Z.add start l)) (Z.to_string start) (Z.to_string duration)) s.ports.windows;
       List.iter(fun (site,f,l)->
-        frames:={at_time=Z.add start f;until=Z.add start l;rank=line;at_line=line;owner;
+        frames:={at_time=Z.add start f;until=Z.add start l;rank=line;at_line=line;owner;akind=0;
           allocate=[];borrow=[site];release=[];private_frame=[];give=[];take=[]}::!frames)s.ports.windows;
       let add kind items=List.iter(fun (site,x)->recs:={rtime=Z.add start x;rlast=Z.add start x;rissue=start;rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
       let add_reads kind items=List.iter(fun (site,(x,y))->recs:={rtime=Z.add start x;rlast=Z.add start y;rissue=Z.add start x;rowner=owner;rkind=kind;rsite=site;rline=line}::!recs)items in
-      add_reads 0 s.ports.rreads;add_reads 1 s.ports.rraw;add 2 s.ports.rwrites;add 3 s.ports.rdecodes);
+      add_reads 0 s.ports.rreads;add_reads 1 s.ports.rraw;add 2 s.ports.rwrites;add 3 s.ports.rdecodes;
+      if s.ports.pf!=pf_none then (
+        let needs decode=List.iter (fun (n:pf_need)->
+          pfneeds:=(decode,owner,{n with nfirst=Z.add start n.nfirst;nlast=Z.add start n.nlast}):: !pfneeds) in
+        needs false s.ports.pf.nw;needs true s.ports.pf.nd;
+        List.iter (fun (site,t)->pfdq:=(site,Z.add start t,start,owner):: !pfdq) s.ports.pf.dq));
     if s.retained>s.peak then fail line "INTERNAL" "retained storage exceeds private peak";
     let stairs=if Z.sign duration>0 then (match mramp with Some m -> memory_staircase line duration s m | None -> None) else None in
     if Z.sign duration>0 then (
@@ -4246,7 +4617,8 @@ let interpret source =
           private_names=merge_sites line (merge (fun s->s.ports.private_names));
           windows=merge (fun s->List.map (fun (x,f,l)->(x,rel f,rel l)) s.ports.windows);unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
           rreads=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rreads);rraw=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rraw);
-          rwrites=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rwrites);rdecodes=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rdecodes)} in
+          rwrites=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rwrites);rdecodes=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rdecodes);
+          pf=pf_join (List.map (fun s->pf_map Fun.id rel s.ports.pf) ss)} in
         let spans=List.map (fun (label,s) -> label,
           (match s.exact with Some w->Symsum.add (Symsum.of_z (Z.sub s.start start)) w
            | None->Symsum.of_z (Z.sub s.finish start))) arms in
@@ -4269,6 +4641,7 @@ let interpret source =
       let child=(frame_base_in:=current_base (); walk stack env bounds node.children) in
       if !cm_on then List.iter (fun s->cacc:=(child.start,4,s,child.start):: !cacc) guard_sites;
       if !validate_resources then (incr absorb_owner;let o= !absorb_owner in
+        if guard_sites<>[] then Hashtbl.replace pfstmt o true;
         List.iter(fun s->recs:={rtime=child.start;rlast=child.start;rissue=child.start;rowner=o;rkind=0;rsite=s;rline=line}::!recs)guard_sites);
       if child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[] then
         fail line "GUARD_RETURNS_STORAGE" "a conditional storage transfer needs an explicit branch contract, even when net storage is zero";
@@ -4277,7 +4650,8 @@ let interpret source =
       absorb_timed line child.start (Z.sub child.finish child.start)
         {child with cexp=List.map (fun (x,k)->(x,k land 4)) child.cexp;ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;ports={child.ports with windows=List.map(fun (s,f,l)->(s,Z.sub f child.start,Z.sub l child.start))child.ports.windows;
           rreads=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rraw;
-          rwrites=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rdecodes}})
+          rwrites=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rdecodes;
+          pf=pf_map Fun.id (fun x->Z.sub x child.start) child.ports.pf}})
     else if starts "for " text && ends ":" text && find text " every "<>None && find text " step "=None
          && every_as_step line env bounds text then (
       (* An `every` loop whose trip count moves with an enclosing step loop cannot be split:
@@ -4452,7 +4826,8 @@ let interpret source =
             absorb_timed line (Z.add child.start !offset) width
               {child with ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;ports={child.ports with windows=List.map(fun (s,f,l)->(s,rel f,rel l))child.ports.windows;
                 rreads=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rraw;
-                rwrites=List.map(fun (s,x)->(s,rel x))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,rel x))child.ports.rdecodes}};
+                rwrites=List.map(fun (s,x)->(s,rel x))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,rel x))child.ports.rdecodes;
+                pf=pf_map Fun.id rel child.ports.pf}};
             if Z.equal !v lo_v then first_start:=child.start;
             offset:=Z.add !offset s_v; v:=Z.succ !v
           done;
@@ -4557,7 +4932,7 @@ let interpret source =
         let cm_er,cm_es,cm_exp,cm_imp=cm_loop ~may:(not numeric) ~seq:true bounds symbol first trips child in
         let s={child with finish=horizon;peak;retained;ports;obligations=hull_obligations symbol first trips child.obligations;
           cpk=cm_repeat count 1 retained child cm_er cm_es;cexp=cm_exp;cimp=cm_imp;ctail=Z.zero;
-          ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=opc_scale (Z.of_int count) child.opc;calls=Z.mul (Z.of_int count) child.calls;
+          ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=pf_repeat_opc line symbol count child;calls=Z.mul (Z.of_int count) child.calls;
           loops=Z.succ (Z.mul (Z.of_int count) child.loops);compressed=true;envelope=envelope_scale (Z.of_int count) child.envelope;
           exact=(if Symsum.is_const horizon_p then None else Some horizon_p);
           (* trips run one after another, each within its step: from the first trip's busy start
@@ -4801,7 +5176,7 @@ let interpret source =
               exact=(match exact_horizon with Some h when not (Symsum.is_const h)->Some h | _->None);
               (* from the first trip's busy start to the last trip's busy end, within the horizon *)
               busy=Option.map (fun (b0,b1) -> b0,Z.min horizon (Z.add (Z.mul (Z.of_int (count-1)) period) b1)) busy_c;
-              services=Array.map(mul line service_overlap)child.services;ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=opc_scale (Z.of_int count) child.opc;
+              services=Array.map(mul line service_overlap)child.services;ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=pf_repeat_opc line symbol count child;
               calls=Z.mul (Z.of_int count) child.calls;loops=Z.succ (Z.mul (Z.of_int count) child.loops);compressed=true;
               envelope=envelope_scale (Z.of_int count) child.envelope} in
             let s={s with cpt=s.cpk} in
@@ -5213,7 +5588,8 @@ let interpret source =
         let child={child with ports=strip_cuts child.ports} in
         let ports={child.ports with windows=List.map (fun (s,f,l)->(s,clip f,clip l)) child.ports.windows;
           rreads=List.map (fun (s,(x,y))->(s,(clip x,clip y))) child.ports.rreads;rraw=List.map (fun (s,(x,y))->(s,(clip x,clip y))) child.ports.rraw;
-          rwrites=List.map (fun (s,x)->(s,clip x)) child.ports.rwrites;rdecodes=List.map (fun (s,x)->(s,clip x)) child.ports.rdecodes} in
+          rwrites=List.map (fun (s,x)->(s,clip x)) child.ports.rwrites;rdecodes=List.map (fun (s,x)->(s,clip x)) child.ports.rdecodes;
+          pf=pf_map Fun.id clip child.ports.pf} in
         absorb line time duration {child with calls=Z.succ child.calls;exact=None;ports};
         if List.length stack<=(match Sys.getenv_opt "V44_TRACE_DEPTH" with Some d->int_of_string d | None->1) && Sys.getenv_opt "V44_TRACE"=Some "4" then
           Printf.eprintf "CALL depth %d line %d %s at %s span %s body %s
@@ -5394,6 +5770,7 @@ let interpret source =
           event ~blocks:(sign*blocks) ~q:delta ~qb:delta time (signed_add line delta (sign*blocks*mq)) (Array.map (fun n->sign*blocks*n) load) line)
         else if delta<>0 then event ~q:delta ~qb:(if abs delta>=loc_block then delta else 0) time delta (zero()) line;
         if !validate_resources then frames:={at_time=time;until=Z.add time (Z.of_int duration);rank=line;at_line=line;owner=0;
+          akind=(if opcode="route" then 1 else if key="gate2q_ns" then 2 else 0);
           allocate=(if opcode="request_ancilla" then quantum else workspace_sites);
           borrow=(if opcode="request_ancilla" || opcode="release_ancilla" then [] else quantum);
           release=(if opcode="release_ancilla" then quantum else []);private_frame=[];give=[];take=[]}::!frames;
@@ -5416,6 +5793,8 @@ let interpret source =
           let reads_at=if opcode="parity" then Option.value ~default:read_sites (family ()) else read_sites in
           incr absorb_owner;let owner= !absorb_owner in
           let decode=opcode="decode_syndrome" and stop=Z.add time (Z.of_int duration) in
+          if reads_at<>[] then Hashtbl.replace pfstmt owner (not decode);
+          if opcode="parity" then List.iter (fun s->pfdq:=(s,stop,time,owner):: !pfdq) write_sites;
           List.iter(fun s->recs:={rtime=time;rlast=time;rissue=time;rowner=owner;rkind=(if decode then 1 else 0);rsite=s;rline=line}::!recs;
             if decode then recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=3;rsite=s;rline=line}::!recs)reads_at;
           List.iter(fun s->recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=2;rsite=s;rline=line}::!recs)write_sites);
@@ -5478,8 +5857,13 @@ let interpret source =
            combine 0 (-1) w.base r.base, Z.one));
       true)
     else false in
-  let ports=check_records ~defer_overlap:(defer_kind "D") bounds !recs
+  let ports=check_records ~defer_overlap:(defer_kind "D")
+      ~pf:{pf_root=cm_root;pf_stmt=pfstmt;pf_needs= !pfneeds;pf_dq= !pfdq} bounds !recs
       (check_frame ~defer_overlap:(defer_kind "E") bounds !frames) in
+  (* this frame's own findings, beside the counts its children brought *)
+  let opc=if Z.sign pf_frame.(0)=0 && Z.sign pf_frame.(1)=0 then summary.opc else (
+    let a=Array.copy summary.opc in
+    Array.iteri (fun i n->a.(pf_opc+i)<-Z.add a.(pf_opc+i) n) pf_frame; a) in
   let summary={summary with obligations=merge_disjointness (summary.obligations @ Hashtbl.fold (fun _ o acc -> o :: acc) disjoint [])} in
   let consumed=site_count_int 0 ports.consumed in
   if site_count_int 0 ports.returned-consumed<>summary.retained then fail 0 "ALLOCATION_ACCOUNTING" "transferred physical identities differ from quantitative retained storage";
@@ -5487,7 +5871,7 @@ let interpret source =
      its complete size prevents its early release from hiding private peaks. *)
   let extra=if ports.private_names=[] then 0 else consumed in
   let pauli pk=Array.mapi (fun i x->if i=0 then Z.add x (Z.of_int (2*extra)) else x) pk in
-  {summary with ports;peak=add 0 summary.peak extra;cpk=pauli summary.cpk;cpt=pauli summary.cpt}
+  {summary with ports;peak=add 0 summary.peak extra;cpk=pauli summary.cpk;cpt=pauli summary.cpt;opc}
  and param_walk line stack bounds (g:gadget) name args ranks abstracted =
   try param_walk_once line stack bounds g name args ranks abstracted
   with Retry_param d when d=List.length stack+1 -> param_walk line stack bounds g name args ranks abstracted
@@ -5823,7 +6207,7 @@ let interpret source =
         @ List.map (fun p->"block_rounds"^tag^"."^p.ph_name,Z.to_string (Z.cdiv v (Z.of_int p.ph_period))) c.mc_phases) mdata)
     @ ["round_ns",(match maintenance_round with Some r -> string_of_int r | None -> "null");
     "data_blocks",string_of_int data_blocks;
-    "opcode_counts","{"^String.concat "," (Array.to_list (Array.mapi (fun i n->"\""^loc_ops.(i)^"\":"^Z.to_string n) s.opc))^"}"]);
+    "opcode_counts","{"^String.concat "," (Array.to_list (Array.mapi (fun i n->"\""^loc_ops.(i)^"\":"^Z.to_string n) (Array.sub s.opc 0 pf_opc)))^"}"]);
  program_measure:=Some (Printf.sprintf "PROGRAM qubits=%d runtime_ns=%s initial=%d %s" peak (Z.to_string s.finish) initial
    (String.concat " " (Array.to_list (Array.mapi (fun i n -> Printf.sprintf "%s=%d" service_names.(i) n) s.services))));
  budget_check 0 "CAPACITY_NOT_ADMITTED" "peak qubits upper bound" peak (machine "qubits");
@@ -5851,7 +6235,7 @@ let interpret source =
   | _ -> ());
  if !collect_violations && !violations<>[] then fail 0 "CONTRACTS_NOT_ADMITTED"
    (Printf.sprintf "%d contract fields are below what was measured" (List.length !violations));
- if !require_specs then (
+ rs_check (fun () ->
    (* 5. a printed gadget contract no body was measured against *)
    List.iter (fun (name,_)->if List.mem_assoc name source.gadgets && not (Hashtbl.mem contract_measures name) then
      fail 0 "UNCHECKED_SPEC" ("spec "^name^": no call reached this gadget, so its contract was never checked")) (List.rev source.specs);
@@ -5888,6 +6272,51 @@ let contracts_json () = obj (List.map (fun (name,m)->name,obj (["instances",json
   @ Array.to_list (Array.mapi (fun i n->service_fields.(i),json_int n) m.cpeaks)
   @ ["busy_window_ns",(match m.cwindow with Some (a,b) -> "["^Z.to_string a^","^Z.to_string b^"]" | None -> "null")]))
   (List.sort compare (Hashtbl.fold (fun name m l->(name,m)::l) contract_measures [])))
+(* The verdict's `protocol_findings` (report only). [root]: the program's summary of a completed
+   walk and whether the program is one straight line of statements; None in a refusal, whose rule
+   counts are null. FORMALRV_VM_FINDINGS_TRACE=1 (diagnostics): the program-scope needs and the
+   lines of the per-frame findings, on stderr. *)
+let pf_scope="Report only: rules this VM does not enforce; nothing here refuses and no other field depends on it. count: record bits, or gate executions; first_line: the least line of a counted finding. bound exact: the program has no loop, guard, case or call and was compared cell by cell. gate_without_route (C4's rule of the staged compiler, on each frame's own statements): a two-qubit gate with no route statement of its frame that holds every operand, is complete by the gate's start and was not ended by a later route, allocation or release of one of its qubits or by a child that uses one; a frame's count times its calls and trips, guards as taken, the larger of alternatives; bound upper for this rule (a containment not shown counts); the compiler's local-rounds exemption is not applied. read_unwritten: cells a statement reads for which no write complete by the read is found among the other statements and children of its frame, nor of any enclosing frame up to the program; a loop's reads leave as the hull over its trips unless an earlier trip writes them. read_before_decode: the same for a value read (parity, frame update, guard) and a decode or a parity's output. Both bound upper under two conventions of this VM: a producer under a guard or in a case arm counts as run, and a producer port that is a hull (a loop whose trips leave gaps, a group of more than 4096 pieces) counts for all its cells; a cell written again keeps an earlier decode's credit. syndrome_never_decoded: cells of the syndrome register written and read by no decode, compared at program scope port by port without times (bound ports: hulls on both sides). record_overwrite: record bits outside source registers written by two statements or children of one frame (same address shape), or again by a later trip of a loop (stride below width), summed over walked frames times calls and trips (bound frame_sum: not a bound). would_refuse_require_specs: the first refusal the checks of --require-specs reach in this run, or null. comment_lines: lines of the listing holding #. untracked_ports above 0: record ports dropped where a site could not be moved or compared; the record counts may then miss reads. Null counts: the walk did not complete, or --bounds-only."
+let pf_json (root:(summary*bool) option) =
+  let checked=match root with Some _ -> !validate_resources | None -> false in
+  let line l=if l>0 then json_int l else "null" in
+  let straight=match root with Some (_,straight) -> straight && !pf_lost=0 && not !pf_coarse | None -> false in
+  let rule ?(extra=[]) loose found =
+    let count,first=match found with Some (n,l) when checked -> Some n,l | _ -> None,0 in
+    obj (["count",(match count with Some n -> Z.to_string n | None -> "null");
+      "first_line",(match count with Some n when Z.sign n>0 -> line first | _ -> "null");
+      "bound",json_string (if straight then "exact" else loose)] @ extra) in
+  let frame slot=match root with Some (s,_) -> Some (s.opc.(pf_opc+slot),pf_first.(slot)) | None -> None in
+  let needs (pick:pf_ports->pf_need list) =
+    match (if checked then !pf_root_needs else None) with
+    | None -> rule "upper" None
+    | Some p ->
+      let l=pick p in
+      let sites=merge_sites 0 (List.map (fun (n:pf_need)->n.nsite) l) in
+      let registers=List.sort_uniq compare (List.map (fun (s:site)->s.reg) sites) in
+      rule ~extra:["registers",obj (List.map (fun r->r,Z.to_string (pf_bits (List.filter (fun (s:site)->s.reg=r) sites))) registers)]
+        "upper" (Some (pf_bits sites,List.fold_left (fun m (n:pf_need)->if m=0 || n.nline<m then n.nline else m) 0 l)) in
+  if pf_tracing then (
+    let show rule (n:pf_need)=Printf.eprintf "FINDING %s line %d %s[%s%s] bits %s read %s..%s ns\n" rule n.nline n.nsite.reg
+      (String.concat "" (List.map (fun (v,k)->Z.to_string k^"*"^v^" + ") n.nsite.base.terms)) (Z.to_string n.nsite.base.c)
+      (Z.to_string n.nsite.count) (Z.to_string n.nfirst) (Z.to_string n.nlast) in
+    (match !pf_root_needs with
+     | Some p -> List.iter (show "read_unwritten") p.nw; List.iter (show "read_before_decode") p.nd
+     | None -> ());
+    List.iter (fun ((slot,l,reg),n)->Printf.eprintf "FINDING %s line %d %s in %s walked frames\n"
+        (if slot=0 then "gate_without_route" else "record_overwrite") l reg (Z.to_string n))
+      (List.sort compare (Hashtbl.fold (fun k n acc->(k,n)::acc) pf_lines [])));
+  obj ["complete",string_of_bool checked;
+    "gate_without_route",rule "upper" (frame 0);
+    "read_before_decode",needs (fun p->p.nd);
+    "read_unwritten",needs (fun p->p.nw);
+    "syndrome_never_decoded",rule "ports" (if checked then !pf_root_pending else None);
+    "record_overwrite",rule "frame_sum" (frame 1);
+    "would_refuse_require_specs",(match !pf_would_refuse with
+      | Some (code,l) -> obj ["code",json_string code;"line",json_int l] | None -> "null");
+    "comment_lines",obj ["count",json_int !pf_comments;"first_line",line !pf_comment_line];
+    "untracked_ports",json_int !pf_lost;
+    "scope",json_string pf_scope]
 let read_bytes path = let c=open_in_bin path in
   Fun.protect ~finally:(fun ()->close_in_noerr c) (fun ()->really_input_string c (in_channel_length c))
 (* The text of a stage folder: its files joined in the order of `sources` (the rule of the folder
@@ -6046,7 +6475,8 @@ let () =
     "cpu_seconds",Printf.sprintf "%.6f" (Sys.time()-.started);
     "scope",json_string (if !validate_resources then
       "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality."
-      else "Quantitative resource admission for the printed schedule, conditional on valid operand ownership/allocation identities. Loop/call envelopes are conservative; guarded counts use the all-taken bound. Checks machine capacities and program upper budgets. Does not certify quantum semantics, causal order, operand ownership/SSA, gadget borrowed-wire qubit specs, lower bounds, or optimality.") ]
+      else "Quantitative resource admission for the printed schedule, conditional on valid operand ownership/allocation identities. Loop/call envelopes are conservative; guarded counts use the all-taken bound. Checks machine capacities and program upper budgets. Does not certify quantum semantics, causal order, operand ownership/SSA, gadget borrowed-wire qubit specs, lower bounds, or optimality.");
+    "protocol_findings",pf_json (Some (s,lifetimes)) ]
     @ (if !cm_on then ["classical_memory_peak_bits",Z.to_string !cm_total;"syndrome_register_peak_bits",Z.to_string !cm_backlog;
         "classical_memory_breakdown",obj !cm_breakdown] else [])
     @ !verdict_extras
@@ -6082,7 +6512,8 @@ let () =
  with
  | Error(code,message,line)->
    print_endline(obj(["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
-     "code",json_string code;"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started)]
+     "code",json_string code;"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started);
+     "protocol_findings",pf_json None]
      @ !verdict_extras
     @ (if !provenance_fields=[] then [] else ["provenance",obj (!provenance_fields
         (* the maintenance mode the listing declares (null: none declared; null in a refusal raised before the listing was read) *)
@@ -6092,11 +6523,12 @@ let () =
      @ (if not !collect_violations then [] else ["contract_violations","["^String.concat "," (List.map (fun ((gadget,field),(code,measured,limit,message))->
          obj["gadget",json_string gadget;"field",json_string field;"code",json_string code;"measured",Z.to_string measured;
              "limit",json_int limit;"message",json_string message]) (List.sort compare !violations))^"]"])));exit 2
- | Sys_error message->print_endline(obj["status",json_string "ERROR";"code",json_string "IO";"message",json_string message]);exit 2
+ | Sys_error message->print_endline(obj["status",json_string "ERROR";"code",json_string "IO";"message",json_string message;"protocol_findings",pf_json None]);exit 2
  | Time_limit(line,message)->
    print_endline(obj["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
-     "code",json_string "TIME_LIMIT";"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started)]);exit 2
+     "code",json_string "TIME_LIMIT";"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started);
+     "protocol_findings",pf_json None]);exit 2
  | Split_loop (v,pivot)->
    if Sys.getenv_opt "V44_TRACE"=Some "5" then prerr_endline (Printexc.get_backtrace ());
-   print_endline(obj["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string (Printf.sprintf "loop partition could not be localized (%s at %d)" v pivot)]);exit 2
- | Residue_split _->print_endline(obj["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string "loop residue partition could not be localized"]);exit 2
+   print_endline(obj["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string (Printf.sprintf "loop partition could not be localized (%s at %d)" v pivot);"protocol_findings",pf_json None]);exit 2
+ | Residue_split _->print_endline(obj["status",json_string "ERROR";"code",json_string "NONUNIFORM_LOOP";"message",json_string "loop residue partition could not be localized";"protocol_findings",pf_json None]);exit 2

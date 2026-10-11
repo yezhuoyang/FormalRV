@@ -5,7 +5,8 @@
 2026-10-11; VM and compiler sources of `929effbe`; read-only investigation. Tags: **[run]** observed,
 **[read]** read in code or documents, **[inf]** inferred. Reproducers (98 violation/control pairs),
 the runner and every verdict are in `D:/formalrv_work/soundness-20261010/s9rules/` until the ports
-land with their fixtures as dune tests.
+land with their fixtures as dune tests. The pairs of rules 1-5, the bare parity line and two
+`--require-specs` pairs are fixtures of `ftq_vm/ocaml/test` since the report-only step (section 6).
 
 **Owner decisions (2026-10-11).**
 1. *High and medium rules* (1 routes; 2 decode before a parity or frame read; 3 read of a never-written bit; 4 undecoded syndrome at the end): **report first, then enforce.** Each rule enters the OCaml VM as a counted finding in the verdict with its first offending line; the three paper listings are run and every count explained (masked slots, the `local-rounds` route exemption); then each rule becomes a refusal with its exemptions explicit. Rules 2-4 first, routes second.
@@ -159,3 +160,112 @@ overwrite (rules 2-5) 40; lower bounds (rule 6) 30; routes (rule 1) 12; returns 
 7-9) 12; order, widths, headers and interface (rules 11, 12, 14, 15) 17. Feasibility of (i): the
 OCaml VM validates all 40 hand-calculated fixtures of `SystemScheduling` and `SystemAudit` with the
 expected peak and run time [run]; expected codes need the 16 renamings of section 1.
+
+## 6. Report-only step (2026-10-11, branch `vm-rules-20261011`)
+
+Owner decisions 1 and 3, first step: rules 1-5 and the three strict defaults are counted, nothing
+is refused. Every verdict carries `protocol_findings`
+([what each count means](../../ftq_vm/SYMBOLIC_OCAML.md#protocol-findings-report-only)). The side
+finding is fixed: a bare `parity bits=N` is refused `PARITY`.
+
+**How the rules are read.** Rule 1 in the frame checker, on a frame's own route and gate
+statements. Rules 2 and 3 in `check_records`: a read's cells that no earlier producer of its frame
+answers leave the frame as a need, which each enclosing frame compares again; what reaches the
+program is counted. Rule 4 at program scope, port against port. Rule 5 per frame and across a
+loop's trips. The classical-memory counters of section 1 are not used: that matcher runs only in
+the M configurations, its exports and imports enter the summary-reuse and abstraction guards
+(running it everywhere could change which walks are kept), it times a read at the instruction's
+end, and it has no decode [read].
+
+**No other field changes** [run]. Base: the parity fix. Candidate: the findings (VM source sha1
+`847d6410`). The new key removed, then compared:
+
+| Check | Result |
+|---|---|
+| `vm-corpus`: 635 listings (594 and the 41 fixtures) x 5 configurations | 3,175 identical, no work counter changed |
+| `vm-random --count 150 --seed 20261010` | 5,436 runs, 0 differences |
+| Gidney2025 `PaperMachine_q1M`, base beside candidate | every field identical; 198.4 to 208.3 cpu-s |
+| Gidney2025 `Counterfactual_q1055k_local` against `vm_local_q1055k_33982b32.json` | every field but `cpu_seconds` and `source` identical, work counters included |
+| GE2021 against the recorded verdict | every field but `cpu_seconds` and `source` identical, work counters included; 1,690 cpu-s |
+| `dune runtest` in `ftq_vm/ocaml` | 52 rows, 0 failures |
+
+**The pairs of rules 1-5** (12 of the 98) [run]: every violation is counted once, at its line, and
+every control gives 0, in D, A, M and AM. On 254 generated cases of `ftq_vm/differential` whose
+three forms validate, the looped form's counts are never below the written-out form's (a read
+rule is above it in 30 cases: hulls).
+
+**Corpus** (594 listings, 466 validated in each configuration; the findings are the same in the
+five configurations) [run]:
+
+| Finding | Listings | Which |
+|---|---|---|
+| `gate_without_route` | 4 | `MixedFrameOrdering/{fast,slow,sparse_fast,sparse_slow}`: a loop applies `H` to a routed qubit between the route and the `CNOT` |
+| `read_before_decode`, `read_unwritten` | 1 | `SelectorTransport/actual`: a guard on two cells nothing writes |
+| `syndrome_never_decoded` | 1 | `IdleMaintenance/controls/missing_decode` (a control) |
+| `record_overwrite` | 1 | `CompilerSSAIntegrity/duplicate` (a control) |
+| `--require-specs` as the default | 360 refused, 106 pass | `MISSING_SPEC` 195, `UNCHECKED_FIELD` 85, `UNCHECKED_SPEC` 42, `SPEC_NOT_CONSTANT` 38 |
+| a `#` line | 0 | |
+
+`would_refuse_require_specs` equals the refusal of an actual `--require-specs` run (code and
+line) on all 635 listings, the fixtures included [run].
+
+**Paper listings** (their recorded configurations: measured services) [run]:
+
+| | GE2021 | Gidney2025 q1055k (current) | Gidney2025 q1M |
+|---|---:|---:|---:|
+| `gate_without_route` | 0 | 1,730,438,352,964,800 | 0 |
+| `read_before_decode` | 80,825,343,333,376 | 802,716 | 800,644 |
+| `read_unwritten` | 1,582,161,768 | 802,716 | 800,644 |
+| `syndrome_never_decoded` | 0 | 52,998,961,600 | 0 |
+| `record_overwrite` | 542,452,357,638,129,172 | 5,504,447,262,383,040 | 5,490,240,028,781,856 |
+| `--require-specs` | `UNCHECKED_FIELD` | `UNCHECKED_FIELD` | `UNCHECKED_FIELD` |
+| `#` lines | 0 | 0 | 0 |
+
+Causes:
+
+- **Routes, q1055k.** The 2,400 gate statements of `surfaceRound__Surface`, the data round helper
+  compiled without routes under `local-rounds`, times its calls [run]. No other gadget has an
+  unrouted gate; q1M keeps both helpers' routes and GE2021 routes every gate: 0. Enforcing rule 1
+  refuses the current Gidney2025 point until the VM knows the exemption that L2b proves (a
+  declaration in the listing that the VM checks, or the proof recomputed from the code).
+- **Decode before a read, GE2021.** `c` (80,823,761,171,608 bits, hulls): resets by measurement.
+  `for 0 <= r < 729 every 0 ns: measure basis=X data[q + r] -> c[b + r]` then
+  `c[b + r] -> pauli_frame_update Z data[q + r]`, in `spacelikeFirst_cuccaroMAJ`,
+  `spacelikeTrip_cuccaroMAJ`, the two `UMA` gadgets and `unaryQROMSegCoh` (lines 26116, 28214,
+  31228, 33644, 20614 of the joined listing): a frame update on the raw record of the qubit just
+  measured, which no decode reads [run, read]. Enforcing rule 2 refuses GE2021 until such a reset
+  is exempt or printed as another statement.
+- **`source c` cells.** Gidney2025 (both points): one cell per prime, `recBase + 37*i + 35`, read
+  by the frame updates of `gUnloop3Step` (line 360088) and written by no statement. The forward
+  loop writes slots 0 to 34; the authored program reads slot `recBase + (W3a-2)*W3b`, which the
+  contract of `gUnloop3` declares zero [read]. GE2021: one hull of 1,582,161,768 cells, first line
+  20619 (`source c[qecParam64 + 2^d - 2]` in `unaryQROMSegCoh`); the program writes cells of that
+  band, but the reads leave their loops as hulls and the addresses are not affine, so the VM
+  credits none: an upper bound, not an established violation [run, inf]. Enforcing rule 3 needs a
+  decision on `source` cells (the classical-memory model gives them an initial value) and exact
+  tracking where an address is not affine.
+- **Undecoded syndrome, q1055k.** 199 intervals inside one write port of the program's call (a
+  hull of 942,573,648,640 bits), most of them multiples of 15,600 bits (25 rounds of one block);
+  the batch-decode point q1M gives 0 and the classical-memory counter gives 0 on both [run]. The
+  port comparison cannot tell a band written and not decoded from cells of a write hull that no
+  statement writes: not decided. Before rule 4 is enforced it has to be read frame by frame, as
+  rules 2 and 3 are.
+- **Rewrites.** All three listings reuse record cells: `c` bands of successive cat-check steps in
+  one frame, and the `syndrome` band across the rounds of a masked family extraction (GE2021
+  `cPrepMasked` and `unaryQROMSegCoh`, lines 14091 and 21065; four such loops in Gidney2025)
+  [run]. Counting a rewrite as a refusal refuses every paper listing; the compiler would first
+  have to give each write a fresh cell, or the rule be limited to a value that is still to be read.
+- **The classical-memory counter and rule 3.** On q1055k `records_read_unwritten` is
+  21,138,675,248,276,849 and the finding 802,716: the counter is what the liveness model cannot
+  show definitely written (loops whose cells do not tile, guards), a memory charge and not a rule
+  [run, inf].
+- **`--require-specs`.** All three declare `qubits_min` on `spec program`, which no check reads
+  (`UNCHECKED_FIELD`); and they are validated with measured services, which the option refuses
+  (`MODE`) [run].
+
+**Open after this step.** The two read rules are upper bounds only under two conventions (a
+guarded producer counts as run; a producer port that is a hull counts for all its cells): a
+refusal needs definite, exact producers first. Rule 4 is a port comparison. Rule 1 differs from C4
+where a call, loop, guard or case stands between a route and its gate (the VM ends only the routes
+a child touches). More than 256 needs of a frame leave as one hull, which is why the GE2021
+`source c` statements are not told apart.
