@@ -341,9 +341,9 @@
     "name": "QParamSpec/Basis (basis-state rail and reusable circuit facts)",
     "paths": "FormalRV/QParamSpec/Basis/*.lean",
     "status": "core",
-    "purpose": "The basis-writer rail (Rail.lean, 4,312 lines, 58 importers), BasisAct transport algebra, forget/measurement mixtures, cost algebra, plus per-construction basis facts (adders, coset, runway, phase table, readout, event distance). 20 of 48 files are untracked September additions extracted from audits. SExprNatPins.lean is a pin module.",
+    "purpose": "The basis-writer rail (Rail.lean, 4,312 lines, 58 importers), BasisAct transport algebra, forget/measurement mixtures, cost algebra, plus per-construction basis facts (adders, coset, runway, phase table, readout, event distance: PureEventDistance bounds the change of an event probability by the vector distance, PureEventSqrt gives the root forms `√P_ψ ≥ √P_φ − ‖ψ − φ‖` with no normalisation, for a set of indices, for branch vectors with an event on the branch keys, and under a shared isometry). 20 of 48 files are untracked September additions extracted from audits. SExprNatPins.lean is a pin module.",
     "add_here": "",
-    "entry_points": "Basis/Rail.lean, BasisAct.lean (16), ForgetBasis.lean (16), ReadoutEvent.lean (16), MixedEventDistance.lean (11), BandProjBasis.lean (9), CostAlgebra.lean",
+    "entry_points": "Basis/Rail.lean, BasisAct.lean (16), ForgetBasis.lean (16), ReadoutEvent.lean (16), MixedEventDistance.lean (11), BandProjBasis.lean (9), CostAlgebra.lean, PureEventSqrt.lean (sqrt_event_sub_le, sqrt_branch_event_sub_le, sqrt_born_event_isometry_sub_le)",
     "level": "component",
     "inventory": "qparam-spec-descent-core"
   },

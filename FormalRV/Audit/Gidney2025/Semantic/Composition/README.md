@@ -12,8 +12,10 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 
 **Masked state against the ideal masked state (S2 stage 6, T5).** [MaskedStateDistance](MaskedStateDistance.lean) defines the masked state `wordKet u e` that holds a word `e` (the uniform superposition over the exponent and the mask value) and the squared distance `wordDist` of two of them. For each exponent both `eA` and `eI` run over a cyclic interval of `2^maskBits` words, and the two intervals start within `accDelta` of each other, so they differ in at most `2·accDelta` words: `wordDist u (eA T u) (eI u) ≤ 2·accDelta/2^maskBits` (`wordDist_eA_eI_le`), under the hypotheses of T4 and no other. The word-level form `wordDist_le_of_offsets` shows what is used: the mask fits the modulus (`2^maskBits ≤ trunc`, conjunct 11), so distinct mask values give distinct labels.
 
+**Success mass against the ideal word's, under the program's readout (S2 stage 6, T6).** [TopFamChain](TopFamChain.lean) composes the measured accumulator, the gradient preparation and the two readouts on any family of labels whose discrete-log band and records are clear (`fam_chain_inv`; `TopChain3.chain_inv` is the same composition at the program's family). [TopFamComplete](TopFamComplete.lean) proves the readout complete on every such family: the branch vectors' squared norms add up to the family's (`fam_complete`), because the four commands preserve the trace (`readout_trace`). [TopWordMass](TopWordMass.lean) defines `wordMassOn good u e`, the mass of an event `good` on the two readout words for the masked state holding the word `e` under that readout, and `wordMass u e`, its value at the parsed event (`progMass T u = wordMass u (eA T u)` by definition); it proves `√(mass of e) ≥ √(mass of e') − √(wordDist e e')` for any two words and any event (`sqrt_wordMassOn_sub_le`), hence `√progMass ≥ √(wordMass eI) − √(2·accDelta/2^maskBits)` (`sqrt_progMass_ge_of_crtUnits`). What remains between this and the success bound is the ideal word's mass `wordMass u (eI u)` (T7 and the paper's Assumption 2); `Assumption2Gap` is still the hypothesis of [TopRow4](TopRow4.lean).
+
 <details>
-<summary>Proof modules (56)</summary>
+<summary>Proof modules (59)</summary>
 
 - [AccumulatorDeviation](AccumulatorDeviation.lean)
 - [ApproxBasis](ApproxBasis.lean)
@@ -52,6 +54,8 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [TopDist](TopDist.lean)
 - [TopDist2](TopDist2.lean)
 - [TopEns](TopEns.lean)
+- [TopFamChain](TopFamChain.lean)
+- [TopFamComplete](TopFamComplete.lean)
 - [TopFrame](TopFrame.lean)
 - [TopLower](TopLower.lean)
 - [TopLower2](TopLower2.lean)
@@ -70,6 +74,7 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [TopRow4](TopRow4.lean)
 - [TopStageL](TopStageL.lean)
 - [TopStart](TopStart.lean)
+- [TopWordMass](TopWordMass.lean)
 - [TwoSemanticsBridge](TwoSemanticsBridge.lean)
 
 </details>
