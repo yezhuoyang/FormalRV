@@ -978,6 +978,18 @@ are frozen for now.
     facts over those atoms.
 - When two facts do not suffice, an exact simplex (rationals, Bland's rule, phase one) looks for a
   Farkas certificate over the facts and lemmas that share the form's atoms.
+- Refuting points (2026-10-11). A run that ends without a certificate ends with a point: a value at
+  least 0 for the constant and for every atom, at which every fact is at least 0 and the form is
+  negative. Where such a point exists no certificate does. `farkas` keeps the last 16 points of a pass
+  and, before a run, evaluates the question's form and every one of its facts at each, in exact
+  rationals; a point that refutes answers "no", which is what the simplex would answer at its end or
+  at its pivot limit. A point never answers "yes", and an answer rests on that evaluation, not on
+  the run the point came from. The prover's normal forms ask two such questions per truncated
+  subtraction and ask them again in every case of a split, and two thirds of the answers are "no".
+  `SYSC_POINTS_CHECK=1` asks the simplex too and stops on a certificate; `SYSC_PROFILE=1` prints the
+  counts. Test `simplex_points`. GidneyEkera2021, one pass: 1,124,313 answers by a point, 289,337 runs
+  left, none cut at the pivot limit; the address-allocation check 27.7 -> 8.5 s, the pass 136 -> 115 s;
+  with the default two passes, L2b's early judgement 61 -> 25 s and the compile 327 -> 215 s.
 - Results computed inside `lemmas` are not memoized, so a node's form in a fact context never depends
   on where it was first met. A cached result from inside `lemmas` had given the same address two
   signatures and serialized loops.

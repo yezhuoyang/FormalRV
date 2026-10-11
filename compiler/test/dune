@@ -1306,6 +1306,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name simplex_points)
+ (modules simplex_points)
+ (libraries formalrv_compile zarith))
+
+(test
  (name c2_recycle)
  (modules c2_recycle)
  (libraries formalrv_compile))

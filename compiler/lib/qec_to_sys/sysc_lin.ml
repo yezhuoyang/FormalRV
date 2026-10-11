@@ -188,11 +188,101 @@ let export_leaf (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : unit
       end
   | Some _ -> ()
 
+(* ---- refuting points ----
+   A simplex run that ends with no certificate ends with a point: a value y0 >= 0 for the
+   constant and a value >= 0 for every atom, at which every fact is >= 0 and the form is < 0
+   (the dual of the linear problem, read off the final tableau).  A form is evaluated at a point
+   homogeneously: its constant counts y0 times, an atom its value, and an atom the point does not
+   name 0 (a value an atom may take: the point with it is still a point, and the question's own
+   form and facts are evaluated each time, whatever atoms they name).  Where a point refutes
+   there is no certificate: c*f = sum l_j*g_j + r with c > 0, l_j >= 0 and r of nonnegative
+   coefficients and constant would make c*f, and so f, >= 0 at it.  That holds at y0 = 0 too
+   (the point is then a direction; r's constant counts 0 and its atoms are >= 0).  So a point
+   kept from one run answers "no" for any later form and facts it refutes, and that is the
+   simplex's answer, at its end or at its pivot limit.
+
+   What is evaluated.  `farkas gs f` asks the kept points about the list [gs] and the form [f]
+   it would hand to the simplex, the same two values: the facts, with whatever lemmas the caller
+   added for the form's quotients (`provable_ge`, `product_rule`, Sysc_prove's `ge0` and
+   Sysc_keep build that list before they call; nothing is added below `farkas`).  The simplex's
+   other rows, an atom and the constant each >= 0, are the points' own: `admit_point` keeps no
+   point with a negative value.  So a point is tested on every row a run would have.  The
+   arithmetic is exact: rationals over arbitrary-precision integers (zarith's Q), the machine
+   integers of a form converted one by one; nothing rounds and nothing overflows.
+
+   What rests on what.  `admit_point` is the only way into `points`, and it keeps a point only
+   if no value is negative and the point refutes the problem it came from; `refutes` evaluates
+   the question again at every use.  So an answer rests on those two evaluations and not on the
+   reading of the tableau.  A point can only answer "no"; a "yes" is a certificate `leaf_holds`
+   re-checks, as before.  A mistake in this section could refuse a listing or change one; it
+   could not prove anything.
+
+   State.  The points kept are the last `point_limit` found or used, in one pass (`reset`).
+   Which ones they are changes how many runs are saved and no answer, and nothing reads them
+   but `farkas`.  A point is immutable, built whole before the list holds it; the prover is not
+   run in a worker domain in any case (Work_pool: a job computes no normal form).  One side
+   effect differs: a point's "no" does not set `farkas_cut`, so
+   `by_constant` may record "no certificate at c" where a run cut at its limit would have
+   recorded nothing.  The record is true (a refuted question has no certificate, cut or not),
+   and what it answers, "no" at a constant below c, is what the simplex answers there, at its
+   end or at its limit.
+
+   Why.  The prover's normal forms decide every truncated subtraction by two such questions, of
+   which at least one is a "no", and ask them again in every case of a split (GidneyEkera2021,
+   L2b's early judgement: 1,617,728 questions, 1,083,560 of them a "no", 1,044,677 answered by
+   a kept point; 66 -> 27 s).
+   SYSC_POINTS_CHECK=1: every answer of a kept point is asked of the simplex too; a certificate
+   there is a bug of this section and stops the run. *)
+module Atoms = Map.Make (String)
+type point = { at0 : Q.t; at : Q.t Atoms.t }
+let value_at (y : point) ((t, c) : form) : Q.t =
+  List.fold_left (fun acc (a, k) -> match Atoms.find_opt a y.at with
+      | Some v -> Q.add acc (Q.mul (Q.of_int k) v)
+      | None -> acc)
+    (if c = 0 then Q.zero else Q.mul (Q.of_int c) y.at0) t
+let refutes (y : point) (gs : form list) (f : form) : bool =
+  Q.sign (value_at y f) < 0 && List.for_all (fun g -> Q.sign (value_at y g) >= 0) gs
+let point_limit = 16
+let points : point list ref = ref []
+(* simplex runs, and those stopped at the pivot limit; answers a kept point gave; points kept;
+   points not admitted (0 unless the reading of a tableau is wrong); answers asked of the
+   simplex too (SYSC_POINTS_CHECK) *)
+let simplex_runs = ref 0 and simplex_cuts = ref 0
+let point_answers = ref 0 and points_kept = ref 0 and points_rejected = ref 0
+let point_checks = ref 0
+let points_check = lazy (Sys.getenv_opt "SYSC_POINTS_CHECK" = Some "1")
+let keep_point (y : point) : unit =
+  let rec take n = function x :: rest when n > 0 -> x :: take (n - 1) rest | _ -> [] in
+  points := y :: take (point_limit - 1) (List.filter (fun x -> x != y) !points)
+(* the only way into `points`: no value negative, and the problem it came from refuted *)
+let admit_point (y : point) (gs : form list) (f : form) : bool =
+  let ok = Q.sign y.at0 >= 0 && Atoms.for_all (fun _ v -> Q.sign v >= 0) y.at && refutes y gs f in
+  if ok then (incr points_kept; keep_point y) else incr points_rejected;
+  ok
+let refuted (gs : form list) (f : form) : bool =
+  match List.find_opt (fun y -> refutes y gs f) !points with
+  | Some y -> incr point_answers; (match !points with x :: _ when x == y -> () | _ -> keep_point y); true
+  | None -> false
+let simplex_stats () : string =
+  Printf.sprintf "simplex: %d runs (%d cut at the pivot limit), %d answers by a kept point, %d points kept, %d not admitted%s"
+    !simplex_runs !simplex_cuts !point_answers !points_kept !points_rejected
+    (if !point_checks > 0 then Printf.sprintf ", %d answers asked of the simplex too" !point_checks else "")
+
 (* set when a simplex run stops at its pivot limit (an answer that proves nothing either way) *)
 let farkas_cut = ref false
 (* the certificate the last successful `farkas` accepted *)
 let last_cert : (form array * Z.t * Z.t array) option ref = ref None
 let rec farkas (gs : form list) (f : form) : bool =
+  if refuted gs f then begin
+    if Lazy.force points_check then begin
+      incr point_checks;
+      if simplex_alone gs f then begin
+        prerr_endline "[simplex] a kept point refutes a form the simplex certifies (SYSC_POINTS_CHECK): a bug of Sysc_lin's points";
+        exit 3
+      end
+    end;
+    false
+  end else
   match farkas_cert gs f with
   | None -> false
   | Some (gs, c, lams) ->
@@ -202,7 +292,17 @@ let rec farkas (gs : form list) (f : form) : bool =
         Printf.eprintf "[prove] a simplex certificate did not re-check: answer withdrawn\n%!";
         false
       end
-and farkas_cert (gs : form list) (f : form) : (form array * Z.t * Z.t array) option =
+(* the simplex alone: no point asked, none kept, `farkas_cut` as it was *)
+and simplex_alone (gs : form list) (f : form) : bool =
+  let cut = !farkas_cut in
+  let r = match farkas_cert ~keep:false gs f with
+    | Some (gs, c, lams) -> leaf_holds gs f c lams
+    | None -> false in
+  farkas_cut := cut;
+  r
+and farkas_cert ?(keep = true) (gs : form list) (f : form) : (form array * Z.t * Z.t array) option =
+  if keep then incr simplex_runs;
+  let facts = gs in
   let gs = Array.of_list gs in
   let n = Array.length gs in
   let atoms = List.sort_uniq compare
@@ -227,7 +327,7 @@ and farkas_cert (gs : form list) (f : form) : (form array * Z.t * Z.t array) opt
      problem (a bound fixed at 400 cut off certificates once facts were added) *)
   let limit = max 400 (4 * (n + m)) in
   let rec iterate k =
-    if k > limit then (farkas_cut := true; None) else
+    if k > limit then (farkas_cut := true; if keep then incr simplex_cuts; None) else
     let arows = List.filter (fun i -> basis.(i) >= n + m) (List.init m Fun.id) in
     if List.for_all (fun i -> Q.sign t.(i).(cols) = 0) arows then begin
       let lam = Array.make n Q.zero in
@@ -239,7 +339,18 @@ and farkas_cert (gs : form list) (f : form) : (form array * Z.t * Z.t array) opt
       (* Bland's rule: the least entering column, then the least leaving basic column *)
       match List.find_opt (fun j -> not (Array.mem j basis) && Q.sign (reduced j) > 0)
               (List.init (n + m) Fun.id) with
-      | None -> None
+      | None ->
+          (* no certificate.  The dual's value for row i (the constant's row first, then the
+             atoms') is minus the sum of row i's slack column over the rows whose artificial is
+             still basic: the point *)
+          if keep then begin
+            let at = ref Atoms.empty in
+            Array.iteri (fun i r -> match r with
+              | Some a -> let v = Q.neg (reduced (n + i)) in if Q.sign v <> 0 then at := Atoms.add a v !at
+              | None -> ()) rows;
+            ignore (admit_point { at0 = Q.neg (reduced n); at = !at } facts f)
+          end;
+          None
       | Some j ->
           let best = ref None in
           for i = 0 to m - 1 do
@@ -958,6 +1069,13 @@ let reset () =
   leaves_rejected := 0;
   farkas_cut := false;
   last_cert := None;
+  points := [];
+  simplex_runs := 0;
+  simplex_cuts := 0;
+  point_answers := 0;
+  points_kept := 0;
+  points_rejected := 0;
+  point_checks := 0;
   fact_atoms := false;
   Hashtbl.reset monus_atoms;
   Hashtbl.reset farkas_memo;

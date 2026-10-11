@@ -1767,6 +1767,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     else timed "L1, L2 listing" (fun () ->
       listing_report ?blocks (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
                               else { checked with lasc = [] }) file) in
+  if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then prerr_endline ("[sysc] " ^ Sysc_lin.simplex_stats ());
   let report =
     [ (match families with
        | None ->
