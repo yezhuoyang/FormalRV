@@ -46,6 +46,7 @@ import FormalRV.Shor.Program.Gidney2025ResidueDeviation
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareResidueWindowWord
 import FormalRV.Audit.Gidney2025.Semantic.Composition.AccumulatorDeviation
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointAccumulator
+import FormalRV.Audit.Gidney2025.Semantic.Composition.MaskedStateDistance
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
@@ -61,7 +62,9 @@ Since 2026-10-11 it also builds the derivation of the S2 repair's stage 6 (docs/
 residue arithmetic `FormalRV.Shor.Program.Gidney2025Residue{CRT,Distance,Deviation}` (theorems T2 and T3) and the window residues
 `Primes/HoareResidueWindowWord` (theorem T1, with `FormalRV.Shor.Witness.WindowProductWord`) and the accumulator word against the ideal word
 `Composition/AccumulatorDeviation` (theorem T4 modulo `Primes/HoareResidueReconstruction.CrtUnits`) with its paper point
-`Validation/PaperPointAccumulator` (T4 with no hypothesis left; `FormalRV.Shor.Witness.RSA2048Residue.Distinct`), which no other aggregator imports.
+`Validation/PaperPointAccumulator` (T4 with no hypothesis left; `FormalRV.Shor.Witness.RSA2048Residue.Distinct`) and the masked state against
+the ideal masked state `Composition/MaskedStateDistance` (theorem T5, with the cyclic intervals of `FormalRV.Shor.Program.Gidney2025ResidueInterval`),
+which no other aggregator imports.
 
 Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/

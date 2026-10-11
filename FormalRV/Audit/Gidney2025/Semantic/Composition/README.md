@@ -10,8 +10,10 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 
 **Accumulator against the ideal word (S2 stage 6, T4).** [IdealWord](IdealWord.lean) defines the exact value `fExact`, the truncated modulus `tModN` and the ideal word `eI`. [AccumulatorDeviation](AccumulatorDeviation.lean) proves that the program's word `eA` is within cyclic distance `accDelta` (168,516 at the RSA-2048 point, of 4,753,864,465) of `eI` for every exponent word and mask value, under the parsed `requires` and the reconstruction law `CrtUnits` of the prime table, which the `requires` does not state ([Primes](../Primes/README.md)).
 
+**Masked state against the ideal masked state (S2 stage 6, T5).** [MaskedStateDistance](MaskedStateDistance.lean) defines the masked state `wordKet u e` that holds a word `e` (the uniform superposition over the exponent and the mask value) and the squared distance `wordDist` of two of them. For each exponent both `eA` and `eI` run over a cyclic interval of `2^maskBits` words, and the two intervals start within `accDelta` of each other, so they differ in at most `2·accDelta` words: `wordDist u (eA T u) (eI u) ≤ 2·accDelta/2^maskBits` (`wordDist_eA_eI_le`), under the hypotheses of T4 and no other. The word-level form `wordDist_le_of_offsets` shows what is used: the mask fits the modulus (`2^maskBits ≤ trunc`, conjunct 11), so distinct mask values give distinct labels.
+
 <details>
-<summary>Proof modules (55)</summary>
+<summary>Proof modules (56)</summary>
 
 - [AccumulatorDeviation](AccumulatorDeviation.lean)
 - [ApproxBasis](ApproxBasis.lean)
@@ -33,6 +35,7 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [HoareTailWindow](HoareTailWindow.lean)
 - [HoareWrappedRows](HoareWrappedRows.lean)
 - [IdealWord](IdealWord.lean)
+- [MaskedStateDistance](MaskedStateDistance.lean)
 - [ScatterBand](ScatterBand.lean)
 - [ScatterBandFramed](ScatterBandFramed.lean)
 - [SemanticProof](SemanticProof.lean)
