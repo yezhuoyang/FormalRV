@@ -16,6 +16,7 @@ def selfBody (name : String) : QParamPPMAST → QParamPPMAST
   | .app a b => .app (selfBody name a) (selfBody name b)
   | .ite p a b => .ite p (selfBody name a) (selfBody name b)
   | .cond s b => .cond s (selfBody name b)
+  | .condNot s b => .condNot s (selfBody name b)
   | .embed o b => .embed o (selfBody name b)
   | .forRange v lo hi b => .forRange v lo hi (selfBody name b)
   | .forRangeH v lo hi b => .forRangeH v lo hi (selfBody name b)

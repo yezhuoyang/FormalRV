@@ -104,6 +104,7 @@ inductive Admitted (report : Report) : Bool → QParamPPMAST → Type where
   | seq (left : Admitted report active a) (right : Admitted report active b) :
       Admitted report active (.app a b)
   | guard (inside : Admitted report active body) : Admitted report active (.cond site body)
+  | guardNot (inside : Admitted report active body) : Admitted report active (.condNot site body)
   | embed (inside : Admitted report active body) : Admitted report active (.embed offset body)
   | choice (left : Admitted report active a) (right : Admitted report active b) :
       Admitted report active (.ite pred a b)
@@ -130,6 +131,7 @@ def read (report : Report) (active : Bool) (program : QParamPPMAST) :
   | .nop => some .nop
   | .app a b => do return .seq (← read report active a) (← read report active b)
   | .cond _ body => do return .guard (← read report active body)
+  | .condNot _ body => do return .guardNot (← read report active body)
   | .embed _ body => do return .embed (← read report active body)
   | .ite pred a b =>
       match pred with
@@ -180,7 +182,7 @@ theorem body_ready (admitted : Admitted report active program) (calls : CallExpa
   | seq left right ihLeft ihRight =>
       simp only [expandBody, SourceFuel.ready, ihLeft ctx positive bounded,
         ihRight ctx positive bounded, Bool.and_self]
-  | guard inside ih => exact ih ctx positive bounded
+  | guard inside ih | guardNot inside ih => exact ih ctx positive bounded
   | embed inside ih => exact ih _ positive bounded
   | choice left right ihLeft ihRight =>
       simp only [expandBody]
