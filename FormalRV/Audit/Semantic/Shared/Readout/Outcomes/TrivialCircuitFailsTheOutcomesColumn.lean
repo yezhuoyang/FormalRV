@@ -471,7 +471,7 @@ theorem g25_ensures_wires_fit_the_register (F dim : Nat) (env : VarEnv)
   rw [show FormalRV.Audit.SemanticEnforcement.gTopPost
         = Writer.tensor
             (Writer.ketConst false (Band.strided Space.q
-              ((SExpr.var "dlogBase").add (SExpr.lit 1))
+              (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (SExpr.var "gradBits"))).add (SExpr.lit 1))
               (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (SExpr.var "D"))).add (SExpr.lit 1))
               (SExpr.lit 3)))
             (Writer.ketConst false (Band.strided Space.q

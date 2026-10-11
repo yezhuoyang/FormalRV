@@ -69,7 +69,8 @@ theorem setAt_false_fold : ∀ (ws : List Nat) (f : BasisFn), (∀ w, f w = fals
 /-- `gidney2025`'s `ensures` writer, as parsed. -/
 def gTopPost : Writer :=
   .tensor
-    (.ketConst false (.strided .q ((SExpr.var "dlogBase").add (.lit 1))
+    (.ketConst false (.strided .q
+      (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "gradBits"))).add (.lit 1))
       (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "D"))).add (.lit 1)) (.lit 3)))
     (.ketConst false (.strided .q ((SExpr.var "accBase").add (.lit 1))
       (((SExpr.var "accBase").add ((SExpr.lit 3).mul ((SExpr.var "f").add (.lit 1)))).add (.lit 1))
