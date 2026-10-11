@@ -17,4 +17,4 @@ case ge2021_readout_component
 case ge2021_masked_component
   of masked
   note the one-active-bit GE2021 masked preparation component; not the full algorithm
-  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=2382107 protocol_findings.record_overwrite.count=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 no-findings
