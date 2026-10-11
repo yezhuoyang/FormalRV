@@ -5278,8 +5278,14 @@ let interpret source =
           1,(if pre="" then operands else pre))
         else if opcode="parity" then (
           if not(starts "bits=" rest) then fail line "PARITY" "parity requires bits=N";
-          let after=sub rest 5 (String.length rest-5) in
+          (* N is the text after `bits=` up to the first space. (Until 2026-10-11 the last five
+             characters of the statement were dropped first: with a family after N that changes
+             nothing, and a bare `parity bits=N` was never read: N of up to four digits raised
+             Invalid_argument, five digits were refused EXPRESSION, six or more were read as their
+             leading digits.) A bare `parity bits=N` names no family and is refused. *)
+          let after=sub rest 5 (String.length rest) in
           let n_text=match String.index_opt after ' ' with Some i->sub after 0 i | None->after in
+          if n_text=after then fail line "PARITY" "parity requires its family after bits=N: \xe2\x8a\x95 v < n . (bands \xe2\x88\xa7 mask)";
           parity_bits:=natural line env bounds "parity bits" n_text;
           if !parity_bits=0 then fail line "PARITY" "parity must read at least one record bit";
           1,"")

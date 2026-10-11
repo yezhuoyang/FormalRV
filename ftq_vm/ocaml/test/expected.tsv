@@ -1,0 +1,4 @@
+listing	variant	options	expect
+rev_parity_bare.v.sysprog	plain	-	status=ERROR code=PARITY line=10
+rev_parity_bare.v.sysprog	plain	--classical-memory	status=ERROR code=PARITY line=10
+rev_parity_bare.c.sysprog	plain	-	status=RESOURCE_VALIDATED peak_qubits_upper_bound=2 runtime_upper_bound_ns=2350

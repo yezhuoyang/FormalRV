@@ -1,0 +1,9 @@
+(test
+ (name vm_verdicts)
+ (modules vm_verdicts)
+ (deps
+  ../resource_vm.exe
+  expected.tsv
+  (glob_files fixtures/*))
+ (action
+  (run %{test} %{exe:../resource_vm.exe} fixtures expected.tsv)))

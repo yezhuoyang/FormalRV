@@ -1269,11 +1269,11 @@
   },
   {
     "name": "OCaml symbolic resource VM (production)",
-    "paths": "ftq_vm/ocaml/{resource_vm.ml,symsum.ml,dune,dune-project}, ftq_vm/symbolic.py, ftq_vm/SYMBOLIC_OCAML.md",
+    "paths": "ftq_vm/ocaml/{resource_vm.ml,symsum.ml,dune,dune-project}, ftq_vm/ocaml/test/**, ftq_vm/symbolic.py, ftq_vm/SYMBOLIC_OCAML.md",
     "status": "core",
     "purpose": "The evaluator of record (owner decision 2026-10-10): paper verdicts and point folders take its output only. Standalone exact big-integer resource VM for .sysprog (loops and calls summarised symbolically). symbolic.py builds it with dune in its own project and runs it. Loads no Lean and no compiler library. symsum.ml is untracked. `decoder_latency_model` (2026-10-10): a decode lasts F(its input bits), a streamed decode F of its last decoder_window_rounds job with enough decoders to keep pace (test ftq_vm/test_ocaml_decoder_latency.py).",
-    "add_here": "",
-    "entry_points": "python -m ftq_vm run-symbolic PATH.sysprog --json; ftq_vm/ocaml/_build/default/resource_vm.exe; ftq_vm.symbolic (imported by 15 tests)",
+    "add_here": "A new VM test is OCaml, not Python (owner rule of 2026-10-11): a fixture listing in ftq_vm/ocaml/test/fixtures (no `#` line) and a row of ftq_vm/ocaml/test/expected.tsv.",
+    "entry_points": "python -m ftq_vm run-symbolic PATH.sysprog --json; ftq_vm/ocaml/_build/default/resource_vm.exe; ftq_vm.symbolic (imported by 15 tests); cd ftq_vm/ocaml && dune runtest",
     "level": "component",
     "inventory": "vm-scripts-ci"
   },
