@@ -6,6 +6,27 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ONE SYNTAX, ONE SEMANTICS, ONE HOARE LOGIC, ONE RESOURCE EVALUATOR, ONE SPEC LANGUAGE AND ONE
+  # LEMMA PER CONCEPT.  A duplicate compiles, so no Lean build can refuse it: these guards read the
+  # source text.  Each is a ratchet over a recorded baseline of the copies that exist: it fails on a
+  # NEW copy and on a baseline entry that no longer exists, so a baseline may only SHRINK.  The
+  # runner prints one line per category (syntaxes per layer, readers and printers, semantics per
+  # IR, consolidated concepts, Hoare triples, cost functions per IR, listing evaluators, spec
+  # languages, duplicate lemmas, modules outside every build target) and the output of any guard
+  # that fails.  Rule and lists: FormalRV/QParam/NORM.md, docs/codemap/areas.json ("Repository
+  # guards and layout checks").
+  #
+  # It is a job of its own because it needs Python and a checkout only: no Lean toolchain, no
+  # build, under a minute.  It replaces the two steps the `build` job had for two of these guards
+  # (check_semantics_rails.py, check_one_grammar.py); every other step of `build` is unchanged.
+  duplication-guards:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+      - name: Duplication guards (a new copy fails; a baseline only shrinks)
+        run: python3 scripts/check_duplication.py
+
   build:
     runs-on: ubuntu-latest
 
@@ -29,17 +50,6 @@ jobs:
       # engine disagrees with; this check stops the set growing unnoticed.
       - name: System ledger (audited closure vs superseded models)
         run: python3 scripts/checks/check_system_ledger.py
-      # ONE SEMANTICS FOR `Circ`. The language accumulated SIXTEEN interpretations, two of
-      # which are PROVED to disagree (dSem vs Circ.denote, TwoSemanticsBridge.lean), which
-      # is what made "the program is correct" unfalsifiable — there was always some rail on
-      # which it was. This step fails the build if a NEW `Circ -> <quantum>` function
-      # appears off the allowlist. It is a FAILURE and not a warning on purpose:
-      # `Circ.callsWellFormed` is advisory and was ignored for exactly that reason.
-      # Rule: FormalRV/QParam/NORM.md. Allowlist (may only SHRINK):
-      # FormalRV/QParam/SEMANTICS_ALLOWLIST.txt. Self-tests its detector first, so a pass
-      # means teeth, not silence.
-      - name: One-semantics guard (no new `Circ` -> quantum rail)
-        run: python3 scripts/checks/check_semantics_rails.py
       # THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.prog` FILES.
       # `FormalRV/QParamSpec/Programs.lean` declares each with `prog_def`; this refuses a hand-written Lean
       # term creeping back in. It cannot be a Lean theorem — "no Lean definition of `dj` exists" is
@@ -145,13 +155,9 @@ jobs:
       # still reaches it -- that import is for coverage, this step is for freshness.
       - name: gidney2025 `requires` holds at its witness (the PARSE, not a transcription)
         run: lake env lean FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible.lean
-      # ★★ ONE GRAMMAR.  `FormalRV/QParamSpec/Parser.lean` is the only concrete syntax for `Circ`, and the
-      # legacy dialect it replaced (`..<`, `at offset`, `forH`, `for k = n-1 down to 0`,
-      # `if c[q]:`, `measure(q) -> c[k]`, `prims`) has no production left. This step refuses a
-      # reintroduction through the TEXT, which no Lean theorem can see: a `.prog` file cannot
-      # state that some other file does not exist.
-      - name: one grammar (no legacy dialect in Exercise/programs)
-        run: python3 scripts/checks/check_one_grammar.py
+      # The steps "One-semantics guard" (check_semantics_rails.py, before the Lean build) and "one
+      # grammar" (check_one_grammar.py, here) moved to the job `duplication-guards` on 2026-10-10:
+      # scripts/check_duplication.py runs both with the other duplication guards.
       # Two `.sysprog` steps were removed here on 2026-10-03: they ran
       # FormalRV/QParamSys/ExampleCorpus.lean and FormalRV/QParamSpecSys/Pins.lean, which no longer
       # exist. The `.sysprog` corpus is re-checked by the steps below and by the VM checkers; a

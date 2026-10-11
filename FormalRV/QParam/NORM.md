@@ -91,7 +91,8 @@ python3 scripts/checks/check_semantics_rails.py          # exit 1 on any new rai
 python3 scripts/checks/check_semantics_rails.py --list   # every hit, allowlisted ones included
 ```
 
-Wired into `.github/workflows/lean_action_ci.yml` (runs on every push and PR, before the Lean
+Run with the other duplication guards by `scripts/check_duplication.py`, which is the job
+`duplication-guards` of `.github/workflows/lean_action_ci.yml` (every push and PR; it needs no Lean
 build). It **fails**, it does not warn: `Circ.callsWellFormed` is advisory and was ignored for
 exactly that reason. Three detection rules, each with an attributable negative control:
 
