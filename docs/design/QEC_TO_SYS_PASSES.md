@@ -453,6 +453,15 @@ they touch only the invented band and the outcome records. The cat size is cappe
   the loops around the call whose trips are proved below the bound, and tries again. Test:
   `compiler/test/family_extents.ml` (a two-family fixture, with two controls: a conjunct over one
   trip fewer, and one ending a wire later, prove nothing).
+- *The names L2b makes (2026-10-11).* To compare a call with another statement L2b renames the other
+  statement's loop binders apart and names the two trips of a loop both are in. These names are numbered
+  by the loop's node in its unit (`rv_l2br<node>_<binder>`, `rv_l2bw<node>`, `rv_l2bd<node>`; the bound
+  name of a sum over a loop's steps is `rv_l2bstep<node>`), not by a counter over the listing: the names
+  made in a unit do not depend on the units read before it, and two statements compared twice get the
+  same facts. A made name is tested new among the facts and scopes it joins (`Sysc_listing.made_name`:
+  another name is taken otherwise, and counted in the `SYSC_L2B_STATS` lines, where it reads 0 on every
+  reference); a unit in which the listing itself has a name of the form `rv_l2b...` proves nothing, as
+  before. Test: `compiler/test/pass_state.ml`.
 - *Rests elsewhere.* "Inside the register" for an aligned-only data call rests on the VM's register
   bound and on K6; the `patch` tag is trusted (K6 ties it to the compiler's block).
 - *Always on.* L1 checks that the program header prints the data width of the `.qec` layout, and

@@ -795,6 +795,19 @@ let uses_exemption ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) (g : S
    with Refusal _ -> used := true);
   !used
 
+(* A name L2b makes for a loop, new where it is put: [base], or the first of `base_2`, `base_3`,
+   ... that no expression of [among] mentions ([not_new] counts the times [base] was taken).  Two
+   trips of a loop, or two statements' copies of one loop, under one name would be one variable
+   to the prover, which would then prove them apart from nothing: the name is tested, not
+   assumed. *)
+let made_name (not_new : int ref) (base : string) (among : idx list) : string =
+  let mentioned n = List.exists (fun e -> List.mem n (Sysc_ir.expr_vars e)) among in
+  if not (mentioned base) then base else begin
+    incr not_new;
+    let rec next k = let n = Printf.sprintf "%s_%d" base k in if mentioned n then next (k + 1) else n in
+    next 2
+  end
+
 let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts =
   let data_extent = ref 0 and data_aligned = ref 0 and held = ref 0 and routed = ref 0 in
   let failed : (string * string) list ref = ref [] in
@@ -1098,7 +1111,26 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
   (* B3: the listing's program header prints the data width of the `.qec` layout *)
   let header_ok = lazy (header_data_width_is_layout q f) in
   let layout_total = lazy (data_layout_total q) in
-  let fresh = ref 0 in
+  (* The names L2b makes are numbered by the loop they stand for (its node in the unit, `F.Loop`):
+     another statement's binder renamed apart `rv_l2br<node>_<binder>`, a loop's two trips
+     `rv_l2bw<node>` and `rv_l2bd<node>`, the binder of the sum of a loop's steps
+     `rv_l2bstep<node>`.  A node is a unit's own count, so the names made in a unit do not depend
+     on the units read before it (they were numbered by a counter over the whole listing: an
+     atom's number, and with it its place in the prover's order of atoms, moved with the order of
+     reading), and the same two statements get the same facts every time they are compared.
+     In one attempt a loop is renamed at most once (the call's own copy keeps the listing's
+     binder) and has one pair of trips, and the listing has no name of these forms (B1), so the
+     names are new where they are put: `made_name` tests that against the facts and scopes they
+     join and takes another name if not ([not_new] counts it, printed with SYSC_L2B_STATS beside
+     the names made: 0 on every listing so far).  A count above 0 is not an error, the attempt
+     goes on under the other name; it is news, the first listing in which a loop is renamed
+     twice in one attempt, and worth a word to whoever keeps this check (docs/codemap).  No
+     table here or in the prover is keyed by a made name with a value its facts decide: `apart`,
+     `lates`, `prefix_ctxs` and `instance_memo` are keyed by nodes, a context's memo is its own,
+     and the prover's atom tables are functions of their keys. *)
+  let made_names = ref 0 and not_new = ref 0 in
+  let made base among = incr made_names; made_name not_new base among in
+  let fact_exprs (facts : (idx * idx) list) : idx list = List.concat_map (fun (a, b) -> [ a; b ]) facts in
   (* the windows proved apart from an operation in space, and the trips proved in sequence *)
   let apart : (string, bool) Hashtbl.t = Hashtbl.create 256 in
   let unit_ name (formals : string list) (data_frame : idx) (body : S.prog) =
@@ -1264,12 +1296,17 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
         | [] -> goal case
         | (a, b) :: rest -> go ((a, Add (b, Lit 1)) :: case) rest && go ((b, a) :: case) rest in
       go [] subs in
-    (* another statement's own scopes, with their binders renamed apart from the call's *)
-    let rename (frames : F.frame list) : (string * idx) list * F.frame list =
+    let frame_exprs (frames : F.frame list) : idx list = List.concat_map (function
+      | F.Loop (_, v, lo, hi, per) -> [ Var v; lo; hi; per ]
+      | F.Arm (_, sel, _) -> [ sel ]
+      | F.Guard _ -> []) frames in
+    (* another statement's own scopes, with their binders renamed apart from the call's; [among]:
+       the expressions the renamed scopes join *)
+    let rename ~(among : idx list) (frames : F.frame list) : (string * idx) list * F.frame list =
+      let among = among @ frame_exprs frames in
       List.fold_left (fun (env, acc) fr -> match fr with
         | F.Loop (i, v, lo, hi, per) ->
-            incr fresh;
-            let v' = Printf.sprintf "rv_l2br%d_%s" !fresh v in
+            let v' = made (Printf.sprintf "rv_l2br%d_%s" i v) (List.map snd env @ among) in
             let s e = subst_idx env e in
             ((v, Var v') :: env, acc @ [ F.Loop (i, v', s lo, s hi, subst_idx ((v, Var v') :: env) per) ])
         | F.Arm (i, sel, k) -> (env, acc @ [ F.Arm (i, subst_idx env sel, k) ])
@@ -1319,15 +1356,17 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
         | [] -> Some (fold finish)
         | F.Arm (_, sel, k) :: rest -> go (arm_facts sel k @ facts) rest
         | F.Guard _ :: rest -> go facts rest
-        | F.Loop (_, v, lo, hi, per) :: rest ->
+        | F.Loop (i, v, lo, hi, per) :: rest ->
             let facts' = loop_facts v lo hi @ facts in
             (match go facts' rest with
              | None -> None
              | Some e ->
                  if Sysc_ir.at_most_one lo hi then Some (fold (subst_idx [ (v, lo) ] e))
                  else if S.declared_step v per then begin
-                   incr fresh;
-                   let u = Printf.sprintf "rv_l2bstep%d" !fresh in
+                   (* the binder of a sum, bound there and nowhere free: the same loop summed twice
+                      is the same sum; a loop does not nest in itself, and its bounds and step are
+                      the listing's, which has no name of this form (B1) *)
+                   let u = Printf.sprintf "rv_l2bstep%d" i in
                    let total = Sum (u, Sub (hi, lo), subst_idx [ (v, Add (lo, Var u)) ] per) in
                    if geq (mk_ctx facts') per e then Some (fold total)
                    else Option.map (fun b -> fold (Add (b, total))) (over v lo hi e)
@@ -1532,7 +1571,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                              end) in
                   let same_trip () =
                     exclusive cown oown || Lazy.force nothing ||
-                    let env, oown' = rename oown in
+                    let env, oown' = rename ~among:(fact_exprs cfacts) oown in
                     let ctx = if oown' = [] then cctx else mk_ctx (cfacts @ facts_of oown') in
                     let s e = subst_idx env e in
                     let xat = s x.F.eat in
@@ -1587,8 +1626,11 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                                     | Some d -> within_trip (Printf.sprintf "e%d" x.F.eid) x.F.eframes lid (Add (x.F.eat, d)) (lower rq.F.qat)
                                     | None -> false)) in
                         let inner = List.tl (from lid shared) in
-                        incr fresh;
-                        let w = Printf.sprintf "rv_l2bw%d" !fresh and d = Printf.sprintf "rv_l2bd%d" !fresh in
+                        let outer = before lid shared in
+                        (* the loop's two trips, new among the scopes and facts they join *)
+                        let around = fact_exprs (facts_of outer @ requires) @ frame_exprs (l :: inner @ cown @ oown) in
+                        let w = made (Printf.sprintf "rv_l2bw%d" lid) around in
+                        let d = made (Printf.sprintf "rv_l2bd%d" lid) (Var w :: around) in
                         let later = Add (Var w, Var d) in
                         let vc, vr = match dir with `Later -> Var w, later | `Earlier -> later, Var w in
                         let on env = function
@@ -1599,10 +1641,10 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                         (* the call's scopes inside the loop, at its trip; the operation's, at
                            its trip, renamed apart *)
                         let cin = List.map (on ec) (inner @ cown) in
-                        let env1, renamed = rename (List.map (on er) (inner @ oown)) in
-                        let sr e = subst_idx env1 (subst_idx er e) and sc e = subst_idx ec e in
-                        let outer = before lid shared in
                         let dfacts = [ (Var d, Lit 1); (Var w, lo); (hi, Add (later, Lit 1)) ] in
+                        let env1, renamed = rename ~among:(fact_exprs (facts_of outer @ facts_of cin @ requires @ dfacts))
+                            (List.map (on er) (inner @ oown)) in
+                        let sr e = subst_idx env1 (subst_idx er e) and sc e = subst_idx ec e in
                         let ctx = mk_ctx (facts_of outer @ facts_of cin @ requires @ facts_of renamed @ dfacts) in
                         let lean = lazy (mk_ctx (facts_of (List.filter is_loop (outer @ cin @ renamed)) @ dfacts)) in
                         let trip x = if S.declared_step v per then None else Some (Mul (Sub (x, lo), per)) in
@@ -1657,7 +1699,8 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
     prof "L2b" g.S.gname (fun () -> unit_ g.S.gname g.S.gformals g.S.gtotals.S.t_data (body_of g))) f.S.gadgets;
   if wanted "program" then prof "L2b" "program" (fun () -> unit_ "program" [] f.S.ftotals.S.t_data f.S.body);
   if Sys.getenv_opt "SYSC_L2B_STATS" = Some "1" then
-    (Printf.eprintf "[l2b stats] contexts %d (%.1f s); tier 0: %d (%.1f s), tier 1: %d (%.1f s), tier 2: %d (%.1f s)\n%!"
+    (Printf.eprintf "[l2b stats] names made for loops %d, not new where put %d\n%!" !made_names !not_new;
+     Printf.eprintf "[l2b stats] contexts %d (%.1f s); tier 0: %d (%.1f s), tier 1: %d (%.1f s), tier 2: %d (%.1f s)\n%!"
       !st_n !st_ctx st_gn.(0) st_geq.(0) st_gn.(1) st_geq.(1) st_gn.(2) st_geq.(2);
      List.iter (fun (k, (n, s)) -> Printf.eprintf "[l2b stats]   %-28s %6d  %8.1f s\n%!" k n s)
        (List.sort compare (Hashtbl.fold (fun k v acc -> (k, v) :: acc) st_kind [])));

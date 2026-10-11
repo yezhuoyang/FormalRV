@@ -56,6 +56,16 @@ let () =
   let one, one_report = compile [ "local-rounds"; "keep-routes=surfaceRoundLogicalAncilla" ] in
   check "two passes give the listing of the one pass with `keep-routes`" (two = one);
   check "and its report, but for the routed helper's reason" (but_reason two_report = but_reason one_report);
+  (* a name the round-block check makes for a loop is new where it is put *)
+  let taken = ref 0 in
+  let v x = Gexpr.Var x in
+  check "a name nobody mentions is taken as it is"
+    (Sysc_listing.made_name taken "rv_l2bw7" [ v "n"; Gexpr.Add (v "rv_l2bw70", Gexpr.Lit 1) ] = "rv_l2bw7" && !taken = 0);
+  check "a name already mentioned gives way to the next one that is new, and is counted"
+    (Sysc_listing.made_name taken "rv_l2bw7" [ Gexpr.Mul (v "rv_l2bw7", v "n") ] = "rv_l2bw7_2" && !taken = 1
+     && Sysc_listing.made_name taken "rv_l2bw7" [ v "rv_l2bw7"; v "rv_l2bw7_2" ] = "rv_l2bw7_3" && !taken = 2);
+  check "a sum's own binder is not a mention"
+    (Sysc_listing.made_name taken "rv_l2bstep3" [ Gexpr.Sum ("rv_l2bstep3", v "n", v "rv_l2bstep3") ] = "rv_l2bstep3" && !taken = 2);
   (* whatever was compiled before *)
   let again, again_report = compile [ "local-rounds" ] in
   check "a second compile in the process gives the same listing" (again = two);
