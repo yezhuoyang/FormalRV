@@ -635,3 +635,21 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Still routed (A).** The logical-ancilla round helper: 46 calls not proved (28 in `gidneyCompare` whose
   block is requested without the `patch` tag; 18 in `powerProductRelease` and `tailAfterPrimes` where two
   calls are not proved apart).
+
+### Findings added 2026-10-11 (inside one AND; formalrv-47)
+
+Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
+[`GAP_ATTRIBUTION.md` section 2.11](GAP_ATTRIBUTION.md#211-inside-one-and-at-the-current-point-measured-2026-10-11).
+
+- **A: every magic state is waited for inside the gate that consumes it.** 809,092,407 requests per shot, each
+  issued at its gadget's start and worth 150 µs of nothing else: **1.40 d of the 15.39 d (9.1%)**. The machine
+  has six factories; the verdict never has two producing at once. The paper's 25 µs per `|CCZ>` is the six
+  running in turn (l.1192). Removing the wait needs a call that may overlap its predecessor while it touches
+  only its own ancillas. Not built.
+- **A: the adder's carry cell is 504.6 µs against the paper's 25 µs.** 150.0 µs wait for the state, 58.3 µs
+  teleportation, 276.3 µs for its three CNOTs (two lattice-surgery gadgets of three steps each), 20.0 µs tail.
+  A merge is 25 cat rounds and then 25 rounds; each gadget reads its own ancilla block out by a cat
+  measurement. Not sized over the whole program.
+- **Sized, not validated: the logical-ancilla round helper without routes is worth about 0.70 d.** A trial
+  listing with both surface round helpers unrouted has a prime of 58.50 s against 61.29 s. The VM has not run
+  on it.

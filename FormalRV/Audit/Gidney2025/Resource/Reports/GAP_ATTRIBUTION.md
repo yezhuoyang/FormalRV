@@ -298,6 +298,62 @@ A compile without `keep-routes` names the two calls it does not prove:
 
 **A**: a gap in our prover, not in the machine.
 
+### 2.11 Inside one AND at the current point (measured 2026-10-11)
+
+Read from the current point's listing (`e6f8a2ca`) and its VM verdict; nothing here is a new compile
+except the trial listing of the last paragraph.
+
+**The paper's AND is one period of 25 µs.** With six factories at 150 rounds per state, a `|CCZ>` arrives
+every 150/6 = 25 µs, and one lattice-surgery step at d = 25 is also 25 µs (l.1192): a 33-bit addition is
+32 states at 25 µs each (l.1195–1201).
+
+**Ours: the adder's carry cell (`gidneyInterior`: one AND and three CNOTs) spans 504.6 µs.** Its timeline,
+from the start times of its statements:
+
+| Phase | From, to (µs) | Time (µs) | What runs |
+|---|---|---:|---|
+| wait for the `|AutoCCZ>` state | 0 to 150.0 | 150.0 | the state is requested at 250 ns, by the cell itself; the factory's latency is 150 µs; nothing else of the cell runs |
+| teleportation | 150.0 to 208.3 | 58.3 | three two-body measurements side by side (25 cat rounds at 700 ns, then 25 rounds at 1,175 ns), their decodes, the transversal X readouts of the three `|CCZ>` blocks and of the six routing blocks under their guards, the frame updates |
+| three CNOTs | 208.3 to 484.6 | 276.3 | two lattice-surgery CNOT gadgets one after the other (the second has two targets), three steps each: two merges of 47.7 µs (25 cat rounds, then 25 rounds at 1,175 ns) and the read-out of the gadget's own ancilla block by a third cat measurement and two decodes (37.5 µs and 46.7 µs) |
+| tail | 484.6 to 504.6 | 20.0 | the last decodes, nine Z readouts, frame updates, releases |
+
+So the cell is 20 of the paper's periods: 6 are the wait for a state and 14 are lattice surgery.
+
+**The wait for magic states is 1.40 d of the 15.39 d (9.1%). A: our schedule.**
+- The VM counts 809,092,407 magic requests per shot (797,082,926 `|AutoCCZ>`, 11,999,380 `|CCZ>`, 10,101
+  `|T>`). Each is issued by the gadget that consumes it, at that gadget's start, and waited for inside it:
+  809,092,407 × 150 µs = 1.405 d. In the carry cell and in the power product's AND (328.9 µs each) nothing
+  else runs during the wait, so it is on the path.
+- The machine declares six factories and the verdict reserves one (`service_reservations.factories: 1`): no
+  two states are ever in production at once. The paper's 25 µs supply period is the six running in turn,
+  each state produced while earlier gates run.
+- Removing it needs a state requested one gate ahead: a call that may overlap its predecessor for as long
+  as it touches only its own ancillas. The scheduler places a call after everything its footprint shares
+  with the statement before it, whole span against whole span, so it cannot do this today. Not built. The
+  next state's nine blocks would be held while the current gate runs: about 5,625 more qubits at the peak
+  (an estimate, not measured).
+
+**The CNOTs are 55% of the carry cell. A: our lowering and surgery model.** The paper's adder time counts
+only the states (l.1195–1201); its mock-up fits a cell in one period. Ours lowers the cell's three CNOTs to
+two CNOT gadgets of three surgery steps each. Three things make them long, none of them built or sized over
+the whole program:
+- a merge is 25 cat rounds (17.5 µs) and then 25 rounds (29.4 µs), where the paper's surgery step is the 25
+  rounds alone;
+- each gadget reads its own ancilla block out by a cat measurement (16.3 µs and two decodes), although the
+  block is released afterwards and a transversal readout would do, as the template's ports already get;
+- the gadgets exist at all: folding the CNOTs into the Pauli products of the AND's measurements, as the
+  paper does for its Clifford gates (l.1500), would remove them. That is a change of the program or of its
+  lowering, with its proofs.
+
+**The logical-ancilla round helper without routes: 58.50 s per prime instead of 61.29 s (−4.6%, about
+−0.70 d).** A trial listing (`115ebbdd`, compiled 2026-10-10 on the program before the repair) drops the
+routes of both surface round helpers, trusting the 46 calls of `surfaceRoundLogicalAncilla__Surface` that
+the round-block check does not prove (section 2.10). `Tools/GapStudy/gap_tables.py` reads its prime at
+58,500,503,600 ns against 61,291,802,211 ns for the adopted listing: a 6-bit lookup goes from 87.5 ms to
+84.8 ms and an adder cell's rounds are unchanged. These are the listing's own declared times; the VM has
+not validated that listing (its run needs more memory than the shared machine had free). So proving those
+46 calls is worth about half of what the magic-state wait costs.
+
 ## 3. Physical qubits
 
 ### 3.1 The paper's board and ours
