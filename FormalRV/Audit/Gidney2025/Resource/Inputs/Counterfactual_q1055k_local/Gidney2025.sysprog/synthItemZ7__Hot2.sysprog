@@ -94,12 +94,12 @@ gadget synthItemZ7__Hot2[data: 504158, ancilla: rv_anc + 129155, c: rv_ic + rv_q
   for 0 <= rv_r14 < 25 every 1175 ns:
     @168575 ns  call surfaceRound__Surface(625*w0 + 244783, rv_anc + 1248*rv_r14 + 2353, rv_qsyn + 624*rv_r14)
     @168575 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc, rv_anc + 1248*rv_r14 + 2977, rv_qsyn + 624*rv_r14 + 15600)
-  @187916 ns  c[rv_ic:rv_ic + 324] -> decode_syndrome  rounds=25
+  @187876 ns  c[rv_ic:rv_ic + 324] -> decode_syndrome  rounds=25
   for 0 <= rv_s6 < 25 every 1 ns:
-    @198436 ns  c[rv_ic + 13*rv_s6:rv_ic + 13*rv_s6 + 12] -> parity  bits=13  ⊕ rv_catp8 < 13 . (c[rv_catp8 + rv_ic + 13*rv_s6] ∧ 1)  -> c[rv_qrec + 2*rv_s6]
+    @198396 ns  c[rv_ic + 13*rv_s6:rv_ic + 13*rv_s6 + 12] -> parity  bits=13  ⊕ rv_catp8 < 13 . (c[rv_catp8 + rv_ic + 13*rv_s6] ∧ 1)  -> c[rv_qrec + 2*rv_s6]
   @358555 ns  syndrome[rv_qsyn:rv_qsyn + 15599] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
   @358555 ns  syndrome[rv_qsyn + 15600:rv_qsyn + 31199] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-  @198500 ns  c[rv_qrec:rv_qrec + 49] -> decode_syndrome  rounds=25
+  @198460 ns  c[rv_qrec:rv_qrec + 49] -> decode_syndrome  rounds=25
   @378005 ns  measure  basis=Z  ancilla[rv_anc + 1977]  -> c[rv_ic + 325]
   @378555 ns  release_ancilla  count=1  ancilla[rv_anc + 1977]
   @197950 ns  measure  basis=X  ancilla[rv_anc]  -> c[rv_qrec + 50]
@@ -130,7 +130,7 @@ gadget synthItemZ7__Hot2[data: 504158, ancilla: rv_anc + 129155, c: rv_ic + rv_q
   @378555 ns  release_ancilla  count=625  patch  ancilla[rv_anc:rv_anc + 624]
   @198500 ns  c[rv_qrec + 50:rv_qrec + 74] -> decode_syndrome  rounds=1
   @208540 ns  c[rv_qrec + 50:rv_qrec + 74] -> pauli_frame_update  Z data[625*w0 + 244783:625*w0 + 244807]
-  @378515 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208540 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208580 ns  request_ancilla  count=625  patch  ancilla[rv_anc + 33553:rv_anc + 34177]
     @208830 ns  call encodeYPlus(rv_anc + 33553)

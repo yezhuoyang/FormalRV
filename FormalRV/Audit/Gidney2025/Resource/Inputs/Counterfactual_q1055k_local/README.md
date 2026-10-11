@@ -17,7 +17,7 @@ blocks' extraction rounds taken as local to their block, so their gates request 
   stream point's.
 
 **Result (VM at `33982b32`, re-recorded 2026-10-11 on the repaired program).** On 1,055,000 qubits
-(`local_q1055k.machine`) the listing as compiled is **validated: 1,329,916,489,866,629 ns = 15.39 d,
+(`local_q1055k.machine`) the listing as compiled is **validated: 1,329,924,602,133,029 ns = 15.39 d,
 1,054,214 peak qubits**, one factory at a time, 1,124 decoders at the peak. That is 5.4% over the paper's
 one million qubits (the stream point: 5.0%).
 
@@ -58,11 +58,11 @@ every route when one of its calls is not proved. (Before the compiler fix `e794b
 
 - **Cold `.qec`.** `prepare_qec` at `464181a4` on the committed `.qppm` of the repaired program (joined LF md5 `a099114f`),
   with the stream point's recipe, `--opt family-extents` and this folder's `spec.args` (`maskBits=28`).
-- **Compile.** The staged compiler at `e794b997` (first recorded at `464181a4`; see the re-recording below),
+- **Compile.** The staged compiler at `7a7f335c` (first recorded at `464181a4`; see the re-recordings below),
   at the instance `../Instance/rsa2048.inputs`, with
   `peel-first`, `program-room`, `stream-decodes` and `keep-routes=surfaceRoundLogicalAncilla__Surface`, in
   one pass. Every staged checker passed: C2 0 unverified
-  (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,203,090 trip pairs proved in
+  (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,203,085 trip pairs proved in
   order, 29 loops not compared, 92 left to the VM, 0 not proved; the round-block check: 183 data calls inside
   the hot family's extent, 0 not proved.
 - **VM.** The resource VM at `33982b32`, at the same instance file, in measured-services mode, table
@@ -75,6 +75,18 @@ every route when one of its calls is not proved. (Before the compiler fix `e794b
   and the compile report are the same. The verdict is `RESOURCE_VALIDATED` with the same runtime, peak qubits
   and service reservations; of its other fields only the block-time totals moved (`block_ns` and
   `block_rounds`, overall and for the surface code: +0.0012%).
+- **Re-recorded 2026-10-11 for soundness finding S15 (compiler fix `7a7f335c`).** A guarded block is decided by
+  the classical read of its selector, printed just before it (`SEL -> pauli_frame_update`, 40 ns on this
+  machine). The scheduler did not make a guard wait for that read: in the listing recorded before
+  (`38bf0667`) the body of 101 of the 106 guards started before the read ended, by up to 664,088 ns. With
+  the fix every guard starts at or after its read's end (`4d780dc3`).
+  - The listing differs in 2,504 of its 361,770 lines: 2,478 start times, 14 loop periods and 12 spans,
+    and nothing else. The compile report differs in the count of trip pairs (1,203,090 to 1,203,085).
+  - The verdict is `RESOURCE_VALIDATED` at 1,329,924,602,133,029 ns: 8.11 s more per shot (+0.00061%; it
+    was 1,329,916,489,866,629 ns), still 15.39 d. The peak of 1,054,214 qubits and the six service
+    reservations are the same. Of its other fields the block-time and qubit-time totals rise by 0.0006%
+    and the record count of the classical-memory breakdown falls by 1.
+  - One prime is 61,292,175,971 ns (61,291,802,211 ns before).
 - **What the carried conjuncts rest on.** The layout pass's proof, made when it places a gadget in a family,
   that each call site's footprint lies inside the family; the lower end was already carried on the same
   ground. An independent evaluation at the instance (`check_qec_requires`, default limit) finds no
@@ -94,7 +106,7 @@ every route when one of its calls is not proved. (Before the compiler fix `e794b
 | `local_q1055k.machine` | `../Counterfactual_q1051k_stream/stream_q1051k.machine` with `qubits` 1,055,000 | `79d159d9675e0c1917baad403838afea` |
 | `spec.args` | `../PaperMachine_q1M/spec.args` with `maskBits=28` | |
 | `Gidney2025.qec/` | the cold `.qec` with the placed gadgets' upper ends (`family-extents`) | `d425578f2e72c5e219ae3a0fddfc8349` |
-| `Gidney2025.sysprog/` | the listing as compiled | `38bf066742600bc1c3679ca4eaefc580` |
+| `Gidney2025.sysprog/` | the listing as compiled | `4d780dc3104f7054ef93cbfaeaecc332` |
 | `vm_local_q1055k_33982b32.json` | the VM's verdict: `RESOURCE_VALIDATED` | |
 
 `yoked_ws.qec/`, `gidney2025.layout` and `gadgets.sysspec` are `../Counterfactual_q1051k_ws/`'s; the instance

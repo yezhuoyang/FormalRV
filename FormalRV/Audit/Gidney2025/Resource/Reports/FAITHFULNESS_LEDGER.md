@@ -666,3 +666,14 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - The round-block check then lists 18 unproved calls of the logical-ancilla round helper instead of 46.
   - The other point folders were recorded before the fix and carry the same ten requests; they are not
     compiled or validated again.
+- **Compiler defect (soundness finding S15; fixed in `7a7f335c`): a guarded block started before the read of its
+  selector had ended.** The listing prints the read (`SEL -> pauli_frame_update`, 40 ns) just before the guard;
+  the scheduler placed a packed guard by its body's footprint and nothing made it wait for the read. In the
+  current listing 101 of the 106 guards started early, by up to 664,088 ns. The VM enters the selector's
+  records as reads at the body's start and does not look at the printed read, so it did not see this.
+  - With the fix every guard starts at or after its read's end. The listing changes in start times, loop
+    periods and spans only (`38bf0667` to `4d780dc3`, 2,504 of 361,770 lines). The point is re-recorded on it.
+  - The VM's verdict: `RESOURCE_VALIDATED` at 1,329,924,602,133,029 ns, 8.11 s more per shot (+0.00061%), still
+    15.39 d; the same peak (1,054,214 qubits) and service reservations.
+  - The other point folders were recorded before the fix and have the same early guards; they are not
+    compiled or validated again. GidneyEkera2021's listing has them too (139 of its 140 guards).

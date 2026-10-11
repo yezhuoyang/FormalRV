@@ -302,6 +302,9 @@ A compile without `keep-routes` names the two calls it does not prove:
 
 Read from the current point's listing (`e6f8a2ca`; `38bf0667` since the fix of soundness finding S11, with
 the same times) and its VM verdict; nothing here is a new compile except the trial listings named below.
+The point has since been re-recorded for soundness finding S15 (`4d780dc3`: every guard after its selector's
+read). That moves a prime from 61,291,802,211 to 61,292,175,971 ns (+0.0006%) and no figure of this section
+at the precision given.
 
 **The paper's AND is one period of 25 µs.** With six factories at 150 rounds per state, a `|CCZ>` arrives
 every 150/6 = 25 µs, and one lattice-surgery step at d = 25 is also 25 µs (l.1192): a 33-bit addition is

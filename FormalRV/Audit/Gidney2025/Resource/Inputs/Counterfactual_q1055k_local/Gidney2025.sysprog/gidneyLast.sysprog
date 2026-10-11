@@ -94,12 +94,12 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   for 0 <= rv_r14 < 25 every 1175 ns:
     @168575 ns  call surfaceRound__Surface(625*(3*i + rv_database - 1280) + 244783, rv_anc + 1248*rv_r14 + 30337, rv_qsyn + 624*rv_r14)
     @168575 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc, rv_anc + 1248*rv_r14 + 30961, rv_qsyn + 624*rv_r14 + 15600)
-  @176431 ns  c[rv_ic:rv_ic + 324] -> decode_syndrome  rounds=25
+  @176391 ns  c[rv_ic:rv_ic + 324] -> decode_syndrome  rounds=25
   for 0 <= rv_s6 < 25 every 1 ns:
-    @186951 ns  c[rv_ic + 13*rv_s6:rv_ic + 13*rv_s6 + 12] -> parity  bits=13  ⊕ rv_catp8 < 13 . (c[rv_catp8 + rv_ic + 13*rv_s6] ∧ 1)  -> c[rv_qrec + 2*rv_s6]
+    @186911 ns  c[rv_ic + 13*rv_s6:rv_ic + 13*rv_s6 + 12] -> parity  bits=13  ⊕ rv_catp8 < 13 . (c[rv_catp8 + rv_ic + 13*rv_s6] ∧ 1)  -> c[rv_qrec + 2*rv_s6]
   @350430 ns  syndrome[rv_qsyn:rv_qsyn + 15599] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
   @350430 ns  syndrome[rv_qsyn + 15600:rv_qsyn + 31199] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-  @187015 ns  c[rv_qrec:rv_qrec + 49] -> decode_syndrome  rounds=25
+  @186975 ns  c[rv_qrec:rv_qrec + 49] -> decode_syndrome  rounds=25
   @369880 ns  measure  basis=Z  ancilla[rv_anc + 29961]  -> c[rv_ic + 325]
   @370430 ns  release_ancilla  count=1  ancilla[rv_anc + 29961]
   @149975 ns  request_ancilla  count=1  ancilla[rv_anc + 61537]
@@ -194,12 +194,12 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   for 0 <= rv_r28 < 25 every 1175 ns:
     @168575 ns  call surfaceRound__Surface(625*(3*i + rv_database - 1279) + 244783, rv_anc + 1248*rv_r28 + 61913, rv_qsyn + 624*rv_r28 + 31200)
     @168575 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 625, rv_anc + 1248*rv_r28 + 62537, rv_qsyn + 624*rv_r28 + 46800)
-  @176431 ns  c[rv_ic + 326:rv_ic + 650] -> decode_syndrome  rounds=25
+  @176391 ns  c[rv_ic + 326:rv_ic + 650] -> decode_syndrome  rounds=25
   for 0 <= rv_s20 < 25 every 1 ns:
-    @186951 ns  c[rv_ic + 13*rv_s20 + 326:rv_ic + 13*rv_s20 + 338] -> parity  bits=13  ⊕ rv_catp22 < 13 . (c[rv_catp22 + rv_ic + 13*rv_s20 + 326] ∧ 1)  -> c[rv_qrec + 2*rv_s20 + 50]
+    @186911 ns  c[rv_ic + 13*rv_s20 + 326:rv_ic + 13*rv_s20 + 338] -> parity  bits=13  ⊕ rv_catp22 < 13 . (c[rv_catp22 + rv_ic + 13*rv_s20 + 326] ∧ 1)  -> c[rv_qrec + 2*rv_s20 + 50]
   @350430 ns  syndrome[rv_qsyn + 31200:rv_qsyn + 46799] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
   @350430 ns  syndrome[rv_qsyn + 46800:rv_qsyn + 62399] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-  @187015 ns  c[rv_qrec + 50:rv_qrec + 99] -> decode_syndrome  rounds=25
+  @186975 ns  c[rv_qrec + 50:rv_qrec + 99] -> decode_syndrome  rounds=25
   @369880 ns  measure  basis=Z  ancilla[rv_anc + 61537]  -> c[rv_ic + 651]
   @370430 ns  release_ancilla  count=1  ancilla[rv_anc + 61537]
   @149975 ns  request_ancilla  count=1  ancilla[rv_anc + 93113]
@@ -294,12 +294,12 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   for 0 <= rv_r42 < 25 every 1175 ns:
     @168575 ns  call surfaceRound__Surface(625*(3*i + rv_database - 1278) + 244783, rv_anc + 1248*rv_r42 + 93489, rv_qsyn + 624*rv_r42 + 62400)
     @168575 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 1250, rv_anc + 1248*rv_r42 + 94113, rv_qsyn + 624*rv_r42 + 78000)
-  @176591 ns  c[rv_ic + 652:rv_ic + 976] -> decode_syndrome  rounds=25
+  @176551 ns  c[rv_ic + 652:rv_ic + 976] -> decode_syndrome  rounds=25
   for 0 <= rv_s34 < 25 every 1 ns:
-    @187111 ns  c[rv_ic + 13*rv_s34 + 652:rv_ic + 13*rv_s34 + 664] -> parity  bits=13  ⊕ rv_catp36 < 13 . (c[rv_catp36 + rv_ic + 13*rv_s34 + 652] ∧ 1)  -> c[rv_qrec + 2*rv_s34 + 100]
+    @187071 ns  c[rv_ic + 13*rv_s34 + 652:rv_ic + 13*rv_s34 + 664] -> parity  bits=13  ⊕ rv_catp36 < 13 . (c[rv_catp36 + rv_ic + 13*rv_s34 + 652] ∧ 1)  -> c[rv_qrec + 2*rv_s34 + 100]
   @350430 ns  syndrome[rv_qsyn + 62400:rv_qsyn + 77999] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
   @350430 ns  syndrome[rv_qsyn + 78000:rv_qsyn + 93599] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-  @187175 ns  c[rv_qrec + 100:rv_qrec + 149] -> decode_syndrome  rounds=25
+  @187135 ns  c[rv_qrec + 100:rv_qrec + 149] -> decode_syndrome  rounds=25
   @369880 ns  measure  basis=Z  ancilla[rv_anc + 93113]  -> c[rv_ic + 977]
   @370430 ns  release_ancilla  count=1  ancilla[rv_anc + 93113]
   @197950 ns  measure  basis=X  ancilla[rv_anc]  -> c[rv_qrec + 150]
@@ -380,7 +380,7 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   @197950 ns  measure  basis=X  ancilla[rv_anc + 1825]  -> c[rv_qrec + 223]
   @197950 ns  measure  basis=X  ancilla[rv_anc + 1850]  -> c[rv_qrec + 224]
   @198500 ns  c[rv_qrec + 200:rv_qrec + 224] -> decode_syndrome  rounds=1
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @197055 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @197095 ns  H  ancilla[rv_anc + 1875]
     @197095 ns  H  ancilla[rv_anc + 1876]
@@ -483,7 +483,7 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   @197670 ns  measure  basis=X  ancilla[rv_anc + 2475]  -> c[rv_qrec + 299]
   @198140 ns  c[rv_qrec + 225:rv_qrec + 249] -> decode_syndrome  rounds=1
   @198220 ns  c[rv_qrec + 275:rv_qrec + 299] -> decode_syndrome  rounds=1
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @197055 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @197095 ns  H  ancilla[rv_anc + 2500]
     @197095 ns  H  ancilla[rv_anc + 2501]
@@ -586,27 +586,27 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   @197670 ns  measure  basis=X  ancilla[rv_anc + 3100]  -> c[rv_qrec + 324]
   @198140 ns  c[rv_qrec + 250:rv_qrec + 274] -> decode_syndrome  rounds=1
   @198220 ns  c[rv_qrec + 300:rv_qrec + 324] -> decode_syndrome  rounds=1
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208140 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208180 ns  c[rv_qrec + 250:rv_qrec + 274] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208180 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208220 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208140 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208180 ns  c[rv_qrec + 225:rv_qrec + 249] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208180 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208220 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
   @208260 ns  c[rv_qrec + 275:rv_qrec + 299] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208260 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208300 ns  c[rv_qrec + 275:rv_qrec + 299] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
   @208260 ns  c[rv_qrec + 300:rv_qrec + 324] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208260 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208300 ns  c[rv_qrec + 300:rv_qrec + 324] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @197055 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @197095 ns  H  ancilla[rv_anc + 3125]
     @197095 ns  H  ancilla[rv_anc + 3126]
@@ -709,7 +709,7 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   @197670 ns  measure  basis=X  ancilla[rv_anc + 3725]  -> c[rv_qrec + 399]
   @198300 ns  c[rv_qrec + 325:rv_qrec + 349] -> decode_syndrome  rounds=1
   @198220 ns  c[rv_qrec + 375:rv_qrec + 399] -> decode_syndrome  rounds=1
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @197215 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @197255 ns  H  ancilla[rv_anc + 3750]
     @197255 ns  H  ancilla[rv_anc + 3751]
@@ -812,27 +812,27 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   @197830 ns  measure  basis=X  ancilla[rv_anc + 4350]  -> c[rv_qrec + 424]
   @198140 ns  c[rv_qrec + 350:rv_qrec + 374] -> decode_syndrome  rounds=1
   @198380 ns  c[rv_qrec + 400:rv_qrec + 424] -> decode_syndrome  rounds=1
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @208140 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @208180 ns  c[rv_qrec + 350:rv_qrec + 374] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @208180 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @208220 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @208300 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @208340 ns  c[rv_qrec + 325:rv_qrec + 349] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @208340 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @208380 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
   @208260 ns  c[rv_qrec + 375:rv_qrec + 399] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @208260 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @208300 ns  c[rv_qrec + 375:rv_qrec + 399] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
   @208420 ns  c[rv_qrec + 400:rv_qrec + 424] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @208420 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @208460 ns  c[rv_qrec + 400:rv_qrec + 424] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @197215 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @197255 ns  H  ancilla[rv_anc + 4375]
     @197255 ns  H  ancilla[rv_anc + 4376]
@@ -935,7 +935,7 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   @197830 ns  measure  basis=X  ancilla[rv_anc + 4975]  -> c[rv_qrec + 499]
   @198300 ns  c[rv_qrec + 425:rv_qrec + 449] -> decode_syndrome  rounds=1
   @198380 ns  c[rv_qrec + 475:rv_qrec + 499] -> decode_syndrome  rounds=1
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @197215 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @197255 ns  H  ancilla[rv_anc + 5000]
     @197255 ns  H  ancilla[rv_anc + 5001]
@@ -1039,33 +1039,33 @@ gadget gidneyLast[data: 504158, ancilla: rv_anc + 219892, c: rv_ic + rv_qrec + 2
   @370430 ns  release_ancilla  count=5625  patch  ancilla[rv_anc:rv_anc + 5624]
   @198300 ns  c[rv_qrec + 450:rv_qrec + 474] -> decode_syndrome  rounds=1
   @198380 ns  c[rv_qrec + 500:rv_qrec + 524] -> decode_syndrome  rounds=1
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @208300 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @208340 ns  c[rv_qrec + 450:rv_qrec + 474] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @208340 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @208380 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @208300 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @208340 ns  c[rv_qrec + 425:rv_qrec + 449] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @208340 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @208380 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
   @208420 ns  c[rv_qrec + 475:rv_qrec + 499] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @208420 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @208460 ns  c[rv_qrec + 475:rv_qrec + 499] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
   @208420 ns  c[rv_qrec + 500:rv_qrec + 524] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
-  @370390 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
+  @208420 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update
   when c[rv_qrec + 148:rv_qrec + 149]:
     @208460 ns  c[rv_qrec + 500:rv_qrec + 524] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208460 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208500 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update  X data[625*(3*i + rv_database - 1278) + 244783], X data[625*(3*i + rv_database - 1278) + 244808], X data[625*(3*i + rv_database - 1278) + 244833], X data[625*(3*i + rv_database - 1278) + 244858], X data[625*(3*i + rv_database - 1278) + 244883], X data[625*(3*i + rv_database - 1278) + 244908], X data[625*(3*i + rv_database - 1278) + 244933], X data[625*(3*i + rv_database - 1278) + 244958], X data[625*(3*i + rv_database - 1278) + 244983], X data[625*(3*i + rv_database - 1278) + 245008], X data[625*(3*i + rv_database - 1278) + 245033], X data[625*(3*i + rv_database - 1278) + 245058], X data[625*(3*i + rv_database - 1278) + 245083], X data[625*(3*i + rv_database - 1278) + 245108], X data[625*(3*i + rv_database - 1278) + 245133], X data[625*(3*i + rv_database - 1278) + 245158], X data[625*(3*i + rv_database - 1278) + 245183], X data[625*(3*i + rv_database - 1278) + 245208], X data[625*(3*i + rv_database - 1278) + 245233], X data[625*(3*i + rv_database - 1278) + 245258], X data[625*(3*i + rv_database - 1278) + 245283], X data[625*(3*i + rv_database - 1278) + 245308], X data[625*(3*i + rv_database - 1278) + 245333], X data[625*(3*i + rv_database - 1278) + 245358], X data[625*(3*i + rv_database - 1278) + 245383]
-  @370390 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
+  @208460 ns  c[rv_qrec + 48:rv_qrec + 49] -> pauli_frame_update
   when c[rv_qrec + 48:rv_qrec + 49]:
     @208500 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1279) + 244783:625*(3*i + rv_database - 1279) + 244807]
-  @370390 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
+  @208460 ns  c[rv_qrec + 98:rv_qrec + 99] -> pauli_frame_update
   when c[rv_qrec + 98:rv_qrec + 99]:
     @208500 ns  c[rv_qrec + 148:rv_qrec + 149] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]
   @208540 ns  c[rv_qrec + 150:rv_qrec + 174] -> pauli_frame_update  Z data[625*(3*i + rv_database - 1280) + 244783:625*(3*i + rv_database - 1280) + 244807]

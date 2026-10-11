@@ -1036,15 +1036,15 @@ gadget gidneyMeasInteriorRev[data: 504158, ancilla: rv_anc + 460588, c: rv_ic + 
   @708466 ns  release_ancilla  count=50  ancilla[rv_anc + 349560:rv_anc + 349609]
   for 0 <= rv_r158 < 25 every 1075 ns:
     @489467 ns  call surfaceRound__Surface(625*(3*i + rv_database - 1278) + 244783, rv_anc + 624*rv_r158 + 349785, rv_qsyn + 624*rv_r158 + 265200)
-  @495878 ns  c[rv_ic + 2784:rv_ic + 2958] -> decode_syndrome  rounds=25
+  @495838 ns  c[rv_ic + 2784:rv_ic + 2958] -> decode_syndrome  rounds=25
   for 0 <= rv_s150 < 25 every 1 ns:
-    @506158 ns  c[rv_ic + 7*rv_s150 + 2784:rv_ic + 7*rv_s150 + 2790] -> parity  bits=7  ⊕ rv_catp152 < 7 . (c[rv_catp152 + rv_ic + 7*rv_s150 + 2784] ∧ 1)  -> c[rv_qrec + 2*rv_s150 + 525]
+    @506118 ns  c[rv_ic + 7*rv_s150 + 2784:rv_ic + 7*rv_s150 + 2790] -> parity  bits=7  ⊕ rv_catp152 < 7 . (c[rv_catp152 + rv_ic + 7*rv_s150 + 2784] ∧ 1)  -> c[rv_qrec + 2*rv_s150 + 525]
   @688466 ns  syndrome[rv_qsyn + 265200:rv_qsyn + 280799] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-  @506222 ns  c[rv_qrec + 525:rv_qrec + 574] -> decode_syndrome  rounds=25
+  @506182 ns  c[rv_qrec + 525:rv_qrec + 574] -> decode_syndrome  rounds=25
   @707916 ns  measure  basis=Z  ancilla[rv_anc + 349559]  -> c[rv_ic + 2959]
   @708466 ns  release_ancilla  count=1  ancilla[rv_anc + 349559]
-  @516302 ns  c[rv_qrec + 573:rv_qrec + 574] -> parity  bits=2  ⊕ rv_parity160 < 1 . (c[rv_qrec + 573:rv_qrec + 574] ∧ 1)  -> source c[qecParam58]
-  @708426 ns  source c[qecParam58] -> pauli_frame_update
+  @516262 ns  c[rv_qrec + 573:rv_qrec + 574] -> parity  bits=2  ⊕ rv_parity160 < 1 . (c[rv_qrec + 573:rv_qrec + 574] ∧ 1)  -> source c[qecParam58]
+  @516302 ns  source c[qecParam58] -> pauli_frame_update
   when source c[qecParam58]:
     @594276 ns  pauli_frame_update  X data[625*(3*i + rv_database - 1279) + 244783], X data[625*(3*i + rv_database - 1279) + 244808], X data[625*(3*i + rv_database - 1279) + 244833], X data[625*(3*i + rv_database - 1279) + 244858], X data[625*(3*i + rv_database - 1279) + 244883], X data[625*(3*i + rv_database - 1279) + 244908], X data[625*(3*i + rv_database - 1279) + 244933], X data[625*(3*i + rv_database - 1279) + 244958], X data[625*(3*i + rv_database - 1279) + 244983], X data[625*(3*i + rv_database - 1279) + 245008], X data[625*(3*i + rv_database - 1279) + 245033], X data[625*(3*i + rv_database - 1279) + 245058], X data[625*(3*i + rv_database - 1279) + 245083], X data[625*(3*i + rv_database - 1279) + 245108], X data[625*(3*i + rv_database - 1279) + 245133], X data[625*(3*i + rv_database - 1279) + 245158], X data[625*(3*i + rv_database - 1279) + 245183], X data[625*(3*i + rv_database - 1279) + 245208], X data[625*(3*i + rv_database - 1279) + 245233], X data[625*(3*i + rv_database - 1279) + 245258], X data[625*(3*i + rv_database - 1279) + 245283], X data[625*(3*i + rv_database - 1279) + 245308], X data[625*(3*i + rv_database - 1279) + 245333], X data[625*(3*i + rv_database - 1279) + 245358], X data[625*(3*i + rv_database - 1279) + 245383]
     @516342 ns  request_ancilla  count=625  patch  ancilla[rv_anc + 365385:rv_anc + 366009]

@@ -1350,15 +1350,15 @@ gadget gidneyCompare[data: 504158, ancilla: rv_anc + 791433*(n - 2) + 365385*(n 
     @504619*(n - 2) + 2187615 ns  release_ancilla  count=50  ancilla[rv_anc + 330845*(n - 2) + 1381473:rv_anc + 330845*(n - 2) + 1381522]
     for 0 <= rv_r230 < 25 every 1075 ns:
       @504619*(n - 2) + 1968616 ns  call surfaceRound__Surface(625*(rv_database + 3*(n - 1) - 1278) + 244783, rv_anc + 624*rv_r230 + 330845*(n - 2) + 1381698, rv_qsyn + 624*rv_r230 + 826800*(n - 1) + 592800)
-    @504619*(n - 2) + 1975027 ns  c[rv_ic + 2784*(n - 2) + 11162:rv_ic + 2784*(n - 2) + 11336] -> decode_syndrome  rounds=25
+    @504619*(n - 2) + 1974987 ns  c[rv_ic + 2784*(n - 2) + 11162:rv_ic + 2784*(n - 2) + 11336] -> decode_syndrome  rounds=25
     for 0 <= rv_s222 < 25 every 1 ns:
-      @504619*(n - 2) + 1985307 ns  c[rv_ic + 7*rv_s222 + 2784*(n - 2) + 11162:rv_ic + 7*rv_s222 + 2784*(n - 2) + 11168] -> parity  bits=7  ⊕ rv_catp224 < 7 . (c[rv_catp224 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 11162] ∧ 1)  -> c[rv_qrec + 2*rv_s222 + 1950*(n - 1) + 1500]
+      @504619*(n - 2) + 1985267 ns  c[rv_ic + 7*rv_s222 + 2784*(n - 2) + 11162:rv_ic + 7*rv_s222 + 2784*(n - 2) + 11168] -> parity  bits=7  ⊕ rv_catp224 < 7 . (c[rv_catp224 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 11162] ∧ 1)  -> c[rv_qrec + 2*rv_s222 + 1950*(n - 1) + 1500]
     @504619*(n - 2) + 2167615 ns  syndrome[rv_qsyn + 826800*(n - 1) + 592800:rv_qsyn + 826800*(n - 1) + 608399] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-    @504619*(n - 2) + 1985371 ns  c[rv_qrec + 1950*(n - 1) + 1500:rv_qrec + 1950*(n - 1) + 1549] -> decode_syndrome  rounds=25
+    @504619*(n - 2) + 1985331 ns  c[rv_qrec + 1950*(n - 1) + 1500:rv_qrec + 1950*(n - 1) + 1549] -> decode_syndrome  rounds=25
     @504619*(n - 2) + 2187065 ns  measure  basis=Z  ancilla[rv_anc + 330845*(n - 2) + 1381472]  -> c[rv_ic + 2784*(n - 2) + 11337]
     @504619*(n - 2) + 2187615 ns  release_ancilla  count=1  ancilla[rv_anc + 330845*(n - 2) + 1381472]
-    @504619*(n - 2) + 1995451 ns  c[rv_qrec + 1950*(n - 1) + 1548:rv_qrec + 1950*(n - 1) + 1549] -> parity  bits=2  ⊕ rv_parity232 < 1 . (c[rv_qrec + 1950*(n - 1) + 1548:rv_qrec + 1950*(n - 1) + 1549] ∧ 1)  -> source c[qecParam63]
-    @504619*(n - 2) + 2187575 ns  source c[qecParam63] -> pauli_frame_update
+    @504619*(n - 2) + 1995411 ns  c[rv_qrec + 1950*(n - 1) + 1548:rv_qrec + 1950*(n - 1) + 1549] -> parity  bits=2  ⊕ rv_parity232 < 1 . (c[rv_qrec + 1950*(n - 1) + 1548:rv_qrec + 1950*(n - 1) + 1549] ∧ 1)  -> source c[qecParam63]
+    @504619*(n - 2) + 1995451 ns  source c[qecParam63] -> pauli_frame_update
     when source c[qecParam63]:
       @504619*(n - 2) + 1995491 ns  request_ancilla  count=625  patch  ancilla[rv_anc + 330845*(n - 2) + 1397298:rv_anc + 330845*(n - 2) + 1397922]
       for 0 <= rv_h234 < 625 every 1 ns:
@@ -2670,15 +2670,15 @@ gadget gidneyCompare[data: 504158, ancilla: rv_anc + 791433*(n - 2) + 365385*(n 
     @504619*(n - 2) + 2803348 ns  release_ancilla  count=50  ancilla[460588*qecSpecial47 + rv_anc + 330845*(n - 2) + 1842061:460588*qecSpecial47 + rv_anc + 330845*(n - 2) + 1842110]
     for 0 <= rv_r230 < 25 every 1075 ns:
       @504619*(n - 2) + 2584349 ns  call surfaceRound__Surface(625*(rv_database + 3*(n - (qecSpecial47 + 2)) - 1278) + 244783, 460588*qecSpecial47 + rv_anc + 624*rv_r230 + 330845*(n - 2) + 1842286, 358800*qecSpecial47 + rv_qsyn + 624*rv_r230 + 826800*(n - 1) + 951600)
-    @504619*(n - 2) + 2590760 ns  c[3788*qecSpecial47 + rv_ic + 2784*(n - 2) + 14950:3788*qecSpecial47 + rv_ic + 2784*(n - 2) + 15124] -> decode_syndrome  rounds=25
+    @504619*(n - 2) + 2590720 ns  c[3788*qecSpecial47 + rv_ic + 2784*(n - 2) + 14950:3788*qecSpecial47 + rv_ic + 2784*(n - 2) + 15124] -> decode_syndrome  rounds=25
     for 0 <= rv_s222 < 25 every 1 ns:
-      @504619*(n - 2) + 2601040 ns  c[3788*qecSpecial47 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 14950:3788*qecSpecial47 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 14956] -> parity  bits=7  ⊕ rv_catp224 < 7 . (c[3788*qecSpecial47 + rv_catp224 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 14950] ∧ 1)  -> c[725*qecSpecial47 + rv_qrec + 2*rv_s222 + 1950*(n - 1) + 2225]
+      @504619*(n - 2) + 2601000 ns  c[3788*qecSpecial47 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 14950:3788*qecSpecial47 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 14956] -> parity  bits=7  ⊕ rv_catp224 < 7 . (c[3788*qecSpecial47 + rv_catp224 + rv_ic + 7*rv_s222 + 2784*(n - 2) + 14950] ∧ 1)  -> c[725*qecSpecial47 + rv_qrec + 2*rv_s222 + 1950*(n - 1) + 2225]
     @504619*(n - 2) + 2783348 ns  syndrome[358800*qecSpecial47 + rv_qsyn + 826800*(n - 1) + 951600:358800*qecSpecial47 + rv_qsyn + 826800*(n - 1) + 967199] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-    @504619*(n - 2) + 2601104 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2225:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> decode_syndrome  rounds=25
+    @504619*(n - 2) + 2601064 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2225:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> decode_syndrome  rounds=25
     @504619*(n - 2) + 2802798 ns  measure  basis=Z  ancilla[460588*qecSpecial47 + rv_anc + 330845*(n - 2) + 1842060]  -> c[3788*qecSpecial47 + rv_ic + 2784*(n - 2) + 15125]
     @504619*(n - 2) + 2803348 ns  release_ancilla  count=1  ancilla[460588*qecSpecial47 + rv_anc + 330845*(n - 2) + 1842060]
-    @504619*(n - 2) + 2611184 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> parity  bits=2  ⊕ rv_parity232 < 1 . (c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] ∧ 1)  -> source c[qecParam63 + qecSpecial47 + 1]
-    @504619*(n - 2) + 2803308 ns  source c[qecParam63 + qecSpecial47 + 1] -> pauli_frame_update
+    @504619*(n - 2) + 2611144 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> parity  bits=2  ⊕ rv_parity232 < 1 . (c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] ∧ 1)  -> source c[qecParam63 + qecSpecial47 + 1]
+    @504619*(n - 2) + 2611184 ns  source c[qecParam63 + qecSpecial47 + 1] -> pauli_frame_update
     when source c[qecParam63 + qecSpecial47 + 1]:
       @504619*(n - 2) + 2611224 ns  request_ancilla  count=625  patch  ancilla[460588*qecSpecial47 + rv_anc + 330845*(n - 2) + 1857886:460588*qecSpecial47 + rv_anc + 330845*(n - 2) + 1858510]
       for 0 <= rv_h234 < 625 every 1 ns:
@@ -3719,15 +3719,15 @@ gadget gidneyCompare[data: 504158, ancilla: rv_anc + 791433*(n - 2) + 365385*(n 
     @1120352*(n - 2) + 2718109 ns  release_ancilla  count=50  ancilla[rv_anc + 791433*(n - 2) + 365385*(qecSpecial47 - (n - 2)) + 1746858:rv_anc + 791433*(n - 2) + 365385*(qecSpecial47 - (n - 2)) + 1746907]
     for 0 <= rv_r230 < 25 every 1075 ns:
       @1120352*(n - 2) + 2499110 ns  call surfaceRound__Surface(625*(rv_database - 1278) + 244783, rv_anc + 624*rv_r230 + 791433*(n - 2) + 365385*(qecSpecial47 - (n - 2)) + 1747083, 358800*qecSpecial47 + rv_qsyn + 624*rv_r230 + 826800*(n - 1) + 951600)
-    @1120352*(n - 2) + 2505521 ns  c[rv_ic + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14122:rv_ic + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14296] -> decode_syndrome  rounds=25
+    @1120352*(n - 2) + 2505481 ns  c[rv_ic + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14122:rv_ic + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14296] -> decode_syndrome  rounds=25
     for 0 <= rv_s222 < 25 every 1 ns:
-      @1120352*(n - 2) + 2515801 ns  c[rv_ic + 7*rv_s222 + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14122:rv_ic + 7*rv_s222 + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14128] -> parity  bits=7  ⊕ rv_catp224 < 7 . (c[rv_catp224 + rv_ic + 7*rv_s222 + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14122] ∧ 1)  -> c[725*qecSpecial47 + rv_qrec + 2*rv_s222 + 1950*(n - 1) + 2225]
+      @1120352*(n - 2) + 2515761 ns  c[rv_ic + 7*rv_s222 + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14122:rv_ic + 7*rv_s222 + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14128] -> parity  bits=7  ⊕ rv_catp224 < 7 . (c[rv_catp224 + rv_ic + 7*rv_s222 + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14122] ∧ 1)  -> c[725*qecSpecial47 + rv_qrec + 2*rv_s222 + 1950*(n - 1) + 2225]
     @1120352*(n - 2) + 2698109 ns  syndrome[358800*qecSpecial47 + rv_qsyn + 826800*(n - 1) + 951600:358800*qecSpecial47 + rv_qsyn + 826800*(n - 1) + 967199] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
-    @1120352*(n - 2) + 2515865 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2225:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> decode_syndrome  rounds=25
+    @1120352*(n - 2) + 2515825 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2225:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> decode_syndrome  rounds=25
     @1120352*(n - 2) + 2717559 ns  measure  basis=Z  ancilla[rv_anc + 791433*(n - 2) + 365385*(qecSpecial47 - (n - 2)) + 1746857]  -> c[rv_ic + 6572*(n - 2) + 2960*(qecSpecial47 - (n - 2)) + 14297]
     @1120352*(n - 2) + 2718109 ns  release_ancilla  count=1  ancilla[rv_anc + 791433*(n - 2) + 365385*(qecSpecial47 - (n - 2)) + 1746857]
-    @1120352*(n - 2) + 2525945 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> parity  bits=2  ⊕ rv_parity232 < 1 . (c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] ∧ 1)  -> source c[qecParam63 + qecSpecial47 + 1]
-    @1120352*(n - 2) + 2718069 ns  source c[qecParam63 + qecSpecial47 + 1] -> pauli_frame_update
+    @1120352*(n - 2) + 2525905 ns  c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] -> parity  bits=2  ⊕ rv_parity232 < 1 . (c[725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2273:725*qecSpecial47 + rv_qrec + 1950*(n - 1) + 2274] ∧ 1)  -> source c[qecParam63 + qecSpecial47 + 1]
+    @1120352*(n - 2) + 2525945 ns  source c[qecParam63 + qecSpecial47 + 1] -> pauli_frame_update
     when source c[qecParam63 + qecSpecial47 + 1]:
       @1120352*(n - 2) + 2525985 ns  request_ancilla  count=625  patch  ancilla[rv_anc + 791433*(n - 2) + 365385*(qecSpecial47 - (n - 2)) + 1762683:rv_anc + 791433*(n - 2) + 365385*(qecSpecial47 - (n - 2)) + 1763307]
       for 0 <= rv_h234 < 625 every 1 ns:
