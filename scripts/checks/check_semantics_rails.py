@@ -65,7 +65,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ratchet
-from ratchet import ROOT
 
 # Scanned tree.  `scripts/**/*.lean` are dump tools outside the library and are NOT scanned;
 # they emit listings by design and are not part of any proof.
