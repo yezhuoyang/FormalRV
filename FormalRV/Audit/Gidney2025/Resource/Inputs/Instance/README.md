@@ -9,7 +9,7 @@ conjuncts of `main`'s parsed `requires` at them, the table conjuncts included.
 
 The file uses the VM's `--inputs` format (`ftq_vm/SYMBOLIC_OCAML.md`): one `key=value` binding per line,
 LF line endings. Its keys are those of [`../PaperMachine_q1M/execution.inputs`](../PaperMachine_q1M/README.md)
-in the same order, with `maskBits` appended. md5 `aa065315ca5082a9dffd4502a2f14868`.
+in the same order, and nothing else: the VM requires its inputs to bind exactly the program's parameters, so `maskBits` is not here (it is a specialization, in `spec.args`). md5 `93f5c785d4855f9e91f16c7be37bebf7`.
 
 ## What it states
 
@@ -29,7 +29,7 @@ The repaired `main` `requires` (program text of this change) needs, at the point
 | `trunc` | 8,589,934,592 (2^33) | 4,753,864,465 (N≫2015, 33 bits) |
 | `shT` | 2032 | 2015 |
 | `baseH` | g^(+d) mod N | g^(−d) mod N |
-| `maskBits` | 26 (`spec.args` only) | 28 (here, and in the specialization) |
+| `maskBits` | 26 (`spec.args` only) | 28 (`spec.args` only) |
 | `cb` | 1,052,770,178 | 1,055,494,466 |
 | `recBase` | 1,052,812,771 | 1,055,537,059 |
 | `recTop` | 1,053,613,451 | 1,056,339,811 |
