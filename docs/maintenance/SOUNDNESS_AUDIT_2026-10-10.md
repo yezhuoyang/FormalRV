@@ -11,7 +11,7 @@ owners (formalrv-e1, formalrv-17).
 | # | Severity | Finding | Status |
 |---|---|---|---|
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
-| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | claims corrected; repair approved 2026-10-10, in progress on `g25-s2-repair` |
+| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11; `Targets.All` green); the paper-faithful assumption and its derivation (T1–T9) still to do |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | open (owner) |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
@@ -99,8 +99,13 @@ The repair also found that the audited program computes the wrong value at the p
 residues are those of the unreduced per-bit product, about 1.29 M bits against a residue system
 `L` of about 437 k bits, so the encoded value is off from `g^x h^y mod N` by 0.18-0.24 of `N`; and
 the point's instance broke the paper's own conditions (Δ_N(L) = 0.497 against the required
-< 2^-33; L ≈ N^213.34 against N^214). Both are being repaired on branch `g25-s2-repair` (window
-tables of discrete logs; a new set of 21,696 primes with Δ_N(L) = 2^-35.7 and L ≥ N^214.006).
+< 2^-33; L ≈ N^213.34 against N^214). Both were repaired and landed on 2026-10-11 (`47f17067`): loop-1 tables are window tables of
+discrete logs; the accumulator is modular; the instance has 21,696 primes with Δ_N(L) = 2^-35.7 and
+L ≥ N^214.006, `t = 2015`, `trunc = N≫t`, maskBits 28 and `h = g^-d`
+(`Resource/Inputs/Instance/rsa2048.inputs`, the single source for the VM's inputs and the Lean
+paper point). `FormalRV.Targets.All` built green on the branch (12,055 jobs, 18,453 verifier
+acceptances, 0 rejections) after the stale-read invalidation. The success theorem still takes
+`Assumption2Gap`, now about the repaired program; it is not yet derived from the paper's Assumption 2.
 
 ## S3. The VM admitted a `case` arm that transfers storage (defect C) — fixed
 

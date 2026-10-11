@@ -4,6 +4,8 @@
 
 Owner decisions of 2026-10-10: repair approved; (a) maskBits 28, and the paper's ε/S step is documented as a gap (audit report, S2b); (b) L ≥ N^214 and Δ_N(L) < 2^-33; (c) witness h = g^-d; (d) exact QFT in the assumption, AQFT gap proved; (e) the ideal masked state in program units (N≫t). Agreed with formalrv-e1 (Gidney2025 lane). Work proceeds on branch `g25-s2-repair` and lands when `FormalRV.Targets.All` is green.
 
+**Status 2026-10-11.** Stages 1–5 of §6 are landed (`47f17067`): the instance, the program text, the regenerated `.qppm`/`.qec` (formalrv-e1), the witness, and groups G0–G2 plus the paper-point modules (§4a took about a day, not the 6–10 estimated; `Targets.All` 12,055 jobs green). Open: stage 6, the new assumption (§4b) and theorems T1–T9 (§4c), as ordinary PRs on the shared branch; the points are re-recorded once by formalrv-e1.
+
 
 2026-10-10. Read-only analysis of `D:/formalrv_work/soundness-20261010/tree`. Paper: `Library/Gidney2025/source/main.tex` (written ml.), with its reference code `assets/gen/{simple,detailed}_example_code.py` (sec./det.). Stage files are in `FormalRV/Audit/Gidney2025/Gidney2025.prog/`. Checks and outputs are in `docs/maintenance/soundness-2026-10-10/s2design/`: `check_item2`, `check_sign`, `check_delta`, `count_primes`, `bound_table` (`.py`/`.out`).
 
