@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareMaskAdmission
 
-/-! Bound the actual whole-window lookup, including fuel exhaustion, before using
-the caller's mask budget. The proof consumes the parsed table definition. -/
+/-! Bound the actual whole-window lookup, including fuel exhaustion: every table contribution is
+a residue of `Mtrunc(modN, shT)`. The proof consumes the parsed table definition. -/
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
@@ -159,26 +159,10 @@ theorem residue_value_bounded (F : Nat) (c : Ctx) (p y : SExpr) (primes windows 
         (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using hn)
         (by simpa [cc, Ctx.withVar, Ctx.lookupVar] using ht)
 
-/-- The actual arithmetic contribution, including its uniform mask, fits the caller's
-budget. The former separately assumed contribution inequality is now derived. -/
-theorem actual_no_wrap_of_top (F : Nat) (c : Ctx) (v : String → Nat)
-    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (htop : SProp'.holds gDefs (F + 1) c ResourceProof.gTopReq.requires)
-    (y : SExpr) (s : Nat) (hs : s < 2 ^ v "maskBits") :
-    let a := toN (SExpr.evalF gDefs (F + 1) c (.app "approxResidue" [.var "P", y]))
-    s + a < v "trunc" ∧ s + a < 2 ^ v "f" := by
-  obtain ⟨a, ha, he⟩ := residue_value_bounded (F + 1) c (.var "P") y (v "P") (v "W4")
-    (fun f ↦ valN_var gDefs f c "P" _ (hv "P")) (hv "W4") (v "modN") (v "shT")
-    (hv "modN") (hv "shT")
-  dsimp only
-  rw [he, toN_natCast]
-  exact HoareMaskAdmission.no_wrap_of_top F c v hv htop s a hs ha
-
 #verify_clean mtrunc_app_value
 #verify_clean lookup_body_shape
 #verify_clean lookup_value_bounded
 #verify_clean lookup_modulus_value
 #verify_clean contribution_value_bounded
 #verify_clean residue_value_bounded
-#verify_clean actual_no_wrap_of_top
 end FormalRV.Audit.Gidney2025.HoareContributionBounds

@@ -2,12 +2,11 @@ import FormalRV.QParamSpec.DefEnvHoldsCongr
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 
 /-! Checked source-definition closure for rebasing arithmetic guards.
-2026-10-01: the generalized source reads its prime, generator and logarithm tables from the
-arrays `Pmod`, `Gpr`, `DLG`, `DLH` (`pAt`, `gpAt`, `dgAt`, `dhAt`) and adds `resProd`; the six
-brute-force rows `dgRow*`/`dhRow*` are gone.
-2026-09-30: extended by the table-law definitions (`lookupVal`, `anfFold`, `bitXor`,
-`isSubmask`, `lookup3aInvVal`, `modInv`, `lookup4Val`, `contribOf`) so the table laws the
-guards now carry rebase with the rest. -/
+The source reads its prime, generator and window-logarithm tables from the arrays `Pmod`, `Gpr`,
+`DLW` (`pAt`, `gpAt`, `dwAt`); `lookup1` closes over `dwAtP`, `dwPrev` and `dwAt`.
+The table-law definitions (`lookupVal`, `anfFold`, `bitXor`, `isSubmask`, `lookup3aInvVal`,
+`modInv`, `lookup4Val`, `contribOf`, `resProd`) are included, so the table laws the guards carry
+rebase with the rest. -/
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2000000
@@ -18,11 +17,11 @@ open FormalRV.QParamSpec.QParamSpec.DefCongr FormalRV.QParamSpec.QParamSpec.CtxC
 open ResourceProof (gDefs)
 
 def names : List String :=
-  ["bit", "powMod", "Mtrunc", "pAt", "gpAt", "resProd", "dgAt", "dhAt", "dAtD", "dAtH",
-    "dAtEH", "dPrevEH", "lk1", "lookup1", "pyLoop1At", "pyLoop1", "l2thr", "l2sub", "l2fix",
-    "loop2Step", "pyLoop2At", "pyLoop2", "lookup3cVal", "lookup3aVal", "l3Round", "l3Outer",
-    "pyLoop3", "dlogAfter", "cWidthPrimes", "cWidthApprox", "lookupVal", "anfFold", "bitXor",
-    "isSubmask", "lookup3aInvVal", "modInv", "lookup4Val", "contribOf"]
+  ["bit", "powMod", "Mtrunc", "pAt", "gpAt", "resProd", "dwAt", "dwAtP", "dwPrev", "lookup1",
+    "pyLoop1At", "pyLoop1", "l2thr", "l2sub", "l2fix", "loop2Step", "pyLoop2At", "pyLoop2",
+    "lookup3cVal", "lookup3aVal", "l3Round", "l3Outer", "pyLoop3", "dlogAfter", "cWidthPrimes",
+    "cWidthApprox", "lookupVal", "anfFold", "bitXor", "isSubmask", "lookup3aInvVal", "modInv",
+    "lookup4Val", "contribOf"]
 
 private def definitions : DefEnv := gDefs.filter (fun p ↦ names.contains p.1)
 
@@ -31,14 +30,14 @@ private theorem definitions_agree : DefAgreeOn gDefs definitions names := by
   simp [names] at hn
   rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 private theorem definitions_closed : DefClosedOn gDefs names := by
   intro name hn
   simp [names] at hn
   rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals
     intro d hd
     change some _ = some d at hd
