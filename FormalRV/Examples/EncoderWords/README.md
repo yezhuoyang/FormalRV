@@ -59,15 +59,8 @@ on that spectator. The wire-placement proof covers reversed and distant operands
 a 625-wire coordinate check. One-qubit local matrices are separately proved in
 `SignedEncoderPrimitives`; this is not a unified arbitrary-width parser theorem yet.
 
-`QUANTUM_AUDIT.json` records an independent numerical audit. The Python audit evolves
-basis amplitudes directly, without using the compiler's symplectic update or the Lean
-checker. It tests the exact signed operators, including logical Y as i X Z. The 25-qubit
-example occupies 8192 basis states; the sparse audit avoids allocating all 2^25 entries.
-All positive observable errors were zero and all wrong-phase Y errors were approximately
-2. The exact conclusions come from Lean, not the numerical tolerance.
-
-Both Lean and the independent audit reject replacing S with S-dagger. The audit hashes
-the eight generated Lean/JSON artifacts. The resource VM remains a separate audit;
+The exact conclusions come from Lean. Lean rejects replacing S with S-dagger.
+The resource VM remains a separate audit;
 the actual machine-sensitive preparation and maintenance listings are in `EncoderPhase`.
 No resource conclusion is asserted for these bare local gate words.
 
@@ -81,7 +74,6 @@ From the repository root, set `LEAN_NUM_THREADS=2`, then run:
 
 ```text
 lake build  FormalRV.Examples.EncoderPhase.Strict
-python scripts/vm_audits/audit_encoder_words.py FormalRV/Examples/EncoderWords/QUANTUM_AUDIT.json
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

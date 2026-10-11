@@ -59,7 +59,11 @@ the concrete admitted schedule in the lower-bound comparison class. These are
 bounded assembler regressions, not an approach for expanding the large paper.
 The other seven cases are independent VM controls, not claimed Lean certificates.
 
-Run `../GE2021PreparationShared/audit.py` after building `proofs.json` and the
-distance-27 routing roots. The audit regenerates all eight files, checks exact
-expected results and rejects deficient qubit/gate/decoder/bandwidth supplies,
-missing decoding and an undersized declared private frame.
+The resource VM validates all eight files with the peaks and completion times of
+the first table. On copies of the surface baseline it refuses deficient
+qubit/gate/decoder/bandwidth supplies (`CAPACITY_NOT_ADMITTED`). It validates the
+copy without its decode statements and counts 24 bits in the report-only finding
+`syndrome_never_decoded` of `protocol_findings`. It validates the distance-27
+listing `../GE2021PreparationShared/input.sysprog` with a declared private frame
+one qubit short (`private_qubits: 628 total`) and counts nothing. Both rules are
+among those listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.

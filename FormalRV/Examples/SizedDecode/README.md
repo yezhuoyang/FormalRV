@@ -54,24 +54,23 @@ reservations, parameter scope, explicit units, zero input time, early use of dec
 and a one-nanosecond transfer shortfall that would be hidden by averaging over compute time.
 Its enormous symbolic input check parses the source without expanding the payload.
 
-After building the proof modules, run
-`python -X utf8 FormalRV/Examples/SizedDecode/audit.py` from the repository root. The audit
-regenerates all five small listings and the real readout, runs the independent VM checks,
-reimports the clean Lean declarations, and records source/artifact hashes in `AUDIT.json`.
+After building the proof modules, run `dune runtest --root ftq_vm/ocaml` from the repository
+root. The resource VM validates `fast`, `slow`, `fast_scheduled` and `parallel` at their
+hand-calculated times and refuses their invalid variants; these are cases of
+[`sized_decode.cases`](../../../ftq_vm/ocaml/test/cases/sized_decode.cases). It also validates
+`slow_scheduled` at 7,300 ns and 3 qubits.
 Each full small certificate also proves that its admitted schedule inhabits the lower-bound
 candidate class. Compiler output alone is never counted as proof of admission.
 
-The 2026-09-15 audit passes 206 clean proof checks (initial build and independent import),
-four Lean parser runtime checks, 32 VM tests and byte-identical regeneration of all five small
-listings. It also regenerates the actual paper readout and admits a nonempty decoder control.
 `ServiceWork.decoders` includes the input intervals in total decoder occupancy; its previous
 count-times-latency expression remains available as `decoders_lower`. Existing fixed-duration
 examples retain their original resource conclusions.
 
 The real GE2021 `readout.sysprog` now compiles with a 102,375-ns transfer and 12,000-ns compute
-phase for its atomic 19,656-bit input. Its machine remains fixed. Bounded routing and shared
-maintenance now pass the full readout VM audit in `../RoutingLadder`, at 2,871 qubits and
-107,127,345 ns physical completion (116,787,945 ns including call reservations). The full
+phase for its atomic 19,656-bit input. Its machine remains fixed. With bounded routing and
+shared maintenance the resource VM validates the full readout of `../GE2021Readout` at 2,871
+qubits; its run-time bound is the 116,787,945 ns of the call reservations, above the
+107,127,345-ns physical completion proved there. The full
 readout Lean certificate remains open, as do all three complete paper resource certificates.
 
 ## Check this example

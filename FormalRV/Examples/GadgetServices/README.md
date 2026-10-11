@@ -32,13 +32,14 @@ explicitly releases all three; each of its six service reservations is positive 
 
 Run from the repository root:
 
-```powershell
-python -m unittest ftq_vm.test_gadget_services
-python -m ftq_vm.audit --suite GadgetServices --lean --report compiler/_scratch/resource-review/GADGET_SERVICE_AUDIT.json
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
-The audit checks hand observations, VM reservations, fresh Lean elaboration, proof cleanliness,
-and input hashes. `GadgetServices.machine_check_of_reservations` concludes the existing canonical
+The cases of `ftq_vm/ocaml/test/cases/gadget_services.cases` run the five files: the resource
+VM's bounds are the peak and the reserved-until time of the table, and it refuses a one-slot
+machine (`CAPACITY_NOT_ADMITTED`) and a parent profile of one (`GADGET_PROFILE_NOT_ADMITTED`).
+`GadgetServices.machine_check_of_reservations` concludes the existing canonical
 machine checker, with exact operation accounting. `CallServiceContract` binds service bounds to
 an actual named call, argument binding, expansion, and span. This is a service-resource theorem,
 not a complete call-ownership or quantum-correctness theorem. Actual qubit peaks still use the
@@ -55,7 +56,9 @@ missing/understated profiles, nested child demand, adjacent intervals, empty cal
 factory service axes, and repeated call instances of sizes 0, 1, 2, 17, and 129. The repeated
 instances are finite regression proofs, not a theorem for every loop count. The generic
 `ReservationAdmission.fits_sound` theorem bounds every time, including gaps between instructions.
-The VM and concrete scheduler reject calls with missing profiles instead of supplying defaults.
+The Python VM and the concrete scheduler reject calls with missing profiles instead of supplying
+defaults. The resource VM refuses a partial profile (`GADGET_PROFILE`); it infers a missing one and
+validates that listing, one of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 ## Check this example
 
@@ -63,7 +66,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.GadgetServices.Proofs
-python -m unittest ftq_vm.test_gadget_services
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

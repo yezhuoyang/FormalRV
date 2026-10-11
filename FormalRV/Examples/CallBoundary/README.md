@@ -33,21 +33,15 @@ sequence of internal snapshot updates. A general combined nested trace remains a
 
 Run from the repository root:
 
-```powershell
-python -m ftq_vm.audit_boundary --lean --report compiler/_scratch/resource-review/BOUNDARY_AUDIT.json
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
-This supplements the existing suite auditor, using the same source/hand/VM comparison and fresh
-Lean elaboration. It also requires all four general boundary rules and all authored boundary checks,
-hashes the local Lean import closure, and runs the full Python regression suites. Negative VM tests
-reject early output use, overlapping borrowed inputs, missing workspace release, and a seven-qubit
-machine for the eight-qubit magic example.
-
-
-Validated checkpoint: `BOUNDARY_AUDIT.json` and `BOUNDARY_VALIDATION.json` pass, including all
-38 boundary example declarations and four general boundary rules. Together with the reconciled
-existing suites, the checkpoint covers 89 text examples, 1,030 checked example declarations,
-and 109 Python tests. The compiler is unchanged in this supplement.
+The cases of `ftq_vm/ocaml/test/cases/call_boundary.cases` run both files: the resource VM
+validates them at 1,100 ns with 4 qubits and 6,100 ns with 8 qubits, and refuses early output use
+(`QUBIT_BUSY`), overlapping borrowed inputs (`QUBIT_BUSY`), missing workspace release
+(`GADGET_RETURN_SPEC`), and a seven-qubit machine for the eight-qubit magic example
+(`CAPACITY_NOT_ADMITTED`).
 
 ## Check this example
 
@@ -55,7 +49,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallBoundary.Proofs
-python -m unittest ftq_vm.test_call_boundary
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

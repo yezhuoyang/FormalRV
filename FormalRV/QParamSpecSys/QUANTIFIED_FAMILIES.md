@@ -77,10 +77,14 @@ all-retiming lower bound of 5000 ns, and an all-retiming qubit floor of two.
 `QuantifiedNestedZero.lean` attains both floors: two qubits and 5000 ns. These are authored small
 SysProg fixtures, not outputs newly produced by OCaml in this increment.
 
-The independent tests in `ftq_vm/test_quantified_nested.py` vary both batch counts and epochs,
-including empty batches and 1002 iterations. Negative controls reject leaked ancillas despite
-spare capacity, a parent ending before a child returns, insufficient preparation bandwidth, and
-overlapping batches borrowing the same data qubit despite nonoverlapping internal H gates.
+The cases of `ftq_vm/ocaml/test/cases/quantified_nested.cases` vary both batch counts and epochs,
+including empty batches and 1002 iterations. The resource VM refuses leaked ancillas despite
+spare capacity (`ANCILLA_LEAK`), a parent ending before a child returns (`CALL_SPAN`) and
+insufficient preparation bandwidth (`CAPACITY_NOT_ADMITTED`). Overlapping batches borrowing the
+same data qubit despite nonoverlapping internal H gates are refused by the Python VM
+(`CALL_OWNERSHIP`); the resource VM validates that listing and counts nothing for it in
+`protocol_findings`, one of the rules listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 ## Symbolic mixed-batch composition
 

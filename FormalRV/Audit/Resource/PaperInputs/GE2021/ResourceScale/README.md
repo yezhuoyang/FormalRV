@@ -9,9 +9,11 @@ This is a readout-only experiment at RSA register width. The saved bound exclude
 
 This directory contains the **distance-27 readout component at the actual
 RSA-2048 register width**, not a complete Shor execution or a paper comparison.
-Reproduce with `python scripts/vm_audits/audit_resource_paper_scale.py`.
+Reproduce the VM verdicts with `dune runtest --root ftq_vm/ocaml`
+(`ftq_vm/ocaml/test/cases/resource_paper_scale.cases`).
 
-The script loads only `eh_rsa` and `compute_deviation_properties` from the
+The witness comes from `ge2021_scale` in `scripts/vm_audits/audit_resource_paper_scale.py`,
+which loads only `eh_rsa` and `compute_deviation_properties` from the
 original Library estimator. At the selected RSA-2048 row (window widths 5,
 runway separation 1024, deviation offset 4), it derives:
 
@@ -29,12 +31,11 @@ runway separation 1024, deviation offset 4), it derives:
 `readout_rsa2048.sysprog` instantiates the existing compiled parametric readout
 with this witness. Its instructions, machine and budgets are byte-for-byte
 unchanged outside the witness line. This is legitimate parameter instantiation
-of the distance-27 file, **not relabeling a distance-3 implementation**. The
-source QEC and compiled-template hashes are recorded in `AUDIT.json`.
+of the distance-27 file, **not relabeling a distance-3 implementation**.
 
 The current OCaml bound is 3,098,934 physical qubits and 174,536,864,438,750 ns
-reservation horizon, with compositional resource validation in approximately
-4–8 seconds. The conservative count
+reservation horizon, with compositional resource validation in about half a
+second. The conservative count
 represents approximately 2.97 trillion instructions without expansion.
 Six mutations independently lower qubits, gate slots, decoder slots, classical
 bandwidth, routing bandwidth and preparation bandwidth below the reservations;
@@ -52,7 +53,7 @@ record causality/SSA, declarative protocol interfaces or lower bounds. This stan
 does not include the full algorithm's other resident registers, arithmetic or
 factories. Neither its time nor its qubit bound is a full-paper result.
 
-The same audit checks the legacy paper inputs against the Library code roles and
+`ftq_vm/test_resource_paper_scale.py` checks the legacy paper inputs against the Library code roles and
 workload parameters. All are rejected for full-paper comparison. GE2021 requires
 distance-27 computation and distance-15 factory stages; Gidney2025 needs
 distance-25 hot plus yoked cold storage; Cain–Xu requires its declared LP/BB

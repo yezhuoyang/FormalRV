@@ -39,15 +39,14 @@ histories. No successful global callee run is a premise of that construction.
 
 The negative Lean control has equal normalized ledgers, but the reference accepts an operation
 at 99 ns while the actual ledger rejects it. This demonstrates that the start-after-entry premise
-cannot be omitted. Independent VM mutations move each nonzero entry one nanosecond earlier and
-must report CALL_OWNERSHIP. The historical-peak test compares the global peak of four to the
-callee's peak of two. VM outputs are never Lean premises.
+cannot be omitted. The cases of `ftq_vm/ocaml/test/cases/call_readiness.cases` move each nonzero
+entry one nanosecond earlier, and the resource VM refuses each (`QUBIT_BUSY`). The historical-peak
+case compares the global peak of four to the callee's peak of two. VM outputs are never Lean premises.
 
 Run from the repository root:
 
 ```text
-python -m unittest ftq_vm.test_call_readiness
-python -m ftq_vm.audit --suite CallReadiness --lean
+dune runtest --root ftq_vm/ocaml
 ```
 
 The remaining refinement is to maintain ReadySnapshot through each interleaved private/internal
@@ -65,10 +64,13 @@ carrying actual borrowed agreement, private coverage, and capacity. Both calls t
 the existing return rule. The final physical state has two live data qubits and historical peak four.
 A generic mixed nested event trace, including arbitrary entry/return and caller steps, is still open.
 
-The independent VM controls also check encapsulation: disjoint physical gate times do not permit
-shared inputs between overlapping gadgets, and internal release does not permit early reuse of a
-private identity. A corresponding flattened primitive schedule is admitted with four qubits and
-1300 ns, demonstrating that this rejection comes from the gadget boundary.
+The controls also check encapsulation. Internal release does not permit early reuse of a private
+identity: the resource VM refuses it (`DOUBLE_ALLOCATION`). Shared inputs between overlapping
+gadgets whose physical gate times are disjoint are refused by the Python VM (`CALL_OWNERSHIP`);
+the resource VM validates that listing (1,300 ns, 4 qubits) and counts nothing for it in
+`protocol_findings`: it holds a borrowed input per piece, from first to last use, one of the rules
+listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. A corresponding flattened
+primitive schedule is admitted with four qubits and 1300 ns.
 
 
 CallBorrowedLocks derives exact return-time locks for borrowed keys at every admitted abstract
@@ -84,7 +86,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallReadiness.Proofs
-python -m unittest ftq_vm.test_call_readiness
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

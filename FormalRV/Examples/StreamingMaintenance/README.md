@@ -52,17 +52,22 @@ stabilizer instrument preserves arbitrary code states. They retain all quantum o
 including zero-weight branches. The full protocol certificate checks actual decoder reads;
 the quantum circuit projection removes only operations whose kind is `decodeSyndrome`.
 
-Run `python -X utf8 FormalRV/Examples/StreamingMaintenance/audit.py` from the repository root
-to reproduce the three compiler outputs and audit them using the unchanged independent VM.
-It checks 93 count/machine instances, 16 failing controls and 16 regression methods, including
-an error-bearing state entangled with a spectator. The old delayed listings remain as explicit
+`ftq_vm/test_streaming_maintenance.py` audits the three compiler outputs with the Python VM.
+It checks 93 count/machine instances, 16 failing controls and an error-bearing state entangled
+with a spectator. The resource VM validates the same 93 instances with the same times and peaks
+and refuses 14 of the controls. It validates the listings with the decodes removed and with the
+routes removed, and counts them in the report-only findings `syndrome_never_decoded` and
+`gate_without_route` of `protocol_findings`; those two rules are the Python VM's
+(`PENDING_SYNDROME`, `ROUTE_REQUIRED`), listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the cases of
+`ftq_vm/ocaml/test/cases/streaming_maintenance.cases`. The old delayed listings remain as explicit
 counterexamples: they pass resource admission but violate the new response bound.
 
-The audit also recompiles and optimizes the five-round case. It reaches 40500 ns with five
-qubits by overlapping decoding and extraction, and retains the 17400-ns response bound.
-Its emitted scheduled file is byte-identical to the existing
-`IdleMaintenance/bounded_decode_scheduled.sysprog` regression, so this lowering correction
-does not lose the scheduler's existing overlap optimization for that concrete instance.
+The existing `IdleMaintenance/bounded_decode_scheduled.sysprog` regression is a schedule of the
+five-round instructions of `rv_maint_decode.sysprog` with decoding and extraction overlapped.
+It reaches 40500 ns with five qubits (`ftq_vm/test_decode_batching.py`, and a case of
+`ftq_vm/ocaml/test/cases/decode_batching.cases` for the resource VM), and retains the 17400-ns
+response bound.
 
 This closes bounded response within a compiler-owned maintenance loop. Whole-program coverage
 of every live encoded block, maintenance inside arbitrary opaque calls, deadline preservation
@@ -95,12 +100,8 @@ intervals. Released ancillas remain in the allocation history. This is distinct 
 five-qubit live-space bound: fresh virtual identities do not require simultaneously live
 physical qubits.
 
-Run `python -X utf8 FormalRV/Examples/StreamingMaintenance/audit_family.py` to compare the
-full VM expansion with the composition of saved local batches. It checks 106 instances,
-including 6,000 rounds and up to 104,000 instructions, comparing every physical operation
-field, both time/resource formulas, and the decoder response bound. The original compiler
-audit still checks fresh output and rejects 16 invalid controls. The separate proof audit,
-`audit_family_proofs.py`, checks current source/artifact hashes and independent Lean imports.
+The resource VM validates the three files at 6,000 rounds, where `ordinary.sysprog` has 104,000
+instructions. Its run-time bound there is `7700*n + L*ceil(n/K)` ns and its peak is five qubits.
 
 `SourceExpansion.lean` now proves the complete parsed nested source expands for every round
 count, including zero rounds and partial final batches. Its fixed fuel bound limits syntax

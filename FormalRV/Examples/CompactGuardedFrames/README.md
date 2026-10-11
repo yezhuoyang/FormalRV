@@ -78,15 +78,15 @@ canonical physical resource admission for all six machines and all `n`. The seri
 also have joined immediate-call and guard admission. Recursive named-source receipts and the
 fast parallel opaque-memory proof remain pending.
 
-The unchanged independent VM checks every branch for `n=0,1,2,3`: 510 paths across the six
-machines. It checks upper and lower claims, whole-call reservations, data ownership, private
-release, historical SSA, timing and protocol dependencies. Mutations reuse earlier frame
-identities, remove releases, and reduce service capacities. See `VM_AUDIT.json`; regenerate it
-with `python FormalRV/Examples/CompactGuardedFrames/audit.py`.
+The resource VM validates all six listings for `n=0,1,2,3` with the scheduled upper bounds and
+peaks of the table, and with zero time and two qubits for `n=0`. It charges every guard as
+taken and does not check the written lower bounds. It refuses the mutations that reuse earlier
+frame identities (`LOOP_PRIVATE_ALIAS`), remove the release (`GUARD_RETURNS_STORAGE`), and
+reduce a service capacity of the fast machine (`CAPACITY_NOT_ADMITTED`). These are the cases of
+`ftq_vm/ocaml/test/cases/compact_guarded_frames.cases`.
 
-`PROOF_AUDIT.json` records the source hashes, Lean proof gates, compiler regression/scalability
-tests, and full VM regression run. These fixtures test scheduling after QEC lowering. They do
-not establish universal executable QEC-to-SysProg quantum correctness or the paper proofs.
+These fixtures test scheduling after QEC lowering. They do not establish universal executable
+QEC-to-SysProg quantum correctness or the paper proofs.
 
 <details>
 <summary>Detailed proofs and recorded checks</summary>
@@ -129,12 +129,15 @@ all six machines. The five serial machine
 variants now also have global physical composition with a proved three-qubit bound, as described
 below. Continuous idle maintenance and universal executable compiler correctness are unfinished.
 
-`CONTRACT_VM_AUDIT.json` records a new independent run: all 2046 paths for `n=0..4` across the
-six machines. Five timing mutations are rejected for producer readiness, decoding, ancilla
-bandwidth, call span and guard-read completion. Header timing metadata is changed consistently,
-so those controls test runtime invariants rather than header mismatches.
-`CONTRACT_PROOF_AUDIT.json` binds this stage to its Lean artifacts and independent import checks.
-The earlier `PROOF_AUDIT.json` and `VM_AUDIT.json` remain historical records of the first stage.
+The resource VM also validates the six listings for `n=4`, with the same bounds. On each machine
+it refuses four one-nanosecond timing mutations: a longer measurement for producer readiness
+(`RECORD_NOT_READY`), a longer decoder latency for decoding (`RECORD_UNDECODED`), a shorter
+preparation for ancilla bandwidth (`GADGET_PROFILE_NOT_ADMITTED`), and a longer gate, which
+outlasts the release at the end of the call (`QUBIT_BUSY`). It validates the fifth, a selector
+transfer of 501 ns that completes after the guarded body starts, and counts nothing for it in
+`protocol_findings`: guard-read completion is a rule of the Python guard analysis
+(`GUARD_NOT_READY`), one of the rules listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 ## Serial composition with a retained spectator
 
@@ -158,15 +161,11 @@ two qubits and `700*n ns`. `six_machines` constructs an admitted physical schedu
 count on each machine, including zero. The independent import specializes it to one billion
 iterations on all six machines without expanding those iterations.
 
-`SERIAL_VM_AUDIT.json` records 6825 fresh independent VM path checks: every branch for `n=0..5`
-on the five serial machines. The maximum physical peak is three for positive counts and two
-for zero; the maximum reserved time is `7000*n ns`. Three controls are rejected: reducing
-capacity to two qubits, omitting the private release, and reusing a prior record identity.
-Run `python FormalRV/Examples/CompactGuardedFrames/audit_serial.py` to regenerate it.
-`SERIAL_PROOF_AUDIT.json` binds this stage to 49 clean proof-check invocations, including
-25 independent import checks. It rechecks dependency sources and artifacts, recording the
-freshly rebuilt fast resource proof separately from its historical artifact. Earlier
-audit files remain historical snapshots. The following stage joins serial opaque-memory and
+The resource VM validates the five serial listings for `n=0..5`. Its peak bound is three qubits
+for positive counts and two for zero; its run-time bound is `7000*n ns`. On
+`qubits_three.sysprog` it refuses three controls: reducing capacity to two qubits
+(`CAPACITY_NOT_ADMITTED`), omitting the private release (`GUARD_RETURNS_STORAGE`), and reusing
+a prior record identity (`LOOP_PRIVATE_ALIAS`). The following stage joins serial opaque-memory and
 source-guard admission; continuous idle maintenance, universal compiler correctness and the
 paper proofs remain open.
 
@@ -197,15 +196,18 @@ same-path lower bound remains two qubits and `700*n ns`. Both kinds of admission
 count, including zero. The independent import checks a billion-iteration specialization of the
 joined theorem on every serial machine. This is a theorem application, not a VM expansion.
 
-`BOUNDARY_VM_AUDIT.json` records 2046 fresh paths across six machines and four rejection controls:
-opaque call windows overlapping by one nanosecond, overlapping calls borrowing the same data
-qubit, a guarded body starting before its selector transfer finishes, and a selector reading the
-wrong record. The ownership control separates the actual data measurements into `[0,300)` and
-`[500,800)` ns, while the full call windows overlap; the VM rejects it even with both guards
-skipped. The private-slot overlap control is also rejected on an all-skipped path. Regenerate it with
-`python FormalRV/Examples/CompactGuardedFrames/audit_boundaries.py`.
-`BOUNDARY_PROOF_AUDIT.json` records 75 clean proof-check invocations, including 38 independent
-import checks and refreshed dependency builds. The earlier audit reports remain historical.
+This stage has four controls: opaque call windows overlapping by one nanosecond, overlapping
+calls borrowing the same data qubit, a guarded body starting before its selector transfer
+finishes, and a selector reading the wrong record. The resource VM refuses two of them. The
+overlapping windows on the three-qubit machine reserve both private slots, four qubits against
+three (`CAPACITY_NOT_ADMITTED`). The selector transfer that reads `c[slot + 1]` is refused
+because that operand leaves the declared record register (`REGISTER_BOUNDS`). The resource VM
+validates the other two and counts nothing for them in `protocol_findings`. The ownership
+control separates the actual data measurements into `[0,300)` and `[500,800)` ns, while the
+full call windows overlap; whole-call ownership is a rule of the Python VM (`CALL_OWNERSHIP`).
+The body that starts at 1499 ns violates the guard fence of the Python guard analysis
+(`GUARD_NOT_READY`), which also holds the selector-service rule (`GUARD_SELECTOR_SERVICE`).
+These rules are listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 At this stage recursive `GuardedBoundaryHierarchy` named-source receipts were not yet
 constructed. The following stage connects those receipts to the same resource certificate.
@@ -242,14 +244,15 @@ lower bounds of two qubits and `700*n ns`. Admitted schedules exist for every co
 including zero. The independent import specializes the recursive joined theorem to one
 billion iterations without expanding a witness or enumerating guard choices.
 
-`NAMED_VM_AUDIT.json` records 2142 fresh independent VM paths: 2046 original paths on the six
-machines and 96 paths using equivalent arithmetic call arguments. Four invalid controls
-are rejected: a missing named contract, a zero decoder budget in the gadget clause, an
-unknown gadget name, and a reused record argument. Regenerate this finite audit with
-`python FormalRV/Examples/CompactGuardedFrames/audit_named.py`. It checks the existing VM;
-the VM implementation is unchanged. `NAMED_PROOF_AUDIT.json` records the new proof builds,
-independent imports, dependency hashes, and the VM evidence. Earlier reports remain
-historical snapshots.
+The resource VM validates the six listings with the equivalent arithmetic call arguments
+`guardedCell(0+0, i+i)` and `guardedCell(1, 1+i+i)`, with unchanged bounds. On
+`qubits_three.sysprog` it refuses three invalid controls: a zero decoder budget in the
+gadget clause (`GADGET_PROFILE_NOT_ADMITTED`), an unknown gadget name (`UNKNOWN_GADGET`),
+and a reused record argument (`SSA_REALLOCATION`). It validates the fourth, the listing
+without the `spec guardedCell` clause, by inferring that gadget's reservation, and counts
+nothing for it in `protocol_findings`: a missing named contract is refused by the Python VM
+(`MISSING_SPEC`), one of the rules listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 The next stage supplies parallel opaque-memory admission. Broader symbolic scheduling,
 continuous idle maintenance, universal QEC compiler correctness, and paper proofs remain open.
@@ -284,17 +287,16 @@ as a quantum equivalence theorem. Together with `NamedSerialAdmission`, the join
 and boundary proofs now cover all six machine variants. An independent import specializes
 the full parallel theorem to one billion iterations without expanding them.
 
-`PARALLEL_VM_AUDIT.json` records 1365 fresh VM paths for `n=0..5`. For a single row, the four
-guard choices produce physical peaks of two, three, three and four qubits. With both guards
-skipped, physical work finishes at 1500 ns; otherwise it finishes at 3500 ns. All four cases
-reserve four qubits until 3500 ns. Six controls are rejected even on an all-skipped path:
-reducing qubits, gates, decoders, classical bandwidth or ancilla bandwidth below the parallel
-demand, and overlapping calls borrowing the same data qubit. Regenerate the finite audit with
-`python FormalRV/Examples/CompactGuardedFrames/audit_parallel.py`. The VM implementation is
-unchanged; the audit explicitly allows the 1024 paths needed for `n=5`.
+The resource VM validates `fast.sysprog` for `n=0..5`, with a bound of four qubits and
+`3500*n ns` for positive counts. The Python guard-path analysis (`ftq_vm/guard_paths.py`)
+separates the guard choices: for a single row, the four choices produce physical peaks of two,
+three, three and four qubits. With both guards skipped, physical work finishes at 1500 ns;
+otherwise it finishes at 3500 ns. All four cases reserve four qubits until 3500 ns, which is
+the resource VM's bound for that row. The resource VM refuses six controls: reducing qubits,
+gates, decoders, classical bandwidth or ancilla bandwidth below the parallel demand
+(`CAPACITY_NOT_ADMITTED`), and two simultaneous calls borrowing the same data qubit
+(`QUBIT_BUSY`).
 
-`PARALLEL_PROOF_AUDIT.json` records the proof builds, independent imports, dependency hashes,
-manual single-row checks and rejection controls. Earlier reports remain historical snapshots.
 General quantum reordering, broader symbolic scheduling, continuous idle maintenance,
 universal QEC compiler correctness and complete paper proofs remain open.
 
@@ -302,10 +304,11 @@ universal QEC compiler correctness and complete paper proofs remain open.
 
 ## Check this example
 
-Run the [VM regression](../../../ftq_vm/test_compact_guarded_frames.py) from the repository root:
+Run the resource VM's tests from the repository root; this example's cases are
+[compact_guarded_frames.cases](../../../ftq_vm/ocaml/test/cases/compact_guarded_frames.cases):
 
 ```sh
-python -m unittest ftq_vm.test_compact_guarded_frames
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

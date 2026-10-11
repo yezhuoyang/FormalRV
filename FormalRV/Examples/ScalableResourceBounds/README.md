@@ -46,8 +46,13 @@ resource contract. `qubits`/`runtime` are upper bounds;
 `ArithmeticRouteHistory.vmReused` admits the actual file, including its gadget reservations,
 program bounds and source obligations. Its physical execution is reused from the syntactically
 distinct literal-operand example through `OperandNormalization`, which preserves execution,
-service work and SSA. The independent VM checks equivalent closed arithmetic and rejects free
-parameters, wrong decoder records and insufficient routing bandwidth.
+service work and SSA. The resource VM validates equivalent closed arithmetic and refuses free
+parameters (`UNBOUND_PARAMETER`) and insufficient routing bandwidth (`CAPACITY_NOT_ADMITTED`).
+It validates the listing whose decoder reads the wrong record and counts it in the report-only
+findings `read_unwritten` and `syndrome_never_decoded` of `protocol_findings`; a read with no
+completed producer is refused by the Python VM (`RECORD_NOT_READY`), under a rule listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the cases of
+`ftq_vm/ocaml/test/cases/arithmetic_route_history.cases`.
 `NamedOperandControls.lean` checks the generic named-base reuse theorem at arbitrary nonzero
 seeds, shifts and epochs, with explicit microsecond conversion and all operand fields present.
 It also proves why base subtraction is excluded: natural subtraction does not in general
@@ -256,8 +261,7 @@ The historical distance-25 attempt with balanced data sharing stopped at checkpo
 3,920 under the 3 GB limit. The later `Surface25Memory` module completed all 5,209
 operations, saved its proof and was independently imported. `Surface25ServiceBounds`
 also proves all six primitive service axes. These do not by themselves admit the
-enclosing opaque call; see the current status in
-`../../Audit/SystemPaperInputs/components/SCALABILITY_AUDIT.json`.
+enclosing opaque call.
 
 `permuted_ports.sysprog` and `PermutedPorts.lean` add a complete source with two
 parallel 137 ns gates, a 750 ns measurement, a 1700 ns decoder, and a private ancilla
@@ -268,10 +272,15 @@ that the chosen schedule attains it.
 
 The gadget first uses data inputs in order `[1, 0]`. `PermutedPrimitiveStorage.ofRun`
 assembles its original storage contract from the saved `[0, 1]` execution, retaining
-all budget, readiness and return obligations. Eight independent VM tests check both
-orders, missing decoding/release, gate and classical capacities, and changed preparation
-and measurement latencies. Both the machine and legacy timing header are changed in
-the latency controls, so they reach readiness validation.
+all budget, readiness and return obligations. Eight cases of
+`ftq_vm/ocaml/test/cases/permuted_ports.cases` check both orders, missing decoding/release,
+gate and classical capacities, and changed preparation and measurement latencies. The
+resource VM validates both orders and refuses the missing release (`ANCILLA_LEAK`), the
+two capacity controls (`CAPACITY_NOT_ADMITTED`) and the two latency controls (`QUBIT_BUSY`,
+`RECORD_NOT_READY`). It validates the listing without the decoder and counts its bit in the
+report-only finding `syndrome_never_decoded` of `protocol_findings`; an undecoded syndrome
+is refused by the Python VM (`PENDING_SYNDROME`), under a rule listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 `BorrowedInputPartsControls.lean` exercises the exact parsed ports, empty input and
 65 distinct ports crossing two 32-item boundaries. Wrong and missing identities are
@@ -310,8 +319,14 @@ decoder dependency proves the same 2600 ns floor for every legal order-preservin
 Thus this small example attains its proved causal lower bound. The general decoder rule
 reuses the actual prefix proof despite the nonzero record base and reversed producer order.
 
-Five independent VM tests cover the exact result, a decoder one nanosecond too early, an
-omitted syndrome input, no decoder slot and insufficient simultaneous classical bandwidth.
+Five cases of `ftq_vm/ocaml/test/cases/permuted_decoder_band.cases` cover the exact result,
+a decoder one nanosecond too early, an omitted syndrome input, no decoder slot and
+insufficient simultaneous classical bandwidth. The resource VM gives the exact result and
+refuses the early decoder (`RECORD_NOT_READY`) and the two capacity controls
+(`CAPACITY_NOT_ADMITTED`). It validates the listing with the omitted syndrome input and
+counts that bit in the report-only finding `syndrome_never_decoded`; the Python VM refuses
+it (`PENDING_SYNDROME`, a rule listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
 `ProtocolAssemblyControls.lean` additionally checks the same segmented protocol builder on
 the existing route/decoder latency examples, including missing routes and orphan syndromes.
 
@@ -329,9 +344,16 @@ invalidates it. A continuation that still needs an invalidated route is refused.
 also shows why requiring every foreign route to remain unchanged was too restrictive for
 sequential calls using the same borrowed data.
 
-Eight independent VM tests cover the result, 3 qubits/us routing bandwidth for two routed
-qubits over 700 ns, 2 bits/us classical bandwidth for a 500 ns measurement, decoder capacity,
-route latency, missing routes/decoding and overlapping calls with shared borrowed qubits.
+Eight cases of `ftq_vm/ocaml/test/cases/repeated_route_history.cases` cover the result,
+3 qubits/us routing bandwidth for two routed qubits over 700 ns, 2 bits/us classical bandwidth
+for a 500 ns measurement, decoder capacity, route latency, missing routes/decoding and
+overlapping calls with shared borrowed qubits. The resource VM gives the result and refuses
+the routing, classical and decoder capacity controls and the overlapping calls
+(`CAPACITY_NOT_ADMITTED`) and a longer route latency (`QUBIT_BUSY`). It validates the
+listings without the routes and without the decodes, and counts them in the report-only
+findings `gate_without_route` and `syndrome_never_decoded`; the Python VM refuses them
+(`ROUTE_REQUIRED`, `PENDING_SYNDROME`, rules listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
 
 `variable_call_decoder.sysprog` varies each opaque call's size and duration and follows it
 with a nested decoder loop. Its separate machine uses 300 ns preparation, 500 ns measurement,

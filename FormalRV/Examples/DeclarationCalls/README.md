@@ -45,9 +45,10 @@ calls fit a machine bandwidth of 4. This is the intended cost of opaque service 
 
 `Resources.lean` creates canonical physical and source-aware VM certificates for all four files.
 `Proofs.lean` checks physical observations, whole-call reserved peaks, and refusal when two concurrent
-four-unit service profiles are placed on a six-unit machine. The independent VM checks the same
-results, exact allocated/returned names, arity, declaration bounds and alias rejection. Its JSON
-audit is not an input to the proofs. These observations are concrete upper/admission results;
+four-unit service profiles are placed on a six-unit machine. The resource VM's cases
+(`ftq_vm/ocaml/test/cases/declaration_calls.cases`) check the same results, arity, declaration
+bounds and alias rejection (`ARITY`, `REGISTER_BOUNDS`, `DOUBLE_ALLOCATION`). VM verdicts are not
+an input to the proofs. These observations are concrete upper/admission results;
 schedule-independent lower bounds for these call instances are not established here.
 
 Remaining scope: the public frame declaration must still be proved against the callee's emitted
@@ -65,8 +66,7 @@ Push-Location compiler
 dune exec test/declaration_calls.exe -- --export ../FormalRV/Examples/DeclarationCalls ../FormalRV/Examples/PhysicalRanges/fast.sysprog
 Pop-Location
 lake build FormalRV.Examples.DeclarationCalls.Proofs
-python -m unittest ftq_vm.test_declaration_calls
-python scripts/vm_audits/audit_declaration_calls.py FormalRV/Examples/DeclarationCalls/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 ## Check this example
@@ -75,7 +75,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.DeclarationCalls.Proofs
-python -m unittest ftq_vm.test_declaration_calls
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

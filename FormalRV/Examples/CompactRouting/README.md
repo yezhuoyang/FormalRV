@@ -70,25 +70,36 @@ AST; they do not establish universal correctness of the QEC lowering frontend.
 
 ## Independent checks
 
-The VM checks counts 0, 1, 2, 7, 64 and 2048, plus deliberately invalid routes,
-iteration periods, capacity declarations and lower-bound evidence. At count 40000,
-each 22-line source executes 120000 physical operations and 40000 opaque calls:
-48,000,000 ns on the fast machine and 80,000,000 ns on the slow machine, with
-4 qubits on both. The VM measurements are audit evidence, not Lean proofs.
+The resource VM validates counts 0, 1, 2, 7, 64 and 2048 on both machines, with
+`1200*n` and `2000*n` ns and 4 qubits. It refuses a halved routing capacity
+(`CAPACITY_NOT_ADMITTED`) and an iteration period one nanosecond short
+(`LOOP_BORROW_OVERLAP` on the fast machine, `CAPACITY_NOT_ADMITTED` on the slow
+one). It validates the listing without the caller route and counts its three gates
+in the report-only finding `gate_without_route` of `protocol_findings`. It also
+validates a written lower bound of `1200*n` ns on the fast machine and counts
+nothing for it. A missing route and unsupported lower-bound evidence are refused
+by the Python VM (`ROUTE_REQUIRED`, `LOWER_BOUND_UNSUPPORTED`); both rules are
+listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the
+cases of `ftq_vm/ocaml/test/cases/compact_routing.cases`. At count 40000, the
+resource VM counts 120000 instructions and 40000 opaque calls for each source
+and bounds the run time at 48,000,000 ns on the fast machine and 80,000,000 ns on
+the slow machine, with 4 qubits on both. The VM measurements are audit evidence,
+not Lean proofs.
 
 The compiler test also confirms that changing the witness to one billion does not
-expand or specialize the output. `AUDIT.json` records the final verified artifacts,
-regression results and remaining limitations. No complete paper resource proof is
+expand or specialize the output. No complete paper resource proof is
 established by this checkpoint.
 
-`BOUNDARY_AUDIT.json` records the subsequent memory/service composition checkpoint,
-including clean Lean builds, an independent import check, the existing mixed-call
-API regression, and all 750 VM tests. Its controls reject reuse of borrowed qubits
-during a helper's internal idle gap, an insufficient ancilla preparation bandwidth,
-and a missing release. A valid longer helper window also demonstrates the distinction
-between physical completion at 3200 ns and the reserved return horizon at 4000 ns.
-The two JSON files describe separate checkpoints; the newer report does not turn
-the earlier restricted scheduler into a general symbolic scheduler.
+At the subsequent memory/service composition checkpoint, the resource VM refuses
+an insufficient ancilla preparation bandwidth (`CAPACITY_NOT_ADMITTED`) and a
+missing release (`ANCILLA_LEAK`). It validates the listing that reuses borrowed
+qubits during a helper's internal idle gap and counts nothing for it; whole-call
+ownership is a rule of the Python VM (`CALL_OWNERSHIP`), listed in the same
+document. For a valid longer helper window, whose physical work completes at
+3200 ns, the VM's run-time bound is the reserved return horizon of 4000 ns. These
+are the cases of `ftq_vm/ocaml/test/cases/compact_boundary_memory.cases`. This
+checkpoint does not turn the earlier restricted scheduler into a general symbolic
+scheduler.
 
 ## Source contract clock transport
 
@@ -108,8 +119,7 @@ bindings and specifications, not universal reconstruction across caller scopes.
 The independent VM checks shifts of 0, 137 and one billion nanoseconds, including
 nested ancilla returns and explicit factory workspace release. It rejects use of
 a returned ancilla one nanosecond early and a machine with only two qubits for a
-three-qubit magic production contract. All 755 VM tests pass at this checkpoint.
-`SOURCE_CLOCK_AUDIT.json` records the clean proof builds and independent imports.
+three-qubit magic production contract.
 
 The attempted all-count source assembler exposed another construction bottleneck:
 reducing the typed source compiler inside a symbolic caller scope took several
@@ -139,10 +149,9 @@ is lost when only the program allowance changes. A duplicate named bandwidth fie
 formally rejected, and the VM additionally rejects a genuinely decreased ancilla bandwidth,
 an incorrect private return count, a zero program qubit budget, and a 1099 ns runtime bound.
 
-`SOURCE_FIELDS_AUDIT.json` records clean builds, an independent import check, and all
-760 passing VM tests. That checkpoint completes specification-field transport with
-fixed source bindings and machine. The following checkpoint adds scope extension;
-neither establishes universal compiler correctness or a complete paper proof.
+That checkpoint completes specification-field transport with fixed source bindings
+and machine. The following checkpoint adds scope extension; neither establishes
+universal compiler correctness or a complete paper proof.
 
 ## Source contract scope transport
 
@@ -167,11 +176,8 @@ completion evidence. `ScopeControls.lean` checks this distinction and rejects ch
 first lookups. Callee formals shadow globals; caller loop locals cannot leak into
 a callee unless passed as actual arguments.
 
-All 764 VM tests pass, including four new scope tests. They exercise formal and loop
-counter shadowing, missing duration rejection, and rejection of caller-local leakage.
-`SOURCE_SCOPE_AUDIT.json` records 73 new checked declarations, their independent
-import gate, seven refreshed source-link checks, build and source hashes, and the
-unchanged compilation inputs.
+Four scope tests exercise formal and loop counter shadowing, missing duration
+rejection, and rejection of caller-local leakage.
 
 This extension retains previously bound values. Arbitrary changed argument values,
 general symbolic or guarded scheduling, universal QEC/SSA compiler correctness and
@@ -204,12 +210,10 @@ proof term checked by the kernel; the closed-context path is unchanged. A positi
 scope control and a rejected shared-input call pair exercise this change, alongside
 the original ownership assembly regression.
 
-All 769 VM tests pass. New tests translate calls by 0, 137 and one billion ns:
-release at return is accepted, release one ns early and use during an internal
-idle gap are rejected, and disjoint calls still require enough gate slots and
-ancilla preparation bandwidth. Lean additionally checks the release ordering at
-call entry. `FULL_ADMISSION_AUDIT.json` records the independent import gate, source
-and artifact hashes, regression results and unchanged compiler-output receipts.
+New tests translate calls by 0, 137 and one billion ns: release at return is
+accepted, release one ns early and use during an internal idle gap are rejected,
+and disjoint calls still require enough gate slots and ancilla preparation
+bandwidth. Lean additionally checks the release ordering at call entry.
 
 The slow configuration has matching written lower and upper bounds of `2000*n` ns.
 The fast bounds remain `1000*n` through `1200*n` ns; its lower bound is conservative.
@@ -219,10 +223,11 @@ protection and complete paper proofs remain open.
 
 ## Check this example
 
-Run the [VM regression](../../../ftq_vm/test_compact_routing.py) from the repository root:
+Run the resource VM's tests from the repository root; this example's cases are
+[compact_routing.cases](../../../ftq_vm/ocaml/test/cases/compact_routing.cases):
 
 ```sh
-python -m unittest ftq_vm.test_compact_routing
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

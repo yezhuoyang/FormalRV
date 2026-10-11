@@ -106,19 +106,11 @@ From the repository root:
 
 ```text
 python -m ftq_vm run-sysprog FormalRV/Examples/IdleMaintenance/parallel_nested.sysprog --json
-python -m ftq_vm.audit_composition --lean --report compiler/_scratch/resource-review/COMPOSITION_AUDIT.json
+python -m unittest ftq_vm.test_idle_maintenance
+dune runtest --root ftq_vm/ocaml
 ```
 
-The audit freshly elaborates all proof files, requires every `#verify_clean` gate,
-runs the independent VM and Python regressions, and checks source hashes before
-and after validation. VM output is never a Lean proof premise.
-
-The current `COMPOSITION_AUDIT.json` checkpoint is PASS: 20 generic composition rules,
-47 clean example/control declarations, four positive programs, seven negative controls,
-and 126 Python tests. All 266 recorded input hashes were rechecked after the run.
-The separate OCaml scheduler regression passed its 26 cases in `composition-compiler.log`;
-this audit does not claim a new compiler correctness theorem. Recheck hashes before
-using the report after further edits.
+VM output is never a Lean proof premise.
 
 Seven controls remove decoding or release, start a controlled gate before routing
 completes, overlap calls sharing data or records, or reduce decoder capacity. The

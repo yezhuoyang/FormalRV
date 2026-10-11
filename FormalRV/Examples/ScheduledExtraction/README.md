@@ -19,7 +19,7 @@ The local [Bounds.lean](Bounds.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.ScheduledExtraction.Bounds
-python -m unittest ftq_vm.test_scheduled_extraction
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
@@ -79,8 +79,11 @@ its generic theorem connects that order to the existing CSS per-check observable
 
 `OrderControls.lean` records why the ordering obligation matters. The deliberate negative fixture
 `late_h.sysprog` moves the first ancilla H after its CNOTs. Its unsorted token sequence still
-matches, but execution-order recognition and named-stream preservation both reject it. The VM
-independently reports `DEPENDENCY_ORDER`. This is not an accepted VM program.
+matches, but execution-order recognition and named-stream preservation both reject it. The Python
+VM reports `DEPENDENCY_ORDER`. The resource VM validates the listing (17,400 ns, 8 qubits) and
+counts nothing for it in `protocol_findings`: it orders events by time and does not check source
+order, one of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
+This is not an accepted program.
 
 `Bounds.lean` proves schedule-independent primitive-work floors: 4000 ns on the parallel machine
 and 6800 ns on the one-gate machine. Every schedule of the parallel fixture also needs at least
@@ -123,7 +126,8 @@ and the two source-code AST modules. `late_h.sysprog` is a deliberately edited n
 Build the extraction example modules, `QecInputs`, `InputPrograms`, `OrderControls`, `RecordFrame`,
 `Bounds`, and
 `FormalRV.Examples.CallMemory.PulseFamily` with Lake. Run
-`python -m unittest ftq_vm.test_scheduled_extraction` for the focused independent checks.
+`dune runtest --root ftq_vm/ocaml` for the focused VM cases
+(`ftq_vm/ocaml/test/cases/scheduled_extraction.cases`).
 The broader regression command is `python -m unittest discover -s ftq_vm -p 'test_*.py'`.
 Audit output and artifact hashes are in
 `compiler/_scratch/resource-review/SCHEDULED_EXTRACTION_AUDIT.json`.

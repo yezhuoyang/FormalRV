@@ -62,27 +62,24 @@ and 10^18 both have 17 proof-body nodes; this checks instance sharing, not compi
 
 ## Run the audit
 
-Build `DecodeResponsePorts.lean` and `Local.lean`, exporting their `.olean` files and the logs
-named in `audit.py`, with `ExitCode=0` recorded after successful completion. Build the six
-compiler tests listed there under `compiler/_build_resource_review`, then run:
+Build `DecodeResponsePorts.lean` and `Local.lean`, then run from the repository root:
 
 ```sh
-python FormalRV/Examples/DecoderPorts/audit.py
+dune runtest --root ftq_vm/ocaml
 ```
 
-The audit regenerates seven nested examples and 29 extraction inputs, requires exact byte
-agreement, runs the independent VM, and reimports the saved clean Lean declarations. It also
-tests decoder capacity, classical bandwidth, qubit capacity, borrowed-qubit overlap, and early
-decode rejection. It records input hashes and refuses changes during verification. Imported
-root artifacts are checked, but every transitive Lean dependency is not rebuilt by this script.
+The cases of this folder's seven listings are
+[`decoder_ports.cases`](../../../ftq_vm/ocaml/test/cases/decoder_ports.cases). The resource VM
+validates the source and checked listings at the completions of the table above and 2 qubits.
+It refuses reduced decoder capacity, classical bandwidth and qubit capacity, borrowed-qubit
+overlap, and an early decode. It validates `queued_unsafe` at 5,500 ns; the response bound is
+the separate check described above.
 Eight extraction snapshots were refreshed to include earlier releases in their unused
 ancilla-data helper. Their executed schedules did not change; all eight full small certificates
 and their lower-bound module were rebuilt for the exact refreshed inputs.
 
-The current `AUDIT.json` records 63 clean-check invocations, four sharing checks, 22 VM tests,
-six compiler regressions, and 36 byte-identical regenerated files. All eight extraction resource
-observations and their all-service bounds were independently imported, together with the
-separate universal LP2 lower bounds.
+All eight extraction resource observations and their all-service bounds were independently
+imported, together with the separate universal LP2 lower bounds.
 
 Conditional outputs, imported syndrome inputs, and arbitrary parametric caller analysis still
 need interfaces. The new compiler inference rejects these instead of assuming ready records.

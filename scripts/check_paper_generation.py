@@ -17,7 +17,7 @@ import tempfile
 
 try:
     from program_sources import is_stage_folder, read_program_bytes
-except ImportError:  # imported as `scripts.check_paper_generation` (scripts/vm_audits/audit_ge2021_data_capacity.py)
+except ImportError:  # imported as `scripts.check_paper_generation`
     from scripts.program_sources import is_stage_folder, read_program_bytes
 
 ROOT = Path(__file__).resolve().parents[1]

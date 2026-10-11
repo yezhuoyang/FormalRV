@@ -1,0 +1,20 @@
+listing trillion from FormalRV/Examples/SystemSymbolic/trillion_nested.sysprog
+
+listing readout from FormalRV/Examples/GE2021Readout/readout.sysprog
+
+listing masked from FormalRV/Examples/GE2021Masked/contracted.sysprog
+
+case trillion_nested_iterations
+  of trillion
+  note the synthetic nested loop: 9 trillion instructions and 4 trillion calls, not expanded
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3300000000000000 peak_qubits_upper_bound=2 services=1,0,0,0,0,2 no-findings
+
+case ge2021_readout_component
+  of readout
+  note the distance-27 GE2021 readout component; not the full algorithm
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=116787945 peak_qubits_upper_bound=2871 services=96,0,12,192,12,20 no-findings
+
+case ge2021_masked_component
+  of masked
+  note the one-active-bit GE2021 masked preparation component; not the full algorithm
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=2382107 protocol_findings.record_overwrite.count=0

@@ -46,8 +46,7 @@ Independent VM mutations reject a wrong output count, missing factory release, a
 return. Run from the repository root:
 
 ```text
-python -m unittest ftq_vm.test_lease_transfer
-python -m ftq_vm.audit --suite LeaseTransfer --lean
+dune runtest --root ftq_vm/ocaml
 ```
 
 These are concrete upper-bound and ownership-refinement tests. They add no universal optimality
@@ -61,7 +60,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.LeaseTransfer.Proofs
-python -m unittest ftq_vm.test_lease_transfer
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

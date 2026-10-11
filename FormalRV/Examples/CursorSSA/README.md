@@ -82,9 +82,8 @@ or one syndrome record. Released names remain part of the historical frame. A ne
 regression also rejects reusing the first allocation call's retired name in the second,
 sequential call, with `SSA_REALLOCATION` at 500 ns.
 
-`VM_AUDIT.json` records all seven independent executions, machines, input hashes and
-historical counts. `scripts/vm_audits/audit_cursor_ssa.py` calls the existing independent VM parser,
-expander and executor; it does not implement a replacement simulator.
+The six complete executions and that control are cases of
+`ftq_vm/ocaml/test/cases/cursor_ssa.cases`.
 
 ## Validation and remaining boundary
 
@@ -98,7 +97,7 @@ Replay from the repository root:
 
 ```text
 lake build FormalRV.Examples.CursorSSA.Calls FormalRV.Examples.CursorSSA.Extraction FormalRV.Examples.CursorSSA.Parametric FormalRV.Examples.CursorSSA.Factory
-python scripts/vm_audits/audit_cursor_ssa.py FormalRV/Examples/CursorSSA/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

@@ -49,16 +49,15 @@ fidelity, universal compiler correctness, or the whole paper.
 
 ## Recheck the evidence
 
-From the repository root; these are substantial component builds and VM runs:
+From the repository root; the first command is a substantial component build:
 
 ```powershell
 python -X utf8 scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/execution_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/source_inputs.json --jobs 2
-python -X utf8 FormalRV/Examples/GE2021PreparationShared/execution_audit.py
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021PreparationShared/relocated.sysprog --json --validate-resources
 ```
 
-[EXECUTION_AUDIT.json](EXECUTION_AUDIT.json) is saved evidence, not a fresh verdict
-after edits. The audit rebinds source bytes, checks proof prerequisites and runs
-the full two-call VM control. Integration with paper-scale arithmetic, factories,
+The resource VM validates the full two-call control `relocated.sysprog` at
+1,358 qubits and 22,792,727 ns. Integration with paper-scale arithmetic, factories,
 and the complete workload remains in the [GE2021 audit](../../Audit/GidneyEkera2021/README.md).
 
 <details>
@@ -99,7 +98,9 @@ The input program spec declares 729/1,457 qubit and 9,568,125/11,500,000 ns
 lower/upper bounds. The lower time comes from compulsory routing work, not from
 the chosen schedule's reservation. The 729-qubit lower bound comes from the
 collective return requiring all prepared-block qubits to be simultaneously live.
-The VM independently checks these claims; its result is not a Lean premise.
+The resource VM checks the two upper claims and does not read the lower ones
+(`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`); its result is not a
+Lean premise.
 
 The lower time is a property of the program, not of one compiler's encoder: the
 source says only `prepare |Y+>`. 27 extraction rounds route `52 * 2 + 676 * 4`
@@ -115,11 +116,10 @@ only 9,611,750 ns, so R2's number was not a program bound. For this listing,
 was regenerated with the compiler of 2026-10-01, which also normalises three
 arithmetic expressions (for example `8*rv_prepare_batch`).
 
-`audit.py` recompiles byte for byte, checks all public interfaces, reuses the
-independent forward stabilizer encoder audit, checks eight small machine/code
-variants and failure controls, and independently imports the saved Lean roots
-with current text binding. Only a fresh `AUDIT.json` with `status: PASS` certifies
-that this entire audit finished.
+The resource VM validates the eight small machine/code variants of
+`../SharedPreparation` with the figures of that README, which also says what it
+does on their failure controls: deficient supplies are refused, and the copies
+without decoding or with a 628-qubit private reservation are validated.
 
 The small complete surface-code control is in `../SharedPreparation/Surface.lean`.
 The new general `PublicRoutingFromProtocol` rule proves local routing from an
@@ -178,11 +178,12 @@ general range/SSA rules, avoiding quadratic pairwise checks. The one-time
 instruction-image comparison uses bounded kernel-checked pieces; the caller
 reuses its theorem rather than repeating the comparison.
 
-Run `relocation_audit.py` after building `relocation_proofs.json`. A fresh
-`RELOCATION_AUDIT.json` records the independent import and live source binding,
-the full preparation VM result, eight small machine/code controls, and refusal
-of overlapping workspace, hidden pending syndrome outputs, and a 628-qubit
-private reservation. It explicitly records that the full paper is not proved.
+On copies of `input.sysprog` the resource VM refuses an overlapping workspace
+(`USE_AFTER_RELEASE`). It validates the copies with hidden pending syndrome
+outputs or a 628-qubit private reservation and counts nothing: it does not read
+`resource_interface` clauses, a rule listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. The full paper is not
+proved.
 
 `PlacementBoundary.certificate` now bundles the **canonical public gadget
 contract** for arbitrary addresses and entry times. It binds the same actual
@@ -224,12 +225,11 @@ operation-list equality without reducing the body. On the observed local build,
 this reduced the public boundary module from 105.2 seconds to 31.1 seconds.
 These are observed module times, not a guarantee for other machines or cold builds.
 
-Build `placement_proofs.json`, then run `placement_audit.py`. A fresh
-`PLACEMENT_AUDIT.json` checks the exact live SysProg, independently imports the
-proofs, runs the full preparation VM, tests three shifted-address controls with
-one/three/seven calls, repeats eight machine/code controls, and rejects three
-invalid public boundaries. It records compiler reproduction as earlier evidence
-for the unchanged source bytes, not as a new compiler build.
+Build `placement_proofs.json`. The resource VM validates the full preparation
+and three shifted-address controls that call the actual helper one/three/seven
+times, each at 1,358 qubits and its hand-calculated completion (402,600 ns,
+1,217,400 ns and 2,633,600 ns). Of the three invalid public boundaries above it
+refuses the overlapping workspace and validates the other two.
 
 The maintenance loop now has a source-linked compositional proof.
 `PreparationProtocol` uses each extraction's public record contract to prove the
@@ -263,13 +263,15 @@ at 1,735,720 ns; the upper completion above includes that entry epoch.
 Capacity changes reuse the universal service/work theorems. Changing a primitive
 latency changes the schedule and remains an additional revalidation obligation.
 
-Build `composition_proofs.json`, then run `placement_audit.py --composition`.
-`COMPOSITION_AUDIT.json` records an independent kernel import, live input binding,
-the full preparation VM run and the earlier placement/machine controls. Additional
-decoder controls accept exactly 182 bits/us, reject 181 bits/us, reject zero
-decoder slots, and reject omitted decoding. Increasing decoder latency from
-12,000 to 12,001 ns while keeping the schedule fixed is also rejected: the next
-opaque call overlaps the decoder and reserves 13 decoder slots against 12.
+Build `composition_proofs.json`. On copies of `input.sysprog` the resource VM
+accepts exactly 182 bits/us and refuses 181 bits/us and zero decoder slots
+(`CAPACITY_NOT_ADMITTED`). It validates the copy with omitted decoding and
+counts 19,656 bits in the report-only finding `syndrome_never_decoded` of
+`protocol_findings`; the rule is one of those listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. Increasing decoder latency
+from 12,000 to 12,001 ns while keeping the schedule fixed is also refused: each
+decoder then runs 1 ns into the next batch, and the VM charges the overlapping
+batches together (`CAPACITY_NOT_ADMITTED`, 192 gate slots against 96).
 These altered-machine controls are
 independent VM evidence; they do not claim new complete Lean program certificates.
 
@@ -302,13 +304,11 @@ composition and certificate modules took 29 and 23 seconds respectively; these
 are incremental timings, excluding the one-time encoder checks and independent
 audit, not promises for a cold build or changed instruction latencies.
 
-Build `closure_proofs.json`, then run `placement_audit.py --closure`. Only a fresh
-`CLOSURE_AUDIT.json` with `status: PASS` establishes that all its checks finished.
-It includes a fresh independent kernel import and the actual 166,868-instruction
-VM run. In addition to the earlier controls, 1,358 machine qubits passes and
-1,357 fails, ancilla bandwidth 19 qubits/us fails against demand 20, and omitting
-the final release fails with `ANCILLA_LEAK`. Machine/source files stay unchanged;
-failure controls run on temporary copies.
+Build `closure_proofs.json`. The resource VM validates the actual
+166,868-instruction listing. On copies of it, 1,358 machine qubits passes and
+1,357 fails, ancilla bandwidth 19 qubits/us fails against demand 20 (both
+`CAPACITY_NOT_ADMITTED`), and omitting the final release fails with
+`ANCILLA_LEAK`.
 
 `WholeCertificate.certificate` now assembles the complete canonical
 `VMResources.Certificate` for this standalone fragment. It includes opcode and
@@ -319,16 +319,13 @@ upper budget. `ssa` covers allocation and record identities; `written_lower` and
 permutation/retiming of the same instructions. `realized_lower` supplies the
 actual admitted schedule as a member of that class, so the lower theorem is not
 vacuous. The stronger proved upper bounds are **1,358 qubits / 11,396,320 ns**;
-the universal lower bounds are **729 qubits / 9,743,500 ns**. See the fresh
-`CLOSURE_AUDIT.json` for independent validation of the exact inputs.
+the universal lower bounds are **729 qubits / 9,743,500 ns**.
 
 **Still open:** the full `cPrepMasked` and GE2021 Shor resource theorems.
 This standalone fragment releases its prepared block at the end; using it as a
 state-producing gadget also needs the actual consumer's returned-ownership
 contract. Arithmetic/factory contracts and whole-Shor composition remain
-necessary. The audit's legacy `large_preparation_resource_theorem: false` does
-not negate the standalone certificate; no full enclosing preparation or paper
-theorem is claimed.
+necessary. No full enclosing preparation or paper theorem is claimed.
 The old flat artifact and its proofs remain reference evidence; the current
 compiler intentionally requires extraction contracts and produces this new
 hierarchical output instead of reproducing the old flat listing.
@@ -345,8 +342,8 @@ service certificate still enforces those reservations.
 fresh bands symbolically. `WholeAllocations` proves that the entire source uses
 exactly **20,385 distinct historical allocation identities**, including retired
 workspace, and discharges canonical allocation and record SSA. Historical names
-are not simultaneous physical capacity. The independent VM rejects reuse of
-the first round's retired workspace in the next batch with `SSA_REALLOCATION`.
+are not simultaneous physical capacity. The resource VM refuses reuse of
+the first round's retired workspace in the next batch (`LOOP_PRIVATE_ALIAS`).
 
 `PrimitiveOwnershipPrefix` joins a saved structured continuation to its literal
 primitive prefix without comparing every pair of primitive footprints.
@@ -354,8 +351,10 @@ primitive prefix without comparing every pair of primitive footprints.
 exclusion certificate for the actual witness. Calls reserve their full spans;
 internal idle gaps cannot license overlapping access to their borrowed qubits.
 `WholeSourceCertificate.obligations` bundles ownership, services, and completion
-in the existing `VMResources.SourceObligations` type. The VM control that shortens
-the round interval by one nanosecond fails with `CALL_OWNERSHIP`.
+in the existing `VMResources.SourceObligations` type. The resource VM refuses the
+control that shortens the round interval by one nanosecond as a capacity excess
+(`CAPACITY_NOT_ADMITTED`): it charges the two overlapping calls together, 192 gate
+slots against 96.
 
 `RegisterBoundsTransport.resourceImage` generalizes the existing address-bound
 rule to physical renamings across register namespaces. The older API delegates
@@ -365,26 +364,22 @@ justify a supported instruction. `StaticSeed` checks the extraction once;
 `PlacementAdmission` transports it for arbitrary caller bindings, bases and
 entry times; `WholeStatic` quantifies over both nested loops. `CallerStatic`
 caches the literal encoder prefix separately. Reducing either declared ancilla
-or syndrome width by one makes the VM reject the last maintenance call with
-`REGISTER_BOUNDS`, testing coverage beyond the first loop iteration.
+or syndrome width by one makes the resource VM refuse the listing with
+`REGISTER_BOUNDS`; only the last maintenance batch reaches the removed address,
+so this tests coverage beyond the first loop iteration.
 
 The final assembly uses the existing `ExecutionComposition.verified` rule;
 it does not simplify the entire interpreter to re-establish a saved execution.
 Its observed incremental build took **52.6 seconds**, excluding dependency
 rebuilds and the independent audit. The source loops and gadget boundaries remain
 intact. This is not a cold-build or future machine-retuning performance guarantee.
-The 2026-09-18 closure audit passed for **84 modules / 470 declarations**, with
-**942 clean-check invocations** including fresh text bindings. Its independent
-Lean import took 298.9 seconds; the complete audit, including the VM and all
-failure controls, took 576.5 seconds.
 
-For incremental validation, the builder and audit accept `--reuse-audit PATH`
+For incremental validation, the builder accepts `--reuse-audit PATH`
 pointing to an immutable copy of a previous successful audit. Reuse requires
 identical hashes for the complete transitive Lean source/artifact closure,
 external source inputs, and toolchain. Timestamp-only changes do not invalidate
 identical proofs. Missing or changed dependencies still force rebuilding; a lost
-root log requires a fresh Lean import of its checked declarations. The final
-audit always independently imports and checks all reported declarations.
+root log requires a fresh Lean import of its checked declarations.
 Eight cache controls cover timestamp changes, changed transitive inputs, missing
 artifacts, new or omitted source inputs, failed logs, and invalid/replaced
 snapshots. This does not eliminate the one-time cost of rebuilding a leaf whose
@@ -421,24 +416,28 @@ release through the append theorem. This avoids reducing the 166,867-operation
 preparation when changing only its proof interface. Identity deduplication also
 uses the proved SSA history instead of evaluating a quadratic scan.
 
-The independent VM executes the returning gadget followed by a caller gate and
-release: **166,869 operations**, **1,358 qubits**, **11,396,360 ns**. Its lower-bound
-auditor now includes the actual returned allocation as a mandatory boundary
-footprint; it does not trust the declared return count or the observed peak.
-Small tests reject inflated lower claims, incorrect returns, and use of an
-incidental intermediate peak as a universal lower bound. The focused audit is:
+The resource VM validates the returning gadget followed by a caller gate and
+release: **166,869 operations**, **1,358 qubits**, **11,396,360 ns**. The Python
+VM's lower-bound auditor includes the actual returned allocation as a mandatory
+boundary footprint; it does not trust the declared return count or the observed
+peak. The resource VM does not read lower claims. In
+[return_lower_bound.cases](../../../ftq_vm/ocaml/test/cases/return_lower_bound.cases)
+it refuses an incorrect return count and a gadget that releases an output it
+declares returned (`GADGET_RETURN_SPEC`), and it validates the listing with an
+inflated lower claim and counts nothing; that rule is one of those listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. The run on the returning
+gadget is:
 
 ```sh
-python FormalRV/Examples/GE2021PreparationShared/retained_audit.py --reuse-audit <saved-PASS-audit.json>
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021PreparationShared/retained.sysprog --json --validate-resources
 ```
 
-`RETAINED_AUDIT.json` records fresh Lean imports, exact source hashes and VM
-failure controls. The 2026-09-18 returning-boundary audit passed for **67 checked
-declarations / 136 clean checks** in **189.1 seconds**, including the positive VM
-run and rejection of early caller use, an omitted release, an incorrect return
-count, and insufficient ancilla bandwidth. The focused Python suite passed
-**41 tests**. This storage/service checkpoint predates the complete public
-contract described below. It is not the full `cPrepMasked` or GE2021 Shor theorem.
+On copies of `retained.sysprog` the resource VM refuses early caller use
+(`QUBIT_BUSY`), an omitted release (`ANCILLA_LEAK`), an incorrect return
+count (`GADGET_RETURN_SPEC`), and insufficient ancilla bandwidth
+(`CAPACITY_NOT_ADMITTED`). This storage/service checkpoint predates the complete
+public contract described below. It is not the full `cPrepMasked` or GE2021 Shor
+theorem.
 
 `RetainedPublic.certificate` now seals the returning preparation in the canonical
 **`PublicGadgetContract.Certificate`**. The parsed wrapper's source, named budgets,
@@ -458,31 +457,22 @@ is exported. `SourceFieldExtension` and `SourceStackExtension` reuse an existing
 layout when adding a wrapper with unchanged child declarations. They preserve
 group/action data and reuse the proved ledger instead of recomputing it.
 
-Run the complete public-boundary audit with:
-
-```text
-python FormalRV/Examples/GE2021PreparationShared/retained_audit.py --public --reuse-audit <saved-PASS-audit.json>
-```
-
-Only `PUBLIC_AUDIT.json` with `status: PASS` records a completed fresh import and
-VM audit of this stronger boundary. In addition to the returning-boundary tests,
-it rejects a removed local route and an under-declared record footprint. The
+This stronger boundary has two further controls on copies of `retained.sysprog`.
+The resource VM validates both: it counts the copy without one local route in
+the report-only finding `gate_without_route` of `protocol_findings` (one gate),
+and it counts nothing for the copy with an under-declared record footprint,
+because it does not read `resource_interface` clauses. Both rules are among
+those listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. The
 wrapper is still a checked refactoring of the preparation fragment, at its fixed
 entry and identities. Integration/relocation inside `cPrepMasked`, arithmetic and
 factory contracts, and the complete GE2021 Shor resource theorem remain open.
 
-The 2026-09-18 public-boundary audit **passed** for **104 declarations / 210 clean
-checks** in **246.5 seconds**. Its positive VM run retained the expected 166,869
-operations, 1,358-qubit peak and 11,396,360-ns caller completion. All six failure
-controls rejected with their expected errors. The focused VM/cache suite passed
-42 tests and the audit-gate suite passed 14 tests. After validation, the build
-planner reported no stale modules in under one second.
-
-Build planning now requests an audited-closure exemption only for stale artifacts.
-Fresh modules still receive their normal dependency checks and the final audit's
-independent import. This avoids repeatedly traversing overlapping dependency
-closures. A regression test asserts that a fully fresh build plan performs no
-unnecessary cache-closure checks; the existing invalidation tests still apply.
+After this checkpoint the build planner reported no stale modules in under one
+second. Build planning now requests an audited-closure exemption only for stale
+artifacts. Fresh modules still receive their normal dependency checks. This
+avoids repeatedly traversing overlapping dependency closures. A regression test
+asserts that a fully fresh build plan performs no unnecessary cache-closure
+checks; the existing invalidation tests still apply.
 
 `RetainedClock.certificate` now transports that complete public contract to **every
 natural-number entry time**. `RetainedClock.call` still exposes one ownership action
@@ -512,27 +502,22 @@ The reservation clock equalities now live in `ReservationAdmissionClock`.
 guarded-path API delegates to it. This removed an unrelated semantic dependency
 chain: the observed new build plan dropped from 393 stale modules to three.
 The legacy guarded module's complete build still requires the separately missing
-`FormalRV.QParamSpecPPM.Semantics.CleanLowering` artifact; it is outside this audit's imports.
+`FormalRV.QParamSpecPPM.Semantics.CleanLowering` artifact; it is outside these modules' imports.
 
-Run the new source-bound Lean and independent VM audit with:
-
-```text
-python FormalRV/Examples/GE2021PreparationShared/clock_audit.py --reuse-audit <saved-PASS-audit.json>
-```
-
-`CLOCK_AUDIT.json` must report `PASS`. It checks delayed VM entries including one
-beyond 2^32 ns, and rejects early use/release, insufficient physical qubits,
-insufficient preparation/routing/classical bandwidth, and insufficient declared
-gate/decoder reservations. The gadget definitions and their elapsed specifications
+The VM controls of this step are copies of `retained.sysprog` whose three caller
+timestamps and program deadline are delayed, by 7,654,321 ns and by
+4,294,967,313 ns (beyond 2^32 ns). The resource VM validates both at 1,358 qubits
+and a completion of the delay plus 11,396,360 ns. On the first delayed copy it
+refuses early use and early release (`QUBIT_BUSY`), and insufficient physical
+qubits, insufficient preparation/routing/classical bandwidth, and fewer gate or
+decoder slots than the declared reservations (`CAPACITY_NOT_ADMITTED`). The
+gadget definitions and their elapsed specifications
 remain unchanged; only caller timestamps and the program's concrete deadline move.
 The entire GE2021 theorem remains open: address relocation, actual `cPrepMasked`
 integration, its surgery steps, arithmetic/factory contracts and whole-Shor
 composition have not been established by this preparation milestone.
 
-The 2026-09-18 clock audit **passed**: **37 checked declarations / 76 clean
-checks**, two delayed VM schedules, and all eight failure controls, in **258.9
-seconds**. It freezes 896 source/artifact inputs and checks the two live SysProg
-text bindings. A separate caller specialization at a large epoch and admission
+A separate caller specialization at a large epoch and admission
 on a 1,358-qubit machine passed clean checks in **44.1 seconds**, reusing the
 universal preparation proof. Both preserved guarded-path compatibility aliases
 were also checked from their exact source declarations using the small import.
@@ -578,8 +563,9 @@ The VM control calls preparation at `(abase, sbase) = (17, 13)` and `(30000, 400
 Each call is followed by one 40-ns H gate and explicit release of all returned
 qubits. Manual composition gives `7 + 2 * (11,396,320 + 40) = 22,792,727 ns` and
 1,358 simultaneous qubits. Its routing work gives a 19,487,000-ns program floor.
-The independent VM agrees: 333,738 physical instructions, with both preparation
-calls and their nested extraction calls checked against explicit interfaces.
+The resource VM agrees with the upper figures: it validates 333,738 physical
+instructions at 1,358 qubits and 22,792,727 ns, with both preparation calls and
+their nested extraction calls held to their declared budgets.
 
 `routing_capacity_floor` exposes the inequality
 `116,922,000 <= routing_capacity * (completion - entry)` for **any** supplied
@@ -599,23 +585,17 @@ Reproducible checks:
 
 ```text
 python scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/relocation_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/relocation_inputs.json --reuse-audit <saved-PASS-audit.json> --jobs 2
-python FormalRV/Examples/GE2021PreparationShared/relocation_audit.py --vm-only
-python FormalRV/Examples/GE2021PreparationShared/relocation_proof_audit.py --reuse-audit <saved-PASS-audit.json>
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021PreparationShared/relocated.sysprog --json --validate-resources
 ```
 
-The last gate independently imports all new Lean roots and checks all three live
-SysProg text bindings. It reuses the completed VM audit only when every frozen VM
-input is unchanged, including the audit driver. This avoids rerunning all negative
-simulations after a proof-only edit. `RELOCATION_AUDIT.json` is the combined result;
-it deliberately keeps the full-paper and parametric-wrapper-expansion flags false.
-
-The 2026-09-18 relocation audit **passed**: **40 declarations / 83 clean
-checks**, three live SysProg text bindings, the two-call VM execution, and all
-**11 negative controls**. The VM audit took **378.7 seconds**; the independent
-proof/import-and-hash gate took **65.3 seconds**, without replaying those VM
-simulations. Reused qubit names, reused syndrome names, early use/release,
-insufficient preparation/routing/classical bandwidth, gate/decoder reservations,
-physical capacity, and one missing returned-qubit release were all rejected.
+There are **11 negative controls** on copies of `relocated.sysprog`. The resource
+VM refuses ten: reused qubit names (`SSA_REALLOCATION`), early use and early
+release (`QUBIT_BUSY`), insufficient preparation/routing/classical bandwidth,
+gate/decoder slots and physical capacity (`CAPACITY_NOT_ADMITTED`), and one
+missing returned-qubit release (`ANCILLA_LEAK`). It validates the copy with
+reused syndrome names and counts 19,656 bits in the report-only finding
+`record_overwrite` of `protocol_findings`; the rule is one of those listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 The final scoped build plan reported no stale modules. The scope limitations
 above remain: this is not the full GE2021 theorem or a complete Lean certificate
 for the parameterized two-call source program.
@@ -653,26 +633,18 @@ Reproduce the source-linked gate:
 
 ```text
 python scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/source_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/source_inputs.json --reuse-audit <saved-PASS-audit.json> --jobs 2
-python FormalRV/Examples/GE2021PreparationShared/source_audit.py --reuse-audit <saved-PASS-audit.json>
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021PreparationShared/relocated.sysprog --json --validate-resources
 ```
 
-`SOURCE_AUDIT.json` records independent kernel checks and live source-text bindings.
-It checks every input hash before reusing the baseline VM's two-call run and 11
-negative controls. It additionally executes a complete two-call VM control under
-the compact, faster-routing machine. Its complete changed machine and adjusted
-lower specs are saved in
-`compiler/_scratch/resource-review/relocated-capacity-control.sysprog` for review.
+A further VM control is a copy of `relocated.sysprog` under the compact,
+faster-routing machine (1,358 qubits, zero factories, 24 qubits/us of routing).
+The resource VM validates it with the same 333,738 instructions, 1,358 qubits
+and 22,792,727 ns completion. By the routing-work inequality its whole-control
+floor falls from 19,487,000 to 9,743,500 ns. The scoped incremental build plan
+was empty, and the new proof modules contain no unfinished or native proof
+escapes.
 
-The 2026-09-18 source audit **passed: 63 declarations / 129 clean checks** in
-140.3 seconds, including the fresh capacity-control VM run. The baseline VM and
-all 11 negative controls were freshly rerun separately in 408.3 seconds. The
-capacity control retained 333,738 instructions, 1,358 physical/reserved qubits and
-22,792,727 ns completion; its whole-control routing-work floor changed from
-19,487,000 to 9,743,500 ns. The scoped incremental build plan was empty after the
-audit, and the new proof modules contain no unfinished or native proof escapes.
-
-The source-only audit above predates the public-boundary gate below; its false
-opaque-call flag describes that earlier checkpoint.
+The source-only checkpoint above predates the public-boundary gate below.
 
 ### Parametric preparation call boundary
 
@@ -702,22 +674,18 @@ and entry time 10^18 ns, with a bounded elaboration budget.
 
 ```text
 python scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/boundary_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/source_inputs.json --reuse-audit <saved-PASS-audit.json> --jobs 2
-python FormalRV/Examples/GE2021PreparationShared/boundary_audit.py --reuse-audit <saved-PASS-audit.json>
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021PreparationShared/relocated.sysprog --json --validate-resources
 ```
 
-`BOUNDARY_AUDIT.json` is the result of this gate. It requires independent Lean
-imports and live source bindings, then freshly executes the two-call VM control.
-It reuses the 11 failure controls only after checking every recorded input hash.
-The report separately records the parametric call certificate, enclosing program
-composition and whole-paper theorem; passing one does not assert the others.
+The parametric call certificate, the enclosing program composition and the
+whole-paper theorem are separate claims; one does not assert the others.
 
-The 2026-09-18 boundary audit **passed: 128 declarations / 259 clean checks**,
-with three live source-text bindings, in 238.0 seconds including the fresh VM
-comparison. The VM again executed 333,738 instructions at 1,358 physical/reserved
-qubits and 22,792,727 ns. All 11 negative controls were freshly rerun and passed
-in the accompanying `RELOCATION_VM_AUDIT.json` (437.0 seconds). They reject reused
-qubit/record identities, early access/release, insufficient bandwidth, insufficient
-decoder/gate reservations, insufficient qubits and an unreleased returned ancilla.
+The resource VM validates the two-call control at 333,738 instructions, 1,358
+qubits and 22,792,727 ns. The 11 negative controls are those listed above: it
+refuses reused qubit identities, early access/release, insufficient bandwidth,
+insufficient decoder/gate slots, insufficient qubits and an unreleased returned
+ancilla, and it validates the copy with reused record identities, which it
+counts in `record_overwrite`.
 
 The incremental build plan is empty. Its cache now propagates the timestamp of
 an unchanged audited import rather than newer timestamps elsewhere in that
@@ -733,9 +701,9 @@ attachment and extension to the full workload remain separate obligations.
 
 ### Exact two-call ownership, services and completion
 
-The next checkpoint, `CALLER_AUDIT.json`, **passed on 2026-09-18**. It covers the
-six actual statements at the end of `relocated.sysprog`, including its declared
-`witness n=17`. `CallerAdmission.certificate` is a canonical
+The next checkpoint, of 2026-09-18, covers the six actual statements at the end
+of `relocated.sysprog`, including its declared `witness n=17`.
+`CallerAdmission.certificate` is a canonical
 `SourceServices.Certificate`; `CallerWitness.completed` is the canonical source
 completion certificate. These close the ownership, service and completion parts
 of the enclosing caller obligation described above.
@@ -770,27 +738,20 @@ kernel memory failure caused by specializing and simplifying a large concrete
 summary; the memory limit was not increased. The caller does not unroll either
 preparation's loops or replay its physical implementation.
 
-The audit independently checked **114 declarations / 231 clean checks**, bound
-three live SysProg texts, and freshly executed all **333,738 physical instructions**
-in the two-call VM control. The VM reported **1,358 physical/reserved qubits** and
-**22,792,727 ns**. Its routing-work lower-bound evidence remained **19,487,000 ns**.
-The eleven existing negative controls were reused only after every recorded input
-hash matched. A final incremental build check found no stale modules.
-
-This run took **330.3 seconds** on the shared host: **262.2 seconds** for the
-independent Lean import/check and **48.0 seconds** for the fresh VM execution.
-The audit freezes 979 source, artifact and evidence inputs. These timings exclude
-the initial compilation of new proof modules.
+The resource VM validates all **333,738 physical instructions** of the two-call
+control at **1,358 qubits** and **22,792,727 ns**. A final incremental build
+check found no stale modules.
 
 ```text
 python scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/caller_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/source_inputs.json --reuse-audit <saved-PASS-audit.json> --jobs 2
-python FormalRV/Examples/GE2021PreparationShared/caller_audit.py --reuse-audit <saved-PASS-audit.json>
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021PreparationShared/relocated.sysprog --json --validate-resources
 ```
 
 **Scope remains explicit:** the two-call physical execution/protocol composition
-and full-file `VMResources.Certificate` are still required. The program's printed
-lower bounds currently have VM evidence; this checkpoint does not prove them for
-the entire caller. The previously proved per-preparation lower bounds remain
+and full-file `VMResources.Certificate` are still required. At this checkpoint
+the program's printed lower bounds had only the Python VM's evidence; the
+checkpoint does not prove them for the entire caller. The previously proved
+per-preparation lower bounds remain
 available for composition. Next steps are to compose those saved physical and
 public protocol rules, then reuse the complete boundary in `cPrepMasked` and the
 arithmetic/factory families. The whole GE2021 resource theorem remains unproved;
@@ -848,23 +809,12 @@ range arithmetic, not enumeration or sorting of the historical identities.
 Reproduce the new checkpoint:
 
 ```text
-python scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/execution_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/source_inputs.json --reuse-audit FormalRV/Examples/GE2021PreparationShared/CALLER_AUDIT.json --jobs 2
-python FormalRV/Examples/GE2021PreparationShared/execution_audit.py
+python scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021PreparationShared/execution_proofs.json --inputs-json FormalRV/Examples/GE2021PreparationShared/source_inputs.json --jobs 2
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021PreparationShared/relocated.sysprog --json --validate-resources
 ```
 
-`EXECUTION_AUDIT.json` must report `PASS`. The gate independently imports the new
-proofs, binds three live SysProg texts, verifies every frozen prerequisite hash,
-and executes the complete two-call program afresh in `ftq_vm`. The eleven earlier
-rejection controls are reused only when all their recorded inputs still match.
-The gate keeps `full_GE2021_resource_theorem` false explicitly.
-
-The 2026-09-18 execution audit **passed: 104 declarations / 211 clean checks**,
-with three live source bindings and 1,031 frozen inputs. The fresh VM executed
-333,738 instructions and reproduced 1,358 physical/reserved qubits and
-22,792,727 ns completion. Its routing-work floor was 19,487,000 ns. All eleven
-negative-control input sets matched their saved evidence. The gate took **271.9
-seconds** on the shared host: **192.8 seconds** for independent Lean checking and
-**63.7 seconds** for the fresh VM. Initial proof development/build time is separate.
+The resource VM validates the complete two-call program: 333,738 instructions,
+1,358 qubits and 22,792,727 ns completion.
 
 The full GE2021 completion estimate is now approximately **58% (45–65% uncertainty)**.
 This is a planning estimate, not a measured percentage of a completed paper proof.

@@ -37,9 +37,18 @@ cover transferred outputs and magic factory workspace; they use the same strengt
 Run from the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_call_memory -v
-python -m ftq_vm.audit --suite CallMemory --lean --report compiler/_scratch/resource-review/CALL_MEMORY_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
+
+The cases of `ftq_vm/ocaml/test/cases/call_memory.cases` run the nine files. For eight of them
+the resource VM's bounds are the reserved peak and the call horizon of the table. It refuses
+`reverse_touching` (`CAPACITY_NOT_ADMITTED`: a reservation of 4 on the 2-qubit machine): where
+the later call is written first it does not reuse the two slots at the shared return boundary,
+a difference from the Python VM recorded in section 8 of
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md` (call storage held from first to last use).
+It refuses the two-qubit machine for `overlap` (`CAPACITY_NOT_ADMITTED`), the understated
+program and parent budgets (`PROGRAM_BUDGET`, `GADGET_BUDGET`), and a call that starts one
+nanosecond before the return boundary of `touching` (`CAPACITY_NOT_ADMITTED`).
 
 These are concrete schedule upper/admission proofs, not universal runtime lower bounds or a
 quantum-correctness proof. The scheduler lower-bound examples remain in SystemScheduling.
@@ -77,7 +86,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallMemory.Proofs
-python -m unittest ftq_vm.test_call_memory
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

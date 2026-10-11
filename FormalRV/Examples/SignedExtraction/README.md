@@ -112,8 +112,8 @@ positivity and nonzero weight, proves its codespace membership with exact arithm
 applies the emitted three-round circuit to both a possible and an impossible syndrome branch.
 General code declarations still need their own encoded-state admissibility evidence.
 
-The independent gate/state-vector and VM audit is recorded in
-`../CompiledMaintenance/QUANTUM_VM_AUDIT.json`. The full VM regression suite at this checkpoint
+The independent gate/state-vector and VM audit is
+`ftq_vm/test_maintenance_quantum.py`. The full VM regression suite at this checkpoint
 passes 266 tests. These additions establish ideal maintenance instruments under the existing
 service contracts, not a universal physical-wire implementation or noise-correction theorem.
 

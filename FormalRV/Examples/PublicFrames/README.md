@@ -35,9 +35,13 @@ separately. Factories, single-qubit gates, and frame updates are unused in these
 their sensitivity is covered elsewhere, not claimed here.
 
 `Resources.lean` proves all three actual scheduled certificates through the existing canonical
-framework. `Controls.lean` proves refusal after lowering any of the six used capacities. The VM
-independently checks exact results, all five used latencies, all six capacities, aliasing, and
-omitted allocation/routing/decoding/release. `VM_AUDIT.json` records artifact hashes and results.
+framework. `Controls.lean` proves refusal after lowering any of the six used capacities. The cases
+of `ftq_vm/ocaml/test/cases/public_frames.cases` check exact results, all five used latencies,
+all six capacities, a qubit alias, and omitted allocation and release, which the resource VM
+refuses. A record alias, omitted routing and omitted decoding are refused by the Python VM
+(`DEPENDENCY_ORDER`, `ROUTE_REQUIRED`, `PENDING_SYNDROME`); the resource VM validates those three
+listings and counts them in `protocol_findings` (`record_overwrite` 2, `gate_without_route` 2,
+`syndrome_never_decoded` 4), rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 Latency mutations update both machine fields and redundant timing headers. They must fail on
 actual readiness or call-duration constraints, not merely on inconsistent header text.
 
@@ -61,9 +65,7 @@ separate obligations. Runtime guard resource admission remains fail-closed.
 Regenerate with `dune exec test/public_frames.exe -- --export
 ../FormalRV/Examples/PublicFrames ../FormalRV/Examples/PhysicalRanges/fast.sysprog` from `compiler`.
 Run `lake build FormalRV.Examples.PublicFrames.Controls` and
-`python -m unittest ftq_vm.test_public_frames` from the repository root.
-Run `python scripts/vm_audits/audit_public_frames.py FormalRV/Examples/PublicFrames/VM_AUDIT.json`
-to refresh the independent audit.
+`dune runtest --root ftq_vm/ocaml` from the repository root.
 
 ## Check this example
 
@@ -71,7 +73,7 @@ The local [Resources.lean](Resources.lean) states the checked obligations. From 
 
 ```sh
 lake build FormalRV.Examples.PublicFrames.Resources
-python -m unittest ftq_vm.test_public_frames
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

@@ -52,9 +52,10 @@ python -m ftq_vm.decode_response FormalRV/Examples/DecodeResponse/queued_source.
 python -m unittest ftq_vm.test_decode_response
 ```
 
-`audit.py --prepare` reproduces compiler outputs, runs independent comparisons, checks fresh Lean
-builds, and writes an independent import check. After compiling that generated import, run
-`audit.py` to write `AUDIT.json`. The report distinguishes proven fixture results from open work.
+The resource VM validates all five listings at 2 qubits: both sources at 6000 ns, the checked
+outputs at 5000 and 3000 ns, and the intentional negative comparison at 5000 ns. These are cases
+of [`decode_response.cases`](../../../ftq_vm/ocaml/test/cases/decode_response.cases), run by
+`dune runtest --root ftq_vm/ocaml`. Response preservation is the separate comparison above.
 
 Still open: automatic response contracts across arbitrary gadget ports; continuous maintenance
 coverage of every live encoded block; a universal correctness proof connecting executable OCaml

@@ -46,10 +46,14 @@ also proves this mutation is refused, as well as too-small program and callee ru
 
 Run from the repository root:
 
-```powershell
-python -m unittest ftq_vm.test_call_completion
-python -m ftq_vm.audit --suite CallCompletion --lean --report compiler/_scratch/resource-review/CALL_COMPLETION_AUDIT.json
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
+
+The cases of `ftq_vm/ocaml/test/cases/call_completion.cases` run the five files. The resource VM
+validates each at its source-return horizon (1,500, 3,000, 4,100, 1,700 and 1,500 ns), and refuses
+an empty child that returns after its parent (`CALL_SPAN`) and too-small program and callee
+runtime budgets (`PROGRAM_BUDGET`, `GADGET_BUDGET`).
 
 These are bounds on the **concrete source schedule**, not lower bounds over alternative schedules.
 The source checker does not optimize scheduling or prove quantum semantics, noise correction,
@@ -61,7 +65,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallCompletion.Proofs
-python -m unittest ftq_vm.test_call_completion
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

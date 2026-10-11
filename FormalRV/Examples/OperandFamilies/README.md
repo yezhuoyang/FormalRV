@@ -43,14 +43,14 @@ quantum theorem and certify the complete emitted programs. Each uses five physic
 qubits; execution times are 70 ns and 190 ns, set by the respective frame latency.
 No gadget is declared in these two leaf programs, so there is no gadget contract to add.
 
-`VM_AUDIT.json` records independent execution and hashes of all eight source, machine,
-specification and output files. The VM rejects insufficient qubit capacity and an
-increased frame latency. It cannot reconstruct an erased QEC family typo; this is
+The resource VM validates both programs (70 ns and 190 ns, 5 qubits) and refuses insufficient
+qubit capacity (`QUBIT_CAPACITY`) and an increased frame latency (`PROGRAM_BUDGET`); these are
+cases of `ftq_vm/ocaml/test/cases/operand_families.cases`. It cannot reconstruct an erased QEC family typo; this is
 why the independent source admission proof is necessary.
 
 Reproduce the fixtures with the `qec_operand_families` OCaml test executable, passing
-this directory as its output argument. Run `scripts/vm_audits/audit_operand_families.py` to
-reproduce the VM report, and build `FormalRV.Examples.OperandFamilies.Controls` for
+this directory as its output argument. Run `dune runtest --root ftq_vm/ocaml` for
+the VM cases, and build `FormalRV.Examples.OperandFamilies.Controls` for
 the Lean examples. The complete OCaml suite and 268 VM tests pass at this checkpoint.
 
 This is an operand-family admission theorem, not universal QEC-to-SysProg quantum

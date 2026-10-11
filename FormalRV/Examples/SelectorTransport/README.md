@@ -59,13 +59,13 @@ From the configured OCaml toolchain in `compiler`, regenerate the three exported
 dune exec test/selector_bands.exe -- --export ../FormalRV/Examples/SelectorTransport ../FormalRV/Examples/GuardedInstrument/branching.sysprog
 ```
 
-From the repository root, regenerate the hash-linked audit with:
+From the repository root, run the selector audit with:
 
 ```text
-python -X utf8 scripts/vm_audits/audit_selector_transport.py FormalRV/Examples/SelectorTransport/VM_AUDIT.json
+python -m unittest ftq_vm.test_selector_transport
 ```
 
-The audit records failed resource admission explicitly. These results close this selector
+These results close this selector
 transport defect, not universal QEC→SysProg quantum correctness or compiler SSA preservation.
 
 Validation at this checkpoint: 14 clean-gated Lean results, the complete OCaml test suite,

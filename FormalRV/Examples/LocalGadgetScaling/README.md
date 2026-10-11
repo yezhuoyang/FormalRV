@@ -181,8 +181,6 @@ Reproduce compiler fixtures from the repository root:
 
 ```sh
 dune build --root compiler --build-dir _build_call_scope test/resource_schedule.exe test/explicit_maintenance.exe test/local_gadget_scaling.exe test/index_cancellation.exe test/local_clock_scaling.exe
-python scripts/vm_audits/audit_local_system_resources.py --output compiler/_scratch/resource-review/LAST_USE_VM_AUDIT.json
-python -m unittest ftq_vm.test_scheduling_audit
 dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Examples.LocalGadgetScaling.Bounds FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs FormalRV.Examples.CallMemory.SymbolicPrepareScale
 ```

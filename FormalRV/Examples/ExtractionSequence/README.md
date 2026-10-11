@@ -47,9 +47,13 @@ a permutation. It then reuses the canonical `WholeTraceSSA.flatMap_checked` and
 SSA, including historical allocations and workspace identities. `Controls.lean` exercises
 this path on the overlapping schedule, alongside quantum and coverage rejection controls.
 
-The independent VM tests compare the hand calculations and reject insufficient qubits,
-gate/decoder capacity, routing/ancilla/classical bandwidth, increased active latencies, and
-a decoder redirected to a future syndrome region. They are executable audits, not quantum
+The cases of `ftq_vm/ocaml/test/cases/extraction_sequence.cases` compare the hand calculations:
+the resource VM refuses insufficient qubits, gate/decoder capacity and routing/ancilla/classical
+bandwidth (`CAPACITY_NOT_ADMITTED`), and increased active latencies (`QUBIT_BUSY`, once
+`CAPACITY_NOT_ADMITTED`). A decoder redirected to a future syndrome region is refused by the
+Python VM (`RECORD_NOT_READY`); the resource VM validates that listing and counts it in
+`protocol_findings` (`read_unwritten` 4, `syndrome_never_decoded` 4), one of the rules listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. They are executable audits, not quantum
 or compiler-correctness proofs.
 
 The sequence validator accepts sequential extraction/decode pairs on one data block.
@@ -69,7 +73,7 @@ Validation on 2026-09-10: the final Lean build of `ExtractionSequence.Controls` 
 `PaperExtraction.Signed.InputControls` passed, including both sequence certificates and the
 older single-region command. Every new proof passed `#verify_clean` with standard axioms only.
 The independent VM suite passed 239 tests; the expanded active-latency controls also passed
-their final targeted run. `VM_AUDIT.json` records the actual output hashes and observations.
+their final targeted run.
 
 ## Nested source loops
 
@@ -118,7 +122,8 @@ iterations, and explicit refusal of unhandled calls, guards, and table expressio
 This scalar evaluator does not claim table support through a default empty array environment.
 
 Regenerate with `compiler/test/extraction_loops.exe <machine> <output-base> [--steane]`.
-`LOOP_VM_AUDIT.json` contains independent observations and hashes for all three output files.
+The resource VM validates the three output files at the peaks and finish times of the table
+(`ftq_vm/ocaml/test/cases/extraction_loops.cases`).
 The small-example command still materializes finite source and target traces. A complete
 theorem about the OCaml executable, arbitrary source calls/guards and physical ancilla
 renaming, universal SSA preservation, and parser refinement remains open. The loop traversal
@@ -139,7 +144,7 @@ The local [Controls.lean](Controls.lean) states the checked obligations. From th
 
 ```sh
 lake build FormalRV.Examples.ExtractionSequence.Controls
-python -m unittest ftq_vm.test_extraction_sequence
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

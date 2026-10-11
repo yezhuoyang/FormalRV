@@ -98,7 +98,7 @@ physical implementation of frame storage.
 
 ## Independent audit and reproduction
 
-`VM_AUDIT.json` records the actual file hashes, full resource admission, and branch comparisons
+`ftq_vm/test_record_schedule.py` checks full resource admission and branch comparisons
 on both machines. The floating-point oracle uses two data qubits entangled with a spectator.
 It compares all four outcome assignments under all four initial record assignments, checking
 both final records and unnormalized quantum branches. The branch weights sum to one.
@@ -112,7 +112,7 @@ flags, matching the current Lean/compiler grammar; record-dependent frame update
 
 ```text
   FormalRV.Examples.RecordScheduling.Controls
-python scripts/vm_audits/audit_record_schedule.py FormalRV/Examples/RecordScheduling/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 python -m unittest discover -s ftq_vm -p 'test_*.py'
 ```
 

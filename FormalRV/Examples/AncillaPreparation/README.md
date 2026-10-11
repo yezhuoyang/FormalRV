@@ -54,31 +54,23 @@ avoid the large repeated computation encountered during this example's original 
 An unchanged indexed schedule uses one general named-order proof instead of checking the
 same ordering separately for every physical qubit.
 
-Run the independent compilation/VM audit from the repository root:
+Run the resource VM's cases from the repository root:
 
 ```text
-python FormalRV/Examples/AncillaPreparation/audit.py
+dune runtest --root ftq_vm/ocaml
 ```
 
-It byte-compares fresh compiler output with these files and with the production direct
-QEC reader. The VM independently checks 198 combinations (`n=0..65` on three bandwidths),
-the paper-sized allocation, and negative controls for bandwidth, overlap, premature
-release and unsupported lower claims. Eighteen compiler loop cases additionally vary
-allocation width and reset latency (900 and 1,700 ns), checking translated identities,
-bounded loop periods and whole-block retirement. A separate control shows that a peak
-of two does not justify a universal floor of two when independent qubits can be released
-separately.
-
-With the project's Lean dependencies already built, rebuild these local proofs and a separate
-import, then rerun the compiler/VM checks:
-
-```text
-python FormalRV/Examples/AncillaPreparation/audit_proofs.py --build
-```
-
-`LEAN_AUDIT.json` records 67 distinct clean declarations checked twice (134 checks), their
-source and compiled-artifact hashes, and the matching independent VM report. This includes
-both the concrete admitted upper witnesses and the universal same-instruction lower bounds.
+The cases of `ftq_vm/ocaml/test/cases/ancilla_preparation.cases` hold 198 combinations
+(`n=0..65` on three bandwidths) and the paper-sized allocation, which the resource VM
+validates, and three negative controls, for bandwidth, overlap and premature release, which
+it refuses (`CAPACITY_NOT_ADMITTED` twice, `QUBIT_BUSY`). Two controls carry an unsupported
+lower claim: `qubits_min: 730` on the paper-sized block, and a floor of two for a peak of
+two when independent qubits can be released separately. The resource VM validates both and
+counts nothing for them in `protocol_findings`: it does not read authored lower bounds, one
+of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
+The universal lower bounds are the Lean theorems of `Bounds.lean`. Eighteen compiler loop
+cases (`compiler/test/loop_frames.ml`) vary allocation width and reset latency (900 and
+1,700 ns), checking translated identities, bounded loop periods and whole-block retirement.
 
 This closes the former GE2021 physical-allocation bandwidth blocker. Full encoded-state
 preparation, admitted factories, arithmetic gadget contracts, whole-program maintenance,
@@ -91,7 +83,7 @@ The local [Artifacts.lean](Artifacts.lean) states the checked obligations. From 
 
 ```sh
 lake build FormalRV.Examples.AncillaPreparation.Artifacts
-python -m unittest ftq_vm.test_ancilla_preparation
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

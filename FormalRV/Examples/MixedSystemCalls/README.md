@@ -120,17 +120,9 @@ From the repository root:
 
 ```text
 python -m ftq_vm run-sysprog FormalRV/Examples/MixedSystemCalls/mixed_two.sysprog --json
-python -m ftq_vm.audit_mixed_calls --lean --report compiler/_scratch/resource-review/MIXED_CALLS_AUDIT.json
+python -m unittest ftq_vm.test_mixed_calls
+dune runtest --root ftq_vm/ocaml
 ```
-
-The audit checks hand expectations, fresh Lean elaboration and cleanliness gates,
-the independent VM, negative controls, Python regressions, and before/after hashes
-of the local proof import closure and source inputs.
-
-`MIXED_CALLS_AUDIT.json` is PASS at this checkpoint: three positive files, ten invalid
-controls, 44 clean example/control declarations, three generic storage-floor rules,
-and 130 Python tests. All 270 recorded input hashes were rechecked after the run.
-Recheck those hashes before relying on the report after further edits.
 
 ## Check this example
 

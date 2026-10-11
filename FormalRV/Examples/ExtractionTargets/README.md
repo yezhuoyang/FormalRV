@@ -74,7 +74,6 @@ theorem; it does not assert encoded-state preparation or noisy decoder correctne
 
 ## Independent audit and regression controls
 
-`VM_AUDIT.json` records artifact hashes, complete VM admission, and service peaks.
 `ftq_vm/test_extraction_targets.py` checks both resource results, 13 negative mutations
 covering every active machine parameter and wrong-register lowering, and the actual
 YY projector on all four basis vectors plus a complex superposition. A wrong-Pauli
@@ -93,7 +92,7 @@ dune exec --build-dir _build_system_contracts test/extraction_targets.exe -- ../
 cd ..
 lake build FormalRV.Examples.ExtractionTargets.Quantum
 python -m unittest ftq_vm.test_extraction_targets
-python scripts/vm_audits/audit_extraction_targets.py FormalRV/Examples/ExtractionTargets/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 The remaining universal compiler boundary is induction over all R2 lowering branches

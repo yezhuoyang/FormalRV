@@ -77,7 +77,7 @@ instructions; they are not a universal lower bound over alternative QEC implemen
 
 ## Independent tests
 
-`VM_AUDIT.json` records hashes, all resource/service observations, and a quantum comparison
+`ftq_vm/test_split_binding.py` checks all resource/service observations and a quantum comparison
 using `( |00>|0_ref> + |11>|1_ref> ) / sqrt(2)`. The ideal simulator executes the actual
 scheduled gates, measurement branches and partial traces at explicit releases. The
 retained XOR outcome implements logical Z measurement on that encoded entangled input.
@@ -97,7 +97,7 @@ dune exec --build-dir _build_system_contracts test/split_binding.exe -- ../Forma
 cd ..
 lake build FormalRV.Examples.SplitBinding.Controls FormalRV.Examples.SplitBinding.split2000 FormalRV.Examples.SplitBinding.split_serial_decoder
 python -m unittest ftq_vm.test_split_binding
-python scripts/vm_audits/audit_split_binding.py FormalRV/Examples/SplitBinding/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 Universal R2 branch/context induction, general call/loop integration, and full scheduled

@@ -43,7 +43,7 @@ The independent VM compares all 28 expanded operations per case: opcode, start, 
 operands, workspace, reads and writes. Every address moves exactly once. It also compares the
 machine, call contracts, returned ancillas, peak occupancy, and every actual/reserved service
 axis against the original execution. A control leaving the old declaration bounds in place
-fails `REGISTER_BOUNDS`. `VM_AUDIT.json` binds the observations to hashes of both input and output.
+fails `REGISTER_BOUNDS`.
 
 `Controls.lean` checks a real binder-capture distinction: resolving the outer `i = 13` before a
 loop binds `i = 2` yields address 15; injecting the unresolved frame expression yields address 4.
@@ -76,7 +76,7 @@ lake build FormalRV.Examples.FrameTraversal.Inputs
 lake env lean --run scripts/emitters/export_frame_traversal.lean
 lake build FormalRV.Examples.FrameTraversal.Bounds
 python -m unittest ftq_vm.test_frame_traversal
-python scripts/vm_audits/audit_frame_traversal.py FormalRV/Examples/FrameTraversal/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 The final VM suite passes 321 tests. Build and audit logs are under

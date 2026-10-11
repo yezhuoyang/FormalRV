@@ -27,12 +27,10 @@ From `C:\Users\yezhu\Documents\FormalRV`:
 ```powershell
 python -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
 python -m unittest ftq_vm.test_sysprog
-python -m ftq_vm.audit --lean --report compiler/_scratch/resource-review/TEXT_RESOURCE_AUDIT.json
 ```
 
 The first command reports 4 peak physical qubits and 6000 ns completion. Omitting `run-sysprog`
 also works when the first argument ends in `.sysprog`. Python's standard library is sufficient.
-The optional Lean audit requires the repository's Lake toolchain and dependencies.
 
 There are three independent sources of evidence:
 
@@ -161,23 +159,23 @@ the four `IdleMaintenance` cases exercise repeated and nested decoded XXXX/ZZZZ 
 complete DJ/Shor programs and compiler-wide automatic idle coverage remain work to do.
 The new small machine and factory numbers are artificial test assumptions, not published estimates.
 
-`python -m ftq_vm.audit_composition --lean` audits these maintenance examples, seven invalid
-controls, and the generic lifetime/protocol composition rules. The final composed source certificate
+`python -m unittest ftq_vm.test_idle_maintenance` runs these maintenance examples and seven invalid
+controls. The final composed source certificate
 retains all completion, ownership, memory, and service companions. See
 `FormalRV/Examples/IdleMaintenance/README.md` for hand calculations and the precise proof boundary.
 
 ## Compiler scheduling audit
 
-`python -m ftq_vm.audit --suite SystemScheduling --lean` checks the additional 26 OCaml-emitted
-fixtures under `FormalRV/Examples/SystemScheduling`, including concrete parallel schedules and
-capacity-limited variants. Eight have matching universal runtime lower bounds; an additional Lean
+The additional 26 OCaml-emitted fixtures under `FormalRV/Examples/SystemScheduling`, including
+concrete parallel schedules and capacity-limited variants, are cases of the resource VM's test
+(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). Eight have matching universal runtime lower bounds; an additional Lean
 theorem proves an arbitrary-count source loop bound independently of its printed period. See that
 folder's README for the hand calculations and the exact remaining gadget-composition boundary.
 
-`python -m ftq_vm.audit --suite GadgetServices --lean` checks five additional hand-authored files:
+`FormalRV/Examples/GadgetServices` holds five additional hand-authored files:
 overlapping disjoint calls, repeated borrowed-qubit calls, nested contracts, private preparations,
-and magic factory workspace. `python -m unittest ftq_vm.test_gadget_services` also tests refusals
-for all six service axes, incomplete/unitless profiles, and capacity hidden by primitive idle gaps.
+and magic factory workspace. The cases of `ftq_vm/ocaml/test/cases/gadget_services.cases` also hold refusals
+for all six service axes, partial and unitless profiles, and capacity hidden by primitive idle gaps.
 See `FormalRV/Examples/GadgetServices/README.md` for the distinction between primitive completion
 and the end of a call's reserved interval.
 
@@ -220,7 +218,7 @@ remains to be proved.
 The VM reports `peak_qubits` for physical allocation and `reserved_peak_qubits` for full-call
 admission. Call reports include `private_reservation_qubits`. Rejections identify
 `CALL_QUBIT_CAPACITY`, `PROGRAM_MEMORY_BUDGET`, or `GADGET_MEMORY_BUDGET`, with the event time,
-required capacity, and limit. `python -m ftq_vm.audit --suite CallMemory --lean` checks nine
+required capacity, and limit. `FormalRV/Examples/CallMemory` holds nine
 hand-calculated files and kernel-checked negative controls. The overlap case uses two physical
 qubits but reserves four; a two-qubit machine must reject it. These tests are important because
 the previous VM and Lean checker both accepted that incorrect policy.
@@ -254,9 +252,8 @@ availability under unique caller keys.
 The rule requires a proved completed callee contract, including exact output leases. The
 CallStorage factory control rejects return while workspace is still live. CallReturn tests both
 return orders of overlapping calls, immediately permits caller use of the returned data, and
-rejects use of the other call's data until its own return. Run
-`python -m ftq_vm.audit --suite CallReturn --lean` for independent text execution plus fresh Lean
-proofs. This closes the completed-return case, not the full dynamic entry/internal-step/nested
+rejects use of the other call's data until its own return. Both files are cases of
+`ftq_vm/ocaml/test/cases/call_return.cases`. This closes the completed-return case, not the full dynamic entry/internal-step/nested
 protocol simulation.
 
 
@@ -304,8 +301,10 @@ constructs six successive snapshots from one initial snapshot with CallInternalS
 then applies both canonical returns. Generic assembly of a complete mixed nested trace, including
 caller operations and entry/return coherence for arbitrary active frames, remains a proof task.
 
-The independent test_call_readiness controls admit a flattened four-qubit, 1300 ns primitive
-schedule while rejecting its overlapping shared-input gadget version. They also reject reuse of
+The Python VM admits a flattened four-qubit, 1300 ns primitive schedule while rejecting its
+overlapping shared-input gadget version (`CALL_OWNERSHIP`); the resource VM validates both
+(`ftq_vm/ocaml/test/cases/call_readiness.cases`, a rule listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`). Both VMs reject reuse of
 a private ancilla identity that has been internally released but whose gadget has not returned.
 This intentionally enforces the full gadget boundary rather than exploiting internal idle gaps.
 
@@ -322,13 +321,7 @@ supersedes the older open-composition notes above. It adds automatic actual-reco
 an interval sweep for VM call ownership, checked against an independent all-pairs predicate.
 Register declarations for ancillas and records bound SSA addresses; they do not preallocate all
 those identities. `--max-ops` still bounds operation/operand expansion and persistent input-data
-materialization. Run the reproducible large-file VM witness with:
-
-```powershell
-python -m ftq_vm.benchmark_opaque_calls --calls 100000 --directory compiler/_scratch/resource-review/scaling
-```
-
-Its JSON includes source/implementation hashes and measured wall time. A VM pass is independent
+materialization. A VM pass is independent
 evidence; it is not a Lean resource certificate or a QEC quantum-correctness theorem.
 
 The current text dialect rejects legacy `adaptive` flags with `LEGACY_ADAPTIVE`, matching the

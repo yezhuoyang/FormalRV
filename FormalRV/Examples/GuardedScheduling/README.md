@@ -43,7 +43,8 @@ starts at 300 ns, adding 300 ns. With one gate slot, the first selector occupies
 [1000, 1500) ns and H occupies [1500, 2500) ns. The second selector fits in [2000, 2500) ns,
 and its H runs in [2500, 3500) ns. This removes the previous 500 ns scheduling slack.
 Moving that second region 1 ns earlier still satisfies its selector dependency, but violates
-gate capacity for 1 ns; the independent VM rejects it. No global optimality is claimed.
+gate capacity for 1 ns; the resource VM refuses it (`CAPACITY_NOT_ADMITTED`). No global
+optimality is claimed.
 
 The search checks every future service interval before starting a region, then considers
 phase-boundary alignments when choosing its next start time. It cannot admit a future gate
@@ -64,11 +65,15 @@ work cannot justify a lower bound that must hold on skipped paths. The upper bou
 the concrete emitted schedules; the lower proof quantifies over independently admitted
 reorderings and retimings with the same instruction payloads on each path.
 
-Run `python FormalRV/Examples/GuardedScheduling/audit.py` to regenerate `VM_AUDIT.json`.
-The unchanged VM checks all 25 paths, including selector services, readiness, private storage,
-whole-call ownership and all machine services. The regression suite also deliberately removes
-a selector or release, starts a guarded body too early, overloads capacity, or touches a
-skipped gadget's borrowed qubit. These cases must fail admission.
+The resource VM validates all seven files with the times and peaks of the table; it charges
+every guard as taken and does not separate the 25 paths. It refuses a removed release
+(`GUARD_RETURNS_STORAGE`), an overloaded capacity (`CAPACITY_NOT_ADMITTED`), and a touch of a
+skipped gadget's borrowed qubit (`QUBIT_BUSY`). It validates the files with a removed selector
+transfer and with a guarded body started 1 ns early, and counts nothing for them in
+`protocol_findings`: the selector service and the readiness fence are rules of the Python guard
+analysis `ftq_vm/guard_dependencies.py` (`GUARD_SELECTOR_SERVICE`, `GUARD_NOT_READY`), listed
+in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are cases of
+`ftq_vm/ocaml/test/cases/guarded_scheduling.cases`.
 
 ## Lean proof scope
 
@@ -93,7 +98,8 @@ preserves the original path's full physical instrument. The existing `VMResource
 type requires unconditional materialization; this guarded theorem combines source plans with
 the same canonical per-path physical checker. It does not weaken that checker or replace its
 machine/protocol rules. The private, nested and opaque fixtures now have Lean guard dependency
-plans as well as VM audits; their new complete Lean resource proofs are still pending.
+plans and are validated by the resource VM; their new complete Lean resource proofs are still
+pending.
 
 `SystemGuardProgram` tracks immediately preceding selector transfers through original sequences
 and counted loops. Their lexical environments and offsets remain attached to the events. A
@@ -111,12 +117,16 @@ can supply saved local families directly to `SystemGuardProgram.build`. `repeate
 the guard dependency layer for every natural loop count from one saved local proof, without
 enumerating branch assignments. This alone is not a resource theorem for those repetitions.
 
-The added controls compare Lean with the independent VM on a selector loop whose records and
-completion times differ by iteration, repeated selector traffic, a 1 ns latency increase, and
-an attempted transfer from a conditional body into a later guard. `PHASE_SCHEDULING_AUDIT.json`
-records the current source hashes, rebuilt proofs, independent VM run and scheduler regression
-tests. `GUARD_ADMISSION_AUDIT.json` and `PROOF_AUDIT.json` are historical reports for the earlier
-4000 ns one-gate schedule; their hashes and results describe those earlier snapshots.
+The added controls compare Lean with the Python guard analysis on a selector loop whose records
+and completion times differ by iteration, repeated selector traffic, a 1 ns latency increase,
+and an attempted transfer from a conditional body into a later guard. The resource VM has no
+guard rule. It validates the selector loop, and also the files with the latency increase, with
+the conditional transfer, and with the loop's guarded body started before the last transfer
+completes, which the Python guard analysis refuses (`GUARD_NOT_READY`,
+`GUARD_SELECTOR_SERVICE`); it counts nothing for them. It refuses a guard that names one
+selector key twice (`DUPLICATE_OPERAND`), with or without the repeated transfer, which the
+Python analysis admits once the transfer is repeated. These are cases of
+`ftq_vm/ocaml/test/cases/guarded_scheduling.cases`.
 
 `ScopedInstrumentSchedule.scheduled` is a general theorem for reordering whole source scopes
 using their saved local quantum contracts. Scopes may contain guards, loops and opaque calls.
@@ -139,7 +149,7 @@ The local [Resources.lean](Resources.lean) states the checked obligations. From 
 
 ```sh
 lake build FormalRV.Examples.GuardedScheduling.Resources
-python -m unittest ftq_vm.test_guarded_scheduling
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

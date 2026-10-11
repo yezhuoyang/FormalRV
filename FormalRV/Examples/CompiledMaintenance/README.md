@@ -63,15 +63,16 @@ unknown calls, arity, and all scalar payload fields. The printer no longer inven
 Run from the repository root, with OCaml/dune and Lean on PATH:
 
 ```text
-python -m ftq_vm.audit_compiled_maintenance --lean --report compiler/_scratch/resource-review/COMPILED_MAINTENANCE_AUDIT.json
+python -m unittest ftq_vm.test_compiled_maintenance
+dune runtest --root ftq_vm/ocaml
 ```
 
-The audit regenerates artifacts in a temporary directory and compares their bytes, executes
-all compiled maintenance cases and the selected nested-call/idle/caller examples, runs the Python
-regressions, freshly elaborates the example and generic proof files, and checks source hashes
-before and after. Circuit/parameter
-mutations are rejected in Lean; eight capacity/dependency/lifetime mutations are rejected
-by the VM. The full OCaml suite is run separately with `dune runtest --force`.
+Circuit/parameter mutations are rejected in Lean. The capacity, dependency and lifetime
+mutations of `ftq_vm/test_compiled_maintenance.py` are rejected by the Python VM. Of those that
+are cases of `ftq_vm/ocaml/test/cases/compiled_maintenance.cases`, the resource VM refuses all
+but the dropped route of `rounds_1`, which it validates and counts under `gate_without_route` in
+`protocol_findings`, one of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
+The full OCaml compiler suite is run separately with `dune runtest --force`.
 
 ## Precise remaining boundaries
 
@@ -109,9 +110,8 @@ word instrument and an independent physical-wire quantum semantics, runtime-guar
 and universal compiler SSA preservation remain separate obligations. No physical noise
 correction or decoder implementation is inferred from ideal codespace preservation.
 
-`scripts/vm_audits/audit_maintenance_quantum.py` saves `QUANTUM_VM_AUDIT.json`: full-program VM resource
-admission plus an independent small state-vector simulation of the actual gate instructions,
-with hashes of all seven QEC/SysProg artifact pairs. It tests a logical Bell pair across two
+`ftq_vm/test_maintenance_quantum.py` runs full-program VM resource admission plus an independent
+small state-vector simulation of the actual gate instructions. It tests a logical Bell pair across two
 blocks, every individual nonzero-syndrome position, and an all-negative branch. Removing a
 sign gate changes the syndrome despite remaining resource-feasible. An input outside the
 codespace is disturbed, as required. Floating-point observations are regression tests and

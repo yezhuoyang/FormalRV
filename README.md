@@ -528,7 +528,7 @@ the compiler uses OCaml, Dune ≥ 3 and Zarith (setup in its guide).
 git lfs pull
 lake exe cache get
 lake build FormalRV.Examples.Primer.Proof FormalRV.Examples.Primer.Resource
-python -m unittest ftq_vm.test_call_memory ftq_vm.test_ancilla_preparation
+dune runtest --root ftq_vm/ocaml
 ```
 
 For a paper, build its target, for example

@@ -79,12 +79,8 @@ Default and explicit build targets cover different subsets. The following driver
   build time. No target imports it; `scripts/drivers/CheckSystemResources.ps1` builds it by name.
 - `scripts/drivers/CheckSystemResources.ps1`, `scripts/lean_checks/CheckExampleSysSpecs.lean` and
   `.github/workflows/lean_action_ci.yml` build named modules, mostly from `Tests`.
-- The system resource audits `ftq_vm/audit*.py` (e.g. `python -m ftq_vm.audit --lean`) watch and
-  build modules on demand. They find files through `ftq_vm/lean_modules.py`: `module_file` takes
-  an old flat name (`FormalRV.QParamSpecSys.Spec`), `module_name` the area and a bare file name,
-  and both search the folders for a unique match.
-  Namespaces built from a bare name (`'FormalRV.QParamSpecSys.' + name`) must not go through it.
-- Per-example validators in `FormalRV/Examples/*/`, e.g. `FormalRV/Examples/GE2021Const/proof_audit.py`.
+- `scripts/system_resource_build.py` builds the modules named by a `proofs.json` manifest of an
+  example folder (`--roots-json`, `--inputs-json`).
 - Consumers of `Guarded`, `Instrument` and `Public` are under `FormalRV/Examples` and `FormalRV/Compile`.
 
 A rename or move breaks these drivers. Before changing a module, run

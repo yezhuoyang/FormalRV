@@ -19,7 +19,7 @@ The local [Resources.lean](Resources.lean) states the checked obligations. From 
 
 ```sh
 lake build FormalRV.Examples.GuardedNamedPorts.Resources
-python -m unittest ftq_vm.test_guarded_named_ports
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
@@ -57,7 +57,7 @@ syntactic paths; actual quantum record correlations can restrict which paths occ
 
 The selector transfers one bit. Integer reservation rates are ceil(1000/250)=4 and
 ceil(1000/800)=2 bits/us. Each rate is charged throughout that instruction's half-open
-window. The VM independently derives stronger causality floors of 2,300 and 8,100 ns.
+window. The Python guard-path analysis derives stronger causality floors of 2,300 and 8,100 ns.
 Those stronger values are audit evidence; the Lean theorem proves the written decoder
 latency floors for every admitted retiming/reordering with the same instruction payloads.
 No scheduling optimality is asserted.
@@ -73,12 +73,18 @@ the two machines. A separate witness proves the all-skipped source path is inhab
 shows that both unused ports remain in the inferred interface. This small finite audit uses
 eight machine/path checks; exhaustive enumeration is not the strategy for large proofs.
 
-The independent VM also verifies full-window opaque ownership and ancestor reservations.
-Changing the external H to data[1] fails even on the first, all-skipped path. Reducing the
-parent qubit budget, gate capacity, classical capacity or decoder count also fails. The
-tests additionally reject missing decoding and capture of a caller's loop variable in a
-callee specification. Routing, ancilla and factory parameters are explicit but these
-particular fixtures do not execute those services; the broader regression suite covers them.
+The resource VM validates both files with the written reservation upper bounds, 4,300 and
+11,300 ns, and four qubits. It refuses a reduced parent qubit budget (`GADGET_BUDGET`), a
+reduced gate capacity, classical capacity or decoder count (`CAPACITY_NOT_ADMITTED`), and
+capture of a caller's loop variable in a callee specification (`UNBOUND_PARAMETER`). It
+validates either file with the external H changed to data[1] and counts nothing for it, and it
+validates the fast file without the decoding and counts the selector bit in the report-only
+finding `read_before_decode` of `protocol_findings`. Full-window ownership of a borrowed port and
+decoding before a read are rules of the Python VM (`CALL_OWNERSHIP`, `DECODE_REQUIRED`), listed
+in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the cases of
+`ftq_vm/ocaml/test/cases/guarded_named_ports.cases`. Routing, ancilla and factory parameters are
+explicit but these particular fixtures do not execute those services; the broader regression
+suite covers them.
 
 `../GuardedInstrument/InferredCalls.lean` separately uses the new automatic named-call
 assembly to seal the already-proved sense and nested batch state/service contracts. It
@@ -89,16 +95,14 @@ Run from the repository root:
 ```text
 python -m ftq_vm.guard_paths FormalRV/Examples/GuardedNamedPorts/fast.sysprog
 python -m ftq_vm.guard_paths FormalRV/Examples/GuardedNamedPorts/slow.sysprog
-python -m unittest ftq_vm.test_guarded_named_ports
+dune runtest --root ftq_vm/ocaml
 ```
 
-The 50 saved proof/import checks and 167 VM regression tests are recorded in `AUDIT.json`.
 The prior 109,389-operation component certificate is imported without rebuilding it. This checkpoint
 does not complete general guarded scheduling/proof synthesis, continuous idle protection,
 universal QEC compiler quantum/SSA correctness, or any complete paper resource proof.
 
-The next checkpoint, `BOUNDARY_AUDIT.json`, adds 49 clean proof/import checks and a fresh
-run of the same 167 VM tests. `Opaque.lean` now proves immediate caller admission using
+At the next checkpoint, `Opaque.lean` proves immediate caller admission using
 the existing `CallMemory` ledger: the caller's three primitives surround one opaque batch
 reservation. Both borrowed ports remain unavailable for the whole batch window, including
 the all-skipped path. Lean also rejects overlap on an unused borrowed port and reduced
@@ -127,8 +131,8 @@ execution proof. These finite examples do not establish universally quantified c
 synthesis, general optimized guarded scheduling, continuous idle protection, universal
 QEC compiler correctness or any of the three complete paper resource conclusions.
 
-The recursive extension recorded in `HIERARCHY_AUDIT.json` completes the missing descendant
-connection for these two files. `HierarchyChildren.lean` saves each optional gadget's local
+The recursive extension completes the missing descendant connection for these two files.
+`HierarchyChildren.lean` saves each optional gadget's local
 physical, protocol and boundary proofs. `Hierarchy.lean` retains both child receipts inside
 the batch and then retains that batch receipt at the root. Every receipt checks the canonical
 memory peak, complete child service windows, containment of full child footprints, and returned
@@ -145,13 +149,17 @@ is a quantified proof obligation, not an inference procedure for missing gadget 
 `HierarchyResources.every_path_resources` joins the complete recursive hierarchy with the same
 root admission and physical resource certificate for every conservative source path on both
 machines. The written upper/lower bounds in the table remain unchanged. The all-skipped path
-is explicitly inhabited and admitted. The new VM controls reject two overlapping children
-borrowing the same skipped port, idle private child workspace exceeding the parent's budget,
-and a child service profile exceeding the parent's profile even when its gates are skipped.
+is explicitly inhabited and admitted. The resource VM refuses two overlapping children
+borrowing the same skipped port (`LOOP_BORROW_OVERLAP`) and a child service profile exceeding
+the parent's profile even when its gates are skipped (`GADGET_PROFILE_NOT_ADMITTED`). It
+validates the files in which idle private child workspace exceeds the parent's budget, and
+counts nothing for them in `protocol_findings`; that budget rule is the Python VM's
+(`GADGET_MEMORY_BUDGET`), one of those listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the cases of
+`ftq_vm/ocaml/test/cases/guarded_hierarchy.cases`.
 Lean separately checks the overlap rejection and the private-workspace peak of three qubits
 against the parent's two-qubit budget.
 
-This checkpoint has 35 clean saved proof/import checks and 170 passing VM regression tests.
 The generic recursive relation supports arbitrary finite nesting, but automatic synthesis of
 its local contracts and receipts remains open. The concrete hierarchy is assembled explicitly;
 arbitrary registry integration and automatic enclosing-scope admission still need work. The
@@ -159,8 +167,8 @@ physical/protocol proof remains a separate premise of the generic resource joini
 General symbolic scheduling, end-to-end scalability, continuous idle protection, universal
 QEC quantum/SSA compiler correctness and all three complete paper resource proofs remain open.
 
-The next extension, recorded in `REGISTRY_AUDIT.json`, reuses a saved recursive gadget family
-by name, evaluated arguments and absolute start time. `GuardedNamedTransport` transports the
+The next extension reuses a saved recursive gadget family by name, evaluated arguments and
+absolute start time. `GuardedNamedTransport` transports the
 named certificate to any explicitly closed caller scope with that same normalized key. Its
 interface, budget, service profile, return count and physical potential are preserved exactly.
 `GuardedRecursiveRegistry` connects this reuse to the existing structural source planner and
@@ -178,18 +186,19 @@ An additional accepted call uses an offset plus `2 us` for the same absolute nan
 scopes. `RegistryResources.lean` uses this rule to reuse the original caller admission and physical
 certificate, retaining all descendant ownership, workspace and service obligations. It also
 transfers the existing all-path SSA proof. The table's bounds remain unchanged; no optimality
-claim follows from this caller rewrite. The independently derived VM causal floors remain stronger
-than the written, proved decoder-latency floors.
+claim follows from this caller rewrite. The causal floors of the Python guard-path analysis remain
+stronger than the written, proved decoder-latency floors.
 
 `RegistryExecution.lean` separately proves equality of the actual branch-sensitive executor for
 every leaf algebra, quantum payload type and call fuel. This preserves record outcomes, branch
 order and failures, rather than relying on resource-event equality to establish execution equality.
 It certifies this specific caller rewrite, not arbitrary quantum reordering or external QEC lowering.
 
-The saved checkpoint contains 47 clean proof/import checks and 172 passing VM regression tests.
-Fresh VM runs admit all four conservative paths of each scoped file and retain the existing
-64-path nested-source audit. The independent Lean import also checks the saved symbolic example
-and the 109,389-operation component certificate without rebuilding that component.
+The Python guard-path analysis admits all four conservative paths of each scoped file, and the
+resource VM validates both with the bounds of the original files (4,300 and 11,300 ns, four
+qubits; cases of `ftq_vm/ocaml/test/cases/guarded_registry.cases`). The independent Lean import
+also checks the saved symbolic example and the 109,389-operation component certificate without
+rebuilding that component.
 
 The registry still receives proved local families. It does not synthesize missing proofs for new
 work/time parameters, and lookup uses a linear list. Counted loops are still instantiated by the
@@ -198,7 +207,7 @@ admission of arbitrary newly assembled enclosing scopes remains open. General sy
 scheduling, continuous idle protection, universal compiler correctness and the three full paper
 proofs therefore remain unfinished.
 
-`CLOCK_AUDIT.json` extends local reuse to every nonnegative time shift. `SystemPathClock` proves
+The next checkpoint extends local reuse to every nonnegative time shift. `SystemPathClock` proves
 that the actual source language and potential inventory translate through guards, loops and call
 fuel with unchanged lexical environments. `GuardedCallClock` reuses the canonical execution and
 readiness rules to move a complete guarded implementation. It preserves the exact local peak,
@@ -213,16 +222,22 @@ the two machine profiles and connects the delayed calls to the ordinary source p
 separately proves SSA preservation and that the existing lower-bound theorem's candidate domain
 is unchanged by the chosen delay. No added delay is inserted into the causal lower bound.
 
-| Delayed source | Added delay | VM physical finish | Written upper | Written lower | Peak |
+| Delayed source | Added delay | Latest physical finish | Written upper | Written lower | Peak |
 |---|---:|---:|---:|---:|---:|
 | epoch_fast.sysprog | 137 ns | 3,812 ns | 4,437 ns | 2,000 ns | 4 qubits |
 | epoch_slow.sysprog | 10,003 ns | 20,778 ns | 21,303 ns | 7,000 ns | 4 qubits |
 
-The checkpoint contains 40 clean saved proof/import checks and 175 passing VM tests. The new
-VM controls shift all 25 existing single-parameter cases, preserving service peaks and each
-parameter violation's rejection code, including variable-size bandwidth requests. The delayed
-guarded sources still reject missing decoding and overlapping borrowed ports. Their stronger VM
-causal floors remain 2,300 ns and 8,100 ns.
+The latest physical finish is the largest finish over the guard paths, as the Python guard-path
+analysis computes it. The resource VM validates both delayed sources; its run-time bounds are
+the written upper bounds, 4,437 and 21,303 ns, with four qubits. Shifted by 137 ns, the 25
+existing single-parameter cases keep their service peaks under the resource VM, and each shifted
+parameter violation is still refused, including variable-size bandwidth requests. The resource
+VM validates the delayed guarded sources without the decoding, counting the selector bit in the
+report-only finding `read_before_decode`, and with overlapping borrowed ports, counting nothing;
+both are refused by the Python VM (`DECODE_REQUIRED`, `CALL_OWNERSHIP`), under rules listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the cases of
+`ftq_vm/ocaml/test/cases/guarded_clock.cases`. The stronger causal floors of the Python
+guard-path analysis remain 2,300 ns and 8,100 ns.
 
 The new files have complete VM admission. Their Lean results establish input binding, local call
 families, source assembly and invariant lower-bound domains; they do not yet establish complete
@@ -231,7 +246,7 @@ receipts and the enclosing caller memory proof remained open. The original full-
 remain unchanged. Time translation also does not justify quantum evolution through added idle
 time, optimize a schedule, synthesize changed-work families, or close universal QEC correctness.
 
-`EPOCH_AUDIT.json` closes that recursive receipt and caller memory transport step. Exact private
+The next checkpoint closes that recursive receipt and caller memory transport step. Exact private
 return leases now move with their ready times. The canonical caller memory certificate preserves
 the stable ordering of primitive, enter and leave events, including shared timestamps and
 zero-duration calls. Parent receipts and caller admission reuse their existing proofs, retaining
@@ -244,7 +259,6 @@ for both actual delayed files, plus boundary layouts and admission for every uni
 epoch of the original source. Earlier starts, changed arguments and unbound arguments are
 explicitly rejected. The previously proved lower-bound candidate domain remains unchanged.
 
-This checkpoint has 45 clean proof/import checks and 731 passing tests from full VM discovery.
 The added controls move all existing GadgetServices positive cases by 137 ns and 10,003 ns,
 preserving private workspace, physical completion, reservation horizons and service peaks.
 They reject each deficient factory service axis and a parent budget below its child reservations.
@@ -256,7 +270,7 @@ remains linear, counted loops still instantiate, and changed-work families need 
 General optimized symbolic scheduling, continuous idle protection, universal executable QEC/SSA
 correctness and all three full paper resource proofs remain open.
 
-`CANONICAL_EPOCH_AUDIT.json` closes the whole-program resource/protocol join for both delayed
+The following checkpoint closes the whole-program resource/protocol join for both delayed
 files. `CanonicalClock` reuses the existing earlier-clock protocol rule and lifetime readiness
 equivalence to start from the canonical initial state. It preserves exact peak qubits, final
 ownership and record/route effects. The empty trace keeps its initial clock and has no invented
@@ -270,10 +284,17 @@ explicit inhabitants. Machine/program inputs are bound by `Clock.written_inputs`
 proof binds every named gadget specification in the actual delayed files. Parameter witnesses
 and declared register widths are checked as well. Both files retain the bounds in the table above.
 
-The saved checkpoint contains 55 clean proof/import checks and 734 passing VM tests. New controls
-check missing allocation, missing release, missing routing and missing decoding at three epochs.
-A zero-trip call loop keeps a zero completion horizon. Both delayed guarded files reject using
-their chosen upper horizon as a stronger causal lower bound.
+New controls remove an allocation, a release, a route and a decoding at three epochs. The
+resource VM refuses the missing allocation (`USE_BEFORE_ALLOCATION`) and the missing release
+(`ANCILLA_LEAK`) at each epoch. It validates the listings without the route and without the
+decoding and counts them in the report-only findings `gate_without_route` and
+`read_before_decode` (with `syndrome_never_decoded`). A zero-trip call loop keeps a zero
+completion horizon. The resource VM also validates both delayed guarded files when their chosen
+upper horizon is written as the lower bound, and counts nothing for them. Routes, decoding
+before a read and lower-bound evidence are rules of the Python VM (`ROUTE_REQUIRED`,
+`DECODE_REQUIRED`, `LOWER_BOUND_UNSUPPORTED`), listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the cases of
+`ftq_vm/ocaml/test/cases/canonical_clock.cases`.
 
 `CanonicalVerifiedClock` transports an arbitrary saved strict physical certificate without
 replaying its operations. `Surface25CanonicalEpoch.lean` applies it to the saved 109,389-operation

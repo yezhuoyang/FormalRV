@@ -1,0 +1,37 @@
+listing readout from FormalRV/Audit/Resource/PaperInputs/GE2021/ResourceScale/readout_rsa2048.sysprog
+
+case rsa2048_width_readout
+  of readout
+  note the distance-27 readout component at the RSA-2048 register width; not the full algorithm
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=174536864438750 peak_qubits_upper_bound=3098934 services=96,0,12,192,12,20 no-findings
+
+case rsa2048_width_readout_qubits
+  of readout
+  machine qubits 3098933
+  note one qubit below the validated peak
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case rsa2048_width_readout_gate_slots
+  of readout
+  machine max_parallel_gates 95
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case rsa2048_width_readout_decoders
+  of readout
+  machine decoders 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case rsa2048_width_readout_classical_bandwidth
+  of readout
+  machine classical_data_bandwidth 191
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case rsa2048_width_readout_routing_bandwidth
+  of readout
+  machine qubit_routing_bandwidth 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case rsa2048_width_readout_ancilla_bandwidth
+  of readout
+  machine ancilla_bandwidth 19
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0

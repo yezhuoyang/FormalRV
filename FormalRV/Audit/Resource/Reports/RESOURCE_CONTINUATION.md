@@ -95,7 +95,8 @@ Build `bin/main.exe`, `bin/prepare_qppm.exe`, `bin/prepare_qec.exe` and
 
 ```text
 python scripts/check_paper_generation.py --compiler compiler/_build_resource_continuation/default/bin/main.exe
-python scripts/vm_audits/audit_ge2021_data_capacity.py
+dune build --root compiler ./bin/qec_data_probe.exe
+compiler/_build/default/bin/qec_data_probe.exe FormalRV/Audit/Resource/PaperInputs/GE2021/FullDataCapacity/program.qec FormalRV/Audit/Resource/PaperInputs/GE2021/FullDataCapacity/input.machine FormalRV/Audit/Resource/PaperInputs/GE2021/FullDataCapacity/parameters.witness --path gModExpIdealLoaded,gMultiplicationRwLoaded,gMultiplyAddRwLoaded,gLaRwAtLoaded,copyWindowTo
 python scripts/vm_audits/audit_cainxu_code_blocks.py
 python -m unittest discover -s ftq_vm -p test_*.py
 python -m unittest discover -s compiler/test -p test_generation_cli.py
@@ -103,5 +104,5 @@ python scripts/check_audit_layout.py
 ```
 
 Set `PROGC_BIN` to another built `main.exe` to relocate the CLI tests.
-The generation check should currently return nonzero. The capacity audit checks
-an expected rejection; its successful completion is not resource admission.
+The generation check should currently return nonzero. The capacity probe returns
+an expected rejection (status 2); it is not resource admission.

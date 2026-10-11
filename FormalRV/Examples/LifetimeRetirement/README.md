@@ -70,7 +70,6 @@ the compiled split and factory examples below exercise those resources separatel
 ## Independent runtime checks
 
 All times below are nanoseconds and peaks are simultaneously allocated physical qubits.
-`VM_AUDIT.json` records complete VM admission results and hashes of the actual input files.
 
 | Existing SysProg example | Completion | Peak | Retired private names |
 | --- | ---: | ---: | ---: |
@@ -101,10 +100,10 @@ Reproduce the Lean checks with:
 lake build FormalRV.Examples.LifetimeRetirement.Controls FormalRV.Examples.LifetimeRetirement.Parametric
 ```
 
-Reproduce the independent audit and VM suite with:
+Reproduce the VM suites with:
 
 ```text
-python scripts/vm_audits/audit_retirement.py FormalRV/Examples/LifetimeRetirement/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 python -m unittest discover -s ftq_vm -p 'test_*.py'
 ```
 

@@ -198,9 +198,5 @@ FormalRV.QParamSpecSys.Execution.Protocol::run                evaluator         
 FormalRV.QParamSpecSys.Instrument.SystemInstrument::execute   evaluator         interpreter
 FormalRV.QParamSpecSys.Instrument.SystemInstrument::run       evaluator         interpreter
 FormalRV.QParamSpecSys.Tests.ScheduledResourcesTests::admits  evaluator         driver: a test predicate over the schedule certificate checker
-ftq_vm/audit_boundary.py::run_audit                           evaluator         driver: audit
-ftq_vm/audit_composition.py::run_audit                        evaluator         driver: audit
-ftq_vm/audit_mixed_calls.py::run_audit                        evaluator         driver: audit
-ftq_vm/audit_parameters.py::run_audit                         evaluator         driver: audit
 ftq_vm/differential/runner.py::run                            evaluator         driver: runs a VM binary for the differential campaign
 ftq_vm/symbolic.py::run                                       evaluator         driver: launcher of the OCaml VM

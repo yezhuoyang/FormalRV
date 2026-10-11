@@ -56,22 +56,28 @@ previously exceeded 180 seconds.
 
 ## Validation and reproduction
 
-The commands below regenerate component evidence from the current checkout. Compare the new hashes and verdicts with the saved `AUDIT.json`; do not assume a historical result is reproduced merely because a command completes.
-
+The resource VM's verdicts on the BB18 listings are cases of its test
+([cainxu_code_blocks.cases](../../../../../../ftq_vm/ocaml/test/cases/cainxu_code_blocks.cases)).
 Run from the repository root:
 
-```powershell
-python scripts/vm_audits/audit_cainxu_code_blocks.py
+```sh
+dune runtest --root ftq_vm/ocaml
 python -m unittest ftq_vm.test_paper_code_constructions
 ```
 
-`AUDIT.json` in each code directory records QEC, SysProg, machine, specification,
-primary-paper, basis, compiler and evaluator hashes. Seven altered versions of
-each real circuit must fail: insufficient qubits, no decoder, zero classical,
-routing or preparation bandwidth, a longer gate duration, and an omitted
-ancilla release. All fourteen are rejected. The separate literal Python VM
-also agrees exactly on BB18's one-round 2,605 operations, 436 qubits and
-250,373,000 ns.
+The cases hold the one-round and the 18-round BB18 listing, which the VM validates at
+250,373,000 ns and 4,489,714,000 ns with 436 qubits and no protocol finding, and seven
+altered versions of the one-round circuit, which it refuses: insufficient qubits, no
+decoder, zero classical, routing or preparation bandwidth (`CAPACITY_NOT_ADMITTED`), a
+longer gate duration (`QUBIT_BUSY`), and an omitted ancilla release (`ANCILLA_LEAK`).
+The LP24 listings (`extraction.sysprog`, `repeated.sysprog`) are not cases yet: the
+Cain–Xu lane adds them with its pending change to those listings.
+
+`AUDIT.json` in each code directory was written by
+`scripts/vm_audits/audit_cainxu_code_blocks.py` and records the QEC, SysProg, machine,
+specification, primary-paper, basis, compiler and evaluator hashes and the verdicts of
+that run, the fourteen rejections of both codes included;
+`compiler/examples/multicode/check_actual_codes.py` reads its `qec_sha256`.
 
 The sparse LP construction is compared with an independent dense
 polynomial-tensor/circulant implementation on forty small instances. Packed

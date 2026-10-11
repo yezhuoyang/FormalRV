@@ -59,7 +59,7 @@ actually removes the discarded coordinate. These floating-point tests are not Le
 | split2000 | 5 qubits | 12,700 ns |
 | split_serial_decoder | 5 qubits | 14,300 ns |
 
-`CHANNEL_AUDIT.json` records artifact hashes, whole-machine admission, slice occurrence IDs,
+`ftq_vm/test_channel_schedule.py` checks whole-machine admission, slice occurrence IDs,
 and each retained branch comparison. The previously established lower bounds and full resource
 certificates remain unchanged.
 
@@ -71,7 +71,7 @@ Lean axioms; there are no proof escapes. All 279 independent VM tests pass. Repr
 ```text
 lake build FormalRV.Compile.SystemReleaseChannels FormalRV.Examples.SplitBinding.Channels FormalRV.Examples.SplitBinding.ChannelControls FormalRV.Examples.SplitBinding.split2000 FormalRV.Examples.SplitBinding.split_serial_decoder
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/vm_audits/audit_channel_schedule.py FormalRV/Examples/SplitBinding/CHANNEL_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 Still required: automatic whole-trace assembly of these local witnesses; integration of

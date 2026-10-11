@@ -25,7 +25,8 @@ These are finite controls, not universal certificates for arbitrary round counts
 parametric call/loop composition is still required for paper proofs. Compiler-owned record
 frames remain distinct during relocation and then call the ordinary helper; no second
 extraction contract is needed. Reserved internal names cannot be supplied by source gadgets.
-The combined independent audit is `../RoutingLadder/audit.py`.
+The resource VM validates all eight listings, the two three-round files at 9 qubits and the
+same 55,200 ns and 50,294 ns.
 
 ## Check this example
 

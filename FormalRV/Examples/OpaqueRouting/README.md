@@ -39,8 +39,13 @@ finish fence is conservative; no global scheduling optimality is claimed.
 
 `whole_bundle` exercises a subtle case: routing inside a call touches data qubit 0,
 which retires an old route on qubits 0, 1 and 2. A later gate on qubits 1 and 2 cannot
-use that old token, despite having no operand in common with the call. The independent
-VM mutation and Lean import check both establish this rejection.
+use that old token, despite having no operand in common with the call. The Lean import
+check establishes this rejection. The resource VM validates the mutated listing in which
+the call starts 1 ns before that gate, and counts the gate in the report-only finding
+`gate_without_route` of `protocol_findings`; it does the same for `fresh_after_call`
+without its caller route. Refusing a gate without a live route is a rule of the Python VM
+(`ROUTE_REQUIRED`), one of those listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 The reusable [OpaqueRouteBoundary.lean](../../QParamSpecSys/Guarded/OpaqueRouteBoundary.lean) derives preservation of unrelated
 caller routes from the existing full-footprint callee proof. It composes the saved
@@ -48,7 +53,10 @@ protocol execution with caller history, preserving exact route keys and readines
 It introduces no new resource interpreter. Capacity, ownership and time ordering are
 still obligations of the canonical full VM certificate.
 
-Validation is recorded in `AUDIT.json`. The compiler's 99,999-node mixed benchmark
+The resource VM validates all seven files with the peaks and upper times of the table.
+It refuses a call that borrows the caller route's operand (`QUBIT_BUSY`) and a halved
+routing capacity (`CAPACITY_NOT_ADMITTED`). Six of the files and these controls are cases
+of `ftq_vm/ocaml/test/cases/opaque_routing.cases`. The compiler's 99,999-node mixed benchmark
 contains 33,333 repeated opaque calls and completes scheduling with a 39,999,600 ns
 horizon and three qubits. That benchmark tests the cached compiler summaries; the
 seven small files are the programs fully certified here. The previous 109,389-operation
@@ -64,7 +72,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.OpaqueRouting.Proofs
-python -m unittest ftq_vm.test_opaque_routing
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

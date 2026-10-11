@@ -80,14 +80,14 @@ Each decoder reads one bit over 2,000 ns, reserving **1 bit/µs** after rounding
 Capacity must cover these overlapping reservations, not just average traffic.
 
 **Negative check:** reduce `decoders: 2` to `decoders: 1` in the parallel schedule
-without moving either job. Demand is still two, so the VM rejects it with
-`SERVICE_CAPACITY`. Reducing classical bandwidth to 7 bits/µs similarly rejects
-the simultaneous measurements. The existing test makes temporary variants and
-cleans them up; it does not edit the fixtures:
+without moving either job. Demand is still two, so the VM rejects it: the Python VM
+with `SERVICE_CAPACITY`, the resource VM with `CAPACITY_NOT_ADMITTED`. Reducing classical
+bandwidth to 7 bits/µs similarly rejects the simultaneous measurements. These variants
+are cases of `ftq_vm/ocaml/test/cases/scheduling_audit.cases`; the fixtures are not edited:
 
 ```sh
 python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/decoder_capacity.sysprog
-python -m unittest ftq_vm.test_scheduling_audit.SchedulingAuditTests.test_every_capacity_is_load_bearing
+dune runtest --root ftq_vm/ocaml
 ```
 
 ## 3. Retained calls and private memory
@@ -105,7 +105,10 @@ Two calls on data[0] and data[1] can start at zero. Their reservations require
 two gate slots and finish at **1,000 ns**. Two calls on data[0] in
 [shared_call_exclusion](shared_call_exclusion.sysprog) must occupy separate
 whole-call intervals, so they finish at **2,000 ns**. The idle gap does not let
-a caller borrow the callee's qubit.
+a caller borrow the callee's qubit: the Python VM refuses a second call placed in
+the gap (`CALL_OWNERSHIP`). The resource VM validates that variant (1,100 ns, 1 qubit)
+and counts nothing for it in `protocol_findings`; for call storage its semantics are
+the rule of record (`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
 
 [private_calls](private_calls.sysprog) instead calls a gadget that requests two
 private ancillas, prepares them for 1,000 ns, applies a 100 ns H, and releases both:
@@ -131,7 +134,7 @@ live interval can be shorter in other gadgets. The
 ```sh
 python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_calls.sysprog
 python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_call_capacity.sysprog
-python -m unittest ftq_vm.test_scheduling_audit.SchedulingAuditTests.test_callee_idle_gap_remains_exclusive
+dune runtest --root ftq_vm/ocaml
 ```
 
 ## 4. Returned storage and caller cleanup
@@ -156,7 +159,7 @@ With only one slot, [returned_capacity](returned_capacity.sysprog) cannot start
 its second call at 1,000 ns: the first output is still live during H. It starts
 after the caller releases at 1,100 ns and finishes at **2,200 ns**, with
 **1 peak qubit**. The existing negative control starts it early and checks
-`QUBIT_CAPACITY`, required 2 versus capacity 1.
+`QUBIT_CAPACITY` (the resource VM: `CAPACITY_NOT_ADMITTED`), required 2 versus capacity 1.
 
 The preparation → H dependency gives a **1,000 + 100 = 1,100 ns lower bound**
 for every legal retiming of the first fixture's operations. Its feasible schedule
@@ -166,7 +169,7 @@ this suite does not prove its matching capacity-dependent lower bound.
 ```sh
 python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_preparation.sysprog
 python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_capacity.sysprog
-python -m unittest ftq_vm.test_scheduling_audit.ReturnedScheduleTests
+dune runtest --root ftq_vm/ocaml
 ```
 
 ## Upper bounds, lower bounds and proof scope
@@ -274,13 +277,10 @@ complete DJ/Shor certificates are outside this suite's completed claims.
 ## Reproduce the complete saved audit
 
 ```sh
-python -m unittest ftq_vm.test_scheduling_audit
-python -m ftq_vm.audit --suite SystemScheduling --lean --report compiler/_scratch/resource-review/SCHEDULER_RESOURCE_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
-The first command checks all 26 VM/hand pairs and negative controls. The second
-also elaborates Lean certificates afresh, including the eight lower bounds and
-the parametric loop proof, and hashes inputs before and after verification to
-reject a changing snapshot. Use fresh elaboration after editing program inputs:
+The command runs the VM/hand pairs and the negative controls as cases
+(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). Use fresh elaboration after editing program inputs:
 Lake alone does not track external `.sysprog` dependencies. These checks do not
 rerun any full-paper audit.

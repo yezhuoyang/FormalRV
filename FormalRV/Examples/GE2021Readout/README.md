@@ -45,15 +45,16 @@ of the same work; they do not establish an optimal schedule.
 | [ReadoutVM](ReadoutVM.lean) | Physical execution, source ownership, services, returns, and lower-bound bridge |
 | [CONTRACT.md](CONTRACT.md) | Detailed public boundary and unresolved declarations |
 
-From the repository root; the full component audit is a substantial run:
+From the repository root; the Lean build is a substantial run:
 
 ```powershell
 python -X utf8 scripts/system_resource_build.py --roots-json FormalRV/Examples/GE2021Readout/vm_boundary_proofs.json --inputs-json FormalRV/Examples/GE2021Readout/inputs.json --jobs 2
-python -X utf8 FormalRV/Examples/GE2021Readout/audit_vm_boundary.py
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Readout/readout.sysprog --json --validate-resources
 ```
 
-The saved [VM_BOUNDARY_AUDIT.json](VM_BOUNDARY_AUDIT.json) records input hashes and
-positive/negative controls. It must be rerun after inputs change. A quicker
+The resource VM validates the listing at 2,871 qubits; its run-time bound is the
+116,787,945 ns of the last call return. This is the case `ge2021_readout_component` of
+[`system_symbolic.cases`](../../../ftq_vm/ocaml/test/cases/system_symbolic.cases). A quicker
 illustrative control, [OpenRoundControl](OpenRoundControl.lean), has two 40 ns calls
 and a 17 ns decoder: **2 qubits / 97 ns**, with a separate **1 qubit / 17 ns** lower
 bound.
@@ -101,15 +102,14 @@ A single-iteration control uses 1,413 qubits and finishes at 9,947,515 ns.
 
 The old candidate budget omitted other blocks' maintenance reservations. The specification
 now includes a conservative window for every resident block, decoder batches and active
-extraction/surgery. **`ReadoutVM.certificate` now passes a fresh transitive Lean build and
-independent audit for the complete small-readout file.** The full RSA-2048
+extraction/surgery. **`ReadoutVM.certificate` now passes a fresh transitive Lean build for the
+complete small-readout file, and the resource VM validates that file.** The full RSA-2048
 GE2021 resource theorem and the public interface declarations remain unfinished.
 [CONTRACT.md](CONTRACT.md) gives the current reviewable boundary and bounds.
 
-`../RoutingLadder/audit.py` regenerates the actual paper component, compares production bytes
-and runs the full default witness alongside small Lean certificates and refusal controls.
-`../SizedDecode/audit.py` checks the one-iteration decoder integration. `../GE2021Round`
-isolates the local extraction implementation for reuse in the compositional proof.
+`../RoutingLadder` and `../SizedDecode` hold the small Lean certificates of the bounded routes
+and of the sized decoder. `../GE2021Round` isolates the local extraction implementation for
+reuse in the compositional proof.
 
 `Input.lean` now imports the whole readout source without materializing its loops and binds
 the written machine and program bounds. `ExtractionLink.lean` proves that its extraction
@@ -136,23 +136,26 @@ proofs; they do not yet certify this readout's other blocks, maintenance and log
 measurement.
 
 `open_round_control.sysprog` is a complete small control: two calls borrow one data qubit
-in disjoint 40-ns intervals, then one 17-ns decoder consumes both records. Lean and the VM
-agree on the concrete upper bound of 2 qubits/97 ns; Lean also proves the authored lower
-bound of 1 qubit/17 ns for every admitted retiming of the same instructions. The audit
-rejects a missing decoder, decoding before a producer completes, and overlapping opaque
-calls sharing that data qubit, even when their internal quantum uses do not overlap.
+in disjoint 40-ns intervals, then one 17-ns decoder consumes both records. Lean and the
+resource VM agree on the concrete upper bound of 2 qubits/97 ns; Lean also proves the authored
+lower bound of 1 qubit/17 ns for every admitted retiming of the same instructions. The
+resource VM refuses decoding before a producer completes (`RECORD_NOT_READY`). It validates
+the listing without its decoder and counts the two record bits in the report-only finding
+`syndrome_never_decoded` of `protocol_findings`. On a machine and budget enlarged for two
+concurrent calls it validates overlapping opaque calls sharing that data qubit when their
+internal quantum uses do not overlap, and counts nothing. Both rules are among those listed
+in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
-Run the two independent gates from the repository root:
+Run the resource VM on the two listings from the repository root:
 
 ```text
-python -X utf8 FormalRV/Examples/GE2021Readout/audit_source_link.py --build
-python -X utf8 FormalRV/Examples/GE2021Readout/audit_open_round.py --build
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Readout/readout.sysprog --json --validate-resources
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Readout/open_round_control.sysprog --json --validate-resources
 ```
 
-The first publishes `SOURCE_LINK_AUDIT.json` after current-text binding, clean proof import
-and the full 1,481,505-operation default VM witness. The second publishes
-`OPEN_ROUND_AUDIT.json` after the small certificate and its three refusal controls.
-Neither report claims a complete readout or full-paper resource theorem.
+The first validates the default witness at 2,871 qubits with the 116,787,945-ns call return
+as its run-time bound. The second validates the small control at 2 qubits and 97 ns.
+Neither verdict is a complete readout or full-paper resource theorem.
 
 `ExtractionContract.lean` now seals both extraction call sites found in the actual readout
 body. Arbitrary caller argument expressions, bindings and entry times reuse the saved
@@ -169,13 +172,10 @@ an outer maximum. Its inhabited 27-round control keeps all 54 earlier measuremen
 19,656 syndrome records, and returns exactly 784 live qubits (729 data and 55 caller
 ancillas). Its entry state is a component control, not a proof of the readout prefix.
 
-`audit_caller_frame.py` independently checks 1, 2 and 27 rounds, additional resident
-data on one or both sides of the active patch, a larger historical allocation, and the actual one-iteration readout. It
-rejects caller-qubit reallocation, reuse of retired identities, record overwrite, an understated program budget and
-each insufficient nonzero machine-capacity axis. These checks also run inside the source
-audit. The complete readout still needs prefix/suffix execution, source-loop assembly,
-integration of the maintenance components, global SSA/ownership, and final admission;
-no full-paper theorem is claimed.
+The resource VM validates the actual one-iteration readout (witness `pieceLen=0, dataBlocks=1`)
+at these 1,413 qubits, with a 9,947,515-ns run-time bound. The complete readout still needs
+prefix/suffix execution, source-loop assembly, integration of the maintenance components,
+global SSA/ownership, and final admission; no full-paper theorem is claimed.
 
 `MaintenanceBatch.lean` proves the actual atomic-decoder batch used by the readout.
 It reuses the extraction execution and proves the decoder consumes every new record.
@@ -207,14 +207,6 @@ actual readout prefix reaches its chosen entry state.
 three-round count, decoder endpoints, 2,184-bit traffic and 182-bits/us demand for every
 legal batch index and arbitrary caller parameter values. The source-expansion and execution
 connection is now proved below; whole-readout admission remains open.
-
-`audit_maintenance.py` runs six positive controls and six exact-code rejection controls.
-It tests 1/2/3 rounds, 1/2/9 batches, the exact 182-bits/us boundary, a 13,000-ns decoder
-at 168 bits/us, excess batch traffic, insufficient bandwidth/latency, a missing decoder,
-pending caller syndrome, and record collisions. Its extraction bodies are copied unchanged
-from the real file; only the control's extraction service clauses use the tighter already
-proved leaf profile so a bandwidth control tests decoder capacity directly. The real machine
-and source are unchanged. These controls are included in `SOURCE_LINK_AUDIT.json`.
 
 `MaintenanceExpansion.lean` proves exact `Materialize.Expands` for the actual parsed nested
 maintenance loop at arbitrary supplied caller bindings and enclosing clock. Calls enter only
@@ -257,13 +249,6 @@ fixed primitive timing, not a proof that the schedule is optimal. `MaintenanceTi
 separately proves the concrete source finishes by enclosing offset + 19,481,040 ns, including
 the 9,820,440-ns start offset. The scheduled maintenance interval is 9,660,600 ns.
 
-`audit_maintenance_source.py` copies the four-line maintenance loop verbatim from the real
-readout and executes it in two distinct caller scopes. Each control includes 55 retained
-caller ancillas and pending records, executes 164,340 instructions including setup/cleanup,
-and finishes at 19,493,040 ns. Two resident patches use at most 2,142 qubits; four use 3,600.
-The second control also changes bits, gap, piece length, iteration, patch and frame bases.
-These controls run alongside the existing machine-capacity and protocol refusal checks.
-
 `SurgerySource.lean` extracts the actual `rv_s` loop and caches only its 37-instruction
 primitive body. `SurgeryLeaf.lean` proves one canonical lifetime/protocol execution with
 27 borrowed data qubits and all 55 retained surgery ancillas. It returns after 9,800 ns
@@ -293,16 +278,7 @@ machine checker. Preparation and final decoding consume resources outside this i
 The independent routing-work lower bound is `36000*n <= routing_bandwidth*completion_ns`
 for every admitted retiming/reordering of `n` rounds. At 27 rounds and 12 qubits/us this is
 81,000 ns. This conservative bound is not a tight causal bound or a schedule-optimality claim.
-
-`audit_surgery_source.py` copies the actual allocation and surgery prefix verbatim, retains
-its loop, and adds explicit decoder/release cleanup. Four positive controls include relocated
-caller coordinates, a tightly provisioned machine, and changed preparation/routing latency
-with corresponding bandwidth. The base control executes 1,010 instructions, peaks at
-784 physical qubits (729 data + 55 ancillas), and finishes at 279,840 ns. Fifteen rejection
-controls require the expected diagnostic code for insufficient gate/decoder/qubit capacity,
-routing/ancilla/classical bandwidth, five latency changes, and missing route/allocation/release.
-These independent runs are included in the source-link audit. The preparation now has the
-Lean proof below; the standalone control's cleanup remains separate from the real readout suffix.
+The preparation now has the Lean proof below.
 
 `PreparationSource.lean` selects the actual first three source statements and the following
 surgery loop. Its structural expansion retains arbitrary caller bindings and both preparation
@@ -334,13 +310,7 @@ state. Every admitted retiming/reordering of the combined source additionally sa
 972,000 routing-work bound (81,000 ns at 12 qubits/us). These bounds retain fixed primitive
 latencies; service capacities remain explicit parameters.
 
-`audit_preparation_source.py` runs the verbatim allocation/H/batch prefix with a control-only
-release at its return boundary. Three positive cases include relocated allocations and exact
-capacity, with unused service capacities reduced to zero. Eight rejection controls exercise
-preparation bandwidth/latency, H latency, gate/qubit limits, early release, missing target
-allocation, and a missing final batch. The base run has 10 instructions, 784 physical qubits
-(729 resident data plus 55 ancillas), and completion 3,240 ns. All controls run in the combined
-source audit. The Lean bound of 82 is local; the resident caller frame is proved below.
+The Lean bound of 82 is local; the resident caller frame is proved below.
 
 `ReadyPortExecution` supplies shared call, frame, sequence and budget-consequence rules.
 Its boundary wraps the canonical ready assertion and permits a permutation of live port
@@ -364,13 +334,6 @@ three resident patches reach 9,820,440 ns within 2,871 qubits, retaining 19,710 
 The extraction implementation and loop execution are reused, not replayed. The actual source
 and joint service admission are now connected by `ActivePrefixCertificate.certified` below.
 This remains an open fragment with explicit outputs; it does not certify final cleanup.
-
-`audit_active_handoff.py` combines the verbatim source preparation/surgery prefix and active
-extraction loop, with an explicit standalone decoder/release suffix. Short controls vary the
-round count to 1 and 2, including 17 extra resident data qubits. The 27-round control retains
-three complete data patches and peaks at 2,871 qubits. Seven expected rejections exercise
-caller-ancilla collisions and qubit, gate, decoder, routing, classical and ancilla capacity.
-All these controls are part of the combined audit; they do not replace Lean source admission.
 
 `ActiveExtractionSource.source` binds the actual 27-round call loop for arbitrary caller
 bindings and entry offsets. Its address-normalization theorem connects that loop to the saved
@@ -399,24 +362,14 @@ routing below 12 makes this concrete schedule inadmissible even if other capacit
 
 `CapacityInstances.lean` reuses the saved proof at two different supplies, proves the
 routing rejection and lower bound, and instantiates a million-round service theorem without
-materializing its loop. Run `benchmark_capacity_reuse.py` after the saved-phase build to
-measure this small suite in a fresh Lean process. The report includes import cost and
-separately records input validation and environment setup. It does not time rescheduling,
-the VM, or a complete Shor proof. Supply changes should enter through this parameterized
+materializing its loop. Supply changes should enter through this parameterized
 interface; editing the cached baseline input file still invalidates its import dependants.
 Primitive latency changes and newly optimized schedules need additional timing proofs.
 
-Measured on 2026-09-16: fresh import 22.82 s; the eight-check capacity suite (including its
-own fresh import) 47.58 s. Input freshness validation took 0.97 s and environment setup
-3.46 s. These observations are recorded with proof-input hashes in
-CAPACITY_REUSE_BENCHMARK.json; they are measurements, not timing guarantees.
-
-`audit_capacity_reuse.py` checks the refined profiles as actual opaque gadget contracts,
-including the real 27-round prefix. It varies all seven capacities and checks physical and
-reserved peaks. The standalone suffix requires a decoder and 192 bits/us in addition to
-the prefix's profile. Negative controls reject understated parent services, omitted output
-ownership/records, and a stale lower bound after routing capacity changes. No complete
-paper result is inferred from these controls.
+Measured on 2026-09-16 in a fresh Lean process: fresh import 22.82 s; the eight-check capacity
+suite (including its own fresh import) 47.58 s. Input freshness validation took 0.97 s and
+environment setup 3.46 s. These were measurements, not timing guarantees; they did not time
+rescheduling, the VM, or a complete Shor proof.
 
 `ActivePrefixHistory` strengthens the prefix interface with syndrome-address bounds. The
 proof obtains the invariant from the existing successful protocol execution; it does not
@@ -444,12 +397,6 @@ Every admitted retiming/reordering has routing work 342,144,000, so at 12 qubits
 completion is at least 28,512,000 ns. This floor is 629,640 ns below the scheduled upper bound;
 it is not an optimality claim. These are component bounds, not a completed paper certificate.
 
-`audit_maintenance_chain.py` independently runs the connected source with both full maintenance
-calls and with one short batch. Its control-only final decode/release suffix brings the full
-case to 493,833 instructions, 2,871 qubits and 29,268,015 ns. Negative cases remove the decoder,
-alias retained ancillas, eliminate decoder capacity and understate the resident qubit budget.
-The complete readout snapshot is still run independently by the combined audit.
-
 The final decoder and cleanup of this saved frame are closed by
 `ClosedIterationResources.bounds`. It joins the actual returned states from preparation,
 surgery, active extraction and both maintenance calls to the five final instructions copied
@@ -470,14 +417,7 @@ ports from uniqueness, bounded identities and the already-proved count. The 54 s
 calls add only decoded records. `FinalizationLifetime` checks just 55 local ancillas, frames
 an arbitrary number of resident data qubits and preserves the caller's historical peak.
 These proofs reuse the extraction and loop certificates without re-executing their bodies.
-
-Run `audit_finalization.py --proofs` for the focused independent audit and fresh kernel import.
-`FINALIZATION_AUDIT.json` records its input hashes separately from the broader source audit.
-The VM runs all 493,835 instructions and observes exactly 2,871 qubits and 29,268,715 ns.
-Refusal controls omit the active decoder, omit the last ancilla release, and reduce classical
-bandwidth to 191 bits/us; the last fails at the final decoder's 29,141,640-ns start.
-The combined source audit also includes these controls. A component theorem is not counted
-as a full readout or paper certificate.
+A component theorem is not counted as a full readout or paper certificate.
 
 `ReadoutAssembly.root_source` now connects the **complete printed readout call** to its
 actual witness and arguments, including `rv_synbase=59130`. Its component and outer-loop
@@ -513,8 +453,8 @@ the following conclusions now concern the whole readout source:
 service-work units by including surgery. Its floor is **85,536,000 ns** at 12 qubits/us, or
 **42,768,000 ns** at 24 qubits/us. The earlier extraction-only floor remains valid but weaker.
 The exact work is 3 × (3 × 27 × 4,212,000 + 27 × 36,000), using saved loop/phase work rules.
-It matches the independent VM's routing-work evidence. It remains a necessary capacity bound,
-not a proof that the emitted schedule is optimal or a replacement for causal constraints.
+It remains a necessary capacity bound, not a proof that the emitted schedule is optimal or a
+replacement for causal constraints.
 
 The routing floor counts 3 readout iterations × 3 patches × 27 extraction rounds ×
 4,212,000 service-work units per round. The units are capacity in qubits/us multiplied by
@@ -526,13 +466,13 @@ Primitive durations remain fixed. Changing routing capacity changes the floor th
 The 107,127,345-ns theorem is a completion bound on the emitted instructions. **It is not yet
 the full upper resource certificate.** Callers retain the black-box reservation until
 116,787,945 ns; they cannot infer an earlier return from the physical completion alone.
-The full VM run observes 1,481,505 instructions, 2,871 peak physical/reserved qubits, and
-these same two times. `audit_readout_assembly.py --proofs` independently checks the source
-bindings, fresh proof imports and VM controls. Its optional `--saved-vm` accepts a separately
-produced full-run observation only when its source hash matches. Refusal controls retain
-the actual caller coordinates and reject a zero syndrome base, classical bandwidth 191
-bits/us, and routing latency 1,501 ns. `READOUT_ASSEMBLY_AUDIT.json` records this focused audit;
-it does not refresh the older broad `SOURCE_LINK_AUDIT.json`.
+The resource VM validates the listing at 2,871 qubits and takes that 116,787,945-ns
+reservation as its run-time bound. It refuses the listing at classical bandwidth 191
+bits/us (`CAPACITY_NOT_ADMITTED`) and at routing latency 1,501 ns (`QUBIT_BUSY`). With the
+19,656-bit final decode moved to a zero syndrome base it validates the listing and counts
+19,656 bits in the report-only finding `read_unwritten` and 58,968 in
+`syndrome_never_decoded` of `protocol_findings`; both rules are among those listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 `ReadoutServices.root` now proves the complete emitted readout's service contract at the
 actual caller addresses. `CallerSurgery` connects the fixed surgery template to arbitrary
@@ -551,15 +491,11 @@ tight and wider capacities; the routing floor is 85,293,000 ns at 12 qubits/us a
 at 24 qubits/us. The existing schedule remains feasible on the wider machine; no new optimum
 is claimed. The opaque service contract lasts for the full 116,787,945-ns root reservation.
 
-Run `audit_readout_services.py --proofs` for fresh proof imports, full readout simulation,
-tighter opaque contracts, a wider-capacity instance, and six capacity-refusal controls.
-`READOUT_SERVICES_AUDIT.json` records this audit separately from the source/timing audit.
-`audit_readout_work.py` freshly imports all 50 new declarations and checks the stronger work
-bound against a VM observation. It can reuse the service-refusal results only when their
-source, VM implementation and test generator hashes still match. Its `--vm-report` option
-additionally requires the exact observation hash recorded by the service audit. Lean proof
-inputs are freshly checked; no VM result is admitted as a proof premise. The updated proof
-snapshot and routing comparison are in `READOUT_WORK_AUDIT.json`.
+The printed listing's contracts reserve the wider envelope of 96 gates and 12 decoders. The
+resource VM refuses the listing on a machine one unit short of that envelope on any service
+axis (95 gates, 11 decoders, 191 bits/us classical, 11 qubits/us routing or 19 qubits/us
+ancilla preparation) and on a machine of 2,870 qubits (`CAPACITY_NOT_ADMITTED`).
+No VM result is admitted as a proof premise.
 
 `ReadyCallTransport.enter` now provides a single reusable execution rule for a relocated,
 framed, source-linked call. Its caller supplies ready ports, disjoint resident qubits and
@@ -582,19 +518,6 @@ and history are parameters, so this rule can consume the preceding iteration's a
 `inhabited` additionally supplies concrete empty-history entry witnesses at each position;
 these witnesses are component tests, not the execution of the complete outer loop.
 
-Run `audit_prefix_transport.py --proofs` for fresh imports and an independent VM audit.
-The audit retains all three source prefix loops and adds a small explicit decode/release
-control suffix. It also rejects measurement-record aliasing, syndrome-record aliasing and
-reallocation of a live surgery ancilla. `PREFIX_TRANSPORT_AUDIT.json` records this focused
-audit. The full readout VM observation remains in the earlier reports; the control suffix
-does not establish the missing readout finalization proof.
-The focused audit passes 495,837 instructions at 2,871 peak qubits and 87,805,445 ns,
-including the explicit control suffix. Both record-overwrite controls fail in iteration 1;
-the live-ancilla collision fails at the first extraction call. All 29 new declarations pass
-the independent kernel import (61 checks including repeated checks and source bindings).
-The saved import took 51.669 seconds. The full VM controls took 248.558 seconds and can be
-reused with `--saved-vm-controls` only when every VM/source/generator hash still matches.
-
 `CallerMaintenanceGeometry` now connects the actual caller maintenance loops to two opaque
 calls at every readout position. The middle position preserves its empty slot. Address
 normalization is separate from execution, so no extraction loop is evaluated by this parent
@@ -616,20 +539,6 @@ through an empty reserved slot. It neither releases qubits nor discards pending 
 The call and sequence rules keep large implementations behind their proved return interfaces;
 the parent proof does not reconstruct their physical executions.
 
-Run `audit_maintenance_transport.py --proofs` for the new focused audit. It retains all six
-actual maintenance calls and their loop/address arithmetic. A short preparation/control
-fixture supplies the 55 resident ancillas and one pending caller syndrome per iteration.
-The VM observes 985,698 instructions, 2,871 peak qubits, 107,012,270 ns physical completion
-and the unchanged 116,787,945-ns reservation. Its service peaks include one decoder,
-182 bits/us classical traffic, 12 qubits/us routing and 20 qubits/us ancilla preparation.
-The 182 bits/us is the 2,184-bit maintenance decode over 12,000 ns; the original full readout
-still requires 192 bits/us for its larger final decoder. Refusal controls reject leaving
-the caller syndrome pending and reallocating a live caller ancilla. The saved VM controls
-can be reused only while their source, generator and VM hashes match.
-`MAINTENANCE_TRANSPORT_AUDIT.json` records 43 clean checks, including fresh imports and
-source bindings. The saved fresh proof import took 44.798 seconds; the VM controls took
-179.955 seconds. Changing only later proof modules does not require another VM simulation.
-
 `CallerFinalizationGeometry` identifies all five actual final instructions at every caller
 position. It proves the two decoder input widths (19,656 and 54 bits), the exact final
 completion timestamp and the 55 released ancilla identities' total count. This source
@@ -640,10 +549,7 @@ incoming caller history was already closed. Availability and readiness follow fr
 postconditions. The theorem does not assume a successful decode or enumerate 19,656 records.
 The sized input stage is 102,375 ns at 192 bits/us, followed by 12,000 ns decoder latency.
 
-Run `audit_caller_decode.py` for independent imports of these decoder/geometry proofs.
-It checks source bindings and reuses the earlier full readout VM observation only while
-the program, VM and audit generator hashes match. `CALLER_DECODE_AUDIT.json` explicitly
-records that whole-readout resource closure remains unproved.
+At this checkpoint whole-readout resource closure remained unproved.
 
 `CallerClosedIteration.from_caller` now closes the complete actual iteration at every caller
 position: both final decoders, the fresh final measurement and both ancilla releases execute
@@ -670,15 +576,10 @@ Primitive latencies remain fixed; changing latencies requires a new schedule and
 proof. `StaticResourceContract` reuses instruction/factory checks through sequences,
 iterations, address relocation and time translation without traversing an expanded caller.
 
-Run `audit_readout_execution.py --vm-only OUTPUT.json`, then
-`audit_readout_execution.py --saved-vm OUTPUT.json` after building `proofs.json`.
-`READOUT_EXECUTION_AUDIT.json` binds the saved full VM run of **1,481,505 instructions**
-at **2,871 qubits** and **107,127,345 ns**, which took **138.270 seconds**. The latest refresh
-reused that unchanged observation after checking its source and VM hashes. Independent Lean
-imports pass **113 checks** in **53.125 seconds**. The audit also retains the earlier
-under-capacity refusal controls for qubits, gates, decoders and all three bandwidths;
-their generating inputs are hash-checked. The loop proof reuses saved gadget contracts,
-whereas the independent simulator deliberately executes the full small witness.
+The resource VM validates the listing at **2,871 qubits**. Its run-time bound is the
+**116,787,945-ns** call reservation, above the **107,127,345-ns** completion that `bounds`
+proves. It refuses the under-capacity machines above for qubits, gates, decoders and all
+three bandwidths. The loop proof reuses saved gadget contracts.
 
 `ReadoutFile.certificate` now packages this proof as the existing canonical
 `ProgramResourceBounds.Certificate` for **the actual parsed file**. It binds the printed
@@ -690,10 +591,6 @@ it applies only after proving the instantiated root instructions contain no free
 The declared widths are 2,187 data, 236,037 ancilla, 590,817 classical and 531,687 syndrome
 identities; these address-space sizes are distinct from the 2,871 live-qubit bound.
 
-Run `audit_readout_file.py` after the execution audit. It independently imports the canonical
-file certificate and register-bound proofs, and refuses any stale input in the physical audit.
-`READOUT_FILE_AUDIT.json` records **135 clean checks** in **88.266 seconds**, including
-the source completion and ownership modules below, plus **10 VM boundary tests**.
 The complete `proofs.json` build reports zero stale modules.
 
 `ReadoutReturns.certificate` now proves the canonical source-completion check, including every
@@ -710,9 +607,11 @@ small readout. `BoundedOwnership` composes saved primitive intervals, opaque cal
 `ExtractionOwnership` and `CallerOwnership` retain every extraction's entire footprint and
 span, including through optional maintenance slots. Ordered phases compose by interval
 arithmetic without scanning large footprint pairs or unrolling loops. Primitive conflicts
-remain covered by the existing physical certificate. The boundary audit runs ten independent
-VM tests, including premature output use, shared borrowed inputs, short call deadlines,
-and leaked or under-counted factory workspace.
+remain covered by the existing physical certificate. On the small listings of
+`../CallBoundary` and `../CallCompletion` the resource VM refuses premature output use, shared
+borrowed inputs, short call deadlines, and leaked or under-counted factory workspace; these
+are cases of [`call_boundary.cases`](../../../ftq_vm/ocaml/test/cases/call_boundary.cases) and
+[`call_completion.cases`](../../../ftq_vm/ocaml/test/cases/call_completion.cases).
 
 The final composition uses named proof interfaces and generic sequence/call wrappers.
 Recognizing a phase uses its position in the short phase list, avoiding equality searches
@@ -758,20 +657,6 @@ allocation states. Decoder protocol and all service capacities remain separate o
 Clock equalities use arithmetic lemmas explicitly; kernel checking does not unfold a
 million additions to identify equivalent nanosecond expressions.
 
-`audit_opaque_assembly.py` independently runs a mixed caller around the original extraction
-implementation. It allocates 55 caller ancillas, visits three resident data patches, decodes
-each syndrome, and releases the caller ancillas. Its hand-calculated peak is
-`2187 + 55 + 629 = 2871`; completion is **1,100,600 ns**. Eight negative controls exercise
-qubit capacity, caller/private aliasing, missing release, and the declared gate, decoder,
-classical, routing and ancilla reservations. Some fail only the opaque service envelope,
-even though the physical instruction demand fits. This deliberately tests encapsulation.
-`OPAQUE_ASSEMBLY_AUDIT.json` records **343 clean checks** in a fresh **92.792-second** import,
-plus seven passing VM configurations and eight refusals in **22.135 seconds**, with input hashes.
-The audit also varies the call count through 0, 1 and 5. The zero-call control uses a
-400-ns preparation lower bound instead of the original readout's 12,700-ns lower bound.
-A separate control first allocates and releases 688 ancillas, then executes the mixed
-caller: its earlier **2,875-qubit peak** must survive the later **2,871-qubit** gadget phase.
-
 `ReadoutReservedMemory.certificate` now closes **canonical opaque reservation memory for the
 entire small-readout body**. It proves acceptance of the exact `ReadoutSourceLayout.root.actions`,
 with all 243 extraction calls and the 3,093 immediate primitives present. The proved reserved
@@ -796,10 +681,8 @@ Neither the caller nor these rules evaluates the repeated extraction bodies or c
 list of intermediate execution states. `SourceOptionalProjection` similarly resolves a zero/one
 slot with its child body abstract, avoiding expensive reduction of nested source expressions.
 
-A fresh full-file VM run in `compiler/_scratch/resource-review/readout-port-full-vm.json` passes
-at 1,481,505 physical instructions, 2,871 physical/reserved peak qubits, 107,127,345 ns physical
-completion and 116,787,945 ns reserved return. The opaque assembly audit also reverses the
-order of the seven caller preparation blocks and requires the same resource result.
+The resource VM validates the full file at 2,871 peak qubits, with the 116,787,945-ns reserved
+return as its run-time bound.
 
 `ReadoutReservations` checks the **3,336 immediate source reservations**, retaining all 243
 opaque extraction calls. `SourceReservationProjection.exact` proves these are precisely the
@@ -829,9 +712,7 @@ then proves that the whole physical execution fits this reserved peak. This atta
 peak is not a scheduling-independent physical qubit lower bound. The independent routing-work
 time floor remains **85,536,000 ns** on the fixed 12-qubits/us machine.
 
-Run `audit_reservations.py` after the `proofs.json` build. Its report is written only after fresh
-dependency checks, an independent Lean import, source binding, and the seven passing/eight
-refusing VM controls above. It does not count this result as full VM admission or a paper proof.
+This reserved-peak result is not counted as full VM admission or a paper proof.
 
 Two performance rules support the boundary. `LinearMaterialize.materialize_eq` proves an
 accumulator-based local list builder exactly equal to the existing finite materializer, including
@@ -848,15 +729,13 @@ combines that call with physical execution, source ownership and completion in t
 `VMResources.Certificate`. Its upper bound is 2,871 qubits and a 116,787,945-ns call return;
 the independent routing-work floor is 85,536,000 ns. All these modules pass a fresh transitive
 Lean build, including the printed lower-bound bridge `ReadoutVM.authored_lower`.
-`VM_BOUNDARY_AUDIT.json` records 199 clean-check invocations, exact source binding, a full VM
-execution matching all five expected totals, and all seven positive/eight negative controls.
-The independent Lean import took 212.228 seconds; the VM run and controls took 308.053 seconds.
-The fresh build has zero stale modules. The initial extraction/input proofs still have a
-substantial cold-build cost; this milestone does not establish fast full-workload retuning.
+The resource VM validates the listing at this certificate's upper bound, 2,871 qubits and
+116,787,945 ns. The fresh build has zero stale modules. The initial extraction/input proofs
+still have a substantial cold-build cost; this milestone does not establish fast
+full-workload retuning.
 
 Use `vm_boundary_proofs.json` with `scripts/system_resource_build.py` and `inputs.json`, then
-run `audit_vm_boundary.py`. It checks fresh artifacts, the exact source text, full-file VM
-execution, and the seven passing/eight refusing controls before writing `VM_BOUNDARY_AUDIT.json`.
+run the resource VM on `readout.sysprog` with the command above.
 [CONTRACT.md](CONTRACT.md) exposes the stored boundary and the meanings of its quantities.
 The public `resource_interface` clauses still need to be attached and proved for this listing;
 the missing declarations must not be mistaken for a completed public abstraction boundary.

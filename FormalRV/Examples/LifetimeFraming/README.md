@@ -41,14 +41,11 @@ work, and a program budget that forgets the historical peak after release.
 
 Run from the repository root:
 
-```powershell
-python -m unittest ftq_vm.test_lifetime_framing
-python -m ftq_vm.audit --suite LifetimeFraming --lean --report compiler/_scratch/resource-review/LIFETIME_FRAMING_AUDIT.json
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
-The audit checks hand expectations, VM results, fresh Lean elaboration, kernel cleanliness,
-and unchanged input hashes. It requires both the positive composition proofs and negative
-alias proofs. This suite covers a retained foreign frame during a local run. Arbitrary
+This suite covers a retained foreign frame during a local run. Arbitrary
 interleaving of independently changing frames, full-call private-memory reservations, borrowed
 ownership return contracts, and quantum correctness still require further infrastructure.
 The concrete timestamps and declared gadget spans do not establish schedule-independent
@@ -60,7 +57,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.LifetimeFraming.Proofs
-python -m unittest ftq_vm.test_lifetime_framing
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

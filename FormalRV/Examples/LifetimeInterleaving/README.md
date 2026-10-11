@@ -33,8 +33,11 @@ independently checks protocol admission, register bounds, timing and program spe
 ## A discovered admission gap
 
 Primitive admission alone allowed two pulse calls on the same borrowed data qubit at 0 and
-500 ns: the gates last 100 ns, while each encapsulated call lasts 1000 ns. The independent VM
-correctly rejected this. The old Lean proof command accepted the actual invalid text.
+500 ns: the gates last 100 ns, while each encapsulated call lasts 1000 ns. The Python VM
+rejected this (`CALL_OWNERSHIP`). The old Lean proof command accepted the actual invalid text.
+The resource VM validates it and counts nothing for it in `protocol_findings`: it holds a
+borrowed input per piece, from first to last use, and for call storage its semantics are the
+rule of record (`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
 
 `SourceOwnership` now retains source call boundaries and checks complete quantum footprints
 before primitive materialization. Both resource proof commands require a `source_ownership`
@@ -44,15 +47,16 @@ loop trips are all retained with their actual argument bindings and offsets. A r
 before a call at its starting timestamp is allowed; a release inside that call is not.
 
 `Controls.lean` proves primitive admission of the counterexample and source-ownership refusal,
-plus nested, loop, outside-use, and boundary controls. The Python controls independently mutate
-real source files and require the corresponding runtime errors. The audit requires both sets
-of controls and hashes the source and proof inputs.
+plus nested, loop, outside-use, and boundary controls. The same mutations of the real source
+files are cases of `ftq_vm/ocaml/test/cases/lifetime_interleaving.cases`: the Python VM refuses
+the shared-borrow, nested, loop and outside-use mutations (`CALL_OWNERSHIP`) and the resource VM
+validates those four; the resource VM refuses the capacity, alias and budget controls
+(`CAPACITY_NOT_ADMITTED`, `DOUBLE_ALLOCATION`, `PROGRAM_BUDGET`).
 
 Run from the repository root:
 
-```powershell
-python -m unittest ftq_vm.test_lifetime_interleaving
-python -m ftq_vm.audit --suite LifetimeInterleaving --lean --report compiler/_scratch/resource-review/LIFETIME_INTERLEAVING_AUDIT.json
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
 This establishes lifetime and service composition for disjoint concrete traces and source-call
@@ -73,7 +77,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.LifetimeInterleaving.Proofs
-python -m unittest ftq_vm.test_lifetime_interleaving
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

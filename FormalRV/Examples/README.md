@@ -129,7 +129,7 @@ shows the opposite boundary: a returned qubit stays physically allocated until
 the caller releases it.
 
 ```sh
-python -m unittest ftq_vm.test_call_memory
+dune runtest --root ftq_vm/ocaml
 ```
 
 ## Conditional paths

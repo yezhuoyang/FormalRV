@@ -58,12 +58,6 @@ allocation, readiness and release. Tests relocate actual small programs above in
 preserving their physical peaks. Persistent data materialization and operand expansion remain
 subject to execution limits.
 
-`python -m ftq_vm.benchmark_opaque_calls --calls 100000 --directory <scratch>` emits and executes a
-100010-line file with 100000 opaque calls. The recorded run gives one qubit and 10000000 ns,
-matching the hand calculation. Source and VM implementation hashes are recorded alongside wall
-time. This is VM scaling evidence, **not** a Lean certificate for 100000 calls and **not** a test
-covering every system instruction at that scale. The separate small examples cover those services.
-
 ## Paper readiness and remaining obligations
 
 The inspected paper artifacts are `Audit/CainXu2026/CainXu2026.sysprog`,

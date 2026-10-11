@@ -68,7 +68,7 @@ The [LP24/BB18 guide](CainXu2026Codes/README.md) provides the corresponding actu
 
 The recorded surface-25 fast schedule traded more qubits for time: **1,133 qubits and 212,175 ns**, versus **626 qubits and 1,261,000 ns** for its baseline. A routing-work calculation gave a **189,000 ns floor** under that same machine's routing capacity. The chosen schedule did not prove global optimality.
 
-[SCALABILITY_AUDIT.json](SCALABILITY_AUDIT.json) preserves the September 13 checkpoints for repeated calls, source binding, ownership, memory and service composition, including their exact limits. [LEAN_PROBE.json](LEAN_PROBE.json) records an earlier failed Lean admission probe.
+[LEAN_PROBE.json](LEAN_PROBE.json) records an earlier failed Lean admission probe.
 
 The surface-25 proof modules were subsequently moved to the local, untracked `archive/Gidney2025_Surface25` directory; they are not shipped with a clone. Their historical pass records are not claims about currently built proof targets. Current reusable examples live under [FormalRV/Examples](../../../../Examples/README.md); follow each example's own guide and evidence.
 

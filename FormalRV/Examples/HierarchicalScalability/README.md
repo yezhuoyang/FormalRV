@@ -56,23 +56,32 @@ They retain both loops and the named gadget, and declare machine, gadget and pro
 | `literal_fast.sysprog` | 4 qubits/us | 7,200 ns | 4 qubits | 6,000 ns |
 | `literal_slow.sysprog` | 2 qubits/us | 12,000 ns | 4 qubits | 12,000 ns |
 
-These literal text variants have independent VM checks. Their own full Lean file certificates
-have not been constructed here; the large Lean instances refer to the existing symbolic files.
-The audit verifies that regenerated symbolic files remain byte-identical to those proof inputs.
+The resource VM validates both literal text variants at the completion and peak of the table.
+Their own full Lean file certificates have not been constructed here; the large Lean instances
+refer to the existing symbolic files.
 
 ## Repeating the audit
 
 Build `Verifier/ProofSharing.lean`, then `Examples/HierarchicalScalability/Proofs.lean`, with
 their exports under `.lake/build/lib/lean`. Build the compiler tests `nested_compact_routing`,
 `compact_routing` and `resource_schedule` under `compiler/_build_resource_review`.
-Run `python FormalRV/Examples/HierarchicalScalability/audit.py` from the repository root.
+From the repository root, run the resource VM's tests and the VM on a literal listing:
 
-`AUDIT.json` records 30 clean-check invocations, 26 proof-sharing checks, a fresh independent
-import, regenerated compiler output comparisons, 510 finite guarded paths, and 22 VM regression
-tests. Those tests include every machine parameter, variable-size bandwidth requests, explicit
-workspace release and whole-call exclusion during a callee's internal idle gap. The audit pins
-its compiler/proof inputs and imported root artifacts, and requires unchanged hashes throughout.
-It does not independently rebuild every transitive imported module.
+```sh
+dune runtest --root ftq_vm/ocaml
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/HierarchicalScalability/literal_fast.sysprog --json --validate-resources
+```
+
+The resource VM's cases for the families reused here are
+[`nested_compact_routing.cases`](../../../ftq_vm/ocaml/test/cases/nested_compact_routing.cases),
+[`compact_guarded_frames.cases`](../../../ftq_vm/ocaml/test/cases/compact_guarded_frames.cases),
+[`machine_parameters.cases`](../../../ftq_vm/ocaml/test/cases/machine_parameters.cases) and
+[`compact_boundary_memory.cases`](../../../ftq_vm/ocaml/test/cases/compact_boundary_memory.cases).
+They include every machine parameter, variable-size bandwidth requests and explicit workspace
+release. The resource VM validates the listing that uses borrowed qubits during a callee's
+internal idle gap and counts nothing in `protocol_findings` (case
+`test_unused_internal_time_does_not_release_borrowed_qubits`); whole-call exclusion is one of
+the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 ## Remaining integration work
 
@@ -85,7 +94,7 @@ memory proof alone is insufficient. Complete paper certificates remain 0/3.
 The previously failing `scheduled_extraction` regression now passes: output syndrome summaries
 let two opaque extraction calls use the expected 17,400 ns schedule. Parent response checks
 consume the local readiness summaries. `../DecoderPorts` contains the general Lean contract
-rules, nested machine-sensitive examples, and a separate compiler/VM/proof audit. Automatic
+rules and nested machine-sensitive examples. Automatic
 Lean certificate synthesis for these interfaces remains open; the OCaml metadata is untrusted.
 The isolated old failure under `compiler/_scratch/resource-review/no-unroll-baseline` is a
 historical reproduction, not the current result.

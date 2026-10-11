@@ -3291,5 +3291,4 @@ fails earlier than physical admission: isolated SourceCompletion.check exceeds t
 kernel memory limit even with cached literal timing/budget tables linked to the text.
 No large certificate is accepted. Mixed opaque calls plus primitive routing retain
 their input order until route-protocol summaries are available; resource summaries
-alone do not authorize guessing private route state. See SCALABILITY_AUDIT.json in
-Audit/SystemPaperInputs/components for hashes, passed checks and the remaining gate.
+alone do not authorize guessing private route state.

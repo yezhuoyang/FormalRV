@@ -69,17 +69,17 @@ The upper-bound obligations are machine timing, shared services, qubit lifetimes
 storage, and resource-valid routing/decoding. Lower bounds quantify over admissible schedules
 of the same instruction workload. Quantum semantics and physical error guarantees are separate.
 
-`audit_resource_bounds.py` runs the full preparation through `ftq_vm`, computes work on all
-six service axes, and rejects six independent insufficient-capacity controls. The stored machine
+The resource VM validates the full preparation and refuses six independent insufficient-capacity
+controls on copies of it (`CAPACITY_NOT_ADMITTED`): 1,456 qubits, 9 gate slots, no decoder,
+191 bits/us, 11 qubits/us of routing and 19 qubits/us of ancilla preparation. The stored machine
 is unchanged. There are no factory requests in this fragment, so its factory work is zero;
-factory admission must be exercised by a different component. `RESOURCE_AUDIT.json` records
-these resource-only checks without claiming Lean admission.
+factory admission must be exercised by a different component. These resource-only checks do
+not claim Lean admission.
 
 `Input.lean` imports the complete source and checks its machine binding and authored budget.
 Its executable fidelity check compares the parsed header, parameter bindings, declared widths,
 exact sequence shape and every instruction field. It avoids constructing two complete printed
-copies. The source audit requires both a matching small file and a rejected changed-header control.
-`LinkedInput.lean` represents the same file with the parser's canonical instruction-list spine;
+copies. `LinkedInput.lean` represents the same file with the parser's canonical instruction-list spine;
 its importer compares every field of all 166,868 instructions against the parsed file. Missing,
 extra or reordered instructions are rejected. Calls, guards and noncanonical sequences use the
 existing general importer instead; the primitive importer refuses them.
@@ -97,18 +97,16 @@ whole-program proof scaling or resource admission.
 new representation and exercises multiple chunks. The kernel rejects false properties in both
 the first and final chunks. These controls do not replace global capacity and lifetime checks.
 
-After building the modules, `audit_source_import.py` checks their build records and reimports all
-24 clean declarations in a separate process, for 48 clean-check invocations. Its report covers
-exact source expansion and machine/budget binding, with large resource admission still open.
-The earlier scratch service/lower-bound wrappers are superseded by the observation modules
-and the separately exported service checks described below.
+These modules cover exact source expansion and machine/budget binding; large resource admission
+is still open. The earlier scratch service/lower-bound wrappers are superseded by the observation
+modules and the separately exported service checks described below.
 
 ## Resource proof checkpoints
 
 `OperationListFold` combines bounded kernel calculations through the canonical work definition
 and completion maximum. Supplied numerical candidates are checked individually, including the
 final partial chunk and empty suffix. They are neither assumptions nor native Boolean proofs.
-`WorkCandidates.lean` is untrusted data produced by `generate_work_candidates.py`.
+`WorkCandidates.lean` is untrusted candidate data.
 
 `ReleaseFloor.lean` proves that the actual collective return requires 729 live identities.
 `LowerBounds.every_machine_schedule` keeps all six capacities explicit for any independently
@@ -119,28 +117,21 @@ proves 729 qubits and 9,743,500 ns, without assuming the emitted timestamps are 
 the original instructions, then checks both the local run and outgoing active reservations.
 Exact list equalities compose the pieces. A chunk cannot silently drop an occupied service.
 The six `ServiceGates`/`ServiceFactories`/`ServiceDecoders`/`ServiceClassical`/`ServiceRouting`/
-`ServiceAncilla` modules are separate checkpoints; `Services.lean` assembles them. All six have
-passed the independent audit for the complete 166,868-instruction trace. Re-run the audit with
-`--services` to require these checkpoints after any input or proof change.
+`ServiceAncilla` modules are separate checkpoints; `Services.lean` assembles them. All six cover
+the complete 166,868-instruction trace. Rebuild them after any input or proof change.
 `ServiceCandidates.lean` and `ServiceProfiles/*.json` are candidate data, not certificates.
 
 `LocalAdmission.lean` checks supported instructions, all required factory contracts and every
 quantum/classical identity against the declared register widths. It also checks the explicit
-parameter witness, closed widths and timing header. Run the audit with `--local-admission` to
-require this additional checked checkpoint. It neither establishes historical SSA nor replaces lifetime
-or protocol execution. A negative control rejects an out-of-range ancilla in the final partial chunk.
+parameter witness, closed widths and timing header. It neither establishes historical SSA nor
+replaces lifetime or protocol execution. A negative control rejects an out-of-range ancilla in
+the final partial chunk.
 
-`audit_resource_proofs.py` independently reimports the resource declarations. Its default report
-covers lower bounds, exact work/completion, and small complete examples; `--services` additionally
-requires all six large capacity proofs. It records timeouts in Lean's optional premise-suggestion
-statistics separately and requires a clean independent import. These statistics are unrelated
-to kernel proof checking. The report claims no large lifetime/protocol or whole-Shor certificate.
-Both audits check source and artifact fingerprints before and after verification. A removed or
-changed input prevents a new success report. Hashing streams the large files to limit memory use.
-The complete current resource audit passes 78 declarations and 156 clean-check invocations,
-including an independent import, six rejected proof controls and the two complete boundary examples.
-The source audit separately passes 48 invocations and its metadata-fidelity controls. An admitted
-large-program witness remains unproved; the lower-bound theorems quantify over admitted candidates.
+The resource modules cover lower bounds, exact work/completion, small complete examples and the
+six large capacity proofs. Timeouts in Lean's optional premise-suggestion statistics are unrelated
+to kernel proof checking. No large lifetime/protocol or whole-Shor certificate is claimed. An
+admitted large-program witness remains unproved; the lower-bound theorems quantify over admitted
+candidates.
 
 The canonical Lean lifetime and routing/decoding interpreters also accept the large trace in
 `compiler/_scratch/resource-review/GE2021AdmissionProbe.lean`, matching peak 1,457 and return of
@@ -159,7 +150,8 @@ machine, the 78,000 units of reservation work require at least 26,000 ns. `Chunk
 `chunk_overlap.sysprog` moves the last request to 25,400 ns and supplies 6 qubits/us. It overlaps
 the previous request across the 64-instruction proof boundary. Its complete certificate still
 observes 65 qubits and 26,000 ns; its proved time floor falls to 13,000 ns. These hand-written
-timestamps are not claimed optimal. `ftq_vm` agrees and rejects reducing its bandwidth to 5.
+timestamps are not claimed optimal. The resource VM agrees (65 qubits, 26,000 ns) and refuses
+reducing its bandwidth to 5 (`CAPACITY_NOT_ADMITTED`).
 
 `SweepControls.lean` checks the same text-derived instructions with the segmented sweep. Negative
 controls reject lost boundary reservations, false local work, false totals and omitted intervals.
@@ -167,11 +159,11 @@ controls reject lost boundary reservations, false local work, false totals and o
 bandwidth-rounding effect. Its repeated arithmetic lists test folds only; complete admitted
 executions are provided by the text examples.
 
-The independent encoder audit reads the actual scheduled gates acting within the encoded
-block and the declared QEC operators. It evolves a complete stabilizer basis forwards using
-integer bitsets, then checks signed subgroup membership of all 728 checks and logical Y.
-This differs from the compiler's backwards observable validator. Removing S or changing it
-to S-dagger fails. This checks the encoder projection, not a complete noisy preparation or
+An independent encoder audit of 2026-09-15 read the actual scheduled gates acting within the
+encoded block and the declared QEC operators. It evolved a complete stabilizer basis forwards
+using integer bitsets, then checked signed subgroup membership of all 728 checks and logical Y.
+This differed from the compiler's backwards observable validator. Removing S or changing it
+to S-dagger failed. It checked the encoder projection, not a complete noisy preparation or
 a proof of the interleaved maintenance instruments.
 
 ## Compiler fixes exercised here
@@ -197,17 +189,18 @@ without additionally restricting candidate schedules to the one-qubit program up
 Run from the repository root:
 
 ```text
-python FormalRV/Examples/GE2021Preparation/audit.py
-python FormalRV/Examples/GE2021Preparation/audit_resource_bounds.py
-python FormalRV/Examples/GE2021Preparation/audit_proofs.py
-python FormalRV/Examples/GE2021Preparation/audit_chunk_controls.py
-python FormalRV/Examples/GE2021Preparation/audit_source_import.py
-python FormalRV/Examples/GE2021Preparation/audit_resource_proofs.py --services --local-admission
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Preparation/input.sysprog --json --validate-resources
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Preparation/budget.sysprog --json --validate-resources
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Preparation/chunk_linear.sysprog --json --validate-resources
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Preparation/chunk_overlap.sysprog --json --validate-resources
 ```
 
-`VM_AUDIT.json` records fresh byte-equal compilations, fixed-machine/source hashes, the
-forward encoder check, and controls rejecting missing routing, missing decoding, or a
-program budget below the emitted peak. `LEAN_AUDIT.json` records 22 clean checks, including
-a separate import of the small budget certificate. Large preparation admission is VM-audited
-and checked by Lean's executable interpreters; its kernel certificate remains open. The small
-budget and both boundary programs are also certified in Lean.
+The resource VM validates `input.sysprog` at 1,457 qubits and 9,813,580 ns, `budget.sysprog`
+at 1 qubit and 1,320 ns, and both boundary programs at 65 qubits and 26,000 ns. It refuses a
+copy of `input.sysprog` whose program budget is below the emitted peak (`PROGRAM_BUDGET`). It
+validates the copy without its first route and counts one gate in the report-only finding
+`gate_without_route` of `protocol_findings`, and it validates the copy without its decode
+statements and counts 19,656 bits in `syndrome_never_decoded`. Both rules are among those
+listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. Large preparation admission
+is VM-validated and checked by Lean's executable interpreters; its kernel certificate remains
+open. The small budget and both boundary programs are also certified in Lean.

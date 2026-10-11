@@ -61,15 +61,14 @@ alone is not a tight bound for the serial examples.
   factory contract, then checks rejection after the fix. Equal and longer holds still work.
   `LatencyAudit.lean` checks the same corruption against these actual T and CCZ files;
   `FactoryAdmission.insufficient_hold_refused` covers arbitrary operations and contracts.
-- VM controls: `ftq_vm/test_delivery_ports.py` checks all factory service axes, workspace capacity,
-  factory count, ancilla bandwidth, minimum factory latency and missing workspace release.
-- `VM_AUDIT.json` hashes every actual QEC/system file and records simulated ports and resources.
+- VM controls: `ftq_vm/ocaml/test/cases/delivery_ports.cases` checks all factory service axes,
+  workspace capacity, factory count, ancilla bandwidth, minimum factory latency and missing workspace
+  release.
 
 From `compiler`, run the `test/logical_delivery_extents.exe` Dune executable with
 `--export ../FormalRV/Examples/DeliveryPorts ../FormalRV/Examples/PhysicalRanges/fast.sysprog`.
-From the repository root, build `FormalRV.Examples.DeliveryPorts.Bounds` with Lake, run
-`python -m unittest ftq_vm.test_delivery_ports`, and run
-`python scripts/vm_audits/audit_delivery_ports.py FormalRV/Examples/DeliveryPorts/VM_AUDIT.json`.
+From the repository root, build `FormalRV.Examples.DeliveryPorts.Bounds` with Lake and run
+`dune runtest --root ftq_vm/ocaml`.
 
 The tests prepare and subsequently discard factory outputs; they do not perform a magic-state
 injection. A factory's encoded output state remains a separate quantum implementation contract.
@@ -83,7 +82,7 @@ The local [Resources.lean](Resources.lean) states the checked obligations. From 
 
 ```sh
 lake build FormalRV.Examples.DeliveryPorts.Resources
-python -m unittest ftq_vm.test_delivery_ports
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

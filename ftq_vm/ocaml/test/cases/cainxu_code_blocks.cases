@@ -1,0 +1,51 @@
+listing extraction from FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/BB18/extraction.sysprog
+
+listing repeated from FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/BB18/repeated.sysprog
+
+case bb18_one_round
+  of extraction
+  note the BB18 [[248,10,18]] extraction component, one round and its decode
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=250373000 peak_qubits_upper_bound=436 services=16,0,4,1,1,1 no-findings
+
+case bb18_eighteen_rounds
+  of repeated
+  note the same listing with witness rounds=18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4489714000 peak_qubits_upper_bound=436 services=16,0,4,1,1,1 no-findings
+
+case bb18_qubit_capacity
+  of extraction
+  machine qubits 435
+  note one qubit below the validated peak
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case bb18_decoder_capacity
+  of extraction
+  machine decoders 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case bb18_classical_bandwidth
+  of extraction
+  machine classical_data_bandwidth 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case bb18_routing_bandwidth
+  of extraction
+  machine qubit_routing_bandwidth 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case bb18_ancilla_bandwidth
+  of extraction
+  machine ancilla_bandwidth 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case bb18_gate_duration
+  of extraction
+  machine gate2q_ns 50001
+  expect status=ERROR code=QUBIT_BUSY line=27
+
+case bb18_missing_release
+  of extraction
+  in surfaceRound.sysprog
+  drop 28
+  note the first release_ancilla of the round is removed
+  expect status=ERROR code=ANCILLA_LEAK line=0

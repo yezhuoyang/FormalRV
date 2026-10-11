@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # The two VMs (the OCaml symbolic resource VM and ftq_vm/sysprog.py) and their ~1,300 tests
+  # The two VMs (the OCaml symbolic resource VM and ftq_vm/sysprog.py) and their about 500 tests
   # under ftq_vm/test_*.py. Many tests compile programs with the current compiler (dune) or build
   # the OCaml VM, hence the OCaml toolchain. Tests with an open failure are listed, one id per line,
   # in ftq_vm/known_failing_tests.txt (see docs/maintenance/VM_TEST_FAILURES_2026-10-04.md); remove

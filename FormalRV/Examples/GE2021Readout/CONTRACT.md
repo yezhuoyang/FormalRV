@@ -5,11 +5,10 @@ This contract concerns the complete `readout.sysprog` file at its printed witnes
 It is a small instance of the audited GE2021 readout, not the complete RSA-2048 Shor workload.
 
 The storage, service and enclosing whole-file `VMResources.Certificate` proofs pass a fresh
-transitive Lean build and the independent full-file audit. [VM_BOUNDARY_AUDIT.json](VM_BOUNDARY_AUDIT.json)
-records the exact input hashes, 199 clean-check invocations, a matching full VM execution,
-seven accepted controls and eight rejected invalid variants. The independent import took
-212.228 seconds; the VM execution and controls together took 308.053 seconds on this run.
-These are measured audit costs, not a claim that full-workload verification or retuning is fast.
+transitive Lean build. The resource VM validates the complete file at the reserved peak and the
+call return of this contract, 2,871 qubits and 116,787,945 ns, with the full-call service
+envelope below as its service reservations; this is the case `ge2021_readout_component` of
+[`system_symbolic.cases`](../../../ftq_vm/ocaml/test/cases/system_symbolic.cases).
 
 | Contract field | Meaning at this witness |
 | --- | --- |

@@ -21,18 +21,16 @@ five-qubit floor for every independently admitted retiming. Existing factory-wor
 10000/15000 ns floors from two/three jobs on one slot. These are genuine universal lower bounds,
 not equalities with emitted upper budgets, and are not claimed tight.
 
-Run `python -m ftq_vm.audit_mixed_calls --lean --report PATH`. The scoped report is
-`MIXED_CALLS_AUDIT.json`; require PASS and matching source hashes. It checks three positive
-programs, ten invalid controls, fresh cleanliness gates, and all Python regressions. No OCaml
+The three positive programs and the ten invalid controls are run by
+`python -m unittest ftq_vm.test_mixed_calls` and are cases of the resource VM's test
+(`dune runtest --root ftq_vm/ocaml`, `ftq_vm/ocaml/test/cases/mixed_calls.cases`). No OCaml
 compiler implementation or legacy aggregate-idle admission changed in this extension.
 The checkpoint passed 44 example/control declarations, three generic rules, and 130 Python
 tests; all 270 recorded hashes were rechecked after the run.
 
 ## Nested composition and explicit maintenance extension
 
-The current extension is documented in `../IdleMaintenance/README.md`. Its audit entry point is
-`python -m ftq_vm.audit_composition --lean --report PATH`; use `COMPOSITION_AUDIT.json` only when
-PASS and all recorded source hashes still match. It does not replace historical aggregate counts.
+The current extension is documented in `../IdleMaintenance/README.md`.
 The fresh checkpoint passed 20 generic rules, 47 example/control declarations, four positive
 programs, seven negative controls, and 126 Python tests; all 266 recorded hashes were rechecked.
 The separate `composition-compiler.log` records 26 passing scheduler fixtures.
@@ -79,8 +77,8 @@ coverage, volume invariance, and a lower bound for every independently admitted 
 payload-volume bounds. `Controls.lean` checks both acceptance and rejection through the same
 canonical physical/protocol checker. No VM output is a Lean premise.
 
-Run `python -m ftq_vm.audit_parameters --lean --report PATH`. The resulting report must say PASS
-with matching current source hashes before being used as evidence. See the suite README for
+Run `python -m unittest ftq_vm.test_machine_parameters` and `dune runtest --root ftq_vm/ocaml`
+(`ftq_vm/ocaml/test/cases/machine_parameters.cases`). See the suite README for
 manual calculations and the continuous-service / batch-readiness distinction. This is a scoped
 extension; it does not close the source/protocol obligations below.
 
@@ -175,17 +173,13 @@ Hand results: active_private is 4 qubits / 4,100 ns. historical_peak is 7 qubits
 five-ancilla allocation is released before entry, and a data gate finishes exactly at entry. Local
 callee peak remains two while the actual borrowed readiness is nonzero and global history is seven.
 
-Use ftq_vm.audit for the eleven existing suites. For the scoped extensions use:
+The listings and controls of the eleven suites and of the two scoped extensions are cases of the
+resource VM's test (`ftq_vm/ocaml/test/cases`):
 
-    python -m ftq_vm.audit_boundary --suite CallerExecution --lean --report PATH
-    python -m ftq_vm.audit_boundary --lean --report PATH
+    dune runtest --root ftq_vm/ocaml
 
-The shared auditor requires fresh elaboration, mandatory cleanliness gates, before/after source
-hashes, and the local Lean import closure. It runs the independent VM and Python regressions.
-validate_caller_reports.py reconciles the fresh CALLER_{LEASETRANSFER,CALLRETURN,CALLREADINESS}
-reports, the unchanged eight INTERNAL suite reports, and CALLER_{BOUNDARY,EXECUTION}_AUDIT.json.
-CALLER_VALIDATION.json is authoritative only when PASS with all recorded current hashes matching.
-Earlier MEMORY/REFINEMENT/SEPARATION/INTERNAL/BOUNDARY aggregate reports describe older checkpoints.
+CALLER_VALIDATION.json and the earlier MEMORY/REFINEMENT/SEPARATION/INTERNAL/BOUNDARY aggregate
+reports describe older checkpoints.
 
 ## Next obligations
 

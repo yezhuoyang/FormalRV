@@ -48,13 +48,11 @@ region to its equal selected source. Only the source-dependent proofs are transp
 the ledger and operations remain direct fields. This avoids repeating a large source
 conversion merely to read a peak or completion bound.
 
-Run `python -X utf8 FormalRV/Examples/CertificatePhases/audit.py --build`. The manifests list
-proof modules, build logs and external SysProg inputs. The shared builder refreshes stale
-dependencies before callers, rejects edits during compilation, and requires a complete,
-current success log. The gate independently imports all checked declarations, binds the
-saved source to freshly read text, compares the complete small certificate with the VM
-(9 qubits, 20,400 ns), and rejects both a
-changed machine and an attempt to finish with missing intermediate stages.
+The manifests `proofs.json` and `inputs.json` list proof modules, build logs and external
+SysProg inputs. The shared builder refreshes stale dependencies before callers, rejects edits
+during compilation, and requires a complete, current success log. The resource VM validates
+`SharedMaintenance/b2_r1.sysprog` with the figures of the complete small certificate
+(9 qubits, 20,400 ns).
 
 ## Check this example
 

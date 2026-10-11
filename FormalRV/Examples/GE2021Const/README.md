@@ -8,8 +8,7 @@ targeted checks after input changes; they are not a fresh whole-suite verdict.
 This directory compiles and certifies the actual `cPrepConst` gadget from the GE2021 paper
 input. The source body, scalar formals and declared totals are copied exactly by
 `compiler/test/ge2021_component.ml`; only the enclosing family extents are specialized to a
-standalone caller. The copied code is checked as the distance-27 surface code. Regeneration
-checks all four emitted input/output files byte for byte against the production compiler.
+standalone caller. The copied code is checked as the distance-27 surface code.
 
 The witness is `addBase=0, cst=5, n=3, dataBlocks=3`. The machine is copied unchanged from
 `Audit/SystemPaperInputs/components/GE2021Surface27/input.machine`. Its parameters have explicit
@@ -50,16 +49,25 @@ The finite certificate still materializes this witness's two physical frame inst
 does not establish a uniformly quantified resource theorem for arbitrary `n`, and it is not a
 replacement for the existing symbolic call/loop composition needed by complete paper programs.
 
-Run `python -X utf8 FormalRV/Examples/GE2021Const/proof_audit.py` from the repository root after
-building the listed Lean modules. `AUDIT.json` records a fresh independent import of their clean
-proofs, sharing checks, 254 independent VM cases, machine/spec rejection controls, and existing
-service-sensitive VM regressions. `CertificateRegression.lean` separately rechecks repeated
-calls, concurrent extraction and primitive admission through the updated automatic command.
+The resource VM does not validate this listing as printed. From the repository root,
+
+```sh
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Const/cPrepConst.sysprog --json --validate-resources
+```
+
+refuses it with `GADGET_BUDGET`: the VM charges `cPrepConst` the address range of the data
+qubits it touches, 2,161 qubits (`data[0]` to `data[2160]`), against the 81 (`n * 27`) that its
+contract declares. The Lean certificate counts the 54 sites that the two frame instructions
+touch, and the Python VM (`python -m ftq_vm run-sysprog`) admits the listing at 2,187 qubits
+and 120 ns. The admitted schedule of the table is a Lean result, not a verdict of the
+resource VM.
+`CertificateRegression.lean` separately rechecks repeated calls, concurrent extraction and
+primitive admission through the updated automatic command.
 
 The next paper component, `readout`, now compiles its atomic 19,656-bit decode with a parametric
 input-service interval. On the unchanged machine the transfer takes 102,375 ns, followed by
 12,000 ns compute. Bounded routing and shared extraction now admit the full readout witness
-in the independent VM. See `../GE2021Readout/README.md`, `../RoutingLadder` and `../SizedDecode`
+in the resource VM. See `../GE2021Readout/README.md`, `../RoutingLadder` and `../SizedDecode`
 for the integrated checks. The full readout Lean resource certificate is still open.
 
 Complete paper resource certificates remain **0/3**.

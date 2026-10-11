@@ -29,16 +29,16 @@ gradual, trust path first.
 | Area | Files | Lines | Stage |
 |---|---|---|---|
 | `ftq_vm/backend/` (two engines over a retired listing dialect, a YAML device VM) | 55 → 0 | 19,230 | 1, deleted 2026-10-11 |
-| `ftq_vm/test_*.py` (146 of 169 exercise only the Python VM) | 169 → 124 | 15,369 | 1, first wave 2026-10-11 |
+| `ftq_vm/test_*.py` (146 of 169 exercise only the Python VM) | 169 → 78 | 15,369 | 1, two waves 2026-10-11 |
 | `FormalRV/Audit/CainXu2026/` (span evaluators, generators, runners) | 93 | 13,073 | 1 (evaluators), 2–3 (rest) |
 | `scripts/validation/` | 35 | 11,427 | 2 |
-| `FormalRV/Examples/` (per-example drivers and case builders) | 82 | 8,792 | 1 with the tests they feed |
+| `FormalRV/Examples/` (per-example drivers and case builders) | 82 → 0 | 8,792 | 1, deleted 2026-10-11 |
 | `scripts/checks/` (guards, the equivalence and stale-build checkers) | 26 | 6,747 | 2–3 |
 | `FormalRV/Audit/GidneyEkera2021/` (span evaluators, gap-study tools) | 28 | 4,538 | 1 (evaluators), 2–3 (rest) |
-| `ftq_vm/*.py` (the text VM `sysprog.py`, analyses, audit runners) | 33 | 4,413 | 1 |
+| `ftq_vm/*.py` (the text VM `sysprog.py`, analyses, audit runners) | 33 → 15 | 4,413 | 1, audit runners deleted 2026-10-11 |
 | `scripts/*.py` (runners, `program_sources.py`, the duplication runner) | 17 | 3,642 | 2–3 |
 | `scripts/machine_admission/` (the static admission calculator) | 3 | 2,711 | 1 |
-| `scripts/vm_audits/` | 37 | 2,530 | 2 |
+| `scripts/vm_audits/` | 37 → 9 | 2,530 | 2, 27 deleted 2026-10-11 |
 | `scripts/generators/` | 9 | 2,290 | 3 |
 | `docs/` (audit reproducers; 14 inventory scripts removed on 2026-10-11) | 24 → 10 | 2,019 | with their findings |
 | `scripts/surveys/`, `codemap/`, `tests/`, `artifact_checks/`, `cliffordt/`, `rewriters/`, `noise/`, `build/` | 39 | 7,465 | 3 |
@@ -71,22 +71,36 @@ gradual, trust path first.
 | 2026-10-11 | `ftq_vm/backend/` deleted after a reference check: 35 engine modules (the parametric listing VM, the YAML device-program VM) and 20 test files. Not Python, deleted with it: its 54 example and corpus files, `ftq_vm/requirements.txt`, five Lean scripts that wrote or read that corpus, and the CI jobs `vm` and `crosschecks` | −55 | 603 |
 | 2026-10-11 | The Python VM's tests as cases of the OCaml VM's dune test (`ftq_vm/ocaml/test/cases`, 2,281 cases in 138 files: every listing the 145 Python-only test modules run, with the OCaml verdict). Deleted: the 45 test modules whose every test is such a case, on which the two VMs agree in every case, and which nothing that stays names (215 tests); and `scripts/vm_audits/audit_paper_surface_components.py` with its `VM_AUDIT.json` (the shared surface components are cases now) | −46 | 557 |
 | 2026-10-11 | The VM's corpus equivalence check in OCaml (`ftq_vm/ocaml/test/vm_equiv`); the `vm-corpus` mode of `scripts/checks/check_perf_equivalence.py` removed after both gave the same totals on 644 listings in five configurations (the script stays for `vm-random` and `compiler-corpus`) | 0 | 557 |
+| 2026-10-11 | The Python audit drivers and the JSON records they wrote, by owner decision ("Deleting both"): all 82 Python files under `FormalRV/Examples/`, 27 of the 36 under `scripts/vm_audits/`, 18 modules of `ftq_vm/` (the seven audit runners, the opaque-call benchmark, eight case builders, the Lean module finder, the machine-sensitivity analysis), and 46 test modules whose every VM call is a case (262 tests), those with a case where the two VMs disagree included: the READMEs that quoted a Python-only refusal now say what the OCaml VM does. 143 JSON records deleted (139 of the 199 under `FormalRV/Examples`, four under `FormalRV/Audit/Resource/PaperInputs`; 8.8 MB). Nineteen cases added for the listings three drivers ran the OCaml VM on (`cainxu_code_blocks`, `resource_paper_scale`, `system_symbolic`): 2,300 cases in 141 files | −173 | 384 |
 
 ## The test modules that remain (2026-10-11)
 
-124 of 169. What each group waits for:
+78 of 169. What each group waits for:
 
-- 27 fully ported modules that nothing else names, with a case where the two VMs disagree. They
-  are the tests of rules the OCaml VM does not refuse yet (finding S9: routes, decode and write
-  before a read, pending syndrome, lower bounds, the guard rules) or refuses differently by
-  decision (call storage). Each goes when its rule is enforced or settled, and the README that
-  quotes it is rewritten then.
-- 31 fully ported modules that an audit driver (`ftq_vm/audit.py`, `scripts/vm_audits`,
-  `FormalRV/Examples/*/audit*.py`) or another test still imports or runs. They go with those
-  drivers.
+- 12 fully ported modules. Four are imported by a test that stays (`test_decode_batching`,
+  `test_encoder_phase`, `test_shared_gadgets`, `test_split_binding`). Seven assert more than VM
+  verdicts, which no case holds: ideal-circuit state vectors or densities of the scheduled gates
+  (`test_declared_arena`, `test_extraction_targets`, `test_frame_native_chart`,
+  `test_nested_readout`, `test_parallel_readout`, `test_streaming_maintenance`) or a Python
+  retirement analysis (`test_retirement`, which imports `test_batch_machine_variants`, the
+  twelfth). They go with the modules that import them, or when the owner decides that those
+  assertions go with Python.
 - 42 modules with a test that makes no VM call (it checks the output of a Python analysis:
-  guard paths, potential SSA, decode responses, machine sensitivity) or a call that was not
-  compared (changed in memory, other arguments). They go with the analyses.
+  guard paths, potential SSA, decode responses) or a call that was not compared (changed in
+  memory, other arguments). They go with the analyses.
 - 24 modules that were not part of the comparison: they run the OCaml VM through
   `ftq_vm/symbolic.py` (those cases are OCaml VM runs already and move to the dune test as they
   are), build the compiler, or test other Python modules.
+
+Nine modules of `scripts/vm_audits/` and six of the audit-era modules of `ftq_vm/` remain because
+something that stays imports them: `audit_cainxu_code_blocks.py` (the LP24 basis generator
+`scripts/generators/gen_lp24_orbit_basis.py` and `test_paper_code_constructions.py`),
+`audit_resource_paper_scale.py` (three checks under
+`FormalRV/Audit/GidneyEkera2021/Resource/Tools`, `ftq_vm/paper_inputs.py`),
+`audit_paper_architectures.py`, `paper_factory_reference.py`, `audit_system_paper_inputs.py`
+(`scripts/rewriters/repair_paper_extraction_helpers.py`), `audit_current_paper_extraction.py`,
+`audit_paper_local_frames.py`, `audit_encoder_maintenance.py`, `library_sources.py`; and
+`ftq_vm/{paper_inputs,decode_response,small_cases,gadget_service_cases,idle_maintenance_cases,mixed_call_cases}.py`
+(`ftq_vm/symbolic.py` and tests). `scripts/system_resource_{audit,build,cache,workspace}.py` and the
+`proofs.json` / `inputs.json` manifests they read have no caller left but the commands in the
+examples' READMEs and their own two tests.

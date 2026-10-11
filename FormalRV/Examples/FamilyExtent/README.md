@@ -57,8 +57,7 @@ binding to 3 fails the quantum check against the saved target.
 
 The independent VM reproduces both hand calculations. Its negative tests increase the
 machine's frame latency beyond the scheduled gadget span, and change the call's scalar
-to 4 so its physical operand exceeds the data register. `VM_AUDIT.json` records observations,
-machine parameters and hashes of all eight original inputs/outputs. Other service capacities
+to 4 so its physical operand exceeds the data register. Other service capacities
 are explicit but unused by this frame-only workload; the existing service-focused VM suite
 continues to test routing, decoding, factory and all bandwidth constraints.
 
@@ -88,7 +87,7 @@ From the repository root:
 
 ```text
 lake build FormalRV.Examples.FamilyExtent.Controls FormalRV.Examples.CursorSSA.Extraction
-python scripts/vm_audits/audit_family_extent.py FormalRV/Examples/FamilyExtent/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

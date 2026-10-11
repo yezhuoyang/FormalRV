@@ -100,12 +100,11 @@ From the repository root:
 lake build FormalRV.Examples.FamilyCalls.Controls
 lake build  FormalRV.Examples.ExtractionSequence.Controls
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/vm_audits/audit_family_calls.py FormalRV/Examples/FamilyCalls/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 The OCaml regression includes nine rejection cases and a 100,000-call structural walk.
-The VM suite includes three new tests (254 total). `VM_AUDIT.json` records actual
-execution results and hashes of each source, machine, specification and output file.
+The VM suite includes three new tests (254 total).
 
 Validation on 2026-09-10: the complete OCaml test suite and all 254 VM tests passed.
 The final family-controls/extraction-command Lean build passed (3,823 jobs), with twelve

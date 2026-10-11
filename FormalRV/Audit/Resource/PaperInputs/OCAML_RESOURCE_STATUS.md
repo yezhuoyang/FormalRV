@@ -164,7 +164,7 @@ against the cleaned bytes before being used as current evidence.
 The GE2021 data figure is a necessary-condition rejection of the **repository
 program's current dense layout**, not a refutation of the paper or a simulated
 peak including every resource. It must not be called a full-paper resource upper
-bound. See `GE2021/FullDataCapacity/AUDIT.json` and its README for the actual
+bound. See the [FullDataCapacity README](GE2021/FullDataCapacity/README.md) for the actual
 unconditional operand path and boundary tests.
 
 See [Cain–Xu physical code audit](components/CainXu2026Codes/README.md) for the

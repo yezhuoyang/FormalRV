@@ -62,8 +62,7 @@ Push-Location compiler
 dune exec test/physical_ranges.exe -- --export ../FormalRV/Examples/PhysicalRanges ../FormalRV/Examples/GuardedInstrument/branching.sysprog
 Pop-Location
 lake build FormalRV.Examples.PhysicalRanges.Proofs FormalRV.Examples.SelectorTransport.Proofs
-python -m unittest ftq_vm.test_physical_ranges
-python scripts/vm_audits/audit_physical_ranges.py FormalRV/Examples/PhysicalRanges/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 The shared base machine is read from the guarded example's complete machine input; the generator
@@ -77,7 +76,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.PhysicalRanges.Proofs
-python -m unittest ftq_vm.test_physical_ranges
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

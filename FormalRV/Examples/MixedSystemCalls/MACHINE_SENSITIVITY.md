@@ -76,23 +76,14 @@ OCaml-to-QEC quantum-semantic refinement and the full paper audits are separate 
 
 Run from the repository root:
 
-```powershell
-python -m ftq_vm.machine_sensitivity --output compiler/_scratch/resource-review/MIXED_MACHINE_SENSITIVITY.json
-python -m unittest ftq_vm.test_machine_sensitivity -v
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
-The VM controls change precisely one machine field, update its redundant header if needed, and
-retain the identical scheduled body, gadgets, and specifications. All 15 controls must fail with
-the expected execution error; six service failures must also identify the correct field, demand,
-and capacity. The JSON records source hashes and each exact error. The baseline independently
-checks the six-qubit peak, completion time, and every service peak above.
-
-The maintenance audit now includes these proof roots and the 25 isolated machine-parameter
-fixtures by default. A focused run can select this module, `ServiceWork.lean`,
-`QParamSpecSys/MachineSensitivity.lean`, and the existing machine-parameter `Proofs.lean` and
-`Controls.lean` with repeated `--proof-file` options. It freshly elaborates the selected roots,
-checks their transitive axiom dependencies, runs the Python regression suites, reproduces the
-compiled maintenance artifacts and rejects concurrent source drift.
+The cases of `ftq_vm/ocaml/test/cases/machine_sensitivity.cases` change precisely one machine
+field of `mixed_two.sysprog` and retain the identical scheduled body, gadgets, and specifications.
+The resource VM refuses each of the 14 (`CAPACITY_NOT_ADMITTED` 7, `QUBIT_BUSY` 5, `CALL_SPAN` 2).
+It validates the baseline at 23,800 ns with 6 qubits.
 
 ## Validated checkpoint
 

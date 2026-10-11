@@ -28,8 +28,9 @@ bounds. They also instantiate arbitrary-length physical batch upper and lower ti
 those symbolic body results are distinct from the finite nested-wrapper certificates.
 
 The batch activates gates and ancilla preparation. It does not exercise decoding, routing,
-factory production, or classical traffic. `ftq_vm/test_machine_sensitivity.py` separately runs
-an active mixed witness and mutates every machine field. `test_batch_machine_variants.py`
+factory production, or classical traffic. `ftq_vm/ocaml/test/cases/machine_sensitivity.cases`
+separately holds an active mixed witness with one machine field changed per case, each refused by
+the resource VM. `test_batch_machine_variants.py`
 tests each machine at four count pairs and rejects unchanged schedules when ancilla bandwidth,
 gate capacity, or physical-qubit capacity is reduced below demand. This distinguishes a timing
 change requiring a new schedule from a capacity violation of an existing schedule.

@@ -44,12 +44,21 @@ levels. `FullAdmission.lean` combines ownership, completion, physical resources,
 independent lower bounds. Proof construction never evaluates the expanded resource checker
 at `n*m` or builds a different proof for every parameter value.
 
-Validation recorded in `PROOF_AUDIT.json` and `VM_AUDIT.json` includes:
+Validation includes:
 
 - Clean standalone Lean checks and an independent import with the canonical VM conclusions.
-- 775 VM tests, including six new nested-loop tests and rejection controls.
-- 120,000 physical operations and 40,000 gadget calls per machine at `n=m=200`.
-  VM times are exactly 48,000,000 ns and 80,000,000 ns, with peak 4 qubits.
+- Six nested-loop tests, the cases of `ftq_vm/ocaml/test/cases/nested_compact_routing.cases`.
+  The resource VM validates eight rectangles per machine with the times of the table. It
+  refuses an outer period one nanosecond short (`LOOP_BORROW_OVERLAP` on the fast machine,
+  `CAPACITY_NOT_ADMITTED` on the slow one) and a halved routing bandwidth
+  (`CAPACITY_NOT_ADMITTED`). It validates the listing without the caller route, counting its
+  six gates in the report-only finding `gate_without_route`, and the listing whose written
+  lower bound is the upper time, counting nothing. A missing route and unsupported lower-bound
+  evidence are refused by the Python VM (`ROUTE_REQUIRED`, `LOWER_BOUND_UNSUPPORTED`), under
+  rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
+- 120,000 instructions and 40,000 gadget calls per machine at `n=m=200`, as the resource VM
+  counts them. Its run-time bounds are exactly 48,000,000 ns and 80,000,000 ns, with peak
+  4 qubits.
 - OCaml tests for two and three loop levels, billion-trip witnesses, unsafe period bounds,
   counter-dependent bodies, triangular loops and mismatched symbolic factors.
 - Existing scheduler, 100,000-instruction scaling, opaque routing, single compact loop and
@@ -62,16 +71,18 @@ schedule and still require admission. Three-level loops have compiler tests; the
 fixtures have full universal Lean admission. This is not a universal proof of the OCaml
 QEC lowering implementation, nor a complete paper resource proof.
 
-Run `python FormalRV/Examples/NestedCompactRouting/audit.py` from the repository root to
-repeat the large independent VM audit. The compiler test that emits these sources is
-`compiler/test/nested_compact_routing.ml`.
+To repeat the large VM run, give the resource VM a copy of a listing whose witness line reads
+`witness n=200, m=200`, from the repository root:
+`dune exec --root ftq_vm/ocaml ./resource_vm.exe -- COPY.sysprog --json --validate-resources`.
+The compiler test that emits these sources is `compiler/test/nested_compact_routing.ml`.
 
 ## Check this example
 
-Run the [VM regression](../../../ftq_vm/test_nested_compact_routing.py) from the repository root:
+Run the resource VM's tests from the repository root; this example's cases are
+[nested_compact_routing.cases](../../../ftq_vm/ocaml/test/cases/nested_compact_routing.cases):
 
 ```sh
-python -m unittest ftq_vm.test_nested_compact_routing
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

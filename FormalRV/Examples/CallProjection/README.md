@@ -85,13 +85,13 @@ From the repository root:
 ```text
 lake build FormalRV.Examples.CallProjection.SourceLink
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/vm_audits/audit_call_projection.py FormalRV/Examples/CallProjection/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 Validation: full OCaml suite passed; all 251 VM tests passed; the Lean target and its
 dependencies built successfully (3797 jobs). All new proof gates accept standard axioms
 only. Fresh compilation reproduced all 12 saved source/machine/specification/system
-artifacts byte for byte. `VM_AUDIT.json` records their hashes and independent VM results.
+artifacts byte for byte.
 
 Universal QEC-to-system compiler correctness remains open. This rule does not prove
 family alias/type/address compatibility, universal fresh allocation and SSA for every

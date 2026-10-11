@@ -53,17 +53,7 @@ That command uses the **paper-root** QEC and current machine/contracts, not this
 <details>
 <summary>Historical text-reader regressions and provenance</summary>
 
-[QEC_INPUT_AUDIT.json](QEC_INPUT_AUDIT.json), dated September 15, records direct-reader tests, input/compiler/VM hashes and the following small canonical-surgery regressions:
-
-| Code | Decoder latency | Recorded finish | Peak qubits |
-|---|---:|---:|---:|
-| Surface d=3 | 700 / 1,900 ns | 260,050 / 262,450 ns | 35 |
-| Steane | 700 / 1,900 ns | 205,150 / 207,550 ns | 29 |
-| Five-qubit | 700 / 1,900 ns | 146,050 / 148,450 ns | 23 |
-
-These test the text-compilation path, not a substitute GE2021 workload. Two decoding jobs explain the 2,400 ns difference in each pair. The recorded controls also reduced machine capacities and checked that compiler errors preserve an existing output.
-
-The [older input-audit script](../../../../../scripts/vm_audits/audit_ge2021_qec_input.py) is tied to a **33-gadget snapshot**. The catalog's `program.qec` currently contains **45 gadgets**, read through the shared stage reader. Running that script on today's input fails its snapshot assumptions; it is not a current reproduction command.
+The September 15 text-reader audit ran direct-reader tests and small canonical-surgery regressions (surface d=3, Steane and five-qubit codes) with a Python driver and the Python VM. It was tied to a **33-gadget snapshot** of the source; the catalog's `program.qec` currently contains **45 gadgets**, read through the shared stage reader. The driver and its record are not kept, and no current command reproduces its figures.
 
 Later preparation records replaced the September source with straddled/partial exponent windows, per-bit inverse-QFT readout, Ekerå offset reduction, shared address workspace and record-parity unlookup. The [generation report](../../Reports/GENERATION_STATUS.json) and paper resource reports retain their own dates and hashes. A source or compiler change requires a new check; an old `PASS` does not transfer automatically.
 

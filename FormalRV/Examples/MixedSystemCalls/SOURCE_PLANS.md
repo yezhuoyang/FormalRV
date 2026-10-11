@@ -35,16 +35,12 @@ including the caller's base arguments, and uses the general nested namespace the
 The zero-round test exposed an unguarded empty decoder request; R2 now guards symbolic empty
 record batches and emits no decoder for a statically empty batch.
 
-Run the combined fresh audit from the repository root:
+Run the VM checks from the repository root:
 
 ```text
-python -m ftq_vm.audit_compiled_maintenance --lean --report compiler/_scratch/resource-review/MIXED_EXECUTION_AUDIT.json
+python -m unittest ftq_vm.test_compiled_maintenance ftq_vm.test_mixed_calls
+dune runtest --root ftq_vm/ocaml
 ```
-
-The audit regenerates compiler artifacts, executes the independent VM, runs Python regressions,
-builds local Lean dependencies, freshly elaborates the selected Lean files, and compares source
-hashes before and after. The dependency build prevents direct elaboration from silently loading
-stale local `.olean` files. Fresh root elaboration also re-reads the actual `.sysprog` text.
 
 The `SOURCE_PLAN_SSA_AUDIT.json` checkpoint passed 17 VM cases, 139 Python tests, and 175 clean
 Lean declarations, with no watched source changes during the run. All twelve regenerated compiler

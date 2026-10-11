@@ -46,9 +46,9 @@ compiler's schedule. They do not permit removal or cancellation of gates.
 
 The compiler tests also check 3960 actual iteration points across all four register namespaces,
 fresh-name collisions, explicit unsupported-bound refusal, and a 100-million-trip declaration
-without expansion. VM controls reject missing capacity, too-small program budgets, and concurrent
-operations on the same qubit. `VM_AUDIT.json` records hashes and independent observations; it is not
-a Lean premise.
+without expansion. The resource VM refuses missing capacity, too-small program budgets, and concurrent
+operations on the same qubit (`ftq_vm/ocaml/test/cases/declaration_loops.cases`); its verdicts are
+not a Lean premise.
 
 Remaining scope: interval analysis can conservatively overdeclare. Symbolically empty loops can
 still yield nonzero ceilings and require table witnesses. Unsupported exponent combinations are
@@ -66,8 +66,7 @@ Push-Location compiler
 dune exec test/declaration_loops.exe -- --export ../FormalRV/Examples/DeclarationLoops ../FormalRV/Examples/PhysicalRanges/fast.sysprog
 Pop-Location
 lake build FormalRV.Examples.DeclarationLoops.Proofs
-python -m unittest ftq_vm.test_declaration_loops
-python scripts/vm_audits/audit_declaration_loops.py FormalRV/Examples/DeclarationLoops/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 ```
 
 ## Check this example
@@ -76,7 +75,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.DeclarationLoops.Proofs
-python -m unittest ftq_vm.test_declaration_loops
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

@@ -50,16 +50,20 @@ and disappearance of borrowed data. It also checks assembler refusal for invalid
 `Selections` exercises block sizes 1, 2 and 32. `Factory` also reuses the existing
 `MachineParameters/factory_slots.sysprog` control: two factory jobs hold six output/workspace qubits
 until 6000 ns. It proves their live ownership and explicit final release, and refuses a late factory.
-`ftq_vm` independently executes the four new files and this existing factory input, rejecting 18
-mutations involving readiness, bandwidth, physical capacity, factory slots and missing release.
+The resource VM validates the four new files and this existing factory input with the peaks and times
+above, and refuses 18 mutations involving readiness (`QUBIT_BUSY`), bandwidth, physical capacity and
+factory slots (`CAPACITY_NOT_ADMITTED`), a missing allocation (`USE_BEFORE_ALLOCATION`) and a missing
+release (`ANCILLA_LEAK`).
 
 ## Verification
 
-Run `audit_vm.py`, then `audit_proofs.py` from the repository root after building the listed modules.
-The proof audit requires successful exports and independently imports all **87** checked declarations,
-for **174** clean-check invocations. It pins source, artifact, VM, fixture and log fingerprints and
-rejects inputs that change during verification. The current results are in `VM_AUDIT.json` and
-`PROOF_AUDIT.json`. These reports do not certify a large GE2021 trace or any complete paper.
+Run the resource VM on one of the listings from the repository root:
+
+```sh
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/ScalableLifetimeSelection/resident.sysprog --json --validate-resources
+```
+
+These checks do not certify a large GE2021 trace or any complete paper.
 
 ## Reuse and limits
 

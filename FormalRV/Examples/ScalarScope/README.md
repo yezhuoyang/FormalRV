@@ -69,8 +69,7 @@ at `k = 3`. The VM independently observes 5, 10 and 15 qubits for `k = 1, 2, 3`;
 frame-update latency that no longer fits the schedule. The additional witness executions
 are audit controls, not a universal Lean resource theorem.
 
-`VM_AUDIT.json` records both saved executions, their witness, machine and hashes of the
-source, machine, specification and system files. The remaining machine services are
+The remaining machine services are
 explicit but inactive in this frame-only workload; the existing independent VM suite
 tests their active capacities, bandwidths and latencies separately.
 
@@ -94,7 +93,7 @@ From the repository root:
 ```text
 lake build FormalRV.Examples.ScalarScope.Controls
 lake build FormalRV.Examples.CursorSSA.Extraction FormalRV.Examples.PaperExtraction.Signed.Automatic
-python scripts/vm_audits/audit_qec_scalar_scope.py FormalRV/Examples/ScalarScope/VM_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 

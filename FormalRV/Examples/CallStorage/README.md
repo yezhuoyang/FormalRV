@@ -39,16 +39,21 @@ under any disjoint retained caller frame and any previous peak. Readiness of a r
 borrowed inputs and complete interleaving/protocol composition remain caller obligations in the
 canonical full trace; these local certificates do not prove quantum state preservation.
 
-Controls.lean and the VM tests show that global allocation validity does not permit a callee to
-release a borrowed input, even if it reallocates the same identity before returning. The two
-control .sysprog files are intentionally rejected with GADGET_BORROW; they are not admitted
-program examples. Other controls understate factory workspace and omit or change a return count.
+Controls.lean shows that global allocation validity does not permit a callee to release a
+borrowed input, even if it reallocates the same identity before returning. The two control
+.sysprog files are not admitted program examples: the Python VM rejects both with GADGET_BORROW.
+The resource VM refuses `borrowed_reallocation` (`SSA_REALLOCATION`) and validates
+`borrowed_release` (1,100 ns, 1 qubit), counting nothing for it in `protocol_findings`: it reads a
+callee's release as consumed storage, the call-storage rule of
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. Other controls understate factory workspace
+(`GADGET_BUDGET`) and change a return count (`GADGET_RETURN_SPEC`), which the resource VM refuses;
+an omitted return count is refused by the Python VM (GADGET_RETURN) and validated by the resource
+VM, which checks the field only when it is written.
 
 Run from the repository root:
 
-```powershell
-python -m unittest ftq_vm.test_call_storage
-python -m ftq_vm.audit --suite CallStorage --lean --report compiler/_scratch/resource-review/CALL_STORAGE_AUDIT.json
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
 This closes the local qubit-budget/return gap. A unified parametric protocol contract, symbolic
@@ -62,7 +67,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallStorage.Proofs
-python -m unittest ftq_vm.test_call_storage
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

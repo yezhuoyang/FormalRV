@@ -49,20 +49,20 @@ machine constraints. These new cases do not add universal lower-bound or schedul
 
 Run from the repository root:
 
-```powershell
-python -m ftq_vm.audit_boundary --suite CallerExecution --lean --report compiler/_scratch/resource-review/CALLER_EXECUTION_AUDIT.json
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
-The shared auditor requires nine new generic rules and all 32 example declarations, records the
-local Lean import closure, and runs the Python regression suites. Negative VM controls reject use
-of borrowed/private qubits during a call, private identity reuse after internal release but before
-return, and a three-qubit machine for the four-qubit example. A private-use mutation is rejected
-by the dependency-order check before ownership checking; the test records that actual error code.
+The cases of `ftq_vm/ocaml/test/cases/caller_execution.cases` run both files: the resource VM
+validates them at 4,100 ns with 4 qubits and 5,100 ns with 7 qubits. It refuses use of a private
+ancilla during a call and private identity reuse after internal release but before return
+(`QUBIT_BUSY`), and a three-qubit machine for the four-qubit example (`CAPACITY_NOT_ADMITTED`).
+Use of a borrowed data qubit after its gate has finished and before the call returns is refused by
+the Python VM (`CALL_OWNERSHIP`); the resource VM validates that listing and counts nothing for it
+in `protocol_findings`: it holds a borrowed input from first to last use, one of the rules listed
+in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
-
-Validated: `CALLER_EXECUTION_AUDIT.json` and `CALLER_VALIDATION.json` are PASS. The reconciled
-checkpoint covers 91 text examples, 1,062 checked example declarations, 114 Python tests, and
-26 fresh compiler scheduler fixtures. This extension closes entry space/readiness exposure and
+This extension closes entry space/readiness exposure and
 caller-segment propagation; arbitrary recursive source/protocol composition and positive idle
 maintenance remain open.
 
@@ -72,7 +72,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallerExecution.Proofs
-python -m unittest ftq_vm.test_caller_execution
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

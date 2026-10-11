@@ -40,15 +40,15 @@ black-box gadget composition is tested by the existing GadgetServices/CallMemory
 Run from the repository root:
 
 ```powershell
-python -m ftq_vm.audit_parameters --lean --report compiler/_scratch/resource-review/PARAMETERS_AUDIT.json
+python -m unittest ftq_vm.test_machine_parameters
+dune runtest --root ftq_vm/ocaml
 python -m ftq_vm.sysprog FormalRV/Examples/MachineParameters/ancilla_overlap.sysprog
 ```
 
-The first command executes all 25 valid files and 25 invalid counterparts, checks all current
-machine fields are covered, freshly elaborates Lean from the actual text files, checks mandatory
-`#verify_clean` declarations, runs Python regressions, and records source hashes before/after.
-Its VM parser, arithmetic, service sweep, and lifetime/protocol simulation are independent of Lean.
-A report without `--lean` explicitly says Lean was not run.
+The first command executes all 25 valid files and 25 invalid counterparts with the Python VM and
+checks that all current machine fields are covered. Its VM parser, arithmetic, service sweep, and
+lifetime/protocol simulation are independent of Lean. The second runs the same files as cases of
+the resource VM (`ftq_vm/ocaml/test/cases/machine_parameters.cases`).
 
 ## Bandwidth semantics and units
 
@@ -162,7 +162,12 @@ including measurement readiness at 1000 ns, and transport the execution under an
 permutation. Missing, duplicate and wrong-namespace identities are rejected. The preparation
 control keeps two caller inputs plus one private ancilla, with peak three and readiness at
 1250 ns. These are local memory proofs; complete programs still require decoding and release.
-Four independent VM controls in `test_passive_suffix.py` keep those protocol obligations visible.
+Four cases of `ftq_vm/ocaml/test/cases/passive_suffix.cases` keep those protocol obligations
+visible. The resource VM validates the full source and refuses a prefix whose data readiness is
+reset (`QUBIT_BUSY`). The two listings with a decoder removed are refused by the Python VM
+(`PENDING_SYNDROME`); the resource VM validates them and counts them under
+`syndrome_never_decoded` in `protocol_findings`, one of the rules listed in
+`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 This suite checks physical resource and protocol admission. It is not a quantum-state proof or
 a complete proof of arbitrary recursive source compilation. Positive idle-maintenance admission,

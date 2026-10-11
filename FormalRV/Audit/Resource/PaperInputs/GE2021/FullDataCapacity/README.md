@@ -19,19 +19,19 @@ There is no full-program runtime or peak upper bound in this report.
 
 Reproduce from the repository root:
 
-```powershell
-python scripts/vm_audits/audit_ge2021_data_capacity.py
+```sh
+dune build --root compiler ./bin/qec_data_probe.exe
+compiler/_build/default/bin/qec_data_probe.exe FormalRV/Audit/Resource/PaperInputs/GE2021/FullDataCapacity/program.qec FormalRV/Audit/Resource/PaperInputs/GE2021/FullDataCapacity/input.machine FormalRV/Audit/Resource/PaperInputs/GE2021/FullDataCapacity/parameters.witness --path gModExpIdealLoaded,gMultiplicationRwLoaded,gMultiplyAddRwLoaded,gLaRwAtLoaded,copyWindowTo
 ```
 
-The script regenerates **all 35 gadgets and the entire program** from the current
-`FormalRV/Audit/GidneyEkera2021/GE2021.prog` and its transitive `use` sources,
-through a fresh temporary OCaml QPPM candidate, using Surface [[729,1,27]]. It writes
-the generated input here as `program.qec`. No distance-3 program is relabeled.
-`parameters.witness` contains the partial resource witness derived from the
-original Library estimator; `input.machine` preserves the fixed machine values.
-The stale canonical QPPM snapshot is not used. The report binds the authored
-include closure, fresh QPPM hash, complete gadget names and compiler binaries.
-Source hashes, native timing and seven controls are in `AUDIT.json`.
+The probe prints `RESOURCE_VIOLATION` with `initial_data_qubits_required_at_least`
+25967709 and exits with status 2. `program.qec` here is the generated input: **all 35
+gadgets and the entire program**, lowered for this experiment from
+`FormalRV/Audit/GidneyEkera2021/GE2021.prog` and its transitive `use` sources
+through a fresh temporary OCaml QPPM candidate, using Surface [[729,1,27]].
+No distance-3 program is relabeled. `parameters.witness` contains the partial
+resource witness derived from the original Library estimator; `input.machine`
+preserves the fixed machine values. The stale canonical QPPM snapshot was not used.
 
 ## Human-checkable calculation
 
@@ -73,7 +73,8 @@ zero to the necessary index bound. The full source's family/global-capacity
 conventions are checked before tracing. The path is evidence read from the
 source, not a manually asserted resource contract.
 
-Seven controls cover capacity immediately below/at/above the necessary bound,
+Seven controls, each the same command with one machine or witness value changed or a
+longer `--path`, cover capacity immediately below/at/above the necessary bound,
 a single-window arithmetic control, a zero-trip loop, a negative witness and an
 unreachable call path. At or above the bound the status is only `PREFLIGHT_ONLY`;
 the tool never claims full admission from this necessary condition.

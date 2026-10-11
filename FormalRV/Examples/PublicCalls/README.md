@@ -97,7 +97,6 @@ From the repository root, run:
 ```sh
 lake build  FormalRV.Examples.PublicCalls.Resources
 dune runtest --root ftq_vm/ocaml
-python scripts/vm_audits/audit_public_calls.py FormalRV/Examples/PublicCalls/VM_AUDIT.json
 ```
 
 The compiler suite passed in the isolated `_build_public_frames` directory. Logs under

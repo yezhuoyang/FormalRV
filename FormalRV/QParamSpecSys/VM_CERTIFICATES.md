@@ -480,7 +480,7 @@ lake build FormalRV.Examples.CallStorage.IdentityContractProofs
 lake build FormalRV.Examples.CallStorage.ReboundPairProofs
 lake build FormalRV.Examples.CallStorage.AutomaticNestedProofs
 python -m unittest discover -s ftq_vm -p "test_*.py"
-python scripts/vm_audits/audit_local_system_resources.py --output compiler/_scratch/resource-review/VM_ENVELOPE_FRESH_AUDIT.json
+dune runtest --root ftq_vm/ocaml
 python scripts/vm_audits/audit_system_paper_inputs.py --output compiler/_scratch/resource-review/PAPER_VM_READINESS.json
 ```
 

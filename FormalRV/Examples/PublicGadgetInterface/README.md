@@ -114,9 +114,10 @@ Only the one-instruction local example uses computation to establish its saved b
 * VM regressions cover public interfaces, nested routes, returned allocation readiness, ancilla
   preparation and variable decoder inputs. See `ftq_vm/test_public_interface.py` for deliberately
   false declarations and hidden-routing counterexamples.
-  The six suites (`test_public_interface`, `test_call_storage`, `test_call_readiness`,
-  `test_ancilla_preparation`, `test_sized_decode`, `test_gadget_services`) pass 48 tests. The service
-  suite independently rejects underdeclaring each of the six reservation axes.
+  `test_public_interface` and `test_sized_decode` are Python suites; the call-storage,
+  call-readiness, ancilla-preparation and gadget-service checks are cases of the resource VM
+  (`ftq_vm/ocaml/test/cases`). The gadget-service cases refuse underdeclaring each of the six
+  reservation axes (`GADGET_PROFILE_NOT_ADMITTED`).
 * Strict VM admission of `parallel_returns.sysprog` passes at 2 physical/reserved qubits and
   1100 ns. This simulation has no lower-bound evidence; it is not a whole-program Lean theorem.
 * These checks are not a measurement or a proof of full GE2021 performance. No complete paper

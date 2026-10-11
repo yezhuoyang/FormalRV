@@ -25,14 +25,15 @@ physical gate finished at 1100 ns. At 3000 ns that call returns; the final calle
 rule to both positions in the active-frame list. It constructs the actual physical prefix,
 checks local completed contracts, transfers source capacity, and proves readiness from the
 conservative caller ledger. Negative controls reject early use and duplicate return.
-`ftq_vm/test_call_return.py` independently executes both files and mutates caller use to test
-encapsulation. The VM result is not a premise of any Lean theorem.
+The cases of `ftq_vm/ocaml/test/cases/call_return.cases` run both files and mutate caller use to
+test encapsulation: the resource VM validates both at 3,100 ns with a bound of 4 qubits, and
+refuses the use of the other call's data (`CAPACITY_NOT_ADMITTED`). The VM result is not a premise
+of any Lean theorem.
 
 Run from the repository root:
 
 ```text
-python -m ftq_vm.audit --suite CallReturn --lean
-python -m unittest ftq_vm.test_call_return
+dune runtest --root ftq_vm/ocaml
 ```
 
 These are concrete upper-bound and return-refinement tests. They do not assert that 3100 ns
@@ -45,7 +46,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallReturn.Proofs
-python -m unittest ftq_vm.test_call_return
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
