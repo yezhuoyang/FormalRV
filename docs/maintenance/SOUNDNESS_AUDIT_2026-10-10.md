@@ -21,7 +21,7 @@ owners (formalrv-e1, formalrv-17).
 | S9 | high | Protocol rules enforced only by the Python VM are not checked by the evaluator of record | per-rule investigation, then port (owner decision 2026-10-11) |
 | S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
 | S11 | low | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not count them as encoded blocks | fix written by the compiler lane (`a9b55640`, landing after the reference round); on the current Gidney2025 point only the block-time totals move, by 0.0012% |
-| S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision: state it in the program or carry it as a hypothesis |
+| S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; to be installed with the compiler lane after the current proof unit |
 | S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the READMEs now say what the OCaml VM does; the listings themselves are open |
 
 ## S1. The paper-point theorems were vacuous
@@ -298,10 +298,12 @@ contribution is 1 modulo that prime. It alone forces pairwise coprimality (`CrtU
 the 21,696 primes are strictly increasing (`RSA2048Residue/Distinct.lean`, `paper_point_crtUnits`), so
 `paper_point_accumulator` has no hypothesis left.
 
-**Open (owner).** Either the program states it, a 65th conjunct `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` in
-`main.spec.prog` (the stages are regenerated and the 139 modules that read the program re-elaborate), or the theorems carry
-`CrtUnits` as a hypothesis on the tables, discharged at the point. The first makes the printed specification complete; the
-second leaves a printed `requires` that an instance can satisfy while the program computes a wrong value.
+**Decided (owner, 2026-10-11).** The program states it: a 65th conjunct `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`,
+appended to the `requires` of `main.spec.prog` so that no existing conjunct changes its index. The alternative, a Lean
+hypothesis discharged at the point, would have left a printed `requires` that an instance can satisfy while the program computes
+a wrong value. To do: the line and the regenerated `.qppm` and `.qec` stages in one commit (with the compiler lane), the 65th
+case of `paper_point_satisfies_parsed_requires`, `CrtUnits` derived from the parsed `requires`, and T4 without the hypothesis;
+after the proof unit that is running against today's text, so that the 139 modules that read the program re-elaborate once.
 
 ## S13. Examples the evaluator of record refuses (found by the deletion of the Python drivers, 2026-10-11)
 
