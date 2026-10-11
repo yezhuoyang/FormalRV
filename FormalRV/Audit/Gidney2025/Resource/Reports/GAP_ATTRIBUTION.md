@@ -515,6 +515,23 @@ Measured 2026-10-10 against that point (19.05 d), staged compiler with the same 
 | streamed decodes, constant latency | `stream-decodes` with `decoder_latency_model: 10000 ns` (the compiler and VM of the decoder-latency change; MachineSpectable.md §7h): every syndrome decode is decoded while its rounds run, and reacts 10 µs after its last round, as the paper assumes | RESOURCE_VALIDATED on 1,051,000 qubits as compiled, 1,050,388 peak qubits, 689 decoders | 15.01 d | −4.04 d (−21.2%) | The bandwidth row above, now as a model rather than a scaled constant: per prime 59.93 s. |
 | streamed decodes, latency growing with the input | the same with `decoder_latency_model: 10000 + 1000*n/624 ns` and the machine's `decoder_window_rounds: 10`: each job of 10 rounds takes 10 µs plus its bits at 624 bits/µs, about 20 µs | RESOURCE_VALIDATED, 1,050,388 peak qubits, 1,107 decoders | 16.11 d | −2.94 d (−15.4%) | Per prime 64.30 s. Which latency function to install is the machine's statement, not the compiler's. **Installed 2026-10-10** (owner decision; [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), listing `ac2198b9`). |
 
+Measured 2026-10-10 against the installed stream point (16.11 d, 1,050,388 qubits), the VM `bdc535d0`:
+
+| Run | Change | VM verdict | Runtime | Against 16.11 d | What it shows |
+|---|---|---|---:|---:|---|
+| data rounds without routes | the cold `.qec` made with `prepare_qec --opt family-extents` (`c2fe0a9d`: 26 gadgets gain `requires` conjuncts, nothing else changes); the round-block check then proves all 183 calls of the data round helper, so `keep-routes` names the logical-ancilla helper only (listing `6e1713a3`) | refused on 1,051,000 qubits: the peak is 1,054,214. RESOURCE_VALIDATED with the listing's machine line at 1,100,000: 1,054,214 peak qubits, 1,124 decoders | 15.35 d | −0.75 d (−4.7%) | **Ours (A): the proof gap is closed for data rounds, and using it is a choice.** Rounds that no longer queue for the routing service overlap more, so 3,826 more qubits are live at the peak. The logical-ancilla round helper still keeps its routes (46 of its calls are not proved, below), and the routing service stays saturated. |
+
+What the round-block check still does not prove, all for the logical-ancilla round helper (every call it
+reads is printed with `SYSC_L2B_ALL=1`):
+- `gidneyCompare`, 28 calls: the block is requested as 625 plain ancillas and initialised by H gates, with
+  no `patch` tag, so the check has no encoded block to tie the call to. This is how the compiler and the VM
+  model the preparation of a block, not a missing proof.
+- `powerProductRelease` 14 and `tailAfterPrimes` 4 calls: another call of the helper is not proved apart
+  from the block in space or in time. The addresses are `254432*(q63*M + q64 - 1)` against `254432*k*M`
+  with `M = 2^(k-1) - 1`; that they differ needs the growth of `2^x` and of a product, or the closed form
+  of a sum of loop steps.
+A helper keeps every route when one of its calls is not proved.
+
 The constructions that would remove the largest terms of ours are not in our program: the paper's adder
 block (2.6), wandering ANDs in lookups and phaseups, fan-out merges whose rounds do not grow with their
 weight, and cold accesses that merge only the accessed inner patch (2.8).

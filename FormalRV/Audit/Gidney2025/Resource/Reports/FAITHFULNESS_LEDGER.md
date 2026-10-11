@@ -604,3 +604,19 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Assumption (A).** A streamed decode's window is its rounds times the shortest round-helper span, a lower
   bound on the rounds' time while no rounds loop runs faster than its helper; all 490 rounds loops of the
   listing satisfy it. The VM checks only that the window lies inside the decode's frame.
+
+**Data rounds proved local (2026-10-10; formalrv-47).** [Gap study 6](GAP_ATTRIBUTION.md#6-counterfactual-measurements).
+- **Cause.** The layout pass proves, when it places a gadget in a code family, that the gadget's whole
+  footprint lies in the family, but the `.qec` carried the footprint's lower end only. The round-block check
+  (L2b) therefore could not bound `rv_database + base + 3*q` below the hot family's end, and the data round
+  helper kept its routes.
+- **Change.** `prepare_qec --opt family-extents` (off by default) also carries the upper end, quantified over
+  the trips it was bounded over (`∀ t1 < W . rv_database + (base + 3*t1) + 1 ≤ 1695`, through powers of two as
+  well). The check instantiates such conjuncts at the loops around a call and takes the cases of a `min` loop
+  bound. Test `compiler/test/family_extents.ml`, with controls that must refuse.
+- **Result.** All 183 calls of the data round helper are proved. With it unrouted the stream point's listing
+  is refused on 1,051,000 qubits (peak 1,054,214) and validated on a raised machine line at **15.35 d**
+  (−0.75 d). The current point is unchanged: adopting this needs 3,826 more qubits, an owner decision.
+- **Still routed (A).** The logical-ancilla round helper: 46 calls not proved (28 in `gidneyCompare` whose
+  block is requested without the `patch` tag; 18 in `powerProductRelease` and `tailAfterPrimes` where two
+  calls are not proved apart).
