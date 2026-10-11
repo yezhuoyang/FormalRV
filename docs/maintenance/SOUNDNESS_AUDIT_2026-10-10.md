@@ -411,10 +411,14 @@ the two, and a packed guard was placed by its footprint with the read after it.
 
 **Fix (formalrv-e1, branch `g25-guard-read`, `c7c08390`, not landed at the time of writing).** A packed guard starts no earlier
 than its read's end, the late placement keeps the read before its guard, and a loop's pitch counts a guard from its read; dune
-control `compiler/test/guard_after_read`. On the current Gidney2025 point all 106 guards then comply (101 did not). With
-the first two parts the cost was +46,720 ns per prime, about +1 s per shot; the third part closes two `gQftMeasure` loops whose
-trips overlapped by one read (40 ns), and the figure for all three comes with the re-recorded verdict. The point is re-recorded
-after landing, and GE2021's listing moves too.
+control `compiler/test/guard_after_read`; the third part closes two `gQftMeasure` loops whose trips overlapped by one read
+(40 ns). Measured by the lane on the current Gidney2025 point with the whole fix (listing `4d780dc3`, was `38bf0667`; same VM,
+measured services): 106 of 106 guards start at or after their selector read's end (before: 5 of 106, the largest shortfall
+664,088 ns); `RESOURCE_VALIDATED`, run time 1,329,924,602,133,029 ns, still 15.39 d (+8.11 s per shot, +0.00061%;
++373,760 ns per prime); the peak of 1,054,214 qubits and the six service reservations are unchanged; of the verdict's 123
+fields 11 others move (the block-time and qubit-time totals by +0.0006%, the record count of the classical-memory breakdown by
+−1). Not landed at the time of writing: the lane's reference round comes first; the point folder is re-recorded with the
+landing, and GE2021's listing moves too.
 
 **Open.** The VM's own report-only count (guards whose body starts before their selector read ends; guards with no read), which
 should read 0 on the re-recorded listings; then the owner's decision on enforcing it.
