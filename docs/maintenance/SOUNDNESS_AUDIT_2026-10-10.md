@@ -410,8 +410,10 @@ the two, and a packed guard was placed by its footprint with the read after it.
 
 **Fix (formalrv-e1, branch `g25-guard-read`, `c7c08390`, not landed at the time of writing).** A packed guard starts no earlier
 than its read's end, the late placement keeps the read before its guard, and a loop's pitch counts a guard from its read; dune
-control `compiler/test/guard_after_read`. On the current Gidney2025 point all 106 guards then comply (101 did not) at
-+46,720 ns per prime, about +1 s per shot. The point is re-recorded after landing, and GE2021's listing moves too.
+control `compiler/test/guard_after_read`. On the current Gidney2025 point all 106 guards then comply (101 did not). With
+the first two parts the cost was +46,720 ns per prime, about +1 s per shot; the third part closes two `gQftMeasure` loops whose
+trips overlapped by one read (40 ns), and the figure for all three comes with the re-recorded verdict. The point is re-recorded
+after landing, and GE2021's listing moves too.
 
 **Open.** The VM's own report-only count (guards whose body starts before their selector read ends; guards with no read), which
 should read 0 on the re-recorded listings; then the owner's decision on enforcing it.
