@@ -1455,6 +1455,21 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   let gadgets = List.map (fun ((u : unit_), (body, span)) ->
       { Sys_ast.gname = u.uname; gformals = u.uformals; gspan = span; gbody = body; gtotals = totals u })
       !maintenance_units @ gadgets in
+  (* `local-rounds`, a pass with no helper routed yet: L2b's judgement before the contracts are derived.
+     It reads the listing's parameters, gadgets, body and totals, which are final here, and not its
+     contract block; a helper it does not prove keeps its routes whatever follows, so that pass is
+     abandoned now and not after C1 (GidneyEkera2021: 20 of the first pass's 25 minutes).  This only
+     abandons a pass: one that is kept is judged below on the finished listing, as before, and an
+     early refusal is left to that judgement too. *)
+  if !Sysc_expand.local_rounds && routed = [] then begin
+    let early = { Sys_ast.mhdr = []; mblock = []; sblock = []; params = f.Qec_ast.params; witness = f.Qec_ast.witness
+                ; gadgets; body = prog_body; ftotals = totals prog_u } in
+    match timed "L2b round blocks, early" (fun () ->
+        try (Sysc_listing.round_blocks ~machine ~code f early).Sysc_listing.rb_unproved
+        with Sysc_listing.Refusal _ -> []) with
+    | [] -> ()
+    | more -> raise (Reroute more)
+  end;
   (* `derive-contracts` (C1.4-C1.8): one block of literals per gadget a counted call reaches, each
      value a bound over the instances called at the point, read from the tables P6 filled:
      the span over the unit's instance box, the printed peaks (callees at their own printed
