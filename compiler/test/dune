@@ -1301,6 +1301,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name checked_once)
+ (modules checked_once)
+ (libraries formalrv_compile))
+
+(test
  (name c2_recycle)
  (modules c2_recycle)
  (libraries formalrv_compile))

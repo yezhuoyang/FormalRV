@@ -416,6 +416,18 @@ let root_services ~(machine : Sysc_machine.t) ~(params : Sysc_box.env)
     | _ -> None in
   Sysc_qubits.root_peaks (Sysc_qubits.make ~params ~patch:None ~hold:(op_hold machine) gadgets) ~services:6 ~callee ~own program
 
+(* [checked_once table ?arg u check]: what [check] says of [u], asked again only when the unit
+   kept under [u]'s name and [arg] is not [u] (compared whole).  For a check that reads its unit,
+   what [arg] stands for (anything else it is called with) and nothing a pass changes.  A check
+   may prove through Sysc_lin, whose forms read the facts in force: a verdict is kept and taken
+   only where there is none (`Sysc_lin.has_facts`); under facts the check is asked as it always
+   was.  A check that refuses (raises) keeps nothing. *)
+let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (u : unit_) (check : unit_ -> 'a) : 'a =
+  if Sysc_lin.has_facts () then check u else
+  match Hashtbl.find_opt table (u.uname, arg) with
+  | Some (checked, r) when checked = u -> r
+  | _ -> let r = check u in Hashtbl.replace table (u.uname, arg) (u, r); r
+
 (* A pass is a function of its arguments: every module's counters, tables and memos start as a fresh
    process has them (each module's `reset`).  So the pass `local-rounds` runs after a `Reroute` is the
    compile `keep-routes` names, byte for byte, and a compile does not depend on the compiles before it
@@ -979,16 +991,27 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   (* A round helper compiled alone with the passes an emitted one gets (C2, the optional loop
      passes, P4, C4, P5, P6), on the given scheduling context; its span. *)
   let helper_last : (unit_ * Sys_ast.prog) option ref = ref None in
+  (* A helper is compiled alone twice in a pass: for `reserve-maintenance` before the scheduler and
+     for its maintenance contract after it.  C2 reads the code and the helper; C4 the helper after
+     P4 and whether its rounds are local (`c4_local`: this pass's options and routed helpers): each
+     is asked once per helper of the pass (`checked_once`; Gidney2025's yoked inner round: 20 s and
+     3.5 s a time).  The tables are this pass's own: a second pass, with other routed helpers,
+     starts with none.  P4, P5 and P6 run every time: the last two read the context and the
+     reserve, which differ between the two. *)
+  let alone_c2 : (string * string, unit_ * int) Hashtbl.t = Hashtbl.create 4 in
+  let alone_c4 : (string * string, unit_ * unit) Hashtbl.t = Hashtbl.create 4 in
   let helper_alone hctx name =
     let u = Sysc_expand.round_helper_named code name in
-    let checks = (try Sysc_templates.check_helper code u
-                  with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m) in
+    let checks = checked_once alone_c2 u (fun u ->
+        try Sysc_templates.check_helper code u
+        with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m) in
     let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
     let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
     let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit u in
-    (try Sysc_check.syscalls ?local_rounds:(c4_local u) u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
-    (match Sysc_check.group_bounds u with
-     | [] -> () | b -> refuse "C4 (group bounds) refused: %s" (String.concat "; " b));
+    checked_once alone_c4 ~arg:(match c4_local u with Some _ -> "local rounds" | None -> "") u (fun u ->
+      (try Sysc_check.syscalls ?local_rounds:(c4_local u) u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
+      (match Sysc_check.group_bounds u with
+       | [] -> () | b -> refuse "C4 (group bounds) refused: %s" (String.concat "; " b)));
     (* P5 resets its table of self-recursive units; the program's are kept *)
     let saved = Hashtbl.copy Sysc_alloc.recursions in
     let placed = Fun.protect ~finally:(fun () ->
