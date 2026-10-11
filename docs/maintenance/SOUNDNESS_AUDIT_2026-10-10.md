@@ -320,8 +320,9 @@ files, 143 records; Python files 557 to 384). Every README that cited them was r
 - The four listings of `Examples/CompiledTextGuards` and the four of `Examples/FrameNativeChart`: `DUPLICATE_OPERAND`, a guard
   whose selector groups overlap. None of those subjects' controls reaches its own rule under the OCaml VM.
 
-**Validated with a report-only finding.** `syndrome_never_decoded` = 2,382,107 on
-`Examples/GE2021Masked/{cPrepMasked,contracted,outlined}.sysprog`.
+**A count that was an artefact.** `syndrome_never_decoded` read 2,382,107 on
+`Examples/GE2021Masked/{cPrepMasked,contracted,outlined}.sysprog` under the first report-only step. Under the frame-by-frame
+reading of the second step it is 0: the earlier figure was gaps of a hull, as on the Gidney2025 point.
 
 **Claims removed because nothing reproduces them.** The numerical state-vector audit of `EncoderWords`; the 100,000-call
 benchmark paragraphs; the table of small surgery regressions of `PaperInputs/GE2021`; `StreamingMaintenance`'s byte identity

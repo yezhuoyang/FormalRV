@@ -572,3 +572,37 @@ beside it; they do not depend on the load.
 implementation is parked on branch `vm-rules2-wip3-20261011`: on the same prefixes it took 119.5
 cpu-s and 3,571 MB (q1M) and 416.2 cpu-s and at least 2,238 MB (GE2021), and a full GE2021 run was
 stopped at 2,514 cpu-s and 11.5 GB where the base needs 1,570 cpu-s and 8.9 GB.
+
+## 9. Second report-only step (2026-10-11)
+
+Two changes to `protocol_findings`, still report only; no other field of any verdict moves.
+
+- **`first`.** Each finding names its first item: `line`, `unit`, `statement`, `callee`, `register`, `address`, `bits`,
+  `operand`, `via`, `port`, `inside`.
+- **`syndrome_never_decoded` is read frame by frame, with times.** The first step compared ports at program scope, and a call
+  whose write port is one hull was compared against decode pieces: the gaps of the hull counted as undecoded. The finding now
+  carries `syndrome_bits_written` and `syndrome_bits_decoded`; `first_line` is the write statement and `bound` is `upper`.
+
+| Listing | Before | After |
+|---|---|---|
+| Gidney2025 `Counterfactual_q1055k_local` (listing `e6f8a2ca`) | 52,998,961,600 | 0; written = decoded = 880,095,467,415,424 bits |
+| GE2021 (`GE2021.sysprog`) | 0 | 0 |
+| `Examples/GE2021Masked` component | 2,382,107 | 0 |
+
+So question 3 of section 7 is closed: no band of the current point is undecoded, and streamed decodes are credited. The other
+counts are unchanged: GE2021 `gate_without_route` 0, `read_before_decode` 80,825,343,333,376, `read_unwritten` 1,582,161,768,
+`record_overwrite` 542,452,357,638,129,172.
+
+**Checks.** The corpus (3,175 pairs) and the 5,436 generated cases differ from the VM before the step only inside
+`protocol_findings` (the explanatory text, the three syndrome sub-fields, the `first` items; no count moves on a generated
+case). One case of the dune test moves, `arithmetic_route_history: test_wrong_record_value_is_not_equivalent`, from 1 to 3: the
+mutated gadget decodes `syndrome[bit+1]` before it is written, and a decode before the write no longer answers it. Gidney2025's
+current point: every other field identical, peak memory 7,899 to 8,012 MB (+1.4%), time equal. GE2021: the verdict equals the
+recorded one in all 17 fields (1,408,696,391,683,647 ns, 16,096,437 qubits), 1,620 cpu-s and 9.7 GB at the peak.
+
+**Not in this step.** `value_lost` and `unsupported_minimum` (section 7, order A) exist on a branch and read 0 on the corpus
+and on both Gidney2025 points, but their first form cost 60% more time and 30% more memory on GE2021; they wait until the two
+per-summary port lists they keep are gone. Still to add, both agreed with the compiler lane: guards whose body starts before
+their selector read ends (S15 of the audit), and a logical-ancilla round helper called on a block requested without `patch`
+(S11).
+
