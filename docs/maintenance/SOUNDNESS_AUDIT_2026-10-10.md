@@ -24,6 +24,7 @@ owners (formalrv-e1, formalrv-17).
 | S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; to be installed with the compiler lane after the current proof unit |
 | S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the READMEs now say what the OCaml VM does; the listings themselves are open |
 | S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found while scoping T7 (2026-10-11), confirmed by the program's lane from the program text; owner decision the same day: drop `wordRev`; the text is prepared with the S12 conjunct, the Lean side is to do |
+| S15 | low | In the Gidney2025 and GE2021 listings a guarded body started before the read of its selector ended (93 of 106 and 139 of 140 guards); the VM does not check it | found by the comparison of the Python tests with the OCaml VM (S9, section 8 of the rule report); compiler fix written by the lane (`g25-guard-read`, `c7c08390`), landing after its reference round; the VM's report-only count to follow |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -395,3 +396,23 @@ still the frequency, and the 1/8 has to be argued for that transform (T7).
 resource figure and no point folder moves). To do: the Lean side (`TopOutcome`, `TopDist.goodM`, `TopDist2` and what imports
 them), then T7 for the banded readout, T8 and T9 for the corrected event. The outcome event of Cain–Xu reads its record bands
 directly; GE2021's top specification has no `outcomes` column.
+
+## S15. Guarded bodies started before their selector was read (numbered 2026-10-11; first reported under S9)
+
+**What was found.** The Python analysis `guard_dependencies` requires the classical read of a guard's selector just before the
+guard and every statement of the body at or after that read's end. A census of the paper listings
+([rule report, section 8](VM_RULES_PYTHON_ONLY_2026-10-11.md)): Gidney2025 93 of 106 guards and GE2021 139 of 140 start their body
+before the printed read ends, most of them entirely; Cain–Xu complies. The body did wait for the selector's decode, which is
+what the OCaml VM checks, so the under-charge is one frame-update time per guard.
+
+**Cause (compiler lane).** The scheduler tied a guard only to its selector's cells; the read writes no cell, so nothing ordered
+the two, and a packed guard was placed by its footprint with the read after it.
+
+**Fix (formalrv-e1, branch `g25-guard-read`, `c7c08390`, not landed at the time of writing).** A packed guard starts no earlier
+than its read's end, the late placement keeps the read before its guard, and a loop's pitch counts a guard from its read; dune
+control `compiler/test/guard_after_read`. On the current Gidney2025 point all 106 guards then comply (101 did not) at
++46,720 ns per prime, about +1 s per shot. The point is re-recorded after landing, and GE2021's listing moves too.
+
+**Open.** The VM's own report-only count (guards whose body starts before their selector read ends; guards with no read), which
+should read 0 on the re-recorded listings; then the owner's decision on enforcing it.
+
