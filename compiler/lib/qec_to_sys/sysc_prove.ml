@@ -50,10 +50,18 @@ let monus_atoms : (string, poly * poly) Hashtbl.t = Hashtbl.create 256
 
 module Phys = Hashtbl.Make (struct type t = idx let equal = ( == ) let hash = Hashtbl.hash end)
 
+let form_of (p : poly) : Sysc_lin.form =
+  Mono.fold (fun m c (t, k) -> if m = [] then (t, k + c) else ((String.concat "*" m, c) :: t, k)) p ([], 0)
+
 (* `zeros`: monomials the context forces to 0.  A fact `-(c1*m1 + ... + ck*mk) >= 0` with
-   every c positive and no constant makes each m zero, since each is a natural. *)
-type ctx = { ge : poly list; zeros : string list list; values : (string * int) list; memo : poly Phys.t }
-let empty () = { ge = []; zeros = []; values = []; memo = Phys.create 256 }
+   every c positive and no constant makes each m zero, since each is a natural.
+   `forms`: the facts as the simplex reads them, `form_of` of each of `ge` in its order; an
+   extension converts its one fact and keeps its parent's (every question of the context read
+   them all again: GidneyEkera2021's early round-block judgement, 1.6 million questions of 19
+   facts). *)
+type ctx = { ge : poly list; zeros : string list list; values : (string * int) list; memo : poly Phys.t
+           ; forms : Sysc_lin.form list }
+let empty () = { ge = []; zeros = []; values = []; memo = Phys.create 256; forms = [] }
 (* A fact over integers: `g*(c1*m1 + ...) + k >= 0` gives `c1*m1 + ... + floor(k/g) >= 0`,
    every monomial being an integer. *)
 let tighten (p : poly) : poly =
@@ -67,7 +75,7 @@ let extend (c : ctx) (p : poly) =
   let p = tighten p in
   let forced = if not (Mono.is_empty p) && Mono.for_all (fun m k -> m <> [] && k < 0) p
     then List.map fst (Mono.bindings p) else [] in
-  { c with ge = p :: c.ge; zeros = forced @ c.zeros; memo = Phys.create 256 }
+  { c with ge = p :: c.ge; zeros = forced @ c.zeros; memo = Phys.create 256; forms = form_of p :: c.forms }
 
 (* A monomial that contains every atom of a zero monomial (with multiplicity) is zero. *)
 let rec contains (m : string list) (z : string list) : bool =
@@ -89,9 +97,6 @@ let fix (c : ctx) (a : string) (v : int) : ctx =
   let c = extend (extend c (psub (patom a) (pconst v))) (psub (pconst v) (patom a)) in
   { c with values = (a, v) :: c.values }
 
-let form_of (p : poly) : Sysc_lin.form =
-  Mono.fold (fun m c (t, k) -> if m = [] then (t, k + c) else ((String.concat "*" m, c) :: t, k)) p ([], 0)
-
 (* Floor quotients by a positive literal: the atom q of `a / g` satisfies
    g*q <= a <= g*q + g - 1, and `a % g` is a - g*q. *)
 let div_atoms : (string, poly * int) Hashtbl.t = Hashtbl.create 64
@@ -101,9 +106,8 @@ let atoms_of (ps : poly list) : (string, unit) Hashtbl.t =
   List.iter (fun p -> Mono.iter (fun m _ -> List.iter (fun k -> Hashtbl.replace t k ()) m) p) ps;
   t
 
-(* The floor facts of the quotients the polynomials read. *)
-let floor_facts (ps : poly list) : poly list =
-  let seen = atoms_of ps in
+(* The floor facts of the quotients among the atoms [seen] (`atoms_of` of the polynomials). *)
+let floor_facts (seen : (string, unit) Hashtbl.t) : poly list =
   Hashtbl.fold (fun k () acc ->
     match Hashtbl.find_opt div_atoms k with
     | Some (pa, g) ->
@@ -115,8 +119,7 @@ let floor_facts (ps : poly list) : poly list =
    sum of a natural body, so it is >= 0.  One fact per split, filed under each sum atom it
    names; context-free (recorded only for a body normalized in the empty context). *)
 let sum_split_facts : (string, poly) Hashtbl.t = Hashtbl.create 64
-let sum_facts (ps : poly list) : poly list =
-  let seen = atoms_of ps in
+let sum_facts (seen : (string, unit) Hashtbl.t) : poly list =
   let out = Hashtbl.create 8 in
   Hashtbl.iter (fun k () ->
     List.iter (fun f -> Hashtbl.replace out (pkey f) f) (Hashtbl.find_all sum_split_facts k)) seen;
@@ -148,17 +151,21 @@ let use_monus_facts = ref true
 
 let ge0 (c : ctx) (p : poly) : bool =
   nonneg p ||
-  (let certified facts q = facts <> [] && (try Sysc_lin.farkas (List.map form_of facts) (form_of q) with _ -> false) in
+  (* the context's facts and [more], in that order: the context's are read as kept (`forms`) *)
+  (let certified more q = (c.ge <> [] || more <> [])
+       && (try Sysc_lin.farkas (c.forms @ List.map form_of more) (form_of q) with _ -> false) in
+   (* the atoms of the question and of the context: one table, read by each kind of fact below
+      (each built its own, the same) *)
+   let seen = atoms_of (p :: c.ge) in
    (* a truncated subtraction a -. b is at most a (a presence 1 -. y at most 1) *)
    let monus_facts = if not !use_monus_facts then [] else
      Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt monus_atoms k with
-     | Some (pa, _) -> psub pa (patom k) :: acc | None -> acc) (atoms_of (p :: c.ge)) [] in
-   let base = c.ge @ floor_facts (p :: c.ge) @ monus_facts @ sum_facts (p :: c.ge) in
+     | Some (pa, _) -> psub pa (patom k) :: acc | None -> acc) seen [] in
+   let base = floor_facts seen @ monus_facts @ sum_facts seen in
    certified base p ||
    !strong &&
    (* Facts about the powers of two the goal reads: 2^e >= 1, 2^e >= e + 1, and 2^e2 >= 2^e1
       (or twice it) where the base facts give e2 >= e1 (or e1 + 1). *)
-   let seen = atoms_of (p :: c.ge) in
    let pows = Hashtbl.fold (fun k () acc -> match Hashtbl.find_opt pow_atoms k with
      | Some e -> (k, e) :: acc | None -> acc) seen [] in
    let holds q = nonneg q || certified base q in

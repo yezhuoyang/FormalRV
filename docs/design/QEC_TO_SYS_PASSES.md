@@ -993,6 +993,11 @@ are frozen for now.
   counts. Test `simplex_points`. GidneyEkera2021, one pass: 1,124,313 answers by a point, 289,337 runs
   left, none cut at the pivot limit; the address-allocation check 27.7 -> 8.5 s, the pass 136 -> 115 s;
   with the default two passes, L2b's early judgement 61 -> 25 s and the compile 327 -> 215 s.
+- The questions' facts (2026-10-11). `Sysc_prove.ge0` reads the atoms of a question and of its context
+  into one table, from which the floor, truncated-subtraction and split-sum facts are taken (each kind
+  built the same table again), and a context keeps its facts as the forms the simplex reads (`forms`,
+  one conversion per `extend`; every question converted them all). The lists handed to `farkas` are the
+  same, in the same order.
 - Results computed inside `lemmas` are not memoized, so a node's form in a fact context never depends
   on where it was first met. A cached result from inside `lemmas` had given the same address two
   signatures and serialized loops.
