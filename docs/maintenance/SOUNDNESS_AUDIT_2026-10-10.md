@@ -24,7 +24,7 @@ owners (formalrv-e1, formalrv-17).
 | S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; to be installed with the compiler lane after the current proof unit |
 | S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the READMEs now say what the OCaml VM does; the listings themselves are open |
 | S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found while scoping T7 (2026-10-11), confirmed by the program's lane from the program text; owner decision the same day: drop `wordRev`; the text is prepared with the S12 conjunct, the Lean side is to do |
-| S15 | low | In the Gidney2025 and GE2021 listings a guarded body started before the read of its selector ended (93 of 106 and 139 of 140 guards); the VM does not check it | found by the comparison of the Python tests with the OCaml VM (S9, section 8 of the rule report); compiler fix written by the lane (`g25-guard-read`, `c7c08390`), landing after its reference round; the VM's report-only count to follow |
+| S15 | low | In the Gidney2025 and GE2021 listings a guarded body started before the read of its selector ended (93 of 106 and 139 of 140 guards); the VM does not check it | found by the comparison of the Python tests with the OCaml VM (S9, section 8 of the rule report); fixed in the compiler (`7a7f335c`) and the current Gidney2025 point re-recorded (`16d038ce`, 2026-10-11); the other recorded listings still carry early guards until recompiled; the VM's report-only count to follow |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -417,8 +417,17 @@ measured services): 106 of 106 guards start at or after their selector read's en
 664,088 ns); `RESOURCE_VALIDATED`, run time 1,329,924,602,133,029 ns, still 15.39 d (+8.11 s per shot, +0.00061%;
 +373,760 ns per prime); the peak of 1,054,214 qubits and the six service reservations are unchanged; of the verdict's 123
 fields 11 others move (the block-time and qubit-time totals by +0.0006%, the record count of the classical-memory breakdown by
-−1). Not landed at the time of writing: the lane's reference round comes first; the point folder is re-recorded with the
-landing, and GE2021's listing moves too.
+−1).
+
+**Landed (2026-10-11).** The fix is `7a7f335c` (test `compiler/test/guard_after_read`), and `Counterfactual_q1055k_local` is
+re-recorded in `16d038ce` (listing `4d780dc3`; 2,504 of 361,770 lines change, start times, periods and spans only). The
+Cain–Xu lane's reference round with its own build reproduced that listing byte for byte; GE2021's title compile moves
+`ae737a0a` to `2fedd750` (times only, declared run time +0.00175%, the compiler's report identical).
+
+**Still carrying early guards.** Every listing compiled before the fix until it is recompiled: GE2021's installed listing
+and the other Gidney2025 point folders. And one correction to the census above: "Cain–Xu complies" holds for the listing the
+census read, not for every Cain–Xu listing: in the lane's one-gadget lookup reproducer three selector reads were printed 86 ms
+after their guard's first start, and with the fix they are one frame update before it.
 
 **Open.** The VM's own report-only count (guards whose body starts before their selector read ends; guards with no read), which
 should read 0 on the re-recorded listings; then the owner's decision on enforcing it.
