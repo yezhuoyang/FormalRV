@@ -44,70 +44,36 @@ theorem unit_fuel_k (F : Nat) (u : String → Nat) (k : Nat) (hk : k ≤ u "P") 
 
 /-- the residue the first `k` primes add -/
 noncomputable def pre (TB : Tables) (u : String → Nat) (k y : Nat) : Nat :=
-  HoareContributionValues.residuePrefix TB k (u "P") (u "mx") (u "my") (u "D") (u "w1") (u "W1")
+  HoareContributionValues.residuePrefix TB k (u "P") (u "D") (u "w1") (u "W1")
     (u "W4") (u "w4") (u "modN") (u "shT") y
 
 theorem pre_zero (TB : Tables) (u : String → Nat) (y : Nat) : pre TB u 0 y = 0 := by
   simp [pre, HoareContributionValues.residuePrefix]
-
-theorem dPrev_succ (TB : Tables) (p mx my k : Nat) :
-    HoareDlogValues.dPrevN TB p mx my (k + 1) = HoareDlogValues.dAtN TB p mx my k :=
-  funext fun j ↦ HoareDlogValues.dPrevN_succ TB p mx my k j
 
 /-- the `k`-th prime leaves the next prime's dlog word -/
 theorem dAf1_vk (TB : Tables) (u : String → Nat) (k y : Nat) :
     dAf1 TB (vk u k) y = dAf TB (vk u (k + 1)) y := by
   unfold dAf1 dAf
   simp (disch := decide) only [vk_ne, vk_i]
-  rw [dPrev_succ]
+  rw [HoareDlogValues.dPrevN_succ_row]
 
 theorem dAf_vk (TB : Tables) (u : String → Nat) (k y : Nat) :
     dAf TB (vk u k) y = HoareDlogTelescoping.weightedWindows (u "W1") (u "w1") y
-      (HoareDlogValues.dPrevN TB (u "P") (u "mx") (u "my") k) % 2 ^ u "D" := by
+      (HoareDlogValues.dPrevN TB (u "P") (u "W1") (u "w1") k) % 2 ^ u "D" := by
   unfold dAf
   simp (disch := decide) only [vk_ne, vk_i]
 
 /-- the first prime reads a zero dlog word -/
 theorem dAf_vk_zero (TB : Tables) (u : String → Nat) (y : Nat) : dAf TB (vk u 0) y = 0 := by
-  rw [dAf_vk]
-  have h0 : HoareDlogValues.dPrevN TB (u "P") (u "mx") (u "my") 0 = fun _ ↦ 0 := by
-    funext j; simp [HoareDlogValues.dPrevN]
-  rw [h0]
-  simp [HoareDlogTelescoping.weightedWindows]
+  rw [dAf_vk, HoareDlogTelescoping.previous_zero, Nat.zero_mod]
 
 /-- the `k`-th prime's contributions extend the prefix -/
 theorem pre_succ (TB : Tables) (u : String → Nat) (k y : Nat) (hp1 : 1 < TB.pr k) :
     pre TB u (k + 1) y = pre TB u k y +
       accSum TB (vk u k) (TB.gr k ^ dAf1 TB (vk u k) y % TB.pr k) (u "W4") := by
   unfold pre HoareContributionValues.residuePrefix
-  rw [Finset.sum_range_succ, HoareContributionValues.residueValue_of_lt _ _ _ _ _ _ _ _ _ hp1]
+  rw [Finset.sum_range_succ, HoareContributionValues.residueValue_of_lt _ _ _ _ _ _ _ hp1]
   congr 1
-
-/-- every window sum is at most `windows · (Mtrunc(modN, shT) - 1)` -/
-theorem contributionValue_le (TB : Tables) (P N t windows w i r : Nat) :
-    HoareContributionValues.contributionValue TB P N t windows w i r ≤ windows * (N / 2 ^ t - 1) := by
-  unfold HoareContributionValues.contributionValue
-  calc ∑ j ∈ Finset.range windows, HoareContributionValues.windowContribution TB P N t w i j
-          ((r / 2 ^ (j * w)) % 2 ^ w)
-      ≤ ∑ _j ∈ Finset.range windows, (N / 2 ^ t - 1) :=
-        Finset.sum_le_sum (fun j _ ↦ HoareContributionValues.windowContribution_le _ _ _ _ _ _ _ _)
-    _ = windows * (N / 2 ^ t - 1) := by rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
-
-theorem pre_le (TB : Tables) (u : String → Nat) (y : Nat) :
-    ∀ k, pre TB u k y ≤ k * (u "W4" * (u "modN" / 2 ^ u "shT" - 1))
-  | 0 => by rw [pre_zero]; simp
-  | k + 1 => by
-    have h1 := pre_le TB u y k
-    have h2 := contributionValue_le TB (u "P") (u "modN") (u "shT") (u "W4") (u "w4") k
-      (HoareContributionValues.residueValue TB (u "P") (u "mx") (u "my") (u "D") (u "w1") (u "W1")
-        k y)
-    have e : pre TB u (k + 1) y = pre TB u k y + HoareContributionValues.contributionValue TB
-        (u "P") (u "modN") (u "shT") (u "W4") (u "w4") k (HoareContributionValues.residueValue TB
-          (u "P") (u "mx") (u "my") (u "D") (u "w1") (u "W1") k y) := by
-      unfold pre HoareContributionValues.residuePrefix
-      rw [Finset.sum_range_succ]
-    rw [e, Nat.succ_mul]
-    omega
 
 /-! ### Labels in the caller's names -/
 
@@ -139,9 +105,11 @@ theorem oneLab_vk (u : String → Nat) (k : Nat) (hk : k ≤ u "P") (z y d e : N
   simp (disch := decide) only [vk_ne, vk_i, vk_cb, pW_vk, rs_vk, List.not_mem_nil, if_false,
     Nat.zero_testBit, ite_self, hcb]
 
-/-- the loop label after `k` primes: every record clean -/
+/-- the loop label after `k` primes: every record clean, the accumulator word reduced modulo
+`trunc` -/
 noncomputable def glab (TB : Tables) (u : String → Nat) (k : Nat) (x : Nat × Nat × Nat) : Nat → Bool :=
-  labU u (u "cb") (u "recBase") x.1 x.2.1 (dAf TB (vk u k) x.2.1) (x.2.2 + pre TB u k x.2.1)
+  labU u (u "cb") (u "recBase") x.1 x.2.1 (dAf TB (vk u k) x.2.1)
+    ((x.2.2 + pre TB u k x.2.1) % u "trunc")
 
 /-! ### The forgotten records -/
 
@@ -190,17 +158,18 @@ structure PGeo (u : String → Nat) : Prop where
   recTop_dim : u "recTop" ≤ u "dim"
   trunc_f : u "trunc" ≤ 2 ^ u "f"
   mb_pos : 0 < u "maskBits"
-  mb_trunc : 2 ^ u "maskBits" + u "P" * u "W4" * (u "modN" / 2 ^ u "shT" - 1) ≤ u "trunc"
+  mb_trunc : 2 ^ u "maskBits" ≤ u "trunc"
   mb_f : u "maskBits" ≤ u "f" + 1
   help_addr : u "helpBase" ≤ u "addrBase"
   addr_pp : u "addrBase" ≤ u "ppBase"
   pp_top : u "ppBase" ≤ u "top"
   m_pos : 1 ≤ u "modN" / 2 ^ u "shT"
+  m_trunc : u "modN" / 2 ^ u "shT" ≤ u "trunc"
 
 theorem p_geo (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c prow.requires) :
     PGeo u := by
-  obtain ⟨p2, p8, p11, p37, p38, p39, p21, p23, pM⟩ := p_layout FL hFL c u hu hr
+  obtain ⟨p2, p8, p11, p37, p38, p39, p21, p23, pM, pMt⟩ := p_layout FL hFL c u hu hr
   have VC (s : String) := valN_var gDefs FL c s (u s) (hu s)
   have L (n : Nat) := valN_lit gDefs FL c n
   have A (s : String) (n : Nat) := valN_add _ _ _ _ _ _ _ (VC s) (L n)
@@ -235,6 +204,6 @@ theorem p_geo (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
   exact ⟨p3, p25, p26, p27, by omega,
     le_trans (by omega : u "helpBase" ≤ u "ppBase") (le_trans (Nat.le_add_right _ _) p33), p36,
     p37, p38, by rw [hrs]; exact p39, p40, p24,
-    p21, p23, p22, by omega, by omega, le_trans (Nat.le_add_right _ _) p33, pM⟩
+    p21, p23, p22, by omega, by omega, le_trans (Nat.le_add_right _ _) p33, pM, pMt⟩
 
 end FormalRV.Audit.Gidney2025.PrimesFramed

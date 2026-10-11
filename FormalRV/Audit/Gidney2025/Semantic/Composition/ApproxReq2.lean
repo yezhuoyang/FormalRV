@@ -99,7 +99,7 @@ theorem a_prow : SProp'.holds gDefs FL c prow.requires := by
       (cw_at FL (by omega) c u hu p4 p10 p13 (.var "P") (u "P") (valN_var _ _ _ _ _ (hu "P"))))
       (VC "recBase") (by omega)
   refine holds_of_conjs _ _ _ _ (fun j hj ↦ ?_)
-  rw [show nconj prow.requires = 47 from rfl] at hj
+  rw [show nconj prow.requires = 48 from rfl] at hj
   interval_cases j
   · rw [show conj 0 prow.requires = conj 2 arow.requires from rfl]
     exact holds_conj _ _ _ 2 _ hr
@@ -194,6 +194,8 @@ theorem a_prow : SProp'.holds gDefs FL c prow.requires := by
     exact holds_conj _ _ _ 45 _ hr
   · rw [show conj 46 prow.requires = conj 47 arow.requires from rfl]
     exact holds_conj _ _ _ 47 _ hr
+  · rw [show conj 47 prow.requires = conj 48 arow.requires from rfl]
+    exact holds_conj _ _ _ 48 _ hr
 
 /-- ★ the tail's `requires` at its call context, from the row's -/
 theorem a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" + 10 ≤ FL) :
@@ -259,8 +261,8 @@ theorem a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" + 
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + 10), by omega⟩
     rw [hG]
     exact holds_lt _ _ _ _ _ _ _ (HoareDlogAfter.dlogAfter_app_value (u "P") G ((ct c u).withVar "y" (k : ℂ)) (.var "P")
-      (.var "y") (u "P") (u "mx") (u "D") (u "w1") (u "W1") k TT hT (u "my")
-      (hky "my" (by decide) (by decide)) (hky "P" (by decide) (by decide))
+      (.var "y") (u "P") (u "mx") (u "D") (u "w1") (u "W1") k TT hT
+      (hky "P" (by decide) (by decide))
       (hky "mx" (by decide) (by decide)) (hky "D" (by decide) (by decide))
       (hky "w1" (by decide) (by decide)) (hky "W1" (by decide) (by decide))
       (valN_var _ _ _ _ _ (hky "P" (by decide) (by decide))) (valN_var _ _ _ _ _ hk))

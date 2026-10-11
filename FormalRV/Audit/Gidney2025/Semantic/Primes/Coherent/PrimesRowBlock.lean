@@ -253,7 +253,7 @@ theorem pOut_mem (q : Nat) :
   have := G.top_cb; have := G.recs; have := G.rec_top; have := G.recTop_dim; have := G.top_dim
   have ecw := ecw_at FL hFL c u hu hD hcl ha x
   have cm := core_mem_p FL c u hu G hD x (.app "dlogAfter" [.var "P", .var "y"])
-    (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"])) q
+    (.mod (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"])) (.var "trunc")) q
   have w19 := wires_range_q gDefs FL (pctx c x) _ _ _ _ ecw
     (valN_var _ _ _ _ _ (hvv "recBase" (by decide)))
   have w21 := wires_range_q gDefs FL (pctx c x) _ _ _ _

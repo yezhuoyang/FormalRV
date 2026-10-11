@@ -109,8 +109,10 @@ noncomputable def S2 (u : String → Nat) : Finset (Nat × Nat) :=
 noncomputable def c0 (u : String → Nat) : ℂ :=
   ((Real.sqrt 2 / 2 : ℂ)) ^ u "m" / (Real.sqrt ((2 : ℝ) ^ u "maskBits") : ℂ)
 
-/-- the accumulator word of a member -/
-noncomputable def eA (T : Tables) (u : String → Nat) (x : Nat × Nat) : Nat := x.2 + pre T (uA u) (u "P") x.1
+/-- the accumulator word of a member: the mask value plus the accumulated residue, modulo
+`trunc` -/
+noncomputable def eA (T : Tables) (u : String → Nat) (x : Nat × Nat) : Nat :=
+  (x.2 + pre T (uA u) (u "P") x.1) % u "trunc"
 
 section start
 variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
@@ -208,7 +210,7 @@ theorem start_inv :
     rw [hdim] at e
     rw [e, superOf_eq_ket, superOf_eq_ket]
     have hv : ∑ t ∈ PT (uA u), aoutAmp cα (uA u) t • f_to_vec (u "dim")
-        (labA (uA u) t.1 t.2.1 0 (t.2.2 + pre T (uA u) (uA u "P") t.2.1)) =
+        (labA (uA u) t.1 t.2.1 0 ((t.2.2 + pre T (uA u) (uA u "P") t.2.1) % uA u "trunc")) =
         ∑ x ∈ S2 u, c0 u • f_to_vec (u "dim") (L2 u x.1 (eA T u x)) := by
       unfold PT S2 aoutAmp
       rw [hdim, uA_ne u "m" (by decide), uA_ne u "maskBits" (by decide), Finset.sum_product,
@@ -218,7 +220,8 @@ theorem start_inv :
               Nat.mod_eq_of_lt (Finset.mem_range.mp hz)]; exact hne), zero_div, zero_smul]))]
       refine Finset.sum_congr rfl (fun y _ ↦ ?_)
       dsimp only
-      rw [hamp, α1, if_pos (by simp), labA_L2' u hed hda, uA_ne u "P" (by decide)]
+      rw [hamp, α1, if_pos (by simp), labA_L2' u hed hda, uA_ne u "P" (by decide),
+        uA_ne u "trunc" (by decide)]
       rfl
     rw [hv]
   rw [hout] at hpost

@@ -29,7 +29,7 @@ qparmspec_def trow from
 
 theorem trow_binders : trow.binders = [] := rfl
 theorem trow_given : trow.given = none := rfl
-theorem nconj_t : nconj trow.requires = 60 := rfl
+theorem nconj_t : nconj trow.requires = 64 := rfl
 theorem trow_outcomes : trow.outcomes = ResourceProof.gTopReq.outcomes := rfl
 
 /-! ### The record base's value -/
@@ -365,6 +365,12 @@ theorem top_req_approx (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat
   · exact T 57 (by decide)
   · exact T 58 (by decide)
   · exact T 59 (by decide)
+  · have e := eq_of_holds _ _ _ _ _ _ _ (valN_var gDefs FL c "trunc" _ (hu "trunc"))
+      (PrimesFramed.mt_at FL (by omega) c u (hu "modN") (hu "shT")) (holds_conj _ _ _ 60 _ hr)
+    exact holds_le _ _ _ _ _ _ _
+      (PrimesFramed.mt_at FL (by omega) (cA c u) u (by rw [hw, uA_ne u "modN" (by decide)])
+        (by rw [hw, uA_ne u "shT" (by decide)]))
+      (V "trunc" (by decide)) (le_of_eq e.symm)
 
 #verify_clean top_num
 #verify_clean top_req_approx

@@ -56,7 +56,8 @@ def aIn : Writer :=
     (clr (.var "recBase") (.var "recTop"))).tensor
     (zs (.var "recTop") (.var "dim"))
 
-/-- the `ensures` writer: the dlog register clean, the accumulated residue, every record unnamed -/
+/-- the `ensures` writer: the dlog register clean, the accumulated residue modulo `trunc`, every
+record unnamed -/
 def aOut : Writer :=
   ((((((((((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "expBase"))).tensor
     (.ketE (.var "y") (.range .q (.var "expBase") eM))).tensor
@@ -66,7 +67,7 @@ def aOut : Writer :=
     (clr3 (.add (.var "dlogBase") (.lit 2)) (.add e3D (.lit 2)))).tensor
     (zs e3D (.var "accBase"))).tensor
     (clr3 (.var "accBase") e3f2)).tensor
-    (.ketE (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"]))
+    (.ketE (.mod (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"])) (.var "trunc"))
       (.strided .q (.add (.var "accBase") (.lit 1)) (.add e3f1 (.lit 1)) (.lit 3)))).tensor
     (.ketConst false (.one .q (.add e3f1 (.lit 1))))).tensor
     (clr3 (.add (.var "accBase") (.lit 2)) (.add e3f2 (.lit 2)))).tensor
@@ -99,7 +100,7 @@ theorem arow_assumes : arow.assumes = some { ket := famIn } := rfl
 theorem arow_ensures : arow.ensures = some { ket := famOut } := rfl
 theorem aIn_basis : isBasisWriter aIn = true := rfl
 theorem aOut_basis : isBasisWriter aOut = true := rfl
-theorem nconj_a : nconj arow.requires = 48 := rfl
+theorem nconj_a : nconj arow.requires = 49 := rfl
 
 /-! ### The approximate record width -/
 

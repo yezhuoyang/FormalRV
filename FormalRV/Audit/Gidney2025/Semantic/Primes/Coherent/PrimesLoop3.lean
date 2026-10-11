@@ -86,14 +86,14 @@ theorem loop_inv (a : Nat × Nat × Nat → ℂ) : ∀ n, n ≤ u "P" →
         (fun q hq h ↦ (Bk_off u G n hk q hq).2 ((regP_vk u n hk.le q).mp h))
         (fun _ h ↦ absurd h List.not_mem_nil) (PT u) (fun _ ↦ a) (fun _ ↦ glab TB u n) _ I
         (fun _ _ x hx ↦ by
-          obtain ⟨-, hy, hs⟩ := (mem_PT u x).mp hx
-          exact ⟨(words_mem TB u G n hk x hy hs).2,
-            fun q hq ↦ stage_in TB u G n hk N hp x hy hs q hq⟩)
+          obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
+          exact ⟨(words_mem TB u G n x hy).2,
+            fun q hq ↦ stage_in TB u G n hk N hp x hy q hq⟩)
       rw [loopC_succ]
       exact HoareLoop1Coherent.brInv_congr S (fun _ h ↦ absurd h List.not_mem_nil)
         (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q hq ↦ by
-          obtain ⟨-, hy, hs⟩ := (mem_PT u x).mp hx
-          exact stage_out TB u G n hk hp1 x hy hs q hq)
+          obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
+          exact stage_out TB u G n hk hp1 x hy q hq)
 
 end loop
 

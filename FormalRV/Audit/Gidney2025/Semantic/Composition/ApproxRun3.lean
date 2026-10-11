@@ -65,7 +65,7 @@ theorem approx_run :
             (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0))))) =
       forgetRest (u "dim") (tR (tv u) ++ (pR u ++ []))
         (superOf (u "dim") (PT u) (aoutAmp c u)
-          (fun t ↦ labA u t.1 t.2.1 0 (t.2.2 + pre TB u (u "P") t.2.1))) := by
+          (fun t ↦ labA u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))) := by
   have L := a_lay F c u hu hr
   have hp := hrp F c u hu hr
   have htr := hrt F c TB u hu hT hr
@@ -85,10 +85,11 @@ theorem approx_run :
       · rw [wordsQ_labA u L x.1 x.2.1 x.2.2 hy hs]
         exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr hy, Finset.mem_range.mpr hs⟩
       · rw [wordsQ_labA u L x.1 x.2.1 x.2.2 hy hs]
-        exact p_in_labA TB u L x.1 x.2.1 x.2.2 q hq)
+        exact p_in_labA TB u L x.1 x.2.1 x.2.2 q hs hq)
   have I1' := HoareLoop1Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
-    (lab' := fun _ t ↦ labA u t.1 t.2.1 (dAf TB (vk u (u "P")) t.2.1) (t.2.2 + pre TB u (u "P") t.2.1))
+    (lab' := fun _ t ↦ labA u t.1 t.2.1 (dAf TB (vk u (u "P")) t.2.1)
+      ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun _ _ x hx q hq ↦ by
       obtain ⟨-, hy, hs⟩ := (mem_PT u x).mp hx
       show PrimesFramed.glab TB u (u "P") (bitWord (labA u x.1 x.2.1 0 x.2.2) (u "dim"),
@@ -111,13 +112,14 @@ theorem approx_run :
         exact t_in_labA TB u L _ x.1 x.2.1 _ q hq)
   have I2' := HoareLoop1Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
-    (lab' := fun _ t ↦ labA u t.1 t.2.1 0 (t.2.2 + pre TB u (u "P") t.2.1))
+    (lab' := fun _ t ↦ labA u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun _ _ x hx q hq ↦ by
       obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
       show TailFramed.tl TB (tv u) (arrAt aenv "Tanf") (tv u "W1")
-        (bitWord (labA u x.1 x.2.1 (dAf TB (vk u (u "P")) x.2.1) (x.2.2 + pre TB u (u "P") x.2.1))
+        (bitWord (labA u x.1 x.2.1 (dAf TB (vk u (u "P")) x.2.1)
+          ((x.2.2 + pre TB u (u "P") x.2.1) % u "trunc"))
           (u "dim"), TailFramed.wordsT (tv u) (labA u x.1 x.2.1 (dAf TB (vk u (u "P")) x.2.1)
-            (x.2.2 + pre TB u (u "P") x.2.1))) q = _
+            ((x.2.2 + pre TB u (u "P") x.2.1) % u "trunc"))) q = _
       rw [wordsT_labA u _ _ _ _ hy]
       exact t_out_labA TB u L _ x.1 x.2.1 _ q hq
         (TailFramed.dl_zero (ct c u) (tv u) TB aenv hlay hvt ht hT htab 0 x.2.1 hy))

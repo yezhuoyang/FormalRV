@@ -57,21 +57,21 @@ theorem wordsQ_labA (z y s : Nat) (hy : y < 2 ^ u "m") (hs : s < 2 ^ u "maskBits
           if_pos ⟨by omega, by omega⟩]; congr 1; omega)
 
 /-- the prime loop's input label, read at a masked label, is that label -/
-theorem p_in_labA (z y s q : Nat) (hq : q < u "dim") :
+theorem p_in_labA (z y s q : Nat) (hs : s < 2 ^ u "maskBits") (hq : q < u "dim") :
     glab TB u 0 (bitWord (labA u z y 0 s) (u "dim"), (y, s)) q = labA u z y 0 s q := by
   unfold glab
   dsimp only
-  rw [dAf_vk_zero, pre_zero, Nat.add_zero]
+  rw [dAf_vk_zero, pre_zero, Nat.add_zero, Nat.mod_eq_of_lt (lt_of_lt_of_le hs L.G.mb_trunc)]
   by_cases hR : RegU u (u "cb") (u "recBase") q
   · rw [labU_reg u (u "cb") (u "recBase") (u "cb") (u "recBase") _ z _ _ _ q le_rfl le_rfl hR]
     exact labU_labA u L z y 0 s q hR
   · rw [labU_spect u _ _ _ _ _ _ q hR, testBit_bitWord _ _ _ hq]
 
 /-- the prime loop's output label, read at a masked label, is the label with the last dlog word
-and the accumulated residue -/
+and the accumulated residue modulo `trunc` -/
 theorem p_out_labA (z y s q : Nat) (hq : q < u "dim") :
     glab TB u (u "P") (bitWord (labA u z y 0 s) (u "dim"), (y, s)) q =
-      labA u z y (dAf TB (vk u (u "P")) y) (s + pre TB u (u "P") y) q := by
+      labA u z y (dAf TB (vk u (u "P")) y) ((s + pre TB u (u "P") y) % u "trunc") q := by
   unfold glab
   dsimp only
   by_cases hR : RegU u (u "cb") (u "recBase") q

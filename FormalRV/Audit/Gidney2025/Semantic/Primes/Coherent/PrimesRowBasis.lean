@@ -156,7 +156,8 @@ theorem in_basis (hz : x.1 < 2 ^ u "dim") (hs : x.2.2 < 2 ^ u "maskBits") :
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hs (Nat.pow_le_pow_right (by norm_num) hj))
   funext q
   unfold glab
-  rw [dAf_vk_zero, pre_zero, Nat.add_zero]
+  rw [dAf_vk_zero, pre_zero, Nat.add_zero,
+    Nat.mod_eq_of_lt (lt_of_lt_of_le hs G.mb_trunc)]
   simp only [pIn, zs, clr, clr3, basisOf]
   simp only [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18,
     w19, w20, w21, vz, vy, vsv, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2',

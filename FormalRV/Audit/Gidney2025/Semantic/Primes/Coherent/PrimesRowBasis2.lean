@@ -44,24 +44,26 @@ theorem out_basis (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + 10), by omega⟩
     rw [hG, dAf_vk]
     exact valN_toN (HoareDlogAfter.dlogAfter_app_value (u "P") G' cx (.var "P") (.var "y")
-      (u "P") (u "mx") (u "D") (u "w1") (u "W1") x.2.1 TB hT (u "my") (hvv "my" (by decide))
+      (u "P") (u "mx") (u "D") (u "w1") (u "W1") x.2.1 TB hT
       (hvv "P" (by decide)) (hvv "mx" (by decide)) (hvv "D" (by decide)) (hvv "w1" (by decide))
       (hvv "W1" (by decide)) (valN_var _ _ _ _ _ (hvv "P" (by decide)))
       (valN_var _ _ _ _ _ (hw "y")))
   have ve : toN (SExpr.evalF gDefs FL cx
-      (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"]))) =
-      x.2.2 + pre TB u (u "P") x.2.1 := by
+      (.mod (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"])) (.var "trunc"))) =
+      (x.2.2 + pre TB u (u "P") x.2.1) % u "trunc" := by
     obtain ⟨G', hG⟩ : ∃ G', FL = G' + 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + u "w4" + 21), by omega⟩
     rw [hG]
-    exact valN_toN (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
+    exact valN_toN (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
       (HoareContributionValues.approxResidue_app_value (u "P") G' cx (.var "P") (.var "y")
-        (u "P") (u "mx") (u "D") (u "w1") (u "W1") (u "W4") (u "w4") x.2.1 TB hT (u "my")
-        (u "modN") (u "shT") (hvv "my" (by decide)) (hvv "modN" (by decide))
+        (u "P") (u "mx") (u "D") (u "w1") (u "W1") (u "W4") (u "w4") x.2.1 TB hT
+        (u "modN") (u "shT") (hvv "modN" (by decide))
         (hvv "shT" (by decide)) (hvv "P" (by decide)) (hvv "mx" (by decide)) (hvv "D" (by decide))
         (hvv "w1" (by decide)) (hvv "W1" (by decide)) (hvv "W4" (by decide))
         (hvv "w4" (by decide)) (valN_var _ _ _ _ _ (hvv "P" (by decide)))
         (valN_var _ _ _ _ _ (hw "y"))))
+      (valN_var _ _ _ _ _ (hvv "trunc" (by decide)))
+      (lt_of_lt_of_le (Nat.two_pow_pos _) G.mb_trunc))
   have vs (lo : SExpr) (l : Nat) (hl : SExpr.evalF gDefs FL cx lo = (l : ℂ)) :
       toN (SExpr.evalF gDefs FL cx ((SExpr.var "z").shr lo)) = x.1 / 2 ^ l :=
     valN_toN (valN_shr _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "z")) hl)

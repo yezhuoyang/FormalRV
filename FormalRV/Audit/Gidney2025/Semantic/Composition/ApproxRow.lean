@@ -71,7 +71,7 @@ theorem a_out_density :
     Ket.toVec gDefs (aFuel F u) c (u "dim") famOut *
         (Ket.toVec gDefs (aFuel F u) c (u "dim") famOut)ᴴ =
       superOf (u "dim") (PT u) (aoutAmp c u)
-        (fun t ↦ labA u t.1 t.2.1 0 (t.2.2 + pre TB u (u "P") t.2.1)) := by
+        (fun t ↦ labA u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc")) := by
   have L := a_lay F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_facts _ (aFuel_two F u) c u hu hr
   rw [famOut_vector _ c u hu, ← superOf_eq_ket]

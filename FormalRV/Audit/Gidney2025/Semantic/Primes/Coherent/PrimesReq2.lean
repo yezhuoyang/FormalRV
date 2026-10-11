@@ -65,8 +65,8 @@ theorem p_layout :
     2 ≤ u "D" ∧ u "cl" ≤ u "D" ∧ 2 ≤ u "W3a" ∧ u "top" ≤ u "cb" ∧
       u "cb" + u "P" * pW u ≤ u "recBase" ∧
       u "recBase" + u "P" * ((u "W3a" - 2) * u "W3b" + 2) ≤ u "recTop" ∧
-      0 < u "maskBits" ∧ 2 ^ u "maskBits" + u "P" * u "W4" * ((u "modN" / 2 ^ u "shT") - 1) ≤ u "trunc" ∧
-      1 ≤ (u "modN" / 2 ^ u "shT") := by
+      0 < u "maskBits" ∧ 2 ^ u "maskBits" ≤ u "trunc" ∧
+      1 ≤ (u "modN" / 2 ^ u "shT") ∧ u "modN" / 2 ^ u "shT" ≤ u "trunc" := by
   have VC (s : String) (f : Nat) := valN_var gDefs f c s (u s) (hu s)
   have p2 : 2 ≤ u "D" := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (VC "D" _)
     (holds_conj _ _ _ 2 _ hr)
@@ -76,7 +76,7 @@ theorem p_layout :
     (holds_conj _ _ _ 11 _ hr)
   have hM : 1 ≤ (u "modN" / 2 ^ u "shT") := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 1)
     (mt_at FL hFL c u (hu "modN") (hu "shT")) (holds_conj _ _ _ 46 _ hr)
-  refine ⟨p2, p8, p11, ?_, ?_, ?_, ?_, ?_, hM⟩
+  refine ⟨p2, p8, p11, ?_, ?_, ?_, ?_, ?_, hM, ?_⟩
   · exact le_of_holds _ _ _ _ _ _ _ (VC "top" _) (VC "cb" _) (holds_conj _ _ _ 37 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "cb" _)
       (cw_at FL hFL c u hu p2 p8 p11 _ _ (VC "P" _))) (VC "recBase" _) (holds_conj _ _ _ 38 _ hr)
@@ -86,15 +86,15 @@ theorem p_layout :
         (valN_lit _ _ _ _)))) (VC "recTop" _) (holds_conj _ _ _ 39 _ hr)
   · exact lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (VC "maskBits" _)
       (holds_conj _ _ _ 21 _ hr)
-  · exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _
-      (valN_lit _ _ _ _) (VC "maskBits" _)) (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-        (VC "P" _) (VC "W4" _)) (valN_sub _ _ _ _ _ _ _ (mt_at FL hFL c u (hu "modN") (hu "shT")) (valN_lit _ _ _ _)
-          hM))) (VC "trunc" _) (holds_conj _ _ _ 23 _ hr)
+  · exact le_of_holds _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+      (VC "maskBits" _)) (VC "trunc" _) (holds_conj _ _ _ 23 _ hr)
+  · exact le_of_holds _ _ _ _ _ _ _ (mt_at FL hFL c u (hu "modN") (hu "shT")) (VC "trunc" _)
+      (holds_conj _ _ _ 47 _ hr)
 
 /-- ★ the `k`-th prime's `gOnePrime` requirement at its call context -/
 theorem prime_req (k : Nat) (hk : k < u "P") :
     SProp'.holds gDefs FL (ck c u k) oprow.requires := by
-  obtain ⟨p2, p8, p11, p37, p38, p39, p21, p23, hM⟩ := p_layout FL hFL c u hu hr
+  obtain ⟨p2, p8, p11, p37, p38, p39, p21, -, hM, hMt⟩ := p_layout FL hFL c u hu hr
   have hw := ck_values c u hu k
   have hvk (s : String) (hs : s ∉ ["i", "cb"]) : (ck c u k).lookupVar s = (u s : ℂ) := by
     rw [hw, vk_ne u k s hs]
@@ -114,16 +114,11 @@ theorem prime_req (k : Nat) (hk : k < u "P") :
       u "P" * ((u "W3a" - 2) * u "W3b" + 2) := Nat.mul_le_mul_right _ hk
   have hPk : (u "P" - k) * pW u + k * pW u = u "P" * pW u := by
     rw [← Nat.add_mul, Nat.sub_add_cancel hk.le]
-  have hW4 : u "W4" * ((u "modN" / 2 ^ u "shT") - 1) ≤ u "P" * u "W4" * ((u "modN" / 2 ^ u "shT") - 1) :=
-    Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))
-  have hmb : 0 < 2 ^ u "maskBits" := Nat.two_pow_pos _
   have n24 : SProp'.holds gDefs FL (ck c u k) (conj 24 oprow.requires) :=
     holds_lt _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi) (V "P" (by decide) _) hk
   have n25 : SProp'.holds gDefs FL (ck c u k) (conj 25 oprow.requires) :=
-    holds_lt _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (V "W4" (by decide) _)
-      (valN_sub _ _ _ _ _ _ _ (mt_at FL hFL _ u (hvk "modN" (by decide))
-        (hvk "shT" (by decide))) (valN_lit _ _ _ 1) hM))
-      (V "trunc" (by decide) _) (by omega)
+    holds_le _ _ _ _ _ _ _ (mt_at FL hFL _ u (hvk "modN" (by decide)) (hvk "shT" (by decide)))
+      (V "trunc" (by decide) _) hMt
   have n43 : SProp'.holds gDefs FL (ck c u k) (conj 43 oprow.requires) :=
     holds_le _ _ _ _ _ _ _ (V "top" (by decide) _) (valN_var _ _ _ _ _ hcb) (by omega)
   have n44 : SProp'.holds gDefs FL (ck c u k) (conj 44 oprow.requires) :=

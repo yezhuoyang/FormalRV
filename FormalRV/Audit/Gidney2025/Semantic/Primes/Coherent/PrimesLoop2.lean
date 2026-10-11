@@ -99,18 +99,22 @@ variable (TB : Tables) (u : String → Nat) (G : PGeo u) (k : Nat) (hk : k < u "
 include G hk
 
 omit hk in
-/-- ★ a loop label's region words are its exponent and accumulator words -/
-theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m")
-    (he : x.2.2 + pre TB u k x.2.1 < 2 ^ (u "f" + 1)) :
-    wordsP (vk u k) (glab TB u k x) = (x.2.1, x.2.2 + pre TB u k x.2.1) := by
+/-- ★ a loop label's region words are its exponent word and its accumulator word, a residue of
+`trunc` -/
+theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") :
+    wordsP (vk u k) (glab TB u k x) = (x.2.1, (x.2.2 + pre TB u k x.2.1) % u "trunc") := by
   have := G.exp_dlog; have := G.dlog_acc; have := G.acc_res
+  have htr : 0 < u "trunc" := lt_of_lt_of_le (Nat.two_pow_pos _) G.mb_trunc
+  have he : (x.2.2 + pre TB u k x.2.1) % u "trunc" < 2 ^ (u "f" + 1) :=
+    lt_of_lt_of_le (Nat.mod_lt _ htr)
+      (G.trunc_f.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ _)))
   unfold wordsP
   simp (disch := decide) only [vk_ne]
   rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr (fun j ↦ glab TB u k x (u "expBase" + j))
       (fun j ↦ x.2.1.testBit j) _ (fun j hj ↦ ?_),
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr
       (fun j ↦ glab TB u k x (u "accBase" + 1 + 3 * j))
-      (fun j ↦ (x.2.2 + pre TB u k x.2.1).testBit j) _ (fun j hj ↦ ?_),
+      (fun j ↦ ((x.2.2 + pre TB u k x.2.1) % u "trunc").testBit j) _ (fun j hj ↦ ?_),
     HoareLoop4StepCells.bitWord_testBit_mod, HoareLoop4StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
   all_goals
@@ -121,28 +125,19 @@ theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m")
       | (rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩,
           if_pos ⟨by omega, by omega⟩]; congr 1; omega)
 
-/-- the accumulator word stays below the prime's bound -/
-theorem acc_room (y s : Nat) (hs : s < 2 ^ u "maskBits") :
-    s + pre TB u k y < u "trunc" - u "W4" * (u "modN" / 2 ^ u "shT" - 1) := by
-  have h1 := pre_le TB u y k
-  have h2 := G.mb_trunc
-  have hkW : (k + 1) * (u "W4" * (u "modN" / 2 ^ u "shT" - 1)) ≤ u "P" * u "W4" * (u "modN" / 2 ^ u "shT" - 1) := by
-    rw [Nat.mul_assoc]; exact Nat.mul_le_mul_right _ hk
-  rw [Nat.succ_mul] at hkW
-  omega
-
-theorem words_mem (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") (hs : x.2.2 < 2 ^ u "maskBits") :
-    wordsP (vk u k) (glab TB u k x) = (x.2.1, x.2.2 + pre TB u k x.2.1) ∧
+omit hk in
+/-- a loop label's region words are members of the prime's family: the accumulator word is a
+residue of `trunc` -/
+theorem words_mem (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") :
+    wordsP (vk u k) (glab TB u k x) = (x.2.1, (x.2.2 + pre TB u k x.2.1) % u "trunc") ∧
       wordsP (vk u k) (glab TB u k x) ∈ SxP (vk u k) := by
-  have hr := acc_room TB u G k hk x.2.1 x.2.2 hs
-  have hf := G.trunc_f
-  have h2 : 2 ^ u "f" < 2 ^ (u "f" + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  have hw := words_glab TB u G k x hy (by omega)
+  have htr : 0 < u "trunc" := lt_of_lt_of_le (Nat.two_pow_pos _) G.mb_trunc
+  have hw := words_glab TB u G k x hy
   refine ⟨hw, ?_⟩
   rw [hw]
   unfold SxP
   simp (disch := decide) only [vk_ne]
-  exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr hy, Finset.mem_range.mpr hr⟩
+  exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr hy, Finset.mem_range.mpr (Nat.mod_lt _ htr)⟩
 
 /-- the records the first `k` primes forget lie below `dim` and off the `k`-th prime's region -/
 theorem Bk_off (q : Nat) (hq : q ∈ Bk u k) :
@@ -163,26 +158,25 @@ theorem Bk_off (q : Nat) (hq : q ∈ Bk u k) :
 
 /-- ★ the prime's input label, read at a loop label, is the loop label -/
 theorem stage_in (N : OnePrimeFramed.OPNum (vk u k)) (hp : 2 ≤ TB.pr (vk u k "i"))
-    (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") (hs : x.2.2 < 2 ^ u "maskBits") (q : Nat)
-    (hq : q < u "dim") :
+    (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") (q : Nat) (hq : q < u "dim") :
     OnePrimeFramed.L0 TB (vk u k) (dAf TB (vk u k))
         (bitWord (glab TB u k x) (u "dim"), wordsP (vk u k) (glab TB u k x)) q = glab TB u k x q := by
   have hdim : vk u k "dim" = u "dim" := vk_ne u k "dim" (by decide)
-  rw [(words_mem TB u G k hk x hy hs).1, OnePrimeFramed.L0_eq TB (vk u k) N hp, oneLab_vk u k hk.le]
+  rw [(words_mem TB u G k x hy).1, OnePrimeFramed.L0_eq TB (vk u k) N hp, oneLab_vk u k hk.le]
   by_cases hR : RegU u (u "cb" + k * pW u) (u "recBase" + k * rs u) q
   · exact labU_reg u _ _ _ _ _ _ _ _ _ _ (Nat.le_add_right _ _) (Nat.le_add_right _ _) hR
   · rw [labU_spect u _ _ _ _ _ _ q hR, testBit_bitWord _ _ _ hq]
 
 /-- ★ the prime's output label, read at a loop label, is the next loop label -/
 theorem stage_out (hp1 : 1 < TB.pr k) (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m")
-    (hs : x.2.2 < 2 ^ u "maskBits") (q : Nat) (hq : q < u "dim") :
+    (q : Nat) (hq : q < u "dim") :
     OnePrimeFramed.outLabel TB (vk u k)
         (bitWord (glab TB u k x) (u "dim"), wordsP (vk u k) (glab TB u k x)) q = glab TB u (k + 1) x q := by
-  rw [(words_mem TB u G k hk x hy hs).1]
+  rw [(words_mem TB u G k x hy).1]
   unfold OnePrimeFramed.outLabel
   dsimp only
-  rw [vk_i, vk_ne u k "W4" (by decide), Nat.add_assoc, ← pre_succ TB u k x.2.1 hp1, dAf1_vk,
-    oneLab_vk u k hk.le]
+  rw [vk_i, vk_ne u k "W4" (by decide), vk_ne u k "trunc" (by decide), Nat.mod_add_mod,
+    Nat.add_assoc, ← pre_succ TB u k x.2.1 hp1, dAf1_vk, oneLab_vk u k hk.le]
   by_cases hR : RegU u (u "cb" + k * pW u) (u "recBase" + k * rs u) q
   · exact labU_reg u _ _ _ _ _ _ _ _ _ _ (Nat.le_add_right _ _) (Nat.le_add_right _ _) hR
   · rw [labU_spect u _ _ _ _ _ _ q hR, testBit_bitWord _ _ _ hq]

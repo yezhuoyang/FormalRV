@@ -52,10 +52,11 @@ def pIn : Writer :=
     (clr (.var "recBase") (.var "recTop"))).tensor
     (zs (.var "recTop") (.var "dim"))
 
-/-- the `ensures` writer: the last dlog word, the accumulated residue, every record unnamed -/
+/-- the `ensures` writer: the last dlog word, the accumulated residue modulo `trunc`, every
+record unnamed -/
 def pOut : Writer :=
   ((core (.app "dlogAfter" [.var "P", .var "y"])
-      (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"]))).tensor
+      (.mod (.add (.var "s") (.app "approxResidue" [.var "P", .var "y"])) (.var "trunc"))).tensor
     (zs (.add (.var "cb") (cwE (.var "P"))) (.var "recBase"))).tensor
     (zs (.var "recTop") (.var "dim"))
 
@@ -278,7 +279,7 @@ theorem envOK_loop : OnePrimeFramed.Subst.envOK gDefs ["cb"] = true := by decide
 /-! ### Which caller clause each callee clause is -/
 
 theorem nconj_op : nconj oprow.requires = 57 := rfl
-theorem nconj_p : nconj prow.requires = 47 := rfl
+theorem nconj_p : nconj prow.requires = 48 := rfl
 
 /-- the per-prime clause's parts -/
 abbrev B41 : SProp' := body (conj 41 prow.requires)
