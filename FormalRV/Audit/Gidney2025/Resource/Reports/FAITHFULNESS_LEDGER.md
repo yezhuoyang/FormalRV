@@ -617,6 +617,11 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Result.** All 183 calls of the data round helper are proved. With it unrouted the stream point's listing
   is refused on 1,051,000 qubits (peak 1,054,214) and validated on a raised machine line at **15.35 d**
   (−0.75 d). The current point is unchanged: adopting this needs 3,826 more qubits, an owner decision.
+- **What the carried conjuncts rest on.** The layout pass's own proof that each call site's footprint is
+  inside the family, as the lower end already carried. An independent evaluation at the audit inputs
+  (`check_qec_requires`, default limit) finds no conjunct false: of the 272 carried upper ends, 114 hold at
+  every call it enumerates and 158 are not decidable there, because their gadget has more than 1,000,000
+  distinct calls (`powerProduct`, `powerProductRelease`, the adder cells, `cxCascade`).
 - **Still routed (A).** The logical-ancilla round helper: 46 calls not proved (28 in `gidneyCompare` whose
   block is requested without the `patch` tag; 18 in `powerProductRelease` and `tailAfterPrimes` where two
   calls are not proved apart).
