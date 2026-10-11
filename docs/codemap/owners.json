@@ -152,12 +152,5 @@
   "rule": "in flight on branch g25-s2-repair: do not edit these on the shared branch without telling formalrv-3d (formalrv-e1's SemanticEnforcement/TrivialCircuitFailsTheOutcomesColumn literal fix and lookup-gadget work are agreed exceptions)",
   "paths": "FormalRV/Audit/Gidney2025/Gidney2025.prog/{Gidney2025.prog,main.spec.prog,gApproxModexp.spec.prog,gPrimes.spec.prog,gOnePrime.spec.prog}, FormalRV/Shor/Witness/RSA2048Residue/**, FormalRV/Audit/Gidney2025/Semantic/{Primes,Contracts,Bindings,Composition,Validation}/**, FormalRV/Audit/Gidney2025/Semantic/Loops/Loop1/**, FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/**",
   "since": "2026-10-10"
- },
- {
-  "session": "formalrv-47 (Gidney2025 gap study, item 2: the round-block proof for data rounds)",
-  "lane": "family extents: a gadget placed in a code family carries the upper end of its data footprint as a quantified `requires` conjunct (opt-in `prepare_qec --opt family-extents`), and the staged compiler's round-block check (L2b, Sysc_listing.round_blocks) instantiates a unit's quantified conjuncts at the loops around a call",
-  "rule": "in flight on branch g25-l2b-extents (worktree D:/formalrv_work/g25-l2b-20261010/tree): send diffs for these files to formalrv-47",
-  "paths": "compiler/lib/qppm_to_qec/{lower_passes,optional_passes}.ml, compiler/lib/qec_to_sys/sysc_listing.ml (round_blocks only)",
-  "since": "2026-10-10"
  }
 ]
