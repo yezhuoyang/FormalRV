@@ -9,8 +9,12 @@
    - `held_at`: two boxes of a gadget that calls nothing, alike in the formals that are read, get
      one walk and the same value; a box that differs in a read formal is walked and differs.
    - a gadget that calls is never shared.
-   - SYSC_QUBITS_CHECK=1 walks every instance, finds the same values, and stops on a shared value
-     that is not the walk's. *)
+   - `trips_alike`: a loop walked trip by trip whose body and step read nothing of the binder (it
+     stands in addresses, at any stride) has one trip walked.  Controls: a count, a time, a step,
+     an argument, an inner bound or a width that reads the binder; such a loop is walked trip by
+     trip and holds what its largest trip holds.
+   - SYSC_QUBITS_CHECK=1 walks every instance and every trip, finds the same values, and stops on
+     a shared value that is not the walk's and on a trip that is not the first. *)
 open Formalrv_compile
 open Gexpr
 module S = Sys_ast
@@ -96,8 +100,39 @@ let () =
     (match Hashtbl.find_opt c.Q.memo ("caller", box 9 2) with
      | Some (Ok k) -> k.Q.calls = [ ("h", box 9 2) ]
      | _ -> false);
+  (* trips alike *)
+  let strided = S.seq_all (round ~a:(v "abase" +: Mul (Lit 14, v "i")) ~d:(v "dbase" +: v "i")
+                             ~band:(syn (v "cbase" +: Mul (Lit 2, v "i")) (Lit 1)) ()) in
+  let growing = S.seq_all (round ~count:(v "i" +: Lit 1) ()) in
+  let loop ?(per = Lit 40) body = S.ForRange ("i", Lit 0, Lit 3, per, body) in
+  let c0 = ctx [] in
+  let alike ?(per = Lit 40) body = Q.trips_alike c0 (loop ~per body) "i" per body in
+  check "trips at a stride of addresses are alike" (alike strided);
+  check "a count that reads the binder" (not (alike growing));
+  check "a time that reads the binder" (not (alike (S.seq_all (round ~time:(v "i") ()))));
+  check "a step that reads the binder" (not (alike ~per:(v "i") strided));
+  check "an argument that reads the binder" (not (alike (S.Call ("h", [ v "i"; Lit 1 ], Lit 0))));
+  check "an inner bound that reads the binder" (not (alike (S.ForRange ("j", Lit 0, v "i", Lit 1, strided))));
+  check "a width that reads the binder"
+    (not (alike (op ~work:[ { (anc (Lit 0)) with S.shi = Some (v "i") } ] (S.RequestMagic 0))));
+  let bases = [ "abase"; "dbase"; "cbase" ] in
+  let same_loop = loop strided and grow_loop = loop growing in
+  let ga = gadget "ga" bases [ same_loop ] and gg = gadget "gg" bases [ grow_loop ] in
+  let zeros = [ Sysc_box.point 0; Sysc_box.point 0; Sysc_box.point 0 ] in
+  let trips () = let c = ctx [ ga; gg ] in (c, Q.held_at c ga zeros, Q.held_at c gg zeros) in
+  let ct, a1, g1 = trips () in
+  check "three trips alike, one after another, hold what one holds" (a1.Q.peak = 1 && a1.Q.net = 0);
+  check "trips that grow hold what the largest holds" (g1.Q.peak = 3 && g1.Q.net = 0);
+  check "the two loops are told apart" (Q.Loop.find_opt ct.Q.alike same_loop = Some true
+                                         && Q.Loop.find_opt ct.Q.alike grow_loop = Some false);
   (* the equivalence switch *)
   Unix.putenv "SYSC_QUBITS_CHECK" "1";
+  let _, a2, g2 = trips () in
+  check "with the check every trip is walked and holds the same" (a2 = a1 && g2 = g1);
+  let wrong = ctx [ ga; gg ] in
+  Q.Loop.replace wrong.Q.alike grow_loop true;
+  check "the check stops on a trip that is not the first"
+    (match Q.held_at wrong gg zeros with _ -> false | exception Failure _ -> true);
   let cc, rc = walk_all () in
   check "with the check every instance is walked and holds the same" (rc = r && Hashtbl.length cc.Q.shared = 2);
   let bad = ctx [ h; caller ] in
@@ -108,4 +143,4 @@ let () =
   check "the check stops on a shared value that is not the walk's"
     (match Q.held_at bad h (box 5 2) with _ -> false | exception Failure _ -> true);
   Unix.putenv "SYSC_QUBITS_CHECK" "0";
-  print_endline "ok   qubits shared: address formals and their controls; one walk per box of the read formals; the check"
+  print_endline "ok   qubits shared: address formals and their controls; one walk per box of the read formals; trips alike; the check"

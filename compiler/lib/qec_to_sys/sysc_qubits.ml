@@ -39,6 +39,13 @@ type held =
   ; calls : (string * B.itv list) list                (* the calls it makes, each callee box once *)
   ; lends : (string * int) list }                     (* callee -> the most it holds when it calls it *)
 
+(* a loop of a listing, by the node *)
+module Loop = Hashtbl.Make (struct
+  type t = S.prog
+  let equal = ( == )
+  let hash = Hashtbl.hash
+end)
+
 type ctx =
   { gadgets : (string, S.gadget) Hashtbl.t
   ; params : B.env
@@ -59,7 +66,10 @@ type ctx =
      the others *)
   ; addresses : (string, bool list option) Hashtbl.t
   ; shared : (string * B.itv list, held) Hashtbl.t
-  (* SYSC_QUBITS_CHECK=1: an instance that would share a walk is walked too, and the two compared *)
+  (* per loop walked trip by trip, whether its trips are alike (`trips_alike`): one is walked *)
+  ; alike : bool Loop.t
+  (* SYSC_QUBITS_CHECK=1: an instance that would share a walk is walked too, and so is every trip
+     of a loop whose trips are alike; each is compared with the walk it would share *)
   ; check_shared : bool
   ; mutable depth : int
   ; mutable order : int                               (* the statements met, in listing order *)
@@ -70,7 +80,7 @@ let make ?(region = false) ~(params : B.env) ~(patch : (int * int) option) ~(hol
   let t = Hashtbl.create 64 in
   List.iter (fun (g : S.gadget) -> Hashtbl.replace t g.S.gname g) gadgets;
   { gadgets = t; params; patch; hold; region; memo = Hashtbl.create 256
-  ; addresses = Hashtbl.create 64; shared = Hashtbl.create 64
+  ; addresses = Hashtbl.create 64; shared = Hashtbl.create 64; alike = Loop.create 64
   ; check_shared = Sys.getenv_opt "SYSC_QUBITS_CHECK" = Some "1"
   ; depth = 0; order = 0; weights = Hashtbl.create 64 }
 
@@ -157,37 +167,38 @@ let sweep (evs : event list) : int * int * (string * int) list =
       let l = l + e.change in (l, max m l)) (0, 0) evs in
   (peak, net, Hashtbl.fold (fun k v acc -> (k, v) :: acc) lends [])
 
-(* ---- instances that differ only in addresses ---- *)
+(* ---- what the walk does not read ---- *)
 
 (* The walk below (`events`) reads when a statement runs and how long, how many qubits it
    requests or releases, how wide a workspace is, how many trips a loop makes and which arm a
-   selection takes.  It does not read where a site or a record lies.  A round helper is called at
-   thousands of addresses (GidneyEkera2021: its two at 59,824 boxes, 5,360 statements each, 320
-   of the 386 million statements `derive` walked), and every walk of it finds the same numbers.
+   selection takes.  It does not read where a site or a record lies.
 
-   Per formal of [g], whether it is an address: every occurrence of it in [g] is a term, by
-   itself, of the sum that is a site's index or the base of a record band an operation reads or
-   writes, a site range has it at both ends alike, and the width of the range as the walk
-   evaluates it does not mention it.  Any other occurrence makes it read: a time, a duration
-   (`c.hold`, taken here as the walk takes it), a count, a length, a loop's bounds or step, a
-   selector, a guard, an argument, the span; under a product, a difference, a quotient, a power
-   or a table index.  Every expression `events` evaluates in a body with no call is one of
-   those, so that body's events at a box are a function of the box's formals that are not
-   addresses, and so are their peak and net; its `calls` and `lends` are empty.  A change of
-   what `events` reads of a statement is a change here. *)
-let address_formals (c : ctx) (g : S.gadget) : bool list =
+   [unread c ~terms names body ~also]: per name, whether the walk of [body] reads nothing of it.
+   Every occurrence of an unread name is in an address: a site's index, or the base of a record
+   band an operation reads or writes, and the width of a site range as the walk evaluates it does
+   not mention it.  Any other occurrence makes the name read: a time, a duration (`c.hold`, taken
+   here as the walk takes it), a count, a length, a loop's bounds or step, a selector, a guard, an
+   argument, an expression of [also].  Every expression `events` evaluates is one of those, so the
+   events of [body] are a function of the names that are read.  A change of what `events` reads
+   of a statement is a change here.
+
+   [terms]: the stricter reading used across the instances of a gadget.  A name is unread only as
+   a term, by itself, of the sum an address is, and at both ends of a range alike; under a
+   product, a difference, a quotient, a power or a table index it is read. *)
+let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string list) (body : S.prog) : bool list =
   let read = Hashtbl.create 16 in
   let note e = List.iter (fun v -> Hashtbl.replace read v ()) (expr_vars e) in
-  let rec terms acc = function Add (a, b) -> terms (terms acc b) a | e -> e :: acc in
-  let formal = function Var v -> List.mem v g.S.gformals | _ -> false in
-  (* an address: the formals that are terms of it; its other terms are read *)
+  let rec summands acc = function Add (a, b) -> summands (summands acc b) a | e -> e :: acc in
+  let named = function Var v -> List.mem v names | _ -> false in
+  (* an address.  With [terms]: the names that are terms of it, its other terms read *)
   let address e =
-    let fs, rest = List.partition formal (terms [] e) in
-    List.iter note rest; fs in
+    if not terms then [] else
+    let ns, rest = List.partition named (summands [] e) in
+    List.iter note rest; ns in
   let site (s : S.site) = match s.S.shi with
     | None -> ignore (address s.S.sidx)
     | Some hi ->
-        (* a formal the two ends do not carry alike is read; so is the width, as the walk folds it *)
+        (* a name the two ends do not carry alike is read; so is the width, as the walk folds it *)
         let low = address s.S.sidx and high = address hi in
         let times f l = List.length (List.filter (( = ) f) l) in
         List.iter (fun f -> if times f low <> times f high then note f) (low @ high);
@@ -216,14 +227,41 @@ let address_formals (c : ctx) (g : S.gadget) : bool list =
         List.iter (fun (b : S.rec_band) -> note b.S.rbase; note b.S.rlen) bands;
         go (body :: rest)
     | S.ForRange (v, lo, hi, per, body) :: rest ->
-        (* a formal a loop binds again is no address *)
+        (* a name a loop binds again counts as read *)
         note (Var v); note lo; note hi; note per;
         go (body :: rest)
     | S.Case (sel, arms) :: rest -> note sel; go (List.map snd arms @ rest)
     | S.Call (_, args, at) :: rest -> List.iter note args; note at; go rest in
-  note g.S.gspan;
-  go [ g.S.gbody ];
-  List.map (fun f -> not (Hashtbl.mem read f)) g.S.gformals
+  List.iter note also;
+  go [ body ];
+  List.map (fun f -> not (Hashtbl.mem read f)) names
+
+(* ---- instances that differ only in addresses ---- *)
+
+(* A round helper is called at thousands of addresses (GidneyEkera2021: its two at 59,824 boxes,
+   5,360 statements each), and every walk of it finds the same numbers.
+
+   Per formal of [g], whether it is an address: the walk of the body does not read it, by the
+   stricter reading, and the span does not mention it.  The events of a body with no call at a
+   box are then a function of the box's formals that are not addresses, and so are their peak and
+   net; its `calls` and `lends` are empty. *)
+let address_formals (c : ctx) (g : S.gadget) : bool list =
+  unread c ~terms:true ~also:[ g.S.gspan ] g.S.gformals g.S.gbody
+
+(* ---- trips that differ only in addresses ---- *)
+
+(* A loop of few trips is walked trip by trip, and most such loops repeat one body at a stride of
+   addresses (GidneyEkera2021's unary lookup: 27 trips of 90 statements, twenty times, at each of
+   its 4,094 instances).  When the walk reads nothing of the binder in the body or in the step,
+   every trip has the events of the first, the trips' scopes differing in the binder alone: the
+   first is walked, and its region is laid again for the others.  A call in the body is fine: an
+   argument that mentions the binder is a read. *)
+let trips_alike (c : ctx) (loop : S.prog) (v : string) (per : idx) (body : S.prog) : bool =
+  match Loop.find_opt c.alike loop with
+  | Some r -> r
+  | None ->
+      let r = unread c ~terms:false ~also:[ per ] [ v ] body = [ true ] in
+      Loop.replace c.alike loop r; r
 
 (* The box of the formals of [g] that are not addresses, when the instances of [g] share a walk:
    [g] calls nothing (a caller's `calls` are its callees' boxes, which carry the addresses) and
@@ -259,14 +297,16 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
   let late e = match snd (value sc e) with Some h -> h | None -> never in
   let after t d = if t = never || d = never then never else t + d in
   let next () = c.order <- c.order + 1; here := c.order in
-  (* a closed region: its peak from [lo] to [hi] *)
-  let region (evs, (lo, hi)) =
+  (* a closed region: its peak from [lo] to [hi]; [held]: its events swept (none: no event) *)
+  let closed held lo hi =
     if lo <= hi then spans lo hi;
-    if evs <> [] && lo <= hi then begin
-      let peak, net, lends = sweep evs in
-      emit ~notes:lends lo peak;
-      if hi <> never then emit hi (net - peak)
-    end in
+    match held with
+    | Some (peak, net, lends) when lo <= hi ->
+        emit ~notes:lends lo peak;
+        if hi <> never then emit hi (net - peak)
+    | _ -> () in
+  let swept evs = if evs = [] then None else Some (sweep evs) in
+  let region (evs, (lo, hi)) = closed (swept evs) lo hi in
   let rec go (work : S.prog list) = match work with
     | [] -> ()
     | S.Skip :: rest -> go rest
@@ -314,7 +354,7 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
         emit ~notes:[ (name, 0) ] (lower sc at) h.peak;
         if stop <> never then emit stop (h.net - h.peak);
         go rest
-    | S.ForRange (v, lo, hi, per, body) :: rest ->
+    | (S.ForRange (v, lo, hi, per, body) as loop) :: rest ->
         next ();
         let mine = !here in
         (* the trips: the bounds' difference simplified exactly, so that a base both share cancels *)
@@ -329,12 +369,26 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
                 its last statement's end); a trip starts no earlier than [early] and no later
                 than [late] *)
              let early = ref 0 and late = ref (Some 0) in
+             (* trips that are alike (`trips_alike`): the first is walked *)
+             let alike = n > 1 && trips_alike c loop v per body in
+             let first = ref None in
              for k = first_lo to first_lo + n - 1 do
-               let inner = scope ((v, B.point k) :: sc.env) in
-               let evs, (lo, hi) = events c calls inner body in
-               here := mine;
-               region (evs, (lo + !early, (match !late with Some s when hi <> never -> hi + s | _ -> never)));
-               let p_lo, p_hi = value inner per in
+               let trip () =
+                 let inner = scope ((v, B.point k) :: sc.env) in
+                 let evs, (lo, hi) = events c calls inner body in
+                 here := mine;
+                 (swept evs, lo, hi, value inner per) in
+               let held, lo, hi, (p_lo, p_hi) = match !first with
+                 | Some t when not c.check_shared -> t
+                 | known ->
+                     let t = trip () in
+                     (match known with
+                      | Some t0 when t0 <> t ->
+                          failwith (Printf.sprintf "Sysc_qubits (SYSC_QUBITS_CHECK): trip %d of the loop over %s is not its first trip" k v)
+                      | _ -> ());
+                     if alike then first := Some t;
+                     t in
+               closed held (lo + !early) (match !late with Some s when hi <> never -> hi + s | _ -> never);
                early := !early + p_lo;
                late := (match !late, p_hi with Some s, Some p -> Some (s + p) | _ -> None)
              done;
