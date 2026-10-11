@@ -1,0 +1,202 @@
+# ============================================================================
+#  BASELINE OF THE CONSOLIDATION GATE          scripts/checks/check_one_semantics.py
+#
+#  THIS FILE MAY ONLY SHRINK.
+#
+#  One line per definition site that exists today (first recorded 2026-10-10), filed under its
+#  concept.  A site the gate finds that is not here is a NEW COPY and fails the gate; a line
+#  whose site is gone fails it too, so deleting a copy forces deleting its line.  Adding a line
+#  is a design decision for the owner, not a fix for a red check.
+#
+#  Format: <site>  <concept>  <note>        `#` starts a comment
+#  A site is <module>::<declaration>, or <path>::<function> for a source under ftq_vm/.
+#  Notes: HOME            the one definition to extend
+#         HOME candidate  proposed as the home (duplication inventory of 2026-10-10); owner decision
+#         anything else   what the copy is, and what the inventory proposes for it
+#  A line without a note has not been classified.
+# ============================================================================
+
+# ── CONSOLIDATED CONCEPTS ───────────────────────────────────────────────────
+# band projector (fold of single-wire pads)
+FormalRV.QParamSpec.QParamMeaning::padBand   band-projector    HOME
+FormalRV.QParamSpec.QParamMeaning::bandProj  band-projector    copy; pinned by `bandProj_eq_padBand`
+
+# |+>/|-> projector
+FormalRV.QParamSpec.QParamMeaning::pmMat    pm-projector      HOME
+FormalRV.QParamSpec.QParamMeaning::pmProj   pm-projector      HOME
+FormalRV.Examples.DJ.GadgetSpec::minusProj  pm-projector      copy; pinned by `minusProj_is_pmProj`
+
+# Born read-off (trace of a projector against rho)
+FormalRV.QParamSpec.QParamMeaning::bandReadsProb                            born-readoff      HOME
+FormalRV.Examples.DJ.GadgetSpec::probAllRecordsZero                         born-readoff      copy; pinned by `dj_probAllRecordsZero_is_bandReadsProb`
+FormalRV.Examples.Grover.GadgetSpec::readsProb                              born-readoff      copy; pinned by `grover_readsProb_eq`
+FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail::outcomeProb  born-readoff      copy outside the folders the gate scanned before 2026-10-10; no pin
+
+# band -> wire list  (Band -> List Nat)
+FormalRV.QParamSpec.QParamAst::Band.wires  band-wires        HOME
+
+
+# ── HOARE TRIPLES ───────────────────────────────────────────────────────────
+# a triple-like definition that is not defined from `Hoare.Triple`
+FormalRV.QParamSpec.Hoare::Triple                                              triple            HOME: `∀ ρ, P ρ → Q (c_eval C ρ)`, with the rules
+FormalRV.Descent.Passes.GadgetRowGiven::ApproxGiven                            triple            relation between two commands, not a triple
+FormalRV.Descent.Passes.P2bContract.Program::PRel                              triple            relation between two commands, not a triple
+FormalRV.Descent.Passes.SpecTransport::ApproxSemanticAt                        triple            relation between two commands, not a triple
+FormalRV.Descent.Passes.TraceNormSpec::TraceNormRow                            triple            relation between two commands, not a triple
+FormalRV.Examples.MeasAdder.GadgetSpec::measAdder_A                            triple
+FormalRV.QParamSpec.Basis.AncillaFreshness::EZ                                 triple            the same over `toBaseCom`
+FormalRV.QParamSpec.Basis.AncillaFreshness::PB                                 triple            the same for `BitAt`
+FormalRV.QParamSpec.Basis.AncillaFreshness::PZ                                 triple            `Triple (ZeroAt q) C (ZeroAt q)` written out; restate as an abbreviation of `Triple`
+FormalRV.QParamSpec.QParamMeaning::specTriple                                  triple            triple of a `SpecBlock` (96 user files); restate as `Triple (· = ρin) C post`
+FormalRV.QParamSpec.QParamMeaning::specTripleTooStrong                         triple            no user: delete
+FormalRV.QParamSpecPPM.Certificates.ExactRunComposition::PreservesLater        triple
+FormalRV.QParamSpecPPM.Certificates.PendingApproximation::PendingBound         triple            relation between two commands, not a triple
+FormalRV.QParamSpecPPM.CompilationClauses.ClassicalTransfer::approxFullTriple  triple            same shape (1 user file)
+FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::approxSpecTriple           triple            second copy of `approxSpecTriple`, same text (2 user files, outside every build target): delete
+FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::conditions                 triple
+FormalRV.QParamSpecPPM.Semantics.ApproximateSpec::approxSpecTriple             triple            approximate triple (14 user files); give it one unfolding lemma to `Triple`
+FormalRV.QParamSpecPPM.Semantics.Approximation::ApproxLowersUpToJunkOn         triple            relation between two commands, not a triple
+FormalRV.QParamSpecPPM.Semantics.CleanLowering::LowersUpToJunkOn               triple            relation between two commands, not a triple
+FormalRV.QParamSpecSys.CallMemory.CallMemoryRules::Triple                      triple            another judgment: total correctness of a partial run over `CallMemory.State`. OPEN: rename, or generalise `Hoare.Triple`
+FormalRV.Shor.ProgramAdapters.Gidney2025.Program.HoareDensity::HTriple         triple            triple over `toBaseCom`; no user, the file has no importer: delete
+FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleFF       triple            triple over `toBaseComFF`; no user: delete
+FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleRec      triple            the same, pointwise in the record; no user: delete
+
+
+# ── COST FUNCTIONS, PER IR ──────────────────────────────────────────────────
+# cost of Circ
+FormalRV.QParam.GateLang::Circ.cost?                            cost:Circ         HOME candidate (79 user files)
+FormalRV.Descent.Passes.LibRows::countsBy                       cost:Circ
+FormalRV.QParam.Elab::depth                                     cost:Circ         one of two `depth`; they differ only at the leaves
+FormalRV.QParam.ExA_Reversible::circDepth?                      cost:Circ
+FormalRV.QParam.ExB_HPhase::gateDepth                           cost:Circ
+FormalRV.QParam.ExE_Loops::circLayerDepth                       cost:Circ
+FormalRV.QParam.ExH_QFT::circDepth                              cost:Circ
+FormalRV.QParam.GateLang::Circ.cost                             cost:Circ         total form of `cost?`
+FormalRV.QParam.GateLang::Circ.costN?                           cost:Circ         the fuelled form `cost?` calls
+FormalRV.QParam.GateLang::Circ.ctrlCost?                        cost:Circ
+FormalRV.QParam.Unitary::circCost?                              cost:Circ         tied by `circCost?_eq_cost?`
+FormalRV.QParam.Unitary::circCostSym?                           cost:Circ
+FormalRV.QParamSpec.Core.WireCensus::callCount                  cost:Circ
+FormalRV.QParamSpec.Core.WireCensus::ccxCount                   cost:Circ
+FormalRV.QParamSpec.Core.WireCensus::gateCount                  cost:Circ
+FormalRV.Shor.Program.CostSym::Circ.costSym                     cost:Circ         symbolic cost; tied by `costSym_sound`
+FormalRV.Shor.Program.CostSym::Circ.costSymN                    cost:Circ
+FormalRV.Shor.Program.GidneyPrograms::costOf                    cost:Circ
+FormalRV.Shor.Program.GidneyPrograms::czCount                   cost:Circ
+FormalRV.Shor.Program.GidneyPrograms::mzCellCount               cost:Circ
+FormalRV.Shor.Program.Layering::circDepth?                      cost:Circ
+FormalRV.Shor.Program.Layering::toffoliDepth                    cost:Circ
+FormalRV.Shor.ProgramAdapters.Semantics.Core.CircGround::depth  cost:Circ         second `depth`: delete
+
+# cost of QParamPPMAST
+FormalRV.Descent.Passes.LogicalNoise::countL                      cost:QParamPPMAST HOME candidate
+FormalRV.Descent.Passes.LogicalNoise::countT                      cost:QParamPPMAST HOME candidate
+FormalRV.Compile.Validation.ValidationTraversal::validateAtDepth  cost:QParamPPMAST
+FormalRV.Descent.CoherentPPM::QParamPPMAST.countsWith             cost:QParamPPMAST
+FormalRV.Descent.CoherentPPM::QParamPPMAST.magicCount             cost:QParamPPMAST
+FormalRV.Descent.CoherentPPM::QParamPPMAST.magicCountRaw          cost:QParamPPMAST
+FormalRV.Descent.Passes.BudgetCount::countAll                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.BudgetCount::reqCount                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.NoiseCount::reqCountL                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.NoiseCount::reqCountT                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
+FormalRV.Descent.Passes.NoiseRender::CountKind.gcount             cost:QParamPPMAST
+FormalRV.Descent.Passes.RequestCount::countOf                     cost:QParamPPMAST
+FormalRV.QParamSpecPPM.Resources.ResourceUsage::costAt            cost:QParamPPMAST outside every build target
+FormalRV.QParamSpecPPM.ScopedPackets.TargetSequenceCut::count     cost:QParamPPMAST
+
+# cost of SysProg
+FormalRV.QParamSpecSys.Core.Spec::costOf                         cost:SysProg      HOME candidate
+FormalRV.QParamSpecSys.Core.Spec::countAdaptive                  cost:SysProg
+FormalRV.QParamSpecSys.Core.Spec::countLoops                     cost:SysProg
+FormalRV.QParamSpecSys.SourceAssembly.SourceActionCounts::count  cost:SysProg
+FormalRV.QParamSys.Parser::countCallsOf                          cost:SysProg
+FormalRV.QParamSys.Parser::countLoopsOf                          cost:SysProg
+FormalRV.System.RecordBands::loopCount                           cost:SysProg
+
+# cost of QECProg
+FormalRV.QParamSpecQEC.Spec::stmtCost  cost:QECProg      no tie to the kernel columns of `QEC/Kernel/Resource.lean`; its docstring records a past contradiction with `stmtMerges`
+
+# cost of QecProgS
+FormalRV.QEC.Parametric.PhysProg::physCount  cost:QecProgS
+
+# cost of PPMProg
+FormalRV.QParamSpecPPM.Surface.Spec::costOf  cost:PPMProg      built from the `Resource/PPMCount.lean` counters
+FormalRV.Resource.PPMCount::countCorrect     cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countCorrectS    cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countMagic       cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countMagicCCZ    cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countMagicCCZS   cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countMagicT      cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countMagicTS     cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countMeas        cost:PPMProg      HOME candidate
+FormalRV.Resource.PPMCount::countMeasS       cost:PPMProg      HOME candidate
+
+# cost of Rot
+FormalRV.Descent.AngleDepth::magicDepthProg                                     cost:Rot
+FormalRV.PauliRotation.Compiler.ToPPM.Lowering::countPi8L                       cost:Rot          no tie to `Resource/RotationCount.lean`
+FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotation::depth                   cost:Rot
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedPrimitiveRotation::preparationCount  cost:Rot
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedRunAllocation::preparationCount      cost:Rot
+FormalRV.Resource.RotationCount::countAngle                                     cost:Rot          HOME candidate
+FormalRV.Resource.RotationCount::countAngleL                                    cost:Rot          HOME candidate
+FormalRV.Resource.RotationCount::countPi8                                       cost:Rot          HOME candidate
+FormalRV.Resource.RotationCount::countRot                                       cost:Rot          HOME candidate
+FormalRV.Resource.RotationCount::countRotL                                      cost:Rot          HOME candidate
+FormalRV.Resource.RotationCount::rotDepth                                       cost:Rot          HOME candidate
+
+# cost of BaseUCom
+FormalRV.Resource.UComCount::cnotCountU  cost:BaseUCom     HOME candidate
+FormalRV.Resource.UComCount::gateCountU  cost:BaseUCom     HOME candidate
+FormalRV.Resource.UComCount::hCountU     cost:BaseUCom     HOME candidate
+FormalRV.Resource.UComCount::idCountU    cost:BaseUCom     HOME candidate
+FormalRV.Resource.UComCount::oneQCountU  cost:BaseUCom     HOME candidate
+FormalRV.Resource.UComCount::sCountU     cost:BaseUCom     HOME candidate
+FormalRV.Resource.UComCount::xCountU     cost:BaseUCom     HOME candidate
+
+# cost of EGate
+FormalRV.Shor.MeasUncompute::EGate.tcount  cost:EGate
+
+# cost of Gate
+FormalRV.Core.Gate::depth                                   cost:Gate         HOME candidate
+FormalRV.Core.Gate::gcount                                  cost:Gate         HOME candidate
+FormalRV.Core.Gate::tcount                                  cost:Gate         HOME candidate
+FormalRV.Arithmetic.Windowed.WindowedCircuit::toffoliCount  cost:Gate
+FormalRV.Resource.GateCount::countCNOT                      cost:Gate
+FormalRV.Resource.GateCount::countI                         cost:Gate
+FormalRV.Resource.GateCount::countT                         cost:Gate         identical copy of `tcount` (`countT_eq_tcount`): make it an abbreviation
+FormalRV.Resource.GateCount::countToffoli                   cost:Gate
+FormalRV.Resource.GateCount::countX                         cost:Gate
+FormalRV.Resource.GateCount::depth                          cost:Gate         identical copy of `Gate.depth`: make it an abbreviation
+FormalRV.Resource.GateCount::gateCount                      cost:Gate         identical copy of `gcount` (`gateCount_eq_gcount`): make it an abbreviation
+FormalRV.Shor.CFS.CoherentControl::controlTcount            cost:Gate
+FormalRV.Shor.ProgramAdapters.EGateFlatten::atomTcount      cost:Gate
+
+# cost of Prog
+FormalRV.Compile.Artifact.ArtifactSurface::count           cost:Prog
+FormalRV.Compile.Artifact.ArtifactSurface::countStatement  cost:Prog
+
+
+# ── LISTING EVALUATORS ──────────────────────────────────────────────────────
+# what runs a listing and reports its resources
+FormalRV.Compile.Extraction.MaintenancePrimitives::run       evaluator
+FormalRV.Compile.Extraction.MaintenanceQuantum::run          evaluator
+FormalRV.QEC.Kernel.Exec::exec                               evaluator         kernel `.qec` program run over `ResourceKernel`
+FormalRV.QEC.Kernel.ResourceKernel::run                      evaluator         Lean interpreter of the kernel `.qec` operations (2,110 dependents)
+FormalRV.QParamSpecSys.CallMemory.CallMemory::run            evaluator         Lean interpreter that proofs use (840 dependents)
+FormalRV.QParamSpecSys.Certificate.MagicUse::run             evaluator
+FormalRV.QParamSpecSys.Execution.Lifetimes::run              evaluator         Lean interpreter that proofs use (about 1,650 dependents)
+FormalRV.QParamSpecSys.Execution.Protocol::run               evaluator         Lean interpreter that proofs use (about 1,650 dependents)
+FormalRV.QParamSpecSys.Instrument.SystemInstrument::execute  evaluator
+FormalRV.QParamSpecSys.Instrument.SystemInstrument::run      evaluator
+ftq_vm/audit_boundary.py::run_audit                          evaluator         audit driver, not an evaluator
+ftq_vm/audit_composition.py::run_audit                       evaluator         audit driver, not an evaluator
+ftq_vm/audit_mixed_calls.py::run_audit                       evaluator         audit driver, not an evaluator
+ftq_vm/audit_parameters.py::run_audit                        evaluator         audit driver, not an evaluator
+ftq_vm/backend/main.py::run                                  evaluator         Python backend (legacy listing VM): CI difftest, crosscheck and roundtrip only
+ftq_vm/backend/parametric.py::run                            evaluator         Python backend (legacy listing VM)
+ftq_vm/backend/simulator.py::run_simulation                  evaluator         Python backend (legacy listing VM)
+ftq_vm/differential/runner.py::run                           evaluator         runs a VM binary for the differential campaign, not an evaluator
+ftq_vm/ocaml/resource_vm.ml::interpret                       evaluator         OCaml VM: the paper verdicts are its output (`run-symbolic`)
+ftq_vm/symbolic.py::run                                      evaluator         launcher of the OCaml VM, not an evaluator
+ftq_vm/sysprog.py::execute                                   evaluator         Python text VM: tests and small audits; the reference of ftq_vm/differential
