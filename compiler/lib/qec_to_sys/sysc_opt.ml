@@ -89,7 +89,9 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
    group's base address `rv_base_g` in any index: a call argument (a round helper's frame, a
    ladder's check qubit), a loop bound, a selector.  Renaming the definitions and qubits
    without the bases left a peeled call naming the other copy's group (Gidney2025 with
-   `peel-first`, refused by C4; design doc F26). *)
+   `peel-first`, refused by C4; design doc F26).
+   A caller's new name is the old one and a suffix that starts with `#`: `Sysc_ir.group_origin`
+   reads the old name back from it. *)
 let rec rename_groups (f : string -> string) (p : prog) : prog =
   let base (e : idx) : idx =
     let env = List.filter_map (fun v ->

@@ -309,7 +309,10 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
              ; qsyn = (if List.mem Sysc_expand.qec_syn_frame u.uformals then Var Sysc_expand.qec_syn_frame else Lit 0)
              ; qrec = (if List.mem Sysc_expand.qec_rec_frame u.uformals then Var Sysc_expand.qec_rec_frame else Lit 0)
              ; local_helper = helper
-             ; patch = (fun g -> maintain && List.mem (u.uname, g) !Sysc_expand.port_groups) } in
+             (* a copy of a loop body (`peel-first`, `presence-split`) holds renamed groups: an
+                encoded block of the copy is one too (S11: it was printed without `patch`, so the
+                VM did not charge it and the round-block check did not see a held block) *)
+             ; patch = (fun g -> maintain && List.mem (u.uname, Sysc_ir.group_origin g) !Sysc_expand.port_groups) } in
     let origin =
       if u.uprogram then { w_anc = Lit 0; w_is = qec_syn; w_ic = qec_rec }
       else if helper then zero

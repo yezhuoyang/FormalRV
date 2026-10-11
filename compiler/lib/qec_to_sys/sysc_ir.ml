@@ -84,6 +84,14 @@ let items (p : prog) : prog list =
   go [] [] p
 let seq_all ps = List.fold_left seq Skip ps
 
+(* The group a copy was made of.  A pass that copies a loop body renames the copy's groups by a
+   suffix that starts with `#` (`Sysc_opt.rename_groups`: `<g>#peelN`, `<g>#splitN`), since a
+   group is defined once per unit; a name P2 invents is `<stem><n>` and holds no `#`.  What P2
+   recorded of a group by its name (that it is an encoded block: `Sysc_expand.port_groups`) is
+   read of a copy through this, or the copy would lose it. *)
+let group_origin (g : string) : string =
+  match String.index_opt g '#' with Some i -> String.sub g 0 i | None -> g
+
 (* A compilation unit: a gadget or the program body. *)
 type unit_ =
   { uname : string
