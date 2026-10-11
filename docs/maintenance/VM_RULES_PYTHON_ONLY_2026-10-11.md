@@ -269,3 +269,54 @@ refusal needs definite, exact producers first. Rule 4 is a port comparison. Rule
 where a call, loop, guard or case stands between a route and its gate (the VM ends only the routes
 a child touches). More than 256 needs of a frame leave as one hull, which is why the GE2021
 `source c` statements are not told apart.
+
+## 6. Report-only step landed (2026-10-11, `2668c9b8`)
+
+The OCaml VM's verdict now carries `protocol_findings` in every configuration: `gate_without_route`,
+`read_before_decode`, `read_unwritten`, `syndrome_never_decoded`, `record_overwrite` (a count and the
+first offending line each; what each counts exactly is in `ftq_vm/SYMBOLIC_OCAML.md`),
+`would_refuse_require_specs` and `comment_lines`. No existing field, verdict or code changed: corpus
+635 listings × 5 configurations identical, 5,436 random runs identical, the three paper listings
+identical in every field. A bare `parity bits=N` line is now refused `PARITY` instead of crashing.
+The VM has its first OCaml tests: `cd ftq_vm/ocaml && dune runtest` (52 rows; fixtures in
+`ftq_vm/ocaml/test/fixtures`), run in CI.
+
+**Corpus (594 listings, 466 validated).** Seven listings have a rule finding (four `MixedFrameOrdering`
+routes, one `SelectorTransport` read, the `IdleMaintenance` missing-decode control, one
+`CompilerSSAIntegrity` rewrite). Strict defaults: `--require-specs` as the default would refuse 360
+(`MISSING_SPEC` 195, `UNCHECKED_FIELD` 85, `UNCHECKED_SPEC` 42, `SPEC_NOT_CONSTANT` 38); no listing
+has a `#` line.
+
+**Paper listings.**
+
+| Finding | GE2021 | Gidney2025 q1055k | Gidney2025 q1M |
+|---|---:|---:|---:|
+| `gate_without_route` | 0 | 1.73e15 | 0 |
+| `read_before_decode` | 8.08e13 | 802,716 | 800,644 |
+| `read_unwritten` | 1.58e9 | 802,716 | 800,644 |
+| `syndrome_never_decoded` | 0 | 5.30e10 | 0 |
+| `record_overwrite` | 5.42e17 | 5.50e15 | 5.49e15 |
+
+All three would be refused `UNCHECKED_FIELD` (`qubits_min`) by `--require-specs`.
+
+**Causes, and what enforcing each rule needs first.**
+
+1. *Routes (q1055k).* The 2,400 gates of `surfaceRound__Surface`, the `local-rounds` helper, and
+   nothing else. The VM must be given L2b's exemption in a form it can check.
+2. *Decode (GE2021).* Resets by measurement (`measure → c[r]`, then a frame update on `c[r]`) in the
+   four `cuccaro` gadgets and `unaryQROMSegCoh`. Resets need an exemption or a statement of their own.
+3. *Never-written reads (Gidney2025).* One cell per prime (`recBase + 37i + 35`) that `gUnloop3Step`
+   reads and nothing writes: the forward loop writes slots 0–34, and the authored contract declares
+   the slot zero. Either `source` cells have an initial value by rule, or the program writes the
+   cell. GE2021's count is one hull of non-affine addresses, not established as a violation.
+4. *Overwrites (all three).* The `c` bands of successive cat-check steps and the `syndrome` band of
+   masked family rounds. Enforcing needs record SSA in the compiler, or a narrower rule.
+5. *`--require-specs` by default.* The compiler emits `qubits_min`/`runtime_min` that the VM does not
+   read: either the VM checks them (the lower-bound port) or the compiler stops printing them.
+6. *Undecoded syndrome (q1055k), 5.30e10.* Not decided: the port comparison cannot tell an undecoded
+   band from a hull gap. Rules 2 and 3 in general need definite, exact producers before a refusal is
+   sound.
+
+Masked slots (F23) are not a cause: no `syndrome` cell appears in the read counts of any paper
+listing.
+
