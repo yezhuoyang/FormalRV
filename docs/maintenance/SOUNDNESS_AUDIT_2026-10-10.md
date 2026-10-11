@@ -379,6 +379,16 @@ and `Assumption2Gap` is false for a second reason. Of the S2 derivation, T1–T6
 (`TopWordMass.sqrt_wordMassOn_sub_le` holds for every event on the readout words) and T7 can be stated the same way; the
 assumption (`maskedIdealMass`, design §4b), T8 and T9 need the event at the frequencies.
 
+**Checked by the program's lane (formalrv-e1, 2026-10-11), from the program text alone.** `qftReadPhase(w, g, r, x)/2^g ≡ x·r/2^w
+(mod 1)` over all `x` and `r` for `(w, g)` = (3,3), (4,4), (4,6), (5,5), and false with `wordRev` applied to either word. The data
+word is the exponent with its least significant bit at `expBase` (`gLoop1`'s window addresses, `winBitG`, `winBitH`), and stage
+`u` measures the top wire first into record `cb + u`, the order in which a semiclassical transform yields the frequency's low
+bit first. So the event applies to the records the correction that belongs to the data wires. The event has had `wordRev` since
+the generalized program came in (`83b491e2`); no note argues for it. Nothing of that lane reads the column (no checker, pass, VM
+rule, listing, resource figure or point folder). The third `wordRev`, in `≠ 0`, is harmless and goes with the other two. At the
+point the gradient has fewer bits than the registers (`g < w`), so the readout is the banded transform: the record word is
+still the frequency, and the 1/8 has to be argued for that transform (T7).
+
 **Open (owner).** Drop `wordRev` in the three places of the `outcomes` column of `main.spec.prog` (the event then reads
 `c[cb, cb + mx)` and `c[cb + mx + (mx-1)*(gradBits-1), … + my)`). No gadget body and no resource figure changes; the stages are
 regenerated and the modules that parse the column re-elaborate (`TopOutcome`, `TopDist` with `goodM`, `TopDist2` and what imports
