@@ -617,6 +617,18 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     Sysc_schedule.fp_guards := !Sysc_schedule.independent_trips;
     Sysc_schedule.derive_contracts := derive;
     Sysc_schedule.decoder_bw_bound := machine.Sysc_machine.decoder_bw in
+  (* `derive-decoders` (given, or implied by `derive-contracts` under background maintenance)
+     prints `decode_batch_rounds` in every maintenance contract, and only the machine's
+     `decoder_window_rounds` bounds that batch: the VM refuses the field on a machine without it
+     (MAINTENANCE_DECODE).  Refused here, before any pass runs, instead of compiling a listing
+     that cannot be validated. *)
+  if maintain && (derive || List.mem "derive-decoders" opts)
+     && machine.Sysc_machine.decoder_window_rounds = None then
+    refuse "%s needs the machine field `decoder_window_rounds` (the rounds of syndrome a decoder may \
+            buffer): it prints `decode_batch_rounds` in the maintenance contracts, which only that field \
+            bounds, and the VM refuses such a listing on a machine without it (MAINTENANCE_DECODE)"
+      (if List.mem "derive-decoders" opts then "`derive-decoders`"
+       else "`derive-contracts` under background maintenance");
   (* MULTI-CODE EXPLICIT MAINTENANCE BY WALL TIME (Sysc_expand.maintain_register's [wall]): an
      idle block gets the rounds of its own helper that cover the extraction's wall time, so P2
      needs each round helper's scheduled span before it expands anything.  Every round helper
