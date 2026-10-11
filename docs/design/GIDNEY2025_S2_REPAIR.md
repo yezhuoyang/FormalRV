@@ -213,3 +213,16 @@ The paper is ambiguous in three places:
 - infidelity "as a chance of failing" (ml.508).
 
 No item requires changing the paper's f, w or ℓ.
+
+## Progress of stage 6
+
+| Date | Theorems | Where | Notes |
+|---|---|---|---|
+| 2026-10-11 | T2, T3 | `Shor/Program/Gidney2025Residue{CRT,Distance,Deviation}.lean` | δ is the integer `devDelta A T f = A + 1 + ⌊A(T+1)/2^f⌋`; the proved inequality is `2^f·dist ≤ 2^f(A+1) + T(A−1)` |
+| 2026-10-11 | T1 | `Audit/Gidney2025/Semantic/Primes/HoareResidueWindowWord.lean`, `Shor/Witness/WindowProductWord.lean` | `window_residues`, `wordX_mod_modN` |
+| 2026-10-11 | T4 | `Semantic/Composition/{IdealWord,AccumulatorDeviation}.lean`, `Semantic/Primes/HoareResidueReconstruction.lean`, `Semantic/Validation/PaperPointAccumulator.lean` | for `y < 2^m`; needs `CrtUnits` (finding S12 of the audit), proved at the point; A = 21,696 × 5 = 108,480 and δ = 168,516 there (section 4c's 108,490 and ≈168,532 assumed 21,698 primes); the bound table is unchanged to three digits |
+
+T5–T9 are open. For T5 the per-member input is `eA_near_eI_on_S2`; both words are `(s + const_y) mod T`, so the cyclic-interval
+lemma bounds two length-W intervals shifted by at most δ and needs `2^maskBits ≤ trunc` (conjunct 11). T9 carries `CrtUnits` or
+the new conjunct.
+

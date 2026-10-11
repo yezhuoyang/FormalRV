@@ -11,7 +11,7 @@ owners (formalrv-e1, formalrv-17).
 | # | Severity | Finding | Status |
 |---|---|---|---|
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
-| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11; `Targets.All` green); the paper-faithful assumption and its derivation (T1–T9) still to do |
+| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5–T9 and the swap of the hypothesis still to do |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | open (owner) |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
@@ -21,6 +21,7 @@ owners (formalrv-e1, formalrv-17).
 | S9 | high | Protocol rules enforced only by the Python VM are not checked by the evaluator of record | per-rule investigation, then port (owner decision 2026-10-11) |
 | S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
 | S11 | low | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not count them as encoded blocks | fix written by the compiler lane (`a9b55640`, landing after the reference round); on the current Gidney2025 point only the block-time totals move, by 0.0012% |
+| S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision: state it in the program or carry it as a hypothesis |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -277,4 +278,27 @@ logical-ancilla round helper (`surfaceRoundLogicalAncilla__<Code>`; the data kin
 register and has no request) is the base of a live request of that code's `n` qubits, and that request carries `patch`; counted
 per request (10 on `e6f8a2ca`, 0 after the fix). The same question from the other side is counted too: a `patch` request held
 longer than one round on which no round helper is ever called.
+
+## S12. The `requires` do not make the primes a residue system (found by the proof of T4, 2026-10-11)
+
+**Claimed.** The Gidney2025 program's `requires` (64 conjuncts of `main.spec.prog`) are the conditions under which its
+approximate modular exponentiation is correct.
+
+**What holds.** No conjunct says that the `pAt(i)` are primes that differ from each other, or pairwise coprime. The per-prime
+clauses hold index by index, and the two clauses on `resProd(P)` see only the product. A table that lists one prime twice
+satisfies every clause and has `contribOf(resProd(P), p) = 0` for that prime, so the sum of contributions no longer reconstructs
+the value modulo the product (`not_crtUnits_of_repeated`, `HoareResidueReconstruction.lean`). On the design's toy instance the
+accumulator word is then at cyclic distance 256 = T/2 from the ideal word, against a bound of 54 and a worst case of 12 with
+distinct primes.
+
+**What the proof needs.** `CrtUnits T P := ∀ i < P, crtCoefficient (resProdN T P) (T.pr i) % T.pr i = 1`: each prime's
+contribution is 1 modulo that prime. It alone forces pairwise coprimality (`CrtUnits.coprime`), and distinct primes imply it
+(`crtUnits_of_distinct_primes`). T4 (`eA_near_eI_of_crtUnits`) carries it as a hypothesis. At the paper point it is proved:
+the 21,696 primes are strictly increasing (`RSA2048Residue/Distinct.lean`, `paper_point_crtUnits`), so
+`paper_point_accumulator` has no hypothesis left.
+
+**Open (owner).** Either the program states it, a 65th conjunct `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` in
+`main.spec.prog` (the stages are regenerated and the 139 modules that read the program re-elaborate), or the theorems carry
+`CrtUnits` as a hypothesis on the tables, discharged at the point. The first makes the printed specification complete; the
+second leaves a printed `requires` that an instance can satisfy while the program computes a wrong value.
 
