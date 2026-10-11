@@ -45,10 +45,24 @@
       fewer files, or no copies any more               -> the baseline is STALE: lower or delete
                                                           the line (exit 1), so it only shrinks
 
-  Copies that all lie under a BOILERPLATE folder are counted and not ratcheted: each example folder
-  states the same certificate text about its own definitions (`machine_agrees` in 16 of them), and
-  the witness chunks are generated.  Whether that boilerplate should become one lemma over the
-  example's data is an open question for the owner.
+  PER-EXAMPLE BOILERPLATE IS NOT EXEMPT (owner decision, 2026-10-10).  Each folder under
+  `FormalRV/Examples/` states the same certificate text about its own definitions (`machine_agrees`
+  in 16 of them); each repeated shape is to become one lemma over the example's data that the
+  examples call.  Until then those copies are baseline lines like any other, and a new example that
+  repeats one fails the check.
+
+  THE ONE EXEMPTION is generated certificate data, `GENERATED_DATA` below:
+
+      FormalRV/Shor/Witness/RSA2048Residue/Chunk00.lean … Chunk10.lean
+
+  Each chunk is written by a generator (`gen_residue_certs.py`, from the instance's `instance.json`)
+  and holds about 2,000 Lucas certificates and one theorem, `chunk_ok`, that checks that chunk's own
+  table.  The eleven statements are the same text about eleven different tables, the number of
+  chunks follows the size of the instance and not a decision of the author, and a table cannot be
+  shared between chunks: there is nothing to consolidate, and a count in the baseline would only
+  fail when the data is regenerated.  A name whose copies ALL lie in those files is counted in the
+  summary and not ratcheted; a copy of such a theorem anywhere else is ratcheted.  The other files of
+  that folder (`Logs.lean`, `Multipliers.lean`, `Primes.lean`) are not exempt.
 """
 import argparse
 import collections
@@ -60,7 +74,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'che
 import ratchet
 
 BASELINE = 'scripts/checks/duplicate_theorems_baseline.txt'
-BOILERPLATE = ('FormalRV/Examples/', 'FormalRV/Shor/Witness/RSA2048Residue/')
+# Generated certificate data: the only paths whose copies are not ratcheted (see the docstring).
+GENERATED_DATA = ('FormalRV/Shor/Witness/RSA2048Residue/Chunk',)
 
 DECL = re.compile(r'^(?:private\s+|protected\s+|noncomputable\s+|partial\s+)*'
                   r'(theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_.\'?!]*)')
@@ -125,15 +140,15 @@ def tier(norms):
 
 def copies(where, root=''):
     """(ratcheted, exempt): for each name that two or more files state identically, the number of
-    such files; `exempt` holds the names whose copies all lie under a BOILERPLATE folder.  `root` is
-    removed from the front of each path first."""
+    such files; `exempt` holds the names whose copies all lie in GENERATED_DATA.  `root` is removed
+    from the front of each path first."""
     ratcheted, exempt = {}, {}
     for name, occ in where.items():
         by_statement = collections.defaultdict(set)
         for path, stmt in occ:
             by_statement[normalise(stmt)].add(path[len(root):])
         clusters = [files for files in by_statement.values() if len(files) >= 2]
-        live = [files for files in clusters if not all(f.startswith(BOILERPLATE) for f in files)]
+        live = [files for files in clusters if not all(f.startswith(GENERATED_DATA) for f in files)]
         if live:
             ratcheted[name] = sum(len(files) for files in live)
         elif clusters:
@@ -163,12 +178,11 @@ def check(where, root, tiers):
         print('FAIL STALE baseline: `%s` has %d copies now, the baseline records %d; lower the number'
               % (name, ratcheted[name], baseline[name]))
     for name in stale:
-        print('FAIL STALE baseline: `%s` has no copies outside the boilerplate folders any more; delete its line'
-              % name)
+        print('FAIL STALE baseline: `%s` has no copies any more; delete its line' % name)
     if shrank or stale:
         print('     %d line(s) of %s to shrink.' % (len(shrank) + len(stale), BASELINE))
     ok = not (new or grew or shrank or stale)
-    detail = ('%d names with copies (%d files), baseline %d; %d boilerplate-only names not ratcheted; '
+    detail = ('%d names with copies (%d files), baseline %d; %d name(s) only in generated data chunks, not ratcheted; '
               'report tiers: %d identical, %d similar'
               % (len(ratcheted), sum(ratcheted.values()), len(baseline), len(exempt),
                  tiers['IDENTICAL'], tiers['SIMILAR']))
