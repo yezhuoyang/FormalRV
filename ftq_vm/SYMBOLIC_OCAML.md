@@ -273,7 +273,14 @@ down for it:
   verdict; where the Python VM judged differently the case has a `note`.
 
 `vm_verdicts ... --actual` prints the `expect` line the VM gives each case now, for a change that
-is meant to move verdicts. New VM tests go to these two places (owner rule of 2026-10-11:
+is meant to move verdicts.
+
+`test/vm_equiv BASE CAND [--corpus ROOT] [LISTING ...]` is the gate of a change that is not meant
+to move one: it runs two builds of the VM on the same listings (five configurations) and requires
+the same exit code and the same verdict, field by field, apart from `cpu_seconds`, `source` and
+the work counters; `--ignore FIELD` names a field that is meant to differ, and the summary says
+so. Its usage is at the top of `test/vm_equiv.ml`; `dune runtest` runs it on the built VM against
+itself. New VM tests go to these two places (owner rule of 2026-10-11:
 checkers and their tests are OCaml).
 
 ## Resource rules

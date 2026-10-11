@@ -1,8 +1,16 @@
 # Resource VM and staged compiler: performance changes and how they are checked
 
 2026-10-09. Rule for every change here: **no verdict and no listing may change.** A change is
-accepted only when `scripts/checks/check_perf_equivalence.py` passes against a binary built from
-the tree before it, and the paper listings give the same verdict (or the same listing bytes).
+accepted only when the equivalence checks pass against a binary built from the tree before it, and
+the paper listings give the same verdict (or the same listing bytes).
+
+The checks (2026-10-11): for the VM, `ftq_vm/ocaml/test/vm_equiv` (OCaml; `vm_equiv BASE CAND
+--corpus .` runs both binaries on every listing of the repository under five configurations and
+compares exit codes and verdicts field by field; `vm_equiv BASE CAND LISTING --args "--inputs F"
+--max-mb 100000 --configs default` does the same for one paper listing); it replaced the
+`vm-corpus` mode of `scripts/checks/check_perf_equivalence.py` after both gave the same totals on
+the same 644 listings (3,220 pairs). That script still holds `vm-random` (the generated cases of
+`ftq_vm/differential`) and `compiler-corpus` until they are ported.
 
 ## Changes
 

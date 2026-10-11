@@ -79,7 +79,7 @@
  {
   "session": "formalrv-3d (owner's brief of 2026-10-10: soundness and speed), taking over formalrv-0e's line (that session has ended)",
   "lane": "resource VM: defect C fix (8edab0b2), PR #22 merged, frame-checker speed (4070bc44); further verdict-preserving speed work",
-  "rule": "coordinate before editing: tell formalrv-3d; every change is gated by scripts/checks/check_perf_equivalence.py (vm-corpus, vm-random) and the paper listings' verdicts",
+  "rule": "coordinate before editing: tell formalrv-3d; every change is gated by ftq_vm/ocaml/test/vm_equiv on the corpus and the paper listings, by scripts/checks/check_perf_equivalence.py vm-random, and by dune runtest",
   "paths": "ftq_vm/ocaml/resource_vm.ml",
   "since": "2026-10-10"
  },

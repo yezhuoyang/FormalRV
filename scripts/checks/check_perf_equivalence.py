@@ -4,10 +4,8 @@ A performance change must not change any verdict or any listing.  Each check run
 (built from the tree before the change) and a CAND binary (after it) on the same inputs and
 requires the same answers:
 
-  vm-corpus        every .sysprog program of the repository (stage folders through the shared
-                   reader), under five VM configurations (default, measured services, abstract
-                   table arguments, classical memory on, classical memory with measured services):
-                   the same exit code and the same verdict JSON.
+  (the VM's corpus check, formerly `vm-corpus` here, is the OCaml tool ftq_vm/ocaml/test/vm_equiv:
+   `dune exec --root ftq_vm/ocaml ./test/vm_equiv.exe -- BASE CAND --corpus .`)
   vm-random        the generated cases of ftq_vm/differential (every generator, in its loop,
                    flat_calls and flat_inline forms, under every runner configuration).
   compiler-corpus  every FormalRV/Examples .qec with a .machine and .sysspec beside it, compiled by
@@ -16,11 +14,10 @@ requires the same answers:
 
 The verdict fields that are not results are dropped before comparing: `cpu_seconds`, `source`
 and the VM's work counters (`summary_nodes_visited`, `cached_gadget_instances`,
-`summary_cache_hits`; vm-corpus reports changes of these separately).  A paper listing is
-checked the same way, one at a time, with the VM's own command (see docs/design/VM_COMPILER_PERFORMANCE.md).
+`summary_cache_hits`).  A paper listing is checked the same way, one at a time, with vm_equiv
+(see docs/design/VM_COMPILER_PERFORMANCE.md).
 
 usage (repository root):
-  python scripts/checks/check_perf_equivalence.py vm-corpus BASE CAND [--jobs N] [--max-mb M]
   python scripts/checks/check_perf_equivalence.py vm-random BASE CAND [--count N] [--seed S] [--jobs N]
   python scripts/checks/check_perf_equivalence.py compiler-corpus BASE CAND [--jobs N]
 Exit code 1 when any case differs.
@@ -49,13 +46,6 @@ from program_sources import is_stage_folder, iter_programs, read_program_bytes  
 
 VOLATILE = {"cpu_seconds", "source"}
 WORK = {"summary_nodes_visited", "cached_gadget_instances", "summary_cache_hits"}
-VM_CONFIGS = {
-    "default": ({}, []),
-    "actual": ({"FORMALRV_VM_ACTUAL_SERVICES": "1"}, []),
-    "actual_abs": ({"FORMALRV_VM_ACTUAL_SERVICES": "1", "FORMALRV_VM_ABSTRACT_TABLE_ARGS": "1"}, []),
-    "cm": ({}, ["--output-records="]),
-    "cm_actual": ({"FORMALRV_VM_ACTUAL_SERVICES": "1"}, ["--output-records="]),
-}
 GE_OPTS = ("pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,"
            "trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items")
 COMPILER_PROFILES = {
@@ -70,63 +60,6 @@ TIMING = re.compile(r"\d+\.\d+ s\b|heap \d+ MB|^\[sysc\]")
 
 def results_only(r: dict) -> dict:
     return {k: v for k, v in r.items() if k not in VOLATILE and k not in WORK}
-
-
-# ---- vm-corpus ----
-
-def vm_run(exe, path, config, timeout):
-    env_extra, args = VM_CONFIGS[config]
-    env = dict(os.environ, **env_extra)
-    for k in ("FORMALRV_VM_MEMPROF", "FORMALRV_VM_DIAG"):
-        env.pop(k, None)
-    try:
-        r = subprocess.run([exe, str(path), "--json", "--validate-resources"] + args,
-                           capture_output=True, env=env, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return "TIMEOUT", {}
-    out = r.stdout.decode("utf-8", "replace")
-    try:
-        return r.returncode, json.loads(out)
-    except ValueError:
-        return r.returncode, {"_raw": out.strip()[:4000], "_stderr": r.stderr.decode("utf-8", "replace")[-2000:]}
-
-
-def vm_corpus(a) -> int:
-    progs = []
-    for p in iter_programs(ROOT, "*.sysprog"):
-        rel = Path(p).relative_to(ROOT).as_posix()
-        if "_scratch" in rel or "_build" in rel:
-            continue
-        data = read_program_bytes(p) if is_stage_folder(p) else Path(p).read_bytes()
-        if len(data) <= a.max_mb * 2**20:
-            progs.append((rel, data))
-    with tempfile.TemporaryDirectory(prefix="perf-equivalence-") as tmp:
-        cases = []
-        for rel, data in progs:
-            f = Path(tmp) / (hashlib.sha1(rel.encode()).hexdigest()[:16] + ".sysprog")
-            f.write_bytes(data)
-            cases += [(rel, f, c) for c in VM_CONFIGS]
-        print(f"{len(progs)} programs x {len(VM_CONFIGS)} configurations = {len(cases)} cases", flush=True)
-
-        def one(case):
-            rel, f, c = case
-            return rel, c, vm_run(a.base, f, c, a.timeout), vm_run(a.cand, f, c, a.timeout)
-
-        diff, work, timeouts, statuses, same = [], 0, [], Counter(), 0
-        with ThreadPoolExecutor(a.jobs) as ex:
-            for rel, c, (eb, jb), (ec, jc) in ex.map(one, cases):
-                statuses[jb.get("status", "?")] += 1
-                if "TIMEOUT" in (eb, ec):
-                    timeouts.append((rel, c))
-                elif eb != ec or results_only(jb) != results_only(jc):
-                    diff.append((rel, c, eb, ec))
-                else:
-                    same += 1
-                    work += any(jb.get(k) != jc.get(k) for k in WORK)
-    print(f"same {same}  DIFF {len(diff)}  work-counter changes {work}  timeouts {len(timeouts)}  {dict(statuses)}")
-    for d in diff[:10]:
-        print("DIFF", *d)
-    return 1 if diff or timeouts else 0
 
 
 # ---- vm-random ----
@@ -216,19 +149,17 @@ def compiler_corpus(a) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("vm-corpus", "vm-random", "compiler-corpus"):
+    for name in ("vm-random", "compiler-corpus"):
         p = sub.add_parser(name)
         p.add_argument("base"); p.add_argument("cand")
         p.add_argument("--jobs", type=int, default=6)
         p.add_argument("--timeout", type=float, default=900)
-        if name == "vm-corpus":
-            p.add_argument("--max-mb", type=float, default=3.0)
         if name == "vm-random":
             p.add_argument("--count", type=int, default=150)
             p.add_argument("--seed", type=int, default=1)
     a = ap.parse_args()
     t0 = time.time()
-    rc = {"vm-corpus": vm_corpus, "vm-random": vm_random, "compiler-corpus": compiler_corpus}[a.cmd](a)
+    rc = {"vm-random": vm_random, "compiler-corpus": compiler_corpus}[a.cmd](a)
     print(f"{a.cmd}: {'PASS' if rc == 0 else 'FAIL'} in {time.time() - t0:.0f} s")
     return rc
 

@@ -1,6 +1,11 @@
+(library
+ (name verdict_json)
+ (modules verdict_json))
+
 (test
  (name vm_verdicts)
  (modules vm_verdicts)
+ (libraries verdict_json)
  (deps
   ../resource_vm.exe
   expected.tsv
@@ -10,3 +15,18 @@
   (universe))
  (action
   (run %{test} %{exe:../resource_vm.exe} fixtures expected.tsv cases)))
+
+; vm_equiv BASE CAND ...: two builds of the VM give the same verdicts (the gate of a change that is
+; not meant to move one).  Its own test: the built VM against itself on the fixture listings.
+(executable
+ (name vm_equiv)
+ (modules vm_equiv)
+ (libraries verdict_json unix))
+
+(rule
+ (alias runtest)
+ (deps
+  ../resource_vm.exe
+  (glob_files fixtures/*))
+ (action
+  (run %{exe:vm_equiv.exe} %{exe:../resource_vm.exe} %{exe:../resource_vm.exe} --corpus fixtures --configs default,cm)))
