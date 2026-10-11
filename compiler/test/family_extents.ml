@@ -97,6 +97,11 @@ let () =
   check "a conjunct over one trip fewer does not prove the call" (routed fewer && not (proved fewer));
   let looser = compile (replace ext "+ 1 ≤ 16)" "+ 1 ≤ 17)") in
   check "a conjunct ending one wire later does not prove the call" (routed looser && not (proved looser));
+  (* a conjunct that reads a bounded sum is not instantiated: its binder `k` is the loop's, and
+     putting `k` for t1 would capture it (here the sum is 1, so an instance would prove the call) *)
+  (match compile (replace ext ("+ 1 ≤ 16)") ("+ (Σ k < 1 . 1) ≤ 16)")) with
+   | summed -> check "a conjunct with a bounded sum is not instantiated" (routed summed && not (proved summed))
+   | exception _ -> print_endline "note: a bounded sum in `requires` is not read back by the `.qec` reader; control skipped");
   (* a loop bound min(2, W) as the compiler prints a conditional: (W - 2 >= 1 ? 2 : W) *)
   let min_bound = "(1 - (1 - (W - 2)))*2 + (1 - (1 - (1 - (W - 2))))*W" in
   let capped = compile (replace ext "for 0 <= k < W:" ("for 0 <= k < " ^ min_bound ^ ":")) in

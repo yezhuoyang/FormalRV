@@ -800,7 +800,8 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
   let failed : (string * string) list ref = ref [] in
   (* SYSC_L2B_ALL=1 (diagnosis): every call that is not proved is printed, and the calls of a
      helper are read on after its first failure.  The verdict is the same: `rb_unproved` keeps the
-     first failure of each helper. *)
+     first failure of each helper.  The four counts are not those of a normal run after a failure
+     (the later calls of that helper are read and counted); such a pass is never accepted. *)
   let diag_all = Sys.getenv_opt "SYSC_L2B_ALL" = Some "1" in
   let fail (helper : string) fmt =
     Printf.ksprintf (fun m -> if diag_all then prerr_endline ("[l2b all] " ^ m);
@@ -945,10 +946,21 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
   (* a unit's quantified conjuncts with no premise and one comparison, `∀ v_1 < h_1 . ... . x REL y`:
      instantiated at the loops around a call (`instances`, in `calls` below) *)
   let quantified_of (name : string) : Requires.clause list =
+    (* only sums, products, differences, quotients, remainders and powers of names and literals: a
+       conjunct that reads a bounded sum is not instantiated (the substitution does not rename a
+       sum's binder, so a term named like it would be captured), nor one with a table read *)
+    let rec plain = function
+      | Lit _ | Var _ -> true
+      | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> plain a && plain b
+      | _ -> false in
     match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = name) q.Qec_ast.gadgets with
     | None -> []
     | Some g -> List.filter (fun (cl : Requires.clause) ->
-        cl.Requires.qvars <> [] && cl.Requires.premise = [] && List.length cl.Requires.disj = 1) g.Qec_ast.grequires in
+        cl.Requires.qvars <> [] && cl.Requires.premise = []
+        && (match cl.Requires.disj with
+            | [ a ] -> plain a.Requires.lhs && plain a.Requires.rhs
+            | _ -> false)
+        && List.for_all (fun (_, bound) -> plain bound) cl.Requires.qvars) g.Qec_ast.grequires in
   (* the helpers whose listing body uses the exemption *)
   let exempt : (string, bool) Hashtbl.t = Hashtbl.create 8 in
   let exempt_helper (callee : string) : bool = match Hashtbl.find_opt exempt callee with
@@ -1188,7 +1200,9 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
        the last trip h - 1 (a peeled or unrolled trip has no binder in scope).  The conjunct's
        comparison at those terms is then a fact there, as `requires_of` gives the unquantified
        ones.  The conjunct speaks of the unit's formals and its own variables only, so a term is
-       put for a variable and nothing else is renamed. *)
+       put for a variable and nothing else is renamed.  Every assignment is a prover call per
+       variable: a conjunct with more than 64 assignments (terms to the power of its variables)
+       is not instantiated. *)
     let quantified = quantified_of name in
     let instance_memo : (string, (idx * idx) list) Hashtbl.t = Hashtbl.create 16 in
     let instances ?(case : (idx * idx) list = []) (frames : F.frame list) : (idx * idx) list =
@@ -1203,7 +1217,11 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
       | Some r -> r
       | None ->
           let ctx = mk_ctx (facts_of frames @ requires @ case) in
+          let few (cl : Requires.clause) =
+            let terms = List.length binders + 2 in
+            List.fold_left (fun acc _ -> if acc > 64 then acc else acc * terms) 1 cl.Requires.qvars <= 64 in
           let r = List.concat_map (fun (cl : Requires.clause) ->
+            if not (few cl) then [] else
             let rec assign env = function
               | [] ->
                   let at e = fold (subst_idx env e) in
@@ -1384,7 +1402,12 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
             (* the data register's end in a layout of this code alone: n times the families' counts *)
             let total = List.fold_left (fun acc (_, _, count) -> Add (acc, Mul (count, Lit n))) (Lit 0) fams in
             if List.exists (fun (_, base, count) -> aligned cctx base (Mul (count, Lit n))) mine then incr data_extent
-            else if (let more = instances cframes in
+            (* In a layout of several codes only (there is no aligned-only verdict there, so these
+               attempts can only turn a refusal into a proof): the unit's quantified conjuncts at
+               the loops around the call, then the cases of those loops' bounds.  A layout of the
+               helper's code alone goes on to the aligned-only verdict exactly as before. *)
+            else if not uniform
+                 && (let more = instances cframes in
                      let inside ctx = List.exists (fun (_, base, count) -> aligned ctx base (Mul (count, Lit n))) mine in
                      (more <> [] && inside (mk_ctx (cfacts @ more)))
                      || cases_prove cframes (fun case ->
