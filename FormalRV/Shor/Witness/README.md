@@ -16,5 +16,8 @@ status are stated there.
 - [Certificates.lean](Certificates.lean)
 - [Tables.lean](Tables.lean)
 - [WindowProducts.lean](WindowProducts.lean)
+- [WindowProductWord.lean](WindowProductWord.lean)
 - [RSA2048.lean](RSA2048.lean)
 - [TrialLucas.lean](TrialLucas.lean)
+- [RSA2048Residue/Primes.lean](RSA2048Residue/Primes.lean)
+- [RSA2048Residue/Distinct.lean](RSA2048Residue/Distinct.lean)
