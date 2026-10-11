@@ -1,4 +1,8 @@
-# Streamed decodes, decoder latency growing with its input: 1,051,000 qubits (current point)
+# Streamed decodes, decoder latency growing with its input: 1,051,000 qubits
+
+No longer the current point: [`../Counterfactual_q1055k_local/`](../Counterfactual_q1055k_local/README.md)
+runs the hot data blocks' rounds without routes (15.35 d on 1,055,000 qubits, peak 1,054,214). This
+folder's machine, with `qubits` raised, is that point's.
 
 This is [`../Counterfactual_q1051k_ws/`](../Counterfactual_q1051k_ws/README.md) with a decoder that decodes the
 syndrome while its rounds run, and whose latency grows with what it decodes (owner decision 2026-10-10).
