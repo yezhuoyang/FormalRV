@@ -6,6 +6,7 @@
       python3 scripts/check_duplicate_theorems.py --min 3    # only names in >= 3 files
       python3 scripts/check_duplicate_theorems.py --all      # include DISTINCT rows
       python3 scripts/check_duplicate_theorems.py --name foldl_max_le   # one name, verbatim
+      python3 scripts/check_duplicate_theorems.py --check    # the ratchet: exit 1 on a new copy
 
   `proj_conjTranspose` was proved EIGHT times in this tree, identically, in eight files that each
   needed `(BaseUCom.proj q dim b)^H = BaseUCom.proj q dim b` and none of which looked for it first.
@@ -29,11 +30,37 @@
 
   WARNING: NORMALISATION IS SYNTACTIC.  Two statements about different `dim`s, or about objects that
   merely print alike, can normalise equal.  IDENTICAL means "read these", not "delete one blindly".
+
+  ## THE RATCHET (`--check`)
+
+  The report does not stop the next copy, so `--check` compares the tree with the baseline
+  `scripts/checks/duplicate_theorems_baseline.txt` and exits 1 when they differ.  Its unit is a
+  NAME WITH COPIES: a theorem name that two or more files state with the same normalised statement,
+  counted by the number of such files.  That is every IDENTICAL row, and also a name the report
+  files under SIMILAR or DISTINCT because some other file states a different lemma under it: the
+  identical copies are copies all the same, and a new one must not hide behind the tier.
+
+      a name with copies that is not in the baseline   -> a NEW duplicate: exit 1
+      more files than the baseline records             -> a new COPY: exit 1
+      fewer files, or no copies any more               -> the baseline is STALE: lower or delete
+                                                          the line (exit 1), so it only shrinks
+
+  Copies that all lie under a BOILERPLATE folder are counted and not ratcheted: each example folder
+  states the same certificate text about its own definitions (`machine_agrees` in 16 of them), and
+  the witness chunks are generated.  Whether that boilerplate should become one lemma over the
+  example's data is an open question for the owner.
 """
 import argparse
 import collections
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checks'))
+import ratchet
+
+BASELINE = 'scripts/checks/duplicate_theorems_baseline.txt'
+BOILERPLATE = ('FormalRV/Examples/', 'FormalRV/Shor/Witness/RSA2048Residue/')
 
 DECL = re.compile(r'^(?:private\s+|protected\s+|noncomputable\s+|partial\s+)*'
                   r'(theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_.\'?!]*)')
@@ -96,13 +123,78 @@ def tier(norms):
     return 'SIMILAR' if len(bags) == 1 else 'DISTINCT'
 
 
+def copies(where, root=''):
+    """(ratcheted, exempt): for each name that two or more files state identically, the number of
+    such files; `exempt` holds the names whose copies all lie under a BOILERPLATE folder.  `root` is
+    removed from the front of each path first."""
+    ratcheted, exempt = {}, {}
+    for name, occ in where.items():
+        by_statement = collections.defaultdict(set)
+        for path, stmt in occ:
+            by_statement[normalise(stmt)].add(path[len(root):])
+        clusters = [files for files in by_statement.values() if len(files) >= 2]
+        live = [files for files in clusters if not all(f.startswith(BOILERPLATE) for f in files)]
+        if live:
+            ratcheted[name] = sum(len(files) for files in live)
+        elif clusters:
+            exempt[name] = sum(len(files) for files in clusters)
+    return ratcheted, exempt
+
+
+def check(where, root, tiers):
+    """The ratchet: 0 when the names with copies are exactly the baseline, 1 otherwise."""
+    ratcheted, exempt = copies(where, root)
+    baseline = {}
+    for name, note in ratchet.read_baseline(BASELINE):
+        baseline[name] = int(note.split()[0])
+    new, stale = ratchet.compare(ratcheted, baseline)
+    grew = sorted(n for n in ratcheted if n in baseline and ratcheted[n] > baseline[n])
+    shrank = sorted(n for n in ratcheted if n in baseline and ratcheted[n] < baseline[n])
+    for name in new:
+        print('FAIL NEW duplicate: `%s` is stated identically in %d files' % (name, ratcheted[name]))
+    for name in grew:
+        print('FAIL new COPY: `%s` is stated identically in %d files; the baseline records %d'
+              % (name, ratcheted[name], baseline[name]))
+    if new or grew:
+        print('     Keep one copy in the module that defines its constants and import it')
+        print('     (`python scripts/check_duplicate_theorems.py --name <name>` shows the copies).')
+        print('     Adding to %s is a decision for the owner, not a fix.' % BASELINE)
+    for name in shrank:
+        print('FAIL STALE baseline: `%s` has %d copies now, the baseline records %d; lower the number'
+              % (name, ratcheted[name], baseline[name]))
+    for name in stale:
+        print('FAIL STALE baseline: `%s` has no copies outside the boilerplate folders any more; delete its line'
+              % name)
+    if shrank or stale:
+        print('     %d line(s) of %s to shrink.' % (len(shrank) + len(stale), BASELINE))
+    ok = not (new or grew or shrank or stale)
+    detail = ('%d names with copies (%d files), baseline %d; %d boilerplate-only names not ratcheted; '
+              'report tiers: %d identical, %d similar'
+              % (len(ratcheted), sum(ratcheted.values()), len(baseline), len(exempt),
+                 tiers['IDENTICAL'], tiers['SIMILAR']))
+    if ok:
+        print('duplicate-theorem ratchet OK: ' + detail)
+    ratchet.summary('duplicate lemmas', ok, detail)
+    return 0 if ok else 1
+
+
 def main():
+    ratchet.utf8_stdout()
     ap = argparse.ArgumentParser()
     ap.add_argument('--min', type=int, default=2)
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--name')
     ap.add_argument('--root', default='FormalRV')
+    ap.add_argument('--check', action='store_true',
+                    help='the ratchet over the whole tree (ignores --root and --min)')
     args = ap.parse_args()
+
+    if args.check:
+        root = ratchet.ROOT.replace(os.sep, '/') + '/'
+        where = collect(root + 'FormalRV')
+        tiers = collections.Counter(
+            tier([normalise(s) for _, s in occ]) for occ in where.values() if len({p for p, _ in occ}) >= 2)
+        return check(where, root, tiers)
 
     where = collect(args.root)
 
