@@ -1,0 +1,5 @@
+lean files 5148; total 75.4 MB; >500 lines 438; >50KB 205; >100KB 65; >200KB 20
+largest folders by direct .lean files: [('FormalRV/Examples/CompilerExport', 291), ('FormalRV/Compile/Lowering/Scoped', 126), ('FormalRV/Compile/Passes', 116), ('FormalRV/Examples/GE2021Readout', 103), ('FormalRV/Examples/GE2021PreparationShared', 90)]
+largest folders by entries: [('FormalRV/Examples/CompilerExport', 352), ('FormalRV/Examples/GE2021Readout', 152), ('FormalRV/Examples', 142), ('FormalRV/Examples/GE2021PreparationShared', 137), ('FormalRV/Audit/CainXu2026/CainXu2026.prog', 130)]
+folders with >20 entries: 163 of 1713
+top-level FormalRV dirs: 28

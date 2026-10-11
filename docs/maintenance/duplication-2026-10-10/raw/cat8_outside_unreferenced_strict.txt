@@ -1,0 +1,53 @@
+FormalRV.Examples.ControlScope.Before.Unbound	23	ok	QEC-layer regression cases (in root build)
+FormalRV.Examples.DJ.CompilationChecks	145	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.DJ.CompilationInputChecks	99	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.DJ.ScopedCompilation	30	FAILED	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ActualIteration	149	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ActualParsedOutcomes	104	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ActualProgram	83	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ActualSource	102	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.AllocationFlatten	68	ok	Algorithm examples (core rail)
+FormalRV.Examples.Grover.BinomialEval	76	ok	Algorithm examples (core rail)
+FormalRV.Examples.Grover.CCXAllocated	29	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CCXCompactCertificate	99	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CCXCompactResources	130	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CCXLayout	106	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CCXLayoutParameters	59	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CCXNamedAllocation	83	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CCXNamedRows	27	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CCXNamedSyntax	63	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CZAllocated	72	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CZCompiled	103	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CZLayout	57	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CZLocal	176	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CZOccurrences	58	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CZRegion	93	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CompactModelBridge	83	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CompactRelocation	59	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CompilationChecks	161	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CompilationInputChecks	69	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CompilationScope	36	FAILED	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CompiledSpec	164	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.CompiledTheorem	78	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.MCZModel	44	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.MCZModelBridge	221	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.MCZRegion	149	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.NamedRotationRows	119	ok	Algorithm examples (core rail)
+FormalRV.Examples.Grover.OuterAllocated	120	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.OuterModel	123	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProbabilityEval	78	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProbabilityFormula	59	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProbabilityValue	34	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramAllocated	204	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramCertificate	156	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramLayout	83	FAILED	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramModel	170	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramNumeric	38	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramRecords	82	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramSites	89	blocked	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ProgramSource	71	ok	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.Grover.ScopedCompilation	85	FAILED	Algorithm examples: off-root compile-certificate lane
+FormalRV.Examples.PaperExtraction.Borrowed	26	ok	Sys regression: extraction, maintenance, preparation, decode
+FormalRV.QParamSpecPPM.Allocator.UniformAllocation	39	ok	QParamSpecPPM/Allocator
+FormalRV.QParamSpecPPM.Regions.RegionLoop	37	ok	QParamSpecPPM/Regions
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCompilation	31	ok	QParamSpecPPM/ScopedPackets

@@ -1,0 +1,167 @@
+[one-semantics] 5148 module(s), 3576 in the `Circ` import closure; 66 semantic rail(s) detected, 39 allowlisted.
+  [NEW    ] (C) FormalRV.Compile.Lowering.Scoped.ScopedAllocationSurgery::lower  ->  alias of ScopedSurgeryLowering.lower   FormalRV/Compile/Lowering/Scoped/ScopedAllocationSurgery.lean:13
+  [ALLOWED] (A) FormalRV.Descent.CallInv::Circ.rotsI?  ->  Option (List Rot)   FormalRV/Descent/CallInv.lean:1471
+  [ALLOWED] (A) FormalRV.Descent.CallInv::Circ.toPPMI?  ->  Option PPMProg   FormalRV/Descent/CallInv.lean:1504
+  [ALLOWED] (A) FormalRV.Descent.CoherentPPM::lower  ->  Option PPMProg   FormalRV/Descent/CoherentPPM.lean:1568
+  [NEW    ] (A) FormalRV.Descent.CoherentPPM::lowerIn  ->  Option PPMProg   FormalRV/Descent/CoherentPPM.lean:1582
+  [ALLOWED] (A) FormalRV.Descent.CoherentPPM::lowerPooled  ->  Option PPMProg   FormalRV/Descent/CoherentPPM.lean:1591
+  [ALLOWED] (A) FormalRV.Descent.PPMCompile::Circ.rots?  ->  Option (List Rot)   FormalRV/Descent/PPMCompile.lean:151
+  [ALLOWED] (A) FormalRV.Descent.PPMCompile::Circ.toPPM?  ->  Option PPMProg   FormalRV/Descent/PPMCompile.lean:190
+  [ALLOWED] (A) FormalRV.Descent.PPMNonVacuous::Circ.toPPMNE?  ->  Option PPMProg   FormalRV/Descent/PPMNonVacuous.lean:54
+  [ALLOWED] (A) FormalRV.Descent.Parametric::Circ.toPPMSym  ->  Option PPMSym   FormalRV/Descent/Parametric.lean:51
+  [NEW    ] (A) FormalRV.Descent.Passes.GroundParity::leafCom  ->  BaseCom dim   FormalRV/Descent/Passes/GroundParity.lean:179
+  [NEW    ] (A) FormalRV.Descent.Passes.GroundSource::cellCom  ->  BaseCom dim   FormalRV/Descent/Passes/GroundSource.lean:309
+  [ALLOWED] (A) FormalRV.Descent.Prims::Circ.rotsH?  ->  Option (List Rot)   FormalRV/Descent/Prims.lean:159
+  [ALLOWED] (A) FormalRV.Descent.Prims::Circ.toPPMH?  ->  Option PPMProg   FormalRV/Descent/Prims.lean:200
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.ConstructedPreparationLoop::attempt  ->  alias of RecursiveChoice.lower   FormalRV/Examples/CompilerExport/ConstructedPreparationLoop.lean:22
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.ConstructedRecordLoop::attempt  ->  alias of RecursiveChoice.lower   FormalRV/Examples/CompilerExport/ConstructedRecordLoop.lean:27
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedBodyFraming::candidate  ->  alias of ScopedControlLowering.lower   FormalRV/Examples/CompilerExport/GeneratedBodyFraming.lean:20
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedCallContinuation::continuationCandidate  ->  alias of RecursiveRecordCompiler.lower   FormalRV/Examples/CompilerExport/GeneratedCallContinuation.lean:41
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedCallEntry::prefixCandidate  ->  alias of ScopedSequenceRecords.lower   FormalRV/Examples/CompilerExport/GeneratedCallEntry.lean:30
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedCallRecordReturn::bodyCandidate  ->  alias of RecursiveRecordCompiler.lower   FormalRV/Examples/CompilerExport/GeneratedCallRecordReturn.lean:33
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedDescendingDispatch::candidate  ->  alias of RecursiveRecordCompiler.lower   FormalRV/Examples/CompilerExport/GeneratedDescendingDispatch.lean:64
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedDescendingDispatch::candidate  ->  alias of RecursiveRecordCompiler.lower   FormalRV/Examples/CompilerExport/GeneratedDescendingDispatch.lean:99
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedDescendingDispatch::candidate  ->  alias of RecursiveRecordCompiler.lower   FormalRV/Examples/CompilerExport/GeneratedDescendingDispatch.lean:134
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedPrimitiveComparison::candidate  ->  alias of ScopedProgramLowering.lower   FormalRV/Examples/CompilerExport/GeneratedPrimitiveComparison.lean:26
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedScopedLoop::candidate  ->  alias of ScopedLoopLowering.lower   FormalRV/Examples/CompilerExport/GeneratedScopedLoop.lean:21
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedScopedProgram::candidate  ->  alias of ScopedProgramLowering.lower   FormalRV/Examples/CompilerExport/GeneratedScopedProgram.lean:23
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedScopedProgram::candidate  ->  alias of ScopedProgramLowering.lower   FormalRV/Examples/CompilerExport/GeneratedScopedProgram.lean:123
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.GeneratedScopedProgram::candidate  ->  alias of ScopedProgramLowering.lower   FormalRV/Examples/CompilerExport/GeneratedScopedProgram.lean:165
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.IndexedRecordSelectors::candidate  ->  alias of ScopedProgramLowering.lower   FormalRV/Examples/CompilerExport/IndexedRecordSelectors.lean:25
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.LocalSequence::lowering  ->  alias of lower   FormalRV/Examples/CompilerExport/LocalSequence.lean:17
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.LocalSharedParent::lowering  ->  alias of lower   FormalRV/Examples/CompilerExport/LocalSharedParent.lean:16
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.MixedLoopRecordsCore::attempted  ->  alias of LoopBodyLowering.lower   FormalRV/Examples/CompilerExport/MixedLoopRecordsCore.lean:24
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.OrderedFamilySelectors::bodyLowering  ->  alias of ScopedSequenceRecords.lower   FormalRV/Examples/CompilerExport/OrderedFamilySelectors.lean:26
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.OriginLoopReturn::boundAttempt  ->  alias of LoopBodyLowering.lower   FormalRV/Examples/CompilerExport/OriginLoopReturn.lean:111
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.RecursiveOrigins::attempt  ->  alias of ScopedRecursiveContext.lower   FormalRV/Examples/CompilerExport/RecursiveOrigins.lean:142
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.ScopedEffectIterations::candidate  ->  alias of ScopedLoopBodyReentry.lower   FormalRV/Examples/CompilerExport/ScopedEffectIterations.lean:25
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.ScopedEffectReentry::candidate  ->  alias of ScopedLoopBodyReentry.lower   FormalRV/Examples/CompilerExport/ScopedEffectReentry.lean:22
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.ScopedEffectReentry::mixedCandidate  ->  alias of ScopedSequenceRecords.lower   FormalRV/Examples/CompilerExport/ScopedEffectReentry.lean:75
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.SingleTripParents::attempt  ->  alias of SingleTripLoop.lower   FormalRV/Examples/CompilerExport/SingleTripParents.lean:26
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.SingleTripParents::prefixAttempt  ->  alias of RecursiveChoice.lower   FormalRV/Examples/CompilerExport/SingleTripParents.lean:22
+  [NEW    ] (C) FormalRV.Examples.CompilerExport.SymbolicFamilySelectors::bodyLowering  ->  alias of ScopedSequenceRecords.lower   FormalRV/Examples/CompilerExport/SymbolicFamilySelectors.lean:33
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.applyNat  ->  (Nat → Bool)   FormalRV/QParam/GateLang.lean:708
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.denote  ->  (Nat → Bool) × (Nat → Bool)   FormalRV/QParam/GateLang.lean:1795
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.runAt  ->  St   FormalRV/QParam/GateLang.lean:1735
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.runOn  ->  List Bool   FormalRV/QParam/GateLang.lean:1774
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.runOn?  ->  Option (List Bool)   FormalRV/QParam/GateLang.lean:1790
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.runOnC  ->  List Bool × List Bool   FormalRV/QParam/GateLang.lean:1782
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.toGate  ->  FormalRV.Framework.Gate   FormalRV/QParam/GateLang.lean:754
+  [ALLOWED] (A) FormalRV.QParam.GateLang::Circ.toGate?  ->  Option FormalRV.Framework.Gate   FormalRV/QParam/GateLang.lean:1869
+  [ALLOWED] (A) FormalRV.QParam.Unitary::circUnitary?  ->  Option (BaseUCom dim)   FormalRV/QParam/Unitary.lean:295
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::command  ->  BaseCom dim   FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:36
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::junk  ->  DensityMat dim   FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:40
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::runFactor  ->  ℝ   FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:44
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::ideal  ->  BaseCom dim   FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:47
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical  ->  BaseCom dim   FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:74
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp  ->  ℝ   FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:83
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap  ->  DensityMat dim   FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:78
+  [NEW    ] (A) FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore::sourceCommand  ->  BaseCom dim   FormalRV/QParamSpecPPM/ScopedPackets/ScopedProductionCore.lean:43
+  [ALLOWED] (A) FormalRV.Shor.Program.GateLangLower::Circ.toBaseCom  ->  Option (BaseCom dim)   FormalRV/Shor/Program/GateLangLower.lean:69
+  [ALLOWED] (A) FormalRV.Shor.ProgramAdapters.Denote::denoteShorProgram  ->  Option ℝ   FormalRV/Shor/ProgramAdapters/Denote.lean:171
+  [ALLOWED] (A) FormalRV.Shor.ProgramAdapters.DenoteU::denoteProbU  ->  Option ℝ   FormalRV/Shor/ProgramAdapters/DenoteU.lean:229
+  [ALLOWED] (A) FormalRV.Shor.ProgramAdapters.DenoteU::denoteU  ->  Option (FormalRV.Framework.BaseUCom (dimOf env mv bitsE))   FormalRV/Shor/ProgramAdapters/DenoteU.lean:139
+  [ALLOWED] (A) FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::toBaseComFF  ->  Option (BaseCom dim)   FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComFF.lean:121
+  [ALLOWED] (A) FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordFragment::dSemR  ->  RDist   FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/RecordFragment.lean:293
+  [ALLOWED] (A) FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircEGateBridge::toEGate  ->  EGate   FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircEGateBridge.lean:215
+  [ALLOWED] (A) FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment::dSem  ->  (Nat → Bool)   FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment.lean:1444
+
+ONE-SEMANTICS CHECK FAILED: 39 NEW semantics for `Circ`.
+A theorem about a program is stated about `Circ.toBaseCom (Circ.instantiate p)`
+and proved from FormalRV/QParam/Elab.lean rules plus target facts.  See
+FormalRV/QParam/NORM.md.  If the canonical path cannot express what you need,
+EXTEND IT -- do not add a parallel rail.  That rule was violated sixteen times.
+  [rail C] FormalRV.Compile.Lowering.Scoped.ScopedAllocationSurgery::lower  ->  alias of ScopedSurgeryLowering.lower
+        FormalRV/Compile/Lowering/Scoped/ScopedAllocationSurgery.lean:13
+  [rail A] FormalRV.Descent.CoherentPPM::lowerIn  ->  Option PPMProg
+        FormalRV/Descent/CoherentPPM.lean:1582
+  [rail A] FormalRV.Descent.Passes.GroundParity::leafCom  ->  BaseCom dim
+        FormalRV/Descent/Passes/GroundParity.lean:179
+  [rail A] FormalRV.Descent.Passes.GroundSource::cellCom  ->  BaseCom dim
+        FormalRV/Descent/Passes/GroundSource.lean:309
+  [rail C] FormalRV.Examples.CompilerExport.ConstructedPreparationLoop::attempt  ->  alias of RecursiveChoice.lower
+        FormalRV/Examples/CompilerExport/ConstructedPreparationLoop.lean:22
+  [rail C] FormalRV.Examples.CompilerExport.ConstructedRecordLoop::attempt  ->  alias of RecursiveChoice.lower
+        FormalRV/Examples/CompilerExport/ConstructedRecordLoop.lean:27
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedBodyFraming::candidate  ->  alias of ScopedControlLowering.lower
+        FormalRV/Examples/CompilerExport/GeneratedBodyFraming.lean:20
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedCallContinuation::continuationCandidate  ->  alias of RecursiveRecordCompiler.lower
+        FormalRV/Examples/CompilerExport/GeneratedCallContinuation.lean:41
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedCallEntry::prefixCandidate  ->  alias of ScopedSequenceRecords.lower
+        FormalRV/Examples/CompilerExport/GeneratedCallEntry.lean:30
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedCallRecordReturn::bodyCandidate  ->  alias of RecursiveRecordCompiler.lower
+        FormalRV/Examples/CompilerExport/GeneratedCallRecordReturn.lean:33
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedDescendingDispatch::candidate  ->  alias of RecursiveRecordCompiler.lower
+        FormalRV/Examples/CompilerExport/GeneratedDescendingDispatch.lean:64
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedDescendingDispatch::candidate  ->  alias of RecursiveRecordCompiler.lower
+        FormalRV/Examples/CompilerExport/GeneratedDescendingDispatch.lean:99
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedDescendingDispatch::candidate  ->  alias of RecursiveRecordCompiler.lower
+        FormalRV/Examples/CompilerExport/GeneratedDescendingDispatch.lean:134
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedPrimitiveComparison::candidate  ->  alias of ScopedProgramLowering.lower
+        FormalRV/Examples/CompilerExport/GeneratedPrimitiveComparison.lean:26
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedScopedLoop::candidate  ->  alias of ScopedLoopLowering.lower
+        FormalRV/Examples/CompilerExport/GeneratedScopedLoop.lean:21
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedScopedProgram::candidate  ->  alias of ScopedProgramLowering.lower
+        FormalRV/Examples/CompilerExport/GeneratedScopedProgram.lean:23
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedScopedProgram::candidate  ->  alias of ScopedProgramLowering.lower
+        FormalRV/Examples/CompilerExport/GeneratedScopedProgram.lean:123
+  [rail C] FormalRV.Examples.CompilerExport.GeneratedScopedProgram::candidate  ->  alias of ScopedProgramLowering.lower
+        FormalRV/Examples/CompilerExport/GeneratedScopedProgram.lean:165
+  [rail C] FormalRV.Examples.CompilerExport.IndexedRecordSelectors::candidate  ->  alias of ScopedProgramLowering.lower
+        FormalRV/Examples/CompilerExport/IndexedRecordSelectors.lean:25
+  [rail C] FormalRV.Examples.CompilerExport.LocalSequence::lowering  ->  alias of lower
+        FormalRV/Examples/CompilerExport/LocalSequence.lean:17
+  [rail C] FormalRV.Examples.CompilerExport.LocalSharedParent::lowering  ->  alias of lower
+        FormalRV/Examples/CompilerExport/LocalSharedParent.lean:16
+  [rail C] FormalRV.Examples.CompilerExport.MixedLoopRecordsCore::attempted  ->  alias of LoopBodyLowering.lower
+        FormalRV/Examples/CompilerExport/MixedLoopRecordsCore.lean:24
+  [rail C] FormalRV.Examples.CompilerExport.OrderedFamilySelectors::bodyLowering  ->  alias of ScopedSequenceRecords.lower
+        FormalRV/Examples/CompilerExport/OrderedFamilySelectors.lean:26
+  [rail C] FormalRV.Examples.CompilerExport.OriginLoopReturn::boundAttempt  ->  alias of LoopBodyLowering.lower
+        FormalRV/Examples/CompilerExport/OriginLoopReturn.lean:111
+  [rail C] FormalRV.Examples.CompilerExport.RecursiveOrigins::attempt  ->  alias of ScopedRecursiveContext.lower
+        FormalRV/Examples/CompilerExport/RecursiveOrigins.lean:142
+  [rail C] FormalRV.Examples.CompilerExport.ScopedEffectIterations::candidate  ->  alias of ScopedLoopBodyReentry.lower
+        FormalRV/Examples/CompilerExport/ScopedEffectIterations.lean:25
+  [rail C] FormalRV.Examples.CompilerExport.ScopedEffectReentry::candidate  ->  alias of ScopedLoopBodyReentry.lower
+        FormalRV/Examples/CompilerExport/ScopedEffectReentry.lean:22
+  [rail C] FormalRV.Examples.CompilerExport.ScopedEffectReentry::mixedCandidate  ->  alias of ScopedSequenceRecords.lower
+        FormalRV/Examples/CompilerExport/ScopedEffectReentry.lean:75
+  [rail C] FormalRV.Examples.CompilerExport.SingleTripParents::attempt  ->  alias of SingleTripLoop.lower
+        FormalRV/Examples/CompilerExport/SingleTripParents.lean:26
+  [rail C] FormalRV.Examples.CompilerExport.SingleTripParents::prefixAttempt  ->  alias of RecursiveChoice.lower
+        FormalRV/Examples/CompilerExport/SingleTripParents.lean:22
+  [rail C] FormalRV.Examples.CompilerExport.SymbolicFamilySelectors::bodyLowering  ->  alias of ScopedSequenceRecords.lower
+        FormalRV/Examples/CompilerExport/SymbolicFamilySelectors.lean:33
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::command  ->  BaseCom dim
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:36
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::junk  ->  DensityMat dim
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:40
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::runFactor  ->  ℝ
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:44
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::ideal  ->  BaseCom dim
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:47
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical  ->  BaseCom dim
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:74
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp  ->  ℝ
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:83
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap  ->  DensityMat dim
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:78
+  [rail A] FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore::sourceCommand  ->  BaseCom dim
+        FormalRV/QParamSpecPPM/ScopedPackets/ScopedProductionCore.lean:43
+
+ALLOWLIST DID NOT SHRINK: 12 entry/entries no longer name a rail.
+The allowlist may ONLY shrink -- delete these lines from
+FormalRV/QParam/SEMANTICS_ALLOWLIST.txt:
+   FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances::forRangeChannel
+   FormalRV.Shor.Program.GidneyWeld::flatC
+   FormalRV.Shor.Program.GidneyWeld::ours
+   FormalRV.Shor.Program.GE2021Paper::oursG
+   FormalRV.Shor.Program.Gidney2025Paper::oursP
+   FormalRV.Shor.ProgramAdapters.VanillaFactoring::denoteFactorU
+   FormalRV.Shor.ProgramAdapters.Semantics.Core.CircProgramSeam::progOutcomeDist
+   FormalRV.Descent.CoherentPPM::oldRoute
+   FormalRV.Descent.CoherentPPM::newRoute
+   FormalRV.Descent.CoherentPPM::Circ.toPPMSymN
+   FormalRV.System.ShorToQec::lowerCirc
+   FormalRV.Audit.CainXu2026.CainXuPPMProtocol::circuitToCainXuLProg

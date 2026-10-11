@@ -1,0 +1,66 @@
+[self-test] detector fire-and-stay-silent: 5/5 OK
+FAIL [PPM] STALE baseline entry `CliffordTToPPMProgContract` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `ICXPPMProgramSpecWitness` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `LProg` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `LStmt` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `MagicPPMProgram` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `MagicPPMProgramRel` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `PPMProgN` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `PPMProgram` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `PPMProgramRel` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `PPMProgramResourceSummary` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `PPMProgramToBackendLoweringObligation` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `PPMStmtN` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `PPMSymN` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `RotSym` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [PPM] STALE baseline entry `VerifiedArithmeticPPMProgramBlock` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [QEC] STALE baseline entry `BatchProg` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [QEC] STALE baseline entry `BatchStmt` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [QEC] STALE baseline entry `EncStmt` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [QEC] STALE baseline entry `GCirc` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [QEC] STALE baseline entry `VerifiedQECProgram` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+FAIL [System] STALE baseline entry `QECProgram` — it no longer exists.
+     Good news: an IR was retired.  Delete its line from BASELINE so the
+     ratchet tightens.  (scripts/checks/check_one_syntax_per_layer.py)
+
+EXIT 1 — one-syntax-per-layer violated.

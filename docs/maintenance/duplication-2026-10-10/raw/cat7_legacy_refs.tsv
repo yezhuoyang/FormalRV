@@ -1,0 +1,83 @@
+group	item	lean_code	lean_comment	scripts	ocaml	ftq_vm	CI	docs	other_FormalRV_files	first_live_references
+legacy stages (FormalRV/Examples)	ShorLegacy	8	9	6	1	0	0	4	3	scripts/emitters/EmitQppmExamples.lean; scripts/lean_checks/CheckCliffordsSurviveLowering.lean; scripts/lean_checks/CheckQppmRoundTrip.lean; compiler/lib/prog_to_qppm/progc.ml; FormalRV/Examples/CompilerExport/CorpusBoundFixtures.lean; FormalRV/Examples/Shor/ArtifactIsTheCompilation.lean; FormalRV/Examples/Shor/GadgetSpec.lean
+legacy stages (FormalRV/Examples)	MeasAdderLegacy	8	14	2	1	0	0	2	2	scripts/lean_checks/DiffCompiledArtifact.lean; scripts/probes/_ProbeBounds.lean; compiler/lib/prog_to_qppm/progc.ml; FormalRV/Examples/CompilerExport/CorpusBoundFixtures.lean; FormalRV/Examples/MeasAdder/Gadgets.lean; FormalRV/Examples/MeasAdder/GadgetSpec.lean
+legacy stages (FormalRV/Examples)	GroverLegacy	8	9	2	4	0	0	3	3	scripts/lean_checks/CheckReverseArtifact.lean; scripts/lean_checks/DiffCompiledArtifact.lean; compiler/lib/prog_to_qppm/ppmc.ml; compiler/lib/prog_to_qppm/progc.ml; compiler/lib/qppm_to_qec/rules1.ml; FormalRV/Examples/CompilerExport/CorpusBoundFixtures.lean; FormalRV/Examples/Grover/Gadgets.lean; FormalRV/Examples/Grover/GadgetSpec.lean
+legacy stages (FormalRV/Examples)	LookupLegacy	7	5	3	2	0	0	2	2	scripts/lean_checks/CheckCliffordsSurviveLowering.lean; scripts/lean_checks/DiffCompiledArtifact.lean; scripts/surveys/survey_basis_rows.py; compiler/lib/legacy_r2/rules2.ml; compiler/lib/prog_to_qppm/progc.ml; FormalRV/Examples/CompilerExport/CorpusBoundFixtures.lean; FormalRV/Examples/Lookup/GadgetSpec.lean; FormalRV/QParamSpec/ParserCheck.lean
+legacy stages (FormalRV/Examples)	DJLegacy	9	9	5	1	0	1	3	2	.github/workflows/lean_action_ci.yml; scripts/checks/check_prog_sole_source.py; scripts/checks/check_specs_parsed.py; scripts/lean_checks/DiffCompiledArtifact.lean; compiler/lib/prog_to_qppm/progc.ml; FormalRV/Examples/CompilerExport/CorpusBoundFixtures.lean; FormalRV/Examples/DJ/GadgetSpec.lean; FormalRV/Examples/DJ/PPMResource.lean
+legacy stages (FormalRV/Examples)	oversized_legacy	1	0	1	1	1	0	0	3	scripts/vm_audits/audit_allocation_extents.py; compiler/test/allocation_extents.ml; ftq_vm/test_allocation_extents.py; FormalRV/Examples/AllocationExtents/Resources.lean
+scripts/validation/legacy	validate_cainxu_lp_codes.py	0	0	0	0	1	0	0	1	ftq_vm/backend/system_params.py
+scripts/validation/legacy	validate_control_abc.py	0	1	0	0	0	0	0	0	
+scripts/validation/legacy	validate_ctrl_arm_rewire.py	0	2	0	0	0	0	0	0	
+scripts/validation/legacy	validate_g25_analysis_claims.py	0	0	0	0	0	0	0	0	
+scripts/validation/legacy	validate_g25_vent_phase.py	0	3	0	0	0	0	0	0	
+scripts/validation/legacy	validate_gLoop2Step_spec.py	0	2	0	0	0	0	0	0	
+scripts/validation/legacy	validate_ge2021_coherent_ppm.py	0	0	0	0	0	0	1	0	
+scripts/validation/legacy	validate_ge2021_qft_gap.py	0	0	0	0	0	0	0	0	
+scripts/validation/legacy	validate_gidney_carry_and_width_fix.py	0	1	0	0	0	0	0	0	
+scripts/validation/legacy	validate_ideal_qft_resource_gap.py	0	0	0	0	0	0	0	0	
+scripts/validation/legacy	validate_idealqft_reference_unitary.py	0	0	0	0	0	0	0	0	
+scripts/validation/legacy	validate_idealqft_swap.py	0	0	0	0	0	0	0	0	
+scripts/validation/legacy	validate_inc2_literal_recycled.py	0	0	0	0	0	0	0	1	
+scripts/validation/legacy	validate_perwindow_faithful.py	0	0	0	0	0	0	0	0	
+scripts/validation/legacy	validate_ppm_clifford_and_magic.py	0	0	0	0	0	0	1	0	
+scripts/validation/legacy	validate_ppm_leaf_circuits.py	0	1	0	0	0	0	0	0	
+scripts/validation/legacy	validate_ppm_quarter_arm.py	0	5	0	0	0	0	0	0	
+scripts/validation/legacy	validate_prep_reconciliation.py	0	0	0	0	0	0	1	1	
+scripts/validation/legacy	validate_quarterrot_ancilla_reuse.py	0	1	0	0	0	0	0	0	
+scripts/validation/legacy	validate_recycling_deferred.py	0	0	0	0	0	0	0	1	
+scripts/validation/legacy	validate_synth_eps_qiskit.py	0	1	0	0	0	0	0	0	
+scripts/validation/legacy	validate_unlookup_slice_fix.py	0	1	0	0	0	0	0	0	
+scripts/validation/legacy	validate_windowed_kick_interface.py	0	0	0	0	0	0	0	1	
+scripts/validation/legacy	validate_windowed_recycled.py	0	0	0	0	0	0	0	0	
+scripts/validation/legacy	validate_windowed_register_recycled.py	0	0	0	0	0	0	0	1	
+compiler/lib/legacy_r2	contracted_extraction.ml	0	1	0	2	0	0	3	11	compiler/test/contracted_extraction.ml; compiler/test/dune
+compiler/lib/legacy_r2	decode_response.ml	0	0	0	3	2	0	3	44	compiler/test/decode_response.ml; compiler/test/decoder_ports.ml; compiler/test/dune; ftq_vm/test_decode_response.py; ftq_vm/test_decoder_ports.py
+compiler/lib/legacy_r2	extraction_contract.ml	0	0	0	3	0	0	3	7	compiler/bin/qec_sys.ml; compiler/test/contracted_addressed.ml; compiler/test/contracted_maintenance.ml
+compiler/lib/legacy_r2	preparation_outline.ml	0	0	0	4	1	0	3	9	compiler/bin/qec_sys.ml; compiler/test/dune; compiler/test/preparation_outline.ml; ftq_vm/test_preparation_frames.py
+compiler/lib/legacy_r2	resource_schedule.ml	0	0	1	40	1	0	6	38	scripts/vm_audits/audit_local_system_resources.py; compiler/test/ancilla_prepare.ml; compiler/test/atomic_decode.ml; compiler/test/borrowed_maintenance.ml; ftq_vm/audit.py
+compiler/lib/legacy_r2	rules2.ml	2	6	0	111	1	0	16	53	compiler/bin/main.ml; compiler/bin/qec_sys.ml; compiler/lib/expr/gexpr.ml; ftq_vm/audit.py; FormalRV/Compile/Passes/AllocationSound.lean; FormalRV/Compile/Passes/AllocationSoundM.lean
+compiler/lib/legacy_r2	ssa_check.ml	0	1	0	18	0	0	6	24	compiler/bin/main.ml; compiler/test/compiled_renaming.ml; compiler/test/explicit_maintenance.ml
+compiler/lib/legacy_r2	surgery.ml	45	224	12	51	12	0	21	197	scripts/checks/check_one_syntax_per_layer.py; scripts/drivers/CheckSystemResources.ps1; scripts/emitters/EmitAdderDeviceProgram.lean; compiler/bin/main.ml; compiler/bin/prepare_qec.ml; compiler/lib/export/lean_export.ml; ftq_vm/TEXT_SYSPROG.md; ftq_vm/backend/causality.py; ftq_vm/backend/crosscheck_ge2021_ppm.py; FormalRV/Compile/Lowering/Scoped/PlacedMeasurementReplay.lean; FormalRV/Compile/Lowering/Scoped/ScopedLeafEmission.lean; FormalRV/Compile/Lowering/Scoped/ScopedMeasurementReplay.lean
+compiler/lib/legacy_r2	sys_expression_sharing.ml	0	0	0	4	0	0	3	4	compiler/bin/qec_sys.ml; compiler/test/dune; compiler/test/qec_gadget_probe.ml
+scripts/probes (Lean)	AdvVentAudit.lean	0	0	0	0	0	0	1	0	
+scripts/probes (Lean)	AdvVentAudit2.lean	0	0	0	0	0	0	1	0	
+scripts/probes (Lean)	BisectMeasCounters.lean	0	0	1	0	0	0	1	0	scripts/lean_checks/CheckCliffordsSurviveLowering.lean
+scripts/probes (Lean)	CensusCompiledVsProved.lean	0	0	0	0	0	0	1	0	
+scripts/probes (Lean)	GE2021CellCensus.lean	0	0	0	0	0	0	0	1	
+scripts/probes (Lean)	GE2021ColumnCensus.lean	0	0	0	0	0	0	0	1	
+scripts/probes (Lean)	GE2021FuelLadder.lean	0	1	0	0	0	0	0	1	
+scripts/probes (Lean)	LedgerEvalAtPaper.lean	0	0	1	0	0	0	1	1	scripts/surveys/ledger_run_arbiters.py
+scripts/probes (Lean)	MeasureRotMerge.lean	0	0	0	0	0	0	1	0	
+scripts/probes (Lean)	MeasureRotMergeSoundness.lean	0	2	0	0	0	0	1	0	
+scripts/probes (Lean)	ProbeBatchDisjoint.lean	0	0	0	0	0	0	1	1	
+scripts/probes (Lean)	ProbeCainXuBodies.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCainXuCarry.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCainXuDraperGap.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCainXuLeaves.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCainXuMul.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCainXuNewCols.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCainXuResource.lean	0	2	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCainXuSemantics.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCallInlining.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCxAdmissiblePoint.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCxLayoutFail.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCxProgramReach.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCxRunway.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCxRunwayPeels.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeCxTopDivergence.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeGadgetRegisterArgs.lean	0	1	0	0	0	0	1	1	
+scripts/probes (Lean)	ProbeGidneyResource.lean	0	3	0	0	0	0	1	0	
+scripts/probes (Lean)	ProbeQecRoundTrip.lean	0	0	0	0	0	0	1	1	
+scripts/probes (Lean)	ProbeRecRegress.lean	0	0	0	0	0	0	1	2	
+scripts/probes (Lean)	ProbeRegistryBasis.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	ProbeRegistryK.lean	0	3	0	0	0	0	0	1	
+scripts/probes (Lean)	ProbeResourceControl.lean	0	0	0	0	0	0	1	1	
+scripts/probes (Lean)	ProbeSmallShapes.lean	0	1	0	0	0	0	0	0	
+scripts/probes (Lean)	QCLASymbolicCostRSA.lean	0	1	0	0	0	0	2	0	
+scripts/probes (Lean)	QROMFuelBoundary.lean	0	0	0	0	0	0	1	1	
+scripts/probes (Lean)	_ProbeBounds.lean	0	1	0	0	0	0	1	0	
+scripts/probes (Lean)	ge_probe_top.lean	0	1	0	0	0	0	1	0	
+failed-attempt folders	FormalRV/Audit/CainXu2026/Resource/System/Milestones/M4_fanout_fan_s3_minarms/attempt1_a9865274_stopped	0	0	0	0	0	0	0	0	
+failed-attempt folders	FormalRV/Audit/CainXu2026/Resource/System/Milestones/M4_fanout_fan_s3_minarms/attempt2_c0eb276e_memory_stop	0	0	0	0	0	0	0	0	
+failed-attempt folders	FormalRV/Audit/CainXu2026/Resource/System/Milestones/M5_s2_sccx_all/attempt1_missing_sysspec_entry	0	0	0	0	0	0	0	0	
+failed-attempt folders	FormalRV/Audit/CainXu2026/Resource/System/Milestones/M5_s2_sccx_all/attempt2_scope_unbound_param	0	0	0	0	0	0	0	0	

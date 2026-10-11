@@ -1,0 +1,799 @@
+ir	name	result	file:line	users(name)	in_build
+(no IR argument)	nodeCount	Nat → Nat	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:86	2	1
+(no IR argument)	ancCount	Nat → Nat	FormalRV/Arithmetic/BabbushQROM/BabbushQROMDef.lean:94	3	1
+(no IR argument)	paper_claim_MAJ_tcount	Nat	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:35	0	1
+(no IR argument)	paper_claim_UMA_tcount	Nat	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:38	1	1
+(no IR argument)	gidney_adder_bit_with_measurement_uncompute_tcount	Nat	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:78	1	1
+(no IR argument)	gidney_adder_full_with_measurement_uncompute_tcount	Nat	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderCostSkeleton.lean:82	4	1
+(no IR argument)	adder_n_qubits	Nat	FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderDef.lean:49	32	1
+(no IR argument)	unary_lookup_n_qubits	Nat	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:39	1	1
+(no IR argument)	gray_code_unary_lookup_toffoli_count	Nat	FormalRV/Arithmetic/UnaryLookup/UnaryLookupDefinitions.lean:261	2	1
+(no IR argument)	lookupAdditionCount	ℚ	FormalRV/Arithmetic/Windowed/WindowedCostModel.lean:65	1	1
+(no IR argument)	perLookupToffoli	ℚ	FormalRV/Arithmetic/Windowed/WindowedCostModel.lean:70	1	1
+(no IR argument)	toffoliCount	ℚ	FormalRV/Arithmetic/Windowed/WindowedCostModel.lean:73	9	1
+(no IR argument)	perLookupDepth	ℚ	FormalRV/Arithmetic/Windowed/WindowedCostModel.lean:134	0	1
+(no IR argument)	measurementDepth	ℚ	FormalRV/Arithmetic/Windowed/WindowedCostModel.lean:137	0	1
+(no IR argument)	workRegisterQubits	ℕ	FormalRV/Arithmetic/Windowed/WindowedCostModel.lean:163	0	1
+(no IR argument)	initGCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Bindings.lean:84	2	1
+(no IR argument)	initPCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Bindings.lean:87	2	1
+(no IR argument)	hadamardsCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Bindings.lean:90	7	1
+(no IR argument)	expMeasureCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Composites.lean:82	0	1
+(no IR argument)	majChainCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Composites.lean:302	1	1
+(no IR argument)	umaChainCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Composites.lean:304	1	1
+(no IR argument)	relocAdderCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Composites.lean:306	4	1
+(no IR argument)	cPrepConstCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Composites.lean:679	1	1
+(no IR argument)	cPrepMaskedCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Composites.lean:681	1	1
+(no IR argument)	sumOutCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Leaves.lean:459	1	1
+(no IR argument)	sumInCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Leaves.lean:461	1	1
+(no IR argument)	notBCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Leaves.lean:463	1	1
+(no IR argument)	majCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Leaves.lean:787	2	1
+(no IR argument)	umaCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Leaves.lean:789	2	1
+(no IR argument)	toffCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Loops.lean:212	0	1
+(no IR argument)	carryCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Loops.lean:225	0	1
+(no IR argument)	computeCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Loops.lean:1142	0	1
+(no IR argument)	oopCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Loops.lean:1147	0	1
+(no IR argument)	ipCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Loops.lean:1736	0	1
+(no IR argument)	runwayQCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Loops.lean:2250	0	1
+(no IR argument)	ctrlAddConstCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/MulSigma.lean:224	1	1
+(no IR argument)	mulAccConstCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/MulSigma.lean:229	1	1
+(no IR argument)	accSwapCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/MulSigma.lean:256	0	1
+(no IR argument)	mulInPlaceCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/MulSigma.lean:261	1	1
+(no IR argument)	mulAccConstLowCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/MulSigma.lean:282	1	1
+(no IR argument)	mulFromLowCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/MulSigma.lean:312	2	1
+(no IR argument)	cosetPrepCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/MulSigma.lean:338	1	1
+(no IR argument)	pieceCountN	Nat	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program.lean:311	2	1
+(no IR argument)	regWidthN	Nat	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program.lean:351	10	1
+(no IR argument)	cxTopCost	Cost	FormalRV/Audit/CainXu2026/Resource/Logical/Gadgets/Program.lean:1398	0	1
+(no IR argument)	width	SExpr	FormalRV/Audit/CainXu2026/Semantic/Arithmetic/Contracts/HoareArithmeticAdmission.lean:17	607	1
+(no IR argument)	rwCount	Nat	FormalRV/Audit/CainXu2026/Semantic/Arithmetic/QCLA/QclaRunway.lean:52	0	1
+(no IR argument)	levelWidth	SExpr	FormalRV/Audit/CainXu2026/Semantic/Arithmetic/QCLA/QclaTreeWords.lean:53	0	1
+(no IR argument)	countS	List String	FormalRV/Audit/CainXu2026/Semantic/Compilation/GadgetRows/Defs.lean:30	22	1
+(no IR argument)	countA	List String	FormalRV/Audit/CainXu2026/Semantic/Compilation/GadgetRows/Defs.lean:31	23	1
+(no IR argument)	countS	List String	FormalRV/Audit/CainXu2026/Semantic/Compilation/PrintedSpec.lean:207	22	1
+(no IR argument)	countA	List String	FormalRV/Audit/CainXu2026/Semantic/Compilation/PrintedSpec.lean:210	23	1
+(no IR argument)	width	SExpr	FormalRV/Audit/CainXu2026/Semantic/Composition/HoareFinalCleanup.lean:21	607	1
+(no IR argument)	width	SExpr	FormalRV/Audit/CainXu2026/Semantic/ModExp/HoareModExpInput.lean:33	607	1
+(no IR argument)	registerWidth	Nat	FormalRV/Audit/CainXu2026/Semantic/ModExp/HoareModExpInput.lean:64	12	1
+(no IR argument)	width	SExpr	FormalRV/Audit/CainXu2026/Semantic/ModExp/HoareModExpScalars.lean:16	607	1
+(no IR argument)	registerWidth	SExpr	FormalRV/Audit/CainXu2026/Semantic/Preparation/HoarePreparationRequires.lean:22	12	1
+(no IR argument)	widthExpr	SExpr	FormalRV/Audit/CainXu2026/Semantic/Readout/Fourier/HoareIQFTAdmission.lean:39	1	1
+(no IR argument)	prepMaskCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean:225	0	1
+(no IR argument)	condAddCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean:436	3	1
+(no IR argument)	backCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean:528	4	1
+(no IR argument)	loop2StepCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean:904	1	1
+(no IR argument)	primesCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Approx.lean:427	1	1
+(no IR argument)	approxCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Approx.lean:447	2	1
+(no IR argument)	cxCascadeCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Bindings.lean:141	8	1
+(no IR argument)	scatterBandCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Bindings.lean:143	2	1
+(no IR argument)	mxDescCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Bindings.lean:145	6	1
+(no IR argument)	mzDescCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Bindings.lean:147	4	1
+(no IR argument)	ventCorrectCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Bindings.lean:149	2	1
+(no IR argument)	gradPrepCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Gradient.lean:82	1	1
+(no IR argument)	compareCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Gradient.lean:937	2	1
+(no IR argument)	l3StepCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Loop3.lean:44	1	1
+(no IR argument)	l4StepCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Loop3.lean:1494	1	1
+(no IR argument)	l3StepCoreCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/ModAddLeaves.lean:101	5	1
+(no IR argument)	onePrimeCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean:1209	4	1
+(no IR argument)	topCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Program.lean:1058	1	1
+(no IR argument)	ppCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Qft.lean:741	4	1
+(no IR argument)	ppRelCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Qft.lean:744	4	1
+(no IR argument)	lookupPPCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Qft.lean:750	6	1
+(no IR argument)	tailCopyWidth	GExpr	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Tail.lean:69	0	1
+(no IR argument)	tailCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Tail.lean:362	1	1
+(no IR argument)	u3StepCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Tail.lean:1539	1	1
+(no IR argument)	sumCost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Tail.lean:2410	0	1
+(no IR argument)	cost	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Loop3A2/HoareLoop3A2Cost.lean:91	117	1
+(no IR argument)	count	Cost	FormalRV/Audit/Gidney2025/Resource/Logical/Loop3A2/HoareLoop3A2Resource.lean:23	442	1
+(no IR argument)	gCostCtx	Ctx	FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible.lean:535	0	1
+(no IR argument)	declarationWidth	SExpr	FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Modular/HoareModAddBackCondition.lean:19	0	1
+(no IR argument)	widthE	SExpr	FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Modular/HoareModAddBackWriter.lean:25	37	1
+(no IR argument)	width	SExpr	FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Modular/HoareModAddSub.lean:20	607	1
+(no IR argument)	widthE	SExpr	FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Modular/HoareModAddSubCoherent.lean:51	37	1
+(no IR argument)	recordWidth	SExpr	FormalRV/Audit/Gidney2025/Semantic/Arithmetic/PhaseProducts/HoarePowerProductReleaseSupport.lean:31	12	1
+(no IR argument)	width	Nat	FormalRV/Audit/Gidney2025/Semantic/Cleanup/HoareReverseSource.lean:56	607	1
+(no IR argument)	widthExpr	ReverseCell → SExpr	FormalRV/Audit/Gidney2025/Semantic/Cleanup/HoareReverseSource.lean:59	1	1
+(no IR argument)	elabDepth	ReverseCell → Nat	FormalRV/Audit/Gidney2025/Semantic/Cleanup/HoareReverseSource.lean:524	1	1
+(no IR argument)	vcCount	Nat	FormalRV/Audit/Gidney2025/Semantic/Cleanup/VentCorrect.lean:236	0	1
+(no IR argument)	countS	List String	FormalRV/Audit/Gidney2025/Semantic/Compilation/GadgetRows/Defs.lean:30	22	1
+(no IR argument)	countA	List String	FormalRV/Audit/Gidney2025/Semantic/Compilation/GadgetRows/Defs.lean:31	23	1
+(no IR argument)	countS	List String	FormalRV/Audit/Gidney2025/Semantic/Compilation/PrintedSpec.lean:193	22	1
+(no IR argument)	countA	List String	FormalRV/Audit/Gidney2025/Semantic/Compilation/PrintedSpec.lean:196	23	1
+(no IR argument)	tailWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Composition/HoareTailRow.lean:72	20	1
+(no IR argument)	widthE	SExpr	FormalRV/Audit/Gidney2025/Semantic/Composition/HoareTailRow.lean:677	37	1
+(no IR argument)	copyWidth	GExpr	FormalRV/Audit/Gidney2025/Semantic/Composition/HoareTailWindow.lean:25	2	1
+(no IR argument)	reductionWidthClause	SProp'	FormalRV/Audit/Gidney2025/Semantic/Contracts/HoareReductionAdmission.lean:15	2	1
+(no IR argument)	width	Nat)	FormalRV/Audit/Gidney2025/Semantic/Loops/Loop1/Composition/HoareLoop1CopyContract.lean:44	607	1
+(no IR argument)	widthE	GExpr	FormalRV/Audit/Gidney2025/Semantic/Loops/Loop3/A2/Lowering/HoareLoop3A2Syntax.lean:57	37	1
+(no IR argument)	width	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Loop3/Composition/HoareLoop3OuterFamily.lean:212	607	1
+(no IR argument)	count	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Loop3/Locality/Loop3SavedRecordSource.lean:16	442	1
+(no IR argument)	recordCount	String → Nat)	FormalRV/Audit/Gidney2025/Semantic/Loops/Loop3/State/HoareLoop3StateCore.lean:31	24	1
+(no IR argument)	widthE	GExpr	FormalRV/Audit/Gidney2025/Semantic/Loops/Loop4/Composition/HoareLoop4StepLowering.lean:42	37	1
+(no IR argument)	widthG	GExpr	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3HalfLowering.lean:36	3	1
+(no IR argument)	roundWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3RoundsCells.lean:61	0	1
+(no IR argument)	bandWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells.lean:54	58	1
+(no IR argument)	widthE	SExpr	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells.lean:82	37	1
+(no IR argument)	cbWidthE	SExpr	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells.lean:84	3	1
+(no IR argument)	widthE	GExpr	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepLowering.lean:40	37	1
+(no IR argument)	stepWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Locality/HoareUnloop3RecordSource.lean:76	2	1
+(no IR argument)	outerWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Locality/HoareUnloop3RecordSource.lean:77	2	1
+(no IR argument)	initialWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Locality/HoareUnloop3RecordSource.lean:78	2	1
+(no IR argument)	loopWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Locality/HoareUnloop3RecordSource.lean:79	3	1
+(no IR argument)	fourthWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Locality/HoareUnloop3RecordSource.lean:81	3	1
+(no IR argument)	reverseWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Locality/HoareUnloop3RecordSource.lean:84	0	1
+(no IR argument)	recordWidthExpr	GExpr	FormalRV/Audit/Gidney2025/Semantic/Primes/HoarePrimeLoopLowering.lean:23	3	1
+(no IR argument)	widthInt	Int	FormalRV/Audit/Gidney2025/Semantic/Primes/HoarePrimeRecordWidth.lean:16	12	1
+(no IR argument)	widthBody	SExpr	FormalRV/Audit/Gidney2025/Semantic/Primes/HoarePrimeRecordWidth.lean:31	0	1
+(no IR argument)	recordWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Primes/HoarePrimeStepAdmission.lean:23	12	1
+(no IR argument)	scratchWidth	Nat	FormalRV/Audit/Gidney2025/Semantic/Primes/HoarePrimeStepAdmission.lean:25	3	1
+(no IR argument)	hadamardsCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean:190	7	1
+(no IR argument)	holdCtrlCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean:193	2	1
+(no IR argument)	copyWindowCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean:196	2	1
+(no IR argument)	expMeasCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean:202	2	1
+(no IR argument)	regWidthN	Nat	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean:35	10	1
+(no IR argument)	ppReleaseCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean:446	1	1
+(no IR argument)	phaseupCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean:532	1	1
+(no IR argument)	unlookCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean:611	0	1
+(no IR argument)	laRunwayCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean:1200	1	1
+(no IR argument)	mulRwCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean:1745	2	1
+(no IR argument)	modExpCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean:1751	0	1
+(no IR argument)	readoutCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:255	1	1
+(no IR argument)	majCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:525	2	1
+(no IR argument)	umaCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:526	2	1
+(no IR argument)	majChainCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:527	1	1
+(no IR argument)	umaChainCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:528	1	1
+(no IR argument)	relocAdderCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:529	4	1
+(no IR argument)	runwayAddCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:534	1	1
+(no IR argument)	ppCellCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:946	0	1
+(no IR argument)	powerProductCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:949	1	1
+(no IR argument)	maskedPhaseParityCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Composites.lean:1153	1	1
+(no IR argument)	cPrepCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:239	1	1
+(no IR argument)	cxCascadeCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:241	8	1
+(no IR argument)	accYSwapCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:243	1	1
+(no IR argument)	ctrlAddConstCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:247	1	1
+(no IR argument)	mulAccConstCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:258	1	1
+(no IR argument)	mulInPlaceCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:264	1	1
+(no IR argument)	addConstIntoCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:268	0	1
+(no IR argument)	cosetPrepCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:272	1	1
+(no IR argument)	qromCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:1526	1	1
+(no IR argument)	mulAccConstLowCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:2109	1	1
+(no IR argument)	mulFromLowCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:2115	2	1
+(no IR argument)	cosetPrepLowCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:2607	2	1
+(no IR argument)	idealReadCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:3046	3	1
+(no IR argument)	idealIQFTCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops.lean:3051	1	1
+(no IR argument)	topCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Program.lean:104	1	1
+(no IR argument)	cfCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/CopyFoldedColumn.lean:60	1	0
+(no IR argument)	cfResCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/CopyFoldedColumn.lean:62	0	0
+(no IR argument)	foldAllCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/FoldColumns.lean:64	1	0
+(no IR argument)	unfoldAllCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/FoldColumns.lean:68	1	0
+(no IR argument)	laRwCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/LoadedAddColumn.lean:52	1	0
+(no IR argument)	modExpRwCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/ModExpColumn.lean:36	1	0
+(no IR argument)	mulRwCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/MultiplicationColumn.lean:53	2	0
+(no IR argument)	laSumCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/MultiplyAddColumn.lean:52	0	0
+(no IR argument)	maRwCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/MultiplyAddColumn.lean:65	1	0
+(no IR argument)	insCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/PrepareColumns.lean:51	0	0
+(no IR argument)	insAllCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/PrepareColumns.lean:102	1	0
+(no IR argument)	prepRwCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/PrepareColumns.lean:357	1	0
+(no IR argument)	subRwCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/StepColumns.lean:82	1	0
+(no IR argument)	shiftCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/StepColumns.lean:187	1	0
+(no IR argument)	fold1Cost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/StepColumns.lean:281	1	0
+(no IR argument)	unfold1Cost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/StepColumns.lean:284	1	0
+(no IR argument)	rwTopCost	Cost	FormalRV/Audit/GidneyEkera2021/Resource/Logical/Runway/TopColumn.lean:33	0	0
+(no IR argument)	geRegWidthBody	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/Bindings/Bindings.lean:52	2	1
+(no IR argument)	geSlotWidthBody	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/Bindings/Bindings.lean:59	3	1
+(no IR argument)	gePieceCountBody	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/Bindings/Bindings.lean:62	5	1
+(no IR argument)	countS	List String	FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/GadgetRows/Defs.lean:30	22	1
+(no IR argument)	countA	List String	FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/GadgetRows/Defs.lean:31	23	1
+(no IR argument)	countS	List String	FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/PrintedSpec.lean:184	22	1
+(no IR argument)	countA	List String	FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/PrintedSpec.lean:187	23	1
+(no IR argument)	pieceCountE	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Core/WordContract.lean:1356	9	1
+(no IR argument)	mpfCount	Nat	FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Lookup/MaskedPhase.lean:46	5	1
+(no IR argument)	vwWidthBody	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Runway/CopyFoldedRow.lean:25	0	1
+(no IR argument)	vwWidthN	Nat	FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Runway/CopyFoldedWords.lean:21	20	1
+(no IR argument)	prWidth	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Runway/PrepareRunwaysRow.lean:26	0	1
+(no IR argument)	phWidth	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Top/TopRwReq.lean:111	2	1
+(no IR argument)	exponentWidth	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/ModExp/HoareLoadedModExpWriters.lean:30	0	1
+(no IR argument)	registerWidth	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/ModExp/HoareSourceLayoutValue.lean:18	12	1
+(no IR argument)	windowWidth	SExpr	FormalRV/Audit/GidneyEkera2021/Semantic/ModExp/HoareSourceLayoutValue.lean:20	2	1
+(no IR argument)	iqrDepth	Nat	FormalRV/Audit/GidneyEkera2021/Semantic/Readout/Fourier/IdealIQFTRead.lean:92	6	1
+(no IR argument)	witnessCostTranscribed	Cost	FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/LeafPPM.lean:1036	0	1
+(no IR argument)	ge2021ToffoliReported	Nat	FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/Papers.lean:659	0	1
+(no IR argument)	width	Nat	FormalRV/Compile/Admission/RecursiveResourceEnvelope.lean:12	607	1
+(no IR argument)	readNoiseCount	Option NoiseCount	FormalRV/Compile/Artifact/ArtifactRead.lean:661	0	1
+(no IR argument)	readResource	Option (List (String × Nat))	FormalRV/Compile/Artifact/ArtifactRead.lean:1021	1	1
+(no IR argument)	resourceMatches	Bool	FormalRV/Compile/Artifact/ArtifactRead.lean:1034	1	1
+(no IR argument)	resourceLine	String	FormalRV/Compile/Artifact/ArtifactSurface.lean:244	13	1
+(no IR argument)	realAtWidth	Prop	FormalRV/Compile/Code/AddressedPauliMatrix.lean:149	3	1
+(no IR argument)	cost	Nat	FormalRV/Compile/Execution/DynamicPreparationMatch.lean:25	117	1
+(no IR argument)	count	Nat	FormalRV/Compile/Extraction/DirectExtraction.lean:39	442	1
+(no IR argument)	sourceWidth	CursorSSA.Cursor	FormalRV/Compile/Extraction/ExtractionCursorSSA.lean:15	107	0
+(no IR argument)	Certificate.inputWidth		FormalRV/Compile/FileCertificate/DynamicFileQuantum.lean:92	44	1
+(no IR argument)	Certificate.inputWidth		FormalRV/Compile/FileCertificate/FileQuantum.lean:93	44	1
+(no IR argument)	width	IdxExpr	FormalRV/Compile/Lowering/Resources/LogicalRelocation.lean:228	607	1
+(no IR argument)	count	List LFactor → IdxExpr	FormalRV/Compile/Lowering/Resources/ScopedParentCount.lean:55	442	1
+(no IR argument)	depth	Summary → Nat	FormalRV/Compile/Lowering/Scoped/RecursiveRecordExtension.lean:13	310	1
+(no IR argument)	footprint	List (Nat × Nat)	FormalRV/Compile/Lowering/Scoped/TargetReplayTransport.lean:16	66	1
+(no IR argument)	width	IdxExpr	FormalRV/Compile/Lowering/Walk/SurgeryComposition.lean:16	607	1
+(no IR argument)	widthCheck	Bool	FormalRV/Compile/NativePlan/EmittedExtraction.lean:74	0	1
+(no IR argument)	preparationWidth	MagicSpecies → Nat	FormalRV/Compile/NativePlan/NativeLocalContracts.lean:102	0	1
+(no IR argument)	addDepth	IdxExpr → Nat	FormalRV/Compile/NativePlan/NativeParentCount.lean:39	2	1
+(no IR argument)	countFrom	IdxExpr → LTarget → IdxExpr	FormalRV/Compile/NativePlan/NativeParentCount.lean:82	0	1
+(no IR argument)	count	IdxExpr	FormalRV/Compile/NativePlan/NativeParentCount.lean:99	442	1
+(no IR argument)	widthsCheck	Bool	FormalRV/Compile/NativePlan/NativePlanCalls.lean:19	1	1
+(no IR argument)	width	IdxExpr	FormalRV/Compile/NativePlan/NativePlanMeasurements.lean:15	607	1
+(no IR argument)	sameResources	Bool	FormalRV/Compile/NativePlan/NativePlanReservations.lean:26	11	1
+(no IR argument)	dataQubits	Nat	FormalRV/Compile/NativePlan/QecPhysicalCapacity.lean:39	5	1
+(no IR argument)	encodedQubits	Nat	FormalRV/Compile/NativePlan/QecPhysicalCapacity.lean:42	0	1
+(no IR argument)	reservedQubits	Nat	FormalRV/Compile/NativePlan/QecPhysicalCapacity.lean:45	1	1
+(no IR argument)	width	Nat	FormalRV/Compile/Passes/Allocation.lean:75	607	1
+(no IR argument)	segCount	Nat	FormalRV/Compile/Passes/CertifyDistinctMulti.lean:120	0	1
+(no IR argument)	segCountPad	Nat	FormalRV/Compile/Passes/CertifyDistinctMulti.lean:325	0	1
+(no IR argument)	count	String → Nat	FormalRV/Compile/Passes/CertifyDistinctSeg.lean:58	442	1
+(no IR argument)	FamTable.dataWidth	Nat	FormalRV/Compile/Passes/FamilyTable.lean:91	45	1
+(no IR argument)	fusableToffoli	Option (VLeaf × VProg)	FormalRV/Compile/Passes/FusePass.lean:357	2	1
+(no IR argument)	injCount	List PStep → Nat	FormalRV/Compile/Passes/FuseSteps.lean:131	4	1
+(no IR argument)	firstCount	List α → List α → Nat	FormalRV/Compile/Passes/LayoutDerive.lean:49	0	1
+(no IR argument)	countE	List LFactor → LTarget → IdxExpr → IdxExpr	FormalRV/Compile/Passes/LayoutDerive.lean:119	0	1
+(no IR argument)	widthE	IdxExpr	FormalRV/Compile/Passes/LayoutDerive.lean:165	37	1
+(no IR argument)	widthE	IdxExpr	FormalRV/Compile/Passes/LayoutDeriveM.lean:100	37	1
+(no IR argument)	depthOf	VProg → IdxExpr	FormalRV/Compile/Passes/Validate.lean:343	3	1
+(no IR argument)	resource	Fin (arity species))	FormalRV/Compile/Register/CursorRebinding.lean:19	196	1
+(no IR argument)	resourcePort	Fin (code.k * arity species)	FormalRV/Compile/Register/CursorRebindingChart.lean:30	2	1
+(no IR argument)	resource	Fin (code.k * arity species))	FormalRV/Compile/Register/CursorResourceSelection.lean:73	196	1
+(no IR argument)	resourceWire	Nat	FormalRV/Compile/Register/CursorResourceSelection.lean:129	2	1
+(no IR argument)	resource	WireObservationChart.Certificate q (Fin (2 ^ (width - (left 	FormalRV/Compile/Register/DisjointLogicalChart.lean:89	196	1
+(no IR argument)	resource		FormalRV/Compile/Register/InventorySignedDelivery.lean:38	196	1
+(no IR argument)	width	A → ℕ	FormalRV/Compile/SysPasses/Layout.lean:40	607	1
+(no IR argument)	Space.width	Nat	FormalRV/Compile/System/Physical/SystemPhysicalArena.lean:22	607	0
+(no IR argument)	countFits	Bool	FormalRV/Compile/System/Protocol/AllocationExtent.lean:16	0	1
+(no IR argument)	normalizedCount	IdxExpr	FormalRV/Compile/System/Protocol/AllocationExtent.lean:30	0	1
+(no IR argument)	width	IdxExpr	FormalRV/Compile/System/Protocol/AllocationExtent.lean:46	607	1
+(no IR argument)	width	Nat	FormalRV/Compile/System/Protocol/SystemDeliveryPorts.lean:17	607	1
+(no IR argument)	counted	SysOp	FormalRV/Compile/System/Protocol/SystemSites.lean:68	10	1
+(no IR argument)	count	List LFactor → IdxExpr	FormalRV/Compile/Validation/ParentCount.lean:52	442	1
+(no IR argument)	CostBound	Prop	FormalRV/Contract/Obligation.lean:310	3	1
+(no IR argument)	ExactCost	Prop	FormalRV/Contract/Obligation.lean:316	2	1
+(no IR argument)	toffoliMatrix	Matrix (Fin 8) (Fin 8) ℂ	FormalRV/Core/GateDecompositions.lean:29	0	1
+(no IR argument)	bandWidth	Nat	FormalRV/Core/Symbolic/TacticPins.lean:52	58	1
+(no IR argument)	RotN.width	Nat	FormalRV/Descent/AngleDepth.lean:197	607	1
+(no IR argument)	magicDepthA	List RAngleN → Nat	FormalRV/Descent/AngleDepth.lean:269	0	1
+(no IR argument)	magicDepth	List RotN → Nat	FormalRV/Descent/AngleDepth.lean:274	3	1
+(no IR argument)	loopFootprint	Option GExpr	FormalRV/Descent/CoherentPPM.lean:656	5	1
+(no IR argument)	CountMemo		FormalRV/Descent/CoherentPPM.lean:863	0	1
+(no IR argument)	uDepth3	M2	FormalRV/Descent/CtrlGadget.lean:634	0	1
+(no IR argument)	exactCountdownRots	Nat → List RotN	FormalRV/Descent/ExactQFTInPPM.lean:164	0	1
+(no IR argument)	exactCountdownPhase	Nat → ℂ	FormalRV/Descent/ExactQFTInPPM.lean:460	0	1
+(no IR argument)	deepMagicDepths	List Nat	FormalRV/Descent/LowerRotN.lean:248	0	1
+(no IR argument)	ctDepthEps	ℝ	FormalRV/Descent/Passes/CliffordTDepth.lean:28	5	1
+(no IR argument)	ctDepthL	Nat	FormalRV/Descent/Passes/CliffordTNoise.lean:90	47	1
+(no IR argument)	ctDepthT	Nat	FormalRV/Descent/Passes/CliffordTNoise.lean:95	47	1
+(no IR argument)	countsOf	GRow)	FormalRV/Descent/Passes/LibRows.lean:215	0	1
+(no IR argument)	countsExpected	Option (Except String SExpr × Except String SExpr × Bool)	FormalRV/Descent/Passes/LibRows.lean:218	3	1
+(no IR argument)	countNameL	List Char → List Char	FormalRV/Descent/Passes/NoiseRender.lean:64	0	1
+(no IR argument)	countName	String	FormalRV/Descent/Passes/NoiseRender.lean:72	0	1
+(no IR argument)	depthIs	Bool	FormalRV/Descent/Passes/Rules.lean:481	1	1
+(no IR argument)	countIdentL	List Char → List Char	FormalRV/Descent/Passes/SpecText.lean:193	0	1
+(no IR argument)	countIdent	String	FormalRV/Descent/Passes/SpecText.lean:199	3	1
+(no IR argument)	resourceField	Option String	FormalRV/Descent/Passes/SpecText.lean:674	2	1
+(no IR argument)	windowCount	Nat	FormalRV/Descent/Passes/WindowBudget.lean:64	3	1
+(no IR argument)	windowDepth	GExpr	FormalRV/Descent/Passes/WindowBudget.lean:172	1	1
+(no IR argument)	countdownLSB	Nat → Square n	FormalRV/Descent/RealDictionary.lean:344	1	1
+(no IR argument)	resources	Nat	FormalRV/Examples/CompilerExport/FullInjectionCertificate.lean:32	134	1
+(no IR argument)	sourceWidth	Bool)	FormalRV/Examples/CompilerExport/FullInjectionCertificate.lean:34	107	1
+(no IR argument)	width	Bool)	FormalRV/Examples/CompilerExport/FullInjectionCertificate.lean:36	607	1
+(no IR argument)	sourceWidth	MagicSpecies)	FormalRV/Examples/CompilerExport/FullResourceCertificate.lean:28	107	1
+(no IR argument)	width	MagicSpecies)	FormalRV/Examples/CompilerExport/FullResourceCertificate.lean:30	607	1
+(no IR argument)	resources	Nat	FormalRV/Examples/CompilerExport/InjectionAxisCertificate.lean:38	134	1
+(no IR argument)	sourceWidth	Bool)	FormalRV/Examples/CompilerExport/InjectionAxisCertificate.lean:40	107	1
+(no IR argument)	width	Bool)	FormalRV/Examples/CompilerExport/InjectionAxisCertificate.lean:42	607	1
+(no IR argument)	beforeGuardOperationCount	Nat	FormalRV/Examples/CompilerExport/InjectionSource.lean:42	1	0
+(no IR argument)	width	FormalRV.QEC.Parametric.IdxExpr	FormalRV/Examples/CompilerExport/LocalSharedParent.lean:43	607	1
+(no IR argument)	width	Nat)	FormalRV/Examples/CompilerExport/LoopGap.lean:17	607	1
+(no IR argument)	width	IdxExpr	FormalRV/Examples/CompilerExport/NativePlanAllocationControls.lean:33	607	1
+(no IR argument)	wrongDepth	Plan	FormalRV/Examples/CompilerExport/NativePlanOperandControls.lean:52	0	1
+(no IR argument)	previousFootprint	List (Nat × Nat)	FormalRV/Examples/CompilerExport/ParentFootprintChecks.lean:21	0	1
+(no IR argument)	partCount	Bool	FormalRV/Examples/CompilerExport/PassesKernelSupport.lean:80	1	1
+(no IR argument)	unguardedWidth	IdxExpr	FormalRV/Examples/CompilerExport/RecursiveCursorChecks.lean:36	0	1
+(no IR argument)	prefixOperationCount	Nat	FormalRV/Examples/CompilerExport/SystemMagicSource.lean:13	2	0
+(no IR argument)	width	Bool)	FormalRV/Examples/CompilerExport/TCompositionControls.lean:13	607	1
+(no IR argument)	width	CursorSSA.Cursor	FormalRV/Examples/CursorSSA/Calls.lean:10	607	0
+(no IR argument)	probeWidth	CursorSSA.Cursor	FormalRV/Examples/CursorSSA/Factory.lean:14	1	0
+(no IR argument)	factoryWidth	CursorSSA.Cursor	FormalRV/Examples/CursorSSA/Factory.lean:15	0	0
+(no IR argument)	probeWidth	CursorSSA.Cursor	FormalRV/Examples/CursorSSA/Parametric.lean:15	1	0
+(no IR argument)	batchWidth	CursorSSA.Cursor	FormalRV/Examples/CursorSSA/Parametric.lean:50	0	0
+(no IR argument)	popCountBelow	Nat	FormalRV/Examples/DJ/GadgetSpec.lean:533	9	1
+(no IR argument)	djCost	Cost	FormalRV/Examples/DJ/GadgetSpec.lean:556	1	1
+(no IR argument)	dj_R_depth	Prop	FormalRV/Examples/DJ/GadgetSpec.lean:594	0	1
+(no IR argument)	djObligations_of_R_depth	DJObligations where lowers	FormalRV/Examples/DJ/GadgetSpec.lean:2851	0	1
+(no IR argument)	djObligations_of_depth_eq	DJObligations	FormalRV/Examples/DJ/GadgetSpec.lean:3151	0	1
+(no IR argument)	countRun	PendingRun	FormalRV/Examples/DJ/OracleCompilerCertificate.lean:83	1	0
+(no IR argument)	count	Nat)	FormalRV/Examples/GE2021PreparationShared/AllocationLoop.lean:21	442	0
+(no IR argument)	widths	Totals	FormalRV/Examples/GE2021PreparationShared/PlacementAdmission.lean:17	23	0
+(no IR argument)	resources	SymbolicCallContract.Contract (locals	FormalRV/Examples/GE2021PreparationShared/PlacementBoundary.lean:32	134	0
+(no IR argument)	resourceProof	CallContractAssembly.LocalProof Input.timing env RelocationI	FormalRV/Examples/GE2021PreparationShared/RelocatedPublic.lean:72	0	0
+(no IR argument)	resources	SymbolicCallContract.Contract (locals	FormalRV/Examples/GE2021PreparationShared/RelocatedPublic.lean:93	134	0
+(no IR argument)	resources	SymbolicCallContract.Contract (locals	FormalRV/Examples/GE2021PreparationShared/RetainedPublic.lean:59	134	0
+(no IR argument)	widths	Totals	FormalRV/Examples/GE2021PreparationShared/StaticSeed.lean:13	23	0
+(no IR argument)	count		FormalRV/Examples/GE2021Readout/CallerSource.lean:21	442	0
+(no IR argument)	depth		FormalRV/Examples/GE2021Readout/ExtractionCompletion.lean:30	310	0
+(no IR argument)	readoutCount	String → Nat)	FormalRV/Examples/GE2021Readout/MaintenanceSource.lean:33	3	0
+(no IR argument)	count	Nat)	FormalRV/Examples/GE2021Readout/PreparationSource.lean:90	442	0
+(no IR argument)	count		FormalRV/Examples/GE2021Readout/ReadoutAssembly.lean:43	442	0
+(no IR argument)	source_peak	Nat	FormalRV/Examples/GE2021Round/Services.lean:100	1	0
+(no IR argument)	cost	ResourceUsage.Cost	FormalRV/Examples/Grover/CompiledResources.lean:19	117	0
+(no IR argument)	groverCost	Cost	FormalRV/Examples/Grover/GadgetSpec.lean:450	3	1
+(no IR argument)	groverRdepth	Prop	FormalRV/Examples/Grover/GadgetSpec.lean:468	0	1
+(no IR argument)	grover_R_count	Prop	FormalRV/Examples/Grover/GadgetSpec.lean:780	0	1
+(no IR argument)	grover_R_count_symbolic	Prop	FormalRV/Examples/Grover/GadgetSpec.lean:795	2	1
+(no IR argument)	groverRcountAt	Bool	FormalRV/Examples/Grover/GadgetSpec.lean:813	0	1
+(no IR argument)	grover_R_depth	Prop	FormalRV/Examples/Grover/GadgetSpec.lean:835	2	1
+(no IR argument)	groverRdepthFixed	Prop	FormalRV/Examples/Grover/GadgetSpec.lean:3692	1	1
+(no IR argument)	oracleCost	Cost	FormalRV/Examples/Grover/Gadgets.lean:171	0	1
+(no IR argument)	mczCost	Cost	FormalRV/Examples/Grover/Gadgets.lean:174	0	1
+(no IR argument)	andChainCost	Cost	FormalRV/Examples/Grover/Gadgets.lean:177	0	1
+(no IR argument)	width	Nat	FormalRV/Examples/Grover/MCZModel.lean:23	607	0
+(no IR argument)	grover_R_count_parsed	Prop	FormalRV/Examples/Grover/Parsed.lean:186	0	1
+(no IR argument)	width	Nat	FormalRV/Examples/Grover/ProgramNumeric.lean:12	607	0
+(no IR argument)	width	Nat	FormalRV/Examples/Grover/ProgramSites.lean:19	607	0
+(no IR argument)	count	Nat)	FormalRV/Examples/GuardedInstrument/MixedSuffixAssembly.lean:22	442	0
+(no IR argument)	volume	List SysOp)	FormalRV/Examples/GuardedInstrument/MixedSuffixWork.lean:14	6	0
+(no IR argument)	widthFrame	Fin 6 → Nat	FormalRV/Examples/GuardedInstrument/PotentialSSA.lean:82	0	0
+(no IR argument)	duration	Nat	FormalRV/Examples/GuardedInstrument/SymbolicStateLoop.lean:47	40	0
+(no IR argument)	qubitsLarge		FormalRV/Examples/HierarchicalScalability/Proofs.lean:29	0	0
+(no IR argument)	wrongWidth		FormalRV/Examples/LocalProtocols/Audit.lean:72	1	1
+(no IR argument)	lookupCost	Cost	FormalRV/Examples/Lookup/GadgetSpec.lean:860	3	1
+(no IR argument)	lookupRdepth	Prop	FormalRV/Examples/Lookup/GadgetSpec.lean:922	2	1
+(no IR argument)	lookup_R_count_at_every_d	Prop	FormalRV/Examples/Lookup/GadgetSpec.lean:1359	1	1
+(no IR argument)	lookup_R_count	Prop	FormalRV/Examples/Lookup/GadgetSpec.lean:1408	1	1
+(no IR argument)	lookup_R_depth	Prop	FormalRV/Examples/Lookup/GadgetSpec.lean:1414	0	1
+(no IR argument)	lookupFootprint	List Nat	FormalRV/Examples/Lookup/GadgetSpec.lean:2578	0	1
+(no IR argument)	widths	Fin 6 → IdxExpr	FormalRV/Examples/LoopFrames/Certificate.lean:40	23	0
+(no IR argument)	measAdder_R_depth	Prop	FormalRV/Examples/MeasAdder/GadgetSpec.lean:1012	3	1
+(no IR argument)	measAdder_S_at_width_one	Prop	FormalRV/Examples/MeasAdder/GadgetSpec.lean:1242	0	1
+(no IR argument)	measAdder_N_false_at_coherence_width_one	Prop	FormalRV/Examples/MeasAdder/GadgetSpec.lean:1295	0	1
+(no IR argument)	measAdder_N_false_at_width_one_space	Prop	FormalRV/Examples/MeasAdder/GadgetSpec.lean:1312	0	1
+(no IR argument)	measAdder_N_false_at_width_one_slots	Prop	FormalRV/Examples/MeasAdder/GadgetSpec.lean:1327	0	1
+(no IR argument)	firstCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:116	0	1
+(no IR argument)	interiorCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:117	0	1
+(no IR argument)	lastCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:118	0	1
+(no IR argument)	cascadeCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:119	0	1
+(no IR argument)	forwardPropCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:120	0	1
+(no IR argument)	forwardCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:121	0	1
+(no IR argument)	lastRevCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:122	0	1
+(no IR argument)	interiorRevCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:123	0	1
+(no IR argument)	firstRevCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:124	0	1
+(no IR argument)	measReverseCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:125	0	1
+(no IR argument)	addMeasuredCost	Cost	FormalRV/Examples/MeasAdder/Gadgets.lean:126	0	1
+(no IR argument)	maCost	Cost	FormalRV/Examples/MeasAdder/Parsed.lean:89	1	1
+(no IR argument)	resourceContract	SymbolicCallContract.Contract (locals	FormalRV/Examples/PublicGadgetInterface/Boundary.lean:27	0	0
+(no IR argument)	sourceFootprints		FormalRV/Examples/ScalableResourceBounds/BorrowedInputPartsControls.lean:11	0	0
+(no IR argument)	count	Nat)	FormalRV/Examples/ScalableResourceBounds/VariableCallFamily.lean:16	442	0
+(no IR argument)	arithWidth	Nat	FormalRV/Examples/Shor/GadgetSpec.lean:149	1	1
+(no IR argument)	modMulToffoli	Nat	FormalRV/Examples/Shor/GadgetSpec.lean:722	0	1
+(no IR argument)	modMulToffoliCtrl	Nat	FormalRV/Examples/Shor/GadgetSpec.lean:766	0	1
+(no IR argument)	shor_R_depth	Prop	FormalRV/Examples/Shor/GadgetSpec.lean:880	1	1
+(no IR argument)	shor_R_depth_holds	Prop	FormalRV/Examples/Shor/GadgetSpec.lean:1089	4	1
+(no IR argument)	duration	Nat)	FormalRV/Examples/StreamingMaintenance/LocalBatches.lean:45	40	0
+(no IR argument)	qianxu_bb18_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:30	0	1
+(no IR argument)	qianxu_bb18_k_logical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:31	0	1
+(no IR argument)	qianxu_lp_20_3_5_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:35	0	1
+(no IR argument)	qianxu_lp_20_3_5_k_logical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:36	0	1
+(no IR argument)	qianxu_lp_16_3_7_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:40	0	1
+(no IR argument)	qianxu_lp_16_3_7_k_logical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:41	0	1
+(no IR argument)	qianxu_lp_20_3_7_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:45	0	1
+(no IR argument)	qianxu_lp_20_3_7_k_logical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:46	0	1
+(no IR argument)	qianxu_lp_24_3_7_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:50	0	1
+(no IR argument)	qianxu_lp_24_3_7_k_logical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:51	0	1
+(no IR argument)	qianxu_per_toffoli_adder_se_tau_s	Nat	FormalRV/Framework/PaperClaims.lean:65	0	1
+(no IR argument)	qianxu_per_toffoli_ctl_adder_tau_s	Nat	FormalRV/Framework/PaperClaims.lean:70	0	1
+(no IR argument)	qianxu_per_toffoli_adder_balanced_tau_s	Nat	FormalRV/Framework/PaperClaims.lean:74	0	1
+(no IR argument)	qianxu_per_toffoli_lookup_se_tau_s	Nat	FormalRV/Framework/PaperClaims.lean:82	0	1
+(no IR argument)	cuccaro_adder_toffolis_per_bit_qrisp	Nat	FormalRV/Framework/PaperClaims.lean:134	0	1
+(no IR argument)	cuccaro_total_toffolis_n_bit_adder	Nat	FormalRV/Framework/PaperClaims.lean:140	0	1
+(no IR argument)	gidney_adder_toffolis_per_bit_qrisp	Nat	FormalRV/Framework/PaperClaims.lean:180	1	1
+(no IR argument)	gidney_total_toffolis_n_bit_adder	Nat	FormalRV/Framework/PaperClaims.lean:186	1	1
+(no IR argument)	qianxu_E9_lookup_gate_derived_count	Nat	FormalRV/Framework/PaperClaims.lean:260	2	1
+(no IR argument)	qianxu_per_toffoli_ctl_adder_se_tau_s	Nat	FormalRV/Framework/PaperClaims.lean:314	0	1
+(no IR argument)	ctl_adder_total_toffolis_n_bit	Nat	FormalRV/Framework/PaperClaims.lean:320	1	1
+(no IR argument)	qianxu_total_qubits_ECC_space_eff	Nat	FormalRV/Framework/PaperClaims.lean:393	0	1
+(no IR argument)	qianxu_total_qubits_RSA_space_eff	Nat	FormalRV/Framework/PaperClaims.lean:396	0	1
+(no IR argument)	qianxu_total_qubits_ECC_balanced	Nat	FormalRV/Framework/PaperClaims.lean:399	0	1
+(no IR argument)	qianxu_total_qubits_RSA_balanced	Nat	FormalRV/Framework/PaperClaims.lean:402	0	1
+(no IR argument)	qianxu_total_qubits_ECC_time_eff_P20	Nat	FormalRV/Framework/PaperClaims.lean:405	0	1
+(no IR argument)	qianxu_total_qubits_ECC_time_eff_P130	Nat	FormalRV/Framework/PaperClaims.lean:408	0	1
+(no IR argument)	qianxu_total_qubits_RSA_time_eff_P100	Nat	FormalRV/Framework/PaperClaims.lean:411	0	1
+(no IR argument)	qianxu_total_qubits_RSA_time_eff_P1160	Nat	FormalRV/Framework/PaperClaims.lean:414	0	1
+(no IR argument)	qianxu_runtime_RSA_space_eff_days	Nat	FormalRV/Framework/PaperClaims.lean:418	0	1
+(no IR argument)	qianxu_runtime_RSA_balanced_days	Nat	FormalRV/Framework/PaperClaims.lean:419	0	1
+(no IR argument)	qianxu_runtime_RSA_time_eff_P100_days	Nat	FormalRV/Framework/PaperClaims.lean:420	0	1
+(no IR argument)	qianxu_runtime_RSA_time_eff_P1160_days	Nat	FormalRV/Framework/PaperClaims.lean:421	0	1
+(no IR argument)	qianxu_runtime_ECC_space_eff_days	Nat	FormalRV/Framework/PaperClaims.lean:422	0	1
+(no IR argument)	qianxu_runtime_ECC_balanced_days	Nat	FormalRV/Framework/PaperClaims.lean:423	0	1
+(no IR argument)	qianxu_runtime_ECC_time_eff_P20_days	Nat	FormalRV/Framework/PaperClaims.lean:424	0	1
+(no IR argument)	qianxu_runtime_ECC_time_eff_P130_days	Nat	FormalRV/Framework/PaperClaims.lean:425	0	1
+(no IR argument)	qianxu_factory_size_qubits	Nat	FormalRV/Framework/PaperClaims.lean:450	0	1
+(no IR argument)	qianxu_ancilla_lp_20_3_7_qubits	Nat	FormalRV/Framework/PaperClaims.lean:454	0	1
+(no IR argument)	qianxu_ancilla_lp_24_3_7_qubits	Nat	FormalRV/Framework/PaperClaims.lean:455	0	1
+(no IR argument)	babbush_ECC256_lowqubit_logical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:464	0	1
+(no IR argument)	babbush_ECC256_lowqubit_toffolis	Nat	FormalRV/Framework/PaperClaims.lean:465	0	1
+(no IR argument)	babbush_ECC256_lowgate_logical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:468	0	1
+(no IR argument)	babbush_ECC256_lowgate_toffolis	Nat	FormalRV/Framework/PaperClaims.lean:469	0	1
+(no IR argument)	babbush_ECC256_fastclock_physical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:473	0	1
+(no IR argument)	babbush_ECC256_fastclock_runtime_minutes_low	Nat	FormalRV/Framework/PaperClaims.lean:477	0	1
+(no IR argument)	babbush_ECC256_fastclock_runtime_minutes_high	Nat	FormalRV/Framework/PaperClaims.lean:478	0	1
+(no IR argument)	babbush_ECC256_fastclock_magic_qubits	Nat	FormalRV/Framework/PaperClaims.lean:481	0	1
+(no IR argument)	babbush_ECC256_slowclock_magic_qubits	Nat	FormalRV/Framework/PaperClaims.lean:484	0	1
+(no IR argument)	gidney_ekera_2021_RSA2048_physical_megaqubits	Nat	FormalRV/Framework/PaperClaims.lean:492	0	1
+(no IR argument)	gidney_ekera_2021_RSA2048_runtime_centidays	Nat	FormalRV/Framework/PaperClaims.lean:496	0	1
+(no IR argument)	gidney_ekera_2021_RSA2048_toffolis_billions	Nat	FormalRV/Framework/PaperClaims.lean:504	0	1
+(no IR argument)	gidney_ekera_2021_RSA2048_abstract_qubits	Nat	FormalRV/Framework/PaperClaims.lean:508	0	1
+(no IR argument)	gidney_2025_RSA2048_physical_qubits_upper	Nat	FormalRV/Framework/PaperClaims.lean:522	0	1
+(no IR argument)	gidney_2025_RSA2048_runtime_days_upper	Nat	FormalRV/Framework/PaperClaims.lean:525	0	1
+(no IR argument)	gidney_2018_cuccaro_adder_tcount_per_bit	Nat	FormalRV/Framework/PaperClaims.lean:539	0	1
+(no IR argument)	gidney_2018_logical_AND_adder_tcount_per_bit	Nat	FormalRV/Framework/PaperClaims.lean:542	0	1
+(no IR argument)	gidney_2018_logical_AND_compute_tcount	Nat	FormalRV/Framework/PaperClaims.lean:545	0	1
+(no IR argument)	gidney_2018_logical_AND_uncompute_tcount	Nat	FormalRV/Framework/PaperClaims.lean:546	0	1
+(no IR argument)	draper_2006_QCLA_depth_log_factor	Nat	FormalRV/Framework/PaperClaims.lean:554	0	1
+(no IR argument)	litinski_15to1_9333_qubits	Nat	FormalRV/Framework/PaperClaims.lean:569	0	1
+(no IR argument)	litinski_8toCCZ_qubits	Nat	FormalRV/Framework/PaperClaims.lean:577	0	1
+(no IR argument)	xu_2024_LP_k80_physical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:589	0	1
+(no IR argument)	xu_2024_surface_k80_physical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:590	0	1
+(no IR argument)	zheng_2025_gross_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:603	0	1
+(no IR argument)	zheng_2025_SC_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:608	0	1
+(no IR argument)	cross_2025_gross_ancilla_qubits	Nat	FormalRV/Framework/PaperClaims.lean:621	0	1
+(no IR argument)	gu_xu_2026_CC1_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:649	0	1
+(no IR argument)	gu_xu_2026_CC2_n_qubits	Nat	FormalRV/Framework/PaperClaims.lean:653	0	1
+(no IR argument)	peng_2022_textbook_toffoli_tcount	Nat	FormalRV/Framework/PaperClaims.lean:679	0	1
+(no IR argument)	peng_2022_cuccaro_MAJ_gate_count_upper	Nat	FormalRV/Framework/PaperClaims.lean:682	0	1
+(no IR argument)	peng_2022_cuccaro_adder_gate_count_per_bit	Nat	FormalRV/Framework/PaperClaims.lean:686	0	1
+(no IR argument)	gidney_ekera_2021_rsa2048_physical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:706	0	1
+(no IR argument)	qianxu_2026_rsa2048_physical_qubits	Nat	FormalRV/Framework/PaperClaims.lean:720	0	1
+(no IR argument)	gidney_adder_RSA2048_T_count_verified	Nat	FormalRV/Framework/PaperClaims.lean:780	2	1
+(no IR argument)	unary_lookup_iteration_RSA2048_T_count_verified	Nat	FormalRV/Framework/PaperClaims.lean:787	1	1
+(no IR argument)	unary_lookup_multi_RSA2048_no_meas_T_count_verified	Nat	FormalRV/Framework/PaperClaims.lean:797	1	1
+(no IR argument)	totalQubits	Nat	FormalRV/Framework/ResourceEstimate.lean:100	0	1
+(no IR argument)	GidneyAND_reverse_tcount	Nat	FormalRV/PPM/Magic/GidneyAND.lean:89	0	1
+(no IR argument)	GidneyAND_cycle_tcount	Nat	FormalRV/PPM/Magic/GidneyAND.lean:101	0	1
+(no IR argument)	PauliProduct.width	PauliProduct → Nat	FormalRV/PPM/Syntax/Program.lean:54	607	1
+(no IR argument)	ampsWidth	List ℂ → Nat	FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean:30	6	1
+(no IR argument)	acCount	Nat	FormalRV/PauliRotation/Syntax.lean:86	5	1
+(no IR argument)	rotatedSyndromeQubits	Nat	FormalRV/QEC/Codes/Surface/RotatedSurface.lean:148	1	1
+(no IR argument)	rotatedPhysicalQubits	Nat	FormalRV/QEC/Codes/Surface/RotatedSurface.lean:153	0	1
+(no IR argument)	rowCount	Nat	FormalRV/QEC/Codes/Surface/RotatedSurfaceCount.lean:182	0	1
+(no IR argument)	antiCount	GTarget → GTarget → Nat	FormalRV/QEC/Kernel/LPauli.lean:86	0	1
+(no IR argument)	rsaToffolis	Nat	FormalRV/QEC/Kernel/ShorD25.lean:269	0	1
+(no IR argument)	rotDepth	IdxExpr	FormalRV/QEC/Kernel/ShorIndexed.lean:141	6	1
+(no IR argument)	cczArchSeamsPerToffoli	Nat	FormalRV/QEC/Kernel/ShorResource.lean:83	1	1
+(no IR argument)	cainXuSeamsPerToffoli	Nat	FormalRV/QEC/Kernel/ShorResource.lean:85	1	1
+(no IR argument)	toffolisAt	Nat	FormalRV/QEC/Kernel/ShorResource.lean:122	0	1
+(no IR argument)	physQubitsAt	Nat	FormalRV/QEC/Kernel/ShorResource.lean:125	1	1
+(no IR argument)	ge2021Qubits	Nat	FormalRV/QEC/Kernel/ShorResource.lean:192	0	1
+(no IR argument)	ge2021Toffolis	Nat	FormalRV/QEC/Kernel/ShorResource.lean:194	0	1
+(no IR argument)	surgeryPhysQubits	Nat	FormalRV/QEC/LatticeSurgery/SurfaceShorResourceCount.lean:65	4	1
+(no IR argument)	productQubits	List Nat	FormalRV/QEC/LogicalLayout/Labeling.lean:35	1	1
+(no IR argument)	patchPhysQubits	Nat	FormalRV/QEC/LogicalLayout/PhysicalCompile.lean:136	0	1
+(no IR argument)	boardPhysQubits	List CodeBlock → Nat	FormalRV/QEC/LogicalLayout/PhysicalCompile.lean:146	0	1
+(no IR argument)	dataQubits	Nat	FormalRV/QEC/Parametric/CycleModel.lean:38	5	1
+(no IR argument)	ancillaQubits	Nat	FormalRV/QEC/Parametric/CycleModel.lean:41	2	1
+(no IR argument)	patchQubits	Nat	FormalRV/QEC/Parametric/CycleModel.lean:45	1	1
+(no IR argument)	boardQubits	Nat	FormalRV/QEC/Parametric/CycleModel.lean:66	1	1
+(no IR argument)	deviceQubits	Nat	FormalRV/QEC/Parametric/CycleModel.lean:151	1	1
+(no IR argument)	factoryQubits	Nat	FormalRV/QEC/Parametric/ResourceLayers.lean:291	3	1
+(no IR argument)	emittedMergeCount	List LSPhase → Nat	FormalRV/QEC/Parametric/Surgery.lean:184	3	1
+(no IR argument)	emittedSplitCount	List LSPhase → Nat	FormalRV/QEC/Parametric/Surgery.lean:191	3	1
+(no IR argument)	emittedRoutingPeak	List LSPhase → Nat	FormalRV/QEC/Parametric/Surgery.lean:197	2	1
+(no IR argument)	emittedHelperPeak	List LSPhase → Nat	FormalRV/QEC/Parametric/Surgery.lean:203	0	1
+(no IR argument)	Layer.width	Nat	FormalRV/QEC/Semantics/LogicalPPMCompile.lean:163	607	1
+(no IR argument)	Schedule.qubits	Nat	FormalRV/QEC/Semantics/ShorLPResource.lean:90	382	1
+(no IR argument)	lpQubitsPerBlock	Nat	FormalRV/QEC/Semantics/SpaceColumn.lean:208	0	1
+(no IR argument)	lpPhysQubits	Nat	FormalRV/QEC/Semantics/SpaceColumn.lean:212	0	1
+(no IR argument)	rigCost	Cost	FormalRV/QEC/SyscallStudy/Calibration.lean:181	0	1
+(no IR argument)	mdlCost	Cost	FormalRV/QEC/SyscallStudy/Calibration.lean:191	0	1
+(no IR argument)	duration	CycleSchedule → Nat	FormalRV/QEC/Time/LogicalCycle.lean:121	40	1
+(no IR argument)	widthDemand	Nat	FormalRV/QEC/Time/LogicalCycle.lean:145	1	1
+(no IR argument)	countdown_output	Nat → (Nat → Bool) → Matrix (Fin (2^n)) (Fin 1) ℂ	FormalRV/QFT/IQFTDefinitions.lean:213	2	1
+(no IR argument)	countdownColumn	Matrix (Fin (2^n)) (Fin 1) ℂ	FormalRV/QFT/IQFTDefinitions.lean:239	2	1
+(no IR argument)	asapDepth	Nat	FormalRV/QParam/ExA_Reversible.lean:656	4	1
+(no IR argument)	rzLadderCost	Nat → Cost	FormalRV/QParam/ExB_HPhase.lean:236	0	1
+(no IR argument)	depthOfOps	Nat	FormalRV/QParam/ExB_HPhase.lean:353	1	1
+(no IR argument)	peak	List Nat → Nat	FormalRV/QParam/ExE_Loops.lean:789	379	1
+(no IR argument)	layerDepth	Nat	FormalRV/QParam/ExE_Loops.lean:809	0	1
+(no IR argument)	qftCost	Cost	FormalRV/QParam/ExH_QFT.lean:756	0	1
+(no IR argument)	nsmulCost	Nat → Cost → Cost	FormalRV/QParam/ExJK_ModExp.lean:798	0	1
+(no IR argument)	blocksCost	Nat × Nat → Cost	FormalRV/QParam/GateLang.lean:2013	3	1
+(no IR argument)	xCtrlCost	Nat → Option Cost	FormalRV/QParam/GateLang.lean:2037	3	1
+(no IR argument)	hCtrlCost	Nat → Option Cost	FormalRV/QParam/GateLang.lean:2049	2	1
+(no IR argument)	rzCost	Cost	FormalRV/QParam/GateLang.lean:2059	11	1
+(no IR argument)	crzCost	Cost	FormalRV/QParam/GateLang.lean:2068	13	1
+(no IR argument)	rzCtrlCost	Cost	FormalRV/QParam/GateLang.lean:2093	4	1
+(no IR argument)	widthOf	RegionE → IdxExpr	FormalRV/QParamQEC/AncBand.lean:211	0	1
+(no IR argument)	popCountN	Nat → Nat → Nat	FormalRV/QParamQEC/File.lean:351	0	1
+(no IR argument)	RangeE.widthAt	Nat	FormalRV/QParamQEC/File.lean:741	0	1
+(no IR argument)	eWidth	GExpr	FormalRV/QParamQEC/OfGExprPins.lean:65	0	1
+(no IR argument)	resourceLine	String	FormalRV/QParamQEC/Render.lean:703	13	1
+(no IR argument)	checkCount	Nat	FormalRV/QParamQEC/ResourceModel.lean:60	5	1
+(no IR argument)	roundCost	RoundCost	FormalRV/QParamQEC/ResourceModel.lean:139	1	1
+(no IR argument)	costLedger	FormalRV.QParamSpec.Core.Ledger Cost where P	FormalRV/QParamSpec/Basis/CostAlgebra.lean:111	3	1
+(no IR argument)	count	Nat	FormalRV/QParamSpec/Core/WireCensus.lean:277	442	1
+(no IR argument)	bandWidthOf	GExpr	FormalRV/QParamSpec/Parser.lean:2571	0	1
+(no IR argument)	Resource		FormalRV/QParamSpec/QParamAst.lean:257	319	1
+(no IR argument)	ResourceSum	Prop	FormalRV/QParamSpec/QParamCompose.lean:89	1	1
+(no IR argument)	ResourceScale	Prop	FormalRV/QParamSpec/QParamCompose.lean:96	0	1
+(no IR argument)	ResourceSumOver	Prop	FormalRV/QParamSpec/QParamCompose.lean:113	1	1
+(no IR argument)	ResourceSame	Prop	FormalRV/QParamSpec/QParamCompose.lean:239	1	1
+(no IR argument)	ResourceIntegral	Prop	FormalRV/QParamSpec/QParamCompose.lean:367	1	1
+(no IR argument)	ResourceComplete	Prop	FormalRV/QParamSpec/QParamCompose.lean:559	0	1
+(no IR argument)	popCount	Nat	FormalRV/QParamSpec/QParamEval.lean:213	15	1
+(no IR argument)	resourceIsFullyMeant	Prop	FormalRV/QParamSpec/QParamLayering.lean:78	8	1
+(no IR argument)	specCostOK	Prop	FormalRV/QParamSpec/QParamMeaning.lean:1008	67	1
+(no IR argument)	eventWidth	Nat	FormalRV/QParamSpec/QParamMeaning.lean:1095	21	1
+(no IR argument)	eventWidthByMaxBandWidth	Nat	FormalRV/QParamSpec/QParamMeaning.lean:1101	1	1
+(no IR argument)	eventProbAtWidth	ℂ	FormalRV/QParamSpec/QParamMeaning.lean:1123	10	1
+(no IR argument)	parseResource	Except String Resource	FormalRV/QParamSpec/QParamParser.lean:604	4	1
+(no IR argument)	parseQWidth	Option SExpr	FormalRV/QParamSpec/QParamParser.lean:999	2	1
+(no IR argument)	resourceLocal	Prop	FormalRV/QParamSpecPPM/CompilationClauses/ClassicalTransfer.lean:35	4	1
+(no IR argument)	eventWidthsFit	Outcomes → Prop	FormalRV/QParamSpecPPM/CompilationClauses/OutcomeBudget.lean:93	0	1
+(no IR argument)	Column.cost	ResourceUsage.Cost	FormalRV/QParamSpecPPM/Resources/AuthoredResourceColumn.lean:69	117	0
+(no IR argument)	resourceFieldsOf	Except String (List (String × String))	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:99	0	0
+(no IR argument)	resourceOf	Except String ResourceColumn.Column	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:119	0	0
+(no IR argument)	authoredResourceOf	Except String AuthoredResourceColumn.Column	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:122	0	0
+(no IR argument)	authoredPreparedResourceOf	Except String AuthoredResourceColumn.Column	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:164	0	0
+(no IR argument)	SourceWidthBound	Prop	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:326	0	0
+(no IR argument)	Column.cost	ResourceUsage.Cost	FormalRV/QParamSpecPPM/Resources/ResourceColumn.lean:75	117	0
+(no IR argument)	Layout.width	Nat	FormalRV/QParamSpecPPM/Resources/ResourceColumn.lean:135	607	0
+(no IR argument)	elabQppmResourceDef	CommandElab	FormalRV/QParamSpecPPM/Resources/ResourceColumn.lean:166	0	0
+(no IR argument)	Recipe.depth	Recipe → Nat	FormalRV/QParamSpecPPM/ScopedPackets/RetainedFramePacket.lean:40	310	0
+(no IR argument)	ResourceLocal	Prop	FormalRV/QParamSpecPPM/Semantics/ResourceLocal.lean:77	28	1
+(no IR argument)	specPPMCostOK	Bool	FormalRV/QParamSpecPPM/Surface/Spec.lean:152	2	1
+(no IR argument)	specPPMCostLE	Bool	FormalRV/QParamSpecPPM/Surface/Spec.lean:183	1	1
+(no IR argument)	resourceKeysPresent	List String	FormalRV/QParamSpecPPM/Surface/Spec.lean:195	6	1
+(no IR argument)	countDefines	List String	FormalRV/QParamSpecPPM/Surface/TraceNormSurface.lean:203	1	1
+(no IR argument)	costOf	QecBody → QECCost	FormalRV/QParamSpecQEC/Spec.lean:87	8	1
+(no IR argument)	parseResource	List (String × Nat)	FormalRV/QParamSpecQEC/Spec.lean:102	4	1
+(no IR argument)	specQECCostOK	Bool	FormalRV/QParamSpecQEC/Spec.lean:130	1	1
+(no IR argument)	resourceKeysPresent	List String	FormalRV/QParamSpecQEC/Spec.lean:148	6	1
+(no IR argument)	elabQecResourceDef	CommandElab	FormalRV/QParamSpecQEC/Spec.lean:184	0	1
+(no IR argument)	qubits	List Lifetimes.Key	FormalRV/QParamSpecSys/CallContracts/IdentityInference.lean:33	382	0
+(no IR argument)	actionQubits	CallMemory.Action → List Lifetimes.Key	FormalRV/QParamSpecSys/CallContracts/IdentityInference.lean:40	0	0
+(no IR argument)	returnCount	Option Nat	FormalRV/QParamSpecSys/CallMemory/CallLifetimeContract.lean:25	16	1
+(no IR argument)	Summary.footprint	List Key	FormalRV/QParamSpecSys/CallMemory/CallMemory.lean:17	66	1
+(no IR argument)	durationFloor	List SysOp → Nat	FormalRV/QParamSpecSys/Certificate/TextResourceAudit.lean:114	4	1
+(no IR argument)	Renaming.resource	ResourceTransport.Renaming where qubit	FormalRV/QParamSpecSys/Composition/IdentityTransport.lean:48	196	0
+(no IR argument)	OpImage.resource	ResourceTransport.OpImage ρ.resource fromEnv toEnv source ta	FormalRV/QParamSpecSys/Composition/IdentityTransport.lean:143	196	0
+(no IR argument)	elabSysResource	CommandElab	FormalRV/QParamSpecSys/Core/Check.lean:37	0	0
+(no IR argument)	peakSpec	Nat	FormalRV/QParamSpecSys/Core/Laws.lean:157	15	1
+(no IR argument)	DurationsPositive	Prop	FormalRV/QParamSpecSys/Core/Laws.lean:434	0	1
+(no IR argument)	resourceField	Except String (String × String)	FormalRV/QParamSpecSys/Core/NamedResourceSpec.lean:9	2	1
+(no IR argument)	parseResourceClause	Except String (List (String × Nat))	FormalRV/QParamSpecSys/Core/NamedResourceSpec.lean:44	1	1
+(no IR argument)	parseNamedResourceSpecs	Except String (List (String × Nat))	FormalRV/QParamSpecSys/Core/NamedResourceSpec.lean:74	8	1
+(no IR argument)	countAllocation	SysOp	FormalRV/QParamSpecSys/Core/OccupancyProofs.lean:114	0	1
+(no IR argument)	kindCost	SysCost	FormalRV/QParamSpecSys/Core/Spec.lean:93	1	1
+(no IR argument)	peakOf	Nat	FormalRV/QParamSpecSys/Core/Spec.lean:1021	3	1
+(no IR argument)	peakLiveTagged	Nat	FormalRV/QParamSpecSys/Core/Spec.lean:1196	1	1
+(no IR argument)	peakLive	Nat	FormalRV/QParamSpecSys/Core/Spec.lean:1242	0	1
+(no IR argument)	peakWidth	Nat	FormalRV/QParamSpecSys/Core/Spec.lean:1247	1	1
+(no IR argument)	parseResource	List (String × Nat)	FormalRV/QParamSpecSys/Core/Spec.lean:1412	4	1
+(no IR argument)	countedKeysOf	List (String × Nat)	FormalRV/QParamSpecSys/Core/Spec.lean:1949	1	1
+(no IR argument)	resourceKeysPresent	List String	FormalRV/QParamSpecSys/Core/Spec.lean:1977	6	1
+(no IR argument)	renderResourceOf	String	FormalRV/QParamSpecSys/Core/Spec.lean:1988	1	1
+(no IR argument)	emptyFootprint	Prop	FormalRV/QParamSpecSys/Execution/LifetimePassiveSuffix.lean:11	8	0
+(no IR argument)	footprint	Entry timing env extra → List Key	FormalRV/QParamSpecSys/Guarded/GuardedBoundaryParents.lean:17	66	0
+(no IR argument)	Interface.footprint	List Key	FormalRV/QParamSpecSys/Guarded/GuardedCallInterface.lean:21	66	0
+(no IR argument)	ResourceFamily	Prop	FormalRV/QParamSpecSys/Instrument/SystemInstrumentPaths.lean:202	6	0
+(no IR argument)	cost	Nat	FormalRV/QParamSpecSys/LowerBounds/SourceScheduleBounds.lean:81	117	0
+(no IR argument)	siteWidth	Nat	FormalRV/QParamSpecSys/Machine/MachineContract.lean:60	3	1
+(no IR argument)	preparedQubits	Nat	FormalRV/QParamSpecSys/Machine/MachineContract.lean:72	10	1
+(no IR argument)	widths	Totals	FormalRV/QParamSpecSys/Normalization/RegisterBoundsComposition.lean:13	23	0
+(no IR argument)	resourceClosed	Bool	FormalRV/QParamSpecSys/Parametric/ParametricCallAssembly.lean:36	3	1
+(no IR argument)	resources	SymbolicCallContract.Contract (child arguments entry saved) 	FormalRV/QParamSpecSys/Public/PublicGadgetArguments.lean:44	134	0
+(no IR argument)	resources	SymbolicCallContract.Contract (child saved delta)	FormalRV/QParamSpecSys/Public/PublicGadgetClock.lean:41	134	0
+(no IR argument)	footprint	String → Nat)	FormalRV/QParamSpecSys/Public/PublicProtocolContract.lean:16	66	0
+(no IR argument)	count	Nat	FormalRV/QParamSpecSys/Relocation/QuantumRegisterImages.lean:20	442	0
+(no IR argument)	footprint	List Lifetimes.Key	FormalRV/QParamSpecSys/Relocation/QuantumRegisterImages.lean:25	66	0
+(no IR argument)	Shape.width	Shape → Nat	FormalRV/QParamSpecSys/SSA/SSAFrames.lean:17	607	0
+(no IR argument)	ofPeak	SourceServices.Certificate timing extra fields supply file w	FormalRV/QParamSpecSys/SourceAssembly/SourceAdmissionAssembly.lean:27	7	1
+(no IR argument)	tripCount	Nat	FormalRV/QParamSpecSys/SourceChecks/OwnershipAssembly.lean:33	0	1
+(no IR argument)	cxCountC	Nat	FormalRV/Resource/QECCircuitCount.lean:38	4	1
+(no IR argument)	measCountC	Nat	FormalRV/Resource/QECCircuitCount.lean:41	6	1
+(no IR argument)	prepCountC	Nat	FormalRV/Resource/QECCircuitCount.lean:44	0	1
+(no IR argument)	opCountC	Nat	FormalRV/Resource/QECCircuitCount.lean:47	0	1
+(no IR argument)	opWidth	PhysOp → Nat	FormalRV/Resource/QECCircuitCount.lean:80	1	1
+(no IR argument)	widthC	Nat	FormalRV/Resource/QECCircuitCount.lean:88	2	1
+(no IR argument)	ancillaQubits	List Nat	FormalRV/Resource/QECCircuitCount.lean:122	2	1
+(no IR argument)	dataQubits	List Nat	FormalRV/Resource/QECCircuitCount.lean:127	5	1
+(no IR argument)	numAncillaQubits	Nat	FormalRV/Resource/QECCircuitCount.lean:132	0	1
+(no IR argument)	numDataQubits	Nat	FormalRV/Resource/QECCircuitCount.lean:136	0	1
+(no IR argument)	numPhysQubits	Nat	FormalRV/Resource/QECCircuitCount.lean:142	0	1
+(no IR argument)	tableQubits	Nat	FormalRV/Shor/Program/Gidney2025Layout.lean:173	0	1
+(no IR argument)	tallyPeakLoop4	Nat	FormalRV/Shor/Program/Gidney2025Layout.lean:178	0	1
+(no IR argument)	publishedQubits	List Nat	FormalRV/Shor/Program/Gidney2025Layout.lean:185	0	1
+(no IR argument)	lookupCost	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:66	3	1
+(no IR argument)	addCost	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:70	0	1
+(no IR argument)	phaseupCost	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:87	1	1
+(no IR argument)	paperPerShotToffoli	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:245	0	1
+(no IR argument)	ourLookupCost	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:273	0	1
+(no IR argument)	ourAddCost	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:276	0	1
+(no IR argument)	oldSplitPhaseupCost	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:283	0	1
+(no IR argument)	ourPhaseupCost	Nat	FormalRV/Shor/Program/Gidney2025PaperCost.lean:295	0	1
+(no IR argument)	measAdderCost	Cost	FormalRV/Shor/Program/GidneyPrograms.lean:2083	0	1
+(no IR argument)	layerWidthsOf	List Nat	FormalRV/Shor/Program/Layering.lean:259	6	1
+(no IR argument)	batchCount	Nat	FormalRV/Shor/Program/Layering.lean:285	0	1
+(no IR argument)	asapDepth	Nat	FormalRV/Shor/Program/Layering.lean:452	4	1
+(no IR argument)	costScale	Cost	FormalRV/Shor/ProgramAdapters/Semantics/Core/CircCostLoops.lean:40	0	1
+(no IR argument)	mppCount	Nat	FormalRV/Shor/ProgramAdapters/Semantics/Pair/ParityGridPair.lean:98	3	1
+(no IR argument)	ancillaWidth	Nat	FormalRV/Shor/VerifiedShor/ShorSuccessProbabilityTheorems.lean:29	5	1
+(no IR argument)	lookupAddCount	Nat	FormalRV/Shor/WindowedComposed.lean:136	0	1
+(no IR argument)	lookupAddCountPaper	Nat	FormalRV/Shor/WindowedComposedAt.lean:187	0	1
+(no IR argument)	structToffoliCount	ℚ	FormalRV/Shor/WindowedComposedCost.lean:36	0	1
+(no IR argument)	Machine.qubitsPerLogical	Nat	FormalRV/System/Machine.lean:153	1	1
+(no IR argument)	Machine.dataQubits	Nat	FormalRV/System/Machine.lean:225	5	1
+(no IR argument)	Machine.factoryQubits	Nat	FormalRV/System/Machine.lean:229	3	1
+(no IR argument)	Machine.deviceQubits	Nat	FormalRV/System/Machine.lean:234	1	1
+(no IR argument)	bandWidth	Nat	FormalRV/System/RecordBands.lean:60	58	1
+(no IR argument)	opLogicalQubits	SysOpKind → Nat	FormalRV/System/SysProg.lean:937	0	1
+(no IR argument)	physicalQubits	Nat	FormalRV/System/SysProg.lean:1007	1	1
+BaseCom/Com	measAdderSpec_resourceSlotsFilled	GadgetSpec	FormalRV/Examples/MeasAdder/Resource.lean:646	0	1
+BaseCom/Com	measAdderSpec_ofDepthEq	GadgetSpec	FormalRV/Examples/MeasAdder/Resource.lean:1594	0	1
+BaseUCom/UCom	oneQCountU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:32	2	1
+BaseUCom/UCom	cnotCountU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:40	3	1
+BaseUCom/UCom	gateCountU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:47	2	1
+BaseUCom/UCom	widthU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:59	1	1
+BaseUCom/UCom	supportWidthU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:70	0	1
+BaseUCom/UCom	hCountU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:137	0	1
+BaseUCom/UCom	xCountU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:146	0	1
+BaseUCom/UCom	idCountU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:157	0	1
+BaseUCom/UCom	sCountU	BaseUCom dim → Nat	FormalRV/Resource/UComCount.lean:167	0	1
+BaseUCom/UCom	map_qubits	FormalRV.Framework.UCom U dim → FormalRV.Framework.UCom U di	FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean:135	10	1
+Circ (.prog)	width	Cfg → Circ → Nat	FormalRV/Contract/Instances/CircSyntax.lean:132	607	1
+Circ (.prog)	costModel	CostModel Circ (Option Cost) where name	FormalRV/Contract/Instances/CircSyntax.lean:1089	0	1
+Circ (.prog)	circTcount	CostModel Circ (Option Nat) where name	FormalRV/Contract/Instances/CompilerIR.lean:303	0	1
+Circ (.prog)	countsBy	Option (Except String SExpr × Except String SExpr × Bool)	FormalRV/Descent/Passes/LibRows.lean:208	3	1
+Circ (.prog)	depth	Circ → Nat	FormalRV/QParam/Elab.lean:806	310	1
+Circ (.prog)	circDepth?	Option Nat	FormalRV/QParam/ExA_Reversible.lean:661	4	1
+Circ (.prog)	gateDepth	Option Nat	FormalRV/QParam/ExB_HPhase.lean:362	1	1
+Circ (.prog)	circLayerDepth	Option Nat	FormalRV/QParam/ExE_Loops.lean:1154	1	1
+Circ (.prog)	circDepth	Nat	FormalRV/QParam/ExH_QFT.lean:956	13	1
+Circ (.prog)	hasToffoli	Circ → Bool	FormalRV/QParam/ExJK_ModExp.lean:472	2	1
+Circ (.prog)	Circ.footprint	List Nat	FormalRV/QParam/GateLang.lean:1652	66	1
+Circ (.prog)	Circ.qubitFootprint	List Nat	FormalRV/QParam/GateLang.lean:1685	1	1
+Circ (.prog)	Circ.revCostOk	Circ → Bool	FormalRV/QParam/GateLang.lean:2131	0	1
+Circ (.prog)	Circ.costN?	Circ → Option Cost	FormalRV/QParam/GateLang.lean:2376	77	1
+Circ (.prog)	Circ.ctrlCost?	Option Cost	FormalRV/QParam/GateLang.lean:2435	0	1
+Circ (.prog)	Circ.cost?	Option Cost	FormalRV/QParam/GateLang.lean:2442	79	1
+Circ (.prog)	Circ.costDefined	Bool	FormalRV/QParam/GateLang.lean:2445	2	1
+Circ (.prog)	Circ.cost	Cost	FormalRV/QParam/GateLang.lean:2450	117	1
+Circ (.prog)	circCostSym?	VarEnv	FormalRV/QParam/Unitary.lean:874	2	1
+Circ (.prog)	circCost?	VarEnv	FormalRV/QParam/Unitary.lean:895	0	1
+Circ (.prog)	gateCount	Circ → Nat	FormalRV/QParamSpec/Core/WireCensus.lean:470	2	1
+Circ (.prog)	callCount	Circ → Nat	FormalRV/QParamSpec/Core/WireCensus.lean:478	0	1
+Circ (.prog)	ccxCount	Circ → Nat	FormalRV/QParamSpec/Core/WireCensus.lean:485	0	1
+Circ (.prog)	CostTotalOnLowerable	Prop	FormalRV/QParamSpec/LoweringDomain.lean:731	2	1
+Circ (.prog)	SpecCost	Prop	FormalRV/QParamSpec/QParamCompose.lean:69	31	1
+Circ (.prog)	resourceMap	DensityMat dim → DensityMat dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:78	0	0
+Circ (.prog)	resourceAmp	ℝ	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:83	0	0
+Circ (.prog)	Circ.costSymN	Nat → Circ → Option CostExpr	FormalRV/Shor/Program/CostSym.lean:122	4	1
+Circ (.prog)	Circ.costSym	Option CostExpr	FormalRV/Shor/Program/CostSym.lean:157	19	1
+Circ (.prog)	czCount	Circ → Nat	FormalRV/Shor/Program/GidneyPrograms.lean:1813	0	1
+Circ (.prog)	mzCellCount	Circ → Nat	FormalRV/Shor/Program/GidneyPrograms.lean:1822	0	1
+Circ (.prog)	costOf	Cost	FormalRV/Shor/Program/GidneyPrograms.lean:2023	8	1
+Circ (.prog)	layerWidths	List Nat	FormalRV/Shor/Program/Layering.lean:263	5	1
+Circ (.prog)	toffoliDepth	Nat	FormalRV/Shor/Program/Layering.lean:267	10	1
+Circ (.prog)	maxLayerWidth	Nat	FormalRV/Shor/Program/Layering.lean:271	7	1
+Circ (.prog)	circDepth?	Option Nat	FormalRV/Shor/Program/Layering.lean:482	4	1
+Circ (.prog)	progWidthM	Circ	FormalRV/Shor/ProgramAdapters/Denote.lean:374	1	1
+Circ (.prog)	cQubitSwap	Circ	FormalRV/Shor/ProgramAdapters/Equiv.lean:524	0	1
+Circ (.prog)	hasToffoli	Circ → Bool	FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComFF.lean:793	2	1
+Circ (.prog)	depth	Circ → Nat	FormalRV/Shor/ProgramAdapters/Semantics/Core/CircGround.lean:128	310	1
+CostExpr / GExpr (symbolic)	countND	CostExpr → Nat	FormalRV/Audit/Vanilla/Resource/Logical/SystemBounds/Papers.lean:236	0	1
+CostExpr / GExpr (symbolic)	dj_R_count	Prop	FormalRV/Examples/DJ/GadgetSpec.lean:566	0	1
+CostExpr / GExpr (symbolic)	groverRcount	Prop	FormalRV/Examples/Grover/GadgetSpec.lean:460	0	1
+CostExpr / GExpr (symbolic)	lookupRcount	Prop	FormalRV/Examples/Lookup/GadgetSpec.lean:880	2	1
+CostExpr / GExpr (symbolic)	measAdder_R_count	Prop	FormalRV/Examples/MeasAdder/GadgetSpec.lean:923	2	1
+CostExpr / GExpr (symbolic)	shor_R_count	Prop	FormalRV/Examples/Shor/GadgetSpec.lean:806	0	1
+EGate	EGate.tcount	EGate → Nat	FormalRV/Shor/MeasUncompute.lean:56	50	1
+EGate	EGate.toffoli	Nat	FormalRV/Shor/MeasUncompute.lean:62	120	1
+Gate	toffoliCount	Nat	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:305	9	1
+Gate	width	Nat	FormalRV/Arithmetic/Windowed/WindowedCircuit.lean:341	607	1
+Gate	tcountModel	CostModel Gate Nat	FormalRV/Contract/Instances/GateIR.lean:116	0	1
+Gate	gcountModel	CostModel Gate Nat	FormalRV/Contract/Instances/GateIR.lean:119	0	1
+Gate	depthModel	CostModel Gate Nat	FormalRV/Contract/Instances/GateIR.lean:122	0	1
+Gate	tcount	Gate → Nat	FormalRV/Core/Gate.lean:47	50	1
+Gate	gcount	Gate → Nat	FormalRV/Core/Gate.lean:55	13	1
+Gate	depth	Gate → Nat	FormalRV/Core/Gate.lean:65	310	1
+Gate	gateHasToffoli	Gate → Bool	FormalRV/QParam/ExJK_ModExp.lean:461	0	1
+Gate	countT	Gate → Nat	FormalRV/Resource/GateCount.lean:34	6	1
+Gate	countCNOT	Gate → Nat	FormalRV/Resource/GateCount.lean:42	3	1
+Gate	countToffoli	Gate → Nat	FormalRV/Resource/GateCount.lean:48	2	1
+Gate	countX	Gate → Nat	FormalRV/Resource/GateCount.lean:54	1	1
+Gate	countI	Gate → Nat	FormalRV/Resource/GateCount.lean:64	0	1
+Gate	gateCount	Gate → Nat	FormalRV/Resource/GateCount.lean:70	2	1
+Gate	depth	Gate → Nat	FormalRV/Resource/GateCount.lean:78	310	1
+Gate	width	Gate → Nat	FormalRV/Resource/GateCount.lean:94	607	1
+Gate	controlTcount	Gate → Nat	FormalRV/Shor/CFS/CoherentControl.lean:93	0	1
+Gate	atomTcount	(Gate ⊕ Nat) → Nat	FormalRV/Shor/ProgramAdapters/EGateFlatten.lean:62	0	1
+List Event / Trace	footprint	Trace → List Nat	FormalRV/System/VM.lean:95	66	1
+PPMProg/PPMStmt (older PPM)	cwidthUpto	Nat → Nat	FormalRV/Descent/PPMLoopCallRules.lean:89	0	1
+PPMProg/PPMStmt (older PPM)	PPMProg.rwidth	PPMProg → Nat	FormalRV/PPM/Syntax/Program.lean:199	2	1
+PPMProg/PPMStmt (older PPM)	PPMStmt.width	PPMStmt → Nat	FormalRV/PPM/Syntax/Program.lean:231	607	1
+PPMProg/PPMStmt (older PPM)	PPMProg.width	PPMProg → Nat	FormalRV/PPM/Syntax/Program.lean:245	607	1
+PPMProg/PPMStmt (older PPM)	PPMProg.cwidth	PPMProg → Nat	FormalRV/PPM/Syntax/Program.lean:250	24	1
+PPMProg/PPMStmt (older PPM)	stmtQubits	PPMStmt → List Nat	FormalRV/QEC/LogicalLayout/Labeling.lean:38	3	1
+PPMProg/PPMStmt (older PPM)	progQubits	PPMProg → List Nat	FormalRV/QEC/LogicalLayout/Labeling.lean:53	122	1
+PPMProg/PPMStmt (older PPM)	costOf	PPMCost	FormalRV/QParamSpecPPM/Surface/Spec.lean:64	8	1
+PPMProg/PPMStmt (older PPM)	countMeasS	PPMStmt → Nat	FormalRV/Resource/PPMCount.lean:28	1	1
+PPMProg/PPMStmt (older PPM)	countCorrectS	PPMStmt → Nat	FormalRV/Resource/PPMCount.lean:35	0	1
+PPMProg/PPMStmt (older PPM)	countMagicTS	PPMStmt → Nat	FormalRV/Resource/PPMCount.lean:41	2	1
+PPMProg/PPMStmt (older PPM)	countMagicCCZS	PPMStmt → Nat	FormalRV/Resource/PPMCount.lean:46	2	1
+PPMProg/PPMStmt (older PPM)	countMeas	PPMProg → Nat	FormalRV/Resource/PPMCount.lean:53	3	1
+PPMProg/PPMStmt (older PPM)	countCorrect	PPMProg → Nat	FormalRV/Resource/PPMCount.lean:58	1	1
+PPMProg/PPMStmt (older PPM)	countMagicT	PPMProg → Nat	FormalRV/Resource/PPMCount.lean:63	13	1
+PPMProg/PPMStmt (older PPM)	countMagicCCZ	PPMProg → Nat	FormalRV/Resource/PPMCount.lean:68	6	1
+PPMProg/PPMStmt (older PPM)	countMagic	Nat	FormalRV/Resource/PPMCount.lean:73	0	1
+QECProg kernel	progPeakTiles	QECProg → Nat	FormalRV/QEC/Kernel/Resource.lean:265	6	1
+QECProg kernel	stmtBatchWidth	QECStmt → Nat	FormalRV/QEC/Semantics/BatchSurgery.lean:214	0	1
+QECProg kernel	progFootprint	Nat	FormalRV/QEC/Semantics/SpaceColumn.lean:83	0	1
+QECProg kernel	countedColumn	Option ((String → Nat) → QECProg → Nat)	FormalRV/QParamQEC/File.lean:2944	0	1
+QECProg kernel	stmtCost	QECStmt → QECCost	FormalRV/QParamSpecQEC/Spec.lean:76	0	1
+QParamPPMAST (.qppm)	validateAtDepth	Except String (State × List Prog)	FormalRV/Compile/Validation/ValidationTraversal.lean:347	0	1
+QParamPPMAST (.qppm)	QParamPPMAST.magicCountRaw	QParamPPMAST → GExpr	FormalRV/Descent/CoherentPPM.lean:304	0	1
+QParamPPMAST (.qppm)	QParamPPMAST.countsWith	QParamPPMAST → PPMCounts	FormalRV/Descent/CoherentPPM.lean:869	2	1
+QParamPPMAST (.qppm)	QParamPPMAST.countsGap	QParamPPMAST → List String	FormalRV/Descent/CoherentPPM.lean:969	0	1
+QParamPPMAST (.qppm)	QParamPPMAST.magicCount	GExpr	FormalRV/Descent/CoherentPPM.lean:1093	1	1
+QParamPPMAST (.qppm)	reqCount	QParamPPMAST → Nat	FormalRV/Descent/Passes/BudgetCount.lean:20	2	1
+QParamPPMAST (.qppm)	countAll	Nat	FormalRV/Descent/Passes/BudgetCount.lean:38	10	1
+QParamPPMAST (.qppm)	countL	QParamPPMAST → Nat	FormalRV/Descent/Passes/LogicalNoise.lean:84	5	1
+QParamPPMAST (.qppm)	countT	QParamPPMAST → Nat	FormalRV/Descent/Passes/LogicalNoise.lean:96	6	1
+QParamPPMAST (.qppm)	reqCountL	QParamPPMAST → Nat	FormalRV/Descent/Passes/NoiseCount.lean:28	2	1
+QParamPPMAST (.qppm)	reqCountT	QParamPPMAST → Nat	FormalRV/Descent/Passes/NoiseCount.lean:37	2	1
+QParamPPMAST (.qppm)	CountKind.gcount	Nat	FormalRV/Descent/Passes/NoiseRender.lean:108	13	1
+QParamPPMAST (.qppm)	countOf	Nat → QParamPPMAST → Option CountE	FormalRV/Descent/Passes/RequestCount.lean:68	3	1
+QParamPPMAST (.qppm)	mWidth	QParamPPMAST → GExpr	FormalRV/QParamPPM/ToCirc.lean:548	27	1
+QParamPPMAST (.qppm)	ResourceObligation	Prop	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:345	0	0
+QParamPPMAST (.qppm)	ResourceObligationUnder	Prop	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:352	0	0
+QParamPPMAST (.qppm)	AuthoredResourceObligationUnder	Prop	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:359	0	0
+QParamPPMAST (.qppm)	ResolvedAuthoredResourceObligationUnder	Prop	FormalRV/QParamSpecPPM/Resources/BoundContract.lean:367	0	0
+QParamPPMAST (.qppm)	recordWidth	QParamPPMAST → Nat	FormalRV/QParamSpecPPM/Resources/ReservedCostFold.lean:72	12	0
+QParamPPMAST (.qppm)	ResourceInputs	QParamPPMAST → Prop	FormalRV/QParamSpecPPM/Resources/ResourceDerivationSoundness.lean:22	2	0
+QParamPPMAST (.qppm)	costAt	QParamPPMAST → Cost	FormalRV/QParamSpecPPM/Resources/ResourceUsage.lean:75	7	0
+QParamPPMAST (.qppm)	count	QParamPPMAST → Nat	FormalRV/QParamSpecPPM/ScopedPackets/TargetSequenceCut.lean:21	442	0
+QParamQEC Prog/Stmt (.qec)	countStatement	Stmt → Nat	FormalRV/Compile/Artifact/ArtifactSurface.lean:226	12	1
+QParamQEC Prog/Stmt (.qec)	count	Prog → Nat	FormalRV/Compile/Artifact/ArtifactSurface.lean:237	442	1
+QParamQEC Prog/Stmt (.qec)	instructionResources	Stmt → List IdxExpr	FormalRV/Compile/NativePlan/NativePlanCoverage.lean:41	0	1
+QecProgS/QecProg (older QEC)	toffoli	QecProgS	FormalRV/QEC/Kernel/ShorD25.lean:72	120	1
+QecProgS/QecProg (older QEC)	toffoliAt	QecProgS	FormalRV/QEC/Kernel/ShorIndexed.lean:100	3	1
+QecProgS/QecProg (older QEC)	physCount	PhysProgS → Nat	FormalRV/QEC/Parametric/PhysProg.lean:139	1	1
+QecProgS/QecProg (older QEC)	physQubits	Nat	FormalRV/QEC/Parametric/PhysicalResource.lean:81	1	1
+QecProgS/QecProg (older QEC)	physQubitsWithFactory	Nat	FormalRV/QEC/Parametric/PhysicalResource.lean:153	0	1
+QecProgS/QecProg (older QEC)	progPeakRouting	QecProgS → Nat	FormalRV/QEC/Parametric/RoutingContract.lean:135	0	1
+QecProgS/QecProg (older QEC)	progPhysQubits	Nat	FormalRV/QEC/Parametric/RoutingContract.lean:164	0	1
+QecProgS/QecProg (older QEC)	lsRoutingPeak	LSProg → Nat	FormalRV/QEC/Parametric/Surgery.lean:242	2	1
+QecProgS/QecProg (older QEC)	lsHelperPeak	LSProg → Nat	FormalRV/QEC/Parametric/Surgery.lean:249	2	1
+Rot/RotProg	magicDepthProg	RotNProg → Nat	FormalRV/Descent/AngleDepth.lean:279	1	1
+Rot/RotProg	width	Nat	FormalRV/Examples/Grover/NamedRotationRows.lean:17	607	0
+Rot/RotProg	countPi8L	Nat	FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean:117	2	1
+Rot/RotProg	Rot.width	Nat	FormalRV/PauliRotation/Syntax.lean:115	607	1
+Rot/RotProg	RotLayer.width	RotLayer → Nat	FormalRV/PauliRotation/Syntax.lean:118	607	1
+Rot/RotProg	RotProg.width	RotProg → Nat	FormalRV/PauliRotation/Syntax.lean:124	607	1
+Rot/RotProg	mergeRotsAtDepth	List RotSym	FormalRV/QParamPPM/RotMerge.lean:157	8	1
+Rot/RotProg	depth	Nat	FormalRV/QParamSpecPPM/PrimitiveRuns/PrimitiveRotation.lean:27	310	1
+Rot/RotProg	ResourcesReady	Prop	FormalRV/QParamSpecPPM/PrimitiveRuns/PrimitiveRotation.lean:86	11	1
+Rot/RotProg	preparationCount	Nat	FormalRV/QParamSpecPPM/ScopedPackets/ScopedPrimitiveRotation.lean:38	17	1
+Rot/RotProg	preparationCount	Nat	FormalRV/QParamSpecPPM/ScopedPackets/ScopedRunAllocation.lean:39	17	1
+Rot/RotProg	countAngleL	Nat	FormalRV/Resource/RotationCount.lean:32	1	1
+Rot/RotProg	countRotL	Nat	FormalRV/Resource/RotationCount.lean:36	0	1
+Rot/RotProg	countAngle	RotProg → Nat	FormalRV/Resource/RotationCount.lean:41	1	1
+Rot/RotProg	countPi8	Nat	FormalRV/Resource/RotationCount.lean:46	12	1
+Rot/RotProg	countRot	RotProg → Nat	FormalRV/Resource/RotationCount.lean:49	0	1
+Rot/RotProg	rotDepth	Nat	FormalRV/Resource/RotationCount.lean:55	6	1
+SysProg (.sysprog)	costOf	SysCost	FormalRV/QParamSpecSys/Core/Spec.lean:321	8	1
+SysProg (.sysprog)	volumeOf	Volume	FormalRV/QParamSpecSys/Core/Spec.lean:395	0	1
+SysProg (.sysprog)	countAdaptive	Nat	FormalRV/QParamSpecSys/Core/Spec.lean:1373	0	1
+SysProg (.sysprog)	countLoops	Nat	FormalRV/QParamSpecSys/Core/Spec.lean:1377	1	1
+SysProg (.sysprog)	countedKeys	List (String × Nat)	FormalRV/QParamSpecSys/Core/Spec.lean:1921	0	1
+SysProg (.sysprog)	specSysCostOK	Bool	FormalRV/QParamSpecSys/Core/Spec.lean:1962	0	1
+SysProg (.sysprog)	renderResource	String	FormalRV/QParamSpecSys/Core/Spec.lean:1983	0	1
+SysProg (.sysprog)	ctlQubits	SysProg	FormalRV/QParamSpecSys/Core/Spec.lean:2152	0	1
+SysProg (.sysprog)	count	Bindings → SysProg → Nat	FormalRV/QParamSpecSys/SourceAssembly/SourceActionCounts.lean:9	442	0
+SysProg (.sysprog)	countLoopsOf	Nat	FormalRV/QParamSys/Parser.lean:977	3	1
+SysProg (.sysprog)	countCallsOf	Nat	FormalRV/QParamSys/Parser.lean:1013	3	1
+SysProg (.sysprog)	loopCount	Nat	FormalRV/System/RecordBands.lean:74	1	1
+SysProg (.sysprog)	progLogicalQubits	SysProg → Nat	FormalRV/System/SysProg.lean:978	0	1

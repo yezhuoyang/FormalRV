@@ -1,0 +1,405 @@
+carrier	name	result	file:line	users(name)	in_build
+Circ	Circ.rotsI?	Option (List Rot)	FormalRV/Descent/CallInv.lean:1471	0	1
+Circ	Circ.toPPMI?	Option PPMProg	FormalRV/Descent/CallInv.lean:1504	0	1
+Circ	Circ.toPPMPending	Option (QParamPPMAST × PendingRun)	FormalRV/Descent/CoherentPPM.lean:696	12	1
+Circ	Circ.toQParamPPMAST	Option QParamPPMAST	FormalRV/Descent/CoherentPPM.lean:808	35	1
+Circ	lower	Option PPMProg	FormalRV/Descent/CoherentPPM.lean:1568	339	1
+Circ	lowerIn	Option PPMProg	FormalRV/Descent/CoherentPPM.lean:1582	0	1
+Circ	lowerPooled	Option PPMProg	FormalRV/Descent/CoherentPPM.lean:1591	0	1
+Circ	eventsOf	Option (List Event)	FormalRV/Descent/CoherentPPM.lean:1597	0	1
+Circ	Circ.rots?	Option (List Rot)	FormalRV/Descent/PPMCompile.lean:151	6	1
+Circ	Circ.toPPM?	Option PPMProg	FormalRV/Descent/PPMCompile.lean:190	4	1
+Circ	Circ.toPPMNE?	Option PPMProg	FormalRV/Descent/PPMNonVacuous.lean:54	0	0
+Circ	Circ.toPPMSym	Option PPMSym	FormalRV/Descent/Parametric.lean:51	1	1
+Circ	compile	Option QParamPPMAST	FormalRV/Descent/Passes/AllocFunction.lean:419	21	1
+Circ	compileKW	Option QParamPPMAST	FormalRV/Descent/Passes/CczLeaf/Level.lean:298	25	1
+Circ	leafCom	BaseCom dim	FormalRV/Descent/Passes/GroundParity.lean:179	2	1
+Circ	cellCom	BaseCom dim	FormalRV/Descent/Passes/GroundSource.lean:309	1	1
+Circ	compileK	Option QParamPPMAST	FormalRV/Descent/Passes/Kernel.lean:102	31	1
+Circ	Circ.rotsH?	Option (List Rot)	FormalRV/Descent/Prims.lean:159	0	1
+Circ	Circ.toPPMH?	Option PPMProg	FormalRV/Descent/Prims.lean:200	0	1
+Circ	Circ.applyNat	(Nat → Bool)	FormalRV/QParam/GateLang.lean:708	225	1
+Circ	Circ.toGate	FormalRV.Framework.Gate	FormalRV/QParam/GateLang.lean:754	27	1
+Circ	Circ.runAt	St	FormalRV/QParam/GateLang.lean:1735	2	1
+Circ	Circ.runOn	List Bool	FormalRV/QParam/GateLang.lean:1774	4	1
+Circ	Circ.runOnC	List Bool × List Bool	FormalRV/QParam/GateLang.lean:1782	2	1
+Circ	Circ.runOn?	Option (List Bool)	FormalRV/QParam/GateLang.lean:1790	0	1
+Circ	Circ.denote	(Nat → Bool) × (Nat → Bool)	FormalRV/QParam/GateLang.lean:1795	169	1
+Circ	Circ.toGate?	Option FormalRV.Framework.Gate	FormalRV/QParam/GateLang.lean:1869	21	1
+Circ	Circ.costN?	Option Cost	FormalRV/QParam/GateLang.lean:2376	77	1
+Circ	Circ.ctrlCost?	Option Cost	FormalRV/QParam/GateLang.lean:2435	0	1
+Circ	Circ.cost?	Option Cost	FormalRV/QParam/GateLang.lean:2442	79	1
+Circ	Circ.cost	Cost	FormalRV/QParam/GateLang.lean:2450	117	1
+Circ	circUnitary?	Option (BaseUCom dim)	FormalRV/QParam/Unitary.lean:295	3	1
+Circ	circCost?	Option Cost	FormalRV/QParam/Unitary.lean:895	0	1
+Circ	At.raw	QParamPPMAST	FormalRV/QParamSpecPPM/Production/ProductionCompile.lean:24	229	0
+Circ	target	QParamPPMAST	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:33	760	1
+Circ	command	BaseCom dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:36	283	1
+Circ	junk	DensityMat dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:40	45	1
+Circ	runFactor	ℝ	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRun.lean:44	5	1
+Circ	ideal	BaseCom dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:47	28	0
+Circ	physical	BaseCom dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:74	351	0
+Circ	resourceMap	DensityMat dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:78	0	0
+Circ	resourceAmp	ℝ	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:83	0	0
+Circ	sourceCommand	BaseCom dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedProductionCore.lean:43	11	1
+Circ	compilePPM	Option QParamPPMAST	FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean:29	13	1
+Circ	Circ.toBaseCom	Option (BaseCom dim)	FormalRV/Shor/Program/GateLangLower.lean:69	380	1
+Circ	costOf	Cost	FormalRV/Shor/Program/GidneyPrograms.lean:2023	8	1
+Circ	denoteShorProgram	Option ℝ	FormalRV/Shor/ProgramAdapters/Denote.lean:171	1	1
+Circ	denoteU	Option (FormalRV.Framework.BaseUCom (dimOf env mv bitsE))	FormalRV/Shor/ProgramAdapters/DenoteU.lean:139	0	1
+Circ	denoteProbU	Option ℝ	FormalRV/Shor/ProgramAdapters/DenoteU.lean:229	2	1
+Circ	toBaseComFF	Option (BaseCom dim)	FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComFF.lean:121	3	1
+Circ	dSemR	RDist	FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/RecordFragment.lean:293	0	1
+Circ	toEGate	EGate	FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircEGateBridge.lean:215	1	1
+Circ	dSem	(Nat → Bool)	FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment.lean:1444	4	1
+BaseCom/Com	ρ6	DensityMat (u "dim")	FormalRV/Audit/Gidney2025/Semantic/Composition/TopDist.lean:42	6	1
+BaseCom/Com	topCmd	BaseCom (u "dim")	FormalRV/Audit/Gidney2025/Semantic/Composition/TopLower2.lean:23	4	1
+BaseCom/Com	frameP	ₗ[ℂ] DensityMat dim where toFun X	FormalRV/Audit/Gidney2025/Semantic/Composition/TopPrep.lean:28	178	1
+BaseCom/Com	frameL	ₗ[ℂ] DensityMat dim where toFun X	FormalRV/Audit/Gidney2025/Semantic/Composition/TopQftBr.lean:28	2	1
+BaseCom/Com	selectLin	ₗ[ℂ] DensityMat dim where toFun rho	FormalRV/Audit/Gidney2025/Semantic/Loops/Loop4/Composition/HoareLoop4StepCondReadout.lean:49	4	1
+BaseCom/Com	foldC	BaseCom dim	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Coherent/HoareUnloop3RoundsChain.lean:100	1	1
+BaseCom/Com	selectLin	ₗ[ℂ] DensityMat dim where toFun rho	FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StrictReadout.lean:110	4	1
+BaseCom/Com	tripG	BaseCom Q.dim	FormalRV/Audit/Gidney2025/Semantic/Readout/Fourier/QftFramedRun.lean:33	0	1
+BaseCom/Com	tripsG	BaseCom Q.dim	FormalRV/Audit/Gidney2025/Semantic/Readout/Fourier/QftFramedRun.lean:37	0	1
+BaseCom/Com	commandG	BaseCom Q.dim	FormalRV/Audit/Gidney2025/Semantic/Readout/Fourier/QftFramedRun.lean:41	1	1
+BaseCom/Com	evalLin	ₗ[ℂ] DensityMat dim where toFun	FormalRV/Audit/Gidney2025/Semantic/Readout/Graph/HoareReadoutGraphTransport.lean:254	37	1
+BaseCom/Com	relCell	BaseCom dim	FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Core/WordContract.lean:2637	8	1
+BaseCom/Com	comMat	Square dim	FormalRV/Audit/Vanilla/Semantic/Composition/ControlMatrixLift.lean:86	3	1
+BaseCom/Com	loopCom	BaseCom dim	FormalRV/Audit/Vanilla/Semantic/Composition/ModexpInduction.lean:376	2	1
+BaseCom/Com	ascCom	BaseCom dim	FormalRV/Audit/Vanilla/Semantic/Composition/Proof.lean:8308	8	1
+BaseCom/Com	Com.control?	Option (BaseCom dim)	FormalRV/Core/ControlCompile.lean:298	17	1
+BaseCom/Com	c_eval	Superoperator dim	FormalRV/Core/DensitySem.lean:53	681	1
+BaseCom/Com	dualC	Square dim	FormalRV/Descent/Passes/ObsError.lean:226	2	1
+BaseCom/Com	chainCom	BaseCom dim	FormalRV/Descent/Passes/ObsParity.lean:260	1	1
+BaseCom/Com	parCom	BaseCom dim	FormalRV/Descent/Passes/ObsParity.lean:264	2	1
+BaseCom/Com	revChain	BaseCom dim	FormalRV/Examples/Grover/Mcz.lean:121	1	1
+BaseCom/Com	gdCom	BaseCom dim	FormalRV/Examples/Grover/Proof.lean:2519	4	1
+BaseCom/Com	segChanG	BaseCom dim	FormalRV/Examples/Lookup/SegCohNonConst.lean:433	5	1
+BaseCom/Com	shorSuccessProb	ℝ	FormalRV/Examples/Shor/GadgetSpec.lean:627	3	1
+BaseCom/Com	Com.renameWires	Com U dim	FormalRV/QParam/EmbedIsAMap.lean:673	0	1
+BaseCom/Com	comAsc	BaseCom dim	FormalRV/QParam/ExE_Loops.lean:311	20	1
+BaseCom/Com	comHead	BaseCom dim	FormalRV/QParam/ExE_Loops.lean:317	0	1
+BaseCom/Com	applyCells	DensityMat dim	FormalRV/QParam/ExE_Loops.lean:323	0	1
+BaseCom/Com	downCom	BaseCom dim	FormalRV/QParam/ExH_QFT.lean:240	0	1
+BaseCom/Com	pairsCom	BaseCom dim	FormalRV/QParamPPM/CczTeleport/AutoBody.lean:112	2	1
+BaseCom/Com	autoBody	BaseCom dim	FormalRV/QParamPPM/CczTeleport/AutoBody.lean:365	2	1
+BaseCom/Com	autoBodyX	BaseCom dim	FormalRV/QParamPPM/CczTeleport/AutoCcx.lean:33	2	1
+BaseCom/Com	condNotCom	BaseCom dim	FormalRV/QParamPPM/CczTeleport/AutoSteps.lean:21	5	1
+BaseCom/Com	zBlock	BaseCom dim	FormalRV/QParamPPM/CczTeleport/AutoSteps.lean:60	2	1
+BaseCom/Com	xBlock	BaseCom dim	FormalRV/QParamPPM/CczTeleport/AutoSteps.lean:67	2	1
+BaseCom/Com	pairCom	BaseCom dim	FormalRV/QParamPPM/CczTeleport/AutoSteps.lean:199	3	1
+BaseCom/Com	czBlock	BaseCom dim	FormalRV/QParamPPM/CczTeleport/Block.lean:88	1	1
+BaseCom/Com	czBlock2	BaseCom dim	FormalRV/QParamPPM/CczTeleport/Block2.lean:31	1	1
+BaseCom/Com	quarterCommand	BaseCom dim	FormalRV/QParamPPM/GenericQuarterProduction.lean:40	9	1
+BaseCom/Com	negativeCommand	BaseCom dim	FormalRV/QParamPPM/GenericTNegative.lean:22	0	1
+BaseCom/Com	positiveCommand	BaseCom dim	FormalRV/QParamPPM/GenericTProduction.lean:22	2	1
+BaseCom/Com	prefixCom	BaseCom dim	FormalRV/QParamPPM/TActualPrefix.lean:25	2	1
+BaseCom/Com	ascCom	BaseCom dim	FormalRV/QParamSpec/Basis/AscProductBasis.lean:37	8	1
+BaseCom/Com	krausList	List (Square dim)	FormalRV/QParamSpec/Hoare/KrausForm.lean:37	1	1
+BaseCom/Com	dualOf	Square dim	FormalRV/QParamSpec/Hoare/KrausForm.lean:190	3	1
+BaseCom/Com	useqL	Option (BaseCom dim)	FormalRV/QParamSpec/LoweringDomain.lean:788	0	1
+BaseCom/Com	useqR	Option (BaseCom dim)	FormalRV/QParamSpec/LoweringDomain.lean:795	0	1
+BaseCom/Com	rowOutputState	DensityMat dim	FormalRV/QParamSpec/OutcomesBornBound.lean:48	3	1
+BaseCom/Com	condNotCom	BaseCom dim	FormalRV/QParamSpecPPM/AllocatorTransport/AllocatedNormalization.lean:79	5	1
+BaseCom/Com	factor	ℝ	FormalRV/QParamSpecPPM/Certificates/ExactChannelBounds.lean:25	141	1
+BaseCom/Com	commandFrom	BaseCom dim	FormalRV/QParamSpecPPM/Certificates/ExactRunComposition.lean:27	21	1
+BaseCom/Com	blockProd	BaseCom dim	FormalRV/Shor/ProgramAdapters/GE2021/Unlookup/FoldAlgebra.lean:55	5	1
+BaseCom/Com	flattenU	BaseUCom dim	FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComMeasFragment.lean:60	3	1
+BaseCom/Com	ventChainCom	BaseCom dim	FormalRV/Shor/ProgramAdapters/Semantics/Pair/CircPairRail.lean:594	1	1
+BaseCom/Com	comUnitary	Option (BaseUCom dim)	FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean:46	15	1
+BaseUCom/UCom	invert	BaseUCom dim	FormalRV/Core/UnitaryOps.lean:33	0	1
+BaseUCom/UCom	niter	BaseUCom dim	FormalRV/Core/UnitaryOps.lean:395	1	1
+BaseUCom/UCom	npar	BaseUCom dim	FormalRV/Core/UnitaryOps.lean:829	5	1
+BaseUCom/UCom	control	BaseUCom dim	FormalRV/Core/UnitaryOps.lean:991	88	1
+BaseUCom/UCom	uc_eval	Square dim	FormalRV/Core/UnitarySem/UnitarySemantics.lean:406	180	1
+BaseUCom/UCom	revChainU	BaseUCom dim	FormalRV/Examples/Grover/Diffusion.lean:143	0	1
+BaseUCom/UCom	real_QPE	BaseUCom (m + anc)	FormalRV/QFT/IQFTDefinitions.lean:134	1	1
+BaseUCom/UCom	real_QPE_layer	FormalRV.Framework.BaseUCom (m + anc)	FormalRV/QFT/IQFTDefinitions.lean:297	1	1
+BaseUCom/UCom	Shor_final_state_lsb	QState (2^m * 2^n * 2^anc)	FormalRV/QFT/IQFTDefinitions.lean:312	2	1
+BaseUCom/UCom	controlled_powers	BaseUCom dim	FormalRV/QPE/QPE.lean:205	5	1
+BaseUCom/UCom	QPE	BaseUCom (k + n)	FormalRV/QPE/QPE.lean:251	36	1
+BaseUCom/UCom	UCom.renameWires	UCom U dim	FormalRV/QParam/EmbedIsAMap.lean:663	0	1
+BaseUCom/UCom	ucAsc	BaseUCom dim	FormalRV/QParam/ExE_Loops.lean:419	0	1
+BaseUCom/UCom	ucHead	BaseUCom dim	FormalRV/QParam/ExE_Loops.lean:424	0	1
+BaseUCom/UCom	matProd	Square dim	FormalRV/QParam/ExE_Loops.lean:429	0	1
+BaseUCom/UCom	uc_eval	QState (2^n)	FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean:92	180	1
+BaseUCom/UCom	map_qubits	FormalRV.Framework.UCom U dim'	FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean:135	10	1
+BaseUCom/UCom	QPE_var	BaseUCom (m + anc)	FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean:158	2	1
+BaseUCom/UCom	QPE_var_lsb	BaseUCom (m + anc)	FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean:186	6	1
+BaseUCom/UCom	Shor_final_state	QState (2^m * 2^n * 2^anc)	FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ShorStatesAndHeadlineStatements.lean:72	6	1
+BaseUCom/UCom	probability_of_success	ℝ	FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ShorStatesAndHeadlineStatements.lean:81	23	1
+BaseUCom/UCom	measBitUncompute	BaseCom dim	FormalRV/Shor/MeasuredLookupUncompute.lean:75	2	1
+BaseUCom/UCom	measWordUncompute	BaseCom dim	FormalRV/Shor/MeasuredLookupUncompute.lean:85	0	1
+BaseUCom/UCom	bornPhaseSum	ℝ	FormalRV/Shor/ProgramAdapters/DenoteU.lean:200	0	1
+Gate	relabelGate	Gate	FormalRV/Arithmetic/Adder/ContiguousTransport.lean:40	3	1
+Gate	Gate.shiftBy	Gate	FormalRV/Arithmetic/Adder/Gidney.lean:37	0	1
+Gate	Gate.applyNat	(Nat → Bool)	FormalRV/Arithmetic/Correctness.lean:190	225	1
+Gate	optimize_ccx_pair_top	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:110	1	1
+Gate	optimize_ccx_pairs_deep	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:183	1	1
+Gate	optimize_ccx_iter	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:230	0	1
+Gate	optimize_I_top	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:263	1	1
+Gate	optimize_I_pairs_deep	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:322	1	1
+Gate	optimize_full	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:349	1	1
+Gate	optimize_full_iter	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:378	0	1
+Gate	optimize_to_fixpoint	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:721	1	1
+Gate	assoc_right_step	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:807	1	1
+Gate	assoc_right_iter	Gate	FormalRV/Arithmetic/Cuccaro/Cuccaro.lean:848	1	1
+Gate	shiftGate	Gate	FormalRV/Arithmetic/GateShift.lean:28	18	1
+Gate	modexpOracleFamily	FormalRV.SQIRPort.BaseUCom dim	FormalRV/Arithmetic/ModExp/ModExpDef.lean:55	1	1
+Gate	Gate.shift	Gate	FormalRV/Arithmetic/ModMult/ModMultDef.lean:84	120	1
+Gate	ctrlGateCom	BaseCom dim	FormalRV/Audit/Vanilla/Semantic/Composition/RowClose.lean:236	0	1
+Gate	gateMatrix	Matrix (Fin (2 ^ width) × Fin 2) (Fin (2 ^ width) × Fin 2) ℂ	FormalRV/Compile/System/Protocol/SystemCheckPrimitive.lean:179	0	0
+Gate	Gate.toUCom	BaseUCom dim	FormalRV/Core/GateToUComDef.lean:29	61	1
+Gate	ctrlAnc1	Gate	FormalRV/Descent/CtrlElim.lean:90	0	1
+Gate	ctrlAnc	Gate × Nat	FormalRV/Descent/PPMCompile.lean:502	1	1
+Gate	gateRots	List Rot	FormalRV/PauliRotation/Compiler/GateBridge.lean:52	26	1
+Gate	gateRotSchedule	RotProg	FormalRV/PauliRotation/Compiler/GateBridge.lean:63	9	1
+Gate	gphase	ℂ	FormalRV/PauliRotation/Correctness/Assembly.lean:57	4	1
+Gate	applyMat	Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ	FormalRV/PauliRotation/Semantics/BasisAction.lean:232	19	1
+Gate	gateShift	FormalRV.Framework.Gate	FormalRV/QParam/GateLang.lean:738	24	1
+Gate	Gate.ctrlBy	Option FormalRV.Framework.Gate	FormalRV/QParam/GateLang.lean:1852	3	1
+Gate	gateCom	BaseCom dim	FormalRV/QParamSpec/Basis/Rail.lean:2621	79	1
+Gate	headGate	Gate	FormalRV/QParamSpec/Basis/Rail.lean:2696	2	1
+Gate	downGate	Gate	FormalRV/QParamSpec/Basis/Rail.lean:2721	8	1
+Gate	ascGate	Gate	FormalRV/QParamSpec/Basis/Rail.lean:2782	30	1
+Gate	controlGate	Gate	FormalRV/Shor/CFS/CoherentControl.lean:85	0	1
+Gate	Gate.reverse	Gate	FormalRV/Shor/GidneyInPlace/Gate/Def/GateReversible.lean:29	195	1
+Gate	gflat	List Gate	FormalRV/Shor/ProgramAdapters/EGateFlatten.lean:41	1	1
+Gate	applyAtom	(Nat → Bool)	FormalRV/Shor/ProgramAdapters/EGateFlatten.lean:103	0	1
+Gate	shiftGate	Gate	FormalRV/Shor/VerifiedShor/ReservedExtensionSlot.lean:48	18	1
+EGate	lowerEGate	PPMProg	FormalRV/Shor/EGatePPMLowering.lean:68	2	1
+EGate	shiftEGate	EGate	FormalRV/Shor/EGateShift.lean:30	3	1
+EGate	EGate.toCom	BaseCom dim	FormalRV/Shor/EGateToUnitaryBridge.lean:152	1	1
+EGate	EGate.applyNat	(Nat → Bool)	FormalRV/Shor/MeasUncompute.lean:50	225	1
+EGate	eflat	List (Gate ⊕ Nat)	FormalRV/Shor/ProgramAdapters/EGateFlatten.lean:50	2	1
+EGate	seqAll	EGate	FormalRV/Shor/WindowedComposed.lean:34	79	1
+Rot/RotProg	toRotProg?	Option RotProg	FormalRV/Descent/AngleDepth.lean:372	1	1
+Rot/RotProg	revRots	List Rot	FormalRV/Descent/CallInv.lean:1362	0	1
+Rot/RotProg	quarterRot	QParamPPMAST	FormalRV/Descent/CoherentPPM.lean:389	15	1
+Rot/RotProg	injectTRot	QParamPPMAST	FormalRV/Descent/CoherentPPM.lean:417	12	1
+Rot/RotProg	ppmRotSynth	QParamPPMAST	FormalRV/Descent/CoherentPPM.lean:462	4	1
+Rot/RotProg	rotToPPM	QParamPPMAST	FormalRV/Descent/CoherentPPM.lean:506	14	1
+Rot/RotProg	rotsToPPMFrom	QParamPPMAST × Nat	FormalRV/Descent/CoherentPPM.lean:531	9	1
+Rot/RotProg	quarterAt	QParamPPMAST	FormalRV/Descent/Passes/Allocation.lean:42	4	1
+Rot/RotProg	injectAt	QParamPPMAST	FormalRV/Descent/Passes/Allocation.lean:51	1	1
+Rot/RotProg	tmplList	List QParamPPMAST	FormalRV/Descent/Passes/GroundLeaf.lean:36	6	1
+Rot/RotProg	groundBlock	List QParamPPMAST	FormalRV/Descent/Passes/GroundLeaf.lean:385	8	1
+Rot/RotProg	scopedBlock	List QParamPPMAST	FormalRV/Descent/Passes/GroundLeaf.lean:394	4	1
+Rot/RotProg	rotsU	Square dim	FormalRV/Descent/Passes/RotBlock.lean:111	1	1
+Rot/RotProg	blockBody	QParamPPMAST	FormalRV/Descent/Passes/RotBlock.lean:229	15	1
+Rot/RotProg	scopedInst	QParamPPMAST	FormalRV/Descent/Passes/ScopedLeaf.lean:32	0	1
+Rot/RotProg	scopedList	List QParamPPMAST	FormalRV/Descent/Passes/ScopedLeaf.lean:154	0	1
+Rot/RotProg	denoteProg	Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ	FormalRV/Descent/RotN.lean:145	0	1
+Rot/RotProg	qpeRots	List Rot	FormalRV/PauliRotation/Compiler/QFTLadder.lean:132	3	1
+Rot/RotProg	qpeSchedule	RotProg	FormalRV/PauliRotation/Compiler/QFTLadder.lean:136	1	1
+Rot/RotProg	insertASAP	RotProg	FormalRV/PauliRotation/Compiler/Scheduler.lean:60	0	1
+Rot/RotProg	scheduleList	RotProg	FormalRV/PauliRotation/Compiler/Scheduler.lean:69	3	1
+Rot/RotProg	seqDenote	Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ	FormalRV/PauliRotation/Compiler/Scheduler.lean:74	24	1
+Rot/RotProg	ancAmps	List ℂ	FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean:219	5	1
+Rot/RotProg	ancOutAmps	List ℂ	FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean:228	4	1
+Rot/RotProg	branchScalar	ℂ	FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean:237	5	1
+Rot/RotProg	lowerRot	PPMProg	FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean:94	5	1
+Rot/RotProg	lowerFlat	PPMProg	FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean:110	11	1
+Rot/RotProg	ancInAmp	ℂ	FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean:54	3	1
+Rot/RotProg	ancOutAmp	ℂ	FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean:61	3	1
+Rot/RotProg	rotScalar	ℂ	FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean:70	3	1
+Rot/RotProg	Rot.theta	ℝ	FormalRV/PauliRotation/Semantics/Core.lean:40	33	1
+Rot/RotProg	Rot.denote	Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ	FormalRV/PauliRotation/Semantics/Core.lean:172	169	1
+Rot/RotProg	RotProg.denote	Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ	FormalRV/PauliRotation/Semantics/Core.lean:185	169	1
+Rot/RotProg	Rot.inv	Rot	FormalRV/PauliRotation/Semantics/Core.lean:215	22	1
+Rot/RotProg	instructions	List QParamPPMAST	FormalRV/QParamSpecPPM/AllocatorTransport/NamedQuarterAllocation.lean:19	157	1
+Rot/RotProg	instructions	List QParamPPMAST	FormalRV/QParamSpecPPM/AllocatorTransport/NamedTAllocation.lean:18	157	1
+Rot/RotProg	leafCommand	BaseCom dim	FormalRV/QParamSpecPPM/Capsules/CXCompilerCertificate.lean:91	3	1
+Rot/RotProg	signedQuarter	BaseCom dim	FormalRV/QParamSpecPPM/Capsules/GenericQuarterCapsule.lean:76	13	1
+Rot/RotProg	injectionCommand	BaseCom dim	FormalRV/QParamSpecPPM/Capsules/GenericTAllocation.lean:38	5	1
+Rot/RotProg	idealRotations	DensityMat dim	FormalRV/QParamSpecPPM/Certificates/PendingApproximation.lean:28	30	1
+Rot/RotProg	command	BaseCom dim	FormalRV/QParamSpecPPM/PrimitiveRuns/PrimitiveRotation.lean:61	283	1
+Rot/RotProg	junk	DensityMat dim	FormalRV/QParamSpecPPM/PrimitiveRuns/PrimitiveRotation.lean:68	45	1
+Rot/RotProg	blocks	List QParamPPMAST	FormalRV/QParamSpecPPM/PrimitiveRuns/PrimitiveRunAllocation.lean:26	119	1
+Rot/RotProg	leafFactor	ℝ	FormalRV/QParamSpecPPM/PrimitiveRuns/PrimitiveRunAmplification.lean:21	1	1
+Rot/RotProg	output	QParamPPMAST	FormalRV/QParamSpecPPM/ScopedPackets/ScopedPrimitiveRotation.lean:20	386	1
+Rot/RotProg	blocks	List QParamPPMAST	FormalRV/QParamSpecPPM/ScopedPackets/ScopedRunAllocation.lean:26	119	1
+PPMProg/PPMStmt	condStmt	Option PPMStmt	FormalRV/Descent/CoherentPPM.lean:1391	0	1
+PPMProg/PPMStmt	badAxis	PPMStmt	FormalRV/Descent/LowerRotN.lean:316	0	1
+PPMProg/PPMStmt	badSkip	PPMStmt	FormalRV/Descent/LowerRotN.lean:321	0	1
+PPMProg/PPMStmt	afterTrace	List Bool	FormalRV/Descent/MeasureStage.lean:254	0	1
+PPMProg/PPMStmt	loopMat	Matrix (Fin (2 ^ d)) (Fin (2 ^ d)) ℂ	FormalRV/Descent/PPMLoopCallRules.lean:101	0	1
+PPMProg/PPMStmt	stmtDenote	Matrix (Fin (2 ^ d)) (Fin (2 ^ d)) ℂ	FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean:46	8	1
+PPMProg/PPMStmt	progDenote	Matrix (Fin (2 ^ d)) (Fin (2 ^ d)) ℂ	FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean:70	12	1
+PPMProg/PPMStmt	lowerProg	QecProg	FormalRV/QEC/Parametric/Lower.lean:225	8	1
+PPMProg/PPMStmt	emitLayer	SysProg	FormalRV/System/PPMListing.lean:142	0	1
+PPMProg/PPMStmt	pairUp	List (List PPMStmt)	FormalRV/System/PPMListing.lean:225	1	1
+PPMProg/PPMStmt	pairProg	List PPMStmt	FormalRV/System/PPMListing.lean:230	0	1
+PPMSym	PPMSym.rots	List Rot	FormalRV/Descent/Parametric.lean:70	19	1
+PPMSym	PPMSym.elab	PPMProg	FormalRV/Descent/Parametric.lean:87	15	1
+QParamPPMAST	sourceSeq	QParamPPMAST	FormalRV/Compile/Artifact/ArtifactRead.lean:219	0	1
+QParamPPMAST	entry	State	FormalRV/Compile/Lowering/RecordCompiler/RecordContextLoopReentry.lean:19	313	1
+QParamPPMAST	lowerPrepare	Option State	FormalRV/Compile/Lowering/Scoped/ScopedAllocationContext.lean:32	2	1
+QParamPPMAST	sourceChildren	Option (List QParamPPMAST)	FormalRV/Compile/NativePlan/NativePlanCoverage.lean:13	1	1
+QParamPPMAST	selfBody	QParamPPMAST	FormalRV/Compile/NativePlan/NativePlanRecursion.lean:14	0	1
+QParamPPMAST	eraseCalls	QParamPPMAST	FormalRV/Compile/Passes/ClonePass.lean:52	0	1
+QParamPPMAST	desugar	QParamPPMAST	FormalRV/Compile/Passes/Desugar.lean:103	19	1
+QParamPPMAST	renLeaf	QParamPPMAST	FormalRV/Compile/Passes/Hygiene.lean:73	0	1
+QParamPPMAST	walk	QParamPPMAST × Supply	FormalRV/Compile/Passes/Hygiene.lean:217	13	1
+QParamPPMAST	rewrite	QParamPPMAST	FormalRV/Compile/Passes/StreamZ.lean:1159	2	1
+QParamPPMAST	bodyLaid	Option FormalRV.QParamQEC.Syntax.Prog	FormalRV/Compile/Passes/ValidateRenamed.lean:128	2	1
+QParamPPMAST	bodyLaid	Option FormalRV.QParamQEC.Syntax.Prog	FormalRV/Compile/Passes/ValidateRenamedM.lean:126	2	1
+QParamPPMAST	head	QParamPPMAST	FormalRV/Compile/Source/SourceLoopNormalization.lean:35	194	1
+QParamPPMAST	sourceNodes	List QParamPPMAST	FormalRV/Compile/Source/SourceLoopNormalization.lean:65	0	1
+QParamPPMAST	sourceSpine	List QParamPPMAST	FormalRV/Compile/Validation/ValidatedAdaptive.lean:24	3	1
+QParamPPMAST	denoteSource	Option (State (Matrix d d ℂ))	FormalRV/Compile/Validation/ValidatedAdaptive.lean:122	2	1
+QParamPPMAST	denoteTarget	Option (State (Matrix d d ℂ))	FormalRV/Compile/Validation/ValidatedAdaptive.lean:139	2	1
+QParamPPMAST	runSource	Option (State (Matrix d d ℂ))	FormalRV/Compile/Validation/ValidatedSequence.lean:97	0	1
+QParamPPMAST	denoteSource	Option (State (Matrix d d ℂ))	FormalRV/Compile/Validation/ValidatedSequence.lean:303	2	1
+QParamPPMAST	QParamPPMAST.appS	QParamPPMAST	FormalRV/Descent/CoherentPPM.lean:595	16	1
+QParamPPMAST	QParamPPMAST.eventsStep	List Event	FormalRV/Descent/CoherentPPM.lean:1133	1	1
+QParamPPMAST	QParamPPMAST.eventsInAt	List Event	FormalRV/Descent/CoherentPPM.lean:1217	1	1
+QParamPPMAST	QParamPPMAST.eventsIn	List Event	FormalRV/Descent/CoherentPPM.lean:1236	2	1
+QParamPPMAST	QParamPPMAST.events	List Event	FormalRV/Descent/CoherentPPM.lean:1297	169	1
+QParamPPMAST	loopNode	QParamPPMAST	FormalRV/Descent/Passes/Allocation.lean:422	2	1
+QParamPPMAST	instOver	Option (List QParamPPMAST)	FormalRV/Descent/Passes/Ground.lean:84	7	1
+QParamPPMAST	inst	Option (List QParamPPMAST)	FormalRV/Descent/Passes/Ground.lean:100	83	1
+QParamPPMAST	reqBudget	ℝ	FormalRV/Descent/Passes/GroundBudget.lean:27	4	1
+QParamPPMAST	budget	ℝ	FormalRV/Descent/Passes/GroundBudget.lean:36	320	1
+QParamPPMAST	rsv	Option (List QParamPPMAST)	FormalRV/Descent/Passes/GroundBudget.lean:140	10	1
+QParamPPMAST	groundDenote	Option (BaseCom dim)	FormalRV/Descent/Passes/GroundEndpoint.lean:329	25	1
+QParamPPMAST	scopeL	Option (List QParamPPMAST × GExpr × AMap)	FormalRV/Descent/Passes/GroundScope.lean:134	15	1
+QParamPPMAST	locRate	ℝ	FormalRV/Descent/Passes/LocatedNoise.lean:90	1	1
+QParamPPMAST	locSum	ℝ	FormalRV/Descent/Passes/LocatedNoise.lean:189	0	1
+QParamPPMAST	leafRate	ℝ	FormalRV/Descent/Passes/LogicalNoise.lean:72	0	1
+QParamPPMAST	noiseFactor	ℝ	FormalRV/Descent/Passes/LogicalNoise.lean:107	2	1
+QParamPPMAST	printed	QParamPPMAST	FormalRV/Descent/Passes/Printed.lean:24	39	1
+QParamPPMAST	expectedProbeRenaming	QParamPPMAST	FormalRV/Examples/AutomaticRenaming/RenamingEvidence.lean:7	0	0
+QParamPPMAST	nestSource	QParamPPMAST	FormalRV/Examples/CompilerExport/DynamicQuantumControls.lean:41	0	1
+QParamPPMAST	eraseEmbeddings	QParamPPMAST	FormalRV/Examples/CompilerExport/EmbeddedScopeQuantum.lean:28	1	1
+QParamPPMAST	restBodies	Option (FormalRV.QParamQEC.Syntax.Prog × FormalRV.QParamQEC.Syntax.Pro	FormalRV/Examples/CompilerExport/PassesKernelSupport.lean:840	0	1
+QParamPPMAST	loopCell	QParamPPMAST	FormalRV/Examples/DJ/HLayout.lean:14	4	0
+QParamPPMAST	layerCommand	BaseCom dim	FormalRV/Examples/DJ/ProgramAllocated.lean:41	3	0
+QParamPPMAST	pieces	List QParamPPMAST	FormalRV/Examples/DJ/ScopedArtifact.lean:14	24	0
+QParamPPMAST	appPieces	List QParamPPMAST	FormalRV/Examples/Grover/AllocationFlatten.lean:14	1	0
+QParamPPMAST	loopBody	QParamPPMAST	FormalRV/Examples/Grover/CCXLayout.lean:35	15	0
+QParamPPMAST	pieces	List QParamPPMAST	FormalRV/Examples/Grover/CZLayout.lean:17	24	0
+QParamPPMAST	QParamPPMAST.substEWithAvoid	QParamPPMAST	FormalRV/QParamPPM/Ast.lean:389	8	1
+QParamPPMAST	QParamPPMAST.substE	QParamPPMAST	FormalRV/QParamPPM/Ast.lean:446	109	1
+QParamPPMAST	QParamPPMAST.embedHygienic	QParamPPMAST	FormalRV/QParamPPM/Ast.lean:450	4	1
+QParamPPMAST	QParamPPMAST.seqAll	QParamPPMAST	FormalRV/QParamPPM/Ast.lean:463	79	1
+QParamPPMAST	QParamPPMAST.mapExprs	QParamPPMAST	FormalRV/QParamPPM/CanonExprs.lean:62	4	1
+QParamPPMAST	inlineCallsScoped	Option (QParamPPMAST × GExpr)	FormalRV/QParamPPM/ClosedBranchScoping.lean:100	16	0
+QParamPPMAST	inlineCallsScoped	Option (QParamPPMAST × GExpr)	FormalRV/QParamPPM/ScopedCalls.lean:177	16	1
+QParamPPMAST	resolve	Option QParamPPMAST	FormalRV/QParamPPM/Synthesis.lean:41	142	1
+QParamPPMAST	denote	Option (BaseCom dim)	FormalRV/QParamPPM/Synthesis.lean:61	169	1
+QParamPPMAST	inlineCalls	QParamPPMAST	FormalRV/QParamPPM/ToCirc.lean:388	3	1
+QParamPPMAST	toBaseComVia	Option (FormalRV.Framework.BaseCom dim)	FormalRV/QParamPPM/ToCirc.lean:421	0	1
+QParamPPMAST	denote	Option (BaseCom dim)	FormalRV/QParamSpecPPM/Allocator/ScopedInterpretation.lean:22	169	1
+QParamPPMAST	denoteExact	Option (BaseCom dim)	FormalRV/QParamSpecPPM/Allocator/ScopedInterpretation.lean:33	12	1
+QParamPPMAST	fold	ResourceUsage.Cost	FormalRV/QParamSpecPPM/Resources/ReservedCostFold.lean:21	23	0
+QParamPPMAST	costAt	Cost	FormalRV/QParamSpecPPM/Resources/ResourceUsage.lean:75	7	0
+QParamPPMAST	reserved	Cost	FormalRV/QParamSpecPPM/Resources/ResourceUsage.lean:103	165	0
+QParamPPMAST	physical	BaseCom dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:74	351	0
+QParamPPMAST	resourceMap	DensityMat dim	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:78	0	0
+QParamPPMAST	resourceAmp	ℝ	FormalRV/QParamSpecPPM/ScopedPackets/ScopedCheckedRunLoops.lean:83	0	0
+QParamPPMAST	atomsOnto	List QParamPPMAST	FormalRV/QParamSpecPPM/ScopedPackets/TargetSequenceCut.lean:14	0	0
+QParamPPMAST	atoms	List QParamPPMAST	FormalRV/QParamSpecPPM/ScopedPackets/TargetSequenceCut.lean:19	82	0
+QParamPPMAST	chain	QParamPPMAST	FormalRV/QParamSpecPPM/ScopedPackets/TargetSequenceCut.lean:26	24	0
+QParamPPMAST	assemble	QParamPPMAST	FormalRV/QParamSpecPPM/ScopedPackets/TargetSequenceCut.lean:30	58	0
+QParamPPMAST	split	Option (QParamPPMAST × QParamPPMAST)	FormalRV/QParamSpecPPM/ScopedPackets/TargetSequenceCut.lean:36	729	0
+QParamPPMAST	cut	Option (QParamPPMAST × QParamPPMAST)	FormalRV/QParamSpecPPM/ScopedPackets/TargetSequenceCut.lean:51	7	0
+QParamPPMAST	ppmDenote	Option (BaseCom dim)	FormalRV/QParamSpecPPM/Semantics/Obligation.lean:80	14	1
+QParamPPMAST	measNorm	QParamPPMAST	FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean:38	17	1
+QParamPPMAST	leavesOf	List QParamPPMAST	FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean:57	4	1
+QParamPPMAST	normApp	QParamPPMAST	FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean:69	6	1
+QParamPPMAST	railNorm	QParamPPMAST	FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean:72	18	1
+QECProg (kernel)	stmtLedger	Ledger	FormalRV/QEC/Kernel/Residency.lean:150	1	1
+QECProg (kernel)	progLedger	Ledger	FormalRV/QEC/Kernel/Residency.lean:179	3	1
+QECProg (kernel)	stmtScan	Option SysState	FormalRV/QEC/Kernel/Syscall.lean:64	1	1
+QECProg (kernel)	syscallScan	Option SysState	FormalRV/QEC/Kernel/Syscall.lean:86	1	1
+QECProg (kernel)	protectedRound	QECProg	FormalRV/QEC/Semantics/SyscallInsertion.lean:56	1	1
+QECProg (kernel)	protectedLoop	QECProg	FormalRV/QEC/Semantics/SyscallInsertion.lean:61	0	1
+QECProg (kernel)	normStmt	QECStmt	FormalRV/QParamQEC/AncBand.lean:177	0	1
+QECProg (kernel)	normProg	QECProg	FormalRV/QParamQEC/AncBand.lean:200	0	1
+QECProg (kernel)	rebase	QECProg	FormalRV/QParamQEC/AncBand.lean:267	19	1
+QECProg (kernel)	iteProg	QECProg	FormalRV/QParamQEC/File.lean:759	1	1
+QECProg (kernel)	callProg	QECProg	FormalRV/QParamQEC/File.lean:772	1	1
+QECProg (kernel)	seqAll	QECProg	FormalRV/QParamQEC/File.lean:853	79	1
+QECProg (kernel)	groundStmt	QECStmt	FormalRV/QParamQEC/File.lean:2998	0	1
+QECProg (kernel)	groundProg	QECProg	FormalRV/QParamQEC/File.lean:3022	0	1
+QECProg (kernel)	fill	QECProg × St	FormalRV/QParamQEC/SurfaceFill.lean:160	4	1
+QECProg (kernel)	prune	QECProg	FormalRV/QParamQEC/SurfaceFill.lean:257	0	1
+QECProg (kernel)	addCArg	QECProg	FormalRV/QParamQEC/SurfaceFill.lean:279	0	1
+QECProg (kernel)	addRegArg	QECProg	FormalRV/QParamQEC/SurfaceFill.lean:309	0	1
+QecProgS	compileB	QECProg	FormalRV/QEC/Kernel/Board.lean:67	3	1
+QecProgS	compileStmt	QECProg	FormalRV/QEC/Kernel/Compile.lean:90	8	1
+QecProgS	compileK	QECProg	FormalRV/QEC/Kernel/Compile.lean:109	31	1
+QecProgS	schedStmt	SysProg	FormalRV/System/Compile.lean:500	0	1
+QecProgS	schedIn	SysProg	FormalRV/System/Compile.lean:541	0	1
+QecProgS	sched	SysProg	FormalRV/System/Compile.lean:1018	4	1
+QecProgS	schedInit	SysProg	FormalRV/System/Compile.lean:1045	0	1
+SysProg	prepend	SysProg	FormalRV/Compile/System/Physical/QecSystemControl.lean:53	37	0
+SysProg	history	List Event	FormalRV/Compile/System/Physical/SystemGuardAssembly.lean:26	114	0
+SysProg	before	SysProg	FormalRV/Compile/System/Physical/SystemGuardTransfers.lean:16	592	0
+SysProg	program	SysProg	FormalRV/Compile/System/Protocol/SystemTraversal.lean:19	782	0
+SysProg	suffix	SysProg	FormalRV/Examples/CompiledTextGuards/Source.lean:50	31	0
+SysProg	boundary	SysProg	FormalRV/Examples/FrameExecution/Controls.lean:36	84	0
+SysProg	body	SysProg	FormalRV/Examples/GE2021PreparationShared/RelocationInput.lean:51	1497	0
+SysProg	findLoop	Option SysProg	FormalRV/Examples/GE2021Readout/MaintenanceSource.lean:14	6	0
+SysProg	stmtsOf	List SysProg	FormalRV/QParamSpecSys/Core/Schedule.lean:534	0	1
+SysProg	substProg	SysProg	FormalRV/QParamSpecSys/Core/Spec.lean:209	4	1
+SysProg	resolveStep	SysProg	FormalRV/QParamSpecSys/Core/Spec.lean:285	1	1
+SysProg	resolveAux	SysProg	FormalRV/QParamSpecSys/Core/Spec.lean:303	0	1
+SysProg	resolve	SysProg	FormalRV/QParamSpecSys/Core/Spec.lean:309	142	1
+SysProg	dropIdle	SysProg	FormalRV/QParamSpecSys/Core/Spec.lean:1344	0	1
+SysProg	check	Option Ledger	FormalRV/QParamSpecSys/Execution/Lifetimes.lean:135	677	1
+SysProg	check	Option State	FormalRV/QParamSpecSys/Execution/Protocol.lean:132	677	1
+SysProg	sequence	SysProg	FormalRV/QParamSpecSys/Instrument/ScopedInstrumentSchedule.lean:15	148	0
+SysProg	inventory	List Event	FormalRV/QParamSpecSys/Instrument/SystemPotentialSSA.lean:19	162	0
+SysProg	executionInventory	List Event	FormalRV/QParamSpecSys/Instrument/SystemPotentialSSA.lean:146	11	0
+SysProg	attach	SysProg	FormalRV/QParamSpecSys/Materialize/PrimitiveSourcePrefix.lean:13	68	0
+SysProg	program	SysProg	FormalRV/QParamSpecSys/Materialize/QuantumRegisterMap.lean:18	782	0
+SysProg	spine	SysProg	FormalRV/QParamSys/Parser.lean:537	286	1
+SysProg	flatten	List SysProg	FormalRV/QParamSys/Parser.lean:1114	97	1
+SysProg	seqNorm	SysProg	FormalRV/QParamSys/Parser.lean:1123	2	1
+SysProg	shift	SysProg	FormalRV/System/Compile.lean:471	120	1
+SysProg	toTrace	VM.Trace	FormalRV/System/Compile.lean:784	1	1
+SysProg	seqAll	SysProg	FormalRV/System/PPMListing.lean:136	79	1
+SysProg	spineOf	SysProg	FormalRV/System/PhysicalLowering.lean:109	1	1
+SysProg	spineOf	SysProg	FormalRV/System/RecordBands.lean:135	1	1
+SysProg	annotate	SysProg	FormalRV/System/RecordBands.lean:161	3	1
+QParamQEC Prog	targetSeq	Prog	FormalRV/Compile/Artifact/ArtifactRead.lean:221	0	1
+QParamQEC Prog	leaf	Option Stmt	FormalRV/Compile/Extraction/ExtractionLoops.lean:54	400	0
+QParamQEC Prog	expand	Option (List Prog)	FormalRV/Compile/Extraction/ExtractionLoops.lean:80	272	0
+QParamQEC Prog	sequence	Prog	FormalRV/Compile/Extraction/ExtractionLoops.lean:115	148	0
+QParamQEC Prog	program	Prog	FormalRV/Compile/Lowering/RecordCompiler/DescendingCounterSyntax.lean:19	782	1
+QParamQEC Prog	instructions	List Prog	FormalRV/Compile/Lowering/RecordCompiler/RecordChoiceSyntax.lean:15	157	1
+QParamQEC Prog	program	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Compile/Lowering/RecordCompiler/RecordContextLoopExecution.lean:105	782	1
+QParamQEC Prog	statement	Stmt	FormalRV/Compile/Lowering/Resources/ProgramRelocation.lean:43	62	1
+QParamQEC Prog	program	Prog	FormalRV/Compile/Lowering/Resources/ProgramRelocation.lean:80	782	1
+QParamQEC Prog	Result.program	Prog	FormalRV/Compile/Lowering/Scoped/RecursiveRecordGuard.lean:28	782	1
+QParamQEC Prog	loop	Prog	FormalRV/Compile/Lowering/Scoped/ScopedChoiceSyntax.lean:16	270	1
+QParamQEC Prog	pack	Prog	FormalRV/Compile/Lowering/Scoped/ScopedControlLowering.lean:15	14	1
+QParamQEC Prog	program	Prog	FormalRV/Compile/Lowering/Scoped/ScopedLoopSyntax.lean:23	782	1
+QParamQEC Prog	statements	List Stmt	FormalRV/Compile/NativePlan/EmittedExtraction.lean:128	4	1
+QParamQEC Prog	sequence	Prog	FormalRV/Compile/NativePlan/NativePlanCoverage.lean:55	148	1
+QParamQEC Prog	assemble	Prog	FormalRV/Compile/NativePlan/NativeResourceRegions.lean:171	58	1
+QParamQEC Prog	seqAll	Prog	FormalRV/Compile/Passes/AllocationSound.lean:1738	79	1
+QParamQEC Prog	cStmt	Stmt	FormalRV/Compile/Passes/LayoutConv.lean:162	4	1
+QParamQEC Prog	cProg	Prog	FormalRV/Compile/Passes/LayoutConv.lean:265	4	1
+QParamQEC Prog	ofItems	Prog	FormalRV/Compile/Passes/LayoutConv.lean:300	4	1
+QParamQEC Prog	items	List Prog	FormalRV/Compile/Passes/LayoutConv.lean:306	118	1
+QParamQEC Prog	normal	Prog	FormalRV/Compile/Passes/LayoutConv.lean:313	28	1
+QParamQEC Prog	seqList	Prog	FormalRV/Compile/Passes/LayoutRules.lean:876	6	1
+QParamQEC Prog	denoteTarget	Option (State (Matrix d d ℂ))	FormalRV/Compile/Validation/ValidatedAdaptive.lean:139	2	1
+QParamQEC Prog	denoteTarget	Option (State (Matrix d d ℂ))	FormalRV/Compile/Validation/ValidatedSequence.lean:310	2	1
+QParamQEC Prog	denoteMeasurement	Option (Matrix d d ℂ)	FormalRV/Compile/Validation/ValidatedSurgery.lean:44	1	1
+QParamQEC Prog	corrupt	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Examples/CompilerExport/AffineLoopRecords.lean:123	3	1
+QParamQEC Prog	changeExtract	Prog	FormalRV/Examples/CompilerExport/ArtifactControls.lean:247	0	0
+QParamQEC Prog	corrupt	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Examples/CompilerExport/ChoiceRecordsQuantum.lean:43	3	1
+QParamQEC Prog	corruptMagic	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Examples/CompilerExport/CommonReceipt.lean:58	0	1
+QParamQEC Prog	unguard	Prog	FormalRV/Examples/CompilerExport/ConstructedGuardQuantum.lean:28	1	1
+QParamQEC Prog	nestTarget	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Examples/CompilerExport/DynamicQuantumControls.lean:46	0	1
+QParamQEC Prog	withoutHelpers	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Examples/CompilerExport/GeneratedRetainedCallLink.lean:46	0	1
+QParamQEC Prog	mutate	Prog	FormalRV/Examples/CompilerExport/LocalSequenceQuantum.lean:14	1	1
+QParamQEC Prog	wrongMagic	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Examples/CompilerExport/LoopGap.lean:48	1	1
+QParamQEC Prog	staleFinal	FormalRV.QParamQEC.Syntax.Prog	FormalRV/Examples/CompilerExport/MixedLoopRecords.lean:55	0	1
+QParamQEC Prog	statements	List Stmt	FormalRV/Examples/CompilerExport/NativePlanPortBoundsControls.lean:60	4	1
+QParamQEC Prog	alter	Prog	FormalRV/Examples/LocalProtocols/Audit.lean:54	0	1
+QParamQEC Prog	Prog.spine	List Prog	FormalRV/QParamQEC/Syntax.lean:155	286	1

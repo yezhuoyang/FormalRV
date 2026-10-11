@@ -1,0 +1,2 @@
+self-test OK: 13 detector(s), all fired on the synthetic sample
+FAIL: no .prog files under C:\Users\yezhu\GitRepos\FormalRV\Exercise\programs

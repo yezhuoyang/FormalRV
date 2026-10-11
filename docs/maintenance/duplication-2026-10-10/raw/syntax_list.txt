@@ -1,0 +1,25 @@
+[self-test] detector fire-and-stay-silent: 5/5 OK
+
+PPM: 5 program-IR declaration(s)
+      PPMProg                                FormalRV/PPM/Syntax/Program.lean
+      PPMStmt                                FormalRV/PPM/Syntax/Program.lean
+      PPMSym                                 FormalRV/Descent/Parametric.lean
+      RotNProg                               FormalRV/Descent/AngleDepth.lean
+      StabProgram                            FormalRV/PPM/Compiler/StabProgram.lean
+
+QEC: 10 program-IR declaration(s)
+      Circ                                   FormalRV/QEC/FrontendAlgebraic.lean
+      LSProg                                 FormalRV/QEC/Parametric/Surgery.lean
+      PhysProgS                              FormalRV/QEC/Parametric/PhysProg.lean
+      PhysStmtS                              FormalRV/QEC/Parametric/PhysProg.lean
+      QECProg                                FormalRV/QEC/Kernel/Syntax.lean
+      QECStmt                                FormalRV/QEC/Kernel/Syntax.lean
+      QecProg                                FormalRV/QEC/Parametric/Lower.lean
+      QecProgS                               FormalRV/QEC/Parametric/Syntax.lean
+      QecStmt                                FormalRV/QEC/Parametric/Lower.lean
+      QecStmtS                               FormalRV/QEC/Parametric/Syntax.lean
+
+System: 1 program-IR declaration(s)
+      SysProg                                FormalRV/System/SysProg.lean
+
+Codegen: 0 program-IR declaration(s)
