@@ -320,3 +320,45 @@ All three would be refused `UNCHECKED_FIELD` (`qubits_min`) by `--require-specs`
 Masked slots (F23) are not a cause: no `syndrome` cell appears in the read counts of any paper
 listing.
 
+## 7. Enforcement: design input from the Gidney2025 lane (formalrv-e1, 2026-10-11)
+
+1. *Routes.* The `local-rounds` exemption is two facts, and the listing should carry both as syntax
+   the VM checks, not a flag it trusts. (a) Inside the helper: every two-qubit gate joins a check
+   ancilla of the helper's own requested group to a data site `dbase + i` with `i` in the support of
+   the check that ancilla measures, and the code is one planar patch (C4's rule under
+   `local-rounds`); it reads only the helper and the code declaration, so the VM can redo it per
+   helper. (b) At every call: the argument bound to `dbase` is one whole block of that code (what L2b
+   proves); the listing would carry, per call, the family and the block index, and the VM checks the
+   linear identity exactly and the index range with its own interval reading; a call it cannot show
+   is refused, i.e. the helper keeps its routes. A helper-level mark plus a per-call annotation: new
+   listing syntax (printer, VM reader, Lean listing reader). Until then rule 1 is a report on that
+   helper.
+2. *The never-written cell.* Intended and stated in the source: `gUnloop3Step` reads a boundary
+   sentinel one slot above the forward loop's 35; `gUnloop3`'s contract has
+   `|0⟩_q[recBase + (W3a-2)*W3b]` in `assumes` and `ensures`, discharged from the program's all-zero
+   initial record register. So in the semantics the proofs use a never-written record cell holds its
+   initial 0. Missing: the same sentence at the machine level (MachineSpectable, the VM's semantics).
+   For enforcement the rule should not vanish with that sentence, since its value is catching a
+   wrong address: a read with no producer is refused unless the listing declares the cell initial (a
+   declaration the VM counts as a producer at time 0), printed by the compiler only from an explicit
+   source statement (a small `.prog`/`.qppm` form matching the contract's `|0⟩`).
+3. *Undecoded syndrome on the current point.* Expected to be hull gaps, or streamed decodes not
+   credited by the port comparison: `stream-decodes` changes only a decode's kind and time, and each
+   band still gets one decode over the whole band. To be settled from the first offending intervals.
+4. *Rewrites.* A narrower rule rather than record SSA: the listings reuse bands by design. What
+   matters is that no value is lost: a write to a cell starts no earlier than the end of every earlier
+   read or decode of it, and a syndrome band is decoded before it is rewritten. The compiler checks
+   this as the order of dependent operations (C6); the VM's version should refuse none of the three
+   listings, and a refusal would be a finding.
+5. *`qubits_min` / `runtime_min`.* Placeholders (`1 total`, `1 ns`) that the direct `.qec` interface
+   requires. Port the rule instead of dropping the fields: the VM accepts a declared minimum only
+   when its own lower bound supports it (for 1 and 1: an unconditional operation of nonzero duration
+   on a qubit) and refuses any other. Then `--require-specs` has nothing unchecked and no paper
+   listing is regenerated.
+
+**Proposed order of enforcement.** (A) VM only, no new syntax: the "no value lost" rule (4) and the
+supported-minimum rule (5), each reported first on the corpus and the paper listings, then refused.
+(B) With a small source and listing form each: the initial-cell declaration (2), a statement or
+exemption for resets by measurement (GE2021, rule 2 of §2), the checked `local-rounds` marks (1).
+(C) The undecoded-syndrome count (3) is investigated before rule 4 of §2 can refuse.
+
