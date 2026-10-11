@@ -440,3 +440,46 @@ lake slot.
    `prepW` of `autoKet` on the nine ancilla wires, where (sites x y z p1 q1 p2 q2 p3 q3, as
    `ToCirc.prepAutoCirc`)
    `autoKet v = (1/8)·(sqrt 8)⁻¹ · cczPhase (v 0) (v 1) (v 2) · pr (v 3) (v 4) (v 1) (v 2) · pr (v 5) (v 6) (v 0) (v 2) · pr (v 7) (v 8) (v 0) (v 1)`.
+
+### 8.15 Status (2026-10-11): the Lean proof, the `.qec` syntax and the negated guard's source meaning
+
+Of the five items above, item 3 and the first half of item 1 are installed.
+
+- **The `.qec` syntax (item 3), `c580304d`.** `CSel.not` and `MagicKind.autoCczState` are in
+  `FormalRV/QParamQEC/Syntax.lean`, with the readers, the printer, KernelEq and the `QecSemantics.selector` arm
+  `| .not c => do let b ← selector env s c; pure (!b)`.
+- **A negated guard is control flow (item 1, first half), `c60b56fb`.**
+  - `Instrument.evalBody` runs the body of `condNot c b` when record `c` is false and is the identity step
+    otherwise. `condNot` is no longer in `IsLeaf`.
+  - The source execution stack has the matching action `SourceExecution.Action.guardNot` (`run`, `expandBody`,
+    `run_guardNot_true`), with its cases in the fuel, call-budget, traversal, effect, counter-expansion and
+    context-transport modules, in the encoding simulation, and in the recursion admission
+    (`ReportedSourceConstruction.Admitted.guardNot`, `NativePlanRecursion.selfBody`).
+  - `ClonePass.eraseCalls` renames the calls inside the body.
+  - `StreamZ` reads `when !` as window structure, as it reads `when` (`kraus`, `AllAtoms`, `WinL`, `Rewrites`,
+    `RewritesR`, `Obl`, `rewrite`, `LeafWin`); it was an opaque atom there.
+  - `FormalRV.Targets.All` builds on it.
+- **What still refuses `when !`.** `Desugar` keeps the guard whole (the congruence is provable now and is not
+  yet a rule); `Hygiene.alphaB`; L4 `select` (no rule); `SourceDerivationProducer`; `ValidationTraversal`;
+  `AllocatedNormalization.runFragment`. So a program that uses one is still not verified end to end, and
+  `Qec_lowering.s_accx_status` still says so.
+- **`|AutoCCZ>`.** Unchanged: an `Instrument` leaf that the canonical source algebra refuses (no nine-site
+  carrier yet).
+
+**Decision for items 2 and 4 (`when !` in L4 and L5).** VQEC does not get the nodes `guardNot` and
+`condFrameNot`. `VProg.guard` and `VLeaf.condFrame` (`Compile/Passes/Select.lean`) take a polarity
+`(neg : Bool)` instead:
+- source meaning: the body runs when `records site != neg`;
+- target: the selector is `.not sel` when `neg`, `sel` otherwise;
+- so the four simulation lemmas (`simK_condFrame`, `simK_condFrameSrc`, `simK_guard`, `simK_guardSrc` in
+  `LayoutSound`) and their M twins are stated once for both polarities, and an induction over `Lays` keeps its
+  cases. Two new nodes would have doubled each of them.
+- About 50 modules of `Compile/Passes` name the two constructors and take the extra argument.
+
+**The preparation.** The L5 preparation path is written over `MagicSpecies` (`PreparationExecution.arity` and
+`ket`, `deliveryOf`, `prepStmt`, the `Encoding.deliver` law). The source keeps its constructor `prepAutoCcz`
+(8.3). How the nine-site state enters that path (a preparation kind of the pass layer that covers the three
+species and `|AutoCCZ>`, or a leaf of its own) is decided when the polarity change is in.
+
+**Order from here.** The polarity through L4 and L5 with the M twins; the Desugar congruence and the Hygiene
+renaming law for `condNot`; then the nine-site carrier and the delivery law (item 5).

@@ -35,8 +35,8 @@ let layout_status =
 
 (** The S-ACCX constructs the chain lowers (`when !m`, `prepare |AutoCCZ>`;
     docs/design/CCZ_SELECTION_PASS.md §8.12): byte-identical to R1, but no Lean L4/L5 rule covers
-    them yet (their `Instrument` source semantics is an unsupported leaf), so a program that
-    uses one is not verified end to end. *)
+    them yet (§8.15: `when !` has its source meaning in `Instrument`; `|AutoCCZ>` is still a leaf
+    the canonical source algebra refuses), so a program that uses one is not verified end to end. *)
 let s_accx_status =
   "`when !` / `|AutoCCZ>`: lowered by the chain, L4/L5 Lean proof pending, not verified end to end"
 
