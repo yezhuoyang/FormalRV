@@ -206,6 +206,15 @@ paper listings the staged compiler's checkers (C4, L1, L3, K6, C6) establish rou
 through a compiler fault those miss or a hand edit; "a parity reads decoded bits" has no listing-level checker. Ports await the
 owner's decision per rule.
 
+**Every listing of the Python tests, on both VMs (2026-10-11, [section 8](VM_RULES_PYTHON_ONLY_2026-10-11.md)).** 2,290 cases from the
+145 Python-only test modules: both VMs pass 1,170 (1,080 with the same figures; the OCaml bound is never below the Python figure),
+both refuse 937, only the Python VM refuses 140, only the OCaml VM refuses 43. The 140 are the rule families above and one family
+the pairs had missed, the guard rules: a guard's selector is read just before the guard, and the guarded body starts after that
+read ends. On the paper listings the read is printed, but in Gidney2025 (93 of 106 guards) and GE2021 (139 of 140) the body starts
+before it, in most of them entirely; Cain–Xu complies (74 of 75). The body does wait for the selector's decode, so the under-charge
+is one frame-update time (40 ns) per guard. The compiler lane confirmed it as a scheduling artefact and will order the guard after
+its read at the next re-recording; the VM gets a report-only count first.
+
 ## S10. Evidence that rests on Python evaluators
 
 GE2021's gap-report "program end" figures are `fast_span.py` output and its "idle data kept alive" verdicts `admission.py`'s;

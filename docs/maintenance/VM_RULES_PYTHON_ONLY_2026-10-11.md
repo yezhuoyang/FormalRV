@@ -362,3 +362,113 @@ supported-minimum rule (5), each reported first on the corpus and the paper list
 exemption for resets by measurement (GE2021, rule 2 of §2), the checked `local-rounds` marks (1).
 (C) The undecoded-syndrome count (3) is investigated before rule 4 of §2 can refuse.
 
+
+## 8. Every listing of the Python tests, put to both VMs (2026-10-11)
+
+Sections 1-2 compare 98 hand-made pairs. This section compares everything the Python tests run.
+The 145 test modules that use only the Python VM (146 less `test_qec_text_cli.py`, which builds the
+compiler) were run once with a recording wrapper around `parse_source`, `execute` and the three
+analyses built on them (`audit_guard_paths`, `audit_guard_dependencies`, `audit_potential_ssa`):
+814 tests pass, 1 needs the compiler. Each distinct listing (with the machine fields a test changed
+in memory written into its machine line) was then given to the OCaml VM of `2668c9b8`
+(`--json --validate-resources`). Scripts, the call log and the result table are in
+`D:/formalrv_work/soundness-20261010/pytests-capture/` (`vmcapture.py`, `compare.py`, `compare.tsv`).
+For `audit_guard_paths` the Python figures are the largest time and qubit count over all guard
+paths. Not compared: 61 calls (other arguments, a source changed in memory, a source not read from
+text).
+
+| Python entry | Cases | Both pass, same figures | Both pass, OCaml above | Both pass, no figure | Both refuse | Python refuses, OCaml validates | Python passes, OCaml refuses |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `execute`, `parse_source` | 1,994 | 999 | 72 | 0 | 816 | 105 | 2 |
+| `audit_guard_paths` | 279 | 81 | 12 | 0 | 115 | 31 | 40 |
+| `audit_guard_dependencies` | 4 | 0 | 0 | 1 | 0 | 3 | 0 |
+| `audit_potential_ssa` | 13 | 0 | 0 | 5 | 6 | 1 | 1 |
+| Total | 2,290 | 1,080 | 84 | 6 | 937 | 140 | 43 |
+
+**The OCaml bound is never below the Python figure.** In the 84 cases where it is above, the
+difference is a declared call span or contract charged in full where the Python VM charges the
+operations that ran (for example a call with an empty body: 0 ns against its declared 3,000 ns).
+Of the 142 modules with a compared case, 78 have no disagreement.
+
+**Python refuses, the OCaml VM validates (140 cases).** "Counted" is the number of those cases in
+which the report-only `protocol_findings` of section 6 count something.
+
+| Python code | Cases | Counted | Rule of section 1, or new |
+|---|---:|---:|---|
+| ROUTE_REQUIRED, GADGET_ROUTE_REQUIRED | 21 | 21 | 1, 14 |
+| DECODE_REQUIRED | 12 | 12 | 2 |
+| PENDING_SYNDROME | 12 | 12 | 4 |
+| RECORD_NOT_READY | 9 | 8 | 3; the uncounted case is a producer under a guard (below) |
+| RECORD_OVERWRITE, SSA_POTENTIAL_RECORD | 5 | 5 | 5 |
+| DEPENDENCY_ORDER | 5 | 4 | 11 |
+| LOWER_BOUND_UNSUPPORTED | 15 | 0 | 6 (a count is in the second report-only step) |
+| CALL_OWNERSHIP, GADGET_BORROW, GADGET_MEMORY_BUDGET | 19 | 0 | 9, 10: the OCaml semantics are the rule of record |
+| GADGET_INTERFACE, UNBOUND_PARAMETER in an interface clause | 17 | 0 | 14 |
+| GADGET_RETURN, PROGRAM_RETURN, GADGET_PROFILE, GADGET_BOUNDS | 5 | 0 | 7, 8, 12, 13 |
+| **GUARD_NOT_READY** | 11 | 0 | **new** (below) |
+| **GUARD_SELECTOR_SERVICE** | 5 | 0 | **new** (below) |
+| EMPTY_RANGE | 1 | 0 | new, low: a read of a reversed range `c[1:-1]` is read as no cell |
+| UNSUPPORTED_CONTROL | 3 | 0 | not a rule: `execute` has no guards, the path analysis has |
+
+**Python passes, the OCaml VM refuses (43 cases).** 39 DUPLICATE_OPERAND: a guard whose selector
+groups overlap (`when c[0:1], c[1]:`), which the Python analysis counts as separate traffic. 3
+CAPACITY_NOT_ADMITTED: call storage held from first to last use (rule 10), and a loop the OCaml VM
+charges at the bound over its trips. 1 UNIT: a decode with a qubit operand after `input_ns=... ns`,
+a form the Python reader accepts and no compiler prints.
+
+**New: the guard rules.** They are not in `execute` and so not in sections 1-2; they are in
+`ftq_vm/guard_dependencies.py`, which `audit_guard_paths` runs first.
+- *Selector service.* The statements just before `when SEL:` are classical-only reads of exactly
+  the selector's groups (`SEL -> pauli_frame_update` with no target); otherwise
+  GUARD_SELECTOR_SERVICE.
+- *Readiness.* Every statement and call of the body starts at or after the end of that read;
+  otherwise GUARD_NOT_READY.
+- The OCaml VM has neither. It enters the selector's cells as reads at the body's start
+  (`resource_vm.ml`, the `when` case), so the selector must be written and decoded by then, and the
+  body is charged whether or not it runs.
+- *A producer under a guard.* `test_guard_paths.py::test_skipped_record_cannot_be_decoded`: a
+  cell written only inside `when c[0]:` and decoded after the guard. On the path that skips the
+  guard the Python VM refuses RECORD_NOT_READY; the OCaml VM validates and counts nothing, by the
+  convention of section 6 that a producer under a guard counts as run. A rule that refuses a read
+  of a never-written cell has to drop that convention for readers outside the guard.
+
+**The guard rules on the paper listings** (a census of the text per guard site, plain-integer times
+only; `guard_census.py` beside the other scripts). Every guard has its selector read just before
+it. The read's time is another matter:
+
+| Listing | Guards | Body starts before the read ends | of which every body statement does | Complies | Symbolic times, not compared |
+|---|---:|---:|---:|---:|---:|
+| Gidney2025 `PaperMachine_q1M` | 106 | 93 | 88 | 0 | 13 |
+| Gidney2025 `Counterfactual_q1055k_local` | 106 | 93 | 88 | 0 | 13 |
+| GE2021 (`GE2021.sysprog`) | 140 | 139 | 133 | 0 | 1 |
+| CainXu2026 (`CainXu2026.sysprog`) | 75 | 0 | 0 | 74 | 1 |
+
+Example, `PaperMachine_q1M` lines 11002-11004, gadget `synthItemZ7__Hot2` (spans 408,515 ns): the
+selector `c[rv_qrec + 48:rv_qrec + 49]` is a parity at 198,476 ns, decoded from 198,540 ns and ready
+at 208,540 ns. The guarded body starts at 208,540 ns (a patch request, then CZ gates on the data
+patch at 243,690 ns). The selector's read is printed at 408,475 ns, the last 40 ns of the gadget.
+So the body waits for the decode, which is what the OCaml VM checks, and the printed read gates
+nothing. In the Gidney2025 listings the shortfall is 40 ns to 709,008 ns (median 177,210 ns).
+Placing the read right after the decode costs one `pauli_frame_update_ns` (40 ns) per guard, so no
+figure is expected to move visibly; the finding is that the two listings print a selector read
+that the Python rule would refuse and that no evaluator of record examines.
+
+The lane's answer (formalrv-e1, 2026-10-11): not intended. The expansion emits the read and then
+the guard (`sysc_expand.ml:2978-2979`), but the scheduler ties the guard only to the selector's
+cells: the read writes no cell, so nothing orders the two, and with `pack-loops` a guard is placed
+as one block by its footprint and the read lands after it (their reading of the code, not replayed;
+the Cain-Xu guards probably take the unpacked path, laid out in program order). The physical order
+is decode, read, branch, so a body that starts when the selector is decoded has not paid for
+reading it: the Python rule is right. Agreed: (1) the compiler makes a guard start no earlier than
+the end of its selector read, with the next re-recording of the points, and reports the change in
+run time (expected well under 0.01 d on Gidney2025); (2) the VM counts it report-only in
+`protocol_findings` (guards whose body starts before their selector read ends, guards with no
+read), which should then read 0 on the paper listings, and the owner decides on enforcing.
+
+**What this changes for the migration.** The comparison is the port of the Python tests: each case
+is a listing and the OCaml verdict on it, so the dune test of `ftq_vm/ocaml/test` can hold all
+2,290 (base listings and the edits the tests make, not 2,290 files). The 1,170 cases where both
+pass and the 937 where both refuse need nothing else. The 140 Python-only refusals enter with the
+OCaml verdict of today and the Python code as a note, and change to refusals rule by rule as the
+owner decides. A further 94 tests make no VM call (they test the Python analyses' own output) and go
+with those analyses.
