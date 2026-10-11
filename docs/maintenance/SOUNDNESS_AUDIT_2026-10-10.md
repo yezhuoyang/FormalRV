@@ -23,7 +23,7 @@ owners (formalrv-e1, formalrv-17).
 | S11 | low | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not count them as encoded blocks | fix written by the compiler lane (`a9b55640`, landing after the reference round); on the current Gidney2025 point only the block-time totals move, by 0.0012% |
 | S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; to be installed with the compiler lane after the current proof unit |
 | S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the READMEs now say what the OCaml VM does; the listings themselves are open |
-| S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found 2026-10-11 while scoping T7; the readout's frequency is proved (`qφ_kernel`), the masses are numerical; owner decision: drop `wordRev` from the event |
+| S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found while scoping T7 (2026-10-11), confirmed by the program's lane from the program text; owner decision the same day: drop `wordRev`; the text is prepared with the S12 conjunct, the Lean side is to do |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -389,7 +389,9 @@ rule, listing, resource figure or point folder). The third `wordRev`, in `≠ 0`
 point the gradient has fewer bits than the registers (`g < w`), so the readout is the banded transform: the record word is
 still the frequency, and the 1/8 has to be argued for that transform (T7).
 
-**Open (owner).** Drop `wordRev` in the three places of the `outcomes` column of `main.spec.prog` (the event then reads
-`c[cb, cb + mx)` and `c[cb + mx + (mx-1)*(gradBits-1), … + my)`). No gadget body and no resource figure changes; the stages are
-regenerated and the modules that parse the column re-elaborate (`TopOutcome`, `TopDist` with `goodM`, `TopDist2` and what imports
-them). The outcome events of GE2021 and Cain–Xu were not examined.
+**Decided (owner, 2026-10-11): drop `wordRev`.** The event reads `c[cb, cb + mx)` and
+`c[cb + mx + (mx-1)*(gradBits-1), … + my)` as recorded, and `c[cb, cb + mx) ≠ 0`. Prepared with the S12 conjunct on one branch
+(`main.spec.prog` and the regenerated `main.spec.qppm`; the `.qec` does not carry the column and is unchanged, so no listing, no
+resource figure and no point folder moves). To do: the Lean side (`TopOutcome`, `TopDist.goodM`, `TopDist2` and what imports
+them), then T7 for the banded readout, T8 and T9 for the corrected event. The outcome event of Cain–Xu reads its record bands
+directly; GE2021's top specification has no `outcomes` column.
