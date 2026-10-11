@@ -26,6 +26,7 @@ def Compatible (leaf : Instrument.Context → QParamPPMAST → Prop) : SourceExe
   | .leaf ctx program => leaf ctx program
   | .seq first second => Compatible leaf first ∧ Compatible leaf second
   | .guard _ _ body => Compatible leaf body
+  | .guardNot _ _ body => Compatible leaf body
 
 private theorem collect_map (f : Instrument.Step α) (g : Instrument.Step β)
     (transform : Instrument.State α → Instrument.State β) (states : List (Instrument.State α))
@@ -64,6 +65,11 @@ theorem run_natural (logical : Instrument.LeafAlgebra (Matrix L L ℂ))
       split
       · exact ih ha state
       · rfl
+  | guardNot ctx site body ih =>
+      simp only [SourceExecution.run, stateMap]
+      split
+      · rfl
+      · exact ih ha state
 
 /-- Exactly the grounded products used by a source leaf must intertwine. Unsupported source
 leaves still return errors on both sides; this predicate never turns one into an executable leaf. -/

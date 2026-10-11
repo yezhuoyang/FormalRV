@@ -355,9 +355,9 @@ def binderOK (R : String → List String) (σ : Ren) (v v' : String) (b : QParam
   (v' == v || (!(below R b).contains v && !(below R b).contains v')) && v != idxVar &&
     v' != idxVar && (free [] b).all fun x ↦ x == v || rn σ x != v'
 
-/-- The executable leaves (`Instrument.IsLeaf`), decided.  ⚠ STAGE 2: `condNot` is an
-`Instrument` leaf but NOT one here — the α-variant check refuses it (see `alphaB`); its renaming
-law needs the structural `evalBody` arm of stage 3 (`CCZ_SELECTION_PASS.md` §8.6). -/
+/-- The executable leaves (`Instrument.IsLeaf`), decided.  A negated guard `condNot` is control
+flow, not a leaf; the α-variant check still refuses it (see `alphaB`) because its renaming law is
+not proved yet (`CCZ_SELECTION_PASS.md` §8.6). -/
 def isLeafB : QParamPPMAST → Bool
   | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ | .frameC _ | .prepMagic _ _ |
       .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ | .prepAutoCcz _ => true
@@ -378,7 +378,7 @@ def alphaB (R : String → List String) : Ren → QParamPPMAST → QParamPPMAST 
   | σ, .forRangeDown v hi b, .forRangeDown v' hi' b' =>
       hi' == renE σ hi && binderOK R σ v v' b && alphaB R ((v, v') :: σ) b b'
   | σ, .call n args m, .call n' args' m' => n' == n && args' == args.map (renE σ) && m' == renM σ m
-  -- ⚠ STAGE 2 REFUSAL: a negated guard is an `Instrument` leaf whose body would need renaming
+  -- ⚠ REFUSAL: a negated guard's body would need renaming, and that law is not proved yet
   | _, .condNot _ _, _ => false
   | _, .nop, .nop => true
   | σ, p, p' => isLeafB p && p' == renLeaf σ p
@@ -1226,7 +1226,7 @@ theorem sourceLeaf_respects (dc lw : Nat) : RespectsRen (CanonicalPreparation.so
   | rot r => rfl
   | frameC r => rfl
   | parityC v n s q d => rfl
-  -- the canonical source leaf has no `|AutoCCZ>` carrier in stage 2: both sides are its error
+  -- the canonical source leaf has no `|AutoCCZ>` carrier yet: both sides are its error
   | prepAutoCcz d => rfl
   | _ => simp [isLeafB] at hp
 

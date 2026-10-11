@@ -20,6 +20,7 @@ def sourceBounds (width : Nat) : SourceExecution.Action → Bool
   | .skip => true
   | .seq first second => sourceBounds width first && sourceBounds width second
   | .guard _ _ body => sourceBounds width body
+  | .guardNot _ _ body => sourceBounds width body
   | .leaf ctx (.meas qubit _) => dataFactor width ctx ⟨qubit, .z, .q⟩
   | .leaf ctx (.measP factors _) | .leaf ctx (.frameP factors)
     | .leaf ctx (.ppmRot _ factors _ _ _ _ _ _) =>

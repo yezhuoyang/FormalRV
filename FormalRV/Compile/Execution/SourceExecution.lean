@@ -3,7 +3,7 @@ import FormalRV.QParamPPM.Instrument
 /-!
 Finite verification actions for the actual parametric PPM syntax. This expansion is a proof
 device; the source and emitted programs retain their loops and gadget calls. Each executable
-leaf keeps its own parameter, array, and placement context. Runtime guards remain guards, so
+leaf keeps its own parameter, array, and placement context. Runtime guards remain guards (a `when` and its other arm `when !`), so
 an unresolved call in a branch that is not taken does not become an eager expansion error.
 
 The interpreter below delegates every executable leaf to an arbitrary `LeafAlgebra`. In
@@ -25,6 +25,9 @@ inductive Action where
   | seq (first second : Action)
   | guard (ctx : Context) (site : CSite) (body : Action)
   | error (reason : Error)
+  /-- The other arm of a guard: the body runs when the record is false (`when !m`).  Appended at the
+  end, so that the earlier constructors keep their positions. -/
+  | guardNot (ctx : Context) (site : CSite) (body : Action)
 
 /-- Only sequencing parentheses and empty sequences are introduced by finite expansion. -/
 def sequence : List Action → Action
@@ -39,6 +42,8 @@ def run (leaf : LeafAlgebra α) : Action → Step α
   | .guard ctx site body, s =>
       if s.records site.reg (ctx.index site.idx) then run leaf body s else pureStep s
   | .error reason, _ => .error reason
+  | .guardNot ctx site body, s =>
+      if s.records site.reg (ctx.index site.idx) then pureStep s else run leaf body s
 
 abbrev CallExpansion := Context → String → List GExpr → MapExpr → Action
 
@@ -48,6 +53,7 @@ def expandBody (call : CallExpansion) (ctx : Context) : QParamPPMAST → Action
   | .nop => .skip
   | .app first second => .seq (expandBody call ctx first) (expandBody call ctx second)
   | .cond site body => .guard ctx site (expandBody call ctx body)
+  | .condNot site body => .guardNot ctx site (expandBody call ctx body)
   | .embed off body => expandBody call (ctx.embedded off) body
   | .ite pred first second =>
       if pred.eval ctx.env ctx.aenv then expandBody call ctx first else expandBody call ctx second
@@ -111,7 +117,7 @@ theorem run_expandBody (leaf : LeafAlgebra α) (calls : CallExpansion)
   | ppmRot negative factors exponent magic ancLo ancHi bitLo bitHi => rfl
   | parityC binder count source predicate site => rfl
   | prepAutoCcz site => rfl
-  | condNot site body _ => rfl
+  | condNot site body ih => simp only [expandBody, run, evalBody, ih]
 
 /-- Faithful expansion for every source AST, parameter and array environment, placement,
 runtime record state, and finite call budget. No leaf quantum correctness is assumed here. -/
@@ -138,6 +144,12 @@ theorem run_guard_false (leaf : LeafAlgebra α) (ctx : Context) (site : CSite) (
     run leaf (.guard ctx site body) state = pureStep state := by
   simp only [run, h, Bool.false_eq_true, ↓reduceIte]
 
+/-- A true record skips the body of the other arm, whatever its expansion holds. -/
+theorem run_guardNot_true (leaf : LeafAlgebra α) (ctx : Context) (site : CSite) (body : Action)
+    (state : State α) (h : state.records site.reg (ctx.index site.idx) = true) :
+    run leaf (.guardNot ctx site body) state = pureStep state := by
+  simp only [run, h, ↓reduceIte]
+
 /-- Leaf syntax is never erased by this structural proof device. -/
 theorem expand_leaf (gadgets : PPMGadgetEnv) (fuel : Nat) (ctx : Context)
     (program : QParamPPMAST) (h : IsLeaf program) :
@@ -148,6 +160,7 @@ theorem expand_leaf (gadgets : PPMGadgetEnv) (fuel : Nat) (ctx : Context)
 #verify_clean run_expandBody
 #verify_clean run_expand
 #verify_clean run_guard_false
+#verify_clean run_guardNot_true
 #verify_clean expand_leaf
 
 end FormalRV.Compile.SourceExecution

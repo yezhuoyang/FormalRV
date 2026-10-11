@@ -46,6 +46,7 @@ def Holds (leaf : Instrument.Context → QParamPPMAST → Prop) : SourceExecutio
   | .leaf ctx program => leaf ctx program
   | .seq a b => Holds leaf a ∧ Holds leaf b
   | .guard _ _ body => Holds leaf body
+  | .guardNot _ _ body => Holds leaf body
   | .error _ => False
 
 theorem sequence (leaf : Instrument.Context → QParamPPMAST → Prop)
@@ -102,6 +103,7 @@ theorem checks (action : SourceExecution.Action)
   | error reason => exact False.elim valid
   | leaf ctx program => exact valid
   | guard ctx site body ih => exact ih valid
+  | guardNot ctx site body ih => exact ih valid
   | seq a b ih₁ ih₂ =>
       obtain ⟨ha, hb⟩ := valid
       obtain ⟨sa, ca⟩ := ih₁ ha

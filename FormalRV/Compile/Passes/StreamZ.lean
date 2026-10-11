@@ -502,13 +502,14 @@ noncomputable def krausRun (f : Nat → Recs → KList d) : List Nat → Recs �
   | i :: is, r => (f i r).flatMap fun q => (krausRun f is q.1).map fun q' => (q'.1, q'.2 * q.2)
 
 /-- The Kraus branches of a window, from the records `r`: sequencing composes the operators
-(the later one on the left), a `when` reads the record it names, a loop runs its trips in the
-context of its binder. -/
+(the later one on the left), a `when` or `when !` reads the record it names, a loop runs its
+trips in the context of its binder. -/
 noncomputable def kraus (K : AtomK d) : Context → QParamPPMAST → Recs → KList d
   | _, .nop, r => [(r, 1)]
   | ctx, .app a b, r =>
       (kraus K ctx a r).flatMap fun q => (kraus K ctx b q.1).map fun q' => (q'.1, q'.2 * q.2)
   | ctx, .cond c b, r => if r c.reg (ctx.index c.idx) then kraus K ctx b r else [(r, 1)]
+  | ctx, .condNot c b, r => if r c.reg (ctx.index c.idx) then [(r, 1)] else kraus K ctx b r
   | ctx, .forRange v lo hi b, r =>
       krausRun (fun i => kraus K { ctx with env := (v, ctx.index lo + i) :: ctx.env } b)
         (List.range (ctx.index hi - ctx.index lo)) r
@@ -520,12 +521,13 @@ noncomputable def kraus (K : AtomK d) : Context → QParamPPMAST → Recs → KL
         (List.range (ctx.index hi)).reverse r
   | ctx, p, r => K ctx p r
 
-/-- The statements a window may hold: structure is `nop`, `;` and `when`; everything else is an
-atom, and `Pr` holds of every atom.  A loop, a branch or an embedding is not a window. -/
+/-- The statements a window may hold: structure is `nop`, `;`, `when` and `when !`; everything
+else is an atom, and `Pr` holds of every atom.  A loop, a branch or an embedding is not a window. -/
 def AllAtoms (Pr : QParamPPMAST → Prop) : QParamPPMAST → Prop
   | .nop => True
   | .app a b => AllAtoms Pr a ∧ AllAtoms Pr b
   | .cond _ b => AllAtoms Pr b
+  | .condNot _ b => AllAtoms Pr b
   | .embed _ _ => False
   | .ite _ _ _ => False
   | .forRange _ _ _ _ => False
@@ -554,7 +556,7 @@ theorem AllAtoms.mono {Pr Pr' : QParamPPMAST → Prop} (h : ∀ p, Pr p → Pr' 
   | .frameC r, hp => h _ hp
   | .parityC v n src q dst, hp => h _ hp
   | .prepAutoCcz dst, hp => h _ hp
-  | .condNot cs b, hp => h _ hp
+  | .condNot _ b, hb => AllAtoms.mono h b hb
 
 theorem applyK_comp (q : Recs × Matrix d d ℂ) (M : KList d) (s : State (Density d)) :
     applyK (M.map fun q' => (q'.1, q'.2 * q.2)) s = applyK M ⟨q.2 * s.quantum * q.2ᴴ, q.1⟩ := by
@@ -612,7 +614,12 @@ theorem evalBody_kraus (K : AtomK d) (ctx : Context) (p : QParamPPMAST)
   | frameC r => rfl
   | parityC v n src q dst => rfl
   | prepAutoCcz dst => rfl
-  | condNot cs b _ => rfl
+  | condNot c b ih =>
+      simp only [evalBody, kraus]
+      split
+      · cases s
+        simp [applyK, pureStep]
+      · exact ih hp s
 
 /-- Loop trips of Kraus form are one Kraus form. -/
 theorem runIndices_kraus (g : Nat → Recs → KList d) (is : List Nat) (s : State (Density d)) :
@@ -631,11 +638,12 @@ theorem runIndices_kraus (g : Nat → Recs → KList d) (is : List Nat) (s : Sta
       show collect _ (applyK (g i s.records) s) = _
       rw [collect_applyK]
 
-/-- A window with loops: structure, `when`, loops over windows, and atoms. -/
+/-- A window with loops: structure, `when`, `when !`, loops over windows, and atoms. -/
 def WinL : QParamPPMAST → Prop
   | .nop => True
   | .app a b => WinL a ∧ WinL b
   | .cond _ b => WinL b
+  | .condNot _ b => WinL b
   | .forRange _ _ _ b => WinL b
   | .forRangeH _ _ _ b => WinL b
   | .forRangeDown _ _ b => WinL b
@@ -710,7 +718,13 @@ theorem evalBody_krausL (K : AtomK d) (p : QParamPPMAST) (hp : WinL p) :
   | frameC r => intro ctx s; rfl
   | parityC v n src q dst => intro ctx s; rfl
   | prepAutoCcz dst => intro ctx s; rfl
-  | condNot cs b _ => intro ctx s; rfl
+  | condNot c b ih =>
+      intro ctx s
+      simp only [evalBody, kraus]
+      split
+      · cases s
+        simp [applyK, pureStep]
+      · exact ih hp ctx s
 
 end Kraus
 
@@ -726,7 +740,7 @@ variable {d : Type*} [Fintype d] [DecidableEq d]
 
 /-- Statements that are neither structure nor a loop: leaves and calls. -/
 def IsAtom : QParamPPMAST → Prop
-  | .nop | .app _ _ | .cond _ _ | .embed _ _ | .ite _ _ _ | .forRange _ _ _ _
+  | .nop | .app _ _ | .cond _ _ | .condNot _ _ | .embed _ _ | .ite _ _ _ | .forRange _ _ _ _
   | .forRangeH _ _ _ _ | .forRangeDown _ _ _ => False
   | _ => True
 
@@ -756,6 +770,8 @@ inductive Rewrites (W : Wires d) (K : AtomK d) (ctx ctx' : Context) :
       Rewrites W K ctx ctx' (.app a b) (.app a' b')
   | cond {c : CSite} {b b' : QParamPPMAST} : ctx.index c.idx = ctx'.index c.idx →
       Rewrites W K ctx ctx' b b' → Rewrites W K ctx ctx' (.cond c b) (.cond c b')
+  | condNot {c : CSite} {b b' : QParamPPMAST} : ctx.index c.idx = ctx'.index c.idx →
+      Rewrites W K ctx ctx' b b' → Rewrites W K ctx ctx' (.condNot c b) (.condNot c b')
   | atom {p p' : QParamPPMAST} : IsAtom p → IsAtom p' →
       (∀ r, List.Forall₂ (KRel W) (K ctx p r) (K ctx' p' r)) → Rewrites W K ctx ctx' p p'
 
@@ -765,6 +781,7 @@ theorem Rewrites.window {W : Wires d} {K : AtomK d} {ctx ctx' : Context} {U U' :
   | nop => exact ⟨trivial, trivial⟩
   | app _ _ iha ihb => exact ⟨⟨iha.1, ihb.1⟩, ⟨iha.2, ihb.2⟩⟩
   | cond _ _ ih => exact ih
+  | condNot _ _ ih => exact ih
   | atom hp hp' _ => exact ⟨allAtoms_of_atom _ hp, allAtoms_of_atom _ hp'⟩
 
 theorem forall₂_flatMap {α β γ δ : Type*} {R : α → β → Prop} {S : γ → δ → Prop}
@@ -827,6 +844,11 @@ theorem kraus_rel (W : Wires d) (K : AtomK d) (ctx ctx' : Context) {U U' : QPara
       split
       · exact ih r
       · exact List.Forall₂.cons ⟨rfl, by simp, by simp, by simp, rfl⟩ List.Forall₂.nil
+  | @condNot c b b' hc hb ih =>
+      simp only [kraus, ← hc]
+      split
+      · exact List.Forall₂.cons ⟨rfl, by simp, by simp, by simp, rfl⟩ List.Forall₂.nil
+      · exact ih r
   | atom hp hp' hat =>
       rw [kraus_atom K ctx _ hp, kraus_atom K ctx' _ hp']
       exact hat r
@@ -872,12 +894,15 @@ theorem same_ovr_iff {slot FS : CReg → Nat → Prop} (hs : ∀ reg i, slot reg
     have hn : ¬ slot reg i := fun h' => hf (hs _ _ h')
     simpa [ovr, hn] using h reg i hf
 
-/-- The atoms of a window that is oblivious to the slots: every atom is, and no `when` reads one. -/
+/-- The atoms of a window that is oblivious to the slots: every atom is, and no `when` or `when !`
+reads one. -/
 inductive Obl (slot : CReg → Nat → Prop) (K : AtomK d) (ctx : Context) : QParamPPMAST → Prop
   | nop : Obl slot K ctx .nop
   | app {a b : QParamPPMAST} : Obl slot K ctx a → Obl slot K ctx b → Obl slot K ctx (.app a b)
   | cond {c : CSite} {b : QParamPPMAST} : ¬ slot c.reg (ctx.index c.idx) → Obl slot K ctx b →
       Obl slot K ctx (.cond c b)
+  | condNot {c : CSite} {b : QParamPPMAST} : ¬ slot c.reg (ctx.index c.idx) → Obl slot K ctx b →
+      Obl slot K ctx (.condNot c b)
   | atom {p : QParamPPMAST} : IsAtom p → Oblivious slot (K ctx p) → Obl slot K ctx p
 
 theorem kraus_oblivious {slot : CReg → Nat → Prop} {K : AtomK d} {ctx : Context}
@@ -901,6 +926,13 @@ theorem kraus_oblivious {slot : CReg → Nat → Prop} {K : AtomK d} {ctx : Cont
       split
       · exact ih r r' hr
       · simp [ovr_of_same hr]
+  | @condNot c b hs hb ih =>
+      intro r r' hr
+      have hrr : r' c.reg (ctx.index c.idx) = r c.reg (ctx.index c.idx) := (hr _ _ hs).symm
+      simp only [kraus, hrr]
+      split
+      · simp [ovr_of_same hr]
+      · exact ih r r' hr
   | atom hp hob =>
       intro r r' hr
       rw [kraus_atom K ctx _ hp, kraus_atom K ctx _ hp]
@@ -1160,6 +1192,7 @@ noncomputable def rewrite (c h : GExpr) : QParamPPMAST → QParamPPMAST
   | .nop => .nop
   | .app a b => .app (rewrite c h a) (rewrite c h b)
   | .cond s b => .cond s (rewrite c h b)
+  | .condNot s b => .condNot s (rewrite c h b)
   | .measP ps dst => .measP (ps.map (rwFactor c h)) dst
   | .frameP ps => .frameP (ps.map (rwFactor c h))
   | .meas q dst => .meas (if q = c then h else q) dst
@@ -1269,6 +1302,7 @@ def LeafWin (W : Wires d) (other : AtomK d) (ctx : Context) (c h : GExpr)
   | .nop => True
   | .app a b => LeafWin W other ctx c h slot a ∧ LeafWin W other ctx c h slot b
   | .cond s b => ¬ slot s.reg (ctx.index s.idx) ∧ LeafWin W other ctx c h slot b
+  | .condNot s b => ¬ slot s.reg (ctx.index s.idx) ∧ LeafWin W other ctx c h slot b
   | .measP ps dst => ZOnly c ps ∧ Avoids h ps ∧ ¬ slot dst.reg (ctx.index dst.idx)
   | .frameP ps => ZOnly c ps ∧ Avoids h ps
   | .meas q dst => q ≠ h ∧ ¬ slot .c (ctx.index dst)
@@ -1310,6 +1344,7 @@ theorem leafWin_rewrites {W : Wires d} {axis : Context → List PFactorS → Mat
   | nop => exact Rewrites.nop
   | app a b iha ihb => exact Rewrites.app (iha hU.1) (ihb hU.2)
   | cond s b ih => exact Rewrites.cond rfl (ih hU.2)
+  | condNot s b ih => exact Rewrites.condNot rfl (ih hU.2)
   | measP ps dst =>
       obtain ⟨hz, ha, _⟩ := hU
       refine Rewrites.atom trivial (isAtom_rewrite c h _ trivial) fun r => ?_
@@ -1351,8 +1386,6 @@ theorem leafWin_rewrites {W : Wires d} {axis : Context → List PFactorS → Mat
       refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
   | prepAutoCcz dst =>
       refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
-  | condNot cs b _ =>
-      refine Rewrites.atom ?_ ?_ hU.1 <;> first | trivial | exact isAtom_rewrite c h _ trivial
 
 theorem leafWin_obl {W : Wires d} {axis : Context → List PFactorS → Matrix d d ℂ}
     {other : AtomK d} {ctx : Context} {c h : GExpr}
@@ -1362,6 +1395,7 @@ theorem leafWin_obl {W : Wires d} {axis : Context → List PFactorS → Matrix d
   | nop => exact Obl.nop
   | app a b iha ihb => exact Obl.app (iha hU.1) (ihb hU.2)
   | cond s b ih => exact Obl.cond hU.1 (ih hU.2)
+  | condNot s b ih => exact Obl.condNot hU.1 (ih hU.2)
   | measP ps dst =>
       obtain ⟨_, _, hs⟩ := hU
       exact Obl.atom (isAtom_rewrite c h _ trivial) (oblivious_measK slot _ dst.reg _ hs)
@@ -1383,7 +1417,6 @@ theorem leafWin_obl {W : Wires d} {axis : Context → List PFactorS → Matrix d
   | frameC r => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
   | parityC v n src q dst => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
   | prepAutoCcz dst => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
-  | condNot cs b _ => refine Obl.atom ?_ hU.2; exact isAtom_rewrite c h _ trivial
 
 /-- **`stream_sound`.**  Let `U` be a window of Pauli-product measurements and frames that reads the
 cold wire `c` only as `Z` and does not touch the scratch wire `h` (`LeafWin`), within the contract
@@ -1885,7 +1918,7 @@ theorem allAtoms_winL : ∀ (p : QParamPPMAST), AllAtoms (fun _ => True) p → W
   | .frameC r, _ => trivial
   | .parityC v n src q dst, _ => trivial
   | .prepAutoCcz dst, _ => trivial
-  | .condNot cs b, _ => trivial
+  | .condNot _ b, hb => allAtoms_winL b hb
 
 /-- The window `U'` rewrites the window `U` up to the contract relation `KR`. -/
 inductive RewritesR (KR : Recs × Matrix d d ℂ → Recs × Matrix d d ℂ → Prop) (K : AtomK d)
@@ -1895,6 +1928,8 @@ inductive RewritesR (KR : Recs × Matrix d d ℂ → Recs × Matrix d d ℂ → 
       RewritesR KR K ctx ctx' (.app a b) (.app a' b')
   | cond {c : CSite} {b b' : QParamPPMAST} : ctx.index c.idx = ctx'.index c.idx →
       RewritesR KR K ctx ctx' b b' → RewritesR KR K ctx ctx' (.cond c b) (.cond c b')
+  | condNot {c : CSite} {b b' : QParamPPMAST} : ctx.index c.idx = ctx'.index c.idx →
+      RewritesR KR K ctx ctx' b b' → RewritesR KR K ctx ctx' (.condNot c b) (.condNot c b')
   | atom {p p' : QParamPPMAST} : IsAtom p → IsAtom p' →
       (∀ r, List.Forall₂ KR (K ctx p r) (K ctx' p' r)) → RewritesR KR K ctx ctx' p p'
 
@@ -1905,6 +1940,7 @@ theorem RewritesR.window {KR : Recs × Matrix d d ℂ → Recs × Matrix d d ℂ
   | nop => exact ⟨trivial, trivial⟩
   | app _ _ iha ihb => exact ⟨⟨iha.1, ihb.1⟩, ⟨iha.2, ihb.2⟩⟩
   | cond _ _ ih => exact ih
+  | condNot _ _ ih => exact ih
   | atom hp hp' _ => exact ⟨allAtoms_of_atom _ hp, allAtoms_of_atom _ hp'⟩
 
 /-- The contract relation is closed under sequencing and keeps the records. -/
@@ -1930,6 +1966,11 @@ theorem kraus_relR {KR : Recs × Matrix d d ℂ → Recs × Matrix d d ℂ → P
       split
       · exact ih r
       · exact List.Forall₂.cons (hKR.one r) List.Forall₂.nil
+  | @condNot c b b' hc hb ih =>
+      simp only [kraus, ← hc]
+      split
+      · exact List.Forall₂.cons (hKR.one r) List.Forall₂.nil
+      · exact ih r
   | atom hp hp' hat =>
       rw [kraus_atom K ctx _ hp, kraus_atom K ctx' _ hp']
       exact hat r

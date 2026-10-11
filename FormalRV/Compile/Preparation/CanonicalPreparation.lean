@@ -111,6 +111,7 @@ def check (dataCapacity logicalWidth : Nat) : SourceExecution.Action → Bool
   | .leaf ctx program => checkLeaf dataCapacity logicalWidth ctx program
   | .seq first second => check dataCapacity logicalWidth first && check dataCapacity logicalWidth second
   | .guard _ _ body => check dataCapacity logicalWidth body
+  | .guardNot _ _ body => check dataCapacity logicalWidth body
 
 theorem check_sound (dataCapacity logicalWidth : Nat) (action : SourceExecution.Action)
     (h : check dataCapacity logicalWidth action = true) :
@@ -124,6 +125,8 @@ theorem check_sound (dataCapacity logicalWidth : Nat) (action : SourceExecution.
       simp only [check, Bool.and_eq_true] at h
       simp only [SourceExecution.run, ihf h.1, ihs h.2]
   | guard ctx site body ih =>
+      simp only [SourceExecution.run, ih h]
+  | guardNot ctx site body ih =>
       simp only [SourceExecution.run, ih h]
 
 theorem eval_correct (dataCapacity logicalWidth : Nat) (gadgets : PPMGadgetEnv) (fuel : Nat)

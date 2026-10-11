@@ -44,7 +44,7 @@ theorem body_ready (costs : String → Nat → Bool) (calls : CallExpansion)
       split
       · exact ia ctx accepted.1
       · exact ib ctx accepted.2
-  | cond site inside ih => exact ih ctx accepted
+  | cond site inside ih | condNot site inside ih => exact ih ctx accepted
   | embed offset inside ih => exact ih _ accepted
   | forRange name lo hi inside ih | forRangeH name lo hi inside ih
   | forRangeDown name hi inside ih =>

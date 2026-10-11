@@ -111,6 +111,7 @@ def check (code : CodeBlock) (addressing : Addressing)
   | .seq first second => check code addressing w dataCapacity first &&
       check code addressing w dataCapacity second
   | .guard _ _ body => check code addressing w dataCapacity body
+  | .guardNot _ _ body => check code addressing w dataCapacity body
 
 theorem check_sound (code : CodeBlock) (addressing : Addressing)
     (w : ExecutionEncoding.Witness physicalWidth logicalWidth) (dataCapacity : Nat)
@@ -125,6 +126,8 @@ theorem check_sound (code : CodeBlock) (addressing : Addressing)
       simp only [check, Bool.and_eq_true] at h
       simp only [SourceExecution.run, ihf h.1, ihs h.2]
   | guard ctx site body ih =>
+      simp only [SourceExecution.run, ih h]
+  | guardNot ctx site body ih =>
       simp only [SourceExecution.run, ih h]
 
 theorem eval_correct (code : CodeBlock) (addressing : Addressing)

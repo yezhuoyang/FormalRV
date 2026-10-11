@@ -91,9 +91,9 @@ inductive Desugars : QParamPPMAST → QParamPPMAST → Prop where
   | parityC (v : String) (n : GExpr) (s : CSite) (q : GPred) (d : CSite) :
       Desugars (.parityC v n s q d) (.parityC v n s q d)
   | prepAutoCcz (a : GExpr) : Desugars (.prepAutoCcz a) (.prepAutoCcz a)
-  /-- ⚠ STAGE 2: a negated guard is an `Instrument` LEAF, so it is kept whole (no congruence into
-      its body).  The congruence `Desugars b b' → Desugars (.condNot s b) (.condNot s b')` needs
-      the structural `evalBody` arm of stage 3 (`CCZ_SELECTION_PASS.md` §8.6). -/
+  /-- ⚠ A negated guard is kept whole: its body is not desugared.  `evalBody` runs the body
+      (stage 3), so the congruence `Desugars b b' → Desugars (.condNot s b) (.condNot s b')` is
+      now provable; it is not yet a rule (`CCZ_SELECTION_PASS.md` §8.6). -/
   | condNot (s : CSite) (b : QParamPPMAST) : Desugars (.condNot s b) (.condNot s b)
 
 /-! ## §2. The function, and agreement with the rules -/
@@ -259,7 +259,10 @@ theorem evalBody_sound {α : Type*} (leaf : LeafAlgebra α) (hleaf : MeasLaw lea
   | ppmRot ng ps exp magic al ah cl ch => intro ctx; rfl
   | parityC v n s q d => intro ctx; rfl
   | prepAutoCcz a => intro ctx; rfl
-  | condNot s b => intro ctx; rfl
+  | condNot s b =>
+      intro ctx
+      have same : cb = ca := by funext c nm args m; exact hcall c nm args m
+      rw [same]
 
 /-- Gadget environments related by desugaring every body, keeping names and formals. -/
 def GadgetsDesugar (gs gs' : PPMGadgetEnv) : Prop :=

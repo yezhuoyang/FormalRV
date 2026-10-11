@@ -10,6 +10,7 @@ def ready : Action → Bool
   | .skip | .leaf _ _ => true
   | .seq a b => ready a && ready b
   | .guard _ _ a => ready a
+  | .guardNot _ _ a => ready a
   | .error _ => false
 
 theorem ready_sequence (xs : List Action) :
@@ -29,6 +30,7 @@ theorem body_stable (first second : CallExpansion)
       simp only [expandBody, ready, Bool.and_eq_true] at h
       simp only [expandBody, ia _ h.1, ib _ h.2]
   | cond site body ih => exact congrArg (Action.guard ctx site) (ih ctx h)
+  | condNot site body ih => exact congrArg (Action.guardNot ctx site) (ih ctx h)
   | embed offset body ih => exact ih _ h
   | ite pred a b ia ib =>
       simp only [expandBody] at h ⊢

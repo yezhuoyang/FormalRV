@@ -15,6 +15,8 @@ inductive Relates : Action → Action → Prop where
   | seq (first : Relates a c) (second : Relates b d) : Relates (.seq a b) (.seq c d)
   | guard (context : Equivalent a b) (inside : Relates first second) :
       Relates (.guard a site first) (.guard b site second)
+  | guardNot (context : Equivalent a b) (inside : Relates first second) :
+      Relates (.guardNot a site first) (.guardNot b site second)
   | error : Relates (.error reason) (.error reason)
 
 theorem Relates.symm (related : Relates a b) : Relates b a := by
@@ -23,6 +25,7 @@ theorem Relates.symm (related : Relates a b) : Relates b a := by
   | leaf context => exact .leaf context.symm
   | seq first second ia ib => exact .seq ia ib
   | guard context inside ih => exact .guard context.symm ih
+  | guardNot context inside ih => exact .guardNot context.symm ih
   | error => exact .error
 
 theorem sequence (indices : List Nat) (a b : Nat → Action)
@@ -44,6 +47,7 @@ theorem body (callsA callsB : SourceExecution.CallExpansion)
   | nop => exact .skip
   | app first second ia ib => exact .seq (ia a b same) (ib a b same)
   | cond site source ih => exact .guard same (ih a b same)
+  | condNot site source ih => exact .guardNot same (ih a b same)
   | embed off source ih => exact ih _ _ (same.embedded off)
   | ite predicate first second ia ib =>
       simp only [expandBody, same.predicate]
@@ -61,8 +65,8 @@ theorem body (callsA callsB : SourceExecution.CallExpansion)
       intro i _
       exact ih _ _ (same.binder name i)
   | call name args placement => exact calls a b same name args placement
-  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC | prepAutoCcz
-  | condNot => exact .leaf same
+  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC | prepAutoCcz =>
+      exact .leaf same
 
 theorem expansion (gadgets : PPMGadgetEnv) (fuel : Nat) (a b : Instrument.Context)
     (same : Equivalent a b) (source : QParamPPMAST) :

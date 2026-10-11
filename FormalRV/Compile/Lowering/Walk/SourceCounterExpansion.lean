@@ -16,6 +16,8 @@ inductive Relates : Action → Action → Prop where
   | seq (first : Relates a c) (second : Relates b d) : Relates (.seq a b) (.seq c d)
   | guard (address : a.index site.idx = b.index site.idx) (inside : Relates first second) :
       Relates (.guard a site first) (.guard b site second)
+  | guardNot (address : a.index site.idx = b.index site.idx) (inside : Relates first second) :
+      Relates (.guardNot a site first) (.guardNot b site second)
   | error : Relates (.error reason) (.error reason)
 
 theorem Relates.symm (related : Relates a b) : Relates b a := by
@@ -24,6 +26,7 @@ theorem Relates.symm (related : Relates a b) : Relates b a := by
   | leaf context free => exact .leaf context.symm free
   | seq first second ia ib => exact .seq ia ib
   | guard address inside ih => exact .guard address.symm ih
+  | guardNot address inside ih => exact .guardNot address.symm ih
   | error => exact .error
 
 theorem sequence (indices : List Nat) (a b : Nat → Action)
@@ -51,6 +54,9 @@ theorem body (callsA callsB : SourceExecution.CallExpansion)
   | cond site source ih =>
       simp only [QParamPPMAST.scalarNames, List.mem_append, not_or] at free
       exact .guard (same.index site.idx free.1) (ih a b same free.2)
+  | condNot site source ih =>
+      simp only [QParamPPMAST.scalarNames, List.mem_append, not_or] at free
+      exact .guardNot (same.index site.idx free.1) (ih a b same free.2)
   | embed off source ih =>
       simp only [QParamPPMAST.scalarNames, List.mem_append, not_or] at free
       exact ih _ _ (same.embedded off free.1) free.2
@@ -73,8 +79,7 @@ theorem body (callsA callsB : SourceExecution.CallExpansion)
       intro i _
       exact ih _ _ (same.binder name i) free.2.2
   | call name args placement => exact calls a b same name args placement free
-  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC | prepAutoCcz
-  | condNot =>
+  | gate | rot | meas | measP | frameP | frameC | prepMagic | ppmRot | parityC | prepAutoCcz =>
       exact .leaf same free
 
 theorem emptyGadgets (fuel : Nat) (a b : Instrument.Context) (same : Apart counter a b)

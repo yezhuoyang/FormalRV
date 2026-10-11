@@ -136,6 +136,7 @@ def checkSource (code : CodeBlock) (place : Placement) (w : Witness physicalWidt
   | .seq first second => checkSource code place w addressing first &&
       checkSource code place w addressing second
   | .guard _ _ body => checkSource code place w addressing body
+  | .guardNot _ _ body => checkSource code place w addressing body
 
 theorem checkSource_sound (code : CodeBlock) (place : Placement)
     (w : Witness physicalWidth logicalWidth) (addressing : Addressing) (action : SourceExecution.Action)
@@ -151,6 +152,7 @@ theorem checkSource_sound (code : CodeBlock) (place : Placement)
       simp only [checkSource, Bool.and_eq_true] at h
       exact ⟨ihf h.1, ihs h.2⟩
   | guard _ _ body ih => exact ih h
+  | guardNot _ _ body ih => exact ih h
 
 def checkParents (code : CodeBlock) (place : Placement) (inventory : List GroundFactor)
     (w : Witness physicalWidth logicalWidth) : Bool :=

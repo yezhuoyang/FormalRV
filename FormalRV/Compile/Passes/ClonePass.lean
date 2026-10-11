@@ -52,6 +52,7 @@ def Result.rename (o : String → String) : Result α → Result α
 def eraseCalls (o : String → String) : QParamPPMAST → QParamPPMAST
   | .app a b => .app (eraseCalls o a) (eraseCalls o b)
   | .cond d b => .cond d (eraseCalls o b)
+  | .condNot d b => .condNot d (eraseCalls o b)
   | .embed off b => .embed off (eraseCalls o b)
   | .ite c a b => .ite c (eraseCalls o a) (eraseCalls o b)
   | .forRange v lo hi b => .forRange v lo hi (eraseCalls o b)
@@ -176,8 +177,12 @@ theorem evalBody_rename (o : String → String) (leaf : LeafAlgebra α) (call ca
   | ppmRot ng ps exp magic al ah cl ch => intro ctx s; exact hleaf ctx _ s
   | parityC v n src q dst => intro ctx s; exact hleaf ctx _ s
   | prepAutoCcz a => intro ctx s; exact hleaf ctx _ s
-  -- ⚠ stage 2: `condNot` is an `Instrument` LEAF, and `eraseCalls` leaves it whole (its wildcard)
-  | condNot c p _ => intro ctx s; exact hleaf ctx _ s
+  | condNot c p ih =>
+      intro ctx s
+      simp only [evalBody, eraseCalls]
+      split
+      · rfl
+      · exact ih ctx s
 
 /-- **Clone soundness.**  Under a cloned library, a program evaluates as its renaming evaluates
 under the source library; an error names a gadget by its origin. -/

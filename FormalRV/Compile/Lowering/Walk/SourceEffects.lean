@@ -95,7 +95,7 @@ theorem Keeps.join_right {a : Flags} (h : Keeps b before after) :
 def action (handlers : String → Flags) : SourceExecution.Action → Flags
   | .leaf _ program => body handlers program
   | .seq first second => (action handlers first).join (action handlers second)
-  | .guard _ _ inside => action handlers inside
+  | .guard _ _ inside | .guardNot _ _ inside => action handlers inside
   | .skip | .error _ => {}
 
 theorem atom (handlers : String → Flags)

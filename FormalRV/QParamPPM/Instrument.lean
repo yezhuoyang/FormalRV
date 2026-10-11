@@ -107,8 +107,7 @@ theorem runIndices_congr (f g : Nat → Step α) (h : ∀ i, f i = g i) (is : Li
 /-- Exactly the executable leaves of the existing syntax. Structural nodes are not leaf contracts. -/
 def IsLeaf : QParamPPMAST → Prop
   | .gate _ | .rot _ | .meas _ _ | .measP _ _ | .frameP _ | .frameC _ |
-      .prepMagic _ _ | .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ | .prepAutoCcz _ |
-      .condNot _ _ => True
+      .prepMagic _ _ | .ppmRot _ _ _ _ _ _ _ _ | .parityC _ _ _ _ _ | .prepAutoCcz _ => True
   | _ => False
 
 /-- Structural interpretation. Every executable leaf is delegated explicitly to the algebra. -/
@@ -118,6 +117,8 @@ def evalBody (leaf : LeafAlgebra α) (call : CallAlgebra α) (ctx : Context) :
   | .app a b, s => follow (evalBody leaf call ctx a s) (evalBody leaf call ctx b)
   | .cond dst body, s =>
       if s.records dst.reg (ctx.index dst.idx) then evalBody leaf call ctx body s else pureStep s
+  | .condNot dst body, s =>
+      if s.records dst.reg (ctx.index dst.idx) then pureStep s else evalBody leaf call ctx body s
   | .embed off body, s => evalBody leaf call (ctx.embedded off) body s
   | .ite pred a b, s =>
       if pred.eval ctx.env ctx.aenv then evalBody leaf call ctx a s else evalBody leaf call ctx b s
@@ -160,7 +161,7 @@ theorem evalBody_congr (a b : LeafAlgebra α) (ca cb : CallAlgebra α)
   | ppmRot ng ps exp magic al ah cl ch => exact hleaf ctx _ trivial
   | parityC v n src q dst => exact hleaf ctx _ trivial
   | prepAutoCcz a => exact hleaf ctx _ trivial
-  | condNot c p ih => exact hleaf ctx _ trivial
+  | condNot c p ih => simp only [evalBody, ih]
 
 /-- A fuel unit is consumed only when entering a resolved gadget body. Every other constructor,
 including every loop iteration, uses the current call-depth budget. -/
@@ -287,7 +288,12 @@ theorem evalBody_contract (inv : State α → Prop) (a b : LeafAlgebra α)
   | ppmRot ng ps exp magic al ah cl ch => exact hleaf ctx _ trivial
   | parityC v n src q dst => exact hleaf ctx _ trivial
   | prepAutoCcz a => exact hleaf ctx _ trivial
-  | condNot c p ih => exact hleaf ctx _ trivial
+  | condNot c p ih =>
+      intro s hs
+      simp only [evalBody]
+      split
+      · exact pureStep_contract inv s hs
+      · exact ih ctx s hs
 
 /-- The admissible-state version of compositional correctness: every local contract proves
 both its branch instrument and preservation, so the premises remain available after sequencing,
