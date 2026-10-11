@@ -15,8 +15,9 @@ artifact's computed footprint fits that pool, and the paper's Assumption 2 as `A
 which is stronger than the paper's assumption and which no context is known to satisfy (see
 `Semantic/README.md` and docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and S2).
 
-* `uP`, `aenvP`, `PaperPointTables.params`: the point's values (`point.json`), its program array
-  environment (`Tanf`, `Tbar`, `Pmod`, `Pm1`) and its program variable environment.
+* `uP`, `aenvP`, `PaperPointTables.params`: the point's values
+  (`Resource/Inputs/Instance/rsa2048.inputs`), its program array environment (`Tanf`, `Tbar`,
+  `Pmod`, `Pm1`) and its program variable environment.
 * `paper_point_requires_at_top_fuel`: the parsed `requires` at the top row's own fuel
   `topFuel F uP` (`≥ 44000`, `topFuel_ge`), from `PaperPointRequires`.
 * `paper_point_meets_spec_e2e`: `artifact_meets_spec_e2e` at `pctx`, every fuel `F`.
@@ -314,8 +315,8 @@ def uP (s : String) : Nat := (GExpr.var s).eval params []
 noncomputable def aenvP : ArrEnv :=
   [ ("Tanf", tanfR), ("Tbar", tbarR), ("Pmod", prR), ("Pm1", fun k => prR k - 1) ]
 
-theorem uP_recTop : uP "recTop" = 1053613451 := rfl
-theorem uP_dim : uP "dim" = 36893488148472716684 := rfl
+theorem uP_recTop : uP "recTop" = 1056339811 := rfl
+theorem uP_dim : uP "dim" = 36893488148475443044 := rfl
 
 /-- ★ **The layout premises of the two paper-point theorems are jointly satisfiable.** The data
 region is the program's own `[0, recTop)`; above it a pool of `2^64` ancilla sites and then `2^64`
@@ -330,7 +331,7 @@ theorem paper_point_layout_satisfiable :
   ⟨uP "recTop", 2 ^ 64, 2 ^ 64, uP "recTop", uP "recTop" + 2 ^ 64, uP "recTop" + 2 ^ 64 + 2 ^ 64,
     le_rfl, le_rfl, le_rfl, le_rfl, by rw [uP_recTop, uP_dim]; norm_num, rfl, rfl⟩
 theorem uP_top : uP "top" = 1695 := rfl
-theorem uP_P : uP "P" = 21640 := rfl
+theorem uP_P : uP "P" = 21696 := rfl
 theorem uP_modN : uP "modN" = FormalRV.Shor.Witness.RSA2048.N := rfl
 
 theorem pctx_vars : pctx.vars = FormalRV.QParamSpec.QParamSpec.Binding.natEnv params := rfl
@@ -362,7 +363,7 @@ theorem hv_P : ∀ s, (GExpr.var s).eval params aenvP = uP s := fun _ ↦ rfl
 
 theorem topFuel_ge (F : Nat) : F + 44000 ≤ topFuel F uP := by
   unfold topFuel ApproxFramed.aFuel PrimesFramed.pFuel OnePrimeFramed.ovh OnePrimeFramed.o5
-  have h0 : uA uP "P" = 21640 := rfl
+  have h0 : uA uP "P" = 21696 := rfl
   have h1 : uA uP "W3a" = 7 := rfl
   have h2 : uA uP "W3b" = 7 := rfl
   have h3 : uA uP "w3" = 3 := rfl
@@ -384,10 +385,10 @@ theorem paper_point_requires_at_top_fuel (F : Nat) :
 /-! ## §4  `EndToEnd` at the paper point -/
 
 /-- ★★★★★★★ **`artifact_meets_spec_e2e` AT THE RSA-2048 PAPER POINT.**  At the context `pctx`
-(`point.json`, `N = RSA2048.N`, `P = 21640` certified primes, the tables `TR`), at every fuel, under
-the paper's Assumption 2 and on any machine layout whose data region covers the record register:
-the artifact's footprint is computed, and whenever it fits, the artifact meets the top row's
-contract within the certified synthesis budget. -/
+(`rsa2048.inputs`, `N = RSA2048.N`, `P = 21696` certified primes, the tables `TR`), at every fuel,
+under the paper's Assumption 2 and on any machine layout whose data region covers the record
+register: the artifact's footprint is computed, and whenever it fits, the artifact meets the top
+row's contract within the certified synthesis budget. -/
 theorem paper_point_meets_spec_e2e
     (F : Nat) (δ : ℝ) (hA2 : Assumption2Gap TR uP δ) (hδ : δ ≤ 1 / 4)
     (D Bmax Rmax ab mb ma : Nat)
@@ -467,12 +468,11 @@ theorem arr_S (nm : String) (h : nm ∉ synthNames) : pctxS.lookupArr nm = pctx.
   (pctxS_agree.arr nm h).symm
 
 theorem tables_S : TR.At pctxS := by
-  obtain ⟨h1, h2, h3, h4⟩ := paper_point_tables
-  refine ⟨fun n ↦ ?_, fun n ↦ ?_, fun n ↦ ?_, fun n ↦ ?_⟩
+  obtain ⟨h1, h2, h3⟩ := paper_point_tables
+  refine ⟨fun n ↦ ?_, fun n ↦ ?_, fun n ↦ ?_⟩
   · rw [arr_S "Pmod" (by decide)]; exact h1 n
   · rw [arr_S "Gpr" (by decide)]; exact h2 n
-  · rw [arr_S "DLG" (by decide)]; exact h3 n
-  · rw [arr_S "DLH" (by decide)]; exact h4 n
+  · rw [arr_S "DLW" (by decide)]; exact h3 n
 
 /-- the artifact instantiates at the paper point, at some nesting fuel -/
 theorem paper_point_instantiates (D Bmax Rmax ab mb ma : Nat)
