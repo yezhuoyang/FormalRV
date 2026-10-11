@@ -35,14 +35,10 @@ private theorem coefficient0 : crtCoefficient 14133829451403530443738076891 3559
   rw [show 14133829451403530443738076891 / 35597 = (397051140584979926503303 : Nat) by decide,
     show 35597 - 2 = (35595 : Nat) by decide, inverse0]
 
-private theorem fixture_resProd : resProdN fixtureTables 6 = 14133829451403530443738076891 := by
-  simp only [resProdN, Finset.prod_range_succ, Finset.prod_range_zero, fixtureTables, pAtN]
-  norm_num
-
 theorem whole_window_value :
     windowContribution fixtureTables 6 765770679491 20 2 0 1 3 = 326301 := by
   unfold windowContribution
-  rw [fixture_resProd]
+  rw [resProdN_fixture fixtureTables rfl]
   norm_num [contribN, srcMod, fixtureTables, pAtN, coefficient0]
 
 /-- Pin the corrected value to the actual parsed source at every sufficient fuel. -/

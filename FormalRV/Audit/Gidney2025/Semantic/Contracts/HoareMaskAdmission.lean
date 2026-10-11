@@ -108,15 +108,6 @@ theorem mtrunc_le_of_holds (F : Nat) (c : Ctx) (v : String → Nat)
   le_of_holds _ _ _ _ _ _ _ (truncated_modulus_value F c _ _ (hv "modN") (hv "shT"))
     (valN_var _ _ _ _ _ (hv "trunc")) h
 
-theorem mtrunc_le_of_approx (F : Nat) (c : Ctx) (v : String → Nat)
-    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (hreq : SProp'.holds gDefs (F + 1) c ResourceProof.gApproxReq.requires) :
-    v "modN" / 2 ^ v "shT" ≤ v "trunc" := by
-  apply mtrunc_le_of_holds F c v hv
-  unfold ResourceProof.gApproxReq at hreq
-  simp only [mtruncLe, modulusTrunc, SProp'.holds] at hreq ⊢
-  tauto
-
 theorem mtrunc_le_of_primes (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hreq : SProp'.holds gDefs (F + 1) c ResourceProof.gPrimesReq.requires) :
@@ -148,24 +139,6 @@ theorem trunc_eq_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   exact eq_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "trunc"))
     (truncated_modulus_value F c _ _ (hv "modN") (hv "shT")) h
 
-/-- The top row's bounds on the accumulator modulus, decoded: every mask value is a residue of
-`trunc`, and every residue of `trunc` fits the source's `f`-bit register. -/
-theorem trunc_bounds_of_top (F : Nat) (c : Ctx) (v : String → Nat)
-    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (htop : SProp'.holds gDefs F c gTopReq.requires) :
-    2 ^ v "maskBits" ≤ v "trunc" ∧ v "trunc" ≤ 2 ^ v "f" := by
-  have hm := mask_guard_of_top gDefs F c htop
-  have hf : SProp'.holds gDefs F c
-      (.cmp .le (.var "trunc") (.pow (.lit 2) (.var "f"))) := by
-    unfold gTopReq at htop
-    simp only [SProp'.holds] at htop ⊢
-    tauto
-  have vv (name : String) := valN_var gDefs F c name (v name) (hv name)
-  have pvalue (name : String) := valN_pow gDefs F c (.lit 2) (.var name)
-    2 (v name) (valN_lit _ _ _ _) (vv name)
-  exact ⟨le_of_holds gDefs F c _ _ _ _ (pvalue "maskBits") (vv "trunc") hm,
-    le_of_holds gDefs F c _ _ _ _ (vv "trunc") (pvalue "f") hf⟩
-
 #verify_clean mask_guard_of_top
 #verify_clean mask_guard_of_arithmetic
 #verify_clean truncated_modulus_value
@@ -175,9 +148,7 @@ theorem trunc_bounds_of_top (F : Nat) (c : Ctx) (v : String → Nat)
 #verify_clean mtrunc_pos_of_primes
 #verify_clean mtrunc_pos_of_one_prime
 #verify_clean mtrunc_le_of_holds
-#verify_clean mtrunc_le_of_approx
 #verify_clean mtrunc_le_of_primes
 #verify_clean mtrunc_le_of_one_prime
 #verify_clean trunc_eq_of_top
-#verify_clean trunc_bounds_of_top
 end FormalRV.Audit.Gidney2025.HoareMaskAdmission

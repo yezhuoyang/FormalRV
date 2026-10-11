@@ -8,7 +8,7 @@
 
 **Rule for agents (AGENTS.md, code map):** before proving a lemma about shared definitions, search for it (`python scripts/codemap/codemap.py search "<name or words>"`, `python scripts/check_duplicate_theorems.py --name <name>`); a general lemma goes in the module that defines its constants.
 
-**Ratchet (2026-10-10):** `python scripts/check_duplicate_theorems.py --check` fails on a new copy. Its baseline, `scripts/checks/duplicate_theorems_baseline.txt`, records each theorem name that several files state identically with the number of those files (565 names, the per-example copies under `FormalRV/Examples/` included: owner decision of 2026-10-10; only the generated certificate chunks `FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean` are exempt). Consolidating a group lowers its number or deletes its line; the check fails until that is done.
+**Ratchet (2026-10-10):** `python scripts/check_duplicate_theorems.py --check` fails on a new copy. Its baseline, `scripts/checks/duplicate_theorems_baseline.txt`, records each theorem name that several files state identically with the number of those files (563 names, the per-example copies under `FormalRV/Examples/` included: owner decision of 2026-10-10; only the generated certificate chunks `FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean` are exempt). Consolidating a group lowers its number or deletes its line; the check fails until that is done.
 
 Consolidation needs a Lean edit and a compile check per group, so it runs after the subfolder move and its build. Groups with a copy in a claimed path are done by, or with, the claimant.
 
@@ -26,8 +26,6 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `window_lookup` | `FormalRV/Audit/CainXu2026/Semantic/Readout/Outcomes/HoareSuccessTables.lean` | 1 | all 2 copies claimed by formalrv-8e |
 | `gGadgets_count` | `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Bindings.lean` | 1 | all 2 copies claimed by formalrv-0e |
 | `pAtN_le` | `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean (≤ 65171 beside pAtN and pAtN_ge_two)` | 2 | FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Approx.lean (formalrv-0e); FormalRV/Audit/Gidney2025/Resource/Logical |
-| `gAdmDefs_is_gDefs` | `FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/WitnessPoint.lean` | 1 | all 2 copies claimed by formalrv-0e |
-| `gAdmTopReq_is_gTopReq` | `FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/WitnessPoint.lean` | 1 | all 2 copies claimed by formalrv-0e |
 | `recs_length` | `FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/HoareAddNoCarryCoherent.lean` | 2 | FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/HoareConstAddCoherent.lean (formalrv-0e); FormalRV/Audit/Gidney2025 |
 | `testBit_div_pow` | `FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/HoareConstAddCoherent.lean` | 1 | all 2 copies claimed by formalrv-0e |
 | `addNoCarry_comOK` | `FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Modular/HoareModAddBackPhysical.lean` | 1 | all 2 copies claimed by formalrv-0e |

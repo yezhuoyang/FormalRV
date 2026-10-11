@@ -219,8 +219,6 @@ frame_encoded                      2
 fresh_split_record                 3
 fuel_needed                        4
 future_fit                         2
-gAdmDefs_is_gDefs                  2
-gAdmTopReq_is_gTopReq              2
 gGadgets_count                     2
 ge_bit_lookup                      2
 generated                          3

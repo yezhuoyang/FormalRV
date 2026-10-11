@@ -628,30 +628,6 @@
   ]
  },
  {
-  "name": "gAdmDefs_is_gDefs",
-  "verdict": "REAL_DUPLICATE",
-  "reason": "gAdmDefs/gAdmTopReq are defined in WitnessPoint; ResourceWitnessAdmissible opens WitnessPoint and re-states the same rfl welds.",
-  "keep": "FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/WitnessPoint.lean",
-  "replace": [
-   "FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible.lean"
-  ],
-  "claimed_copies": [
-   "all 2 copies claimed by formalrv-0e"
-  ]
- },
- {
-  "name": "gAdmTopReq_is_gTopReq",
-  "verdict": "REAL_DUPLICATE",
-  "reason": "Same reason as gAdmDefs_is_gDefs.",
-  "keep": "FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/WitnessPoint.lean",
-  "replace": [
-   "FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible.lean"
-  ],
-  "claimed_copies": [
-   "all 2 copies claimed by formalrv-0e"
-  ]
- },
- {
   "name": "gGadgets_count",
   "verdict": "REAL_DUPLICATE",
   "reason": "SemanticProof.gGadgets is `abbrev gGadgets := ResourceProof.gGadgets` (SemanticProof.lean:76), so both pin the same census of the same constant (an intentional drift guard, but the same fact).",

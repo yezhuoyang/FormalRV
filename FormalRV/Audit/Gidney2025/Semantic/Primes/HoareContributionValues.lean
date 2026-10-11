@@ -158,6 +158,21 @@ theorem resProd_app_value (F : Nat) (c : Ctx) (Pe : SExpr) (p : Nat) (T : Tables
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) T.pr hT.1)
   rw [hv, resProdN, foldl_range_mul_eq_prod']
 
+/-- The modulus over a prime column read off a list is the list's product: a certified instance
+states its primes as a list (`T.pr k = l.getD k 0`) and its facts about the modulus as `l.prod`. -/
+theorem resProdN_eq_list_prod (T : Tables) (l : List Nat)
+    (h : ∀ k < l.length, T.pr k = l.getD k 0) : resProdN T l.length = l.prod := by
+  rw [resProdN, Finset.prod_range, ← Fin.prod_univ_getElem l]
+  exact Finset.prod_congr rfl fun i _ ↦ by
+    rw [h i i.isLt, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem i.isLt, Option.getD_some]
+
+/-- The modulus of the 40-bit fixture: the product of its six primes `ResourceProof.pAtN`, for any
+tables with that prime column. -/
+theorem resProdN_fixture (T : Tables) (h : T.pr = ResourceProof.pAtN) :
+    resProdN T 6 = 14133829451403530443738076891 := by
+  simp only [resProdN, h, Finset.prod_range_succ, Finset.prod_range_zero, ResourceProof.pAtN]
+  norm_num
+
 /-- The CRT contribution after truncating the complete selected window, in the source's own
 arithmetic: `contribOf(resProd(P), pAt(i)) * 2^(j*w) * addr % resProd(P) % modN >> shT`, reduced
 modulo `Mtrunc(modN, shT)`, with the source's `x % 0 = 0`. -/
@@ -459,6 +474,8 @@ theorem source_prefix_zero (fuel y : Nat) (c : Ctx) (v : String → Nat)
 #verify_clean srcMod_le
 #verify_clean valN_srcMod
 #verify_clean resProd_app_value
+#verify_clean resProdN_eq_list_prod
+#verify_clean resProdN_fixture
 #verify_clean windowContribution_le
 #verify_clean windowContribution_lt
 #verify_clean windowContribution_eq
