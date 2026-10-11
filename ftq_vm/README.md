@@ -238,7 +238,6 @@ Useful focused checks:
 
 ```powershell
 python -m unittest ftq_vm.test_sysprog ftq_vm.test_ocaml_symbolic
-python -m unittest ftq_vm.test_ocaml_resource_mutations
 dune runtest --root ftq_vm/ocaml
 ```
 

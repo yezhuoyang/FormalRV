@@ -5,7 +5,7 @@ From the repository root:
 ```powershell
 python -m ftq_vm run-symbolic PATH.sysprog --json
 python -m unittest ftq_vm.test_ocaml_symbolic
-python -m unittest ftq_vm.test_ocaml_resource_mutations ftq_vm.test_resource_paper_scale
+python -m unittest ftq_vm.test_resource_paper_scale
 dune runtest --root ftq_vm/ocaml
 ```
 

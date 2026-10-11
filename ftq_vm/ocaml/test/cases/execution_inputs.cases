@@ -1,0 +1,689 @@
+listing l1
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 4 every 1000 ns:
+|     @0 ns H data[T[i]]
+
+listing l2
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 3, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 1000 ns:
+|     for 0 <= j < T[i] every 0 ns:
+|       @0 ns H data[i]
+
+listing l3
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| params n
+| witness n=3
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: n, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns H data[n-1]
+
+listing l4
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget step[](x) spans 100 ns:
+|   @0 ns H data[T[x]]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 3, ancilla: 0, c: 0, syndrome: 0]:
+|   for tablemax(T, 3) <= peak < tablemax(T, 3)+1 every 0 ns:
+|     @0 ns call step(peak-1)
+
+case test_affine_and_nonuniform_tables_match_expanded_execution
+  of l1
+  inputs | T=[0, 1, 2, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_affine_and_nonuniform_tables_match_expanded_execution.2
+  of l1
+  inputs | T=[3, 2, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_affine_and_nonuniform_tables_match_expanded_execution.3
+  of l1
+  inputs | T=[2, 2, 2, 2]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_affine_and_nonuniform_tables_match_expanded_execution.4
+  of l1
+  inputs | T=[1, 3, 0, 2]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_affine_and_nonuniform_tables_match_expanded_execution.5
+  of l1
+  inputs | T=[0, 1, 0, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_invalid_inputs_and_table_syntax_refuse
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,-1]
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.2
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,]
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.3
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,,3]
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.4
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1
+  expect status=ERROR code=INPUT_SYNTAX line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.5
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[n]
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.6
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | 1x=3
+  expect status=ERROR code=INPUT_SYNTAX line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.7
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1]
+  inputs | T=[1]
+  expect status=ERROR code=INPUT_DUPLICATE line=2
+
+case test_invalid_inputs_and_table_syntax_refuse.8
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1]
+  inputs | T=1
+  expect status=ERROR code=INPUT_DUPLICATE line=2
+
+case test_invalid_inputs_and_table_syntax_refuse.9
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | n=1
+  inputs | n=1
+  expect status=ERROR code=INPUT_DUPLICATE line=2
+
+case test_invalid_inputs_and_table_syntax_refuse.10
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | n=1+2
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.11
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | n=
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.12
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | n=+
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.13
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | n=0x
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.14
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | n=0x1
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.15
+  of l1
+  drop 6-8
+  after 5 | program[data: 0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[+]
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_invalid_inputs_and_table_syntax_refuse.16
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(T+1, 2), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,2]
+  expect status=ERROR code=EXPRESSION line=6
+
+case test_invalid_inputs_and_table_syntax_refuse.17
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(T), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,2]
+  expect status=ERROR code=EXPRESSION line=6
+
+case test_invalid_inputs_and_table_syntax_refuse.18
+  of l1
+  drop 6-8
+  after 5 | program[data: T[0, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,2]
+  expect status=ERROR code=SYNTAX line=0
+
+case test_invalid_inputs_and_table_syntax_refuse.19
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(T, 2, 3), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,2]
+  expect status=ERROR code=EXPRESSION line=6
+
+case test_invalid_inputs_and_table_syntax_refuse.20
+  of l1
+  drop 6-8
+  after 5 | program[data: T[], ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,2]
+  expect status=ERROR code=EXPRESSION line=6
+
+case test_large_table_values_remain_exact
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(T, 2)/340282366920938463463374607431768211456, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[T[0]/340282366920938463463374607431768211456-1]
+  inputs | T=[340282366920938463463374607431768211456,1020847100762815390390123822295304634368]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=3 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_missing_or_short_tables_never_supply_default_values
+  of l1
+  drop 6-8
+  after 5 | program[data: T[0], ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs |
+  expect status=ERROR code=TABLE_INPUT line=0
+
+case test_missing_or_short_tables_never_supply_default_values.2
+  of l1
+  drop 6-8
+  after 5 | program[data: T[0], ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[]
+  expect status=ERROR code=TABLE_BOUNDS line=0
+
+case test_missing_or_short_tables_never_supply_default_values.3
+  of l1
+  drop 6-8
+  after 5 | program[data: T[2], ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,2]
+  expect status=ERROR code=TABLE_BOUNDS line=0
+
+case test_missing_or_short_tables_never_supply_default_values.4
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(T, 3), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1,2]
+  expect status=ERROR code=TABLE_BOUNDS line=0
+
+case test_missing_or_short_tables_never_supply_default_values.5
+  of l1
+  drop 6-8
+  after 5 | program[data: T[18446744073709551616], ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=[1]
+  expect status=ERROR code=ARITHMETIC_OVERFLOW line=0
+
+case test_nonmonotone_nested_maxima_and_empty_prefix
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(T, tablemax(U, 3)), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[T[U[1]]-1]
+  inputs | T=[2,7,3]
+  inputs | U=[1,1,3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=7 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_nonmonotone_nested_maxima_and_empty_prefix.2
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(absent, 0), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs |
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 dynamic_instruction_count=0 full_resource_validation=true allocation_lifetimes=checked_compositionally services=0,0,0,0,0,0 no-findings
+
+case test_nonmonotone_nested_maxima_and_empty_prefix.3
+  of l1
+  drop 6-8
+  after 5 | program[data: tablemax(empty, 0), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | empty=[]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 dynamic_instruction_count=0 full_resource_validation=true allocation_lifetimes=checked_compositionally services=0,0,0,0,0,0 no-findings
+
+case test_nonuniform_table_partition_retains_capacity_and_bounds_checks
+  of l1
+  inputs | T=[1, 3, 0]
+  expect status=ERROR code=TABLE_BOUNDS line=8
+
+case test_nonuniform_table_partition_retains_capacity_and_bounds_checks.2
+  of l1
+  inputs | T=[1, 3, 0, 4]
+  expect status=ERROR code=REGISTER_BOUNDS line=8
+
+case test_nonuniform_table_partition_retains_capacity_and_bounds_checks.3
+  of l1
+  line 1 | machine { qubits: 3 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  inputs | T=[1,3,0,2]
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_optional_table_guard_has_conservative_execution_bound
+  of l2
+  inputs | T=[1,0,1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2100 peak_qubits_upper_bound=3 dynamic_instruction_count=3 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_partial_capacity_check_never_guesses_or_accepts_bad_bindings
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: width, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs |
+  expect status=ERROR code=WITNESS line=0
+
+case test_partial_capacity_check_never_guesses_or_accepts_bad_bindings.2
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: width, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | width=9
+  inputs | extra=0
+  expect status=ERROR code=WITNESS line=0
+
+case test_partial_capacity_check_never_guesses_or_accepts_bad_bindings.3
+  of l1
+  after 3 | params width, unused, unused
+  drop 6-8
+  after 5 | program[data: width, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | width=9
+  expect status=ERROR code=WITNESS line=0
+
+case test_partial_capacity_check_never_guesses_or_accepts_bad_bindings.4
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: width-unknown, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | width=9
+  expect status=ERROR code=WITNESS line=0
+
+case test_partial_capacity_check_never_guesses_or_accepts_bad_bindings.5
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: tablemax(absent, width), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | width=9
+  expect status=ERROR code=WITNESS line=0
+
+case test_partial_inputs_can_reject_known_initial_capacity_but_never_admit
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: width, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[missing_table[unused]]
+  inputs | width=7
+  expect status=ERROR code=WITNESS line=0 peak_qubits_upper_bound=<absent> full_resource_validation=<absent>
+
+case test_partial_inputs_can_reject_known_initial_capacity_but_never_admit.2
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: width, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[missing_table[unused]]
+  inputs | width=8
+  expect status=ERROR code=WITNESS line=0 peak_qubits_upper_bound=<absent> full_resource_validation=<absent>
+
+case test_partial_inputs_can_reject_known_initial_capacity_but_never_admit.3
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: width, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[missing_table[unused]]
+  inputs | width=9
+  expect status=ERROR code=QUBIT_CAPACITY line=0 peak_qubits_upper_bound=<absent> full_resource_validation=<absent>
+  contains message | not a complete execution witness
+
+case test_partial_inputs_can_reject_known_initial_capacity_but_never_admit.4
+  of l1
+  after 3 | params width, unused
+  drop 6-8
+  after 5 | program[data: width, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[missing_table[unused]]
+  inputs | width=9
+  inputs | unused=0
+  inputs | missing_table=[0]
+  expect status=ERROR code=QUBIT_CAPACITY line=0 peak_qubits_upper_bound=<absent> full_resource_validation=<absent>
+
+case test_scalars_bind_without_changing_compiled_source
+  of l1
+  after 3 | params n
+  drop 6-8
+  after 5 | program[data: n, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[n-1]
+  inputs | n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=3 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_scalars_bind_without_changing_compiled_source.2
+  of l1
+  after 3 | params n
+  drop 6-8
+  after 5 | program[data: n, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[n-1]
+  inputs |
+  expect status=ERROR code=WITNESS line=0
+
+case test_scalars_bind_without_changing_compiled_source.3
+  of l1
+  after 3 | params n
+  drop 6-8
+  after 5 | program[data: n, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[n-1]
+  inputs | m=3
+  expect status=ERROR code=WITNESS line=0
+
+case test_scalars_bind_without_changing_compiled_source.4
+  of l1
+  after 3 | params n
+  drop 6-8
+  after 5 | program[data: n, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[n-1]
+  inputs | n=3
+  inputs | m=1
+  expect status=ERROR code=WITNESS line=0
+
+case test_scalars_bind_without_changing_compiled_source.5
+  of l3
+  inputs | n=3
+  expect status=ERROR code=WITNESS line=5
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[0, 5, 3, 4, 5, 6, 7]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.2
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[4, 2, 5, 2, 4, 6, 2]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.3
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[4, 4, 0, 4, 4, 1, 2]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.4
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[6, 4, 6, 1, 1, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.5
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[1, 2, 4, 3, 4, 7, 6]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.6
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[4, 0, 6, 4, 5, 7, 4]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.7
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[4, 6, 2, 0, 5, 4, 7]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.8
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[4, 4, 2, 1, 2, 4, 6]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.9
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[0, 5, 1, 3, 4, 0, 5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.10
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[6, 7, 2, 7, 7, 3, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.11
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[6, 1, 0, 0, 3, 6, 6]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.12
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[5, 5, 1, 3, 1, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.13
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[2, 4, 0, 1, 4, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.14
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[5, 1, 0, 7, 4, 5, 5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.15
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[2, 5, 0, 1, 4, 5, 4]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.16
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[3, 7, 4, 3, 2, 4, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.17
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[4, 1, 4, 7, 2, 4, 7]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.18
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[4, 3, 5, 3, 5, 1, 7]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.19
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[7, 3, 5, 2, 3, 1, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.20
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[0, 6, 4, 7, 6, 3, 4]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.21
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[0, 5, 7, 6, 2, 6, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.22
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[1, 7, 1, 3, 5, 3, 5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.23
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[1, 1, 5, 1, 0, 3, 5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.24
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[7, 7, 3, 3, 7, 5, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.25
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[4, 5, 7, 4, 5, 7, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.26
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[3, 0, 6, 4, 1, 2, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.27
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[5, 1, 3, 6, 4, 4, 4]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.28
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[2, 3, 2, 5, 4, 5, 7]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.29
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[2*i]]
+  inputs | T=[0, 6, 0, 1, 5, 4, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_seeded_tables_match_literal_oracle_at_every_iteration.30
+  of l1
+  line 6 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  line 8 |     @0 ns H data[T[6-2*i]]
+  inputs | T=[2, 6, 7, 2, 2, 5, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=8 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_symbolic_prefix_maxima_check_every_entry
+  of l1
+  line 8 |     @0 ns H data[tablemax(T, i+1)-1]
+  inputs | T=[2, 1, 4, 3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_table_values_cross_calls_and_singleton_sharing
+  of l4
+  inputs | T=[2,0,1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=3 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_unused_loop_tables_remain_lazy_and_partition_limit_refuses
+  of l1
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= i < 0 every 1000 ns:
+  line 8 |     @0 ns H data[missing[i]]
+  inputs |
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 dynamic_instruction_count=0 full_resource_validation=true allocation_lifetimes=checked_compositionally services=0,0,0,0,0,0 no-findings
+
+case test_unused_loop_tables_remain_lazy_and_partition_limit_refuses.2
+  of l1
+  line 5 |   resource { qubits: 8 total, runtime: 600000 ns }
+  line 6 | program[data: 3, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= i < 600 every 1000 ns:
+  inputs | T=[0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=599100 peak_qubits_upper_bound=3 dynamic_instruction_count=600 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings

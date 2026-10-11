@@ -47,6 +47,9 @@
        inputs from PATH      a committed inputs file instead, PATH from the repository root
        note TEXT             free text
        expect PAIRS          as the table's column
+       contains PATH | TEXT  the field PATH of the verdict, as `expect` shows it, holds TEXT (for a
+                             message, whose words `expect` cannot hold)
+       lacks PATH | TEXT     it does not hold TEXT
 
        in MEMBER             the `line`, `drop` and `after` lines that follow are in this file of
                              the stage folder (required for a committed stage folder, and only there)
@@ -80,7 +83,7 @@ let expand pair =
 
 (* One run of the VM on [listing] and the comparison with [expect]; [complain] reports a
    difference, [actual] receives the verdict (for `--actual`). *)
-let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ?(extra = []) ~where listing options expect =
+let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ?(extra = []) ?(texts = []) ~where listing options expect =
   let args = listing :: "--json" :: "--validate-resources" :: (if options = "-" then [] else words options) @ extra in
   let code = Sys.command (Filename.quote_command vm ~stdout:out ~stderr:err args) in
   match parse_json (String.trim (read out)) with
@@ -89,6 +92,12 @@ let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ?(extra = []) ~where l
     actual verdict;
     let status = shown (field verdict [ "status" ]) in
     if code <> (if status = "ERROR" then 2 else 0) then complain (Printf.sprintf "exit code %d with status %s" code status);
+    List.iter (fun (wanted, path, text) ->
+      let got = shown (field verdict (String.split_on_char '.' path)) in
+      let n = String.length text and m = String.length got in
+      let rec from i = i + n <= m && (String.sub got i n = text || from (i + 1)) in
+      if from 0 <> wanted then
+        complain (Printf.sprintf "%s %s `%s`: %s" path (if wanted then "does not hold" else "holds") text got)) texts;
     List.iter (fun pair ->
       match String.index_opt pair '=' with
       | None -> Printf.eprintf "%s: `%s` is not path=value\n" where pair; exit 2
@@ -122,6 +131,7 @@ type case = {
   mutable replaced : (string * (int * string)) list; mutable dropped : (string * (int * int)) list;
   mutable added : (string * (int * string)) list;
   mutable options : string; mutable inputs : string list; mutable inputs_from : string;
+  mutable texts : (bool * string * string) list;
   mutable expect : string; at : int }
 
 let starts prefix s = String.length s >= String.length prefix && String.sub s 0 (String.length prefix) = prefix
@@ -172,7 +182,7 @@ let read_cases path =
       | _ -> Printf.eprintf "%s: `listing NAME` or `listing NAME from PATH` expected\n" where; exit 2)
     else if starts "case " l then (
       let c = { cname = String.trim (after "case " l); base = ""; machine = []; member = ""; replaced = []; dropped = [];
-                added = []; options = "-"; inputs = []; inputs_from = ""; expect = ""; at = !i } in
+                added = []; options = "-"; inputs = []; inputs_from = ""; texts = []; expect = ""; at = !i } in
       while !i < n && starts "  " lines.(!i) do
         let d = after "  " lines.(!i) and where = Printf.sprintf "%s:%d" path (!i + 1) in
         incr i;
@@ -198,6 +208,14 @@ let read_cases path =
           let t = after "inputs |" d in
           c.inputs <- c.inputs @ [ (if starts " " t then after " " t else t) ])
         else if starts "expect " d then c.expect <- after "expect " d
+        else if starts "contains " d || starts "lacks " d then (
+          let wanted = starts "contains " d in
+          let rest = after (if wanted then "contains " else "lacks ") d in
+          match String.index_opt rest '|' with
+          | None -> Printf.eprintf "%s: `PATH | TEXT` expected\n" where; exit 2
+          | Some bar ->
+            let t = String.sub rest (bar + 1) (String.length rest - bar - 1) in
+            c.texts <- c.texts @ [ wanted, String.trim (String.sub rest 0 bar), (if starts " " t then after " " t else t) ])
         else if starts "note " d || d = "note" then ()
         else (Printf.eprintf "%s: unknown line of a case\n" where; exit 2)
       done;
@@ -359,7 +377,7 @@ let () =
                Printf.eprintf "%s: %s is not in the repository\n" where c.inputs_from; exit 2);
              [ "--inputs"; source ])
            else [] in
-         check ~vm ~out ~err ~complain ~actual ~extra ~where listing c.options c.expect) cases) files);
+         check ~vm ~out ~err ~complain ~actual ~extra ~texts:c.texts ~where listing c.options c.expect) cases) files);
   List.iter (fun f -> try remove f with Sys_error _ -> ()) [ out; err; copy; folder; inputs ];
   Printf.printf "%d rows and cases, %d failures\n" !ran !failures;
   if !failures > 0 then exit 1

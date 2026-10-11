@@ -76,10 +76,11 @@ gradual, trust path first.
 | 2026-10-11 | Scripts with no user left among code, CI and drivers: the audit's reproducers and the S2 design checks (`docs/maintenance/soundness-2026-10-10/`, 10 scripts with their outputs; they ran against the program before its repair), `scripts/rewriters/` (4 one-off rewriters that had run, and the record one of them wrote), four surveys of `scripts/surveys` (`census_resource_columns`, `inventory_artifact_bindings`, `measure_expr_sizes`, `survey_chain_graph`), `scripts/artifact_checks/check_zz_system_compilation.py` | −19 | 340 |
 | 2026-10-11 | Three test modules that drove only the OCaml VM (`test_bounded_table_inputs`, `test_ocaml_magic_factories`, `test_ocaml_decoder_latency`; 19 tests, 79 VM runs) are 79 cases of `bounded_table_inputs.cases`, `magic_factory_contracts.cases` and `decoder_latency_model.cases`. The case form gained `inputs | TEXT` / `inputs from PATH` (the file given with `--inputs`), and a field path may index a list | −3 | 337 |
 | 2026-10-11 | `test_ocaml_large_parameters` and `test_ocaml_composition` (12 tests, 135 OCaml VM runs; the Python VM was their cross-check on 50 of them, and every test passed when the cases were written): 45 cases of `large_parameters.cases` and 76 of `call_loop_ownership.cases`; the 14 hand-calculated listings were cases of other files already. An expectation may bound a whole number (`path<=N`, `path>=N`), used for the one count a test bounded | −2 | 335 |
+| 2026-10-11 | `test_execution_inputs` and `test_ocaml_resource_mutations` (22 of their 24 tests, 152 OCaml VM runs with the Python VM as cross-check): 86 cases of `execution_inputs.cases` and 66 of `resource_mutations.cases`. The two tests left out tested the Python launcher (`python -m ftq_vm run-symbolic`, the hashes of `symbolic.py`), which goes with it. A case may require a text in a field or its absence (`contains PATH | TEXT`, `lacks PATH | TEXT`), used for the one message a test read | −2 | 333 |
 
 ## The test modules that remain (2026-10-11)
 
-73 of 169. What each group waits for:
+71 of 169. What each group waits for:
 
 - 12 fully ported modules. Four are imported by a test that stays (`test_decode_batching`,
   `test_encoder_phase`, `test_shared_gadgets`, `test_split_binding`). Seven assert more than VM
@@ -92,9 +93,9 @@ gradual, trust path first.
 - 42 modules with a test that makes no VM call (it checks the output of a Python analysis:
   guard paths, potential SSA, decode responses) or a call that was not compared (changed in
   memory, other arguments). They go with the analyses.
-- 19 modules that were not part of the comparison: they run the OCaml VM through
+- 17 modules that were not part of the comparison: they run the OCaml VM through
   `ftq_vm/symbolic.py` (those cases are OCaml VM runs already and move to the dune test as they
-  are; five moved on 2026-10-11: three that used nothing else and two that used the Python VM
+  are; seven moved on 2026-10-11: three that used nothing else and four that used the Python VM
   only as a cross-check; the others assert on the Python VM or a Python analysis in some test), build the compiler, or test other Python modules.
 
 Nine modules of `scripts/vm_audits/` and six of the audit-era modules of `ftq_vm/` remain because
