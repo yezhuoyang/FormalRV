@@ -1,0 +1,675 @@
+listing l1
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 2, c: 1, syndrome: 0]:
+|   @0 ns request_ancilla count=1 ancilla[0]
+|   when c[0]:
+|     @1000 ns release_ancilla count=1 ancilla[0]
+|     @1000 ns request_ancilla count=1 ancilla[1]
+|   @2000 ns H ancilla[1]
+|   @2100 ns release_ancilla count=1 ancilla[1]
+
+listing l2
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec pulse:
+|   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+|   @0 ns H data[q]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns call pulse(0)
+|   @0 ns call pulse(1)
+
+listing l3
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 3 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| gadget worker[data: 1, ancilla: 2, c: 0, syndrome: 0](a) spans 1200 ns:
+|   @0 ns request_ancilla count=2 ancilla[a:a+1]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[0]
+|   @1200 ns release_ancilla count=2 ancilla[a:a+1]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 1, ancilla: 6, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 1200 ns:
+|     @0 ns call worker(i*2)
+
+listing l4
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 4 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 3 qubits/us }
+| gadget worker[data: 2, ancilla: 6, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=3 ancilla[a:a+2]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=3 ancilla[a:a+2]
+| spec program:
+|   resource { qubits: 5 total, runtime: 100000 ns }
+| program[data: 2, ancilla: 6, c: 0, syndrome: 0]:
+|   for 0 <= i < 2 every 1700 ns:
+|     @0 ns call worker(i*3,i)
+
+listing l5
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 3 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| gadget worker[data: 4, ancilla: 8, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=2 ancilla[a:a+1]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=2 ancilla[a:a+1]
+| spec program:
+|   resource { qubits: 6 total, runtime: 100000 ns }
+| program[data: 4, ancilla: 8, c: 0, syndrome: 0]:
+|   for 0 <= i < 4 every 1300 ns:
+|     @0 ns call worker(i*2,i)
+
+listing l6
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 4 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 3 qubits/us }
+| gadget worker[data: 3, ancilla: 9, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=3 ancilla[a+1:a+3]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=3 ancilla[a:a+2]
+| spec program:
+|   resource { qubits: 6 total, runtime: 100000 ns }
+| program[data: 3, ancilla: 9, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 1200 ns:
+|     @0 ns call worker(i*3,i)
+
+listing l7
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 5 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget worker[data: 5, ancilla: 20, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=4 ancilla[a:a+3]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=4 ancilla[a:a+3]
+| spec program:
+|   resource { qubits: 9 total, runtime: 100000 ns }
+| program[data: 5, ancilla: 20, c: 0, syndrome: 0]:
+|   for 0 <= i < 5 every 1600 ns:
+|     @0 ns call worker(i*4,i)
+
+listing l8
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 5 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget worker[data: 2, ancilla: 8, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=4 ancilla[a+1:a+4]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=4 ancilla[a:a+3]
+| spec program:
+|   resource { qubits: 6 total, runtime: 100000 ns }
+| program[data: 2, ancilla: 8, c: 0, syndrome: 0]:
+|   for 0 <= i < 2 every 1700 ns:
+|     @0 ns call worker(i*4,i)
+
+listing l9
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 2 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget worker[data: 5, ancilla: 5, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=1 ancilla[a:a+0]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=1 ancilla[a:a+0]
+| spec program:
+|   resource { qubits: 6 total, runtime: 100000 ns }
+| program[data: 5, ancilla: 5, c: 0, syndrome: 0]:
+|   for 0 <= i < 5 every 1600 ns:
+|     @0 ns call worker(i*1,i)
+
+listing l10
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 2 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget worker[data: 1, ancilla: 1, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=1 ancilla[a+1:a+1]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=1 ancilla[a:a+0]
+| spec program:
+|   resource { qubits: 2 total, runtime: 100000 ns }
+| program[data: 1, ancilla: 1, c: 0, syndrome: 0]:
+|   for 0 <= i < 1 every 1300 ns:
+|     @0 ns call worker(i*1,i)
+
+listing l11
+| machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec worker:
+|   resource { qubits: 3 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| gadget worker[data: 3, ancilla: 6, c: 0, syndrome: 0](a,q) spans 1200 ns:
+|   @0 ns request_ancilla count=2 ancilla[a+1:a+2]
+|   @1000 ns H ancilla[a]
+|   @1100 ns H data[q]
+|   @1200 ns release_ancilla count=2 ancilla[a:a+1]
+| spec program:
+|   resource { qubits: 5 total, runtime: 100000 ns }
+| program[data: 3, ancilla: 6, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 1200 ns:
+|     @0 ns call worker(i*2,i)
+
+listing l12
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget replace[data: 0, ancilla: 5, c: 0, syndrome: 0]() spans 1000 ns:
+|   @0 ns release_ancilla count=3 ancilla[0:2]
+|   @0 ns request_ancilla count=2 ancilla[3:4]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 5, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=3 ancilla[0:2]
+|   @1000 ns call replace()
+|   @2000 ns release_ancilla count=2 ancilla[3:4]
+
+listing l13
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec prepare:
+|   resource { qubits: 2 total, runtime: 1000 ns, returned_ancilla_qubits: 2 total, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| gadget prepare[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1000 ns:
+|   @0 ns request_ancilla count=2 ancilla[base:base+1]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+|   @0 ns call prepare(0)
+|   @1000 ns H ancilla[1]
+|   @1100 ns release_ancilla count=2 ancilla[0:1]
+
+case test_guard_cannot_exchange_allocations_with_zero_net_storage
+  of l1
+  expect status=ERROR code=GUARD_RETURNS_STORAGE line=8
+
+case test_overlapping_borrowed_inputs_are_rejected
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 dynamic_instruction_count=2 services=2,0,0,0,0,0 no-findings
+
+case test_overlapping_borrowed_inputs_are_rejected.2
+  of l2
+  line 12 |   @0 ns call pulse(0)
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_private_loop_identities_and_gadget_budget_are_checked
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=3 dynamic_instruction_count=12 services=1,0,0,0,0,2 no-findings
+
+case test_private_loop_identities_and_gadget_budget_are_checked.2
+  of l3
+  line 15 |     @0 ns call worker(0)
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=14
+
+case test_private_loop_identities_and_gadget_budget_are_checked.3
+  of l3
+  line 14 |   for 0 <= i < 3 every 50 ns:
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=14
+
+case test_private_loop_identities_and_gadget_budget_are_checked.4
+  of l3
+  line 5 |   resource { qubits: 2 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=15
+
+case test_private_loop_identities_and_gadget_budget_are_checked.5
+  of l3
+  line 14 |   for 0 <= i < 3 every 1100 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3400 peak_qubits_upper_bound=5 dynamic_instruction_count=12 services=2,0,0,0,0,4 no-findings
+
+case test_random_nested_calls_against_literal_vm
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2900 peak_qubits_upper_bound=5 dynamic_instruction_count=8 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.2
+  of l4
+  line 7 |   @0 ns request_ancilla count=3 ancilla[a+1:a+3]
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.3
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5100 peak_qubits_upper_bound=6 dynamic_instruction_count=16 services=1,0,0,0,0,2 no-findings
+
+case test_random_nested_calls_against_literal_vm.4
+  of l5
+  line 7 |   @0 ns request_ancilla count=2 ancilla[a+1:a+2]
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.5
+  of l4
+  line 6 | gadget worker[data: 3, ancilla: 9, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 6 total, runtime: 100000 ns }
+  line 13 | program[data: 3, ancilla: 9, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 3 every 1200 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=6 dynamic_instruction_count=12 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.6
+  of l6
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.7
+  of l4
+  line 6 | gadget worker[data: 5, ancilla: 15, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 8 total, runtime: 100000 ns }
+  line 13 | program[data: 5, ancilla: 15, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 5 every 1700 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8000 peak_qubits_upper_bound=8 dynamic_instruction_count=20 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.8
+  of l6
+  line 6 | gadget worker[data: 5, ancilla: 15, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 8 total, runtime: 100000 ns }
+  line 13 | program[data: 5, ancilla: 15, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 5 every 1700 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.9
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7600 peak_qubits_upper_bound=9 dynamic_instruction_count=20 services=1,0,0,0,0,4 no-findings
+
+case test_random_nested_calls_against_literal_vm.10
+  of l7
+  line 7 |   @0 ns request_ancilla count=4 ancilla[a+1:a+4]
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.11
+  of l7
+  line 6 | gadget worker[data: 2, ancilla: 8, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 6 total, runtime: 100000 ns }
+  line 13 | program[data: 2, ancilla: 8, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 2 every 1700 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2900 peak_qubits_upper_bound=6 dynamic_instruction_count=8 services=1,0,0,0,0,4 no-findings
+
+case test_random_nested_calls_against_literal_vm.12
+  of l8
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.13
+  of l4
+  line 6 | gadget worker[data: 1, ancilla: 3, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 4 total, runtime: 100000 ns }
+  line 13 | program[data: 1, ancilla: 3, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 1 every 1500 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=4 dynamic_instruction_count=4 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.14
+  of l6
+  line 6 | gadget worker[data: 1, ancilla: 3, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 4 total, runtime: 100000 ns }
+  line 13 | program[data: 1, ancilla: 3, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 1 every 1500 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.15
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5100 peak_qubits_upper_bound=6 dynamic_instruction_count=16 services=1,0,0,0,0,2 no-findings
+
+case test_random_nested_calls_against_literal_vm.16
+  of l5
+  line 7 |   @0 ns request_ancilla count=2 ancilla[a+1:a+2]
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.17
+  of l4
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1600 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=7 dynamic_instruction_count=16 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.18
+  of l6
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1600 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.19
+  of l4
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1200 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4800 peak_qubits_upper_bound=7 dynamic_instruction_count=16 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.20
+  of l6
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1200 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.21
+  of l7
+  line 14 |   for 0 <= i < 5 every 1500 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7200 peak_qubits_upper_bound=9 dynamic_instruction_count=20 services=1,0,0,0,0,4 no-findings
+
+case test_random_nested_calls_against_literal_vm.22
+  of l7
+  line 7 |   @0 ns request_ancilla count=4 ancilla[a+1:a+4]
+  line 14 |   for 0 <= i < 5 every 1500 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.23
+  of l4
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1400 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5400 peak_qubits_upper_bound=7 dynamic_instruction_count=16 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.24
+  of l6
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1400 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.25
+  of l4
+  line 14 |   for 0 <= i < 2 every 1200 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2400 peak_qubits_upper_bound=5 dynamic_instruction_count=8 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.26
+  of l4
+  line 7 |   @0 ns request_ancilla count=3 ancilla[a+1:a+3]
+  line 14 |   for 0 <= i < 2 every 1200 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.27
+  of l4
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1500 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5700 peak_qubits_upper_bound=7 dynamic_instruction_count=16 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.28
+  of l6
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1500 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.29
+  of l4
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1500 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5700 peak_qubits_upper_bound=7 dynamic_instruction_count=16 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.30
+  of l6
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1500 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.31
+  of l9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7600 peak_qubits_upper_bound=6 dynamic_instruction_count=20 services=1,0,0,0,0,1 no-findings
+
+case test_random_nested_calls_against_literal_vm.32
+  of l9
+  line 7 |   @0 ns request_ancilla count=1 ancilla[a+1:a+1]
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.33
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7600 peak_qubits_upper_bound=9 dynamic_instruction_count=20 services=1,0,0,0,0,4 no-findings
+
+case test_random_nested_calls_against_literal_vm.34
+  of l7
+  line 7 |   @0 ns request_ancilla count=4 ancilla[a+1:a+4]
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.35
+  of l9
+  line 6 | gadget worker[data: 1, ancilla: 1, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 2 total, runtime: 100000 ns }
+  line 13 | program[data: 1, ancilla: 1, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 1 every 1300 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=2 dynamic_instruction_count=4 services=1,0,0,0,0,1 no-findings
+
+case test_random_nested_calls_against_literal_vm.36
+  of l10
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.37
+  of l4
+  line 6 | gadget worker[data: 5, ancilla: 15, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 8 total, runtime: 100000 ns }
+  line 13 | program[data: 5, ancilla: 15, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 5 every 1300 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6400 peak_qubits_upper_bound=8 dynamic_instruction_count=20 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.38
+  of l6
+  line 6 | gadget worker[data: 5, ancilla: 15, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 8 total, runtime: 100000 ns }
+  line 13 | program[data: 5, ancilla: 15, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 5 every 1300 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.39
+  of l5
+  line 6 | gadget worker[data: 3, ancilla: 6, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 5 total, runtime: 100000 ns }
+  line 13 | program[data: 3, ancilla: 6, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 3 every 1200 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=5 dynamic_instruction_count=12 services=1,0,0,0,0,2 no-findings
+
+case test_random_nested_calls_against_literal_vm.40
+  of l11
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.41
+  of l9
+  line 6 | gadget worker[data: 2, ancilla: 2, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 3 total, runtime: 100000 ns }
+  line 13 | program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 2 every 1400 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2600 peak_qubits_upper_bound=3 dynamic_instruction_count=8 services=1,0,0,0,0,1 no-findings
+
+case test_random_nested_calls_against_literal_vm.42
+  of l10
+  line 6 | gadget worker[data: 2, ancilla: 2, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 3 total, runtime: 100000 ns }
+  line 13 | program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 2 every 1400 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.43
+  of l7
+  line 6 | gadget worker[data: 4, ancilla: 16, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 8 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 16, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1500 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5700 peak_qubits_upper_bound=8 dynamic_instruction_count=16 services=1,0,0,0,0,4 no-findings
+
+case test_random_nested_calls_against_literal_vm.44
+  of l8
+  line 6 | gadget worker[data: 4, ancilla: 16, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 8 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 16, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1500 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.45
+  of l9
+  line 6 | gadget worker[data: 2, ancilla: 2, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 3 total, runtime: 100000 ns }
+  line 13 | program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 2 every 1300 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=3 dynamic_instruction_count=8 services=1,0,0,0,0,1 no-findings
+
+case test_random_nested_calls_against_literal_vm.46
+  of l10
+  line 6 | gadget worker[data: 2, ancilla: 2, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 3 total, runtime: 100000 ns }
+  line 13 | program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 2 every 1300 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.47
+  of l11
+  line 7 |   @0 ns request_ancilla count=2 ancilla[a:a+1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=5 dynamic_instruction_count=12 services=1,0,0,0,0,2 no-findings
+
+case test_random_nested_calls_against_literal_vm.48
+  of l11
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.49
+  of l11
+  line 7 |   @0 ns request_ancilla count=2 ancilla[a:a+1]
+  line 14 |   for 0 <= i < 3 every 1300 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3800 peak_qubits_upper_bound=5 dynamic_instruction_count=12 services=1,0,0,0,0,2 no-findings
+
+case test_random_nested_calls_against_literal_vm.50
+  of l11
+  line 14 |   for 0 <= i < 3 every 1300 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.51
+  of l5
+  line 14 |   for 0 <= i < 4 every 1600 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=6 dynamic_instruction_count=16 services=1,0,0,0,0,2 no-findings
+
+case test_random_nested_calls_against_literal_vm.52
+  of l5
+  line 7 |   @0 ns request_ancilla count=2 ancilla[a+1:a+2]
+  line 14 |   for 0 <= i < 4 every 1600 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.53
+  of l9
+  line 14 |   for 0 <= i < 5 every 1200 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=6 dynamic_instruction_count=20 services=1,0,0,0,0,1 no-findings
+
+case test_random_nested_calls_against_literal_vm.54
+  of l9
+  line 7 |   @0 ns request_ancilla count=1 ancilla[a+1:a+1]
+  line 14 |   for 0 <= i < 5 every 1200 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.55
+  of l9
+  line 6 | gadget worker[data: 3, ancilla: 3, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 4 total, runtime: 100000 ns }
+  line 13 | program[data: 3, ancilla: 3, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 3 every 1700 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4600 peak_qubits_upper_bound=4 dynamic_instruction_count=12 services=1,0,0,0,0,1 no-findings
+
+case test_random_nested_calls_against_literal_vm.56
+  of l10
+  line 6 | gadget worker[data: 3, ancilla: 3, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 4 total, runtime: 100000 ns }
+  line 13 | program[data: 3, ancilla: 3, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 3 every 1700 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.57
+  of l9
+  line 14 |   for 0 <= i < 5 every 1400 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6800 peak_qubits_upper_bound=6 dynamic_instruction_count=20 services=1,0,0,0,0,1 no-findings
+
+case test_random_nested_calls_against_literal_vm.58
+  of l9
+  line 7 |   @0 ns request_ancilla count=1 ancilla[a+1:a+1]
+  line 14 |   for 0 <= i < 5 every 1400 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_random_nested_calls_against_literal_vm.59
+  of l4
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1600 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=7 dynamic_instruction_count=16 services=1,0,0,0,0,3 no-findings
+
+case test_random_nested_calls_against_literal_vm.60
+  of l6
+  line 6 | gadget worker[data: 4, ancilla: 12, c: 0, syndrome: 0](a,q) spans 1200 ns:
+  line 12 |   resource { qubits: 7 total, runtime: 100000 ns }
+  line 13 | program[data: 4, ancilla: 12, c: 0, syndrome: 0]:
+  line 14 |   for 0 <= i < 4 every 1600 ns:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_release_call_cannot_hide_private_memory
+  of l12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=6 dynamic_instruction_count=4 services=0,0,0,0,0,3 no-findings
+
+case test_release_loop_consumes_exact_caller_ports
+  of l12
+  drop 4-6
+  line 10 |   @0 ns request_ancilla count=4 ancilla[0:3]
+  line 11 |   for 0 <= i < 4 every 0 ns:
+  line 12 |     @1000 ns release_ancilla count=1 ancilla[i]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=4 dynamic_instruction_count=5 services=0,0,0,0,0,4 no-findings
+
+case test_release_loop_consumes_exact_caller_ports.2
+  of l12
+  drop 4-6
+  line 10 |   @0 ns request_ancilla count=4 ancilla[0:3]
+  line 11 |   for 0 <= i < 4 every 0 ns:
+  line 12 |     @1000 ns release_ancilla count=1 ancilla[i+1]
+  expect status=ERROR code=SYMBOLIC_OWNERSHIP line=8
+
+case test_returned_storage_is_checked_at_the_caller
+  of l13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 dynamic_instruction_count=3 services=1,0,0,0,0,2 no-findings
+
+case test_returned_storage_is_checked_at_the_caller.2
+  of l13
+  line 12 |   @1000 ns H ancilla[2]
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_returned_storage_is_checked_at_the_caller.3
+  of l13
+  line 13 |   @1100 ns release_ancilla count=2 ancilla[2:3]
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_returned_storage_is_checked_at_the_caller.4
+  of l13
+  line 12 |   @900 ns H ancilla[1]
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_returned_storage_is_checked_at_the_caller.5
+  of l13
+  line 5 |   resource { qubits: 2 total, runtime: 1000 ns, returned_ancilla_qubits: 1 total, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=11

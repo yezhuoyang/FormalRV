@@ -442,9 +442,10 @@ second without expansion. Six capacity mutations on this same input are
 rejected (`ftq_vm/ocaml/test/cases/resource_paper_scale.cases`). It remains a
 standalone component, not the full paper.
 
-`ftq_vm.test_ocaml_composition` compares the validated path with the independent
-literal VM on all 14 hand-calculated cases and 30 deterministic randomized
-nested-call cases. Negative controls cover borrowed-wire overlap, private SSA
+`ftq_vm/ocaml/test/cases/call_loop_ownership.cases` holds the validated path on 30
+deterministic randomized nested-call cases (the comparison with the Python literal VM
+was made when the cases were written; the 14 hand-calculated listings are cases of
+`sysprog.cases`). Negative controls cover borrowed-wire overlap, private SSA
 reuse, wrong returns/releases, understated gadget budgets, premature use and
 conditional allocation exchanges. The existing capacity/latency mutation suites
 remain applicable. These are engineering validation tests, not a formal proof

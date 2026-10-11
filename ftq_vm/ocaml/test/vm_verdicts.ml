@@ -16,6 +16,8 @@
      expect    `path=value` pairs separated by spaces: `path` names a field of the verdict (keys
                joined by `.`; a number is the place of an item in a list, from 0), `value` is its text: a string without its quotes, a number as
                printed, `true`, `false`, `null`, or `<absent>` for a field the verdict lacks.
+               `path<=N` and `path>=N` bound a field that is a whole number, N one too, without
+               a sign (for a count that may move without the verdict moving).
                Short forms: `no-findings` (the five rule counts of `protocol_findings` are 0),
                `only:RULE` (the four other rule counts are 0), and `services=G,F,D,C,R,A` (the six
                fields of `service_reservations`: max_parallel_gates, factories, decoders,
@@ -92,6 +94,20 @@ let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ?(extra = []) ~where l
       | None -> Printf.eprintf "%s: `%s` is not path=value\n" where pair; exit 2
       | Some at ->
         let path = String.sub pair 0 at and want = String.sub pair (at + 1) (String.length pair - at - 1) in
+        let bound = if path <> "" then path.[String.length path - 1] else ' ' in
+        if bound = '<' || bound = '>' then (
+          let path = String.sub path 0 (String.length path - 1) in
+          let got = shown (field verdict (String.split_on_char '.' path)) in
+          let whole t = t <> "" && String.for_all (fun c -> c >= '0' && c <= '9') t in
+          if not (whole want) then (Printf.eprintf "%s: `%s`: a whole number expected after the bound\n" where pair; exit 2);
+          (* whole numbers of any size: the shorter is the smaller, then the order of the digits *)
+          let strip t = let i = ref 0 in while !i < String.length t - 1 && t.[!i] = '0' do incr i done; String.sub t !i (String.length t - !i) in
+          let le a b = let a = strip a and b = strip b in
+            String.length a < String.length b || (String.length a = String.length b && a <= b) in
+          if not (whole got) then complain (Printf.sprintf "%s is %s, expected a whole number %c= %s" path got bound want)
+          else if not (if bound = '<' then le got want else le want got) then
+            complain (Printf.sprintf "%s is %s, expected %c= %s" path got bound want))
+        else
         let got = shown (field verdict (String.split_on_char '.' path)) in
         if got <> want then complain (Printf.sprintf "%s is %s, expected %s" path got want)) (List.concat_map expand (words expect))
 

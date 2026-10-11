@@ -1293,7 +1293,7 @@
     "status": "active",
     "purpose": "*_cases.py write example .sysprog fixtures and an expected.json into FormalRV/Examples/<Topic>. The four that remain are imported by tests that stay. The audit drivers (audit*.py), the benchmark and the other case builders were deleted on 2026-10-11; their listings are cases of ftq_vm/ocaml/test/cases.",
     "add_here": "",
-    "entry_points": "ftq_vm.small_cases (imported by test_sysprog, test_ocaml_composition, test_ocaml_record_parity, test_ocaml_symbolic)",
+    "entry_points": "ftq_vm.small_cases (imported by test_sysprog, test_ocaml_record_parity, test_ocaml_symbolic)",
     "level": "component",
     "inventory": "vm-scripts-ci"
   },
