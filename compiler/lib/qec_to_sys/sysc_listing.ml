@@ -711,7 +711,8 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
    WHAT IS PROVED, for every call of such a helper, under the facts of the loops and dispatch
    arms around it and the unit's carried `requires` (its unquantified comparisons; for a data
    call they do not prove, also its quantified conjuncts `∀ v < h . x REL y`, each at the binders
-   of the loops around the call whose trips are proved below h):
+   of the loops around the call whose trips are proved below h, and then the cases of the
+   truncated subtractions in those loops' bounds, a loop bound `min(K, E)` being printed so):
      - a data-register helper: for a data family F of the helper's code, base(F) its offset
        in the `.qec` program layout (the earlier families' counts times their codes' sizes,
        as `Qec_families.admit` lays them out) and count(F) its declared count,
@@ -797,8 +798,13 @@ let uses_exemption ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) (g : S
 let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts =
   let data_extent = ref 0 and data_aligned = ref 0 and held = ref 0 and routed = ref 0 in
   let failed : (string * string) list ref = ref [] in
+  (* SYSC_L2B_ALL=1 (diagnosis): every call that is not proved is printed, and the calls of a
+     helper are read on after its first failure.  The verdict is the same: `rb_unproved` keeps the
+     first failure of each helper. *)
+  let diag_all = Sys.getenv_opt "SYSC_L2B_ALL" = Some "1" in
   let fail (helper : string) fmt =
-    Printf.ksprintf (fun m -> if not (List.mem_assoc helper !failed) then failed := (helper, m) :: !failed) fmt in
+    Printf.ksprintf (fun m -> if diag_all then prerr_endline ("[l2b all] " ^ m);
+      if not (List.mem_assoc helper !failed) then failed := (helper, m) :: !failed) fmt in
   let trace = Sys.getenv_opt "SYSC_L2B_TRACE" = Some "1" in
   let c0 = Sysc_prove.empty () in
   (* the facts a >= b as a context: their normal forms in the empty context, and again in that
@@ -1181,17 +1187,18 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
        put for a variable and nothing else is renamed. *)
     let quantified = quantified_of name in
     let instance_memo : (string, (idx * idx) list) Hashtbl.t = Hashtbl.create 16 in
-    let instances (frames : F.frame list) : (idx * idx) list =
+    let instances ?(case : (idx * idx) list = []) (frames : F.frame list) : (idx * idx) list =
       if quantified = [] then [] else
       let binders = List.filter_map (function F.Loop (_, v, _, _, _) -> Some (Var v) | _ -> None) frames in
       let key = String.concat "," (List.map (function
         | F.Loop (i, _, _, _, _) -> "l" ^ string_of_int i
         | F.Guard i -> "g" ^ string_of_int i
         | F.Arm (i, _, k) -> Printf.sprintf "a%d:%d" i k) frames) in
-      match Hashtbl.find_opt instance_memo key with
+      (* under the facts of a case (`cases_prove`) the instances are found afresh *)
+      match (if case = [] then Hashtbl.find_opt instance_memo key else None) with
       | Some r -> r
       | None ->
-          let ctx = mk_ctx (facts_of frames @ requires) in
+          let ctx = mk_ctx (facts_of frames @ requires @ case) in
           let r = List.concat_map (fun (cl : Requires.clause) ->
             let rec assign env = function
               | [] ->
@@ -1211,7 +1218,32 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                     if geq' ctx h (Add (w, Lit 1)) then assign ((v, w) :: env) rest else [])
                     (binders @ [ Lit 0; fold (Sub (h, Lit 1)) ]) in
             assign [] cl.Requires.qvars) quantified in
-          Hashtbl.replace instance_memo key r; r in
+          if case = [] then Hashtbl.replace instance_memo key r; r in
+    (* The cases of the truncated subtractions in the bounds of the loops around a point.  A loop
+       bound `min(K, E)` is printed with presences (`1 - (1 - (a - b))`); as a fact it bounds
+       nothing until a - b is decided.  For the innermost subtractions a - b of those bounds (at
+       most three), [goal] is proved in both cases of each, a >= b + 1 and b >= a (every natural
+       valuation is in one), under the case's facts, which decide the subtraction where the bounds
+       read it (`mk_ctx` reads the facts under one another). *)
+    let cases_prove (frames : F.frame list) (goal : (idx * idx) list -> bool) : bool =
+      let subs = ref [] in
+      let rec has_sub = function
+        | Sub _ -> true
+        | Add (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> has_sub a || has_sub b
+        | _ -> false in
+      let rec walk = function
+        | Sub (a, b) ->
+            if has_sub a || has_sub b then (walk a; walk b)
+            else if not (List.mem (a, b) !subs) then subs := (a, b) :: !subs
+        | Add (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> walk a; walk b
+        | _ -> () in
+      List.iter (function F.Loop (_, _, lo, hi, _) -> walk (fold lo); walk (fold hi) | _ -> ()) frames;
+      let subs = List.rev !subs in
+      subs <> [] && List.length subs <= 3 &&
+      let rec go case = function
+        | [] -> goal case
+        | (a, b) :: rest -> go ((a, Add (b, Lit 1)) :: case) rest && go ((b, a) :: case) rest in
+      go [] subs in
     (* another statement's own scopes, with their binders renamed apart from the call's *)
     let rename (frames : F.frame list) : (string * idx) list * F.frame list =
       List.fold_left (fun (env, acc) fr -> match fr with
@@ -1328,7 +1360,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
       match Sysc_expand.round_helper_info callee with
       | Some k when Sysc_expand.planar_patch (Sysc_expand.helper_code code callee) ->
           if not (exempt_helper callee) then incr routed
-          else if List.mem_assoc callee !failed then ()
+          else if List.mem_assoc callee !failed && not diag_all then ()
           else begin
           let n = (Sysc_expand.helper_code code callee).Code.n in
           let b = match args with b :: _ -> fold b
@@ -1350,11 +1382,11 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
             (* the data register's end in a layout of this code alone: n times the families' counts *)
             let total = List.fold_left (fun acc (_, _, count) -> Add (acc, Mul (count, Lit n))) (Lit 0) fams in
             if List.exists (fun (_, base, count) -> aligned cctx base (Mul (count, Lit n))) mine then incr data_extent
-            else if (match instances cframes with
-                     | [] -> false
-                     | more ->
-                         let ictx = mk_ctx (cfacts @ more) in
-                         List.exists (fun (_, base, count) -> aligned ictx base (Mul (count, Lit n))) mine)
+            else if (let more = instances cframes in
+                     let inside ctx = List.exists (fun (_, base, count) -> aligned ctx base (Mul (count, Lit n))) mine in
+                     (more <> [] && inside (mk_ctx (cfacts @ more)))
+                     || cases_prove cframes (fun case ->
+                          inside (mk_ctx (cfacts @ case @ instances ~case cframes))))
             then incr data_extent
             else if uniform && families <> [] && geq' cctx (Add (b, Lit n)) (Add (total, Lit 1)) then
               fail callee "%s does not name one block: its window [b, b + %d) is proved to end past the data register [0, %s) of the code `%s`" window n (pp (fold total)) hc

@@ -340,12 +340,32 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
                  let n = String.length text and m = String.length mark in
                  let rec at i = i + m > n || (String.sub text i m <> mark && at (i + 1)) in
                  at 0 in
+               (* `2^e - 1` in a sum that ends `+ 1`: a power of a literal base of at least 1 is at
+                  least 1, so the subtraction is exact and the two units cancel.  (A bound over
+                  `v < 2^e` reads `2^e - 1`; left as a truncated subtraction, a reader of the
+                  conjunct could not use it as a bound on `2^e`.) *)
+               let rec summands (e : Gexpr.idx) = match e with
+                 | Gexpr.Add (a, b) -> summands a @ summands b
+                 | e -> [ e ] in
+               let exact_end thi =
+                 let parts = summands thi in
+                 let is_pow_pred = function
+                   | Gexpr.Sub (Gexpr.Pow (Gexpr.Lit b, _), Gexpr.Lit 1) -> b >= 1
+                   | _ -> false in
+                 match List.partition is_pow_pred parts with
+                 | (Gexpr.Sub (pw, _) :: more), rest ->
+                     (* one unit cancels: the first such summand becomes its power, the `+ 1` goes *)
+                     Some (Gexpr.fold (List.fold_left (fun acc x -> Gexpr.Add (acc, x))
+                             (Gexpr.Var Qec_ast.data_base_formal) (pw :: more @ rest)))
+                 | _ -> None in
                if List.for_all (fun (v, _) -> rises v thi) qvars
                   && closed thi && List.for_all (fun (_, h) -> closed h) qvars then
                  Code_layout.carry (Some g.gname)
                    { Requires.qvars; premise = []
                    ; disj = [ { Requires.rel = Requires.Le
-                              ; lhs = Gexpr.fold (Gexpr.Add (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, thi), Gexpr.Lit 1))
+                              ; lhs = (match exact_end thi with
+                                  | Some e -> e
+                                  | None -> Gexpr.fold (Gexpr.Add (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, thi), Gexpr.Lit 1)))
                               ; rhs = fam.Code_layout.hi } ] })
                ts
          | _ -> ()) f.gadgets

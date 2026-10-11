@@ -12,7 +12,11 @@
    - the option changes the `requires` lines only;
    - controls: the same conjunct over one trip fewer (`∀ t1 < W - 1`), or ending one wire later
      (`≤ 17`), does not prove the call, so the instance is used only where it covers the trip and
-     only for what it says. *)
+     only for what it says;
+   - a loop bound `min(2, W)`, printed with presences as the compiler prints a conditional, is
+     proved by the cases of its subtraction (the instance is found in each case); one trip more
+     (`min(2, W) + 1`) is not;
+   - `pw(k, pp)` on the wires pp + 2^j carries its bound through the power and is proved. *)
 open Formalrv_compile
 
 let check label ok = if not ok then failwith ("family extents: " ^ label)
@@ -27,18 +31,20 @@ let machine_text = String.concat "" [
   "ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, ";
   "route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, ";
   "pauli_frame_update_ns: 25 ns }\n" ]
-let spec_text =
+let spec_for gadget =
   "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n\
-   spec sweep:\n  resource { qubits: 1000000 total, runtime: 100000000000 ns, gates: 64 total, factories: 1 total, \
+   spec " ^ gadget ^ ":\n  resource { qubits: 1000000 total, runtime: 100000000000 ns, gates: 64 total, factories: 1 total, \
    decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, \
    ancilla_bandwidth: 64 qubits/us }\n"
 
 let src = "code surface d=3\ngadget sweep(W, base):\n  for 0 <= k < W:\n    measure X data[base + 3*k] -> c[k]\n\
            program[q: 16, c: 4]:\n  sweep(4, 4)\n"
+let src_pw = "code surface d=3\ngadget pw(k, pp):\n  for 1 <= j < k:\n    measure X data[pp + 2^j] -> c[j]\n\
+              program[q: 16, c: 4]:\n  pw(3, 4)\n"
 let layout_text = "Cold YokedSurface2D_d3_w4 d=12 wires=[0, 4)\nHot surface d=3 wires=[4, 16)\n"
 
-let prepare ~extents yoked =
-  let src = { (Qppm_parse.parse_file src) with Qppm_ast.codes_decl = yoked } in
+let prepare ?(source = src) ~extents yoked =
+  let src = { (Qppm_parse.parse_file source) with Qppm_ast.codes_decl = yoked } in
   let layout = Code_layout.parse ~declared:yoked layout_text in
   let surface = Code.resolve ~declared:yoked "surface" 3 in
   let cell = Optional_passes.family_extents.Optional_passes.cell in
@@ -50,12 +56,12 @@ let prepare ~extents yoked =
   let carried = Qec_families.carry_obligations r.Rules1.file in
   Qec_print.render carried.Qec_families.file
 
-let compile text =
+let compile ?(gadget = "sweep") text =
   let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' text)) in
   let f = Qec_text_input.parse text in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "route-rounds"; "local-rounds" ]
-      ~machine:(Sysc_machine.of_text machine_text) ~spec_text f in
+      ~machine:(Sysc_machine.of_text machine_text) ~spec_text:(spec_for gadget) f in
   out
 
 let replace text a b =
@@ -91,4 +97,17 @@ let () =
   check "a conjunct over one trip fewer does not prove the call" (routed fewer && not (proved fewer));
   let looser = compile (replace ext "+ 1 ≤ 16)" "+ 1 ≤ 17)") in
   check "a conjunct ending one wire later does not prove the call" (routed looser && not (proved looser));
-  print_endline "ok   family extents: carried, used by the round-block check, 2 controls"
+  (* a loop bound min(2, W) as the compiler prints a conditional: (W - 2 >= 1 ? 2 : W) *)
+  let min_bound = "(1 - (1 - (W - 2)))*2 + (1 - (1 - (1 - (W - 2))))*W" in
+  let capped = compile (replace ext "for 0 <= k < W:" ("for 0 <= k < " ^ min_bound ^ ":")) in
+  check "a loop bound min(2, W) is proved by the cases of its subtraction" (proved capped && not (routed capped));
+  let over = compile (replace ext "for 0 <= k < W:" ("for 0 <= k < " ^ min_bound ^ " + 1:")) in
+  check "one trip more than min(2, W) is not proved" (routed over && not (proved over));
+  (* a footprint through a power *)
+  let pw_plain = prepare ~source:src_pw ~extents:false yoked and pw_ext = prepare ~source:src_pw ~extents:true yoked in
+  let through_power = "(∀ t1 < k . rv_database + (pp + 2^t1) + 1 ≤ 16)" in
+  check "`pw` carries its upper end through the power" (has pw_ext through_power && not (has pw_plain through_power));
+  let pp = compile ~gadget:"pw" pw_plain and pe = compile ~gadget:"pw" pw_ext in
+  check "without the conjunct `pw`'s round helper keeps its routes" (routed pp && not (proved pp));
+  check "with it `pw`'s round call is proved" (proved pe && not (routed pe));
+  print_endline "ok   family extents: carried, used by the round-block check; controls; a min bound; a power"
