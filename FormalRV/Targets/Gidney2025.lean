@@ -42,6 +42,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointEndToEnd
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Theorem
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Inst
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.SpecText
+import FormalRV.Shor.Program.Gidney2025ResidueDeviation
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
@@ -52,6 +53,9 @@ plus the lane's compilation and validation tops, which no aggregator imported be
 Since 2026-10-10 it also builds the compilation and validation modules that the paper's Compilation README lists as
 checked guarantees (`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its paper point, which no
 aggregator imported before (docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S5).
+
+Since 2026-10-11 it also builds the derivation of the S2 repair's stage 6 (docs/design/GIDNEY2025_S2_REPAIR.md, §4c): the general
+residue arithmetic `FormalRV.Shor.Program.Gidney2025Residue{CRT,Distance,Deviation}` (theorems T2 and T3), which no other aggregator imports.
 
 Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/
