@@ -3,9 +3,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 import FormalRV.QParamSpec.QParamCtxCongr
 import FormalRV.Audit.Gidney2025.Semantic.Bindings.HoareSourceFields
 
-/-! Admission for the actual fourth-loop calls. The running accumulator pays
-for the next lookup from the original loop budget, and each iteration owns a
-fresh record interval. These guard proofs do not assume circuit correctness.
+/-! Admission for the actual fourth-loop calls. The accumulator is a word modulo
+`trunc`, at least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, the parent row's own
+conjunct), and each iteration owns a fresh record interval. These guard proofs do not assume
+circuit correctness.
 The truncation modulus is the source's `Mtrunc(modN, shT) = modN // 2^shT` at the row's own
 `modN`, `shT` (no instance constant). -/
 
@@ -361,8 +362,7 @@ theorem loop_values (c : Ctx) (v : String → Nat) (a : Nat)
 
 theorem loop_guard_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
-    (hr : SProp'.holds gDefs (F + 1) c gOnePrimeReq.requires)
-    (a : Nat) (ha : a < v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1)) :
+    (hr : SProp'.holds gDefs (F + 1) c gOnePrimeReq.requires) (a : Nat) :
     LoopGuard (loopValues v a) := by
   have hb : 2 ≤ v "D" ∧ v "cl" ≤ v "D" ∧ 2 ≤ v "W3a" := by
     unfold gOnePrimeReq at hr
@@ -413,12 +413,7 @@ theorem loop_guard_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨hw, hf, he, ht, har, hrh, hha, hap, hpt, htc, hrec, hrr, hrd, hpad⟩ := hs
   have hprefix := HoarePrimeRecordPrefix.fourth_prefix_le_width v hD hcl hW3
   have hbase : v "cb" ≤ forwardBase v + loopWidth v := by unfold forwardBase; omega
-  have hW : 0 < v "W4" := by
-    by_contra hn
-    have hz : v "W4" = 0 := by omega
-    simp only [hz, Nat.zero_mul] at he
-    omega
-  have hm := Nat.mul_le_mul_right (v "modN" / 2 ^ v "shT" - 1) hW
+  have hM := HoareMaskAdmission.mtrunc_le_of_one_prime F c v hv hr
   change 2 ≤ v "w4" ∧ 1 ≤ v "f" ∧ v "ell" + 1 ≤ v "W4" * v "w4" ∧
     v "trunc" ≤ 2 ^ v "f" ∧ _ = _ ∧ v "modN" / 2 ^ v "shT" ≤ v "trunc" ∧
     v "accBase" + 3 * (v "f" + 2) ≤ v "resBase" ∧
@@ -428,37 +423,34 @@ theorem loop_guard_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     v "ppBase" + 2 ^ v "w4" ≤ v "top" ∧
     v "top" ≤ forwardBase v + loopWidth v ∧ v "recTop" ≤ v "dim" ∧
     v "resBase" + 3 * (v "W4" * v "w4") ≤ v "addrBase"
-  generalize v "modN" / 2 ^ v "shT" = M at ha hm ⊢
-  exact ⟨hw, hf, he, ht, rfl, by omega, har, by omega, hap, by omega,
+  generalize v "modN" / 2 ^ v "shT" = M at hM ⊢
+  exact ⟨hw, hf, he, ht, rfl, hM, har, by omega, hap, by omega,
     by omega, hpt, by omega, hrd, hpad⟩
 
-/-- The parent amplitude binder supplies the initial reserve; every remaining arithmetic
-clause follows from the parent's own parsed guard and actual record allocation. -/
+/-- Every arithmetic clause of the loop follows from the parent's own parsed guard and actual
+record allocation, at every accumulator word. -/
 theorem loop_arith_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
-    (hr : SProp'.holds gDefs (F + 1) c gOnePrimeReq.requires)
-    (a : Nat) (ha : a < v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1)) :
+    (hr : SProp'.holds gDefs (F + 1) c gOnePrimeReq.requires) (a : Nat) :
     SProp'.holds gDefs (F + 1) (loopCtx c v a) loopArith :=
   (loop_arith_iff F (loopCtx c v a) (loopValues v a) (loop_values c v a hv)).mpr
-    (loop_guard_of_one_prime F c v hv hr a ha)
+    (loop_guard_of_one_prime F c v hv hr a)
 
 /-- ⚠ The complete loop requires needs the loop's table law, which `gOnePrime`'s own `requires`
 does not carry (nor `gLoop3`'s): it is stated here as the caller's open obligation. -/
 theorem loop_requires_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
-    (hr : SProp'.holds gDefs (F + 1) c gOnePrimeReq.requires)
-    (a : Nat) (ha : a < v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1))
+    (hr : SProp'.holds gDefs (F + 1) c gOnePrimeReq.requires) (a : Nat)
     (hlaw : SProp'.holds gDefs (F + 1) (loopCtx c v a) loopLaw) :
     SProp'.holds gDefs (F + 1) (loopCtx c v a) gL4Req.requires := by
   rw [loop_requires_split]
-  exact ⟨hlaw, loop_arith_of_one_prime F c v hv hr a ha⟩
+  exact ⟨hlaw, loop_arith_of_one_prime F c v hv hr a⟩
 
 /-- Every executed prime supplies the fourth-loop step guard for the exact
 source running sum, through the existing parent admission theorem. -/
 theorem step_requires_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i a j : Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (hi : i < v "P")
-    (hr : SProp'.holds gDefs (F + 1) c ResourceProof.gPrimesReq.requires)
-    (ha : a < v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1)) (hj : j < v "W4") :
+    (hr : SProp'.holds gDefs (F + 1) c ResourceProof.gPrimesReq.requires) (hj : j < v "W4") :
     let cp := HoarePrimeStepAdmission.stepCtx c v i
     let vp := HoarePrimeStepAdmission.stepValues v i
     let cl := loopCtx cp vp a
@@ -472,12 +464,12 @@ theorem step_requires_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i a j 
   let vp := HoarePrimeStepAdmission.stepValues v i
   have hp := HoarePrimeStepAdmission.one_prime_requires_of_primes F c v i hv hi hr
   have hcp := HoarePrimeStepAdmission.step_values c v i hv
-  have hl := loop_arith_of_one_prime F cp vp hcp hp a ha
+  have hl := loop_arith_of_one_prime F cp vp hcp hp a
   have hg := (loop_arith_iff F (loopCtx cp vp a) (loopValues vp a) (loop_values cp vp a hcp)).mp hl
   have hpos : 0 < vp "trunc" := by
-    have h0 : 0 < v "trunc" := by
-      generalize v "modN" / 2 ^ v "shT" = M at ha
-      omega
+    have h0 : 0 < v "trunc" :=
+      lt_of_lt_of_le (HoareMaskAdmission.mtrunc_pos_of_primes F c v hv hr)
+        (HoareMaskAdmission.mtrunc_le_of_primes F c v hv hr)
     exact h0
   rw [prefix_value _ _ _ _ (loop_values cp vp a hcp "modN") (loop_values cp vp a hcp "shT"),
     toN_natCast]
@@ -531,13 +523,12 @@ theorem step_argument_values (v : String → Nat) (j a : Nat) (aenv : ArrEnv) :
     stepArguments.map (fun e ↦ e.eval (("j", j) :: loopEntryEnv v) aenv) =
       stepParameters.map (stepValues v j a) := rfl
 
-/-- Both complete guards are supplied along the two actual parsed calls.
-The prefix bound is an arithmetic invariant, not an assumed state handoff. -/
+/-- Both complete guards are supplied along the two actual parsed calls, at every initial
+accumulator word `a0` and every running word `a < trunc`. -/
 theorem called_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
     (hr : SProp'.holds gDefs (F + 1) c gOnePrimeReq.requires)
-    (a0 : Nat) (ha0 : a0 < v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1))
-    (j a : Nat) (hj : j < v "W4") (ha : a < v "trunc") (aenv : ArrEnv) :
+    (a0 j a : Nat) (hj : j < v "W4") (ha : a < v "trunc") (aenv : ArrEnv) :
     ∃ d e : GadgetDef,
       GadgetEnv.find gGadgets "gLoop4" = some d ∧ d.params = loopParameters ∧
       gL4Req.unit = d.name ∧ loopCall = .call d.name loopArguments .idM ∧
@@ -552,7 +543,7 @@ theorem called_requires (F : Nat) (c : Ctx) (v : String → Nat)
       SProp'.holds gDefs (F + 1)
         (stepCtx (loopCtx c v a0) (loopValues v a0) j a) stepArith := by
   obtain ⟨⟨d, hd, hp, hn⟩, ⟨e, he, hq, hm⟩⟩ := source_parameters
-  have hl := loop_arith_of_one_prime F c v hv hr a0 ha0
+  have hl := loop_arith_of_one_prime F c v hv hr a0
   refine ⟨d, e, hd, hp, hn, ?_, ?_, hl, he, hq, hm, ?_, ?_, ?_⟩
   · rw [← hn]; exact source_calls.1
   · rw [hp]; exact loop_argument_values v a0 aenv

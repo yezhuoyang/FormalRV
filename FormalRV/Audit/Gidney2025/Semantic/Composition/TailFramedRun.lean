@@ -41,7 +41,7 @@ def spT (v : String → Nat) (z : Nat) (q : Nat) : Bool :=
 /-- the dlog word the tail is handed, `dlogAfter(P, y)` -/
 def dA (TT : Tables) (v : String → Nat) (y : Nat) : Nat :=
   HoareDlogTelescoping.weightedWindows (v "W1") (v "w1") y
-    (HoareDlogValues.dPrevN TT (v "P") (v "mx") (v "my") (v "P")) % 2 ^ v "D"
+    (HoareDlogValues.dPrevN TT (v "P") (v "W1") (v "w1") (v "P")) % 2 ^ v "D"
 
 /-- the tail's label after `n` first-loop windows -/
 def tl (TT : Tables) (v : String → Nat) (tanf : Nat → Nat) (n : Nat) (x : Nat × Nat) : Nat → Bool :=
@@ -127,8 +127,7 @@ def TableLaw (TT : Tables) (v : String → Nat) (tanf : Nat → Nat) : Prop :=
   ∀ j addr, j < v "W1" → addr < 2 ^ v "w1" →
     AnfFold.anfFoldN tanf (v "w1") (v "D") (v "P" * v "primeStride" + j * 2 ^ v "w1")
         addr (2 ^ v "w1") =
-      HoareLoop1Lookup.lookupSum TT (v "w1") (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "P") j
-        addr % 2 ^ v "D"
+      HoareLoop1Lookup.delta TT (v "P") (v "W1") (v "D") (v "w1") (v "P") j addr % 2 ^ v "D"
 
 /-- the records the first loop's row forgets -/
 noncomputable def R1 (F : Nat) (c : Ctx) (v : String → Nat) : List Nat :=
@@ -638,7 +637,7 @@ theorem dl_zero (F : Nat) (y : Nat) (hy : y < 2 ^ v "m") :
     (HoareTailRow.loop1_requires_of_table F c v hv h (arrAt aenv "Tanf") TT hT htab ht) aenv
     (fun n ↦ ht n) TT hT y (dA TT v y) hy (Nat.mod_lt _ (Nat.two_pow_pos _)) (v "W1") le_rfl
   rw [e]
-  show (dA TT v y + HoareLoop1Value.windowSum TT (v "W1") (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "P") y)
+  show (dA TT v y + HoareLoop1Value.windowSum TT (v "W1") (v "P") (v "W1") (v "D") (v "w1") (v "P") y)
     % 2 ^ v "D" = 0
   unfold dA
   rw [HoareDlogTelescoping.iteration_telescopes, HoareDlogTelescoping.current_tail, Nat.zero_mod]

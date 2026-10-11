@@ -381,8 +381,7 @@ theorem in_density :
   refine tin_basis _ (mctx c x) v TT vals h _ x.1 x.2 (mctx_z c x) (mctx_y c x) hx'.1 ?_
   have e := HoareDlogAfter.dlogAfter_app_value (v "P")
     (F + AnfFold.anfFuel (v "w1") (v "D") (2 ^ v "w1") + 1) (mctx c x) (.var "P") (.var "y")
-    (v "P") (v "mx") (v "D") (v "w1") (v "W1") x.2 TT hT (v "my")
-    (vals "my" (by decide) (by decide) (by decide))
+    (v "P") (v "mx") (v "D") (v "w1") (v "W1") x.2 TT hT
     (vals "P" (by decide) (by decide) (by decide)) (vals "mx" (by decide) (by decide) (by decide))
     (vals "D" (by decide) (by decide) (by decide)) (vals "w1" (by decide) (by decide) (by decide))
     (vals "W1" (by decide) (by decide) (by decide))
