@@ -1,6 +1,6 @@
 # Duplication inventory, 2026-10-10
 
-[Documentation guide](../README.md) · [Soundness audit](SOUNDNESS_AUDIT_2026-10-10.md) · raw lists and the scripts that produce them: [`duplication-2026-10-10/`](duplication-2026-10-10) · earlier lemma list: [DUPLICATES_2026-10-04.md](DUPLICATES_2026-10-04.md)
+[Documentation guide](../README.md) · [Soundness audit](SOUNDNESS_AUDIT_2026-10-10.md) · raw lists (a dated snapshot): [`duplication-2026-10-10/`](duplication-2026-10-10) · earlier lemma list: [DUPLICATES_2026-10-04.md](DUPLICATES_2026-10-04.md)
 
 Read-only survey of `C:\Users\yezhu\GitRepos\FormalRV` at `9da114a3` plus the uncommitted work in the shared tree. Nothing was edited or built. Paths are relative to `FormalRV/` unless they start with `scripts/`, `compiler/`, `ftq_vm/` or `docs/`.
 
@@ -270,4 +270,4 @@ The largest folder stays `Examples/CompilerExport` (291) throughout; it shrinks 
 
 ## Files in `duplication-2026-10-10/`
 
-`corpus.py` and the `cat*.py` scripts regenerate `raw/` (the `.json` forms are not committed; the scripts write them); they only read the repository and the code-map index. `raw/` holds the six checks' outputs, the `cat<N>_*` lists per category, and `top40_real_duplicate_groups.md`.
+`raw/` holds the six checks' outputs at the time of the survey, the `cat<N>_*` lists per category, and `top40_real_duplicate_groups.md`. They are a dated snapshot: the Python scripts that produced them were removed on 2026-10-11 under the owner's rule that Python is leaving the repository (`docs/design/PYTHON_TO_OCAML_MIGRATION.md`).
