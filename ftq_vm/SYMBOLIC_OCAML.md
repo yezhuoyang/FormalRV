@@ -33,6 +33,9 @@ partition limit, native-integer overflow) now check against the literal VM inste
 text directly. Python only locates/builds the executable, records SHA-256 input
 provenance, and formats its result. `run-sysprog` still selects the separate,
 detailed Python VM; that implementation is the small-instance comparison oracle.
+This OCaml VM is the evaluator of record (owner decision 2026-10-10): paper verdicts take its
+output only. The Python VM is to be retired once the rules only it checks are ported here
+(owner decision 2026-10-11).
 
 ## Separate execution inputs
 

@@ -1,5 +1,10 @@
 # Current text-driven resource audit
 
+**Role.** This document describes the Python VM `sysprog.py`. It is a test oracle, not the evaluator
+of record: the OCaml VM (`ocaml/resource_vm.ml`, [SYMBOLIC_OCAML.md](SYMBOLIC_OCAML.md)) admits, and
+the Python VM is to be retired once the rules only it checks are ported there (owner decisions of
+2026-10-10 and 2026-10-11).
+
 Named program and gadget resource clauses accept scalar natural expressions with explicit
 units, for example `runtime: 3000 + 800*n ns`. The program uses its witness; each gadget call
 uses its own formal arguments over the file globals. An undeclared resource parameter fails

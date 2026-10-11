@@ -15,7 +15,8 @@ flowchart LR
 
 ## Run a real, small audit
 
-From the repository root, Python's standard library is enough for the detailed VM:
+From the repository root, Python's standard library is enough for the detailed Python VM
+(a test oracle; [which result admits](#choose-the-evidence-you-need)):
 
 ```powershell
 python -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
@@ -39,11 +40,18 @@ external inputs. A stage folder is read through the shared stage reader.
 
 ## Choose the evidence you need
 
+**Which result admits.** The OCaml VM (`run-symbolic`, `ocaml/resource_vm.ml`) is the evaluator of
+record: paper verdicts and point folders take its output only. The Python VM (`run-sysprog`,
+`sysprog.py`) and the analyses built on it (`guard_paths` and the other Python audits) are test
+oracles: a `PASS` from them is a comparison result, not an admission, and they are to be retired
+once the rules only they check are ported to the OCaml VM (owner decisions of 2026-10-10 and
+2026-10-11; [evaluator inventory](../docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md)).
+
 | Path | How it works | What a pass establishes |
 |---|---|---|
-| `run-sysprog` | Separate Python parser and bounded operation expansion | Detailed physical resource/protocol checks for supported concrete programs: lifetime, routing, records, decode readiness, services and call reservations |
-| `run-symbolic` | OCaml interval arithmetic and compositional loop/call summaries | `RESOURCE_VALIDATED`: resource upper admission of the printed schedule under its declared model |
-| `python -m ftq_vm.guard_paths FILE.sysprog` | Bounded enumeration of retained guard paths | Resource admission on every explored potential path, with fixed interfaces |
+| `run-sysprog` (Python VM, oracle) | Separate Python parser and bounded operation expansion | Detailed physical resource/protocol checks for supported concrete programs: lifetime, routing, records, decode readiness, services and call reservations |
+| `run-symbolic` (OCaml VM, evaluator of record) | OCaml interval arithmetic and compositional loop/call summaries | `RESOURCE_VALIDATED`: resource upper admission of the printed schedule under its declared model |
+| `python -m ftq_vm.guard_paths FILE.sysprog` (Python, oracle) | Bounded enumeration of retained guard paths | Resource admission on every explored potential path, with fixed interfaces |
 | Lean resource audits, e.g. `python -m ftq_vm.audit --lean` | Fresh elaboration of certificates reading the same source files | Kernel-checked conclusions of the particular certificate, with its stated premises |
 
 The native engine does **not** establish route-before-gate causality, classical

@@ -48,7 +48,8 @@ python -m ftq_vm run-symbolic compiler/_scratch/readme-layers/Pauli.sysprog --js
 ```
 
 Both engines report **9 peak physical qubits and 100 ns** for this newly generated
-listing. The test machine assigns 100 ns to a frame update. All nine encoded
+listing. The first is the Python VM, a test oracle that is to be retired once its rules are
+ported; the second is the OCaml VM, the evaluator of record. The test machine assigns 100 ns to a frame update. All nine encoded
 qubits are resident, although the logical X has support on only three:
 
 ```python

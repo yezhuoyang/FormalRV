@@ -1271,18 +1271,18 @@
     "name": "OCaml symbolic resource VM (production)",
     "paths": "ftq_vm/ocaml/{resource_vm.ml,symsum.ml,dune,dune-project}, ftq_vm/symbolic.py, ftq_vm/SYMBOLIC_OCAML.md",
     "status": "core",
-    "purpose": "Standalone exact big-integer resource VM for .sysprog (loops and calls summarised symbolically). symbolic.py builds it with dune in its own project and runs it. Loads no Lean and no compiler library. symsum.ml is untracked. `decoder_latency_model` (2026-10-10): a decode lasts F(its input bits), a streamed decode F of its last decoder_window_rounds job with enough decoders to keep pace (test ftq_vm/test_ocaml_decoder_latency.py).",
+    "purpose": "The evaluator of record (owner decision 2026-10-10): paper verdicts and point folders take its output only. Standalone exact big-integer resource VM for .sysprog (loops and calls summarised symbolically). symbolic.py builds it with dune in its own project and runs it. Loads no Lean and no compiler library. symsum.ml is untracked. `decoder_latency_model` (2026-10-10): a decode lasts F(its input bits), a streamed decode F of its last decoder_window_rounds job with enough decoders to keep pace (test ftq_vm/test_ocaml_decoder_latency.py).",
     "add_here": "",
     "entry_points": "python -m ftq_vm run-symbolic PATH.sysprog --json; ftq_vm/ocaml/_build/default/resource_vm.exe; ftq_vm.symbolic (imported by 15 tests)",
     "level": "component",
     "inventory": "vm-scripts-ci"
   },
   {
-    "name": "Python text VM (small-instance oracle)",
+    "name": "Python text VM (test oracle; to be retired once its rules are ported to the OCaml VM)",
     "paths": "ftq_vm/{sysprog.py,ownership.py,public_interface.py,decode_response.py,guard_dependencies.py,guard_paths.py,potential_ssa.py,machine_sensitivity.py,paper_inputs.py,__main__.py,TEXT_SYSPROG.md}",
-    "status": "core",
-    "purpose": "Standard-library interpreter that executes .sysprog text with the machine and specs read from the file. sysprog.py (1,235 lines) is imported by 171 files. All untracked except __main__.py.",
-    "add_here": "",
+    "status": "active",
+    "purpose": "Test oracle, not the evaluator of record (owner decisions 2026-10-10 and 2026-10-11): a PASS from it is a comparison result, not an admission. Standard-library interpreter that executes .sysprog text with the machine and specs read from the file; guard_paths, guard_dependencies, potential_ssa, decode_response and machine_sensitivity are analyses built on its parser and expander. It checks protocol rules the OCaml VM does not have yet (routes, decoded records, call interfaces, authored lower bounds); it is retired once they are ported. Labelled in place, not moved: sysprog.py (1,279 lines) is imported by 262 files and 66 evidence JSON files record its path (docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md).",
+    "add_here": "Nothing new: checkers are built in OCaml (owner decision 2026-10-11). A new rule goes to ftq_vm/ocaml/resource_vm.ml, coordinated with its claimant in owners.json.",
     "entry_points": "python -m ftq_vm run-sysprog PATH.sysprog --json; ftq_vm.sysprog.parse_source / execute",
     "level": "component",
     "inventory": "vm-scripts-ci"

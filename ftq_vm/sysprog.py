@@ -1,5 +1,5 @@
-"""Independent interpreter for current, physical, nanosecond .sysprog resource traces.
-
+"""Role: test oracle, not the evaluator of record. The OCaml VM (ftq_vm/ocaml/resource_vm.ml) admits; this module is retired once its rules are ported there.
+Independent interpreter for current, physical, nanosecond .sysprog resource traces.
 No compiler/Lean parser, evaluator, resource checker or VM legacy cost model is imported.
 All arithmetic, name resolution, event simulation and diagnostic evidence live here.
 """

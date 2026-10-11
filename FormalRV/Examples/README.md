@@ -6,6 +6,9 @@ Start with a small state or a short schedule, calculate its result, then compare
 that calculation with a proof or the independent VM. The examples use explicit
 test assumptions; none is a substitute for a paper's complete algorithm.
 Commands run from the repository root unless a guide says otherwise.
+Commands of the form `python -m ftq_vm.sysprog`, `run-sysprog` and `ftq_vm.guard_paths` run the
+Python VM, a test oracle that is to be retired once its rules are ported; the evaluator of record is
+the OCaml VM, `python -m ftq_vm run-symbolic` ([VM guide](../../ftq_vm/README.md)).
 
 ## Complete algorithm walkthroughs
 
