@@ -113,8 +113,11 @@ The reference check of that day (every tracked file that is not a document count
 one decision or one port:
 
 - `scripts/check_paper_generation.py`: a result gate (the three paper `.qppm` are reproduced from their `.prog`). Its
-  header gives its reason: the compiler's `--check` can print `DIFFERS` and still exit 0. The port is to make that exit
-  non-zero (if it still is not), then the wrapper goes.
+  first check is carried by the compiler today: `main.exe progc --check` exits 1 when a unit differs or is refused
+  (`compiler/bin/main.ml`), which the wrapper's header still describes as missing. What a port must keep are its other
+  two checks: the GE2021 `.qec` regenerated from the stored `.qppm` (`prepare_qec`, surface code, distance 27) is
+  byte-identical to `FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec`, and two fresh generations of each paper
+  (`prepare_qppm`) are identical.
 - `scripts/noise/noise_counts.py`: evaluates the `N_L`, `N_T` of a `noise` block; the Gidney2025 faithfulness ledger and
   Cain-Xu notes name it. An evaluator: to be ported (`compiler/lib/noise_count.ml` prints the block).
 - `scripts/artifact_checks/check_artifact_canonical.py` with `scripts/emitters/CanonExprLines.lean`: is every printed
