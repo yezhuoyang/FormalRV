@@ -52,12 +52,11 @@ open HoareDlogTables (Tables)
 
 /-- the source's lookup for window `j` -/
 def increment (T : Tables) (v : String → Nat) (j y : Nat) : Nat :=
-  HoareLoop1Lookup.lookupSum T (v "w1") (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "i") j
-    (window v j y)
+  HoareLoop1Lookup.delta T (v "P") (v "W1") (v "D") (v "w1") (v "i") j (window v j y)
 
 /-- the source's accumulated value after `j` windows (the value `pyLoop1` computes) -/
 def accumulator (T : Tables) (v : String → Nat) (j y x : Nat) : Nat :=
-  (x + HoareLoop1Value.windowSum T j (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "i") y) %
+  (x + HoareLoop1Value.windowSum T j (v "P") (v "W1") (v "D") (v "w1") (v "i") y) %
     2 ^ v "D"
 
 theorem accumulator_zero (T : Tables) (v : String → Nat) (y x : Nat) (hx : x < 2 ^ v "D") :
@@ -544,8 +543,8 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have hh := HoareLoop1Value.pyLoop1_app_value
     (F + AnfFold.anfFuel (v "w1") (v "D") (2 ^ v "w1") + 2) c
     (.var "P") (.var "mx") (.var "D") (.var "w1") (.var "W1") (.var "i") (.var "x0") (.var "y")
-    (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "i") x0 y T hT (v "my")
-    (hv "mx" (by decide) (by decide) (by decide)) (hv "my" (by decide) (by decide) (by decide))
+    (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "i") x0 y T hT (v "W1")
+    (hv "W1" (by decide) (by decide) (by decide))
     (valN_var _ _ _ _ _ (hv "P" (by decide) (by decide) (by decide)))
     (valN_var _ _ _ _ _ (hv "mx" (by decide) (by decide) (by decide)))
     (valN_var _ _ _ _ _ (hv "D" (by decide) (by decide) (by decide)))

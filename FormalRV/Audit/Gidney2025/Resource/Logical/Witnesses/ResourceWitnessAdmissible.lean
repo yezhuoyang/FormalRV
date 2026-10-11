@@ -9,17 +9,21 @@ regions (`offL3c = 1024`, `offL4 = 7168`), and constructed tables (`WitnessTable
 the `requires` now carries the table laws, the Fermat/window/compatibility clauses and the
 `dlogAfter` bounds. The point and the fuel (`F + 400`) are in `WitnessPoint`.
 
-2026-10-01 (generalized source, 60 conjuncts): the instance is data of the context. The witness
-instance is the old 40-bit fixture (`WitnessPoint.admParams`, `admArrs`, `admTables`): the two
-table clauses `dgAt(i, k) < pAt(i) - 1 ∧ powMod(gpAt(i), dgAt(i, k), pAt(i)) =
-powMod(baseG, 2^k, modN) % pAt(i)` (and `dhAt`/`baseH`) are checked at the stored logarithms
-(`dgW_law`, `dhW_law`), and `1 ≤ Mtrunc(modN, shT)` at `modN // 2^shT = 730295`.
+2026-10-10 (finding S2, 64 conjuncts): the instance is data of the context. The witness instance
+is the 40-bit fixture with all six of its primes (`WitnessPoint.admParams`, `admArrs`,
+`admTables`): the two window-table clauses `dwAt(w1, i, j, a) < pAt(i) - 1` and
+`powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i)` are checked at the
+stored logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 730295`;
+`modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` at the product of the six
+primes (`resProd_value`, `L mod modN = 27501`); and `baseG^ehLogD * baseH ≡ 1 (mod modN)` at
+`baseH = 478606674682`.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopCompatibility
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogBounds
+import FormalRV.Shor.EkeraHastad.SourceEvent
 import Mathlib.Tactic.NormNum.PowMod
 
 set_option autoImplicit false
@@ -39,8 +43,9 @@ open FormalRV.Audit.Gidney2025.WitnessTablesAt (tanfW tbarW leaf57_holds leaf58_
 open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic (gpAtN gpAt_app_value powMod_app_value
   prime_table_facts prime_unit_power)
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables entryTable entryTable_iff dgAt_app_value
-  dhAt_app_value)
+open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables EntryCtx entryBound entryLaw
+  entryBound_iff entryLaw_iff)
+open FormalRV.Shor.Witness (winProd)
 
 /-! ## §1 THE SPEC, RE-READ FROM THE FILE, WELDED TO THE ONE THE COLUMN IS PRICED AGAINST
 
@@ -59,7 +64,9 @@ theorem gAdmDefs_is_gDefs : gAdmDefs = gDefs := rfl
 docstring and in the prober's verdict line, and in both places it is PROSE.  Here it is the parse
 -- which is why THIS line, and only this line, went red when the `.prog` gained four clauses
 (55 on 2026-09-20; 59 after the 2026-09-30 table-law and requires-propagation edits; 60 after the
-2026-10-01 generalization appended `1 ≤ Mtrunc(modN, shT)`). -/
+2026-10-01 generalization appended `1 ≤ Mtrunc(modN, shT)`; 64 after the 2026-10-10 repair of
+finding S2 appended `trunc = Mtrunc(modN, shT)`, the two conditions on `resProd(P)` and the
+relation of the two bases). -/
 
 /-- leaves of the `∧` spine of a parsed proposition. -/
 def andLeaves : SProp' → Nat
@@ -67,7 +74,7 @@ def andLeaves : SProp' → Nat
   | _        => 1
 
 /-- The actual number of conjuncts is a source-change regression pin. -/
-theorem gidney2025_requires_conjunct_count : andLeaves gAdmTopReq.requires = 60 := rfl
+theorem gidney2025_requires_conjunct_count : andLeaves gAdmTopReq.requires = 64 := rfl
 
 mutual
 /-- does a name occur as a variable / array / `define` head anywhere in an expression? -/
@@ -186,36 +193,62 @@ theorem powmod_of_zmod {a b m r : Nat} (hr : r < m) (h : ((a : ZMod m) ^ b) = (r
   have h' := (ZMod.natCast_eq_natCast_iff' (a ^ b) r m).mp (by push_cast; exact h)
   rwa [Nat.mod_eq_of_lt hr] at h'
 
-/-- ★ the stored loop-1 generator logarithms `DLG[i*mx + k] = dgW (i*3 + k)` at the witness primes
-satisfy the parsed table clause: below `pAt(i) - 1`, and `gpAt(i)^e ≡ baseG^(2^k) mod modN`
-modulo `pAt(i)`, at `baseG = 2`, `modN = 765770679491`. -/
-theorem dgW_law (i k : Nat) (hi' : i < 2) (hk' : k < 3) :
-    dgW (i * 3 + k) < pAtN i - 1 ∧
-      gpAtN i ^ dgW (i * 3 + k) % pAtN i = (2 ^ (2 ^ k) % 765770679491) % pAtN i := by
-  interval_cases i <;> interval_cases k <;>
-    norm_num [dgW, pAtN, HoarePrimeArithmetic.gpAtN] <;>
+/-- the window products `winProd(w1, mx, j, a)` of the fixture, at `j*4 + a` -/
+private def wpW (n : Nat) : Nat := [1, 2, 4, 8, 1, 16, 478606674682, 2].getD n 0
+
+/-- the fixture's window products, evaluated (`baseG = 2`, `baseH = 478606674682`,
+`modN = 765770679491`, `w1 = 2`, `mx = 3`, `m = 4`) -/
+private theorem winProdW (j a : Nat) (hj : j < 2) (ha : a < 4) :
+    winProd 2 478606674682 765770679491 2 3 4 j a = wpW (j * 4 + a) := by
+  interval_cases j <;> interval_cases a <;> decide
+
+/-- ★ the stored window logarithms `DLW[(i*W1 + j)*2^w1 + a] = dwW ((i*2 + j)*2^2 + a)` at the
+witness primes satisfy the two parsed table clauses: below `pAt(i) - 1`, and `gpAt(i)^e` is the
+window product `winProd(w1, mx, j, a)` modulo `pAt(i)`. -/
+theorem dwW_law (i j a : Nat) (hi : i < 6) (hj : j < 2) (ha : a < 4) :
+    dwW ((i * 2 + j) * 2 ^ 2 + a) < pAtN i - 1 ∧
+      gpAtN i ^ dwW ((i * 2 + j) * 2 ^ 2 + a) % pAtN i =
+        winProd 2 478606674682 765770679491 2 3 4 j a % pAtN i := by
+  rw [winProdW j a hj ha]
+  interval_cases i <;> interval_cases j <;> interval_cases a <;>
+    norm_num [dwW, wpW, pAtN, HoarePrimeArithmetic.gpAtN] <;>
     (apply powmod_of_zmod (by norm_num); try push_cast; reduce_mod_char)
 
-/-- ★ the stored loop-1 helper logarithms `DLH[i*my + k] = dhW (i + k)` at the witness primes
-(`baseH = 339015399294`). -/
-theorem dhW_law (i k : Nat) (hi' : i < 2) (hk' : k < 1) :
-    dhW (i * 1 + k) < pAtN i - 1 ∧
-      gpAtN i ^ dhW (i * 1 + k) % pAtN i =
-        (339015399294 ^ (2 ^ k) % 765770679491) % pAtN i := by
-  interval_cases i <;> interval_cases k <;>
-    norm_num [dhW, pAtN, HoarePrimeArithmetic.gpAtN] <;>
-    (apply powmod_of_zmod (by norm_num); try push_cast; reduce_mod_char)
+/-- the residue-system modulus of the witness: the product of the six fixture primes -/
+theorem resProd_value :
+    HoareContributionValues.resProdN admTables 6 = 14133829451403530443738076891 := by
+  simp [HoareContributionValues.resProdN, Finset.prod_range_succ, admTables, pAtN]
 
-/-- explicit discrete logarithms for the loop-1 generator table at the witness primes -/
-theorem dgWitness (i k : Nat) (hi' : i < 2) (hk' : k < 3) :
-    ∃ e < pAtN i - 1, gpAtN i ^ e % pAtN i = (2 ^ (2 ^ k) % 765770679491) % pAtN i :=
-  ⟨_, (dgW_law i k hi' hk').1, (dgW_law i k hi' hk').2⟩
+/-- the context of one window-table entry at the witness -/
+theorem adm_entry (tanf tbar : Nat → Nat) (i j a : Nat) :
+    EntryCtx ((((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).withVar "a" (a : ℂ))
+      admTables i j a 2 2 3 4 2 478606674682 765770679491 where
+  tab := adm_tables tanf tbar
+  i := by simp [Ctx.withVar, Ctx.lookupVar]
+  j := by simp [Ctx.withVar, Ctx.lookupVar]
+  a := by simp [Ctx.withVar, Ctx.lookupVar]
+  W1 := rfl
+  w1 := rfl
+  mx := rfl
+  m := rfl
+  baseG := rfl
+  baseH := rfl
+  modN := rfl
 
-/-- explicit discrete logarithms for the loop-1 helper table at the witness primes -/
-theorem dhWitness (i k : Nat) (hi' : i < 2) (hk' : k < 1) :
-    ∃ e < pAtN i - 1,
-      gpAtN i ^ e % pAtN i = (339015399294 ^ (2 ^ k) % 765770679491) % pAtN i :=
-  ⟨_, (dhW_law i k hi' hk').1, (dhW_law i k hi' hk').2⟩
+/-- the binders of a window-table clause at the witness: `i < P`, `j < W1`, `a < 2^w1` -/
+theorem adm_entry_range (tanf tbar : Nat → Nat) (F i j a : Nat)
+    (hi : i < toN (SExpr.evalF gAdmDefs (F + 400) (admCtx tanf tbar) (.var "P")))
+    (hj : j < toN (SExpr.evalF gAdmDefs (F + 400) ((admCtx tanf tbar).withVar "i" (i : ℂ))
+      (.var "W1")))
+    (ha : a < toN (SExpr.evalF gAdmDefs (F + 400)
+      (((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
+      (.pow (.lit 2) (.var "w1")))) : i < 6 ∧ j < 2 ∧ a < 4 := by
+  have hW1 : ((admCtx tanf tbar).withVar "i" (i : ℂ)).lookupVar "W1" = ((2 : Nat) : ℂ) := rfl
+  have hw1 : (((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
+      ((2 : Nat) : ℂ) := rfl
+  rw [valN_toN (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
+  exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using hi,
+    by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
 
 /-- ★★ Every conjunct of the parsed top `requires` except the two table laws holds at the
 witness, for any tables and every fuel above 400. -/
@@ -224,28 +257,61 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
     (h58 : SProp'.holds gAdmDefs (F + 400) (admCtx tanf tbar) (leaf 58)) :
     SProp'.holds gAdmDefs (F + 400) (admCtx tanf tbar) gAdmTopReq.requires := by
   refine ⟨
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?mtrunc, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?primeArrays, ?dlogB, ?dlogZ,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?dgTable, ?dhTable, ?t57, ?t58, ?mpos⟩
+    ?dwBound, ?dwLaw, ?t57, ?t58, ?mpos, ?tpin, ?lbound, ?delta, ?hrel⟩
   case t57 => exact h57
   case t58 => exact h58
   case mpos =>
     exact holds_le gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 1 730295 (valN_lit _ _ _ _)
       (mtruncVal tanf tbar F) (by norm_num)
-  case mtrunc =>
-    apply holds_le gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 13145294 14000000
-      ?_ (valN_var _ _ _ _ _ (adm_trunc tanf tbar)) (by norm_num)
-    apply valN_add _ _ _ _ _ 2 13145292
-      (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (adm_maskBits tanf tbar)))
-    exact valN_mul _ _ _ _ _ 18 730294
-      (valN_mul _ _ _ _ _ 2 9 (valN_var _ _ _ _ _ (adm_P tanf tbar))
-        (valN_var _ _ _ _ _ (adm_W4 tanf tbar)))
-      (valN_sub _ _ _ _ _ 730295 1 (mtruncVal tanf tbar F) (valN_lit _ _ _ _) (by norm_num))
+  case tpin =>
+    exact holds_eq gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 730295 730295
+      (valN_var _ _ _ _ _ (adm_trunc tanf tbar)) (mtruncVal tanf tbar F) rfl
+  case lbound =>
+    rw [gAdmDefs_is_gDefs]
+    refine holds_le gDefs (F + 400) (admCtx tanf tbar) _ _ (765770679491 ^ 2) _
+      (valN_pow _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (adm_modN tanf tbar))
+        (valN_var _ _ _ _ _ (adm_W1 tanf tbar)))
+      (HoareContributionValues.resProd_app_value (F + 397) _ (.var "P") 6 admTables
+        (adm_tables tanf tbar) (valN_var _ _ _ _ _ (adm_P tanf tbar))) ?_
+    rw [resProd_value]; norm_num
+  case delta =>
+    rw [gAdmDefs_is_gDefs]
+    have hd : gDefs.find? (fun p => p.1 == "bmodAbs") =
+        some ("bmodAbs", ⟨["u", "nMod"], [],
+          FormalRV.Shor.EkeraHastad.SourceEvent.bmodAbsBody "u" "nMod"⟩) := rfl
+    have hres := HoareContributionValues.resProd_app_value (F + 396) (admCtx tanf tbar)
+      (.var "P") 6 admTables (adm_tables tanf tbar) (valN_var _ _ _ _ _ (adm_P tanf tbar))
+    rw [resProd_value] at hres
+    have hb : SExpr.evalF gDefs (F + 400) (admCtx tanf tbar)
+        (.app "bmodAbs" [.app "resProd" [.var "P"], .var "modN"]) = ((27501 : Nat) : ℂ) := by
+      rw [FormalRV.Shor.EkeraHastad.SourceEvent.evalF_bmodAbs gDefs (F + 399) (admCtx tanf tbar)
+        "u" "nMod" (by decide) _ _ 14133829451403530443738076891 765770679491 (by norm_num) hd
+        hres (valN_var _ _ _ _ _ (adm_modN tanf tbar)),
+        ← FormalRV.Shor.EkeraHastad.SourceEvent.bmodAbs_nat_eq_abs_cresid _ _ (by norm_num)]
+      norm_num
+    exact holds_lt gDefs (F + 400) (admCtx tanf tbar) _ _ (2 ^ 24 * 27501) 765770679491
+      (valN_mul _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 24 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (adm_f tanf tbar))) hb)
+      (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num)
+  case hrel =>
+    rw [gAdmDefs_is_gDefs]
+    exact holds_eq gDefs (F + 400) (admCtx tanf tbar) _ _
+      (2 ^ 3 % 765770679491 * 478606674682 % 765770679491) 1
+      (valN_mod _ _ _ _ _ _ _
+        (valN_mul _ _ _ _ _ _ _
+          (powMod_app_value (F + 399) (admCtx tanf tbar) _ _ _ 2 3 765770679491
+            (valN_var _ _ _ _ _ (adm_baseG tanf tbar)) (valN_var _ _ _ _ _ (adm_ehLogD tanf tbar))
+            (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num))
+          (valN_var _ _ _ _ _ (adm_baseH tanf tbar)))
+        (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num))
+      (valN_lit _ _ _ _) (by norm_num)
   case primeArrays =>
     intro i hi
-    have hi' : i < 2 := by
+    have hi' : i < 6 := by
       simpa only [evalF_var_any, adm_P, toN_natCast] using hi
     set c := (admCtx tanf tbar).withVar "i" (i : ℂ) with hc
     have lv (s : String) (hs : s ≠ "i") : c.lookupVar s = (admCtx tanf tbar).lookupVar s := by
@@ -343,22 +409,12 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
         lv "cl" (by decide), lv "ell" (by decide), adm_cl, adm_ell] <;>
       interval_cases i <;> norm_num [pAtN, toI]
   case dlogB =>
-    intro i hi y hy
-    have hi' : i < 2 := by simpa only [evalF_var_any, adm_P, toN_natCast] using hi
+    intro i hi y _
+    have hi' : i < 6 := by simpa only [evalF_var_any, adm_P, toN_natCast] using hi
     set c := ((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "y" (y : ℂ) with hc
     have lv (s : String) (h1 : s ≠ "i") (h2 : s ≠ "y") :
         c.lookupVar s = (admCtx tanf tbar).lookupVar s := by
       simp [hc, Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2]
-    have hy' : y < 2 ^ 4 := by
-      have lm : ((admCtx tanf tbar).withVar "i" (i : ℂ)).lookupVar "m" =
-          (admCtx tanf tbar).lookupVar "m" := by
-        simp [Ctx.withVar, Ctx.lookupVar]
-      have vm : SExpr.evalF gAdmDefs (F + 400) ((admCtx tanf tbar).withVar "i" (i : ℂ))
-          (.pow (.lit 2) (.var "m")) = ((2 ^ 4 : Nat) : ℂ) :=
-        valN_pow _ _ _ _ _ 2 4 (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ (lm.trans (adm_m tanf tbar)))
-      rw [vm, toN_natCast] at hy
-      exact hy
     have vi (f : Nat) : SExpr.evalF gDefs f c (.var "i") = (i : ℂ) := by
       simp [hc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
     have vy (f : Nat) : SExpr.evalF gDefs f c (.var "y") = (y : ℂ) := by
@@ -368,17 +424,16 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
     rw [hG]
     have hTc : admTables.At c := adm_tables tanf tbar
     have hl := HoareDlogAfter.dlogAfter_app_value (i + 1) G c
-      (.add (.var "i") (.lit 1)) (.var "y") 2 3 21 2 2 y admTables hTc 1
-      ((lv "my" (by decide) (by decide)).trans (adm_my tanf tbar))
+      (.add (.var "i") (.lit 1)) (.var "y") 6 3 21 2 2 y admTables hTc
       ((lv "P" (by decide) (by decide)).trans (adm_P tanf tbar))
       ((lv "mx" (by decide) (by decide)).trans (adm_mx tanf tbar))
       ((lv "D" (by decide) (by decide)).trans (adm_D tanf tbar))
       ((lv "w1" (by decide) (by decide)).trans (adm_w1 tanf tbar))
       ((lv "W1" (by decide) (by decide)).trans (adm_W1 tanf tbar))
       (valN_add _ _ _ _ _ i 1 (vi _) (valN_lit _ _ _ _)) (vy _)
-    have hbound := HoareDlogBounds.current_sum_lt admTables 2 2 y 4 2 3 1 i 21 18
-      (by norm_num) hy' (by norm_num) (prime_table_facts i).1.one_lt
-      (fun k hk => (dgW_law i k hi' hk).1) (fun k hk => (dhW_law i k hi' hk).1) (by norm_num)
+    have hbound := HoareDlogBounds.current_sum_lt admTables 2 2 y 6 2 i 21 18
+      (by norm_num) (prime_table_facts i).1.one_lt
+      (fun k hk a ha => (dwW_law i k a hi' hk (by simpa using ha)).1)
     have hpi : SExpr.evalF gDefs (G + 2 * (i + 1) + 2 + 2 + 10) c
         (.app "pAt" [.var "i"]) = (pAtN i : ℂ) := by
       rw [show G + 2 * (i + 1) + 2 + 2 + 10 = (G + 2 * i + 14) + 2 by omega]
@@ -397,9 +452,9 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
             (by norm_num)))
     apply holds_lt gDefs _ c _ _ _ _ hl hr
     calc _ ≤ HoareDlogTelescoping.weightedWindows 2 2 y
-            (HoareDlogValues.dPrevN admTables 2 3 1 (i + 1)) :=
+            (HoareDlogValues.dPrevN admTables 6 2 2 (i + 1)) :=
           Nat.mod_le _ _
-      _ = _ := HoareDlogTelescoping.previous_succ admTables 2 2 3 1 2 i y
+      _ = _ := HoareDlogTelescoping.previous_succ admTables 2 6 2 2 i y
       _ < _ := hbound
   case dlogZ =>
     intro y hy
@@ -409,50 +464,30 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       simp [hc, Ctx.withVar, Ctx.lookupVar, Ne.symm h2]
     have vy (f : Nat) : SExpr.evalF gDefs f c (.var "y") = (y : ℂ) := by
       simp [hc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-    rw [show F + 400 = (F + 380) + 2 * (2 + 1) + 2 + 2 + 10 by omega]
-    have hz := HoareDlogAfter.dlogAfter_tail_zero (F + 380) c
-      (.add (.var "P") (.lit 1)) (.var "y") 2 3 21 2 2 y admTables (adm_tables tanf tbar) 1
-      ((lv "my" (by decide)).trans (adm_my tanf tbar))
+    rw [show F + 400 = (F + 372) + 2 * (6 + 1) + 2 + 2 + 10 by omega]
+    have hz := HoareDlogAfter.dlogAfter_tail_zero (F + 372) c
+      (.add (.var "P") (.lit 1)) (.var "y") 6 3 21 2 2 y admTables (adm_tables tanf tbar)
       ((lv "P" (by decide)).trans (adm_P tanf tbar))
       ((lv "mx" (by decide)).trans (adm_mx tanf tbar))
       ((lv "D" (by decide)).trans (adm_D tanf tbar))
       ((lv "w1" (by decide)).trans (adm_w1 tanf tbar))
       ((lv "W1" (by decide)).trans (adm_W1 tanf tbar))
-      (valN_add _ _ _ _ _ 2 1
+      (valN_add _ _ _ _ _ 6 1
         (valN_var _ _ _ _ _ ((lv "P" (by decide)).trans (adm_P tanf tbar))) (valN_lit _ _ _ _))
       (vy _)
     exact holds_eq gDefs _ c _ _ 0 0 (by rw [hz]; simp) (valN_lit _ _ _ _) rfl
-  case dgTable =>
-    intro i hi k hk
-    have hi' : i < 2 := by simpa only [evalF_var_any, adm_P, toN_natCast] using hi
-    have hmx : ((admCtx tanf tbar).withVar "i" (i : ℂ)).lookupVar "mx" = ((3 : Nat) : ℂ) := rfl
-    have hk' : k < 3 := by simpa only [evalF_var_any, hmx, toN_natCast] using hk
-    set ck := ((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "k" (k : ℂ) with hck
-    have hTk : admTables.At ck := adm_tables tanf tbar
-    have hci : ck.lookupVar "i" = (i : ℂ) := by simp [hck, Ctx.withVar, Ctx.lookupVar]
-    have hkk : ck.lookupVar "k" = (k : ℂ) := by simp [hck, Ctx.withVar, Ctx.lookupVar]
-    change SProp'.holds gDefs ((F + 397) + 3) ck (entryTable "dgAt" "baseG")
-    refine (entryTable_iff (F + 397) ck "dgAt" "baseG" i k 2 765770679491 (dgW (i * 3 + k))
-      pAtN gpAtN hTk.1 hTk.2.1 hci hkk rfl rfl (by norm_num) (prime_table_facts i).1.one_lt
-      (fun f => dgAt_app_value f ck _ _ i k 3 (by rw [evalF_var_any, hci])
-        (by rw [evalF_var_any, hkk]) rfl dgW hTk.2.2.1)).mpr ?_
-    exact dgW_law i k hi' hk'
-  case dhTable =>
-    intro i hi k hk
-    have hi' : i < 2 := by simpa only [evalF_var_any, adm_P, toN_natCast] using hi
-    have hmy : ((admCtx tanf tbar).withVar "i" (i : ℂ)).lookupVar "my" = ((1 : Nat) : ℂ) := rfl
-    have hk' : k < 1 := by simpa only [evalF_var_any, hmy, toN_natCast] using hk
-    set ck := ((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "k" (k : ℂ) with hck
-    have hTk : admTables.At ck := adm_tables tanf tbar
-    have hci : ck.lookupVar "i" = (i : ℂ) := by simp [hck, Ctx.withVar, Ctx.lookupVar]
-    have hkk : ck.lookupVar "k" = (k : ℂ) := by simp [hck, Ctx.withVar, Ctx.lookupVar]
-    change SProp'.holds gDefs ((F + 397) + 3) ck (entryTable "dhAt" "baseH")
-    refine (entryTable_iff (F + 397) ck "dhAt" "baseH" i k 339015399294 765770679491
-      (dhW (i * 1 + k)) pAtN gpAtN hTk.1 hTk.2.1 hci hkk rfl rfl (by norm_num)
-      (prime_table_facts i).1.one_lt
-      (fun f => dhAt_app_value f ck _ _ i k 1 (by rw [evalF_var_any, hci])
-        (by rw [evalF_var_any, hkk]) rfl dhW hTk.2.2.2)).mpr ?_
-    exact dhW_law i k hi' hk'
+  case dwBound =>
+    intro i hi j hj a ha
+    obtain ⟨hi', hj', ha'⟩ := adm_entry_range tanf tbar F i j a hi hj ha
+    change SProp'.holds gDefs ((F + 397) + 3) _ entryBound
+    exact (entryBound_iff (F + 397) _ admTables i j a _ _ _ _ _ _ _ (adm_entry tanf tbar i j a)
+      (prime_table_facts i).1.one_lt).mpr (dwW_law i j a hi' hj' ha').1
+  case dwLaw =>
+    intro i hi j hj a ha
+    obtain ⟨hi', hj', ha'⟩ := adm_entry_range tanf tbar F i j a hi hj ha
+    change SProp'.holds gDefs ((F + 396) + 4) _ entryLaw
+    exact (entryLaw_iff (F + 396) _ admTables i j a _ _ _ _ _ _ _ (adm_entry tanf tbar i j a)
+      (prime_table_facts i).1.one_lt (by norm_num)).mpr (dwW_law i j a hi' hj' ha').2
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI]
 
@@ -475,27 +510,27 @@ theorem gidney2025_admissible_point_satisfies_its_parsed_requires (F : Nat) :
 
 /-- the witness environment the column is elaborated in -/
 def gAdmEnv : VarEnv :=
-  [ ("m", 4), ("maskBits", 1), ("P", 2)
+  [ ("m", 4), ("maskBits", 1), ("P", 6)
   , ("W1", 2), ("w1", 2), ("D", 21), ("cl", 18)
   , ("w3", 2), ("W3a", 9), ("W3b", 8), ("ell", 16), ("w4", 2), ("W4", 9), ("f", 24)
-  , ("trunc", 14000000), ("primeStride", 8192)
+  , ("trunc", 730295), ("primeStride", 8192)
   , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 1024), ("offL4", 7168)
   , ("mx", 3), ("my", 1), ("gradBits", 4)
   , ("gradBase", 16), ("expBase", 12), ("dlogBase", 16), ("accBase", 85), ("resBase", 163)
   , ("helpBase", 217), ("addrBase", 271), ("ppBase", 279), ("top", 295)
-  , ("recBase", 34817), ("recTop", 34933), ("ehLogD", 3) ]
+  , ("recBase", 103581), ("recTop", 103929), ("ehLogD", 3) ]
 
 /-- the witness arrays: the constructed tables and the prime channel -/
 noncomputable def gAdmArr : ArrEnv :=
   [ ("Tanf", tanfW), ("Tbar", tbarW), ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1)
-  , ("Gpr", gpAtN), ("DLG", dgW), ("DLH", dhW) ]
+  , ("Gpr", gpAtN), ("DLW", dwW) ]
 
 /-- ★★ the parsed resource column is priced at the admissible point, tables included -/
 theorem gidney2025_column_is_satisfiable_at_the_admissible_point :
     SpecCost gAdmEnv gAdmArr (elabAt gGadgets gAdmArr (1 + 64) gAdmEnv gProgC) gTopReq gDefs 64
-      (gCtxTop 34933 4 1 2 2 2 21 18 2 9 8 15 2 9 23 14000000 8192 0 1024 2048 1024 7168 3 1 2
+      (gCtxTop 103929 4 1 6 2 2 21 18 2 9 8 15 2 9 23 730295 8192 0 1024 2048 1024 7168 3 1 2
         tanfW tbarW) :=
-  gidney2025_R_count_parsed_holds 34933 4 1 2 2 2 21 18 2 9 8 15 2 9 23 14000000
+  gidney2025_R_count_parsed_holds 103929 4 1 6 2 2 21 18 2 9 8 15 2 9 23 730295
     8192 0 1024 2048 1024 7168 3 1 2
     tanfW tbarW gAdmEnv gAdmEnv 1 gAdmArr
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
@@ -507,17 +542,17 @@ theorem gidney2025_column_is_satisfiable_at_the_admissible_point :
 
 /-- ★★★ **THE ADMISSIBILITY POINT IS THE COLUMN'S POINT.**  `gAdmCtx`'s variables are the column
 context's, verbatim, with the thirteen layout names and the four instance parameters appended,
-and its arrays are the column context's arrays with the three instance arrays appended. -/
+and its arrays are the column context's arrays with the two instance arrays appended. -/
 theorem gAdmCtx_extends_the_column_context :
     gAdmCtx.vars =
-      (gCtxTop 34933 4 1 2 2 2 21 18 2 9 8 15 2 9 23 14000000 8192 0 1024 2048 1024 7168 3 1 2
+      (gCtxTop 103929 4 1 6 2 2 21 18 2 9 8 15 2 9 23 730295 8192 0 1024 2048 1024 7168 3 1 2
         tanfW tbarW).vars ++ admLayout ++ admParams
     ∧ gAdmCtx.arrs =
-      (gCtxTop 34933 4 1 2 2 2 21 18 2 9 8 15 2 9 23 14000000 8192 0 1024 2048 1024 7168 3 1 2
+      (gCtxTop 103929 4 1 6 2 2 21 18 2 9 8 15 2 9 23 730295 8192 0 1024 2048 1024 7168 3 1 2
         tanfW tbarW).arrs ++ admArrs := ⟨rfl, rfl⟩
 
 /-- ★ the admissible context carries the witness instance tables `admTables`
-(`Pmod = pAtN`, `Gpr = gpAtN`, `DLG = dgW`, `DLH = dhW`). -/
+(`Pmod = pAtN`, `Gpr = gpAtN`, `DLW = dwW`). -/
 theorem gAdmCtx_tables : admTables.At gAdmCtx := adm_tables tanfW tbarW
 
 /-- ★★ THE THREE HYPOTHESES `gidney2025_R_count_parsed_holds` NEEDS AND THIS BLOCK DOES NOT STATE,
@@ -525,8 +560,8 @@ theorem gAdmCtx_tables : admTables.At gAdmCtx := adm_tables tanfW tbarW
     channel the elaborated program reads. -/
 theorem gidney2025_three_absent_callee_preconditions_hold_at_the_witness :
     65171 ≤ 2 ^ 18
-      ∧ (∀ k, k < 2 → (GExpr.idx "Pm1" (GExpr.lit k)).eval gAdmEnv gAdmArr = pAtN k - 1)
-      ∧ (∀ k, k < 2 → (GExpr.idx "Pmod" (GExpr.lit k)).eval gAdmEnv gAdmArr = pAtN k) :=
+      ∧ (∀ k, k < 6 → (GExpr.idx "Pm1" (GExpr.lit k)).eval gAdmEnv gAdmArr = pAtN k - 1)
+      ∧ (∀ k, k < 6 → (GExpr.idx "Pmod" (GExpr.lit k)).eval gAdmEnv gAdmArr = pAtN k) :=
   ⟨by norm_num, fun _ _ => rfl, fun _ _ => rfl⟩
 
 /-! ## §6 THE CONTROL: THE COST-ONLY CONTEXT DOES NOT MEET THE SEMANTIC PRECONDITION -/
@@ -557,8 +592,8 @@ theorem gidney2025_parsed_requires_is_false_at_the_cost_context :
 #print axioms gidney2025_requires_names_the_prime_arrays
 #print axioms gidney2025_mentions_detector_has_teeth
 #print axioms gidney2025_admissible_point_satisfies_its_parsed_requires
-#print axioms dgW_law
-#print axioms dhW_law
+#print axioms dwW_law
+#print axioms resProd_value
 #print axioms gAdmCtx_tables
 #print axioms gidney2025_column_is_satisfiable_at_the_admissible_point
 #print axioms gAdmCtx_extends_the_column_context

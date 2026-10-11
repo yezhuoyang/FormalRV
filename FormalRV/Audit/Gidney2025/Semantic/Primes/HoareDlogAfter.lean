@@ -21,15 +21,14 @@ private theorem dlog_shape : gDefs.find? (fun q ↦ q.1 == "dlogAfter") =
 
 /-- The actual source recurrence telescopes across all processed primes. -/
 theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
-    (p mx d w j y : Nat) (T : Tables) (hT : T.At c) (my : Nat)
-    (hmy : c.lookupVar "my" = (my : ℂ))
+    (p mx d w j y : Nat) (T : Tables) (hT : T.At c)
     (hp : c.lookupVar "P" = (p : ℂ)) (hm : c.lookupVar "mx" = (mx : ℂ))
     (hd : c.lookupVar "D" = (d : ℂ)) (hw : c.lookupVar "w1" = (w : ℂ))
     (hj : c.lookupVar "W1" = (j : ℂ))
     (hi : SExpr.evalF gDefs (F + 2 * i + j + w + 9) c I = (i : ℂ))
     (hy : SExpr.evalF gDefs (F + 2 * i + j + w + 9) c Y = (y : ℂ)) :
     SExpr.evalF gDefs (F + 2 * i + j + w + 10) c (.app "dlogAfter" [I, Y]) =
-      ((weightedWindows j w y (dPrevN T p mx my i) % 2 ^ d : Nat) : ℂ) := by
+      ((weightedWindows j w y (dPrevN T p j w i) % 2 ^ d : Nat) : ℂ) := by
   induction i generalizing F c I Y with
   | zero =>
     rw [evalF_app_any gDefs (F + 2 * 0 + j + w + 9) c
@@ -48,8 +47,6 @@ theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
       simpa [cc, Ctx.lookupVar] using hp
     have chm : cc.lookupVar "mx" = (mx : ℂ) := by
       simpa [cc, Ctx.lookupVar] using hm
-    have chmy : cc.lookupVar "my" = (my : ℂ) := by
-      simpa [cc, Ctx.lookupVar] using hmy
     have chd : cc.lookupVar "D" = (d : ℂ) := by
       simpa [cc, Ctx.lookupVar] using hd
     have chw : cc.lookupVar "w1" = (w : ℂ) := by
@@ -63,7 +60,7 @@ theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
     have vprev (f : Nat) : SExpr.evalF gDefs f cc prev = (i : ℂ) := by
       simpa only [Nat.add_sub_cancel] using
         valN_sub gDefs f cc _ _ (i + 1) 1 (vi f) (valN_lit _ _ _ _) (by omega)
-    have hrec := ih F cc prev (.var "y") hT chmy chp chm chd chw chj (vprev _) (vy _)
+    have hrec := ih F cc prev (.var "y") hT chp chm chd chw chj (vprev _) (vy _)
     rw [evalF_iteCmp_any, vi, evalF_lit_any]
     have hcond : cmpHolds .eq ((i + 1 : Nat) : ℂ) (0 : ℂ) = false := by
       simp only [cmpHolds, decide_eq_false_iff_not]
@@ -72,7 +69,7 @@ theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
     have hloop := pyLoop1_app_value (F + 2 * i + 2) cc
       (.var "P") (.var "mx") (.var "D") (.var "w1") (.var "W1")
       prev (.app "dlogAfter" [prev, .var "y"]) (.var "y")
-      p mx d w j i (weightedWindows j w y (dPrevN T p mx my i) % 2 ^ d) y T hT my chm chmy
+      p mx d w j i (weightedWindows j w y (dPrevN T p j w i) % 2 ^ d) y T hT j chj
       (valN_var _ _ _ _ _ chp) (valN_var _ _ _ _ _ chm)
       (valN_var _ _ _ _ _ chd) (valN_var _ _ _ _ _ chw)
       (valN_var _ _ _ _ _ chj) (vprev _) (by
@@ -83,7 +80,7 @@ theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
 
 /-- The final source iteration clears the accumulator for every exponent word. -/
 theorem dlogAfter_tail_zero (F : Nat) (c : Ctx) (P Y : SExpr) (p mx d w j y : Nat)
-    (T : Tables) (hT : T.At c) (my : Nat) (hmy : c.lookupVar "my" = (my : ℂ))
+    (T : Tables) (hT : T.At c)
     (hp : c.lookupVar "P" = (p : ℂ)) (hm : c.lookupVar "mx" = (mx : ℂ))
     (hd : c.lookupVar "D" = (d : ℂ)) (hw : c.lookupVar "w1" = (w : ℂ))
     (hj : c.lookupVar "W1" = (j : ℂ))
@@ -91,7 +88,7 @@ theorem dlogAfter_tail_zero (F : Nat) (c : Ctx) (P Y : SExpr) (p mx d w j y : Na
     (hY : SExpr.evalF gDefs (F + 2 * (p + 1) + j + w + 9) c Y = (y : ℂ)) :
     SExpr.evalF gDefs (F + 2 * (p + 1) + j + w + 10) c (.app "dlogAfter" [P, Y]) = 0 := by
   simpa only [previous_succ, current_tail, Nat.zero_mod, Nat.cast_zero] using
-    dlogAfter_app_value (p + 1) F c P Y p mx d w j y T hT my hmy hp hm hd hw hj hP hY
+    dlogAfter_app_value (p + 1) F c P Y p mx d w j y T hT hp hm hd hw hj hP hY
 
 #verify_clean dlogAfter_app_value
 #verify_clean dlogAfter_tail_zero

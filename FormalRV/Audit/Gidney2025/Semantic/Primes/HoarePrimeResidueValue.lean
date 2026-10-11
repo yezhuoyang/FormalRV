@@ -23,22 +23,20 @@ theorem source_shape : gDefs.find? (fun p ↦ p.1 == "resAt") =
 /-- The source label is determined by the already proved telescoping table sum.
 Only its five free scalar inputs matter; other variables and amplitude families are arbitrary. -/
 theorem resAt_app_value (i F : Nat) (c : Ctx) (I Y : SExpr) (p mx d w j y : Nat)
-    (T : Tables) (hT : T.At c) (my : Nat) (hmy : c.lookupVar "my" = (my : ℂ))
-    (hp1 : 1 < T.pr i)
+    (T : Tables) (hT : T.At c) (hp1 : 1 < T.pr i)
     (hp : c.lookupVar "P" = (p : ℂ)) (hm : c.lookupVar "mx" = (mx : ℂ))
     (hd : c.lookupVar "D" = (d : ℂ)) (hw : c.lookupVar "w1" = (w : ℂ))
     (hj : c.lookupVar "W1" = (j : ℂ))
     (hi : SExpr.evalF gDefs (F + 2 * i + j + w + 13) c I = (i : ℂ))
     (hy : SExpr.evalF gDefs (F + 2 * i + j + w + 13) c Y = (y : ℂ)) :
     SExpr.evalF gDefs (F + 2 * i + j + w + 14) c (.app "resAt" [I, Y]) =
-      ((T.gr i ^ (weightedWindows j w y (dPrevN T p mx my (i + 1)) % 2 ^ d) % T.pr i : Nat) : ℂ) := by
+      ((T.gr i ^ (weightedWindows j w y (dPrevN T p j w (i + 1)) % 2 ^ d) % T.pr i : Nat) : ℂ) := by
   rw [evalF_app_any gDefs (F + 2 * i + j + w + 13) c "resAt" "resAt" _ _ source_shape]
   simp only [List.map_cons, List.map_nil, hi, hy]
   let cc : Ctx := { c with vars := [("i", (i : ℂ)), ("y", (y : ℂ))] ++ c.vars }
   change SExpr.evalF gDefs (F + 2 * i + j + w + 13) cc _ = _
   have cp : cc.lookupVar "P" = (p : ℂ) := by simpa [cc, Ctx.lookupVar] using hp
   have cm : cc.lookupVar "mx" = (mx : ℂ) := by simpa [cc, Ctx.lookupVar] using hm
-  have cmy : cc.lookupVar "my" = (my : ℂ) := by simpa [cc, Ctx.lookupVar] using hmy
   have cd : cc.lookupVar "D" = (d : ℂ) := by simpa [cc, Ctx.lookupVar] using hd
   have cw : cc.lookupVar "w1" = (w : ℂ) := by simpa [cc, Ctx.lookupVar] using hw
   have cj : cc.lookupVar "W1" = (j : ℂ) := by simpa [cc, Ctx.lookupVar] using hj
@@ -49,10 +47,10 @@ theorem resAt_app_value (i F : Nat) (c : Ctx) (I Y : SExpr) (p mx d w j y : Nat)
   have vn (f : Nat) : SExpr.evalF gDefs f cc nextIndex = ((i + 1 : Nat) : ℂ) :=
     valN_add _ _ _ _ _ _ _ (vi f) (valN_lit _ _ _ _)
   have hlog := dlogAfter_app_value (i + 1) F cc nextIndex (.var "y")
-    p mx d w j y T hT my cmy cp cm cd cw cj (vn _) (vy _)
+    p mx d w j y T hT cp cm cd cw cj (vn _) (vy _)
   rw [show F + 2 * (i + 1) + j + w + 10 = F + 2 * i + j + w + 12 by omega] at hlog
   exact powMod_app_value (F + 2 * i + j + w + 12) cc _ _ _ (T.gr i)
-    (weightedWindows j w y (dPrevN T p mx my (i + 1)) % 2 ^ d) (T.pr i)
+    (weightedWindows j w y (dPrevN T p j w (i + 1)) % 2 ^ d) (T.pr i)
     (gpAt_app_value (F + 2 * i + j + w + 10) cc _ i (vi _) T.gr hT.2.1) hlog
     (pAt_app_value (F + 2 * i + j + w + 10) cc _ i (vi _) T.pr hT.1) hp1
 
@@ -94,16 +92,16 @@ theorem resAt_app_value_le_one (G : Nat) (c : Ctx) (I Y : SExpr) (i : Nat)
 
 /-- Sufficient extra evaluator fuel does not change the source residue label. -/
 theorem resAt_stable (i F G : Nat) (c : Ctx) (p mx d w j y : Nat)
-    (T : Tables) (hT : T.At c) (my : Nat) (hmy : c.lookupVar "my" = (my : ℂ))
+    (T : Tables) (hT : T.At c)
     (hp : c.lookupVar "P" = (p : ℂ)) (hm : c.lookupVar "mx" = (mx : ℂ))
     (hd : c.lookupVar "D" = (d : ℂ)) (hw : c.lookupVar "w1" = (w : ℂ))
     (hj : c.lookupVar "W1" = (j : ℂ)) :
     SExpr.evalF gDefs (F + 2 * i + j + w + 14) c (.app "resAt" [.lit i, .lit y]) =
       SExpr.evalF gDefs (G + 2 * i + j + w + 14) c (.app "resAt" [.lit i, .lit y]) := by
   by_cases hp1 : 1 < T.pr i
-  · rw [resAt_app_value i F c _ _ p mx d w j y T hT my hmy hp1 hp hm hd hw hj
+  · rw [resAt_app_value i F c _ _ p mx d w j y T hT hp1 hp hm hd hw hj
         (valN_lit _ _ _ _) (valN_lit _ _ _ _),
-      resAt_app_value i G c _ _ p mx d w j y T hT my hmy hp1 hp hm hd hw hj
+      resAt_app_value i G c _ _ p mx d w j y T hT hp1 hp hm hd hw hj
         (valN_lit _ _ _ _) (valN_lit _ _ _ _)]
   · have zero (H : Nat) :
         SExpr.evalF gDefs (H + 2 * i + j + w + 14) c (.app "resAt" [.lit i, .lit y]) = 0 :=

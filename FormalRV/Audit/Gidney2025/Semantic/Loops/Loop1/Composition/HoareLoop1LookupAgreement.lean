@@ -36,8 +36,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
     (T : Tables) (hT : T.At c)
     (j addr : Nat) (hj : j < v "W1") (ha : addr < 2 ^ v "w1") :
     anfFoldN tanf (v "w1") (v "D") (v "tOff" + j * 2 ^ v "w1") addr (2 ^ v "w1") =
-      lookupSum T (v "w1") (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "i") j addr %
-        2 ^ v "D" := by
+      delta T (v "P") (v "W1") (v "D") (v "w1") (v "i") j addr % 2 ^ v "D" := by
   have hs : SProp'.holds gDefs (fuel F v) c
       (.allLt "j" (.var "W1") (.allLt "addr" (.pow (.lit 2) (.var "w1"))
         (.cmp .eq actual intended))) := by
@@ -75,8 +74,8 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
     (fun f ↦ vv f _ (by decide) (by decide)) (fun f ↦ vv f _ (by decide) (by decide)) vo va
   have hi := lookup1_app_value (F + anfFuel (v "w1") (v "D") (2 ^ v "w1") + 2) cc
     (.var "P") (.var "mx") (.var "D") (.var "w1") (.var "i") (.var "j") (.var "addr")
-    (v "P") (v "mx") (v "D") (v "w1") (v "i") j addr T hT (v "my")
-    (hvars "mx" (by decide) (by decide)) (hvars "my" (by decide) (by decide))
+    (v "P") (v "mx") (v "D") (v "w1") (v "i") j addr T hT (v "W1")
+    (hvars "W1" (by decide) (by decide))
     (vv _ _ (by decide) (by decide)) (vv _ _ (by decide) (by decide))
     (vv _ _ (by decide) (by decide)) (vv _ _ (by decide) (by decide))
     (vv _ _ (by decide) (by decide)) (vj _) (va _)

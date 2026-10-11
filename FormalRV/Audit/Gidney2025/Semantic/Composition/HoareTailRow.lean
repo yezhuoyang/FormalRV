@@ -757,9 +757,7 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
     (j addr : Nat) (hj : j < v "W1") (ha : addr < 2 ^ v "w1") :
     AnfFold.anfFoldN tanf (v "w1") (v "D") (v "P" * v "primeStride" + j * 2 ^ v "w1") addr
         (2 ^ v "w1") =
-      HoareLoop1Lookup.lookupSum T (v "w1") (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "P") j
-        addr %
-        2 ^ v "D" := by
+      HoareLoop1Lookup.delta T (v "P") (v "W1") (v "D") (v "w1") (v "P") j addr % 2 ^ v "D" := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hs, _⟩ := hr
   let cc := (c.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
   have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
@@ -793,8 +791,8 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
   have hi := HoareLoop1Lookup.lookup1_app_value
     (F + v "W1" + 2 + AnfFold.anfFuel (v "w1") (v "D") (2 ^ v "w1") + 2) cc
     (.var "P") (.var "mx") (.var "D") (.var "w1") (.var "P") (.var "j") (.var "addr")
-    (v "P") (v "mx") (v "D") (v "w1") (v "P") j addr T hT (v "my")
-    (hvars "mx" (by decide) (by decide)) (hvars "my" (by decide) (by decide))
+    (v "P") (v "mx") (v "D") (v "w1") (v "P") j addr T hT (v "W1")
+    (hvars "W1" (by decide) (by decide))
     (vv _ _ (by decide) (by decide)) (vv _ _ (by decide) (by decide))
     (vv _ _ (by decide) (by decide)) (vv _ _ (by decide) (by decide))
     (vv _ _ (by decide) (by decide)) (vj _) (va _)
@@ -850,8 +848,7 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
     (htab : ∀ j addr, j < v "W1" → addr < 2 ^ v "w1" →
       AnfFold.anfFoldN tanf (v "w1") (v "D") (v "P" * v "primeStride" + j * 2 ^ v "w1")
           addr (2 ^ v "w1") =
-        HoareLoop1Lookup.lookupSum T (v "w1") (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "P") j
-          addr % 2 ^ v "D")
+        HoareLoop1Lookup.delta T (v "P") (v "W1") (v "D") (v "w1") (v "P") j addr % 2 ^ v "D")
     (ht : ∀ k, c.lookupArr "Tanf" k = (tanf k : ℂ)) :
     SProp'.holds gDefs (tailFuel F v)
       ((((c.withVar "tOff" ((v "P" * v "primeStride" : Nat) : ℂ)).withVar "i"
@@ -950,9 +947,8 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
     have hi := HoareLoop1Lookup.lookup1_app_value
       (F + v "W1" + 2 + AnfFold.anfFuel (v "w1") (v "D") (2 ^ v "w1") + 2) cc
       (.var "P") (.var "mx") (.var "D") (.var "w1") (.var "i") (.var "j") (.var "addr")
-      (v "P") (v "mx") (v "D") (v "w1") (v "P") j addr T hT (v "my")
-      (by rw [hvars "mx" (by decide) (by decide), calleeValues_ne v "mx" (by decide) (by decide)])
-      (by rw [hvars "my" (by decide) (by decide), calleeValues_ne v "my" (by decide) (by decide)])
+      (v "P") (v "mx") (v "D") (v "w1") (v "P") j addr T hT (v "W1")
+      (by rw [hvars "W1" (by decide) (by decide), calleeValues_ne v "W1" (by decide) (by decide)])
       (vvc _ _ (by decide) (by decide) (by decide) (by decide))
       (vvc _ _ (by decide) (by decide) (by decide) (by decide))
       (vvc _ _ (by decide) (by decide) (by decide) (by decide))

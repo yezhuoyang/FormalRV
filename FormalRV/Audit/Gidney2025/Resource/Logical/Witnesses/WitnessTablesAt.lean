@@ -14,7 +14,7 @@
         L3a `[1296, 2192)`  a = 4, W = 17   negated loop-3 windows `q = (u+2)*8 + k`
         L3b `[3072, 6656)`  a = 4, W = 17   the coherent pair's blocks `2*idx + cube`
         L4  `[7168, 7240)`  a = 2, W = 25   loop-4 contribution blocks `2*j + cube`
-      and `0` elsewhere.  Leaf 58's top table is prime `2`'s L1 region.
+      and `0` elsewhere.  Leaf 58's top table is prime `6`'s L1 region (the witness has `P = 6`).
   §3  the fuel-free evaluator `ev` and the value lemmas at fuel `F + 400`.
   §4  the parsed clauses, spelled out (`leaf57_eq`, `leaf58_eq` are `rfl`).
   §5  one lemma per clause, symbolic in every bound variable; §6 the two leaves.
@@ -24,9 +24,9 @@
   `lookup3aInvVal` is evaluated over `gDefs` here (`lookup3aInv_gval`, the derivation of
   `HoareUnloop3Coherent.lookup3aInv_app_value`), so this file does not import the loop-3 pair.
 
-  2026-10-01 (generalized source): the defines read the instance from the context (`Pmod`, `Gpr`,
-  `DLG`, `DLH`, `modN`, `shT`); here they read the witness instance `WitnessPoint.admTables`
-  (`Good.tab`), so the block functions are stated at `admTables`, `modN = 765770679491`, `shT = 20`.
+  The defines read the instance from the context (`Pmod`, `Gpr`, `DLW`, `modN`, `shT`); here they
+  read the witness instance `WitnessPoint.admTables` (`Good.tab`), so the block functions are
+  stated at `admTables`, `modN = 765770679491`, `shT = 20`, `trunc = 730295`.
 -/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessPoint
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTables
@@ -49,7 +49,7 @@ open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs pAtN pAt_app_value)
 open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic
   (gpAtN gpAt_app_value powMod_app_value prime_table_facts)
-open FormalRV.Audit.Gidney2025.HoareLoop1Lookup (lookupSum lookup1_app_value)
+open FormalRV.Audit.Gidney2025.HoareLoop1Lookup (delta lookup1_app_value)
 open FormalRV.Audit.Gidney2025.HoareLoop3Values (lookup3c_app_value lookup3a_app_value)
 open FormalRV.Audit.Gidney2025.HoareContributionValues
   (windowContribution windowContribution_le lookup4_app_value modInv_app_value)
@@ -67,8 +67,9 @@ def v3inv (i j k a : Nat) : Nat :=
   ((a % 2 ^ 2 * 2 ^ (k * 2)) % pAtN i *
     (((gpAtN i) ^ (pAtN i - 2) % pAtN i) ^ ((a / 2 ^ 2) * 2 ^ (j * 2)) % pAtN i)) % pAtN i
 
-/-- L1 block `j` of prime `i`: the `lookup1(P, mx, D, w1, i, j, ·)` sum (reduced by the fold) -/
-def f1 (i j : Nat) : Nat → Nat := lookupSum admTables 2 2 3 1 21 2 i j
+/-- L1 block `j` of prime `i`: the `lookup1(P, mx, D, w1, i, j, ·)` entry, the window logarithm
+of prime `i` minus that of prime `i - 1` (reduced by the fold) -/
+def f1 (i j : Nat) : Nat → Nat := delta admTables 6 2 21 2 i j
 
 /-- L3c block of prime `i`: `lookup3cVal(i, addr)` -/
 def f3c (i a : Nat) : Nat := gpAtN i ^ a % pAtN i
@@ -86,19 +87,19 @@ def f3b1 (i idx a : Nat) : Nat :=
 def f3b (i q a : Nat) : Nat :=
   if q % 2 = 1 then f3b1 i (q / 2) a else (2 ^ 17 - (pAtN i - f3b1 i (q / 2) a)) % 2 ^ 17
 
-/-- the `lookup4Val(w4, i, j, addr)` value at the witness instance (`P = 2`, `w4 = 2`) -/
-def wc4 (i j a : Nat) : Nat := windowContribution admTables 2 765770679491 20 2 i j a
+/-- the `lookup4Val(w4, i, j, addr)` value at the witness instance (`P = 6`, `w4 = 2`) -/
+def wc4 (i j a : Nat) : Nat := windowContribution admTables 6 765770679491 20 2 i j a
 
 theorem wc4_le (i j a : Nat) : wc4 i j a ≤ 730294 := by
-  have h := windowContribution_le admTables 2 765770679491 20 2 i j a
+  have h := windowContribution_le admTables 6 765770679491 20 2 i j a
   have h2 : 765770679491 / 2 ^ 20 - 1 = 730294 := by norm_num
   unfold wc4; omega
 
 /-- L4 block `q = 2*j + cube` of the truncated contribution `wc = lookup4Val(w4, i, j, addr)` -/
 def f4 (i q a : Nat) : Nat :=
   if q % 2 = 0 then
-    (2 ^ 25 - (14000000 - wc4 i (q / 2) a) % 14000000) % 2 ^ 25
-  else 2 ^ 25 - (14000000 - (14000000 - wc4 i (q / 2) a) % 14000000)
+    (2 ^ 25 - (730295 - wc4 i (q / 2) a) % 730295) % 2 ^ 25
+  else 2 ^ 25 - (730295 - (730295 - wc4 i (q / 2) a) % 730295)
 
 theorem pAtN_pos (i : Nat) : 0 < pAtN i := by
   unfold pAtN; split_ifs <;> norm_num
@@ -345,17 +346,16 @@ theorem pAt_400 (F : Nat) (c : Ctx) (hc : Good c) (iE : SExpr) (i : Nat)
   rwa [show F + 398 + 2 = F + 400 by omega] at h
 
 theorem lookup1_400 (F : Nat) (c : Ctx) (hc : Good c) (P M D W I J A : SExpr)
-    (p mx my d i j a : Nat)
-    (hmx : c.lookupVar "mx" = (mx : ℂ)) (hmy : c.lookupVar "my" = (my : ℂ))
+    (p mx W1 d i j a : Nat) (hW1 : c.lookupVar "W1" = (W1 : ℂ))
     (hP : ∀ f, SExpr.evalF gDefs f c P = (p : ℂ)) (hM : ∀ f, SExpr.evalF gDefs f c M = (mx : ℂ))
     (hD : ∀ f, SExpr.evalF gDefs f c D = (d : ℂ))
     (hW : ∀ f, SExpr.evalF gDefs f c W = ((2 : Nat) : ℂ))
     (hI : ∀ f, SExpr.evalF gDefs f c I = (i : ℂ)) (hJ : ∀ f, SExpr.evalF gDefs f c J = (j : ℂ))
     (hA : ∀ f, SExpr.evalF gDefs f c A = (a : ℂ)) :
     SExpr.evalF gDefs (F + 400) c (.app "lookup1" [P, M, D, W, I, J, A])
-      = ((lookupSum admTables 2 p mx my d 2 i j a % 2 ^ d : Nat) : ℂ) := by
-  have h := lookup1_app_value (F + 391) c P M D W I J A p mx d 2 i j a admTables hc.tab my
-    hmx hmy (hP _) (hM _) (hD _)
+      = ((delta admTables p W1 d 2 i j a % 2 ^ d : Nat) : ℂ) := by
+  have h := lookup1_app_value (F + 391) c P M D W I J A p mx d 2 i j a admTables hc.tab W1
+    hW1 (hP _) (hM _) (hD _)
     (hW _) (hI _) (hJ _) (hA _)
   rwa [show F + 391 + 2 + 7 = F + 400 by omega] at h
 
@@ -450,7 +450,7 @@ theorem lookup3aInv_400 (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (i
   exact h
 
 theorem lookup4_400 (F : Nat) (c : Ctx) (hc : Good c) (W I J A : SExpr) (i j a : Nat)
-    (hP : c.lookupVar "P" = ((2 : Nat) : ℂ))
+    (hP : c.lookupVar "P" = ((6 : Nat) : ℂ))
     (hN : c.lookupVar "modN" = ((765770679491 : Nat) : ℂ))
     (ht : c.lookupVar "shT" = ((20 : Nat) : ℂ))
     (hW : ∀ f, SExpr.evalF gDefs f c W = ((2 : Nat) : ℂ))
@@ -458,7 +458,7 @@ theorem lookup4_400 (F : Nat) (c : Ctx) (hc : Good c) (W I J A : SExpr) (i j a :
     (hA : ∀ f, SExpr.evalF gDefs f c A = (a : ℂ)) :
     SExpr.evalF gDefs (F + 400) c (.app "lookup4Val" [W, I, J, A])
       = ((wc4 i j a : Nat) : ℂ) := by
-  have h := lookup4_app_value (F + 393) c W I J A 2 i j a admTables hc.tab 2 765770679491 20
+  have h := lookup4_app_value (F + 393) c W I J A 2 i j a admTables hc.tab 6 765770679491 20
     hP hN ht (hW _) (hI _) (hJ _) (hA _)
   rwa [show F + 393 + 2 + 5 = F + 400 by omega] at h
 
@@ -790,11 +790,11 @@ theorem cL1_holds (F i : Nat) : SProp'.holds gDefs (F + 400) ((Γ0).withVar "i" 
   refine holds_allLt _ _ _ _ _ _ 2 (by ev) (fun j hj => ?_)
   refine holds_allLt _ _ _ _ _ _ 4 (by ev) (fun a ha => ?_)
   have hc : Good _ := ((good0.wv "i" (i : ℂ)).wv "j" (j : ℂ)).wv "addr" (a : ℂ)
-  apply holds_eq _ _ _ _ _ (f1 i j a % 2 ^ 21) (lookupSum admTables 2 2 3 1 21 2 i j a % 2 ^ 21)
+  apply holds_eq _ _ _ _ _ (f1 i j a % 2 ^ 21) (delta admTables 6 2 21 2 i j a % 2 ^ 21)
   · exact lv_read F _ hc.tanf 2 21 (i * 8192 + j * 4) a (f1 i j) fuel21 (tab_L1 i j hj)
       (by simpa using ha) _ _ _ _ (fun f => by ev) (fun f => by ev) (fun f => by ev)
       (fun f => by ev)
-  · exact lookup1_400 F _ hc _ _ _ _ _ _ _ 2 3 1 21 i j a rfl rfl (fun f => by ev)
+  · exact lookup1_400 F _ hc _ _ _ _ _ _ _ 6 3 2 21 i j a rfl (fun f => by ev)
       (fun f => by ev)
       (fun f => by ev) (fun f => by ev) (fun f => by ev) (fun f => by ev) (fun f => by ev)
   · rfl
@@ -803,11 +803,11 @@ theorem cL58_holds (F : Nat) : SProp'.holds gDefs (F + 400) Γ0 cL58 := by
   refine holds_allLt _ _ _ _ _ _ 2 (by ev) (fun j hj => ?_)
   refine holds_allLt _ _ _ _ _ _ 4 (by ev) (fun a ha => ?_)
   have hc : Good _ := (good0.wv "j" (j : ℂ)).wv "addr" (a : ℂ)
-  apply holds_eq _ _ _ _ _ (f1 2 j a % 2 ^ 21) (lookupSum admTables 2 2 3 1 21 2 2 j a % 2 ^ 21)
-  · exact lv_read F _ hc.tanf 2 21 (2 * 8192 + j * 4) a (f1 2 j) fuel21 (tab_L1 2 j hj)
+  apply holds_eq _ _ _ _ _ (f1 6 j a % 2 ^ 21) (delta admTables 6 2 21 2 6 j a % 2 ^ 21)
+  · exact lv_read F _ hc.tanf 2 21 (6 * 8192 + j * 4) a (f1 6 j) fuel21 (tab_L1 6 j hj)
       (by simpa using ha) _ _ _ _ (fun f => by ev) (fun f => by ev) (fun f => by ev)
       (fun f => by ev)
-  · exact lookup1_400 F _ hc _ _ _ _ _ _ _ 2 3 1 21 2 j a rfl rfl (fun f => by ev)
+  · exact lookup1_400 F _ hc _ _ _ _ _ _ _ 6 3 2 21 6 j a rfl (fun f => by ev)
       (fun f => by ev)
       (fun f => by ev) (fun f => by ev) (fun f => by ev) (fun f => by ev) (fun f => by ev)
   · rfl
@@ -851,11 +851,11 @@ theorem cL4a_holds (F i : Nat) :
   have hc : Good _ := ((good0.wv "i" (i : ℂ)).wv "j" (j : ℂ)).wv "addr" (a : ℂ)
   have hw : wc4 i j a ≤ 730294 := wc4_le i j a
   apply holds_eq _ _ _ _ _ (f4 i (2 * j) a % 2 ^ 25)
-    ((2 ^ 25 - (14000000 - wc4 i j a) % 14000000) % 2 ^ 25)
+    ((2 ^ 25 - (730295 - wc4 i j a) % 730295) % 2 ^ 25)
   · exact lv_read F _ hc.tanf 2 25 (i * 8192 + 7168 + (2 * j) * 4) a (f4 i (2 * j)) fuel25
       (tab_L4 i _ (by omega)) (by simpa using ha) _ _ _ _ (fun f => by ev) (fun f => by ev)
       (fun f => by ev) (fun f => by ev)
-  · exact val_negmod _ _ _ _ _ 25 14000000 (wc4 i j a) (by ev) (by ev)
+  · exact val_negmod _ _ _ _ _ 25 730295 (wc4 i j a) (by ev) (by ev)
       (lookup4_400 F _ hc _ _ _ _ i j a rfl rfl rfl (fun f => by ev) (fun f => by ev)
         (fun f => by ev) (fun f => by ev))
       (by norm_num) (by norm_num) (by omega)
@@ -869,17 +869,17 @@ theorem cL4b_holds (F i : Nat) :
   have hc : Good _ := ((good0.wv "i" (i : ℂ)).wv "j" (j : ℂ)).wv "addr" (a : ℂ)
   have hw : wc4 i j a ≤ 730294 := wc4_le i j a
   apply holds_eq _ _ _ _ _ (f4 i (2 * j + 1) a % 2 ^ 25)
-    (2 ^ 25 - (14000000 - (14000000 - wc4 i j a) % 14000000))
+    (2 ^ 25 - (730295 - (730295 - wc4 i j a) % 730295))
   · exact lv_read F _ hc.tanf 2 25 (i * 8192 + 7168 + (2 * j + 1) * 4) a (f4 i (2 * j + 1))
       fuel25 (tab_L4 i _ (by omega)) (by simpa using ha) _ _ _ _ (fun f => by ev)
       (fun f => by ev) (fun f => by ev) (fun f => by ev)
-  · exact val_subsubmod _ _ _ _ _ 25 14000000 (wc4 i j a) (by ev) (by ev)
+  · exact val_subsubmod _ _ _ _ _ 25 730295 (wc4 i j a) (by ev) (by ev)
       (lookup4_400 F _ hc _ _ _ _ i j a rfl rfl rfl (fun f => by ev) (fun f => by ev)
         (fun f => by ev) (fun f => by ev))
       (by norm_num) (by norm_num) (by omega)
   · unfold f4
     rw [if_neg (show ¬ ((2 * j + 1) % 2 = 0) by omega), show (2 * j + 1) / 2 = j by omega]
-    have hm : (14000000 - wc4 i j a) % 14000000 < 14000000 :=
+    have hm : (730295 - wc4 i j a) % 730295 < 730295 :=
       Nat.mod_lt _ (by norm_num)
     apply Nat.mod_eq_of_lt
     rw [show (2 : Nat) ^ 25 = 33554432 by norm_num]
@@ -1024,18 +1024,18 @@ theorem cL3bK2_holds (F i u2 : Nat) (hu2 : u2 < 7) :
 
 /-- ★★★ **LEAF 57 HOLDS AT THE WITNESS**: every per-prime table law of the parsed top `requires`
 (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase tables),
-for both primes, at every fuel above `400`. -/
+for all six primes, at every fuel above `400`. -/
 theorem leaf57_holds (F : Nat) :
     SProp'.holds WitnessPoint.gAdmDefs (F + 400) (WitnessPoint.admCtx tanfW tbarW)
       (WitnessPoint.leaf 57) := by
   rw [leaf57_eq, gAdmDefs_is_gDefs]
-  refine holds_allLt _ _ _ _ _ _ 2 (by ev) (fun i _ => ?_)
+  refine holds_allLt _ _ _ _ _ _ 6 (by ev) (fun i _ => ?_)
   exact holds_and (cL1_holds F i) (holds_and (cL3c_holds F i) (holds_and (cL3a_holds F i)
     (holds_and (holds_and (cL4a_holds F i) (holds_and (cL4t_holds F i) (cL4b_holds F i)))
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 7 (by ev)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hu2) (cL3bK2_holds F i u2 hu2)))))))
 
-/-- ★★★ **LEAF 58 HOLDS AT THE WITNESS**: the top table (`i := P = 2`) reads back
+/-- ★★★ **LEAF 58 HOLDS AT THE WITNESS**: the top table (`i := P = 6`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem leaf58_holds (F : Nat) :
     SProp'.holds WitnessPoint.gAdmDefs (F + 400) (WitnessPoint.admCtx tanfW tbarW)

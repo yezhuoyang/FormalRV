@@ -287,22 +287,22 @@ theorem accContrib_app_value (F : Nat) (c : Ctx) (I R : SExpr) (windows w i r : 
 
 /-- The source residue label `resAt(i, y)` as a natural number: the selected power below
 `pAt(i)` when `1 < pAt(i)`, and `0` otherwise (the source's `powMod` at a modulus `≤ 1`). -/
-def residueValue (T : Tables) (p mx my d w j i y : Nat) : Nat :=
+def residueValue (T : Tables) (p d w j i y : Nat) : Nat :=
   if 1 < T.pr i then
     T.gr i ^ (HoareDlogTelescoping.weightedWindows j w y
-      (HoareDlogValues.dPrevN T p mx my (i + 1)) % 2 ^ d) % T.pr i
+      (HoareDlogValues.dPrevN T p j w (i + 1)) % 2 ^ d) % T.pr i
   else 0
 
-theorem residueValue_of_lt (T : Tables) (p mx my d w j i y : Nat) (hp1 : 1 < T.pr i) :
-    residueValue T p mx my d w j i y =
+theorem residueValue_of_lt (T : Tables) (p d w j i y : Nat) (hp1 : 1 < T.pr i) :
+    residueValue T p d w j i y =
       T.gr i ^ (HoareDlogTelescoping.weightedWindows j w y
-        (HoareDlogValues.dPrevN T p mx my (i + 1)) % 2 ^ d) % T.pr i := by
+        (HoareDlogValues.dPrevN T p j w (i + 1)) % 2 ^ d) % T.pr i := by
   rw [residueValue, if_pos hp1]
 
 /-- Evaluate the actual nested contribution of the residue produced at prime i. -/
 theorem accResidue_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
-    (p mx d w j windows w4 y : Nat) (T : Tables) (hT : T.At c) (my N t : Nat)
-    (hmy : c.lookupVar "my" = (my : ℂ)) (hN : c.lookupVar "modN" = (N : ℂ))
+    (p mx d w j windows w4 y : Nat) (T : Tables) (hT : T.At c) (N t : Nat)
+    (hN : c.lookupVar "modN" = (N : ℂ))
     (ht : c.lookupVar "shT" = (t : ℂ))
     (hp : c.lookupVar "P" = (p : ℂ)) (hm : c.lookupVar "mx" = (mx : ℂ))
     (hd : c.lookupVar "D" = (d : ℂ)) (hw : c.lookupVar "w1" = (w : ℂ))
@@ -312,18 +312,18 @@ theorem accResidue_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
     (hy : ∀ f, SExpr.evalF gDefs f c Y = (y : ℂ)) :
     SExpr.evalF gDefs (F + 2 * i + j + w + w4 + 20) c
       (.app "accContrib" [I, .app "resAt" [I, Y]]) =
-      (contributionValue T p N t windows w4 i (residueValue T p mx my d w j i y) : ℂ) := by
+      (contributionValue T p N t windows w4 i (residueValue T p d w j i y) : ℂ) := by
   have hr : SExpr.evalF gDefs (F + w4 + 5 + 2 * i + j + w + 14) c (.app "resAt" [I, Y]) =
-      (residueValue T p mx my d w j i y : ℂ) := by
+      (residueValue T p d w j i y : ℂ) := by
     by_cases hp1 : 1 < T.pr i
-    · rw [residueValue_of_lt T p mx my d w j i y hp1]
+    · rw [residueValue_of_lt T p d w j i y hp1]
       exact HoarePrimeResidueValue.resAt_app_value i (F + w4 + 5) c I Y
-        p mx d w j y T hT my hmy hp1 hp hm hd hw hj (hi _) (hy _)
+        p mx d w j y T hT hp1 hp hm hd hw hj (hi _) (hy _)
     · rw [residueValue, if_neg hp1, Nat.cast_zero]
       exact HoarePrimeResidueValue.resAt_app_value_le_one (F + w4 + 5 + 2 * i + j + w) c I Y
         i T hT (by omega) (hi _)
   have hval := accContrib_app_value (F + 2 * i + j + w + 14) c I
-    (.app "resAt" [I, Y]) windows w4 i (residueValue T p mx my d w j i y)
+    (.app "resAt" [I, Y]) windows w4 i (residueValue T p d w j i y)
     T hT p N t hp hN ht hwin hw4 (hi _) (by
       rw [show F + 2 * i + j + w + 14 + w4 + 5 =
         F + w4 + 5 + 2 * i + j + w + 14 by omega]
@@ -332,15 +332,15 @@ theorem accResidue_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
     F + 2 * i + j + w + w4 + 20 by omega] at hval
   exact hval
 
-def residuePrefix (T : Tables) (n p mx my d w j windows w4 N t y : Nat) : Nat :=
+def residuePrefix (T : Tables) (n p d w j windows w4 N t y : Nat) : Nat :=
   ∑ i ∈ Finset.range n,
-    contributionValue T p N t windows w4 i (residueValue T p mx my d w j i y)
+    contributionValue T p N t windows w4 i (residueValue T p d w j i y)
 
 /-- The parsed approximate-residue expression is exactly the sum of the processed primes.
 The common fuel bound covers every executed index, rather than assuming fuel stability. -/
 theorem approxResidue_app_value (n F : Nat) (c : Ctx) (Ne Y : SExpr)
-    (p mx d w j windows w4 y : Nat) (T : Tables) (hT : T.At c) (my N t : Nat)
-    (hmy : c.lookupVar "my" = (my : ℂ)) (hN : c.lookupVar "modN" = (N : ℂ))
+    (p mx d w j windows w4 y : Nat) (T : Tables) (hT : T.At c) (N t : Nat)
+    (hN : c.lookupVar "modN" = (N : ℂ))
     (ht : c.lookupVar "shT" = (t : ℂ))
     (hp : c.lookupVar "P" = (p : ℂ)) (hm : c.lookupVar "mx" = (mx : ℂ))
     (hd : c.lookupVar "D" = (d : ℂ)) (hw : c.lookupVar "w1" = (w : ℂ))
@@ -349,7 +349,7 @@ theorem approxResidue_app_value (n F : Nat) (c : Ctx) (Ne Y : SExpr)
     (hn : SExpr.evalF gDefs (F + 2 * n + j + w + w4 + 20) c Ne = (n : ℂ))
     (hy : SExpr.evalF gDefs (F + 2 * n + j + w + w4 + 20) c Y = (y : ℂ)) :
     SExpr.evalF gDefs (F + 2 * n + j + w + w4 + 21) c (.app "approxResidue" [Ne, Y]) =
-      (residuePrefix T n p mx my d w j windows w4 N t y : ℂ) := by
+      (residuePrefix T n p d w j windows w4 N t y : ℂ) := by
   have hshape : gDefs.find? (fun q ↦ q.1 == "approxResidue") =
       some ("approxResidue", ⟨["nP", "y"], [], .sum "i" (.var "nP")
         (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]])⟩) := rfl
@@ -363,14 +363,12 @@ theorem approxResidue_app_value (n F : Nat) (c : Ctx) (Ne Y : SExpr)
   have hcell (i : Nat) (hi : i < n) :
       SExpr.evalF gDefs (F + 2 * n + j + w + w4 + 20) (cc.withVar "i" (i : ℂ))
         (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]) =
-        (contributionValue T p N t windows w4 i (residueValue T p mx my d w j i y) : ℂ) := by
+        (contributionValue T p N t windows w4 i (residueValue T p d w j i y) : ℂ) := by
     let ci := cc.withVar "i" (i : ℂ)
     have cp : ci.lookupVar "P" = (p : ℂ) := by
       simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hp
     have cm : ci.lookupVar "mx" = (mx : ℂ) := by
       simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hm
-    have cmy : ci.lookupVar "my" = (my : ℂ) := by
-      simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hmy
     have cN : ci.lookupVar "modN" = (N : ℂ) := by
       simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hN
     have cT : ci.lookupVar "shT" = (t : ℂ) := by
@@ -386,7 +384,7 @@ theorem approxResidue_app_value (n F : Nat) (c : Ctx) (Ne Y : SExpr)
     have cw4 : ci.lookupVar "w4" = (w4 : ℂ) := by
       simpa [ci, cc, Ctx.withVar, Ctx.lookupVar] using hw4
     have hval := accResidue_app_value i (F + 2 * (n - i)) ci (.var "i") (.var "y")
-      p mx d w j windows w4 y T hT my N t cmy cN cT cp cm cd cw cj cwin cw4
+      p mx d w j windows w4 y T hT N t cN cT cp cm cd cw cj cwin cw4
       (fun f ↦ valN_var _ f _ _ _ rfl) (fun f ↦ valN_var _ f _ _ _ rfl)
     rw [show F + 2 * (n - i) + 2 * i + j + w + w4 + 20 =
       F + 2 * n + j + w + w4 + 20 by omega] at hval
@@ -394,7 +392,7 @@ theorem approxResidue_app_value (n F : Nat) (c : Ctx) (Ne Y : SExpr)
   simpa only [residuePrefix, foldl_range_add_eq_sum] using
     valN_sum gDefs (F + 2 * n + j + w + w4 + 20) cc "i" (.var "nP")
       (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]) n
-      (fun i ↦ contributionValue T p N t windows w4 i (residueValue T p mx my d w j i y))
+      (fun i ↦ contributionValue T p N t windows w4 i (residueValue T p d w j i y))
       hcount hcell
 
 def prefixFuel (v : String → Nat) (n : Nat) : Nat :=
@@ -405,11 +403,11 @@ theorem prefix_at_fuel (fuel n y : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (T : Tables) (hT : T.At c)
     (hf : prefixFuel v n ≤ fuel) :
     SExpr.evalF gDefs fuel c (.app "approxResidue" [.lit n, .lit y]) =
-      (residuePrefix T n (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "W1")
+      (residuePrefix T n (v "P") (v "D") (v "w1") (v "W1")
         (v "W4") (v "w4") (v "modN") (v "shT") y : ℂ) := by
   have hval := approxResidue_app_value n (fuel - prefixFuel v n) c (.lit n) (.lit y)
     (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "W4") (v "w4") y T hT
-    (v "my") (v "modN") (v "shT") (hv "my") (hv "modN") (hv "shT")
+    (v "modN") (v "shT") (hv "modN") (hv "shT")
     (hv "P") (hv "mx") (hv "D") (hv "w1") (hv "W1") (hv "W4") (hv "w4")
     (valN_lit _ _ _ _) (valN_lit _ _ _ _)
   rw [show fuel - prefixFuel v n + 2 * n + v "W1" + v "w1" + v "w4" + 21 = fuel by
@@ -423,10 +421,10 @@ theorem contribution_at_fuel (fuel i y : Nat) (c : Ctx) (v : String → Nat)
     SExpr.evalF gDefs fuel c
       (.app "accContrib" [.lit i, .app "resAt" [.lit i, .lit y]]) =
       (contributionValue T (v "P") (v "modN") (v "shT") (v "W4") (v "w4") i
-        (residueValue T (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "W1") i y) : ℂ) := by
+        (residueValue T (v "P") (v "D") (v "w1") (v "W1") i y) : ℂ) := by
   have hval := accResidue_app_value i (fuel - prefixFuel v i + 1) c (.lit i) (.lit y)
     (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "W4") (v "w4") y T hT
-    (v "my") (v "modN") (v "shT") (hv "my") (hv "modN") (hv "shT")
+    (v "modN") (v "shT") (hv "modN") (hv "shT")
     (hv "P") (hv "mx") (hv "D") (hv "w1") (hv "W1") (hv "W4") (hv "w4")
     (fun f ↦ valN_lit _ f _ _) (fun f ↦ valN_lit _ f _ _)
   rw [show fuel - prefixFuel v i + 1 + 2 * i + v "W1" + v "w1" + v "w4" + 20 = fuel by

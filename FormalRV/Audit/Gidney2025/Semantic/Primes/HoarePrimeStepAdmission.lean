@@ -53,7 +53,7 @@ theorem step_width (v : String → Nat) (i : Nat) :
 
 private def scalarGuard : SProp' → SProp'
   | .and a b => .and (scalarGuard a) (scalarGuard b)
-  | .cmp .lt (.mul (.var "W4") _) (.var "trunc") => .tt
+  | .cmp .le (.app "Mtrunc" _) (.var "trunc") => .tt
   | .cmp .le (.lit 1) (.app "Mtrunc" _) => .tt
   | .cmp op a b =>
     if (a.varsOf ++ b.varsOf).contains "cb" || (a.varsOf ++ b.varsOf).contains "i"
@@ -126,8 +126,8 @@ private theorem holds_leaves (de : DefEnv) (F : Nat) (c : Ctx) (p : SProp') :
     subst hq
     exact h
 
-/-- the parent guard's per-prime table laws (conjunct 45, `∀ i < P . …`; 2026-09-30; the
-`1 ≤ Mtrunc(modN, shT)` conjunct appended 2026-10-01 is the 47th) -/
+/-- the parent guard's per-prime table laws (conjunct 45, `∀ i < P . …`; the conjuncts
+`1 ≤ Mtrunc(modN, shT)` and `Mtrunc(modN, shT) ≤ trunc` after it are the 47th and 48th) -/
 private def tableClause : SProp' := (leaves gPrimesReq.requires).getD 45 .tt
 
 /-- the table laws at the iteration's index -/
@@ -136,7 +136,7 @@ private theorem table_at (F : Nat) (c : Ctx) (p i : Nat)
     (hreq : SProp'.holds gDefs F c gPrimesReq.requires) :
     SProp'.holds gDefs F (c.withVar "i" (i : ℂ)) (dropIndex tableClause) := by
   have hmem : tableClause ∈ leaves gPrimesReq.requires := by
-    have hl : (leaves gPrimesReq.requires).length = 47 := rfl
+    have hl : (leaves gPrimesReq.requires).length = 48 := rfl
     unfold tableClause
     rw [List.getD_eq_getElem _ _ (by omega)]
     exact List.getElem_mem _
@@ -158,39 +158,6 @@ private theorem table_shift (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
   intro name hn
   have hc : name ≠ "cb" := by simpa only [List.mem_singleton] using hn
   simp [stepCtx, lookupVar_withVar, Ne.symm hc]
-
-/-- The parent mask budget leaves a strict reserve for the next prime's windows
-(`1 ≤ Mtrunc(modN, shT)` is the parent row's own conjunct, `mtrunc_pos_of_primes`). -/
-theorem accumulator_reserve_of_primes (F : Nat) (c : Ctx) (v : String → Nat)
-    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (hreq : SProp'.holds gDefs (F + 1) c gPrimesReq.requires) :
-    2 ^ v "maskBits" + v "P" * v "W4" * (v "modN" / 2 ^ v "shT" - 1) ≤ v "trunc" ∧
-      v "W4" * (v "modN" / 2 ^ v "shT" - 1) < v "trunc" := by
-  have hm : SProp'.holds gDefs (F + 1) c maskLimit := by
-    unfold gPrimesReq at hreq
-    simp only [maskLimit, contributionLimit, modulusTrunc, SProp'.holds] at hreq ⊢
-    tauto
-  have hp : SProp'.holds gDefs (F + 1) c (.cmp .lt (.lit 0) (.var "P")) := by
-    unfold gPrimesReq at hreq
-    simp only [SProp'.holds] at hreq ⊢
-    tauto
-  have hM := mtrunc_pos_of_primes F c v hv hreq
-  have vv (name : String) := valN_var gDefs (F + 1) c name (v name) (hv name)
-  have vmask := valN_pow gDefs (F + 1) c (.lit 2) (.var "maskBits")
-    2 (v "maskBits") (valN_lit _ _ _ _) (vv "maskBits")
-  have va : SExpr.evalF gDefs (F + 1) c contributionLimit =
-      ((v "P" * v "W4" * (v "modN" / 2 ^ v "shT" - 1) : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vv "P") (vv "W4"))
-      (valN_sub _ _ _ _ _ _ 1 (truncated_modulus_value F c _ _ (hv "modN") (hv "shT"))
-        (valN_lit _ _ _ _) hM)
-  have hb := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vmask va) (vv "trunc") hm
-  have hpos := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "P") hp
-  have hmul := Nat.mul_le_mul_right (v "W4" * (v "modN" / 2 ^ v "shT" - 1))
-    (show 1 ≤ v "P" by omega)
-  have hz : 0 < 2 ^ v "maskBits" := Nat.two_pow_pos _
-  constructor
-  · exact hb
-  · nlinarith
 
 private theorem scalar_bounds (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -386,34 +353,15 @@ theorem one_prime_requires_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i
   have hcT : (stepCtx c v i).lookupVar "shT" = (v "shT" : ℂ) := by
     simpa [stepValues] using hc "shT"
   have vM := truncated_modulus_value F (stepCtx c v i) _ _ hcN hcT
-  have ha' : SProp'.holds gDefs (F + 1) (stepCtx c v i)
-      (.cmp .lt (.mul (.var "W4") (.sub modulusTrunc (.lit 1))) (.var "trunc")) := by
-    rcases Nat.eq_zero_or_pos (v "modN" / 2 ^ v "shT") with h0 | hM
-    · have hw4 : SProp'.holds gDefs (F + 1) c (.cmp .le (.add (.var "ell") (.lit 1))
-          (.mul (.var "W4") (.var "w4"))) := by
-        unfold gPrimesReq at hreq
-        simp only [SProp'.holds] at hreq ⊢
-        tauto
-      have hW4 := le_of_holds _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "ell")) (valN_lit _ _ _ _))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W4")) (valN_var _ _ _ _ _ (hv "w4"))) hw4
-      have hW4pos : 0 < v "W4" := by
-        rcases Nat.eq_zero_or_pos (v "W4") with h | h
-        · simp [h] at hW4
-        · exact h
-      simp only [SProp'.holds, CmpOp.rel, evalF_mul_any, evalF_sub_any, vM, h0,
-        evalF_var_any, hc "W4", hc "trunc", evalF_lit_any]
-      simp [stepValues, toI, Int.floor_neg] <;> omega
-    · exact holds_lt _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (vv "W4")
-          (valN_sub _ _ _ _ _ _ 1 vM (valN_lit _ _ _ _) hM))
-        (vv "trunc") (by simpa [stepValues] using (accumulator_reserve_of_primes F c v hv hreq).2)
+  have ha' : SProp'.holds gDefs (F + 1) (stepCtx c v i) mtruncLe :=
+    holds_le _ _ _ _ _ _ _ vM (vv "trunc")
+      (by simpa [stepValues] using mtrunc_le_of_primes F c v hv hreq)
   have hmt : SProp'.holds gDefs (F + 1) (stepCtx c v i) mtruncPos :=
     holds_le _ _ _ _ _ 1 _ (valN_lit _ _ _ _) vM (mtrunc_pos_of_primes F c v hv hreq)
   simp [scalarGuard, gOnePrimeReq, SExpr.varsOf, stepLaws, dropIndex, primeFields,
     reductionWidthClause, compatibilityClause, compatibilityBody, boundClause,
     recordGuard, originalRecordBase, remainingRecordEnd, scratchGuard, scratchExpr,
-    modulusTrunc, mtruncPos, SProp'.holds]
+    modulusTrunc, mtruncPos, mtruncLe, SProp'.holds]
     at hs hl hr hpersistent hi' ha' ht hmt ⊢
   tauto
 
@@ -427,7 +375,6 @@ theorem one_prime_pre_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i : Na
   intro a
   exact one_prime_requires_of_primes F { c with amps := ("α", a) :: c.amps } v i hv hi (hreq a)
 
-#verify_clean accumulator_reserve_of_primes
 #verify_clean scratch_intervals_disjoint
 #verify_clean scratch_guard_of_primes
 #verify_clean record_guard_of_primes

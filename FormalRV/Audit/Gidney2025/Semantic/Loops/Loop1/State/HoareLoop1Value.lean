@@ -11,8 +11,8 @@ open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs evalF_iteCmp_any)
 open HoareDlogValues HoareLoop1Lookup HoareDlogTables
 
-def windowSum (T : Tables) (j p mx my D w i y : Nat) : Nat :=
-  ∑ k ∈ Finset.range j, lookupSum T w p mx my D w i k (y / 2 ^ (k * w) % 2 ^ w)
+def windowSum (T : Tables) (j p W1 D w i y : Nat) : Nat :=
+  ∑ k ∈ Finset.range j, delta T p W1 D w i k (y / 2 ^ (k * w) % 2 ^ w)
 
 private def args (J P M D W I X Y : SExpr) : List SExpr := [J, P, M, D, W, I, X, Y]
 private def prev : SExpr := .sub (.var "j") (.lit 1)
@@ -31,8 +31,8 @@ private theorem loop_shape : gDefs.find? (fun q ↦ q.1 == "pyLoop1At") =
 
 /-- Actual window-loop evaluation, including arbitrary cleanly bounded input. -/
 theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
-    (p mx d w i x y : Nat) (T : Tables) (hT : T.At c) (my : Nat)
-    (hmx : c.lookupVar "mx" = (mx : ℂ)) (hmy : c.lookupVar "my" = (my : ℂ))
+    (p mx d w i x y : Nat) (T : Tables) (hT : T.At c) (W1 : Nat)
+    (hW1 : c.lookupVar "W1" = (W1 : ℂ))
     (hJ : SExpr.evalF gDefs (F + j + w + 7) c J = (j : ℂ))
     (hP : SExpr.evalF gDefs (F + j + w + 7) c P = (p : ℂ))
     (hM : SExpr.evalF gDefs (F + j + w + 7) c M = (mx : ℂ))
@@ -43,7 +43,7 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
     (hY : SExpr.evalF gDefs (F + j + w + 7) c Y = (y : ℂ))
     (hx : x < 2 ^ d) :
     SExpr.evalF gDefs (F + j + w + 8) c (.app "pyLoop1At" (args J P M D W I X Y)) =
-      (((x + windowSum T j p mx my d w i y) % 2 ^ d : Nat) : ℂ) := by
+      (((x + windowSum T j p W1 d w i y) % 2 ^ d : Nat) : ℂ) := by
   induction j generalizing F c J P M D W I X Y with
   | zero =>
     rw [evalF_app_any gDefs (F + 0 + w + 7) c "pyLoop1At" "pyLoop1At" _ _ loop_shape]
@@ -85,13 +85,12 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
       valN_mod _ _ _ _ _ _ _
         (valN_shr _ _ _ _ _ _ _ (vY f) (valN_mul _ _ _ _ _ _ _ (vprev f) (vW f)))
         (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (vW f)) (Nat.two_pow_pos _)
-    have cmx : cc.lookupVar "mx" = (mx : ℂ) := by simpa [cc, Ctx.lookupVar] using hmx
-    have cmy : cc.lookupVar "my" = (my : ℂ) := by simpa [cc, Ctx.lookupVar] using hmy
+    have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using hW1
     have hrec := ih F cc prev (.var "nP") (.var "mxW") (.var "DW") (.var "wW")
-      (.var "i") (.var "x0") (.var "y") hT cmx cmy (vprev _) (vP _) (vM _) (vD _)
+      (.var "i") (.var "x0") (.var "y") hT cW1 (vprev _) (vP _) (vM _) (vD _)
       (vW _) (vI _) (vX _) (vY _)
     have hlookup := lookup1_app_value (F + j + 1) cc _ _ _ _ _ _ _
-      p mx d w i j (y / 2 ^ (j * w) % 2 ^ w) T hT my cmx cmy
+      p mx d w i j (y / 2 ^ (j * w) % 2 ^ w) T hT W1 cW1
       (vP _) (vM _) (vD _) (vW _) (vI _) (vprev _) (va _)
     rw [show F + j + 1 + w + 7 = F + j + w + 8 by omega] at hlookup
     rw [evalF_iteCmp_any, vJ, evalF_lit_any]
@@ -100,15 +99,15 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
       exact_mod_cast Nat.succ_ne_zero j
     simp only [Nat.cast_zero, hcond, Bool.false_eq_true, ↓reduceIte]
     have hval := valN_mod gDefs (F + j + w + 8) cc _ _
-      ((x + windowSum T j p mx my d w i y) % 2 ^ d +
-        lookupSum T w p mx my d w i j (y / 2 ^ (j * w) % 2 ^ w) % 2 ^ d) (2 ^ d)
+      ((x + windowSum T j p W1 d w i y) % 2 ^ d +
+        delta T p W1 d w i j (y / 2 ^ (j * w) % 2 ^ w) % 2 ^ d) (2 ^ d)
       (valN_add _ _ _ _ _ _ _ hrec hlookup) (vpow _) (Nat.two_pow_pos _)
     simpa only [windowSum, Finset.sum_range_succ, ← Nat.add_mod, Nat.add_assoc] using hval
 
 /-- The canonical pyLoop1 wrapper has the same checked accumulator value. -/
 theorem pyLoop1_app_value (F : Nat) (c : Ctx) (P M D W J I X Y : SExpr)
-    (p mx d w j i x y : Nat) (T : Tables) (hT : T.At c) (my : Nat)
-    (hmx : c.lookupVar "mx" = (mx : ℂ)) (hmy : c.lookupVar "my" = (my : ℂ))
+    (p mx d w j i x y : Nat) (T : Tables) (hT : T.At c) (W1 : Nat)
+    (hW1 : c.lookupVar "W1" = (W1 : ℂ))
     (hP : SExpr.evalF gDefs (F + j + w + 8) c P = (p : ℂ))
     (hM : SExpr.evalF gDefs (F + j + w + 8) c M = (mx : ℂ))
     (hD : SExpr.evalF gDefs (F + j + w + 8) c D = (d : ℂ))
@@ -119,7 +118,7 @@ theorem pyLoop1_app_value (F : Nat) (c : Ctx) (P M D W J I X Y : SExpr)
     (hY : SExpr.evalF gDefs (F + j + w + 8) c Y = (y : ℂ))
     (hx : x < 2 ^ d) :
     SExpr.evalF gDefs (F + j + w + 9) c (.app "pyLoop1" [P, M, D, W, J, I, X, Y]) =
-      (((x + windowSum T j p mx my d w i y) % 2 ^ d : Nat) : ℂ) := by
+      (((x + windowSum T j p W1 d w i y) % 2 ^ d : Nat) : ℂ) := by
   have hd : gDefs.find? (fun q ↦ q.1 == "pyLoop1") =
       some ("pyLoop1", ⟨["nP", "mxW", "DW", "wW", "WW", "i", "x0", "y"], [],
         .app "pyLoop1At" [.var "WW", .var "nP", .var "mxW", .var "DW", .var "wW",
@@ -130,8 +129,8 @@ theorem pyLoop1_app_value (F : Nat) (c : Ctx) (P M D W J I X Y : SExpr)
     ("wW", (w : ℂ)), ("WW", (j : ℂ)), ("i", (i : ℂ)), ("x0", (x : ℂ)), ("y", (y : ℂ))]
       ++ c.vars }
   change SExpr.evalF gDefs (F + j + w + 8) cc _ = _
-  apply pyLoop1At_app_value j F cc _ _ _ _ _ _ _ _ p mx d w i x y T hT my
-    (by simpa [cc, Ctx.lookupVar] using hmx) (by simpa [cc, Ctx.lookupVar] using hmy) <;>
+  apply pyLoop1At_app_value j F cc _ _ _ _ _ _ _ _ p mx d w i x y T hT W1
+    (by simpa [cc, Ctx.lookupVar] using hW1) <;>
     first | exact hx | simp [cc, evalF_var_any, Ctx.lookupVar]
 
 #verify_clean pyLoop1At_app_value

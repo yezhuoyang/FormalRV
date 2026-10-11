@@ -150,7 +150,7 @@
   "session": "formalrv-3d (owner's brief of 2026-10-10)",
   "lane": "Gidney2025 finding S2 repair (docs/design/GIDNEY2025_S2_REPAIR.md), agreed with formalrv-e1: on branch g25-s2-repair until FormalRV.Targets.All is green there",
   "rule": "in flight on branch g25-s2-repair: do not edit these on the shared branch without telling formalrv-3d (formalrv-e1's SemanticEnforcement/TrivialCircuitFailsTheOutcomesColumn literal fix and lookup-gadget work are agreed exceptions)",
-  "paths": "FormalRV/Audit/Gidney2025/Gidney2025.prog/{Gidney2025.prog,main.spec.prog,gApproxModexp.spec.prog,gPrimes.spec.prog,gOnePrime.spec.prog}, FormalRV/Shor/Witness/RSA2048Residue/**, FormalRV/Audit/Gidney2025/Semantic/{Primes,Contracts,Bindings,Composition,Validation}/**, FormalRV/Audit/Gidney2025/Semantic/Loops/Loop1/**, FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/**",
+  "paths": "FormalRV/Audit/Gidney2025/Gidney2025.prog/{Gidney2025.prog,main.spec.prog,gApproxModexp.spec.prog,gPrimes.spec.prog,gOnePrime.spec.prog}, FormalRV/Shor/Witness/RSA2048Residue/**, FormalRV/Audit/Gidney2025/Semantic/{Primes,Contracts,Bindings,Composition,Validation}/**, FormalRV/Audit/Gidney2025/Semantic/Loops/Loop1/**, FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/**, FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/{WitnessPoint,WitnessTablesAt,ResourceWitnessAdmissible}.lean (the admissibility fixture, moved to P = 6)",
   "since": "2026-10-10"
  }
 ]
