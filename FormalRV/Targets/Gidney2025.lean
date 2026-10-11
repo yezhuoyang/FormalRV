@@ -49,6 +49,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointAccumulator
 import FormalRV.Audit.Gidney2025.Semantic.Composition.MaskedStateDistance
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftKernel
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
@@ -68,7 +69,9 @@ residue arithmetic `FormalRV.Shor.Program.Gidney2025Residue{CRT,Distance,Deviati
 the ideal masked state `Composition/MaskedStateDistance` (theorem T5, with the cyclic intervals of `FormalRV.Shor.Program.Gidney2025ResidueInterval`)
 and the program's success mass against the ideal word's under the program's own readout `Composition/TopWordMass` (theorem T6, with the readout
 chain on any family `Composition/TopFamChain`, its completeness `Composition/TopFamComplete` and the root forms of the event bound
-`FormalRV.QParamSpec.Basis.PureEventSqrt`) with the paper point of both `Validation/PaperPointMaskedState`, which no other aggregator imports.
+`FormalRV.QParamSpec.Basis.PureEventSqrt`) with the paper point of both `Validation/PaperPointMaskedState`, and the readout phase at full
+precision `Composition/TopQftKernel` with `Readout/Fourier/QftReadPhaseKernel` (the exact part of theorem T7; finding S14 of the audit),
+which no other aggregator imports.
 
 Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/

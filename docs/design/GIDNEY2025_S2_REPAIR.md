@@ -223,6 +223,32 @@ No item requires changing the paper's f, w or ℓ.
 | 2026-10-11 | T4 | `Semantic/Composition/{IdealWord,AccumulatorDeviation}.lean`, `Semantic/Primes/HoareResidueReconstruction.lean`, `Semantic/Validation/PaperPointAccumulator.lean` | for `y < 2^m`; needs `CrtUnits` (finding S12 of the audit), proved at the point; A = 21,696 × 5 = 108,480 and δ = 168,516 there (section 4c's 108,490 and ≈168,532 assumed 21,698 primes); the bound table is unchanged to three digits |
 | 2026-10-11 | T5 | `Shor/Program/Gidney2025ResidueInterval.lean`, `Semantic/Composition/MaskedStateDistance.lean` | `wordDist u (eA T u) (eI u) ≤ 2·accDelta/2^maskBits`, on the masked states `wordKet u e = Σ_{y<2^m, s<W} c0·\|y⟩\|e(y,s)⟩` (`c0` is `TopStart`'s amplitude, `\|c0\|² = 1/(2^m·W)`); hypotheses of T4 and no other. The interval bound `\|I_a Δ I_b\| ≤ 2·devNum T a b` holds for every length; `2^maskBits ≤ trunc` (conjunct 11) is used only to make the labels of one state distinct |
 | 2026-10-11 | T6 | `QParamSpec/Basis/PureEventSqrt.lean`, `Semantic/Composition/{TopFamChain,TopFamComplete,TopWordMass}.lean`, `Semantic/Validation/PaperPointMaskedState.lean` | `√progMass ≥ √(wordMass u (eI u)) − √(wordDist u (eA T u) (eI u))`. `wordMass u e` is `progMass` with the word left free (`progMass T u = wordMass u (eA T u)` by `rfl`), so `mass_K(eI)` is `wordMass u (eI u)`. Proved for any two words and any event on the readout words (`sqrt_wordMassOn_sub_le`); it needs `TopNum u` and a context for the callees' rows, nothing about the words. The readout is complete on every family of labels with clear discrete-log band and records (`fam_complete`: `c_eval_trace_preserving` on the measured accumulator and the two readouts, unitarity of the gradient preparation; no property of the readout phases is used). With T5: `√progMass ≥ √(wordMass eI) − √(2·accDelta/2^maskBits)`; at the point the loss is `√(2·168516/2^28) ≤ 0.0355` and no hypothesis is left. `TopChain3.chain_inv` is `TopFamChain.fam_chain_inv` at the program's family; making it a corollary rebuilds the 16 modules above `TopChain3` and is left to the lane |
+| 2026-10-11 | T7, exact part | `Semantic/Readout/Fourier/QftReadPhaseKernel.lean`, `Semantic/Composition/TopQftKernel.lean` | with `w ≤ g` the parsed phase is the Fourier kernel: `term Q u = 2^(g-1-u)·(r mod 2^(u+1))`, `2^w·P = 2^g·x·r` up to a multiple of `2^(g+w)`, `qφ Q r f = exp(2πi·x·r/2^w)/√(2^w)`. The record word is the frequency itself, which is finding S14 of the audit: the `outcomes` event tests its bit reversal |
 
-T7–T9 are open. T9 carries `CrtUnits` or the new conjunct.
+T7 (the approximation gap), T8 and T9 are open. T9 carries `CrtUnits` or the new conjunct.
+
+**What T5–T6 change for T7–T9.**
+
+- **The event is a parameter.** T6 holds for every event on the two readout words (`wordMassOn good`). T7 should be stated the
+  same way, `|√(wordMassOn good u (eI u)) − √(maskedIdealMassOn good u)| ≤ η`, with
+  `maskedIdealMassOn good u = Σ_{e < tModN u} Σ_{M < 2^(mx+my)} [good M]·‖Σ_{(y,s) ∈ S2 u} [eI u (y,s) = e]·κ(y, M)‖² / (2^(2m)·2^maskBits)`
+  and `κ(y, M) = exp(2πi((y % 2^mx)·(M % 2^mx)/2^mx + (y / 2^mx)·(M / 2^mx)/2^my))`, the kernel `qφ_kernel` gives at full precision.
+  Only the assumption, T8 and T9 need the event at the frequencies, and for them finding S14 of the audit must be decided first:
+  with the program's event (`goodM`, bit-reversed words) `Assumption2` is false.
+- **η.** Each readout drops, at stage `u`, a rotation of at most `2π·2^(−g)`, so the bound to prove is `η = 2π·(mx + my)·2^(−gradBits)`
+  (1.87e-6 at the point), not `2π·mx·2^(−gradBits)`; the table of §4c is unchanged to three digits.
+- **What T7 rests on.** (a) done: `wordMassOn_eq_sum`, `wordVec`, `fam_complete`. (b) the closed form of a branch: two members land
+  on one output label exactly when their words agree (the readouts overwrite the exponent band, the measured accumulator records
+  the word), so `‖wordVec u e M‖² = Σ_{e0} |Σ_{(y,s): e(y,s) = e0} c0·qφ₁·qφ₂|²`; the data words the two readouts see are
+  `y % 2^mx` and `y / 2^mx`. (c) a general lemma on adaptive phase readouts (new module beside `Shor/EkeraHastad/ModularFourier`):
+  amplitudes `A_φ(r) = 2^(−w/2)·Σ_x ψ(x)·exp(i·Σ_u x_{w−1−u}·(π·r_u + φ_u(r_0 … r_{u−1})))` satisfy `Σ_r |A_φ(r)|² = Σ_x |ψ(x)|²`
+  and `Σ_r |A_φ(r) − A_φ'(r)|² ≤ (Σ_u sup|φ_u − φ'_u|)²·Σ_x |ψ(x)|²`, by induction on `w`, peeling the first measured bit, with `ψ`
+  vector-valued for the spectators. An entrywise bound on the phases is not enough: it loses a factor `2^(w/2)`. (d) the truncated
+  stage against the exact one: `term_eq` gives the exact word; the dropped part is `((r mod 2^(u+1)) mod 2^(u+1−g))/2^(u+1) < 2^(−g)`.
+  (e) the two readouts in sequence. Estimate unchanged (about 800 lines); (c) is the bulk.
+- **T9.** With `hA : (1 − S)·idealMass u ≤ maskedIdealMass u` and T7, `progMass_ge_sq_of_crtUnits` gives
+  `progMass ≥ (√((1 − S)·idealMass) − η − √(2δ/W))²`; at the point `paper_point_sqrt_loss` bounds the last term by 0.0355.
+- **Not done.** `TopChain3.chain_inv`, `TopChain2.mz_off_*` and the body of `TopDist.branch_trace` are instances of
+  `fam_chain_inv`, `mzOut_high`/`mzOut_low` and `fam_branch_trace`; restating them as corollaries removes about 200 duplicated
+  proof lines and rebuilds the 16 modules above `TopChain3` (about 11 minutes in the last full build).
 

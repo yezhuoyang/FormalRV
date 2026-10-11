@@ -6,8 +6,10 @@ Connect phase-gradient operations, adaptive measurement records and the final Fo
 
 **Example.** A later phase correction depends on earlier measured bits. Its proof must keep those records until the dependent operation consumes them.
 
+[QftReadPhaseKernel](QftReadPhaseKernel.lean) (S2 stage 6): with at least as many gradient bits as data bits the parsed phase `qftReadPhase(w, g, r, x)` is the Fourier kernel `exp(2πi·x·r/2^w)` (`P_kernel`, `ω_P_kernel`); stage `u` contributes `2^(g-1-u)·(r mod 2^(u+1))` (`term_eq`). The record word `r` is the frequency itself, least significant bit in record 0.
+
 <details>
-<summary>Proof modules (15)</summary>
+<summary>Proof modules (16)</summary>
 
 - [HoareQftAdmission](HoareQftAdmission.lean)
 - [HoareQftMeasureLowering](HoareQftMeasureLowering.lean)
@@ -22,6 +24,7 @@ Connect phase-gradient operations, adaptive measurement records and the final Fo
 - [QftFramedRow](QftFramedRow.lean)
 - [QftFramedRun](QftFramedRun.lean)
 - [QftFramedTrip](QftFramedTrip.lean)
+- [QftReadPhaseKernel](QftReadPhaseKernel.lean)
 - [QftStageFramed](QftStageFramed.lean)
 - [QftStagePairs](QftStagePairs.lean)
 

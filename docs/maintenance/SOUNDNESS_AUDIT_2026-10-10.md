@@ -11,7 +11,7 @@ owners (formalrv-e1, formalrv-17).
 | # | Severity | Finding | Status |
 |---|---|---|---|
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
-| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5–T9 and the swap of the hypothesis still to do |
+| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved on branch `g25-s2-stage6b-20261011` (√progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7–T9 and the swap of the hypothesis still to do, and S14 must be decided before T8–T9 |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | open (owner) |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
@@ -23,6 +23,7 @@ owners (formalrv-e1, formalrv-17).
 | S11 | low | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not count them as encoded blocks | fix written by the compiler lane (`a9b55640`, landing after the reference round); on the current Gidney2025 point only the block-time totals move, by 0.0012% |
 | S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; to be installed with the compiler lane after the current proof unit |
 | S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the READMEs now say what the OCaml VM does; the listings themselves are open |
+| S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found 2026-10-11 while scoping T7; the readout's frequency is proved (`qφ_kernel`), the masses are numerical; owner decision: drop `wordRev` from the event |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -337,3 +338,48 @@ deleted; the cases for the controls above; and the Python that the sweep left be
 (`scripts/vm_audits/audit_cainxu_code_blocks.py` and `audit_resource_paper_scale.py`, the `scripts/system_resource_*` tools and
 their 36 manifests, 78 test modules).
 
+## S14. The `outcomes` event reads the two frequencies bit-reversed (found while scoping T7, 2026-10-11)
+
+**Claimed.** The top row's `outcomes` column (`main.spec.prog:56-60`) is the Ekerå–Håstad success event on the two measured
+frequencies: `Pr[ehGoodPair(mx - my, my, ehLogD, wordRev(mx, c[cb, cb + mx)), wordRev(my, c[…])) ∧ wordRev(mx, c[cb, cb + mx)) ≠ 0] ≥ 1/8`.
+`TopOutcome.t_source_outcome_iff` evaluates `c[cb, cb + mx)` as the record word with record `cb + j` at bit `j` (`bitWord`) and
+`wordRev` as `bitReverseVal`, so the proved meaning is `1/8 ≤ Σ_M [goodM M]·topDist M` with
+`goodM u M = EHGoodPair … (bitReverseVal mx (M % 2^mx)) (bitReverseVal my (M / 2^mx)) ∧ …` (`TopDist.lean:32`).
+
+**What holds.**
+- `gQftMeasure` measures data wire `base + w − 1 − u` at stage `u` into record `cb + u` (`gQftMeasure.prog`), with the parsed
+  phase `qftReadPhase(w, g, r, x)`. Proved: with `w ≤ g` that phase is `exp(2πi·x·r/2^w)`, `x` the data word and `r` the record
+  word, both least significant bit first (`Readout/Fourier/QftReadPhaseKernel.ω_P_kernel`, `Composition/TopQftKernel.qφ_kernel`).
+  So record `u` holds bit `u` of the frequency: the record word is the frequency itself. With `g < w` the rotations of the stages
+  `d ≥ g` are dropped; that perturbs the phases (the gap T7 bounds) and does not reorder bits.
+- The gadget's own `ensures` puts `wordRev(w, r)` on the data wires and `r` on the records. The event reads the records and
+  applies `wordRev` again.
+- `idealMass` and `ehProb` take the frequency (`ModularFourier.modular_fourier_sum_eq_ehProb`: amplitude
+  `exp(−2πi(a·j/2^(ℓ+m) + b·k/2^ℓ))` on the label `g^(a − d·b)`). The sign differs from the program's and does not matter: the
+  event and `j ≠ 0` are invariant under `(j, k) ↦ (−j, −k)`.
+- Numbers (the phase formula `a`, `term`, `P`, `ω` transcribed from `HoareQftMeasureState`; state
+  `Σ_{a < 2^mx, b < 2^my} |a, b⟩|g^a·h^b mod p⟩`, `h = g^(−d)`, value register measured; `m = mx − my`, `ℓ = my`):
+
+  | p, g, d | m, ℓ | gradBits | event at the readout words | event at their reversals (the program's) | density of good pairs |
+  |---|---|---|---|---|---|
+  | 1009, 11, 5 | 3, 3 | ≥ 6 | 0.447 | 0.186 | 0.076 |
+  | 10007, 5, 11 | 4, 4 | ≥ 8 | 0.404 | 0.038 | 0.035 |
+  | 10007, 5, 11 | 4, 4 | 3 | 0.334 | 0.041 | 0.035 |
+  | 1000003, 2, 23 | 5, 5 | ≥ 10 | 0.381 | 0.024 | 0.017 |
+
+  The total mass is 1 in every row, with the truncated phases as well (`TopFamComplete.fam_complete` proves that). The program's
+  event falls to the density of good pairs, about `2^(−ℓ−1)`; at the paper point `ℓ = my = 128`.
+
+These masses are computed, not proved; the scripts are session scratch (`check_bitorder.py`, `check_bitorder2.py`,
+`check_bitorder3.py` under `D:/formalrv_work/soundness-20261010/s2stage6/`) and are not in the repository. What is proved is the
+readout's frequency.
+
+**Consequence.** On this evidence `1/8 ≤ progMass` does not hold for the program as specified, after the S2 repair as before it,
+and `Assumption2Gap` is false for a second reason. Of the S2 derivation, T1–T6 do not depend on the event
+(`TopWordMass.sqrt_wordMassOn_sub_le` holds for every event on the readout words) and T7 can be stated the same way; the
+assumption (`maskedIdealMass`, design §4b), T8 and T9 need the event at the frequencies.
+
+**Open (owner).** Drop `wordRev` in the three places of the `outcomes` column of `main.spec.prog` (the event then reads
+`c[cb, cb + mx)` and `c[cb + mx + (mx-1)*(gradBits-1), … + my)`). No gadget body and no resource figure changes; the stages are
+regenerated and the modules that parse the column re-elaborate (`TopOutcome`, `TopDist` with `goodM`, `TopDist2` and what imports
+them). The outcome events of GE2021 and Cain–Xu were not examined.

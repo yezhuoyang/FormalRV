@@ -14,8 +14,10 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 
 **Success mass against the ideal word's, under the program's readout (S2 stage 6, T6).** [TopFamChain](TopFamChain.lean) composes the measured accumulator, the gradient preparation and the two readouts on any family of labels whose discrete-log band and records are clear (`fam_chain_inv`; `TopChain3.chain_inv` is the same composition at the program's family). [TopFamComplete](TopFamComplete.lean) proves the readout complete on every such family: the branch vectors' squared norms add up to the family's (`fam_complete`), because the four commands preserve the trace (`readout_trace`). [TopWordMass](TopWordMass.lean) defines `wordMassOn good u e`, the mass of an event `good` on the two readout words for the masked state holding the word `e` under that readout, and `wordMass u e`, its value at the parsed event (`progMass T u = wordMass u (eA T u)` by definition); it proves `√(mass of e) ≥ √(mass of e') − √(wordDist e e')` for any two words and any event (`sqrt_wordMassOn_sub_le`), hence `√progMass ≥ √(wordMass eI) − √(2·accDelta/2^maskBits)` (`sqrt_progMass_ge_of_crtUnits`). What remains between this and the success bound is the ideal word's mass `wordMass u (eI u)` (T7 and the paper's Assumption 2); `Assumption2Gap` is still the hypothesis of [TopRow4](TopRow4.lean).
 
+**The readout's frequency (S2 stage 6, the exact part of T7; finding S14).** [TopQftKernel](TopQftKernel.lean): with at least as many gradient bits as data bits, the weight `qφ Q r f` of a reading `r` is `exp(2πi·x·r/2^w)/√(2^w)` on the data word `x` (`qφ_kernel`, from [QftReadPhaseKernel](../Readout/Fourier/QftReadPhaseKernel.lean)): the reading is the frequency itself. The parsed event `goodM` of [TopDist](TopDist.lean) tests the bit reversals of the two readings (`wordRev` in the program's `outcomes`), so it does not test the Ekerå–Håstad pair at the measured frequencies; see finding S14 of the [soundness audit](../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md). T5 and T6 above do not depend on the event.
+
 <details>
-<summary>Proof modules (59)</summary>
+<summary>Proof modules (60)</summary>
 
 - [AccumulatorDeviation](AccumulatorDeviation.lean)
 - [ApproxBasis](ApproxBasis.lean)
@@ -65,6 +67,7 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [TopOutcome](TopOutcome.lean)
 - [TopPrep](TopPrep.lean)
 - [TopQftBr](TopQftBr.lean)
+- [TopQftKernel](TopQftKernel.lean)
 - [TopQftStage](TopQftStage.lean)
 - [TopQftVec](TopQftVec.lean)
 - [TopReq](TopReq.lean)
