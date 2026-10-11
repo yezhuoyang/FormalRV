@@ -40,7 +40,8 @@ TOOLS = [
     ("codemap_findings", "Cleanup findings of the last inventory, optionally one verdict: confirmed-safe, refuted-in-use, needs-owner, "
      "uncertain, unchecked.", {"verdict": TEXT}, [], lambda a: codemap.q_findings(a.get("verdict") or "")),
     ("codemap_owners", "Paths claimed by live sessions (docs/codemap/owners.json).", {}, [], lambda a: codemap.q_owners()),
-    ("codemap_lint", "Curated entries (areas, findings, owners) whose paths match nothing.", {}, [], lambda a: codemap.q_lint()),
+    ("codemap_lint", "Curated entries (areas, findings, owners) whose paths match nothing, and whether the frozen list of "
+     "modules outside every build target is still true.", {}, [], lambda a: codemap.q_lint()),
     ("codemap_stats", "Index age and per-directory totals.", {}, [], lambda a: codemap.q_stats()),
     ("codemap_refresh", "Rebuild the index from the working tree (about 30 s; reads files only). Call after moving or adding files.",
      {}, [], lambda a: (codemap.build(verbose=False), codemap.q_stats())[1]),

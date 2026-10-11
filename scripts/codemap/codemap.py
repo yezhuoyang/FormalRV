@@ -24,6 +24,9 @@ Usage (from the repo root):
   python scripts/codemap/codemap.py findings confirmed-safe
   python scripts/codemap/codemap.py owners
   python scripts/codemap/codemap.py stats
+  python scripts/codemap/codemap.py outside          (exit 1 when a module outside every build target is
+                                                      not in docs/codemap/outside_targets.txt, or a listed
+                                                      one is gone or built; `outside --prune` drops stale lines)
 
 The index is a disposable SQLite file under compiler/_scratch/codemap/ (override with CODEMAP_DB).
 The tool only reads the repository; `build` writes nothing but that file.
@@ -42,6 +45,8 @@ DB = os.environ.get("CODEMAP_DB") or os.path.join(ROOT, "compiler", "_scratch", 
 CURATED = os.path.join(ROOT, "docs", "codemap")
 
 LEAN_ROOTS = ["FormalRV"]
+FULL_TARGET = "FormalRV.Targets.All"            # the aggregator of every build target
+OUTSIDE_LIST = "docs/codemap/outside_targets.txt"
 SKIP_DIRS = {".lake", ".git", "_build", "_scratch", "node_modules", "__pycache__", ".pytest_cache"}
 # Other source files indexed by path and first doc line: (directory, recursive, suffixes).
 SOURCE_DIRS = [
@@ -251,6 +256,48 @@ def first_doc(text, suffix):
     return " ".join(lines)[:300]
 
 
+def default_target_imports():
+    """The modules FormalRV.lean imports: the roots of the default `lake build` target."""
+    root_file = os.path.join(ROOT, "FormalRV.lean")
+    if not os.path.exists(root_file):
+        return []
+    with open(root_file, encoding="utf-8") as handle:
+        return IMPORT.findall(handle.read())
+
+
+def import_closure(imports, starts):
+    """The modules reachable from `starts` along project imports; `imports` maps a module to what it imports."""
+    seen, stack = set(), [m for m in starts if m in imports]
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        stack.extend(i for i in imports[current] if i in imports and i not in seen)
+    return seen
+
+
+def lean_imports():
+    """{module: the modules it imports} for every Lean file under FormalRV/, read from the working tree."""
+    out = {}
+    for base in LEAN_ROOTS:
+        for rel, full in walk(base, True, (".lean",)):
+            try:
+                with open(full, encoding="utf-8", errors="replace") as handle:
+                    out[rel[:-5].replace("/", ".")] = IMPORT.findall(handle.read())
+            except OSError:
+                continue
+    return out
+
+
+def outside_targets(imports=None):
+    """The modules that no build target reaches: not imported, directly or through other modules, by
+    FormalRV.lean (the default target) or by FormalRV/Targets/All.lean.  `lake build` does not check them."""
+    imports = lean_imports() if imports is None else imports
+    built = import_closure(imports, default_target_imports()) | import_closure(imports, [FULL_TARGET])
+    return sorted(set(imports) - built)
+
+
 def build(verbose=True):
     started = time.time()
     tracked = set(git_lines("ls-files"))
@@ -285,29 +332,20 @@ def build(verbose=True):
     for name, info in modules.items():
         info["decls"] = counts.get(name, 0)
 
-    root_file = os.path.join(ROOT, "FormalRV.lean")
-    root_imports = []
-    if os.path.exists(root_file):
-        with open(root_file, encoding="utf-8") as handle:
-            root_imports = IMPORT.findall(handle.read())
+    root_imports = default_target_imports()
+    imports = {name: info["imports"] for name, info in modules.items()}
+
     def closure(starts):
-        seen, stack = set(), [m for m in starts if m in modules]
-        while stack:
-            current = stack.pop()
-            if current in seen:
-                continue
-            seen.add(current)
-            stack.extend(i for i in modules[current]["imports"] if i in modules and i not in seen)
-        return seen
+        return import_closure(imports, starts)
 
     in_root = closure(root_imports)
     # Build targets: the default (core) root, and the aggregators FormalRV/Targets/*.lean.
     targets = {}
     for name in sorted(modules):
-        if name.startswith("FormalRV.Targets.") and name != "FormalRV.Targets.All":
+        if name.startswith("FormalRV.Targets.") and name != FULL_TARGET:
             for member in closure([name]) - in_root:
                 targets.setdefault(member, []).append(name.rsplit(".", 1)[1])
-    in_full = closure(["FormalRV.Targets.All"]) | in_root
+    in_full = closure([FULL_TARGET]) | in_root
 
     edges = [(src, dst) for src, info in modules.items() for dst in info["imports"] if dst in modules]
     importers = {}
@@ -752,7 +790,46 @@ def q_lint():
                     and not globbing.glob(os.path.join(ROOT, g.rstrip("*").rstrip("/")))]
             if dead and (name == "owners.json" or len(dead) == len(globs)):
                 out.append(f"{name}[{index}]: matches nothing on disk: {', '.join(dead[:6])}")
-    return "\n".join(out) if out else "curated data: every entry matches something."
+    out = ["\n".join(out) if out else "curated data: every entry matches something."]
+    try:
+        out.append(q_outside()[0].splitlines()[-1] + "  (details: `outside`)")
+    except SystemExit as missing:
+        out.append(str(missing))
+    return "\n".join(out)
+
+
+def q_outside(option=""):
+    """The modules outside every build target against the frozen list docs/codemap/outside_targets.txt:
+    (text, ok).  A module outside the targets that is not listed is new unbuilt code; a listed module that
+    was deleted or has joined a target is a stale line.  `--prune` deletes the stale lines (the list only shrinks)."""
+    import contextlib
+    import io
+    checks = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "checks"))
+    if checks not in sys.path:
+        sys.path.insert(0, checks)
+    import ratchet                      # the baseline comparison every duplication guard shares
+    imports = lean_imports()
+    outside = outside_targets(imports)
+    listed = [site for site, _note in ratchet.read_baseline(OUTSIDE_LIST)]
+    new, stale = ratchet.compare(outside, listed)
+    if option.strip() == "--prune" and stale:
+        path = os.path.join(ROOT, OUTSIDE_LIST)
+        with open(path, encoding="utf-8") as handle:
+            kept = [line for line in handle if (line.split("#", 1)[0].split() or [""])[0] not in stale]
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.writelines(kept)
+        listed, stale = [m for m in listed if m not in stale], []
+    where = {m: m.replace(".", "/") + ".lean" for m in new}
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        if new:
+            print("No build target reaches these modules, so `lake build` does not check them.  Import each from a")
+            print("module under FormalRV/Targets/ (or from the module that needs it), or delete it.")
+        ok = ratchet.report("module outside every build target", new, stale, where, OUTSIDE_LIST,
+                            gone="deleted, or reached by a build target now")
+        ratchet.summary("modules outside targets", ok,
+                        f"{len(outside)} of {len(imports)} modules outside FormalRV.lean and {FULL_TARGET}; list {len(listed)}")
+    return buffer.getvalue().rstrip("\n"), ok
 
 
 COMMANDS = {"search": q_search, "module": q_module, "area": q_area, "where": q_where, "status": q_status,
@@ -774,6 +851,10 @@ def main(argv):
         print(q_findings(rest))
     elif command == "lint":
         print(q_lint())
+    elif command == "outside":
+        text, ok = q_outside(rest)
+        print(text)
+        return 0 if ok else 1
     elif command == "stats":
         print(q_stats())
     elif command in COMMANDS:

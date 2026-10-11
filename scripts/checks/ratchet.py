@@ -311,10 +311,10 @@ def compare(found, baseline) -> tuple[list[str], list[str]]:
     return sorted(found - baseline), sorted(baseline - found)
 
 
-def report(what: str, new, stale, where=None, baseline_path: str = "") -> bool:
+def report(what: str, new, stale, where=None, baseline_path: str = "", gone: str = "no longer in the tree") -> bool:
     """Print the two failures of a ratchet; True when there is none.
 
-    `where` maps a site to `path:line` for the message."""
+    `where` maps a site to `path:line` for the message; `gone` says what a stale entry means."""
     home = f" ({baseline_path})" if baseline_path else ""
     for site in new:
         at = f"  {where[site]}" if where and site in where else ""
@@ -323,7 +323,7 @@ def report(what: str, new, stale, where=None, baseline_path: str = "") -> bool:
         print(f"     {len(new)} new {what} site(s).  Reuse or extend the existing definition; adding a line to the")
         print(f"     baseline{home} is a design decision for the owner, not a fix.")
     for site in stale:
-        print(f"FAIL [{what}] STALE baseline entry, no longer in the tree: {site}")
+        print(f"FAIL [{what}] STALE baseline entry, {gone}: {site}")
     if stale:
         print(f"     {len(stale)} stale line(s): delete them from the baseline{home}, so that it shrinks.")
     return not new and not stale

@@ -20,6 +20,7 @@ It is registered as the MCP server `formalrv-codemap` in `.mcp.json`; the same q
 | Who has claimed which paths | `codemap_owners` | `... owners` |
 | Index age and totals | `codemap_stats` | `... stats` |
 | Curated entries that match nothing | `codemap_lint` | `... lint` |
+| Which modules does no build target reach, and is the frozen list still true? | `codemap_lint` (status line) | `... outside` (exit 1 on a difference; `outside --prune` deletes stale lines) |
 | Rebuild the index after files move | `codemap_refresh` | `... build` |
 
 For example, `where "decoder readiness"` locates the existing component;
@@ -48,6 +49,7 @@ Curated, hand-maintained in this folder:
 
 - `areas.json`: components with `paths` (globs, braces allowed), `purpose`, `status` (`core`, `active`, `generated`, `example`, `legacy`, `scratch`, `unknown`), `entry_points` to reuse, and `add_here` (what new code belongs there). A component entry beats a layer entry, then the glob with the most literal text wins. In `paths`, `dir/*` matches direct children only; `dir/**` or a bare directory matches everything below.
 - `findings.json`: legacy, duplicate and delete candidates. Each has the proposed `action`, the `evidence`, and a `verdict` from an independent check: `confirmed-safe`, `refuted-in-use`, `needs-owner`, `uncertain` or `unchecked`, with the references that were found.
+- `outside_targets.txt`: the modules that neither `FormalRV.lean` nor `FormalRV/Targets/All.lean` imports, directly or through other modules (1,344 on 2026-10-10). The list may only shrink: `outside` fails on a module outside the targets that is not listed, and on a listed module that was deleted or is built now. It is computed from import lines with the same closure as the index, without building the index.
 - `owners.json`: paths a live session has claimed, with the rule it asked for. Session names change when the sessions restart; a claim is identified by its `lane`. Names in use from 2026-10-05: formalrv-0e is now formalrv-33 (VM, Gidney2025), formalrv-46 is formalrv-44 (`.prog` to `.qppm`), formalrv-8e is formalrv-3e (CainXu2026), formalrv-71 is formalrv-39 (GE2021 gaps), formalrv-83 is formalrv-ee (cleanup, code map); formalrv-45 is formalrv-af (staged `.qec` to `.sysprog` compiler).
 
 The first version of all three files was produced by the read-only inventory of 2026-10-02 (12 areas, each checked by a second agent that tried to refute it). The plan built on it is `docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md`.
