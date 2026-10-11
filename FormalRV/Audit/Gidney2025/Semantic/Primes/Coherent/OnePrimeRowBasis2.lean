@@ -23,10 +23,12 @@ variable (FL : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ s, c.
 include hv hT hp1 N
 
 /-- the accumulator word the `ensures` writes -/
-theorem acc_value (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL) :
+theorem acc_value (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL) (htr : 0 < v "trunc") :
     SExpr.evalF gDefs FL (mctx c x)
-      (.add (.var "a") (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]])) =
-      ((x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4") : Nat) : ℂ) := by
+      (.mod (.add (.var "a") (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]))
+        (.var "trunc")) =
+      (((x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) %
+        v "trunc" : Nat) : ℂ) := by
   have hw := mctx_values c v hv x
   have hvv : ∀ s, s ∉ ["z", "y", "a"] → (mctx c x).lookupVar s = (v s : ℂ) := fun s hs => by
     rw [hw, mval_ne v x s hs]
@@ -34,26 +36,28 @@ theorem acc_value (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL) :
     ⟨FL - (2 * v "i" + v "W1" + v "w1" + v "w4" + 20), by omega⟩
   have e := HoareContributionValues.accResidue_app_value (v "i") G (mctx c x) (.var "i")
     (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "W4") (v "w4") x.2.1
-    TB hT (v "my") (v "modN") (v "shT") (hvv "my" (by decide)) (hvv "modN" (by decide))
+    TB hT (v "modN") (v "shT") (hvv "modN" (by decide))
     (hvv "shT" (by decide)) (hvv "P" (by decide)) (hvv "mx" (by decide)) (hvv "D" (by decide)) (hvv "w1" (by decide))
     (hvv "W1" (by decide)) (hvv "W4" (by decide)) (hvv "w4" (by decide))
     (fun f ↦ valN_var _ _ _ _ _ (hvv "i" (by decide))) (fun f ↦ valN_var _ _ _ _ _ (hw "y"))
   rw [← hG] at e
   have hc : HoareContributionValues.contributionValue TB (v "P") (v "modN") (v "shT") (v "W4")
-      (v "w4") (v "i") (HoareContributionValues.residueValue TB (v "P") (v "mx") (v "my") (v "D")
+      (v "w4") (v "i") (HoareContributionValues.residueValue TB (v "P") (v "D")
         (v "w1") (v "W1") (v "i") x.2.1) =
       accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4") := by
-    rw [HoareContributionValues.residueValue_of_lt _ _ _ _ _ _ _ _ _ hp1]
+    rw [HoareContributionValues.residueValue_of_lt _ _ _ _ _ _ _ hp1]
     rfl
   rw [← hc]
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "a")) e
+  exact valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "a")) e)
+    (valN_var _ _ _ _ _ (hvv "trunc" (by decide))) htr
 
 /-- ★ the `ensures` writer at a member writes the master family's output label -/
 theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
-    (hz : x.1 < 2 ^ v "dim") :
+    (hz : x.1 < 2 ^ v "dim") (htr : 0 < v "trunc") :
     basisOf gDefs FL (mctx c x) oOut (fun _ ↦ false) =
       oneLab v [] x.1 x.2.1 (dAf1 TB v x.2.1)
-        (x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) 0 0 := by
+        ((x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) %
+          v "trunc") 0 0 := by
   set cx := mctx c x with hcx
   have hw := mctx_values c v hv x
   have hvv : ∀ s, s ∉ ["z", "y", "a"] → cx.lookupVar s = (v s : ℂ) := fun s hs => by
@@ -74,23 +78,20 @@ theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
   have vz : toN (SExpr.evalF gDefs FL cx (.var "z")) = x.1 := valN_toN (valN_var _ _ _ _ _ (hw _))
   have vy : toN (SExpr.evalF gDefs FL cx (.var "y")) = x.2.1 :=
     valN_toN (valN_var _ _ _ _ _ (hw _))
-  have ve := valN_toN (acc_value FL c TB v hv hT hp1 N x (by omega))
+  have ve := valN_toN (acc_value FL c TB v hv hT hp1 N x (by omega) htr)
   have vd : toN (SExpr.evalF gDefs FL cx
       (.app "dlogAfter" [.add (.var "i") (.lit 1), .var "y"])) = dAf1 TB v x.2.1 := by
     obtain ⟨G, hG⟩ : ∃ G, FL = G + 2 * (v "i" + 1) + v "W1" + v "w1" + 10 :=
       ⟨FL - (2 * (v "i" + 1) + v "W1" + v "w1" + 10), by omega⟩
     rw [hG]
     have e := HoareDlogAfter.dlogAfter_app_value (v "i" + 1) G cx (.add (.var "i") (.lit 1))
-      (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") x.2.1 TB hT (v "my")
-      (hvv "my" (by decide)) (hvv "P" (by decide))
+      (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") x.2.1 TB hT
+      (hvv "P" (by decide))
       (hvv "mx" (by decide)) (hvv "D" (by decide)) (hvv "w1" (by decide))
       (hvv "W1" (by decide))
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "i" (by decide))) (valN_lit _ _ _ _))
       (valN_var _ _ _ _ _ (hw "y"))
-    have hs : HoareDlogValues.dPrevN TB (v "P") (v "mx") (v "my") (v "i" + 1) =
-        HoareDlogValues.dAtN TB (v "P") (v "mx") (v "my") (v "i") :=
-      funext fun k ↦ HoareDlogValues.dPrevN_succ _ _ _ _ _ k
-    rw [valN_toN e, hs]
+    rw [valN_toN e, HoareDlogValues.dPrevN_succ_row]
     rfl
   have vs (lo : SExpr) (l : Nat) (hl : SExpr.evalF gDefs FL cx lo = (l : ℂ)) :
       toN (SExpr.evalF gDefs FL cx ((SExpr.var "z").shr lo)) = x.1 / 2 ^ l :=

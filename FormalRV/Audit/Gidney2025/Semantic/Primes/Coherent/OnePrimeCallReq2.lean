@@ -58,13 +58,15 @@ theorem op_mpos : 1 ≤ v "modN" / 2 ^ v "shT" :=
   le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 1) (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
     (holds_conj _ _ _ 56 _ hr)
 
-/-- the unit's truncation modulus exceeds every contribution sum -/
-theorem op_trunc : v "W4" * (v "modN" / 2 ^ v "shT" - 1) < v "trunc" := by
-  have h := lt_of_holds _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W4"))
-    (valN_sub _ _ _ _ _ _ _ (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
-      (valN_lit _ _ _ 1) (op_mpos FL hFL c v hv hr)))
+/-- the unit's accumulator modulus is at least the truncated modulus: the row's clause
+`Mtrunc(modN, shT) ≤ trunc` -/
+theorem op_trunc : v "modN" / 2 ^ v "shT" ≤ v "trunc" :=
+  le_of_holds _ _ _ _ _ _ _ (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
     (valN_var _ _ _ _ _ (hv "trunc")) (holds_conj _ _ _ 25 _ hr)
-  simpa using h
+
+/-- the unit's accumulator modulus is positive -/
+theorem op_trunc_pos : 0 < v "trunc" :=
+  lt_of_lt_of_le (op_mpos FL hFL c v hv hr) (op_trunc FL hFL c v hv hr)
 
 end unit
 
@@ -230,11 +232,7 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
   have hc4t : w4v v "tOff" = v "i" * v "primeStride" + v "offL4" := rfl
   have hM : SProp'.holds gDefs FL c4
       (.cmp .le (.app "Mtrunc" [.var "modN", .var "shT"]) (.var "trunc")) := by
-    have e1 := valN_var gDefs FL c4 "trunc" _ (hvv "trunc" (by decide))
-    have e3 : v "modN" / 2 ^ v "shT" - 1 ≤ v "W4" * (v "modN" / 2 ^ v "shT" - 1) :=
-      Nat.le_mul_of_pos_left _ hW4
-    have e2 : v "modN" / 2 ^ v "shT" ≤ v "trunc" := by omega
-    exact holds_le _ _ _ _ _ _ _ hm e1 e2
+    exact holds_le _ _ _ _ _ _ _ hm (valN_var gDefs FL c4 "trunc" _ (hvv "trunc" (by decide))) ht
   unfold ResourceProof.gL4Req
   simp only [SProp'.holds]
   refine ⟨hlaw, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

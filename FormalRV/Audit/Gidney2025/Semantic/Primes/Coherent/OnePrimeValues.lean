@@ -24,11 +24,11 @@ open HoareUnloop3Coherent (oldN)
 
 /-- the source's `dlogAfter(i, y)` -/
 noncomputable def dAf (TB : Tables) (v : String → Nat) (y : Nat) : Nat :=
-  weightedWindows (v "W1") (v "w1") y (dPrevN TB (v "P") (v "mx") (v "my") (v "i")) % 2 ^ v "D"
+  weightedWindows (v "W1") (v "w1") y (dPrevN TB (v "P") (v "W1") (v "w1") (v "i")) % 2 ^ v "D"
 
 /-- the source's `dlogAfter(i + 1, y)` -/
 noncomputable def dAf1 (TB : Tables) (v : String → Nat) (y : Nat) : Nat :=
-  weightedWindows (v "W1") (v "w1") y (dAtN TB (v "P") (v "mx") (v "my") (v "i")) % 2 ^ v "D"
+  weightedWindows (v "W1") (v "w1") y (dAtN TB (v "P") (v "W1") (v "w1") (v "i")) % 2 ^ v "D"
 
 /-- ★ the first loop leaves the next prime's dlog word -/
 theorem D1_value (F : Nat) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (cc1 : Ctx)
@@ -45,7 +45,7 @@ theorem D1_value (F : Nat) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (c
   unfold D1
   rw [HoareLoop1Contract.dl_eq_accumulator F _ (w1v v) hva (hr1 0) aenv hta TB hT1 y (dAf TB v y) hy
     (Nat.mod_lt _ (Nat.two_pow_pos _)) (v "W1") le_rfl]
-  exact iteration_telescopes TB (v "W1") (v "P") (v "mx") (v "my") (v "D") (v "w1") (v "i") y
+  exact iteration_telescopes TB (v "W1") (v "P") (v "W1") (v "D") (v "w1") (v "i") y
 
 /-- the source's value facts the third loop's residue rests on -/
 structure OPVal (TB : Tables) (v : String → Nat) : Prop where

@@ -106,19 +106,20 @@ noncomputable def unitRecs (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat
 
 /-- ★★ the unit's body at its own context: once every call's records are forgotten, each member of
 the master family holds the next prime's dlog word and its accumulator plus the prime's
-contributions -/
+contributions, modulo `trunc` -/
 theorem one_prime_run (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hT : TB.At c)
     (hr : SProp'.holds gDefs (unitFuel F v) c oprow.requires)
     (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ)
-    (hS : ∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ x.2.2 + v "W4" * (v "modN" / 2 ^ v "shT" - 1) < v "trunc") :
+    (hS : ∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ x.2.2 < v "trunc") :
     forgetRest (v "dim") (unitRecs F c TB v)
         (c_eval (body TB v aenv tb) (superOf (v "dim") S a (L0 TB v (dAf TB v)))) =
       forgetRest (v "dim") (unitRecs F c TB v)
         (superOf (v "dim") S a (fun x ↦ oneLab v [] x.1 x.2.1 (dAf1 TB v x.2.1)
-          (x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) 0 0)) := by
+          ((x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) %
+            v "trunc") 0 0)) := by
   set FL := unitFuel F v with hFL
   have h2 : 2 ≤ FL := unitFuel_two F v
   have N : OPNum v := op_num (FL - 1) c v hv (by rw [Nat.sub_add_cancel (by omega)]; exact hr)

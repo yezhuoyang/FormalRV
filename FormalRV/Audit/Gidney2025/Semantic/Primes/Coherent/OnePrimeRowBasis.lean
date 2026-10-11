@@ -124,7 +124,7 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
       ⟨FL - (2 * v "i" + v "W1" + v "w1" + 10), by omega⟩
     rw [hG]
     exact valN_toN (HoareDlogAfter.dlogAfter_app_value (v "i") G cx (.var "i") (.var "y")
-      (v "P") (v "mx") (v "D") (v "w1") (v "W1") x.2.1 TB hT (v "my") (hvv "my" (by decide))
+      (v "P") (v "mx") (v "D") (v "w1") (v "W1") x.2.1 TB hT
       (hvv "P" (by decide))
       (hvv "mx" (by decide)) (hvv "D" (by decide)) (hvv "w1" (by decide))
       (hvv "W1" (by decide)) (valN_var _ _ _ _ _ (hvv "i" (by decide)))

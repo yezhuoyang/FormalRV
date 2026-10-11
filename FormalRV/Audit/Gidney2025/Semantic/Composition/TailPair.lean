@@ -100,8 +100,7 @@ theorem t_in_col (α : ℕ → ℂ) :
   · simp only [tamp, tEnc, ampC_lookup]
   have e := HoareDlogAfter.dlogAfter_app_value (v "P")
     (F + AnfFold.anfFuel (v "w1") (v "D") (2 ^ v "w1") + 1) (mctx (ampC c α) (z, y)) (.var "P")
-    (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") y TT hT (v "my")
-    (vals "my" (by decide) (by decide) (by decide))
+    (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") y TT hT
     (vals "P" (by decide) (by decide) (by decide)) (vals "mx" (by decide) (by decide) (by decide))
     (vals "D" (by decide) (by decide) (by decide)) (vals "w1" (by decide) (by decide) (by decide))
     (vals "W1" (by decide) (by decide) (by decide))

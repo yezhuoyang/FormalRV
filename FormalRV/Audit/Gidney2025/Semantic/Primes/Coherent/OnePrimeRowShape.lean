@@ -58,20 +58,19 @@ def oIn : Writer :=
     (clr (rbE (.var "i")) (.var "recTop"))).tensor
     (zs (.var "recTop") (.var "dim"))
 
-/-- the `ensures` writer: the next dlog word, the accumulator plus the prime's contributions, and
-this prime's records unnamed -/
+/-- the `ensures` writer: the next dlog word, the accumulator plus the prime's contributions
+modulo `trunc`, and this prime's records unnamed -/
 def oOut : Writer :=
   ((((core (.app "dlogAfter" [.add (.var "i") (.lit 1), .var "y"])
-      (.add (.var "a") (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]))).tensor
+      (.mod (.add (.var "a") (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]))
+        (.var "trunc"))).tensor
     (clr (.add (.var "cb") (cwE (.lit 1))) (.add (.var "cb") cwPi))).tensor
     (zs (.add (.var "cb") cwPi) (rbE (.var "i")))).tensor
     (clr (rbE (.add (.var "i") (.lit 1))) (.var "recTop"))).tensor
     (zs (.var "recTop") (.var "dim"))
 
-/-- the accumulator's range and the family's amplitude index -/
-def aBnd : SExpr :=
-  .sub (.var "trunc") (.mul (.var "W4") (.sub (.app "Mtrunc" [.var "modN", .var "shT"])
-    (.lit 1)))
+/-- the accumulator's range (every word modulo `trunc`) and the family's amplitude index -/
+def aBnd : SExpr := .var "trunc"
 def oIdx : SExpr :=
   .add (.var "z") (.mul (.pow (.lit 2) (.var "dim")) (.add (.var "y")
     (.mul (.pow (.lit 2) (.var "m")) (.var "a"))))

@@ -85,7 +85,7 @@ variable (TB : Tables) (v : String → Nat) (N : OPNum v) (Vv : OPVal TB v) (hp 
   (hr6 : ∀ α, SProp'.holds gDefs (HoareUnloop2Coherent.fuel F6 (v "D") (v "cl")) (ampC c6 α)
     HoareUnloop2Coherent.loopRow.requires)
   (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ)
-  (hS : ∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ x.2.2 + v "W4" * (v "modN" / 2 ^ v "shT" - 1) < v "trunc")
+  (hS : ∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ x.2.2 < v "trunc")
 
 /-- the records every call forgets, and the third loop's given records -/
 noncomputable def allRecs : List Nat :=
@@ -115,13 +115,15 @@ noncomputable def body : BaseCom (v "dim") :=
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 hS in
 /-- ★★ the unit's body on its master family: once every call's records are forgotten, each
-member holds the next prime's dlog word and its accumulator plus the prime's contributions -/
+member holds the next prime's dlog word and its accumulator plus the prime's contributions,
+modulo `trunc` -/
 theorem one_prime_chain :
     forgetRest (v "dim") (allRecs TB v F1 F2 F5 F6 cc1 c2 cc5 c6)
         (c_eval (body TB v aenv tb) (superOf (v "dim") S a (L0 TB v (dAf TB v)))) =
       forgetRest (v "dim") (allRecs TB v F1 F2 F5 F6 cc1 c2 cc5 c6)
         (superOf (v "dim") S a (fun x ↦ oneLab v [] x.1 x.2.1 (dAf1 TB v x.2.1)
-          (x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) 0 0)) := by
+          ((x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) %
+            v "trunc") 0 0)) := by
   unfold allRecs body
   simp only [c_eval_useq]
   set md := TB.pr (v "i") - 1 with hmdef
@@ -207,7 +209,7 @@ theorem one_prime_chain :
     (dA := dAf TB v)
     (κ3 := fun M x ↦ a x * l3κ TB (bindValues (w3v TB v) "rec" M)
       (E2 v aenv md (dAf TB v) x.2.1 % 2 ^ (v "W3a" * v "w3")))
-    (hS4 := fun x hx ↦ ⟨by have := (hS x hx).2; omega, N.trunc_f⟩) (hpy := hpy) g.i_lt
+    (hS4 := fun x hx ↦ ⟨(hS x hx).2, N.trunc_f⟩) (hpy := hpy) g.i_lt
     (by omega) (by omega) _ (fun x hx ↦ (hB3 x hx).1) hWd hWB3 _ I3
   have hB4 (x : Nat) (hx : x ∈ HoareAddNoCarryCoherent.recs (cb4 v) (v "W4" * stepSize (w4v v)) ++
       (restWires (v "dim") (outWires (w3v TB v)) ++

@@ -57,11 +57,17 @@ private theorem extra_scalars (F : Nat) (c : Ctx) (v : String → Nat)
 
 private theorem scalar_guard_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (htop : SProp'.holds gDefs F c gTopReq.requires) :
-    SProp'.holds gDefs F c (scalarGuard gApproxReq.requires) := by
-  have he := extra_scalars F c v hv htop
+    (htop : SProp'.holds gDefs (F + 1) c gTopReq.requires) :
+    SProp'.holds gDefs (F + 1) c (scalarGuard gApproxReq.requires) := by
+  have he := extra_scalars (F + 1) c v hv htop
+  -- the callee's `Mtrunc(modN, shT) ≤ trunc` from the top row's `trunc = Mtrunc(modN, shT)`
+  have hle : SProp'.holds gDefs (F + 1) c HoareMaskAdmission.mtruncLe :=
+    holds_le _ _ _ _ _ _ _
+      (HoareMaskAdmission.truncated_modulus_value F c _ _ (hv "modN") (hv "shT"))
+      (valN_var _ _ _ _ _ (hv "trunc")) (HoareMaskAdmission.trunc_eq_of_top F c v hv htop).ge
   unfold gTopReq at htop
-  simp [scalarGuard, gApproxReq, SExpr.varsOf, SProp'.holds] at htop he ⊢
+  simp [scalarGuard, gApproxReq, SExpr.varsOf, SProp'.holds, HoareMaskAdmission.mtruncLe,
+    HoareMaskAdmission.modulusTrunc] at htop he hle ⊢
   tauto
 
 private theorem guard_rebase (F : Nat) (c : Ctx) (cb : Nat) (q : SProp')
@@ -93,15 +99,14 @@ theorem holds_leaves (de : DefEnv) (F : Nat) (c : Ctx) (p : SProp') :
     subst hq
     exact h
 
-/-- the top guard's two table-law conjuncts (per prime, and the loop-1 table, conjuncts 57/58;
-the `1 ≤ Mtrunc(modN, shT)` conjunct appended 2026-10-01 is the 60th); the arithmetic row states
-the same two conjuncts -/
+/-- the top guard's two table-law conjuncts (per prime, and the loop-1 table, conjuncts 57/58 of
+its 64); the arithmetic row states the same two conjuncts -/
 def tabPrimes : SProp' := (leaves gTopReq.requires).getD 57 .tt
 def tabTop : SProp' := (leaves gTopReq.requires).getD 58 .tt
 
-theorem tab_mem (k : Nat) (hk : k < 60) : (leaves gTopReq.requires).getD k .tt ∈
+theorem tab_mem (k : Nat) (hk : k < 64) : (leaves gTopReq.requires).getD k .tt ∈
     leaves gTopReq.requires := by
-  have hl : (leaves gTopReq.requires).length = 60 := rfl
+  have hl : (leaves gTopReq.requires).length = 64 := rfl
   rw [List.getD_eq_getElem _ _ (by omega)]
   exact List.getElem_mem _
 
@@ -138,7 +143,7 @@ theorem approx_requires_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hs := guard_rebase SF c (v "top") _
     (by simp [scalarGuard, gApproxReq, SProp'.appsOf, SExpr.appsOf, SExpr.varsOf, names])
     (by simp [FreshOff, scalarGuard, gApproxReq, SProp'.varsOf, SExpr.varsOf])
-    (scalar_guard_of_top SF c v hv htop)
+    (scalar_guard_of_top (fbase + 1) c v hv htop)
   have hp := guard_rebase SF c (v "top") _
     (by simp [primeClause, primeFields, SProp'.appsOf, SExpr.appsOf, SExpr.varsOf, names])
     (by simp [FreshOff, primeClause, primeFields, SProp'.varsOf, SExpr.varsOf]) hprime

@@ -41,7 +41,7 @@ noncomputable def wordsP (v : String → Nat) (g : Nat → Bool) : Nat × Nat :=
 
 /-- one prime's region members -/
 def SxP (v : String → Nat) : Finset (Nat × Nat) :=
-  Finset.range (2 ^ v "m") ×ˢ Finset.range (v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1))
+  Finset.range (2 ^ v "m") ×ˢ Finset.range (v "trunc")
 
 theorem oneLab_spect (v : String → Nat) (z y d e : Nat) (q : Nat) (hq : ¬ RegP v q) :
     oneLab v [] z y d e 0 0 q = z.testBit q := by

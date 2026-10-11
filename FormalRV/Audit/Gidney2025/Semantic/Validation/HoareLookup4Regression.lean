@@ -21,7 +21,7 @@ open ResourceProof (gDefs pAtN)
 open HoareDlogTables (Tables)
 
 /-- the old fixture's prime table as instance data (only `pr` is read by `lookup4Val`) -/
-def fixtureTables : Tables := ⟨pAtN, HoarePrimeArithmetic.gpAtN, fun _ => 0, fun _ => 0⟩
+def fixtureTables : Tables := ⟨pAtN, HoarePrimeArithmetic.gpAtN, fun _ => 0⟩
 
 private theorem inverse0 : (397051140584979926503303 : Nat) ^ 35595 % 35597 = 35464 := by
   run_tac

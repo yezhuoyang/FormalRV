@@ -156,7 +156,7 @@ theorem in_col (α : ℕ → ℂ) :
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   have hva : ∀ s, (ampC c α).lookupVar s = (v s : ℂ) := fun s ↦ hv s
-  rw [ofam_vector _ (unitFuel_two F v) _ v hva (hr_amp F c v hr α) oIn oIn_basis]
+  rw [ofam_vector _ _ v hva oIn oIn_basis]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [in_basis _ (ampC c α) TB v hva hT N x (by have := fuel_room F c v hv hr; omega)
     ((mem_OS v x).mp hx).1, ← L0_eq TB v N hp x]
@@ -169,9 +169,10 @@ theorem out_col (α : ℕ → ℂ) :
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   have hva : ∀ s, (ampC c α).lookupVar s = (v s : ℂ) := fun s ↦ hv s
-  rw [ofam_vector _ (unitFuel_two F v) _ v hva (hr_amp F c v hr α) oOut oOut_basis]
+  rw [ofam_vector _ _ v hva oOut oOut_basis]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [out_basis _ (ampC c α) TB v hva hT (by omega) N x (fuel_room F c v hv hr) ((mem_OS v x).mp hx).1]
+  rw [out_basis _ (ampC c α) TB v hva hT (by omega) N x (fuel_room F c v hv hr) ((mem_OS v x).mp hx).1
+    (op_trunc_pos _ (unitFuel_two F v) c v hv hr)]
   simp only [oamp, oEnc, ampC_lookup, outLabel]
 
 include ht hb in

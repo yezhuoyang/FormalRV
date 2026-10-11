@@ -136,16 +136,13 @@ theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ 
     obtain ⟨G6, hG6⟩ : ∃ G6, FL = G6 + 2 * (v "i" + 1) + v "W1" + v "w1" + 10 :=
       ⟨FL - 2 * (v "i" + 1) - v "W1" - v "w1" - 10, by omega⟩
     have hd := HoareDlogAfter.dlogAfter_app_value (v "i" + 1) G6 (c.withVar "y" (y : ℂ))
-      (.add (.var "i") (.lit 1)) (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") y TB hT (v "my") (ectx "y" y "my" (by decide))
+      (.add (.var "i") (.lit 1)) (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") y TB hT
       (ectx "y" y "P" (by decide)) (ectx "y" y "mx" (by decide)) (ectx "y" y "D" (by decide))
       (ectx "y" y "w1" (by decide)) (ectx "y" y "W1" (by decide))
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (ectx "y" y "i" (by decide)))
         (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ (exv "y" y))
     rw [← hG6] at hd
-    have hprev : HoareDlogValues.dPrevN TB (v "P") (v "mx") (v "my") (v "i" + 1) =
-        HoareDlogValues.dAtN TB (v "P") (v "mx") (v "my") (v "i") := by
-      funext k; simp [HoareDlogValues.dPrevN]
-    rw [hprev] at hd
+    rw [HoareDlogValues.dPrevN_succ_row] at hd
     exact lt_of_holds gDefs FL _ _ _ _ _ hd
       (hbd _ (fun s h1 h2 ↦ ectx "y" y s h2) hT FL (by omega)) h
 

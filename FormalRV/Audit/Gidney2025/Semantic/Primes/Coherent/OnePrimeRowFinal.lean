@@ -67,7 +67,7 @@ theorem in_density :
       superOf (v "dim") (OS v) (oamp c v) (L0 TB v (dAf TB v)) := by
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
-  rw [ofam_vector _ (unitFuel_two F v) c v hv hr oIn oIn_basis, ← superOf_eq_ket]
+  rw [ofam_vector _ c v hv oIn oIn_basis, ← superOf_eq_ket]
   refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
   rw [L0_eq TB v N hp x]
   exact in_basis _ c TB v hv hT N x (by have := fuel_room F c v hv hr; omega) ((mem_OS v x).mp hx).1
@@ -80,9 +80,10 @@ theorem out_density :
       superOf (v "dim") (OS v) (oamp c v) (outLabel TB v) := by
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
-  rw [ofam_vector _ (unitFuel_two F v) c v hv hr oOut oOut_basis, ← superOf_eq_ket]
+  rw [ofam_vector _ c v hv oOut oOut_basis, ← superOf_eq_ket]
   refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
   exact out_basis _ c TB v hv hT (by omega) N x (fuel_room F c v hv hr) ((mem_OS v x).mp hx).1
+    (op_trunc_pos _ (unitFuel_two F v) c v hv hr)
 
 /-- the `assumes` names every wire -/
 theorem in_names_all : restWires (v "dim") (Ket.wires gDefs (unitFuel F v) c (ofam oIn)) = [] := by
@@ -171,7 +172,7 @@ theorem op_blockAt : BlockAt oprow gDefs (unitFuel F v) c (v "dim") (body TB v a
   rw [out_density F c TB v hv hT hr, ← forgetRest_absorb_subset _ _ _ hsub hfit,
     ← forgetRest_absorb_subset _ _ _ hsub hfit (superOf _ _ _ _), hin]
   exact congrArg _ (one_prime_run F c TB v aenv tb hv ht hb hT hr (OS v) (oamp c v) (fun x hx ↦
-    ⟨((mem_OS v x).mp hx).2.1, by have := ((mem_OS v x).mp hx).2.2; omega⟩))
+    ((mem_OS v x).mp hx).2))
 
 end row
 

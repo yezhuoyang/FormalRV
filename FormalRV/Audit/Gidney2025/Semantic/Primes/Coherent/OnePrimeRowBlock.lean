@@ -30,31 +30,32 @@ open HoareLoop1Contract (mem_stride1 mem_stride3)
 /-- the family's members and amplitudes -/
 def OS (v : String → Nat) : Finset (Nat × Nat × Nat) :=
   Finset.range (2 ^ v "dim") ×ˢ
-    (Finset.range (2 ^ v "m") ×ˢ Finset.range (v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1)))
+    (Finset.range (2 ^ v "m") ×ˢ Finset.range (v "trunc"))
 
 noncomputable def oamp (c : Ctx) (v : String → Nat) (x : Nat × Nat × Nat) : ℂ :=
   c.lookupAmp "α" (x.1 + 2 ^ v "dim" * (x.2.1 + 2 ^ v "m" * x.2.2))
 
 theorem mem_OS (v : String → Nat) (x : Nat × Nat × Nat) :
-    x ∈ OS v ↔ x.1 < 2 ^ v "dim" ∧ x.2.1 < 2 ^ v "m" ∧ x.2.2 < v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1) := by
+    x ∈ OS v ↔ x.1 < 2 ^ v "dim" ∧ x.2.1 < 2 ^ v "m" ∧ x.2.2 < v "trunc" := by
   simp [OS]
 
 /-- the output label of a member -/
 noncomputable def outLabel (TB : Tables) (v : String → Nat) (x : Nat × Nat × Nat) : Nat → Bool :=
   oneLab v [] x.1 x.2.1 (dAf1 TB v x.2.1)
-    (x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) 0 0
+    ((x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) %
+      v "trunc") 0 0
 
 section unit
 variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (v : String → Nat)
   (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hr : SProp'.holds gDefs FL c oprow.requires)
 include hFL hv hr
 
+omit hFL hr in
 /-- the family's vector, member by member -/
 theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
     Ket.toVec gDefs FL c (v "dim") (ofam w) =
       ∑ x ∈ OS v, oamp c v x •
         f_to_vec (v "dim") (basisOf gDefs FL (mctx c x) w (fun _ ↦ false)) := by
-  have ht := op_trunc FL hFL c v hv hr
   rw [ofam, sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [OS, Finset.sum_product]
@@ -70,12 +71,8 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
       ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar s = (v s : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
   have hbnd : SExpr.evalF gDefs FL ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)) aBnd =
-      ((v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1) : Nat) : ℂ) :=
-    valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide)))
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvz "W4" (by decide) (by decide)))
-        (valN_sub _ _ _ _ _ _ _ (mtrunc_at FL hFL c v hv _ (hvz "modN" (by decide) (by decide))
-          (hvz "shT" (by decide) (by decide))) (valN_lit _ _ _ 1)
-          (op_mpos FL hFL c v hv hr))) (by omega)
+      ((v "trunc" : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide))
   rw [sum_toVec _ _ _ _ _ _ _ _ hbnd]
   apply Finset.sum_congr rfl
   intro a _
@@ -107,7 +104,7 @@ theorem ofam_wires_sub (w : Writer) (q : Nat) (hq : q ∈ Ket.wires gDefs FL c (
 theorem ofam_wires_of (w : Writer) (q : Nat)
     (hq : q ∈ Writer.wires gDefs FL (mctx c (0, 0, 0)) w) :
     q ∈ Ket.wires gDefs FL c (ofam w) := by
-  have ht := op_trunc FL hFL c v hv hr
+  have ht := op_trunc_pos FL hFL c v hv hr
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
@@ -118,12 +115,8 @@ theorem ofam_wires_of (w : Writer) (q : Nat)
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (v "m")
     (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
   have b3 : SExpr.evalF gDefs FL ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ))
-      aBnd = ((v "trunc" - v "W4" * (v "modN" / 2 ^ v "shT" - 1) : Nat) : ℂ) :=
-    valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide)))
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvz "W4" (by decide) (by decide)))
-        (valN_sub _ _ _ _ _ _ _ (mtrunc_at FL hFL c v hv _ (hvz "modN" (by decide) (by decide))
-          (hvz "shT" (by decide) (by decide))) (valN_lit _ _ _ 1)
-          (op_mpos FL hFL c v hv hr))) (by omega)
+      aBnd = ((v "trunc" : Nat) : ℂ) :=
+    valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide))
   simp only [ofam, Ket.wires, List.mem_flatMap]
   refine ⟨((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, hq⟩
   · simp only [valN_toN b1, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -134,7 +127,7 @@ theorem ofam_wires_of (w : Writer) (q : Nat)
     exact ⟨0, Nat.two_pow_pos _, rfl⟩
   · simp only [valN_toN b3, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
-    exact ⟨0, by omega, rfl⟩
+    exact ⟨0, ht, rfl⟩
 
 end unit
 
@@ -270,7 +263,8 @@ theorem oOut_mem (q : Nat) :
   have hb := one_prime_band v g; have hrb := rb_ge' v g
   obtain ⟨ecw, ecw1, erb, erb1⟩ := rec_ends FL c v hv N x hFL
   have cm := core_mem FL c v hv N x hFL (.app "dlogAfter" [.add (.var "i") (.lit 1), .var "y"])
-    (.add (.var "a") (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]])) q
+    (.mod (.add (.var "a") (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]))
+      (.var "trunc")) q
   have w18 := wires_range_q gDefs FL (mctx c x) _ _ _ _ ecw1 ecw
   have w19 := wires_range_q gDefs FL (mctx c x) _ _ _ _ ecw erb
   have w20 := wires_range_q gDefs FL (mctx c x) _ _ _ _ erb1
