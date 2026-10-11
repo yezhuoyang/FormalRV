@@ -77,11 +77,11 @@
   "since": "2026-10-08"
  },
  {
-  "session": "formalrv-0e",
-  "lane": "resource VM: merged install c1c1d401 done; formalrv-71 GE2021 refinements (seam staircase, A1, maintenance routing) to be merged by formalrv-0e",
-  "rule": "coordinate before editing: send VM diffs against the tree file to formalrv-0e",
+  "session": "formalrv-3d (owner's brief of 2026-10-10: soundness and speed), taking over formalrv-0e's line (that session has ended)",
+  "lane": "resource VM: defect C fix (8edab0b2), PR #22 merged, frame-checker speed (4070bc44); further verdict-preserving speed work",
+  "rule": "coordinate before editing: tell formalrv-3d; every change is gated by scripts/checks/check_perf_equivalence.py (vm-corpus, vm-random) and the paper listings' verdicts",
   "paths": "ftq_vm/ocaml/resource_vm.ml",
-  "since": "2026-10-04"
+  "since": "2026-10-10"
  },
  {
   "session": "formalrv-45",
@@ -145,5 +145,12 @@
   "rule": "in flight: do not edit the C5 checker or the P6 scheduler without asking formalrv-17",
   "paths": "compiler/lib/qec_to_sys/sysc_keep.ml (c5 and its helpers), compiler/lib/qec_to_sys/sysc_schedule.ml, compiler/lib/qec_to_sys/sysc_expand.ml (the representative helpers: helper_block, ladder_alt, fan_alt, frame_helper), compiler/lib/qec_to_sys/sysc_alloc.ml (op and place: copy on write), compiler/lib/expr/gexpr.ml (BoundedIndexMemo), compiler/lib/qec_to_sys/sysc_prove.ml (sum_bodies_equal: the classes of sums), compiler/lib/qec_to_sys/sysc_lin.ml (provable_ge and farkas: the along-the-constant memo), compiler/test/c4_routes.ml, compiler/test/sysc_listing_replay.ml (the SYSC_REPLAY_TRIPS branch), compiler/lib/qec_to_sys/sysc_listing.ml (demand: L2 demand), compiler/lib/qec_to_sys/sysc_check.ml (syscalls, group_bounds: C4), compiler/lib/qec_to_sys/sysc_keep.ml (c6_trips: C6 trips), compiler/lib/qec_to_sys/sysc.ml (the P3 maintenance contract only; not budget/program_room), compiler/lib/expr/canon_service.ml (canon: the value memo of the printer's canonical spelling), compiler/lib/qec_to_sys/sysc_keep.ml (ck: the canonical keys of K6 and C6), compiler/lib/qec_to_sys/sysc_ir.ml (expr_vars)",
   "since": "2026-10-09"
+ },
+ {
+  "session": "formalrv-3d (owner's brief of 2026-10-10)",
+  "lane": "Gidney2025 finding S2 repair (docs/design/GIDNEY2025_S2_REPAIR.md), agreed with formalrv-e1: on branch g25-s2-repair until FormalRV.Targets.All is green there",
+  "rule": "in flight on branch g25-s2-repair: do not edit these on the shared branch without telling formalrv-3d (formalrv-e1's SemanticEnforcement/TrivialCircuitFailsTheOutcomesColumn literal fix and lookup-gadget work are agreed exceptions)",
+  "paths": "FormalRV/Audit/Gidney2025/Gidney2025.prog/{Gidney2025.prog,main.spec.prog,gApproxModexp.spec.prog,gPrimes.spec.prog,gOnePrime.spec.prog}, FormalRV/Shor/Witness/RSA2048Residue/**, FormalRV/Audit/Gidney2025/Semantic/{Primes,Contracts,Bindings,Composition,Validation}/**, FormalRV/Audit/Gidney2025/Semantic/Loops/Loop1/**, FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/**",
+  "since": "2026-10-10"
  }
 ]
