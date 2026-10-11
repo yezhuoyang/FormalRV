@@ -20,7 +20,7 @@ the loop pitch from the verified interval analysis, and selection with the windo
 kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
 What this buys, and what it does not:
-* ★ Every one of the 58 gadget bodies and the program body is exactly what the verified rules
+* ★ Every one of the 63 gadget bodies and the program body is exactly what the verified rules
   produce from the source; the OCaml compiler is not trusted for it.
 * ★ By the allocation theorem (`Alloc.fits`, through `compileGadgetsW_no_reuse`), no gadget body
   and no program body of the artifact prepares an ancilla site twice or writes an outcome record
@@ -65,8 +65,8 @@ theorem program_no_reuse (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (claims ρ aenv cxArtifact.prog env).Nodup :=
   printedW_no_reuse program_is_the_compilation ρ aenv env
 
-/-- Anti-vacuity: the artifact has all 58 gadgets, so `gadgets_no_reuse` is about real bodies. -/
-theorem artifact_gadget_count : cxArtifact.gadgets.length = 58 := by
+/-- Anti-vacuity: the artifact has all 63 gadgets, so `gadgets_no_reuse` is about real bodies. -/
+theorem artifact_gadget_count : cxArtifact.gadgets.length = 63 := by
   qppm_kernel_rfl
 
 end FormalRV.Audit.CainXu2026.Compilation

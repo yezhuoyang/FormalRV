@@ -5,6 +5,7 @@ spec cxLaRunwayAt:
               ∧ gSep ≤ pieceLen ∧ W ≤ gSep*pieceCount(bits, gSep)
               ∧ runBase + regWidth(bits, gSep, pieceLen) ≤ anzBase
               ∧ anzBase + regWidth(bits, gSep, pieceLen) ≤ addrBase
+              ∧ 2^(w+1) - 1 ≤ regWidth(bits, gSep, pieceLen)
               ∧ addrBase + w ≤ ancBase ∧ ancBase + w ≤ ppLow
               ∧ ppLow + 2^halfLo(w) ≤ ppHigh
               ∧ ppHigh + 2^halfHi(w) ≤ ctrlIdx ∧ ctrlIdx < cb

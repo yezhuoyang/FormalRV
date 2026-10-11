@@ -1,0 +1,6 @@
+gadget decQROMWrite[q: dim](d, W, fBase, posBase, posStride, segLen, segStride, base, tOff):
+  for 0 ≤ l < 2^d:
+    for 0 ≤ j < W:
+      if (T[tOff + base + l] >> W - 1 - j) % 2 = 1:
+        CX(fBase + l, posBase + segStride*((W - 1 - j)//segLen) + posStride*((W - 1 - j)%segLen))
+

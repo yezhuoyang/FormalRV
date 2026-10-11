@@ -1,3 +1,0 @@
-L2: 69 units; 285 entries equal the demand, 38 exceed it, 0 not proved, 2 units without a demand
-L2 (partial: 83 units of 83: ...): 4.0 s
-System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits

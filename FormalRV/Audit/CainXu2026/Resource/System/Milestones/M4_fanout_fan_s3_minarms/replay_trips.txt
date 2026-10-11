@@ -1,2 +1,0 @@
-C6 spans (before trips): 5582925 proved, 0 not compared, 0 not proved, 70.6 s
-C6 trips: 227645 conflicting trip pairs compared, 32 loops not compared, 0 not proved, 0 unverified, 220.3 s

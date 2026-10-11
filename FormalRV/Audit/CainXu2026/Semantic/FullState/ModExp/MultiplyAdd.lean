@@ -26,7 +26,7 @@ open GEFullStatePilot (MAGeom MALay LWGeom ma_lay ma_lwGeom ma_P lwS laM maPreN 
   UNLTable readsAt_add tbar_decode tbar_encode bandFrame_setRegN BandFrame BandFrame.comp)
 open CxFullLeaves (new_regWidth_lookup new_pieceCount_lookup new_ceilDiv_lookup)
 open CxFixup (fcast)
-open CxLA (anzE anzBinds anzE_value)
+open CxLA (anzE anzBinds anzE_value DecFit)
 open CxLW (lwxBinds LwFacts lwxDefs lwx_agree lwx_closed cx_lwBuild)
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (passSumN)
 open GEFullStatePilot (maClrEc_valueD maTg_valueC maSr_valueC new_getReg_lookup
@@ -51,10 +51,12 @@ abbrev maxBinds (dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl
     ("addrZone", az), ("eBase", eb), ("eWin", ew), ("m", m), ("pass", pass), ("numWinMul", nW),
     ("tSize", tSize), ("ctrlIdx", ctrl), ("cb", cb)]
 
-/-- the adder's own layout facts at this level -/
-def MaFacts (bits g L lg wb anz az : Nat) : Prop :=
+/-- the adder's own layout facts at this level, and the decoded lookup's: its copies of the
+`wExp + wMul` address bits fit the register band (`DecFit`) -/
+def MaFacts (wE wM bits g L lg wb anz az : Nat) : Prop :=
   2 < L ∧ 2 ^ lg ≤ L ∧ L < 2 * 2 ^ lg ∧
-    wb + (bits + g - 1) / g * (2 * L + 1) ≤ anz ∧ anz + (bits + g - 1) / g * (2 * L + 1) ≤ az
+    wb + (bits + g - 1) / g * (2 * L + 1) ≤ anz ∧ anz + (bits + g - 1) / g * (2 * L + 1) ≤ az ∧
+    DecFit (wE + wM) bits g L
 
 /-! ### The requires, decoded and encoded -/
 
@@ -72,9 +74,9 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       (∀ k, k < nW →
         UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + pass) * nW + k) * tSize)
           T tb) ∧
-      MaFacts bits g L lg wb anz az := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
-    h20, h21, h22, h23, h24, h25, h26⟩ := hr
+      MaFacts wE wM bits g L lg wb anz az := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, hfit, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+    h19, h20, h21, h22, h23, h24, h25, h26⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (maBindsC "ctrlIdx" dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl
@@ -130,7 +132,11 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     eq_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "bits" bits) _) h23,
     eq_of_holds _ _ _ _ _ _ _ vL (v _ _ _ (hc.get "bits" bits) _) h24⟩, ?_, ?_,
     hL2, le_of_holds _ _ _ _ _ _ _ vp vL h19,
-    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h20, h8', h9'⟩
+    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h20, h8', h9',
+    le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit⟩
   · intro k hk a ha
     have hck := hc.bind "k" (by simp) (k : ℂ)
     have e25 := h25 k (by rw [valN_toN (hnv _)]; exact hk)
@@ -171,13 +177,13 @@ theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     (hTab : ∀ k, k < nW →
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + pass) * nW + k) * tSize)
         T tb)
-    (hR : MaFacts bits g L lg wb anz az) :
+    (hR : MaFacts wE wM bits g L lg wb anz az) :
     SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sMAx.requires := by
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (maBindsC "ctrlIdx" dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl
     cb) := hc.mono (by simp)
-  obtain ⟨hL2, hlo, hhi, h8', h9'⟩ := hR
+  obtain ⟨hL2, hlo, hhi, h8', h9', hfit⟩ := hR
   have hrw := regWidth_value CxFullLeaves.cxNewDefs new_regWidth_lookup new_pieceCount_lookup
     new_ceilDiv_lookup (F + 1) c _ _ _ bits g L (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) G.hg
@@ -197,6 +203,10 @@ theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     holds_eq _ _ _ _ _ _ _ (hnv _) hcd G.hnWc,
     holds_le _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (hnv _) (v _ _ _ (hc.get "wMul" wM) _))
       hrw G.hnwr,
+    holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
       (v _ _ _ (hc.get "wBase" wb) _) G.hpw,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
@@ -519,9 +529,11 @@ theorem max_values (F : Nat) (c : Ctx)
     fcast (max_post_value (F + 4) _ hs harrT hZ hpw) (by omega),
     fcast (maHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- ★★ **`cxMultiplyAdd`, THE PARSED CALL AND ITS ROW**, from its windows' rows only. -/
-theorem max_parsedCall (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb :
-    Nat) (T tb : Nat → Nat) (c : Ctx)
+/-- ★★ **`cxMultiplyAdd`, THE PARSED CALL AND ITS ROW**, from its windows' rows only; the
+lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
+theorem max_parsedCall (hLA : CxLA.LaRunwayRow)
+    (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb : Nat)
+    (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb))
     (aenv : ArrEnv) (hT : ∀ n, arrAt aenv "T" n = T n)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))
@@ -541,7 +553,7 @@ theorem max_parsedCall (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW
         (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb ew s ctrl
         (((2 * m + pass) * nW + s) * tSize) (cb + s * laM (wE + wM) W)) := fun s ↦ by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have hcall := fun s ↦ CxLW.lwx_parsedCall F G dim wE wM W bits g L lg
+  have hcall := fun s ↦ CxLW.lwx_parsedCall hLA F G dim wE wM W bits g L lg
     (pb + ((m + pass) % 2) * (wb - pb)) (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb ew s ctrl
     (((2 * m + pass) * nW + s) * tSize) (cb + s * laM (wE + wM) W) T tb _ (bk s) aenv hT htb
     harrT harr (("k", s) :: eenv) venv
@@ -556,8 +568,8 @@ theorem max_parsedCall (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW
         (∀ k, k < nW →
           UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2)
             (((2 * m + pass) * nW + k) * tSize) T tb) ∧
-        MaFacts bits g L lg wb anz az
-    · obtain ⟨G0, hTW, hTab, hL2, hlo, hhi, h8, h9⟩ := hG
+        MaFacts wE wM bits g L lg wb anz az
+    · obtain ⟨G0, hTW, hTab, hL2, hlo, hhi, h8, h9, hfit⟩ := hG
       have LY := ma_lay G0 m
       have hP := ma_P G0
       have hpw : pb ≤ wb := by have := G0.hpw; omega
@@ -581,7 +593,7 @@ theorem max_parsedCall (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW
           (pb + ((m + pass) % 2) * (wb - pb)) (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb
           ew k ctrl (((2 * m + pass) * nW + k) * tSize) (cb + k * laM (wE + wM) W) T tb _ (bk k)
           harrT harr (ma_lwGeom G0 m hk) (hTW k hk) (hTab k hk)
-          ⟨hL2, hlo, hhi, by have := max_le hsr htg; omega, h9⟩ (Cm k) (hrow k)
+          ⟨hL2, hlo, hhi, by have := max_le hsr htg; omega, h9, hfit⟩ (Cm k) (hrow k)
         rw [hP, G0.hLb, G0.hgb] at h
         rw [hP, G0.hLb]
         exact h
@@ -627,7 +639,7 @@ theorem max_rowAction (F dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tS
     (hTab : ∀ k, k < nW →
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + pass) * nW + k) * tSize)
         T tb)
-    (hR : MaFacts bits g L lg wb anz az)
+    (hR : MaFacts wE wM bits g L lg wb anz az)
     (C : BaseCom dim) (hrow : Block sMAx CxFullLeaves.cxNewDefs (F + 11) c dim C) :
     MargAction C (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))

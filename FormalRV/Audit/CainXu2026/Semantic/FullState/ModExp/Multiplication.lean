@@ -69,9 +69,9 @@ theorem mulx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       (∀ p, p < 2 → ∀ k, k < nW →
         UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
           T tb) ∧
-      MaFacts bits g L lg wb anz az := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
-    h20, h21, h22, h23, h24, h25⟩ := hr
+      MaFacts wE wM bits g L lg wb anz az := by
+  obtain ⟨h1, h2, h3, h4, h5, hfit, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+    h19, h20, h21, h22, h23, h24, h25⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (mulBindsC "ctrlIdx" dim wE wM W bits g L pb wb az eb ew m nW tSize ctrl cb) :=
@@ -127,7 +127,11 @@ theorem mulx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     eq_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "bits" bits) _) h22,
     eq_of_holds _ _ _ _ _ _ _ vL (v _ _ _ (hc.get "bits" bits) _) h23⟩, ?_, ?_,
     hL2, le_of_holds _ _ _ _ _ _ _ vp vL h18,
-    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h19, h7', h8'⟩
+    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h19, h7', h8',
+    le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit⟩
   · intro p hp k hk a ha
     have hcp : Binds (c.withVar "pass" (p : ℂ))
         (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m p nW tSize ctrl cb) :=
@@ -177,13 +181,13 @@ theorem mulx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     (hTab : ∀ p, p < 2 → ∀ k, k < nW →
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
         T tb)
-    (hR : MaFacts bits g L lg wb anz az) :
+    (hR : MaFacts wE wM bits g L lg wb anz az) :
     SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sMULx.requires := by
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (mulBindsC "ctrlIdx" dim wE wM W bits g L pb wb az eb ew m nW tSize ctrl cb) :=
     hc.mono (by simp)
-  obtain ⟨hL2, hlo, hhi, h7', h8'⟩ := hR
+  obtain ⟨hL2, hlo, hhi, h7', h8', hfit⟩ := hR
   have hrw := regWidth_value CxFullLeaves.cxNewDefs new_regWidth_lookup new_pieceCount_lookup
     new_ceilDiv_lookup (F + 1) c _ _ _ bits g L (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) G.hg
@@ -202,6 +206,10 @@ theorem mulx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     holds_eq _ _ _ _ _ _ _ (hnv _) hcd G.hnWc,
     holds_le _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (hnv _) (v _ _ _ (hc.get "wMul" wM) _))
       hrw G.hnwr,
+    holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
       (v _ _ _ (hc.get "wBase" wb) _) G.hpw,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
@@ -565,8 +573,10 @@ theorem mulx_values (F : Nat) (c : Ctx)
 
 /-! ### The parsed call and its row -/
 
-/-- ★★ **`cxMultiplication`, THE PARSED CALL AND ITS ROW**, from its two passes' rows only. -/
-theorem mulx_parsedCall (F G dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb : Nat)
+/-- ★★ **`cxMultiplication`, THE PARSED CALL AND ITS ROW**, from its two passes' rows only; the
+lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
+theorem mulx_parsedCall (hLA : CxLA.LaRunwayRow)
+    (F G dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mulxBinds dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb))
     (aenv : ArrEnv) (hT : ∀ n, arrAt aenv "T" n = T n)
@@ -587,9 +597,9 @@ theorem mulx_parsedCall (F G dim wE wM W bits g L lg pb wb anz az eb ew m nW tSi
       ctrl (cb + nW * laM (wE + wM) W))) (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m 1
         nW tSize ctrl (cb + nW * laM (wE + wM) W)) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C0, l0, r0⟩ := CxMA.max_parsedCall F G dim wE wM W bits g L lg pb wb anz az eb ew m 0
+  obtain ⟨C0, l0, r0⟩ := CxMA.max_parsedCall hLA F G dim wE wM W bits g L lg pb wb anz az eb ew m 0
     nW tSize ctrl cb T tb _ b0 aenv hT htb harrT harr eenv venv
-  obtain ⟨C1, l1, r1⟩ := CxMA.max_parsedCall F G dim wE wM W bits g L lg pb wb anz az eb ew m 1
+  obtain ⟨C1, l1, r1⟩ := CxMA.max_parsedCall hLA F G dim wE wM W bits g L lg pb wb anz az eb ew m 1
     nW tSize ctrl (cb + nW * laM (wE + wM) W) T tb _ b1 aenv hT htb harrT harr eenv venv
   refine ⟨_, mulx_lower dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb G aenv eenv
     venv C0 C1 l0 (by rw [cxStr_eq]; exact l1), ?_⟩
@@ -600,9 +610,9 @@ theorem mulx_parsedCall (F G dim wE wM W bits g L lg pb wb anz az eb ew m nW tSi
         (∀ p, p < 2 → ∀ k, k < nW →
           UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
             T tb) ∧
-        MaFacts bits g L lg wb anz az
+        MaFacts wE wM bits g L lg wb anz az
     · obtain ⟨G0, hTW, hTab, hMF⟩ := hG
-      have ⟨hL2, hlo, hhi, h8, h9⟩ := hMF
+      have ⟨hL2, hlo, hhi, h8, h9, _⟩ := hMF
       have hazd : anz + (bits + g - 1) / g * (2 * L + 1) ≤ dim := by
         have := G0.hze; have := G0.hec; have := G0.hcd; omega
       have LY := mul_lay G0 m
@@ -672,7 +682,7 @@ theorem mulx_rowAction (F dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize 
     (hTab : ∀ p, p < 2 → ∀ k, k < nW →
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
         T tb)
-    (hR : MaFacts bits g L lg wb anz az)
+    (hR : MaFacts wE wM bits g L lg wb anz az)
     (C : BaseCom dim) (hrow : Block sMULx CxFullLeaves.cxNewDefs (F + 12) c dim C) :
     MargAction C (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))

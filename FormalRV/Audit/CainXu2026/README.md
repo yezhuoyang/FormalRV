@@ -29,9 +29,13 @@ The logarithmic number of logical layers helps only if the machine can perform t
 
 ## Read the result with its scope
 
-The **M6 milestone of 2026-10-07** compiles the whole program and has a declared bound of **571,649.725 days** on its recorded permissive machine. The listing passed the compiler's mandatory checks; 43 allocation separations remain unproved in a report-only check. **There is no full independent VM replay for this milestone.** [Logs, inputs and explanation](Resource/System/README.md)
+**No timed listing of the current program exists.** On 2026-10-11 the program's lookup was replaced by a decoded lookup: the address is copied by CNOT trees, decoded into one flag per table entry by `w` levels of parallel Toffolis, each entry is written by one fan-out, and the flags are uncomputed by measurement. This is the direction of the logarithmic-depth lookup the paper cites; the paper counts none of its extra qubits. The source, the logical-measurement stage and the LP24 stage in this folder are that program, and it is the only Cain–Xu program in the repository.
 
-Much of the discrepancy belongs to our lowering and scheduling. The paper also leaves timing, space and error-budget premises unconstructed or uncharged. The [gap guide](Resource/README.md) separates them. Earlier one-lookup kernel figures were withdrawn and must not be extrapolated to the full paper.
+The compiled listing and the runtime figures that stood here before (milestones M1–M8, 571,649.725 days at M6) belonged to the earlier unary-lookup program and were removed with it. The first staged compile of the current program was stopped by the shared machine's memory guard before the scheduler finished. Until a compile completes there is no runtime, no peak-qubit count and no VM verdict for Cain–Xu. [What ran and where it stopped](Resource/System/README.md)
+
+The semantic proof is complete except for one source row, the lookup-add step over the decoded lookup, which the top theorems carry as an explicit hypothesis. [Semantic guide](Semantic/README.md)
+
+The paper also leaves timing, space and error-budget premises unconstructed or uncharged. The [gap guide](Resource/README.md) separates them from our own lowering and scheduling. Earlier one-lookup kernel figures were withdrawn and must not be extrapolated to the full paper.
 
 ## Explore or reproduce
 
@@ -41,4 +45,4 @@ Start with the [source](CainXu2026.prog) and its [semantic guide](Semantic/READM
 python scripts/regenerate_paper_listings.py --papers CainXu2026 --out compiler/_scratch/readme-cainxu-20261007
 ```
 
-This can take hours and substantial memory. Current factory inputs and options have changed since M6, so this produces a new candidate, not an exact M6 replay. The [provenance guide](Resource/System/Full/README.md) separates historical commands from current generation.
+On 2026-10-11 this compile did not finish within the memory left on the 32 GB development machine. The [provenance guide](Resource/System/Full/README.md) lists the inputs and the command of each stage.

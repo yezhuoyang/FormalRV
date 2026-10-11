@@ -18,6 +18,7 @@ spec cainxu2026:
             ∧  W ≤ pieceCount(bits, gSep)*gSep
             ∧  numWinMul*wMul ≥ pieceCount(bits, gSep)*pieceLen
             ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
+            ∧  2^(wExp + wMul + 1) - 1 ≤ regWidth(bits, gSep, pieceLen)
             ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
             ∧  recSlots = measLaChain(wExp, wMul, W, numMults, numWinMul)
                           + nA + ehL + regWidth(bits, gSep, pieceLen)

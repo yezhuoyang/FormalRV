@@ -24,6 +24,7 @@ private def sharedFields (lg : String) : List SProp' :=
    .cmp .lt (.lit 0) (.var "wExp"), .cmp .lt (.lit 0) (.var "wMul"),
    .cmp .eq (.var "numWinMul") windows,
    .cmp .le (.mul (.var "numWinMul") (.var "wMul")) width,
+   .cmp .le (.sub (.pow (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1))) (.lit 1)) width,
    .cmp .lt (.lit 0) (.var "gSep"), .cmp .lt (.lit 2) (.var "pieceLen"),
    .cmp .le (.var "gSep") (.var "pieceLen"),
    .cmp .le (.pow (.lit 2) (.var lg)) (.var "pieceLen"),
@@ -32,12 +33,13 @@ private def sharedFields (lg : String) : List SProp' :=
    .cmp .eq (.var "gSep") (.var "bits"), .cmp .eq (.var "pieceLen") (.var "bits"),
    .cmp .eq (.var "tSize") (.pow (.lit 2) (.add (.var "wExp") (.var "wMul")))]
 
-/-- The first 25 conjuncts, in the actual row's order. -/
+/-- The first 26 conjuncts, in the actual row's order. -/
 def scalarGuard : SProp' :=
   ([.cmp .lt (.lit 0) (.var "numMults"), .cmp .lt (.lit 0) (.var "numWinMul"),
     .cmp .lt (.lit 0) (.var "wExp"), .cmp .lt (.lit 0) (.var "wMul"),
     .cmp .eq (.var "numWinMul") windows,
     .cmp .le (.mul (.var "numWinMul") (.var "wMul")) width,
+    .cmp .le (.sub (.pow (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1))) (.lit 1)) width,
     .cmp .le (.add (.var "pBase") width) (.var "wBase"),
     .cmp .le (.add (.var "wBase") width) (.var "anzBase"),
     .cmp .le (.add (.var "anzBase") width) (.var "addrZone"),
@@ -126,14 +128,27 @@ theorem scalar_guard_of_top (F : Nat) (c cc : Ctx) (v : String → Nat)
     (v "wExp" + v "wMul") (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
   have pwc := valN_pow cxDefs (F + 5) cc (.lit 2) (.add (.var "wExp") (.var "wMul")) 2
     (modValues v "wExp" + modValues v "wMul") (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
+  -- the decoded lookup's fit: `2^(wExp + wMul + 1) - 1`, at the top and at the call
+  have fw := valN_sub cxDefs (F + 5) c _ (.lit 1) _ 1
+    (valN_pow cxDefs (F + 5) c (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1)) 2
+      (v "wExp" + v "wMul" + 1) (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
+        (valN_lit _ _ _ _)))
+    (valN_lit _ _ _ _) Nat.one_le_two_pow
+  have fwc := valN_sub cxDefs (F + 5) cc _ (.lit 1) _ 1
+    (valN_pow cxDefs (F + 5) cc (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1)) 2
+      (modValues v "wExp" + modValues v "wMul" + 1) (valN_lit _ _ _ _)
+      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
+        (valN_lit _ _ _ _)))
+    (valN_lit _ _ _ _) Nat.one_le_two_pow
   have geometry := HoareModExpInputLayout.geometry_of_top F c v hv htop
   rcases geometry with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
   simp only [sharedFields, List.foldr, SProp'.holds, CmpOp.rel, width, windows, pieces,
-    wr, pc, ww, pw, powV c v hv, evalF_add_any, evalF_mul_any, evalF_var_any, evalF_lit_any,
+    wr, pc, ww, pw, fw, powV c v hv, evalF_add_any, evalF_mul_any, evalF_var_any, evalF_lit_any,
     hv, ← Nat.cast_add, ← Nat.cast_mul, toI_natCast] at hf
   norm_cast at hf
   simp only [scalarGuard, List.foldr, SProp'.holds, CmpOp.rel, width, windows, pieces, zones, records,
-    wc, qc, wwc, zc, rc, pwc, powV cc (modValues v) hcc, evalF_add_any, evalF_mul_any,
+    wc, qc, wwc, zc, rc, pwc, fwc, powV cc (modValues v) hcc, evalF_add_any, evalF_mul_any,
     evalF_var_any, evalF_lit_any, hcc, ← Nat.cast_add, ← Nat.cast_mul, toI_natCast]
   simp (disch := decide) only [modValues, registerWidth, zoneStop, recordStop,
     if_pos, if_neg] at *
@@ -148,7 +163,7 @@ private def dropConjuncts : Nat → SProp' → SProp'
   | _, _ => .ff
 
 /-- The two remaining table clauses are projected from the parsed row itself. -/
-def tableGuard : SProp' := dropConjuncts 25 FrameInEnsures.cxModExpReq.requires
+def tableGuard : SProp' := dropConjuncts 26 FrameInEnsures.cxModExpReq.requires
 
 theorem requires_of_parts (de : DefEnv) (F : Nat) (c : Ctx)
     (hs : SProp'.holds de F c scalarGuard) (ht : SProp'.holds de F c tableGuard) :

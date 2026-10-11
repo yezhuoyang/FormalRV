@@ -358,7 +358,7 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cliffRunwayQ_value_at
 #print axioms toffLookupAdd_value_at
 #print axioms toffLaChain_value_at
-#print axioms cliffQROM_value_at
+#print axioms cliffDecQROM_value_at
 #print axioms czUnlookup_value_at
 #print axioms cliffUnlookup_value_at
 #print axioms cliffLookupAdd_value_at
@@ -375,7 +375,7 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cainxu2026_R_count_at
 #print axioms cainxu2026_R_count_parsed
 #print axioms cainxu2026_R_count_parsed_holds
-#print axioms cliffQROM_sees_the_table
+#print axioms cliffDecQROM_sees_the_table
 #print axioms cxTopCost_sees_the_table
 #print axioms cainxu2026_point_violates_its_own_requires
 #print axioms cainxu2026_point_subcounts

@@ -3,6 +3,7 @@ spec cxModExp:
   requires  0 < numMults  ∧  0 < numWinMul  ∧  0 < wExp  ∧  0 < wMul
             ∧  numWinMul = ceilDiv(pieceCount(bits, gSep)*pieceLen, wMul)
             ∧  numWinMul*wMul ≤ regWidth(bits, gSep, pieceLen)
+            ∧  2^(wExp + wMul + 1) - 1 ≤ regWidth(bits, gSep, pieceLen)
             ∧  pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
             ∧  wBase + regWidth(bits, gSep, pieceLen) ≤ anzBase
             ∧  anzBase + regWidth(bits, gSep, pieceLen) ≤ addrZone

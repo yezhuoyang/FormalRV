@@ -29,7 +29,7 @@ open GEFullStatePilot (LWGeom LWLay lw_lay lwS laM laBuild lwBuild lw_ev lwZbE l
   readsAt_add readsAt_var tbar_decode tbar_encode testBit_cwN_out)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
 open CxFixup (pfDefs fcast)
-open CxLA (LAGeom laPreN laQN anzE anzBinds anzE_value laxBinds RunFacts laxDefs laOwE
+open CxLA (LAGeom laPreN laQN anzE anzBinds anzE_value laxBinds RunFacts DecFit laxDefs laOwE
   cx_pfHolds)
 open Matrix
 
@@ -105,11 +105,12 @@ theorem valN_max {de : DefEnv} {fu : Nat} {cc : Ctx} {a b : SExpr} {x y : Nat}
   · rw [if_pos (by exact_mod_cast h), max_eq_right h]
   · rw [if_neg (by exact_mod_cast h), max_eq_left (by omega)]
 
-/-- the adder's own layout facts at this level -/
-def LwFacts (bits g L lg sb tg anz az : Nat) : Prop :=
+/-- the adder's own layout facts at this level, and the decoded lookup's: its copies of the
+`wExp + wMul` address bits fit the register band (`DecFit`) -/
+def LwFacts (wE wM bits g L lg sb tg anz az : Nat) : Prop :=
   2 < L ∧ 2 ^ lg ≤ L ∧ L < 2 * 2 ^ lg ∧
     max sb tg + (bits + g - 1) / g * (2 * L + 1) ≤ anz ∧
-    anz + (bits + g - 1) / g * (2 * L + 1) ≤ az
+    anz + (bits + g - 1) / g * (2 * L + 1) ≤ az ∧ DecFit (wE + wM) bits g L
 
 /-! ### The requires, decoded and encoded -/
 
@@ -125,9 +126,9 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     LWGeom dim W bits g L sb tg az eb ew k ctrl cb wE wM ∧
       (∀ a, a < 2 ^ (wE + wM) → T (tv + a) < 2 ^ W) ∧
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb ∧
-      LwFacts bits g L lg sb tg anz az := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
-    h20, h21, h22, h23, h24, h25⟩ := hr
+      LwFacts wE wM bits g L lg sb tg anz az := by
+  obtain ⟨h1, h2, h3, hfit, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+    h19, h20, h21, h22, h23, h24, h25⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k ctrl tv cb) :=
@@ -182,7 +183,11 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       ((cx_pfHolds (F + 4) c _ (by simp [SProp'.appsOf, SExpr.appsOf, GEFullStatePilot.tbarLaw,
         pfDefs])).mpr h25),
     hL2, le_of_holds _ _ _ _ _ _ _ vp vL h18,
-    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h19, hmx, haz⟩
+    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h19, hmx, haz,
+    le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit⟩
   · rcases h4 with h | h
     · exact Or.inl (le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
         (v _ _ _ (hc.get "srcBase" sb) _) hrw) (v _ _ _ (hc.get "tgtBase" tg) _) h)
@@ -222,13 +227,13 @@ theorem lwx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     (G : LWGeom dim W bits g L sb tg az eb ew k ctrl cb wE wM)
     (hTW : ∀ a, a < 2 ^ (wE + wM) → T (tv + a) < 2 ^ W)
     (hT : UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb)
-    (hR : LwFacts bits g L lg sb tg anz az) :
+    (hR : LwFacts wE wM bits g L lg sb tg anz az) :
     SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sLWx.requires := by
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (lwBindsC "ctrlIdx" dim wE wM W bits g L sb tg az eb ew k ctrl tv cb) :=
     hc.mono (by simp)
-  obtain ⟨hL2, hlo, hhi, hmx, haz⟩ := hR
+  obtain ⟨hL2, hlo, hhi, hmx, haz, hfit⟩ := hR
   have hrw := regWidth_value CxFullLeaves.cxNewDefs CxFullLeaves.new_regWidth_lookup
     CxFullLeaves.new_pieceCount_lookup CxFullLeaves.new_ceilDiv_lookup (F + 1) c _ _ _ bits g L
     (v _ _ _ (hc.get "bits" bits) _)
@@ -241,6 +246,10 @@ theorem lwx_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) G.hwM,
     holds_le _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
       (v _ _ _ (hc.get "k" k) _) (valN_lit _ _ _ _)) (v _ _ _ (hc.get "wMul" wM) _)) hrw G.hkw,
+    holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit,
     ?_, ?_,
     holds_le _ _ _ _ _ _ _ hzz (aff_value _ _ _ _ _ _ eb ew wE (hc.get "eBase" eb)
       (hc.get "eWin" ew) (hc.get "wExp" wE)) G.hze,
@@ -448,8 +457,10 @@ theorem lwx_values (F : Nat) (c : Ctx)
     fcast (lwQEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs harrT hZ hOb hOw hg) (by omega),
     fcast (lwHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- ★★ **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only. -/
-theorem lwx_parsedCall (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb : Nat)
+/-- ★★ **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only; the
+lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
+theorem lwx_parsedCall (hLA : CxLA.LaRunwayRow)
+    (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (lwxBinds dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb))
     (aenv : ArrEnv) (hT : ∀ n, arrAt aenv "T" n = T n)
@@ -477,7 +488,7 @@ theorem lwx_parsedCall (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv
     aenv eenv venv
   obtain ⟨C2, l2, r2⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 31) dim wM sb k (zb + wE)
     _ b2 aenv eenv venv
-  obtain ⟨C3, l3, r3⟩ := CxLA.lax_parsedCall F G dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
+  obtain ⟨C3, l3, r3⟩ := CxLA.lax_parsedCall hLA F G dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
     (zb + 2 * (wE + wM)) (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _ b3
     aenv hT htb harrT harr eenv venv
   obtain ⟨C4, l4, r4⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wM sb k (zb + wE)
@@ -492,8 +503,8 @@ theorem lwx_parsedCall (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv
   by_cases hG : LWGeom dim W bits g L sb tg az eb ew k ctrl cb wE wM ∧
       (∀ a, a < 2 ^ (wE + wM) → T (tv + a) < 2 ^ W) ∧
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb ∧
-      LwFacts bits g L lg sb tg anz az
-  · obtain ⟨G0, hTW, hTab, hL2, hlo, hhi, hmx, haz⟩ := hG
+      LwFacts wE wM bits g L lg sb tg anz az
+  · obtain ⟨G0, hTW, hTab, hL2, hlo, hhi, hmx, haz, hfit⟩ := hG
     have LY := lw_lay G0
     have ⟨hwE, hwM, GA, hze, hec, hsz, hst, hso⟩ := LY
     have ⟨hg, hL, hw, hW, hgL, hWP, hro, hoa, hab, hap, hlh, hhc, hcc, hcbd⟩ := GA
@@ -516,7 +527,7 @@ theorem lwx_parsedCall (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv
     have m2 := cw_rowAction F dim wM sb k (zb + wE) _ b2 CG2 C2 (back C2 _ _ _ _ r2)
     have m3 := CxLA.lax_rowAction F dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
       (zb + 2 * (wE + wM)) (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _
-      b3 harrT harr GA hTW hTab ⟨G0.hb, hL2, hlo, hhi, by omega, by omega⟩ C3 r3
+      b3 harrT harr GA hTW hTab ⟨G0.hb, hL2, hlo, hhi, by omega, by omega⟩ hfit C3 r3
     have m4 := cw_rowAction F dim wM sb k (zb + wE) _ b2 CG2 C4 (back C4 _ _ _ _ r4)
     have m5 := cw_rowAction F dim wE eb ew zb _ b1 CG1 C5 (back C5 _ _ _ _ r5)
     have hanz := lwx_anz (W := W) G0 hmx haz
@@ -548,7 +559,7 @@ theorem lwx_rowAction (F dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb
     (G : LWGeom dim W bits g L sb tg az eb ew k ctrl cb wE wM)
     (hTW : ∀ a, a < 2 ^ (wE + wM) → T (tv + a) < 2 ^ W)
     (hTab : UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) tv T tb)
-    (hR : LwFacts bits g L lg sb tg anz az)
+    (hR : LwFacts wE wM bits g L lg sb tg anz az)
     (C : BaseCom dim) (hrow : Block sLWx CxFullLeaves.cxNewDefs (F + 11) c dim C) :
     MargAction C (fun z ↦ lwPreN ((bits + g - 1) / g) L tg (az + k * lwS wE wM) (lwS wE wM) ctrl cb
         (laM (wE + wM) W) (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))

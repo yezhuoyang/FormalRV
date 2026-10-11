@@ -1516,7 +1516,7 @@ let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (
 
      ⚠⚠⚠ THE FACTORY'S WORKSPACE STAYED PUT WHILE ITS OUTPUT PORT MOVED.  This
        arm rebased `sites` and `consumes` and skipped `work`, so
-       `CainXu2026.sysprog`'s `qclaInitG` requested a magic state into
+       the Cain-Xu listing of that date had `qclaInitG` request a magic state into
        `ancilla[k*8685 + 218 : k*8685 + 226]` — correctly per-trip — with the
        workspace pinned at the fixed `ancilla[227:1045]`, and its release naming
        that same fixed band.  At `n = 2` both trips consume the SAME 819 factory

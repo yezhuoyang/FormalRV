@@ -7,4 +7,6 @@ Lookup proofs relate an address register, the table value and the output/work re
 **Reading example:** `|x>|0>` becomes `|x>|T(x)>`; a correct cleanup restores the second register and the first register's relative phases.
 
 - [HoareDeferredUnlookup](HoareDeferredUnlookup.lean)
-- [HoareLookupLowering](HoareLookupLowering.lean)
+
+The lookup itself is the decoded lookup since 2026-10-11; its rows are not proved yet
+([full-state rows](../FullState/README.md)).

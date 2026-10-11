@@ -67,10 +67,31 @@ def preFlips (kL kH lo hi : Nat) : Prop :=
 
 def preParity (W kL kH lo hi cb : Nat) : Prop := preFlips Q kL kH lo hi ∧ Q ≤ cb ∧ cb + W ≤ D
 
-def preQROM (d W ab anc pb ps sl ss ctrl cb : Nat) : Prop :=
-  ctrl < Q ∧ ab + d ≤ Q ∧ anc + d ≤ Q ∧ Disj ab d anc d ∧ Disj ctrl 1 ab d ∧ Disj ctrl 1 anc d ∧
-    (∀ j < W, pos pb ps sl ss j < Q ∧ pos pb ps sl ss j ≠ ctrl ∧
-      Disj (pos pb ps sl ss j) 1 anc d) ∧
+/-! ### The decoded lookup -/
+
+/-- The copy fan and its inverse: `d` address wires, and `2^d − 1` copy wires at `cB`. -/
+def preCopies (d ab cB : Nat) : Prop :=
+  ab + d ≤ Q ∧ cB + (2 ^ d - 1) ≤ Q ∧ Disj ab d cB (2 ^ d - 1)
+
+/-- One level: the flags `[fB, fB + 2^(j+1))` and the level's copies `[cB + 2^j − 1, cB + 2^(j+1) − 1)`,
+on either side of each other. -/
+def preLevel (j fB cB : Nat) : Prop :=
+  fB + 2 ^ (j + 1) ≤ Q ∧ cB + 2 ^ (j + 1) - 1 ≤ Q ∧
+    (fB + 2 ^ (j + 1) ≤ cB + 2 ^ j - 1 ∨ cB + 2 ^ (j + 1) - 1 ≤ fB)
+
+/-- The measured inverse of a level, with its `2^j` records. -/
+def preUnlevel (j fB cB cb : Nat) : Prop := preLevel Q j fB cB ∧ Q ≤ cb ∧ cb + 2 ^ j ≤ D
+
+/-- The table write: `2^d` flags, each position off the flags. -/
+def preWrite (d W fB pb ps sl ss : Nat) : Prop :=
+  fB + 2 ^ d ≤ Q ∧ ∀ j < W, pos pb ps sl ss j < Q ∧ Disj (pos pb ps sl ss j) 1 fB (2 ^ d)
+
+/-- The decoded lookup: the address, the `2^(d+1) − 1` flag and copy wires at `fB`, the control,
+the positions, and `2^d − 1` records. -/
+def preDecQROM (d W ab fB pb ps sl ss ctrl cb : Nat) : Prop :=
+  ctrl < Q ∧ ab + d ≤ Q ∧ fB + (2 ^ (d + 1) - 1) ≤ Q ∧ Disj ab d fB (2 ^ (d + 1) - 1) ∧
+    Disj ctrl 1 fB (2 ^ (d + 1) - 1) ∧
+    (∀ j < W, pos pb ps sl ss j < Q ∧ Disj (pos pb ps sl ss j) 1 fB (2 ^ (d + 1) - 1)) ∧
     Q ≤ cb ∧ cb + (2 ^ d - 1) ≤ D
 
 /-- The phase fixup: address, the two phase-product registers, the positions, and `W` records. -/
@@ -117,20 +138,24 @@ def preRunwayAddC (bits gSep pieceLen rb anz : Nat) : Prop :=
 /-! ### The lookup-add chain -/
 
 def preRunwayAtC (w W bits gSep pieceLen ab anc lo hi rb anz ctrl cb : Nat) : Prop :=
-  Runway W bits gSep pieceLen ∧ 2 ≤ w ∧ anc = ab + w ∧ lo = ab + 2 * w ∧ hi = lo + 2 ^ (w / 2) ∧
+  Runway W bits gSep pieceLen ∧ 2 ≤ w ∧ 2 ^ (w + 1) - 1 ≤ 2 * bits + 1 ∧ anc = ab + w ∧
+    lo = ab + 2 * w ∧ hi = lo + 2 ^ (w / 2) ∧
     hi + 2 ^ (w - w / 2) ≤ ctrl ∧ rb + (2 * bits + 1) ≤ anz ∧ anz + (2 * bits + 1) ≤ ab ∧
     ctrl < Q ∧ Q ≤ cb ∧ cb + span w W ≤ D
 
 def preLaAtC (wExp wMul W bits gSep pieceLen src tgt anz zn eb ew k ctrl cb : Nat) : Prop :=
-  Runway W bits gSep pieceLen ∧ 2 ≤ wExp + wMul ∧ src + k * wMul + wMul ≤ anz ∧
+  Runway W bits gSep pieceLen ∧ 2 ≤ wExp + wMul ∧ 2 ^ (wExp + wMul + 1) - 1 ≤ 2 * bits + 1 ∧
+    src + k * wMul + wMul ≤ anz ∧
     tgt + (2 * bits + 1) ≤ anz ∧ anz + (2 * bits + 1) ≤ zn ∧
     zn + k * zone (wExp + wMul) + zone (wExp + wMul) ≤ eb ∧
     eb + ew * wExp + wExp ≤ ctrl ∧ ctrl < Q ∧ Q ≤ cb ∧ cb + span (wExp + wMul) W ≤ D
 
-/-- The multiplication layout: two work registers, the adder ancillas, then `nw` address zones,
-then the exponent window, all below the control. -/
+/-- The multiplication layout: two work registers, the adder ancillas (which hold the decoded
+lookup's flags and copies), then `nw` address zones, then the exponent window, all below the
+control. -/
 def GeoC (wExp wMul W bits gSep pieceLen pB wB anz zn eb ew nw ctrl : Nat) : Prop :=
-  Runway W bits gSep pieceLen ∧ 2 ≤ wExp + wMul ∧ pB + (2 * bits + 1) ≤ wB ∧
+  Runway W bits gSep pieceLen ∧ 2 ≤ wExp + wMul ∧ 2 ^ (wExp + wMul + 1) - 1 ≤ 2 * bits + 1 ∧
+    pB + (2 * bits + 1) ≤ wB ∧
     wB + (2 * bits + 1) ≤ anz ∧ anz + (2 * bits + 1) ≤ zn ∧ nw * wMul ≤ 2 * bits + 1 ∧
     zn + nw * zone (wExp + wMul) ≤ eb ∧ eb + ew * wExp + wExp ≤ ctrl ∧ ctrl < Q
 
@@ -143,7 +168,8 @@ def preMultC (wExp wMul W bits gSep pieceLen pB wB anz zn eb ew nw ctrl cb : Nat
     cb + 2 * nw * span (wExp + wMul) W ≤ D
 
 def preModExpC (wExp wMul W bits gSep pieceLen pB wB anz zn ew nm nw ctrl cb : Nat) : Prop :=
-  Runway W bits gSep pieceLen ∧ 2 ≤ wExp + wMul ∧ pB + (2 * bits + 1) ≤ wB ∧
+  Runway W bits gSep pieceLen ∧ 2 ≤ wExp + wMul ∧ 2 ^ (wExp + wMul + 1) - 1 ≤ 2 * bits + 1 ∧
+    pB + (2 * bits + 1) ≤ wB ∧
     wB + (2 * bits + 1) ≤ anz ∧ anz + (2 * bits + 1) ≤ zn ∧ nw * wMul ≤ 2 * bits + 1 ∧
     zn + nw * zone (wExp + wMul) ≤ ew ∧ ew + nm * wExp ≤ ctrl ∧ ctrl < Q ∧ Q ≤ cb ∧
     cb + nm * (2 * nw * span (wExp + wMul) W) ≤ D
@@ -252,10 +278,20 @@ def K : String → Contract
   | "cosetPrepFromZero" =>
       ⟨fun e o ↦ o = 0 ∧ preMulFromLow Q (val e "bits") (val e "cm") (val e "regBase")
         (val e "accBase") (val e "addBase"), fun _ ↦ 6⟩
-  | "unaryQROMSegCoh" =>
-      ⟨fun e o ↦ o = 0 ∧ preQROM Q D (val e "d") (val e "W") (val e "addrBase") (val e "ancBase")
+  | "decQROMCopies" | "decQROMCopiesInv" =>
+      ⟨fun e o ↦ o = 0 ∧ preCopies Q (val e "d") (val e "addrBase") (val e "cBase"), fun _ ↦ 0⟩
+  | "decQROMLevel" =>
+      ⟨fun e o ↦ o = 0 ∧ preLevel Q (val e "j") (val e "fBase") (val e "cBase"), fun _ ↦ 0⟩
+  | "decQROMUnlevel" =>
+      ⟨fun e o ↦ o = 0 ∧ preUnlevel Q D (val e "j") (val e "fBase") (val e "cBase") (val e "cb"),
+        fun _ ↦ 0⟩
+  | "decQROMWrite" =>
+      ⟨fun e o ↦ o = 0 ∧ preWrite Q (val e "d") (val e "W") (val e "fBase") (val e "posBase")
+        (val e "posStride") (val e "segLen") (val e "segStride"), fun _ ↦ 0⟩
+  | "decodedQROMSegCoh" =>
+      ⟨fun e o ↦ o = 0 ∧ preDecQROM Q D (val e "d") (val e "W") (val e "addrBase") (val e "fBase")
         (val e "posBase") (val e "posStride") (val e "segLen") (val e "segStride")
-        (val e "ctrlIdx") (val e "cb"), fun e ↦ val e "d"⟩
+        (val e "ctrlIdx") (val e "cb"), fun _ ↦ 1⟩
   | "cxLaRunwayAt" =>
       ⟨fun e o ↦ o = 0 ∧ preRunwayAtC Q D (val e "w") (val e "W") (val e "bits") (val e "gSep")
         (val e "pieceLen") (val e "addrBase") (val e "ancBase") (val e "ppLow") (val e "ppHigh")
@@ -333,7 +369,7 @@ scoped macro "gadget_intro" : tactic => `(tactic| (
   simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preCell, preAdder,
       preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
       preFlips, preParity,
-      preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
+      preCopies, preLevel, preUnlevel, preWrite, preDecQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
       preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
       preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] at hpre ⊢))
 
@@ -345,7 +381,7 @@ scoped macro "call_k" ps:term : tactic => `(tactic| (
       List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCell, preAdder,
       preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
       preFlips, preParity,
-      preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
+      preCopies, preLevel, preUnlevel, preWrite, preDecQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
       preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
       preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] <;>
     simp))
@@ -364,7 +400,7 @@ scoped macro "callk" : tactic => `(tactic| (
       List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCell, preAdder,
       preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
       preFlips, preParity,
-      preQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
+      preCopies, preLevel, preUnlevel, preWrite, preDecQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
       preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
       preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] <;>
     simp))

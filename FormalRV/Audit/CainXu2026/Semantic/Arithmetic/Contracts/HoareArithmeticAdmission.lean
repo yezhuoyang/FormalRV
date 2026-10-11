@@ -54,5 +54,30 @@ theorem windows_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   rw [← hcount, Nat.mul_comm (v "wMul")] at hdiv
   exact ⟨by omega, hfit⟩
 
+private def fitField : SProp' :=
+  .cmp .le (.sub (.pow (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1))) (.lit 1)) width
+
+/-- The decoded lookup's flag and copy wires, `2^(wExp + wMul + 1) - 1` of them, fit the padded
+register's width: they lie in the band of the adder's ancillas. -/
+theorem fit_of_top (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (htop : SProp'.holds cxDefs (F + 5) c cxTopReq.requires) :
+    2 ^ (v "wExp" + v "wMul" + 1) - 1 ≤ registerWidth v := by
+  have hf : SProp'.holds cxDefs (F + 5) c (.and (.cmp .lt (.lit 0) (.var "gSep")) fitField) := by
+    unfold cxTopReq at htop
+    simp only [fitField, width, SProp'.holds] at htop ⊢
+    tauto
+  have hg : 0 < v "gSep" := lt_of_holds _ _ _ _ _ _ _
+    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hf.1
+  have vv (f : Nat) (name : String) := valN_var cxDefs f c name (v name) (hv name)
+  have wr := ResourceProof.regWidth_value_at (F + 2) c _ _ _ _ _ _
+    (vv _ "bits") (vv _ "gSep") (vv _ "pieceLen") (by omega)
+  change SExpr.evalF cxDefs (F + 5) c width = _ at wr
+  exact le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _
+      (valN_add _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul")) (valN_lit _ _ _ _)))
+    (valN_lit _ _ _ _) Nat.one_le_two_pow) wr hf.2
+
 #verify_clean windows_of_top
+#verify_clean fit_of_top
 end FormalRV.Audit.CainXu2026.HoareArithmeticAdmission

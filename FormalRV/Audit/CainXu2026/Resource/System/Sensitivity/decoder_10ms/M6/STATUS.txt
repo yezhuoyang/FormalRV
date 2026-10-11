@@ -1,3 +1,0 @@
-The decoder_10ms point on M6 did not finish: exit 127 after 6,656 s. The memory guard stopped the compile when
-free memory fell below its floor, under other sessions' load. Rerun it with the M6 command and this point's
-machine file, with at least 16 GB free.

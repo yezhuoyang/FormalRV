@@ -1053,14 +1053,12 @@
  {
   "name": "step_pow",
   "verdict": "REAL_DUPLICATE",
-  "reason": "Same reason as half_pow.",
+  "reason": "Same reason as half_pow. The Cain-Xu copy left with its unary lookup's admission proof on 2026-10-11; one copy remains.",
   "keep": "FormalRV/Descent/Passes/AdmitContract.lean",
   "replace": [
-   "FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean",
    "FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/Admission/Lookup.lean"
   ],
   "claimed_copies": [
-   "FormalRV/Audit/CainXu2026/Semantic/Compilation/Admission/Lookup.lean (formalrv-8e,formalrv-46)",
    "FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/Admission/Lookup.lean (formalrv-46)",
    "FormalRV/Descent/Passes/AdmitContract.lean (formalrv-46; proposed home)"
   ]

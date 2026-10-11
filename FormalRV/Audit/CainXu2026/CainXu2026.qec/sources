@@ -53,7 +53,12 @@ mulInPlaceConst.qec
 mulFromLowConst.qec
 cosetPrepFromZero.qec
 copyWindowTo.qec
-unaryQROMSegCoh.qec
+decQROMCopies.qec
+decQROMCopiesInv.qec
+decQROMLevel.qec
+decQROMUnlevel.qec
+decQROMWrite.qec
+decodedQROMSegCoh.qec
 powerProduct.qec
 powerProductRelease.qec
 maskedPhaseParity.qec

@@ -43,7 +43,12 @@ mulInPlaceConst.qppm
 mulFromLowConst.qppm
 cosetPrepFromZero.qppm
 copyWindowTo.qppm
-unaryQROMSegCoh.qppm
+decQROMCopies.qppm
+decQROMCopiesInv.qppm
+decQROMLevel.qppm
+decQROMUnlevel.qppm
+decQROMWrite.qppm
+decodedQROMSegCoh.qppm
 powerProduct.qppm
 powerProductRelease.qppm
 maskedPhaseParity.qppm
@@ -102,7 +107,12 @@ mulInPlaceConst.spec.qppm
 mulFromLowConst.spec.qppm
 cosetPrepFromZero.spec.qppm
 copyWindowTo.spec.qppm
-unaryQROMSegCoh.spec.qppm
+decQROMCopies.spec.qppm
+decQROMCopiesInv.spec.qppm
+decQROMLevel.spec.qppm
+decQROMUnlevel.spec.qppm
+decQROMWrite.spec.qppm
+decodedQROMSegCoh.spec.qppm
 powerProduct.spec.qppm
 powerProductRelease.spec.qppm
 maskedPhaseParity.spec.qppm

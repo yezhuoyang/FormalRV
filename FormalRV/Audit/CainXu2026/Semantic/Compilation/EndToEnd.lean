@@ -80,8 +80,11 @@ theorem run_of_top (F : Nat) (c : Ctx) (v : String → Nat)
 
 /-- ★★★★★★★ **`CainXu2026.qppm` meets `cainxu2026` at every parameter point meeting the row's
 `requires`**, within the certified synthesis budget `Σ ctEps` (at most `2·10⁻⁹` per request), with
-no admission or synthesis hypothesis. -/
-theorem artifact_meets_spec_e2e
+no admission or synthesis hypothesis.
+
+Conditional on `CxLA.LaRunwayRow`: the lookup-add step `cxLaRunwayAt`, over the decoded
+lookup, meets its row (the open obligation of the decoded-lookup program). -/
+theorem artifact_meets_spec_e2e (hLA : CxLA.LaRunwayRow)
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -115,6 +118,7 @@ theorem artifact_meets_spec_e2e
   have hg := HoareModExpInputLayout.topGeometry_of_top (F + 1) c v hv htop5
   have hx := HoareIQFTAdmission.extra_conditions_of_top (F + 3) c v hv htop3
   have hwin := HoareArithmeticAdmission.windows_of_top (F + 1) c v hv htop5
+  have hfitD := HoareArithmeticAdmission.fit_of_top (F + 1) c v hv htop5
   have hrun := run_of_top (F + 1) c v hv htop5
   have hq := HoareIQFTRequires.conditions_of_top (F + 5) c v hv htop
   -- admission, from the contracts
@@ -123,8 +127,8 @@ theorem artifact_meets_spec_e2e
       AdmitL (AdmitCall cxSourceGadgets (SynthOK D aenv) D aenv (v "wExp" + v "wMul" + 12))
         (SynthOK D aenv) D aenv env 0 R := fun R hR ↦
     admit_of_contracts (Admission.libK (v "ctrlWire" + 1) D aenv hQD) _ env 0 R
-      (Admission.main_admitted (v "ctrlWire" + 1) D aenv v env hargs hg hx.2.2.2.1 hwin.2 hrun
-        hq.cover rfl hdata R hR)
+      (Admission.main_admitted (v "ctrlWire" + 1) D aenv v env hargs hg hx.2.2.2.1 hwin.2 hfitD
+        hrun hq.cover rfl hdata R hR)
   -- the pins and the endpoint
   obtain ⟨T0, hT0, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
   have hgs := gadgets_are_the_compilation
@@ -142,7 +146,7 @@ theorem artifact_meets_spec_e2e
     intro Cs hCs
     refine semanticAt_of_gAt (k := 6 * (v "wExp" + v "wMul") + 48) (reader := venv)
       (fun f ↦ ?_) hCs
-    have h := CxTop.cx_top_semantic F f env venv aenv c v T tb hv hargs hrecord hTT hTB
+    have h := CxTop.cx_top_semantic hLA F f env venv aenv c v T tb hv hargs hrecord hTT hTB
       hT hB hreq
     rwa [gadgets_are_the_rows, program_is_the_row] at h
   refine ⟨?_, fun f F' sites r hfit hsites hrec ↦ ?_⟩

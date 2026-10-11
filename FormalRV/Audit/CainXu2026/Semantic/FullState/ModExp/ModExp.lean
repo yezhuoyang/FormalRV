@@ -85,9 +85,9 @@ theorem mex_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       (∀ m, m < nM → ∀ p, p < 2 → ∀ k, k < nW →
         UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
           T tb) ∧
-      MaFacts bits g L lg wb anz az := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
-    h20, h21, h22, h23, h24, h25, h26, h27⟩ := hr
+      MaFacts wE wM bits g L lg wb anz az := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, hfit, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+    h19, h20, h21, h22, h23, h24, h25, h26, h27⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (meBindsC "ctrlIdx" "eBase" dim wE wM W bits g L pb wb az xw nM nW tSize ctrl
@@ -146,7 +146,11 @@ theorem mex_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (maW_value _ (hc.get "wExp" wE)
         (hc.get "wMul" wM) _ _)) h25⟩, ?_, ?_,
     hL2, le_of_holds _ _ _ _ _ _ _ vp vL h19,
-    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h20, h8', h9'⟩
+    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h20, h8', h9',
+    le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit⟩
   · intro m hm p hp k hk a ha
     have hcp := (hc.push "m" m (by simp)).push "pass" p (by simp)
     have e26 := h26 m (by rw [valN_toN (v _ _ _ (hc.get "numMults" nM) _)]; exact hm) p
@@ -197,13 +201,13 @@ theorem mex_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     (hTab : ∀ m, m < nM → ∀ p, p < 2 → ∀ k, k < nW →
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
         T tb)
-    (hR : MaFacts bits g L lg wb anz az) :
+    (hR : MaFacts wE wM bits g L lg wb anz az) :
     SProp'.holds CxFullLeaves.cxNewDefs (F + 6) c sMEx.requires := by
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (meBindsC "ctrlIdx" "eBase" dim wE wM W bits g L pb wb az xw nM nW tSize ctrl
     cb) := hc.mono (by simp)
-  obtain ⟨hL2, hlo, hhi, h8', h9'⟩ := hR
+  obtain ⟨hL2, hlo, hhi, h8', h9', hfit⟩ := hR
   have hrw := regWidth_value CxFullLeaves.cxNewDefs new_regWidth_lookup new_pieceCount_lookup
     new_ceilDiv_lookup (F + 3) c _ _ _ bits g L (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) G.hg
@@ -223,6 +227,10 @@ theorem mex_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     holds_eq _ _ _ _ _ _ _ (hnv _) hcd G.hnWc,
     holds_le _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (hnv _) (v _ _ _ (hc.get "wMul" wM) _))
       hrw G.hnwr,
+    holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
       (v _ _ _ (hc.get "wBase" wb) _) G.hpw,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
@@ -628,8 +636,10 @@ theorem mex_values (F : Nat) (c : Ctx)
 /-! ### The parsed call and its row -/
 
 set_option maxHeartbeats 4000000 in
-/-- ★★ **`cxModExp`, THE PARSED CALL AND ITS ROW**, from its multiplications' rows only. -/
-theorem mex_parsedCall (F G dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctrl cb : Nat)
+/-- ★★ **`cxModExp`, THE PARSED CALL AND ITS ROW**, from its multiplications' rows only; the
+lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
+theorem mex_parsedCall (hLA : CxLA.LaRunwayRow)
+    (F G dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mexBinds dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctrl cb))
     (aenv : ArrEnv) (hT : ∀ n, arrAt aenv "T" n = T n)
@@ -647,7 +657,7 @@ theorem mex_parsedCall (F G dim wE wM W bits g L lg pb wb anz az xw nM nW tSize 
       ctrl (cb + s * (2 * nW * laM (wE + wM) W)))) (mulxBinds dim wE wM W bits g L lg pb wb anz az
         xw s s nW tSize ctrl (cb + s * (2 * nW * laM (wE + wM) W))) := fun s ↦ by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have hcall := fun s ↦ CxMul.mulx_parsedCall F G dim wE wM W bits g L lg pb wb anz az xw s s nW
+  have hcall := fun s ↦ CxMul.mulx_parsedCall hLA F G dim wE wM W bits g L lg pb wb anz az xw s s nW
     tSize ctrl (cb + s * (2 * nW * laM (wE + wM) W)) T tb _ (bk s) aenv hT htb harrT harr
     (("m", s) :: eenv) venv
   choose Cm hlow hrow using hcall
@@ -661,9 +671,9 @@ theorem mex_parsedCall (F G dim wE wM W bits g L lg pb wb anz az xw nM nW tSize 
         (∀ m, m < nM → ∀ p, p < 2 → ∀ k, k < nW →
           UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
             T tb) ∧
-        MaFacts bits g L lg wb anz az
+        MaFacts wE wM bits g L lg wb anz az
     · obtain ⟨G0, hTW, hTab, hMF⟩ := hG
-      have ⟨hL2, hlo, hhi, h8, h9⟩ := hMF
+      have ⟨hL2, hlo, hhi, h8, h9, _⟩ := hMF
       have hazd : anz + (bits + g - 1) / g * (2 * L + 1) ≤ dim := by
         have := G0.hze; have := G0.hxc; have := G0.hcd; omega
       have LY := me_lay G0
@@ -726,7 +736,7 @@ theorem mex_rowAction (F dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctr
     (hTab : ∀ m, m < nM → ∀ p, p < 2 → ∀ k, k < nW →
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + p) * nW + k) * tSize)
         T tb)
-    (hR : MaFacts bits g L lg wb anz az)
+    (hR : MaFacts wE wM bits g L lg wb anz az)
     (C : BaseCom dim) (hrow : Block sMEx CxFullLeaves.cxNewDefs (F + 2 * nM + 12) c dim C) :
     MargAction C (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb
         (nM * (2 * nW * laM (wE + wM) W)) (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))

@@ -1,4 +1,4 @@
-import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.UnaryQrom
+import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.Unlookup
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -8,10 +8,17 @@ set_option maxHeartbeats 1000000
 CainXu's lookup-add is GE2021's lookup-add with the lookup output right after the target
 register's pieces (`ob = runBase + P·L`) and its runway adder (`qclaRunwayAddC`) needing the
 ancilla band `anzBase` clear. Its spec is that text with the control named `ctrlIdx` and every word
-read with that band clear, so its row is GE2021's chain `la_chainV` at the precomposition
-`v = clear anzBase`. The row is checked on CainXu's own define table, whose `regWidth` is
-`pieceCount·(2·pieceLen + 1)`; the words' defines are GE2021's. Each call enters through its own
-row: `uqx_rowAction`, `runway_rowAction` and `unlx_rowAction`. -/
+read with that band clear. The row is checked on CainXu's own define table, whose `regWidth` is
+`pieceCount·(2·pieceLen + 1)`; the words' defines are GE2021's.
+
+**The lookup is the decoded one (`decodedQROMSegCoh`, owner decision 2026-10-11), and this row is
+not yet proved over it.** The unary lookup's proof (GE2021's chain `la_chainV` from the rows of
+`unaryQROMSegCoh`, the runway adder and `cxUnlookup`) left with the unary gadget. Until the
+decoded lookup's rows are proved, the statement of the row is the named hypothesis `LaRunwayRow`
+below, and every theorem that rests on it takes it as an explicit argument, up to the top
+theorem. What is proved here without it: the requires decoded and re-encoded (`lax_geom`,
+`lax_req`), the lowering of the gadget's body from its three calls' lowerings (`lax_lower`), and
+the row's marginal action read from the row (`lax_rowAction`). -/
 
 namespace CxLA
 
@@ -148,6 +155,10 @@ def RunFacts (bits g L lg rb anz ab : Nat) : Prop :=
   0 < bits ∧ 2 < L ∧ 2 ^ lg ≤ L ∧ L < 2 * 2 ^ lg ∧
     rb + (bits + g - 1) / g * (2 * L + 1) ≤ anz ∧ anz + (bits + g - 1) / g * (2 * L + 1) ≤ ab
 
+/-- the decoded lookup's flags and address copies (`2^(w+1) - 1` wires) fit in the runway
+adder's ancilla band, which is where the gadget puts them -/
+def DecFit (w bits g L : Nat) : Prop := 2 ^ (w + 1) - 1 ≤ (bits + g - 1) / g * (2 * L + 1)
+
 theorem lax_geom (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat}
     {T tb : Nat → Nat} (hc : Binds c (laxBinds dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
@@ -155,8 +166,8 @@ theorem lax_geom (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ct
     (hr : SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sLAx.requires) :
     LAGeom dim W g L ((bits + g - 1) / g) rb w ab anc pl ph ctrl cb ∧
       (∀ a, a < 2 ^ w → T (tv + a) < 2 ^ W) ∧ UNLTable W (w / 2) (w - w / 2) tv T tb ∧
-      RunFacts bits g L lg rb anz ab := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+      RunFacts bits g L lg rb anz ab ∧ DecFit w bits g L := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hfit, h12, h13, h14, h15, h16, h17, h18,
     h19⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var CxFullLeaves.cxNewDefs fu c' s x hs
@@ -200,9 +211,13 @@ theorem lax_geom (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ct
       (readsAt_var (hc.get "tOff" tv) (by decide) (by decide)) harrT harr
       ((cx_pfHolds (F + 4) c _ (by simp [SProp'.appsOf, SExpr.appsOf, GEFullStatePilot.tbarLaw,
         pfDefs])).mpr h19),
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h1, hL2,
-    le_of_holds _ _ _ _ _ _ _ vp vL h6,
-    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h7, hra1, hra2⟩
+    ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h1, hL2,
+      le_of_holds _ _ _ _ _ _ _ vp vL h6,
+      lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h7, hra1, hra2⟩,
+    le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "w" w) _) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) rW hfit⟩
   intro a ha
   have hca : Binds (c.withVar "a" (a : ℂ))
       (laxBinds dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb) :=
@@ -227,7 +242,7 @@ theorem lax_req (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ctr
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
     (G : LAGeom dim W g L ((bits + g - 1) / g) rb w ab anc pl ph ctrl cb)
     (hTW : ∀ a, a < 2 ^ w → T (tv + a) < 2 ^ W) (hT : UNLTable W (w / 2) (w - w / 2) tv T tb)
-    (hR : RunFacts bits g L lg rb anz ab) :
+    (hR : RunFacts bits g L lg rb anz ab) (hfit : DecFit w bits g L) :
     SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sLAx.requires := by
   have ⟨hg, hL, hw, hW, hgL, hWP, hro, hoa, hab, hap, hlh, hhc, hcc, hcbd⟩ := G
   obtain ⟨hb, h2L, hlo, hhi, hra1, hra2⟩ := hR
@@ -256,6 +271,10 @@ theorem lax_req (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ctr
       (v _ _ _ (hc.get "anzBase" anz) _) hra1,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _) rW)
       (v _ _ _ (hc.get "addrBase" ab) _) hra2,
+    holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+        (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "w" w) _) (valN_lit _ _ _ _)))
+      (valN_lit _ _ _ _) Nat.one_le_two_pow) rW hfit,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ancBase" anc) _) hab,
     holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
@@ -320,7 +339,7 @@ end Frames
 theorem lax_lower (dim fuel w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat)
     (aenv : ArrEnv) (env venv : VarEnv) (C1 C2 C3 : BaseCom dim)
     (h1 : (elabAt cxGadgets aenv (fuel + 6 * w + 31) env
-      (.call "unaryQROMSegCoh" [.lit w, .lit W, .lit ab, .lit anc,
+      (.call "decodedQROMSegCoh" [.lit w, .lit W, .lit ab, .lit anz,
         .lit (rb + (bits + g - 1) / g * L), .lit 1, .lit g, .lit (L + 1), .lit ctrl,
         .lit 0, .lit tv, .lit cb] .idM)).toBaseCom aenv dim venv 0 = some C1)
     (h2 : (elabAt cxGadgets aenv (fuel + 6 * w + 30) env
@@ -339,7 +358,7 @@ theorem lax_lower (dim fuel w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat
         .lit ab, .lit anc, .lit pl, .lit ph, .lit rb, .lit anz, .lit ctrl, .lit tv, .lit cb]
         .idM) =
       .seq (elabAt cxGadgets aenv (fuel + 6 * w + 31) env
-        (.call "unaryQROMSegCoh" [.lit w, .lit W, .lit ab, .lit anc,
+        (.call "decodedQROMSegCoh" [.lit w, .lit W, .lit ab, .lit anz,
           .lit (rb + (bits + g - 1) / g * L), .lit 1, .lit g, .lit (L + 1), .lit ctrl,
           .lit 0, .lit tv, .lit cb] .idM))
         (.seq (elabAt cxGadgets aenv (fuel + 6 * w + 30) env
@@ -361,10 +380,34 @@ def laxDefs : List String :=
   pfDefs ++ ["pieceCount", "ceilDiv", "measLookupAdd", "measQROM", "measUnlookup",
     "measPPRelease", "toffPP", "runwayLookupAdd"]
 
-/-! ### The parsed call and its row -/
+/-! ### The parsed call and its row
 
-/-- ★★ **`cxLaRunwayAt`, THE PARSED CALL AND ITS ROW**, from its three calls' rows only. -/
-theorem lax_parsedCall (F G dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat)
+**OPEN OBLIGATION (2026-10-11).** `LaRunwayRow` is the statement that every parsed call of
+`cxLaRunwayAt` lowers and meets its row. It was a theorem while the lookup was the unary one. For
+the decoded lookup it is to be proved from the rows of `decodedQROMSegCoh` (and of its five
+gadgets `decQROMCopies`, `decQROMLevel`, `decQROMWrite`, `decQROMUnlevel`, `decQROMCopiesInv`),
+of `qclaRunwayAddC` and of `cxUnlookup`, the last two of which are proved (`runway_parsedCallId`,
+`unlx_parsedCall`). It is a hypothesis, not an axiom: `lax_parsedCall` and everything above it
+take it as an argument, and it appears in the statement of the top theorem. -/
+
+/-- ★★ **THE OPEN ROW: every parsed call of `cxLaRunwayAt` lowers and meets its row.** -/
+def LaRunwayRow : Prop :=
+  ∀ (F G dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat) (T tb : Nat → Nat) (c : Ctx),
+    Binds c (laxBinds dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb) → ∀ (aenv : ArrEnv),
+    (∀ n, arrAt aenv "T" n = T n) →
+    aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb) →
+    (∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) →
+    (∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) → ∀ (eenv venv : List (String × Nat)),
+    ∃ C : BaseCom dim,
+      (elabAt cxGadgets aenv (G + 6 * w + 33) eenv
+        (.call "cxLaRunwayAt" [.lit w, .lit W, .lit bits, .lit g, .lit L, .lit lg,
+          .lit ab, .lit anc, .lit pl, .lit ph, .lit rb, .lit anz, .lit ctrl, .lit tv, .lit cb]
+          .idM)).toBaseCom aenv dim venv 0 = some C
+      ∧ Block sLAx CxFullLeaves.cxNewDefs (F + 12) c dim C
+
+/-- `cxLaRunwayAt`, the parsed call and its row, under the open row -/
+theorem lax_parsedCall (hLA : LaRunwayRow)
+    (F G dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (laxBinds dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb)) (aenv : ArrEnv)
     (hT : ∀ n, arrAt aenv "T" n = T n)
@@ -376,82 +419,9 @@ theorem lax_parsedCall (F G dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb :
         (.call "cxLaRunwayAt" [.lit w, .lit W, .lit bits, .lit g, .lit L, .lit lg,
           .lit ab, .lit anc, .lit pl, .lit ph, .lit rb, .lit anz, .lit ctrl, .lit tv, .lit cb]
           .idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sLAx CxFullLeaves.cxNewDefs (F + 12) c dim C := by
-  have b1 : Binds (bindCtx c (uqBindsN "ctrlIdx" dim w W ab anc (rb + (bits + g - 1) / g * L) 1 g
-      (L + 1) ctrl 0 tv cb)) (uqBindsN "ctrlIdx" dim w W ab anc (rb + (bits + g - 1) / g * L) 1
-        g (L + 1) ctrl 0 tv cb) := by simp [Binds, bindCtx, Ctx.lookupVar]
-  have b2 : CxFullLeaves.RunLk (bindCtx c [("dim", dim), ("bits", bits), ("gSep", g),
-      ("pieceLen", L), ("lg", lg), ("runBase", rb), ("ancBase", anz)]) dim bits g L lg rb anz := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [bindCtx, Ctx.lookupVar]
-  have b3 : Binds (bindCtx c (unlBinds dim W (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab pl ph
-      tv (cb + 2 ^ w - 1))) (unlBinds dim W (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab pl ph
-        tv (cb + 2 ^ w - 1)) := by simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C1, l1, r1⟩ := CxUQ.uqx_parsedCall w F (G + 23) dim W ab anc
-    (rb + (bits + g - 1) / g * L) 1 g (L + 1) ctrl 0 tv cb T _ b1 aenv hT harrT eenv venv
-  obtain ⟨C2, l2, r2⟩ := CxFullLeaves.runway_parsedCallId F (G + 6 * w + 5) dim bits g L lg rb
-    anz _ b2 aenv eenv venv
-  obtain ⟨C3, l3, r3⟩ := CxUnl.unlx_parsedCall F (G + 6 * w + 12) dim W
-    (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab pl ph tv (cb + 2 ^ w - 1) T tb _ b3 aenv htb
-    harrT harr eenv venv
-  rw [show G + 23 + 6 * w + 8 = G + 6 * w + 31 by omega] at l1
-  rw [show G + 6 * w + 5 + 25 = G + 6 * w + 30 by omega] at l2
-  rw [show G + 6 * w + 12 + 18 = G + 6 * w + 30 by omega] at l3
-  refine ⟨_, lax_lower dim G w W bits g L lg ab anc pl ph rb anz ctrl tv cb aenv eenv venv
-    C1 C2 C3 l1 l2 l3, ?_⟩
-  have hx := fun g' z ↦ hc.word (by simp) g' z
-  by_cases hG : LAGeom dim W g L ((bits + g - 1) / g) rb w ab anc pl ph ctrl cb ∧
-      (∀ a, a < 2 ^ w → T (tv + a) < 2 ^ W) ∧ UNLTable W (w / 2) (w - w / 2) tv T tb ∧
-      RunFacts bits g L lg rb anz ab
-  · obtain ⟨G0, hTW, hTab, hb, h2L, hlo, hhi, hra1, hra2⟩ := hG
-    have ⟨hg, hL, hw, hW, hgL, hWP, hro, hoa, hab, hap, hlh, hhc, hcc, hcbd⟩ := G0
-    have := Nat.two_pow_pos (w / 2)
-    have := Nat.two_pow_pos (w - w / 2)
-    have := Nat.two_pow_pos w
-    have e : (bits + g - 1) / g * (2 * L + 1) =
-        (bits + g - 1) / g * L + (bits + g - 1) / g * (L + 1) := by ring
-    have hM : laM w W = 2 ^ w - 1 + (W + pprM (w / 2) + pprM (w - w / 2)) := rfl
-    have hinj : PosInj (rb + (bits + g - 1) / g * L) 1 g (L + 1) W := la_posInj hg hgL
-    have pb := fun (i : Nat) (hi : i < W) ↦ la_pos_band G0 hi
-    have UQG : UQGeom dim W (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab anc ctrl cb :=
-      ⟨hW, hg, Nat.one_pos, hab, by omega, hcc, hinj,
-        fun m hm j hj ↦ by have := pb m hm; omega, fun m hm j hj ↦ by have := pb m hm; omega,
-        fun m hm ↦ by have := pb m hm; omega, fun m hm ↦ by have := pb m hm; omega, by omega⟩
-    have UG : UNLGeom dim W (rb + (bits + g - 1) / g * L) 1 g (L + 1) w (w / 2) (w - w / 2) ab
-        pl ph (cb + 2 ^ w - 1) :=
-      ⟨hW, by omega, by omega, by omega, hg, Nat.one_pos, hinj,
-        fun m hm S hS ↦ by have := pb m hm; omega, fun m hm S hS ↦ by have := pb m hm; omega,
-        fun m hm j hj ↦ by have := pb m hm; omega, fun m hm ↦ by have := pb m hm; omega,
-        by omega, hlh, by omega, by omega, fun m hm ↦ by have := pb m hm; omega, by omega⟩
-    have m1 := CxUQ.uqx_rowAction F dim w W ab anc (rb + (bits + g - 1) / g * L) 1 g (L + 1)
-      ctrl 0 tv cb T _ b1 harrT UQG C1 r1
-    have m2 := CxFullLeaves.runway_rowAction F dim bits g L lg rb anz _ b2 hb hg h2L hlo hhi
-      hra1 (by omega) C2 r2
-    have m3 := CxUnl.unlx_rowAction F dim W (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab pl
-      ph tv (cb + 2 ^ w - 1) T tb _ b3 harrT harr UG hTab C3 r3
-    have hI : BandFrame (fun z ↦ setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) cb
-        (cb + 2 ^ w - 1) := bandFrame_setRegN _ _ 0 cb _ (Or.inl (by omega))
-    exact block_of_gapState sLAx CxFullLeaves.cxNewDefs (F + 12) dim c _
-      (laPreEc "ctrlIdx" laObE laOwE anzE) (.var "cb") laHI (laQEc "ctrlIdx" laObE laOwE anzE)
-      (fun z ↦ laPreN ((bits + g - 1) / g) L rb w anc pl ph ctrl cb W
-        (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
-      (fun z ↦ laQN ((bits + g - 1) / g) L g rb w ab anc pl ph ctrl tv T
-        (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb (cb + laM w W)
-      lax_binders lax_assumes lax_ensures (hc.get "dim" dim) (by omega) hcbd
-      (fun g' _ z ↦ fcast (laPreEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z))
-        (anzE_value F _ ((hx g' z).mono (by simp)) (wordVar c g' z) hg)
-        (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).1
-        (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).2) (by omega))
-      (fun g' _ z ↦ fcast (laQEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z)) harrT
-        (anzE_value F _ ((hx g' z).mono (by simp)) (wordVar c g' z) hg)
-        (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).1
-        (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).2 hg) (by omega))
-      (fun g' _ z ↦ valN_var _ _ _ _ _ ((hx g' z).get "cb" cb))
-      (fun g' _ z ↦ fcast (laHI_valueD _ cx_laBuild (F + 8) _ (lax_sub (hx g' z))) (by omega))
-      (fun g' _ ↦ la_chainV G0 hTW C1 C2 C3 m1 _ m2 hI (hI.comp (la_fSum0 G0))
-        (fun z ↦ setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)
-        (fun z hz ↦ setRegN_lt hz (by omega)) (lax_fix G0 hra1 hra2) m3 g')
-  · exact block_of_not_req sLAx CxFullLeaves.cxNewDefs (F + 12) dim c _ lax_binders
-      (fun g' hr ↦ hG (lax_geom (F + 8) _ (hc.amp g') harrT harr hr))
+      ∧ Block sLAx CxFullLeaves.cxNewDefs (F + 12) c dim C :=
+  hLA F G dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb T tb c hc aenv hT htb harrT harr eenv
+    venv
 
 /-- ★ the `cxLaRunwayAt` row's marginal action, read from the row alone -/
 theorem lax_rowAction (F dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat)
@@ -461,7 +431,7 @@ theorem lax_rowAction (F dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Na
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
     (G : LAGeom dim W g L ((bits + g - 1) / g) rb w ab anc pl ph ctrl cb)
     (hTW : ∀ a, a < 2 ^ w → T (tv + a) < 2 ^ W) (hTab : UNLTable W (w / 2) (w - w / 2) tv T tb)
-    (hR : RunFacts bits g L lg rb anz ab)
+    (hR : RunFacts bits g L lg rb anz ab) (hfit : DecFit w bits g L)
     (C : BaseCom dim) (hrow : Block sLAx CxFullLeaves.cxNewDefs (F + 12) c dim C) :
     MargAction C (fun z ↦ laPreN ((bits + g - 1) / g) L rb w anc pl ph ctrl cb W
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
@@ -486,7 +456,7 @@ theorem lax_rowAction (F dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Na
       (laObE_value (F + 4) _ (lax_sub (hx g' z)) G.hg).2 G.hg) (by omega))
     (fun g' _ z ↦ valN_var _ _ _ _ _ ((hx g' z).get "cb" cb))
     (fun g' _ z ↦ fcast (laHI_valueD _ cx_laBuild (F + 8) _ (lax_sub (hx g' z))) (by omega))
-    (fun g' ↦ lax_req (F + 8) _ (hc.amp g') harrT harr G hTW hTab hR) hrow
+    (fun g' ↦ lax_req (F + 8) _ (hc.amp g') harrT harr G hTW hTab hR hfit) hrow
 
 #verify_clean lax_sub
 #verify_clean anzE_value

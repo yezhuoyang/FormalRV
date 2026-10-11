@@ -1,0 +1,12 @@
+gadget decQROMUnlevel[q: dim, c: cb + 2^j](j, fBase, cBase, cb):
+  for 0 ≤ i < 2^j:
+    CX(fBase + 2^j + i, fBase + i)
+  for 0 ≤ i < 2^j:
+    H(fBase + 2^j + i)
+    measure fBase + 2^j + i ↦ c[cb + i]
+    when c[cb + i]:
+      H(cBase + 2^j - 1 + i)
+      CX(fBase + i, cBase + 2^j - 1 + i)
+      H(cBase + 2^j - 1 + i)
+      X(fBase + 2^j + i)
+

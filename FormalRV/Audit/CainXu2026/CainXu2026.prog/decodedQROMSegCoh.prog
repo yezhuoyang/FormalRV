@@ -1,0 +1,11 @@
+gadget decodedQROMSegCoh[q: dim, c: cb + 2^d - 1](d, W, addrBase, fBase, posBase, posStride, segLen, segStride, ctrlIdx, base, tOff, cb):
+  CX(ctrlIdx, fBase)
+  decQROMCopies(d, addrBase, fBase + 2^d) @ id()
+  for 0 ≤ j < d:
+    decQROMLevel(j, fBase, fBase + 2^d) @ id()
+  decQROMWrite(d, W, fBase, posBase, posStride, segLen, segStride, base, tOff) @ id()
+  for 0 ≤ t < d:
+    decQROMUnlevel(d - 1 - t, fBase, fBase + 2^d, cb + (2^t - 1)*2^(d - t)) @ id()
+  decQROMCopiesInv(d, addrBase, fBase + 2^d) @ id()
+  CX(ctrlIdx, fBase)
+

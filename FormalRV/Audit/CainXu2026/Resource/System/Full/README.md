@@ -1,8 +1,8 @@
 # Cain–Xu: full-program inputs and provenance
 
-[System milestone](../README.md) · [Gap guide](../../README.md)
+[System resources](../README.md) · [Gap guide](../../README.md)
 
-The paper-root stages contain the whole Shor program. **Fresh generation and exact historical replay are different tasks.** M6 used the machine and contracts saved with M6; the `Full/` inputs have since changed.
+The paper-root stages contain the whole Shor program, with the decoded lookup since 2026-10-11. The inputs below are the ones a compile of it reads. No compile of it has finished yet ([system resources](../README.md)).
 
 ## Generate a fresh candidate
 
@@ -12,7 +12,7 @@ From the repository root after building the compiler:
 python scripts/regenerate_paper_listings.py --papers CainXu2026 --dump --out compiler/_scratch/readme-cainxu-20261007
 ```
 
-The script reads the installed QEC stage, current machine, system contracts and paper-point inputs. It saves the candidate, checker logs and optional dump under scratch and does not install them. It uses current pass options, including options added after M6. A successful compile still needs independent VM replay.
+The script reads the installed QEC stage, current machine, system contracts and paper-point inputs. It saves the candidate, checker logs and optional dump under scratch and does not install them. A successful compile still needs independent VM replay.
 
 | Input | Meaning |
 |---|---|
@@ -21,13 +21,22 @@ The script reads the installed QEC stage, current machine, system contracts and 
 | [Paper point](CainXu2026.paper_point.inputs) | Parameter/input instance used for this lane |
 | [Semantic point check](../../../Semantic/Validation/PaperPointRequires.lean) | The source's requirements at its certified witness |
 
-## Revisit M6
+## How the lower stages were generated
 
-The [M6 directory](../Milestones/M6_s2_sccx_all) contains its saved machine and contracts, compiler revision/dirty-tree record, listing hash, logs and span calculations. Its recorded joined listing hash is `588bc66b09360f11254b4f6d14009578`; the saved point calculation is 571,649.725 days. Neither is a fresh replay in this documentation update.
+`CainXu2026.qppm` is the rule-based compilation of the source (`progc --write CainXu2026`; the Lean module
+`Semantic/Compilation/ArtifactIsTheCompilation.lean` pins it to the pass chain). `CainXu2026.qec` is its lowering
+to LP24, run from the repository root:
 
-The [QEC command record](../Milestones/M5_s2_sccx_all/r1_command.txt) includes fused fanout. The old October 4 recipe omitted it because shared-block families were then unsupported; that refusal is superseded. Current stages are read through `scripts/program_sources.py`; joining/splitting by hand or reading only a stage header does not reproduce the complete program.
+```text
+prepare_qec FormalRV/Audit/CainXu2026/CainXu2026.qppm --code LP24 --distance 24
+  --codes-from FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/LP24/extraction.qec --requires
+  --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-ccz --opt fuse-toffoli
+  --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz --opt fuse-fanout
+```
 
-M6's permissive capacities and open allocation checks prevent treating compilation as finite-machine validation. In particular, its factory contract differs from the current one below.
+Stages are folders read through `scripts/program_sources.py`; joining or splitting by hand, or reading only a
+stage header, does not reproduce the complete program. The system contracts hold one entry per lookup gadget
+(`decodedQROMSegCoh` and its five parts) with the same permissive budget line as the other gadgets.
 
 ## Factory contracts (2026-10-07, owner decision: "as consistent as possible with the paper")
 
@@ -44,5 +53,4 @@ Labels: with 1,160 independently started slots the VM may stagger production and
 paper produces a new batch only when the previous one is consumed (`:770`), so this model favours the paper slightly.
 The T-state `spec factory` (IQFT rotation synthesis) has no counterpart in the paper, which charges Toffolis only
 (`:194, :211`): it stays, labelled OURS. Gates, decoders and bandwidths of both factory specs are not stated by the
-paper (OURS). Listings up to M6 used the earlier contract (latency 1,000 ns, workspace 257); M6's machine and
-system spec are kept in `../Milestones/M6_s2_sccx_all/`.
+paper (OURS).

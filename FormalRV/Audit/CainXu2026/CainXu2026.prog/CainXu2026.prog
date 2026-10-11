@@ -125,7 +125,13 @@ define toffQROM(d) = 2^d - 1
 
 define measQROM(d) = 2^d - 1
 
-define cliffQROM(d, ww, base, tOff) = 7*(2^d - 1) + (Σ a < 2^d . (Σ j < ww . bit(T[tOff + base + a], j)))
+define cliffDecQROM(d, ww, base, tOff) = 9*(2^d - 1) + 2 + (Σ a < 2^d . (Σ j < ww . bit(T[tOff + base + a], j)))
+
+define copyVal(0, z, a)   = 0
+define copyVal(j+1, z, a) = copyVal(j, z, a) + bit(z, a + j)*(2^(2^j) - 1)*2^(2^j - 1)
+
+define flagWord(0, z, f, t)   = 0
+define flagWord(n+1, z, f, t) = flagWord(n, z, f, t) ⊕ (bit(z, f + n)*T[t + n])
 
 define toffPP(k) = 2^k - k - 1
 
@@ -146,7 +152,7 @@ define measUnlookup(W, w) = W + measPPRelease(halfLo(w)) + measPPRelease(halfHi(
 
 define toffLookupAdd(w, b, sep, plen, lg) = toffQROM(w) + toffRunwayQ(b, sep, plen, lg) + toffPhaseup(w)
 
-define cliffLookupAdd(w, ww, b, sep, plen, tOff) = cliffQROM(w, ww, 0, tOff) + cliffRunwayQ(b, sep, plen) + cliffUnlookup(ww, w, tOff)
+define cliffLookupAdd(w, ww, b, sep, plen, tOff) = cliffDecQROM(w, ww, 0, tOff) + cliffRunwayQ(b, sep, plen) + cliffUnlookup(ww, w, tOff)
 
 define measLookupAdd(w, W) = measQROM(w) + measUnlookup(W, w)
 

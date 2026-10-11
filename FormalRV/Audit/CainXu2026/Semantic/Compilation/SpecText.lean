@@ -70,7 +70,7 @@ theorem bare_units :
 /-- Anti-vacuity: the numbers of source rows, of artifact rows, and of rows transported with a
 synthesis budget. -/
 theorem spec_counts :
-    cxSpecs_source.length = 59 ∧ cxSpecs_artifact.length = 59 ∧
+    cxSpecs_source.length = 64 ∧ cxSpecs_artifact.length = 64 ∧
       (cxSpecs_plan.filter (·.budget.isSome)).length = 3 := by
   decide
 

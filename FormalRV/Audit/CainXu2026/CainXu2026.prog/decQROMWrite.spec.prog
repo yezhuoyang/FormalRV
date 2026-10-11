@@ -1,0 +1,15 @@
+spec decQROMWrite:
+  ∀α .
+    requires  0 < W  ∧  0 < segLen  ∧  0 < posStride  ∧  fBase + 2^d ≤ dim
+              ∧  (∀ m < W . ∀ n < W . m ≠ n →
+                    posWire(posBase, posStride, segLen, segStride, m)
+                      ≠ posWire(posBase, posStride, segLen, segStride, n))
+              ∧  (∀ m < W . ∀ l < 2^d .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ fBase + l)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) < dim)
+    assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * |posXor(W, z, posBase, posStride, segLen, segStride, flagWord(2^d, z, fBase, tOff + base))⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: 0, t: 0, clifford: Σ a < 2^d . (Σ j < W . bit(T[tOff + base + a], j)), rot: 0, meas: 0 }
+

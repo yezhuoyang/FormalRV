@@ -1,0 +1,8 @@
+gadget decQROMCopies[q: dim](d, addrBase, cBase):
+  for 0 ≤ j < d:
+    CX(addrBase + j, cBase + 2^j - 1)
+  for 0 ≤ k < d - 1:
+    for 0 ≤ j < d - 1 - k:
+      for 0 ≤ i < 2^k:
+        CX(cBase + 2^(k + 1 + j) - 1 + i, cBase + 2^(k + 1 + j) - 1 + 2^k + i)
+

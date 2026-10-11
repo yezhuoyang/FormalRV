@@ -27,6 +27,10 @@ P(\mathrm{recoverable})\ge1-\mathrm{ehTail}-2^{-B}-E
  -(p_LN_L+p_TN_T+p_IN_I).
 ```
 
+Since 2026-10-11 the statement is conditional on one unproved source row: the lookup-add step over
+the decoded lookup, carried as the explicit hypothesis `CxLA.LaRunwayRow` up to the top theorems
+([full-state rows](FullState/README.md)).
+
 A certified [parameter witness](Validation/README.md) makes the exact reference part at least 0.99. Physical error rates, synthesis budgets and the identity of the resource-execution point must still be supplied; this is not an unconditional 99% hardware result.
 
 ## Find a proof by subject

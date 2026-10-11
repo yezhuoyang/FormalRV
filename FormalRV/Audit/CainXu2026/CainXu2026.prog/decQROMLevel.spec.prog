@@ -1,0 +1,13 @@
+spec decQROMLevel:
+  ∀α .
+    requires  (fBase + 2^(j+1) ≤ cBase + 2^j - 1  ∨  cBase + 2^(j+1) - 1 ≤ fBase)
+              ∧  fBase + 2^(j+1) ≤ dim  ∧  cBase + 2^(j+1) - 1 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |setReg(setReg(z, fBase + 2^j, 2^j, 0),
+                             cBase + 2^j - 1, 2^j, bit(z, cBase + 2^j - 1)*(2^(2^j) - 1))⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * |setReg(setReg(z, fBase, 2^(j+1), getReg(z, fBase, 2^j)*2^(2^j*bit(z, cBase + 2^j - 1))),
+                             cBase + 2^j - 1, 2^j, bit(z, cBase + 2^j - 1)*(2^(2^j) - 1))⟩_q[0, dim) }}
+    outcomes  none
+    resource  { toffoli: 2^j, t: 7*2^j, clifford: 2^j, rot: 0, meas: 0 }
+

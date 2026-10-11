@@ -156,7 +156,7 @@ theorem req : CxTopReq v T tb := by
       table := decodeTable_clause (v "numMults") (v "numWinMul") (v "tSize") tableF,
       phase := decodePhase_clause (2 * v "numMults" * v "numWinMul") (v "W")
         ((v "wExp" + v "wMul") / 2) (v "tSize") hts phaseF,
-      WP := ?_, cover := ?_, nwr := ?_, nWc := ?_, recS := ?_, fitR := ?_, ehL := ?_,
+      WP := ?_, cover := ?_, nwr := ?_, fit := ?_, nWc := ?_, recS := ?_, fitR := ?_, ehL := ?_,
       ehM := ?_, ehD := ?_, nA5 := ?_, ehA := ?_, ehR0 := ?_, ehR0M := ?_, nAeq := ?_,
       nMc := ?_, guard := ?guard, factors := ?factors, pw := ?_, wa := ?_, az := ?_, zs := ?_,
       sa := ?_, ax := ?_, xr := ?_, rc := ?_, cd := ?_, gb := ?_, pb := ?_ }

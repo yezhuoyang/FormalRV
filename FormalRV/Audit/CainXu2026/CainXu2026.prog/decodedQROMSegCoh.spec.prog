@@ -1,0 +1,32 @@
+spec decodedQROMSegCoh:
+  ∀α .
+    requires  0 < W  ∧  0 < segLen  ∧  0 < posStride
+              ∧  (addrBase + d ≤ fBase  ∨  fBase + 2^(d+1) - 1 ≤ addrBase)
+              ∧  (ctrlIdx < fBase  ∨  fBase + 2^(d+1) - 1 ≤ ctrlIdx)
+              ∧  (ctrlIdx < addrBase  ∨  addrBase + d ≤ ctrlIdx)
+              ∧  addrBase + d ≤ cb  ∧  fBase + 2^(d+1) - 1 ≤ cb  ∧  ctrlIdx < cb
+              ∧  (∀ m < W . ∀ n < W . m ≠ n →
+                    posWire(posBase, posStride, segLen, segStride, m)
+                      ≠ posWire(posBase, posStride, segLen, segStride, n))
+              ∧  (∀ m < W . ∀ j < d .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ addrBase + j)
+              ∧  (∀ m < W . ∀ j < 2^(d+1) - 1 .
+                    posWire(posBase, posStride, segLen, segStride, m) ≠ fBase + j)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) ≠ ctrlIdx)
+              ∧  (∀ m < W . posWire(posBase, posStride, segLen, segStride, m) < cb)
+              ∧  cb + 2^d - 1 ≤ dim
+    assumes   {{ Σ z < 2^dim . α(z)
+                   * |setReg(setReg(z, fBase, 2^(d+1) - 1, 0), cb, 2^d - 1, 0)⟩_q[0, dim) }}
+    ensures   {{ Σ z < 2^dim . α(z)
+                   * (|posXor(W, setReg(z, fBase, 2^(d+1) - 1, 0), posBase, posStride, segLen, segStride,
+                              bit(z, ctrlIdx)*T[tOff + base + getReg(z, addrBase, d)])⟩_q[0, cb)
+                      ⊗ |posXor(W, setReg(z, fBase, 2^(d+1) - 1, 0), posBase, posStride, segLen, segStride,
+                                bit(z, ctrlIdx)*T[tOff + base + getReg(z, addrBase, d)])
+                           >> (cb + 2^d - 1)⟩_q[cb + 2^d - 1, dim)) }}
+    outcomes  none
+    resource  { toffoli: toffQROM(d),
+                t: 7*toffQROM(d),
+                clifford: cliffDecQROM(d, W, base, tOff),
+                rot: 0,
+                meas: measQROM(d) }
+

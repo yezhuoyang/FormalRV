@@ -335,7 +335,6 @@ ok_mulFromLowConst                 2
 ok_parity                          2
 ok_powerProduct                    3
 ok_powerProductRelease             3
-ok_qrom                            2
 ok_relocAdder                      2
 ok_umaChain                        2
 ok_unused                          3
@@ -507,7 +506,6 @@ stepSched_toff                     2
 step_channel                       2
 step_family                        2
 step_marginal                      2
-step_pow                           2
 storage_checked                    9
 structure_checked                  15
 subst_idM                          2

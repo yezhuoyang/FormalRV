@@ -1,0 +1,6 @@
+gadget decQROMLevel[q: dim](j, fBase, cBase):
+  for 0 ≤ i < 2^j:
+    CCX(fBase + i, cBase + 2^j - 1 + i, fBase + 2^j + i)
+  for 0 ≤ i < 2^j:
+    CX(fBase + 2^j + i, fBase + i)
+

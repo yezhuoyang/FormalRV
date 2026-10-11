@@ -471,6 +471,8 @@ structure CxTopReq (v : String → Nat) (T tb : Nat → Nat) : Prop where
   WP : v "W" ≤ cxP v * v "gSep"
   cover : cxP v * v "pieceLen" ≤ v "numWinMul" * v "wMul"
   nwr : v "numWinMul" * v "wMul" ≤ ResourceProof.regWidthN (v "bits") (v "gSep") (v "pieceLen")
+  fit : 2 ^ (v "wExp" + v "wMul" + 1) - 1 ≤
+    ResourceProof.regWidthN (v "bits") (v "gSep") (v "pieceLen")
   nWc : v "numWinMul" = (cxP v * v "pieceLen" + v "wMul" - 1) / v "wMul"
   recS : v "recSlots" = ResourceProof.measLaChainN (v "wExp") (v "wMul") (v "W") (v "numMults")
     (v "numWinMul") + v "nA" + v "ehL" + ResourceProof.regWidthN (v "bits") (v "gSep")
@@ -587,6 +589,10 @@ theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     holds_ge _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x _ "numWinMul") (x _ "wMul"))
       (valN_mul _ _ _ _ _ _ _ pc (x _ "pieceLen")) R.cover,
     holds_le _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x _ "numWinMul") (x _ "wMul")) rwv R.nwr,
+    holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (lit0 _) (valN_add _ _ _ _ _ _ _
+        (valN_add _ _ _ _ _ _ _ (x _ "wExp") (x _ "wMul")) (lit0 _)))
+      (lit0 _) Nat.one_le_two_pow) rwv R.fit,
     holds_eq _ _ _ _ _ _ _ (x _ "numWinMul") nwc R.nWc,
     holds_eq _ _ _ _ _ _ _ (x _ "recSlots")
       (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ ms (x _ "nA"))

@@ -62,13 +62,14 @@ theorem ok_iqft : GadgetOK Q D ae "cxIQFT" := by
 
 theorem ok_laAt : GadgetOK Q D ae "cxLaAt" := by
   gadget_intro
-  obtain ⟨rfl, ⟨hg, hpl, hb, hW⟩, hw, hsrc, htgt, hanz, hzn, heb, hcQ, hcb, hcD⟩ := hpre
+  obtain ⟨rfl, ⟨hg, hpl, hb, hW⟩, hw, hfit, hsrc, htgt, hanz, hzn, heb, hcQ, hcb, hcD⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   auto_adm
 
 theorem ok_mulAdd : GadgetOK Q D ae "cxMultiplyAdd" := by
   gadget_intro
-  obtain ⟨rfl, ⟨⟨hg, hpl, hb, hW⟩, hw, hpw, hwa, haz, hnw, hzn, heb, hcQ⟩, hcb, hcD⟩ := hpre
+  obtain ⟨rfl, ⟨⟨hg, hpl, hb, hW⟩, hw, hfit, hpw, hwa, haz, hnw, hzn, heb, hcQ⟩, hcb, hcD⟩ :=
+    hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   intro k hk
   have h1 := mul_step (lk "wMul") hk
@@ -80,7 +81,8 @@ theorem ok_mulAdd : GadgetOK Q D ae "cxMultiplyAdd" := by
 
 theorem ok_mult : GadgetOK Q D ae "cxMultiplication" := by
   gadget_intro
-  obtain ⟨rfl, ⟨⟨hg, hpl, hb, hW⟩, hw, hpw, hwa, haz, hnw, hzn, heb, hcQ⟩, hcb, hcD⟩ := hpre
+  obtain ⟨rfl, ⟨⟨hg, hpl, hb, hW⟩, hw, hfit, hpw, hwa, haz, hnw, hzn, heb, hcQ⟩, hcb, hcD⟩ :=
+    hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   have h1 := Nat.mul_assoc 2 (lk "numWinMul") (span (lk "wExp" + lk "wMul") (lk "W"))
   simp only [span] at h1
@@ -88,7 +90,8 @@ theorem ok_mult : GadgetOK Q D ae "cxMultiplication" := by
 
 theorem ok_modExp : GadgetOK Q D ae "cxModExp" := by
   gadget_intro
-  obtain ⟨rfl, ⟨hg, hpl, hb, hW⟩, hw, hpw, hwa, haz, hnw, hzn, heb, hcQ, hcb, hcD⟩ := hpre
+  obtain ⟨rfl, ⟨hg, hpl, hb, hW⟩, hw, hfit, hpw, hwa, haz, hnw, hzn, heb, hcQ, hcb, hcD⟩ :=
+    hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   intro m hm
   have h1 := mul_step (lk "wExp") hm

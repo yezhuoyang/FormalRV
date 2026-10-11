@@ -1,6 +1,7 @@
 spec cxLaAt:
   ∀α .
   requires  0 < wExp  ∧  0 < wMul  ∧  (k + 1)*wMul ≤ regWidth(bits, gSep, pieceLen)
+            ∧  2^(wExp + wMul + 1) - 1 ≤ regWidth(bits, gSep, pieceLen)
             ∧  (srcBase + regWidth(bits, gSep, pieceLen) ≤ tgtBase ∨ tgtBase + regWidth(bits, gSep, pieceLen) ≤ srcBase)
             ∧  (∀ i < wMul . ∀ j < wMul . srcBase + k*wMul + i ≠ zoneBase(addrZone, wExp, wMul, k) + wExp + j)
             ∧  zoneBase(addrZone, wExp, wMul, k) + zoneStride(wExp, wMul) ≤ eBase + eWin*wExp

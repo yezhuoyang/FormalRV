@@ -1,2 +1,0 @@
-L3: 927 decode bands tiled; order: 939 proved, 0 open; 0 not tiled, 0 not decoded, 0 open units, 0 unmatched units
-L3 (partial: 83 units of 83: ...): 60.7 s

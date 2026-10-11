@@ -6,7 +6,12 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCLevelRow
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaPRoundsRow
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarryRows
 import FormalRV.Audit.CainXu2026.Semantic.Cleanup.HoareDeferredLowering
-import FormalRV.Audit.CainXu2026.Semantic.Lookup.HoareLookupLowering
+import FormalRV.Audit.CainXu2026.Semantic.Bindings.Bindings
+import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
+import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
+import FormalRV.QParamSpec.Hoare.PairSupport
+import FormalRV.QParamSpec.Hoare.CoherentPairs
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Runway.HoareRunwayLowering
 import FormalRV.QParamSpec.Basis.CcxLevelBasis
 import FormalRV.Examples.Lookup.LookupGeneric

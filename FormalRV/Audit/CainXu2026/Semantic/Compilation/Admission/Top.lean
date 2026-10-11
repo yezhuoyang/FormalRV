@@ -11,7 +11,8 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTAdmission
 
 `libK`: every gadget of `CainXu2026.prog` meets its contract.  `main_admitted`: the program
 body is admitted against the contracts at every parameter point whose layout meets the row's
-`requires` (`TopGeometry` and the window and runway facts, decoded from the source), with the
+`requires` (`TopGeometry`, the window and runway facts and the decoded lookup's fit, decoded from
+the source), with the
 quantum width `ctrlWire + 1` and a data width covering the record register.
 -/
 
@@ -42,7 +43,8 @@ theorem all_ok : ∀ g ∈ cxSourceGadgets.map (·.name), GadgetOK Q D ae g := b
     "relocUmaChainRev", "relocAdder", "cPrepMasked", "cPrepConst", "ctrlAddConst",
     "addConstInto", "mulAccConst", "mulAccConstLow", "cxCascade", "accYSwapG",
     "mulInPlaceConst", "mulFromLowConst", "cosetPrepFromZero", "copyWindowTo",
-    "unaryQROMSegCoh", "powerProduct", "powerProductRelease", "maskedPhaseParity",
+    "decQROMCopies", "decQROMCopiesInv", "decQROMLevel", "decQROMUnlevel", "decQROMWrite",
+    "decodedQROMSegCoh", "powerProduct", "powerProductRelease", "maskedPhaseParity",
     "cxPhaseFixup", "cxUnlookup", "cxLaRunwayAt", "cxLaAt", "cxMultiplyAdd", "cxMultiplication",
     "cxModExp", "cxIQFTRead", "cxIQFT", "cxExpMeasure"] from rfl]
   simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
@@ -59,7 +61,9 @@ theorem all_ok : ∀ g ∈ cxSourceGadgets.map (·.name), GadgetOK Q D ae g := b
     ok_cPrepConst Q D ae hQD, ok_ctrlAddConst Q D ae, ok_addConstInto Q D ae,
     ok_mulAccConst Q D ae, ok_mulAccConstLow Q D ae, ok_cxCascade Q D ae hQD,
     ok_accYSwapG Q D ae, ok_unused Q D ae _ (fun _ _ h ↦ h), ok_mulFromLowConst Q D ae,
-    ok_coset Q D ae, ok_copyWindow Q D ae hQD, ok_qrom Q D ae hQD, ok_powerProduct Q D ae hQD,
+    ok_coset Q D ae, ok_copyWindow Q D ae hQD, ok_copies Q D ae hQD, ok_copiesInv Q D ae hQD,
+    ok_level Q D ae hQD, ok_unlevel Q D ae hQD, ok_write Q D ae hQD, ok_decQrom Q D ae,
+    ok_powerProduct Q D ae hQD,
     ok_powerProductRelease Q D ae hQD, ok_parity Q D ae hQD, ok_phaseFix Q D ae hQD,
     ok_unlookup Q D ae, ok_runwayAt Q D ae, ok_laAt Q D ae, ok_mulAdd Q D ae, ok_mult Q D ae,
     ok_modExp Q D ae, ok_iqftRead Q D ae hQD, ok_iqft Q D ae, ok_expMeas Q D ae⟩
@@ -96,6 +100,7 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env ae = v name)
     (hg : HoareModExpInputLayout.TopGeometry v) (hpl : 2 < v "pieceLen")
     (hwin : v "numWinMul" * v "wMul" ≤ HoareModExpInput.registerWidth v)
+    (hfitD : 2 ^ (v "wExp" + v "wMul" + 1) - 1 ≤ HoareModExpInput.registerWidth v)
     (hrun : 0 < v "wMul" ∧ 0 < v "wExp" ∧ v "W" ≤ v "bits")
     (hnE : v "nA" + v "ehL" ≤ v "numMults" * v "wExp")
     (hQ : Q = v "ctrlWire" + 1) (hD : v "ctrlWire" + 1 + v "recSlots" ≤ D) :
@@ -106,7 +111,7 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
   obtain ⟨hcm, hpad, hgap, hpiece, hdw, hwa, haz, hzs, hso, hse, hec, hcc, hslots, hfit, hwidth⟩ :=
     hg
   obtain ⟨hwM, hwE, hW⟩ := hrun
-  rw [hwidth] at hdw hwa haz hslots hwin
+  rw [hwidth] at hdw hwa haz hslots hwin hfitD
   simp only [ResourceProof.zoneStrideN, ResourceProof.halfLoN, ResourceProof.halfHiN] at hzs
   rw [chain_eq] at hslots
   simp only [span] at hslots

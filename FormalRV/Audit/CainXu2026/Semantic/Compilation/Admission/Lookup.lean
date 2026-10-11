@@ -4,7 +4,8 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.Admission.Contracts
 # CainXu2026 admission: the lookup gadgets
 
 The phase-product preparation and release, the masked phase flips, the phase fixup and the
-unlookup, and the recursive unary lookup `unaryQROMSegCoh` (ranked by its depth).
+unlookup, and the decoded lookup `decodedQROMSegCoh` with its five parts (copy fan and its
+inverse, level, measured unlevel, table write).
 -/
 
 set_option autoImplicit false
@@ -42,13 +43,6 @@ theorem half_pow {i k : Nat} (h : i < k) : 2 ^ (k - i) = 2 * 2 ^ (k - 1 - i) := 
   rw [← pow_succ']
   congr 1
   omega
-
-/-- The powers a recursion step on a nonzero depth needs. -/
-theorem step_pow {x : Nat} (h : ¬x = 0) :
-    2 ^ (x - 1) ≤ 2 ^ x ∧ 2 ^ x = 2 * 2 ^ (x - 1) ∧ 2 ≤ 2 ^ x := by
-  have e : 2 ^ x = 2 * 2 ^ (x - 1) := by rw [← pow_succ']; congr 1; omega
-  have := Nat.one_le_two_pow (n := x - 1)
-  refine ⟨?_, e, ?_⟩ <;> omega
 
 theorem rev_lt {j W : Nat} (h : j < W) : W - 1 - j < W := by omega
 
@@ -118,17 +112,77 @@ theorem ok_powerProductRelease : GadgetOK Q D ae "powerProductRelease" := by
   · obl
 
 include hQD in
-theorem ok_qrom : GadgetOK Q D ae "unaryQROMSegCoh" := by
+theorem ok_copies : GadgetOK Q D ae "decQROMCopies" := by
   gadget_intro
-  obtain ⟨rfl, hc, hab, hanc, hda, hca, hcn, hpos, hcb, hcD⟩ := hpre
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
-  refine ⟨fun hd0 ↦ ?_, fun hd0 ↦ ?_⟩
-  · obtain ⟨e1, e2, e3⟩ := step_pow hd0
-    auto_adm
-    all_goals (obtain ⟨h1, h2, h3⟩ := hpos _ ‹_›; omega)
-  · intro j hj hb
-    obtain ⟨h1, h2, h3⟩ := hpos _ (rev_lt hj)
+  obtain ⟨rfl, hab, hcB, hd⟩ := hpre
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
+  refine ⟨fun k hk ↦ ?_, fun k hk j hj i hi ↦ ?_⟩
+  · have h1 := two_pow_succ_le (show k + 1 ≤ lk "d" by omega)
     leaf_ok
+  · have h1 := two_pow_succ_le (show k + 1 ≤ k + 1 + j by omega)
+    have h2 := two_pow_succ_le (show k + 1 + j + 1 ≤ lk "d" by omega)
+    leaf_ok
+
+include hQD in
+theorem ok_copiesInv : GadgetOK Q D ae "decQROMCopiesInv" := by
+  gadget_intro
+  obtain ⟨rfl, hab, hcB, hd⟩ := hpre
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
+  refine ⟨fun t ht j hj i hi ↦ ?_, fun k hk ↦ ?_⟩
+  · have h1 := two_pow_succ_le (show lk "d" - 2 - t + 1 ≤ lk "d" - 1 - t + j by omega)
+    have h2 := two_pow_succ_le (show lk "d" - 1 - t + j + 1 ≤ lk "d" by omega)
+    leaf_ok
+  · have h1 := two_pow_succ_le (show k + 1 ≤ lk "d" by omega)
+    leaf_ok
+
+include hQD in
+theorem ok_level : GadgetOK Q D ae "decQROMLevel" := by
+  gadget_intro
+  obtain ⟨rfl, hf, hc, hd⟩ := hpre
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
+  have e := pow_succ 2 (lk "j")
+  refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩ <;> leaf_ok
+
+include hQD in
+theorem ok_unlevel : GadgetOK Q D ae "decQROMUnlevel" := by
+  gadget_intro
+  obtain ⟨rfl, ⟨hf, hc, hd⟩, hcb, hcD⟩ := hpre
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
+  have e := pow_succ 2 (lk "j")
+  obl
+
+include hQD in
+theorem ok_write : GadgetOK Q D ae "decQROMWrite" := by
+  gadget_intro
+  obtain ⟨rfl, hf, hpos⟩ := hpre
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  intro l hl j hj hb
+  obtain ⟨h1, h2⟩ := hpos _ (rev_lt hj)
+  leaf_ok
+
+theorem ok_decQrom : GadgetOK Q D ae "decodedQROMSegCoh" := by
+  gadget_intro
+  obtain ⟨rfl, hc, hab, hfB, hda, hcf, hpos, hcb, hcD⟩ := hpre
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
+  have e := pow_succ 2 (lk "d")
+  refine ⟨by leaf_ok, ?_, fun j hj ↦ ?_, ?_, fun t ht ↦ ?_, ?_, by leaf_ok⟩
+  · callk
+    obl
+  · have h1 := two_pow_succ_le (show j + 1 ≤ lk "d" by omega)
+    have e2 := pow_succ 2 j
+    callk
+    obl
+  · callk
+    obl
+    all_goals (have := hpos _ ‹_›; pow_pos; omega)
+  · have e1 := release_offset (show t ≤ lk "d" by omega)
+    have e2 := half_pow (show t < lk "d" by omega)
+    have e3 := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (show lk "d" - t ≤ lk "d" by omega)
+    have e4 := pow_succ 2 (lk "d" - 1 - t)
+    callk
+    obl
+  · callk
+    obl
 
 include hQD in
 theorem ok_phaseFix : GadgetOK Q D ae "cxPhaseFixup" := by
@@ -149,12 +203,14 @@ theorem ok_unlookup : GadgetOK Q D ae "cxUnlookup" := by
 
 theorem ok_runwayAt : GadgetOK Q D ae "cxLaRunwayAt" := by
   gadget_intro
-  obtain ⟨rfl, ⟨hg, hpl, hb, hW⟩, hw, hanc, hlo, hhi, hctrl, hrb, hanz, hcQ, hcb, hcD⟩ := hpre
+  obtain ⟨rfl, ⟨hg, hpl, hb, hW⟩, hw, hfit, hanc, hlo, hhi, hctrl, hrb, hanz, hcQ, hcb, hcD⟩ :=
+    hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   have hP := pieces_one hg (by omega)
   have h1 : lk "w" / 2 < 2 ^ (lk "w" / 2) := Nat.lt_two_pow_self
   have h2 : lk "w" - lk "w" / 2 < 2 ^ (lk "w" - lk "w" / 2) := Nat.lt_two_pow_self
   have h3 : lk "w" < 2 ^ lk "w" := Nat.lt_two_pow_self
+  have e := pow_succ 2 (lk "w")
   refine ⟨?_, ?_, ?_⟩ <;> callk <;> (try simp only [hP, one_mul]) <;> obl
   all_goals (simp (disch := omega) only [Nat.div_eq_of_lt, Nat.mod_eq_of_lt, mul_zero,
     add_zero] at *; pow_pos; omega)

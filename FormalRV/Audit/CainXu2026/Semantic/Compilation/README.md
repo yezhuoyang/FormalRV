@@ -26,6 +26,16 @@ flowchart LR
 | [PrintedSpec](PrintedSpec.lean) | Proves the parsed printed program row, including synthesis and located logical-noise terms. |
 | [GadgetRows](GadgetRows/Theorem.lean) | A library-wide transport theorem; each application still needs the corresponding full source-row premise. |
 
+## Open obligation (2026-10-11)
+
+The theorems of `ArtifactMeetsSpec`, `ArtifactMeetsSpecCT`, `EndToEnd` and `PrintedSpec` take one
+explicit hypothesis, `CxLA.LaRunwayRow` (argument `hLA`): the lookup-add step `cxLaRunwayAt`, whose
+lookup is now the decoded one, meets its parsed row. It is an argument of each theorem, not an
+axiom, and it is the only unproved source row ([full-state rows](../FullState/README.md)).
+The compilation relation, the printed-spec text and admission do not depend on it; the decoded
+lookup's six gadgets have their admission contracts and proofs in
+[Admission/Lookup.lean](Admission/Lookup.lean).
+
 ## Why the error terms add
 
 Conceptually, if an ideal source output satisfies $`Q`$, compilation has synthesis budget $`E`$, and the declared locations contribute $`L`$, then the transported guarantee is

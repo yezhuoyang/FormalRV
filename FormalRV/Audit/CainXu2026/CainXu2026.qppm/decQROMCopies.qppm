@@ -1,0 +1,52 @@
+gadget decQROMCopies(d, addrBase, cBase):
+  for 0 <= j < d:
+    prepare |Y+> -> anc[3·j]
+    measure Z q[addrBase+j] X q[cBase+2^(j)-1] Z anc[3·j] -> m[6·j]
+    measure X anc[3·j] -> m[6·j+1]
+    when m[6·j]:
+      frame Z q[addrBase+j] X q[cBase+2^(j)-1]
+    when m[6·j+1]:
+      frame Z q[addrBase+j] X q[cBase+2^(j)-1]
+    prepare |Y+> -> anc[3·j+1]
+    measure Z q[addrBase+j] Z anc[3·j+1] -> m[6·j+2]
+    measure X anc[3·j+1] -> m[6·j+3]
+    when m[6·j+2]:
+      frame Z q[addrBase+j]
+    when m[6·j+3]:
+      frame Z q[addrBase+j]
+    frame Z q[addrBase+j]
+    prepare |Y+> -> anc[3·j+2]
+    measure X q[cBase+2^(j)-1] Z anc[3·j+2] -> m[6·j+4]
+    measure X anc[3·j+2] -> m[6·j+5]
+    when m[6·j+4]:
+      frame X q[cBase+2^(j)-1]
+    when m[6·j+5]:
+      frame X q[cBase+2^(j)-1]
+    frame X q[cBase+2^(j)-1]
+  for 0 <= k < d-1:
+    for 0 <= j < d-(k+1):
+      for 0 <= i < 2^(k):
+        prepare |Y+> -> anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))]
+        measure Z q[i+(cBase+2·2^(j+k)-1)] X q[i+(cBase+2·2^(j+k)-1)+2^(k)] Z anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))] -> m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))]
+        measure X anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))] -> m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+1]
+        when m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))]:
+          frame Z q[i+(cBase+2·2^(j+k)-1)] X q[i+(cBase+2·2^(j+k)-1)+2^(k)]
+        when m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+1]:
+          frame Z q[i+(cBase+2·2^(j+k)-1)] X q[i+(cBase+2·2^(j+k)-1)+2^(k)]
+        prepare |Y+> -> anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))+1]
+        measure Z q[i+(cBase+2·2^(j+k)-1)] Z anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))+1] -> m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+2]
+        measure X anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))+1] -> m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+3]
+        when m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+2]:
+          frame Z q[i+(cBase+2·2^(j+k)-1)]
+        when m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+3]:
+          frame Z q[i+(cBase+2·2^(j+k)-1)]
+        frame Z q[i+(cBase+2·2^(j+k)-1)]
+        prepare |Y+> -> anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))+2]
+        measure X q[i+(cBase+2·2^(j+k)-1)+2^(k)] Z anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))+2] -> m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+4]
+        measure X anc[3·d+3·i+3·(j·2^(k))+3·((k·(d-1))·2^(d-2))+2] -> m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+5]
+        when m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+4]:
+          frame X q[i+(cBase+2·2^(j+k)-1)+2^(k)]
+        when m[6·d+6·i+6·(j·2^(k))+6·((k·(d-1))·2^(d-2))+5]:
+          frame X q[i+(cBase+2·2^(j+k)-1)+2^(k)]
+        frame X q[i+(cBase+2·2^(j+k)-1)+2^(k)]
+

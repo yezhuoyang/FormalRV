@@ -1,0 +1,9 @@
+spec decQROMCopiesInv:
+  ∀α .
+  requires  (addrBase + d ≤ cBase  ∨  cBase + 2^d - 1 ≤ addrBase)
+  ∧  addrBase + d ≤ dim  ∧  cBase + 2^d - 1 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, cBase, 2^d - 1, copyVal(d, z, addrBase))⟩_q[0, dim) }}
+  ensures {{ Σ z < 2^dim . α(z) * |setReg(z, cBase, 2^d - 1, 0)⟩_q[0, dim) }}  within ||Tr_anc(.)||_1 <= 2 * (pL * NL_decQROMCopiesInv(d, addrBase, cBase) + pT * NT_decQROMCopiesInv(d, addrBase, cBase) + pI * N_I)
+  outcomes  none
+  resource   { meas: 6·d+6·(((d-1)·(d-2))·2^(d-2))+6·((d-1)·2^(d-2)), frame: 8·d+8·(((d-1)·(d-2))·2^(d-2))+8·((d-1)·2^(d-2)), magicT: 0, synthEps: 0 }
+
