@@ -198,6 +198,14 @@ counterpart for by name: a route before a gate, a decode before a parity read, a
 established rule by rule, with a reproducer each; the missing ones are then ported under the rules of this audit
 ([evaluator inventory](EVALUATOR_INVENTORY_2026-10-11.md)).
 
+**Results (2026-10-11, [rule by rule](VM_RULES_PYTHON_ONLY_2026-10-11.md)).** Of 98 violation/control pairs, 58 Python refusals are refused by
+the OCaml VM too; 29 violations in 13 rule families are validated in every configuration. High: a two-qubit gate with no route; a
+parity or frame update on a never-decoded bit; a read of a never-written bit. Medium: an undecoded syndrome at program end. None
+under-counts the printed schedule; the harm is a listing that omits required work and is validated at a smaller figure. For the
+paper listings the staged compiler's checkers (C4, L1, L3, K6, C6) establish routes and decode inputs, so the gap is reachable only
+through a compiler fault those miss or a hand edit; "a parity reads decoded bits" has no listing-level checker. Ports await the
+owner's decision per rule.
+
 ## S10. Evidence that rests on Python evaluators
 
 GE2021's gap-report "program end" figures are `fast_span.py` output and its "idle data kept alive" verdicts `admission.py`'s;
