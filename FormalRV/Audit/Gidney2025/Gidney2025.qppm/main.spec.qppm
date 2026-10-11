@@ -50,6 +50,7 @@ spec program:
   ∧ 1 ≤ Mtrunc(modN, shT) ∧ trunc = Mtrunc(modN, shT)
   ∧ modN^W1 ≤ resProd(P) ∧ 2^f * bmodAbs(resProd(P), modN) < modN
   ∧ powMod(baseG, ehLogD, modN) * baseH % modN = 1
+  ∧ (∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1)
   assumes        {{ |0⟩_q[0, dim) }}
   ensures {{ |0⟩_q[dlogBase+3*gradBits+1, dlogBase+3*D+1 : 3) ⊗ |0⟩_q[accBase+1, accBase+3*(f+1)+1 : 3) }}  within ||Tr_anc(.)||_1 <= (Σ rv_i < gradBits . synthEps[gradBits-(rv_i+1)+1]) + 2 * (pL * N_L + pT * N_T + pI * N_I)
   outcomes Pr[ ehGoodPair(mx - my, my, ehLogD, wordRev(mx, c[cb, cb + mx)), wordRev(my, c[cb + mx + (mx-1)*(gradBits-1), cb + mx + (mx-1)*(gradBits-1) + my))) ∧ wordRev(mx, c[cb, cb + mx)) ≠ 0 ]  ≥  1/8 - (Σ rv_i < gradBits . synthEps[gradBits-(rv_i+1)+1]) - (pL * N_L + pT * N_T + pI * N_I)
