@@ -103,6 +103,10 @@ let () =
   check "a loop bound min(2, W) is proved by the cases of its subtraction" (proved capped && not (routed capped));
   let over = compile (replace ext "for 0 <= k < W:" ("for 0 <= k < " ^ min_bound ^ " + 1:")) in
   check "one trip more than min(2, W) is not proved" (routed over && not (proved over));
+  (* the same bound with its test written `W - 1 - 1`, a subtraction of a subtraction *)
+  let nested = "(1 - (1 - (W - 1 - 1)))*2 + (1 - (1 - (1 - (W - 1 - 1))))*W" in
+  let capped2 = compile (replace ext "for 0 <= k < W:" ("for 0 <= k < " ^ nested ^ ":")) in
+  check "a min bound whose test is a nested subtraction is proved" (proved capped2 && not (routed capped2));
   (* a footprint through a power *)
   let pw_plain = prepare ~source:src_pw ~extents:false yoked and pw_ext = prepare ~source:src_pw ~extents:true yoked in
   let through_power = "(∀ t1 < k . rv_database + (pp + 2^t1) + 1 ≤ 16)" in

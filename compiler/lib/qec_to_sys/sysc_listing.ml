@@ -811,15 +811,19 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
      context (where a subtraction the facts decide is exact, as it is in a goal); every fact of
      the second kind holds wherever the first ones do *)
   let st_ctx = ref 0.0 and st_n = ref 0 and st_geq = Array.make 4 0.0 and st_gn = Array.make 4 0 in
-  let mk_ctx (facts : (idx * idx) list) : Sysc_prove.ctx =
+  (* [again]: one more reading of the facts under the context so far (a fact about `(a - b) - c`
+     is exact only under a context that already reads the fact deciding `a - b` exactly) *)
+  let mk_ctx ?(again = false) (facts : (idx * idx) list) : Sysc_prove.ctx =
     let t0 = Unix.gettimeofday () in incr st_n;
     Fun.protect ~finally:(fun () -> st_ctx := !st_ctx +. Unix.gettimeofday () -. t0) @@ fun () ->
     let seen = Hashtbl.create 16 in
     let add c p =
       let k = Sysc_prove.pkey p in
       if Sysc_prove.nonneg p || Hashtbl.mem seen k then c else (Hashtbl.replace seen k (); Sysc_prove.extend c p) in
-    let c1 = List.fold_left (fun c (a, b) -> add c (Sysc_prove.psub (Sysc_prove.poly c0 a) (Sysc_prove.poly c0 b))) c0 facts in
-    List.fold_left (fun c (a, b) -> add c (Sysc_prove.psub (Sysc_prove.poly c1 a) (Sysc_prove.poly c1 b))) c1 facts in
+    let under base c = List.fold_left (fun c (a, b) -> add c (Sysc_prove.psub (Sysc_prove.poly base a) (Sysc_prove.poly base b))) c facts in
+    let c1 = under c0 c0 in
+    let c2 = under c1 c1 in
+    if again then under c2 c2 else c2 in
   let with_flag (r : bool ref) (v : bool) (k : unit -> bool) =
     let saved = !r in r := v; Fun.protect ~finally:(fun () -> r := saved) k in
   (* a - b a literal >= 0: as exact linear forms, or as the prover's normal forms in the empty
@@ -1221,20 +1225,18 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
           if case = [] then Hashtbl.replace instance_memo key r; r in
     (* The cases of the truncated subtractions in the bounds of the loops around a point.  A loop
        bound `min(K, E)` is printed with presences (`1 - (1 - (a - b))`); as a fact it bounds
-       nothing until a - b is decided.  For the innermost subtractions a - b of those bounds (at
-       most three), [goal] is proved in both cases of each, a >= b + 1 and b >= a (every natural
-       valuation is in one), under the case's facts, which decide the subtraction where the bounds
-       read it (`mk_ctx` reads the facts under one another). *)
+       nothing until a - b is decided.  For the subtractions a - b of those bounds, inner ones
+       first and at most three ([goal] is not tried with more), [goal] is proved in both cases of
+       each, a >= b + 1 and b >= a (every natural valuation is in one), under the case's facts,
+       which decide the subtraction where the bounds read it (`mk_ctx` reads the facts under one
+       another, so a case of `(a - b) - c` is read under the case of `a - b`).  A presence
+       `1 - e` is not a case of its own: it is 0 or 1 once e is decided. *)
     let cases_prove (frames : F.frame list) (goal : (idx * idx) list -> bool) : bool =
       let subs = ref [] in
-      let rec has_sub = function
-        | Sub _ -> true
-        | Add (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> has_sub a || has_sub b
-        | _ -> false in
       let rec walk = function
         | Sub (a, b) ->
-            if has_sub a || has_sub b then (walk a; walk b)
-            else if not (List.mem (a, b) !subs) then subs := (a, b) :: !subs
+            walk a; walk b;
+            if a <> Lit 1 && not (List.mem (a, b) !subs) then subs := (a, b) :: !subs
         | Add (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> walk a; walk b
         | _ -> () in
       List.iter (function F.Loop (_, _, lo, hi, _) -> walk (fold lo); walk (fold hi) | _ -> ()) frames;
@@ -1386,7 +1388,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                      let inside ctx = List.exists (fun (_, base, count) -> aligned ctx base (Mul (count, Lit n))) mine in
                      (more <> [] && inside (mk_ctx (cfacts @ more)))
                      || cases_prove cframes (fun case ->
-                          inside (mk_ctx (cfacts @ case @ instances ~case cframes))))
+                          inside (mk_ctx ~again:true (cfacts @ case @ instances ~case cframes))))
             then incr data_extent
             else if uniform && families <> [] && geq' cctx (Add (b, Lit n)) (Add (total, Lit 1)) then
               fail callee "%s does not name one block: its window [b, b + %d) is proved to end past the data register [0, %s) of the code `%s`" window n (pp (fold total)) hc
