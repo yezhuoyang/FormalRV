@@ -7,6 +7,11 @@
 the runner and every verdict are in `D:/formalrv_work/soundness-20261010/s9rules/` until the ports
 land with their fixtures as dune tests.
 
+**Owner decisions (2026-10-11).**
+1. *High and medium rules* (1 routes; 2 decode before a parity or frame read; 3 read of a never-written bit; 4 undecoded syndrome at the end): **report first, then enforce.** Each rule enters the OCaml VM as a counted finding in the verdict with its first offending line; the three paper listings are run and every count explained (masked slots, the `local-rounds` route exemption); then each rule becomes a refusal with its exemptions explicit. Rules 2-4 first, routes second.
+2. *Call storage* (rules 9, 10): **the OCaml semantics are the rule of record** (a callee's release is consumed storage; a piece is held from its first to its last use). The Python rules are not ported; their tests are retired with the Python VM.
+3. *Low rules* (5-8, 11-15): **strict by default.** The `--require-specs` refusals become the default, `#` lines in a listing are refused, the cheap checks are ported (source order, header widths, return fields), overwrites are a reported count first, and a `resource_interface` clause is checked or rejected as unread. Where this would refuse a paper listing as emitted today (both carry `qubits_min`/`runtime_min`), the impact is measured first and the compiler or the check is fixed before the default changes.
+
 **Method.** Each case is a violation and a control listing. Python VM: `python -m ftq_vm run-sysprog
 F --json`. OCaml VM built from that head (source sha1 `b5ec1674`): `F --json --validate-resources` in
 D (default), A (`FORMALRV_VM_ACTUAL_SERVICES=1`), M (`--classical-memory`), AM, and R
