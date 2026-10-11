@@ -47,7 +47,119 @@ let sum_limit = 65536
 
 type env = (string * itv) list
 
-let rec eval_memo (memo : itv PhysNode.t) (env : env) (e : idx) : itv =
+(* The interval of a compound node from its children's ([ev], under [env]); [sub] evaluates under
+   another environment (a sum's body at one value of its binder, or over the binder's range). *)
+let node (ev : idx -> itv) (sub : env -> idx -> itv) (env : env) (e : idx) : itv =
+  match e with
+  | Lit _ | Var _ -> assert false
+  | Add (a, b) ->
+      let (la, ha) = ev a and (lb, hb) = ev b in
+      (lo_of (add_s la lb), lift2 add_s ha hb)
+  (* a presence [x >= 1] *)
+  | Sub (Lit 1, Sub (Lit 1, x)) ->
+      let (lx, hx) = ev x in
+      ((if lx >= 1 then 1 else 0), Some (if hx = Some 0 then 0 else 1))
+  (* min(x, k), as the compiler writes it *)
+  | Sub (x, Sub (x', Lit k)) when x == x' || Gexpr.equal_shared x x' ->
+      let (lx, hx) = ev x in
+      (min lx k, Some (match hx with Some h -> min h k | None -> k))
+  | Sub (a, b) ->
+      let (la, ha) = ev a and (lb, hb) = ev b in
+      ((match hb with Some h -> max 0 (la - h) | None -> 0),
+       Option.map (fun h -> max 0 (h - lb)) ha)
+  | Mul (a, b) ->
+      let (la, ha) = ev a and (lb, hb) = ev b in
+      (lo_of (mul_s la lb),
+       if ha = Some 0 || hb = Some 0 then Some 0 else lift2 mul_s ha hb)
+  | Pow (a, b) ->
+      let (la, ha) = ev a and (lb, hb) = ev b in
+      (* monotone in both arguments from base 1 up; a base that may be 0 gives 0 or 1 *)
+      ((if la = 0 then 0 else lo_of (pow_s la lb)),
+       (match ha, hb with
+        | Some x, Some y -> (match pow_s (max 1 x) y with Some p -> Some (max 1 p) | None -> None)
+        | _ -> None))
+  | Div (a, b) ->
+      let (la, ha) = ev a and (lb, hb) = ev b in
+      ((match hb with Some h when h > 0 -> la / h | _ -> 0),
+       (if hb = Some 0 then Some 0 else Option.map (fun h -> h / max 1 lb) ha))
+  | Mod (a, b) ->
+      (* x % 0 = x, as the VM evaluates it: the bound y - 1 holds only where the divisor
+         is at least 1 over the whole box; two numbers are evaluated exactly *)
+      let (la, ha) = ev a and (lb, hb) = ev b in
+      (match ha, hb with
+       | Some x, Some y when x = la && y = lb -> point (if y = 0 then x else x mod y)
+       | Some x, Some y when lb >= 1 -> (0, Some (min x (y - 1)))
+       | None, Some y when lb >= 1 -> (0, Some (y - 1))
+       | Some x, _ -> (0, Some x)
+       | None, _ -> (0, None))
+  | Arr (t, i) ->
+      (match Hashtbl.find_opt Sys_ast.listing_tables t with
+       | Some entries when Array.length entries > 0 ->
+           let (li, hi) = ev i in
+           let n = Array.length entries in
+           let last = match hi with Some h -> min h (n - 1) | None -> n - 1 in
+           let first = min li last in
+           let mn = ref max_int and mx = ref 0 in
+           for k = first to last do
+             mn := min !mn entries.(k); mx := max !mx entries.(k)
+           done;
+           (!mn, Some !mx)
+       | _ -> top)
+  | TableMax (t, b) ->
+      (match Hashtbl.find_opt Sys_ast.listing_tables t with
+       | Some entries ->
+           let (_, hb) = ev b in
+           let n = Array.length entries in
+           let upto = match hb with Some h -> min h n | None -> n in
+           let mx = ref 0 in
+           for k = 0 to upto - 1 do mx := max !mx entries.(k) done;
+           (0, Some !mx)
+       | None -> top)
+  | Sum (w, n, body) ->
+      let (ln, hn) = ev n in
+      (match hn with
+       | Some 0 -> point 0
+       | Some h when h = ln && h <= sum_limit ->
+           (* a known trip count: term by term *)
+           let lo = ref (Some 0) and hi = ref (Some 0) in
+           for k = 0 to h - 1 do
+             let (lb, hb) = sub ((w, point k) :: env) body in
+             lo := lift2 add_s !lo (Some lb); hi := lift2 add_s !hi hb
+           done;
+           (lo_of !lo, !hi)
+       | _ ->
+           let wi = (0, Option.map (fun h -> max 0 (h - 1)) hn) in
+           let (lb, hb) = sub ((w, wi) :: env) body in
+           (lo_of (mul_s ln lb), if hb = Some 0 then Some 0 else lift2 mul_s hn hb))
+  | IfLt (x, y, a, b) ->
+      let (lx, hx) = ev x and (ly, hy) = ev y in
+      if (match hx with Some h -> h < ly | None -> false) then ev a
+      else if (match hy with Some h -> lx >= h | None -> false) then ev b
+      else hull (ev a) (ev b)
+  | RecBand _ -> top
+
+(* An index of at most `eval_budget` nodes (most are: a time, an address, a trip count) is evaluated
+   directly.  A larger one is evaluated with a memo by node, so a shared subterm is read once (the
+   tree of a clock can be exponential in its DAG).  The interval is a function of the environment and
+   the expression, so both give the same answer.  A memo for every evaluation, and one more for
+   every term of a sum, was most of C1's time on GidneyEkera2021 (402 GB allocated by `C1 qubits`). *)
+exception Too_large
+let eval_budget = 128
+
+let rec eval (env : env) (e : idx) : itv =
+  let budget = ref eval_budget in
+  let rec direct (e : idx) : itv = match e with
+    | Lit n -> point n
+    | Var v -> (match List.assoc_opt v env with Some i -> i | None -> top)
+    | _ ->
+        decr budget;
+        if !budget < 0 then raise_notrace Too_large;
+        node direct eval env e in
+  match direct e with
+  | r -> r
+  | exception Too_large -> eval_memo (PhysNode.create 64) env e
+
+and eval_memo (memo : itv PhysNode.t) (env : env) (e : idx) : itv =
   match e with
   | Lit n -> point n
   | Var v -> (match List.assoc_opt v env with Some i -> i | None -> top)
@@ -55,97 +167,8 @@ let rec eval_memo (memo : itv PhysNode.t) (env : env) (e : idx) : itv =
       match PhysNode.find_opt memo e with
       | Some r -> r
       | None ->
-          let ev = eval_memo memo env in
-          let r : itv = match e with
-            | Lit _ | Var _ -> assert false
-            | Add (a, b) ->
-                let (la, ha) = ev a and (lb, hb) = ev b in
-                (lo_of (add_s la lb), lift2 add_s ha hb)
-            (* a presence [x >= 1] *)
-            | Sub (Lit 1, Sub (Lit 1, x)) ->
-                let (lx, hx) = ev x in
-                ((if lx >= 1 then 1 else 0), Some (if hx = Some 0 then 0 else 1))
-            (* min(x, k), as the compiler writes it *)
-            | Sub (x, Sub (x', Lit k)) when x == x' || Gexpr.equal_shared x x' ->
-                let (lx, hx) = ev x in
-                (min lx k, Some (match hx with Some h -> min h k | None -> k))
-            | Sub (a, b) ->
-                let (la, ha) = ev a and (lb, hb) = ev b in
-                ((match hb with Some h -> max 0 (la - h) | None -> 0),
-                 Option.map (fun h -> max 0 (h - lb)) ha)
-            | Mul (a, b) ->
-                let (la, ha) = ev a and (lb, hb) = ev b in
-                (lo_of (mul_s la lb),
-                 if ha = Some 0 || hb = Some 0 then Some 0 else lift2 mul_s ha hb)
-            | Pow (a, b) ->
-                let (la, ha) = ev a and (lb, hb) = ev b in
-                (* monotone in both arguments from base 1 up; a base that may be 0 gives 0 or 1 *)
-                ((if la = 0 then 0 else lo_of (pow_s la lb)),
-                 (match ha, hb with
-                  | Some x, Some y -> (match pow_s (max 1 x) y with Some p -> Some (max 1 p) | None -> None)
-                  | _ -> None))
-            | Div (a, b) ->
-                let (la, ha) = ev a and (lb, hb) = ev b in
-                ((match hb with Some h when h > 0 -> la / h | _ -> 0),
-                 (if hb = Some 0 then Some 0 else Option.map (fun h -> h / max 1 lb) ha))
-            | Mod (a, b) ->
-                (* x % 0 = x, as the VM evaluates it: the bound y - 1 holds only where the divisor
-                   is at least 1 over the whole box; two numbers are evaluated exactly *)
-                let (la, ha) = ev a and (lb, hb) = ev b in
-                (match ha, hb with
-                 | Some x, Some y when x = la && y = lb -> point (if y = 0 then x else x mod y)
-                 | Some x, Some y when lb >= 1 -> (0, Some (min x (y - 1)))
-                 | None, Some y when lb >= 1 -> (0, Some (y - 1))
-                 | Some x, _ -> (0, Some x)
-                 | None, _ -> (0, None))
-            | Arr (t, i) ->
-                (match Hashtbl.find_opt Sys_ast.listing_tables t with
-                 | Some entries when Array.length entries > 0 ->
-                     let (li, hi) = ev i in
-                     let n = Array.length entries in
-                     let last = match hi with Some h -> min h (n - 1) | None -> n - 1 in
-                     let first = min li last in
-                     let mn = ref max_int and mx = ref 0 in
-                     for k = first to last do
-                       mn := min !mn entries.(k); mx := max !mx entries.(k)
-                     done;
-                     (!mn, Some !mx)
-                 | _ -> top)
-            | TableMax (t, b) ->
-                (match Hashtbl.find_opt Sys_ast.listing_tables t with
-                 | Some entries ->
-                     let (_, hb) = ev b in
-                     let n = Array.length entries in
-                     let upto = match hb with Some h -> min h n | None -> n in
-                     let mx = ref 0 in
-                     for k = 0 to upto - 1 do mx := max !mx entries.(k) done;
-                     (0, Some !mx)
-                 | None -> top)
-            | Sum (w, n, body) ->
-                let (ln, hn) = ev n in
-                (match hn with
-                 | Some 0 -> point 0
-                 | Some h when h = ln && h <= sum_limit ->
-                     (* a known trip count: term by term *)
-                     let lo = ref (Some 0) and hi = ref (Some 0) in
-                     for k = 0 to h - 1 do
-                       let (lb, hb) = eval_memo (PhysNode.create 16) ((w, point k) :: env) body in
-                       lo := lift2 add_s !lo (Some lb); hi := lift2 add_s !hi hb
-                     done;
-                     (lo_of !lo, !hi)
-                 | _ ->
-                     let wi = (0, Option.map (fun h -> max 0 (h - 1)) hn) in
-                     let (lb, hb) = eval_memo (PhysNode.create 16) ((w, wi) :: env) body in
-                     (lo_of (mul_s ln lb), if hb = Some 0 then Some 0 else lift2 mul_s hn hb))
-            | IfLt (x, y, a, b) ->
-                let (lx, hx) = ev x and (ly, hy) = ev y in
-                if (match hx with Some h -> h < ly | None -> false) then ev a
-                else if (match hy with Some h -> lx >= h | None -> false) then ev b
-                else hull (ev a) (ev b)
-            | RecBand _ -> top in
+          let r = node (eval_memo memo env) eval env e in
           PhysNode.replace memo e r; r
-
-let eval (env : env) (e : idx) : itv = eval_memo (PhysNode.create 64) env e
 
 (* the upper end, when there is one *)
 let upper (env : env) (e : idx) : int option = snd (eval env e)
