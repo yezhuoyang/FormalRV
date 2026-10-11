@@ -472,3 +472,103 @@ pass and the 937 where both refuse need nothing else. The 140 Python-only refusa
 OCaml verdict of today and the Python code as a note, and change to refusals rule by rule as the
 owner decides. A further 94 tests make no VM call (they test the Python analyses' own output) and go
 with those analyses.
+
+## 9. Second report-only step (2026-10-11, branch `vm-rules2-20261011`)
+
+Nothing is refused in this step either; every verdict, code and field outside `protocol_findings`
+is what it was [run].
+
+### 9.1 A finding names its first item
+
+Each rule of `protocol_findings` gives `first` beside `first_line`
+([format](../../ftq_vm/SYMBOLIC_OCAML.md#protocol-findings-report-only)): the statement (line,
+unit, text, callee), the cells (register, address in the listing's operand syntax, bits), the
+statement's own clause (`operand`), and for cells of a statement inside a gadget that are counted
+at program scope the program statement they came through (`via`). On the Gidney2025 current point
+(`Counterfactual_q1055k_local`) [run]:
+
+| Finding | `first` |
+|---|---|
+| `gate_without_route` | line 6907, `surfaceRound__Surface`: `CNOT  ancilla[abase], data[dbase + 622]` |
+| `read_unwritten`, `read_before_decode` | line 360088, `gUnloop3Step`: `source c[qecParam25 + rOff] -> pauli_frame_update …`; at program scope `source c[1055537094:1056339809]` (802,716 bits, the hull over the primes); via line 361765, `call gApproxModexp(…)` |
+| `record_overwrite` | line 10565, `synthItemZ21__Hot2`: `for 0 <= rv_s8 < 25 every 750 ns:`, `c[rv_qrec + 1:rv_qrec + 48]` (48 bits). The loop's measurements write the odd cells of a band (`c[rv_qrec + 2*rv_s8 + 1]`) and another loop's parities the even ones; the two hulls meet [read] |
+
+### 9.2 The undecoded-syndrome count of the current point was hull gaps
+
+**Answer.** No syndrome band of the current point is written and never decoded. The count of
+52,998,961,600 came from the comparison, not from the listing, and not from the streamed decodes.
+
+**Evidence** [run].
+- *The item.* `first` of the old count: line 361765, the program's `call gApproxModexp(…)`; cells
+  `syndrome[21131249888624512:21131254155519871]` (4,266,895,360 bits); the port that holds them:
+  `syndrome[21131112569893248:21132055143541887]`, 942,573,648,640 bits. The call's syndrome
+  writes had left as one port: a group of more than 4096 pieces becomes its hull. The decode
+  inputs beside it are pieces of 93,600 and 468,000 bits (6 and 30 bands of 15,600 bits, 25 rounds
+  of one 624-bit block), and the first counted interval begins where a decode piece ends. The 199
+  intervals are the cells of one hull between decode pieces; whether a statement writes them the
+  two ports cannot say.
+- *Read frame by frame* (below): 0. Every syndrome write is answered by a decode of its own frame
+  or of an enclosing one before it reaches the program.
+- *An independent sum, with no ports in it.* The listing writes 880,095,467,415,424 syndrome bits
+  and its decodes read 880,095,467,415,424 (per execution, guards as taken). On `PaperMachine_q1M`:
+  868,088,966,547,056 and 868,088,966,547,056, count 0 under both readings.
+- *Streamed decodes are credited.* A `decode_syndrome … streamed` is a decode read at its
+  statement's time, the end of its window; the decode pieces of the first item are streamed bands.
+  The 459 streamed decodes of the listing are inside the 0.
+
+**What changed in the finding's meaning.**
+
+| | Until this step | Now |
+|---|---|---|
+| Where it is read | at program scope only: the program's write ports against its decode-input ports | in every frame: a syndrome write's cells, less the decode inputs of the other statements and children of its frame, leave as a need for the enclosing frame, up to the program (as `read_unwritten` and `read_before_decode` are read) |
+| Times | none: a decode anywhere answers a write | a decode answers a write when its read is not before the write's completion: a cell that is written, decoded and written again is counted (the Python VM's `PENDING_SYNDROME`) |
+| `first_line` | the program statement | the least line of a write statement whose cells are counted; `first.via` gives the program statement |
+| `bound` | `ports` | `upper`, under the conventions of the read rules (a decode under a guard or in a case arm counts as run; a decode port that is a hull counts for all its cells) |
+| New | | `syndrome_bits_written`, `syndrome_bits_decoded` |
+
+On the corpus the count is unchanged on every listing (594 listings; the one above 0 is still
+`IdleMaintenance/controls/missing_decode`, 1 bit, now at the measurement's line 14 instead of the
+program's line 41) [run]. A fixture that the old reading passed and the new one counts:
+`syndrome_rewritten_pending.v` (write, decode, write).
+
+**Rule 4 of §2.** Both Gidney2025 points and the corpus have no pending syndrome write outside
+the control listing (GE2021: not run in this step). What a refusal still needs is the general condition of rules
+2 and 3 (definite, exact decode ports where a port is a hull).
+
+### 9.3 Cost on the paper listings (measured in part)
+
+A report-only finding must cost nothing there. The two full Gidney2025 runs need about 6 GB and
+GE2021 about 9 GB; under the 6 GB cap in force they do not fit, so the cost was measured on
+prefixes of two walks that every build cuts at the same node (`FORMALRV_VM_STRUCTURE_LIMIT`: the
+first 1.5 of 2.25 million nodes of `PaperMachine_q1M`, the first 10 of 70.1 million of GE2021),
+each run under `run_capped.sh 6 6` [run]. cpu-s is the VM's own and moves by 20% with the
+machine's load (one build: 236.9 and 289.8 s), so the OCaml runtime's allocated words are given
+beside it; they do not depend on the load.
+
+| Build | q1M prefix: cpu-s | peak working set | allocated words | GE2021 prefix: cpu-s | peak working set | allocated words |
+|---|---:|---:|---:|---:|---:|---:|
+| base (VM source `847d6410`) | 97.8, 105.8 | 2,995, 2,991 MB | 15,528,690,634 | 242.9, 239.9 | 1,732, 1,739 MB | 78,059,221,078 |
+| `first`, first version (a table of every walked loop) | 96.1 | 2,992 MB | +0.007% | not completed | | |
+| `first`, as committed (loops as a stack) | not completed | | | not completed | | |
+| syndrome fix, first version (a need kept in every summary) | 93.0 | 2,999 MB | +0.12% | 286.2 | 1,856 MB | +0.33% |
+| the same with loops as a stack | 105.2, 95.5 | 3,129, 3,137 MB | +0.12% | 289.8, 236.9 | 1,804, 1,803 MB | +0.33% |
+| syndrome fix, as committed (needs united, marks) | 154.8 (the corpus gate ran beside it) | 3,137 MB | +0.11% | not completed | | |
+
+"Not completed": the run was stopped by the cap's 6 GB free-memory floor each time it was tried
+(the committed syndrome fix on the GE2021 prefix: three times).
+
+- **Time.** No difference is resolved. Allocation grows by 0.1% to 0.3%; the one pair run back to
+  back gave 239.9 s (base) and 236.9 s.
+- **Memory.** The table of walked loops cost about 3% on the GE2021 prefix (1,856 to 1,804 MB)
+  and is gone. The committed syndrome fix peaks 4.8% above the base on the q1M prefix (3,137
+  against 2,991-2,995 MB): above the 3% asked for. Whether that is what the build keeps is not
+  established: the first version, which keeps a need in every summary, peaks at 2,999 MB with
+  the same runtime top heap (405 million words; base 386) [inf, not tested]. On the GE2021
+  prefix the committed build has no figure.
+- **Not run with the committed sources:** the two full Gidney2025 listings (run with the first
+  versions, before the cap: §9.2) and GE2021.
+
+`value_lost` and `unsupported_minimum` (design input §7.4, §7.5) are not in this step. A first
+implementation is parked on branch `vm-rules2-wip3-20261011`: on the same prefixes it took 119.5
+cpu-s and 3,571 MB (q1M) and 416.2 cpu-s and at least 2,238 MB (GE2021), and a full GE2021 run was
+stopped at 2,514 cpu-s and 11.5 GB where the base needs 1,570 cpu-s and 8.9 GB.

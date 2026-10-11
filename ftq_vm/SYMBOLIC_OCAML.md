@@ -202,7 +202,7 @@ null counts (the rules are read by the allocation and record checkers, which did
 | `gate_without_route` | executions of a two-qubit gate with no live, completed route of its own frame over every operand | `upper` |
 | `read_before_decode` | record bits a parity, frame update or guard reads with no earlier decode (or parity output) | `upper` |
 | `read_unwritten` | record bits read with no earlier write | `upper` |
-| `syndrome_never_decoded` | syndrome-register bits written and read by no decode | `ports` |
+| `syndrome_never_decoded` | syndrome-register bits whose last write no decode follows | `upper` |
 | `record_overwrite` | record bits outside `source` registers written again | `frame_sum` |
 | `would_refuse_require_specs` | the code and line `--require-specs` would refuse with, or `null` | |
 | `comment_lines` | lines of the listing that hold a `#` (the VM drops the text from it on) | exact |
@@ -257,10 +257,38 @@ Where the program has a loop, guard, case or call:
   written again keeps the credit of an earlier decode (see `record_overwrite`). Cells of a
   `source` register are counted like any other here, although the classical-memory model gives
   them an initial value; `registers` shows them apart.
-* **`syndrome_never_decoded`** is read at program scope only, without times: the cells of the
-  syndrome register that a statement or a child's write port writes and that no decode's input
-  holds. Both sides are ports, so a loop's cells are hulls on both sides (`ports`: not a bound).
-  `first_line` is the line of the program statement, a call's or loop's line for cells of its ports.
+* **`syndrome_never_decoded`** is read frame by frame, as the read rules are. A write to the
+  syndrome register is *pending* until a decode reads its cells: its cells, less the cells that
+  decode inputs of other statements and children of its frame hold (same register and address
+  shape) whose read is not before the write's completion (for a child's port: whose last read),
+  leave the frame as a need, which each enclosing frame compares with its own decodes, up to the
+  program. The count is the cells of the needs left at program scope; `first_line` is the least
+  line of a write statement among them, and `first` gives its `via`. A loop's pending write
+  leaves as the hull of its cells over the trips, from the first trip's write to the last trip's
+  completion; where a decode of the same body with the same shape and stride reads the cells on a
+  later trip, in time, it answers the earlier trips and the need leaves on the last trips only.
+  Two things are meant to keep what a summary holds small, since a summary is kept for every
+  cached instance of a gadget (the measured cost is in the investigation, section 9.3). Needs of adjacent cells leave a frame as one need, from the earliest start to the
+  latest completion. And a frame in which no decode reads a syndrome cell keeps no need at all:
+  every syndrome write of it is pending, which is its write port, so it leaves a one-word mark,
+  and the frame that does hold a decode reads the marked child's pending writes from the child's
+  write port (a round helper, and a loop of rounds, are such frames).
+  A frame's 256 needs and the two conventions are those of the read rules (a decode under a guard
+  or in a case arm counts as run; a decode port that is a hull counts for all its cells), so the
+  bound is `upper` in the same sense; a pending write of a loop whose trips leave gaps is counted
+  with the gaps. A cell that is written, decoded and written again is counted: the last write
+  needs a decode (the Python VM's `PENDING_SYNDROME`). A streamed decode is a decode read at its
+  statement's time, the end of its window, and answers like any other.
+  `syndrome_bits_written` and `syndrome_bits_decoded` are the syndrome-register bits that
+  statements write and that decodes read, counted per execution as the opcode counts are (guards
+  as taken, the larger of alternatives): an independent sum, with no ports in it. A listing that
+  decodes every syndrome bit once has the two equal.
+  Until 2026-10-11 the rule was a comparison at program scope, without times, of the program's
+  write ports with its decode-input ports (`bound: ports`, `first_line` the program statement). A
+  write port that had become a hull (a group of more than 4096 pieces) then counted every cell of
+  the hull that no decode piece held, whether or not a statement writes it: 52,998,961,600 on the
+  Gidney2025 current point, where the frame-by-frame count is 0
+  ([the investigation, section 9](../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md)).
 * **`record_overwrite`**: bits that two statements or children of one frame both write (same
   address shape; each bit once per further writer), and bits a loop body's write port writes again
   on a later trip (stride below width). Summed over walked frames times calls and trips
