@@ -1286,6 +1286,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name guard_after_read)
+ (modules guard_after_read)
+ (libraries formalrv_compile))
+
+(test
  (name box_sums)
  (modules box_sums)
  (libraries formalrv_compile unix))

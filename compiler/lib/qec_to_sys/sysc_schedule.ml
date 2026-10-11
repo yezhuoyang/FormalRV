@@ -1197,10 +1197,32 @@ type packed =
 type lpacked =
   { lprog : S.prog; lvar : string; lspan : int; ldemand : int array
   ; lfps : fp list; lacc : access list; lslots : int
+  ; lsel : band list         (* a packed guard: the bands of its selector; [] for a loop *)
   ; lprinted : int array     (* `derive-contracts`: its peaks with callees at their printed contracts *)
   ; lpatch : int option }    (* `derive-contracts`: the patch qubits it holds at most *)
 
 type item = SOp of op * facts | SCall of packed | SLoop of lpacked
+
+(* A packed guard and the read of its selector.  P2 writes, before a guard, the classical read
+   that decides it (`Frame (bs, [])`: one frame update's time, no qubit).  The read writes no
+   cell, so no access orders the guard after it.  First array, at a packed guard's position:
+   the position of its read, the nearest earlier read of the same bands that no guard between
+   them took (-1: none among these items; an unpacked guard is a barrier and starts after its
+   whole segment).  Second array: the converse.  A `None` is passed over. *)
+let selector_reads (items : item option array) : int array * int array =
+  let n = Array.length items in
+  let read = Array.make n (-1) and guard = Array.make n (-1) in
+  let free : (band list * int) list ref = ref [] in
+  Array.iteri (fun j it -> match it with
+    | Some (SOp (Frame (bs, []), _)) -> free := (bs, j) :: !free
+    | Some (SLoop { lsel = (_ :: _ as bs); _ }) ->
+        (match List.find_opt (fun (bs', _) -> bs' = bs) !free with
+         | Some (_, i) ->
+             read.(j) <- i; guard.(i) <- j;
+             free := List.filter (fun (_, i') -> i' <> i) !free
+         | None -> ())
+    | _ -> ()) items;
+  (read, guard)
 
 (* `derive-contracts`: what an item is charged in a printed contract ([d]: what the scheduler
    reserved for it) *)
@@ -2160,6 +2182,13 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
        the other pairs: one pass over all pairs instead of one per distance (a fused family
        loop of 200 items spent hours here, F56). *)
     let book0 x = x.p_dur = 0 && (match x.p_item with SCall _ | SLoop _ -> true | _ -> false) in
+    (* A packed guard is the read of its selector and then its body (`selector_reads`): against
+       an earlier trip it starts at its read.  Otherwise a guard that conflicts with the
+       earlier trip's guard would follow it at the body's length, its read inside the earlier
+       body: trips that overlap by one read, which the trip check then has to compare (F67). *)
+    let from =
+      let read, _ = selector_reads (Array.map (fun x -> if book0 x then None else Some x.p_item) arr) in
+      Array.mapi (fun j y -> if read.(j) >= 0 then min y.p_t arr.(read.(j)).p_t else y.p_t) arr in
     let suspect : bool array array Lazy.t = lazy (prof "pipeline all_free" @@ fun () ->
       with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Add (Var "rv_pipedist", Lit 1))) ]
         (exists_at (Add (Var "rv_pipedist", Lit 1))) @@ fun () ->
@@ -2177,8 +2206,8 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
       | Some r -> r
       | None when Hashtbl.mem Sysc_expand.independent_binders v -> 0
       (* no pair that can meet at any distance overlaps in time: nothing to read (F56) *)
-      | None when not (Array.exists Fun.id (Array.mapi (fun i x -> Array.exists Fun.id (Array.mapi (fun j y ->
-                         (Lazy.force suspect).(i).(j) && x.p_end - y.p_t > 0) arr)) arr)) ->
+      | None when not (Array.exists Fun.id (Array.mapi (fun i x -> Array.exists Fun.id (Array.mapi (fun j _ ->
+                         (Lazy.force suspect).(i).(j) && x.p_end - from.(j) > 0) arr)) arr)) ->
           Hashtbl.replace memo d 0; 0
       | None -> prof "pipeline need" @@ fun () ->
           with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Lit d)) ] (exists_at (Lit d)) @@ fun () ->
@@ -2199,23 +2228,24 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
             | SCall pk -> Hashtbl.find_opt windows pk.pname
             | SOp _ | SLoop _ -> None in
           (* pairs in decreasing order of the most they can need, x's end minus y's start (a
-             windowed access ends no later and starts no earlier), so that the first pairs
-             that conflict settle m and the rest are skipped by the test below: the same m *)
+             windowed access ends no later and starts no earlier; a guard starts at its read,
+             `from`), so that the first pairs that conflict settle m and the rest are skipped
+             by the test below: the same m *)
           let pairs = List.concat (List.init (Array.length arr) (fun i ->
-            List.init (Array.length arr) (fun j -> (arr.(i).p_end - arr.(j).p_t, i, j)))) in
+            List.init (Array.length arr) (fun j -> (arr.(i).p_end - from.(j), i, j)))) in
           let pairs = List.stable_sort (fun (a, _, _) (b, _, _) -> compare b a) pairs in
           List.iter (fun (_, i, j) -> let x = arr.(i) and y = arr.(j) in
-            if not (book x) && not (book y) && x.p_end - y.p_t > !m && (Lazy.force suspect).(i).(j) then begin
+            if not (book x) && not (book y) && x.p_end - from.(j) > !m && (Lazy.force suspect).(i).(j) then begin
               let wx = win x and wy = win y in
               if wx = None && wy = None then begin
                 if conflict ~member_a:(member i) ~member_b:(member j) (Lazy.force base_acc.(i)) (Lazy.force sh.(j))
-                then m := x.p_end - y.p_t
+                then m := x.p_end - from.(j)
               end else begin
                 (* windowed accesses: the pair's own window bounds first (cheap), the overlap
                    prover only for a pair that could raise m, and stop once m reaches the most
                    this pair of items can give, x's end less y's start (F62: a fan helper's
                    thousands of accesses, every pair through the prover, 1,450 s per loop) *)
-                let cap = x.p_end - y.p_t in
+                let cap = x.p_end - from.(j) in
                 let exception Capped in
                 (try
                   List.iteri (fun p (a : access) -> List.iteri (fun q (b : access) ->
@@ -2223,7 +2253,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                       let xe = match wx with
                         | Some w when p < Array.length w -> x.p_t + snd w.(p) | _ -> x.p_end in
                       let ys = match wy with
-                        | Some w when q < Array.length w -> y.p_t + fst w.(q) | _ -> y.p_t in
+                        | Some w when q < Array.length w -> y.p_t + fst w.(q) | _ -> from.(j) in
                       if xe - ys > !m && not (member i p && member j q) && Sysc_lin.may_overlap a.sp b.sp then begin
                         m := xe - ys;
                         if !m >= cap then raise Capped
@@ -2520,9 +2550,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         finish := max !finish (t + dur);
         (t, fun t -> S.Call (pk.pname, call_args ctx pk.pname pk.pargs, fold (Add (!base, Lit t)))) in
       (* A packed loop: as a packed call, its listing shifted to its start. *)
-      let place_loop (lp : lpacked) =
+      let place_loop ?(after = 0) (lp : lpacked) =
         let acc = lp.lacc and dur = lp.lspan and d = lp.ldemand and n = lp.lslots in
-        let earliest = List.fold_left (fun r a -> max (max r (ready a)) (route_bound a)) 0 acc in
+        let earliest = List.fold_left (fun r a -> max (max r (ready a)) (route_bound a)) after acc in
         let t = match budget, !live with
           | Some b, Some l0 when n > 0 ->
               if l0 + n > b then
@@ -2552,13 +2582,25 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       let tpos = ref [] and ipos = ref [] in
       let added before now = let rec go l k = if l == before then k else match l with
         | _ :: r -> go r (k + 1) | [] -> k in go now 0 in
-      let placed = prof "placement items" (fun () -> Array.of_list (List.rev (List.rev_map (fun it ->
+      (* A packed guard starts no earlier than the read of its selector ends (`selector_reads`),
+         and the late placement below keeps the read before it.  Without this the body started
+         when the selector's cells were decoded, without the read's time, and the late placement
+         moved the read to the segment's end (F67).  Reads of one selector do not wait for one
+         another, so guards on one selector still run side by side. *)
+      let op_arr = Array.of_list ops in
+      let sel_read, sel_guard = selector_reads (Array.map Option.some op_arr) in
+      let ends = Array.make (Array.length op_arr) 0 in
+      let placed = prof "placement items" (fun () -> Array.mapi (fun j it ->
         let t0 = !timed and i0 = !infos in
-        let r = match it with
-          | SOp (o, f) -> place_op (o, f) | SCall pk -> place_call pk | SLoop lp -> place_loop lp in
+        let (t, _) as r = match it with
+          | SOp (o, f) -> place_op (o, f) | SCall pk -> place_call pk
+          | SLoop lp -> place_loop ?after:(if sel_read.(j) >= 0 then Some ends.(sel_read.(j)) else None) lp in
+        ends.(j) <- t + (match it with
+          | SOp (_, f) -> (match lit f.dur with Some d -> d | None -> 0)
+          | SCall pk -> pk.pspan | SLoop lp -> lp.lspan);
         n_timed := !n_timed + added t0 !timed; n_infos := !n_infos + added i0 !infos;
         tpos := (!n_timed - 1) :: !tpos; ipos := (!n_infos - 1) :: !ipos;
-        r) ops))) in
+        r) op_arr) in
       let tpos = Array.of_list (List.rev !tpos) and ipos = Array.of_list (List.rev !ipos) in
       (* As late as possible (always on): a classical record operation (a parity or a decode)
          moves to the latest start that delays no later operation it depends with and keeps the
@@ -2620,6 +2662,10 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           prof "placement late scan" (fun () ->
             let s = Late_index.query passed (Lazy.force acc_of.(i)) in
             if s < max_int && s - dur < !latest then latest := s - dur);
+          (* a guard's selector read ends by the guard's start (its final one: the guard is a
+             later item) *)
+          (if sel_guard.(i) >= 0 && start.(sel_guard.(i)) - dur < !latest then
+             latest := start.(sel_guard.(i)) - dur);
           if !latest > t then begin
             let d = demand_of items.(i) and dl = live_delta items.(i) in
             (* a release held later keeps its ancillas live meanwhile, within the budget *)
@@ -3144,7 +3190,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  let lacc = List.map (fun f ->
                    { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
                  Some { lprog = prog; lvar = lv; lspan = span; ldemand = peaks
-                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch }
+                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch
+                      ; lsel = (match src with Guard (bs, _) -> bs | _ -> []) }
              | _ -> None)
         | _ -> None in
   incr win_depth;
