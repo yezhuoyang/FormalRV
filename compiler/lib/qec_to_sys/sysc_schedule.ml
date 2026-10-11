@@ -3496,3 +3496,86 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   PhysProg.reset summary_memo;
   prof_report u.uname;
   (body, finish)
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  sum_counter := 0;
+  stream_decodes := false;
+  derive_decoders := false;
+  maintenance_routing := false;
+  Hashtbl.reset deps;
+  Hashtbl.reset dominates_memo;
+  Array.fill profile 0 (Array.length profile) IM.empty;
+  recursion_share := false;
+  cap_share := 1;
+  patch_maintenance := None;
+  background_reserve := None;
+  round_contract := None;
+  live_profile := IM.empty;
+  live_events := [];
+  late_items := false;
+  Hashtbl.reset last_peaks;
+  Array.fill unit_peaks 0 (Array.length unit_peaks) 0;
+  Array.fill unit_symbolic 0 (Array.length unit_symbolic) false;
+  Hashtbl.reset last_symbolic;
+  decoder_bw_bound := None;
+  derive_contracts := false;
+  Hashtbl.reset printed_services;
+  Array.fill unit_printed 0 (Array.length unit_printed) 0;
+  unit_fallback := [];
+  Hashtbl.reset printed_fallbacks;
+  box_env := [];
+  busy_flag := false;
+  busy_log := [];
+  first_block := None;
+  Hashtbl.reset printed_windows;
+  c6_checked := 0;
+  Hashtbl.reset prof_times;
+  Hashtbl.reset occurs_memo;
+  Hashtbl.reset clean_memo;
+  exact_ranks := [];
+  min_arms := false;
+  pack_calls := false;
+  actual_services := false;
+  yield_decodes := false;
+  fp_guards := false;
+  Hashtbl.reset footprints;
+  Hashtbl.reset contract_footprints;
+  Hashtbl.reset live_peaks;
+  unit_live_peak := (Some 0);
+  unit_peak_exact := true;
+  Hashtbl.reset peak_exact;
+  live_offset := 0;
+  unit_patch_peak := (Some 0);
+  patch_offset := 0;
+  Hashtbl.reset printed_patch_peaks;
+  Hashtbl.reset contract_services;
+  current_unit := "";
+  unit_contract := None;
+  unit_derived := false;
+  PhysProg.reset summary_memo;
+  win_depth := 0;
+  win_item := None;
+  win_log := [];
+  win_ok := true;
+  Hashtbl.reset windows;
+  pipeline_loops := false;
+  pipelined_inside := [];
+  pipelined_plain := [];
+  adaptive_pitch := false;
+  adaptive_cap := max_int;
+  enclosing_loops := [];
+  independent_trips := false;
+  trips_cap := max_int;
+  trip_conditions := [];
+  pack_loops := false;
+  barrier_calls := 0;
+  trip_clocks := false;
+  dyadic_clocks := false;
+  last_body := (0, []);
+  last_presence := None;
+  Hashtbl.reset frame_facts;
+  current_frames := [];
+  binders_in_scope := []

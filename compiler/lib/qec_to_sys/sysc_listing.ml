@@ -2647,3 +2647,13 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
       (merge_adjacent w)
   end;
   st
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  Hashtbl.reset key_memo;
+  Hashtbl.reset fan_cells;
+  masked_slots := false;
+  binder_counter := 0;
+  Hashtbl.reset l3_clock

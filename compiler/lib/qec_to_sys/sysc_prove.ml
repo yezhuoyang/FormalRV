@@ -745,3 +745,23 @@ let sum_range (v : string) (lo : idx) (hi : idx) (body : idx) : idx =
   else match fold lo with
     | Lit 0 -> sum v hi body
     | lo -> let w = v ^ "'" in sum w (fold (Sub (hi, lo))) (subst_idx [ (v, Add (lo, Var w)) ] body)
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  Hashtbl.reset atom_expr;
+  Hashtbl.reset monus_atoms;
+  Hashtbl.reset div_atoms;
+  Hashtbl.reset sum_split_facts;
+  Hashtbl.reset pow_atoms;
+  Hashtbl.reset arr_atoms;
+  Hashtbl.reset tmax_atoms;
+  strong := false;
+  aux_depth := 0;
+  use_monus_facts := true;
+  Hashtbl.reset sum_classes;
+  splits := 0;
+  tracing := false;
+  controls := 0;
+  Hashtbl.reset apart_pairs

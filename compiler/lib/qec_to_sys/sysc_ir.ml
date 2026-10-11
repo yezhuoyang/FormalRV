@@ -343,3 +343,9 @@ let timed_hook (name : string) (f : unit -> 'a) : 'a =
       ((Gc.quick_stat ()).Gc.heap_words * (Sys.word_size / 8) / 1048576);
     r
   end
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  PhysNode.reset vars_memo

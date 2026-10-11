@@ -3261,3 +3261,51 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
               ; Cases (Arr (t_code, pos), arms) ]) in
     { uname = name; uformals = [ "e" ] @ wires @ [ db ]; ubody = body; uprogram = false })
     (List.rev !walk_requests)
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  file_codes := [];
+  merge_certs := [];
+  Hashtbl.reset unit_requires;
+  Hashtbl.reset dispatch_units;
+  port_groups := [];
+  unverified := [];
+  Hashtbl.reset helper_blocks;
+  Hashtbl.reset shared_ops;
+  fan_cap := 256;
+  fan_ladders := false;
+  Hashtbl.reset fan_widths;
+  colour_rounds := false;
+  route_rounds := false;
+  round_major := false;
+  parallel_decode := false;
+  Hashtbl.reset uniform_syndrome;
+  Hashtbl.reset family_binders;
+  cat_checks := false;
+  Hashtbl.reset independent_binders;
+  family_conditions := [];
+  families_proved := 0;
+  layered_rounds := false;
+  route_capacity := max_int;
+  local_rounds := false;
+  routed_helpers := [];
+  local_rounds_code := None;
+  Hashtbl.reset helper_spans;
+  cadence_certs := [];
+  complementary_readouts := 0;
+  y_plus_memo := [];
+  shallow_prep := false;
+  walk_requests := [];
+  file_surgery := [];
+  layered_windows := false;
+  Hashtbl.reset windows;
+  window_certs := [];
+  Hashtbl.reset window_units;
+  Hashtbl.reset window_calls;
+  Hashtbl.reset deformed_checks;
+  mask_tables := 0;
+  Hashtbl.reset table_by_content;
+  Hashtbl.reset logical_products;
+  Hashtbl.reset magic_inputs

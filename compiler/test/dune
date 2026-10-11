@@ -1269,6 +1269,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name pass_state)
+ (modules pass_state)
+ (libraries formalrv_compile))
+
+(test
  (name c2_recycle)
  (modules c2_recycle)
  (libraries formalrv_compile))

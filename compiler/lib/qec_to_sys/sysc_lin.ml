@@ -943,3 +943,33 @@ let simplify (e : idx) : idx =
   if List.exists (fun (v, _) -> String.length v > 0 && v.[0] = '(') t then fold e
   else if c < 0 || List.exists (fun (_, k) -> k < 0) t then fold e
   else fold (List.fold_left (fun acc (v, k) -> Add (acc, Mul (Lit k, Var v))) (Lit c) t)
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  Hashtbl.reset sig_terms_memo;
+  facts_ge := [];
+  facts_ne := [];
+  Hashtbl.reset div_atoms;
+  Hashtbl.reset prod_atoms;
+  in_lemmas := false;
+  leaves_checked := 0;
+  leaves_rejected := 0;
+  farkas_cut := false;
+  last_cert := None;
+  fact_atoms := false;
+  Hashtbl.reset monus_atoms;
+  Hashtbl.reset farkas_memo;
+  Hashtbl.reset along_memo;
+  quantified := [];
+  Hashtbl.reset separated_memo;
+  Hashtbl.reset geq_memo;
+  Phys.reset exact_memo;
+  fact_uses := 0;
+  Phys.reset fact_memo;
+  Hashtbl.reset split_memo;
+  Hashtbl.reset atom_expr;
+  Phys.reset poly_memo;
+  Phys.reset node_ids;
+  Phys.reset simp_memo

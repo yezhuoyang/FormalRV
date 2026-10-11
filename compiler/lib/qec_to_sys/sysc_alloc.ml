@@ -335,3 +335,14 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
     Printf.eprintf "[sysc]   P5 arithmetic: fold %.1f s, simplify %.1f s, normalize %.1f s, bound %.1f s\n%!"
       !t_fold !t_simp !t_norm !t_bound;
   { aunits = List.map fst placed; unit_widths = List.map snd placed }
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  t_simp := 0.0;
+  t_norm := 0.0;
+  t_bound := 0.0;
+  t_fold := 0.0;
+  exact_ranks := [];
+  Hashtbl.reset recursions

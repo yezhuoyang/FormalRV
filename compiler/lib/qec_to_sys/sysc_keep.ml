@@ -2678,3 +2678,30 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
     else if match only with None -> true | Some l -> List.mem gname l then
       c6_span ~dur ~span_of ~at_call rep gname span gbody) (List.map (fun (g : S.gadget) -> (g.S.gname, g.S.gspan, g.S.gbody)) gadgets
      @ List.map (fun (n, b) -> (n, Lit 0, b)) program_unit)
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  ck_n := 0;
+  ck_t := 0.0;
+  ck_len := 0;
+  ck_max := 0;
+  ck_last := 0.0;
+  Hashtbl.reset ck_memo;
+  Hashtbl.reset exact_memo;
+  Hashtbl.reset exact_fact_memo;
+  k6_where := "start";
+  Array.fill k6_st 0 (Array.length k6_st) 0.0;
+  Array.fill k6_cnt 0 (Array.length k6_cnt) 0;
+  k6_last := 0.0;
+  c6_durations := None;
+  c6_gadgets := [];
+  Hashtbl.reset c6_footprints;
+  Array.fill c6_st 0 (Array.length c6_st) 0.0;
+  Array.fill c6_cnt 0 (Array.length c6_cnt) 0;
+  c6_last_print := 0.0;
+  Hashtbl.reset serial_fits;
+  c6_report.ordered <- 0;
+  c6_report.not_compared <- 0;
+  c6_report.c6_open <- []

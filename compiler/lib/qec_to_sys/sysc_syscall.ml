@@ -181,3 +181,9 @@ let route_limit (m : Sysc_machine.t) : int =
   match Routing_ladder.capacity ~qubits_per_us:m.Sysc_machine.routing_bw ~latency_ns:m.Sysc_machine.route_ns with
   | Ok n -> n
   | Error msg -> refuse "%s" msg
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  Hashtbl.reset key_memo

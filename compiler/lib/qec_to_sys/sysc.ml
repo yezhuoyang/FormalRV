@@ -416,6 +416,17 @@ let root_services ~(machine : Sysc_machine.t) ~(params : Sysc_box.env)
     | _ -> None in
   Sysc_qubits.root_peaks (Sysc_qubits.make ~params ~patch:None ~hold:(op_hold machine) gadgets) ~services:6 ~callee ~own program
 
+(* A pass is a function of its arguments: every module's counters, tables and memos start as a fresh
+   process has them (each module's `reset`).  So the pass `local-rounds` runs after a `Reroute` is the
+   compile `keep-routes` names, byte for byte, and a compile does not depend on the compiles before it
+   in the process (test/pass_state).  Not reset: what the caller sets before a compile (`point`,
+   Sysc_expand.explicit_maintenance, the printer's normaliser), the hooks modules wire at start-up, and
+   Sysc_lin.facts_gen, which only stamps memo entries and so must never repeat. *)
+let reset_pass_state () =
+  List.iter (fun reset -> reset ())
+    [ Sysc_ir.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
+    ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset ]
+
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
@@ -446,6 +457,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      divisor of unknown lower bound is dropped: `x / gSep` became `x`, a 1024-fold loose
      runway-adder period on GE2021. *)
   Gexpr.tight_division := true;
+  reset_pass_state ();
   (* `derive-contracts`: every printed contract is derived, and the schedule is a function of
      the machine, the parameter point and the options only: no authored contract is read
      ([spec_text] is ignored), a packed call reserves its callee's derived profile, and a

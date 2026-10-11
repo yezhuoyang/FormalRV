@@ -404,3 +404,12 @@ let rec peel_first (p : prog) : prog =
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, peel_first a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
+
+(* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
+   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
+let reset () =
+  peel_counter := 0;
+  presence_splits := 0;
+  presence_split_refused := 0;
+  split_pre := []
