@@ -32,14 +32,14 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,054,214 peak at the current point (the hot data rounds without routes, 2026-10-10), VM-validated on 1,055,000 qubits. With those rounds routed: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 15.35 d with the hot data rounds without routes, on 1,055,000 qubits (current point, 2026-10-10). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 15.39 d with the hot data rounds without routes, on 1,055,000 qubits (current point, re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
 
 | Item | Paper | Audit program | Class |
 |---|---|---|---|
-| Parameters | n = 2048, s = 8, ℓ = 21, w1 = 6, w3 = 3, w4 = 5, f = 33, m = 1280 (l.1163) | the same; P = 21,640 residue primes of 21 bits, W1 = 214, W3a = W3b = 7, W4 = 5, D = 32, cl = 21 (`instance/point.json`) | F |
+| Parameters | n = 2048, s = 8, ℓ = 21, w1 = 6, w3 = 3, w4 = 5, f = 33, m = 1280 (l.1163) | the same; P = 21,696 residue primes of 21 bits since the repair of 2026-10-11 (L ≥ N^214; 21,640 before, and in every count of this ledger dated earlier), W1 = 214, W3a = W3b = 7, W4 = 5, D = 32, cl = 21, t = 2015, 28 mask bits (`../Inputs/Instance/rsa2048.inputs`) | F |
 | Instance | any RSA modulus | the modulus, bases and residue tables are parameters and arrays (`modN`, `baseG`, `baseH`, `shT`, `Pmod`, `Gpr`, `DLW`), and their laws are `requires` clauses. Before 2026-10-01 the program was pinned to a 40-bit fixture. | F after the generalization |
 | Residue-system size | the product of the primes covers the accumulated value | certified: `prod_bound : N^1280 ≤ (∏ p)^6`. `N^214 ≤ ∏ p` is false for this N, so the exact rational-exponent form is the one proved | F |
 | Success probability | Assumption 2 of the paper | `Assumption2Gap`, a named hypothesis with δ ≤ 1/4 (owner decision 2026-09-30) | G-A2: explicit, not proved |
@@ -621,6 +621,12 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   [`../Inputs/Counterfactual_q1055k_local/`](../Inputs/Counterfactual_q1055k_local/README.md): compiled for
   1,055,000 qubits, the listing (`b93a846d`) is validated as compiled at 1,326,484,148,796,855 ns =
   **15.35 d and 1,054,214 peak qubits** (VM `33982b32`), 5.4% over the paper's one million.
+- **Re-recorded on the repaired program (2026-10-11).** After the repair of soundness finding S2
+  (`47f17067`: a modular accumulator, one window table, 21,696 primes) the same recipe, with
+  `maskBits=28` and the instance `../Inputs/Instance/rsa2048.inputs`, gives the listing `e6f8a2ca`,
+  validated as compiled at 1,329,916,489,866,629 ns = **15.39 d and 1,054,214 peak qubits**. The carried
+  upper ends evaluate as before at the new instance (114 hold, 158 not decidable, none false). The rows
+  of this ledger that describe the residue system before the repair (21,640 primes, t = 2032) are history.
 - **What the carried conjuncts rest on.** The layout pass's own proof that each call site's footprint is
   inside the family, as the lower end already carried. An independent evaluation at the audit inputs
   (`check_qec_requires`, default limit) finds no conjunct false: of the 272 carried upper ends, 114 hold at

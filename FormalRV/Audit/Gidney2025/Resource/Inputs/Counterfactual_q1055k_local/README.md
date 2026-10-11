@@ -16,17 +16,27 @@ blocks' extraction rounds taken as local to their block, so their gates request 
   are live at the peak. The machine is raised from 1,051,000 to 1,055,000 qubits; every other field is the
   stream point's.
 
-**Result (VM at `33982b32`, 2026-10-10).** On 1,055,000 qubits (`local_q1055k.machine`) the listing as
-compiled is **validated: 1,326,484,148,796,855 ns = 15.35 d, 1,054,214 peak qubits**, one factory at a time,
-1,124 decoders at the peak. That is 5.4% over the paper's one million qubits (the stream point: 5.0%).
+**Result (VM at `33982b32`, re-recorded 2026-10-11 on the repaired program).** On 1,055,000 qubits
+(`local_q1055k.machine`) the listing as compiled is **validated: 1,329,916,489,866,629 ns = 15.39 d,
+1,054,214 peak qubits**, one factory at a time, 1,124 decoders at the peak. That is 5.4% over the paper's
+one million qubits (the stream point: 5.0%).
+
+**The program under it changed on 2026-10-11.** The repair of soundness finding S2 (`47f17067`) gave the
+program a modular accumulator and one window table, and the RSA-2048 instance 21,696 primes where it had
+21,640 ([`../Instance/`](../Instance/README.md)). This point is compiled from that program at that instance.
+On the program before the repair the same recipe gave 1,326,484,148,796,855 ns = 15.35 d and the same peak
+(listing `b93a846d`, cold `.qec` `c2fe0a9d`, installed 2026-10-10 at `f49fc044`): the 0.04 d are the 56
+more primes. The rows of the stream point below, and every earlier point's figures, are of the program
+before the repair.
 
 | | Runtime | One prime | Peak qubits | Machine |
 |---|---:|---:|---:|---:|
-| the stream point (both surface round helpers routed) | 16.11 d | 64.30 s | 1,050,388 | 1,051,000 |
-| this point (data rounds without routes) | **15.35 d** | 61.29 s | **1,054,214** | 1,055,000 |
+| the stream point (both surface round helpers routed; the program before the repair) | 16.11 d | 64.30 s | 1,050,388 | 1,051,000 |
+| this recipe on the program before the repair | 15.35 d | 61.29 s | 1,054,214 | 1,055,000 |
+| this point (data rounds without routes, the repaired program) | **15.39 d** | 61.29 s | **1,054,214** | 1,055,000 |
 
-Compiled for 1,051,000 qubits, the same recipe gives a listing the VM refuses: its peak reservation is
-1,054,214 (gap study §6).
+Compiled for 1,051,000 qubits, the same recipe gave (before the repair) a listing the VM refuses: its peak
+reservation is 1,054,214 (gap study §6).
 
 | Service | VM reservation | Machine limit |
 |---|---:|---:|
@@ -45,47 +55,53 @@ when one of its calls is not proved. One prime now spends 26.4 s of its 61.3 s i
 
 ## Status of the figures
 
-- **Cold `.qec`.** `prepare_qec` at `19a582f9` with the stream point's recipe and `--opt family-extents`.
-  Against the stream point's cold `.qec` (`2d9b659a`) only `requires` lines differ.
-- **Compile.** The staged compiler at `19a582f9`, with `peel-first`, `program-room`, `stream-decodes` and
-  `keep-routes=surfaceRoundLogicalAncilla__Surface`, in one pass. Every staged checker passed: C2 0 unverified
+- **Cold `.qec`.** `prepare_qec` at `464181a4` on the committed `.qppm` of the repaired program (`d79b1e27`),
+  with the stream point's recipe, `--opt family-extents` and this folder's `spec.args` (`maskBits=28`).
+- **Compile.** The staged compiler at `464181a4`, at the instance `../Instance/rsa2048.inputs`, with
+  `peel-first`, `program-room`, `stream-decodes` and `keep-routes=surfaceRoundLogicalAncilla__Surface`, in
+  one pass. Every staged checker passed: C2 0 unverified
   (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,203,090 trip pairs proved in
   order, 29 loops not compared, 92 left to the VM, 0 not proved; the round-block check: 183 data calls inside
   the hot family's extent, 0 not proved.
-- **VM.** The resource VM at `33982b32`, in measured-services mode, table arguments abstracted.
+- **VM.** The resource VM at `33982b32`, at the same instance file, in measured-services mode, table
+  arguments abstracted.
 - **What the carried conjuncts rest on.** The layout pass's proof, made when it places a gadget in a family,
   that each call site's footprint lies inside the family; the lower end was already carried on the same
-  ground. An independent evaluation at the audit inputs (`check_qec_requires`, default limit) finds no
+  ground. An independent evaluation at the instance (`check_qec_requires`, default limit) finds no
   conjunct false: of the 272 carried upper ends, 114 hold at every call it enumerates and 158 are not
   decidable there (their gadget has more than 1,000,000 distinct calls).
 - **Streamed decodes.** As at the stream point: a decode's window is its rounds times the shortest
   round-helper span, and the VM checks only that the window lies inside the decode's frame.
-- **Proof.** As at `Counterfactual_q1051k_ws`: the `.prog` stage is proved; the `.qppm` → `.qec` chain still
-  lacks its `when !` / `|AutoCCZ>` rules (in progress; the Lean `.qec` language reads both since `c580304d`).
+- **Proof.** The `.prog` stage is proved under `Assumption2Gap`, now a hypothesis about the repaired program
+  ([soundness audit, S2](../../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md)); the `.qppm` →
+  `.qec` chain still lacks its `when !` / `|AutoCCZ>` rules (in progress; the Lean `.qec` language reads both
+  since `c580304d`).
 
 ## Files
 
 | File | What it is | md5 (LF) |
 |---|---|---|
 | `local_q1055k.machine` | `../Counterfactual_q1051k_stream/stream_q1051k.machine` with `qubits` 1,055,000 | `79d159d9675e0c1917baad403838afea` |
-| `Gidney2025.qec/` | the cold `.qec` with the placed gadgets' upper ends (`family-extents`) | `c2fe0a9d6d9109b147d036333d8b018d` |
-| `Gidney2025.sysprog/` | the listing as compiled | `b93a846d403d614dd80f8e499395e2bb` |
+| `spec.args` | `../PaperMachine_q1M/spec.args` with `maskBits=28` | |
+| `Gidney2025.qec/` | the cold `.qec` with the placed gadgets' upper ends (`family-extents`) | `d425578f2e72c5e219ae3a0fddfc8349` |
+| `Gidney2025.sysprog/` | the listing as compiled | `e6f8a2cab4ca174a4661799b67e7fa75` |
 | `vm_local_q1055k_33982b32.json` | the VM's verdict: `RESOURCE_VALIDATED` | |
 
-`yoked_ws.qec/`, `gidney2025.layout` and `gadgets.sysspec` are `../Counterfactual_q1051k_ws/`'s; `spec.args`
-and `execution.inputs` are `../PaperMachine_q1M/`'s. Read stage folders only through
+`yoked_ws.qec/`, `gidney2025.layout` and `gadgets.sysspec` are `../Counterfactual_q1051k_ws/`'s; the instance
+is `../Instance/rsa2048.inputs` (md5 `93f5c785d4855f9e91f16c7be37bebf7`), for the compile's `--point` and the
+VM's `--inputs` alike. Read stage folders only through
 `python scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 
-From the repository root, with `Q=FormalRV/Audit/Gidney2025/Resource/Inputs/PaperMachine_q1M`,
+From the repository root, with `N=FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs`,
 `W=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1051k_ws` and
 `F=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local`. Use LF-exact inputs.
 
 1. **The cold `.qec`** (about 2 min): the command of `Counterfactual_q1051k_ws`, step 1, with one more option.
 
        prepare_qec <(join FormalRV/Audit/Gidney2025/Gidney2025.qppm) --code surface --distance 25 \
-         --layout $W/gidney2025.layout --codes-from <(join $W/yoked_ws.qec) $(cat $Q/spec.args) \
+         --layout $W/gidney2025.layout --codes-from <(join $W/yoked_ws.qec) $(cat $F/spec.args) \
          --opt synth-rotations --opt fuse-toffoli --opt fuse-ccz --opt fuse-hcxh --opt fuse-cx-pair \
          --opt fuse-cx --opt fuse-cz --opt dead-port-read --opt stream-z --opt fuse-fanout \
          --opt family-extents --requires -o cold.qec
@@ -95,7 +111,7 @@ From the repository root, with `Q=FormalRV/Audit/Gidney2025/Resource/Inputs/Pape
    helper:
 
        qec_sys_staged cold.qec --machine $F/local_q1055k.machine --system-spec $W/gadgets.sysspec \
-         --maintenance background --point $Q/execution.inputs -o g25.sysprog \
+         --maintenance background --point $N -o g25.sysprog \
          --opt <PaperMachine_q1M's list up to program-room>,stream-decodes,keep-routes=surfaceRoundLogicalAncilla__Surface
 
    `SYSC_L2B_ALL=1` prints every round call the round-block check does not prove.
@@ -103,4 +119,4 @@ From the repository root, with `Q=FormalRV/Audit/Gidney2025/Resource/Inputs/Pape
 3. **The VM verdict** (about 4.5 min):
 
        FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 \
-         resource_vm.exe g25.sysprog --json --validate-resources --inputs $Q/execution.inputs
+         resource_vm.exe g25.sysprog --json --validate-resources --inputs $N

@@ -1,4 +1,4 @@
-program[LogicData: 422, c: recTop + P*974270841021 + tablemax(synthBits, 33)*32 + 2154425051152, ancilla: P*974237602788 + tablemax(synthAnc, 33)*32 + 2154397921056] (YokedSurface2D_d11_w16_ws[7] Cold, Surface[415] Hot2, Surface[78 + P*1948598 + 5949390] LogicalAncilla):
+program[LogicData: 422, c: recTop + P*974270841021 + tablemax(synthBits, 33)*32 + 2154425238802, ancilla: P*974237602788 + tablemax(synthAnc, 33)*32 + 2154398108562] (YokedSurface2D_d11_w16_ws[7] Cold, Surface[415] Hot2, Surface[84 + P*1948598 + 5949390] LogicalAncilla):
   for 0 <= qecSpecial65 < 1280:
     alloc LogicalAncilla[qecSpecial65*3,qecSpecial65*3 + 1)
     prepare |Y+> -> LogicalAncilla[qecSpecial65*3,qecSpecial65*3 + 1)
@@ -43,7 +43,7 @@ program[LogicData: 422, c: recTop + P*974270841021 + tablemax(synthBits, 33)*32 
     frame on c[qecSpecial65*339 + 312,qecSpecial65*339 + 314) Z[Cold[qecSpecial65/194][qecSpecial65%194]]
     frame on c[qecSpecial65*339 + 314,qecSpecial65*339 + 339) Z[Cold[qecSpecial65/194][qecSpecial65%194]]
   gApproxModexp(0, 5981356800, 3840, 5981015040, 433920, Cold, LogicalAncilla, Hot2)
-  mzDescending(34, 1383, P*65 + P*214*120 + P*7*21*5*13 + P*7*5*68 + P*7*5*4*4 + P*7*5*57*4 + P*5*226 + P*21*8 + P*11*51*2 + P*4*2 + 29119, 0, P*974237602788 + 1872889147938, P*1948598 + 1873208, P*973963246048 + 1872463713536, P*307594973 + 439197224, Cold, LogicalAncilla, Hot2)
-  gGradientPrep(0, P*974237602788 + 1872889680072, P*1948598 + 1873208, P*973963246048 + 1872464243936, P*307594973 + 439198924, Cold, LogicalAncilla, Hot2)
-  gQftMeasure(0, 1152, P*65 + P*214*120 + P*7*21*5*13 + P*7*5*68 + P*7*5*4*4 + P*7*5*57*4 + P*5*226 + P*21*8 + P*11*51*2 + P*4*2 + 29153, 0, P*974237602788 + tablemax(synthAnc, 33)*32 + 1872892680168, P*1948598 + 1873304, P*973963246048 + 1872467239136, P*307594973 + tablemax(synthBits, 33)*32 + 439206124, Cold, LogicalAncilla, Hot2)
-  gQftMeasure(1152, 128, P*65 + P*214*120 + P*7*21*5*13 + P*7*5*68 + P*7*5*4*4 + P*7*5*57*4 + P*5*226 + P*21*8 + P*11*51*2 + P*4*2 + 65986, 0, P*974237602788 + tablemax(synthAnc, 33)*32 + 2144725921668, P*1948598 + 5778650, P*973963246048 + 2143781241160, P*307594973 + tablemax(synthBits, 33)*32 + 969761152, Cold, LogicalAncilla, Hot2)
+  mzDescending(34, 1383, P*65 + P*214*120 + P*7*21*5*13 + P*7*5*68 + P*7*5*4*4 + P*7*5*57*4 + P*5*226 + P*21*8 + P*11*51*2 + P*4*2 + 29119, 0, P*974237602788 + 1872889335444, P*1948598 + 1873214, P*973963246048 + 1872463900736, P*307594973 + 439197674, Cold, LogicalAncilla, Hot2)
+  gGradientPrep(0, P*974237602788 + 1872889867578, P*1948598 + 1873214, P*973963246048 + 1872464431136, P*307594973 + 439199374, Cold, LogicalAncilla, Hot2)
+  gQftMeasure(0, 1152, P*65 + P*214*120 + P*7*21*5*13 + P*7*5*68 + P*7*5*4*4 + P*7*5*57*4 + P*5*226 + P*21*8 + P*11*51*2 + P*4*2 + 29153, 0, P*974237602788 + tablemax(synthAnc, 33)*32 + 1872892867674, P*1948598 + 1873310, P*973963246048 + 1872467426336, P*307594973 + tablemax(synthBits, 33)*32 + 439206574, Cold, LogicalAncilla, Hot2)
+  gQftMeasure(1152, 128, P*65 + P*214*120 + P*7*21*5*13 + P*7*5*68 + P*7*5*4*4 + P*7*5*57*4 + P*5*226 + P*21*8 + P*11*51*2 + P*4*2 + 65986, 0, P*974237602788 + tablemax(synthAnc, 33)*32 + 2144726109174, P*1948598 + 5778656, P*973963246048 + 2143781428360, P*307594973 + tablemax(synthBits, 33)*32 + 969761602, Cold, LogicalAncilla, Hot2)

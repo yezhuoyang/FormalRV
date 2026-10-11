@@ -1,5 +1,5 @@
-gadget scatterBand[data: 504158, ancilla: rv_anc + 3728478, c: rv_ic + rv_qrec + 31278, syndrome: rv_is + rv_qsyn + 3650400](rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2043410 ns:
-  for 0 <= qecSpecial54 < 26 every 72979 ns:
+gadget scatterBand[data: 504158, ancilla: rv_anc + 4015284, c: rv_ic + rv_qrec + 33684, syndrome: rv_is + rv_qsyn + 3931200](rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2189368 ns:
+  for 0 <= qecSpecial54 < 28 every 72979 ns:
     @0 ns  request_ancilla  count=625  patch  ancilla[143403*qecSpecial54 + rv_anc:143403*qecSpecial54 + rv_anc + 624]
     @250 ns  call encodeYPlus(143403*qecSpecial54 + rv_anc)
     for 0 <= rv_round4 < 25 every 1175 ns:
