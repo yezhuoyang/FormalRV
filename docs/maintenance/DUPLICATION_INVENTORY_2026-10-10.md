@@ -25,7 +25,7 @@ Read-only survey of `C:\Users\yezhu\GitRepos\FormalRV` at `9da114a3` plus the un
 | Duplicate-lemma groups | 338 identical, 102 similar; 246 are real |
 | Identical duplicated definitions | 478 groups (92 general, 132 audit, 254 examples) |
 
-Every duplication guard that exists fails or is unwired, so none refuses a new copy today:
+At the time of the survey every duplication guard failed or was unwired, so none refused a new copy (the table below). Since `9d971e2f` (2026-10-10) all of them pass as ratchets through one runner, `python scripts/check_duplication.py` (10 categories; baselines: 32 syntax sites, 47 `Circ` and 30 `QParamPPMAST` semantics, 23 triple sites, 90 cost functions, 23 evaluators with roles, 32 spec sites, 565 duplicated lemma names, 1,344 modules outside targets), and they run in CI as a job of their own.
 
 | Check | In CI | Result today |
 |---|---|---|
@@ -36,7 +36,7 @@ Every duplication guard that exists fails or is unwired, so none refuses a new c
 | `check_one_semantics.py` | no | exit 0; its text on spec interpreters is out of date |
 | `check_duplicate_theorems.py` | no | report only |
 
-The Lean CI job stops at an earlier step (finding S4 of `../FINDINGS.md`), so the two wired checks do not run either.
+At the time of the survey the Lean CI job stopped at an earlier step (finding S4 of the soundness audit), so the two wired checks did not run either.
 
 ## 1. Syntax
 
