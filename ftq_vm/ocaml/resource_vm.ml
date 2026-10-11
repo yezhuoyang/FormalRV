@@ -1529,8 +1529,12 @@ type action={time:Z.t;stop:Z.t;order:int;line:int;kind:string;qubits:site list;w
    first and last time of the read and the reading statement's line; [nd]: the same for a value
    read (a parity, a frame update, a guard) and an earlier decode; [dq]: cells a parity writes
    (a parity's output is a decoded value), with the completion time. Times are on the clock of the
-   record ports beside them. Read by [check_records] only, for the report. *)
-type pf_need={nsite:site;nfirst:Z.t;nlast:Z.t;nline:int}
+   record ports beside them. Read by [check_records] only, for the report.
+   For the report's `first` item a need also keeps where it comes from: [nline] the statement that
+   reads the cells, [ntext] its read clause as the listing writes it, and [nvia] the statement of
+   the frame the need is now in through which it arrived (a call's or loop's line; 0 while the need
+   is in the frame of its own statement). *)
+type pf_need={nsite:site;nfirst:Z.t;nlast:Z.t;nline:int;ntext:string;nvia:int}
 type pf_ports={nw:pf_need list;nd:pf_need list;dq:(site*Z.t) list}
 let pf_none={nw=[];nd=[];dq=[]}
 (* Ports dropped because a site could not be moved or a comparison failed: a count above 0 says
@@ -1998,14 +2002,48 @@ let window_sites uses =
    [pf_first]: the least line a counted finding was met at, in any walked frame. *)
 let pf_frame=[|Z.zero;Z.zero|]
 let pf_first=[|0;0|]
+(* The loops being walked, innermost first: a loop's internal symbol and its binder as the listing
+   writes it, for the report's `first` item only. [walk] drops a frame's loops when the frame
+   ends, so the list is as long as the loops around the frame being walked, and nothing is kept
+   per walked loop. *)
+let pf_loops : (string * string) list ref = ref []
+let pf_bind symbol binder = pf_loops:=(symbol,binder):: !pf_loops
+(* A symbol of a site as the listing names it: a parametric walk's formal, a live loop's binder. *)
+let pf_symbol_text v =
+  if is_param v then (match String.rindex_opt v '#' with Some i -> String.sub v (i+1) (String.length v-i-1) | None -> v)
+  else match List.assoc_opt (match String.index_opt v '%' with Some i -> String.sub v 0 i | None -> v) !pf_loops with
+    | Some b -> String.trim b
+    | None -> v
+let pf_affine_text (a:affine) =
+  let term (v,k)=if Z.equal k Z.one then pf_symbol_text v else Z.to_string k^"*"^pf_symbol_text v in
+  match List.map term a.terms with
+  | [] -> Z.to_string a.c
+  | ts -> String.concat " + " (if Z.sign a.c=0 then ts else ts @ [Z.to_string a.c])
+(* A site in the listing's operand syntax: reg[lo], or reg[lo:hi] with hi the last cell. *)
+let pf_site_text (s:site) =
+  if Z.leq s.count Z.one then Printf.sprintf "%s[%s]" s.reg (pf_affine_text s.base)
+  else Printf.sprintf "%s[%s:%s]" s.reg (pf_affine_text s.base) (pf_affine_text {s.base with c=Z.add s.base.c (Z.pred s.count)})
+(* Cells as the report's `first` item gives them: registers, addresses, extent. Rendered where the
+   cells are found, while the loops around them are being walked. *)
+let pf_cells_text (l:site list) =
+  if l=[] then None else
+  Some (String.concat ", " (List.sort_uniq compare (List.map (fun (x:site)->x.reg) l)),
+        String.concat ", " (List.map pf_site_text l),
+        List.fold_left (fun n (x:site)->Z.add n x.count) Z.zero l)
+(* The report's `first` item of a per-frame finding: the cells of the finding that gave [pf_first]
+   its line (a gate's operands; the cells written again), as the frame that counted it holds them. *)
+let pf_first_cells : (string * string * Z.t) option array=[|None;None|]
+let pf_first_at slot line sites =
+  if line>0 && (pf_first.(slot)=0 || line<pf_first.(slot) || (line=pf_first.(slot) && pf_first_cells.(slot)=None)) then (
+    pf_first.(slot)<-line; pf_first_cells.(slot)<-pf_cells_text sites)
 (* FORMALRV_VM_FINDINGS_TRACE (diagnostics): per finding and line, in how many walked frames. *)
 let pf_lines : (int * int * string, Z.t) Hashtbl.t = Hashtbl.create 16
 let pf_tracing=Sys.getenv_opt "FORMALRV_VM_FINDINGS_TRACE"<>None
-let pf_found ?(reg="") slot line n =
+let pf_found ?(reg="") ?(sites=[]) slot line n =
   if Z.sign n>0 then (
     if pf_tracing then Hashtbl.replace pf_lines (slot,line,reg) (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines (slot,line,reg))));
     pf_frame.(slot)<-Z.add pf_frame.(slot) n;
-    if line>0 && (pf_first.(slot)=0 || line<pf_first.(slot)) then pf_first.(slot)<-line)
+    pf_first_at slot line sites)
 let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
  let live=index_create () and retired=rindex_create () and busy=index_create ~timed:true ()
  and inputs=ref [] and private_names=ref [] and consumed=ref [] and uses=ref [] in
@@ -2041,11 +2079,11 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
              | Some (sites,ready,_) -> Z.leq ready time
                && List.for_all (fun q->List.exists (fun s->contains_site line bounds s q) sites) a.borrow
              | None -> false) (index_overlapping line bounds routes q)) in
-       if not held then pf_found 0 line Z.one)) in
+       if not held then pf_found ~sites:a.borrow 0 line Z.one)) in
  let route_note line time a =
    try route_step line time a with
    | Time_limit _ as e -> raise e
-   | _ -> route_blind:=true; if a.owner=0 && a.akind=2 then pf_found 0 line Z.one in
+   | _ -> route_blind:=true; if a.owner=0 && a.akind=2 then pf_found ~sites:a.borrow 0 line Z.one in
  (* Cost C2: busy reservations by their end; event times never decrease, so one that has ended by
     an event's time has ended for every later query. *)
  let busy_due=ref Starts.empty in
@@ -2293,20 +2331,24 @@ let pf_compact (l:pf_need list) =
         | Some (m:pf_need) ->
           let lo=Z.min m.nsite.base.c n.nsite.base.c
           and hi=Z.max (Z.add m.nsite.base.c m.nsite.count) (Z.add n.nsite.base.c n.nsite.count) in
+          let origin=if n.nline<m.nline then n else m in
           {nsite={m.nsite with base={m.nsite.base with c=lo};count=Z.sub hi lo};
-           nfirst=Z.min m.nfirst n.nfirst;nlast=Z.max m.nlast n.nlast;nline=min m.nline n.nline})) l;
+           nfirst=Z.min m.nfirst n.nfirst;nlast=Z.max m.nlast n.nlast;
+           nline=origin.nline;ntext=origin.ntext;nvia=origin.nvia})) l;
     Hashtbl.fold (fun _ n acc->n::acc) t [])
 (* What a frame gives [check_records] for the findings. [pf_stmt]: the owners that are record-reading
-   statements of this frame (a statement or a guard; not a child's ports), true for a value read;
-   [pf_needs]: the children's needs (a need for a decode?, the child's owner, the need on this
-   frame's clock); [pf_dq]: parity outputs of this frame's statements and children (cells,
-   completion, issue, owner); [pf_root]: the frame is the program's. *)
-type pf_frame_in={pf_root:bool;pf_stmt:(int,bool) Hashtbl.t;pf_needs:(bool*int*pf_need) list;
+   statements of this frame (a statement or a guard; not a child's ports), true for a value read,
+   with the read clause as written; [pf_needs]: the children's needs (a need for a decode?, the
+   child's owner, the need on this frame's clock); [pf_dq]: parity outputs of this frame's
+   statements and children (cells, completion, issue, owner); [pf_root]: the frame is the
+   program's. *)
+type pf_frame_in={pf_root:bool;pf_stmt:(int,bool*string) Hashtbl.t;pf_needs:(bool*int*pf_need) list;
   pf_dq:(site*Z.t*Z.t*int) list}
 (* The program frame's findings: the needs no statement of the program answers, and the syndrome
-   bits written and never read by a decode (bits, least line of such a write). *)
+   bits written and never read by a decode (bits, least line of such a write, and for the report's
+   `first` item the least such cells of that line with the write port that holds them). *)
 let pf_root_needs : pf_ports option ref = ref None
-let pf_root_pending : (Z.t * int) option ref = ref None
+let pf_root_pending : (Z.t * int * (site * site) option) option ref = ref None
 (* Protocol finding `record_overwrite` (report only): record bits (not of a `source` register)
    that two statements or children of one frame both write, each such bit once per further writer.
    Per register and address shape: the cells each owner writes (a child's own pieces may meet; its
@@ -2318,7 +2360,7 @@ let pf_overwrites (events:rec_event list) =
   List.iter (fun e->if e.rkind=2 && Z.sign e.rsite.count>0 && not (starts "source" e.rsite.reg) then (
     let k=(e.rsite.reg,e.rsite.base.terms) in
     Hashtbl.replace groups k (e::Option.value ~default:[] (Hashtbl.find_opt groups k)))) events;
-  Hashtbl.iter (fun (reg,_) es->
+  Hashtbl.iter (fun (reg,terms) es->
     let owners=Hashtbl.create 8 in
     List.iter (fun e->Hashtbl.replace owners e.rowner (e::Option.value ~default:[] (Hashtbl.find_opt owners e.rowner))) es;
     if Hashtbl.length owners>1 then (
@@ -2327,15 +2369,16 @@ let pf_overwrites (events:rec_event list) =
           List.fold_left (fun acc (s:site)->(s.base.c,Z.add s.base.c s.count,line)::acc) acc
             (merge_sites 0 (List.map (fun e->e.rsite) es))) owners [] in
       let ivs=List.sort (fun (a,_,l) (b,_,m)->let c=Z.compare a b in if c<>0 then c else compare l m) ivs in
-      let total=ref Z.zero and union=ref Z.zero and top=ref None and line=ref 0 in
+      (* [again]: the cells that the writer of [line] meets already written (the report's `first`) *)
+      let total=ref Z.zero and union=ref Z.zero and top=ref None and line=ref 0 and again=ref [] in
       List.iter (fun (a,b,l)->
         total:=Z.add !total (Z.sub b a);
         (match !top with
          | Some t when Z.lt a t ->
-           if !line=0 || l< !line then line:=l;
+           if !line=0 || l< !line then (line:=l; again:=[{reg;base={c=a;terms};count=Z.sub (Z.min b t) a;top=None}]);
            if Z.gt b t then (union:=Z.add !union (Z.sub b t); top:=Some b)
          | _ -> union:=Z.add !union (Z.sub b a); top:=Some b)) ivs;
-      pf_found ~reg 1 !line (Z.sub !total !union))) groups
+      pf_found ~reg ~sites:!again 1 !line (Z.sub !total !union))) groups
 let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event list) ports =
  let writes=index_create ~timed:true () and decodes=index_create ~timed:true () in
  pf_frame.(1)<-Z.zero;
@@ -2403,8 +2446,8 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
    (* a statement's own read (a child's reads come back below, as the needs it left) *)
    (match pf with
     | Some f -> (match Hashtbl.find_opt f.pf_stmt e.rowner with
-      | Some value ->
-        let n={nsite=e.rsite;nfirst=e.rtime;nlast=e.rlast;nline=line} in
+      | Some (value,text) ->
+        let n={nsite=e.rsite;nfirst=e.rtime;nlast=e.rlast;nline=line;ntext=text;nvia=0} in
         need false e.rowner n (fun () -> ws) (fun () -> []);
         if value then need true e.rowner n (fun () -> []) (fun () -> ds)
       | None -> ())
@@ -2435,10 +2478,14 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
        pf_root_pending:=(try
            let syndrome k=List.filter (fun e->e.rkind=k && e.rsite.reg="syndrome") events in
            let decoded=pf_cover_table (List.map (fun e->e.rsite) (syndrome 1)) in
-           let first=ref 0 in
+           let first=ref 0 and item=ref None in
            let undecoded=List.concat_map (fun e->
              let l=pf_minus_table decoded e.rsite in
-             if l<>[] && (!first=0 || e.rline< !first) then first:=e.rline;
+             (match List.sort (fun (a:site) (b:site)->Z.compare a.base.c b.base.c) l with
+              | least::_ when !first=0 || e.rline< !first
+                  || (e.rline= !first && (match !item with Some ((s:site),_) -> Z.lt least.base.c s.base.c | None -> true)) ->
+                first:=e.rline; item:=Some (least,e.rsite)
+              | _ -> ());
              l) (syndrome 2) in
            let undecoded=merge_sites 0 undecoded in
            (* diagnostics: the cells, and the write and decode ports beside the first of them *)
@@ -2454,7 +2501,7 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
                   (if e.rkind=2 then "write" else "decode input") (Z.to_string e.rsite.base.c) (Z.to_string e.rsite.count) e.rline)
                   (List.filter near (syndrome 2 @ syndrome 1))
               | [] -> ()));
-           Some (pf_bits undecoded, !first)
+           Some (pf_bits undecoded, !first, !item)
          with Time_limit _ as x -> raise x | _ -> None));
      out in
  {ports with rreads=rec_windows !ext_reads @ rec_windows_coarse !cov_reads;rraw=rec_windows !ext_raw @ rec_windows_coarse !cov_raw;
@@ -2599,8 +2646,8 @@ let pf_repeat symbol first count period origin span (p:ports) =
             else best)
         None (Option.value ~default:[] (Hashtbl.find_opt producers (n.nsite.reg,shape n.nsite,a))) in
       let trips=match j with Some j -> Z.to_int j | None -> count in
-      {nsite=range n.nsite first (first+trips);nfirst=Z.sub n.nfirst origin;
-       nlast=Z.add (Z.sub n.nlast origin) (if trips=count then span else Z.mul (Z.of_int (trips-1)) period);nline=n.nline} in
+      {n with nsite=range n.nsite first (first+trips);nfirst=Z.sub n.nfirst origin;
+       nlast=Z.add (Z.sub n.nlast origin) (if trips=count then span else Z.mul (Z.of_int (trips-1)) period)} in
     let nw=if p.pf.nw=[] then [] else (let t=table p.rwrites in List.map (need t) p.pf.nw)
     and nd=if p.pf.nd=[] then [] else (let t=table (p.rdecodes @ p.pf.dq) in List.map (need t) p.pf.nd) in
     {nw=pf_compact nw;nd=pf_compact nd;
@@ -2613,16 +2660,20 @@ let pf_repeat symbol first count period origin span (p:ports) =
 let pf_repeat_overwrites line symbol count (p:ports) =
   if count<=1 || p.rwrites=[] then Z.zero else
   try
+    (* [again]: the cells of the first such port that the next trip writes again (the report's `first`) *)
+    let again=ref [] in
     let n=List.fold_left (fun n (s:site)->
         if starts "source" s.reg then n else
-        let k=Z.abs (Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms)) in
+        let c=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
+        let k=Z.abs c in
         if Z.lt k s.count then (
           if pf_tracing then (let key=(1,line,s.reg^" across trips") in
             Hashtbl.replace pf_lines key (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines key))));
+          if !again=[] then again:=[{s with base={s.base with c=if Z.sign c>0 then Z.add s.base.c k else s.base.c};count=Z.sub s.count k;top=None}];
           Z.add n (Z.mul (Z.of_int (count-1)) (Z.sub s.count k)))
         else n)
       Z.zero (merge_sites 0 (List.map fst p.rwrites)) in
-    if Z.sign n>0 && line>0 && (pf_first.(1)=0 || line<pf_first.(1)) then pf_first.(1)<-line;
+    if Z.sign n>0 then pf_first_at 1 line !again;
     n
   with Time_limit _ as e -> raise e | _ -> Z.zero
 let repeat_ports ?span line bounds symbol first count period width origin stop ports =
@@ -4339,9 +4390,9 @@ let interpret source =
     callee's frame never sees its caller's. *)
  let frame_base_in=ref None in
  let rec walk stack env bounds nodes =
-  let pending=Hashtbl.create 8 and saved_sink= !obligation_sink in
+  let pending=Hashtbl.create 8 and saved_sink= !obligation_sink and saved_loops= !pf_loops in
   obligation_sink:=pending;
-  Fun.protect ~finally:(fun () -> obligation_sink:=saved_sink)
+  Fun.protect ~finally:(fun () -> obligation_sink:=saved_sink; pf_loops:=saved_loops)
     (fun () -> walk_frame pending stack env bounds nodes)
  and walk_frame pending stack env bounds nodes =
   let events=ref [] and finish=ref Z.zero and ops=ref Z.zero and calls=ref Z.zero and loops=ref Z.zero and compressed=ref false and frames=ref [] and recs=ref [] in
@@ -4349,7 +4400,7 @@ let interpret source =
   let cacc=ref [] and cevents=ref [] and cm_root= !cm_root_next in cm_root_next:=false;
   (* protocol findings (report only): this frame's record-reading statements, its children's
      needs and the parity outputs, for [check_records] *)
-  let pfstmt:(int,bool) Hashtbl.t=Hashtbl.create 4 and pfneeds=ref [] and pfdq=ref [] in
+  let pfstmt:(int,bool*string) Hashtbl.t=Hashtbl.create 4 and pfneeds=ref [] and pfdq=ref [] in
   (* The timing base (docs/design/DECLARED_TRIP_CLOCKS.md): after a statement whose span varies
      with a loop symbol, later statements are declared at base + c for a constant c >= 0 and laid
      out at the base's numeric upper bound + c. Moving together keeps their order, overlaps and
@@ -4447,7 +4498,7 @@ let interpret source =
       add_reads 0 s.ports.rreads;add_reads 1 s.ports.rraw;add 2 s.ports.rwrites;add 3 s.ports.rdecodes;
       if s.ports.pf!=pf_none then (
         let needs decode=List.iter (fun (n:pf_need)->
-          pfneeds:=(decode,owner,{n with nfirst=Z.add start n.nfirst;nlast=Z.add start n.nlast}):: !pfneeds) in
+          pfneeds:=(decode,owner,{n with nfirst=Z.add start n.nfirst;nlast=Z.add start n.nlast;nvia=line}):: !pfneeds) in
         needs false s.ports.pf.nw;needs true s.ports.pf.nd;
         List.iter (fun (site,t)->pfdq:=(site,Z.add start t,start,owner):: !pfdq) s.ports.pf.dq));
     if s.retained>s.peak then fail line "INTERNAL" "retained storage exceeds private peak";
@@ -4670,7 +4721,7 @@ let interpret source =
       let child=(frame_base_in:=current_base (); walk stack env bounds node.children) in
       if !cm_on then List.iter (fun s->cacc:=(child.start,4,s,child.start):: !cacc) guard_sites;
       if !validate_resources then (incr absorb_owner;let o= !absorb_owner in
-        if guard_sites<>[] then Hashtbl.replace pfstmt o true;
+        if guard_sites<>[] then Hashtbl.replace pfstmt o (true,trim (sub text 5 (String.length text-1)));
         List.iter(fun s->recs:={rtime=child.start;rlast=child.start;rissue=child.start;rowner=o;rkind=0;rsite=s;rline=line}::!recs)guard_sites);
       if child.retained<>0 || child.ports.returned<>[] || child.ports.consumed<>[] then
         fail line "GUARD_RETURNS_STORAGE" "a conditional storage transfer needs an explicit branch contract, even when net storage is zero";
@@ -4871,6 +4922,7 @@ let interpret source =
       try
       if count>0 then (
         incr serial;let symbol="loop#"^string_of_int !serial in
+        pf_bind symbol binder;
         let l,_=sinterval line bounds lo_p and _,h=sinterval line bounds hi_p in
         let first=zint line "loop bound" (q_ceil l) and last=zint line "loop bound" (Z.pred (q_floor h)) in
         if last<first then () else begin
@@ -5113,6 +5165,7 @@ let interpret source =
       let count=max 0 (hi-lo) in
       if count>0 then (
         incr serial;let symbol="loop#"^string_of_int !serial and partitions=ref 0 in
+        pf_bind symbol binder;
         Hashtbl.replace loop_ranges symbol (lo,hi-1);
         Hashtbl.replace residue_capable symbol ();
         let parts=ref [] and before= !finish in
@@ -5822,7 +5875,7 @@ let interpret source =
           let reads_at=if opcode="parity" then Option.value ~default:read_sites (family ()) else read_sites in
           incr absorb_owner;let owner= !absorb_owner in
           let decode=opcode="decode_syndrome" and stop=Z.add time (Z.of_int duration) in
-          if reads_at<>[] then Hashtbl.replace pfstmt owner (not decode);
+          if reads_at<>[] then Hashtbl.replace pfstmt owner (not decode,trim reads);
           if opcode="parity" then List.iter (fun s->pfdq:=(s,stop,time,owner):: !pfdq) write_sites;
           List.iter(fun s->recs:={rtime=time;rlast=time;rissue=time;rowner=owner;rkind=(if decode then 1 else 0);rsite=s;rline=line}::!recs;
             if decode then recs:={rtime=stop;rlast=stop;rissue=time;rowner=owner;rkind=3;rsite=s;rline=line}::!recs)reads_at;
@@ -6325,21 +6378,77 @@ let contracts_json () = obj (List.map (fun (name,m)->name,obj (["instances",json
   @ Array.to_list (Array.mapi (fun i n->service_fields.(i),json_int n) m.cpeaks)
   @ ["busy_window_ns",(match m.cwindow with Some (a,b) -> "["^Z.to_string a^","^Z.to_string b^"]" | None -> "null")]))
   (List.sort compare (Hashtbl.fold (fun name m l->(name,m)::l) contract_measures [])))
+(* The report's `first` item of a finding: the first offending item, so that a count can be traced
+   to the listing. [pf_source]: the parsed listing, for the unit and the text of a line. *)
+let pf_source : source option ref = ref None
+(* The unit that holds [line] (a gadget's name, or "program") and the statement written there. *)
+let pf_statement line = match !pf_source with
+  | None -> None
+  | Some src ->
+    let rec find_line = function
+      | [] -> None
+      | (n:node)::rest -> if n.line=line then Some n.text else (match find_line n.children with Some t -> Some t | None -> find_line rest) in
+    let rec units = function
+      | [] -> (match find_line src.body with Some t -> Some ("program",t) | None -> None)
+      | (name,(g:gadget))::rest -> (match find_line g.body with Some t -> Some (name,t) | None -> units rest) in
+    units src.gadgets
+(* A statement without its time stamp, cut to 240 bytes at a character boundary. *)
+let pf_cut text =
+  let t=trim text in
+  let t=if t<>"" && t.[0]='@' then (match find t " ns  " with Some i -> trim (sub t (i+5) (String.length t)) | None -> t) else t in
+  if String.length t<=240 then t else (
+    let n=ref 240 in
+    while !n>0 && Char.code t.[!n] land 0xC0=0x80 do decr n done;
+    String.sub t 0 !n^" ...")
+let pf_callee text =
+  if not (starts "call " text) then None else (
+    let rest=sub text 5 (String.length text) in
+    Some (trim (match String.index_opt rest '(' with Some i -> sub rest 0 i | None -> rest)))
+(* [line]: the statement the finding is counted at (the rule's `first_line`); [cells]: the first
+   offending cells (a gate's operands) as the frame that counts them holds them ([pf_cells_text]): numbers at program
+   scope, a loop's binder and a parametric walk's formals inside a body; [operand]: the statement's
+   own clause that names them, as written; [via]: the statement of the program through which a
+   need of a statement inside a gadget reached the program; [port]: for cells of a call's or
+   loop's port, the whole port; [inside]: another statement the cells originate at, when the VM
+   keeps it. Absent parts are null. *)
+let pf_item ?(extent="bits") ?(operand="") ?(via=0) ?port ?(inside=0,"") line (found:(string*string*Z.t) option) =
+  if line<=0 then "null" else (
+    let str_opt=function Some s -> json_string s | None -> "null" in
+    let where l=match pf_statement l with
+      | Some (name,text) -> let t=pf_cut text in json_string name,json_string t,str_opt (pf_callee t)
+      | None -> "null","null","null" in
+    let cells=function
+      | Some (registers,addresses,bits) -> ["register",json_string registers;"address",json_string addresses;extent,Z.to_string bits]
+      | None -> ["register","null";"address","null";extent,"null"] in
+    let name,text,callee=where line in
+    obj (["line",json_int line;"unit",name;"statement",text;"callee",callee]
+      @ cells found
+      @ ["operand",(if operand="" then "null" else json_string (pf_cut operand));
+         "via",(if via<=0 || via=line then "null" else (let _,t,c=where via in obj ["line",json_int via;"statement",t;"callee",c]));
+         "port",(match port with Some (p:site) -> obj (List.tl (cells (pf_cells_text [p]))) | None -> "null");
+         "inside",(match inside with
+           | (l,op) when l>0 && l<>line -> let u,t,_=where l in
+             obj ["line",json_int l;"unit",u;"statement",t;"operand",(if op="" then "null" else json_string (pf_cut op))]
+           | _ -> "null")]))
 (* The verdict's `protocol_findings` (report only). [root]: the program's summary of a completed
    walk and whether the program is one straight line of statements; None in a refusal, whose rule
    counts are null. FORMALRV_VM_FINDINGS_TRACE=1 (diagnostics): the program-scope needs and the
    lines of the per-frame findings, on stderr. *)
-let pf_scope="Report only: rules this VM does not enforce; nothing here refuses and no other field depends on it. count: record bits, or gate executions; first_line: the least line of a counted finding. bound exact: the program has no loop, guard, case or call and was compared cell by cell. gate_without_route (C4's rule of the staged compiler, on each frame's own statements): a two-qubit gate with no route statement of its frame that holds every operand, is complete by the gate's start and was not ended by a later route, allocation or release of one of its qubits or by a child that uses one; a frame's count times its calls and trips, guards as taken, the larger of alternatives; bound upper for this rule (a containment not shown counts); the compiler's local-rounds exemption is not applied. read_unwritten: cells a statement reads for which no write complete by the read is found among the other statements and children of its frame, nor of any enclosing frame up to the program; a loop's reads leave as the hull over its trips unless an earlier trip writes them. read_before_decode: the same for a value read (parity, frame update, guard) and a decode or a parity's output. Both bound upper under two conventions of this VM: a producer under a guard or in a case arm counts as run, and a producer port that is a hull (a loop whose trips leave gaps, a group of more than 4096 pieces) counts for all its cells; a cell written again keeps an earlier decode's credit. syndrome_never_decoded: cells of the syndrome register written and read by no decode, compared at program scope port by port without times (bound ports: hulls on both sides). record_overwrite: record bits outside source registers written by two statements or children of one frame (same address shape), or again by a later trip of a loop (stride below width), summed over walked frames times calls and trips (bound frame_sum: not a bound). would_refuse_require_specs: the first refusal the checks of --require-specs reach in this run, or null. comment_lines: lines of the listing holding #. untracked_ports above 0: record ports dropped where a site could not be moved or compared; the record counts may then miss reads. Null counts: the walk did not complete, or --bounds-only."
+let pf_scope="Report only: rules this VM does not enforce; nothing here refuses and no other field depends on it. count: record bits, or gate executions; first_line: the least line of a counted finding. first: the first item of that line, null at count 0: line, unit (the gadget holding the line, or program), statement (the listing line without its time stamp, at most 240 bytes), callee (when the statement is a call); register, address, bits (the first offending cells in the listing's operand syntax reg[lo:hi], as the frame that counts them holds them: numbers at program scope, a loop's binder and a gadget's formals inside a body; for a gate its operands and qubits); operand (the statement's own clause that names the cells, as written); via (for cells of a statement inside a gadget that are counted at program scope: the program statement they came through, with its callee); port (for cells of a call's or loop's port: the whole port); inside (another statement the cells originate at, when the VM keeps it). bound exact: the program has no loop, guard, case or call and was compared cell by cell. gate_without_route (C4's rule of the staged compiler, on each frame's own statements): a two-qubit gate with no route statement of its frame that holds every operand, is complete by the gate's start and was not ended by a later route, allocation or release of one of its qubits or by a child that uses one; a frame's count times its calls and trips, guards as taken, the larger of alternatives; bound upper for this rule (a containment not shown counts); the compiler's local-rounds exemption is not applied. read_unwritten: cells a statement reads for which no write complete by the read is found among the other statements and children of its frame, nor of any enclosing frame up to the program; a loop's reads leave as the hull over its trips unless an earlier trip writes them. read_before_decode: the same for a value read (parity, frame update, guard) and a decode or a parity's output. Both bound upper under two conventions of this VM: a producer under a guard or in a case arm counts as run, and a producer port that is a hull (a loop whose trips leave gaps, a group of more than 4096 pieces) counts for all its cells; a cell written again keeps an earlier decode's credit. syndrome_never_decoded: cells of the syndrome register written and read by no decode, compared at program scope port by port without times (bound ports: hulls on both sides). record_overwrite: record bits outside source registers written by two statements or children of one frame (same address shape), or again by a later trip of a loop (stride below width), summed over walked frames times calls and trips (bound frame_sum: not a bound). would_refuse_require_specs: the first refusal the checks of --require-specs reach in this run, or null. comment_lines: lines of the listing holding #. untracked_ports above 0: record ports dropped where a site could not be moved or compared; the record counts may then miss reads. Null counts: the walk did not complete, or --bounds-only."
 let pf_json (root:(summary*bool) option) =
   let checked=match root with Some _ -> !validate_resources | None -> false in
   let line l=if l>0 then json_int l else "null" in
   let straight=match root with Some (_,straight) -> straight && !pf_lost=0 && not !pf_coarse | None -> false in
-  let rule ?(extra=[]) loose found =
+  (* [item]: the `first` item, built only for a counted finding *)
+  let rule ?(extra=[]) ?(item=fun () -> "null") loose found =
     let count,first=match found with Some (n,l) when checked -> Some n,l | _ -> None,0 in
+    let counted=match count with Some n -> Z.sign n>0 | None -> false in
     obj (["count",(match count with Some n -> Z.to_string n | None -> "null");
-      "first_line",(match count with Some n when Z.sign n>0 -> line first | _ -> "null");
-      "bound",json_string (if straight then "exact" else loose)] @ extra) in
+      "first_line",(if counted then line first else "null");
+      "bound",json_string (if straight then "exact" else loose)] @ extra
+      @ ["first",(if counted then (try item () with _ -> "null") else "null")]) in
   let frame slot=match root with Some (s,_) -> Some (s.opc.(pf_opc+slot),pf_first.(slot)) | None -> None in
+  let frame_item ?extent slot ()=pf_item ?extent pf_first.(slot) pf_first_cells.(slot) in
   let needs (pick:pf_ports->pf_need list) =
     match (if checked then !pf_root_needs else None) with
     | None -> rule "upper" None
@@ -6347,8 +6456,14 @@ let pf_json (root:(summary*bool) option) =
       let l=pick p in
       let sites=merge_sites 0 (List.map (fun (n:pf_need)->n.nsite) l) in
       let registers=List.sort_uniq compare (List.map (fun (s:site)->s.reg) sites) in
+      (* the need of the least line, and of the least address there *)
+      let item ()=match List.sort (fun (a:pf_need) (b:pf_need)->
+          let c=compare a.nline b.nline in if c<>0 then c else
+          let c=compare a.nsite.reg b.nsite.reg in if c<>0 then c else Z.compare a.nsite.base.c b.nsite.base.c) l with
+        | (n:pf_need)::_ -> pf_item ~operand:n.ntext ~via:n.nvia n.nline (pf_cells_text [n.nsite])
+        | [] -> "null" in
       rule ~extra:["registers",obj (List.map (fun r->r,Z.to_string (pf_bits (List.filter (fun (s:site)->s.reg=r) sites))) registers)]
-        "upper" (Some (pf_bits sites,List.fold_left (fun m (n:pf_need)->if m=0 || n.nline<m then n.nline else m) 0 l)) in
+        ~item "upper" (Some (pf_bits sites,List.fold_left (fun m (n:pf_need)->if m=0 || n.nline<m then n.nline else m) 0 l)) in
   if pf_tracing then (
     let show rule (n:pf_need)=Printf.eprintf "FINDING %s line %d %s[%s%s] bits %s read %s..%s ns\n" rule n.nline n.nsite.reg
       (String.concat "" (List.map (fun (v,k)->Z.to_string k^"*"^v^" + ") n.nsite.base.terms)) (Z.to_string n.nsite.base.c)
@@ -6360,11 +6475,14 @@ let pf_json (root:(summary*bool) option) =
         (if slot=0 then "gate_without_route" else "record_overwrite") l reg (Z.to_string n))
       (List.sort compare (Hashtbl.fold (fun k n acc->(k,n)::acc) pf_lines [])));
   obj ["complete",string_of_bool checked;
-    "gate_without_route",rule "upper" (frame 0);
+    "gate_without_route",rule ~item:(frame_item ~extent:"qubits" 0) "upper" (frame 0);
     "read_before_decode",needs (fun p->p.nd);
     "read_unwritten",needs (fun p->p.nw);
-    "syndrome_never_decoded",rule "ports" (if checked then !pf_root_pending else None);
-    "record_overwrite",rule "frame_sum" (frame 1);
+    "syndrome_never_decoded",rule "ports" (if checked then Option.map (fun (n,l,_)->(n,l)) !pf_root_pending else None)
+      ~item:(fun () -> match !pf_root_pending with
+        | Some (_,l,Some (cells,port)) -> pf_item ~port l (pf_cells_text [cells])
+        | _ -> "null");
+    "record_overwrite",rule ~item:(frame_item 1) "frame_sum" (frame 1);
     "would_refuse_require_specs",(match !pf_would_refuse with
       | Some (code,l) -> obj ["code",json_string code;"line",json_int l] | None -> "null");
     "comment_lines",obj ["count",json_int !pf_comments;"first_line",line !pf_comment_line];
@@ -6483,6 +6601,7 @@ let () =
           "exact_footprints",string_of_bool !exact_footprints;
           "vm_source_sha1",json_string Vm_source_id.resource_vm;"vm_symsum_sha1",json_string Vm_source_id.symsum]));
   let source=parse !file in
+  pf_source:=Some source;
   machine_given:= !machine_file<>"";
   if !machine_file<>"" then check_machine_input source !file !machine_file;
   let initial,peak,s,lifetimes=interpret source in

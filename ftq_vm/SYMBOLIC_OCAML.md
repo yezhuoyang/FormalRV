@@ -207,9 +207,28 @@ null counts (the rules are read by the allocation and record checkers, which did
 | `would_refuse_require_specs` | the code and line `--require-specs` would refuse with, or `null` | |
 | `comment_lines` | lines of the listing that hold a `#` (the VM drops the text from it on) | exact |
 
-Each rule gives `count`, `first_line` (the least line of a counted finding, `null` at 0) and
-`bound`. A program that is one straight line of statements is compared cell by cell and every
-`bound` is `exact`. Otherwise:
+Each rule gives `count`, `first_line` (the least line of a counted finding, `null` at 0), `bound`
+and `first`. A program that is one straight line of statements is compared cell by cell and every
+`bound` is `exact`. Otherwise the bounds are those of the table; the frames and the rules are
+described below the next table.
+
+`first` is the first item of `first_line`, so that a count can be traced to the listing; `null` at
+count 0. A part that does not apply is `null`.
+
+| Key | Meaning |
+|---|---|
+| `line`, `unit`, `statement`, `callee` | the statement at `first_line`: its line, the gadget that holds it (or `program`), the listing line without its time stamp (at most 240 bytes), and the gadget it calls when it is a call |
+| `register`, `address`, `bits` | the first offending cells, in the listing's operand syntax `reg[lo:hi]`, as the frame that counts them holds them: numbers at program scope; inside a body, a loop's binder and, where the gadget was walked for all arguments, its formals. For `gate_without_route`: the gate's operands and `qubits` |
+| `operand` | the statement's own clause that names the cells, as written (the port's shape inside its gadget) |
+| `via` | for cells of a statement inside a gadget that are counted at program scope (the read rules): the program statement they came through (`line`, `statement`, `callee`) |
+| `port` | for cells of a call's or loop's port: the whole port (`address`, `bits`) |
+| `inside` | another statement the cells originate at, when the VM keeps it (`line`, `unit`, `statement`, `operand`) |
+
+The VM keeps the originating statement of a read (the read rules give it as `line`, with `via`);
+it does not keep where the cells of a write port come from, so a call-level `record_overwrite`
+names the call, its callee and the cells, and `inside` is `null`.
+
+Where the program has a loop, guard, case or call:
 
 * **Frames.** A frame is the program body, a gadget body, or the body of a loop, guard or case arm.
   Its events are its own statements and, for each child (call, loop, guard, case), the child's
