@@ -268,6 +268,13 @@ The 29 failures by cause (first error of each in `raw/cat8_failed_modules.tsv`):
 
 The largest folder stays `Examples/CompilerExport` (291) throughout; it shrinks only if its repeated certificate theorems become shared lemmas. PRs 5, 9, 10 and 12 touch paths claimed in `docs/codemap/owners.json` (`Audit/Gidney2025/**`, `Audit/CainXu2026/**`, `Descent/Passes/**`, `Compile/SysPasses/**`, `progc.ml`, `resource_vm.ml`); those parts wait for the claimant.
 
+## Progress
+
+| Date | PR | What landed | Tree |
+|---|---|---|---|
+| 2026-10-10 | 1 | The guards run and are in CI (`scripts/check_duplication.py`, ten ratchets) | no Lean change |
+| 2026-10-11 | 4 | The 53 modules named by nothing are deleted, after a re-check at the head of that day (every importer or mention of one is another of the 53; the one allowlist line that named `ScopedPackets.ScopedCompilation::executable` went with it): 45 of `Examples/Grover`, 3 of `Examples/DJ`, `Examples/ControlScope/Before/Unbound`, `Examples/PaperExtraction/Borrowed`, `QParamSpecPPM/{Allocator/UniformAllocation, Regions/RegionLoop, ScopedPackets/ScopedCompilation}` | 5,151 to 5,098 modules, −4,689 lines; outside targets 1,344 to 1,291; duplicated lemma names 563 to 554; no module of a build target changes |
+
 ## Files in `duplication-2026-10-10/`
 
 `raw/` holds the six checks' outputs at the time of the survey, the `cat<N>_*` lists per category, and `top40_real_duplicate_groups.md`. They are a dated snapshot: the Python scripts that produced them were removed on 2026-10-11 under the owner's rule that Python is leaving the repository (`docs/design/PYTHON_TO_OCAML_MIGRATION.md`).

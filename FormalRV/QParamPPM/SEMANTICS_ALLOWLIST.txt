@@ -42,7 +42,6 @@ FormalRV.QParamPPM.ToCirc::toCircInlinedChecked                          RECORDE
 FormalRV.QParamPPM.ToCirc::allocCircAt                                   RECORDED
 FormalRV.QParamPPM.ToCirc::toCircFresh                                   RECORDED
 FormalRV.QParamPPM.ToCirc::toCircFreshInlined                            RECORDED
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCompilation::executable       RECORDED
 
 # ── matrix states ────────────────────────────────────────────────────────────
 FormalRV.Compile.Validation.ValidatedAdaptive::denoteSource              RECORDED

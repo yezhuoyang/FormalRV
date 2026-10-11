@@ -70,7 +70,7 @@ all_call_reservations              2
 all_machine_services               8
 all_rejected                       2
 all_reserved_services              5
-all_services                       15
+all_services                       14
 allocated                          5
 allocation_checked                 14
 allocation_ssa                     14
@@ -145,8 +145,6 @@ ctxC_values                        4
 data_artifact_checked              10
 data_capacity_checked              11
 data_files_checked                 10
-declarations_complete              2
-declarations_pin                   2
 declared_input                     2
 declared_lower                     2
 decodeReg_lt_two_pow               2
@@ -180,8 +178,6 @@ exact_admitted_source              2
 exact_carrier                      3
 exact_ops                          6
 exact_source_order                 2
-executable_is_present              2
-executable_pin                     2
 execute_chart                      2
 execution_measures_source          8
 exp_neg_pi_I                       2
@@ -351,7 +347,6 @@ operands_checked                   15
 operation_count                    2
 ordered                            5
 ordinary                           2
-outcome_budget_pin                 2
 outcomes_shape                     4
 output_basis                       2
 output_covers                      4
@@ -399,10 +394,7 @@ read_of_parsed                     2
 readable                           3
 readout2_pair                      2
 readoutAdm_invariant               2
-readout_allocated                  2
 readout_encoded                    2
-readout_one_allocated              2
-readout_shape                      2
 ready                              2
 realized                           8
 record_count                       2
@@ -544,7 +536,6 @@ table_value                        2
 target_code                        10
 target_file_fresh                  11
 target_read                        17
-target_scope_check                 2
 target_text_checked                11
 tcount_reverse                     2
 testBit_div_pow                    2
