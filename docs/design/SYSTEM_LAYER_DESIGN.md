@@ -1,5 +1,13 @@
 # The fault-tolerant virtual machine and the system-level model
 
+**Status (2026-10-11): the virtual machine of this document is retired.** Its two engines and the
+machine declaration (`ftq_vm/backend/`) were deleted by owner decision
+([evaluator inventory](../maintenance/EVALUATOR_INVENTORY_2026-10-11.md)): they read a listing
+dialect the system language no longer has. Every `ftq_vm/backend/...` path and command below is
+history (last present at commit `929effbe`). The Lean side (`FormalRV/System/*.lean`,
+`FormalRV/QEC/Kernel/*.lean`) and the frozen listings `ftq_vm/listings/*.sysprog` are unchanged. The
+evaluator of record for current `.sysprog` listings is the OCaml VM `ftq_vm/ocaml/resource_vm.ml`.
+
 *A design document for review. Companion to `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md`, which states what is
 claimed and what is assumed. This one states what the thing **is** and **how it works**.*
 

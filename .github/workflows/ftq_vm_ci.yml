@@ -1,19 +1,13 @@
 name: FTQ-VM CI
 
-# ⚠ THIS WORKFLOW EXISTS BECAUSE THE VM WAS NOT IN CI AT ALL.
+# The tests of the two listing VMs under ftq_vm/: the OCaml VM (ftq_vm/ocaml/resource_vm.ml, the
+# evaluator of record) and the Python VM (ftq_vm/sysprog.py, a test oracle that is retired once its
+# rules are ported to the OCaml VM).
 #
-# 7,000 lines of Python, three differential harnesses, 235 tests and four crosschecks were verified
-# only when someone ran them by hand.  That is not a hypothetical gap: a review found TWO
-# `MagicNotReady` mismatches sitting in the tree while the documentation said zero — and the reason
-# they survived is that the run which finds them (`--shapes late --cases 25000`) is not the run
-# anyone happens to type.  Every figure in `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` §2 is produced by these
-# commands; until they run automatically, each one is a claim about a state of the tree that nobody
-# is holding fixed.
-#
-# ⚠ THE CASE COUNTS ARE LOAD-BEARING.  The mismatches above do NOT reproduce at 2,000 cases; they
-# need 25,000.  Lowering these numbers to save CI minutes silently removes the coverage that found
-# the last three engine disagreements.  If they must come down, say so in the documents, because
-# "0 MISMATCH" then means something weaker.
+# Until 2026-10-11 this workflow also ran the jobs `vm` and `crosschecks` on the Python backend
+# ftq_vm/backend/ (two engines over a retired listing dialect and a YAML device-program VM): its
+# unit tests, three differential runs of 25,000 cases and four crosschecks. The backend was retired
+# by owner decision (docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md); those jobs went with it.
 
 on:
   push:
@@ -21,7 +15,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # The production VMs (ftq_vm/sysprog.py, the OCaml symbolic resource VM) and their ~1,300 tests
+  # The two VMs (the OCaml symbolic resource VM and ftq_vm/sysprog.py) and their ~1,300 tests
   # under ftq_vm/test_*.py. Many tests compile programs with the current compiler (dune) or build
   # the OCaml VM, hence the OCaml toolchain. Tests with an open failure are listed, one id per line,
   # in ftq_vm/known_failing_tests.txt (see docs/maintenance/VM_TEST_FAILURES_2026-10-04.md); remove
@@ -63,56 +57,4 @@ jobs:
         run: |
           mkdir -p compiler/_scratch  # tests put private dune build directories here; git ignores it
           deselect=$(sed -e '/^\s*$/d' -e 's/^/--deselect /' ftq_vm/known_failing_tests.txt)
-          opam exec -- python -m pytest ftq_vm --ignore=ftq_vm/backend -q $deselect
-
-  vm:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install the backend's Python dependencies
-        run: python -m pip install -r ftq_vm/requirements.txt
-
-      - name: Unit + fault-table regressions
-        run: python -m pytest ftq_vm/backend/tests -q
-
-      # The three generator modes are NOT interchangeable and none subsumes the others:
-      #   any            deep nests, symbolic indices — but ~3/4 of cases fault before the tail
-      #   late           reaches the late checks (routing, magic supply) — constant indices only
-      #   late-symbolic  both: affine indices AND early-check avoidance
-      - name: Differential test — any shapes
-        run: python -m ftq_vm.backend.difftest --cases 25000
-      - name: Differential test — late shapes (reaches the tail checks)
-        run: python -m ftq_vm.backend.difftest --shapes late --cases 25000
-      - name: Differential test — late-symbolic (tail checks, affine indices)
-        run: python -m ftq_vm.backend.difftest --shapes late-symbolic --cases 25000
-
-  # The crosschecks read the checked-in listings, which are emitted by Lean.  They are a separate
-  # job so a Python-only failure is not attributed to Lean, and vice versa.
-  crosschecks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      # ⚠ `Library/` IS GITIGNORED AND UNTRACKED, so a hosted checkout has no
-      # `anc/estimate_costs.py` and the GE2021 board reproduction SKIPS here.  The run prints a
-      # loud banner saying so and the constants revert to unverified transcriptions.  It is NOT
-      # left silent: run locally with FTQVM_REQUIRE_GE2021_SCRIPT=1, where the Library is present
-      # and a missing script is a hard failure.  CI checks the two ENGINES agree; only a local run
-      # checks the board against the paper's own script.
-      - name: Both engines across the parameter sweep (board reproduction SKIPS — see note)
-        run: python -m ftq_vm.backend.crosscheck_scale
-      - name: VM figures vs the Lean figures
-        run: python -m ftq_vm.backend.crosscheck_shor
-      # Builds the rotated surface code and counts it, rather than trusting `d*d - 1`.  Checks CSS
-      # orthogonality and data-qubit coverage too, so "the extraction is complete for the code" is
-      # a measured property and not a declaration.
-      - name: The priced check count IS the code's, BOTH families (enumerated, not declared)
-        run: python -m ftq_vm.backend.crosscheck_qec_codes
-      - name: Lean prints -> parser -> VM round trip
-        run: python -m ftq_vm.backend.roundtrip
+          opam exec -- python -m pytest ftq_vm -q $deselect

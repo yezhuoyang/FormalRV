@@ -587,8 +587,8 @@
   "confidence": "medium",
   "files": 3,
   "lines": 499,
-  "verdict": "refuted-in-use",
-  "references": "ftq_vm/backend/crosscheck_qec_codes.py (DecodePayload, LPCheckCount), ftq_vm/backend/system_params.py, ftq_vm/backend/tests/test_documented_numbers.py (LPCheckCount), docs/design/SYSTEM_MODEL_ASSUMPTIONS.md. crosscheck_qec_codes runs in .github/workflows/ftq_vm_ci.yml:69. Agree with the inventory: keep. They are the Lean source of VM constants checked in CI.",
+  "verdict": "needs-owner",
+  "references": "UPDATE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): the citing consumers are gone: ftq_vm/backend/ (crosscheck_qec_codes.py, system_params.py, faults.py, tests/test_documented_numbers.py) and its CI job were deleted. DecodePayload and LPCheckCount are still imported by FormalRV.lean and cited by docs/design/SYSTEM_MODEL_ASSUMPTIONS.md (now marked historical) and FormalRV/QEC/Codes/README.md; nothing checks a constant against them any more. Not touched; the owner decides. Earlier check: ftq_vm/backend/crosscheck_qec_codes.py (DecodePayload, LPCheckCount), ftq_vm/backend/system_params.py, ftq_vm/backend/tests/test_documented_numbers.py (LPCheckCount), docs/design/SYSTEM_MODEL_ASSUMPTIONS.md. crosscheck_qec_codes runs in .github/workflows/ftq_vm_ci.yml:69. Agree with the inventory: keep. They are the Lean source of VM constants checked in CI.",
   "inventory": "shor-arith-qec-math",
   "date": "2026-10-02"
  },
@@ -1549,7 +1549,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "scripts/{CheckDeviceProgram,DumpGE2021Coherent,EmitAdder2Example,EmitAdderPPM,EmitGE2021Ready,EmitPPMQASM,EmitQASM,EmitSysCallSchedule,ProbeCosetPrepFix,ProbeCxFresh}.lean, scripts/lean_checks/CheckErrorCorpus.lean, scripts/emitters/{EmitAdderDeviceProgram,EmitCoherentSelectQASM,EmitCoherentTruncSelectQASM,EmitErrorCorpus,EmitGidneyPrograms,EmitNumericCases,EmitQECCompiled,EmitResourceCounts,print_ge2021}.lean, scripts/probes/QCLASymbolicCostRSA.lean, scripts/ge_probe_{8c,larunway,larwat,modexp,modexp2,top,unlook,unlook2,unlook3}.lean",
+  "paths": "scripts/{CheckDeviceProgram,DumpGE2021Coherent,EmitAdder2Example,EmitAdderPPM,EmitGE2021Ready,EmitPPMQASM,EmitQASM,EmitSysCallSchedule,ProbeCosetPrepFix,ProbeCxFresh}.lean, scripts/emitters/{EmitCoherentSelectQASM,EmitCoherentTruncSelectQASM,EmitGidneyPrograms,EmitNumericCases,print_ge2021}.lean, scripts/probes/QCLASymbolicCostRSA.lean, scripts/ge_probe_{8c,larunway,larwat,modexp,modexp2,top,unlook,unlook2,unlook3}.lean",
   "action": "delete",
   "kind": "dead-module",
   "evidence": "Each imports at least one module absent from modules.tsv and from disk, so it cannot elaborate: FormalRV.Codegen.{DeviceProgramParse,SysCallEmit}, FormalRV.System.{Compile.*,Core.ScheduleCombinators,Examples.AdderSystem,Params.HardwareCatalog}, FormalRV.Core.GateQASM, FormalRV.PPM.{CircuitToPPMInterface,PPMToQASM,Syntax.Notation}, FormalRV.QParamSpec.Corpus.Rail, FormalRV.Shor.Program.{GE2021Paper,GE2021IdealQFT,GE2021QCLA,Gidney2025Paper}, FormalRV.Shor.CFS.*, FormalRV.Arithmetic.SQIRModMult.Defs, FormalRV.Resource.SysCallCount. No CI step runs any of them. Remaining mentions are comments, README/docs text and the legacy ftq_vm backend docs. Caveat: EmitNumericCases.lean was modified 10-01 and is named by validate_ppm_numeric.py; print_ge2021.lean pairs with assemble_ge2021_doc.py; removing them retires those flows.",
@@ -1557,7 +1557,7 @@
   "files": 30,
   "lines": 2400,
   "verdict": "unchecked",
-  "references": "",
+  "references": "UPDATE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): five of these were deleted with the backend corpus they wrote or read (ftq_vm/backend/examples[/corpus]): scripts/emitters/{EmitAdderDeviceProgram,EmitErrorCorpus,EmitQECCompiled,EmitResourceCounts}.lean and scripts/lean_checks/CheckErrorCorpus.lean. Each imported a module that is not on disk. The rest of the list is unchanged. Earlier check: ",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -1634,21 +1634,21 @@
   "confidence": "medium",
   "files": 80,
   "lines": null,
-  "verdict": "refuted-in-use",
-  "references": ".github/workflows/ftq_vm_ci.yml:33 runs `python -m pytest ftq_vm/backend/tests -q` (covers these tests); ftq_vm/__main__.py falls back to `from ftq_vm.backend.cli import main`; ftq_vm/README.md documents the engine. Import graph re-derived: none of the parametric modules import these 13 modules, and none of the 14 listed tests import a parametric module, so the split itself is clean. Live in CI and as the default `python -m ftq_vm` entry, so it cannot move without changing ftq_vm_ci.yml and __main__.py in the same commit. backend/__init__.py explicitly declined the move during review. Safe only as a coordinated step with the VM owner.",
+  "verdict": "done",
+  "references": "DONE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): deleted, not archived: all of ftq_vm/backend/ (109 files), ftq_vm/requirements.txt, the jobs `vm` and `crosschecks` of ftq_vm_ci.yml and the fall-through of `python -m ftq_vm`, in one commit; last present at 929effbe. Earlier check: .github/workflows/ftq_vm_ci.yml:33 runs `python -m pytest ftq_vm/backend/tests -q` (covers these tests); ftq_vm/__main__.py falls back to `from ftq_vm.backend.cli import main`; ftq_vm/README.md documents the engine. Import graph re-derived: none of the parametric modules import these 13 modules, and none of the 14 listed tests import a parametric module, so the split itself is clean. Live in CI and as the default `python -m ftq_vm` entry, so it cannot move without changing ftq_vm_ci.yml and __main__.py in the same commit. backend/__init__.py explicitly declined the move during review. Safe only as a coordinated step with the VM owner.",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
  {
-  "paths": "ftq_vm/listings/*.sysprog, ftq_vm/backend/{parse_listing,parametric,summary,causality,reaction,factory_geometry,faults,solver,expr,poly,diagnose,difftest,roundtrip,system_params,crosscheck_*}.py",
+  "paths": "ftq_vm/listings/*.sysprog",
   "action": "review",
   "kind": "legacy",
   "evidence": "26 tracked listings, 587,237 lines, 27 MB. parse_listing.py lines 33-38 says they are stale output of scripts/DumpListings.lean (deleted in the working tree) in a legacy dialect that SysProg.prettyAt no longer emits, priced in surface-code cycles rather than nanoseconds. The engine is superseded by ftq_vm/sysprog.py and ocaml/resource_vm.ml. But all of ftq_vm_ci.yml runs on it, and docs/design/SYSTEM_MODEL_ASSUMPTIONS.md, docs/figures/pnas_submission and FormalRV/System/*.lean (in the root build) cite its figures. The owner needs to decide whether to freeze it under ftq_vm/legacy or drop it together with FormalRV/System.",
   "confidence": "medium",
-  "files": 46,
+  "files": 26,
   "lines": 600000,
-  "verdict": "unchecked",
-  "references": "",
+  "verdict": "needs-owner",
+  "references": "UPDATE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): the backend modules of this finding were deleted with the rest of ftq_vm/backend/ (last present at 929effbe). The 26 listings remain and have no Python reader left. scripts/checks/check_perf_equivalence.py still takes every .sysprog of at most 3 MB under the repository as its vm-corpus (21 of the 26), and docs/design/{PROGRAM_STAGE_FOLDERS,SYSPROG_GENERATED_CONTRACTS,VM_GE2021_REFINEMENTS}.md name ftq_vm/listings as a regression corpus. The owner decides whether they stay. Earlier check: ",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -1692,13 +1692,13 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "scripts/{CheckDeviceProgram,EmitAdder2Example,EmitAdderPPM,EmitGE2021Ready,EmitPPMQASM,EmitSysCallSchedule,EmitQASM,DumpGE2021Coherent}.lean, scripts/lean_checks/CheckErrorCorpus.lean, scripts/emitters/{EmitAdderDeviceProgram,EmitErrorCorpus,EmitQECCompiled,EmitResourceCounts,EmitCoherentSelectQASM,EmitCoherentTruncSelectQASM,EmitGidneyPrograms}.lean, scripts/probes/QCLASymbolicCostRSA.lean",
+  "paths": "scripts/{CheckDeviceProgram,EmitAdder2Example,EmitAdderPPM,EmitGE2021Ready,EmitPPMQASM,EmitSysCallSchedule,EmitQASM,DumpGE2021Coherent}.lean, scripts/emitters/{EmitCoherentSelectQASM,EmitCoherentTruncSelectQASM,EmitGidneyPrograms}.lean, scripts/probes/QCLASymbolicCostRSA.lean",
   "action": "delete",
   "kind": "",
   "evidence": "",
   "confidence": "",
   "verdict": "needs-owner",
-  "references": "Missing imports re-verified for every file against modules.tsv and disk (FormalRV.Codegen.*, System.Compile.*, System.Examples.AdderSystem, System.Params.HardwareCatalog, Core.GateQASM, PPM.CircuitToPPMInterface, PPM.PPMToQASM, Shor.CFS.*, Shor.Program.{GE2021Paper,GE2021IdealQFT,GE2021QCLA,Gidney2025Paper}, Arithmetic.SQIRModMult.Defs, Resource.SysCallCount). No CI step, no lakefile entry, no compiler/{lib,bin,test} reference, no subprocess call. Remaining mentions are prose only: README.md:184 (EmitQASM), FormalRV/Shor/Program/QCLA.lean:845 (docstring), ftq_vm/README.md, ftq_vm/backend/tests/test_{device_program,error_corpus,qec_compiled,resource_counts}.py docstrings, ftq_vm/backend/crosscheck_ge2021_ppm.py:84 (error-message hint), scripts/coherent_*_qiskit_validation.py comments, scripts/checks/system_ledger.tsv, FormalRV/Shor/Program/NOTE_*.md and PROGRAM_*_EXACT.txt, FormalRV/Shor/CFS/*.md. All tracked in git and old (06-22 to 08-29), so recoverable. Deleting them leaves the legacy backend .dp/.json corpus, scripts/coherent_*_qiskit_validation.py and the PROGRAM_*_EXACT.txt provenance lines with no regenerating source; retire or annotate those in the same change. Do not edit QCLA.lean just to fix the docstring (root-build module, forces a rebuild). Re-checked 2026-10-05: ftq_vm/backend/tests/test_{error_corpus,device_program,qec_compiled,resource_counts}.py, ftq_vm/README.md, FormalRV/System/README.md and FormalRV/Shor/CFS/*.md name these scripts as the generators of checked-in fixtures. The scripts cannot run (missing imports), so the fixtures cannot be regenerated; the owner of those tests decides between porting and retiring both.",
+  "references": "UPDATE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): five of these were deleted with the backend corpus they wrote or read (ftq_vm/backend/examples[/corpus]): scripts/emitters/{EmitAdderDeviceProgram,EmitErrorCorpus,EmitQECCompiled,EmitResourceCounts}.lean and scripts/lean_checks/CheckErrorCorpus.lean. Each imported a module that is not on disk. The rest of the list is unchanged. Earlier check: Missing imports re-verified for every file against modules.tsv and disk (FormalRV.Codegen.*, System.Compile.*, System.Examples.AdderSystem, System.Params.HardwareCatalog, Core.GateQASM, PPM.CircuitToPPMInterface, PPM.PPMToQASM, Shor.CFS.*, Shor.Program.{GE2021Paper,GE2021IdealQFT,GE2021QCLA,Gidney2025Paper}, Arithmetic.SQIRModMult.Defs, Resource.SysCallCount). No CI step, no lakefile entry, no compiler/{lib,bin,test} reference, no subprocess call. Remaining mentions are prose only: README.md:184 (EmitQASM), FormalRV/Shor/Program/QCLA.lean:845 (docstring), ftq_vm/README.md, ftq_vm/backend/tests/test_{device_program,error_corpus,qec_compiled,resource_counts}.py docstrings, ftq_vm/backend/crosscheck_ge2021_ppm.py:84 (error-message hint), scripts/coherent_*_qiskit_validation.py comments, scripts/checks/system_ledger.tsv, FormalRV/Shor/Program/NOTE_*.md and PROGRAM_*_EXACT.txt, FormalRV/Shor/CFS/*.md. All tracked in git and old (06-22 to 08-29), so recoverable. Deleting them leaves the legacy backend .dp/.json corpus, scripts/coherent_*_qiskit_validation.py and the PROGRAM_*_EXACT.txt provenance lines with no regenerating source; retire or annotate those in the same change. Do not edit QCLA.lean just to fix the docstring (root-build module, forces a rebuild). Re-checked 2026-10-05: ftq_vm/backend/tests/test_{error_corpus,device_program,qec_compiled,resource_counts}.py, ftq_vm/README.md, FormalRV/System/README.md and FormalRV/Shor/CFS/*.md name these scripts as the generators of checked-in fixtures. The scripts cannot run (missing imports), so the fixtures cannot be regenerated; the owner of those tests decides between porting and retiring both.",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -1741,8 +1741,8 @@
   "kind": "",
   "evidence": "",
   "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "cli.py:128-131,181 imports .diagnose, .parametric, .parse_listing, .summary (it is the entry point of both engines, and ftq_vm/__main__.py imports it). parallel.py imports parametric, summary, expr, solver and is cited by FormalRV/System/ShorSchedule.lean and ftq_vm/backend/parametric.py:960. The inventory put both in the legacy device-program group. parallel.py belongs to the parametric engine (backend/__init__.py does not list it as legacy). cli.py straddles both and must be split before either half moves.",
+  "verdict": "done",
+  "references": "DONE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): deleted with the rest of ftq_vm/backend/; `python -m ftq_vm` without `run-symbolic`, `run-sysprog` or a .sysprog path now prints its usage. Earlier check: cli.py:128-131,181 imports .diagnose, .parametric, .parse_listing, .summary (it is the entry point of both engines, and ftq_vm/__main__.py imports it). parallel.py imports parametric, summary, expr, solver and is cited by FormalRV/System/ShorSchedule.lean and ftq_vm/backend/parametric.py:960. The inventory put both in the legacy device-program group. parallel.py belongs to the parametric engine (backend/__init__.py does not list it as legacy). cli.py straddles both and must be split before either half moves.",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -1752,8 +1752,8 @@
   "kind": "",
   "evidence": "",
   "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "ftq_vm/README.md:208 (`pip install -r ftq_vm/requirements.txt`) and :528. It is the only declaration of pytest/pydantic/rich/textual, which ftq_vm/backend/{models,loader,simulator,cli,report,stats,tui}.py and the pytest CI step need. Keep while `pytest ftq_vm/backend/tests` stays in CI. Note ftq_vm_ci.yml has no pip install step at all, so the pytest step cannot find pytest or pydantic on a fresh runner as written (not run here).",
+  "verdict": "done",
+  "references": "DONE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): deleted with ftq_vm/backend/, its only user; the remaining CI job installs pytest itself. Earlier check: ftq_vm/README.md:208 (`pip install -r ftq_vm/requirements.txt`) and :528. It is the only declaration of pytest/pydantic/rich/textual, which ftq_vm/backend/{models,loader,simulator,cli,report,stats,tui}.py and the pytest CI step need. Keep while `pytest ftq_vm/backend/tests` stays in CI. Note ftq_vm_ci.yml has no pip install step at all, so the pytest step cannot find pytest or pydantic on a fresh runner as written (not run here).",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -1940,7 +1940,7 @@
   "evidence": "",
   "confidence": "",
   "verdict": "refuted-in-use",
-  "references": "Full path cited in live code: .github/workflows/ftq_vm_ci.yml:9; scripts/checks/check_system_ledger.py:6 (CI step lean_action_ci.yml:33); ftq_vm/backend/faults.py:122 (inside a user-facing error message string pointing to SYSTEM_LAYER_DESIGN.md §2.3); ftq_vm/backend/system_params.py:43,85; ftq_vm/backend/__init__.py:31; ftq_vm/backend/crosscheck_lp.py:24; crosscheck_qec_codes.py:45; ftq_vm/backend/tests/test_documented_numbers.py:130; test_lp_listings.py:26; test_parametric_faults.py:752,774. Lean docstrings: FormalRV/System/Compile.lean:40,118; System/PPMBridge.lean:12,61,74,267; System/PPMListing.lean:18,47; System/SysProg.lean:115. Markdown: docs/README.md, docs/design/{MULTICODE_LAYOUT,QEC_TO_SYS_PASSES,DECLARED_TRIP_CLOCKS,SYMBOLIC_ARITHMETIC_PLAN,YOKED_COLD_STORAGE_PROPOSAL}.md, docs/maintenance/GIDNEY2025_COMPILE_HANDOFF_2026-10-01.md, FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/README.md, FormalRV/Audit/Resource/PaperInputs/OCAML_RESOURCE_STATUS.md. These are the VM's assumption ledger (A1, A7, A8, A10, A11, C2, C5, seams 4-5 cited by id). The VM CI header says every figure in SYSTEM_MODEL_ASSUMPTIONS §2 is produced by its tests. No file opens them by path, but a VM runtime error message prints the SYSTEM_LAYER_DESIGN path. Do not move. If the module paths inside are stale, fix the doc in place.",
+  "references": "UPDATE 2026-10-11 on branch job3-oracles-20261011 (owner decision, docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md): the VM both documents describe (ftq_vm/backend/) was deleted. Both keep their place and their assumption ids and carry a status note at the top; the ftq_vm/backend paths and commands inside are history (last present at 929effbe). Earlier check: Full path cited in live code: .github/workflows/ftq_vm_ci.yml:9; scripts/checks/check_system_ledger.py:6 (CI step lean_action_ci.yml:33); ftq_vm/backend/faults.py:122 (inside a user-facing error message string pointing to SYSTEM_LAYER_DESIGN.md §2.3); ftq_vm/backend/system_params.py:43,85; ftq_vm/backend/__init__.py:31; ftq_vm/backend/crosscheck_lp.py:24; crosscheck_qec_codes.py:45; ftq_vm/backend/tests/test_documented_numbers.py:130; test_lp_listings.py:26; test_parametric_faults.py:752,774. Lean docstrings: FormalRV/System/Compile.lean:40,118; System/PPMBridge.lean:12,61,74,267; System/PPMListing.lean:18,47; System/SysProg.lean:115. Markdown: docs/README.md, docs/design/{MULTICODE_LAYOUT,QEC_TO_SYS_PASSES,DECLARED_TRIP_CLOCKS,SYMBOLIC_ARITHMETIC_PLAN,YOKED_COLD_STORAGE_PROPOSAL}.md, docs/maintenance/GIDNEY2025_COMPILE_HANDOFF_2026-10-01.md, FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/README.md, FormalRV/Audit/Resource/PaperInputs/OCAML_RESOURCE_STATUS.md. These are the VM's assumption ledger (A1, A7, A8, A10, A11, C2, C5, seams 4-5 cited by id). The VM CI header says every figure in SYSTEM_MODEL_ASSUMPTIONS §2 is produced by its tests. No file opens them by path, but a VM runtime error message prints the SYSTEM_LAYER_DESIGN path. Do not move. If the module paths inside are stale, fix the doc in place.",
   "inventory": "docs-knowledge",
   "date": "2026-10-02"
  },

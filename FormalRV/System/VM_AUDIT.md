@@ -196,7 +196,8 @@ Shared RSA-2048 constants → one module.
 **Strategic recommendation.** The convergence point is the **VM certificate**:
 `LayeredArtifactInterface` already exists so "Lean- or Python-generated schedules
 target the same checkers". Port `ftq_vm/backend/check_certificate.py` (deliberately
-boring stdlib loops) into `System/Artifacts/` as the Lean predicate
+boring stdlib loops; deleted with the Python backend on 2026-10-11, last present at
+commit `929effbe`) into `System/Artifacts/` as the Lean predicate
 `CheckCertificate`, and retire the per-invariant Bool bundles in favor of
 re-verifying the closed certificate — that gives `CheckCertificate cert = true →
 ValidFiniteServiceSchedule` with the VM as the fast untrusted producer and Lean as

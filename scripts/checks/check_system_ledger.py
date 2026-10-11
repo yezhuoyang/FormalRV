@@ -16,6 +16,11 @@ CONTRADICT it:
   * `Decoder/ReactionLimitedRuntime.lean` carries a third reaction model beside `reaction.py`'s
     derived one and `resolve_extra`'s dependency one.
 
+(2026-10-11: "the shipped VM" and "the shipped engine" here and in the ledger are the Python backend
+`ftq_vm/backend/`, deleted on that day by owner decision; `causality.py`, `summary.py` and `reaction.py`
+were its modules, last present at commit 929effbe.  The contradictions are recorded as they stood.
+The rule below does not depend on the backend: it classifies Lean modules.)
+
 A reader who lands on the wrong file gets a number the shipped engine does not agree with, and
 nothing tells them which is authoritative.  The repo already applies the rule "two models of one
 quantity is how the 894x decoder confusion happened" to the Python side; this applies it to Lean.

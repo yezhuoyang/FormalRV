@@ -12,6 +12,8 @@
 
 No new Python checker is added from now on (AGENTS.md).
 
+**Acted on (2026-10-11).** `ftq_vm/backend/` is deleted: 55 Python files (19,230 lines), its 54 example and corpus files, `ftq_vm/requirements.txt`, the five Lean scripts that wrote or read that corpus (each imported a module that is not on disk) and the CI jobs `vm` and `crosschecks`. Its last state at `929effbe`: 344 unit tests passed, the three differential runs and the four crosschecks exited 0. Left in place, for the owner: the frozen `ftq_vm/listings/` (no Python reader left; `scripts/checks/check_perf_equivalence.py` still takes 21 of the 26 into its corpus), `FormalRV/QEC/Circuit/DecodePayload.lean` and `FormalRV/QEC/Codes/LiftedProduct/LPCheckCount.lean` (only the backend's crosscheck compared a constant with them), and the comments in `FormalRV/QParamSys/Parser.lean`, `FormalRV/System/SysProg.lean` and `compiler/lib/syntax/sys_ast.ml` that name the backend as history. The Python VM is unchanged in code and output: `ftq_vm/README.md`, `TEXT_SYSPROG.md`, `SYMBOLIC_OCAML.md`, the root README and the first line of `ftq_vm/sysprog.py` now say that the OCaml VM admits and that the Python VM is to be retired. Sections 1, 2, 4, 6 and 7 below describe the backend as it was.
+
 The survey below is as written on 2026-10-11, before those decisions were acted on.
 
 

@@ -28,7 +28,7 @@ gradual, trust path first.
 
 | Area | Files | Lines | Stage |
 |---|---|---|---|
-| `ftq_vm/backend/` (two engines over a retired listing dialect, a YAML device VM) | 55 | 19,230 | 1, delete |
+| `ftq_vm/backend/` (two engines over a retired listing dialect, a YAML device VM) | 55 → 0 | 19,230 | 1, deleted 2026-10-11 |
 | `ftq_vm/test_*.py` (146 of 169 exercise only the Python VM) | 169 | 15,369 | 1 |
 | `FormalRV/Audit/CainXu2026/` (span evaluators, generators, runners) | 93 | 13,073 | 1 (evaluators), 2–3 (rest) |
 | `scripts/validation/` | 35 | 11,427 | 2 |
@@ -51,7 +51,7 @@ gradual, trust path first.
    - The rules the Python text VM enforces and the OCaml VM does not (finding S9): per-rule results
      first, then the ports the owner approves, then the Python-only test cases become dune tests
      over fixture listings, then `ftq_vm/sysprog.py`, the analyses built on it and their tests go.
-   - `ftq_vm/backend/`: retired dialect; deleted after a reference check.
+   - `ftq_vm/backend/`: retired dialect; deleted after a reference check (done 2026-10-11).
    - The span evaluators and the admission calculator behind report figures (finding S10): the
      figures are re-derived from the OCaml VM or the compiler's report, then the Python goes.
 2. **Result-gating checkers.** `scripts/checks/check_perf_equivalence.py`,
@@ -68,3 +68,4 @@ gradual, trust path first.
 |---|---|---|---|
 | 2026-10-11 | Baseline | 672 | — |
 | 2026-10-11 | The duplication inventory's 14 generator scripts removed (their lists stay as a dated snapshot) | −14 | 658 |
+| 2026-10-11 | `ftq_vm/backend/` deleted after a reference check: 35 engine modules (the parametric listing VM, the YAML device-program VM) and 20 test files. Not Python, deleted with it: its 54 example and corpus files, `ftq_vm/requirements.txt`, five Lean scripts that wrote or read that corpus, and the CI jobs `vm` and `crosschecks` | −55 | 603 |

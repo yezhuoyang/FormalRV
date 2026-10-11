@@ -246,7 +246,3 @@ The literal engine, native engine, negative controls and Lean certificates give
 different evidence. Agreement is valuable but does not prove the executables
 bug-free. A scheduled upper bound is also not a lower bound excluding a better
 schedule; that requires a separate unavoidable-work or dependency argument.
-
-The separate `backend/` YAML simulator uses integer microseconds, generic
-services and tokens. Its entry point is `python -m ftq_vm --help`; it is not the
-current `.sysprog` paper-audit engine. See [backend examples](backend/examples/).

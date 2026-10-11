@@ -185,9 +185,6 @@ FormalRV.Compile.Artifact.ArtifactSurface::countStatement  cost:Prog
 #   interpreter  a Lean interpreter that proofs are stated on
 #   driver       launches, audits or tests an evaluator; evaluates nothing itself
 ftq_vm/ocaml/resource_vm.ml::interpret                        evaluator         record: the OCaml VM (owner decision 2026-10-10); the paper verdicts are its output (`run-symbolic`)
-ftq_vm/backend/main.py::run                                   evaluator         oracle: Python backend, test-only (owner decision 2026-10-10); CI difftest, crosscheck and roundtrip
-ftq_vm/backend/parametric.py::run                             evaluator         oracle: Python backend, test-only (owner decision 2026-10-10)
-ftq_vm/backend/simulator.py::run_simulation                   evaluator         oracle: Python backend, test-only (owner decision 2026-10-10)
 ftq_vm/sysprog.py::execute                                    evaluator         oracle: Python text VM, test-only (owner decision 2026-10-10); tests, small audits, the reference of ftq_vm/differential; retired once its rules are ported to the OCaml VM (owner decision 2026-10-11)
 FormalRV.System.VM::admits                                    evaluator         model: the Lean VM model (occupancy, time, ownership); kept only if tied to the interpreters the proofs use (owner decision 2026-10-10)
 FormalRV.Compile.Extraction.MaintenancePrimitives::run        evaluator         interpreter

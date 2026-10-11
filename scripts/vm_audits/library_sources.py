@@ -4,8 +4,7 @@ Library/<arxiv-id>/ holds the papers' arXiv source trees. It is gitignored and u
 CI checkout has none of it. A test that reads it calls `require_library` first: when a file it
 needs is absent the test is SKIPPED, with the missing paths in the reason (reported, never a
 silent pass). Set FORMALRV_REQUIRE_LIBRARY=1 where Library/ is meant to be present; an absent
-file is then a failure, because it means something is wrong. (The same rule as
-ftq_vm/backend/crosscheck_scale.py and its FTQVM_REQUIRE_GE2021_SCRIPT.)
+file is then a failure, because it means something is wrong.
 """
 import os
 import unittest

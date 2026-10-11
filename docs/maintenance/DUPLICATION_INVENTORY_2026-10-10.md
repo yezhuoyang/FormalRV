@@ -8,7 +8,7 @@ Read-only survey of `C:\Users\yezhu\GitRepos\FormalRV` at `9da114a3` plus the un
 
 ## Owner decisions (2026-10-10)
 
-- **Listing evaluators.** The OCaml VM (`ftq_vm/ocaml/resource_vm.ml`) is the evaluator of record. The Python evaluators (`sysprog.py`, `backend/`) become test-only oracles, named and placed as such. `System/VM.lean` stays only if tied to the interpreters the proofs use; otherwise it is documented as a model.
+- **Listing evaluators.** The OCaml VM (`ftq_vm/ocaml/resource_vm.ml`) is the evaluator of record. The Python evaluators (`sysprog.py`, `backend/`) become test-only oracles, named and placed as such. *Status 2026-10-11:* `backend/` is deleted (a retired listing dialect; reference check in `docs/codemap/findings.json`), and the guard's baseline has one `oracle` line left, `ftq_vm/sysprog.py::execute`. By the owner's later rule (no Python checkers, `docs/design/PYTHON_TO_OCAML_MIGRATION.md`) `sysprog.py` is not placed as an oracle: it is retired once its rules and tests are in the OCaml VM, and its documents say so. `System/VM.lean` stays only if tied to the interpreters the proofs use; otherwise it is documented as a model.
 - **Modules outside every target.** Delete those that no doc, script, CI file or importer names (after a per-module check); repair the cited ones and add the repaired suites to a build target.
 - **Per-example boilerplate.** Each repeated theorem shape becomes one lemma over the example's data; the examples call it. It is not exempt from the duplicate-lemma guard.
 - **Call-memory `Triple`.** It is a different judgment: rename it. `Hoare.Triple` is the only triple; the guard refuses any new triple-shaped definition not built from it.
@@ -135,7 +135,7 @@ Not triples (`raw/cat3_hoare.json`): relations between two commands (`LowersUpTo
 |---|---|
 | OCaml `ftq_vm/ocaml/resource_vm.ml` (6,096 lines; claimed by formalrv-3d) | the paper verdicts: named by 42 files in the three audit folders and 24 docs; `run-symbolic`; gated by `check_perf_equivalence.py` |
 | Python text VM `ftq_vm/sysprog.py` (1,279 lines) | tests and small audits: 173 files in `ftq_vm/`, 29 in `scripts/vm_audits`, example folders; reference in `ftq_vm/differential` |
-| Python `ftq_vm/backend/` (legacy listing VM) | CI only: `difftest`, `crosscheck_*`, `roundtrip`; 4 emitters |
+| Python `ftq_vm/backend/` (legacy listing VM; deleted 2026-10-11) | CI only: `difftest`, `crosscheck_*`, `roundtrip`; 4 emitters |
 | Lean `System/VM.lean` (244 lines) | 10 transitive importers, 6 inside `System/`; no audit proof rests on it |
 | Lean interpreters the proofs use | `run` in `QParamSpecSys/Execution/{Protocol, Lifetimes}.lean` (about 1,650 dependents each), `CallMemory.run` (840), `QEC/Kernel/ResourceKernel.lean:416` (2,110); `specOf`, `costOf` in `QParamSpecSys/Core/Spec.lean` (1,705) |
 
@@ -224,7 +224,7 @@ Most other groups come from whole-file twins, where the definitions are copied t
 | Item | Who still names it | Deletable now? |
 |---|---|---|
 | `Examples/*/{Shor,MeasAdder,Grover,Lookup,DJ}Legacy.*` (30 stage files) | `QParamSpec/Programs.lean:79-87` and `ProgramsQ.lean:34-38` define `dj`, `grover`, `measAdder`, `lookup`, `shor` by parsing them (2,041 dependents); `ParserCheck.lean` (a CI step); six `scripts/lean_checks`; `compiler/lib/prog_to_qppm/progc.ml:113, 180` (claimed) | no: they are the source of the example programs. Re-point to `Shor.prog` etc., or drop "Legacy" from the name |
-| `scripts/validation/legacy/` (25 scripts) | 7 named by nothing; 10 only in Lean comments; 2 only in docs; 5 in one handoff report; `validate_cainxu_lp_codes.py` by `ftq_vm/backend/system_params.py` | 7 now; the rest once comments and reports stop citing them |
+| `scripts/validation/legacy/` (25 scripts) | 7 named by nothing; 10 only in Lean comments; 2 only in docs; 5 in one handoff report; `validate_cainxu_lp_codes.py` by `ftq_vm/backend/system_params.py` (deleted 2026-10-11) | 7 now; the rest once comments and reports stop citing them |
 | `compiler/lib/legacy_r2/` (9 modules) | linked into the one library (`include_subdirs`); `rules2` is named by 111 OCaml files, `resource_schedule` by 40, both by `compiler/bin/{main, qec_sys}.ml`; checked-in artifacts are R2 output | no: needs the R2 to staged-compiler switch |
 | `scripts/probes/*.lean` (38) | 2 by scripts (`BisectMeasCounters`, `LedgerEvalAtPaper`); 10 more by reports; 26 only by comments or docs | 26 after removing the comment citations |
 | `Audit/CainXu2026/Resource/System/Milestones/{M4…/attempt1…, attempt2…, M5…/attempt1…, attempt2…}` (15 files) | nothing | yes, by the claimant (formalrv-17) |

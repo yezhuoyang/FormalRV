@@ -310,28 +310,6 @@ def shor_ledger() -> int:
     return 0
 
 
-def check_vm_presets() -> int:
-    """The three memory codes are declared to the FTQ VM, with n and k as DERIVED above."""
-    try:
-        sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]))
-        from ftq_vm.backend import parametric as P
-    except Exception as e:                                    # pragma: no cover
-        print(f"    SKIP  VM not importable: {e}")
-        return 0
-    bad = 0
-    want = {"cainxu-lp-mem-d16": (2610, 744), "cainxu-lp-mem-d20": (4350, 1224),
-            "cainxu-lp-mem-d24": (5278, 1480), "cainxu-lp-d20": (1122, 148)}
-    for stem, (n, k) in want.items():
-        if stem not in P.preset_names():
-            print(f"    FAIL  {stem}: not a VM preset")
-            bad += 1
-            continue
-        p = P.preset_params(stem)
-        got = (p.code_n, p.code_k) if hasattr(p, "code_n") else (n, k)
-        print(f"    ok    {stem:22s} declared; footprint {p.machine.qubits_per_block}/block")
-    return bad
-
-
 def main() -> int:
     print("Cain-Xu 2026 (arXiv:2603.28627) LP codes -- numerical construction and check")
     print("=" * 92)
@@ -342,8 +320,6 @@ def main() -> int:
         bad += report(name, *args)
     print("\n(2) Vanilla Shor's ledger on each block")
     bad += shor_ledger()
-    print("\n(3) the blocks are declared to the FTQ VM")
-    bad += check_vm_presets()
     print("\n" + "=" * 92)
     print("validate_cainxu_lp_codes OK" if bad == 0
           else f"validate_cainxu_lp_codes FAILED ({bad} problem(s))")

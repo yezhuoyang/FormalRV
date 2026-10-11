@@ -1,5 +1,18 @@
 # System-layer resource model — claims, evidence, and assumptions
 
+**Status (2026-10-11): the virtual machine of this document is retired.** `ftq_vm/backend/`
+(`system_params.py`, the engines `parametric.py` and `summary.py`, the differential tests, the
+crosschecks and `tests/test_documented_numbers.py`, which pinned the figures of §2) was deleted by
+owner decision ([evaluator inventory](../maintenance/EVALUATOR_INVENTORY_2026-10-11.md)): it read a
+listing dialect the system language no longer has. Every `ftq_vm/backend/...` path and every
+`python -m ftq_vm.backend...` command below is history; nothing in the tree reproduces the figures.
+Last state, at commit `929effbe`: 344 unit tests passed; the three 25,000-case differential runs
+and `crosscheck_scale`, `crosscheck_shor`, `crosscheck_qec_codes` and `roundtrip` exited 0 (the
+GE2021 board reproduction skipped, `Library/` being absent).
+The Lean modules named here, the frozen listings `ftq_vm/listings/*.sysprog` and the assumption ids
+(A1 …, C2 …, the seams) are unchanged. The evaluator of record for current `.sysprog` listings is the
+OCaml VM `ftq_vm/ocaml/resource_vm.ml`.
+
 **Scope.** A parametric, machine-checked resource model for fault-tolerant Shor's algorithm, and a
 virtual machine that validates it independently. This document states every claim, what it rests on,
 and what would falsify it. It is the first thing to read and the thing to attack.

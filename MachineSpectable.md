@@ -690,8 +690,8 @@ builds the block from it. See §6f — the per-paper `Hardware.lean` / `SystemZo
 `FormalRV/Audit/CainXu2026/Semantic/Reports/PreviousOverview.md:3` (arXiv:2603.28627).
 
 The paper is vendored at `Library/2603.28627/source/main.tex` and states its cycle directly (§6e).
-Real device presets **also** exist outside Lean, at `ftq_vm/backend/system_params.py:741-832`, and
-they agree with it:
+Real device presets **also** existed outside Lean, at `ftq_vm/backend/system_params.py:741-832` (the
+Python backend, deleted on 2026-10-11; last present at commit `929effbe`), and they agreed with it:
 
 | preset | code | `cycle_ns` |
 |---|---|---|

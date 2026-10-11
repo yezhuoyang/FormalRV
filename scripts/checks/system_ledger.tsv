@@ -10,6 +10,10 @@
 # A reader who lands on one of these gets a number the shipped engine does not agree with, and
 # nothing else tells them which is authoritative.  This file tells them.
 #
+# 2026-10-11: "the shipped VM" / "the shipped engine" in these rows is the Python backend
+# ftq_vm/backend/ (`parametric.py`, `summary.py`, `crosscheck_lp.py`, its tests), deleted on that day by
+# owner decision; last present at commit 929effbe.  The rows are kept as written.
+#
 # Enforced by scripts/checks/check_system_ledger.py: a module is in the closure or on this list, never
 # neither.  Statuses: SUPERSEDED | EXPLORATORY | SUPPORT | JUSTIFIES | UNCLASSIFIED
 #

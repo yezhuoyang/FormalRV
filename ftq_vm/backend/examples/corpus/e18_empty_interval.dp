@@ -1,3 +1,0 @@
-DEVICE-PROGRAM 1.0;
-// e18_empty_interval {backend=std}  (PHYS = physical op, SYS = system call)
-[3,3)us  PHYS  measure            q[100] basis=Z
