@@ -9,9 +9,10 @@ and the parsed `gidney2025` `requires` holds at the row's own fuel, so `top_row`
 and `top_outcomes_iff` apply to an actual context.
 
 Not covered: `top_outcomes_of_gap` also assumes `Assumption2Gap`, which nothing here (or anywhere)
-shows to hold. At this witness it appears not to: the accumulator words `pre` (kernel-checked in the
-audit's probe) give a good-outcome mass of about 0.19-0.20, below the 0.35 the hypothesis needs
-(docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S2; an estimate, not a Lean proof).
+shows to hold. The audit's estimate that it fails (a good-outcome mass of about 0.19-0.20 against
+the 0.35 the hypothesis needs, docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S2) was made at the
+witness before the repair of that finding (two primes, unreduced accumulator); it has not been
+redone at this witness (six primes, `trunc = modN // 2^shT`, accumulator modulo `trunc`).
 -/
 
 set_option autoImplicit false
@@ -31,14 +32,14 @@ open ResourceWitnessAdmissible (gAdmCtx gAdmArr)
 
 /-- the witness program environment: the column's twenty-four names, `dim`, and the layout -/
 def witnessEnv : VarEnv :=
-  [ ("dim", 34933), ("m", 4), ("maskBits", 1), ("P", 2), ("W1", 2), ("w1", 2), ("D", 21)
+  [ ("dim", 103929), ("m", 4), ("maskBits", 1), ("P", 6), ("W1", 2), ("w1", 2), ("D", 21)
   , ("cl", 18), ("w3", 2), ("W3a", 9), ("W3b", 8), ("ell", 16), ("w4", 2), ("W4", 9)
-  , ("f", 24), ("trunc", 14000000), ("primeStride", 8192), ("offL1", 0), ("offL3a", 1024)
+  , ("f", 24), ("trunc", 730295), ("primeStride", 8192), ("offL1", 0), ("offL3a", 1024)
   , ("offL3b", 2048), ("offL3c", 1024), ("offL4", 7168), ("mx", 3), ("my", 1)
   , ("gradBits", 4), ("gradBase", 16), ("expBase", 12), ("dlogBase", 16), ("accBase", 85)
   , ("resBase", 163), ("helpBase", 217), ("addrBase", 271), ("ppBase", 279), ("top", 295)
-  , ("cb", 34512), ("recBase", 34817), ("recTop", 34933), ("ehLogD", 3)
-  , ("modN", 765770679491), ("shT", 20), ("baseG", 2), ("baseH", 339015399294) ]
+  , ("cb", 103276), ("recBase", 103581), ("recTop", 103929), ("ehLogD", 3)
+  , ("modN", 765770679491), ("shT", 20), ("baseG", 2), ("baseH", 478606674682) ]
 
 /-- the witness values, read the way the program reads its environment -/
 def uW (s : String) : Nat := (GExpr.var s).eval witnessEnv []
