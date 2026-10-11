@@ -1,6 +1,0 @@
-gadget accYSwapG[data: 5278*((ctrlWire + 1480)/1480), ancilla: 1670691*bits + rv_anc, c: 3609*bits + rv_ic + rv_qrec + 144*(bits - 1) + 144, syndrome: 1192464*bits + rv_is + rv_qsyn + 458640*(bits - 1) + 458640](bits, aBase, aStride, yBase, yStride, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 4701984000*bits ns:
-
-  @0 call cxCascade  | @0 ns  call cxCascade(bits, aStride, aBase, yStride, yBase, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
-  @1567328000*bits ns  call cxCascade(bits, yStride, yBase, aStride, aBase, rv_database, 458787*bits, bits, 458640*bits + rv_qsyn, 144*bits + rv_qrec, 556897*bits + rv_anc, 91728*bits + rv_is, 1107*bits + rv_ic)
-  @3134656000*bits ns  call cxCascade(bits, aStride, aBase, yStride, yBase, rv_database, 917574*bits, 2*bits, 917280*bits + rv_qsyn, 288*bits + rv_qrec, 1113794*bits + rv_anc, 183456*bits + rv_is, 2214*bits + rv_ic)
-

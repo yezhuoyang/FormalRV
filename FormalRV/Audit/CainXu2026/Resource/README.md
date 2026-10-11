@@ -8,7 +8,7 @@
 
 **The current program has no timed listing.** Its lookup is the decoded lookup since 2026-10-11, and its first staged compile was stopped by the development machine's memory guard inside the scheduler ([what ran](System/README.md)). No runtime, peak-qubit count or VM verdict exists for it.
 
-The figures this guide used to quote (571,649.725 days at milestone M6, 64.13 million days in the [2026-10-05 gap report](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md)) are of the earlier unary-lookup program. Its listing and milestone records were removed. The dated reports under [Reports](Reports) still describe that program: their paper-side findings below remain useful, their runtimes and optimization factors do not transfer.
+The figures this guide used to quote (571,649.725 days at milestone M6, 64.13 million days for an earlier listing) are of the earlier unary-lookup program. Its listing, its milestone records and the dated gap reports and tools that measured it were removed. The paper-side findings those reports established are the tables below; no runtime, sensitivity factor or attribution of theirs transfers to the current program.
 
 ## Example: fix a phase once
 
@@ -22,7 +22,7 @@ Doing a complete address-table correction separately for every word bit repeats 
 
 ## All gap families and their reasons
 
-The categories below cover the findings in [the detailed gap report](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md), with later changes called out explicitly.
+The categories below are the findings of the gap audits of 2026-10-02 to 2026-10-07, restated for the current program.
 
 ### Paper premises
 
@@ -52,7 +52,7 @@ The categories below cover the findings in [the detailed gap report](Reports/CAI
 | Time-efficient success budget | The time-efficient point has no complete error budget tied to its 97-day execution. |
 | Code protection | Concrete extraction and logical-operator checks do not establish the claimed fault distance or threshold of the full surgery circuit. |
 
-These are [paper/model analyses](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md#7-noise-and-success-probability). They are separate from deterministic capacity admission.
+These are analyses of the paper's model. They are separate from deterministic capacity admission.
 
 ### Our implementation and model
 
@@ -61,7 +61,7 @@ These are [paper/model analyses](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.m
 | Per-bit phase correction | The old repeated traversal is replaced by the combined parity grid in the source. |
 | Unfused lookup | The LP24 stage includes fused fanout with members sharing a block; the old compiler refusal is superseded. This does not implement arbitrary joint high-rate surgery. |
 | Serial/heaviest logical ladders | Parallel fan-ladder and scheduling work improves earlier lowering; the remaining physical construction is still much weaker than the paper's joint-surgery premise. |
-| Maximum-trip and branch pitches | Newer passes remove some old slack. Historical factors from the October 5 listing are not measured gains for the current program. |
+| Maximum-trip and branch pitches | Newer passes remove some old slack. Factors measured on the earlier program's listings are not gains of the current program. |
 | Patch preparation/readout/fixups | Earlier proposed speedups partly relied on a withdrawn compiler fork; hypothetical savings need an accepted full listing. |
 | Carry pipelining | The October 4 recipe refused this pass because a required logical read was absent; its status must be checked against a new candidate. |
 | Address/workspace reuse | The October 5 layout retained one address zone per serial window and unreused work registers. Its large data count is our layout choice, not a paper lower bound. |
@@ -71,7 +71,7 @@ These are [paper/model analyses](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.m
 | Effective parallelism | Having 1,160 factory slots does not establish 1,160 simultaneously useful operations. Consumption and surgery must be scheduled. |
 | Finite-machine feasibility | Permissive capacities do not demonstrate a fit on a 102,000-atom machine. Extraction, maintenance, outputs and factory workspace must coexist. |
 
-[Factory derivation and saved inputs](System/Full/README.md) · [Space analysis of the older listing](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md#6-space)
+[Factory derivation and saved inputs](System/Full/README.md)
 
 ### Remaining verification work
 
@@ -80,7 +80,7 @@ These are [paper/model analyses](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.m
 - Evaluate the located-noise counts and rates against the same physical schedule. The current printed logical bound is $`P\ge1-\mathrm{ehTail}-2^{-B}-E-L`$, with $`L=p_LN_L+p_TN_T+p_IN_I`$; it is conditional, not a physical success verdict.
 - Implement and audit the separate small-machine RSA and ECC workloads before making claims about those benchmarks.
 
-The [parallel-surgery study](Reports/plan_2026_10_06_parallel_surgery/README.md) is design evidence; it is not an installed full-paper result. Withdrawn kernel timings, including 186.9 s per lookup-addition, must not be reused.
+High-rate surgery windows are installed in the compiler as an optional pass (`docs/design/QEC_TO_SYS_PASSES.md`); they are not a full-paper result. Withdrawn kernel timings, including 186.9 s per lookup-addition, must not be reused.
 
 ## Reproduce or go deeper
 
@@ -96,4 +96,3 @@ This is an expensive compile with the current options and machine contracts; on 
 |---|---|
 | [Logical gadget counts](Logical/Gadgets/README.md), [summary](Logical/Summary/README.md) | Source-level accounting |
 | [LP24 and BB18 components](../../Resource/PaperInputs/components/CainXu2026Codes/README.md) | Concrete extraction checks, not full workloads |
-| [October 5 gap report](Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md) | Detailed paper-side evidence; its runtimes and sensitivity models are of the earlier unary-lookup program |

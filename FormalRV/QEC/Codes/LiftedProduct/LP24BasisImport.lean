@@ -3,8 +3,7 @@
   scripts/generators/gen_lp24_orbit_basis.py (UNTRUSTED external GF(2) computation).  Vectors are stored as Nat
   bitset hex literals and decoded by `FormalRV.QEC.bitsToVec` (lossless).
 
-  THE ORBIT BASIS (owner decision 2026-10-07, option O6, design
-  FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/ADOPTION_O6.md).  The lift shift
+  THE ORBIT BASIS (owner decision 2026-10-07, option O6).  The lift shift
   sigma: q -> 91 (q / 91) + (q % 91 + 1) % 91 maps the checks to checks, and
     logZ[16 s + o] = sigma^s(zseed_o),  logX[16 s + o] = sigma^s(xseed_o)   (o < 16, s < 91),
     logZ[1456 + f], logX[1456 + f]                                            (f < 24, classes fixed by sigma).

@@ -1,5 +1,4 @@
-(* Specialisation by residue (`--opt split-residues`), a .qppm -> .qppm rewrite before lowering
-   (FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/PLACEMENT_O6.md 7.1; owner
+(* Specialisation by residue (`--opt split-residues`), a .qppm -> .qppm rewrite before lowering (owner
    decisions of 2026-10-07: placement chosen by the compiler, at-the-point specialisation in R1).
 
    A gadget whose body computes `e mod k` (k a literal) on its formals makes a choice by residue: CainXu's

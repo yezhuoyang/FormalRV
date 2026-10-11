@@ -1,5 +1,4 @@
-(* Admission of high-rate surgery stated at the .qec layer (owner decisions 2026-10-06; design
-   FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery, revision 4, section 3.4).
+(* Admission of high-rate surgery stated at the .qec layer (owner decisions 2026-10-06).
 
    This is the certificate the generator is checked against; it never trusts the generator.  For the ideal
    circuit (fault tolerance is out of scope) it checks, per `part` against its declared code:

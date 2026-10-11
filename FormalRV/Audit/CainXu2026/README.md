@@ -12,7 +12,7 @@
 | Small machine | RSA-2048 | 11,033 atoms, about 118 years |
 | Time-efficient machine | RSA-2048 | About 102,000 atoms, 97 days |
 
-The full program here targets the **time-efficient RSA point**. LP24 is an explicit stand-in for its rate-based code premise. It is not a completed implementation of the small LP24/BB18 machine or the ECC workload. [Architecture evidence](Resource/Reports/CAINXU_GAP_AND_SENSITIVITY_2026_10_05.md#3-the-papers-claims)
+The full program here targets the **time-efficient RSA point**. LP24 is an explicit stand-in for its rate-based code premise. It is not a completed implementation of the small LP24/BB18 machine or the ECC workload.
 
 ## Parallelism and resource assumptions
 

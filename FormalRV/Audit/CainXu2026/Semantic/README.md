@@ -53,4 +53,4 @@ A certified [parameter witness](Validation/README.md) makes the exact reference 
 - [Readout/Outcomes](Readout/Outcomes/README.md)
 - [Validation](Validation/README.md)
 
-Use `python scripts/build/build_hoare.py --list --target FormalRV.Targets.CainXu2026` from the repository root to list the source-binding modules selected for refresh. Run `lake build FormalRV.Targets.CainXu2026` to build that paper's proof target. A README index lists proof locations, not a claim that every theorem was rebuilt during this documentation revision. The [reports](Reports) preserve older gap maps; current theorem statements and source bindings govern their scope.
+Use `python scripts/build/build_hoare.py --list --target FormalRV.Targets.CainXu2026` from the repository root to list the source-binding modules selected for refresh. Run `lake build FormalRV.Targets.CainXu2026` to build that paper's proof target. A README index lists proof locations, not a claim that every theorem was rebuilt during this documentation revision.

@@ -298,8 +298,7 @@ let prep_factor (s : pstate) (f : lfactor) : pdest = PLogical { f with lkind = p
 
 (* ---- High-rate (parallel) surgery stated at the .qec layer ------------------------------------------
    Owner decisions 2026-10-06 ("support expressing high-rate surgery syntactically at the qec layer"; fault
-   tolerance out of scope). Design: FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery
-   (revision 4). A `part` is the ancilla system of one block, every row explicit; a `system` instantiates parts
+   tolerance out of scope). A `part` is the ancilla system of one block, every row explicit; a `system` instantiates parts
    on slots and adds bridge rows. Literal indices only (option O1). Letters are Qppm_ast.pkind. *)
 type part_row =
   | PrInit of int * int                                     (* init |0> a[lo,hi) *)
@@ -330,8 +329,8 @@ type surgery_system = { sname : string; smeasures : int; sbridges : int; srows :
    checks it exactly: each check maps to the check of the shifted index, each orbit row to the row of the shifted
    label, as operators. *)
 type code_symmetry = { yname : string; ycode : string; yorder : int; ystride : int }
-(* `placement FAMILY:` with rows `region [LO, HI) at block B` (adoption design O6, step 4 revised:
-   plan_2026_10_06_parallel_surgery/PLACEMENT_O6.md; owner decision 2026-10-07). Placement is a renaming of the
+(* `placement FAMILY:` with rows `region [LO, HI) at block B` (adoption design O6, step 4 revised; owner
+   decision 2026-10-07). Placement is a renaming of the
    family's flat qubit indices onto (block, label), chosen by the compiler; the program does not see it. An index
    p in region i lives at block B_i + (p - LO_i) / u, label (p - LO_i) mod u, with u = the code's orbit labels per
    block (the 16 x 91 = 1456 of LP24; the fixed labels of a placed block stay unused); every other index is packed

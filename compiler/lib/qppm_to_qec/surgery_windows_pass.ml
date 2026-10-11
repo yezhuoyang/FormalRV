@@ -1,6 +1,5 @@
 (* The `surgery-windows` pass (`--opt surgery-windows`, QEC -> QEC after R1; off by default): whole-orbit surgery
-   windows, variant A. Design: FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/
-   WINDOWS_A.md (single products) and WINDOWS_A_PORTS.md (two-body products with a port block).
+   windows, variant A: single products, and two-body products with a port block.
 
    A loop `for lo <= v < hi` (literal bounds) of R1's output whose body is a sequence of GROUPS (a product group:
    the allocs, the merge, its extraction, decodes and split; or one other statement) is FISSIONED into one loop

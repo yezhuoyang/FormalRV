@@ -1,5 +1,5 @@
 (* The staged compiler's lowering of high-rate surgery windows (Sysc_expand `open_window`,
-   `extract_window`, `decode_window`, `split_window`; design plan_2026_10_06_parallel_surgery 2.4, 3.5).
+   `extract_window`, `decode_window`, `split_window`).
    Windows from the generator (one block, and bridged systems over several blocks) are compiled end to end
    in the one-gadget form; the listing must carry one outcome parity per product, one Z readout per window
    ancilla qubit, one frame update per `by` row, and the program's record register must cover the readout

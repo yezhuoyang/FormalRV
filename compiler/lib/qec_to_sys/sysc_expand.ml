@@ -2105,8 +2105,7 @@ let band_len = function
   | BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> len
   | BS _ -> Lit 1
 
-(* ---- high-rate surgery windows (design plan_2026_10_06_parallel_surgery, sections 2.4 and 3.5;
-   owner decision 2026-10-07 "Parallel surgery lowering") ----
+(* ---- high-rate surgery windows (owner decision 2026-10-07 "Parallel surgery lowering") ----
 
    A window `SYS W = surgery P.. on B.. with ancilla[..) -> c[..)` binds the system's slots to blocks; its
    ancilla band (already allocated) holds every slot's part ancilla in slot order, then the bridges.  A slot's

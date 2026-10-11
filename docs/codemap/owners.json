@@ -113,9 +113,9 @@
  },
  {
   "session": "formalrv-4f, continued by formalrv-17 from 2026-10-09 (CainXu2026 audit; resumed 2026-10-08 from formalrv-54, was 8e/3e)",
-  "lane": "high-rate (parallel) surgery as .qec syntax and the surgery-windows pass (variant A): two-body (port) windows, star systems, window copies, M9; resumed 2026-10-08 from the handoff FormalRV/Audit/CainXu2026/Resource/Reports/HANDOFF_2026-10-08.md",
+  "lane": "high-rate (parallel) surgery as .qec syntax and the surgery-windows pass (variant A): two-body (port) windows, star systems, window copies, M9",
   "rule": "in flight: do not move, rename or delete; the parked Logical Qubit Assignment passes are on branch qec-surgery-orbit (origin), not on this branch",
-  "paths": "compiler/lib/qppm_to_qec/{surgery_generator,surgery_windows,surgery_windows_pass}.ml, compiler/lib/qec_admission/{qec_surgery_certificate,surgery_algebra}.ml, compiler/test/{surgery_*,split_residues,qppm_oracle}.ml, compiler/lib/qppm_passes/split_residues.ml, FormalRV/Audit/CainXu2026/Resource/{Reports/plan_2026_10_06_parallel_surgery,System/Milestones,System/Placement}/**",
+  "paths": "compiler/lib/qppm_to_qec/{surgery_generator,surgery_windows,surgery_windows_pass}.ml, compiler/lib/qec_admission/{qec_surgery_certificate,surgery_algebra}.ml, compiler/test/{surgery_*,split_residues,qppm_oracle}.ml, compiler/lib/qppm_passes/split_residues.ml, FormalRV/Audit/CainXu2026/Resource/System/Placement/**",
   "since": "2026-10-08"
  },
  {

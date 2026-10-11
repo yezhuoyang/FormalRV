@@ -1,5 +1,4 @@
-(* Generator of high-rate surgery windows (owner decisions 2026-10-06; design
-   FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery, revision 4, sections 2.2-2.4).
+(* Generator of high-rate surgery windows (owner decisions 2026-10-06).
 
    Given a declared code and a set of commuting products of its declared logical rows, all on ONE block, it
    builds the `part` (and a one-slot `system`) of the support construction, one layer:
