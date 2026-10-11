@@ -1,12 +1,19 @@
 import FormalRV.Shor.Witness.RSA2048Residue.Primes
+import FormalRV.Shor.Witness.WindowProducts
 import FormalRV.Verifier.ProofGate
 
-/-! # RSA-2048 residue system: the multipliers and the prime condition
+/-! # RSA-2048 residue system: the window products and the prime condition
 
-The 1280 multipliers are `xs k = 5^(2^k) mod N` (`k < 1152`) and `ys k = h^(2^k) mod N`
-(`k < 128`), `h = 5^d mod N` with `d = ehD` (the Ekera A.2 offset log), computed by iterated
-squaring `sq`.  The paper's prime condition (no residue-system prime divides a multiplier) is one
-kernel gcd: `Nat.Coprime (∏ primes) (∏ multipliers)`. -/
+The exponentiation is `g^x * h^y mod N` with `g = 5`, `x` of `mx = 1152` bits, `y` of `my = 128`
+bits, and `h = g^(-d) mod N` for `d = ehD` (the Ekera A.2 offset log): the instance relation is
+`g^d * h mod N = 1` (`baseH_rel`).  Loop 1 reads the exponent word in `W1 = 214` windows of
+`w1 = 6` bits; window `j` at address `a` multiplies by the window product
+`winProd 5 baseH N 6 1152 1280 j a` (`WindowProducts`).  No window straddles `mx` (`6 ∣ 1152`), so
+row `j` is the powers of one base `winBase j`, computed by iterated squaring `sq`.
+
+The paper's prime condition for windowed tables (no residue-system prime divides a window
+product) is one kernel gcd per window row: `Nat.Coprime (∏ primes) (winRow j)`, `winRow j` the
+product of the row's 64 values. -/
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 200000
@@ -25,57 +32,62 @@ theorem sq_eq (b M k : ℕ) : sq b M k = b ^ (2 ^ k) % M := by
   | zero => simp [sq]
   | succ k ih => rw [sq, ih, ← Nat.pow_mod, ← pow_mul, pow_succ]
 
-/-- `h = 5^d mod N`, the second base of the Ekera-Hastad exponentiation. -/
-def baseH : ℕ := 7008167931962952278210309433517698526569066410731901219180281092994951965462152376658659093564101785932444672544086291751275946497023126391005398382861118936982329607000815581231230260859162161166776107303637950827422974219747192994548574781905043630704219920183083586148547718775605176106278195154801505980284353116421183019165592744607678661553754512096445621227663332002263456354496596804398135688598467694720759482167155840373354976905905193260560883409447874775214254744852471645458606825943503924890278719446463853428157771122110648123057529489205625459201382748969928723956500919367703912543322885690879248354
+/-- `h = 5^(-d) mod N`, the second base of the Ekera-Hastad exponentiation. -/
+def baseH : ℕ := 830745351395564156209681635657445720660609335721279888783167226508529014634472686819921399197689498791069922293929226660201447886063883187197810972307334892106891405486659546023722931519212823063631096609907316731060506517125699333126202242246823099601433169564086370895879803217377092378913360808975033550551567083441474742136016343642336653397797601436831529455385571587949106487898161700365049027710591999411620447711426179732882835732957765355417277404908126514660325593005326397222069748721774271883131579972033371298744306549680823577899426499113467278538136077726355640375370838393630477531180501248955582546
 
-theorem baseH_eq : baseH = RSA2048.g ^ RSA2048.ehD % RSA2048.N := by
+/-- The instance relation `g^d * h ≡ 1 (mod N)`: the `requires` conjunct
+`powMod(baseG, ehLogD, modN) * baseH % modN = 1`. -/
+theorem baseH_rel : RSA2048.g ^ RSA2048.ehD % RSA2048.N * baseH % RSA2048.N = 1 := by
   have hd : RSA2048.ehD < 2 ^ RSA2048.ehM := RSA2048.size_clauses.1
-  have h1 : baseH = pmAux RSA2048.ehM (RSA2048.g % RSA2048.N) RSA2048.ehD RSA2048.N 1 % RSA2048.N := by
-    decide +kernel
-  rw [h1, pmAux_eq _ _ _ _ hd]
+  have h1 : pmAux RSA2048.ehM (RSA2048.g % RSA2048.N) RSA2048.ehD RSA2048.N 1 % RSA2048.N * baseH %
+      RSA2048.N = 1 := by decide +kernel
+  rwa [pmAux_eq _ _ _ _ hd] at h1
 
-/-- The `x` multipliers `5^(2^k) mod N`. -/
-def xs (k : ℕ) : ℕ := sq 5 RSA2048.N k
+/-- The base of window row `j`: `5^(2^(6j)) mod N` below `mx = 1152` (`j < 192`), and
+`h^(2^(6j - 1152)) mod N` from there on. -/
+def winBase (j : ℕ) : ℕ :=
+  if j < 192 then sq 5 RSA2048.N (j * 6) else sq baseH RSA2048.N (j * 6 - 1152)
 
-/-- The `y` multipliers `h^(2^k) mod N`. -/
-def ys (k : ℕ) : ℕ := sq baseH RSA2048.N k
+/-- The product of the 64 values of window row `j` (the last row, `j = 213`, holds two exponent
+bits: `m = 1280 = 213 * 6 + 2`). -/
+def winRow (j : ℕ) : ℕ :=
+  ((List.range 64).map fun a => winBase j ^ (a % 2 ^ min 6 (1280 - j * 6)) % RSA2048.N).prod
 
-theorem xs_eq (k : ℕ) : xs k = 5 ^ (2 ^ k) % RSA2048.N := sq_eq _ _ _
-
-theorem ys_eq (k : ℕ) : ys k = baseH ^ (2 ^ k) % RSA2048.N := sq_eq _ _ _
-
-/-- The product of all 1280 multipliers. -/
-def multProd : ℕ := ((List.range 1152).map xs).prod * ((List.range 128).map ys).prod
-
-/-- The prime condition, as one kernel gcd of the eleven chunk products (`certs` is irreducible, so
-the product is first split along the chunks). -/
-theorem prime_condition : Nat.Coprime primes.prod multProd := by
+/-- The windowed prime condition, one kernel gcd per window row against the eleven chunk products
+(`certs` is irreducible, so the product is first split along the chunks). -/
+theorem window_condition : ∀ j < 214, Nat.Coprime primes.prod (winRow j) := by
   simp only [primes, certs_def, List.map_append, List.prod_append]
   decide +kernel
 
-theorem mod_ne_zero_of_dvd_multProd {c : ℕ} (hc : c ∣ multProd) :
-    ∀ i < 21640, c % primes.getD i 0 ≠ 0 := by
-  intro i hi h0
-  have h := Nat.dvd_gcd (primes_dvd_prod i hi) ((Nat.dvd_of_mod_eq_zero h0).trans hc)
-  rw [prime_condition] at h
+/-- A window product is the corresponding power of its row's base. -/
+theorem winProd_eq_winBase_pow (j a : ℕ) :
+    winProd 5 baseH RSA2048.N 6 1152 1280 j a =
+      winBase j ^ (a % 2 ^ min 6 (1280 - j * 6)) % RSA2048.N := by
+  have hN : 1 < RSA2048.N := lt_of_lt_of_le (by norm_num) RSA2048.size_clauses.2.2.1
+  unfold winBase
+  split_ifs with hj
+  · rw [winProd_of_le (N := RSA2048.N) (w := 6) (mx := 1152) (j := j) 5 baseH 1280 a hN
+        (show (j + 1) * 6 ≤ 1152 by omega), sq_eq,
+      show min 6 (1280 - j * 6) = 6 by omega]
+  · rw [winProd_of_ge (N := RSA2048.N) (w := 6) (mx := 1152) (j := j) 5 baseH 1280 a hN
+      (show 1152 ≤ j * 6 by omega), sq_eq]
+
+/-- No residue-system prime divides a window product. -/
+theorem winProd_mod_ne_zero : ∀ i < 21696, ∀ j < 214, ∀ a < 64,
+    winProd 5 baseH RSA2048.N 6 1152 1280 j a % primes.getD i 0 ≠ 0 := by
+  intro i hi j hj a ha h0
+  have hrow : winProd 5 baseH RSA2048.N 6 1152 1280 j a ∣ winRow j := by
+    rw [winProd_eq_winBase_pow]
+    unfold winRow
+    exact List.dvd_prod (List.mem_map.mpr ⟨a, List.mem_range.mpr ha, rfl⟩)
+  have h := Nat.dvd_gcd (primes_dvd_prod i hi) ((Nat.dvd_of_mod_eq_zero h0).trans hrow)
+  rw [window_condition j hj] at h
   exact (prime_and_order i hi).1.one_lt.ne' (Nat.dvd_one.mp h)
 
-/-- No residue-system prime divides an `x` multiplier. -/
-theorem xs_mod_ne_zero : ∀ i < 21640, ∀ k < 1152, xs k % primes.getD i 0 ≠ 0 := by
-  intro i hi k hk
-  refine mod_ne_zero_of_dvd_multProd (Dvd.dvd.mul_right ?_ _) i hi
-  exact List.dvd_prod (List.mem_map.mpr ⟨k, List.mem_range.mpr hk, rfl⟩)
-
-/-- No residue-system prime divides a `y` multiplier. -/
-theorem ys_mod_ne_zero : ∀ i < 21640, ∀ k < 128, ys k % primes.getD i 0 ≠ 0 := by
-  intro i hi k hk
-  refine mod_ne_zero_of_dvd_multProd (Dvd.dvd.mul_left ?_ _) i hi
-  exact List.dvd_prod (List.mem_map.mpr ⟨k, List.mem_range.mpr hk, rfl⟩)
-
 #verify_clean sq_eq
-#verify_clean baseH_eq
-#verify_clean prime_condition
-#verify_clean xs_mod_ne_zero
-#verify_clean ys_mod_ne_zero
+#verify_clean baseH_rel
+#verify_clean window_condition
+#verify_clean winProd_eq_winBase_pow
+#verify_clean winProd_mod_ne_zero
 
 end FormalRV.Shor.Witness.RSA2048Residue

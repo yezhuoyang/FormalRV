@@ -2,14 +2,16 @@ import FormalRV.Shor.Witness.RSA2048Residue.Multipliers
 import Mathlib.FieldTheory.Finite.Basic
 import FormalRV.Verifier.ProofGate
 
-/-! # RSA-2048 residue system: the discrete-log tables
+/-! # RSA-2048 residue system: the window discrete-log table
 
-For every prime `p_i` and multiplier, a discrete log base `g_i` exists (`g_i` has order `p_i - 1`,
-so its powers cover every unit mod `p_i`, and no multiplier is `0 mod p_i`).  `dgT` and `dhT` pick
-one by `Classical.choose`, indexed `i * 1152 + k` and `i * 128 + k`; `dgT_law` and `dhT_law` are
-the `requires` table laws. -/
+For every prime `p_i` and window product, a discrete log base `g_i` exists (`g_i` has order
+`p_i - 1`, so its powers cover every unit mod `p_i`, and no window product is `0 mod p_i`).  `dwT`
+picks one by `Classical.choose`, indexed `(i * 214 + j) * 64 + a`; `dwT_law` is the `requires`
+table law. -/
 
 namespace FormalRV.Shor.Witness.RSA2048Residue
+
+open FormalRV.Shor.Witness
 
 /-- Discrete logs mod a prime with a primitive root. -/
 theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p - 1)
@@ -42,72 +44,45 @@ theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p -
     simpa [ug, ux] using this
   exact (ZMod.natCast_eq_natCast_iff' _ _ _).mp h1
 
-theorem dg_exists (n : ℕ) : ∃ e, n / 1152 < 21640 →
-    e < primes.getD (n / 1152) 0 - 1 ∧ gens.getD (n / 1152) 0 ^ e % primes.getD (n / 1152) 0 =
-      (5 ^ (2 ^ (n % 1152)) % RSA2048.N) % primes.getD (n / 1152) 0 := by
-  by_cases h : n / 1152 < 21640
+theorem dw_exists (n : ℕ) : ∃ e, n / 64 / 214 < 21696 →
+    e < primes.getD (n / 64 / 214) 0 - 1 ∧
+      gens.getD (n / 64 / 214) 0 ^ e % primes.getD (n / 64 / 214) 0 =
+        winProd 5 baseH RSA2048.N 6 1152 1280 (n / 64 % 214) (n % 64) %
+          primes.getD (n / 64 / 214) 0 := by
+  by_cases h : n / 64 / 214 < 21696
   · obtain ⟨hp, hg⟩ := prime_and_order _ h
-    have hx := xs_mod_ne_zero _ h _ (Nat.mod_lt n (by norm_num))
-    rw [xs_eq] at hx
-    obtain ⟨e, he, hpow⟩ := exists_log hp hg hx
+    obtain ⟨e, he, hpow⟩ := exists_log hp hg
+      (winProd_mod_ne_zero _ h (n / 64 % 214) (Nat.mod_lt _ (by norm_num)) (n % 64)
+        (Nat.mod_lt _ (by norm_num)))
     exact ⟨e, fun _ => ⟨he, hpow⟩⟩
   · exact ⟨0, fun h' => absurd h' h⟩
 
-theorem dh_exists (n : ℕ) : ∃ e, n / 128 < 21640 →
-    e < primes.getD (n / 128) 0 - 1 ∧ gens.getD (n / 128) 0 ^ e % primes.getD (n / 128) 0 =
-      (baseH ^ (2 ^ (n % 128)) % RSA2048.N) % primes.getD (n / 128) 0 := by
-  by_cases h : n / 128 < 21640
-  · obtain ⟨hp, hg⟩ := prime_and_order _ h
-    have hx := ys_mod_ne_zero _ h _ (Nat.mod_lt n (by norm_num))
-    rw [ys_eq] at hx
-    obtain ⟨e, he, hpow⟩ := exists_log hp hg hx
-    exact ⟨e, fun _ => ⟨he, hpow⟩⟩
-  · exact ⟨0, fun h' => absurd h' h⟩
+/-- The window discrete-log table, entry `(i * 214 + j) * 64 + a` for prime `i`, window `j`,
+address `a` (the program's `DLW[(i*W1 + j)*2^w1 + a]`). -/
+noncomputable def dwT (n : ℕ) : ℕ := Classical.choose (dw_exists n)
 
-/-- The `g` discrete-log table, entry `i * 1152 + k` for prime `i`, multiplier `k`. -/
-noncomputable def dgT (n : ℕ) : ℕ := Classical.choose (dg_exists n)
-
-/-- The `h` discrete-log table, entry `i * 128 + k` for prime `i`, multiplier `k`. -/
-noncomputable def dhT (n : ℕ) : ℕ := Classical.choose (dh_exists n)
-
-/-- The `g` table law. -/
-theorem dgT_law : ∀ i < 21640, ∀ k < 1152,
-    dgT (i * 1152 + k) < primes.getD i 0 - 1 ∧
-      gens.getD i 0 ^ dgT (i * 1152 + k) % primes.getD i 0 =
-        (5 ^ (2 ^ k) % RSA2048.N) % primes.getD i 0 := by
-  intro i hi k hk
-  have hdiv : (i * 1152 + k) / 1152 = i := by omega
-  have hmod : (i * 1152 + k) % 1152 = k := by omega
-  have hspec : dgT (i * 1152 + k) < primes.getD ((i * 1152 + k) / 1152) 0 - 1 ∧
-      gens.getD ((i * 1152 + k) / 1152) 0 ^ dgT (i * 1152 + k) %
-          primes.getD ((i * 1152 + k) / 1152) 0 =
-        (5 ^ (2 ^ ((i * 1152 + k) % 1152)) % RSA2048.N) %
-          primes.getD ((i * 1152 + k) / 1152) 0 :=
-    Classical.choose_spec (dg_exists (i * 1152 + k)) (by rw [hdiv]; exact hi)
-  generalize dgT (i * 1152 + k) = e at hspec ⊢
-  rw [hdiv, hmod] at hspec
-  exact hspec
-
-/-- The `h` table law. -/
-theorem dhT_law : ∀ i < 21640, ∀ k < 128,
-    dhT (i * 128 + k) < primes.getD i 0 - 1 ∧
-      gens.getD i 0 ^ dhT (i * 128 + k) % primes.getD i 0 =
-        (baseH ^ (2 ^ k) % RSA2048.N) % primes.getD i 0 := by
-  intro i hi k hk
-  have hdiv : (i * 128 + k) / 128 = i := by omega
-  have hmod : (i * 128 + k) % 128 = k := by omega
-  have hspec : dhT (i * 128 + k) < primes.getD ((i * 128 + k) / 128) 0 - 1 ∧
-      gens.getD ((i * 128 + k) / 128) 0 ^ dhT (i * 128 + k) %
-          primes.getD ((i * 128 + k) / 128) 0 =
-        (baseH ^ (2 ^ ((i * 128 + k) % 128)) % RSA2048.N) %
-          primes.getD ((i * 128 + k) / 128) 0 :=
-    Classical.choose_spec (dh_exists (i * 128 + k)) (by rw [hdiv]; exact hi)
-  generalize dhT (i * 128 + k) = e at hspec ⊢
-  rw [hdiv, hmod] at hspec
+/-- The window table law: every entry is below `p_i - 1` and is a logarithm of the window
+product to the base `g_i` modulo `p_i`. -/
+theorem dwT_law : ∀ i < 21696, ∀ j < 214, ∀ a < 64,
+    dwT ((i * 214 + j) * 64 + a) < primes.getD i 0 - 1 ∧
+      gens.getD i 0 ^ dwT ((i * 214 + j) * 64 + a) % primes.getD i 0 =
+        winProd 5 baseH RSA2048.N 6 1152 1280 j a % primes.getD i 0 := by
+  intro i hi j hj a ha
+  have hdiv : ((i * 214 + j) * 64 + a) / 64 / 214 = i := by omega
+  have hwin : ((i * 214 + j) * 64 + a) / 64 % 214 = j := by omega
+  have hmod : ((i * 214 + j) * 64 + a) % 64 = a := by omega
+  have hspec : dwT ((i * 214 + j) * 64 + a) <
+        primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 - 1 ∧
+      gens.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 ^ dwT ((i * 214 + j) * 64 + a) %
+          primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 =
+        winProd 5 baseH RSA2048.N 6 1152 1280 (((i * 214 + j) * 64 + a) / 64 % 214)
+          (((i * 214 + j) * 64 + a) % 64) % primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 :=
+    Classical.choose_spec (dw_exists ((i * 214 + j) * 64 + a)) (by rw [hdiv]; exact hi)
+  generalize dwT ((i * 214 + j) * 64 + a) = e at hspec ⊢
+  rw [hdiv, hwin, hmod] at hspec
   exact hspec
 
 #verify_clean exists_log
-#verify_clean dgT_law
-#verify_clean dhT_law
+#verify_clean dwT_law
 
 end FormalRV.Shor.Witness.RSA2048Residue

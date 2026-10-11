@@ -40,11 +40,11 @@ specialization is `../PaperMachine_q1M/spec.args` with `maskBits=28`; no other b
 214.0062, and dropping the largest prime breaks L ≥ N^214. Δ_N(L) = 1.748e-11 = 2^-35.74 (L mod N lies just
 below N).
 
-The Lucas certificates of this prime set are `lean/RSA2048Residue/Chunk00..10.lean` in the stage-1 folder named
-below, in the format of `FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean`, which still holds the previous 21,640
-primes; they replace it in the witness stage of the repair. The window
-logs `DLW` (about 2.97e8 discrete logs) are not materialised: the VM bounds `Tanf` and `Tbar` by `bound[...]`,
-and Lean is to choose them by `Classical.choose`, as it does the per-bit logs today.
+The Lucas certificates of this prime set are `FormalRV/Shor/Witness/RSA2048Residue/Chunk00..10.lean` (generated as
+`lean/RSA2048Residue/Chunk00..10.lean` in the stage-1 folder named below). `RSA2048Residue/Primes.lean` proves
+`N^214 ≤ L` and `2^33·|L bmod N| < N` from them, and `Multipliers.lean` the instance relation and the windowed
+prime condition. The window logs `DLW` (about 2.97e8 discrete logs) are not materialised: the VM bounds `Tanf` and
+`Tbar` by `bound[...]`, and Lean chooses them by `Classical.choose` (`RSA2048Residue/Logs.lean`, `dwT`).
 
 ## How it was computed
 
