@@ -20,6 +20,7 @@ owners (formalrv-e1, formalrv-17).
 | S8 | high | Incremental Lean builds replay proofs elaborated against an older program text | checker added; Lake-level fix open |
 | S9 | high | Protocol rules enforced only by the Python VM are not checked by the evaluator of record | per-rule investigation, then port (owner decision 2026-10-11) |
 | S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
+| S11 | medium | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not charge their maintenance | found and being fixed by the compiler lane (formalrv-e1, 2026-10-11); verdicts before and after to follow |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -241,3 +242,25 @@ README quoted from the Python VM and refuses the twelve controls (six capacities
 the VM's dune test, and the Python audit and its `VM_AUDIT.json` are deleted. The root README shows the OCaml VM's result on its
 example. Open: the GE2021 gap report's program ends and idle verdicts, Cain–Xu's run time at the paper point, GE2021's
 `QEC_INPUT_AUDIT.json` (its script calls compiler entry points and an opam switch that no longer exist).
+
+## S11. Copied loop bodies lose the `patch` tag (reported by formalrv-e1, 2026-10-11)
+
+`Sysc_alloc` prints a request as `patch` when its group is in `Sysc_expand.port_groups` under the unit's name
+(`sysc_alloc.ml:312`). The passes `peel-first` and `presence-split` (`sysc_opt.ml:369, 396`) copy a loop body and rename the
+copy's groups (`<g>#peelN`, `<g>#splitN`); the renamed names are not in `port_groups`, so an encoded block allocated in the copy
+is printed as a plain `request_ancilla count=625`. At the current Gidney2025 point (listing `e6f8a2ca`) 10 of the 100 requests of
+a 625-qubit block lack the tag, all in `gidneyCompare` (5 in a peeled first trip, 5 in the second range of a split loop); each is
+used as an encoded block (25 rounds of the logical-ancilla round helper), and its twin in the other copy of the loop is tagged.
+
+**Why it matters.** The VM charges a `patch` request the `spec maintenance` load while the block is live. The untagged blocks
+are not charged, so the services the verdict counts are under-counted over their lifetimes; whether a reported peak moves is not
+known yet. GE2021 and Cain–Xu use the same passes and may have it too.
+
+**Repair (the lane's).** The tag is read from the group's origin (the name up to the first `#`), with a dune control; the point
+is recompiled and the VM run on the old and the new listing, both verdicts reported. Every recipe with such a copy gets a new
+listing.
+
+**For the VM.** The charge depends on a flag the listing prints, and nothing in the evaluator of record checks the flag: a block
+on which a round helper runs its rounds and that was requested without `patch` should be a finding of the VM itself (a rule for
+the list of `VM_RULES_PYTHON_ONLY_2026-10-11.md`, report first).
+
