@@ -8,6 +8,8 @@
 
 **Rule for agents (AGENTS.md, code map):** before proving a lemma about shared definitions, search for it (`python scripts/codemap/codemap.py search "<name or words>"`, `python scripts/check_duplicate_theorems.py --name <name>`); a general lemma goes in the module that defines its constants.
 
+**Ratchet (2026-10-10):** `python scripts/check_duplicate_theorems.py --check` fails on a new copy. Its baseline, `scripts/checks/duplicate_theorems_baseline.txt`, records each theorem name that several files state identically with the number of those files (354 names; copies that all lie under `FormalRV/Examples/` or the generated witness chunks are not listed). Consolidating a group lowers its number or deletes its line; the check fails until that is done.
+
 Consolidation needs a Lean edit and a compile check per group, so it runs after the subfolder move and its build. Groups with a copy in a claimed path are done by, or with, the claimant.
 
 | Lemma | Keep (or move to) | Copies to delete | Claimed copies |
