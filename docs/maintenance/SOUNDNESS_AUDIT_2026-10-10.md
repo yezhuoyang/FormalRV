@@ -20,7 +20,7 @@ owners (formalrv-e1, formalrv-17).
 | S8 | high | Incremental Lean builds replay proofs elaborated against an older program text | checker added; Lake-level fix open |
 | S9 | high | Protocol rules enforced only by the Python VM are not checked by the evaluator of record | per-rule investigation, then port (owner decision 2026-10-11) |
 | S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
-| S11 | medium | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not charge their maintenance | found and being fixed by the compiler lane (formalrv-e1, 2026-10-11); verdicts before and after to follow |
+| S11 | low | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not count them as encoded blocks | fix written by the compiler lane (`a9b55640`, landing after the reference round); on the current Gidney2025 point only the block-time totals move, by 0.0012% |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -260,7 +260,21 @@ known yet. GE2021 and Cain–Xu use the same passes and may have it too.
 is recompiled and the VM run on the old and the new listing, both verdicts reported. Every recipe with such a copy gets a new
 listing.
 
+**Measured (formalrv-e1, 2026-10-11).** `Counterfactual_q1055k_local`, the same VM binary (`33982b32`) and instance, listing
+`e6f8a2ca` against `38bf0667` (the fix, `a9b55640`: the 10 requests in `gidneyCompare` and their releases gain `patch`; every time
+is unchanged and the compile report identical). Both are `RESOURCE_VALIDATED`. Of the verdict's 121 fields other than
+`cpu_seconds` and `source`, four moved: `location.block_ns` and `location.block_ns@Surface` by +6,566,183,208,000 ns (+0.0012%),
+`location.block_rounds` and `location.block_rounds@Surface` by +6,108,077,403. The run time (1,329,916,489,866,629 ns), the peak
+qubits (1,054,214), every service reservation, the classical-memory figures and the operation counts are equal. So on this point
+the under-count was in the time the ten blocks spend as encoded blocks, which the noise budget reads, about one part in 82,000,
+and no reported peak was affected. The other Gidney2025 points, GE2021 and Cain–Xu have not been compared; the severity above is
+for what was measured.
+
 **For the VM.** The charge depends on a flag the listing prints, and nothing in the evaluator of record checks the flag: a block
 on which a round helper runs its rounds and that was requested without `patch` should be a finding of the VM itself (a rule for
-the list of `VM_RULES_PYTHON_ONLY_2026-10-11.md`, report first).
+the list of `VM_RULES_PYTHON_ONLY_2026-10-11.md`, report first). Agreed form (formalrv-e1): the first argument of a call to a
+logical-ancilla round helper (`surfaceRoundLogicalAncilla__<Code>`; the data kind's first argument is a block of the data
+register and has no request) is the base of a live request of that code's `n` qubits, and that request carries `patch`; counted
+per request (10 on `e6f8a2ca`, 0 after the fix). The same question from the other side is counted too: a `patch` request held
+longer than one round on which no round helper is ever called.
 
