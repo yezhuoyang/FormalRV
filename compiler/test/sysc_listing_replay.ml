@@ -117,6 +117,36 @@ let () =
          else String.split_on_char ',' l in
        if not (List.exists (fun (u : Sysc_ir.unit_) -> List.mem u.Sysc_ir.uname only) checked.Sysc.lasc) then
          (Printf.printf "K6: NO UNIT SELECTED (none of %s is a kept unit of the dump)\n%!" l; exit 2);
+       (* SYSC_K6_MUTATE=unit,k,d (a control of the order check where times are clocks, not
+          literals): in that unit, the k-th operation on a qubit whose start is not a literal
+          starts d ns earlier.  With d past its slack it overlaps what it depends on: C6 must
+          report the order violated *)
+       let file = match Sys.getenv_opt "SYSC_K6_MUTATE" with
+         | None -> file
+         | Some spec ->
+             let target, k, d = match String.split_on_char ',' spec with
+               | [ u; k; d ] -> (u, int_of_string k, int_of_string d)
+               | _ -> failwith "SYSC_K6_MUTATE=unit,k,d" in
+             let seen = ref 0 in
+             let rec mut (p : Sys_ast.prog) : Sys_ast.prog = match p with
+               | Sys_ast.Seq (a, b) -> let a = mut a in Sys_ast.Seq (a, mut b)
+               | Sys_ast.ForRange (v, lo, hi, per, b) -> Sys_ast.ForRange (v, lo, hi, per, mut b)
+               | Sys_ast.Guard (bs, b) -> Sys_ast.Guard (bs, mut b)
+               | Sys_ast.Case (sel, arms) -> Sys_ast.Case (sel, List.map (fun (j, b) -> (j, mut b)) arms)
+               | Sys_ast.Op o when o.Sys_ast.sites <> []
+                                   && (match Gexpr.fold o.Sys_ast.at with Gexpr.Lit _ -> false | _ -> true) ->
+                   let n = !seen in incr seen;
+                   if n <> k then p else begin
+                     let at = Gexpr.fold (Gexpr.Sub (o.Sys_ast.at, Gexpr.Lit d)) in
+                     Printf.printf "K6 mutate: %s, operation %d: `%s` starts at %s%s%!" target k
+                       (Sys_ast.opkind_pretty o.Sys_ast.kind)
+                       (let t = Gexpr.pp at in if String.length t > 120 then String.sub t 0 120 ^ " ..." else t)
+                       (String.make 1 (Char.chr 10));
+                     Sys_ast.Op { o with Sys_ast.at }
+                   end
+               | p -> p in
+             { file with Sys_ast.gadgets = List.map (fun (g : Sys_ast.gadget) ->
+                 if g.Sys_ast.gname = target then { g with Sys_ast.gbody = mut g.Sys_ast.gbody } else g) file.Sys_ast.gadgets } in
        Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
        Hashtbl.reset Sysc_keep.c6_footprints;
        let rep = Sysc_keep.c6_report in
@@ -137,6 +167,7 @@ let () =
          end) checked.Sysc.lasc;
        Printf.printf "C6 dependences (partial: %s): %d orderings proved, %d not compared, %d violated\n" l
          rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open);
+       List.iteri (fun i m -> if i < 3 then print_endline ("C6 VIOLATED: " ^ m)) (List.rev rep.Sysc_keep.c6_open);
        exit 3
    | None -> ());
   (* SYSC_REPLAY_TRIPS=1 (every unit) or a,b (these units; `program` for the program): the

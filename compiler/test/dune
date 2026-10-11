@@ -1296,6 +1296,11 @@
  (libraries formalrv_compile unix))
 
 (test
+ (name c6_forms)
+ (modules c6_forms)
+ (libraries formalrv_compile))
+
+(test
  (name c2_recycle)
  (modules c2_recycle)
  (libraries formalrv_compile))

@@ -479,10 +479,28 @@ let c6_note k t0 =
         c6_cnt.(0) c6_st.(0) c6_cnt.(1) c6_st.(1) c6_cnt.(2) c6_st.(2) c6_cnt.(3) c6_st.(3) c6_cnt.(4) c6_st.(4) c6_cnt.(5) c6_st.(5)
     end
   end
+(* A start proved no earlier than an end proves it for every pair of the same two forms
+   (`exact_of`: the same terms) whose literals lie at least as far apart: start - end is the
+   forms' difference plus the literals', at every valuation.  [proved]: per pair of forms, the
+   least difference of literals proved so far; [prove] is asked only below it.  A pair that is
+   not proved is not kept: a smaller difference says nothing of a larger one's proof.
+   (GidneyEkera2021's unary lookup: 2,102 comparisons by the prover, 10 ms each, between a
+   handful of clocks at many offsets; 44 with this.) *)
+let after_by_forms (proved : ((string * int) list * (string * int) list, int) Hashtbl.t)
+    (prove : idx -> idx -> bool) (start : idx) (e : idx) : bool =
+  let ts, cs = exact_of start and te, ce = exact_of e in
+  let k = (List.sort compare ts, List.sort compare te) and d = cs - ce in
+  match Hashtbl.find_opt proved k with
+  | Some d0 when d >= d0 -> true
+  | _ -> prove start e && (Hashtbl.replace proved k d; true)
+
 let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) : unit =
   match !c6_durations with
   | None -> failwith "C6 (order of dependent operations): the operations' durations are not set, so the check cannot run"
   | Some dur ->
+      (* the pairs of forms proved in order in this unit (`after_by_forms`): the facts a form is
+         read under are the unit's *)
+      let proved_apart : ((string * int) list * (string * int) list, int) Hashtbl.t = Hashtbl.create 64 in
       let rec scope (asc : prog) (listing : S.prog) =
         (* the listing's operations by key, in occurrence order *)
         let by_key : (string, S.op Queue.t) Hashtbl.t = Hashtbl.create 64 in
@@ -555,7 +573,8 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
           | Some d -> c6_note 0 t0; Some (d >= 0)
           | None ->
               let t1 = if c6_stats then Unix.gettimeofday () else 0.0 in
-              if Sysc_prove.geq start e then (c6_note 1 t1; Some true) else (c6_note 2 t1; None) in
+              if after_by_forms proved_apart (fun a b -> Sysc_prove.geq a b) start e then (c6_note 1 t1; Some true)
+              else (c6_note 2 t1; None) in
         let skip (why : unit -> string) =
           rep.not_compared <- rep.not_compared + 1;
           if Sys.getenv_opt "SYSC_C6_TRACE" = Some "1" then Printf.eprintf "[c6] %s: not compared: %s\n%!" where (why ()) in
@@ -2263,10 +2282,12 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
      valuations), so that `x - 1` is exact and `2^(x - 1)` a power the prover relates to 2^x;
      where x <= 0, x is 0 *)
   let shifted : (string * idx) list ref = ref [] in
+  (* the dispatch arms around a statement, innermost first: they fix its context and its shifts *)
+  let arms_in : (idx * int) list ref = ref [] in
   let holds (k : unit -> bool) =
     k () || (Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k) in
   let with_arm (sel : idx) (n : int) (k : unit -> 'a) : 'a =
-    let saved = !ctx in
+    let saved = !ctx and saved_arms = !arms_in in
     let p = Sysc_prove.psub (Sysc_prove.poly c0 sel) (Sysc_prove.pconst n) in
     let c = Sysc_prove.extend (Sysc_prove.extend saved p) (Sysc_prove.pneg p) in
     (* a presence `1 - (1 - x)` (how the `.qec` writes x >= 1): arm 1 gives x >= 1, arm 0 x <= 0 *)
@@ -2283,8 +2304,11 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
          shifted := (x, Lit 0) :: !shifted
      | _ -> ());
     ctx := c;
-    Fun.protect ~finally:(fun () -> ctx := saved; shifted := saved_shift) k in
-  let trace m = if span_tracing name then Printf.eprintf "[span] %s: %s\n%!" name m in
+    arms_in := (sel, n) :: saved_arms;
+    Fun.protect ~finally:(fun () -> ctx := saved; shifted := saved_shift; arms_in := saved_arms) k in
+  (* the survey below reads the ends once more: it says nothing *)
+  let surveying = ref false in
+  let trace m = if span_tracing name && not !surveying then Printf.eprintf "[span] %s: %s\n%!" name m in
   (* the trip clocks met while the ends of a scope are taken: each trip must fit its step *)
   let fits : (string * idx * idx * idx * idx * S.prog * idx list * string list) list ref = ref [] in
   let rec ends (binders : string list) (p : S.prog) : idx list option =
@@ -2411,7 +2435,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                else match Gexpr.bound_over ~v ~lo ~hi e with
                  | Some b when not (List.mem v (Sysc_ir.expr_vars b)) -> Some (fold b)
                  | _ ->
-                     if span_tracing name then
+                     if span_tracing name && not !surveying then
                        Printf.eprintf "[span] %s: an end not bounded over %s: %s\n%!" name v (pp e);
                      None in
              let l = List.map bounded l in
@@ -2430,6 +2454,36 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
     | _ -> () in
   calls body;
   if check_ends then begin
+  (* The ends of a unit are few forms at many literals: the times of a body are sums over one
+     base, and its scopes follow one another (GidneyEkera2021's unary lookup: 2,091 ends, 786
+     after the grouping of a scope, 48 forms).  Two ends of one form (`exact_of`: the same terms)
+     differ by a literal at every valuation, so the largest of a form within the span puts every
+     end of that form within it, whatever scope it is in, when both stand under the same arms
+     (the same context and shifts).  [largest]: per arms and form, the largest end of the unit,
+     read before any is compared; [within]: whether it was proved within the span, asked once.
+     A group takes that verdict only when its own largest literal is at most the surveyed one
+     (it is, the survey having read the same ends: the test keeps the rule's soundness here and
+     not in that). *)
+  let largest : ((idx * int) list * (string * int) list, int * idx) Hashtbl.t = Hashtbl.create 64 in
+  let within : ((idx * int) list * (string * int) list, bool) Hashtbl.t = Hashtbl.create 64 in
+  let read e = if !shifted = [] then e else fold (Gexpr.subst_idx !shifted e) in
+  let form e = let terms, c = exact_of e in (List.sort compare terms, c) in
+  let rec survey (binders : string list) (p : S.prog) =
+    match p with
+    | S.Seq _ -> List.iter (survey binders) (s_items p)
+    | S.Case (sel, arms) -> List.iter (fun (n, b) -> with_arm sel n (fun () -> survey binders b)) arms
+    | _ ->
+        match ends binders p with
+        | Some l ->
+            List.iter (fun e ->
+              let e = read e in
+              let k, c = form e in
+              match Hashtbl.find_opt largest (!arms_in, k) with
+              | Some (top, _) when top >= c -> ()
+              | _ -> Hashtbl.replace largest (!arms_in, k) (c, e)) l
+        | None -> () in
+  surveying := true;
+  Fun.protect ~finally:(fun () -> surveying := false; fits := []) (fun () -> survey [] body);
   (* scope by scope, so that one loop that is not compared leaves the rest compared; a
      dispatch arm by arm, under its fact *)
   let rec go (binders : string list) (p : S.prog) =
@@ -2520,7 +2574,6 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                       if ok then rep.span_proved <- rep.span_proved + 1
                       else rep.span_open <- Printf.sprintf "%s: a trip of the loop over `%s` ends at %s, not proved within its step %s"
                           name v (pp (fold e)) (pp (fold per)) :: rep.span_open) l)) !fits;
-            let read e = if !shifted = [] then e else fold (Gexpr.subst_idx !shifted e) in
             let span = read span in
             let check_end e =
               let c = if !shifted = [] then !ctx else c0 in
@@ -2567,22 +2620,28 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                 Printf.eprintf "[span] %s: %s <= %s: %b\n%!" name (pp (fold e)) (pp (fold span)) ok;
               ok in
             (* ends that differ by a literal at every valuation: the largest within the span puts
-               every other within it; an end of a group whose largest is not proved is compared
-               on its own, as before *)
+               every other within it: the unit's largest of the form (`largest`), else the
+               scope's; an end of a group whose largest is not proved is compared on its own, as
+               before *)
             let ends = List.map read l in
             k6_where := Printf.sprintf "spans %s: %d ends against the span" name (List.length ends);
             let groups = Hashtbl.create 16 and order = ref [] in
             List.iter (fun e ->
-              let terms, c = exact_of e in
-              let k = List.sort compare terms in
+              let k, c = form e in
               match Hashtbl.find_opt groups k with
               | None -> Hashtbl.replace groups k (c, e, [ e ]); order := k :: !order
               | Some (c0, e0, members) ->
                   Hashtbl.replace groups k (if c > c0 then (c, e, e :: members) else (c0, e0, e :: members))) ends;
+            let under_largest k c = match Hashtbl.find_opt largest (!arms_in, k) with
+              | Some (most, e) when most >= c ->
+                  (match Hashtbl.find_opt within (!arms_in, k) with
+                   | Some r -> r
+                   | None -> let r = check_end e in Hashtbl.replace within (!arms_in, k) r; r)
+              | _ -> false in
             List.iter (fun k ->
-              let _, top, members = Hashtbl.find groups k in
+              let c, top, members = Hashtbl.find groups k in
               let members = List.rev members in
-              if List.length members > 1 && check_end top then
+              if under_largest k c || (List.length members > 1 && check_end top) then
                 rep.span_proved <- rep.span_proved + List.length members
               else
                 List.iter (fun e ->

@@ -1312,6 +1312,16 @@ dispatch arm by arm, as K6 pairs it; before, the bodies of those branches were n
 previous operation on one of its qubits" in authored units: all refused. It runs in every compile:
 in K6 after P6, and again in the listing checks; a violation refuses the compile.
 
+**C6, one proof per form (2026-10-11).** Two times with the same terms (`Sysc_keep.exact_of`) differ by a
+literal at every valuation, so both parts of C6 ask the prover once per form and not once per time. The
+order check keeps, per pair of forms, the least difference of literals it has proved in the unit and asks
+only below it (`after_by_forms`; a pair that is not proved is not kept). The span check reads the unit's
+largest end of each form first and proves it once for the ends under the same dispatch arms; where that
+proof fails, each scope is compared on its own as before (`c6_span`: `survey`, `under_largest`). The counts
+of an accepted listing do not change. Controls: test `c6_forms` (dune); `sysc_listing_mutants --spans`;
+`SYSC_K6_MUTATE=unit,k,d` in `sysc_listing_replay` (an operation at a clock time starts d ns earlier).
+GE2021: the listing checks 30.4 -> 15.0 s.
+
 **C6, spans: a unit's declared span bounds its execution** (`Sysc_keep.c6_spans`, item 3 of the
 plan for time). Every operation of a unit ends by the unit's declared span, proved for every
 valuation (`Sysc_prove`, the strong attempt second):
