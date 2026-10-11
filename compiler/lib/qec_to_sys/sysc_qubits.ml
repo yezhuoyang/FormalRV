@@ -54,6 +54,13 @@ type ctx =
      moves over that range is counted on top of the others *)
   ; region : bool
   ; memo : (string * B.itv list, (held, string) result) Hashtbl.t
+  (* the instances of a gadget that differ only in addresses share one walk (`shared_key`): per
+     gadget, which formals are addresses (None: not shared), and what a walk found per box of
+     the others *)
+  ; addresses : (string, bool list option) Hashtbl.t
+  ; shared : (string * B.itv list, held) Hashtbl.t
+  (* SYSC_QUBITS_CHECK=1: an instance that would share a walk is walked too, and the two compared *)
+  ; check_shared : bool
   ; mutable depth : int
   ; mutable order : int                               (* the statements met, in listing order *)
   ; weights : (string, int) Hashtbl.t }               (* the statements of a gadget and of all it calls *)
@@ -62,7 +69,10 @@ let make ?(region = false) ~(params : B.env) ~(patch : (int * int) option) ~(hol
     (gadgets : S.gadget list) : ctx =
   let t = Hashtbl.create 64 in
   List.iter (fun (g : S.gadget) -> Hashtbl.replace t g.S.gname g) gadgets;
-  { gadgets = t; params; patch; hold; region; memo = Hashtbl.create 256; depth = 0; order = 0; weights = Hashtbl.create 64 }
+  { gadgets = t; params; patch; hold; region; memo = Hashtbl.create 256
+  ; addresses = Hashtbl.create 64; shared = Hashtbl.create 64
+  ; check_shared = Sys.getenv_opt "SYSC_QUBITS_CHECK" = Some "1"
+  ; depth = 0; order = 0; weights = Hashtbl.create 64 }
 
 (* The statements a body runs through, its callees' included (a unit that calls itself: once). *)
 let rec weight (c : ctx) (p : S.prog) : int =
@@ -146,6 +156,90 @@ let sweep (evs : event list) : int * int * (string * int) list =
         Hashtbl.replace lends name (max (l + h) (Option.value ~default:0 (Hashtbl.find_opt lends name)))) e.notes;
       let l = l + e.change in (l, max m l)) (0, 0) evs in
   (peak, net, Hashtbl.fold (fun k v acc -> (k, v) :: acc) lends [])
+
+(* ---- instances that differ only in addresses ---- *)
+
+(* The walk below (`events`) reads when a statement runs and how long, how many qubits it
+   requests or releases, how wide a workspace is, how many trips a loop makes and which arm a
+   selection takes.  It does not read where a site or a record lies.  A round helper is called at
+   thousands of addresses (GidneyEkera2021: its two at 59,824 boxes, 5,360 statements each, 320
+   of the 386 million statements `derive` walked), and every walk of it finds the same numbers.
+
+   Per formal of [g], whether it is an address: every occurrence of it in [g] is a term, by
+   itself, of the sum that is a site's index or the base of a record band an operation reads or
+   writes, a site range has it at both ends alike, and the width of the range as the walk
+   evaluates it does not mention it.  Any other occurrence makes it read: a time, a duration
+   (`c.hold`, taken here as the walk takes it), a count, a length, a loop's bounds or step, a
+   selector, a guard, an argument, the span; under a product, a difference, a quotient, a power
+   or a table index.  Every expression `events` evaluates in a body with no call is one of
+   those, so that body's events at a box are a function of the box's formals that are not
+   addresses, and so are their peak and net; its `calls` and `lends` are empty.  A change of
+   what `events` reads of a statement is a change here. *)
+let address_formals (c : ctx) (g : S.gadget) : bool list =
+  let read = Hashtbl.create 16 in
+  let note e = List.iter (fun v -> Hashtbl.replace read v ()) (expr_vars e) in
+  let rec terms acc = function Add (a, b) -> terms (terms acc b) a | e -> e :: acc in
+  let formal = function Var v -> List.mem v g.S.gformals | _ -> false in
+  (* an address: the formals that are terms of it; its other terms are read *)
+  let address e =
+    let fs, rest = List.partition formal (terms [] e) in
+    List.iter note rest; fs in
+  let site (s : S.site) = match s.S.shi with
+    | None -> ignore (address s.S.sidx)
+    | Some hi ->
+        (* a formal the two ends do not carry alike is read; so is the width, as the walk folds it *)
+        let low = address s.S.sidx and high = address hi in
+        let times f l = List.length (List.filter (( = ) f) l) in
+        List.iter (fun f -> if times f low <> times f high then note f) (low @ high);
+        note (fold (Add (Sub (hi, s.S.sidx), Lit 1))) in
+  let band (b : S.rec_band) = ignore (address b.S.rbase); note b.S.rlen in
+  let kind = function
+    | S.Gate1q _ | S.Gate2q _ | S.Measure _ | S.Route | S.RequestMagic _ | S.PauliFrameUpdate -> ()
+    | S.DecodeSyndrome n | S.RequestAncilla n | S.ReleaseAncilla n -> note n
+    | S.DecodeSyndromeInput (a, b) | S.IdleExtract (a, b) -> note a; note b
+    | S.DecodeSyndromeStreamed (a, b, w) -> note a; note b; note w
+    | S.ParityRecord (_, n, mask, bands, bits) -> note n; note mask; note bits; List.iter band bands
+    | S.PpmRotate { pneg = _; pexp; pmagic; prounds; pbits } -> note pexp; note pmagic; note prounds; note pbits in
+  let rec go (work : S.prog list) = match work with
+    | [] -> ()
+    | S.Skip :: rest -> go rest
+    | S.Seq (a, b) :: rest -> go (a :: b :: rest)
+    | S.Op o :: rest ->
+        note o.S.at;
+        Option.iter note (c.hold o);
+        kind o.S.kind;
+        Option.iter (fun (st : S.stream_input) -> note st.S.swindow; note st.S.sbits) o.S.stream;
+        List.iter site o.S.sites; List.iter site o.S.consumes; List.iter site o.S.work;
+        List.iter band o.S.writes; List.iter band o.S.reads;
+        go rest
+    | S.Guard (bands, body) :: rest ->
+        List.iter (fun (b : S.rec_band) -> note b.S.rbase; note b.S.rlen) bands;
+        go (body :: rest)
+    | S.ForRange (v, lo, hi, per, body) :: rest ->
+        (* a formal a loop binds again is no address *)
+        note (Var v); note lo; note hi; note per;
+        go (body :: rest)
+    | S.Case (sel, arms) :: rest -> note sel; go (List.map snd arms @ rest)
+    | S.Call (_, args, at) :: rest -> List.iter note args; note at; go rest in
+  note g.S.gspan;
+  go [ g.S.gbody ];
+  List.map (fun f -> not (Hashtbl.mem read f)) g.S.gformals
+
+(* The box of the formals of [g] that are not addresses, when the instances of [g] share a walk:
+   [g] calls nothing (a caller's `calls` are its callees' boxes, which carry the addresses) and
+   has an address among its formals. *)
+let shared_key (c : ctx) (g : S.gadget) (box : B.itv list) : (string * B.itv list) option =
+  let flags = match Hashtbl.find_opt c.addresses g.S.gname with
+    | Some f -> f
+    | None ->
+        let f = if S.has_call g.S.gbody then None else
+            let a = address_formals c g in
+            if List.exists Fun.id a then Some a else None in
+        Hashtbl.replace c.addresses g.S.gname f; f in
+  let rec others flags box = match flags, box with
+    | a :: fl, x :: bl -> if a then others fl bl else x :: others fl bl
+    | _ -> [] in
+  Option.map (fun flags -> (g.S.gname, others flags box)) flags
 
 (* The events of a scheduled body over [sc], each holder from the earliest it can start to the
    latest it can end (`never`: no bound of its end), and the body's extent: the earliest start
@@ -307,15 +401,29 @@ and held_at (c : ctx) (g : S.gadget) (box : B.itv list) : held =
   | Some (Error m) -> raise (Unknown m)
   | None ->
       if c.depth > 512 then raise (Unknown ("the depth of the calls under " ^ g.S.gname));
-      c.depth <- c.depth + 1;
-      let r = (try
-          let calls = Hashtbl.create 8 in
-          let peak, net, lends = sweep (fst (events c calls (scope (List.combine g.S.gformals box @ c.params)) g.S.gbody)) in
-          Ok { peak; net; lends; calls = Hashtbl.fold (fun k () acc -> k :: acc) calls [] }
-        with Unknown m -> Error m) in
-      c.depth <- c.depth - 1;
-      Hashtbl.replace c.memo (g.S.gname, box) r;
-      (match r with Ok r -> r | Error m -> raise (Unknown m))
+      let key = shared_key c g box in
+      match Option.bind key (Hashtbl.find_opt c.shared) with
+      | Some r when not c.check_shared -> Hashtbl.replace c.memo (g.S.gname, box) (Ok r); r
+      | known ->
+          c.depth <- c.depth + 1;
+          let r = (try
+              let calls = Hashtbl.create 8 in
+              let peak, net, lends = sweep (fst (events c calls (scope (List.combine g.S.gformals box @ c.params)) g.S.gbody)) in
+              Ok { peak; net; lends; calls = Hashtbl.fold (fun k () acc -> k :: acc) calls [] }
+            with Unknown m -> Error m) in
+          c.depth <- c.depth - 1;
+          Hashtbl.replace c.memo (g.S.gname, box) r;
+          (match known, r with
+           | Some k, Ok w when k = w -> ()
+           | Some k, _ ->
+               failwith (Printf.sprintf "Sysc_qubits (SYSC_QUBITS_CHECK): %s at (%s) holds %s, and the walk it shares held peak %d, net %d"
+                 g.S.gname (String.concat ", " (List.map B.pretty box))
+                 (match r with Ok w -> Printf.sprintf "peak %d, net %d" w.peak w.net | Error m -> "no bound of " ^ m)
+                 k.peak k.net)
+           | None, _ -> ());
+          (* a walk with no bound is not shared: each such instance is walked, as before *)
+          (match key, r with Some k, Ok r -> Hashtbl.replace c.shared k r | _ -> ());
+          (match r with Ok r -> r | Error m -> raise (Unknown m))
 
 (* ---- lent sites ---- *)
 

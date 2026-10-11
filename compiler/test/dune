@@ -1286,6 +1286,11 @@
  (libraries formalrv_compile unix))
 
 (test
+ (name qubits_shared)
+ (modules qubits_shared)
+ (libraries formalrv_compile unix))
+
+(test
  (name c2_recycle)
  (modules c2_recycle)
  (libraries formalrv_compile))
