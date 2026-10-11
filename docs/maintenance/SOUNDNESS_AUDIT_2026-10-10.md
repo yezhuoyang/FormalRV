@@ -16,7 +16,7 @@ owners (formalrv-e1, formalrv-17).
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | open (owner) |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
 | S6 | medium | Headline figures not reproducible from the inputs committed today | open (lane owners) |
-| S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | open (compiler lane) |
+| S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | fixed 2026-10-11: the compile is refused at the start |
 | S8 | high | Incremental Lean builds replay proofs elaborated against an older program text | checker added; Lake-level fix open |
 | S9 | high | Protocol rules enforced only by the Python VM are not checked by the evaluator of record | per-rule investigation, then port (owner decision 2026-10-11) |
 | S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
@@ -174,6 +174,19 @@ refuses `MAINTENANCE_DECODE` (`resource_vm.ml:3309-3310`).
 `scripts/regenerate_paper_listings.py:48-53` does this for GE2021 (`paper_route100.machine`).
 No wrong admission; a compile can be wasted. Proposed: the compiler refuses the option without the
 field.
+
+**Fixed (2026-10-11, reviewed by the compiler lane).** `Sysc.compile` refuses, before any pass,
+`derive-decoders` (given, or implied by `derive-contracts`) under background maintenance on a
+machine with no `decoder_window_rounds`. Checked with the compilers before and after: the three
+corpus comparisons that pass neither option are identical (380 runs, 0 differ); under
+`derive-contracts`, 206 of the 214 background runs turn into exactly this refusal (the other 8
+are refused earlier for their own reasons) and the 214 runs without maintenance are identical
+(none of the 114 example machines declares the field; the regression that compiles them will add
+it); the Gidney2025 paper-machine point, which has the option and the field, compiles to the same
+bytes (md5 `09d6efea`). Still open and nobody's: the GE2021 entry of
+`scripts/regenerate_paper_listings.py` names `paper_route100.machine`, which has no window, so it
+is now refused in seconds; and the committed `GE2021.sysprog` (md5 `c43296e0`) is not the listing
+of today's reference compile (`ae737a0a`, `paper_title.machine`, see S6).
 
 ## S8. Incremental builds replay proofs against an older program text
 
