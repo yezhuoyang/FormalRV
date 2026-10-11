@@ -8,12 +8,14 @@ Relate each prime’s discrete-log computation and residue contribution to the a
 
 **Window residues (S2 stage 6, T1).** [HoareResidueWindowWord](HoareResidueWindowWord.lean): the residue of prime i is X(y) mod pAt(i), where X(y) is the product of the W1 window products (each below modN), so X(y) < modN^W1 ≤ resProd(P); modulo modN it is baseG^x · baseH^y'.
 
+**Reconstruction law (S2 stage 6, T2 at the tables; open finding).** [HoareResidueReconstruction](HoareResidueReconstruction.lean): `CrtUnits`, every coefficient contribOf(resProd(P), pAt(i)) is 1 modulo pAt(i), rebuilds a number below resProd(P) from its residues and holds for distinct primes. The parsed `requires` does not state it: a table that lists one prime twice satisfies every clause and fails the law.
+
 ## Continue
 
 - [Coherent](Coherent/README.md)
 
 <details>
-<summary>Proof modules (21)</summary>
+<summary>Proof modules (22)</summary>
 
 - [HoareContributionBounds](HoareContributionBounds.lean)
 - [HoareContributionValues](HoareContributionValues.lean)
@@ -35,6 +37,7 @@ Relate each prime’s discrete-log computation and residue contribution to the a
 - [HoarePrimeReduction](HoarePrimeReduction.lean)
 - [HoarePrimeResidueValue](HoarePrimeResidueValue.lean)
 - [HoarePrimeStepAdmission](HoarePrimeStepAdmission.lean)
+- [HoareResidueReconstruction](HoareResidueReconstruction.lean)
 - [HoareResidueWindowWord](HoareResidueWindowWord.lean)
 
 </details>

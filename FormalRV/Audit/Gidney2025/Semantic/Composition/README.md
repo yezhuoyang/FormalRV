@@ -8,9 +8,12 @@ Assemble the prime loop, final cleanup, state preparation and Fourier readout fr
 
 Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The [compilation guide](../Compilation/README.md) adds synthesis and located-noise bounds.
 
-<details>
-<summary>Proof modules (53)</summary>
+**Accumulator against the ideal word (S2 stage 6, T4).** [IdealWord](IdealWord.lean) defines the exact value `fExact`, the truncated modulus `tModN` and the ideal word `eI`. [AccumulatorDeviation](AccumulatorDeviation.lean) proves that the program's word `eA` is within cyclic distance `accDelta` (168,516 at the RSA-2048 point, of 4,753,864,465) of `eI` for every exponent word and mask value, under the parsed `requires` and the reconstruction law `CrtUnits` of the prime table, which the `requires` does not state ([Primes](../Primes/README.md)).
 
+<details>
+<summary>Proof modules (55)</summary>
+
+- [AccumulatorDeviation](AccumulatorDeviation.lean)
 - [ApproxBasis](ApproxBasis.lean)
 - [ApproxBasis2](ApproxBasis2.lean)
 - [ApproxBlock](ApproxBlock.lean)
@@ -29,6 +32,7 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [HoareTailRow](HoareTailRow.lean)
 - [HoareTailWindow](HoareTailWindow.lean)
 - [HoareWrappedRows](HoareWrappedRows.lean)
+- [IdealWord](IdealWord.lean)
 - [ScatterBand](ScatterBand.lean)
 - [ScatterBandFramed](ScatterBandFramed.lean)
 - [SemanticProof](SemanticProof.lean)
