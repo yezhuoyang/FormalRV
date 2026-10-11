@@ -72,6 +72,7 @@ gradual, trust path first.
 | 2026-10-11 | The Python VM's tests as cases of the OCaml VM's dune test (`ftq_vm/ocaml/test/cases`, 2,281 cases in 138 files: every listing the 145 Python-only test modules run, with the OCaml verdict). Deleted: the 45 test modules whose every test is such a case, on which the two VMs agree in every case, and which nothing that stays names (215 tests); and `scripts/vm_audits/audit_paper_surface_components.py` with its `VM_AUDIT.json` (the shared surface components are cases now) | −46 | 557 |
 | 2026-10-11 | The VM's corpus equivalence check in OCaml (`ftq_vm/ocaml/test/vm_equiv`); the `vm-corpus` mode of `scripts/checks/check_perf_equivalence.py` removed after both gave the same totals on 644 listings in five configurations (the script stays for `vm-random` and `compiler-corpus`) | 0 | 557 |
 | 2026-10-11 | The Python audit drivers and the JSON records they wrote, by owner decision ("Deleting both"): all 82 Python files under `FormalRV/Examples/`, 27 of the 36 under `scripts/vm_audits/`, 18 modules of `ftq_vm/` (the seven audit runners, the opaque-call benchmark, eight case builders, the Lean module finder, the machine-sensitivity analysis), and 46 test modules whose every VM call is a case (262 tests), those with a case where the two VMs disagree included: the READMEs that quoted a Python-only refusal now say what the OCaml VM does. 143 JSON records deleted (139 of the 199 under `FormalRV/Examples`, four under `FormalRV/Audit/Resource/PaperInputs`; 8.8 MB). Nineteen cases added for the listings three drivers ran the OCaml VM on (`cainxu_code_blocks`, `resource_paper_scale`, `system_symbolic`): 2,300 cases in 141 files | −173 | 384 |
+| 2026-10-11 | `scripts/validation/legacy/` deleted (25 numerical checks of old revisions and their README; owner: no legacy, no dated code). Nothing imported them; they were cited by name in comments of 16 Lean files (below) and in three dated documents | −25 | 359 |
 
 ## The test modules that remain (2026-10-11)
 
@@ -104,3 +105,19 @@ something that stays imports them: `audit_cainxu_code_blocks.py` (the LP24 basis
 (`ftq_vm/symbolic.py` and tests). `scripts/system_resource_{audit,build,cache,workspace}.py` and the
 `proofs.json` / `inputs.json` manifests they read have no caller left but the commands in the
 examples' READMEs and their own two tests.
+
+## Comments still to reword (they cite scripts that are gone)
+
+A comment edit in a low-level Lean file re-elaborates most of the tree, so these wait for the next change that rebuilds it
+anyway and go in together. Each cites a script of the deleted `scripts/validation/legacy/` by name as the numerical check behind
+a definition or a correction; the sentence should keep what was checked and drop the file name.
+
+`FormalRV/Arithmetic/MeasuredAdder/MeasuredAdderNoCarry.lean`, `FormalRV/Audit/Gidney2025/Semantic/Arithmetic/Adders/{AddConstIsAddition,ConstAdders}.lean`,
+`FormalRV/Core/ControlCompile.lean`, `FormalRV/Descent/CoherentPPM.lean`,
+`FormalRV/QParamPPM/{Ast,QuarterRotAlgebra,QuarterRotChannel,ToCirc}.lean`, `FormalRV/QParamSpecPPM/Pins/Pins.lean`,
+`FormalRV/QParamSpecPPM/Surface/SynthError.lean`, `FormalRV/Shor/Program/{GateLangLower,GidneyPrograms}.lean`,
+`FormalRV/Shor/ProgramAdapters/{SignedBasisAction,SignedMaskedState,SignedRelease}.lean`.
+
+The same batch carries the deletions deferred for the same reason (`docs/maintenance/DUPLICATION_INVENTORY_2026-10-10.md`,
+recommended PR 2: `specTripleTooStrong`, `HTripleFF`, `HTripleRec`, `HoareDensity.lean`, the second `approxSpecTriple`) and the
+stale comments of `QParamQEC/{Statements,Layout}.lean`, `QParamPPM/Ast.lean` and `System/PPMBridge.lean`.

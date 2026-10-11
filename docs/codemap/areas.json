@@ -1411,7 +1411,7 @@
     "name": "Historical numerical validators",
     "paths": "scripts/validation/**",
     "status": "legacy",
-    "purpose": "Qiskit/numpy cross-checks retained because Lean comments or docs cite them. validation/legacy has its own README saying they test old revisions.",
+    "purpose": "Qiskit/numpy cross-checks retained because Lean comments or docs cite them. The folder validation/legacy (25 scripts against old revisions) was deleted on 2026-10-11; the Lean comments that cited them are listed in docs/design/PYTHON_TO_OCAML_MIGRATION.md until they are reworded.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
