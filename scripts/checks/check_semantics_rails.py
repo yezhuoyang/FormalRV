@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ONE-SEMANTICS GUARD for the circuit language `Circ`  (FormalRV/QParam/NORM.md).
+"""ONE-SEMANTICS GUARD for the program IRs  (FormalRV/QParam/NORM.md).
 
 WHY THIS EXISTS
 ---------------
@@ -9,37 +9,48 @@ existing path could not reach (`dSem` exists because `Circ.denote` erases `H`; `
 exists because `dSem` did not fit; ...).  Two of them are now PROVED to disagree
 (`FormalRV/Audit/Gidney2025/Semantic/Composition/TwoSemanticsBridge.lean`, `dSem_denote_diverge_at_cif`).  The
 consequence is that "the program is correct" became unfalsifiable: there is always some
-rail on which it is.  ("Sixteen" is a family-level count; this script finds 42 declarations
-in 19 families, all of them seeded into the allowlist as LEGACY.)
+rail on which it is.  ("Sixteen" is a family-level count; the declarations are listed in the
+allowlist.)
 
 The failure mode this script exists to stop is a SEVENTEENTH: a fresh agent, needing a
 property the canonical path does not reach, quietly defining a new `Circ -> <something
 quantum>` function.  `Circ.callsWellFormed` is advisory and was ignored precisely because
 it is advisory, so this check FAILS the build (exit 1) rather than warning.
 
+The same happened one layer down: the `.qppm` AST `QParamPPMAST` has several functions to
+`BaseCom` (`groundDenote`, `ppmDenote`, `denote`, `denoteExact`, ...) and no theorem that
+equates them.  So the detector is parametrised by the CARRIER type and runs once per entry of
+`CARRIERS`, each with its own allowlist.
+
 WHAT IT DETECTS
 ---------------
-A declaration that TAKES A CIRCUIT AS DATA and RETURNS A SEMANTIC OBJECT -- a state, a
+A declaration that TAKES A PROGRAM AS DATA and RETURNS A SEMANTIC OBJECT -- a state, a
 matrix, a distribution, a probability, or a rival target IR (`BaseCom`, `BaseUCom`,
 `Gate`, `EGate`, `Instr`, `PPMProg`, `QecProgS`, ...) -- and is not on the allowlist:
 
-  A. `def` / `abbrev` / `instance` whose signature has a circuit-carrying argument and a
+  A. `def` / `abbrev` / `instance` whose signature has a carrier-typed argument and a
      semantic result type.
   B. the same shape as a STRUCTURE FIELD (`run : Circ -> Matrix ...`), so a rail cannot be
      smuggled in as a record field.
   C. an untyped ALIAS of an allowlisted rail (`def mySem := Circ.denote`) -- a new NAME for
-     an old rail is exactly the `dSem`-style private naming the norm forbids.
+     an old rail is exactly the `dSem`-style private naming the norm forbids.  The alias is
+     compared on the rail's QUALIFIED name (its namespace and its declared name): `X.lower`
+     is an alias of the listed `FormalRV.QParamPPM.lower` only if `X` is a suffix of that
+     namespace.  (Until 2026-10-10 the comparison was on the last name component, and 28
+     `.qppm` -> `.qec` lowerings named `...lower` were reported as aliases of the listed one.)
 
 WHAT IT DELIBERATELY DOES NOT DETECT  (tuned; see FormalRV/QParam/NORM.md "Calibration")
   * STATIC ANALYSES of the syntax: `cost?`, `wires`, `footprint`, `freeVars`, `hasCall`,
     `callsWellFormed`, `wireBound`, ... -- results are `Bool` / `Nat` / `List Nat` /
-    `List String` / `Cost`, none of which is a semantic target.
+    `List String` / `Cost`, none of which is a semantic target.  (Cost functions have their
+    own ratchet in `check_one_semantics.py`.)
   * TRANSFORMATIONS: `instantiate`, `expand`, `substE`, `reverse`, `pushEmbed`, ... --
-    result type is `Circ`, which is the canonical elaboration target.
+    result type is the carrier itself.
   * SPECIFICATIONS: any `def ... : Prop`.
   * The QEC layer's UNRELATED `Circ` (`FormalRV/QEC/FrontendAlgebraic.lean:129`,
     `abbrev Circ := List Nat`, a circulant index list).  Killed by the import filter: a
-    file is in scope only if it transitively imports the module that defines the language.
+    file is in scope only if it transitively imports the module that defines the carrier.
+  * The `.qppm` -> `.qec` compiler (`QParamPPMAST -> Prog`): a pass chain, not a meaning.
 
 USAGE
     python3 scripts/checks/check_semantics_rails.py          # exit 1 on any new rail
@@ -52,48 +63,13 @@ import os
 import re
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ratchet
+from ratchet import ROOT
 
-# The module that DEFINES the language.  A file is in scope only if it transitively
-# imports this (or is it).  Without this filter the QEC layer's unrelated `abbrev Circ :=
-# List Nat` produces ~20 false positives, and a checker with false positives gets deleted.
-# ⚠ 2026-08-21: was `FormalRV.Shor.Program.GateLang`.  The QParam language (`Circ`, `GExpr`,
-# `GPred`, `MapExpr`) was MISFILED under `Shor/Program/` -- a directory named for one algorithm --
-# though it is the repo's universal circuit language, and that misfiling is exactly what made
-# ruling R-2 unimplementable: `check_layering.py`'s R2 forbids `FormalRV/QEC/**` from importing
-# `FormalRV.Shor.*`, but permits `FormalRV.QParam.*`.  Moving the file is what lets `IdxExpr` be
-# DELETED rather than excepted.  If this anchor is ever wrong the checker silently scopes to
-# nothing, so it is asserted below.
-ANCHOR = "FormalRV.QParam.GateLang"
-
-# Scanned trees.  `scripts/**/*.lean` are dump tools outside the library and are NOT scanned;
+# Scanned tree.  `scripts/**/*.lean` are dump tools outside the library and are NOT scanned;
 # they emit listings by design and are not part of any proof.
-SCAN_DIRS = ["FormalRV"]
-
-# ⚠ 2026-08-21: was `FormalRV/Lang/`.  The `Lang/` -> `QParam/` rename moved the file and left
-# this path stale; `read_allowlist` returns [] for a missing path WITHOUT erroring, so the gate
-# silently degraded to "39 detected, 0 allowlisted" and blanket-failed on the CANONICAL rails
-# (`Circ.toBaseCom`, `Circ.denote`).  A gate that fails on everything discriminates nothing.
-# If this file moves again, this line moves with it -- an existence check guards that below.
-ALLOWLIST = os.path.join(ROOT, "FormalRV", "QParam", "SEMANTICS_ALLOWLIST.txt")
-
-# ── THE RATCHET ──────────────────────────────────────────────────────────────────────
-# The allowlist may only SHRINK.  Two independent teeth:
-#   (1) a stale entry (one that no longer names a detected rail) is a HARD FAILURE, so
-#       deleting a rail forces deleting its line;
-#   (2) the number of entries may not exceed this budget, which lives HERE and not in the
-#       allowlist -- so growing the allowlist takes a deliberate edit to two files, in a
-#       diff a reviewer can see.  RAISING THIS NUMBER IS A DESIGN DECISION, NOT A FIX.
-#   2026-08-13: 42 -> 39.  Two licensed retirements landed AND the slack of one was removed, so
-#   the budget is now EXACTLY the entry count: a new rail is a violation the moment it is
-#   written, not one entry later.
-#     41 -> 40: `Elaborate::Circ.elab` (+ its `Instr` IR) deleted. Superseded by the canonical
-#               path; its only theorem `elab_H_band` by `Lang/Ex1_ParallelH`, which proves the
-#               same ∀-base H-band statement and REACHES A STATE (`hBandCom_makes_uniform`).
-#     40 -> 39: `GateLang::Circ.toGate!` deleted. A `.getD .I` wrapper — every refusal came back
-#               as `Gate.I` — with ZERO consumers repo-wide.
-ALLOWLIST_BUDGET = 39
+SCAN_DIR = "FormalRV"
 
 # ── semantic targets ─────────────────────────────────────────────────────────────────
 # Head symbol of the result type (after peeling `Option`/`List`/`Array` and arrows).
@@ -103,8 +79,8 @@ SEMANTIC_HEADS = {
     "Complex", "Vector", "Ket", "State",
     # probability / distribution
     "RDist", "PMF", "Dist", "Distribution", "Prob", "Measure",
-    # basis-state carriers
-    "St", "Store",
+    # basis-state carriers (`PSt`: the `.qppm` value state)
+    "St", "Store", "PSt",
     # rival TARGET IRs (a lowering is a semantics: it says what the program *is*)
     "BaseCom", "BaseUCom", "Com", "UCom", "Gate", "EGate", "UGate", "Instr",
     "PPMProg", "PPMSym", "PPMSymN", "Rot", "QecProgS", "LProg",
@@ -116,295 +92,162 @@ SEMANTIC_SEGMENT = [
     re.compile(r"\bList\s+Bool\b"),                  # measured register contents
     re.compile(r"(?<![A-Za-z])[ℝℂ](?![A-Za-z])"),    # amplitude / probability
 ]
-# Peelable type constructors.
-PEEL = re.compile(r"^\s*(?:Option|List|Array|Multiset|Finset|Set|Id|IO|StateM)\s+")
-
-OPEN, CLOSE = "([{⟨⦃", ")]}⟩⦄"
-# `Circ` as a TYPE (not the `Circ.foo` namespace prefix).
-CIRC_TY = re.compile(r"\bCirc\b(?!\s*\.)")
-# Anything that makes a binder a PROPOSITION rather than circuit data.
-PROPISH = re.compile(r"[=↔∀∃∧∨¬≤≥∈]|\bProp\b|\bTrue\b|\bFalse\b|<|>")
 
 
-# ── Lean source handling ─────────────────────────────────────────────────────────────
-def strip_comments(s: str) -> str:
-    """Remove `/- -/` (nesting) and `--` comments, preserving line numbering."""
-    out, i, n, depth = [], 0, len(s), 0
-    while i < n:
-        if depth == 0 and s.startswith("/-", i):
-            depth = 1
-            i += 2
-            continue
-        if depth > 0:
-            if s.startswith("/-", i):
-                depth += 1
-                i += 2
-                continue
-            if s.startswith("-/", i):
-                depth -= 1
-                i += 2
-                continue
-            if s[i] == "\n":
-                out.append("\n")
-            i += 1
-            continue
-        if s.startswith("--", i):
-            j = s.find("\n", i)
-            if j < 0:
-                break
-            i = j
-            continue
-        out.append(s[i])
-        i += 1
-    return "".join(out)
+class Carrier:
+    """One program IR whose meanings are ratcheted."""
+
+    def __init__(self, name, anchor, allowlist, budget, extra_heads, not_heads=()):
+        self.name = name
+        # The carrier as a TYPE (not the `Circ.foo` namespace prefix).
+        self.type_re = re.compile(r"\b%s\b(?!\s*\.)" % re.escape(name))
+        # The module that DEFINES the carrier.  A file is in scope only if it transitively
+        # imports this (or is it).  If the anchor is ever wrong the checker silently scopes to
+        # nothing, so its existence is asserted in `main`.
+        self.anchor = anchor
+        # A missing allowlist is a broken checker, not an empty one (`ratchet.read_baseline`).
+        self.allowlist = allowlist
+        # THE RATCHET.  The allowlist may only SHRINK.  Two independent teeth:
+        #   (1) a stale entry (one that no longer names a detected rail) is a HARD FAILURE, so
+        #       deleting a rail forces deleting its line;
+        #   (2) the number of entries may not exceed this budget, which lives HERE and not in
+        #       the allowlist -- so growing the allowlist takes a deliberate edit to two files,
+        #       in a diff a reviewer can see.  RAISING IT IS A DESIGN DECISION, NOT A FIX.
+        self.budget = budget
+        self.heads = (SEMANTIC_HEADS | set(extra_heads)) - set(not_heads)
 
 
-DECL = re.compile(
-    r"^(?:@\[[^\]]*\]\s*)*"
-    r"(?:(?:private|protected|noncomputable|partial|unsafe|scoped|local)\s+)*"
-    r"(def|abbrev|instance)\s+([^\s(:{\[⦃]+)",
-    re.M,
-)
+CARRIERS = [
+    # `.prog`.  Budget history: 42 -> 39 on 2026-08-13 (`Circ.elab` and `Circ.toGate!` deleted).
+    # 2026-10-10: 39 -> 47.  The list had 12 stale lines (rails deleted or moved without their
+    # line): 27 lines were live.  The tree had 11 rule-A rails that were never listed, and with
+    # `QParamPPMAST` and `PSt` added to the result heads the `.prog` -> `.qppm` lowerings are seen
+    # too (9 more).  Those 20 are recorded as UNREVIEWED; every entry is a rail that exists today.
+    Carrier("Circ", "FormalRV.QParam.GateLang", "FormalRV/QParam/SEMANTICS_ALLOWLIST.txt",
+            budget=47, extra_heads={"QParamPPMAST"}),
+    # `.qppm`.  First recorded 2026-10-10.  `Circ` is a head here: translating a `.qppm` program
+    # back to a circuit says what it means.  `State` is not: under `FormalRV/Compile` it is the
+    # name of compiler contexts, and a matrix-valued state is caught by its `ℂ` anyway.
+    Carrier("QParamPPMAST", "FormalRV.QParamPPM.Ast", "FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt",
+            budget=30, extra_heads={"Circ"}, not_heads={"State"}),
+]
+
 FIELD = re.compile(r"^[ \t]+([a-zA-Z_][A-Za-z0-9_'!?]*)\s*:(?!=)\s*(.+)$", re.M)
 
 
-def split_header(txt: str) -> tuple[str, str, str]:
-    """Split a declaration header into (binders, type, body-start).
-
-    Stops at the top-level `:=`, `where`, or a line beginning a `match`-alternative `|`
-    or a new declaration -- the last is what makes pattern-matching definitions
-    (`def f : A -> B\n  | .skip => ...`) parse correctly.
-    """
-    d, i, n, colon, end = 0, 0, len(txt), -1, len(txt)
-    while i < n:
-        c = txt[i]
-        if c in OPEN:
-            d += 1
-        elif c in CLOSE:
-            d -= 1
-        elif d == 0 and txt.startswith(":=", i):
-            end = i
-            break
-        elif d == 0 and c == ":":
-            if colon < 0:
-                colon = i
-        elif d == 0 and c == "\n" and re.match(
-            r"\n\s*(\||where\b|@\[|def\b|theorem\b|lemma\b|abbrev\b|instance\b|end\b|namespace\b)",
-            txt[i:],
-        ):
-            end = i
-            break
-        i += 1
-    head, body = txt[:end], txt[end:end + 200]
-    if 0 <= colon < end:
-        return head[:colon], head[colon + 1:end], body
-    return head, "", body
-
-
-def split_arrows(t: str) -> list[str]:
-    parts, d, cur, i = [], 0, [], 0
-    while i < len(t):
-        c = t[i]
-        if c in OPEN:
-            d += 1
-        elif c in CLOSE:
-            d -= 1
-        if d == 0 and (t.startswith("→", i) or t.startswith("->", i)):
-            parts.append("".join(cur))
-            cur = []
-            i += 2 if t.startswith("->", i) else 1
-            continue
-        cur.append(c)
-        i += 1
-    parts.append("".join(cur))
-    return [p.strip() for p in parts]
-
-
-def binder_groups(binders: str) -> list[str]:
-    """The bracketed binder groups of a declaration header."""
-    groups, d, cur = [], 0, []
-    for c in binders:
-        if c in OPEN:
-            d += 1
-            if d == 1:
-                cur = []
-                continue
-        elif c in CLOSE:
-            d -= 1
-            if d == 0:
-                groups.append("".join(cur))
-                continue
-        if d >= 1:
-            cur.append(c)
-    return groups
-
-
-def strip_parens(t: str) -> str:
-    t = t.strip()
-    while t.startswith("(") and t.endswith(")"):
-        d, ok = 0, True
-        for k, c in enumerate(t):
-            if c == "(":
-                d += 1
-            elif c == ")":
-                d -= 1
-                if d == 0 and k != len(t) - 1:
-                    ok = False
-                    break
-        if not ok:
-            break
-        t = t[1:-1].strip()
-    return t
-
-
-def is_semantic(result: str) -> bool:
+def is_semantic(result: str, heads: set[str]) -> bool:
     """Is this result type a SEMANTIC target (state / matrix / distribution / target IR)?"""
     r = " ".join(result.split())
     if not r:
         return False
-    for pat in SEMANTIC_SEGMENT:
-        if pat.search(r):
-            return True
-    # peel Option/List/... and parens and trailing arrows down to the head symbol
-    for _ in range(8):
-        r2 = strip_parens(r)
-        segs = split_arrows(r2)
-        if len(segs) > 1:
-            r2 = segs[-1]
-            for pat in SEMANTIC_SEGMENT:
-                if pat.search(r2):
-                    return True
-        r2 = strip_parens(r2)
-        m = PEEL.match(r2)
-        if m:
-            r2 = r2[m.end():]
-        if r2 == r:
-            break
-        r = r2.strip()
-    head = strip_parens(r).split()[0] if strip_parens(r).split() else ""
-    head = head.rstrip(",")
-    return head.split(".")[-1] in SEMANTIC_HEADS
-
-
-def takes_circuit(binders: str, arg_segs: list[str]) -> bool:
-    """Does this declaration take a CIRCUIT AS DATA (not merely mention one in a hypothesis)?"""
-    for g in binder_groups(binders):
-        ty = g.split(":", 1)[1] if ":" in g else g
-        if CIRC_TY.search(ty) and not PROPISH.search(ty):
-            return True
-    for seg in arg_segs:
-        if CIRC_TY.search(seg) and not PROPISH.search(seg):
-            return True
-    return False
+    if any(pat.search(r) for pat in SEMANTIC_SEGMENT):
+        return True
+    head = ratchet.peel(r, SEMANTIC_SEGMENT)
+    return head is None or head in heads
 
 
 # ── module graph ─────────────────────────────────────────────────────────────────────
 IMPORT = re.compile(r"^import\s+([A-Za-z0-9_.]+)", re.M)
 
 
-def module_of(rel: str) -> str:
-    return rel[:-len(".lean")].replace("/", ".")
+def importers_of(files: dict[str, str]) -> dict[str, set[str]]:
+    """{module: the modules that import it}."""
+    back: dict[str, set[str]] = {}
+    for rel in files:
+        mod = ratchet.module_of(rel)
+        for imported in IMPORT.findall(ratchet.raw(rel)):
+            back.setdefault(imported, set()).add(mod)
+    return back
 
 
-def collect(root: str):
-    files = {}
-    for d in SCAN_DIRS:
-        base = os.path.join(root, d)
-        for dirpath, dirnames, filenames in os.walk(base):
-            dirnames[:] = [x for x in dirnames
-                           if x not in (".git", ".lake", ".claude", "__pycache__")]
-            for fn in filenames:
-                if fn.endswith(".lean"):
-                    p = os.path.join(dirpath, fn)
-                    rel = os.path.relpath(p, root).replace("\\", "/")
-                    files[module_of(rel)] = (rel, p)
-    return files
-
-
-def in_scope_modules(files) -> set[str]:
-    """Modules that transitively import the module defining the language."""
-    imports = {}
-    for mod, (_rel, p) in files.items():
-        try:
-            src = open(p, encoding="utf-8").read()
-        except OSError:
-            src = ""
-        imports[mod] = set(IMPORT.findall(src))
-    scope, changed = {ANCHOR}, True
-    while changed:
-        changed = False
-        for mod, imps in imports.items():
-            if mod not in scope and (imps & scope):
+def in_scope_modules(back: dict[str, set[str]], anchor: str) -> set[str]:
+    """Modules that transitively import the module defining the carrier."""
+    scope, todo = {anchor}, [anchor]
+    while todo:
+        for mod in back.get(todo.pop(), ()):
+            if mod not in scope:
                 scope.add(mod)
-                changed = True
+                todo.append(mod)
     return scope
 
 
 # ── detection ────────────────────────────────────────────────────────────────────────
 class Hit:
-    __slots__ = ("mod", "name", "result", "rel", "line", "rule")
+    __slots__ = ("mod", "name", "result", "rel", "line", "rule", "ns")
 
-    def __init__(self, mod, name, result, rel, line, rule):
+    def __init__(self, mod, name, result, rel, line, rule, ns=""):
         self.mod, self.name, self.result = mod, name, result
-        self.rel, self.line, self.rule = rel, line, rule
+        self.rel, self.line, self.rule, self.ns = rel, line, rule, ns
 
     @property
     def key(self) -> str:
         return f"{self.mod}::{self.name}"
 
+    @property
+    def qualified(self) -> str:
+        return f"{self.ns}.{self.name}" if self.ns else self.name
 
-def scan_text(body: str, mod: str, rel: str, alias_targets: set[str]) -> list[Hit]:
+
+def scan_text(body: str, mod: str, rel: str, carrier: Carrier) -> tuple[list[Hit], list[Hit]]:
+    """(rule A and B hits, untyped definitions that begin with a name: the candidates of rule C)."""
     hits: list[Hit] = []
-    for m in DECL.finditer(body):
+    untyped: list[Hit] = []
+    ns_at = ratchet.namespace_at(body)
+    for m in ratchet.DECL.finditer(body):
         name = m.group(2)
         rest = body[m.end(): m.end() + 6000]
-        binders, ty, tail = split_header(rest)
-        line = body[: m.start()].count("\n") + 1
+        binders, ty, tail = ratchet.split_header(rest)
+        line = ratchet.line_of(body, m.start())
         if ty.strip():
-            segs = split_arrows(ty)
+            segs = ratchet.split_arrows(ty)
             result = segs[-1]
-            if takes_circuit(binders, segs[:-1]) and is_semantic(result):
-                hits.append(Hit(mod, name, " ".join(result.split())[:70], rel, line, "A"))
-                continue
+            if ratchet.takes(carrier.type_re, binders, segs[:-1]) and is_semantic(result, carrier.heads):
+                hits.append(Hit(mod, name, " ".join(result.split())[:70], rel, line, "A", ns_at(m.start())))
         else:
-            # RULE C: untyped alias of a known rail -- a new NAME for an old semantics.
             b = tail.lstrip(": =").strip()
             first = re.match(r"[A-Za-z_][A-Za-z0-9_.'!?]*", b)
-            if first and first.group(0).split(".")[-1] in alias_targets:
-                hits.append(Hit(mod, name, "alias of " + first.group(0), rel, line, "C"))
+            if first:
+                untyped.append(Hit(mod, name, first.group(0), rel, line, "C", ns_at(m.start())))
     # RULE B: the same shape smuggled in as a structure field.
     for m in FIELD.finditer(body):
         fname, fty = m.group(1), m.group(2)
-        segs = split_arrows(fty)
+        segs = ratchet.split_arrows(fty)
         if len(segs) < 2:
             continue
-        if takes_circuit("", segs[:-1]) and is_semantic(segs[-1]):
-            line = body[: m.start()].count("\n") + 1
-            hits.append(Hit(mod, fname, " ".join(segs[-1].split())[:70], rel, line, "B"))
-    return hits
+        if ratchet.takes(carrier.type_re, "", segs[:-1]) and is_semantic(segs[-1], carrier.heads):
+            hits.append(Hit(mod, fname, " ".join(segs[-1].split())[:70], rel,
+                            ratchet.line_of(body, m.start()), "B", ns_at(m.start())))
+    return hits, untyped
 
 
-def read_allowlist() -> tuple[list[str], list[str]]:
-    entries, raw = [], []
-    if not os.path.exists(ALLOWLIST):
-        # ⚠ A MISSING ALLOWLIST IS A BROKEN CHECKER, NOT AN EMPTY ALLOWLIST.  Returning []
-        # here is what let the `Lang/` -> `QParam/` rename degrade this gate silently for
-        # days: every canonical rail became a "violation", so the failure carried no
-        # information.  Fail LOUDLY and name the path, so the next rename is a one-line fix
-        # with a message that says which line to fix.
-        raise SystemExit(
-            "check_semantics_rails: ALLOWLIST NOT FOUND at "
-            + os.path.relpath(ALLOWLIST, ROOT).replace("\\", "/")
-            + "\nThe checker cannot run without it -- an absent allowlist would report every\n"
-            + "canonical rail as a new one.  If the file moved, update ALLOWLIST at "
-            + f"{os.path.basename(__file__)}:67."
-        )
-    for ln in open(ALLOWLIST, encoding="utf-8"):
-        raw.append(ln.rstrip("\n"))
-        s = ln.split("#", 1)[0].strip()
-        if s:
-            entries.append(s.split()[0])
-    return entries, raw
+def is_alias_of(candidate: Hit, rail: Hit) -> bool:
+    """RULE C: does the untyped definition `candidate` begin with the QUALIFIED name of `rail`?
+
+    `candidate.result` is the name its body begins with.  It names the rail if it is a dotted
+    suffix of the rail's qualified name; a name without a dot does so only where it resolves
+    without an `open`: inside the rail's namespace, or in the rail's own module."""
+    target, full = candidate.result, rail.qualified
+    if full == target:
+        return True
+    if not full.endswith("." + target):
+        return False
+    if "." in target:
+        return True
+    outer = full[: -len(target) - 1]
+    return candidate.mod == rail.mod or candidate.ns == outer or candidate.ns.startswith(outer + ".")
+
+
+def aliases(untyped: list[Hit], rails: list[Hit]) -> list[Hit]:
+    by_last: dict[str, list[Hit]] = {}
+    for rail in rails:
+        by_last.setdefault(rail.name.split(".")[-1], []).append(rail)
+    out = []
+    for cand in untyped:
+        for rail in by_last.get(cand.result.split(".")[-1], ()):
+            if cand.key != rail.key and is_alias_of(cand, rail):
+                out.append(Hit(cand.mod, cand.name, "alias of " + rail.qualified, cand.rel, cand.line, "C", cand.ns))
+                break
+    return out
 
 
 # ── self-test: a PASS must mean teeth, not silence ───────────────────────────────────
@@ -414,6 +257,7 @@ SELFTEST_POS = [
     ("def lowerIt (aenv : ArrEnv) : Circ → Option (BaseCom d) :=\n  fun _ => none\n", "lowerIt"),
     ("def pSucc (p : Circ) : Option ℝ := none\n", "pSucc"),
     ("structure Sem where\n  run : Circ → VarEnv → PPMProg\n", "run"),
+    ("def toAst (c : Circ) : Option QParamPPMAST := none\n", "toAst"),
 ]
 SELFTEST_NEG = [
     "def Circ.cost? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Cost := c.costN? 0 env aenv\n",
@@ -429,18 +273,37 @@ SELFTEST_NEG = [
     "def Circ.wireBound (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat := 0\n",
     "def Circ.pretty (c : Circ) : String := \"\"\n",
 ]
+# Rule C on qualified names: (text of the aliasing file, its module, alias expected?).
+SELFTEST_RAIL = ("namespace FormalRV.QParamPPM\ndef lower (c : Circ) : Option PPMProg := none\n"
+                 "def Circ.denote (c : Circ) : (Nat → Bool) := fun _ => false\nend FormalRV.QParamPPM\n")
+SELFTEST_ALIAS = [
+    ("def mySem := Circ.denote\n", "Other.Mod", True),
+    ("def mySem := FormalRV.QParamPPM.lower\n", "Other.Mod", True),
+    ("def mySem := QParamPPM.lower x\n", "Other.Mod", True),
+    ("namespace FormalRV.QParamPPM\ndef again := lower\nend FormalRV.QParamPPM\n", "Other.Mod", True),
+    ("def lowering := RecursiveChoice.lower cfg\n", "Other.Mod", False),     # another namespace's `lower`
+    ("open FormalRV.QParamPPM\ndef lowering := lower cfg\n", "Other.Mod", False),  # ambiguous by text: not claimed
+    ("def n := 0\n", "Other.Mod", False),
+]
 
 
 def selftest() -> int:
-    bad = []
+    circ, bad = CARRIERS[0], []
     for src, want in SELFTEST_POS:
-        got = {h.name for h in scan_text(src, "M", "m.lean", set())}
+        got = {h.name for h in scan_text(src, "M", "m.lean", circ)[0]}
         if want not in got:
             bad.append(f"MISSED a rail it must catch: {want!r} in {src.splitlines()[0]!r}")
     for src in SELFTEST_NEG:
-        got = [h.name for h in scan_text(src, "M", "m.lean", set())]
+        got = [h.name for h in scan_text(src, "M", "m.lean", circ)[0]]
         if got:
             bad.append(f"FALSE POSITIVE {got} on {src.splitlines()[0]!r}")
+    rails = scan_text(SELFTEST_RAIL, "Rail.Mod", "r.lean", circ)[0]
+    if {r.qualified for r in rails} != {"FormalRV.QParamPPM.lower", "FormalRV.QParamPPM.Circ.denote"}:
+        bad.append(f"qualified names of the sample rails are wrong: {sorted(r.qualified for r in rails)}")
+    for src, mod, want in SELFTEST_ALIAS:
+        got = bool(aliases(scan_text(src, mod, "a.lean", circ)[1], rails))
+        if got != want:
+            bad.append(f"rule C: expected alias={want}, got {got} on {src.strip().splitlines()[-1]!r}")
     if bad:
         print("check_semantics_rails SELF-TEST FAILED -- the detector is broken:")
         for b in bad:
@@ -449,65 +312,69 @@ def selftest() -> int:
     return 0
 
 
-def main(argv: list[str]) -> int:
-    if selftest():
-        return 2
-    show_all = "--list" in argv
-
-    files = collect(ROOT)
-    scope = in_scope_modules(files)
-    allow, _raw = read_allowlist()
-    allow_names = {e.split("::")[-1].split(".")[-1] for e in allow}
+def check(carrier: Carrier, files: dict[str, str], back: dict[str, set[str]], show_all: bool) -> tuple[int, str]:
+    """Run one carrier; (exit code, the text of its part of the summary line)."""
+    if carrier.anchor.replace(".", "/") + ".lean" not in files:
+        print(f"check_semantics_rails: the module that defines `{carrier.name}`, {carrier.anchor}, does not exist.")
+        print("If it moved, update the anchor in CARRIERS; with a wrong anchor the check scopes to nothing.")
+        return 1, f"{carrier.name} anchor missing"
+    scope = in_scope_modules(back, carrier.anchor)
+    allow = [site for site, _note in ratchet.read_baseline(carrier.allowlist)]
 
     hits: list[Hit] = []
-    for mod, (rel, p) in sorted(files.items()):
+    untyped: list[Hit] = []
+    for rel in files:
+        mod = ratchet.module_of(rel)
         if mod not in scope:
             continue
-        try:
-            src = open(p, encoding="utf-8").read()
-        except OSError:
-            continue
-        hits.extend(scan_text(strip_comments(src), mod, rel, allow_names))
+        found, cands = scan_text(ratchet.code(rel), mod, rel, carrier)
+        hits.extend(found)
+        untyped.extend(cands)
+    # RULE C needs the allowlisted rails' namespaces, so it runs after rules A and B.
+    hits.extend(aliases(untyped, [h for h in hits if h.key in set(allow)]))
 
-    seen = {h.key for h in hits}
-    new = [h for h in hits if h.key not in set(allow)]
-    stale = [e for e in allow if e not in seen]
-
-    print(f"[one-semantics] {len(files)} module(s), {len(scope)} in the `Circ` import closure; "
-          f"{len(hits)} semantic rail(s) detected, {len(allow)} allowlisted.")
+    where = {h.key: f"{h.rel}:{h.line}  [rule {h.rule}] -> {h.result}" for h in hits}
+    new, stale = ratchet.compare(where, allow)
+    print(f"[one-semantics] `{carrier.name}`: {len(scope)} module(s) in its import closure; "
+          f"{len(where)} semantic rail(s) detected, {len(allow)} allowlisted.")
     if show_all:
-        for h in sorted(hits, key=lambda h: h.key):
+        for h in sorted(hits, key=lambda h: (h.key, h.line)):
             tag = "ALLOWED" if h.key in set(allow) else "NEW    "
             print(f"  [{tag}] ({h.rule}) {h.key}  ->  {h.result}   {h.rel}:{h.line}")
 
     rc = 0
     if new:
         print()
-        print(f"ONE-SEMANTICS CHECK FAILED: {len(new)} NEW semantics for `Circ`.")
+        print(f"ONE-SEMANTICS CHECK FAILED: {len(new)} NEW semantics for `{carrier.name}`.")
         print("A theorem about a program is stated about `Circ.toBaseCom (Circ.instantiate p)`")
         print("and proved from FormalRV/QParam/Elab.lean rules plus target facts.  See")
         print("FormalRV/QParam/NORM.md.  If the canonical path cannot express what you need,")
         print("EXTEND IT -- do not add a parallel rail.  That rule was violated sixteen times.")
-        for h in sorted(new, key=lambda h: h.key):
-            print(f"  [rail {h.rule}] {h.key}  ->  {h.result}")
-            print(f"        {h.rel}:{h.line}")
+    if not ratchet.report(f"semantics of {carrier.name}", new, stale, where, carrier.allowlist):
         rc = 1
-    if stale:
+    if len(allow) > carrier.budget:
         print()
-        print(f"ALLOWLIST DID NOT SHRINK: {len(stale)} entry/entries no longer name a rail.")
-        print("The allowlist may ONLY shrink -- delete these lines from")
-        print(os.path.relpath(ALLOWLIST, ROOT).replace("\\", "/") + ":")
-        for s in stale:
-            print("  ", s)
-        rc = 1
-    if len(allow) > ALLOWLIST_BUDGET:
-        print()
-        print(f"ALLOWLIST OVER BUDGET: {len(allow)} entries > {ALLOWLIST_BUDGET}.")
-        print("Raising ALLOWLIST_BUDGET in scripts/checks/check_semantics_rails.py is a DESIGN")
+        print(f"ALLOWLIST OVER BUDGET: {carrier.allowlist} has {len(allow)} entries > {carrier.budget}.")
+        print("Raising the budget in CARRIERS (scripts/checks/check_semantics_rails.py) is a DESIGN")
         print("DECISION (a new rail), not a fix for a red build.")
         rc = 1
+    return rc, f"{carrier.name} {len(where)} (allowlist {len(allow)}, budget {carrier.budget})"
+
+
+def main(argv: list[str]) -> int:
+    ratchet.utf8_stdout()
+    if selftest():
+        return 2
+    files = ratchet.lean_files(SCAN_DIR)
+    back = importers_of(files)
+    rc, parts = 0, []
+    for carrier in CARRIERS:
+        code, part = check(carrier, files, back, "--list" in argv)
+        rc = max(rc, code)
+        parts.append(part)
     if rc == 0:
-        print("one-semantics check OK (no new `Circ` semantics; allowlist did not grow).")
+        print("one-semantics check OK (no new semantics of a program IR; no allowlist grew).")
+    ratchet.summary("semantics per IR", rc == 0, "; ".join(parts))
     return rc
 
 

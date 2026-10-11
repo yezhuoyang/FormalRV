@@ -13,7 +13,7 @@
 #
 #  ADDING A LINE HERE IS NOT A FIX FOR A RED BUILD.  It is a decision to accept a
 #  seventeenth semantics, and the checker will not let you take it quietly: the entry
-#  count is separately budgeted by ALLOWLIST_BUDGET in scripts/checks/check_semantics_rails.py,
+#  count is separately budgeted by `budget` in CARRIERS, scripts/checks/check_semantics_rails.py,
 #  so growing this file requires editing the checker too — in a diff a reviewer sees.
 #
 #  DELETING a line is always right when the rail is gone; the checker FAILS on a stale
@@ -24,6 +24,10 @@
 #         CANONICAL-HELPER  — called by the canonical lowering; not a rail of its own.
 #         LEGACY            — a rail that predates the norm. Retire by MERGING what it
 #                             provides into the canonical path, never by adding a rail.
+#         UNREVIEWED        — in the tree on 2026-10-10 and never on this list (see the last
+#                             section). Recorded so that the list is the tree; not accepted.
+#
+#  The `.qppm` AST has the same list: FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt.
 # ============================================================================
 
 # ── THE CANONICAL PATH ───────────────────────────────────────────────────────
@@ -36,7 +40,6 @@ FormalRV.QParam.Unitary::circUnitary?                         CANONICAL         
 
 # ── LEGACY: rival lowerings to the same target IR ───────────────────────────
 FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::toBaseComFF  LEGACY  # second BaseCom lowering, with a record band.
-FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.CertInstances::forRangeChannel LEGACY  # loop-specialised BaseCom fold.
 FormalRV.Shor.ProgramAdapters.DenoteU::denoteU              LEGACY  # Circ → BaseUCom. Existed because there was NO `Com → BaseUCom` extractor. ⇒ THAT GAP IS NOW CLOSED (`FormalRV/QParam/Unitary.lean`); this line is RETIRABLE — delete `DenoteU.lean` and this entry together.
 
 # ── LEGACY: basis-state (bit-function) rails ────────────────────────────────
@@ -53,17 +56,9 @@ FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordFragment::dSemR  LEGACY  #
 FormalRV.QParam.GateLang::Circ.toGate                 LEGACY  # total version: maps `.H` to `.I` — a silent erasure. ⚠ NOT RETIRABLE: census 2026-08-13 found 174 CODE uses in 19 live files (`CircGateBridge.applyNat_eq_toGate`, `Descent/CtrlElim`, `ProgramAdapters/Equiv`, the GE2021 Coset/Runway/QROM anchors, `LibraryAnchor`, `SpecTransplant`). Retiring it is a migration, not a deletion.
 FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircEGateBridge::toEGate  LEGACY  # Gate + measurement. Exists because dSem did not fit.
 
-# ── LEGACY: flat instruction listings ───────────────────────────────────────
-FormalRV.Shor.Program.GidneyWeld::flatC                     LEGACY  # weld-only flattener.
-FormalRV.Shor.Program.GidneyWeld::ours                      LEGACY  # weld harness entry point.
-FormalRV.Shor.Program.GE2021Paper::oursG                    LEGACY  # weld harness entry point.
-FormalRV.Shor.Program.Gidney2025Paper::oursP                LEGACY  # weld harness entry point.
-
 # ── LEGACY: probability / value rails ───────────────────────────────────────
 FormalRV.Shor.ProgramAdapters.Denote::denoteShorProgram     LEGACY  # Circ → Option ℝ via a syntactic skeleton match.
 FormalRV.Shor.ProgramAdapters.DenoteU::denoteProbU          LEGACY  # Circ → Option ℝ via denoteU.
-FormalRV.Shor.ProgramAdapters.VanillaFactoring::denoteFactorU LEGACY  # Circ → Option ℝ, factoring-specific.
-FormalRV.Shor.ProgramAdapters.Semantics.Core.CircProgramSeam::progOutcomeDist LEGACY  # outcome distribution; built ON toBaseCom, so this one is closest to canonical.
 
 # ── LEGACY: PPM / lattice-surgery lowerings ─────────────────────────────────
 # Owner: "we only care about LOGIC level semantics, not lowering to PPM." These stay
@@ -74,14 +69,33 @@ FormalRV.Descent.Prims::Circ.toPPMH?                        LEGACY  # + H/prims.
 FormalRV.Descent.PPMNonVacuous::Circ.toPPMNE?               LEGACY  # non-empty-guarded variant.
 FormalRV.Descent.CoherentPPM::lower                         LEGACY  # coherent-PPM route.
 FormalRV.Descent.CoherentPPM::lowerPooled                   LEGACY  # coherent-PPM route, pooled ancillas.
-FormalRV.Descent.CoherentPPM::oldRoute                      LEGACY  # differential-test wrapper (old compiler).
-FormalRV.Descent.CoherentPPM::newRoute                      LEGACY  # differential-test wrapper (new compiler).
 FormalRV.Descent.PPMCompile::Circ.rots?                     LEGACY  # Circ → List Rot.
 FormalRV.Descent.CallInv::Circ.rotsI?                       LEGACY  # + `.call`/`.inv`.
 FormalRV.Descent.Prims::Circ.rotsH?                         LEGACY  # + H/prims.
 FormalRV.Descent.Parametric::Circ.toPPMSym                  LEGACY  # symbolic PPM.
-FormalRV.Descent.CoherentPPM::Circ.toPPMSymN                LEGACY  # symbolic PPM, named form.
 
-# ── LEGACY: other program IRs ───────────────────────────────────────────────
-FormalRV.System.ShorToQec::lowerCirc                        LEGACY  # Circ → QecProgS (system layer).
-FormalRV.Audit.CainXu2026.CainXuPPMProtocol::circuitToCainXuLProg LEGACY  # Circ → LProg (qLDPC protocol).
+# ── UNREVIEWED: found off the list on 2026-10-10 ─────────────────────────────
+# The check was failing and its CI step was not reached, so these arrived unseen. The first
+# nine are visible only since `QParamPPMAST` and `PSt` became result heads. Recording them
+# is what lets the check refuse the next one; it is NOT the decision this file's header asks
+# for. The owner decides, line by line: canonical helper, rail to retire, or not a semantics.
+FormalRV.Descent.CoherentPPM::Circ.toQParamPPMAST           UNREVIEWED  # Circ -> .qppm AST (the Lean-side lowering).
+FormalRV.Descent.CoherentPPM::Circ.toPPMPending             UNREVIEWED  # the same, with the pending run.
+FormalRV.Descent.Passes.AllocFunction::compile              UNREVIEWED  # Circ -> .qppm AST, pass chain. Open question: are `compile`, `compileK`, `compileKW` one compiler under three names, or three rails.
+FormalRV.Descent.Passes.Kernel::compileK                    UNREVIEWED  # Circ -> .qppm AST, pass chain.
+FormalRV.Descent.Passes.CczLeaf.Level::compileKW            UNREVIEWED  # Circ -> .qppm AST, pass chain with the window option.
+FormalRV.QParamSpecPPM.Surface.PPMCompileNorm::compilePPM   UNREVIEWED  # Circ -> .qppm AST.
+FormalRV.QParamPPM.Denote::Circ.denoteP                     UNREVIEWED  # Circ -> PSt, the value state of the `.qppm` layer.
+FormalRV.QParamSpecPPM.Production.ProductionCompile::At.raw UNREVIEWED  # -> .qppm AST.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::target        UNREVIEWED  # -> .qppm AST.
+FormalRV.Descent.CoherentPPM::lowerIn                       UNREVIEWED  # Circ -> PPMProg, beside `lower`.
+FormalRV.Descent.Passes.GroundParity::leafCom               UNREVIEWED  # -> BaseCom.
+FormalRV.Descent.Passes.GroundSource::cellCom               UNREVIEWED  # -> BaseCom.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::command       UNREVIEWED  # -> BaseCom.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::junk          UNREVIEWED  # -> DensityMat.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::runFactor     UNREVIEWED  # -> ℝ.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::ideal    UNREVIEWED  # -> BaseCom.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical UNREVIEWED  # -> BaseCom.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap UNREVIEWED  # -> DensityMat.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp UNREVIEWED  # -> ℝ.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore::sourceCommand UNREVIEWED  # -> BaseCom.

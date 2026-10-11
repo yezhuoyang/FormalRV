@@ -1,0 +1,61 @@
+# ============================================================================
+#  THE `QParamPPMAST` SEMANTICS ALLOWLIST            (rule: FormalRV/QParam/NORM.md)
+#  Enforced by: scripts/checks/check_semantics_rails.py (carrier `QParamPPMAST`)
+#
+#  THIS FILE MAY ONLY SHRINK.
+#
+#  Every line is a function that takes a `.qppm` program and returns a semantic object: a
+#  command, a state, a probability, or a circuit it is translated back to. It is the list
+#  FormalRV/QParam/SEMANTICS_ALLOWLIST.txt keeps for `Circ`, one layer down, and the same two
+#  teeth hold it: a stale line fails the check, and the entry count is budgeted in CARRIERS.
+#
+#  First recorded 2026-10-10: every function the detector finds in the tree that day. No line
+#  is an endorsement. No theorem equates `groundDenote` with `ppmDenote`; until one does, or
+#  one of them is deleted, the `.qppm` layer has more than one meaning.
+#
+#  Format: <module>::<declaration>    <TAG>    # note
+#  Tags:  CANDIDATE  — proposed as the one semantics (inventory of 2026-10-10); owner decision.
+#         RECORDED   — exists today; to be tied to the one semantics or retired.
+#         BUDGET     — real-valued noise budget of a program: a quantity, not a denotation.
+#                      Listed because the detector cannot tell a probability from a bound.
+# ============================================================================
+
+# ── to BaseCom ───────────────────────────────────────────────────────────────
+FormalRV.Descent.Passes.GroundEndpoint::groundDenote                     CANDIDATE  # the audits' `artifact_means_source` is stated on it.
+FormalRV.QParamSpecPPM.Semantics.Obligation::ppmDenote                   RECORDED
+FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation::denote            RECORDED
+FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation::denoteExact       RECORDED
+FormalRV.QParamPPM.Synthesis::denote                                     RECORDED
+FormalRV.QParamPPM.ToCirc::toBaseComVia                                  RECORDED   # through the translation back to `Circ`.
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical     RECORDED
+FormalRV.Examples.DJ.ProgramAllocated::layerCommand                      RECORDED
+
+# ── value semantics ──────────────────────────────────────────────────────────
+FormalRV.QParamPPM.Denote::QParamPPMAST.denote                           RECORDED   # -> PSt.
+
+# ── translation back to Circ ─────────────────────────────────────────────────
+FormalRV.QParamPPM.ToCirc::toCircAt                                      RECORDED
+FormalRV.QParamPPM.ToCirc::toCirc                                        RECORDED
+FormalRV.QParamPPM.ToCirc::toCircInlined                                 RECORDED
+FormalRV.QParamPPM.ToCirc::toCircChecked                                 RECORDED
+FormalRV.QParamPPM.ToCirc::toCircInlinedChecked                          RECORDED
+FormalRV.QParamPPM.ToCirc::allocCircAt                                   RECORDED
+FormalRV.QParamPPM.ToCirc::toCircFresh                                   RECORDED
+FormalRV.QParamPPM.ToCirc::toCircFreshInlined                            RECORDED
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCompilation::executable       RECORDED
+
+# ── matrix states ────────────────────────────────────────────────────────────
+FormalRV.Compile.Validation.ValidatedAdaptive::denoteSource              RECORDED
+FormalRV.Compile.Validation.ValidatedAdaptive::denoteTarget              RECORDED
+FormalRV.Compile.Validation.ValidatedSequence::denoteSource              RECORDED
+FormalRV.Compile.Validation.ValidatedSequence::runSource                 RECORDED
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap  RECORDED
+
+# ── real-valued ──────────────────────────────────────────────────────────────
+FormalRV.Descent.Passes.GroundBudget::reqBudget                          BUDGET
+FormalRV.Descent.Passes.GroundBudget::budget                             BUDGET
+FormalRV.Descent.Passes.LocatedNoise::locRate                            BUDGET
+FormalRV.Descent.Passes.LocatedNoise::locSum                             BUDGET
+FormalRV.Descent.Passes.LogicalNoise::leafRate                           BUDGET
+FormalRV.Descent.Passes.LogicalNoise::noiseFactor                        BUDGET
+FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp  RECORDED
