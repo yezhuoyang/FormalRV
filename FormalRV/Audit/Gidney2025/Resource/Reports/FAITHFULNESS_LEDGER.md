@@ -633,8 +633,8 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   every call it enumerates and 158 are not decidable there, because their gadget has more than 1,000,000
   distinct calls (`powerProduct`, `powerProductRelease`, the adder cells, `cxCascade`).
 - **Still routed (A).** The logical-ancilla round helper: 46 calls not proved (28 in `gidneyCompare` whose
-  block is requested without the `patch` tag; 18 in `powerProductRelease` and `tailAfterPrimes` where two
-  calls are not proved apart).
+  block is requested without the `patch` tag, a compiler defect fixed on 2026-10-11, see the findings of
+  that day below; 18 in `powerProductRelease` and `tailAfterPrimes` where two calls are not proved apart).
 
 ### Findings added 2026-10-11 (inside one AND; formalrv-47)
 
@@ -654,8 +654,15 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
 - **Sized, not validated: the logical-ancilla round helper without routes is worth about 0.70 d.** A trial
   listing with both surface round helpers unrouted has a prime of 58.50 s against 61.29 s. The VM has not run
   on it.
-- **Compiler defect (soundness finding S11; fix `a9b55640`, not landed yet): 10 of the 100 requests of
-  625-qubit blocks in the current listing are printed without `patch`**, all in `gidneyCompare` (the peeled
-  first trip and the second range of a split loop). The VM charges a `patch` request its maintenance load
-  while it is live and did not charge these. With the fix the listing changes in those 20 lines only and
-  every time is unchanged (`e6f8a2ca` to `38bf0667`); the VM's verdict on the new listing is pending.
+- **Compiler defect (soundness finding S11; fixed in `e794b997`): 10 of the 100 requests of 625-qubit blocks in
+  the current listing were printed without `patch`**, all in `gidneyCompare` (the peeled first trip and the
+  second range of a split loop). The VM charges a `patch` request as a maintained block while it is live and
+  did not charge these.
+  - With the fix the listing changes in those 20 lines only and every time is unchanged (`e6f8a2ca` to
+    `38bf0667`). The point is re-recorded on it.
+  - The VM's verdict on the new listing: `RESOURCE_VALIDATED`, the same runtime (15.39 d), peak qubits
+    (1,054,214) and service reservations. Of its 121 other fields four moved, the block-time totals
+    (`block_ns`, `block_rounds`, overall and for the surface code): +0.0012%.
+  - The round-block check then lists 18 unproved calls of the logical-ancilla round helper instead of 46.
+  - The other point folders were recorded before the fix and carry the same ten requests; they are not
+    compiled or validated again.

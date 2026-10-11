@@ -48,16 +48,18 @@ reservation is 1,054,214 (gap study §6).
 | Factories | 1 | 6 |
 
 The routing service is still at its limit: the logical-ancilla round helper keeps its routes. The check does
-not prove 46 of its calls ([gap study §6](../../Reports/GAP_ATTRIBUTION.md#6-counterfactual-measurements)):
-28 in `gidneyCompare`, whose block is requested as plain ancillas without the `patch` tag, and 18 in
-`powerProductRelease` and `tailAfterPrimes`, where two calls are not proved apart. A helper keeps every route
-when one of its calls is not proved. One prime now spends 26.4 s of its 61.3 s in lookups.
+not prove 18 of its calls ([gap study §6](../../Reports/GAP_ATTRIBUTION.md#6-counterfactual-measurements)):
+14 in `powerProductRelease` and 4 in `tailAfterPrimes`, where two calls are not proved apart. A helper keeps
+every route when one of its calls is not proved. (Before the compiler fix `e794b997` there were 28 more, in
+`gidneyCompare`, whose blocks were printed without the `patch` tag.) One prime now spends 26.4 s of its
+61.3 s in lookups.
 
 ## Status of the figures
 
-- **Cold `.qec`.** `prepare_qec` at `464181a4` on the committed `.qppm` of the repaired program (`d79b1e27`),
+- **Cold `.qec`.** `prepare_qec` at `464181a4` on the committed `.qppm` of the repaired program (joined LF md5 `a099114f`),
   with the stream point's recipe, `--opt family-extents` and this folder's `spec.args` (`maskBits=28`).
-- **Compile.** The staged compiler at `464181a4`, at the instance `../Instance/rsa2048.inputs`, with
+- **Compile.** The staged compiler at `e794b997` (first recorded at `464181a4`; see the re-recording below),
+  at the instance `../Instance/rsa2048.inputs`, with
   `peel-first`, `program-room`, `stream-decodes` and `keep-routes=surfaceRoundLogicalAncilla__Surface`, in
   one pass. Every staged checker passed: C2 0 unverified
   (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,203,090 trip pairs proved in
@@ -65,6 +67,14 @@ when one of its calls is not proved. One prime now spends 26.4 s of its 61.3 s i
   the hot family's extent, 0 not proved.
 - **VM.** The resource VM at `33982b32`, at the same instance file, in measured-services mode, table
   arguments abstracted.
+- **Re-recorded 2026-10-11 for soundness finding S11 (compiler fix `e794b997`).** The allocation pass printed an
+  encoded block of a copied loop body (`peel-first`, `presence-split`) without `patch`: 10 of this listing's
+  100 requests of 625-qubit blocks, all in `gidneyCompare`. The VM charges a `patch` request as a maintained
+  block while it is live and did not charge these. The listing compiled with the fix (`38bf0667`) is the one
+  recorded here before (`e6f8a2ca`) with `patch` added to those 10 requests and their 10 releases; every time
+  and the compile report are the same. The verdict is `RESOURCE_VALIDATED` with the same runtime, peak qubits
+  and service reservations; of its other fields only the block-time totals moved (`block_ns` and
+  `block_rounds`, overall and for the surface code: +0.0012%).
 - **What the carried conjuncts rest on.** The layout pass's proof, made when it places a gadget in a family,
   that each call site's footprint lies inside the family; the lower end was already carried on the same
   ground. An independent evaluation at the instance (`check_qec_requires`, default limit) finds no
@@ -84,7 +94,7 @@ when one of its calls is not proved. One prime now spends 26.4 s of its 61.3 s i
 | `local_q1055k.machine` | `../Counterfactual_q1051k_stream/stream_q1051k.machine` with `qubits` 1,055,000 | `79d159d9675e0c1917baad403838afea` |
 | `spec.args` | `../PaperMachine_q1M/spec.args` with `maskBits=28` | |
 | `Gidney2025.qec/` | the cold `.qec` with the placed gadgets' upper ends (`family-extents`) | `d425578f2e72c5e219ae3a0fddfc8349` |
-| `Gidney2025.sysprog/` | the listing as compiled | `e6f8a2cab4ca174a4661799b67e7fa75` |
+| `Gidney2025.sysprog/` | the listing as compiled | `38bf066742600bc1c3679ca4eaefc580` |
 | `vm_local_q1055k_33982b32.json` | the VM's verdict: `RESOURCE_VALIDATED` | |
 
 `yoked_ws.qec/`, `gidney2025.layout` and `gadgets.sysspec` are `../Counterfactual_q1051k_ws/`'s; the instance

@@ -300,8 +300,8 @@ A compile without `keep-routes` names the two calls it does not prove:
 
 ### 2.11 Inside one AND at the current point (measured 2026-10-11)
 
-Read from the current point's listing (`e6f8a2ca`) and its VM verdict; nothing here is a new compile
-except the trial listing of the last paragraph.
+Read from the current point's listing (`e6f8a2ca`; `38bf0667` since the fix of soundness finding S11, with
+the same times) and its VM verdict; nothing here is a new compile except the trial listings named below.
 
 **The paper's AND is one period of 25 µs.** With six factories at 150 rounds per state, a `|CCZ>` arrives
 every 150/6 = 25 µs, and one lattice-surgery step at d = 25 is also 25 µs (l.1192): a 33-bit addition is
@@ -360,9 +360,10 @@ the round-block check does not prove (section 2.10). `Tools/GapStudy/gap_tables.
 58,500,503,600 ns against 61,291,802,211 ns for the adopted listing: a 6-bit lookup goes from 87.5 ms to
 84.8 ms and an adder cell's rounds are unchanged. These are the listing's own declared times; the VM has
 not validated that listing (its run needs more memory than the shared machine had free). So proving those
-46 calls is worth about half of what the magic-state wait costs. 28 of the 46 are calls on blocks that a
-compiler defect printed without `patch` (soundness finding S11, fixed in `a9b55640`, not landed yet); the
-other 18 are two calls that the check does not prove apart.
+46 calls is worth about half of what the magic-state wait costs. 28 of the 46 were calls on blocks that a
+compiler defect printed without `patch` (soundness finding S11, fixed in `e794b997`); with the fix the check
+lists 18 unproved calls, 14 in `powerProductRelease` and 4 in `tailAfterPrimes`, each a call it does not
+prove apart from another call's block.
 
 **`adaptive-pitch`: −1.0%.** The current recipe with that existing option gives a prime of 60,658,936,114
 ns (listing `8050a72a`, not run through the VM): the transversal 25-trip loops run every trip at once. The

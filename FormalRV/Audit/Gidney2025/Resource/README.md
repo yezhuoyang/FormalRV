@@ -34,7 +34,7 @@ For the current point, all reported services fit their declared limits:
 | Ancilla supply, qubits/µs | 1,382,120 | 1,844,544 |
 | Factories | 1 | 6 |
 
-Evidence: the saved [VM report](Inputs/Counterfactual_q1055k_local/vm_local_q1055k_33982b32.json) of the VM `33982b32`. The routing service is at its limit: the logical-ancilla round helper still keeps its routes. A streamed decode holds enough decoders for each job to finish before the next arrives, so more are busy at once than at the batch point (632).
+Evidence: the saved [VM report](Inputs/Counterfactual_q1055k_local/vm_local_q1055k_33982b32.json) of the VM `33982b32`, re-recorded on 2026-10-11 after the compiler fix `e794b997` (soundness finding S11: ten encoded blocks of `gidneyCompare` were printed without `patch`; with the fix the runtime, the peak and every service are the same and the block-time totals rise by 0.0012%). The other point folders were recorded before that fix: each of their listings has the same ten requests without `patch`, and they have not been compiled or validated again. The routing service is at its limit: the logical-ancilla round helper still keeps its routes. A streamed decode holds enough decoders for each job to finish before the next arrives, so more are busy at once than at the batch point (632).
 
 ## How the program fits the paper machine
 
