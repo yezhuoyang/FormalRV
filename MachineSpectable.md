@@ -1225,7 +1225,7 @@ decoder's complexity and its constants (owner decision 2026-10-10):
 The staged compiler (`compiler/lib/inputs/decoder_latency.ml`, `Sysc_machine.decode_latency`,
 `streamed_decode`) and the resource VM (`decoder_latency_model` in `ftq_vm/ocaml/resource_vm.ml`) read the
 same text and compute the same numbers (`compiler/test/decoder_latency.ml`,
-`ftq_vm/test_ocaml_decoder_latency.py`).
+`ftq_vm/ocaml/test/cases/decoder_latency_model.cases`).
 
 ## §4. Decisions needed, in the order they unblock each other
 

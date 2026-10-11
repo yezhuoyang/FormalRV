@@ -120,7 +120,8 @@ ancilla was validated at the machine's capacity although the path that skips it 
 and needs one more qubit; the same listing with the table exact at 0 is refused `ANCILLA_LEAK`.
 Fixed in `8edab0b2`; history and gate in
 [VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md](../design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md) (defect C);
-regression test `ftq_vm/test_bounded_table_inputs.py`. No paper figure changes.
+regression: the seven cases `test_optional_case_arm_storage_transfer_is_not_admitted` of
+`ftq_vm/ocaml/test/cases/bounded_table_inputs.cases` (dune test of the VM). No paper figure changes.
 
 Probed and not a defect: a decode that happens only inside a branch (the written-out form without
 the decode is itself admitted), and records written only in an arm (a never-written record is not an

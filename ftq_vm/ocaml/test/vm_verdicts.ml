@@ -14,7 +14,7 @@
                line (fixture listings hold no `#` line, as every listing of the repository)
      options   further VM options separated by spaces, or `-`
      expect    `path=value` pairs separated by spaces: `path` names a field of the verdict (keys
-               joined by `.`), `value` is its text: a string without its quotes, a number as
+               joined by `.`; a number is the place of an item in a list, from 0), `value` is its text: a string without its quotes, a number as
                printed, `true`, `false`, `null`, or `<absent>` for a field the verdict lacks.
                Short forms: `no-findings` (the five rule counts of `protocol_findings` are 0),
                `only:RULE` (the four other rule counts are 0), and `services=G,F,D,C,R,A` (the six
@@ -40,6 +40,9 @@
        after N | TEXT        TEXT is a new line after line N (0: before the first line); several
                              after the same line keep their order
        options OPTS          further VM options
+       inputs | TEXT         a line of the case's execution inputs, the file given to the VM with
+                             `--inputs`; several make the file's lines in order
+       inputs from PATH      a committed inputs file instead, PATH from the repository root
        note TEXT             free text
        expect PAIRS          as the table's column
 
@@ -75,8 +78,8 @@ let expand pair =
 
 (* One run of the VM on [listing] and the comparison with [expect]; [complain] reports a
    difference, [actual] receives the verdict (for `--actual`). *)
-let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ~where listing options expect =
-  let args = listing :: "--json" :: "--validate-resources" :: (if options = "-" then [] else words options) in
+let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ?(extra = []) ~where listing options expect =
+  let args = listing :: "--json" :: "--validate-resources" :: (if options = "-" then [] else words options) @ extra in
   let code = Sys.command (Filename.quote_command vm ~stdout:out ~stderr:err args) in
   match parse_json (String.trim (read out)) with
   | exception Bad m -> complain (Printf.sprintf "no verdict (exit %d): %s; stderr: %s" code m (String.trim (read err)))
@@ -102,7 +105,8 @@ type case = {
   mutable member : string;
   mutable replaced : (string * (int * string)) list; mutable dropped : (string * (int * int)) list;
   mutable added : (string * (int * string)) list;
-  mutable options : string; mutable expect : string; at : int }
+  mutable options : string; mutable inputs : string list; mutable inputs_from : string;
+  mutable expect : string; at : int }
 
 let starts prefix s = String.length s >= String.length prefix && String.sub s 0 (String.length prefix) = prefix
 let after prefix s = String.sub s (String.length prefix) (String.length s - String.length prefix)
@@ -152,7 +156,7 @@ let read_cases path =
       | _ -> Printf.eprintf "%s: `listing NAME` or `listing NAME from PATH` expected\n" where; exit 2)
     else if starts "case " l then (
       let c = { cname = String.trim (after "case " l); base = ""; machine = []; member = ""; replaced = []; dropped = [];
-                added = []; options = "-"; expect = ""; at = !i } in
+                added = []; options = "-"; inputs = []; inputs_from = ""; expect = ""; at = !i } in
       while !i < n && starts "  " lines.(!i) do
         let d = after "  " lines.(!i) and where = Printf.sprintf "%s:%d" path (!i + 1) in
         incr i;
@@ -173,11 +177,17 @@ let read_cases path =
           | Some lo, Some hi -> c.dropped <- (c.member, (lo, hi)) :: c.dropped
           | _ -> Printf.eprintf "%s: `drop N` or `drop N-M` expected\n" where; exit 2)
         else if starts "options " d then c.options <- String.trim (after "options " d)
+        else if starts "inputs from " d then c.inputs_from <- String.trim (after "inputs from " d)
+        else if starts "inputs |" d then (
+          let t = after "inputs |" d in
+          c.inputs <- c.inputs @ [ (if starts " " t then after " " t else t) ])
         else if starts "expect " d then c.expect <- after "expect " d
         else if starts "note " d || d = "note" then ()
         else (Printf.eprintf "%s: unknown line of a case\n" where; exit 2)
       done;
       if c.base = "" || c.expect = "" then (Printf.eprintf "%s:%d: case %s needs `of` and `expect`\n" path c.at c.cname; exit 2);
+      if c.inputs <> [] && c.inputs_from <> "" then (
+        Printf.eprintf "%s:%d: case %s has both `inputs |` lines and `inputs from`\n" path c.at c.cname; exit 2);
       cases := c :: !cases)
     else (Printf.eprintf "%s: `listing` or `case` expected\n" where; exit 2)
   done;
@@ -269,7 +279,7 @@ let () =
     | _header :: rows -> rows
     | [] -> prerr_endline "empty table"; exit 2 in
   let out = Filename.temp_file "vm_verdicts" ".json" and err = Filename.temp_file "vm_verdicts" ".err"
-  and copy = Filename.temp_file "vm_verdicts" ".sysprog" in
+  and copy = Filename.temp_file "vm_verdicts" ".sysprog" and inputs = Filename.temp_file "vm_verdicts" ".inputs" in
   let folder = copy ^ ".d" in
   let failures = ref 0 and ran = ref 0 in
   List.iteri (fun i row ->
@@ -325,7 +335,15 @@ let () =
                    (if List.for_all (fun r -> count r = "0") rules then "no-findings"
                     else String.concat " " (List.map (fun r -> Printf.sprintf "protocol_findings.%s.count=%s" r (count r)) rules)) in
              Printf.printf "ACTUAL %s:%d %s\n  expect %s\n" file c.at c.cname line) in
-         check ~vm ~out ~err ~complain ~actual ~where listing c.options c.expect) cases) files);
-  List.iter (fun f -> try remove f with Sys_error _ -> ()) [ out; err; copy; folder ];
+         let extra =
+           if c.inputs <> [] then (write inputs (String.concat "\n" c.inputs ^ "\n"); [ "--inputs"; inputs ])
+           else if c.inputs_from <> "" then (
+             let source = Filename.concat (Lazy.force repository) c.inputs_from in
+             if not (Sys.file_exists source) then (
+               Printf.eprintf "%s: %s is not in the repository\n" where c.inputs_from; exit 2);
+             [ "--inputs"; source ])
+           else [] in
+         check ~vm ~out ~err ~complain ~actual ~extra ~where listing c.options c.expect) cases) files);
+  List.iter (fun f -> try remove f with Sys_error _ -> ()) [ out; err; copy; folder; inputs ];
   Printf.printf "%d rows and cases, %d failures\n" !ran !failures;
   if !failures > 0 then exit 1

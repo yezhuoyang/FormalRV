@@ -276,7 +276,7 @@ See `out/RESULTS_G.txt`.
   retains storage or returns or consumes the frame's, as alternatives are; then it is walked in place
   as before, so the staircase benefit of `9dabe3ba` is kept. A bounded selector whose interval is the
   arm's single label always runs the arm, and keeps the old behaviour. Regression test:
-  `ftq_vm/test_bounded_table_inputs.py`, `test_optional_case_arm_storage_transfer_is_not_admitted`.
+  `ftq_vm/ocaml/test/cases/bounded_table_inputs.cases`, the seven cases `test_optional_case_arm_storage_transfer_is_not_admitted`.
 - **Gate** (base: the merged tree before the fix):
   - corpus 594 listings × 5 configurations: 2,970 identical; random differential cases: 5,436
     identical;

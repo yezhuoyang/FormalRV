@@ -80,7 +80,14 @@ let parse_json (s : string) : json =
 
 let rec field (j : json) = function
   | [] -> Some j
-  | k :: rest -> (match j with Obj fs -> (match List.assoc_opt k fs with Some v -> field v rest | None -> None) | _ -> None)
+  | k :: rest ->
+    (match j with
+     | Obj fs -> (match List.assoc_opt k fs with Some v -> field v rest | None -> None)
+     | Arr items ->
+       (match int_of_string_opt k with
+        | Some i when i >= 0 -> (match List.nth_opt items i with Some v -> field v rest | None -> None)
+        | _ -> None)
+     | _ -> None)
 
 let shown = function
   | None -> "<absent>"

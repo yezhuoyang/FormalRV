@@ -1,0 +1,359 @@
+listing l1
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 5000 ns }
+| program[data: 5, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 5 every 1000 ns:
+|     for 0 <= guard < T[i] every 0 ns:
+|       @0 ns H data[i]
+
+listing l2
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 2 every T[0] ns:
+|     @0 ns H data[0]
+
+listing l3
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 2 total, runtime: 10000 ns }
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=1 ancilla[0]
+|   case 1 - (1 - T[0]%2):
+|     1:
+|       @1500 ns release_ancilla count=1 ancilla[0]
+|   @2000 ns request_ancilla count=1 ancilla[1]
+|   @4000 ns release_ancilla count=1 ancilla[1]
+
+case test_all_boolean_tables_are_bounded
+  of l1
+  inputs | T=bound[5,0,1]
+  note a table known only by its bound against each of its 32 contents: the bound run is not below any of them
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 universally_bounded_tables.0.name=T universally_bounded_tables.0.extent=5 universally_bounded_tables.0.lower_inclusive=0 universally_bounded_tables.0.upper_inclusive=1 no-findings
+
+case test_all_boolean_tables_are_bounded.2
+  of l1
+  inputs | T=[0, 0, 0, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=5 dynamic_instruction_count=0 services=0,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.3
+  of l1
+  inputs | T=[0, 0, 0, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.4
+  of l1
+  inputs | T=[0, 0, 0, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.5
+  of l1
+  inputs | T=[0, 0, 0, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.6
+  of l1
+  inputs | T=[0, 0, 1, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.7
+  of l1
+  inputs | T=[0, 0, 1, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.8
+  of l1
+  inputs | T=[0, 0, 1, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.9
+  of l1
+  inputs | T=[0, 0, 1, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.10
+  of l1
+  inputs | T=[0, 1, 0, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.11
+  of l1
+  inputs | T=[0, 1, 0, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.12
+  of l1
+  inputs | T=[0, 1, 0, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.13
+  of l1
+  inputs | T=[0, 1, 0, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.14
+  of l1
+  inputs | T=[0, 1, 1, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.15
+  of l1
+  inputs | T=[0, 1, 1, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.16
+  of l1
+  inputs | T=[0, 1, 1, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.17
+  of l1
+  inputs | T=[0, 1, 1, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.18
+  of l1
+  inputs | T=[1, 0, 0, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.19
+  of l1
+  inputs | T=[1, 0, 0, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.20
+  of l1
+  inputs | T=[1, 0, 0, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.21
+  of l1
+  inputs | T=[1, 0, 0, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.22
+  of l1
+  inputs | T=[1, 0, 1, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.23
+  of l1
+  inputs | T=[1, 0, 1, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.24
+  of l1
+  inputs | T=[1, 0, 1, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.25
+  of l1
+  inputs | T=[1, 0, 1, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.26
+  of l1
+  inputs | T=[1, 1, 0, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.27
+  of l1
+  inputs | T=[1, 1, 0, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.28
+  of l1
+  inputs | T=[1, 1, 0, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.29
+  of l1
+  inputs | T=[1, 1, 0, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.30
+  of l1
+  inputs | T=[1, 1, 1, 0, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.31
+  of l1
+  inputs | T=[1, 1, 1, 0, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.32
+  of l1
+  inputs | T=[1, 1, 1, 1, 0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_all_boolean_tables_are_bounded.33
+  of l1
+  inputs | T=[1, 1, 1, 1, 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 no-findings
+
+case test_exact_addresses_times_and_storage_cannot_be_invented
+  of l1
+  drop 5-9
+  after 4 |   resource { qubits: 8 total, runtime: 100000 ns }
+  after 4 | program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+  after 4 |   @0 ns H data[T[0]]
+  inputs | T=bound[1,0,1]
+  note a bounded cell is not an address, a time, a period or a register width
+  expect status=ERROR code=NONUNIFORM_LOOP line=7
+
+case test_exact_addresses_times_and_storage_cannot_be_invented.2
+  of l1
+  drop 5-9
+  after 4 |   resource { qubits: 8 total, runtime: 100000 ns }
+  after 4 | program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+  after 4 |   @T[0] ns H data[0]
+  inputs | T=bound[1,0,1]
+  expect status=ERROR code=NONUNIFORM_LOOP line=7
+
+case test_exact_addresses_times_and_storage_cannot_be_invented.3
+  of l2
+  inputs | T=bound[1,0,1]
+  expect status=ERROR code=NONUNIFORM_LOOP line=7
+
+case test_exact_addresses_times_and_storage_cannot_be_invented.4
+  of l2
+  drop 6-8
+  after 5 | program[data: T[0], ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  inputs | T=bound[1,0,1]
+  expect status=ERROR code=NONUNIFORM_LOOP line=0
+
+case test_optional_case_arm_storage_transfer_is_not_admitted
+  of l3
+  inputs | T=[0]
+  note an arm walked in place that releases the parent ancilla (soundness audit S3): refused for the bound, as its skipping content is
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_optional_case_arm_storage_transfer_is_not_admitted.2
+  of l3
+  inputs | T=[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=1 dynamic_instruction_count=4 services=0,0,0,0,0,1 no-findings
+
+case test_optional_case_arm_storage_transfer_is_not_admitted.3
+  of l3
+  inputs | T=bound[1,0,1]
+  expect status=ERROR code=CASE_RETURNS_STORAGE line=8
+
+case test_optional_case_arm_storage_transfer_is_not_admitted.4
+  of l3
+  after 10 |     0:
+  after 10 |       skip
+  inputs | T=[0]
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_optional_case_arm_storage_transfer_is_not_admitted.5
+  of l3
+  after 10 |     0:
+  after 10 |       skip
+  inputs | T=[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=1 dynamic_instruction_count=4 services=0,0,0,0,0,1 no-findings
+
+case test_optional_case_arm_storage_transfer_is_not_admitted.6
+  of l3
+  after 10 |     0:
+  after 10 |       skip
+  inputs | T=bound[1,0,1]
+  expect status=ERROR code=CASE_RETURNS_STORAGE line=8
+
+case test_optional_case_arm_storage_transfer_is_not_admitted.7
+  of l3
+  line 8 |   case T[0]:
+  inputs | T=bound[1,1,1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=1 dynamic_instruction_count=4 services=0,0,0,0,0,1 universally_bounded_tables.0.name=T universally_bounded_tables.0.extent=1 universally_bounded_tables.0.lower_inclusive=1 universally_bounded_tables.0.upper_inclusive=1 no-findings
+
+case test_optional_storage_return_is_not_admitted
+  of l2
+  line 6 | program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[0] every 0 ns:
+  line 8 |     @0 ns request_ancilla count=1 ancilla[0]
+  inputs | T=bound[1,0,1]
+  note an optional region may not hand storage back
+  expect status=ERROR code=GUARD_RETURNS_STORAGE line=7
+
+case test_rsa_width_values_and_huge_extents_are_lazy
+  of l1
+  line 8 |     for 0 <= guard < T[1000000000000+i]/2^2047%2 every 0 ns:
+  inputs | T=bound[1000000000005,0,32317006071311007300714876688669951960444102669715484032130345427524655138867890893197201411522913463688717960921898019494119559150490921095088152386448283120630877367300996091750197750389652106796057638384067568276792218642619756161838094338476170470581645852036305042887575891541065808607552399123930385521914333389668342420684974786564569494856176035326322058077805659331026192708460314150258592864177116725943603718461857357598351152301645904403697613233287231227125684710820209725157101726931323469678542580656697935045997268352998638215525166389437335543602135433229604645318478604952148193555853611059596230655]
+  note a bound of 2^2048-1 on 10^12+5 cells is not written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=5 dynamic_instruction_count=5 services=1,0,0,0,0,0 universally_bounded_tables.0.name=T universally_bounded_tables.0.extent=1000000000005 universally_bounded_tables.0.lower_inclusive=0 universally_bounded_tables.0.upper_inclusive=32317006071311007300714876688669951960444102669715484032130345427524655138867890893197201411522913463688717960921898019494119559150490921095088152386448283120630877367300996091750197750389652106796057638384067568276792218642619756161838094338476170470581645852036305042887575891541065808607552399123930385521914333389668342420684974786564569494856176035326322058077805659331026192708460314150258592864177116725943603718461857357598351152301645904403697613233287231227125684710820209725157101726931323469678542580656697935045997268352998638215525166389437335543602135433229604645318478604952148193555853611059596230655 no-findings
+
+case test_table_domain_and_malformed_bounds_refuse
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[5]%2 every 0 ns:
+  inputs | T=bound[5,0,1]
+  note a cell outside the extent and malformed bounds
+  expect status=ERROR code=TABLE_BOUNDS line=7
+
+case test_table_domain_and_malformed_bounds_refuse.2
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[5]%2 every 0 ns:
+  inputs | T=bound[0,0,1]
+  expect status=ERROR code=TABLE_BOUNDS line=7
+
+case test_table_domain_and_malformed_bounds_refuse.3
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[5]%2 every 0 ns:
+  inputs | T=bound[6,2,1]
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_table_domain_and_malformed_bounds_refuse.4
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[5]%2 every 0 ns:
+  inputs | T=bound[6,0]
+  expect status=ERROR code=INPUT_SYNTAX line=1
+
+case test_table_domain_and_malformed_bounds_refuse.5
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[5]%2 every 0 ns:
+  inputs | T=bound[6,-1,1]
+  expect status=ERROR code=INPUT_VALUE line=1
+
+case test_table_domain_and_malformed_bounds_refuse.6
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[5]%2 every 0 ns:
+  inputs | T=bound[6,0,1]
+  inputs | T=[1]
+  expect status=ERROR code=INPUT_DUPLICATE line=2
+
+case test_unbounded_repetition_and_resource_mutations_refuse
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[0] every 0 ns:
+  inputs | T=bound[1,0,2]
+  note a bound above one trip, and the same guard on a missing qubit
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=7
+
+case test_unbounded_repetition_and_resource_mutations_refuse.2
+  of l2
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[0] every 0 ns:
+  line 8 |     @0 ns H data[1]
+  inputs | T=bound[1,0,1]
+  expect status=ERROR code=REGISTER_BOUNDS line=8
+
+case test_unbounded_repetition_and_resource_mutations_refuse.3
+  of l2
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 0 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   for 0 <= guard < T[0] every 0 ns:
+  inputs | T=bound[1,0,1]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0

@@ -74,10 +74,11 @@ gradual, trust path first.
 | 2026-10-11 | The Python audit drivers and the JSON records they wrote, by owner decision ("Deleting both"): all 82 Python files under `FormalRV/Examples/`, 27 of the 36 under `scripts/vm_audits/`, 18 modules of `ftq_vm/` (the seven audit runners, the opaque-call benchmark, eight case builders, the Lean module finder, the machine-sensitivity analysis), and 46 test modules whose every VM call is a case (262 tests), those with a case where the two VMs disagree included: the READMEs that quoted a Python-only refusal now say what the OCaml VM does. 143 JSON records deleted (139 of the 199 under `FormalRV/Examples`, four under `FormalRV/Audit/Resource/PaperInputs`; 8.8 MB). Nineteen cases added for the listings three drivers ran the OCaml VM on (`cainxu_code_blocks`, `resource_paper_scale`, `system_symbolic`): 2,300 cases in 141 files | −173 | 384 |
 | 2026-10-11 | `scripts/validation/legacy/` deleted (25 numerical checks of old revisions and their README; owner: no legacy, no dated code). Nothing imported them; they were cited by name in comments of 16 Lean files (below) and in three dated documents | −25 | 359 |
 | 2026-10-11 | Scripts with no user left among code, CI and drivers: the audit's reproducers and the S2 design checks (`docs/maintenance/soundness-2026-10-10/`, 10 scripts with their outputs; they ran against the program before its repair), `scripts/rewriters/` (4 one-off rewriters that had run, and the record one of them wrote), four surveys of `scripts/surveys` (`census_resource_columns`, `inventory_artifact_bindings`, `measure_expr_sizes`, `survey_chain_graph`), `scripts/artifact_checks/check_zz_system_compilation.py` | −19 | 340 |
+| 2026-10-11 | Three test modules that drove only the OCaml VM (`test_bounded_table_inputs`, `test_ocaml_magic_factories`, `test_ocaml_decoder_latency`; 19 tests, 79 VM runs) are 79 cases of `bounded_table_inputs.cases`, `magic_factory_contracts.cases` and `decoder_latency_model.cases`. The case form gained `inputs | TEXT` / `inputs from PATH` (the file given with `--inputs`), and a field path may index a list | −3 | 337 |
 
 ## The test modules that remain (2026-10-11)
 
-78 of 169. What each group waits for:
+75 of 169. What each group waits for:
 
 - 12 fully ported modules. Four are imported by a test that stays (`test_decode_batching`,
   `test_encoder_phase`, `test_shared_gadgets`, `test_split_binding`). Seven assert more than VM
@@ -90,9 +91,10 @@ gradual, trust path first.
 - 42 modules with a test that makes no VM call (it checks the output of a Python analysis:
   guard paths, potential SSA, decode responses) or a call that was not compared (changed in
   memory, other arguments). They go with the analyses.
-- 24 modules that were not part of the comparison: they run the OCaml VM through
+- 21 modules that were not part of the comparison: they run the OCaml VM through
   `ftq_vm/symbolic.py` (those cases are OCaml VM runs already and move to the dune test as they
-  are), build the compiler, or test other Python modules.
+  are; the three that used nothing else moved on 2026-10-11, the others also call the Python VM
+  or a Python analysis in some test), build the compiler, or test other Python modules.
 
 Nine modules of `scripts/vm_audits/` and six of the audit-era modules of `ftq_vm/` remain because
 something that stays imports them: `audit_cainxu_code_blocks.py` (the LP24 basis generator
