@@ -90,12 +90,46 @@ after `255e1a85` are not separated from one another on it); that sample spends 2
 evaluating expressions, against 8% for the whole listing. GE2021's VM audit is about 26 to 27
 minutes, not yet the 20 aimed at.
 
+## 2026-10-11: each paper against the target (compile and VM audit under 30 minutes, i9-13900F, 32 GB)
+
+| Paper | Compile, before | Compile, now | VM, before | VM, now | Sum now |
+|---|---|---|---|---|---|
+| GidneyEkera2021 (title machine) | 33 min, 7.5 GB (2026-10-10, two passes) | 127 s, 6.0 GB (one pass, `keep-routes`; compiler `c7c08390`, measured by formalrv-17) | 2,275 cpu-s, 38 min, 8.9 GB | 1,620 cpu-s, 27.7 min, 9.7 GB | 29.8 min |
+| Gidney2025 (paper machine `PaperMachine_q1M` for the compile, current point for the VM) | about 5 min | 131 s (head compiler, 2026-10-11) | 245 cpu-s (q1M) | 242 to 261 cpu-s, 4.5 min, 8.0 GB (current point) | about 7 min |
+| CainXu2026 | 3,722 s (M6) and 10,806 s (M7), both of the superseded unary-lookup program | no listing: the decoded program's staged compile was stopped by the memory guard inside the scheduler after 319 s, at a 9.8 GB working set with 2 GB free (24 units placed) | not completed: about 30 GB wanted on 2026-10-08 (M7) | no listing to walk; on the unary listing the VM now holds 4.2 GB (below) and is limited by time | none |
+
+Every verdict in the "now" columns equals the recorded one field by field; the gates are those of the first section.
+
+**The VM's memory on Cain–Xu (`38577cab`).** On the unary listing (5.6 million lines; three fan-ladder gadgets of 2.28, 1.61 and
+1.07 million lines) the VM passed 7.2 GB after 170 s and grew by about 30 MB/s. A picture of the live heap at 120 cpu-s
+(`FORMALRV_VM_MEMPROF_LIVE=1`, below): 4.4 GB, of which 66% under `check_frame.cover` → `defer_kind`, 17% the parsed listing and
+15% parsed sites. `defer_kind` kept one "these two parametric sites alias only through their bases" obligation per pair of
+sites and merged them into forbidden intervals when the frame ended. They are now merged as they arrive (an ordered map of
+intervals per kind and per symbolic part of the difference of the two bases); the frame emits the same obligations. The heap
+then stays at 4.0 to 4.25 GB (79 minutes, 105 million summary nodes, 502 gadget walks and 1,867 reuses; the run was stopped
+there, the listing being superseded).
+
+**What is left for Cain–Xu.**
+- The compiler's scheduler: the heap goes from 4.6 to 10 GB over the fan ladders and the logical frames, before the program's
+  own gadgets are scheduled (the Cain–Xu lane's work).
+- The VM's time: in the first 600 cpu-s on the unary listing `check_frame` is 70% (its `cover` 55%), and 37% of all time is
+  the sort of a search's hits by sequence number (`index_overlapping`): for a target, every live entry of a group of another
+  symbolic shape of the same register is a hit when the interval of the difference of the two shapes is wide, so a `cover` costs
+  the number of live entries, and each hit then passes the disjointness tests and `defer_kind`. The fan ladders are walked again
+  for every call instance a summary cannot serve. The same merging that fixed the memory (one interval set per group, not one
+  entry per site) is the candidate for `cover`; it has to give the same obligations and the same refusals.
+- An earlier run on M6 ended in `NONUNIFORM_LOOP` (below); whether the decoded program has that loop shape is not known until
+  it has a listing.
+
 ## How to profile
 
 * VM: `FORMALRV_VM_MEMPROF=FILE[:RATE]` writes an allocation profile by call stack (`Gc.Memprof`);
   with `FORMALRV_VM_MEMPROF_TIME=1` each sample is weighted by the CPU time since the previous one
   (a CPU profile sampled at allocation points; on Windows the clock moves in 15.6 ms ticks, so
   RATE 1e-4 is a good start). `FORMALRV_VM_DIAG=FILE` gives inclusive CPU per walked gadget.
+  With `FORMALRV_VM_MEMPROF_LIVE=1` the file also has `live…` lines: the samples still reachable at exit, by the stack that
+  allocated them, an estimate of what holds the heap; with `FORMALRV_VM_TIME_LIMIT=S` the VM stops itself after S cpu seconds,
+  so the two give the heap at that moment (how the table of `defer_kind` was found).
 * Compiler: `SYSC_PROFILE=1` (phase and per-gadget times); `SYSC_P6_ONLY=UNIT` with
   `SYSC_P6_ONLY_OUT=FILE` schedules one unit and its callees and writes its body, a byte-level
   check for a scheduler change.
