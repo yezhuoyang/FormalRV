@@ -709,7 +709,9 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
    helper whose every gate has its route is not exempt, and its calls are not read here.
 
    WHAT IS PROVED, for every call of such a helper, under the facts of the loops and dispatch
-   arms around it and the unit's carried `requires`:
+   arms around it and the unit's carried `requires` (its unquantified comparisons; for a data
+   call they do not prove, also its quantified conjuncts `∀ v < h . x REL y`, each at the binders
+   of the loops around the call whose trips are proved below h):
      - a data-register helper: for a data family F of the helper's code, base(F) its offset
        in the `.qec` program layout (the earlier families' counts times their codes' sizes,
        as `Qec_families.admit` lays them out) and count(F) its declared count,
@@ -930,6 +932,13 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
              | Requires.Eq -> [ (y, x); (x, y) ]
              | Requires.Ne -> [])
         | _ -> []) g.Qec_ast.grequires in
+  (* a unit's quantified conjuncts with no premise and one comparison, `∀ v_1 < h_1 . ... . x REL y`:
+     instantiated at the loops around a call (`instances`, in `calls` below) *)
+  let quantified_of (name : string) : Requires.clause list =
+    match List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = name) q.Qec_ast.gadgets with
+    | None -> []
+    | Some g -> List.filter (fun (cl : Requires.clause) ->
+        cl.Requires.qvars <> [] && cl.Requires.premise = [] && List.length cl.Requires.disj = 1) g.Qec_ast.grequires in
   (* the helpers whose listing body uses the exemption *)
   let exempt : (string, bool) Hashtbl.t = Hashtbl.create 8 in
   let exempt_helper (callee : string) : bool = match Hashtbl.find_opt exempt callee with
@@ -1163,6 +1172,45 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
       | F.Arm (_, sel, k) -> arm_facts sel k
       | F.Guard _ -> []) frames in
     let is_loop = function F.Loop _ -> true | _ -> false in
+    (* The unit's quantified conjuncts at the loops around a point.  Each variable v of a conjunct
+       `∀ v < h . ...` takes a binder w of an enclosing loop whose trips are proved below the bound
+       (w + 1 <= h, under the scopes' own facts and the unconditional conjuncts); the conjunct's
+       comparison at those binders is then a fact there, as `requires_of` gives the unquantified
+       ones.  The conjunct speaks of the unit's formals and its own variables only, so a binder is
+       put for a variable and nothing else is renamed. *)
+    let quantified = quantified_of name in
+    let instance_memo : (string, (idx * idx) list) Hashtbl.t = Hashtbl.create 16 in
+    let instances (frames : F.frame list) : (idx * idx) list =
+      if quantified = [] then [] else
+      let binders = List.filter_map (function F.Loop (_, v, _, _, _) -> Some v | _ -> None) frames in
+      if binders = [] then [] else
+      let key = String.concat "," (List.map (function
+        | F.Loop (i, _, _, _, _) -> "l" ^ string_of_int i
+        | F.Guard i -> "g" ^ string_of_int i
+        | F.Arm (i, _, k) -> Printf.sprintf "a%d:%d" i k) frames) in
+      match Hashtbl.find_opt instance_memo key with
+      | Some r -> r
+      | None ->
+          let ctx = mk_ctx (facts_of frames @ requires) in
+          let r = List.concat_map (fun (cl : Requires.clause) ->
+            let rec assign env = function
+              | [] ->
+                  let at e = fold (subst_idx env e) in
+                  (match cl.Requires.disj with
+                   | [ a ] ->
+                       let x = at a.Requires.lhs and y = at a.Requires.rhs in
+                       (match a.Requires.rel with
+                        | Requires.Lt -> [ (y, Add (x, Lit 1)) ]
+                        | Requires.Le -> [ (y, x) ]
+                        | Requires.Eq -> [ (y, x); (x, y) ]
+                        | Requires.Ne -> [])
+                   | _ -> [])
+              | (v, bound) :: rest ->
+                  List.concat_map (fun w ->
+                    if geq' ctx (fold (subst_idx env bound)) (Add (Var w, Lit 1))
+                    then assign ((v, Var w) :: env) rest else []) binders in
+            assign [] cl.Requires.qvars) quantified in
+          Hashtbl.replace instance_memo key r; r in
     (* another statement's own scopes, with their binders renamed apart from the call's *)
     let rename (frames : F.frame list) : (string * idx) list * F.frame list =
       List.fold_left (fun (env, acc) fr -> match fr with
@@ -1301,6 +1349,12 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
             (* the data register's end in a layout of this code alone: n times the families' counts *)
             let total = List.fold_left (fun acc (_, _, count) -> Add (acc, Mul (count, Lit n))) (Lit 0) fams in
             if List.exists (fun (_, base, count) -> aligned cctx base (Mul (count, Lit n))) mine then incr data_extent
+            else if (match instances cframes with
+                     | [] -> false
+                     | more ->
+                         let ictx = mk_ctx (cfacts @ more) in
+                         List.exists (fun (_, base, count) -> aligned ictx base (Mul (count, Lit n))) mine)
+            then incr data_extent
             else if uniform && families <> [] && geq' cctx (Add (b, Lit n)) (Add (total, Lit 1)) then
               fail callee "%s does not name one block: its window [b, b + %d) is proved to end past the data register [0, %s) of the code `%s`" window n (pp (fold total)) hc
             else if uniform

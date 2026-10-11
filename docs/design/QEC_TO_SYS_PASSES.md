@@ -441,6 +441,18 @@ they touch only the invented band and the outcome records. The cat size is cappe
   data-family block (`b = base + k*n` within the family's extent, or aligned only in a single-code
   layout), or a block of a `patch`-tagged request not released before the call ends. A call it cannot
   prove makes the helper keep every route (the compile runs again) or the listing is refused.
+- *A data call in a multi-code layout (2026-10-10).* A gadget placed in a family addresses its wires
+  from its data base, and a round call on the strided wire `base + 3*k` is inside the family only
+  if `rv_database + base + 3*k` is below the family's end at every trip. The `.qec` states the lower
+  end of a placed gadget's footprint always; with `prepare_qec --opt family-extents` it also states
+  the upper end, quantified over the trips the footprint was bounded over
+  (`∀ t1 < W . rv_database + (base + 3*t1) + 1 ≤ 1695`; `Lower_passes`). Both hold at every call
+  because each call site's footprint is proved inside the family when the gadget is placed
+  (`Data_footprint.assign`). L2b reads a unit's unquantified conjuncts first; for a data call they
+  do not prove, it instantiates the unit's quantified conjuncts with no premise at the binders of
+  the loops around the call whose trips are proved below the bound, and tries again. Test:
+  `compiler/test/family_extents.ml` (a two-family fixture, with two controls: a conjunct over one
+  trip fewer, and one ending a wire later, prove nothing).
 - *Rests elsewhere.* "Inside the register" for an aligned-only data call rests on the VM's register
   bound and on K6; the `patch` tag is trusted (K6 ties it to the compiler's block).
 - *Always on.* L1 checks that the program header prints the data width of the `.qec` layout, and

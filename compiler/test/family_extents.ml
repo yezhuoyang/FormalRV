@@ -1,0 +1,94 @@
+(* `prepare_qec --opt family-extents` and the round-block check that uses it.
+
+   A two-family layout, Cold (the yoked fixture) on wires [0, 4) and Hot (surface d=3, one block per
+   wire) on [4, 16).  The gadget `sweep(W, base)` measures X on the strided wires base + 3*k, k < W;
+   its one call, `sweep(4, 4)`, places it in Hot.  Checked:
+   - without the option the `.qec` carries the lower end of the footprint only (as before), and the
+     staged compiler under `local-rounds` cannot tell that every round call of `sweep` names a block
+     of Hot, so the data round helper keeps its routes;
+   - with it, `sweep` carries `∀ t1 < W . rv_database + (base + t1*3) + 1 ≤ 16`, the round-block
+     check instantiates it at the loop around the call, and the helper's calls are proved inside the
+     family's extent;
+   - the option changes the `requires` lines only;
+   - controls: the same conjunct over one trip fewer (`∀ t1 < W - 1`), or ending one wire later
+     (`≤ 17`), does not prove the call, so the instance is used only where it covers the trip and
+     only for what it says. *)
+open Formalrv_compile
+
+let check label ok = if not ok then failwith ("family extents: " ^ label)
+let has text needle =
+  let n = String.length needle in
+  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
+  go 0
+
+let machine_text = String.concat "" [
+  "machine { qubits: 1000000 total, factories: 1 total, max_parallel_gates: 64 total, ";
+  "decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ";
+  "ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, ";
+  "route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, ";
+  "pauli_frame_update_ns: 25 ns }\n" ]
+let spec_text =
+  "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n\
+   spec sweep:\n  resource { qubits: 1000000 total, runtime: 100000000000 ns, gates: 64 total, factories: 1 total, \
+   decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, \
+   ancilla_bandwidth: 64 qubits/us }\n"
+
+let src = "code surface d=3\ngadget sweep(W, base):\n  for 0 <= k < W:\n    measure X data[base + 3*k] -> c[k]\n\
+           program[q: 16, c: 4]:\n  sweep(4, 4)\n"
+let layout_text = "Cold YokedSurface2D_d3_w4 d=12 wires=[0, 4)\nHot surface d=3 wires=[4, 16)\n"
+
+let prepare ~extents yoked =
+  let src = { (Qppm_parse.parse_file src) with Qppm_ast.codes_decl = yoked } in
+  let layout = Code_layout.parse ~declared:yoked layout_text in
+  let surface = Code.resolve ~declared:yoked "surface" 3 in
+  let cell = Optional_passes.family_extents.Optional_passes.cell in
+  let was = !cell in
+  cell := extents;
+  Fun.protect ~finally:(fun () -> cell := was) @@ fun () ->
+  let r = Qec_lowering.compile_with Qec_lowering.Chain ~layout surface src in
+  check "the layout lowers without drops" (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0);
+  let carried = Qec_families.carry_obligations r.Rules1.file in
+  Qec_print.render carried.Qec_families.file
+
+let compile text =
+  let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
+      (String.split_on_char '\n' text)) in
+  let f = Qec_text_input.parse text in
+  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "route-rounds"; "local-rounds" ]
+      ~machine:(Sysc_machine.of_text machine_text) ~spec_text f in
+  out
+
+let replace text a b =
+  let n = String.length a in
+  let rec go i = if i + n > String.length text then failwith ("family extents: no " ^ a)
+    else if String.sub text i n = a then String.sub text 0 i ^ b ^ String.sub text (i + n) (String.length text - i - n)
+    else go (i + 1) in
+  go 0
+
+let () =
+  let fixture = match Sys.argv with [| _; f |] -> f | _ -> failwith "usage: family_extents FIXTURE.qec" in
+  let yoked = (Qec_text_input.parse (Artifact_io.read_file fixture)).Qec_ast.codes in
+  let plain = prepare ~extents:false yoked and ext = prepare ~extents:true yoked in
+  let lines text = String.split_on_char '\n' text in
+  let is_requires l = String.starts_with ~prefix:"requires" (String.trim l) in
+  let lower = "requires 4 ≤ rv_database + base" in
+  let upper = "(∀ t1 < W . rv_database + (base + 3*t1) + 1 ≤ 16)" in
+  check "without the option `sweep` carries the lower end only"
+    (List.map String.trim (List.filter is_requires (lines plain)) = [ lower ]);
+  check "with it `sweep` carries the upper end over its trips"
+    (List.map String.trim (List.filter is_requires (lines ext)) = [ lower ^ " ∧ " ^ upper ]);
+  check "the option changes the `requires` lines only"
+    (List.filter (fun l -> not (is_requires l)) (lines plain) = List.filter (fun l -> not (is_requires l)) (lines ext));
+  let proved (out : Sysc.output) = List.exists (fun l -> has l "L2 round blocks: 1 calls" && has l "1 data calls inside a data family's extent") out.Sysc.report in
+  let routed (out : Sysc.output) = List.exists (fun l ->
+    has l "L2 round blocks, routed: `surfaceRound__Surface` keeps every route" && has l "not proved to be a block inside a data family") out.Sysc.report in
+  let p = compile plain in
+  check "without the conjunct the data round helper keeps its routes" (routed p && not (proved p));
+  let e = compile ext in
+  check "with it the round call is proved inside the family's extent" (proved e && not (routed e));
+  (* controls *)
+  let fewer = compile (replace ext "t1 < W ." "t1 < W - 1 .") in
+  check "a conjunct over one trip fewer does not prove the call" (routed fewer && not (proved fewer));
+  let looser = compile (replace ext "+ 1 ≤ 16)" "+ 1 ≤ 17)") in
+  check "a conjunct ending one wire later does not prove the call" (routed looser && not (proved looser));
+  print_endline "ok   family extents: carried, used by the round-block check, 2 controls"

@@ -76,6 +76,8 @@ let window_completion = make "window-completion" "FORMALRV_WINDOW_COMPLETION" "Q
   "with surgery-windows: a two-body product group is measured in every block by one window over the orbits it touches, completed by dummy ports (each the identity up to a Pauli frame)"
 let merge_windows = make "merge-windows" "FORMALRV_MERGE_WINDOWS" "QEC"
   "a product group outside any loop, every factor a literal logical of a declared code without a symmetry, is measured by one surgery window: the merged code's rounds replace the cat-state product measurements and the merged block's extraction"
+let family_extents = make "family-extents" "FORMALRV_FAMILY_EXTENTS" "QEC"
+  "under a layout: a gadget placed in a code family carries the upper end of its data footprint as a `requires` conjunct, quantified over the trips it was bounded over (the lower end is always carried)"
 let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
   "a gadget whose body opens with its magic request receives the state from its caller (`magic_in`)"
 
@@ -84,7 +86,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; pipeline_carry; prefetch_magic; surgery_windows; window_completion;
-            merge_windows ]
+            merge_windows; family_extents ]
 
 let unselectable : (string * string) list = []
 

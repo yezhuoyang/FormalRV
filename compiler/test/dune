@@ -1233,6 +1233,13 @@
  (libraries formalrv_compile))
 
 (test
+ (name family_extents)
+ (modules family_extents)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
  (name check_requires_tool)
  (modules check_requires_tool)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec %{exe:../bin/check_qec_requires.exe})

@@ -290,6 +290,63 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
                ts
          | _ -> ()) f.gadgets
    | None -> ());
+  (* `family-extents`: THE UPPER END TOO.  A footprint term bounds a wire by [tlo, thi], `thi` naming
+     the largest trip t of each loop it was bounded over (t + 1 = h, Code_layout.term).  At every
+     call, the instantiated footprint is inside the family (Data_footprint.assign: proved at each
+     site of a context that keeps the global layout, and contained in the caller's own footprint at
+     a site of a placed caller), so `rv_database + thi + 1 <= family.hi` at the largest trips.  `thi`
+     is read only where it cannot decrease in a trip (`rises`), so the same holds at every trip:
+       ∀ t_1 < h_1 . ... . rv_database + thi + 1 <= family.hi
+     and an empty loop has no trip to bound.  A reader of the `.qec` instantiates it at a loop of
+     its own (the staged compiler's round-block check, Sysc_listing.round_blocks).  Only for a
+     family that ends at a literal wire, as the lower end; a term that is not read this way carries
+     nothing. *)
+  (match layout with
+   | Some _ when !(Optional_passes.family_extents.cell) ->
+       let tb = Data_footprint.table f.gadgets in
+       (* [e] does not decrease when the variable [t] grows: [t] stands only under sums, products,
+          as the minuend of a subtraction or the numerator of a quotient by a literal *)
+       let rec rises t (e : Gexpr.idx) = match e with
+         | Gexpr.Var _ | Gexpr.Lit _ -> true
+         | Gexpr.Add (a, b) | Gexpr.Mul (a, b) -> rises t a && rises t b
+         | Gexpr.Sub (a, b) -> rises t a && not (Gexpr.mentions t b)
+         | Gexpr.Div (a, Gexpr.Lit d) when d > 0 -> rises t a
+         | e -> not (Gexpr.mentions t e) in
+       List.iter (fun (g : Qppm_ast.gadget) ->
+         match placements g.gname, Data_footprint.footprint tb g.gname with
+         | Data_footprint.Placed fam, Data_footprint.Known ts
+           when (match Gexpr.fold fam.Code_layout.hi with Gexpr.Lit _ -> true | _ -> false) ->
+             let taken = g.gparams @ f.Qppm_ast.params @ [ Qec_ast.data_base_formal ] in
+             List.iter (fun (t : Code_layout.term) ->
+               (* the trips outermost first, each under a name of the clause's own *)
+               let eqs = List.rev t.Code_layout.eqs in
+               let used = ref taken in
+               let name i =
+                 let rec pick j =
+                   let n = if j = 0 then Printf.sprintf "t%d" i else Printf.sprintf "t%d_%d" i j in
+                   if List.mem n !used then pick (j + 1) else (used := n :: !used; n) in
+                 pick 0 in
+               let env = List.mapi (fun i (v, _) -> (v, Gexpr.Var (name (i + 1)))) eqs in
+               let s e = Gexpr.fold (Gexpr.subst_idx env e) in
+               let thi = s t.Code_layout.thi in
+               let qvars = List.map (fun (v, h) ->
+                 ((match List.assoc v env with Gexpr.Var n -> n | _ -> v), s h)) eqs in
+               (* no bound variable of the footprint (`rv_fp...`) is left unnamed *)
+               let closed e =
+                 let text = Gexpr.pp e and mark = "rv_fp" in
+                 let n = String.length text and m = String.length mark in
+                 let rec at i = i + m > n || (String.sub text i m <> mark && at (i + 1)) in
+                 at 0 in
+               if List.for_all (fun (v, _) -> rises v thi) qvars
+                  && closed thi && List.for_all (fun (_, h) -> closed h) qvars then
+                 Code_layout.carry (Some g.gname)
+                   { Requires.qvars; premise = []
+                   ; disj = [ { Requires.rel = Requires.Le
+                              ; lhs = Gexpr.fold (Gexpr.Add (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, thi), Gexpr.Lit 1))
+                              ; rhs = fam.Code_layout.hi } ] })
+               ts
+         | _ -> ()) f.gadgets
+   | _ -> ());
   let vgadgets = List.map (select_gadget ~placements c) f.gadgets in
   let vbody = Option.map (fun b ->
       Code_layout.with_facts (Code_layout.facts_of_unit None) (fun () ->
