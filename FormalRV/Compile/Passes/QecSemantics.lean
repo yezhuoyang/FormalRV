@@ -273,13 +273,14 @@ noncomputable def extractSchedule (checks : List (Matrix d d ℂ)) (y : Nat) (bi
 /-! ## §4. Statements -/
 
 /-- A guard selector's value: the XOR of its band, or one cell of the source record register at
-its source index (not frame-relative: source record indices are global).  A seam selector names
-bits this layer does not own and is refused. -/
+its source index (not frame-relative: source record indices are global), or the negation of a
+selector's value.  A seam selector names bits this layer does not own and is refused. -/
 def selector (env : Env) (s : State d) : CSel → Except Error Bool
   | .bits .cRec band _ => .ok (parity s.records (env.recAt band.lo) (env.recAt band.hi))
   | .bits .cSyn band _ => .ok (parity s.syndrome (env.synAt band.lo) (env.synAt band.hi))
   | .seam => .error (.unsupported "seam selector")
   | .src r i => .ok (s.source r (env.eval i))
+  | .not c => do let b ← selector env s c; pure (!b)
 
 /-- A guard holds when every selector does (nested `when`s conjoin). -/
 def selectors (env : Env) (s : State d) : List CSel → Except Error Bool

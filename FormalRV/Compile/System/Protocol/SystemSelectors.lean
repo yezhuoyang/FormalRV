@@ -54,6 +54,7 @@ def expectedGroups (env : String → Nat) (seam : Option RecordBand) :
       let tail ← expectedGroups env seam rest
       return Protocol.bandKeys env selected :: tail
   | .src _ _ :: _ => none
+  | .not _ :: _ => none
 
 def lower (seam : Option RecordBand) : List Selector → Option (List RecordBand)
   | [] => some []
@@ -63,6 +64,7 @@ def lower (seam : Option RecordBand) : List Selector → Option (List RecordBand
       let tail ← lower seam rest
       return selected :: tail
   | .src _ _ :: _ => none
+  | .not _ :: _ => none
 
 theorem lower_groups (env : String → Nat) (seam : Option RecordBand) (selectors : List Selector) :
     (lower seam selectors).map (List.map (Protocol.bandKeys env)) =
@@ -78,6 +80,7 @@ theorem lower_groups (env : String → Nat) (seam : Option RecordBand) (selector
       cases seam <;> simp [lower, expectedGroups, Option.bind, Option.map, ← ih]
       cases lower (some _) rest <;> rfl
     | src _ _ => rfl
+    | not _ => rfl
 
 def check (env : String → Nat) (seam : Option RecordBand) (source : List Selector)
     (actual : List RecordBand) : Bool :=

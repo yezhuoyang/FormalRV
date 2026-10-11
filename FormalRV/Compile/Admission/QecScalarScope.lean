@@ -27,8 +27,9 @@ theorem eval_congr {scope : List String} {e : IdxExpr} (accepted : closed scope 
 def band (b : Band) : List IdxExpr := [b.lo, b.hi]
 def factor (f : LFactor) : List IdxExpr := [f.patch, f.logical]
 def target (t : LTarget) : List IdxExpr := t.flatMap factor
-def selectors (ss : List CSel) : List IdxExpr :=
-  ss.flatMap (fun s ↦ match s with | .seam => [] | .bits _ b _ => band b | .src _ i => [i])
+def selector : CSel → List IdxExpr
+  | .seam => [] | .bits _ b _ => band b | .src _ i => [i] | .not s => selector s
+def selectors (ss : List CSel) : List IdxExpr := ss.flatMap selector
 def optional {α : Type} (f : α → List IdxExpr) (x : Option α) : List IdxExpr :=
   x.toList.flatMap f
 

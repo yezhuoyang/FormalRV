@@ -30,6 +30,7 @@ theorem selector (env : Environment) (offset : ProgramRelocation.Offsets) (above
   cases site with
   | seam => rfl
   | src _ _ => rfl
+  | not _ => rfl
   | bits reg band depth =>
       have fresh := held reg band depth rfl
       cases reg <;> simp [TargetExecution.Context.selector, ProgramRelocation.selector, fresh,

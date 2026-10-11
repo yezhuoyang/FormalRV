@@ -114,10 +114,11 @@ def csel : CSel → CSel → Bool
   | .bits r b d, .bits r' b' d' => decide (r = r') && band b b' && decide (d = d')
   | .seam, .seam => true
   | .src r i, .src r' i' => decide (r = r') && nexpr i i'
+  | .not s, .not s' => csel s s'
   | _, _ => false
 
 @[simp] theorem csel_iff (a b : CSel) : csel a b = true ↔ a = b := by
-  cases a <;> cases b <;> simp [csel, and_assoc]
+  induction a generalizing b <;> cases b <;> simp_all [csel, and_assoc]
 
 def csels : List CSel → List CSel → Bool := listB csel
 

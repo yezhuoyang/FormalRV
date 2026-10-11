@@ -145,6 +145,7 @@ def cSel : CSel → CSel
   | .bits r b _ => .bits r (cBand b) 0
   | .seam => .seam
   | .src r i => .src r (ce i)
+  | .not s => .not (cSel s)
 
 /-- A merge's bands in canonical form.  Its `commuting` annotation is R1's claim that the
 factors commute, a certificate the next layer checks (`commuting=required` asks it to); the ideal
@@ -201,10 +202,11 @@ theorem target_c (t : LTarget) : env.target (cTarget t) = env.target t := by
 
 omit [Fintype d] [DecidableEq d] in
 theorem selector_c (s : State d) (sel : CSel) : selector env s (cSel sel) = selector env s sel := by
-  cases sel with
+  induction sel with
   | seam => rfl
   | bits r b _ => cases r <;> simp only [cSel, cBand, selector, recAt_ce, synAt_ce]
   | src r i => simp only [cSel, selector, eval_ce]
+  | not x ih => simp only [cSel, selector, ih]
 
 omit [Fintype d] [DecidableEq d] in
 theorem selectors_c (s : State d) :

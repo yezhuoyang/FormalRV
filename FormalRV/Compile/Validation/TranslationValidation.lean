@@ -210,6 +210,7 @@ theorem Protocol.checkSelector_iff (p : Protocol) (e : Environment) (selector : 
   | seam => simp [Protocol.checkSelector]
   | bits reg band depth => cases reg <;> simp [Protocol.checkSelector]
   | src _ _ => simp [Protocol.checkSelector]
+  | not _ => simp [Protocol.checkSelector]
 
 def checkMeasurement (code : CodeBlock) (decls : List (String × String × Nat))
     (e : Environment) (fs : List PFactorS) (program : Prog) : Bool :=

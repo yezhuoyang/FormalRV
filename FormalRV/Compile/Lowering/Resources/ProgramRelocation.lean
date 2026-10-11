@@ -26,6 +26,7 @@ def selector (offset : Offsets) (above : Nat) : CSel → CSel
       .bits reg (if above < depth then band (offset.classical reg) b else b) depth
   | .seam => .seam
   | .src reg i => .src reg i
+  | .not s => .not (selector offset above s)
 
 def merged (offset : Offsets) (m : MergedBlock) : MergedBlock :=
   { m with manc := band offset.physical m.manc

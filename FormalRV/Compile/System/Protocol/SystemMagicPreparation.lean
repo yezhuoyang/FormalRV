@@ -24,10 +24,12 @@ open FormalRV.QParamSpecSys
 def blocks : MagicKind → Nat
   | .tState => 1
   | .cczState => 3
+  | .autoCczState => 9
 
 def stateCode : MagicKind → Nat
   | .tState => 0
   | .cczState => 1
+  | .autoCczState => 2
 
 /-- The exact two source leaves; only ordinary sequencing and explicit skips are flattened. -/
 def sourcePair (species : MagicKind) (count : IdxExpr) (band : Band) : List Prog :=

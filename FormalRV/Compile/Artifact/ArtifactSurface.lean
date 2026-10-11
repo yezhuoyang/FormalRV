@@ -146,9 +146,11 @@ def selector : CSel → String
   | .seam => "seam"
   | .bits r b _ => creg r ++ band b
   | .src r i => "source " ++ r.pretty ++ "[" ++ index i ++ "]"
+  | .not s => "¬" ++ selector s
 def selectors (xs : List CSel) : String := comma (xs.map selector)
 def proven (b : Bool) : String := if b then "proved" else "required"
-def magic : MagicKind → String | .tState => "|T>" | .cczState => "|CCZ>"
+def magic : MagicKind → String
+  | .tState => "|T>" | .cczState => "|CCZ>" | .autoCczState => "|AutoCCZ>"
 def callName (name : String) : String :=
   if name.startsWith "!rev!" && name.length > 5 then
     "uncompute " ++ (name.drop 5).toString else name

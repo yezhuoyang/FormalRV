@@ -40,6 +40,10 @@ inductive CSel where
   /-- A cell of the source record register: source register `reg` at source index `idx`, in
   source coordinates, so no loop or call relocates it. -/
   | src (reg : FormalRV.QParamPPM.CReg) (idx : IdxExpr)
+  /-- The negation of a selector, printed `¬s` (`when ¬c[..]:`, `frame on ¬c[..]`): the compiler's
+  `Qec_ast.SelNot`, written for a `when !m` arm and the other arm of a readout pair.  Never nested: the
+  readers refuse `¬¬`.  ⚠ APPENDED AT THE END, NEVER IN THE MIDDLE (see `MagicKind`). -/
+  | not (s : CSel)
   deriving DecidableEq, Repr
 
 structure SAddr where
@@ -99,6 +103,12 @@ inductive Region where
 
 inductive MagicKind where
   | tState | cczState
+  /-- `|AutoCCZ>` (S-ACCX, docs/design/CCZ_SELECTION_PASS.md §8): nine logical-ancilla blocks,
+  the `|CCZ>` state on the first three and three routing pairs linked from them
+  (`QParamPPM/CczTeleport/AutoAlgebra.autoPrepW`, `auto_prep`).  The compiler's
+  `Qec_ast.MAutoCczState`, printed `magic |AutoCCZ>`.  ⚠ APPENDED AT THE END, NEVER IN THE
+  MIDDLE: a module compiled against the older inductive must not misread a constructor. -/
+  | autoCczState
   deriving DecidableEq, Repr
 
 inductive PrepState where

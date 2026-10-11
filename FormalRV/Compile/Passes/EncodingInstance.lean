@@ -302,6 +302,7 @@ theorem groundWords_norm {cd ca : Nat} :
 def speciesOf : Delivery → Option FormalRV.QParamPPM.MagicSpecies
   | .magic .tState => some .tState
   | .magic .cczState => some .cczState
+  | .magic .autoCczState => none
   | .state .yPlus => some .yState
   | .state .plus => none
 

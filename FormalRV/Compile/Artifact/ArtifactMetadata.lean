@@ -45,6 +45,7 @@ def selector (depth : Nat) : CSel → Bool
   | .seam => true
   | .bits _ b actual => band b && actual == depth
   | .src _ i => expression i
+  | .not s => selector depth s
 def selectors (depth : Nat) (xs : List CSel) : Bool := xs.all (selector depth)
 def address (a : SAddr) : Bool := name a.fam && expression a.blk && expression a.log
 def totals (t : Totals) : Bool := expression t.tBits && expression t.tAnc && expression t.tQubits

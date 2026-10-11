@@ -820,8 +820,9 @@ def readSourceCell (text : List Char) :
   let (i, tail) ← cutBalanced ']' 0 0 [] chars
   return ((reg, ← parseIdxChars (trim i)), trim tail)
 
-/-- One selector: a merge's parity, a source record register cell, or a record band. -/
-def readSelector (depth : Nat) (text : List Char) : Option (CSel × List Char) :=
+/-- One selector without negation: a merge's parity, a source record register cell, or a record
+band. -/
+def readPlainSelector (depth : Nat) (text : List Char) : Option (CSel × List Char) :=
   if let some rest := consumePrefix "seam" text then some (CSel.seam, rest)
   else if (consumePrefix "source " (trim text)).isSome then do
     let ((reg, idx), rest) ← readSourceCell text
@@ -829,6 +830,13 @@ def readSelector (depth : Nat) (text : List Char) : Option (CSel × List Char) :
   else do
     let ((reg, band), rest) ← readRecord text
     some (CSel.bits reg band depth, rest)
+
+/-- One selector, `¬` before it for its negation (never `¬¬`: the selector after `¬` is plain). -/
+def readSelector (depth : Nat) (text : List Char) : Option (CSel × List Char) :=
+  if let some rest := consumePrefix "¬" (trim text) then do
+    let (s, rest) ← readPlainSelector depth (trim rest)
+    some (CSel.not s, rest)
+  else readPlainSelector depth text
 
 def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents : Parents)
     (text : List Char) : Option (Stmt × Parents) := do
@@ -865,7 +873,8 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
   else if let some (count, rest) := cut " magic " text then
     let (kind, rest) ← cut " -> LogicalAncilla" rest
     let kind ← if same kind "|T>" then some MagicKind.tState
-      else if same kind "|CCZ>" then some .cczState else none
+      else if same kind "|CCZ>" then some .cczState
+      else if same kind "|AutoCCZ>" then some .autoCczState else none
     let (b, tail) ← readBand rest
     if !tail.isEmpty then none else
       return (.magic kind (← parseIdxChars (trim count)) (some b), parents)
@@ -919,12 +928,17 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
     let (b, tail) ← readBand rest
     if !tail.isEmpty then none else return (.measLogical f b, parents)
   else if let some rest := consumePrefix "frame on " text then
+    -- `frame on ¬s ...`: the frame under the negation of the plain selector `s`
+    let (neg, rest) := match consumePrefix "¬" rest with
+      | some r => (true, trim r)
+      | none => (false, rest)
+    let wrap : CSel → CSel := fun s ↦ if neg then .not s else s
     if (consumePrefix "source " rest).isSome then
       let ((reg, idx), rest) ← readSourceCell rest
-      return (.condFrame [.src reg idx] (← readTarget (rest.length + 1) rest), parents)
+      return (.condFrame [wrap (.src reg idx)] (← readTarget (rest.length + 1) rest), parents)
     else
       let ((reg, band), rest) ← readRecord rest
-      return (.condFrame [.bits reg band depth] (← readTarget (rest.length + 1) rest), parents)
+      return (.condFrame [wrap (.bits reg band depth)] (← readTarget (rest.length + 1) rest), parents)
   else if let some rest := consumePrefix "frame " text then
     return (.frame (← readTarget (rest.length + 1) rest), parents)
   else none

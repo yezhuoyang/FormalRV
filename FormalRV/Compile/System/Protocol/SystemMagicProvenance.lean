@@ -16,6 +16,7 @@ open FormalRV.QParamSpecSys FormalRV.Compile.SystemMagicPreparation
 def species : MagicKind → MagicUse.Species
   | .tState => .t
   | .cczState => .ccz
+  | .autoCczState => .autoCcz
 
 theorem species_tag (kind : MagicKind) : (species kind).tag = stateCode kind := by
   cases kind <;> rfl

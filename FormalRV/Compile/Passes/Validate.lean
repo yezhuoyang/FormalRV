@@ -867,6 +867,7 @@ theorem compile_sound_library_hygienicWith (hM : M.Laws) (E : Encoding M fam dc 
 
 def selSrcRegs : FormalRV.QParamQEC.Syntax.CSel → List FormalRV.QParamPPM.CReg
   | .src r _ => [r]
+  | .not s => selSrcRegs s
   | _ => []
 
 def stmtSrcRegs : FormalRV.QParamQEC.Syntax.Stmt → List FormalRV.QParamPPM.CReg

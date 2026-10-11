@@ -26,7 +26,7 @@ def instructionTag : Stmt → Nat
   | .alloc _ _ => 0 | .prepPlus _ => 1 | .request _ => 2
   | .mergeOp _ _ => 3 | .condMerge _ _ _ => 4 | .mergeBatch _ => 5
   | .extract _ _ => 6 | .split _ => 7 | .release => 8 | .decode _ _ => 9
-  | .magic .tState _ _ => 10 | .magic .cczState _ _ => 16
+  | .magic .tState _ _ => 10 | .magic .cczState _ _ => 16 | .magic .autoCczState _ _ => 18
   | .prepState _ _ => 11 | .frame _ => 12
   | .condFrame _ _ => 13 | .measLogical _ _ => 14 | .ppmRot _ => 15
   | .storeSrc _ _ _ => 17

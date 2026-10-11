@@ -21,6 +21,7 @@ theorem selector (ctx : TargetExecution.Context) (outer : CallFrame) (s : CSel) 
         nexpr_eval, Nat.add_assoc, Except.map]
   | seam => rfl
   | src _ _ => rfl
+  | not _ => rfl
 
 theorem selectors (ctx : TargetExecution.Context) (outer : CallFrame) (ss : List CSel) :
     ss.mapM (reframe outer ctx).selector =

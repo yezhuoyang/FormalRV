@@ -22,15 +22,19 @@ open FormalRV.System.SysProg
 inductive Species where
   | t
   | ccz
+  /-- `|AutoCCZ>`, nine blocks (`request_magic state=|AutoCCZ>`, tag 2).  Appended at the end. -/
+  | autoCcz
   deriving DecidableEq, Repr
 
 def Species.tag : Species → Nat
   | .t => 0
   | .ccz => 1
+  | .autoCcz => 2
 
 def speciesOf : Nat → Option Species
   | 0 => some .t
   | 1 => some .ccz
+  | 2 => some .autoCcz
   | _ => none
 
 structure Token where
