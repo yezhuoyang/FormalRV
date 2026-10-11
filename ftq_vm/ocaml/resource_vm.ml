@@ -49,7 +49,10 @@ let probe_on = Sys.getenv_opt "FORMALRV_VM_DIAG"<>None || Sys.getenv_opt "FORMAL
 let probe_bump k = if probe_on then Hashtbl.replace probe_sites k (1 + Option.value ~default:0 (Hashtbl.find_opt probe_sites k))
 (* FORMALRV_VM_MEMPROF=FILE[:RATE] (diagnostics only; no verdict depends on it): a statistical
    allocation profile by call stack (Gc.Memprof, RATE samples per allocated word, default 1e-6),
-   written at exit: which functions allocate the words the collector then has to scan. *)
+   written at exit: which functions allocate the words the collector then has to scan.
+   With FORMALRV_VM_MEMPROF_LIVE=1 the file also has `live` lines: the sampled words still
+   reachable at exit, by the stack that allocated them, which is what holds the memory.  Together
+   with FORMALRV_VM_TIME_LIMIT=S this is a picture of the heap after S cpu seconds. *)
 let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
   | None -> ()
   | Some spec ->
@@ -61,6 +64,8 @@ let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
     (* FORMALRV_VM_MEMPROF_TIME=1: weigh each sample by the process cpu time (microseconds) since
        the previous one instead of its words, a cpu profile sampled at the allocation points *)
     let timed = Sys.getenv_opt "FORMALRV_VM_MEMPROF_TIME" = Some "1" in
+    let live_mode = Sys.getenv_opt "FORMALRV_VM_MEMPROF_LIVE" = Some "1" in
+    let live : (string, int ref) Hashtbl.t = Hashtbl.create 4096 in
     let last = ref (Sys.time ()) in
     let record (a : Gc.Memprof.allocation) =
       let w = if not timed then a.Gc.Memprof.n_samples else begin
@@ -71,11 +76,20 @@ let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
       let key = String.concat ";" (List.rev names) in
       (match Hashtbl.find_opt stacks key with
        | Some r -> r := !r + w
-       | None -> Hashtbl.add stacks key (ref w))
-      end;
-      None in
+       | None -> Hashtbl.add stacks key (ref w));
+      if live_mode then begin
+        (* the block's samples, counted until it is freed: a sample stands for 1/RATE words *)
+        let words = a.Gc.Memprof.n_samples in
+        let cell = match Hashtbl.find_opt live key with
+          | Some r -> r | None -> let r = ref 0 in Hashtbl.add live key r; r in
+        cell := !cell + words;
+        Some (cell, words)
+      end else None
+      end else None in
+    let freed (cell, words) = cell := !cell - words in
     ignore (Gc.Memprof.start ~sampling_rate:rate ~callstack_size:64
-              { Gc.Memprof.null_tracker with Gc.Memprof.alloc_minor = record; alloc_major = record });
+              { Gc.Memprof.alloc_minor = record; alloc_major = record;
+                promote = (fun t -> Some t); dealloc_minor = freed; dealloc_major = freed });
     at_exit (fun () ->
       Gc.Memprof.stop ();
       let incl = Hashtbl.create 1024 and excl = Hashtbl.create 1024 and total = ref 0 in
@@ -92,6 +106,21 @@ let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
       Printf.fprintf o "samples %d rate %g\n" !total rate;
       dump "self" excl; dump "incl" incl;
       dump "stack" (let t = Hashtbl.create 1024 in Hashtbl.iter (fun k r -> Hashtbl.replace t k !r) stacks; t);
+      if live_mode then begin
+        let lincl = Hashtbl.create 1024 and lexcl = Hashtbl.create 1024 and ltotal = ref 0 in
+        Hashtbl.iter (fun key r -> if !r > 0 then begin
+          ltotal := !ltotal + !r;
+          let fs = String.split_on_char ';' key in
+          List.iter (fun f -> bump lincl f !r) (List.sort_uniq compare fs);
+          (match List.rev fs with f :: _ -> bump lexcl f !r | [] -> ()) end) live;
+        let ldump label t = Hashtbl.fold (fun k n acc -> (n, k) :: acc) t [] |> List.sort compare |> List.rev
+          |> List.iteri (fun i (n, k) -> if i < 300 then
+               Printf.fprintf o "%s %d %.1f%% %s\n" label n (100. *. float n /. float (max 1 !ltotal)) k) in
+        (* samples / rate words, 8 bytes each, estimates the live heap *)
+        Printf.fprintf o "live samples %d estimated_live_mb %.0f\n" !ltotal (float !ltotal *. 8. /. rate /. 1048576.);
+        ldump "liveself" lexcl; ldump "liveincl" lincl;
+        ldump "livestack" (let t = Hashtbl.create 1024 in Hashtbl.iter (fun k r -> if !r > 0 then Hashtbl.replace t k !r) live; t)
+      end;
       close_out o)
 let time_probe where =
   probe_bump where;
@@ -5846,15 +5875,34 @@ let interpret source =
   if not !validate_resources then summary else
   (* A read and a later write that overlap only through a parametric base alias: assumed
      disjoint here, checked at instantiation. *)
-  let disjoint=Hashtbl.create 4 in
+  (* Kept merged as they arrive: per kind and per symbolic part X of (write base - read base), the
+     union of the forbidden intervals of X, which is all [merge_disjointness] keeps of them (a
+     pair forbids [1 - write width - c, read width - 1 - c], c the constant of the difference).
+     One entry per pair of sites, merged only at the end of the frame, held gigabytes on a
+     gadget of a million statements. *)
+  let disjoint : (string * (string * Z.t) list, Z.t ZMap.t ref) Hashtbl.t=Hashtbl.create 4 in
+  let forbid lo hi m =
+    (* [m]: disjoint intervals lo -> hi, no two touching; the result has [lo, hi] as well *)
+    let lo,hi,m=match ZMap.find_last_opt (fun k -> Z.leq k lo) m with
+      | Some (k,h) when Z.geq h (Z.pred lo) -> k,Z.max h hi,ZMap.remove k m
+      | _ -> lo,hi,m in
+    let rec absorb hi m=match ZMap.find_first_opt (fun k -> Z.geq k lo) m with
+      | Some (k,h) when Z.leq k (Z.succ hi) -> absorb (Z.max hi h) (ZMap.remove k m)
+      | _ -> hi,m in
+    let hi,m=absorb hi m in
+    ZMap.add lo hi m in
   let defer_kind kind (r:site) (w:site) =
     if r.reg=w.reg && (has_param r.base || has_param w.base) && r.base.terms<>w.base.terms then (
-      let key=(kind,r.base,r.count,w.base,w.count) in
-      if not (Hashtbl.mem disjoint key) then (
-        incr disjoint_serial;
-        Hashtbl.replace disjoint key
-          (Printf.sprintf "%s:%s:%s:%d" kind (Z.to_string r.count) (Z.to_string w.count) !disjoint_serial,
-           combine 0 (-1) w.base r.base, Z.one));
+      let d=combine 0 (-1) w.base r.base in
+      let lo=Z.sub (Z.sub Z.one w.count) d.c and hi=Z.sub (Z.pred r.count) d.c in
+      if Z.leq lo hi then (
+        let cell=match Hashtbl.find_opt disjoint (kind,d.terms) with
+          | Some cell -> cell
+          | None -> let cell=ref ZMap.empty in Hashtbl.replace disjoint (kind,d.terms) cell; cell in
+        (* most pairs repeat an interval already covered *)
+        (match ZMap.find_last_opt (fun k -> Z.leq k lo) !cell with
+         | Some (_,h) when Z.geq h hi -> ()
+         | _ -> cell:=forbid lo hi !cell));
       true)
     else false in
   let ports=check_records ~defer_overlap:(defer_kind "D")
@@ -5864,7 +5912,12 @@ let interpret source =
   let opc=if Z.sign pf_frame.(0)=0 && Z.sign pf_frame.(1)=0 then summary.opc else (
     let a=Array.copy summary.opc in
     Array.iteri (fun i n->a.(pf_opc+i)<-Z.add a.(pf_opc+i) n) pf_frame; a) in
-  let summary={summary with obligations=merge_disjointness (summary.obligations @ Hashtbl.fold (fun _ o acc -> o :: acc) disjoint [])} in
+  let summary={summary with obligations=merge_disjointness (summary.obligations @
+    Hashtbl.fold (fun (kind,terms) cell acc ->
+      ZMap.fold (fun lo hi acc ->
+        incr disjoint_serial;
+        (Printf.sprintf "%s:%s:%s:%d" kind (Z.to_string (Z.succ hi)) (Z.to_string (Z.sub Z.one lo)) !disjoint_serial,
+         {c=Z.zero;terms}, Z.one) :: acc) !cell acc) disjoint [])} in
   let consumed=site_count_int 0 ports.consumed in
   if site_count_int 0 ports.returned-consumed<>summary.retained then fail 0 "ALLOCATION_ACCOUNTING" "transferred physical identities differ from quantitative retained storage";
   (* A consumed caller allocation stays reserved until the frame returns. Adding
