@@ -424,7 +424,7 @@ let root_services ~(machine : Sysc_machine.t) ~(params : Sysc_box.env)
    Sysc_lin.facts_gen, which only stamps memo entries and so must never repeat. *)
 let reset_pass_state () =
   List.iter (fun reset -> reset ())
-    [ Sysc_ir.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
+    [ Sysc_ir.reset; Sysc_box.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
     ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset ]
 
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
@@ -1478,6 +1478,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      maintenance contract, per block), so both are added for the most patch blocks held at once.
      Nothing here is read by a scheduling decision. *)
   let derived = if not derive then None else Some (timed "C1 contracts" (fun () ->
+    (* the listing's tables are final here: a sum met again is not evaluated again *)
+    Sysc_box.with_sums @@ fun () ->
     let bx = Option.get boxes in
     let cap = Sysc_machine.capacity machine in
     let fields = [| "gates", "total"; "factories", "total"; "decoders", "total"

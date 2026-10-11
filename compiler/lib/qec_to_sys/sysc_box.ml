@@ -47,6 +47,69 @@ let sum_limit = 65536
 
 type env = (string * itv) list
 
+(* ---- a sum met again ----
+
+   A sum of a known trip count is evaluated term by term, and a span or a time of a listing nests
+   them.  GidneyEkera2021's inverse QFT runs for a sum of 2.5 million terms, each two sums over the
+   steps of a word; one evaluation took 33 s, and the contract derivation made eight (the span at
+   the call, the times of the statements after it, the gadget's runtime and window, the program's
+   runtime, the root's services).
+
+   The interval of such a sum is a function of its trip count and of the intervals of its inputs:
+   the subterms of its body that mention no binder, the sum's own or one bound inside it
+   (`inputs`).  They are every place where the body reads the environment; every other node of
+   the body is built from them, from the binders and from the listing's tables (`node` below gives
+   a node's interval from its children's alone).  So inside `with_sums` a sum met again at the same
+   count and the same inputs has the interval found the first time: the QFT's inner sums are
+   evaluated at 2,027 word depths and not at 2.5 million pairs of trips, and its span once.
+
+   The memo is open only where the listing's tables no longer change (a term reads them): the
+   contract derivation.  Two sums alike in syntax are one.  A sum keeps at most `sum_memo_limit`
+   values; past that it is evaluated as before.  SYSC_BOX_CHECK=1: a sum met again is evaluated
+   again and the two compared. *)
+let sum_memo_limit = 65536
+
+(* A shared node is entered once under one set of binders (a body is a DAG whose tree can be
+   exponential); under an inner sum's binder it is read again: what was closed outside may
+   mention that binder. *)
+let inputs (w : string) (body : idx) : idx list =
+  let acc = ref [] in
+  let rec go bound entered (e : idx) = match e with
+    | Lit _ | RecBand _ -> ()
+    | _ when not (List.exists (fun v -> List.mem v bound) (expr_vars e)) ->
+        if not (List.memq e !acc) then acc := e :: !acc
+    | Var _ -> ()
+    | _ when PhysNode.mem entered e -> ()
+    | _ ->
+        PhysNode.replace entered e ();
+        match e with
+        | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> go bound entered a; go bound entered b
+        | Arr (_, a) | TableMax (_, a) -> go bound entered a
+        | IfLt (a, b, c, d) -> go bound entered a; go bound entered b; go bound entered c; go bound entered d
+        | Sum (v, n, b) -> go bound entered n; go (v :: bound) (PhysNode.create 16) b
+        | Lit _ | Var _ | RecBand _ -> () in
+  go [ w ] (PhysNode.create 16) body;
+  List.rev !acc
+
+module SumNode = Hashtbl.Make (struct
+  type t = idx
+  let equal a b = a == b || Gexpr.equal_shared a b
+  let hash = Hashtbl.hash
+end)
+
+type sums =
+  { met : (idx list * (int * itv list, itv) Hashtbl.t) SumNode.t   (* a sum: its inputs, its values *)
+  ; again : bool }                                                 (* SYSC_BOX_CHECK *)
+let sums : sums option ref = ref None
+let with_sums (f : unit -> 'a) : 'a =
+  match !sums with
+  | Some _ -> f ()
+  | None ->
+      sums := Some { met = SumNode.create 64; again = Sys.getenv_opt "SYSC_BOX_CHECK" = Some "1" };
+      Fun.protect ~finally:(fun () -> sums := None) f
+let reset () =
+  sums := None
+
 (* The interval of a compound node from its children's ([ev], under [env]); [sub] evaluates under
    another environment (a sum's body at one value of its binder, or over the binder's range). *)
 let node (ev : idx -> itv) (sub : env -> idx -> itv) (env : env) (e : idx) : itv =
@@ -121,12 +184,29 @@ let node (ev : idx -> itv) (sub : env -> idx -> itv) (env : env) (e : idx) : itv
        | Some 0 -> point 0
        | Some h when h = ln && h <= sum_limit ->
            (* a known trip count: term by term *)
-           let lo = ref (Some 0) and hi = ref (Some 0) in
-           for k = 0 to h - 1 do
-             let (lb, hb) = sub ((w, point k) :: env) body in
-             lo := lift2 add_s !lo (Some lb); hi := lift2 add_s !hi hb
-           done;
-           (lo_of !lo, !hi)
+           let terms () =
+             let lo = ref (Some 0) and hi = ref (Some 0) in
+             for k = 0 to h - 1 do
+               let (lb, hb) = sub ((w, point k) :: env) body in
+               lo := lift2 add_s !lo (Some lb); hi := lift2 add_s !hi hb
+             done;
+             (lo_of !lo, !hi) in
+           (match !sums with
+            | None -> terms ()
+            | Some m ->
+                let ins, values = match SumNode.find_opt m.met e with
+                  | Some x -> x
+                  | None -> let x = (inputs w body, Hashtbl.create 16) in SumNode.replace m.met e x; x in
+                let key = (h, List.map (sub env) ins) in
+                match Hashtbl.find_opt values key with
+                | Some r ->
+                    if m.again && terms () <> r then
+                      failwith ("Sysc_box (SYSC_BOX_CHECK): a sum met again has another value: " ^ pp e);
+                    r
+                | None ->
+                    let r = terms () in
+                    if Hashtbl.length values < sum_memo_limit then Hashtbl.replace values key r;
+                    r)
        | _ ->
            let wi = (0, Option.map (fun h -> max 0 (h - 1)) hn) in
            let (lb, hb) = sub ((w, wi) :: env) body in

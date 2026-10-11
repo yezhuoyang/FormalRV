@@ -1281,6 +1281,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name box_sums)
+ (modules box_sums)
+ (libraries formalrv_compile unix))
+
+(test
  (name c2_recycle)
  (modules c2_recycle)
  (libraries formalrv_compile))
