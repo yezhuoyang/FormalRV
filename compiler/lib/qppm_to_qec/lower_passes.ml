@@ -305,12 +305,15 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
    | Some _ when !(Optional_passes.family_extents.cell) ->
        let tb = Data_footprint.table f.gadgets in
        (* [e] does not decrease when the variable [t] grows: [t] stands only under sums, products,
-          as the minuend of a subtraction or the numerator of a quotient by a literal *)
+          as the minuend of a subtraction, the numerator of a quotient by a literal, the exponent
+          of a power of a literal base of at least 1, or the base of a power by a literal *)
        let rec rises t (e : Gexpr.idx) = match e with
          | Gexpr.Var _ | Gexpr.Lit _ -> true
          | Gexpr.Add (a, b) | Gexpr.Mul (a, b) -> rises t a && rises t b
          | Gexpr.Sub (a, b) -> rises t a && not (Gexpr.mentions t b)
          | Gexpr.Div (a, Gexpr.Lit d) when d > 0 -> rises t a
+         | Gexpr.Pow (Gexpr.Lit b, x) when b >= 1 -> rises t x
+         | Gexpr.Pow (a, Gexpr.Lit _) -> rises t a
          | e -> not (Gexpr.mentions t e) in
        List.iter (fun (g : Qppm_ast.gadget) ->
          match placements g.gname, Data_footprint.footprint tb g.gname with

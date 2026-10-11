@@ -1173,17 +1173,17 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
       | F.Guard _ -> []) frames in
     let is_loop = function F.Loop _ -> true | _ -> false in
     (* The unit's quantified conjuncts at the loops around a point.  Each variable v of a conjunct
-       `∀ v < h . ...` takes a binder w of an enclosing loop whose trips are proved below the bound
-       (w + 1 <= h, under the scopes' own facts and the unconditional conjuncts); the conjunct's
-       comparison at those binders is then a fact there, as `requires_of` gives the unquantified
-       ones.  The conjunct speaks of the unit's formals and its own variables only, so a binder is
+       `∀ v < h . ...` takes a term proved below the bound (term + 1 <= h, under the scopes' own
+       facts and the unconditional conjuncts): a binder of an enclosing loop, the first trip 0, or
+       the last trip h - 1 (a peeled or unrolled trip has no binder in scope).  The conjunct's
+       comparison at those terms is then a fact there, as `requires_of` gives the unquantified
+       ones.  The conjunct speaks of the unit's formals and its own variables only, so a term is
        put for a variable and nothing else is renamed. *)
     let quantified = quantified_of name in
     let instance_memo : (string, (idx * idx) list) Hashtbl.t = Hashtbl.create 16 in
     let instances (frames : F.frame list) : (idx * idx) list =
       if quantified = [] then [] else
-      let binders = List.filter_map (function F.Loop (_, v, _, _, _) -> Some v | _ -> None) frames in
-      if binders = [] then [] else
+      let binders = List.filter_map (function F.Loop (_, v, _, _, _) -> Some (Var v) | _ -> None) frames in
       let key = String.concat "," (List.map (function
         | F.Loop (i, _, _, _, _) -> "l" ^ string_of_int i
         | F.Guard i -> "g" ^ string_of_int i
@@ -1206,9 +1206,10 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                         | Requires.Ne -> [])
                    | _ -> [])
               | (v, bound) :: rest ->
+                  let h = fold (subst_idx env bound) in
                   List.concat_map (fun w ->
-                    if geq' ctx (fold (subst_idx env bound)) (Add (Var w, Lit 1))
-                    then assign ((v, Var w) :: env) rest else []) binders in
+                    if geq' ctx h (Add (w, Lit 1)) then assign ((v, w) :: env) rest else [])
+                    (binders @ [ Lit 0; fold (Sub (h, Lit 1)) ]) in
             assign [] cl.Requires.qvars) quantified in
           Hashtbl.replace instance_memo key r; r in
     (* another statement's own scopes, with their binders renamed apart from the call's *)
