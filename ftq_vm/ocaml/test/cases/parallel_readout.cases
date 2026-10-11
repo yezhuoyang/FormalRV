@@ -1,0 +1,73 @@
+listing l1 from FormalRV/Examples/EncoderPhase/parallel_readout.sysprog
+
+case test_capacity_and_dependency_mutations_fail
+  of l1
+  in parallel_readout.sysprog
+  line 1 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 250 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_capacity_and_dependency_mutations_fail.2
+  of l1
+  in parallel_readout.sysprog
+  line 1 | machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 250 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_capacity_and_dependency_mutations_fail.3
+  of l1
+  in parallel_readout.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 250 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_capacity_and_dependency_mutations_fail.4
+  of l1
+  in main.sysprog
+  line 3 |   @249 ns  syndrome[0] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_NOT_READY line=7
+
+case test_capacity_and_dependency_mutations_fail.5
+  of l1
+  in main.sysprog
+  line 4 |   @0 ns  measure  basis=Z  data[1]  -> syndrome[0]
+  note the Python VM: FAIL DEPENDENCY_ORDER line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=950 peak_qubits_upper_bound=2 services=0,0,2,8,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=1 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=1
+
+case test_capacity_and_dependency_mutations_fail.6
+  of l1
+  in parallel_readout.sysprog
+  line 1 | machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 251 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+  expect status=ERROR code=RECORD_NOT_READY line=9
+
+case test_hand_calculated_latency_variants
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=950 peak_qubits_upper_bound=2 services=0,0,2,8,0,0 no-findings
+
+case test_hand_calculated_latency_variants.2
+  of l1
+  in parallel_readout.sysprog
+  line 1 | machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 250 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 900 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1150 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1150 peak_qubits_upper_bound=2 services=0,0,2,8,0,0 no-findings
+
+case test_hand_calculated_latency_variants.3
+  of l1
+  in parallel_readout.sysprog
+  line 1 | machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 400 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1100 ns }
+  in main.sysprog
+  line 3 |   @400 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 5 |   @400 ns  syndrome[1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=0,0,2,6,0,0 no-findings
+
+case test_hand_calculated_latency_variants.4
+  of l1
+  in parallel_readout.sysprog
+  line 1 | machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 90 ns, gate2q_ns: 180 ns, measure_ns: 400 ns, reset_ns: 800 ns, route_latency_ns: 400 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 90 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1100 ns }
+  in main.sysprog
+  line 3 |   @400 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 5 |   @400 ns  syndrome[1] -> decode_syndrome  rounds=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

@@ -1,0 +1,42 @@
+listing l1 from FormalRV/Examples/CallProjection/parallel.sysprog
+
+listing l2 from FormalRV/Examples/CallProjection/serial.sysprog
+
+listing l3 from FormalRV/Examples/CallProjection/nested.sysprog
+
+listing l4 from FormalRV/Examples/ExtractionSequence/three.sysprog
+
+listing l5 from FormalRV/Examples/ExtractionSequence/traffic.sysprog
+
+listing l6 from FormalRV/Examples/ExtractionSequence/nested-steane.sysprog
+
+case test_complete_examples_match_local_widths_and_live_peaks
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=500 peak_qubits_upper_bound=8 services=0,0,0,0,0,8 no-findings
+
+case test_complete_examples_match_local_widths_and_live_peaks.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=7 services=0,0,0,0,0,4 no-findings
+
+case test_complete_examples_match_local_widths_and_live_peaks.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=500 peak_qubits_upper_bound=8 services=0,0,0,0,0,8 no-findings
+
+case test_complete_examples_match_local_widths_and_live_peaks.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=77880 peak_qubits_upper_bound=6 services=1,0,1,2,5,3 no-findings
+
+case test_complete_examples_match_local_widths_and_live_peaks.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=55160 peak_qubits_upper_bound=6 services=1,0,1,3,5,3 no-findings
+
+case test_complete_examples_match_local_widths_and_live_peaks.6
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=96560 peak_qubits_upper_bound=8 services=1,0,2,4,4,2 no-findings
+
+case test_sequential_calls_cannot_recycle_a_retired_frame
+  of l2
+  in main.sysprog
+  line 3 |   @500 ns  call reserve(2, 0)
+  expect status=ERROR code=SSA_REALLOCATION line=16
+

@@ -1,0 +1,24 @@
+listing l1 from FormalRV/Examples/OperandFamilies/frame70.sysprog
+
+listing l2 from FormalRV/Examples/OperandFamilies/frame190.sysprog
+
+case test_hand_resources
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=70 peak_qubits_upper_bound=5 services=0,0,0,0,0,0 no-findings
+
+case test_hand_resources.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=190 peak_qubits_upper_bound=5 services=0,0,0,0,0,0 no-findings
+
+case test_machine_capacity_and_frame_latency
+  of l1
+  in frame70.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 9 bits/us, qubit_routing_bandwidth: 7 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 45 ns, gate2q_ns: 105 ns, measure_ns: 650 ns, reset_ns: 450 ns, route_latency_ns: 1700 ns, decoder_latency_ns: 11000 ns, magic_state_latency_ns: 140000 ns, pauli_frame_update_ns: 70 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_machine_capacity_and_frame_latency.2
+  of l1
+  in frame70.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 9 bits/us, qubit_routing_bandwidth: 7 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 45 ns, gate2q_ns: 105 ns, measure_ns: 650 ns, reset_ns: 450 ns, route_latency_ns: 1700 ns, decoder_latency_ns: 11000 ns, magic_state_latency_ns: 140000 ns, pauli_frame_update_ns: 71 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+

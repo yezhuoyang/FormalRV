@@ -1,0 +1,126 @@
+listing l1 from FormalRV/Examples/GuardedInstrument/guard_read_taken.sysprog
+
+listing l2 from FormalRV/Examples/GuardedInstrument/guard_read_skipped.sysprog
+
+listing l3 from FormalRV/Examples/GuardedInstrument/guard_read_empty_group.sysprog
+
+case test_both_actual_branch_snapshots_pay_for_selection
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_both_actual_branch_snapshots_pay_for_selection.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_compiled_empty_group_still_pays_for_nonempty_selector
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_empty_group_latencies_and_bandwidths_are_not_hardcoded
+  of l3
+  in guard_read_empty_group.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 125 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 6125 ns }
+  in main.sysprog
+  line 7 |     @4125 ns  c[1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6125 peak_qubits_upper_bound=2 services=0,0,1,8,0,0 no-findings
+
+case test_empty_group_latencies_and_bandwidths_are_not_hardcoded.2
+  of l3
+  in guard_read_empty_group.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 400 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 6400 ns }
+  in main.sysprog
+  line 7 |     @4400 ns  c[1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6400 peak_qubits_upper_bound=2 services=0,0,1,3,0,0 no-findings
+
+case test_empty_group_latencies_and_bandwidths_are_not_hardcoded.3
+  of l3
+  in guard_read_empty_group.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 800 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 6800 ns }
+  in main.sysprog
+  line 7 |     @4800 ns  c[1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6800 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_empty_group_latencies_and_bandwidths_are_not_hardcoded.4
+  of l3
+  in guard_read_empty_group.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 8000 ns }
+  in main.sysprog
+  line 7 |     @6000 ns  c[1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8000 peak_qubits_upper_bound=2 services=0,0,1,1,0,0 no-findings
+
+case test_false_guard_does_not_erase_decoding_or_payload_obligations
+  of l3
+  in main.sysprog
+  line 5 |   @3999 ns  c[0] -> pauli_frame_update
+  expect status=ERROR code=RECORD_UNDECODED line=10
+
+case test_false_guard_does_not_erase_decoding_or_payload_obligations.2
+  of l3
+  in guard_read_empty_group.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_false_guard_does_not_erase_decoding_or_payload_obligations.3
+  of l3
+  in main.sysprog
+  line 5 |   @4000 ns  pauli_frame_update
+  note the Python VM (over all guard paths): FAIL GUARD_SELECTOR_SERVICE line=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6500 peak_qubits_upper_bound=2 services=0,0,1,1,0,0 no-findings
+
+case test_latency_and_bandwidth_are_both_sensitive
+  of l2
+  in guard_read_skipped.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=2 services=0,0,1,10,0,0 no-findings
+
+case test_latency_and_bandwidth_are_both_sensitive.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_latency_and_bandwidth_are_both_sensitive.3
+  of l2
+  in guard_read_skipped.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 1000 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5000 peak_qubits_upper_bound=2 services=0,0,1,1,0,0 no-findings
+
+case test_latency_and_bandwidth_are_both_sensitive.4
+  of l2
+  in guard_read_skipped.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 1500 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5500 peak_qubits_upper_bound=2 services=0,0,1,1,0,0 no-findings
+
+case test_latency_and_bandwidth_are_both_sensitive.5
+  of l2
+  in guard_read_skipped.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_path_capacity_cannot_replace_selector_dependency
+  of l1
+  in guard_read_taken.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  in main.sysprog
+  line 6 |   @4000 ns  c[1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=2 services=0,0,1,3,0,0 no-findings
+
+case test_selector_requires_completed_decoder_even_if_body_is_skipped
+  of l2
+  in main.sysprog
+  line 5 |   @3999 ns  c[0] -> pauli_frame_update
+  expect status=ERROR code=RECORD_UNDECODED line=10
+
+case test_selector_requires_completed_decoder_even_if_body_is_skipped.2
+  of l2
+  in main.sysprog
+  drop 4
+  note the Python VM: FAIL DECODE_REQUIRED line=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=2 services=0,0,0,2,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+

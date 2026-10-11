@@ -1,0 +1,54 @@
+listing l1 from FormalRV/Examples/CallProjection/parallel.sysprog
+
+listing l2 from FormalRV/Examples/CallProjection/serial.sysprog
+
+listing l3 from FormalRV/Examples/CallProjection/nested.sysprog
+
+case test_changed_count_is_checked_against_the_local_contract
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call reserve(3, 1)
+  expect status=ERROR code=REGISTER_BOUNDS line=10
+
+case test_machine_sensitive_calls
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=500 peak_qubits_upper_bound=8 services=0,0,0,0,0,8 no-findings
+
+case test_machine_sensitive_calls.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=7 services=0,0,0,0,0,4 no-findings
+
+case test_machine_sensitive_calls.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=500 peak_qubits_upper_bound=8 services=0,0,0,0,0,8 no-findings
+
+case test_opaque_reservations_are_enforced
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 9 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 7 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 30 ns, gate2q_ns: 75 ns, measure_ns: 600 ns, reset_ns: 500 ns, route_latency_ns: 1100 ns, decoder_latency_ns: 13000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 30 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_opaque_reservations_are_enforced.2
+  of l3
+  in nested.sysprog
+  line 2 | machine { qubits: 9 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 7 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 30 ns, gate2q_ns: 75 ns, measure_ns: 600 ns, reset_ns: 500 ns, route_latency_ns: 1100 ns, decoder_latency_ns: 13000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 30 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_preparation_latency_changes_admission
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 9 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 30 ns, gate2q_ns: 75 ns, measure_ns: 600 ns, reset_ns: 501 ns, route_latency_ns: 1100 ns, decoder_latency_ns: 13000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 30 ns }
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_wrong_frame_cannot_alias_a_live_call
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call reserve(2, 0)
+  expect status=ERROR code=DOUBLE_ALLOCATION line=16
+
+case test_wrong_frame_cannot_alias_a_live_call.2
+  of l3
+  in main.sysprog
+  line 3 |   @0 ns  call outer(2, 0)
+  expect status=ERROR code=DOUBLE_ALLOCATION line=21
+

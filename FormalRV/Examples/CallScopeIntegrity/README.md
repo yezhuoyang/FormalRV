@@ -61,7 +61,7 @@ This hand-authored example is not presented as an emitted QEC compilation.
 text file. Run the independent check with:
 
 ```sh
-python -m unittest ftq_vm.test_call_scope_integrity -v
+dune runtest --root ftq_vm/ocaml
 ```
 
 The combined audit report is
@@ -87,7 +87,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.CallScopeIntegrity.Proofs
-python -m unittest ftq_vm.test_call_scope_integrity
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

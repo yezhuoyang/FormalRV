@@ -1,0 +1,78 @@
+listing l1 from FormalRV/Examples/GadgetServices/disjoint.sysprog
+
+listing l2 from FormalRV/Examples/ScalableResourceBounds/loop_chunks.sysprog
+
+listing l3 from FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25Fast/one.sysprog
+
+listing l4 from FormalRV/Examples/ScalableResourceBounds/parallel.sysprog
+
+listing l5 from FormalRV/Examples/ScalableResourceBounds/wide_ledger.sysprog
+
+case test_call_encapsulation_rejects_even_disjoint_internal_gate_times
+  of l1
+  in main.sysprog
+  line 3 |   @500 ns  call pulse(0)
+  note the Python VM: FAIL CALL_OWNERSHIP line=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_longer_gate_exceeds_the_local_call_span
+  of l2
+  in loop_chunks.sysprog
+  line 1 | machine { qubits: 3 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 3 total, classical_data_bandwidth: 17 bits/us, qubit_routing_bandwidth: 11 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 138 ns, gate2q_ns: 281 ns, measure_ns: 619 ns, reset_ns: 1301 ns, route_latency_ns: 947 ns, decoder_latency_ns: 2459 ns, magic_state_latency_ns: 7013 ns, pauli_frame_update_ns: 19 ns }
+  expect status=ERROR code=CALL_SPAN line=12
+
+case test_loop_chunks_exact_time_and_gate_work_floor
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8768 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_more_routing_capacity_invalidates_the_old_work_floor
+  of l3
+  machine qubit_routing_bandwidth 32
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=212175 peak_qubits_upper_bound=1133 services=64,0,1,128,16,16 no-findings
+
+case test_overlapping_route_invalidates_the_entire_old_bundle
+  of l4
+  in surfaceRound.sysprog
+  after 15 |   @1325 ns  route  ancilla[abase + 1], data[dbase:dbase + 1], data[dbase + 3:dbase + 4]
+  drop 17
+  note the Python VM: FAIL ROUTE_REQUIRED line=28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=16725 peak_qubits_upper_bound=17 services=64,0,1,1024,16,64 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_parallel_component_is_admitted_and_faster
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=212175 peak_qubits_upper_bound=1133 services=64,0,1,128,16,16 no-findings
+
+case test_shorter_gate_does_not_support_the_old_work_floor
+  of l2
+  in loop_chunks.sysprog
+  line 1 | machine { qubits: 3 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 3 total, classical_data_bandwidth: 17 bits/us, qubit_routing_bandwidth: 11 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 136 ns, gate2q_ns: 281 ns, measure_ns: 619 ns, reset_ns: 1301 ns, route_latency_ns: 947 ns, decoder_latency_ns: 2459 ns, magic_state_latency_ns: 7013 ns, pauli_frame_update_ns: 19 ns }
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8768 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_shorter_gate_with_rescheduled_calls_has_new_exact_bounds
+  of l2
+  in loop_chunks.sysprog
+  line 1 | machine { qubits: 3 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 3 total, classical_data_bandwidth: 17 bits/us, qubit_routing_bandwidth: 11 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 136 ns, gate2q_ns: 281 ns, measure_ns: 619 ns, reset_ns: 1301 ns, route_latency_ns: 947 ns, decoder_latency_ns: 2459 ns, magic_state_latency_ns: 7013 ns, pauli_frame_update_ns: 19 ns }
+  line 5 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 8704 ns, runtime: 8704 ns }
+  in pulse.sysprog
+  line 1 | gadget pulse[data: 1, ancilla: 0, c: 0, syndrome: 0](q) spans 136 ns:
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 136 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8704 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_wide_ledger_needs_capacity_for_untouched_data
+  of l5
+  machine qubits 64
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_wide_ledger_retains_untouched_data
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=411 peak_qubits_upper_bound=65 services=1,0,0,0,0,0 no-findings
+
+case test_wide_ledger_time_floor_depends_on_gate_slots
+  of l5
+  machine max_parallel_gates 2
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=411 peak_qubits_upper_bound=65 services=1,0,0,0,0,0 no-findings
+

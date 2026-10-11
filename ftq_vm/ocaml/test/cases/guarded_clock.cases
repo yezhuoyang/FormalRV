@@ -1,0 +1,734 @@
+listing l1 from FormalRV/Examples/GuardedNamedPorts/epoch_fast.sysprog
+
+listing l2 from FormalRV/Examples/GuardedNamedPorts/epoch_slow.sysprog
+
+listing l3 from FormalRV/Examples/MachineParameters/qubit_capacity.sysprog
+
+listing l4 from FormalRV/Examples/MachineParameters/gate_slots.sysprog
+
+listing l5 from FormalRV/Examples/MachineParameters/factory_slots.sysprog
+
+listing l6 from FormalRV/Examples/MachineParameters/decoder_slots.sysprog
+
+listing l7 from FormalRV/Examples/MachineParameters/classical_fractional.sysprog
+
+listing l8 from FormalRV/Examples/MachineParameters/classical_submicrosecond.sysprog
+
+listing l9 from FormalRV/Examples/MachineParameters/classical_overlap.sysprog
+
+listing l10
+| machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 4 total, runtime: 6137 ns }
+| program[data: 4, ancilla: 0, c: 0, syndrome: 4]:
+|   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+|   @1137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+|   @2137 ns  measure  basis=Z  data[2]  -> syndrome[2]
+|   @3137 ns  measure  basis=Z  data[3]  -> syndrome[3]
+|   @4137 ns  syndrome[0:2] -> decode_syndrome  rounds=1
+|   @4637 ns  syndrome[3] -> decode_syndrome  rounds=1
+
+listing l11 from FormalRV/Examples/MachineParameters/classical_adjacent.sysprog
+
+listing l12
+| machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 6 total, runtime: 9137 ns }
+| program[data: 6, ancilla: 0, c: 0, syndrome: 6]:
+|   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+|   @1137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+|   @2137 ns  measure  basis=Z  data[2]  -> syndrome[2]
+|   @3137 ns  measure  basis=Z  data[3]  -> syndrome[3]
+|   @4137 ns  measure  basis=Z  data[4]  -> syndrome[4]
+|   @5137 ns  measure  basis=Z  data[5]  -> syndrome[5]
+|   @6137 ns  syndrome[0:2] -> decode_syndrome  rounds=1
+|   @7637 ns  syndrome[3:5] -> decode_syndrome  rounds=1
+
+listing l13 from FormalRV/Examples/MachineParameters/routing_fractional.sysprog
+
+listing l14 from FormalRV/Examples/MachineParameters/routing_submicrosecond.sysprog
+
+listing l15 from FormalRV/Examples/MachineParameters/routing_overlap.sysprog
+
+listing l16 from FormalRV/Examples/MachineParameters/routing_adjacent.sysprog
+
+listing l17 from FormalRV/Examples/MachineParameters/ancilla_fractional.sysprog
+
+listing l18 from FormalRV/Examples/MachineParameters/ancilla_submicrosecond.sysprog
+
+listing l19 from FormalRV/Examples/MachineParameters/ancilla_overlap.sysprog
+
+listing l20 from FormalRV/Examples/MachineParameters/ancilla_adjacent.sysprog
+
+listing l21 from FormalRV/Examples/MachineParameters/classical_decode_batch.sysprog
+
+listing l22 from FormalRV/Examples/MachineParameters/gate1_latency.sysprog
+
+listing l23 from FormalRV/Examples/MachineParameters/gate2_latency.sysprog
+
+listing l24 from FormalRV/Examples/MachineParameters/measure_latency.sysprog
+
+listing l25 from FormalRV/Examples/MachineParameters/ancilla_latency.sysprog
+
+listing l26 from FormalRV/Examples/MachineParameters/routing_latency.sysprog
+
+listing l27 from FormalRV/Examples/MachineParameters/decoder_latency.sysprog
+
+listing l28 from FormalRV/Examples/MachineParameters/magic_latency.sysprog
+
+listing l29
+| machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 3701 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 3701 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 3 total, runtime: 4937 ns }
+| program[data: 0, ancilla: 3, c: 0, syndrome: 0]:
+|   @137 ns  request_ancilla  count=1  ancilla[0]
+|   @1137 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2]
+|   @4837 ns  release_ancilla  count=2  ancilla[1:2]
+|   @4837 ns  H  ancilla[0]
+|   @4937 ns  release_ancilla  count=1  ancilla[0]
+
+listing l30 from FormalRV/Examples/MachineParameters/frame_latency.sysprog
+
+case test_actual_shifted_files_retain_the_original_causal_floor
+  of l1
+  note the Python VM (over all guard paths): PASS time=3812 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4437 peak_qubits_upper_bound=4 services=2,0,1,4,0,0 no-findings
+
+case test_actual_shifted_files_retain_the_original_causal_floor.2
+  of l2
+  note the Python VM (over all guard paths): PASS time=20778 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21303 peak_qubits_upper_bound=4 services=2,0,1,2,0,0 no-findings
+
+case test_delayed_calls_still_require_decoding_and_full_port_exclusion
+  of l1
+  in main.sysprog
+  drop 3
+  note the Python VM (over all guard paths): FAIL DECODE_REQUIRED line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4437 peak_qubits_upper_bound=4 services=2,0,0,4,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_delayed_calls_still_require_decoding_and_full_port_exclusion.2
+  of l1
+  in main.sysprog
+  line 4 |   @2437 ns  H  data[1]
+  note the Python VM (over all guard paths): FAIL CALL_OWNERSHIP line=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4437 peak_qubits_upper_bound=4 services=2,0,1,4,0,0 no-findings
+
+case test_delayed_calls_still_require_decoding_and_full_port_exclusion.3
+  of l2
+  in main.sysprog
+  drop 3
+  note the Python VM (over all guard paths): FAIL DECODE_REQUIRED line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21303 peak_qubits_upper_bound=4 services=2,0,0,2,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_delayed_calls_still_require_decoding_and_full_port_exclusion.4
+  of l2
+  in main.sysprog
+  line 4 |   @18103 ns  H  data[1]
+  note the Python VM (over all guard paths): FAIL CALL_OWNERSHIP line=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21303 peak_qubits_upper_bound=4 services=2,0,1,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.2
+  of l3
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 237 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=237 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.3
+  of l3
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 1 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 1 total, workspace_qubits: 1 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 237 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.5
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 237 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  line 3 |   @137 ns  H  data[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=237 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.6
+  of l4
+  in gate_slots.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 1 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 237 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  line 3 |   @137 ns  H  data[1]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.7
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=6 services=2,2,2,2,2,2 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.8
+  of l5
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 6 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=2  ancilla[0:1]
+  line 3 |   @1137 ns  ancilla[0] request_magic  state=|T>  with ancilla[2:3]
+  line 4 |   @1137 ns  ancilla[1] request_magic  state=|T>  with ancilla[4:5]
+  line 5 |   @6137 ns  release_ancilla  count=6  ancilla[0:5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6137 peak_qubits_upper_bound=6 services=2,2,2,2,2,2 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.9
+  of l5
+  in factory_slots.sysprog
+  line 1 | machine { qubits: 64 total, factories: 1 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 6 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=2  ancilla[0:1]
+  line 3 |   @1137 ns  ancilla[0] request_magic  state=|T>  with ancilla[2:3]
+  line 4 |   @1137 ns  ancilla[1] request_magic  state=|T>  with ancilla[4:5]
+  line 5 |   @6137 ns  release_ancilla  count=6  ancilla[0:5]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.10
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=2 services=0,0,2,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.11
+  of l6
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 3137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+  line 4 |   @1137 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 5 |   @1137 ns  syndrome[1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3137 peak_qubits_upper_bound=2 services=0,0,2,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.12
+  of l6
+  in decoder_slots.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 3137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+  line 4 |   @1137 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 5 |   @1137 ns  syndrome[1] -> decode_syndrome  rounds=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.13
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.14
+  of l7
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 4637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+  line 4 |   @2137 ns  measure  basis=Z  data[2]  -> syndrome[2]
+  line 5 |   @3137 ns  syndrome[0:2] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4637 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.15
+  of l7
+  in classical_fractional.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 4637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+  line 4 |   @2137 ns  measure  basis=Z  data[2]  -> syndrome[2]
+  line 5 |   @3137 ns  syndrome[0:2] -> decode_syndrome  rounds=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.16
+  of l8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=2 services=0,0,1,4,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.17
+  of l8
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+  line 4 |   @2137 ns  syndrome[0:1] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2637 peak_qubits_upper_bound=2 services=0,0,1,4,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.18
+  of l8
+  in classical_submicrosecond.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  measure  basis=Z  data[1]  -> syndrome[1]
+  line 4 |   @2137 ns  syndrome[0:1] -> decode_syndrome  rounds=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.19
+  of l9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=4 services=0,0,2,3,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.20
+  of l10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6137 peak_qubits_upper_bound=4 services=0,0,2,3,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.21
+  of l10
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.22
+  of l11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9000 peak_qubits_upper_bound=6 services=0,0,1,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.23
+  of l12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9137 peak_qubits_upper_bound=6 services=0,0,1,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.24
+  of l12
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.25
+  of l13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=3 services=0,0,0,0,2,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.26
+  of l13
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:2]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1637 peak_qubits_upper_bound=3 services=0,0,0,0,2,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.27
+  of l13
+  in routing_fractional.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:2]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.28
+  of l14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=500 peak_qubits_upper_bound=2 services=0,0,0,0,4,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.29
+  of l14
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=637 peak_qubits_upper_bound=2 services=0,0,0,0,4,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.30
+  of l3
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:1]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.31
+  of l15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=5 services=0,0,0,0,4,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.32
+  of l15
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 5 total, runtime: 2137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:2]
+  line 3 |   @637 ns  route  data[3:4]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2137 peak_qubits_upper_bound=5 services=0,0,0,0,4,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.33
+  of l15
+  in routing_overlap.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 5 total, runtime: 2137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:2]
+  line 3 |   @637 ns  route  data[3:4]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.34
+  of l16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=6 services=0,0,0,0,2,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.35
+  of l16
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 6 total, runtime: 3137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:2]
+  line 3 |   @1637 ns  route  data[3:5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3137 peak_qubits_upper_bound=6 services=0,0,0,0,2,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.36
+  of l16
+  in routing_adjacent.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 6 total, runtime: 3137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:2]
+  line 3 |   @1637 ns  route  data[3:5]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.37
+  of l17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=3 services=0,0,0,0,0,2 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.38
+  of l17
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=3  ancilla[0:2]
+  line 3 |   @1637 ns  release_ancilla  count=3  ancilla[0:2]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1637 peak_qubits_upper_bound=3 services=0,0,0,0,0,2 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.39
+  of l17
+  in ancilla_fractional.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1500 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=3  ancilla[0:2]
+  line 3 |   @1637 ns  release_ancilla  count=3  ancilla[0:2]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.40
+  of l18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=500 peak_qubits_upper_bound=2 services=0,0,0,0,0,4 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.41
+  of l18
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=2  ancilla[0:1]
+  line 3 |   @637 ns  release_ancilla  count=2  ancilla[0:1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=637 peak_qubits_upper_bound=2 services=0,0,0,0,0,4 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.42
+  of l18
+  in ancilla_submicrosecond.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 500 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=2  ancilla[0:1]
+  line 3 |   @637 ns  release_ancilla  count=2  ancilla[0:1]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.43
+  of l19
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=4 services=0,0,0,0,0,3 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.44
+  of l19
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 2137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=3  ancilla[0:2]
+  line 3 |   @637 ns  request_ancilla  count=1  ancilla[3]
+  line 4 |   @1637 ns  release_ancilla  count=3  ancilla[0:2]
+  line 5 |   @2137 ns  release_ancilla  count=1  ancilla[3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2137 peak_qubits_upper_bound=4 services=0,0,0,0,0,3 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.45
+  of l19
+  in ancilla_overlap.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1500 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 2137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=3  ancilla[0:2]
+  line 3 |   @637 ns  request_ancilla  count=1  ancilla[3]
+  line 4 |   @1637 ns  release_ancilla  count=3  ancilla[0:2]
+  line 5 |   @2137 ns  release_ancilla  count=1  ancilla[3]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.46
+  of l20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=3 services=0,0,0,0,0,2 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.47
+  of l20
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 3137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=3  ancilla[0:2]
+  line 3 |   @1637 ns  release_ancilla  count=3  ancilla[0:2]
+  line 4 |   @1637 ns  request_ancilla  count=3  ancilla[3:5]
+  line 5 |   @3137 ns  release_ancilla  count=3  ancilla[3:5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3137 peak_qubits_upper_bound=3 services=0,0,0,0,0,2 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.48
+  of l5
+  in factory_slots.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1500 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 3137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=3  ancilla[0:2]
+  line 3 |   @1637 ns  release_ancilla  count=3  ancilla[0:2]
+  line 4 |   @1637 ns  request_ancilla  count=3  ancilla[3:5]
+  line 5 |   @3137 ns  release_ancilla  count=3  ancilla[3:5]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.49
+  of l21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6500 peak_qubits_upper_bound=5 services=0,0,1,4,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.50
+  of l10
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 5 |   resource { qubits: 5 total, runtime: 6637 ns }
+  line 6 | program[data: 5, ancilla: 0, c: 0, syndrome: 5]:
+  line 11 |   @4137 ns  measure  basis=Z  data[4]  -> syndrome[4]
+  line 12 |   @5137 ns  syndrome[0:4] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6637 peak_qubits_upper_bound=5 services=0,0,1,4,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.51
+  of l10
+  line 5 |   resource { qubits: 5 total, runtime: 6637 ns }
+  line 6 | program[data: 5, ancilla: 0, c: 0, syndrome: 5]:
+  line 11 |   @4137 ns  measure  basis=Z  data[4]  -> syndrome[4]
+  line 12 |   @5137 ns  syndrome[0:4] -> decode_syndrome  rounds=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.52
+  of l22
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=274 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.53
+  of l22
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 411 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  line 3 |   @274 ns  S  data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=411 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.54
+  of l22
+  in gate1_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 138 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 411 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  line 3 |   @274 ns  S  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.55
+  of l23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1330 peak_qubits_upper_bound=2 services=1,0,0,0,2,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.56
+  of l23
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1467 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:1]
+  line 3 |   @1137 ns  CNOT  data[0], data[1]
+  line 4 |   @1367 ns  H  data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1467 peak_qubits_upper_bound=2 services=1,0,0,0,2,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.57
+  of l23
+  in gate2_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 231 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1467 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:1]
+  line 3 |   @1137 ns  CNOT  data[0], data[1]
+  line 4 |   @1367 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.58
+  of l24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2750 peak_qubits_upper_bound=1 services=0,0,1,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.59
+  of l24
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 2887 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @887 ns  syndrome[0] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2887 peak_qubits_upper_bound=1 services=0,0,1,2,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.60
+  of l24
+  in measure_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 751 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 2887 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @887 ns  syndrome[0] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_NOT_READY line=8
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.61
+  of l25
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1350 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.62
+  of l25
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1487 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=1  ancilla[0]
+  line 3 |   @1387 ns  H  ancilla[0]
+  line 4 |   @1487 ns  release_ancilla  count=1  ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1487 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.63
+  of l25
+  in ancilla_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1251 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1487 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=1  ancilla[0]
+  line 3 |   @1387 ns  H  ancilla[0]
+  line 4 |   @1487 ns  release_ancilla  count=1  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.64
+  of l26
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=900 peak_qubits_upper_bound=2 services=1,0,0,0,3,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.65
+  of l26
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1037 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:1]
+  line 3 |   @837 ns  CNOT  data[0], data[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1037 peak_qubits_upper_bound=2 services=1,0,0,0,3,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.66
+  of l4
+  in gate_slots.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 701 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1037 ns }
+  in main.sysprog
+  line 2 |   @137 ns  route  data[0:1]
+  line 3 |   @837 ns  CNOT  data[0], data[1]
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.67
+  of l27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2750 peak_qubits_upper_bound=2 services=0,0,1,20,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.68
+  of l27
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2887 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 4 |   @2837 ns  syndrome[0] -> pauli_frame_update  X data[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2887 peak_qubits_upper_bound=2 services=0,0,1,20,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.69
+  of l27
+  in decoder_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1701 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2887 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 4 |   @2837 ns  syndrome[0] -> pauli_frame_update  X data[1]
+  expect status=ERROR code=RECORD_UNDECODED line=9
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.70
+  of l28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4800 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.71
+  of l28
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 4937 ns }
+  in main.sysprog
+  line 2 |   @137 ns  request_ancilla  count=1  ancilla[0]
+  line 3 |   @1137 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2]
+  line 4 |   @4837 ns  release_ancilla  count=2  ancilla[1:2]
+  line 5 |   @4837 ns  H  ancilla[0]
+  line 6 |   @4937 ns  release_ancilla  count=1  ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4937 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.72
+  of l29
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.73
+  of l30
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3175 peak_qubits_upper_bound=2 services=1,0,1,14,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.74
+  of l30
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 3312 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 4 |   @3137 ns  syndrome[0] -> pauli_frame_update  X data[1]
+  line 5 |   @3212 ns  H  data[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3312 peak_qubits_upper_bound=2 services=1,0,1,14,0,0 no-findings
+
+case test_shifting_does_not_change_service_peaks_or_parameter_violations.75
+  of l30
+  in frame_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 76 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 3312 ns }
+  in main.sysprog
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @1137 ns  syndrome[0] -> decode_syndrome  rounds=1
+  line 4 |   @3137 ns  syndrome[0] -> pauli_frame_update  X data[1]
+  line 5 |   @3212 ns  H  data[1]
+  expect status=ERROR code=QUBIT_BUSY line=10
+

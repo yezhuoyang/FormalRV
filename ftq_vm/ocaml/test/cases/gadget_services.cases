@@ -1,0 +1,162 @@
+listing l1 from FormalRV/Examples/GadgetServices/factory.sysprog
+
+listing l2 from FormalRV/Examples/GadgetServices/disjoint.sysprog
+
+listing l3 from FormalRV/Examples/GadgetServices/sequential.sysprog
+
+listing l4 from FormalRV/Examples/GadgetServices/nested.sysprog
+
+listing l5 from FormalRV/Examples/GadgetServices/private_calls.sysprog
+
+case test_all_six_factory_axes_are_explicit_and_checked
+  of l1
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 0 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_all_six_factory_axes_are_explicit_and_checked.2
+  of l1
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_all_six_factory_axes_are_explicit_and_checked.3
+  of l1
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 0 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_all_six_factory_axes_are_explicit_and_checked.4
+  of l1
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_all_six_factory_axes_are_explicit_and_checked.5
+  of l1
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_all_six_factory_axes_are_explicit_and_checked.6
+  of l1
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_hand_contracts
+  of l2
+  note the Python VM: PASS time=600 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_hand_contracts.2
+  of l3
+  note the Python VM: PASS time=1100 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_hand_contracts.3
+  of l4
+  note the Python VM: PASS time=600 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_hand_contracts.4
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=4 services=2,0,0,0,0,4 no-findings
+
+case test_hand_contracts.5
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_idle_gaps_cannot_share_a_reserved_gate_slot
+  of l2
+  in disjoint.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_larger_repeated_call_loops_reuse_services
+  of l3
+  in sequential.sysprog
+  after 0 | # schedule d=1 react=2000 factories=2
+  after 0 | # holds gate1q=100 gate2q=200 measure=300 transit=1000 request_ancilla=1000 request_magic=5000 decode_syndrome=2000 pauli_frame_update=50
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 0 ns }
+  in main.sysprog
+  line 2 |   for 3 <= i < 3 every 1000 ns:
+  line 3 |     @0 ns  call pulse(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_larger_repeated_call_loops_reuse_services.2
+  of l3
+  in sequential.sysprog
+  after 0 | # schedule d=1 react=2000 factories=2
+  after 0 | # holds gate1q=100 gate2q=200 measure=300 transit=1000 request_ancilla=1000 request_magic=5000 decode_syndrome=2000 pauli_frame_update=50
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns }
+  in main.sysprog
+  line 2 |   for 3 <= i < 4 every 1000 ns:
+  line 3 |     @0 ns  call pulse(0)
+  note the Python VM: PASS time=100 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_larger_repeated_call_loops_reuse_services.3
+  of l3
+  in sequential.sysprog
+  after 0 | # schedule d=1 react=2000 factories=2
+  after 0 | # holds gate1q=100 gate2q=200 measure=300 transit=1000 request_ancilla=1000 request_magic=5000 decode_syndrome=2000 pauli_frame_update=50
+  in main.sysprog
+  line 2 |   for 3 <= i < 5 every 1000 ns:
+  line 3 |     @0 ns  call pulse(0)
+  note the Python VM: PASS time=1100 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_larger_repeated_call_loops_reuse_services.4
+  of l3
+  in sequential.sysprog
+  after 0 | # schedule d=1 react=2000 factories=2
+  after 0 | # holds gate1q=100 gate2q=200 measure=300 transit=1000 request_ancilla=1000 request_magic=5000 decode_syndrome=2000 pauli_frame_update=50
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 17000 ns }
+  in main.sysprog
+  line 2 |   for 3 <= i < 20 every 1000 ns:
+  line 3 |     @0 ns  call pulse(0)
+  note the Python VM: PASS time=16100 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17000 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_larger_repeated_call_loops_reuse_services.5
+  of l3
+  in sequential.sysprog
+  after 0 | # schedule d=1 react=2000 factories=2
+  after 0 | # holds gate1q=100 gate2q=200 measure=300 transit=1000 request_ancilla=1000 request_magic=5000 decode_syndrome=2000 pauli_frame_update=50
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 129000 ns }
+  in main.sysprog
+  line 2 |   for 3 <= i < 132 every 1000 ns:
+  line 3 |     @0 ns  call pulse(0)
+  note the Python VM: PASS time=128100 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=129000 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_missing_profile_is_not_defaulted
+  of l2
+  in pulse.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns }
+  note the Python VM: FAIL GADGET_PROFILE line=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings
+
+case test_parent_pays_child_reservations
+  of l4
+  in outer.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1500 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=16
+
+case test_partial_profile_is_not_defaulted
+  of l2
+  in pulse.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE line=11
+
+case test_profile_units_are_required
+  of l2
+  in pulse.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, gates: 1, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=UNIT line=5
+

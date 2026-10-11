@@ -1,0 +1,12 @@
+listing l1 from FormalRV/Examples/EncoderPhase/borrowed_caller.sysprog
+
+case test_wrong_decoder_record_fails_in_both_resource_and_quantum_audits
+  of l1
+  in preparePhase.sysprog
+  line 1 | gadget preparePhase[data: 0, ancilla: 3, c: 1, syndrome: 8]() spans 3300 ns:
+  line 14 |   @3100 ns  syndrome[7] -> decode_syndrome  rounds=1
+  in main.sysprog
+  line 1 | program[data: 2, ancilla: 3, c: 1, syndrome: 8]:
+  note the Python VM: FAIL RECORD_NOT_READY line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3300 peak_qubits_upper_bound=5 services=2,0,1,10,6,2 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=1 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+

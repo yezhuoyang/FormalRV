@@ -1,0 +1,52 @@
+listing l1 from FormalRV/Examples/ScalarScope/scope90.sysprog
+
+listing l2 from FormalRV/Examples/ScalarScope/scope170.sysprog
+
+case test_caller_scalar_changes_live_qubits
+  of l1
+  in scope90.sysprog
+  line 8 | witness k=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=90 peak_qubits_upper_bound=5 services=0,0,0,0,0,0 no-findings
+
+case test_caller_scalar_changes_live_qubits.2
+  of l1
+  in scope90.sysprog
+  line 8 | witness k=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=90 peak_qubits_upper_bound=10 services=0,0,0,0,0,0 no-findings
+
+case test_caller_scalar_changes_live_qubits.3
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=90 peak_qubits_upper_bound=15 services=0,0,0,0,0,0 no-findings
+
+case test_caller_scalar_changes_live_qubits.4
+  of l1
+  in scope90.sysprog
+  line 8 | witness k=4
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_machine_latency_is_enforced
+  of l1
+  in scope90.sysprog
+  line 2 | machine { qubits: 15 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 40 ns, gate2q_ns: 95 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 17000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 91 ns }
+  expect status=ERROR code=CALL_SPAN line=14
+
+case test_machine_latency_is_enforced.2
+  of l2
+  in scope170.sysprog
+  line 2 | machine { qubits: 15 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 40 ns, gate2q_ns: 95 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 17000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 171 ns }
+  expect status=ERROR code=CALL_SPAN line=14
+
+case test_saved_compiler_profiles
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=90 peak_qubits_upper_bound=15 services=0,0,0,0,0,0 no-findings
+
+case test_saved_compiler_profiles.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=170 peak_qubits_upper_bound=15 services=0,0,0,0,0,0 no-findings
+
+case test_unbound_call_scalar_is_not_defaulted
+  of l1
+  in main.sysprog
+  line 2 |   @0 ns  call touchSized(missing, 0)
+  expect status=ERROR code=UNBOUND_PARAMETER line=14
+

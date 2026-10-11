@@ -1,0 +1,133 @@
+listing l1
+| resource { gate1q: 1, gate2q: 0, measures: 0, allocs: 1, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 3, guards: 0, nodes: 8 }
+| machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 6 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+| spec program:
+|   resource { qubits: 3 total, runtime: 875 ns }
+| params  rv_alloc_present
+| witness rv_alloc_present=3
+|
+| program[data: 0, ancilla: rv_alloc_present, c: 0, syndrome: 0]:
+|   for 0 <= rv_alloc_present_1 < 1 - (1 - rv_alloc_present) every 500 ns:
+|     @0 ns  request_ancilla  count=rv_alloc_present  ancilla[1 - rv_alloc_present:rv_alloc_present - 1]
+|   for 0 <= rv_plus < rv_alloc_present every 125 ns:
+|     @(1 - (1 - rv_alloc_present))*500 ns  H  ancilla[rv_plus]
+|   for 0 <= rv_release_present < 1 - (1 - rv_alloc_present) every 0 ns:
+|     @(1 - (1 - rv_alloc_present))*500 + rv_alloc_present*125 ns  release_ancilla  count=rv_alloc_present  ancilla[1 - rv_alloc_present:rv_alloc_present - 1]
+
+listing l2 from FormalRV/Examples/PresenceScope/rv_alloc_present.sysprog
+
+listing l3 from FormalRV/Examples/PresenceScope/rv_release_present.sysprog
+
+case test_ancilla_payload_and_duration_jointly_limit_bandwidth
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=875 peak_qubits_upper_bound=3 services=1,0,0,0,0,6 no-findings
+
+case test_ancilla_payload_and_duration_jointly_limit_bandwidth.2
+  of l1
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_ancilla_payload_and_duration_jointly_limit_bandwidth.3
+  of l2
+  in rv_alloc_present.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1375 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_ancilla_payload_and_duration_jointly_limit_bandwidth.4
+  of l2
+  in rv_alloc_present.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_ancilla_payload_and_duration_jointly_limit_bandwidth.5
+  of l1
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1500 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  line 4 |   resource { qubits: 3 total, runtime: 1875 ns }
+  line 9 |   for 0 <= rv_alloc_present_1 < 1 - (1 - rv_alloc_present) every 1500 ns:
+  line 12 |     @(1 - (1 - rv_alloc_present))*1500 ns  H  ancilla[rv_plus]
+  line 14 |     @(1 - (1 - rv_alloc_present))*1500 + rv_alloc_present*125 ns  release_ancilla  count=rv_alloc_present  ancilla[1 - rv_alloc_present:rv_alloc_present - 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1875 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_ancilla_payload_and_duration_jointly_limit_bandwidth.6
+  of l1
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1500 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  line 4 |   resource { qubits: 3 total, runtime: 1875 ns }
+  line 9 |   for 0 <= rv_alloc_present_1 < 1 - (1 - rv_alloc_present) every 1500 ns:
+  line 12 |     @(1 - (1 - rv_alloc_present))*1500 ns  H  ancilla[rv_plus]
+  line 14 |     @(1 - (1 - rv_alloc_present))*1500 + rv_alloc_present*125 ns  release_ancilla  count=rv_alloc_present  ancilla[1 - rv_alloc_present:rv_alloc_present - 1]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_early_release_and_captured_payload_are_refused
+  of l2
+  in main.sysprog
+  line 2 |   for 0 <= rv_alloc_present < 1 - (1 - rv_alloc_present) every 1000 ns:
+  expect status=ERROR code=COUNT line=10
+
+case test_early_release_and_captured_payload_are_refused.2
+  of l2
+  in main.sysprog
+  line 7 |     @1000 ns  release_ancilla  count=rv_alloc_present  ancilla[1 - rv_alloc_present:rv_alloc_present - 1]
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_early_release_and_captured_payload_are_refused.3
+  of l3
+  in main.sysprog
+  line 6 |   for 0 <= rv_release_present < 1 - (1 - rv_release_present) every 0 ns:
+  expect status=ERROR code=COUNT line=14
+
+case test_early_release_and_captured_payload_are_refused.4
+  of l3
+  in main.sysprog
+  line 7 |     @1000 ns  release_ancilla  count=rv_release_present  ancilla[1 - rv_release_present:rv_release_present - 1]
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_zero_or_one_allocation_and_late_release
+  of l2
+  in rv_alloc_present.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 6 | witness rv_alloc_present=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_zero_or_one_allocation_and_late_release.2
+  of l2
+  in rv_alloc_present.sysprog
+  line 4 |   resource { qubits: 1 total, runtime: 1125 ns }
+  line 6 | witness rv_alloc_present=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1125 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_zero_or_one_allocation_and_late_release.3
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1375 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_zero_or_one_allocation_and_late_release.4
+  of l2
+  in rv_alloc_present.sysprog
+  line 4 |   resource { qubits: 6 total, runtime: 1750 ns }
+  line 6 | witness rv_alloc_present=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1750 peak_qubits_upper_bound=6 services=1,0,0,0,0,6 no-findings
+
+case test_zero_or_one_allocation_and_late_release.5
+  of l3
+  in rv_release_present.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 6 | witness rv_release_present=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_zero_or_one_allocation_and_late_release.6
+  of l3
+  in rv_release_present.sysprog
+  line 4 |   resource { qubits: 1 total, runtime: 1125 ns }
+  line 6 | witness rv_release_present=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1125 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_zero_or_one_allocation_and_late_release.7
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1375 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_zero_or_one_allocation_and_late_release.8
+  of l3
+  in rv_release_present.sysprog
+  line 4 |   resource { qubits: 6 total, runtime: 1750 ns }
+  line 6 | witness rv_release_present=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1750 peak_qubits_upper_bound=6 services=1,0,0,0,0,6 no-findings
+

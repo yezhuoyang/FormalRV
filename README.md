@@ -460,20 +460,19 @@ T_{\mathrm{finish}}=\max(2000,2000)=2000\ \mathrm{ns}
 ```
 
 The [Lean certificate](FormalRV/Examples/PublicFrames/Resources.lean) reads the
-saved file and proves its resource bounds; the Python VM (`ftq_vm/sysprog.py`, a
-test oracle) independently replays it.
+saved file and proves its resource bounds; the resource VM (`ftq_vm/ocaml`, the
+evaluator of record) independently validates it.
 [Negative controls](FormalRV/Examples/PublicFrames/Controls.lean) show rejection
 when a used capacity is too small. Neither check establishes the protocol's
 quantum meaning or fault tolerance. Reproduce the resource results from the root:
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/PublicFrames/parallel.sysprog
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/PublicFrames/parallel.sysprog --json --validate-resources
 lake build FormalRV.Examples.QECLanguage.Proof FormalRV.Examples.PublicFrames.Resources
 ```
 
-The Python VM reports **4 peak qubits, 4 reserved qubits, 2,000 ns and 14 operations**.
-It is not the evaluator of record: the OCaml VM (`python -m ftq_vm run-symbolic`)
-admits, and the Python VM is to be retired once its rules are ported there.
+The VM reports `RESOURCE_VALIDATED` with upper bounds of **4 qubits and 2,000 ns**, 2 decoders
+reserved and 14 instructions.
 See the [syscall examples and resource rules](ftq_vm/README.md) for factories,
 conditional corrections and larger decoder jobs.
 

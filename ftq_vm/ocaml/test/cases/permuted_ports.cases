@@ -1,0 +1,49 @@
+listing l1 from FormalRV/Examples/ScalableResourceBounds/permuted_ports.sysprog
+
+case test_exact_physical_and_full_call_resources
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2587 peak_qubits_upper_bound=3 services=2,0,1,2,0,1 no-findings
+
+case test_insufficient_classical_bandwidth_fails
+  of l1
+  in permuted_ports.sysprog
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 211 ns, measure_ns: 750 ns, reset_ns: 1250 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1700 ns, magic_state_latency_ns: 3700 ns, pauli_frame_update_ns: 75 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_gate_slots_fails
+  of l1
+  in permuted_ports.sysprog
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 211 ns, measure_ns: 750 ns, reset_ns: 1250 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1700 ns, magic_state_latency_ns: 3700 ns, pauli_frame_update_ns: 75 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_measurement_latency_is_not_lost_by_transport
+  of l1
+  in permuted_ports.sysprog
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 211 ns, measure_ns: 751 ns, reset_ns: 1250 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1700 ns, magic_state_latency_ns: 3700 ns, pauli_frame_update_ns: 75 ns }
+  expect status=ERROR code=RECORD_NOT_READY line=9
+
+case test_missing_decoder_fails
+  of l1
+  in prepareSense.sysprog
+  drop 6
+  note the Python VM: FAIL PENDING_SYNDROME line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2587 peak_qubits_upper_bound=3 services=2,0,1,2,0,1 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+
+case test_missing_release_fails
+  of l1
+  in prepareSense.sysprog
+  drop 8
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_preparation_latency_is_not_lost_by_transport
+  of l1
+  in permuted_ports.sysprog
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 211 ns, measure_ns: 750 ns, reset_ns: 1251 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1700 ns, magic_state_latency_ns: 3700 ns, pauli_frame_update_ns: 75 ns }
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_register_order_call_has_the_same_resources
+  of l1
+  in main.sysprog
+  line 2 |   @0 ns  call prepareSense(0, 1, 0, 0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2587 peak_qubits_upper_bound=3 services=2,0,1,2,0,1 no-findings
+

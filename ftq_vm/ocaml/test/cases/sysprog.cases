@@ -1,0 +1,496 @@
+listing l1 from FormalRV/Examples/SystemAudit/gates_decode_frame.sysprog
+
+listing l2 from FormalRV/Examples/SystemAudit/parallel_factories.sysprog
+
+listing l3 from FormalRV/Examples/SystemAudit/parallel_decoders.sysprog
+
+listing l4 from FormalRV/Examples/SystemAudit/parallel_routes.sysprog
+
+listing l5 from FormalRV/Examples/SystemAudit/overlap_preparation.sysprog
+
+listing l6 from FormalRV/Examples/SystemAudit/parallel_calls.sysprog
+
+listing l7 from FormalRV/Examples/SystemAudit/private_calls.sysprog
+
+listing l8 from FormalRV/Examples/SystemAudit/prepare_release.sysprog
+
+listing l9 from FormalRV/Examples/SystemAudit/factory.sysprog
+
+listing l10 from FormalRV/Examples/SystemAudit/nested_calls.sysprog
+
+listing l11 from FormalRV/Examples/SystemAudit/time_units.sysprog
+
+listing l12 from FormalRV/Examples/SystemAudit/empty_loop.sysprog
+
+listing l13 from FormalRV/Examples/SystemAudit/parallel_private_calls.sysprog
+
+listing l14 from FormalRV/Examples/SystemAudit/reuse.sysprog
+
+case test_all_service_capacity_axes
+  of l1
+  in gates_decode_frame.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_service_capacity_axes.2
+  of l2
+  in parallel_factories.sysprog
+  line 1 | machine { qubits: 8 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_service_capacity_axes.3
+  of l3
+  in parallel_decoders.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_service_capacity_axes.4
+  of l3
+  in parallel_decoders.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_service_capacity_axes.5
+  of l4
+  in parallel_routes.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_service_capacity_axes.6
+  of l5
+  in overlap_preparation.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 6 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_call_boundaries_and_local_declarations
+  of l6
+  in pulse.sysprog
+  line 1 | gadget pulse[data: 0, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  note the Python VM: FAIL GADGET_BOUNDS line=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_call_boundaries_and_local_declarations.2
+  of l6
+  in pulse.sysprog
+  line 1 | gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 101 ns:
+  expect status=ERROR code=GADGET_BUDGET line=11
+
+case test_call_boundaries_and_local_declarations.3
+  of l7
+  in main.sysprog
+  line 3 |   @1100 ns  call privatePair(0)
+  expect status=ERROR code=SSA_REALLOCATION line=14
+
+case test_call_boundaries_and_local_declarations.4
+  of l7
+  in privatePair.sysprog
+  line 1 | gadget privatePair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1500 ns:
+  in main.sysprog
+  line 3 |   @1200 ns  release_ancilla  count=2  ancilla[0:1]
+  expect status=ERROR code=GADGET_BUDGET line=13
+
+case test_encapsulation_forbids_sharing_in_inactive_gap
+  of l6
+  in main.sysprog
+  line 3 |   @0 ns  call pulse(0)
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_encapsulation_forbids_sharing_in_inactive_gap.2
+  of l6
+  in pulse.sysprog
+  line 1 | gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 300 ns:
+  in main.sysprog
+  line 3 |   @150 ns  call pulse(0)
+  expect status=ERROR code=GADGET_BUDGET line=11
+
+case test_every_primitive_timing_is_an_execution_constraint
+  of l1
+  in gates_decode_frame.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 101 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_every_primitive_timing_is_an_execution_constraint.2
+  of l1
+  in gates_decode_frame.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 201 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=11
+
+case test_every_primitive_timing_is_an_execution_constraint.3
+  of l1
+  in gates_decode_frame.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 301 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=RECORD_NOT_READY line=12
+
+case test_every_primitive_timing_is_an_execution_constraint.4
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1001 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_every_primitive_timing_is_an_execution_constraint.5
+  of l1
+  in gates_decode_frame.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1001 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_every_primitive_timing_is_an_execution_constraint.6
+  of l1
+  in gates_decode_frame.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2001 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=RECORD_UNDECODED line=13
+
+case test_every_primitive_timing_is_an_execution_constraint.7
+  of l9
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5001 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_every_primitive_timing_is_an_execution_constraint.8
+  of l1
+  in gates_decode_frame.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 51 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_factory_controls
+  of l9
+  in main.sysprog
+  drop 5
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_factory_controls.2
+  of l9
+  in main.sysprog
+  line 5 |   @5999 ns  release_ancilla  count=2  ancilla[1:2]
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_factory_controls.3
+  of l9
+  in main.sysprog
+  line 3 |   @1000 ns  ancilla[0] request_magic  state=|T>  with ancilla[0:1]
+  expect status=ERROR code=DOUBLE_ALLOCATION line=8
+
+case test_factory_controls.4
+  of l9
+  in main.sysprog
+  line 3 |   @1000 ns  ancilla[0] request_magic  state=|T>  with ancilla[1]
+  expect status=ERROR code=FACTORY_WORKSPACE line=8
+
+case test_factory_controls.5
+  of l9
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 2 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  expect status=ERROR code=FACTORY_OUTPUT line=8
+
+case test_factory_controls.6
+  of l9
+  in factory.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 0 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_hand_calculated_examples
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3650 peak_qubits_upper_bound=2 services=2,0,1,20,2,0 no-findings
+
+case test_hand_calculated_examples.2
+  of l8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_hand_calculated_examples.3
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=7 services=0,0,0,0,0,7 no-findings
+
+case test_hand_calculated_examples.4
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=6 services=2,2,2,2,2,2 no-findings
+
+case test_hand_calculated_examples.5
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2300 peak_qubits_upper_bound=2 services=0,0,2,8,0,0 no-findings
+
+case test_hand_calculated_examples.6
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=4 services=2,0,0,0,4,0 no-findings
+
+case test_hand_calculated_examples.7
+  of l10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=400 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_hand_calculated_examples.8
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_hand_calculated_examples.9
+  of l11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_hand_calculated_examples.10
+  of l12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_hand_calculated_examples.11
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2200 peak_qubits_upper_bound=2 services=1,0,0,0,0,2 no-findings
+
+case test_hand_calculated_examples.12
+  of l13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=4 services=2,0,0,0,0,4 no-findings
+
+case test_initial_data_counts
+  of l12
+  in empty_loop.sysprog
+  line 1 | machine { qubits: 0 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_lifetime_controls
+  of l8
+  in main.sysprog
+  line 3 |   @999 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_lifetime_controls.2
+  of l8
+  in main.sysprog
+  line 4 |   @1099 ns  release_ancilla  count=3  ancilla[0:2]
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_lifetime_controls.3
+  of l8
+  in main.sysprog
+  drop 4
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_lifetime_controls.4
+  of l8
+  in main.sysprog
+  line 2 |   @0 ns  request_ancilla  count=2  ancilla[0:2]
+  expect status=ERROR code=ALLOCATION_SHAPE line=7
+
+case test_lifetime_controls.5
+  of l8
+  in main.sysprog
+  line 3 |   @1000 ns  H  ancilla[3]
+  expect status=ERROR code=REGISTER_BOUNDS line=8
+
+case test_lifetime_controls.6
+  of l8
+  in main.sysprog
+  after 2 |   @1000 ns  request_ancilla  count=1  ancilla[0]
+  expect status=ERROR code=DOUBLE_ALLOCATION line=8
+
+case test_lifetime_controls.7
+  of l14
+  in main.sysprog
+  after 5 |   @2000 ns  H  ancilla[4]
+  expect status=ERROR code=USE_AFTER_RELEASE line=11
+
+case test_no_silent_control_erasure
+  of l10
+  in main.sysprog
+  line 4 |       @0 ns  call missing(0)
+  expect status=ERROR code=UNKNOWN_GADGET line=13
+
+case test_no_silent_control_erasure.2
+  of l10
+  in main.sysprog
+  line 4 |       @0 ns  call pulse()
+  expect status=ERROR code=ARITY line=13
+
+case test_no_silent_control_erasure.3
+  of l10
+  in pulse.sysprog
+  line 2 |   @0 ns  call pulse(q)
+  expect status=ERROR code=RECURSION line=7
+
+case test_no_silent_control_erasure.4
+  of l8
+  in main.sysprog
+  line 3 |   @1000 ns  idle_extract  patches=1  rounds=1
+  expect status=ERROR code=IMPLEMENTATION_REQUIRED line=8
+
+case test_no_silent_control_erasure.5
+  of l8
+  in main.sysprog
+  line 3 |   @1000 ns  ppm_rotate angle=pi/2^3 magic=1 rounds=1 bits=1
+  expect status=ERROR code=IMPLEMENTATION_REQUIRED line=8
+
+case test_no_silent_control_erasure.6
+  of l8
+  in main.sysprog
+  line 3 |   @1000 ns  TYPO ancilla[0]
+  expect status=ERROR code=OPCODE line=8
+
+case test_no_silent_control_erasure.7
+  of l8
+  in main.sysprog
+  line 3 |   @undefined ns  H  ancilla[0]
+  expect status=ERROR code=UNBOUND_PARAMETER line=8
+
+case test_parser_diagnostics_and_return_contract
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { qubits: invalid total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=UNBOUND_PARAMETER line=1
+
+case test_parser_diagnostics_and_return_contract.2
+  of l8
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1100 ns, returned_ancilla_qubits: 1 total }
+  note the Python VM: FAIL PROGRAM_RETURN line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_parser_diagnostics_and_return_contract.3
+  of l2
+  in main.sysprog
+  line 4 |   @1000 ns  ancilla[1] request_magic  state=|Y>  with ancilla[4:5]
+  expect status=ERROR code=MAGIC_STATE line=9
+
+case test_parser_diagnostics_and_return_contract.4
+  of l6
+  in pulse.spec.sysprog
+  line 1 | spec !rev!pulse:
+  in pulse.sysprog
+  line 1 | gadget !rev!pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  in main.sysprog
+  line 2 |   @0 ns  call !rev!pulse(0)
+  line 3 |   @0 ns  call !rev!pulse(1)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_parser_diagnostics_and_return_contract.5
+  of l9
+  in main.sysprog
+  line 3 |   @1000 ns  ancilla[0] request_magic  state=|T> ancilla[0]  with ancilla[1:2]
+  expect status=ERROR code=OPERAND line=8
+
+case test_program_and_gadget_budgets
+  of l8
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1099 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_program_and_gadget_budgets.2
+  of l8
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1100 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_program_and_gadget_budgets.3
+  of l6
+  in pulse.spec.sysprog
+  line 2 |   resource { qubits: 0 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=11
+
+case test_program_and_gadget_budgets.4
+  of l6
+  in pulse.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 99 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=11
+
+case test_program_and_gadget_budgets.5
+  of l6
+  in pulse.sysprog
+  line 1 | gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 99 ns:
+  expect status=ERROR code=CALL_SPAN line=11
+
+case test_qubit_capacity
+  of l5
+  in overlap_preparation.sysprog
+  line 1 | machine { qubits: 6 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_record_controls
+  of l1
+  in main.sysprog
+  drop 7
+  note the Python VM: FAIL DECODE_REQUIRED line=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3650 peak_qubits_upper_bound=2 services=2,0,0,20,2,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_record_controls.2
+  of l1
+  in main.sysprog
+  line 8 |   @3599 ns  c[0] -> pauli_frame_update  X data[0]
+  expect status=ERROR code=RECORD_UNDECODED line=13
+
+case test_record_controls.3
+  of l1
+  in main.sysprog
+  line 7 |   @1599 ns  c[0] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_NOT_READY line=12
+
+case test_record_controls.4
+  of l3
+  in main.sysprog
+  drop 5
+  note the Python VM: FAIL PENDING_SYNDROME line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2300 peak_qubits_upper_bound=2 services=0,0,1,8,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+
+case test_record_controls.5
+  of l3
+  in main.sysprog
+  line 3 |   @0 ns  measure  basis=Z  data[1]  -> syndrome[0]
+  note the Python VM: FAIL RECORD_OVERWRITE line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2300 peak_qubits_upper_bound=2 services=0,0,2,8,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=1 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=1
+
+case test_record_controls.6
+  of l3
+  in main.sysprog
+  line 2 |   @0 ns  measure  basis=X  data[0]
+  expect status=ERROR code=MEASUREMENT_OUTPUT line=7
+
+case test_route_controls
+  of l1
+  in main.sysprog
+  drop 4
+  note the Python VM: FAIL ROUTE_REQUIRED line=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3650 peak_qubits_upper_bound=2 services=2,0,1,20,0,0 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_route_controls.2
+  of l1
+  in main.sysprog
+  line 5 |   @1099 ns  CNOT  data[0], data[1]
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_route_controls.3
+  of l4
+  in main.sysprog
+  drop 4-5
+  after 3 |   @1000 ns  route  data[1:2]
+  after 3 |   @2000 ns  CZ  data[0], data[1]
+  after 3 |   @2000 ns  CY  data[2], data[3]
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_units_and_required_fields
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=MACHINE line=1
+
+case test_units_and_required_fields.2
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=MACHINE line=1
+
+case test_units_and_required_fields.3
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=MACHINE line=1
+
+case test_units_and_required_fields.4
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 bits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=UNIT line=1
+
+case test_units_and_required_fields.5
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=UNIT line=1
+
+case test_units_and_required_fields.6
+  of l8
+  in prepare_release.sysprog
+  line 1 | machine { cycle_ns: 1000 ns, qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=SPEC_FIELD line=1
+

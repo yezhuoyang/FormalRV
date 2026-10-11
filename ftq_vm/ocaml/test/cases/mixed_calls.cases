@@ -1,0 +1,78 @@
+listing l1 from FormalRV/Examples/MixedSystemCalls/bandwidth_tradeoff.sysprog
+
+listing l2 from FormalRV/Examples/MixedSystemCalls/controls/ancilla_capacity.sysprog
+
+listing l3 from FormalRV/Examples/MixedSystemCalls/mixed_three.sysprog
+
+listing l4 from FormalRV/Examples/MixedSystemCalls/controls/early_join.sysprog
+
+listing l5 from FormalRV/Examples/MixedSystemCalls/controls/early_frame.sysprog
+
+listing l6 from FormalRV/Examples/MixedSystemCalls/controls/early_workspace_release.sysprog
+
+listing l7 from FormalRV/Examples/MixedSystemCalls/controls/missing_workspace_release.sysprog
+
+listing l8 from FormalRV/Examples/MixedSystemCalls/controls/shared_data.sysprog
+
+listing l9 from FormalRV/Examples/MixedSystemCalls/controls/classical_capacity.sysprog
+
+listing l10 from FormalRV/Examples/MixedSystemCalls/controls/routing_capacity.sysprog
+
+listing l11 from FormalRV/Examples/MixedSystemCalls/controls/qubit_capacity.sysprog
+
+listing l12 from FormalRV/Examples/MixedSystemCalls/controls/hidden_data_gap.sysprog
+
+case test_bandwidth_tradeoff_respects_opaque_gadget_boundary
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23900 peak_qubits_upper_bound=6 services=2,1,2,21,4,2 no-findings
+
+case test_bandwidth_tradeoff_respects_opaque_gadget_boundary.2
+  of l2
+  in ancilla_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 21 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_hand_calculations_and_nested_occurrences
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35700 peak_qubits_upper_bound=6 services=2,1,2,40,4,2 no-findings
+
+case test_invalid_boundary_protocol_and_capacity_controls
+  of l4
+  expect status=ERROR code=QUBIT_BUSY line=34
+
+case test_invalid_boundary_protocol_and_capacity_controls.2
+  of l5
+  expect status=ERROR code=RECORD_UNDECODED line=33
+
+case test_invalid_boundary_protocol_and_capacity_controls.3
+  of l6
+  expect status=ERROR code=QUBIT_BUSY line=27
+
+case test_invalid_boundary_protocol_and_capacity_controls.4
+  of l7
+  expect status=ERROR code=NONCONTIGUOUS_RETURN line=23
+
+case test_invalid_boundary_protocol_and_capacity_controls.5
+  of l8
+  expect status=ERROR code=QUBIT_BUSY line=28
+
+case test_invalid_boundary_protocol_and_capacity_controls.6
+  of l9
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_invalid_boundary_protocol_and_capacity_controls.7
+  of l10
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_invalid_boundary_protocol_and_capacity_controls.8
+  of l2
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_invalid_boundary_protocol_and_capacity_controls.9
+  of l11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_invalid_boundary_protocol_and_capacity_controls.10
+  of l12
+  expect status=ERROR code=QUBIT_BUSY line=33
+

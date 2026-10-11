@@ -78,7 +78,7 @@ Validation:
 ```sh
 lake build FormalRV.Examples.LoopFrames.Certificate
 lake build FormalRV.Examples.LoopFrames.ParametricSSA
-python -m unittest ftq_vm.test_loop_frames
+dune runtest --root ftq_vm/ocaml
 ```
 
 The OCaml regression additionally checks 18 parameter/profile combinations, `n=0..8`,
@@ -97,7 +97,7 @@ The local [Certificate.lean](Certificate.lean) states the checked obligations. F
 
 ```sh
 lake build FormalRV.Examples.LoopFrames.Certificate
-python -m unittest ftq_vm.test_loop_frames
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

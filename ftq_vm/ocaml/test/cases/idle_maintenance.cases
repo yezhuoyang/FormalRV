@@ -1,0 +1,79 @@
+listing l1 from FormalRV/Examples/IdleMaintenance/parallel_nested.sysprog
+
+listing l2 from FormalRV/Examples/IdleMaintenance/one_round.sysprog
+
+listing l3 from FormalRV/Examples/IdleMaintenance/three_rounds.sysprog
+
+listing l4 from FormalRV/Examples/IdleMaintenance/staggered_nested.sysprog
+
+listing l5 from FormalRV/Examples/IdleMaintenance/controls/missing_decode.sysprog
+
+listing l6 from FormalRV/Examples/IdleMaintenance/controls/missing_release.sysprog
+
+listing l7 from FormalRV/Examples/IdleMaintenance/controls/route_early.sysprog
+
+listing l8 from FormalRV/Examples/IdleMaintenance/controls/shared_data.sysprog
+
+listing l9 from FormalRV/Examples/IdleMaintenance/controls/shared_records.sysprog
+
+listing l10 from FormalRV/Examples/IdleMaintenance/controls/decoder_capacity.sysprog
+
+listing l11 from FormalRV/Examples/IdleMaintenance/controls/hidden_decoder_gap.sysprog
+
+case test_borrowed_data_is_not_charged_again_at_each_nesting_level
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23400 peak_qubits_upper_bound=10 services=2,0,2,2,10,2 no-findings
+
+case test_manual_round_times_and_released_private_space
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11700 peak_qubits_upper_bound=5 services=1,0,1,1,5,1 no-findings
+
+case test_manual_round_times_and_released_private_space.2
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35100 peak_qubits_upper_bound=5 services=1,0,1,1,5,1 no-findings
+
+case test_manual_round_times_and_released_private_space.3
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25400 peak_qubits_upper_bound=10 services=2,0,2,2,10,2 no-findings
+
+case test_protocol_and_ownership_controls
+  of l5
+  note the Python VM: FAIL PENDING_SYNDROME line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11700 peak_qubits_upper_bound=5 services=1,0,1,1,5,1 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+
+case test_protocol_and_ownership_controls.2
+  of l6
+  expect status=ERROR code=GADGET_BUDGET line=37
+
+case test_protocol_and_ownership_controls.3
+  of l7
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_protocol_and_ownership_controls.4
+  of l8
+  expect status=ERROR code=QUBIT_BUSY line=43
+
+case test_protocol_and_ownership_controls.5
+  of l9
+  expect status=ERROR code=RECORD_NOT_READY line=43
+
+case test_protocol_and_ownership_controls.6
+  of l10
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_protocol_and_ownership_controls.7
+  of l11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_whole_call_decoder_reservation_cannot_use_internal_gaps
+  of l4
+  in maintain.spec.sysprog
+  line 2 |   resource { qubits: 5 total, runtime: 25400 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25400 peak_qubits_upper_bound=10 services=2,0,2,2,10,2 no-findings
+
+case test_whole_call_decoder_reservation_cannot_use_internal_gaps.2
+  of l11
+  in maintain.spec.sysprog
+  line 2 |   resource { qubits: 5 total, runtime: 25400 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

@@ -1,0 +1,126 @@
+listing l1 from FormalRV/Examples/GadgetServices/quantified_nested_fast_prepare.sysprog
+
+listing l2 from FormalRV/Examples/GadgetServices/quantified_nested_gate_limited.sysprog
+
+listing l3 from FormalRV/Examples/GadgetServices/quantified_nested_slow_prepare.sysprog
+
+case test_hand_calculated_machine_dependent_times
+  of l1
+  in quantified_nested_fast_prepare.sysprog
+  line 11 | witness n=0, m=0, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_hand_calculated_machine_dependent_times.2
+  of l1
+  in quantified_nested_fast_prepare.sysprog
+  line 11 | witness n=0, m=2, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=800 peak_qubits_upper_bound=2 services=1,0,0,0,0,3 no-findings
+
+case test_hand_calculated_machine_dependent_times.3
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=2 services=1,0,0,0,0,3 no-findings
+
+case test_hand_calculated_machine_dependent_times.4
+  of l1
+  in quantified_nested_fast_prepare.sysprog
+  line 11 | witness n=11, m=4, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=2 services=1,0,0,0,0,3 no-findings
+
+case test_hand_calculated_machine_dependent_times.5
+  of l2
+  in quantified_nested_gate_limited.sysprog
+  line 11 | witness n=0, m=0, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_hand_calculated_machine_dependent_times.6
+  of l2
+  in quantified_nested_gate_limited.sysprog
+  line 11 | witness n=0, m=2, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800 peak_qubits_upper_bound=2 services=1,0,0,0,0,4 no-findings
+
+case test_hand_calculated_machine_dependent_times.7
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=2 services=1,0,0,0,0,4 no-findings
+
+case test_hand_calculated_machine_dependent_times.8
+  of l2
+  in quantified_nested_gate_limited.sysprog
+  line 11 | witness n=11, m=4, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13500 peak_qubits_upper_bound=2 services=1,0,0,0,0,4 no-findings
+
+case test_hand_calculated_machine_dependent_times.9
+  of l3
+  in quantified_nested_slow_prepare.sysprog
+  line 11 | witness n=0, m=0, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_hand_calculated_machine_dependent_times.10
+  of l3
+  in quantified_nested_slow_prepare.sysprog
+  line 11 | witness n=0, m=2, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3500 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_hand_calculated_machine_dependent_times.11
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8750 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_hand_calculated_machine_dependent_times.12
+  of l3
+  in quantified_nested_slow_prepare.sysprog
+  line 11 | witness n=11, m=4, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=26250 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_insufficient_capacity_refused_on_every_machine
+  of l1
+  in quantified_nested_fast_prepare.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 400 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.2
+  of l1
+  in quantified_nested_fast_prepare.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 0 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 400 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.3
+  of l1
+  in quantified_nested_fast_prepare.sysprog
+  line 1 | machine { qubits: 1 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 400 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.4
+  of l2
+  in quantified_nested_gate_limited.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 900 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.5
+  of l2
+  in quantified_nested_gate_limited.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 0 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 900 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.6
+  of l2
+  in quantified_nested_gate_limited.sysprog
+  line 1 | machine { qubits: 1 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 900 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.7
+  of l3
+  in quantified_nested_slow_prepare.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 0 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1750 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.8
+  of l3
+  in quantified_nested_slow_prepare.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 0 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1750 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_insufficient_capacity_refused_on_every_machine.9
+  of l3
+  in quantified_nested_slow_prepare.sysprog
+  line 1 | machine { qubits: 1 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1750 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

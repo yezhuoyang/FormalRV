@@ -1,0 +1,61 @@
+listing l1 from FormalRV/Examples/ExtractionSequence/nested.sysprog
+
+listing l2 from FormalRV/Examples/ExtractionSequence/nested-wide.sysprog
+
+listing l3 from FormalRV/Examples/ExtractionSequence/nested-steane.sysprog
+
+case test_actual_nested_outputs
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=90880 peak_qubits_upper_bound=6 services=1,0,1,2,5,3 no-findings
+
+case test_actual_nested_outputs.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=71520 peak_qubits_upper_bound=6 services=1,0,2,4,4,2 no-findings
+
+case test_missing_iteration_cannot_satisfy_its_decoder
+  of l2
+  in main.sysprog
+  drop 7
+  note the Python VM: FAIL RECORD_NOT_READY line=93
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=71520 peak_qubits_upper_bound=6 services=1,0,2,4,4,2 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=4 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_nested_css_code_has_its_own_counts
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=96560 peak_qubits_upper_bound=8 services=1,0,2,4,4,2 no-findings
+
+case test_nested_css_code_has_its_own_counts.2
+  of l3
+  in nested-steane.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 60 ns, gate2q_ns: 90 ns, measure_ns: 800 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 20000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 60 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_new_routing_and_preparation_rates_are_enforced
+  of l2
+  in nested-wide.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 60 ns, gate2q_ns: 90 ns, measure_ns: 800 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 20000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 60 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_new_routing_and_preparation_rates_are_enforced.2
+  of l2
+  in nested-wide.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 60 ns, gate2q_ns: 90 ns, measure_ns: 800 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 20000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 60 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_overlapping_decoders_require_two_slots
+  of l2
+  in nested-wide.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 60 ns, gate2q_ns: 90 ns, measure_ns: 800 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 20000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 60 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_reused_loop_frame_violates_ssa
+  of l2
+  in main.sysprog
+  line 3 |   @12880 ns  call surfaceRound(0, 0, 4)
+  expect status=ERROR code=SSA_REALLOCATION line=88
+
+case test_shared_classical_traffic_counts_both_decoders
+  of l2
+  in nested-wide.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 60 ns, gate2q_ns: 90 ns, measure_ns: 800 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 20000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 60 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

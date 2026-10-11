@@ -1,0 +1,68 @@
+listing l1
+| resource { gate1q: 0, gate2q: 0, measures: 4, allocs: 0, routes: 0, decodes: 1, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 9 }
+| machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+| spec program:
+|   resource { qubits: 4 total, runtime: 6000 ns }
+|
+| spec readBlock:
+|   resource { qubits: 4 total, runtime: 6000 ns, gates: 0 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget readBlock[data: 4, ancilla: 0, c: 11, syndrome: 0]() spans 6000 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> c[7]
+|   @1000 ns  measure  basis=Z  data[1]  -> c[8]
+|   @2000 ns  measure  basis=Z  data[2]  -> c[9]
+|   @3000 ns  measure  basis=Z  data[3]  -> c[10]
+|   @4000 ns  c[7:10] -> decode_syndrome  rounds=2
+|
+| program[data: 4, ancilla: 0, c: 11, syndrome: 0]:
+|   @0 ns  call readBlock()
+
+listing l2
+| resource { gate1q: 0, gate2q: 0, measures: 4, allocs: 0, routes: 0, decodes: 1, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 9 }
+| machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+| spec program:
+|   resource { qubits: 5 total, runtime: 6000 ns }
+|
+| spec readBlock:
+|   resource { qubits: 4 total, runtime: 6000 ns, gates: 0 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget readBlock[data: 4, ancilla: 0, c: 11, syndrome: 0]() spans 6000 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> c[7]
+|   @0 ns  measure  basis=Z  data[1]  -> c[8]
+|   @1000 ns  measure  basis=Z  data[2]  -> c[9]
+|   @1000 ns  measure  basis=Z  data[3]  -> c[10]
+|   @2000 ns  c[7:10] -> decode_syndrome  rounds=2
+|
+| program[data: 5, ancilla: 0, c: 12, syndrome: 0]:
+|   @0 ns  call readBlock()
+|   @4500 ns  measure  basis=Z  data[4]  -> c[11]
+
+case test_each_implementation_reserves_full_opaque_window
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=4 services=0,0,1,2,0,0 no-findings
+
+case test_each_implementation_reserves_full_opaque_window.2
+  of l1
+  line 10 |   @0 ns  measure  basis=Z  data[1]  -> c[8]
+  line 11 |   @1000 ns  measure  basis=Z  data[2]  -> c[9]
+  line 12 |   @1000 ns  measure  basis=Z  data[3]  -> c[10]
+  line 13 |   @2000 ns  c[7:10] -> decode_syndrome  rounds=2
+  note the Python VM: PASS time=4000 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=4 services=0,0,1,2,0,0 no-findings
+
+case test_spare_physical_tail_cannot_be_reclaimed_from_caller
+  of l2
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_spare_physical_tail_cannot_be_reclaimed_from_caller.2
+  of l2
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  note the Python VM: PASS time=5500 qubits=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=5 services=0,0,1,3,0,0 no-findings
+
+case test_spare_services_do_not_allow_shared_borrowed_data
+  of l2
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  line 4 |   resource { qubits: 4 total, runtime: 6000 ns }
+  line 15 | program[data: 4, ancilla: 0, c: 11, syndrome: 0]:
+  line 17 |   @0 ns  call readBlock()
+  expect status=ERROR code=QUBIT_BUSY line=17
+

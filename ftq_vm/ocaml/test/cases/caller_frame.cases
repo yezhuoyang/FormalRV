@@ -1,0 +1,48 @@
+listing l1 from FormalRV/Examples/EncoderPhase/baseline.sysprog
+
+listing l2 from FormalRV/Examples/EncoderPhase/slow_route.sysprog
+
+listing l3 from FormalRV/Examples/EncoderPhase/slow_decode.sysprog
+
+listing l4 from FormalRV/Examples/EncoderPhase/slow_prepare.sysprog
+
+listing l5 from FormalRV/Examples/EncoderPhase/split_allocations.sysprog
+
+listing l6 from FormalRV/Examples/EncoderPhase/interleaved_allocation.sysprog
+
+listing l7 from FormalRV/Examples/EncoderPhase/borrowed_caller.sysprog
+
+case test_all_preparation_words_preserve_entangled_caller_marginals
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=3 services=1,0,1,10,6,3 no-findings
+
+case test_all_preparation_words_preserve_entangled_caller_marginals.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=3 services=1,0,1,10,3,3 no-findings
+
+case test_all_preparation_words_preserve_entangled_caller_marginals.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3800 peak_qubits_upper_bound=3 services=1,0,1,10,6,3 no-findings
+
+case test_all_preparation_words_preserve_entangled_caller_marginals.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3200 peak_qubits_upper_bound=3 services=1,0,1,10,6,2 no-findings
+
+case test_all_preparation_words_preserve_entangled_caller_marginals.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=3 services=1,0,1,10,6,3 no-findings
+
+case test_all_preparation_words_preserve_entangled_caller_marginals.6
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3300 peak_qubits_upper_bound=3 services=1,0,1,10,6,2 no-findings
+
+case test_all_preparation_words_preserve_entangled_caller_marginals.7
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3300 peak_qubits_upper_bound=5 services=2,0,1,10,6,2 no-findings
+
+case test_real_call_counts_caller_storage_and_admits_local_contract
+  of l7
+  in borrowed_caller.sysprog
+  line 1 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

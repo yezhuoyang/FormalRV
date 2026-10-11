@@ -65,7 +65,7 @@ The local [Controls.lean](Controls.lean) states the checked obligations. From th
 
 ```sh
 lake build FormalRV.Examples.OperandFamilies.Controls
-python -m unittest ftq_vm.test_operand_families
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

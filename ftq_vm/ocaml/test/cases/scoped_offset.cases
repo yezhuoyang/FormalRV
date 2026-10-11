@@ -1,0 +1,86 @@
+listing l1 from FormalRV/Examples/CallCompletion/nested_empty.sysprog
+
+listing l2 from FormalRV/Examples/GadgetServices/scoped_offset.sysprog
+
+case test_empty_nested_calls_shift_returns_but_not_physical_completion
+  of l1
+  note the Python VM: PASS time=0 qubits=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_empty_nested_calls_shift_returns_but_not_physical_completion.2
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 0 total, runtime: 3700 ns }
+  in main.sysprog
+  line 2 |   @1700 ns  call outer()
+  note the Python VM: PASS time=0 qubits=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3700 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_empty_nested_calls_shift_returns_but_not_physical_completion.3
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 0 total, runtime: 1000003000 ns }
+  in main.sysprog
+  line 2 |   @1000001000 ns  call outer()
+  note the Python VM: PASS time=0 qubits=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000003000 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_nonzero_lower_bound_and_nested_call_scopes
+  of l2
+  note the Python VM: PASS time=3500 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_shift_does_not_reduce_ancilla_bandwidth
+  of l2
+  in scoped_offset.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 1000004000 ns }
+  in main.sysprog
+  line 3 |     @1000000000 ns  call envelope(q, q*3)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shift_does_not_shorten_reserved_lifetime
+  of l2
+  in scoped_offset.sysprog
+  line 1 | machine { qubits: 3 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 1 total, workspace_qubits: 3 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 4700 ns }
+  in main.sysprog
+  line 3 |     @700 ns  call envelope(q, q*3)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_uniform_offset_keeps_all_resources_and_call_intervals
+  of l2
+  note the Python VM: PASS time=3500 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_uniform_offset_keeps_all_resources_and_call_intervals.2
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 4001 ns }
+  in main.sysprog
+  line 3 |     @1 ns  call envelope(q, q*3)
+  note the Python VM: PASS time=3501 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4001 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_uniform_offset_keeps_all_resources_and_call_intervals.3
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 4700 ns }
+  in main.sysprog
+  line 3 |     @700 ns  call envelope(q, q*3)
+  note the Python VM: PASS time=4200 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4700 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_uniform_offset_keeps_all_resources_and_call_intervals.4
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 1000004000 ns }
+  in main.sysprog
+  line 3 |     @1000000000 ns  call envelope(q, q*3)
+  note the Python VM: PASS time=1000003500 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000004000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+

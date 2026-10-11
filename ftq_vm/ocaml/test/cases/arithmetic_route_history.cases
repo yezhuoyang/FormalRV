@@ -1,0 +1,37 @@
+listing l1 from FormalRV/Examples/ScalableResourceBounds/arithmetic_route_history.sysprog
+
+case test_actual_arithmetic_file
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7800 peak_qubits_upper_bound=2 services=1,0,1,2,3,0 no-findings
+
+case test_bandwidth_does_not_disappear_under_normalization
+  of l1
+  in arithmetic_route_history.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 5 qubits/us, gate1q_ns: 170 ns, gate2q_ns: 300 ns, measure_ns: 500 ns, reset_ns: 650 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1100 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 60 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_free_parameter_must_not_default_to_zero
+  of l1
+  in routedSense.sysprog
+  line 2 |   @0 ns  route  data[missing + 0], data[1 + 0]
+  line 3 |   @700 ns  CNOT  data[missing + 0], data[1 + 0]
+  line 4 |   @1000 ns  measure  basis=Z  data[missing + 0]  -> syndrome[bit + 0]
+  expect status=ERROR code=UNBOUND_PARAMETER line=5
+
+case test_other_closed_arithmetic_same_values
+  of l1
+  in routedSense.sysprog
+  line 2 |   @0 ns  route  data[0 + 0], data[(3 * 2) / 6]
+  line 3 |   @700 ns  CNOT  data[0 + 0], data[(3 * 2) / 6]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7800 peak_qubits_upper_bound=2 services=1,0,1,2,3,0 no-findings
+
+case test_wrong_record_value_is_not_equivalent
+  of l1
+  in routedSense.sysprog
+  line 1 | gadget routedSense[data: 2, ancilla: 0, c: 0, syndrome: bit + 2](bit) spans 2600 ns:
+  line 5 |   @1500 ns  syndrome[bit + 1] -> decode_syndrome  rounds=1
+  in main.sysprog
+  line 1 | program[data: 2, ancilla: 0, c: 0, syndrome: 4]:
+  note the Python VM: FAIL RECORD_NOT_READY line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7800 peak_qubits_upper_bound=2 services=1,0,1,2,3,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=3 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+

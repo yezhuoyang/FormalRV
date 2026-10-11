@@ -1,0 +1,26 @@
+listing l1 from FormalRV/Examples/GuardedNamedPorts/scoped_fast.sysprog
+
+listing l2 from FormalRV/Examples/GuardedNamedPorts/scoped_slow.sysprog
+
+case test_scoped_call_has_the_same_machine_dependent_resources
+  of l1
+  note the Python VM (over all guard paths): PASS time=3675 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4300 peak_qubits_upper_bound=4 services=2,0,1,4,0,0 no-findings
+
+case test_scoped_call_has_the_same_machine_dependent_resources.2
+  of l2
+  note the Python VM (over all guard paths): PASS time=10775 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11300 peak_qubits_upper_bound=4 services=2,0,1,2,0,0 no-findings
+
+case test_unbound_argument_cannot_default_to_a_matching_zero
+  of l1
+  in main.sysprog
+  line 6 |     @2300 ns  call batch(i-2,missing,i-1)
+  expect status=ERROR code=UNBOUND_PARAMETER line=22
+
+case test_unbound_argument_cannot_default_to_a_matching_zero.2
+  of l2
+  in main.sysprog
+  line 6 |     @8100 ns  call batch(i-2,missing,i-1)
+  expect status=ERROR code=UNBOUND_PARAMETER line=22
+

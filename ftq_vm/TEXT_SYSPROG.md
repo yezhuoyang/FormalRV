@@ -397,7 +397,7 @@ preparation, and an ancilla capacity of 3 qubits/us. Expected physical and reser
 both 3, physical finish is 6554 ns, and the final call returns at 7217 ns. Its explicit 900 ns
 lower claim comes from mandatory preparation latency. The private-block memory proof is
 quantified separately, and its concrete action list/final ledger equal the source certificate.
-`ftq_vm.test_closed_private_calls` checks counts 0/1/4/31 and negative controls for bandwidth
+`ftq_vm/ocaml/test/cases/closed_private_calls.cases` checks counts 0/1/4/31 and negative controls for bandwidth
 volume, missing releases, release readiness, borrowed-port locks and whole-call overlap.
 
 `GuardedInstrument/multiport_private_calls.sysprog` varies the borrowed pair and private request
@@ -406,5 +406,5 @@ size on each occurrence while retaining all four caller data qubits. With 211 ns
 at seven qubits, finishes physical work at 7328 ns and returns its last call at 8017 ns.
 The full Lean source certificate proves the declared 1100 ns/four-qubit lower bounds and
 8017 ns/seven-qubit upper bounds. Its generalized memory proof separately covers every n.
-`ftq_vm.test_multiport_private_calls` adds eleven tests, including an untouched data port that
+`ftq_vm/ocaml/test/cases/multiport_private_calls.cases` adds eighteen cases, including an untouched data port that
 may execute during call slack only when a third whole-window gate-service slot is available.

@@ -1,0 +1,181 @@
+listing l1 from FormalRV/Examples/CompactGuardedFrames/fast.sysprog
+
+listing l2 from FormalRV/Examples/CompactGuardedFrames/gates_one.sysprog
+
+listing l3 from FormalRV/Examples/CompactGuardedFrames/decoder_one.sysprog
+
+listing l4 from FormalRV/Examples/CompactGuardedFrames/classical_four.sysprog
+
+listing l5 from FormalRV/Examples/CompactGuardedFrames/ancilla_one.sysprog
+
+listing l6 from FormalRV/Examples/CompactGuardedFrames/qubits_three.sysprog
+
+case test_counts_and_machine_variants
+  of l1
+  in fast.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=2 services=0,0,0,0,0,0 no-findings
+
+case test_counts_and_machine_variants.2
+  of l1
+  in fast.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3500 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case test_counts_and_machine_variants.3
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case test_counts_and_machine_variants.4
+  of l1
+  in fast.sysprog
+  line 8 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10500 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case test_counts_and_machine_variants.5
+  of l2
+  in gates_one.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=2 services=0,0,0,0,0,0 no-findings
+
+case test_counts_and_machine_variants.6
+  of l2
+  in gates_one.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.7
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.8
+  of l2
+  in gates_one.sysprog
+  line 8 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.9
+  of l3
+  in decoder_one.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=2 services=0,0,0,0,0,0 no-findings
+
+case test_counts_and_machine_variants.10
+  of l3
+  in decoder_one.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.11
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.12
+  of l3
+  in decoder_one.sysprog
+  line 8 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.13
+  of l4
+  in classical_four.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=2 services=0,0,0,0,0,0 no-findings
+
+case test_counts_and_machine_variants.14
+  of l4
+  in classical_four.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.15
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.16
+  of l4
+  in classical_four.sysprog
+  line 8 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.17
+  of l5
+  in ancilla_one.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=2 services=0,0,0,0,0,0 no-findings
+
+case test_counts_and_machine_variants.18
+  of l5
+  in ancilla_one.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.19
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.20
+  of l5
+  in ancilla_one.sysprog
+  line 8 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.21
+  of l6
+  in qubits_three.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=2 services=0,0,0,0,0,0 no-findings
+
+case test_counts_and_machine_variants.22
+  of l6
+  in qubits_three.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.23
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_counts_and_machine_variants.24
+  of l6
+  in qubits_three.sysprog
+  line 8 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case test_each_iteration_gets_fresh_record_and_ancilla_arguments
+  of l1
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0, 0)
+  line 4 |     @0 ns  call guardedCell(1, 1)
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=20
+
+case test_private_storage_cannot_escape_the_gadget
+  of l1
+  in guardedCell.sysprog
+  drop 8
+  expect status=ERROR code=GUARD_RETURNS_STORAGE line=14
+
+case test_reduced_service_supply_rejects_the_parallel_plan
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_reduced_service_supply_rejects_the_parallel_plan.2
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_reduced_service_supply_rejects_the_parallel_plan.3
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_reduced_service_supply_rejects_the_parallel_plan.4
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

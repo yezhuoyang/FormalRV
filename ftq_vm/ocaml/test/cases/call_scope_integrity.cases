@@ -1,0 +1,6 @@
+listing l1 from FormalRV/Examples/CallScopeIntegrity/global_and_explicit.sysprog
+
+case test_globals_and_explicit_actuals_are_distinct
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings
+

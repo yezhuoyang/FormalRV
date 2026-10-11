@@ -1,0 +1,87 @@
+listing l1 from FormalRV/Examples/CallStorage/nested_return.sysprog
+
+listing l2 from FormalRV/Examples/CompactRouting/fast.sysprog
+
+listing l3 from FormalRV/Examples/CompactRouting/slow.sysprog
+
+case test_caller_loop_binding_does_not_leak_into_callee
+  of l1
+  in prepare.sysprog
+  line 2 |   @0 ns  request_ancilla  count=1  ancilla[i]
+  in main.sysprog
+  drop 2
+  after 1 |   for 0 <= i < 1 every 1100 ns:
+  after 1 |     @0 ns  call outer(0)
+  expect status=ERROR code=UNBOUND_PARAMETER line=7
+
+case test_compact_loops_ignore_an_outer_binding_of_the_loop_name
+  of l2
+  in fast.sysprog
+  line 7 | params n, i
+  line 8 | witness n=3, i=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_compact_loops_ignore_an_outer_binding_of_the_loop_name.2
+  of l2
+  in fast.sysprog
+  line 7 | params n, i
+  line 8 | witness n=3, i=1000000000000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_compact_loops_ignore_an_outer_binding_of_the_loop_name.3
+  of l3
+  in slow.sysprog
+  line 7 | params n, i
+  line 8 | witness n=3, i=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings
+
+case test_compact_loops_ignore_an_outer_binding_of_the_loop_name.4
+  of l3
+  in slow.sysprog
+  line 7 | params n, i
+  line 8 | witness n=3, i=1000000000000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings
+
+case test_nested_formals_override_new_global_binding
+  of l1
+  in outer.sysprog
+  after 4 | params base
+  after 4 | witness base=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_nested_formals_override_new_global_binding.2
+  of l1
+  in outer.sysprog
+  after 4 | params base
+  after 4 | witness base=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_nested_formals_override_new_global_binding.3
+  of l1
+  in outer.sysprog
+  after 4 | params base
+  after 4 | witness base=999
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_nested_formals_override_new_global_binding.4
+  of l1
+  in outer.sysprog
+  after 4 | params base
+  after 4 | witness base=1000000000000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_unbound_span_is_not_a_default_zero_contract
+  of l1
+  in prepare.sysprog
+  line 1 | gadget prepare[data: 0, ancilla: 1, c: 0, syndrome: 0](base) spans duration ns:
+  expect status=ERROR code=UNBOUND_PARAMETER line=11
+
+case test_unbound_span_is_not_a_default_zero_contract.2
+  of l1
+  in prepare.sysprog
+  line 1 | gadget prepare[data: 0, ancilla: 1, c: 0, syndrome: 0](base) spans duration ns:
+  in outer.sysprog
+  after 4 | params duration
+  after 4 | witness duration=1000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+

@@ -1,0 +1,159 @@
+listing l1 from FormalRV/Examples/GadgetServices/parametric_calls.sysprog
+
+listing l2
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 8 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec pulse:
+|   resource { qubits: 1 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pulse[data: 1, ancilla: 0, c: 0, syndrome: 0](q) spans 1000 ns:
+|   @0 ns  H  data[q]
+| spec program:
+|   resource { qubits: 8 total, runtime: 1500 ns }
+| program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns  call pulse(7)
+
+listing l3 from FormalRV/Examples/GadgetServices/parametric_loop.sysprog
+
+listing l4 from FormalRV/Examples/GadgetServices/timed_parametric_loop.sysprog
+
+listing l5 from FormalRV/Examples/GadgetServices/disjoint.sysprog
+
+case test_deadline_error_reports_the_occupied_call_horizon
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 999 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_large_identity_requires_real_caller_storage
+  of l1
+  in parametric_calls.sysprog
+  line 1 | machine { qubits: 1 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 1 total, workspace_qubits: 1 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1500 ns }
+  in main.sysprog
+  line 1 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  drop 3
+  note the Python VM: PASS time=100 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_large_identity_requires_real_caller_storage.2
+  of l2
+  note the Python VM: PASS time=100 qubits=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=8 services=1,0,0,0,0,0 no-findings
+
+case test_large_identity_requires_real_caller_storage.3
+  of l2
+  line 1 | machine { qubits: 100000 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 3 |   resource { output_qubits: 1 total, workspace_qubits: 100000 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  line 9 |   resource { qubits: 100000 total, runtime: 1500 ns }
+  line 10 | program[data: 100000, ancilla: 0, c: 0, syndrome: 0]:
+  line 11 |   @0 ns  call pulse(99999)
+  note the Python VM: PASS time=100 qubits=100000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=100000 services=1,0,0,0,0,0 no-findings
+
+case test_local_proof_cannot_authorize_invalid_callers
+  of l1
+  in parametric_calls.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_local_proof_cannot_authorize_invalid_callers.2
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call pulse(0)
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_local_proof_cannot_authorize_invalid_callers.3
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call pulse(2)
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_loop_bindings_match_literal_calls
+  of l1
+  note the Python VM: PASS time=100 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_loop_bindings_match_literal_calls.2
+  of l3
+  note the Python VM: PASS time=100 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_machine_latency_is_an_input_to_the_local_proof
+  of l4
+  in timed_parametric_loop.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 1 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_machine_latency_is_an_input_to_the_local_proof.2
+  of l4
+  in timed_parametric_loop.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 250 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_machine_latency_is_an_input_to_the_local_proof.3
+  of l4
+  in timed_parametric_loop.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_machine_latency_is_an_input_to_the_local_proof.4
+  of l4
+  in timed_parametric_loop.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 1100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CALL_SPAN line=13
+
+case test_mixed_loop_timing_and_capacity_controls
+  of l4
+  in timed_parametric_loop.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 0 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_mixed_loop_timing_and_capacity_controls.2
+  of l4
+  in timed_parametric_loop.sysprog
+  line 1 | machine { qubits: 1 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_mixed_loop_timing_and_capacity_controls.3
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2999 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_positive_period_mixed_calls_and_ancilla
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_retiming_cannot_finish_before_the_opaque_span
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1000 ns }
+  note the Python VM: PASS time=100 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_retiming_cannot_finish_before_the_opaque_span.2
+  of l5
+  note the Python VM: PASS time=600 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_retiming_cannot_finish_before_the_opaque_span.3
+  of l1
+  in main.sysprog
+  line 2 |   @500 ns  call pulse(0)
+  note the Python VM: PASS time=600 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_retiming_cannot_finish_before_the_opaque_span.4
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2250 ns }
+  in main.sysprog
+  line 2 |   @1250 ns  call pulse(0)
+  line 3 |   @7 ns  call pulse(1)
+  note the Python VM: PASS time=1350 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings
+

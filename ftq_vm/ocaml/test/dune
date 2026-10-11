@@ -4,6 +4,9 @@
  (deps
   ../resource_vm.exe
   expected.tsv
-  (glob_files fixtures/*))
+  (glob_files fixtures/*)
+  (glob_files cases/*)
+  ; the case files name committed listings outside this dune project
+  (universe))
  (action
-  (run %{test} %{exe:../resource_vm.exe} fixtures expected.tsv)))
+  (run %{test} %{exe:../resource_vm.exe} fixtures expected.tsv cases)))

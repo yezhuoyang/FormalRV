@@ -1,0 +1,140 @@
+listing l1 from FormalRV/Examples/NestedCompactRouting/fast.sysprog
+
+listing l2 from FormalRV/Examples/NestedCompactRouting/slow.sysprog
+
+case test_caller_route_remains_required_inside_nested_loop
+  of l1
+  in fast.sysprog
+  line 8 | witness n=2, m=3
+  in main.sysprog
+  drop 4
+  note the Python VM: FAIL ROUTE_REQUIRED line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7200 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 protocol_findings.gate_without_route.count=6 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_machine_bandwidth_changes_admission
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 8 | witness n=2, m=3
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_outer_boundary_cannot_exceed_routing_bandwidth
+  of l2
+  in slow.sysprog
+  line 8 | witness n=2, m=3
+  in main.sysprog
+  line 2 |   for 0 <= i < n every m*2000-1 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_outer_boundary_cannot_overlap_live_data
+  of l1
+  in fast.sysprog
+  line 8 | witness n=2, m=3
+  in main.sysprog
+  line 2 |   for 0 <= i < n every m*1200-1 ns:
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=14
+
+case test_rectangles_match_manual_resources
+  of l1
+  in fast.sysprog
+  line 8 | witness n=0, m=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_rectangles_match_manual_resources.2
+  of l1
+  in fast.sysprog
+  line 8 | witness n=0, m=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_rectangles_match_manual_resources.3
+  of l1
+  in fast.sysprog
+  line 8 | witness n=7, m=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_rectangles_match_manual_resources.4
+  of l1
+  in fast.sysprog
+  line 8 | witness n=1, m=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8400 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_rectangles_match_manual_resources.5
+  of l1
+  in fast.sysprog
+  line 8 | witness n=7, m=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8400 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_rectangles_match_manual_resources.6
+  of l1
+  in fast.sysprog
+  line 8 | witness n=2, m=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7200 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_rectangles_match_manual_resources.7
+  of l1
+  in fast.sysprog
+  line 8 | witness n=3, m=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7200 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_rectangles_match_manual_resources.8
+  of l1
+  in fast.sysprog
+  line 8 | witness n=32, m=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2457600 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_rectangles_match_manual_resources.9
+  of l2
+  in slow.sysprog
+  line 8 | witness n=0, m=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_rectangles_match_manual_resources.10
+  of l2
+  in slow.sysprog
+  line 8 | witness n=0, m=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_rectangles_match_manual_resources.11
+  of l2
+  in slow.sysprog
+  line 8 | witness n=7, m=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_rectangles_match_manual_resources.12
+  of l2
+  in slow.sysprog
+  line 8 | witness n=1, m=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings
+
+case test_rectangles_match_manual_resources.13
+  of l2
+  in slow.sysprog
+  line 8 | witness n=7, m=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings
+
+case test_rectangles_match_manual_resources.14
+  of l2
+  in slow.sysprog
+  line 8 | witness n=2, m=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings
+
+case test_rectangles_match_manual_resources.15
+  of l2
+  in slow.sysprog
+  line 8 | witness n=3, m=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings
+
+case test_rectangles_match_manual_resources.16
+  of l2
+  in slow.sysprog
+  line 8 | witness n=32, m=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4096000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings
+
+case test_upper_time_does_not_supply_a_universal_lower_proof
+  of l1
+  in fast.sysprog
+  line 4 |   resource { qubits_min: 4 total, qubits: 4 total, runtime_min: 1200*n*m ns, runtime: 1200*n*m ns }
+  line 8 | witness n=2, m=3
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7200 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+

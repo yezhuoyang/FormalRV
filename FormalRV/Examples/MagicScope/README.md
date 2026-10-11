@@ -49,7 +49,7 @@ The local [Certificate.lean](Certificate.lean) states the checked obligations. F
 
 ```sh
 lake build FormalRV.Examples.MagicScope.Certificate
-python -m unittest ftq_vm.test_magic_scope
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

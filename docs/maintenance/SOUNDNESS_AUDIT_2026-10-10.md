@@ -235,3 +235,9 @@ Cain–Xu's runtime at the paper point is saved `sysprog_span.py` output; the sh
 `QEC_INPUT_AUDIT.json` rest on the Python VM alone; the root README quotes a Python VM result as "the VM". No paper-point folder takes
 a Python result (`scripts/point_folder.py` accepts only the OCaml VM's JSON). Each is to be re-derived from the OCaml VM or the
 compiler's report, the Python result kept as an equality check (file:line list in the evaluator inventory).
+
+**Re-derived (2026-10-11).** The shared surface components: the OCaml VM validates the six baseline listings at the figures the
+README quoted from the Python VM and refuses the twelve controls (six capacities lowered, six latencies raised); they are cases of
+the VM's dune test, and the Python audit and its `VM_AUDIT.json` are deleted. The root README shows the OCaml VM's result on its
+example. Open: the GE2021 gap report's program ends and idle verdicts, Cain–Xu's run time at the paper point, GE2021's
+`QEC_INPUT_AUDIT.json` (its script calls compiler entry points and an opam switch that no longer exist).

@@ -236,7 +236,7 @@ command handles this preparation example without requiring a measurement/decoder
 pair; selection among lower-bound methods is still explicit.
 
 Seven independent VM tests accompany this fixture in
-`ftq_vm.test_primitive_local_assembly`. Lean additionally rejects a 1,574 ns call
+`ftq_vm/ocaml/test/cases/primitive_local_assembly.cases`. Lean additionally rejects a 1,574 ns call
 return and proves that the old latency evidence no longer holds with a 1,300 ns
 preparation parameter. Missing releases fail local return admission even though
 the primitive memory interpreter can describe the still-allocated final state.

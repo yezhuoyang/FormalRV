@@ -1,0 +1,166 @@
+listing l1 from FormalRV/Examples/MaintenanceScope/rv_maint_decode.sysprog
+
+listing l2 from FormalRV/Examples/MaintenanceScope/rv_maint_round.sysprog
+
+listing l3 from FormalRV/Examples/MaintenanceScope/ordinary.sysprog
+
+case test_all_used_service_capacities_and_decoder_latency
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  line 4 |   resource { qubits: 4 total, runtime: 44500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_service_capacities_and_decoder_latency.2
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_service_capacities_and_decoder_latency.3
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_service_capacities_and_decoder_latency.4
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_service_capacities_and_decoder_latency.5
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_service_capacities_and_decoder_latency.6
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 0 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_service_capacities_and_decoder_latency.7
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2001 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_old_decoder_capture_is_refused
+  of l1
+  in main.sysprog
+  line 20 |   for 0 <= rv_maint_decode < 1 - (1 - rv_maint_decode) + (rv_maint_decode - 1)/2 every 2000 ns:
+  line 21 |     @rv_maint_decode*7700 ns  syndrome[rv_maint_decode*2*2 + (1 - (2 - (2 - (rv_maint_decode - rv_maint_decode*2)))*2):rv_maint_decode*2*2 + (2 - (2 - (rv_maint_decode - rv_maint_decode*2)))*2 - 1] -> decode_syndrome  rounds=2 - (2 - (rv_maint_decode - rv_maint_decode*2))
+  expect status=ERROR code=COUNT line=28
+
+case test_original_rounds_records_and_time_on_three_machines
+  of l1
+  in rv_maint_decode.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 0 ns }
+  line 6 | witness rv_maint_decode=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.2
+  of l1
+  in rv_maint_decode.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 9700 ns }
+  line 6 | witness rv_maint_decode=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=5 services=1,0,1,1,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.3
+  of l1
+  in rv_maint_decode.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_decode=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.4
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=44500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.5
+  of l1
+  in rv_maint_decode.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 79300 ns }
+  line 6 | witness rv_maint_decode=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=79300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.6
+  of l2
+  in rv_maint_round.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 0 ns }
+  line 6 | witness rv_maint_round=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.7
+  of l2
+  in rv_maint_round.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 9200 ns }
+  line 6 | witness rv_maint_round=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.8
+  of l2
+  in rv_maint_round.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 18400 ns }
+  line 6 | witness rv_maint_round=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=18400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.9
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=46000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.10
+  of l2
+  in rv_maint_round.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 82800 ns }
+  line 6 | witness rv_maint_round=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=82800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.11
+  of l3
+  in ordinary.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 0 ns }
+  line 6 | witness ordinary=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.12
+  of l3
+  in ordinary.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 10700 ns }
+  line 6 | witness ordinary=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=5 services=1,0,1,1,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.13
+  of l3
+  in ordinary.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 18400 ns }
+  line 6 | witness ordinary=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=18400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.14
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=44500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_original_rounds_records_and_time_on_three_machines.15
+  of l3
+  in ordinary.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 78300 ns }
+  line 6 | witness ordinary=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=78300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_unused_round_shadow_does_not_change_this_zero_origin_trace
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  line 4 |   resource { qubits: 5 total, runtime: 46000 ns }
+  line 5 | params  rv_maint_round
+  line 6 | witness rv_maint_round=5
+  in main.sysprog
+  line 1 | program[data: 4, ancilla: 2*rv_maint_round, c: 0, syndrome: 2*rv_maint_round]:
+  line 2 |   for 0 <= rv_maint_round < rv_maint_round every 7700 ns:
+  line 20 |   for 0 <= rv_maint_decode < 1 - (1 - rv_maint_round) + (rv_maint_round - 1) every 1500 ns:
+  line 21 |     @rv_maint_round*7700 ns  syndrome[rv_maint_decode*2 + (1 - (1 - (1 - (rv_maint_round - rv_maint_decode)))*2):rv_maint_decode*2 + (1 - (1 - (rv_maint_round - rv_maint_decode)))*2 - 1] -> decode_syndrome  rounds=1 - (1 - (rv_maint_round - rv_maint_decode))
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=46000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+

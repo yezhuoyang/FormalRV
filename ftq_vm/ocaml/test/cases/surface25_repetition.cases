@@ -1,0 +1,103 @@
+listing l1 from FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25Fast/repeat21.sysprog
+
+case test_ancilla_bandwidth_limit
+  of l1
+  in repeat21.sysprog
+  line 1 | machine { qubits: 1000000 total, decoders: 8 total, factories: 6 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 15 qubits/us, max_parallel_gates: 64 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 25 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212175 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_borrowed_qubits_are_exclusive_for_entire_call
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 202174 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_classical_envelope_limit
+  of l1
+  in repeat21.sysprog
+  line 1 | machine { qubits: 1000000 total, decoders: 8 total, factories: 6 total, classical_data_bandwidth: 127 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us, max_parallel_gates: 64 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 25 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212175 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decoder_count_limit
+  of l1
+  in repeat21.sysprog
+  line 1 | machine { qubits: 1000000 total, decoders: 0 total, factories: 6 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us, max_parallel_gates: 64 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 25 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212175 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decoder_overlap_respects_whole_call_classical_reservation
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212174 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_empty_loop_keeps_only_declared_data
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 0 ns, runtime: 0 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 0 every 212175 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=625 services=0,0,0,0,0,0 no-findings
+
+case test_exact_peak_suffices_after_releasing_private_ancillas
+  of l1
+  in repeat21.sysprog
+  line 1 | machine { qubits: 1133 total, decoders: 8 total, factories: 6 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us, max_parallel_gates: 64 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 25 ns }
+  in surfaceRound.spec.sysprog
+  line 2 |   resource { qubits: 1133 total, runtime: 202175 ns, gates: 64 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us }
+  in surfaceRoundLogicalAncilla.spec.sysprog
+  line 2 |   resource { qubits: 1133 total, runtime: 202175 ns, gates: 64 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1133 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212175 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=424350 peak_qubits_upper_bound=1133 services=64,0,1,128,16,16 no-findings
+
+case test_one_qubit_below_peak_is_rejected
+  of l1
+  in repeat21.sysprog
+  line 1 | machine { qubits: 1132 total, decoders: 8 total, factories: 6 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 16 qubits/us, max_parallel_gates: 64 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 25 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212175 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_over_100000_operations_exact_resources
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4455675 peak_qubits_upper_bound=1133 services=64,0,1,128,16,16 no-findings
+
+case test_retired_ancilla_ssa_names_cannot_be_reused
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212175 ns:
+  line 3 |     @0 ns  call surfaceRound(0, 0, 624 * i)
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=10430
+
+case test_routing_bandwidth_limit
+  of l1
+  in repeat21.sysprog
+  line 1 | machine { qubits: 1000000 total, decoders: 8 total, factories: 6 total, classical_data_bandwidth: 128 bits/us, qubit_routing_bandwidth: 15 qubits/us, ancilla_bandwidth: 16 qubits/us, max_parallel_gates: 64 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 25 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 625 total, qubits: 1352 total, runtime_min: 378000 ns, runtime: 424350 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 212175 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

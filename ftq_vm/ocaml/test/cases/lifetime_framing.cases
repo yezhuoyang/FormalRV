@@ -1,0 +1,55 @@
+listing l1 from FormalRV/Examples/LifetimeFraming/retained_frame.sysprog
+
+listing l2 from FormalRV/Examples/LifetimeFraming/data_frame.sysprog
+
+listing l3 from FormalRV/Examples/LifetimeFraming/private_frame.sysprog
+
+listing l4 from FormalRV/Examples/LifetimeFraming/factory_frame.sysprog
+
+listing l5 from FormalRV/Examples/LifetimeFraming/history_frame.sysprog
+
+case test_callee_cannot_allocate_a_live_caller_identity
+  of l1
+  in main.sysprog
+  line 3 |   @1000 ns  call preparePair(0)
+  expect status=ERROR code=DOUBLE_ALLOCATION line=14
+
+case test_caller_and_local_peaks
+  of l2
+  note the Python VM: PASS time=100 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=3 services=1,0,0,0,0,0 no-findings
+
+case test_caller_and_local_peaks.2
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=5 services=1,0,0,0,0,2 no-findings
+
+case test_caller_and_local_peaks.3
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=5 services=1,1,1,1,1,1 no-findings
+
+case test_caller_and_local_peaks.4
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2100 peak_qubits_upper_bound=4 services=1,0,0,0,0,2 no-findings
+
+case test_caller_and_local_peaks.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2100 peak_qubits_upper_bound=5 services=1,0,0,0,0,5 no-findings
+
+case test_caller_qubits_count_alongside_private_work
+  of l3
+  in private_frame.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_workspace_does_not_hide_caller_data
+  of l4
+  in factory_frame.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_released_caller_history_remains_in_program_peak
+  of l5
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2100 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+

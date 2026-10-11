@@ -1,0 +1,6 @@
+listing l1 from FormalRV/Examples/CompilerSSAIntegrity/distinct.sysprog
+
+case test_complete_valid_trace
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3500 peak_qubits_upper_bound=1 services=0,0,1,2,0,0 no-findings
+

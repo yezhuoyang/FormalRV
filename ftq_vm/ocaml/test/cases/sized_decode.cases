@@ -1,0 +1,97 @@
+listing l1 from FormalRV/Examples/SizedDecode/fast.sysprog
+
+listing l2 from FormalRV/Examples/SizedDecode/slow.sysprog
+
+listing l3 from FormalRV/Examples/SizedDecode/fast_scheduled.sysprog
+
+listing l4 from FormalRV/Examples/SizedDecode/parallel.sysprog
+
+case test_compiler_outputs_match_hand_times
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5200 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_compiler_outputs_match_hand_times.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7300 peak_qubits_upper_bound=3 services=0,0,1,1,0,0 no-findings
+
+case test_compiler_uses_available_parallel_measurements
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4200 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_compute_time_cannot_hide_transfer_overload
+  of l1
+  in main.sysprog
+  line 5 |   @3000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=1499 ns
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decoder_slot_is_required
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 0 total, factories: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_explicit_qubit_operands_after_input_unit_are_preserved
+  of l1
+  in main.sysprog
+  line 5 |   @3000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=1500 ns  data[0]
+  note the Python VM: PASS time=5200 qubits=3
+  expect status=ERROR code=UNIT line=10
+
+case test_overlapping_jobs_obey_both_shared_limits
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6700 peak_qubits_upper_bound=6 services=0,0,2,2,0,0 no-findings
+
+case test_overlapping_jobs_obey_both_shared_limits.2
+  of l4
+  in parallel.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_overlapping_jobs_obey_both_shared_limits.3
+  of l4
+  in main.sysprog
+  line 8 |   @3000 ns  c[0:2] -> decode_syndrome  rounds=27  input_ns=1500 ns
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parameterized_transfer_uses_the_actual_scope
+  of l1
+  in main.spec.sysprog
+  after 3 | params transfer
+  after 3 | witness transfer=1500
+  in main.sysprog
+  line 5 |   @3000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=transfer ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5200 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_parameterized_transfer_uses_the_actual_scope.2
+  of l1
+  in main.spec.sysprog
+  after 3 | params transfer
+  after 3 | witness transfer=1499
+  in main.sysprog
+  line 5 |   @3000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=transfer ns
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_raw_transfer_completion_does_not_mean_decoded
+  of l1
+  in main.sysprog
+  after 5 |   @4500 ns  c[7] -> pauli_frame_update
+  expect status=ERROR code=RECORD_UNDECODED line=11
+
+case test_zero_or_unitless_transfer_is_rejected
+  of l1
+  in main.sysprog
+  line 5 |   @3000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=0 ns
+  expect status=ERROR code=DURATION line=10
+
+case test_zero_or_unitless_transfer_is_rejected.2
+  of l1
+  in main.sysprog
+  line 5 |   @3000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=1500
+  expect status=ERROR code=UNIT line=10
+
+case test_zero_or_unitless_transfer_is_rejected.3
+  of l1
+  in main.sysprog
+  line 5 |   @3000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=1500 us
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+

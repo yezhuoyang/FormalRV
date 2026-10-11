@@ -1,0 +1,139 @@
+listing l1 from FormalRV/Examples/GuardAssembly/reordered_slow.sysprog
+
+listing l2 from FormalRV/Examples/GuardAssembly/reordered_fast.sysprog
+
+case test_capacity_counts_each_overlapping_transfer
+  of l1
+  in reordered_slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 1500 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8700 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_capacity_counts_each_overlapping_transfer.2
+  of l1
+  in reordered_slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 1500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_capacity_counts_each_overlapping_transfer.3
+  of l2
+  in reordered_fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7700 peak_qubits_upper_bound=3 services=0,0,1,4,0,0 no-findings
+
+case test_capacity_counts_each_overlapping_transfer.4
+  of l2
+  in reordered_fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_exact_payloads_and_latest_finish_for_two_machines
+  of l1
+  in reordered_slow.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8700 peak_qubits_upper_bound=3 services=0,0,1,1,0,0 no-findings
+
+case test_exact_payloads_and_latest_finish_for_two_machines.2
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8700 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_exact_payloads_and_latest_finish_for_two_machines.3
+  of l2
+  in reordered_fast.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7700 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_exact_payloads_and_latest_finish_for_two_machines.4
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7700 peak_qubits_upper_bound=3 services=0,0,1,4,0,0 no-findings
+
+case test_larger_payload_is_admitted_when_its_named_order_is_preserved
+  of l1
+  in reordered_slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 1500 ns }
+  line 6 | witness n=2
+  in main.sysprog
+  line 8 |   @5200 ns  c[1] -> pauli_frame_update
+  note the Python VM (over all guard paths): PASS time=8700 qubits=3
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_larger_payload_is_admitted_when_its_named_order_is_preserved.2
+  of l1
+  in reordered_slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 1500 ns }
+  line 6 | witness n=2
+  in main.sysprog
+  line 8 |   @5200 ns  c[1] -> pauli_frame_update
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_larger_payload_is_admitted_when_its_named_order_is_preserved.3
+  of l2
+  in reordered_fast.sysprog
+  line 6 | witness n=2
+  in main.sysprog
+  line 8 |   @5200 ns  c[1] -> pauli_frame_update
+  note the Python VM (over all guard paths): PASS time=7700 qubits=3
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_larger_payload_is_admitted_when_its_named_order_is_preserved.4
+  of l2
+  in reordered_fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  line 6 | witness n=2
+  in main.sysprog
+  line 8 |   @5200 ns  c[1] -> pauli_frame_update
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_last_printed_read_is_not_a_valid_dependency_floor
+  of l1
+  in main.sysprog
+  line 10 |     @6699 ns  c[2] -> decode_syndrome  rounds=1
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8699 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_last_printed_read_is_not_a_valid_dependency_floor.2
+  of l1
+  in main.sysprog
+  line 10 |     @6500 ns  c[2] -> decode_syndrome  rounds=1
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8500 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_last_printed_read_is_not_a_valid_dependency_floor.3
+  of l1
+  in reordered_slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 1501 ns }
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8700 peak_qubits_upper_bound=3 services=0,0,1,2,0,0 no-findings
+
+case test_last_printed_read_is_not_a_valid_dependency_floor.4
+  of l2
+  in main.sysprog
+  line 10 |     @5699 ns  c[2] -> decode_syndrome  rounds=1
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7699 peak_qubits_upper_bound=3 services=0,0,1,4,0,0 no-findings
+
+case test_last_printed_read_is_not_a_valid_dependency_floor.5
+  of l2
+  in main.sysprog
+  line 10 |     @5500 ns  c[2] -> decode_syndrome  rounds=1
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7500 peak_qubits_upper_bound=3 services=0,0,1,4,0,0 no-findings
+
+case test_last_printed_read_is_not_a_valid_dependency_floor.6
+  of l2
+  in reordered_fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 501 ns }
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7700 peak_qubits_upper_bound=3 services=0,0,1,4,0,0 no-findings
+
+case test_shared_record_backward_order_still_refused
+  of l1
+  in reordered_slow.sysprog
+  line 6 | witness n=2
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_shared_record_backward_order_still_refused.2
+  of l2
+  in reordered_fast.sysprog
+  line 6 | witness n=2
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+

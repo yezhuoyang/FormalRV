@@ -1,0 +1,249 @@
+listing l1
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec pulse:
+|   resource { qubits: 1 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pulse[data: 1, ancilla: 0, c: 0, syndrome: 0](q) spans 1000 ns:
+|   @0 ns  H  data[q]
+| spec program:
+|   resource { qubits: 2 total, runtime: 1637 ns }
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   @137 ns  call pulse(0)
+|   @637 ns  call pulse(1)
+
+listing l2 from FormalRV/Examples/GadgetServices/nested.sysprog
+
+listing l3
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec preparePair:
+|   resource { qubits: 2 total, runtime: 1100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| gadget preparePair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1100 ns:
+|   @0 ns  request_ancilla  count=2  ancilla[base:base + 1]
+|   @1000 ns  H  ancilla[base]
+|   @1100 ns  release_ancilla  count=2  ancilla[base:base + 1]
+| spec program:
+|   resource { qubits: 4 total, runtime: 1237 ns }
+| program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+|   @137 ns  call preparePair(0)
+|   @137 ns  call preparePair(2)
+
+listing l4 from FormalRV/Examples/GadgetServices/factory.sysprog
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks
+  of l1
+  note the Python VM: PASS time=737 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1637 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.2
+  of l1
+  line 9 |   resource { qubits: 2 total, runtime: 11503 ns }
+  line 11 |   @10003 ns  call pulse(0)
+  line 12 |   @10503 ns  call pulse(1)
+  note the Python VM: PASS time=10603 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11503 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.3
+  of l1
+  line 9 |   resource { qubits: 1 total, runtime: 2137 ns }
+  line 10 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 12 |   @1137 ns  call pulse(0)
+  note the Python VM: PASS time=1237 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2137 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.4
+  of l1
+  line 9 |   resource { qubits: 1 total, runtime: 12003 ns }
+  line 10 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 11 |   @10003 ns  call pulse(0)
+  line 12 |   @11003 ns  call pulse(0)
+  note the Python VM: PASS time=11103 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12003 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.5
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call outer()
+  note the Python VM: PASS time=737 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1637 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.6
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 11503 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call outer()
+  note the Python VM: PASS time=10603 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11503 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.7
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1237 peak_qubits_upper_bound=4 services=2,0,0,0,0,4 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.8
+  of l3
+  line 11 |   resource { qubits: 4 total, runtime: 11103 ns }
+  line 13 |   @10003 ns  call preparePair(0)
+  line 14 |   @10003 ns  call preparePair(2)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11103 peak_qubits_upper_bound=4 services=2,0,0,0,0,4 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.9
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call makeState(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6137 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_moved_boundaries_preserve_private_workspace_and_service_peaks.10
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 16003 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call makeState(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=16003 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_moved_factory_requires_every_declared_axis
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 0 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.2
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 0 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 16003 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.3
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.4
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 16003 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.5
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 0 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.6
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 0 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 16003 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.7
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.8
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 16003 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.9
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.10
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 16003 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.11
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_factory_requires_every_declared_axis.12
+  of l4
+  in makeState.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6000 ns, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 16003 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call makeState(0)
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_moved_parent_still_pays_child_reservations
+  of l2
+  in outer.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1500 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1637 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call outer()
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=16
+
+case test_moved_parent_still_pays_child_reservations.2
+  of l2
+  in outer.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1500 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 11503 ns }
+  in main.sysprog
+  line 2 |   @10003 ns  call outer()
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=16
+

@@ -1,0 +1,87 @@
+listing l1 from FormalRV/Examples/CallStorage/controls/borrowed_release.sysprog
+
+listing l2 from FormalRV/Examples/CallStorage/controls/borrowed_reallocation.sysprog
+
+listing l3 from FormalRV/Examples/CallStorage/returned_magic.sysprog
+
+listing l4 from FormalRV/Examples/CallStorage/returned_ancilla.sysprog
+
+listing l5 from FormalRV/Examples/CallStorage/private_pair.sysprog
+
+listing l6 from FormalRV/Examples/CallStorage/borrowed_data.sysprog
+
+listing l7 from FormalRV/Examples/CallStorage/nested_return.sysprog
+
+case test_borrowed_release_and_reallocation_are_forbidden
+  of l1
+  note the Python VM: FAIL GADGET_BORROW line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=0,0,0,0,0,1 no-findings
+
+case test_borrowed_release_and_reallocation_are_forbidden.2
+  of l2
+  expect status=ERROR code=SSA_REALLOCATION line=8
+
+case test_caller_cannot_hide_unreleased_factory_workspace
+  of l3
+  in produceMagic.sysprog
+  line 4 |   skip
+  in main.sysprog
+  line 3 |   @6000 ns  release_ancilla  count=3  ancilla[0:2]
+  expect status=ERROR code=GADGET_RETURN_SPEC line=13
+
+case test_five_hand_calculations
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=1 services=0,0,0,0,0,1 no-findings
+
+case test_five_hand_calculations.2
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_five_hand_calculations.3
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=4 services=0,0,0,0,0,2 no-findings
+
+case test_five_hand_calculations.4
+  of l6
+  note the Python VM: PASS time=100 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=3 services=1,0,0,0,0,0 no-findings
+
+case test_five_hand_calculations.5
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_local_qubit_budget_counts_factory_workspace
+  of l3
+  in produceMagic.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 6000 ns, returned_ancilla_qubits: 1 total, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=13
+
+case test_missing_return_transfer_is_not_free
+  of l4
+  in prepare.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  note the Python VM: FAIL GADGET_RETURN line=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=1 services=0,0,0,0,0,1 no-findings
+
+case test_private_qubit_budget_excludes_foreign_data
+  of l5
+  in pair.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=12
+
+case test_private_return_cannot_be_used_before_call_return
+  of l4
+  in prepare.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 2000 ns, returned_ancilla_qubits: 1 total, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in prepare.sysprog
+  line 1 | gadget prepare[data: 0, ancilla: 1, c: 0, syndrome: 0](base) spans 2000 ns:
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 2000 ns }
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_returned_count_is_exact
+  of l4
+  in prepare.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, returned_ancilla_qubits: 2 total, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=11
+

@@ -1,0 +1,18 @@
+listing l1 from FormalRV/Examples/SplitBinding/split1000.sysprog
+
+listing l2 from FormalRV/Examples/SplitBinding/split2000.sysprog
+
+listing l3 from FormalRV/Examples/SplitBinding/split_serial_decoder.sysprog
+
+case test_actual_joint_instrument_on_three_machines
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7700 peak_qubits_upper_bound=5 services=1,0,1,4,6,3 no-findings
+
+case test_actual_joint_instrument_on_three_machines.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12700 peak_qubits_upper_bound=5 services=1,0,2,4,6,2 no-findings
+
+case test_actual_joint_instrument_on_three_machines.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14300 peak_qubits_upper_bound=5 services=1,0,1,4,6,2 no-findings
+

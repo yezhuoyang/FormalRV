@@ -1,0 +1,72 @@
+listing l1 from FormalRV/Examples/MixedSystemCalls/classical_loop.sysprog
+
+listing l2 from FormalRV/Examples/CallMemory/loop.sysprog
+
+listing l3
+| machine { qubits: 1 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec readout:
+|   resource { qubits: 1 total, runtime: 3000 ns, gates: 0 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget readout[data: 1, ancilla: 0, c: 1, syndrome: 0]() spans 3000 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> c[1000000000000]
+|   @1000 ns  c[1000000000000] -> decode_syndrome  rounds=1
+| spec program:
+|   resource { qubits: 1 total, runtime: 3050 ns }
+| program[data: 1, ancilla: 0, c: 1000000000001, syndrome: 0]:
+|   @0 ns  call readout()
+|   @3000 ns  c[1000000000000] -> pauli_frame_update  X data[0]
+
+listing l4 from FormalRV/Examples/MixedSystemCalls/classical_return.sysprog
+
+case test_classical_interfaces_across_loop_calls
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9450 peak_qubits_upper_bound=1 services=1,0,1,20,0,0 no-findings
+
+case test_classical_loop_cannot_invent_decoder_output
+  of l1
+  in readout.sysprog
+  drop 3
+  note the Python VM: FAIL DECODE_REQUIRED line=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9450 peak_qubits_upper_bound=1 services=1,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=3 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_classical_loop_communication_is_not_free
+  of l1
+  in classical_loop.sysprog
+  line 1 | machine { qubits: 1 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 19 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_classical_loop_uses_fresh_record_ids
+  of l1
+  in main.sysprog
+  line 3 |     @0 ns  call readout(0)
+  note the Python VM: FAIL RECORD_OVERWRITE line=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9450 peak_qubits_upper_bound=1 services=1,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=3 protocol_findings.read_unwritten.count=3 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2
+
+case test_large_ancilla_namespace_is_not_a_physical_peak
+  of l2
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 1000000000006, c: 0, syndrome: 0]:
+  line 3 |     @0 ns  call delayedPair(1000000000000 + 2*i)
+  note the Python VM: PASS time=3000 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_large_classical_namespace_is_not_live_storage
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3050 peak_qubits_upper_bound=1 services=0,0,1,20,0,0 no-findings
+
+case test_return_does_not_decode_a_record
+  of l4
+  in readout.sysprog
+  drop 3
+  note the Python VM: FAIL DECODE_REQUIRED line=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3050 peak_qubits_upper_bound=1 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_returned_decoded_record
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3050 peak_qubits_upper_bound=1 services=0,0,1,20,0,0 no-findings
+
+case test_returned_record_traffic_still_uses_bandwidth
+  of l4
+  in classical_return.sysprog
+  line 1 | machine { qubits: 1 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 19 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

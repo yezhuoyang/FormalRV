@@ -1,0 +1,56 @@
+listing l1 from FormalRV/Examples/GuardedNamedPorts/fast.sysprog
+
+listing l2 from FormalRV/Examples/GuardedNamedPorts/slow.sysprog
+
+case test_child_service_reservation_cannot_exceed_parent_on_skipped_path
+  of l1
+  in optional.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+
+case test_child_service_reservation_cannot_exceed_parent_on_skipped_path.2
+  of l2
+  in optional.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1600 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+
+case test_idle_child_private_slots_count_against_parent_budget
+  of l1
+  in optional.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  note the Python VM (over all guard paths): FAIL GADGET_MEMORY_BUDGET line=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4300 peak_qubits_upper_bound=4 services=2,0,1,4,0,0 no-findings
+
+case test_idle_child_private_slots_count_against_parent_budget.2
+  of l2
+  in optional.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1600 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  note the Python VM (over all guard paths): FAIL GADGET_MEMORY_BUDGET line=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11300 peak_qubits_upper_bound=4 services=2,0,1,2,0,0 no-findings
+
+case test_overlapping_children_cannot_borrow_the_same_skipped_port
+  of l1
+  in fast.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 300 ns, reset_ns: 1100 ns, route_latency_ns: 900 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 7900 ns, pauli_frame_update_ns: 250 ns }
+  in optional.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in batch.spec.sysprog
+  line 2 |   resource { qubits: n total, runtime: 1000*n ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in batch.sysprog
+  line 2 |   for 0 <= j < n every 0 ns:
+  line 3 |     @0 ns  call optional(q,base)
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=13
+
+case test_overlapping_children_cannot_borrow_the_same_skipped_port.2
+  of l2
+  in slow.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 275 ns, gate2q_ns: 550 ns, measure_ns: 1100 ns, reset_ns: 1100 ns, route_latency_ns: 900 ns, decoder_latency_ns: 7000 ns, magic_state_latency_ns: 7900 ns, pauli_frame_update_ns: 800 ns }
+  in optional.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1600 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in batch.spec.sysprog
+  line 2 |   resource { qubits: n total, runtime: 1600*n ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in batch.sysprog
+  line 2 |   for 0 <= j < n every 0 ns:
+  line 3 |     @0 ns  call optional(q,base)
+  expect status=ERROR code=LOOP_BORROW_OVERLAP line=13
+

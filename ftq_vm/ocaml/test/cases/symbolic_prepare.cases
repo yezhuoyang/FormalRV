@@ -1,0 +1,64 @@
+listing l1 from FormalRV/Examples/CallMemory/symbolic_prepare.sysprog
+
+case test_missing_release
+  of l1
+  in prepare.sysprog
+  drop 4
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_overlap_cannot_reuse_one_physical_qubit
+  of l1
+  in main.sysprog
+  line 4 |   for 0 <= i < n every 1099 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_preparation_bandwidth
+  of l1
+  in symbolic_prepare.sysprog
+  line 1 | machine { qubits: 1 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 0 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_preparation_readiness
+  of l1
+  in prepare.sysprog
+  line 3 |   @999 ns  H  ancilla[base]
+  expect status=ERROR code=QUBIT_BUSY line=6
+
+case test_program_budget
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 3299 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_synthesized_call_indices
+  of l1
+  in main.sysprog
+  line 2 | witness n=100000
+  drop 4-5
+  after 3 |   @0 ns  call prepare(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_synthesized_call_indices.2
+  of l1
+  in main.sysprog
+  line 2 | witness n=100000
+  drop 4-5
+  after 3 |   @1100 ns  call prepare(1)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2200 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_synthesized_call_indices.3
+  of l1
+  in main.sysprog
+  line 2 | witness n=100000
+  drop 4-5
+  after 3 |   @7700 ns  call prepare(7)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8800 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_synthesized_call_indices.4
+  of l1
+  in main.sysprog
+  line 2 | witness n=100000
+  drop 4-5
+  after 3 |   @109998900 ns  call prepare(99999)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=110000000 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+

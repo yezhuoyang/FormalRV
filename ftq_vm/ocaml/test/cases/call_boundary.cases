@@ -1,0 +1,36 @@
+listing l1 from FormalRV/Examples/CallBoundary/ancilla_outputs.sysprog
+
+listing l2 from FormalRV/Examples/CallBoundary/magic_outputs.sysprog
+
+case test_caller_cannot_take_output_before_return
+  of l1
+  in main.sysprog
+  line 4 |   @999 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_factory_workspace_counts_toward_machine_qubits
+  of l2
+  in magic_outputs.sysprog
+  line 1 | machine { qubits: 7 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_hand_bounds_and_output_transfer
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_hand_bounds_and_output_transfer.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6100 peak_qubits_upper_bound=8 services=2,2,2,2,2,2 no-findings
+
+case test_shared_borrowed_input_refused
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call work(0, 1)
+  expect status=ERROR code=QUBIT_BUSY line=13
+
+case test_unreleased_factory_workspace_is_not_a_single_output
+  of l2
+  in work.sysprog
+  drop 5
+  expect status=ERROR code=GADGET_RETURN_SPEC line=13
+

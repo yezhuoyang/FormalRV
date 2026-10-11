@@ -1,0 +1,730 @@
+listing l1 from FormalRV/Examples/IdleScope/data_rv_maint_patch.sysprog
+
+listing l2 from FormalRV/Examples/IdleScope/data_rv_maint_data_present.sysprog
+
+listing l3 from FormalRV/Examples/IdleScope/data_rv_maint_family.sysprog
+
+listing l4 from FormalRV/Examples/IdleScope/data_rv_maint_family_present.sysprog
+
+listing l5 from FormalRV/Examples/IdleScope/data_rv_maint_present.sysprog
+
+listing l6 from FormalRV/Examples/IdleScope/family_rv_maint_patch.sysprog
+
+listing l7 from FormalRV/Examples/IdleScope/family_rv_maint_data_present.sysprog
+
+listing l8 from FormalRV/Examples/IdleScope/family_rv_maint_family.sysprog
+
+listing l9 from FormalRV/Examples/IdleScope/family_rv_maint_family_present.sysprog
+
+listing l10 from FormalRV/Examples/IdleScope/family_rv_maint_present.sysprog
+
+listing l11
+| resource { gate1q: 1, gate2q: 8, measures: 2, allocs: 2, routes: 2, decodes: 1, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 4, guards: 0, nodes: 39 }
+| machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+| spec program:
+|   resource { qubits: 9 total, runtime: 17400 ns }
+| params  rv_maint_patch, excluded
+| witness rv_maint_patch=2, excluded=0
+|
+| program[data: 8, ancilla: 2*(rv_maint_patch*2), c: 2*(rv_maint_patch*2), syndrome: 2*(rv_maint_patch*2)]:
+|   for 1 - (1 - (1 - excluded)) <= rv_maint_patch < 2 - (1 - (1 - (1 - (4 - excluded + (excluded - 4))))) every rv_maint_patch*7700 + (1 - (1 - rv_maint_patch))*2000 ns:
+|     for 0 <= rv_maint_data_present < 1 - (1 - (rv_maint_patch*4 - excluded + (excluded - rv_maint_patch*4))) every rv_maint_patch*7700 + (1 - (1 - rv_maint_patch))*2000 ns:
+|       for 0 <= rv_maint_round < rv_maint_patch every 7700 ns:
+|         @0 ns  request_ancilla  count=1  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2]
+|         @1000 ns  H  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2]
+|         @1100 ns  route  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2], data[rv_maint_patch*4:rv_maint_patch*4 + 3]
+|         @2100 ns  CNOT  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2], data[rv_maint_patch*4]
+|         @2300 ns  CNOT  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2], data[rv_maint_patch*4 + 1]
+|         @2500 ns  CNOT  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2], data[rv_maint_patch*4 + 2]
+|         @2700 ns  CNOT  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2], data[rv_maint_patch*4 + 3]
+|         @2900 ns  measure  basis=X  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2]  -> syndrome[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2]
+|         @3900 ns  release_ancilla  count=1  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2]
+|         @3900 ns  request_ancilla  count=1  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]
+|         @4900 ns  route  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1], data[rv_maint_patch*4:rv_maint_patch*4 + 3]
+|         @5900 ns  CNOT  data[rv_maint_patch*4], ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]
+|         @6100 ns  CNOT  data[rv_maint_patch*4 + 1], ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]
+|         @6300 ns  CNOT  data[rv_maint_patch*4 + 2], ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]
+|         @6500 ns  CNOT  data[rv_maint_patch*4 + 3], ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]
+|         @6700 ns  measure  basis=Z  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]  -> syndrome[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]
+|         @7700 ns  release_ancilla  count=1  ancilla[rv_maint_patch*(rv_maint_patch*2) + rv_maint_round*2 + 1]
+|       for 0 <= rv_maint_decode < 1 - (1 - rv_maint_patch) every 2000 ns:
+|         @rv_maint_patch*7700 ns  syndrome[rv_maint_patch*(rv_maint_patch*2) + (1 - rv_maint_patch*2):rv_maint_patch*(rv_maint_patch*2) + rv_maint_patch*2 - 1] -> decode_syndrome  rounds=rv_maint_patch
+
+listing l12
+| resource { gate1q: 1, gate2q: 8, measures: 2, allocs: 3, routes: 2, decodes: 1, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 5, guards: 0, nodes: 44 }
+| machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+| spec program:
+|   resource { qubits: 10 total, runtime: 20400 ns }
+| params  rv_maint_family, excluded
+| witness rv_maint_family=2, excluded=64
+|
+| program[data: 0, ancilla: rv_maint_family*6, c: rv_maint_family*2, syndrome: rv_maint_family*2]:
+|   for 0 <= rv_alloc_present < 1 - (1 - rv_maint_family*4) every 1000 ns:
+|     @0 ns  request_ancilla  count=rv_maint_family*4  ancilla[1 - rv_maint_family*4:rv_maint_family*4 - 1]
+|   for 0 <= rv_maint_family < rv_maint_family every 9700 ns:
+|     for 0 <= rv_maint_family_present < 1 - (1 - (rv_maint_family*4 - excluded + (excluded - rv_maint_family*4))) every 9700 ns:
+|       for 0 <= rv_maint_round < 1 every 7700 ns:
+|         @(1 - (1 - rv_maint_family*4))*1000 ns  request_ancilla  count=1  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 1000 ns  H  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 1100 ns  route  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4:rv_maint_family*4 + 3]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 2100 ns  CNOT  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 2300 ns  CNOT  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4 + 1]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 2500 ns  CNOT  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4 + 2]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 2700 ns  CNOT  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2], ancilla[rv_maint_family*4 + 3]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 2900 ns  measure  basis=X  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2]  -> syndrome[rv_maint_family*2 + rv_maint_round*2]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 3900 ns  request_ancilla  count=1  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 4900 ns  route  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1], ancilla[rv_maint_family*4:rv_maint_family*4 + 3]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 5900 ns  CNOT  ancilla[rv_maint_family*4], ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 6100 ns  CNOT  ancilla[rv_maint_family*4 + 1], ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 6300 ns  CNOT  ancilla[rv_maint_family*4 + 2], ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 6500 ns  CNOT  ancilla[rv_maint_family*4 + 3], ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 6700 ns  release_ancilla  count=1  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 6700 ns  measure  basis=Z  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1]  -> syndrome[rv_maint_family*2 + rv_maint_round*2 + 1]
+|         @(1 - (1 - rv_maint_family*4))*1000 + 7700 ns  release_ancilla  count=1  ancilla[rv_maint_family*4 + rv_maint_family*2 + rv_maint_round*2 + 1]
+|       @(1 - (1 - rv_maint_family*4))*1000 + 7700 ns  syndrome[rv_maint_family*2:rv_maint_family*2 + 1] -> decode_syndrome  rounds=1
+|   for 0 <= rv_release_present < 1 - (1 - rv_maint_family*4) every 0 ns:
+|     @(1 - (1 - rv_maint_family*4))*1000 + rv_maint_family*9700 ns  release_ancilla  count=rv_maint_family*4  ancilla[1 - rv_maint_family*4:rv_maint_family*4 - 1]
+
+listing l13 from FormalRV/Examples/IdleScope/block_rv_maint_present.sysprog
+
+case test_data_rounds_exclusions_and_exact_records
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_patch=0, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.2
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_patch=0, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.3
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_patch=0, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.4
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.5
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 6 | witness rv_maint_patch=1, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.6
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 19400 ns }
+  line 6 | witness rv_maint_patch=1, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=19400 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.7
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_patch=2, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.8
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_patch=2, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.9
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 34800 ns }
+  line 6 | witness rv_maint_patch=2, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=34800 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.10
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_patch=3, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.11
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_patch=3, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.12
+  of l1
+  in data_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 50200 ns }
+  line 6 | witness rv_maint_patch=3, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=50200 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.13
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_data_present=0, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.14
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_data_present=0, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.15
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_data_present=0, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.16
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.17
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 6 | witness rv_maint_data_present=1, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.18
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 19400 ns }
+  line 6 | witness rv_maint_data_present=1, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=19400 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.19
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_data_present=2, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.20
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_data_present=2, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.21
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 34800 ns }
+  line 6 | witness rv_maint_data_present=2, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=34800 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.22
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_data_present=3, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.23
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_data_present=3, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.24
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 50200 ns }
+  line 6 | witness rv_maint_data_present=3, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=50200 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.25
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family=0, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.26
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family=0, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.27
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family=0, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.28
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.29
+  of l3
+  in data_rv_maint_family.sysprog
+  line 6 | witness rv_maint_family=1, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.30
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 19400 ns }
+  line 6 | witness rv_maint_family=1, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=19400 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.31
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_family=2, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.32
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_family=2, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.33
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 34800 ns }
+  line 6 | witness rv_maint_family=2, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=34800 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.34
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_family=3, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.35
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_family=3, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.36
+  of l3
+  in data_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 50200 ns }
+  line 6 | witness rv_maint_family=3, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=50200 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.37
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family_present=0, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.38
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family_present=0, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.39
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family_present=0, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.40
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11200 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.41
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 6 | witness rv_maint_family_present=1, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11200 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.42
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 22400 ns }
+  line 6 | witness rv_maint_family_present=1, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22400 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.43
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 18900 ns }
+  line 6 | witness rv_maint_family_present=2, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=18900 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.44
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 18900 ns }
+  line 6 | witness rv_maint_family_present=2, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=18900 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.45
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 37800 ns }
+  line 6 | witness rv_maint_family_present=2, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=37800 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.46
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 26600 ns }
+  line 6 | witness rv_maint_family_present=3, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=26600 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.47
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 26600 ns }
+  line 6 | witness rv_maint_family_present=3, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=26600 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.48
+  of l4
+  in data_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 53200 ns }
+  line 6 | witness rv_maint_family_present=3, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=53200 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.49
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_present=0, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.50
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_present=0, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.51
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 0 ns }
+  line 6 | witness rv_maint_present=0, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.52
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.53
+  of l5
+  in data_rv_maint_present.sysprog
+  line 6 | witness rv_maint_present=1, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.54
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 19400 ns }
+  line 6 | witness rv_maint_present=1, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=19400 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.55
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_present=2, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.56
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_present=2, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.57
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 34800 ns }
+  line 6 | witness rv_maint_present=2, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=34800 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.58
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_present=3, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.59
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_present=3, excluded=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_data_rounds_exclusions_and_exact_records.60
+  of l5
+  in data_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 50200 ns }
+  line 6 | witness rv_maint_present=3, excluded=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=50200 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_decode_bandwidth_scales_with_original_round_count
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_decode_bandwidth_scales_with_original_round_count.2
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decode_bandwidth_scales_with_original_round_count.3
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_data_present=2, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=9 services=1,0,1,2,5,1 no-findings
+
+case test_decode_bandwidth_scales_with_original_round_count.4
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  line 4 |   resource { qubits: 9 total, runtime: 17400 ns }
+  line 6 | witness rv_maint_data_present=2, excluded=0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decode_bandwidth_scales_with_original_round_count.5
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_data_present=3, excluded=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25100 peak_qubits_upper_bound=9 services=1,0,1,3,5,1 no-findings
+
+case test_decode_bandwidth_scales_with_original_round_count.6
+  of l2
+  in data_rv_maint_data_present.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  line 4 |   resource { qubits: 9 total, runtime: 25100 ns }
+  line 6 | witness rv_maint_data_present=3, excluded=0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_nested_families_and_explicit_retirement
+  of l6
+  in family_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 6 | witness rv_maint_patch=0, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_nested_families_and_explicit_retirement.2
+  of l6
+  in family_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 6 total, runtime: 10700 ns }
+  line 6 | witness rv_maint_patch=1, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=6 services=1,0,1,1,5,4 no-findings
+
+case test_nested_families_and_explicit_retirement.3
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=20400 peak_qubits_upper_bound=10 services=1,0,1,1,5,8 no-findings
+
+case test_nested_families_and_explicit_retirement.4
+  of l6
+  in family_rv_maint_patch.sysprog
+  line 4 |   resource { qubits: 14 total, runtime: 30100 ns }
+  line 6 | witness rv_maint_patch=3, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 peak_qubits_upper_bound=14 services=1,0,1,1,5,12 no-findings
+
+case test_nested_families_and_explicit_retirement.5
+  of l7
+  in family_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 6 | witness rv_maint_data_present=0, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_nested_families_and_explicit_retirement.6
+  of l7
+  in family_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 6 total, runtime: 10700 ns }
+  line 6 | witness rv_maint_data_present=1, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=6 services=1,0,1,1,5,4 no-findings
+
+case test_nested_families_and_explicit_retirement.7
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=20400 peak_qubits_upper_bound=10 services=1,0,1,1,5,8 no-findings
+
+case test_nested_families_and_explicit_retirement.8
+  of l7
+  in family_rv_maint_data_present.sysprog
+  line 4 |   resource { qubits: 14 total, runtime: 30100 ns }
+  line 6 | witness rv_maint_data_present=3, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 peak_qubits_upper_bound=14 services=1,0,1,1,5,12 no-findings
+
+case test_nested_families_and_explicit_retirement.9
+  of l8
+  in family_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family=0, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_nested_families_and_explicit_retirement.10
+  of l8
+  in family_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 6 total, runtime: 10700 ns }
+  line 6 | witness rv_maint_family=1, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=6 services=1,0,1,1,5,4 no-findings
+
+case test_nested_families_and_explicit_retirement.11
+  of l8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=20400 peak_qubits_upper_bound=10 services=1,0,1,1,5,8 no-findings
+
+case test_nested_families_and_explicit_retirement.12
+  of l8
+  in family_rv_maint_family.sysprog
+  line 4 |   resource { qubits: 14 total, runtime: 30100 ns }
+  line 6 | witness rv_maint_family=3, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 peak_qubits_upper_bound=14 services=1,0,1,1,5,12 no-findings
+
+case test_nested_families_and_explicit_retirement.13
+  of l9
+  in family_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 6 | witness rv_maint_family_present=0, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_nested_families_and_explicit_retirement.14
+  of l9
+  in family_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 6 total, runtime: 12200 ns }
+  line 6 | witness rv_maint_family_present=1, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12200 peak_qubits_upper_bound=6 services=1,0,1,1,5,4 no-findings
+
+case test_nested_families_and_explicit_retirement.15
+  of l9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23400 peak_qubits_upper_bound=10 services=1,0,1,1,5,8 no-findings
+
+case test_nested_families_and_explicit_retirement.16
+  of l9
+  in family_rv_maint_family_present.sysprog
+  line 4 |   resource { qubits: 14 total, runtime: 34600 ns }
+  line 6 | witness rv_maint_family_present=3, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=34600 peak_qubits_upper_bound=14 services=1,0,1,1,5,12 no-findings
+
+case test_nested_families_and_explicit_retirement.17
+  of l10
+  in family_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 6 | witness rv_maint_present=0, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_nested_families_and_explicit_retirement.18
+  of l10
+  in family_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 6 total, runtime: 10700 ns }
+  line 6 | witness rv_maint_present=1, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=6 services=1,0,1,1,5,4 no-findings
+
+case test_nested_families_and_explicit_retirement.19
+  of l10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=20400 peak_qubits_upper_bound=10 services=1,0,1,1,5,8 no-findings
+
+case test_nested_families_and_explicit_retirement.20
+  of l10
+  in family_rv_maint_present.sysprog
+  line 4 |   resource { qubits: 14 total, runtime: 30100 ns }
+  line 6 | witness rv_maint_present=3, excluded=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=30100 peak_qubits_upper_bound=14 services=1,0,1,1,5,12 no-findings
+
+case test_reintroduced_capture_changes_or_invalidates_execution
+  of l11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=9 services=1,0,1,1,5,1 no-findings
+
+case test_reintroduced_capture_changes_or_invalidates_execution.2
+  of l2
+  in main.sysprog
+  line 3 |     for 0 <= rv_maint_data_present < 1 - (1 - (rv_maint_patch*4 - excluded + (excluded - rv_maint_patch*4))) every rv_maint_data_present*7700 + (1 - (1 - rv_maint_data_present))*2000 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=8 services=0,0,0,0,0,0 no-findings
+
+case test_reintroduced_capture_changes_or_invalidates_execution.3
+  of l12
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_reintroduced_capture_changes_or_invalidates_execution.4
+  of l9
+  in main.sysprog
+  line 5 |     for 0 <= rv_maint_family_present < 1 - (1 - (rv_maint_family*4 - excluded + (excluded - rv_maint_family*4))) every 11200 ns:
+  expect status=ERROR code=SYMBOLIC_OWNERSHIP line=16
+
+case test_reintroduced_capture_changes_or_invalidates_execution.5
+  of l13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=6 services=1,0,1,1,5,4 no-findings
+
+case test_reintroduced_capture_changes_or_invalidates_execution.6
+  of l13
+  in main.sysprog
+  line 3 |   for 0 <= rv_maint_present < 1 - (1 - excluded) every rv_maint_present*7700 + (1 - (1 - rv_maint_present))*2000 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_used_machine_limits_are_load_bearing
+  of l8
+  in family_rv_maint_family.sysprog
+  line 2 | machine { qubits: 9 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_limits_are_load_bearing.2
+  of l8
+  in family_rv_maint_family.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_limits_are_load_bearing.3
+  of l8
+  in family_rv_maint_family.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_limits_are_load_bearing.4
+  of l8
+  in family_rv_maint_family.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_limits_are_load_bearing.5
+  of l8
+  in family_rv_maint_family.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_limits_are_load_bearing.6
+  of l8
+  in family_rv_maint_family.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 7 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_limits_are_load_bearing.7
+  of l8
+  in family_rv_maint_family.sysprog
+  line 2 | machine { qubits: 64 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 64 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2001 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

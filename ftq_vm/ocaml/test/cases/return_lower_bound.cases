@@ -1,0 +1,51 @@
+listing l1
+| resource { gate1q: 2, gate2q: 0, measures: 0, allocs: 1, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 2, loops: 0, guards: 0, nodes: 12 }
+| machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 2 total, runtime: 2000 ns }
+| spec prepareReturn:
+|   resource { qubits_min: 2 total, runtime_min: 1000 ns, qubits: 2 total, runtime: 2000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us, returned_ancilla_qubits: 2 total }
+|
+|   resource_interface { borrows: none; private: ancilla[base:base+1]; returns: ancilla[base:base+1]; private_qubits: 2 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+| gadget prepareReturn[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 2000 ns:
+|   @0 ns  request_ancilla  count=1  ancilla[base]
+|   @1000 ns  request_ancilla  count=1  ancilla[base+1]
+|   @2000 ns  release_ancilla  count=1  ancilla[base]
+|
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns  call prepareReturn(0)
+|   @2000 ns  release_ancilla  count=1  ancilla[1]
+
+case test_observed_intermediate_peak_is_not_lower_evidence
+  of l1
+  expect status=ERROR code=GADGET_RETURN_SPEC line=17
+
+case test_output_claim_does_not_create_lower_evidence
+  of l1
+  line 8 |   resource { qubits_min: 3 total, runtime_min: 1000 ns, qubits: 2 total, runtime: 2000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us, returned_ancilla_qubits: 2 total }
+  drop 14
+  line 18 |   @2000 ns  release_ancilla  count=2  ancilla[0:1]
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=2 services=0,0,0,0,0,1 no-findings
+
+case test_releasing_output_removes_it_from_return_floor
+  of l1
+  after 12 |   @1000 ns  release_ancilla  count=1  ancilla[base]
+  drop 14
+  expect status=ERROR code=GADGET_RETURN_SPEC line=17
+
+case test_retained_outputs_supply_space_floor
+  of l1
+  drop 14
+  line 18 |   @2000 ns  release_ancilla  count=2  ancilla[0:1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=2 services=0,0,0,0,0,1 no-findings
+
+case test_wrong_return_count_is_rejected
+  of l1
+  line 8 |   resource { qubits_min: 2 total, runtime_min: 1000 ns, qubits: 2 total, runtime: 2000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us, returned_ancilla_qubits: 3 total }
+  drop 14
+  line 18 |   @2000 ns  release_ancilla  count=2  ancilla[0:1]
+  expect status=ERROR code=GADGET_RETURN_SPEC line=16
+

@@ -19,7 +19,7 @@ The local [Resources.lean](Resources.lean) states the checked obligations. From 
 
 ```sh
 lake build FormalRV.Examples.PublicCalls.Resources
-python -m unittest ftq_vm.test_public_calls
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
@@ -51,7 +51,7 @@ declared service profiles follow the same call boundary. Single-decoder serializ
 whole wrappers is intentional encapsulation, not a claim about arbitrary inlined schedules.
 
 `Resources.lean` uses the canonical scheduled certificate command, including source ownership,
-completion, SSA and service composition. `ftq_vm/test_public_calls.py` independently checks
+completion, SSA and service composition. `ftq_vm/ocaml/test/cases/public_calls.cases` independently checks
 the arithmetic, exact names, released-name reuse, nested base loss and wrong arity. Lowering
 decoder or bandwidth capacities is refused. Raising only the wrapper's declared classical
 bandwidth above its children's actual demand is also charged and refused: local proof
@@ -96,7 +96,7 @@ From the repository root, run:
 
 ```sh
 lake build  FormalRV.Examples.PublicCalls.Resources
-python -m unittest ftq_vm.test_public_calls
+dune runtest --root ftq_vm/ocaml
 python scripts/vm_audits/audit_public_calls.py FormalRV/Examples/PublicCalls/VM_AUDIT.json
 ```
 

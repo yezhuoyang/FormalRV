@@ -1,0 +1,47 @@
+listing l1 from FormalRV/Examples/ScalableResourceBounds/primitive_local.sysprog
+
+case test_hand_calculated_execution_and_call_boundary
+  of l1
+  note the Python VM: PASS time=1575 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1600 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_local_budget_includes_borrowed_data_and_private_ancillas
+  of l1
+  in preparePulse.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1600 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=13
+
+case test_missing_release_is_a_leak
+  of l1
+  in preparePulse.sysprog
+  drop 6
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_one_ns_longer_preparation_invalidates_first_use
+  of l1
+  in primitive_local.sysprog
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 17 bits/us, qubit_routing_bandwidth: 7 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 281 ns, measure_ns: 619 ns, reset_ns: 1302 ns, route_latency_ns: 947 ns, decoder_latency_ns: 2459 ns, magic_state_latency_ns: 7013 ns, pauli_frame_update_ns: 19 ns }
+  expect status=ERROR code=QUBIT_BUSY line=7
+
+case test_release_waits_for_last_gate
+  of l1
+  in preparePulse.sysprog
+  line 6 |   @1574 ns  release_ancilla  count=2  ancilla[base:base + 1]
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_relocated_private_identities_preserve_resources
+  of l1
+  in main.sysprog
+  line 1 | program[data: 1, ancilla: 42, c: 0, syndrome: 0]:
+  line 2 |   @0 ns  call preparePulse(0, 40)
+  note the Python VM: PASS time=1575 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1600 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_two_ancillas_exceed_one_qubit_per_us
+  of l1
+  in primitive_local.sysprog
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 17 bits/us, qubit_routing_bandwidth: 7 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 281 ns, measure_ns: 619 ns, reset_ns: 1301 ns, route_latency_ns: 947 ns, decoder_latency_ns: 2459 ns, magic_state_latency_ns: 7013 ns, pauli_frame_update_ns: 19 ns }
+  in preparePulse.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1600 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+

@@ -1,0 +1,84 @@
+listing l1 from FormalRV/Examples/DeliveryPorts/t_parallel.sysprog
+
+listing l2 from FormalRV/Examples/DeliveryPorts/t_serial.sysprog
+
+listing l3 from FormalRV/Examples/DeliveryPorts/t_slow_prepare.sysprog
+
+listing l4 from FormalRV/Examples/DeliveryPorts/t_slow_factory.sysprog
+
+listing l5 from FormalRV/Examples/DeliveryPorts/ccz_serial.sysprog
+
+case test_ancilla_bandwidth_is_per_entire_request
+  of l1
+  in t_parallel.sysprog
+  line 2 | machine { qubits: 18 total, decoders: 1 total, factories: 2 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 13 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_declared_factory_services_are_all_charged
+  of l1
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 7 total, workspace_qubits: 2 total, latency: 500 ns, gates: 2 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_declared_factory_services_are_all_charged.2
+  of l1
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 7 total, workspace_qubits: 2 total, latency: 500 ns, gates: 0 total, decoders: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_declared_factory_services_are_all_charged.3
+  of l1
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 7 total, workspace_qubits: 2 total, latency: 500 ns, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 0 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_declared_factory_services_are_all_charged.4
+  of l1
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 7 total, workspace_qubits: 2 total, latency: 500 ns, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 3 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_count_and_workspace_capacity
+  of l1
+  in t_parallel.sysprog
+  line 2 | machine { qubits: 18 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 14 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_count_and_workspace_capacity.2
+  of l1
+  in t_parallel.sysprog
+  line 2 | machine { qubits: 17 total, decoders: 1 total, factories: 2 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 14 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_latency_and_missing_workspace_release
+  of l1
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 7 total, workspace_qubits: 2 total, latency: 600 ns, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us }
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_factory_latency_and_missing_workspace_release.2
+  of l1
+  in main.sysprog
+  drop 5
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_machine_sensitive_batches_and_explicit_returns
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=16 services=0,1,0,0,0,14 no-findings
+
+case test_machine_sensitive_batches_and_explicit_returns.2
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=18 services=0,2,0,0,0,14 no-findings
+
+case test_machine_sensitive_batches_and_explicit_returns.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=16 services=0,1,0,0,0,7 no-findings
+
+case test_machine_sensitive_batches_and_explicit_returns.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=16 services=0,1,0,0,0,14 no-findings
+
+case test_machine_sensitive_batches_and_explicit_returns.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=44 services=0,1,0,0,0,42 no-findings
+

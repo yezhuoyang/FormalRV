@@ -1,0 +1,54 @@
+listing l1 from FormalRV/Examples/DeclarationCalls/parallel.sysprog
+
+listing l2 from FormalRV/Examples/DeclarationCalls/qubits_limited.sysprog
+
+listing l3 from FormalRV/Examples/DeclarationCalls/bandwidth_limited.sysprog
+
+listing l4 from FormalRV/Examples/DeclarationCalls/slower.sysprog
+
+case test_actual_argument_controls_are_enforced
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call prepare(10, 4)
+  expect status=ERROR code=ARITY line=14
+
+case test_actual_frames_and_machine_sensitive_call_schedules
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=6 services=0,0,0,0,0,8 no-findings
+
+case test_actual_frames_and_machine_sensitive_call_schedules.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_actual_frames_and_machine_sensitive_call_schedules.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_actual_frames_and_machine_sensitive_call_schedules.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=6 services=0,0,0,0,0,4 no-findings
+
+case test_headers_and_names_cannot_shrink_or_alias
+  of l1
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 13, c: 0, syndrome: 0]:
+  expect status=ERROR code=REGISTER_BOUNDS line=9
+
+case test_headers_and_names_cannot_shrink_or_alias.2
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call prepare(0, 4, 77)
+  expect status=ERROR code=DOUBLE_ALLOCATION line=14
+
+case test_local_memory_summary_and_declared_service_profile
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=6 services=0,0,0,0,0,8 no-findings
+
+case test_local_memory_summary_and_declared_service_profile.2
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 6 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

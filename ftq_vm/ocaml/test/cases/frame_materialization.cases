@@ -1,0 +1,100 @@
+listing l1 from FormalRV/Examples/FrameMaterialization/slow.sysprog
+
+listing l2 from FormalRV/Examples/FrameMaterialization/slow_parallel.sysprog
+
+listing l3 from FormalRV/Examples/FrameMaterialization/fast.sysprog
+
+listing l4 from FormalRV/Examples/FrameMaterialization/fast_parallel.sysprog
+
+case test_actual_chronological_quantum_execution
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6300 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_actual_chronological_quantum_execution.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2100 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_actual_chronological_quantum_execution.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_actual_chronological_quantum_execution.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=750 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_admitted_parallel_candidate_exposes_period_slack
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2100 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_admitted_parallel_candidate_exposes_period_slack.2
+  of l2
+  in main.sysprog
+  line 3 |     @0 ns  call pulse(0, k + 1, 0)
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_admitted_parallel_candidate_exposes_period_slack.3
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=750 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_admitted_parallel_candidate_exposes_period_slack.4
+  of l4
+  in main.sysprog
+  line 3 |     @0 ns  call pulse(0, k + 1, 0)
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_local_contract_cannot_hide_work
+  of l1
+  in slow.sysprog
+  line 4 |   resource { qubits: 1 total, runtime: 2099 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=16
+
+case test_local_contract_cannot_hide_work.2
+  of l3
+  in fast.sysprog
+  line 4 |   resource { qubits: 1 total, runtime: 749 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=16
+
+case test_nested_scope_and_hand_schedule
+  of l1
+  in slow.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_nested_scope_and_hand_schedule.2
+  of l1
+  in slow.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=700 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_nested_scope_and_hand_schedule.3
+  of l1
+  in slow.sysprog
+  line 8 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2800 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_nested_scope_and_hand_schedule.4
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6300 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_nested_scope_and_hand_schedule.5
+  of l3
+  in fast.sysprog
+  line 8 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_nested_scope_and_hand_schedule.6
+  of l3
+  in fast.sysprog
+  line 8 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=250 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_nested_scope_and_hand_schedule.7
+  of l3
+  in fast.sysprog
+  line 8 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+
+case test_nested_scope_and_hand_schedule.8
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=3 services=0,0,0,0,0,0 no-findings
+

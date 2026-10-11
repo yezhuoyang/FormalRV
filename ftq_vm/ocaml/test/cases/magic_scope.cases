@@ -1,0 +1,170 @@
+listing l1 from FormalRV/Examples/MagicScope/t_fast.sysprog
+
+listing l2 from FormalRV/Examples/MagicScope/t_slow.sysprog
+
+listing l3 from FormalRV/Examples/MagicScope/ccz.sysprog
+
+case test_capture_and_missing_workspace_returns_are_rejected
+  of l1
+  in main.sysprog
+  line 4 |   for 0 <= rv_m < rv_m every 500 ns:
+  line 5 |     @(1 - (1 - rv_m))*1000 ns  ancilla[rv_m] request_magic  state=|T>  with ancilla[rv_m + rv_m*2:rv_m + rv_m*2 + 1]
+  line 6 |     @(1 - (1 - rv_m))*1000 + 500 ns  release_ancilla  count=rv_m + rv_m*2 + 2 - (rv_m + rv_m*2)  ancilla[rv_m + rv_m*2:rv_m + rv_m*2 + 1]
+  expect status=ERROR code=DOUBLE_ALLOCATION line=14
+
+case test_capture_and_missing_workspace_returns_are_rejected.2
+  of l1
+  in main.sysprog
+  drop 6
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 32 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 32 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.2
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 32 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 32 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.3
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 32 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 32 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.4
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 32 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 32 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.5
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 32 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 32 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.6
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 32 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.7
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 32 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.8
+  of l1
+  in t_fast.sysprog
+  line 6 |   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 501 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_factory_services_and_preparation_bandwidth_are_enforced.9
+  of l1
+  in t_fast.sysprog
+  line 2 | machine { qubits: 32 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 450 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=5 services=1,1,1,1,1,4 no-findings
+
+case test_original_count_ports_workspace_and_retirement
+  of l1
+  in t_fast.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 8 | witness rv_m=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_original_count_ports_workspace_and_retirement.2
+  of l1
+  in t_fast.sysprog
+  line 4 |   resource { qubits: 3 total, runtime: 1500 ns }
+  line 8 | witness rv_m=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=3 services=1,1,1,1,1,4 no-findings
+
+case test_original_count_ports_workspace_and_retirement.3
+  of l1
+  in t_fast.sysprog
+  line 4 |   resource { qubits: 4 total, runtime: 2000 ns }
+  line 8 | witness rv_m=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=4 services=1,1,1,1,1,4 no-findings
+
+case test_original_count_ports_workspace_and_retirement.4
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=5 services=1,1,1,1,1,4 no-findings
+
+case test_original_count_ports_workspace_and_retirement.5
+  of l1
+  in t_fast.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 4500 ns }
+  line 8 | witness rv_m=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=9 services=1,1,1,1,1,7 no-findings
+
+case test_original_count_ports_workspace_and_retirement.6
+  of l2
+  in t_slow.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 8 | witness rv_m_1=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_original_count_ports_workspace_and_retirement.7
+  of l2
+  in t_slow.sysprog
+  line 4 |   resource { qubits: 3 total, runtime: 2700 ns }
+  line 8 | witness rv_m_1=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2700 peak_qubits_upper_bound=3 services=1,1,1,1,1,2 no-findings
+
+case test_original_count_ports_workspace_and_retirement.8
+  of l2
+  in t_slow.sysprog
+  line 4 |   resource { qubits: 4 total, runtime: 4400 ns }
+  line 8 | witness rv_m_1=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4400 peak_qubits_upper_bound=4 services=1,1,1,1,1,2 no-findings
+
+case test_original_count_ports_workspace_and_retirement.9
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6100 peak_qubits_upper_bound=5 services=1,1,1,1,1,3 no-findings
+
+case test_original_count_ports_workspace_and_retirement.10
+  of l2
+  in t_slow.sysprog
+  line 4 |   resource { qubits: 9 total, runtime: 12900 ns }
+  line 8 | witness rv_m_1=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12900 peak_qubits_upper_bound=9 services=1,1,1,1,1,7 no-findings
+
+case test_original_count_ports_workspace_and_retirement.11
+  of l3
+  in ccz.sysprog
+  line 4 |   resource { qubits: 0 total, runtime: 0 ns }
+  line 8 | witness rv_m=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_original_count_ports_workspace_and_retirement.12
+  of l3
+  in ccz.sysprog
+  line 4 |   resource { qubits: 5 total, runtime: 1900 ns }
+  line 8 | witness rv_m=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1900 peak_qubits_upper_bound=5 services=1,1,1,1,1,3 no-findings
+
+case test_original_count_ports_workspace_and_retirement.13
+  of l3
+  in ccz.sysprog
+  line 4 |   resource { qubits: 8 total, runtime: 2800 ns }
+  line 8 | witness rv_m=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2800 peak_qubits_upper_bound=8 services=1,1,1,1,1,6 no-findings
+
+case test_original_count_ports_workspace_and_retirement.14
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3700 peak_qubits_upper_bound=11 services=1,1,1,1,1,9 no-findings
+
+case test_original_count_ports_workspace_and_retirement.15
+  of l3
+  in ccz.sysprog
+  line 4 |   resource { qubits: 23 total, runtime: 7300 ns }
+  line 8 | witness rv_m=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7300 peak_qubits_upper_bound=23 services=1,1,1,1,1,21 no-findings
+

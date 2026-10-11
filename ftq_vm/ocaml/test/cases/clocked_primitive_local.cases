@@ -1,0 +1,34 @@
+listing l1 from FormalRV/Examples/ScalableResourceBounds/clocked_primitive_local.sysprog
+
+case test_ancilla_bandwidth_still_applies_after_delay
+  of l1
+  in clocked_primitive_local.sysprog
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 17 bits/us, qubit_routing_bandwidth: 7 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 281 ns, measure_ns: 619 ns, reset_ns: 1301 ns, route_latency_ns: 947 ns, decoder_latency_ns: 2459 ns, magic_state_latency_ns: 7013 ns, pauli_frame_update_ns: 19 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_budget_must_cover_opaque_return
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 3 total, runtime_min: 1301 ns, runtime: 1900 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_exact_physical_and_reserved_finish
+  of l1
+  note the Python VM: PASS time=1896 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1921 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_later_call_preserves_peak_and_lower_bound
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 3 total, runtime_min: 1301 ns, runtime: 2600 ns }
+  in main.sysprog
+  line 2 |   @1000 ns  call preparePulse(0, 0)
+  note the Python VM: PASS time=2575 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2600 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_machine_qubit_capacity_still_applies_after_delay
+  of l1
+  in clocked_primitive_local.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 17 bits/us, qubit_routing_bandwidth: 7 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 281 ns, measure_ns: 619 ns, reset_ns: 1301 ns, route_latency_ns: 947 ns, decoder_latency_ns: 2459 ns, magic_state_latency_ns: 7013 ns, pauli_frame_update_ns: 19 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

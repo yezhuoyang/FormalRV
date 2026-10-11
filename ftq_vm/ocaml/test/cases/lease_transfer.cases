@@ -1,0 +1,102 @@
+listing l1 from FormalRV/Examples/LeaseTransfer/returned_magic.sysprog
+
+listing l2 from FormalRV/Examples/LeaseTransfer/reversed_inputs.sysprog
+
+listing l3 from FormalRV/Examples/LeaseTransfer/returned_ancilla.sysprog
+
+listing l4 from FormalRV/Examples/LeaseTransfer/historical_peak.sysprog
+
+listing l5 from FormalRV/Examples/LeaseTransfer/private_prefix.sysprog
+
+listing l6 from FormalRV/Examples/LeaseTransfer/nested_transfer.sysprog
+
+case test_factory_workspace_release_required
+  of l1
+  in work.sysprog
+  drop 5
+  expect status=ERROR code=GADGET_RETURN_SPEC line=14
+
+case test_hand_bounds
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=3 services=2,0,0,0,0,1 no-findings
+
+case test_hand_bounds.2
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_hand_bounds.3
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6200 peak_qubits_upper_bound=4 services=1,1,1,1,1,1 no-findings
+
+case test_hand_bounds.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2200 peak_qubits_upper_bound=6 services=1,0,0,0,0,5 no-findings
+
+case test_hand_bounds.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=4 services=1,0,0,0,0,2 no-findings
+
+case test_hand_bounds.6
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_output_not_usable_before_return
+  of l3
+  in main.sysprog
+  line 4 |   @1099 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_output_not_usable_before_return.2
+  of l1
+  in main.sysprog
+  line 4 |   @6099 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=16
+
+case test_output_not_usable_before_return.3
+  of l4
+  in main.sysprog
+  line 6 |   @2099 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=16
+
+case test_output_not_usable_before_return.4
+  of l5
+  in main.sysprog
+  line 5 |   @1199 ns  H  ancilla[1]
+  expect status=ERROR code=QUBIT_BUSY line=17
+
+case test_output_not_usable_before_return.5
+  of l6
+  in main.sysprog
+  line 4 |   @1199 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=19
+
+case test_wrong_output_count
+  of l3
+  in work.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1000 ns, returned_ancilla_qubits: 0 total, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=13
+
+case test_wrong_output_count.2
+  of l1
+  in work.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 6000 ns, returned_ancilla_qubits: 0 total, gates: 1 total, factories: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=15
+
+case test_wrong_output_count.3
+  of l4
+  in work.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1000 ns, returned_ancilla_qubits: 0 total, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=15
+
+case test_wrong_output_count.4
+  of l5
+  in work.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 1000 ns, returned_ancilla_qubits: 0 total, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=16
+
+case test_wrong_output_count.5
+  of l6
+  in work.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1100 ns, returned_ancilla_qubits: 0 total, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=18
+

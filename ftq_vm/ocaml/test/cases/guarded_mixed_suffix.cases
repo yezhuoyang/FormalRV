@@ -1,0 +1,86 @@
+listing l1 from FormalRV/Examples/GuardedInstrument/mixed_suffix.sysprog
+
+case test_all_paths_and_empty_loop
+  of l1
+  in mixed_suffix.sysprog
+  line 3 | witness n=0
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 0 ns, runtime: 0 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_all_paths_and_empty_loop.2
+  of l1
+  in mixed_suffix.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4250 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4250 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_all_paths_and_empty_loop.3
+  of l1
+  in mixed_suffix.sysprog
+  line 3 | witness n=2
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 4000 ns, runtime: 8750 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8750 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_all_paths_and_empty_loop.4
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_classical_bandwidth
+  of l1
+  in mixed_suffix.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  in sense.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 1000 ns, runtime: 2000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in batch.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=16
+
+case test_decoder_count
+  of l1
+  in mixed_suffix.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  in sense.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 1000 ns, runtime: 2000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in batch.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=16
+
+case test_decoder_latency
+  of l1
+  in mixed_suffix.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1001 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  expect status=ERROR code=RECORD_UNDECODED line=9
+
+case test_faster_decoder_changes_the_lower_bound
+  of l1
+  in mixed_suffix.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 750 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  in sense.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 750 ns, runtime: 2000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in batch.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 1500 ns, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 6250 ns, runtime: 13000 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_frame_latency
+  of l1
+  in mixed_suffix.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 251 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_future_caller_record_is_not_available
+  of l1
+  in main.sysprog
+  line 5 |       @4000*i+250*(i+i/2)+4000 ns  c[2*i+j+2] -> pauli_frame_update
+  expect status=ERROR code=REGISTER_BOUNDS line=23
+
+case test_gate_slot_is_reserved_even_when_guard_skips
+  of l1
+  in mixed_suffix.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

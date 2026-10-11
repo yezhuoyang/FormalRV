@@ -1,0 +1,166 @@
+listing l1 from FormalRV/Examples/GuardedInstrument/multiport_private_calls.sysprog
+
+case test_both_borrowed_ports_are_locked_during_call_slack
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  in main.sysprog
+  after 3 |   @1500 ns  H  data[0]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_both_borrowed_ports_are_locked_during_call_slack.2
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  in main.sysprog
+  after 3 |   @1500 ns  H  data[1]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_early_release_and_missing_release
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=1
+  in cell.sysprog
+  line 3 |   @1099 ns  release_ancilla  count=size  ancilla[base:base + size - 1]
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_early_release_and_missing_release.2
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=1
+  in cell.sysprog
+  drop 3
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_manual_counts_and_variable_private_peak
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=0
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 0 ns, runtime: 0 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_manual_counts_and_variable_private_peak.2
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  note the Python VM: PASS time=1328 qubits=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2017 peak_qubits_upper_bound=5 services=2,0,0,0,0,3 no-findings
+
+case test_manual_counts_and_variable_private_peak.3
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=2
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 4017 ns }
+  note the Python VM: PASS time=3328 qubits=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4017 peak_qubits_upper_bound=6 services=2,0,0,0,0,3 no-findings
+
+case test_manual_counts_and_variable_private_peak.4
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=3
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 6017 ns }
+  note the Python VM: PASS time=5328 qubits=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6017 peak_qubits_upper_bound=7 services=2,0,0,0,0,3 no-findings
+
+case test_manual_counts_and_variable_private_peak.5
+  of l1
+  note the Python VM: PASS time=7328 qubits=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8017 peak_qubits_upper_bound=7 services=2,0,0,0,0,3 no-findings
+
+case test_manual_counts_and_variable_private_peak.6
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=31
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 62017 ns }
+  note the Python VM: PASS time=61328 qubits=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=62017 peak_qubits_upper_bound=7 services=2,0,0,0,0,3 no-findings
+
+case test_overlapping_shared_borrowed_pair_is_rejected
+  of l1
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 1999 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_preparation_latency_cannot_be_ignored
+  of l1
+  in multiport_private_calls.sysprog
+  line 1 | machine { qubits: 7 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 11 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 211 ns, gate2q_ns: 347 ns, measure_ns: 701 ns, reset_ns: 1101 ns, route_latency_ns: 907 ns, decoder_latency_ns: 1901 ns, magic_state_latency_ns: 7907 ns, pauli_frame_update_ns: 29 ns }
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_retained_spectator_qubits_cannot_disappear
+  of l1
+  in multiport_private_calls.sysprog
+  line 1 | machine { qubits: 4 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 11 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 211 ns, gate2q_ns: 347 ns, measure_ns: 701 ns, reset_ns: 1100 ns, route_latency_ns: 907 ns, decoder_latency_ns: 1901 ns, magic_state_latency_ns: 7907 ns, pauli_frame_update_ns: 29 ns }
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_size_one_is_admitted_with_one_bandwidth_unit
+  of l1
+  in multiport_private_calls.sysprog
+  line 1 | machine { qubits: 7 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 11 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 211 ns, gate2q_ns: 347 ns, measure_ns: 701 ns, reset_ns: 1100 ns, route_latency_ns: 907 ns, decoder_latency_ns: 1901 ns, magic_state_latency_ns: 7907 ns, pauli_frame_update_ns: 29 ns }
+  line 3 | witness n=1
+  in cell.spec.sysprog
+  line 2 |   resource { qubits_min: 2 total, qubits: 5 total, runtime_min: 1100 ns, runtime: 2000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  note the Python VM: PASS time=1328 qubits=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2017 peak_qubits_upper_bound=5 services=2,0,0,0,0,1 no-findings
+
+case test_three_ancillas_in_1100_ns_require_three_bandwidth_units
+  of l1
+  in multiport_private_calls.sysprog
+  line 1 | machine { qubits: 7 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 11 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 211 ns, gate2q_ns: 347 ns, measure_ns: 701 ns, reset_ns: 1100 ns, route_latency_ns: 907 ns, decoder_latency_ns: 1901 ns, magic_state_latency_ns: 7907 ns, pauli_frame_update_ns: 29 ns }
+  line 3 | witness n=3
+  in cell.spec.sysprog
+  line 2 |   resource { qubits_min: 2 total, qubits: 5 total, runtime_min: 1100 ns, runtime: 2000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 6017 ns }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=15
+
+case test_two_gates_really_require_two_slots
+  of l1
+  in multiport_private_calls.sysprog
+  line 1 | machine { qubits: 7 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 11 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 211 ns, gate2q_ns: 347 ns, measure_ns: 701 ns, reset_ns: 1100 ns, route_latency_ns: 907 ns, decoder_latency_ns: 1901 ns, magic_state_latency_ns: 7907 ns, pauli_frame_update_ns: 29 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_untouched_port_can_run_if_service_capacity_is_available
+  of l1
+  in multiport_private_calls.sysprog
+  line 1 | machine { qubits: 7 total, factories: 1 total, max_parallel_gates: 3 total, decoders: 1 total, classical_data_bandwidth: 11 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 211 ns, gate2q_ns: 347 ns, measure_ns: 701 ns, reset_ns: 1100 ns, route_latency_ns: 907 ns, decoder_latency_ns: 1901 ns, magic_state_latency_ns: 7907 ns, pauli_frame_update_ns: 29 ns }
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  in main.sysprog
+  after 3 |   @1500 ns  H  data[3]
+  note the Python VM: PASS time=1711 qubits=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2017 peak_qubits_upper_bound=5 services=3,0,0,0,0,3 no-findings
+
+case test_untouched_port_still_needs_a_service_slot
+  of l1
+  in multiport_private_calls.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 7 total, runtime_min: 1100 ns, runtime: 2017 ns }
+  in main.sysprog
+  after 3 |   @1500 ns  H  data[3]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

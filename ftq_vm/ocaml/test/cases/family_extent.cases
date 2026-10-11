@@ -1,0 +1,30 @@
+listing l1 from FormalRV/Examples/FamilyExtent/extent80.sysprog
+
+listing l2 from FormalRV/Examples/FamilyExtent/extent140.sysprog
+
+case test_actual_profiles
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=80 peak_qubits_upper_bound=15 services=0,0,0,0,0,0 no-findings
+
+case test_actual_profiles.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=140 peak_qubits_upper_bound=15 services=0,0,0,0,0,0 no-findings
+
+case test_call_scalar_controls_physical_address
+  of l1
+  in main.sysprog
+  line 2 |   @0 ns  call touchSized(4, 0)
+  expect status=ERROR code=REGISTER_BOUNDS line=9
+
+case test_frame_cannot_fit_a_shortened_machine
+  of l1
+  in extent80.sysprog
+  line 2 | machine { qubits: 15 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 40 ns, gate2q_ns: 95 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 17000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 81 ns }
+  expect status=ERROR code=CALL_SPAN line=12
+
+case test_frame_cannot_fit_a_shortened_machine.2
+  of l2
+  in extent140.sysprog
+  line 2 | machine { qubits: 15 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 40 ns, gate2q_ns: 95 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 17000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 141 ns }
+  expect status=ERROR code=CALL_SPAN line=12
+

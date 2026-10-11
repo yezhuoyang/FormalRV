@@ -1,0 +1,174 @@
+listing l1 from FormalRV/Examples/GadgetServices/composite_calls.sysprog
+
+listing l2 from FormalRV/Examples/GadgetServices/composite_delayed.sysprog
+
+listing l3 from FormalRV/Examples/MixedSystemCalls/mixed_two.sysprog
+
+listing l4
+| machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec probe:
+|   resource { qubits: 2 total, runtime: 5200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget probe[data: 2, ancilla: 4, c: 0, syndrome: 4](d, a, s) spans 5200 ns:
+|   @0 ns  request_ancilla  count=1  ancilla[a]
+|   @1000 ns  route  ancilla[a], data[d]
+|   @2000 ns  CNOT  data[d], ancilla[a]
+|   @2200 ns  measure  basis=Z  ancilla[a]  -> syndrome[s]
+|   @3200 ns  release_ancilla  count=1  ancilla[a]
+|   @3200 ns  syndrome[s] -> decode_syndrome  rounds=1
+| spec checkedPair:
+|   resource { qubits: 2 total, runtime: 10700 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget checkedPair[data: 2, ancilla: 4, c: 0, syndrome: 4](d, a, s) spans 10700 ns:
+|   for 0 <= j < 2 every 5350 ns:
+|     @0 ns  call probe(d, a + j, s + j)
+|     @5200 ns  syndrome[s + j] -> pauli_frame_update  X data[d]
+|     @5250 ns  H  data[d]
+| spec program:
+|   resource { qubits: 6 total, runtime: 23801 ns }
+| program[data: 2, ancilla: 10, c: 2, syndrome: 4]:
+|   for 0 <= i < 2 every 11900 ns:
+|     @1 ns  call checkedPair(0, 2*i, 2*i)
+|     @1 ns  request_ancilla  count=1  ancilla[4 + 3*i]
+|     @1001 ns  ancilla[4 + 3*i] request_magic  state=|T>  with ancilla[5 + 3*i:6 + 3*i]
+|     @6001 ns  release_ancilla  count=2  ancilla[5 + 3*i:6 + 3*i]
+|     @6001 ns  route  data[1], ancilla[4 + 3*i]
+|     @7001 ns  CNOT  data[1], ancilla[4 + 3*i]
+|     @7201 ns  measure  basis=Z  ancilla[4 + 3*i]  -> c[i]
+|     @8201 ns  release_ancilla  count=1  ancilla[4 + 3*i]
+|     @8201 ns  c[i] -> decode_syndrome  rounds=1
+|     @10201 ns  c[i] -> pauli_frame_update  X data[1]
+|     @10701 ns  route  data[0], data[1]
+|     @11701 ns  CNOT  data[0], data[1]
+
+listing l5
+| machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec probe:
+|   resource { qubits: 2 total, runtime: 5200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget probe[data: 2, ancilla: 4, c: 0, syndrome: 4](d, a, s) spans 5200 ns:
+|   @0 ns  request_ancilla  count=1  ancilla[a]
+|   @1000 ns  route  ancilla[a], data[d]
+|   @2000 ns  CNOT  data[d], ancilla[a]
+|   @2200 ns  measure  basis=Z  ancilla[a]  -> syndrome[s]
+|   @3200 ns  release_ancilla  count=1  ancilla[a]
+|   @3200 ns  syndrome[s] -> decode_syndrome  rounds=1
+| spec checkedPair:
+|   resource { qubits: 2 total, runtime: 10700 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget checkedPair[data: 2, ancilla: 4, c: 0, syndrome: 4](d, a, s) spans 10700 ns:
+|   for 0 <= j < 2 every 5350 ns:
+|     @0 ns  call probe(d, a + j, s + j)
+|     @5200 ns  syndrome[s + j] -> pauli_frame_update  X data[d]
+|     @5250 ns  H  data[d]
+| spec program:
+|   resource { qubits: 6 total, runtime: 24500 ns }
+| program[data: 2, ancilla: 10, c: 2, syndrome: 4]:
+|   for 0 <= i < 2 every 11900 ns:
+|     @700 ns  call checkedPair(0, 2*i, 2*i)
+|     @700 ns  request_ancilla  count=1  ancilla[4 + 3*i]
+|     @1700 ns  ancilla[4 + 3*i] request_magic  state=|T>  with ancilla[5 + 3*i:6 + 3*i]
+|     @6700 ns  release_ancilla  count=2  ancilla[5 + 3*i:6 + 3*i]
+|     @6700 ns  route  data[1], ancilla[4 + 3*i]
+|     @7700 ns  CNOT  data[1], ancilla[4 + 3*i]
+|     @7900 ns  measure  basis=Z  ancilla[4 + 3*i]  -> c[i]
+|     @8900 ns  release_ancilla  count=1  ancilla[4 + 3*i]
+|     @8900 ns  c[i] -> decode_syndrome  rounds=1
+|     @10900 ns  c[i] -> pauli_frame_update  X data[1]
+|     @11400 ns  route  data[0], data[1]
+|     @12400 ns  CNOT  data[0], data[1]
+
+listing l6
+| machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec probe:
+|   resource { qubits: 2 total, runtime: 5200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget probe[data: 2, ancilla: 4, c: 0, syndrome: 4](d, a, s) spans 5200 ns:
+|   @0 ns  request_ancilla  count=1  ancilla[a]
+|   @1000 ns  route  ancilla[a], data[d]
+|   @2000 ns  CNOT  data[d], ancilla[a]
+|   @2200 ns  measure  basis=Z  ancilla[a]  -> syndrome[s]
+|   @3200 ns  release_ancilla  count=1  ancilla[a]
+|   @3200 ns  syndrome[s] -> decode_syndrome  rounds=1
+| spec checkedPair:
+|   resource { qubits: 2 total, runtime: 10700 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget checkedPair[data: 2, ancilla: 4, c: 0, syndrome: 4](d, a, s) spans 10700 ns:
+|   for 0 <= j < 2 every 5350 ns:
+|     @0 ns  call probe(d, a + j, s + j)
+|     @5200 ns  syndrome[s + j] -> pauli_frame_update  X data[d]
+|     @5250 ns  H  data[d]
+| spec program:
+|   resource { qubits: 6 total, runtime: 1000023800 ns }
+| program[data: 2, ancilla: 10, c: 2, syndrome: 4]:
+|   for 0 <= i < 2 every 11900 ns:
+|     @1000000000 ns  call checkedPair(0, 2*i, 2*i)
+|     @1000000000 ns  request_ancilla  count=1  ancilla[4 + 3*i]
+|     @1000001000 ns  ancilla[4 + 3*i] request_magic  state=|T>  with ancilla[5 + 3*i:6 + 3*i]
+|     @1000006000 ns  release_ancilla  count=2  ancilla[5 + 3*i:6 + 3*i]
+|     @1000006000 ns  route  data[1], ancilla[4 + 3*i]
+|     @1000007000 ns  CNOT  data[1], ancilla[4 + 3*i]
+|     @1000007200 ns  measure  basis=Z  ancilla[4 + 3*i]  -> c[i]
+|     @1000008200 ns  release_ancilla  count=1  ancilla[4 + 3*i]
+|     @1000008200 ns  c[i] -> decode_syndrome  rounds=1
+|     @1000010200 ns  c[i] -> pauli_frame_update  X data[1]
+|     @1000010700 ns  route  data[0], data[1]
+|     @1000011700 ns  CNOT  data[0], data[1]
+
+listing l7
+| machine { qubits: 1 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec readout:
+|   resource { qubits: 1 total, runtime: 3000 ns, gates: 0 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget readout[data: 1, ancilla: 0, c: 1, syndrome: 0]() spans 3000 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @1000 ns  c[0] -> decode_syndrome  rounds=1
+| spec program:
+|   resource { qubits: 1 total, runtime: 3750 ns }
+| program[data: 1, ancilla: 0, c: 1, syndrome: 0]:
+|   @700 ns  call readout()
+|   @3700 ns  c[0] -> pauli_frame_update  X data[0]
+
+case test_checked_delayed_composite_text
+  of l1
+  note the Python VM: PASS time=3500 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_checked_delayed_composite_text.2
+  of l2
+  note the Python VM: PASS time=4200 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4700 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_shifted_nested_protocol_and_all_service_axes
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23800 peak_qubits_upper_bound=6 services=2,1,2,40,4,2 no-findings
+
+case test_shifted_nested_protocol_and_all_service_axes.2
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23801 peak_qubits_upper_bound=6 services=2,1,2,40,4,2 no-findings
+
+case test_shifted_nested_protocol_and_all_service_axes.3
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=24500 peak_qubits_upper_bound=6 services=2,1,2,40,4,2 no-findings
+
+case test_shifted_nested_protocol_and_all_service_axes.4
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000023800 peak_qubits_upper_bound=6 services=2,1,2,40,4,2 no-findings
+
+case test_shifted_returned_decoder_readiness
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3750 peak_qubits_upper_bound=1 services=0,0,1,20,0,0 no-findings
+
+case test_shifting_only_the_callee_does_not_make_records_ready
+  of l7
+  line 11 |   @3000 ns  c[0] -> pauli_frame_update  X data[0]
+  expect status=ERROR code=RECORD_UNDECODED line=11
+
+case test_shifting_only_the_callee_does_not_make_records_ready.2
+  of l7
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 3 |   resource { qubits: 2 total, runtime: 3000 ns, gates: 0 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  line 8 |   resource { qubits: 2 total, runtime: 3750 ns }
+  line 9 | program[data: 2, ancilla: 0, c: 1, syndrome: 0]:
+  line 11 |   @3000 ns  c[0] -> pauli_frame_update  X data[1]
+  expect status=ERROR code=RECORD_UNDECODED line=11
+

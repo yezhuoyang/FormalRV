@@ -1,0 +1,87 @@
+listing l1 from FormalRV/Examples/CallMemory/touching.sysprog
+
+listing l2 from FormalRV/Examples/CallMemory/borrowed_private.sysprog
+
+listing l3 from FormalRV/Examples/CallMemory/overlap.sysprog
+
+listing l4 from FormalRV/Examples/CallMemory/reverse_touching.sysprog
+
+listing l5 from FormalRV/Examples/CallMemory/outside.sysprog
+
+listing l6 from FormalRV/Examples/CallMemory/borrowed.sysprog
+
+listing l7 from FormalRV/Examples/CallMemory/nested.sysprog
+
+listing l8 from FormalRV/Examples/CallMemory/loop.sysprog
+
+listing l9 from FormalRV/Examples/CallMemory/borrowed_private_reverse.sysprog
+
+case test_boundary_uses_return_not_internal_release
+  of l1
+  in main.sysprog
+  line 3 |   @1999 ns  call delayedPair(2)
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_hand_calculations
+  of l2
+  note the Python VM: PASS time=2000 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_hand_calculations.2
+  of l3
+  note the Python VM: PASS time=2000 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_hand_calculations.3
+  of l1
+  note the Python VM: PASS time=3000 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=2 services=0,0,0,0,0,2 no-findings
+
+case test_hand_calculations.4
+  of l4
+  note the Python VM: PASS time=3000 qubits=2
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_hand_calculations.5
+  of l5
+  note the Python VM: PASS time=4000 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=6 services=0,0,0,0,0,4 no-findings
+
+case test_hand_calculations.6
+  of l6
+  note the Python VM: PASS time=600 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1500 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_hand_calculations.7
+  of l7
+  note the Python VM: PASS time=2000 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_hand_calculations.8
+  of l8
+  note the Python VM: PASS time=3000 qubits=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_hand_calculations.9
+  of l9
+  note the Python VM: PASS time=2000 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_machine_counts_full_call_memory
+  of l3
+  in overlap.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parent_counts_child_reservations
+  of l7
+  in outer.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 3000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 4 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=17
+
+case test_program_counts_full_call_memory
+  of l3
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 3000 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+

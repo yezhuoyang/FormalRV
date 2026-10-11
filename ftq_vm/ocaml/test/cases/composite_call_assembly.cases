@@ -1,0 +1,63 @@
+listing l1 from FormalRV/Examples/GadgetServices/composite_calls.sysprog
+
+case test_call_boundary_outlasts_physical_work
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 3999 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_outer_boundary_protects_idle_gap
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 7500 ns }
+  in main.sysprog
+  line 3 |   @3500 ns  call envelope(0, 3)
+  note the Python VM: FAIL CALL_OWNERSHIP line=23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7500 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_parent_cannot_understate_children
+  of l1
+  in envelope.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=22
+
+case test_parent_cannot_understate_children.2
+  of l1
+  in batch.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 3000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=18
+
+case test_parent_cannot_understate_children.3
+  of l1
+  in envelope.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=22
+
+case test_parent_cannot_understate_children.4
+  of l1
+  in batch.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 3000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=18
+
+case test_private_ancillas_are_released
+  of l1
+  in batch.sysprog
+  drop 5
+  expect status=ERROR code=GADGET_BUDGET line=17
+
+case test_private_ancillas_are_released.2
+  of l1
+  in composite_calls.sysprog
+  line 1 | machine { qubits: 20 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 1 total, workspace_qubits: 20 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  in batch.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 3000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in batch.sysprog
+  drop 5
+  in envelope.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 20 total, runtime: 4000 ns }
+  expect status=ERROR code=ANCILLA_LEAK line=0
+

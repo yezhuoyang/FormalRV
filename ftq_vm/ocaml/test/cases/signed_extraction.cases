@@ -1,0 +1,90 @@
+listing l1 from FormalRV/Examples/SignedExtraction/five.sysprog
+
+listing l2 from FormalRV/Examples/SignedExtraction/five_negative.sysprog
+
+case test_each_active_machine_limit
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_active_machine_limit.2
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_active_machine_limit.3
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_active_machine_limit.4
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_active_machine_limit.5
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_active_machine_limit.6
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_active_machine_limit.7
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 91 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=QUBIT_BUSY line=13
+
+case test_each_active_machine_limit.8
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 131 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_each_active_machine_limit.9
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 701 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=QUBIT_BUSY line=19
+
+case test_each_active_machine_limit.10
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 801 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_each_active_machine_limit.11
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 601 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_each_active_machine_limit.12
+  of l1
+  in five.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 90 ns, gate2q_ns: 130 ns, measure_ns: 700 ns, reset_ns: 800 ns, route_latency_ns: 600 ns, decoder_latency_ns: 1501 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_missing_machine_names_only_missing_declaration
+  of l1
+  in five.sysprog
+  drop 2
+  expect status=ERROR code=MACHINE line=0
+
+case test_sign_is_a_quantum_obligation
+  of l2
+  in surfaceRound.sysprog
+  drop 4
+  in surfaceRoundLogicalAncilla.sysprog
+  drop 4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23360 peak_qubits_upper_bound=6 services=1,0,1,6,9,2 no-findings
+

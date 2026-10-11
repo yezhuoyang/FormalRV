@@ -1,0 +1,48 @@
+listing l1 from FormalRV/Examples/CompactRouting/history.sysprog
+
+listing l2
+| resource { gate1q: 0, gate2q: 1, measures: 0, allocs: 0, routes: 2, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 1, loops: 1, guards: 0, nodes: 7 }
+| machine { qubits: 4 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec program:
+|   resource { qubits_min: 4 total, qubits: 4 total, runtime_min: 500*n ns, runtime: 3000*n ns }
+| spec internalRoute:
+|   resource { qubits: 2 total, runtime: 2000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| params  n
+| witness n=2
+|
+| gadget internalRoute[data: 2, ancilla: 0, c: 0, syndrome: 0](a, b) spans 2000 ns:
+|   @0 ns  route  data[a], data[b]
+|
+| program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < n every 2000 ns:
+|     @0 ns  route  data[0:1]
+|     @0 ns  call internalRoute(2, 3)
+|     @1000 ns  CNOT  data[0:1]
+
+case test_ancilla_preparation_cannot_exceed_bandwidth
+  of l1
+  in history.sysprog
+  line 1 | machine { qubits: 29 total, factories: 0 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 24 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_next_iteration_waits_for_the_whole_call_window
+  of l2
+  note the Python VM: PASS time=3200 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
+
+case test_released_ancillas_remain_in_the_historical_peak
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4400 peak_qubits_upper_bound=29 services=1,0,0,0,4,25 no-findings
+
+case test_releasing_the_ancillas_is_required
+  of l1
+  in main.sysprog
+  drop 3
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_unused_internal_time_does_not_release_borrowed_qubits
+  of l2
+  line 14 |   for 0 <= i < n every 1200 ns:
+  note the Python VM: FAIL CALL_OWNERSHIP line=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3200 peak_qubits_upper_bound=4 services=2,0,0,0,8,0 no-findings
+

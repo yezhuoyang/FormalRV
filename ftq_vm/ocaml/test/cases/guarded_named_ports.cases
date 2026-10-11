@@ -1,0 +1,83 @@
+listing l1 from FormalRV/Examples/GuardedNamedPorts/fast.sysprog
+
+listing l2 from FormalRV/Examples/GuardedNamedPorts/slow.sysprog
+
+case test_call_scope_does_not_capture_parent_loop_variable
+  of l1
+  in optional.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000*j ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=UNBOUND_PARAMETER line=14
+
+case test_decoder_is_required_before_the_guarded_call
+  of l1
+  in main.sysprog
+  drop 3
+  note the Python VM (over all guard paths): FAIL DECODE_REQUIRED line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4300 peak_qubits_upper_bound=4 services=2,0,0,4,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_decoder_is_required_before_the_guarded_call.2
+  of l1
+  in fast.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 300 ns, reset_ns: 1100 ns, route_latency_ns: 900 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 7900 ns, pauli_frame_update_ns: 250 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_manual_bounds_on_distinct_machines
+  of l1
+  note the Python VM (over all guard paths): PASS time=3675 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4300 peak_qubits_upper_bound=4 services=2,0,1,4,0,0 no-findings
+
+case test_manual_bounds_on_distinct_machines.2
+  of l2
+  note the Python VM (over all guard paths): PASS time=10775 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11300 peak_qubits_upper_bound=4 services=2,0,1,2,0,0 no-findings
+
+case test_parent_cannot_use_global_n_in_place_of_actual_n
+  of l1
+  in batch.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000*n ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=21
+
+case test_parent_cannot_use_global_n_in_place_of_actual_n.2
+  of l2
+  in batch.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1600*n ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  expect status=ERROR code=GADGET_BUDGET line=21
+
+case test_parent_gate_reservation_counts_even_when_pulses_are_skipped
+  of l1
+  in fast.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 300 ns, reset_ns: 1100 ns, route_latency_ns: 900 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 7900 ns, pauli_frame_update_ns: 250 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parent_gate_reservation_counts_even_when_pulses_are_skipped.2
+  of l2
+  in slow.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 275 ns, gate2q_ns: 550 ns, measure_ns: 1100 ns, reset_ns: 1100 ns, route_latency_ns: 900 ns, decoder_latency_ns: 7000 ns, magic_state_latency_ns: 7900 ns, pauli_frame_update_ns: 800 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_selector_bandwidth_exact_boundary
+  of l1
+  in fast.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 300 ns, reset_ns: 1100 ns, route_latency_ns: 900 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 7900 ns, pauli_frame_update_ns: 250 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_selector_bandwidth_exact_boundary.2
+  of l2
+  in slow.sysprog
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 275 ns, gate2q_ns: 550 ns, measure_ns: 1100 ns, reset_ns: 1100 ns, route_latency_ns: 900 ns, decoder_latency_ns: 7000 ns, magic_state_latency_ns: 7900 ns, pauli_frame_update_ns: 800 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_skipped_port_is_reserved_in_the_entire_parent_call
+  of l1
+  in main.sysprog
+  line 4 |   @2300 ns  H  data[1]
+  note the Python VM (over all guard paths): FAIL CALL_OWNERSHIP line=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4300 peak_qubits_upper_bound=4 services=2,0,1,4,0,0 no-findings
+
+case test_skipped_port_is_reserved_in_the_entire_parent_call.2
+  of l2
+  in main.sysprog
+  line 4 |   @8100 ns  H  data[1]
+  note the Python VM (over all guard paths): FAIL CALL_OWNERSHIP line=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11300 peak_qubits_upper_bound=4 services=2,0,1,2,0,0 no-findings
+

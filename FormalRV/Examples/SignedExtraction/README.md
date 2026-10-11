@@ -64,7 +64,7 @@ The current scope requires extraction correctness against the code, not a fault-
 Regeneration refreshed two stale encoded-ancilla helper bodies: current lowering releases each
 check ancilla after its own measurement. The root circuit and scheduled runtime are unchanged.
 
-The independent `ftq_vm/test_signed_extraction.py` audit checks the hand results and rejects
+The independent `ftq_vm/ocaml/test/cases/signed_extraction.cases` audit checks the hand results and rejects
 violations of all twelve active machine fields. It also demonstrates that deleting a sign gate
 can remain resource feasible. `Controls.lean` rejects that same quantum error, a CY-to-CNOT
 replacement, an omitted decoder and an early decoder. Resource admission alone is insufficient.
@@ -168,7 +168,7 @@ The local [Bounds.lean](Bounds.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.SignedExtraction.Bounds
-python -m unittest ftq_vm.test_signed_extraction
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

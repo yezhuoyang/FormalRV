@@ -1,0 +1,26 @@
+listing l1 from FormalRV/Examples/CallReturn/first_return.sysprog
+
+listing l2 from FormalRV/Examples/CallReturn/last_return.sysprog
+
+case test_both_return_orders
+  of l1
+  note the Python VM: PASS time=3100 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_both_return_orders.2
+  of l2
+  note the Python VM: PASS time=3100 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_other_call_still_owns_its_data
+  of l1
+  in main.sysprog
+  line 5 |   @2000 ns  H  data[1]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_other_call_still_owns_its_data.2
+  of l2
+  in main.sysprog
+  line 5 |   @2000 ns  H  data[0]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

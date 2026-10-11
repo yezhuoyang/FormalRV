@@ -1,0 +1,45 @@
+listing l1 from FormalRV/Examples/ScalableResourceBounds/looped_private_ports.sysprog
+
+case test_all_three_releases_are_required
+  of l1
+  in prepareEach.sysprog
+  drop 6
+  expect status=ERROR code=GADGET_BUDGET line=12
+
+case test_exact_live_storage_and_full_call_reservation
+  of l1
+  note the Python VM: PASS time=3260 qubits=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3300 peak_qubits_upper_bound=4 services=1,0,0,0,0,2 no-findings
+
+case test_gate_latency_controls_parallel_capacity
+  of l1
+  in looped_private_ports.sysprog
+  line 1 | machine { qubits: 4 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 181 ns, gate2q_ns: 410 ns, measure_ns: 900 ns, reset_ns: 700 ns, route_latency_ns: 1800 ns, decoder_latency_ns: 2100 ns, magic_state_latency_ns: 5100 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=13
+
+case test_low_ancilla_bandwidth_is_rejected
+  of l1
+  in looped_private_ports.sysprog
+  line 1 | machine { qubits: 4 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 180 ns, gate2q_ns: 410 ns, measure_ns: 900 ns, reset_ns: 700 ns, route_latency_ns: 1800 ns, decoder_latency_ns: 2100 ns, magic_state_latency_ns: 5100 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_preparation_latency_controls_first_use
+  of l1
+  in looped_private_ports.sysprog
+  line 1 | machine { qubits: 4 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 180 ns, gate2q_ns: 410 ns, measure_ns: 900 ns, reset_ns: 701 ns, route_latency_ns: 1800 ns, decoder_latency_ns: 2100 ns, magic_state_latency_ns: 5100 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=QUBIT_BUSY line=7
+
+case test_retired_identity_cannot_be_reallocated
+  of l1
+  in prepareEach.sysprog
+  line 3 |     @0 ns  request_ancilla  count=1  ancilla[base]
+  line 4 |     @700 ns  H  ancilla[base]
+  line 6 |     @1060 ns  release_ancilla  count=1  ancilla[base]
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=5
+
+case test_short_call_span_is_rejected
+  of l1
+  in prepareEach.sysprog
+  line 1 | gadget prepareEach[data: 3, ancilla: base + 3, c: 0, syndrome: 0](base) spans 3259 ns:
+  expect status=ERROR code=CALL_SPAN line=13
+

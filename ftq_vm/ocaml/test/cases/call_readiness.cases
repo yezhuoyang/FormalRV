@@ -1,0 +1,112 @@
+listing l1 from FormalRV/Examples/CallReadiness/after_gate.sysprog
+
+listing l2 from FormalRV/Examples/CallReadiness/different_ready.sysprog
+
+listing l3 from FormalRV/Examples/CallReadiness/history_peak.sysprog
+
+listing l4 from FormalRV/Examples/CallReadiness/two_calls.sysprog
+
+listing l5 from FormalRV/Examples/CallReadiness/zero_entry.sysprog
+
+listing l6
+| machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec work:
+|   resource { qubits: 2 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget work[data: 1, ancilla: 1, c: 0, syndrome: 0](q, base) spans 1000 ns:
+|   @0 ns  H  data[q]
+|   @0 ns  request_ancilla  count=1  ancilla[base]
+|   @1000 ns  release_ancilla  count=1  ancilla[base]
+| spec program:
+|   resource { qubits: 4 total, runtime: 1300 ns }
+| program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns  H  data[0]
+|   @0 ns  H  data[1]
+|   @100 ns  H  data[0]
+|   @100 ns  request_ancilla  count=1  ancilla[0]
+|   @200 ns  H  data[0]
+|   @200 ns  request_ancilla  count=1  ancilla[1]
+|   @1100 ns  release_ancilla  count=1  ancilla[0]
+|   @1100 ns  H  data[1]
+|   @1200 ns  release_ancilla  count=1  ancilla[1]
+|   @1200 ns  H  data[0]
+
+case test_early_entry_refused
+  of l1
+  in main.sysprog
+  line 3 |   @99 ns  call work(0, 0)
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_early_entry_refused.2
+  of l2
+  in main.sysprog
+  line 4 |   @199 ns  call work(0, 0)
+  expect status=ERROR code=QUBIT_BUSY line=16
+
+case test_early_entry_refused.3
+  of l3
+  in main.sysprog
+  line 5 |   @1099 ns  call work(0, 0)
+  expect status=ERROR code=QUBIT_BUSY line=16
+
+case test_early_entry_refused.4
+  of l4
+  in main.sysprog
+  line 4 |   @99 ns  call work(0, 0)
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_hand_bounds
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_hand_bounds.2
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_hand_bounds.3
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=3 services=2,0,0,0,0,1 no-findings
+
+case test_hand_bounds.4
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2200 peak_qubits_upper_bound=4 services=1,0,0,0,0,3 no-findings
+
+case test_hand_bounds.5
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_caller_cannot_use_finished_gate_before_gadget_return
+  of l4
+  in main.sysprog
+  line 6 |   @200 ns  H  data[0]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_corresponding_primitive_schedule_is_feasible
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_disjoint_gate_times_do_not_allow_shared_call_input
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 1300 ns }
+  in main.sysprog
+  line 5 |   @200 ns  call work(0, 1)
+  line 6 |   @1200 ns  H  data[0]
+  note the Python VM: FAIL CALL_OWNERSHIP line=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_released_private_identity_stays_reserved_until_return
+  of l4
+  in work.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in work.sysprog
+  line 1 | gadget work[data: 1, ancilla: 1, c: 0, syndrome: 0](q, base) spans 2000 ns:
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 3200 ns }
+  in main.sysprog
+  line 5 |   @1100 ns  call work(1, 0)
+  line 6 |   @2100 ns  H  data[0]
+  line 7 |   @3100 ns  H  data[1]
+  expect status=ERROR code=DOUBLE_ALLOCATION line=16
+

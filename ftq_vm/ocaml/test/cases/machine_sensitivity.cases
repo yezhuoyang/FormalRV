@@ -1,0 +1,84 @@
+listing l1 from FormalRV/Examples/MixedSystemCalls/controls/qubit_capacity.sysprog
+
+listing l2 from FormalRV/Examples/MixedSystemCalls/controls/routing_capacity.sysprog
+
+listing l3 from FormalRV/Examples/MixedSystemCalls/controls/ancilla_capacity.sysprog
+
+case test_all_machine_fields_are_live_constraints
+  of l1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_machine_fields_are_live_constraints.2
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 0 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_machine_fields_are_live_constraints.3
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_machine_fields_are_live_constraints.4
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_machine_fields_are_live_constraints.5
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_machine_fields_are_live_constraints.6
+  of l2
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_machine_fields_are_live_constraints.7
+  of l3
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_machine_fields_are_live_constraints.8
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 101 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CALL_SPAN line=24
+
+case test_all_machine_fields_are_live_constraints.9
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 201 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_all_machine_fields_are_live_constraints.10
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1001 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=11
+
+case test_all_machine_fields_are_live_constraints.11
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1001 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_all_machine_fields_are_live_constraints.12
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1001 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_all_machine_fields_are_live_constraints.13
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2001 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CALL_SPAN line=17
+
+case test_all_machine_fields_are_live_constraints.14
+  of l1
+  in qubit_capacity.sysprog
+  line 1 | machine { qubits: 6 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 51 ns }
+  expect status=ERROR code=QUBIT_BUSY line=19
+

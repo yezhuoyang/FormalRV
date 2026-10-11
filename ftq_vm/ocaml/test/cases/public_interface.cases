@@ -1,0 +1,270 @@
+listing l1 from FormalRV/Examples/PublicGadgetInterface/parallel_returns.sysprog
+
+listing l2
+| machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec pair:
+|   resource { qubits: 2 total, runtime: 200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   resource_interface { borrows: data[0:1]; private: none; returns: none; private_qubits: 0 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+| spec program:
+|   resource { qubits: 2 total, runtime: 1200 ns }
+| gadget pair[data: 2, ancilla: 0, c: 0, syndrome: 0]() spans 200 ns:
+|   @0 ns CNOT data[0], data[1]
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns route data[0], data[1]
+|   @1000 ns call pair()
+
+listing l3
+| machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec pair:
+|   resource { qubits: 2 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   resource_interface { borrows: data[0:1]; private: none; returns: none; private_qubits: 0 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+| spec program:
+|   resource { qubits: 2 total, runtime: 1200 ns }
+| gadget pair[data: 2, ancilla: 0, c: 0, syndrome: 0]() spans 1200 ns:
+|   @0 ns route data[0], data[1]
+|   @1000 ns CNOT data[0], data[1]
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns call pair()
+
+listing l4
+| machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec decode:
+|   resource { qubits: 0 total, runtime: 2000 ns, gates: 0 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   resource_interface { borrows: none; private: none; returns: none; private_qubits: 0 total; reads: syndrome[0]; controls: none; writes: none; pending: none; decodes: syndrome[0]; routing: local }
+| spec program:
+|   resource { qubits: 1 total, runtime: 2300 ns }
+| gadget decode[data: 0, ancilla: 0, c: 0, syndrome: 1]() spans 2000 ns:
+|   @0 ns syndrome[0] -> decode_syndrome rounds=1
+| program[data: 1, ancilla: 0, c: 0, syndrome: 1]:
+|   @0 ns measure basis=Z data[0] -> syndrome[0]
+|   @300 ns call decode()
+
+listing l5
+| machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec readout:
+|   resource { qubits: 1 total, runtime: 2300 ns, gates: 0 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   resource_interface { borrows: data[0]; private: none; returns: none; private_qubits: 0 total; reads: none; controls: none; writes: syndrome[0]; pending: none; decodes: syndrome[0]; routing: local }
+| spec program:
+|   resource { qubits: 1 total, runtime: 2300 ns }
+| gadget readout[data: 1, ancilla: 0, c: 0, syndrome: 1]() spans 2300 ns:
+|   @0 ns measure basis=Z data[0] -> syndrome[0]
+|   @300 ns syndrome[0] -> decode_syndrome rounds=1
+| program[data: 1, ancilla: 0, c: 0, syndrome: 1]:
+|   @0 ns call readout()
+
+listing l6
+| resource { gate1q: 2, gate2q: 0, measures: 0, allocs: 1, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 2, loops: 0, guards: 0, nodes: 12 }
+| machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 2 total, runtime: 1100 ns }
+| spec pair:
+|   resource { qubits: 2 total, runtime: 1000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us, returned_ancilla_qubits: 2 total }
+|
+|   resource_interface { borrows: none; private: ancilla[base:base+1]; returns: ancilla[base:base+1]; private_qubits: 2 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+| spec prepareReturn:
+|   resource { qubits: 1 total, runtime: 1000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us, returned_ancilla_qubits: 1 total }
+|
+|   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+| gadget prepareReturn[data: 0, ancilla: 1, c: 0, syndrome: 0](base) spans 1000 ns:
+|   @0 ns  request_ancilla  count=1  ancilla[base]
+|
+| gadget pair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1000 ns:
+|   @0 ns call prepareReturn(base)
+|   @0 ns call prepareReturn(base+1)
+|
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns call pair(0)
+|   @1000 ns  H  ancilla[0]
+|   @1000 ns  H  ancilla[1]
+|   @1100 ns  release_ancilla  count=1  ancilla[0]
+|   @1100 ns  release_ancilla  count=1  ancilla[1]
+
+listing l7
+| machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec child:
+|   resource { qubits: 2 total, runtime: 1000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   resource_interface { borrows: data[0:1]; private: none; returns: none; private_qubits: 0 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+| spec parent:
+|   resource { qubits: 2 total, runtime: 1200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 0 qubits/us }
+|   resource_interface { borrows: data[0:1]; private: none; returns: none; private_qubits: 0 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+| spec program:
+|   resource { qubits: 2 total, runtime: 1200 ns }
+| gadget child[data: 2, ancilla: 0, c: 0, syndrome: 0]() spans 1000 ns:
+|   @0 ns route data[0], data[1]
+| gadget parent[data: 2, ancilla: 0, c: 0, syndrome: 0]() spans 1200 ns:
+|   @0 ns call child()
+|   @1000 ns CNOT data[0], data[1]
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns call parent()
+
+case test_duplicate_clause_refused
+  of l1
+  in prepareReturn.spec.sysprog
+  after 3 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  expect status=ERROR code=INDENTATION line=11
+
+case test_false_declarations_refused
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: none; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.2
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base+1]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.3
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 0 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.4
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 2 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.5
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.6
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: missing total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL UNBOUND_PARAMETER line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.7
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: ancilla[base]; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.8
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: syndrome[0]; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.9
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: c[0]; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.10
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: syndrome[0]; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.11
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: inherited }
+  note the Python VM: FAIL GADGET_INTERFACE line=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.12
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: syndrome[0]; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.13
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.14
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; surprise: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_false_declarations_refused.15
+  of l1
+  in prepareReturn.spec.sysprog
+  line 4 |   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_gadget_cannot_import_caller_route
+  of l2
+  note the Python VM: FAIL GADGET_ROUTE_REQUIRED line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=2 services=1,0,0,0,2,0 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_gadget_cannot_import_caller_route.2
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=2 services=1,0,0,0,2,0 no-findings
+
+case test_imported_record_decoding_effect
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2300 peak_qubits_upper_bound=1 services=0,0,1,4,0,0 no-findings
+
+case test_imported_record_decoding_effect.2
+  of l4
+  line 4 |   resource_interface { borrows: none; private: none; returns: none; private_qubits: 0 total; reads: syndrome[0]; controls: none; writes: none; pending: none; decodes: none; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2300 peak_qubits_upper_bound=1 services=0,0,1,4,0,0 no-findings
+
+case test_machine_ancilla_bandwidth_still_checked
+  of l1
+  in parallel_returns.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_measurement_decoder_record_boundary
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2300 peak_qubits_upper_bound=1 services=0,0,1,4,0,0 no-findings
+
+case test_measurement_decoder_record_boundary.2
+  of l5
+  line 4 |   resource_interface { borrows: data[0]; private: none; returns: none; private_qubits: 0 total; reads: none; controls: none; writes: syndrome[0]; pending: syndrome[0]; decodes: syndrome[0]; routing: local }
+  note the Python VM: FAIL GADGET_INTERFACE line=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2300 peak_qubits_upper_bound=1 services=0,0,1,4,0,0 no-findings
+
+case test_nested_contract
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+
+case test_parent_cannot_use_hidden_child_route
+  of l7
+  note the Python VM: FAIL GADGET_ROUTE_REQUIRED line=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=2 services=1,0,0,0,2,0 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_parent_cannot_use_hidden_child_route.2
+  of l7
+  line 6 |   resource { qubits: 2 total, runtime: 2200 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  line 9 |   resource { qubits: 2 total, runtime: 2200 ns }
+  line 12 | gadget parent[data: 2, ancilla: 0, c: 0, syndrome: 0]() spans 2200 ns:
+  drop 14
+  after 13 |   @1000 ns route data[0], data[1]
+  after 13 |   @2000 ns CNOT data[0], data[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2200 peak_qubits_upper_bound=2 services=1,0,0,0,2,0 no-findings
+
+case test_two_parallel_calls_and_returned_identity
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=2,0,0,0,0,2 no-findings
+

@@ -1,0 +1,97 @@
+listing l1 from FormalRV/Examples/GadgetServices/quantified_nested.sysprog
+
+listing l2 from FormalRV/Examples/GadgetServices/quantified_nested_zero.sysprog
+
+case test_bandwidth_not_just_qubits
+  of l1
+  in quantified_nested.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 0 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_nested_counts_and_epochs
+  of l1
+  in quantified_nested.sysprog
+  line 11 | witness n=0, m=0, epoch=700
+  note the Python VM: PASS time=0 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=700 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_nested_counts_and_epochs.2
+  of l1
+  in quantified_nested.sysprog
+  line 11 | witness n=0, m=2, epoch=700
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2700 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_nested_counts_and_epochs.3
+  of l1
+  in quantified_nested.sysprog
+  line 11 | witness n=3, m=0, epoch=700
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3700 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_nested_counts_and_epochs.4
+  of l1
+  in quantified_nested.sysprog
+  line 11 | witness n=1, m=1, epoch=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_nested_counts_and_epochs.5
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5700 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_nested_counts_and_epochs.6
+  of l1
+  in quantified_nested.sysprog
+  line 11 | witness n=8, m=5, epoch=31
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13031 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_nested_counts_and_epochs.7
+  of l1
+  in quantified_nested.sysprog
+  line 11 | witness n=1000, m=2, epoch=900
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1002900 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_parent_must_contain_child_return
+  of l1
+  in batch.sysprog
+  line 1 | gadget batch[data: 1, ancilla: abase + count, c: 0, syndrome: 0](count, q, abase) spans count*1000 - 1 ns:
+  expect status=ERROR code=CALL_SPAN line=20
+
+case test_release_is_required_even_with_spare_qubits
+  of l1
+  in quantified_nested.sysprog
+  line 1 | machine { qubits: 100 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 5 |   resource { qubits: 100 total, runtime: 1000000000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  line 7 |   resource { qubits: 100 total, runtime: 1000000000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  line 9 |   resource { qubits: 100 total, runtime: 1000000000 ns }
+  in batch.sysprog
+  drop 5
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_release_one_nanosecond_before_preparation_finishes_is_refused
+  of l1
+  in batch.sysprog
+  line 5 |     @999 ns  release_ancilla  count=1  ancilla[abase + i]
+  expect status=ERROR code=QUBIT_BUSY line=18
+
+case test_shared_borrow_forbidden_even_when_internal_gates_do_not_overlap
+  of l1
+  in quantified_nested.sysprog
+  line 1 | machine { qubits: 3 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 5 |   resource { qubits: 3 total, runtime: 1000000000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  line 7 |   resource { qubits: 3 total, runtime: 1000000000 ns, gates: 2 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  line 9 |   resource { qubits: 3 total, runtime: 1000000000 ns }
+  line 11 | witness n=1, m=1, epoch=700
+  in wrapper.sysprog
+  line 3 |   @100 ns  call batch(right, q, left)
+  note the Python VM: FAIL CALL_OWNERSHIP line=21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2700 peak_qubits_upper_bound=3 services=2,0,0,0,0,2 no-findings
+
+case test_slower_preparation_invalidates_the_batch_span
+  of l1
+  in quantified_nested.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1001 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_BUSY line=18
+
+case test_zero_epoch_attains_the_work_floor
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5000 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+

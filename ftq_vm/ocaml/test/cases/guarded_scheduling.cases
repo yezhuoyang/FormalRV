@@ -1,0 +1,168 @@
+listing l1 from FormalRV/Examples/GuardedScheduling/fast.sysprog
+
+listing l2 from FormalRV/Examples/GuardedScheduling/gates_one.sysprog
+
+listing l3 from FormalRV/Examples/GuardedScheduling/decoder_one.sysprog
+
+listing l4 from FormalRV/Examples/GuardedScheduling/classical_four.sysprog
+
+listing l5 from FormalRV/Examples/GuardedScheduling/closed_private.sysprog
+
+listing l6 from FormalRV/Examples/GuardedScheduling/nested.sysprog
+
+listing l7 from FormalRV/Examples/GuardedScheduling/opaque.sysprog
+
+listing l8
+| resource { gate1q: 2, gate2q: 0, measures: 2, allocs: 0, routes: 0, decodes: 2, magic: 0, frame_updates: 2, idle_extracts: 0, call_sites: 0, loops: 0, guards: 2, nodes: 17 }
+| machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits_min: 4 total, qubits: 6 total, runtime_min: 700 ns, runtime: 3000 ns }
+|
+| program[data: 4, ancilla: 2, c: 2, syndrome: 0]:
+|   @0 ns measure basis=Z data[0] -> c[0]
+|   @0 ns measure basis=Z data[1] -> c[1]
+|   @300 ns c[0] -> decode_syndrome rounds=1
+|   @300 ns c[1] -> decode_syndrome rounds=1
+|   for 0 <= i < 2 every 500 ns:
+|     @1000 ns c[i] -> pauli_frame_update
+|   when c[0], c[1]:
+|     @2000 ns H data[2]
+
+case test_all_paths_match_hand_upper_bounds
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=4 services=2,0,2,8,0,0 no-findings
+
+case test_all_paths_match_hand_upper_bounds.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3500 peak_qubits_upper_bound=4 services=1,0,2,8,0,0 no-findings
+
+case test_all_paths_match_hand_upper_bounds.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3200 peak_qubits_upper_bound=4 services=2,0,1,8,0,0 no-findings
+
+case test_all_paths_match_hand_upper_bounds.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2800 peak_qubits_upper_bound=4 services=2,0,2,4,0,0 no-findings
+
+case test_all_paths_match_hand_upper_bounds.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3500 peak_qubits_upper_bound=5 services=1,0,1,4,0,1 no-findings
+
+case test_all_paths_match_hand_upper_bounds.6
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=4 services=1,0,1,8,0,0 no-findings
+
+case test_all_paths_match_hand_upper_bounds.7
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=4 services=2,0,2,8,0,0 no-findings
+
+case test_body_waits_for_the_selector
+  of l1
+  in main.sysprog
+  line 8 |     @1499 ns  H  data[2]
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=4 services=2,0,2,8,0,0 no-findings
+
+case test_capacities_change_admission
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_capacities_change_admission.2
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_capacities_change_admission.3
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_conditional_transfer_cannot_supply_a_later_guard
+  of l1
+  in main.sysprog
+  drop 8-9
+  after 7 |     @1500 ns  c[1] -> pauli_frame_update
+  note the Python VM (over all guard paths): FAIL GUARD_SELECTOR_SERVICE line=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=4 services=1,0,2,8,0,0 no-findings
+
+case test_one_gate_phase_boundary_is_exact
+  of l2
+  in main.sysprog
+  line 9 |   @1999 ns  c[1] -> pauli_frame_update
+  line 11 |     @2499 ns  H  data[3]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_opaque_calls_keep_full_service_reservations
+  of l7
+  in opaque.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_optional_work_does_not_justify_an_all_path_lower_bound
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 6 total, runtime_min: 2500 ns, runtime: 2500 ns }
+  note the Python VM (over all guard paths): FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=4 services=2,0,2,8,0,0 no-findings
+
+case test_positive_ancilla_bandwidth_is_required_on_taken_path
+  of l5
+  in closed_private.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 0 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_private_allocation_must_be_released
+  of l5
+  in main.sysprog
+  drop 8
+  expect status=ERROR code=GUARD_RETURNS_STORAGE line=10
+
+case test_repeated_selector_keys_require_repeated_traffic
+  of l1
+  in main.sysprog
+  line 7 |   when c[0], c[0]:
+  expect status=ERROR code=DUPLICATE_OPERAND line=12
+
+case test_repeated_selector_keys_require_repeated_traffic.2
+  of l1
+  in main.sysprog
+  drop 7
+  after 6 |   @1000 ns  c[0] -> pauli_frame_update
+  after 6 |   when c[0], c[0]:
+  note the Python VM (over all guard paths): PASS time=2500 qubits=4
+  expect status=ERROR code=DUPLICATE_OPERAND line=13
+
+case test_selector_latency_moves_the_dependency_fence
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 501 ns }
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=4 services=2,0,2,8,0,0 no-findings
+
+case test_selector_loop_preserves_scopes_and_all_completion_times
+  of l8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=4 services=1,0,2,8,0,0 no-findings
+
+case test_selector_loop_preserves_scopes_and_all_completion_times.2
+  of l8
+  line 14 |     @1999 ns H data[2]
+  note the Python VM (over all guard paths): FAIL GUARD_NOT_READY line=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2999 peak_qubits_upper_bound=4 services=1,0,2,8,0,0 no-findings
+
+case test_selector_remains_mandatory_on_skipped_paths
+  of l1
+  in main.sysprog
+  drop 6
+  note the Python VM (over all guard paths): FAIL GUARD_SELECTOR_SERVICE line=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2500 peak_qubits_upper_bound=4 services=2,0,2,8,0,0 no-findings
+
+case test_skipped_gadget_still_owns_its_whole_window
+  of l7
+  in main.sysprog
+  after 7 |   @1500 ns  H  data[2]
+  expect status=ERROR code=QUBIT_BUSY line=20
+

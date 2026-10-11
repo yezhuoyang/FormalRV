@@ -1,0 +1,60 @@
+listing l1 from FormalRV/Examples/ScalableResourceBounds/variable_call_decoder.sysprog
+
+listing l2 from FormalRV/Examples/ScalableResourceBounds/mixed_call_decoder.sysprog
+
+case test_ancilla_bandwidth
+  of l1
+  in variable_call_decoder.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 110 ns, gate2q_ns: 260 ns, measure_ns: 500 ns, reset_ns: 300 ns, route_latency_ns: 900 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 6200 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_classical_bandwidth
+  of l1
+  in variable_call_decoder.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 110 ns, gate2q_ns: 260 ns, measure_ns: 500 ns, reset_ns: 300 ns, route_latency_ns: 900 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 6200 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decoder_count
+  of l1
+  in variable_call_decoder.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 110 ns, gate2q_ns: 260 ns, measure_ns: 500 ns, reset_ns: 300 ns, route_latency_ns: 900 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 6200 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decoder_latency_exposes_suffix_overlap
+  of l1
+  in variable_call_decoder.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 110 ns, gate2q_ns: 260 ns, measure_ns: 500 ns, reset_ns: 300 ns, route_latency_ns: 900 ns, decoder_latency_ns: 701 ns, magic_state_latency_ns: 6200 ns, pauli_frame_update_ns: 80 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 2 total, runtime_min: 3600 ns, runtime: 20000 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_exact_resources_and_empty_call
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9000 peak_qubits_upper_bound=2 services=0,0,1,2,0,4 no-findings
+
+case test_retained_data_counts_against_private_workspace
+  of l1
+  in variable_call_decoder.sysprog
+  line 1 | machine { qubits: 1 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, gate1q_ns: 110 ns, gate2q_ns: 260 ns, measure_ns: 500 ns, reset_ns: 300 ns, route_latency_ns: 900 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 6200 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_retired_ancilla_names_stay_fresh
+  of l1
+  in sampleBatch.sysprog
+  line 3 |     @0 ns  request_ancilla  count=1  ancilla[j]
+  line 4 |     @300 ns  measure  basis=Z  ancilla[j]  -> syndrome[base + j]
+  line 5 |     @800 ns  release_ancilla  count=1  ancilla[j]
+  expect status=ERROR code=SSA_REALLOCATION line=12
+
+case test_singleton_route_is_rejected
+  of l2
+  in routedSample.sysprog
+  line 2 |   @0 ns  route  data[0]
+  expect status=ERROR code=ARITY line=5
+
+case test_whole_call_reservation_before_its_measurements
+  of l1
+  in main.sysprog
+  line 2 |   for 0 <= i < 3 every 1499 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

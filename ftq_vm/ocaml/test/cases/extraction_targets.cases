@@ -1,0 +1,110 @@
+listing l1 from FormalRV/Examples/ExtractionTargets/ancilla1000.sysprog
+
+listing l2 from FormalRV/Examples/ExtractionTargets/ancilla2000.sysprog
+
+case test_actual_yy_projector
+  of l1
+  in surfaceRound.sysprog
+  line 5 |   @1600 ns  CNOT  ancilla[abase], data[dbase]
+  line 6 |   @1800 ns  CNOT  ancilla[abase], data[dbase + 1]
+  in surfaceRoundLogicalAncilla.sysprog
+  line 5 |   @1600 ns  CNOT  ancilla[abase], ancilla[dbase]
+  line 6 |   @1800 ns  CNOT  ancilla[abase], ancilla[dbase + 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5500 peak_qubits_upper_bound=3 services=1,0,1,2,6,2 no-findings
+
+case test_actual_yy_projector.2
+  of l2
+  in surfaceRound.sysprog
+  line 5 |   @2600 ns  CNOT  ancilla[abase], data[dbase]
+  line 6 |   @2800 ns  CNOT  ancilla[abase], data[dbase + 1]
+  in surfaceRoundLogicalAncilla.sysprog
+  line 5 |   @2600 ns  CNOT  ancilla[abase], ancilla[dbase]
+  line 6 |   @2800 ns  CNOT  ancilla[abase], ancilla[dbase + 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9500 peak_qubits_upper_bound=3 services=1,0,1,2,6,1 no-findings
+
+case test_hand_resources
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5500 peak_qubits_upper_bound=3 services=1,0,1,2,6,2 no-findings
+
+case test_hand_resources.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9500 peak_qubits_upper_bound=3 services=1,0,1,2,6,1 no-findings
+
+case test_machine_and_target_mutations
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_target_mutations.2
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_target_mutations.3
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_target_mutations.4
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_target_mutations.5
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_target_mutations.6
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_target_mutations.7
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 101 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=22
+
+case test_machine_and_target_mutations.8
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 201 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=24
+
+case test_machine_and_target_mutations.9
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 501 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=26
+
+case test_machine_and_target_mutations.10
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1001 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=21
+
+case test_machine_and_target_mutations.11
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 501 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=23
+
+case test_machine_and_target_mutations.12
+  of l1
+  in ancilla1000.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 2001 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_machine_and_target_mutations.13
+  of l1
+  in main.sysprog
+  line 3 |   @1000 ns  call surfaceRound(0, 2, 0)
+  expect status=ERROR code=REGISTER_BOUNDS line=13
+

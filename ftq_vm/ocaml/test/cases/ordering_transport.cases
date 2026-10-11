@@ -1,0 +1,45 @@
+listing l1 from FormalRV/Examples/MixedSystemCalls/boundary_relocated.sysprog
+
+case test_caller_cannot_use_internal_idle_gap
+  of l1
+  in main.sysprog
+  line 3 |   @999 ns  H  data[0]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_delayed_relocated_nested_returns
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1101 ns }
+  in main.sysprog
+  line 2 |   @1 ns  call outer()
+  line 3 |   @1001 ns  H  data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1101 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_delayed_relocated_nested_returns.2
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1800 ns }
+  in main.sysprog
+  line 2 |   @700 ns  call outer()
+  line 3 |   @1700 ns  H  data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_delayed_relocated_nested_returns.3
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1001100 ns }
+  in main.sysprog
+  line 2 |   @1000000 ns  call outer()
+  line 3 |   @1001000 ns  H  data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1001100 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_release_after_return_is_rejected
+  of l1
+  in inner.sysprog
+  line 4 |   @1001 ns  release_ancilla  count=1  ancilla[37]
+  expect status=ERROR code=CALL_SPAN line=11
+
+case test_release_return_and_caller_share_timestamp
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+

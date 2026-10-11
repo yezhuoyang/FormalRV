@@ -1,0 +1,56 @@
+listing l1 from FormalRV/Examples/PublicCalls/parallel.sysprog
+
+case test_nested_frame_and_signature_mutations
+  of l1
+  in wrapper.sysprog
+  line 3 |     @0 ns  call probe(i*2, 99, rv_pabase + i*2)
+  expect status=ERROR code=RECORD_NOT_READY line=25
+
+case test_nested_frame_and_signature_mutations.2
+  of l1
+  in wrapper.sysprog
+  line 3 |     @0 ns  call probe(rv_synbase + i*2, 99, i*2)
+  expect status=ERROR code=DOUBLE_ALLOCATION line=25
+
+case test_nested_frame_and_signature_mutations.3
+  of l1
+  in wrapper.sysprog
+  line 3 |     @0 ns  call probe(rv_synbase + i*2, rv_pabase + i*2)
+  expect status=ERROR code=ARITY line=21
+
+case test_released_names_remain_in_ssa_history
+  of l1
+  in wrapper.sysprog
+  line 3 |     @0 ns  call probe(rv_synbase + i*2, 99, rv_pabase)
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=20
+
+case test_wrapper_profile_is_charged_even_above_child_demand
+  of l1
+  in wrapper.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 21 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_wrapper_reserves_all_used_services
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_wrapper_reserves_all_used_services.2
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 39 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_wrapper_reserves_all_used_services.3
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 7 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_wrapper_reserves_all_used_services.4
+  of l1
+  in parallel.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 40 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

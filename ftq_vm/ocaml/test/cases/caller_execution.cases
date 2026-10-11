@@ -1,0 +1,37 @@
+listing l1 from FormalRV/Examples/CallerExecution/active_private.sysprog
+
+listing l2 from FormalRV/Examples/CallerExecution/historical_peak.sysprog
+
+case test_borrowed_qubit_remains_locked_after_its_gate_finishes
+  of l1
+  in main.sysprog
+  line 6 |   @2200 ns  H  data[0]
+  note the Python VM: FAIL CALL_OWNERSHIP line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_caller_cannot_use_ready_private_ancilla
+  of l1
+  in main.sysprog
+  line 4 |   @2000 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_concurrent_caller_ancilla_counts_toward_machine
+  of l1
+  in active_private.sysprog
+  line 1 | machine { qubits: 3 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_hand_bounds_and_historical_peak
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4100 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_hand_bounds_and_historical_peak.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5100 peak_qubits_upper_bound=7 services=2,0,0,0,0,5 no-findings
+
+case test_released_private_identity_stays_reserved_until_return
+  of l1
+  in main.sysprog
+  line 6 |   @3200 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=17
+

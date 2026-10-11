@@ -1,0 +1,49 @@
+listing l1 from FormalRV/Examples/RecordScheduling/fast.sysprog
+
+listing l2 from FormalRV/Examples/RecordScheduling/slow.sysprog
+
+case test_admission_refuses_bad_machine_or_record_dependencies
+  of l1
+  in fast.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 9 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_admission_refuses_bad_machine_or_record_dependencies.2
+  of l1
+  in fast.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 0 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_admission_refuses_bad_machine_or_record_dependencies.3
+  of l1
+  in fast.sysprog
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_admission_refuses_bad_machine_or_record_dependencies.4
+  of l1
+  in main.sysprog
+  line 7 |   @300 ns  c[0] -> pauli_frame_update  X data[0]
+  expect status=ERROR code=RECORD_UNDECODED line=10
+
+case test_admission_refuses_bad_machine_or_record_dependencies.5
+  of l1
+  in main.sysprog
+  line 7 |   @400 ns  syndrome[0] -> pauli_frame_update  X data[0]
+  note the Python VM: FAIL DEPENDENCY_ORDER line=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=800 peak_qubits_upper_bound=2 services=2,0,1,10,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=1 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_admission_refuses_bad_machine_or_record_dependencies.6
+  of l1
+  in main.sysprog
+  line 7 |   @400 ns  c[0] -> pauli_frame_update  X data[0]  adaptive
+  expect status=ERROR code=OPERAND line=10
+
+case test_full_branch_state_on_distinct_machines
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=800 peak_qubits_upper_bound=2 services=2,0,1,10,0,0 no-findings
+
+case test_full_branch_state_on_distinct_machines.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800 peak_qubits_upper_bound=2 services=2,0,1,10,0,0 no-findings
+

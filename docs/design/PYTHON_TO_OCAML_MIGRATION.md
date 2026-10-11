@@ -29,7 +29,7 @@ gradual, trust path first.
 | Area | Files | Lines | Stage |
 |---|---|---|---|
 | `ftq_vm/backend/` (two engines over a retired listing dialect, a YAML device VM) | 55 → 0 | 19,230 | 1, deleted 2026-10-11 |
-| `ftq_vm/test_*.py` (146 of 169 exercise only the Python VM) | 169 | 15,369 | 1 |
+| `ftq_vm/test_*.py` (146 of 169 exercise only the Python VM) | 169 → 124 | 15,369 | 1, first wave 2026-10-11 |
 | `FormalRV/Audit/CainXu2026/` (span evaluators, generators, runners) | 93 | 13,073 | 1 (evaluators), 2–3 (rest) |
 | `scripts/validation/` | 35 | 11,427 | 2 |
 | `FormalRV/Examples/` (per-example drivers and case builders) | 82 | 8,792 | 1 with the tests they feed |
@@ -69,3 +69,23 @@ gradual, trust path first.
 | 2026-10-11 | Baseline | 672 | — |
 | 2026-10-11 | The duplication inventory's 14 generator scripts removed (their lists stay as a dated snapshot) | −14 | 658 |
 | 2026-10-11 | `ftq_vm/backend/` deleted after a reference check: 35 engine modules (the parametric listing VM, the YAML device-program VM) and 20 test files. Not Python, deleted with it: its 54 example and corpus files, `ftq_vm/requirements.txt`, five Lean scripts that wrote or read that corpus, and the CI jobs `vm` and `crosschecks` | −55 | 603 |
+| 2026-10-11 | The Python VM's tests as cases of the OCaml VM's dune test (`ftq_vm/ocaml/test/cases`, 2,281 cases in 138 files: every listing the 145 Python-only test modules run, with the OCaml verdict). Deleted: the 45 test modules whose every test is such a case, on which the two VMs agree in every case, and which nothing that stays names (215 tests); and `scripts/vm_audits/audit_paper_surface_components.py` with its `VM_AUDIT.json` (the shared surface components are cases now) | −46 | 557 |
+
+## The test modules that remain (2026-10-11)
+
+124 of 169. What each group waits for:
+
+- 27 fully ported modules that nothing else names, with a case where the two VMs disagree. They
+  are the tests of rules the OCaml VM does not refuse yet (finding S9: routes, decode and write
+  before a read, pending syndrome, lower bounds, the guard rules) or refuses differently by
+  decision (call storage). Each goes when its rule is enforced or settled, and the README that
+  quotes it is rewritten then.
+- 31 fully ported modules that an audit driver (`ftq_vm/audit.py`, `scripts/vm_audits`,
+  `FormalRV/Examples/*/audit*.py`) or another test still imports or runs. They go with those
+  drivers.
+- 42 modules with a test that makes no VM call (it checks the output of a Python analysis:
+  guard paths, potential SSA, decode responses, machine sensitivity) or a call that was not
+  compared (changed in memory, other arguments). They go with the analyses.
+- 24 modules that were not part of the comparison: they run the OCaml VM through
+  `ftq_vm/symbolic.py` (those cases are OCaml VM runs already and move to the dune test as they
+  are), build the compiler, or test other Python modules.

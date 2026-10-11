@@ -1,0 +1,6 @@
+listing l1 from FormalRV/Examples/EncoderPhase/parallel_calls.sysprog
+
+case test_persisted_call_fixture_matches_audited_generator
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3300 peak_qubits_upper_bound=8 services=4,0,2,20,12,4 no-findings
+

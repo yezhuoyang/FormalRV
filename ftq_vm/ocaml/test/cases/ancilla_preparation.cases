@@ -1,0 +1,1252 @@
+listing l1 from FormalRV/Examples/AncillaPreparation/ge2021_block.sysprog
+
+listing l2 from FormalRV/Examples/AncillaPreparation/bandwidth5.sysprog
+
+listing l3 from FormalRV/Examples/AncillaPreparation/bandwidth20.sysprog
+
+listing l4 from FormalRV/Examples/AncillaPreparation/bandwidth40.sysprog
+
+listing l5
+| resource { gate1q: 0, gate2q: 0, measures: 0, allocs: 92, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 185 }
+| machine { qubits: 20000000 total, decoders: 12 total, factories: 28 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us, max_parallel_gates: 96 total, gate1q_ns: 40 ns, gate2q_ns: 80 ns, measure_ns: 700 ns, reset_ns: 400 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 12000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }
+| spec program:
+|   resource { qubits_min: 2 total, qubits: 2 total, runtime_min: 400 ns, runtime: 400 ns }
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=1 ancilla[0]
+|   @0 ns request_ancilla count=1 ancilla[1]
+|   @400 ns release_ancilla count=1 ancilla[0]
+|   @400 ns release_ancilla count=1 ancilla[1]
+
+case test_ge2021_physical_block
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=36800 peak_qubits_upper_bound=729 services=0,0,0,0,0,20 no-findings
+
+case test_invalid_bandwidth_and_lifetimes
+  of l1
+  in ge2021_block.sysprog
+  line 2 | machine { qubits: 20000000 total, decoders: 12 total, factories: 28 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 19 qubits/us, max_parallel_gates: 96 total, gate1q_ns: 40 ns, gate2q_ns: 80 ns, measure_ns: 700 ns, reset_ns: 400 ns, route_latency_ns: 1500 ns, decoder_latency_ns: 12000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_invalid_bandwidth_and_lifetimes.2
+  of l1
+  in main.sysprog
+  line 3 |   @200 ns  request_ancilla  count=8  ancilla[8:15]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_invalid_bandwidth_and_lifetimes.3
+  of l1
+  in main.sysprog
+  line 94 |   @36400 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=QUBIT_BUSY line=101
+
+case test_invalid_bandwidth_and_lifetimes.4
+  of l1
+  in ge2021_block.sysprog
+  line 4 |   resource { qubits_min: 730 total, qubits: 729 total, runtime_min: 36450 ns, runtime: 36800 ns }
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=36800 peak_qubits_upper_bound=729 services=0,0,0,0,0,20 no-findings
+
+case test_lower_evidence_ignores_selected_idle_time
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=36800 peak_qubits_upper_bound=729 services=0,0,0,0,0,20 no-findings
+
+case test_lower_evidence_ignores_selected_idle_time.2
+  of l1
+  in ge2021_block.sysprog
+  line 4 |   resource { qubits_min: 729 total, qubits: 729 total, runtime_min: 36450 ns, runtime: 40000 ns }
+  in main.sysprog
+  line 94 |   @40000 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=40000 peak_qubits_upper_bound=729 services=0,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_parameter_and_bandwidth_matrix.2
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=440 peak_qubits_upper_bound=1 services=1,0,0,0,0,3 no-findings
+
+case test_parameter_and_bandwidth_matrix.3
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=480 peak_qubits_upper_bound=2 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.4
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=920 peak_qubits_upper_bound=3 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.5
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=960 peak_qubits_upper_bound=4 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.6
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1400 peak_qubits_upper_bound=5 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.7
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1440 peak_qubits_upper_bound=6 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.8
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1880 peak_qubits_upper_bound=7 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.9
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1920 peak_qubits_upper_bound=8 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.10
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2360 peak_qubits_upper_bound=9 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.11
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2400 peak_qubits_upper_bound=10 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.12
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2840 peak_qubits_upper_bound=11 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.13
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2880 peak_qubits_upper_bound=12 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.14
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3320 peak_qubits_upper_bound=13 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.15
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3360 peak_qubits_upper_bound=14 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.16
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3800 peak_qubits_upper_bound=15 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.17
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3840 peak_qubits_upper_bound=16 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.18
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4280 peak_qubits_upper_bound=17 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.19
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4320 peak_qubits_upper_bound=18 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.20
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=19
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4760 peak_qubits_upper_bound=19 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.21
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4800 peak_qubits_upper_bound=20 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.22
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5240 peak_qubits_upper_bound=21 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.23
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=22
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5280 peak_qubits_upper_bound=22 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.24
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5720 peak_qubits_upper_bound=23 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.25
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5760 peak_qubits_upper_bound=24 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.26
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=25
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6200 peak_qubits_upper_bound=25 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.27
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=26
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6240 peak_qubits_upper_bound=26 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.28
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6680 peak_qubits_upper_bound=27 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.29
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6720 peak_qubits_upper_bound=28 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.30
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=29
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7160 peak_qubits_upper_bound=29 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.31
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=30
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7200 peak_qubits_upper_bound=30 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.32
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=31
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7640 peak_qubits_upper_bound=31 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.33
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=32
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7680 peak_qubits_upper_bound=32 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.34
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=33
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8120 peak_qubits_upper_bound=33 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.35
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=34
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8160 peak_qubits_upper_bound=34 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.36
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=35
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8600 peak_qubits_upper_bound=35 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.37
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=36
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8640 peak_qubits_upper_bound=36 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.38
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=37
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9080 peak_qubits_upper_bound=37 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.39
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=38
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9120 peak_qubits_upper_bound=38 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.40
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=39
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9560 peak_qubits_upper_bound=39 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.41
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=40
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9600 peak_qubits_upper_bound=40 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.42
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=41
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10040 peak_qubits_upper_bound=41 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.43
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=42
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10080 peak_qubits_upper_bound=42 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.44
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=43
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10520 peak_qubits_upper_bound=43 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.45
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=44
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10560 peak_qubits_upper_bound=44 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.46
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=45
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11000 peak_qubits_upper_bound=45 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.47
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=46
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11040 peak_qubits_upper_bound=46 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.48
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=47
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11480 peak_qubits_upper_bound=47 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.49
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=48
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11520 peak_qubits_upper_bound=48 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.50
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=49
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11960 peak_qubits_upper_bound=49 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.51
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=50
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=50 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.52
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=51
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12440 peak_qubits_upper_bound=51 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.53
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=52
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12480 peak_qubits_upper_bound=52 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.54
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=53
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12920 peak_qubits_upper_bound=53 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.55
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=54
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12960 peak_qubits_upper_bound=54 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.56
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=55
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13400 peak_qubits_upper_bound=55 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.57
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=56
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13440 peak_qubits_upper_bound=56 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.58
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=57
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13880 peak_qubits_upper_bound=57 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.59
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=58
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=13920 peak_qubits_upper_bound=58 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.60
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=59
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14360 peak_qubits_upper_bound=59 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.61
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=60
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14400 peak_qubits_upper_bound=60 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.62
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=61
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14840 peak_qubits_upper_bound=61 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.63
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=62
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14880 peak_qubits_upper_bound=62 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.64
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=63
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15320 peak_qubits_upper_bound=63 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.65
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15360 peak_qubits_upper_bound=64 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.66
+  of l2
+  in bandwidth5.sysprog
+  line 6 | witness n=65
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15800 peak_qubits_upper_bound=65 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.67
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_parameter_and_bandwidth_matrix.68
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=440 peak_qubits_upper_bound=1 services=1,0,0,0,0,3 no-findings
+
+case test_parameter_and_bandwidth_matrix.69
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=480 peak_qubits_upper_bound=2 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.70
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=520 peak_qubits_upper_bound=3 services=1,0,0,0,0,8 no-findings
+
+case test_parameter_and_bandwidth_matrix.71
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=560 peak_qubits_upper_bound=4 services=1,0,0,0,0,10 no-findings
+
+case test_parameter_and_bandwidth_matrix.72
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=600 peak_qubits_upper_bound=5 services=1,0,0,0,0,13 no-findings
+
+case test_parameter_and_bandwidth_matrix.73
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=640 peak_qubits_upper_bound=6 services=1,0,0,0,0,15 no-findings
+
+case test_parameter_and_bandwidth_matrix.74
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=680 peak_qubits_upper_bound=7 services=1,0,0,0,0,18 no-findings
+
+case test_parameter_and_bandwidth_matrix.75
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=720 peak_qubits_upper_bound=8 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.76
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1160 peak_qubits_upper_bound=9 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.77
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=10 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.78
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1240 peak_qubits_upper_bound=11 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.79
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1280 peak_qubits_upper_bound=12 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.80
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1320 peak_qubits_upper_bound=13 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.81
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1360 peak_qubits_upper_bound=14 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.82
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1400 peak_qubits_upper_bound=15 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.83
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1440 peak_qubits_upper_bound=16 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.84
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1880 peak_qubits_upper_bound=17 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.85
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1920 peak_qubits_upper_bound=18 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.86
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=19
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1960 peak_qubits_upper_bound=19 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.87
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=20 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.88
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2040 peak_qubits_upper_bound=21 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.89
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=22
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2080 peak_qubits_upper_bound=22 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.90
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2120 peak_qubits_upper_bound=23 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.91
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2160 peak_qubits_upper_bound=24 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.92
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=25
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2600 peak_qubits_upper_bound=25 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.93
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=26
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2640 peak_qubits_upper_bound=26 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.94
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2680 peak_qubits_upper_bound=27 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.95
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2720 peak_qubits_upper_bound=28 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.96
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=29
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2760 peak_qubits_upper_bound=29 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.97
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=30
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2800 peak_qubits_upper_bound=30 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.98
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=31
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2840 peak_qubits_upper_bound=31 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.99
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=32
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2880 peak_qubits_upper_bound=32 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.100
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=33
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3320 peak_qubits_upper_bound=33 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.101
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=34
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3360 peak_qubits_upper_bound=34 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.102
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=35
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3400 peak_qubits_upper_bound=35 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.103
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=36
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3440 peak_qubits_upper_bound=36 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.104
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=37
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3480 peak_qubits_upper_bound=37 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.105
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=38
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3520 peak_qubits_upper_bound=38 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.106
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=39
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3560 peak_qubits_upper_bound=39 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.107
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=40
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=40 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.108
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=41
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4040 peak_qubits_upper_bound=41 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.109
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=42
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4080 peak_qubits_upper_bound=42 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.110
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=43
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4120 peak_qubits_upper_bound=43 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.111
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=44
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4160 peak_qubits_upper_bound=44 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.112
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=45
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4200 peak_qubits_upper_bound=45 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.113
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=46
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4240 peak_qubits_upper_bound=46 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.114
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=47
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4280 peak_qubits_upper_bound=47 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.115
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=48
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4320 peak_qubits_upper_bound=48 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.116
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=49
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4760 peak_qubits_upper_bound=49 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.117
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=50
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4800 peak_qubits_upper_bound=50 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.118
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=51
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4840 peak_qubits_upper_bound=51 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.119
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=52
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4880 peak_qubits_upper_bound=52 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.120
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=53
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4920 peak_qubits_upper_bound=53 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.121
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=54
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4960 peak_qubits_upper_bound=54 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.122
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=55
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5000 peak_qubits_upper_bound=55 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.123
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=56
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5040 peak_qubits_upper_bound=56 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.124
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=57
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5480 peak_qubits_upper_bound=57 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.125
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=58
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5520 peak_qubits_upper_bound=58 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.126
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=59
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5560 peak_qubits_upper_bound=59 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.127
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=60
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5600 peak_qubits_upper_bound=60 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.128
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=61
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5640 peak_qubits_upper_bound=61 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.129
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=62
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5680 peak_qubits_upper_bound=62 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.130
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=63
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5720 peak_qubits_upper_bound=63 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.131
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5760 peak_qubits_upper_bound=64 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.132
+  of l3
+  in bandwidth20.sysprog
+  line 6 | witness n=65
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6200 peak_qubits_upper_bound=65 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.133
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_parameter_and_bandwidth_matrix.134
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=440 peak_qubits_upper_bound=1 services=1,0,0,0,0,3 no-findings
+
+case test_parameter_and_bandwidth_matrix.135
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=480 peak_qubits_upper_bound=2 services=1,0,0,0,0,5 no-findings
+
+case test_parameter_and_bandwidth_matrix.136
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=520 peak_qubits_upper_bound=3 services=1,0,0,0,0,8 no-findings
+
+case test_parameter_and_bandwidth_matrix.137
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=560 peak_qubits_upper_bound=4 services=1,0,0,0,0,10 no-findings
+
+case test_parameter_and_bandwidth_matrix.138
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=600 peak_qubits_upper_bound=5 services=1,0,0,0,0,13 no-findings
+
+case test_parameter_and_bandwidth_matrix.139
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=640 peak_qubits_upper_bound=6 services=1,0,0,0,0,15 no-findings
+
+case test_parameter_and_bandwidth_matrix.140
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=680 peak_qubits_upper_bound=7 services=1,0,0,0,0,18 no-findings
+
+case test_parameter_and_bandwidth_matrix.141
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=720 peak_qubits_upper_bound=8 services=1,0,0,0,0,20 no-findings
+
+case test_parameter_and_bandwidth_matrix.142
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=760 peak_qubits_upper_bound=9 services=1,0,0,0,0,23 no-findings
+
+case test_parameter_and_bandwidth_matrix.143
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=800 peak_qubits_upper_bound=10 services=1,0,0,0,0,25 no-findings
+
+case test_parameter_and_bandwidth_matrix.144
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=840 peak_qubits_upper_bound=11 services=1,0,0,0,0,28 no-findings
+
+case test_parameter_and_bandwidth_matrix.145
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=880 peak_qubits_upper_bound=12 services=1,0,0,0,0,30 no-findings
+
+case test_parameter_and_bandwidth_matrix.146
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=920 peak_qubits_upper_bound=13 services=1,0,0,0,0,33 no-findings
+
+case test_parameter_and_bandwidth_matrix.147
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=960 peak_qubits_upper_bound=14 services=1,0,0,0,0,35 no-findings
+
+case test_parameter_and_bandwidth_matrix.148
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=15 services=1,0,0,0,0,38 no-findings
+
+case test_parameter_and_bandwidth_matrix.149
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1040 peak_qubits_upper_bound=16 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.150
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1480 peak_qubits_upper_bound=17 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.151
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1520 peak_qubits_upper_bound=18 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.152
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=19
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1560 peak_qubits_upper_bound=19 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.153
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1600 peak_qubits_upper_bound=20 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.154
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1640 peak_qubits_upper_bound=21 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.155
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=22
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1680 peak_qubits_upper_bound=22 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.156
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1720 peak_qubits_upper_bound=23 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.157
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1760 peak_qubits_upper_bound=24 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.158
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=25
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800 peak_qubits_upper_bound=25 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.159
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=26
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1840 peak_qubits_upper_bound=26 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.160
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1880 peak_qubits_upper_bound=27 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.161
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1920 peak_qubits_upper_bound=28 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.162
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=29
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1960 peak_qubits_upper_bound=29 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.163
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=30
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=30 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.164
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=31
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2040 peak_qubits_upper_bound=31 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.165
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=32
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2080 peak_qubits_upper_bound=32 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.166
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=33
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2520 peak_qubits_upper_bound=33 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.167
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=34
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2560 peak_qubits_upper_bound=34 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.168
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=35
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2600 peak_qubits_upper_bound=35 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.169
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=36
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2640 peak_qubits_upper_bound=36 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.170
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=37
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2680 peak_qubits_upper_bound=37 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.171
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=38
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2720 peak_qubits_upper_bound=38 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.172
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=39
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2760 peak_qubits_upper_bound=39 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.173
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=40
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2800 peak_qubits_upper_bound=40 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.174
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=41
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2840 peak_qubits_upper_bound=41 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.175
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=42
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2880 peak_qubits_upper_bound=42 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.176
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=43
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2920 peak_qubits_upper_bound=43 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.177
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=44
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2960 peak_qubits_upper_bound=44 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.178
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=45
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3000 peak_qubits_upper_bound=45 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.179
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=46
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3040 peak_qubits_upper_bound=46 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.180
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=47
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3080 peak_qubits_upper_bound=47 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.181
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=48
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3120 peak_qubits_upper_bound=48 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.182
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=49
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3560 peak_qubits_upper_bound=49 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.183
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=50
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=50 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.184
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=51
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3640 peak_qubits_upper_bound=51 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.185
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=52
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3680 peak_qubits_upper_bound=52 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.186
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=53
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3720 peak_qubits_upper_bound=53 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.187
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=54
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3760 peak_qubits_upper_bound=54 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.188
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=55
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3800 peak_qubits_upper_bound=55 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.189
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=56
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3840 peak_qubits_upper_bound=56 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.190
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=57
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3880 peak_qubits_upper_bound=57 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.191
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=58
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3920 peak_qubits_upper_bound=58 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.192
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=59
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3960 peak_qubits_upper_bound=59 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.193
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=60
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=60 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.194
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=61
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4040 peak_qubits_upper_bound=61 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.195
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=62
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4080 peak_qubits_upper_bound=62 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.196
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=63
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4120 peak_qubits_upper_bound=63 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.197
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=64
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4160 peak_qubits_upper_bound=64 services=1,0,0,0,0,40 no-findings
+
+case test_parameter_and_bandwidth_matrix.198
+  of l4
+  in bandwidth40.sysprog
+  line 6 | witness n=65
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4600 peak_qubits_upper_bound=65 services=1,0,0,0,0,40 no-findings
+
+case test_peak_is_not_a_universal_lower_bound
+  of l5
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=400 peak_qubits_upper_bound=2 services=0,0,0,0,0,6 no-findings
+
+case test_peak_is_not_a_universal_lower_bound.2
+  of l5
+  line 4 |   resource { qubits_min: 1 total, qubits: 2 total, runtime_min: 400 ns, runtime: 400 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=400 peak_qubits_upper_bound=2 services=0,0,0,0,0,6 no-findings
+

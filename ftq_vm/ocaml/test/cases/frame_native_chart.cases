@@ -1,0 +1,149 @@
+listing l1 from FormalRV/Examples/FrameNativeChart/slow.sysprog
+
+listing l2 from FormalRV/Examples/FrameNativeChart/sparse_slow.sysprog
+
+listing l3 from FormalRV/Examples/FrameNativeChart/fast.sysprog
+
+listing l4 from FormalRV/Examples/FrameNativeChart/sparse_fast.sysprog
+
+listing l5 from FormalRV/Examples/FrameNativeChart/slow_taken.sysprog
+
+listing l6 from FormalRV/Examples/FrameNativeChart/slow_skipped.sysprog
+
+listing l7 from FormalRV/Examples/FrameNativeChart/fast_taken.sysprog
+
+listing l8 from FormalRV/Examples/FrameNativeChart/fast_skipped.sysprog
+
+listing l9
+| resource { gate1q: 0, gate2q: 0, measures: 2, allocs: 0, routes: 0, decodes: 1, magic: 0, frame_updates: 3, idle_extracts: 0, call_sites: 0, loops: 1, guards: 1, nodes: 13 }
+| machine { qubits: 9 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+| spec program:
+|   resource { qubits: 9 total, runtime: 4500 ns }
+| params  n
+| witness n=2
+|
+| program[data: 9, ancilla: 2, c: 2, syndrome: 0]:
+|   @0 ns pauli_frame_update Y data[4:5], Z data[6]
+
+case test_billion_unused_ancilla_names_do_not_allocate_qubits
+  of l1
+  note the Python VM (over all guard paths): PASS time=7500 qubits=8
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_billion_unused_ancilla_names_do_not_allocate_qubits.2
+  of l2
+  note the Python VM (over all guard paths): PASS time=7500 qubits=8
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_billion_unused_ancilla_names_do_not_allocate_qubits.3
+  of l3
+  note the Python VM (over all guard paths): PASS time=4500 qubits=9
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_billion_unused_ancilla_names_do_not_allocate_qubits.4
+  of l4
+  note the Python VM (over all guard paths): PASS time=4500 qubits=9
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_live_spectator_resources_and_individual_machine_controls
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7500 peak_qubits_upper_bound=8 services=0,0,1,2,0,0 no-findings
+
+case test_live_spectator_resources_and_individual_machine_controls.2
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5500 peak_qubits_upper_bound=8 services=0,0,1,2,0,0 no-findings
+
+case test_live_spectator_resources_and_individual_machine_controls.3
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_live_spectator_resources_and_individual_machine_controls.4
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_live_spectator_resources_and_individual_machine_controls.5
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_live_spectator_resources_and_individual_machine_controls.6
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1501 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_live_spectator_resources_and_individual_machine_controls.7
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=9 services=0,0,1,6,0,0 no-findings
+
+case test_live_spectator_resources_and_individual_machine_controls.8
+  of l8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=9 services=0,0,1,6,0,0 no-findings
+
+case test_live_spectator_resources_and_individual_machine_controls.9
+  of l3
+  in fast.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_live_spectator_resources_and_individual_machine_controls.10
+  of l3
+  in fast.sysprog
+  line 2 | machine { qubits: 9 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_live_spectator_resources_and_individual_machine_controls.11
+  of l3
+  in fast.sysprog
+  line 2 | machine { qubits: 9 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_live_spectator_resources_and_individual_machine_controls.12
+  of l3
+  in fast.sysprog
+  line 2 | machine { qubits: 9 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1501 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_mixed_axes_at_nonzero_data_base
+  of l9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=500 peak_qubits_upper_bound=9 services=0,0,0,0,0,0 no-findings
+
+case test_native_offsets_and_complete_quantum_branches
+  of l1
+  in slow.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7500 peak_qubits_upper_bound=8 services=0,0,1,2,0,0 no-findings
+
+case test_native_offsets_and_complete_quantum_branches.2
+  of l1
+  in slow.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7500 peak_qubits_upper_bound=8 services=0,0,1,2,0,0 no-findings
+
+case test_native_offsets_and_complete_quantum_branches.3
+  of l1
+  note the Python VM (over all guard paths): PASS time=7500 qubits=8
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_native_offsets_and_complete_quantum_branches.4
+  of l3
+  in fast.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=9 services=0,0,1,2,0,0 no-findings
+
+case test_native_offsets_and_complete_quantum_branches.5
+  of l3
+  in fast.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=9 services=0,0,1,4,0,0 no-findings
+
+case test_native_offsets_and_complete_quantum_branches.6
+  of l3
+  note the Python VM (over all guard paths): PASS time=4500 qubits=9
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+

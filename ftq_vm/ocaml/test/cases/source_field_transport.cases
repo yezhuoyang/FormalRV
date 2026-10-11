@@ -1,0 +1,48 @@
+listing l1 from FormalRV/Examples/CallStorage/nested_return.sysprog
+
+case test_arbitrary_caller_allowance_preserves_implementation
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1101 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_arbitrary_caller_allowance_preserves_implementation.2
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1237 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_arbitrary_caller_allowance_preserves_implementation.3
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000000001100 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_more_caller_time_cannot_hide_insufficient_ancilla_bandwidth
+  of l1
+  in prepare.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, returned_ancilla_qubits: 1 total, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000000000000 ns }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=11
+
+case test_more_caller_time_cannot_hide_insufficient_qubit_budget
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 0 total, runtime: 1000000000000 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_more_caller_time_cannot_hide_wrong_private_return_count
+  of l1
+  in prepare.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000 ns, returned_ancilla_qubits: 0 total, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000000000000 ns }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=11
+
+case test_shorter_caller_runtime_still_fails
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1099 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+

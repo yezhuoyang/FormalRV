@@ -1,0 +1,150 @@
+listing l1 from FormalRV/Examples/PrepPlusScope/fast.sysprog
+
+listing l2 from FormalRV/Examples/PrepPlusScope/slow.sysprog
+
+listing l3 from FormalRV/Examples/PrepPlusScope/rv_plus.sysprog
+
+listing l4 from FormalRV/Examples/PrepPlusScope/rv_plus_1.sysprog
+
+listing l5 from FormalRV/Examples/PrepPlusScope/ordinary.sysprog
+
+case test_compiled_machine_variants
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1140 peak_qubits_upper_bound=5 services=1,0,0,0,0,6 no-findings
+
+case test_compiled_machine_variants.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3620 peak_qubits_upper_bound=5 services=1,0,0,0,0,2 no-findings
+
+case test_compiler_addresses_and_releases
+  of l3
+  in rv_plus.sysprog
+  line 4 |   resource { qubits: 2 total, runtime: 2250 ns }
+  line 6 | witness rv_plus=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1250 peak_qubits_upper_bound=2 services=1,0,0,0,0,2 no-findings
+
+case test_compiler_addresses_and_releases.2
+  of l3
+  in rv_plus.sysprog
+  line 4 |   resource { qubits: 3 total, runtime: 2250 ns }
+  line 6 | witness rv_plus=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_compiler_addresses_and_releases.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=5 services=1,0,0,0,0,3 no-findings
+
+case test_compiler_addresses_and_releases.4
+  of l3
+  in rv_plus.sysprog
+  line 4 |   resource { qubits: 7 total, runtime: 2250 ns }
+  line 6 | witness rv_plus=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=7 services=1,0,0,0,0,5 no-findings
+
+case test_compiler_addresses_and_releases.5
+  of l4
+  in rv_plus_1.sysprog
+  line 4 |   resource { qubits: 2 total, runtime: 2250 ns }
+  line 6 | witness rv_plus_1=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1250 peak_qubits_upper_bound=2 services=1,0,0,0,0,2 no-findings
+
+case test_compiler_addresses_and_releases.6
+  of l4
+  in rv_plus_1.sysprog
+  line 4 |   resource { qubits: 3 total, runtime: 2250 ns }
+  line 6 | witness rv_plus_1=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_compiler_addresses_and_releases.7
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=5 services=1,0,0,0,0,3 no-findings
+
+case test_compiler_addresses_and_releases.8
+  of l4
+  in rv_plus_1.sysprog
+  line 4 |   resource { qubits: 7 total, runtime: 2250 ns }
+  line 6 | witness rv_plus_1=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=7 services=1,0,0,0,0,5 no-findings
+
+case test_compiler_addresses_and_releases.9
+  of l5
+  in ordinary.sysprog
+  line 4 |   resource { qubits: 2 total, runtime: 2250 ns }
+  line 6 | witness ordinary=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1250 peak_qubits_upper_bound=2 services=1,0,0,0,0,2 no-findings
+
+case test_compiler_addresses_and_releases.10
+  of l5
+  in ordinary.sysprog
+  line 4 |   resource { qubits: 3 total, runtime: 2250 ns }
+  line 6 | witness ordinary=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_compiler_addresses_and_releases.11
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=5 services=1,0,0,0,0,3 no-findings
+
+case test_compiler_addresses_and_releases.12
+  of l5
+  in ordinary.sysprog
+  line 4 |   resource { qubits: 7 total, runtime: 2250 ns }
+  line 6 | witness ordinary=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=7 services=1,0,0,0,0,5 no-findings
+
+case test_gate_duration_capacity_and_lifetimes_are_required
+  of l3
+  in rv_plus.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_gate_duration_capacity_and_lifetimes_are_required.2
+  of l3
+  in rv_plus.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_gate_duration_capacity_and_lifetimes_are_required.3
+  of l3
+  in rv_plus.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 126 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_gate_duration_capacity_and_lifetimes_are_required.4
+  of l3
+  in main.sysprog
+  drop 7
+  drop 9
+  expect status=ERROR code=LOOP line=14
+
+case test_machine_sensitivity
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1140 peak_qubits_upper_bound=5 services=1,0,0,0,0,6 no-findings
+
+case test_machine_sensitivity.2
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 500 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_sensitivity.3
+  of l3
+  in rv_plus.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2250 peak_qubits_upper_bound=5 services=1,0,0,0,0,3 no-findings
+
+case test_machine_sensitivity.4
+  of l3
+  in rv_plus.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1000 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_sensitivity.5
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3620 peak_qubits_upper_bound=5 services=1,0,0,0,0,2 no-findings
+
+case test_machine_sensitivity.6
+  of l2
+  in slow.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 310 ns, gate2q_ns: 350 ns, measure_ns: 750 ns, reset_ns: 1500 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 2700 ns, magic_state_latency_ns: 9100 ns, pauli_frame_update_ns: 450 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

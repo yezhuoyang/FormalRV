@@ -1,0 +1,130 @@
+listing l1 from FormalRV/Examples/CallBoundary/ancilla_outputs.sysprog
+
+listing l2
+| machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec work:
+|   resource { qubits: 2 total, runtime: 1000 ns, returned_ancilla_qubits: 1 total, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget work[data: 1, ancilla: 1, c: 0, syndrome: 0](q, base) spans 1000 ns:
+|   @0 ns  H  data[q]
+|   @0 ns  request_ancilla  count=1  ancilla[base]
+| spec program:
+|   resource { qubits: 4 total, runtime: 1237 ns }
+| program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+|   @137 ns  call work(0, 0)
+|   @137 ns  call work(1, 1)
+|   @637 ns  H  data[0]
+|   @1137 ns  H  ancilla[0]
+|   @1137 ns  H  ancilla[1]
+|   @1237 ns  release_ancilla  count=1  ancilla[0]
+|   @1237 ns  release_ancilla  count=1  ancilla[1]
+
+listing l3
+| machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec work:
+|   resource { qubits: 2 total, runtime: 1000 ns, returned_ancilla_qubits: 1 total, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget work[data: 1, ancilla: 1, c: 0, syndrome: 0](q, base) spans 1000 ns:
+|   @0 ns  H  data[q]
+|   @0 ns  request_ancilla  count=1  ancilla[base]
+| spec program:
+|   resource { qubits: 4 total, runtime: 1000001100 ns }
+| program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+|   @1000000000 ns  call work(0, 0)
+|   @1000000000 ns  call work(1, 1)
+|   @1000000500 ns  H  data[0]
+|   @1000001000 ns  H  ancilla[0]
+|   @1000001000 ns  H  ancilla[1]
+|   @1000001100 ns  release_ancilla  count=1  ancilla[0]
+|   @1000001100 ns  release_ancilla  count=1  ancilla[1]
+
+listing l4
+| machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec work:
+|   resource { qubits: 2 total, runtime: 1000 ns, returned_ancilla_qubits: 1 total, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+| gadget work[data: 1, ancilla: 1, c: 0, syndrome: 0](q, base) spans 1000 ns:
+|   @0 ns  H  data[q]
+|   @0 ns  request_ancilla  count=1  ancilla[base]
+| spec program:
+|   resource { qubits: 4 total, runtime: 1237 ns }
+| program[data: 2, ancilla: 2, c: 0, syndrome: 0]:
+|   @137 ns  call work(0, 0)
+|   @137 ns  call work(1, 1)
+|   @1137 ns  release_ancilla  count=1  ancilla[0]
+|   @1137 ns  release_ancilla  count=1  ancilla[1]
+
+case test_internal_idle_gap_does_not_make_borrowed_data_available
+  of l1
+  in main.sysprog
+  after 3 |   @500 ns  H  data[0]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_internal_idle_gap_does_not_make_borrowed_data_available.2
+  of l2
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_internal_idle_gap_does_not_make_borrowed_data_available.3
+  of l3
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_release_exactly_at_return_remains_valid
+  of l1
+  in main.sysprog
+  drop 4-7
+  after 3 |   @1000 ns  release_ancilla  count=1  ancilla[0]
+  after 3 |   @1000 ns  release_ancilla  count=1  ancilla[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_release_exactly_at_return_remains_valid.2
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1137 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_release_exactly_at_return_remains_valid.3
+  of l4
+  line 10 |   resource { qubits: 4 total, runtime: 1000001100 ns }
+  line 12 |   @1000000000 ns  call work(0, 0)
+  line 13 |   @1000000000 ns  call work(1, 1)
+  line 14 |   @1000001000 ns  release_ancilla  count=1  ancilla[0]
+  line 15 |   @1000001000 ns  release_ancilla  count=1  ancilla[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000001000 peak_qubits_upper_bound=4 services=2,0,0,0,0,2 no-findings
+
+case test_release_one_ns_before_return_is_rejected_after_translation
+  of l4
+  line 10 |   resource { qubits: 4 total, runtime: 1100 ns }
+  line 12 |   @0 ns  call work(0, 0)
+  line 13 |   @0 ns  call work(1, 1)
+  line 14 |   @999 ns  release_ancilla  count=1  ancilla[0]
+  line 15 |   @999 ns  release_ancilla  count=1  ancilla[1]
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_release_one_ns_before_return_is_rejected_after_translation.2
+  of l4
+  line 14 |   @1136 ns  release_ancilla  count=1  ancilla[0]
+  line 15 |   @1136 ns  release_ancilla  count=1  ancilla[1]
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_release_one_ns_before_return_is_rejected_after_translation.3
+  of l4
+  line 10 |   resource { qubits: 4 total, runtime: 1000001100 ns }
+  line 12 |   @1000000000 ns  call work(0, 0)
+  line 13 |   @1000000000 ns  call work(1, 1)
+  line 14 |   @1000000999 ns  release_ancilla  count=1  ancilla[0]
+  line 15 |   @1000000999 ns  release_ancilla  count=1  ancilla[1]
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_translated_disjoint_calls_still_need_gate_capacity
+  of l2
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  drop 14
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_translated_disjoint_calls_still_need_preparation_bandwidth
+  of l2
+  line 1 | machine { qubits: 4 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  drop 14
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

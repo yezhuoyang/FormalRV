@@ -1,0 +1,44 @@
+listing l1
+| machine { qubits: 2 total, factories: 0 total, max_parallel_gates: 2 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, gate1q_ns: 170 ns, gate2q_ns: 300 ns, measure_ns: 500 ns, reset_ns: 650 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1100 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 60 ns }
+| spec program:
+|   resource { qubits_min: 2 total, qubits: 2 total, runtime_min: 2700 ns, runtime: 2800 ns }
+| program[data: 2, ancilla: 0, c: 2, syndrome: 0]:
+|   @0 ns measure basis=Z data[0] -> c[0]
+|   @0 ns measure basis=Z data[1] -> c[1]
+|   @500 ns c[0] -> decode_syndrome rounds=1
+|   @1600 ns c[1] -> decode_syndrome rounds=1
+
+case test_feasible_schedules_attain_the_floor
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2700 peak_qubits_upper_bound=2 services=0,0,1,4,0,0 no-findings
+
+case test_feasible_schedules_attain_the_floor.2
+  of l1
+  line 1 | machine { qubits: 2 total, factories: 0 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, gate1q_ns: 170 ns, gate2q_ns: 300 ns, measure_ns: 500 ns, reset_ns: 650 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1100 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 60 ns }
+  line 3 |   resource { qubits_min: 2 total, qubits: 2 total, runtime_min: 1600 ns, runtime: 1700 ns }
+  line 8 |   @500 ns c[1] -> decode_syndrome rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1600 peak_qubits_upper_bound=2 services=0,0,2,4,0,0 no-findings
+
+case test_idle_prefix_is_not_lower_evidence
+  of l1
+  line 3 |   resource { qubits_min: 2 total, qubits: 2 total, runtime_min: 2700 ns, runtime: 1002800 ns }
+  line 5 |   @1000000 ns measure basis=Z data[0] -> c[0]
+  line 6 |   @1000000 ns measure basis=Z data[1] -> c[1]
+  line 7 |   @1000500 ns c[0] -> decode_syndrome rounds=1
+  line 8 |   @1001600 ns c[1] -> decode_syndrome rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1002700 peak_qubits_upper_bound=2 services=0,0,1,4,0,0 no-findings
+
+case test_one_ns_above_attainable_floor_is_rejected
+  of l1
+  line 3 |   resource { qubits_min: 2 total, qubits: 2 total, runtime_min: 2701 ns, runtime: 2800 ns }
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2700 peak_qubits_upper_bound=2 services=0,0,1,4,0,0 no-findings
+
+case test_one_ns_above_attainable_floor_is_rejected.2
+  of l1
+  line 1 | machine { qubits: 2 total, factories: 0 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, gate1q_ns: 170 ns, gate2q_ns: 300 ns, measure_ns: 500 ns, reset_ns: 650 ns, route_latency_ns: 700 ns, decoder_latency_ns: 1100 ns, magic_state_latency_ns: 4700 ns, pauli_frame_update_ns: 60 ns }
+  line 3 |   resource { qubits_min: 2 total, qubits: 2 total, runtime_min: 1601 ns, runtime: 1700 ns }
+  line 8 |   @500 ns c[1] -> decode_syndrome rounds=1
+  note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1600 peak_qubits_upper_bound=2 services=0,0,2,4,0,0 no-findings
+

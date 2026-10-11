@@ -1,0 +1,117 @@
+listing l1
+| machine { qubits: 102000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }
+| spec surfaceRound:
+|   resource { qubits: 10 total, runtime: 15725 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget surfaceRound[data: 9, ancilla: 8, c: 0, syndrome: 8](dbase, abase, cbase) spans 15725 ns:
+|   @0 ns  request_ancilla  count=1  ancilla[0]
+|   @250 ns  H  ancilla[0]
+|   @275 ns  route  ancilla[0], data[dbase + 1:dbase + 2]
+|   @1275 ns  CNOT  ancilla[0], data[dbase + 1]
+|   @1325 ns  CNOT  ancilla[0], data[dbase + 2]
+|   @1375 ns  measure  basis=X  ancilla[0]  -> syndrome[0]
+|   @1925 ns  release_ancilla  count=1  ancilla[0]
+|   @1925 ns  request_ancilla  count=1  ancilla[1]
+|   @2175 ns  H  ancilla[1]
+|   @2200 ns  route  ancilla[1], data[dbase:dbase + 1], data[dbase + 3:dbase + 4]
+|   @3200 ns  CNOT  ancilla[1], data[dbase]
+|   @3250 ns  CNOT  ancilla[1], data[dbase + 1]
+|   @3300 ns  CNOT  ancilla[1], data[dbase + 3]
+|   @3350 ns  CNOT  ancilla[1], data[dbase + 4]
+|   @3400 ns  measure  basis=X  ancilla[1]  -> syndrome[1]
+|   @3950 ns  release_ancilla  count=1  ancilla[1]
+|   @3950 ns  request_ancilla  count=1  ancilla[2]
+|   @4200 ns  H  ancilla[2]
+|   @4225 ns  route  ancilla[2], data[dbase + 4:dbase + 5], data[dbase + 7:dbase + 8]
+|   @5225 ns  CNOT  ancilla[2], data[dbase + 4]
+|   @5275 ns  CNOT  ancilla[2], data[dbase + 5]
+|   @5325 ns  CNOT  ancilla[2], data[dbase + 7]
+|   @5375 ns  CNOT  ancilla[2], data[dbase + 8]
+|   @5425 ns  measure  basis=X  ancilla[2]  -> syndrome[2]
+|   @5975 ns  release_ancilla  count=1  ancilla[2]
+|   @5975 ns  request_ancilla  count=1  ancilla[3]
+|   @6225 ns  H  ancilla[3]
+|   @6250 ns  route  ancilla[3], data[dbase + 6:dbase + 7]
+|   @7250 ns  CNOT  ancilla[3], data[dbase + 6]
+|   @7300 ns  CNOT  ancilla[3], data[dbase + 7]
+|   @7350 ns  measure  basis=X  ancilla[3]  -> syndrome[3]
+|   @7900 ns  release_ancilla  count=1  ancilla[3]
+|   @7900 ns  request_ancilla  count=1  ancilla[4]
+|   @8150 ns  route  ancilla[4], data[dbase], data[dbase + 3]
+|   @9150 ns  CNOT  data[dbase], ancilla[4]
+|   @9200 ns  CNOT  data[dbase + 3], ancilla[4]
+|   @9250 ns  measure  basis=Z  ancilla[4]  -> syndrome[4]
+|   @9800 ns  release_ancilla  count=1  ancilla[4]
+|   @9800 ns  request_ancilla  count=1  ancilla[5]
+|   @10050 ns  route  ancilla[5], data[dbase + 1:dbase + 2], data[dbase + 4:dbase + 5]
+|   @11050 ns  CNOT  data[dbase + 1], ancilla[5]
+|   @11100 ns  CNOT  data[dbase + 2], ancilla[5]
+|   @11150 ns  CNOT  data[dbase + 4], ancilla[5]
+|   @11200 ns  CNOT  data[dbase + 5], ancilla[5]
+|   @11250 ns  measure  basis=Z  ancilla[5]  -> syndrome[5]
+|   @11800 ns  release_ancilla  count=1  ancilla[5]
+|   @11800 ns  request_ancilla  count=1  ancilla[6]
+|   @12050 ns  route  ancilla[6], data[dbase + 3:dbase + 4], data[dbase + 6:dbase + 7]
+|   @13050 ns  CNOT  data[dbase + 3], ancilla[6]
+|   @13100 ns  CNOT  data[dbase + 4], ancilla[6]
+|   @13150 ns  CNOT  data[dbase + 6], ancilla[6]
+|   @13200 ns  CNOT  data[dbase + 7], ancilla[6]
+|   @13250 ns  measure  basis=Z  ancilla[6]  -> syndrome[6]
+|   @13800 ns  release_ancilla  count=1  ancilla[6]
+|   @13800 ns  request_ancilla  count=1  ancilla[7]
+|   @14050 ns  route  ancilla[7], data[dbase + 5], data[dbase + 8]
+|   @15050 ns  CNOT  data[dbase + 5], ancilla[7]
+|   @15100 ns  CNOT  data[dbase + 8], ancilla[7]
+|   @15150 ns  measure  basis=Z  ancilla[7]  -> syndrome[7]
+|   @15700 ns  release_ancilla  count=1  ancilla[7]
+| spec program:
+|   resource { qubits: 10 total, runtime: 25725 ns }
+| program[data: 9, ancilla: 8, c: 0, syndrome: 8]:
+|   @0 ns  call surfaceRound(0, 0, 0)
+|   @15725 ns  syndrome[0:7] -> decode_syndrome  rounds=1
+
+listing l2 from FormalRV/Examples/SystemAudit/reuse.sysprog
+
+listing l3 from FormalRV/Examples/SystemAudit/factory.sysprog
+
+case test_local_bandwidths_are_observed
+  of l1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_local_bandwidths_are_observed.2
+  of l1
+  line 1 | machine { qubits: 102000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_local_bandwidths_are_observed.3
+  of l1
+  line 1 | machine { qubits: 102000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_paper_helper_counterexample
+  of l1
+  line 1 | machine { qubits: 102000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=25725 peak_qubits_upper_bound=10 services=1,0,1,2,5,4 no-findings
+
+case test_paper_helper_counterexample.2
+  of l1
+  line 1 | machine { qubits: 102000 total, factories: 1 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }
+  line 66 |   resource { qubits: 10 total, runtime: 51450 ns }
+  line 67 | program[data: 9, ancilla: 16, c: 0, syndrome: 16]:
+  after 69 |   @25725 ns  call surfaceRound(0, 8, 8)
+  after 69 |   @41450 ns  syndrome[8:15] -> decode_syndrome  rounds=1
+  expect status=ERROR code=SSA_REALLOCATION line=70
+
+case test_retired_allocation_is_not_fresh
+  of l2
+  in main.sysprog
+  line 4 |   @1000 ns  request_ancilla  count=4  ancilla[0:3]
+  line 5 |   @2000 ns  release_ancilla  count=4  ancilla[0:3]
+  expect status=ERROR code=SSA_REALLOCATION line=9
+
+case test_retired_factory_workspace_is_not_fresh
+  of l3
+  in main.sysprog
+  after 6 |   @6000 ns  request_ancilla  count=2  ancilla[1:2]
+  after 6 |   @7000 ns  release_ancilla  count=2  ancilla[1:2]
+  expect status=ERROR code=SSA_REALLOCATION line=12
+

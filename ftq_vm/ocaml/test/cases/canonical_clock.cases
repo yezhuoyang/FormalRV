@@ -1,0 +1,168 @@
+listing l1 from FormalRV/Examples/GuardedNamedPorts/epoch_fast.sysprog
+
+listing l2 from FormalRV/Examples/GuardedNamedPorts/epoch_slow.sysprog
+
+listing l3
+| # schedule d=1 react=2000 factories=2
+| # holds gate1q=100 gate2q=200 measure=300 transit=1000 request_ancilla=1000 request_magic=5000 decode_syndrome=2000 pauli_frame_update=50
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec pulse:
+|   resource { qubits: 1 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pulse[data: 1, ancilla: 0, c: 0, syndrome: 0](q) spans 1000 ns:
+|   @0 ns  H  data[q]
+| spec program:
+|   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 0 ns, runtime: 0 ns }
+| program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 0 every 1000 ns:
+|     @0 ns  call pulse(0)
+
+listing l4 from FormalRV/Examples/MachineParameters/ancilla_latency.sysprog
+
+listing l5 from FormalRV/Examples/MachineParameters/routing_latency.sysprog
+
+listing l6 from FormalRV/Examples/MachineParameters/decoder_latency.sysprog
+
+case test_delay_cannot_justify_a_stronger_causal_lower_bound
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 4 total, runtime_min: 4437 ns, runtime: 4437 ns }
+  note the Python VM (over all guard paths): FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4437 peak_qubits_upper_bound=4 services=2,0,1,4,0,0 no-findings
+
+case test_delay_cannot_justify_a_stronger_causal_lower_bound.2
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 4 total, qubits: 4 total, runtime_min: 21303 ns, runtime: 21303 ns }
+  note the Python VM (over all guard paths): FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21303 peak_qubits_upper_bound=4 services=2,0,1,2,0,0 no-findings
+
+case test_empty_call_loop_does_not_acquire_a_completion_time_from_an_epoch
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_empty_call_loop_does_not_acquire_a_completion_time_from_an_epoch.2
+  of l3
+  line 11 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 0 ns, runtime: 137 ns }
+  line 14 |     @137 ns  call pulse(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_empty_call_loop_does_not_acquire_a_completion_time_from_an_epoch.3
+  of l3
+  line 11 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 0 ns, runtime: 10003 ns }
+  line 14 |     @10003 ns  call pulse(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace
+  of l4
+  in main.sysprog
+  drop 2
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.2
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1487 ns }
+  in main.sysprog
+  drop 2-4
+  after 1 |   @1387 ns  H  ancilla[0]
+  after 1 |   @1487 ns  release_ancilla  count=1  ancilla[0]
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.3
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 11353 ns }
+  in main.sysprog
+  drop 2-4
+  after 1 |   @11253 ns  H  ancilla[0]
+  after 1 |   @11353 ns  release_ancilla  count=1  ancilla[0]
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.4
+  of l4
+  in main.sysprog
+  drop 4
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.5
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1487 ns }
+  in main.sysprog
+  drop 2-4
+  after 1 |   @137 ns  request_ancilla  count=1  ancilla[0]
+  after 1 |   @1387 ns  H  ancilla[0]
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.6
+  of l4
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 11353 ns }
+  in main.sysprog
+  drop 2-4
+  after 1 |   @10003 ns  request_ancilla  count=1  ancilla[0]
+  after 1 |   @11253 ns  H  ancilla[0]
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.7
+  of l5
+  in main.sysprog
+  drop 2
+  note the Python VM: FAIL ROUTE_REQUIRED line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=900 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.8
+  of l5
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1037 ns }
+  in main.sysprog
+  drop 2-3
+  after 1 |   @837 ns  CNOT  data[0], data[1]
+  note the Python VM: FAIL ROUTE_REQUIRED line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1037 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.9
+  of l5
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 10903 ns }
+  in main.sysprog
+  drop 2-3
+  after 1 |   @10703 ns  CNOT  data[0], data[1]
+  note the Python VM: FAIL ROUTE_REQUIRED line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10903 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.10
+  of l6
+  in main.sysprog
+  drop 3
+  note the Python VM: FAIL DECODE_REQUIRED line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2750 peak_qubits_upper_bound=2 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.11
+  of l5
+  in routing_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 2887 ns }
+  in main.sysprog
+  line 1 | program[data: 2, ancilla: 0, c: 0, syndrome: 1]:
+  line 2 |   @137 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @2837 ns  syndrome[0] -> pauli_frame_update  X data[1]
+  note the Python VM: FAIL DECODE_REQUIRED line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2887 peak_qubits_upper_bound=2 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+
+case test_initial_delay_does_not_supply_missing_capabilities_or_release_workspace.12
+  of l5
+  in routing_latency.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 12753 ns }
+  in main.sysprog
+  line 1 | program[data: 2, ancilla: 0, c: 0, syndrome: 1]:
+  line 2 |   @10003 ns  measure  basis=Z  data[0]  -> syndrome[0]
+  line 3 |   @12703 ns  syndrome[0] -> pauli_frame_update  X data[1]
+  note the Python VM: FAIL DECODE_REQUIRED line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12753 peak_qubits_upper_bound=2 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=1 protocol_findings.record_overwrite.count=0
+

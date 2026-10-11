@@ -1,0 +1,36 @@
+listing l1 from FormalRV/Examples/EncoderPhase/baseline.sysprog
+
+listing l2 from FormalRV/Examples/EncoderPhase/split_allocations.sysprog
+
+listing l3 from FormalRV/Examples/EncoderPhase/slow_prepare.sysprog
+
+case test_changed_allocation_partition_changes_inferred_boundary
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=3 services=1,0,1,10,6,3 no-findings
+
+case test_changed_allocation_partition_changes_inferred_boundary.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=3 services=1,0,1,10,6,3 no-findings
+
+case test_lower_bandwidth_requires_a_different_schedule
+  of l3
+  in slow_prepare.sysprog
+  line 1 | resource { gate1q: 2, gate2q: 3, measures: 1, allocs: 3, routes: 2, decodes: 1, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 27 }
+  in main.sysprog
+  drop 2
+  after 1 |   @0 ns  request_ancilla  count=1  ancilla[0]
+  after 1 |   @0 ns  request_ancilla  count=1  ancilla[1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3200 peak_qubits_upper_bound=3 services=1,0,1,10,6,2 no-findings
+
+case test_missing_allocation_cannot_be_supplied_by_a_gate_word_proof
+  of l2
+  in main.sysprog
+  drop 3
+  expect status=ERROR code=SYMBOLIC_OWNERSHIP line=16
+
+case test_three_parallel_requests_require_three_qubits_per_microsecond
+  of l2
+  in split_allocations.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

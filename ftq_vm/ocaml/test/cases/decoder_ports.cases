@@ -1,0 +1,72 @@
+listing l1 from FormalRV/Examples/DecoderPorts/nested_1000_checked.sysprog
+
+listing l2 from FormalRV/Examples/DecoderPorts/nested_1000_source.sysprog
+
+listing l3 from FormalRV/Examples/DecoderPorts/nested_1700_source.sysprog
+
+listing l4 from FormalRV/Examples/DecoderPorts/nested_1700_checked.sysprog
+
+listing l5 from FormalRV/Examples/DecoderPorts/queued_source.sysprog
+
+listing l6 from FormalRV/Examples/DecoderPorts/queued_checked.sysprog
+
+listing l7 from FormalRV/Examples/DecoderPorts/queued_unsafe.sysprog
+
+case test_machine_and_whole_call_ownership_rejections
+  of l1
+  in nested_1000_checked.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_whole_call_ownership_rejections.2
+  of l1
+  in nested_1000_checked.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_and_whole_call_ownership_rejections.3
+  of l1
+  in nested_1000_checked.sysprog
+  line 2 | machine { qubits: 1 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_machine_and_whole_call_ownership_rejections.4
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call wrapped(0, 1)
+  expect status=ERROR code=QUBIT_BUSY line=18
+
+case test_machine_and_whole_call_ownership_rejections.5
+  of l1
+  in main.sysprog
+  line 4 |   @1499 ns  syndrome[0] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_NOT_READY line=19
+
+case test_nested_machine_dependent_schedules
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=2 services=0,0,1,1,0,0 no-findings
+
+case test_nested_machine_dependent_schedules.2
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3500 peak_qubits_upper_bound=2 services=0,0,2,2,0,0 no-findings
+
+case test_nested_machine_dependent_schedules.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8400 peak_qubits_upper_bound=2 services=0,0,1,1,0,0 no-findings
+
+case test_nested_machine_dependent_schedules.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4200 peak_qubits_upper_bound=2 services=0,0,2,2,0,0 no-findings
+
+case test_pairing_delays_the_gadget_without_queuing_its_output
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=2 services=0,0,1,1,0,0 no-findings
+
+case test_pairing_delays_the_gadget_without_queuing_its_output.2
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_queued_candidate_passes_resources_but_breaks_response
+  of l7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+

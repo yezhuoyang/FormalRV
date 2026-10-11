@@ -1,0 +1,195 @@
+listing l1 from FormalRV/Examples/MachineParameters/classical_adjacent.sysprog
+
+listing l2 from FormalRV/Examples/MachineParameters/routing_adjacent.sysprog
+
+listing l3 from FormalRV/Examples/MachineParameters/ancilla_adjacent.sysprog
+
+listing l4 from FormalRV/Examples/MachineParameters/ancilla_latency.sysprog
+
+listing l5 from FormalRV/Examples/MachineParameters/controls/qubit_capacity.sysprog
+
+listing l6 from FormalRV/Examples/MachineParameters/controls/gate_slots.sysprog
+
+listing l7 from FormalRV/Examples/MachineParameters/controls/factory_slots.sysprog
+
+listing l8 from FormalRV/Examples/MachineParameters/controls/decoder_slots.sysprog
+
+listing l9 from FormalRV/Examples/MachineParameters/controls/classical_fractional.sysprog
+
+listing l10 from FormalRV/Examples/MachineParameters/controls/classical_submicrosecond.sysprog
+
+listing l11 from FormalRV/Examples/MachineParameters/controls/classical_overlap.sysprog
+
+listing l12 from FormalRV/Examples/MachineParameters/controls/classical_adjacent.sysprog
+
+listing l13 from FormalRV/Examples/MachineParameters/controls/routing_fractional.sysprog
+
+listing l14 from FormalRV/Examples/MachineParameters/controls/routing_submicrosecond.sysprog
+
+listing l15 from FormalRV/Examples/MachineParameters/controls/routing_overlap.sysprog
+
+listing l16 from FormalRV/Examples/MachineParameters/controls/routing_adjacent.sysprog
+
+listing l17 from FormalRV/Examples/MachineParameters/controls/ancilla_fractional.sysprog
+
+listing l18 from FormalRV/Examples/MachineParameters/controls/ancilla_submicrosecond.sysprog
+
+listing l19 from FormalRV/Examples/MachineParameters/controls/ancilla_overlap.sysprog
+
+listing l20 from FormalRV/Examples/MachineParameters/controls/ancilla_adjacent.sysprog
+
+listing l21 from FormalRV/Examples/MachineParameters/controls/classical_decode_batch.sysprog
+
+listing l22 from FormalRV/Examples/MachineParameters/controls/gate1_latency.sysprog
+
+listing l23 from FormalRV/Examples/MachineParameters/controls/gate2_latency.sysprog
+
+listing l24 from FormalRV/Examples/MachineParameters/controls/measure_latency.sysprog
+
+listing l25 from FormalRV/Examples/MachineParameters/controls/ancilla_latency.sysprog
+
+listing l26 from FormalRV/Examples/MachineParameters/controls/routing_latency.sysprog
+
+listing l27 from FormalRV/Examples/MachineParameters/controls/decoder_latency.sysprog
+
+listing l28 from FormalRV/Examples/MachineParameters/controls/magic_latency.sysprog
+
+listing l29 from FormalRV/Examples/MachineParameters/controls/frame_latency.sysprog
+
+case test_adjacent_windows_fit_but_one_ns_overlap_does_not
+  of l1
+  in main.sysprog
+  line 9 |   @7499 ns  syndrome[3:5] -> decode_syndrome  rounds=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_adjacent_windows_fit_but_one_ns_overlap_does_not.2
+  of l2
+  in main.sysprog
+  line 3 |   @1499 ns  route  data[3:5]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_adjacent_windows_fit_but_one_ns_overlap_does_not.3
+  of l3
+  in main.sysprog
+  after 2 |   @1499 ns  request_ancilla  count=3  ancilla[3:5]
+  drop 4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_batch_becomes_ready_only_after_preparation_latency
+  of l4
+  in main.sysprog
+  line 3 |   @1249 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_larger_payload_cannot_hide_behind_same_call_count
+  of l2
+  in routing_adjacent.sysprog
+  line 1 | machine { qubits: 64 total, factories: 16 total, max_parallel_gates: 16 total, decoders: 16 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 64 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1500 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 1500 ns }
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+  line 2 |   @0 ns  request_ancilla  count=4  ancilla[0:3]
+  line 3 |   @1500 ns  release_ancilla  count=4  ancilla[0:3]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected
+  of l5
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_single_parameter_violation_is_rejected.2
+  of l6
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.3
+  of l7
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.4
+  of l8
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.5
+  of l9
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.6
+  of l10
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.7
+  of l11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.8
+  of l12
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.9
+  of l13
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.10
+  of l14
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.11
+  of l15
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.12
+  of l16
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.13
+  of l17
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.14
+  of l18
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.15
+  of l19
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.16
+  of l20
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.17
+  of l21
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_single_parameter_violation_is_rejected.18
+  of l22
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_single_parameter_violation_is_rejected.19
+  of l23
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_single_parameter_violation_is_rejected.20
+  of l24
+  expect status=ERROR code=RECORD_NOT_READY line=8
+
+case test_single_parameter_violation_is_rejected.21
+  of l25
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_single_parameter_violation_is_rejected.22
+  of l26
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_single_parameter_violation_is_rejected.23
+  of l27
+  expect status=ERROR code=RECORD_UNDECODED line=9
+
+case test_single_parameter_violation_is_rejected.24
+  of l28
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_single_parameter_violation_is_rejected.25
+  of l29
+  expect status=ERROR code=QUBIT_BUSY line=10
+

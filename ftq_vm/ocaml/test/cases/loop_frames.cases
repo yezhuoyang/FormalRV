@@ -1,0 +1,270 @@
+listing l1 from FormalRV/Examples/LoopFrames/slow.sysprog
+
+listing l2 from FormalRV/Examples/LoopFrames/fast.sysprog
+
+case test_live_peak_is_not_the_nine_reserved_names
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6270 peak_qubits_upper_bound=3 services=1,0,0,0,0,2 no-findings
+
+case test_live_peak_is_not_the_nine_reserved_names.2
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_live_peak_is_not_the_nine_reserved_names.3
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3330 peak_qubits_upper_bound=3 services=1,0,0,0,0,4 no-findings
+
+case test_live_peak_is_not_the_nine_reserved_names.4
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_bandwidth_and_latencies_are_binding
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_bandwidth_and_latencies_are_binding.2
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1701 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_machine_bandwidth_and_latencies_are_binding.3
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 131 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_machine_bandwidth_and_latencies_are_binding.4
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_machine_bandwidth_and_latencies_are_binding.5
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 901 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_machine_bandwidth_and_latencies_are_binding.6
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 71 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_no_recycled_ssa_names_or_missing_retirement
+  of l1
+  in main.sysprog
+  line 4 |       @0 ns  request_ancilla  count=i + 1  ancilla[0 + (1 - (i + 1)):0 + i]
+  line 6 |       @(1 - (1 - (i + 1)))*1700 ns  H  ancilla[0 + rv_plus]
+  line 8 |       @(1 - (1 - (i + 1)))*((1 - (1 - (i + 1)) - 1)*1700 + 1700) + ((1 - (1 - (i + 1)))*((1 - (1 - (i + 1)))*1700 + i*130 + 130) - (1 - (1 - (i + 1)))*((1 - (1 - (i + 1)) - 1)*1700 + 1700)) ns  release_ancilla  count=i + 1  ancilla[0 + (1 - (i + 1)):0 + i]
+  expect status=ERROR code=SSA_REALLOCATION line=9
+
+case test_no_recycled_ssa_names_or_missing_retirement.2
+  of l1
+  in main.sysprog
+  drop 7-8
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_parametric_frames_on_larger_admitted_machines
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 4 total, runtime: 8880 ns }
+  line 6 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8880 peak_qubits_upper_bound=4 services=1,0,0,0,0,3 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.2
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 4 total, runtime: 8880 ns }
+  line 6 | witness n=4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.3
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 5 total, runtime: 11750 ns }
+  line 6 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11750 peak_qubits_upper_bound=5 services=1,0,0,0,0,3 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.4
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 5 total, runtime: 11750 ns }
+  line 6 | witness n=5
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.5
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 8 total, runtime: 21920 ns }
+  line 6 | witness n=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21920 peak_qubits_upper_bound=8 services=1,0,0,0,0,5 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.6
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 8 total, runtime: 21920 ns }
+  line 6 | witness n=8
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.7
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 12 total, runtime: 39120 ns }
+  line 6 | witness n=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=39120 peak_qubits_upper_bound=12 services=1,0,0,0,0,8 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.8
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 7 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 12 total, runtime: 39120 ns }
+  line 6 | witness n=12
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.9
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 24 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 15 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 24 total, runtime: 115680 ns }
+  line 6 | witness n=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=115680 peak_qubits_upper_bound=24 services=1,0,0,0,0,15 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.10
+  of l1
+  in slow.sysprog
+  line 2 | machine { qubits: 24 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 14 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 130 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 1700 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 24 total, runtime: 115680 ns }
+  line 6 | witness n=24
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.11
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 4 total, runtime: 4720 ns }
+  line 6 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4720 peak_qubits_upper_bound=4 services=1,0,0,0,0,5 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.12
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 4 total, runtime: 4720 ns }
+  line 6 | witness n=4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.13
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 6 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 5 total, runtime: 6250 ns }
+  line 6 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6250 peak_qubits_upper_bound=5 services=1,0,0,0,0,6 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.14
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 5 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 5 total, runtime: 6250 ns }
+  line 6 | witness n=5
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.15
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 9 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 8 total, runtime: 11680 ns }
+  line 6 | witness n=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11680 peak_qubits_upper_bound=8 services=1,0,0,0,0,9 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.16
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 8 total, runtime: 11680 ns }
+  line 6 | witness n=8
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.17
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 14 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 12 total, runtime: 20880 ns }
+  line 6 | witness n=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=20880 peak_qubits_upper_bound=12 services=1,0,0,0,0,14 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.18
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 12 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 13 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 12 total, runtime: 20880 ns }
+  line 6 | witness n=12
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_parametric_frames_on_larger_admitted_machines.19
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 24 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 27 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 24 total, runtime: 61920 ns }
+  line 6 | witness n=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=61920 peak_qubits_upper_bound=24 services=1,0,0,0,0,27 no-findings
+
+case test_parametric_frames_on_larger_admitted_machines.20
+  of l2
+  in fast.sysprog
+  line 2 | machine { qubits: 24 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 26 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 310 ns, measure_ns: 810 ns, reset_ns: 900 ns, route_latency_ns: 1200 ns, decoder_latency_ns: 2300 ns, magic_state_latency_ns: 8700 ns, pauli_frame_update_ns: 410 ns }
+  line 4 |   resource { qubits: 24 total, runtime: 61920 ns }
+  line 6 | witness n=24
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_zero_and_changing_iterations_exact_resources
+  of l1
+  in slow.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_zero_and_changing_iterations_exact_resources.2
+  of l1
+  in slow.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1830 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_zero_and_changing_iterations_exact_resources.3
+  of l1
+  in slow.sysprog
+  line 6 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3920 peak_qubits_upper_bound=2 services=1,0,0,0,0,2 no-findings
+
+case test_zero_and_changing_iterations_exact_resources.4
+  of l2
+  in fast.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_zero_and_changing_iterations_exact_resources.5
+  of l2
+  in fast.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=970 peak_qubits_upper_bound=1 services=1,0,0,0,0,2 no-findings
+
+case test_zero_and_changing_iterations_exact_resources.6
+  of l2
+  in fast.sysprog
+  line 6 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2080 peak_qubits_upper_bound=2 services=1,0,0,0,0,3 no-findings
+

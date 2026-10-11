@@ -1,0 +1,658 @@
+listing l1 from FormalRV/Examples/StreamingMaintenance/rv_maint_decode.sysprog
+
+listing l2 from FormalRV/Examples/StreamingMaintenance/rv_maint_round.sysprog
+
+listing l3 from FormalRV/Examples/StreamingMaintenance/ordinary.sysprog
+
+case test_full_quantum_instrument_and_record_values_are_unchanged
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=44500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_full_quantum_instrument_and_record_values_are_unchanged.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=46000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_full_quantum_instrument_and_record_values_are_unchanged.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=44500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.2
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9700 peak_qubits_upper_bound=5 services=1,0,1,1,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.3
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.4
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=27100 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.5
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=34800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.6
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=52200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.7
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=61900 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.8
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=69600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.9
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=79300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.10
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=87000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.11
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=96700 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.12
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=104400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.13
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=114100 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.14
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=121800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.15
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=131500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.16
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=139200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.17
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=148900 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.18
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=156600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.19
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=19
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=166300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.20
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=174000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.21
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=183700 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.22
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=22
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=191400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.23
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=201100 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.24
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=208800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.25
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=25
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=218500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.26
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=26
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=226200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.27
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=235900 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.28
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=243600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.29
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=29
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=253300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.30
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=30
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=261000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.31
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.32
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.33
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=18400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.34
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=27600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.35
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=36800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.36
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=55200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.37
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=64400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.38
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=73600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.39
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=82800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.40
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=92000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.41
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=101200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.42
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=110400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.43
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=119600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.44
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=128800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.45
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=138000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.46
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=147200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.47
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=156400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.48
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=165600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.49
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=19
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=174800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.50
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=184000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.51
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=193200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.52
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=22
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=202400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.53
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=211600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.54
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=220800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.55
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=25
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=230000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.56
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=26
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=239200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.57
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=248400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.58
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=257600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.59
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=29
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=266800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.60
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=30
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=276000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.61
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=4 services=0,0,0,0,0,0 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.62
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10700 peak_qubits_upper_bound=5 services=1,0,1,1,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.63
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=18400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.64
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=26100 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.65
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=36800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.66
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=52200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.67
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=62900 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.68
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=70600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.69
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=9
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=78300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.70
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=10
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=89000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.71
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=96700 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.72
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=104400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.73
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=115100 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.74
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=14
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=122800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.75
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=15
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=130500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.76
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=16
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=141200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.77
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=148900 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.78
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=18
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=156600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.79
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=19
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=167300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.80
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=20
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=175000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.81
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=21
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=182700 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.82
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=22
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=193400 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.83
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=23
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=201100 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.84
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=24
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=208800 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.85
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=25
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=219500 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.86
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=26
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=227200 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.87
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=234900 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.88
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=28
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=245600 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.89
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=29
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=253300 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_machine_sensitive_batches_and_bounded_age.90
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=30
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=261000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings
+
+case test_protocol_and_lifetime_mutations_fail
+  of l1
+  in main.sysprog
+  drop 21
+  note the Python VM: FAIL PENDING_SYNDROME line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=42500 peak_qubits_upper_bound=5 services=1,0,0,1,5,1 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=10 protocol_findings.record_overwrite.count=0
+
+case test_protocol_and_lifetime_mutations_fail.2
+  of l1
+  in main.sysprog
+  drop 12
+  drop 20
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_protocol_and_lifetime_mutations_fail.3
+  of l1
+  in main.sysprog
+  drop 6
+  drop 14
+  note the Python VM: FAIL ROUTE_REQUIRED line=13
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=44500 peak_qubits_upper_bound=5 services=1,0,1,2,0,1 protocol_findings.gate_without_route.count=40 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_protocol_and_lifetime_mutations_fail.4
+  of l1
+  in main.sysprog
+  line 21 |     @0 ns  syndrome[rv_maint_decode_1*2*2 + (1 - (2 - (2 - (rv_maint_decode - rv_maint_decode_1*2)))*2):rv_maint_decode_1*2*2 + (2 - (2 - (rv_maint_decode - rv_maint_decode_1*2)))*2 - 1] -> decode_syndrome  rounds=2 - (2 - (rv_maint_decode - rv_maint_decode_1*2))
+  expect status=ERROR code=RECORD_NOT_READY line=28
+
+case test_used_machine_capacities_and_latency_are_enforced
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_capacities_and_latency_are_enforced.2
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_capacities_and_latency_are_enforced.3
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 0 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_capacities_and_latency_are_enforced.4
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_capacities_and_latency_are_enforced.5
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_capacities_and_latency_are_enforced.6
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 0 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_capacities_and_latency_are_enforced.7
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2001 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_used_machine_capacities_and_latency_are_enforced.8
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 101 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=13
+
+case test_used_machine_capacities_and_latency_are_enforced.9
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 201 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_used_machine_capacities_and_latency_are_enforced.10
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1001 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=19
+
+case test_used_machine_capacities_and_latency_are_enforced.11
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1001 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_used_machine_capacities_and_latency_are_enforced.12
+  of l1
+  in rv_maint_decode.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1001 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=14
+

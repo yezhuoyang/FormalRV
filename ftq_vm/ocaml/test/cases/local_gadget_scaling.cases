@@ -1,0 +1,24 @@
+listing l1 from FormalRV/Examples/LocalGadgetScaling/nested_pair.sysprog
+
+case test_cache_does_not_authorize_shared_qubits
+  of l1
+  in main.sysprog
+  line 3 |   @0 ns  call layer4(0)
+  expect status=ERROR code=QUBIT_BUSY line=37
+
+case test_deadline_is_checked
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1599 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_nested_parallel_calls
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1600 peak_qubits_upper_bound=2 services=2,0,0,0,0,0 no-findings
+
+case test_parent_reservation_is_checked
+  of l1
+  in nested_pair.sysprog
+  line 2 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 20 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

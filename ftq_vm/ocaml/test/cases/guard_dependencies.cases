@@ -1,0 +1,29 @@
+listing l1 from FormalRV/Examples/GuardedInstrument/guard_read.sysprog
+
+listing l2 from FormalRV/Examples/GuardedInstrument/branching.sysprog
+
+listing l3 from FormalRV/Examples/GuardedInstrument/calls.sysprog
+
+case test_changed_machine_latency_moves_dependency_floor
+  of l1
+  machine pauli_frame_update_ns 1500
+  note the Python VM (audit_guard_dependencies): FAIL GUARD_NOT_READY line=12
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_compiler_emitted_guard_is_ready
+  of l1
+  note the Python VM: FAIL UNSUPPORTED_CONTROL line=11
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6500 peak_qubits_upper_bound=2 services=0,0,1,2,0,0 no-findings
+
+case test_missing_or_wrong_selector_service
+  of l2
+  note the Python VM (audit_guard_dependencies): FAIL GUARD_SELECTOR_SERVICE line=7
+  note the Python VM: FAIL UNSUPPORTED_CONTROL line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=800 peak_qubits_upper_bound=3 services=1,0,1,10,0,0 no-findings
+
+case test_missing_or_wrong_selector_service.2
+  of l3
+  note the Python VM (audit_guard_dependencies): FAIL GUARD_SELECTOR_SERVICE line=17
+  note the Python VM: FAIL UNSUPPORTED_CONTROL line=17
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=4 services=1,0,1,10,0,0 no-findings
+

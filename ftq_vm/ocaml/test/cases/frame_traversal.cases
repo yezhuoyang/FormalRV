@@ -1,0 +1,42 @@
+listing l1 from FormalRV/Examples/FrameTraversal/parallel.sysprog
+
+listing l2 from FormalRV/Examples/PublicCalls/parallel.sysprog
+
+listing l3 from FormalRV/Examples/PublicCalls/decoder_limited.sysprog
+
+listing l4 from FormalRV/Examples/FrameTraversal/decoder_limited.sysprog
+
+listing l5 from FormalRV/Examples/PublicCalls/slow_decoder.sysprog
+
+listing l6 from FormalRV/Examples/FrameTraversal/slow_decoder.sysprog
+
+case test_declarations_must_move_with_the_addresses
+  of l1
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 14, c: 22, syndrome: 24]:
+  expect status=ERROR code=REGISTER_BOUNDS line=11
+
+case test_machine_and_all_resource_totals_are_preserved
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=2,0,2,40,8,4 no-findings
+
+case test_machine_and_all_resource_totals_are_preserved.2
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=2,0,2,40,8,4 no-findings
+
+case test_machine_and_all_resource_totals_are_preserved.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8000 peak_qubits_upper_bound=2 services=1,0,1,20,4,2 no-findings
+
+case test_machine_and_all_resource_totals_are_preserved.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8000 peak_qubits_upper_bound=2 services=1,0,1,20,4,2 no-findings
+
+case test_machine_and_all_resource_totals_are_preserved.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5000 peak_qubits_upper_bound=4 services=2,0,2,40,8,4 no-findings
+
+case test_machine_and_all_resource_totals_are_preserved.6
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5000 peak_qubits_upper_bound=4 services=2,0,2,40,8,4 no-findings
+

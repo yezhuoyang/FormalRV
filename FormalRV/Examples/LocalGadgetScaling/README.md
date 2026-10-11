@@ -51,7 +51,7 @@ budget; repeated calls no longer spend that budget on their children's instructi
 independent roots. The scheduler analyzes each of its two distinct leaves once. Its intended
 observation is 2 qubits and 26214400 ns; this larger artifact is a scheduler scale fixture,
 not a completed Lean/VM resource certificate. The small artifact is independently audited by
-`ftq_vm/test_local_gadget_scaling.py`, including deliberately invalid shared-qubit, capacity and
+`ftq_vm/ocaml/test/cases/local_gadget_scaling.cases`, including deliberately invalid shared-qubit, capacity and
 deadline mutations. The existing `CallMemory/SymbolicPrepareScale.lean` supplies a separate
 complete 100000-call file theorem without unrolling its proof.
 
@@ -182,7 +182,8 @@ Reproduce compiler fixtures from the repository root:
 ```sh
 dune build --root compiler --build-dir _build_call_scope test/resource_schedule.exe test/explicit_maintenance.exe test/local_gadget_scaling.exe test/index_cancellation.exe test/local_clock_scaling.exe
 python scripts/vm_audits/audit_local_system_resources.py --output compiler/_scratch/resource-review/LAST_USE_VM_AUDIT.json
-python -m unittest ftq_vm.test_local_gadget_scaling ftq_vm.test_scheduling_audit
+python -m unittest ftq_vm.test_scheduling_audit
+dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Examples.LocalGadgetScaling.Bounds FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs FormalRV.Examples.CallMemory.SymbolicPrepareScale
 ```
 
@@ -197,7 +198,7 @@ The local [Proofs.lean](Proofs.lean) states the checked obligations. From the re
 
 ```sh
 lake build FormalRV.Examples.LocalGadgetScaling.Proofs
-python -m unittest ftq_vm.test_local_gadget_scaling
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

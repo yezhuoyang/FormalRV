@@ -1,0 +1,107 @@
+listing l1 from FormalRV/Examples/CompiledTextGuards/fast.sysprog
+
+listing l2 from FormalRV/Examples/CompiledTextGuards/slow.symbolic.sysprog
+
+listing l3 from FormalRV/Examples/CompiledTextGuards/slow.sysprog
+
+case test_decoder_count
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 1 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 180 ns, measure_ns: 500 ns, reset_ns: 350 ns, route_latency_ns: 900 ns, decoder_latency_ns: 1200 ns, magic_state_latency_ns: 7100 ns, pauli_frame_update_ns: 400 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_decoder_latency
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 180 ns, measure_ns: 500 ns, reset_ns: 350 ns, route_latency_ns: 900 ns, decoder_latency_ns: 1201 ns, magic_state_latency_ns: 7100 ns, pauli_frame_update_ns: 400 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines
+  of l1
+  in fast.sysprog
+  line 4 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 1200 ns, runtime: 3000 ns }
+  line 6 | witness n=0
+  note the Python VM (over all guard paths): PASS time=3000 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines.2
+  of l1
+  in fast.sysprog
+  line 4 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 1200 ns, runtime: 3800 ns }
+  line 6 | witness n=1
+  note the Python VM (over all guard paths): PASS time=3800 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines.3
+  of l1
+  note the Python VM (over all guard paths): PASS time=4600 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines.4
+  of l1
+  in fast.sysprog
+  line 4 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 1200 ns, runtime: 5400 ns }
+  line 6 | witness n=3
+  note the Python VM (over all guard paths): PASS time=5400 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines.5
+  of l2
+  in slow.symbolic.sysprog
+  line 4 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2500 ns, runtime: 7100 ns }
+  line 6 | witness n=0
+  note the Python VM (over all guard paths): PASS time=7100 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines.6
+  of l2
+  in slow.symbolic.sysprog
+  line 4 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2500 ns, runtime: 9500 ns }
+  line 6 | witness n=1
+  note the Python VM (over all guard paths): PASS time=9500 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines.7
+  of l3
+  note the Python VM (over all guard paths): PASS time=11900 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_every_small_loop_and_path_on_both_machines.8
+  of l2
+  in slow.symbolic.sysprog
+  line 4 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2500 ns, runtime: 14300 ns }
+  line 6 | witness n=3
+  note the Python VM (over all guard paths): PASS time=14300 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_guard_latency
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 180 ns, measure_ns: 500 ns, reset_ns: 350 ns, route_latency_ns: 900 ns, decoder_latency_ns: 1200 ns, magic_state_latency_ns: 7100 ns, pauli_frame_update_ns: 401 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_missing_decode
+  of l1
+  in main.sysprog
+  drop 4
+  expect status=ERROR code=DUPLICATE_OPERAND line=13
+
+case test_overlapping_groups_consume_aggregate_bandwidth
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 180 ns, measure_ns: 500 ns, reset_ns: 350 ns, route_latency_ns: 900 ns, decoder_latency_ns: 1200 ns, magic_state_latency_ns: 7100 ns, pauli_frame_update_ns: 400 ns }
+  note the Python VM (over all guard paths): PASS time=4600 qubits=1
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_overlapping_groups_consume_aggregate_bandwidth.2
+  of l1
+  in fast.sysprog
+  line 2 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 70 ns, gate2q_ns: 180 ns, measure_ns: 500 ns, reset_ns: 350 ns, route_latency_ns: 900 ns, decoder_latency_ns: 1200 ns, magic_state_latency_ns: 7100 ns, pauli_frame_update_ns: 400 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_overlapping_groups_consume_aggregate_bandwidth.3
+  of l3
+  in slow.sysprog
+  line 2 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 2 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 170 ns, gate2q_ns: 330 ns, measure_ns: 1100 ns, reset_ns: 850 ns, route_latency_ns: 2300 ns, decoder_latency_ns: 2500 ns, magic_state_latency_ns: 19000 ns, pauli_frame_update_ns: 1200 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+

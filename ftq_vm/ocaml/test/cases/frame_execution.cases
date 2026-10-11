@@ -1,0 +1,200 @@
+listing l1 from FormalRV/Examples/FrameExecution/steane_x.sysprog
+
+listing l2 from FormalRV/Examples/FrameExecution/steane_y.sysprog
+
+listing l3 from FormalRV/Examples/FrameExecution/five_y.sysprog
+
+listing l4 from FormalRV/Examples/FrameExecution/negative_x.sysprog
+
+listing l5 from FormalRV/Examples/FrameExecution/conditional_slow.sysprog
+
+listing l6 from FormalRV/Examples/FrameExecution/conditional_fast.sysprog
+
+listing l7 from FormalRV/Examples/FrameNativeChart/slow.sysprog
+
+case test_complete_machine_admission
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=50 peak_qubits_upper_bound=7 services=0,0,0,0,0,0 no-findings
+
+case test_complete_machine_admission.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=125 peak_qubits_upper_bound=7 services=0,0,0,0,0,0 no-findings
+
+case test_complete_machine_admission.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=80 peak_qubits_upper_bound=5 services=0,0,0,0,0,0 no-findings
+
+case test_complete_machine_admission.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=75 peak_qubits_upper_bound=7 services=0,0,0,0,0,0 no-findings
+
+case test_conditional_overlap_and_empty_payloads
+  of l5
+  in conditional_slow.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7500 peak_qubits_upper_bound=7 services=0,0,1,2,0,0 no-findings
+
+case test_conditional_overlap_and_empty_payloads.2
+  of l5
+  in conditional_slow.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7500 peak_qubits_upper_bound=7 services=0,0,1,2,0,0 no-findings
+
+case test_conditional_overlap_and_empty_payloads.3
+  of l5
+  note the Python VM (over all guard paths): PASS time=7500 qubits=7
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_conditional_overlap_and_empty_payloads.4
+  of l6
+  in conditional_fast.sysprog
+  line 6 | witness n=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=7 services=0,0,1,2,0,0 no-findings
+
+case test_conditional_overlap_and_empty_payloads.5
+  of l6
+  in conditional_fast.sysprog
+  line 6 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4500 peak_qubits_upper_bound=7 services=0,0,1,4,0,0 no-findings
+
+case test_conditional_overlap_and_empty_payloads.6
+  of l6
+  note the Python VM (over all guard paths): PASS time=4500 qubits=7
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_entangled_spectator_is_preserved_and_charged
+  of l7
+  in main.sysprog
+  line 1 | program[data: 8, ancilla: 0, c: 2, syndrome: 0]:
+  note the Python VM (over all guard paths): PASS time=7500 qubits=8
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_entangled_spectator_is_preserved_and_charged.2
+  of l5
+  in conditional_slow.sysprog
+  line 4 |   resource { qubits: 8 total, runtime: 7500 ns }
+  in main.sysprog
+  line 1 | program[data: 8, ancilla: 0, c: 2, syndrome: 0]:
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_entangled_spectator_is_preserved_and_charged.3
+  of l6
+  in conditional_fast.sysprog
+  line 2 | machine { qubits: 8 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  line 4 |   resource { qubits: 8 total, runtime: 4500 ns }
+  in main.sysprog
+  line 1 | program[data: 8, ancilla: 0, c: 2, syndrome: 0]:
+  note the Python VM (over all guard paths): PASS time=4500 qubits=8
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_entangled_spectator_is_preserved_and_charged.4
+  of l6
+  in conditional_fast.sysprog
+  line 4 |   resource { qubits: 8 total, runtime: 4500 ns }
+  in main.sysprog
+  line 1 | program[data: 8, ancilla: 0, c: 2, syndrome: 0]:
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_guard_machine_and_decoded_readiness_bind
+  of l5
+  in conditional_slow.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_guard_machine_and_decoded_readiness_bind.2
+  of l5
+  in conditional_slow.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_guard_machine_and_decoded_readiness_bind.3
+  of l5
+  in conditional_slow.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1501 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 2000 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_guard_machine_and_decoded_readiness_bind.4
+  of l5
+  in main.sysprog
+  drop 4
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_guard_machine_and_decoded_readiness_bind.5
+  of l6
+  in conditional_fast.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_guard_machine_and_decoded_readiness_bind.6
+  of l6
+  in conditional_fast.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 5 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_guard_machine_and_decoded_readiness_bind.7
+  of l6
+  in conditional_fast.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 6 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1501 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=15
+
+case test_guard_machine_and_decoded_readiness_bind.8
+  of l6
+  in main.sysprog
+  drop 4
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_latency_and_qubit_capacity_bind
+  of l1
+  in steane_x.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 51 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_latency_and_qubit_capacity_bind.2
+  of l1
+  in steane_x.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_latency_and_qubit_capacity_bind.3
+  of l2
+  in steane_y.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 126 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_latency_and_qubit_capacity_bind.4
+  of l2
+  in steane_y.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 125 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_latency_and_qubit_capacity_bind.5
+  of l3
+  in five_y.sysprog
+  line 2 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 81 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_latency_and_qubit_capacity_bind.6
+  of l3
+  in five_y.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 80 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_latency_and_qubit_capacity_bind.7
+  of l4
+  in negative_x.sysprog
+  line 2 | machine { qubits: 7 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 76 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_latency_and_qubit_capacity_bind.8
+  of l4
+  in negative_x.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 75 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_old_direct_overlapping_selector_is_rejected
+  of l6
+  in main.sysprog
+  drop 5-9
+  after 4 |   @3500 ns  c[0:1], c[1] -> pauli_frame_update  X data[0:2]
+  expect status=ERROR code=DUPLICATE_OPERAND line=12
+

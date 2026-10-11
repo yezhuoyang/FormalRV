@@ -1,0 +1,123 @@
+listing l1 from FormalRV/Examples/GuardOverlap/literal_fast.sysprog
+
+listing l2 from FormalRV/Examples/GuardOverlap/symbolic_slow.sysprog
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected
+  of l1
+  in literal_fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 401 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected.2
+  of l1
+  in literal_fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 1501 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 400 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected.3
+  of l1
+  in literal_fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 400 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected.4
+  of l1
+  in literal_fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 400 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected.5
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3200 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1801 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected.6
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3201 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1800 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected.7
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3200 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1800 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_machine_latency_decoder_and_qubit_shortfalls_are_rejected.8
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 12 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3200 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1800 ns }
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_old_merged_transfer_is_invalid_and_missing_duplicate_is_not_accepted
+  of l1
+  in main.sysprog
+  drop 7-8
+  after 6 |   @4300 ns  c[1:2], c[2] -> pauli_frame_update
+  expect status=ERROR code=DUPLICATE_OPERAND line=12
+
+case test_old_merged_transfer_is_invalid_and_missing_duplicate_is_not_accepted.2
+  of l1
+  in main.sysprog
+  drop 8
+  expect status=ERROR code=DUPLICATE_OPERAND line=13
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time
+  of l1
+  note the Python VM (over all guard paths): PASS time=6200 qubits=4
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.2
+  of l1
+  in literal_fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 400 ns }
+  note the Python VM (over all guard paths): PASS time=6200 qubits=4
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.3
+  of l1
+  in literal_fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 400 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=14
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.4
+  of l2
+  in symbolic_slow.sysprog
+  line 6 | witness b=0
+  note the Python VM (over all guard paths): PASS time=11000 qubits=4
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.5
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3200 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1800 ns }
+  line 6 | witness b=0
+  note the Python VM (over all guard paths): PASS time=11000 qubits=4
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.6
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3200 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1800 ns }
+  line 6 | witness b=0
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.7
+  of l2
+  note the Python VM (over all guard paths): PASS time=11000 qubits=4
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.8
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3200 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1800 ns }
+  note the Python VM (over all guard paths): PASS time=11000 qubits=4
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+
+case test_parallel_overlap_exact_traffic_machine_and_body_time.9
+  of l2
+  in symbolic_slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 110 ns, gate2q_ns: 230 ns, measure_ns: 700 ns, reset_ns: 900 ns, route_latency_ns: 1300 ns, decoder_latency_ns: 3200 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 1800 ns }
+  expect status=ERROR code=DUPLICATE_OPERAND line=16
+

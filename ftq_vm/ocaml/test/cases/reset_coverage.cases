@@ -1,0 +1,100 @@
+listing l1
+| machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 20 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+| spec program:
+|   resource { qubits: 2 total, runtime: 1000 ns }
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=2 ancilla[0:1]
+|   @0 ns request_ancilla count=2 ancilla[0:1]
+|   @1000 ns release_ancilla count=2 ancilla[0:1]
+
+listing l2
+| machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+| spec program:
+|   resource { qubits: 1 total, runtime: 1000 ns }
+| program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=1 ancilla[0]
+|   @1000 ns release_ancilla count=1 ancilla[0]
+
+case test_repeated_quantum_reset_does_not_license_duplicate_allocation
+  of l1
+  expect status=ERROR code=DOUBLE_ALLOCATION line=6
+
+case test_size_and_latency_sensitive_vm_admission
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=1 services=0,0,0,0,0,1 no-findings
+
+case test_size_and_latency_sensitive_vm_admission.2
+  of l2
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1001 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=QUBIT_BUSY line=6
+
+case test_size_and_latency_sensitive_vm_admission.3
+  of l1
+  line 1 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 2000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 2 total, runtime: 2000 ns }
+  drop 6-7
+  after 5 |   @2000 ns release_ancilla count=2 ancilla[0:1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=2 services=0,0,0,0,0,1 no-findings
+
+case test_size_and_latency_sensitive_vm_admission.4
+  of l1
+  line 1 | machine { qubits: 2 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 2001 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 2 total, runtime: 2000 ns }
+  drop 6-7
+  after 5 |   @2000 ns release_ancilla count=2 ancilla[0:1]
+  expect status=ERROR code=QUBIT_BUSY line=6
+
+case test_size_and_latency_sensitive_vm_admission.5
+  of l2
+  line 1 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 4 total, runtime: 1000 ns }
+  line 4 | program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+  line 5 |   @0 ns request_ancilla count=4 ancilla[0:3]
+  line 6 |   @1000 ns release_ancilla count=4 ancilla[0:3]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_size_and_latency_sensitive_vm_admission.6
+  of l2
+  line 1 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1001 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 4 total, runtime: 1000 ns }
+  line 4 | program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+  line 5 |   @0 ns request_ancilla count=4 ancilla[0:3]
+  line 6 |   @1000 ns release_ancilla count=4 ancilla[0:3]
+  expect status=ERROR code=QUBIT_BUSY line=6
+
+case test_size_and_latency_sensitive_vm_admission.7
+  of l2
+  line 1 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 4 total, runtime: 1000 ns }
+  line 4 | program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+  line 5 |   @0 ns request_ancilla count=4 ancilla[0:3]
+  line 6 |   @1000 ns release_ancilla count=4 ancilla[0:3]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_size_and_latency_sensitive_vm_admission.8
+  of l2
+  line 1 | machine { qubits: 6 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 2000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 6 total, runtime: 2000 ns }
+  line 4 | program[data: 0, ancilla: 6, c: 0, syndrome: 0]:
+  line 5 |   @0 ns request_ancilla count=6 ancilla[0:5]
+  line 6 |   @2000 ns release_ancilla count=6 ancilla[0:5]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=6 services=0,0,0,0,0,3 no-findings
+
+case test_size_and_latency_sensitive_vm_admission.9
+  of l2
+  line 1 | machine { qubits: 6 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 2001 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 6 total, runtime: 2000 ns }
+  line 4 | program[data: 0, ancilla: 6, c: 0, syndrome: 0]:
+  line 5 |   @0 ns request_ancilla count=6 ancilla[0:5]
+  line 6 |   @2000 ns release_ancilla count=6 ancilla[0:5]
+  expect status=ERROR code=QUBIT_BUSY line=6
+
+case test_size_and_latency_sensitive_vm_admission.10
+  of l2
+  line 1 | machine { qubits: 6 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 2000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }
+  line 3 |   resource { qubits: 6 total, runtime: 2000 ns }
+  line 4 | program[data: 0, ancilla: 6, c: 0, syndrome: 0]:
+  line 5 |   @0 ns request_ancilla count=6 ancilla[0:5]
+  line 6 |   @2000 ns release_ancilla count=6 ancilla[0:5]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

@@ -1,0 +1,99 @@
+listing l1
+| machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 2 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 251 ns, measure_ns: 503 ns, reset_ns: 900 ns, route_latency_ns: 777 ns, decoder_latency_ns: 1600 ns, magic_state_latency_ns: 6100 ns, pauli_frame_update_ns: 257 ns }
+| params  n
+| witness n=1
+| spec cell:
+|   resource { qubits_min: 1 total, qubits: 3 total, runtime_min: 900 ns, runtime: 1800 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 3 qubits/us }
+| gadget cell[data: 1, ancilla: 2, c: 0, syndrome: 0](base) spans 1800 ns:
+|   @0 ns  request_ancilla  count=2  ancilla[base:base + 1]
+|   @900 ns  release_ancilla  count=2  ancilla[base:base + 1]
+|   @1000 ns  H  data[0]
+| spec program:
+|   resource { qubits_min: 1 total, qubits: 3 total, runtime_min: 900 ns, runtime: 1817 ns }
+| program[data: 1, ancilla: 2*n, c: 0, syndrome: 0]:
+|   for 0 <= i < n every 1800 ns:
+|     @17 ns  call cell(2*i)
+
+listing l2
+| machine { qubits: 4 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 251 ns, measure_ns: 503 ns, reset_ns: 900 ns, route_latency_ns: 777 ns, decoder_latency_ns: 1600 ns, magic_state_latency_ns: 6100 ns, pauli_frame_update_ns: 257 ns }
+| params  n
+| witness n=1
+| spec cell:
+|   resource { qubits_min: 1 total, qubits: 4 total, runtime_min: 900 ns, runtime: 1800 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 3 qubits/us }
+| gadget cell[data: 1, ancilla: 3, c: 0, syndrome: 0](base) spans 1800 ns:
+|   @0 ns  request_ancilla  count=3  ancilla[base:base + 2]
+|   @900 ns  release_ancilla  count=3  ancilla[base:base + 2]
+|   @1000 ns  H  data[0]
+| spec program:
+|   resource { qubits_min: 1 total, qubits: 4 total, runtime_min: 900 ns, runtime: 1817 ns }
+| program[data: 1, ancilla: 3*n, c: 0, syndrome: 0]:
+|   for 0 <= i < n every 1800 ns:
+|     @17 ns  call cell(3*i)
+
+listing l3 from FormalRV/Examples/GuardedInstrument/closed_private_calls.sysprog
+
+case test_ancilla_volume_is_two_qubits_in_900_ns
+  of l1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_borrowed_port_remains_locked_after_its_last_gate
+  of l1
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 251 ns, measure_ns: 503 ns, reset_ns: 900 ns, route_latency_ns: 777 ns, decoder_latency_ns: 1600 ns, magic_state_latency_ns: 6100 ns, pauli_frame_update_ns: 257 ns }
+  after 14 |   @1300 ns  H  data[0]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_larger_request_at_same_latency_requires_more_bandwidth
+  of l2
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=14
+
+case test_machine_qubits_include_the_private_block
+  of l1
+  line 1 | machine { qubits: 2 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 251 ns, measure_ns: 503 ns, reset_ns: 900 ns, route_latency_ns: 777 ns, decoder_latency_ns: 1600 ns, magic_state_latency_ns: 6100 ns, pauli_frame_update_ns: 257 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_manual_counts_and_return_horizons
+  of l3
+  in closed_private_calls.sysprog
+  line 3 | witness n=0
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 3 total, runtime_min: 0 ns, runtime: 0 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_manual_counts_and_return_horizons.2
+  of l1
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 251 ns, measure_ns: 503 ns, reset_ns: 900 ns, route_latency_ns: 777 ns, decoder_latency_ns: 1600 ns, magic_state_latency_ns: 6100 ns, pauli_frame_update_ns: 257 ns }
+  note the Python VM: PASS time=1154 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1817 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_manual_counts_and_return_horizons.3
+  of l3
+  note the Python VM: PASS time=6554 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7217 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_manual_counts_and_return_horizons.4
+  of l3
+  in closed_private_calls.sysprog
+  line 3 | witness n=31
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 3 total, runtime_min: 900 ns, runtime: 55817 ns }
+  note the Python VM: PASS time=55154 qubits=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=55817 peak_qubits_upper_bound=3 services=1,0,0,0,0,3 no-findings
+
+case test_physical_slack_does_not_allow_call_overlap
+  of l3
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 1799 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_private_release_is_mandatory_at_return
+  of l1
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 251 ns, measure_ns: 503 ns, reset_ns: 900 ns, route_latency_ns: 777 ns, decoder_latency_ns: 1600 ns, magic_state_latency_ns: 6100 ns, pauli_frame_update_ns: 257 ns }
+  drop 8
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_private_release_waits_for_preparation
+  of l1
+  line 1 | machine { qubits: 3 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 3 qubits/us, gate1q_ns: 137 ns, gate2q_ns: 251 ns, measure_ns: 503 ns, reset_ns: 900 ns, route_latency_ns: 777 ns, decoder_latency_ns: 1600 ns, magic_state_latency_ns: 6100 ns, pauli_frame_update_ns: 257 ns }
+  line 8 |   @899 ns  release_ancilla  count=2  ancilla[base:base + 1]
+  expect status=ERROR code=QUBIT_BUSY line=8
+

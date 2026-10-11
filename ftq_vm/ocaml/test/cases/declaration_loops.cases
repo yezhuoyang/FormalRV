@@ -1,0 +1,54 @@
+listing l1 from FormalRV/Examples/DeclarationLoops/decreasing_fast.sysprog
+
+listing l2 from FormalRV/Examples/DeclarationLoops/decreasing_slow.sysprog
+
+listing l3 from FormalRV/Examples/DeclarationLoops/remainder_fast.sysprog
+
+listing l4 from FormalRV/Examples/DeclarationLoops/remainder_slow.sysprog
+
+case test_actual_addresses_and_machine_sensitive_schedules
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200 peak_qubits_upper_bound=11 services=2,0,0,0,0,0 no-findings
+
+case test_actual_addresses_and_machine_sensitive_schedules.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=11 services=1,0,0,0,0,0 no-findings
+
+case test_actual_addresses_and_machine_sensitive_schedules.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200 peak_qubits_upper_bound=3 services=2,0,0,0,0,0 no-findings
+
+case test_actual_addresses_and_machine_sensitive_schedules.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=3 services=1,0,0,0,0,0 no-findings
+
+case test_budget_and_same_qubit_exclusion
+  of l3
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 199 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_budget_and_same_qubit_exclusion.2
+  of l3
+  in main.sysprog
+  line 5 |   @0 ns  H  data[0]
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_old_last_trip_declarations_are_rejected
+  of l1
+  in main.sysprog
+  line 1 | program[data: 8, ancilla: 0, c: 0, syndrome: 0]:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_old_last_trip_declarations_are_rejected.2
+  of l3
+  in main.sysprog
+  line 1 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  expect status=ERROR code=REGISTER_BOUNDS line=8
+
+case test_parallel_gate_capacity_is_required
+  of l3
+  in remainder_fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

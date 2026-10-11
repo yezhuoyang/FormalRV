@@ -1,0 +1,60 @@
+listing l1 from FormalRV/Examples/CallStorage/returned_magic_relocated.sysprog
+
+case test_actual_rebound_call_preserves_resource_profile
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_each_machine_service_capacity_is_required
+  of l1
+  in returned_magic_relocated.sysprog
+  line 1 | machine { qubits: 8 total, factories: 0 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_machine_service_capacity_is_required.2
+  of l1
+  in returned_magic_relocated.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 0 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_machine_service_capacity_is_required.3
+  of l1
+  in returned_magic_relocated.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 0 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_machine_service_capacity_is_required.4
+  of l1
+  in returned_magic_relocated.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_machine_service_capacity_is_required.5
+  of l1
+  in returned_magic_relocated.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_machine_service_capacity_is_required.6
+  of l1
+  in returned_magic_relocated.sysprog
+  line 1 | machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 0 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_workspace_must_be_released_before_return
+  of l1
+  in produceMagic.sysprog
+  drop 4
+  expect status=ERROR code=GADGET_RETURN_SPEC line=12
+
+case test_release_must_use_returned_identity
+  of l1
+  in main.sysprog
+  line 3 |   @6000 ns  release_ancilla  count=1  ancilla[0]
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_return_does_not_make_factory_work_complete_early
+  of l1
+  in main.sysprog
+  line 3 |   @5999 ns  release_ancilla  count=1  ancilla[40]
+  expect status=ERROR code=QUBIT_BUSY line=14
+

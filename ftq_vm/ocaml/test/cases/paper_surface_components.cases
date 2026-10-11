@@ -1,0 +1,96 @@
+listing l1 from FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25/one.sysprog
+
+listing l2 from FormalRV/Audit/Resource/PaperInputs/components/Gidney2025Surface25/two.sysprog
+
+listing l3 from FormalRV/Audit/Resource/PaperInputs/components/GE2021Surface27/one.sysprog
+
+listing l4 from FormalRV/Audit/Resource/PaperInputs/components/GE2021Surface27/two.sysprog
+
+listing l5 from FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Surface7/one.sysprog
+
+listing l6 from FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Surface7/two.sysprog
+
+case test_each_used_capacity_is_binding_when_reduced
+  of l1
+  machine qubits 625
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_used_capacity_is_binding_when_reduced.2
+  of l1
+  machine max_parallel_gates 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_used_capacity_is_binding_when_reduced.3
+  of l1
+  machine decoders 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_used_capacity_is_binding_when_reduced.4
+  of l1
+  machine classical_data_bandwidth 62
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_used_capacity_is_binding_when_reduced.5
+  of l1
+  machine qubit_routing_bandwidth 4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_each_used_capacity_is_binding_when_reduced.6
+  of l1
+  machine ancilla_bandwidth 3
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_longer_primitive_latencies_invalidate_the_existing_schedule
+  of l1
+  machine gate1q_ns 26
+  expect status=ERROR code=QUBIT_BUSY line=13
+
+case test_longer_primitive_latencies_invalidate_the_existing_schedule.2
+  of l1
+  machine gate2q_ns 51
+  expect status=ERROR code=QUBIT_BUSY line=15
+
+case test_longer_primitive_latencies_invalidate_the_existing_schedule.3
+  of l1
+  machine measure_ns 551
+  expect status=ERROR code=QUBIT_BUSY line=17
+
+case test_longer_primitive_latencies_invalidate_the_existing_schedule.4
+  of l1
+  machine reset_ns 251
+  expect status=ERROR code=QUBIT_BUSY line=12
+
+case test_longer_primitive_latencies_invalidate_the_existing_schedule.5
+  of l1
+  machine route_latency_ns 1001
+  expect status=ERROR code=QUBIT_BUSY line=14
+
+case test_longer_primitive_latencies_invalidate_the_existing_schedule.6
+  of l1
+  machine decoder_latency_ns 10001
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_six_directly_compiled_components_match_hand_counts
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1261000 peak_qubits_upper_bound=626 services=1,0,1,63,5,4 no-findings
+
+case test_six_directly_compiled_components_match_hand_counts.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2512000 peak_qubits_upper_bound=626 services=1,0,1,125,5,4 no-findings
+
+case test_six_directly_compiled_components_match_hand_counts.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2144000 peak_qubits_upper_bound=730 services=1,0,1,61,4,3 no-findings
+
+case test_six_directly_compiled_components_match_hand_counts.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4276000 peak_qubits_upper_bound=730 services=1,0,1,122,4,3 no-findings
+
+case test_six_directly_compiled_components_match_hand_counts.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=96400000 peak_qubits_upper_bound=50 services=1,0,1,1,1,1 no-findings
+
+case test_six_directly_compiled_components_match_hand_counts.6
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=191800000 peak_qubits_upper_bound=50 services=1,0,1,1,1,1 no-findings
+

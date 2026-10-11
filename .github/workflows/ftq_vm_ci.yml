@@ -54,7 +54,8 @@ jobs:
           lake build nexpr_canon
           test -x .lake/build/bin/nexpr_canon
       # The OCaml VM's own tests (owner rule of 2026-10-11: checkers and their tests are OCaml):
-      # ftq_vm/ocaml/test runs the built VM on fixture listings and compares verdict fields.
+      # ftq_vm/ocaml/test runs the built VM on fixture listings and on the cases of test/cases
+      # (the listings the Python VM's tests ran) and compares verdict fields.
       - name: Resource VM tests (dune)
         run: opam exec -- dune runtest --root ftq_vm/ocaml
       - name: Production VM tests

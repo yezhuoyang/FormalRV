@@ -1,0 +1,209 @@
+listing l1 from FormalRV/Examples/EncoderPhase/nested_readout.sysprog
+
+listing l2
+| machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 900 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+| spec sample:
+|   resource { qubits: 2 total, runtime: 2600 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget sample[data: 0, ancilla: count, c: 0, syndrome: 1](base, record, count) spans 2600 ns:
+|   @0 ns  request_ancilla  count=count  ancilla[base]
+|   @900 ns  H  ancilla[base]
+|   @975 ns  route  ancilla[base:base + count - 1]
+|   @1375 ns  CNOT  ancilla[base], ancilla[base + 1]
+|   @1500 ns  measure  basis=Z  ancilla[base + 1]  -> syndrome[record]
+|   @1750 ns  release_ancilla  count=count  ancilla[base]
+|   @1750 ns  syndrome[record] -> decode_syndrome  rounds=1
+| spec batch:
+|   resource { qubits: 2 total, runtime: 5200 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget batch[data: 0, ancilla: 4, c: 0, syndrome: 2](base, rec) spans 5200 ns:
+|   for 0 <= lane < 2 every 2600 ns:
+|     @0 ns  call sample(base + 2*lane, rec + lane, 2)
+| spec program:
+|   resource { qubits: 5 total, runtime: 5200 ns }
+| program[data: 1, ancilla: 8, c: 0, syndrome: 4]:
+|   for 0 <= lane < 2 every 0 ns:
+|     @0 ns  call batch(4*lane, 2*lane)
+
+listing l3
+| machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 150 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+| spec sample:
+|   resource { qubits: 2 total, runtime: 2375 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget sample[data: 0, ancilla: count, c: 0, syndrome: 1](base, record, count) spans 2375 ns:
+|   @0 ns  request_ancilla  count=count  ancilla[base]
+|   @600 ns  H  ancilla[base]
+|   @750 ns  route  ancilla[base:base + count - 1]
+|   @1150 ns  CNOT  ancilla[base], ancilla[base + 1]
+|   @1275 ns  measure  basis=Z  ancilla[base + 1]  -> syndrome[record]
+|   @1525 ns  release_ancilla  count=count  ancilla[base]
+|   @1525 ns  syndrome[record] -> decode_syndrome  rounds=1
+| spec batch:
+|   resource { qubits: 2 total, runtime: 4750 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget batch[data: 0, ancilla: 4, c: 0, syndrome: 2](base, rec) spans 4750 ns:
+|   for 0 <= lane < 2 every 2375 ns:
+|     @0 ns  call sample(base + 2*lane, rec + lane, 2)
+| spec program:
+|   resource { qubits: 5 total, runtime: 4750 ns }
+| program[data: 1, ancilla: 8, c: 0, syndrome: 4]:
+|   for 0 <= lane < 2 every 0 ns:
+|     @0 ns  call batch(4*lane, 2*lane)
+
+listing l4
+| machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 800 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+| spec sample:
+|   resource { qubits: 2 total, runtime: 2700 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget sample[data: 0, ancilla: count, c: 0, syndrome: 1](base, record, count) spans 2700 ns:
+|   @0 ns  request_ancilla  count=count  ancilla[base]
+|   @600 ns  H  ancilla[base]
+|   @675 ns  route  ancilla[base:base + count - 1]
+|   @1475 ns  CNOT  ancilla[base], ancilla[base + 1]
+|   @1600 ns  measure  basis=Z  ancilla[base + 1]  -> syndrome[record]
+|   @1850 ns  release_ancilla  count=count  ancilla[base]
+|   @1850 ns  syndrome[record] -> decode_syndrome  rounds=1
+| spec batch:
+|   resource { qubits: 2 total, runtime: 5400 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget batch[data: 0, ancilla: 4, c: 0, syndrome: 2](base, rec) spans 5400 ns:
+|   for 0 <= lane < 2 every 2700 ns:
+|     @0 ns  call sample(base + 2*lane, rec + lane, 2)
+| spec program:
+|   resource { qubits: 5 total, runtime: 5400 ns }
+| program[data: 1, ancilla: 8, c: 0, syndrome: 4]:
+|   for 0 <= lane < 2 every 0 ns:
+|     @0 ns  call batch(4*lane, 2*lane)
+
+listing l5
+| machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 500 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+| spec sample:
+|   resource { qubits: 2 total, runtime: 2550 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget sample[data: 0, ancilla: count, c: 0, syndrome: 1](base, record, count) spans 2550 ns:
+|   @0 ns  request_ancilla  count=count  ancilla[base]
+|   @600 ns  H  ancilla[base]
+|   @675 ns  route  ancilla[base:base + count - 1]
+|   @1075 ns  CNOT  ancilla[base], ancilla[base + 1]
+|   @1200 ns  measure  basis=Z  ancilla[base + 1]  -> syndrome[record]
+|   @1700 ns  release_ancilla  count=count  ancilla[base]
+|   @1700 ns  syndrome[record] -> decode_syndrome  rounds=1
+| spec batch:
+|   resource { qubits: 2 total, runtime: 5100 ns, gates: 1 total, factories: 0 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }
+| gadget batch[data: 0, ancilla: 4, c: 0, syndrome: 2](base, rec) spans 5100 ns:
+|   for 0 <= lane < 2 every 2550 ns:
+|     @0 ns  call sample(base + 2*lane, rec + lane, 2)
+| spec program:
+|   resource { qubits: 5 total, runtime: 5100 ns }
+| program[data: 1, ancilla: 8, c: 0, syndrome: 4]:
+|   for 0 <= lane < 2 every 0 ns:
+|     @0 ns  call batch(4*lane, 2*lane)
+
+case test_all_used_capacity_limits_are_sensitive
+  of l1
+  in nested_readout.sysprog
+  line 1 | machine { qubits: 4 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_capacity_limits_are_sensitive.2
+  of l1
+  in nested_readout.sysprog
+  line 1 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_capacity_limits_are_sensitive.3
+  of l1
+  in nested_readout.sysprog
+  line 1 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_capacity_limits_are_sensitive.4
+  of l1
+  in nested_readout.sysprog
+  line 1 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 7 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_capacity_limits_are_sensitive.5
+  of l1
+  in nested_readout.sysprog
+  line 1 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 9 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_all_used_capacity_limits_are_sensitive.6
+  of l1
+  in nested_readout.sysprog
+  line 1 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 7 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_complete_quantum_density_and_all_four_records
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4600 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 no-findings
+
+case test_conflicts_and_incomplete_protocol_are_rejected
+  of l1
+  in sample.sysprog
+  line 4 |   @600 ns  route  ancilla[base:base + count - 1]
+  expect status=ERROR code=QUBIT_BUSY line=7
+
+case test_conflicts_and_incomplete_protocol_are_rejected.2
+  of l1
+  in sample.sysprog
+  line 8 |   @1200 ns  syndrome[record] -> decode_syndrome  rounds=1
+  expect status=ERROR code=RECORD_NOT_READY line=11
+
+case test_conflicts_and_incomplete_protocol_are_rejected.3
+  of l1
+  in main.sysprog
+  line 3 |     @0 ns  call batch(2*lane, 2*lane)
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=20
+
+case test_conflicts_and_incomplete_protocol_are_rejected.4
+  of l1
+  in main.sysprog
+  line 3 |     @0 ns  call batch(4*lane, 0)
+  expect status=ERROR code=LOOP_RECORD_NOT_READY line=20
+
+case test_conflicts_and_incomplete_protocol_are_rejected.5
+  of l1
+  in sample.sysprog
+  line 7 |   
+  expect status=ERROR code=GADGET_BUDGET line=21
+
+case test_conflicts_and_incomplete_protocol_are_rejected.6
+  of l1
+  in sample.sysprog
+  line 4 |   
+  note the Python VM: FAIL ROUTE_REQUIRED line=8
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4600 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 protocol_findings.gate_without_route.count=4 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case test_conflicts_and_incomplete_protocol_are_rejected.7
+  of l1
+  in batch.sysprog
+  line 3 |     @0 ns  call sample(base + 2*lane, rec + lane, 1)
+  expect status=ERROR code=ARITY line=7
+
+case test_each_latency_changes_the_concrete_upper_bound
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5200 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 no-findings
+
+case test_each_latency_changes_the_concrete_upper_bound.2
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4750 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 no-findings
+
+case test_each_latency_changes_the_concrete_upper_bound.3
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5400 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 no-findings
+
+case test_each_latency_changes_the_concrete_upper_bound.4
+  of l3
+  line 1 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 200 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 850 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  line 7 |   @675 ns  route  ancilla[base:base + count - 1]
+  line 8 |   @1075 ns  CNOT  ancilla[base], ancilla[base + 1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4750 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 no-findings
+
+case test_each_latency_changes_the_concrete_upper_bound.5
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5100 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 no-findings
+
+case test_each_latency_changes_the_concrete_upper_bound.6
+  of l4
+  line 1 | machine { qubits: 5 total, decoders: 2 total, factories: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 10 qubits/us, ancilla_bandwidth: 8 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 75 ns, gate2q_ns: 125 ns, measure_ns: 250 ns, reset_ns: 600 ns, route_latency_ns: 400 ns, decoder_latency_ns: 1250 ns, magic_state_latency_ns: 900 ns, pauli_frame_update_ns: 50 ns }
+  line 8 |   @1075 ns  CNOT  ancilla[base], ancilla[base + 1]
+  line 9 |   @1200 ns  measure  basis=Z  ancilla[base + 1]  -> syndrome[record]
+  line 10 |   @1450 ns  release_ancilla  count=count  ancilla[base]
+  line 11 |   @1450 ns  syndrome[record] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5400 peak_qubits_upper_bound=5 services=2,0,2,8,10,8 no-findings
+

@@ -28,7 +28,7 @@ Q_{\rm peak}&=729+1=730.
 
 Reset, routing and measurement contribute the first term; one-qubit and two-qubit gates contribute the next two. Final decoding adds 12,000 ns. Releasing each check ancilla allows reuse: a large historical address range is not a large simultaneous qubit count.
 
-The independent Python VM agrees with this calculation and the other five baseline cases. A read-only replay during this README revision returned `COMPONENTS_PASS`; the saved evidence is [VM_AUDIT.json](VM_AUDIT.json).
+The resource VM (`ftq_vm/ocaml`, the evaluator of record) validates the six baseline listings at exactly these figures, with no protocol finding; its test holds them as cases ([paper_surface_components.cases](../../../../../ftq_vm/ocaml/test/cases/paper_surface_components.cases)).
 
 | Baseline component | One round + decode | Two rounds + decode | Peak qubits |
 |---|---:|---:|---:|
@@ -40,20 +40,19 @@ These are upper bounds for particular serialized schedules. Their slow rounds do
 
 ## Reproduce
 
-From the repository root, this replays all six baseline cases and checks the hand formulas **without rewriting the saved report**:
+From the repository root, the VM's test runs the six baseline cases and the twelve controls below:
 
-```powershell
-python -c "from scripts.vm_audits.audit_paper_surface_components import audit; print(audit()['status'])"
+```sh
+dune runtest --root ftq_vm/ocaml
 ```
 
-To regenerate `VM_AUDIT.json`, run the [same audit as a module](../../../../../scripts/vm_audits/audit_paper_surface_components.py):
+One listing by hand:
 
-```powershell
-python -m scripts.vm_audits.audit_paper_surface_components
-python -m unittest ftq_vm.test_paper_surface_components
+```sh
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Audit/Resource/PaperInputs/components/GE2021Surface27/one.sysprog --json --validate-resources
 ```
 
-Compilation uses each fixture's `.qec`, `.machine` and `.sysspec` inputs; [the compiler guide](../../../../../compiler/README.md) explains the direct text entry point. The surface-component tests exercise capacity reductions and increased primitive latencies. These circuits request no magic states, so they do not test factory capacity or production time.
+Compilation uses each fixture's `.qec`, `.machine` and `.sysspec` inputs; [the compiler guide](../../../../../compiler/README.md) explains the direct text entry point. The twelve controls change one machine field of the surface-25 one-round listing: each of the six capacities lowered below its use is refused (`CAPACITY_NOT_ADMITTED`), and each of the six primitive latencies raised by 1 ns is refused (`QUBIT_BUSY`, or `PROGRAM_BUDGET` for the decoder latency). These circuits request no magic states, so they do not test factory capacity or production time.
 
 ## What the checks mean
 

@@ -1,0 +1,70 @@
+listing l1 from FormalRV/Examples/GuardedInstrument/nested_ssa.sysprog
+
+listing l2 from FormalRV/Examples/SystemAudit/factory.sysprog
+
+case test_callee_cannot_capture_callers_loop_binder
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=1
+  in sense.sysprog
+  line 2 |   @0 ns  measure  basis=Z  data[0]  -> c[j]
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  expect status=ERROR code=UNBOUND_PARAMETER line=7
+
+case test_duplicate_call_record_frame_is_refused
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=2
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 4000 ns, runtime: 8000 ns }
+  in main.sysprog
+  line 3 |     @0 ns  call batch(i)
+  note the Python VM (audit_potential_ssa): FAIL SSA_POTENTIAL_RECORD line=7
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=1
+
+case test_false_guard_does_not_hide_a_potential_duplicate
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  in main.sysprog
+  after 3 |   when c[1:0]:
+  after 3 |     @4000 ns  measure  basis=Z  data[0]  -> c[0]
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_large_history_does_not_enumerate_boolean_paths
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=12500
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 25000000 ns, runtime: 50000000 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=50000000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_missing_and_recursive_calls_do_not_become_empty_audits
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  in main.sysprog
+  line 3 |     @0 ns  call missing(2*i)
+  expect status=ERROR code=UNKNOWN_GADGET line=21
+
+case test_missing_and_recursive_calls_do_not_become_empty_audits.2
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=1
+  in batch.sysprog
+  line 3 |     @0 ns  call batch(base+j)
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  expect status=ERROR code=RECURSION line=16
+
+case test_retired_allocations_and_factory_workspace_stay_in_history
+  of l2
+  in main.sysprog
+  after 6 |   @6000 ns  request_ancilla  count=2  ancilla[1:2]
+  expect status=ERROR code=SSA_REALLOCATION line=12
+

@@ -260,10 +260,21 @@ per-frame findings on stderr (diagnostics; no field depends on it).
 
 ## Tests
 
-`cd ftq_vm/ocaml && dune runtest` builds the VM and runs `test/vm_verdicts` (OCaml, standard
-library only) on the fixture listings of `test/fixtures`, comparing verdict fields with
-`test/expected.tsv`. New VM tests go there (owner rule of 2026-10-11: checkers and their tests
-are OCaml).
+`dune runtest --root ftq_vm/ocaml` builds the VM and runs `test/vm_verdicts` (OCaml, standard
+library only), which compares fields of the VM's verdict on each listing with what is written
+down for it:
+
+- `test/expected.tsv`: one row per run of a fixture listing of `test/fixtures`.
+- `test/cases/<subject>.cases`: listings and cases. A listing is written in the file or names a
+  committed listing (`listing NAME from PATH`, a file or a stage folder); a case is a listing
+  with line changes and the expected fields. The format is described at the top of
+  `test/vm_verdicts.ml`. The 2,281 cases of 2026-10-11 are the listings the Python VM's tests
+  ran (`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`, section 8), each with this VM's
+  verdict; where the Python VM judged differently the case has a `note`.
+
+`vm_verdicts ... --actual` prints the `expect` line the VM gives each case now, for a change that
+is meant to move verdicts. New VM tests go to these two places (owner rule of 2026-10-11:
+checkers and their tests are OCaml).
 
 ## Resource rules
 

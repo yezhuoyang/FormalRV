@@ -1,0 +1,96 @@
+listing l1 from FormalRV/Examples/CallStorage/returned_magic.sysprog
+
+listing l2 from FormalRV/Examples/CallStorage/nested_return.sysprog
+
+listing l3 from FormalRV/Examples/LeaseTransfer/nested_transfer.sysprog
+
+case test_magic_output_and_factory_workspace
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_magic_output_and_factory_workspace.2
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call produceMagic(0)
+  line 3 |   @6137 ns  release_ancilla  count=1  ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6137 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_magic_output_and_factory_workspace.3
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 1000006000 ns }
+  in main.sysprog
+  line 2 |   @1000000000 ns  call produceMagic(0)
+  line 3 |   @1000006000 ns  release_ancilla  count=1  ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000006000 peak_qubits_upper_bound=3 services=1,1,1,1,1,1 no-findings
+
+case test_magic_workspace_is_counted_after_clock_transport
+  of l1
+  in returned_magic.sysprog
+  line 1 | machine { qubits: 2 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 3 total, runtime: 6137 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call produceMagic(0)
+  line 3 |   @6137 ns  release_ancilla  count=1  ancilla[0]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_nested_prepare_release
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_nested_prepare_release.2
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1237 ns }
+  in main.sysprog
+  line 2 |   @137 ns  call outer(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1237 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_nested_prepare_release.3
+  of l2
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 1 total, runtime: 1000001100 ns }
+  in main.sysprog
+  line 2 |   @1000000000 ns  call outer(0)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000001100 peak_qubits_upper_bound=1 services=1,0,0,0,0,1 no-findings
+
+case test_nested_private_return_to_caller
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1300 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_nested_private_return_to_caller.2
+  of l3
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1437 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  line 3 |   @237 ns  call work(0, 0)
+  line 4 |   @1337 ns  H  ancilla[0]
+  line 5 |   @1437 ns  release_ancilla  count=1  ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1437 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_nested_private_return_to_caller.3
+  of l3
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1000001300 ns }
+  in main.sysprog
+  line 2 |   @1000000000 ns  H  data[0]
+  line 3 |   @1000000100 ns  call work(0, 0)
+  line 4 |   @1000001200 ns  H  ancilla[0]
+  line 5 |   @1000001300 ns  release_ancilla  count=1  ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000001300 peak_qubits_upper_bound=2 services=1,0,0,0,0,1 no-findings
+
+case test_private_return_is_not_available_one_nanosecond_early
+  of l3
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 2 total, runtime: 1437 ns }
+  in main.sysprog
+  line 2 |   @137 ns  H  data[0]
+  line 3 |   @237 ns  call work(0, 0)
+  line 4 |   @1336 ns  H  ancilla[0]
+  line 5 |   @1437 ns  release_ancilla  count=1  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=19
+

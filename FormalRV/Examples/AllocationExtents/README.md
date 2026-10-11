@@ -52,7 +52,7 @@ The bandwidth-2 work floor is 1000 ns and need not equal its 1100 ns concrete up
 - `Bounds.lean`: mandatory-work bound and constrained-machine optimality.
 - `compiler/test/allocation_extents.ml`: 15 compiler controls, including short/long surgery bands,
   stale physical bases, symbolic uncertainty and conditional ownership.
-- `ftq_vm/test_allocation_extents.py`: independent executions and capacity/latency mutations.
+- `ftq_vm/ocaml/test/cases/allocation_extents.cases`: independent executions and capacity/latency mutations.
 - `VM_AUDIT.json`: hashed QEC/system artifacts with actual VM results.
 
 Run the compiler fixture with `--export FormalRV/Examples/AllocationExtents` and the machine
@@ -60,7 +60,7 @@ input `FormalRV/Examples/PhysicalRanges/fast.sysprog` (paths relative to the rep
 when running from `compiler`, prefix both paths with `../`). Its test executable requires the
 flag plus both paths. `--export-old` is historical and must fail under the corrected compiler.
 Build `FormalRV.Examples.AllocationExtents.Bounds` with Lake. Run
-`python -m unittest ftq_vm.test_allocation_extents`, then
+`dune runtest --root ftq_vm/ocaml`, then
 `python scripts/vm_audits/audit_allocation_extents.py FormalRV/Examples/AllocationExtents/VM_AUDIT.json`.
 
 This closes the demonstrated physical-band escape and descriptor-width omissions. It does not
@@ -75,7 +75,7 @@ The local [Resources.lean](Resources.lean) states the checked obligations. From 
 
 ```sh
 lake build FormalRV.Examples.AllocationExtents.Resources
-python -m unittest ftq_vm.test_allocation_extents
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

@@ -1,0 +1,122 @@
+listing l1 from FormalRV/Examples/GuardedInstrument/nested_ssa.sysprog
+
+listing l2
+| machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 3 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 6000 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 1500 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 250 ns }
+| spec program:
+|   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 4000 ns, runtime: 11000 ns }
+| params n
+| witness n=1
+| program[data: 1, ancilla: 0, c: 1, syndrome: 0]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @500 ns  c[0] -> decode_syndrome  rounds=1
+|   for 0 <= i < n every 9000 ns:
+|     @2000 ns  c[0] -> pauli_frame_update
+|     when c[0]:
+|       @2250 ns  H  data[0]
+
+case test_batch_contract_must_cover_child_decoder_jobs
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=1
+  in batch.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+
+case test_classical_bandwidth_cannot_be_borrowed_from_a_later_idle_gap
+  of l1
+  in nested_ssa.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  note the Python VM (audit_potential_ssa): PASS time=None qubits=None
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_decoder_capacity_is_required_by_each_call
+  of l1
+  in nested_ssa.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 0 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_every_small_path_matches_manual_time_space_and_traffic
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=0
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 0 ns, runtime: 0 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 services=0,0,0,0,0,0 no-findings
+
+case test_every_small_path_matches_manual_time_space_and_traffic.2
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  note the Python VM (over all guard paths): PASS time=3875 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_every_small_path_matches_manual_time_space_and_traffic.3
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=2
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 4000 ns, runtime: 8000 ns }
+  note the Python VM (over all guard paths): PASS time=7875 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_every_small_path_matches_manual_time_space_and_traffic.4
+  of l1
+  note the Python VM (over all guard paths): PASS time=11875 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_every_small_path_matches_manual_time_space_and_traffic.5
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=4
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 8000 ns, runtime: 16000 ns }
+  note the Python VM (over all guard paths): PASS time=15875 qubits=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=16000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_longer_gate_reaches_the_same_declared_call_boundary
+  of l1
+  in nested_ssa.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 250 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_observed_finish_cannot_justify_a_larger_lower_bound
+  of l1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 6501 ns, runtime: 12000 ns }
+  note the Python VM (over all guard paths): FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_one_ns_longer_decode_breaks_selector_readiness
+  of l1
+  in nested_ssa.sysprog
+  line 1 | machine { qubits: 1 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 2 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 125 ns, gate2q_ns: 250 ns, measure_ns: 500 ns, reset_ns: 800 ns, route_latency_ns: 750 ns, decoder_latency_ns: 1001 ns, magic_state_latency_ns: 6000 ns, pauli_frame_update_ns: 250 ns }
+  line 3 | witness n=1
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 2000 ns, runtime: 4000 ns }
+  expect status=ERROR code=RECORD_UNDECODED line=9
+
+case test_optional_work_is_not_a_mandatory_lower_bound
+  of l2
+  note the Python VM (over all guard paths): FAIL LOWER_BOUND_UNSUPPORTED line=0
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8250 peak_qubits_upper_bound=1 services=1,0,1,4,0,0 no-findings
+
+case test_parent_call_windows_exclude_sharing_even_with_physical_slack
+  of l1
+  in nested_ssa.sysprog
+  line 3 | witness n=2
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 1 total, runtime_min: 4000 ns, runtime: 8000 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 3999 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+

@@ -1,0 +1,96 @@
+listing l1 from FormalRV/Examples/PhysicalRanges/empty.sysprog
+
+listing l2 from FormalRV/Examples/PhysicalRanges/single.sysprog
+
+listing l3 from FormalRV/Examples/PhysicalRanges/fast.sysprog
+
+listing l4 from FormalRV/Examples/PhysicalRanges/slow.sysprog
+
+listing l5 from FormalRV/Examples/PhysicalRanges/split_factory.sysprog
+
+case test_compiler_outputs_and_exact_retirement
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 services=0,0,0,0,0,0 no-findings
+
+case test_compiler_outputs_and_exact_retirement.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=1 services=0,0,0,0,0,1 no-findings
+
+case test_compiler_outputs_and_exact_retirement.3
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=4 services=0,0,0,0,0,4 no-findings
+
+case test_compiler_outputs_and_exact_retirement.4
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2000 peak_qubits_upper_bound=4 services=0,0,0,0,0,2 no-findings
+
+case test_readiness_and_release
+  of l3
+  in main.sysprog
+  line 3 |   @999 ns  release_ancilla  count=4  ancilla[0:3]
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_readiness_and_release.2
+  of l3
+  in main.sysprog
+  drop 3
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_shape_and_declaration
+  of l3
+  in main.sysprog
+  line 2 |   @0 ns  request_ancilla  count=4  ancilla[0:2]
+  expect status=ERROR code=ALLOCATION_SHAPE line=7
+
+case test_shape_and_declaration.2
+  of l3
+  in main.sysprog
+  line 2 |   @0 ns  request_ancilla  count=4  ancilla[1:0]
+  expect status=ERROR code=ALLOCATION_SHAPE line=7
+
+case test_shape_and_declaration.3
+  of l3
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 3, c: 0, syndrome: 0]:
+  expect status=ERROR code=REGISTER_BOUNDS line=7
+
+case test_shared_bandwidth_is_size_over_duration
+  of l3
+  in fast.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 3 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_shared_bandwidth_is_size_over_duration.2
+  of l4
+  in slow.sysprog
+  line 2 | machine { qubits: 4 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 2000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_space_and_budget
+  of l3
+  in fast.sysprog
+  line 2 | machine { qubits: 3 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 4 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_space_and_budget.2
+  of l3
+  in main.spec.sysprog
+  line 2 |   resource { qubits: 4 total, runtime: 999 ns }
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_split_factory_cannot_omit_workspace_release_or_capacity
+  of l5
+  in main.sysprog
+  drop 4
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_split_factory_cannot_omit_workspace_release_or_capacity.2
+  of l5
+  in split_factory.sysprog
+  line 2 | machine { qubits: 6 total, decoders: 1 total, factories: 0 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 100 ns, reset_ns: 1000 ns, route_latency_ns: 500 ns, decoder_latency_ns: 200 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_split_factory_workspace_return
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=6 services=0,1,0,0,0,1 no-findings
+

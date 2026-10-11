@@ -43,7 +43,7 @@ be checked independently after any schedule change.
 
 `Controls.lean` tests wrong/missing Pauli annotations, wrong placement, extra operations,
 hidden records, reuse after release, workspace aliasing, duplicate record writes, and
-distinct classical namespaces. `ftq_vm/test_direct_frames.py` independently checks the
+distinct classical namespaces. `ftq_vm/ocaml/test/cases/direct_frames.cases` independently checks the
 hand arithmetic and rejects changed latency, insufficient qubits and shared gadget inputs.
 These pure frame examples intentionally have zero service demand; the existing machine
 sensitivity examples and VM suite exercise gates, decoding, factories and all bandwidths.
@@ -75,7 +75,7 @@ The local [Controls.lean](Controls.lean) states the checked obligations. From th
 
 ```sh
 lake build FormalRV.Examples.DirectFrames.Controls
-python -m unittest ftq_vm.test_direct_frames
+dune runtest --root ftq_vm/ocaml
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
