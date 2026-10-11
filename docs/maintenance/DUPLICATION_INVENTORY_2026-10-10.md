@@ -6,6 +6,14 @@ Read-only survey of `C:\Users\yezhu\GitRepos\FormalRV` at `9da114a3` plus the un
 
 "Users" counts Lean files that name the identifier in code, outside the defining file; for generic names (`Prog`, `Triple`) only files that import the defining module. A "tie" is a theorem whose statement names both functions; none found does not prove none exists.
 
+## Owner decisions (2026-10-10)
+
+- **Listing evaluators.** The OCaml VM (`ftq_vm/ocaml/resource_vm.ml`) is the evaluator of record. The Python evaluators (`sysprog.py`, `backend/`) become test-only oracles, named and placed as such. `System/VM.lean` stays only if tied to the interpreters the proofs use; otherwise it is documented as a model.
+- **Modules outside every target.** Delete those that no doc, script, CI file or importer names (after a per-module check); repair the cited ones and add the repaired suites to a build target.
+- **Per-example boilerplate.** Each repeated theorem shape becomes one lemma over the example's data; the examples call it. It is not exempt from the duplicate-lemma guard.
+- **Call-memory `Triple`.** It is a different judgment: rename it. `Hoare.Triple` is the only triple; the guard refuses any new triple-shaped definition not built from it.
+- Still open: whether `QECProg` and `PPMProg` are stages or rivals; `compile`/`compileK`/`compileKW` as one compiler or rails; whether `.qec` and `.sysprog` specs stay resource-only; which twin of each pair survives.
+
 ## Baseline and state of the guards
 
 | Measure | Today |
