@@ -1291,6 +1291,11 @@
  (libraries formalrv_compile unix))
 
 (test
+ (name derive_checks)
+ (modules derive_checks)
+ (libraries formalrv_compile unix))
+
+(test
  (name c2_recycle)
  (modules c2_recycle)
  (libraries formalrv_compile))
