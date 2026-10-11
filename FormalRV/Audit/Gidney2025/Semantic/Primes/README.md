@@ -6,12 +6,14 @@ Relate each prime’s discrete-log computation and residue contribution to the a
 
 **Example.** The i-th iteration uses the i-th prime and its tables. Repeating one fixed prime’s contribution would not establish the prime-indexed invariant.
 
+**Window residues (S2 stage 6, T1).** [HoareResidueWindowWord](HoareResidueWindowWord.lean): the residue of prime i is X(y) mod pAt(i), where X(y) is the product of the W1 window products (each below modN), so X(y) < modN^W1 ≤ resProd(P); modulo modN it is baseG^x · baseH^y'.
+
 ## Continue
 
 - [Coherent](Coherent/README.md)
 
 <details>
-<summary>Proof modules (20)</summary>
+<summary>Proof modules (21)</summary>
 
 - [HoareContributionBounds](HoareContributionBounds.lean)
 - [HoareContributionValues](HoareContributionValues.lean)
@@ -33,6 +35,7 @@ Relate each prime’s discrete-log computation and residue contribution to the a
 - [HoarePrimeReduction](HoarePrimeReduction.lean)
 - [HoarePrimeResidueValue](HoarePrimeResidueValue.lean)
 - [HoarePrimeStepAdmission](HoarePrimeStepAdmission.lean)
+- [HoareResidueWindowWord](HoareResidueWindowWord.lean)
 
 </details>
 
