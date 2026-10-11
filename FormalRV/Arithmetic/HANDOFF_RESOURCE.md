@@ -17,14 +17,13 @@ Each session found most of §3 stale. This is what all five learned.
 ## 0. RUN THESE FIRST — do not trust any number below
 
 ```
-PYTHONIOENCODING=utf-8 python scripts/surveys/census_resource_columns.py  # 20 Arithmetic OPEN
 PYTHONIOENCODING=utf-8 python scripts/checks/check_arith_progs.py                      # expect 16/16
 python scripts/checks/check_orphan_docstring.py                                        # expect 0
 ```
 
 ### ✅✅✅ THE ARITHMETIC WORK LIST IS **EMPTY** — MEASURED 2026-08-25 (SIXTH PASS)
 
-`python scripts/surveys/census_resource_columns.py` returns **ZERO** rows under `FormalRV/Arithmetic/`.
+The census of `resource` lines without a `specCostOK` theorem (a survey script, removed on 2026-10-11) returned **ZERO** rows under `FormalRV/Arithmetic/`.
 Every `.prog` in the tree is complete: `cuccaro` (23/23), `gidney_modadd`, `unarylookup` (10/10),
 `phaseup` (5/5), `babbushqrom` (7/7), `windowed` (9/9), `measuredsqrt` (3/3), `modmult`, `modexp`,
 `MeasAdder`, `runway`, and **`transport` (`adGidneyAt`)**.

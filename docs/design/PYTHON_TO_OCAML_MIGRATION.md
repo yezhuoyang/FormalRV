@@ -73,6 +73,7 @@ gradual, trust path first.
 | 2026-10-11 | The VM's corpus equivalence check in OCaml (`ftq_vm/ocaml/test/vm_equiv`); the `vm-corpus` mode of `scripts/checks/check_perf_equivalence.py` removed after both gave the same totals on 644 listings in five configurations (the script stays for `vm-random` and `compiler-corpus`) | 0 | 557 |
 | 2026-10-11 | The Python audit drivers and the JSON records they wrote, by owner decision ("Deleting both"): all 82 Python files under `FormalRV/Examples/`, 27 of the 36 under `scripts/vm_audits/`, 18 modules of `ftq_vm/` (the seven audit runners, the opaque-call benchmark, eight case builders, the Lean module finder, the machine-sensitivity analysis), and 46 test modules whose every VM call is a case (262 tests), those with a case where the two VMs disagree included: the READMEs that quoted a Python-only refusal now say what the OCaml VM does. 143 JSON records deleted (139 of the 199 under `FormalRV/Examples`, four under `FormalRV/Audit/Resource/PaperInputs`; 8.8 MB). Nineteen cases added for the listings three drivers ran the OCaml VM on (`cainxu_code_blocks`, `resource_paper_scale`, `system_symbolic`): 2,300 cases in 141 files | −173 | 384 |
 | 2026-10-11 | `scripts/validation/legacy/` deleted (25 numerical checks of old revisions and their README; owner: no legacy, no dated code). Nothing imported them; they were cited by name in comments of 16 Lean files (below) and in three dated documents | −25 | 359 |
+| 2026-10-11 | Scripts with no user left among code, CI and drivers: the audit's reproducers and the S2 design checks (`docs/maintenance/soundness-2026-10-10/`, 10 scripts with their outputs; they ran against the program before its repair), `scripts/rewriters/` (4 one-off rewriters that had run, and the record one of them wrote), four surveys of `scripts/surveys` (`census_resource_columns`, `inventory_artifact_bindings`, `measure_expr_sizes`, `survey_chain_graph`), `scripts/artifact_checks/check_zz_system_compilation.py` | −19 | 340 |
 
 ## The test modules that remain (2026-10-11)
 
@@ -99,12 +100,46 @@ something that stays imports them: `audit_cainxu_code_blocks.py` (the LP24 basis
 `audit_resource_paper_scale.py` (three checks under
 `FormalRV/Audit/GidneyEkera2021/Resource/Tools`, `ftq_vm/paper_inputs.py`),
 `audit_paper_architectures.py`, `paper_factory_reference.py`, `audit_system_paper_inputs.py`
-(`scripts/rewriters/repair_paper_extraction_helpers.py`), `audit_current_paper_extraction.py`,
+(`audit_paper_architectures.py`, `audit_paper_local_frames.py`), `audit_current_paper_extraction.py`,
 `audit_paper_local_frames.py`, `audit_encoder_maintenance.py`, `library_sources.py`; and
 `ftq_vm/{paper_inputs,decode_response,small_cases,gadget_service_cases,idle_maintenance_cases,mixed_call_cases}.py`
 (`ftq_vm/symbolic.py` and tests). `scripts/system_resource_{audit,build,cache,workspace}.py` and the
 `proofs.json` / `inputs.json` manifests they read have no caller left but the commands in the
 examples' READMEs and their own two tests.
+
+## Scripts without a user that were kept on 2026-10-11, and why
+
+The reference check of that day (every tracked file that is not a document counts as a user) left these, each waiting for
+one decision or one port:
+
+- `scripts/check_paper_generation.py`: a result gate (the three paper `.qppm` are reproduced from their `.prog`). Its
+  header gives its reason: the compiler's `--check` can print `DIFFERS` and still exit 0. The port is to make that exit
+  non-zero (if it still is not), then the wrapper goes.
+- `scripts/noise/noise_counts.py`: evaluates the `N_L`, `N_T` of a `noise` block; the Gidney2025 faithfulness ledger and
+  Cain-Xu notes name it. An evaluator: to be ported (`compiler/lib/noise_count.ml` prints the block).
+- `scripts/artifact_checks/check_artifact_canonical.py` with `scripts/emitters/CanonExprLines.lean`: is every printed
+  expression its own normal form. The compiler lane decides whether `compiler/test/{canon_service_test,canon_sharing,qec_canonical_text}.ml`
+  already carry the rule.
+- `scripts/artifact_checks/{check_machine_input_cli,check_system_corpus_compilation}.py`: called by
+  `scripts/drivers/CheckSystemResources.ps1` only. The nine PowerShell drivers of `scripts/drivers` (903 lines, not in CI)
+  are the open question; the two scripts go with their driver.
+- `scripts/system_resource_{audit,build,cache,workspace}.py`, their two tests, `scripts/lean_worker_frontend.lean` and the
+  36 `proofs.json` / `inputs.json` manifests under `FormalRV/Examples`: a build cache whose 24 `proofs.json` name 406 Lean
+  modules, 401 of them outside every Lake target (`docs/codemap/outside_targets.txt`). The replacement is a Lake target
+  that lists those modules (or their deletion, if they no longer build); then the family and the manifests go together
+  and the READMEs name the target.
+- `scripts/cliffordt/{gencerts,indep_words,iqft_budget}.py`: the generator of `CliffordTCerts.lean` and two numerical
+  analyses whose results `scripts/cliffordt/README.md` records. They go as one folder with `simcirc.py` and `mutate.py`
+  (named in Lean and OCaml comments) when the generator is ported or its output is declared fixed.
+- `scripts/surveys/ledger_run_arbiters.py`: runs the two papers' own cost estimators (vendored Python under `Library`)
+  against the proved `resource` lines of `RESOURCE_LEDGER.md`. The paper side cannot be ported; the comparison can.
+- `scripts/tests/test_ge2021_{explicit_rotations,folded_tables,padded_arithmetic,recycled_exponents}.py` and
+  `scripts/tests/test_system_contract_input.py`: with the GE2021 tools they import, and with the Python VM.
+
+Removed without a port because another check carries the rule: `scripts/rewriters/clean_program_comments.py` (a program
+file with a `#`). `scripts/check_audit_layout.py` refuses a comment in any program of `FormalRV/Audit`; outside the audit
+folders nothing checks it today (0 of the 7,415 tracked program files contained a `#` on 2026-10-11), and that check
+belongs to the repository guards to be written in OCaml.
 
 ## Comments still to reword (they cite scripts that are gone)
 

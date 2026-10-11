@@ -308,7 +308,7 @@ independently useful. Sizes are working estimates for one person.
 **Phase 0 — prerequisites and baseline (2–3 days).**
 - Commit `compiler/`: 277 files are untracked and 27 modified (`git status --short compiler`),
   so there is no baseline to diff a compiler change against.
-- `scripts/surveys/measure_expr_sizes.py`: per artifact, bytes, longest line, node count and distinct
+- A size survey (`measure_expr_sizes.py`, removed on 2026-10-11 with the other tools of this plan): per artifact, bytes, longest line, node count and distinct
   atom count of every expression; JSON to `compiler/_scratch/expr_sizes/`. Record the numbers
   in this document's §0 table. Measure before and after each sub-step of Phase 4.
 - Inventory of text-bound Lean modules: the 1,017 `from "…"` bindings and the 417 pin modules,
@@ -415,7 +415,7 @@ the owner's); `PlacementLimit` (symbolic comparisons remain undecidable by norma
 
 ### 2026-09-21 — Phase 0 baseline, Phase 1 core
 
-Baseline, from `python scripts/surveys/measure_expr_sizes.py` (report under `compiler/_scratch/expr_sizes/`):
+Baseline, from the size survey `measure_expr_sizes.py`:
 
 | layer | files | bytes | lines over 1,000 chars | worst line |
 |---|---:|---:|---:|---:|
@@ -424,7 +424,7 @@ Baseline, from `python scripts/surveys/measure_expr_sizes.py` (report under `com
 | `.qec` | 281 | 18,302,587 | 2,797 | 10,287 |
 | `.sysprog` | 593 | 731,555,063 | 52,283 | 2,599,742 |
 
-Binding inventory, from `python scripts/surveys/inventory_artifact_bindings.py`: `.prog` 20 of 22 bound
+Binding inventory, from the survey `inventory_artifact_bindings.py` (removed on 2026-10-11): `.prog` 20 of 22 bound
 (551 binding lines), `.qppm` 42 of 54, `.qec` 107 of 277, `.sysprog` 447 of 584; the three paper
 `.prog` roots carry 95 to 113 binding lines each. So 12 `.qppm`, 170 `.qec` and 137 `.sysprog`
 artifacts are unbound and are the Phase 4 regeneration order's first tranche.
@@ -1059,8 +1059,8 @@ unsimplified artifact could still be produced.
 
 **Producers removed.**
 - The `--no-canon` switch is gone from `qppmc progc | lower | qec` and from `qec_sys`; the pass
-  runs unconditionally (`Canon_emit.enable ()` at every entry).  `regenerate_canonical.py` no
-  longer has a flag-off mode.
+  runs unconditionally (`Canon_emit.enable ()` at every entry).  `regenerate_canonical.py` lost
+  its flag-off mode (the script itself was removed on 2026-10-11: it had run).
 - `scripts/AnnotateScopedEmbedding.py`, the patcher that wrote four hard-coded resource fields
   (`ancilla`, `record`, `parity`, `embedding`, with its own expression strings) into the DJ and
   Grover `.qppm`s after emission, is deleted.  The resource line is DERIVED, never transcribed

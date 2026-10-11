@@ -87,8 +87,8 @@ The checked parsers now supply the recursive inventory, including `use` files:
 | CainXu2026 | 50 | 29 |
 | Gidney2025 | 50 | 25 |
 
-Run `python scripts/surveys/survey_chain_graph.py --require-specs`; exit 1 currently reports
-the source holes. These counts do not certify semantic composition. The former
+The counts came from the survey `survey_chain_graph.py --require-specs` (removed on 2026-10-11), which
+reported the source holes. These counts do not certify semantic composition. The former
 regex-based "proved" and "blocking" classifications below are retired: they missed
 included sources and could count a theorem's spec hypothesis as a proof. The latest
 request requires recursive coverage, so stopping at an implementation-proved parent
@@ -110,10 +110,7 @@ even though GE2021 now has an independent source proof.
 
 Companion to [`Vanilla/CHAIN_METHOD.md`](../../Vanilla/Semantic/Reports/CHAIN_METHOD.md) (the recipe).  This file says,
 per lane, **how far the parsed rows can be chained toward the program's `outcomes` claim, and
-what stops the chain**.  Regenerate the numbers with
-
-    PYTHONIOENCODING=utf-8 python scripts/surveys/survey_chain_graph.py
-
+what stops the chain**.  The numbers came from the survey `survey_chain_graph.py` (removed on 2026-10-11),
 which walks each `.prog` from its `program` block, marks every reachable gadget `proved:<thms>`
 (a `qparmspec_def … for "<gadget>"` exists AND a `specTriple <Req>` theorem exists), `OPEN`
 (the block exists, no theorem), or `NOSPEC` (**no `spec` block at all**), and lists the gadgets

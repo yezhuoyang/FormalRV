@@ -1,6 +1,6 @@
 # Soundness audit, 2026-10-10
 
-[Documentation guide](../README.md) · reproducers in [`soundness-2026-10-10/`](soundness-2026-10-10)
+[Documentation guide](../README.md) · the reproducers of 2026-10-10 (folder `docs/maintenance/soundness-2026-10-10/`) ran against code that has since been repaired; they were removed on 2026-10-11 and are in the history at `85b9d021`
 
 Job 1 of the owner's brief of 2026-10-10: places where the project claims more than it proves, or
 where the VM admits what it should refuse. Branch `refactor/vanilla-shor-program-layer`, examined at
@@ -33,8 +33,8 @@ owners (formalrv-e1, formalrv-17).
 
 **What held.** Both take the layout premises `recTop ≤ D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma`,
 `ma < dim`, which force `recTop < dim`; the point had `dim = recTop = 1053613451` (`uP_recTop`,
-`uP_dim`, both `rfl`). Reproducer: [`PaperPointVacuity.lean.txt`](soundness-2026-10-10/PaperPointVacuity.lean.txt)
-derives `False` from the premises by `omega` (axioms `propext`, `Quot.sound`). GE2021's and
+`uP_dim`, both `rfl`). Reproducer: `PaperPointVacuity.lean.txt` (at `85b9d021`)
+derived `False` from the premises by `omega` (axioms `propext`, `Quot.sound`). GE2021's and
 Cain–Xu's points had the same shape (`dim = ctrl(Wire) + 1 + recSlots` against
 `ctrl(Wire) + 1 + recSlots ≤ D`), and their end-to-end modules are not built (S5).
 
@@ -66,13 +66,11 @@ actual context.
   accumulator is measured, a branch's label depends on `y` only through `eA`
   (`TopChain.lean:61-76`), so the exponent register's coherence is the overlap of shifted masks and
   `P[first readout = 0] ≥ 1 − E|pre(y) − pre(y')| / 2^maskBits`.
-- At the `TopNonvacuous` witness, the words `pre(y)` are kernel-checked
-  ([`AccumulatorWords.lean.txt`](soundness-2026-10-10/AccumulatorWords.lean.txt), `decide +kernel`);
-  [`witness_mass.py`](soundness-2026-10-10/witness_mass.py) gives `progMass ≈ 0.19–0.20` against
-  the `0.35` the hypothesis needs (`idealMass = 0.462`, from [`ideal_mass.py`](soundness-2026-10-10/ideal_mass.py)).
-- At the paper point, [`paper_point_spread.py`](soundness-2026-10-10/paper_point_spread.py) (the
-  repo's 21,640 primes, its `N` and window tables, residues modelled as uniform) gives
-  `progMass ≲ 0.055` against `0.125`.
+- At the `TopNonvacuous` witness, the words `pre(y)` were kernel-checked (`decide +kernel`); the
+  overlap matrix evaluated numerically gave `progMass ≈ 0.19–0.20` against the `0.35` the
+  hypothesis needed (`idealMass = 0.462`).
+- At the paper point, an estimate with the repo's 21,640 primes, its `N` and window tables, and
+  the residues modelled as uniform gave `progMass ≲ 0.055` against `0.125`.
 
 These are estimates (the paper point's residues are modelled), not Lean proofs.
 
@@ -122,8 +120,7 @@ ancilla was validated at the machine's capacity although the path that skips it 
 and needs one more qubit; the same listing with the table exact at 0 is refused `ANCILLA_LEAK`.
 Fixed in `8edab0b2`; history and gate in
 [VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md](../design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md) (defect C);
-regression test `ftq_vm/test_bounded_table_inputs.py`; the attack generator is
-[`vm_case_arm_attack.py`](soundness-2026-10-10/vm_case_arm_attack.py). No paper figure changes.
+regression test `ftq_vm/test_bounded_table_inputs.py`. No paper figure changes.
 
 Probed and not a defect: a decode that happens only inside a branch (the written-out form without
 the decode is itself admitted), and records written only in an arm (a never-written record is not an

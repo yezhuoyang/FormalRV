@@ -1,13 +1,13 @@
 # Gidney2025: repair of finding S2 (design)
 
-[Soundness audit](../maintenance/SOUNDNESS_AUDIT_2026-10-10.md) · checks in [`soundness-2026-10-10/s2design/`](../maintenance/soundness-2026-10-10/s2design)
+[Soundness audit](../maintenance/SOUNDNESS_AUDIT_2026-10-10.md)
 
 Owner decisions of 2026-10-10: repair approved; (a) maskBits 28, and the paper's ε/S step is documented as a gap (audit report, S2b); (b) L ≥ N^214 and Δ_N(L) < 2^-33; (c) witness h = g^-d; (d) exact QFT in the assumption, AQFT gap proved; (e) the ideal masked state in program units (N≫t). Agreed with formalrv-e1 (Gidney2025 lane). Work proceeds on branch `g25-s2-repair` and lands when `FormalRV.Targets.All` is green.
 
 **Status 2026-10-11.** Stages 1–5 of §6 are landed (`47f17067`): the instance, the program text, the regenerated `.qppm`/`.qec` (formalrv-e1), the witness, and groups G0–G2 plus the paper-point modules (§4a took about a day, not the 6–10 estimated; `Targets.All` 12,055 jobs green). Open: stage 6, the new assumption (§4b) and theorems T1–T9 (§4c), as ordinary PRs on the shared branch; the points are re-recorded once by formalrv-e1.
 
 
-2026-10-10. Read-only analysis of `D:/formalrv_work/soundness-20261010/tree`. Paper: `Library/Gidney2025/source/main.tex` (written ml.), with its reference code `assets/gen/{simple,detailed}_example_code.py` (sec./det.). Stage files are in `FormalRV/Audit/Gidney2025/Gidney2025.prog/`. Checks and outputs are in `docs/maintenance/soundness-2026-10-10/s2design/`: `check_item2`, `check_sign`, `check_delta`, `count_primes`, `bound_table` (`.py`/`.out`).
+2026-10-10. Read-only analysis of `D:/formalrv_work/soundness-20261010/tree`. Paper: `Library/Gidney2025/source/main.tex` (written ml.), with its reference code `assets/gen/{simple,detailed}_example_code.py` (sec./det.). Stage files are in `FormalRV/Audit/Gidney2025/Gidney2025.prog/`. The numerical checks named below (`check_item2`, `check_sign`, `check_delta`, `count_primes`, `bound_table`) were design-time scripts on toy instances; they were removed on 2026-10-11 (history: `85b9d021`, `docs/maintenance/soundness-2026-10-10/s2design/`). Their results are quoted where they were used; at the paper point the statements are the theorems of §4c or are listed there as open.
 
 **V** means verified, by reading the code or by running a check. **I** means inferred.
 
@@ -55,7 +55,7 @@ Owner decisions of 2026-10-10: repair approved; (a) maskBits 28, and the paper's
 | L | `Shor/Witness/RSA2048Residue/Primes.lean:144`: N^1280 ≤ L^6 | **no** (needs N^214 and Δ_N(L) < 2^-33) |
 | Prime condition | `Multipliers.lean:57`, per-bit only | **no** |
 
-`check_item2.py` transcribes the header defines literally (`lk1` … `approxResidue`) and adds the repaired `lookup1`. Toy instance: N = 1050589, m = 12, w1 = 3, |P| = 9, log_N L = 4.30, f = 14.
+`check_item2` transcribed the header defines literally (`lk1` … `approxResidue`) and added the repaired `lookup1`. Toy instance: N = 1050589, m = 12, w1 = 3, |P| = 9, log_N L = 4.30, f = 14.
 
 | Variant | max Δ_N | mean Δ_N |
 |---|---|---|
@@ -63,7 +63,7 @@ Owner decisions of 2026-10-10: repair approved; (a) maskBits 28, and the paper's
 | Today's tables, accumulator mod T | 0.5 | 0.117 |
 | Window tables, accumulator mod T (the repair) | 0.0092 | 0.0057 |
 
-`check_delta.py`: the repaired word stays within the bound δ of §4c on 3 seeds (for example 76 ≤ 197 in T-units).
+`check_delta`: the repaired word stayed within the bound δ of §4c on 3 seeds (for example 76 ≤ 197 in T-units).
 
 ## 3. Minimal faithful program change
 
