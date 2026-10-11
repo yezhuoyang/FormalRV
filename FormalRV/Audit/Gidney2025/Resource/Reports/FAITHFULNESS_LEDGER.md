@@ -642,10 +642,11 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
 [`GAP_ATTRIBUTION.md` section 2.11](GAP_ATTRIBUTION.md#211-inside-one-and-at-the-current-point-measured-2026-10-11).
 
 - **A: every magic state is waited for inside the gate that consumes it.** 809,092,407 requests per shot, each
-  issued at its gadget's start and worth 150 µs of nothing else: **1.40 d of the 15.39 d (9.1%)**. The machine
-  has six factories; the verdict never has two producing at once. The paper's 25 µs per `|CCZ>` is the six
-  running in turn (l.1192). Removing the wait needs a call that may overlap its predecessor while it touches
-  only its own ancillas. Not built.
+  issued at its gadget's start and worth 150 µs of nothing else: **1.40 d of the 15.39 d (9.1%)** by the
+  count, **1.50 d (9.7%)** by a counterfactual compile on a machine whose states arrive after 250 ns. The
+  machine has six factories; the verdict never has two producing at once. The paper's 25 µs per `|CCZ>` is
+  the six running in turn (l.1192). The pass `prefetch-magic` does not reach this program's cells (their
+  calls stand in a loop). Not built.
 - **A: the adder's carry cell is 504.6 µs against the paper's 25 µs.** 150.0 µs wait for the state, 58.3 µs
   teleportation, 276.3 µs for its three CNOTs (two lattice-surgery gadgets of three steps each), 20.0 µs tail.
   A merge is 25 cat rounds and then 25 rounds; each gadget reads its own ancilla block out by a cat
@@ -653,3 +654,8 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
 - **Sized, not validated: the logical-ancilla round helper without routes is worth about 0.70 d.** A trial
   listing with both surface round helpers unrouted has a prime of 58.50 s against 61.29 s. The VM has not run
   on it.
+- **Compiler defect (soundness finding S11; fix `a9b55640`, not landed yet): 10 of the 100 requests of
+  625-qubit blocks in the current listing are printed without `patch`**, all in `gidneyCompare` (the peeled
+  first trip and the second range of a split loop). The VM charges a `patch` request its maintenance load
+  while it is live and did not charge these. With the fix the listing changes in those 20 lines only and
+  every time is unchanged (`e6f8a2ca` to `38bf0667`); the VM's verdict on the new listing is pending.

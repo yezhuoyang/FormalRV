@@ -319,7 +319,7 @@ from the start times of its statements:
 
 So the cell is 20 of the paper's periods: 6 are the wait for a state and 14 are lattice surgery.
 
-**The wait for magic states is 1.40 d of the 15.39 d (9.1%). A: our schedule.**
+**The wait for magic states is 1.4 to 1.5 d of the 15.39 d (9 to 10%). A: our schedule.**
 - The VM counts 809,092,407 magic requests per shot (797,082,926 `|AutoCCZ>`, 11,999,380 `|CCZ>`, 10,101
   `|T>`). Each is issued by the gadget that consumes it, at that gadget's start, and waited for inside it:
   809,092,407 × 150 µs = 1.405 d. In the carry cell and in the power product's AND (328.9 µs each) nothing
@@ -327,11 +327,19 @@ So the cell is 20 of the paper's periods: 6 are the wait for a state and 14 are 
 - The machine declares six factories and the verdict reserves one (`service_reservations.factories: 1`): no
   two states are ever in production at once. The paper's 25 µs supply period is the six running in turn,
   each state produced while earlier gates run.
-- Removing it needs a state requested one gate ahead: a call that may overlap its predecessor for as long
-  as it touches only its own ancillas. The scheduler places a call after everything its footprint shares
-  with the statement before it, whole span against whole span, so it cannot do this today. Not built. The
-  next state's nine blocks would be held while the current gate runs: about 5,625 more qubits at the peak
-  (an estimate, not measured).
+- **Measured by a counterfactual compile**: the same recipe on a machine whose magic states arrive after
+  250 ns (hold and the three factory latencies) gives a prime of 55,332,051,711 ns against 61,291,802,211 ns:
+  **−9.7%, about 1.50 d**. A 6-bit lookup goes from 87.5 ms to 78.2 ms, a 32-bit addition from 39.5 ms to
+  34.9 ms. That machine is not a point; it bounds what requesting states ahead can remove.
+- Removing it needs a state requested one gate ahead. The `.qec` pass `prefetch-magic` moves a gadget's
+  leading request to its callers, but only for a call in straight-line code: on this program it leaves
+  `gidneyFirst`, `gidneyInterior` and `gidneyLast` as they are, because their calls stand in a loop
+  (`Qec_magic_in` accepts no delivery there; its Lean law for a loop is not proved). In the listing a call
+  is placed after everything its footprint shares with the statement before it, whole span against whole
+  span, and the power product's AND loop is not pipelined either (its trip has more than the pipeliner's
+  256 items). Not built. The next state's nine blocks would be held while the current gate runs, and a
+  loop whose trips overlap is charged every overlapping trip's whole peak by the VM: more qubits at the
+  peak, not measured.
 
 **The CNOTs are 55% of the carry cell. A: our lowering and surgery model.** The paper's adder time counts
 only the states (l.1195–1201); its mock-up fits a cell in one period. Ours lowers the cell's three CNOTs to
@@ -352,7 +360,13 @@ the round-block check does not prove (section 2.10). `Tools/GapStudy/gap_tables.
 58,500,503,600 ns against 61,291,802,211 ns for the adopted listing: a 6-bit lookup goes from 87.5 ms to
 84.8 ms and an adder cell's rounds are unchanged. These are the listing's own declared times; the VM has
 not validated that listing (its run needs more memory than the shared machine had free). So proving those
-46 calls is worth about half of what the magic-state wait costs.
+46 calls is worth about half of what the magic-state wait costs. 28 of the 46 are calls on blocks that a
+compiler defect printed without `patch` (soundness finding S11, fixed in `a9b55640`, not landed yet); the
+other 18 are two calls that the check does not prove apart.
+
+**`adaptive-pitch`: −1.0%.** The current recipe with that existing option gives a prime of 60,658,936,114
+ns (listing `8050a72a`, not run through the VM): the transversal 25-trip loops run every trip at once. The
+AND loops are unchanged.
 
 ## 3. Physical qubits
 
