@@ -1,11 +1,14 @@
 """Compile every example with .qec + .machine + .sysspec through the staged
-compiler, run both VMs, and compare with the R2 listing beside it.
+compiler, run the resource VM, and compare with the R2 listing beside it.
+
+Only the OCaml VM (ftq_vm/ocaml, the evaluator of record) judges a listing.  Until 2026-10-11 this
+script also ran the Python VM on each listing and printed its verdict beside the OCaml one; that
+column is gone with the Python VM.  The rules only the Python VM enforced are the report-only
+counts of the OCaml verdict's `protocol_findings`, printed under a row when one is not zero.
 
 usage: python scripts/check_staged_corpus.py [filter]
   env SYSC_EXE (default compiler/_build/default/bin/qec_sys_staged.exe), SYSC_OPT (an --opt list),
-  SYSC_MAINTENANCE (default none), SYSC_OUT (default compiler/_scratch/staged_corpus),
-  SYSC_PY_MAX_OPS (default 100000000: the Python VM's expansion limit is a checker resource bound,
-  so it is raised past the largest example instead of counting as a refusal)
+  SYSC_MAINTENANCE (default none), SYSC_OUT (default compiler/_scratch/staged_corpus)
 """
 import json, os, subprocess, sys, pathlib, re
 
@@ -52,26 +55,33 @@ def run(cmd, timeout=600):
     except subprocess.TimeoutExpired:
         return -1, "", "TIMEOUT"
 
-def pyvm(path):
-    code, out, err = run([sys.executable, "-m", "ftq_vm", "run-sysprog", str(path), "--json",
-                          "--max-ops", os.environ.get("SYSC_PY_MAX_OPS", "100000000")], timeout=3600)
-    try:
-        j = json.loads(out)
-        return j.get("status"), j.get("code"), j.get("message"), j.get("final_time_ns"), j.get("peak_qubits")
-    except Exception:
-        return "CRASH", None, (err or out)[-300:], None, None
+FINDING_NUMBERS = ("count", "without_read", "patch_without_rounds")
+
+def findings(verdict):
+    """The counts of `protocol_findings` that are not zero, as `rule=n` (and `rule.field=n` for a
+    rule's second count); report only."""
+    out = []
+    for rule, item in (verdict.get("protocol_findings") or {}).items():
+        if isinstance(item, dict) and "count" in item:
+            out += [f"{rule}={item[k]}" if k == "count" else f"{rule}.{k}={item[k]}"
+                    for k in FINDING_NUMBERS if isinstance(item.get(k), int) and item[k] != 0]
+    return out
 
 def ocvm(path):
+    """The OCaml VM's verdict: (status, code, message, runtime, peak qubits) and its findings."""
     code, out, err = run([str(OVM), str(path), "--json"])
     try:
         j = json.loads(out)
-        return j.get("status"), j.get("code"), j.get("message"), j.get("runtime_upper_bound_ns"), j.get("peak_qubits_upper_bound")
+        return ((j.get("status"), j.get("code"), j.get("message"), j.get("runtime_upper_bound_ns"),
+                 j.get("peak_qubits_upper_bound")), findings(j))
     except Exception:
-        return "CRASH", None, (err or out)[-300:], None, None
+        return ("CRASH", None, (err or out)[-300:], None, None), []
 
 CACHE = OUT / "r2_cache.json"
 cache = json.load(open(CACHE)) if CACHE.exists() else {}
 rows = []
+print("judged by the OCaml VM only (the Python VM's column was removed on 2026-10-11); "
+      "protocol_findings are report-only counts", flush=True)
 for qec, m, s in cases(sys.argv[1] if len(sys.argv) > 1 else ""):
     rel = qec.relative_to(ROOT / "FormalRV/Examples")
     tag = str(rel).replace("\\", "_").replace("/", "_")[:-4]
@@ -81,21 +91,23 @@ for qec, m, s in cases(sys.argv[1] if len(sys.argv) > 1 else ""):
                        + (["--opt", os.environ["SYSC_OPT"]] if os.environ.get("SYSC_OPT") else []))
     row = {"case": str(rel), "compile": "ok" if code == 0 else "refused", "why": se.strip()[-400:] if code else ""}
     if code == 0:
-        row["pyvm"] = pyvm(out)
-        row["ocvm"] = ocvm(out)
+        row["ocvm"], row["ocvm_findings"] = ocvm(out)
     r2 = qec.with_suffix(".sysprog")
     if r2.exists():
         k = str(rel)
-        if k not in cache:
-            cache[k] = {"py": pyvm(r2), "oc": ocvm(r2)}
+        if k not in cache or "findings" not in cache[k]:  # an entry of before 2026-10-11 has no findings
+            verdict, found = ocvm(r2)
+            cache[k] = {"oc": verdict, "findings": found}
             json.dump(cache, open(CACHE, "w"))
-        row["r2_pyvm"] = cache[k]["py"]
-        row["r2_ocvm"] = cache[k]["oc"]
+        row["r2_ocvm"], row["r2_ocvm_findings"] = cache[k]["oc"], cache[k]["findings"]
     rows.append(row)
     def short(v):
         return "-" if v is None else f"{v[0]}{'/'+str(v[1]) if v[1] else ''} t={v[3]} q={v[4]}"
-    print(f"{row['case']:55s} {row['compile']:8s} py:{short(row.get('pyvm')):40s} oc:{short(row.get('ocvm')):40s} "
-          f"| R2 py:{short(row.get('r2_pyvm'))} oc:{short(row.get('r2_ocvm'))}", flush=True)
+    print(f"{row['case']:55s} {row['compile']:8s} oc:{short(row.get('ocvm')):40s} "
+          f"| R2 oc:{short(row.get('r2_ocvm'))}", flush=True)
     if row["why"]:
         print("    why:", row["why"].replace("\n", " | ")[:300])
+    for label, key in (("findings", "ocvm_findings"), ("R2 findings", "r2_ocvm_findings")):
+        if row.get(key):
+            print(f"    {label}: " + " ".join(row[key]))
 json.dump(rows, open(OUT / "summary.json", "w"), indent=1)

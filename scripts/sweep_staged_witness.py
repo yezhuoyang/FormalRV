@@ -1,10 +1,17 @@
-"""Run the VMs on staged listings at parameter points other than the listing's witness.
+"""Run the resource VM on staged listings at parameter points other than the listing's witness.
 
-The VMs check a listing at its `witness` valuation only, so a span, width or address formula that
+The VM checks a listing at its `witness` valuation only, so a span, width or address formula that
 is right there and wrong elsewhere passes the corpus.  This compiles each parametric example once,
-rewrites the `witness` line to each admissible point of a small grid, and runs both VMs.
+rewrites the `witness` line to each admissible point of a small grid, and runs the VM.
 
-usage: python scripts/sweep_staged_witness.py [filter] [--no-py]
+Only the OCaml VM (ftq_vm/ocaml, the evaluator of record) judges a point.  Until 2026-10-11 the
+small examples were also run on the Python VM, and a point counted as bad when that VM refused it
+or gave another end time; that comparison is gone with the Python VM.  The rules only it enforced
+are the report-only counts of the OCaml verdict's `protocol_findings`: they are printed per
+example and do not make a point bad.
+
+usage: python scripts/sweep_staged_witness.py [filter]
+  (`--no-py`, the old way to skip the Python VM, is accepted and does nothing)
   env SYSC_EXE, SYSC_OPT, SYSC_MAINTENANCE, SYSC_OUT as scripts/check_staged_corpus.py
 """
 import itertools, json, os, pathlib, re, subprocess, sys
@@ -56,7 +63,7 @@ def readout_points():
     return out
 
 
-# example (relative, no extension) -> admissible points; big marks a d = 27 listing (Python VM skipped)
+# example (relative, no extension) -> admissible points; big marks a d = 27 listing
 CASES = {
     "QParamPPM/GadgetLoop": (grid(n=[1, 2, 3, 5], base=[0, 1, 3]), False),
     "QParamPPM/LoopMerge": (grid(n=[1, 2, 3, 5], base=[0, 1, 3]), False),
@@ -83,12 +90,20 @@ def run(cmd, timeout=1800):
 
 
 def verdict(cmd, time_key):
+    """(status, code, message, end time) of a VM run, and the counts of its `protocol_findings`
+    that are not zero, as `rule` -> n (`rule.field` for a rule's second count); report only."""
     code, out, err = run(cmd)
     try:
         j = json.loads(out)
-        return j.get("status"), j.get("code"), (j.get("message") or "")[:160], j.get(time_key)
+        found = {}
+        for rule, item in (j.get("protocol_findings") or {}).items():
+            if isinstance(item, dict) and "count" in item:
+                for k in ("count", "without_read", "patch_without_rounds"):
+                    if isinstance(item.get(k), int) and item[k] != 0:
+                        found[rule if k == "count" else f"{rule}.{k}"] = item[k]
+        return (j.get("status"), j.get("code"), (j.get("message") or "")[:160], j.get(time_key)), found
     except Exception:
-        return "CRASH", None, (err or out)[-160:], None
+        return ("CRASH", None, (err or out)[-160:], None), {}
 
 
 def loose_spec(qec, machine):
@@ -111,7 +126,9 @@ def loose_spec(qec, machine):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    want, no_py = (args[0] if args else ""), "--no-py" in sys.argv
+    want = args[0] if args else ""
+    print("judged by the OCaml VM only (the comparison with the Python VM's verdict and end time "
+          "was removed on 2026-10-11); protocol_findings are report-only counts", flush=True)
     bad = total = 0
     for name, (points, big) in CASES.items():
         if want not in name:
@@ -134,20 +151,23 @@ def main():
         if not m:
             print(f"{name}: no witness line")
             continue
+        counted = {}  # rule.field -> (points where it is not zero, its largest value)
         for point in points:
             total += 1
             line = "witness " + ", ".join(f"{k}={v}" for k, v in point.items())
             variant = OUT / (tag + ".point.sysprog")
             variant.write_text(text[:m.start()] + line + text[m.end():], encoding="utf-8")
-            oc = verdict([str(OVM), str(variant), "--json"], "runtime_upper_bound_ns")
-            py = (None if (no_py or big) else
-                  verdict([sys.executable, "-m", "ftq_vm", "run-sysprog", str(variant), "--json",
-                           "--max-ops", "100000000"], "final_time_ns"))
-            ok = oc[0] == "RESOURCE_VALIDATED" and (py is None or py[0] == "PASS") and (py is None or py[3] == oc[3])
-            if not ok:
+            oc, found = verdict([str(OVM), str(variant), "--json"], "runtime_upper_bound_ns")
+            for key, value in found.items():
+                seen, largest = counted.get(key, (0, 0))
+                counted[key] = (seen + 1, max(largest, value))
+            if oc[0] != "RESOURCE_VALIDATED":
                 bad += 1
-                print(f"{name} @ {line[8:]}\n    oc: {oc}\n    py: {py}", flush=True)
+                print(f"{name} @ {line[8:]}\n    oc: {oc}", flush=True)
         print(f"{name}: {len(points)} points", flush=True)
+        if counted:
+            print("    findings: " + ", ".join(f"{key} at {seen} points (largest {largest})"
+                                                 for key, (seen, largest) in sorted(counted.items())), flush=True)
     print(f"{total} points, {bad} not validated")
 
 
