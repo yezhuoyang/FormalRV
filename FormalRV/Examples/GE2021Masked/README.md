@@ -46,17 +46,13 @@ implementation, unchanged source loops and unchanged schedules.
 The compiler also passes eight relative-printer controls, including zero-size bands,
 workspace/record fields and refusal to move a base through natural subtraction.
 
-`CONTRACTED_VM_AUDIT.json` holds the Python VM's result for the current
-proof-aligned file: 4,452,382 instructions, 733 calls, 4,604 physical/reserved
-qubits, 268,467,960 ns final completion and a 268,775,085 ns reservation horizon.
-It also holds eight small controls, Steane and Surface3 at four machine settings,
-and gives 668 seconds for that run. `ftq_vm/test_ocaml_symbolic.py` compares the
-resource VM's verdict on `contracted.sysprog` with it: the same instructions,
-calls and peak qubits, and the reservation horizon as the run-time bound. The
-resource VM counts nothing in the report-only findings of `protocol_findings` on
-`contracted.sysprog` (a case of `ftq_vm/ocaml/test/cases/system_symbolic.cases`).
-The record's 257,434,500 ns routing-work floor
-is independent VM evidence, not a whole-caller Lean lower theorem. The other
+On the current proof-aligned file, `contracted.sysprog`, the resource VM gives
+4,452,382 instructions, 733 calls, 4,604 qubits and the 268,775,085 ns reservation
+horizon as its run-time bound (a case of
+`ftq_vm/ocaml/test/cases/symbolic_summaries.cases`), and it counts nothing in the
+report-only findings of `protocol_findings` (a case of
+`ftq_vm/ocaml/test/cases/system_symbolic.cases`). No lower bound on this caller's
+run time is proved or measured. The other
 verdicts of the resource VM stated in this README are cases of
 `ftq_vm/ocaml/test/cases/ge2021_masked_controls.cases`.
 
@@ -126,9 +122,7 @@ The resource VM **validates** the complete one-active-bit witness
 | Peak qubits | 4,604 |
 | Run-time bound, the declared call horizon | 268,775,085 ns |
 
-The call horizon is within 4.5% of the 257,434,500 ns routing-work floor that
-`CONTRACTED_VM_AUDIT.json` holds for the contracted form of this schedule.
-This is not yet a Lean lower-bound theorem for this whole gadget.
+There is no Lean lower-bound theorem for this whole gadget.
 The resource VM checks register bounds, allocation and release identities,
 exclusive qubit use, the machine capacities and the gadget and program upper
 budgets. It does not check record causality or the declared interfaces, and it

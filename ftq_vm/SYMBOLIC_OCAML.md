@@ -4,7 +4,6 @@ From the repository root:
 
 ```powershell
 python -m ftq_vm run-symbolic PATH.sysprog --json
-python -m unittest ftq_vm.test_ocaml_symbolic
 python -m unittest ftq_vm.test_resource_paper_scale
 dune runtest --root ftq_vm/ocaml
 ```
@@ -411,13 +410,13 @@ Validated resource measurements on this workstation, held as cases of
 | Actual one-active-bit GE2021 masked component | 4,604 | 268,775,085 ns | about 1 s |
 
 The stress test represents 9 trillion instructions and 4 trillion calls through
-15 visited syntax nodes. The masked component reproduces the existing independent
-VM audit's qubit peak, reservation horizon, 4,452,382 instructions and 733 calls,
-on the **same SHA-256 source** (`ftq_vm/test_ocaml_symbolic.py` compares it with
-`FormalRV/Examples/GE2021Masked/CONTRACTED_VM_AUDIT.json`). This is a regression
-comparison to that saved audit; it reruns native allocation/resource checks, not the
-earlier literal VM. The VM validates the masked component and counts 2,382,107 under
-`syndrome_never_decoded` in its report-only `protocol_findings`.
+15 visited syntax nodes. On the masked component
+(`FormalRV/Examples/GE2021Masked/contracted.sysprog`) the VM gives 4,604 qubits, the
+268,775,085 ns reservation horizon, 4,452,382 instructions and 733 calls, the figures
+the Python VM had given for the same source; a case of
+`ftq_vm/ocaml/test/cases/symbolic_summaries.cases` pins them. The VM validates the
+masked component and counts nothing in its report-only `protocol_findings`
+(`system_symbolic.cases`).
 The masked component still costs substantially more to validate than the readout:
 154,060 summary nodes and 28 address-dependent gadget instances are visited.
 The same input previously took about 51–55 seconds; its resource bounds and

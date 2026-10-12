@@ -8,7 +8,7 @@ import unittest
 
 from ftq_vm.symbolic import build, run
 from ftq_vm.sysprog import execute, parse_source, VMError
-from ftq_vm.test_ocaml_symbolic import program
+from ftq_vm.small_cases import program
 
 
 def caller_local(text):

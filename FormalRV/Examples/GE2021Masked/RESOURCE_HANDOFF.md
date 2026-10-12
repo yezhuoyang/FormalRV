@@ -30,9 +30,7 @@ separate and must not be silently assumed. Overall GE2021 is approximately 60% c
 The resource VM validates the earlier `outlined.sysprog` and the proof-aligned
 `contracted.sysprog` with the same figures: 4,452,382 operations, 733 dynamic calls
 (three preparations), 4,604 qubits and the 268,775,085 ns horizon as run-time bound.
-`CONTRACTED_VM_AUDIT.json` holds the Python VM's result for `contracted.sysprog`,
-with 268,467,960 ns completion; it records 668 seconds including eight successful
-small controls. Four broken preparation boundaries on copies of `outlined.sysprog`
+Four broken preparation boundaries on copies of `outlined.sysprog`
 (a wrong returned range, a smaller private reservation, a removed encoder route and
 a removed decode) are all validated by the resource VM, which counts the last two
 in `gate_without_route` and `syndrome_never_decoded`; the rules are among those
@@ -58,8 +56,7 @@ The generated helper's source binding is now closed by the current `contracted.s
 and `PreparationInput.lean`. They reuse `RelocatedCall.lean`, without replaying its
 166,867 primitive instructions. The earlier prefix-spelling file remains historical
 VM evidence; its finite coordinate comparison is not the source proof. The same six
-surgery-protocol obligations remain. Check `CONTRACTED_VM_AUDIT.json` for the
-scope of its execution.
+surgery-protocol obligations remain.
 
 Use the entire `cPrepMasked` body here as the next admission/proof target. Do not
 construct another unrelated two-preparation control. The complete returning Y+

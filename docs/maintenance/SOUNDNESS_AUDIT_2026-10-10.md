@@ -22,7 +22,7 @@ owners (formalrv-e1, formalrv-17).
 | S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
 | S11 | low | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not count them as encoded blocks | fix written by the compiler lane (`a9b55640`, landing after the reference round); on the current Gidney2025 point only the block-time totals move, by 0.0012% |
 | S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; to be installed with the compiler lane after the current proof unit |
-| S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the READMEs now say what the OCaml VM does; the listings themselves are open |
+| S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the documented controls of twelve example folders are 242 cases since `a3107030`, and the README sentences the VM contradicted are corrected; the refused listings themselves are open |
 | S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found while scoping T7 (2026-10-11), confirmed by the program's lane from the program text; owner decision the same day: drop `wordRev`; the text is prepared with the S12 conjunct, the Lean side is to do |
 | S15 | low | In the Gidney2025 and GE2021 listings a guarded body started before the read of its selector ended (93 of 106 and 139 of 140 guards); the VM does not check it | found by the comparison of the Python tests with the OCaml VM (S9, section 8 of the rule report); fixed in the compiler (`7a7f335c`) and the current Gidney2025 point re-recorded (`16d038ce`, 2026-10-11); the other recorded listings still carry early guards until recompiled; the VM's report-only count to follow |
 
@@ -388,10 +388,31 @@ GE2021Preparation, GE2021Masked, SharedPreparation, GE2021Readout, GE2021Round, 
 part of CompactGuardedFrames, and the large-witness runs of CompactRouting, NestedCompactRouting and StreamingMaintenance. They
 need cases in `ftq_vm/ocaml/test/cases` or their sentences go.
 
+**The controls are cases (2026-10-11, `a3107030`).** For GE2021Round, RoutingLadder, ScalableLifetimeSelection,
+SharedPreparation, GE2021Preparation, GE2021Masked, GE2021Readout, GE2021PreparationShared, CompactGuardedFrames,
+CompactRouting, NestedCompactRouting and StreamingMaintenance, every README sentence about the resource VM was put to the
+VM: 242 cases in `ftq_vm/ocaml/test/cases` (the mutations taken from the deleted drivers), and each README names its case
+file. Most claims held. The ones that did not, now corrected:
+- GE2021Round. "100 more resident data qubits add exactly 100 to the peak": the VM refuses that listing (`PROGRAM_BUDGET`,
+  1,458 against 1,457) and validates it with the budget raised. "A one-nanosecond overlap is refused only for routing": it is
+  refused on three sums in turn (routing 24 against 12, ancilla preparation 36 against 20, then 1,987 qubits against a
+  budget of 1,358). "Recomputing the input interval at 96 bits/us admits one round": only with the run-time budget
+  recomputed too.
+- GE2021Masked. The count 2,382,107 of `syndrome_never_decoded` stood in three places; the VM counts 0 on all three listings
+  (the artefact above), and without the preparation's decode it counts 58,968, not 2,441,075.
+- GE2021Readout. A table described a listing that is not committed; an instruction count of 1,481,505 where the VM prints
+  1,645,782 (an upper bound that includes optional branches); "peaks of 12 gates, one decoder" where the VM, in the mode of
+  record, reserves the printed contracts (96 gates, 12 decoders).
+- GE2021Preparation. Its own `input.sysprog` takes 15 s per run, so no case runs it: the sentences about it are gone and the
+  README points at the cases on the shared form. Run by hand it validates at 1,457 qubits and 9,813,580 ns, as the README
+  had said.
+The `RESOURCE_HANDOFF.md` files of GE2021Masked and GE2021Preparation and `GE2021Readout/CONTRACT.md` hold similar
+sentences that were not put to cases.
+
 **Open.** Whether each refused listing is repaired (regenerated by today's compiler so that the VM admits it) or the example is
-deleted; the cases for the controls above; and the Python that the sweep left because something still imports it
+deleted; the handoff documents named above; and the Python that the sweep left because something still imports it
 (`scripts/vm_audits/audit_cainxu_code_blocks.py` and `audit_resource_paper_scale.py`, the `scripts/system_resource_*` tools and
-their 36 manifests, 78 test modules).
+their 36 manifests, 69 test modules).
 
 ## S14. The `outcomes` event reads the two frequencies bit-reversed (found while scoping T7, 2026-10-11)
 

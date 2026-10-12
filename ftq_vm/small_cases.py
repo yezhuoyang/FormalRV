@@ -9,6 +9,16 @@ HEADER = '''machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2
 spec factory:
   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
 '''
+
+
+def program(body, *, data=0, ancilla=0, records=0, peak=8, time=100000, gadgets=''):
+    """A listing on the small machine of HEADER: the given gadgets, the program's budget, the body."""
+    return HEADER + gadgets + f'''spec program:
+  resource {{ qubits: {peak} total, runtime: {time} ns }}
+program[data: {data}, ancilla: {ancilla}, c: {records}, syndrome: 0]:
+''' + body
+
+
 PULSE = '''spec pulse:
   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
 gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:

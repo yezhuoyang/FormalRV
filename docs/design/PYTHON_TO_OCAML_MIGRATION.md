@@ -80,10 +80,11 @@ gradual, trust path first.
 | 2026-10-11 | `test_expression_sharing` (6 tests, 29 OCaml VM runs, the Python VM as cross-check): 29 cases of `expression_sharing.cases`. A field path may end in `length` (the bytes of a text), so the bounded diagnostic keeps its bound (`message.length<=2199`) and its mark | −1 | 332 |
 | 2026-10-11 | Nine more scripts with no user: six of `scripts/validation` (two drawing tools, `ppm_qiskit_validation`, `check_g25_qft_basis`, and the two coherent-select Qiskit checks, which read the removed `PyCircuits/qasm/`), the two July demos of `FormalRV/Shor/CFS` and `FormalRV/Arithmetic/ObliviousRunwayAdder/verify_qasm.py` | −9 | 323 |
 | 2026-10-11 | Three checks whose inputs are gone: `scripts/checks/check_claims.py` (read `claims.yaml`, not in the repository), `audit_liveness.py` (its file list names deleted modules), `check_arith_dead_code.py` (a consumer count the code map gives; it scanned the removed `Exercise/programs`) | −3 | 320 |
+| 2026-10-11 | `test_ocaml_symbolic` (19 tests, 62 OCaml VM runs, the Python VM as cross-check): 62 cases of `symbolic_summaries.cases`. Its helper `program` moved to `ftq_vm/small_cases.py` for the one test that still imports it. `GE2021Masked/CONTRACTED_VM_AUDIT.json`, the Python VM's record that the test compared with, is deleted: its figures are the case's | −1 | 316 |
 
 ## The test modules that remain (2026-10-11)
 
-70 of 169. What each group waits for:
+69 of 169. What each group waits for:
 
 - 12 fully ported modules. Four are imported by a test that stays (`test_decode_batching`,
   `test_encoder_phase`, `test_shared_gadgets`, `test_split_binding`). Seven assert more than VM
@@ -96,9 +97,9 @@ gradual, trust path first.
 - 42 modules with a test that makes no VM call (it checks the output of a Python analysis:
   guard paths, potential SSA, decode responses) or a call that was not compared (changed in
   memory, other arguments). They go with the analyses.
-- 16 modules that were not part of the comparison: they run the OCaml VM through
+- 15 modules that were not part of the comparison: they run the OCaml VM through
   `ftq_vm/symbolic.py` (those cases are OCaml VM runs already and move to the dune test as they
-  are; eight moved on 2026-10-11: three that used nothing else and five that used the Python VM
+  are; nine moved on 2026-10-11: three that used nothing else and six that used the Python VM
   only as a cross-check; the others assert on the Python VM or a Python analysis in some test), build the compiler, or test other Python modules.
 
 Nine modules of `scripts/vm_audits/` and six of the audit-era modules of `ftq_vm/` remain because

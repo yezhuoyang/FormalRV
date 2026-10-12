@@ -1,0 +1,615 @@
+listing l1 from FormalRV/Examples/SystemAudit/gates_decode_frame.sysprog
+
+listing l2 from FormalRV/Examples/SystemAudit/prepare_release.sysprog
+
+listing l3 from FormalRV/Examples/SystemAudit/reuse.sysprog
+
+listing l4 from FormalRV/Examples/SystemAudit/overlap_preparation.sysprog
+
+listing l5 from FormalRV/Examples/SystemAudit/factory.sysprog
+
+listing l6 from FormalRV/Examples/SystemAudit/parallel_factories.sysprog
+
+listing l7 from FormalRV/Examples/SystemAudit/parallel_decoders.sysprog
+
+listing l8 from FormalRV/Examples/SystemAudit/parallel_routes.sysprog
+
+listing l9 from FormalRV/Examples/SystemAudit/nested_calls.sysprog
+
+listing l10 from FormalRV/Examples/SystemAudit/parallel_calls.sysprog
+
+listing l11 from FormalRV/Examples/SystemAudit/time_units.sysprog
+
+listing l12 from FormalRV/Examples/SystemAudit/empty_loop.sysprog
+
+listing l13 from FormalRV/Examples/SystemAudit/private_calls.sysprog
+
+listing l14 from FormalRV/Examples/SystemAudit/parallel_private_calls.sysprog
+
+listing l15
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 170 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 2, ancilla: 3, c: 10, syndrome: 0]:
+|   @0 ns H data[0]
+
+listing l16
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 7000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 2, ancilla: 3, c: 10, syndrome: 0]:
+|   @0 ns request_ancilla count=1 ancilla[0]
+|   @1000 ns ancilla[0] request_magic state=|T> with ancilla[1:2]
+|   @8000 ns release_ancilla count=3 ancilla[0:2]
+
+listing l17
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec pulse:
+|   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+|   @0 ns  H  data[q]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns call pulse(0)
+|   @100 ns call pulse(0)
+
+listing l18
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec privatePair:
+|   resource { qubits: 2 total, runtime: 1100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| gadget privatePair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1100 ns:
+|   @0 ns  request_ancilla  count=2  ancilla[base:base + 1]
+|   @1000 ns  H  ancilla[base]
+|   @1100 ns  release_ancilla  count=2  ancilla[base:base + 1]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 2, c: 1, syndrome: 0]:
+|   when c[0]:
+|     @0 ns call privatePair(0)
+
+listing l19
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 1 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 100 ns:
+|     @0 ns H data[0]
+|     @200 ns H data[1]
+
+listing l20
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 4 total, runtime: 6000 ns }
+| program[data: 1, ancilla: 3, c: 0, syndrome: 0]:
+|   @0 ns  request_ancilla  count=1  ancilla[0]
+|   @1000 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2]
+|   @1000 ns  H  data[0]
+|   @6000 ns  release_ancilla  count=1  ancilla[0]
+
+listing l21
+| machine { qubits: 8 total, factories: 1 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 6, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=1 ancilla[0]
+|   @1000 ns ancilla[0] request_magic state=|T> with ancilla[1:2]
+|   @6000 ns release_ancilla count=3 ancilla[0:2]
+|   @6000 ns request_ancilla count=1 ancilla[3]
+|   @7000 ns ancilla[3] request_magic state=|T> with ancilla[4:5]
+|   @12000 ns release_ancilla count=3 ancilla[3:5]
+
+listing l22
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1100 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 3, c: 0, syndrome: 0]:
+|   @0 ns  request_ancilla count=3 ancilla[0:2]
+|   @1100 ns  release_ancilla count=3 ancilla[0:2]
+
+listing l23
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100300 ns }
+| program[data: 3, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 100 ns:
+|     @100000 ns H data[i]
+
+listing l24
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec pair:
+|   resource { qubits: 2 total, runtime: 1100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| spec layer:
+|   resource { qubits: 2 total, runtime: 3300 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| spec program:
+|   resource { qubits: 2 total, runtime: 3300000000000000 ns }
+| gadget pair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1100 ns:
+|   @0 ns request_ancilla count=2 ancilla[base:base+1]
+|   @1000 ns H ancilla[base]
+|   @1100 ns release_ancilla count=2 ancilla[base:base+1]
+| gadget layer[data: 0, ancilla: 6, c: 0, syndrome: 0](base) spans 3300 ns:
+|   @0 ns call pair(base)
+|   @1100 ns call pair(base+2)
+|   @2200 ns call pair(base+4)
+| program[data: 0, ancilla: 6000000000000, c: 0, syndrome: 0]:
+|   for 0 <= i < 1000000 every 3300000000 ns:
+|     for 0 <= j < 1000000 every 3300 ns:
+|       @0 ns call layer(i*6000000+j*6)
+
+listing l25
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 3 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec pulse:
+|   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+|   @0 ns  H  data[q]
+| spec program:
+|   resource { qubits: 8 total, runtime: 300 ns }
+| program[data: 3, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 100 ns:
+|     @0 ns call pulse(i)
+
+listing l26
+| machine { qubits: 729 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 729 total, runtime: 92000 ns }
+| program[data: 0, ancilla: 729, c: 0, syndrome: 0]:
+|   for 0 <= i < 92 every 1000 ns:
+|     @0 ns request_ancilla count=8-(8-(729-i*8)) ancilla[i*8:i*8+(8-(8-(729-i*8)))-1]
+|   for 0 <= j < 729 every 0 ns:
+|     @92000 ns release_ancilla count=1 ancilla[j]
+
+listing l27 from FormalRV/Examples/GE2021Masked/contracted.sysprog
+
+listing l28
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 32 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 32 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec privatePair:
+|   resource { qubits: 2 total, runtime: 1100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }
+| gadget privatePair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1100 ns:
+|   @0 ns  request_ancilla  count=2  ancilla[base:base + 1]
+|   @1000 ns  H  ancilla[base]
+|   @1100 ns  release_ancilla  count=2  ancilla[base:base + 1]
+| spec program:
+|   resource { qubits: 32 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+|   for 0 <= i < 2 every 0 ns:
+|     @0 ns call privatePair(i*2)
+
+listing l29
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget prepare[data: 0, ancilla: 1, c: 0, syndrome: 0](a) spans 1000 ns:
+|   @0 ns request_ancilla count=1 ancilla[a]
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns call prepare(0)
+|   @1000 ns call prepare(1)
+|   @2000 ns release_ancilla count=2 ancilla[0:1]
+
+case test_all_hand_calculations_and_independent_vm
+  of l1
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=3650 peak_qubits_upper_bound=2 dynamic_instruction_count=7 full_resource_validation=false allocation_lifetimes=checked_straight_line services=2,0,1,20,2,0
+
+case test_all_hand_calculations_and_independent_vm.2
+  of l2
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1100 peak_qubits_upper_bound=3 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=checked_straight_line services=1,0,0,0,0,3
+
+case test_all_hand_calculations_and_independent_vm.3
+  of l3
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=2000 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,0,0,0,4
+
+case test_all_hand_calculations_and_independent_vm.4
+  of l4
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1500 peak_qubits_upper_bound=7 dynamic_instruction_count=4 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,0,0,0,7
+
+case test_all_hand_calculations_and_independent_vm.5
+  of l5
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=6000 peak_qubits_upper_bound=4 dynamic_instruction_count=5 full_resource_validation=false allocation_lifetimes=checked_straight_line services=2,1,1,1,1,1
+
+case test_all_hand_calculations_and_independent_vm.6
+  of l6
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=6000 peak_qubits_upper_bound=6 dynamic_instruction_count=5 full_resource_validation=false allocation_lifetimes=checked_straight_line services=2,2,2,2,2,2
+
+case test_all_hand_calculations_and_independent_vm.7
+  of l7
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=2300 peak_qubits_upper_bound=2 dynamic_instruction_count=4 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,2,8,0,0
+
+case test_all_hand_calculations_and_independent_vm.8
+  of l8
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1200 peak_qubits_upper_bound=4 dynamic_instruction_count=4 full_resource_validation=false allocation_lifetimes=checked_straight_line services=2,0,0,0,4,0
+
+case test_all_hand_calculations_and_independent_vm.9
+  of l9
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=400 peak_qubits_upper_bound=1 dynamic_instruction_count=4 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,0
+
+case test_all_hand_calculations_and_independent_vm.10
+  of l10
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 dynamic_instruction_count=2 full_resource_validation=false allocation_lifetimes=not_validated_structured services=2,0,0,0,0,0
+
+case test_all_hand_calculations_and_independent_vm.11
+  of l11
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1300 peak_qubits_upper_bound=1 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=checked_straight_line services=1,0,0,0,0,0
+
+case test_all_hand_calculations_and_independent_vm.12
+  of l12
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=0 peak_qubits_upper_bound=1 dynamic_instruction_count=0 full_resource_validation=false allocation_lifetimes=not_validated_structured services=0,0,0,0,0,0
+
+case test_all_hand_calculations_and_independent_vm.13
+  of l13
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=2200 peak_qubits_upper_bound=2 dynamic_instruction_count=6 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,2
+
+case test_all_hand_calculations_and_independent_vm.14
+  of l14
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1100 peak_qubits_upper_bound=4 dynamic_instruction_count=6 full_resource_validation=false allocation_lifetimes=not_validated_structured services=2,0,0,0,0,4
+
+case test_all_primitive_latencies_change_observation
+  of l15
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=170 peak_qubits_upper_bound=2 dynamic_instruction_count=1 full_resource_validation=false allocation_lifetimes=checked_straight_line services=1,0,0,0,0,0
+
+case test_all_primitive_latencies_change_observation.2
+  of l15
+  machine gate1q_ns 100
+  machine gate2q_ns 230
+  line 7 |   @0 ns CNOT data[0:1]
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=230 peak_qubits_upper_bound=2 dynamic_instruction_count=1 full_resource_validation=false allocation_lifetimes=checked_straight_line services=1,0,0,0,0,0
+
+case test_all_primitive_latencies_change_observation.3
+  of l15
+  machine gate1q_ns 100
+  machine measure_ns 700
+  line 7 |   @0 ns measure basis=Z data[0] -> c[0]
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=700 peak_qubits_upper_bound=2 dynamic_instruction_count=1 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,0,2,0,0
+
+case test_all_primitive_latencies_change_observation.4
+  of l15
+  machine gate1q_ns 100
+  machine route_latency_ns 1200
+  line 7 |   @0 ns route data[0:1]
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1200 peak_qubits_upper_bound=2 dynamic_instruction_count=1 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,0,0,2,0
+
+case test_all_primitive_latencies_change_observation.5
+  of l15
+  machine gate1q_ns 100
+  machine decoder_latency_ns 3000
+  line 7 |   @0 ns c[0:9] -> decode_syndrome rounds=1
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=3000 peak_qubits_upper_bound=2 dynamic_instruction_count=1 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,1,4,0,0
+
+case test_all_primitive_latencies_change_observation.6
+  of l15
+  machine gate1q_ns 100
+  machine pauli_frame_update_ns 70
+  line 7 |   @0 ns c[0] -> pauli_frame_update X data[0]
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=70 peak_qubits_upper_bound=2 dynamic_instruction_count=1 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,0,15,0,0
+
+case test_all_primitive_latencies_change_observation.7
+  of l15
+  machine gate1q_ns 100
+  machine reset_ns 1700
+  drop 7
+  after 6 |   @0 ns request_ancilla count=1 ancilla[0]
+  after 6 |   @1700 ns release_ancilla count=1 ancilla[0]
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1700 peak_qubits_upper_bound=3 dynamic_instruction_count=2 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,0,0,0,1
+
+case test_all_primitive_latencies_change_observation.8
+  of l16
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=8000 peak_qubits_upper_bound=5 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=checked_straight_line services=1,1,1,1,1,1
+
+case test_all_seven_machine_capacity_dimensions
+  of l1
+  machine max_parallel_gates 1
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates
+
+case test_all_seven_machine_capacity_dimensions.2
+  of l6
+  machine factories 1
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | factories
+
+case test_all_seven_machine_capacity_dimensions.3
+  of l7
+  machine decoders 1
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders
+
+case test_all_seven_machine_capacity_dimensions.4
+  of l7
+  machine classical_data_bandwidth 7
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth
+
+case test_all_seven_machine_capacity_dimensions.5
+  of l8
+  machine qubit_routing_bandwidth 3
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth
+
+case test_all_seven_machine_capacity_dimensions.6
+  of l4
+  machine ancilla_bandwidth 6
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth
+
+case test_all_seven_machine_capacity_dimensions.7
+  of l4
+  machine qubits 6
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubits
+
+case test_cache_same_parameter_instance
+  of l17
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=200 peak_qubits_upper_bound=1 dynamic_instruction_count=2 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,0 cached_gadget_instances=1 summary_cache_hits=1
+
+case test_closed_guards_take_worst_case_not_false
+  of l18
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1100 peak_qubits_upper_bound=2 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,2
+
+case test_conservative_envelope_never_reports_a_false_exact_violation
+  of l19
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_factory_workspace_must_be_released_and_slots_reusable
+  of l20
+  options --bounds-only
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_factory_workspace_must_be_released_and_slots_reusable.2
+  of l21
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=12000 peak_qubits_upper_bound=3 dynamic_instruction_count=6 full_resource_validation=false allocation_lifetimes=checked_straight_line services=1,1,1,1,1,1
+
+case test_incomplete_or_nonuniform_resources_fail_explicitly
+  of l15
+  machine gate1q_ns 100
+  line 6 | program[data: 1, ancilla: 20, c: 0, syndrome: 0]:
+  line 7 |   @0 ns idle_extract patches=1 rounds=3 data[0]
+  options --bounds-only
+  expect status=ERROR code=IMPLEMENTATION_REQUIRED line=7
+
+case test_incomplete_or_nonuniform_resources_fail_explicitly.2
+  of l15
+  machine gate1q_ns 100
+  line 6 | program[data: 1, ancilla: 20, c: 0, syndrome: 0]:
+  line 7 |   @0 ns ppm_rotate data[0]
+  options --bounds-only
+  expect status=ERROR code=IMPLEMENTATION_REQUIRED line=7
+
+case test_incomplete_or_nonuniform_resources_fail_explicitly.3
+  of l17
+  drop 4-7
+  line 10 | program[data: 1, ancilla: 20, c: 0, syndrome: 0]:
+  line 11 |   for 0 <= i < 10 every 1000 ns:
+  line 12 |     @0 ns request_ancilla count=i+1 ancilla[0:i]
+  options --bounds-only
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_incomplete_or_nonuniform_resources_fail_explicitly.4
+  of l17
+  drop 4-7
+  line 10 | program[data: 1, ancilla: 20, c: 0, syndrome: 0]:
+  line 11 |   for 0 <= i < 10 every 1000 ns:
+  line 12 |     @0 ns request_ancilla count=1 ancilla[i]
+  options --bounds-only
+  expect status=ERROR code=ANCILLA_LEAK line=0
+
+case test_incomplete_or_nonuniform_resources_fail_explicitly.5
+  of l15
+  machine gate1q_ns 100
+  line 6 | program[data: 1, ancilla: 20, c: 0, syndrome: 0]:
+  line 7 |   @0 ns release_ancilla count=1 ancilla[0]
+  options --bounds-only
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=7
+
+case test_incomplete_or_nonuniform_resources_fail_explicitly.6
+  of l15
+  machine gate1q_ns 100
+  line 6 | program[data: 1, ancilla: 20, c: 0, syndrome: 0]:
+  line 7 |   @missing ns H data[0]
+  options --bounds-only
+  expect status=ERROR code=UNBOUND_PARAMETER line=7
+
+case test_incomplete_or_nonuniform_resources_fail_explicitly.7
+  of l15
+  machine gate1q_ns 100
+  line 6 | program[data: 1, ancilla: 20, c: 0, syndrome: 0]:
+  line 7 |   @4611686018427387903 ns H data[0]
+  options --bounds-only
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case test_interval_bandwidth_ceiling_not_average
+  of l22
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1100 peak_qubits_upper_bound=3 dynamic_instruction_count=2 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,0,0,0,3
+
+case test_interval_bandwidth_ceiling_not_average.2
+  of l22
+  machine ancilla_bandwidth 2
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_late_loop_offsets_do_not_inflate_concurrency
+  of l23
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=100300 peak_qubits_upper_bound=3 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,0
+
+case test_nested_trillion_calls_do_not_expand
+  of l24
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=3300000000000000 peak_qubits_upper_bound=2 dynamic_instruction_count=9000000000000 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,2 summary_nodes_visited<=29 dynamic_call_count=4000000000000
+
+case test_overlap_rule_and_zero_period
+  of l25
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=300 peak_qubits_upper_bound=3 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,0
+
+case test_overlap_rule_and_zero_period.2
+  of l25
+  line 9 |   resource { qubits: 8 total, runtime: 200 ns }
+  line 11 |   for 0 <= i < 3 every 50 ns:
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=200 peak_qubits_upper_bound=3 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=not_validated_structured services=2,0,0,0,0,0
+
+case test_overlap_rule_and_zero_period.3
+  of l25
+  line 9 |   resource { qubits: 8 total, runtime: 100 ns }
+  line 11 |   for 0 <= i < 3 every 0 ns:
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=100 peak_qubits_upper_bound=3 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=not_validated_structured services=3,0,0,0,0,0
+
+case test_piecewise_preparation_and_release_loop
+  of l26
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=92000 peak_qubits_upper_bound=729 dynamic_instruction_count=821 full_resource_validation=false allocation_lifetimes=not_validated_structured services=0,0,0,0,0,8 summary_nodes_visited<=14
+
+case test_real_masked_component_matches_existing_independent_audit
+  of l27
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 dynamic_instruction_count=4452382 full_resource_validation=false allocation_lifetimes=not_validated_structured services=96,0,12,192,12,20 dynamic_call_count=733
+
+case test_resource_envelopes_dominate_small_overlapping_calls
+  of l28
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1100 peak_qubits_upper_bound=4 dynamic_instruction_count=6 full_resource_validation=false allocation_lifetimes=not_validated_structured services=2,0,0,0,0,4
+
+case test_resource_envelopes_dominate_small_overlapping_calls.2
+  of l28
+  line 12 | program[data: 0, ancilla: 6, c: 0, syndrome: 0]:
+  line 13 |   for 0 <= i < 3 every 350 ns:
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1800 peak_qubits_upper_bound=6 dynamic_instruction_count=9 full_resource_validation=false allocation_lifetimes=not_validated_structured services=3,0,0,0,0,6
+
+case test_resource_envelopes_dominate_small_overlapping_calls.3
+  of l28
+  line 12 | program[data: 0, ancilla: 10, c: 0, syndrome: 0]:
+  line 13 |   for 0 <= i < 5 every 800 ns:
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=4300 peak_qubits_upper_bound=4 dynamic_instruction_count=15 full_resource_validation=false allocation_lifetimes=not_validated_structured services=2,0,0,0,0,4
+
+case test_resource_envelopes_dominate_small_overlapping_calls.4
+  of l28
+  line 12 | program[data: 0, ancilla: 14, c: 0, syndrome: 0]:
+  line 13 |   for 0 <= i < 7 every 1100 ns:
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=7700 peak_qubits_upper_bound=2 dynamic_instruction_count=21 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,2
+
+case test_resource_envelopes_dominate_small_overlapping_calls.5
+  of l28
+  line 12 | program[data: 0, ancilla: 8, c: 0, syndrome: 0]:
+  line 13 |   for 0 <= i < 4 every 2000 ns:
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=7100 peak_qubits_upper_bound=2 dynamic_instruction_count=12 full_resource_validation=false allocation_lifetimes=not_validated_structured services=1,0,0,0,0,2
+
+case test_returned_storage_stays_live_at_call_return
+  of l29
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=2000 peak_qubits_upper_bound=2 dynamic_instruction_count=3 full_resource_validation=false allocation_lifetimes=not_validated_structured services=0,0,0,0,0,1
+
+case test_returned_storage_stays_live_at_call_return.2
+  of l29
+  line 8 | program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+  drop 10-11
+  after 9 |   @1000 ns release_ancilla count=1 ancilla[0]
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1000 peak_qubits_upper_bound=1 dynamic_instruction_count=2 full_resource_validation=false allocation_lifetimes=not_validated_structured services=0,0,0,0,0,1
+
+case test_sized_decoder_transfer_and_compute_occupancy
+  of l17
+  drop 4-7
+  line 10 | program[data: 0, ancilla: 0, c: 40, syndrome: 0]:
+  line 11 |   @0 ns c[0:19] -> decode_syndrome rounds=1 input_ns=3000 ns
+  line 12 |   @3000 ns c[20:39] -> decode_syndrome rounds=1 input_ns=3000 ns
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=8000 peak_qubits_upper_bound=0 dynamic_instruction_count=2 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,2,14,0,0
+
+case test_sized_decoder_transfer_and_compute_occupancy.2
+  of l22
+  machine decoders 1
+  machine reset_ns 1000
+  line 6 | program[data: 0, ancilla: 0, c: 40, syndrome: 0]:
+  line 7 |   @0 ns c[0:19] -> decode_syndrome rounds=1 input_ns=3000 ns
+  line 8 |   @3000 ns c[20:39] -> decode_syndrome rounds=1 input_ns=3000 ns
+  options --bounds-only
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+
+case test_unbounded_decoder_size_is_not_materialized
+  of l15
+  machine gate1q_ns 100
+  line 5 |   resource { qubits: 8 total, runtime: 1000000000002000 ns }
+  line 6 | program[data: 0, ancilla: 0, c: 1000000000000, syndrome: 0]:
+  line 7 |   @0 ns c[0:999999999999] -> decode_syndrome rounds=1 input_ns=1000000000000000 ns
+  options --bounds-only
+  expect status=RESOURCE_BOUND runtime_upper_bound_ns=1000000000002000 peak_qubits_upper_bound=0 dynamic_instruction_count=1 full_resource_validation=false allocation_lifetimes=checked_straight_line services=0,0,1,1,0,0
+
+case test_units_required_and_initial_data_checked_early
+  of l15
+  machine gate1q_ns 100
+  line 6 | program[data: 9, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   @0 ns ppm_rotate data[0]
+  options --bounds-only
+  expect status=ERROR code=QUBIT_CAPACITY line=0
+
+case test_units_required_and_initial_data_checked_early.2
+  of l15
+  line 1 | machine { qubits: 8, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+  line 5 |   resource { qubits: 8, runtime: 100000 ns }
+  line 6 | program[data: 9, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   @0 ns ppm_rotate data[0]
+  options --bounds-only
+  expect status=ERROR code=UNIT line=1
