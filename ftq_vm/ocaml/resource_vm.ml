@@ -4597,6 +4597,9 @@ let interpret source =
     is kept under the list of keys (a few dozen joins: each can hold a million windows). Under
     FORMALRV_VM_ARM_MEMO_CHECK=1 a kept join is computed again on every use and compared. *)
  let case_join_on=Sys.getenv_opt "FORMALRV_VM_NO_CASE_JOIN"<>Some "1" in
+ (* FORMALRV_VM_PARAM_COUNTS_LOOP_REFUSALS=1: the former count of parametric-walk refusals (see
+    [param_walk_once]). *)
+ let param_counts_loop_refusals=Sys.getenv_opt "FORMALRV_VM_PARAM_COUNTS_LOOP_REFUSALS"=Some "1" in
  let case_memo=Hashtbl.create 64 and case_memo_old=ref (Hashtbl.create 1) and case_limit=24 in
  let case_find key = match Hashtbl.find_opt case_memo key with
    | Some _ as r -> r
@@ -6352,6 +6355,20 @@ let interpret source =
         Hashtbl.replace param_excluded name (List.sort_uniq compare (mine @ excluded));
         diag_bump diag_partitions (Printf.sprintf "param-exclude-table %s %s" name (String.concat "," mine));
         raise (Retry_param depth)
+      | Error("NONUNIFORM_LOOP",reason,_) when not param_counts_loop_refusals && starts nonaffine_prefix reason
+          && (match String.split_on_char ',' (sub reason (String.length nonaffine_prefix) (String.length reason)) with
+              | [] | [""] -> false
+              | names -> List.for_all (fun v -> List.exists (fun (b,_) -> b=v || residue_owner b=v) bounds) names) ->
+        (* An operand that is not affine in indices of enclosing loops (a wire's block and place in
+           it, where the range of the index crosses a block). It is the loops' matter, not the
+           gadget's: the exact walk below meets the same operand, the loop that owns the index is
+           cut, and in the parts this call can be walked with parameters. So the refusal is not
+           counted among the three after which a gadget is no longer tried (a gadget whose first
+           calls all stood under an uncut loop was otherwise walked exactly, at every placement,
+           for the rest of the run). The choice affects speed only. *)
+        inferred:=saved_inferred;
+        diag_bump diag_partitions ("param-fallback-loop "^name);
+        None
       | Error(code,reason,_) -> refuse (code^": "^(if String.length reason>60 then String.sub reason 0 60 else reason))
       | Residue_split (v,_) as request
           when List.exists (fun (b,_) -> b=v || residue_owner b=v) bounds ->
