@@ -1,0 +1,104 @@
+listing steane_baseline from FormalRV/Examples/SharedPreparation/Steane_baseline.sysprog
+
+listing steane_slow_prepare from FormalRV/Examples/SharedPreparation/Steane_slow_prepare.sysprog
+
+listing steane_slow_route from FormalRV/Examples/SharedPreparation/Steane_slow_route.sysprog
+
+listing steane_slow_decode from FormalRV/Examples/SharedPreparation/Steane_slow_decode.sysprog
+
+listing surface_baseline from FormalRV/Examples/SharedPreparation/Surface_baseline.sysprog
+
+listing surface_slow_prepare from FormalRV/Examples/SharedPreparation/Surface_slow_prepare.sysprog
+
+listing surface_slow_route from FormalRV/Examples/SharedPreparation/Surface_slow_route.sysprog
+
+listing surface_slow_decode from FormalRV/Examples/SharedPreparation/Surface_slow_decode.sysprog
+
+listing distance27 from FormalRV/Examples/GE2021PreparationShared/input.sysprog
+
+case steane_baseline_validates
+  of steane_baseline
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=60400 peak_qubits_upper_bound=13 services=2,0,1,8,5,2 no-findings
+
+case steane_slow_prepare_validates
+  of steane_slow_prepare
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=63400 peak_qubits_upper_bound=12 services=2,0,1,8,5,1 no-findings
+
+case steane_slow_route_validates
+  of steane_slow_route
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=101200 peak_qubits_upper_bound=13 services=2,0,1,8,2,2 no-findings
+
+case steane_slow_decode_validates
+  of steane_slow_decode
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=61400 peak_qubits_upper_bound=13 services=2,0,1,8,5,2 no-findings
+
+case surface_baseline_validates
+  of surface_baseline
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=57900 peak_qubits_upper_bound=17 services=2,0,1,8,5,2 no-findings
+
+case surface_slow_prepare_validates
+  of surface_slow_prepare
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=63100 peak_qubits_upper_bound=15 services=2,0,1,8,5,1 no-findings
+
+case surface_slow_route_validates
+  of surface_slow_route
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100500 peak_qubits_upper_bound=17 services=2,0,1,8,2,2 no-findings
+
+case surface_slow_decode_validates
+  of surface_slow_decode
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=58900 peak_qubits_upper_bound=17 services=2,0,1,8,5,2 no-findings
+
+case surface_baseline_qubits_one_short
+  of surface_baseline
+  machine qubits 16
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 17 exceeds limit 16
+
+case surface_baseline_gate_slots_one_short
+  of surface_baseline
+  machine max_parallel_gates 1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 2 exceeds limit 1
+
+case surface_baseline_decoders_one_short
+  of surface_baseline
+  machine decoders 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 1 exceeds limit 0
+
+case surface_baseline_classical_bandwidth_one_short
+  of surface_baseline
+  machine classical_data_bandwidth 7
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 8 exceeds limit 7
+
+case surface_baseline_routing_bandwidth_one_short
+  of surface_baseline
+  machine qubit_routing_bandwidth 4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 5 exceeds limit 4
+
+case surface_baseline_ancilla_bandwidth_one_short
+  of surface_baseline
+  machine ancilla_bandwidth 1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 2 exceeds limit 1
+
+case surface_baseline_without_decodes
+  of surface_baseline
+  in main.sysprog
+  drop 33
+  note validated; the 24 syndrome bits of the three rounds are counted as never decoded, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=57900 peak_qubits_upper_bound=17 services=2,0,0,8,5,2 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=24 protocol_findings.record_overwrite.count=0
+
+case distance27_validates
+  of distance27
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case distance27_private_frame_one_short
+  of distance27
+  in input.sysprog
+  line 5 |   resource_interface { borrows: data[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 628 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+  line 8 |   resource_interface { borrows: ancilla[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 628 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+  note validated with the same figures: the `private_qubits` clause of an interface is not compared with the frame the gadget holds
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings

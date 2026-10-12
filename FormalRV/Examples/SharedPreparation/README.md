@@ -60,10 +60,13 @@ bounded assembler regressions, not an approach for expanding the large paper.
 The other seven cases are independent VM controls, not claimed Lean certificates.
 
 The resource VM validates all eight files with the peaks and completion times of
-the first table. On copies of the surface baseline it refuses deficient
-qubit/gate/decoder/bandwidth supplies (`CAPACITY_NOT_ADMITTED`). It validates the
-copy without its decode statements and counts 24 bits in the report-only finding
+the first table (cases of `ftq_vm/ocaml/test/cases/shared_preparation_controls.cases`,
+as the controls that follow). On the surface baseline it refuses a machine one unit
+short in qubits, gate slots, decoders or any of the three bandwidths
+(`CAPACITY_NOT_ADMITTED`). It validates the
+baseline without its decode statement and counts 24 bits in the report-only finding
 `syndrome_never_decoded` of `protocol_findings`. It validates the distance-27
-listing `../GE2021PreparationShared/input.sysprog` with a declared private frame
-one qubit short (`private_qubits: 628 total`) and counts nothing. Both rules are
+listing `../GE2021PreparationShared/input.sysprog` at 1,358 qubits and 11,396,320 ns,
+and with a declared private frame one qubit short (`private_qubits: 628 total`) it
+validates the same figures and counts nothing. Both rules are
 among those listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
