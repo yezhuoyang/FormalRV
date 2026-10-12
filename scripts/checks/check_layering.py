@@ -68,9 +68,8 @@ checker can enforce without lying, is that no edge points UP.
 R10/R11 carry an explicit baseline: KNOWN_LEVEL_VIOLATIONS lists the edges that
 are broken TODAY, each with its repair. A listed edge prints "[known]" and does
 not fail; an UNLISTED violation fails the build; a listed edge that no longer
-fires prints "[tighten]" so the baseline cannot silently over-permit. Same
-discipline as scripts/checks/check_closure.py: a criterion the repo does not yet meet
-is visible and monotone, not dropped.
+fires prints "[tighten]" so the baseline cannot silently over-permit: a criterion
+the repo does not yet meet is visible and monotone, not dropped.
 
 Exit code 0 = clean of HARD (R1-R3, R10-R11) violations, 1 = hard violation.
 WARN-ONLY rules never change the exit code; they print a "[warn]" block.

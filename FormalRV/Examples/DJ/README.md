@@ -476,7 +476,6 @@ source, rather than just importing an older compiled constant.
 The physical checks currently demonstrate a missing obligation:
 
 ```sh
-python -X utf8 scripts/artifact_checks/check_sysprog_specs.py --root FormalRV/Examples/DJ
 python -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
 ```
 

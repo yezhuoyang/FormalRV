@@ -201,8 +201,7 @@ _MOVED_OUT = sorted(set(_lean_binding_a_corpus_prog()) - set(_CORPUS_LEAN_BYDIR)
 #   inflates: `gmfr_correct`/`gdiff_correct` all over again, by a different route.
 #
 #   ★ THIS IS THE THIRD INSTANCE IN ONE SESSION (`CainXu2026` -> `Audit/`, the paper lanes ->
-#   `Audit/`, `MeasAdder` -> `Arithmetic/`), and the SECOND script to have it — see
-#   `scripts/checks/check_record_slot_disjoint.py`, fixed the same day for the same reason.
+#   `Audit/`, `MeasAdder` -> `Arithmetic/`), and the SECOND script to have it.
 #   **A GLOB ROOTED AT ONE SUBTREE IS A HARDCODED PATH WITH EXTRA STEPS.**
 #
 #   ★ THE FIX IS NOT A WIDER GLOB — it is to FOLLOW THE BINDING.  A row's identity already rests on

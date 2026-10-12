@@ -44,16 +44,14 @@ absent from the current saved listing. Its old surface-round certificate and
 one-second program target must not be reported as a fresh certificate for these
 bytes. A 15,700 ns span printed on a round is not by itself a resource proof.
 
-From the repository root, these commands expose the missing contracts:
+From the repository root, this command exposes the missing contracts:
 
 ```sh
-python -X utf8 scripts/artifact_checks/check_sysprog_specs.py --root FormalRV/Examples/DJ
 python -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
 ```
 
-**Expected: rejection.** The first command checks this folder's current and
-legacy listings and reports missing budgets/service profiles. The detailed VM
-rejects the current listing with `missing required declarations: spec program`.
+**Expected: rejection.** The detailed VM rejects the current listing with
+`missing required declarations: spec program`.
 A passing parse of instructions, a machine capacity, or a declared factory
 contract does not establish the missing whole-program obligations.
 

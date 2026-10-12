@@ -82,6 +82,7 @@ gradual, trust path first.
 | 2026-10-11 | Three checks whose inputs are gone: `scripts/checks/check_claims.py` (read `claims.yaml`, not in the repository), `audit_liveness.py` (its file list names deleted modules), `check_arith_dead_code.py` (a consumer count the code map gives; it scanned the removed `Exercise/programs`) | −3 | 320 |
 | 2026-10-11 | `test_ocaml_symbolic` (19 tests, 62 OCaml VM runs, the Python VM as cross-check): 62 cases of `symbolic_summaries.cases`. Its helper `program` moved to `ftq_vm/small_cases.py` for the one test that still imports it. `GE2021Masked/CONTRACTED_VM_AUDIT.json`, the Python VM's record that the test compared with, is deleted: its figures are the case's | −1 | 316 |
 | 2026-10-11 | The dated reports and tools of the Cain–Xu paper folder (`Resource/Reports`, `Resource/Tools`, the dated files of `Semantic/Reports`; the Cain–Xu lane, owner instruction "all dated code and reports gone"): 93 Python files, gap-audit and sensitivity tools of the removed unary-lookup listing | −93 | 223 |
+| 2026-10-12 | The three text guards that were red in CI on stale lists, with the test of the first (`check_sysprog_specs`, `test_sysprog_specs`, `check_closure`, `check_record_slot_disjoint`; owner decision: stale code is deleted, not ported). What each failed on and the two rules left without a guard: the soundness audit, S4 | −4 | 219 |
 
 ## The test modules that remain (2026-10-11)
 

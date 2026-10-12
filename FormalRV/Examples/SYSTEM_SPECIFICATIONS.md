@@ -115,11 +115,9 @@ The current declaration schema does not provide a classical-memory capacity boun
 
 ## Checks and proof boundary
 
-Run the recursive coverage guard and its negative controls from the repository root:
+Run from the repository root:
 
 ```powershell
-python scripts/artifact_checks/check_sysprog_specs.py
-python -m unittest discover -s scripts/tests -p test_sysprog_specs.py
 lake build FormalRV.QParamSpecSys.AuthoredResourceSpec
 lake build FormalRV.QParamSpecSys.MachineUnitsTests
 lake build FormalRV.QParamSpecSys.NamedResourceSpecTests

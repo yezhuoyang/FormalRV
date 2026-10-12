@@ -530,7 +530,6 @@ Pop-Location
 Audit the saved system contracts separately:
 
 ```powershell
-python -X utf8 scripts/artifact_checks/check_sysprog_specs.py --root FormalRV/Examples/Cuccaro
 python -m ftq_vm.sysprog FormalRV/Examples/Cuccaro/cuccaro.sysprog --json
 ```
 

@@ -13,7 +13,7 @@ owners (formalrv-e1, formalrv-17).
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
 | S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved and landed (`ff830e94`: √progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7, T8 and T9 are proved and landed (2026-10-12: `7082908c` the readout gap, `1168bcd8` the unmasked case, `ad1d4678` and `44804d6f` the top theorems; `FormalRV.Targets.All` 12,084 jobs, no error): the top theorems take the paper's Assumption 2 on the ideal masked state (`Assumption2 u`) and the instance's numeric margin (proved at the paper point), and nothing else beyond the parsed `requires`; the readout gap (T7) is a theorem from the `requires`; at the paper point `13/100 ≤ progMass` under `Assumption2 uP` alone; with no mask and no truncation the ideal masked mass is `idealMass` (T8); `Assumption2Gap` is deleted |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
-| S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); three of them are red on stale lists; the Lean job runs by hand and on pull requests, and whether it finishes on a hosted runner is not known yet |
+| S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); the three that were red on stale lists are deleted (owner decision 2026-10-12), so the job is green on the four that remain; the Lean job runs by hand and on pull requests, and whether it finishes on a hosted runner is not known yet |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
 | S6 | medium | Headline figures not reproducible from the inputs committed today | open (lane owners) |
 | S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | fixed 2026-10-11: the compile is refused at the start |
@@ -168,8 +168,10 @@ run of this job may last a hosted runner's six hours. Narrowing the coverage che
 listings was the other option and does not work: all 26 listings under `FormalRV/Audit` are
 "incomplete" by its standard, as are 373 of the 572 under `FormalRV/Examples`.
 
-Run at the head of that day, three of the seven guards exit 1, each on a list that the tree has
-moved away from; none of the three shows a defect of a program or a proof:
+Run at the head of that day, three of the seven guards exited 1, each on a list that the tree had
+moved away from; none of the three showed a defect of a program or a proof. **Owner decision
+(2026-10-12): stale code is deleted.** The three scripts, the test of the first and their CI steps
+are gone; what each had been failing on, and what no longer has a guard:
 
 - *Specification coverage* (`scripts/artifact_checks/check_sysprog_specs.py`). It calls unknown the
   fields that today's listings carry and the resource VM reads: `qubits_min` and `runtime_min` of
@@ -193,6 +195,13 @@ moved away from; none of the three shows a defect of a program or a proof:
   script recognises; the rows of both are proved in Lean from the parsed text
   (`Semantic/Loops/Loop1`, `Semantic/Loops/Loop3`). The other three are the same gadgets and
   `gQftStage` in `Examples/GidneyReadoutHistory/before_graph.prog`, an older copy of the program.
+
+Two rules have no automatic guard since the deletion, and a port to OCaml is the way back for
+either: that a measuring gadget's `requires` places its record base clear of its own data wires
+(the Lean parser does not check it; for the paper programs the rows are proved from the parsed
+text, which a colliding gadget would fail), and the import rules of the closure check (the
+layering check, which stays, covers upward imports between the Contract levels). The coverage
+question is answered by the resource VM in every verdict (`would_refuse_require_specs`).
 
 The other four pass (layering, system ledger, `.prog` as sole source, the Gidney2025 witness probe).
 

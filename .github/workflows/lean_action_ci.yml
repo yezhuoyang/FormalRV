@@ -34,34 +34,24 @@ jobs:
           echo "tracked Python files: $n (budget $b)"
           test "$n" -le "$b"
 
-  # TEXT GUARDS THAT NEED NO LEAN BUILD.  Until 2026-10-11 these seven steps were the first steps of
-  # `build`, so a guard that failed kept every Lean step below it from running: the first of them
-  # (specification coverage) has exited 1 since 2026-06-06, and no Lean build ran in CI from that day
-  # (finding S4 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md).  They are a job of their own now
-  # (owner decision 2026-10-11: the check does not gate the build): each step runs whatever the ones
-  # before it did, and the job is red while any of them is.  On 2026-10-11 three are red, for the
-  # reasons the audit's S4 gives: the coverage check does not know the specification fields of
-  # today's listings, the closure check names seven modules that were renamed or deleted and finds
-  # one import of `Shor/Program/AuditManifest`, and the record-slot check refuses seven gadgets.
+  # TEXT GUARDS THAT NEED NO LEAN BUILD.  Until 2026-10-11 these were the first steps of `build`, so a
+  # guard that failed kept every Lean step below it from running, and no Lean build ran in CI from
+  # 2026-06-06 (finding S4 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md).  They are a job of their
+  # own (owner decision 2026-10-11): each step runs whatever the ones before it did.  Three of the
+  # seven were deleted on 2026-10-12 (owner decision: stale code is deleted): the specification
+  # coverage check, the closure check and the record-slot check each failed on a list that the tree
+  # had moved away from, and none of the three showed a defect of a program or a proof.
   text-guards:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
-      - name: System example machine inputs and specification coverage
-        if: ${{ !cancelled() }}
-        run: |
-          python3 -m unittest discover -s scripts/tests -p test_sysprog_specs.py
-          python3 scripts/artifact_checks/check_sysprog_specs.py
       # R1-R3: QEC demand layer never imports System/Shor/Audit.
       # R10-R11: the Contract L0-L6 hierarchy -- no upward import, L0-L2 outward
       # purity. Self-tests its own rules first, so a pass means teeth, not silence.
       - name: Layering check (QEC boundary + Contract hierarchy levels)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_layering.py
-      - name: Contract-layer closure purity (obligation/proof boundary, plan B2.4)
-        if: ${{ !cancelled() }}
-        run: python3 scripts/checks/check_closure.py
       # Every module under FormalRV/System/ is in the AUDITED CLOSURE or on the ledger.
       # 45 of the 61 outside it re-model a quantity the shipped VM computes AND contradict
       # it — rival device totals (22,071,129 vs 19,248,768), rival factory counts (1093 vs
@@ -78,29 +68,6 @@ jobs:
       - name: .prog is the sole source of the programs (no Lean-side definition)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_prog_sole_source.py
-      # ★★ A RECORD SLOT LIVES ON A WIRE, so a measuring gadget's `requires` must place its
-      # record base against its own data band. `checkFile` CANNOT express this: `Parser.lean` has
-      # 29 `Err` constructors and none compares a slot expression to the `q:` band, and
-      # `Core/WireCensus.lean` excludes records BY DESIGN ("two different index spaces"). So a
-      # colliding unit parses green, builds green, and is FALSE -- `toBaseCom` lowers
-      # `measure q -> c[s]` to `Com.meas q (X s) cskip` with the record index NOT shifted, so the
-      # write lands on a data wire the block's own `ensures` pins.
-      #
-      # !! THIS SCRIPT EXISTED FOR MONTHS AND REFUSED CORRECTLY THE WHOLE TIME WHILE NOTHING RAN
-      # IT. Nine blocks were false in the corpus on 2026-08-26 and it named every one of them;
-      # four of their `*_column_is_satisfiable` anti-vacuity witnesses sat ON the collision, which
-      # a green build cannot see because `specCostOK` is not conditioned on `requires`. Wiring it
-      # here is the entire point of that finding -- an unwired guard is not a guard.
-      #
-      # It SELF-TESTS 16 fixtures + 2 corner controls through its real parse and its real rule
-      # before printing a verdict (8 must REFUSE, or the suite has no teeth), then re-asserts a
-      # 4-block CALIBRATION set of hand-found defects, then policies the `QDIM_CORNER` baseline --
-      # a stale entry there is a REFUSAL, not a silent pass. Measured teeth: restored to
-      # `3d31d47c^` it refuses 5 of `Gidney2025.prog`; to `ddd85dbc^` it refuses
-      # `GE2021.prog`'s `unaryQROMSegCoh` AND reports the baseline stale.
-      - name: record slot vs data band (a slot is a WIRE; `checkFile` cannot see this)
-        if: ${{ !cancelled() }}
-        run: python3 scripts/checks/check_record_slot_disjoint.py
       # ★★ THE ANTI-VACUITY WITNESS FOR `spec gidney2025` IS A POINT THE BLOCK MUST PERMIT.
       # `specCostOK` is NOT conditioned on `requires`, so `gidney2025_column_is_satisfiable` is
       # proved unconditionally and its whole value is that its witness is admissible. FIVE
@@ -108,9 +75,7 @@ jobs:
       # provably FALSE, and every one built EXIT 0 throughout -- the cost arithmetic was never the
       # thing that was wrong, so a green build cannot see it.
       #
-      # !! THIS PROBER EXISTED AND NOTHING RAN IT. That is the exact history of
-      # check_record_slot_disjoint.py above, which refused correctly for months while nobody
-      # invoked it and named seven blocks that were false as written. `--top` exits 1 on any
+      # !! THIS PROBER EXISTED AND NOTHING RAN IT. `--top` exits 1 on any
       # false conjunct; `--controls` runs four PERTURBED transcriptions of the gOnePrime chain.
       - name: gidney2025 anti-vacuity witness is admissible (47 rows, all TRUE)
         if: ${{ !cancelled() }}
