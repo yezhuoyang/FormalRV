@@ -122,7 +122,7 @@ source program; **C** our compiler or VM.
 | T2 | "Controlled-U" is a primitive. A controlled CNOT is a Toffoli; a controlled Toffoli is three Toffolis and a scratch qubit | A | 5 Toffolis per adder cell instead of 1 | the control-elimination pass (`ctrl_elim.ml`); its Lean twin `CtrlDescend.lean` |
 | T3 | Modular addition by add, compare, subtract and uncompute, each a full ripple pass and its inverse | A | 8 chains per addition, 87% of its Toffolis | `cAddModN.prog` and its four callees |
 | T4 | The constants `a^(2^k) mod N` and their shifts are free: 16,785,408 numbers of 2,049 bits, computed classically, and their bits decide which gates exist | A; C for the charge | the listing charges every bit as set: at most 13% of the Toffolis (12,294 of 94,257 per addition), about half of that on average | `prepMasked.prog`; limits and counts above |
-| T5 | Magic states arrive when wanted | M | at least 88.3 d on 28 factories (limit 2) | `paper_title.machine`: 28 factories, 135,000 ns |
+| T5 | A Toffoli has unit cost: its magic state arrives when wanted | A; M for the size | 76.8 to 88.3 d on 28 factories (limit 2) | `paper_title.machine`: 28 factories, 135,000 ns |
 | T6 | The inverse Fourier transform is coherent: 8,386,560 controlled rotations. Our lowering synthesizes those of depth at most 32 and leaves the deeper ones empty | S | not timed yet | `qftInv.prog`; `prepare_qec`: "depths 1-32; deeper requests are empty" |
 | T7 | Route latency (100 ns), decoder bandwidth (728 bits/µs), frame-update time (40 ns), the split of the 1 µs cycle (a round is 1,075 ns) | M | as in the Gidney–Ekerå study | `paper_title.machine` |
 
@@ -132,7 +132,7 @@ source program; **C** our compiler or VM.
 |---|---|---|---|---|
 | Q1 | All 4,096 exponent qubits are held for the whole run. A semiclassical transform would recycle one | A | 4,096 of the 12,299 touched qubits | `main.prog` |
 | Q2 | The modular multiplier holds four registers of `bits` qubits and three flags | A | 8,199 qubits | `modMulMCP.prog`: `q: 4*bits + 3` |
-| Q3 | An idle qubit is free. On the machine it needs a decoder, gates, classical bandwidth and fresh ancillas every round | M | limit 1 | the maintenance rule; machine file |
+| Q3 | An idle qubit is free. On the machine it needs a decoder, gates, classical bandwidth and fresh ancillas every round | A; M for the size | limit 1 | the maintenance rule; machine file |
 | Q4 | Our source declares a band of `m` record cells as data qubits | S | 4,092 untouched logical qubits, 5.96 M physical qubits | `main.prog`: `q: rec + m` |
 
 ### Success and error
