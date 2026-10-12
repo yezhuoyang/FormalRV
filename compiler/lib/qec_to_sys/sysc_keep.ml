@@ -1301,6 +1301,9 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
            or `From1: every d >= 1)?  x: R_x + c_x v + [a_x, b_x), y: R_y + c_y (v + d) + [a_y, b_y) *)
         let cells_meet (x : trip_acc) (y : trip_acc) range =
           x.t_sp = y.t_sp && (x.t_w || y.t_w)
+          (* `frame-order` (C4c): a `.qec` record and an invented record of one run share no cell,
+             in whatever trips *)
+          && not (x.t_patch = None && y.t_patch = None && Sysc_lin.frame_apart_terms x.t_rest y.t_rest)
           && (match x.t_patch, y.t_patch with
               | Some (mx, gx), Some (my, gy) ->
                   (* the same injective block index on both: distinct trips, distinct blocks *)

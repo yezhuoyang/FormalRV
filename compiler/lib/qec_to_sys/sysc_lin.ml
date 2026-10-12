@@ -660,15 +660,19 @@ let geq_by_memo ~(extra : form list) (sa : string) (ca : int) (sb : string) (cb 
    [frame_atoms]: per register, the `.qec` frame's atom and the invented frame's; empty until the
    check has passed for every unit. *)
 let frame_atoms : (string * string) list ref = ref []
+(* the same of two linear forms' terms (the trip check of C6 holds an access so) *)
+let frame_apart_terms (ta : (string * int) list) (tb : (string * int) list) : bool =
+  !frame_atoms <> [] &&
+  (let has t v = List.mem_assoc v t in
+   let below a b (q, inv) = has a q && not (has a inv) && has b inv && not (has b q) in
+   List.exists (fun fr -> below ta tb fr || below tb ta fr) !frame_atoms)
 let frame_apart_memo : (string * string, bool) Hashtbl.t = Hashtbl.create 256
 let frame_apart (sa : string) (sb : string) : bool =
   !frame_atoms <> [] && sa <> sb &&
   (match Hashtbl.find_opt frame_apart_memo (sa, sb) with
    | Some r -> r
    | None ->
-       let has s v = List.mem_assoc v (try sig_terms s with _ -> []) in
-       let below a b (q, inv) = has a q && not (has a inv) && has b inv && not (has b q) in
-       let r = List.exists (fun fr -> below sa sb fr || below sb sa fr) !frame_atoms in
+       let r = frame_apart_terms (try sig_terms sa with _ -> []) (try sig_terms sb with _ -> []) in
        if Hashtbl.length frame_apart_memo > 1_000_000 then Hashtbl.reset frame_apart_memo;
        Hashtbl.replace frame_apart_memo (sa, sb) r; r)
 
