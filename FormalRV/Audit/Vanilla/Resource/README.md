@@ -198,7 +198,7 @@ source program; **C** our compiler or VM.
 
 | # | Finding | State |
 |---|---|---|
-| U1 | The VM refused the listing form of the program: the interval of the argument `a^(2^(m-(j+1))) % N` needed 3^(2^4095), over its evaluation limit (`ARITHMETIC_LIMIT`). A remainder by N ≥ 1 is below N whatever the power is | rule and six cases on branch `vm-remainder-rule` (d2cfb877); accepted by the VM's owner, not installed yet |
+| U1 | The VM refused the listing form of the program: the interval of the argument `a^(2^(m-(j+1))) % N` needed 3^(2^4095), over its evaluation limit (`ARITHMETIC_LIMIT`). A remainder by N ≥ 1 is below N whatever the power is | fixed: the rule and six cases are in the VM since `d777bfea`, after the VM owner's gate (suite 3,085 rows and cases, 2,800 example pairs and 5,436 random listings without a verdict difference). When two operands of such a remainder would both be refused, the refusal reported may now be the other one |
 | U2 | The carry-pipelining pass of the lowering accepted the controlled ripple chain, which it cannot overlap (limit 3), and produced a 26,179-line helper | the stage is lowered without that pass ([`d8ef886a`](../Vanilla.qec)); a repair of the pass's test is proposed by its lane |
 | U3 | The timed compile of this small program holds 5.3 to 5.9 GB of live data, 7.1 GB inside the controlled twins (five AutoCCZ Toffolis in one gadget); on the shared machine it has to run alone | compiles in 8 min 42 s with `FORMALRV_HEAP_BUDGET_MB=8000`; the cause is with the compiler's lane |
 | U4 | The uncontrolled gadgets of the source are lowered and scheduled although the program reaches only their controlled twins | costs compile memory, not run time |
@@ -215,7 +215,7 @@ source program; **C** our compiler or VM.
 | Timed listing | compiled on `register_tiles.machine` at the RSA-2048 point by the compiler of `31214434`: 7,784,100 bytes, md5 `0ceaac1f`; program contract 337,028,142,116,281,386 ns and 26,061,827 qubits; 40 gadget contracts derived, 21 gadgets unreached. The compiler's own checks: every emitted template matches the code (0 unverified); 3,176 allocation separations proved, 0 not proved; 11,889 record-before-decode orders proved, 0 open; 337,897 conflicting trip pairs proved in order, 0 not proved, 11 loops not compared and 574 overlapping loops left unverified (Gidney–Ekerå's listing: 2,224). Not installed in this folder yet: it waits for the VM |
 | Refusal on the title machine | run: the compiler refuses at its maintenance reservation after 71 s (16,391 decoders needed, 12,276 present); same code-level stage, point and options, machine md5 `74ad0daf` |
 | Gidney–Ekerå baseline | its installed code-level stage (md5 `efbc1648`) compiled by the same binary on its title machine: 1,155,481,336,741,085 ns = 13.37 d, 15,657,397 qubits, listing md5 `87bea500` |
-| VM verdict | **none yet**; needs the rule of U1, which is not installed |
+| VM verdict | **none yet**: the walk of the listing by the VM of `d777bfea` has not run |
 | Compile reports | [`Reports/RegisterTiles_q30M.compile.report.json`](Reports/RegisterTiles_q30M.compile.report.json) and [`Reports/GE2021_title_same_compiler.compile.report.json`](Reports/GE2021_title_same_compiler.compile.report.json): the compiler's own JSON, with the md5 of every input and of the listing, and every derived contract |
 | Logical counts | proved in Lean ([`Papers.lean`](Logical/SystemBounds/Papers.lean), build target `FormalRV.Targets.Vanilla`) |
 | Timing theorem | none, as for the three papers |

@@ -29,7 +29,7 @@ Vanilla Shor:   for each of 4,096 exponent bits:
 | What does the compiled schedule take? | **10.68 years** per run and 26.1 million qubits on a machine of 30 million, against 13.37 days and 15.7 million for Gidney–Ekerå: 292 times longer, on 583 times the Toffolis | the same compiler binary and options for both; compiler-checked, no VM verdict yet |
 | How long must one run take? | at least 77 days for the magic states on 28 factories; at least 370 days in our surgery model, because every gate of a multiplication waits for one control qubit. Gidney–Ekerå: 3.6 hours by the first calculation | calculations that hold for any schedule |
 | Can it succeed at distance 27? | No. The paper's error law expects at least 75 logical failures in the shortest possible run and 5,139 in the compiled one | calculation |
-| What did the audit pipeline miss until now? | The VM could not bound a modular power; a lowering pass accepted a chain it cannot overlap | [findings U1 to U6](Resource/README.md#what-our-own-system-had-to-learn-from-this-program) |
+| What did the audit pipeline miss until now? | The VM could not bound a modular power (fixed in `d777bfea`); a lowering pass accepted a chain it cannot overlap | [findings U1 to U6](Resource/README.md#what-our-own-system-had-to-learn-from-this-program) |
 
 The [resource findings](Resource/README.md) list what the textbook circuit assumes without saying: a
 control qubit that can act everywhere at once, controlled gates as primitives, free classical constants,
