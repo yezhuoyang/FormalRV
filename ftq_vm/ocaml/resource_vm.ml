@@ -4475,6 +4475,43 @@ let interpret source =
  let summaries_old_t=ref (Hashtbl.create 1) in
  let param_summaries=Hashtbl.create 64 and param_summaries_old=ref (Hashtbl.create 1) and param_failures=Hashtbl.create 16 and param_successes=Hashtbl.create 16 in
  let wide_failed=Hashtbl.create 16 in
+ (* Arm memo. A `case` with a selector that varies walks every arm the selector takes, each as a closed
+    frame, and merges them as alternatives. An arm whose statements are leaves (no body of their own, no
+    `for`, `when`, `case` or `call`) is walked from its own lines and from the values of the names those
+    lines mention; the selector, the other arms and the call that reached the gadget do not enter it.
+    Its summary is kept only when every such value is a number or an expression in parameters of
+    parametric walks: then no loop symbol, with its range, its residue classes and the gap rule that
+    belongs to its loop, can have entered the walk. The names are resolved as the walk resolves them
+    ([lookup_var]: a binding of the frame before a formal or a global), so an arm that names a loop
+    binder of its own gadget is never kept while the binder is a symbol. The key: the arm's line, those
+    values, the frame depth and the walk's modes. Not kept at all: an arm of the program's own frame,
+    an arm walked with an inherited timing base or under pinned expressions, an arm that mentions an
+    input table. A gadget that is one large `case` (a fan ladder: 1,480 arms) so walks each arm once
+    per placement of its formals, however many calls and selector expressions select it.
+    FORMALRV_VM_NO_ARM_MEMO=1 walks every arm every time, as before. FORMALRV_VM_ARM_MEMO_CHECK=1
+    walks the arm again on every use of a kept summary and refuses (INTERNAL) when the two differ. *)
+ let arm_memo=Hashtbl.create 1024 and arm_memo_old=ref (Hashtbl.create 1)
+ and arm_names : (int, string list option) Hashtbl.t=Hashtbl.create 1024 in
+ let arm_memo_on=Sys.getenv_opt "FORMALRV_VM_NO_ARM_MEMO"<>Some "1" in
+ let arm_memo_check=Sys.getenv_opt "FORMALRV_VM_ARM_MEMO_CHECK"=Some "1" in
+ let arm_ident=Str.regexp "[A-Za-z_][A-Za-z0-9_']*" in
+ let names_of_arm (arm:node) = match Hashtbl.find_opt arm_names arm.line with
+   | Some r -> r
+   | None ->
+     let leaf (n:node) = n.children=[] && not (starts "for " n.text || starts "when " n.text || starts "case " n.text)
+       && find n.text "call "=None in
+     let r=if arm.children=[] || not (List.for_all leaf arm.children) then None else (
+       let seen=Hashtbl.create 16 in
+       List.iter (fun (n:node) ->
+         let pos=ref 0 in
+         (try while true do
+            let _=Str.search_forward arm_ident n.text !pos in
+            Hashtbl.replace seen (Str.matched_string n.text) (); pos:=Str.match_end ()
+          done with Not_found -> ())) arm.children;
+       let names=List.sort compare (Hashtbl.fold (fun k () a -> k :: a) seen []) in
+       if List.exists (fun n -> Hashtbl.mem input_tables n || Hashtbl.mem bounded_tables n) names then None
+       else Some names) in
+     Hashtbl.replace arm_names arm.line r; r in
  if Sys.getenv_opt "V44_TRACE"=Some "6" then at_exit (fun () ->
    Printf.eprintf "SIZES residue_info %d residue_capable %d relational %d loop_ranges %d abstract_bounds %d borrow_ids %d sum_memo %d summaries %d+%d param_summaries %d+%d wide_failed %d relational_memo %d expression_cache %d exact_call_lines %d no_residue %d heapMB %d residue_info %d envelope_ranges %d measured %d abstract %d diag %d probe %d
 %!"
@@ -4783,7 +4820,31 @@ let interpret source =
            walk_nodes env bounds arm.children
          | _ ->
         if arms<>[] then begin
-        let arms=List.map (fun (label,(arm:node)) -> label, (frame_base_in:=current_base (); walk stack env bounds arm.children)) arms in
+        let arm_walk (arm:node) =
+          let base=current_base () in
+          let plain () = frame_base_in:=base; walk stack env bounds arm.children in
+          if not arm_memo_on || base<>None || !cm_root_next || stack=[] || !pins<>[] then plain () else
+          match names_of_arm arm with
+          | None -> plain ()
+          | Some names ->
+            (* The walk's own lookup: a binding of this frame (a loop binder, a class symbol, a
+               single trip's number, a shared expression) comes before a formal or a global of the
+               same name, so it is the binding's value that the key holds. *)
+            let values=List.filter_map (fun n -> Option.map (fun v -> n,v) (lookup_var env n)) names in
+            if List.exists (fun (_,(a:affine)) -> List.exists (fun (v,_) -> not (is_param v)) a.terms) values then plain () else
+            let key=arm.line,values,
+              (List.length stack, !speculation>0, !validate_resources, !collect_violations, !exact_footprints) in
+            (match gen_find arm_memo arm_memo_old key with
+             | Some s ->
+               (* as a walk does on entering the frame: the inherited base is read and cleared *)
+               frame_base_in:=None;
+               if arm_memo_check then (
+                 let again=plain () in
+                 if (try compare again s<>0 with Invalid_argument _ -> true) then
+                   fail arm.line "INTERNAL" "arm memo: the kept summary of this arm differs from its walk");
+               diag_bump diag_walks "arm reused"; s
+             | None -> let s=plain () in gen_add arm_memo arm_memo_old key s; s) in
+        let arms=List.map (fun (label,(arm:node)) -> label, arm_walk arm) arms in
         List.iter (fun (_,s) -> if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
           fail line "CASE_RETURNS_STORAGE" "a case arm transfers storage; arms must close their own allocations") arms;
         let ss=List.map snd arms in
@@ -6256,6 +6317,7 @@ let interpret source =
      Hashtbl.reset summaries; summaries_old_t:=Hashtbl.create 1;
      Hashtbl.reset param_summaries; param_summaries_old:=Hashtbl.create 1;
      Hashtbl.reset templates; Hashtbl.reset wide_failed;
+     Hashtbl.reset arm_memo; arm_memo_old:=Hashtbl.create 1;
      Hashtbl.reset param_failures; Hashtbl.reset param_successes in
    let saved_actions= !actions and saved_structured= !structured and saved_inferred= !inferred
    and saved_nodes= !seen_nodes and saved_hits= !cache_hits and saved_adds= !cache_adds and saved_drops= !cache_drops
