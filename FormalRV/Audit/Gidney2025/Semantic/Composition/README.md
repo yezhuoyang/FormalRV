@@ -5,7 +5,7 @@
 Assemble the prime loop, final cleanup, state preparation and Fourier readout from their contracts. The top state row and outcome theorem are separate. The outcome theorem (`top_outcomes_of_assumption2`, [TopRow4](TopRow4.lean)) names three hypotheses besides the parsed `requires`:
 
 - `Assumption2 u` is **the paper’s Assumption 2** (main.tex l.785-792), stated on the instance’s ideal masked state read by the exact Fourier transform ([TopAssumption2](TopAssumption2.lean)): `(1 − S)·idealMass ≤ maskedIdealMass`, with `S = 2^maskBits/(N >> t)`. The paper supports it numerically and does not prove it; neither does this audit.
-- `ReadoutGap u` is **not an assumption of the paper**: it is theorem T7 of the S2 repair, `√maskedIdealMass − 2π·(mx + my)/2^gradBits ≤ √(mass of the ideal word under the program’s banded readout)`, a statement still to be proved here. Its general lemma is proved ([AdaptiveReadout](../../../../QParamSpec/Basis/AdaptiveReadout.lean): adaptive phase readouts are isometries, and at operator distance at most the sum of their stage phase differences).
+- `ReadoutGap u` is **not an assumption of the paper**: it is theorem T7 of the S2 repair, `√maskedIdealMass − 2π·(mx + my)/2^gradBits ≤ √(mass of the ideal word under the program’s banded readout)`, a statement still to be proved here. Its readout part is proved: adaptive phase readouts are isometries, and at operator distance at most the sum of their stage phase differences ([AdaptiveReadout](../../../../QParamSpec/Basis/AdaptiveReadout.lean)); the program’s two readouts, written as such kernels, are within `2π·(mx + my)/2^gradBits` of the two exact Fourier transforms on every joint input ([TopReadoutGap](TopReadoutGap.lean): `ampK_eq_kern`, `top_readout_dist`, over [QftReadPhaseBanded](../Readout/Fourier/QftReadPhaseBanded.lean)). What is left is the closed form of a branch of the ideal word through these kernels, the same form of `maskedIdealMass`, and the step to the two square roots (listed in the head of [TopReadoutGap](TopReadoutGap.lean)).
 - `SuccessMargin u` is a numeric inequality on the instance’s parameters, proved at the RSA-2048 point.
 
 **Example.** The success derivation is √p_program ≥ √((1−S)/6) − η − √(2δ/W): the masked ideal mass is at least (1−S)·p_ideal with p_ideal ≥ 1/6 (Assumption 2), the banded readout loses at most η = 2π(mx+my)/2^gradBits in the root (T7), and the program’s masked state is within 2δ/W of the ideal one (T1–T6). At the RSA-2048 point this gives p_program ≥ 13/100 ≥ 1/8.
@@ -74,6 +74,7 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [TopQftKernel](TopQftKernel.lean)
 - [TopQftStage](TopQftStage.lean)
 - [TopQftVec](TopQftVec.lean)
+- [TopReadoutGap](TopReadoutGap.lean)
 - [TopReq](TopReq.lean)
 - [TopRow](TopRow.lean)
 - [TopRow2](TopRow2.lean)

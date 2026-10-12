@@ -19,7 +19,9 @@ the amplitudes would lose a factor `2^(w/2)`; the proof peels the first measured
 `two_register` is the same distance for two readouts in sequence on two data words: the form the
 Gidney 2025 audit needs for its banded readout (finding S2 of
 docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, theorem T7 of
-docs/design/GIDNEY2025_S2_REPAIR.md). Finite sums only; no program object.
+docs/design/GIDNEY2025_S2_REPAIR.md). `kern_eq_prod` is the kernel as a product over its stages,
+`fourierK` the exact Fourier kernel the audit compares its readout with, and `normSq_exp_sub_exp_le`
+the distance of two phases by their angles. Finite sums only; no program object.
 -/
 
 set_option autoImplicit false
@@ -124,6 +126,36 @@ theorem kern_odd_hi (w : ℕ) (c : ℕ → ℕ → ℂ) (r x : ℕ) (hx : x < 2 
     show (2 * r + 1) / 2 = r by omega]
   show -(c 0 0) / (Real.sqrt 2 : ℂ) * kern w (shiftC c 1) r x = _
   ring
+
+/-- ★ **The kernel as a product over its stages.** Stage `u` reads data bit `w - 1 - u` and
+outcome bit `u`, with the phase the table gives at the earlier outcomes `r mod 2^u`. -/
+theorem kern_eq_prod : ∀ (w : ℕ) (c : ℕ → ℕ → ℂ) (r x : ℕ),
+    kern w c r x =
+      (∏ u ∈ range w, stage (c u (r % 2 ^ u)) (r.testBit u) (x.testBit (w - 1 - u))) /
+        (Real.sqrt 2 : ℂ) ^ w
+  | 0, c, r, x => by simp [kern]
+  | w + 1, c, r, x => by
+      have hterm : ∀ u ∈ range w,
+          stage (shiftC c (r % 2) u (r / 2 % 2 ^ u)) ((r / 2).testBit u)
+              ((x % 2 ^ w).testBit (w - 1 - u)) =
+            stage (c (u + 1) (r % 2 ^ (u + 1))) (r.testBit (u + 1))
+              (x.testBit (w + 1 - 1 - (u + 1))) := by
+        intro u hu
+        have hu' := mem_range.mp hu
+        have h1 : r % 2 + 2 * (r / 2 % 2 ^ u) = r % 2 ^ (u + 1) := by
+          rw [pow_succ', Nat.mod_mul]
+        have h2 : (r / 2).testBit u = r.testBit (u + 1) := Nat.testBit_div_two r u
+        have h3 : (x % 2 ^ w).testBit (w - 1 - u) = x.testBit (w - 1 - u) := by
+          have hlt : w - 1 - u < w := by omega
+          simp [Nat.testBit_mod_two_pow, hlt]
+        have h4 : w + 1 - 1 - (u + 1) = w - 1 - u := by omega
+        show stage (c (u + 1) (r % 2 + 2 * (r / 2 % 2 ^ u))) _ _ = _
+        rw [h1, h2, h3, h4]
+      have h0 : stage (c 0 (r % 2 ^ 0)) (r.testBit 0) (x.testBit (w + 1 - 1 - 0)) =
+          stage (c 0 0) (r.testBit 0) (x.testBit w) := by
+        rw [pow_zero, Nat.mod_one, Nat.add_sub_cancel, Nat.sub_zero]
+      rw [kern_succ, kern_eq_prod w, prod_range_succ', prod_congr rfl hterm, h0, pow_succ]
+      ring
 
 /-! ## The input the remaining stages see -/
 
@@ -458,8 +490,48 @@ theorem two_register (w1 w2 : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → ℂ) (E1 E2 
   have h := (Real.sqrt_le_iff.mp hle).2
   rwa [mul_pow, Real.sq_sqrt hΨ0] at h
 
+/-! ## Phases close in angle; the exact Fourier kernel -/
+
+theorem sqrt_two_pow_cast (w : ℕ) : (Real.sqrt ((2 : ℝ) ^ w) : ℂ) = (Real.sqrt 2 : ℂ) ^ w := by
+  have h : (Real.sqrt 2 ^ w) ^ 2 = (2 : ℝ) ^ w := by
+    rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt (by norm_num)]
+  rw [← h, Real.sqrt_sq (by positivity), Complex.ofReal_pow]
+
+/-- two phases differ by at most the difference of their angles -/
+theorem normSq_exp_sub_exp_le (α β : ℝ) :
+    normSq (Complex.exp (Complex.I * (α : ℂ)) - Complex.exp (Complex.I * (β : ℂ))) ≤
+      (β - α) ^ 2 := by
+  have hfac : Complex.exp (Complex.I * (α : ℂ)) - Complex.exp (Complex.I * (β : ℂ)) =
+      -(Complex.exp (Complex.I * (α : ℂ)) *
+        (Complex.exp (Complex.I * ((β - α : ℝ) : ℂ)) - 1)) := by
+    rw [mul_sub, ← Complex.exp_add, mul_one, Complex.ofReal_sub,
+      show Complex.I * (α : ℂ) + Complex.I * ((β : ℂ) - (α : ℂ)) = Complex.I * (β : ℂ) by ring]
+    ring
+  have hn1 : ‖Complex.exp (Complex.I * (α : ℂ))‖ = 1 := Complex.norm_exp_I_mul_ofReal α
+  have hle : ‖Complex.exp (Complex.I * ((β - α : ℝ) : ℂ)) - 1‖ ≤ |β - α| := by
+    have h := Real.norm_exp_I_mul_ofReal_sub_one_le (x := β - α)
+    rwa [Real.norm_eq_abs] at h
+  rw [hfac, Complex.normSq_neg, Complex.normSq_mul, Complex.normSq_eq_norm_sq,
+    Complex.normSq_eq_norm_sq, hn1, one_pow, one_mul, ← sq_abs (β - α)]
+  exact pow_le_pow_left₀ (norm_nonneg _) hle 2
+
+/-- the tail of the halving series from `g` on is at most `(1/2)^g` -/
+theorem geom_tail (g : ℕ) :
+    ∀ k, ∑ d ∈ Ico g (g + k), (1 / 2 : ℝ) ^ (d + 1) = (1 / 2) ^ g - (1 / 2) ^ (g + k)
+  | 0 => by simp
+  | k + 1 => by
+      rw [← add_assoc, sum_Ico_succ_top (by omega), geom_tail g k]
+      ring
+
+/-- the exact Fourier kernel on `w` bits: outcome `r`, data word `x` -/
+noncomputable def fourierK (w r x : ℕ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((x % 2 ^ w * r : ℕ) : ℂ) / (2 : ℂ) ^ w) /
+    (Real.sqrt ((2 : ℝ) ^ w) : ℂ)
+
+#verify_clean kern_eq_prod
 #verify_clean kern_iso
 #verify_clean kern_dist
 #verify_clean two_register
+#verify_clean normSq_exp_sub_exp_le
 
 end FormalRV.QParamSpec.BasisAdaptiveReadout

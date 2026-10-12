@@ -118,8 +118,12 @@ acceptances, 0 rejections) after the stale-read invalidation.
 - `Assumption2 u : (1 − S)·idealMass u ≤ maskedIdealMass u`, the paper's Assumption 2 on the instance's ideal masked state read by
   the exact Fourier transform (`Composition/TopAssumption2`, the design's §4b; no program object). Not proved, by the paper or here.
 - `ReadoutGap u : √(maskedIdealMass u) − 2π(mx+my)/2^gradBits ≤ √(wordMass u (eI u))`, theorem T7: not an assumption of the paper
-  but a statement still to be proved here. Its general lemma is proved (`QParamSpec/Basis/AdaptiveReadout`: `kern_iso`, `kern_dist`,
-  `two_register`); the program's phase as such a kernel, the closed form of a branch and the assembly are not.
+  but a statement still to be proved here. Its readout part is proved: adaptive readouts are isometries and Lipschitz in their stage
+  phases (`QParamSpec/Basis/AdaptiveReadout`: `kern_iso`, `kern_dist`, `two_register`); the parsed phase is such a kernel for every
+  `g ≥ 1` and within `w·2π/2^g` of the exact Fourier kernel (`Readout/Fourier/QftReadPhaseBanded`: `ω_P_eq_kern`, `stageC_gap`,
+  `readout_fourier_distLe`); the top's two readouts are within `readoutEta u` of the two exact transforms on every joint input
+  (`Composition/TopReadoutGap.top_readout_dist`). Not proved: the closed form of a branch of the ideal word through these kernels, the
+  same form of `maskedIdealMass`, and the step to the two square roots (the three statements are in the design's progress section).
 - `SuccessMargin u`, a numeric inequality on the instance, proved at the RSA-2048 point (`paper_point_margin`).
 With T1–T6: `√progMass ≥ √((1 − S)/6) − readoutEta − √(2·accDelta/2^maskBits)` (`sqrt_progMass_ge_of_assumption2`). At the paper
 point, under `Assumption2 uP` and `ReadoutGap uP`: `13/100 ≤ progMass TR uP` (`paper_point_success_mass`; readout gap at most

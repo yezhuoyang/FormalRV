@@ -38,7 +38,7 @@ The ideal useful-outcome mass $`p_{\rm ideal}`$ is at least `1/6`. The success t
 ```
 
   No program object appears in it. The paper supports it numerically and does not prove it; neither does this audit.
-- `ReadoutGap u`, which is **not an assumption of the paper** but a statement still to be proved here (theorem T7 of the [repair design](../../../../docs/design/GIDNEY2025_S2_REPAIR.md)): reading the ideal masked state with the program’s banded readout instead of the exact transform loses at most $`\eta = 2\pi(m_x+m_y)/2^{\rm gradBits}`$ in the root of the mass.
+- `ReadoutGap u`, which is **not an assumption of the paper** but a statement still to be proved here (theorem T7 of the [repair design](../../../../docs/design/GIDNEY2025_S2_REPAIR.md)): reading the ideal masked state with the program’s banded readout instead of the exact transform loses at most $`\eta = 2\pi(m_x+m_y)/2^{\rm gradBits}`$ in the root of the mass. Proved of it: the program’s two readouts are within $`\eta`$ of the two exact Fourier transforms on every joint input ([TopReadoutGap](Composition/TopReadoutGap.lean)); not proved: the branch of the ideal word written through those readouts.
 - `SuccessMargin u`, a numeric inequality on the instance’s parameters, proved at the RSA-2048 point.
 
 With the proved distance of the program’s masked state from the ideal one (T1–T6, $`2\delta/W`$ in squared norm),
