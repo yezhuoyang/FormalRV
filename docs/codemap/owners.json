@@ -152,5 +152,12 @@
   "rule": "in flight: tell formalrv-3d before changing the success theorem's hypothesis or these modules' statements (formalrv-e1's lookup-gadget work on the program text is agreed)",
   "paths": "FormalRV/Audit/Gidney2025/Semantic/Composition/{TopRow3,TopRow4,TopStart,TopChain,TopDist}.lean, FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPointEndToEnd.lean, FormalRV/Shor/Witness/RSA2048Residue/**",
   "since": "2026-10-11"
+ },
+ {
+  "session": "formalrv-47 (formalrv-e1's Gidney2025 lane), 2026-10-11",
+  "lane": "the Lean L3-L5 proof for `when !` and `|AutoCCZ>` (docs/design/CCZ_SELECTION_PASS.md 8.15): the polarity of guards and conditional frames, and the preparation kind `Prep` (a species or `|AutoCCZ>`), through selection, layout, resolution, allocation and their soundness",
+  "rule": "in flight: tell formalrv-47 before editing the guard, conditional-frame or preparation cases of these modules; other edits are free",
+  "paths": "FormalRV/Compile/Passes/**, FormalRV/Compile/Execution/PreparationExecution.lean, FormalRV/Compile/Preparation/CanonicalPreparation.lean, FormalRV/QParamPPM/CczTeleport/AutoAlgebra.lean",
+  "since": "2026-10-11"
  }
 ]
