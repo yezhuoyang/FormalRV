@@ -4475,6 +4475,21 @@ let interpret source =
  let summaries_old_t=ref (Hashtbl.create 1) in
  let param_summaries=Hashtbl.create 64 and param_summaries_old=ref (Hashtbl.create 1) and param_failures=Hashtbl.create 16 and param_successes=Hashtbl.create 16 in
  let wide_failed=Hashtbl.create 16 in
+ (* Loop symbols. A loop's index symbol is named by what it stands for: the loop's line, the depth
+    of its frame and its bounds. Two walks of the same loop statement in the same position then
+    use the same symbol, so what was learnt about a call inside the loop (its summary, under the
+    argument expressions and ranges that are its key) is found again when an enclosing region or
+    gadget is walked again; with a fresh number per walk nothing keyed on an inner loop was ever
+    shared. Every table keyed by the symbol is rewritten or cleared when the loop is entered. A
+    name that is live in [bounds] (the loop inside itself through a call) gets a fresh number, as
+    does every loop under FORMALRV_VM_FRESH_LOOPS=1 (the naming before this rule). *)
+ let fresh_loops=Sys.getenv_opt "FORMALRV_VM_FRESH_LOOPS"=Some "1" in
+ let loop_symbol bounds description =
+   let named="loop#"^description in
+   let symbol=if fresh_loops || List.mem_assoc named bounds
+       || List.exists (fun (v,_) -> residue_owner v=named) bounds then "loop#"^string_of_int !serial else named in
+   Hashtbl.remove no_residue symbol; Hashtbl.remove relational symbol;
+   symbol in
  (* Arm memo. A `case` with a selector that varies walks every arm the selector takes, each as a closed
     frame, and merges them as alternatives. An arm whose statements are leaves (no body of their own, no
     `for`, `when`, `case` or `call`) is walked from its own lines and from the values of the names those
@@ -5082,7 +5097,9 @@ let interpret source =
       let only_trip_raised=ref false in
       try
       if count>0 then (
-        incr serial;let symbol="loop#"^string_of_int !serial in
+        incr serial;
+        let symbol=loop_symbol bounds (Printf.sprintf "s%d.%d.%s" line (List.length stack)
+          (Digest.to_hex (Digest.string (Symsum.to_string lo_p^" .. "^Symsum.to_string hi_p)))) in
         pf_bind symbol binder;
         let l,_=sinterval line bounds lo_p and _,h=sinterval line bounds hi_p in
         let first=zint line "loop bound" (q_ceil l) and last=zint line "loop bound" (Z.pred (q_floor h)) in
@@ -5325,7 +5342,8 @@ let interpret source =
         | _->natural line env bounds "loop upper bound" hi in
       let count=max 0 (hi-lo) in
       if count>0 then (
-        incr serial;let symbol="loop#"^string_of_int !serial and partitions=ref 0 in
+        incr serial;
+        let symbol=loop_symbol bounds (Printf.sprintf "e%d.%d.%d.%d" line (List.length stack) lo hi) and partitions=ref 0 in
         pf_bind symbol binder;
         Hashtbl.replace loop_ranges symbol (lo,hi-1);
         Hashtbl.replace residue_capable symbol ();
