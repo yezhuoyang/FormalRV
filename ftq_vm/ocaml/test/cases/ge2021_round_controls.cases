@@ -1,0 +1,257 @@
+listing round from FormalRV/Examples/GE2021Round/round.sysprog
+
+listing repetition from FormalRV/Examples/GE2021Round/repetition.sysprog
+
+case round_validates
+  of round
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365800 peak_qubits_upper_bound=1358 services=12,0,1,61,12,18 no-findings
+
+case round_machine_at_its_demand
+  of round
+  machine qubits 1358
+  machine max_parallel_gates 12
+  machine decoders 1
+  machine classical_data_bandwidth 61
+  machine qubit_routing_bandwidth 12
+  machine ancilla_bandwidth 18
+  note every axis at the reserved demand: the smallest machine that admits the listing
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365800 peak_qubits_upper_bound=1358 services=12,0,1,61,12,18 no-findings
+
+case round_qubits_one_short
+  of round
+  machine qubits 1357
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 1358 exceeds limit 1357
+
+case round_gate_slots_one_short
+  of round
+  machine max_parallel_gates 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 12 exceeds limit 11
+
+case round_no_decoder
+  of round
+  machine decoders 0
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 1 exceeds limit 0
+
+case round_classical_bandwidth_one_short
+  of round
+  machine classical_data_bandwidth 60
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 61 exceeds limit 60
+
+case round_routing_bandwidth_one_short
+  of round
+  machine qubit_routing_bandwidth 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 12 exceeds limit 11
+
+case round_ancilla_bandwidth_one_short
+  of round
+  machine ancilla_bandwidth 17
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 18 exceeds limit 17
+
+case round_decoder_latency_halved
+  of round
+  machine decoder_latency_ns 6000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=359800 peak_qubits_upper_bound=1358 services=12,0,1,122,12,18 no-findings
+
+case round_decoder_latency_doubled
+  of round
+  machine decoder_latency_ns 24000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=377800 peak_qubits_upper_bound=1358 services=12,0,1,31,12,18 no-findings
+
+case round_large_virtual_addresses_and_delayed_entry
+  of round
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 1000728, c: 728, syndrome: 700728]:
+  line 2 |   @42 ns  call surfaceRound(0, 1000000, 700000)
+  line 3 |   @353842 ns  syndrome[700000:700727] -> decode_syndrome  rounds=1
+  note the ancilla and record bases moved to 1,000,000 and 700,000, the entry delayed by 42 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365842 peak_qubits_upper_bound=1358 services=12,0,1,61,12,18 no-findings
+
+case round_hundred_resident_data_qubits
+  of round
+  in main.sysprog
+  line 1 | program[data: 829, ancilla: 728, c: 728, syndrome: 728]:
+  note 100 more resident data qubits against the unchanged program budget of 1,457
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+  contains message | program qubits upper bound: reservation 1458 exceeds limit 1457
+
+case round_hundred_resident_data_qubits_budgeted
+  of round
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 729 total, qubits: 1557 total, runtime_min: 351000 ns, runtime: 400000 ns }
+  in main.sysprog
+  line 1 | program[data: 829, ancilla: 728, c: 728, syndrome: 728]:
+  note the same residents with the program budget raised by 100
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365800 peak_qubits_upper_bound=1458 services=12,0,1,61,12,18 no-findings
+
+case repetition_validates
+  of repetition
+  note the committed witness, 27 rounds
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9666975 peak_qubits_upper_bound=1358 services=12,0,1,192,12,18 no-findings
+
+case repetition_one_round
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=369592 peak_qubits_upper_bound=1358 services=12,0,1,192,12,18 no-findings
+
+case repetition_two_rounds
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=727184 peak_qubits_upper_bound=1358 services=12,0,1,192,12,18 no-findings
+
+case repetition_zero_rounds
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=0
+  expect status=ERROR code=DURATION line=12187
+  contains message | zero decoder input interval
+
+case repetition_transfer_one_nanosecond_short
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=1
+  in main.sysprog
+  line 4 |   @353800*n ns  syndrome[0:728*n - 1] -> decode_syndrome  rounds=n  input_ns=(728000*n + 191)/192 - 1 ns
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 193 exceeds limit 192
+
+case repetition_classical_bandwidth_one_short
+  of repetition
+  machine classical_data_bandwidth 191
+  in repetition.sysprog
+  line 10 | witness n=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 192 exceeds limit 191
+
+case repetition_no_decoder
+  of repetition
+  machine decoders 0
+  in repetition.sysprog
+  line 10 | witness n=1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 1 exceeds limit 0
+
+case repetition_half_bandwidth_unchanged_transfer
+  of repetition
+  machine classical_data_bandwidth 96
+  in repetition.sysprog
+  line 10 | witness n=1
+  note the transfer interval written for 192 bits/us on a 96 bits/us machine
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 192 exceeds limit 96
+
+case repetition_half_bandwidth_recomputed_transfer_unchanged_budget
+  of repetition
+  machine classical_data_bandwidth 96
+  in repetition.sysprog
+  line 10 | witness n=1
+  in main.sysprog
+  line 4 |   @353800*n ns  syndrome[0:728*n - 1] -> decode_syndrome  rounds=n  input_ns=(728000*n + 95)/96 ns
+  note the longer transfer against the runtime budget written for 192 bits/us
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+  contains message | program runtime upper bound: reservation 373384 exceeds limit 369592
+
+case repetition_half_bandwidth_recomputed_transfer
+  of repetition
+  machine classical_data_bandwidth 96
+  in repetition.sysprog
+  line 7 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 351000*n ns, runtime: 353800*n+(728000*n+95)/96+12000 ns }
+  line 10 | witness n=1
+  in main.sysprog
+  line 4 |   @353800*n ns  syndrome[0:728*n - 1] -> decode_syndrome  rounds=n  input_ns=(728000*n + 95)/96 ns
+  note the transfer interval and the runtime budget recomputed at 96 bits/us
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=373384 peak_qubits_upper_bound=1358 services=12,0,1,96,12,18 no-findings
+
+case repetition_retired_ancilla_identity_reused
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=2
+  in main.sysprog
+  line 3 |     @0 ns  call surfaceRound(0, 0, 728*i)
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=12185
+  contains message | loop iterations reuse private allocation identities
+
+case repetition_second_call_writes_first_record
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=2
+  in main.sysprog
+  line 3 |     @0 ns  call surfaceRound(0, 728*i, 0)
+  note validated; the 728 rewritten bits and the 728 bits the decoder reads unwritten are counted, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=727184 peak_qubits_upper_bound=1358 services=12,0,1,192,12,18 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=728 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=728
+
+case repetition_calls_overlap_one_nanosecond
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=2
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 353799 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 24 exceeds limit 12
+
+case repetition_calls_overlap_routing_widened
+  of repetition
+  machine qubit_routing_bandwidth 24
+  in repetition.sysprog
+  line 10 | witness n=2
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 353799 ns:
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 36 exceeds limit 20
+
+case repetition_calls_overlap_machine_widened
+  of repetition
+  machine qubit_routing_bandwidth 24
+  machine ancilla_bandwidth 36
+  in repetition.sysprog
+  line 10 | witness n=2
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 353799 ns:
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+  contains message | program qubits upper bound: reservation 1987 exceeds limit 1358
+
+case repetition_calls_overlap_machine_and_budget_widened
+  of repetition
+  machine qubit_routing_bandwidth 24
+  machine ancilla_bandwidth 36
+  in repetition.sysprog
+  line 7 |   resource { qubits_min: 729 total, qubits: 1987 total, runtime_min: 351000*n ns, runtime: 353800*n+(728000*n+191)/192+12000 ns }
+  line 10 | witness n=2
+  in main.sysprog
+  line 2 |   for 0 <= i < n every 353799 ns:
+  note both calls hold the borrowed data qubits for one nanosecond; nothing is refused or counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=727184 peak_qubits_upper_bound=1987 services=24,0,1,192,24,36 no-findings
+
+case repetition_ancilla_register_one_short
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=2
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728*n - 1, c: 728*n, syndrome: 728*n]:
+  expect status=ERROR code=REGISTER_BOUNDS line=1774
+  contains message | ancilla operand exceeds program register bound
+
+case repetition_syndrome_register_one_short
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=2
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728*n, c: 728*n, syndrome: 728*n - 1]:
+  expect status=ERROR code=REGISTER_BOUNDS line=6095
+  contains message | syndrome operand exceeds program register bound
+
+case repetition_gadget_span_one_nanosecond_short
+  of repetition
+  in repetition.sysprog
+  line 10 | witness n=2
+  in surfaceRound.sysprog
+  line 1 | gadget surfaceRound[data: dbase + 729, ancilla: abase + 728, c: 0, syndrome: cbase + 728](dbase, abase, cbase) spans 353799 ns:
+  expect status=ERROR code=CALL_SPAN line=12186
+  contains message | surfaceRound: reservation 353800 exceeds limit 353799

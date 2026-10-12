@@ -131,26 +131,37 @@ dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Round
 The shared builder refreshes stale dependencies in order, including their callers. It checks
 for concurrent source/import changes and records success only after a completed build.
 
+The verdicts of the resource VM in this section are the cases of
+`ftq_vm/ocaml/test/cases/ge2021_round_controls.cases`.
+
 The resource VM validates `round.sysprog` at 1,358 qubits and 365,800 ns. It refuses a
 machine one unit short of the program's demand on any axis: 1,357 qubits, 11 gates, no decoder,
 60 bits/us classical, 11 qubits/us routing or 17 qubits/us ancilla preparation
-(`CAPACITY_NOT_ADMITTED`). With the machine's decoder latency changed from 12,000 ns to 6,000
+(`CAPACITY_NOT_ADMITTED`), and validates on the machine that has exactly that demand on all
+six. With the machine's decoder latency changed from 12,000 ns to 6,000
 or 24,000 ns it validates the unchanged circuit at 359,800 or 377,800 ns. With the ancilla and
 record addresses moved to 1,000,000 and 700,000 and the entry delayed by 42 ns it validates
-the same 1,358 qubits; large virtual addresses add no physical qubits. An extra
-100 resident data qubits add exactly 100 to the program peak.
+the same 1,358 qubits; large virtual addresses add no physical qubits. With 100 more
+resident data qubits the reserved peak is 1,458, one above the program's written budget of
+1,457, and the VM refuses the listing (`PROGRAM_BUDGET`); with that budget raised by 100 it
+validates at 1,458 qubits.
 
 On `repetition.sysprog` at one round the resource VM refuses a one-nanosecond-short
 transfer, 191 bits/us in place of the required 192 and a missing decoder slot
-(`CAPACITY_NOT_ADMITTED`); it also refuses a zero-round instance (`DURATION`). Recomputing
-the input interval at 96 bits/us admits one round at 373,384 ns and the same 1,358 qubits.
+(`CAPACITY_NOT_ADMITTED`); it also refuses a zero-round instance (`DURATION`). On a
+96 bits/us machine it refuses the unchanged transfer (`CAPACITY_NOT_ADMITTED`) and, with the
+input interval recomputed, the unchanged runtime budget (`PROGRAM_BUDGET`); with the interval
+and the budget both recomputed at 96 bits/us it admits one round at 373,384 ns and the same
+1,358 qubits.
 At two rounds it refuses a retired ancilla identity reused by the next call
 (`LOOP_PRIVATE_ALIAS`). It validates the listing whose second call writes the first call's
 syndrome record, and counts the 728 bits in the report-only findings `record_overwrite` and
 `read_unwritten` of `protocol_findings`. It refuses one nanosecond of overlap between the two
-calls only because their routing reservations add up to 24 qubits/us against the machine's
-12 (`CAPACITY_NOT_ADMITTED`); on a machine and budget wide enough for both calls it validates
-the overlap on the borrowed data qubits and counts nothing. Both rules are among those listed
+calls on three sums in turn: 24 qubits/us of routing against the machine's 12, then
+36 qubits/us of ancilla preparation against the machine's 20 (`CAPACITY_NOT_ADMITTED`), then
+1,987 qubits against the program's written budget of 1,358 (`PROGRAM_BUDGET`). With those
+three widened it validates the overlap on the borrowed data qubits at 1,987 qubits and counts
+nothing. Both rules are among those listed
 in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. The resource VM refuses an ancilla
 register shortened by one address, a syndrome register shortened by one bit
 (`REGISTER_BOUNDS`), and a gadget return span shortened by one nanosecond (`CALL_SPAN`).
