@@ -115,17 +115,18 @@ multiply-adds of 418 lookup-additions, taken by residue classes and ranges of tr
 
 What the verdict says. The exponentiation as scheduled is bounded at 9.955·10^19 ns: 1,152,235 days, 3,155
 years. Every gadget's contract and the program's give 4·10^18 ns (127 years) as their runtime limit
-(`Full/CainXu2026.sysspec`); that number was the largest round one a contract could state, because the VM and
-the compiler both read a contract's runtime as a native integer. So the refusal is of the runtime, and no
+(`Full/CainXu2026.sysspec`); that number was the largest round one a contract could state, because the VM of
+the run and the compiler both read a contract's runtime as a native integer (the VM reads it as a natural of
+any size since `f440548b`; the compiler's reader does not yet). So the refusal is of the runtime, and no
 contract could have admitted it. The inverse Fourier transform, the exponent measurement and the program's end
 were not reached, and a refusal carries no peak-qubit count.
 
 | What the verdict rests on | State |
 |---|---|
-| The VM binary | not the VM of the shared head: branch `work-3d-light` at `498f9dcb`. Against the shared head it walks a range of trips inside a residue class of an `every` loop (the loop shape that stopped the run of the same morning on the per-window listing, after 2 h 26 min and without a verdict), names a loop symbol by its loop, keeps the joined result of a one-`case` gadget's arms, and has a self-check mode that walks every kept result again |
+| The VM binary | the VM of the shared branch at `eb25d75e`, landed after the run (source digest `c3df7995`; the three VM commits after it give Gidney2025 the same verdict in all 28 fields). Against the VM of that morning it walks a range of trips inside a residue class of an `every` loop (`5a09c933`: the loop shape that stopped the morning's run on the per-window listing, after 2 h 26 min and without a verdict), names a loop symbol by its loop (`a770c572`), keeps the joined result of a one-`case` gadget's arms (`98c0525b`, `b52311e2`), and has a self-check mode that walks every kept result again |
 | Its checks before this run | its own suite (3,069 rows and cases), 2,800 corpus pairs and 5,436 randomized listings against the VM before the changes, 1,000 generated listings seven ways, a second session's review. Gidney2025's current point: the recorded runtime and qubit peak, and only the work counters differ with the loop names fresh and with the four changes switched off. GidneyEkera2021: the landed VM's verdict in every field but the work counters |
-| On this program's own nesting | the listing from the exponentiation on, cut to 178 arms a ladder, at one multiplication of one window with an 11-trip inverse transform: as built, in self-check mode (no difference reported) and with the four changes off, the verdicts are equal in all 18 compared fields (`RESOURCE_VALIDATED` each time) |
-| Owed | the same comparison against the binary without any of the new code; the comparison on the full-size listing; the landing of the VM branch; the Lean restatement of the one-zone row |
+| On this program's own nesting | the listing from the exponentiation on, cut to 178 arms a ladder, at one multiplication of one window with an 11-trip inverse transform: as built, in self-check mode (no difference reported), with the four changes off, and on the VM without any of the new code, the verdicts are equal in all 18 compared fields (`RESOURCE_VALIDATED` each time; 556, 837, 1,042 and 1,135 cpu-s) |
+| Owed | the comparison on the full-size listing; the Lean restatement of the one-zone row |
 
 Runs that validate, as scouts only. On the whole one-zone listing cut to 200 arms a ladder (a different
 program for every count, so no figure is taken from them) the VM ends `RESOURCE_VALIDATED` at two points whose
