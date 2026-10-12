@@ -1,0 +1,14 @@
+gadget spacelikeLast_MAJ[LogicData: 1, c: 0, ancilla: 0](qecParam5, b, cw, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  requires qecParam5 ≠ b ∧ qecParam5 ≠ cw ∧ b ≠ cw ∧ qecParam5 < dim ∧ b < dim ∧ cw < dim
+  frame on c[1393,1394) Z[LogicData[rv_database + cw][0]]
+  frame on c[1394,1395) X[LogicData[rv_database + cw][0]]
+  frame on c[1395,1396), c[1396,1397) X[LogicData[rv_database + cw][0]]
+  frame on c[1397,1398), c[1398,1399) X[LogicData[rv_database + cw][0]]
+  frame on c[1399,1400) X[LogicData[rv_database + cw][0]]
+  frame on c[1400,1401), c[1401,1402) X[LogicData[rv_database + cw][0]]
+  frame on c[1402,1403), c[1403,1404) X[LogicData[rv_database + cw][0]]
+  frame on c[1404,1405), c[1405,1406) X[LogicData[rv_database + cw][0]]
+  frame on c[1406,1407) X[LogicData[rv_database + cw][0]]
+  frame on c[1407,1408), c[1408,1409) X[LogicData[rv_database + cw][0]]
+  frame on c[1409,1410), c[1410,1411) X[LogicData[rv_database + cw][0]]
+

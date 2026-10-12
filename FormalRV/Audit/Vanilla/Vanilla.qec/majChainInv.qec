@@ -1,0 +1,6 @@
+gadget majChainInv[LogicData: m + rec, c: n*276021, ancilla: n*275569](n, base, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  requires 0 < n ∧ base + 2*n + 1 ≤ dim
+  for 0 <= rv_d0 < n:
+    for n - 1 - rv_d0 <= k < n - 1 - rv_d0 + 1:
+      MAJinv(base + k*2, base + k*2 + 1, base + k*2 + 2, rv_database, rv_d0*275569, rv_d0*11, rv_d0*275184, rv_d0*837, LogicData, LogicalAncilla)
+

@@ -1,0 +1,4 @@
+gadget !ctl!swapAccMult[LogicData: m + rec, c: bits*434295, ancilla: bits*433037](bits, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  for 0 <= s < bits:
+    !ctl!qubitSwap(s*2 + 3, bits*2 + s + 3, __cw, __anc, rv_database, s*433037, s*29, s*432432, s*1863, LogicData, LogicalAncilla)
+

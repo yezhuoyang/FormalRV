@@ -11,6 +11,10 @@
 /FormalRV/Audit/Gidney2025/Resource/Inputs/** -text
 /FormalRV/Audit/Gidney2025/Resource/Sensitivity/** -text
 /FormalRV/Audit/Gidney2025/Resource/Reports/PaperPoint/** -text
+/FormalRV/Audit/Vanilla/*.sysprog/** -text
+/FormalRV/Audit/Vanilla/Resource/Inputs/** -text
+/FormalRV/Audit/Vanilla/Resource/Sensitivity/** -text
+/FormalRV/Audit/Vanilla/Resource/Reports/PaperPoint/** -text
 # The VM writes the sha1 of its own sources into every verdict, and the point check compares it with these files.
 /ftq_vm/ocaml/resource_vm.ml -text
 /ftq_vm/ocaml/symsum.ml -text

@@ -1,0 +1,30 @@
+gadget ctrlCompare[LogicData: m + rec, c: (bits + 1)*39312 + bits*493648 + 157653, ancilla: (bits + 1)*39312 + bits*492060 + 157578](bits, base, cst, ctrl, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  requires 0 < cst ∧ cst ≤ 2^bits ∧ (ctrl < base ∨ base + 2*bits + 1 ≤ ctrl) ∧ (flag < base ∨ base + 2*bits + 1 ≤ flag) ∧ ctrl ≠ flag ∧ base + 2*bits + 1 ≤ dim ∧ ctrl < dim ∧ flag < dim
+  prepMasked(bits, base, 2^bits - cst, ctrl, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  majChain(bits, base, rv_database, (bits + 1)*19656 + 39422, 1, (bits + 1)*19656 + 39312, 135, LogicData, LogicalAncilla)
+  alloc LogicalAncilla[bits*10 + 1,bits*10 + 2)
+  prepare |+> -> LogicalAncilla[bits*10 + 1,bits*10 + 2)
+  alloc ancilla[(bits + 1)*19656 + bits*216491 + 39422,(bits + 1)*19656 + bits*216491 + 39423)
+  prepare |+> -> ancilla[(bits + 1)*19656 + bits*216491 + 39422,(bits + 1)*19656 + bits*216491 + 39423)
+  alloc ancilla[(bits + 1)*19656 + bits*216491 + 39423,(bits + 1)*19656 + bits*216491 + 39477)
+  merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + base + bits*2][0]] Z[LogicalAncilla[bits*10 + 1][0]] with ancilla[(bits + 1)*19656 + bits*216491 + 39422,(bits + 1)*19656 + bits*216491 + 39423) checks ancilla[(bits + 1)*19656 + bits*216491 + 39423,(bits + 1)*19656 + bits*216491 + 39477) -> c[bits*1411 + 135,bits*1411 + 189) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=27 using ancilla[(bits + 1)*19656 + bits*216491 + 39477,(bits + 1)*19656 + bits*216491 + 78789) -> syndrome[(bits + 1)*19656 + bits*216216 + 39312,(bits + 1)*19656 + bits*216216 + 78624)
+  decode rounds=27 syndrome[(bits + 1)*19656 + bits*216216 + 39312,(bits + 1)*19656 + bits*216216 + 78624)
+  decode rounds=27 c[bits*1411 + 135,bits*1411 + 189)
+  Z[LogicData[rv_database + base + bits*2][0]] Z[LogicalAncilla[bits*10 + 1][0]] = split LogicDataMerged0
+  alloc ancilla[(bits + 1)*19656 + bits*216491 + 78789,(bits + 1)*19656 + bits*216491 + 78790)
+  prepare |+> -> ancilla[(bits + 1)*19656 + bits*216491 + 78789,(bits + 1)*19656 + bits*216491 + 78790)
+  alloc ancilla[(bits + 1)*19656 + bits*216491 + 78790,(bits + 1)*19656 + bits*216491 + 78844)
+  merged2 LogicDataMerged1 = merge X[LogicalAncilla[bits*10 + 1][0]] X[LogicData[rv_database + flag][0]] with ancilla[(bits + 1)*19656 + bits*216491 + 78789,(bits + 1)*19656 + bits*216491 + 78790) checks ancilla[(bits + 1)*19656 + bits*216491 + 78790,(bits + 1)*19656 + bits*216491 + 78844) -> c[bits*1411 + 189,bits*1411 + 243) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=27 using ancilla[(bits + 1)*19656 + bits*216491 + 78844,(bits + 1)*19656 + bits*216491 + 118156) -> syndrome[(bits + 1)*19656 + bits*216216 + 78624,(bits + 1)*19656 + bits*216216 + 117936)
+  decode rounds=27 syndrome[(bits + 1)*19656 + bits*216216 + 78624,(bits + 1)*19656 + bits*216216 + 117936)
+  decode rounds=27 c[bits*1411 + 189,bits*1411 + 243)
+  X[LogicalAncilla[bits*10 + 1][0]] X[LogicData[rv_database + flag][0]] = split LogicDataMerged1
+  measure Z[LogicalAncilla[bits*10 + 1][0]] -> c[bits*1411 + 243,bits*1411 + 270)
+  decode rounds=1 c[bits*1411 + 243,bits*1411 + 270)
+  frame on c[bits*1411 + 241,bits*1411 + 243) Z[LogicData[rv_database + base + bits*2][0]]
+  frame on c[bits*1411 + 187,bits*1411 + 189) X[LogicData[rv_database + flag][0]]
+  frame on c[bits*1411 + 243,bits*1411 + 270) X[LogicData[rv_database + flag][0]]
+  majChainInv(bits, base, rv_database, (bits + 1)*19656 + bits*216491 + 118156, bits*10 + 2, (bits + 1)*19656 + bits*216216 + 117936, bits*1411 + 270, LogicData, LogicalAncilla)
+  prepMasked(bits, base, 2^bits - cst, ctrl, rv_database, (bits + 1)*19656 + bits*492060 + 118156, bits*21 + 2, (bits + 1)*19656 + bits*491400 + 117936, bits*2248 + 270, LogicData, LogicalAncilla)
+

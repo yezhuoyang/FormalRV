@@ -1,0 +1,16 @@
+gadget synthItemZZ4[LogicData: m + rec, c: 58968, ancilla: 59023](w0, w1, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  prepare |Y+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,55)
+  merged3 LogicDataMerged0 = merge Z[LogicData[rv_database + w0][0]] Z[LogicData[rv_database + w1][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,55) -> c[0,54) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=27 using ancilla[55,(1 - (1 - (w1 - w0 + (w0 - w1))) + 2)*19656 + 55) -> syndrome[0,(1 - (1 - (w1 - w0 + (w0 - w1))) + 2)*19656)
+  decode rounds=27 syndrome[0,(1 - (1 - (w1 - w0 + (w0 - w1))) + 2)*19656)
+  decode rounds=27 c[0,54)
+  Z[LogicData[rv_database + w0][0]] Z[LogicData[rv_database + w1][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  measure X[LogicalAncilla[0][0]] -> c[54,81)
+  decode rounds=1 c[54,81)
+  frame on c[52,54) Z[LogicData[rv_database + w0][0]] Z[LogicData[rv_database + w1][0]]
+  frame on c[54,81) Z[LogicData[rv_database + w0][0]] Z[LogicData[rv_database + w1][0]]
+

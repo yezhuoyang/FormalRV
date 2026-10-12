@@ -1,0 +1,27 @@
+gadget !ctl!prepConst[LogicData: m + rec, c: (bits + 1)*19656 + 39447, ancilla: (bits + 1)*19656 + 39422](bits, base, cst, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  prepare |+> -> LogicalAncilla[0,1)
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,55)
+  merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + __cw][0]] Z[LogicalAncilla[0][0]] with ancilla[0,1) checks ancilla[1,55) -> c[0,54) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=27 using ancilla[55,39367) -> syndrome[0,39312)
+  decode rounds=27 syndrome[0,39312)
+  decode rounds=27 c[0,54)
+  Z[LogicData[rv_database + __cw][0]] Z[LogicalAncilla[0][0]] = split LogicDataMerged0
+  alloc ancilla[39367,39368)
+  prepare |+> -> ancilla[39367,39368)
+  alloc ancilla[39368,39422)
+  merged1 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] * PROD b from 0 to bits if cst/2^b%2 . X[LogicData[rv_database + b*2 + base + 2][0]] with ancilla[39367,39368) checks ancilla[39368,39422) -> c[54,108) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=27 using ancilla[39422,(bits + 1)*19656 + 39422) -> syndrome[39312,(bits + 1)*19656 + 39312)
+  decode rounds=27 syndrome[39312,(bits + 1)*19656 + 39312)
+  decode rounds=27 c[54,108)
+  X[LogicalAncilla[0][0]] = split LogicDataMerged1
+  measure Z[LogicalAncilla[0][0]] -> c[108,135)
+  decode rounds=1 c[108,135)
+  frame on c[106,108) Z[LogicData[rv_database + __cw][0]]
+  for 0 <= b < bits:
+    for 0 <= rv_fan_g2 < cst/2^b%2:
+      frame on c[52,54) X[LogicData[rv_database + b*2 + base + 2][0]]
+      frame on c[108,135) X[LogicData[rv_database + b*2 + base + 2][0]]
+

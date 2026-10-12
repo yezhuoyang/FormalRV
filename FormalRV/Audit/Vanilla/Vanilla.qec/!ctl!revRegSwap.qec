@@ -1,0 +1,4 @@
+gadget !ctl!revRegSwap[LogicData: m + rec, c: n*434295, ancilla: n*433037](n, oA, oB, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  for 0 <= r < n:
+    !ctl!qubitSwap(oA + r, oB + (n - (r + 1)), __cw, __anc, rv_database, r*433037, r*29, r*432432, r*1863, LogicData, LogicalAncilla)
+

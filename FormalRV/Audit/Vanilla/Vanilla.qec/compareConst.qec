@@ -1,0 +1,30 @@
+gadget compareConst[LogicData: m + rec, c: bits*493648 + 78759, ancilla: bits*492060 + 78734](bits, base, N, flag, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  requires 0 < N ∧ N ≤ 2^bits ∧ (flag < base ∨ base + 2*bits + 1 ≤ flag) ∧ base + 2*bits + 1 ≤ dim ∧ flag < dim
+  prepConst(bits, base, 2^bits - N, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  majChain(bits, base, rv_database, 0, 0, 0, 0, LogicData, LogicalAncilla)
+  alloc LogicalAncilla[bits*10,bits*10 + 1)
+  prepare |+> -> LogicalAncilla[bits*10,bits*10 + 1)
+  alloc ancilla[bits*216491,bits*216491 + 1)
+  prepare |+> -> ancilla[bits*216491,bits*216491 + 1)
+  alloc ancilla[bits*216491 + 1,bits*216491 + 55)
+  merged2 LogicDataMerged0 = merge Z[LogicData[rv_database + base + bits*2][0]] Z[LogicalAncilla[bits*10][0]] with ancilla[bits*216491,bits*216491 + 1) checks ancilla[bits*216491 + 1,bits*216491 + 55) -> c[bits*1411,bits*1411 + 54) commuting=proved
+  extract LogicDataMerged0[0][0] rounds=27 using ancilla[bits*216491 + 55,bits*216491 + 39367) -> syndrome[bits*216216,bits*216216 + 39312)
+  decode rounds=27 syndrome[bits*216216,bits*216216 + 39312)
+  decode rounds=27 c[bits*1411,bits*1411 + 54)
+  Z[LogicData[rv_database + base + bits*2][0]] Z[LogicalAncilla[bits*10][0]] = split LogicDataMerged0
+  alloc ancilla[bits*216491 + 39367,bits*216491 + 39368)
+  prepare |+> -> ancilla[bits*216491 + 39367,bits*216491 + 39368)
+  alloc ancilla[bits*216491 + 39368,bits*216491 + 39422)
+  merged2 LogicDataMerged1 = merge X[LogicalAncilla[bits*10][0]] X[LogicData[rv_database + flag][0]] with ancilla[bits*216491 + 39367,bits*216491 + 39368) checks ancilla[bits*216491 + 39368,bits*216491 + 39422) -> c[bits*1411 + 54,bits*1411 + 108) commuting=proved
+  extract LogicDataMerged1[0][0] rounds=27 using ancilla[bits*216491 + 39422,bits*216491 + 78734) -> syndrome[bits*216216 + 39312,bits*216216 + 78624)
+  decode rounds=27 syndrome[bits*216216 + 39312,bits*216216 + 78624)
+  decode rounds=27 c[bits*1411 + 54,bits*1411 + 108)
+  X[LogicalAncilla[bits*10][0]] X[LogicData[rv_database + flag][0]] = split LogicDataMerged1
+  measure Z[LogicalAncilla[bits*10][0]] -> c[bits*1411 + 108,bits*1411 + 135)
+  decode rounds=1 c[bits*1411 + 108,bits*1411 + 135)
+  frame on c[bits*1411 + 106,bits*1411 + 108) Z[LogicData[rv_database + base + bits*2][0]]
+  frame on c[bits*1411 + 52,bits*1411 + 54) X[LogicData[rv_database + flag][0]]
+  frame on c[bits*1411 + 108,bits*1411 + 135) X[LogicData[rv_database + flag][0]]
+  majChainInv(bits, base, rv_database, bits*216491 + 78734, bits*10 + 1, bits*216216 + 78624, bits*1411 + 135, LogicData, LogicalAncilla)
+  prepConst(bits, base, 2^bits - N, rv_database, bits*492060 + 78734, bits*21 + 1, bits*491400 + 78624, bits*2248 + 135, LogicData, LogicalAncilla)
+

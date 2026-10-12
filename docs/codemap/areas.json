@@ -921,9 +921,19 @@
     "name": "Vanilla (textbook Shor reference)",
     "paths": "FormalRV/Audit/Vanilla/{Semantic,Resource}/**",
     "status": "core",
-    "purpose": "Proofs bound to FormalRV/Examples/Shor/Shor.prog (no program at the Vanilla root). Semantic/Composition 16 files / 19,435 lines incl. Proof.lean 9,294 lines; Contracts/RequiresDecode 1,071; Readout/Outcomes 3; Arithmetic/Adders/ChainAdder; Overview.lean. Resource/Logical/SystemBounds 8 (6,523 lines), Resource/System/ShorSysObligations. All 31 in root; 8 sorry-flagged files in the index (column may count the word in comments).",
+    "purpose": "Proofs bound to FormalRV/Examples/Shor/Shor.prog (the audit program at the Vanilla root is a `use` of it). Semantic/Composition 16 files / 19,435 lines incl. Proof.lean 9,294 lines; Contracts/RequiresDecode 1,071; Readout/Outcomes 3; Arithmetic/Adders/ChainAdder; Overview.lean. Resource/Logical/SystemBounds 8 (6,523 lines), Resource/System/ShorSysObligations. All 31 in root; 8 sorry-flagged files in the index (column may count the word in comments).",
     "add_here": "",
     "entry_points": "Semantic/Composition/{Proof,RowClose,CtrlDescend,ControlLift,ControlMatrixLift} are imported by QParamSpec.lean, QParamSpec/Basis/IQFTUniform, Arithmetic/Corpus/CorpusArithCuccaro, Examples/Grover/Proof and by all three papers",
+    "level": "component",
+    "inventory": "audit-papers"
+  },
+  {
+    "name": "Vanilla program stages and resource study",
+    "paths": "FormalRV/Audit/Vanilla/{Vanilla.prog,Vanilla.qppm,Vanilla.qec}/, FormalRV/Audit/Vanilla/Resource/{Inputs,Reports,Sensitivity}/**",
+    "status": "active",
+    "purpose": "Textbook Shor on the Gidney-Ekera 2021 architecture, as a resource study beside the paper audits (owner's brief of 2026-10-12). Vanilla.prog is authored: the distance-27 surface code and a `use` of FormalRV/Examples/Shor/Shor.prog, compiled by its path (`progc FormalRV/Audit/Vanilla/Vanilla.prog`). Vanilla.qppm (the Shor.qppm the proofs bind, apart from the header's code and witness lines) and Vanilla.qec (GE2021's prepare_qec option list) are OCaml-generated stage folders. Resource/Inputs holds the execution point (RSA-2048) and the machine with one tile per extra logical qubit; the title machine is GE2021's file, not copied.",
+    "add_here": "A machine point goes in Resource/Sensitivity/<point> (scripts/point_folder.py); the comparison with GE2021 and the gap list in Resource/README.md.",
+    "entry_points": "Read the stages only via ProgramSource.readText / scripts/program_sources.py; Resource/Inputs/README.md derives both inputs",
     "level": "component",
     "inventory": "audit-papers"
   },

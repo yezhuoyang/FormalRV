@@ -1,0 +1,13 @@
+gadget measurePhase[LogicData: m + rec, c: n*19710, ancilla: n*19711](n, base, rec, cb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  requires 0 < n ∧ base + n ≤ rec ∧ rec + n ≤ dim ∧ rec + n ≤ cb ∧ cb + n ≤ dim
+  for 0 <= i < n:
+    alloc ancilla[i*19711,i*19711 + 1)
+    prepare |+> -> ancilla[i*19711,i*19711 + 1)
+    alloc ancilla[i*19711 + 1,i*19711 + 55)
+    merged1 LogicDataMerged0 = merge Z[LogicData[rv_database + base + i][0]] with ancilla[i*19711,i*19711 + 1) checks ancilla[i*19711 + 1,i*19711 + 55) -> c[i*54,i*54 + 54) commuting=proved
+    extract LogicDataMerged0[0][0] rounds=27 using ancilla[i*19711 + 55,i*19711 + 19711) -> syndrome[i*19656,i*19656 + 19656)
+    decode rounds=27 syndrome[i*19656,i*19656 + 19656)
+    decode rounds=27 c[i*54,i*54 + 54)
+    Z[LogicData[rv_database + base + i][0]] = split LogicDataMerged0
+    frame on c[i*54 + 52,i*54 + 54) X[LogicData[rv_database + base + i][0]]
+

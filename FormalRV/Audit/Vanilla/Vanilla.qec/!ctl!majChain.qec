@@ -1,0 +1,8 @@
+gadget !ctl!majChain[LogicData: 111, c: (n - 1)*57972 + (n - 1 - 1)*28986 + 1651104, ancilla: n*1653414](n, base, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  for 0 <= k < n:
+    for 0 <= rv_g_pipe < 1 - (1 - (1 - k)):
+      spacelikeFirst_!ctl!MAJ(base + k*2, base + k*2 + 1, base + k*2 + 2, __cw, __anc, rv_database, k*669239, k*47, k*668304, k*28986, LogicData, LogicalAncilla)
+    for 0 <= rv_e_pipe < 1 - (1 - k):
+      spacelikeTrip_!ctl!MAJ(base + k*2, base + k*2 + 1, base + k*2 + 2, __cw, __anc, rv_database, k*669239, k*47, k*668304, (k - 1)*28986, LogicData, LogicalAncilla)
+  spacelikeLast_!ctl!MAJ(base + (n - 1)*2, base + (n - 1)*2 + 1, base + (n - 1)*2 + 2, __cw, __anc, rv_database, (n - 1)*669239, (n - 1)*47, (n - 1)*668304, (n - 1)*28986, LogicData, LogicalAncilla)
+

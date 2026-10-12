@@ -1,0 +1,5 @@
+gadget !ctl!umaChainRev[LogicData: m + rec, c: n*671301, ancilla: n*669239](n, base, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  for 0 <= rv_d0 < n:
+    for n - 1 - rv_d0 <= k < n - 1 - rv_d0 + 1:
+      !ctl!UMA(base + k*2, base + k*2 + 1, base + k*2 + 2, __cw, __anc, rv_database, rv_d0*669239, rv_d0*47, rv_d0*668304, rv_d0*2997, LogicData, LogicalAncilla)
+

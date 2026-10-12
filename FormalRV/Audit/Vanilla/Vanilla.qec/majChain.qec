@@ -1,0 +1,9 @@
+gadget majChain[LogicData: 33, c: (n - 1)*2822 + (1 - (1 - (2*(n - 1) - 1 + 1)) + 2)*39312 + (n - 1 - 1)*1411 + 1862106, ancilla: n*((1 - (1 - (2*(n - 1) - 1 + 1)) + 2)*39312 + 629982)](n, base, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[m + rec] LogicData, Surface[m*3 + m*(1 + (bits*29 + 1 + (bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9) + bits*29 + bits*(bits*9 + (bits*47 + bits*47) + bits*9 + (1 + bits*47 + 9 + bits*47 + 1) + (bits*9 + (bits*47 + bits*47) + bits*9) + (bits*9 + bits*47 + 9 + bits*47 + bits*9) + 9)) + 1 + bits*29) + 1) + (m*3 + m/2*3)] LogicalAncilla):
+  requires 0 < n ∧ base + 2*n + 1 ≤ dim
+  for 0 <= k < n:
+    for 0 <= rv_g_pipe < 1 - (1 - (1 - k)):
+      spacelikeFirst_MAJ(base + k*2, base + k*2 + 1, base + k*2 + 2, rv_database, k*216491, k*10, k*216216, k*1411, LogicData, LogicalAncilla)
+    for 0 <= rv_e_pipe < 1 - (1 - k):
+      spacelikeTrip_MAJ(base + k*2, base + k*2 + 1, base + k*2 + 2, rv_database, k*216491, k*10, k*216216, (k - 1)*1411, LogicData, LogicalAncilla)
+  spacelikeLast_MAJ(base + (n - 1)*2, base + (n - 1)*2 + 1, base + (n - 1)*2 + 2, rv_database, (n - 1)*216491, (n - 1)*10, (n - 1)*216216, (n - 1)*1411, LogicData, LogicalAncilla)
+
