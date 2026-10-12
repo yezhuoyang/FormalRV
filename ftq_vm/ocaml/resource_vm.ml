@@ -4618,6 +4618,9 @@ let interpret source =
  (* FORMALRV_VM_PARAM_COUNTS_LOOP_REFUSALS=1: the former count of parametric-walk refusals (see
     [param_walk_once]). *)
  let param_counts_loop_refusals=Sys.getenv_opt "FORMALRV_VM_PARAM_COUNTS_LOOP_REFUSALS"=Some "1" in
+ (* [every_read_plain]: the line of an `every` loop that is to be read as written by the next visit
+    of its node (see the statement rule for an `every` loop whose trip count moves with a step loop). *)
+ let every_read_plain=ref 0 and every_step_only=Sys.getenv_opt "FORMALRV_VM_EVERY_STEP_ONLY"=Some "1" in
  let case_memo=Hashtbl.create 64 and case_memo_old=ref (Hashtbl.create 1) and case_limit=24 in
  let case_find key = match Hashtbl.find_opt case_memo key with
    | Some _ as r -> r
@@ -5044,11 +5047,25 @@ let interpret source =
           rwrites=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rdecodes;
           pf=pf_map Fun.id (fun x->Z.sub x child.start) child.ports.pf}})
     else if starts "for " text && ends ":" text && find text " every "<>None && find text " step "=None
-         && every_as_step line env bounds text then (
+         && (if !every_read_plain=line then (every_read_plain:=0; false) else every_as_step line env bounds text) then (
       (* An `every` loop whose trip count moves with an enclosing step loop cannot be split:
          it is summed as `step P`, whose horizon bounds the `every` horizon from above. *)
       decr statements;
-      walk_nodes env bounds [{node with text=replace " every " " step " text}])
+      let restore=snapshot () and saved_actions= !actions and saved_inferred= !inferred in
+      (try walk_nodes env bounds [{node with text=replace " every " " step " text}]
+       with Error("STEP_FIT",_,_) when not every_step_only ->
+         (* The trips do not fit one after another (an `every 0 ns` loop, whose trips all start
+            together), so the step form says nothing about this loop and it is read as the `every`
+            loop it is. Its trip count must then be a number over the region: the affine evaluator
+            finds one where a quotient is constant on the region (which the polynomial form that
+            decided "moves with a step loop" keeps symbolic), and otherwise the loops whose indices
+            the count reads are asked to partition, as for any `every` loop. Nothing of the
+            abandoned attempt is kept; a refusal of the plain reading stands. Before this, the
+            STEP_FIT was the verdict. FORMALRV_VM_EVERY_STEP_ONLY=1: as before. *)
+         restore (); actions:=saved_actions; inferred:=saved_inferred;
+         diag_bump diag_partitions (Printf.sprintf "every-read-plain line %d" line);
+         every_read_plain:=line;
+         walk_nodes env bounds [node]))
     else if starts "for " text && ends ":" text && find text " step "<>None && find text " every "=None
          && (match step_header line text with
              | Some (_,_,_,_,lo_e,hi_e,step_e) ->

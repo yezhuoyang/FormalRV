@@ -1,0 +1,36 @@
+listing l1
+| machine { qubits: 256 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| table T = [300, 300, 300, 300]
+| spec program:
+|   resource { qubits: 64 total, runtime: 2000 ns }
+| program[data: 64, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= j < 4 step T[j] ns:
+|     for 0 <= r < 1 - (1 - j/8) + 2 every 0 ns:
+|       @0 ns H data[10 + r]
+
+case every_loop_whose_count_names_a_step_index
+  of l1
+  note an `every 0 ns` loop under a step loop; its trip count `1 - (1 - j/8) + 2` names the step loop's index and is 2 at every trip. The rule for a count that moves with a step loop reads it as `step 0 ns`, where the trips (100 ns each, all at the same instant) cannot follow one another: STEP_FIT. The loop is then read as the `every` loop it is, with the count the affine evaluator finds on the region. The figures of the 8 statements written out (two gates at once)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=64 dynamic_instruction_count=8 services=2,0,0,0,0,0 no-findings
+
+case every_loop_whose_count_names_a_step_index.count_changes_at_a_trip
+  of l1
+  line 9 |     for 0 <= r < 1 - (1 - j/2) + 1 every 0 ns:
+  note the count is 1 for j < 2 and 2 from j = 2 on: the step loop is cut at 2 and each part has its number of trips; 6 statements, as written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=64 dynamic_instruction_count=6 services=2,0,0,0,0,0 no-findings
+
+case every_loop_whose_count_names_a_step_index.count_changes_at_a_trip.gate_on_the_second_trip_qubit
+  of l1
+  line 9 |     for 0 <= r < 1 - (1 - j/2) + 1 every 0 ns:
+  after 10 |   @950 ns H data[11]
+  note the trip j = 3 has a second inner trip on data[11] from 900 ns to 1000 ns: this gate meets it, as in the written-out program
+  expect status=ERROR code=QUBIT_BUSY line=11
+
+case every_loop_whose_count_names_a_step_index.count_changes_at_a_trip.gate_beside_a_one_trip_part
+  of l1
+  line 9 |     for 0 <= r < 1 - (1 - j/2) + 1 every 0 ns:
+  after 10 |   @350 ns H data[11]
+  note the trip j = 1 has one inner trip only (data[10]): a gate on data[11] at 350 ns is free, as in the written-out program (7 statements)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=64 dynamic_instruction_count=7 services=2,0,0,0,0,0 no-findings
