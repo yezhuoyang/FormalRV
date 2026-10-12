@@ -46,7 +46,7 @@ def leaves : SProp' → List SProp'
 /-- the `k`-th conjunct of the parsed top `requires` -/
 def leaf (k : Nat) : SProp' := (leaves gAdmTopReq.requires).getD k .tt
 
-theorem conjunct_count : (leaves gAdmTopReq.requires).length = 64 := rfl
+theorem conjunct_count : (leaves gAdmTopReq.requires).length = 65 := rfl
 
 /-- the thirteen layout names the column context does not bind -/
 def admLayout : List (String × ℂ) :=

@@ -1,7 +1,7 @@
 /-
 The conjuncts of the parsed Gidney2025 top `requires` at the admissibility witness point
 (`WitnessPoint.admCtx tanf tbar`), for any lookup tables: every conjunct other than the two
-table laws (leaves 57 and 58) holds, at every fuel above 400 (`adm_of_tables`).
+table laws (leaves 57 and 58 of the 65) holds, at every fuel above 400 (`adm_of_tables`).
 `ResourceWitnessAdmissible` adds the constructed tables, the resource column and the control.
 
 2026-10-10 (finding S2, 64 conjuncts): the instance is data of the context. The witness instance
@@ -12,9 +12,14 @@ stored logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 7302
 `modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` at the product of the six
 primes (`HoareContributionValues.resProdN_fixture`, `L mod modN = 27501`); and
 `baseG^ehLogD * baseH ≡ 1 (mod modN)` at `baseH = 478606674682`.
+
+2026-10-11 (finding S12, 65 conjuncts): the last conjunct
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`HoareResidueReconstruction.crtClause`)
+holds because the six fixture primes are distinct (`adm_crtUnits`).
 -/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
+import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareResidueReconstruction
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopCompatibility
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogBounds
@@ -106,6 +111,15 @@ theorem dwW_law (i j a : Nat) (hi : i < 6) (hj : j < 2) (ha : a < 4) :
     norm_num [dwW, wpW, pAtN, HoarePrimeArithmetic.gpAtN] <;>
     (apply powmod_of_zmod (by norm_num); try push_cast; reduce_mod_char)
 
+/-- ★ the six primes of the fixture are distinct primes, so the witness tables satisfy the
+reconstruction law `CrtUnits` (the 65th conjunct of the parsed `requires`) -/
+theorem adm_crtUnits : HoareResidueReconstruction.CrtUnits admTables 6 :=
+  HoareResidueReconstruction.crtUnits_of_distinct_primes admTables 6
+    (fun i _ => (prime_table_facts i).1)
+    (fun i hi k hk h => by
+      change pAtN i = pAtN k at h
+      interval_cases i <;> interval_cases k <;> first | rfl | exact absurd h (by decide))
+
 /-- the context of one window-table entry at the witness -/
 theorem adm_entry (tanf tbar : Nat → Nat) (i j a : Nat) :
     EntryCtx ((((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).withVar "a" (a : ℂ))
@@ -148,7 +162,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?primeArrays, ?dlogB, ?dlogZ,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?dwBound, ?dwLaw, ?t57, ?t58, ?mpos, ?tpin, ?lbound, ?delta, ?hrel⟩
+    ?dwBound, ?dwLaw, ?t57, ?t58, ?mpos, ?tpin, ?lbound, ?delta, ?hrel, ?crt⟩
   case t57 => exact h57
   case t58 => exact h58
   case mpos =>
@@ -196,6 +210,13 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
           (valN_var _ _ _ _ _ (adm_baseH tanf tbar)))
         (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num))
       (valN_lit _ _ _ _) (by norm_num)
+  case crt =>
+    rw [gAdmDefs_is_gDefs]
+    change SProp'.holds gDefs ((F + 396) + 4) (admCtx tanf tbar)
+      HoareResidueReconstruction.crtClause
+    exact (HoareResidueReconstruction.holds_crtClause_iff (F + 396) _ admTables
+      (adm_tables tanf tbar) 6 (adm_P tanf tbar)
+      (fun i _ => (prime_table_facts i).1.two_le)).mpr adm_crtUnits
   case primeArrays =>
     intro i hi
     have hi' : i < 6 := by
@@ -379,6 +400,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI]
 
 #print axioms dwW_law
+#print axioms adm_crtUnits
 #print axioms adm_of_tables
 
 end FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible

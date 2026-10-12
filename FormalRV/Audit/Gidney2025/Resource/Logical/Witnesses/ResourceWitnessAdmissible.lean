@@ -10,7 +10,9 @@ the `requires` now carries the table laws, the Fermat/window/compatibility claus
 `dlogAfter` bounds. The point and the fuel (`F + 400`) are in `WitnessPoint`.
 
 2026-10-10 (finding S2, 64 conjuncts): the instance is data of the context, the 40-bit fixture
-with all six of its primes. The conjuncts other than the two table laws are proved in
+with all six of its primes. 2026-10-11 (finding S12, 65 conjuncts): the last conjunct says the
+primes are a residue system; the six fixture primes are distinct (`adm_crtUnits`). The conjuncts
+other than the two table laws are proved in
 `ResourceWitnessConjuncts` (`adm_of_tables`, same namespace); this module states how many
 conjuncts the parse has and what they name (§2), the witness with its constructed tables (§3),
 the resource column at the same point (§4) and the control (§5).
@@ -52,7 +54,8 @@ docstring and in the prober's verdict line, and in both places it is PROSE.  Her
 (55 on 2026-09-20; 59 after the 2026-09-30 table-law and requires-propagation edits; 60 after the
 2026-10-01 generalization appended `1 ≤ Mtrunc(modN, shT)`; 64 after the 2026-10-10 repair of
 finding S2 appended `trunc = Mtrunc(modN, shT)`, the two conditions on `resProd(P)` and the
-relation of the two bases). -/
+relation of the two bases; 65 after the 2026-10-11 decision on finding S12 appended the
+residue-system clause `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`). -/
 
 /-- leaves of the `∧` spine of a parsed proposition. -/
 def andLeaves : SProp' → Nat
@@ -60,7 +63,7 @@ def andLeaves : SProp' → Nat
   | _        => 1
 
 /-- The actual number of conjuncts is a source-change regression pin. -/
-theorem gidney2025_requires_conjunct_count : andLeaves gAdmTopReq.requires = 64 := rfl
+theorem gidney2025_requires_conjunct_count : andLeaves gAdmTopReq.requires = 65 := rfl
 
 mutual
 /-- does a name occur as a variable / array / `define` head anywhere in an expression? -/

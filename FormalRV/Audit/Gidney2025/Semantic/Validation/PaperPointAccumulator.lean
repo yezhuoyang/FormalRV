@@ -1,16 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.Gidney2025.Semantic.Composition.AccumulatorDeviation
-import FormalRV.Shor.Witness.RSA2048Residue.Distinct
 
 /-!
 # The accumulator word at the RSA-2048 paper point (finding S2, stage 6, theorem T4)
 
-`Composition.AccumulatorDeviation.eA_near_eI_of_crtUnits` needs, besides the parsed `requires`,
-the reconstruction law `CrtUnits` of the prime table, which the `requires` does not state.  At
-the paper point both are proved:
+`Composition.AccumulatorDeviation.eA_near_eI_of_top` needs the parsed `requires` and nothing else:
+since 2026-10-11 the reconstruction law `CrtUnits` of the prime table is its 65th conjunct (finding
+S12).  At the paper point the `requires` is proved (`PaperPointRequires`), the law included:
 
-* `paper_point_crtUnits`: the 21696 entries of `TR.pr` are primes (`prime_and_order`, the Lucas
-  certificates) and pairwise distinct (`primes_getD_inj`), so the law holds;
+* `paper_point_crtUnits` (declared in `PaperPointRequires`, which uses it for the 65th conjunct):
+  the 21696 entries of `TR.pr` are primes (`prime_and_order`, the Lucas certificates) and pairwise
+  distinct (`primes_getD_inj`), so the law holds;
 * `paper_point_accumulator`: for every value function the point's context `pctx` realizes, every
   exponent word `y < 2^1280` and every mask value `s`, the program's accumulator word `eA` is
   within cyclic distance `168516` of the ideal word `eI`, modulo `N >> 2015 = 4753864465`.
@@ -29,15 +29,8 @@ open ResourceProof (gDefs)
 open WitnessPoint (gAdmDefs_is_gDefs gAdmTopReq_is_gTopReq)
 open PaperPointTables (TR pctx tables_at pv_P pv_m pv_w1 pv_W1 pv_W4 pv_f pv_trunc)
 open PaperPointRequires (paper_point_satisfies_parsed_requires)
-open HoareResidueReconstruction (CrtUnits crtUnits_of_distinct_primes)
-open TopFramed (trow trow_requires eA eI accDelta devDelta_paper_point eA_near_eI_of_crtUnits)
+open TopFramed (trow trow_requires eA eI accDelta devDelta_paper_point eA_near_eI_of_top)
 open FormalRV.Shor.Program.Gidney2025Residue (devNum)
-open FormalRV.Shor.Witness.RSA2048Residue (prime_and_order primes_getD_inj)
-
-/-- ★ **The paper point's prime table satisfies the reconstruction law**: its 21696 entries are
-distinct primes. -/
-theorem paper_point_crtUnits : CrtUnits TR 21696 :=
-  crtUnits_of_distinct_primes TR 21696 (fun i hi => (prime_and_order i hi).1) primes_getD_inj
 
 /-- ★★ **T4 at the RSA-2048 paper point, with no hypothesis left.** For every exponent word of
 `m = 1280` bits and every mask value, the accumulator word is within cyclic distance `168516` of
@@ -58,14 +51,12 @@ theorem paper_point_accumulator (u : String → Nat) (hu : ∀ s, pctx.lookupVar
     have h := paper_point_satisfies_parsed_requires 0
     rw [gAdmDefs_is_gDefs, gAdmTopReq_is_gTopReq] at h
     exact trow_requires ▸ h
-  have h := eA_near_eI_of_crtUnits (0 + 44000) pctx TR u hu tables_at hreq
-    (by rw [hP, hW1, hw1]; norm_num) (by rw [hP]; exact paper_point_crtUnits) y
-    (by rw [hm]; exact hy) s
+  have h := eA_near_eI_of_top (0 + 44000) pctx TR u hu tables_at hreq
+    (by rw [hP, hW1, hw1]; norm_num) y (by rw [hm]; exact hy) s
   unfold accDelta at h
   rw [hP, hW4, htr, hf, devDelta_paper_point] at h
   exact h
 
-#verify_clean paper_point_crtUnits
 #verify_clean paper_point_accumulator
 
 end FormalRV.Audit.Gidney2025.PaperPointAccumulator

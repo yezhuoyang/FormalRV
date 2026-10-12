@@ -20,8 +20,10 @@ intervals differ in at most `2δ` words (`Gidney2025ResidueInterval`), and each 
 mask to fit the modulus (`2^maskBits ≤ T`, conjunct 11 of the `requires`), so that distinct mask
 values give distinct labels, and the modulus to fit the accumulator rail.
 
-**Hypotheses.** `wordDist_eA_eI_le` reads the parsed `requires` and carries `CrtUnits`, as T4
-does (finding S12); it adds no other hypothesis.
+**Hypotheses.** `wordDist_eA_eI_le` reads the parsed `requires` and carries the reconstruction
+law `CrtUnits` as a hypothesis, as `eA_near_eI_of_crtUnits` does. `wordDist_eA_eI_le_of_top` has
+no hypothesis besides the parsed `requires`: since 2026-10-11 the law is its 65th conjunct
+(finding S12, `AccumulatorDeviation.crtUnits_of_top`).
 -/
 
 set_option autoImplicit false
@@ -236,10 +238,11 @@ theorem mask_fits_of_top (hFL : 1 ≤ FL) :
 
 include hTab
 
-/-- ★★★ **T5.** Under the parsed `requires` of `gidney2025` and the reconstruction law
-`CrtUnits`, the masked state the program holds after the approximate modexp (word `eA`) and the
-ideal masked state (word `eI`) are at squared distance at most `2δ/W`: `δ = accDelta u` the
-deviation budget of T4, `W = 2^maskBits` the number of mask values. -/
+/-- ★★★ **T5 with the reconstruction law as a hypothesis.** Under the parsed `requires` of
+`gidney2025` and the reconstruction law `CrtUnits`, the masked state the program holds after the
+approximate modexp (word `eA`) and the ideal masked state (word `eI`) are at squared distance at
+most `2δ/W`: `δ = accDelta u` the deviation budget of T4, `W = 2^maskBits` the number of mask
+values. -/
 theorem wordDist_eA_eI_le (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     (hcrt : CrtUnits T (u "P")) :
     wordDist u (eA T u) (eI u) ≤ 2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits" := by
@@ -263,6 +266,13 @@ theorem wordDist_eA_eI_le (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
   rw [hI]
   exact key
 
+/-- ★★★ **T5, from the parsed `requires` alone** (finding S12). The masked state the program
+holds after the approximate modexp (word `eA`) and the ideal masked state (word `eI`) are at
+squared distance at most `2δ/W`, `δ = accDelta u`, `W = 2^maskBits`. -/
+theorem wordDist_eA_eI_le_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
+    wordDist u (eA T u) (eI u) ≤ 2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits" :=
+  wordDist_eA_eI_le FL c T u hu hTab hr hFL (crtUnits_of_top FL c T u hu hTab hr (by omega))
+
 end top
 
 #verify_clean lidx_inj
@@ -271,5 +281,6 @@ end top
 #verify_clean wordDist_le_of_offsets
 #verify_clean mask_fits_of_top
 #verify_clean wordDist_eA_eI_le
+#verify_clean wordDist_eA_eI_le_of_top
 
 end FormalRV.Audit.Gidney2025.TopFramed

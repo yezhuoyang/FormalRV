@@ -100,13 +100,13 @@ theorem holds_leaves (de : DefEnv) (F : Nat) (c : Ctx) (p : SProp') :
     exact h
 
 /-- the top guard's two table-law conjuncts (per prime, and the loop-1 table, conjuncts 57/58 of
-its 64); the arithmetic row states the same two conjuncts -/
+its 65); the arithmetic row states the same two conjuncts -/
 def tabPrimes : SProp' := (leaves gTopReq.requires).getD 57 .tt
 def tabTop : SProp' := (leaves gTopReq.requires).getD 58 .tt
 
-theorem tab_mem (k : Nat) (hk : k < 64) : (leaves gTopReq.requires).getD k .tt ∈
+theorem tab_mem (k : Nat) (hk : k < 65) : (leaves gTopReq.requires).getD k .tt ∈
     leaves gTopReq.requires := by
-  have hl : (leaves gTopReq.requires).length = 64 := rfl
+  have hl : (leaves gTopReq.requires).length = 65 := rfl
   rw [List.getD_eq_getElem _ _ (by omega)]
   exact List.getElem_mem _
 

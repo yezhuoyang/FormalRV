@@ -4,12 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopCompatibility
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogBounds
+import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareResidueReconstruction
 import FormalRV.Shor.EkeraHastad.SourceEvent
 import FormalRV.Shor.Witness.RSA2048Residue.Logs
+import FormalRV.Shor.Witness.RSA2048Residue.Distinct
 
 /-!
 The RSA-2048 paper point of the generalized `Gidney2025.prog`, at which the parsed top
-`requires` of `spec gidney2025` (64 conjuncts) holds, so the top row's `requires` is satisfiable at
+`requires` of `spec gidney2025` (65 conjuncts) holds, so the top row's `requires` is satisfiable at
 the paper's instance: `N = RSA2048.N` (2048 bits), `baseG = g = 5`, `baseH = 5^(-ehD) mod N`
 (`g^ehD * baseH ≡ 1`), `ehLogD = ehD` (Ekerå's offset reduction at `ehM = 1023`),
 `m = 1280 = mx + my` with `mx = 1152`, `my = 128`, the residue system of `P = 21696` primes below
@@ -28,6 +30,10 @@ two conditions on the residue-system modulus are the certificate theorems `prod_
 (`N^214 ≤ ∏ primes`) and `deviation_bound` (`2^33 * |∏ primes bmod N| < N`), read at
 `resProd(P)` through `resProdN_eq_list_prod`; the relation of the two bases is `baseH_rel`.  The
 kernel evaluates `N / 2^2015 = 4753864465` and the two instance literals `N`, `ehD` once.
+The last conjunct, `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12: the primes
+are a residue system), is the reconstruction law `CrtUnits TR 21696`
+(`PaperPointAccumulator.paper_point_crtUnits`: the 21696 certified primes are distinct), read at
+the parsed clause through `HoareResidueReconstruction.holds_crtClause_iff`.
 
 The statement is at every fuel `F + 44000`: `dlogAfter(P+1, y)` unfolds `P + 1 = 21697` times.
 -/
@@ -37,6 +43,20 @@ set_option relaxedAutoImplicit false
 set_option maxRecDepth 40000
 set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
+
+namespace FormalRV.Audit.Gidney2025.PaperPointAccumulator
+
+/-- ★ **The paper point's prime table satisfies the reconstruction law**: its 21696 entries are
+primes (`prime_and_order`, the Lucas certificates) and pairwise distinct (`primes_getD_inj`).
+It is stated in this module, ahead of `paper_point_satisfies_parsed_requires`, whose 65th conjunct
+it discharges (finding S12); the declaration keeps its name. -/
+theorem paper_point_crtUnits :
+    HoareResidueReconstruction.CrtUnits PaperPointTables.TR 21696 :=
+  HoareResidueReconstruction.crtUnits_of_distinct_primes PaperPointTables.TR 21696
+    (fun i hi => (FormalRV.Shor.Witness.RSA2048Residue.prime_and_order i hi).1)
+    FormalRV.Shor.Witness.RSA2048Residue.primes_getD_inj
+
+end FormalRV.Audit.Gidney2025.PaperPointAccumulator
 
 namespace FormalRV.Audit.Gidney2025.PaperPointRequires
 
@@ -181,7 +201,7 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?primeArrays, ?dlogB, ?dlogZ,
     ?_, ?_, ?_, ?_, ?_, ?ehpos, ?ehlt, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?dwBound, ?dwLaw, ?t57, ?t58, ?mpos, ?tpin, ?lbound, ?delta, ?hrel⟩
+    ?dwBound, ?dwLaw, ?t57, ?t58, ?mpos, ?tpin, ?lbound, ?delta, ?hrel, ?crt⟩
   case t57 => exact leaf57_holds F
   case t58 => exact leaf58_holds F
   case mpos =>
@@ -237,6 +257,11 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
           (valN_var _ _ _ _ _ pv_baseH))
         (valN_var _ _ _ _ _ pv_modN) (Nat.zero_lt_of_lt N_gt_one))
       (valN_lit _ _ _ _) FormalRV.Shor.Witness.RSA2048Residue.baseH_rel
+  case crt =>
+    rw [gAdmDefs_is_gDefs]
+    change SProp'.holds gDefs ((F + 43996) + 4) pctx HoareResidueReconstruction.crtClause
+    exact (HoareResidueReconstruction.holds_crtClause_iff (F + 43996) pctx TR tables_at 21696 pv_P
+      (fun i hi => (pr_bounds i hi).1)).mpr PaperPointAccumulator.paper_point_crtUnits
   case ehpos =>
     exact holds_lt gAdmDefs (F + 44000) pctx _ _ 0 FormalRV.Shor.Witness.RSA2048.ehD
       (valN_lit _ _ _ _) (valN_var _ _ _ _ _ pv_ehLogD) ehD_pos
@@ -455,6 +480,7 @@ theorem paper_point_tables_are_the_certificates :
 #verify_clean ehLogD_value
 #verify_clean dw_law
 #verify_clean resProd_point
+#verify_clean PaperPointAccumulator.paper_point_crtUnits
 #verify_clean paper_point_satisfies_parsed_requires
 #verify_clean paper_point_tables
 #verify_clean paper_point_tables_are_the_certificates

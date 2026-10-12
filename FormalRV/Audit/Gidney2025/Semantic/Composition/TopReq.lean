@@ -29,7 +29,7 @@ qparmspec_def trow from
 
 theorem trow_binders : trow.binders = [] := rfl
 theorem trow_given : trow.given = none := rfl
-theorem nconj_t : nconj trow.requires = 64 := rfl
+theorem nconj_t : nconj trow.requires = 65 := rfl
 theorem trow_outcomes : trow.outcomes = ResourceProof.gTopReq.outcomes := rfl
 
 /-! ### The record base's value -/

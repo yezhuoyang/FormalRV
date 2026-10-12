@@ -20,12 +20,19 @@ signed family (`diff_ket`), whose branch vectors are the differences of the bran
 (`PureEventSqrt.sqrt_branch_event_sub_le`).
 
 `sqrt_progMass_ge` is that statement at `e = eA`, `e' = eI` and the event `goodM` (T6);
-`sqrt_progMass_ge_of_crtUnits` adds T5, `√progMass ≥ √(wordMass eI) − √(2δ/W)`, and
-`progMass_ge_sq_of_crtUnits` squares it.
+`sqrt_progMass_ge_of_top` adds T5, `√progMass ≥ √(wordMass eI) − √(2δ/W)`, and
+`progMass_ge_sq_of_top` squares it.
+
+The event `goodM` reads the two readout words as recorded, the two measured frequencies (finding
+S14, owner decision 2026-10-11): nothing in this module depends on which event it is
+(`sqrt_wordMassOn_sub_le` holds for every event on the readout words).
 
 **Hypotheses.** T6 needs the layout facts `TopNum u` (read off the `requires`) and a context that
 realises the values, for the callees' rows; nothing about the words or the event. The combined
-statements read the parsed `requires` and carry `CrtUnits`, as T4 and T5 do (finding S12).
+statements come in two forms. `sqrt_progMass_ge_of_top` and `progMass_ge_sq_of_top` read the parsed
+`requires` and nothing else: the reconstruction law `CrtUnits` is its 65th conjunct since
+2026-10-11 (finding S12, `AccumulatorDeviation.crtUnits_of_top`). `sqrt_progMass_ge_of_crtUnits` and
+`progMass_ge_sq_of_crtUnits` carry the law as a hypothesis on the tables, as before.
 -/
 
 set_option autoImplicit false
@@ -159,9 +166,9 @@ variable (FL : Nat) (c : Ctx) (T : Tables) (u : String → Nat)
   (hr : SProp'.holds gDefs FL c trow.requires)
 include hu hrb hTab hr
 
-/-- ★★★ **T5 and T6 together.** Under the parsed `requires` of `gidney2025` and the
-reconstruction law `CrtUnits`: `√progMass ≥ √(mass of the ideal word) − √(2δ/W)`, with
-`δ = accDelta u` and `W = 2^maskBits`. -/
+/-- ★★★ **T5 and T6 together, with the reconstruction law as a hypothesis.** Under the parsed
+`requires` of `gidney2025` and the reconstruction law `CrtUnits`:
+`√progMass ≥ √(mass of the ideal word) − √(2δ/W)`, with `δ = accDelta u` and `W = 2^maskBits`. -/
 theorem sqrt_progMass_ge_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     (hcrt : CrtUnits T (u "P")) :
     Real.sqrt (wordMass u (eI u)) -
@@ -183,6 +190,25 @@ theorem progMass_ge_sq_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ F
   calc _ ≤ Real.sqrt (progMass T u) ^ 2 := pow_le_pow_left₀ (sub_nonneg.mpr hle) h 2
     _ = progMass T u := Real.sq_sqrt h0
 
+/-- ★★★ **T5 and T6 together, from the parsed `requires` alone** (finding S12):
+`√progMass ≥ √(mass of the ideal word) − √(2δ/W)`, with `δ = accDelta u` and `W = 2^maskBits`. -/
+theorem sqrt_progMass_ge_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
+    Real.sqrt (wordMass u (eI u)) -
+        Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits") ≤
+      Real.sqrt (progMass T u) :=
+  sqrt_progMass_ge_of_crtUnits FL c T u hu hrb hTab hr hFL
+    (crtUnits_of_top FL c T u hu hTab hr (by omega))
+
+/-- The same as a bound on the mass itself, once the ideal word's root exceeds the loss; from the
+parsed `requires` alone. -/
+theorem progMass_ge_sq_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
+    (hle : Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits") ≤
+      Real.sqrt (wordMass u (eI u))) :
+    (Real.sqrt (wordMass u (eI u)) -
+        Real.sqrt (2 * (accDelta u : ℝ) / (2 : ℝ) ^ u "maskBits")) ^ 2 ≤ progMass T u :=
+  progMass_ge_sq_of_crtUnits FL c T u hu hrb hTab hr hFL
+    (crtUnits_of_top FL c T u hu hTab hr (by omega)) hle
+
 end top
 
 #verify_clean progMass_eq_wordMass
@@ -193,5 +219,7 @@ end top
 #verify_clean sqrt_progMass_ge
 #verify_clean sqrt_progMass_ge_of_crtUnits
 #verify_clean progMass_ge_sq_of_crtUnits
+#verify_clean sqrt_progMass_ge_of_top
+#verify_clean progMass_ge_sq_of_top
 
 end FormalRV.Audit.Gidney2025.TopFramed

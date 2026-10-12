@@ -8,11 +8,14 @@ audit's tables).
 prime.  It is what rebuilds a number below `resProd(P)` from its residues (`crt_sum_of_crtUnits`),
 and it holds for a table of distinct primes (`crtUnits_of_distinct_primes`).
 
-**It is not a consequence of the parsed `requires` of `gidney2025`.**  No conjunct there says that
-the `pAt(i)` are primes or pairwise coprime: the per-prime clauses (`2 ≤ pAt(i) ≤ 2^ell`, the
-Fermat clause of `gpAt(i)`, the window-logarithm table) hold index by index, and the two clauses
-on `resProd(P)` (`modN^W1 ≤ resProd(P)`, `2^f * bmodAbs(resProd(P), modN) < modN`) see only the
-product.  A table that lists one prime twice satisfies all of them, and `CrtUnits` fails for it
+**The parsed `requires` of `gidney2025` states it** (finding S12 of
+docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, owner decision 2026-10-11): its 65th and last
+conjunct is `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`crtClause`), and at a context
+that carries the tables that clause is `CrtUnits` (`holds_crtClause_iff`).  No other conjunct gives
+it: the per-prime clauses (`2 ≤ pAt(i) ≤ 2^ell`, the Fermat clause of `gpAt(i)`, the
+window-logarithm table) hold index by index, and the two clauses on `resProd(P)`
+(`modN^W1 ≤ resProd(P)`, `2^f * bmodAbs(resProd(P), modN) < modN`) see only the product.  A table
+that lists one prime twice satisfies all of those, and `CrtUnits` fails for it
 (`not_crtUnits_of_repeated`): the coefficient of the repeated prime is `0`. -/
 set_option autoImplicit false
 
@@ -72,9 +75,70 @@ theorem not_crtUnits_of_repeated (T : Tables) (P i k : Nat) (hp2 : ∀ j < P, 2 
   have := hp2 k hk
   omega
 
+/-! ### The clause of the parsed `requires` -/
+
+section clause
+open HoareContributionValues (contribOf_app_value resProd_app_value)
+open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.BasisRail
+open ResourceProof (gDefs pAt_app_value)
+
+/-- The residue-system clause of the program text,
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`: the 65th and last conjunct of the parsed
+`requires` of `gidney2025` (pinned to the parse by `TopFramed.c64`,
+`Composition/AccumulatorDeviation`). -/
+def crtClause : SProp' :=
+  .allLt "i" (.var "P")
+    (.cmp .eq
+      (.mod (.app "contribOf" [.app "resProd" [.var "P"], .app "pAt" [.var "i"]])
+        (.app "pAt" [.var "i"]))
+      (.lit 1))
+
+/-- One coefficient modulo its own prime, in the source's arithmetic: the left side of the clause
+at index `i`. -/
+theorem crtCoefficient_mod_value (F : Nat) (c : Ctx) (T : Tables) (hT : T.At c) (p i : Nat)
+    (hP : c.lookupVar "P" = (p : ℂ)) (hp2 : 2 ≤ T.pr i) :
+    SExpr.evalF gDefs (F + 4) (c.withVar "i" (i : ℂ))
+        (.mod (.app "contribOf" [.app "resProd" [.var "P"], .app "pAt" [.var "i"]])
+          (.app "pAt" [.var "i"])) =
+      ((crtCoefficient (resProdN T p) (T.pr i) % T.pr i : Nat) : ℂ) := by
+  have hT' : T.At (c.withVar "i" (i : ℂ)) := hT.withVar "i" _
+  have vi (f : Nat) : SExpr.evalF gDefs f (c.withVar "i" (i : ℂ)) (.var "i") = (i : ℂ) :=
+    valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
+  have vP (f : Nat) : SExpr.evalF gDefs f (c.withVar "i" (i : ℂ)) (.var "P") = (p : ℂ) :=
+    valN_var _ _ _ _ _ (by rw [← hP]; simp [Ctx.withVar, Ctx.lookupVar])
+  have vp (f : Nat) : SExpr.evalF gDefs (f + 2) (c.withVar "i" (i : ℂ)) (.app "pAt" [.var "i"]) =
+      (T.pr i : ℂ) := pAt_app_value f _ (.var "i") i (vi _) T.pr hT'.1
+  exact valN_mod _ _ _ _ _ _ _
+    (contribOf_app_value (F + 1) _ _ _ (resProdN T p) (T.pr i)
+      (resProd_app_value F _ (.var "P") p T hT' (vP _)) (vp _) (by omega))
+    (vp _) (by omega)
+
+/-- ★ **The clause is the reconstruction law.** At a context that carries the tables `T` and binds
+`P` to `p`, with every prime at least `2`, the parsed clause holds exactly when `CrtUnits T p`
+does. -/
+theorem holds_crtClause_iff (F : Nat) (c : Ctx) (T : Tables) (hT : T.At c) (p : Nat)
+    (hP : c.lookupVar "P" = (p : ℂ)) (hp2 : ∀ i < p, 2 ≤ T.pr i) :
+    SProp'.holds gDefs (F + 4) c crtClause ↔ CrtUnits T p := by
+  have hPn : toN (SExpr.evalF gDefs (F + 4) c (.var "P")) = p :=
+    valN_toN (valN_var _ _ _ _ _ hP)
+  constructor
+  · intro h i hi
+    exact eq_of_holds gDefs (F + 4) _ _ _ _ 1
+      (crtCoefficient_mod_value F c T hT p i hP (hp2 i hi)) (valN_lit _ _ _ _)
+      (h i (by rw [hPn]; exact hi))
+  · intro h i hi
+    rw [hPn] at hi
+    exact holds_eq gDefs (F + 4) _ _ _ _ 1
+      (crtCoefficient_mod_value F c T hT p i hP (hp2 i hi)) (valN_lit _ _ _ _) (h i hi)
+
+end clause
+
 #verify_clean crtUnits_of_distinct_primes
 #verify_clean crt_sum_of_crtUnits
 #verify_clean CrtUnits.coprime
 #verify_clean not_crtUnits_of_repeated
+#verify_clean crtCoefficient_mod_value
+#verify_clean holds_crtClause_iff
 
 end FormalRV.Audit.Gidney2025.HoareResidueReconstruction
