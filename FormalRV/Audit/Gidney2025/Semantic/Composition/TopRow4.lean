@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow3
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopAssumption2
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReadoutGap
 
 /-!
 ★★★ The top row `gidney2025` at its lowered program: lowering, the framed row (`ensures`: both
@@ -10,11 +10,12 @@ The hypotheses of `top_outcomes_of_assumption2` besides the parsed `requires`, e
 * `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked
   state read by the exact Fourier transform; the paper does not prove it, and neither does this
   audit;
-* `ReadoutGap u`: theorem T7 of the S2 repair (docs/design/GIDNEY2025_S2_REPAIR.md), the program's
-  banded readout against the exact transform; a statement still to be proved here, not an
-  assumption of the paper;
 * `SuccessMargin u`: a numeric inequality on the instance's parameters (the three losses fit under
   `√((1 − S)/6) − √(1/8)`), proved at the RSA-2048 point (`PaperPointEndToEnd`).
+
+The readout gap of theorem T7 of the S2 repair (`ReadoutGap u`, the program's banded readout against
+the exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
+`requires`.
 -/
 
 set_option autoImplicit false
@@ -135,16 +136,19 @@ theorem top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     (analytic_top _ c u hu hr).1
 
 /-- ★★★ **T9.** Under the paper's Assumption 2 on the instance's ideal masked state
-(`Assumption2 u`), the readout gap of theorem T7 (`ReadoutGap u`, still to be proved) and the
-instance's margin (`SuccessMargin u`), the parsed `outcomes` column of `gidney2025` holds at the
+(`Assumption2 u`) and the instance's margin (`SuccessMargin u`), the parsed `outcomes` column of `gidney2025` holds at the
 lowered program: the program's good-pair mass is at least `1/8`
-(`TopAssumption2.progMass_ge_eighth_of_assumption2`, with T1-T6 of the S2 repair). -/
+(`TopAssumption2.progMass_ge_eighth_of_assumption2`, with T1-T6 of the S2 repair and the readout
+gap of T7, `TopReadoutGap.readoutGap_of_top`). -/
 theorem top_outcomes_of_assumption2 (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
-    (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u) :
+    (hA2 : Assumption2 u) (hmargin : SuccessMargin u) :
     specOutcomesOf trow gDefs (topFuel F u) c (u "dim") (topCmd u (aCmd T (uA u) aenv tb)) := by
   have hmass : (1 / 8 : ℝ) ≤ progMass T u :=
     progMass_ge_eighth_of_assumption2 (topFuel F u) c T u hu hrb hTab hr
-      (residue_fuel_le (F + 1) u) hA2 hgap hmargin
+      (residue_fuel_le (F + 1) u) hA2
+      (readoutGap_of_top (topFuel F u) c u hu hr
+        (le_trans (show 1 ≤ 2 * u "P" + u "W1" + u "w1" + 14 by omega)
+          (residue_fuel_le (F + 1) u))) hmargin
   unfold specOutcomesOf
   rw [trow_binders]
   intro _

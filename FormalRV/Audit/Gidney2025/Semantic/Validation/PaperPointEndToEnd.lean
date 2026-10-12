@@ -11,13 +11,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
 instantiates both at the paper point of the generalized `Gidney2025.prog`
 (`PaperPointTables.pctx`, the certified residue-system tables `TR`). The point's `dim` leaves room
 above the record register for the artifact's pool, and `paper_point_layout_satisfiable` shows the
-layout premises can all hold. Three premises are still not discharged at the point: that the
-artifact's computed footprint fits that pool; the paper's Assumption 2, `Assumption2 uP`, stated
-on the instance's ideal masked state (`Composition/TopAssumption2`; the paper does not prove it);
-and the readout gap `ReadoutGap uP`, theorem T7 of the S2 repair, which is not an assumption of
-the paper but a statement still to be proved here (see `Semantic/README.md` and
-docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and S2). The instance's numeric margin is
-proved (`paper_point_margin`), and under the two open premises the program's success mass at the
+layout premises can all hold. Two premises are still not discharged at the point: that the
+artifact's computed footprint fits that pool; and the paper's Assumption 2, `Assumption2 uP`,
+stated on the instance's ideal masked state (`Composition/TopAssumption2`; the paper does not
+prove it; see `Semantic/README.md` and docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and
+S2). The readout gap of theorem T7 is proved from the `requires`
+(`Composition/TopReadoutGap.readoutGap_of_top`) and the instance's numeric margin is proved
+(`paper_point_margin`); under `Assumption2 uP` alone the program's success mass at the
 point is at least `13/100` (`paper_point_success_mass`).
 
 * `uP`, `aenvP`, `PaperPointTables.params`: the point's values
@@ -36,9 +36,8 @@ point is at least `13/100` (`paper_point_success_mass`).
 * `paper_point_meets_printed_spec`: `artifact_meets_printed_spec` at `pctxS`, at every fuel above
   that nesting fuel.
 
-The hypotheses left open are the paper's Assumption 2 (`Assumption2 uP`), the readout gap
-(`ReadoutGap uP`, theorem T7, to be proved) and the machine layout `D Bmax Rmax ab mb ma` with its
-inequalities.
+The hypotheses left open are the paper's Assumption 2 (`Assumption2 uP`) and the machine layout
+`D Bmax Rmax ab mb ma` with its inequalities.
 -/
 
 set_option autoImplicit false
@@ -330,7 +329,7 @@ record slots fit below `dim`. (Before 2026-10-10 the point had `dim = recTop`, w
 premises `recTop ≤ D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma`, `ma < dim` contradictory, so both
 theorems held vacuously.) Not shown here: that the artifact's computed footprint fits the pool
 (`sites ≤ Bmax`, `r ≤ Rmax`; the footprint is not evaluated at the paper point), nor
-`Assumption2 uP`, nor `ReadoutGap uP`. -/
+`Assumption2 uP`. -/
 theorem paper_point_layout_satisfiable :
     ∃ D Bmax Rmax ab mb ma : Nat, uP "recTop" ≤ D ∧ D ≤ ab ∧ ab + Bmax ≤ mb ∧ mb + Rmax ≤ ma ∧
       ma < uP "dim" ∧ Bmax = 2 ^ 64 ∧ Rmax = 2 ^ 64 :=
@@ -441,14 +440,17 @@ theorem paper_point_margin : SuccessMargin uP := by
   linarith
 
 /-- ★★★ **The success mass at the RSA-2048 point, in numbers.** Under the paper's Assumption 2
-(`Assumption2 uP`) and the readout gap of theorem T7 (`ReadoutGap uP`, still to be proved), the
+(`Assumption2 uP`) alone (the readout gap of theorem T7 is `readoutGap_of_top`), the
 program's good-pair mass at the paper point is at least `13/100`:
 `(√((1 − S)/6) − 3·10^-6 − 71/2000)² ≥ 0.3606² ≥ 0.13`, with `S = 2^28/4753864465`, the readout
 gap at most `3·10^-6` and the masked-state distance of T5 at most `71/2000`. -/
-theorem paper_point_success_mass (hA2 : Assumption2 uP) (hgap : ReadoutGap uP) :
+theorem paper_point_success_mass (hA2 : Assumption2 uP) :
     (13 / 100 : ℝ) ≤ progMass TR uP :=
   progMass_ge_of_margin (topFuel 0 uP) pctx TR uP hu_P hrb_P paper_point_tables
-    (paper_point_requires_at_top_fuel 0) (residue_fuel_le (0 + 1) uP) hA2 hgap (13 / 100)
+    (paper_point_requires_at_top_fuel 0) (residue_fuel_le (0 + 1) uP) hA2
+    (readoutGap_of_top (topFuel 0 uP) pctx uP hu_P (paper_point_requires_at_top_fuel 0)
+      (le_trans (show 1 ≤ 2 * uP "P" + uP "W1" + uP "w1" + 14 by omega)
+        (residue_fuel_le (0 + 1) uP))) (13 / 100)
     paper_point_margin_13
 
 #verify_clean paper_point_margin_13
@@ -463,7 +465,7 @@ under the paper's Assumption 2 and on any machine layout whose data region cover
 register: the artifact's footprint is computed, and whenever it fits, the artifact meets the top
 row's contract within the certified synthesis budget. -/
 theorem paper_point_meets_spec_e2e
-    (F : Nat) (hA2 : Assumption2 uP) (hgap : ReadoutGap uP)
+    (F : Nat) (hA2 : Assumption2 uP)
     (D Bmax Rmax ab mb ma : Nat)
     (hdata : uP "recTop" ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uP "dim") :
@@ -479,7 +481,7 @@ theorem paper_point_meets_spec_e2e
       ApproxSemanticAt trow gDefs (topFuel F uP) pctx (uP "dim") D (pool ma mb (mb + r)) ε
         actual :=
   artifact_meets_spec_e2e F pctx TR uP aenvP params tbarR hu_P hrb_P ht_P hb_P paper_point_tables
-    hPmA_P hPm1A_P hT_P hv_P (paper_point_requires_at_top_fuel F) hA2 hgap paper_point_margin D Bmax Rmax ab mb ma
+    hPmA_P hPm1A_P hT_P hv_P (paper_point_requires_at_top_fuel F) hA2 paper_point_margin D Bmax Rmax ab mb ma
     hdata hD hA hR hM
 
 /-! ## §5  `PrintedSpec` at the paper point -/
@@ -551,10 +553,10 @@ theorem tables_S : TR.At pctxS := by
 theorem paper_point_instantiates (D Bmax Rmax ab mb ma : Nat)
     (hdata : uP "recTop" ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uP "dim")
-    (hA2 : Assumption2 uP) (hgap : ReadoutGap uP) :
+    (hA2 : Assumption2 uP) :
     ∃ f G, inst g25Artifact.gadgets aenvP f params g25Artifact.prog = some G := by
   obtain ⟨f, F', sites, r, h⟩ :=
-    (paper_point_meets_spec_e2e 0 hA2 hgap D Bmax Rmax ab mb ma hdata hD hA hR hM).1
+    (paper_point_meets_spec_e2e 0 hA2 D Bmax Rmax ab mb ma hdata hD hA hR hM).1
   obtain ⟨Gp, -, -, -, -, -, -, -, hi, -⟩ := groundFit_some h
   exact ⟨f, Gp, hi⟩
 
@@ -566,7 +568,7 @@ artifact denotes a channel and every located realisation, with at most `V` idle 
 machine meeting the file's `noise` specification meets the printed row, with `pL`, `pT`, `pI`,
 `N_L`, `N_T` and `N_I = V` bound as that specification defines them. -/
 theorem paper_point_meets_printed_spec
-    (hA2 : Assumption2 uP) (hgap : ReadoutGap uP)
+    (hA2 : Assumption2 uP)
     (D Bmax Rmax ab mb ma : Nat)
     (hdata : uP "recTop" ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uP "dim") :
@@ -586,7 +588,7 @@ theorem paper_point_meets_printed_spec
           (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nL)
           (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nT) (V : ℂ))
         (uP "dim") D (pool ma mb (mb + r)) g25Row_traceNormError N := by
-  obtain ⟨f₀, G₀, hf₀⟩ := paper_point_instantiates D Bmax Rmax ab mb ma hdata hD hA hR hM hA2 hgap
+  obtain ⟨f₀, G₀, hf₀⟩ := paper_point_instantiates D Bmax Rmax ab mb ma hdata hD hA hR hM hA2
   refine ⟨f₀, fun F hF ↦ ?_⟩
   have hreq : SProp'.holds g25Row_defs (topFuel F uP) pctxS g25Row.requires := by
     rw [row_defs, row_clauses.1]
@@ -595,7 +597,7 @@ theorem paper_point_meets_printed_spec
     (fun n ↦ by rw [arr_S "Tanf" (by decide)]; exact ht_P n)
     (fun n ↦ by rw [arr_S "Tbar" (by decide)]; exact hb_P n) tables_S
     (fun n ↦ by rw [arr_S "Pmod" (by decide)]; exact hPmA_P n)
-    (fun n ↦ by rw [arr_S "Pm1" (by decide)]; exact hPm1A_P n) hT_P hv_P hreq hA2 hgap paper_point_margin
+    (fun n ↦ by rw [arr_S "Pm1" (by decide)]; exact hPm1A_P n) hT_P hv_P hreq hA2 paper_point_margin
     (fun k ↦ by rw [synthEps_at, Complex.ofReal_re])
     (fun d ↦ by rw [synthBits_at, Complex.natCast_re])
     (fun d ↦ by rw [tSynth_at, Complex.natCast_re])

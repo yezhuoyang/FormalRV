@@ -48,7 +48,7 @@ theorem artifact_meets_spec_ct
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
     (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
-    (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u)
+    (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
     (D Bmax Rmax ab mb ma n : Nat)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < u "dim")
     (hadm : (dict g25SourceProgram).map (fun R ↦ admitLB D aenv
@@ -65,7 +65,7 @@ theorem artifact_meets_spec_ct
       ε ≤ 2 / 10 ^ 9 * countAll Gp ∧
       ApproxSemanticAt trow gDefs (topFuel F u) c (u "dim") D (pool ma mb (mb + r)) ε actual := by
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
-    artifact_meets_spec F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hgap hmargin
+    artifact_meets_spec F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin
       (ctPolicy aenv) (ctEps aenv) (ctPolicy_callFree aenv) D Bmax Rmax ab mb ma n
       (fun genv ↦ ct_cert_checked genv aenv (u "dim") D Bmax Rmax) hD hA hR hM hadm f F' sites r
       hfit hsites hrec

@@ -18,9 +18,9 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 The remaining hypotheses are the row's own (`requires`, the context and the tables),
 the paper's Assumption 2 on the instance's ideal masked state (`Assumption2 u`,
-  `Composition/TopAssumption2`: the paper does not prove it, nor does this audit), the readout gap
-  `ReadoutGap u` (theorem T7 of the S2 repair: a statement still to be proved here, not an
-  assumption of the paper) and the instance's numeric margin `SuccessMargin u`,
+  `Composition/TopAssumption2`: the paper does not prove it, nor does this audit) and the
+  instance's numeric margin `SuccessMargin u` (the readout gap of theorem T7 is proved from the
+  `requires`, `Composition/TopReadoutGap.readoutGap_of_top`, and is no hypothesis),
 and the machine's layout: a data region covering
 the declared record register (`recTop ≤ D`), then the ancilla, record and measurement regions below
 `dim`.  The conclusion has two parts:
@@ -62,7 +62,7 @@ theorem artifact_meets_spec_e2e
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
     (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
-    (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u)
+    (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
     (D Bmax Rmax ab mb ma : Nat)
     (hdata : u "recTop" ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < u "dim") :
@@ -91,7 +91,7 @@ theorem artifact_meets_spec_e2e
     g25SourceProgram T0 (gadgetsOK_of_b source_gadgets_ok) hlib hT0 source_shift_free.1 hD hA
     hR hM _ hadm
   -- the source row
-  have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hgap hmargin D 12
+  have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin D 12
     (by omega) hadm
   refine ⟨?_, fun f F' sites r hfit hsites hrec ↦ ?_⟩
   · obtain ⟨f, F', sites, r, h⟩ := hE.1

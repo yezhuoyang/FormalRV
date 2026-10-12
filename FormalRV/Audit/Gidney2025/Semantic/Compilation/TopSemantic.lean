@@ -15,9 +15,10 @@ way.
 * Validity of the output needs the source channel to preserve trace.  That is a hypothesis here;
   at a point where the source is admitted it is `GroundChannel.source_tracePres`.
 * The paper's Assumption 2 stays an explicit hypothesis (owner decision, 2026-09-30), stated on
-  the instance's ideal masked state: `Assumption2 u` (`Composition/TopAssumption2`). With it come
-  `ReadoutGap u` (theorem T7 of the S2 repair, a statement still to be proved here, not an
-  assumption of the paper) and `SuccessMargin u` (a numeric inequality on the instance).
+  the instance's ideal masked state: `Assumption2 u` (`Composition/TopAssumption2`). With it comes
+  `SuccessMargin u` (a numeric inequality on the instance). The readout gap of theorem T7 of the S2
+  repair is proved from the `requires` (`Composition/TopReadoutGap.readoutGap_of_top`) and is no
+  hypothesis.
 -/
 
 set_option autoImplicit false
@@ -53,10 +54,10 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
 include hu hrb ht hb hTab hPmA hPm1A hT hv
 
 /-- ★★★ **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
-Assumption 2 (`Assumption2 u`), the readout gap of T7 (`ReadoutGap u`), the instance's margin
-(`SuccessMargin u`) and trace preservation of the lowered program. -/
+Assumption 2 (`Assumption2 u`), the instance's margin (`SuccessMargin u`) and trace preservation
+of the lowered program. -/
 theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
-    (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u)
+    (hA2 : Assumption2 u) (hmargin : SuccessMargin u)
     (htp : TracePres (topCmd u (aCmd T (uA u) aenv tb))) :
     SemanticAt trow gDefs (topFuel F u) c (u "dim") (topCmd u (aCmd T (uA u) aenv tb)) := by
   refine ⟨⟨_, trow_assumes, rfl⟩, ⟨_, TopFramed.trow_ensures, rfl⟩, fun ρ hp ↦ ?_⟩
@@ -104,7 +105,10 @@ theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
   · -- the `outcomes` column, under Assumption 2
     have hmass : (1 / 8 : ℝ) ≤ progMass T u :=
       progMass_ge_eighth_of_assumption2 (topFuel F u) c T u hu hrb hTab hr
-        (residue_fuel_le (F + 1) u) hA2 hgap hmargin
+        (residue_fuel_le (F + 1) u) hA2
+        (readoutGap_of_top (topFuel F u) c u hu hr
+        (le_trans (show 1 ≤ 2 * u "P" + u "W1" + u "w1" + 14 by omega)
+          (residue_fuel_le (F + 1) u))) hmargin
     exact (top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr).mpr hmass
 
 end top
