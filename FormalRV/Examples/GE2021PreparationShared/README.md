@@ -57,7 +57,9 @@ dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Prepa
 ```
 
 The resource VM validates the full two-call control `relocated.sysprog` at
-1,358 qubits and 22,792,727 ns. Integration with paper-scale arithmetic, factories,
+1,358 qubits and 22,792,727 ns. The verdicts of the resource VM that this README
+states for `input.sysprog`, `retained.sysprog` and `relocated.sysprog` are the cases of
+`ftq_vm/ocaml/test/cases/ge2021_preparation_shared_controls.cases`. Integration with paper-scale arithmetic, factories,
 and the complete workload remains in the [GE2021 audit](../../Audit/GidneyEkera2021/README.md).
 
 <details>
@@ -79,9 +81,9 @@ the list scheduler must obtain a region summary before optimizing across them.
 The extraction implementation itself still uses its optimized local schedule.
 
 The new file contains one extraction call site under two retained loops: nine
-decoder batches, each containing three rounds. The independent VM executes 27
-calls and 166,868 physical instructions. It reports **1,358 peak physical and
-reserved qubits**, and **11,396,320 ns** physical and reserved completion. The
+decoder batches, each containing three rounds. The resource VM counts 27
+calls and 166,868 physical instructions. It gives a peak of **1,358 qubits**
+and a run-time bound of **11,396,320 ns**. The
 file is 917,721 bytes, compared with the former 9,053,596-byte flat reference.
 The old flat schedule was faster (9,813,580 ns) and used more peak qubits (1,457).
 This checkpoint makes no optimal-scheduling claim.
@@ -99,8 +101,10 @@ lower/upper bounds. The lower time comes from compulsory routing work, not from
 the chosen schedule's reservation. The 729-qubit lower bound comes from the
 collective return requiring all prepared-block qubits to be simultaneously live.
 The resource VM checks the two upper claims and does not read the lower ones
-(`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`); its result is not a
-Lean premise.
+(`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`): it refuses an upper qubit
+claim of 1,357 or an upper time claim of 11,396,319 ns (`PROGRAM_BUDGET`), and it
+validates the listing with both lower claims above the figures it reserves. Its
+result is not a Lean premise.
 
 The lower time is a property of the program, not of one compiler's encoder: the
 source says only `prepare |Y+>`. 27 extraction rounds route `52 * 2 + 676 * 4`
@@ -119,7 +123,8 @@ arithmetic expressions (for example `8*rv_prepare_batch`).
 The resource VM validates the eight small machine/code variants of
 `../SharedPreparation` with the figures of that README, which also says what it
 does on their failure controls: deficient supplies are refused, and the copies
-without decoding or with a 628-qubit private reservation are validated.
+without decoding or with a 628-qubit private reservation are validated (cases of
+`ftq_vm/ocaml/test/cases/shared_preparation_controls.cases`).
 
 The small complete surface-code control is in `../SharedPreparation/Surface.lean`.
 The new general `PublicRoutingFromProtocol` rule proves local routing from an
@@ -263,7 +268,8 @@ at 1,735,720 ns; the upper completion above includes that entry epoch.
 Capacity changes reuse the universal service/work theorems. Changing a primitive
 latency changes the schedule and remains an additional revalidation obligation.
 
-Build `composition_proofs.json`. On copies of `input.sysprog` the resource VM
+Build `composition_proofs.json`. On copies of `input.sysprog` whose machine and
+helper contracts are changed together, the resource VM
 accepts exactly 182 bits/us and refuses 181 bits/us and zero decoder slots
 (`CAPACITY_NOT_ADMITTED`). It validates the copy with omitted decoding and
 counts 19,656 bits in the report-only finding `syndrome_never_decoded` of
@@ -306,7 +312,8 @@ audit, not promises for a cold build or changed instruction latencies.
 
 Build `closure_proofs.json`. The resource VM validates the actual
 166,868-instruction listing. On copies of it, 1,358 machine qubits passes and
-1,357 fails, ancilla bandwidth 19 qubits/us fails against demand 20 (both
+1,357 fails, ancilla bandwidth 19 qubits/us in the machine and the helper contracts
+fails against demand 20 (both
 `CAPACITY_NOT_ADMITTED`), and omitting the final release fails with
 `ANCILLA_LEAK`.
 

@@ -1,0 +1,452 @@
+listing input from FormalRV/Examples/GE2021PreparationShared/input.sysprog
+
+listing retained from FormalRV/Examples/GE2021PreparationShared/retained.sysprog
+
+listing relocated from FormalRV/Examples/GE2021PreparationShared/relocated.sysprog
+
+case input_validates
+  of input
+  note 27 extraction calls under nine decoder batches of three rounds
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=166868 dynamic_call_count=27
+
+case input_program_qubit_budget_one_short
+  of input
+  in input.sysprog
+  line 10 |   resource { qubits_min: 729 total, qubits: 1357 total, runtime_min: 9568125 ns, runtime: 11500000 ns }
+  note the written upper claim one qubit below the reserved peak
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+  contains message | program qubits upper bound: reservation 1358 exceeds limit 1357
+
+case input_program_runtime_budget_one_short
+  of input
+  in input.sysprog
+  line 10 |   resource { qubits_min: 729 total, qubits: 1457 total, runtime_min: 9568125 ns, runtime: 11396319 ns }
+  note the written upper claim one nanosecond below the completion
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+  contains message | program runtime upper bound: reservation 11396320 exceeds limit 11396319
+
+case input_lower_claims_inflated
+  of input
+  in input.sysprog
+  line 10 |   resource { qubits_min: 1359 total, qubits: 1457 total, runtime_min: 11396321 ns, runtime: 11500000 ns }
+  note validated with the same figures: the lower claims are not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case input_overlapping_workspace
+  of input
+  in main.sysprog
+  line 2504 |       @1735720 ns  call surfaceRoundLogicalAncilla(0, 2184*rv_maint_decode + 728*rv_maint_round + 728, 2184*rv_maint_decode + 728*rv_maint_round)
+  note the private frame of each call starts on the last qubit of the borrowed block
+  expect status=ERROR code=USE_AFTER_RELEASE line=9590
+  contains message | operand intersects a retired private allocation
+
+case input_hidden_pending_syndrome
+  of input
+  in input.sysprog
+  line 5 |   resource_interface { borrows: data[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: none; decodes: none; routing: local }
+  line 8 |   resource_interface { borrows: ancilla[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: none; decodes: none; routing: local }
+  note validated with the same figures: the `pending` clause of an interface is not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case input_helper_at_shifted_addresses_1_call
+  of input
+  in input.sysprog
+  line 10 |   resource { qubits_min: 729 total, qubits: 1457 total, runtime_min: 351000 ns, runtime: 402600 ns }
+  in main.sysprog
+  drop 2-2507
+  line 1 | program[data: 0, ancilla: 1457, c: 0, syndrome: 728]:
+  after 1 |   for 0 <= prep < 92 every 400 ns:
+  after 1 |     @0 ns  request_ancilla  count=8 - (8 - (729 - prep*8))  ancilla[0 + prep*8:0 + prep*8 + (8 - (8 - (729 - prep*8))) - 1]
+  after 1 |   for 0 <= k < 1 every 365800 ns:
+  after 1 |     @36800 ns  call surfaceRoundLogicalAncilla(0, 729 + k*728, 0 + k*728)
+  after 1 |     @390600 ns  syndrome[0 + k*728:0 + k*728 + 727] -> decode_syndrome  rounds=1
+  after 1 |   @402600 ns  release_ancilla  count=729  ancilla[0:728]
+  note the emitted helper called 1 time on a block at ancilla 0, workspace from 729, records from 0, first entry at 36800 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=402600 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case input_helper_at_shifted_addresses_3_calls
+  of input
+  in input.sysprog
+  line 10 |   resource { qubits_min: 729 total, qubits: 1457 total, runtime_min: 1053000 ns, runtime: 1217400 ns }
+  in main.sysprog
+  drop 2-2507
+  line 1 | program[data: 0, ancilla: 4184, c: 0, syndrome: 2195]:
+  after 1 |   for 0 <= prep < 92 every 400 ns:
+  after 1 |     @0 ns  request_ancilla  count=8 - (8 - (729 - prep*8))  ancilla[37 + prep*8:37 + prep*8 + (8 - (8 - (729 - prep*8))) - 1]
+  after 1 |   for 0 <= k < 3 every 365800 ns:
+  after 1 |     @120000 ns  call surfaceRoundLogicalAncilla(37, 2000 + k*728, 11 + k*728)
+  after 1 |     @473800 ns  syndrome[11 + k*728:11 + k*728 + 727] -> decode_syndrome  rounds=1
+  after 1 |   @1217400 ns  release_ancilla  count=729  ancilla[37:765]
+  note the emitted helper called 3 times on a block at ancilla 37, workspace from 2000, records from 11, first entry at 120000 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1217400 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case input_helper_at_shifted_addresses_7_calls
+  of input
+  in input.sysprog
+  line 10 |   resource { qubits_min: 729 total, qubits: 1457 total, runtime_min: 2457000 ns, runtime: 2633600 ns }
+  in main.sysprog
+  drop 2-2507
+  line 1 | program[data: 0, ancilla: 9096, c: 0, syndrome: 15096]:
+  after 1 |   for 0 <= prep < 92 every 400 ns:
+  after 1 |     @0 ns  request_ancilla  count=8 - (8 - (729 - prep*8))  ancilla[729 + prep*8:729 + prep*8 + (8 - (8 - (729 - prep*8))) - 1]
+  after 1 |   for 0 <= k < 7 every 365800 ns:
+  after 1 |     @73000 ns  call surfaceRoundLogicalAncilla(729, 4000 + k*728, 10000 + k*728)
+  after 1 |     @426800 ns  syndrome[10000 + k*728:10000 + k*728 + 727] -> decode_syndrome  rounds=1
+  after 1 |   @2633600 ns  release_ancilla  count=729  ancilla[729:1457]
+  note the emitted helper called 7 times on a block at ancilla 729, workspace from 4000, records from 10000, first entry at 73000 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2633600 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case input_classical_bandwidth_182
+  of input
+  machine classical_data_bandwidth 182
+  in input.sysprog
+  line 4 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 182 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  line 7 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 182 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  note the machine and both helper contracts at 182 bits/us, the demand of a 2,184-bit batch in 12,000 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,182,12,20 no-findings
+
+case input_classical_bandwidth_181
+  of input
+  machine classical_data_bandwidth 181
+  in input.sysprog
+  line 4 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 181 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  line 7 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 181 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 182 exceeds limit 181
+
+case input_no_decoder_slots
+  of input
+  machine decoders 0
+  in input.sysprog
+  line 4 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  line 7 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us }
+  note the machine and both helper contracts without a decoder
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 1 exceeds limit 0
+
+case input_without_decoding
+  of input
+  in main.sysprog
+  drop 2505
+  note validated; the 19,656 records are counted as never decoded, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=19656 protocol_findings.record_overwrite.count=0
+
+case input_without_first_encoder_route
+  of input
+  in main.sysprog
+  drop 5
+  note validated; the gate the route covered is counted, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case input_decoder_latency_one_nanosecond_longer
+  of input
+  machine decoder_latency_ns 12001
+  note each decoder runs one nanosecond into the next batch, whose calls are charged with it
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 192 exceeds limit 96
+
+case input_machine_of_1358_qubits
+  of input
+  machine qubits 1358
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396320 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case input_machine_of_1357_qubits
+  of input
+  machine qubits 1357
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 1358 exceeds limit 1357
+
+case input_ancilla_bandwidth_19
+  of input
+  machine ancilla_bandwidth 19
+  in input.sysprog
+  line 4 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 19 qubits/us }
+  line 7 |   resource { qubits: 1457 total, runtime: 2132000 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 19 qubits/us }
+  note the machine and both helper contracts at 19 qubits/us
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 20 exceeds limit 19
+
+case input_without_final_release
+  of input
+  in main.sysprog
+  drop 2506-2507
+  expect status=ERROR code=ANCILLA_LEAK line=0
+  contains message | 729 allocated ancillas/workspace remain at program return
+
+case input_retired_workspace_reused
+  of input
+  in main.sysprog
+  line 2504 |       @1735720 ns  call surfaceRoundLogicalAncilla(0, rv_maint_round*728 + 729, 2184*rv_maint_decode + 728*rv_maint_round)
+  note every batch uses the workspace names of the first
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=14687
+  contains message | loop iterations reuse private allocation identities
+
+case input_round_interval_one_nanosecond_short
+  of input
+  in main.sysprog
+  line 2503 |     for 0 <= rv_maint_round < 3 - (3 - (27 - 3*rv_maint_decode)) every 353799 ns:
+  note consecutive extraction calls overlap by one nanosecond and are charged together
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 192 exceeds limit 96
+
+case input_ancilla_register_one_short
+  of input
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 20384, c: 19656, syndrome: 19656]:
+  note only the last maintenance batch reaches the removed address
+  expect status=ERROR code=REGISTER_BOUNDS line=7862
+  contains message | ancilla operand exceeds program register bound
+
+case input_syndrome_register_one_short
+  of input
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 20385, c: 19656, syndrome: 19655]:
+  expect status=ERROR code=REGISTER_BOUNDS line=12183
+  contains message | syndrome operand exceeds program register bound
+
+case retained_validates
+  of retained
+  note the returning gadget, then a caller gate on a returned qubit and the release
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396360 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=166869 dynamic_call_count=28
+
+case retained_caller_gate_one_nanosecond_early
+  of retained
+  in main.sysprog
+  line 3 |   @11396319 ns  H  ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=14696
+  contains message | operand is reserved until 11396320 ns
+
+case retained_without_release
+  of retained
+  in main.sysprog
+  drop 4
+  expect status=ERROR code=ANCILLA_LEAK line=0
+  contains message | 729 allocated ancillas/workspace remain at program return
+
+case retained_return_count_one_short
+  of retained
+  in prepareYReturn.spec.sysprog
+  line 2 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 11396320 ns, gates: 96 total, factories: 0 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: 20 qubits/us, returned_ancilla_qubits: 728 total }
+  expect status=ERROR code=GADGET_RETURN_SPEC line=14695
+  contains message | prepareYReturn: declared returned storage differs from checked allocation identities
+
+case retained_ancilla_bandwidth_one_short
+  of retained
+  machine ancilla_bandwidth 19
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 20 exceeds limit 19
+
+case retained_without_one_local_route
+  of retained
+  in prepareYReturn.sysprog
+  drop 5
+  note validated; the gate the route covered is counted, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396360 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=1 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case retained_record_footprint_under_declared
+  of retained
+  in prepareYReturn.spec.sysprog
+  line 3 |   resource_interface { borrows: none; private: ancilla[0:20384]; returns: ancilla[0:728]; private_qubits: 1358 total; reads: none; controls: none; writes: syndrome[0:19654]; pending: none; decodes: syndrome[0:19654]; routing: local }
+  note validated with the same figures: the `writes` and `decodes` clauses of an interface are not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11396360 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case retained_delayed_7654321
+  of retained
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  note the three caller timestamps and the program deadline moved by 7,654,321 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=19050681 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case retained_delayed_beyond_2_32
+  of retained
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 4306363673 ns }
+  in main.sysprog
+  line 2 |   @4294967313 ns  call prepareYReturn()
+  line 3 |   @4306363633 ns  H  ancilla[0]
+  line 4 |   @4306363673 ns  release_ancilla  count=729  ancilla[0:728]
+  note the same with a delay of 4,294,967,313 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4306363673 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case retained_delayed_caller_gate_one_nanosecond_early
+  of retained
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050640 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=QUBIT_BUSY line=14696
+  contains message | operand is reserved until 19050641 ns
+
+case retained_delayed_release_before_return
+  of retained
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050640 ns  release_ancilla  count=729  ancilla[0:728]
+  note the release starts one nanosecond before the gadget returns
+  expect status=ERROR code=QUBIT_BUSY line=14697
+  contains message | operand is reserved until 19050641 ns
+
+case retained_delayed_ancilla_bandwidth_short
+  of retained
+  machine ancilla_bandwidth 19
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 20 exceeds limit 19
+
+case retained_delayed_routing_bandwidth_short
+  of retained
+  machine qubit_routing_bandwidth 11
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 12 exceeds limit 11
+
+case retained_delayed_classical_bandwidth_short
+  of retained
+  machine classical_data_bandwidth 191
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 192 exceeds limit 191
+
+case retained_delayed_decoders_short
+  of retained
+  machine decoders 11
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 12 exceeds limit 11
+
+case retained_delayed_gate_slots_short
+  of retained
+  machine max_parallel_gates 95
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 96 exceeds limit 95
+
+case retained_delayed_qubits_short
+  of retained
+  machine qubits 1357
+  in retained.sysprog
+  line 9 |   resource { qubits_min: 729 total, qubits: 1358 total, runtime_min: 9743500 ns, runtime: 19050681 ns }
+  in main.sysprog
+  line 2 |   @7654321 ns  call prepareYReturn()
+  line 3 |   @19050641 ns  H  ancilla[0]
+  line 4 |   @19050681 ns  release_ancilla  count=729  ancilla[0:728]
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 1358 exceeds limit 1357
+
+case relocated_validates
+  of relocated
+  note two calls at (17, 13) and (30000, 40000), each followed by a gate and the release of the returned block
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22792727 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=333738 dynamic_call_count=56
+
+case relocated_reused_qubit_names
+  of relocated
+  in main.sysprog
+  line 5 |   @11396367 ns  call prepareYReturn(17, 40000)
+  expect status=ERROR code=SSA_REALLOCATION line=14698
+  contains message | retired allocation identity reused
+
+case relocated_reused_syndrome_names
+  of relocated
+  in main.sysprog
+  line 5 |   @11396367 ns  call prepareYReturn(30000, 13)
+  note validated; the 19,656 records the second call rewrites are counted, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22792727 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=19656
+
+case relocated_caller_gate_one_nanosecond_early
+  of relocated
+  in main.sysprog
+  line 3 |   @11396326 ns  H  ancilla[17]
+  expect status=ERROR code=QUBIT_BUSY line=14696
+  contains message | operand is reserved until 11396327 ns
+
+case relocated_release_before_return
+  of relocated
+  in main.sysprog
+  line 4 |   @11396326 ns  release_ancilla  count=729  ancilla[17:745]
+  expect status=ERROR code=QUBIT_BUSY line=14697
+  contains message | operand is reserved until 11396327 ns
+
+case relocated_ancilla_bandwidth_short
+  of relocated
+  machine ancilla_bandwidth 19
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 20 exceeds limit 19
+
+case relocated_routing_bandwidth_short
+  of relocated
+  machine qubit_routing_bandwidth 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 12 exceeds limit 11
+
+case relocated_classical_bandwidth_short
+  of relocated
+  machine classical_data_bandwidth 191
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 192 exceeds limit 191
+
+case relocated_decoders_short
+  of relocated
+  machine decoders 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 12 exceeds limit 11
+
+case relocated_gate_slots_short
+  of relocated
+  machine max_parallel_gates 95
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 96 exceeds limit 95
+
+case relocated_qubits_short
+  of relocated
+  machine qubits 1357
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 1358 exceeds limit 1357
+
+case relocated_returned_qubit_not_released
+  of relocated
+  in main.sysprog
+  line 7 |   @22792727 ns  release_ancilla  count=728  ancilla[30000:30727]
+  expect status=ERROR code=ANCILLA_LEAK line=0
+  contains message | 1 allocated ancillas/workspace remain at program return
+
+case relocated_compact_faster_routing_machine
+  of relocated
+  machine qubits 1358
+  machine factories 0
+  machine qubit_routing_bandwidth 24
+  note 1,358 qubits, no factory, 24 qubits/us of routing
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22792727 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=333738 dynamic_call_count=56
