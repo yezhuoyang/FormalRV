@@ -13,7 +13,7 @@ owners (formalrv-e1, formalrv-17).
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
 | S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved on branch `g25-s2-stage6b-20261011` (√progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7–T9 and the swap of the hypothesis still to do, and S14 must be decided before T8–T9 |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
-| S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); three of them are red on stale lists, and whether the Lean job finishes on a hosted runner is not known yet |
+| S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); three of them are red on stale lists; the Lean job runs by hand and on pull requests, and whether it finishes on a hosted runner is not known yet |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
 | S6 | medium | Headline figures not reproducible from the inputs committed today | open (lane owners) |
 | S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | fixed 2026-10-11: the compile is refused at the start |
@@ -136,7 +136,9 @@ Lean build depends on it.
 
 **Owner decision (2026-10-11): the check does not gate the build.** The seven text guards that were
 the first steps of the job `build` are the job `text-guards` now; each step runs whatever the ones
-before it did, and `build` starts with the Lean build. Narrowing the coverage check to the paper
+before it did, and `build` starts with the Lean build. `build` runs on a pull request and when it is
+started by hand, not on a push: the repository is private and takes a push every few minutes, and a
+run of this job may last a hosted runner's six hours. Narrowing the coverage check to the paper
 listings was the other option and does not work: all 26 listings under `FormalRV/Audit` are
 "incomplete" by its standard, as are 373 of the 572 under `FormalRV/Examples`.
 
@@ -172,7 +174,9 @@ The other four pass (layering, system ledger, `.prog` as sole source, the Gidney
 2026-10-11 it is ported to OCaml with a current list or retired, and a baseline line added to make
 one pass is the owner's decision. (2) Whether the Lean job finishes: it builds the default target and
 then `FormalRV.Targets.All` (about 12,000 jobs) at two workers on a hosted runner, which stops a job
-after six hours; the first run without a cache may not get through.
+after six hours; the first run without a cache may not get through. No run has been started yet.
+(3) When it runs: by hand and on pull requests today; a nightly run is one `schedule:` line and
+costs up to six runner-hours a night.
 
 ## S5. Modules outside every build target
 

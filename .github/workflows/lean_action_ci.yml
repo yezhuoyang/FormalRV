@@ -115,7 +115,15 @@ jobs:
       - name: gidney2025 anti-vacuity witness is admissible (47 rows, all TRUE)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --top
+  # THE LEAN BUILD RUNS ON A PULL REQUEST AND WHEN STARTED BY HAND (Actions > Lean Action CI > Run
+  # workflow), NOT ON EVERY PUSH.  The repository is private and takes a push every few minutes; this
+  # job builds the default target and then FormalRV.Targets.All (about 12,000 jobs at two workers),
+  # which a hosted runner may not finish in its six hours, so a run per push would hold a runner
+  # around the clock.  Until 2026-10-11 the job ran on every push and stopped at its first step.  To
+  # run it nightly, add a `schedule:` under `on:`; the condition below lets every event but a push
+  # through.
   build:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
 
     steps:
