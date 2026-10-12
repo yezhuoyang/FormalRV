@@ -26,7 +26,13 @@
      --jobs N           pairs of runs at once (default 2)
      --timeout S        seconds for one run (default 900); a run that exceeds it fails the check
 
-   Exit code 0 when every pair agrees, 1 when one differs or times out, 2 on a usage error. *)
+   Exit code 0 when every pair agrees, 1 when one differs or times out, 2 on a usage error.
+
+   usage: vm_equiv --files A.json CODE_A B.json CODE_B [--ignore FIELD]
+
+   The same comparison of two verdicts that were saved with their exit codes (a listing so large
+   that its two runs cannot be held in memory together, or two runs of one build that differ in an
+   environment variable): same exit code, same fields but the ones listed above. *)
 
 open Verdict_json
 
@@ -40,7 +46,8 @@ let configs = [
   "cm", ([], [ "--output-records=" ]);
   "cm_actual", ([ "FORMALRV_VM_ACTUAL_SERVICES=1" ], [ "--output-records=" ]) ]
 
-let usage () = prerr_endline "usage: vm_equiv BASE CAND [--corpus ROOT] [--max-mb M] [--configs A,B] [--args OPTS] [--ignore FIELD] [--jobs N] [--timeout S] [LISTING ...]"; exit 2
+let usage () = prerr_endline "usage: vm_equiv BASE CAND [--corpus ROOT] [--max-mb M] [--configs A,B] [--args OPTS] [--ignore FIELD] [--jobs N] [--timeout S] [LISTING ...]
+       vm_equiv --files A.json CODE_A B.json CODE_B [--ignore FIELD]"; exit 2
 
 let ends suffix s = String.length s >= String.length suffix && String.sub s (String.length s - String.length suffix) (String.length suffix) = suffix
 let starts prefix s = String.length s >= String.length prefix && String.sub s 0 (String.length prefix) = prefix
@@ -101,8 +108,44 @@ let rec canonical = function
   | Arr xs -> Arr (List.map canonical xs)
   | j -> j
 
+(* Two saved verdicts with their exit codes, by the rule of [finish] below. *)
+let saved a ca b cb rest =
+  let rec more acc = function
+    | "--ignore" :: v :: rest -> more (v :: acc) rest
+    | [] -> acc
+    | v :: _ -> Printf.eprintf "unknown option %s
+" v; usage () in
+  let ignored = more [] rest in
+  let code v = match int_of_string_opt v with Some n -> n | None -> Printf.eprintf "an exit code is a number, not %s
+" v; exit 2 in
+  let ca = code ca and cb = code cb in
+  List.iter (fun p -> if not (Sys.file_exists p) then (Printf.eprintf "%s does not exist
+" p; exit 2)) [ a; b ];
+  let fa = fields (read a) and fb = fields (read b) in
+  let dropped = volatile @ work @ ignored in
+  let results fs = List.sort compare (List.filter_map (fun (k, v) -> if List.mem k dropped then None else Some (k, canonical v)) fs) in
+  let ra, rb = results fa, results fb in
+  let status = match List.assoc_opt "status" fa with Some (Str s) -> s | _ -> "?" in
+  if ignored <> [] then Printf.printf "not compared by request: %s
+" (String.concat ", " (List.rev ignored));
+  if ca <> cb || ra <> rb then (
+    let keys = List.sort_uniq compare (List.map fst ra @ List.map fst rb) in
+    let moved = List.filter (fun k -> List.assoc_opt k ra <> List.assoc_opt k rb) keys in
+    Printf.printf "DIFF %s / %s: exit %d / %d; fields that differ: %s
+" a b ca cb
+      (if moved = [] then "none" else String.concat ", " moved);
+    exit 1)
+  else
+    Printf.printf "same: exit %d, status %s, %d fields compared; work counters %s
+" ca status (List.length ra)
+      (if List.exists (fun k -> List.assoc_opt k fa <> List.assoc_opt k fb) work then "differ" else "equal")
+
 let () =
   let args = List.tl (Array.to_list Sys.argv) in
+  (match args with
+   | "--files" :: a :: ca :: b :: cb :: rest -> saved a ca b cb rest; exit 0
+   | "--files" :: _ -> usage ()
+   | _ -> ());
   let corpus = ref [] and max_mb = ref 3 and chosen = ref (List.map fst configs) and extra = ref [] and ignored = ref []
   and jobs = ref 2 and timeout = ref 900.0 and plain = ref [] in
   let number flag v = match int_of_string_opt v with Some n when n > 0 -> n | _ -> Printf.eprintf "%s needs a positive number\n" flag; exit 2 in
