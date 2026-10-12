@@ -1,0 +1,107 @@
+listing readout from FormalRV/Examples/GE2021Readout/readout.sysprog
+
+listing open_round from FormalRV/Examples/GE2021Readout/open_round_control.sysprog
+
+case readout_one_iteration
+  of readout
+  in readout.sysprog
+  line 12 | witness bits=1, gSep=1, pieceLen=0, pBase=0, wBase=0, numMults=0, cb=0, dataBlocks=1
+  note one readout of one data patch: 729 data qubits, 55 surgery ancillas and the 629-qubit private frame
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=9947515 peak_qubits_upper_bound=1413 services=96,0,12,192,12,20 no-findings
+
+case readout_qubits_one_short
+  of readout
+  machine qubits 2870
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 2871 exceeds limit 2870
+
+case readout_gate_slots_one_short
+  of readout
+  machine max_parallel_gates 95
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 96 exceeds limit 95
+
+case readout_decoders_one_short
+  of readout
+  machine decoders 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 12 exceeds limit 11
+
+case readout_classical_bandwidth_one_short
+  of readout
+  machine classical_data_bandwidth 191
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 192 exceeds limit 191
+
+case readout_routing_bandwidth_one_short
+  of readout
+  machine qubit_routing_bandwidth 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 12 exceeds limit 11
+
+case readout_ancilla_bandwidth_one_short
+  of readout
+  machine ancilla_bandwidth 19
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 20 exceeds limit 19
+
+case readout_route_latency_one_nanosecond_longer
+  of readout
+  machine route_latency_ns 1501
+  note a gate starts one nanosecond before its route ends
+  expect status=ERROR code=QUBIT_BUSY line=12196
+  contains message | operand is reserved until 4781 ns
+
+case readout_final_decode_at_zero_syndrome_base
+  of readout
+  in readout.gadget.sysprog
+  line 54 |     @(dataBlocks - (1 - (1 - dataBlocks))*(1 - (1 - (1 - ((dataBlocks - 1)*729 - (rv_database + pBase + numMults%2*(wBase - pBase) + i)*729 + ((rv_database + pBase + numMults%2*(wBase - pBase) + i)*729 - (dataBlocks - 1)*729))))) - (1 - (1 - dataBlocks))*(1 - (1 - (1 - (rv_database + pBase + numMults%2*(wBase - pBase) + i)*729))))*9660600 + 9820440 ns  syndrome[0:19655] -> decode_syndrome  rounds=27  input_ns=102375 ns
+  note validated; the three iterations' decodes read the same 19,656 unwritten records and the 58,968 written ones stay undecoded: counted, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=116787945 peak_qubits_upper_bound=2871 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=19656 protocol_findings.syndrome_never_decoded.count=58968 protocol_findings.record_overwrite.count=0
+
+case open_round_validates
+  of open_round
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=97 peak_qubits_upper_bound=2 services=1,0,1,143,154,91 no-findings
+
+case open_round_decode_before_producer_completes
+  of open_round
+  in main.sysprog
+  line 4 |   @75 ns  syndrome[0:1] -> decode_syndrome  rounds=2
+  note the second call's measurement ends at 76 ns
+  expect status=ERROR code=RECORD_NOT_READY line=17
+  contains message | a record bit is read at 75 ns; its write completes at 76 ns
+
+case open_round_decode_at_producer_completion
+  of open_round
+  in main.sysprog
+  line 4 |   @76 ns  syndrome[0:1] -> decode_syndrome  rounds=2
+  note the control of the case above
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=93 peak_qubits_upper_bound=2 services=1,0,1,261,154,91 no-findings
+
+case open_round_without_decoder
+  of open_round
+  in main.sysprog
+  drop 4
+  note validated; the two record bits are counted as never decoded, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=80 peak_qubits_upper_bound=2 services=1,0,0,143,154,91 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=2 protocol_findings.record_overwrite.count=0
+
+case open_round_overlapping_calls_share_data_qubit
+  of open_round
+  machine qubits 3
+  machine max_parallel_gates 2
+  machine qubit_routing_bandwidth 400
+  machine ancilla_bandwidth 200
+  in main.spec.sysprog
+  line 2 |   resource { qubits_min: 1 total, qubits: 3 total, runtime_min: 17 ns, runtime: 97 ns }
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 39 ns:
+  note the calls overlap by one nanosecond on the borrowed data qubit; their gates on it do not overlap; nothing is refused or counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=97 peak_qubits_upper_bound=3 services=2,0,1,286,308,182 no-findings
+
+case open_round_overlapping_calls_unchanged_machine
+  of open_round
+  in main.sysprog
+  line 2 |   for 0 <= i < 2 every 39 ns:
+  note the overlap alone, on the committed machine and budget
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 3 exceeds limit 2

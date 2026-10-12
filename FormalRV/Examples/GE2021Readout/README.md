@@ -87,18 +87,13 @@ Idle maintenance now calls the same optimized extraction implementation as activ
 Compiler-owned record frames are relocated separately before calls are normalized to the
 ordinary helper. This avoids duplicated circuits and a second extraction proof path.
 
-| Independent VM observation | Before sharing | After sharing |
-| --- | ---: | ---: |
-| Physical completion | 491,218,545 ns | 107,127,345 ns |
-| Last call reservation | 548,890,545 ns | 116,787,945 ns |
-| Peak qubits | 2,871 | 2,871 |
-| Physical instructions | 1,481,505 | 1,481,505 |
-| File bytes | 2,197,121 | 826,750 |
-
-All six service axes and ownership/protocol checks pass. Physical peaks are 12 gates,
-one decoder, 192 bits/us classical traffic, 12 qubits/us routing and 20 qubits/us preparation.
-There are no factory requests. Opaque calls also satisfy their declared reservations.
-A single-iteration control uses 1,413 qubits and finishes at 9,947,515 ns.
+On the committed listing, which shares the implementation, the resource VM gives a peak of
+2,871 qubits and a run-time bound of 116,787,945 ns, the last call reservation. It reserves
+what the printed contracts declare: 96 gates, 12 decoders, 192 bits/us classical traffic,
+12 qubits/us routing and 20 qubits/us preparation, and no factory. Physical completion by
+107,127,345 ns is `ReadoutCompletion.root_completion`, and `ReadoutServices` proves that
+12 gates and one decoder suffice with the same three bandwidths.
+A single-iteration witness uses 1,413 qubits with a 9,947,515-ns run-time bound.
 
 The old candidate budget omitted other blocks' maintenance reservations. The specification
 now includes a conservative window for every resident block, decoder batches and active
@@ -139,12 +134,14 @@ measurement.
 in disjoint 40-ns intervals, then one 17-ns decoder consumes both records. Lean and the
 resource VM agree on the concrete upper bound of 2 qubits/97 ns; Lean also proves the authored
 lower bound of 1 qubit/17 ns for every admitted retiming of the same instructions. The
-resource VM refuses decoding before a producer completes (`RECORD_NOT_READY`). It validates
+resource VM refuses decoding one nanosecond before a producer completes (`RECORD_NOT_READY`). It validates
 the listing without its decoder and counts the two record bits in the report-only finding
 `syndrome_never_decoded` of `protocol_findings`. On a machine and budget enlarged for two
 concurrent calls it validates overlapping opaque calls sharing that data qubit when their
 internal quantum uses do not overlap, and counts nothing. Both rules are among those listed
-in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
+in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These verdicts, and those this
+README states for controls on `readout.sysprog`, are cases of
+`ftq_vm/ocaml/test/cases/ge2021_readout_controls.cases`.
 
 Run the resource VM on the two listings from the repository root:
 
@@ -469,7 +466,8 @@ the full upper resource certificate.** Callers retain the black-box reservation 
 The resource VM validates the listing at 2,871 qubits and takes that 116,787,945-ns
 reservation as its run-time bound. It refuses the listing at classical bandwidth 191
 bits/us (`CAPACITY_NOT_ADMITTED`) and at routing latency 1,501 ns (`QUBIT_BUSY`). With the
-19,656-bit final decode moved to a zero syndrome base it validates the listing and counts
+19,656-bit final decode of every iteration reading `syndrome[0:19655]`, a zero syndrome base, it
+validates the listing and counts
 19,656 bits in the report-only finding `read_unwritten` and 58,968 in
 `syndrome_never_decoded` of `protocol_findings`; both rules are among those listed in
 `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
