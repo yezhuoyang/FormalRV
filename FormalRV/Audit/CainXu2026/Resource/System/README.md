@@ -128,11 +128,31 @@ were not reached, and a refusal carries no peak-qubit count.
 | On this program's own nesting | the listing from the exponentiation on, cut to 178 arms a ladder, at one multiplication of one window with an 11-trip inverse transform: as built, in self-check mode (no difference reported), with the four changes off, and on the VM without any of the new code, the verdicts are equal in all 18 compared fields (`RESOURCE_VALIDATED` each time; 556, 837, 1,042 and 1,135 cpu-s) |
 | Owed | the comparison on the full-size listing; the Lean restatement of the one-zone row |
 
-Runs that validate, as scouts only. On the whole one-zone listing cut to 200 arms a ladder (a different
-program for every count, so no figure is taken from them) the VM ends `RESOURCE_VALIDATED` at two points whose
-runtime fits the contract: all 606 multiplications with 16 windows each, and 20 multiplications with all 418
-windows, an 11-trip inverse transform in both. Nothing in the program's structure stops the walk; what
-separates these points from the paper point is the runtime.
+## Reduced points that validate
+
+The same listing (md5 `ec4a7ec0…`, all 1,480 arms a ladder), the same VM binary and options, at two points
+that are the committed paper point with one loop shortened so that the runtime fits the contract, and with an
+inverse transform of 11 trips (`ehL` = 3, `nA` = 8) in both. Both runs ended by themselves with exit code 0.
+
+| Point | Multiplications × windows | Verdict | Peak qubits, upper bound | Runtime, upper bound | Run |
+|---|---|---|---|---|---|
+| `numWinMul` = 16 | 606 × 16 | `RESOURCE_VALIDATED` | 400,371 | 3,899,511,679,644,338,000 ns | 2,420 s, 9.2 GB |
+| `numMults` = 20 | 20 × 418 | `RESOURCE_VALIDATED` | 400,371 | 3,374,447,379,335,458,000 ns | 2,344 s, 9.2 GB |
+
+In both: full resource validation, no gadget contract inferred, 211,120 data qubits (40 LP24 blocks), and as
+service reservations at most one factory at a time, 58 decoders, 147,837 parallel gates, 172,407 bits/us of
+classical data, 27,300 qubits/us of routing and 171,997 qubits/us of ancilla bandwidth. The report-only
+findings are complete: no gate without a route and no syndrome never decoded; records read before their
+decode and records overwritten are counted (4.07·10^10 and 8.40·10^13 at the first point).
+
+What these say and do not say. The whole program, with its preparation, the loop over all 606
+multiplications, the transform, the measurement, the final loops and the program's own contract, is walked to
+a verdict, so nothing in its structure stops the VM; what separates these points from the paper point is the
+runtime and the length of the transform. The peak is the same at both points and on listings cut to 200 arms a
+ladder, where the same two points validate with the same peak and runtime; the paper point's own peak is not
+established by a run that reached the program's end. One factory at a time is the schedule's seriality in one
+number: the machine declares 1,160. The layout still reserves an address zone per window although one is used:
+418 zones of 84 logical qubits (35,112) are reserved and 84 are used, of the 57,865 the layout spans.
 
 The inverse Fourier transform, for when the walk gets there. It is the textbook transform: 89,940 controlled
 rotations with words, each on its own pair of logical qubits, and the VM walks the rotation's items once per
