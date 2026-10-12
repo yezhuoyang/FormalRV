@@ -90,7 +90,7 @@ From the repository root after building the compiler:
 python scripts/regenerate_paper_listings.py --papers CainXu2026 --out compiler/_scratch/readme-cainxu-20261007
 ```
 
-This is an expensive compile with the current options and machine contracts; on 2026-10-11 it did not finish within the development machine's memory. [System provenance](System/Full/README.md) lists its inputs.
+With the current options and machine contracts the compile takes 13 minutes and 10 GB; on a machine with about 16 GB free it needs the compiler's heap budget, `FORMALRV_HEAP_BUDGET_MB=8500`, set first. [System provenance](System/Full/README.md) lists its inputs.
 
 | Material | Scope |
 |---|---|
