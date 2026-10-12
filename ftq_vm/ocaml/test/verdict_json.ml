@@ -87,6 +87,7 @@ let rec field (j : json) = function
        (match int_of_string_opt k with
         | Some i when i >= 0 -> (match List.nth_opt items i with Some v -> field v rest | None -> None)
         | _ -> None)
+     | Str t when k = "length" && rest = [] -> Some (Num (string_of_int (String.length t)))
      | _ -> None)
 
 let shown = function

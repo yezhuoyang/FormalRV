@@ -1,0 +1,246 @@
+listing l1
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=1 ancilla[0]
+|   @1000 ns H ancilla[0]
+|   @1100 ns release_ancilla count=1 ancilla[0]
+
+listing l2
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+|   for 0 <= epoch < 1 every 0 ns:
+|     @epoch ns request_ancilla count=1 ancilla[0]
+|     @1000 ns H ancilla[0]
+|     @1100 ns release_ancilla count=1 ancilla[0]
+
+listing l3
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| params tablemax
+| witness tablemax=1
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: tablemax, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns H data[0]
+
+listing l4
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 200000 ns }
+| program[data: 0, ancilla: 100, c: 0, syndrome: 0]:
+|   for 0 <= i < 100 every 2000 ns:
+|     @0 ns request_ancilla count=1 ancilla[i]
+|     @0+1000 ns H ancilla[i]
+|     @0+1100 ns release_ancilla count=1 ancilla[i]
+
+listing l5
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 8 total, runtime: 200000 ns }
+| program[data: 0, ancilla: 100, c: 0, syndrome: 0]:
+|   for 0 <= i < 100 every 2000 ns:
+|     for i*0 <= clock < 1+i*0 every 0 ns:
+|       for i <= address < i+1 every 0 ns:
+|         @clock ns request_ancilla count=1 ancilla[address]
+|         @clock+1000 ns H ancilla[address]
+|         @clock+1100 ns release_ancilla count=1 ancilla[address]
+
+listing l6
+| machine { qubits: 100 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 100 total, runtime: 200000 ns }
+| program[data: 100, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 100 every 2000 ns:
+|     @1000 ns H data[i]
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened
+  of l1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 dynamic_instruction_count=3 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,1 no-findings
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.2
+  of l2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100 peak_qubits_upper_bound=1 dynamic_instruction_count=3 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,1 no-findings
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.3
+  of l1
+  line 8 |   @500 ns H ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=8
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.4
+  of l2
+  line 9 |     @500 ns H ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.5
+  of l1
+  line 9 |   @1050 ns release_ancilla count=1 ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.6
+  of l2
+  line 10 |     @1050 ns release_ancilla count=1 ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.7
+  of l1
+  line 7 |   @0 ns request_ancilla count=1 ancilla[1]
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.8
+  of l2
+  line 8 |     @epoch ns request_ancilla count=1 ancilla[1]
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.9
+  of l1
+  after 9 |   @1200 ns request_ancilla count=1 ancilla[0]
+  after 9 |   @2200 ns release_ancilla count=1 ancilla[0]
+  expect status=ERROR code=SSA_REALLOCATION line=10
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.10
+  of l2
+  after 10 |     @1200 ns request_ancilla count=1 ancilla[0]
+  after 10 |     @2200 ns release_ancilla count=1 ancilla[0]
+  expect status=ERROR code=SSA_REALLOCATION line=11
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.11
+  of l1
+  after 9 |   @1000 ns X ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=10
+
+case test_flat_frame_and_lifetime_controls_are_not_weakened.12
+  of l2
+  after 10 |     @1000 ns X ancilla[0]
+  expect status=ERROR code=QUBIT_BUSY line=11
+
+case test_large_expression_refusal_keeps_diagnostic_bounded
+  of l1
+  drop 6-9
+  after 5 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ns H data[0]
+  expect status=ERROR code=EXPRESSION line=7 message.length<=2199
+  contains message | [diagnostic truncated]
+
+case test_large_natural_singleton_uses_exact_endpoint_difference
+  of l1
+  drop 6-9
+  after 5 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @0 ns H data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=1 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_large_natural_singleton_uses_exact_endpoint_difference.2
+  of l1
+  drop 6-9
+  after 5 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   for 340282366920938463463374607431768211456 <= large < 340282366920938463463374607431768211456+1 every 0 ns:
+  after 5 |     @0 ns H data[large/340282366920938463463374607431768211456-1]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=1 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_missing_tables_do_not_misdiagnose_balanced_parentheses
+  of l1
+  drop 6-9
+  after 5 | program[data: (T[0]+1), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  expect status=ERROR code=TABLE_INPUT line=0
+  lacks message | missing closing
+
+case test_missing_tables_do_not_misdiagnose_balanced_parentheses.2
+  of l1
+  drop 6-9
+  after 5 | program[data: tablemax(T, 3), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  expect status=ERROR code=TABLE_INPUT line=0
+  lacks message | missing closing
+
+case test_missing_tables_do_not_misdiagnose_balanced_parentheses.3
+  of l1
+  drop 6-9
+  after 5 | program[data: (tablemax(T, 3)+1), ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   skip
+  expect status=ERROR code=TABLE_INPUT line=0
+  lacks message | missing closing
+
+case test_missing_tables_do_not_misdiagnose_balanced_parentheses.4
+  of l3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=1 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_symbolic_singletons_inside_an_outer_loop
+  of l4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=199100 peak_qubits_upper_bound=1 dynamic_instruction_count=300 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,1 no-findings
+
+case test_symbolic_singletons_inside_an_outer_loop.2
+  of l5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=199100 peak_qubits_upper_bound=1 dynamic_instruction_count=300 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,1 no-findings
+
+case test_symbolic_singletons_inside_an_outer_loop.3
+  of l6
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=199100 peak_qubits_upper_bound=100 dynamic_instruction_count=100 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_symbolic_singletons_inside_an_outer_loop.4
+  of l6
+  drop 8
+  after 7 |     for i <= clock < i+1 every 0 ns:
+  after 7 |       @clock-i+1000 ns H data[i]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=199100 peak_qubits_upper_bound=100 dynamic_instruction_count=100 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_zero_two_and_nonzero_period_are_not_singleton_bindings
+  of l1
+  drop 6-9
+  after 5 | program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+  after 5 |   for 7 <= k < 7 every 0 ns:
+  after 5 |     @0 ns H ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 dynamic_instruction_count=0 full_resource_validation=true allocation_lifetimes=checked_compositionally services=0,0,0,0,0,0 no-findings
+
+case test_zero_two_and_nonzero_period_are_not_singleton_bindings.2
+  of l1
+  drop 6-9
+  after 5 | program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+  after 5 |   for 7 <= k < 3 every 0 ns:
+  after 5 |     @0 ns H ancilla[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=0 dynamic_instruction_count=0 full_resource_validation=true allocation_lifetimes=checked_compositionally services=0,0,0,0,0,0 no-findings
+
+case test_zero_two_and_nonzero_period_are_not_singleton_bindings.3
+  of l1
+  line 6 | program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+  line 7 |   for 5 <= k < 7 every 0 ns:
+  line 8 |     @0 ns request_ancilla count=1 ancilla[0]
+  line 9 |     @1000 ns release_ancilla count=1 ancilla[0]
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=7
+
+case test_zero_two_and_nonzero_period_are_not_singleton_bindings.4
+  of l1
+  line 6 | program[data: 0, ancilla: 1, c: 0, syndrome: 0]:
+  line 7 |   for 5 <= k < 7 every 100 ns:
+  line 8 |     @0 ns request_ancilla count=1 ancilla[0]
+  line 9 |     @1000 ns release_ancilla count=1 ancilla[0]
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=7
+
+case test_zero_two_and_nonzero_period_are_not_singleton_bindings.5
+  of l1
+  drop 6-9
+  after 5 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   @100 ns H data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200 peak_qubits_upper_bound=1 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings
+
+case test_zero_two_and_nonzero_period_are_not_singleton_bindings.6
+  of l1
+  drop 6-9
+  after 5 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  after 5 |   for 100 <= clock < 101 every 500 ns:
+  after 5 |     @clock ns H data[0]
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=200 peak_qubits_upper_bound=1 dynamic_instruction_count=1 full_resource_validation=true allocation_lifetimes=checked_compositionally services=1,0,0,0,0,0 no-findings

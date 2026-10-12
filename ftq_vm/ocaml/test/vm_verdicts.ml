@@ -14,7 +14,8 @@
                line (fixture listings hold no `#` line, as every listing of the repository)
      options   further VM options separated by spaces, or `-`
      expect    `path=value` pairs separated by spaces: `path` names a field of the verdict (keys
-               joined by `.`; a number is the place of an item in a list, from 0), `value` is its text: a string without its quotes, a number as
+               joined by `.`; a number is the place of an item in a list, from 0; `length` after a
+               text field is its length in bytes), `value` is its text: a string without its quotes, a number as
                printed, `true`, `false`, `null`, or `<absent>` for a field the verdict lacks.
                `path<=N` and `path>=N` bound a field that is a whole number, N one too, without
                a sign (for a count that may move without the verdict moving).
