@@ -313,7 +313,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -584,6 +584,7 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     | Some d -> Option.map (fun q -> q - helper_n name) (List.assoc_opt "qubits" d.System_contracts.fields)
     | None -> derived_room);
   Sysc_expand.parallel_decode := List.mem "parallel-decode" opts;
+  Sysc_expand.cell_decode := List.mem "cell-decode" opts;
   Sysc_expand.cat_checks := List.mem "cat-checks" opts;
   Sysc_expand.fan_ladders := List.mem "fan-ladders" opts;
   (* `factory-holds` is read by P2 (the request check), P6 and C6: set before all of them *)

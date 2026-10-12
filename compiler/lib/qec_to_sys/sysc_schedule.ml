@@ -157,7 +157,10 @@ type facts =
    run, so after the last round it takes the latency of its last job (Sysc_machine.streamed_decode),
    not of the whole band.  Its window is the rounds times the shortest span of a round helper this
    compile has scheduled, a lower bound of the time its rounds took (a shorter window charges more
-   decoders, and the VM requires only that the window lie inside the decode's frame).  It charges
+   decoders, and the VM requires only that the window lie inside the decode's frame).  Where the
+   expansion names the round helper whose calls wrote the decode's records (`cell-decode`), the
+   window is the rounds times that helper's span: its calls on one block act on the same qubits,
+   so they run one after another.  It charges
    no classical transfer (the measurements sent the bits) and holds its decoders over
    [start - window, end] in the VM; here over its own span.  Record and readout decodes stay batch. *)
 let stream_decodes = ref false
@@ -196,8 +199,12 @@ let facts (ctx : ctx) (o : op) : facts =
            { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = Some d; live = n }
        | None -> { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = None; live = n })
   | RelA (_, n, _) -> { kind = S.ReleaseAncilla n; dur = Lit 0; demand = Some d; live = fold (Sub (Lit 0, n)) }
-  | Decode (r, bs) ->
+  | Decode (r, bs, own) ->
       let bits = bits_of bs in
+      (* one round of those that wrote the records *)
+      let round_span () = match Option.map (Hashtbl.find_opt ctx.spans) own with
+        | Some (Some s) -> (match lit s with Some x when x > 0 -> Some x | _ -> shortest_round ctx)
+        | _ -> shortest_round ctx in
       let streamed =
         if not !stream_decodes || bs = [] || not (List.for_all (function BA (Syn, _, _) -> true | _ -> false) bs)
         then None
@@ -206,7 +213,7 @@ let facts (ctx : ctx) (o : op) : facts =
               Option.map (fun span ->
                   let window = Gexpr.checked_mul x span in
                   let dur, k = M.streamed_decode m ~rounds:x ~bits:b ~window in
-                  (x, b, window, dur, k)) (shortest_round ctx)
+                  (x, b, window, dur, k)) (round_span ())
           | _ -> None in
       (match streamed with
       | Some (rounds, b, window, dur, k) ->
@@ -252,7 +259,7 @@ let emit (o : op) (f : facts) (at : idx) : S.prog =
            whose one site carries an axis tag (Sys_ast.op_line). *)
         let s = S.site_block S.RAnc b n in
         mk ~sites:[ (if p then { s with S.spauli = Some S.PaZ } else s) ] f.kind
-    | Decode (_, bs) -> mk ~reads:(List.map rband bs) f.kind
+    | Decode (_, bs, _) -> mk ~reads:(List.map rband bs) f.kind
     | Frame (bs, sites) -> mk ~reads:(List.map rband bs) ~sites:(List.map site_ax sites) f.kind
     | Parity (v, n, _, bs, dst, _) ->
         (* The read hull of the family, for bounds; `bits` counts what is read. *)
@@ -326,7 +333,7 @@ let accesses ctx (o : op) : access list =
   | ReqA (b, n, _) | RelA (b, n, _) ->
       [ { space = qspace ctx (QA b); sp = Sysc_lin.span_of b n; write = true } ]
   | Magic (_, out, work) -> qs out @ qs work
-  | Decode (_, bs) -> List.map (baccess true) bs
+  | Decode (_, bs, _) -> List.map (baccess true) bs
   | Frame (bs, sites) -> List.map (baccess false) bs @ qs (List.map fst sites)
   | Parity (v, n, _, bs, d, _) ->
       (* A family band mentions its binder: over a small literal family each member band is
@@ -1038,7 +1045,7 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
   | ReqA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = true; fguard = [] } ]
   | RelA (base, n, _) -> Some [ { fspace = "ancilla"; fbase = fr.qa base; flen = n; fwrite = true; fopen = false; fguard = [] } ]
   | Magic (_, out, work) -> Some (List.map (q false) out @ List.map (q true) work)
-  | Decode (_, bs) -> Some (List.map (b true) bs)
+  | Decode (_, bs, _) -> Some (List.map (b true) bs)
   | Frame (bs, sites) -> Some (List.map (b false) bs @ List.map (fun (x, _) -> q false x) sites)
   | Parity (v, n, _, bs, d, _) ->
       (* a small literal family: each member band exactly (as `accesses` reads them) *)
@@ -1272,7 +1279,7 @@ let yield ctx (items : item list) : item list =
   let later = Array.make (n + 1) 0 in
   for i = n - 1 downto 0 do later.(i) <- max later.(i + 1) (demand arr.(i)) done;
   Array.to_list (Array.mapi (fun i it -> match it with
-    | SOp ((Decode (_, bs) as o), ({ kind = S.DecodeSyndrome r; demand = Some d; _ } as f)) ->
+    | SOp ((Decode (_, bs, _) as o), ({ kind = S.DecodeSyndrome r; demand = Some d; _ } as f)) ->
         let after = later.(i + 1) in
         let left = cap - after in
         (match lit (bits_of bs) with
@@ -1527,7 +1534,7 @@ let printed_symbolic ctx (o : op) =
     | Frame (bs, _) -> classical "pauli_frame_update" (bits_of bs) m.M.frame_ns
     | Parity (_, _, _, _, _, bits) -> classical "parity_record" (fold (Add (bits, Lit 1))) m.M.frame_ns
     | Meas _ -> classical "measure" (Lit 1) m.M.measure_ns
-    | Decode (_, bs) ->
+    | Decode (_, bs, _) ->
         (* one decoder; the plain form's rate at the widest band when that fits the decoder's
            input rate, else the input phase, which is sized to that rate *)
         let cap = decode_cap m in
@@ -3230,11 +3237,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let f = prof "op facts" (fun () -> facts ctx o) in
         (* A decode of a band whose width is symbolic runs only when it is nonempty. *)
         let present = match o with
-          | Decode (_, bs) -> (match lit (bits_of bs) with Some _ -> None
+          | Decode (_, bs, _) -> (match lit (bits_of bs) with Some _ -> None
               | None -> Some (fold (Sub (Lit 1, Sub (Lit 1, bits_of bs)))))
           | _ -> None in
         (match present, o with
-         | Some pr, Decode (r, bs) ->
+         | Some pr, Decode (r, bs, _) ->
              (* The plain decode is valid while its input fits the decoder's latency,
                 bits <= cap * latency / 1000; a wider band needs the input phase.  The two
                 forms are exclusive presences, so the span is exact for every width. *)

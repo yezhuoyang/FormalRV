@@ -214,7 +214,7 @@ let op (pl : place) (o : op) : op =
   | G1 (g, x) -> let x' = q x in if x' == x then o else G1 (g, x')
   | G2 (g, x, y) -> let y' = q y in let x' = q x in if x' == x && y' == y then o else G2 (g, x', y')
   | Meas (k, x, r) -> let r' = b r in let x' = q x in if x' == x && r' == r then o else Meas (k, x', r')
-  | Decode (r, bs) -> let bs' = map_same b bs in if bs' == bs then o else Decode (r, bs')
+  | Decode (r, bs, h) -> let bs' = map_same b bs in if bs' == bs then o else Decode (r, bs', h)
   | Frame (bs, s) -> let s' = sites s in let bs' = map_same b bs in if bs' == bs && s' == s then o else Frame (bs', s')
   | Parity (v, n, m, bs, d, bits) ->
       let d' = b d in let bs' = map_same b bs in

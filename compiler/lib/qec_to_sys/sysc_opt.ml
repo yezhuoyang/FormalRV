@@ -56,7 +56,7 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
     | G1 (g, x) -> G1 (g, q x)
     | G2 (g, x, y) -> G2 (g, q x, q y)
     | Meas (bs, x, r) -> Meas (bs, q x, b r)
-    | Decode (r, bs) -> Decode (s r, List.map b bs)
+    | Decode (r, bs, h) -> Decode (s r, List.map b bs, h)
     | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
     | Parity (v, n, mask, bs, d, bits) ->
         let inner = List.filter (fun (k, _) -> k <> v) sub in
@@ -108,7 +108,7 @@ let rec rename_groups (f : string -> string) (p : prog) : prog =
     | G1 (g, x) -> G1 (g, q x)
     | G2 (g, x, y) -> G2 (g, q x, q y)
     | Meas (bs, x, r) -> Meas (bs, q x, b r)
-    | Decode (r, bs) -> Decode (r, List.map b bs)
+    | Decode (r, bs, h) -> Decode (r, List.map b bs, h)
     | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
     | Parity (v, n, mask, bs, d, bits) -> Parity (v, n, mask, List.map b bs, b d, bits)
     | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)

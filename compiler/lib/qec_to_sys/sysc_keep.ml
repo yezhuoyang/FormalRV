@@ -173,7 +173,7 @@ let k5 (vsc : unit_) (asc : unit_) : unit =
     | G1 (g, q), G1 (g', q') when g = g' -> qubit q q'
     | G2 (g, a, b), G2 (g', a', b') when g = g' -> qubit a a'; qubit b b'
     | Meas (k, q, r), Meas (k', q', r') when k = k' -> qubit q q'; band r r'
-    | Decode (n, bs), Decode (n', bs') when same n n' -> list2 "bands" band bs bs'
+    | Decode (n, bs, h), Decode (n', bs', h') when same n n' && h = h' -> list2 "bands" band bs bs'
     | Frame (bs, ss), Frame (bs', ss') ->
         list2 "bands" band bs bs';
         list2 "sites" (fun (q, a) (q', a') -> if a <> a' then changed "%s: P5 changed a frame axis" where; qubit q q') ss ss'
@@ -256,7 +256,7 @@ let asc_key (o : op) : string option =
       (* through the listing's own block operand (its endpoints encode an empty block) *)
       let s = S.site_block S.RAnc b n in
       Some ("release:ancilla:" ^ ck s.S.sidx ^ ":" ^ (match s.S.shi with Some h -> ck h | None -> "") ^ "+" ^ ck n)
-  | Decode (r, bs) -> Some ("decode:" ^ ck r ^ ":" ^ String.concat "," (List.map bkey bs))
+  | Decode (r, bs, _) -> Some ("decode:" ^ ck r ^ ":" ^ String.concat "," (List.map bkey bs))
   | Frame (bs, ss) ->
       Some ("frame:" ^ String.concat "," (List.map bkey bs) ^ ":"
             ^ String.concat "," (List.map (fun (q, a) -> axis a ^ " " ^ qkey q) ss))
@@ -1388,6 +1388,11 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                  if not (Hashtbl.mem seen (i, j)) then begin
                    let gap = r_fin.(i) - r_st.(j) in
                    let dmax = if gap <= 0 then 0 else fdiv (gap - 1) p in
+                   (* no further than the loop's trips reach: two trips of a loop of n are at most
+                      n - 1 apart, and at a greater distance the cells of two rows may coincide *)
+                   let dmax = match fold lo, fold hi with
+                     | Lit l, Lit h -> min dmax (h - l - 1)
+                     | _ -> dmax in
                    if dmax >= 1 then begin
                      rep.trip_pairs <- rep.trip_pairs + 1;
                      if cells_meet a b (`Upto dmax) then begin

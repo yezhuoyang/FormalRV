@@ -42,7 +42,9 @@ type op =
   | G1 of string * qubit                       (* H S Sdg X Z *)
   | G2 of string * qubit * qubit               (* CNOT CZ CY; control, target *)
   | Meas of Sys_ast.basis * qubit * band       (* one bit *)
-  | Decode of idx * band list                  (* rounds, the records it reads *)
+  | Decode of idx * band list * string option
+      (* rounds, the records it reads, and where the expansion states it the round helper whose
+         calls wrote them, one call a round on one block *)
   | Frame of band list * (qubit * Sys_ast.paxis) list  (* reads (a conjunction); sites *)
   | Parity of string * idx * idx * band list * band * idx
       (* binder, count, 0/1 mask, family bands (a conjunction), destination, bits read *)
@@ -115,7 +117,7 @@ let rec map_idx_prog (s : idx -> idx) (p : prog) : prog =
     | G1 (g, x) -> G1 (g, q x)
     | G2 (g, x, y) -> G2 (g, q x, q y)
     | Meas (bs, x, r) -> Meas (bs, q x, b r)
-    | Decode (r, bs) -> Decode (s r, List.map b bs)
+    | Decode (r, bs, h) -> Decode (s r, List.map b bs, h)
     | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
     | Parity (v, n, mask, bs, d, bits) -> Parity (v, s n, s mask, List.map b bs, b d, s bits)
     | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
@@ -157,7 +159,7 @@ let op_qubits : op -> qubit list = function
   | Decode _ | Parity _ | Req _ | Rel _ | ReqA _ | RelA _ -> []
 
 let op_reads : op -> band list = function
-  | Decode (_, bs) | Frame (bs, _) -> bs
+  | Decode (_, bs, _) | Frame (bs, _) -> bs
   | Parity (_, _, _, bs, _, _) -> bs
   | _ -> []
 
@@ -191,7 +193,9 @@ let op_pretty = function
   | Meas (b, q, r) ->
       Printf.sprintf "measure %s %s -> %s"
         (match b with Sys_ast.BX -> "X" | Sys_ast.BZ -> "Z") (qubit_pretty q) (band_pretty r)
-  | Decode (r, bs) -> Printf.sprintf "decode rounds=%s %s" (pp r) (bands_pretty bs)
+  | Decode (r, bs, h) ->
+      Printf.sprintf "decode rounds=%s %s%s" (pp r) (bands_pretty bs)
+        (match h with Some h -> " rounds-of=" ^ h | None -> "")
   | Frame (bs, sites) -> Printf.sprintf "frame [%s] %s" (bands_pretty bs) (sites_pretty sites)
   | Parity (v, n, m, bs, d, bits) ->
       Printf.sprintf "parity %s<%s mask=%s [%s] -> %s bits=%s" v (pp n) (pp m) (bands_pretty bs)

@@ -647,6 +647,40 @@ let parallel_decode = ref false
    `expand_extract_multi`; L3 checks afterwards that every decode band is tiled by its writes. *)
 let uniform_syndrome : (string * string, int) Hashtbl.t = Hashtbl.create 64
 
+(* Optimization `cell-decode` (with `parallel-decode`; off unless named): the decode of an
+   extraction is cut by the independent parts of what was extracted.  `parallel-decode` cuts it
+   by parent block where every parent has the same number of checks a round.  With this option an
+   extraction whose parents are all surely present and literal in number is cut slot by slot,
+   whatever their codes, and a slot whose extracted checks fall into decode cells
+   (`Code.decode_cells`: runs of consecutive checks that share no qubit with the other runs) is
+   cut cell by cell: one job per cell, reading that cell's bits of every round.  A cell's
+   syndrome comes from qubits no other cell's does, as a block's does; a decoder of an inner
+   patch of a concatenated block is a patch's decoder.  The jobs read exactly the bits the one
+   job read (L3 tiles them by the rounds' writes), and each is charged by its own bits and names
+   the round helper that wrote them, so that a streamed job's window is that of its own block's
+   rounds (`Sysc_schedule.stream_decodes`): a block with slow rounds needs fewer decoders to keep
+   pace than the compile's shortest round would charge it.  It
+   applies when the extraction's rounds are a literal and some slot has cells; otherwise the
+   decode is as without the option.  Idle maintenance and its contract are not changed.
+   Gidney2025: a copy between a yoked block and a hot patch decoded ten rounds of the block's
+   34,680 inner checks as one job, 0.57 ms through one decoder after the last round; the block's
+   289 inner patches are cells of 120 checks. *)
+let cell_decode = ref false
+(* an extraction's syndrome layout, kept for its decode (by unit and band start): the band's
+   width, and per slot its presence, its offset in the band, its checks a round, its cell and
+   the round helper the extraction calls on it *)
+type decode_slot = { ds_first : idx; ds_slice : idx; ds_per : int; ds_cell : int option; ds_round : string }
+let decode_plans : (string * string, idx * decode_slot list) Hashtbl.t = Hashtbl.create 64
+(* the cell of a code's extracted checks (by code name and phase) *)
+let cell_memo : (string * string option, int option) Hashtbl.t = Hashtbl.create 8
+let decode_cell (code : Code.block) (phase : string option) : int option =
+  let k = (code.Code.name, phase) in
+  match Hashtbl.find_opt cell_memo k with
+  | Some c -> c
+  | None ->
+      let c = try Code.decode_cells (Code.phase_checks code phase) with Failure _ -> None in
+      Hashtbl.replace cell_memo k c; c
+
 (* Binders of the loops that extract a family merge's members, member v's block at a
    (possibly nonlinear) function of v.  The canonical product requires the members to be
    distinct blocks (`blocks=distinct(family,block)`), so two trips' member blocks are
@@ -1065,11 +1099,11 @@ let decode_jobs ?per (e : env) (rounds : idx) (syn : string) (off : idx) : prog 
   let per = match per with Some p -> p | None -> per_round e in
   match fold rounds with
   | Lit 0 -> Skip
-  | Lit r when r <= limit -> Op (Decode (Lit r, [ BI (syn, off, Lit (r * per)) ]))
+  | Lit r when r <= limit -> Op (Decode (Lit r, [ BI (syn, off, Lit (r * per)) ], None))
   | Lit r ->
       seq_all (List.init (Decode_batch.count r limit) (fun j ->
         let size = Decode_batch.size r limit j in
-        Op (Decode (Lit size, [ BI (syn, fold (Add (off, Lit (j * limit * per))), Lit (size * per)) ]))))
+        Op (Decode (Lit size, [ BI (syn, fold (Add (off, Lit (j * limit * per))), Lit (size * per)) ], None))))
   | r ->
       (* r / limit full jobs (every trip alike, so the loop needs no trip clock), then the
          remainder r % limit as one more job when it is nonzero *)
@@ -1078,9 +1112,9 @@ let decode_jobs ?per (e : env) (rounds : idx) (syn : string) (off : idx) : prog 
       let tail = fold (Add (off, Mul (full, Lit (limit * per)))) in
       seq_all
         [ For (j, Lit 0, full,
-            Op (Decode (Lit limit, [ BI (syn, fold (Add (off, Mul (Var j, Lit (limit * per)))), Lit (limit * per)) ])))
+            Op (Decode (Lit limit, [ BI (syn, fold (Add (off, Mul (Var j, Lit (limit * per)))), Lit (limit * per)) ], None)))
         ; when_present e (fold (Sub (Lit 1, Sub (Lit 1, rest))))
-            (Op (Decode (rest, [ BI (syn, tail, fold (Mul (rest, Lit per))) ]))) ]
+            (Op (Decode (rest, [ BI (syn, tail, fold (Mul (rest, Lit per))) ], None))) ]
 
 (* `--maintenance explicit` (owner decision 2026-10-01; R2's rule): while an extraction runs
    `rounds` rounds, every other block of the unit's data register gets the same rounds of its
@@ -1264,7 +1298,7 @@ let reencode ?code (e : env) ~(port : bool) (base : idx) : prog =
       let job (jx : idx) =
         seq_all
           [ For (v, Lit 0, Lit limit, round (Add (Mul (jx, Lit limit), Var v)))
-          ; Op (Decode (Lit limit, [ BI (syn, fold (Mul (jx, Lit (limit * per))), Lit (limit * per)) ])) ] in
+          ; Op (Decode (Lit limit, [ BI (syn, fold (Mul (jx, Lit (limit * per))), Lit (limit * per)) ], None)) ] in
       (* a few jobs are written out, so they share one segment and a job's decode can run
          beside the next job's rounds; `unroll-small` keeps longer loops whole *)
       (if full <= job_unroll then List.init full (fun i -> job (Lit i))
@@ -1272,7 +1306,7 @@ let reencode ?code (e : env) ~(port : bool) (base : idx) : prog =
       @ (if rest = 0 then [] else
          let w = fresh e "rv_round" in
          [ For (w, Lit 0, Lit rest, round (Add (Lit (full * limit), Var w)))
-         ; Op (Decode (Lit rest, [ BI (syn, Lit (full * limit * per), Lit (rest * per)) ])) ])
+         ; Op (Decode (Lit rest, [ BI (syn, Lit (full * limit * per), Lit (rest * per)) ], None)) ])
     end in
   seq_all ([ IDef (syn, Lit (r * per), Syn); Def (work, Lit (r * per), GFrame) ] @ body)
 
@@ -1380,7 +1414,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
          @ [ IDef (rg, total, Rec)
            ; For (s, Lit 0, Lit r, cat_round ?hoisted ~rg ~m ~layers fixed member_ladders) ])
     , seq_all
-        [ Op (Decode (Lit r, [ BI (rg, Lit 0, total) ]))
+        [ Op (Decode (Lit r, [ BI (rg, Lit 0, total) ], None))
         ; For (s, Lit 0, Lit r,
             Op (Parity (pv, m, Lit 1, [ BI (rg, fold (Add (Mul (Var s, m), Var pv)), Lit 1) ], out 0, m))) ] ) in
   (* A symbolic factor is instantiated at a representative distinct from every other
@@ -1564,6 +1598,14 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
    | _ -> Hashtbl.remove uniform_syndrome k);
   let helper_of f = round_helper_name ?code:(code_tag (factor_code e f)) ~port:(is_port f) (phase_of f) in
   let required = fold (Mul (rounds, Add (total, Mul (members, Lit member_per)))) in
+  (* `cell-decode`: the layout, for the band's decode *)
+  (let k = (e.unit_name, pp (fold st.Qec_ast.edst.Qec_ast.lo)) in
+   if !cell_decode && fan = None then
+     Hashtbl.replace decode_plans k (required, List.map (fun (f, first, prefix, per) ->
+       { ds_first = first; ds_slice = fold (Mul (rounds, prefix)); ds_per = per
+       ; ds_cell = (if per = 0 then None else decode_cell (factor_code e f) (phase_of f))
+       ; ds_round = helper_of f }) wslots)
+   else Hashtbl.remove decode_plans k);
   let width_ok (b : Qec_ast.band) =
     lit_eq (width_of b) required
     || (lit_eq (fold (bound_all_presence (fold (width_of b)))) required
@@ -1750,6 +1792,14 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
     | Some _ -> (try List.length (Code.phase_checks e.code phase) with Failure m -> refuse "%s" m) in
   let helper_of f = round_helper_name ~port:(is_port f) phase in
   let required = fold (Mul (Add (parents, members), Mul (rounds, Lit per))) in
+  (* `cell-decode`: the layout, for the band's decode *)
+  (let k = (e.unit_name, pp (fold st.Qec_ast.edst.Qec_ast.lo)) in
+   if !cell_decode && fan = None then
+     Hashtbl.replace decode_plans k (required, List.map (fun (f, first, prefix) ->
+       { ds_first = first; ds_slice = fold (Mul (rounds, Mul (prefix, Lit per))); ds_per = per
+       ; ds_cell = (if per = 0 then None else decode_cell e.code phase)
+       ; ds_round = helper_of f }) slots)
+   else Hashtbl.remove decode_plans k);
   (* A band may count its blocks with distinct-block presences (`1 - (1 - (a - b + (b - a)))`);
      under the canonical product's `blocks=distinct` those are 1, so the band is accepted when
      it then has the required width, and the assumption is reported. *)
@@ -1930,7 +1980,7 @@ let expand_readout_pair (e : env) (s : Qec_ast.csel) ((fa, ba, da) : Qec_ast.lfa
     else Guard ([ sel_band e s ], seq_all (List.map (fun q -> Op (G1 ("H", block_qubit e fa q))) union)) in
   let reads f supp (b : Qec_ast.band) =
     List.mapi (fun i q -> Op (Meas (basis_b, block_qubit e f q, BQ (Rec, fold (Add (b.lo, Lit i)), Lit 1)))) supp in
-  let decode (b : Qec_ast.band) = Op (Decode (Lit 1, [ BQ (Rec, b.lo, width_of b) ])) in
+  let decode (b : Qec_ast.band) = Op (Decode (Lit 1, [ BQ (Rec, b.lo, width_of b) ], None)) in
   seq_all ([ Op (Frame ([ sel_band e s ], [])); flip ] @ reads fa sa ba @ reads fb sb bb
            @ (if da || db then [ decode ba; decode bb ] else []))
 
@@ -2750,9 +2800,9 @@ let decode_window (e : env) (rounds : idx) (wname : string) (w : window) : prog 
         (BQ (Rec, fold (Add (w.w_out.Qec_ast.lo, Lit j)), Lit 1)) in
   let products = List.filter_map (function Qec_ast.SrProduct (j, l) -> Some (j, l) | _ -> None) w.w_sys.Qec_ast.srows in
   let decodes =
-    if not slot_major then [ Op (Decode (rounds, [ BQ (Syn, s.Qec_ast.lo, width_of s) ])) ]
+    if not slot_major then [ Op (Decode (rounds, [ BQ (Syn, s.Qec_ast.lo, width_of s) ], None)) ]
     else Array.to_list (Array.map (fun (x : window_slot) ->
-        Op (Decode (rounds, [ BQ (Syn, fold (Add (s.Qec_ast.lo, Lit (x.ws_roff * rl))), Lit (rl * slot_rows x)) ]))) w.w_slots) in
+        Op (Decode (rounds, [ BQ (Syn, fold (Add (s.Qec_ast.lo, Lit (x.ws_roff * rl))), Lit (rl * slot_rows x)) ], None))) w.w_slots) in
   seq_all (decodes @ List.map outcome products)
 
 let split_window (e : env) (wname : string) (b : Qec_ast.band) : prog =
@@ -2768,7 +2818,7 @@ let split_window (e : env) (wname : string) (b : Qec_ast.band) : prog =
     else let v = fresh e "rv_read" in
       [ For (v, Lit 0, Lit w.w_anc, Op (Meas (Sys_ast.BZ, QG (w.w_group, fold (Add (w.w_off, Var v))),
                                              BQ (Rec, fold (Add (b.Qec_ast.lo, Var v)), Lit 1)))) ] in
-  let decode = Op (Decode (Lit 1, [ BQ (Rec, b.Qec_ast.lo, Lit w.w_anc) ])) in
+  let decode = Op (Decode (Lit 1, [ BQ (Rec, b.Qec_ast.lo, Lit w.w_anc) ], None)) in
   (* one frame row: the parity of its readout bits, then its logical rows' frame on that record *)
   let frame_row (factors : Qec_ast.lfactor list) (bits : int list) =
     let bits = odd_bits bits in
@@ -2860,7 +2910,27 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
       Sysc_ir.timed_hook ("window decode " ^ n) (fun () -> census ("decode " ^ n) (decode_window e rounds n w))
   | Qec_ast.Decode (rounds, Some (reg, b)) ->
       let k = match reg with Qec_ast.CSyn -> Syn | Qec_ast.CRec -> Rec in
-      (match fold (width_of b) with
+      (* `cell-decode`: the jobs of the band's extraction, slot by slot and cell by cell *)
+      let by_cells = if not (!cell_decode && !parallel_decode) || k <> Syn then None else
+        match Hashtbl.find_opt decode_plans (e.unit_name, pp (fold b.Qec_ast.lo)), fold rounds with
+        | Some (required, slots), Lit r
+          when r >= 1 && r <= 256 && lit_eq (width_of b) required
+               && List.for_all (fun s -> fold s.ds_first = Lit 1) slots
+               && List.exists (fun s -> match s.ds_cell with Some c -> c < s.ds_per | None -> false) slots ->
+            Some (seq_all (List.filter_map (fun s ->
+              let base = fold (Add (b.Qec_ast.lo, s.ds_slice)) in
+              match s.ds_cell with
+              | _ when s.ds_per = 0 -> None
+              | Some c when c < s.ds_per ->
+                  let v = fresh e "rv_cell" in
+                  Some (For (v, Lit 0, Lit (s.ds_per / c),
+                    Op (Decode (rounds, List.init r (fun rr ->
+                      BQ (Syn, fold (Add (Add (base, Lit (rr * s.ds_per)), Mul (Var v, Lit c))), Lit c)),
+                      Some s.ds_round))))
+              | _ -> Some (Op (Decode (rounds, [ BQ (Syn, base, Lit (r * s.ds_per)) ], Some s.ds_round)))) slots))
+        | _ -> None in
+      (match by_cells with Some jobs -> jobs | None ->
+      match fold (width_of b) with
        | Lit 0 -> Skip
        | w ->
            (* a block's checks per round: the file's code, or in a multi-family file the common
@@ -2885,9 +2955,9 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
            | Some blocks when !parallel_decode && k = Syn && blocks <> Lit 1 -> begin
              let v = fresh e "rv_dec" in
              For (v, Lit 0, blocks,
-               Op (Decode (rounds, [ BQ (k, fold (Add (b.lo, Mul (Var v, slot))), slot) ])))
+               Op (Decode (rounds, [ BQ (k, fold (Add (b.lo, Mul (Var v, slot))), slot) ], None)))
            end
-           | _ -> Op (Decode (rounds, [ BQ (k, b.lo, w) ])))
+           | _ -> Op (Decode (rounds, [ BQ (k, b.lo, w) ], None)))
   | Qec_ast.Magic (k, count, dst) -> expand_magic e k count dst
   | Qec_ast.PrepState (st, dst) -> expand_prepare e st dst
   | Qec_ast.Frame tgt -> frame_ops e [] tgt
@@ -3374,6 +3444,9 @@ let reset () =
   route_rounds := false;
   round_major := false;
   parallel_decode := false;
+  cell_decode := false;
+  Hashtbl.reset decode_plans;
+  Hashtbl.reset cell_memo;
   Hashtbl.reset uniform_syndrome;
   Hashtbl.reset family_binders;
   cat_checks := false;

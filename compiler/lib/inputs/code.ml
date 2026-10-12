@@ -144,6 +144,33 @@ let parent_phase (b : block) (phase : string option) : string option =
   | Some _ when b.phases = [] -> None
   | Some _ -> ignore (phase_checks b phase); phase
 
+(** The decode cells of checks taken in their declared order: `Some c` when they fall into two or
+    more runs of [c] consecutive checks and checks of different runs act on disjoint qubits, each
+    run being connected through shared qubits (so no shorter run length does); `None` otherwise.
+    The checks of a cell are then measured on qubits no other cell touches, as the checks of two
+    blocks are: the inner patches of a concatenated or yoked block, taken without the outer
+    checks that join them. *)
+let decode_cells (checks : oper list) : int option =
+  let arr = Array.of_list checks in
+  let n = Array.length arr in
+  if n < 2 then None else begin
+    (* checks joined through shared qubits; a class is named by its least check *)
+    let parent = Array.init n Fun.id in
+    let rec find i = if parent.(i) = i then i else (let r = find parent.(i) in parent.(i) <- r; r) in
+    let union a b = let ra = find a and rb = find b in
+      if ra <> rb then parent.(max ra rb) <- min ra rb in
+    let owner = Hashtbl.create (4 * n) in
+    Array.iteri (fun j h -> List.iter (fun q -> match Hashtbl.find_opt owner q with
+      | Some j0 -> union j0 j
+      | None -> Hashtbl.replace owner q j) (support h)) arr;
+    let root = Array.init n find in
+    (* the first class's run; every class must be the run of that length at its multiple *)
+    let c = let rec len i = if i < n && root.(i) = root.(0) then len (i + 1) else i in len 0 in
+    if c >= n || n mod c <> 0 then None
+    else if Array.for_all Fun.id (Array.mapi (fun j r -> r = j / c * c) root) then Some c
+    else None
+  end
+
 (* One shared name for the protocol and its declaration. The selected base code
    is user-named and may itself be called merged1, merged2, etc. *)
 let merged_type_name (code : block) arity =
