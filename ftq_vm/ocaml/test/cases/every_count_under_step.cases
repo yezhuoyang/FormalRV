@@ -34,3 +34,16 @@ case every_loop_whose_count_names_a_step_index.count_changes_at_a_trip.gate_besi
   after 10 |   @350 ns H data[11]
   note the trip j = 1 has one inner trip only (data[10]): a gate on data[11] at 350 ns is free, as in the written-out program (7 statements)
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=64 dynamic_instruction_count=7 services=2,0,0,0,0,0 no-findings
+
+case every_loop_whose_count_names_a_step_index.count_zero_or_one
+  of l1
+  line 9 |     for 0 <= r < 1 - (1 - j/2) every 0 ns:
+  note asked for by review (formalrv-47, 2026-10-12): the count is 0 for j < 2 and 1 from j = 2 on. A count that is 0 or 1 over the region is charged as one trip that may run, so the step loop is not cut and the figures are an upper bound: 4 statements, where the written-out program has 2
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1200 peak_qubits_upper_bound=64 dynamic_instruction_count=4 services=1,0,0,0,0,0 no-findings
+
+case every_loop_whose_count_names_a_step_index.count_zero_or_one.gate_at_a_trip_that_does_not_run
+  of l1
+  line 9 |     for 0 <= r < 1 - (1 - j/2) every 0 ns:
+  after 10 |   @350 ns H data[10]
+  note the same upper bound refuses what the written-out program admits: at j = 1 the inner loop has no trip and data[10] is free at 350 ns, but the trip that may run is charged at every j
+  expect status=ERROR code=QUBIT_BUSY line=11

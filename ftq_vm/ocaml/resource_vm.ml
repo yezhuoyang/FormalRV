@@ -4033,16 +4033,18 @@ let interpret source =
        | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
      constant line key (eval line env bounds e)
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
- (* A contract's `runtime`, in ns: a natural of any size. A span is computed as one (an hours-long
-    schedule times a loop of a million trips passes 2^62 ns, 146 years), and a declared limit must be
-    able to state what is computed. Every other contract field is a machine quantity (qubits,
-    services, windows) and stays a native integer. *)
- let spec_runtime line env bounds spec = match List.assoc_opt "runtime" spec with
+ (* A contract's times, in ns (`runtime` and the two ends of a service window, which lie within
+    it): naturals of any size. A span is computed as one (an hours-long schedule times a loop of a
+    million trips passes 2^62 ns, 146 years), and a declared limit must be able to state what is
+    computed. Every other contract field is a machine quantity (qubits, services) and stays a
+    native integer. *)
+ let spec_time line env bounds spec key = match List.assoc_opt key spec with
    | Some e->
      (match List.find_opt (fun (_,s)->s==spec) source.specs with
-       | Some (name,_) -> Hashtbl.replace spec_reads (name,"runtime") () | None -> ());
-     constant_z line "runtime" (eval line env bounds e)
-   | None->fail line "MISSING_SPEC" "missing field runtime" in
+       | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
+     constant_z line key (eval line env bounds e)
+   | None->fail line "MISSING_SPEC" ("missing field "^key) in
+ let spec_runtime line env bounds spec = spec_time line env bounds spec "runtime" in
  let factory=List.assoc_opt "factory" source.specs in
  let factory_ccz=List.assoc_opt "factory_ccz" source.specs in
  let factory_autoccz=List.assoc_opt "factory_autoccz" source.specs in
@@ -4395,7 +4397,7 @@ let interpret source =
        let window=match List.assoc_opt window_lo spec with
          | None -> None
          | Some _ ->
-           let lo=Z.of_int (spec_value line local bounds spec window_lo) and hi=Z.of_int (spec_value line local bounds spec window_hi) in
+           let lo=spec_time line local bounds spec window_lo and hi=spec_time line local bounds spec window_hi in
            let text=Printf.sprintf "[%s, %s)" (Z.to_string lo) (Z.to_string hi) in
            if Z.sign lo<0 then fail line "GADGET_WINDOW" (name^": declared service window "^text^" starts before the gadget");
            if Z.gt lo hi then fail line "GADGET_WINDOW" (name^": declared service window "^text^" ends before it starts");
@@ -5063,19 +5065,24 @@ let interpret source =
       decr statements;
       let restore=snapshot () and saved_actions= !actions and saved_inferred= !inferred in
       (try walk_nodes env bounds [{node with text=replace " every " " step " text}]
-       with Error("STEP_FIT",_,_) when not every_step_only ->
-         (* The trips do not fit one after another (an `every 0 ns` loop, whose trips all start
-            together), so the step form says nothing about this loop and it is read as the `every`
-            loop it is. Its trip count must then be a number over the region: the affine evaluator
-            finds one where a quotient is constant on the region (which the polynomial form that
-            decided "moves with a step loop" keeps symbolic), and otherwise the loops whose indices
-            the count reads are asked to partition, as for any `every` loop. Nothing of the
-            abandoned attempt is kept; a refusal of the plain reading stands. Before this, the
-            STEP_FIT was the verdict. FORMALRV_VM_EVERY_STEP_ONLY=1: as before. *)
+       with Error("STEP_FIT",_,at) when at=line && not every_step_only ->
+         (* This loop's own trips do not fit one after another (an `every 0 ns` loop, whose trips
+            all start together; the step handler reports its own misfit at the loop's line, and a
+            misfit of a loop inside the body is not answered here), so the step form says nothing
+            about this loop and it is read as the `every` loop it is, by the rules every `every`
+            loop goes through: a trip count that is a number over the region (the affine
+            evaluator finds one where a quotient is constant on the region, which the polynomial
+            form that decided "moves with a step loop" keeps symbolic); a count that is 0 or 1
+            over the region, charged as one trip that may run (an upper bound: the region is not
+            cut); a bounded table's charge; and otherwise a request to the loops whose indices
+            the count reads to partition. Nothing of the abandoned attempt is kept; a refusal of
+            the plain reading stands. Before this, the STEP_FIT was the verdict.
+            FORMALRV_VM_EVERY_STEP_ONLY=1: as before. *)
          restore (); actions:=saved_actions; inferred:=saved_inferred;
          diag_bump diag_partitions (Printf.sprintf "every-read-plain line %d" line);
          every_read_plain:=line;
-         walk_nodes env bounds [node]))
+         Fun.protect ~finally:(fun () -> if !every_read_plain=line then every_read_plain:=0)
+           (fun () -> walk_nodes env bounds [node])))
     else if starts "for " text && ends ":" text && find text " step "<>None && find text " every "=None
          && (match step_header line text with
              | Some (_,_,_,_,lo_e,hi_e,step_e) ->
