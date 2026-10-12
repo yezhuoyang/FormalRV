@@ -133,6 +133,12 @@ there, the listing being superseded).
 * Compiler: `SYSC_PROFILE=1` (phase and per-gadget times); `SYSC_P6_ONLY=UNIT` with
   `SYSC_P6_ONLY_OUT=FILE` schedules one unit and its callees and writes its body, a byte-level
   check for a scheduler change.
+  The `heap N MB` of those lines is what the runtime reports (`Gc.quick_stat`): the heap's size at
+  the end of the last major cycle, not its size now, so it lags while a cycle is long and it
+  includes garbage; the data that are live are what a full collection leaves.
+  `FORMALRV_HEAP_BUDGET_MB=N` bounds the heap of a compile that does not fit otherwise
+  (QEC_TO_SYS_PASSES.md, "A heap budget"); with `SYSC_PROFILE=1` each collection it forces prints
+  what it left.
 
 ## Where the time is now (open)
 
