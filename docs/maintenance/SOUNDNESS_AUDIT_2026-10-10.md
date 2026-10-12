@@ -11,7 +11,7 @@ owners (formalrv-e1, formalrv-17).
 | # | Severity | Finding | Status |
 |---|---|---|---|
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
-| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved on branch `g25-s2-stage6b-20261011` (√progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7–T9 and the swap of the hypothesis still to do (S12 and S14 are installed in the program text and in Lean) |
+| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved on branch `g25-s2-stage6b-20261011` (√progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T9 is proved and the hypothesis is swapped: the top theorems take the paper's Assumption 2 on the ideal masked state (`Assumption2 u`), the readout gap `ReadoutGap u` (T7, a named statement still to be proved; its general lemma, the isometry and distance of adaptive phase readouts, is proved) and the instance's margin (proved at the paper point: `13/100 ≤ progMass` there under the two); `Assumption2Gap` is deleted; T7's remaining steps and T8 still to do |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); three of them are red on stale lists; the Lean job runs by hand and on pull requests, and whether it finishes on a hosted runner is not known yet |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
@@ -110,8 +110,20 @@ discrete logs; the accumulator is modular; the instance has 21,696 primes with �
 L ≥ N^214.006, `t = 2015`, `trunc = N≫t`, maskBits 28 and `h = g^-d`
 (`Resource/Inputs/Instance/rsa2048.inputs`, the single source for the VM's inputs and the Lean
 paper point). `FormalRV.Targets.All` built green on the branch (12,055 jobs, 18,453 verifier
-acceptances, 0 rejections) after the stale-read invalidation. The success theorem still takes
-`Assumption2Gap`, now about the repaired program; it is not yet derived from the paper's Assumption 2.
+acceptances, 0 rejections) after the stale-read invalidation.
+
+**The hypothesis is swapped (2026-10-11, theorem T9 of the design).** `Assumption2Gap` is deleted. The success theorem
+(`TopRow4.top_outcomes_of_assumption2`, and `TopSemantic`, `ArtifactMeetsSpec`, `ArtifactMeetsSpecCT`, `EndToEnd`, `PrintedSpec`,
+`PaperPointEndToEnd` above it) names three hypotheses besides the parsed `requires`:
+- `Assumption2 u : (1 − S)·idealMass u ≤ maskedIdealMass u`, the paper's Assumption 2 on the instance's ideal masked state read by
+  the exact Fourier transform (`Composition/TopAssumption2`, the design's §4b; no program object). Not proved, by the paper or here.
+- `ReadoutGap u : √(maskedIdealMass u) − 2π(mx+my)/2^gradBits ≤ √(wordMass u (eI u))`, theorem T7: not an assumption of the paper
+  but a statement still to be proved here. Its general lemma is proved (`QParamSpec/Basis/AdaptiveReadout`: `kern_iso`, `kern_dist`,
+  `two_register`); the program's phase as such a kernel, the closed form of a branch and the assembly are not.
+- `SuccessMargin u`, a numeric inequality on the instance, proved at the RSA-2048 point (`paper_point_margin`).
+With T1–T6: `√progMass ≥ √((1 − S)/6) − readoutEta − √(2·accDelta/2^maskBits)` (`sqrt_progMass_ge_of_assumption2`). At the paper
+point, under `Assumption2 uP` and `ReadoutGap uP`: `13/100 ≤ progMass TR uP` (`paper_point_success_mass`; readout gap at most
+3·10⁻⁶, masked-state distance at most 71/2000, `S = 2^28/4753864465`). T8 (the unmasked exact ideal mass is `idealMass`) is not done.
 
 ## S3. The VM admitted a `case` arm that transfers storage (defect C) — fixed
 
@@ -495,8 +507,9 @@ directly; GE2021's top specification has no `outcomes` column.
   two record words (`bitWord`, record `base + j` at bit `j`), and no `bitReverseVal`;
 - on the record distribution: `TopDist.goodM u M = EHGoodPair (mx − my) my ehLogD (M % 2^mx) (M / 2^mx) ∧ M % 2^mx ≠ 0`, and
   `TopDist2.top_outcome_iff`, `TopRow4.top_outcomes_iff` state `1/8 ≤ Σ_M [goodM M]·topDist M` for it;
-- the top theorems keep their structure and the hypothesis `Assumption2Gap` (`TopRow4.top_outcomes_of_gap`,
-  `Compilation/{TopSemantic,ArtifactMeetsSpec,ArtifactMeetsSpecCT,EndToEnd,PrintedSpec}`, `Validation/PaperPointEndToEnd`);
+- the top theorems kept their structure through this change (`TopRow4`,
+  `Compilation/{TopSemantic,ArtifactMeetsSpec,ArtifactMeetsSpecCT,EndToEnd,PrintedSpec}`, `Validation/PaperPointEndToEnd`); their
+  hypothesis was swapped afterwards (S2 above);
 - the copies for the resource row `gTopReq`: `OutcomesChain.source_event_iff`, `source_outcome_iff`, and the shared
   anti-vacuity results of `Audit/Semantic/Shared`: `TrivialFails.g25Pred` (the pin of the parsed event, without `g25Word1`,
   `g25Word2`), `ShorSucceedsWithBoundedProbability.g25_first_word_is_a_band_read` (was `…_is_a_wordRev_of_a_band`) and
@@ -507,7 +520,7 @@ directly; GE2021's top specification has no `outcomes` column.
   `wordRev` define that the event no longer uses (`ShorSucceedsWithBoundedProbability.gWordRev_lookup`, `wordRev_of_zero`).
 
 `FormalRV.Targets.Gidney2025` and `FormalRV.Targets.AuditShared` build with both changes (5,766 jobs, no error; 1,043 modules
-re-elaborated). Not done: T7 for the banded readout, T8 and T9; `Assumption2Gap` is still a hypothesis nothing discharges.
+re-elaborated). T9 followed (S2 above); T7 for the banded readout is the named hypothesis `ReadoutGap`, and T8 is not done.
 
 ## S15. Guarded bodies started before their selector was read (numbered 2026-10-11; first reported under S9)
 

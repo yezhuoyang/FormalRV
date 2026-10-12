@@ -17,12 +17,12 @@ flowchart LR
 |---|---|---|
 | Artifact is the compilation | [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean) | 52 gadget bodies and the program match the normalized pass-chain output with the `S-CCX` window rule (`compileKW false .plain`: each Toffoli through one plain `\|CCZ>` state); allocation supplies no-reuse properties |
 | Meaning is preserved | [ArtifactMeansSource](ArtifactMeansSource.lean) | Observable source/artifact relationship under admitted execution and synthesis policy |
-| Source row holds | [TopSemantic](TopSemantic.lean) | Clean input, restored work rails and stated outcome event; Assumption 2 remains explicit |
+| Source row holds | [TopSemantic](TopSemantic.lean) | Clean input, restored work rails and stated outcome event; the paper’s Assumption 2 (`Assumption2 u`) remains an explicit hypothesis, with the readout gap `ReadoutGap u` (theorem T7, still to be proved here) and the instance’s margin `SuccessMargin u` |
 | Calls are admitted | [Admission/Top](Admission/Top.lean) | Parsed `requires` imply call, placement and bounds obligations; 48 reachable gadgets, call depth at most 12 |
 | Approximation is bounded | [ArtifactMeetsSpecCT](ArtifactMeetsSpecCT.lean), [EndToEnd](EndToEnd.lean) | Certified Clifford+T synthesis policy; no separate per-call synthesis premise |
 | Printed specification matches | [SpecText](SpecText.lean), [PrintedSpec](PrintedSpec.lean) | The artifact’s parsed row contains the transported assertion and its own synthesis/noise terms |
 | Library rows are transported | [GadgetRows/Theorem](GadgetRows/Theorem.lean) | 51 specified rows of 53; generally conditional on the corresponding full-strength source row |
-| Paper instance satisfies requirements | [PaperPointEndToEnd](../Validation/PaperPointEndToEnd.lean) | Instantiates the specification at the certified RSA-2048 point, retaining Assumption 2 and layout conditions |
+| Paper instance satisfies requirements | [PaperPointEndToEnd](../Validation/PaperPointEndToEnd.lean) | Instantiates the specification at the certified RSA-2048 point, retaining Assumption 2, the readout gap (T7, to be proved) and layout conditions; the margin is proved there |
 
 The five unreachable library gadgets receive a false admission precondition; they are not needed for the top-program execution. Two helpers, `gidneyAddMeasured` and `addConstMeasured`, have no source `spec` and print `ensures unspecified`. Transporting a row is not the same as proving every row’s source premise: many local source results are state `Block` assertions without the full outcome column. [GadgetRows/Inst](GadgetRows/Inst.lean) demonstrates a full instantiation for `ventCorrectAt`.
 
@@ -55,7 +55,7 @@ and its conservative useful-outcome bound is
 \{\mathrm{stated\ rails}=0\land\Pr[\mathrm{good}]\ge1/8\}
 ```
 
-is transported to the artifact with the error budget above. Source requirements include the modulus, bases, residue primes and table laws; they are not fixed to one small test instance. The paper’s Assumption 2 is an additional named hypothesis.
+is transported to the artifact with the error budget above. Source requirements include the modulus, bases, residue primes and table laws; they are not fixed to one small test instance. The paper’s Assumption 2 is an additional named hypothesis (`Assumption2 u`, on the ideal masked state); so are the readout gap `ReadoutGap u`, which is theorem T7 of the S2 repair and is still to be proved here, and the instance’s numeric margin `SuccessMargin u`.
 
 The cold fused `.qec` used in the physical replay is a different compilation step. Its recorded empty-selection and main-induction proof gaps are documented in the [counterfactual inputs](../../Resource/Inputs/Counterfactual_q1500k/README.md); the `.prog` → `.qppm` theorem does not discharge them. Nor is there an end-to-end Lean theorem for the staged `.qec` → `.sysprog` scheduler.
 
