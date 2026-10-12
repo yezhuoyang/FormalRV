@@ -6,6 +6,8 @@ Exhibit admissible parameter and table choices, then evaluate resource columns a
 
 **Example.** A proof of “requires ⇒ cost bound” is useful only if requires can hold. The witness supplies both the tables and the parameter facts.
 
+The parsed top `requires` has 65 conjuncts (`WitnessPoint.conjunct_count`). The last one, `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (the primes are a residue system; finding S12 of the [soundness audit](../../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md)), holds at the witness because the six fixture primes are distinct (`ResourceWitnessConjuncts.adm_crtUnits`).
+
 <details>
 <summary>Proof modules (8)</summary>
 

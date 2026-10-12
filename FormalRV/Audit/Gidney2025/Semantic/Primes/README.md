@@ -8,7 +8,7 @@ Relate each prime’s discrete-log computation and residue contribution to the a
 
 **Window residues (S2 stage 6, T1).** [HoareResidueWindowWord](HoareResidueWindowWord.lean): the residue of prime i is X(y) mod pAt(i), where X(y) is the product of the W1 window products (each below modN), so X(y) < modN^W1 ≤ resProd(P); modulo modN it is baseG^x · baseH^y'.
 
-**Reconstruction law (S2 stage 6, T2 at the tables; open finding).** [HoareResidueReconstruction](HoareResidueReconstruction.lean): `CrtUnits`, every coefficient contribOf(resProd(P), pAt(i)) is 1 modulo pAt(i), rebuilds a number below resProd(P) from its residues and holds for distinct primes. The parsed `requires` does not state it: a table that lists one prime twice satisfies every clause and fails the law.
+**Reconstruction law (S2 stage 6, T2 at the tables; finding S12).** [HoareResidueReconstruction](HoareResidueReconstruction.lean): `CrtUnits`, every coefficient contribOf(resProd(P), pAt(i)) is 1 modulo pAt(i), rebuilds a number below resProd(P) from its residues and holds for distinct primes. Since 2026-10-11 the parsed `requires` states it, as its 65th and last conjunct `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`crtClause`); at a context that carries the tables the parsed clause is the law (`holds_crtClause_iff`). No other clause gives it: a table that lists one prime twice satisfies all of them and fails the law (`not_crtUnits_of_repeated`).
 
 ## Continue
 

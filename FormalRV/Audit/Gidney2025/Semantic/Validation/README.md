@@ -4,13 +4,13 @@
 
 Connect the certified RSA-2048 residue data to the parsed requirements and the compiled program’s specification. Regression modules preserve counterexamples and contract boundary checks.
 
-**Example.** An admissible small witness shows consistency; PaperPointRequires separately establishes all 64 parsed requirements at the paper parameter point (the RSA-2048 instance `Resource/Inputs/Instance/rsa2048.inputs`: 21,696 primes, one window-logarithm table `DLW`, `trunc = N >> 2015`).
+**Example.** An admissible small witness shows consistency; PaperPointRequires separately establishes all 65 parsed requirements at the paper parameter point (the RSA-2048 instance `Resource/Inputs/Instance/rsa2048.inputs`: 21,696 primes, one window-logarithm table `DLW`, `trunc = N >> 2015`).
 
-[PaperPointTables](PaperPointTables.lean) constructs the arrays, [PaperPointTableLaws](PaperPointTableLaws.lean) proves the two lookup-table conjuncts, [PaperPointRequires](PaperPointRequires.lean) proves admissibility, and [PaperPointEndToEnd](PaperPointEndToEnd.lean) instantiates the compiled specification. Assumption 2 and machine-layout hypotheses remain explicit.
+[PaperPointTables](PaperPointTables.lean) constructs the arrays, [PaperPointTableLaws](PaperPointTableLaws.lean) proves the two lookup-table conjuncts, [PaperPointRequires](PaperPointRequires.lean) proves admissibility (the 65th requirement, that the primes are a residue system, from `paper_point_crtUnits`: the 21,696 certified primes are distinct), and [PaperPointEndToEnd](PaperPointEndToEnd.lean) instantiates the compiled specification. Assumption 2 and machine-layout hypotheses remain explicit.
 
-[PaperPointAccumulator](PaperPointAccumulator.lean) (S2 stage 6, T4 at the point): the 21,696 primes are distinct, so the prime table satisfies the reconstruction law that the parsed requirements do not state, and for every exponent word and mask value the accumulator word is within cyclic distance 168,516 of the ideal word modulo `N >> 2015 = 4,753,864,465`, with no hypothesis left.
+[PaperPointAccumulator](PaperPointAccumulator.lean) (S2 stage 6, T4 at the point): the parsed requirements hold at the point, the reconstruction law among them (finding S12), so for every exponent word and mask value the accumulator word is within cyclic distance 168,516 of the ideal word modulo `N >> 2015 = 4,753,864,465`, with no hypothesis left.
 
-[PaperPointMaskedState](PaperPointMaskedState.lean) (S2 stage 6, T5 and T6 at the point): the program's masked state is within squared distance 2·168,516/2^28 (about 1.26e-3) of the ideal masked state, and √progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355 in amplitude, with no hypothesis left. The ideal word's mass itself is not bounded here.
+[PaperPointMaskedState](PaperPointMaskedState.lean) (S2 stage 6, T5 and T6 at the point): the program's masked state is within squared distance 2·168,516/2^28 (about 1.26e-3) of the ideal masked state, and √progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355 in amplitude, with no hypothesis left. The masses are those of the parsed `outcomes` event, the good-pair test at the two record words as recorded (finding S14). The ideal word's mass itself is not bounded here.
 
 <details>
 <summary>Proof modules (9)</summary>

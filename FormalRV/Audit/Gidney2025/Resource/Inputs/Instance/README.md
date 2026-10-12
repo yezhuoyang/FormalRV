@@ -4,7 +4,7 @@
 finding S2 ([audit](../../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md#s2-assumption2gap-appears-false-where-it-is-used)).
 It is the single source of the point's values: the resource VM reads it as `--inputs`, and Lean's paper
 point states the same values (`Semantic/Validation/PaperPointTables.params`, with `dim = recTop + 2*2^64 + 1`,
-which this file does not bind). `PaperPointRequires.paper_point_satisfies_parsed_requires` proves all 64
+which this file does not bind). `PaperPointRequires.paper_point_satisfies_parsed_requires` proves all 65
 conjuncts of `main`'s parsed `requires` at them, the table conjuncts included.
 
 The file uses the VM's `--inputs` format (`ftq_vm/SYMBOLIC_OCAML.md`): one `key=value` binding per line,

@@ -11,7 +11,7 @@ owners (formalrv-e1, formalrv-17).
 | # | Severity | Finding | Status |
 |---|---|---|---|
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
-| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved on branch `g25-s2-stage6b-20261011` (√progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7–T9 and the swap of the hypothesis still to do, and S14 must be decided before T8–T9 |
+| S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved on branch `g25-s2-stage6b-20261011` (√progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7–T9 and the swap of the hypothesis still to do (S12 and S14 are installed in the program text and in Lean) |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); three of them are red on stale lists; the Lean job runs by hand and on pull requests, and whether it finishes on a hosted runner is not known yet |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
@@ -21,9 +21,9 @@ owners (formalrv-e1, formalrv-17).
 | S9 | high | Protocol rules enforced only by the Python VM are not checked by the evaluator of record | per-rule investigation, then port (owner decision 2026-10-11) |
 | S10 | medium | Paper figures and audit verdicts that rest on Python evaluators | to be re-derived from the OCaml VM (owner decision 2026-10-11) |
 | S11 | low | Encoded blocks allocated in a copied loop body are printed without `patch`, so the VM does not count them as encoded blocks | fix written by the compiler lane (`a9b55640`, landing after the reference round); on the current Gidney2025 point only the block-time totals move, by 0.0012% |
-| S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; to be installed with the compiler lane after the current proof unit |
+| S12 | medium | The Gidney2025 program's `requires` never say that the primes of the residue system are distinct: a table that lists one prime twice satisfies every clause, and the reconstruction then fails | found by the proof of T4 (2026-10-11); true at the paper point (`paper_point_crtUnits`); owner decision (2026-10-11): the program states it, a 65th conjunct of `main.spec.prog`; installed in the program text and in Lean the same day (`crtUnits_of_top`; T4–T6 have forms with no hypothesis on the tables) |
 | S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the documented controls of twelve example folders are 242 cases since `a3107030`, and the README sentences the VM contradicted are corrected; the refused listings themselves are open |
-| S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found while scoping T7 (2026-10-11), confirmed by the program's lane from the program text; owner decision the same day: drop `wordRev`; the text is prepared with the S12 conjunct, the Lean side is to do |
+| S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found while scoping T7 (2026-10-11), confirmed by the program's lane from the program text; owner decision the same day: drop `wordRev`; installed in the program text and in Lean (`goodM` and `t_source_outcome_iff` state the event at the record words); the bound for the banded readout (T7) and T8–T9 are still to do |
 | S15 | low | In the Gidney2025 and GE2021 listings a guarded body started before the read of its selector ended (93 of 106 and 139 of 140 guards); the VM does not check it | found by the comparison of the Python tests with the OCaml VM (S9, section 8 of the rule report); fixed in the compiler (`7a7f335c`) and the current Gidney2025 point re-recorded (`16d038ce`, 2026-10-11); the other recorded listings still carry early guards until recompiled; the VM's report-only count to follow |
 
 ## S1. The paper-point theorems were vacuous
@@ -360,6 +360,22 @@ a wrong value. To do: the line and the regenerated `.qppm` and `.qec` stages in 
 case of `paper_point_satisfies_parsed_requires`, `CrtUnits` derived from the parsed `requires`, and T4 without the hypothesis;
 after the proof unit that is running against today's text, so that the 139 modules that read the program re-elaborate once.
 
+**Lean side done (2026-10-11).** The text carries the conjunct (`main.spec.prog`, regenerated `main.spec.qppm`; the `.qec` does not
+carry the program's `requires`). In Lean:
+- the clause and its meaning: `HoareResidueReconstruction.crtClause` is the parsed text of the conjunct, and
+  `holds_crtClause_iff` proves that at a context carrying the tables it holds exactly when `CrtUnits` does (each prime at least 2);
+- the pin and the derivation: `TopFramed.c64 : conj 64 trow.requires = crtClause` (`rfl` against the parse) and
+  `TopFramed.crtUnits_of_top`, which gives `CrtUnits T (u "P")` from the parsed `requires` (`Composition/AccumulatorDeviation`);
+- T4–T6 without the hypothesis: `eA_near_eI_of_top`, `eA_near_eI_on_S2_of_top`, `wordDist_eA_eI_le_of_top`,
+  `sqrt_progMass_ge_of_top`, `progMass_ge_sq_of_top`. The forms with `hcrt : CrtUnits …` are kept: `eA_near_eI_of_crtUnits`,
+  `eA_near_eI_on_S2`, `wordDist_eA_eI_le`, `sqrt_progMass_ge_of_crtUnits`, `progMass_ge_sq_of_crtUnits`;
+- the two points: the 65th case of `ResourceWitnessAdmissible.adm_of_tables` from `adm_crtUnits` (the six fixture primes are
+  distinct), and of `PaperPointRequires.paper_point_satisfies_parsed_requires` from `paper_point_crtUnits`, which moved into
+  `PaperPointRequires.lean` under its name. The paper point's T4–T6 (`paper_point_accumulator`, `paper_point_masked_distance`,
+  `paper_point_sqrt_progMass`) now go through the forms from the `requires`;
+- the count pins read 65 (`WitnessPoint.conjunct_count`, `gidney2025_requires_conjunct_count`, `TopFramed.nconj_t`,
+  `HoareArithmeticAdmission.tab_mem`). No conjunct changed its index.
+
 ## S13. Examples the evaluator of record refuses (found by the deletion of the Python drivers, 2026-10-11)
 
 The owner's decision of 2026-10-11 deleted the Python audit drivers and the JSON records they wrote (`2e3b9a32`: 173 Python
@@ -471,6 +487,26 @@ still the frequency, and the 1/8 has to be argued for that transform (T7).
 resource figure and no point folder moves). To do: the Lean side (`TopOutcome`, `TopDist.goodM`, `TopDist2` and what imports
 them), then T7 for the banded readout, T8 and T9 for the corrected event. The outcome event of Cain–Xu reads its record bands
 directly; GE2021's top specification has no `outcomes` column.
+
+**Lean side done (2026-10-11).** The text carries the event (`main.spec.prog`, regenerated `main.spec.qppm`). In Lean:
+- the parsed event: `TopOutcome.tPred` is the parse (`t_outcomes`, `rfl`) with the two record bands in place of `wordRev` of them;
+  `t_source_event_iff` and `t_source_outcome_iff` read it as `EHGoodPair (mx − my) my ehLogD w₁ w₂ ∧ w₁ ≠ 0` with `w₁`, `w₂` the
+  two record words (`bitWord`, record `base + j` at bit `j`), and no `bitReverseVal`;
+- on the record distribution: `TopDist.goodM u M = EHGoodPair (mx − my) my ehLogD (M % 2^mx) (M / 2^mx) ∧ M % 2^mx ≠ 0`, and
+  `TopDist2.top_outcome_iff`, `TopRow4.top_outcomes_iff` state `1/8 ≤ Σ_M [goodM M]·topDist M` for it;
+- the top theorems keep their structure and the hypothesis `Assumption2Gap` (`TopRow4.top_outcomes_of_gap`,
+  `Compilation/{TopSemantic,ArtifactMeetsSpec,ArtifactMeetsSpecCT,EndToEnd,PrintedSpec}`, `Validation/PaperPointEndToEnd`);
+- the copies for the resource row `gTopReq`: `OutcomesChain.source_event_iff`, `source_outcome_iff`, and the shared
+  anti-vacuity results of `Audit/Semantic/Shared`: `TrivialFails.g25Pred` (the pin of the parsed event, without `g25Word1`,
+  `g25Word2`), `ShorSucceedsWithBoundedProbability.g25_first_word_is_a_band_read` (was `…_is_a_wordRev_of_a_band`) and
+  `zeros_record_fails_the_event` (an all-zero record fails the event because the band `c[cb, cb + mx)` reads 0), so a
+  trivial circuit still fails the column (`trivial_program_fails_the_gidney2025_obligation`, statement unchanged);
+- what still uses the reversal: `gQftMeasure`'s own `ensures` (`wordRev(w, r)` on the data wires; `HoareQftMeasureValues`,
+  `QftFramedParse`, `OutcomesChain.readout_reverse_eq`), which is correct and unchanged, and two facts about the program's
+  `wordRev` define that the event no longer uses (`ShorSucceedsWithBoundedProbability.gWordRev_lookup`, `wordRev_of_zero`).
+
+`FormalRV.Targets.Gidney2025` and `FormalRV.Targets.AuditShared` build with both changes (5,766 jobs, no error; 1,043 modules
+re-elaborated). Not done: T7 for the banded readout, T8 and T9; `Assumption2Gap` is still a hypothesis nothing discharges.
 
 ## S15. Guarded bodies started before their selector was read (numbered 2026-10-11; first reported under S9)
 
