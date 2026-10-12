@@ -1,0 +1,247 @@
+listing l1
+| machine { qubits: 256 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget lad[data: 256, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 600 ns:
+|   case sel:
+|     0:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 0]
+|     1:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 1]
+|     2:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 2]
+|     3:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 3]
+|     4:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 4]
+|     5:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 5]
+|     6:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 6]
+|     7:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 7]
+|     8:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 8]
+|     9:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 9]
+|     10:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 10]
+|     11:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 11]
+|     12:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 12]
+|     13:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 13]
+|     14:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 14]
+|     15:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 15]
+|     16:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 16]
+|     17:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 17]
+|     18:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 18]
+|     19:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 19]
+|     20:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 20]
+|     21:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 21]
+|     22:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 22]
+|     23:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 23]
+|     24:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 24]
+|     25:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 25]
+|     26:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 26]
+|     27:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 27]
+|     28:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 28]
+|     29:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 29]
+|     30:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 30]
+|     31:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 31]
+|     32:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 32]
+|     33:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 33]
+|     34:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 34]
+|     35:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 35]
+|     36:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 36]
+|     37:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 37]
+|     38:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 38]
+|     39:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 39]
+|     40:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 40]
+|     41:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 41]
+|     42:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 42]
+|     43:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 43]
+|     44:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 44]
+|     45:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 45]
+|     46:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 46]
+|     47:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 47]
+|     48:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 48]
+|     49:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 49]
+|     50:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 50]
+|     51:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 51]
+|     52:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 52]
+|     53:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 53]
+|     54:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 54]
+|     55:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 55]
+|     56:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 56]
+|     57:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 57]
+|     58:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 58]
+|     59:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 59]
+|     60:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 60]
+|     61:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 61]
+|     62:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 62]
+|     63:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 63]
+|     64:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 64]
+|     65:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 65]
+|     66:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 66]
+|     67:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 67]
+|     68:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 68]
+|     69:
+|       @0 ns H data[dbase + 100]
+|       @200 ns H data[dbase + 69]
+|   @400 ns H data[dbase + 5]
+| spec program:
+|   resource { qubits: 256 total, runtime: 84000 ns }
+| program[data: 256, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 70 every 600 ns:
+|     @0 ns call lad(m, 0)
+|   for 0 <= n < 70 every 600 ns:
+|     @42000 ns call lad(69 - n, 0)
+
+case join_holds_repeated_windows_once
+  of l1
+  note every arm starts with the same gate on data[dbase + 100] and has one gate of its own; a statement of the gadget follows the `case` in the same frame; two loops select the same 70 arms through two selector expressions. The join of the arms holds the repeated window once and is kept for the second loop: 420 statements written out give the same figures; with the arm memo and the join off the walk visits 288 nodes
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=84000 peak_qubits_upper_bound=256 dynamic_instruction_count=420 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=160
+
+case join_holds_repeated_windows_once.statement_inside_an_arm_window
+  of l1
+  after 216 |   @250 ns H data[dbase + 3]
+  note arm 3 holds data[dbase + 3] from 200 ns to 300 ns; a statement of the same frame at 250 ns on that qubit meets the joined windows
+  expect status=ERROR code=QUBIT_BUSY line=217
+
+case join_holds_repeated_windows_once.statement_inside_the_repeated_window
+  of l1
+  after 216 |   @50 ns H data[dbase + 100]
+  note the window every arm repeats (data[dbase + 100], 0 ns to 100 ns) is held once in the join and still reserves the qubit
+  expect status=ERROR code=QUBIT_BUSY line=217
+
+case join_holds_repeated_windows_once.statement_at_the_window_end
+  of l1
+  after 216 |   @100 ns H data[dbase + 100]
+  note at 100 ns the repeated window has ended: the statement is admitted, counted once per call (560 statements), and runs beside no gate of an arm although the join's services are the arms' maxima laid over the whole `case` (two gates at once is the bound reported)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=84000 peak_qubits_upper_bound=256 dynamic_instruction_count=560 services=2,0,0,0,0,0 no-findings

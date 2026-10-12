@@ -4527,6 +4527,34 @@ let interpret source =
        if List.exists (fun n -> Hashtbl.mem input_tables n || Hashtbl.mem bounded_tables n) names then None
        else Some names) in
      Hashtbl.replace arm_names arm.line r; r in
+ (* The join of a `case`'s arms. Two things, both off under FORMALRV_VM_NO_CASE_JOIN=1.
+    (1) The arms' qubit windows are joined as one list, and the frame that holds the `case` checks
+    every entry. Arms of one gadget repeat many entries exactly (a fan ladder's 1,480 arms all
+    build the same fan-out on the same ancillas at the same times). An entry equal to an earlier
+    one, the same site over the same window, is left out: in the frame's check it has the same
+    time, line and owner as that earlier entry and is handled directly after it, where it finds
+    the site already borrowed, reserves it again for the same owner until the same time, and adds
+    a use the window hull already has. The first of each kept entry stays where it was.
+    (2) The joined summary is computed from the arms' summaries and from nothing else. When every
+    arm was found in the arm memo or put there, the arms' keys name those summaries, and the join
+    is kept under the list of keys (a few dozen joins: each can hold a million windows). Under
+    FORMALRV_VM_ARM_MEMO_CHECK=1 a kept join is computed again on every use and compared. *)
+ let case_join_on=Sys.getenv_opt "FORMALRV_VM_NO_CASE_JOIN"<>Some "1" in
+ let case_memo=Hashtbl.create 64 and case_memo_old=ref (Hashtbl.create 1) and case_limit=24 in
+ let case_find key = match Hashtbl.find_opt case_memo key with
+   | Some _ as r -> r
+   | None -> (match Hashtbl.find_opt !case_memo_old key with
+     | Some v as r -> Hashtbl.remove !case_memo_old key; Hashtbl.add case_memo key v; r
+     | None -> None) in
+ let case_add key v =
+   if Hashtbl.length case_memo>=case_limit then (case_memo_old:=Hashtbl.copy case_memo; Hashtbl.reset case_memo);
+   Hashtbl.add case_memo key v in
+ let same_windows_once (l:(site*Z.t*Z.t) list) =
+   if not case_join_on then l else (
+     let seen=Hashtbl.create 4096 in
+     let kept=List.filter (fun w -> if Hashtbl.mem seen w then false else (Hashtbl.add seen w (); true)) l in
+     if Sys.getenv_opt "V44_TRACE"=Some "8" then Printf.eprintf "CASE_JOIN windows %d kept %d\n%!" (List.length l) (List.length kept);
+     kept) in
  if Sys.getenv_opt "V44_TRACE"=Some "6" then at_exit (fun () ->
    Printf.eprintf "SIZES residue_info %d residue_capable %d relational %d loop_ranges %d abstract_bounds %d borrow_ids %d sum_memo %d summaries %d+%d param_summaries %d+%d wide_failed %d relational_memo %d expression_cache %d exact_call_lines %d no_residue %d heapMB %d residue_info %d envelope_ranges %d measured %d abstract %d diag %d probe %d
 %!"
@@ -4838,15 +4866,15 @@ let interpret source =
         let arm_walk (arm:node) =
           let base=current_base () in
           let plain () = frame_base_in:=base; walk stack env bounds arm.children in
-          if not arm_memo_on || base<>None || !cm_root_next || stack=[] || !pins<>[] then plain () else
+          if not arm_memo_on || base<>None || !cm_root_next || stack=[] || !pins<>[] then plain (),None else
           match names_of_arm arm with
-          | None -> plain ()
+          | None -> plain (),None
           | Some names ->
             (* The walk's own lookup: a binding of this frame (a loop binder, a class symbol, a
                single trip's number, a shared expression) comes before a formal or a global of the
                same name, so it is the binding's value that the key holds. *)
             let values=List.filter_map (fun n -> Option.map (fun v -> n,v) (lookup_var env n)) names in
-            if List.exists (fun (_,(a:affine)) -> List.exists (fun (v,_) -> not (is_param v)) a.terms) values then plain () else
+            if List.exists (fun (_,(a:affine)) -> List.exists (fun (v,_) -> not (is_param v)) a.terms) values then plain (),None else
             let key=arm.line,values,
               (List.length stack, !speculation>0, !validate_resources, !collect_violations, !exact_footprints) in
             (match gen_find arm_memo arm_memo_old key with
@@ -4857,11 +4885,13 @@ let interpret source =
                  let again=plain () in
                  if (try compare again s<>0 with Invalid_argument _ -> true) then
                    fail arm.line "INTERNAL" "arm memo: the kept summary of this arm differs from its walk");
-               diag_bump diag_walks "arm reused"; s
-             | None -> let s=plain () in gen_add arm_memo arm_memo_old key s; s) in
-        let arms=List.map (fun (label,(arm:node)) -> label, arm_walk arm) arms in
+               diag_bump diag_walks "arm reused"; s,Some key
+             | None -> let s=plain () in gen_add arm_memo arm_memo_old key s; s,Some key) in
+        let walked=List.map (fun (label,(arm:node)) -> label, arm_walk arm) arms in
+        let arms=List.map (fun (label,(s,_)) -> label,s) walked in
         List.iter (fun (_,s) -> if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
           fail line "CASE_RETURNS_STORAGE" "a case arm transfers storage; arms must close their own allocations") arms;
+        let joined () =
         let ss=List.map snd arms in
         let start=List.fold_left (fun a s -> Z.min a s.start) (List.hd ss).start ss
         and finish=List.fold_left (fun a s -> Z.max a s.finish) (List.hd ss).finish ss in
@@ -4871,7 +4901,7 @@ let interpret source =
         let merge f=List.concat_map f ss in
         let ports={borrowed=merge_sites line (merge (fun s->s.ports.borrowed));returned=[];consumed=[];
           private_names=merge_sites line (merge (fun s->s.ports.private_names));
-          windows=merge (fun s->List.map (fun (x,f,l)->(x,rel f,rel l)) s.ports.windows);unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
+          windows=same_windows_once (merge (fun s->List.map (fun (x,f,l)->(x,rel f,rel l)) s.ports.windows));unwindowed=merge_sites line (merge (fun s->s.ports.unwindowed));
           rreads=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rreads);rraw=merge (fun s->List.map (fun (x,(a,b))->(x,(rel a,rel b))) s.ports.rraw);
           rwrites=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rwrites);rdecodes=merge (fun s->List.map (fun (x,a)->(x,rel a)) s.ports.rdecodes);
           pf=pf_join (List.map (fun s->(pf_map Fun.id rel s.ports.pf,List.map (fun (x,a)->(x,rel a)) s.ports.rwrites)) ss)} in
@@ -4887,6 +4917,20 @@ let interpret source =
           envelope=envelope_max (List.map (fun s->s.envelope) ss);
           (* absorbed at [start]: the arms' windows relative to it *)
           busy=busy_rel start (busy_hull (List.map (fun s->s.busy) ss))} in
+        start,finish,spans,combined in
+        (* The joined summary is a function of the arms' summaries alone. When every arm came from
+           the arm memo or went into it, the arms' keys name those summaries, and the join is kept
+           under them. *)
+        let start,finish,spans,combined =
+          if not case_join_on || List.exists (fun (_,(_,k)) -> k=None) walked then joined () else (
+            let keys=List.map (fun (_,(_,k)) -> Option.get k) walked in
+            let key=List.fold_left (fun h k -> h*31+Hashtbl.hash k) line keys,keys in
+            match case_find key with
+            | Some r ->
+              if arm_memo_check && (try compare (joined ()) r<>0 with Invalid_argument _ -> true) then
+                fail line "INTERNAL" "case memo: the kept join of these arms differs from their join";
+              diag_bump diag_walks "case join reused"; r
+            | None -> let r=joined () in case_add key r; r) in
         only_case:=(match sel_opt with Some sel -> Some (sel, spans) | None -> None);
         absorb line start (Z.sub finish start) combined
         end))
@@ -6336,6 +6380,7 @@ let interpret source =
      Hashtbl.reset param_summaries; param_summaries_old:=Hashtbl.create 1;
      Hashtbl.reset templates; Hashtbl.reset wide_failed;
      Hashtbl.reset arm_memo; arm_memo_old:=Hashtbl.create 1;
+     Hashtbl.reset case_memo; case_memo_old:=Hashtbl.create 1;
      Hashtbl.reset param_failures; Hashtbl.reset param_successes in
    let saved_actions= !actions and saved_structured= !structured and saved_inferred= !inferred
    and saved_nodes= !seen_nodes and saved_hits= !cache_hits and saved_adds= !cache_adds and saved_drops= !cache_drops
