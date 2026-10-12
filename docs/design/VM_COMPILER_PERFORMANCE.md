@@ -121,6 +121,51 @@ there, the listing being superseded).
 - An earlier run on M6 ended in `NONUNIFORM_LOOP` (below); whether the decoded program has that loop shape is not known until
   it has a listing.
 
+## 2026-10-12: the Cain–Xu listing in the VM: case arms, their join, loop names
+
+The decoded-lookup program's listing (7.45 million lines, 706 MB) is 6.6 million lines of three fan-ladder gadgets, each one
+`case` of 1,480 arms (LP24 is a [[5278, 1480, 24]] code: one arm per logical qubit of a block, 800 to 2,200 gates each), plus
+seven logical-frame gadgets of the same shape. A `case` whose selector varies walks every arm it takes as a closed frame and
+joins the arms as alternatives. Where the time went, measured on the whole one-zone listing at the paper point (run of
+101 minutes on the VM with the arm memo only, stopped): fanLadderX 3,043 cpu-s in 96 walks, logicalFrameX_c 1,663 s in 96,
+fanLadderZ 474 s in 82, logicalFrameZ_c 281 s in 83: 95.8% of the first 5,700 cpu-s.
+
+| Change | What it keeps or avoids | Switch for the former behaviour |
+|---|---|---|
+| Arm memo (`arm_memo`) | The summary of an arm whose statements are leaves, under the arm's line, the values of the names its lines mention (numbers or parameter expressions only: never a loop symbol), the frame depth and the walk's modes. | `FORMALRV_VM_NO_ARM_MEMO=1` |
+| Join of a `case` (`case_memo`, `same_windows_once`) | An entry of the joined window list equal to an earlier one is held once (in a frame's check the second is a repetition of the first: same time, line, owner). The joined summary is kept under the list of the arms' memo keys and looked up before any arm is walked. | `FORMALRV_VM_NO_CASE_JOIN=1` |
+| Loop names (`loop_symbol`) | A loop's index symbol is named by the loop (line, frame depth, bounds) instead of a fresh number per walk, so a call summary keyed by an inner loop's symbol is found again by the next walk of the enclosing gadget. | `FORMALRV_VM_FRESH_LOOPS=1` |
+| Refusal counting (`param_walk_once`) | A parametric walk refused on an operand that is not affine in indices of enclosing loops is not counted among the three refusals after which a gadget is walked exactly from then on. | `FORMALRV_VM_PARAM_COUNTS_LOOP_REFUSALS=1` |
+| Operand overlap, route lookup | The overlap check of a long operand list by sorting; the live route of a gate operand by binary search. Same answers and refusals. | none |
+
+**Check mode.** `FORMALRV_VM_ARM_MEMO_CHECK=1` walks every reused arm again and joins every kept join again, compares (ignoring
+the serial number that ends the name of a deferred disjointness obligation), and on a difference prints
+`FORMALRV_VM_ARM_MEMO_CHECK: line N: ...` on stderr and ends the process with exit code 86. It must not be a refusal: a refusal
+inside a parametric or widened walk is taken by that walk's fallback and the run would end with a normal verdict. (The first
+form of the check did raise a refusal; it reported nothing inside parametric walks. Found on 2026-10-12 before any figure
+was taken from it.)
+
+**Which of these change a derivation and which only keep one.** The arm memo, the join and the two constant-factor changes
+return what a walk would compute. The loop names also make two tables hold across walks of a loop that used to be relearnt
+by each walk (`exact_call_lines`: a declined argument abstraction; `wide_failed`: a refused attempt under the loop's whole
+range), and the refusal counting changes whether a later call is walked with parameters or exactly. In both cases each of
+the two walks is one the VM already makes and is sound by itself; a figure could differ where the two differ (an abstracted
+selector charges the largest arm of its range, an exact one the arms taken). The comparison that decides it is each paper's
+listing under the default and under the switch.
+
+**What an arm-cut listing is.** For timing and for comparing two binaries or switches where the full listing does not fit in
+memory beside other work, every one-`case` gadget is cut to a chosen set of arm labels (a selector outside them selects
+nothing). It is a different program of the same nesting: no figure from it is a Cain–Xu figure.
+
+**The inverse QFT.** Its cost is not in these gadgets. A rotation is 320 to 412 items; a two-wire item gadget (2,690 to 5,376
+lines) reaches a ladder's selector through both wires, so the wires stay numbers in its key, and it is walked once per pair
+of wires: 3,029 values of the index times up to 31 distances times four item gadgets at 80 to 300 ms each, about 13 hours.
+One item walk is 60% frame check and 25% operand evaluation with no single cost in either. Keeping an item's summary "for any
+arm" would not be the same result: arms are not uniform (816 to 2,180 gates in fanLadderX), and alternatives are charged at
+their largest. What removes the cost is the listing's form: with the read loop printed by distance (the index a loop symbol,
+the distance loop's bounds numbers, no table index or placement product reading the index) the VM walks it by ranges of the
+index; a hand-printed form of it was taken that way without a refusal (2026-10-12). The cost of a range is not measured yet.
+
 ## How to profile
 
 * VM: `FORMALRV_VM_MEMPROF=FILE[:RATE]` writes an allocation profile by call stack (`Gc.Memprof`);
