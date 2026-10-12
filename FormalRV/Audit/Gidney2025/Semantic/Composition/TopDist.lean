@@ -28,11 +28,12 @@ open QftMeasureFramed (mrow Wr Bn)
 open ApproxFramed (arow aFuel)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 
-/-- the parsed event on the two readout words `M % 2^mx` and `M / 2^mx` -/
+/-- the parsed event on the two readout words `M % 2^mx` and `M / 2^mx`, as recorded: the
+Ekerå–Håstad good-pair test at the two measured frequencies, the first nonzero (finding S14: no
+bit reversal of the record words) -/
 def goodM (u : String → Nat) (M : Nat) : Prop :=
-  EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD")
-      (bitReverseVal (u "mx") (M % 2 ^ u "mx")) (bitReverseVal (u "my") (M / 2 ^ u "mx")) ∧
-    bitReverseVal (u "mx") (M % 2 ^ u "mx") ≠ 0
+  EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD") (M % 2 ^ u "mx") (M / 2 ^ u "mx") ∧
+    M % 2 ^ u "mx" ≠ 0
 
 /-- ★ the weight of the readout words `M`: the trace of branch `M`'s family -/
 noncomputable def topDist (T : Tables) (u : String → Nat) (M : Nat) : ℝ :=

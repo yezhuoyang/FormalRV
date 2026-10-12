@@ -19,8 +19,8 @@
 
       assumes   {{ |0⟩_q[0, top) }}
       ensures   {{ |0⟩_dlogBand ⊗ |0⟩_accBand }}
-      outcomes  Pr[ ehGoodPair(mx-my, my, ehLogD, wordRev(mx,·), wordRev(my,·))
-                    ∧ wordRev(mx,·) ≠ 0 ] ≥ 1/8
+      outcomes  Pr[ ehGoodPair(mx-my, my, ehLogD, c[cb, cb+mx), c[cb+mx+…, …+my))
+                    ∧ c[cb, cb+mx) ≠ 0 ] ≥ 1/8
 
   ★ So "the `.prog` is correct" and "the algorithm factors `N`" are not two tracks: the `outcomes`
   line IS the Ekerå–Håstad good-pair claim, and what remains is number theory.  This file states
@@ -88,7 +88,7 @@ theorem top_block_is_the_program : gTopReq.unit = "gidney2025" := rfl
 
 /-- ★ **THE ARTIFACT'S TOP-LEVEL CLAIM IS A LOWER-BOUNDED EVENT PROBABILITY.**  Its `outcomes` line
 is a single `Pr[ … ] ≥ …` — the Ekerå–Håstad good-pair bound.  (The predicate carries the `∧
-wordRev(mx,·) ≠ 0` conjunct INSIDE the `Pr[…]`, which is why this is one `prPred` and not an
+c[cb, cb+mx) ≠ 0` conjunct INSIDE the `Pr[…]`, which is why this is one `prPred` and not an
 `Outcomes.and`.) -/
 theorem top_outcomes_is_a_probability_lower_bound :
     ∃ pr bound, gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound :=

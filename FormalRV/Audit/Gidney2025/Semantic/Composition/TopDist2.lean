@@ -28,13 +28,13 @@ open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 theorem event_key (u : String → Nat) (c : Ctx) (hrb : c.recBase = u "top")
     (i : Fin (2 ^ u "dim")) :
     (EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD")
-        (bitReverseVal (u "mx") (bitWord (fun j ↦
-          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx")))
-        (bitReverseVal (u "my") (bitWord (fun j ↦ nat_to_funbool (u "dim") i.val
+        (bitWord (fun j ↦
+          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx"))
+        (bitWord (fun j ↦ nat_to_funbool (u "dim") i.val
           (c.recBase + (u "cb" + u "mx" +
-            (u "mx" - 1) * (u "gradBits" - 1) + j))) (u "my"))) ∧
-        bitReverseVal (u "mx") (bitWord (fun j ↦
-          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx")) ≠ 0) ↔
+            (u "mx" - 1) * (u "gradBits" - 1) + j))) (u "my")) ∧
+        bitWord (fun j ↦
+          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx") ≠ 0) ↔
       goodM u (keyL (W6 u) (labelOf (u "dim") i)) := by
   have e1 : bitWord (fun j ↦ nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j)))
       (u "mx") = bitWord (fun j ↦ labelOf (u "dim") i (q1B u + j)) (u "mx") := by
@@ -80,8 +80,8 @@ theorem top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
       (1 / 8 : ℝ) ≤ ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
         if goodM u M then topDist T u M else 0 := by
   have hrecs := N.recs; have hrtop := N.recTop; have hrd := N.recDim
-  have hmy := N.my1; have hg2 := N.g2
-  rw [t_source_outcome_iff F3 (u "dim") c u hu hm hmy (by omega) (by rw [hrb]; omega)]
+  have hg2 := N.g2
+  rw [t_source_outcome_iff F3 (u "dim") c u hu hm (by omega) (by rw [hrb]; omega)]
   have hW6lt : ∀ w ∈ W6 u, w < u "dim" := by
     intro w hw
     unfold W6 at hw
@@ -93,13 +93,13 @@ theorem top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
       simp only [Q2, HoareQftMeasureValues.inst, v2, q2B, q1B] at hj ⊢; simp at hj ⊢; omega
   have hsum : (∑ i : Fin (2 ^ u "dim"),
       if EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD")
-        (bitReverseVal (u "mx") (bitWord (fun j ↦
-          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx")))
-        (bitReverseVal (u "my") (bitWord (fun j ↦ nat_to_funbool (u "dim") i.val
+        (bitWord (fun j ↦
+          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx"))
+        (bitWord (fun j ↦ nat_to_funbool (u "dim") i.val
           (c.recBase + (u "cb" + u "mx" +
-            (u "mx" - 1) * (u "gradBits" - 1) + j))) (u "my"))) ∧
-        bitReverseVal (u "mx") (bitWord (fun j ↦
-          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx")) ≠ 0
+            (u "mx" - 1) * (u "gradBits" - 1) + j))) (u "my")) ∧
+        bitWord (fun j ↦
+          nat_to_funbool (u "dim") i.val (c.recBase + (u "cb" + j))) (u "mx") ≠ 0
       then (ρ6 u CA CM CP C1 C2 i i).re else 0) =
       ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")), if goodM u M then topDist T u M else 0 := by
     rw [Finset.sum_congr rfl (fun i _ ↦ if_congr (event_key u c hrb i) rfl rfl),

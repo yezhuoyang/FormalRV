@@ -10,9 +10,11 @@ exact part of theorem T7; finding S14).
 frequency `r`: `qφ Q r f = exp(2πi · xw · r / 2^w) / √(2^w)` (`qφ_kernel`, from
 `QftReadPhaseKernel.ω_P_kernel`). The reading is the frequency itself, not its bit reversal.
 
-The branch weights `amp6`/`ampK` use `qφ (Q1 u) (M % 2^mx)` and `qφ (Q2 u) (M / 2^mx)`, while the
-parsed event `TopDist.goodM` tests `bitReverseVal mx (M % 2^mx)` and
-`bitReverseVal my (M / 2^mx)`: finding S14 (docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md).
+The branch weights `amp6`/`ampK` use `qφ (Q1 u) (M % 2^mx)` and `qφ (Q2 u) (M / 2^mx)`, and the
+parsed event `TopDist.goodM` tests the same two words, `M % 2^mx` and `M / 2^mx`, as recorded.
+Until 2026-10-11 the program's `outcomes` column applied `wordRev` to them and the event tested
+their bit reversals: finding S14 (docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md), repaired in the
+program text by the owner's decision.
 -/
 
 set_option autoImplicit false

@@ -6,13 +6,24 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessAdmis
 (`cl = 18`, disjoint table regions, constructed tables, the instance tables `admTables`) every
 section hypothesis of `TopRow4` holds
 and the parsed `gidney2025` `requires` holds at the row's own fuel, so `top_row`, `top_lowering`
-and `top_outcomes_iff` apply to an actual context.
+and `top_outcomes_iff` apply to an actual context. The `requires` has 65 conjuncts: the last one,
+that the primes are a residue system (finding S12 of
+docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md), holds at the witness because its six primes are
+distinct (`ResourceWitnessConjuncts.adm_crtUnits`).
+
+What `top_outcomes_iff` states at this context: the parsed `outcomes` column is the bound
+`1/8 ≤ progMass`, the mass of the readout words `M` with
+`EHGoodPair (mx - my) my ehLogD (M % 2^mx) (M / 2^mx) ∧ M % 2^mx ≠ 0` (`TopDist.goodM`): the
+good-pair test at the two record words as recorded, which are the measured frequencies (finding
+S14; until 2026-10-11 the program applied `wordRev` to them).
 
 Not covered: `top_outcomes_of_gap` also assumes `Assumption2Gap`, which nothing here (or anywhere)
 shows to hold. The audit's estimate that it fails (a good-outcome mass of about 0.19-0.20 against
-the 0.35 the hypothesis needs, docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S2) was made at the
-witness before the repair of that finding (two primes, unreduced accumulator); it has not been
-redone at this witness (six primes, `trunc = modN // 2^shT`, accumulator modulo `trunc`).
+the 0.35 the hypothesis needs, S2 of the audit) was made at the witness before the repair of that
+finding (two primes, unreduced accumulator); it has not been redone at this witness (six primes,
+`trunc = modN // 2^shT`, accumulator modulo `trunc`), nor since the event was corrected (S14). The
+derivation that is to replace the hypothesis (T7 to T9 of docs/design/GIDNEY2025_S2_REPAIR.md) is
+not done.
 -/
 
 set_option autoImplicit false

@@ -22,7 +22,7 @@ The artifact's global `noise` specification (`qppm_noise_def`) and its `spec pro
     assumes   {{ |0⟩_q[0, dim) }}
     ensures   {{ |0⟩ on the discrete-log rail ⊗ |0⟩ on the accumulator rail }}
               within ||Tr_anc(.)||_1 <= E + 2 * (pL * N_L + pT * N_T + pI * N_I)
-    outcomes  Pr[ ehGoodPair(…) ∧ wordRev(…) ≠ 0 ]  ≥  1/8 - E - (pL * N_L + pT * N_T + pI * N_I)
+    outcomes  Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  1/8 - E - (pL * N_L + pT * N_T + pI * N_I)
 
 with `E = Σ rv_i < gradBits . synthEps[gradBits - (rv_i + 1) + 1]` the synthesis error of the
 phase-gradient preparation, the only gadget that requests rotation synthesis, and

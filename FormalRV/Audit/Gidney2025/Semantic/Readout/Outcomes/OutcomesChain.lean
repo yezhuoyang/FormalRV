@@ -13,6 +13,12 @@ used a window hypothesis that the current event reader makes contradictory.
 Their generic copies and the wrapper assuming an entire chain have been removed.
 The checks below retain the actual source bindings and the regression that matters:
 the probability reader reaches the full extent of the declared record bands.
+
+The event reads the two record words as recorded (finding S14 of
+docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, owner decision 2026-10-11): no bit reversal is
+applied to them in `source_event_iff` and `source_outcome_iff`. `readout_reverse_eq` is a fact
+about `gQftMeasure`'s own `ensures`, which puts `wordRev(w, r)` on the data wires: that decoder
+is the finite-width bit reversal. It is not part of the event.
 -/
 
 set_option autoImplicit false
@@ -97,9 +103,10 @@ open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-open FormalRV.Audit.TrivialFails (g25Band1 g25Band2 g25Word1 g25Word2)
+open FormalRV.Audit.TrivialFails (g25Band1 g25Band2)
 
-/-- The measured-readout decoder is the existing finite-width bit reversal. -/
+/-- The decoder of `gQftMeasure`'s `ensures` (the word `wordRev(w, r)` it leaves on the data
+wires) is the existing finite-width bit reversal of the record word. -/
 theorem readout_reverse_eq (Q : HoareQftMeasureState.Inst) :
     HoareQftMeasureValues.revN Q = bitReverseVal Q.w Q.r := by
   apply Nat.eq_of_testBit_eq
@@ -110,20 +117,6 @@ theorem readout_reverse_eq (Q : HoareQftMeasureState.Inst) :
   · rw [Nat.testBit_lt_two_pow ((bitReverseVal_lt Q.w Q.r).trans_le
       (Nat.pow_le_pow_right (by omega) (by omega : Q.w ≤ j)))]
     simp [hj]
-
-private theorem wordRev_value (F : Nat) (c : Ctx) (N R : SExpr) (w r : Nat)
-    (hw : 1 ≤ w) (hN : SExpr.evalF gDefs (F + 1) c N = (w : ℂ))
-    (hR : SExpr.evalF gDefs (F + 1) c R = (r : ℂ)) :
-    SExpr.evalF gDefs (F + 2) c (.app "wordRev" [N, R]) =
-      (bitReverseVal w r : ℂ) := by
-  obtain ⟨d, hd, hp, hb⟩ := HoareQftMeasureValues.wordRev_lookup
-  rw [evalF_app_any gDefs (F + 1) c "wordRev" "wordRev" _ d hd, hp, hb]
-  let Q : HoareQftMeasureState.Inst := ⟨0, 0, w, 0, 0, 0, r⟩
-  rw [← readout_reverse_eq Q]
-  apply HoareQftMeasureValues.rev_body_value Q F
-  · simp [Ctx.lookupVar, hN, Q]
-  · simp [Ctx.lookupVar, hR, Q]
-  · exact hw
 
 private theorem second_base_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -138,42 +131,39 @@ private theorem second_base_value (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "gradBits"))
         (valN_lit _ _ _ _) hg)
 
-/-- Both words are decoded from their authored record bands, including the adder-record gap. -/
+/-- Both words are read from their authored record bands, including the adder-record gap: record
+`base + j` is bit `j` of the word. -/
 theorem source_words_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (hx : 1 ≤ v "mx") (hy : 1 ≤ v "my") (hg : 1 ≤ v "gradBits") :
-    SExpr.evalF gDefs (F + 2) c g25Word1 =
-      (bitReverseVal (v "mx") (bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx")) : ℂ) ∧
-    SExpr.evalF gDefs (F + 2) c g25Word2 =
-      (bitReverseVal (v "my") (bitWord (fun j ↦ c.regs
-        (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + j)) (v "my")) : ℂ) := by
-  have base2 := second_base_value (F + 1) c v hv hx hg
-  constructor
-  · apply wordRev_value F c _ _ _ _ hx (valN_var _ _ _ _ _ (hv "mx"))
-    exact evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _
-      (valN_var _ _ _ _ _ (hv "cb"))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
-        (valN_var _ _ _ _ _ (hv "mx")))
-  · apply wordRev_value F c _ _ _ _ hy (valN_var _ _ _ _ _ (hv "my"))
-    exact evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _ base2
-      (valN_add _ _ _ _ _ _ _ base2 (valN_var _ _ _ _ _ (hv "my")))
+    (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
+    SExpr.evalF gDefs F c g25Band1 =
+      (bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx") : ℂ) ∧
+    SExpr.evalF gDefs F c g25Band2 =
+      (bitWord (fun j ↦ c.regs
+        (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + j)) (v "my") : ℂ) := by
+  have base2 := second_base_value F c v hv hx hg
+  exact ⟨evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
+      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx"))),
+    evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _ base2
+      (valN_add _ _ _ _ _ _ _ base2 (valN_var _ _ _ _ _ (hv "my")))⟩
 
-/-- The actual parsed event is the analytic good-pair test on the two reversed readings. -/
+/-- The actual parsed event is the analytic good-pair test on the two record words as recorded,
+with the first word nonzero. -/
 theorem source_event_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (hm : 2 ≤ v "mx" - v "my") (hy : 1 ≤ v "my") (hg : 1 ≤ v "gradBits") :
+    (hm : 2 ≤ v "mx" - v "my") (hg : 1 ≤ v "gradBits") :
     SProp'.holds gDefs (F + 3) c g25Pred ↔
       EHGoodPair (v "mx" - v "my") (v "my") (v "ehLogD")
-        (bitReverseVal (v "mx") (bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx")))
-        (bitReverseVal (v "my") (bitWord (fun j ↦ c.regs
-          (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + j)) (v "my"))) ∧
-      bitReverseVal (v "mx") (bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx")) ≠ 0 := by
+        (bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx"))
+        (bitWord (fun j ↦ c.regs
+          (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + j)) (v "my")) ∧
+      bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx") ≠ 0 := by
   have hx : 1 ≤ v "mx" := by omega
   have hmxy : v "my" ≤ v "mx" := by omega
-  have words := source_words_value F c v hv hx hy hg
-  have words' := source_words_value (F + 1) c v hv hx hy hg
+  have words := source_words_value (F + 2) c v hv hx hg
+  have words' := source_words_value (F + 3) c v hv hx hg
   exact holds_nonzeroGoodPairTest_iff gDefs (F + 2) c "u" "nMod" (by decide)
-    (.sub (.var "mx") (.var "my")) (.var "my") (.var "ehLogD") g25Word1 g25Word2
+    (.sub (.var "mx") (.var "my")) (.var "my") (.var "ehLogD") g25Band1 g25Band2
     _ _ _ _ _ hm rfl
     (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "mx"))
       (valN_var _ _ _ _ _ (hv "my")) hmxy)
@@ -252,23 +242,25 @@ theorem source_event_width (F : Nat) (c : Ctx) (v : String → Nat)
       v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + v "my" := by omega
   simp only [Nat.zero_max, max_eq_right hle, max_eq_left hle]
 
-/-- The source outcome is a bound on the actual output density's selected physical diagonal.
-No arithmetic implementation, reference distribution or success premise is assumed. -/
+/-- The source outcome is a bound on the actual output density's selected physical diagonal: the
+mass of the basis indices whose two record words, as recorded, pass the good-pair test with the
+first word nonzero. No arithmetic implementation, reference distribution or success premise is
+assumed. -/
 theorem source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (hm : 2 ≤ v "mx" - v "my") (hy : 1 ≤ v "my") (hg : 1 ≤ v "gradBits")
+    (hm : 2 ≤ v "mx" - v "my") (hg : 1 ≤ v "gradBits")
     (hfit : c.recBase + v "cb" + v "mx" +
       (v "mx" - 1) * (v "gradBits" - 1) + v "my" ≤ dim) (ρ : DensityMat dim) :
     specOutcomes ResourceProof.gTopReq gDefs (F + 3) c dim ρ ↔
       (1 / 8 : ℝ) ≤ ∑ i : Fin (2 ^ dim),
         if EHGoodPair (v "mx" - v "my") (v "my") (v "ehLogD")
-          (bitReverseVal (v "mx") (bitWord (fun j ↦
-            nat_to_funbool dim i.val (c.recBase + (v "cb" + j))) (v "mx")))
-          (bitReverseVal (v "my") (bitWord (fun j ↦ nat_to_funbool dim i.val
+          (bitWord (fun j ↦
+            nat_to_funbool dim i.val (c.recBase + (v "cb" + j))) (v "mx"))
+          (bitWord (fun j ↦ nat_to_funbool dim i.val
             (c.recBase + (v "cb" + v "mx" +
-              (v "mx" - 1) * (v "gradBits" - 1) + j))) (v "my"))) ∧
-          bitReverseVal (v "mx") (bitWord (fun j ↦
-            nat_to_funbool dim i.val (c.recBase + (v "cb" + j))) (v "mx")) ≠ 0
+              (v "mx" - 1) * (v "gradBits" - 1) + j))) (v "my")) ∧
+          bitWord (fun j ↦
+            nat_to_funbool dim i.val (c.recBase + (v "cb" + j))) (v "mx") ≠ 0
         then (ρ i i).re else 0 := by
   have hx : 1 ≤ v "mx" := by omega
   have width := source_event_width (F + 3) c v hv hx hg
@@ -289,7 +281,7 @@ theorem source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
   let bits := fun j ↦ nat_to_funbool dim i.val (c.recBase + j)
   let cc : Ctx := { c with regs := Nat.testBit (bitWord bits
     (eventWidth gDefs (F + 3) c g25Pred)) }
-  have he := source_event_iff F cc v hv hm hy hg
+  have he := source_event_iff F cc v hv hm hg
   have hfirst := bitWord_subwindow bits (eventWidth gDefs (F + 3) c g25Pred)
     (v "cb") (v "mx") (by rw [width]; omega)
   have hsecond := bitWord_subwindow bits (eventWidth gDefs (F + 3) c g25Pred)

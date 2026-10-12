@@ -194,7 +194,13 @@ theorem the_bounds_are_not_all_equal :
 §3 pins that the `≠ 0` conjunct is IN the parse.  This section shows it BITES: on an all-zero
 register the artifact's own first-word expression reads `0`, so the event is FALSE there.  Together
 with §2 that means the headline `≥ 1/8` cannot be met by a circuit that computes nothing — the
-exact defect `4070f5ab` repaired, now a theorem rather than a comment. -/
+exact defect `4070f5ab` repaired, now a theorem rather than a comment.
+
+Since 2026-10-11 the first word of Gidney 2025's event is the record band itself,
+`c[cb, cb + mx)`, as recorded (finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the
+event no longer applies `wordRev` to it). The pin and the zero-record theorem below are stated for
+that event: a band read of an all-zero register is `0` (`bandRead_zero_regs`). `wordRev_of_zero`
+is kept as a fact about the program's `wordRev` define; the event does not use it. -/
 
 /-- ⚠ `evalF`'s `.sum` arm folds over the range COERCED TO `ℂ`, not over the raw `List Nat` — the
 elaborator put the cast on the list, not on the binder.  So the vanishing lemma is stated by
@@ -282,34 +288,33 @@ theorem event_forces_nonzero_first_word (de : DefEnv) (fuel : Nat) (c : Ctx)
   simpa [toI] using h2
 
 
-/-- ★★ **THE ARTIFACT'S FIRST WORD IS A `wordRev` OF A BAND READ** — `rfl` against the parse, so
-the composite below is about the predicate `gTopReq` actually carries. -/
-theorem g25_first_word_is_a_wordRev_of_a_band :
-    ∃ (l : SProp') (NE : SExpr) (sp : Space) (lo hi st : SExpr) (bnd : SExpr),
+/-- ★★ **THE ARTIFACT'S FIRST WORD IS A BAND READ** — `rfl` against the parse, so the composite
+below is about the predicate `gTopReq` actually carries: the record word as recorded, with no
+`wordRev` applied to it (finding S14). -/
+theorem g25_first_word_is_a_band_read :
+    ∃ (l : SProp') (sp : Space) (lo hi st : SExpr) (bnd : SExpr),
       gTopReq.outcomes = Outcomes.prPred
-        (SProp'.and l (SProp'.cmp CmpOp.ne
-          (SExpr.app "wordRev" [NE, SExpr.bandRead sp lo hi st]) (SExpr.lit 0))) CmpOp.ge bnd :=
-  ⟨_, _, _, _, _, _, _, rfl⟩
+        (SProp'.and l (SProp'.cmp CmpOp.ne (SExpr.bandRead sp lo hi st) (SExpr.lit 0)))
+        CmpOp.ge bnd :=
+  ⟨_, _, _, _, _, _, rfl⟩
 
 /-- ★★★★★★★★ **AN ALL-ZERO REGISTER FAILS THE EVENT.**
 
-For any predicate of the artifact's shape — anything `∧ wordRev(N, ⟨a band read⟩) ≠ 0` — a register
-that is identically `|0⟩` does not satisfy it.  With §2 that says the headline `≥ 1/8` is
-UNREACHABLE for a circuit that computes nothing.
+For any predicate of the artifact's shape — anything `∧ ⟨a band read⟩ ≠ 0` — a register that is
+identically `|0⟩` does not satisfy it, at every `define` environment and fuel: the band reads `0`
+there (`bandRead_zero_regs`).  With §2 that says the headline `≥ 1/8` is UNREACHABLE for a circuit
+that computes nothing.
 
 ★ THIS IS THE DEFECT `4070f5ab` REPAIRED, CLOSED AS A THEOREM.  Before the repair the predicate was
 just `ehGoodPair(…)`, which is TRUE at `j = k = 0`, so the bound held with probability ONE for the
 empty circuit. -/
-theorem zeros_record_fails_the_event (F : Nat) (c : Ctx) (l : SProp')
-    (hregs : ∀ w, c.regs w = false)
-    (NE : SExpr) (nv : Nat) (sp : Space) (lo hi st : SExpr)
-    (hN : SExpr.evalF gDefs (F + 1) c NE = ((nv : Nat) : ℂ)) :
-    ¬ SProp'.holds gDefs (F + 2) c
-        (SProp'.and l (SProp'.cmp CmpOp.ne
-          (SExpr.app "wordRev" [NE, SExpr.bandRead sp lo hi st]) (SExpr.lit 0))) := by
+theorem zeros_record_fails_the_event (de : DefEnv) (fuel : Nat) (c : Ctx) (l : SProp')
+    (hregs : ∀ w, c.regs w = false) (sp : Space) (lo hi st : SExpr) :
+    ¬ SProp'.holds de fuel c
+        (SProp'.and l (SProp'.cmp CmpOp.ne (SExpr.bandRead sp lo hi st) (SExpr.lit 0))) := by
   intro h
-  refine event_forces_nonzero_first_word gDefs (F + 2) c l _ h ?_
-  rw [wordRev_of_zero F c NE _ nv hN (bandRead_zero_regs gDefs (F + 1) c hregs sp lo hi st)]
+  refine event_forces_nonzero_first_word de fuel c l _ h ?_
+  rw [bandRead_zero_regs de fuel c hregs sp lo hi st]
   simp [toI]
 
 

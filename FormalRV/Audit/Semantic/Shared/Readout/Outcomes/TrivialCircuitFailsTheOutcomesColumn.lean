@@ -118,8 +118,8 @@ theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
 
 
 
-/-! ## §3b.  ⚠⚠ EVERY PARAMETER AT A `blockCtx` IS A NATURAL NUMBER — SO THE `wordRev`
-    WIDTH IS NOT AN ASSUMPTION.
+/-! ## §3b.  ⚠⚠ EVERY PARAMETER AT A `blockCtx` IS A NATURAL NUMBER — SO A BARE PARAMETER
+    (THE RECORD BASE `top`) IS NOT AN ASSUMPTION.
 
 `blockCtx` builds `vars` as `("dim", ↑dim) :: env.map (fun p => (p.1, ↑p.2))` — every entry is a
 `Nat` cast — and `Ctx.lookupVar` defaults to `0`, which is `((0 : ℕ) : ℂ)`.  So a `.var` at a
@@ -143,7 +143,7 @@ theorem blockCtx_var_value_is_a_nat (b : SpecBlock) (de : DefEnv) (fuel dim : Na
   · obtain ⟨n, hn⟩ := hall p (List.mem_of_find?_eq_some hf)
     exact ⟨n, by rw [hf]; simpa using hn⟩
 
-/-- …hence the width argument of a `wordRev` that is a bare parameter needs no hypothesis. -/
+/-- …hence a bare parameter (the record base `top` of §3f) needs no hypothesis to be a natural. -/
 theorem evalF_var_is_a_nat (b : SpecBlock) (de : DefEnv) (fuel dim : Nat)
     (env : VarEnv) (s : String) :
     ∃ n : Nat, SExpr.evalF de fuel (blockCtx b de fuel dim env) (SExpr.var s)
@@ -257,19 +257,19 @@ Every hypothesis of §4 is discharged from the artifact:
 | `hEventRejectsAllZeroRecord` | `zeros_record_fails_the_event` — the 2026-08-29 repair |
 | `hBoundIsPositive` | `evalF_one_eighth` — the bound really is `1/8` |
 
-What is left as a hypothesis is the block's own wire bound (the record band lies inside the
-register — the same `hwires` that `cskip_satisfies_the_gidney2025_row` carries), the block's
-`requires`, and the width of the `wordRev` argument. -/
+What is left as a hypothesis is the block's `requires`: the record band lies inside the register
+by its layout clauses (§3f).  The first word of the event is the record band itself, as recorded
+(finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, 2026-10-11: the event applies no
+`wordRev` to it, so there is no width argument to account for). -/
 
-/-- The artifact's `outcomes` line, with BOTH the `≠ 0` conjunct and the `1/8` bound, pinned by
-`rfl`.  If either is edited away, this stops compiling. -/
+/-- The artifact's `outcomes` line, with BOTH the `≠ 0` conjunct on the first record band and the
+`1/8` bound, pinned by `rfl`.  If either is edited away, this stops compiling. -/
 theorem g25_outcomes_carries_the_conjunct_and_the_bound :
-    ∃ (l : SProp') (NE : SExpr) (sp : Space) (lo hi st : SExpr),
+    ∃ (l : SProp') (sp : Space) (lo hi st : SExpr),
       gTopReq.outcomes = Outcomes.prPred
-        (SProp'.and l (SProp'.cmp CmpOp.ne
-          (SExpr.app "wordRev" [NE, SExpr.bandRead sp lo hi st]) (SExpr.lit 0)))
+        (SProp'.and l (SProp'.cmp CmpOp.ne (SExpr.bandRead sp lo hi st) (SExpr.lit 0)))
         CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) :=
-  ⟨_, _, _, _, _, _, rfl⟩
+  ⟨_, _, _, _, _, rfl⟩
 
 /-! ### THE ARTIFACT'S `outcomes` PREDICATE, WRITTEN OUT AND PINNED TO THE PARSE.
 
@@ -280,9 +280,10 @@ what guarantees the transcription is the artifact's own (get one leaf wrong and 
 compile).  As a bonus the `.prog`'s `outcomes` line is now legible in Lean beside the text.
 
 ★ `ehGoodPair(...)` is a `define`, and the parser has already expanded it to
-`bmodAbs(ehLogD*⟨word1⟩ + 2^(mx-my)*⟨word2⟩, 2^(my + (mx-my))) ≤ 2^((mx-my)-2)`. -/
+`bmodAbs(ehLogD*⟨word1⟩ + 2^(mx-my)*⟨word2⟩, 2^(my + (mx-my))) ≤ 2^((mx-my)-2)`.  The two words are
+the two record bands as recorded (`g25Band1`, `g25Band2`). -/
 
-/-- the first record band — `c[cb, cb + mx)` -/
+/-- the first record band — `c[cb, cb + mx)`: the FIRST WORD, the one the `≠ 0` conjunct names. -/
 def g25Band1 : SExpr :=
   SExpr.bandRead Space.c (SExpr.var "cb")
     ((SExpr.var "cb").add (SExpr.var "mx")) (SExpr.lit 1)
@@ -302,23 +303,17 @@ def g25PhysicalEnd2 : SExpr :=
 def g25Band2 : SExpr :=
   SExpr.bandRead Space.c g25Base2 (g25Base2.add (SExpr.var "my")) (SExpr.lit 1)
 
-/-- `wordRev(mx, c[cb, cb+mx))` — the FIRST WORD, the one the `≠ 0` conjunct names. -/
-def g25Word1 : SExpr := SExpr.app "wordRev" [SExpr.var "mx", g25Band1]
-
-/-- `wordRev(my, c[base2, base2+my))` -/
-def g25Word2 : SExpr := SExpr.app "wordRev" [SExpr.var "my", g25Band2]
-
 /-- the whole parsed event predicate. -/
 def g25Pred : SProp' :=
   SProp'.and
     (SProp'.cmp CmpOp.le
       (SExpr.app "bmodAbs"
-        [ (SExpr.mul (SExpr.var "ehLogD") g25Word1).add
-            (SExpr.mul (SExpr.pow (SExpr.lit 2) ((SExpr.var "mx").sub (SExpr.var "my"))) g25Word2)
+        [ (SExpr.mul (SExpr.var "ehLogD") g25Band1).add
+            (SExpr.mul (SExpr.pow (SExpr.lit 2) ((SExpr.var "mx").sub (SExpr.var "my"))) g25Band2)
         , SExpr.pow (SExpr.lit 2)
             ((SExpr.var "my").add ((SExpr.var "mx").sub (SExpr.var "my"))) ])
       (SExpr.pow (SExpr.lit 2) (((SExpr.var "mx").sub (SExpr.var "my")).sub (SExpr.lit 2))))
-    (SProp'.cmp CmpOp.ne g25Word1 (SExpr.lit 0))
+    (SProp'.cmp CmpOp.ne g25Band1 (SExpr.lit 0))
 
 /-- ★★★ **THE TRANSCRIPTION IS THE ARTIFACT'S OWN `outcomes` LINE** — `rfl` against the parse,
 bound and all. -/
@@ -332,7 +327,7 @@ theorem g25_cBands_are_mx_and_my :
       [((SExpr.var "cb"), (SExpr.var "cb").add (SExpr.var "mx")),
        (g25Base2, g25Base2.add (SExpr.var "my")),
        ((SExpr.var "cb"), (SExpr.var "cb").add (SExpr.var "mx"))] := by
-  simp [g25Pred, g25Word1, g25Word2, g25Band1, g25Band2, SProp'.cBands, SExpr.cBands]
+  simp [g25Pred, g25Band1, g25Band2, SProp'.cBands, SExpr.cBands]
 
 /-! ### §3d. Source layout clauses and band bounds. -/
 
@@ -563,16 +558,17 @@ theorem g25_record_band_fits_the_register (F dim : Nat) (env : VarEnv)
   have hw := hle.trans hend
   omega
 
-/-- ★★ …and the `wordRev` WIDTH is the bare parameter `mx`, `rfl` against the parse.  With §3b
-this removes the last hypothesis that was about the artifact's expressions rather than its
-columns. -/
+/-- ★★ …and the first word's WIDTH is the bare parameter `mx`: the word is the record band
+`c[cb, cb + mx)` at stride `1`, `rfl` against the parse.  Nothing about the artifact's expressions
+is left as a hypothesis. -/
 theorem g25_first_word_width_is_the_parameter_mx :
-    ∃ (l : SProp') (sp : Space) (lo hi st : SExpr),
+    ∃ (l : SProp'),
       gTopReq.outcomes = Outcomes.prPred
         (SProp'.and l (SProp'.cmp CmpOp.ne
-          (SExpr.app "wordRev" [SExpr.var "mx", SExpr.bandRead sp lo hi st]) (SExpr.lit 0)))
+          (SExpr.bandRead Space.c (SExpr.var "cb") ((SExpr.var "cb").add (SExpr.var "mx"))
+            (SExpr.lit 1)) (SExpr.lit 0)))
         CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) :=
-  ⟨_, _, _, _, _, rfl⟩
+  ⟨_, rfl⟩
 
 open Classical in
 /-- ★★★★★★★★ **THE TRIVIAL PROGRAM DOES NOT SATISFY `Gidney2025.prog`'s TOP-LEVEL BLOCK.**
@@ -583,8 +579,6 @@ theorem trivial_program_fails_the_gidney2025_obligation
     (F : Nat) (genv : GadgetEnv) (aenv : ArrEnv) (efuel dim : Nat) (env : VarEnv)
     (hRequiresHolds : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
     ¬ specSat gTopReq gDefs (F + 2) genv aenv Circ.skip efuel := by
-  obtain ⟨nv, hnv⟩ :=
-    evalF_var_is_a_nat_at_zero_regs gTopReq gDefs (F + 2) (F + 1) dim env "mx"
   refine trivial_program_fails_a_positive_outcomes_bound gTopReq gDefs (F + 2) genv aenv efuel
     dim env gTopPre g25Pred ((SExpr.lit 1).div (SExpr.lit 8))
     gTop_binders gTop_assumes g25_outcomes_is_g25Pred rfl ?_
@@ -595,8 +589,8 @@ theorem trivial_program_fails_the_gidney2025_obligation
     funext w
     exact setAt_false_fold _ (fun _ => false) (fun _ => rfl) w
   · -- ★ the artifact's own event REJECTS the all-zero record — the 2026-08-29 `≠ 0` repair
-    exact zeros_record_fails_the_event F _ _ (fun _ => rfl) (SExpr.var "mx") nv Space.c
-      (SExpr.var "cb") ((SExpr.var "cb").add (SExpr.var "mx")) (SExpr.lit 1) hnv
+    exact zeros_record_fails_the_event gDefs (F + 2) _ _ (fun _ => rfl) Space.c
+      (SExpr.var "cb") ((SExpr.var "cb").add (SExpr.var "mx")) (SExpr.lit 1)
   · -- ★ the artifact's own bound is 1/8, which is positive
     rw [evalF_one_eighth]; norm_num
 
@@ -608,7 +602,7 @@ open Classical in
 `specTriple` — the state column, which is what every one of the corpus's 146 rows proves — ACCEPTS
 the empty circuit on Gidney-2025's top-level block.  `specSat` — the whole obligation — REFUSES it.
 The difference is `specOutcomesOf`, and the information that makes the difference is the
-`∧ wordRev(mx, c[…]) ≠ 0` conjunct written in the `.prog`.
+`∧ c[cb, cb + mx) ≠ 0` conjunct written in the `.prog`.
 
 ★ This is why "closing all 21 open `specTriple` rows would not prove Shor" is a statement about the
 COLUMNS and not about the proofs: the state column is genuinely blind here, and the `outcomes`
