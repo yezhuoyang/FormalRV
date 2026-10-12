@@ -38,10 +38,22 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   and 6), the point is [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md): no round of the surface code requests a
   route, which costs 1,311 more qubits at the peak. **14.69 d and 1,055,525 peak qubits** on 1,056,000
   qubits, 5.6% over the paper's one million.
-- **With releases not moved late** (2026-10-12, owner decision), the current point is
+- **With releases not moved late** (2026-10-12, owner decision), the point is
   [`Counterfactual_q1048k_prompt_releases`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md): the staged option `prompt-releases` leaves a factory's workspace
   release where the scheduler first put it, which takes 7,786 qubits off the peak. **14.68 d and 1,047,739
   peak qubits** on 1,048,000 qubits, 4.8% over the paper's one million. One prime is 58,470,463,800 ns.
+- **With dead blocks read out** (2026-10-12, owner decision), the current point is
+  [`Counterfactual_q1048k_reset_read`](../Inputs/Counterfactual_q1048k_reset_read/README.md): the lowering options `gadget-read` and `reset-read` replace the
+  surgeries that measured a block released right after (the ancilla block of every fused CNOT and fan-out;
+  the `H` and measurement of every measured uncomputation) by transversal readouts. **10.60 d and 1,047,739
+  peak qubits** on the same 1,048,000 qubits. One prime is 42,212,978,158 ns, 23 times the paper model's
+  1.832 s (32 times before): lookups 17.69 s, additions 9.92 s, streaming between cold and hot storage
+  5.99 s, measured fix-ups reserved as taken 5.65 s, phaseups 2.08 s. `reset-read` has no Lean pass yet.
+  Measured on the way, compile only: `gadget-read` alone gives a prime of 52,714,126,733 ns; both options
+  on 1,088,000 qubits, where the adder's forward cells overlap by the wait for the magic state (the VM
+  charges two overlapping trips twice a trip's peak, and one `|AutoCCZ>` request holds 29,961 qubits of the
+  41,000 this machine has beyond its data), 40,082,623,168 ns; the current recipe on 1,088,000 qubits
+  without the two options, 56,433,936,510 ns (−3.5% against 58,470,463,800).
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,

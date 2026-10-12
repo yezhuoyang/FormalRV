@@ -30,9 +30,9 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,047,739 peak at the current point (no round of the surface code routed, releases not moved late, 2026-10-12), VM-validated on 1,048,000 qubits. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,047,739 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, 2026-10-12), VM-validated on 1,048,000 qubits; the same peak without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 14.68 d with no round of the surface code routed and releases not moved late, on 1,048,000 qubits (current point, 2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 10.60 d with no round of the surface code routed, releases not moved late and dead blocks read out, on 1,048,000 qubits (current point, 2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -709,8 +709,29 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - With it, the recipe of the point before validates with 7,786 fewer qubits at the peak, on three machines:
     1,048,000 qubits at 1,268,697,381,020,629 ns = **14.68 d and 1,047,739 peak qubits**, 1,131 decoders;
     1,056,000 qubits at 1,268,361,976,047,829 ns; 1,064,000 qubits at 1,268,224,813,020,629 ns; the same
-    peak in all three. The first is [`../Inputs/Counterfactual_q1048k_prompt_releases/`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md), the current point:
-    4.8% over the paper's one million qubits, where the point before was 5.6%.
+    peak in all three. The first is [`../Inputs/Counterfactual_q1048k_prompt_releases/`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md), the current point until
+    the same day: 4.8% over the paper's one million qubits, where the point before was 5.6%.
   - The time does not fall (-0.04%): the adder cells do not overlap on any of the three machines.
   - The compile-time check of overlapping loops (C6) leaves 155 loops to the VM where it left 92; none is
     not proved, and the VM checks the allocation lifetimes on its own.
+- **Dead blocks read out; the current point (2026-10-12, owner decision).** Twice the `.qppm` → `.qec`
+  lowering spent a surgery on a block that is dead right after it. That excess was ours.
+  - A fused CNOT, CZ or fan-out measures the block it prepared for itself last. Without a layout file that
+    is a transversal readout, as the Lean rule has it (`LayoutRules.fusedBlock`); with a layout file the
+    lowering fell back to a one-body surgery (25 cat rounds and 25 rounds). The option `gadget-read`
+    (compiler `3309e4a2`) takes the readout under a layout too: 36 surgeries of this program become readouts.
+  - A measured uncomputation (ppmc's `H`, `measure Z`, a guarded fix-up ending in the flip) was lowered as
+    written: three quarter rotations with a `|Y+>` block each, then a one-body surgery. The rule that
+    makes it one transversal X readout and a reset, `reset-read`, was the older lowering's alone and off
+    under a layout file; it is now in the pass chain and reads the qubit's own family's code (`3309e4a2`).
+    Four gadgets take it: the two measured adder cells, the power product's release and the comparison.
+  - With both, the recipe and machine of the point before validate at 915,945,758,248,417 ns = **10.60 d
+    and 1,047,739 peak qubits**, the same peak and service reservations:
+    [`../Inputs/Counterfactual_q1048k_reset_read/`](../Inputs/Counterfactual_q1048k_reset_read/README.md), the current point. One prime is 42,212,978,158 ns
+    (58,470,463,800 before): a 6-bit lookup 59.1 ms (84.9), a 32-bit addition 24.3 ms (35.9).
+  - What it rests on: `reset-read` has no Lean pass (the tool prints that and writes it into the `.qec`'s
+    notes); its rule and bytes are the older lowering's, with which the chain agrees on the 157 corpus
+    programs with the option on. `gadget-read` makes the layout path take the readout the Lean rule
+    already has. The lowering with a layout file is not verified end to end, as before.
+  - Not taken by `reset-read`: five gadgets whose `H` has a quarter with a trailing unconditional frame
+    (`gLoop4Step`, `gUnloop3Step`, `gUnloop3`, `mxDescending`, `gidneyModAddBackRec`; a few uses per prime).
