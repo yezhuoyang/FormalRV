@@ -1509,6 +1509,7 @@ let parse_sites line env bounds ~records ?(fallback=1) text =
     if Z.sign lo<0 then fail line "OPERAND" "negative physical index";
     {reg;base;count;top=None} in
   let sites=List.map one (operand_list text) in
+  let every_pair () =
   List.iteri(fun i a->List.iteri(fun j b->if i<j && a.reg=b.reg && Z.sign a.count>0 && Z.sign b.count>0 then (
     let d=combine line (-1) b.base a.base in
     if d.terms=[] && Z.lt d.c a.count && Z.gt d.c (Z.neg b.count) then
@@ -1518,7 +1519,37 @@ let parse_sites line env bounds ~records ?(fallback=1) text =
       if not (Z.geq lo a.count || Z.leq hi (Z.neg b.count)) then (
         (* Distinct at every instantiation the summary is used for: checked there (step V). *)
         incr disjoint_serial;
-        defer (Printf.sprintf "U:%s:%s:%d" (Z.to_string a.count) (Z.to_string b.count) !disjoint_serial, d, Z.one)))))sites)sites;
+        defer (Printf.sprintf "U:%s:%s:%d" (Z.to_string a.count) (Z.to_string b.count) !disjoint_serial, d, Z.one)))))sites)sites in
+  (* A long operand list (a route statement names hundreds of qubits): when the operands of each
+     register all have one shape, every pair of one register differs by a constant, so the only
+     thing [every_pair] can do is refuse two overlapping ranges, and two ranges of a register overlap
+     exactly when two that are next to each other by start do. Constants and widths that are machine
+     integers only: then no difference can meet the evaluation limit that [every_pair] would report
+     first. Anything else is [every_pair]. *)
+  (match sites with
+   | _::_::_::_::_::_::_::_::_ ->
+     (try
+        let regs=Hashtbl.create 4 in
+        (* terms as [combine] leaves them (symbols increasing, none twice, no zero): equal lists
+           then cancel to a constant, as [every_pair] finds *)
+        let rec plain = function
+          | (v,k)::(((w,_)::_) as rest) -> compare v w<0 && Z.sign k<>0 && plain rest
+          | [(_,k)] -> Z.sign k<>0
+          | [] -> true in
+        List.iter (fun (s:site) -> if Z.sign s.count>0 then (
+          if not (Z.fits_int s.base.c && Z.fits_int s.count && plain s.base.terms) then raise Exit;
+          match Hashtbl.find_opt regs s.reg with
+          | None -> Hashtbl.replace regs s.reg (s.base.terms,ref [s])
+          | Some (terms,l) -> if terms<>s.base.terms then raise Exit; l:=s:: !l)) sites;
+        Hashtbl.iter (fun _ (_,l) ->
+          let a=Array.of_list !l in
+          Array.stable_sort (fun (x:site) (y:site) -> Z.compare x.base.c y.base.c) a;
+          for i=0 to Array.length a-2 do
+            if Z.gt (Z.add a.(i).base.c a.(i).count) a.(i+1).base.c then
+              fail line "DUPLICATE_OPERAND" "overlapping ranges within one operand list"
+          done) regs
+      with Exit -> every_pair ())
+   | _ -> every_pair ());
   sites
 let site_count line sites = List.fold_left(fun n s->Z.add n s.count) Z.zero sites
 let site_count_int line sites = zint line "physical site count" (site_count line sites)
@@ -2084,9 +2115,34 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
  let has_gate=List.exists (fun a->a.akind=2) actions in
  let routes=index_create () and route_live:(int,site list*Z.t*int ientry list) Hashtbl.t=Hashtbl.create 8
  and route_seq=ref 0 and route_blind=ref false in
+ (* Whether a route's sites hold a gate operand. [sites] is a route's merged list: by register,
+    then shape, then start, the ranges of one register and shape apart. Where all of a register's
+    sites have one shape and the operand has it too, only the last range starting at or before the
+    operand can hold it, and the comparison with any range of that register is of constants (it
+    cannot refuse); the ranges of other registers answer no. So that one comparison is the answer
+    of the scan of the whole list. In every other case the list is scanned as before. [route_one]:
+    per live route and register, its one shape and its ranges in order, or nothing. *)
+ let route_one:(int,(string*((string*Z.t) list*site array) option) list) Hashtbl.t=Hashtbl.create 8 in
+ let route_shapes sites =
+   let t=Hashtbl.create 4 and order=ref [] in
+   List.iter (fun (s:site) -> match Hashtbl.find_opt t s.reg with
+     | None -> order:=s.reg:: !order; Hashtbl.replace t s.reg (Some (s.base.terms,ref [s]))
+     | Some (Some (terms,l)) when terms=s.base.terms -> l:=s:: !l
+     | Some _ -> Hashtbl.replace t s.reg None) sites;
+   List.map (fun reg -> reg,(match Hashtbl.find t reg with
+     | Some (terms,l) -> Some (terms,Array.of_list (List.rev !l))
+     | None -> None)) !order in
+ let route_holds line id sites (q:site) =
+   match (match Hashtbl.find_opt route_one id with Some l -> List.assoc_opt q.reg l | None -> None) with
+   | Some (Some (terms,ranges)) when terms=q.base.terms ->
+     let rec last l h = if l>=h then l else
+       let m=(l+h)/2 in if Z.leq ranges.(m).base.c q.base.c then last (m+1) h else last l m in
+     let i=last 0 (Array.length ranges)-1 in
+     i>=0 && contains_site line bounds ranges.(i) q
+   | _ -> List.exists (fun s->contains_site line bounds s q) sites in
  let route_end line s =
    if Hashtbl.length route_live>0 then List.iter (fun e->match Hashtbl.find_opt route_live e.ipay with
-     | Some (_,_,es) -> List.iter (index_remove routes) es; Hashtbl.remove route_live e.ipay
+     | Some (_,_,es) -> List.iter (index_remove routes) es; Hashtbl.remove route_live e.ipay; Hashtbl.remove route_one e.ipay
      | None -> ()) (index_overlapping line bounds routes s) in
  let route_step line time a =
    if a.owner<>0 then List.iter (route_end line) (a.borrow @ a.take)
@@ -2096,13 +2152,14 @@ let check_frame ?(defer_overlap=fun _ _ -> false) bounds actions =
        List.iter (route_end line) a.borrow;
        incr route_seq;
        let sites=merge_sites line a.borrow in
-       Hashtbl.replace route_live !route_seq (sites,a.until,List.filter_map (fun s->index_add_get routes s !route_seq) sites))
+       Hashtbl.replace route_live !route_seq (sites,a.until,List.filter_map (fun s->index_add_get routes s !route_seq) sites);
+       Hashtbl.replace route_one !route_seq (route_shapes sites))
      else if a.akind=2 then (
        let held=(not !route_blind) && (match a.borrow with
          | [] -> true
          | q::_ -> List.exists (fun e->match Hashtbl.find_opt route_live e.ipay with
              | Some (sites,ready,_) -> Z.leq ready time
-               && List.for_all (fun q->List.exists (fun s->contains_site line bounds s q) sites) a.borrow
+               && List.for_all (fun q->route_holds line e.ipay sites q) a.borrow
              | None -> false) (index_overlapping line bounds routes q)) in
        if not held then pf_found ~sites:a.borrow 0 line Z.one)) in
  let route_note line time a =
