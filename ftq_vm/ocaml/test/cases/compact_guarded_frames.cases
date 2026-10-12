@@ -179,3 +179,391 @@ case test_reduced_service_supply_rejects_the_parallel_plan.4
   line 2 | machine { qubits: 4 total, decoders: 2 total, factories: 0 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 1000 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 700 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 500 ns }
   expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
 
+case fast_4_iterations
+  of l1
+  in fast.sysprog
+  line 8 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case gates_one_4_iterations
+  of l2
+  in gates_one.sysprog
+  line 8 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=28000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case decoder_one_4_iterations
+  of l3
+  in decoder_one.sysprog
+  line 8 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=28000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case classical_four_4_iterations
+  of l4
+  in classical_four.sysprog
+  line 8 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=28000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case ancilla_one_4_iterations
+  of l5
+  in ancilla_one.sysprog
+  line 8 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=28000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case qubits_three_4_iterations
+  of l6
+  in qubits_three.sysprog
+  line 8 | witness n=4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=28000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case fast_5_iterations
+  of l1
+  in fast.sysprog
+  line 8 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17500 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case gates_one_5_iterations
+  of l2
+  in gates_one.sysprog
+  line 8 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case decoder_one_5_iterations
+  of l3
+  in decoder_one.sysprog
+  line 8 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case classical_four_5_iterations
+  of l4
+  in classical_four.sysprog
+  line 8 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case ancilla_one_5_iterations
+  of l5
+  in ancilla_one.sysprog
+  line 8 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case qubits_three_5_iterations
+  of l6
+  in qubits_three.sysprog
+  line 8 | witness n=5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case fast_measurement_one_nanosecond_longer
+  of l1
+  machine measure_ns 301
+  note the decode at 300 ns starts before the record it reads is written
+  expect status=ERROR code=RECORD_NOT_READY line=12
+  contains message | a record bit is read at 300 ns; its write completes at 301 ns
+
+case gates_one_measurement_one_nanosecond_longer
+  of l2
+  machine measure_ns 301
+  expect status=ERROR code=RECORD_NOT_READY line=12
+  contains message | a record bit is read at 300 ns; its write completes at 301 ns
+
+case decoder_one_measurement_one_nanosecond_longer
+  of l3
+  machine measure_ns 301
+  expect status=ERROR code=RECORD_NOT_READY line=12
+  contains message | a record bit is read at 300 ns; its write completes at 301 ns
+
+case classical_four_measurement_one_nanosecond_longer
+  of l4
+  machine measure_ns 301
+  expect status=ERROR code=RECORD_NOT_READY line=12
+  contains message | a record bit is read at 300 ns; its write completes at 301 ns
+
+case ancilla_one_measurement_one_nanosecond_longer
+  of l5
+  machine measure_ns 301
+  expect status=ERROR code=RECORD_NOT_READY line=12
+  contains message | a record bit is read at 300 ns; its write completes at 301 ns
+
+case qubits_three_measurement_one_nanosecond_longer
+  of l6
+  machine measure_ns 301
+  expect status=ERROR code=RECORD_NOT_READY line=12
+  contains message | a record bit is read at 300 ns; its write completes at 301 ns
+
+case fast_decoder_latency_one_nanosecond_longer
+  of l1
+  machine decoder_latency_ns 701
+  note the selector transfer at 1000 ns starts before the decode ends
+  expect status=ERROR code=RECORD_UNDECODED line=13
+  contains message | a record bit is read at 1000 ns; its decode completes at 1001 ns
+
+case gates_one_decoder_latency_one_nanosecond_longer
+  of l2
+  machine decoder_latency_ns 701
+  expect status=ERROR code=RECORD_UNDECODED line=13
+  contains message | a record bit is read at 1000 ns; its decode completes at 1001 ns
+
+case decoder_one_decoder_latency_one_nanosecond_longer
+  of l3
+  machine decoder_latency_ns 701
+  expect status=ERROR code=RECORD_UNDECODED line=13
+  contains message | a record bit is read at 1000 ns; its decode completes at 1001 ns
+
+case classical_four_decoder_latency_one_nanosecond_longer
+  of l4
+  machine decoder_latency_ns 701
+  expect status=ERROR code=RECORD_UNDECODED line=13
+  contains message | a record bit is read at 1000 ns; its decode completes at 1001 ns
+
+case ancilla_one_decoder_latency_one_nanosecond_longer
+  of l5
+  machine decoder_latency_ns 701
+  expect status=ERROR code=RECORD_UNDECODED line=13
+  contains message | a record bit is read at 1000 ns; its decode completes at 1001 ns
+
+case qubits_three_decoder_latency_one_nanosecond_longer
+  of l6
+  machine decoder_latency_ns 701
+  expect status=ERROR code=RECORD_UNDECODED line=13
+  contains message | a record bit is read at 1000 ns; its decode completes at 1001 ns
+
+case fast_preparation_one_nanosecond_shorter
+  of l1
+  machine reset_ns 999
+  note one qubit in 999 ns is more than the 1 qubit/us the cell's contract declares
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+  contains message | guardedCell ancilla_bandwidth conservative upper bound: reservation 2 exceeds limit 1
+
+case gates_one_preparation_one_nanosecond_shorter
+  of l2
+  machine reset_ns 999
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+  contains message | guardedCell ancilla_bandwidth conservative upper bound: reservation 2 exceeds limit 1
+
+case decoder_one_preparation_one_nanosecond_shorter
+  of l3
+  machine reset_ns 999
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+  contains message | guardedCell ancilla_bandwidth conservative upper bound: reservation 2 exceeds limit 1
+
+case classical_four_preparation_one_nanosecond_shorter
+  of l4
+  machine reset_ns 999
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+  contains message | guardedCell ancilla_bandwidth conservative upper bound: reservation 2 exceeds limit 1
+
+case ancilla_one_preparation_one_nanosecond_shorter
+  of l5
+  machine reset_ns 999
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+  contains message | guardedCell ancilla_bandwidth conservative upper bound: reservation 2 exceeds limit 1
+
+case qubits_three_preparation_one_nanosecond_shorter
+  of l6
+  machine reset_ns 999
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+  contains message | guardedCell ancilla_bandwidth conservative upper bound: reservation 2 exceeds limit 1
+
+case fast_gate_one_nanosecond_longer
+  of l1
+  machine gate1q_ns 1001
+  note the gate outlasts the release at the end of the call
+  expect status=ERROR code=QUBIT_BUSY line=17
+  contains message | operand is reserved until 3501 ns
+
+case gates_one_gate_one_nanosecond_longer
+  of l2
+  machine gate1q_ns 1001
+  expect status=ERROR code=QUBIT_BUSY line=17
+  contains message | operand is reserved until 3501 ns
+
+case decoder_one_gate_one_nanosecond_longer
+  of l3
+  machine gate1q_ns 1001
+  expect status=ERROR code=QUBIT_BUSY line=17
+  contains message | operand is reserved until 3501 ns
+
+case classical_four_gate_one_nanosecond_longer
+  of l4
+  machine gate1q_ns 1001
+  expect status=ERROR code=QUBIT_BUSY line=17
+  contains message | operand is reserved until 3501 ns
+
+case ancilla_one_gate_one_nanosecond_longer
+  of l5
+  machine gate1q_ns 1001
+  expect status=ERROR code=QUBIT_BUSY line=17
+  contains message | operand is reserved until 3501 ns
+
+case qubits_three_gate_one_nanosecond_longer
+  of l6
+  machine gate1q_ns 1001
+  expect status=ERROR code=QUBIT_BUSY line=17
+  contains message | operand is reserved until 3501 ns
+
+case fast_selector_transfer_one_nanosecond_longer
+  of l1
+  machine pauli_frame_update_ns 501
+  note validated; the transfer ends one nanosecond after the guarded body starts and nothing is counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case gates_one_selector_transfer_one_nanosecond_longer
+  of l2
+  machine pauli_frame_update_ns 501
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case decoder_one_selector_transfer_one_nanosecond_longer
+  of l3
+  machine pauli_frame_update_ns 501
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case classical_four_selector_transfer_one_nanosecond_longer
+  of l4
+  machine pauli_frame_update_ns 501
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case ancilla_one_selector_transfer_one_nanosecond_longer
+  of l5
+  machine pauli_frame_update_ns 501
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case qubits_three_selector_transfer_one_nanosecond_longer
+  of l6
+  machine pauli_frame_update_ns 501
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case qubits_three_machine_of_two_qubits
+  of l6
+  machine qubits 2
+  note the spectator data qubit counts toward capacity
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 3 exceeds limit 2
+
+case qubits_three_without_private_release
+  of l6
+  in guardedCell.sysprog
+  drop 8
+  expect status=ERROR code=GUARD_RETURNS_STORAGE line=14
+  contains message | a conditional storage transfer needs an explicit branch contract, even when net storage is zero
+
+case qubits_three_record_identity_reused
+  of l6
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0, 0)
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=20
+  contains message | loop iterations reuse private allocation identities
+
+case qubits_three_call_windows_overlap_one_nanosecond
+  of l6
+  in main.sysprog
+  line 4 |     @3499 ns  call guardedCell(1, i*2 + 1)
+  note both private slots are reserved at once: four qubits on the three-qubit machine
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 4 exceeds limit 3
+
+case fast_overlapping_calls_borrow_same_data_qubit
+  of l1
+  in fast.sysprog
+  line 4 |   resource { qubits_min: 2 total, qubits: 4 total, runtime_min: 700*n ns, runtime: 3500*n + 500 ns }
+  line 8 | witness n=1
+  in main.sysprog
+  line 4 |     @500 ns  call guardedCell(0, i*2 + 1)
+  note validated; the measurements on data[0] are at [0,300) and [500,800) ns while the call windows overlap, and nothing is counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case qubits_three_guarded_body_before_selector_finishes
+  of l6
+  in guardedCell.sysprog
+  line 6 |     @1499 ns  request_ancilla  count=1  ancilla[slot]
+  note validated; the body starts one nanosecond before the selector transfer ends and nothing is counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case qubits_three_selector_reads_next_record
+  of l6
+  in guardedCell.sysprog
+  line 4 |   @1000 ns  c[slot + 1] -> pauli_frame_update
+  note the operand leaves the declared record register
+  expect status=ERROR code=REGISTER_BOUNDS line=13
+  contains message | c operand exceeds program register bound
+
+case fast_equivalent_call_arguments
+  of l1
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0+0, i+i)
+  line 4 |     @0 ns  call guardedCell(1, 1+i+i)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7000 peak_qubits_upper_bound=4 services=2,0,2,8,0,2 no-findings
+
+case gates_one_equivalent_call_arguments
+  of l2
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0+0, i+i)
+  line 4 |     @3500 ns  call guardedCell(1, 1+i+i)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case decoder_one_equivalent_call_arguments
+  of l3
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0+0, i+i)
+  line 4 |     @3500 ns  call guardedCell(1, 1+i+i)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case classical_four_equivalent_call_arguments
+  of l4
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0+0, i+i)
+  line 4 |     @3500 ns  call guardedCell(1, 1+i+i)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case ancilla_one_equivalent_call_arguments
+  of l5
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0+0, i+i)
+  line 4 |     @3500 ns  call guardedCell(1, 1+i+i)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case qubits_three_equivalent_call_arguments
+  of l6
+  in main.sysprog
+  line 3 |     @0 ns  call guardedCell(0+0, i+i)
+  line 4 |     @3500 ns  call guardedCell(1, 1+i+i)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case qubits_three_cell_contract_without_decoder
+  of l6
+  in qubits_three.sysprog
+  line 6 |   resource { qubits: 2 total, runtime: 3500 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us }
+  expect status=ERROR code=GADGET_PROFILE_NOT_ADMITTED line=21
+  contains message | guardedCell decoders conservative upper bound: reservation 1 exceeds limit 0
+
+case qubits_three_unknown_gadget_name
+  of l6
+  in main.sysprog
+  line 4 |     @3500 ns  call absentCell(1, i*2 + 1)
+  expect status=ERROR code=UNKNOWN_GADGET line=22
+  contains message | absentCell
+
+case qubits_three_record_argument_reused
+  of l6
+  in main.sysprog
+  line 4 |     @3500 ns  call guardedCell(1, 2*i)
+  expect status=ERROR code=SSA_REALLOCATION line=22
+  contains message | retired allocation identity reused
+
+case qubits_three_without_cell_contract
+  of l6
+  in qubits_three.sysprog
+  drop 5-6
+  note validated; the cell's reservation is inferred from its body and nothing is counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=3 services=1,0,1,4,0,1 no-findings
+
+case fast_machine_of_three_qubits
+  of l1
+  machine qubits 3
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 4 exceeds limit 3
+
+case fast_calls_borrow_same_data_qubit
+  of l1
+  in main.sysprog
+  line 4 |     @0 ns  call guardedCell(0, i*2 + 1)
+  note two simultaneous calls measure data[0]
+  expect status=ERROR code=QUBIT_BUSY line=22
+  contains message | operand is reserved until 300 ns

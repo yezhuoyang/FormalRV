@@ -82,7 +82,8 @@ The resource VM validates all six listings for `n=0,1,2,3` with the scheduled up
 peaks of the table, and with zero time and two qubits for `n=0`. It charges every guard as
 taken and does not check the written lower bounds. It refuses the mutations that reuse earlier
 frame identities (`LOOP_PRIVATE_ALIAS`), remove the release (`GUARD_RETURNS_STORAGE`), and
-reduce a service capacity of the fast machine (`CAPACITY_NOT_ADMITTED`). These are the cases of
+reduce a service capacity of the fast machine (`CAPACITY_NOT_ADMITTED`). These, and the verdicts
+of the resource VM in the sections below, are the cases of
 `ftq_vm/ocaml/test/cases/compact_guarded_frames.cases`.
 
 These fixtures test scheduling after QEC lowering. They do not establish universal executable
