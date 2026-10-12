@@ -25,6 +25,7 @@ owners (formalrv-e1, formalrv-17).
 | S13 | medium | Example listings whose READMEs presented them as admitted are refused by the evaluator of record; several documented controls rested only on Python records | found when the Python drivers and their records were deleted (`2e3b9a32`, 2026-10-11); the documented controls of twelve example folders are 242 cases since `a3107030`, and the README sentences the VM contradicted are corrected; the refused listings themselves are open |
 | S14 | critical | The Gidney2025 program's `outcomes` event tests the Ekerå–Håstad pair at the bit reversals of the two readout words (`wordRev`), but the readout's record word is already the frequency, so the event is not the success event; on toys its mass falls to the density of good pairs | found while scoping T7 (2026-10-11), confirmed by the program's lane from the program text; owner decision the same day: drop `wordRev`; installed in the program text and in Lean (`goodM` and `t_source_outcome_iff` state the event at the record words); the bound for the banded readout (T7) and T8–T9 are still to do |
 | S15 | low | In the Gidney2025 and GE2021 listings a guarded body started before the read of its selector ended (93 of 106 and 139 of 140 guards); the VM does not check it | found by the comparison of the Python tests with the OCaml VM (S9, section 8 of the rule report); fixed in the compiler (`7a7f335c`) and the current Gidney2025 point re-recorded (`16d038ce`, 2026-10-11); the other recorded listings still carry early guards until recompiled; the VM's report-only count to follow |
+| S16 | high | Cain–Xu's program is the decoded-lookup rewrite since 2026-10-11, and its end-to-end theorems take the row of `cxLaRunwayAt` as a hypothesis (`CxLA.LaRunwayRow`); no listing of that program has been compiled, so it has no resource verdict | stated in the theorems (owner decision 2026-10-11: commit the program now, discharge the hypothesis afterwards); the lane reports the row proved in its worktree, landing next; the compile is stopped by the memory guard in the scheduler |
 
 ## S1. The paper-point theorems were vacuous
 
@@ -542,3 +543,23 @@ after their guard's first start, and with the fix they are one frame update befo
 **Open.** The VM's own report-only count (guards whose body starts before their selector read ends; guards with no read), which
 should read 0 on the re-recorded listings; then the owner's decision on enforcing it.
 
+## S16. Cain–Xu: the decoded program's end-to-end theorems carry one open row (2026-10-11)
+
+Owner decisions of 2026-10-11: there is one Cain–Xu program, the decoded-lookup rewrite (`decodedQROMSegCoh` and its five
+parts in place of `unaryQROMSegCoh`), and it is committed with its end-to-end theorems conditional on a named hypothesis that
+is discharged afterwards. So from the commit that lands with S12 and S14:
+
+- **What the theorems say.** `CxLA.LaRunwayRow` (every parsed call of `cxLaRunwayAt` lowers and meets its row) is an explicit
+  first argument of `lax_parsedCall`, `lwx_parsedCall`, `max_parsedCall`, `mulx_parsedCall`, `mex_parsedCall`,
+  `CxTop.cx_top_semantic`, `artifact_meets_spec`, `artifact_meets_spec_ct`, `artifact_meets_spec_e2e` and
+  `artifact_meets_printed_spec`. There is no `sorry` and no axiom, and `#verify_clean` accepts each: the gap is in the
+  statement, where a reader of the theorem sees it, not behind it. Everything else of the chain is proved without the
+  hypothesis (the new fit conjunct through every level and at the paper point, admission, the resource count).
+- **What is not there.** No listing of the decoded program: its first staged compile was stopped by the compiler's memory
+  guard in the scheduler (319 s, 9.8 GB working set). The earlier listing and its runs were of the unary-lookup program and
+  left with it. Cain–Xu therefore has no resource verdict at all today, and none of the figures quoted for it before
+  2026-10-11 describes the program of record.
+- **Status.** The lane (formalrv-b2) reports the row proved in its worktree (the hypothesis discharged: new modules under
+  `Audit/CainXu2026`, one under `QParamSpec/Basis`, one GE2021 lookup module); it lands as that lane's next change, after one
+  build of the Cain–Xu, GE2021 and shared targets. Until then every statement about Cain–Xu's end-to-end correctness is
+  conditional on `CxLA.LaRunwayRow`.
