@@ -11,8 +11,8 @@ pipeline say?
 **The answer so far.** Textbook Shor needs about 580 times more Toffolis, does not fit on the paper's
 machine, and cannot finish at distance 27. Whatever the schedule, one run takes at least 77 days for its
 magic states alone, and at least 370 days in our surgery model because every gate hangs on one control
-qubit. In 77 days the paper's own error law already expects 75 logical failures. The timed schedule and
-the VM's verdict are not measured yet ([status](#status-of-each-stage)).
+qubit. In those 77 days the paper's own error law already expects 75 logical failures. The timed schedule
+and the VM's verdict are not measured yet ([status](#status-of-each-stage)).
 
 ## The two algorithms on one architecture
 
@@ -23,7 +23,7 @@ the VM's verdict are not measured yet ([status](#status-of-each-stage)).
 | Toffolis per addition | about 5,360 | at most 94,257 | 17.6 | count of the lowered gadget |
 | Logical qubits kept alive | 9,493 | 16,391 declared, 12,299 touched | 1.73 (1.30) | the programs' registers |
 | On the paper's title machine | compiles | the register alone exceeds it | | machine file, compiler rule |
-| Time floor from magic-state supply (28 factories) | 3.64 h | 88.3 d | 583 | calculation, any schedule |
+| Time floor from magic-state supply (28 factories) | 3.64 h | 76.8 to 88.3 d | 507 to 583 | calculation, any schedule |
 | Time floor from the control wire | no such wire | 370 d | | calculation, any schedule in our surgery model |
 | The paper's rate, one Toffoli per reaction time | 5.05 h (the paper's model) | 183 d | 870 | calculation, not a schedule |
 | Expected logical failures in that time, paper's law at distance 27 | 0.18 | 195 | | calculation |
@@ -84,7 +84,8 @@ therefore uses [`register_tiles.machine`](Inputs/README.md): the title machine p
 logical qubit beyond Gidney–Ekerå's, 30,064,832 qubits.
 
 **2. Magic states.** Each Toffoli consumes one AutoCCZ state. The 28 factories deliver one state per
-135 µs each, so 1.582 × 10¹² Toffolis take at least **88.3 days** (76.8 days if no constant bit were set).
+135 µs each, so the 1.582 × 10¹² Toffolis that the listing charges take at least **88.3 days**, and the
+1.376 × 10¹² that remain if no constant bit is set take 76.8 days.
 The same calculation gives Gidney–Ekerå's program 3.64 hours (2.715 × 10⁹ states).
 
 **3. One control wire.** Under `ctrl j:` every gate of a modular multiplication is controlled on one
@@ -102,11 +103,11 @@ everywhere at once; on a surface-code machine that takes a fan-out the circuit n
 
 **What the limits do to the error budget.** The paper's law charges 10⁻¹⁵ per logical qubit per cycle at
 distance 27. Over the 12,299 touched qubits alone, at our round of 1,075 ns, it expects 75.9 logical
-failures in 76.8 days, 87 in 88.3 days and 365 in 370 days, against 0.18 for the paper's own 5.05 hours. By the same law the 370-day floor
-needs distance 33 for fewer than one expected failure (0.45; distance 31 gives 4.2), and a distance-33
-tile has 2,312 qubits instead of 1,568. So the algorithm decides the code distance: a longer program
-needs a larger code, which is slower and larger again. An estimate that prices time and success
-separately cannot show this.
+failures in 76.8 days, 87 in 88.3 days and 365 in 370 days, against 0.18 for the paper's own 5.05 hours.
+By the same law the 370-day floor needs distance 33 for fewer than one expected failure (0.45; distance 31
+gives 4.2), and a distance-33 tile has 2,312 qubits instead of 1,568. So the algorithm decides the code
+distance: a longer program needs a larger code, which is slower and larger again. An estimate that prices
+time and success separately cannot show this.
 
 ## What the textbook circuit assumes without saying
 
