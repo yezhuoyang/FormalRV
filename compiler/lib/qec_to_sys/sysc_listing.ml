@@ -1732,6 +1732,42 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
   { rb_data_extent = !data_extent; rb_data_aligned = !data_aligned; rb_held = !held; rb_routed = !routed
   ; rb_unproved = List.rev !failed; rb_partial = only <> None }
 
+(* What [round_blocks] reads, as a digest.  Of the listing: its parameters, gadgets, body and
+   totals; not its header, its machine block or its contract block, nor its witness.  Of the .qec:
+   its codes, its gadgets' names and requires and the program's formals.  The machine and the
+   code.  And the state it reads outside its arguments: the file's codes (a round helper's name is
+   read with them), `local-rounds`, explicit maintenance, the units' requires, the listing tables,
+   the prover's three switches and the division switch its normal forms read
+   (`Gexpr.tight_division`).  Two calls with equal digests read equal values, so their judgements
+   are equal.  Marshal writes sharing, so two equal values that share differently have different
+   digests: the comparison can only err towards judging again.  A value that cannot be marshalled
+   has no digest. *)
+let round_blocks_reads ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : Digest.t option =
+  let sorted tbl = List.sort compare (Hashtbl.fold (fun k v acc -> (k, v) :: acc) tbl []) in
+  try Some (Digest.string (Marshal.to_string
+    ( (f.S.params, f.S.gadgets, f.S.body, f.S.ftotals)
+    , (q.Qec_ast.codes
+      , List.map (fun (g : Qec_ast.gadget) -> (g.Qec_ast.gname, g.Qec_ast.grequires)) q.Qec_ast.gadgets
+      , q.Qec_ast.prog_formals)
+    , (machine, code)
+    , (!Sysc_expand.file_codes, !Sysc_expand.local_rounds, !Sysc_expand.explicit_maintenance
+      , sorted Sysc_expand.unit_requires, sorted Sys_ast.listing_tables)
+    , (!Sysc_prove.strong, !Sysc_prove.pow_products, !Sysc_prove.use_monus_facts, !Gexpr.tight_division) ) []))
+  with Invalid_argument _ | Failure _ -> None
+
+(* L2b's judgement of [f].  [kept]: a judgement already made, with the digest of what it read.
+   When [f] reads the same (equal digests) that judgement is returned and the check does not run
+   again; else, and whenever a diagnosis switch of the check is set, the check runs.  A partial
+   judgement (a tool's) is never kept. *)
+let round_blocks_or_kept ?(kept : (Digest.t * round_block_counts) option) ~(machine : M.t) ~(code : Code.block)
+    (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts * [ `Kept | `Judged ] =
+  let diagnosis = List.exists (fun v -> Sys.getenv_opt v = Some "1")
+      [ "SYSC_L2B_ALL"; "SYSC_L2B_TRACE"; "SYSC_L2B_STATS" ] in
+  match kept with
+  | Some (d, b) when not diagnosis && not b.rb_partial && round_blocks_reads ~machine ~code q f = Some d ->
+      (b, `Kept)
+  | _ -> (round_blocks ~machine ~code q f, `Judged)
+
 (* ---- L2: the work the .qec demands ----
 
    A census per unit, read twice: from the `.qec` unit, by the definition of the templates

@@ -107,7 +107,7 @@ and listing_inputs =
 (* The listing checkers, on any listing: the report lines, or a refusal.
    L1: the helpers' gate content, read back from the listing as printed.
    L2: the listing against the work the .qec demands. *)
-let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
+let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_kept = false) (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
   let report_only = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
   let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
   (* L1 header, always on: the listing's program header prints the data width of the `.qec`
@@ -190,7 +190,9 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listi
     try Sysc_listing.routes_present ~machine:i.lmachine file
     with Sysc_listing.Refusal m -> refuse "L1 (listing routes) refused: %s" m in
   (* L2b accepts only a whole proof: a call that is not proved, or a run over some units only
-     (a tool's), refuses.  [blocks]: the judgement `compile` already made of this listing. *)
+     (a tool's), refuses.  [blocks]: the judgement `compile` already made of this listing, or
+     ([blocks_kept]) of the listing before its contract block was derived, equal to this one in
+     everything L2b reads (Sysc_listing.round_blocks_or_kept). *)
   let blocks = if not i.llocal_rounds then None else
     let b = match blocks with
       | Some b -> b
@@ -219,10 +221,12 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) (i : listi
      | None -> []
      | Some blocks ->
        [ Printf.sprintf "L1 listing routes: %d two-qubit gates outside the compiler helpers have a completed route over both operands in their scope; round-helper gates within their own patch need none when its code is one planar patch (local-rounds)" routed
-       ; Printf.sprintf "L2 round blocks: %d calls of round helpers that use the exemption (their code is one planar patch, a gate of theirs has no route) name one block of their code: %d data calls inside a data family's extent (b = base + k*n, 0 <= k < count), %d data calls aligned only: proved (1) b = k*n, a block boundary of the single-code data register, (2) the listing's program header prints a data width equal to the families' total n*sum(counts), and (3) the calling unit's data frame is within that total; that the window lies inside the register is NOT proved by L2b and rests on the VM's register bound against those printed widths at the executed values (and on K6), %d logical-ancilla calls on one block of a range the unit requests as a patch before the call, every release, `consumes` and call of the unit proved apart from the window until the call ends; 0 not proved; %d calls of planar round helpers that keep every route are not exempt (local-rounds)"
+       ; Printf.sprintf "L2 round blocks: %d calls of round helpers that use the exemption (their code is one planar patch, a gate of theirs has no route) name one block of their code: %d data calls inside a data family's extent (b = base + k*n, 0 <= k < count), %d data calls aligned only: proved (1) b = k*n, a block boundary of the single-code data register, (2) the listing's program header prints a data width equal to the families' total n*sum(counts), and (3) the calling unit's data frame is within that total; that the window lies inside the register is NOT proved by L2b and rests on the VM's register bound against those printed widths at the executed values (and on K6), %d logical-ancilla calls on one block of a range the unit requests as a patch before the call, every release, `consumes` and call of the unit proved apart from the window until the call ends; 0 not proved; %d calls of planar round helpers that keep every route are not exempt (local-rounds); %s"
            (blocks.Sysc_listing.rb_data_extent + blocks.Sysc_listing.rb_data_aligned + blocks.Sysc_listing.rb_held)
            blocks.Sysc_listing.rb_data_extent blocks.Sysc_listing.rb_data_aligned blocks.Sysc_listing.rb_held
-           blocks.Sysc_listing.rb_routed ])
+           blocks.Sysc_listing.rb_routed
+           (if blocks_kept then "judged before the contract block was derived, the final listing equal in everything the check reads"
+            else "judged on the final listing") ])
   @ [ Printf.sprintf "L2 listing demand: %d units; %d census entries equal the demand of the .qec, %d exceed it; %d compiler-introduced units without a .qec demand"
       d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
       (List.length d.Sysc_listing.unchecked) ]
@@ -1494,8 +1498,11 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      It reads the listing's parameters, gadgets, body and totals, which are final here, and not its
      contract block; a helper it does not prove keeps its routes whatever follows, so that pass is
      abandoned now and not after C1 (GidneyEkera2021: 20 of the first pass's 25 minutes).  This only
-     abandons a pass: one that is kept is judged below on the finished listing, as before, and an
-     early refusal is left to that judgement too. *)
+     abandons a pass: a refusal is left to the judgement of the finished listing below.  The
+     judgement of a pass that is kept is kept too, with the digest of everything it read
+     (Sysc_listing.round_blocks_reads): the finished listing is judged again unless it reads the
+     same. *)
+  let l2b_kept : (Digest.t * Sysc_listing.round_block_counts) option ref = ref None in
   if !Sysc_expand.local_rounds && routed = [] then begin
     let early = { Sys_ast.mhdr = []; mblock = []; sblock = []; params = f.Qec_ast.params; witness = f.Qec_ast.witness
                 ; gadgets; body = prog_body; ftotals = totals prog_u } in
@@ -1512,11 +1519,16 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
          Marshal.to_channel oc (inputs, early, tables, !Sysc_expand.explicit_maintenance) [];
          close_out oc
      | None -> ());
+    let reads = Sysc_listing.round_blocks_reads ~machine ~code f early in
     match timed "L2b round blocks, early" (fun () ->
-        try (Sysc_listing.round_blocks ~machine ~code f early).Sysc_listing.rb_unproved
-        with Sysc_listing.Refusal _ -> []) with
-    | [] -> ()
-    | more -> raise (Reroute more)
+        try Some (Sysc_listing.round_blocks ~machine ~code f early)
+        with Sysc_listing.Refusal _ -> None) with
+    | None -> ()
+    | Some b ->
+        (match b.Sysc_listing.rb_unproved, reads with
+         | [], Some d -> l2b_kept := Some (d, b)
+         | [], None -> ()
+         | more, _ -> raise (Reroute more))
   end;
   (* `derive-contracts` (C1.4-C1.8): one block of literals per gadget a counted call reaches, each
      value a bound over the instances called at the point, read from the tables P6 filled:
@@ -1765,17 +1777,19 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
                 ; lrecursive = Hashtbl.fold (fun n _ acc -> n :: acc) Sysc_alloc.recursions []
                 ; llocal_rounds = !Sysc_expand.local_rounds } in
   (* `local-rounds`: L2b's judgement of this listing, made once (the listing report below
-     reads it).  A round helper with a call that is not proved keeps its routes: the compile
-     is run again with it routed, and judged again.  A helper that is already routed has no
-     exempt gate, so L2b does not read its calls; were one reported, the report refuses. *)
+     reads it): the early one above when this listing reads the same as the one it judged (they
+     differ in the machine and contract blocks, which L2b does not read), else a new one.  A round
+     helper with a call that is not proved keeps its routes: the compile is run again with it
+     routed, and judged again.  A helper that is already routed has no exempt gate, so L2b does
+     not read its calls; were one reported, the report refuses. *)
   let blocks = if not !Sysc_expand.local_rounds then None else begin
-    let b = timed "L2b round blocks" (fun () ->
-      try Sysc_listing.round_blocks ~machine ~code f file
+    let b, how = timed "L2b round blocks" (fun () ->
+      try Sysc_listing.round_blocks_or_kept ?kept:!l2b_kept ~machine ~code f file
       with Sysc_listing.Refusal m -> refuse "L2 (round blocks) refused: %s" m) in
     (match List.filter (fun (h, _) -> not (List.mem_assoc h routed)) b.Sysc_listing.rb_unproved with
      | [] -> ()
      | more -> raise (Reroute more));
-    Some b
+    Some (b, how = `Kept)
   end in
   (* SYSC_DUMP_LISTING=path: the listing and what its checkers read, for
      `test/sysc_listing_replay` (a paper listing takes minutes to compile and seconds to check) *)
@@ -1790,7 +1804,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     (* a dump keeps the allocated units for the replay tools; this run checks what a plain
        compile checks (K6 and C6 ran per unit after P6) *)
     else timed "L1, L2 listing" (fun () ->
-      listing_report ?blocks (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
+      listing_report ?blocks:(Option.map fst blocks)
+        ~blocks_kept:(match blocks with Some (_, k) -> k | None -> false) (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
                               else { checked with lasc = [] }) file) in
   if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then prerr_endline ("[sysc] " ^ Sysc_lin.simplex_stats ());
   let report =

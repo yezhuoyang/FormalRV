@@ -74,6 +74,33 @@ let () =
   check "one trip's period less 2100 ns (the block is given back 2000 ns before the trip ends): not proved"
     (not (held (judge (same_block (Some (!period - 2100))))));
   check "at half the period: not proved" (not (held (judge (same_block (Some (!period / 2))))));
+  (* The kept judgement (Sysc_listing.round_blocks_or_kept).  The compile judges the listing before
+     its contract block is derived and keeps that judgement for the finished listing when both read
+     the same: kept for a listing that differs only in what L2b does not read, made again for one
+     that differs in the addresses of a round call or in a period. *)
+  let has l s = let n = String.length s in
+    let rec go i = i + n <= String.length l && (String.sub l i n = s || go (i + 1)) in go 0 in
+  check "the compile kept its early judgement of this listing, and its report says so"
+    (List.exists (fun l -> has l "L2 round blocks: 1 calls"
+                           && has l "judged before the contract block was derived") out.Sysc.report);
+  let reads g = Sysc_listing.round_blocks_reads ~machine:m ~code q g in
+  let again ?kept g = Sysc_listing.round_blocks_or_kept ?kept ~machine:m ~code q g in
+  let b = judge file in
+  (match reads file with
+   | None -> check "the listing has a digest" false
+   | Some d ->
+       check "no kept judgement: the check runs" (snd (again file) = `Judged);
+       check "the same listing: the judgement is kept" (again ~kept:(d, b) file = (b, `Kept));
+       check "another machine block and contract block, which L2b does not read: kept"
+         (again ~kept:(d, b) { file with mhdr = []; mblock = []; sblock = [] } = (b, `Kept));
+       check "the round call at other addresses (every trip on the first trip's block): judged again"
+         (reads reused <> Some d && again ~kept:(d, b) reused = (judge reused, `Judged));
+       let overlapping = same_block (Some (!period / 2)) in
+       let b', how = again ~kept:(d, b) overlapping in
+       check "a loop at half its period is judged again, and not proved: the kept judgement is not handed over"
+         (reads overlapping <> Some d && how = `Judged && not (held b')));
   print_endline
     "round blocks, trips: a block every trip requests again is proved held when the trip before gave it back \
-     first, the unit's times starting with a symbolic term; trips that overlap on it are not"
+     first, the unit's times starting with a symbolic term; trips that overlap on it are not; the judgement \
+     made before the contract block is kept for a listing that reads the same and made again for one that \
+     does not"
