@@ -4566,6 +4566,24 @@ let interpret source =
  and arm_names : (int, string list option) Hashtbl.t=Hashtbl.create 1024 in
  let arm_memo_on=Sys.getenv_opt "FORMALRV_VM_NO_ARM_MEMO"<>Some "1" in
  let arm_memo_check=Sys.getenv_opt "FORMALRV_VM_ARM_MEMO_CHECK"=Some "1" in
+ (* Check mode. A kept summary and the summary of a walk made now are compared whole, but for the
+    serial number that ends the name of a deferred disjointness obligation (`U:1:1:<serial>`, `D:`,
+    `E:`, `B#`): a walk draws a fresh one, and nothing reads it but the name's uniqueness. A
+    difference stops the run at once, with a line on stderr and exit code 86. It is not raised as a
+    refusal: a refusal inside a parametric or widened walk is taken by that walk's fallback (the
+    call is walked exactly instead), and the run would end with a verdict and no trace of the
+    difference. *)
+ let memo_same (a:summary) (b:summary) =
+   let unnumbered ((reg,base,count) as o) =
+     if starts "U:" reg || starts "D:" reg || starts "E:" reg || starts "B#" reg then
+       (match String.rindex_opt reg ':' with Some i -> (String.sub reg 0 i,base,count) | None -> o)
+     else o in
+   (* sorted: the order the obligations were merged in can follow the serials *)
+   let plain (s:summary) = {s with obligations=List.sort compare (List.map unnumbered s.obligations)} in
+   (try compare (plain a) (plain b)=0 with Invalid_argument _ -> false) in
+ let memo_check_failed line what =
+   prerr_endline (Printf.sprintf "FORMALRV_VM_ARM_MEMO_CHECK: line %d: %s" line what);
+   exit 86 in
  let arm_ident=Str.regexp "[A-Za-z_][A-Za-z0-9_']*" in
  let names_of_arm (arm:node) = match Hashtbl.find_opt arm_names arm.line with
    | Some r -> r
@@ -4923,35 +4941,42 @@ let interpret source =
            walk_nodes env bounds arm.children
          | _ ->
         if arms<>[] then begin
-        let arm_walk (arm:node) =
-          let base=current_base () in
-          let plain () = frame_base_in:=base; walk stack env bounds arm.children in
-          if not arm_memo_on || base<>None || !cm_root_next || stack=[] || !pins<>[] then plain (),None else
+        (* An arm's memo key, without walking it: nothing when the arm is not kept (see the arm memo).
+           The keys of all the arms are taken before any arm is walked; an arm's walk is a closed
+           frame and leaves this frame's bindings, base, pins and modes as they were. *)
+        let base=current_base () in
+        let arm_key (arm:node) =
+          if not arm_memo_on || base<>None || !cm_root_next || stack=[] || !pins<>[] then None else
           match names_of_arm arm with
-          | None -> plain (),None
+          | None -> None
           | Some names ->
             (* The walk's own lookup: a binding of this frame (a loop binder, a class symbol, a
                single trip's number, a shared expression) comes before a formal or a global of the
                same name, so it is the binding's value that the key holds. *)
             let values=List.filter_map (fun n -> Option.map (fun v -> n,v) (lookup_var env n)) names in
-            if List.exists (fun (_,(a:affine)) -> List.exists (fun (v,_) -> not (is_param v)) a.terms) values then plain (),None else
-            let key=arm.line,values,
-              (List.length stack, !speculation>0, !validate_resources, !collect_violations, !exact_footprints) in
+            if List.exists (fun (_,(a:affine)) -> List.exists (fun (v,_) -> not (is_param v)) a.terms) values then None else
+            Some (arm.line,values,
+              (List.length stack, !speculation>0, !validate_resources, !collect_violations, !exact_footprints)) in
+        let keyed=List.map (fun (label,(arm:node)) -> label,arm,arm_key arm) arms in
+        let arm_walk (arm:node) key =
+          let plain () = frame_base_in:=base; walk stack env bounds arm.children in
+          match key with
+          | None -> plain ()
+          | Some key ->
             (match gen_find arm_memo arm_memo_old key with
              | Some s ->
                (* as a walk does on entering the frame: the inherited base is read and cleared *)
                frame_base_in:=None;
-               if arm_memo_check then (
-                 let again=plain () in
-                 if (try compare again s<>0 with Invalid_argument _ -> true) then
-                   fail arm.line "INTERNAL" "arm memo: the kept summary of this arm differs from its walk");
-               diag_bump diag_walks "arm reused"; s,Some key
-             | None -> let s=plain () in gen_add arm_memo arm_memo_old key s; s,Some key) in
-        let walked=List.map (fun (label,(arm:node)) -> label, arm_walk arm) arms in
-        let arms=List.map (fun (label,(s,_)) -> label,s) walked in
-        List.iter (fun (_,s) -> if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
-          fail line "CASE_RETURNS_STORAGE" "a case arm transfers storage; arms must close their own allocations") arms;
-        let joined () =
+               if arm_memo_check && not (memo_same (plain ()) s) then
+                 memo_check_failed arm.line "the kept summary of this arm differs from its walk";
+               diag_bump diag_walks "arm reused"; s
+             | None -> let s=plain () in gen_add arm_memo arm_memo_old key s; s) in
+        let walk_arms () =
+          let arms=List.map (fun (label,(arm:node),key) -> label, arm_walk arm key) keyed in
+          List.iter (fun (_,s) -> if s.retained<>0 || s.ports.returned<>[] || s.ports.consumed<>[] then
+            fail line "CASE_RETURNS_STORAGE" "a case arm transfers storage; arms must close their own allocations") arms;
+          arms in
+        let joined arms =
         let ss=List.map snd arms in
         let start=List.fold_left (fun a s -> Z.min a s.start) (List.hd ss).start ss
         and finish=List.fold_left (fun a s -> Z.max a s.finish) (List.hd ss).finish ss in
@@ -4978,19 +5003,25 @@ let interpret source =
           (* absorbed at [start]: the arms' windows relative to it *)
           busy=busy_rel start (busy_hull (List.map (fun s->s.busy) ss))} in
         start,finish,spans,combined in
-        (* The joined summary is a function of the arms' summaries alone. When every arm came from
-           the arm memo or went into it, the arms' keys name those summaries, and the join is kept
-           under them. *)
+        (* The joined summary is a function of the arms' summaries alone. When every arm has a memo
+           key, the keys name those summaries, and the join is kept under them: it is looked up
+           before any arm is touched, so a kept join costs no arm walk even when the arm memo has
+           let the arms themselves go. A `case` one of whose arms transfers storage is refused
+           before its join is kept. *)
         let start,finish,spans,combined =
-          if not case_join_on || List.exists (fun (_,(_,k)) -> k=None) walked then joined () else (
-            let keys=List.map (fun (_,(_,k)) -> Option.get k) walked in
+          if not case_join_on || List.exists (fun (_,_,k) -> k=None) keyed then joined (walk_arms ()) else (
+            let keys=List.map (fun (_,_,k) -> Option.get k) keyed in
             let key=List.fold_left (fun h k -> h*31+Hashtbl.hash k) line keys,keys in
             match case_find key with
-            | Some r ->
-              if arm_memo_check && (try compare (joined ()) r<>0 with Invalid_argument _ -> true) then
-                fail line "INTERNAL" "case memo: the kept join of these arms differs from their join";
+            | Some ((start,finish,spans,combined) as r) ->
+              frame_base_in:=None;
+              if arm_memo_check then (
+                let start',finish',spans',combined'=joined (walk_arms ()) in
+                if not (Z.equal start start' && Z.equal finish finish' && memo_same combined combined'
+                        && (try compare spans spans'=0 with Invalid_argument _ -> false)) then
+                  memo_check_failed line "the kept join of these arms differs from their join");
               diag_bump diag_walks "case join reused"; r
-            | None -> let r=joined () in case_add key r; r) in
+            | None -> let r=joined (walk_arms ()) in case_add key r; r) in
         only_case:=(match sel_opt with Some sel -> Some (sel, spans) | None -> None);
         absorb line start (Z.sub finish start) combined
         end))
