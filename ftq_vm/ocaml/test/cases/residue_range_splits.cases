@@ -1,0 +1,63 @@
+listing l1
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 32, ancilla: 0, c: 0, syndrome: 0](x, y) spans 100 ns:
+|   @0 ns H data[x + 8*y]
+| spec program:
+|   resource { qubits: 32 total, runtime: 60600 ns }
+| program[data: 32, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 606 every 100 ns:
+|     @0 ns call touch(m%2, (51804 + 5*m)/1480 - 35)
+
+listing l2
+| machine { qubits: 32 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 32, ancilla: 0, c: 0, syndrome: 0](x, y) spans 100 ns:
+|   @0 ns H data[x + 8*y]
+| spec program:
+|   resource { qubits: 32 total, runtime: 303000 ns }
+| program[data: 32, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 606 every 500 ns:
+|     for 0 <= i < 5 every 100 ns:
+|       @0 ns call touch(m%2, (51804 + 5*m + i)/1480 - 35)
+
+listing l3
+| machine { qubits: 64 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| gadget touch[data: 64, ancilla: 0, c: 0, syndrome: 0](x, y) spans 100 ns:
+|   @0 ns H data[x + 4*y]
+| spec program:
+|   resource { qubits: 64 total, runtime: 1600 ns }
+| program[data: 64, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= m < 16 every 100 ns:
+|     @0 ns call touch(m%3, m/3)
+
+case range_split_inside_a_residue_class
+  of l1
+  note the index enters as m%2 and through a quotient that changes at trips 296 and 592: classes mod 2, then ranges inside a class; the same figures as the 606 statements written out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=60600 peak_qubits_upper_bound=32 dynamic_instruction_count=606 services=1,0,0,0,0,0 no-findings
+
+case range_split_inside_a_residue_class.overlapping_trips_refused
+  of l1
+  line 9 |   for 0 <= m < 606 every 25 ns:
+  note trips m and m+2 use the same qubit 50 ns apart for 100 ns each: the 606 statements written out are refused too
+  expect status=ERROR code=QUBIT_BUSY line=9
+
+case range_split_inside_a_residue_class.inner_loop_straddles
+  of l2
+  note the shape of the Cain-Xu multiplication loop: inside trips 295 and 591 the quotient changes with the inner index
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=303000 peak_qubits_upper_bound=32 dynamic_instruction_count=3030 services=1,0,0,0,0,0 no-findings
+
+case range_split_inside_a_residue_class.period_three
+  of l3
+  note m%3 with m/3, 16 trips (15 trips take the block path)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1600 peak_qubits_upper_bound=64 dynamic_instruction_count=16 services=1,0,0,0,0,0 no-findings
+
+case range_split_inside_a_residue_class.period_three.forty_trips
+  of l3
+  line 7 |   resource { qubits: 64 total, runtime: 4000 ns }
+  line 9 |   for 0 <= m < 40 every 100 ns:
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4000 peak_qubits_upper_bound=64 dynamic_instruction_count=40 services=1,0,0,0,0,0 no-findings

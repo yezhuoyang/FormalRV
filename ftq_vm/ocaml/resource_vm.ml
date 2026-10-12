@@ -5397,7 +5397,18 @@ let interpret source =
                Hashtbl.replace no_residue symbol ();
                diag_bump diag_partitions (Printf.sprintf "residue-fallback line %d %s: %s" line code
                  (if String.length reason>90 then String.sub reason 0 90 else reason));
-               region first last)
+               region first last
+             | Split_loop(v,pivot) when v<>symbol && residue_owner v=symbol && first<pivot && pivot<last ->
+               (* A range split asked of one residue class of this loop: a quantity of the body
+                  (for example a quotient of the index) is uniform in the class below [pivot] and
+                  from it on. A class symbol stands for the index itself, so the pivot is a trip
+                  of this loop: the region is cut there for every class, and each part is walked
+                  again from the plain index, where it asks for its classes again. An exact
+                  partition of the trips, as for a split of the plain index: nothing is merged,
+                  widened or sampled, and nothing of the abandoned class walk is kept. *)
+               actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;restore ();
+               diag_bump diag_partitions (Printf.sprintf "residue-range-split line %d" line);
+               region first pivot;region pivot last)
           | Split_loop(v,pivot) when v=symbol && first<pivot && pivot<last ->
             diag_bump diag_partitions (Printf.sprintf "monus-split line %d" line);
             actions:=saved_actions;inferred:=saved_inferred;
