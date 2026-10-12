@@ -139,6 +139,11 @@ let subject_of (nm : string) : string =
 let is_paper (nm : string) : bool =
   nm = "GE2021" || nm = "Gidney2025" || nm = "CainXu2026"
 
+(** A unit is a name of the tables in this section, or any `.prog` source given by its path.
+    A path has no row: it compiles with the option set of the command line alone
+    ([uses_tof] and [uses_ccz] have no entry for it), and its artifacts are named beside it. *)
+let is_path (nm : string) : bool = ends_with ".prog" nm
+
 (** [!!] FOUR UNITS' SOURCES LIVE BESIDE THEIR LEAN PROOFS, NOT IN [Examples/].
     [cuccaro], [gidney] and [modmult] are bound by [prog_env ... from "..."] in
     [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [Shor] by the whole
@@ -146,6 +151,7 @@ let is_paper (nm : string) : bool =
     the source cannot move without moving them.  Only the DERIVED artifacts land
     in [Examples/<Subject>/]. *)
 let src_of (nm : string) : string =
+  if is_path nm then nm else
   match nm with
   | "cuccaro" -> "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
   | "gidney" -> "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
@@ -165,14 +171,19 @@ let unit_dir (nm : string) : string =
   if is_paper nm then "FormalRV/Audit/" ^ subject_of nm
   else "FormalRV/Examples/" ^ subject_of nm
 
-let dst_of (nm : string) : string = unit_dir nm ^ "/" ^ nm ^ ".qppm"
+(** The stage [ext] (".qppm", ".qec", ".sysprog") of unit [nm]: in the unit's directory, or
+    beside a source given by its path. *)
+let stage_of (ext : string) (nm : string) : string =
+  if is_path nm then drp_r 5 nm ^ ext else unit_dir nm ^ "/" ^ nm ^ ext
+
+let dst_of : string -> string = stage_of ".qppm"
 
 (** [!!] THE TWO LOWER LAYERS HAD NO TABLE AT ALL.  [.qec] and [.sysprog] were
     only ever written through an explicit [-o] on the command line, which is why
     ten [Examples/] folders have a [.qppm] and no [.qec]: nothing named where the
     file was supposed to go, so nobody ran the compiler for them. *)
-let qec_of (nm : string) : string = unit_dir nm ^ "/" ^ nm ^ ".qec"
-let sysprog_of (nm : string) : string = unit_dir nm ^ "/" ^ nm ^ ".sysprog"
+let qec_of : string -> string = stage_of ".qec"
+let sysprog_of : string -> string = stage_of ".sysprog"
 
 (** ★★ ONE LIST — `SourceSpecs.corpusUnits`, and every producer reads it. *)
 let corpus_units =

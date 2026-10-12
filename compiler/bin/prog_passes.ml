@@ -6,7 +6,8 @@
                                     on disk (line identity)
      prog_passes wf [UNIT…]         P1 well-formedness diagnostics of the source
      prog_passes recsort [UNIT…]    P1's sort `rec`: each gadget's record-base formal
-                                    (`wf` and `recsort` also take a `.prog` source by path)
+                                    (a UNIT is a name of `Progc`'s table or a `.prog`
+                                    source given by its path)
      prog_passes dump UNIT DIR      every intermediate IR of every body, as text
 
    Run from the repository root (the unit table in `Progc` is root-relative).
@@ -16,10 +17,6 @@
 open Formalrv_compile
 
 let lines_of s = List.map (Prog.replace "\r" "") (Prog.split_on "\n" s)
-
-(** A unit of the table by name, or any `.prog` source by its path. *)
-let source_of (nm : string) : string =
-  if Filename.check_suffix nm ".prog" then nm else Progc.src_of nm
 
 let elaborated (nm : string) : Prog.prog_file =
   Progc.elaborate (Prog.parse_file (Progc.load_prog (Progc.src_of nm)))
@@ -90,7 +87,7 @@ let wf (names : string list) : bool =
   let tot_err = ref 0 and tot_warn = ref 0 and tot_obl = ref 0 in
   List.iter
     (fun nm ->
-      match Progc.load_prog (source_of nm) with
+      match Progc.load_prog (Progc.src_of nm) with
       | exception (Prog.Perr e | Failure e | Sys_error e) -> Printf.printf "  %-14s UNREADABLE  %s\n" nm e
       | src -> (
           match Prog.parse_file src with
@@ -201,7 +198,7 @@ let () =
   | "recsort" :: rest ->
       List.iter
         (fun nm ->
-          let f = Progc.resolve_bases (Prog.parse_file (Progc.load_prog (source_of nm))) in
+          let f = Progc.resolve_bases (Prog.parse_file (Progc.load_prog (Progc.src_of nm))) in
           let sorts, ds = Prog_check.rec_sorts f.fgadgets in
           Printf.printf "  %-14s %d rec gadgets, %d sort errors\n" nm (List.length sorts) (List.length ds);
           List.iter
