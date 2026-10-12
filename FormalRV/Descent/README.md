@@ -20,7 +20,6 @@ status are stated there.
 - [Passes/CliffordTEndpoint.lean](Passes/CliffordTEndpoint.lean)
 - [Passes/ObsCapsule.lean](Passes/ObsCapsule.lean)
 - [Passes/TraceNormSpec.lean](Passes/TraceNormSpec.lean)
-- [PPMNonVacuous.lean](PPMNonVacuous.lean)
 - [CoherentPPM.lean](CoherentPPM.lean)
 - [AngleDepth.lean](AngleDepth.lean)
 

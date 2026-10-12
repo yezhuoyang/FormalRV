@@ -168,5 +168,8 @@ a definition or a correction; the sentence should keep what was checked and drop
 `FormalRV/Shor/ProgramAdapters/{SignedBasisAction,SignedMaskedState,SignedRelease}.lean`.
 
 The same batch carries the deletions deferred for the same reason (`docs/maintenance/DUPLICATION_INVENTORY_2026-10-10.md`,
-recommended PR 2: `specTripleTooStrong`, `HTripleFF`, `HTripleRec`, `HoareDensity.lean`, the second `approxSpecTriple`) and the
-stale comments of `QParamQEC/{Statements,Layout}.lean`, `QParamPPM/Ast.lean` and `System/PPMBridge.lean`.
+recommended PR 2: `specTripleTooStrong`, `HTripleFF`, `HTripleRec`, the second `approxSpecTriple`, `runOn?`, `lowerPooled`; the
+four files nothing imported went on 2026-10-11) and the stale comments of `QParamQEC/{Statements,Layout}.lean`,
+`QParamPPM/Ast.lean` and `System/PPMBridge.lean`. Comments that still name the deleted `HoareDensity` are in
+`QParamSpec/Basis/ZeroAtCalculus.lean`, `Shor/ProgramAdapters/GE2021/IdealQFT/StageReferences.lean` and
+`Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComFF.lean`.

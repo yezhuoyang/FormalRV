@@ -150,7 +150,6 @@ FormalRV.Compile.System.Protocol.SystemSurgeryRun
 FormalRV.Compile.System.Protocol.SystemSurgeryTransport
 FormalRV.Compile.System.Protocol.SystemTraversal
 FormalRV.Compile.System.Protocol.SystemWrapperScope
-FormalRV.Descent.PPMNonVacuous
 FormalRV.Examples.AllocationExtents.Bounds
 FormalRV.Examples.AllocationExtents.Resources
 FormalRV.Examples.AllocationExtents.Source

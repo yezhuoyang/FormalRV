@@ -58,7 +58,6 @@ FormalRV.QParamSpecPPM.Semantics.ApproximateSpec::approxSpecTriple             t
 FormalRV.QParamSpecPPM.Semantics.Approximation::ApproxLowersUpToJunkOn         triple            relation between two commands, not a triple
 FormalRV.QParamSpecPPM.Semantics.CleanLowering::LowersUpToJunkOn               triple            relation between two commands, not a triple
 FormalRV.QParamSpecSys.CallMemory.CallMemoryRules::Triple                      triple            a different judgment (total correctness of a partial run over `CallMemory.State`); to be renamed in a later PR (owner decision 2026-10-10)
-FormalRV.Shor.ProgramAdapters.Gidney2025.Program.HoareDensity::HTriple         triple            triple over `toBaseCom`; no user, the file has no importer: delete
 FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleFF       triple            triple over `toBaseComFF`; no user: delete
 FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleRec      triple            the same, pointwise in the record; no user: delete
 
@@ -116,9 +115,6 @@ FormalRV.System.RecordBands::loopCount                           cost:SysProg
 
 # cost of QECProg
 FormalRV.QParamSpecQEC.Spec::stmtCost  cost:QECProg      no tie to the kernel columns of `QEC/Kernel/Resource.lean`; its docstring records a past contradiction with `stmtMerges`
-
-# cost of QecProgS
-FormalRV.QEC.Parametric.PhysProg::physCount  cost:QecProgS
 
 # cost of PPMProg
 FormalRV.QParamSpecPPM.Surface.Spec::costOf  cost:PPMProg      built from the `Resource/PPMCount.lean` counters

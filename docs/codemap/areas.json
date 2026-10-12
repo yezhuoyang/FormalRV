@@ -359,7 +359,7 @@
   },
   {
     "name": "Descent, older Circ -> rotation -> PPM descent",
-    "paths": "FormalRV/Descent/{AngleDepth,ApproxError,DictionaryLeg,RealDictionary,ExactQFTInPPM,LadderProd,LowerRotN,LowerFlatNDenote,RotN,MeasureStage,PPMCompile,Parametric,ParametricDenote,PPMNonVacuous,PPMLoopCallRules,Prims,SuccessBound,EmitterGadgetSoundness,CoherentPPM}.lean",
+    "paths": "FormalRV/Descent/{AngleDepth,ApproxError,DictionaryLeg,RealDictionary,ExactQFTInPPM,LadderProd,LowerRotN,LowerFlatNDenote,RotN,MeasureStage,PPMCompile,Parametric,ParametricDenote,PPMLoopCallRules,Prims,SuccessBound,EmitterGadgetSoundness,CoherentPPM}.lean",
     "status": "active",
     "purpose": "August-era lowering of Circ to depth-parametric rotations (RotN) and PPM programs, with exact-QFT and approximate-QFT error results. CoherentPPM.lean (namespace FormalRV.QParamPPM, 18 importers) is the live bridge to the .qppm layer. Five files are terminal theorems imported only by FormalRV.lean. Design notes in Descent/*.md are partly stale.",
     "add_here": "",

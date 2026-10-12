@@ -116,8 +116,6 @@ BASELINE: dict[str, dict[str, str]] = {
         "FormalRV.QEC.Parametric.Syntax::QecProgS": "rival parametric AST",
         "FormalRV.QEC.Parametric.Lower::QecStmt": "rival ground AST (no user file names it; `lowerProg` has 8)",
         "FormalRV.QEC.Parametric.Lower::QecProg": "rival ground AST, `List QecStmt`",
-        "FormalRV.QEC.Parametric.PhysProg::PhysStmtS": "rival (1 user file)",
-        "FormalRV.QEC.Parametric.PhysProg::PhysProgS": "rival (1 user file)",
         "FormalRV.QEC.Parametric.Surgery::LSProg": "rival (4 user files)",
         # ⚠ `abbrev Circ := List Nat`: a CIRCULANT ring element, NOT a circuit.  It shadows the
         # QParam type name inside QEC/ and is why check_semantics_rails.py needs its import filter.

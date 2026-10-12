@@ -237,7 +237,6 @@ import FormalRV.QEC.Kernel.SystemGaps
 import FormalRV.QEC.Kernel.Timing
 import FormalRV.QEC.Parametric.Adversarial
 import FormalRV.QEC.Parametric.LoopSound
-import FormalRV.QEC.Parametric.PhysProgCorrect
 import FormalRV.QEC.Semantics.BatchSem
 import FormalRV.QEC.Semantics.BatchWitness
 import FormalRV.QEC.Semantics.LayerScheduleW
@@ -262,7 +261,6 @@ import FormalRV.Shor.ProgramAdapters.GE2021.CallFactorsLower
 import FormalRV.Shor.ProgramAdapters.GE2021.Coset.HadamardChannel
 import FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.StageReferences
 import FormalRV.Shor.ProgramAdapters.GE2021.QROM.ReleaseDefect
-import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.HoareDensity
 import FormalRV.Shor.ProgramAdapters.Gidney2025.Program.SuperpositionLift
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComCPTP
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.RecordFragment
