@@ -132,8 +132,20 @@ operand-distinctness facts that P4's commutation decisions rely on.
     the call graph, so recursion and forward references need no ordering.
   - `R-One`: a gadget has at most one `rec` formal.
   - `R-All`: if it has one, every record index it writes, reads or passes on is relative to it.
+  - `R-First` (`Prog_check.first_diags`, since 2026-10-12): the first record slot a unit writes
+    in time is its record base: the `rec` formal itself in a gadget that has one, slot 0 in a
+    program and in a gadget that has none. A record origin is a `measure` or a call that hands
+    a callee its record base. Loop binders stand at their first-trip value (`lo` ascending,
+    `hi - 1` descending), and each arm of a compile-time `if` is judged. This is clause
+    (1d-iii) of the Lean reader (`FormalRV/QParamSpec/Parser.lean`,
+    `recBaseDoesNotStartAtBase`), with the reader's comparison: syntactic equality after its
+    normaliser `normE`, which `Prog_check.reader_norm_e` states rule for rule (`fold_e` is not enough:
+    the first slot of a doubling ladder, `cb + (2^0 - 1)·2^k`, is `cb` only after `2^0` is
+    folded, and three paper programs open a register that way). The reader's other record
+    clauses (slots in order, an origin under a loop that the loop does not index, two origins
+    on one slot, records without a declared width) have no twin in P1.
 
-  A violation of `R-One` or `R-All` is a P1 error. The bounded fixpoint it replaced
+  A violation of `R-One`, `R-All` or `R-First` is a P1 error. The bounded fixpoint it replaced
   (`rec_base_round`) guessed the formal and, when a gadget's record indices disagreed, fell
   back silently to "no record base", so those records were not rebased. On the 22 corpus
   units the two tables are equal, with no sort error (`prog_passes recsort`).

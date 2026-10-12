@@ -124,6 +124,79 @@ let () =
       | [] -> fail "P1 accepted the negative control `%s`" what
       | _ -> ())
     negatives;
+  (* [R-First]: each control is refused by that rule and by no other. *)
+  let first_slot (d : Prog_check.diag) =
+    List.length (Prog.split_on "the first record slot in time" d.msg) > 1
+  in
+  (* The Lean reader's own fixtures for the clause (`FormalRV/QParamSpec/ParserCheck.lean`, §10 (c),
+     §11 (iii) and the descending-loop controls), with the program's record-base argument in its
+     surface spelling, 0, where the fixtures write the resolved one, 4.  The verdicts are the
+     reader's: `lean_refused` is `recBaseDoesNotStartAtBase` there, `lean_accepted` is accepted. *)
+  let hd = "params n, m\nmap id()(i) = i\n\n" in
+  let rel at =
+    hd ^ "gadget rel[q: 3, c: cb+i+1](i, cb):\n  measure 0 -> c[" ^ at ^ "]\n  when c[" ^ at
+    ^ "]:\n    X(1)\n\nprogram[q: 4, c: 1]:\n  rel(0, 0) @ id()\n"
+  in
+  let dn loop =
+    hd ^ "gadget rd[q: 3, c: cb+m](m, cb):\n  " ^ loop
+    ^ "\n    measure 0 -> c[cb+k]\n\nprogram[q: 4, c: m]:\n  rd(m, 0) @ id()\n"
+  in
+  let lean_refused =
+    [ ("the gadget's register starts at cb+i", rel "cb+i")
+    ; ( "the else arm opens the register at cb+7"
+      , hd ^ "gadget rel[q: 3, c: cb+1](cb):\n  measure 0 -> c[cb]\n  when c[cb]:\n    X(1)\n\n"
+        ^ "gadget fork[q: 3, c: cb+8](cb, k):\n  if k != 0:\n    rel(cb) @ id()\n  else:\n\
+          \    rel(cb+7) @ id()\n\nprogram[q: 4, c: 8]:\n  fork(0, 0) @ id()\n" )
+    ; ("descending `2 > k >= 0`: the first trip, k = 1, opens at cb+1", dn "for 2 > k >= 0:")
+    ; ( "descending with the index compensated: correct, and refused as the reader refuses it"
+      , hd ^ "gadget rd[q: 3, c: cb+n](n, cb):\n  for n > k >= 0:\n    measure 0 -> c[cb+n-1-k]\n\n\
+              program[q: 4, c: 4]:\n  rd(n, 0) @ id()\n" ) ]
+  and lean_accepted =
+    [ ("the gadget's register starts at cb", rel "cb")
+    ; ("descending `1 > k >= 0`: the sole trip, k = 0, opens at cb", dn "for 1 > k >= 0:")
+    ; ("ascending `0 <= k < 2`: the first trip, k = 0, opens at cb", dn "for 0 <= k < 2:") ]
+  in
+  List.iter
+    (fun (what, src) ->
+      match Prog_check.errors (Prog_check.check_file ~source:src (Prog.parse_file src)) with
+      | [ d ] when first_slot d -> ()
+      | [] -> fail "P1 accepted the negative control `%s`" what
+      | d :: _ -> fail "`%s` is not refused by R-First alone: %s" what (Prog_check.diag_string d))
+    (lean_refused
+    @
+    [ ( "first record slot above the record base"
+      , header ^ "gadget g[q: 2, c: 2](r):\n  measure 0 -> c[r + 1]\n  measure 1 -> c[r]\n" )
+    ; ( "first record slot of a program above slot 0"
+      , header ^ "program[q: 2, c: 2]:\n  measure 0 -> c[1]\n  measure 1 -> c[0]\n" )
+    ; ( "first record-base argument above the record base"
+      , header
+        ^ "gadget h[q: 1, c: 1](r):\n  measure 0 -> c[r]\n"
+        ^ "gadget g[q: 2, c: 2](r):\n  h(r + 1) @ id()\n  measure 1 -> c[r]\n" )
+    ; ( "first trip of a loop above the record base"
+      , header ^ "gadget g[q: n, c: n](n, r):\n  for 1 <= i < n:\n    measure i -> c[r + i]\n" )
+    ; ( "first trip of a descending loop above the record base"
+      , header ^ "gadget g[q: n, c: n](n, r):\n  for n > i >= 0:\n    measure i -> c[r + i]\n" )
+    ; ( "the else arm of a parameter branch above the record base"
+      , header
+        ^ "gadget g[q: 2, c: 2](k, r):\n  if (k >> 0) % 2 = 1:\n    measure 0 -> c[r]\n"
+        ^ "  else:\n    measure 0 -> c[r + 1]\n" ) ]);
+  (* It compares as the Lean reader does: the first slot of a doubling ladder is the record base
+     only after `2^0` is folded, and a callee handed the base first opens the register. *)
+  List.iter
+    (fun (what, src) ->
+      match Prog_check.errors (Prog_check.check_file ~source:src (Prog.parse_file src)) with
+      | [] -> ()
+      | d :: _ -> fail "P1 refused `%s`: %s" what (Prog_check.diag_string d))
+    (lean_accepted
+    @
+    [ ( "a doubling ladder that opens at the record base"
+      , header
+        ^ "gadget g[q: n, c: 2^n](n, r):\n  for 0 <= i < n:\n    measure i -> c[r + (2^i - 1) * 2^(n - i)]\n" )
+    ; ( "a callee handed the record base first"
+      , header
+        ^ "gadget h[q: 1, c: 1](r):\n  measure 0 -> c[r]\n"
+        ^ "gadget g[q: 2, c: 2](r):\n  h(r) @ id()\n  measure 1 -> c[r + 1]\n"
+        ^ "program[q: 2, c: 2]:\n  g(0) @ id()\n" ) ]);
   (* Obligations are recorded, not refused. *)
   let obl = Prog_check.check_file (Prog.parse_file (header ^ "gadget g[q: n](a, b):\n  CX(a, b)\n")) in
   if Prog_check.errors obl <> [] || Prog_check.obligations obl = [] then

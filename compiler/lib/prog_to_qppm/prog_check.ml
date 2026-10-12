@@ -23,6 +23,7 @@
      [W-Ctrl]   the control is not an operand of the body; the body is coherent
      [W-Unit]   gadget names unique, formals unique, no reserved spelling
      [R-Use/One/All]  the sort `rec` of record-base formals (see `rec_sorts`)
+     [R-First]  the first record slot in time is the unit's record base (see `first_diags`)
      [C-Slot/Outer/Gate]  the control slots of P2b (see `slot_diags`, `check_elaborated`)
 
    The result is a list of diagnostics.  `errors` are refusals; `obligations`
@@ -315,6 +316,134 @@ let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
   in
   (sorts, !out)
 
+(* ── [R-First]: a unit's record register opens at its base. ───────────────────
+
+   The slot a unit writes FIRST IN TIME is its record base: the `rec` formal itself in a gadget
+   that has one, slot 0 in a program and in a gadget that has none.  A record origin is a
+   `measure`, or a call that hands a callee its record base.  Loop binders stand at their
+   first-trip value (`lo` ascending, `hi - 1` descending); the arms of a compile-time `if` are
+   alternatives and each is judged; a `seq` looks past its left half only when that half may
+   write no record.
+
+   This is clause (1d-iii) of the Lean reader (`FormalRV/QParamSpec/Parser.lean`,
+   `recBaseDoesNotStartAtBase`, with its `firstOriginsX` and `surelyOrigin`), and the comparison
+   is that reader's: syntactic equality after `normE`, which `reader_norm_e` below states rule
+   for rule.  Before this rule a gadget whose first write landed above its base compiled, and
+   the Lean reader of the same file refused it.
+   ────────────────────────────────────────────────────────────────────────── *)
+
+(** The Lean reader's `normE` (`FormalRV/QParamSpec/Core/Normalise.lean`): constant folding and
+    the unit and zero laws that hold in the naturals, in that definition's order of rules.
+    `Prog.fold_e` has only some of the `+`, `-` and `·` rules: it leaves `2^0` unfolded, and the
+    first slot of a doubling ladder, `cb + (2^0 - 1)·2^k`, is `cb` only after that fold.  A literal
+    result an OCaml integer cannot hold is left unfolded, which can only refuse. *)
+let rec reader_norm_e (e : gexpr) : gexpr =
+  let lit f m n unfolded = match f m n with v -> Lit v | exception Refused _ -> unfolded in
+  match e with
+  | Var _ | Lit _ | Sum _ -> e
+  | Add (a, b) -> (
+      match (reader_norm_e a, reader_norm_e b) with
+      | Lit 0, y -> y
+      | x, Lit 0 -> x
+      | Lit m, Lit n -> lit checked_add m n (Add (Lit m, Lit n))
+      | x, y -> Add (x, y))
+  | Sub (a, b) -> (
+      match (reader_norm_e a, reader_norm_e b) with
+      | Lit 0, _ -> Lit 0
+      | x, Lit 0 -> x
+      | Lit m, Lit n -> Lit (max 0 (m - n))
+      | x, y -> Sub (x, y))
+  | Mul (a, b) -> (
+      match (reader_norm_e a, reader_norm_e b) with
+      | Lit 0, _ | _, Lit 0 -> Lit 0
+      | Lit 1, y -> y
+      | x, Lit 1 -> x
+      | Lit m, Lit n -> lit checked_mul m n (Mul (Lit m, Lit n))
+      | x, y -> Mul (x, y))
+  | Div (a, b) -> (
+      match (reader_norm_e a, reader_norm_e b) with
+      | x, Lit 1 -> x
+      | Lit m, Lit n -> Lit (if n = 0 then 0 else m / n)
+      | x, y -> Div (x, y))
+  | Pow (a, b) -> (
+      match (reader_norm_e a, reader_norm_e b) with
+      | _, Lit 0 -> Lit 1
+      | x, Lit 1 -> x
+      | Lit m, Lit n -> lit checked_pow m n (Pow (Lit m, Lit n))
+      | x, y -> Pow (x, y))
+  | Mod (a, b) -> (
+      match (reader_norm_e a, reader_norm_e b) with
+      | Lit m, Lit n -> Lit (if n = 0 then m else m mod n)
+      | x, y -> Mod (x, y))
+  | Arr (n, i) -> Arr (n, reader_norm_e i)
+  | TableMax (n, b) -> TableMax (n, reader_norm_e b)
+  | IfLt (x, y, a, b) -> (
+      match (reader_norm_e x, reader_norm_e y) with
+      | Lit p, Lit q -> if p < q then reader_norm_e a else reader_norm_e b
+      | x', y' -> IfLt (x', y', reader_norm_e a, reader_norm_e b))
+  | RecBand (lo, hi, st) -> RecBand (reader_norm_e lo, reader_norm_e hi, reader_norm_e st)
+
+(** Does this term write a record on every path through it?  A runtime guard, a control and a
+    loop (which may run no trip) do not count. *)
+let rec surely_origin (pos : string -> int option) : circ -> bool = function
+  | CMeasure _ -> true
+  | CCall (n, args, _) -> (
+      match pos (callee_of n) with Some p -> List.nth_opt args p <> None | None -> false)
+  | CSeq (a, b) -> surely_origin pos a || surely_origin pos b
+  | CIte (_, a, b) -> surely_origin pos a && surely_origin pos b
+  | CEmbed (_, b) -> surely_origin pos b
+  | _ -> false
+
+(** The record origins that can be first in time, one per executable branch, with the enclosing
+    loop binders [bs] at their first-trip value. *)
+let rec first_origins (pos : string -> int option) (bs : (string * gexpr) list) : circ -> gexpr list
+    = function
+  | CMeasure (_, c) -> [ subst_e bs (strip_rec_base c) ]
+  | CCall (n, args, _) -> (
+      match pos (callee_of n) with
+      | Some p -> ( match List.nth_opt args p with Some a -> [ subst_e bs a ] | None -> [])
+      | None -> [])
+  | CCif (_, b) | CCifPar (_, _, _, _, b) | CCtrl (_, b) | CEmbed (_, b) -> first_origins pos bs b
+  | CSeq (a, b) ->
+      let fa = first_origins pos bs a in
+      if surely_origin pos a then fa else fa @ first_origins pos bs b
+  | CIte (_, a, b) -> first_origins pos bs a @ first_origins pos bs b
+  | CForRange (v, lo, _, b) | CForRangeH (v, lo, _, b) -> first_origins pos ((v, lo) :: bs) b
+  | CForRangeDown (v, hi, b) -> first_origins pos ((v, Sub (hi, Lit 1)) :: bs) b
+  | _ -> []
+
+(** [R-First], on the source file: a program's `c[k]` and the record-base arguments of its calls
+    are still relative to the program's own base there (P2a adds it). *)
+let first_diags (f : prog_file) : diag list =
+  let sorts = fst (rec_sorts f.fgadgets) in
+  let pos nm = List.assoc_opt nm sorts in
+  let out = ref [] in
+  let judge unit_ (base : gexpr) (what : string) (body : circ) =
+    List.iter
+      (fun e ->
+        let first = reader_norm_e e in
+        if first <> base then
+          out :=
+            !out
+            @ [ { sev = Error
+                ; unit_
+                ; msg = Printf.sprintf "the first record slot in time, `%s`, is not %s" (pretty first) what
+                } ])
+      (first_origins pos [] body)
+  in
+  List.iter
+    (fun (d : gadget_decl) ->
+      match pos d.dname with
+      | Some p ->
+          let v = List.nth d.dparams p in
+          judge d.dname (Var v) (Printf.sprintf "the record base `%s`" v) d.dbody
+      | None -> judge d.dname (Lit 0) "slot 0 (the gadget has no record-base formal)" d.dbody)
+    f.fgadgets;
+  List.iter
+    (fun (p : prog_decl) -> judge p.pname (Lit 0) "slot 0 of the program's records" p.pbody)
+    f.fprograms;
+  !out
+
 (* ── The control slots (P2b, `Ctrl_elim`). ────────────────────────────────────
 
    Control elimination gives every controlled gadget `g` a control-copy wire and a scratch wire,
@@ -412,7 +541,7 @@ let check_file ?(source = "") ?(elaborated = false) (f : prog_file) : diag list 
       f.fgadgets
   in
   dup_units @ reserved_units @ snd (rec_sorts f.fgadgets)
-  @ (if elaborated then [] else slot_diags f)
+  @ (if elaborated then [] else first_diags f @ slot_diags f)
   @ List.concat_map
       (fun (g : gadget_decl) ->
         check_unit ~elaborated env g.dname g.dparams [ g.dwidth; g.dcwidth ] g.dbody)
