@@ -1,0 +1,37 @@
+listing two from FormalRV/Examples/RoutingLadder/two.sysprog
+
+listing three from FormalRV/Examples/RoutingLadder/three.sysprog
+
+listing ge2021 from FormalRV/Examples/RoutingLadder/ge2021.sysprog
+
+listing latency from FormalRV/Examples/RoutingLadder/latency.sysprog
+
+case two_validates
+  of two
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=29160 peak_qubits_upper_bound=28 services=1,0,0,0,2,0 no-findings
+
+case three_validates
+  of three
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=16160 peak_qubits_upper_bound=28 services=1,0,0,0,3,0 no-findings
+
+case ge2021_validates
+  of ge2021
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5160 peak_qubits_upper_bound=28 services=1,0,0,0,12,0 no-findings
+
+case latency_validates
+  of latency
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5160 peak_qubits_upper_bound=28 services=1,0,0,0,12,0 no-findings
+
+case ge2021_routing_bandwidth_one_short
+  of ge2021
+  machine qubit_routing_bandwidth 11
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 12 exceeds limit 11
+
+case ge2021_first_route_removed
+  of ge2021
+  in main.sysprog
+  drop 2
+  note validated; the 17 gates the removed route covered are counted, not refused
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5160 peak_qubits_upper_bound=28 services=1,0,0,0,8,0 protocol_findings.gate_without_route.count=17 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+

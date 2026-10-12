@@ -38,8 +38,10 @@ Run the resource VM on one of the four listings from the repository root, for ex
 dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/RoutingLadder/ge2021.sysprog --json --validate-resources
 ```
 
-It validates the four listings at the admitted completions of the table and 28 qubits, and the
-full GE2021 readout witness of `../GE2021Readout` at 2,871 qubits. It refuses `ge2021` at a
+It validates the four listings at the admitted completions of the table and 28 qubits (cases
+of `ftq_vm/ocaml/test/cases/routing_ladder_controls.cases`, as the two controls that follow),
+and the full GE2021 readout witness of `../GE2021Readout` at 2,871 qubits (a case of
+`ftq_vm/ocaml/test/cases/system_symbolic.cases`). It refuses `ge2021` at a
 routing bandwidth of 11 qubits/us (`CAPACITY_NOT_ADMITTED`). It validates `ge2021` with its
 first route removed and counts the 17 gates left without a route in the report-only finding
 `gate_without_route` of `protocol_findings`; that rule is one of those listed in
