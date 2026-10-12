@@ -26,10 +26,10 @@ Vanilla Shor:   for each of 4,096 exponent bits:
 |---|---|---|
 | How many Toffolis? | at most 1.582 × 10¹², 583 times Gidney–Ekerå's 2.715 × 10⁹ | Lean theorem on the parsed source |
 | Does it fit the paper's 20-million-qubit machine? | No. Its register alone needs more decoders, classical bandwidth and fresh ancillas than the machine has | the compiler refuses it: 16,391 decoders needed, 12,276 present |
-| What does the compiled schedule take? | **10.68 years** per run and 26.1 million qubits on a machine of 30 million, against 13.37 days and 15.7 million for Gidney–Ekerå: 292 times longer, on 583 times the Toffolis | the same compiler binary and options for both; compiler-checked, no VM verdict yet |
+| What does the compiled schedule take? | **10.68 years** per run and 26.1 million qubits on a machine of 30 million, against 13.37 days and 15.7 million for Gidney–Ekerå: 292 times longer, on 583 times the Toffolis | the same compiler binary and options for both; compiler-checked. The VM has no verdict: it cannot yet summarise 16.8 million classical constants |
 | How long must one run take? | at least 77 days for the magic states on 28 factories; at least 370 days in our surgery model, because every gate of a multiplication waits for one control qubit. Gidney–Ekerå: 3.6 hours by the first calculation | calculations that hold for any schedule |
 | Can it succeed at distance 27? | No. The paper's error law expects at least 75 logical failures in the shortest possible run and 5,139 in the compiled one | calculation |
-| What did the audit pipeline miss until now? | The VM could not bound a modular power (fixed in `d777bfea`); a lowering pass accepted a chain it cannot overlap | [findings U1 to U6](Resource/README.md#what-our-own-system-had-to-learn-from-this-program) |
+| What did the audit pipeline miss until now? | The VM could not evaluate a modular power (one rule landed in `d777bfea`, its twin is on a branch) and cannot keep computed constants abstract; a lowering pass accepted a chain it cannot overlap | [findings U1 to U7](Resource/README.md#what-our-own-system-had-to-learn-from-this-program) |
 
 The [resource findings](Resource/README.md) list what the textbook circuit assumes without saying: a
 control qubit that can act everywhere at once, controlled gates as primitives, free classical constants,

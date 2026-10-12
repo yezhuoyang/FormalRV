@@ -15,8 +15,9 @@ needs about 580 times more Toffolis, does not fit on the paper's machine, and ca
 27. Three of these findings do not depend on our scheduler: whatever the schedule, one run takes at least
 77 days for its magic states alone, and at least 370 days in our surgery model because every gate hangs on
 one control qubit; in those 77 days the paper's own error law already expects 75 logical failures. The
-10.68 years are a compiler-checked bound; the VM has not judged the listing yet
-([status](#status-of-each-stage)).
+10.68 years are a compiler-checked bound. The VM has no verdict on the listing: it stops at the
+classical constants (finding U1), and after the repair in hand it would have to walk 16.8 million of them
+one by one (finding U7; [status](#status-of-each-stage)).
 
 ## The two algorithms on one architecture
 
@@ -36,7 +37,7 @@ one control qubit; in those 77 days the paper's own error law already expects 75
 | One modular addition, compiled | 2.243 s, its table lookup included | 20.08 s | 9.0 | staged compiler |
 | Compiled time per Toffoli | 426 µs | 213 µs | 0.50 | the rows above |
 | Factories held at once | 8 of 28 | 10 of 28 | | staged compiler |
-| VM verdict | pending | none yet | | independent VM |
+| VM verdict | pending | none: the VM stops at the classical constants (U1, U7) | | independent VM |
 
 Gidney–Ekerå's counts and paper figures are those of [its findings](../../GidneyEkera2021/Resource/README.md).
 Its compiled figures here are of its installed code-level stage compiled on 2026-10-12 with the binary that
@@ -198,7 +199,8 @@ source program; **C** our compiler or VM.
 
 | # | Finding | State |
 |---|---|---|
-| U1 | The VM refused the listing form of the program: the interval of the argument `a^(2^(m-(j+1))) % N` needed 3^(2^4095), over its evaluation limit (`ARITHMETIC_LIMIT`). A remainder by N ≥ 1 is below N whatever the power is | fixed: the rule and six cases are in the VM since `d777bfea`, after the VM owner's gate (suite 3,085 rows and cases, 2,800 example pairs and 5,436 random listings without a verdict difference). When two operands of such a remainder would both be refused, the refusal reported may now be the other one |
+| U1 | The VM refused the program's classical constants: `a^(2^(m-(j+1))) % N` needs 3^(2^4095), over its evaluation limit (`ARITHMETIC_LIMIT`). It evaluates such an argument in two places. As an interval: a remainder by N ≥ 1 is below N whatever the power is. As a number, once the VM has cut the loop to single trips: the value is a modular exponentiation | the interval rule is in the VM since `d777bfea`, after the VM owner's gate (suite 3,085 rows and cases, 2,800 example pairs and 5,436 random listings without a verdict difference). The exact rule is commit c7976e8f on branch `vm-modpow-exact`, with seven more cases and the suite passing (3,093); it changes one pinned verdict of the suite, `(2^2000000) % 2`, from a refusal to 0, and waits for the VM owner |
+| U7 | With both rules the VM still has no way to finish this listing. Its walk of 2026-10-12 with the VM of `d777bfea` stopped after 12 s at line 49525; before that it had refused to keep the constant of a modular addition as an interval ("abstract-fallback `!ctl!cAddModN`") and cut the loop over the multiplier's bits to single trips. Our reading: the addition passes images of its constant on (`2^bits - cst`) to gadgets that test their bits, and the VM keeps an interval only for the argument itself. Taken trip by trip, the program has 16,785,408 additions with their own constants | open: a rule of the VM's lane; until then the 10.68 years are compiler-checked only. Gidney–Ekerå's programs give their constants as bounded input tables, which the VM does summarise |
 | U2 | The carry-pipelining pass of the lowering accepted the controlled ripple chain, which it cannot overlap (limit 3), and produced a 26,179-line helper | the stage is lowered without that pass ([`d8ef886a`](../Vanilla.qec)); a repair of the pass's test is proposed by its lane |
 | U3 | The timed compile of this small program holds 5.3 to 5.9 GB of live data, 7.1 GB inside the controlled twins (five AutoCCZ Toffolis in one gadget); on the shared machine it has to run alone | compiles in 8 min 42 s with `FORMALRV_HEAP_BUDGET_MB=8000`; the cause is with the compiler's lane |
 | U4 | The uncontrolled gadgets of the source are lowered and scheduled although the program reaches only their controlled twins | costs compile memory, not run time |
@@ -215,7 +217,7 @@ source program; **C** our compiler or VM.
 | Timed listing | compiled on `register_tiles.machine` at the RSA-2048 point by the compiler of `31214434`: 7,784,100 bytes, md5 `0ceaac1f`; program contract 337,028,142,116,281,386 ns and 26,061,827 qubits; 40 gadget contracts derived, 21 gadgets unreached. The compiler's own checks: every emitted template matches the code (0 unverified); 3,176 allocation separations proved, 0 not proved; 11,889 record-before-decode orders proved, 0 open; 337,897 conflicting trip pairs proved in order, 0 not proved, 11 loops not compared and 574 overlapping loops left unverified (Gidney–Ekerå's listing: 2,224). Not installed in this folder yet: it waits for the VM |
 | Refusal on the title machine | run: the compiler refuses at its maintenance reservation after 71 s (16,391 decoders needed, 12,276 present); same code-level stage, point and options, machine md5 `74ad0daf` |
 | Gidney–Ekerå baseline | its installed code-level stage (md5 `efbc1648`) compiled by the same binary on its title machine: 1,155,481,336,741,085 ns = 13.37 d, 15,657,397 qubits, listing md5 `87bea500` |
-| VM verdict | **none yet**: the walk of the listing by the VM of `d777bfea` has not run |
+| VM verdict | **none**. The walk by the VM of `d777bfea` (default mode, `--require-specs`, the machine and point above) ended after 12 s: `ERROR ARITHMETIC_LIMIT` at line 49525, the call of the controlled multiplication, after the VM had checked the contracts of the gadgets below it. See U1 and U7 |
 | Compile reports | [`Reports/RegisterTiles_q30M.compile.report.json`](Reports/RegisterTiles_q30M.compile.report.json) and [`Reports/GE2021_title_same_compiler.compile.report.json`](Reports/GE2021_title_same_compiler.compile.report.json): the compiler's own JSON, with the md5 of every input and of the listing, and every derived contract |
 | Logical counts | proved in Lean ([`Papers.lean`](Logical/SystemBounds/Papers.lean), build target `FormalRV.Targets.Vanilla`) |
 | Timing theorem | none, as for the three papers |
