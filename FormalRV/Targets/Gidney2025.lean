@@ -50,6 +50,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.MaskedStateDistance
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftKernel
+import FormalRV.QParamSpec.Basis.AdaptiveReadout
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
@@ -71,7 +72,10 @@ and the program's success mass against the ideal word's under the program's own 
 chain on any family `Composition/TopFamChain`, its completeness `Composition/TopFamComplete` and the root forms of the event bound
 `FormalRV.QParamSpec.Basis.PureEventSqrt`) with the paper point of both `Validation/PaperPointMaskedState`, and the readout phase at full
 precision `Composition/TopQftKernel` with `Readout/Fourier/QftReadPhaseKernel` (the exact part of theorem T7; finding S14 of the audit),
-which no other aggregator imports.
+which no other aggregator imports. Theorem T9 (`Composition/TopAssumption2`, the paper's Assumption 2 on the ideal masked state and the
+success mass it gives) is reached through `Composition/TopRow4`; the general lemma of theorem T7's proof, the isometry and the operator
+distance of adaptive phase readouts `FormalRV.QParamSpec.Basis.AdaptiveReadout`, has no importer in the audit yet (T7 itself is the
+hypothesis `ReadoutGap` of the top theorems) and is built from here.
 
 Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/
