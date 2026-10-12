@@ -560,24 +560,31 @@ let rec eval line env bounds e = match pinned e with Some z -> scalar_z z | None
  | V v->(match lookup_var env v with Some n->n |None->fail line "UNBOUND_PARAMETER" ("no value for "^v))
  | Table(name,index)->table_affine line bounds name false (eval line env bounds index)
  | TableMax(name,bound)->table_affine line bounds name true (eval line env bounds bound)
- | Bin('%',Bin('^',x,y),n) when
-     (* A modular power whose three operands are numbers, the divisor at least 1: (x^y) % n by
-        modular exponentiation. It is the number the general arm computes, without building x^y
-        (textbook Shor's a^(2^k) % N, whose power alone is over the evaluation limit). Every other
-        case is left to the general arm, unchanged: an operand that is not a number or that is
-        refused, and a divisor that may be 0 (x % 0 = x, so the power itself is the value). The
-        work is bounded as the evaluator's other steps are: bits of the exponent times bits of the
-        divisor at most a thousand times the evaluation limit (4,096 by 2,048 for RSA-2048). *)
-     (let number z = match (try Some (eval line env bounds z)
-                            with Error _ | Split_loop _ | Residue_split _ | Not_found -> None) with
-        | Some (a:affine) when a.terms=[] -> Some a.c
-        | _ -> None in
-      match number n, number y with
-      | Some d, Some k when Z.sign d>0 && Z.numbits k*Z.numbits d<=1000*large_limit -> number x<>None
-      | _ -> false) ->
-   let number z=(eval line env bounds z).c in
-   scalar_z (Z.powm (number x) (number y) (number n))
- | Bin(op,x,y)->
+ | Bin('%',(Bin('^',x,y) as power),n) ->
+   (* A modular power whose three operands are numbers: (x^y) % n by modular exponentiation. It
+      is the number the general case computes, without building x^y (textbook Shor's
+      a^(2^k) % N, whose power alone is over the evaluation limit). The condition is exactly the
+      case the general case computes that way: three naturals, the divisor not 0 (x % 0 = x, so
+      there the power itself is the value). The work is bounded as the evaluator's other steps
+      are: bits of the exponent times bits of the divisor at most a thousand times the evaluation
+      limit (4,096 by 2,048 for RSA-2048). When the condition holds each operand is evaluated
+      once. When it does not, the general case evaluates the operands again and raises what it
+      raised before; an operand that holds a sum is then counted twice by the sum evaluator's
+      budget, which no verdict reads. *)
+   let number z = match (try Some (eval line env bounds z)
+                         with Error _ | Split_loop _ | Residue_split _ | Not_found -> None) with
+     | Some (a:affine) when a.terms=[] && Z.sign a.c>=0 -> Some a.c
+     | _ -> None in
+   let divisor=number n in
+   let exponent=match divisor with Some d when Z.sign d>0 -> number y | _ -> None in
+   let base=match divisor, exponent with
+     | Some d, Some k when Z.numbits k*Z.numbits d<=1000*large_limit -> number x
+     | _ -> None in
+   (match divisor, exponent, base with
+    | Some d, Some k, Some b -> scalar_z (Z.powm b k d)
+    | _ -> eval_bin line env bounds '%' power n)
+ | Bin(op,x,y)->eval_bin line env bounds op x y
+and eval_bin line env bounds op x y =
    let a=eval line env bounds x and b=eval line env bounds y in
    match op with
    | '+'->combine line 1 a b
