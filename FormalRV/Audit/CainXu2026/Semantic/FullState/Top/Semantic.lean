@@ -46,11 +46,8 @@ abbrev cxMR (v : String → Nat) : Nat :=
 
 /-- ★★★ **`cainxu2026`'s authored row, from its statements' rows.** For every context meeting
 the top `requires`, the parsed program lowers to a command that meets the parsed
-`assumes`/`ensures`/`outcomes` and keeps states valid.
-
-Conditional on `CxLA.LaRunwayRow`: the lookup-add step `cxLaRunwayAt`, over the decoded
-lookup, meets its row (the open obligation of the decoded-lookup program). -/
-theorem cx_top_semantic (hLA : CxLA.LaRunwayRow)
+`assumes`/`ensures`/`outcomes` and keeps states valid. -/
+theorem cx_top_semantic
     (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
     (v : String → Nat) (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -211,7 +208,7 @@ theorem cx_top_semantic (hLA : CxLA.LaRunwayRow)
     c2 hc2 aenv env venv
   obtain ⟨C3, hl3, hb3⟩ := CxShared.had_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 42)
     (v "dim") (v "expWire") (v "nA" + v "ehL") c3 hc3 aenv env venv
-  obtain ⟨C5, hl5, hb5⟩ := CxME.mex_parsedCall hLA F fuel (v "dim") (v "wExp") (v "wMul") (v "W")
+  obtain ⟨C5, hl5, hb5⟩ := CxME.mex_parsedCall F fuel (v "dim") (v "wExp") (v "wMul") (v "W")
     (v "bits") (v "gSep") (v "pieceLen") (v "lgPiece") (v "pBase") (v "wBase") (v "ancZone")
     (v "addrZone") (v "expWire") (v "numMults") (v "numWinMul") (v "tSize") (v "ctrlWire")
     (v "ctrlWire" + 1) T tb c5 hc5 aenv hTT hTB hT hB env venv

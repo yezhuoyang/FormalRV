@@ -636,9 +636,8 @@ theorem mex_values (F : Nat) (c : Ctx)
 /-! ### The parsed call and its row -/
 
 set_option maxHeartbeats 4000000 in
-/-- ★★ **`cxModExp`, THE PARSED CALL AND ITS ROW**, from its multiplications' rows only; the
-lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
-theorem mex_parsedCall (hLA : CxLA.LaRunwayRow)
+/-- ★★ **`cxModExp`, THE PARSED CALL AND ITS ROW**, from its multiplications' rows only. -/
+theorem mex_parsedCall
     (F G dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mexBinds dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctrl cb))
@@ -657,7 +656,7 @@ theorem mex_parsedCall (hLA : CxLA.LaRunwayRow)
       ctrl (cb + s * (2 * nW * laM (wE + wM) W)))) (mulxBinds dim wE wM W bits g L lg pb wb anz az
         xw s s nW tSize ctrl (cb + s * (2 * nW * laM (wE + wM) W))) := fun s ↦ by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have hcall := fun s ↦ CxMul.mulx_parsedCall hLA F G dim wE wM W bits g L lg pb wb anz az xw s s nW
+  have hcall := fun s ↦ CxMul.mulx_parsedCall F G dim wE wM W bits g L lg pb wb anz az xw s s nW
     tSize ctrl (cb + s * (2 * nW * laM (wE + wM) W)) T tb _ (bk s) aenv hT htb harrT harr
     (("m", s) :: eenv) venv
   choose Cm hlow hrow using hcall

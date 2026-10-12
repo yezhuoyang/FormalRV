@@ -80,11 +80,8 @@ theorem run_of_top (F : Nat) (c : Ctx) (v : String → Nat)
 
 /-- ★★★★★★★ **`CainXu2026.qppm` meets `cainxu2026` at every parameter point meeting the row's
 `requires`**, within the certified synthesis budget `Σ ctEps` (at most `2·10⁻⁹` per request), with
-no admission or synthesis hypothesis.
-
-Conditional on `CxLA.LaRunwayRow`: the lookup-add step `cxLaRunwayAt`, over the decoded
-lookup, meets its row (the open obligation of the decoded-lookup program). -/
-theorem artifact_meets_spec_e2e (hLA : CxLA.LaRunwayRow)
+no admission or synthesis hypothesis. -/
+theorem artifact_meets_spec_e2e
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -146,7 +143,7 @@ theorem artifact_meets_spec_e2e (hLA : CxLA.LaRunwayRow)
     intro Cs hCs
     refine semanticAt_of_gAt (k := 6 * (v "wExp" + v "wMul") + 48) (reader := venv)
       (fun f ↦ ?_) hCs
-    have h := CxTop.cx_top_semantic hLA F f env venv aenv c v T tb hv hargs hrecord hTT hTB
+    have h := CxTop.cx_top_semantic F f env venv aenv c v T tb hv hargs hrecord hTT hTB
       hT hB hreq
     rwa [gadgets_are_the_rows, program_is_the_row] at h
   refine ⟨?_, fun f F' sites r hfit hsites hrec ↦ ?_⟩

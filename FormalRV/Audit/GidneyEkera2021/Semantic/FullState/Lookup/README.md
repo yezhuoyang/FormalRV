@@ -4,8 +4,9 @@
 
 These full-state rows compose lookup, measured phase correction and cleanup. They preserve the address superposition and its correlations with other registers.
 
-Masked phases, power products and releases, the unlookup phase-up and unlookup (with their fair-record outcomes), the unary QROM and the two lookup-adds; `LoadedWordsRw` to `LoadedCall2Rw` prove `gLaRwAtLoaded` reading its multiplicand window from the folded register. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
+Masked phases, power products and releases, the unlookup phase-up and unlookup (with their fair-record outcomes), the unary QROM and the two lookup-adds; `LoadedWordsRw` to `LoadedCall2Rw` prove `gLaRwAtLoaded` reading its multiplicand window from the folded register. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog). `GateFrame` is beside the chain: a leaf's gate tree read as a word map on every word, which can follow rows whose records were already forgotten (`gate_afterS`); CainXu2026's decoded lookup uses it.
 
+- [GateFrame](GateFrame.lean)
 - [LoadedCall](LoadedCall.lean)
 - [LoadedCall2Rw](LoadedCall2Rw.lean)
 - [LoadedCallRw](LoadedCallRw.lean)

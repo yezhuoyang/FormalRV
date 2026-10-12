@@ -457,9 +457,8 @@ theorem lwx_values (F : Nat) (c : Ctx)
     fcast (lwQEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs harrT hZ hOb hOw hg) (by omega),
     fcast (lwHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- ★★ **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only; the
-lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
-theorem lwx_parsedCall (hLA : CxLA.LaRunwayRow)
+/-- ★★ **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only. -/
+theorem lwx_parsedCall
     (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (lwxBinds dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb))
@@ -488,7 +487,7 @@ theorem lwx_parsedCall (hLA : CxLA.LaRunwayRow)
     aenv eenv venv
   obtain ⟨C2, l2, r2⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 31) dim wM sb k (zb + wE)
     _ b2 aenv eenv venv
-  obtain ⟨C3, l3, r3⟩ := CxLA.lax_parsedCall hLA F G dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
+  obtain ⟨C3, l3, r3⟩ := CxLA.lax_parsedCall F G dim (wE + wM) W bits g L lg zb (zb + (wE + wM))
     (zb + 2 * (wE + wM)) (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _ b3
     aenv hT htb harrT harr eenv venv
   obtain ⟨C4, l4, r4⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wM sb k (zb + wE)

@@ -55,11 +55,8 @@ theorem program_is_the_row : CxTop.cxNewProg = cxSourceProgram := rfl
 
 /-- ★★★★★ **`CainXu2026.qppm` meets `cainxu2026`**, within the synthesis budget of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
-footprint check pass.
-
-Conditional on `CxLA.LaRunwayRow`: the lookup-add step `cxLaRunwayAt`, over the decoded
-lookup, meets its row (the open obligation of the decoded-lookup program). -/
-theorem artifact_meets_spec (hLA : CxLA.LaRunwayRow)
+footprint check pass. -/
+theorem artifact_meets_spec
     (policy : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
     (hpol : ∀ q b, policy q = some b → CallFree b = true)
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
@@ -110,7 +107,7 @@ theorem artifact_meets_spec (hLA : CxLA.LaRunwayRow)
     intro Cs hCs
     refine semanticAt_of_gAt (k := 6 * (v "wExp" + v "wMul") + 48) (reader := venv)
       (fun f ↦ ?_) hCs
-    have h := CxTop.cx_top_semantic hLA F f env venv aenv c v T tb hv hargs hrecord hTT hTB
+    have h := CxTop.cx_top_semantic F f env venv aenv c v T tb hv hargs hrecord hTT hTB
       hT hB hreq
     rwa [gadgets_are_the_rows, program_is_the_row] at h
   have hfit' : groundFit policy (printedLib L) f F' aenv ab mb ma env (printed T0) =

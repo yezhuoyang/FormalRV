@@ -8,5 +8,5 @@ Lookup proofs relate an address register, the table value and the output/work re
 
 - [HoareDeferredUnlookup](HoareDeferredUnlookup.lean)
 
-The lookup itself is the decoded lookup since 2026-10-11; its rows are not proved yet
-([full-state rows](../FullState/README.md)).
+The lookup itself is the decoded lookup since 2026-10-11; its row is proved with the full-state
+rows ([full-state rows](../FullState/README.md), `CxDQ.dq_parsedCall`).

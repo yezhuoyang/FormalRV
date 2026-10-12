@@ -9,14 +9,17 @@ The top-level theorem `CxTop.cx_top_semantic` in [Top/Semantic.lean](Top/Semanti
 seven top-level calls and the readout sweep into the program's `SemanticAt`, and its outcome clause
 is the production success bound: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`.
 
-**One row is open (since 2026-10-11).** The lookup is now the decoded one: `decodedQROMSegCoh` and
-its five parts `decQROMCopies`, `decQROMCopiesInv`, `decQROMLevel`, `decQROMUnlevel` and
-`decQROMWrite`. Their six specs have no row yet. The row of the lookup-add step `cxLaRunwayAt`,
-which calls the lookup, is therefore the named hypothesis `CxLA.LaRunwayRow` in
-[Lookup/LookupAdd.lean](Lookup/LookupAdd.lean). The rows of `cxLaAt`, `cxMultiplyAdd`,
-`cxMultiplication`, `cxModExp` and `cx_top_semantic` are proved from it: each takes it as an
-explicit argument, and no `sorry` or axiom stands in for it. Proving the six lookup rows and
-`cxLaRunwayAt`'s row from them removes the hypothesis.
+**The lookup is the decoded one.** `decodedQROMSegCoh` copies the address bits by a tree of
+CNOTs (`decQROMCopies`), turns them into one flag per table row by `d` levels of Toffolis
+(`decQROMLevel`), XORs each row into the position wires under its flag (`decQROMWrite`), undoes
+the levels by measurement (`decQROMUnlevel`) and clears the copies (`decQROMCopiesInv`). Its row
+is `CxDQ.dq_parsedCall` in [Lookup/DecodedQromRow.lean](Lookup/DecodedQromRow.lean): the lowered
+command is followed stage by stage on every superposition of its admitted words, the un-levels'
+records forgotten (`dq_state`). The rows of `cxLaRunwayAt`, `cxLaAt`, `cxMultiplyAdd`,
+`cxMultiplication`, `cxModExp` and `cx_top_semantic` rest on it, and none takes a hypothesis
+about a source row. Of the five parts, `decQROMLevel` has its own parsed row proved as well
+(`lv_parsedCall`); the other four are proved as stages of the lookup, on the lookup's states,
+and their own parsed rows are not stated in Lean.
 
 **How to read a row:** `lookup; add; unlookup` composes only when each postcondition supplies the next precondition. Full-state rows also preserve spectators and clear the advertised workspace. The theorem's parameter, table and encoding requirements remain hypotheses; its meaning guarantee is separate from the physical resource result.
 
@@ -29,7 +32,15 @@ explicit argument, and no `sorry` or axiom stands in for it. Proving the six loo
 | Qcla | [Runway](Qcla/Runway.lean) | `qclaPieceAddC` and `qclaRunwayAddC` |
 | Shared | [Transport](Shared/Transport.lean) | the sixteen gadgets shared with GE2021, transported by `parsedCall_transport` |
 | Preparation | [Coset](Preparation/Coset.lean) | `cosetPrepFromZero`, generic in the offset name and define table |
-| Lookup | [LookupAdd](Lookup/LookupAdd.lean) | `cxLaRunwayAt`: its `requires` decoded and encoded, its lowering and its row action; the row itself is the open hypothesis `LaRunwayRow` |
+| Lookup | [DecodedQrom](Lookup/DecodedQrom.lean) | `decodedQROMSegCoh`: its `requires` decoded and encoded, the words of its row and the row's action |
+| Lookup | [DecWords](Lookup/DecWords.lean) | the lookup's states (flags, copies and entry over the cleared input) bit by bit; the copy band's blocks |
+| Lookup | [DecLevel](Lookup/DecLevel.lean) | `decQROMLevel`: its gates, its lowering and its own parsed row |
+| Lookup | [DecGates](Lookup/DecGates.lean) | the unitary stages as gate trees (control's CNOT, copy tree both ways, levels, un-level CNOTs) and what each does to the states |
+| Lookup | [DecWrite](Lookup/DecWrite.lean) | `decQROMWrite`: lowering, word map, the address's entry under the control |
+| Lookup | [DecUnlevel](Lookup/DecUnlevel.lean) | `decQROMUnlevel`: lowering and its measured cells; one un-level and all of them after forgotten records |
+| Lookup | [DecLower](Lookup/DecLower.lean) | the copy trees' lowering and the lookup's lowered command `dqCom` |
+| Lookup | [DecodedQromRow](Lookup/DecodedQromRow.lean) | `decodedQROMSegCoh`'s row: `dq_state`, `dq_parsedCall` |
+| Lookup | [LookupAdd](Lookup/LookupAdd.lean) | `cxLaRunwayAt`, from the rows of the lookup, the runway adder and the unlookup |
 | Lookup | [LookupAddLoaded](Lookup/LookupAddLoaded.lean) | `cxLaAt` |
 | Lookup | [PhaseFixup](Lookup/PhaseFixup.lean) | `cxPhaseFixup`'s read sweep |
 | Lookup | [Unlookup](Lookup/Unlookup.lean) | `cxPhaseFixup`'s requires and row action |

@@ -33,11 +33,8 @@ open FormalRV.Descent.Passes.CliffordT
 /-- ★★★★★★ **`CainXu2026.qppm` meets `cainxu2026` under the Clifford+T policy**, within
 `2·10⁻⁹` per synthesis request of its instantiation, at every parameter point meeting the
 row's `requires` where admission and the footprint check pass.  No synthesis hypothesis
-remains.
-
-Conditional on `CxLA.LaRunwayRow`: the lookup-add step `cxLaRunwayAt`, over the decoded
-lookup, meets its row (the open obligation of the decoded-lookup program). -/
-theorem artifact_meets_spec_ct (hLA : CxLA.LaRunwayRow)
+remains. -/
+theorem artifact_meets_spec_ct
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -66,7 +63,7 @@ theorem artifact_meets_spec_ct (hLA : CxLA.LaRunwayRow)
       ApproxSemanticAt CxTop.sTop CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
-    artifact_meets_spec hLA (ctPolicy aenv) (ctEps aenv) (ctPolicy_callFree aenv) F env venv aenv c v
+    artifact_meets_spec (ctPolicy aenv) (ctEps aenv) (ctPolicy_callFree aenv) F env venv aenv c v
       T tb hv hargs hrecord hTT hTB hT hB hreq D Bmax Rmax ab mb ma n
       (fun genv ↦ ct_cert_checked genv aenv (v "dim") D Bmax Rmax) hD hA hR hM hadm f F' sites r
       hfit hsites hrec

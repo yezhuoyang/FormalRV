@@ -573,9 +573,8 @@ theorem mulx_values (F : Nat) (c : Ctx)
 
 /-! ### The parsed call and its row -/
 
-/-- ★★ **`cxMultiplication`, THE PARSED CALL AND ITS ROW**, from its two passes' rows only; the
-lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
-theorem mulx_parsedCall (hLA : CxLA.LaRunwayRow)
+/-- ★★ **`cxMultiplication`, THE PARSED CALL AND ITS ROW**, from its two passes' rows only. -/
+theorem mulx_parsedCall
     (F G dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mulxBinds dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb))
@@ -597,9 +596,9 @@ theorem mulx_parsedCall (hLA : CxLA.LaRunwayRow)
       ctrl (cb + nW * laM (wE + wM) W))) (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m 1
         nW tSize ctrl (cb + nW * laM (wE + wM) W)) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C0, l0, r0⟩ := CxMA.max_parsedCall hLA F G dim wE wM W bits g L lg pb wb anz az eb ew m 0
+  obtain ⟨C0, l0, r0⟩ := CxMA.max_parsedCall F G dim wE wM W bits g L lg pb wb anz az eb ew m 0
     nW tSize ctrl cb T tb _ b0 aenv hT htb harrT harr eenv venv
-  obtain ⟨C1, l1, r1⟩ := CxMA.max_parsedCall hLA F G dim wE wM W bits g L lg pb wb anz az eb ew m 1
+  obtain ⟨C1, l1, r1⟩ := CxMA.max_parsedCall F G dim wE wM W bits g L lg pb wb anz az eb ew m 1
     nW tSize ctrl (cb + nW * laM (wE + wM) W) T tb _ b1 aenv hT htb harrT harr eenv venv
   refine ⟨_, mulx_lower dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb G aenv eenv
     venv C0 C1 l0 (by rw [cxStr_eq]; exact l1), ?_⟩

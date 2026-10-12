@@ -209,14 +209,13 @@ theorem la_fOutU (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) :
 
 /-! #### The chain -/
 
-/-- ★★ **The three rows compose**, on inputs precomposed with any word map `v`: lookup, runway
-add, unlookup, each only through its row. The runway row's input map `inp2` is any map that
-neither reads nor writes the lookup's records and fixes the word the lookup produced. -/
-theorem la_chainV (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
+/-- ★★ **The three steps compose, the lookup given by its step alone**: on inputs precomposed
+with any word map `v`, a command that takes the superposition of the inputs to the superposition
+of the words after the lookup (`laX1`), its records forgotten, followed by the runway add and
+the unlookup through their rows. The lookup's own row is not read, so any lookup with this step
+composes: GE2021's unary one (`la_chainV`) and a lookup with another work band. -/
+theorem la_chainS (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
     (hTW : ∀ a, a < 2 ^ w → T (tOff + a) < 2 ^ W) (C1 C2 C3 : BaseCom dim)
-    (h1 : MargAction C1 (uqPreN anc cb w) (restWires dim (gapWires dim cb (cb + 2 ^ w - 1)))
-      (fun z ↦ setRegN (uqQN W ob 1 g (L + 1) ab anc ctrl 0 tOff w T z) cb
-        (cb + 2 ^ w - 1 - cb) 0))
     (inp2 : Nat → Nat) (h2 : PairAction C2 inp2 (fun z ↦ word dim (rwSumNO P L rb ob (inp2 z))))
     (hI : BandFrame inp2 cb (cb + 2 ^ w - 1))
     (hS : BandFrame (fun x ↦ rwSumNO P L rb ob (inp2 x)) cb (cb + 2 ^ w - 1))
@@ -230,7 +229,12 @@ theorem la_chainV (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
       (fun z ↦ setRegN (unlQN W ob 1 g (L + 1) (w / 2) (w - w / 2) pl ph z)
         (cb + 2 ^ w - 1) (cb + 2 ^ w - 1 + W + pprM (w / 2) + pprM (w - w / 2) -
           (cb + 2 ^ w - 1)) 0))
-    (α : Nat → ℂ) :
+    (α : Nat → ℂ)
+    (s1 : forgetRest dim (restWires dim (gapWires dim cb (cb + 2 ^ w - 1)))
+        (c_eval C1 (wordKet dim (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α *
+          (wordKet dim (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α)ᴴ)) =
+      wordKet dim (fun z ↦ laX1 P L g ob w W ab anc pl ph ctrl tOff cb T (v z)) α *
+        (wordKet dim (fun z ↦ laX1 P L g ob w W ab anc pl ph ctrl tOff cb T (v z)) α)ᴴ) :
     forgetRest dim (restWires dim (gapWires dim cb (cb + laM w W)))
       (c_eval (Com.useq C1 (Com.useq C2 C3))
         (wordKet dim (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α *
@@ -253,12 +257,6 @@ theorem la_chainV (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
   have fSum := la_fSum G
   have fPre := la_fPreU (tOff := tOff) (T := T) G
   have fOut := la_fOutU G
-  have s1 := h1.on_wordKet (gapRest_lt (by omega))
-    (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α
-    (fun z hz ↦ ⟨(la_lt (tOff := tOff) (T := T) G (hv z hz)).1, la_A1 G (v z)⟩)
-    (fun z _ q hq ↦ by
-      have := hR1 q hq
-      simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit])
   have hρ1 := c_eval_posSemidef C1
     (wordKet_posSemidef dim (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α)
   have s2 := (MargAction.of_pair h2).afterS (fun x ↦ inp2 x = x) (by simp)
@@ -293,6 +291,49 @@ theorem la_chainV (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
     funext (fun z ↦ la_final G (v z) (hY (v z)))
   rw [c_eval_useq, c_eval_useq, forgetRest_perm dim (gapRest_split2 (a := cb)
     (b := cb + 2 ^ w - 1) (by omega) (by omega) (show cb + laM w W ≤ dim by omega)), s3, hfun]
+
+/-- ★★ **The three rows compose**, on inputs precomposed with any word map `v`: lookup, runway
+add, unlookup, each only through its row. The runway row's input map `inp2` is any map that
+neither reads nor writes the lookup's records and fixes the word the lookup produced. -/
+theorem la_chainV (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
+    (hTW : ∀ a, a < 2 ^ w → T (tOff + a) < 2 ^ W) (C1 C2 C3 : BaseCom dim)
+    (h1 : MargAction C1 (uqPreN anc cb w) (restWires dim (gapWires dim cb (cb + 2 ^ w - 1)))
+      (fun z ↦ setRegN (uqQN W ob 1 g (L + 1) ab anc ctrl 0 tOff w T z) cb
+        (cb + 2 ^ w - 1 - cb) 0))
+    (inp2 : Nat → Nat) (h2 : PairAction C2 inp2 (fun z ↦ word dim (rwSumNO P L rb ob (inp2 z))))
+    (hI : BandFrame inp2 cb (cb + 2 ^ w - 1))
+    (hS : BandFrame (fun x ↦ rwSumNO P L rb ob (inp2 x)) cb (cb + 2 ^ w - 1))
+    (v : Nat → Nat) (hv : ∀ z, z < 2 ^ dim → v z < 2 ^ dim)
+    (hfix : ∀ z, inp2 (laX1 P L g ob w W ab anc pl ph ctrl tOff cb T (v z)) =
+      laX1 P L g ob w W ab anc pl ph ctrl tOff cb T (v z))
+    (h3 : MargAction C3
+      (unlPreN W ob 1 g (L + 1) w (w / 2) (w - w / 2) ab pl ph tOff (cb + 2 ^ w - 1) T)
+      (restWires dim (gapWires dim (cb + 2 ^ w - 1)
+        (cb + 2 ^ w - 1 + W + pprM (w / 2) + pprM (w - w / 2))))
+      (fun z ↦ setRegN (unlQN W ob 1 g (L + 1) (w / 2) (w - w / 2) pl ph z)
+        (cb + 2 ^ w - 1) (cb + 2 ^ w - 1 + W + pprM (w / 2) + pprM (w - w / 2) -
+          (cb + 2 ^ w - 1)) 0))
+    (α : Nat → ℂ) :
+    forgetRest dim (restWires dim (gapWires dim cb (cb + laM w W)))
+      (c_eval (Com.useq C1 (Com.useq C2 C3))
+        (wordKet dim (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α *
+          (wordKet dim (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α)ᴴ)) =
+      wordKet dim (fun z ↦ setRegN (laQN P L g rb ob w ab anc pl ph ctrl tOff T (v z)) cb
+          (cb + laM w W - cb) 0) α *
+        (wordKet dim (fun z ↦ setRegN (laQN P L g rb ob w ab anc pl ph ctrl tOff T (v z)) cb
+          (cb + laM w W - cb) 0) α)ᴴ := by
+  have ⟨hg, hL, hw, hW, hgL, hWP, hro, hoa, hab, hap, hlh, hhc, hcc, hcbd⟩ := G
+  have := Nat.two_pow_pos w
+  have hM : laM w W = 2 ^ w - 1 + (W + pprM (w / 2) + pprM (w - w / 2)) := rfl
+  have hR1 : ∀ v ∈ restWires dim (gapWires dim cb (cb + 2 ^ w - 1)),
+      cb ≤ v ∧ v < cb + 2 ^ w - 1 := fun v hv ↦ (mem_gapRest (by omega) v).mp hv
+  exact la_chainS G hTW C1 C2 C3 inp2 h2 hI hS v hv hfix h3 α
+    (h1.on_wordKet (gapRest_lt (by omega))
+      (fun z ↦ laPreN P L ob w anc pl ph ctrl cb W (v z)) α
+      (fun z hz ↦ ⟨(la_lt (tOff := tOff) (T := T) G (hv z hz)).1, la_A1 G (v z)⟩)
+      (fun z _ q hq ↦ by
+        have := hR1 q hq
+        simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit]))
 
 /-- ★★ **The three rows compose**: lookup, runway add, unlookup, each only through its row.
 The runway row's input map `inp2` is any map that neither reads nor writes the lookup's
@@ -355,6 +396,7 @@ theorem la_chain (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
 #verify_clean la_A3
 #verify_clean la_final
 #verify_clean la_fSum0
+#verify_clean la_chainS
 #verify_clean la_chainV
 #verify_clean la_chainG
 #verify_clean la_chain

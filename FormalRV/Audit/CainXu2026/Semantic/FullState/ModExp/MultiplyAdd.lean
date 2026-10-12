@@ -529,9 +529,8 @@ theorem max_values (F : Nat) (c : Ctx)
     fcast (max_post_value (F + 4) _ hs harrT hZ hpw) (by omega),
     fcast (maHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- ★★ **`cxMultiplyAdd`, THE PARSED CALL AND ITS ROW**, from its windows' rows only; the
-lookup-add's row is the open obligation `CxLA.LaRunwayRow`. -/
-theorem max_parsedCall (hLA : CxLA.LaRunwayRow)
+/-- ★★ **`cxMultiplyAdd`, THE PARSED CALL AND ITS ROW**, from its windows' rows only. -/
+theorem max_parsedCall
     (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb))
@@ -553,7 +552,7 @@ theorem max_parsedCall (hLA : CxLA.LaRunwayRow)
         (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb ew s ctrl
         (((2 * m + pass) * nW + s) * tSize) (cb + s * laM (wE + wM) W)) := fun s ↦ by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have hcall := fun s ↦ CxLW.lwx_parsedCall hLA F G dim wE wM W bits g L lg
+  have hcall := fun s ↦ CxLW.lwx_parsedCall F G dim wE wM W bits g L lg
     (pb + ((m + pass) % 2) * (wb - pb)) (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb ew s ctrl
     (((2 * m + pass) * nW + s) * tSize) (cb + s * laM (wE + wM) W) T tb _ (bk s) aenv hT htb
     harrT harr (("k", s) :: eenv) venv

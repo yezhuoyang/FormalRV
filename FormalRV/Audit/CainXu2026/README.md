@@ -33,7 +33,7 @@ The logarithmic number of logical layers helps only if the machine can perform t
 
 The compiled listing and the runtime figures that stood here before (milestones M1–M8, 571,649.725 days at M6) belonged to the earlier unary-lookup program and were removed with it. The first staged compile of the current program was stopped by the shared machine's memory guard before the scheduler finished. Until a compile completes there is no runtime, no peak-qubit count and no VM verdict for Cain–Xu. [What ran and where it stopped](Resource/System/README.md)
 
-The semantic proof is complete except for one source row, the lookup-add step over the decoded lookup, which the top theorems carry as an explicit hypothesis. [Semantic guide](Semantic/README.md)
+The semantic proof covers every source row of the program, the decoded lookup's included; the top theorems take no hypothesis about a source row. [Semantic guide](Semantic/README.md)
 
 The paper also leaves timing, space and error-budget premises unconstructed or uncharged. The [gap guide](Resource/README.md) separates them from our own lowering and scheduling. Earlier one-lookup kernel figures were withdrawn and must not be extrapolated to the full paper.
 

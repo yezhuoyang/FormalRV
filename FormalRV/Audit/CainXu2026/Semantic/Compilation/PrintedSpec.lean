@@ -331,11 +331,8 @@ the machine:
   `outcomes Pr[ ehRecoverable(…) ] ≥ (1 - ehTail(…) - 1/2^ehB) - E - (pL * N_L + pT * N_T +
   pI * N_I)`, with `E` the synthesis budget.
 
-No trace preservation is assumed of `N`: it follows from the model (`artifact_checked`).
-
-Conditional on `CxLA.LaRunwayRow`: the lookup-add step `cxLaRunwayAt`, over the decoded
-lookup, meets its row (the open obligation of the decoded-lookup program). -/
-theorem artifact_meets_printed_spec (hLA : CxLA.LaRunwayRow)
+No trace preservation is assumed of `N`: it follows from the model (`artifact_checked`). -/
+theorem artifact_meets_printed_spec
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -371,7 +368,7 @@ theorem artifact_meets_printed_spec (hLA : CxLA.LaRunwayRow)
   obtain ⟨hreqs, hassm, hens, hwidth, hout⟩ := row_clauses
   rw [hreqs, row_defs] at hreq
   rw [hwidth, row_defs] at hrecord
-  have hE := artifact_meets_spec_e2e hLA F env venv aenv c v T tb hv hargs hrecord hTT hTB hT hB
+  have hE := artifact_meets_spec_e2e F env venv aenv c v T tb hv hargs hrecord hTT hTB hT hB
     hreq
     D Bmax Rmax ab mb ma hdata hD hA hR hM
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec ↦ ?_⟩
