@@ -362,7 +362,7 @@ status above — see the ⚠ LEGACY markers and the cont. 71–74 corrections lo
     not a MEASURE — needs a per-outcome distribution bridge on the IDEAL distribution.  NOT faked via peak floor.
 
 - **⇒ STEP-2 GATE RESULT (cont. 72): the masked-WINDOW overlap route has NO horn that closes BOTH legs for the
-  dense-window regime Gidney's truncation targets — CONFIRMED numerically (`gidney25_step2_fork_demo.py`).**  The
+  dense-window regime Gidney's truncation targets — CONFIRMED numerically (a demo script of July 2026, removed on 2026-10-11).**  The
   reviewer's Step-2 gate offers exactly two placements of the ideal target; both break:
   - **Sub-option 1 — Q-space quotient ideal** (ideal `= ehCfsTarget≫t`, same Q-register as actual → Leg A clean via
     `ehWeldedLinearDeficit_canonical_quotient`): Leg B needs `e ↦ (g^e mod N)≫t` injective on `e<r`.  DEMO
@@ -401,7 +401,7 @@ The five honest facts, kept straight:
 1. `ehWeldedLinearDeficit_canonical_quotient` (`EHQuotientLegA.lean`) is PROVED, and is ONLY **Leg A in quotient
    space** (`S·(N/2^t) ≤ W` mask; deficit `≤ ε/S` on hand-built masked-window states).  It is NOT the actual
    `uc_eval` overlap and does NOT by itself transfer the floor.
-2. Quotient-ideal **Leg B is blocked by non-injectivity** — an ANALYSIS/DEMO verdict (`gidney25_step2_fork_demo.py`:
+2. Quotient-ideal **Leg B is blocked by non-injectivity** — an ANALYSIS/DEMO verdict (the removed demo script:
    87/100 merges), NOT a formal Lean counterexample (none is proved).
 3. The **exact-vs-truncated good-event transfer is NOT discharged** by any existing common-Hilbert / masked-window
    overlap theorem.  The Step-2 fork (cont. 72) proves neither horn (Q-space ideal / full-width exact) gives it.

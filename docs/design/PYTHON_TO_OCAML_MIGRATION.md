@@ -78,6 +78,7 @@ gradual, trust path first.
 | 2026-10-11 | `test_ocaml_large_parameters` and `test_ocaml_composition` (12 tests, 135 OCaml VM runs; the Python VM was their cross-check on 50 of them, and every test passed when the cases were written): 45 cases of `large_parameters.cases` and 76 of `call_loop_ownership.cases`; the 14 hand-calculated listings were cases of other files already. An expectation may bound a whole number (`path<=N`, `path>=N`), used for the one count a test bounded | −2 | 335 |
 | 2026-10-11 | `test_execution_inputs` and `test_ocaml_resource_mutations` (22 of their 24 tests, 152 OCaml VM runs with the Python VM as cross-check): 86 cases of `execution_inputs.cases` and 66 of `resource_mutations.cases`. The two tests left out tested the Python launcher (`python -m ftq_vm run-symbolic`, the hashes of `symbolic.py`), which goes with it. A case may require a text in a field or its absence (`contains PATH | TEXT`, `lacks PATH | TEXT`), used for the one message a test read | −2 | 333 |
 | 2026-10-11 | `test_expression_sharing` (6 tests, 29 OCaml VM runs, the Python VM as cross-check): 29 cases of `expression_sharing.cases`. A field path may end in `length` (the bytes of a text), so the bounded diagnostic keeps its bound (`message.length<=2199`) and its mark | −1 | 332 |
+| 2026-10-11 | Nine more scripts with no user: six of `scripts/validation` (two drawing tools, `ppm_qiskit_validation`, `check_g25_qft_basis`, and the two coherent-select Qiskit checks, which read the removed `PyCircuits/qasm/`), the two July demos of `FormalRV/Shor/CFS` and `FormalRV/Arithmetic/ObliviousRunwayAdder/verify_qasm.py` | −9 | 323 |
 
 ## The test modules that remain (2026-10-11)
 
@@ -143,6 +144,11 @@ one decision or one port:
   against the proved `resource` lines of `RESOURCE_LEDGER.md`. The paper side cannot be ported; the comparison can.
 - `scripts/tests/test_ge2021_{explicit_rotations,folded_tables,padded_arithmetic,recycled_exponents}.py` and
   `scripts/tests/test_system_contract_input.py`: with the GE2021 tools they import, and with the Python VM.
+- `compiler/test/{test_external_codes_cli,test_qec_sys_preflight}.py`: Python tests of the compiler's command line that
+  CI does not run and that look for private build directories; they are to become dune tests of `compiler/test` or go,
+  the compiler lane's call. `compiler/examples/multicode/check_actual_codes.py` likewise.
+- `ftq_vm/differential/oracle_c.py` (how much the Python VM reads of the harness's listings): claimed with its folder by
+  formalrv-70; it goes with the Python VM.
 
 Removed without a port because another check carries the rule: `scripts/rewriters/clean_program_comments.py` (a program
 file with a `#`). `scripts/check_audit_layout.py` refuses a comment in any program of `FormalRV/Audit`; outside the audit

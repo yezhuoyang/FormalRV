@@ -135,8 +135,8 @@ controlled arithmetic reconstructing the constants in-circuit, cost `O(m·poly)`
    The three clauses are PACKAGED into the single named same-object weld
    `cfs_coherentSelect_modexp_weld` (`selectModexp_value` ∧ `selectModexp_uc_eval` ∧
    `selectModexp_tcount`, all on the identical `C`; #verify_clean).
-5. **DONE — COMBINATOR-ONLY third-party cross-check (`scripts/emitters/EmitCoherentSelectQASM.lean` +
-   `scripts/validation/coherent_select_qiskit_validation.py`).**  QASM export of concrete `controlGate`/`guardOn`/
+5. **DONE — COMBINATOR-ONLY third-party cross-check (`scripts/emitters/EmitCoherentSelectQASM.lean` and a
+   Qiskit script, removed on 2026-10-11 with the QASM folder it read).**  QASM export of concrete `controlGate`/`guardOn`/
    `selectGate` DEMO instances (the identical combinators; `selectModexp` itself is noncomputable/
    exponential so cannot be `#eval`-emitted), with Qiskit 2.3.1 INDEPENDENTLY counting `ccx` and
    confirming `7 * #ccx == tcount` (`tcount_eq_seven_numCCX`) — all 4 circuits PASS, QASM only x/cx/ccx.
@@ -175,8 +175,8 @@ coherent SELECT and its masked-state support are now BUILT:
   branch IS `maskedApprox(v)` (an "isometry embedding whose projection is `maskedApprox`").  HONEST:
   FIXED-`e₀` conditional; it fixes each target-value branch's amplitude, NOT a partial-trace
   reduced-density equality (the state carries residue/exponent ancilla content); no masked-QPE success.
-- **Certified concrete QASM cross-check (`scripts/emitters/EmitCoherentTruncSelectQASM.lean` +
-  `scripts/validation/coherent_trunc_select_qiskit_validation.py`).**  `selectTruncModexp` is NONCOMPUTABLE
+- **Certified concrete QASM cross-check (`scripts/emitters/EmitCoherentTruncSelectQASM.lean` and a
+  Qiskit script, removed on 2026-10-11 with the QASM folder it read).**  `selectTruncModexp` is NONCOMPUTABLE
   (symbolic CRT `truncSteps`), so a CERTIFIED CONCRETE instance is emitted — the real `selectGate` over
   the real `gidney25ApproxModexp` bodies (real `residueFold`+`loop4Routed`), with ONLY the CRT step list
   replaced by an explicit literal `[(0,0,1)]`.  Qiskit 2.3.1 INDEPENDENTLY counts `ccx` and confirms
