@@ -34,12 +34,22 @@ jobs:
           echo "tracked Python files: $n (budget $b)"
           test "$n" -le "$b"
 
-  build:
+  # TEXT GUARDS THAT NEED NO LEAN BUILD.  Until 2026-10-11 these seven steps were the first steps of
+  # `build`, so a guard that failed kept every Lean step below it from running: the first of them
+  # (specification coverage) has exited 1 since 2026-06-06, and no Lean build ran in CI from that day
+  # (finding S4 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md).  They are a job of their own now
+  # (owner decision 2026-10-11: the check does not gate the build): each step runs whatever the ones
+  # before it did, and the job is red while any of them is.  On 2026-10-11 three are red, for the
+  # reasons the audit's S4 gives: the coverage check does not know the specification fields of
+  # today's listings, the closure check names seven modules that were renamed or deleted and finds
+  # one import of `Shor/Program/AuditManifest`, and the record-slot check refuses seven gadgets.
+  text-guards:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
       - name: System example machine inputs and specification coverage
+        if: ${{ !cancelled() }}
         run: |
           python3 -m unittest discover -s scripts/tests -p test_sysprog_specs.py
           python3 scripts/artifact_checks/check_sysprog_specs.py
@@ -47,8 +57,10 @@ jobs:
       # R10-R11: the Contract L0-L6 hierarchy -- no upward import, L0-L2 outward
       # purity. Self-tests its own rules first, so a pass means teeth, not silence.
       - name: Layering check (QEC boundary + Contract hierarchy levels)
+        if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_layering.py
       - name: Contract-layer closure purity (obligation/proof boundary, plan B2.4)
+        if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_closure.py
       # Every module under FormalRV/System/ is in the AUDITED CLOSURE or on the ledger.
       # 45 of the 61 outside it re-model a quantity the shipped VM computes AND contradict
@@ -56,6 +68,7 @@ jobs:
       # 28), rival syndrome loads (1404 vs 728). A reader landing on one gets a number the
       # engine disagrees with; this check stops the set growing unnoticed.
       - name: System ledger (audited closure vs superseded models)
+        if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_system_ledger.py
       # THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.prog` FILES.
       # `FormalRV/QParamSpec/Programs.lean` declares each with `prog_def`; this refuses a hand-written Lean
@@ -63,6 +76,7 @@ jobs:
       # a statement about the SOURCE TEXT, and a second definition is just a second constant that
       # nothing inside the logic objects to. Self-tests its detector first, so a pass means teeth.
       - name: .prog is the sole source of the programs (no Lean-side definition)
+        if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_prog_sole_source.py
       # ★★ A RECORD SLOT LIVES ON A WIRE, so a measuring gadget's `requires` must place its
       # record base against its own data band. `checkFile` CANNOT express this: `Parser.lean` has
@@ -85,6 +99,7 @@ jobs:
       # `3d31d47c^` it refuses 5 of `Gidney2025.prog`; to `ddd85dbc^` it refuses
       # `GE2021.prog`'s `unaryQROMSegCoh` AND reports the baseline stale.
       - name: record slot vs data band (a slot is a WIRE; `checkFile` cannot see this)
+        if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_record_slot_disjoint.py
       # ★★ THE ANTI-VACUITY WITNESS FOR `spec gidney2025` IS A POINT THE BLOCK MUST PERMIT.
       # `specCostOK` is NOT conditioned on `requires`, so `gidney2025_column_is_satisfiable` is
@@ -98,7 +113,13 @@ jobs:
       # invoked it and named seven blocks that were false as written. `--top` exits 1 on any
       # false conjunct; `--controls` runs four PERTURBED transcriptions of the gOnePrime chain.
       - name: gidney2025 anti-vacuity witness is admissible (47 rows, all TRUE)
+        if: ${{ !cancelled() }}
         run: python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --top
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
         env:
           # Memory arithmetic: lakefile.toml caps each lean worker at 8 GB (-M 8000).

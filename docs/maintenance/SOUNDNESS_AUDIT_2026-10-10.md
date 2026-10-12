@@ -13,7 +13,7 @@ owners (formalrv-e1, formalrv-17).
 | S1 | critical | The paper-point end-to-end theorems held only vacuously (`dim = recTop`) | layout repaired at all three points; footprint still not evaluated |
 | S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved on branch `g25-s2-stage6b-20261011` (√progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7–T9 and the swap of the hypothesis still to do, and S14 must be decided before T8–T9 |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
-| S4 | high | Lean CI has not run a Lean build since 2026-06-06 | open (owner) |
+| S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); three of them are red on stale lists, and whether the Lean job finishes on a hosted runner is not known yet |
 | S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
 | S6 | medium | Headline figures not reproducible from the inputs committed today | open (lane owners) |
 | S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | fixed 2026-10-11: the compile is refused at the start |
@@ -133,6 +133,46 @@ Every Lean Action CI run since 2026-06-06 fails within about 25 s at a check ste
 `lake build FormalRV.Targets.All`, the semantics guard and every `#verify_clean` gate run only in
 local builds. The failing step (`check_sysprog_specs.py`) is the owner's; the point here is that the
 Lean build depends on it.
+
+**Owner decision (2026-10-11): the check does not gate the build.** The seven text guards that were
+the first steps of the job `build` are the job `text-guards` now; each step runs whatever the ones
+before it did, and `build` starts with the Lean build. Narrowing the coverage check to the paper
+listings was the other option and does not work: all 26 listings under `FormalRV/Audit` are
+"incomplete" by its standard, as are 373 of the 572 under `FormalRV/Examples`.
+
+Run at the head of that day, three of the seven guards exit 1, each on a list that the tree has
+moved away from; none of the three shows a defect of a program or a proof:
+
+- *Specification coverage* (`scripts/artifact_checks/check_sysprog_specs.py`). It calls unknown the
+  fields that today's listings carry and the resource VM reads: `qubits_min` and `runtime_min` of
+  `spec program`, the maintenance contract (`block_qubits`, `measure_qubits`, `round`, `blocks`,
+  `decode_batch_rounds`, `syndrome_bits`), the factory contracts `factory_ccz` and
+  `factory_autoccz` (`output_qubits`, `workspace_qubits`, `latency`), and it wants a gadget for each
+  of those contracts and a `.machine` file beside a listing that declares its machine itself. The
+  evaluator of record's own statement of the same question is `--require-specs`, reported in every
+  verdict as `would_refuse_require_specs`.
+- *Closure purity* (`scripts/checks/check_closure.py`). Seven of its module names no longer exist
+  (`Shor.Specification.Algorithm`, `Arithmetic.ControlledModAdd.Cuccaro.{Cost,Functional}`,
+  `Audit.Gidney2025.Recovery.Gidney25FaithfulPipeline`, `Shor.ProgramAdapters.GE2021.Runway.{Layout,Cost}`,
+  `Shor.ProgramAdapters.GE2021.QROM.Layout`), and one rule finds an import: `Shor.Program.AuditManifest`
+  imports `QParam.GateLang`, outside "the frozen vanilla chain imports only itself and `Core`".
+- *Record slot against data band* (`scripts/checks/check_record_slot_disjoint.py`). It refuses seven
+  gadgets and calls its `q: dim` baseline stale. `unaryQROMSegCoh` was baselined in `GE2021.prog`
+  and now lives in `GE2021.shared.prog`, with a copy in `CainXu2026.prog`; both still carry the
+  conjunct that placed the record base (`ctrl < cb`). `gLoop1` and `gLoop3Step` of `Gidney2025.prog`
+  place the base above the highest data wire they use (`ppBase + 2^w1 ≤ cb`,
+  `ppBase + 2^(2*w3) ≤ cb`) and not against the header's `q:` symbol, which is the one shape the
+  script recognises; the rows of both are proved in Lean from the parsed text
+  (`Semantic/Loops/Loop1`, `Semantic/Loops/Loop3`). The other three are the same gadgets and
+  `gQftStage` in `Examples/GidneyReadoutHistory/before_graph.prog`, an older copy of the program.
+
+The other four pass (layering, system ledger, `.prog` as sole source, the Gidney2025 witness probe).
+
+**Open.** (1) What becomes of the three red guards: each is a Python check, so under the rule of
+2026-10-11 it is ported to OCaml with a current list or retired, and a baseline line added to make
+one pass is the owner's decision. (2) Whether the Lean job finishes: it builds the default target and
+then `FormalRV.Targets.All` (about 12,000 jobs) at two workers on a hosted runner, which stops a job
+after six hours; the first run without a cache may not get through.
 
 ## S5. Modules outside every build target
 
