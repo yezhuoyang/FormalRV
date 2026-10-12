@@ -9,7 +9,7 @@ These are actual `Rules2.compile` outputs from `compiler/test/extraction_targets
 The source declares zero data qubits, allocates one two-qubit encoded ancilla block,
 extracts its YY stabilizer, and decodes the resulting syndrome. Each output embeds its
 machine, both generated gadget contracts, and program contract. The adjacent `.machine`
-and `.sysspec` are the compiler inputs and are checked against the output by Lean.
+and `.sysspec` are the compiler inputs.
 
 ## Bug and repair
 
@@ -23,12 +23,6 @@ selects the addressed data/encoded-ancilla register or requires an exact active 
 Direct block counts must be positive. `Rules2` uses the selected targets for both circuit
 lowering and idle exclusion, resolving each encoded block through its allocation map.
 Guard joins discard target/name metadata when they cannot retain a live seam.
-
-[ExtractionTargets.lean](../../Compile/Extraction/ExtractionTargets.lean) proves the exhaustive successful resolution cases,
-refusal of mismatched merge names and zero counts, source address preservation,
-consecutive slot alignment, and distinct direct addresses for every index environment.
-These are theorems about the Lean selection rule. Regression tests exercise its OCaml
-counterpart; there is no claimed theorem about execution of arbitrary OCaml code.
 
 ## Hand calculation and resource proofs
 
@@ -50,27 +44,11 @@ both machines. Routing saturates 6 qubits/us. Three qubits overlap during extrac
 These are verified observations of concrete schedules and upper bounds; no new
 schedule-independent optimality/lower-bound theorem is asserted here.
 
-Both Lean resource certificates prove allocation/record SSA, parameter closure, machine
-and specification agreement, and **every service axis at every scheduled time**. Factory
-and frame services have zero demand in these examples; magic-specific tests elsewhere
-exercise their positive demand. `Quantum.lean` also binds the actual check records and
-decoder to the source, proves extraction completes before decoding, and checks release.
-
 ## Quantum scope and source association
 
 `Source.lean` exports the exact OCaml input AST as data. In particular `eparents = none`
-is retained; surface QEC syntax does not print that cache field. The two resource files
-prove the significant source text equals the rendering of this AST. They do not claim
-that the separate Lean surface reader reconstructs the same hidden metadata. Direct
+is retained; surface QEC syntax does not print that cache field. Direct
 multi-block AST tests are not presented as surface-syntax round trips.
-
-`Quantum.lean` recognizes the actual physical instructions and checks a disjoint key
-layout with targets `ancilla[0:1]` and scratch `ancilla[2]`. It reuses
-`SystemCheckAddressing.primitive_branch` and `SystemSurgeryQuantum` to prove the source
-YY projector instrument for both outcomes and arbitrary input density matrices. The
-second machine has the identical decoded quantum check. The unused surgery-coordinate
-placeholder in that shared interface allocates nothing. This is a local extraction
-theorem; it does not assert encoded-state preparation or noisy decoder correctness.
 
 ## Independent audit and regression controls
 
@@ -90,15 +68,13 @@ Reproduce from the repository root (with the OCaml toolchain on PATH):
 cd compiler
 dune exec --build-dir _build_system_contracts test/extraction_targets.exe -- ../FormalRV/Examples/ExtractionTargets
 cd ..
-lake build FormalRV.Examples.ExtractionTargets.Quantum
 python -m unittest ftq_vm.test_extraction_targets
 dune runtest --root ftq_vm/ocaml
 ```
 
 The remaining universal compiler boundary is induction over all R2 lowering branches
 and scoped context transitions, including source-linked quantum/SSA preservation and
-compositional loop/call integration. These examples close the reproduced extraction
-selection defect and its local proof obligations, not that entire boundary.
+compositional loop/call integration.
 
 ## Check this example
 

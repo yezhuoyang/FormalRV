@@ -5,7 +5,7 @@ machine declaration (`ftq_vm/backend/`) were deleted by owner decision
 ([evaluator inventory](../maintenance/EVALUATOR_INVENTORY_2026-10-11.md)): they read a listing
 dialect the system language no longer has. Every `ftq_vm/backend/...` path and command below is
 history (last present at commit `929effbe`). The Lean side (`FormalRV/System/*.lean`,
-`FormalRV/QEC/Kernel/*.lean`) and the frozen listings `ftq_vm/listings/*.sysprog` are unchanged. The
+`FormalRV/QEC/Kernel/*.lean`) are unchanged. The
 evaluator of record for current `.sysprog` listings is the OCaml VM `ftq_vm/ocaml/resource_vm.ml`.
 
 *A design document for review. Companion to `docs/design/SYSTEM_MODEL_ASSUMPTIONS.md`, which states what is
@@ -205,7 +205,7 @@ for j in 0 ..< R every A*(T*1080)cy:
       @135cy  request_magic  factory=0  adaptive=1  [q[R + t], q[R + T + A + 1]]
 ```
 
-That is the head of `shor_compiled.sysprog`, verbatim. ⚠ An earlier version of this document
+⚠ An earlier version of this document
 hand-aligned the columns and quoted stale bands and periods. `SysOp.pretty` emits **exactly two
 spaces** between fields and never column-pads; in a section whose whole argument is that the printed
 form *is* the audited artifact, a prettified excerpt is the one thing that costs credibility.
@@ -225,20 +225,12 @@ derived from the definitions it checks would be no evidence.
 | | |
 |---|---|
 | **expander** (`parametric.py`) | Flattens the program into concrete events — every trip, no shortcut — and simulates. Obviously correct; hopeless at scale. |
-| **summarizer** (`summary.py`) | Walks the *program*: time independent of the modexp **trip counts**, and linear in the number of **distinct sites**. ~0.2 s for the modexp limb and ~0.7 s for the whole RSA-2048 program. |
+| **summarizer** (`summary.py`) | Walks the *program*: time independent of the modexp **trip counts**, and linear in the number of **distinct sites**. |
 
 ⚠ **"RSA-2048 in milliseconds" was too strong, in a way worth knowing.** `A` and `T` can move four
 orders of magnitude at constant cost — that is the real claim, and it holds. `R` cannot: it is
 simultaneously the register width and the IQFT's outer trip count, so `_union_size` materialises a
-site set that grows with it. Measured on `ge2021-d27-1factory`:
-
-| | R = 4,096 | R = 32,768 | R = 262,144 |
-|---|---|---|---|
-| `shor_modexp` | 0.20 s | 0.23 s | 0.20 s |
-| `shor_full` | 0.67 s | 3.23 s | **REFUSED** (23 s, `MATERIALIZE_CAP`) |
-
-That ceiling is only ~64× above the RSA binding — precisely the "bound that only bites late" that
-`crosscheck_scale`'s own header warns about and does not test.
+site set that grows with it.
 
 The summarizer is what we must trust at RSA-2048, where nothing can check it — so it is checked
 *everywhere else*. `difftest.py` generates random loop nests with random affine indices, periods,
@@ -309,17 +301,6 @@ therefore runs first, and not only to report faults.
 **Exact or refuse.** Anything the method cannot decide exactly raises `Unsupported` and the caller
 falls back to the expander. A refusal is never an answer. Refusal rate: 22% on adversarial random
 programs, **0% on the checked-in listings *against the machine each was written for***.
-⚠ `shor_full_28factories.sysprog` does not price on the 1-factory preset: it is a hard
-**`ScheduleMismatch`**, because the listing declares `factories=28`. On the 28-factory preset it is
-a **refusal** — 62 states delivered per 312-cycle repeat against 8 consumed, so the buffer climbs to
-the declared capacity and this engine will not carry an unclamped running total. An earlier draft
-attributed one reason to both, and called a fault a refusal.
-
-⚠ **And it now PRICES on `unconstrained`, where it used to refuse.** That preset declares no bank,
-and `factory_period` is derived (`⌈latency/count⌉`), so an undeclared count leaves the supply ledger
-with nothing to enforce. The change is a consequence of removing the second model of the delivery
-period, not a relaxation aimed at this listing; it is recorded because a documented refusal
-disappearing silently is exactly the drift this pair of documents exists to catch.
 
 ### 2.3 What the VM checks — the fault table
 
@@ -697,18 +678,11 @@ inspection, not proof.
 7. **`board_plant_multiple = 1`.** The 89× classical-service finding is produced by asserting that
    the board's whole decoder plant is no bigger than one merge's slice. Both readings are
    defensible; the figure depends on which.
-8. **The compiled block names one data wire; the hand-written one names three** (§4, seam 5). Not a
-   5-tile difference: the two artifacts report 10,242 vs 10,247 distinct sites *and* **33.2×10¹² vs
-   17.3×10¹² qubit-cycles — 1.92× on the occupancy integral**, which is the total syndrome volume
-   the diagnosis reports. A modelling question moves a headline classical-side figure by a factor of
-   two. Until it is settled, the hand-written listing is the authority for reported figures and the
-   compiled one for the compiler theorems.
 
 ## 7. Reproducing
 
 ```
 lake build FormalRV.System.Compile             # 14 theorems, #verify_clean
-lake env lean --run scripts/DumpListings.lean  # emit the listings from shorI
 python -m ftq_vm.backend.crosscheck_scale      # both engines + a LIVE run of estimate_costs.py
 python -m ftq_vm.backend.roundtrip             # Lean prints -> parser -> VM
 python -m ftq_vm.backend.crosscheck_shor       # VM vs the Lean figures

@@ -2,8 +2,7 @@
 
 **Closed 2026-09-19.** All five protocol families and the listed rejection categories pass.
 
-The public `CheckQecPlan.ps1` workflow now derives `local_contracts_checked` from its
-`data_files_checked` artifact. `NativeLocalContracts.ofChecks` joins the existing independent
+`NativeLocalContracts.ofChecks` joins the existing independent
 passes; it accepts no additional exporter-supplied protocol proof. The ordinary, formal-renamed
 and loop-renamed artifact types use the same theorem. D3 remains responsible for composing
 these local demands through loops, calls and recursion into a family resource bound.
@@ -52,8 +51,7 @@ The previous selected-code identity test demonstrably accepted the collision.
 
 ## Reproducible acceptance checks
 
-- `Examples/LocalProtocols/Collision` and `LP2` are actual compiler exports, registered for
-  regeneration and checking in `ReviewQecExamples.ps1`. They exercise all five families and
+- `Examples/LocalProtocols/Collision` and `LP2` are actual compiler exports. They exercise all five families and
   all three preparation species. The focused inputs live under `compiler/test/fixtures`,
   preserving the fixed 51-source release manifest.
 - `LocalProtocols/Audit` derives the public contract for both outputs and the existing Steane
@@ -69,16 +67,8 @@ The previous selected-code identity test demonstrably accepted the collision.
 
 The targeted Lean audit passed (4,114 build jobs), including all 14 new clean-proof checks.
 The final local-contract module also passed with the preparation and extraction demand
-theorems. The public command certifies the repaired collision program with an 11-qubit QEC
-reservation and the loop-renamed source with `n=3, qecLoop0=7`. Both obtain
-`local_contracts_checked` automatically. The public non-CSS `ArtifactGeneralCode` command
-also passes. Native `service_ports` passes its shared bit/qubit
+theorems. Native `service_ports` passes its shared bit/qubit
 width and malformed decoder/allocation controls. Both saved local artifacts regenerate
 identically; the manifest remains 51 QEC sources and 27 ordinary system inputs.
-
-Local validation logs: `compiler/_scratch/d2-audit.log`, `d2-local-contracts.log`,
-`d2-native-final.log`, `d2-service-ports.log`, `d2-public-collision.log`, and
-`d2-public-scoped.log`, and `d2-public-general.log`. The public command's build log contains
-the final demand-theorem checks. `d2-code-selection.log` records the case-insensitive naming test.
 
 This is the fixed D2 gate. It does not add a new milestone or certify global composition.

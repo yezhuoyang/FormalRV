@@ -15,4 +15,3 @@ status are stated there.
 
 - [ProofGate.lean](ProofGate.lean)
 - [ShorSpec.lean](ShorSpec.lean)
-- [ProofSharing.lean](ProofSharing.lean)

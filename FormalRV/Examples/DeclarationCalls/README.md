@@ -18,9 +18,7 @@ the caller without reopening the child's instructions. The child still must prov
 this rule never assumes that an arbitrary supplied declaration describes a correct body.
 
 `Bindings.lean` exports actual compiler formal lists, arguments, public declarations and inferred
-caller declarations. `Proofs.lean` checks these substitutions and derives their interpretation for
-every caller environment and each register field. Ordinary arguments, nonfinal private-frame
-arguments, all three frame namespaces, and caller globals are covered.
+caller declarations.
 
 The four SysProg files are outputs of the production declaration and scheduler passes on physical
 gadget ASTs. They are not full QEC compilation examples. `prepare` has three formals, ordered
@@ -43,12 +41,9 @@ Consequently the bandwidth-limited machine cannot overlap the calls even though 
 requests alone would require only 2+4=6 qubits/us. At 2000 ns each profile is 2 qubits/us and both
 calls fit a machine bandwidth of 4. This is the intended cost of opaque service reservations.
 
-`Resources.lean` creates canonical physical and source-aware VM certificates for all four files.
-`Proofs.lean` checks physical observations, whole-call reserved peaks, and refusal when two concurrent
-four-unit service profiles are placed on a six-unit machine. The resource VM's cases
-(`ftq_vm/ocaml/test/cases/declaration_calls.cases`) check the same results, arity, declaration
-bounds and alias rejection (`ARITY`, `REGISTER_BOUNDS`, `DOUBLE_ALLOCATION`). VM verdicts are not
-an input to the proofs. These observations are concrete upper/admission results;
+The resource VM's cases
+(`ftq_vm/ocaml/test/cases/declaration_calls.cases`) check the results above, arity, declaration
+bounds and alias rejection (`ARITY`, `REGISTER_BOUNDS`, `DOUBLE_ALLOCATION`). These observations are concrete upper/admission results;
 schedule-independent lower bounds for these call instances are not established here.
 
 Remaining scope: the public frame declaration must still be proved against the callee's emitted
@@ -58,23 +53,21 @@ that obligation or prove the OCaml simplifier universally.
 
 Reproduce with the OCaml switch active:
 
-Validation: the Lean integration build passed (3809 jobs), compiler regressions passed, and all
-309 VM tests passed. The 17 new explicit proof gates use only standard Lean axioms.
+Validation: compiler regressions passed, and all
+309 VM tests passed.
 
 ```powershell
 Push-Location compiler
 dune exec test/declaration_calls.exe -- --export ../FormalRV/Examples/DeclarationCalls ../FormalRV/Examples/PhysicalRanges/fast.sysprog
 Pop-Location
-lake build FormalRV.Examples.DeclarationCalls.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.DeclarationCalls.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

@@ -11,35 +11,6 @@ reserves one gate slot for its full call window; the two roots overlap because t
 different data qubits and their reservations fit the machine's two gate slots. No internal
 idle gap authorizes sharing a borrowed qubit.
 
-`Proofs.lean` first certifies each instantiated root separately. `SourceServices.compileUsing`
-then assembles the caller using those saved proofs with fuel **2**, too little to descend into
-the five gadget layers. Its registry is indexed by the actual source, bindings, active call
-stack and time offset. Missing call proofs refuse. `certifyBlock` checks the caller's immediate
-service reservations and private-memory boundaries. The exact source expansion follows from
-`Layout.expands`; admission no longer runs a second materializer. The existing canonical finite
-physical/protocol certificate independently checks the small example's final result.
-
-`CallProofRegistry.Entry.ofBlock` now infers the lookup key directly from each saved proof's
-type. `CallProofRegistry.regions` builds the caller's registry from a list of those entries;
-the example no longer hand-writes lookup branches. `assemble_present` proves that every
-registered call is found at any positive assembly fuel, including with duplicate keys.
-The example also kernel-checks refusal after changing bindings, active stack, offset,
-arguments, start value or time unit. This is automatic registration of supplied local proofs,
-not automatic synthesis of proofs for arbitrary parameter families. Lookup is linear in the
-number of saved entries; it never examines their callee implementations.
-
-`resources_from_local_proofs` also constructs the final canonical physical resource certificate
-from the saved local proofs, using the existing call-memory and protocol composition rules.
-The independent whole-program interpreter certificate is not a premise of that theorem.
-`Bounds.lean` proves that every admitted retiming of the same instructions needs at least
-1600 ns (3200 gate-ns of work divided by two gate slots) and at least the two persistent data
-qubits. The concrete schedule attains both bounds for this small program.
-
-Every callee proof still includes all six service quantities (gate slots, factories, decoders,
-classical bandwidth, routing bandwidth and ancilla bandwidth), borrowed/private ownership and
-returned allocations. Source admission alone is not a complete quantum or resource theorem:
-the canonical physical/protocol, completion and declaration obligations remain required.
-
 The OCaml scheduler now caches summaries by `(gadget name, actual scalar arguments)` within a
 single analysis. The machine, factory specification and contracts are fixed for that cache.
 Time offsets are applied at each occurrence. Transitive callee names are retained so cached
@@ -52,12 +23,9 @@ independent roots. The scheduler analyzes each of its two distinct leaves once. 
 observation is 2 qubits and 26214400 ns; this larger artifact is a scheduler scale fixture,
 not a completed Lean/VM resource certificate. The small artifact is independently audited by
 `ftq_vm/ocaml/test/cases/local_gadget_scaling.cases`, including deliberately invalid shared-qubit, capacity and
-deadline mutations. The existing `CallMemory/SymbolicPrepareScale.lean` supplies a separate
-complete 100000-call file theorem without unrolling its proof.
+deadline mutations.
 
-Current limits: the registry does not automatically invent parametric gadget proofs. Finite
-caller construction still enumerates immediate loop trips unless given a proved loop-family
-region. Scheduler caching applies to identical concrete argument tuples; arbitrary rebasing
+Current limits: scheduler caching applies to identical concrete argument tuples; arbitrary rebasing
 families and symbolic scheduling remain separate work. The scheduler retains bounded search
 limits and is heuristic, not a proof of optimality. Paper-scale R2 compilation and the three
 complete paper resource theorems must not be inferred from these controls.
@@ -182,7 +150,7 @@ Reproduce compiler fixtures from the repository root:
 ```sh
 dune build --root compiler --build-dir _build_call_scope test/resource_schedule.exe test/explicit_maintenance.exe test/local_gadget_scaling.exe test/index_cancellation.exe test/local_clock_scaling.exe
 dune runtest --root ftq_vm/ocaml
-lake build FormalRV.Examples.LocalGadgetScaling.Bounds FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs FormalRV.Examples.CallMemory.SymbolicPrepareScale
+lake build FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs
 ```
 
 `compiler/test/profile_lowering.ml` reports phase timings without writing paper artifacts.
@@ -192,10 +160,9 @@ machine is not an authenticated specification for any of the audited papers.
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.LocalGadgetScaling.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

@@ -5,20 +5,13 @@
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
-These small programs maintain the `+XXXX` and `+ZZZZ` checks of a [[4,2,2]] block, accounting for repeated extraction, decoder readiness, and workspace. Saved faster schedules illustrate feasible upper bounds. The retired optimality/alternative-contract modules below are not current certificates.
-
-## Current evidence boundary
-
-The earlier checkpoint below names proof files that are no longer present: `AlternativeContracts.lean`, `AtomicDecodeOptimal.lean`, `BoundedDecode.lean`, `BoundedDecodeQuantum.lean`, `BoundedDecodeScheduled.lean`. Those claims do not provide a current certificate.
-
-Current local source: [Composition.lean](Composition.lean), [Controls.lean](Controls.lean), [Proofs.lean](Proofs.lean). File presence is an inventory check, not a fresh proof build.
+These small programs maintain the `+XXXX` and `+ZZZZ` checks of a [[4,2,2]] block, accounting for repeated extraction, decoder readiness, and workspace. Saved faster schedules illustrate feasible upper bounds.
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.IdleMaintenance.Proofs
 python -m unittest ftq_vm.test_idle_maintenance
 ```
 
@@ -27,9 +20,6 @@ expected to be refused; a passing component check is not a full-paper resource r
 
 <details>
 <summary>Earlier design notes and hand calculations</summary>
-
-These checkpoint notes include retired modules and superseded status claims.
-Use the current source inventory and checks above for present evidence.
 
 These text programs maintain the two declared checks `+XXXX` and `+ZZZZ` of a
 `[[4,2,2]]` block. They test resource and protocol execution, not quantum-state
@@ -71,34 +61,8 @@ at completion, not partway through their service interval.
 
 Each opaque maintenance call reserves one decoder for its entire declared span.
 The staggered case's actual decoder jobs do not overlap, but the calls' decoder
-reservations do overlap. Both the VM and the final Lean source certificate must
+reservations do overlap. The VM must
 therefore require two decoders. This is the intended cost of encapsulation.
-
-## Proof path
-
-`Proofs.lean` reads the actual files and checks physical execution, named budgets,
-source completion, ownership, recursive memory, and service reservations. It also
-checks the hand observations and that no opaque idle operation was substituted.
-
-`Composition.lean` independently reads `parallel_nested.sysprog`. Its leaf proofs
-check individual round transformers. The left call uses `ExecutionIterations.iterations`
-and the right call uses `ExecutionComposition.sequential`; each passes exact returned
-leases, records, and routes to the next invocation. `ChronologicalMerge.weave` supplies
-the occurrence-preserving merged order. `ExecutionComposition.parallel` constructs
-the global lifetime and protocol runs from the local proofs and disjoint footprints.
-It does not take a checked global run as a premise.
-
-The final `complete_source_certificate` has type `ComposedSourceResources.Certificate`.
-It includes the composed physical resource certificate and the mandatory source
-completion, ownership, and recursive reservation companions. Its reusable conclusions
-include physical and reserved service capacity at every instant, the authored upper
-qubit/time budget, and completion of nested returns and loop events.
-
-The generic framing, interleaving, repetition, and sequential/parallel rules are
-unbounded in trace length, iteration count, and composition depth. Concrete text
-instances still supply source linkage, footprints, local contracts, and boundary
-states. Automatic extraction of arbitrary mixed entry/internal/return/caller plans
-from every `SourceServices.Layout/Trips` remains separate work.
 
 ## Independent audit and invalid controls
 
@@ -110,13 +74,10 @@ python -m unittest ftq_vm.test_idle_maintenance
 dune runtest --root ftq_vm/ocaml
 ```
 
-VM output is never a Lean proof premise.
-
 Seven controls remove decoding or release, start a controlled gate before routing
 completes, overlap calls sharing data or records, or reduce decoder capacity. The
 `hidden_decoder_gap` control fails only at whole-call reservation admission; its
-physical decoder peak alone would misleadingly appear sufficient. `Controls.lean`
-retains ownership and service companions as well as the physical checker.
+physical decoder peak alone would misleadingly appear sufficient.
 
 Current R2 replaces the legacy count-only idle paths with addressed checks and
 explicit physical operations; see `../CompiledMaintenance/README.md`. Canonical
@@ -137,12 +98,6 @@ input. Decoder starts are 15400, 30800 and 38500 ns; completion is 40500 ns with
 five-qubit peak. Both files retain all ten measurements and ten explicit ancilla releases.
 The scheduled file's authored 44500 ns budget is satisfied by its stronger 40500 ns observation.
 40500 ns is a concrete upper bound; global schedule optimality is not asserted.
-
-`BoundedDecode.lean` and `BoundedDecodeScheduled.lean` provide the standard whole-source,
-resource, service, SSA and retirement certificates. `BoundedDecodeQuantum.lean` checks the
-actual extraction circuits against the shared code declaration and applies the existing
-ideal codespace-preservation theorem, including every outcome. It identifies all remaining
-operations as decoder jobs. This is not a proof of noisy decoding or of every QEC lowering.
 
 [DecodeBatching.lean](../../QParamSpecSys/Machine/DecodeBatching.lean) proves symbolic batch/record uniqueness, bandwidth admission,
 maximal complete-round batch size, and refusal when one complete round cannot fit. Its
@@ -167,50 +122,18 @@ requires an algorithm-specific equivalence contract. Oversized known bands are r
 the input size, bandwidth, latency and maximum allowed size. Symbolic bands retain the existing
 parametric syntax and require resource admission at their instantiation.
 
-[SystemDecode.lean](../../Compile/System/Physical/SystemDecode.lean) validates the exact source round count and ordered input keys,
-including register namespace, against the existing strict executable leaf reader. It proves
-the canonical operation accepted for arbitrary source expressions under explicit nonempty,
-positive-round premises. Accepted operations preserve the ideal quantum state and record values;
-the protocol theorem requires every source input ready. The bandwidth equivalence uses actual
-record count and is independent of the chosen start time.
-
 `atomic_decode.sysprog` contains four measurement producers and actual lowering of
 `decode rounds=2 c[7,11)`, with a 6000 ns initial schedule. The compiler's optimized
 `atomic_decode_scheduled.sysprog` runs two measurements at a time and finishes in **4000 ns**.
-`AtomicDecodeOptimal.lean` proves this upper bound and a matching lower bound for every
-independently admitted ordering/retiming of the same instructions, as well as the four-qubit
-floor. The classical work is 8000 bits/us·ns and capacity is 2 bits/us. This establishes optimal
-time for these instruction occurrences on this machine, not optimal compilation of an algorithm.
-
-The independent VM agrees. A deliberate dropped classical input remains resource-admissible
-but fails the Lean source-link check; resource admission alone is not source correctness.
 The full checkpoint passed 407 VM tests and the OCaml regression suite. These atomic rules do
 not assert equivalence between a coupled source decoder and independently decoded batches,
 noisy decoding correctness, or universal whole-compiler correctness.
 
-
 ### Opaque alternatives with a shared service envelope (2026-09-11)
 
-[AlternativeServices.lean](../../QParamSpecSys/Services/AlternativeServices.lean) adds symbolic families of locally certified service
-implementations. Each family exposes one full-window reservation. The binary constructor derives
-its profile by taking the maximum independently on all six service axes; simultaneous calls add
-those profiles. The generic machine theorem proves admission for every selection across a list
-of calls from a single envelope admission, retaining exact occurrence accounting, valid durations
-and an independently proved qubit bound. It reuses the canonical machine checker.
-
-`IdleMaintenance/AlternativeContracts.lean` instantiates the rules using both actual compiler
-schedules of atomic decoding. The 4000 ns implementation keeps its opaque 6000 ns reservation.
-Both implementations have the same complete quantum/record execution. Lean controls distinguish
-alternative maximum from concurrent sum and reject overlapping borrowed data even when service
-capacity is available. The VM separately wraps both real files as gadgets, verifies their full
+The 4000 ns implementation keeps its opaque 6000 ns reservation.
+The VM separately wraps both real files as gadgets, verifies their full
 reservations, rejects reclaiming the fast implementation's unused tail without extra bandwidth,
 and rejects overlapping calls on the same data. All 410 VM tests pass.
-
-This is a reusable service component for guarded contracts, not guarded source admission itself.
-It neither defines selector-evaluation cost nor proves the selected implementation is the branch
-chosen by a particular source guard. Those source/control links, selector resource costs, local
-memory/protocol return contracts and whole-call ownership remain required. Envelope maxima are
-upper reservations and must not be used as lower-bound work. No runtime guard was silently made
-free or enabled in the production VM.
 
 </details>

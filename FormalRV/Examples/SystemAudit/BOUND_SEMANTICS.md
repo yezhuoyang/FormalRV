@@ -38,11 +38,6 @@ the same program, machine, gadget contracts, parameters, and execution-path quan
   of those fixed tasks. They do not yet prove that every legal CFG schedule maps to such tasks.
   The older scheduling layer also uses resource axes different from `MachineContract`.
 
-`LowerBoundScopeControls.lean` proves a concrete counterexample to promoting that projection:
-the existing `empty_loop.sysprog` has an admitted completion of 0 ns, but its legacy projected
-critical path is 100 ns. Both calculations are kernel checked. This is a scope mismatch, not a
-contradiction in Lean or a failure of the conditional task-level bound theorem.
-
 ## Required CFG proof connection
 
 The graph must be derived from the source program and machine/gadget semantics before choosing
@@ -89,20 +84,6 @@ proved lower runtime/work summary from a feasible upper implementation. If the A
 exact whole-call reservation duration, that separate semantic rule can justify a caller-level
 duration floor. The inequality "runtime <= budget" alone cannot. Keep exclusive borrowed footprints
 and private storage/service reservations at the call boundary in both legal-schedule definitions.
-
-## Implemented source-path connection (2026-09-07)
-
-`CausalLowerBounds.lean` now proves mandatory occupied-qubit deadlines from the canonical lifetime
-interpreter, including across intervening releases and reallocations. `SourceScheduleBounds.lean`
-connects those deadlines to source occurrence IDs and named-stream-preserving retimings. Its path
-cost does not use emitted start times or loop periods. Service-work floors still use the existing
-canonical machine checker. Record-specific causal path rules and whole-call ABI paths remain open.
-
-`../SystemScheduling/Proofs.lean` certifies 20 optimized small outputs and matches upper/lower runtime
-bounds for six. `../SystemScheduling/ParametricLoop.lean` proves both actual source expansion and
-the `n * gate1q_ns` lower bound for every iteration count and every printed loop period. This
-supersedes the earlier note that the arbitrary-count connection is entirely missing; the general
-symbolic CFG and gadget-contract connection still requires work.
 
 ## Remaining implementation order
 

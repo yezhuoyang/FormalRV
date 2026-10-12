@@ -45,30 +45,13 @@ bandwidth 2, check preparation finishes at 2000 ns while the encoder finishes at
 $`\lceil1000\cdot3/500\rceil=6`$ qubits/us; one measured bit in 100 ns requires
 10 bits/us.
 
-## What the current proofs establish
-
-| Source | Scope |
-|---|---|
-| [Correctness](Correctness.lean) | Normalization, the two eigenvalues, and the wrong-sign control |
-| [Resources](Resources.lean) | Actual source/code binding and the four complete resource certificates |
-| [Strict](Strict.lean) | Exact recognition of the four-operation encoder segment, including routing |
-| [Maintained](Maintained.lean) | Encoder invariant supplies the ideal maintenance precondition in explicit canonical roles |
-| [Automatic](Automatic.lean) | Reconstruction from each complete listing, without supplied gate indices |
-
-The quantum conclusions concern the reconstructed local preparation and
-maintenance circuit. General physical replay through register-role transport and
-retirement remains a separate composition obligation. No live encoded output is
-claimed after the final discards, and these examples do not prove the entire
-OCaml compiler correct for arbitrary inputs.
+No Lean module checks the files of this folder.
 
 Recheck from the repository root:
 
 ```powershell
-lake build FormalRV.Examples.EncoderPhase.Automatic
 python -m unittest ftq_vm.test_encoder_phase
 ```
 
 The table records these fixtures' expected observations; re-run checks after
-changing their machine or program inputs. Earlier guides named additional physical
-execution and control modules that have since been retired; the five files above
-are the current local proof inventory.
+changing their machine or program inputs.

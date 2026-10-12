@@ -80,7 +80,7 @@
 >
 > Also fixed: the provenance claim (no longer cites a nonexistent object), the double-`open` cost
 > collision, `classicalOK`'s missing `.call` arm, the BNF terminals plus the lossiness note, the
-> gadget counts, the emitter script (dumps regenerate byte-identically), connectivity (a Gidney
+> gadget counts, connectivity (a Gidney
 > addend index `q + 3j` defined in the language, with a semantic run-the-circuit test and a
 > negative control), the `ctrl = 0` silent no-op in BOTH programs, and the register overlap.
 >
@@ -132,7 +132,7 @@
 
 **Artifact:** `FormalRV/Shor/Program/GE2021Paper.lean`, definition `ge2021FullShor`.
 **Exact program text:** [PROGRAM_GE2021_EXACT.txt](PROGRAM_GE2021_EXACT.txt) — 173 lines,
-regenerable via `scripts/emitters/EmitGidneyPrograms.lean`, covering the top level and all 27
+covering the top level and all 27
 reachable gadgets. Not a demonstration or an excerpt: it is the whole program.
 **Build:** in the default target via `GidneyChain.lean`; `lake build FormalRV` = 9702 jobs green.
 

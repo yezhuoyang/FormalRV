@@ -11,9 +11,6 @@ every stage before finishing. Extract a production boundary only when it removes
 resource calculations, an invariant bypass, or a named endpoint premise. Independent output
 validation is the verification strategy; universal compiler/generator acceptance is excluded.
 
-The public family/instance certificate command and its trust boundary are documented in
-[VERIFIED_WORKFLOW.md](VERIFIED_WORKFLOW.md).
-
 The public compiler should consume the result of one pass at a time. A pass establishes a
 specific invariant about its exact immutable input/output; a later pass may rely on it.
 Printing a valid local surgery is not a substitute for establishing that it implements every
@@ -30,7 +27,7 @@ they are not additional proof-only milestones.
 | 4. Local protocol planning | Using the checked code and resolved logical operands, select surgery/preparation/rotation templates. Every required local instruction and its resource manifest is explicit; logical port identities remain symbolic. | `Local_plan.measurement_protocol` now derives measurement requirements before allocation; `place_measurement` consumes that opaque plan and its four-space resource projection. `NativePlanMeasurements` validates the actual emitted measurement plan; `NativeLocalContracts` derives its local contract. A complete structured plan including preparation/rotation and control flow remains open. Source/use-def analysis must precede resolving a prepared operand; code admission must precede deriving code widths. |
 | 5. Resource summaries | Compose local manifests through sequence, branches, loops and calls. Produce separate symbolic widths for physical/logical ancillas and each record register, with interval/domain obligations. Solve supported recursive recurrences in dependency order. | `Call_summary` now owns each callee's checked signature and four widths; its opaque invocation supplies bindings, emitted arguments and cursor advancement. Summary derivation still uses R1's allocation/probing. Existing `Resource_frame`, `Recursive_contract`, `Resource_expr`, `tablemax` and pitch checks remain in use. |
 | 6. Symbolic allocation | Give each reserved resource a band, relocate logical ports and record identities, prove containment and required nonoverlap. Keep branch-active ports separate from reserved bands. | Existing resource-frame and relocation code/certificates. Refactor to consume immutable summaries, avoiding re-lowering a body to discover its size. |
-| 7. QEC emission and independent validation | Serialize the allocated plan, derive declarations from its same code/resource data, check coverage and artifact consistency. No new allocation or protocol choice during printing. | `export_plan` now requires independent source parsing, complete rendered-QEC agreement and saved-file freshness in `NativePlanArtifact.Certificate`. `CheckQecPlan.ps1` runs the proof directly. Whole-program resource composition and certification of all production paths remain open. |
+| 7. QEC emission and independent validation | Serialize the allocated plan, derive declarations from its same code/resource data, check coverage and artifact consistency. No new allocation or protocol choice during printing. | `export_plan` now requires independent source parsing, complete rendered-QEC agreement and saved-file freshness in `NativePlanArtifact.Certificate`. Whole-program resource composition and certification of all production paths remain open. |
 
 Code admission is a parallel input to pass 4: algebraic code validity and the supported logical
 layout must be established before code-dependent protocol/resource calculations. It need not
@@ -63,41 +60,10 @@ then have no unambiguous formal-position interpretation. Source admission now re
 formals and global parameters before any lowering-plan callback. Frozen actual old source/QEC
 files are in `Examples/SourcePasses/Before`; they are not regenerated.
 
-## Lean contracts and limits
-
-`SourcePasses.lean` uses the existing `QppmFile` and `PPMGadget` types. It proves:
-
-- the interface checker is equivalent to the stated uniqueness invariant;
-- accepted source admission preserves the source;
-- each admitted formal name identifies a unique argument position;
-- an analysis certificate indexed by the exact source supplies the existing sound effect
-  invariant at every finite call depth, without rerunning inference in later proofs.
-
-The effect proof reuses `EffectInference.checked_sound` and `infer_checked`; it does not duplicate
-the recursive proof. Its preservation theorem still assumes the existing source derivation,
-as the reference semantics requires. Neither this theorem nor the new OCaml opaque types prove
-arbitrary OCaml execution, scope-normalization equivalence, or whole-compiler correctness.
-
-The source-pass audit (`archive/broken_2026_10_03/Examples/SourcePasses/Audit.lean`, retired
-because it no longer builds) independently read actual source files, rejected the frozen
-duplicate, admitted the two regenerated parametric Examples, and checked the actual OCaml tables
-exported in `FormalRV/Examples/SourcePasses/Current/Effects.lean` against those parsed sources. The accepted table becomes a
-source-indexed analysis certificate; it is not replaced by Lean's independently inferred table.
 Native regressions exercise the public and staged pipelines and check that their
 complete results agree, that analysis is reusable, and that different sources get different
 effect tables. Existing scope/effect/surgery tests remain the regression gate.
-
-Validation logs: `compiler/_scratch/source-passes-native.log`, `source-passes-lean.log`, and
-`source-passes-artifact-lean.log`. Six selected native suites passed. The generic pass-contract
-module and actual-source audit pass Lean's clean-axiom checks. The new review-script gate
-regenerates two QPPM/QEC pairs and the actual effect tables; it excludes frozen negatives.
-`source-passes-entry-native.log` records both entry-point regressions and exact regeneration
-of all five artifacts after the final entry-point update.
-
-Comparison with the older release Examples found identical source files. The direct R1 exports
-omit the CLI's appended census comment/block; `GadgetLoop.qec` also reflects the existing
-data-capacity header correction (`base + 2*n` instead of literal `2`). The older release files
-were not overwritten by this refactor. Fresh pass evidence is kept in `SourcePasses/Current`.
+Six selected native suites passed.
 
 ## Rule for subsequent extraction
 

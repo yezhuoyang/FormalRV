@@ -434,7 +434,7 @@ spec program:
   resource { qubits: 4 total, runtime: 2000 ns }
 ```
 
-The proof checks live storage and reserved memory, then service loads at every
+The check covers live storage and reserved memory, then service loads at every
 event boundary and completion after all operations. Both storage bounds must
 hold at every time $`t`$:
 
@@ -459,16 +459,13 @@ Finally, both calls finish at 2000 ns:
 T_{\mathrm{finish}}=\max(2000,2000)=2000\ \mathrm{ns}
 ```
 
-The [Lean certificate](FormalRV/Examples/PublicFrames/Resources.lean) reads the
-saved file and proves its resource bounds; the resource VM (`ftq_vm/ocaml`, the
-evaluator of record) independently validates it.
-[Negative controls](FormalRV/Examples/PublicFrames/Controls.lean) show rejection
-when a used capacity is too small. Neither check establishes the protocol's
-quantum meaning or fault tolerance. Reproduce the resource results from the root:
+The resource VM (`ftq_vm/ocaml`, the evaluator of record) validates the saved
+file. The check does not establish the protocol's quantum meaning or fault
+tolerance. Reproduce the resource result from the root:
 
 ```sh
 dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/PublicFrames/parallel.sysprog --json --validate-resources
-lake build FormalRV.Examples.QECLanguage.Proof FormalRV.Examples.PublicFrames.Resources
+lake build FormalRV.Examples.QECLanguage.Proof
 ```
 
 The VM reports `RESOURCE_VALIDATED` with upper bounds of **4 qubits and 2,000 ns**, 2 decoders

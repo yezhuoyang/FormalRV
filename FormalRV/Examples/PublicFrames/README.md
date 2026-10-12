@@ -34,8 +34,7 @@ qubits/us, 8 routed qubits/us, and 40 bits/us. Decoding latency and decoder capa
 separately. Factories, single-qubit gates, and frame updates are unused in these examples;
 their sensitivity is covered elsewhere, not claimed here.
 
-`Resources.lean` proves all three actual scheduled certificates through the existing canonical
-framework. `Controls.lean` proves refusal after lowering any of the six used capacities. The cases
+The cases
 of `ftq_vm/ocaml/test/cases/public_frames.cases` check exact results, all five used latencies,
 all six capacities, a qubit alias, and omitted allocation and release, which the resource VM
 refuses. A record alias, omitted routing and omitted decoding are refused by the Python VM
@@ -58,21 +57,20 @@ The theorem covers uniform offsets within each public register. Distinct interna
 that print as the same register but receive different offsets still need an injective identity
 witness. The existing finite identity inference can check specific instances; this is not a
 universal theorem for the OCaml traversal, nested call argument transport, or namespace merging.
-These examples are upper-bound certificates; no matching all-schedules lower bound is claimed.
 Quantum correctness of the local protocol and universal QEC/SSA compiler correctness also remain
 separate obligations. Runtime guard resource admission remains fail-closed.
 
 Regenerate with `dune exec test/public_frames.exe -- --export
 ../FormalRV/Examples/PublicFrames ../FormalRV/Examples/PhysicalRanges/fast.sysprog` from `compiler`.
-Run `lake build FormalRV.Examples.PublicFrames.Controls` and
-`dune runtest --root ftq_vm/ocaml` from the repository root.
+Run `dune runtest --root ftq_vm/ocaml` from the repository root.
 
 ## Check this example
 
-The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder.
+
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.PublicFrames.Resources
 dune runtest --root ftq_vm/ocaml
 ```
 

@@ -18,36 +18,14 @@ upper and lower bounds. The three original loop nodes remain in the source.
 | Bound at this witness | Qubits | Time |
 | --- | ---: | ---: |
 | Concrete admitted schedule | 2,187 | 120 ns |
-| Necessary for every admitted retiming/reordering of its instructions | 2,187 | 40 ns |
 
 The manual calculation is small: three data blocks occupy `3 * 27 * 27 = 2,187` physical
 qubits. Constant 5 has binary digits 101. Two frame instructions each touch 27 distinct data
 sites, at 0 ns and 80 ns; the last finishes at 120 ns. The local call borrows 54 sites and
 creates no private allocation. All existing service demands are zero for these frame updates;
-their positive time is still charged. Each admitted execution must contain a 40-ns instruction.
-The 120-ns schedule is not claimed optimal; unused time in its loop schedule is not a lower bound.
+their positive time is still charged. The 120-ns schedule is not claimed optimal.
 
-`Resource.lean` constructs the canonical full VM resource certificate for this finite witness:
-source completion, exclusive call ownership, scoped resource interpretation, opaque caller
-memory, physical lifetimes, protocol, SSA, returned allocations, all machine service capacities,
-and the written upper bound. `every_schedule` proves the independent lower bounds; `realized`
-shows the actual admitted schedule belongs to that candidate class, avoiding an empty-class
-claim. This is a system resource result, not a quantum semantic theorem or a complete Shor proof.
-
-The proof changes are reusable:
-
-- `UniformCallSpecifications` checks that each reached call interprets its symbolic contract in
-  its actual argument scope. A mismatched local parameter is rejected. Call-free leaf loops are
-  checked structurally without enumerating their trip count.
-- `ClosedCallMemoryOne` proves the exact caller-memory peak for a closed call and an arbitrary
-  data-register width. Its large-width test reuses the same theorem at `10^18` with 11 proof nodes.
-- `LifetimeSelectionReturn` recovers the exact ordered canonical ledger from local lifetime
-  proofs. Here one 54-qubit local block retains 2,133 unrelated live qubits without rechecking
-  them against each primitive instruction.
-
-The finite certificate still materializes this witness's two physical frame instructions. It
-does not establish a uniformly quantified resource theorem for arbitrary `n`, and it is not a
-replacement for the existing symbolic call/loop composition needed by complete paper programs.
+No Lean module checks the files of this folder.
 
 The resource VM does not validate this listing as printed. From the repository root,
 
@@ -57,28 +35,18 @@ dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Const
 
 refuses it with `GADGET_BUDGET`: the VM charges `cPrepConst` the address range of the data
 qubits it touches, 2,161 qubits (`data[0]` to `data[2160]`), against the 81 (`n * 27`) that its
-contract declares. The Lean certificate counts the 54 sites that the two frame instructions
-touch, and the Python VM (`python -m ftq_vm run-sysprog`) admits the listing at 2,187 qubits
-and 120 ns. The admitted schedule of the table is a Lean result, not a verdict of the
-resource VM.
-`CertificateRegression.lean` separately rechecks repeated calls, concurrent extraction and
-primitive admission through the updated automatic command.
+contract declares. The Python VM (`python -m ftq_vm run-sysprog`) admits the listing at 2,187 qubits
+and 120 ns.
 
 The next paper component, `readout`, now compiles its atomic 19,656-bit decode with a parametric
 input-service interval. On the unchanged machine the transfer takes 102,375 ns, followed by
 12,000 ns compute. Bounded routing and shared extraction now admit the full readout witness
 in the resource VM. See `../GE2021Readout/README.md`, `../RoutingLadder` and `../SizedDecode`
-for the integrated checks. The full readout Lean resource certificate is still open.
+for the integrated checks.
 
 Complete paper resource certificates remain **0/3**.
 
 ## Check this example
-
-The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
-
-```sh
-lake build FormalRV.Examples.GE2021Const.Resource
-```
 
 Use the parameters and machine declared by this example. Negative controls are
 expected to be refused; a passing component check is not a full-paper resource result.

@@ -6,7 +6,7 @@ Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 These files use the same artificial physical machine as GadgetServices. Durations and bandwidths
-are explicit source assumptions. Hand calculations precede VM execution and Lean proofs.
+are explicit source assumptions. Hand calculations precede VM execution.
 
 | Case | Local peak | Returned private qubits | Program peak | Primitive finish | Call return |
 |---|---:|---:|---:|---:|---:|
@@ -39,8 +39,7 @@ under any disjoint retained caller frame and any previous peak. Readiness of a r
 borrowed inputs and complete interleaving/protocol composition remain caller obligations in the
 canonical full trace; these local certificates do not prove quantum state preservation.
 
-Controls.lean shows that global allocation validity does not permit a callee to release a
-borrowed input, even if it reallocates the same identity before returning. The two control
+The two control
 .sysprog files are not admitted program examples: the Python VM rejects both with GADGET_BORROW.
 The resource VM refuses `borrowed_reallocation` (`SSA_REALLOCATION`) and validates
 `borrowed_release` (1,100 ns, 1 qubit), counting nothing for it in `protocol_findings`: it reads a
@@ -63,10 +62,9 @@ returned-allocation examples check parallel scheduling, capacity pressure, and c
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.CallStorage.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

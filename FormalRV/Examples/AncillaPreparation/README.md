@@ -31,29 +31,6 @@ qubits and a final batch of one. Every case declares its exact qubit count as bo
 and upper bound. The compiler retains the symbolic H-loop schedule in the first three
 files; their upper bounds are feasible schedules, with no global optimality claim.
 
-`Artifacts.lean` reads the actual files and proves their complete machine/resource,
-ownership, protocol, SSA and upper-bound admission at the declared witnesses.
-`Bounds.lean` binds the authored lower fields and proves them for **every independently
-admitted reordering and retiming of the same instructions**. Its time proof uses ancilla
-service work and machine capacity; its space proof uses the collective release footprint.
-It does not infer a universal floor from the selected schedule's observed peak or finish.
-
-The general rules are [AncillaPreparation.lean](../../QParamSpecSys/Machine/AncillaPreparation.lean) and
-[ReleaseQubitFloor.lean](../../QParamSpecSys/LowerBounds/ReleaseQubitFloor.lean). Partition and capacity proofs reuse `DecodeBatching`;
-space proofs reuse the canonical lifetime ledger. The generic arithmetic is parametric;
-the four full text certificates are concrete witness certificates, not full proofs for
-every value of `n`.
-
-The paper-sized certificate uses `sys.resource.primitiveParts`: the canonical command
-checks the exact source expansion, rejects calls and guards in this mode, and reuses one
-segmented memory proof for both source-service and physical admission. `PrimitiveFileAdmission`
-assembles existing certificates; it introduces no alternate resource semantics.
-`WholeAllocationRelease` proves the complete-allocation release transition from linear
-identity/readiness checks. Other releases retain the ordinary interpreter check. These rules
-avoid the large repeated computation encountered during this example's original proof build.
-An unchanged indexed schedule uses one general named-order proof instead of checking the
-same ordering separately for every physical qubit.
-
 Run the resource VM's cases from the repository root:
 
 ```text
@@ -68,7 +45,7 @@ lower claim: `qubits_min: 730` on the paper-sized block, and a floor of two for 
 two when independent qubits can be released separately. The resource VM validates both and
 counts nothing for them in `protocol_findings`: it does not read authored lower bounds, one
 of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
-The universal lower bounds are the Lean theorems of `Bounds.lean`. Eighteen compiler loop
+Eighteen compiler loop
 cases (`compiler/test/loop_frames.ml`) vary allocation width and reset latency (900 and
 1,700 ns), checking translated identities, bounded loop periods and whole-block retirement.
 
@@ -79,10 +56,9 @@ separate obligations.
 
 ## Check this example
 
-The local [Artifacts.lean](Artifacts.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.AncillaPreparation.Artifacts
 dune runtest --root ftq_vm/ocaml
 ```
 

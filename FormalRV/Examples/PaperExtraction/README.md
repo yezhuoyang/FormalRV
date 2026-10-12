@@ -15,13 +15,13 @@ This is local compiler evidence, not universal compiler correctness or a paper t
 
 | Fixture | Peak physical qubits | Completion | Evidence |
 | --- | ---: | ---: | --- |
-| one | 10 | 25,700 ns | Lean source-linked quantum/resource/SSA certificate; VM |
-| two | 10 | 41,400 ns | Lean source-linked quantum/resource/SSA certificate; VM |
-| borrowed | 10 | 41,650 ns | Lean resource/ownership/SSA certificate; VM |
-| Slow/one | 10 | 44,820 ns | Lean source-linked quantum/resource/SSA certificate; VM |
+| one | 10 | 25,700 ns | VM |
+| two | 10 | 41,400 ns | VM |
+| borrowed | 10 | 41,650 ns | VM |
+| Slow/one | 10 | 44,820 ns | VM |
 | Slow/two | 10 | 72,640 ns | VM |
-| Signed/one | 10 | 25,750 ns | Lean source-linked quantum/resource/SSA certificate; VM |
-| Signed/two | 10 | 41,500 ns | Automatic source-linked certificate; VM |
+| Signed/one | 10 | 25,750 ns | VM |
+| Signed/two | 10 | 41,500 ns | VM |
 
 The baseline eight-check round has four X checks (two weight 2, two weight 4) and four
 Z checks (two weight 2, two weight 4). The hand calculation is
@@ -43,17 +43,6 @@ initialization from this physical reset. The compiler's extraction-only release 
 distinguishes private RAnc from borrowed RAncPatch; ordinary bodies still conservatively
 test their physical aliasing. Overlapping actual arguments are rejected by admission.
 
-`Families.lean` proves the complete parsed gadget's canonical expansion and allocation/write
-histories for arbitrary base and start time. Its `all_counts` theorem composes local SSA for
-any number of calls and any start times without expanding the whole program in the proof.
-This theorem is about identities; it does not permit arbitrary overlapping resource schedules.
-The separate resource and ownership proofs still govern admission.
-
-The resource certificates give feasible upper bounds. The source-linked examples also prove
-schedule-independent, deliberately loose lower bounds of 9 qubits and one decoder latency
-(10,000 or 17,000 ns) for every admitted same-instruction schedule. They do not establish
-optimal scheduling, a tight qubit lower bound of 10, or equality with the upper bound.
-
 ## Independent checks
 
 From the repository root:
@@ -69,15 +58,4 @@ decoding. Re-run checks after input changes. Earlier migration notes in this gui
 referred to retired paper helpers and do not describe the current paper status;
 see [the audit guides](../../Audit/README.md) for paper-specific evidence and gaps.
 
-## Local compiler certification
-
-`Composition.lean` reconstructs the two-round quantum proof from independently recognized
-local regions using the universal `decodeChecks_append` theorem. `decodeChecks_flatten`
-extends the same rule to arbitrary lists of varying regions. Execution order and the
-resource/SSA obligations remain explicit and separate.
-
-`Signed/Automatic.lean` invokes `sys_certify_qec_extraction` with four explicit paths: QEC,
-machine, specification input, and system output. It generates the existing source-linked
-quantum proof and resource/SSA certificate and proves input-field agreement. This is a finite
-local proof producer for the direct extract/decode branch; it does not certify all R2 branches
-or replace the scalable composition rules. See `Signed/README.md` for the remaining boundary.
+No Lean module checks the files of this folder.

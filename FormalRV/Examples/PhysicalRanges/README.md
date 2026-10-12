@@ -21,14 +21,6 @@ For each nonempty case the bandwidth demand is `ceil(1000 * count / reset_ns)` q
 All other capacities and latencies remain explicit in each file; the programs use none of those
 other services. They isolate the ancilla parameter rather than replacing the wider sensitivity suite.
 
-`Resources.lean` reads each actual text file through the canonical resource-certificate command.
-It checks machine binding, declarations, historical SSA, ownership, readiness, release, protocol,
-every service capacity, and the authored program budget. `Proofs.lean` proves exact observations;
-for fast and slow it also proves matching time and qubit lower bounds for all retimings of the
-same mandatory instructions. The time floor does not assume a schedule is admitted; the space
-floor requires a valid lifetime/resource certificate. Transformations splitting/removing a
-mandatory batch are outside these lower bounds.
-
 [SystemSites.lean](../../Compile/System/Protocol/SystemSites.lean) proves the shared raw range encoding preserves every physical key,
 length, uniqueness, membership bounds and allocation/release shape for arbitrary environments.
 Adjacent reserved name intervals are disjoint. Empty spans name nothing and are rejected as
@@ -43,7 +35,7 @@ inference with certified interval bounds. Whole-traversal and universal compiler
 
 The VM audit independently reproduces all four resource results. Negative controls reject insufficient
 bandwidth/capacity, early release, missing release, a short runtime budget, mismatched counts, empty
-physical operands and undersized declarations. The audit's JSON is not a Lean proof input.
+physical operands and undersized declarations.
 
 `split_factory.sysprog` separately exercises the production R2 release pass on a physical input AST
 whose factory has two disjoint workspace spans. It is a pass-level fixture, not a full QEC lowering
@@ -61,7 +53,6 @@ Reproduce from the repository root (with the OCaml switch active):
 Push-Location compiler
 dune exec test/physical_ranges.exe -- --export ../FormalRV/Examples/PhysicalRanges ../FormalRV/Examples/GuardedInstrument/branching.sysprog
 Pop-Location
-lake build FormalRV.Examples.PhysicalRanges.Proofs FormalRV.Examples.SelectorTransport.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -72,10 +63,9 @@ in the output. Guarded resource admission is not used by any example in this dir
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.PhysicalRanges.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

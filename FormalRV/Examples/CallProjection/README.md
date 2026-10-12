@@ -35,13 +35,6 @@ including arrays/table expressions, and reuses `CallSubstitution.index_eval`.
 Arguments are evaluated simultaneously in the caller environment. The administrative
 position theorem relates the syndrome index to the actual emitted name list.
 
-`SourceLink.lean` imports the saved flat and nested QEC texts and checks their complete
-source bodies, the actual callee signature, universal scalar width transport for that
-signature, complete emitted calls, allocation sizes and fresh physical identities.
-`Controls.lean` tests mixed formal positions, truncated arity, invalid family arguments
-and caller-name capture. These are argument-lowering proofs, not a quantum theorem for
-arbitrary callee bodies or an executable refinement theorem for all of OCaml R2.
-
 ## Hand calculation and independent audit
 
 The source reserves one then two physical ancillas, releases each at the end of its call,
@@ -64,10 +57,6 @@ for both flat and nested calls. Other negative tests alias live private frames, 
 local count bound, or increase preparation latency beyond the certified schedule.
 These are concrete feasible schedules and upper bounds, not optimality certificates.
 
-`Parallel.lean`, `Serial.lean` and `Nested.lean` use the existing resource certificate
-command to check source completion, ownership, service admission, historical SSA and
-scheduled resource certificates. Separate checks bind the machine/specification input
-files to the actual system text. The exact observations above are kernel checked.
 This fixture intentionally does not exercise decoding/routing/factory services; those
 parameters remain explicit and the service-focused examples test their nonzero use.
 
@@ -83,14 +72,11 @@ dune exec --build-dir _build_system_contracts test/qec_call_projection.exe -- ..
 From the repository root:
 
 ```text
-lake build FormalRV.Examples.CallProjection.SourceLink
 python -m unittest discover -s ftq_vm -p "test_*.py"
 dune runtest --root ftq_vm/ocaml
 ```
 
-Validation: full OCaml suite passed; all 251 VM tests passed; the Lean target and its
-dependencies built successfully (3797 jobs). All new proof gates accept standard axioms
-only. Fresh compilation reproduced all 12 saved source/machine/specification/system
+Validation: full OCaml suite passed; all 251 VM tests passed. Fresh compilation reproduced all 12 saved source/machine/specification/system
 artifacts byte for byte.
 
 Universal QEC-to-system compiler correctness remains open. This rule does not prove
@@ -102,10 +88,9 @@ composition theorem; successful finite resource checks cannot replace that theor
 
 ## Check this example
 
-The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.CallProjection.Controls
 dune runtest --root ftq_vm/ocaml
 ```
 

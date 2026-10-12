@@ -49,15 +49,7 @@ routes fan-out corridors and needs less, so R2's number was not a program bound.
 The generator is `compiler/test/shared_preparation.ml`; it also checks the
 stabilizer premise.
 
-`Surface.lean` checks the complete surface baseline, its 17-qubit/57,900-ns
-concrete upper bound and its scheduling-independent lower bound for this listing:
-9 qubits and 23,200 ns, from routing volume `(3 * 32 + 2 * 10) * 1000 = 116000`
-qubit-ns at bandwidth 5. `written_holds` derives the written 9-qubit/21,000-ns
-claim from it.
-`all_machine_service_floors` keeps all six capacities explicit. `realized` places
-the concrete admitted schedule in the lower-bound comparison class. These are
-bounded assembler regressions, not an approach for expanding the large paper.
-The other seven cases are independent VM controls, not claimed Lean certificates.
+No Lean module checks the files of this folder.
 
 The resource VM validates all eight files with the peaks and completion times of
 the first table (cases of `ftq_vm/ocaml/test/cases/shared_preparation_controls.cases`,

@@ -10,12 +10,6 @@ rectangular symbolic loops, a gadget call and caller system instructions. The co
 schedules the leaf once and derives each enclosing period from its inner trip count.
 Changing the witness does not change the selected schedule or expand the loop body.
 
-The universal theorem is `FullAdmission.written_resource_bounds`: for every natural `n` and
-`m`, the actual file has a canonical `VMResources.Certificate`, preserves whole-trace SSA,
-and satisfies its written upper bound. Its written lower bound holds for every independently
-admitted rescheduling with the same physical instruction multiset. Existence of the admitted
-upper schedule makes the conclusion non-vacuous. No optimality assumption is used.
-
 | File | Routing bandwidth | Written lower time | Concrete upper time | Peak qubits |
 | --- | --- | --- | --- | --- |
 | `fast.sysprog` | 4 qubits/us | `1000*n*m` ns | `1200*n*m` ns | 4 |
@@ -30,23 +24,12 @@ The caller's route and the gadget may overlap only on the faster machine. The ga
 both of its qubits throughout its 1000 ns call span and reserves 2 qubits/us of routing
 capacity for that span. It exports no routing permission to the caller.
 
-The proof uses existing gadget contracts, scope transport, clock transport, closed memory
-iteration and all six service reservation axes. It preserves complete ownership regions,
-return readiness and the memory peak. This fixture exercises positive routing and gate
+This fixture exercises positive routing and gate
 demand; its factory, decoder, classical and ancilla preparation demands are explicitly zero.
 The independent VM suite supplies the tests with positive demand on those other resources.
 
-`RectangularIterations.flatMap` is a general ordered-list identity, including multiplicities
-and empty dimensions. It lets nested source assembly reuse the saved flat iteration resource
-proof. `SourceLink.lean` reads the actual files, machine fields and resource formulas.
-`SourceAdmission.lean` composes the leaf's saved service and memory contracts at both loop
-levels. `FullAdmission.lean` combines ownership, completion, physical resources, SSA and
-independent lower bounds. Proof construction never evaluates the expanded resource checker
-at `n*m` or builds a different proof for every parameter value.
-
 Validation includes:
 
-- Clean standalone Lean checks and an independent import with the canonical VM conclusions.
 - Six nested-loop tests, the cases of `ftq_vm/ocaml/test/cases/nested_compact_routing.cases`.
   The resource VM validates eight rectangles per machine with the times of the table. It
   refuses an outer period one nanosecond short (`LOOP_BORROW_OVERLAP` on the fast machine,
@@ -67,8 +50,7 @@ Validation includes:
 The current compact optimization requires a rectangular loop spine and a closed data-only
 leaf. Arbitrary guards, ragged loops, counter-dependent work and repeated private SSA
 identities remain outside this optimization. Unsupported cases retain their original input
-schedule and still require admission. Three-level loops have compiler tests; the two emitted
-fixtures have full universal Lean admission. This is not a universal proof of the OCaml
+schedule and still require admission. Three-level loops have compiler tests. This is not a universal proof of the OCaml
 QEC lowering implementation, nor a complete paper resource proof.
 
 The compiler test that emits these sources is `compiler/test/nested_compact_routing.ml`.

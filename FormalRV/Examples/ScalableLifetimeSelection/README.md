@@ -20,7 +20,7 @@ simulator output or hand-written number is an assumption of a theorem.
 
 ## Checked text programs
 
-| Input | Preparation | 1q gate | Ancilla bandwidth | Proved feasible peak/time | Universal lower qubits/time |
+| Input | Preparation | 1q gate | Ancilla bandwidth | Feasible peak/time | Authored lower qubits/time |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `partial_fast.sysprog` | 400 ns | 40 ns | 13 qubits/us | 5 / 480 ns | 3 / 400 ns |
 | `partial_slow.sysprog` | 1250 ns | 90 ns | 5 qubits/us | 5 / 1430 ns | 3 / 1250 ns |
@@ -28,10 +28,6 @@ simulator output or hand-written number is an assumption of a theorem.
 | `resident.sysprog` | 400 ns | 40 ns | 250 qubits/us | 101 / 28560 ns | 100 / 400 ns |
 
 Every input declares a complete machine with units and an authored program resource contract.
-`Inputs` and `ResidentInput` contain complete existing resource certificates, including service,
-protocol, SSA and file admission checks. `Bounds` proves the authored lower bounds for every
-independently admitted retiming/reordering of the same instructions. These floors are conservative;
-they are not claims that the upper schedules are optimal.
 
 The fast and slow inputs allocate two disjoint blocks concurrently, release only the first block,
 use a qubit in the retained block, then release that block. Their preparation rates are respectively
@@ -40,17 +36,8 @@ use a qubit in the retained block, then release that block. Their preparation ra
 and their final readiness times. The resident input holds 100 qubits while 64 separate workspace
 intervals execute; each interval takes 440 ns after the initial 400 ns preparation.
 
-The resident selection proof handles 194 instructions in 15 local blocks. Its ordinary local blocks
-have peak **1**, while up to **100** omitted live leases remain charged. It proves the exact same
-canonical final ledger, with peak **101**, as the separate full resource certificate. The two broad
-100-qubit allocation/release blocks are excluded from the diagnostic ordinary-block peak.
-
-`Controls` formally refutes premature preparation reuse, an overlapping alias, an understated peak,
-and disappearance of borrowed data. It also checks assembler refusal for invalid inputs.
-`Selections` exercises block sizes 1, 2 and 32. `Factory` also reuses the existing
-`MachineParameters/factory_slots.sysprog` control: two factory jobs hold six output/workspace qubits
-until 6000 ns. It proves their live ownership and explicit final release, and refuses a late factory.
-The resource VM validates the four new files and this existing factory input with the peaks and times
+The existing `MachineParameters/factory_slots.sysprog` control has two factory jobs that hold six
+output/workspace qubits until 6000 ns. The resource VM validates the four new files and this existing factory input with the peaks and times
 above (cases of `ftq_vm/ocaml/test/cases/scalable_lifetime_selection_controls.cases`, as the controls
 that follow). On each of `partial_fast`, `partial_slow` and `borrowed` it refuses a preparation or a
 one-qubit gate one nanosecond longer (`QUBIT_BUSY`), an ancilla bandwidth one unit lower and a machine
@@ -90,11 +77,7 @@ the scalability plan for the paper proofs.
 
 ## Check this example
 
-The local [Bounds.lean](Bounds.lean) states the checked obligations. From the repository root:
-
-```sh
-lake build FormalRV.Examples.ScalableLifetimeSelection.Bounds
-```
+No Lean module checks the files of this folder.
 
 Use the parameters and machine declared by this example. Negative controls are
 expected to be refused; a passing component check is not a full-paper resource result.

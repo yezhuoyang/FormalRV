@@ -163,8 +163,7 @@ after the caller releases at 1,100 ns and finishes at **2,200 ns**, with
 
 The preparation → H dependency gives a **1,000 + 100 = 1,100 ns lower bound**
 for every legal retiming of the first fixture's operations. Its feasible schedule
-attains that bound. The one-slot fixture has a checked 2,200 ns upper schedule;
-this suite does not prove its matching capacity-dependent lower bound.
+attains that bound.
 
 ```sh
 python -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_preparation.sysprog
@@ -178,23 +177,6 @@ A passing replay establishes that **this schedule** fits its declared machine
 and budget. A lower bound must apply to **every admitted retiming** of the same
 work. It does not exclude a different quantum algorithm or a different instruction
 implementation. A printed `runtime` field is an upper budget, not a lower-bound premise.
-
-[Proofs.lean](Proofs.lean) reads the saved programs, checks resource admission,
-and proves exact observations without using VM results as premises. Eight
-fixtures have matching runtime lower bounds: `parallel_gates`, `gate_capacity`,
-`dependency_chain`, `parallel_routing`, `bounded_loop`, `compiled_prepare_two`,
-`returned_preparation` and `returned_magic`. No matching lower bound is claimed
-for the other eighteen.
-
-The [causal rules](../../QParamSpecSys/LowerBounds/CausalLowerBounds.lean) derive
-finish-before-use from the lifetime interpreter. The
-[source-retiming rules](../../QParamSpecSys/LowerBounds/SourceScheduleBounds.lean)
-keep occurrence identities and the order on shared quantum/classical streams
-while allowing independent operations to move. Service-work inequalities give
-separate capacity bounds. [ParametricLoop.lean](ParametricLoop.lean) proves a
-same-qubit loop needs at least `n × gate1q_ns` for every natural `n`, independently
-of its printed period, including zero trips and zero period. This is a different
-loop from the distinct-qubit `bounded_loop` fixture.
 
 ## Saved fixture catalog
 
@@ -265,8 +247,7 @@ serializes them with one slot; [nested_recycled_private](nested_recycled_private
 checks nested summaries. Returned outputs stay live until caller release;
 nested transfers propagate, and releasing a borrowed input is refused.
 
-Lean admission checks expanded primitive execution together with source-call
-ownership, return, memory and service certificates. VM replay independently
+VM replay independently
 checks named gadget budgets and transfers. A complete compositional refinement
 of physical ownership/protocol state and universal quantum correctness of the
 OCaml scheduling pass remain separate obligations. These fixtures establish
@@ -281,6 +262,5 @@ dune runtest --root ftq_vm/ocaml
 ```
 
 The command runs the VM/hand pairs and the negative controls as cases
-(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). Use fresh elaboration after editing program inputs:
-Lake alone does not track external `.sysprog` dependencies. These checks do not
+(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). These checks do not
 rerun any full-paper audit.

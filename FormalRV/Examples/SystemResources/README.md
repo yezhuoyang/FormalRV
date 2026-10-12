@@ -34,7 +34,3 @@ constructs kernel-checked resource obligations; the independent
 [VM](../../../ftq_vm/README.md) checks its own executable resource model.
 Neither resource conclusion alone proves algorithm semantics, decoder correctness,
 code distance, or factory fidelity.
-
-[The saved handoff](PROOF_AGENT_HANDOFF.md) is historical design context and contains
-retired names and old validation counts. Consult the linked current guides before
-using any of its commands or claims.

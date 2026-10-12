@@ -62,8 +62,7 @@ call owns its borrowed data qubit and full 1500 ns reservation even when its H i
 All examples declare lower bounds of 4 qubits and 700 ns. Those are valid, deliberately
 non-tight floors from initial data storage and a mandatory decoding instruction. Optional H
 work cannot justify a lower bound that must hold on skipped paths. The upper bounds refer to
-the concrete emitted schedules; the lower proof quantifies over independently admitted
-reorderings and retimings with the same instruction payloads on each path.
+the concrete emitted schedules.
 
 The resource VM validates all seven files with the times and peaks of the table; it charges
 every guard as taken and does not separate the 25 paths. It refuses a removed release
@@ -77,47 +76,9 @@ in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are cases of
 
 ## Lean proof scope
 
-`Resources.lean` reads the actual first four files and proves their 16 path instances. It
-binds the full machine declaration, written upper and lower bounds, and register declarations;
-checks historical allocation/record SSA; and supplies a strict physical resource certificate
-for each path. Source order need not be chronological: an explicit indexed ordering preserves
-every occurrence and every quantum and record stream before the strict checker runs. The
-canonical checker accounts for all six service axes, operation latency, protocol readiness,
-ownership and allocation closure. The proof also shows that lowering gate, decoder, classical
-or qubit capacity rejects the fast schedule, and increasing decoder latency by 1 ns rejects it.
+No Lean module checks the files of this folder.
 
-The lower-bound candidate domain is nonempty: the admitted upper schedule is itself a
-candidate. The actual physical instrument succeeds for every input state, and every traced
-successful outcome belongs to one of the proved source paths.
-
-`Admission.lean` adds whole-source guard dependency plans for all seven actual files. Its
-`end_to_end` theorem joins the four call-free machine variants' guard plans, actual successful
-physical execution, full declarations, historical SSA, indexed resource certificates and
-written upper/lower bounds. `physical_ordering` also proves that the chronological path order
-preserves the original path's full physical instrument. The existing `VMResources.Certificate`
-type requires unconditional materialization; this guarded theorem combines source plans with
-the same canonical per-path physical checker. It does not weaken that checker or replace its
-machine/protocol rules. The private, nested and opaque fixtures now have Lean guard dependency
-plans and are validated by the resource VM; their new complete Lean resource proofs are still
-pending.
-
-`SystemGuardProgram` tracks immediately preceding selector transfers through original sequences
-and counted loops. Their lexical environments and offsets remain attached to the events. A
-guard requires a nonempty suffix with exactly the predicate's traffic multiplicities, timed
-classical-only services, and a readiness fence over its complete body. `Plan.trailing` proves
-that these transfers occur in every permitted execution history. `Receipt.actual_body` proves
-that actual successful execution, including opaque descendants, respects every transfer's
-completion time. Conditional bodies and calls cannot donate speculative transfers to a later
-guard. Predicate groups remain unchanged, including repeated keys and empty groups.
-
-`SystemGuardRegistry` binds opaque contracts to the actual gadget lookup, arity, argument
-valuation, globals and absolute call start. Call depth decreases, and missing or unresolved
-contracts fail admission. Its finite inference routine is a convenience checker; large callers
-can supply saved local families directly to `SystemGuardProgram.build`. `repeated_plan` proves
-the guard dependency layer for every natural loop count from one saved local proof, without
-enumerating branch assignments. This alone is not a resource theorem for those repetitions.
-
-The added controls compare Lean with the Python guard analysis on a selector loop whose records
+The added controls use a selector loop whose records
 and completion times differ by iteration, repeated selector traffic, a 1 ns latency increase,
 and an attempted transfer from a conditional body into a later guard. The resource VM has no
 guard rule. It validates the selector loop, and also the files with the latency increase, with
@@ -127,13 +88,6 @@ completes, which the Python guard analysis refuses (`GUARD_NOT_READY`,
 selector key twice (`DUPLICATE_OPERAND`), with or without the repeated transfer, which the
 Python analysis admits once the transfer is repeated. These are cases of
 `ftq_vm/ocaml/test/cases/guarded_scheduling.cases`.
-
-`ScopedInstrumentSchedule.scheduled` is a general theorem for reordering whole source scopes
-using their saved local quantum contracts. Scopes may contain guards, loops and opaque calls.
-The caller supplies exact occurrence ordering, local success and commutation for reversed
-pairs; it need not enumerate child outcomes. It preserves the full outcome multiset and guard
-snapshot semantics. Resource admission is a separate obligation. This theorem does not yet
-automatically certify every ordering or timestamp change selected by the executable OCaml pass.
 
 The compiler stress test also groups and translates a 100,000-instruction guarded body using
 explicit traversal stacks, checks all translated timestamps, and preserves its single scope.
@@ -145,10 +99,9 @@ paper proofs remain open.
 
 ## Check this example
 
-The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.GuardedScheduling.Resources
 dune runtest --root ftq_vm/ocaml
 ```
 

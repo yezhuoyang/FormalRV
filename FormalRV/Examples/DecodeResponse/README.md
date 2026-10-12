@@ -27,20 +27,9 @@ two adjacent measurement/decoder protocols using their individual service phases
 each protocol's data footprint exclusive throughout its whole interval.
 
 `parallel_checked.sysprog` starts both measurements at 0 ns and both decoders at 1000 ns.
-The two checked outputs explicitly declare matching runtime upper and lower bounds. The lower
-proof never uses these selected start times: causality forces decoder starts to be at least
-1000 ns; one decoder must perform two non-overlapping 2000 ns jobs. Two decoders attain the
-3000 ns measurement-plus-decoding causal bound.
+The two checked outputs explicitly declare matching runtime upper and lower bounds.
 
-`Artifacts.lean` admits the exact text, including machine/header agreement, all service axes,
-ownership, SSA, and resource budgets. `Admission.lean` links the actual output instructions to
-source retimings and checks every source syndrome edge. `Bounds.lean` proves the lower bounds
-over all independently admitted source retimings. Canonical resource admission remains separate
-from the additional response check, including for the intentional negative comparison.
-
-The reusable `DecodeResponseBounds` rules preserve local bounds under gadget translation and
-compose them with checked cross-frame bounds. The finite reference checker is for local bodies;
-large callers can reuse translation proofs. The compiler uses hash-based producer inference,
+The compiler uses hash-based producer inference,
 tested on 100000 events. Cross-call syndrome dependencies without response port contracts cause
 the optimizer to retain the source schedule. This is a supported-scope limitation, not a proof
 of arbitrary cross-call optimization or of universal OCaml compiler correctness.
@@ -65,10 +54,9 @@ establish any logical error-rate guarantee.
 
 ## Check this example
 
-The local [Artifacts.lean](Artifacts.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.DecodeResponse.Artifacts
 python -m unittest ftq_vm.test_decode_response
 ```
 

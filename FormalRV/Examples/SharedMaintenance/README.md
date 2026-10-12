@@ -15,11 +15,7 @@ Decoder latency stays 2,000 ns. Low-bandwidth maintenance batches contain at mos
 syndrome rounds; the authored active decode stays coupled with its explicit input interval.
 Empty loops perform no calls, allocations or decoding.
 
-`Resource.lean` completely certifies both three-round files, including source, capacities,
-opaque call boundaries, protocol, SSA and lifetimes. Both have 9 peak qubits. Every admitted
-rescheduling requires at least 8 qubits and 12,000 ns. Concrete upper bounds are 55,200 ns
-at 2 bits/us and 50,294 ns at 64 bits/us. Written lower bounds are checked separately, and
-each compiled schedule witnesses an admitted candidate.
+No Lean module checks the files of this folder.
 
 These are finite controls, not universal certificates for arbitrary round counts. Existing
 parametric call/loop composition is still required for paper proofs. Compiler-owned record
@@ -29,12 +25,6 @@ The resource VM validates all eight listings, the two three-round files at 9 qub
 same 55,200 ns and 50,294 ns.
 
 ## Check this example
-
-The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
-
-```sh
-lake build FormalRV.Examples.SharedMaintenance.Resource
-```
 
 Use the parameters and machine declared by this example. Negative controls are
 expected to be refused; a passing component check is not a full-paper resource result.

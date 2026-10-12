@@ -28,21 +28,11 @@ the existing specification reader. Runtime guards remain unsupported and fail ex
 Both resource certificate commands now produce a kernel-checked `source_completion` companion
 before constructing the primitive resource certificate. Use its `all_events_finish` theorem for
 source return bounds. `certificate` still carries physical lifetime/protocol/machine admission;
-it alone is not the new source-return theorem. `Proofs.lean` proves concrete return events, so the
-upper bounds cannot pass merely because there are no primitive operations.
-`ProgramCompletion.upper_bounds` and `scheduled_upper_bounds` join both components into a single
-qubit/source-return theorem, tying them to the same file, machine-derived timing, specification
-fields, and budget. `late_return.program_bounds` demonstrates this final combination. Machine
+it alone is not the new source-return theorem. Machine
 service and protocol guarantees continue to come from the existing physical certificate.
 
-`ParametricCalls.lean` proves a single source AST with a variable loop bound for every natural
-witness `n`. It proves canonical source expansion and an upper return bound of `100 + 1000*n` ns.
-For every positive iteration count it constructs the final call-return event at that time. Thus
-the symbolic theorem retains observable call boundaries even though its primitive trace is empty.
-
 The independent VM originally accepted an empty child returning after its parent. The regression
-test demonstrated that failure, and the VM now checks every child call interval directly. Lean
-also proves this mutation is refused, as well as too-small program and callee runtime budgets.
+test demonstrated that failure, and the VM now checks every child call interval directly.
 
 Run from the repository root:
 
@@ -61,10 +51,9 @@ compositional qubit ownership, or idle-maintenance correctness.
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.CallCompletion.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

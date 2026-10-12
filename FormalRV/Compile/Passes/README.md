@@ -117,5 +117,4 @@ lake build FormalRV.Compile.Passes.EndToEnd FormalRV.Compile.Passes.Certify
 
 This builds the generic theorem endpoints. It does not freshly elaborate every
 external source/target artifact. For an actual emitted pair, follow the
-[compiler example export](../../../compiler/examples/README.md) and the
-[verified workflow](../VERIFIED_WORKFLOW.md), retaining the applicable hypotheses.
+[compiler example export](../../../compiler/examples/README.md), retaining the applicable hypotheses.

@@ -30,9 +30,7 @@ states $`\rho_b`$, successful ideal execution must preserve positivity and weigh
 =\operatorname{tr}(\rho).
 ```
 
-[Controls](Controls.lean) checks the actual parsed control flow;
-[Quantum](Quantum.lean) proves the ideal physical instrument, including an
-untouched reference wire. A guard snapshots its grouped-parity selector on entry.
+A guard snapshots its grouped-parity selector on entry.
 Re-reading it after a body write would describe a different program.
 
 `calls.sysprog` also tests nested calls and loop offsets: the two H gates start at
@@ -52,11 +50,6 @@ selector during [4000,4500). Only then may the guard body start.
 | Taken | Same read, then a further decode | 6500 ns | 2 qubits |
 
 The read requires $`\lceil1000/500\rceil=2`$ bits/us on **both** paths.
-[GuardRead](GuardRead.lean) proves the explicit path certificates;
-[DependencyFloor](DependencyFloor.lean) checks selector-to-body timing;
-[BranchResources](BranchResources.lean) connects the paths to the original guarded
-syntax. Moving the body before selector completion can fit capacities while still
-violating causality, which is why both checks matter.
 
 ## Current boundaries and checks
 
@@ -64,21 +57,11 @@ The normal VM execution paths reject retained guards. The separate bounded
 [guard-path auditor](../../../ftq_vm/guard_paths.py) enumerates dynamic syntactic
 choices and checks each expanded path, guard dependencies, and fixed call
 interfaces. It has path/operation limits and is not a Lean theorem or a quantum
-simulator. The original handwritten `branching` and `calls` fixtures' declared
-budgets are not established merely by their quantum proofs.
+simulator.
 
 From the repository root:
 
 ```powershell
 python -m unittest ftq_vm.test_guarded_instrument
 python -m ftq_vm.guard_paths FormalRV/Examples/GuardedInstrument/guard_read.sysprog
-lake build FormalRV.Examples.GuardedInstrument.BranchResources
 ```
-
-Further examples cover [dynamic loop choices](DynamicPaths.lean),
-[trace summaries](TraceContracts.lean), [fixed interfaces](FixedInterfaces.lean),
-[private calls](ClosedPrivateCalls.lean), [symbolic service loops](SymbolicServiceLoop.lean),
-and [mixed suffix assembly](MixedSuffixAssembly.lean). They carry their own
-hypotheses; finite branch proofs are not universal compiler correctness. Earlier
-`BranchReturnSafety`, `GuardValidation`, `ParallelCalls`, and `ParallelQuantum`
-example files are no longer present and are not current evidence.

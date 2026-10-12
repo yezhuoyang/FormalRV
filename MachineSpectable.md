@@ -105,7 +105,7 @@ reservations; a caller sums simultaneous parent reservations without also chargi
 The callee's implementation must fit its declared profile. An upper reservation is not a lower bound
 on unavoidable work and must not be used as one in a schedule-independent runtime proof.
 
-`FormalRV/Examples/GadgetServices` has independent VM checks and Lean service-composition proofs.
+`FormalRV/Examples/GadgetServices` has independent VM checks.
 Called gadgets with qubits/runtime-only contracts now fail VM, Lean-command, and concrete
 scheduler admission. Full-call ownership has a separate source certificate; compositional private
 storage and return ownership still need a unified gadget contract. Service proofs require a
@@ -130,7 +130,7 @@ request or release. If one qubit cannot fit at the authored latency, compilation
 On the explicit GE2021 component machine, 729 qubits at 20 qubits/us and 400 ns reset latency need
 92 requests (91 batches of eight and one batch of one), finishing at 36,800 ns. See
 `FormalRV/Examples/AncillaPreparation` for source inputs, actual compiler outputs, upper/lower
-contracts, Lean proofs and independent VM controls. This rule partitions independent physical
+contracts and independent VM controls. This rule partitions independent physical
 preparation only; it does not split a coupled factory or atomic decoder job or prove encoded-state
 initialization. It introduces no new machine fields.
 
@@ -160,8 +160,7 @@ charged again. This accounts for acquisition once; a future factory implementati
 workspace repeatedly must prove and declare that additional internal service demand.
 
 The canonical `MachineContract` checker now includes the ancilla axis. The existing all-times
-service theorem and schedule-work lower bound cover it. `AncillaBandwidth.lean` additionally
-proves interval capacity and `1000 * total_prepared_qubits <= ancilla_bandwidth * completion_ns`.
+service theorem and schedule-work lower bound cover it.
 Factory implementation correctness and positive idle-maintenance admission remain separate
 obligations; these bandwidth rules do not establish them.
 

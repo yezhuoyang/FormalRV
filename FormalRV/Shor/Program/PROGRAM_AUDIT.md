@@ -14,7 +14,7 @@ was reproduced by the verifier, not just by the finder.
 `FormalRV.lean:86` imports `GidneyChain.lean`, which imports all three artifacts, so the `#guard`s do run.
 
 **Moving target.** The artifacts were edited *during* this audit (`GateLang.lean` 18:32,
-`GidneyPrograms.lean` 18:32, `scripts/emitters/EmitGidneyPrograms.lean` created 18:34, `GE2021Paper.lean` 19:29,
+`GidneyPrograms.lean` 18:32, `GE2021Paper.lean` 19:29,
 `Gidney2025Paper.lean` 19:38), and the author published `AUDIT_RESPONSE.md` confirming 13 findings and
 withdrawing both notes. Findings below are stated **as audited**; see *Status* for what has since changed
 and for three places where the author's rebuttal is correct and this report was wrong.
@@ -27,8 +27,8 @@ Both notes now carry `⚠ WITHDRAWN` headers. Already remediated: the BNF termin
 "two inductives" and "26 gadgets" miscounts, `classicalOK`'s missing `.call` arm (now `false`, with all
 program-level guards moved onto the *instantiated* program — `GE2021Paper.lean:281`,
 `Gidney2025Paper.lean:361, :405`), the per-op-cost disclosure, the GE2021 comparison to 2.7e9 /
-`estimate_costs.py`, the `numWinOf` disclosure, deletion of `THE_TWO_PROGRAMS.md` (H14), and an emitter
-script. Still outstanding: **C1, C2, C3, C5, C6, C7, H1, H2, H5, H6, H7, H9, H10, H11, H13** — none of
+`estimate_costs.py`, the `numWinOf` disclosure, and deletion of `THE_TWO_PROGRAMS.md` (H14).
+Still outstanding: **C1, C2, C3, C5, C6, C7, H1, H2, H5, H6, H7, H9, H10, H11, H13** — none of
 which is fixable by editing a note.
 
 ### Three corrections to this report
@@ -37,8 +37,8 @@ which is fixable by editing a note.
 `Circ.prettyG` renders only the top-level circuit, so it alone cannot produce these files. But the
 inference from "no emitter in the repo" to "hand-assembled, unreproducible" was an over-reach. The top
 level is `prettyG`, each gadget body is `Circ.renderG` — both the repo's own renderers — composed by a
-script that existed and had been deleted. `scripts/emitters/EmitGidneyPrograms.lean` now regenerates both files
-byte-identically below the header. The defect was that the claim was *unbacked at review time*, not that
+script that existed and had been deleted.
+The defect was that the claim was *unbacked at review time*, not that
 the content was hand-written. **The stronger finding survives and is the author's own:** the rendering is
 **non-injective on the AST** — `prim` and `call` print identically (`GateLang.lean:321` vs `:322`), as do
 `forRange` and `forRangeH` — so no dump determines the term that produced it.
@@ -479,8 +479,7 @@ BNF is not the language. It is hand-written, not transcribed: three of eighteen 
 so the dumps cannot distinguish them; `skip` and the `unless`-form `ite` have no production; `<gadget>`
 omits the doc line every block carries; `prim` and `call` are literally the same production. The BNF cannot
 parse its own dumps, and the rendering is **non-injective on the AST**, so no dump determines the term
-that produced it. (The dumps themselves *are* machine-generated — see correction (i); at review time the
-claim was unbacked because the emitter had been deleted, and it has since been restored.)
+that produced it.
 
 Two guards are weaker than advertised: `Circ.classicalOK` and `Circ.wellScoped` treat `.call` as a leaf,
 so for `ge2021FullShor` (three calls) `classicalOK` is vacuous, and `paperGadgets`/`ge2021Gadgets` bodies

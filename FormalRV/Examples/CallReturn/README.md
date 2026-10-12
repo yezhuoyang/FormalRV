@@ -21,14 +21,11 @@ immediately. Using the other call's data qubit at this time is forbidden even th
 physical gate finished at 1100 ns. At 3000 ns that call returns; the final caller gate ends at
 3100 ns. These figures are calculated from the text, independently of either checker.
 
-`Proofs.lean` reads these exact files and applies the generic `CallMemoryReturn.ReadySnapshot.leave`
-rule to both positions in the active-frame list. It constructs the actual physical prefix,
-checks local completed contracts, transfers source capacity, and proves readiness from the
-conservative caller ledger. Negative controls reject early use and duplicate return.
+No Lean module checks the files of this folder.
+
 The cases of `ftq_vm/ocaml/test/cases/call_return.cases` run both files and mutate caller use to
 test encapsulation: the resource VM validates both at 3,100 ns with a bound of 4 qubits, and
-refuses the use of the other call's data (`CAPACITY_NOT_ADMITTED`). The VM result is not a premise
-of any Lean theorem.
+refuses the use of the other call's data (`CAPACITY_NOT_ADMITTED`).
 
 Run from the repository root:
 
@@ -42,10 +39,9 @@ The general dynamic entry/internal-step/nested/protocol simulation remains unfin
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.CallReturn.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

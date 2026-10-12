@@ -6,9 +6,7 @@ Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 These artificial examples declare all six gadget service reservations with units. The independent
-VM reads the text directly. `Proofs.lean` also reads the same text and proves canonical primitive
-admission, actual source-call expansion, and service admission through whole-call reservations.
-No VM result is a Lean premise.
+VM reads the text directly.
 
 | File | Actual peak qubits | Last primitive (ns) | Reserved until (ns) | Reserved gate slots |
 |---|---:|---:|---:|---:|
@@ -24,9 +22,7 @@ but both slots are reserved from 500 to 1000 ns. Reducing the machine to one gat
 `sequential` calls on the same borrowed qubit meet at the 1000 ns boundary and reuse one slot.
 
 `nested` places those two pulse calls inside `outer`. Its profile must reserve two gate slots,
-although the expanded primitive peak is one. A parent profile of one must fail. The parent proof
-uses the child certificates and their interval/profile bounds; the final admission charges the
-parent once. `private_calls` prepares two pairs concurrently, gates them, and explicitly releases
+although the expanded primitive peak is one. A parent profile of one must fail. `private_calls` prepares two pairs concurrently, gates them, and explicitly releases
 both pairs. `factory` prepares one output, acquires two workspace qubits for production, and
 explicitly releases all three; each of its six service reservations is positive and tested.
 
@@ -40,21 +36,14 @@ The cases of `ftq_vm/ocaml/test/cases/gadget_services.cases` run the five files:
 VM's bounds are the peak and the reserved-until time of the table, and it refuses a one-slot
 machine (`CAPACITY_NOT_ADMITTED`) and a parent profile of one (`GADGET_PROFILE_NOT_ADMITTED`).
 `GadgetServices.machine_check_of_reservations` concludes the existing canonical
-machine checker, with exact operation accounting. `CallServiceContract` binds service bounds to
-an actual named call, argument binding, expansion, and span. This is a service-resource theorem,
-not a complete call-ownership or quantum-correctness theorem. Actual qubit peaks still use the
-expanded lifetime proof; private-memory reservations and exclusive borrowed ownership need their
-own canonical composition bridge. Missing legacy profiles are not treated as zero demand.
+machine checker, with exact operation accounting. Missing legacy profiles are not treated as zero demand.
 
 The table distinguishes primitive completion from call return. The latter must bound any claim
 about completion of the encapsulated program. Declared service maxima and runtime upper budgets
 are not unavoidable-work lower bounds. These examples do not claim optimal runtime.
 
 Mandatory source service admission now runs inside both resource certificate commands.
-`ServiceAdmissionControls.lean` checks the primitive-versus-reservation counterexample,
-missing/understated profiles, nested child demand, adjacent intervals, empty callees, all six
-factory service axes, and repeated call instances of sizes 0, 1, 2, 17, and 129. The repeated
-instances are finite regression proofs, not a theorem for every loop count. The generic
+The generic
 `ReservationAdmission.fits_sound` theorem bounds every time, including gaps between instructions.
 The Python VM and the concrete scheduler reject calls with missing profiles instead of supplying
 defaults. The resource VM refuses a partial profile (`GADGET_PROFILE`); it infers a missing one and
@@ -62,10 +51,11 @@ validates that listing, one of the rules listed in `docs/maintenance/VM_RULES_PY
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder.
+
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.GadgetServices.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

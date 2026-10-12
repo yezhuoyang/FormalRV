@@ -23,27 +23,15 @@ The signed round costs 15,750 ns; decoding adds 10,000 ns. Fresh scratch is
 released after each check, so the physical peak is nine data qubits plus one
 scratch qubit.
 
-| Fixture | Peak | Completion | Current proof source |
-|---|---:|---:|---|
-| `one` | 10 qubits | 25,750 ns | [One.lean](One.lean) |
-| `two` | 10 qubits | 41,500 ns | [Automatic.lean](Automatic.lean) |
+| Fixture | Peak | Completion |
+|---|---:|---:|
+| `one` | 10 qubits | 25,750 ns |
+| `two` | 10 qubits | 41,500 ns |
 
-The one-round proof binds the actual source/code, complete emitted circuit,
-decoder, storage history, machine fields, and resource certificate. It rejects
-the circuit with the sign gate removed. The two-round proof producer consumes
-four concrete inputs—QEC source, machine, specification, and SysProg—and constructs
-the corresponding source-linked certificate. Parser/import correctness remains
-part of the trust boundary; generated data do not by themselves prove a parser.
+No Lean module checks the files of this folder.
 
 Recheck from the repository root:
 
 ```powershell
-lake build FormalRV.Examples.PaperExtraction.Signed.One FormalRV.Examples.PaperExtraction.Signed.Automatic
 python -m unittest ftq_vm.test_current_paper_extraction
 ```
-
-The former `InputControls.lean` is no longer present; old build counts mentioning
-it are not current evidence. [Composition](../Composition.lean) explains the
-separate local-region composition. Extending this result to arbitrary lowering
-branches, calls, loops, guards, factories, and maintenance requires their semantic,
-resource, and identity obligations for the same source/output pair.

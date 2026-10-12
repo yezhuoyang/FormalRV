@@ -29,31 +29,9 @@ resource estimate proves that, and this one does not either. See §4.
 | source program | `FormalRV/QEC/Kernel/ShorIndexed.lean` — `shorI : QecProgS`, parametric |
 | lattice-surgery lowering | `FormalRV/QEC/Kernel/Compile.lean` — `compileK` |
 | **scheduler** | `FormalRV/System/Compile.lean` — `sched d react F : QecProgS → SysProg` |
-| printed artifact | `ftq_vm/listings/shor_compiled.sysprog`, emitted by `scripts/DumpListings.lean` |
 | **the machine** | `ftq_vm/backend/system_params.py` — `SystemParams`, the ONE declaration |
 | checker, engine A | `ftq_vm/backend/parametric.py` — expands every event |
 | checker, engine B | `ftq_vm/backend/summary.py` — walks the program; RSA scale in ms |
-
-`shor_compiled.sysprog` is **compiled, not transcribed**: `scripts/DumpListings.lean` applies
-`sched` to `shorI`, with nothing hand-written in between.
-
-⚠ **BUT THE REPORTED FIGURES COME FROM THE HAND-WRITTEN `shor_full.sysprog`, AND THE TWO DISAGREE.**
-Both give 297,700,515,840 syscalls — that is the theorem's quantity and it matches. They differ
-elsewhere, and by more than the 5 tiles §2/C2 seam 5 records:
-
-| at RSA-2048, `ge2021-d27-1factory` | `shor_full` (hand-written) | `shor_compiled` |
-|---|---|---|
-| syscalls | 297,700,515,840 | 297,700,515,840 |
-| distinct sites | 10,247 | 10,242 |
-| **qubit-cycles** (occupancy integral) | **33,205,656,207,360** | **17,266,629,918,720** |
-
-**1.92×** on the occupancy integral, because `cczOps` names one data wire per block where
-`tBlockOpP` names three (seam 5). `qubit_cycles × checks_per_round` is the *total syndrome volume*
-the diagnosis reports, so the one-wire-versus-three modelling question moves a headline
-classical-side figure by a factor of two. Until that is settled, **the hand-written listing is the
-authority for the reported figures and the compiled one is the authority for the compiler theorems**
-— stated here because a reviewer is entitled to know which artifact a number came from, and because
-the earlier sentence implied the compiled one carried them.
 
 ⚠ `F`, the factory count, is load-bearing and was once absent. Without it `sched` emitted a period
 derived from the reaction alone, so a compiled schedule drew 8 magic states per 312 cycles from a
@@ -590,13 +568,6 @@ merely unlikely. The same applies to `syndrome_bandwidth` (`link/bits_per_check/
 `decoder_service` (`throughput × instances`), `qubits_per_logical` (`⌈n/k⌉`), `checks_per_round`
 (`⌈checks_per_block/k⌉`) and the per-opcode resolve delay (`⌈reaction_ns / cycle_ns⌉`).
 
-⚠ **One shipped behaviour moved because of that, and it is stated rather than absorbed.** An
-undeclared bank now has no period: `unconstrained` declares `factory_count = None`, so the supply
-ledger has nothing to enforce there and `shor_full_28factories.sysprog` — which the design document
-recorded as a *refusal* on that preset (8 draws per 312-cycle repeat against 2 delivered) — now
-prices on it. It still faults `ScheduleMismatch` on `ge2021-d27-1factory` and still refuses on
-`ge2021-d27`, which are the two cases §2.2's claim actually rests on.
-
 **A9. The summarizer refuses what it cannot decide exactly.**
 22% of adversarial random programs. A refusal falls back to the expander and is never an answer;
 refusal triggers are enumerated in `summary.py`'s docstring. ⚠ This contract had a hole: a loop
@@ -604,16 +575,9 @@ variable **shadowing** an enclosing one collapsed the iteration space and return
 a program the expander expands to 3 — a silent under-count, the direction that flatters a resource
 claim. It is now a refusal, and `difftest` generates shadowed nests.
 
-⚠ **0% of the checked-in listings refuse *against the machine each was written for*.**
-`shor_full_28factories.sysprog` faults `ScheduleMismatch` on the 1-factory preset and refuses on
-`ge2021-d27` — 62 states delivered per 312-cycle repeat against 8 consumed, so the buffer climbs to
-the declared capacity and the summarizer will not carry an unclamped total. ⚠ It used to refuse on
-`unconstrained` too; that preset declares no bank, so under the derived `factory_period` (A8) there
-is nothing for the supply ledger to enforce and it now prices.
-
 **A9b. A listing now records the machine its literals were computed for.**
-A schedule's block spacing and loop periods are *literals* — 135 and 1080 in `shor_full.sysprog` are
-`blockCyclesF 27 1` and `toffoliCycles 27`. Nothing in the printed text recorded that, so the same
+A schedule's block spacing and loop periods are *literals*.
+Nothing in the printed text recorded that, so the same
 text ran against a `d = 51` machine and was priced without complaint: **a d=27 schedule accepted as
 a d=51 schedule**. `MergeTooShort` cannot catch it, because `request_magic` leaves no measurement
 record and the distance never enters. This is the same class as the `12000`-vs-`135` bug the `Time`
@@ -758,7 +722,7 @@ The demand is now a reported field (`Report.peak_routing`), so a capacity can be
 The surface presets declare `routing_channels = factory_count` — the routing region's job in
 GE2021's layout is to carry the bank's outputs into the register — which is 1 at `F = 1`, exactly
 Lean's `SystemGaps.routing_is_serial`. `cainxu-lp-d20` declares 2, this repo's own width-2 greedy
-PPM scheduler, and `shor_lp_ppm_parallel.sysprog` peaks at exactly 2.
+PPM scheduler.
 
 ⚠ **What it still does not model, so it is not mistaken for transport.** No operation *moves* a
 patch unless the program says `transit`, and none of the shipped listings does; the corridor count
@@ -785,7 +749,6 @@ Toffolis; that gap is algorithmic and is reported as such, never attributed to t
 
 ```
 lake build FormalRV.System.Compile            # 14 theorems, #verify_clean
-lake env lean --run scripts/DumpListings.lean # emit the listings from shorI
 FTQVM_REQUIRE_GE2021_SCRIPT=1 \
   python -m ftq_vm.backend.crosscheck_scale   # both engines + a LIVE run of estimate_costs.py
 python -m ftq_vm.backend.roundtrip            # Lean prints -> VM reads -> VM runs

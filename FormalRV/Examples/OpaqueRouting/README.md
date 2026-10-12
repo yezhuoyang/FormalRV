@@ -5,10 +5,9 @@ These seven files are actual outputs of the OCaml SysProg scheduler, generated b
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 `compiler/test/opaque_routing.ml`. Every file declares its machine with explicit units,
-complete gadget service profiles, and both program resource bounds. `Proofs.lean` reads
-these same files and proves full VM admission and the written lower bounds.
+complete gadget service profiles, and both program resource bounds.
 
-| Example | Routing capacity (qubits/µs) | Peak qubits | Written lower (ns) | Proved upper (ns) |
+| Example | Routing capacity (qubits/µs) | Peak qubits | Written lower (ns) | Upper (ns) |
 |---|---:|---:|---:|---:|
 | disjoint | 4 | 3 | 1000 | 1200 |
 | shared | 4 | 2 | 1000 | 2200 |
@@ -27,8 +26,7 @@ The internal routing gadget moves two qubits in 1000 ns and reserves 2 qubits/µ
 its complete call window. Two disjoint routes fit simultaneously at 4 qubits/µs. With
 2 qubits/µs, they occupy different windows; the caller's CNOT overlaps the second
 route, producing a 2000 ns schedule. Both routes require 4000 units of routing-service
-work, so every independently admitted reordering and retiming takes at least 2000 ns.
-This case has matching proved upper and lower bounds. The other printed lower bounds
+work, so every independently admitted reordering and retiming takes at least 2000 ns. The other printed lower bounds
 use the mandatory 1000 ns routing latency and are intentionally weaker.
 
 Opaque calls never export their internal route tokens through a resource profile.
@@ -39,28 +37,19 @@ finish fence is conservative; no global scheduling optimality is claimed.
 
 `whole_bundle` exercises a subtle case: routing inside a call touches data qubit 0,
 which retires an old route on qubits 0, 1 and 2. A later gate on qubits 1 and 2 cannot
-use that old token, despite having no operand in common with the call. The Lean import
-check establishes this rejection. The resource VM validates the mutated listing in which
+use that old token, despite having no operand in common with the call. The resource VM validates the mutated listing in which
 the call starts 1 ns before that gate, and counts the gate in the report-only finding
 `gate_without_route` of `protocol_findings`; it does the same for `fresh_after_call`
 without its caller route. Refusing a gate without a live route is a rule of the Python VM
 (`ROUTE_REQUIRED`), one of those listed in
 `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
-The reusable [OpaqueRouteBoundary.lean](../../QParamSpecSys/Guarded/OpaqueRouteBoundary.lean) derives preservation of unrelated
-caller routes from the existing full-footprint callee proof. It composes the saved
-protocol execution with caller history, preserving exact route keys and readiness.
-It introduces no new resource interpreter. Capacity, ownership and time ordering are
-still obligations of the canonical full VM certificate.
-
 The resource VM validates all seven files with the peaks and upper times of the table.
 It refuses a call that borrows the caller route's operand (`QUBIT_BUSY`) and a halved
 routing capacity (`CAPACITY_NOT_ADMITTED`). Six of the files and these controls are cases
 of `ftq_vm/ocaml/test/cases/opaque_routing.cases`. The compiler's 99,999-node mixed benchmark
 contains 33,333 repeated opaque calls and completes scheduling with a 39,999,600 ns
-horizon and three qubits. That benchmark tests the cached compiler summaries; the
-seven small files are the programs fully certified here. The previous 109,389-operation
-component certificate remains a separate scalability checkpoint.
+horizon and three qubits. That benchmark tests the cached compiler summaries.
 
 These are scheduler-level fixtures, not proofs of QEC lowering or quantum equivalence
 under arbitrary reordering. Universal executable compiler correctness, general symbolic
@@ -68,10 +57,9 @@ scheduling, continuous idle protection and all three complete paper proofs remai
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.OpaqueRouting.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

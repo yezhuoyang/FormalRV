@@ -42,9 +42,7 @@ whole call and uses three private ancillas, hence its encapsulated bound is five
 Required service peaks are one gate, one decoder, 2 bits/us classical traffic,
 3 qubits/us routing, and 2 qubits/us preparation. No magic factory is used.
 
-The independent VM checks these figures. `Proofs.lean` constructs the canonical
-resource certificate from the emitted text and proves the observation and SSA
-history. This schedule is a feasible upper bound; no optimality claim is made.
+The independent VM checks these figures. This schedule is a feasible upper bound; no optimality claim is made.
 
 ## Formal scope
 
@@ -54,46 +52,6 @@ actual ascending, head-first, and descending loop interpreters for arbitrary
 natural trip counts. The body-equivalence premise includes calls and quantum
 leaves; it is not silently discharged by a successful name check.
 
-`RenamingEvidence.lean` checks that the actual normalized example snapshot is the
-specified alpha-renaming of its original body, that the generated name is fresh,
-and that parameters, witness, program, and dimensions are preserved. It does not
-claim that finite snapshot checks prove the entire OCaml normalizer universally.
-
 Still required for universal QEC→SysProg correctness: a complete implementation
 refinement proof, including raw QEC API callers, every quantum/protocol lowering
-rule, and automatic discharge of these body/call obligations. The new example is
-a complete resource certificate, not a complete compiler quantum-correctness theorem.
-
-## Paper status
-
-`compiler/_scratch/resource-review/PAPER_RENAMING_CHECK.json` records actual
-production CLI checks with source hashes and a diagnostic example machine:
-
-- GE2021: its shadowed binder is repaired; full compilation exceeded 90 seconds.
-- Gidney2025: still refuses an unresolved latest-record alias in `gLoop4Step`.
-- CainXu2026: full compilation exceeded 90 seconds.
-
-Timeouts are incomplete checks. These runs use an example machine, not a validated
-paper architecture. No paper artifact was overwritten and no complete paper
-resource proof is claimed.
-
-The combined audit reproduces the compiled example and its source snapshots,
-executes the VM corpus, runs Python controls, and freshly checks the Lean roots.
-Its report is `compiler/_scratch/resource-review/AUTOMATIC_RENAMING_AUDIT.json`.
-
-The settled audit passed **50 VM examples, 166 Python tests, and 14 fresh Lean
-cleanliness checks**, with no source drift. It reproduced the 12 existing
-maintenance artifacts and all five new renaming artifacts, including the actual
-source snapshots. The full OCaml regression suite passed; the snapshot exporter
-was rebuilt and checked again after adding the exported evidence.
-
-## Check this example
-
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
-
-```sh
-lake build FormalRV.Examples.AutomaticRenaming.Proofs
-```
-
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+rule, and automatic discharge of these body/call obligations.

@@ -30,7 +30,7 @@ checks, not consequences of the matrix identity.
 | Question | Entry point |
 |---|---|
 | Which PPM→QEC transformations have proofs? | [Passes](Passes/README.md) |
-| How is actual R1 output checked? | [Verified workflow](VERIFIED_WORKFLOW.md), [NativePlan](NativePlan/) |
+| How is actual R1 output checked? | [NativePlan](NativePlan/) |
 | How are staged QEC→system checks connected? | [SysPasses](SysPasses/), [system pass design](../../docs/design/QEC_TO_SYS_PASSES.md) |
 | What are the local protocol assumptions? | [Protocol contracts](LOCAL_PROTOCOL_CONTRACTS.md) |
 | Which resource contract is being checked? | [Resource contract](RESOURCE_CONTRACT.md), [VM guide](../../ftq_vm/README.md) |
@@ -86,7 +86,7 @@ python scripts/codemap/codemap.py search "surgery measurement"
 | `Lowering/Scoped/` | Scope-aware mirror of the lowering walk with origin-tagged records and ports: every Scoped*/Placed* file plus the recursive record histories and relocated surgery they depend on. |
 | `SyntaxComparison/` | Finite structural comparison of a lowering result against emitted .qec body syntax: per-construct matchers, replay equivalence, target body production and shape inversion. |
 | `Lowering/RecordCompiler/` | Compositional record-compiler receipts on top of the scoped mirror: record contexts, receipt composition for loops, choices, counter and descending loops, call entry and callee-body construction. |
-| `Admission/` | Lean twins of the per-concern OCaml admission checks named in emitted certificates: .qec scope, families and capacities, the recursion contract (ranked calls, resource envelope, reported multiplicity), source passes. |
+| `Admission/` | Lean twins of the per-concern OCaml admission checks named in emitted certificates: .qec scope, families and capacities, the recursion contract (ranked calls, resource envelope, reported multiplicity). |
 | `Extraction/` | Syndrome extraction and maintenance: direct, scheduled, signed and contracted extraction, storage bands, measurement counts, decoder resources, explicit maintenance checks. |
 | `System/Physical/` | R2 physical execution certificates: native-address frame execution, guard assembly, physical instruments and channels, preparation plans, encoder Clifford words, decode scope. |
 | `NativePlan/` | Validation of the plan exported by the actual OCaml lowering walk and its call-graph resource composition; the authoritative R1 endpoint. |

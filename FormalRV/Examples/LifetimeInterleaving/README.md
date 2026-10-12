@@ -21,20 +21,15 @@ No global lifetime run or VM result is a premise of that theorem.
 The private and factory calls explicitly release their allocations, including factory workspace.
 The borrowed example starts from data qubits in a different order from the component partition:
 the composition theorem preserves complete leases up to permutation, not an arbitrary ordering
-of the allocation list. Each example proves every intermediate allocation fits its qubit bound
-and preserves unique ownership. It also combines the full-call service profiles with the derived
-qubit peak to conclude the canonical `MachineContract.check` for that same global run.
+of the allocation list.
 
-All local operations come from `CallServiceContract`, which binds the exact named source call,
-arguments, canonical expansion, span and service profile. Local qubit peaks are checked against
-the hand calculations and the named resource declarations. The ordinary full resource certificate
-independently checks protocol admission, register bounds, timing and program specifications.
+No Lean module checks the files of this folder.
 
 ## A discovered admission gap
 
 Primitive admission alone allowed two pulse calls on the same borrowed data qubit at 0 and
 500 ns: the gates last 100 ns, while each encapsulated call lasts 1000 ns. The Python VM
-rejected this (`CALL_OWNERSHIP`). The old Lean proof command accepted the actual invalid text.
+rejected this (`CALL_OWNERSHIP`).
 The resource VM validates it and counts nothing for it in `protocol_findings`: it holds a
 borrowed input per piece, from first to last use, and for call storage its semantics are the
 rule of record (`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
@@ -46,8 +41,7 @@ primitive instructions during their spans. Nested calls are checked within the p
 loop trips are all retained with their actual argument bindings and offsets. A release ordered
 before a call at its starting timestamp is allowed; a release inside that call is not.
 
-`Controls.lean` proves primitive admission of the counterexample and source-ownership refusal,
-plus nested, loop, outside-use, and boundary controls. The same mutations of the real source
+Mutations of the real source
 files are cases of `ftq_vm/ocaml/test/cases/lifetime_interleaving.cases`: the Python VM refuses
 the shared-borrow, nested, loop and outside-use mutations (`CALL_OWNERSHIP`) and the resource VM
 validates those four; the resource VM refuses the capacity, alias and budget controls
@@ -59,9 +53,7 @@ Run from the repository root:
 dune runtest --root ftq_vm/ocaml
 ```
 
-This establishes lifetime and service composition for disjoint concrete traces and source-call
-quantum exclusion. It does not yet package all protocol, borrowed-return and classical-record
-obligations into a complete reusable gadget contract. The source checker deliberately refuses
+The source checker deliberately refuses
 runtime guards. Symbolic scheduling, positive idle-maintenance admission, and universal quantum
 compiler correctness remain separate unfinished obligations. Declared spans and resource upper
 budgets are not schedule-independent runtime lower bounds.
@@ -73,10 +65,9 @@ when their 1000 ns call spans overlap. This restriction follows the encapsulatio
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.LifetimeInterleaving.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

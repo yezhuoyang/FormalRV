@@ -22,15 +22,6 @@ take 20400 or 23400 ns and peak at 10 qubits. The single-block example takes
 10700 ns and peaks at 6 qubits. The two-check ancilla leases in the encoded-ancilla
 cases are conservatively retained until their enclosing round ends.
 
-`Certificate.lean` certifies the actual data wrapper, the slower family wrapper, and
-the single-block wrapper. Its data-body freshness theorem is independent of parameter
-values. The general `SystemWrapperScope` rule preserves complete materialized
-instructions, using the existing canonical operation substitution rather than a new
-resource model. It covers consumed sites, workspace, records, payloads and all time
-units. Zero-or-one wrapper execution preserves the complete outcome list and errors
-of any nested body. These are local scope and execution rules, not a universal proof
-of source-code quantum correctness.
-
 The independent VM tests rounds/counts 0 through 3, exclusions at 0, 4 and outside
 the data region, exact record addresses, explicit retirement and all used capacity
 axes. Restoring the captured name must change the operation trace or fail admission.
@@ -42,16 +33,14 @@ The bandwidth audit also varies the original round count: 2*n syndrome bits deco
 in 2000 ns require n bits/us. The VM admits n=1,2,3 at that capacity and rejects
 one bit/us less. The compiled data example retains an atomic decoder request; this
 is a payload check, not an implicit rescheduling or rebatching operation.
-Final validation: all 15 new explicit Lean gates and three complete resource certificates
-pass the targeted build; the isolated OCaml regression suite passes; all 486 independent
-VM tests pass. No new axioms or admitted proofs are used.
+Final validation: the isolated OCaml regression suite passes; all 486 independent
+VM tests pass.
 
 ## Check this example
 
-The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.IdleScope.Certificate
 dune runtest --root ftq_vm/ocaml
 ```
 

@@ -6,8 +6,7 @@ Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 These hand-calculated examples test the rule that a separately verified gadget runs safely
-while its caller retains disjoint qubits. The proof uses the canonical `Lifetimes.run`
-interpreter. The independent VM reads the actual `.sysprog` text; its results are not Lean premises.
+while its caller retains disjoint qubits. The independent VM reads the actual `.sysprog` text.
 
 | Example | Local peak | Global peak | Last primitive (ns) | Call/program horizon (ns) |
 |---|---:|---:|---:|---:|
@@ -24,18 +23,8 @@ counts the magic output and both factory workspace qubits, which are explicitly 
 `history_frame` allocates and releases five qubits before the gadget uses two: the program's
 peak remains five.
 
-`LifetimeFraming.run_framed_with_history` lifts the local run into the caller. It preserves
-the foreign leases, including readiness times, and gives the bound
-`max priorPeak (foreign.length + localPeakBound)`. The examples bind the local operations to
-an actual named call through `CallServiceContract`, then use this general rule to prove an
-actual prefix of the materialized source program. A further theorem bounds the number of
-live physical qubits at every prefix of each local call, using the incoming allocation invariant. The full program certificate independently
-checks the canonical lifetime, protocol, machine, and resource obligations. The companion
-source-completion certificate checks call return deadlines as well as primitive finishes.
-
 The alias control is deliberately valid in isolation but invalid with caller allocations:
-changing `preparePair(2)` to `preparePair(0)` in `retained_frame` must fail. Lean proves both
-the isolated success and global rejection; the VM reports `DOUBLE_ALLOCATION`. Additional VM
+changing `preparePair(2)` to `preparePair(0)` in `retained_frame` must fail. The VM reports `DOUBLE_ALLOCATION`. Additional VM
 controls reject insufficient machine qubits for caller-plus-private or caller-plus-factory
 work, and a program budget that forgets the historical peak after release.
 
@@ -53,10 +42,9 @@ runtime lower bounds.
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.LifetimeFraming.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

@@ -52,41 +52,26 @@ premises for every source AST is still required; it is not assumed here.
 
 `global_and_explicit.sysprog` intentionally demonstrates the system convention.
 Its caller receives `n=1`; its first callee reads global `n=0`, while its second
-callee receives `n` explicitly. Lean and the VM both verify exact operands
+callee receives `n` explicitly. The VM verifies exact operands
 `data[0]` then `data[1]`, and the hand-calculated result: **2 qubits, 200 ns**.
 Every machine parameter and every gadget/program resource contract is explicit.
 This hand-authored example is not presented as an emitted QEC compilation.
 
-`Proofs.lean` constructs the complete canonical resource certificate from that
-text file. Run the independent check with:
+Run the independent check with:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
 ```
 
-The combined audit report is
-`compiler/_scratch/resource-review/CALL_SCOPE_AUDIT.json`. Universal QEC compiler
+Universal QEC compiler
 correctness and complete physical resource proofs for the three papers remain
 separate, unfinished obligations.
 
-The scope-only paper check is recorded with source hashes in
-`compiler/_scratch/resource-review/PAPER_CALL_SCOPE.json`: all three paper sources
-pass the new call-capture check. GE2021 still fails the separate loop-binder
-check at `g`; Gidney2025 and CainXu2026 pass that scope check as well. These checks
-do not resolve Gidney2025's later record-alias refusal or establish a completed
-CainXu2026 compilation.
-
-The settled combined checkpoint passed **49 VM examples, 165 Python tests, and
-13 fresh Lean cleanliness checks**, reproduced 12 compiler maintenance artifacts,
-and reported no source drift. The full OCaml test suite passed; the expanded
-80-gadget call-scope regression was also rebuilt and passed separately.
-
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.CallScopeIntegrity.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

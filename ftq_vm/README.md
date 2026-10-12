@@ -52,7 +52,6 @@ once the rules only they check are ported to the OCaml VM (owner decisions of 20
 | `run-sysprog` (Python VM, oracle) | Separate Python parser and bounded operation expansion | Detailed physical resource/protocol checks for supported concrete programs: lifetime, routing, records, decode readiness, services and call reservations |
 | `run-symbolic` (OCaml VM, evaluator of record) | OCaml interval arithmetic and compositional loop/call summaries | `RESOURCE_VALIDATED`: resource upper admission of the printed schedule under its declared model |
 | `python -m ftq_vm.guard_paths FILE.sysprog` (Python, oracle) | Bounded enumeration of retained guard paths | Resource admission on every explored potential path, with fixed interfaces |
-| Lean resource certificates, e.g. `lake build FormalRV.Examples.SystemAudit.Proofs` | Elaboration of certificates reading the same source files | Kernel-checked conclusions of the particular certificate, with its stated premises |
 
 The native engine does **not** establish route-before-gate causality, classical
 record SSA, the full protocol interface, quantum correctness, fault tolerance or

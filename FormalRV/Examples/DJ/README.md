@@ -110,8 +110,7 @@ wire order for the two classical bits.
 The proof represents source records on separate wires starting at `n + 1`.
 For `n = 2`, its record wires are 3 and 4. The parameter `dim` is the ambient
 semantic register size, not the number of physical qubits in a fault-tolerant
-machine. The written source precondition permits `dim = 32` in this example;
-the compiled interpretation below needs a larger layout.
+machine. The written source precondition permits `dim = 32` in this example.
 
 ## State-by-state proof for `n = 2`, `a = 1`
 
@@ -358,21 +357,6 @@ The shifted record handles agree with the source record placement described
 above. The compilation proof must preserve these records as well as the quantum
 state; getting only the marginal data state right would lose the algorithm's answer.
 
-[CompiledTheorem.lean](CompiledTheorem.lean) contains a complete **ideal PPM
-semantic theorem**: after the stated clean-workspace/layout conditions, the
-interpreted target satisfies the exact source state and probability assertions.
-Its canonical embedding reserves
-
-```math
-(2n+1)+(9n+3)+(27n+9)+1=38n+14
-```
-
-semantic wires for retained data/records, fresh prepared resources, internal
-records and one reusable parity helper. At `n = 2` this is `5 + 21 + 63 + 1 = 90`.
-This is a sufficient interpreter layout, not a count of 90 physical code qubits.
-The theorem's synthesis and probability approximation budgets are zero: this
-algorithm uses exact Clifford operations in its ideal semantics.
-
 The artifact separately prints a **conditional noise budget**. Its header gives
 
 ```math
@@ -382,8 +366,7 @@ N_L=19n+9p+9,\qquad N_T=0,\qquad N_I=V.
 For `n = 2`, `a = 1`, that is 56 logical noise locations. Under the declared
 per-location noise assumptions, the printed row requests trace-norm error at
 most $`2(p_LN_L+p_IV)`$ and success probability at least
-$`1-(p_LN_L+p_IV)`$. A zero ideal approximation budget does not remove this
-logical-error term. The text-transport proof in [SpecTargets.lean](SpecTargets.lean)
+$`1-(p_LN_L+p_IV)`$. The text-transport proof in [SpecTargets.lean](SpecTargets.lean)
 checks how this noisy row is derived; it does not supply a physical noise model.
 
 ### PPM reservations and current checker boundary
@@ -421,12 +404,9 @@ instructions. Frame reservations still include conditional corrections that
 may not fire. Prepared Y states are Clifford resources; they are not T states
 and contribute logical noise locations in the header's model.
 
-[CompiledResources.lean](CompiledResources.lean) contains the intended proof of
-these ceilings and the layout equation above. **The current saved resource row
+**The current saved resource row
 is missing the four fields `ancilla`, `record`, `parity` and `embedding` required
-by its strict reader.** Do not treat a cached instance of that theorem as a
-fresh validation of the present artifact. The reproducibility notes below
-also record a module-import collision affecting the compiled semantic endpoint.
+by its strict reader.**
 
 ## Physical machine and remaining obligations
 
@@ -436,11 +416,9 @@ uses a test timing profile. Capacity is not an achieved program cost.
 
 The saved physical listing contains a factory specification, but no program
 or gadget resource contracts and no parameter witness. Its resident data count
-is `9*n + 9`, distinct from the PPM interpreter's semantic embedding above.
+is `9*n + 9`.
 The VM currently rejects it with `missing required declarations: spec program`.
-An older [SystemSpec.lean](SystemSpec.lean) expects declarations that are no
-longer present; its surface-round result must not be treated as a fresh
-certificate of this listing. No whole-DJ physical runtime or qubit bound is
+No whole-DJ physical runtime or qubit bound is
 established here.
 
 ## Reproduce and inspect the evidence
@@ -455,8 +433,7 @@ python -X utf8 scripts/program_sources.py join FormalRV/Examples/DJ/DJ.qppm
 ```
 
 The main mathematical endpoints are the source channel and outcome proofs in
-[Proof.lean](Proof.lean), the parsed gate census in [Resource.lean](Resource.lean),
-and the intended whole-target theorem in [CompiledTheorem.lean](CompiledTheorem.lean).
+[Proof.lean](Proof.lean) and the parsed gate census in [Resource.lean](Resource.lean).
 They are distinct obligations; one successful cost check cannot replace the
 state or outcome proof.
 
@@ -481,26 +458,6 @@ python -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
 
 **Expected: rejection.** The detailed VM reports `MISSING_SPEC`; this is a useful
 negative result, not a reproducible physical resource total.
-
-To refresh dependencies for the ideal compiled semantic theorem, the intended
-target is:
-
-```sh
-lake build FormalRV.Examples.DJ.CompiledTheorem
-```
-
-This documentation update did not obtain a fresh replay of that endpoint:
-the local build cache contains conflicting old and relocated
-`CompilationChecks.complete` declarations. The old source module is absent
-from `main`; this is a local cache obstacle, not evidence that the mathematical
-theorem is false.
-
-The resource-column issue is separate and concerns the saved source itself:
-the current PPM parser reads only the five printed fields, while the strict
-checker requires all nine. Its compiled module was also unavailable in this
-environment. Refreshing dependencies alone cannot supply the four missing
-artifact fields. The guide therefore reports the printed ceilings and their
-intended proof source without claiming fresh resource admission.
 
 The mathematical derivation above was additionally checked by finite state
 and parity calculations. Those checks catch sign, bit-order and arithmetic

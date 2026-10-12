@@ -47,12 +47,6 @@ canonical Lean resource certificates and independent VM executions. The source t
 exported typed QEC inputs. Lean also checks exact allocation and delivery ports, state tags,
 complete instruction-kind coverage, and actual workspace release instructions.
 
-`Bounds.parallel_optimal` proves that the 1500 ns two-factory schedule meets a lower bound from
-the actual allocation-to-delivery dependency. It quantifies over source-order-preserving legal
-retimings, not the printed times. A separate work theorem quantifies over independently
-resource-certified schedules and proves `1000 <= factory_slots * completion_ns`. This work floor
-alone is not a tight bound for the serial examples.
-
 ## Audit and reproduction
 
 - Compiler controls: `logical_delivery_extents.ml` and `extraction_extents.ml`, including symbolic
@@ -67,7 +61,7 @@ alone is not a tight bound for the serial examples.
 
 From `compiler`, run the `test/logical_delivery_extents.exe` Dune executable with
 `--export ../FormalRV/Examples/DeliveryPorts ../FormalRV/Examples/PhysicalRanges/fast.sysprog`.
-From the repository root, build `FormalRV.Examples.DeliveryPorts.Bounds` with Lake and run
+From the repository root, run
 `dune runtest --root ftq_vm/ocaml`.
 
 The tests prepare and subsequently discard factory outputs; they do not perform a magic-state

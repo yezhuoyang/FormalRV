@@ -98,23 +98,9 @@ is released separately after its measurement completes.
 
 ## Proof and audit
 
-`Proofs.lean` reads the actual three files through the canonical certificate command.
-Each `complete_certificate` retains physical admission, the authored budget, source
-completion, whole-call ownership, and recursive service/memory reservations. It proves
-the exact hand observations, all service constraints at every time, final releases,
-and both universal lower bounds. These examples use the existing expanded source
-checker; they do not claim automatic construction of a modular mixed-event proof plan.
-
-`PersistentFootprint.lean` adds three reusable rules over the existing lifetime semantics.
-Persistent inputs remain live, all occupied operands/workspace are live at their instruction,
-and retiming cannot remove their simultaneous storage requirement. No new interpreter or
-custom axiom is introduced. The VM is independent evidence, never a Lean proof premise.
-
 Ten invalid controls exercise early return-boundary access, a use inside the callee's
 internal idle gap, sharing its data, frame use before decode completion, early or omitted
 workspace release, and insufficient classical/routing/ancilla bandwidth or qubit capacity.
-`Controls.lean` uses the machine binding, completion, ownership, service, physical, and
-program-budget checks, and also requires a valid program to be accepted.
 
 From the repository root:
 
@@ -126,11 +112,7 @@ dune runtest --root ftq_vm/ocaml
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
-
-```sh
-lake build FormalRV.Examples.MixedSystemCalls.Proofs
-```
+No Lean module checks the files of this folder.
 
 Use the parameters and machine declared by this example. Negative controls are
 expected to be refused; a passing component check is not a full-paper resource result.

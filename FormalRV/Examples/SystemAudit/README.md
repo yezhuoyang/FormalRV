@@ -275,17 +275,13 @@ demand, tracks allocation and record readiness, and checks the authored bounds.
 It does not accept the hand calculations or a compiler's printed census as proof.
 
 [expected.json](expected.json) records all 14 hand-calculated observations.
-[Proofs.lean](Proofs.lean) constructs the corresponding Lean resource certificates
-from these files; the VM supplies no premise to those proofs. It also proves
-separate lower bounds for independently admitted retimings of the same instruction
-multiset. For the factory example, its loose **2-qubit / 5000 ns** lower bounds
-do not turn the observed **4-qubit / 6000 ns** schedule into an optimality result.
+
+No Lean module checks the files of this folder.
 
 From the repository root:
 
 ```sh
 python -m unittest ftq_vm.test_sysprog
-lake build FormalRV.Examples.SystemAudit.Proofs
 ```
 
 The [VM regression tests](../../../ftq_vm/test_sysprog.py) exercise early use,
@@ -294,8 +290,7 @@ Saved or previously passing checks must be rerun after input changes.
 
 These results concern the modeled resource and protocol conditions. They do not
 prove quantum-state evolution, noisy decoding, factory fidelity, universal
-compiler correctness, or a complete paper resource claim. The former
-`LowerBoundScopeControls.lean` is retired; it is not current proof evidence.
+compiler correctness, or a complete paper resource claim.
 See [bound semantics](BOUND_SEMANTICS.md) for the distinction between a feasible
 schedule and a claim about all schedules, and [public calls](../PublicFrames/README.md)
 for private-memory reservations across gadget boundaries.

@@ -25,21 +25,6 @@ Both selector transfers occupy the same interval after that decoder. A taken bod
 performs one more decode. The rate is `ceil(2000/frame_ns) + ceil(1000/frame_ns)`:
 integer reservations are rounded per service, and overlapping traffic is added.
 
-`SystemGuardTransfers.lean` provides generic successful read-prefix composition,
-exact path-prefix assembly for arbitrary continuations, preservation of every record
-occurrence, and a bound on the sum of simultaneous read rates from canonical machine
-admission. The example's predicate proof quantifies over every b and every matrix and
-record state. The printed resource bounds use witness b=1. The source files record the
-exact exported QEC helper AST; they are not full source-program compilation proofs.
-
-The retained symbolic program also has an end-to-end theorem: every input matrix and
-record state executes successfully, and every outcome has a canonical resource
-certificate for its exact trace, within 4 qubits and 11000 ns on the declared machine.
-This reuses the existing lifetime, protocol, SSA and machine checks. The decoder child
-is independently linked to its QEC instruction, and the body begins after both reads
-finish under the machine's declared latency. These are upper bounds for the emitted
-schedule, not lower bounds across all possible schedules.
-
 The compiler keeps a combined transfer for provably disjoint constant intervals,
 preserving original group order. It splits overlapping intervals or unknown bases.
 Disjointness uses the emitted namespace: internal `CSeam`/`CSyn` tags both mean
@@ -54,18 +39,14 @@ the old invalid merged syscall, missing duplicate traffic, bandwidth thresholds,
 decoder count/latency, selector latency and qubit capacity. Timing headers come from
 the production compiler's shared machine-header helper.
 
-Validation: the final targeted Lean build passes all 4249 jobs, including 26 explicit
-new proof gates and four canonical resource certificate bundles. The full isolated
-OCaml suite passes after the alias/relocation correction. All 498 VM tests pass; the
-final regenerated fixtures also pass the focused four-test audit. The proofs have no
-admissions and use only the existing standard axioms.
+Validation: the full isolated OCaml suite passes after the alias/relocation correction. All 498 VM tests pass; the
+final regenerated fixtures also pass the focused four-test audit.
 
 ## Check this example
 
-The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.GuardOverlap.Certificate
 python -m unittest ftq_vm.test_guard_overlap
 ```
 

@@ -62,7 +62,7 @@ bypass, or a proof premise on the path below. This refines [PASS_ARCHITECTURE.md
 | 2. Code and protocol planning | `Qppm_admission.select`, `Local_plan`, extraction/service interfaces | One selected signed code and protocol description containing instructions, port shapes and resource requirements. |
 | 3. Symbolic summaries | `Call_summary`, `Recursive_contract`, bound/pitch machinery | Four separate widths, parameter domain, checked loop/call summary equations. |
 | 4. Placement and emission | `Resource_frame`, relocation, `Rules1`, `Qec_print` | Consume those same summaries for bands, arguments and headers; no independent width calculations. |
-| 5. Independent validation | `NativePlan*`, `NativeScopedArtifact`, `CheckQecPlan.ps1` | Bind the actual source/code/output to one certificate with named conclusions. |
+| 5. Independent validation | `NativePlan*`, `NativeScopedArtifact` | Bind the actual source/code/output to one certificate with named conclusions. |
 
 For decoder/factory dimension bugs, the common solution is an opaque interface owning the
 input/output shapes, widths and code identity. Arguments, allocation and declarations must
@@ -91,11 +91,9 @@ constructor has a ledger row. Reuse ControlScope, SourcePasses, Lookup and desce
 examples. No source quantum-history proof is required.
 
 **Closed 2026-09-19:** [the 17-constructor ledger](SOURCE_COVERAGE.md) records the actual
-lowering/checker boundary. `SourceNormalization` composes checked formal and loop renaming
-and is consumed by the public artifact workflow. Two actual exports cover formal/global/loop
-shadowing and all three loop forms. Six resource-relevant normalization mutations reject;
-the prior formal-only gate also demonstrably refuses the new valid fixture. The public driver
-certifies the shadowing fixture with an explicit resource environment. This closes source
+lowering/checker boundary. `SourceNormalization` composes checked formal and loop renaming.
+Two actual exports cover formal/global/loop
+shadowing and all three loop forms. This closes source
 association and coverage; uniform whole-program resource composition belongs to D3.
 
 ### D2 - Local protocol and resource contracts
@@ -114,8 +112,7 @@ Opaque rotation/service assumptions are explicit; their contracted demand is not
 new synthesis algorithms, and reproving established local surgery mathematics.
 
 **Closed 2026-09-19:** `NativeLocalContracts` derives the five local protocol contracts from
-the existing accepted artifact. The public workflow emits `local_contracts_checked` for both
-exact and normalized sources. The audit found and fixed an OCaml merged-type/base-code name
+the existing accepted artifact. The audit found and fixed an OCaml merged-type/base-code name
 collision; a shared naming function now serves planning and declaration emission, while Lean
 rejects ambiguous declarations. Actual Collision, LP2, Steane and non-CSS artifacts pass,
 along with preparation/type/sign/support/width mutations and existing extraction controls.
@@ -160,14 +157,8 @@ ordinary/recursive summary widths equal the checked root's exit cursors for ever
 The remaining child-body resource certificate is still an induction hypothesis, not yet
 discharged by a generic file theorem. These results do **not** close D3.
 
-Validation: the actual Lookup native-plan gate and existing recursion-admission audit pass.
-`ResourceComposition.RecursiveScope` adds nine clean checks (five negative controls), including
-mutated Lookup output. The existing `ResourceComposition.Calls.emitted_resources` proof now
-uses `call_from_root` instead of supplying a separate summary-width equality. OCaml recursion
+Validation: OCaml recursion
 tests pass, and Lookup plus the recursive-loop fixture regenerate byte-identical QEC output.
-The public `CheckQecPlan.ps1 -CheckResources` workflow passes on `RecursiveLoop.qppm` at
-`n = 2` (syntax budget 200, call fuel 6), certifying all four allocation spaces and a QEC
-reservation of 22 physical qubits. This last check is explicitly instance-scoped.
 
 **Earlier D3 follow-up, 2026-09-19 (superseded by closure below):** `ResourceContract.sound` now supplies the
 generic structural/call-graph induction, using the actual decoder's syntax budget. Its finite
@@ -178,14 +169,7 @@ unused reservations. `optional` handles the zero-or-one-trip parameter branches.
 recursion-depth completeness proof or callee expansion/resource certificate in the graph rule.
 
 `NativeResourceContract` consumes native measurement and call admission for these contracts
-and connects them to the existing whole-file resource checker. `Calls.emitted_resources`
-now uses that graph rule: its helper allocation proof is derived from native measurement
-admission, instead of passed to `call_from_root`. The actual saved recursive helper file has
-the all-rank/all-budget regression `RecursiveContracts.resources`, with a whole-file checker
-consequence and successful decoder instances at ranks 0, 1 and 3. **That regression's finite
-graph contracts are still assembled explicitly. It is not the automatic native-plan family
-certificate required to close this gate.** Existing rank-specific proofs are retained only
-for their existing consumers, not extended for Lookup.
+and connects them to the existing whole-file resource checker.
 
 At that checkpoint, the remaining D3 work was exactly (both items are now completed below):
 
@@ -202,11 +186,9 @@ At that checkpoint, the remaining D3 work was exactly (both items are now comple
    header/physical capacity composition now pass below. This remains the original D3 closure
    check, not an additional milestone.
 
-Validation of this follow-up: the new graph/native interface and recursive regression pass
-clean-axiom checks. Native recursion multiplicity/guard/frame tests pass, and exporting
+Validation of this follow-up: native recursion multiplicity/guard/frame tests pass, and exporting
 `RecursionAdmission/Helper.qppm` again produces byte-identical `ResourceComposition/Recursive.qec`.
-No OCaml implementation bug was found or fixed in this follow-up. The public workflow still
-reports instance certificates; automatic family integration remains D4 after D3's constructor.
+No OCaml implementation bug was found or fixed in this follow-up.
 
 **Earlier D3 automatic region construction, 2026-09-19 (superseded by closure below):**
 `NativeResourceRegions.generate` now walks native plans against the actual emitted instruction
@@ -223,16 +205,7 @@ execution; no sampled values, desired inequalities or child allocation certifica
 Source/protocol correspondence still comes from D1/D2 artifact admission. This resource-only
 constructor is not yet the combined public family endpoint.
 
-`ResourceComposition.GeneratedRegions.file_capacities_generated` accepts five real saved
-artifacts: Nested, Loop, Table, Guarded and ControlScope/Rotation. Eight negative controls reject
-zero pitch, a final table entry substituted for a maximum, missing/duplicated bodies, a branch
-executed twice, a captured loop base, an undersized header and a different physical code.
-The generic resource/physical theorems and regression checks pass the clean-axiom verifier.
-Redundant per-example proof wrappers were removed; all five use the same constructor/theorems.
-
-Fresh OCaml exports of all five produce byte-identical saved QEC. Table's embedded source
-evidence was stale after source-comment removal; regeneration repaired its failing freshness
-check without changing QEC. OCaml guard-reservation tests (90 extents and four symbolic guards)
+Fresh OCaml exports of all five produce byte-identical saved QEC. OCaml guard-reservation tests (90 extents and four symbolic guards)
 and recursive multiplicity/guard/frame regressions pass. No OCaml implementation bug was
 found or fixed in this follow-up. Required calls/recursion/descending cases still fail closed.
 
@@ -250,31 +223,18 @@ physical helpers into a disjoint physical reservation. Exhausted/refused executi
 execution certificate; this does not assert universal expansion or compiler success. Source
 and local-protocol association remain D1/D2, joined to this resource certificate in D4.
 
-`ResourceComposition.GeneratedGraph` automatically certifies six actual files: the recursive
-helper, nested calls, a descending callee reached through nested calls, both Lookup inputs
-(including the original `Lookup/Lookup.qppm` native plans), and the arbitrary-table example.
-All four required negative categories reject: wrong pitch, captured hidden call base,
-underestimated recursive width and a final table entry substituted for a finite maximum.
-The earlier five file-capacity cases and eight mutations remain checked through its imports.
-The generic theorems and regression proofs pass `#verify_clean`, using only standard axioms.
-
-Validation: `lake build FormalRV.Examples.ResourceComposition.GeneratedGraph` passes. Fresh
+Validation: Fresh
 OCaml exports match the saved QEC for NestedCalls, DescendingCalls, Recursive, LookupInputs and
 original Lookup; the two new native artifacts and original Lookup native data also match.
 The OCaml recursive multiplicity/guard/frame tests and guard-reservation regressions pass.
-The two new examples and this regression module were registered in `ReviewQecExamples.ps1` (now in `archive/broken_2026_10_03/scripts/`)
-and the Lean entry point. No new OCaml implementation bug was found in this closure session.
-The D3 regression imports native data directly; it does not redundantly replay the separate
-Lookup text-certificate tests. The combined public source/code/text/resource gate remains D4.
+No new OCaml implementation bug was found in this closure session.
 
 ### D4 - One verified workflow
 
-**Change:** extend `scripts/drivers/CheckQecPlan.ps1` and existing artifact certificates; do not add
-another driver. Join D1-D3 on identical source, code, QEC and plan objects. Keep `export_plan`
+**Change:** extend existing artifact certificates. Join D1-D3 on identical source, code, QEC and plan objects. Keep `export_plan`
 as an exporter: its output becomes certified only after the Lean gate succeeds.
 
-**Done:** one command produces an explicit instance or family certificate and named resource
-conclusions, or a named failure. Actual-file freshness and source/code/output/table identity
+**Done:** Actual-file freshness and source/code/output/table identity
 are checked. The family result uses D3, not a supplied desired inequality. No `sorry`, custom
 axioms or unchecked evaluation are correctness evidence. Document the trust boundary.
 
@@ -284,29 +244,6 @@ source, native plans and target objects. Its named conclusions expose original-s
 and association, target text, selected signed code, local contracts, four-space bounds and
 physical storage. Its constructor derives the configuration from the target declarations;
 callers supply no resource inequality or per-example proof.
-
-`CheckQecPlan.ps1` now defaults to family certification. Explicit instance mode and the legacy
-`-CheckResources` alias remain supported. `-Qec` validates an existing file without overwriting
-it; a mismatch can reject early, but matching hashes never substitute for the kernel's text
-identity proof. Independent driver-controlled file reads are consumed by the final certificate.
-Instance values are refused in family mode instead of being silently ignored. The
-[workflow guide](VERIFIED_WORKFLOW.md) records the exact claims and trust boundary.
-
-The review also fixed a public-workflow path bug: .NET resolved relative paths against the
-process's startup directory after a PowerShell location change. Source, QEC and output paths
-now use the caller's current PowerShell location. The new regression checks all three from
-inside `compiler`.
-
-Validation: the generic endpoint build and all clean-axiom checks pass. The bounded public
-workflow regression passes 16 checks: ten acceptances covering exact, formal-renamed,
-loop-normalized, recursive, nested/descending-call, table, non-CSS, explicit-instance,
-existing-QEC and relative-path cases; six refusals covering preparation/code/operand changes,
-source/QEC mismatch, mixed mode options and output/input aliasing. A concurrent compiler edit
-temporarily interrupted the first invocation before a refusal test could run; after its owner
-repaired the exporter, the remaining cases passed. The report preserves that execution note.
-Evidence is in `compiler/_scratch/d4-workflow/results.json`, per-case logs and
-`compiler/_scratch/d4-endpoint.log`. `TestQecPlanWorkflow.ps1` reproduces the complete matrix and
-is registered in the full example review. This closes integration, not the D5 release corpus.
 
 ### D5 - Release, prune and stop
 
@@ -364,21 +301,3 @@ counterexample to a fixed claim and an explicit scope-change explanation.
 **Next: D5 only.** Run the fixed release matrix through the declared certificate modes,
 preserve the downstream system regression boundary, prune superseded proofs and publish the
 reproducible report. Then stop: the resource-scoped M5 finish line is unchanged.
-
-
-D5 execution record: [D5_RELEASE.md](D5_RELEASE.md) gives the fixed commands, control-to-checker
-mapping, current results and performance findings. The 36 QEC freshness and six refusal checks
-pass, as do all nine historical-control checks and clean public endpoint checks. Five additional
-unused proof wrappers were removed. The complete family and 27-system-input matrices remain
-open; compact metadata sharing reduces the actual Cuccaro proof export by about 65% without
-changing QEC output, and its kernel equality/regression checks pass. 17/36 family positives
-are confirmed, including the exact DJ proof after fixing the driver stack limit. A narrow
-release-horizon optimization passes 18,750 old/new clock comparisons and the targeted
-scheduling controls. The remaining work is still the same release matrix; no gate percentage
-changed and no new proof milestone was added. The release exposed a combined-check memory
-limit and large-file freshness comparison cost; the exporter now checks the existing passes
-separately and avoids redundant text normalization. The regenerated fixture checks pass;
-the large DJ freshness reproduction and public family workflow now pass with an aligned
-line reader, which also rejects an altered preparation. The remaining large release cases
-are still being checked. A tested retained-call scheduler fix from the parallel user task
-is included in the current 27-input downstream rerun.

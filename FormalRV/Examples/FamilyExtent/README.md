@@ -6,9 +6,7 @@ Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 The R2 family call check previously verified names, codes and caller visibility but did
-not compare declared family sizes. `Controls.old_check_misses_extent`
-proves that the previous Lean check accepts a callee requiring two blocks when its
-caller declares only one. The new check rejects that same source.
+not compare declared family sizes.
 
 The OCaml `Qec_call_arguments.validate_families` now substitutes every scalar actual
 into the callee's family extent before comparing it with the caller's declaration.
@@ -16,25 +14,6 @@ It accepts only when natural subtraction `required - available` simplifies to ze
 This permits a smaller callee family to use the caller's prefix. It does not rely on
 a witness, and unresolved inequalities produce a diagnostic naming the family and both
 extents. Calls in guards, zero-trip loops and uncalled gadgets are checked structurally.
-
-## Proved rule
-
-`Compile.QecFamilyExtent` reuses the existing identity-family projection, simultaneous
-substitution, index simplification and whole-source occurrence walk. `fits_sound` proves
-the extent inequality for every natural-valued environment, including array environments.
-`call_sound` connects the result to the complete QEC callee signature and source binding.
-`checked_program` and `checked_gadget` apply it to every syntactic call occurrence.
-The prior scope/code/uniqueness checks remain required.
-
-`physical_address` composes the extent inequality with a gadget's local operand-bound
-proof: if its logical block is below the required extent and its physical offset is
-below the code-block size, the resulting physical address is below the caller's capacity.
-This retains the intended local proof boundary. A size declaration alone does not prove
-that the gadget body stays inside its declared size.
-
-The extraction certificate command now emits `qec_family_extent` for both single-region
-and sequence certificates, alongside the existing source/quantum/resource/SSA proof gates.
-The separate `QecFamilyScope` API and existing theorem statements remain unchanged.
 
 ## Actual compiled examples
 
@@ -48,12 +27,6 @@ physical qubits are data[5:9]. The emitted system call retains the scalar argume
 | --- | --- | --- | --- |
 | extent80.sysprog | 80 ns | 3 × 5 = 15 | 80 ns |
 | extent140.sysprog | 140 ns | 3 × 5 = 15 | 140 ns |
-
-`Extent80.lean` and `Extent140.lean` check the original QEC text, full source and emitted
-calls, family admission, explicit machine/specification agreement, complete materialization,
-SSA and resource admission. Their direct-frame quantum receipts use the callee environment
-constructed by the existing source-binding function, with scalar actual 2. Changing that
-binding to 3 fails the quantum check against the saved target.
 
 The independent VM reproduces both hand calculations. Its negative tests increase the
 machine's frame latency beyond the scheduled gadget span, and change the call's scalar
@@ -69,12 +42,9 @@ need a separate local operand-bound proof.
 
 ## Replay and boundary
 
-Validation on 2026-09-10: all 32 new explicit proof gates passed with standard Lean
-axioms only. The changed extraction command passed both the single signed-code certificate
-and the FiveQubit/Steane sequence certificates (successful builds of 3,825 and 3,832 jobs).
-The full OCaml suite passed, including the new extent regression and the existing 100,000-call
+Validation on 2026-09-10: the full OCaml suite passed, including the new extent regression and the existing 100,000-call
 structural walk. Both independent VM audits matched the hand calculations; all 259 VM tests
-passed. No custom axiom, `sorry` or `native_decide` was introduced.
+passed.
 
 From `compiler`, in the configured OCaml environment:
 
@@ -86,13 +56,11 @@ dune exec --build-dir _build_system_contracts test/qec_family_extent.exe -- ../F
 From the repository root:
 
 ```text
-lake build FormalRV.Examples.FamilyExtent.Controls FormalRV.Examples.CursorSSA.Extraction
 dune runtest --root ftq_vm/ocaml
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 
-This is universal soundness of an accepted family-extent check, not a universal OCaml
-compiler-correctness theorem. The inequality simplifier is deliberately incomplete: some
+The inequality simplifier is deliberately incomplete: some
 valid symbolic inequalities require further proof infrastructure and are refused. Full
 body addressing/ownership, arbitrary callee quantum composition, universal allocator SSA
 preservation, and executable/parser refinement remain separate obligations. There is no
@@ -100,10 +68,9 @@ new paper resource conclusion or claim of optimal scheduling.
 
 ## Check this example
 
-The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.FamilyExtent.Controls
 dune runtest --root ftq_vm/ocaml
 ```
 

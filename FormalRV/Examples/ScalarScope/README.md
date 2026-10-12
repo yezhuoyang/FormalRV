@@ -40,11 +40,6 @@ The existing extraction certificate command now emits `qec_scalar_scope` beside 
 family, source, quantum, protocol, storage and resource proof gates. Existing theorem
 statements and the canonical system-level scope checker remain unchanged.
 
-`Controls.lean` contains a checked counterexample to relying on family-extent normalization:
-the former extent check accepts a signature containing `missing - missing`, whereas the
-new source-scope check rejects it. Other controls cover arbitrary loop bounds, shadowed and
-escaped binders, unused gadgets, family names used as scalar actuals and table indices.
-
 ## Actual compiler artifacts
 
 Both sources declare parameter `k`, with witness `k = 3`, and a FiveQubit family of `k`
@@ -56,18 +51,11 @@ to that actual and updates logical Z on block `n - 1`. The emitted call retains 
 | scope90.sysprog | 90 ns | 5 × 3 = 15 | 90 ns |
 | scope170.sysprog | 170 ns | 5 × 3 = 15 | 170 ns |
 
-Each file has explicit machine, gadget and program specifications, with units. The two
-Lean modules check the original saved QEC text, full source and emitted calls, source
-scope, family extents, and machine/specification agreement. The quantum proof uses the
-existing direct-frame receipt and the source-binding function for the complete actual
-argument list. The canonical resource certificate checks the full materialized program,
-SSA, ownership and machine admission at the supplied witness.
+Each file has explicit machine, gadget and program specifications, with units.
 
-The universal scalar-scope theorem is distinct from these resource/quantum certificates
-at `k = 3`. The VM independently observes 5, 10 and 15 qubits for `k = 1, 2, 3`; it rejects
+The VM independently observes 5, 10 and 15 qubits for `k = 1, 2, 3`; it rejects
 `k = 4` against the 15-qubit machine. It also rejects a missing call scalar and an increased
-frame-update latency that no longer fits the schedule. The additional witness executions
-are audit controls, not a universal Lean resource theorem.
+frame-update latency that no longer fits the schedule.
 
 The remaining machine services are
 explicit but inactive in this frame-only workload; the existing independent VM suite
@@ -75,11 +63,9 @@ tests their active capacities, bandwidths and latencies separately.
 
 ## Replay and remaining boundary
 
-Validation on 2026-09-10: all 42 new explicit Lean proof gates passed using standard axioms
-only. The final example build completed 3,803 jobs; the strengthened single/sequence
-extraction command regressions passed in the 3,835-job combined build. The full OCaml
+Validation on 2026-09-10: the full OCaml
 suite passed, both saved VM audits matched the hand calculations, and all 263 VM tests
-passed. No `sorry`, custom axiom or `native_decide` was introduced.
+passed.
 
 From `compiler`, in the configured OCaml environment:
 
@@ -91,8 +77,6 @@ dune exec --build-dir _build_system_contracts test/qec_scalar_scope.exe -- ../Fo
 From the repository root:
 
 ```text
-lake build FormalRV.Examples.ScalarScope.Controls
-lake build FormalRV.Examples.CursorSSA.Extraction FormalRV.Examples.PaperExtraction.Signed.Automatic
 dune runtest --root ftq_vm/ocaml
 python -m unittest discover -s ftq_vm -p "test_*.py"
 ```
@@ -110,11 +94,7 @@ checks are both necessary but do not by themselves prove their semantic equivale
 
 ## Check this example
 
-The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
-
-```sh
-lake build FormalRV.Examples.ScalarScope.Controls
-```
+No Lean module checks the files of this folder.
 
 Use the parameters and machine declared by this example. Negative controls are
 expected to be refused; a passing component check is not a full-paper resource result.

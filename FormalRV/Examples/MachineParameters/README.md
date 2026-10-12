@@ -5,20 +5,17 @@
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
-These handwritten programs vary machine assumptions independently of compiler scheduling. For example, overlapping ancilla preparations must fit their summed bandwidth demand, even when the qubit pool is large enough. Current checks are [Proofs](Proofs.lean), [Controls](Controls.lean), and [Sweep](Sweep.lean).
+These handwritten programs vary machine assumptions independently of compiler scheduling. For example, overlapping ancilla preparations must fit their summed bandwidth demand, even when the qubit pool is large enough.
 
 ## Current evidence boundary
 
-The earlier checkpoint below names proof files that are no longer present: `PassiveSuffix.lean`, `PermutedInputs.lean`. Those claims do not provide a current certificate.
-
-Current local source: [Controls.lean](Controls.lean), [Proofs.lean](Proofs.lean), [Sweep.lean](Sweep.lean). File presence is an inventory check, not a fresh proof build.
+No Lean module checks the files of this folder.
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.MachineParameters.Proofs
 python -m unittest ftq_vm.test_machine_parameters
 ```
 
@@ -32,7 +29,7 @@ These checkpoint notes include retired modules and superseded status claims.
 Use the current source inventory and checks above for present evidence.
 
 These are hand-authored physical system programs. They test the machine contract independently
-of OCaml scheduling, using the text VM and the canonical Lean resource/protocol certificates.
+of OCaml scheduling, using the text VM.
 Each positive file declares every machine field with a unit, a factory implementation assumption,
 and an exact program resource budget. There are no gadget calls in these isolated tests;
 black-box gadget composition is tested by the existing GadgetServices/CallMemory suites.
@@ -75,23 +72,11 @@ at the end. Charging all three as instantaneous service at that endpoint would b
 Half-open windows allow one reservation to end exactly when another begins; moving the second
 request one nanosecond earlier is rejected when the overlap exceeds capacity.
 
-`BandwidthVolume.lean` proves volume coverage, preservation under retiming/reordering, and the
-universal lower bound `1000 * payloadVolume <= capacity * completionTime`. It reuses the existing
-machine weights and interval admission theorem rather than introducing another resource semantics.
-Every example also proves all six service capacities over **every** nanosecond interval.
-
-The lower-bound theorems quantify over independently admitted schedules with the same non-time
-instructions and multiplicities. Their completion horizon is arbitrary; printed start times and
-program upper budgets are not lower-bound premises. These work bounds need not be tight and do
-not replace CFG/dependency lower bounds. Positive certificates supply concrete feasible uppers.
-These fixtures do not claim every authored schedule is optimal.
-
 ## Isolated machine fields
 
 In each `controls/NAME.sysprog`, only the indicated machine field changes. The instruction body
 stays identical. Matching timing headers (and the factory latency declaration where applicable)
 are kept consistent so that the error comes from resource/protocol admission, not stale metadata.
-`Controls.lean` proves the same checker accepts each positive file and rejects its counterpart.
 
 | Parameter | Unit | Focused example | Positive -> invalid value |
 |---|---|---|---|
@@ -148,22 +133,8 @@ variable-size batches with decoder system calls. Physical measurement arity rema
 
 ## Scope
 
-`Sweep.lean` independently recomputes the service check on all 25 printed positive programs.
-Its 99 clean proof gates include exact materialization, equality with the canonical machine
-check, and rejection of all 17 qubit/service-supply controls. The eight latency/protocol controls
-remain covered by `Controls.lean` and the independent VM; a service check alone cannot detect
-all readiness violations. Additional tests preserve half-open boundaries, duplicate occurrences,
-unordered input and zero-duration/reversed service windows. The numerical qubit arguments here
-are the authored observations; lifetime proofs remain in `Proofs.lean`.
-
-`PassiveSuffix.lean` and `PermutedInputs.lean` add 25 clean gates on the parsed decoder and
-ancilla examples. They preserve the exact memory ledger when factoring the decoder suffix,
-including measurement readiness at 1000 ns, and transport the execution under an exact input
-permutation. Missing, duplicate and wrong-namespace identities are rejected. The preparation
-control keeps two caller inputs plus one private ancilla, with peak three and readiness at
-1250 ns. These are local memory proofs; complete programs still require decoding and release.
-Four cases of `ftq_vm/ocaml/test/cases/passive_suffix.cases` keep those protocol obligations
-visible. The resource VM validates the full source and refuses a prefix whose data readiness is
+Four cases of `ftq_vm/ocaml/test/cases/passive_suffix.cases` keep protocol obligations of
+the decoder and ancilla examples visible. The resource VM validates the full source and refuses a prefix whose data readiness is
 reset (`QUBIT_BUSY`). The two listings with a decoder removed are refused by the Python VM
 (`PENDING_SYNDROME`); the resource VM validates them and counts them under
 `syndrome_never_decoded` in `protocol_findings`, one of the rules listed in
@@ -172,6 +143,6 @@ reset (`QUBIT_BUSY`). The two listings with a decoder removed are refused by the
 This suite checks physical resource and protocol admission. It is not a quantum-state proof or
 a complete proof of arbitrary recursive source compilation. Positive idle-maintenance admission,
 the generic nested source/protocol execution construction, and larger algorithm certificates remain
-separate obligations; see [the canonical handoff](../CallMemory/HANDOFF.md).
+separate obligations.
 
 </details>

@@ -23,23 +23,6 @@ extractions/decodes, frame updates, maintenance and explicit physical releases.
 `contracted.sysprog` is the current proof-binding candidate. The production compiler
 prints the outlined helper's local indices before appending its formal bases, so
 the complete parsed helper is **exactly** the saved `prepareYReturn` definition.
-`PreparationInput.lean` passes its scoped source/interface/machine comparison;
-`PreparationBoundary.lean` reuses the saved full contract through `PublicGadgetReuse`.
-The complete dependency refresh was built in the private workspace `.proof-ge2021`.
-The private workspace prevents concurrent replacement of imported project artifacts;
-it reuses the expensive extraction proofs and keeps the ordinary freshness gate.
-An unchanged follow-up build rebuilt zero modules and completed in approximately
-seven seconds. This measures saved-proof reuse, not rebuilding after a machine or
-implementation change.
-
-`PreparationCaller.lean` applies the contract under arbitrary fresh enclosing call
-stacks, including `cPrepMasked`. `PreparationArguments.lean` accepts symbolic quantum
-and syndrome bases and entry times in arbitrary caller-local bindings, including loop
-binders. These applications preserve one opaque memory action and one service envelope
-per call. They do not execute the helper or sort its events again. Global-environment
-extension and admission of the enclosing caller remain separate obligations.
-This is a complete preparation-component boundary, not a complete masked-caller or
-GE2021 resource theorem.
 
 The committed candidate (3,775,277 bytes) has three calls, one returning
 implementation, unchanged source loops and unchanged schedules.
@@ -84,9 +67,7 @@ SSA address range is not a simultaneous physical-qubit reservation.
 The compiler builds this template from the selected code and machine, after its
 extraction schedule is known. It outlines only complete symbolic matches, compares
 all instruction fields and loop structure, and does not use witness values or
-unroll loops. Allocation matching uses the nonempty-batch rebasing law in
-`PreparationAllocationTranslation.lean`; this law is false for an arbitrary
-zero-sized request, which the Lean counterexample documents. Missing templates
+unroll loops. Missing templates
 are refused, and callers still require independent resource admission.
 
 The resource VM validates the earlier prefix-spelling candidate `outlined.sysprog`
@@ -104,8 +85,6 @@ preparation's decode, where its `syndrome_never_decoded` count rises from
 0 to 58,968, the 19,656 records of each of the three preparation calls. These rules are among those listed in
 `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
-A VM validation does **not** establish a Lean certificate for the generated
-helper or whole caller.
 The current compiler now emits the proof-aligned spelling in `contracted.sysprog`;
 compiling `outlined.sysprog` again would replace the earlier spelling. Six surgery
 protocols, caller-global environment transport and
@@ -122,31 +101,22 @@ The resource VM **validates** the complete one-active-bit witness
 | Peak qubits | 4,604 |
 | Run-time bound, the declared call horizon | 268,775,085 ns |
 
-There is no Lean lower-bound theorem for this whole gadget.
 The resource VM checks register bounds, allocation and release identities,
 exclusive qubit use, the machine capacities and the gadget and program upper
 budgets. It does not check record causality or the declared interfaces, and it
 counts nothing in the report-only findings of `protocol_findings`.
-Both extraction helpers now carry the exact public interfaces used by the saved
-distance-27 proofs. Only the enclosing `cPrepMasked` interface is still missing.
-
-The expanded VM run is separate from the localized Lean proof strategy.
+Only the enclosing `cPrepMasked` interface is still missing.
 
 Production compilation now passes a previously blocking symbolic band-size check.
 Nonrecursive call spans also include conservatively delayed release boundaries;
 the VM found that the original final release fell outside its declared call span.
 The output has approximately 20,000 source lines and retains shared extraction calls. Its resource
-contracts are **admission candidates**, not established Lean upper bounds. The
+contracts are **admission candidates**. The
 compiler currently reports that it retained the input schedule because of symbolic
 extents. No optimality claim is made.
 
 The complete gadget's resource certificate, public interface assembly, and its
-composition into the whole GE2021 program remain open. The existing complete
-returning-preparation contract in `../GE2021PreparationShared/RelocatedCall.lean`
-is the reusable prerequisite; it is not itself a proof of this whole gadget.
-`HelperInput.lean` proves that both parsed extraction helpers and their
-interfaces and machine are exactly identical to the saved preparation source. Their implementations
-do not require a new proof simply because they appear in this caller.
+composition into the whole GE2021 program remain open.
 
 <details>
 <summary>Detailed derivations and recorded checks</summary>
@@ -180,47 +150,11 @@ decoder interval. Four calls produce 2,912 bits and are refused in that same int
 The parametric streamed request succeeds with 15,167 ns for input transfer plus
 12,000 ns decoder latency, finishing at 1,442,367 ns and the same 1,358-qubit peak.
 
-`GadgetSourceReuse.lean` provides a general source-import gate. It compares all fields
-of each saved gadget with the parsed caller file, then reuses the existing definition.
-It imports neither a proof of the enclosing caller nor an expanded execution.
-Its kernel-checked controls reject 19 changed definitions, empty libraries, missing
-names and shadowed definitions. `HelperInput.lean` uses this gate on this actual file;
-the helper proof manifests track its build separately from the whole-gadget VM run.
-`GadgetContextReuse.lean` reads only selected top-level library definitions, retains
-their text verbatim, and parses them once with the canonical reader. It validates
-the public declarations and machine units in that same context. It explicitly
-does not validate excluded caller code; the resource VM run covers the complete
-source separately. Ten parser controls cover exact selected syntax, name ambiguity,
-missing definitions, wrong units, unbound parameters and orphan interfaces.
-
-The canonical resource readers now accept an already parsed file, with Lean
-equalities connecting those entry points to their existing readers. Resource-line
-collection is linear rather than repeatedly copying a growing list. The actual
-scoped helper import and its four source/context equalities built in 134 seconds
-on the shared host. Full certificate-context reuse is tracked by `helper_proofs.json`;
-a successful scoped import alone is not that certificate.
-
-`PublicGadgetArguments.lean` transports a complete public certificate between call
-expressions with the same evaluated formal bindings and entry time. This preserves
-the span, memory summary, record effects, routing and every service reservation.
-`SymbolicHelperBoundary.lean` applies it to the actual extraction helper under
-arbitrary caller locals, symbolic address expressions and source time expressions.
-The caller supplies scope, freshness and borrowed/private separation; it does not
-repeat the helper's execution checks. Both modules are listed in `helper_proofs.json`.
-They do not certify the complete masked caller or full GE2021.
-
-The refreshed protocol proof resolves the fixed timing and scalar environment once
-before its segmented checker clears reduction caches. Its statement is unchanged;
-the measured rebuild fell from 564 to 445 seconds on this shared host. The fixed
-leaf's lifetime proof still required 1,577 seconds on the successful retry. These
-are cold leaf-build costs, not per-call costs, and remain a performance limitation.
-
 A finite comparison of 2026-09-19 matched all execution fields of the three actual
 preparation regions with the existing `prepareYReturn` implementation. Each matched
 166,867 instructions and an 11,396,320 ns duration after address/time relocation.
 The regions started at 0, 70,201,300 and 159,590,065 ns. This was an independent
-one-active-bit comparison, not the still-needed parametric Lean source-binding proof.
-It identified the existing certificate to reuse instead of proving three new encoders.
+one-active-bit comparison.
 
 ## Fixed compiler failure
 
@@ -234,12 +168,6 @@ admission. It cancels common additive terms under truncated subtraction and comp
 commutative sums. It never samples the witness or assumes different symbolic addresses
 are distinct. Shared expression nodes and repeated sum coefficients stay compressed.
 The printer and the source instructions are unchanged by this comparison.
-
-[RelocatedParentCount.lean](../../Compile/Lowering/Resources/RelocatedParentCount.lean) proves six general arithmetic declarations,
-including the exact source/compiler count shapes and the 19,656-entry per-parent width.
-All six passed the kernel/clean-declaration checks. These laws justify the relevant
-arithmetic rewrite; they are not a universal proof of the OCaml comparison implementation.
-With only their required imports, the six declarations rebuild in about 14 seconds.
 
 `compiler/test/index_equivalence.ml` checks the actual GE2021 expression, off-by-one
 and invalid-cancellation refusals, 10,000 generated pairs at finite valuations, and a
@@ -275,8 +203,6 @@ Check the complete witness with the resource VM:
 ```text
 dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Masked/cPrepMasked.sysprog --json --validate-resources
 ```
-
-A VM-validated schedule is not a complete Lean certificate.
 
 Whole-GE2021 completion is a planning estimate of approximately **59%**
 (45–65% uncertainty), not a percentage of a formally enumerated proof.

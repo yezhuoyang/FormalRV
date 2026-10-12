@@ -5,20 +5,13 @@
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
-A family argument carries register identity: `LogicalAncilla` cannot silently become `LogicData`. The current controls check this boundary. [Frame30](Frame30.lean) and [Frame90](Frame90.lean) connect actual five-qubit logical-Z frame outputs to 30 ns and 90 ns machine assumptions.
-
-## Current evidence boundary
-
-The earlier checkpoint below names proof files that are no longer present: `InputControls.lean`, `LoopControls.lean`. Those claims do not provide a current certificate.
-
-Current local source: [Controls.lean](Controls.lean), [Frame30.lean](Frame30.lean), [Frame90.lean](Frame90.lean). File presence is an inventory check, not a fresh proof build.
+A family argument carries register identity: `LogicalAncilla` cannot silently become `LogicData`.
 
 ## Check this example
 
-The local [Controls.lean](Controls.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.FamilyCalls.Controls
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -29,13 +22,11 @@ expected to be refused; a passing component check is not a full-paper resource r
 <summary>Earlier design notes and hand calculations</summary>
 
 These checkpoint notes include retired modules and superseded status claims.
-Use the current source inventory and checks above for present evidence.
 
 This closes a specific unsafe R2 boundary: family arguments were erased after checking
 only that they were identifiers. `touch(LogicalAncilla)` could therefore disappear into
 the same scalar-only system call as `touch(LogicData)`, even though `touch` accesses data.
-The retained broad projection function still demonstrates the old behavior in the Lean
-negative control; the compiler now uses the stricter identity projection.
+The compiler now uses the stricter identity projection.
 
 ## What is checked
 
@@ -71,19 +62,11 @@ All machine, gadget and program specifications are explicit inputs.
 | `frame90.sysprog` | 90 ns | 90 ns | 5 |
 
 The QEC inputs are byte-identical, and only `pauli_frame_update_ns` differs between
-machines. The resource specifications change accordingly. `Frame30.lean` and
-`Frame90.lean` check the actual QEC source text, complete source/emitted call shapes,
-family admission, machine/specification input agreement, and the scheduled resource
-certificates. They reuse `DirectFrame.Receipt.correct` to prove the actual callee's
-physical Pauli-frame density-matrix action agrees with the declared code's logical
-representative, for every input density matrix. No new quantum interpreter is introduced.
+machines. The resource specifications change accordingly.
 
 The controls deliberately distinguish resource and quantum correctness. Changing the
 actual system Z frame to X still passes the VM resource audit, with the same time and
-qubit usage. `Controls.wrong_axis_refused` rejects that modified observable in Lean.
-Removing or duplicating the actual physical operation also fails the local quantum check.
-Other controls reject swapped/undeclared families, wrong code names, and invalid unused
-gadgets. An arbitrary-loop-bounds theorem shows that no bound can hide the swapped call.
+qubit usage.
 
 ## Repeatable validation
 
@@ -97,8 +80,6 @@ dune exec --build-dir _build_system_contracts test/qec_family_scope.exe -- ../Fo
 From the repository root:
 
 ```text
-lake build FormalRV.Examples.FamilyCalls.Controls
-lake build  FormalRV.Examples.ExtractionSequence.Controls
 python -m unittest discover -s ftq_vm -p "test_*.py"
 dune runtest --root ftq_vm/ocaml
 ```
@@ -107,8 +88,6 @@ The OCaml regression includes nine rejection cases and a 100,000-call structural
 The VM suite includes three new tests (254 total).
 
 Validation on 2026-09-10: the complete OCaml test suite and all 254 VM tests passed.
-The final family-controls/extraction-command Lean build passed (3,823 jobs), with twelve
-general family rules, ten controls and both frame quantum/resource certificates accepted.
 The existing signed, sequence and nested extraction regression targets also checked the
 new family gate, including the Steane and differing-bandwidth cases. All eight frame-call
 source/machine/specification/system artifacts reproduced byte for byte from the compiler.
@@ -117,9 +96,6 @@ source/machine/specification/system artifacts reproduced byte for byte from the 
 
 Family admission is not full family typing: extent bounds, arbitrary family aliases,
 and source-to-physical address relocation remain separate obligations. Nonidentity
-family calls are now refused rather than miscompiled. The local frame quantum theorem
-and concrete resource certificates do not prove arbitrary callee/branch composition,
-universal compiler SSA preservation, or refinement of the full OCaml executable and
-parser to Lean semantics. Those remain required before claiming universal R2 correctness.
+family calls are now refused rather than miscompiled. Those remain required before claiming universal R2 correctness.
 
 </details>

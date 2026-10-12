@@ -34,9 +34,7 @@ complete machine and program specifications with explicit units.
 
 `compiler/test/sized_decode.ml` lowers actual QEC decode nodes, preserves symbolic payload
 size, source round count and record identities, and invokes the resource scheduler. Parallel
-measurements improve the fast case from 5,200 to 4,200 ns. These finite upper bounds are proved
-against the emitted instruction lists in `Resource.lean`; the runtime lower bounds quantify
-over independently admitted reorderings/retimings of those instructions. The lower bound comes
+measurements improve the fast case from 5,200 to 4,200 ns. The lower bound comes
 from total reserved classical work, in `(bits/us) * ns`, divided by capacity in `bits/us`:
 7,400/2, 7,300/1 and 13,400/2 ns.
 The slow and parallel schedules attain this bound for their fixed instruction reservations;
@@ -54,17 +52,12 @@ reservations, parameter scope, explicit units, zero input time, early use of dec
 and a one-nanosecond transfer shortfall that would be hidden by averaging over compute time.
 Its enormous symbolic input check parses the source without expanding the payload.
 
-After building the proof modules, run `dune runtest --root ftq_vm/ocaml` from the repository
-root. The resource VM validates `fast`, `slow`, `fast_scheduled` and `parallel` at their
+Run `dune runtest --root ftq_vm/ocaml` from the repository root.
+The resource VM validates `fast`, `slow`, `fast_scheduled` and `parallel` at their
 hand-calculated times and refuses their invalid variants; these are cases of
 [`sized_decode.cases`](../../../ftq_vm/ocaml/test/cases/sized_decode.cases). It also validates
 `slow_scheduled` at 7,300 ns and 3 qubits.
-Each full small certificate also proves that its admitted schedule inhabits the lower-bound
-candidate class. Compiler output alone is never counted as proof of admission.
-
-`ServiceWork.decoders` includes the input intervals in total decoder occupancy; its previous
-count-times-latency expression remains available as `decoders_lower`. Existing fixed-duration
-examples retain their original resource conclusions.
+Compiler output alone is never counted as proof of admission.
 
 The real GE2021 `readout.sysprog` now compiles with a 102,375-ns transfer and 12,000-ns compute
 phase for its atomic 19,656-bit input. Its machine remains fixed. With bounded routing and
@@ -75,10 +68,9 @@ readout Lean certificate remains open, as do all three complete paper resource c
 
 ## Check this example
 
-The local [Resource.lean](Resource.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.SizedDecode.Resource
 python -m unittest ftq_vm.test_sized_decode
 ```
 

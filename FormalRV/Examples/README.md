@@ -165,8 +165,7 @@ python -m ftq_vm.guard_paths FormalRV/Examples/GuardedScheduling/gates_one.syspr
 
 The bounded path auditor checks **4 paths** for each file. The ordinary detailed
 executor does not run retained guards. [The full guide](GuardedScheduling/README.md)
-explains selector readiness, private branches, negative controls and the separate
-quantum/record-ordering proofs.
+explains selector readiness, private branches and negative controls.
 
 ## Maintenance and partial batches
 
@@ -188,17 +187,16 @@ ten simultaneous ancillas. In general this particular sequential batching policy
 has upper time `n × P + ceil(n / K) × L`, where `P` is the round time, `K` the
 batch size and `L` the decoder latency. At zero rounds it does zero work.
 
-The proved response bound is `K × P + L = 17,400 ns` for this machine; the
-saved five-round execution has a tighter observed maximum response of 13,500 ns.
-Neither is a logical-error-rate estimate. The separate gate-work floor is
+The saved five-round execution has an observed maximum response of 13,500 ns.
+That is not a logical-error-rate estimate. The separate gate-work floor is
 `5 × 1,700 = 8,500 ns`, not a claim that the 44,500 ns schedule is optimal.
 
 ```sh
 python -m ftq_vm.sysprog FormalRV/Examples/StreamingMaintenance/rv_maint_decode.sysprog
 ```
 
-[The maintenance guide](StreamingMaintenance/README.md) derives the round cost,
-all-count bounds and decoder-response theorem. Removing the final partial batch
+[The maintenance guide](StreamingMaintenance/README.md) derives the round cost.
+Removing the final partial batch
 would lose a required round; releasing old helpers permits storage reuse but
 does not permit reuse of their retired virtual identities.
 

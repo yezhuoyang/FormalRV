@@ -26,29 +26,19 @@ workspace qubits also costs ceil(2000/latency) qubits/us of ancilla bandwidth.
 The VM rejects t_fast at 3 qubits/us and admits it at 4 qubits/us, while its
 initial three-output allocation only needs 3 qubits/us.
 
-`SystemMagicScope` proves inherited stride/address and clock preservation, separation
-of private identities between draws, and nonoverlap of serial factory service windows.
-`Certificate.lean` checks the actual emitted T addresses and releases for arbitrary
-counts and iterations and the actual per-request factory and ancilla demands. Its
-three canonical whole-program certificates use the printed n=3 witnesses.
-
 The VM checks n=0,1,2,3,7 for all three machines and rejects restored capture, missing
 workspace releases and insufficient capacities. The OCaml regression also exercises
 nonzero inherited output/workspace bases and clocks without a supplied scalar scope.
 These address, scheduling and resource results do not prove the quantum state made
 by a factory or universal correctness of every QEC lowering branch.
 
-Validation: all 15 explicit new Lean proof gates and the three canonical resource
-certificates pass the final targeted build (4037 jobs). The complete isolated OCaml
-regression suite passes, and the independent VM suite passes all 481 tests. No new
-axioms or admitted proofs are used.
+Validation: the complete isolated OCaml regression suite passes, and the independent VM suite passes all 481 tests.
 
 ## Check this example
 
-The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.MagicScope.Certificate
 dune runtest --root ftq_vm/ocaml
 ```
 

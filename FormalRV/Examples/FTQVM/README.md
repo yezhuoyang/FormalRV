@@ -28,8 +28,7 @@ applying these profiles to the larger compiler examples.
 Both profiles use gate1q = 25,000 ns, gate2q = 50,000 ns, measurement = 550,000 ns,
 reset = 250,000 ns, routing = 1,000,000 ns, decode = 1,000,000 ns and magic delivery =
 120,000,000 ns, as requested. Pauli-frame update = 1,000,000 ns is an additional provisional
-assumption. A cycle is 1 ns. `MachineSpec.lean` checks that the printed machine timings agree
-with the `# holds` header used by the resource checker.
+assumption. A cycle is 1 ns.
 
 The factory contract provisionally reserves **128 physical workspace qubits**, a separately
 allocated **7-qubit output**, one gate slot, one decoder, 8 bits/µs and 2 qubits/µs for one
@@ -47,8 +46,7 @@ existing state identifier 0. No encoded T-state correctness is claimed by this e
 
 `zzCheck` allocates and prepares a check ancilla, routes it to two data qubits, applies two
 CZ gates, measures in X, releases the check ancilla and decodes the syndrome. Its circuit is
-the standard ideal parity-check pattern; the proofs in this folder establish its resource
-and protocol contract, not its quantum instrument or fault-tolerance properties.
+the standard ideal parity-check pattern.
 
 `factorySample` first allocates its output, requests magic with an explicit workspace, then
 releases both workspace and unused output after delivery. It deliberately discards the output;
@@ -78,23 +76,7 @@ This machine schema has no classical memory-capacity field or separate reset/mea
 controller count. The example checks the declared syndrome address and its producer/decode
 ordering, but does not prove a bound on an independently provisioned classical memory pool.
 
-## What the Lean files establish
-
-- `MachineSpec.lean`: source-loaded machine capacities, exact timing agreement and explicit
-  factory assumptions. Neither bandwidth nor factory footprint receives a silent default.
-- `GadgetSpec.lean`: each parsed gadget satisfies its own time/qubit budget, respects its
-  local register declarations and returns its temporary storage.
-- `ProgramSpec.lean`: the actual expanded call sequence satisfies the whole-program budget
-  on both machines. Shared rules bound every instruction prefix and every service axis at
-  every instant. Negative controls reject too few qubits, missing decode, missing factory
-  workspace release, missing output release and mismatched timings.
-- [AuthoredResourceSpec.lean](../../QParamSpecSys/Certificate/AuthoredResourceSpec.lean): the reusable budget rule reads the existing
-  strict certificate's ledger and operation windows. It introduces no second peak interpreter.
-
-Parsing and source reflection happen at elaboration, like the existing `sys_def` command;
-they are not a kernel proof of the text parser. The resource statements about the resulting
-AST and field lists are kernel checked, with `#verify_clean` gates and no added axioms.
-Round-trip and source-field readback checks run whenever `MachineSpec.lean` is checked afresh.
+No Lean module checks the files of this folder.
 
 Machine values carry explicit units and are checked by `MachineUnits`. Resource contracts use
 named blocks, for example:
@@ -112,11 +94,6 @@ internal budget representation, preserving the same resource proofs. The parser 
 executable regression checks, distinct from the kernel-checked resource statements.
 
 ## Recheck
-
-From the repository root, run `powershell -File scripts/drivers/CheckFTQVMSpecs.ps1`.
-The script rebuilds dependencies, then freshly reads both external listings and checks the
-machine, gadget and program modules in order. `scripts/drivers/CheckSystemResources.ps1` also runs
-these checks as part of its broader compiler/resource validation.
 
 The remaining compiler correctness work continues in `FormalRV/Compile/RESOURCE_CONTRACT.md`.
 The larger checked compiler artifacts are under `FormalRV/Examples/CompilerExport`.

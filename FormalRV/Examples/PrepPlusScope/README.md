@@ -24,19 +24,6 @@ rates are respectively `ceil(3000/reset)` and `ceil(2000/reset)` qubits/us. The 
 capacity is one. These are feasible concrete upper bounds, not optimality claims.
 The other two name controls, `ordinary` and `rv_plus_1`, use the first machine.
 
-`Certificate.lean` parses the actual QEC text and SysProg output. It proves source scope,
-source band transport, and exact execution of the preparation boundary for every natural
-parameter value and every quantum/record input. It also proves success in an arena containing
-the two physical ports. The three whole-program resource certificates use the printed witness
-and canonical machine, protocol, ownership, SSA, schedule and retirement checks.
-
-`SystemPrepPlus.lean` provides a reusable local validator and execution theorem. It recognizes
-the actual H opcode and ancilla addresses; it does not assume a transversal logical H gate.
-The physical allocation-to-source-band correspondence is an explicit caller obligation.
-The validator handles simplified loop counts while retaining the exact body and machine period.
-The inherited clock has its own capture-avoidance theorem because ideal quantum execution
-alone is insensitive to timestamps.
-
 The independent VM tests vary zero/nonzero prefix widths, reset/gate latency and ancilla
 bandwidth, and reject insufficient gate/qubit supply, early reuse and missing retirement.
 A dense quantum test includes a spectator and compares the H word before retirement; comparing
@@ -47,15 +34,13 @@ Rules2 source quantum correctness and universal allocation-frame emission still 
 own coverage; the existing scope checker continues to reject malformed complete outputs.
 
 Regenerate with the `prep_plus_scope` compiler test's single output-directory argument.
-Validate with `lake build FormalRV.Examples.PrepPlusScope.Certificate` and
-`python -m unittest ftq_vm.test_prep_plus_scope`.
+Validate with `python -m unittest ftq_vm.test_prep_plus_scope`.
 
 ## Check this example
 
-The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.PrepPlusScope.Certificate
 python -m unittest ftq_vm.test_prep_plus_scope
 ```
 

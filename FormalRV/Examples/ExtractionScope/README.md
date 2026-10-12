@@ -21,14 +21,6 @@ and a Z check 3800 ns. The two codes have respectively one and three checks of e
 kind. Round time is derived from these operations. The final atomic decoder reads
 2*n or 6*n original records and is charged for that actual payload.
 
-`Certificate.lean` reuses the existing source-linked extraction command to check exact
-QEC text, code interpretation, machine/specification input agreement, physical check
-words, decoder records, storage, SSA and resource admission. The [[4,2,2]] loop theorem
-also quantifies over all round counts and calls the extraction gadget opaquely; its
-actual syndrome argument is always n + 2*i. The printed whole-program resource and
-source-linked quantum certificates use n=3. They do not certify arbitrary noisy
-decoder implementations or every branch of the OCaml compiler.
-
 The VM checks n=0,1,2,3,5, every original record and retirement, restored capture, and
 payload-dependent decoder bandwidth. A sparse ideal quantum audit checks a nonzero
 [[4,2,2]] syndrome and the complete eight-branch Steane instrument on |0^7>. Its expected
@@ -39,17 +31,14 @@ The same compiler test separately checks surgery with an inherited nonzero data 
 ancilla cursor, record cursor and clock named `rv_s`. This direct surgery regression is
 not a full source-linked surgery certificate.
 
-Validation: the final targeted Lean build passes (4083 jobs), including six explicit
-example theorems and both source-linked extraction/resource certificate bundles.
-The complete isolated OCaml regression suite passes, and the independent VM suite
-passes all 490 tests. Proofs use only the existing standard axioms, without admissions.
+Validation: the complete isolated OCaml regression suite passes, and the independent VM suite
+passes all 490 tests.
 
 ## Check this example
 
-The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.ExtractionScope.Certificate
 python -m unittest ftq_vm.test_extraction_scope
 ```
 

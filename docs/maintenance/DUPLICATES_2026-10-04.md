@@ -127,7 +127,6 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `gram_eq_fibre_normSq` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
 | `sqrt2_half_pow_mul` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
 | `trace_outerOf_indicator` | `FormalRV/QParamSpec/Basis/FourierReadout.lean` | 1 |  |
-| `sum_pairs` | `FormalRV/QParamSpec/Basis/IQFTUniform.lean (make it public; a general Core Finset helper would be better)` | 1 |  |
 | `applyNat_downGate_seed` | `FormalRV/QParamSpec/Basis/Rail.lean` | 1 |  |
 | `bitN_lt_two` | `FormalRV/QParamSpec/Basis/Rail.lean` | 1 | FormalRV/Audit/Gidney2025/Semantic/Composition/TopOrtho.lean (formalrv-0e); FormalRV/Audit/Gidney2025/Semantic/Readout/F |
 | `clear_ite1` | `FormalRV/QParamSpec/Basis/Rail.lean` | 2 | all 2 copies claimed by formalrv-0e |
@@ -163,7 +162,6 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 | `left_only` | `FormalRV/QParamSpecSys/LifetimeInterleaving.lean` | 2 |  |
 | `right_only` | `FormalRV/QParamSpecSys/LifetimeInterleaving.lean` | 2 |  |
 | `site_count` | `FormalRV/QParamSpecSys/ResourceTransportServices.lean` | 1 |  |
-| `drop_reifies` | `FormalRV/QParamSpecSys/SystemInstrumentPaths.lean (proposed, next to inductive Reifies, reifies_append and reifies_map)` | 2 |  |
 | `tcount_reverse` | `FormalRV/Shor/GidneyInPlace/Gate/Def/GateReversible.lean` | 1 |  |
 | `star_sqrt2_half` | `FormalRV/Shor/MeasuredANDUncompute.lean` | 1 |  |
 | `costScaleSucc` | `FormalRV/Shor/Program/CostSym.lean` | 2 |  |
@@ -199,7 +197,6 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
   - `mem_restWires`: ForgetBasis already has a forward mem_restWires in BasisForget. An iff under the same name would be ambiguous in files that open both namespaces, including the claimed Gidney2025 HoareConstAddCoherent. The name mem_restWires_iff is already used by the claimed Gidney2025 QftFramedParse.lean.
   - `uc_eval_X_eq`: The claimed Gidney2025 HoareLoop1Contract.lean opens ListDriver (… uc_eval_X_eq) by name, and the claimed Descent/Passes/TraceNorm.lean (formalrv-46) cites MeasureResetCore.uc_eval_X_eq. Neither copy can be removed.
   - `sgn_xor`: Each copy is about its own file-local sgn definition, and sgn itself is defined three times. This needs a definition merge first, not a theorem dedup.
-  - `sum_pairs`: There is no fitting existing general Finset module. The IQFTUniform copy sits behind Audit/Vanilla imports, and OddBinomial (a Grover example in no build target) should not import that. A new Core file would be needed.
   - `update_self (MeasAdder/State.lean copy)`: The claimed Gidney2025 files HoareCompareInverse and HoareCompareRelease cite FormalRV.Examples.MeasAdder.Spec.update_self, so that copy stays. Only the DictionaryLeg copy was removed.
   - `satisfiesKetStab_of_two_branches`: The two copies have different hypotheses (membership vs restWires = [w]). StabArm's proof depends on file-local forgetRest_blind_mem and resetAt_comm_X, and ListDriver derives its copy from its own list driver. Neither can move without other non-group lemmas.
   - `cEvalMeasPure1`: The proposed home DensitySem does not import UComUnitary (needed for proj_conjTranspose and pad_u_conjTranspose), and the proofs use the file-local outerOfMul. The SegCohD2Run copy is an n = 10 instance.
@@ -209,7 +206,6 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
   - `bodyM_basis`: About file-local bodyM defs (general n vs a separate n = 10 def). This needs a new shared Lookup module, and new files are disallowed when avoidable.
   - `bodyCom_pure`: Same as bodyM_basis.
   - `recC5`: Same as bodyM_basis.
-  - `drop_reifies`: Cannot be verified in this environment. SystemInstrumentPaths needs SystemInstrumentTrace and 55 other modules that have no .olean, and GuardedNamedPorts/Resources fails at import (stale MachineContract.weight). The three edited files were restored with git checkout and their mirror links re-created.
 
 
 ## Unsure
@@ -223,4 +219,3 @@ Consolidation needs a Lean edit and a compile check per group, so it runs after 
 - `smul_outer_product`: Not a duplicate; the name normaliser produced a false positive. MeasuredStageCoherence.lean:373 declares smul_outer_product₂ for two vectors u and v, which generalises MeasuredANDUncompute's one-vector lemma. Optionally the one-vector lemma could be derived as the case u = v.
 - `sum_split`: The statements differ. Gidney's copy splits range(2^(a+b)) into nested sums; GE2021's says ∑ over A, then over B, of F(Y + A*y) equals the sum over range(A*B). Gidney's is the A=2^a, B=2^b case of GE2021's after Finset.sum_comm and pow_add. Both are general Finset facts kept in audit folders, so the
 - `_note_scratch_collision`: This is a note about the run, not a duplicate group. The classifier reported writing dups/f.py, dups/names.txt, dups/stmts.txt and possibly dups/shard.json in the shared scratch dir before switching to dups/simnonex/. Sibling shards' files with those names may have been overwritten and may need rege
-- `root_work`: Not a duplicated fact; the checker grouped it as SIMILAR only after normalisation. The objects are shared (Input.timing, program.env, ReadoutAssembly.rootOps, both files opening the same namespaces), but the statements differ: ReadoutLower.root_work is the lower bound 1023516000 ≤ work (active plus 

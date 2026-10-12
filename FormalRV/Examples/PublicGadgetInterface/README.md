@@ -54,41 +54,15 @@ their separate proof obligations.
   conflicting carried interfaces are rejected. It does not claim to prove the declaration.
 * The independent VM checks the footprint, returned identities, record interface, nested
   private reservation and all existing machine constraints against actual execution. Its
-  call report includes the resolved authored interface. This audit still expands execution;
-  it is not the scalable Lean proof algorithm.
+  call report includes the resolved authored interface. This audit still expands execution.
   `--require-public-interfaces` refuses every gadget lacking a declaration, including unused
   gadgets. JSON output always lists missing public interfaces so coverage is reviewable.
-* `sys_gadget_interfaces` parses the actual file into Lean declarations at elaboration time,
-  using the project's existing expression and operand parsers. Parsing is the existing trusted
-  text-import boundary, not a kernel theorem about the parser.
-* `GadgetInterfaceSpec.MemoryEvidence` binds a public memory interface to an existing local
-  proof. The caller obtains that saved proof by projection, without rerunning a checker.
-  `Checks.lean` demonstrates this for the actual example's returned-ancilla interface.
-* `PublicProtocolContract.Certificate` quantifies over ready caller inputs, preserves unrelated
-  records through the canonical protocol frame rule, and proves the declared decoding and return
-  effects. A well-formed entry has a witness, so the universal theorem cannot rely on an impossible
-  entry condition. `PublicDecoderContract` supplies this proof for an arbitrary nonempty decoder
-  input, including the size-dependent decoder instruction. It imposes no fixed input-size cap.
-* `PublicRoutingContract` uses the existing primitive route predicate and transition over the
-  existing opaque call actions. Child entry invalidates touching caller routes, child return
-  exports none. Its sequential rule composes saved proofs without inspecting child bodies.
-* `PublicGadgetContract.Certificate` requires memory, all six services, protocol, and routing
-  evidence together. It closes through the existing `SymbolicCallContract.closeProved` rule.
-  `Boundary.lean` binds this evidence to the actual parsed `prepareReturn(0)` implementation and
-  proves the resulting caller has one opaque action. This is a concrete call certificate, not
-  yet a complete certificate for the example's whole parallel program.
-* `PublicVMResources.Certificate` additionally requires recursive public-contract coverage,
-  including quantified loop bodies, and the existing full physical/source resource certificate.
-  Authored minimum qubits/time must have a proof quantified over independently admitted retimings
-  and reorderings of the same instruction multiset. A run of the emitted schedule cannot satisfy
-  this lower-bound obligation by itself.
-* The old resource-only Lean reader **rejects** files containing this clause. It cannot silently
-  ignore the new obligations and claim a full resource certificate.
+
+No Lean module checks the files of this folder.
 
 ## Work still required
 
-The public proof obligations now have a common call boundary, but they are not automatically
-discharged for arbitrary compiled gadgets. Full whole-program instances and paper contracts remain
+Full whole-program instances and paper contracts remain
 to be constructed. Existing files without the clause retain their prior admission path; they have
 not been automatically migrated or newly certified. The VM still expands executions, and the
 canonical whole-program physical certificate is still required; this extension alone does not
@@ -99,18 +73,12 @@ outputs, and explicit allocation release through existing resource checks. They 
 the quantum state or fidelity of an output advertised as a magic state. No quantum-semantic
 conclusion should be inferred from a qubit identity in `returns`.
 
-No performance improvement is claimed for full GE2021 yet. The reusable memory bridge consists
-of projections and interface equalities; it does not expand loops or evaluate physical bodies.
-Only the one-instruction local example uses computation to establish its saved base proof.
+No performance improvement is claimed for full GE2021 yet.
 
 ## Validation (2026-09-17)
 
 * OCaml system-contract tests pass, including clause preservation through compilation and
   refusal of conflicting or malformed declarations.
-* Run the Lean manifest `proofs.json` with `scripts/system_resource_build.py` and `inputs.json`;
-  this includes explicit clean-proof checks and the actual SysProg input hash.
-  All eight registered modules pass. The subsequent freshness check reports zero stale modules
-  in 0.66 seconds; this checks cached artifacts, not a fresh rebuild or a new machine instance.
 * VM regressions cover public interfaces, nested routes, returned allocation readiness, ancilla
   preparation and variable decoder inputs. See `ftq_vm/test_public_interface.py` for deliberately
   false declarations and hidden-routing counterexamples.

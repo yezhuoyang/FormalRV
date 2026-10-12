@@ -22,15 +22,6 @@ The caller's two output gates finish at 6,100 ns, when it releases the outputs. 
 remains eight even though only four qubits are live at gadget return and two remain at program end.
 These are concrete schedule observations and upper certificates, not new universal lower bounds.
 
-`Proofs.lean` reads the actual text files. It constructs both entries with the general
-`CallBoundaryCoherence.enter_preserves` rule, obtaining actual borrowed views and canonical locks.
-For returns, it uses each gadget's canonical local certificate and an actual source prefix to
-establish the physical snapshot. It tests returning either the first or last active frame, each
-with a nonempty output, using `leave_coherent`. The remaining gadget keeps its actual borrowed
-view and private ownership. The return changes ownership without allocating or duplicating output
-qubits. This suite checks boundary composition; the separate CallReadiness example constructs a
-sequence of internal snapshot updates. A general combined nested trace remains a further obligation.
-
 Run from the repository root:
 
 ```sh
@@ -45,10 +36,11 @@ validates them at 1,100 ns with 4 qubits and 6,100 ns with 8 qubits, and refuses
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder.
+
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.CallBoundary.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

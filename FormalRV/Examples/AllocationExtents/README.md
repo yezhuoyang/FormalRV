@@ -12,8 +12,7 @@ The resource VM correctly accepts that physical trace. Resource readiness does n
 source allocation ownership. This is an intentionally invalid source fixture, not a supported
 program emitted by the fixed compiler.
 
-`Resources.admitted_target_spills` checks this distinction in Lean using both actual source text
-and the complete legacy resource certificate. No quantum-output difference is claimed after both
+No quantum-output difference is claimed after both
 ancillas have been discarded; the demonstrated defect is source ownership during preparation.
 
 The corrected compiler records physical extents, tied to their allocated bases. Preparation and
@@ -39,17 +38,10 @@ Preparation takes 1000 ns. At bandwidth 2, both requests overlap; the single H f
 request. At bandwidth 1, the second request overlaps that H but cannot overlap the first request.
 All allocations have explicit last-use releases, and historical names are distinct.
 
-`Bounds.preparation_work_floor` proves, for every independently admitted schedule of the same
-instructions, `2000 <= ancilla_bandwidth * completion_ns`. Thus the 2000 ns schedule is optimal
-on the bandwidth-1 machine. This lower bound does not fix candidate timestamps or order.
-The bandwidth-2 work floor is 1000 ns and need not equal its 1100 ns concrete upper bound.
-
 ## Evidence and reproduction
 
 - [AllocationExtent.lean](../../Compile/System/Protocol/AllocationExtent.lean): universal local count/containment/disjointness/refusal rules.
-- `Source.lean`: exported actual compiler inputs, checked against the QEC text in `Resources`.
-- `Resources.lean`: four complete resource certificates, including the intentional legacy control.
-- `Bounds.lean`: mandatory-work bound and constrained-machine optimality.
+- `Source.lean`: exported actual compiler inputs.
 - `compiler/test/allocation_extents.ml`: 15 compiler controls, including short/long surgery bands,
   stale physical bases, symbolic uncertainty and conditional ownership.
 - `ftq_vm/ocaml/test/cases/allocation_extents.cases`: independent executions and capacity/latency mutations.
@@ -58,21 +50,17 @@ Run the compiler fixture with `--export FormalRV/Examples/AllocationExtents` and
 input `FormalRV/Examples/PhysicalRanges/fast.sysprog` (paths relative to the repository root;
 when running from `compiler`, prefix both paths with `../`). Its test executable requires the
 flag plus both paths. `--export-old` is historical and must fail under the corrected compiler.
-Build `FormalRV.Examples.AllocationExtents.Bounds` with Lake. Run
+Run
 `dune runtest --root ftq_vm/ocaml`.
 
 This closes the demonstrated physical-band escape and descriptor-width omissions. It does not
 prove the complete OCaml compiler refines these rules for every source, establish encoded Y+
 preparation semantics, prove universal SSA generation, or admit guarded resource execution.
-The comparison theorem applies to checked normalized expressions; the entire OCaml arithmetic
-normalizer is not asserted equivalent to Lean's smaller artifact normalizer.
-
 ## Check this example
 
-The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.AllocationExtents.Resources
 dune runtest --root ftq_vm/ocaml
 ```
 

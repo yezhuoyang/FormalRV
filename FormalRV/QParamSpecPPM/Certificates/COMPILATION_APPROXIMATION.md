@@ -258,8 +258,7 @@ capture that offset. It now freezes free map parameters in the caller environmen
 The negative fixture proves the old quantum channels differ. Separate positive regressions pin
 the repaired source elaborator, target inliner, allocator and `BaseCom` interpretations, then
 prove channel equality for arbitrary caller wire values and dimensions. The concrete zero-error
-identity-junk obligation now succeeds. `QParamPPM/Substitution.lean` checks all three loop forms,
-nested binders and call maps, and proves freshness of generated binders.
+identity-junk obligation now succeeds.
 
 This example has no ancillas, records, measurements, or synthesis. The `X` frame is actually
 applied by the allocator. Freshness constraints and local frame correction therefore do not

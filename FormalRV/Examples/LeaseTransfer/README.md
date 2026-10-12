@@ -29,19 +29,6 @@ one gate and then releases it. The history case previously allocates five ancill
 data qubit, producing peak six. The later two-qubit callee retains that peak in the global ledger.
 Its local frame uses its own proved peak of two; it does not reset the global peak.
 
-`LifetimeLeaseRefinement` proves canonical execution transfer up to input-list permutation and
-entry readiness history. Its private-step rule depends only on the previous private leases and
-the same instruction. This yields exact private lease equality for the entire run, independent
-of borrowed ordering/history. `CallLeaseRefinement` constructs the existing local snapshot with
-actual leases and the callee's reference peak, and transports Finished to that snapshot.
-Every actual prefix can be constructed with a bounded local frame. No alternate interpreter or
-VM output is used as a Lean premise.
-
-The private-prefix test builds its local actions with the existing SourceServices.compile and
-CallMemory.certify, including their ordinary checks, and proves that its summary equals the
-summary exported by the admitted program. It exercises the generic actual_snapshot_prefix rule;
-it does not substitute a flattened anonymous memory model.
-
 Independent VM mutations reject a wrong output count, missing factory release, and use before
 return. Run from the repository root:
 
@@ -49,17 +36,13 @@ return. Run from the repository root:
 dune runtest --root ftq_vm/ocaml
 ```
 
-These are concrete upper-bound and ownership-refinement tests. They add no universal optimality
-claim. A complete dynamic simulation still needs to preserve the shared caller/borrowed view and
-clocks through interleaved internal steps and nested entry/return events, then compose protocol
-state through that trace.
+No Lean module checks the files of this folder.
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.LeaseTransfer.Proofs
 dune runtest --root ftq_vm/ocaml
 ```
 

@@ -43,16 +43,12 @@ The file check preserves code declarations, public dimensions, parameters and wi
 
 The exporter selects this gate only when loop binders change; formal-only and exact-source
 exports retain their existing format. Both certificate modes share `NativeScopedArtifact.CheckedData`.
-The public `CheckQecPlan.ps1` accepts both and keeps instance resource claims explicitly scoped.
 
 ## Acceptance evidence
 
 `compiler/test/fixtures/translation/NormalizationShadowed.qppm` combines a global/formal/loop
 collision with an occupied generated-looking name. `NormalizationNested.qppm` exercises ascending,
-head-first and descending loops with shadowing and enclosing-scope bounds. Their generated
-Lean files check actual source,
-target, code, native plans and freshness; `Audit.lean` rejects altered bounds, a deleted call,
-a changed call argument, global capture, altered capacity and changed loop direction.
+head-first and descending loops with shadowing and enclosing-scope bounds.
 These additional focused regressions
 do not alter the fixed release manifest; their actual exports live in `Examples/SourceNormalization`.
 
@@ -63,8 +59,7 @@ through the accepted control/call tree. This ledger does not add a sixth milesto
 
 Retained constructor coverage controls live in `CompilerExport/NativePlanCoverageControls`
 (sequence children/seams, preparation delivery, rotation rounds), `NativePlanOperandControls`
-(measurement factors, rotation axes, port order and scope), `ControlScope/Audit` (parameter
-branches and capture), and `SourcePasses/Audit` (loop/gadget admission). The native
+(measurement factors, rotation axes, port order and scope). The native
 `lowering_plan` suite covers failed-subtree refusal, guarded preparation, descending loops and
 retained calls. Dedicated native suites include `public_frames`, `embedded_scope` and
 `source_passes` for the remaining frame, embedding and source-admission cases.
@@ -74,20 +69,10 @@ of quantum semantic equivalence.
 
 ### D1 closure evidence (2026-09-19)
 
-- The targeted normalization build and all seven clean-proof gates pass, including six
-  mutation refusals. The formal-only `GlobalCapacity.ScopedResources` API remains compatible.
-- Both actual compiler exports regenerate identically, including the QEC text. They are
-  registered in `ReviewQecExamples.ps1` for regeneration and Lean checking.
-- `CheckQecPlan.ps1 -Source compiler/test/fixtures/translation/NormalizationShadowed.qppm
-  -CheckResources -Parameters @{n=3; qecLoop0=7}` succeeds, including source/output freshness,
-  the normalized artifact certificate, four-space allocation and physical reservation.
-  This is explicitly an instance result, not the D3 family theorem.
+- The formal-only `GlobalCapacity.ScopedResources` API remains compatible.
+- Both actual compiler exports regenerate identically, including the QEC text.
 - Native `global_capacity`, `lowering_plan`, and `compact_plan` regressions pass.
-- Retained coverage/operand, ControlScope, SourcePasses and formal-only resource controls build
+- Retained coverage/operand and formal-only resource controls build
   successfully (4,079 build jobs). Native `public_frames` passes 3,456 controls plus guarded
   relocation; `embedded_scope` and `source_passes` also pass.
 - Manifest inventory remains 51 registered QEC sources and 27 ordinary system inputs.
-
-Logs are in `compiler/_scratch/d1-audit-final.log`, `d1-public-shadowed.log`,
-`d1-native-regressions.log` and `d1-retained-controls.log`. Scratch logs are local evidence;
-the checked-in fixtures and workflow reproduce the checks.

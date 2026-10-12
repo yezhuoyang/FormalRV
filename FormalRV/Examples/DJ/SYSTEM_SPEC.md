@@ -38,12 +38,6 @@ Its program has `9*n + 9` resident data qubits and symbolic ancillary and record
 register widths. There are fourteen gadget definitions, but the only named
 specification is `spec factory`.
 
-[SystemSpec.lean](SystemSpec.lean) was written against an earlier declaration set:
-it expects program/gadget budgets and a witness including `n=2, a=1` that are
-absent from the current saved listing. Its old surface-round certificate and
-one-second program target must not be reported as a fresh certificate for these
-bytes. A 15,700 ns span printed on a round is not by itself a resource proof.
-
 From the repository root, this command exposes the missing contracts:
 
 ```sh

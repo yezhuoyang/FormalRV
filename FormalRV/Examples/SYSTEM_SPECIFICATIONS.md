@@ -122,27 +122,22 @@ lake build FormalRV.QParamSpecSys.AuthoredResourceSpec
 lake build FormalRV.QParamSpecSys.MachineUnitsTests
 lake build FormalRV.QParamSpecSys.NamedResourceSpecTests
 lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
-python scripts/artifact_checks/check_machine_input_cli.py --compiler compiler/_build/default/bin/main.exe
 ```
 
-The Python guard checks complete unit-bearing fields, header agreement, every actual gadget name,
-and agreement with sibling machine inputs. CI runs this guard. The Lean sweep uses the actual
+The Lean sweep uses the actual
 QParamSys header and QParamSpecSys contract readers on all 29 files / 313 gadgets. It checks
 declaration readability; it does not parse and prove every instruction body or admit every
-program budget. The CLI regressions confirm refusal without a machine, instruction changes
-when machine timing/footprint changes, and preservation of specs during regeneration.
+program budget.
 
 `NamedResourceSpec.lean` parses named blocks into the existing internal field vocabulary.
 Gadget prefixes remain only in that internal representation, preserving the existing proof
 connection and avoiding a second resource ledger. Indented resource clauses do not contribute
 to the file's top-level compiler resource report.
 `QParamSpecSys/AuthoredResourceSpec.lean` connects authored budgets to the existing verified
-resource ledger and schedule windows. The focused `DJ/SystemSpec.lean` and FTQVM
-machine/gadget/program proofs demonstrate actual admission at their stated scope. Their
-proofs are not transferred automatically to other examples. Full extraction/surgery semantic
+resource ledger and schedule windows. Full extraction/surgery semantic
 composition, factory encoding/fidelity and complete program admission remain separate proof
-obligations. `scripts/drivers/CheckSystemResources.ps1` includes the coverage, CLI and Lean reader checks
-alongside the existing focused resource certificates.
+obligations.
+
 ## Program entry points and empty libraries
 
 Every listing carries exactly one `spec program:` with explicit qubit and runtime
@@ -160,30 +155,9 @@ See [the Cuccaro explanation and regression](Cuccaro/README.md).
 The source parser refuses duplicate program declarations instead of replacing an
 earlier body. `compiler/test/program_completeness.ml` audits fresh R1/R2 output
 against source structure, includes deliberately erased-program/gadget controls,
-and compiles a real Cuccaro adder call in memory. The Python coverage check also
-compares checked-in `.qec` and `.sysprog` program bodies for accidental `skip`.
+and compiles a real Cuccaro adder call in memory.
 These checks supplement, rather than establish, semantic correctness or resource
 admission proofs.
-
-## First complete compiled-program certificate
-
-[The joint-Z program](QParamPPM/ZZ_RESOURCE_SPEC.md) now has a kernel-checked
-whole-program resource certificate: 26 physical qubits and completion at 125950 ns,
-with every machine capacity checked. Its independent scheduling bounds are at
-least 18 qubits and 13875 ns. The original authored budget is proved without being
-replaced by the measured values. This is a concrete witness instance, not a claim
-that all listed program and gadget budgets have been discharged.
-
-## Compiled proof corpus
-
-[Eight further compiled instances](SystemResources/README.md) now use one proof-producing
-command over the same canonical certificates. They cover frames, sequences, four loop trips,
-both static branch values, calls, readout, and the single-trip merge instances. The corpus
-includes actual completion and peak proofs, admitted witnesses for its scheduling lower bounds,
-and controls for a missing classical decoder and unsupported positive idle extraction.
-The linked table states each witness and machine assumption; it is not an all-parameter or
-whole-DJ/Shor claim. The read-only proof review and next semantic task are recorded alongside it.
-
 
 Machine-input correction: `cycle_ns` and `factory_tiles` are rejected. QEC cycle time is derived
 from the scheduled operations and available machine services. Factory physical workspace is an

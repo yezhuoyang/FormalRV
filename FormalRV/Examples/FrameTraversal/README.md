@@ -30,8 +30,6 @@ It is still possible that computing a concrete materialization or certificate is
 The inputs are the actual compiler-produced `PublicCalls` examples. The Lean transformation moves
 all ancilla addresses by 7 and both public record registers by 11, across the complete gadget table.
 The exporter preserves the machine and resource specifications and updates declaration bounds.
-All three resulting parsed files are definitionally equal to the transformed input files;
-`Resources.lean` checks these equalities and their canonical resource certificates.
 
 | Machine | Completion | Peak qubits | Reserved peak qubits |
 |---|---|---|---|
@@ -44,21 +42,6 @@ operands, workspace, reads and writes. Every address moves exactly once. It also
 machine, call contracts, returned ancillas, peak occupancy, and every actual/reserved service
 axis against the original execution. A control leaving the old declaration bounds in place
 fails `REGISTER_BOUNDS`.
-
-`Controls.lean` checks a real binder-capture distinction: resolving the outer `i = 13` before a
-loop binds `i = 2` yields address 15; injecting the unresolved frame expression yields address 4.
-It also checks that guards and exhausted fuel remain refused.
-
-## Lower and upper bounds
-
-[FrameTraversalBounds.lean](../../Compile/System/Physical/FrameTraversalBounds.lean) reuses `ProgramResourceBounds` to preserve mandatory work
-on every service axis. Its lower-bound theorem quantifies over independently certified candidate
-schedules of the relocated instructions, without assuming the original timestamps.
-
-`Bounds.lean` first relates the actual exported trace to the transformed source trace. It then
-proves that preparing eight qubits requires `8000 ≤ ancilla_bandwidth × completion_ns`, with
-bandwidth in qubits/us. At 4 qubits/us, every admitted schedule needs at least 2000 ns. The emitted
-parallel example completes in 4000 ns. This establishes a non-tight interval, not optimality.
 
 ## Scope
 
@@ -74,7 +57,6 @@ Reproduce from the repository root:
 ```sh
 lake build FormalRV.Examples.FrameTraversal.Inputs
 lake env lean --run scripts/emitters/export_frame_traversal.lean
-lake build FormalRV.Examples.FrameTraversal.Bounds
 python -m unittest ftq_vm.test_frame_traversal
 dune runtest --root ftq_vm/ocaml
 ```
@@ -84,10 +66,9 @@ The final VM suite passes 321 tests. Build and audit logs are under
 
 ## Check this example
 
-The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.FrameTraversal.Resources
 python -m unittest ftq_vm.test_frame_traversal
 ```
 

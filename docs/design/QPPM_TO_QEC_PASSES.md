@@ -51,7 +51,7 @@ The remedy is the same as for the front end:
 | Pass | Responsibility | OCaml | Contract |
 |---|---|---|---|
 | L0 parse | text → AST | `Qppm_parse` | none (syntax) |
-| L1 admit | names, scope, hygiene, effects, code selection | `Qppm_admission` (exists) | preserves the program; see `SourcePasses.lean` |
+| L1 admit | names, scope, hygiene, effects, code selection | `Qppm_admission` (exists) | preserves the program |
 | L2 order | call graph, dependency order, self-recursion admission | `Lower_order` (new) | every callee precedes its caller; cycles refused |
 | L3 desugar | `meas`, `forRangeH`, placed call, literal `ite` | `Lower_desugar` (new) | `Instrument.eval` equality |
 | L4 select | leaf → protocol request; data operands → `family[block][logical]` | `Lower_select` (new) | **quantum**: one template theorem per leaf rule |
@@ -250,7 +250,7 @@ semantics commutes with injective renaming (§4).
   - `frame` conjugates by `P̄`.
   - `magic` and `prepare |Y+>` replace a logical-ancilla block by the encoded state.
 
-  Loops, guards and calls are structural, as in `QecSystemControl.run`. Branches are compared
+  Loops, guards and calls are structural. Branches are compared
   as classical–quantum mixtures (sum over branches with equal observed records), so extra
   internal outcomes are marginalised by the observation map rather than hidden in a
   recognizer.
@@ -1523,9 +1523,7 @@ moves by `w`, and the port is marked consumed, so a later reference is refused.
 
 **Semantics (`QecSemantics.stmt`, new arm).** The ideal destructive readout of a single logical
 factor: the projective measurement of the model's logical `P̄`, one branch per outcome `b`. The band
-is written canonically: `c[lo] = b` and the rest of the band `0`, so its parity is `b`. This is the
-same ideal as `QecReadoutControl.leaf`, which already gives `measLogical` a projective semantics
-with a one-bit band.
+is written canonically: `c[lo] = b` and the rest of the band `0`, so its parity is `b`.
 
 Physically the block is destroyed, which the logical model cannot represent. Two things close the
 gap:

@@ -5,8 +5,8 @@
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
-These fixtures check the R2 maintenance implementation against the independent VM and the
-canonical Lean resource/protocol framework. The compiler emits actual stabilizer circuits;
+These fixtures check the R2 maintenance implementation against the independent VM.
+The compiler emits actual stabilizer circuits;
 there are no executable `idle_extract` instructions.
 
 `compiler/test/explicit_maintenance.ml` supplies a declared [[4,2,2]] code with XXXX and ZZZZ
@@ -41,33 +41,23 @@ the encoded-ancilla register, giving `4*blocks + 2` peak qubits for positive bat
 All encoded blocks and check ancillas are explicitly returned. At zero blocks, both the
 allocation and its matching return are absent; no phantom qubit or decoder is introduced.
 
-`Proofs.lean` recognizes every requested and inserted data-block round directly from the
-parsed emitted instructions. It reuses `Compile.SystemExtraction.checked_round_measures_code`
-to connect their measured observables to the exported source stabilizers. It also bundles
-the physical certificate with source completion, ownership, and service reservations.
-`Families.lean` proves the batch resource observations and complete release.
-
 `QParamSpecSys.ParameterScope` uses the existing materializer's expression closure. Its
 structural checker visits every declared gadget and every loop body, including zero-trip
 bodies. The generic transfer/substitution rules quantify over every supplied scalar witness.
 They do not establish numerical address disjointness for all parameter values. `SSAFrames` now
 proves injective addresses for arbitrary nested sequential/repeated namespace frames, including
-zero sizes. `ParametricSSA.lean` applies those rules to the actual parsed extraction call arguments,
-gadget writers, inserted maintenance writers, allocation sites, and register headers. It proves
-their address uniqueness and bounds for **every natural round count**, not just 1, 3, and 5.
-This covers that emitted extraction schema; it is not universal R2 allocator verification.
-The compiler's
-separate checks cover free scalar names, shadowing loop binders, duplicate declarations,
+zero sizes.
+The compiler's separate checks cover free scalar names, shadowing loop binders, duplicate declarations,
 unknown calls, arity, and all scalar payload fields. The printer no longer invents parameters.
 
-Run from the repository root, with OCaml/dune and Lean on PATH:
+Run from the repository root, with OCaml/dune on PATH:
 
 ```text
 python -m unittest ftq_vm.test_compiled_maintenance
 dune runtest --root ftq_vm/ocaml
 ```
 
-Circuit/parameter mutations are rejected in Lean. The capacity, dependency and lifetime
+The capacity, dependency and lifetime
 mutations of `ftq_vm/test_compiled_maintenance.py` are rejected by the Python VM. Of those that
 are cases of `ftq_vm/ocaml/test/cases/compiled_maintenance.cases`, the resource VM refuses all
 but the dropped route of `rounds_1`, which it validates and counts under `gate_without_route` in
@@ -83,80 +73,23 @@ still requires an ownership interface; the compiler refuses that ambiguous maint
 Conditional allocations are not unconditional outputs. A later use needs an explicit
 ownership join; branch-local patch/seam capabilities are not exported after the guard.
 
-`MixedSourcePlan` now constructs nested source plans automatically, including each loop trip and
-each call's exact entry and return. A general source-determinism theorem ties the primitive erasure
-to `SourceServices` admission. See [source plan checks](../MixedSystemCalls/SOURCE_PLANS.md).
-Deriving the entire mixed physical/protocol execution solely from local callee contracts, without
-checking a global run, remains open. Plan generation and finite execution checks do not establish it.
 The current symbolic scheduler retains conservative schedules; no optimality claim is made.
-
-`Quantum.lean` now strengthens the per-check observable result to the exact ideal instrument
-of the explicit maintenance circuit. It reflects each source text, checks the source code,
-proves each child round locally, and composes the children through
-`Compile.MaintenanceQuantum.check_chunks`. Every syndrome branch is covered: for an input
-fixed on both sides by the signed source stabilizers, the all-zero branch returns the same
-density and every branch with a nonzero syndrome is the zero matrix. The density includes
-all eight data qubits, so the maintained block may be entangled with the other block.
-The same program's existing certificate supplies all machine service bounds and resource
-observations: 9 qubits and 19400 / 50200 / 81000 ns for 1 / 3 / 5 rounds.
-
-The reusable theorem permits arbitrary code declarations, block offsets, ambient widths,
-and round counts when the executable local checks pass. It supports signed and non-CSS
-rows through the existing retained-word instrument. The companion
-`../SignedExtraction/Maintenance.lean` applies it to actual five-qubit and YY outputs under
-different machine profiles, including the negative-sign examples with two and three rounds.
-The compiler's uniform maintenance-insertion policy, the correspondence between the retained
-word instrument and an independent physical-wire quantum semantics, runtime-guard composition,
-and universal compiler SSA preservation remain separate obligations. No physical noise
-correction or decoder implementation is inferred from ideal codespace preservation.
 
 `ftq_vm/test_maintenance_quantum.py` runs full-program VM resource admission plus an independent
 small state-vector simulation of the actual gate instructions. It tests a logical Bell pair across two
 blocks, every individual nonzero-syndrome position, and an all-negative branch. Removing a
 sign gate changes the syndrome despite remaining resource-feasible. An input outside the
-codespace is disturbed, as required. Floating-point observations are regression tests and
-are never accepted as Lean proof inputs.
+codespace is disturbed, as required. Floating-point observations are regression tests.
 
 R2 currently consumes the in-memory QEC AST. Its code argument must now exactly match the
-input's code declaration. The reproduced text/export association is checked by the auditor;
-it is not a theorem about reparsing arbitrary edited `.qec` text through the OCaml CLI.
+input's code declaration.
 The overall formalization goal remains incomplete.
-
-## Independent primitive-word bridge (2026-09-12)
-
-[MaintenancePrimitives.lean](../../Compile/Extraction/MaintenancePrimitives.lean) connects the existing independently addressed X/Y/Z and
-signed-phase matrix reader to `MaintenanceQuantum.run`. Its equality holds for arbitrary input
-matrices and every outcome list, including failure on a wrong outcome count. The generic monadic
-fold retains check order and multiplicity; the source recognizer and primitive reader must both
-accept every actual check. It reuses the existing primitive matrices, preparation/readout and
-partial trace. No probability, matrix equality or VM observation is assumed as a proof premise.
-
-`PrimitiveQuantum.lean` applies this bridge to the actual compiler-inserted maintenance at block
-offset four for one, three and five rounds. The imported `Quantum` file supplies exact source
-text/code and complete output partitions, and its resource companion still checks the same full
-SysProg. All eight data qubits are retained in the matrix, including entangled spectators.
-`../SignedExtraction/PrimitiveMaintenance.lean` adds the positive/negative five-qubit and YY
-instances, a normalized nonzero negative-YY input, an impossible syndrome branch, and controls
-for outcome arity and an invalid scratch register.
-
-Validation: 40 clean gates across the new core and two example modules, at 4000 MB. The focused
-independent maintenance suite passes 35 tests. `compiler/_scratch/resource-review/`
-`maintenance-primitives-quantum-vm.json` records seven full VM/quantum cases and fourteen
-QEC/SysProg hashes. Logs are `maintenance-primitives-final.log`,
-`compiled-maintenance-primitives-final.log`, `signed-primitive-maintenance-final.log` and
-`maintenance-primitive-vm-regression.log` in the same directory.
-
-This closes the ordered primitive-word composition link for these maintenance circuits under
-the existing virtual primitive and preparation/readout contracts. A full physical-wire allocation,
-reset/readout implementation bridge, continuous-protection insertion policy and universal
-QEC/SSA compiler correctness are still separate obligations. No noisy decoder guarantee follows.
 
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
-lake build FormalRV.Examples.CompiledMaintenance.Proofs
 python -m unittest ftq_vm.test_compiled_maintenance
 ```
 

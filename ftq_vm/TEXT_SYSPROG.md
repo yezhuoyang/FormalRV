@@ -18,7 +18,7 @@ coordinates, and more than 256 active calls refuse. Expansion limits, declared
 call spans, record checks and allocation ownership remain enforced.
 
 `FormalRV/Examples/CompiledTextGuards/*.symbolic.sysprog` contains machine-specific upper and
-lower formulas proved in Lean for all loop counts. VM testing changes only `witness n=...`.
+lower formulas for all loop counts. VM testing changes only `witness n=...`.
 The VM still checks each realized upper budget and its independent lower-bound evidence.
 Per-call services and private-qubit reservations use that call's evaluated specification.
 
@@ -32,15 +32,12 @@ python -m unittest ftq_vm.test_sysprog
 The first command reports 4 peak physical qubits and 6000 ns completion. Omitting `run-sysprog`
 also works when the first argument ends in `.sysprog`. Python's standard library is sufficient.
 
-There are three independent sources of evidence:
+There are two independent sources of evidence:
 
 1. Hand calculations in `FormalRV/Examples/SystemAudit/expected.json` and the source comments.
 2. `sysprog.py`: its own parser, natural arithmetic, loop/call expansion, physical ownership ledger,
    record/route checks, and chronological service sweep. It imports no compiler, Lean evaluator,
    legacy VM cost model, or expected results.
-3. `FormalRV/Examples/SystemAudit/Proofs.lean`: the canonical `sys_certify_resources` command reads
-   each actual file. Kernel-checked observations and lower bounds use `TextResourceAudit.lean`,
-   `ProgramResourceBounds`, and existing lifetime/protocol/machine proofs. No VM output is a premise.
 
 `sys_certify_resources from "path.sysprog"` retains the materialized order.
 `sys_certify_scheduled_resources from "path.sysprog"` additionally proposes chronological event
@@ -48,11 +45,6 @@ ordering with original IDs as the tie-breaker. The existing `IndexedSchedule`/`S
 certificates check every ID occurs once, preserve each named quantum and record stream, and rerun
 the same full admission. Sorting itself is not trusted as a proof. The concurrent private-call
 example uses this form; simply concatenating its two bodies would move time backward.
-
-The audit verifies that the hand manifest and authored Lean observation agree, compares the VM
-result, optionally builds dependencies and freshly elaborates the proofs, checks proof-gate output,
-and records input hashes. Fresh elaboration matters because Lake does not track external `.sysprog`
-inputs. Files changing during the run cause failure. A JSON report records checks; it is not a proof.
 
 ## Machine, time, and bandwidth
 
@@ -160,16 +152,14 @@ complete DJ/Shor programs and compiler-wide automatic idle coverage remain work 
 The new small machine and factory numbers are artificial test assumptions, not published estimates.
 
 `python -m unittest ftq_vm.test_idle_maintenance` runs these maintenance examples and seven invalid
-controls. The final composed source certificate
-retains all completion, ownership, memory, and service companions. See
+controls. See
 `FormalRV/Examples/IdleMaintenance/README.md` for hand calculations and the precise proof boundary.
 
 ## Compiler scheduling audit
 
 The additional 26 OCaml-emitted fixtures under `FormalRV/Examples/SystemScheduling`, including
 concrete parallel schedules and capacity-limited variants, are cases of the resource VM's test
-(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). Eight have matching universal runtime lower bounds; an additional Lean
-theorem proves an arbitrary-count source loop bound independently of its printed period. See that
+(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). See that
 folder's README for the hand calculations and the exact remaining gadget-composition boundary.
 
 `FormalRV/Examples/GadgetServices` holds five additional hand-authored files:
@@ -185,8 +175,7 @@ Both Lean resource proof commands now require `SourceOwnership.Certificate` in a
 primitive admission and source-completion bounds. This closes the case where primitive gates
 on a shared borrowed qubit are disjoint but their enclosing call spans overlap. The source
 certificate retains all bounded loop trips and checks nested calls in their own scopes, using
-canonical call expansion for footprints. The `LifetimeInterleaving` suite tests this boundary
-and derives concurrent lifetime and service admission from local gadget runs. The independent
+canonical call expansion for footprints. The independent
 VM already enforced this exclusion; its output is never a Lean premise.
 
 `CallLifetimeContract` now accompanies every source-call service layout. It binds the local
@@ -219,7 +208,7 @@ The VM reports `peak_qubits` for physical allocation and `reserved_peak_qubits` 
 admission. Call reports include `private_reservation_qubits`. Rejections identify
 `CALL_QUBIT_CAPACITY`, `PROGRAM_MEMORY_BUDGET`, or `GADGET_MEMORY_BUDGET`, with the event time,
 required capacity, and limit. `FormalRV/Examples/CallMemory` holds nine
-hand-calculated files and kernel-checked negative controls. The overlap case uses two physical
+hand-calculated files. The overlap case uses two physical
 qubits but reserves four; a two-qubit machine must reject it. These tests are important because
 the previous VM and Lean checker both accepted that incorrect policy.
 
@@ -270,8 +259,7 @@ The generic entry rule also preserves ReadySnapshot without changing physical le
 active local states. An admitted opaque entry implies physical readiness of its borrowed inputs.
 The five CallReadiness files test zero/nonzero entry, different readiness histories, a larger
 historical peak, and two active calls. An early-entry mutation is rejected independently by the
-VM. The Lean control explicitly proves that equal normalized states are insufficient for an
-instruction before entry. Full internal-step/nested/protocol refinement is still required.
+VM. Full internal-step/nested/protocol refinement is still required.
 
 
 ### Exact private lease refinement
@@ -291,15 +279,6 @@ and protocol simulation. The VM remains independent and its output is not a proo
 
 
 ### Active call separation and internal steps
-
-The CallReadiness, CallReturn, and LeaseTransfer audits require canonical prefix-separation
-proofs. CallReadiness also checks actual borrowed entry views and six internal physical steps of
-two simultaneously active gadgets. The Lean internal-step rule reconstructs the callee partition
-from exact borrowed readiness plus private ownership and preserves foreign leases. It does not
-assume that a global physical step was accepted. The older examples supply concrete intermediate snapshots as independent controls. A new chain
-constructs six successive snapshots from one initial snapshot with CallInternalSnapshot.update,
-then applies both canonical returns. Generic assembly of a complete mixed nested trace, including
-caller operations and entry/return coherence for arbitrary active frames, remains a proof task.
 
 The Python VM admits a flattened four-qubit, 1300 ns primitive schedule while rejecting its
 overlapping shared-input gadget version (`CALL_OWNERSHIP`); the resource VM validates both
@@ -341,8 +320,7 @@ The compiler now preserves empty symbolic record bands at base zero. Inclusive e
 `[base+(1-count):base+count-1]` with natural subtraction, so an empty source band cannot become
 the singleton `c[0:0]`. Ordinary operand parsing still rejects empty ranges. Guard predicates use
 empty-band parity semantics in the ideal, dependency and path audits. The
-[source-linked selector audit](../FormalRV/Examples/SelectorTransport/README.md) proves the
-endpoint arithmetic in Lean and tests the actual compiler output against its QEC input.
+[source-linked selector audit](../FormalRV/Examples/SelectorTransport/README.md) tests the actual compiler output against its QEC input.
 
 ## Static SSA audit for retained guards
 
@@ -360,13 +338,9 @@ history is not a schedule obtained by executing incompatible branch states toget
 
 `FormalRV/Examples/GuardedInstrument/nested_ssa.sysprog` exercises loops inside calls inside a
 loop. The static audit checks 100,000 operations with 25,000 guard sites without exploring their
-2^25000 choices. Lean's SystemPotentialSSA proves the source-execution coverage theorem, and
-PotentialSSA.complete_ssa proves success and SSA for every natural loop count in this example.
-The independent VM audit supplies no premise to those Lean proofs.
+2^25000 choices.
 
-The nested example now also has explicit `qubits_min` and `runtime_min` clauses. Its
-`NestedResources.lean` proof establishes a physical resource family for every loop count:
-one qubit, a 4000*n ns concrete upper bound, and mandatory decoder/classical work floors.
+The nested example now also has explicit `qubits_min` and `runtime_min` clauses.
 At n=3, the authored runtime interval is 6000–12000 ns. This does not replace the independent
 opaque call-interface and service checks in the VM.
 
@@ -376,20 +350,14 @@ of those per-path evidence bounds in `lower_bound_evidence`. These are operation
 measure/decode dependency and service-work floors, never simulated finish times. Failure on
 an empty/skipped path rejects the claim; exceeding the path limit returns an error, not a partial
 certificate. Single-path execution retains its refusal to certify a guarded lower claim.
-The all-path audit is deliberately bounded; the Lean loop proof uses quantified local contracts.
-
-`NestedCalls.lean` now connects the actual nested guarded source to opaque contracts at both
-call levels for every loop count. Exact reification identifies each exported batch with its
-own child contracts; full call reservations and the existing physical/SSA proof are retained.
-This is an explicit Lean composition proof, not automatic admission of arbitrary guarded sources.
+The all-path audit is deliberately bounded.
 
 The additional `GuardedInstrument/closed_private_calls.sysprog` is an unguarded release control
-with a standard full Lean resource certificate and an independent VM audit. Four calls borrow
+with an independent VM audit. Four calls borrow
 one data qubit and each prepare/release two ancillas. The machine uses 137 ns gates, 900 ns
 preparation, and an ancilla capacity of 3 qubits/us. Expected physical and reserved peaks are
 both 3, physical finish is 6554 ns, and the final call returns at 7217 ns. Its explicit 900 ns
-lower claim comes from mandatory preparation latency. The private-block memory proof is
-quantified separately, and its concrete action list/final ledger equal the source certificate.
+lower claim comes from mandatory preparation latency.
 `ftq_vm/ocaml/test/cases/closed_private_calls.cases` checks counts 0/1/4/31 and negative controls for bandwidth
 volume, missing releases, release readiness, borrowed-port locks and whole-call overlap.
 
@@ -397,7 +365,5 @@ volume, missing releases, release readiness, borrowed-port locks and whole-call 
 size on each occurrence while retaining all four caller data qubits. With 211 ns gates,
 1100 ns preparation, two gate slots and 3 qubits/us ancilla bandwidth, its n=4 witness peaks
 at seven qubits, finishes physical work at 7328 ns and returns its last call at 8017 ns.
-The full Lean source certificate proves the declared 1100 ns/four-qubit lower bounds and
-8017 ns/seven-qubit upper bounds. Its generalized memory proof separately covers every n.
 `ftq_vm/ocaml/test/cases/multiport_private_calls.cases` adds eighteen cases, including an untouched data port that
 may execute during call slack only when a third whole-window gate-service slot is available.

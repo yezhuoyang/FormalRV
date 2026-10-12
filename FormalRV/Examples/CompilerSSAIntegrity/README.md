@@ -45,16 +45,6 @@ expansion relation, including calls and loops. It requires successful source
 materialization and the full canonical resource certificate; neither is assumed
 to follow automatically from OCaml compilation.
 
-[TraversalIntegrity.lean](../../QParamSpecSys/SSA/TraversalIntegrity.lean) proves primitive-loop expansion length for
-arbitrary natural trip counts. Its `2^63` regression theorem does not enumerate
-the loop or prove that executable materialization can handle that size: it proves
-that a successful materialization cannot return only the preceding operation.
-
-`Proofs.lean` builds a resource certificate from `distinct.sysprog`, proves the hand
-observation, and applies the universal SSA theorem to that actual certificate.
-The existing canonical certificate continues to enforce machine services,
-lifetimes, routing, record readiness, factory demand, and authored budgets.
-
 ## Paper readiness
 
 The current paper targets do not yet support physical-resource conclusions:
@@ -65,31 +55,14 @@ The CainXu2026 run was interrupted after substantial runtime and memory use,
 without a compilation result. The runs used the explicit Shor example machine
 solely to exercise the compiler, not to assert paper hardware assumptions.
 
-`compiler/_scratch/resource-review/PAPER_SYSTEM_READINESS.json` records source and
-target hashes, exact refusals, and the diagnostic machine hash. Complete paper
+Complete paper
 proofs require current admitted artifacts, faithful QEC/quantum refinement, and
 resolved paper parameters/tables and architecture assumptions. The existing
 program-level gate-count proofs are not physical time/qubit proofs.
 
-The reproducible combined checkpoint is
-`compiler/_scratch/resource-review/SSA_INTEGRITY_AUDIT.json`. Its `goal_complete`
-field intentionally remains false: passing these checks does not close universal
-QEC compiler correctness or the three complete paper proofs.
-
-The settled checkpoint passed 48 VM examples, 164 Python tests, and 17 fresh
-Lean cleanliness checks, reproduced all 12 compiler maintenance artifacts, and
-detected no source drift. The full OCaml `dune runtest` suite also passed in the
-isolated `_build_ssa_integrity` build directory. The first combined audit was
-correctly rejected for fixture edits during its run; the settled rerun above is
-the report to use.
-
 ## Check this example
 
-The local [Proofs.lean](Proofs.lean) states the checked obligations. From the repository root:
-
-```sh
-lake build FormalRV.Examples.CompilerSSAIntegrity.Proofs
-```
+No Lean module checks the files of this folder.
 
 Use the parameters and machine declared by this example. Negative controls are
 expected to be refused; a passing component check is not a full-paper resource result.

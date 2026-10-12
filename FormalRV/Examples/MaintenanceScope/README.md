@@ -29,17 +29,6 @@ These are concrete admitted upper bounds, not optimality claims. Every file incl
 machine specification and program resource specification. Capacities for routing, ancilla
 preparation, gates and decoding are checked together with classical bandwidth and lifetimes.
 
-`SystemDecodeBatchScope` reuses `IndexScope.independent`, `RangeEncoding` and `DecodeBatching`.
-It proves exact record operands, one batch per original record, original round count, inherited
-start time, bandwidth, one decoder slot per job, slot separation, and successful ideal quantum
-identity of nonempty decoder services. Source-authored atomic decoding still requires its own
-semantics; this batching rule applies to compiler-owned complete maintenance rounds.
-
-`Certificate.lean` reads the actual emitted decoder and proves its record coverage for every
-natural round count, without enumerating iterations. The three whole-program resource
-certificates use the printed witness and all canonical checks. The decoder's ideal identity
-does not establish noisy decoder fidelity or justify ignoring protocol readiness.
-
 Independent VM tests exercise zero rounds, partial tails, three latency/batch regimes, all
 used service capacities and premature decoder completion. They also compare the complete
 ideal syndrome instrument across the three machines on an input with a nontrivial syndrome.
@@ -47,15 +36,13 @@ An unused shadow in a zero-origin round body happens to preserve execution; the 
 that distinction rather than confusing VM admission with the compiler's stricter scope rule.
 
 Regenerate with `maintenance_scope.exe OUTPUT_DIRECTORY`. Validate with
-`lake build FormalRV.Examples.MaintenanceScope.Certificate` and
 `python -m unittest ftq_vm.test_maintenance_scope`.
 
 ## Check this example
 
-The local [Certificate.lean](Certificate.lean) states the checked obligations. From the repository root:
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-lake build FormalRV.Examples.MaintenanceScope.Certificate
 python -m unittest ftq_vm.test_maintenance_scope
 ```
 
