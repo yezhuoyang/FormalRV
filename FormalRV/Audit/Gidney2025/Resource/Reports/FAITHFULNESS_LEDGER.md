@@ -91,8 +91,10 @@ placement and timing are part of the approved extension (P4).
 
 ### G-A2: Assumption 2
 
-The top row's `Pr[…] ≥ 1/8` holds under `Assumption2Gap u δ` with `δ ≤ 1/4`. Nothing in the audit
-proves it.
+The top row's `Pr[…] ≥ 1/8`, on the event that the two record words as recorded (the measured
+frequencies; finding S14, 2026-10-11) form an Ekerå–Håstad good pair with the first word nonzero, holds
+under `Assumption2Gap u δ` with `δ ≤ 1/4`; its `requires` now includes that the primes are a residue
+system (65th conjunct; finding S12). Nothing in the audit proves `Assumption2Gap`.
 
 ### Errors, kept separate
 
