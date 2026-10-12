@@ -79,6 +79,7 @@ gradual, trust path first.
 | 2026-10-11 | `test_execution_inputs` and `test_ocaml_resource_mutations` (22 of their 24 tests, 152 OCaml VM runs with the Python VM as cross-check): 86 cases of `execution_inputs.cases` and 66 of `resource_mutations.cases`. The two tests left out tested the Python launcher (`python -m ftq_vm run-symbolic`, the hashes of `symbolic.py`), which goes with it. A case may require a text in a field or its absence (`contains PATH | TEXT`, `lacks PATH | TEXT`), used for the one message a test read | −2 | 333 |
 | 2026-10-11 | `test_expression_sharing` (6 tests, 29 OCaml VM runs, the Python VM as cross-check): 29 cases of `expression_sharing.cases`. A field path may end in `length` (the bytes of a text), so the bounded diagnostic keeps its bound (`message.length<=2199`) and its mark | −1 | 332 |
 | 2026-10-11 | Nine more scripts with no user: six of `scripts/validation` (two drawing tools, `ppm_qiskit_validation`, `check_g25_qft_basis`, and the two coherent-select Qiskit checks, which read the removed `PyCircuits/qasm/`), the two July demos of `FormalRV/Shor/CFS` and `FormalRV/Arithmetic/ObliviousRunwayAdder/verify_qasm.py` | −9 | 323 |
+| 2026-10-11 | Three checks whose inputs are gone: `scripts/checks/check_claims.py` (read `claims.yaml`, not in the repository), `audit_liveness.py` (its file list names deleted modules), `check_arith_dead_code.py` (a consumer count the code map gives; it scanned the removed `Exercise/programs`) | −3 | 320 |
 
 ## The test modules that remain (2026-10-11)
 
