@@ -166,3 +166,136 @@ Items 1 to 4 are the outside review's list (`peak_probes/README_H.md`, with its 
 2. Classical memory is left flat (section 4a). Should it get its own staircase, in a separate step
    with its own gate?
 3. Is the `a4` refusal to be fixed now (it is independent of H)?
+
+## 9. Design T: the tail of a trip (PROPOSAL, 2026-10-12, formalrv-47 for formalrv-3d; not prototyped)
+
+This is item 1 of section 6, "the shape of one trip", in the one form that needs no curve to be
+repeated: a trip in flight is charged what it can still hold at its age, not its peak.
+
+### 9.1 Why (MEASURED on Gidney2025, compiler only)
+
+The adder's carry cell (`gidneyInterior`) spans 489,619 ns. For its first 150,250 ns it holds one
+`|AutoCCZ>` request, 29,961 qubits (5,625 for the nine blocks, 24,336 of factory workspace, released
+when the state arrives); after that it holds a few thousand. The machine of the current point
+(1,048,000 qubits) has about 41,000 qubits beyond the data and its maintenance. Two cells overlap
+only by the next cell's request beside the current cell's surgery, about 35,000 qubits at any
+instant, but H charges `o * unit` = 2 x 31,000, so the scheduler (which mirrors the VM:
+`Sysc_schedule.pipeline`, `most = budget / live_peak`) keeps the cells apart. With 40,000 more
+qubits the same program and compiler overlap them: the loop's period goes from 489,619 to 339,369
+ns, an addition from 35.9 to 31.5 ms, a prime from 58,470,463,800 to 56,433,936,510 ns (-3.5%).
+The rule below gives that at 1,048,000 qubits, and applies to every pipelined loop whose trip
+releases most of its qubits before it ends.
+
+### 9.2 What a summary carries
+
+One more field, `tail : (Z.t * int) list option`. `Some [(t_1, u_1); ...; (t_k, u_k)]`, times
+increasing from `t_1 = 0` and relative to the summary's start, levels strictly decreasing, `k <= 8`:
+
+    for every valuation and every instant at local time s >= t_i, the frame holds at most u_i qubits.
+
+So `u_1` is the peak and the function `tail(t) = u_i` on `[t_i, t_{i+1})` never increases. `None`
+means "no information": every use below then takes the peak, which is today's charge.
+
+- **Where it comes from.** `sweep` already walks the frame's memory events in time order and keeps
+  the running level; `tail` is the suffix maximum of that level (one backward pass over the same
+  sorted list), never below `max(0, retained)`. It is cut to 8 steps by raising levels (a step is
+  merged into the step before it, which is higher): an upper bound stays an upper bound.
+- **When it is `None`.** When an event time of the frame is not exact as an offset from the
+  frame's start: a statement has moved the frame's base (`sweep`'s `lower` is given, or the frame is
+  `inexact`), or the frame was laid from a gap base. Laid times are then upper bounds of the true
+  ones, and a level read at "age t" could be read too late.
+- **Size.** At most 8 pairs per summary; a kept summary (call cache, arm memo, case memo) grows by
+  that. No site, no symbol: renaming, translation by a template and substitution of parameters
+  copy the field.
+
+### 9.3 The rule for one region of an `every` loop
+
+With section 3's names, `tail` the body's field, and `T(t) = max(kept, tail(t))` for `t < width`
+(`kept` from `width` on), the region is charged
+
+| Step | Amount | When | How many |
+|---|---|---|---|
+| a trip has started | `+kept` | `j*p` | j = 0 .. n-1 |
+| a trip is in flight | `+(T(j*p) - kept)` | `j*p` | j = 0 .. o-1 |
+| one of the last trips has ended | `-(T((o-1-k)*p) - kept)` | `min(duration, width + (n-o+k)*p)` | k = 0 .. o-1 |
+| the region ends (as today) | `retained_total - n*kept` | `duration` | 1 |
+
+and its peak is `(n - o)*kept + sum over j < o of T(j*p)`: `unit` for the youngest trip, the tail
+at one period for the one before it, and so on. H is the case `T = unit` on `[0, width)`.
+
+T applies where H applies (section 3's list) and, in addition, the trips' starts are exact: the
+body has no moved base. Otherwise H stands.
+
+### 9.4 Soundness
+
+Claim: at every instant, for every valuation, the curve of 9.3 is at least the qubits the region holds.
+
+1. *Ages.* An `every` loop starts trip j exactly `j*p` after the region's start (no moved base, no
+   gap base). At time t let J be the last trip started and x = t - J*p >= 0. Of the trips still
+   running, the i-th youngest (i = 0 for the youngest) has index at most J - i, so its age is at
+   least x + i*p >= i*p. This holds whichever younger trips have already ended.
+2. *One trip.* A running trip of age a holds at most `tail(a)` (9.2), and `tail` never increases, so
+   the i-th youngest running trip holds at most `tail(i*p) <= T(i*p)`. An ended trip holds its
+   retained storage, at most `kept`.
+3. *The sum.* With S trips started and R of them running, the region holds at most
+   `(S - R)*kept + sum over i < R of T(i*p) = S*kept + sum over i < R of (T(i*p) - kept)`. Every
+   term of the last sum is nonnegative, so the bound grows with R.
+4. *Counting.* S is at most the `+kept` steps fired (starts are exact). R is at most
+   `min(S, o) - D`, D the down-steps fired: F1's lemma, as in section 4 (at most `o` run at once;
+   down-step k fires no earlier than trip `n-o+k` ends). The curve after D down-steps is
+   `A*kept + sum over i < min(A, o) - D of (T(i*p) - kept)`: the down-steps remove the terms of the
+   highest ranks first, which is what the end of the oldest running trip does to the ranks.
+5. *Never above H.* `T <= unit`, term by term. So no check that passes with H can fail.
+6. *Seams, same instant, classical memory:* as in section 4, unchanged.
+
+The argument uses nothing about the body but the sentence of 9.2. That sentence is the soundness of
+the frame's own peak, read at each instant instead of at the maximum: the level `sweep` keeps bounds
+the frame's qubits at every exact time, a child being a box (or, below, a decreasing curve) that
+bounds it.
+
+### 9.5 How `tail` composes
+
+The three places where the flat charge is taken today:
+
+- **A call.** Today the caller lays a box at the callee's charged peak over the call's span. With a
+  callee `tail`, it lays the decreasing curve: `+u_1` at the call's start, `-(u_i - u_{i+1})` at
+  start + `t_{i+1}`, and the step down to the retained storage at the end, as now. A call is laid
+  at an exact time or from a moved base; in the second case the box stands (the callee's age is not
+  known), which is `tail = None` for this use. Where a declared contract replaces the measured
+  peak, `u_1` is the contract's figure and the later levels are the measured ones, each capped by
+  it. Without this step the rule does nothing for Gidney2025: the loop's trip is one call, and a
+  box at the cell's peak has a flat tail.
+- **The join of a `case`'s arms** (and of residue classes): the pointwise maximum of the arms'
+  tails, each shifted to the join's start (an arm that starts later keeps its first level before
+  its start). A maximum of non-increasing functions never increases. One arm with `None` gives
+  `None`.
+- **A nested `every` region.** Nothing to compose: the region lays its steps (H's or T's) as events
+  of the frame that holds it, and that frame's `tail` is the suffix maximum of all its events. The
+  region's own summary carries `None`.
+
+A `step` loop's trips run one after another, and its charge `(count-1)*kept + peak` is unchanged;
+its body's `tail` is not used.
+
+### 9.6 What the compiler has to mirror
+
+`Sysc_schedule.pipeline` bounds the trips in flight by `most = budget / live_peak` and raises the
+unit's live peak by `overlap * live_peak`; both become the sum of 9.3 over the placed segment's own
+live profile (the scheduler already superposes the copies exactly for C6, `superposed`). A packed
+call is "its private ancillas live over its window" (`place_call`); it needs the callee's tail as
+the VM lays it. The compiler may be less precise than the VM, never more: a listing whose trips
+overlap more than the VM's rule admits is refused by the VM.
+
+### 9.7 Tests (to write with the code)
+
+1. *Against written-out loops.* For generated bodies (requests and releases at random offsets,
+   calls of small gadgets, a nested loop, a `case`), periods and trip counts, compare the loop form
+   with the same trips written out statement by statement, which the frame checker charges event by
+   event: the loop's `peak_qubits_upper_bound` is never below the written-out one (soundness), and
+   never above H's (9.4, item 5). The 35 probes of section 5 run again with both properties.
+2. *Exactness where expected.* A body whose level never rises after its maximum (a request, then
+   releases) gives the written-out figure at every pitch.
+3. *Fallbacks.* A body with a moved base, a trip laid from a gap base, and a call laid from a moved
+   base each keep H's figure exactly.
+4. *Kept summaries.* The call cache, the arm memo and the case memo hold the field: memo on, off
+   and check mode agree.
+5. *The papers.* GE2021 and Gidney2025 listings: figures move downwards only, verdicts do not change.
