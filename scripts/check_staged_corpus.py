@@ -59,7 +59,10 @@ FINDING_NUMBERS = ("count", "without_read", "patch_without_rounds")
 
 def findings(verdict):
     """The counts of `protocol_findings` that are not zero, as `rule=n` (and `rule.field=n` for a
-    rule's second count); report only."""
+    rule's second count); report only.  A verdict that is not a refusal and has no
+    `protocol_findings` at all (a VM built before the counts) is reported as such, not as clean."""
+    if "protocol_findings" not in verdict:
+        return [] if verdict.get("status") == "ERROR" else ["the VM printed no protocol_findings"]
     out = []
     for rule, item in (verdict.get("protocol_findings") or {}).items():
         if isinstance(item, dict) and "count" in item:

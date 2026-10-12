@@ -89,6 +89,9 @@ def run(cmd, timeout=1800):
         return -1, "", "TIMEOUT"
 
 
+NO_FINDINGS = "the VM printed no protocol_findings"
+
+
 def verdict(cmd, time_key):
     """(status, code, message, end time) of a VM run, and the counts of its `protocol_findings`
     that are not zero, as `rule` -> n (`rule.field` for a rule's second count); report only."""
@@ -96,6 +99,8 @@ def verdict(cmd, time_key):
     try:
         j = json.loads(out)
         found = {}
+        if "protocol_findings" not in j and j.get("status") != "ERROR":
+            found[NO_FINDINGS] = 1  # a VM built before the counts: reported, not read as clean
         for rule, item in (j.get("protocol_findings") or {}).items():
             if isinstance(item, dict) and "count" in item:
                 for k in ("count", "without_read", "patch_without_rounds"):
@@ -166,8 +171,9 @@ def main():
                 print(f"{name} @ {line[8:]}\n    oc: {oc}", flush=True)
         print(f"{name}: {len(points)} points", flush=True)
         if counted:
-            print("    findings: " + ", ".join(f"{key} at {seen} points (largest {largest})"
-                                                 for key, (seen, largest) in sorted(counted.items())), flush=True)
+            print("    findings: " + ", ".join(
+                f"{key} at {seen} points" + ("" if key == NO_FINDINGS else f" (largest {largest})")
+                for key, (seen, largest) in sorted(counted.items())), flush=True)
     print(f"{total} points, {bad} not validated")
 
 
