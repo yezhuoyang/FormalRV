@@ -71,3 +71,90 @@ case test_remainder_of_a_sum_over_the_limit_stands
   inputs | a=3
   note the rule is for a dividend that is itself a power; any other dividend over the limit is refused as before
   expect status=ERROR code=ARITHMETIC_LIMIT line=14
+
+listing l2
+| params  m, N, a
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| gadget probe[data: 2, ancilla: 0, c: 0, syndrome: 0](v) spans v + 100 ns:
+|   @v ns  H  data[0]
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns  call probe(a^(2^(m - 1))%N)
+
+case test_exact_modular_power_at_a_small_point
+  of l2
+  inputs | m=4
+  inputs | N=7
+  inputs | a=3
+  note outside a loop the argument is a number: 3^(2^3) % 7 = 2, the gate starts at 2 ns; the same verdict as before the rule
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=102 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings
+
+case test_exact_modular_power_over_the_evaluation_limit
+  of l2
+  inputs | m=4096
+  inputs | N=1000003
+  inputs | a=3
+  note 3^(2^4095) % 1000003 = 996901 by modular exponentiation; the power alone is over the one-million-bit limit
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=997001 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings
+
+case test_exact_modular_power_divisor_zero
+  of l2
+  inputs | m=4096
+  inputs | N=0
+  inputs | a=3
+  note x % 0 = x: the power itself is the value, and the limit stands
+  expect status=ERROR code=ARITHMETIC_LIMIT line=11
+
+case test_exact_modular_power_limit_inside_the_exponent_stands
+  of l2
+  line 11 |   @0 ns  call probe(a^(2^(2^(m - 1)))%N)
+  inputs | m=4096
+  inputs | N=1000003
+  inputs | a=3
+  note the exponent is evaluated first: a limit met inside it is still refused
+  expect status=ERROR code=ARITHMETIC_LIMIT line=11
+
+case test_exact_remainder_of_a_sum_over_the_limit_stands
+  of l2
+  line 11 |   @0 ns  call probe((a^(2^(m - 1)) + 1)%N)
+  inputs | m=4096
+  inputs | N=1000003
+  inputs | a=3
+  note the rule is for a dividend that is itself a power
+  expect status=ERROR code=ARITHMETIC_LIMIT line=11
+
+case test_exact_modular_power_refusal_of_the_base_stands
+  of l2
+  line 11 |   @0 ns  call probe(T[9]^(2^(m - 1))%N)
+  inputs | m=4096
+  inputs | N=1000003
+  inputs | a=3
+  inputs | T=[3]
+  note a base that reads a table outside its extent is still refused
+  expect status=ERROR code=TABLE_BOUNDS line=11
+
+listing l3
+| params  m, N, a
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| gadget probe[data: 2, ancilla: 0, c: 0, syndrome: 0](v) spans v + 100 ns:
+|   @v ns  H  data[0]
+| program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= j < m every N + 100 ns:
+|     @0 ns  call probe(a^(2^(m - (j + 1)))%N)
+
+case test_modular_power_in_a_loop_cut_to_single_trips
+  of l3
+  inputs | m=24
+  inputs | N=1000003
+  inputs | a=3
+  note the callee's span reads the argument, so the loop is cut to single trips and each trip's argument is a number; the first four powers, 3^(2^23) to 3^(2^20), are over the limit. 23 periods of N + 100 ns and the last trip's 3 + 100 ns
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23002472 peak_qubits_upper_bound=2 services=1,0,0,0,0,0 no-findings

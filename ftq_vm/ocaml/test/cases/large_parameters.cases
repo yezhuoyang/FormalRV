@@ -51,8 +51,16 @@ case test_resource_overflow_and_absurd_power_refuse
 case test_resource_overflow_and_absurd_power_refuse.2
   of l1
   line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
-  line 7 |   @0 ns H data[(2^2000000)%2]
+  line 7 |   @0 ns H data[2^2000000 - 2^2000000]
+  note an absurd power is refused wherever it has to be built
   expect status=ERROR code=ARITHMETIC_LIMIT line=7
+
+case test_remainder_of_an_absurd_power_is_a_modular_power
+  of l1
+  line 6 | program[data: 1, ancilla: 0, c: 0, syndrome: 0]:
+  line 7 |   @0 ns H data[(2^2000000)%2]
+  note this was the refusal case above until the exact rule for a modular power: (2^2000000) % 2 is 0 by modular exponentiation, and the power is never built
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=1 services=1,0,0,0,0,0 no-findings
 
 case test_rsa_bit_mask_loop_is_summarized_without_expansion
   of l2
