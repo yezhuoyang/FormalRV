@@ -42,7 +42,7 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   [`Counterfactual_q1048k_prompt_releases`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md): the staged option `prompt-releases` leaves a factory's workspace
   release where the scheduler first put it, which takes 7,786 qubits off the peak. **14.68 d and 1,047,739
   peak qubits** on 1,048,000 qubits, 4.8% over the paper's one million. One prime is 58,470,463,800 ns.
-- **With dead blocks read out** (2026-10-12, owner decision), the current point is
+- **With dead blocks read out** (2026-10-12, owner decision), the point is
   [`Counterfactual_q1048k_reset_read`](../Inputs/Counterfactual_q1048k_reset_read/README.md): the lowering options `gadget-read` and `reset-read` replace the
   surgeries that measured a block released right after (the ancilla block of every fused CNOT and fan-out;
   the `H` and measurement of every measured uncomputation) by transversal readouts. **10.60 d and 1,047,739
@@ -54,6 +54,15 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   charges two overlapping trips twice a trip's peak, and one `|AutoCCZ>` request holds 29,961 qubits of the
   41,000 this machine has beyond its data), 40,082,623,168 ns; the current recipe on 1,088,000 qubits
   without the two options, 56,433,936,510 ns (−3.5% against 58,470,463,800).
+- **With record areas proved apart and the yoked round's heavy checks under one route** (2026-10-12, owner
+  decision), the current point is [`Counterfactual_q1048k_heavy_route`](../Inputs/Counterfactual_q1048k_heavy_route/README.md): the staged options `frame-order`
+  and `heavy-route` on the same `.qec` and machine. **8.46 d and 1,047,739 peak qubits** on 1,048,000
+  qubits. One prime is 33,680,292,233 ns, 18 times the paper model's 1.832 s (23 times before): lookups
+  13.26 s, additions 9.92 s, measured fix-ups reserved as taken 4.65 s, streaming between cold and hot
+  storage 3.11 s (5.99 s before), phaseups 1.83 s. With `frame-order` alone a prime is 36,567,237,833 ns
+  (compile only). Of a transfer's 1.21 ms, 0.52 ms are 44 rounds of the whole yoked block at
+  11.8 µs and 0.57 ms the last decode window of its 35,399 syndrome bits a round through one 624 bits/µs
+  decoder.
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,

@@ -1,8 +1,11 @@
-# Dead blocks read out: 1,048,000 qubits (current point)
+# Dead blocks read out: 1,048,000 qubits
+
+No longer the current point: [`../Counterfactual_q1048k_heavy_route/`](../Counterfactual_q1048k_heavy_route/README.md) is this `.qec` on the same machine, compiled
+with the staged options `frame-order` and `heavy-route` (8.46 d, the same peak).
 
 This is [`../Counterfactual_q1048k_prompt_releases/`](../Counterfactual_q1048k_prompt_releases/README.md) with
 the cold `.qec` lowered with two more options of `prepare_qec`, `gadget-read` and `reset-read` (owner decision
-2026-10-12: this point is the current one). The program, the machine, the staged compiler and its option list
+2026-10-12: this point was the current one until the same day). The program, the machine, the staged compiler and its option list
 are the same.
 - **What was wrong.** Twice the lowering spent a surgery on a block that is dead right after it.
   - A fused CNOT, CZ or fan-out prepares a block `x` for itself, uses it in two surgeries and measures `Z_x`
