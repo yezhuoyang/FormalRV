@@ -1,0 +1,119 @@
+listing l1
+| params  m, bits, N, a
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| gadget masked[data: 4, ancilla: 4, c: 8, syndrome: 4](bits, cst) spans bits*100 ns:
+|   for 0 <= b < bits every 100 ns:
+|     for 0 <= g < cst/2^b%2 every 100 ns:
+|       @0 ns  H  data[0]
+| gadget add[data: 4, ancilla: 4, c: 8, syndrome: 4](bits, cst) spans bits*100 ns:
+|   case 1 - (1 - cst):
+|     1:
+|       @0 ns  call masked(bits, cst)
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= w < bits every bits*100 ns:
+|     @0 ns  call add(bits, a*2^w%N)
+
+case case_on_an_abstract_classical_argument
+  of l1
+  inputs | m=4
+  inputs | bits=24
+  inputs | N=9999991
+  inputs | a=3
+  note written by formalrv-53 as the reproducer of textbook Shor's constant additions. The loop over w hands `a*2^w % N` to `add` by its interval only; `add` selects on `1 - (1 - cst)` (is the constant 0) and its callee on each bit. The selector has no exact value and no loop inside `add` owns the symbol: the arms whose labels lie in the selector's interval are charged as alternatives, and `add` is walked once for the loop instead of once per trip (8 nodes; 169 when the walk refuses and the loop is cut to single trips). Every bit of every constant is charged as set: 24 * 24 statements, the figure the single-trip walk gives too, because the bit loops are charged as trips that may run
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=57600 peak_qubits_upper_bound=4 dynamic_instruction_count=576 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case case_on_an_abstract_classical_argument.rsa_2048
+  of l1
+  inputs | m=4
+  inputs | bits=2049
+  inputs | N=32317006071311007300714876688669951960444102669715484032130345427524655138867890893197201411522913463688717960921898019494119559150490921095088152386448283120630877367300996091750197750389652106796057638384067568276792218642619756161838094338476170470581645852036305042887575891541065808607552399123930385521914333389668342420684974786564569494856176035326322058077805659331026192708460314150258592864177116725943603718461857357598351152301645904403697613233287231227125684710820209725157101726931323469678542580656697935045997268352998638215525166389437335543602135433229604645318478604952148193555853611059594288367
+  inputs | a=3
+  note the size of the Vanilla audit point: 2,049 trips of 2,049 bits, where single trips cannot be enumerated in reasonable time
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=419840100 peak_qubits_upper_bound=4 dynamic_instruction_count=4198401 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case case_on_an_abstract_classical_argument.two_arms
+  of l1
+  inputs | m=4
+  inputs | bits=24
+  inputs | N=9999991
+  inputs | a=3
+  after 13 |     0:
+  after 13 |       @0 ns  H  data[1]
+  note with an arm for 0 as well, both arms are alternatives and the larger is charged
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=57600 peak_qubits_upper_bound=4 dynamic_instruction_count=576 services=1,0,0,0,0,0 no-findings
+
+case case_on_an_abstract_classical_argument.statement_meets_the_arm
+  of l1
+  inputs | m=4
+  inputs | bits=24
+  inputs | N=9999991
+  inputs | a=3
+  after 18 |   @150 ns  H  data[0]
+  note the arm that may run holds data[0]; a statement of the program on that qubit at 150 ns meets it, as it does when the loop is cut to single trips
+  expect status=ERROR code=QUBIT_BUSY line=19
+
+case case_on_an_abstract_classical_argument.selector_with_a_sum
+  of l1
+  inputs | m=4
+  inputs | bits=24
+  inputs | N=9999991
+  inputs | a=3
+  line 13 |   case (Σ q < 2 . 1 - (1 - cst)):
+  line 14 |     2:
+  after 13 |     0:
+  after 13 |       @0 ns  H  data[1]
+  note formalrv-47's review. The interval evaluator has no rule for a sum, so the selector's interval cannot be taken: every arm is charged (the first form of the rule let the evaluator's missing rule end the process). The sum is 0 or 2, both arms exist, and the figures are those of the single-trip walk
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=57600 peak_qubits_upper_bound=4 dynamic_instruction_count=576 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case case_on_an_abstract_classical_argument.selector_with_a_sum.every_arm
+  of l1
+  inputs | m=4
+  inputs | bits=24
+  inputs | N=9999991
+  inputs | a=3
+  line 13 |   case (Σ q < 2 . 1 - (1 - cst)):
+  line 14 |     2:
+  after 15 |     5:
+  after 15 |       for 0 <= b < bits every 100 ns:
+  after 15 |         @0 ns  H  data[1]
+  after 15 |         @0 ns  H  data[2]
+  note what "every arm" costs: the sum is never 5, yet the arm labelled 5 is charged with the others, as alternatives: 2 statements at once and 48 per trip, where the single-trip walk (FORMALRV_VM_NO_ABSTRACT_CASE=1, or the VM before the rule) charges 1 at once and 576 in all. An upper bound, stated here so that a tighter interval for sums shows as a change of this case
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=57600 peak_qubits_upper_bound=4 dynamic_instruction_count=1152 services=2,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+listing l2
+| params  m
+| table T = [0, 5, 0, 7]
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000000000 ns }
+| gadget pick[data: 4, ancilla: 4, c: 8, syndrome: 4](k) spans 200 + 0*T[k] ns:
+|   case T[k] / (T[k] + 1):
+|     0:
+|       @0 ns  H  data[2]
+|     1:
+|       @0 ns  H  data[2]
+|       @100 ns  H  data[3]
+| program[data: 4, ancilla: 4, c: 8, syndrome: 4]:
+|   for 0 <= w < 4 every 1000 ns:
+|     @0 ns  call pick(w)
+
+case case_on_a_lifted_formal_is_not_the_rule
+  of l2
+  inputs | m=4
+  note formalrv-47's review. `k` is used only inside table reads and named by the span, so the call hands it over as a lifted formal: a symbol for the loop index itself, spelt with the same prefix as an abstract argument. The rule is for arguments handed over by their interval only and does not take it: a selector the symbolic evaluator has no form for (a division by a symbolic divisor) is refused as it was before the rule. The first form of the rule charged both arms here
+  expect status=ERROR code=NONUNIFORM_LOOP line=10
+
+case case_on_a_lifted_formal_is_not_the_rule.a_selector_with_a_form
+  of l2
+  inputs | m=4
+  line 10 |   case T[k] / 4:
+  note a selector on the same lifted formal that the symbolic evaluator can take is walked as before: the arms its values reach over the region (0 and 1) as alternatives
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3200 peak_qubits_upper_bound=4 dynamic_instruction_count=8 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=10

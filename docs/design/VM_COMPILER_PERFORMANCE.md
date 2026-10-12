@@ -189,6 +189,37 @@ their largest. What removes the cost is the listing's form: with the read loop p
 the distance loop's bounds numbers, no table index or placement product reading the index) the VM walks it by ranges of the
 index; a hand-printed form of it was taken that way without a refusal (2026-10-12). The cost of a range is not measured yet.
 
+## 2026-10-12: textbook Shor's constants: a `case` on a classical argument known by its interval
+
+Textbook Shor (the Vanilla audit, `docs/design` and the audit folder are formalrv-53's) hands its classical constants to
+gadgets as expressions: `for 0 <= w < bits: call !ctl!cAddModN(bits, 2, N, c*2^w % N, ...)`. The value is not affine in
+`w`, so the callee receives it by its interval only (the rule for abstract classical arguments). The callee begins
+`case 1 - (1 - cst):` (is the constant 0) and its callees select on each bit. Such a selector has no exact value and no
+loop inside the callee owns the symbol, so no partition can give one: the walk refused, and the caller fell back to one
+exact walk per trip, 16.8 million exact walks of the modular addition on the audit listing, about one cpu-second each.
+
+**The rule.** A `case` whose selector cannot be evaluated, where every symbol the selector's names evaluate to is an
+argument handed over by its interval, takes the selector by its interval: every arm whose label lies in it is charged, as
+alternatives (the rule a selector that reads a universally bounded table has had since 2026-10-08). Where the interval
+evaluator cannot give an interval either (a sum), every arm is charged. It is an upper bound over every value the argument
+can have: every bit of every constant is charged as set, which is the figure wanted for textbook Shor (owner, 2026-10-12)
+and what the compiler charges. Not taken: a lifted formal and the symbol of the table-argument rule
+(`FORMALRV_VM_ABSTRACT_TABLE_ARGS=1`, on in the Gidney 2025 audit), which are spelt with the same prefix; there the refusal
+stands as before. `FORMALRV_VM_NO_ABSTRACT_CASE=1`: refused as before. The diagnostics file names each use,
+`partitions N abstract-case line L`, and writes these lines whatever their rank.
+
+**Measured.** On the reproducer (24 trips of 24 bits) the figures of the walk cut to single trips, in 8 summary nodes
+against 169; at RSA-2048's size (2,049 trips of 2,049 bits) 8 nodes. On the Vanilla audit listing (formalrv-53's scout,
+candidate binary, no figures taken): the rule is taken twice, at one line, and the modular exponentiation is walked in
+156 cpu-s; the walk then stands in the inverse QFT, whose double loop is walked pair by pair (see "the inverse QFT"
+above: the lever there is the loop's form, a compiler pass). The installed paper listings give the head VM's verdict, work
+counters and diagnostics lines, and take the rule zero times. They were compared by pieces (a piece is the whole listing
+with the program's body reduced to one of its top-level statements, as written): Gidney 2025's current point, 6 pieces of
+6 equal; GE2021, 8 of 8, seven at the audit's inputs and the inverse QFT at two reduced registers (11 and 64 exponent
+qubits; at full size that one piece is 26 of the listing's 27 VM minutes, and the exponentiation 32 cpu-s). What the
+pieces do not exercise is the program's own frame holding its statements together; neither program has a `case` in its
+body. The Cain–Xu one-zone listing (not installed) is compared after the landing.
+
 ## How to profile
 
 * VM: `FORMALRV_VM_MEMPROF=FILE[:RATE]` writes an allocation profile by call stack (`Gc.Memprof`);

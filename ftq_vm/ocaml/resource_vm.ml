@@ -1476,8 +1476,10 @@ let write_diag () = match Sys.getenv_opt "FORMALRV_VM_DIAG" with
     let o = open_out path in
     Printf.fprintf o "at line %d cpu %.1f\n" !diag_line (Sys.time ());
     Printf.fprintf o "active %s\n" (String.concat " > " (List.rev !diag_active));
+    (* the 400 largest of each table; the uses of the abstract-case rule are written whatever their
+       rank, so that a file without such a line says the rule was not taken *)
     let dump label t = Hashtbl.fold (fun k n acc -> (n,k)::acc) t [] |> List.sort compare |> List.rev
-      |> List.iteri (fun i (n,k) -> if i < 400 then Printf.fprintf o "%s %d %s\n" label n k) in
+      |> List.iteri (fun i (n,k) -> if i < 400 || starts "abstract-case " k then Printf.fprintf o "%s %d %s\n" label n k) in
     dump "walks" diag_walks; dump "partitions" diag_partitions; dump "cpu_ms" diag_cpu; dump "probe" probe_sites; close_out o
 let () = at_exit write_diag
 let () =
@@ -4670,6 +4672,7 @@ let interpret source =
  (* [every_read_plain]: the line of an `every` loop that is to be read as written by the next visit
     of its node (see the statement rule for an `every` loop whose trip count moves with a step loop). *)
  let every_read_plain=ref 0 and every_step_only=Sys.getenv_opt "FORMALRV_VM_EVERY_STEP_ONLY"=Some "1" in
+ let abstract_case_on=Sys.getenv_opt "FORMALRV_VM_NO_ABSTRACT_CASE"<>Some "1" in
  let case_memo=Hashtbl.create 64 and case_memo_old=ref (Hashtbl.create 1) and case_limit=24 in
  let case_find key = match Hashtbl.find_opt case_memo key with
    | Some _ as r -> r
@@ -4944,13 +4947,43 @@ let interpret source =
         (* Bounded case (owner decision 2026-10-08): a selector that reads a table known only by
            its bounds has no exact value; every arm whose label lies in the selector's interval is
            charged, as alternatives (a sound over-approximation). *)
+        (* The same for an abstract classical argument (owner decision 2026-10-12, textbook Shor's
+           constants: "every bit of every constant charged as set" is the figure wanted). A callee
+           that was handed a value by its interval only (`cst*2^w % N` under a loop over w) and
+           selects on it (`case 1 - (1 - cst)`: is the constant 0; `case (cst/2^i) % 2`: is a bit
+           set) has no exact selector, and no loop inside the callee owns the symbol, so no
+           partition can give one: the walk refused, and the caller fell back to one exact walk
+           per trip of its loop. Where the selector cannot be evaluated and every symbol in it is
+           such an argument, the arms whose labels lie in the selector's interval are charged as
+           alternatives, as for a bounded table. An upper bound over every value the argument can
+           have; the summary may not name the symbol afterwards (the guard on abstracted calls).
+           The refusal is caught whatever its reason (also a table read at a varying index inside
+           such a selector): nothing of the failed evaluation is used, the arms come from the
+           interval alone. The bound is of resources; a record that one arm writes counts as
+           written after the `case`, as in the program whose constants have every bit set.
+           FORMALRV_VM_NO_ABSTRACT_CASE=1: refused as before. *)
         table_blocked:=None;
-        let sel_opt=try Some (seval line env bounds (expression line sel_text))
-          with Error("NONUNIFORM_LOOP",_,_) when (match !table_blocked with Some (_,true) -> true | _ -> false) -> None in
+        let sel_e=expression line sel_text in
+        let abstract_selector () = abstract_case_on &&
+          (let symbols=List.concat_map (fun v -> match lookup_var env v with
+               | Some (a:affine) -> List.map fst a.terms | None -> []) (expr_free [] [] sel_e) in
+           (* an argument handed over by its interval only. Not the symbol of a lifted formal (an
+              affine form in loop indices; the summary may name it) and not Rule E's symbol of a
+              table argument (when its call is declined the loop is cut to exact values): there
+              the refusal stands as before *)
+           let plain v = starts abstract_prefix v && find v ".lift."=None && find v ".table."=None in
+           symbols<>[] && List.for_all plain symbols) in
+        let sel_opt=try Some (seval line env bounds sel_e)
+          with Error("NONUNIFORM_LOOP",_,_) when (match !table_blocked with Some (_,true) -> true | _ -> false)
+                                                 || (abstract_selector ()
+                                                     && (diag_bump diag_partitions (Printf.sprintf "abstract-case line %d" line); true)) -> None in
         let always=ref false in
         let arms=match sel_opt with
           | None ->
-            (match (try Some (range_eval_z line env bounds (expression line sel_text)) with Error _ -> None) with
+            (* an interval the evaluator cannot give (it refuses, or has no rule for the form: a sum)
+               charges every arm *)
+            (match (try Some (range_eval_z line env bounds (expression line sel_text))
+                    with Error _ | Match_failure _ -> None) with
              | Some (lo,hi) -> always:=Z.equal lo hi; List.filter (fun (l,_) -> Z.leq lo l && Z.leq l hi) arms
              | None -> arms)
           | Some sel ->
