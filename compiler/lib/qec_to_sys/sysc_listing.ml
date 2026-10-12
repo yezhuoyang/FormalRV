@@ -908,6 +908,17 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
      atoms: `d*2^k >= 2^k` from d >= 1) *)
   let quick (goals : (Sysc_prove.ctx * idx * idx) list) : bool =
     List.exists (fun (_, a, b) -> lit_ge a b) goals || run goals 0 in
+  (* the same, and which goal it proved (the same goals are put, in the same order) *)
+  let quick_which (goals : (Sysc_prove.ctx * idx * idx) list) : int option =
+    let find f = let rec go i = function [] -> None | g :: r -> if f g then Some i else go (i + 1) r in go 0 goals in
+    match find (fun (_, a, b) -> lit_ge a b) with
+    | Some i -> Some i
+    | None -> find (fun g -> run [ g ] 0) in
+  (* Space: an operation's range is above a window or below it, two goals of which one is asked
+     for.  The side the operation was last proved on (the operation and the trip case; else the
+     side of the attempt before) is put first: a goal that fails costs a search, one that holds
+     does not, and the disjunction of the two has the same value in either order. *)
+  let side_of : (int * string, bool) Hashtbl.t = Hashtbl.create 256 and side_last = ref false in
   let deep (goals : Sysc_prove.ctx -> (Sysc_prove.ctx * idx * idx) list) (ctx : Sysc_prove.ctx) (lean : Sysc_prove.ctx Lazy.t) : bool =
     run (goals ctx) 1
     || (let l = Lazy.force lean in run (goals l) 0 || run (goals l) 1 || run (goals l) 2)
@@ -1406,9 +1417,10 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
       | None -> let c = mk_ctx (facts_of frames @ requires) in Hashtbl.replace prefix_ctxs key c; c in
     (* an operation ends within the step of its own trip of loop [id] (plus [slack]): every
        later trip of that loop then starts after it.  In the operation's own scopes. *)
+    let seq_key (key : string) (id : int) (slack : int) : string = Printf.sprintf "%s|seq|%s|%d|%d" name key id slack in
     let rec within_trip (key : string) (frames : F.frame list) (id : int) (finish : idx) (slack : int) : bool =
       (slack <> 0 && within_trip key frames id finish 0) ||
-      let key = Printf.sprintf "%s|seq|%s|%d|%d" name key id slack in
+      let key = seq_key key id slack in
       match Hashtbl.find_opt apart key with
       | Some r -> r
       | None ->
@@ -1428,6 +1440,10 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                 || run plain 1 || run plain 2
             | _ -> false in
           Hashtbl.replace apart key r; r in
+    (* `within_trip key _ id _ slack` is already answered, with true, for every slack: its answer
+       without slack is kept and is true (the first thing `within_trip` reads).  No goal is put. *)
+    let within_trip_known (key : string) (id : int) : bool =
+      Hashtbl.find_opt apart (seq_key key id 0) = Some true in
     let go (cframes, callee, args, at, cid) =
       match Sysc_expand.round_helper_info callee with
       | Some k when Sysc_expand.planar_patch (Sysc_expand.helper_code code callee) ->
@@ -1559,7 +1575,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                         || (match Lazy.force ranges with
                             | Some rs -> List.exists (fun (lo, len) -> reads lo || reads len) rs | None -> false)) in
                   (* space, cached: every range of the operation apart from the window *)
-                  let space case (ctx : Sysc_prove.ctx) lean (on : idx -> idx) (b' : idx) ~(deeply : bool) : bool option =
+                  let space case (ctx : Sysc_prove.ctx Lazy.t) lean (on : idx -> idx) (b' : idx) ~(deeply : bool) : bool option =
                     match Hashtbl.find_opt apart (key case) with
                     | Some r -> Some r
                     | None ->
@@ -1570,7 +1586,14 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                                [ (c, lo, Add (b', Lit n)); (c, b', Add (lo, len)) ] in
                              let which = if case = "same" then "same" else "trip" in
                              let tried = Hashtbl.mem apart (key case ^ "|quick") in
-                             if not tried && kind ("space quick " ^ which) (fun () -> List.for_all (fun r -> quick (goals r ctx)) rs)
+                             let quick_sides r =
+                               let below = Option.value ~default:!side_last (Hashtbl.find_opt side_of (x.F.eid, case)) in
+                               let gs = goals r (Lazy.force ctx) in
+                               match quick_which (if below then List.rev gs else gs) with
+                               | Some i -> let below = if i = 1 then not below else below in
+                                   Hashtbl.replace side_of (x.F.eid, case) below; side_last := below; true
+                               | None -> false in
+                             if not tried && kind ("space quick " ^ which) (fun () -> List.for_all quick_sides rs)
                              then (Hashtbl.replace apart (key case) true; Some true)
                              else begin
                                (* the quick attempt failed: not tried again for this window *)
@@ -1578,14 +1601,16 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                                if not deeply then None
                                else begin
                                  let r = kind ("space deep " ^ which) (fun () ->
-                                   List.for_all (fun r -> deep (goals r) ctx lean || any_geq (goals r c0)) rs) in
+                                   List.for_all (fun r -> deep (goals r) (Lazy.force ctx) lean || any_geq (goals r c0)) rs) in
                                  Hashtbl.replace apart (key case) r; Some r
                                end
                              end) in
                   let same_trip () =
                     exclusive cown oown || Lazy.force nothing ||
                     let env, oown' = rename ~among:(fact_exprs cfacts) oown in
-                    let ctx = if oown' = [] then cctx else mk_ctx (cfacts @ facts_of oown') in
+                    (* built when a goal is put to it: most operations are answered from `apart`
+                       or by the plain comparison of the bounded times *)
+                    let ctx = lazy (if oown' = [] then cctx else mk_ctx (cfacts @ facts_of oown')) in
                     let s e = subst_idx env e in
                     let xat = s x.F.eat in
                     let c_end = c_end_of cown in
@@ -1611,17 +1636,23 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                        other binder); in all the facts *)
                     let bounded_plain = lazy (List.exists (fun (_, a, b) -> plain_ge a b) (bounded c0)) in
                     let bounded_quick = lazy (quick (bounded (prefix_ctx shared))) in
-                    let bounded_deep = lazy (any_geq (bounded ctx)) in
+                    let bounded_deep = lazy (any_geq (bounded (Lazy.force ctx))) in
+                    (* A disjunction, so its value does not depend on the order; the order is by what an
+                       attempt costs when it fails and how often it holds (Gidney2025 accx and
+                       GidneyEkera2021): after the quick space attempt, the bounded times in the
+                       shared scopes' facts, space deeply, the bounded times in all the facts, and
+                       last the times themselves (their quick attempt held for no operation of
+                       either program and cost a search each) *)
                     kind "time bounded, plain" (fun () -> Lazy.force bounded_plain)
                     ||
                     (match space "same" ctx lean s b ~deeply:false with
                      | Some true -> true
                      | found ->
                          kind "time bounded, quick" (fun () -> Lazy.force bounded_quick)
-                         || kind "time quick" (fun () -> quick (time ctx))
-                         || kind "time bounded, deep" (fun () -> Lazy.force bounded_deep)
                          || (found = None && space "same" ctx lean s b ~deeply:true = Some true)
-                         || kind "time deep" (fun () -> deep time ctx lean)) in
+                         || kind "time bounded, deep" (fun () -> Lazy.force bounded_deep)
+                         || kind "time quick" (fun () -> quick (time (Lazy.force ctx)))
+                         || kind "time deep" (fun () -> deep time (Lazy.force ctx) lean)) in
                   (* another trip of a loop both are in: the loop's trip w for the earlier of
                      the two, w + d (d >= 1) for the later; the scopes inside the loop are read
                      at their own trips *)
@@ -1658,7 +1689,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                         let env1, renamed = rename ~among:(fact_exprs (facts_of outer @ facts_of cin @ requires @ dfacts))
                             (List.map (on er) (inner @ oown)) in
                         let sr e = subst_idx env1 (subst_idx er e) and sc e = subst_idx ec e in
-                        let ctx = mk_ctx (facts_of outer @ facts_of cin @ requires @ facts_of renamed @ dfacts) in
+                        let ctx = lazy (mk_ctx (facts_of outer @ facts_of cin @ requires @ facts_of renamed @ dfacts)) in
                         let lean = lazy (mk_ctx (facts_of (List.filter is_loop (outer @ cin @ renamed)) @ dfacts)) in
                         let trip x = if S.declared_step v per then None else Some (Mul (Sub (x, lo), per)) in
                         let b' = sc b and xat = sr x.F.eat in
@@ -1680,13 +1711,24 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
                                  fold (Add (Add (Add (xat, ox), offset_max renamed), sr dx))) ]
                           | _ -> [] in
                         let time c = (c, start, c_end) :: before_request c in
+                        (* `in_sequence ()` is already known to hold (the call, or the operation, was
+                           found to end within its trip's step for an operation before this one):
+                           the space attempt, which is put first below and costs a search when it
+                           fails, is not made.  The disjunction below has the same value. *)
+                        let in_sequence_known = match dir with
+                          | `Later -> within_trip_known (Printf.sprintf "c%d" cid) lid
+                          | `Earlier ->
+                              List.exists (function F.Loop (i, _, _, _, _) -> i = lid | _ -> false) rq.F.qframes
+                              && x.F.edur <> None
+                              && within_trip_known (Printf.sprintf "e%d" x.F.eid) lid in
+                        in_sequence_known ||
                         (match space case ctx lean sr b' ~deeply:false with
                          | Some true -> true
                          | found ->
                              in_sequence ()
-                             || kind "trip time quick" (fun () -> quick (time ctx))
+                             || kind "trip time quick" (fun () -> quick (time (Lazy.force ctx)))
                              || (found = None && space case ctx lean sr b' ~deeply:true = Some true)
-                             || kind "trip time deep" (fun () -> deep time ctx lean))
+                             || kind "trip time deep" (fun () -> deep time (Lazy.force ctx) lean))
                     | _ -> true in
                   let loops = List.filter (function
                     | F.Loop (_, _, lo, hi, _) -> not (Sysc_ir.at_most_one lo hi) | _ -> false) shared in
