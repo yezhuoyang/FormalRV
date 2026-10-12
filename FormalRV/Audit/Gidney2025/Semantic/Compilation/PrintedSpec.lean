@@ -33,9 +33,12 @@ not counted in `E`.
 `artifact_meets_printed_spec` proves the row, as parsed, for every located realisation of the
 artifact (`LocatedGround`, `LocatedNoise.lean`) with at most `V` idle locations, under the
 certified Clifford+T policy (`LocatedRow`), at every parameter point meeting the parsed
-`requires`. Its one hypothesis beyond the row's own is the paper's Assumption 2
-(`Assumption2Gap T u δ`, `δ ≤ 1/4`), an explicit gap. Admission comes from the gadget contracts
-(`EndToEnd`).
+`requires`. Its hypotheses beyond the row's own are
+the paper's Assumption 2 on the instance's ideal masked state (`Assumption2 u`,
+  `Composition/TopAssumption2`: the paper does not prove it, nor does this audit), the readout gap
+  `ReadoutGap u` (theorem T7 of the S2 repair: a statement still to be proved here, not an
+  assumption of the paper) and the instance's numeric margin `SuccessMargin u`.
+Admission comes from the gadget contracts (`EndToEnd`).
 
 There is no trace-preservation hypothesis and no per-point check: the machine's run preserves
 trace because the artifact passes the located checker `groundOKB` at every admitted, fitted point
@@ -313,7 +316,7 @@ theorem artifact_meets_printed_spec
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
     (hreq : SProp'.holds g25Row_defs (topFuel F u) c g25Row.requires)
-    (δ : ℝ) (hA2 : Assumption2Gap T u δ) (hδ : δ ≤ 1 / 4)
+    (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u)
     (hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
     (hwT : ∀ d, (ctDepthT d : ℝ) ≤ (c.lookupArr "tSynth" d).re)
@@ -338,8 +341,8 @@ theorem artifact_meets_printed_spec
         (u "dim") D (pool ma mb (mb + r)) g25Row_traceNormError N := by
   obtain ⟨hreqs, hassm, hens, -, hout⟩ := row_clauses
   rw [hreqs, row_defs] at hreq
-  have hE := artifact_meets_spec_e2e F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hreq δ hA2
-    hδ D Bmax Rmax ab mb ma hdata hD hA hR hM
+  have hE := artifact_meets_spec_e2e F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hreq hA2
+    hgap hmargin D Bmax Rmax ab mb ma hdata hD hA hR hM
   refine ⟨hE.1, fun f F' sites r hfit hsites hrec ↦ ?_⟩
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ := hE.2 f F' sites r hfit hsites hrec
   have hok := artifact_checked F c u aenv env hu hv hreq D Bmax Rmax ab mb ma hdata hD hA hR hM

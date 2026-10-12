@@ -7,9 +7,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopLower2
 * `top_row`: the framed `gidney2025` row (`assumes |0⟩`, `ensures` both rails zero) holds at it.
 * `top_outcomes_iff`: its parsed `outcomes` event, on the actual output, is the bound
   `1/8 ≤ Σ_M [goodM M] · topDist M` on the explicit record distribution `topDist`.
-* `top_outcomes_of_gap`: that bound, hence the `outcomes` column, under `Assumption2Gap` — the
-  paper's Assumption 2 (masked period finding), which the paper does not prove and which this
-  audit therefore carries as an explicit hypothesis. It is not a clause of the program.
+* `top_outcomes_of_assumption2` (`TopRow4`): that bound, hence the `outcomes` column, under the
+  paper's Assumption 2 on the instance's ideal masked state (`TopAssumption2.Assumption2`; the
+  paper does not prove it, and this audit carries it as an explicit hypothesis: it is not a clause
+  of the program), the readout gap `ReadoutGap` (theorem T7 of the S2 repair, a statement still to
+  be proved here) and the instance's numeric margin `SuccessMargin`.
 -/
 
 set_option autoImplicit false

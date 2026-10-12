@@ -17,13 +17,19 @@ What `top_outcomes_iff` states at this context: the parsed `outcomes` column is 
 good-pair test at the two record words as recorded, which are the measured frequencies (finding
 S14; until 2026-10-11 the program applied `wordRev` to them).
 
-Not covered: `top_outcomes_of_gap` also assumes `Assumption2Gap`, which nothing here (or anywhere)
-shows to hold. The audit's estimate that it fails (a good-outcome mass of about 0.19-0.20 against
-the 0.35 the hypothesis needs, S2 of the audit) was made at the witness before the repair of that
-finding (two primes, unreduced accumulator); it has not been redone at this witness (six primes,
-`trunc = modN // 2^shT`, accumulator modulo `trunc`), nor since the event was corrected (S14). The
-derivation that is to replace the hypothesis (T7 to T9 of docs/design/GIDNEY2025_S2_REPAIR.md) is
-not done.
+Not covered: `top_outcomes_of_assumption2` takes three more hypotheses, each named in its
+signature, and nothing here shows any of them at this witness.
+* `Assumption2 u` is the paper's Assumption 2 (main.tex l.785-792), stated on the instance's ideal
+  masked state read by the exact Fourier transform (`TopAssumption2`). The paper supports it
+  numerically and does not prove it; this audit does not prove it either.
+* `ReadoutGap u` is not an assumption of the paper: it is theorem T7 of the S2 repair
+  (docs/design/GIDNEY2025_S2_REPAIR.md), the program's banded readout against the exact
+  transform, a statement still to be proved here.
+* `SuccessMargin u` is a numeric inequality on the instance's parameters; it is proved at the
+  RSA-2048 point (`PaperPointEndToEnd.paper_point_margin`) and has not been evaluated at this
+  six-prime witness (`maskBits = 1`, `gradBits = 4`), where it need not hold.
+No hypothesis is a bound on the program's own mass: T1-T6 of the repair derive the program's mass
+from the ideal masked state's.
 -/
 
 set_option autoImplicit false

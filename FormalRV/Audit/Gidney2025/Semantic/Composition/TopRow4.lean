@@ -1,9 +1,20 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow3
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopAssumption2
 
 /-!
 ★★★ The top row `gidney2025` at its lowered program: lowering, the framed row (`ensures`: both
 rails zero), the `outcomes` column as a bound on the explicit record distribution, and that
-column under the paper's Assumption 2 carried as `Assumption2Gap`.
+column under the paper's Assumption 2 (`top_outcomes_of_assumption2`).
+
+The hypotheses of `top_outcomes_of_assumption2` besides the parsed `requires`, each by name:
+* `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked
+  state read by the exact Fourier transform; the paper does not prove it, and neither does this
+  audit;
+* `ReadoutGap u`: theorem T7 of the S2 repair (docs/design/GIDNEY2025_S2_REPAIR.md), the program's
+  banded readout against the exact transform; a statement still to be proved here, not an
+  assumption of the paper;
+* `SuccessMargin u`: a numeric inequality on the instance's parameters (the three losses fit under
+  `√((1 − S)/6) − √(1/8)`), proved at the RSA-2048 point (`PaperPointEndToEnd`).
 -/
 
 set_option autoImplicit false
@@ -123,21 +134,17 @@ theorem top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb) F3 hrb
     (analytic_top _ c u hu hr).1
 
-/-- ★★★ under the paper's Assumption 2 (`Assumption2Gap`, a deviant budget `δ ≤ 1/4`), the
-parsed `outcomes` column of `gidney2025` holds at the lowered program -/
-theorem top_outcomes_of_gap (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) (δ : ℝ)
-    (hA2 : Assumption2Gap T u δ) (hδ : δ ≤ 1 / 4) :
+/-- ★★★ **T9.** Under the paper's Assumption 2 on the instance's ideal masked state
+(`Assumption2 u`), the readout gap of theorem T7 (`ReadoutGap u`, still to be proved) and the
+instance's margin (`SuccessMargin u`), the parsed `outcomes` column of `gidney2025` holds at the
+lowered program: the program's good-pair mass is at least `1/8`
+(`TopAssumption2.progMass_ge_eighth_of_assumption2`, with T1-T6 of the S2 repair). -/
+theorem top_outcomes_of_assumption2 (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
+    (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u) :
     specOutcomesOf trow gDefs (topFuel F u) c (u "dim") (topCmd u (aCmd T (uA u) aenv tb)) := by
-  have N := top_num _ c u hu hr
-  obtain ⟨hm, hd, hdb⟩ := analytic_top _ c u hu hr
-  have hideal : (1 / 6 : ℝ) ≤ idealMass u := by
-    have hw : u "my" + (u "mx" - u "my") = u "mx" := by omega
-    have := FormalRV.Shor.EkeraHastad.NonzeroSuccess.eh_nonzero_good_event_ge_sixth
-      (u "my") (u "mx" - u "my") (u "ehLogD") N.my1 hm hd hdb
-    simpa only [hw] using this
-  have hmass : (1 / 8 : ℝ) ≤ progMass T u := by
-    unfold Assumption2Gap at hA2
-    nlinarith
+  have hmass : (1 / 8 : ℝ) ≤ progMass T u :=
+    progMass_ge_eighth_of_assumption2 (topFuel F u) c T u hu hrb hTab hr
+      (residue_fuel_le (F + 1) u) hA2 hgap hmargin
   unfold specOutcomesOf
   rw [trow_binders]
   intro _
@@ -154,6 +161,6 @@ end top
 #verify_clean top_lowering
 #verify_clean top_row
 #verify_clean top_outcomes_iff
-#verify_clean top_outcomes_of_gap
+#verify_clean top_outcomes_of_assumption2
 
 end FormalRV.Audit.Gidney2025.TopFramed

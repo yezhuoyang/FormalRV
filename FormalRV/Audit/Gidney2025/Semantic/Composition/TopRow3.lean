@@ -48,15 +48,6 @@ noncomputable def idealMass (u : String → Nat) : ℝ :=
     if EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD") j k ∧ j ≠ 0
     then ehProb (u "my") (u "mx" - u "my") (u "ehLogD") j k else 0
 
-/-- ★ **Assumption 2 of the paper (masked period finding), carried as an explicit gap.**
-main.tex l.788: a superposition mask covering a proportion `S` of the output space behaves as an
-`S` chance of the shot failing, and otherwise as if no masking were present; with the
-approximation infidelity `ε/S` this bounds the deviant-shot probability by `δ = S + ε/S`. Stated
-here on the program's own explicit record distribution: its good-pair mass is at least `1 - δ`
-times the ideal Ekerå–Håstad good-pair mass. The paper validates this numerically; it does not
-prove it. -/
-def Assumption2Gap (T : Tables) (u : String → Nat) (δ : ℝ) : Prop := (1 - δ) * idealMass u ≤ progMass T u
-
 section top
 variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   (tb : Nat → Nat)

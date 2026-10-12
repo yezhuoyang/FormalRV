@@ -17,7 +17,10 @@ requests), for every observable on the data, of a valid state meeting the row's 
 
 The hypotheses, besides the row's own (`requires`, context, tables):
 
-* the paper's Assumption 2 (`Assumption2Gap T u δ`, `δ ≤ 1/4`), an explicit gap;
+* the paper's Assumption 2 on the instance's ideal masked state (`Assumption2 u`,
+  `Composition/TopAssumption2`: the paper does not prove it, nor does this audit), the readout gap
+  `ReadoutGap u` (theorem T7 of the S2 repair: a statement still to be proved here, not an
+  assumption of the paper) and the instance's numeric margin `SuccessMargin u`;
 * the admission check (`admitLB`) and the footprint check (`groundFit`), both computations, as in
   GidneyEkera2021's `ArtifactMeetsSpec`.
 
@@ -58,8 +61,8 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
   (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
   (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
-  (δ : ℝ) (hA2 : Assumption2Gap T u δ) (hδ : δ ≤ 1 / 4)
-include hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hδ
+  (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u)
+include hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hgap hmargin
 
 /-- ★★★★ **Every source execution at an admitted point meets the `gidney2025` row.**  The
 source executes to the lowered program `topCmd` (`top_lowering`), which preserves trace because
@@ -97,7 +100,7 @@ theorem source_semantic (D n : Nat) (hD : D ≤ u "dim")
     rw [← gadgets_are_the_rows, ← program_is_the_row] at h1
     exact Option.some.inj (h1.symm.trans (hlow f))
   subst e
-  exact top_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr δ hA2 hδ htp
+  exact top_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hgap hmargin htp
 
 /-- ★★★★★ **`Gidney2025.qppm` meets `gidney2025`**, within the synthesis budget of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
@@ -138,7 +141,7 @@ theorem artifact_meets_spec
     D Bmax Rmax ab mb ma env g25SourceProgram T0 (hcert L) (gadgetsOK_of_b source_gadgets_ok)
     hlib hT0
     source_shift_free.1 hpol hD hA hR hM n hadm'
-  have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr δ hA2 hδ D n
+  have hsrc := source_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hgap hmargin D n
     (by omega) hadm'
   have hfit' : groundFit policy (printedLib L) f F' aenv ab mb ma env (printed T0) =
       some (sites, r) := by rw [hLp, hTp]; exact hfit

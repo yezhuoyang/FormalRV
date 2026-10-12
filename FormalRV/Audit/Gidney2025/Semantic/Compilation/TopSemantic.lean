@@ -5,7 +5,7 @@ import FormalRV.Descent.Passes.GroundChannel
 # The `gidney2025` row as a semantic contract
 
 `TopRow4` proves the framed top row (`top_row`: both rails read zero) and its `outcomes` column
-under the paper's Assumption 2 (`top_outcomes_of_gap`), at the lowered program `topCmd`.  The
+under the paper's Assumption 2 (`top_outcomes_of_assumption2`), at the lowered program `topCmd`.  The
 pass chain's specification transport reads a source row as `SemanticAt`: every valid input meeting
 `assumes` runs to a valid state meeting `ensures` and `outcomes`.  This module states the row that
 way.
@@ -14,7 +14,10 @@ way.
   (`TopRow2.clean_input`, trace `1`).
 * Validity of the output needs the source channel to preserve trace.  That is a hypothesis here;
   at a point where the source is admitted it is `GroundChannel.source_tracePres`.
-* `Assumption2Gap` stays an explicit hypothesis (owner decision, 2026-09-30).
+* The paper's Assumption 2 stays an explicit hypothesis (owner decision, 2026-09-30), stated on
+  the instance's ideal masked state: `Assumption2 u` (`Composition/TopAssumption2`). With it come
+  `ReadoutGap u` (theorem T7 of the S2 repair, a statement still to be proved here, not an
+  assumption of the paper) and `SuccessMargin u` (a numeric inequality on the instance).
 -/
 
 set_option autoImplicit false
@@ -50,9 +53,10 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
 include hu hrb ht hb hTab hPmA hPm1A hT hv
 
 /-- ★★★ **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
-Assumption 2 (`Assumption2Gap`, `δ ≤ 1/4`) and trace preservation of the lowered program. -/
-theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) (δ : ℝ)
-    (hA2 : Assumption2Gap T u δ) (hδ : δ ≤ 1 / 4)
+Assumption 2 (`Assumption2 u`), the readout gap of T7 (`ReadoutGap u`), the instance's margin
+(`SuccessMargin u`) and trace preservation of the lowered program. -/
+theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
+    (hA2 : Assumption2 u) (hgap : ReadoutGap u) (hmargin : SuccessMargin u)
     (htp : TracePres (topCmd u (aCmd T (uA u) aenv tb))) :
     SemanticAt trow gDefs (topFuel F u) c (u "dim") (topCmd u (aCmd T (uA u) aenv tb)) := by
   refine ⟨⟨_, trow_assumes, rfl⟩, ⟨_, TopFramed.trow_ensures, rfl⟩, fun ρ hp ↦ ?_⟩
@@ -98,16 +102,9 @@ theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) (δ
     intro p hp
     simp at hp
   · -- the `outcomes` column, under Assumption 2
-    have N := top_num _ c u hu hr
-    obtain ⟨hm, hd, hdb⟩ := analytic_top _ c u hu hr
-    have hideal : (1 / 6 : ℝ) ≤ idealMass u := by
-      have hw : u "my" + (u "mx" - u "my") = u "mx" := by omega
-      have := FormalRV.Shor.EkeraHastad.NonzeroSuccess.eh_nonzero_good_event_ge_sixth
-        (u "my") (u "mx" - u "my") (u "ehLogD") N.my1 hm hd hdb
-      simpa only [hw] using this
-    have hmass : (1 / 8 : ℝ) ≤ progMass T u := by
-      unfold Assumption2Gap at hA2
-      nlinarith
+    have hmass : (1 / 8 : ℝ) ≤ progMass T u :=
+      progMass_ge_eighth_of_assumption2 (topFuel F u) c T u hu hrb hTab hr
+        (residue_fuel_le (F + 1) u) hA2 hgap hmargin
     exact (top_outcomes_iff F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr).mpr hmass
 
 end top
