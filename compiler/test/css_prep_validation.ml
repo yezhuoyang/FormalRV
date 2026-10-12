@@ -116,4 +116,92 @@ let () =
   (* 625 physical qubits: no dense statevector could run this regression. *)
   let large=Code.rotated_surface 25 in
   require "625-qubit encoder" (accepts large (Css_prep.y_plus large));
-  Printf.printf "CSS encoder signed validation: %d checks passed\n" !checks
+  (* The packed pull-back against the row-by-row validation, which is the specification: the two
+     agree on every word above and on every one-gate change of each code's encoder (a gate
+     dropped, a gate doubled, each kind of gate put in a gate's place, two neighbours exchanged),
+     and on blocks the row-by-row function refuses before any pull-back. *)
+  let rows code gates = Css_prep.verify_y_plus_rows code gates = Ok () in
+  let agree name code gates =
+    require ("packed and row-by-row agree: " ^ name) (Css_prep.pulls_back_packed code gates = rows code gates) in
+  let variants = ref 0 and refused = ref 0 in
+  (* the one-gate changes at every [step]-th gate *)
+  let changes (code : Code.block) (step : int) =
+    let gates = Css_prep.y_plus code in
+    let arr = Array.of_list gates in
+    let m = Array.length arr in
+    agree (code.Code.name ^ " encoder") code gates;
+    let try_ what i gs =
+      incr variants;
+      if not (rows code gs) then incr refused;
+      agree (Printf.sprintf "%s, gate %d %s" code.Code.name i what) code gs in
+    for i = 0 to m - 1 do
+      if i mod step = 0 then begin
+        let before = Array.to_list (Array.sub arr 0 i) and after = Array.to_list (Array.sub arr (i + 1) (m - i - 1)) in
+        let q = match arr.(i) with
+          | Css_prep.H q | Css_prep.S q | Css_prep.Sdg q | Css_prep.X q -> q | Css_prep.Cnot (c, _) -> c in
+        try_ "dropped" i (before @ after);
+        try_ "doubled" i (before @ [ arr.(i); arr.(i) ] @ after);
+        List.iter (fun (what, g) -> try_ what i (before @ [ g ] @ after))
+          [ "as H", Css_prep.H q; "as S", Css_prep.S q; "as Sdg", Css_prep.Sdg q; "as X", Css_prep.X q
+          ; "as CNOT to the next qubit", Css_prep.Cnot (q, (q + 1) mod code.Code.n)
+          ; "as CNOT from the next qubit", Css_prep.Cnot ((q + 1) mod code.Code.n, q) ];
+        if i + 1 < m then
+          try_ "exchanged with the next" i (before @ [ arr.(i + 1); arr.(i) ] @ List.tl after)
+      end
+    done;
+    agree (code.Code.name ^ ", a gate outside the block") code (gates @ [ Css_prep.H code.Code.n ]);
+    agree (code.Code.name ^ ", a CNOT on one qubit") code (gates @ [ Css_prep.Cnot (0, 0) ]) in
+  List.iter (fun code -> changes code 1)
+    [ Code.rotated_surface 3; Code.steane; Code.two_logical
+    ; { Code.steane with Code.stabs = List.hd Code.steane.Code.stabs :: Code.steane.Code.stabs } ];
+  require "the one-gate changes include refused and accepted words" (!refused > 0 && !refused < !variants);
+  (* blocks refused before any pull-back *)
+  let st = Code.steane in
+  let gs = Css_prep.y_plus st in
+  let two_of_x0 = match Code.support (List.hd st.Code.log_x) with
+    | a :: b :: _ -> [ a; b ] | _ -> failwith "fixture: logical X0 has fewer than two sites" in
+  List.iter (fun (name, (code : Code.block)) ->
+    require ("refused by the row-by-row validation: " ^ name) (not (rows code gs));
+    agree name code gs)
+    [ "a check with a site outside the block",
+      { st with Code.stabs = Code.uniform Code.PZ [ 0; st.Code.n ] :: st.Code.stabs }
+    ; "a check naming a site twice",
+      { st with Code.stabs = { Code.negative = false; sites = [ (0, Code.PZ); (0, Code.PZ) ] } :: st.Code.stabs }
+    ; "a negative check",
+      { st with Code.stabs = { (List.hd st.Code.stabs) with Code.negative = true } :: List.tl st.Code.stabs }
+    ; "logical X0 of Z letters", { st with Code.log_x = st.Code.log_z }
+    ; "two logical X for k = 1", { st with Code.log_x = st.Code.log_x @ st.Code.log_x }
+    ; "logical X0 and Z0 that commute", { st with Code.log_z = [ Code.uniform Code.PZ two_of_x0 ] } ];
+  (* Observables beyond the first word (the packed form keeps 62 a word; the codes above have
+     fewer).  Rotated surface codes of distance 9 and 13 have 80 and 168 checks: two and three
+     words.  Their encoders are accepted by both; a refusal that lives in a later word only is
+     one check made negative (a sign bit) or one check replaced by Z on a single qubit, which
+     is no stabilizer of the state (an X bit left after the pull-back): the last check, and one
+     in the middle of those beyond bit 62.  And the one-gate changes of the distance-9 encoder
+     at every 20th gate. *)
+  let later = ref 0 in
+  List.iter (fun d ->
+    let code = Code.rotated_surface d in
+    let gates = Css_prep.y_plus code in
+    let m = List.length code.Code.stabs in
+    require (Printf.sprintf "distance %d: checks beyond the first word" d) (m > 62);
+    require (Printf.sprintf "distance %d: the encoder is accepted row by row" d) (rows code gates);
+    require (Printf.sprintf "distance %d: the encoder is accepted by the packed pull-back" d)
+      (Css_prep.pulls_back_packed code gates);
+    let with_check i (f : Code.oper -> Code.oper) =
+      { code with Code.stabs = List.mapi (fun j o -> if j = i then f o else o) code.Code.stabs } in
+    List.iter (fun i ->
+      require (Printf.sprintf "distance %d: check %d is beyond the first word" d i) (i >= 62 && i < m);
+      List.iter (fun (what, bad) ->
+        incr later;
+        require (Printf.sprintf "distance %d, check %d %s: refused row by row" d i what) (not (rows bad gates));
+        require (Printf.sprintf "distance %d, check %d %s: refused by the packed pull-back" d i what)
+          (not (Css_prep.pulls_back_packed bad gates)))
+        [ "negative", with_check i (fun o -> { o with Code.negative = true })
+        ; "replaced by Z on one qubit", with_check i (fun o -> Code.uniform Code.PZ [ fst (List.hd o.Code.sites) ]) ])
+      [ m - 1; (62 + m) / 2 ])
+    [ 9; 13 ];
+  require "distance 13: its last check is in a third word" (List.length (Code.rotated_surface 13).Code.stabs > 124);
+  changes (Code.rotated_surface 9) 20;
+  Printf.printf "CSS encoder signed validation: %d checks passed (%d one-gate changes, %d of them refused; %d refusals in a later word)\n"
+    !checks !variants !refused !later

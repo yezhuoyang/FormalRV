@@ -21,7 +21,7 @@ type gate = H of int | S of int | Sdg of int | X of int | Cnot of int * int
    through the actual word, including CNOT's sign, then check it stabilizes |0^n>.
    This stores one row at a time: no exponentially sized statevector is built.
    As for synthesis, callers supply a code accepted by Code.check_wf. *)
-let verify_y_plus (block : Code.block) gates : (unit, string) result =
+let verify_y_plus_rows (block : Code.block) gates : (unit, string) result =
   let fail fmt = Printf.ksprintf (fun s -> invalid_arg s) fmt in
   try
     if block.n <= 0 || block.k <= 0 || not (Code.is_css block) then
@@ -70,6 +70,94 @@ let verify_y_plus (block : Code.block) gates : (unit, string) result =
       (List.tl block.log_z);
     Ok ()
   with Invalid_argument message -> Error message
+
+(* The same validation for every observable at once.  The specification is `verify_y_plus_rows`;
+   this is its bit-parallel form, the same formulas on sets of observables.  Observable i (the
+   checks in order, then logical Y0, then the other logical Z) is bit i of a word array:
+   `xs.(q)` is the set of observables with an X or Y on qubit q, `zs.(q)` those with a Z or Y,
+   `sign` those whose sign is negative.  A gate acts on whole sets with the formulas
+   `verify_y_plus_rows` applies to one observable, so after the word every bit holds what that
+   function computes for its observable; the answer is yes when no sign bit and no X bit is
+   left.  Every refusal of `verify_y_plus_rows` before its pull-backs is a `false` here (the
+   block, the logical counts, a gate's addresses, a site outside the block or named twice in one
+   row, the kinds of logical X0 and Z0, their overlap).  It says only yes or no: a no is
+   explained by the row-by-row function, which `verify_y_plus` then runs.
+
+   Cost: (gates) x (observables / 62) word operations instead of (gates) x (observables) steps.
+   CainXu2026's LP24 ([[5278,1480,24]]: 5,302 observables through an encoder of about 930,000
+   gates) took 12 s row by row, at each of its two validations. *)
+let pulls_back_packed (block : Code.block) gates : bool =
+  try
+    if block.n <= 0 || block.k <= 0 || not (Code.is_css block) then raise Exit;
+    if List.length block.log_x <> block.k || List.length block.log_z <> block.k then raise Exit;
+    let n = block.n in
+    let inside q = q >= 0 && q < n in
+    if not (List.for_all (function
+        | H q | S q | Sdg q | X q -> inside q
+        | Cnot (c, t) -> inside c && inside t && c <> t) gates) then raise Exit;
+    let lx = List.hd block.log_x and lz = List.hd block.log_z in
+    if Code.uniform_kind lx <> Some Code.PX || Code.uniform_kind lz <> Some Code.PZ then raise Exit;
+    let stabs = List.length block.stabs in
+    let count = stabs + 1 + (block.k - 1) in
+    let wb = 62 in
+    let words = (count + wb - 1) / wb in
+    let xs = Array.init n (fun _ -> Array.make words 0) and zs = Array.init n (fun _ -> Array.make words 0) in
+    let sign = Array.make words 0 in
+    let set (a : int array) i = a.(i / wb) <- a.(i / wb) lor (1 lsl (i mod wb)) in
+    (* a row's sites, as `row` reads them: inside the block, none named twice *)
+    let seen = Array.make n false in
+    let sites_ok (op : Code.oper) =
+      let ok = List.for_all (fun (q, _) -> inside q && not seen.(q) && (seen.(q) <- true; true)) op.Code.sites in
+      List.iter (fun (q, _) -> if inside q then seen.(q) <- false) op.Code.sites;
+      ok in
+    let put i (op : Code.oper) =
+      if not (sites_ok op) then raise Exit;
+      List.iter (fun (q, p) ->
+        if p <> Code.PZ then set xs.(q) i;
+        if p <> Code.PX then set zs.(q) i) op.Code.sites;
+      if op.Code.negative then set sign i in
+    List.iteri put block.stabs;
+    (* logical Y0 = i X0 Z0: the X letters of X0 and the Z letters of Z0, with the sign
+       `verify_y_plus_rows` gives it *)
+    if not (sites_ok lx && sites_ok lz) then raise Exit;
+    let on_x = Array.make n false and overlap = ref 0 in
+    List.iter (fun (q, p) -> if p <> Code.PZ then (on_x.(q) <- true; set xs.(q) stabs)) lx.Code.sites;
+    List.iter (fun (q, p) -> if p <> Code.PX then begin
+        set zs.(q) stabs; if on_x.(q) then incr overlap end) lz.Code.sites;
+    if !overlap mod 2 <> 1 then raise Exit;
+    if (lx.Code.negative <> lz.Code.negative) <> (!overlap mod 4 = 3) then set sign stabs;
+    List.iteri (fun i op -> put (stabs + 1 + i) op) (List.tl block.log_z);
+    List.iter (function
+      | H q ->
+          let x = xs.(q) and z = zs.(q) in
+          for w = 0 to words - 1 do sign.(w) <- sign.(w) lxor (x.(w) land z.(w)) done;
+          xs.(q) <- z; zs.(q) <- x
+      | S q ->
+          let x = xs.(q) and z = zs.(q) in
+          for w = 0 to words - 1 do
+            sign.(w) <- sign.(w) lxor (x.(w) land lnot z.(w));
+            z.(w) <- z.(w) lxor x.(w) done
+      | Sdg q ->
+          let x = xs.(q) and z = zs.(q) in
+          for w = 0 to words - 1 do
+            sign.(w) <- sign.(w) lxor (x.(w) land z.(w));
+            z.(w) <- z.(w) lxor x.(w) done
+      | X q ->
+          let z = zs.(q) in
+          for w = 0 to words - 1 do sign.(w) <- sign.(w) lxor z.(w) done
+      | Cnot (c, t) ->
+          let xc = xs.(c) and zc = zs.(c) and xt = xs.(t) and zt = zs.(t) in
+          for w = 0 to words - 1 do
+            sign.(w) <- sign.(w) lxor (xc.(w) land zt.(w) land lnot (xt.(w) lxor zc.(w)));
+            xt.(w) <- xt.(w) lxor xc.(w);
+            zc.(w) <- zc.(w) lxor zt.(w) done) (List.rev gates);
+    Array.for_all (fun w -> w = 0) sign && Array.for_all (Array.for_all (fun w -> w = 0)) xs
+  with Exit | Invalid_argument _ | Failure _ -> false
+
+(* The validation: yes from the packed pull-back, anything else from the row-by-row one, which
+   names what failed. *)
+let verify_y_plus (block : Code.block) gates : (unit, string) result =
+  if pulls_back_packed block gates then Ok () else verify_y_plus_rows block gates
 
 let y_plus_uncached (block : Code.block) : gate list =
   let fail reason =
