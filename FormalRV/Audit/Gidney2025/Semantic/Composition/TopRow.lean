@@ -10,8 +10,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopLower2
 * `top_outcomes_of_assumption2` (`TopRow4`): that bound, hence the `outcomes` column, under the
   paper's Assumption 2 on the instance's ideal masked state (`TopAssumption2.Assumption2`; the
   paper does not prove it, and this audit carries it as an explicit hypothesis: it is not a clause
-  of the program), the readout gap `ReadoutGap` (theorem T7 of the S2 repair, a statement still to
-  be proved here) and the instance's numeric margin `SuccessMargin`.
+  of the program) and the instance's numeric margin `SuccessMargin`. The readout gap of theorem T7
+  of the S2 repair is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
+  `requires`.
 -/
 
 set_option autoImplicit false

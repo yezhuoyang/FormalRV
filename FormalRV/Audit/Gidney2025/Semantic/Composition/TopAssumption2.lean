@@ -20,8 +20,9 @@ Ekerå–Håstad good-pair mass `idealMass u`.
 **The readout gap (theorem T7), as a statement.** `ReadoutGap u` says that reading the ideal
 masked state with the program's banded readout instead of the exact transform loses at most
 `readoutEta u = 2π·(mx + my)/2^gradBits` in the root of the mass:
-`√(maskedIdealMass u) − readoutEta u ≤ √(wordMass u (eI u))`. It is a hypothesis of the theorems
-below until it is proved.
+`√(maskedIdealMass u) − readoutEta u ≤ √(wordMass u (eI u))`. The theorems below take it as a
+hypothesis; `TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`, and the top
+theorems (`TopRow4` and above) pass that proof.
 
 **Theorem T9.** Under the parsed `requires`, `Assumption2 u` and `ReadoutGap u`:
 
