@@ -656,3 +656,21 @@ case test_used_machine_capacities_and_latency_are_enforced.12
   line 2 | machine { qubits: 5 total, decoders: 1 total, factories: 1 total, classical_data_bandwidth: 2 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 1000 ns, reset_ns: 1000 ns, route_latency_ns: 1001 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 100 ns }
   expect status=ERROR code=QUBIT_BUSY line=14
 
+case six_thousand_rounds_two_round_batches
+  of l1
+  in rv_maint_decode.sysprog
+  line 6 | witness rv_maint_decode=6000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=52200000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings dynamic_instruction_count=105000 compressed_loops=true
+
+case six_thousand_rounds_one_round_batches
+  of l2
+  in rv_maint_round.sysprog
+  line 6 | witness rv_maint_round=6000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=55200000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings dynamic_instruction_count=108000 compressed_loops=true
+
+case six_thousand_rounds_three_round_batches
+  of l3
+  in ordinary.sysprog
+  line 6 | witness ordinary=6000
+  note 17 instructions a round and one decode for every three rounds
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=52200000 peak_qubits_upper_bound=5 services=1,0,1,2,5,1 no-findings dynamic_instruction_count=104000 compressed_loops=true

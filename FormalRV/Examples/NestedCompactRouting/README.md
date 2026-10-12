@@ -57,8 +57,8 @@ Validation includes:
   evidence are refused by the Python VM (`ROUTE_REQUIRED`, `LOWER_BOUND_UNSUPPORTED`), under
   rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 - 120,000 instructions and 40,000 gadget calls per machine at `n=m=200`, as the resource VM
-  counts them. Its run-time bounds are exactly 48,000,000 ns and 80,000,000 ns, with peak
-  4 qubits.
+  counts them without expanding the loops. Its run-time bounds are exactly 48,000,000 ns and
+  80,000,000 ns, with peak 4 qubits. These two runs are cases of the same file.
 - OCaml tests for two and three loop levels, billion-trip witnesses, unsafe period bounds,
   counter-dependent bodies, triangular loops and mismatched symbolic factors.
 - Existing scheduler, 100,000-instruction scaling, opaque routing, single compact loop and
@@ -71,9 +71,6 @@ schedule and still require admission. Three-level loops have compiler tests; the
 fixtures have full universal Lean admission. This is not a universal proof of the OCaml
 QEC lowering implementation, nor a complete paper resource proof.
 
-To repeat the large VM run, give the resource VM a copy of a listing whose witness line reads
-`witness n=200, m=200`, from the repository root:
-`dune exec --root ftq_vm/ocaml ./resource_vm.exe -- COPY.sysprog --json --validate-resources`.
 The compiler test that emits these sources is `compiler/test/nested_compact_routing.ml`.
 
 ## Check this example

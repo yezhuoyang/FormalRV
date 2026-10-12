@@ -101,7 +101,8 @@ five-qubit live-space bound: fresh virtual identities do not require simultaneou
 physical qubits.
 
 The resource VM validates the three files at 6,000 rounds, where `ordinary.sysprog` has 104,000
-instructions. Its run-time bound there is `7700*n + L*ceil(n/K)` ns and its peak is five qubits.
+instructions. Its run-time bound there is `7700*n + L*ceil(n/K)` ns and its peak is five qubits
+(cases of `ftq_vm/ocaml/test/cases/streaming_maintenance.cases`).
 
 `SourceExpansion.lean` now proves the complete parsed nested source expands for every round
 count, including zero rounds and partial final batches. Its fixed fuel bound limits syntax

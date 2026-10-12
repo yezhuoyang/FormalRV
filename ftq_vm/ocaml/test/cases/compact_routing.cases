@@ -106,3 +106,15 @@ case test_upper_formula_is_not_lower_bound_evidence
   note the Python VM: FAIL LOWER_BOUND_UNSUPPORTED line=0
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3600 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings
 
+case large_witness_fast_machine
+  of l1
+  in fast.sysprog
+  line 8 | witness n=40000
+  note 40,000 iterations, not expanded: three instructions and one opaque call each
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=48000000 peak_qubits_upper_bound=4 services=1,0,0,0,4,0 no-findings dynamic_instruction_count=120000 dynamic_call_count=40000 compressed_loops=true
+
+case large_witness_slow_machine
+  of l2
+  in slow.sysprog
+  line 8 | witness n=40000
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=80000000 peak_qubits_upper_bound=4 services=1,0,0,0,2,0 no-findings dynamic_instruction_count=120000 dynamic_call_count=40000 compressed_loops=true

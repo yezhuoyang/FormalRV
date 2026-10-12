@@ -83,7 +83,8 @@ listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the
 cases of `ftq_vm/ocaml/test/cases/compact_routing.cases`. At count 40000, the
 resource VM counts 120000 instructions and 40000 opaque calls for each source
 and bounds the run time at 48,000,000 ns on the fast machine and 80,000,000 ns on
-the slow machine, with 4 qubits on both. The VM measurements are audit evidence,
+the slow machine, with 4 qubits on both, without expanding the loop; these two runs
+are cases of the same file. The VM measurements are audit evidence,
 not Lean proofs.
 
 The compiler test also confirms that changing the witness to one billion does not
@@ -119,7 +120,8 @@ bindings and specifications, not universal reconstruction across caller scopes.
 The independent VM checks shifts of 0, 137 and one billion nanoseconds, including
 nested ancilla returns and explicit factory workspace release. It rejects use of
 a returned ancilla one nanosecond early and a machine with only two qubits for a
-three-qubit magic production contract.
+three-qubit magic production contract (cases of
+`ftq_vm/ocaml/test/cases/source_clock_transport.cases`).
 
 The attempted all-count source assembler exposed another construction bottleneck:
 reducing the typed source compiler inside a symbolic caller scope took several
@@ -147,7 +149,8 @@ at 1100 ns with one qubit. The saved groups and final memory state are equal lit
 The theorem quantifies over every service axis and every time, so no service reservation
 is lost when only the program allowance changes. A duplicate named bandwidth field is
 formally rejected, and the VM additionally rejects a genuinely decreased ancilla bandwidth,
-an incorrect private return count, a zero program qubit budget, and a 1099 ns runtime bound.
+an incorrect private return count, a zero program qubit budget, and a 1099 ns runtime bound
+(cases of `ftq_vm/ocaml/test/cases/source_field_transport.cases`).
 
 That checkpoint completes specification-field transport with fixed source bindings
 and machine. The following checkpoint adds scope extension; neither establishes
