@@ -18,6 +18,8 @@ flowchart LR
 | Gidney 2025 | Cheaper arithmetic with hot/cold storage | [Paper guide](Gidney2025/README.md) |
 | Cain–Xu 2026 | High-rate codes and parallel carry-lookahead arithmetic | [Paper guide](CainXu2026/README.md) |
 
+One more study uses the same route in the other direction: [Vanilla Shor on the Gidney–Ekerå machine](Vanilla/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
+
 A gap can belong to the paper, our implementation, or an unresolved interface between them. **A slower compiled schedule is not a lower bound on the paper's best possible schedule.** Each guide distinguishes those cases and links conclusions to evidence.
 
 ## Evidence and verification
@@ -43,6 +45,4 @@ python scripts/check_audit_layout.py
 
 These list source-binding modules selected for refresh, describe fresh candidate generation, and check repository layout. They do not establish a new resource result. Fresh compilation uses today's compiler and inputs; paper guides identify the saved inputs and logs for dated results.
 
-[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and [Vanilla Shor](Vanilla/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.
-
-**Layout-check limitation:** the current checker still disallows paper-root `README.md` files. It therefore reports a layout-only mismatch for the three guides requested here; production checker code is unchanged by this documentation revision.
+[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and the [Vanilla Shor proofs](Vanilla/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.

@@ -1,8 +1,8 @@
 # Vanilla Shor: semantic reference
 
-[Three paper audits](../../README.md) · [Resource obligations](../Resource/README.md)
+[Guide](../README.md) · [Three paper audits](../../README.md) · [Resource findings](../Resource/README.md)
 
-This is the textbook reference against which the optimized paper programs can be understood. It is a separate program, not a substitute implementation for a missing paper workload.
+This is the textbook reference against which the optimized paper programs can be understood. It is a separate program, not a substitute implementation for a missing paper workload. The proofs bind [`Shor.prog`](../../../Examples/Shor/Shor.prog); the audit's [`Vanilla.prog`](../Vanilla.prog) is a `use` of that source under the distance-27 surface code, and its logical-measurement stage differs from the stored `Shor.qppm` in two header lines only.
 
 The proof chain grows from addition to modular multiplication, then modular exponentiation and readout. At each call boundary, the caller must establish the next routine's precondition and keep its workspace clean.
 
