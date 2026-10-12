@@ -53,10 +53,12 @@ It also holds eight small controls, Steane and Surface3 at four machine settings
 and gives 668 seconds for that run. `ftq_vm/test_ocaml_symbolic.py` compares the
 resource VM's verdict on `contracted.sysprog` with it: the same instructions,
 calls and peak qubits, and the reservation horizon as the run-time bound. The
-resource VM also counts 2,382,107 bits in the report-only finding
-`syndrome_never_decoded` of `protocol_findings`, a comparison of ports at program
-scope that is not a bound. The record's 257,434,500 ns routing-work floor
-is independent VM evidence, not a whole-caller Lean lower theorem.
+resource VM counts nothing in the report-only findings of `protocol_findings` on
+`contracted.sysprog` (a case of `ftq_vm/ocaml/test/cases/system_symbolic.cases`).
+The record's 257,434,500 ns routing-work floor
+is independent VM evidence, not a whole-caller Lean lower theorem. The other
+verdicts of the resource VM stated in this README are cases of
+`ftq_vm/ocaml/test/cases/ge2021_masked_controls.cases`.
 
 `outlined.sysprog` is a separate compiler-produced candidate using
 `--outline-preparations`. It retains the same QEC input and machine, and replaces
@@ -97,12 +99,13 @@ instructions, 733 dynamic calls, 4,604 qubits and the 268,775,085 ns declared
 horizon as run-time bound. The listing declares interfaces for its three
 preparation calls and 729 extraction calls; only the enclosing `cPrepMasked`
 interface is absent. The resource VM does not read `resource_interface` clauses:
-it validates copies of `outlined.sysprog` with a wrong returned range or a smaller
-private reservation, with unchanged findings. It also validates the copy without
+it validates `outlined.sysprog` with a returned range one qubit short or a
+private reservation one qubit smaller in the preparation's interface, with the
+same figures and no finding. It also validates the listing without
 one encoder route, counting three gates in the report-only finding
-`gate_without_route` of `protocol_findings`, and the copy without the
+`gate_without_route` of `protocol_findings`, and the listing without the
 preparation's decode, where its `syndrome_never_decoded` count rises from
-2,382,107 to 2,441,075. These rules are among those listed in
+0 to 58,968, the 19,656 records of each of the three preparation calls. These rules are among those listed in
 `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
 
 A VM validation does **not** establish a Lean certificate for the generated
@@ -129,7 +132,7 @@ This is not yet a Lean lower-bound theorem for this whole gadget.
 The resource VM checks register bounds, allocation and release identities,
 exclusive qubit use, the machine capacities and the gadget and program upper
 budgets. It does not check record causality or the declared interfaces, and it
-counts 2,382,107 bits in the report-only finding `syndrome_never_decoded`.
+counts nothing in the report-only findings of `protocol_findings`.
 Both extraction helpers now carry the exact public interfaces used by the saved
 distance-27 proofs. Only the enclosing `cPrepMasked` interface is still missing.
 
@@ -164,16 +167,19 @@ them. It requires no incoming records or routes and establishes its own routes.
 `surfaceRound` borrows data qubits; `surfaceRoundLogicalAncilla` borrows ancilla qubits.
 The actual helper span is 353,800 ns, within its authored 2,132,000 ns budget.
 
-The resource VM validates controls built from the actual emitted helper bodies:
-the data control uses 1,358 peak qubits and finishes at 365,800 ns including decode.
+The resource VM validates controls that keep the emitted helpers and their contracts
+of `contracted.sysprog` and put a small program in place of the masked caller:
+the data control, one call and its decode, uses 1,358 peak qubits and finishes at 365,800 ns.
 The ancilla control explicitly prepares and releases its borrowed block and finishes
 at 657,400 ns with the same peak. The VM does not read `resource_interface` clauses:
 it validates the data control with a reduced private reservation, an omitted borrowed
 qubit or an omitted pending output, and counts nothing; the rule is one of those
 listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. Increasing decoder
 latency by 1,000 ns increases the data control's completion time by exactly 1,000 ns.
-The VM refuses unavailable decoders, gates and each of the three bandwidths
-(`CAPACITY_NOT_ADMITTED`).
+The helper's contract declares the whole machine on five axes (96 gate slots, 12 decoders,
+192 bits/us, 12 and 20 qubits/us), and the VM reserves what the contract declares: it
+refuses the data control on a machine one unit lower in decoders, gate slots or any of
+the three bandwidths (`CAPACITY_NOT_ADMITTED`).
 Three repeated extraction calls produce 2,184 bits, which fit one 12,000 ns atomic
 decoder interval. Four calls produce 2,912 bits and are refused in that same interval
 (`CAPACITY_NOT_ADMITTED`, 243 bits/us against 192).
@@ -252,9 +258,11 @@ expression memoization; it takes 0.343 CPU seconds on this body. The saved recur
 branch is unchanged and still needs separate reconciliation before certifying recursive
 families.
 
-The resource VM validates zero-trip and inactive-bit witnesses of the same body.
-They execute no instructions and retain only their resident data. Inactive bits can
-still reserve a positive opaque call horizon under the conservative uniform loop bound;
+The resource VM validates zero-trip and inactive-bit witnesses of `contracted.sysprog`.
+It counts no instruction in them and their peak is the resident data: 1,458 qubits for
+two data blocks, 2,187 for three. The zero-trip witness has a run-time bound of 0 ns.
+An inactive bit still reserves the opaque call horizon under the conservative uniform
+loop bound (268,775,085 ns for one iteration, 1,236,022,505 ns for two);
 this is remaining scheduling slack, distinct from primitive execution time.
 
 ## Reproduction

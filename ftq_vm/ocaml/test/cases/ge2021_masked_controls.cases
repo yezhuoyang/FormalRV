@@ -1,0 +1,218 @@
+listing cprepmasked from FormalRV/Examples/GE2021Masked/cPrepMasked.sysprog
+
+listing contracted from FormalRV/Examples/GE2021Masked/contracted.sysprog
+
+listing outlined from FormalRV/Examples/GE2021Masked/outlined.sysprog
+
+case cprepmasked_validates
+  of cprepmasked
+  note the complete one-active-bit witness with its three preparations inline
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=4452382 dynamic_call_count=730
+
+case outlined_validates
+  of outlined
+  note the earlier prefix-spelling candidate
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=4452382 dynamic_call_count=733
+
+case outlined_wrong_returned_range
+  of outlined
+  in outlined.sysprog
+  line 15 |   resource_interface { borrows: none; private: ancilla[prep_abase:prep_abase+20384]; returns: ancilla[prep_abase:prep_abase+727]; private_qubits: 1358 total; reads: none; controls: none; writes: syndrome[prep_sbase:prep_sbase+19655]; pending: none; decodes: syndrome[prep_sbase:prep_sbase+19655]; routing: local }
+  note validated with the same figures: the `returns` clause of an interface is not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 no-findings
+
+case outlined_smaller_private_reservation
+  of outlined
+  in outlined.sysprog
+  line 15 |   resource_interface { borrows: none; private: ancilla[prep_abase:prep_abase+20384]; returns: ancilla[prep_abase:prep_abase+728]; private_qubits: 1357 total; reads: none; controls: none; writes: syndrome[prep_sbase:prep_sbase+19655]; pending: none; decodes: syndrome[prep_sbase:prep_sbase+19655]; routing: local }
+  note validated with the same figures: the `private_qubits` clause of an interface is not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 no-findings
+
+case outlined_without_one_encoder_route
+  of outlined
+  in prepareYReturn.sysprog
+  drop 5
+  note validated; the gate the route covered is counted once for each of the three preparation calls
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=3 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0
+
+case outlined_without_preparation_decode
+  of outlined
+  in prepareYReturn.sysprog
+  drop 2505
+  note validated; the 19,656 records of each of the three preparation calls are counted as never decoded
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=4604 services=96,0,12,192,12,20 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=58968 protocol_findings.record_overwrite.count=0
+
+case contracted_zero_trips
+  of contracted
+  in contracted.sysprog
+  line 17 | witness ctrlIdx=0, addBase=1, cst=1, n=0, dataBlocks=2
+  note no iteration: the two resident data blocks and nothing else
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=0 peak_qubits_upper_bound=1458 services=0,0,0,0,0,0 no-findings dynamic_instruction_count=0
+
+case contracted_inactive_bit
+  of contracted
+  in contracted.sysprog
+  line 17 | witness ctrlIdx=0, addBase=1, cst=0, n=1, dataBlocks=2
+  note the bit is off: no instruction is counted, the opaque call horizon stays reserved
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=268775085 peak_qubits_upper_bound=1458 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=0
+
+case contracted_inactive_repeated
+  of contracted
+  in contracted.sysprog
+  line 17 | witness ctrlIdx=0, addBase=1, cst=0, n=2, dataBlocks=3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1236022505 peak_qubits_upper_bound=2187 services=96,0,12,192,12,20 no-findings dynamic_instruction_count=0
+
+case data_helper
+  of contracted
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note one call of the emitted data helper and its decode, in place of the masked caller
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365800 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case ancilla_helper
+  of contracted
+  in main.sysprog
+  line 1 | program[data: 0, ancilla: 1457, c: 0, syndrome: 728]:
+  line 2 |   for 0 <= i < 729 every 400 ns:
+  after 2 |     @0 ns  request_ancilla  count=1  ancilla[i]
+  after 2 |   @291600 ns  call surfaceRoundLogicalAncilla(0, 729, 0)
+  after 2 |   @645400 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  after 2 |   @657400 ns  release_ancilla  count=729  ancilla[0:728]
+  note the ancilla helper on a block the program prepares and releases
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=657400 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case data_helper_smaller_private_reservation
+  of contracted
+  in contracted.sysprog
+  line 5 |   resource_interface { borrows: data[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 628 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note validated with the same figures: the clause is not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365800 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case data_helper_borrowed_qubit_omitted
+  of contracted
+  in contracted.sysprog
+  line 5 |   resource_interface { borrows: data[dbase:dbase + 727]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 727]; decodes: none; routing: local }
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note validated with the same figures: the clause is not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365800 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case data_helper_pending_output_omitted
+  of contracted
+  in contracted.sysprog
+  line 5 |   resource_interface { borrows: data[dbase:dbase + 728]; private: ancilla[abase:abase + 727]; returns: none; private_qubits: 629 total; reads: none; controls: none; writes: syndrome[cbase:cbase + 727]; pending: syndrome[cbase:cbase + 726]; decodes: none; routing: local }
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note validated with the same figures: the clause is not read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=365800 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case data_helper_decoder_latency_plus_1000
+  of contracted
+  machine decoder_latency_ns 13000
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=366800 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case data_helper_decoders_below_contract
+  of contracted
+  machine decoders 11
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note one unit below what the helper's contract declares
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | decoders: reservation 12 exceeds limit 11
+
+case data_helper_gate_slots_below_contract
+  of contracted
+  machine max_parallel_gates 95
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note one unit below what the helper's contract declares
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | max_parallel_gates: reservation 96 exceeds limit 95
+
+case data_helper_classical_bandwidth_below_contract
+  of contracted
+  machine classical_data_bandwidth 191
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note one unit below what the helper's contract declares
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 192 exceeds limit 191
+
+case data_helper_routing_bandwidth_below_contract
+  of contracted
+  machine qubit_routing_bandwidth 11
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note one unit below what the helper's contract declares
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | qubit_routing_bandwidth: reservation 12 exceeds limit 11
+
+case data_helper_ancilla_bandwidth_below_contract
+  of contracted
+  machine ancilla_bandwidth 19
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: 728, c: 0, syndrome: 728]:
+  line 2 |   @0 ns  call surfaceRound(0, 0, 0)
+  after 2 |   @353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
+  note one unit below what the helper's contract declares
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 20 exceeds limit 19
+
+case three_calls_one_atomic_decode
+  of contracted
+  in contracted.sysprog
+  line 17 | witness ctrlIdx=0, addBase=1, cst=1, n=3, dataBlocks=2
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: n*728, c: 0, syndrome: n*728]:
+  line 2 |   for 0 <= i < n every 353800 ns:
+  after 2 |     @0 ns  call surfaceRound(0, i*728, i*728)
+  after 2 |   @n*353800 ns  syndrome[0:n*728 - 1] -> decode_syndrome  rounds=n
+  note 2,184 bits in one 12,000 ns decoder interval
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1073400 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
+
+case four_calls_one_atomic_decode
+  of contracted
+  in contracted.sysprog
+  line 17 | witness ctrlIdx=0, addBase=1, cst=1, n=4, dataBlocks=2
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: n*728, c: 0, syndrome: n*728]:
+  line 2 |   for 0 <= i < n every 353800 ns:
+  after 2 |     @0 ns  call surfaceRound(0, i*728, i*728)
+  after 2 |   @n*353800 ns  syndrome[0:n*728 - 1] -> decode_syndrome  rounds=n
+  note 2,912 bits in the same interval
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | classical_data_bandwidth: reservation 243 exceeds limit 192
+
+case four_calls_streamed_decode
+  of contracted
+  in contracted.sysprog
+  line 17 | witness ctrlIdx=0, addBase=1, cst=1, n=4, dataBlocks=2
+  in main.sysprog
+  line 1 | program[data: 729, ancilla: n*728, c: 0, syndrome: n*728]:
+  line 2 |   for 0 <= i < n every 353800 ns:
+  after 2 |     @0 ns  call surfaceRound(0, i*728, i*728)
+  after 2 |   @n*353800 ns  syndrome[0:n*728 - 1] -> decode_syndrome  rounds=n  input_ns=(n*728*1000 + 191)/192 ns
+  note the input transfer written at 192 bits/us before the decoder latency
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1442367 peak_qubits_upper_bound=1358 services=96,0,12,192,12,20 no-findings
