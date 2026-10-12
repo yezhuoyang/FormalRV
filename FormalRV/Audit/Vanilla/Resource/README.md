@@ -8,11 +8,15 @@ Replace only the algorithm by textbook Shor: one controlled modular multiplicati
 schoolbook modular addition by ripple carry, no windows, no lookups, no runways. What does the same
 pipeline say?
 
-**The answer so far.** Textbook Shor needs about 580 times more Toffolis, does not fit on the paper's
-machine, and cannot finish at distance 27. Whatever the schedule, one run takes at least 77 days for its
-magic states alone, and at least 370 days in our surgery model because every gate hangs on one control
-qubit. In those 77 days the paper's own error law already expects 75 logical failures. The timed schedule
-and the VM's verdict are not measured yet ([status](#status-of-each-stage)).
+**The answer.** Compiled with the recipe of the Gidney–Ekerå audit, by the same compiler binary, one run
+of textbook Shor takes **10.68 years** on a machine of 30 million qubits, against 13.37 days on 19 million:
+292 times longer. It
+needs about 580 times more Toffolis, does not fit on the paper's machine, and cannot finish at distance
+27. Three of these findings do not depend on our scheduler: whatever the schedule, one run takes at least
+77 days for its magic states alone, and at least 370 days in our surgery model because every gate hangs on
+one control qubit; in those 77 days the paper's own error law already expects 75 logical failures. The
+10.68 years are a compiler-checked bound; the VM has not judged the listing yet
+([status](#status-of-each-stage)).
 
 ## The two algorithms on one architecture
 
@@ -27,12 +31,18 @@ and the VM's verdict are not measured yet ([status](#status-of-each-stage)).
 | Time floor from the control wire | no such wire | 370 d | | calculation, any schedule in our surgery model |
 | The paper's rate, one Toffoli per reaction time | 5.05 h (the paper's model) | 183 d | 870 | calculation, not a schedule |
 | Expected logical failures in that time, paper's law at distance 27 | 0.18 | 195 | | calculation |
-| Compiled schedule on the machine | 13.62 d, compiler-checked | not measured yet | | staged compiler |
-| VM verdict | pending | not measured yet | | independent VM |
+| Compiled schedule, one run | 13.37 d | **3,900.8 d = 10.68 years** | 292 | one compiler binary, the same 23 options; compiler-checked |
+| Qubits in the program's contract | 15,657,397 of 19,248,768 | 26,061,827 of 30,064,832 | 1.66 | staged compiler |
+| One modular addition, compiled | 2.243 s, its table lookup included | 20.08 s | 9.0 | staged compiler |
+| Compiled time per Toffoli | 426 µs | 213 µs | 0.50 | the rows above |
+| Factories held at once | 8 of 28 | 10 of 28 | | staged compiler |
+| VM verdict | pending | none yet | | independent VM |
 
-Gidney–Ekerå's figures are those of [its findings](../../GidneyEkera2021/Resource/README.md). "Calculation"
-means arithmetic on proved counts, on the text of the code-level stage and on the machine file. It is not
-an executed listing and not a VM verdict.
+Gidney–Ekerå's counts and paper figures are those of [its findings](../../GidneyEkera2021/Resource/README.md).
+Its compiled figures here are of its installed code-level stage compiled on 2026-10-12 with the binary that
+compiled Vanilla (listing md5 `87bea500`); the audit's own record of 2026-10-08 is 13.62 days with an
+earlier compiler. "Calculation" means arithmetic on proved counts, on the text of the code-level stage and
+on the machine file. It is not an executed listing and not a VM verdict.
 
 ## Why textbook Shor is so much larger
 
@@ -63,10 +73,43 @@ Gidney–Ekerå's program runs 33 times fewer additions (windows of 5 + 5 bits) 
 fewer Toffolis (one ripple pass over runway pieces and a table lookup, against four controlled passes of
 five Toffolis per bit).
 
+## Where the 10.68 years go
+
+The figures are the contracts that the compiler derives for each gadget at the RSA-2048 point and prints
+in the listing (`spec <gadget>`); the program's contract is 337,028,142,116,281,386 ns.
+
+| Level | Time | Share or count |
+|---|---:|---|
+| Program | 3,900.8 d | 100% |
+| 4,096 controlled modular multiplications | 22.85 h each | 99.993% |
+| Inverse Fourier transform | 6.18 h | 0.0066% |
+| One controlled multiplication by a constant | 11.43 h | 2,049 controlled modular additions |
+| One controlled modular addition | 20.08 s | 16,785,408 in the program |
+| — its eight controlled ripple chains | 2.007 s each | 80.0% of the addition |
+| — its six controlled loads of a constant | 0.669 s each | 20.0%, every bit charged as set |
+| One controlled adder cell inside a chain | 980 µs | five Toffolis, 196 µs each |
+| One controlled CNOT of a constant load | 327 µs | one Toffoli |
+
+A cell requests its five AutoCCZ states together when it starts, and the chain overlaps that wait with the
+previous cell, so the 135 µs factory latency is paid once per chain, not once per Toffoli. The 196 µs per
+Toffoli are surgery and decoding: the three operand merges of a Toffoli start 51.4 µs apart, and the
+fix-ups wait for their decodes. The control wire's floor is 116 µs per cell (limit 3 below); the compiled
+cell is 8.4 times that. The schedule holds 10 of the 28 factories at once.
+
+The compiled time per Toffoli is half of Gidney–Ekerå's (213 µs against 426 µs), because that program
+spends most of its time in table lookups, which textbook Shor does not have. So the same compiler is not
+harsher on the textbook program. The factor of 292 is the algorithm's: 583 times more Toffolis, each
+compiled at half the cost.
+
+The compiled run is 10.6 times the control-wire floor, 44 times the magic-state floor and 21 times the
+paper's rate of one Toffoli per reaction time. For Gidney–Ekerå the compiled run is 64 times the paper's
+own model.
+
 ## Three limits that no schedule removes
 
-**1. The paper's machine cannot hold the register.** The title machine has 12,276 tiles, with one decoder
-each. Keeping one idle logical qubit alive at distance 27 takes one decoder, 704 gates in flight,
+**1. The paper's machine cannot hold the register.** The compiler refuses the program on the title
+machine: "`reserve-maintenance`: the background maintenance of the data blocks needs 16391 of decoders,
+above the machine's 12276". The title machine has 12,276 tiles, with one decoder each. Keeping one idle logical qubit alive at distance 27 takes one decoder, 704 gates in flight,
 1,456 bits/µs of classical bandwidth and 2,912 ancilla qubits/µs (the compiler's maintenance rule; the same
 figures as in Gidney–Ekerå's listing).
 
@@ -81,7 +124,10 @@ figures as in Gidney–Ekerå's listing).
 Even the 12,299 qubits that the algorithm touches need more decoders, classical bandwidth and ancilla
 supply than the whole machine has, before one gate is applied and before one factory runs. The timed study
 therefore uses [`register_tiles.machine`](Inputs/README.md): the title machine plus one tile for each
-logical qubit beyond Gidney–Ekerå's, 30,064,832 qubits.
+logical qubit beyond Gidney–Ekerå's, 30,064,832 qubits. On it the compiler reserves 16,391 decoders,
+11,539,264 gates in flight, 23,865,296 bits/µs and 47,730,592 ancilla qubits/µs for the idle register
+before it schedules anything, and the program's contract is 26,061,827 qubits: 23,881,687 for the
+register and its measure qubits, 2,180,140 for factories and surgery.
 
 **2. Magic states.** Each Toffoli consumes one AutoCCZ state. The 28 factories deliver one state per
 135 µs each, so the 1.582 × 10¹² Toffolis that the listing charges take at least **88.3 days**, and the
@@ -94,7 +140,7 @@ that qubit (`Z[__cw]` with a port of an AutoCCZ state), each of 27 rounds
 ([`!ctl!MAJ.qec`](../Vanilla.qec)). One patch takes one merge at a time. The eight ripple chains of one
 controlled addition therefore keep the control wire busy for 65,568 merges, 1.90 seconds, and the program's
 16,785,408 additions for at least **370 days**, with unlimited factories, decoders and routing. A
-Gidney–Ekerå lookup addition takes 36 ms in the paper's model and 2.285 s compiled, table lookup included.
+Gidney–Ekerå lookup addition takes 36 ms in the paper's model and 2.243 s compiled, table lookup included.
 
 The paper's rate, one Toffoli per 10 µs reaction time, would give 183 days. Limit 3 shows that this rate is
 not available to textbook Shor: reaction-limited addition needs the Toffolis of consecutive adder cells to
@@ -105,9 +151,13 @@ everywhere at once; on a surface-code machine that takes a fan-out the circuit n
 distance 27. Over the 12,299 touched qubits alone, at our round of 1,075 ns, it expects 75.9 logical
 failures in 76.8 days, 87 in 88.3 days and 365 in 370 days, against 0.18 for the paper's own 5.05 hours.
 By the same law the 370-day floor needs distance 33 for fewer than one expected failure (0.45; distance 31
-gives 4.2), and a distance-33 tile has 2,312 qubits instead of 1,568. So the algorithm decides the code
-distance: a longer program needs a larger code, which is slower and larger again. An estimate that prices
-time and success separately cannot show this.
+gives 4.2), and a distance-33 tile has 2,312 qubits instead of 1,568.
+
+Over the compiled 10.68 years the law expects 5,139 logical failures on the 16,391 maintained qubits
+(3.1 × 10¹⁴ rounds), against 10.2 for Gidney–Ekerå's compiled 13.37 days on its 9,493. It needs distance 35 for fewer
+than one (0.67; distance 33 gives 6.3), and a distance-35 run is longer again. So the algorithm decides
+the code distance: a longer program needs a larger code, which is slower and larger again. An estimate
+that prices time and success separately cannot show this.
 
 ## What the textbook circuit assumes without saying
 
@@ -121,10 +171,11 @@ source program; **C** our compiler or VM.
 | T1 | A control qubit can drive every gate of a multiplication at once. On the machine it is one patch that takes one merge at a time | A | at least 370 d (limit 3) | `!ctl!MAJ.qec`, `!ctl!UMA.qec`, `!ctl!MAJinv.qec`: 4 merges on `__cw`, 5 on the scratch `__anc`, 27 rounds each |
 | T2 | "Controlled-U" is a primitive. A controlled CNOT is a Toffoli; a controlled Toffoli is three Toffolis and a scratch qubit | A | 5 Toffolis per adder cell instead of 1 | the control-elimination pass (`ctrl_elim.ml`); its Lean twin `CtrlDescend.lean` |
 | T3 | Modular addition by add, compare, subtract and uncompute, each a full ripple pass and its inverse | A | 8 chains per addition, 87% of its Toffolis | `cAddModN.prog` and its four callees |
-| T4 | The constants `a^(2^k) mod N` and their shifts are free: 16,785,408 numbers of 2,049 bits, computed classically, and their bits decide which gates exist | A; C for the charge | the listing charges every bit as set: at most 13% of the Toffolis (12,294 of 94,257 per addition), about half of that on average | `prepMasked.prog`; limits and counts above |
+| T4 | The constants `a^(2^k) mod N` and their shifts are free: 16,785,408 numbers of 2,049 bits, computed classically, and their bits decide which gates exist | A; C for the charge | the listing charges every bit as set: at most 13% of the Toffolis (12,294 of 94,257 per addition) and 20% of the compiled time (4.02 of 20.08 s), about half of that on average | `prepMasked.prog`; limits and counts above |
 | T5 | A Toffoli has unit cost: its magic state arrives when wanted | A; M for the size | 76.8 to 88.3 d on 28 factories (limit 2) | `paper_title.machine`: 28 factories, 135,000 ns |
-| T6 | The inverse Fourier transform is coherent: 8,386,560 controlled rotations. Our lowering synthesizes those of depth at most 32 and leaves the deeper ones empty | S | not timed yet | `qftInv.prog`; `prepare_qec`: "depths 1-32; deeper requests are empty" |
+| T6 | The inverse Fourier transform is coherent: 8,386,560 controlled rotations. Our lowering synthesizes those of depth at most 32 and leaves the deeper ones empty | S | 6.18 h compiled | `qftInv.prog`; `prepare_qec`: "depths 1-32; deeper requests are empty" |
 | T7 | Route latency (100 ns), decoder bandwidth (728 bits/µs), frame-update time (40 ns), the split of the 1 µs cycle (a round is 1,075 ns) | M | as in the Gidney–Ekerå study | `paper_title.machine` |
+| T8 | The three operand merges of a Toffoli run one after the other, 51.4 µs apart, and its fix-ups wait for decodes: 196 µs per Toffoli where the control wire alone asks for 29 µs | C; M for the decode times | 8.4 times the control-wire floor of a cell | `spec !ctl!MAJ` of the listing: 1,114,880 ns alone, 980 µs in a chain |
 
 ### Space
 
@@ -149,7 +200,7 @@ source program; **C** our compiler or VM.
 |---|---|---|
 | U1 | The VM refused the listing form of the program: the interval of the argument `a^(2^(m-(j+1))) % N` needed 3^(2^4095), over its evaluation limit (`ARITHMETIC_LIMIT`). A remainder by N ≥ 1 is below N whatever the power is | rule and six cases on branch `vm-remainder-rule` (d2cfb877); accepted by the VM's owner, not installed yet |
 | U2 | The carry-pipelining pass of the lowering accepted the controlled ripple chain, which it cannot overlap (limit 3), and produced a 26,179-line helper | the stage is lowered without that pass ([`d8ef886a`](../Vanilla.qec)); a repair of the pass's test is proposed by its lane |
-| U3 | The timed compile of this small program holds 4.1 GB of live data before scheduling starts and an estimated 8 to 12 GB in all; on the shared machine it has to run alone | no listing yet |
+| U3 | The timed compile of this small program holds 5.3 to 5.9 GB of live data, 7.1 GB inside the controlled twins (five AutoCCZ Toffolis in one gadget); on the shared machine it has to run alone | compiles in 8 min 42 s with `FORMALRV_HEAP_BUDGET_MB=8000`; the cause is with the compiler's lane |
 | U4 | The uncontrolled gadgets of the source are lowered and scheduled although the program reaches only their controlled twins | costs compile memory, not run time |
 | U5 | The controlled twins carry no printed contract in the logical-measurement stage (`ensures unspecified`); their meaning is proved in Lean on the source (`CtrlDescend.lean`), not read from the artifact | open |
 | U6 | The front end compiled only sources named in its table | fixed: it takes a source by its path ([`f73eb170`](../../../../compiler/lib/prog_to_qppm/progc.ml)) |
@@ -161,9 +212,11 @@ source program; **C** our compiler or VM.
 | Source [`Vanilla.prog`](../Vanilla.prog) | the distance-27 surface code and a `use` of the proof-bound `Shor.prog`; 0 well-formedness errors |
 | Logical measurements [`Vanilla.qppm`](../Vanilla.qppm) | generated (md5 `035ef997`); line-identical to its compile; differs from the stored `Shor.qppm` in the header's code and witness lines only |
 | Code level [`Vanilla.qec`](../Vanilla.qec) | generated with twelve of the thirteen options of Gidney–Ekerå's stage (md5 `af3faef7`); every Toffoli is one AutoCCZ state; carried preconditions at the point: 101 hold, 0 fail, 6 not decidable by the tool |
-| Timed listing | **not compiled yet** (U3). Command: [Reproduce](#reproduce) |
-| Refusal on the title machine | **not run yet**; expected from limit 1 at the compiler's maintenance reservation |
-| VM verdict | **none yet**; needs the listing and the rule of U1 |
+| Timed listing | compiled on `register_tiles.machine` at the RSA-2048 point by the compiler of `31214434`: 7,784,100 bytes, md5 `0ceaac1f`; program contract 337,028,142,116,281,386 ns and 26,061,827 qubits; 40 gadget contracts derived, 21 gadgets unreached. The compiler's own checks: every emitted template matches the code (0 unverified); 3,176 allocation separations proved, 0 not proved; 11,889 record-before-decode orders proved, 0 open; 337,897 conflicting trip pairs proved in order, 0 not proved, 11 loops not compared and 574 overlapping loops left unverified (Gidney–Ekerå's listing: 2,224). Not installed in this folder yet: it waits for the VM |
+| Refusal on the title machine | run: the compiler refuses at its maintenance reservation after 71 s (16,391 decoders needed, 12,276 present); same code-level stage, point and options, machine md5 `74ad0daf` |
+| Gidney–Ekerå baseline | its installed code-level stage (md5 `efbc1648`) compiled by the same binary on its title machine: 1,155,481,336,741,085 ns = 13.37 d, 15,657,397 qubits, listing md5 `87bea500` |
+| VM verdict | **none yet**; needs the rule of U1, which is not installed |
+| Compile reports | [`Reports/RegisterTiles_q30M.compile.report.json`](Reports/RegisterTiles_q30M.compile.report.json) and [`Reports/GE2021_title_same_compiler.compile.report.json`](Reports/GE2021_title_same_compiler.compile.report.json): the compiler's own JSON, with the md5 of every input and of the listing, and every derived contract |
 | Logical counts | proved in Lean ([`Papers.lean`](Logical/SystemBounds/Papers.lean), build target `FormalRV.Targets.Vanilla`) |
 | Timing theorem | none, as for the three papers |
 
@@ -178,10 +231,13 @@ check_qec_requires.exe FormalRV/Audit/Vanilla/Vanilla.qec --inputs FormalRV/Audi
 qec_sys_staged.exe FormalRV/Audit/Vanilla/Vanilla.qec --machine FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine -o OUT.sysprog --maintenance background --point FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs --report OUT.json --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts
 ```
 
-The first three commands take seconds. The fourth is the timed compile with Gidney–Ekerå's 23 options; run
-it with `FORMALRV_HEAP_BUDGET_MB` set and with the machine to itself. The same command with
-`--machine FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine` is the expected
-refusal. The Lean counts: `lake build FormalRV.Targets.Vanilla`.
+The first three commands take seconds. The fourth is the timed compile with Gidney–Ekerå's 23 options:
+8 min 42 s and 8.4 GB of memory with `FORMALRV_HEAP_BUDGET_MB=8000`; it reproduces the listing md5
+`0ceaac1f` with the compiler of `31214434`. The same command with
+`--machine FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine` is the refusal.
+The baseline is the same command on `FormalRV/Audit/GidneyEkera2021/GE2021.qec` with that machine and
+`--point FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs`. The Lean counts:
+`lake build FormalRV.Targets.Vanilla`.
 
 ## Supporting material
 
