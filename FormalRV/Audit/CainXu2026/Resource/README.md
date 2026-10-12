@@ -6,7 +6,7 @@
 
 ## Current evidence, dated 2026-10-12
 
-**The current program compiles to a timed listing, and the listing has no VM verdict yet.** Its lookup is the decoded lookup since 2026-10-11. On 2026-10-12 the installed stages compiled for the first time (7,453,581 listing lines, 13 minutes; [the compile and its report](System/README.md)). The resource VM refused nothing in 30 CPU-minutes on that listing and had not finished; the listing is not installed in the paper folder. No runtime or peak-qubit count exists for the current program until the VM returns a verdict.
+**The current program compiles to a timed listing, and the VM stops on it without a verdict.** Its lookup is the decoded lookup since 2026-10-11. On 2026-10-12 the installed stages compiled for the first time (7,453,581 listing lines, 13 minutes; [the compile and its report](System/README.md)). The resource VM walked that listing for 2 h 26 min, refused no resource rule, and stopped without a verdict at the loop over the exponentiation's 606 multiplications, whose shape it does not walk yet ([where and why](System/README.md)); the listing is not installed in the paper folder. No runtime or peak-qubit count exists for the current program until the VM returns a verdict.
 
 The figures this guide used to quote (571,649.725 days at milestone M6, 64.13 million days for an earlier listing) are of the earlier unary-lookup program. Its listing, its milestone records and the dated gap reports and tools that measured it were removed. The paper-side findings those reports established are the tables below; no runtime, sensitivity factor or attribution of theirs transfers to the current program.
 

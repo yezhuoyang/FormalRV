@@ -165,5 +165,8 @@ there, the listing being superseded).
   names (`rv_trip46` against `rv_trip19`) come from counters that the discarded first run advanced,
   and sums order their terms by those names. Resetting the counters per run would make the output
   independent of discarded work (and change recorded listings by renaming only).
-* **Cain–Xu M6:** the VM refuses `NONUNIFORM_LOOP` (`loop#3116%2=0`) after about 4 h: a missing
-  loop shape, not a resource figure.
+* **Cain–Xu:** the compile takes 13 min; the VM stops after 2 h 26 min with `NONUNIFORM_LOOP`
+  (`loop#3116%2=0 at 296`): a missing loop shape, not a resource figure. The loop is `cxModExp`'s
+  606 multiplications: period 2 (the work registers alternate) and, inside a class, ranges of
+  trips (the exponent window changes LP24 block at trip 296). The record is in
+  `FormalRV/Audit/CainXu2026/Resource/System/README.md`.

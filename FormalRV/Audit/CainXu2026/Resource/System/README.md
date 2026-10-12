@@ -88,7 +88,21 @@ abstract table arguments).
 | Run | Result |
 |---|---|
 | 2026-10-12, CPU limit 1,800 s | no refusal; stopped by the limit inside the frame check after 30 million nodes (851 partitions, 128 walks, 427 reuses); memory flat at 5.3 GB |
-| 2026-10-12, no CPU limit | running when this was written |
+| 2026-10-12, no CPU limit | stopped by the VM itself after 8,785 s (145 million nodes, 7,367 partitions, 506 walks, 1,881 reuses; peak 5.9 GB), without a verdict and without refusing a resource rule: `NONUNIFORM_LOOP`, "loop partition could not be localized (loop#3116%2=0 at 296)" |
+
+Where it stopped. The loop is `cxModExp`'s loop over the multiplications, `for 0 <= m < numMults`, 606 trips at
+the paper point. Two things change along it:
+
+| What changes with `m` | Where the listing says it | Pattern |
+|---|---|---|
+| The two work registers swap roles every multiplication | `cxMultiplyAdd` passes `pBase + (wBase - pBase)*((m + pass)%2)` and its mirror to `cxLaAt` | period 2 |
+| The LP24 block that holds the exponent window read by multiplication `m`, logical qubits `expWire + 5m` to `expWire + 5m + 4` | `copyWindowTo` addresses its ladders and rounds at `5278*((i + j*w + rv_database + yBase)/1480)`, called with `j` = `m`, `w` = 5, `yBase` = `expWire` | `expWire` = 51,804 = 35·1,480 + 4: block 35 up to `m` = 294, both 35 and 36 at 295, block 36 from 296 to 590, both at 591, block 37 from 592 |
+
+The VM walks a loop whose trips differ once per residue class, or once per range of trips. Here it had taken the
+two classes of `m` modulo 2 and then needed, inside the even class, the ranges below and from `m` = 296; a range
+inside a class is a case its loop walk does not have (`docs/design/VM_PEAK_STAIRCASE.md` §7 records the same stop
+on a loop of 16 trips with `i%3` and `i/3`). Both patterns belong to the program, and the listing states them as
+they are, so the open item is the VM's loop walk, not the listing.
 
 **So there is a listing and no verdict: no runtime and no peak-qubit count for the current program yet.**
 
