@@ -322,7 +322,7 @@ let ctrl_gate = function Code.PX -> "CNOT" | Code.PY -> "CY" | Code.PZ -> "CZ"
 
 (* The declared signed row of a factor at a literal logical index; Y is the
    Hermitian i X Z, folded into one signed row. *)
-let factor_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper =
+let factor_row_of (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper =
   if j < 0 || j >= code.Code.k then
     refuse "logical index %d is outside code `%s` (k=%d)" j code.Code.name code.Code.k;
   let row k = match Code.logical_row code k j with
@@ -349,6 +349,35 @@ let factor_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper
        | 0 -> { Code.negative = false; sites = first @ rest }
        | 2 -> { Code.negative = true; sites = first @ rest }
        | _ -> refuse "logical Y of code `%s` at index %d is not Hermitian" code.Code.name j)
+
+(* `factor_row_of`, kept by code (the block itself, not its name), kind and index.  A row is a
+   function of those three only, and it is asked for every logical index of the code by each
+   helper that spells a ladder or a frame out, by the dispatch limit, and by `fan_width` at every
+   merge; reading one walks the code's representatives up to the index, and a Y row looks each
+   site of X up in Z.  On a code of k logical qubits and row weight w that is k*(k + w^2) steps a
+   pass over the indices (CainXu2026's LP24: three of its rotation gadgets spent two thirds of
+   their expansion there).  A refusal is not kept.  `kept_widths`: `fan_width` by kind and cap. *)
+type code_rows = { kept_rows : (Qppm_ast.pkind * int, Code.oper) Hashtbl.t
+                 ; kept_widths : (Qppm_ast.pkind * int, int) Hashtbl.t }
+let code_rows : (Code.block * code_rows) list ref = ref []
+(* (at most 64 blocks are kept: a caller that built a new block at every call would otherwise
+   grow the list; beyond them a row is computed as before) *)
+let rows_of (code : Code.block) : code_rows option =
+  match List.find_opt (fun (c, _) -> c == code) !code_rows with
+  | Some (_, t) -> Some t
+  | None ->
+      if List.length !code_rows >= 64 then None
+      else begin
+        let t = { kept_rows = Hashtbl.create 64; kept_widths = Hashtbl.create 4 } in
+        code_rows := (code, t) :: !code_rows; Some t
+      end
+let factor_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper =
+  match rows_of code with
+  | None -> factor_row_of code kind j
+  | Some t ->
+      match Hashtbl.find_opt t.kept_rows (kind, j) with
+      | Some r -> r
+      | None -> let r = factor_row_of code kind j in Hashtbl.replace t.kept_rows (kind, j) r; r
 
 (* The literal cases of a factor's logical index, each with its 0/1 presence.
 
@@ -485,8 +514,15 @@ let fan_name ?tag kind ~port = fan_prefix ^ kind_name kind ^ (if port then "Logi
 
 (* M: the workspace width of a kind's helper (1: no arm fans, the plain ladder is used) *)
 let fan_width (code : Code.block) (kind : Qppm_ast.pkind) : int =
-  List.fold_left (fun acc j -> max acc (fan_size (List.length (factor_row code kind j).Code.sites)))
-    1 (List.init code.Code.k Fun.id)
+  let width () =
+    List.fold_left (fun acc j -> max acc (fan_size (List.length (factor_row code kind j).Code.sites)))
+      1 (List.init code.Code.k Fun.id) in
+  match rows_of code with
+  | None -> width ()
+  | Some t ->
+      match Hashtbl.find_opt t.kept_widths (kind, !fan_cap) with
+      | Some w -> w
+      | None -> let w = width () in Hashtbl.replace t.kept_widths (kind, !fan_cap) w; w
 
 let fan_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) ~(cw : int -> qubit) (j : int) : prog =
   let row = factor_row code kind j in
@@ -3276,6 +3312,7 @@ let reset () =
   fan_cap := 256;
   fan_ladders := false;
   Hashtbl.reset fan_widths;
+  code_rows := [];
   colour_rounds := false;
   route_rounds := false;
   round_major := false;
