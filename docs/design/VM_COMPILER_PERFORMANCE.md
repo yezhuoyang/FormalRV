@@ -157,7 +157,7 @@ listing under the default and under the switch.
 memory beside other work, every one-`case` gadget is cut to a chosen set of arm labels (a selector outside them selects
 nothing). It is a different program of the same nesting: no figure from it is a Cain–Xu figure.
 
-**Measured, 2026-10-12 (i9-13900F, one core; binary of commit 498f9dcb, source digest c3df7995).**
+**Measured, 2026-10-12 (i9-13900F, one core; binary of commit `eb25d75e`, source digest c3df7995).**
 
 | Run | Result | cpu | Memory |
 |---|---|---|---|
@@ -171,7 +171,7 @@ nothing). It is a different program of the same nesting: no figure from it is a 
 The first row is the VM's first verdict on the installed Cain–Xu program at the paper point: the exponentiation as compiled
 spans 9.96e19 ns (3,155 years; one lookup-addition is scheduled at 195,888 s), above the 4e18 ns the contracts carry, which was
 also the largest limit a contract could state while its runtime was read as a native integer (a contract's times are naturals
-of any size since 07a61028; the staged compiler's reader has the same limit). What the contracts should say is not a matter of
+of any size since `f440548b`; the staged compiler's reader has the same limit). What the contracts should say is not a matter of
 the VM. The runs of rows 3 to 5 were made by the Cain–Xu lane (formalrv-b2).
 
 Where the time of the first row still is: the ladders, 1,080 of 2,748 s in fanLadderX alone. A one-`case` gadget is walked once
