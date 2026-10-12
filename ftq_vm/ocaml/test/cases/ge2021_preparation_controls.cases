@@ -1,0 +1,30 @@
+listing budget from FormalRV/Examples/GE2021Preparation/budget.sysprog
+
+listing chunk_linear from FormalRV/Examples/GE2021Preparation/chunk_linear.sysprog
+
+listing chunk_overlap from FormalRV/Examples/GE2021Preparation/chunk_overlap.sysprog
+
+case budget_validates
+  of budget
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1320 peak_qubits_upper_bound=1 services=1,0,0,0,0,3 no-findings
+
+case chunk_linear_validates
+  of chunk_linear
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=26000 peak_qubits_upper_bound=65 services=0,0,0,0,0,3 no-findings
+
+case chunk_linear_ancilla_bandwidth_one_short
+  of chunk_linear
+  machine ancilla_bandwidth 2
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 3 exceeds limit 2
+
+case chunk_overlap_validates
+  of chunk_overlap
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=26000 peak_qubits_upper_bound=65 services=0,0,0,0,0,6 no-findings
+
+case chunk_overlap_ancilla_bandwidth_one_short
+  of chunk_overlap
+  machine ancilla_bandwidth 5
+  note the last request overlaps the one before it; five qubits/us cannot hold both
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 6 exceeds limit 5

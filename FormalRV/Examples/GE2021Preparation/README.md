@@ -31,8 +31,7 @@ contracts; it does not tune or strengthen the machine assumptions.
 | Concrete scheduled upper bound | 9,813,580 ns |
 | Original input schedule | 59,407,720 ns |
 
-The VM admits the actual text against every machine capacity, latency, bandwidth, lifetime,
-routing and decoding obligation it models. The lower bound uses routing work, independently
+The lower bound uses routing work, independently
 of the selected timestamps. A Surface-27 round has 52 weight-2 boundary checks and 676
 weight-4 bulk checks. Their routing corridors include the check ancilla and reserve respectively
 2 and 4 qubits/us for 1,500 ns. The encoder has 1,066 two-qubit routes, each reserving
@@ -69,12 +68,10 @@ The upper-bound obligations are machine timing, shared services, qubit lifetimes
 storage, and resource-valid routing/decoding. Lower bounds quantify over admissible schedules
 of the same instruction workload. Quantum semantics and physical error guarantees are separate.
 
-The resource VM validates the full preparation and refuses six independent insufficient-capacity
-controls on copies of it (`CAPACITY_NOT_ADMITTED`): 1,456 qubits, 9 gate slots, no decoder,
-191 bits/us, 11 qubits/us of routing and 19 qubits/us of ancilla preparation. The stored machine
-is unchanged. There are no factory requests in this fragment, so its factory work is zero;
-factory admission must be exercised by a different component. These resource-only checks do
-not claim Lean admission.
+No test case of the resource VM runs `input.sysprog`; the first command of the list at the
+end of this README is that run. The VM's cases on this preparation are on its shared form,
+`../GE2021PreparationShared/input.sysprog`. There are no factory requests in this fragment,
+so its factory work is zero; factory admission must be exercised by a different component.
 
 `Input.lean` imports the complete source and checks its machine binding and authored budget.
 Its executable fidelity check compares the parsed header, parameter bindings, declared widths,
@@ -151,7 +148,8 @@ machine, the 78,000 units of reservation work require at least 26,000 ns. `Chunk
 the previous request across the 64-instruction proof boundary. Its complete certificate still
 observes 65 qubits and 26,000 ns; its proved time floor falls to 13,000 ns. These hand-written
 timestamps are not claimed optimal. The resource VM agrees (65 qubits, 26,000 ns) and refuses
-reducing its bandwidth to 5 (`CAPACITY_NOT_ADMITTED`).
+reducing its bandwidth to 5 (`CAPACITY_NOT_ADMITTED`); these are cases of
+`ftq_vm/ocaml/test/cases/ge2021_preparation_controls.cases`.
 
 `SweepControls.lean` checks the same text-derived instructions with the segmented sweep. Negative
 controls reject lost boundary reservations, false local work, false totals and omitted intervals.
@@ -195,12 +193,15 @@ dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Prepa
 dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Preparation/chunk_overlap.sysprog --json --validate-resources
 ```
 
-The resource VM validates `input.sysprog` at 1,457 qubits and 9,813,580 ns, `budget.sysprog`
-at 1 qubit and 1,320 ns, and both boundary programs at 65 qubits and 26,000 ns. It refuses a
-copy of `input.sysprog` whose program budget is below the emitted peak (`PROGRAM_BUDGET`). It
-validates the copy without its first route and counts one gate in the report-only finding
-`gate_without_route` of `protocol_findings`, and it validates the copy without its decode
-statements and counts 19,656 bits in `syndrome_never_decoded`. Both rules are among those
+The resource VM validates `budget.sysprog`
+at 1 qubit and 1,320 ns and both boundary programs at 65 qubits and 26,000 ns, and it refuses
+each boundary program at an ancilla bandwidth one unit lower (`CAPACITY_NOT_ADMITTED`). On the
+shared form of the large preparation, `../GE2021PreparationShared/input.sysprog`, it refuses a
+program budget below the reserved peak (`PROGRAM_BUDGET`). It
+validates that listing without its first route and counts one gate in the report-only finding
+`gate_without_route` of `protocol_findings`, and it validates it without its decode
+statement and counts 19,656 bits in `syndrome_never_decoded`
+(cases of `ftq_vm/ocaml/test/cases/ge2021_preparation_shared_controls.cases`). Both rules are among those
 listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. Large preparation admission
-is VM-validated and checked by Lean's executable interpreters; its kernel certificate remains
+is checked by Lean's executable interpreters; its kernel certificate remains
 open. The small budget and both boundary programs are also certified in Lean.
