@@ -102,7 +102,7 @@
     "name": "Audit: the paper audits",
     "paths": "FormalRV/Audit/**",
     "status": "active",
-    "purpose": "One folder per paper (Gidney2025, GidneyEkera2021, CainXu2026, Vanilla): authored .prog, generated stage folders, Resource/ and Semantic/. Layout rules are in AGENTS.md and checked by scripts/check_audit_layout.py. Semantic/Shared aggregates across papers; the de facto shared lemmas live in GidneyEkera2021.",
+    "purpose": "One folder per paper (Gidney2025, GidneyEkera2021, CainXu2026, Vanilla): authored .prog, generated stage folders, the paper's guide README.md, Resource/ and Semantic/. Layout rules are in AGENTS.md and checked by scripts/check_audit_layout.py. Semantic/Shared aggregates across papers; the de facto shared lemmas live in GidneyEkera2021.",
     "add_here": "Paper evidence goes under <Paper>/Resource or <Paper>/Semantic/<subject>, with the Markdown index updated. A lemma that two papers need belongs in a general layer, not in a paper folder.",
     "entry_points": "",
     "level": "layer"

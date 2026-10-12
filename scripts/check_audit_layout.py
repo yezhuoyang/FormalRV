@@ -113,7 +113,8 @@ def check(vm_exe: str | None = None) -> list[str]:
             elif path.is_dir():
                 if path.name not in {'Resource', 'Semantic'}:
                     errors.append(f'Unexpected paper-root directory: {path.relative_to(ROOT)}')
-            elif path.suffix not in PROGRAM_FORMATS:
+            elif path.suffix not in PROGRAM_FORMATS and path.name != 'README.md':
+                # (the paper's guide `README.md` is the one other file a paper root holds)
                 errors.append(f'Non-program file at paper root: {path.relative_to(ROOT)}')
         for branch in ('Resource', 'Semantic'):
             if not (paper / branch / 'README.md').is_file():
