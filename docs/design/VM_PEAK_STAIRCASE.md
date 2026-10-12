@@ -189,12 +189,19 @@ releases most of its qubits before it ends.
 ### 9.2 What a summary carries
 
 One more field, `tail : (Z.t * int) list option`. `Some [(t_1, u_1); ...; (t_k, u_k)]`, times
-increasing from `t_1 = 0` and relative to the summary's start, levels strictly decreasing, `k <= 8`:
+increasing from `t_1 = 0`, levels strictly decreasing, `k <= 8`:
 
     for every valuation and every instant at local time s >= t_i, the frame holds at most u_i qubits.
 
 So `u_1` is the peak and the function `tail(t) = u_i` on `[t_i, t_{i+1})` never increases. `None`
 means "no information": every use below then takes the peak, which is today's charge.
+
+- **The origin of its times** is the frame's clock 0, the time a call of the frame is laid at, not
+  the summary's `start` (its earliest event): `u_1` holds from 0 to the first drop, whenever the
+  frame's first event is. `absorb` at a call then needs no shift. Where a summary is handed on with
+  its port times moved (`rel` in the per-trip absorbs of a `step` loop, in the `when` body and in
+  the `case` join, which subtract a start), the field goes through the same `rel`; a time that
+  becomes negative is 0.
 
 - **Where it comes from.** `sweep` already walks the frame's memory events in time order and keeps
   the running level; `tail` is the suffix maximum of that level (one backward pass over the same
@@ -204,9 +211,22 @@ means "no information": every use below then takes the peak, which is today's ch
   frame's start: a statement has moved the frame's base (`sweep`'s `lower` is given, or the frame is
   `inexact`), or the frame was laid from a gap base. Laid times are then upper bounds of the true
   ones, and a level read at "age t" could be read too late.
+- **A span that varies.** A frame whose end varies with a loop symbol (`exact <> None`) but whose
+  base has not moved keeps its tail: its events are at exact offsets from its start, and after an
+  early end it holds its retained storage, which no level is below.
 - **Size.** At most 8 pairs per summary; a kept summary (call cache, arm memo, case memo) grows by
-  that. No site, no symbol: renaming, translation by a template and substitution of parameters
-  copy the field.
+  that. No site, no symbol.
+- **Every place that builds a summary from others**, so that none keeps a field it should not:
+
+  | Place | The field |
+  |---|---|
+  | `sweep` (a walked frame) | computed, or `None` (above) |
+  | the region of an `every` loop, of a `step` loop | `None`: the region lays its own steps in the frame that holds it |
+  | `joined` in the `case` handler, `merge_exclusive` (residue classes) | pointwise maximum (9.5); one `None` gives `None`. The kept join of a `case` holds the field as part of its value, and `memo_same` compares it; the key does not change |
+  | the one-arm and skip-arm branches of `case` | nothing: the arm is walked in place |
+  | `apply_contract`, with and without `~reuse` | the levels capped by the charged peak, `u_1` the charged peak (9.5). The call cache keeps the charged summary with that field; a template keeps the measurement with the measured field, and a translated template gets the cap when its contract is applied again |
+  | `instantiate`, `translate_template`, `rename_summary` | copied |
+  | the call handler's clip to the declared span | a step at or after the span is dropped: from there on the caller charges the retained storage only |
 
 ### 9.3 The rule for one region of an `every` loop
 
@@ -299,3 +319,18 @@ overlap more than the VM's rule admits is refused by the VM.
 4. *Kept summaries.* The call cache, the arm memo and the case memo hold the field: memo on, off
    and check mode agree.
 5. *The papers.* GE2021 and Gidney2025 listings: figures move downwards only, verdicts do not change.
+
+Test 1 is the gate and is a dune test of `ftq_vm/ocaml/test` with its generator in OCaml: the
+written-out loop is the oracle for soundness.
+
+### 9.8 What moves outside the VM, and the order of work
+
+- **Figures of record.** `peak_qubits_upper_bound` goes down wherever a pipelined loop, or a call
+  under one, has a trip that releases before it ends: the papers' recorded verdicts, rows of
+  `ftq_vm/ocaml/test/expected.tsv` and the cases that state a peak. Moving figures of record is an
+  owner decision by itself. The suite's expectations are regenerated under one check: none moves
+  up, and each one that moves is equal to the written-out loop's figure or lies between it and H's.
+- **The compiler's mirror (9.6) is designed together with the field**, not after: it decides
+  whether a listing gains anything, since a loop the scheduler keeps apart is not charged less.
+- **Not before the Cain-Xu verdict** (formalrv-3d, 2026-10-12, who reviewed this section and asked
+  for 9.2's origin and table, the clip and 9.8).
