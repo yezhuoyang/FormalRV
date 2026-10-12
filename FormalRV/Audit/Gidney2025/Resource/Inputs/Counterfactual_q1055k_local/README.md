@@ -99,7 +99,8 @@ one.
   decidable there (their gadget has more than 1,000,000 distinct calls).
 - **Streamed decodes.** As at the stream point: a decode's window is its rounds times the shortest
   round-helper span, and the VM checks only that the window lies inside the decode's frame.
-- **Proof.** The `.prog` stage is proved under `Assumption2Gap`, now a hypothesis about the repaired program
+- **Proof.** The `.prog` stage is proved under `Assumption2 u` (the paper's Assumption 2 on the ideal masked
+  state, not proved) and `SuccessMargin u` (numeric, proved at the RSA-2048 point); the readout gap is proved
   ([soundness audit, S2](../../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md)); the `.qppm` →
   `.qec` chain still lacks its `when !` / `|AutoCCZ>` rules (in progress; the Lean `.qec` language reads both
   since `c580304d`).

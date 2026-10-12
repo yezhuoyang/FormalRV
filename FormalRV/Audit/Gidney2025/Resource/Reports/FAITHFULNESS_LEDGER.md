@@ -42,7 +42,7 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 | Parameters | n = 2048, s = 8, ℓ = 21, w1 = 6, w3 = 3, w4 = 5, f = 33, m = 1280 (l.1163) | the same; P = 21,696 residue primes of 21 bits since the repair of 2026-10-11 (L ≥ N^214; 21,640 before, and in every count of this ledger dated earlier), W1 = 214, W3a = W3b = 7, W4 = 5, D = 32, cl = 21, t = 2015, 28 mask bits (`../Inputs/Instance/rsa2048.inputs`) | F |
 | Instance | any RSA modulus | the modulus, bases and residue tables are parameters and arrays (`modN`, `baseG`, `baseH`, `shT`, `Pmod`, `Gpr`, `DLW`), and their laws are `requires` clauses. Before 2026-10-01 the program was pinned to a 40-bit fixture. | F after the generalization |
 | Residue-system size | the product of the primes covers the accumulated value | certified: `prod_bound : N^1280 ≤ (∏ p)^6`. `N^214 ≤ ∏ p` is false for this N, so the exact rational-exponent form is the one proved | F |
-| Success probability | Assumption 2 of the paper | `Assumption2Gap`, a named hypothesis with δ ≤ 1/4 (owner decision 2026-09-30) | G-A2: explicit, not proved |
+| Success probability | Assumption 2 of the paper | `Assumption2 u`, the paper's Assumption 2 on the ideal masked state, a named hypothesis; with it a numeric margin `SuccessMargin u`, proved at the RSA-2048 point (S2 derivation, 2026-10-12) | G-A2: explicit, not proved |
 | Phase-gradient width | not fixed in the text | `gradBits = 32`, our choice; the certified synthesis table covers depths up to 32 | A (stated) |
 | Register layout | 1,409 active logical qubits at the loop-4 peak | `top = 1791`: every register has its own disjoint range, and nothing is reused across loops | A: the layout is conservative, about 380 logical qubits above the paper's peak |
 
@@ -93,8 +93,11 @@ placement and timing are part of the approved extension (P4).
 
 The top row's `Pr[…] ≥ 1/8`, on the event that the two record words as recorded (the measured
 frequencies; finding S14, 2026-10-11) form an Ekerå–Håstad good pair with the first word nonzero, holds
-under `Assumption2Gap u δ` with `δ ≤ 1/4`; its `requires` now includes that the primes are a residue
-system (65th conjunct; finding S12). Nothing in the audit proves `Assumption2Gap`.
+under `Assumption2 u` (the paper's Assumption 2 on the ideal masked state, not proved) and `SuccessMargin u`
+(numeric, proved at the RSA-2048 point, where the bound is 13/100); the readout gap is proved
+(`TopReadoutGap.readoutGap_of_top`). Its `requires` includes that the primes are a residue system (65th
+conjunct; finding S12). `Assumption2Gap`, the hypothesis this row named until 2026-10-12, is gone: the S2
+derivation replaced it (`98c1ca1a`).
 
 ### Errors, kept separate
 
