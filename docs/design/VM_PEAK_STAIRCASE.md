@@ -210,7 +210,10 @@ means "no information": every use below then takes the peak, which is today's ch
 - **When it is `None`.** When an event time of the frame is not exact as an offset from the
   frame's start: a statement has moved the frame's base (`sweep`'s `lower` is given, or the frame is
   `inexact`), or the frame was laid from a gap base. Laid times are then upper bounds of the true
-  ones, and a level read at "age t" could be read too late.
+  ones, and a level read at "age t" could be read too late. A summary served from the arm memo or
+  the case memo carries whatever the walk that made it computed: `None` or not is a property of
+  the kept value and is not evaluated again at reuse (a kept arm has no inherited base and no
+  pins, by the memo's own conditions).
 - **A span that varies.** A frame whose end varies with a loop symbol (`exact <> None`) but whose
   base has not moved keeps its tail: its events are at exact offsets from its start, and after an
   early end it holds its retained storage, which no level is below.
