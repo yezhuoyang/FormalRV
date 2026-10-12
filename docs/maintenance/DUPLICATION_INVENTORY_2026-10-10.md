@@ -236,6 +236,8 @@ Most other groups come from whole-file twins, where the definitions are copied t
 
 1,344 modules, 189,609 lines. Counting a module as named when it, or a module that imports it, is named: 907 by a script, CI, OCaml or the VM; 384 only by docs, READMEs or JSON reports; 53 by nothing (4,742 lines; 45 in `Examples/Grover`; `raw/cat8_outside_unreferenced_strict.txt`). Scripts build module names at run time (`ftq_vm/lean_modules.py`), so these are estimates: check each entry before deleting. The build was this morning's copy; 15 modules have joined a target since.
 
+**2026-10-12.** The 1,179 modules outside the targets that no tracked file other than a document named were deleted (owner decision: stale code is deleted; `docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md`, S5), with the drivers and the build cache that had built them. 111 of 3,948 modules are outside the targets now, and 28 of the 29 failing modules below are gone (`QParamSpecPPM/Resources/ResourceExpressions` stays: a Lean script imports it). The counts and the raw lists of this section describe the tree before that. The duplicate-lemma register went from 552 names in 1,998 files to 434 in 1,326.
+
 The 29 failures by cause (first error of each in `raw/cat8_failed_modules.tsv`):
 
 | Cause | Modules | First error | Recommendation | Blocked modules released |
@@ -255,8 +257,8 @@ The 29 failures by cause (first error of each in `raw/cat8_failed_modules.tsv`):
 |---|---|---|---|---|---|---|---|
 | 1 | Guards true and wired in CI (scripts and workflow only) | 0 | 0 | 0 | counts become enforced: syntax baseline 37 to 16 names, rails list 39 to 27 plus 8 newly seen | 440 frozen by a baseline | 1,344 frozen by a list |
 | 2 | Delete definitions with no user (`HoareDensity.lean`, `HTripleFF`, `HTripleRec`, `specTripleTooStrong`, second `approxSpecTriple`, `runOn?`, `lowerPooled`, `PPMNonVacuous.lean`, `PhysProg*.lean`) | −4 | −0.03 MB | 0 | triples 11 to 6; `Circ` rails 27 to 24; QEC syntaxes 10 to 8 | 0 | −1 |
-| 3 | Repair the 13 small failures (A, B, C) | 0 | 0 | 0 | 0 | 0 | 0; failing 29 to 16, blocked 294 to 215 |
-| 4 | Delete the 53 modules named by nothing (or the whole DJ/Grover lane, 65, if the owner agrees) | −53 (−65) | −0.25 MB | 0 | 0 | 0 | −53; failing −4, blocked −14 |
+| 3 | Repair the 13 small failures (A, B, C): not done; 12 of the 13 were deleted on 2026-10-12 with PR 4 | 0 | 0 | 0 | 0 | 0 | 0; failing 29 to 16, blocked 294 to 215 |
+| 4 | Delete the 53 modules named by nothing (or the whole DJ/Grover lane, 65, if the owner agrees): done on 2026-10-12 for the 1,179 that nothing but a document named | −53 (−65) | −0.25 MB | 0 | 0 | 0 | −53; failing −4, blocked −14 |
 | 5 | One home for the free lemmas of the top 40 | 0 | −0.03 MB | 0 | 0 | about −30 | 0 |
 | 6 | Gate counters and `depth`, `opsOf`: one definition each | 0 | small | 0 | cost definitions −5 | −1 | 0 |
 | 7 | Triples as instances of `Hoare.Triple` | 0 | small | 0 | triple-shaped definitions with their own body 8 to 2 | 0 | 0 |

@@ -93,7 +93,7 @@
     "name": "QParamSpecSys: system resource certificates",
     "paths": "FormalRV/QParamSpecSys/**",
     "status": "active",
-    "purpose": "Resource specs and certificates for .sysprog. 104 of 502 flat files are in the default build; the other 398 back on-demand system resource suites built by scripts/system_resource_build.py from the examples' proofs.json manifests, by scripts/drivers/CheckSystemResources.ps1 and by CI by explicit module name.",
+    "purpose": "Resource specs and certificates for .sysprog. 109 Lean files in subject folders; 8 of them are outside the build targets, each named by a compiler test or a CI step (docs/codemap/outside_targets.txt).",
     "add_here": "Check which suite consumes a module with `dependents` before changing it; tests and negative controls are mixed with library code.",
     "entry_points": "Spec",
     "level": "layer"
@@ -111,7 +111,7 @@
     "name": "Examples: regression programs and algorithm proofs",
     "paths": "FormalRV/Examples/**",
     "status": "example",
-    "purpose": "About 136 case folders of five kinds: algorithm examples that core layers import (DJ, Grover, Lookup, MeasAdder, Primer, Shor); CompilerExport fixtures emitted by the OCaml test suite; QEC-layer regressions; about 80 off-build QParamSpecSys resource regressions checked on demand; six GE2021* component certificate lanes. Program stages here are live corpus inputs of scripts/check_staged_corpus.py.",
+    "purpose": "About 138 case folders of five kinds: algorithm examples that core layers import (DJ, Grover, Lookup, MeasAdder, Primer, Shor); CompilerExport fixtures emitted by the OCaml test suite; QEC-layer regressions; about 80 folders of .sysprog regression listings (cases of the resource VM's dune test, ftq_vm/ocaml/test/cases); six GE2021* component folders. Most folders of the last two kinds hold no Lean file. Program stages here are live corpus inputs of scripts/check_staged_corpus.py.",
     "add_here": "A reusable regression example: one folder Examples/<Name>/ with its .prog and generated stage folders. A passing example is not a paper result.",
     "entry_points": "",
     "level": "layer"
@@ -431,9 +431,9 @@
     "name": "Verifier (proof gate)",
     "paths": "FormalRV/Verifier.lean, FormalRV/Verifier/*.lean",
     "status": "core",
-    "purpose": "`#verify_clean` axiom/sorry gate (ProofGate.lean, 323 importers repo-wide), the fixed Shor spec, and ProofSharing.lean (untracked, off-root, used by 4 off-root example/test modules).",
+    "purpose": "`#verify_clean` axiom/sorry gate (ProofGate.lean, 323 importers repo-wide) and the fixed Shor spec.",
     "add_here": "",
-    "entry_points": "Verifier/ProofGate.lean, Verifier/ShorSpec.lean, Verifier/ProofSharing.lean",
+    "entry_points": "Verifier/ProofGate.lean, Verifier/ShorSpec.lean",
     "level": "component",
     "inventory": "qparam-spec-descent-core"
   },
@@ -698,20 +698,10 @@
     "inventory": "examples"
   },
   {
-    "name": "Algorithm examples: off-root compile-certificate lane",
-    "paths": "FormalRV/Examples/Grover/{Actual*,CCX*,CZ*,MCZ*,Program*,Compiled*,Compilation*,Scoped*,Compact*,Probability*,Outer*,...}.lean (50 files, ~4,600 lines); FormalRV/Examples/DJ/{Oracle*,Compiled*,Compilation*,Program*,Scoped*,HLayout,SourceSemantic,SystemSpec}.lean (22 files, ~2,300 lines); Primer/{NparHMechanical,RzLadderMechanical}.lean",
-    "status": "unknown",
-    "purpose": "Sept 5-22 local compilation certificates for the parsed Grover/DJ artifacts. Untracked, not in the root build; importers are only each other and FormalRV/Audit/CompilationApproximation_2026_09_05 (itself off-root). DJ/SystemSpec.lean is checked by scripts/drivers/CheckDJSystemSpec.ps1.",
-    "add_here": "",
-    "entry_points": "",
-    "level": "component",
-    "inventory": "examples"
-  },
-  {
     "name": "Pauli ladder",
     "paths": "FormalRV/Examples/{Pauli,PauliSeq,PauliLoop,PauliCond,PauliCall}/ and FormalRV/Examples/PauliLadder.lean",
     "status": "example",
-    "purpose": "Five minimal .prog examples (one construct each) with Proof/Resource/Parsed, aggregated by PauliLadder.lean. Tracked, in root build; named in compiler/lib/prog_to_qppm/progc.ml, scripts/drivers/CheckSystemCorpus.ps1, scripts/artifact_checks/check_system_corpus_compilation.py, ftq_vm/test_sysprog.py and CI.",
+    "purpose": "Five minimal .prog examples (one construct each) with Proof/Resource/Parsed, aggregated by PauliLadder.lean. Tracked, in root build; named in compiler/lib/prog_to_qppm/progc.ml, ftq_vm/test_sysprog.py and CI.",
     "add_here": "",
     "entry_points": "New minimal .prog construct examples go here.",
     "level": "component",
@@ -741,7 +731,7 @@
     "name": "CompilerExport",
     "paths": "FormalRV/Examples/CompilerExport/",
     "status": "generated",
-    "purpose": "Output directory of the OCaml test suite's Lean exporters plus hand-written checks over them. 411 modules (327 in root build, 39,370 lines; 203 imported directly by FormalRV.lean), 142 .qec members, 3 manifests. Generated files: *Fixture(s).lean (about 72; header 'Generated from the actual OCaml source and target ASTs'), SystemCode/SystemMagicSource/SurgerySource/SurgeryConsumerSource/InjectionSource, ArtifactParsedFixtures.lean. Generators: compiler/test/artifact_export_tests.ml (line 31 hardcodes the path), lean_export_tests.ml, resource_lifetimes.ml, system_injection.ml, system_surgery.ml, system_surgery_consumer.ml, compact_plan.ml, generate_parsed_artifacts.lean, run by dune runtest / scripts/ReviewQecExamples.ps1. The 84 off-root modules (8,915 lines; *Controls, *Certificate) are compiled one by one by scripts/ReviewQecExamples.ps1 and scripts/drivers/CheckSystemResources.ps1.",
+    "purpose": "Output directory of the OCaml test suite's Lean exporters plus hand-written checks over them. 276 modules (6 outside the build targets, each named by the compiler test that writes it), 142 .qec members, 3 manifests. Generated files: *Fixture(s).lean (about 72; header 'Generated from the actual OCaml source and target ASTs'), SystemCode/SystemMagicSource/SurgerySource/SurgeryConsumerSource/InjectionSource, ArtifactParsedFixtures.lean. Generators: compiler/test/artifact_export_tests.ml (line 31 hardcodes the path), lean_export_tests.ml, resource_lifetimes.ml, system_injection.ml, system_surgery.ml, system_surgery_consumer.ml, compact_plan.ml, generate_parsed_artifacts.lean, run by dune runtest.",
     "add_here": "",
     "entry_points": "CompilerExport/AllFixtures.lean (9 importers), manifest.tsv, ParametricManifest.tsv, CorpusParametricManifest.tsv",
     "level": "component",
@@ -751,7 +741,7 @@
     "name": "QEC-layer regression cases (in root build)",
     "paths": "FormalRV/Examples/{ResourceComposition,GlobalCapacity,DataCapacity,CallSummaries,CallRecords,CodeSelection,ContractedExtraction,ControlScope,EmittedExtraction,LocalProtocols,RecursionAdmission,SourceNormalization,SourcePasses,GuardReservation,SignedExtraction,DeliveryPorts,QECLanguage,AutomaticRenaming}/",
     "status": "active",
-    "purpose": "Small .qppm/.qec cases checked against FormalRV.Compile (native plan, capacity, scope admission, record reservation). Sept 17-22, untracked, mostly imported directly by FormalRV.lean and driven by scripts/ReviewQecExamples.ps1, scripts/drivers/TestQecPlanWorkflow.ps1 and compiler/test/*.ml (compact_plan, global_capacity, contracted_*, source_passes, signed_extraction, r2_record_reservation). GlobalCapacity carries the two 5,814-line generated data files. SignedExtraction, DeliveryPorts and AutomaticRenaming are partly off-root.",
+    "purpose": "Small .qppm/.qec cases checked against FormalRV.Compile (native plan, capacity, scope admission, record reservation). Sept 17-22, untracked, mostly imported directly by FormalRV.lean and driven by compiler/test/*.ml (compact_plan, global_capacity, contracted_*, source_passes, signed_extraction, r2_record_reservation). GlobalCapacity carries the two 5,814-line generated data files.",
     "add_here": "",
     "entry_points": "ResourceComposition/Table.lean, GlobalCapacity/LookupNativeData.lean",
     "level": "component",
@@ -771,7 +761,7 @@
     "name": "Sys regression: calls, lifetimes, declarations",
     "paths": "FormalRV/Examples/{CallBoundary,CallCompletion,CallMemory,CallProjection,CallReadiness,CallReturn,CallScopeIntegrity,CallStorage,CallerExecution,LeaseTransfer,LifetimeFraming,LifetimeInterleaving,LifetimeRetirement,MixedSystemCalls,ParametricCallScopes,PublicCalls,DeclarationCalls,DeclarationLoops,FamilyCalls,FamilyExtent,OperandFamilies,PublicGadgetInterface,GadgetServices,LocalGadgetScaling,CompilerSSAIntegrity,CursorSSA,AllocationExtents,PhysicalRanges}/",
     "status": "example",
-    "purpose": "Hand-sized .sysprog cases with a Proofs.lean that runs sys_certify_* commands from FormalRV.QParamSpecSys over the file by path. Off-root (except LocalGadgetScaling/ClockOutputs), untracked, Sept 8-22. Their listings are cases of the resource VM's dune test (ftq_vm/ocaml/test/cases/<subject>.cases); the ftq_vm/*_cases.py and ftq_vm/test_*.py that remain read some of them. The Python audit drivers and the JSON records they wrote were deleted on 2026-10-11.",
+    "purpose": "Hand-sized .sysprog cases. Their listings are cases of the resource VM's dune test (ftq_vm/ocaml/test/cases/<subject>.cases); the ftq_vm/*_cases.py and ftq_vm/test_*.py that remain read some of them. The Python audit drivers and the JSON records they wrote were deleted on 2026-10-11.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -781,7 +771,7 @@
     "name": "Sys regression: guards, frames, records",
     "paths": "FormalRV/Examples/{GuardAssembly,GuardEmpty,GuardOverlap,GuardedInstrument,GuardedNamedPorts,GuardedScheduling,CompiledTextGuards,CompactGuardedFrames,DirectFrames,FrameExecution,FrameMaterialization,FrameNativeChart,FrameTraversal,LoopFrames,MixedFrameOrdering,PublicFrames,SelectorTransport,RecordScheduling}/",
     "status": "example",
-    "purpose": "Guarded-instrument and Pauli-frame .sysprog cases with QParamSpecSys certificates; each has a matching ftq_vm/test_<name>.py and often a compiler/test/<name>.ml. Off-root, untracked, Sept 10-22.",
+    "purpose": "Guarded-instrument and Pauli-frame .sysprog cases; many have a matching ftq_vm/test_<name>.py or compiler/test/<name>.ml.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -791,7 +781,7 @@
     "name": "Sys regression: extraction, maintenance, preparation, decode",
     "paths": "FormalRV/Examples/{ScheduledExtraction,PaperExtraction,ExtractionScope,ExtractionSequence,ExtractionTargets,IdleMaintenance,IdleScope,CompiledMaintenance,StreamingMaintenance,SharedMaintenance,MaintenanceScope,SharedPreparation,AncillaPreparation,PrepPlusScope,PresenceScope,MagicScope,ScalarScope,EncoderPhase,EncoderWords,SplitBinding,DecodeResponse,DecoderPorts,SizedDecode}/",
     "status": "example",
-    "purpose": "Syndrome-extraction, idle-maintenance, encoder and decoder-service cases. Their .qec/.machine/.sysspec inputs are the staged .qec -> .sysprog corpus (scripts/check_staged_corpus.py; scripts/sweep_staged_witness.py names ScalarScope, ExtractionScope, SharedMaintenance). Lean side off-root, untracked, Sept 9-22.",
+    "purpose": "Syndrome-extraction, idle-maintenance, encoder and decoder-service cases. Their .qec/.machine/.sysspec inputs are the staged .qec -> .sysprog corpus (scripts/check_staged_corpus.py; scripts/sweep_staged_witness.py names ScalarScope, ExtractionScope, SharedMaintenance).",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -801,7 +791,7 @@
     "name": "Sys regression: routing, scalability, machine parameters",
     "paths": "FormalRV/Examples/{CompactRouting,NestedCompactRouting,OpaqueRouting,RoutingLadder,HierarchicalScalability,ScalableResourceBounds,ScalableLifetimeSelection,CertificatePhases,MachineParameters}/",
     "status": "example",
-    "purpose": "Routing and scaling studies of the resource certificate (MachineParameters holds 200 .sysprog members, run by ftq_vm/test_machine_parameters.py and as cases of ftq_vm/ocaml/test/cases/machine_parameters.cases). Off-root, untracked, Sept 8-22. CertificatePhases, ScalableLifetimeSelection and LifetimeRetirement have no path reference in scripts/, ftq_vm/ or compiler/test.",
+    "purpose": "Routing and scaling listings (MachineParameters holds 200 .sysprog members, run by ftq_vm/test_machine_parameters.py and as cases of ftq_vm/ocaml/test/cases/machine_parameters.cases).",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -811,7 +801,7 @@
     "name": "System demos and CI-checked system examples",
     "paths": "FormalRV/Examples/{SystemDemos,SystemResources,QParamPPM,SystemAudit,SystemScheduling,FTQVM}/",
     "status": "active",
-    "purpose": "SystemDemos, SystemResources and QParamPPM are in the root build and compiled individually in .github/workflows/lean_action_ci.yml and scripts/drivers/CheckSystemCorpus.ps1 / CheckZZSystemSpec.ps1. SystemAudit, SystemScheduling and FTQVM are off-root VM cases (ftq_vm/small_cases.py, ftq_vm/ocaml/test/cases/scheduling_audit.cases, scripts/drivers/CheckFTQVMSpecs.ps1).",
+    "purpose": "SystemDemos, SystemResources and QParamPPM are in the root build and compiled individually in .github/workflows/lean_action_ci.yml. SystemAudit, SystemScheduling and FTQVM are VM cases without Lean (ftq_vm/small_cases.py, ftq_vm/ocaml/test/cases/scheduling_audit.cases).",
     "add_here": "",
     "entry_points": "SystemResources/AdmissionControls.lean, QParamPPM/ZZResourceCertificate.lean",
     "level": "component",
@@ -821,9 +811,9 @@
     "name": "GE2021 component resource certificates",
     "paths": "FormalRV/Examples/{GE2021Round,GE2021Readout,GE2021PreparationShared,GE2021Preparation,GE2021Masked,GE2021Const}/",
     "status": "active",
-    "purpose": "Distance-27 surface-code components of the GE2021 paper .qec (surfaceRound, readout, encoded Y+ preparation, cPrepMasked, cPrepConst) at small witnesses, each with input .qec/.machine/.sysspec, R2-emitted .sysprog, a chain of QParamSpecSys certificate modules and proofs.json build manifests (the Python audit harnesses and their *_AUDIT.json reports were deleted on 2026-10-11). 268 modules, 66,830 lines, none in the root build; built in private workspaces via scripts/system_resource_build.py / system_resource_workspace.py. Readout and PreparationShared import GE2021Round; Masked imports PreparationShared. Their .qec inputs are also staged-corpus cases (docs/design/QEC_TO_SYS_PASSES.md; scripts/sweep_staged_witness.py).",
+    "purpose": "Distance-27 surface-code components of the GE2021 paper .qec (surfaceRound, readout, encoded Y+ preparation, cPrepMasked, cPrepConst) at small witnesses, each with input .qec/.machine/.sysspec, and R2-emitted .sysprog; no Lean. The listings are cases of the resource VM's dune test (ftq_vm/ocaml/test/cases/ge2021_*.cases). Their .qec inputs are also staged-corpus cases (docs/design/QEC_TO_SYS_PASSES.md; scripts/sweep_staged_witness.py).",
     "add_here": "",
-    "entry_points": "GE2021Round/RepetitionResource.lean, GE2021Round/Input.lean",
+    "entry_points": "",
     "level": "component",
     "inventory": "examples"
   },
@@ -831,7 +821,7 @@
     "name": "Top-level index files",
     "paths": "FormalRV/Examples/{README.md,SYSTEM_SPECIFICATIONS.md,CORPUS_MANIFEST.tsv,PauliLadder.lean} and FormalRV/Examples.lean",
     "status": "core",
-    "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/qec_corpus.ml and scripts/drivers/TestQecRelease.ps1). FormalRV/Examples.lean aggregates only the algorithm examples and is noted in scripts/checks/check_layering.py as off the default build path. README still shows the retired <nn>_ prefix naming.",
+    "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/qec_corpus.ml). FormalRV/Examples.lean aggregates only the algorithm examples and is noted in scripts/checks/check_layering.py as off the default build path. README still shows the retired <nn>_ prefix naming.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -1308,16 +1298,6 @@
     "inventory": "vm-scripts-ci"
   },
   {
-    "name": "Frozen legacy-dialect listings",
-    "paths": "ftq_vm/listings/*.sysprog",
-    "status": "legacy",
-    "purpose": "26 listings (27 MB) in the printed dialect the system language no longer has, priced in cycles; their emitter scripts/DumpListings.lean is deleted. Their Python readers, ftq_vm/backend/ (the parametric listing VM, the YAML device-program VM, their tests and the .dp corpus), ftq_vm/requirements.txt and the five Lean scripts that wrote or read that corpus were deleted on 2026-10-11 by owner decision (docs/maintenance/EVALUATOR_INVENTORY_2026-10-11.md; last present at commit 929effbe). What still reads the listings: scripts/checks/check_perf_equivalence.py takes every .sysprog of at most 3 MB under the repository as its vm-corpus (21 of the 26), so the OCaml VM's output on them is part of that byte-identity gate. Keeping or deleting them is an owner decision.",
-    "add_here": "Nothing: frozen.",
-    "entry_points": "",
-    "level": "component",
-    "inventory": "vm-scripts-ci"
-  },
-  {
     "name": "Program-stage reader (shared)",
     "paths": "scripts/program_sources.py",
     "status": "core",
@@ -1331,7 +1311,7 @@
     "name": "Repository guards and layout checks (Python)",
     "paths": "scripts/check_*.py, scripts/checks/**, scripts/artifact_checks/**",
     "status": "active",
-    "purpose": "Text-level guards (30 Python files with the library and the runner below). The duplication guards are ratchets: each lists the definition sites of one kind, fails on a site that is not in its baseline (a new copy) and on a baseline entry that no longer exists (the baseline only shrinks). scripts/check_duplication.py runs the seven of them and prints one line per category: checks/check_one_syntax_per_layer.py (program IRs of every layer; baseline in the script, 32 sites), checks/check_one_grammar.py (legacy spellings in the .prog programs; reader and printer files per language; baseline in the script, 10 + 9), checks/check_semantics_rails.py (functions from a program IR to a semantic object, for Circ and QParamPPMAST; FormalRV/QParam/SEMANTICS_ALLOWLIST.txt 47 lines, FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt 30), checks/check_one_semantics.py (band projector, |+>/|-> projector, Born read-off, band wires; Hoare triples not defined from QParamSpec.Hoare.Triple; cost functions per IR; listing evaluators; checks/one_semantics_baseline.txt, 146 sites; `QParamSpec.Hoare.Triple` is the only triple home; every evaluator line carries its role: record (the OCaml VM ftq_vm/ocaml/resource_vm.ml, the evaluator of record), oracle (the Python evaluators, test-only), model (System/VM.lean), interpreter or driver), checks/check_spec_one_home.py (ten pieces of the spec language over the four spec folders; baseline in the script, 32 sites), check_duplicate_theorems.py --check (theorem names stated identically in several files; checks/duplicate_theorems_baseline.txt, 565 names, the per-example copies under FormalRV/Examples included; only the generated certificate chunks FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean are exempt), codemap/codemap.py outside (modules outside every build target; docs/codemap/outside_targets.txt, 1,344). checks/ratchet.py is their shared library (Lean corpus, declaration headers, baseline comparison, summary line). A baseline names modules as a register of what exists, not as a use: discount it when judging whether a module is alive. CI runs scripts/check_duplication.py as the job `duplication-guards` of lean_action_ci.yml (Python only, no Lean build), and the job `text-guards` names 4 other guards as steps: check_layering, check_system_ledger, check_prog_sole_source and ProbeG25OnePrimeAdmissible.py --top (the coverage check check_sysprog_specs, check_closure and check_record_slot_disjoint were deleted on 2026-10-12: each failed on a list the tree had moved away from). check_audit_layout.py is required by AGENTS.md but is not in CI. The rest are run by hand.",
+    "purpose": "Text-level guards (28 Python files with the library and the runner below). The duplication guards are ratchets: each lists the definition sites of one kind, fails on a site that is not in its baseline (a new copy) and on a baseline entry that no longer exists (the baseline only shrinks). scripts/check_duplication.py runs the seven of them and prints one line per category: checks/check_one_syntax_per_layer.py (program IRs of every layer; baseline in the script, 32 sites), checks/check_one_grammar.py (legacy spellings in the .prog programs; reader and printer files per language; baseline in the script, 10 + 9), checks/check_semantics_rails.py (functions from a program IR to a semantic object, for Circ and QParamPPMAST; FormalRV/QParam/SEMANTICS_ALLOWLIST.txt 47 lines, FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt 29), checks/check_one_semantics.py (band projector, |+>/|-> projector, Born read-off, band wires; Hoare triples not defined from QParamSpec.Hoare.Triple; cost functions per IR; listing evaluators; checks/one_semantics_baseline.txt, 129 sites; `QParamSpec.Hoare.Triple` is the only triple home; every evaluator line carries its role: record (the OCaml VM ftq_vm/ocaml/resource_vm.ml, the evaluator of record), oracle (the Python evaluators, test-only), model (System/VM.lean), interpreter or driver), checks/check_spec_one_home.py (ten pieces of the spec language over the four spec folders; baseline in the script, 32 sites), check_duplicate_theorems.py --check (theorem names stated identically in several files; checks/duplicate_theorems_baseline.txt, 434 names, the per-example copies under FormalRV/Examples included; only the generated certificate chunks FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean are exempt), codemap/codemap.py outside (modules outside every build target; docs/codemap/outside_targets.txt, 111). checks/ratchet.py is their shared library (Lean corpus, declaration headers, baseline comparison, summary line). A baseline names modules as a register of what exists, not as a use: discount it when judging whether a module is alive. CI runs scripts/check_duplication.py as the job `duplication-guards` of lean_action_ci.yml (Python only, no Lean build), and the job `text-guards` names 4 other guards as steps: check_layering, check_system_ledger, check_prog_sole_source and ProbeG25OnePrimeAdmissible.py --top (the coverage check check_sysprog_specs, check_closure and check_record_slot_disjoint were deleted on 2026-10-12: each failed on a list the tree had moved away from). check_audit_layout.py is required by AGENTS.md but is not in CI. The rest are run by hand.",
     "add_here": "A new duplication category is a new concept or piece in the guard that already covers its kind (a concept in check_one_semantics.py, a piece in check_spec_one_home.py, a carrier in check_semantics_rails.py), built on checks/ratchet.py; not a new script.",
     "entry_points": "python scripts/check_duplication.py (all duplication guards, one line per category; --verbose); each guard alone with --list for its sites; python scripts/check_duplicate_theorems.py --name <name>; python scripts/codemap/codemap.py outside [--prune]; python scripts/check_audit_layout.py; python scripts/check_staged_corpus.py; python scripts/check_paper_generation.py; python scripts/checks/invalidate_stale_program_reads.py [--delete] (before trusting an incremental lake build: Lean modules built before a program file they read changed); the dune test compiler/test/pass_state_reset (every module-level ref, table or array of compiler/lib/qec_to_sys/sysc*.ml is restored by its module's `reset` or listed as kept)",
     "level": "component",
@@ -1349,7 +1329,7 @@
   },
   {
     "name": "Lean runners and checkers (current)",
-    "paths": "scripts/lean_checks/**, scripts/emitters/{EmitQppmExamples,EmitPhysExtraction,EmitShorProgram,EmitSurgeryStim,export_frame_traversal,print_qec_program}.lean, scripts/surveys/Survey*.lean, scripts/lean_worker_frontend.lean",
+    "paths": "scripts/lean_checks/**, scripts/emitters/{EmitQppmExamples,EmitPhysExtraction,EmitShorProgram,EmitSurgeryStim,export_frame_traversal,print_qec_program}.lean, scripts/surveys/Survey*.lean",
     "status": "active",
     "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean is in CI. EmitQppmExamples.lean is the Lean emitter that compiler/lib/prog_to_qppm/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
     "add_here": "",
@@ -1368,16 +1348,6 @@
     "inventory": "vm-scripts-ci"
   },
   {
-    "name": "PowerShell review drivers",
-    "paths": "scripts/drivers/**",
-    "status": "legacy",
-    "purpose": "10 drivers (2,828 lines) that chain dune tests, compiler exports, `lake build` and `lake env lean -o` over the Examples corpus. ReviewQecExamples.ps1 is 1,924 lines. They are the only runners naming 118 non-root modules, but they still use NN_-prefixed file names that no longer exist.",
-    "add_here": "",
-    "entry_points": "scripts/drivers/CheckSystemResources.ps1; scripts/ReviewQecExamples.ps1; scripts/drivers/CheckQecPlan.ps1 -Source ...",
-    "level": "component",
-    "inventory": "vm-scripts-ci"
-  },
-  {
     "name": "Generators",
     "paths": "scripts/generators/gen_lp24_orbit_basis.py, scripts/generators/lp24_orbit_zseeds.json, scripts/generators/gen_clifford_t_words.py, scripts/cliffordt/**, scripts/generators/gen_rsa2048_witness.py, scripts/generators/ge2021_tables.py, scripts/generators/ge2021_synthesis.py, scripts/generators/build_arith_ledger.py, scripts/generators/gen_docs.py, scripts/generators/extract_corpus_exprs.py, scripts/noise/**",
     "status": "active",
@@ -1388,20 +1358,10 @@
     "inventory": "vm-scripts-ci"
   },
   {
-    "name": "System resource proof build cache tools",
-    "paths": "scripts/system_resource_{audit,build,cache,workspace}.py, scripts/test_system_resource_{audit,cache}.py",
-    "status": "unknown",
-    "purpose": "Fail-closed freshness and cache gate for building resource-proof Lean modules in a frozen private workspace. Untracked; referenced only from FormalRV Markdown.",
-    "add_here": "",
-    "entry_points": "",
-    "level": "component",
-    "inventory": "vm-scripts-ci"
-  },
-  {
     "name": "Script tests",
-    "paths": "scripts/tests/*.py, scripts/test_system_resource_*.py",
+    "paths": "scripts/tests/*.py",
     "status": "active",
-    "purpose": "unittest files for GE2021 workspace generation. None is in CI. Two tests sit in the scripts root instead of scripts/tests.",
+    "purpose": "unittest files for GE2021 workspace generation. None is in CI.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -1411,7 +1371,7 @@
     "name": "Historical numerical validators",
     "paths": "scripts/validation/**",
     "status": "legacy",
-    "purpose": "Four scripts that Lean files name: check_qec_resource_model (QParamQEC resource model pins), fetch_qcla_source (Shor/Program/QCLA), find_logicals (the LP basis imports), validate_ppm_numeric (Descent/EmitterGadgetSoundness, Examples/DJ, scripts/emitters/EmitNumericCases.lean). Six with no user (two drawing tools, three Qiskit cross-checks, the G25 basis check) were deleted on 2026-10-11. The folder validation/legacy (25 scripts against old revisions) was deleted on 2026-10-11; the Lean comments that cited them are listed in docs/design/PYTHON_TO_OCAML_MIGRATION.md until they are reworded.",
+    "purpose": "Three scripts that Lean files name: check_qec_resource_model (QParamQEC resource model pins), fetch_qcla_source (Shor/Program/QCLA), find_logicals (the LP basis imports). validate_ppm_numeric was deleted on 2026-10-12 with scripts/emitters/EmitNumericCases.lean, which imported a module that no longer exists. Six with no user (two drawing tools, three Qiskit cross-checks, the G25 basis check) were deleted on 2026-10-11. The folder validation/legacy (25 scripts against old revisions) was deleted on 2026-10-11; the Lean comments that cited them are listed in docs/design/PYTHON_TO_OCAML_MIGRATION.md until they are reworded.",
     "add_here": "",
     "entry_points": "",
     "level": "component",
@@ -1659,7 +1619,7 @@
     "level": "component",
     "purpose": "R2 (.sysprog) protocol-block certificates and the primitives they use: surgery and extraction blocks, check and controlled primitives, key addressing, tensor embedding/permutation, magic delivery ports, the merged-surgery declaration.",
     "add_here": "Legacy R2 block validation only; new .qec->.sysprog proofs go to SysPasses/.",
-    "entry_points": "SystemSurgery (7), SystemSurgeryQuantum (7), SystemWrapperScope (6), SystemTensorEmbedding, SystemTensorPermutation, SystemConsumer (CI and CheckSystemCorpus.ps1), SystemExtraction, SystemSites, SystemPresence"
+    "entry_points": "SystemSurgery (7), SystemSurgeryQuantum (7), SystemTensorEmbedding, SystemTensorPermutation, SystemExtraction, SystemSites"
   },
   {
     "name": "Compile/Preparation",
@@ -1803,7 +1763,7 @@
     "level": "component",
     "purpose": "Lean twins of the per-concern OCaml admission checks named in emitted certificates: .qec scope, families and capacities, the recursion contract (ranked calls, resource envelope, reported multiplicity), source passes.",
     "add_here": "A Lean twin of an OCaml admission module (qec_*.ml, recursive_contract.ml, qppm_admission.ml).",
-    "entry_points": "QecGlobalCapacity.checkFile, QecDataCapacity.checkFile, QecScalarScope (7), QecFamilyScope (6), ReportedSourceMultiplicity (6) and RecursiveResourceCheck (export_recursion.ml), QecSplitBinding, SourcePasses"
+    "entry_points": "QecGlobalCapacity.checkFile, QecDataCapacity.checkFile, QecScalarScope (7), QecFamilyScope (6), ReportedSourceMultiplicity (6) and RecursiveResourceCheck (export_recursion.ml)"
   },
   {
     "name": "Compile/Extraction",
@@ -1812,7 +1772,7 @@
     "level": "component",
     "purpose": "Syndrome extraction and maintenance: direct, scheduled, signed and contracted extraction, storage bands, measurement counts, decoder resources, explicit maintenance checks.",
     "add_here": "Extraction-circuit, decode-resource or idle-maintenance checks for a code block.",
-    "entry_points": "ExtractionStorage (12), SignedExtraction (12), ExtractionCertificateCommand (7), DirectExtraction (5), ContractedExtraction (QParamSpecSys, compiler test), MaintenanceQuantum"
+    "entry_points": "ExtractionStorage (12), SignedExtraction (12), DirectExtraction (5), ContractedExtraction (QParamSpecSys, compiler test)"
   },
   {
     "name": "Compile/System/Physical",
@@ -1821,7 +1781,7 @@
     "level": "component",
     "purpose": "R2 physical execution certificates: native-address frame execution, guard assembly, physical instruments and channels, preparation plans, encoder Clifford words, decode scope. All 97 files are outside the root build.",
     "add_here": "Legacy R2 (rules2.ml) execution evidence only; new .qec->.sysprog proofs go to SysPasses/.",
-    "entry_points": "DirectFrame (13), SystemPhysicalSuccess (8), SystemPhysicalInstrument (7), SystemGuardAssembly, SystemChannelPermutation, SystemReadoutRetirement, SystemNativeAgreement (the last four imported by QParamSpecSys), EncoderCodeContract (css_prep_validation.ml), SystemDecode"
+    "entry_points": "EncoderCodeContract (css_prep_validation.ml)"
   },
   {
     "name": "Compile/NativePlan",
@@ -1923,39 +1883,12 @@
     "entry_points": ""
   },
   {
-    "name": "QParamSpecSys/Relocation",
-    "paths": "FormalRV/QParamSpecSys/Relocation/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 11: moving gadgets into caller register frames (offsets, images, allocation history, borrowed ancilla placement).",
-    "add_here": "New code: register-frame relocation and its admission.",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecSys/LowerBounds",
-    "paths": "FormalRV/QParamSpecSys/LowerBounds/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 12: schedule-independent lower bounds (service work, causal, footprint, qubit floors, separation, machine sensitivity).",
-    "add_here": "New code: bounds valid for every admitted schedule.",
-    "entry_points": ""
-  },
-  {
     "name": "QParamSpecSys/Decode",
     "paths": "FormalRV/QParamSpecSys/Decode/**",
     "status": "active",
     "level": "component",
     "purpose": "Layer 13: decoder jobs and syndrome records, record boundary/closure, decode-response bounds and ports.",
     "add_here": "New code: decoder input/response timing and record-set closure.",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecSys/Normalization",
-    "paths": "FormalRV/QParamSpecSys/Normalization/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 14: closed operand/payload arithmetic and its execution bridges.",
-    "add_here": "New code: syntax-only rewrites that keep semantics.",
     "entry_points": ""
   },
   {
@@ -1968,39 +1901,12 @@
     "entry_points": ""
   },
   {
-    "name": "QParamSpecSys/Instrument",
-    "paths": "FormalRV/QParamSpecSys/Instrument/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 16: branch-sensitive SysProg execution (SystemInstrument*, guards, scoped paths, potential SSA, record channels, schedule floor).",
-    "add_here": "New code: instrument semantics and guard/scoped-path facts.",
-    "entry_points": ""
-  },
-  {
     "name": "QParamSpecSys/CallLeases",
     "paths": "FormalRV/QParamSpecSys/CallLeases/**",
     "status": "active",
     "level": "component",
     "purpose": "Layer 17: connects the opaque call-memory ledger to physical leases and reuses call-memory certificates at later epochs/families.",
     "add_here": "New code: call-memory rules needing real leases or SourceServices.",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecSys/CallContracts",
-    "paths": "FormalRV/QParamSpecSys/CallContracts/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 18: local call contracts as reusable objects (registries, families, composite/resolved/prepared/symbolic/quantified calls, reindexing).",
-    "add_here": "New code: registering, specializing or reindexing a proved call contract.",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecSys/Closed",
-    "paths": "FormalRV/QParamSpecSys/Closed/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 19: saved closed executions reused at later epochs, other environments and any repetition count; canonical clock reuse.",
-    "add_here": "New code: epoch/environment/repetition reuse.",
     "entry_points": ""
   },
   {
@@ -2028,24 +1934,6 @@
     "level": "component",
     "purpose": "Layer 22: elaboration commands and their tops (ResourceCertificateCommand, VMResources, declared lower-bound commands, SharedSource, gadget readers/reuse).",
     "add_here": "New code: new sys_certify-style commands or authored-text readers.",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecSys/Guarded",
-    "paths": "FormalRV/QParamSpecSys/Guarded/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 23: guarded opaque boundaries, guarded contracts, hierarchy and recursive registries, epoch reuse.",
-    "add_here": "New code: guarded-call and recursive-registry rules.",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecSys/Public",
-    "paths": "FormalRV/QParamSpecSys/Public/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Layer 24: human-visible gadget interface (public protocol, routing, offset, decoder, gadget contracts).",
-    "add_here": "New code: public-interface coverage rules that add to the certificate.",
     "entry_points": ""
   },
   {

@@ -57,7 +57,6 @@ FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::conditions                 t
 FormalRV.QParamSpecPPM.Semantics.ApproximateSpec::approxSpecTriple             triple            approximate triple (14 user files); give it one unfolding lemma to `Triple`
 FormalRV.QParamSpecPPM.Semantics.Approximation::ApproxLowersUpToJunkOn         triple            relation between two commands, not a triple
 FormalRV.QParamSpecPPM.Semantics.CleanLowering::LowersUpToJunkOn               triple            relation between two commands, not a triple
-FormalRV.QParamSpecSys.CallMemory.CallMemoryRules::Triple                      triple            a different judgment (total correctness of a partial run over `CallMemory.State`); to be renamed in a later PR (owner decision 2026-10-10)
 FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleFF       triple            triple over `toBaseComFF`; no user: delete
 FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleRec      triple            the same, pointwise in the record; no user: delete
 
@@ -108,7 +107,6 @@ FormalRV.QParamSpecPPM.ScopedPackets.TargetSequenceCut::count     cost:QParamPPM
 FormalRV.QParamSpecSys.Core.Spec::costOf                         cost:SysProg      HOME candidate
 FormalRV.QParamSpecSys.Core.Spec::countAdaptive                  cost:SysProg
 FormalRV.QParamSpecSys.Core.Spec::countLoops                     cost:SysProg
-FormalRV.QParamSpecSys.SourceAssembly.SourceActionCounts::count  cost:SysProg
 FormalRV.QParamSys.Parser::countCallsOf                          cost:SysProg
 FormalRV.QParamSys.Parser::countLoopsOf                          cost:SysProg
 FormalRV.System.RecordBands::loopCount                           cost:SysProg
@@ -183,16 +181,10 @@ FormalRV.Compile.Artifact.ArtifactSurface::countStatement  cost:Prog
 ftq_vm/ocaml/resource_vm.ml::interpret                        evaluator         record: the OCaml VM (owner decision 2026-10-10); the paper verdicts are its output (`run-symbolic`)
 ftq_vm/sysprog.py::execute                                    evaluator         oracle: Python text VM, test-only (owner decision 2026-10-10); tests, small audits, the reference of ftq_vm/differential; retired once its rules are ported to the OCaml VM (owner decision 2026-10-11)
 FormalRV.System.VM::admits                                    evaluator         model: the Lean VM model (occupancy, time, ownership); kept only if tied to the interpreters the proofs use (owner decision 2026-10-10)
-FormalRV.Compile.Extraction.MaintenancePrimitives::run        evaluator         interpreter
-FormalRV.Compile.Extraction.MaintenanceQuantum::run           evaluator         interpreter
 FormalRV.QEC.Kernel.Exec::exec                                evaluator         interpreter: kernel `.qec` program run over `ResourceKernel`
 FormalRV.QEC.Kernel.ResourceKernel::run                       evaluator         interpreter: of the kernel `.qec` operations (2,110 dependents)
 FormalRV.QParamSpecSys.CallMemory.CallMemory::run             evaluator         interpreter: proofs use it (840 dependents)
-FormalRV.QParamSpecSys.Certificate.MagicUse::run              evaluator         interpreter
 FormalRV.QParamSpecSys.Execution.Lifetimes::run               evaluator         interpreter: proofs use it (about 1,650 dependents)
 FormalRV.QParamSpecSys.Execution.Protocol::run                evaluator         interpreter: proofs use it (about 1,650 dependents)
-FormalRV.QParamSpecSys.Instrument.SystemInstrument::execute   evaluator         interpreter
-FormalRV.QParamSpecSys.Instrument.SystemInstrument::run       evaluator         interpreter
-FormalRV.QParamSpecSys.Tests.ScheduledResourcesTests::admits  evaluator         driver: a test predicate over the schedule certificate checker
 ftq_vm/differential/runner.py::run                            evaluator         driver: runs a VM binary for the differential campaign
 ftq_vm/symbolic.py::run                                       evaluator         driver: launcher of the OCaml VM

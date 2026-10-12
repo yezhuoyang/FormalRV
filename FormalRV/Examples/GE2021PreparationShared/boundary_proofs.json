@@ -1,9 +1,0 @@
-{
-  "FormalRV.QParamSpecSys.CallContracts.LocalProofInterval": "compiler/_scratch/resource-review/local-proof-interval.log",
-  "FormalRV.QParamSpecSys.CallContracts.LocalProofNormalization": "compiler/_scratch/resource-review/local-proof-normalization.log",
-  "FormalRV.Examples.GE2021PreparationShared.RelocatedBlock": "compiler/_scratch/resource-review/relocated-block.log",
-  "FormalRV.Examples.GE2021PreparationShared.RelocatedActions": "compiler/_scratch/resource-review/relocated-actions.log",
-  "FormalRV.Examples.GE2021PreparationShared.RelocatedServices": "compiler/_scratch/resource-review/relocated-services.log",
-  "FormalRV.Examples.GE2021PreparationShared.RelocatedPublic": "compiler/_scratch/resource-review/relocated-public.log",
-  "FormalRV.Examples.GE2021PreparationShared.RelocatedCall": "compiler/_scratch/resource-review/relocated-call.log"
-}

@@ -83,6 +83,7 @@ gradual, trust path first.
 | 2026-10-11 | `test_ocaml_symbolic` (19 tests, 62 OCaml VM runs, the Python VM as cross-check): 62 cases of `symbolic_summaries.cases`. Its helper `program` moved to `ftq_vm/small_cases.py` for the one test that still imports it. `GE2021Masked/CONTRACTED_VM_AUDIT.json`, the Python VM's record that the test compared with, is deleted: its figures are the case's | −1 | 316 |
 | 2026-10-11 | The dated reports and tools of the Cain–Xu paper folder (`Resource/Reports`, `Resource/Tools`, the dated files of `Semantic/Reports`; the Cain–Xu lane, owner instruction "all dated code and reports gone"): 93 Python files, gap-audit and sensitivity tools of the removed unary-lookup listing | −93 | 223 |
 | 2026-10-12 | The three text guards that were red in CI on stale lists, with the test of the first (`check_sysprog_specs`, `test_sysprog_specs`, `check_closure`, `check_record_slot_disjoint`; owner decision: stale code is deleted, not ported). What each failed on and the two rules left without a guard: the soundness audit, S4 | −4 | 219 |
+| 2026-10-12 | The build cache of the Lean suites that no target reached (`scripts/system_resource_{audit,build,cache,workspace}.py`, two tests), the two scripts that only a PowerShell driver called (`check_machine_input_cli`, `check_system_corpus_compilation`) and `validate_ppm_numeric` (the Lean emitter it needed imported a module that does not exist). With them: the nine PowerShell drivers, 1,179 Lean modules outside every build target that nothing named, the 36 manifests, and the 26 listings of `ftq_vm/listings` (the soundness audit, S5) | −9 | 210 |
 
 ## The test modules that remain (2026-10-11)
 
@@ -133,14 +134,6 @@ one decision or one port:
 - `scripts/artifact_checks/check_artifact_canonical.py` with `scripts/emitters/CanonExprLines.lean`: is every printed
   expression its own normal form. The compiler lane decides whether `compiler/test/{canon_service_test,canon_sharing,qec_canonical_text}.ml`
   already carry the rule.
-- `scripts/artifact_checks/{check_machine_input_cli,check_system_corpus_compilation}.py`: called by
-  `scripts/drivers/CheckSystemResources.ps1` only. The nine PowerShell drivers of `scripts/drivers` (903 lines, not in CI)
-  are the open question; the two scripts go with their driver.
-- `scripts/system_resource_{audit,build,cache,workspace}.py`, their two tests, `scripts/lean_worker_frontend.lean` and the
-  36 `proofs.json` / `inputs.json` manifests under `FormalRV/Examples`: a build cache whose 24 `proofs.json` name 406 Lean
-  modules, 401 of them outside every Lake target (`docs/codemap/outside_targets.txt`). The replacement is a Lake target
-  that lists those modules (or their deletion, if they no longer build); then the family and the manifests go together
-  and the READMEs name the target.
 - `scripts/cliffordt/{gencerts,indep_words,iqft_budget}.py`: the generator of `CliffordTCerts.lean` and two numerical
   analyses whose results `scripts/cliffordt/README.md` records. They go as one folder with `simcirc.py` and `mutate.py`
   (named in Lean and OCaml comments) when the generator is ported or its output is declared fixed.
@@ -178,3 +171,9 @@ four files nothing imported went on 2026-10-11) and the stale comments of `QPara
 `QParamPPM/Ast.lean` and `System/PPMBridge.lean`. Comments that still name the deleted `HoareDensity` are in
 `QParamSpec/Basis/ZeroAtCalculus.lean`, `Shor/ProgramAdapters/GE2021/IdealQFT/StageReferences.lean` and
 `Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComFF.lean`.
+
+Comments that cite files deleted on 2026-10-12: `Descent/EmitterGadgetSoundness.lean` and `Examples/DJ/PPMProof.lean`
+(`validate_ppm_numeric.py`, `EmitNumericCases.lean`), `Shor/Program/QCLA.lean` (the probe `QCLASymbolicCostRSA.lean`),
+`Audit/GidneyEkera2021/Resource/Logical/Gadgets/Program.lean` (the probe `ge_probe_top.lean`), `System/SysProg.lean`
+(`ftq_vm/listings`), and the OCaml comment of `compiler/lib/legacy_r2/preparation_outline.ml`
+(`PreparationAllocationTranslation.lean`).

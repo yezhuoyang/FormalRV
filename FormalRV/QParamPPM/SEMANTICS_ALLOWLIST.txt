@@ -28,7 +28,6 @@ FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation::denoteExact       RECORDE
 FormalRV.QParamPPM.Synthesis::denote                                     RECORDED
 FormalRV.QParamPPM.ToCirc::toBaseComVia                                  RECORDED   # through the translation back to `Circ`.
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical     RECORDED
-FormalRV.Examples.DJ.ProgramAllocated::layerCommand                      RECORDED
 
 # ── value semantics ──────────────────────────────────────────────────────────
 FormalRV.QParamPPM.Denote::QParamPPMAST.denote                           RECORDED   # -> PSt.

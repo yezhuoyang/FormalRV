@@ -128,7 +128,7 @@ CARRIERS = [
     # back to a circuit says what it means.  `State` is not: under `FormalRV/Compile` it is the
     # name of compiler contexts, and a matrix-valued state is caught by its `ℂ` anyway.
     Carrier("QParamPPMAST", "FormalRV.QParamPPM.Ast", "FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt",
-            budget=30, extra_heads={"Circ"}, not_heads={"State"}),
+            budget=29, extra_heads={"Circ"}, not_heads={"State"}),
 ]
 
 FIELD = re.compile(r"^[ \t]+([a-zA-Z_][A-Za-z0-9_'!?]*)\s*:(?!=)\s*(.+)$", re.M)

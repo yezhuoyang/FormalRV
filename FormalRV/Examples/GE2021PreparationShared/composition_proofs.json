@@ -1,9 +1,0 @@
-{
-  "FormalRV.QParamSpecSys.Public.PublicRecordIterations": "compiler/_scratch/resource-review/public-record-iterations.log",
-  "FormalRV.Examples.GE2021PreparationShared.PreparationProtocol": "compiler/_scratch/resource-review/ge2021-preparation-protocol.log",
-  "FormalRV.Examples.GE2021PreparationShared.PreparationProtocolSource": "compiler/_scratch/resource-review/ge2021-preparation-protocol-source.log",
-  "FormalRV.Examples.GE2021PreparationShared.PreparationServices": "compiler/_scratch/resource-review/ge2021-preparation-services.log",
-  "FormalRV.Examples.GE2021PreparationShared.PreparationBounds": "compiler/_scratch/resource-review/ge2021-preparation-bounds.log",
-  "FormalRV.Examples.GE2021PreparationShared.PreparationMemory": "compiler/_scratch/resource-review/ge2021-preparation-memory.log",
-  "FormalRV.Examples.GE2021PreparationShared.PreparationAdmission": "compiler/_scratch/resource-review/ge2021-preparation-admission.log"
-}

@@ -1332,8 +1332,7 @@
   "reason": "Confirmed. restWires has one definition (QParamSpec/QParamMeaning.lean:691). Both Examples copies prove the full iff. ForgetBasis proves only the forward direction (with h as a hypothesis), and Gidney HoareConstAddCoherent uses it. ForgetBasis already holds the other restWires lemmas, so the iff belongs there, under a new name or by turning the forward lemma into `.mp` of the iff.",
   "keep": "FormalRV/QParamSpec/Basis/ForgetBasis.lean (add the iff beside the forward mem_restWires)",
   "replace": [
-   "FormalRV/Examples/Lookup/SegCohInclusion.lean",
-   "FormalRV/Examples/Primer/NparHClean.lean"
+   "FormalRV/Examples/Lookup/SegCohInclusion.lean"
   ],
   "claimed_copies": []
  },
@@ -1584,16 +1583,6 @@
   "replace": [
    "FormalRV/QEC/Semantics/PPMInstrument.lean",
    "FormalRV/Shor/ProgramAdapters/SignedBasisAction.lean"
-  ],
-  "claimed_copies": []
- },
- {
-  "name": "sum_pairs",
-  "verdict": "REAL_DUPLICATE",
-  "reason": "Confirmed. This is a pure Finset fact (pairing range(2n) into consecutive pairs), polymorphic over AddCommMonoid. The IQFTUniform copy is private, and IQFTUniform is built only by FormalRV.Targets.All. OddBinomial is in no build target. A general Core or Finset helper module would be the better home; failing that, make the IQFTUniform copy public.",
-  "keep": "FormalRV/QParamSpec/Basis/IQFTUniform.lean (make it public; a general Core Finset helper would be better)",
-  "replace": [
-   "FormalRV/Examples/Grover/OddBinomial.lean"
   ],
   "claimed_copies": []
  },
@@ -1982,17 +1971,6 @@
   ],
   "claimed_copies": [],
   "reason": "Confirmed. Both use the shared FormalRV.Framework.BaseUCom.proj (MeasAdder/Ancilla opens BaseUCom (proj)) and uc_eval X: P_q(b) X_q = X_q P_q(¬b). They differ only in binder names. Grover/GadgetSpec already imports Core.UComUnitary. Put it beside PR_X. No claimed paths."
- },
- {
-  "name": "drop_reifies",
-  "verdict": "REAL_DUPLICATE",
-  "keep": "FormalRV/QParamSpecSys/SystemInstrumentPaths.lean (proposed, next to inductive Reifies, reifies_append and reifies_map)",
-  "replace": [
-   "FormalRV/Examples/GuardedNamedPorts/Opaque.lean",
-   "FormalRV/Examples/GuardedNamedPorts/Resources.lean"
-  ],
-  "claimed_copies": [],
-  "reason": "Confirmed. Reifies (SystemInstrumentPaths.lean:175), Event and SysOp are shared library types. The same private lemma is in two files of one example, and Opaque.lean imports Resources.lean directly, so even the minimal fix (make Resources' copy public) removes one copy. SystemInstrumentPaths is not in a build target either, so the move does not change build coverage. No claimed paths."
  },
  {
   "name": "find_bit",

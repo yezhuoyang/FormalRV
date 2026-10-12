@@ -14,7 +14,7 @@ owners (formalrv-e1, formalrv-17).
 | S2 | critical | Gidney2025 `Assumption2Gap` appears false at both points; the program computes the wrong value at the paper point; the paper's own ε/S step is not rigorous (S2b) | program, instance, primes and witness repaired and landed (`47f17067`, 2026-10-11); of the derivation, T1–T4 are proved and landed (`57ec32d7`: the accumulator word is within 168,516 of the ideal word at the paper point, for every exponent and mask); T5 and T6 are proved and landed (`ff830e94`: √progMass ≥ √(mass of the ideal word under the program's readout) − √(2·168,516/2^28), a loss of at most 0.0355, with no hypothesis left at the point); T7, T8 and T9 are proved and landed (2026-10-12: `7082908c` the readout gap, `1168bcd8` the unmasked case, `ad1d4678` and `44804d6f` the top theorems; `FormalRV.Targets.All` 12,084 jobs, no error): the top theorems take the paper's Assumption 2 on the ideal masked state (`Assumption2 u`) and the instance's numeric margin (proved at the paper point), and nothing else beyond the parsed `requires`; the readout gap (T7) is a theorem from the `requires`; at the paper point `13/100 ≤ progMass` under `Assumption2 uP` alone; with no mask and no truncation the ideal masked mass is `idealMass` (T8); `Assumption2Gap` is deleted |
 | S3 | high | VM admitted a `case` arm that transfers storage (defect C) | fixed, `8edab0b2` |
 | S4 | high | Lean CI has not run a Lean build since 2026-06-06 | the text guards no longer gate the build (owner decision 2026-10-11: a job of their own); the three that were red on stale lists are deleted (owner decision 2026-10-12), so the job is green on the four that remain; the Lean job runs by hand and on pull requests, and whether it finishes on a hosted runner is not known yet |
-| S5 | high | 1,360 of 5,150 Lean modules are outside every build target | open; build status below |
+| S5 | high | 1,360 of 5,150 Lean modules are outside every build target | 111 of 3,948 since 2026-10-12: the 1,179 that nothing but a document named are deleted with the tools that built them (owner decision: stale code is deleted); the 111 that stay are each named by a compiler test, a CI step, a Lean script or a paper document, and still no build checks them |
 | S6 | medium | Headline figures not reproducible from the inputs committed today | open (lane owners) |
 | S7 | low | The compiler emits `decode_batch_rounds` the VM always refuses | fixed 2026-10-11: the compile is refused at the start |
 | S8 | high | Incremental Lean builds replay proofs elaborated against an older program text | checker added; Lake-level fix open |
@@ -226,6 +226,43 @@ list as "Checked guarantees"; those, both papers' `Validation/PaperPointRequires
 `Examples/AutomaticRenaming/Proofs`, where `decide` proves the stated claim false, and
 `Compile/System/Physical/SystemArenaPrimitive`, which names namespaces that no longer exist); each
 is to be repaired or deleted (job 3).
+
+**Owner decision (2026-10-12): stale code is deleted.** The rule applied to the 1,290 modules then outside the targets: a
+module stays when a tracked file that is not a document names it (its dotted name, its path, or its file name together
+with its folder), or when a module that stays imports it. 1,179 modules had no such namer and are deleted (162,703 lines):
+669 in 95 folders of `FormalRV/Examples` (GE2021Readout 103, GE2021PreparationShared 90, GE2021Round 38, GE2021Preparation
+and ScalableResourceBounds 28 each, GuardedInstrument 25, CompactGuardedFrames 22, ...), 392 of `QParamSpecSys`, 107 of
+`Compile` (`System` 94, `Extraction` 8, `Admission` 4, `Lowering` 1), 7 of `QParamSpecPPM`, 2 of `QParamPPM`, and
+`QParamSpec/Hoare/KrausCommutation` and `Verifier/ProofSharing`. The Gidney2025 lane checked both lists against its
+work before the deletion and the Cain–Xu lane the first; neither objected. With them went what had built them and nothing else used: the nine PowerShell drivers of
+`scripts/drivers` (which still named files by prefixes that no longer exist), the build cache `scripts/system_resource_*.py`
+with its 36 manifests, two scripts that only a driver called, seven profile files that only deleted modules read, and the 26
+listings of `ftq_vm/listings` in a dialect that nothing reads.
+
+Most of the deleted modules built when they were last built (the run above: 1,036 of 1,359). What made them stale is that
+no target reached them and nothing living named them, so a statement in one of them was not a checked guarantee, and the
+READMEs beside them presented those statements as proved. Of the 29 modules that failed in that run, 28 are among the
+deleted; the one that stays is `QParamSpecPPM/Resources/ResourceExpressions`, which `scripts/emitters/EmitQppmExamples.lean`
+imports (if it still fails, that emitter cannot run).
+
+What stays outside the targets, 111 modules, none checked by `lake build`:
+- 97 that a compiler test, a CI step or a Lean script under `scripts/` names, with their imports (for example the sources
+  that `compiler/test/{declaration_loops,contracted_extraction,system_surgery,...}.ml` write, and
+  `QParamSpecSys/Tests/{MachineUnitsTests,NamedResourceSpecTests}`, which CI builds by name). `docs/codemap/outside_targets.txt`
+  lists them.
+- 11 modules of the GE2021 audit that the paper's documents cite: `Resource/Logical/Runway/{CopyFoldedColumn,FoldColumns,
+  LoadedAddColumn,ModExpColumn,MultiplicationColumn,MultiplyAddColumn,PrepareColumns,StepColumns,TopColumn}` and
+  `Semantic/Arithmetic/PhaseProducts/{HoareMaskedPhaseConsume,HoareMaskedPhaseFamily}`. Open for that lane: import them
+  from the paper's target, or delete them and the sentences that cite them.
+- `QParamPPM/QuarterRotPin` (the docstring of `QuarterRotEncapsulation`, which is built, says that the evaluated pins live
+  there), `QParamSpec/Hoare/RecordCollection` (cited by two audit reports) and `Examples/FanOut/ReaderProd` (added
+  2026-10-07). Each should be imported from a target or go.
+
+The documents followed: the Markdown of the example folders and of `Compile`, `QParamSpecSys` and `ftq_vm` no longer names
+a deleted module or claims a Lean proof for a folder that has no Lean file, and the root README's resource example names
+the resource VM only. Seven Lean scripts under `scripts/` whose imports no longer resolved went too (four emitters, two
+probes, and `validate_ppm_numeric.py` with the emitter it needed); `compiler/test/generate_parsed_artifacts.lean` imports
+`FormalRV.Compile.ArtifactRead`, which does not exist, and is left to the compiler lane.
 
 ## S6. Figures and their inputs
 
@@ -457,13 +494,12 @@ file. Most claims held. The ones that did not, now corrected:
 - GE2021Preparation. Its own `input.sysprog` takes 15 s per run, so no case runs it: the sentences about it are gone and the
   README points at the cases on the shared form. Run by hand it validates at 1,457 qubits and 9,813,580 ns, as the README
   had said.
-The `RESOURCE_HANDOFF.md` files of GE2021Masked and GE2021Preparation and `GE2021Readout/CONTRACT.md` hold similar
-sentences that were not put to cases.
+`GE2021Masked/RESOURCE_HANDOFF.md` and `GE2021Readout/CONTRACT.md` hold similar sentences that were not put to cases
+(what they said about Lean certificates went with the Lean modules on 2026-10-12, S5).
 
 **Open.** Whether each refused listing is repaired (regenerated by today's compiler so that the VM admits it) or the example is
 deleted; the handoff documents named above; and the Python that the sweep left because something still imports it
-(`scripts/vm_audits/audit_cainxu_code_blocks.py` and `audit_resource_paper_scale.py`, the `scripts/system_resource_*` tools and
-their 36 manifests, 69 test modules).
+(`scripts/vm_audits/audit_cainxu_code_blocks.py` and `audit_resource_paper_scale.py`, 69 test modules).
 
 ## S14. The `outcomes` event reads the two frequencies bit-reversed (found while scoping T7, 2026-10-11)
 
