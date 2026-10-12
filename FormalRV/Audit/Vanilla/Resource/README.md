@@ -23,7 +23,7 @@ the VM's verdict are not measured yet ([status](#status-of-each-stage)).
 | Toffolis per addition | about 5,360 | at most 94,257 | 17.6 | count of the lowered gadget |
 | Logical qubits kept alive | 9,493 | 16,391 declared, 12,299 touched | 1.73 (1.30) | the programs' registers |
 | On the paper's title machine | compiles | the register alone exceeds it | | machine file, compiler rule |
-| Time floor from magic-state supply (28 factories) | 3.61 h | 88.3 d | 587 | calculation, any schedule |
+| Time floor from magic-state supply (28 factories) | 3.64 h | 88.3 d | 583 | calculation, any schedule |
 | Time floor from the control wire | no such wire | 370 d | | calculation, any schedule in our surgery model |
 | The paper's rate, one Toffoli per reaction time | 5.05 h (the paper's model) | 183 d | 870 | calculation, not a schedule |
 | Expected logical failures in that time, paper's law at distance 27 | 0.18 | 195 | | calculation |
@@ -85,7 +85,7 @@ logical qubit beyond Gidney–Ekerå's, 30,064,832 qubits.
 
 **2. Magic states.** Each Toffoli consumes one AutoCCZ state. The 28 factories deliver one state per
 135 µs each, so 1.582 × 10¹² Toffolis take at least **88.3 days** (76.8 days if no constant bit were set).
-The same calculation gives Gidney–Ekerå's program 3.61 hours.
+The same calculation gives Gidney–Ekerå's program 3.64 hours (2.715 × 10⁹ states).
 
 **3. One control wire.** Under `ctrl j:` every gate of a modular multiplication is controlled on one
 logical qubit. In the code-level stage, each controlled adder cell holds four lattice-surgery merges on
