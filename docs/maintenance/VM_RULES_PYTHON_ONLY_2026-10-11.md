@@ -441,7 +441,7 @@ it. The read's time is another matter:
 | Gidney2025 `PaperMachine_q1M` | 106 | 93 | 88 | 0 | 13 |
 | Gidney2025 `Counterfactual_q1055k_local` | 106 | 93 | 88 | 0 | 13 |
 | GE2021 (`GE2021.sysprog`) | 140 | 139 | 133 | 0 | 1 |
-| CainXu2026 (`CainXu2026.sysprog`) | 75 | 0 | 0 | 74 | 1 |
+| CainXu2026 (`CainXu2026.sysprog`, the unary-lookup listing; removed with that program on 2026-10-11) | 75 | 0 | 0 | 74 | 1 |
 
 Example, `PaperMachine_q1M` lines 11002-11004, gadget `synthItemZ7__Hot2` (spans 408,515 ns): the
 selector `c[rv_qrec + 48:rv_qrec + 49]` is a parity at 198,476 ns, decoded from 198,540 ns and ready

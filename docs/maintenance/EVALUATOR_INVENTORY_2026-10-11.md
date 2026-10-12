@@ -140,7 +140,7 @@ No paper-point or sensitivity-point verdict folder takes a Python result: `scrip
 ## 5. Duplicates found on the way (not in this job's scope)
 
 - `scripts/machine_admission/span_expr.py` and `FormalRV/Audit/GidneyEkera2021/Resource/Tools/gap_study/fast_span.py` differ in 9 lines. One is a difference of meaning: `fast_span.py:444-445` lets a callee's declared span read the program's parameters and `span_expr.py:444` does not. `admission.py:45` calls it "a copy".
-- `FormalRV/Audit/CainXu2026/Resource/Tools/gap_audit_2026_10_05/{explain,explain2,linform,linform2,skel}.py` are repeated under `sensitivity/`, and `linform2.py` again under `sensitivity_verify_work/`.
+- `FormalRV/Audit/CainXu2026/Resource/Tools/gap_audit_2026_10_05/{explain,explain2,linform,linform2,skel}.py` were repeated under `sensitivity/`, and `linform2.py` again under `sensitivity_verify_work/` (the whole folder `Resource/Tools` of Cain–Xu was deleted on 2026-10-11 with the listing it studied).
 - E7 holds three separate parsers of `.sysprog` spans (`sysprog_span.py`, `fast_span.py`, `span_expr.py`); the other E7 tools import one of them.
 
 ## 6. The guard
@@ -162,7 +162,7 @@ What it enforces: a new function with one of those names under `ftq_vm/` fails u
 | Import lines of `ftq_vm.sysprog` | 268 in 262 files; 59 under `FormalRV/Examples`, 1 in `ftq_vm/differential` (claimed), 1 in a script claimed by formalrv-45 |
 | Command-line callers and documented commands | 4 callers (2 claimed); 32 lines in 16 Markdown files |
 | Evidence JSON naming the old path | 66 files; all already stale by hash |
-| Paper-folder files naming the path | `FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/phase0/V0_code_sites.py:20` re-checks cited lines of `ftq_vm/sysprog.py` (sole-agent claim) |
+| Paper-folder files naming the path | none since 2026-10-11 (`FormalRV/Audit/CainXu2026/Resource/Reports/plan_2026_10_06_parallel_surgery/phase0/V0_code_sites.py`, which re-checked cited lines of `ftq_vm/sysprog.py`, was deleted with the dated Cain–Xu reports) |
 | Backend | 80 absolute import lines in 21 files, 9 CI lines, 5 Lean string paths (a Lean edit), 4 Lean comments |
 | Tooling | `scripts/codemap/move.py` moves Lean modules only; there is no codemod for a Python module |
 
