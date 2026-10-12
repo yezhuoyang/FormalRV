@@ -1,0 +1,31 @@
+listing l1
+| machine { qubits: 256 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| table T = [100, 100, 100, 100, 100, 100, 100, 100]
+| spec program:
+|   resource { qubits: 64 total, runtime: 100000 ns }
+| program[data: 64, ancilla: 0, c: 0, syndrome: 0]:
+|   for 0 <= i < 4 every 1000 ns:
+|     for 0 <= s < 2 every 400 ns:
+|       @T[i - s + 2] ns  H  data[4*i + s]
+|       @(100 + T[i - s + 2]) ns  H  data[4*i + s]
+
+case time_expression_with_a_name_spelt_like_a_unit
+  of l1
+  note found on the textbook-Shor listing (formalrv-53, 2026-10-12): the inner loop's index is `s`, and a statement's time reads it inside a table index, `@T[i - s + 2] ns`. The time's unit was taken at the first unit word, the ` s ` of the index, and the expression cut there was refused as incomplete. The unit is the first unit word after a complete expression. The figures are those of the same listing with the index named `q`
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3700 peak_qubits_upper_bound=64 dynamic_instruction_count=16 services=1,0,0,0,0,0 no-findings
+
+case time_expression_with_a_name_spelt_like_a_unit.index_named_ms
+  of l1
+  line 9 |     for 0 <= ms < 2 every 400 ns:
+  line 10 |       @T[i - ms + 2] ns  H  data[4*i + ms]
+  line 11 |       @(100 + T[i - ms + 2]) ns  H  data[4*i + ms]
+  note the same with an index named `ms`
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3700 peak_qubits_upper_bound=64 dynamic_instruction_count=16 services=1,0,0,0,0,0 no-findings
+
+case time_expression_with_a_name_spelt_like_a_unit.no_cut_gives_an_expression
+  of l1
+  line 10 |       @(T[i - s + 2] ns  H  data[4*i + s]
+  note a time that is not an expression at any unit word is refused as before, at the first one
+  expect status=ERROR code=EXPRESSION line=10

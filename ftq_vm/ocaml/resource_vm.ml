@@ -5746,8 +5746,25 @@ let interpret source =
       if node.children<>[] || not(starts "@" text) then fail line "STATEMENT" ("unsupported statement: "^sub text 0 (min 100 (String.length text)));
       let (time,exact_start,deadline),tail=
         let re=pattern_re "[ \t]+\\(ns\\|us\\|µs\\|ms\\|s\\)[ \t]+" in
-        let at=try Str.search_forward re text 1 with Not_found->fail line "TIMESTAMP" "expected @expression ns instruction" in
-        let unit=Str.matched_group 1 text and after=Str.match_end() in
+        (* The time's unit is the first unit word after a complete expression. A name of the
+           expression can be spelt like a unit (a loop index `s`: `@(... T[i - s + 2] ...) ns`);
+           the first unit word was taken wherever it stood, the expression was cut there and
+           refused as incomplete. A cut whose expression parses is the one taken before, so a
+           statement that was read is read the same way; where no cut parses, the first one
+           stands with its refusal. At most one cut parses (formalrv-53's review): a word inside
+           an expression follows an operator, an opening bracket, `<`, `.`, `,` or `(Σ`, so the
+           text before it is not an expression. That rests on the grammar having no juxtaposition
+           (`2 s` is not a product) and must be looked at again if it ever gets one. *)
+        let unit_word from = match (try Some (Str.search_forward re text from) with Not_found -> None) with
+          | Some at -> Some (at,Str.matched_group 1 text,Str.match_end ())
+          | None -> None in
+        let first=match unit_word 1 with Some c -> c | None -> fail line "TIMESTAMP" "expected @expression ns instruction" in
+        let rec complete = function
+          | None -> first
+          | Some ((at,_,_) as c) ->
+            if (try ignore (expression line (trim (sub text 1 at))); true with Error _ -> false) then c
+            else complete (unit_word (at+1)) in
+        let at,unit,after=complete (Some first) in
         let stamp=sub text 1 at^" "^unit in
         let start=try `Fixed (qvalue_z line env bounds "ns" stamp) with
           | (Error("NONUNIFORM_LOOP",_,_) | Split_loop _) as original when has_base () ->
