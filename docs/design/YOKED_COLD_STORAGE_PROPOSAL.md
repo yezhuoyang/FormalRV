@@ -144,3 +144,27 @@ compares that footprint with 430 and never takes 430 as an input. The yoked logi
 Every step leaves the existing corpus byte-identical (`r1_corpus_oracle --chain --against BASE`,
 `check_staged_corpus.py`, VM JSON snapshots), and all fixtures live in `compiler/test` or
 `compiler/examples`.
+
+## 6. 2026-10-12: a merge's extraction may select a phase (owner decision)
+
+Until this date a merge's extraction measured every check of every parent block in each of its
+rounds, by rule ("a phase belongs to one declared code block, not to a merged one"): every round of
+a copy between a yoked block and a hot patch ran the block's outer checks too, which the block's own
+declaration schedules once in 4,444 rounds. The paper has the streaming "interleaved with the
+required yoke checks" (Gidney 2025 l.1178–1179), and P4 above has a streamed copy run beside the outer
+phase's schedule. The owner's decision: take what is consistent with the paper.
+
+- **The rule** (`Code.parent_phase`). `extract MERGE[0][0] phase=NAME rounds=R ...`: a parent whose
+  code declares check phases is extracted in the phase NAME, a parent whose code declares none in
+  full. A phased code that does not declare NAME is an error, and so is a phase on a merge none of
+  whose parents' codes declares phases.
+- **The lowering** (`prepare_qec --opt merge-phase`, off unless named). Under a layout, a merge whose
+  phased parents agree on their phase of period one (`Code.round_phase`) extracts it; its ancilla and
+  syndrome bands count that phase's checks.
+- **What runs the other phases.** The maintenance service, at their periods, as for an idle block
+  (P3); a merge does not suspend it.
+- **Not stated in Lean.** The Lean `.qec` syntax has a code block's phases and no phase selector on
+  an extraction.
+- **Gidney2025.** The 13 merges with a cold block run 44 rounds of 34,680 inner checks (2,425 ns a
+  round) instead of all 34,775 (11,775 ns with `heavy-route`); the VM of record validates the listing
+  at 8.19 d against 8.46 d.
