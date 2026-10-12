@@ -647,7 +647,33 @@ let geq_by_memo ~(extra : form list) (sa : string) (ca : int) (sb : string) (cb 
       let x = geq_by ~extra sa ca sb cb in
       if Hashtbl.length geq_memo > 1_000_000 then Hashtbl.reset geq_memo;
       Hashtbl.replace geq_memo key x; x
+(* ---- `frame-order` (staged option; the check is C4c, Sysc_check.record_frames and frame_cursors) ----
+   A unit's records are in two frames: the `.qec` frame (a record the `.qec` names, at the frame's
+   formal plus the `.qec`'s own offset) and the invented frame (a record the compiler added, at the
+   invented frame's formal plus a cursor).  P5 puts the program's invented frames at the extents of
+   its `.qec` records and hands every callee a cursor of its caller's invented frame; C4c proves
+   every `.qec` band of every unit, and every `.qec` frame a call hands on, inside the unit's own
+   extent.  Then no `.qec` record and no invented record share a cell, whatever their offsets.  The
+   linear forms cannot show that where an extent is a product of a formal and a loop index
+   (Gidney2025's power product: `(125 + 525*(2^(k - 1) - 1))*(i - 1)`), and without it every
+   invented record written in a loop waited for the `.qec` records of the trips before.
+   [frame_atoms]: per register, the `.qec` frame's atom and the invented frame's; empty until the
+   check has passed for every unit. *)
+let frame_atoms : (string * string) list ref = ref []
+let frame_apart_memo : (string * string, bool) Hashtbl.t = Hashtbl.create 256
+let frame_apart (sa : string) (sb : string) : bool =
+  !frame_atoms <> [] && sa <> sb &&
+  (match Hashtbl.find_opt frame_apart_memo (sa, sb) with
+   | Some r -> r
+   | None ->
+       let has s v = List.mem_assoc v (try sig_terms s with _ -> []) in
+       let below a b (q, inv) = has a q && not (has a inv) && has b inv && not (has b q) in
+       let r = List.exists (fun fr -> below sa sb fr || below sb sa fr) !frame_atoms in
+       if Hashtbl.length frame_apart_memo > 1_000_000 then Hashtbl.reset frame_apart_memo;
+       Hashtbl.replace frame_apart_memo (sa, sb) r; r)
+
 let separated (sa : string) (alo : int) (ahi : int) (sb : string) (blo : int) (bhi : int) : bool =
+  frame_apart sa sb ||
   let apart extra = geq_by_memo ~extra sa ahi sb blo || geq_by_memo ~extra sb bhi sa alo in
   if not (has_facts ()) then apart [] else
   let key = (!facts_gen, sa, alo, ahi, sb, blo, bhi) in
@@ -679,6 +705,7 @@ let rising (sa : string) (sb : string) : bool =
    compared by their constants; spans of different signatures are separated when one lies
    provably above the other's end. *)
 let may_overlap (a : span) (b : span) : bool =
+  not (frame_apart a.sig_ b.sig_) &&
   match a.len, b.len with
   | Some la, Some lb when a.sig_ = b.sig_ -> a.lo < b.lo + lb && b.lo < a.lo + la && la > 0 && lb > 0
   | Some la, Some lb when la > 0 && lb > 0 ->
@@ -1060,6 +1087,8 @@ let simplify (e : idx) : idx =
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Hashtbl.reset sig_terms_memo;
+  frame_atoms := [];
+  Hashtbl.reset frame_apart_memo;
   facts_ge := [];
   facts_ne := [];
   Hashtbl.reset div_atoms;

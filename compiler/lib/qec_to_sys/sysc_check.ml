@@ -180,6 +180,344 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
   if final.live <> [] then
     violation "%s: groups never released: %s" where (String.concat ", " final.live)
 
+(* ---------------- C4c: record frames (staged option `frame-order`) ----------------
+
+   What `Sysc_lin.frame_apart` rests on: in every run of a unit U of the `.qec` (a gadget, the
+   program), with `.qec` frame Q and extent X (`Sysc_expand.qec_extents`, its presences decided by
+   U's carried preconditions, as U's body has them) and invented frame I, per register:
+     (a) every record U names through its `.qec` frame formal lies in [Q, Q + X);
+     (b) every record U names through its invented frame formal lies at or above I;
+     (c) I >= Q + X.
+   Then a `.qec` record and an invented record of one run share no cell.  (c) holds for the
+   program (Q = 0, and P5 starts its invented frames at X) and is carried to every callee:
+   - a callee whose `.qec` frame is handed inside U's (proved here: its end, with the callee's
+     extent at the call's arguments, at or below Q + X) gets an invented frame at or above I
+     (`frame_cursors`), so its I' >= I >= Q + X >= Q' + X';
+   - a callee whose `.qec` frame is handed inside an invented group of U (a rotation's word walk
+     hosts its items' records so) has (c) proved directly after allocation (`frame_cursors`).
+   (a) is proved here, before allocation: every `.qec` band `BQ (k, lo, len)` of U ends at or
+   below X; every band a unit the compiler added (a round helper, a surgery window's round unit,
+   a dispatch or frame helper, a word walk: a unit with no `.qec` extent) reads or writes through
+   its formals, and every `.qec` frame handed to a gadget, is either inside [Q, Q + X) or starts
+   at or above the base of one invented group of U, of the band's register (then it is (b)'s).
+   (b): an invented record of U itself is at a cursor of P5, the frame's base plus naturals.
+   A compiler-added unit's bands are taken over its formals, through its calls: the bands at one
+   formal plus numbers as their hull (a round helper's thousands of outcomes), any other as its
+   start and end; a band inside an invented group of the unit's own is (b)'s there.
+   A band end is taken at its largest over the enclosing loops' ranges, a start at its smallest,
+   loop by loop from the innermost, in two ways, either of which proves it: with `Gexpr.extremes`
+   at every loop (a bound over the range, the form `Sysc_expand.qec_extents` writes an extent in);
+   and, where the form is exactly linear in the binder with a coefficient c >= 0, with the value at
+   the loop's upper bound less c (the route of C4b: no truncated subtraction is formed), the c
+   summed into a slack.  A comparison is of polynomials with nonnegative coefficients
+   (`Sysc_lin.geq`), else by the linear prover under the unit's carried preconditions. *)
+type record_frames =
+  { rf_bands : int            (* `.qec` bands of the `.qec`'s units, inside their extents *)
+  ; rf_frames : int           (* `.qec` frames handed to gadgets, inside the caller's extent *)
+  ; rf_through : int          (* bands of compiler-added units through their formals *)
+  ; rf_hosted : int           (* bands and frames inside an invented group of the caller *)
+  ; rf_program_hosts : bool   (* the program hands a `.qec` frame inside an invented group *)
+  ; rf_extents : (string * (Gexpr.idx * Gexpr.idx)) list   (* the extents with presences decided *)
+  ; rf_unproved : string list }
+
+let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
+    ~(requires : string -> Requires.t option) ~(decide : Gexpr.idx -> Gexpr.idx)
+    ~(round_helper : string -> bool) ~(base_var : string -> string option)
+    ~(syn_frame : string) ~(rec_frame : string) (units : unit_ list) : record_frames =
+  let by_name = Hashtbl.create 64 in
+  List.iter (fun (u : unit_) -> Hashtbl.replace by_name u.uname u) units;
+  let under : type a. string -> (unit -> a) -> a = fun name k -> match requires name with
+    | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k
+    | None -> k () in
+  let extents = List.map (fun (name, (s, r)) -> (name, under name (fun () -> (decide s, decide r)))) extents in
+  (* a unit the compiler added: no `.qec` extent, its record bands at its formals *)
+  let through (name : string) = not (List.mem_assoc name extents) in
+  let ext_of (pair : Gexpr.idx * Gexpr.idx) (k : ckind) = match k with Syn -> fst pair | Rec -> snd pair in
+  let frame_name (k : ckind) = match k with Syn -> syn_frame | Rec -> rec_frame in
+  let bands = ref 0 and frames = ref 0 and through_bands = ref 0 and hosted = ref 0 in
+  let program_hosts = ref false and unproved = ref [] in
+  let fail where fmt = Printf.ksprintf (fun m -> unproved := (where ^ ": " ^ m) :: !unproved) fmt in
+  (* the coefficient of [v] in [e], where [e] reads [v] only under sums, products by a number and
+     subtractions that never truncate *)
+  let coefficient (v : string) (e : Gexpr.idx) : int option =
+    let rec linear_only (x : Gexpr.idx) = match x with
+      | Gexpr.Lit _ | Gexpr.Var _ -> true
+      | Gexpr.Add (a, b) -> linear_only a && linear_only b
+      | Gexpr.Mul (Gexpr.Lit _, a) | Gexpr.Mul (a, Gexpr.Lit _) -> linear_only a
+      | Gexpr.Sub (a, b) when Sysc_lin.sub_is_exact a b -> linear_only a && linear_only b
+      | x -> not (List.mem v (expr_vars x)) in
+    if not (linear_only e) then None
+    else match (try Some (Sysc_lin.exact e) with _ -> None) with
+      | Some (terms, _) -> Some (match List.assoc_opt v terms with Some c -> c | None -> 0)
+      | None -> None in
+  (* innermost loop first: a bound of an inner range may read an outer binder.  [upper]: forms
+     with a slack each, the value over the loops being at most each form less its slack (a loop
+     that runs no trip has no value to bound): by `Gexpr.extremes` throughout, and by the linear
+     route where a loop allows it *)
+  let upper (loops : (string * Gexpr.idx * Gexpr.idx) list) ((e, slack) : Gexpr.idx * int) : (Gexpr.idx * int) list =
+    let route ~linear =
+      List.fold_left (fun acc (v, lo, hi) -> match acc with
+        | None -> None
+        | Some (e, _) when not (List.mem v (expr_vars e)) -> acc
+        | Some (e, slack) ->
+            (match (if linear then coefficient v e else None) with
+             | Some c when c >= 0 -> Some (Gexpr.fold (Gexpr.subst_idx [ (v, hi) ] e), slack + c)
+             | Some _ -> Some (Gexpr.fold (Gexpr.subst_idx [ (v, lo) ] e), slack)
+             | None -> Option.map (fun (_, h) -> (Gexpr.fold h, slack)) (Gexpr.extremes ~v ~lo ~hi e)))
+        (Some (Gexpr.fold e, slack)) loops in
+    match route ~linear:false, route ~linear:true with
+    | Some x, Some y when x = y -> [ x ]
+    | x, y -> List.filter_map Fun.id [ x; y ] in
+  let uppers loops (tops : (Gexpr.idx * int) list) = List.concat_map (upper loops) tops in
+  let lower (loops : (string * Gexpr.idx * Gexpr.idx) list) (e : Gexpr.idx) : Gexpr.idx option =
+    List.fold_left (fun acc (v, lo, hi) -> match acc with
+      | None -> None
+      | Some e when not (List.mem v (expr_vars e)) -> acc
+      | Some e ->
+          (match coefficient v e with
+           | Some c when c >= 0 -> Some (Gexpr.fold (Gexpr.subst_idx [ (v, lo) ] e))
+           (* a negative coefficient: the last trip's value is above the value at the upper bound *)
+           | Some _ -> Some (Gexpr.fold (Gexpr.subst_idx [ (v, hi) ] e))
+           | None -> Option.map (fun (l, _) -> Gexpr.fold l) (Gexpr.extremes ~v ~lo ~hi e)))
+      (Some (Gexpr.fold e)) loops in
+  (* one answer per pair of forms and unit (the facts in force are the unit's) *)
+  let memo = Hashtbl.create 256 in
+  let geq (big : Gexpr.idx) (small : Gexpr.idx) : bool =
+    let key = (Gexpr.pp (Gexpr.fold big), Gexpr.pp (Gexpr.fold small)) in
+    match Hashtbl.find_opt memo key with
+    | Some r -> r
+    | None ->
+        let r = (try Sysc_lin.geq big small with _ -> false)
+                || (try Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of big) (Sysc_lin.form_of small)) with _ -> false) in
+        Hashtbl.replace memo key r; r in
+  (* the end [tops] (forms and their slacks, any of which bounds it) at or below [limit] *)
+  let inside (limit : Gexpr.idx) (tops : (Gexpr.idx * int) list) : bool =
+    List.exists (fun (t, slack) -> geq (Gexpr.Add (limit, Gexpr.Lit slack)) t) tops in
+  let show e = Gexpr.pp (Gexpr.fold e) in
+  let show_top (tops : (Gexpr.idx * int) list) = match tops with
+    | [] -> "(no bound over a loop)"
+    | _ -> String.concat ", or " (List.map (fun (e, slack) ->
+             if slack = 0 then show e else Printf.sprintf "%s less %d" (show e) slack) tops) in
+  let op_bands loops (o : op) : ((string * Gexpr.idx * Gexpr.idx) list * band) list = match o with
+    | Parity (v, n, _, bs, d, _) ->
+        (* the family's bands move with the family binder over [0, n) *)
+        (loops, d) :: List.map (fun b -> ((v, Gexpr.Lit 0, n) :: loops, b)) bs
+    | Meas (_, _, r) -> [ (loops, r) ]
+    | o -> List.map (fun b -> (loops, b)) (op_reads o) in
+  let kinds_of (u : unit_) = fold_prog (fun acc -> function IDef (g, _, k) -> (g, k) :: acc | _ -> acc) [] u.ubody in
+  let groups_of (e : Gexpr.idx) = List.filter (fun v -> base_var v <> None) (expr_vars e) in
+  (* a band [lo, tops) inside one invented group of the unit, of the band's register: (b)'s *)
+  let in_group where kinds loops (k : ckind) what (lo : Gexpr.idx) : bool =
+    match groups_of lo with
+    | [ var ] ->
+        let g = Option.get (base_var var) in
+        if List.mem (frame_name k) (expr_vars lo) then
+          (fail where "%s reads a `.qec` frame and an invented group" what; false)
+        else if List.assoc_opt g kinds <> Some k then
+          (fail where "%s is a %s band in the group `%s` of another register" what (ckind_pretty k) g; false)
+        else (match lower loops lo with
+            | Some low when geq low (Gexpr.Var var) -> true
+            | low -> fail where "%s (start %s) is not proved at or above the base of `%s`" what
+                       (match low with Some l -> show l | None -> "(no bound over a loop)") g; false)
+    | _ -> fail where "%s reads two invented groups" what; false in
+  (* ---- a unit the compiler added: its bands over its formals ---- *)
+  let hulls : (string, [ `Formal of ckind * string * int * int
+                       | `Shape of ckind * Gexpr.idx * (Gexpr.idx * int) list ] list) Hashtbl.t = Hashtbl.create 16 in
+  let active = Hashtbl.create 16 in
+  let rec hull_of (name : string) =
+    match Hashtbl.find_opt hulls name with
+    | Some h -> h
+    | None when Hashtbl.mem active name -> fail name "the unit is recursive"; []
+    | None ->
+        Hashtbl.replace active name ();
+        let formal = ref [] and shapes = ref [] in
+        (match Hashtbl.find_opt by_name name with
+         | None -> fail name "the unit is not among the units"
+         | Some u ->
+             let kinds = kinds_of u in
+             let at_formal (e : Gexpr.idx) : (string * int) option =
+               match (try Some (Sysc_lin.exact (Gexpr.fold e)) with _ -> None) with
+               | Some ([ (f, 1) ], c) when List.mem f u.uformals -> Some (f, c)
+               | _ -> None in
+             let closed e = List.for_all (fun v -> List.mem v u.uformals) (expr_vars e) in
+             (* a band [lo, tops) under [loops], its end given as forms with slacks *)
+             let one loops k what (lo : Gexpr.idx) (tops : (Gexpr.idx * int) list) =
+               if groups_of lo <> [] then (if in_group name kinds loops k what lo then incr hosted)
+               else match lower loops lo, uppers loops tops with
+                 | Some l, ((_ :: _) as ts) ->
+                     let ends f = List.filter_map (fun (t, slack) -> match at_formal t with
+                       | Some (f', c) when f' = f -> Some (c - slack) | _ -> None) ts in
+                     (match at_formal l with
+                      | Some (f, a) when ends f <> [] ->
+                          let b = List.fold_left min max_int (ends f) in
+                          let same, rest = List.partition (fun (k', f', _, _) -> k' = k && f' = f) !formal in
+                          formal := List.fold_left (fun (k, f, l, t) (_, _, l', t') -> (k, f, min l l', max t t')) (k, f, a, b) same :: rest
+                      | _ ->
+                          let ts = List.filter (fun (t, _) -> closed t) ts in
+                          if closed l && ts <> [] then begin
+                            let key = (k, show l, show_top ts) in
+                            if not (List.mem_assoc key !shapes) then shapes := (key, `Shape (k, l, ts)) :: !shapes
+                          end else fail name "%s [%s, %s) is not over the unit's formals" what (show l) (show_top ts))
+                 | _ -> fail name "%s has no bound over a loop" what in
+             let rec go loops (p : prog) = match p with
+               | Skip | Def _ | IDef _ -> ()
+               | Seq _ -> List.iter (go loops) (items p)
+               | For (v, lo, hi, b) -> go ((v, lo, hi) :: loops) b
+               | Guard (bs, b) -> List.iter (fun x -> band loops x) bs; go loops b
+               | Cases (_, arms) -> List.iter (fun (_, b) -> go loops b) arms
+               | Op o -> List.iter (fun (ls, x) -> band ls x) (op_bands loops o)
+               | Call (callee, args) ->
+                   (match Hashtbl.find_opt by_name callee with
+                    | Some (c : unit_) when List.length c.uformals = List.length args ->
+                        let env = List.combine c.uformals args in
+                        if through callee then
+                          List.iter (function
+                            | `Formal (k, f, a, b) ->
+                                let base = List.assoc f env in
+                                one loops k (Printf.sprintf "the %s band of `%s` at `%s`" (ckind_pretty k) callee f)
+                                  (Gexpr.Add (base, Gexpr.Lit a)) [ (Gexpr.Add (base, Gexpr.Lit b), 0) ]
+                            | `Shape (k, lo, tops) ->
+                                one loops k (Printf.sprintf "a %s band of `%s`" (ckind_pretty k) callee)
+                                  (Gexpr.subst_idx env lo) (List.map (fun (t, s) -> (Gexpr.subst_idx env t, s)) tops))
+                            (hull_of callee)
+                        else
+                          (* a gadget of the `.qec`: the frame it is handed is a band of this unit *)
+                          List.iter (fun (k : ckind) -> match List.assoc_opt (frame_name k) env with
+                            | None -> ()
+                            | Some base ->
+                                one loops k (Printf.sprintf "the %s frame handed to `%s`" (ckind_pretty k) callee) base
+                                  [ (Gexpr.Add (base, Gexpr.subst_idx env (ext_of (List.assoc callee extents) k)), 0) ])
+                            [ Syn; Rec ]
+                    | _ -> fail name "the call of `%s` does not match a unit's formals" callee)
+             and band loops (x : band) = match x with
+               | BQ (k, lo, len) -> one loops k (band_pretty x) lo [ (Gexpr.Add (lo, len), 0) ]
+               (* a round helper is built frame-local: its syndrome bits are at `cbase` plus the
+                  band's base (Sysc_schedule.round_frame) *)
+               | BA (Syn, lo, len) when round_helper name ->
+                   one loops Syn (band_pretty x) (Gexpr.Add (Gexpr.Var "cbase", lo))
+                     [ (Gexpr.Add (Gexpr.Var "cbase", Gexpr.Add (lo, len)), 0) ]
+               | BA _ -> fail name "an absolute band %s before allocation" (band_pretty x)
+               | BI _ | BS _ -> () in
+             go [] u.ubody);
+        Hashtbl.remove active name;
+        let h = List.map (fun (k, f, a, b) -> `Formal (k, f, a, b)) !formal @ List.rev_map snd !shapes in
+        Hashtbl.replace hulls name h; h in
+  (* ---- a unit of the `.qec` ---- *)
+  let unit_ (u : unit_) =
+    let where = if u.uprogram then "program" else u.uname in
+    Hashtbl.reset memo;
+    under where @@ fun () ->
+    let own = List.assoc where extents in
+    let frame k = if List.mem (frame_name k) u.uformals then Gexpr.Var (frame_name k) else Gexpr.Lit 0 in
+    let limit k = Gexpr.Add (frame k, ext_of own k) in
+    let kinds = kinds_of u in
+    (* a band [lo, tops) the unit names through a callee, in its `.qec` frame or in a group *)
+    let placed loops (k : ckind) what (count : int ref) (lo : Gexpr.idx) (tops : (Gexpr.idx * int) list) =
+      if groups_of lo <> [] then begin
+        if in_group where kinds loops k what lo then (incr hosted; true) else false
+      end else begin
+        let ts = uppers loops tops in
+        if inside (limit k) ts then (incr count; false)
+        else (fail where "%s (end %s) is not proved inside the unit's extent %s" what (show_top ts) (show (limit k)); false)
+      end in
+    let rec go loops (p : prog) = match p with
+      | Skip | Def _ | IDef _ -> ()
+      | Seq _ -> List.iter (go loops) (items p)
+      | For (v, lo, hi, b) -> go ((v, lo, hi) :: loops) b
+      | Guard (bs, b) -> List.iter (fun x -> band loops x) bs; go loops b
+      | Cases (_, arms) -> List.iter (fun (_, b) -> go loops b) arms
+      | Op o -> List.iter (fun (ls, x) -> band ls x) (op_bands loops o)
+      | Call (name, args) ->
+          (match Hashtbl.find_opt by_name name with
+           | Some (c : unit_) when List.length c.uformals = List.length args ->
+               let env = List.combine c.uformals args in
+               if through name then
+                 List.iter (function
+                   | `Formal (k, f, a, b) ->
+                       let base = List.assoc f env in
+                       ignore (placed loops k (Printf.sprintf "the %s band of `%s` at `%s`" (ckind_pretty k) name f) through_bands
+                                 (Gexpr.Add (base, Gexpr.Lit a)) [ (Gexpr.Add (base, Gexpr.Lit b), 0) ])
+                   | `Shape (k, lo, tops) ->
+                       ignore (placed loops k (Printf.sprintf "a %s band of `%s`" (ckind_pretty k) name) through_bands
+                                 (Gexpr.subst_idx env lo) (List.map (fun (t, s) -> (Gexpr.subst_idx env t, s)) tops)))
+                   (hull_of name)
+               else
+                 List.iter (fun (k : ckind) -> match List.assoc_opt (frame_name k) env with
+                   | None -> ()
+                   | Some base ->
+                       let in_a_group = placed loops k (Printf.sprintf "the %s frame handed to `%s`" (ckind_pretty k) name) frames base
+                           [ (Gexpr.Add (base, Gexpr.subst_idx env (ext_of (List.assoc name extents) k)), 0) ] in
+                       if in_a_group && u.uprogram then program_hosts := true)
+                   [ Syn; Rec ]
+           | _ -> fail where "the call of `%s` does not match a unit's formals" name)
+    and band loops (x : band) = match x with
+      | BQ (k, lo, len) ->
+          let ts = upper loops (Gexpr.Add (lo, len), 0) in
+          if inside (ext_of own k) ts then incr bands
+          else fail where "%s (end %s) is not proved inside the unit's extent %s" (band_pretty x) (show_top ts) (show (ext_of own k))
+      | BA _ -> fail where "an absolute band %s before allocation" (band_pretty x)
+      | BI _ | BS _ -> () in
+    go [] u.ubody in
+  (* the compiler-added units first, under no unit's preconditions: their bands serve every caller *)
+  List.iter (fun (u : unit_) -> if not u.uprogram && through u.uname then ignore (hull_of u.uname)) units;
+  List.iter (fun (u : unit_) -> if u.uprogram || not (through u.uname) then unit_ u) units;
+  { rf_bands = !bands; rf_frames = !frames; rf_through = !through_bands; rf_hosted = !hosted
+  ; rf_program_hosts = !program_hosts; rf_extents = extents; rf_unproved = List.rev !unproved }
+
+(* C4c after allocation, for the calls of one unit U (see above).  Every call hands its callee
+   invented frames at or above U's own ([bases]: U's invented frame bases, syndrome then record:
+   its frame formals, or for the program the extents its invented frames start at; a unit with no
+   invented frame hands none on, which P5's formals show).  And where a callee's `.qec` frame is
+   not handed inside U's `.qec` frame (it does not read U's `.qec` frame formal; for the program:
+   [program_hosts], the program hands a `.qec` frame inside an invented group somewhere), the
+   callee's invented frame is proved at or above the end of its `.qec` frame, with the callee's
+   extent ([extents], presences decided) at the call's arguments.
+   Returns the frames proved at or above the caller's, the hosted frames proved below their
+   callee's invented frame, and what was not proved. *)
+let frame_cursors ~(formals : string -> string list option)
+    ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list) ~(requires : string -> Requires.t option)
+    ~(syn_frame : string) ~(rec_frame : string) ~(inv_syn : string) ~(inv_rec : string)
+    ~(bases : Gexpr.idx * Gexpr.idx) ~(program_hosts : bool) (u : unit_) : int * int * string list =
+  let where = if u.uprogram then "program" else u.uname in
+  let proved = ref 0 and hosted = ref 0 and unproved = ref [] in
+  let geq (big : Gexpr.idx) (small : Gexpr.idx) =
+    (try Sysc_lin.geq big small with _ -> false)
+    || (try Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of big) (Sysc_lin.form_of small)) with _ -> false) in
+  let rec go (p : prog) = match p with
+    | Seq _ -> List.iter go (items p)
+    | For (_, _, _, b) | Guard (_, b) -> go b
+    | Cases (_, arms) -> List.iter (fun (_, b) -> go b) arms
+    | Call (name, args) ->
+        (match formals name with
+         | Some fs when List.length fs = List.length args ->
+             let env = List.combine fs args in
+             List.iter (fun (qf, f, base, pick) -> match List.assoc_opt f env with
+               | None -> ()
+               | Some a ->
+                   if geq a base then incr proved
+                   else unproved := Printf.sprintf "%s: the call of `%s` passes `%s` = %s, not proved at or above %s"
+                       where name f (Gexpr.pp (Gexpr.fold a)) (Gexpr.pp (Gexpr.fold base)) :: !unproved;
+                   (match List.assoc_opt qf env, List.assoc_opt name extents with
+                    | Some q, Some ext ->
+                        let inside_own = if u.uprogram then not program_hosts else List.mem qf (expr_vars q) in
+                        if not inside_own then begin
+                          let top = Gexpr.Add (q, Gexpr.subst_idx env (pick ext)) in
+                          if geq a top then incr hosted
+                          else unproved := Printf.sprintf
+                              "%s: the call of `%s` hosts its `.qec` frame `%s` = %s outside this unit's; its invented frame `%s` = %s is not proved at or above the frame's end %s"
+                              where name qf (Gexpr.pp (Gexpr.fold q)) f (Gexpr.pp (Gexpr.fold a)) (Gexpr.pp (Gexpr.fold top)) :: !unproved
+                        end
+                    | Some _, None ->
+                        unproved := Printf.sprintf "%s: `%s` takes a `.qec` frame and has no `.qec` extent" where name :: !unproved
+                    | None, _ -> ()))
+               [ (syn_frame, inv_syn, fst bases, fst); (rec_frame, inv_rec, snd bases, snd) ]
+         | _ -> ())
+    | Skip | Op _ | Def _ | IDef _ -> () in
+  (match requires where with
+   | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne (fun () -> go u.ubody)
+   | None -> go u.ubody);
+  (!proved, !hosted, List.rev !unproved)
+
 (* ---------------- C4b: group bounds (obligation 3) ----------------
 
    Every element `QG (g, e)` a unit uses lies inside its group: the maximum of `e` over

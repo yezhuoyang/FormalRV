@@ -395,6 +395,7 @@ let dominates (sa : string) (sb : string) : bool =
 
 (* Are [sa + alo, sa + ahi) and every literal access of the other signature provably apart? *)
 let apart (sa : string) (alo : int) (ahi : int) (sb : string) (st : sigstate) : bool =
+  Sysc_lin.frame_apart sa sb ||
   not st.unbounded && st.min_lo < st.max_hi
   && (if Sysc_lin.has_facts () then Sysc_lin.separated sa alo ahi sb st.min_lo st.max_hi
       else (dominates sa sb && st.min_lo >= ahi) || (dominates sb sa && alo >= st.max_hi))

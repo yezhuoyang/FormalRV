@@ -313,7 +313,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -766,6 +766,23 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   if bounds <> [] then refuse "C4 (group bounds) refused: %s" (String.concat "; " bounds);
   (* P5 *)
   let extents = timed "record extents" (fun () -> Sysc_expand.qec_extents f) in
+  (* `frame-order`, C4c before allocation: every `.qec` band, every band of a compiler-added unit
+     and every `.qec` frame handed to a gadget inside its unit's extent or an invented group *)
+  let frame_order = List.mem "frame-order" opts in
+  let unit_formals vs name = Option.map (fun (x : unit_) -> x.uformals) (List.find_opt (fun (x : unit_) -> x.uname = name) vs) in
+  let c4c_refuse (bad : string list) =
+    if bad <> [] then begin
+      if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
+        List.iter (fun m -> Printf.eprintf "[sysc] C4 record frames, not proved: %s\n%!" m) bad;
+      refuse "C4 (record frames, `frame-order`) refused, %d not proved: %s%s" (List.length bad)
+        (String.concat "; " (List.filteri (fun i _ -> i < 6) bad)) (if List.length bad > 6 then "; ..." else "")
+    end in
+  let c4c = if not frame_order then None else Some (timed "C4 record frames" (fun () ->
+    let r = Sysc_check.record_frames ~extents ~requires:(Hashtbl.find_opt Sysc_expand.unit_requires)
+        ~decide:(fun e -> Sysc_opt.decide_presences e) ~round_helper:Sysc_expand.is_round_helper
+        ~base_var:(fun v -> if Sysc_expand.is_base_var v then Some (Sysc_expand.group_of_base_var v) else None)
+        ~syn_frame:Sysc_expand.qec_syn_frame ~rec_frame:Sysc_expand.qec_rec_frame vsc in
+    c4c_refuse r.Sysc_check.rf_unproved; r)) in
   (* each unit's invented frames lie above its `.qec` frames' extents (P6's frame facts) *)
   Hashtbl.reset Sysc_schedule.frame_facts;
   List.iter (fun (name, (syn, rc)) ->
@@ -818,6 +835,24 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
                   :: List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n)) in
       if List.for_all holds above then above else if List.for_all holds below then below else [] in
     Hashtbl.replace Sysc_schedule.frame_facts name (facts @ order)) Sysc_expand.window_units;
+  (* `frame-order`, C4c after allocation: every callee's invented frames at or above its caller's,
+     and above the callee's own `.qec` frame where the caller hosts that in an invented group;
+     then the rule is in force for P6, K6, C6 and the listing checks (`Sysc_lin.frame_apart`) *)
+  let c4c_cursors, c4c_hosted = match c4c with
+    | None -> (0, 0)
+    | Some r ->
+        let counts = List.fold_left (fun (n, h) (u : unit_) ->
+          let bases = if u.uprogram then (qec_syn, qec_rec)
+            else (Var Sysc_alloc.frame_is, Var Sysc_alloc.frame_ic) in
+          let k, hk, bad = Sysc_check.frame_cursors ~formals:(unit_formals al.Sysc_alloc.aunits)
+              ~extents:r.Sysc_check.rf_extents ~requires:(Hashtbl.find_opt Sysc_expand.unit_requires)
+              ~syn_frame:Sysc_expand.qec_syn_frame ~rec_frame:Sysc_expand.qec_rec_frame
+              ~inv_syn:Sysc_alloc.frame_is ~inv_rec:Sysc_alloc.frame_ic ~bases
+              ~program_hosts:r.Sysc_check.rf_program_hosts u in
+          c4c_refuse bad;
+          (n + k, h + hk)) (0, 0) al.Sysc_alloc.aunits in
+        Sysc_lin.frame_atoms := [ (Sysc_expand.qec_rec_frame, Sysc_alloc.frame_ic); (Sysc_expand.qec_syn_frame, Sysc_alloc.frame_is) ];
+        counts in
   (* C5: the ancilla allocations of every placed unit never overlap *)
   let c5_in = { c5_helper_width = Code.check_count code
               ; c5_widths = List.map (fun (n, w) -> (n, w.Sysc_alloc.w_anc)) al.Sysc_alloc.unit_widths
@@ -1833,7 +1868,10 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
         c2.Sysc_templates.dispatch_alternatives c2.Sysc_templates.dispatched_merges
         c2.Sysc_templates.parametric_merges
     ; Printf.sprintf "C4 system calls: %d units satisfy the route/request/release judgement" n_vsc
-    ; Printf.sprintf "C6 capacity: %d scheduled segments within every machine service and the live-ancilla budget"
+    ] @ (match c4c with None -> [] | Some r ->
+    [ Printf.sprintf "C4 record frames (`frame-order`): %d `.qec` bands, %d `.qec` frames handed to gadgets and %d bands of the units the compiler added lie inside their unit's `.qec` extents; %d more lie inside an invented group; %d invented frames handed on lie at or above their caller's, %d of them above a `.qec` frame the caller hosts: a `.qec` record and an invented record of one run share no cell"
+        r.Sysc_check.rf_bands r.Sysc_check.rf_frames r.Sysc_check.rf_through r.Sysc_check.rf_hosted c4c_cursors c4c_hosted ]) @ [
+      Printf.sprintf "C6 capacity: %d scheduled segments within every machine service and the live-ancilla budget"
         !Sysc_schedule.c6_checked
     (* the program's data register against the machine's qubits: checked (as the live-ancilla
        budget's base) only where the width is a number; a width that reads parameters is not

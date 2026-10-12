@@ -1452,3 +1452,8 @@
  (libraries formalrv_compile unix)
  (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys.exe}
    fixtures/translation/LoopBorrowedMaintenance.qppm)))
+
+(test
+ (name frame_order)
+ (modules frame_order)
+ (libraries formalrv_compile))
