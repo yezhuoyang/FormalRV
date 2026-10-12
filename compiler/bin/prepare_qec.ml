@@ -167,6 +167,8 @@ let () = try
   Printf.printf "Lowering with %s\n%!" (Qec_lowering.describe ?layout lowering);
   if lowering = Qec_lowering.Chain && Qec_lowering.source_uses_s_accx input then
     Printf.printf "  (%s)\n%!" Qec_lowering.s_accx_status;
+  if lowering = Qec_lowering.Chain && !(Optional_passes.reset_read.cell) then
+    Printf.printf "  (%s)\n%!" Qec_lowering.reset_read_status;
   let lower ~quiet =
     let lowered=Qec_lowering.compile_with lowering ?layout code input in
     (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
@@ -201,7 +203,7 @@ let () = try
   (match lowering with
    | Qec_lowering.Chain ->
        let made = List.filter (fun (_, r) -> !r > 0) Lower_fuse.counts in
-       if made <> [] then Printf.eprintf "Fused (verified chain): %s\n%!"
+       if made <> [] then Printf.eprintf "Fused (pass chain): %s\n%!"
          (String.concat ", " (List.map (fun (k, r) -> Printf.sprintf "%s %d" k !r) made))
    | Qec_lowering.R1 _ ->
   if !Rules1.fuse_ccz_enabled then
@@ -245,6 +247,8 @@ let () = try
     Buffer.add_string notes ("# " ^ Qec_lowering.layout_status ^ "\n");
   if lowering = Qec_lowering.Chain && Qec_lowering.source_uses_s_accx input then
     Buffer.add_string notes ("# " ^ Qec_lowering.s_accx_status ^ "\n");
+  if lowering = Qec_lowering.Chain && !(Optional_passes.reset_read.cell) then
+    Buffer.add_string notes ("# " ^ Qec_lowering.reset_read_status ^ "\n");
   List.iter (fun note -> Buffer.add_string notes ("# layout requires: " ^ note ^ "\n"))
     !Code_layout.obligations;
   (* the unproved ones are executable `requires` conjuncts of the .qec (Qec_families.carry_obligations) *)

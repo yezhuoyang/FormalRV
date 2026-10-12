@@ -181,6 +181,55 @@ let h_block (items : prog list) : (Qec_ast.lfactor * idx list * Qppm_ast.csite l
       | _ -> None)
   | _ -> None
 
+let enabled_reset () = !(Optional_passes.reset_read.cell)
+
+let same_qubit (f : Qec_ast.lfactor) (g : Qec_ast.lfactor) : bool =
+  String.equal f.lfam g.lfam && key f.patch = key g.patch && key f.logical = key g.logical
+
+(** R1's `q_keys` on VQEC: the data qubits a guard body names, or [None] for a node the rule
+    cannot see through (the rule is then not applied). *)
+let rec body_qubits (p : prog) : Qec_ast.lfactor list option =
+  let of_ops ops =
+    if List.for_all (function Data _ | Port _ -> true | _ -> false) ops
+    then Some (List.filter_map data ops) else None in
+  match p with
+  | Skip | Leaf (Prepare _) -> Some []
+  | Leaf (Measure { operands; _ }) | Leaf (Frame operands)
+  | Leaf (CondFrame (_, operands)) | Leaf (CondFrameNot (_, operands)) -> of_ops operands
+  | Seq (a, b) -> (
+      match body_qubits a, body_qubits b with Some x, Some y -> Some (x @ y) | _ -> None)
+  | When (_, b) | WhenNot (_, b) -> body_qubits b
+  | _ -> None
+
+let rec flatten_spine = function
+  | Seq (a, b) -> flatten_spine a @ flatten_spine b
+  | Skip -> []
+  | x -> [ x ]
+
+(** R1's `match_reset_read` on VQEC: ppmc's `H` on q (`h_block`: fifteen leaves), then
+    `measure Z q -> rc`, then `when rc: [body; frame X q]`, the records distinct and the body not
+    naming q.  The qubit's Z factor, `rc` and the body without its last frame. *)
+let match_reset (items : prog list) : (Qec_ast.lfactor * Qppm_ast.csite * prog) option =
+  match items with
+  | [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14
+    ; Leaf (Measure { operands = [ z ]; dst = rc; _ }); When (sc, body) ] -> (
+      match h_block [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14 ], data z with
+      | Some (q, _, hrecords), Some zf
+        when zf.lkind = Qppm_ast.Z && same_qubit q zf && record rc sc
+             && distinct (hrecords @ [ rc ]) -> (
+          match List.rev (flatten_spine body) with
+          | Leaf (Frame [ fx ]) :: rest_rev -> (
+              match data fx with
+              | Some xf when xf.lkind = Qppm_ast.X && same_qubit q xf -> (
+                  let body' = List.fold_right (fun x acc -> Seq (x, acc)) (List.rev rest_rev) Skip in
+                  match body_qubits body' with
+                  | Some named when not (List.exists (same_qubit q) named) -> Some (q, rc, body')
+                  | _ -> None)
+              | _ -> None)
+          | _ -> None)
+      | _ -> None)
+  | _ -> None
+
 let rec take_n n l =
   if n = 0 then Some ([], l)
   else match l with [] -> None | x :: r -> Option.map (fun (a, b) -> (x :: a, b)) (take_n (n - 1) r)
@@ -528,7 +577,7 @@ and fusable_fused (p : prog) : (leaf * prog) option =
 (** Fusions made since [reset_counts], by kind, for the driver's report. *)
 let counts : (string * int ref) list =
   [ ("toffoli", ref 0); ("ccz", ref 0); ("cx", ref 0); ("cz", ref 0); ("cx-pair", ref 0);
-    ("h", ref 0); ("fan-out", ref 0) ]
+    ("h", ref 0); ("fan-out", ref 0); ("reset-read", ref 0) ]
 
 let reset_counts () = List.iter (fun (_, r) -> r := 0) counts
 
@@ -542,14 +591,41 @@ let kind_of : leaf -> string = function
   | Had _ -> "h"
   | _ -> ""
 
-let rec apply ?(family_ok = fun (_ : string) -> true) (p : prog) : prog =
-  let apply = apply ~family_ok in
+let rec apply ?(family_ok = fun (_ : string) -> true)
+    ?(reset_code = fun (_ : string) -> (None : Code.block option)) (p : prog) : prog =
+  let apply = apply ~family_ok ~reset_code in
   match (if enabled_toffoli () then match_toffoli p else None) with
   | Some (pre, fused, post, rest) ->
       count "toffoli";
       let v = Seq (Leaf fused, Option.value post ~default:Skip) in
       Seq ((match pre with Some q -> Seq (q, v) | None -> v), apply rest)
   | None ->
+  (* `reset-read` (R1 `lower_step`, after `fuse-hcxh`, whose pattern also starts with an `H` but
+     continues with a preparation where this one has `measure Z q`): the X readout of q's block,
+     of its family's code [reset_code], at logical 0 of a k = 1 code. *)
+  match (if enabled_reset () then spine_take 17 p else None) with
+  | Some (items, rest)
+    when (match match_reset items with
+          | Some (q, _, _) -> (
+              match reset_code q.lfam with
+              | Some code -> Code.logical_row code Code.PX 0 <> None && code.Code.k = 1
+              | None -> false)
+          | None -> false) ->
+      let q, rc, body' = Option.get (match_reset items) in
+      let code = Option.get (reset_code q.lfam) in
+      let row = Option.get (Code.logical_row code Code.PX 0) in
+      let sc = match items with
+        | [ _; _; _; _; _; _; _; _; _; _; _; _; _; _; _; _; When (sc, _) ] -> sc
+        | _ -> assert false in
+      let read =
+        if Code.uniform_kind row = Some Code.PX && not row.Code.negative then begin
+          count "reset-read";
+          Leaf (Readout { operand = Data ({ q with lkind = Qppm_ast.X }, None); dst = rc
+                        ; width = List.length (Code.support row); reset = true })
+        end else
+          Leaf (Refused { message = "reset read needs a positive uniform X logical row"; after = [] }) in
+      Seq (read, apply (if body' = Skip then rest else Seq (When (sc, body'), rest)))
+  | _ ->
   match fusable p with
   | Some (fused, rest) ->
       count (kind_of fused);

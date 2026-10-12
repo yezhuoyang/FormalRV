@@ -136,9 +136,10 @@ let surgery_block (st : state) (tgt : lfactor list) : prog * csel =
     kind is uniform and positive, else a surgery (R1 [rv_readout]). *)
 let readout_block (st : state) (port : lfactor) : prog * csel =
   let pauli = match port.lkind with Qppm_ast.X -> Code.PX | _ -> Code.PZ in
-  match st.layout, Code.logical_row st.code pauli 0 with
-  | None, Some row
-    when (st.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell))
+  match Code.logical_row st.code pauli 0 with
+  | Some row
+    when Optional_passes.own_block_read ~layout:st.layout
+         && (st.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell))
          && Code.uniform_kind row = Some pauli && not row.Code.negative ->
       let at = cursors st in
       let width = List.length (Code.support row) in
@@ -368,15 +369,17 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
              ; rrounds = Lit (Code.rounds st.code) })
       , drops_zero )
   | L.Frame ops -> (Stmt (Frame (List.map (operand st) ops)), drops_zero)  (* A-Frame *)
-  | L.Readout { label; operand = op; dst; slot; store = keep; width } ->   (* A-Readout *)
+  | L.Readout { label; operand = op; dst; slot; store = keep; width; reset } ->   (* A-Readout *)
       let port = operand st op in
       let bits = { lo = st.c_next; hi = fold (Add (st.c_next, Lit width)) } in
       st.c_next <- bits.hi;
       let slot = slot_or_raise slot in
       Hashtbl.replace st.tables.leaves label (bits, st.depth);
       let sel = SelBits (CRec, bits, st.depth) in
+      (* a reset read (R1 `lower_step`): the readout, the block prepared again in |0>, the decode *)
+      let again = if reset then [ Stmt (PrepState (PSZero, prep_factor PSZero port)) ] else [] in
       ( store dst keep slot sel
-          (seq_all [ Stmt (MeasLogical (port, bits)); Stmt (Decode (Lit 1, Some (CRec, bits))) ])
+          (seq_all ([ Stmt (MeasLogical (port, bits)) ] @ again @ [ Stmt (Decode (Lit 1, Some (CRec, bits))) ]))
       , drops_zero )
   | L.Fused { gate = _; ctrl; targs } ->                                    (* A-Fused *)
       (fused_block st (operand st ctrl) (List.map (operand st) targs), drops_zero)
@@ -446,9 +449,10 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       let s2, m2 = surgery [ zq ] in
       let s3, m3 = surgery [ port Qppm_ast.X; xq ] in
       let s4, m4 =
-        match st.layout, Code.logical_row st.code Code.PZ 0 with
-        | None, Some row
-          when (st.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell))
+        match Code.logical_row st.code Code.PZ 0 with
+        | Some row
+          when Optional_passes.own_block_read ~layout:st.layout
+               && (st.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell))
                && Code.uniform_kind row = Some Code.PZ && not row.Code.negative ->
             let at = cursors st in
             let width = List.length (Code.support row) in

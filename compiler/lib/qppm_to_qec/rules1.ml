@@ -772,6 +772,9 @@ let check_pauli_factors (operation : string) (p : pfactor list) : bool =
    consumed block. *)
 let dead_port_read = Optional_passes.dead_port_read.cell
 
+(* A fused gadget's own block is read out transversally: `Optional_passes.own_block_read`. *)
+let own_block_read (c : ctx) = Optional_passes.own_block_read ~layout:c.layout
+
 let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
   (* Under a layout too: a port is a `LogicalAncilla` block of [c.code] (`Lower_readout.enabled`). *)
   if not !dead_port_read || f.reg <> Anc
@@ -820,6 +823,15 @@ let rec q_keys (p : ast) : idx list option =
   | _ -> None
 
 let reset_read_obligations = ref 0
+
+(* The code of the block that holds the qubit a reset read reads: the file's code, or under a family
+   layout the code of the qubit's family (2026-10-12; the rule was off under a layout).  None when
+   the qubit's family cannot be named (the rule is then not applied). *)
+let reset_read_code (c : ctx) (family : unit -> string) : Code.block option =
+  match c.layout with
+  | None -> Some c.code
+  | Some fs -> (try Some (Code_layout.code_for fs ~ancilla:c.code (family ())) with
+      | Refuse1 _ | Code_layout.Invalid _ | Gexpr.Refused _ -> None)
 
 let rec flatten_items = function
   | App (a, rest) -> flatten_items a @ flatten_items rest
@@ -1307,9 +1319,10 @@ let lower_fused ?(more = []) (c : ctx) (ctrl : pfactor) (targ : pfactor) : prog 
   let zz, m1 = surgery [ cf; port Z ] in
   let xp, m2 = surgery (port X :: tfs) in
   let readout, m3 =
-    match c.layout, Code.logical_row c.code Code.PZ 0 with
-    | None, Some row when (c.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell)) && Code.uniform_kind row = Some Code.PZ
-                          && not row.Code.negative ->
+    match Code.logical_row c.code Code.PZ 0 with
+    | Some row when own_block_read c
+                    && (c.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell)) && Code.uniform_kind row = Some Code.PZ
+                    && not row.Code.negative ->
         let at = resource_cursors c in
         let width = List.length (Code.support row) in
         let bits = { lo = at.records; hi = fold (Add (at.records, Lit width)) } in
@@ -1493,9 +1506,10 @@ let lower_fanout (c : ctx) (v : string) (lo : gexpr) (hi : gexpr) (pred : gpred)
     ; Stmt (Split (Some { sblk = merged.mname; yields = fixed })) ] in
   let m2 = SelBits (CRec, { lo = fold (Sub (outcome.hi, Lit 2)); hi = outcome.hi }, c.depth) in
   let readout, m3 =
-    match c.layout, Code.logical_row c.code Code.PZ 0 with
-    | None, Some row when (c.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell)) && Code.uniform_kind row = Some Code.PZ
-                          && not row.Code.negative ->
+    match Code.logical_row c.code Code.PZ 0 with
+    | Some row when own_block_read c
+                    && (c.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell)) && Code.uniform_kind row = Some Code.PZ
+                    && not row.Code.negative ->
         let at = resource_cursors c in
         let width = List.length (Code.support row) in
         let bits = { lo = at.records; hi = fold (Add (at.records, Lit width)) } in
@@ -1616,9 +1630,10 @@ let rv_batch (c : ctx) (products : ltarget list) =
 
 let rv_readout (c : ctx) (port : lfactor) =
   let pauli = match port.lkind with Qppm_ast.X -> Code.PX | _ -> Code.PZ in
-  match c.layout, Code.logical_row c.code pauli 0 with
-  | None, Some row when (c.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell)) && Code.uniform_kind row = Some pauli
-                        && not row.Code.negative ->
+  match Code.logical_row c.code pauli 0 with
+  | Some row when own_block_read c
+                  && (c.code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell)) && Code.uniform_kind row = Some pauli
+                  && not row.Code.negative ->
       let at = resource_cursors c in
       let width = List.length (Code.support row) in
       let bits = { lo = at.records; hi = fold (Add (at.records, Lit width)) } in
@@ -2061,16 +2076,21 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       (mk_seq fused pr, dr, n1)
   | _ ->
   match (if capture = None && !reset_read_enabled then spine_take 17 p else None) with
-  | Some (items, rest) when match_reset_read items <> None
-      && Code.logical_row c.code Code.PX 0 <> None && c.layout = None && c.code.Code.k = 1 ->
+  | Some (items, rest) when (match match_reset_read items with
+      | None -> false
+      | Some (q, _, _, _) ->
+          (match reset_read_code c (fun () -> (of_factor c q).lfam) with
+           | Some code -> Code.logical_row code Code.PX 0 <> None && code.Code.k = 1
+           | None -> false)) ->
       let q, rc, sc, body' = Option.get (match_reset_read items) in
-      (match Code.logical_row c.code Code.PX 0 with
+      let qcode = Option.get (reset_read_code c (fun () -> (of_factor c q).lfam)) in
+      (match Code.logical_row qcode Code.PX 0 with
        | Some row when Code.uniform_kind row = Some Code.PX && not row.Code.negative -> ()
        | _ -> refuse "reset read needs a positive uniform X logical row");
       incr reset_read_count;
       let zf = of_factor c q and xf = of_factor c { q with kind = X } in
       let at = resource_cursors c in
-      let width = List.length (Code.support (Option.get (Code.logical_row c.code Code.PX 0))) in
+      let width = List.length (Code.support (Option.get (Code.logical_row qcode Code.PX 0))) in
       let bits = { lo = at.records; hi = fold (Add (at.records, Lit width)) } in
       set_resource_cursors c { at with records = bits.hi };
       bind_slot c rc (SelBits (CRec, bits, c.depth));

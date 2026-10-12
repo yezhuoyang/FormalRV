@@ -706,7 +706,8 @@ program's rank ceiling there). The larger programs (`GE2021`, `Lookup`, `MeasAdd
   chain implements;
 - R1 (`Rules1.compile`) for a multi-code layout (`--layout`) or any of `ccz-twist`, `autoccz`,
   `batch`, `parallel-toffoli`, `reset-read`, `fuse-fanout` and `pipeline-carry`, which are not
-  in the chain yet.
+  in the chain yet. (Since then the chain lowers layouts, `fuse-fanout` and, from 2026-10-12,
+  `reset-read`; `Qec_lowering.r1_only` is the list in force.)
 
 `prepare_qec` prints the lowering it used and why (`Lowering with …`), and `--r1` forces R1.
 `main.exe` lowers through the same choice. On the default options the chain and R1 print
@@ -1090,6 +1091,7 @@ are not expanded. Merges are listed as `base → flag`, with magic where it chan
 | `CCZ_TWIST` | variant of `fuse-ccz` | VQECᴿ | fixups absorbed into record-selected readouts | 64-branch identity | record-selected factor | with Toffoli fusion: Shor 376→301, Cuccaro 83→74, GE2021 193→181; VM −22.7 % (Cuccaro, d = 3) |
 | `AUTOCCZ` | `autoccz`, variant of `fuse-ccz` and `fuse-toffoli` | VQECᴿ | consumes `\|AutoCCZ⟩` (nine blocks), fixups by delayed-choice readout bases: a runtime if/else of readouts (`when m` / `when ¬m`) and frames, no new statement | delivery contract of the factory, plus the identity; `test/fused_cx.exe` samples CCZ, CCX, MAJ and UMA through it (2026-09-29) | `\|AutoCCZ⟩`, readout, runtime else | GE2021 one-zone: 8 AutoCCZ states, merges 163→115, guards 44→188 |
 | `RESET_READ` | `reset-read` | VQECᴿ | `H`, readout `Z`, `when c: [body; X]` → transversal `X` read, reset `\|0⟩`, `when c: body` | `H` then `Z` readout is an `X` readout; the flip resets | `\|0⟩` on data, readout | MeasAdder 240→212, Lookup 85→78 |
+| `GADGET_READ` | `gadget-read` | layout rule (R1 `lower_fused`, `rv_readout`; chain `Lower_alloc.readout_block`) | under a family layout, the block `x` that a fused CX, CZ, H or fan-out CNOT prepares for itself is read out transversally; without the option the layout case measures `Z_x` by a one-body surgery | the Lean rule's own readout (`LayoutRules.fusedBlock`: `readoutBlock` of `Z_x`); without a layout this is what both lowerings always did; `x` is a `LogicalAncilla` block of the ancilla code, as a port is | readout | Gidney2025 (layout, d = 25): 36 one-body surgeries on logical-ancilla blocks become readouts; a prime 58,470,463,800 → 52,714,126,733 ns (−9.8%) on the same machine, compile only (2026-10-12) |
 | `DEAD_PORT_READ` (+ `PORT_READ_ANY_K`) | `dead-port-read` | VQECᴿ | a single-factor `X`/`Z` measurement of a port with no later use → transversal readout of its block | readout of a uniform positive representative = projective logical measurement, then the block is dead | readout | Shor 1161→581, Cuccaro 174→87; after Toffoli fusion, Shor 376→301. `ANY_K` changes nothing at `k = 1` and is sound at every `k`: a port uses logical 0 of its own fresh block. The flag goes |
 | `QEC_BATCH` | `batch` | QEC | consecutive commuting surgery blocks → one `mergebatch` | commuting projective measurements | `mergebatch` semantics | with Toffoli fusion and the twist: Shor 301→226 (25 batches), Cuccaro 74→65, GE2021 181→169; VM −29.5 % (Cuccaro, d = 3) |
 | `PARALLEL_TOFFOLI` | none: moves to R2 | QEC | wraps independent members in one-trip loops | a one-trip loop is its body | — | merges unchanged (Shor loops 38→538): a scheduling hint for R2, which can derive independence from the operands |
@@ -1098,6 +1100,17 @@ are not expanded. Merges are listed as `base → flag`, with magic where it chan
 | `--specialize` | `specialize` | QPPM | fix declared parameters; propagate constant formals | substitution; a constant formal is β-reduction | — | a parameter slice |
 | `--select-record-writers` | retired 2026-09-28 | S6 | ambiguous read → cascade of equality-guarded frames | — | — | subsumed by the source record register, which needs no 32-candidate bound |
 | `--zero-on-skip` | retired 2026-09-28 | S6 | a command-line claim that skipped outputs are zero | unchecked assumption | — | subsumed by the source record register |
+
+`reset-read` is in the chain since 2026-10-12 (`Lower_fuse.match_reset`; the readout leaf's
+`reset` flag; `Lower_alloc`'s A-Readout lays the X readout, `prepare |0>` and the decode in R1's
+order), and under a family layout it reads the qubit's own family's code (R1 had the rule off under
+a layout, and R1 cannot lower mapped gadget calls there, so no layout program could use it). The
+chain prints R1's bytes with the option on `FormalRV/Examples` 48, `compiler/test` 77 and
+`compiler/examples` 32, alone and with `fuse-cx`, `fuse-cz` and `dead-port-read`
+(`r1_corpus_oracle --chain --opt reset-read --against`). No Lean pass covers it yet: `prepare_qec`
+prints `Qec_lowering.reset_read_status` and writes it into the output's notes. On Gidney2025 with
+`gadget-read`: four gadgets take it (the two measured adder cells, the power product's release and
+the comparison), a prime goes to 42,212,978,158 ns (−27.8% against the current point, compile only).
 
 The fusion rules keep R1's priority (Toffoli, CCZ, H·CX·H, reset-read, CX pair, CX/CZ, H,
 fan-out), so the passes reproduce R1's flagged output byte for byte. The oracle compares

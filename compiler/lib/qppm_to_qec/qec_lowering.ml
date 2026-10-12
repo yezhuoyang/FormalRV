@@ -12,7 +12,7 @@
 
 (** The optional passes only R1 implements. *)
 let r1_only =
-  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; reset_read; pipeline_carry ]
+  Optional_passes.[ ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups; pipeline_carry ]
 
 (** Force R1 (`prepare_qec --r1`), to compare with it or to diagnose. *)
 let force_r1 = ref false
@@ -32,6 +32,12 @@ let lowering_of ~(layout : 'a option) : lowering =
 (** The status of a multi-family layout compiled by the chain. *)
 let layout_status =
   "multi-family layout: L4/L5 Lean proof pending, not verified end to end"
+
+(** `reset-read` in the chain (2026-10-12; `Lower_fuse.match_reset`, the readout leaf's `reset`):
+    R1's rule and bytes, but no Lean pass covers it yet, so a program lowered with it is not
+    verified end to end. *)
+let reset_read_status =
+  "`reset-read`: lowered by the chain, Lean pass pending, not verified end to end"
 
 (** The S-ACCX constructs the chain lowers (`when !m`, `prepare |AutoCCZ>`;
     docs/design/CCZ_SELECTION_PASS.md §8.12): byte-identical to R1, but no Lean L4/L5 rule covers

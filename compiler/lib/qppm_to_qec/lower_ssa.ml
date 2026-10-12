@@ -56,7 +56,7 @@ type leaf =
   | CondFrameNot of read * operand list        (* the frame when the read is 0 *)
   | Readout of
       { label : int; operand : operand; dst : Qppm_ast.csite; slot : slot; store : bool
-      ; width : int }
+      ; width : int; reset : bool }
   | Fused of { gate : Lower_ir.gate; ctrl : operand; targs : operand list }
   | Had of { targ : operand }
   | Ccz of { za : operand; zb : operand; zc : operand }

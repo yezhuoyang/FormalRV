@@ -117,6 +117,56 @@ let () =
     ~contracts:(System_contracts.of_text (spec_for
       ["surfaceRound__Steane";"surfaceRoundLogicalAncilla__Steane"])) Code.steane same.file in
   check "same-code named families are also disjoint" (same_sys.ftotals.t_data=Lit 21);
+  (* `reset-read` under a layout (2026-10-12): the read qubit's block is of its own family's code.
+     ppmc's H on q[2] (three quarters), `measure Z q[2] -> c[0]` and `when c[0]: [frame Z q[0];
+     frame X q[2]]` is one transversal X readout of Processor[0], its reset to |0> and the guarded
+     body: no surgery; the readout band is the family code's X representative (3 for Steane). *)
+  let reset_text =
+    let rot k a m = Printf.sprintf
+      "  prepare |Y+> -> anc[%d]
+  measure %s data[2] Z anc[%d] -> m[%d]
+  measure X anc[%d] -> m[%d]
+  when m[%d]:
+    frame %s data[2]
+  when m[%d]:
+    frame %s data[2]
+"
+      a k a m a (m+1) m k (m+1) k in
+    "code steane d=3
+program[q: 3, c: 1]:
+" ^ rot "Z" 0 0 ^ rot "X" 1 2 ^ rot "Z" 2 4
+    ^ "  measure Z data[2] -> c[0]
+  when c[0]:
+    frame Z data[0]
+    frame X data[2]
+" in
+  let reset_layout=Code_layout.parse ~declared:[] "Memory surface d=3 wires=[0,2)
+Processor steane d=3 wires=[2,3)
+" in
+  let reset_source=Qppm_parse.parse_file reset_text in
+  let with_reset f =
+    Optional_passes.reset_read.cell := true;
+    Fun.protect ~finally:(fun () -> Optional_passes.reset_read.cell := false) f in
+  let plain=Rules1.compile ~layout:reset_layout Code.steane reset_source in
+  check "reset pattern without the pass: surgeries" (List.exists (function MergeOp _ -> true | _ -> false) (statements plain.file.body));
+  let reset=with_reset (fun () -> Rules1.compile ~layout:reset_layout Code.steane reset_source) in
+  check "reset-read under a layout compiles" (reset.refusals=[] && reset.unresolved=[]);
+  let reset_stmts=statements reset.file.body in
+  check "reset-read under a layout: no surgery is left" (not (List.exists (function MergeOp _ -> true | _ -> false) reset_stmts));
+  check "reset-read under a layout: the X readout of the qubit's own family, at its code's width"
+    (List.exists (function
+      | MeasLogical (f, b) -> f.lfam="Processor" && f.lkind=Qppm_ast.X && fold (Sub (b.hi, b.lo))=Lit 3
+      | _ -> false) reset_stmts);
+  check "reset-read under a layout: the block is prepared again in |0>"
+    (List.exists (function PrepState (PSZero, PLogical f) -> f.lfam="Processor" | _ -> false) reset_stmts);
+  ignore (Qec_families.admit (Qec_text_input.parse (Qec_print.render reset.file)));
+  (* the pass chain has the rule too (`Lower_fuse.match_reset`), and prints R1's bytes *)
+  let reset_chain=with_reset (fun () ->
+    Qec_lowering.compile_with Qec_lowering.Chain ~layout:reset_layout Code.steane reset_source) in
+  check "reset-read is the chain's" (with_reset (fun () -> Qec_lowering.lowering_of ~layout:(Some reset_layout)) = Qec_lowering.Chain);
+  check "reset-read under a layout: the chain compiles" (reset_chain.refusals=[] && reset_chain.unresolved=[]);
+  check "reset-read under a layout: the chain prints R1's bytes"
+    (String.equal (Qec_print.render reset_chain.file) (Qec_print.render reset.file));
   (* ── P2 (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3): layouts in the pass chain,
      symbolic family ranges and family-monomorphic shifted calls. ── *)
   check "a layout is routed through the pass chain"

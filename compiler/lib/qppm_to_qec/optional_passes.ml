@@ -68,6 +68,16 @@ let dead_port_read = make "dead-port-read" "FORMALRV_DEAD_PORT_READ" "VQEC"
   "an X or Z measurement of a port with no later use becomes a transversal readout of its block"
 let port_read_any_k = make "port-read-any-k" "FORMALRV_PORT_READ_ANY_K" "VQEC"
   "the transversal port readouts also at k > 1 (a port uses logical 0 of its own fresh block)"
+let gadget_read = make "gadget-read" "FORMALRV_GADGET_READ" "VQEC"
+  "under a family layout too, the block a fused CX, CZ, H or fan-out CNOT prepares for itself is read out transversally, as it is without a layout"
+(* Whether a fused gadget reads its own block x out transversally (R1 `lower_fused` and
+   `rv_readout`, the chain's `Lower_alloc.readout_block`; Lean `LayoutRules.fusedBlock`, whose
+   readout is `readoutBlock`): without a family layout always, and under a layout with
+   `gadget-read`.  x is prepared by the gadget (|+>), measured last and never used again; under a
+   layout it is a `LogicalAncilla` block of the ancilla code, as a port is (`dead-port-read`), so
+   the readout band is the same representative's support.  Without the option the layout case
+   keeps the one-body surgery it had (25 cat rounds and 25 rounds on a block released next). *)
+let own_block_read ~(layout : 'a option) = layout = None || !(gadget_read.cell)
 let pipeline_carry = make "pipeline-carry" "FORMALRV_PIPELINE_CARRY" "QEC"
   "a loop carrying one block between trips becomes teleported trips"
 let surgery_windows = make "surgery-windows" "FORMALRV_SURGERY_WINDOWS" "QEC"
@@ -85,7 +95,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
    QEC pass last. *)
 let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
-            dead_port_read; port_read_any_k; pipeline_carry; prefetch_magic; surgery_windows; window_completion;
+            dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; surgery_windows; window_completion;
             merge_windows; family_extents ]
 
 let unselectable : (string * string) list = []

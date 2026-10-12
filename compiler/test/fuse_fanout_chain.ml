@@ -144,4 +144,23 @@ let () =
   let on5, n5 = printed "blocked" (compile ~chain:true ~fan:true blocked) in
   check "intervening control use: declined" (n5 = 0 && !last_fans = []);
   check "intervening control use: the output is unchanged" (String.equal on5 off5);
-  print_endline "fuse_fanout_chain: fused in one family and under a two-family layout; three declines"
+
+  (* 6. `gadget-read`: under a layout the fan-out's own block x is read out transversally, as it is
+     without a layout (Lean `fusedBlock`'s `readoutBlock`); the option changes nothing where there
+     is no layout, and R1 prints the same readout *)
+  let read f =
+    Optional_passes.gadget_read.cell := true;
+    Fun.protect ~finally:(fun () -> Optional_passes.gadget_read.cell := false) f in
+  let surgery = "= merge Z[LogicalAncilla[0][0]] with" and transversal = "measure Z[LogicalAncilla[0][0]] -> " in
+  let off6, _ = printed "gadget-read off" (compile ~layout:two ~chain:true ~fan:true row) in
+  check "layout, option off: x is read by a one-body surgery" (has off6 surgery && not (has off6 transversal));
+  let on6, n6 = printed "gadget-read" (read (fun () -> compile ~layout:two ~chain:true ~fan:true row)) in
+  check "layout, option on: still one fused loop" (n6 = 1);
+  check "layout, option on: x is read out transversally" (has on6 transversal && not (has on6 surgery));
+  ignore (Qec_families.admit ~allow_default:false (Qec_text_input.parse on6));
+  let r1_6, _ = printed "gadget-read, R1" (read (fun () -> compile ~layout:two ~chain:false ~fan:true row)) in
+  check "layout, option on: R1 reads x out transversally too" (has r1_6 transversal && not (has r1_6 surgery));
+  let plain_on, _ = printed "gadget-read, no layout" (read (fun () -> compile ~chain:true ~fan:true row)) in
+  check "no layout: the option changes nothing" (String.equal plain_on on);
+  check "no layout: x was read out transversally already" (has on transversal);
+  print_endline "fuse_fanout_chain: fused in one family and under a two-family layout; three declines; gadget-read"

@@ -35,8 +35,12 @@ type leaf =
      record is 0.  Lowered to `condFrame [¬r] P`, R1's form. *)
   | CondFrameNot of Qppm_ast.csite * operand list
   (* A measurement of one port factor read out destructively (`dead-port-read`, Lower_readout):
-     its source meaning is the measurement's; [width] is the readout band's. *)
-  | Readout of { operand : operand; dst : Qppm_ast.csite; width : int }
+     its source meaning is the measurement's; [width] is the readout band's.
+     With [reset] (`reset-read`, Lower_fuse.match_reset): the operand is the X factor of a DATA
+     qubit; the leaf stands for ppmc's `H` on it, `measure Z q -> dst` and the flip `frame X q`
+     that ends the guard `when dst`, and is laid out as the transversal X readout of the qubit's
+     block followed by its preparation in |0> (R1's reset read). *)
+  | Readout of { operand : operand; dst : Qppm_ast.csite; width : int; reset : bool }
   (* ppmc's seventeen-leaf CX pattern, or its CZ variant, fused (`fuse-cx`, `fuse-cz`,
      Lower_fuse).  Its source meaning is the seventeen leaves'; its layout is R1's
      lattice-surgery CNOT or CZ (`Rules1.lower_fused`).  [ports] are the pattern's three port

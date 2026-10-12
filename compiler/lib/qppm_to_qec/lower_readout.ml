@@ -48,7 +48,7 @@ let rec apply_in ~(code : Code.block) (local : Gexpr.idx list) (p : prog) : prog
   | Leaf (Measure { operands = [ Port (e, kind, _) as op ]; dst; _ })
     when List.mem (Gexpr.norm (Gexpr.fold e)) local -> (
       match width code kind with
-      | Some w -> (Leaf (Readout { operand = op; dst; width = w }), local)
+      | Some w -> (Leaf (Readout { operand = op; dst; width = w; reset = false }), local)
       | None -> (p, local))
   | Leaf (Prepare { species; slot }) -> (p, prepared species slot @ local)
   | Skip | Leaf _ | Dead | Call _ | Stop _ -> (p, local)

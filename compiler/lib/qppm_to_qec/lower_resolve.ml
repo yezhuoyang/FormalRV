@@ -469,7 +469,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
                        ; exp = r.exp; magic = r.magic; anc_lo = r.anc_lo; anc_hi = r.anc_hi
                        ; c_lo = r.c_lo; c_hi = r.c_hi })
   | V.Frame ops -> L.Leaf (L.Frame (operands st ops))                         (* R-Frame *)
-  | V.Readout { operand = op; dst; width } ->                                (* R-Readout *)
+  | V.Readout { operand = op; dst; width; reset } ->                         (* R-Readout *)
       let resolved = match operands st [ op ] with [ o ] -> o | _ -> assert false in
       let l = label st in
       let slot = bind st dst (L.Leaf l) in
@@ -479,7 +479,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
            st.ports <- L.UncertainPort (Some (norm (fold e)), consumed) :: st.ports
        | _ -> ());
       L.Leaf (L.Readout { label = l; operand = resolved; dst; slot
-                        ; store = List.mem dst.creg st.kept; width })
+                        ; store = List.mem dst.creg st.kept; width; reset })
   | V.Fused { gate; ctrl; targ; _ } -> (                                    (* R-Fused *)
       (* R1 [lower_fused] binds none of the pattern's record slots and ports. *)
       match operands st [ ctrl; targ ] with
