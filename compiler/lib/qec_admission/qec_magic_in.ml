@@ -7,7 +7,8 @@
 
    - straight line: a `magic |K> -> LogicalAncilla[a,b)` of the caller, followed only by statements that do not
      touch LogicalAncilla, then the call; [base + lo, base + hi) must lie inside [a, b), where base is the call's
-     `rv_logicalancillabase` argument (fourth from the end).  Each delivered state is consumed by one call.
+     argument at the callee's formal `rv_logicalancillabase` (found by name: a gadget takes any number of
+     family formals after its frame formals).  Each delivered state is consumed by one call.
    - passed on: the caller's own `magic_in` clause of kind K covers [base + lo, base + hi), and nothing in the
      caller touches LogicalAncilla before the call.
    - loop double buffer: in `for v < hi` (from lo), the call's band at trip v is written by the caller in trip
@@ -34,10 +35,13 @@ let poly_equal a b =
   | _ -> false
 let same a b =
   fold (idx_equal a b) = Lit 1 || norm (fold a) = norm (fold b) || poly_equal a b || (le a b && le b a)
-let lanc_base (args : idx list) : idx =
-  match List.nth_opt (List.rev args) 4 with
-  | Some e -> e
-  | None -> refuse "a call of a gadget with `magic_in` has no logical-ancilla base argument"
+let lanc_base (formals : formal list) (nm : string) (args : idx list) : idx =
+  match Qec_call_arguments.project_identity formals args with
+  | Ok bindings ->
+      (match List.assoc_opt lanc_base_formal bindings with
+       | Some e -> e
+       | None -> refuse "call of `%s`, a gadget with `magic_in`: it has no `%s` formal" nm lanc_base_formal)
+  | Error m -> refuse "call of `%s`, a gadget with `magic_in`: %s" nm m
 
 (* Does a statement touch LogicalAncilla? Rendered text, so every statement form is covered. *)
 let touches_lanc (s : stmt) : bool =
@@ -68,10 +72,10 @@ let rec block clauses_of (avail : (magic_kind * (idx * idx)) list) (items : prog
   | Stmt (Magic (k, _, Some band)) :: rest ->
       block clauses_of ((k, (band.lo, band.hi)) :: avail) rest
   | Call (nm, args) :: rest ->
-      let clauses = clauses_of nm in
+      let clauses, formals = clauses_of nm in
       if clauses = [] then block clauses_of [] rest
       else begin
-        let base = lanc_base args in
+        let base = lanc_base formals nm args in
         let avail = List.fold_left (fun avail (k, (c : band)) ->
             let want = (fold (Add (base, c.lo)), fold (Add (base, c.hi))) in
             match List.partition (fun (k', r) -> k' = k && covers r want) avail with
@@ -96,10 +100,10 @@ and loop_check clauses_of entry_avail v lo hi body =
   (* calls of clause gadgets inside this body whose band is not delivered within the body are the loop's *)
   let try_inside () = try block clauses_of [] items; true with Invalid _ -> false in
   if try_inside () then () else begin
-    let calls = List.filter (function Call (nm, _) -> clauses_of nm <> [] | _ -> false) items in
+    let calls = List.filter (function Call (nm, _) -> fst (clauses_of nm) <> [] | _ -> false) items in
     match calls with
     | [ Call (nm, args) ] ->
-        let base = lanc_base args in
+        let base = lanc_base (snd (clauses_of nm)) nm args in
         let next = subst_env [ (v, Add (Var v, Lit 1)) ] base in
         let first = subst_env [ (v, lo) ] base in
         let presence = Sub (Lit 1, Sub (Lit 1, Sub (Sub (hi, Lit 1), Var v))) in
@@ -128,7 +132,7 @@ and loop_check clauses_of entry_avail v lo hi body =
             if not (List.exists (fun (k', r) -> k' = k && covers r want) entry_avail) then
               refuse "loop over `%s`: no delivered %s covers trip %s's band LogicalAncilla[%s,%s) before the loop" v
                 (Qec_print.magic_pretty k) (pretty lo) (pretty (fst want)) (pretty (snd want)))
-          (clauses_of nm);
+          (fst (clauses_of nm));
         (* nothing before the call in the body may touch the delivered band *)
         let rec before_call = function
           | Call (n', _) :: _ when n' = nm -> ()
@@ -140,8 +144,9 @@ and loop_check clauses_of entry_avail v lo hi body =
   end
 
 let validate (f : qec_file) : (unit, string) result =
-  let table = List.map (fun g -> (g.gname, g.gmagic_in)) f.gadgets in
-  let clauses_of nm = match List.assoc_opt nm table with Some c -> c | None -> [] in
+  (* a gadget's clauses, and its formals (to read a call's logical-ancilla base by name) *)
+  let table = List.map (fun g -> (g.gname, (g.gmagic_in, g.gformals))) f.gadgets in
+  let clauses_of nm = match List.assoc_opt nm table with Some s -> s | None -> ([], []) in
   try
     (* the callee neither allocates nor writes its clause blocks *)
     List.iter (fun g ->

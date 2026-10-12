@@ -99,4 +99,28 @@ let () =
   expect_refused "callee allocates its own clause blocks"
     (file ~gadgets:[ leaf ~body:"  alloc LogicalAncilla[0,1)\n  prepare |Y+> -> LogicalAncilla[0,1)" () ]
        [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call "0" ]);
+  (* A gadget with three family formals (Gidney2025's adder cells: Cold, LogicalAncilla, Hot2): the base is
+     the argument at `rv_logicalancillabase`, here 6, not the fifth from the end (the syndrome base, 0).  The
+     cells are called under the two exclusive one-trip loops of a ripple chain. *)
+  let leaf3 =
+    "gadget leaf[LogicData: 1, c: 0, ancilla: 0](a, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3*n + 9] LogicalAncilla, Surface[1] Hot) magic_in |CCZ> -> LogicalAncilla[0,3):\n  frame Z[LogicData[rv_database][0]]\n" in
+  let call3 lanc syn = Printf.sprintf "leaf(0, 0, 0, %s, %s, 0, LogicData, LogicalAncilla, Hot)" lanc syn in
+  let file3 lines =
+    header ^ "\n" ^ leaf3 ^ "\n"
+    ^ "program[LogicData: 1, c: 0, ancilla: 0] (Surface[1] LogicData, Surface[3*n + 9] LogicalAncilla, Surface[1] Hot):\n"
+    ^ String.concat "\n" (List.map (fun l -> "  " ^ l) lines) ^ "\n" in
+  expect_ok "three families: the base is the logical-ancilla formal's argument"
+    (file3 [ "alloc LogicalAncilla[6,9)"; "1 magic |CCZ> -> LogicalAncilla[6,9)"; call3 "6" "0" ]);
+  expect_refused "three families: a state delivered at the syndrome base's value"
+    (file3 [ "alloc LogicalAncilla[0,3)"; "1 magic |CCZ> -> LogicalAncilla[0,3)"; call3 "6" "0" ]);
+  expect_ok "three families: delivered in the trip, under the chain's two one-trip loops"
+    (file3 [ "for 0 <= j < n:";
+             "  for 0 <= g < 1 - (1 - j):";
+             "    alloc LogicalAncilla[j*3,j*3 + 3)";
+             "    1 magic |CCZ> -> LogicalAncilla[j*3,j*3 + 3)";
+             "    " ^ call3 "j*3" "j*5";
+             "  for 0 <= e < 1 - (1 - (1 - j)):";
+             "    alloc LogicalAncilla[j*3 + 3,j*3 + 6)";
+             "    1 magic |CCZ> -> LogicalAncilla[j*3 + 3,j*3 + 6)";
+             "    " ^ call3 "j*3 + 3" "j*5 + 2" ]);
   Printf.printf "magic_in: round trip exact; %d shapes accepted, %d refusal controls refused\n" !accepted !refused
