@@ -2,7 +2,7 @@
 
 [System resources](../README.md) · [Gap guide](../../README.md)
 
-The paper-root stages contain the whole Shor program, with the decoded lookup since 2026-10-11. The inputs below are the ones a compile of it reads. No compile of it has finished yet ([system resources](../README.md)).
+The paper-root stages contain the whole Shor program, with the decoded lookup since 2026-10-11. The inputs below are the ones a compile of it reads. The compile finishes since 2026-10-12 ([system resources](../README.md) has its record and the VM's state).
 
 ## Generate a fresh candidate
 
@@ -13,6 +13,14 @@ python scripts/regenerate_paper_listings.py --papers CainXu2026 --dump --out com
 ```
 
 The script reads the installed QEC stage, current machine, system contracts and paper-point inputs. It saves the candidate, checker logs and optional dump under scratch and does not install them. A successful compile still needs independent VM replay.
+
+On a machine with about 16 GB free, set the compiler's heap budget first; the script passes its environment to the compiler. Without it the compile is stopped for memory, although its data fit:
+
+```powershell
+$env:FORMALRV_HEAP_BUDGET_MB = 8500
+```
+
+The value is what the 32 GB development machine needed; a machine with more memory needs none.
 
 | Input | Meaning |
 |---|---|

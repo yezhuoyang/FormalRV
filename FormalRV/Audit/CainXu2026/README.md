@@ -29,9 +29,9 @@ The logarithmic number of logical layers helps only if the machine can perform t
 
 ## Read the result with its scope
 
-**No timed listing of the current program exists.** On 2026-10-11 the program's lookup was replaced by a decoded lookup: the address is copied by CNOT trees, decoded into one flag per table entry by `w` levels of parallel Toffolis, each entry is written by one fan-out, and the flags are uncomputed by measurement. This is the direction of the logarithmic-depth lookup the paper cites; the paper counts none of its extra qubits. The source, the logical-measurement stage and the LP24 stage in this folder are that program, and it is the only Cain–Xu program in the repository.
+**The current program compiles to a timed listing; the listing has no VM verdict yet and is not installed in this folder.** On 2026-10-11 the program's lookup was replaced by a decoded lookup: the address is copied by CNOT trees, decoded into one flag per table entry by `w` levels of parallel Toffolis, each entry is written by one fan-out, and the flags are uncomputed by measurement. This is the direction of the logarithmic-depth lookup the paper cites; the paper counts none of its extra qubits. The source, the logical-measurement stage and the LP24 stage in this folder are that program, and it is the only Cain–Xu program in the repository.
 
-The compiled listing and the runtime figures that stood here before (milestones M1–M8, 571,649.725 days at M6) belonged to the earlier unary-lookup program and were removed with it. The first staged compile of the current program was stopped by the shared machine's memory guard before the scheduler finished. Until a compile completes there is no runtime, no peak-qubit count and no VM verdict for Cain–Xu. [What ran and where it stopped](Resource/System/README.md)
+The compiled listing and the runtime figures that stood here before (milestones M1–M8, 571,649.725 days at M6) belonged to the earlier unary-lookup program and were removed with it. The installed stages compiled for the first time on 2026-10-12: 7,453,581 listing lines in 13 minutes, the compiler's checks passed with the open items its report lists. The compiler itself does not evaluate the program's end at the paper point, and the resource VM, which gives the runtime and the peak qubit count, has not finished on this listing: in 30 CPU-minutes it refused nothing and was stopped by its time limit. Until the VM returns a verdict there is no runtime and no peak-qubit count for Cain–Xu. [The compile, its report and the VM's state](Resource/System/README.md)
 
 The semantic proof covers every source row of the program, the decoded lookup's included; the top theorems take no hypothesis about a source row. [Semantic guide](Semantic/README.md)
 
@@ -45,4 +45,4 @@ Start with the [source](CainXu2026.prog) and its [semantic guide](Semantic/READM
 python scripts/regenerate_paper_listings.py --papers CainXu2026 --out compiler/_scratch/readme-cainxu-20261007
 ```
 
-On 2026-10-11 this compile did not finish within the memory left on the 32 GB development machine. The [provenance guide](Resource/System/Full/README.md) lists the inputs and the command of each stage.
+On the 32 GB development machine this compile needs the compiler's heap budget (`FORMALRV_HEAP_BUDGET_MB=8500` in the environment); it then takes 13 minutes and 10 GB. The [provenance guide](Resource/System/Full/README.md) lists the inputs and the command of each stage.
