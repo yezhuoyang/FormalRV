@@ -21,7 +21,11 @@ Gidney 2025 audit needs for its banded readout (finding S2 of
 docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, theorem T7 of
 docs/design/GIDNEY2025_S2_REPAIR.md). `kern_eq_prod` is the kernel as a product over its stages,
 `fourierK` the exact Fourier kernel the audit compares its readout with, and `normSq_exp_sub_exp_le`
-the distance of two phases by their angles. Finite sums only; no program object.
+the distance of two phases by their angles. The last section turns the operator distance into a
+distance of event masses: `sum_normSq_classes` (class sums as a Gram sum), `classAmp` and
+`sqrt_classMass_sub_le` (two pairs of readouts at operator distance `E` give roots of event masses
+within `E`, for class inputs of total squared norm at most one). Finite sums only; no program
+object.
 -/
 
 set_option autoImplicit false
@@ -528,10 +532,141 @@ noncomputable def fourierK (w r x : ℕ) : ℂ :=
   Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((x % 2 ^ w * r : ℕ) : ℂ) / (2 : ℂ) ^ w) /
     (Real.sqrt ((2 : ℝ) ^ w) : ℂ)
 
+/-! ## Masses by classes -/
+
+/-- The squared norms of the class sums of a family, summed over the classes, are a Gram sum over
+the pairs of members in one class. -/
+theorem sum_normSq_classes {ι κ : Type*} [DecidableEq κ] (S : Finset ι) (I : Finset κ)
+    (key : ι → κ) (α : ι → ℂ) (hkey : ∀ x ∈ S, key x ∈ I) :
+    ∑ i ∈ I, normSq (∑ x ∈ S, if key x = i then α x else 0) =
+      ∑ x ∈ S, ∑ x' ∈ S, if key x = key x' then (α x * (starRingEnd ℂ) (α x')).re else 0 := by
+  have h1 : ∀ i, normSq (∑ x ∈ S, if key x = i then α x else 0) =
+      ∑ x ∈ S, ∑ x' ∈ S,
+        if key x = i ∧ key x' = i then (α x * (starRingEnd ℂ) (α x')).re else 0 := by
+    intro i
+    have hz : ∀ z : ℂ, normSq z = (z * (starRingEnd ℂ) z).re := by
+      intro z
+      rw [Complex.mul_conj]
+      exact (Complex.ofReal_re _).symm
+    rw [hz, map_sum, sum_mul_sum, Complex.re_sum]
+    refine sum_congr rfl fun x _ => ?_
+    rw [Complex.re_sum]
+    refine sum_congr rfl fun x' _ => ?_
+    by_cases hx : key x = i <;> by_cases hx' : key x' = i <;> simp [hx, hx']
+  rw [sum_congr rfl fun i _ => h1 i, sum_comm (s := I) (t := S)]
+  refine sum_congr rfl fun x hx => ?_
+  rw [sum_comm (s := I) (t := S)]
+  refine sum_congr rfl fun x' _ => ?_
+  rw [sum_eq_single (key x)]
+  · by_cases h : key x = key x'
+    · rw [if_pos ⟨rfl, h.symm⟩, if_pos h]
+    · rw [if_neg (fun hh => h hh.2.symm), if_neg h]
+  · intro i _ hi
+    rw [if_neg (fun hh => hi hh.1.symm)]
+  · intro hni
+    exact absurd (hkey x hx) hni
+
+/-- a sum with at most one nonzero term: its squared norm is the sum of the squared norms -/
+theorem normSq_sum_ite_of_unique {ι : Type*} (A : Finset ι) (P : ι → Prop) [DecidablePred P]
+    (c : ℂ) (huniq : ∀ s ∈ A, ∀ s' ∈ A, P s → P s' → s = s') :
+    normSq (∑ s ∈ A, if P s then c else 0) = ∑ s ∈ A, if P s then normSq c else 0 := by
+  by_cases h : ∃ s ∈ A, P s
+  · obtain ⟨s0, hs0, hP⟩ := h
+    have e1 : (∑ s ∈ A, if P s then c else 0) = c :=
+      (sum_eq_single_of_mem s0 hs0 fun s hs hne =>
+        if_neg fun hPs => hne (huniq s hs s0 hs0 hPs hP)).trans (if_pos hP)
+    have e2 : (∑ s ∈ A, if P s then normSq c else 0) = normSq c :=
+      (sum_eq_single_of_mem s0 hs0 fun s hs hne =>
+        if_neg fun hPs => hne (huniq s hs s0 hs0 hPs hP)).trans (if_pos hP)
+    rw [e1, e2]
+  · have h0 : ∀ s ∈ A, ¬ P s := fun s hs hPs => h ⟨s, hs, hPs⟩
+    rw [sum_eq_zero fun s hs => if_neg (h0 s hs), sum_eq_zero fun s hs => if_neg (h0 s hs),
+      map_zero]
+
+/-- The amplitude of the readings `p.1 = r1 + 2^w1 · r2` on the class `p.2`, for two readouts `K1`,
+`K2` in sequence on the two data words of the class inputs `ψ`. -/
+noncomputable def classAmp (w1 w2 : ℕ) (K1 K2 : ℕ → ℕ → ℂ) (ψ : ℕ → ℕ → ℕ → ℂ) (p : ℕ × ℕ) : ℂ :=
+  ∑ x1 ∈ range (2 ^ w1), ∑ x2 ∈ range (2 ^ w2),
+    K1 (p.1 % 2 ^ w1) x1 * K2 (p.1 / 2 ^ w1) x2 * ψ p.2 x1 x2
+
+theorem classAmp_sub (w1 w2 : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → ℂ) (ψ : ℕ → ℕ → ℕ → ℂ)
+    (r1 r2 e0 : ℕ) (hr1 : r1 < 2 ^ w1) :
+    classAmp w1 w2 K1 K2 ψ (r1 + 2 ^ w1 * r2, e0) -
+        classAmp w1 w2 K1' K2' ψ (r1 + 2 ^ w1 * r2, e0) =
+      ∑ x1 ∈ range (2 ^ w1), ∑ x2 ∈ range (2 ^ w2),
+        (K1 r1 x1 * K2 r2 x2 - K1' r1 x1 * K2' r2 x2) * ψ e0 x1 x2 := by
+  have hm : (r1 + 2 ^ w1 * r2) % 2 ^ w1 = r1 := by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr1]
+  have hdv : (r1 + 2 ^ w1 * r2) / 2 ^ w1 = r2 := by
+    rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hr1, zero_add]
+  unfold classAmp
+  simp only [hm, hdv]
+  rw [← sum_sub_distrib]
+  refine sum_congr rfl fun x1 _ => ?_
+  rw [← sum_sub_distrib]
+  refine sum_congr rfl fun x2 _ => ?_
+  ring
+
+/-- ★ **Two pairs of readouts at a bounded operator distance give close event masses.** The
+readings are the words `M = r1 + 2^w1 · r2`; the event is any set of readings; the masses are summed
+over `T` classes whose inputs `ψ` have total squared norm at most `1`. -/
+theorem sqrt_classMass_sub_le (w1 w2 T : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → ℂ) (E : ℝ) (hE : 0 ≤ E)
+    (hd : ∀ ψ : ℕ → ℕ → ℂ,
+      ∑ r1 ∈ range (2 ^ w1), ∑ r2 ∈ range (2 ^ w2),
+          normSq (∑ x1 ∈ range (2 ^ w1), ∑ x2 ∈ range (2 ^ w2),
+            (K1 r1 x1 * K2 r2 x2 - K1' r1 x1 * K2' r2 x2) * ψ x1 x2) ≤
+        E ^ 2 * ∑ x1 ∈ range (2 ^ w1), ∑ x2 ∈ range (2 ^ w2), normSq (ψ x1 x2))
+    (ψ : ℕ → ℕ → ℕ → ℂ)
+    (hψ : ∑ e0 ∈ range T, ∑ x1 ∈ range (2 ^ w1), ∑ x2 ∈ range (2 ^ w2),
+      normSq (ψ e0 x1 x2) ≤ 1)
+    (good : ℕ → Prop) [DecidablePred good] :
+    Real.sqrt (∑ M ∈ range (2 ^ w1 * 2 ^ w2), if good M then
+        ∑ e0 ∈ range T, normSq (classAmp w1 w2 K1' K2' ψ (M, e0)) else 0) - E ≤
+      Real.sqrt (∑ M ∈ range (2 ^ w1 * 2 ^ w2), if good M then
+        ∑ e0 ∈ range T, normSq (classAmp w1 w2 K1 K2 ψ (M, e0)) else 0) := by
+  have hev : ∀ F : ℕ × ℕ → ℂ,
+      (∑ M ∈ range (2 ^ w1 * 2 ^ w2), if good M then
+        ∑ e0 ∈ range T, normSq (F (M, e0)) else 0) =
+        ∑ p ∈ (range (2 ^ w1 * 2 ^ w2)).filter good ×ˢ range T, normSq (F p) := by
+    intro F
+    rw [sum_product, sum_filter]
+  have key := sqrt_event_sub_le ((range (2 ^ w1 * 2 ^ w2)).filter good ×ˢ range T)
+    (range (2 ^ w1 * 2 ^ w2) ×ˢ range T)
+    (product_subset_product (filter_subset _ _) (Subset.refl _))
+    (classAmp w1 w2 K1 K2 ψ) (classAmp w1 w2 K1' K2' ψ)
+  have hall : ∑ p ∈ range (2 ^ w1 * 2 ^ w2) ×ˢ range T,
+      normSq (classAmp w1 w2 K1 K2 ψ p - classAmp w1 w2 K1' K2' ψ p) ≤ E ^ 2 := by
+    rw [sum_product, sum_comm (s := range (2 ^ w1 * 2 ^ w2)) (t := range T)]
+    calc ∑ e0 ∈ range T, ∑ M ∈ range (2 ^ w1 * 2 ^ w2),
+            normSq (classAmp w1 w2 K1 K2 ψ (M, e0) - classAmp w1 w2 K1' K2' ψ (M, e0))
+        ≤ ∑ e0 ∈ range T, E ^ 2 *
+            ∑ x1 ∈ range (2 ^ w1), ∑ x2 ∈ range (2 ^ w2), normSq (ψ e0 x1 x2) := by
+          refine sum_le_sum fun e0 _ => ?_
+          rw [sum_range_mul_split (2 ^ w1) (fun M => normSq (classAmp w1 w2 K1 K2 ψ (M, e0) -
+            classAmp w1 w2 K1' K2' ψ (M, e0))) (2 ^ w2),
+            sum_comm (s := range (2 ^ w2)) (t := range (2 ^ w1))]
+          refine le_of_eq_of_le ?_ (hd (ψ e0))
+          refine sum_congr rfl fun r1 hr1 => sum_congr rfl fun r2 _ => ?_
+          show normSq (classAmp w1 w2 K1 K2 ψ (r1 + 2 ^ w1 * r2, e0) -
+            classAmp w1 w2 K1' K2' ψ (r1 + 2 ^ w1 * r2, e0)) = _
+          rw [classAmp_sub w1 w2 K1 K1' K2 K2' ψ r1 r2 e0 (mem_range.mp hr1)]
+      _ = E ^ 2 * ∑ e0 ∈ range T,
+            ∑ x1 ∈ range (2 ^ w1), ∑ x2 ∈ range (2 ^ w2), normSq (ψ e0 x1 x2) :=
+          (mul_sum _ _ _).symm
+      _ ≤ E ^ 2 * 1 := mul_le_mul_of_nonneg_left hψ (sq_nonneg E)
+      _ = E ^ 2 := mul_one _
+  have hsq : Real.sqrt (∑ p ∈ range (2 ^ w1 * 2 ^ w2) ×ˢ range T,
+      normSq (classAmp w1 w2 K1 K2 ψ p - classAmp w1 w2 K1' K2' ψ p)) ≤ E :=
+    (Real.sqrt_le_sqrt hall).trans (le_of_eq (Real.sqrt_sq hE))
+  rw [hev (classAmp w1 w2 K1' K2' ψ), hev (classAmp w1 w2 K1 K2 ψ)]
+  linarith
+
 #verify_clean kern_eq_prod
 #verify_clean kern_iso
 #verify_clean kern_dist
 #verify_clean two_register
 #verify_clean normSq_exp_sub_exp_le
+#verify_clean sum_normSq_classes
+#verify_clean sqrt_classMass_sub_le
 
 end FormalRV.QParamSpec.BasisAdaptiveReadout
