@@ -625,6 +625,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name heap_budget)
+ (modules heap_budget)
+ (libraries formalrv_compile unix))
+
+(test
  (name recursive_record_context)
  (modules recursive_record_context)
  (libraries formalrv_compile)
