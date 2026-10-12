@@ -3571,7 +3571,7 @@ let collect_violations=ref false
 (* Walks whose refusal a caller may answer with a narrower or exact walk (a parametric walk, a walk
    over a loop's whole range): there a contract refusal is raised as usual, never collected. *)
 let speculation=ref 0
-let violations : ((string * string) * (string * Z.t * int * string)) list ref = ref []
+let violations : ((string * string) * (string * Z.t * Z.t * string)) list ref = ref []
 (* Per gadget whose contract check ran: instances checked, and the largest footprint, span and
    service peaks and the hull of the busy windows they were measured at. *)
 type contract_measure={mutable cinstances:int;
@@ -3598,8 +3598,8 @@ let maintenance_decode : (string * string) list list ref = ref []
 let maintenance_routing_undeclared=ref false
 let loc_count_only = Sys.getenv_opt "FORMALRV_VM_LOC_COUNT_ONLY" = Some "1"
 let budget_check line code label actual limit = if actual>limit && not loc_count_only then fail line code (Printf.sprintf "%s: reservation %d exceeds limit %d" label actual limit)
-let budget_check_z line code label actual limit = if Z.gt actual (Z.of_int limit) && not loc_count_only then
-  fail line code (Printf.sprintf "%s: reservation %s exceeds limit %d" label (Z.to_string actual) limit)
+let budget_check_z line code label actual limit = if Z.gt actual limit && not loc_count_only then
+  fail line code (Printf.sprintf "%s: reservation %s exceeds limit %s" label (Z.to_string actual) (Z.to_string limit))
 let sweep ?(bvol=Z.zero) ?(qvol=Z.zero) ?(qbvol=Z.zero) ?(opc=Array.make nopc Z.zero) ?lower events finish ops calls loops compressed =
   let events=List.sort(fun a b->let c=Z.compare a.at b.at in if c<>0 then c else
     let c=compare a.line b.line in if c<>0 then c else compare a.memory b.memory) events in
@@ -4033,6 +4033,16 @@ let interpret source =
        | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
      constant line key (eval line env bounds e)
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
+ (* A contract's `runtime`, in ns: a natural of any size. A span is computed as one (an hours-long
+    schedule times a loop of a million trips passes 2^62 ns, 146 years), and a declared limit must be
+    able to state what is computed. Every other contract field is a machine quantity (qubits,
+    services, windows) and stays a native integer. *)
+ let spec_runtime line env bounds spec = match List.assoc_opt "runtime" spec with
+   | Some e->
+     (match List.find_opt (fun (_,s)->s==spec) source.specs with
+       | Some (name,_) -> Hashtbl.replace spec_reads (name,"runtime") () | None -> ());
+     constant_z line "runtime" (eval line env bounds e)
+   | None->fail line "MISSING_SPEC" "missing field runtime" in
  let factory=List.assoc_opt "factory" source.specs in
  let factory_ccz=List.assoc_opt "factory_ccz" source.specs in
  let factory_autoccz=List.assoc_opt "factory_autoccz" source.specs in
@@ -4353,16 +4363,16 @@ let interpret source =
        | Error _ | Split_loop _ | Not_found -> footprint,false,"site_not_placed") in
      (match List.assoc_opt "qubits" spec with
       | Some _->let limit=spec_value line local bounds spec "qubits" in
-        if Z.gt footprint (Z.of_int limit) then contract_refusal line "GADGET_BUDGET" name "qubits" footprint limit
+        if Z.gt footprint (Z.of_int limit) then contract_refusal line "GADGET_BUDGET" name "qubits" footprint (Z.of_int limit)
           (Printf.sprintf "%s qubit footprint: reservation %s exceeds limit %d" name (Z.to_string footprint) limit)
       | None->());
      (match List.assoc_opt "returned_ancilla_qubits" spec with Some _ when !validate_resources ->
        if not(Z.equal (Z.of_int (spec_value line local bounds spec "returned_ancilla_qubits")) (site_count line s.ports.returned)) then
          fail line "GADGET_RETURN_SPEC" (name^": declared returned storage differs from checked allocation identities") | _->());
      (match List.assoc_opt "runtime" spec with
-      | Some _->let limit=spec_value line local bounds spec "runtime" in
-        if Z.gt duration (Z.of_int limit) && not loc_count_only then contract_refusal line "GADGET_BUDGET" name "runtime" duration limit
-          (Printf.sprintf "%s: reservation %s exceeds limit %d" (name^" runtime") (Z.to_string duration) limit)
+      | Some _->let limit=spec_runtime line local bounds spec in
+        if Z.gt duration limit && not loc_count_only then contract_refusal line "GADGET_BUDGET" name "runtime" duration limit
+          (Printf.sprintf "%s: reservation %s exceeds limit %s" (name^" runtime") (Z.to_string duration) (Z.to_string limit))
       | None->());
      let present=Array.map(fun k->List.mem_assoc k spec)service_fields in
      if Array.exists Fun.id present && not(Array.for_all Fun.id present) then fail line "GADGET_PROFILE" (name^": incomplete six-service reservation");
@@ -4377,7 +4387,7 @@ let interpret source =
        Hashtbl.replace measured_footprint name (Z.max footprint (Option.value ~default:Z.zero (Hashtbl.find_opt measured_footprint name)));
        let profile=Array.map(spec_value line local bounds spec)service_fields in
        Array.iteri(fun i n->if n>profile.(i) && not loc_count_only then
-         contract_refusal line "GADGET_PROFILE_NOT_ADMITTED" name service_fields.(i) (Z.of_int n) profile.(i)
+         contract_refusal line "GADGET_PROFILE_NOT_ADMITTED" name service_fields.(i) (Z.of_int n) (Z.of_int profile.(i))
            (Printf.sprintf "%s: reservation %d exceeds limit %d" (name^" "^service_fields.(i)^" conservative upper bound") n profile.(i)))s.services;
        (* The declared service window [lo, hi) from the gadget's start, 0 <= lo <= hi <= runtime: the
           measured busy window must lie inside it. Sound for the caller: it is charged peaks at
@@ -4390,13 +4400,13 @@ let interpret source =
            if Z.sign lo<0 then fail line "GADGET_WINDOW" (name^": declared service window "^text^" starts before the gadget");
            if Z.gt lo hi then fail line "GADGET_WINDOW" (name^": declared service window "^text^" ends before it starts");
            let bound,what=match List.assoc_opt "runtime" spec with
-             | Some _ -> Z.of_int (spec_value line local bounds spec "runtime"),"declared runtime"
+             | Some _ -> spec_runtime line local bounds spec,"declared runtime"
              | None -> duration,"declared span" in
            if Z.gt hi bound then fail line "GADGET_WINDOW"
              (Printf.sprintf "%s: declared service window %s ends after the %s %s" name text what (Z.to_string bound));
            (match measured_window with
             | Some (m0,m1) when (Z.lt m0 lo || Z.gt m1 hi) && not loc_count_only ->
-              contract_refusal line "GADGET_WINDOW" name "service_window" m1 (Z.to_int hi)
+              contract_refusal line "GADGET_WINDOW" name "service_window" m1 hi
                 (Printf.sprintf "%s: busy window [%s, %s) outside declared %s" name (Z.to_string m0) (Z.to_string m1) text);
               (* only when collecting: the caller is charged over both *)
               Some (Z.min lo m0,Z.max hi m1)
@@ -5931,7 +5941,7 @@ let interpret source =
                stays an upper bound; it is computed only where the interval would refuse. *)
             let d=match List.assoc_opt name source.specs with
               | Some spec when List.mem_assoc "runtime" spec ->
-                (match (try Some (Z.of_int (spec_value line local bounds spec "runtime")) with Error _ -> None) with
+                (match (try Some (spec_runtime line local bounds spec) with Error _ -> None) with
                  | Some limit when Z.gt d limit ->
                    (match domain_max line bounds sp with
                     | Some m when Z.lt (q_ceil m) d -> diag_bump diag_partitions (Printf.sprintf "span-pointwise line %d" line); q_ceil m
@@ -6687,7 +6697,7 @@ let interpret source =
  (match List.assoc_opt "program" source.specs with
  | None->fail 0 "MISSING_SPEC" "missing spec program"
  | Some spec->budget_check 0 "PROGRAM_BUDGET" "program qubits upper bound" peak (spec_value 0 source.env [] spec "qubits");
-   budget_check_z 0 "PROGRAM_BUDGET" "program runtime upper bound" s.finish (spec_value 0 source.env [] spec "runtime"));
+   budget_check_z 0 "PROGRAM_BUDGET" "program runtime upper bound" s.finish (spec_runtime 0 source.env [] spec));
  (match List.assoc_opt "program" source.specs with
   | Some spec when List.mem_assoc "classical_memory" spec ->
     let b=spec_value 0 source.env [] spec "classical_memory" in
@@ -7057,7 +7067,7 @@ let () =
      @ (if not (!require_specs || !report_contracts) then [] else ["contracts",contracts_json ()])
      @ (if not !collect_violations then [] else ["contract_violations","["^String.concat "," (List.map (fun ((gadget,field),(code,measured,limit,message))->
          obj["gadget",json_string gadget;"field",json_string field;"code",json_string code;"measured",Z.to_string measured;
-             "limit",json_int limit;"message",json_string message]) (List.sort compare !violations))^"]"])));exit 2
+             "limit",Z.to_string limit;"message",json_string message]) (List.sort compare !violations))^"]"])));exit 2
  | Sys_error message->print_endline(obj["status",json_string "ERROR";"code",json_string "IO";"message",json_string message;"protocol_findings",pf_json None]);exit 2
  | Time_limit(line,message)->
    print_endline(obj["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;

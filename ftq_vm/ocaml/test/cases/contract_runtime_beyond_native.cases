@@ -1,0 +1,36 @@
+listing l1
+| machine { qubits: 256 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec slow:
+|   resource { qubits: 64 total, runtime: 50000000000000000000 ns }
+| gadget slow[data: 64, ancilla: 0, c: 0, syndrome: 0](d) spans 47000000000000000000 ns:
+|   for 0 <= i < 47000000 every 1000000000000 ns:
+|     @0 ns H data[d]
+| spec program:
+|   resource { qubits: 64 total, runtime: 50000000000000000000 ns }
+| program[data: 64, ancilla: 0, c: 0, syndrome: 0]:
+|   @0 ns call slow(3)
+
+case contract_runtime_above_the_native_range
+  of l1
+  note a gadget of 47,000,000 trips of 1,000 s spans 4.7e19 ns, above 2^62 ns (146 years); its contract and the program's state 5e19 ns. A contract's runtime is read as a natural of any size (every other field stays a native integer); before, the limit itself was refused ARITHMETIC_OVERFLOW, so no contract could admit such a span
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=47000000000000000000 peak_qubits_upper_bound=64 dynamic_instruction_count=47000000 services=1,0,0,0,0,0 no-findings
+
+case contract_runtime_above_the_native_range.gadget_limit_below_the_span
+  of l1
+  line 5 |   resource { qubits: 64 total, runtime: 40000000000000000000 ns }
+  note the gadget's contract states 4e19 ns: refused at the call, the two numbers printed digit for digit
+  expect status=ERROR code=GADGET_BUDGET line=12
+
+case contract_runtime_above_the_native_range.program_limit_below_the_span
+  of l1
+  line 10 |   resource { qubits: 64 total, runtime: 40000000000000000000 ns }
+  note the program's contract states 4e19 ns: refused at the program's end
+  expect status=ERROR code=PROGRAM_BUDGET line=0
+
+case contract_runtime_above_the_native_range.limit_that_fits_a_native_integer
+  of l1
+  line 5 |   resource { qubits: 64 total, runtime: 4000000000000000000 ns }
+  note a limit that fits a native integer is compared as before: GADGET_BUDGET with the message it had
+  expect status=ERROR code=GADGET_BUDGET line=12
