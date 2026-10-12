@@ -102,11 +102,9 @@ gadget MAJ[LogicData: m + rec, c: 216216, ancilla: 216491](qecParam5, b, cw, rv_
     frame on c[378,405) X[LogicData[rv_database + cw][0]]
   when c[187,189):
     frame on c[241,243) X[LogicData[rv_database + cw][0]]
-  frame on c[405,432) Z[LogicData[rv_database + b][0]]
-  when c[187,189):
+  when ¬c[187,189):
     frame on c[405,432) Z[LogicData[rv_database + b][0]]
-  frame on c[459,486) X[LogicData[rv_database + cw][0]]
-  when c[187,189):
+  when ¬c[187,189):
     frame on c[459,486) X[LogicData[rv_database + cw][0]]
   when c[241,243):
     frame on c[540,567) Z[LogicData[rv_database + qecParam5][0]]
@@ -116,11 +114,9 @@ gadget MAJ[LogicData: m + rec, c: 216216, ancilla: 216491](qecParam5, b, cw, rv_
     frame on c[486,513) X[LogicData[rv_database + cw][0]]
   when c[241,243):
     frame on c[187,189) X[LogicData[rv_database + cw][0]]
-  frame on c[513,540) Z[LogicData[rv_database + qecParam5][0]]
-  when c[241,243):
+  when ¬c[241,243):
     frame on c[513,540) Z[LogicData[rv_database + qecParam5][0]]
-  frame on c[567,594) X[LogicData[rv_database + cw][0]]
-  when c[241,243):
+  when ¬c[241,243):
     frame on c[567,594) X[LogicData[rv_database + cw][0]]
   when c[295,297):
     frame on c[648,675) Z[LogicData[rv_database + qecParam5][0]]
@@ -130,11 +126,9 @@ gadget MAJ[LogicData: m + rec, c: 216216, ancilla: 216491](qecParam5, b, cw, rv_
     frame on c[594,621) Z[LogicData[rv_database + b][0]]
   when c[295,297):
     frame on c[187,189) Z[LogicData[rv_database + b][0]]
-  frame on c[621,648) Z[LogicData[rv_database + qecParam5][0]]
-  when c[295,297):
+  when ¬c[295,297):
     frame on c[621,648) Z[LogicData[rv_database + qecParam5][0]]
-  frame on c[675,702) Z[LogicData[rv_database + b][0]]
-  when c[295,297):
+  when ¬c[295,297):
     frame on c[675,702) Z[LogicData[rv_database + b][0]]
   when c[187,189):
     frame on c[241,243) X[LogicData[rv_database + cw][0]]

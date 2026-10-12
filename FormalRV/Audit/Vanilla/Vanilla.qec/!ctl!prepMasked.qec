@@ -80,11 +80,9 @@ gadget !ctl!prepMasked[LogicData: m + rec, c: bits*118503, ancilla: bits*118101]
         frame on c[b*567 + 243,b*567 + 270) X[LogicData[rv_database + b*2 + base + 2][0]]
       when c[b*567 + 52,b*567 + 54):
         frame on c[b*567 + 106,b*567 + 108) X[LogicData[rv_database + b*2 + base + 2][0]]
-      frame on c[b*567 + 270,b*567 + 297) Z[LogicData[rv_database + flag][0]]
-      when c[b*567 + 52,b*567 + 54):
+      when ¬c[b*567 + 52,b*567 + 54):
         frame on c[b*567 + 270,b*567 + 297) Z[LogicData[rv_database + flag][0]]
-      frame on c[b*567 + 324,b*567 + 351) X[LogicData[rv_database + b*2 + base + 2][0]]
-      when c[b*567 + 52,b*567 + 54):
+      when ¬c[b*567 + 52,b*567 + 54):
         frame on c[b*567 + 324,b*567 + 351) X[LogicData[rv_database + b*2 + base + 2][0]]
       when c[b*567 + 106,b*567 + 108):
         frame on c[b*567 + 405,b*567 + 432) Z[LogicData[rv_database + __cw][0]]
@@ -94,11 +92,9 @@ gadget !ctl!prepMasked[LogicData: m + rec, c: bits*118503, ancilla: bits*118101]
         frame on c[b*567 + 351,b*567 + 378) X[LogicData[rv_database + b*2 + base + 2][0]]
       when c[b*567 + 106,b*567 + 108):
         frame on c[b*567 + 52,b*567 + 54) X[LogicData[rv_database + b*2 + base + 2][0]]
-      frame on c[b*567 + 378,b*567 + 405) Z[LogicData[rv_database + __cw][0]]
-      when c[b*567 + 106,b*567 + 108):
+      when ¬c[b*567 + 106,b*567 + 108):
         frame on c[b*567 + 378,b*567 + 405) Z[LogicData[rv_database + __cw][0]]
-      frame on c[b*567 + 432,b*567 + 459) X[LogicData[rv_database + b*2 + base + 2][0]]
-      when c[b*567 + 106,b*567 + 108):
+      when ¬c[b*567 + 106,b*567 + 108):
         frame on c[b*567 + 432,b*567 + 459) X[LogicData[rv_database + b*2 + base + 2][0]]
       when c[b*567 + 160,b*567 + 162):
         frame on c[b*567 + 513,b*567 + 540) Z[LogicData[rv_database + __cw][0]]
@@ -108,11 +104,9 @@ gadget !ctl!prepMasked[LogicData: m + rec, c: bits*118503, ancilla: bits*118101]
         frame on c[b*567 + 459,b*567 + 486) Z[LogicData[rv_database + flag][0]]
       when c[b*567 + 160,b*567 + 162):
         frame on c[b*567 + 52,b*567 + 54) Z[LogicData[rv_database + flag][0]]
-      frame on c[b*567 + 486,b*567 + 513) Z[LogicData[rv_database + __cw][0]]
-      when c[b*567 + 160,b*567 + 162):
+      when ¬c[b*567 + 160,b*567 + 162):
         frame on c[b*567 + 486,b*567 + 513) Z[LogicData[rv_database + __cw][0]]
-      frame on c[b*567 + 540,b*567 + 567) Z[LogicData[rv_database + flag][0]]
-      when c[b*567 + 160,b*567 + 162):
+      when ¬c[b*567 + 160,b*567 + 162):
         frame on c[b*567 + 540,b*567 + 567) Z[LogicData[rv_database + flag][0]]
       when c[b*567 + 52,b*567 + 54):
         frame on c[b*567 + 106,b*567 + 108) X[LogicData[rv_database + b*2 + base + 2][0]]

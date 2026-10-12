@@ -54,7 +54,7 @@ between the machines. The rule is ours; another rule is another machine file.
 
 | Check | Result |
 |---|---|
-| The carried preconditions of the code-level stage at this point (`check_qec_requires Vanilla.qec --inputs rsa2048.inputs`) | 119 hold, 0 fail, 6 not decidable by the tool: they bound the proof model's dimension `dim`, which no input binds |
+| The carried preconditions of the code-level stage at this point (`check_qec_requires Vanilla.qec --inputs rsa2048.inputs`) | 101 hold, 0 fail, 6 not decidable by the tool: they bound the proof model's dimension `dim`, which no input binds |
 | md5 of `rsa2048.inputs` | `12bf2b8b36906c8b3089c809b2589e06` |
 | md5 of `register_tiles.machine` | `2bad79222db8db9c0a135e2c9b710952` |
 | md5 of the title machine | `74ad0daf8d61e82952a965770563eca9` |

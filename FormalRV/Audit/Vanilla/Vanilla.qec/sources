@@ -27,9 +27,6 @@ MAJinv.qec
 !ctl!UMA.qec
 !ctl!umaChainRev.qec
 !ctl!MAJ.qec
-spacelikeFirst_!ctl!MAJ.qec
-spacelikeTrip_!ctl!MAJ.qec
-spacelikeLast_!ctl!MAJ.qec
 !ctl!majChain.qec
 !ctl!adder.qec
 !ctl!prepMasked.qec
@@ -37,9 +34,6 @@ spacelikeLast_!ctl!MAJ.qec
 !ctl!qubitSwap.qec
 !ctl!revRegSwap.qec
 !ctl!encodeAdapter.qec
-spacelikeFirst_MAJ.qec
-spacelikeTrip_MAJ.qec
-spacelikeLast_MAJ.qec
 majChain.qec
 umaChainRev.qec
 qftInv.qec
