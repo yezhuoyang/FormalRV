@@ -145,9 +145,10 @@ one decision or one port:
   against the proved `resource` lines of `RESOURCE_LEDGER.md`. The paper side cannot be ported; the comparison can.
 - `scripts/tests/test_ge2021_{explicit_rotations,folded_tables,padded_arithmetic,recycled_exponents}.py` and
   `scripts/tests/test_system_contract_input.py`: with the GE2021 tools they import, and with the Python VM.
-- `compiler/test/{test_external_codes_cli,test_qec_sys_preflight}.py`: Python tests of the compiler's command line that
-  CI does not run and that look for private build directories; they are to become dune tests of `compiler/test` or go,
-  the compiler lane's call. `compiler/examples/multicode/check_actual_codes.py` likewise.
+- `compiler/examples/multicode/check_actual_codes.py`: an experiment that imports the Python VM and calls the old
+  `qec_sys` chain from a private build directory; CI does not run it. It goes with the Python VM (compiler lane,
+  2026-10-11). The two Python tests of the compiler's command line that stood here are dune tests since 2026-10-11:
+  `compiler/test/external_codes_cli` and `compiler/test/qec_sys_preflight`.
 - `ftq_vm/differential/oracle_c.py` (how much the Python VM reads of the harness's listings): claimed with its folder by
   formalrv-70; it goes with the Python VM.
 

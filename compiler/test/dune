@@ -1428,3 +1428,17 @@
  (name c4_routes)
  (modules c4_routes)
  (libraries formalrv_compile))
+
+(test
+ (name external_codes_cli)
+ (modules external_codes_cli)
+ (libraries formalrv_compile unix)
+ (action (run %{test} %{exe:../bin/prepare_qec.exe})))
+
+(test
+ (name qec_sys_preflight)
+ (modules qec_sys_preflight)
+ (deps fixtures/translation/LoopBorrowedMaintenance.qppm)
+ (libraries formalrv_compile unix)
+ (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys.exe}
+   fixtures/translation/LoopBorrowedMaintenance.qppm)))
