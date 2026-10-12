@@ -35,9 +35,13 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   the same recipe gave 15.35 d before the repair, and the 0.04 d are the 56 more primes. Every other
   figure of this report, the decomposition below included, is of the program before the repair.
 - **With the logical-ancilla blocks' rounds proved local too** (2026-10-11, owner decision; sections 2.11
-  and 6), the current point is [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md): no round of the surface code requests a
+  and 6), the point is [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md): no round of the surface code requests a
   route, which costs 1,311 more qubits at the peak. **14.69 d and 1,055,525 peak qubits** on 1,056,000
   qubits, 5.6% over the paper's one million.
+- **With releases not moved late** (2026-10-12, owner decision), the current point is
+  [`Counterfactual_q1048k_prompt_releases`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md): the staged option `prompt-releases` leaves a factory's workspace
+  release where the scheduler first put it, which takes 7,786 qubits off the peak. **14.68 d and 1,047,739
+  peak qubits** on 1,048,000 qubits, 4.8% over the paper's one million. One prime is 58,470,463,800 ns.
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,

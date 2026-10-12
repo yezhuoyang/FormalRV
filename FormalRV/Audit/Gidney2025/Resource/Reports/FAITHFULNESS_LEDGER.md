@@ -30,9 +30,9 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,055,525 peak at the current point (no round of the surface code routed, 2026-10-11), VM-validated on 1,056,000 qubits. With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,047,739 peak at the current point (no round of the surface code routed, releases not moved late, 2026-10-12), VM-validated on 1,048,000 qubits. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 14.69 d with no round of the surface code routed, on 1,056,000 qubits (current point, 2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 14.68 d with no round of the surface code routed and releases not moved late, on 1,048,000 qubits (current point, 2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -695,6 +695,22 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - Compiled for 1,055,000 qubits the VM refuses the listing: 1,311 more qubits are live at the peak
     (1,055,525). On 1,056,000 qubits it validates at 1,269,245,457,103,649 ns = **14.69 d and 1,055,525 peak
     qubits** (15.39 d at the point before: −4.56%), one factory at a time, 1,167 decoders. That is
-    [`../Inputs/Counterfactual_q1056k_ancilla_local/`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md), the current point.
+    [`../Inputs/Counterfactual_q1056k_ancilla_local/`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md), the current point until 2026-10-12.
   - What it rests on: the check's proofs are the compiler's own; the Lean side has the arithmetic facts the
     prover uses, not the check. The VM of the verdict does not check that a round is local.
+- **Releases not moved late; the current point (2026-10-12, owner decision).** The scheduler's late placement
+  (`late-items`) moved every item that holds no ancillas of its own as late as the items after it allow,
+  releases included. A release moved later frees nothing sooner; it keeps its ancillas live, and counted in
+  the peak, for longer: the adder cell held its factory's workspace (24,336 qubits) for the whole cell,
+  490 µs, where the state is delivered after 150 µs. That excess was ours.
+  - The staged option `prompt-releases` (compiler `eb915f5c`, passes document F69) leaves a release where the
+    list scheduler put it. Without the option every listing is byte for byte what it was (seven reference
+    listings, formalrv-17's round).
+  - With it, the recipe of the point before validates with 7,786 fewer qubits at the peak, on three machines:
+    1,048,000 qubits at 1,268,697,381,020,629 ns = **14.68 d and 1,047,739 peak qubits**, 1,131 decoders;
+    1,056,000 qubits at 1,268,361,976,047,829 ns; 1,064,000 qubits at 1,268,224,813,020,629 ns; the same
+    peak in all three. The first is [`../Inputs/Counterfactual_q1048k_prompt_releases/`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md), the current point:
+    4.8% over the paper's one million qubits, where the point before was 5.6%.
+  - The time does not fall (-0.04%): the adder cells do not overlap on any of the three machines.
+  - The compile-time check of overlapping loops (C6) leaves 155 loops to the VM where it left 92; none is
+    not proved, and the VM checks the allocation lifetimes on its own.
