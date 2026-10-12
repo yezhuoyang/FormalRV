@@ -157,6 +157,29 @@ listing under the default and under the switch.
 memory beside other work, every one-`case` gadget is cut to a chosen set of arm labels (a selector outside them selects
 nothing). It is a different program of the same nesting: no figure from it is a Cain–Xu figure.
 
+**Measured, 2026-10-12 (i9-13900F, one core; binary of commit 498f9dcb, source digest c3df7995).**
+
+| Run | Result | cpu | Memory |
+|---|---|---|---|
+| The whole one-zone listing (the compiler's output, md5 ec4a7ec0, 1,480 arms) at the paper point | ended by itself: `GADGET_BUDGET: cxModExp runtime: reservation 99553134567845640000 exceeds limit 4000000000000000000` at the program's call of cxModExp | 2,748 s (wall 2,872 s) | 8.8 GB |
+| The same listing and point on the VM with the arm memo only | stopped by hand in the last step of the preparation, no refusal | 6,050 s without reaching cxModExp | 8.4 GB |
+| The whole program, arms cut to 200, the read loop by distance, paper point (a scout: no figure) | the same refusal, same digits | 652 s | 4.3 GB |
+| The whole program, arms cut to 200, at two reduced points whose runtime fits the contract (606 multiplications of 16 windows; 20 multiplications of 418 windows; an 11-trip inverse QFT) | RESOURCE_VALIDATED, findings complete | 663 s and 649 s | under 5 GB |
+| The cut listing (first multiplication), arms cut to 178, point G1: as it is, in check mode, with the four switches set | RESOURCE_VALIDATED three times, equal in every field but the work counters; no check line | 556, 866 and 1,095 s | 4.1 to 4.3 GB |
+| Gidney2025 current point; GE2021 | the recorded verdicts (the three work counters differ; Gidney2025 also with fresh loop names and with the four switches set) | 258 to 282 s; 1,627 s | 8.3 to 9.3 GB; 8.6 GB |
+
+The first row is the VM's first verdict on the installed Cain–Xu program at the paper point: the exponentiation as compiled
+spans 9.96e19 ns (3,155 years; one lookup-addition is scheduled at 195,888 s), above the 4e18 ns the contracts carry, which was
+also the largest limit a contract could state while its runtime was read as a native integer (a contract's times are naturals
+of any size since 07a61028; the staged compiler's reader has the same limit). What the contracts should say is not a matter of
+the VM. The runs of rows 3 to 5 were made by the Cain–Xu lane (formalrv-b2).
+
+Where the time of the first row still is: the ladders, 1,080 of 2,748 s in fanLadderX alone. A one-`case` gadget is walked once
+per call depth (a parametric walk's symbols carry the depth, so the arms' keys do), and a range of a register takes its own set
+of arms, whose join is built from the kept arms each time (175 kept joins used against 194,163 arms reused). Keys free of the
+depth and a join that does not pass over every window of every arm are the two changes left; the 18 walks of a ladder under an
+abstracted selector, which are declined every time (the summary names the selector), are a third.
+
 **The inverse QFT.** Its cost is not in these gadgets. A rotation is 320 to 412 items; a two-wire item gadget (2,690 to 5,376
 lines) reaches a ladder's selector through both wires, so the wires stay numbers in its key, and it is walked once per pair
 of wires: 3,029 values of the index times up to 31 distances times four item gadgets at 80 to 300 ms each, about 13 hours.
