@@ -29,7 +29,7 @@ Here assertions include coherent amplitudes, clean work registers and measuremen
 
 ## What the success bound means
 
-The ideal useful-outcome mass $`p_{\rm ideal}`$ is at least `1/6`. The success theorem names three hypotheses besides the source requirements ([TopAssumption2](Composition/TopAssumption2.lean)):
+The ideal useful-outcome mass $`p_{\rm ideal}`$ is at least `1/6`. The success theorem names two hypotheses besides the source requirements ([TopAssumption2](Composition/TopAssumption2.lean)):
 
 - `Assumption2 u`, **the paper’s Assumption 2**, stated on the instance’s ideal masked state read by the exact Fourier transform: a mask covering the share $`S = 2^{\rm maskBits}/(N \gg t)`$ of the output space costs at most the factor $`1-S`$,
 
@@ -38,8 +38,9 @@ The ideal useful-outcome mass $`p_{\rm ideal}`$ is at least `1/6`. The success t
 ```
 
   No program object appears in it. The paper supports it numerically and does not prove it; neither does this audit.
-- `ReadoutGap u`, which is **not an assumption of the paper** but a statement still to be proved here (theorem T7 of the [repair design](../../../../docs/design/GIDNEY2025_S2_REPAIR.md)): reading the ideal masked state with the program’s banded readout instead of the exact transform loses at most $`\eta = 2\pi(m_x+m_y)/2^{\rm gradBits}`$ in the root of the mass. Proved of it: the program’s two readouts are within $`\eta`$ of the two exact Fourier transforms on every joint input ([TopReadoutGap](Composition/TopReadoutGap.lean)); not proved: the branch of the ideal word written through those readouts.
 - `SuccessMargin u`, a numeric inequality on the instance’s parameters, proved at the RSA-2048 point.
+
+The readout gap is not a hypothesis. Reading the ideal masked state with the program’s banded readout instead of the exact transform loses at most $`\eta = 2\pi(m_x+m_y)/2^{\rm gradBits}`$ in the root of the mass: this is theorem T7 of the [repair design](../../../../docs/design/GIDNEY2025_S2_REPAIR.md), proved from the source requirements ([TopReadoutGap](Composition/TopReadoutGap.lean), `readoutGap_of_top`). The definition of the ideal masked mass is checked against the Ekerå–Håstad probability: with no mask and no truncation it is $`p_{\rm ideal}`$ (theorem T8, [TopAssumption2Faithful](Composition/TopAssumption2Faithful.lean)).
 
 With the proved distance of the program’s masked state from the ideal one (T1–T6, $`2\delta/W`$ in squared norm),
 

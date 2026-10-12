@@ -2,11 +2,14 @@
 
 [Paper audit](../../README.md) · [semantic guide](../README.md)
 
-Assemble the prime loop, final cleanup, state preparation and Fourier readout from their contracts. The top state row and outcome theorem are separate. The outcome theorem (`top_outcomes_of_assumption2`, [TopRow4](TopRow4.lean)) names three hypotheses besides the parsed `requires`:
+Assemble the prime loop, final cleanup, state preparation and Fourier readout from their contracts. The top state row and outcome theorem are separate. The outcome theorem (`top_outcomes_of_assumption2`, [TopRow4](TopRow4.lean)) names two hypotheses besides the parsed `requires`:
 
 - `Assumption2 u` is **the paper’s Assumption 2** (main.tex l.785-792), stated on the instance’s ideal masked state read by the exact Fourier transform ([TopAssumption2](TopAssumption2.lean)): `(1 − S)·idealMass ≤ maskedIdealMass`, with `S = 2^maskBits/(N >> t)`. The paper supports it numerically and does not prove it; neither does this audit.
-- `ReadoutGap u` is **not an assumption of the paper**: it is theorem T7 of the S2 repair, `√maskedIdealMass − 2π·(mx + my)/2^gradBits ≤ √(mass of the ideal word under the program’s banded readout)`, a statement still to be proved here. Its readout part is proved: adaptive phase readouts are isometries, and at operator distance at most the sum of their stage phase differences ([AdaptiveReadout](../../../../QParamSpec/Basis/AdaptiveReadout.lean)); the program’s two readouts, written as such kernels, are within `2π·(mx + my)/2^gradBits` of the two exact Fourier transforms on every joint input ([TopReadoutGap](TopReadoutGap.lean): `ampK_eq_kern`, `top_readout_dist`, over [QftReadPhaseBanded](../Readout/Fourier/QftReadPhaseBanded.lean)). What is left is the closed form of a branch of the ideal word through these kernels, the same form of `maskedIdealMass`, and the step to the two square roots (listed in the head of [TopReadoutGap](TopReadoutGap.lean)).
 - `SuccessMargin u` is a numeric inequality on the instance’s parameters, proved at the RSA-2048 point.
+
+**The readout gap (S2 stage 6, theorem T7) is proved, not assumed.** [TopReadoutGap](TopReadoutGap.lean), `readoutGap_of_top`: from the parsed `requires`, `√maskedIdealMass − 2π·(mx + my)/2^gradBits ≤ √(mass of the ideal word under the program’s banded readout)`. The readouts: adaptive phase readouts are isometries, and at operator distance at most the sum of their stage phase differences ([AdaptiveReadout](../../../../QParamSpec/Basis/AdaptiveReadout.lean)); the program’s two readouts, written as such kernels, are within `2π·(mx + my)/2^gradBits` of the two exact Fourier transforms on every joint input (`ampK_eq_kern`, `top_readout_dist`, over [QftReadPhaseBanded](../Readout/Fourier/QftReadPhaseBanded.lean)). The labels: the two data words of a member’s label are the two words of its exponent (`xw_Q1_mz`, `xw_Q2_mz`); after the readouts the label does not read the exponent and holds the accumulator word on the measured stage’s records (`labK_congr`, `labK_rec`), so a branch is a sum over the accumulator words of squared class sums (`wordVec_normSq_classes`). Both masses are then sums of the same class inputs through the program’s kernels and through the exact ones (`wordMassOn_eq_class`, `maskedIdealMassOn_eq_class`), and the operator distance bounds the difference of their roots (`AdaptiveReadout.sqrt_classMass_sub_le`). It uses the layout and width conjuncts (`TopNum`) and the mask conjuncts (`2^maskBits ≤ trunc ≤ 2^f`, `trunc = Mtrunc(modN, shT) ≥ 1`); no numeric side condition.
+
+**The ideal masked mass is the Ekerå–Håstad probability when nothing is masked (S2 stage 6, theorem T8).** [TopAssumption2Faithful](TopAssumption2Faithful.lean), `maskedIdealMass_unmasked`: with `maskBits = 0` and `shT = 0`, for a base coprime to the modulus, `h·g^d ≡ 1` and the order guard of `ModularFourier.modular_fourier_sum_eq_ehProb`, `maskedIdealMass u = idealMass u`. It is a check of the definition `Assumption2` is stated with; the success bound does not use it.
 
 **Example.** The success derivation is √p_program ≥ √((1−S)/6) − η − √(2δ/W): the masked ideal mass is at least (1−S)·p_ideal with p_ideal ≥ 1/6 (Assumption 2), the banded readout loses at most η = 2π(mx+my)/2^gradBits in the root (T7), and the program’s masked state is within 2δ/W of the ideal one (T1–T6). At the RSA-2048 point this gives p_program ≥ 13/100 ≥ 1/8.
 
@@ -53,6 +56,8 @@ Start with [TopRow4](TopRow4.lean) and [TopNonvacuous](TopNonvacuous.lean). The 
 - [TailFramedStages](TailFramedStages.lean)
 - [TailPair](TailPair.lean)
 - [TailStage](TailStage.lean)
+- [TopAssumption2](TopAssumption2.lean)
+- [TopAssumption2Faithful](TopAssumption2Faithful.lean)
 - [TopChain](TopChain.lean)
 - [TopChain2](TopChain2.lean)
 - [TopChain3](TopChain3.lean)

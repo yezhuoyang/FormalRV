@@ -50,7 +50,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.MaskedStateDistance
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftKernel
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReadoutGap
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopAssumption2Faithful
 
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
@@ -73,10 +73,10 @@ chain on any family `Composition/TopFamChain`, its completeness `Composition/Top
 `FormalRV.QParamSpec.Basis.PureEventSqrt`) with the paper point of both `Validation/PaperPointMaskedState`, and the readout phase at full
 precision `Composition/TopQftKernel` with `Readout/Fourier/QftReadPhaseKernel` (the exact part of theorem T7; finding S14 of the audit),
 which no other aggregator imports. Theorem T9 (`Composition/TopAssumption2`, the paper's Assumption 2 on the ideal masked state and the
-success mass it gives) is reached through `Composition/TopRow4`. The readout part of theorem T7, `Composition/TopReadoutGap` (the
-top's two readouts within `readoutEta` of the exact Fourier transforms, over `Readout/Fourier/QftReadPhaseBanded` and
-`FormalRV.QParamSpec.Basis.AdaptiveReadout`), has no importer among the top theorems yet (T7 itself is their hypothesis
-`ReadoutGap`) and is built from here.
+success mass it gives) and theorem T7 (`Composition/TopReadoutGap`, the readout gap from the parsed `requires`, over
+`Readout/Fourier/QftReadPhaseBanded` and `FormalRV.QParamSpec.Basis.AdaptiveReadout`) are reached through `Composition/TopRow4`.
+Theorem T8 (`Composition/TopAssumption2Faithful`: with no mask and no truncation the ideal masked mass is the Ekerå–Håstad
+probability) is a check of the assumption's definition that no top theorem uses; it is built from here.
 
 Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/
