@@ -1281,6 +1281,13 @@
  (libraries formalrv_compile))
 
 (test
+ (name pass_state_reset)
+ (modules pass_state_reset)
+ (deps (glob_files ../lib/qec_to_sys/sysc*.ml))
+ (libraries str)
+ (action (run %{test} ../lib/qec_to_sys)))
+
+(test
  (name copied_patch)
  (modules copied_patch)
  (libraries formalrv_compile))
