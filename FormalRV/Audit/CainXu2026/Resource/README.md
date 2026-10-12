@@ -4,9 +4,9 @@
 
 **Parallel logical arithmetic needs a concrete physical implementation.** This is the main gap between the paper's rate-based 97-day estimate and our explicit LP24 schedule.
 
-## Current evidence, dated 2026-10-11
+## Current evidence, dated 2026-10-12
 
-**The current program has no timed listing.** Its lookup is the decoded lookup since 2026-10-11, and its first staged compile was stopped by the development machine's memory guard inside the scheduler ([what ran](System/README.md)). No runtime, peak-qubit count or VM verdict exists for it.
+**The current program compiles to a timed listing, and the listing has no VM verdict yet.** Its lookup is the decoded lookup since 2026-10-11. On 2026-10-12 the installed stages compiled for the first time (7,453,581 listing lines, 13 minutes; [the compile and its report](System/README.md)). The resource VM refused nothing in 30 CPU-minutes on that listing and had not finished; the listing is not installed in the paper folder. No runtime or peak-qubit count exists for the current program until the VM returns a verdict.
 
 The figures this guide used to quote (571,649.725 days at milestone M6, 64.13 million days for an earlier listing) are of the earlier unary-lookup program. Its listing, its milestone records and the dated gap reports and tools that measured it were removed. The paper-side findings those reports established are the tables below; no runtime, sensitivity factor or attribution of theirs transfers to the current program.
 
@@ -34,7 +34,7 @@ The categories below are the findings of the gap audits of 2026-10-02 to 2026-10
 | Joint high-rate surgery | Parallel measurements on many logicals in one block require a construction, not just a parallelism parameter. The paper assumes such a primitive; our implementation of it is also unfinished. |
 | Code/rate/distance premise | The time-efficient estimate assumes a code rate and surgery time without the concrete code blocks used by this audit. LP24 is our stand-in; stated distance upper bounds are not protection proofs. |
 | Logical representatives | Low-weight representatives used to motivate fast surgery rely on unpublished work. Our explicit representatives have large supports. |
-| Lookup cost | The paper cites a logarithmic-depth lookup and costs none. Our source now decodes the address in parallel levels, but still writes the table with one fan-out per entry; writing in logarithmic depth needs copies of the output word that the paper does not count. No listing of the decoded lookup exists yet. |
+| Lookup cost | The paper cites a logarithmic-depth lookup and costs none. Our source now decodes the address in parallel levels, but still writes the table with one fan-out per entry; writing in logarithmic depth needs copies of the output word that the paper does not count. The decoded lookup's listing exists since 2026-10-12 and has no VM verdict yet. |
 | Little timing slack | The paper's own adder/factory lower-budget calculation nearly exhausts its per-lookup allowance before omitted work is added. |
 | Check ancillas | Counting one check basis reduces space, but reusing its ancillas for both bases costs another reset/readout inside the assumed cycle. |
 | Adder workspace | An out-of-place ancilla count is used beside an in-place adder depth; these constructions have different workspace needs. |
