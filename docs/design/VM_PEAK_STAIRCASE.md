@@ -151,13 +151,13 @@ Items 1 to 4 are the outside review's list (`peak_probes/README_H.md`, with its 
    386,200 written out. H does not change it. Splits do not affect volumes.
 6. **Trips laid from a gap base**: flat box, as today.
 
-## 7. The clean listings that are refused in loop form (reported, not fixed)
+## 7. The clean listings that are refused in loop form (reported; `a4` fixed on 2026-10-12)
 
 | Probe | Code | Cause | Kind |
 |---|---|---|---|
 | `c1`, `c2`, `c3`, and `d3` from N = 37 (`case` arms at different addresses) | `LOOP_PRIVATE_ALIAS` | The arms' sites share one stride and form one group; REPO 1875 compares the group's hull with the stride (`10 < 2010`) instead of the sites with each other. | Conservative by design, but needlessly: the exact equal-stride test fix G uses for different groups would admit it. |
 | `b2x` (`10*i + 1000*(12 - i)`) | `DOUBLE_ALLOCATION` | After the split at 13 the two regions are compared in the parent frame by their hulls; the descending region's hull covers the other's addresses. | Conservative by design (hulls of regions). |
-| `a4` (`i%3`, `i/3`) from N = 16 | `NONUNIFORM_LOOP` "loop partition could not be localized (loop#1%3=0 at 3)" | From 16 trips the remainder takes the residue-class path (REPO 526: more than 4 blocks). Inside a class the quotient then asks for a split on the class symbol, which no loop owns; the request reaches the top level unhandled. N = 15 takes the block path and is admitted. | **Looks like a bug**: a missing fallback from the class walk to blocks, not a decision. |
+| `a4` (`i%3`, `i/3`) from N = 16 | `NONUNIFORM_LOOP` "loop partition could not be localized (loop#1%3=0 at 3)" | From 16 trips the remainder takes the residue-class path (REPO 526: more than 4 blocks). Inside a class the quotient then asks for a split on the class symbol, which no loop owns; the request reaches the top level unhandled. N = 15 takes the block path and is admitted. | A bug, fixed on 2026-10-12 for `every` loops (it stopped the Cain–Xu listing at its multiplication loop): the loop takes the class's request, cuts its region at the pivot and walks each part again. Cases: `ftq_vm/ocaml/test/cases/residue_range_splits.cases`. |
 | `r6` (retained address with the presence form) | `NONCONTIGUOUS_RETURN` | In the two-trip region between the cuts the address is `i + 1000*(i - 11)`: stride 1,001 for 1-qubit sites. REPO 2044 requires returned storage of a region to be one contiguous interval, because a hull would invent qubits. | Conservative by design; a single-trip fallback for that region would admit it. |
 
 ## 8. Open questions for the owner
@@ -165,7 +165,7 @@ Items 1 to 4 are the outside review's list (`peak_probes/README_H.md`, with its 
 1. Install H as it is (peak only), or first add the retained-volume correction of 6.2?
 2. Classical memory is left flat (section 4a). Should it get its own staircase, in a separate step
    with its own gate?
-3. Is the `a4` refusal to be fixed now (it is independent of H)?
+3. The `a4` refusal is fixed (section 7); it was independent of H.
 
 ## 9. Design T: the tail of a trip (PROPOSAL, 2026-10-12, formalrv-47 for formalrv-3d; not prototyped)
 
