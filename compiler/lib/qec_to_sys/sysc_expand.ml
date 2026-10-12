@@ -1517,7 +1517,9 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
    before slot i (slot j counting first_j * |S_j|), slot i's rounds write syndrome
    [cbase + rounds * W_i + v * |S_i|), so the band holds rounds * W bits, W every present slot's
    checks.  A family merge's members follow the parents, member v at W + (v - lo) * |S_member|.
-   A phase selects that phase's checks of every parent's code. *)
+   A phase selects that phase's checks of every parent's code; on a merge's extraction, of every
+   parent whose code declares check phases, a parent of an unphased code being extracted in full
+   (`Code.parent_phase`). *)
 let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : prog =
   let last_name, last_parents = match e.seam with
     | Some s -> s.mname, Some s.target | None -> None, None in
@@ -1536,15 +1538,19 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
   if st.Qec_ast.erange <> None then
     refuse "%s: `over` in a multi-family file is not lowered yet" e.unit_name;
   let phase = st.Qec_ast.ephase in
-  (match phase, e.seam with
-   | Some p, Some { mname = Some n; _ } when st.Qec_ast.eblk.Qec_ast.fam = n ->
-       refuse "a merge extraction measures every parent check; it cannot select the phase `%s`" p
+  let of_merge = match e.seam with
+    | Some { mname = Some n; _ } -> st.Qec_ast.eblk.Qec_ast.fam = n
+    | _ -> false in
+  (* the phase of one parent *)
+  let phase_of (f : Qec_ast.lfactor) : string option =
+    if not of_merge then phase
+    else try Code.parent_phase (factor_code e f) phase with Failure m -> refuse "%s" m in
+  (match phase with
+   | Some p when of_merge && not (List.exists (fun (f, _, _) -> phase_of f <> None) slots) ->
+       refuse "%s: `phase=%s` on a merge none of whose parents' codes declares check phases" e.unit_name p
    | _ -> ());
   let per_of (f : Qec_ast.lfactor) =
-    let code = factor_code e f in
-    match phase with
-    | None -> Code.check_count code
-    | Some _ -> (try List.length (Code.phase_checks code phase) with Failure m -> refuse "%s" m) in
+    try List.length (Code.phase_checks (factor_code e f) (phase_of f)) with Failure m -> refuse "%s" m in
   let wslots, total = List.fold_left (fun (acc, prefix) (f, first, _) ->
       let per = per_of f in
       (acc @ [ (f, first, prefix, per) ], fold (Add (prefix, Mul (first, Lit per))))) ([], Lit 0) slots in
@@ -1556,7 +1562,7 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
    match List.sort_uniq compare pers with
    | [ per ] when per > 0 -> Hashtbl.replace uniform_syndrome k per
    | _ -> Hashtbl.remove uniform_syndrome k);
-  let helper_of f = round_helper_name ?code:(code_tag (factor_code e f)) ~port:(is_port f) phase in
+  let helper_of f = round_helper_name ?code:(code_tag (factor_code e f)) ~port:(is_port f) (phase_of f) in
   let required = fold (Mul (rounds, Add (total, Mul (members, Lit member_per)))) in
   let width_ok (b : Qec_ast.band) =
     lit_eq (width_of b) required
@@ -1736,14 +1742,9 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
     | Some (_, nb), _ -> nb
     | None, Some fn -> fold (Sub (fn.Qec_ast.fhi, fn.Qec_ast.flo))
     | None, None -> Lit 0 in
-  (* A check phase (`phase=NAME`) extracts that phase's checks with its own round helper.  A
-     merge's extraction keeps extracting every check of every parent block, as before phases
-     existed: a phase belongs to one declared code block, not to a merged one. *)
+  (* A check phase (`phase=NAME`) extracts that phase's checks with its own round helper; on a
+     merge's extraction, of every parent block (the file's one code is every parent's). *)
   let phase = st.Qec_ast.ephase in
-  (match phase, e.seam with
-   | Some p, Some { mname = Some n; _ } when st.Qec_ast.eblk.Qec_ast.fam = n ->
-       refuse "a merge extraction measures every parent check; it cannot select the phase `%s`" p
-   | _ -> ());
   let per = match phase with
     | None -> per_round e
     | Some _ -> (try List.length (Code.phase_checks e.code phase) with Failure m -> refuse "%s" m) in

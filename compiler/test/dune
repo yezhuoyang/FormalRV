@@ -1462,3 +1462,10 @@
  (name heavy_route)
  (modules heavy_route)
  (libraries formalrv_compile))
+
+(test
+ (name merge_phase)
+ (modules merge_phase)
+ (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))

@@ -129,6 +129,21 @@ let phase_checks (b : block) (phase : string option) : oper list =
             (match b.phases with [] -> "none"
              | l -> String.concat ", " (List.map (fun ph -> ph.pname) l)))
 
+(** The phase of period one of a phased code: the checks every round measures.  `None` for a code
+    that declares no phase, or none of period one. *)
+let round_phase (b : block) : string option =
+  List.find_map (fun ph -> if Gexpr.fold ph.period = Gexpr.Lit 1 then Some ph.pname else None) b.phases
+
+(** The phase a merge extraction's `phase=` selects of a parent of code [b]: that phase where [b]
+    declares check phases, and `None`, every check, where [b] declares none (a yoked block
+    merged with a plain patch).  A code that declares phases, but not this one, is an error
+    (`phase_checks`). *)
+let parent_phase (b : block) (phase : string option) : string option =
+  match phase with
+  | None -> None
+  | Some _ when b.phases = [] -> None
+  | Some _ -> ignore (phase_checks b phase); phase
+
 (* One shared name for the protocol and its declaration. The selected base code
    is user-named and may itself be called merged1, merged2, etc. *)
 let merged_type_name (code : block) arity =

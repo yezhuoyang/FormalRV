@@ -1982,8 +1982,16 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         let slots, _ = Qec_extraction_targets.slots plan in
         (* the phase the extraction selects: its helper measures that phase's checks only *)
         let phase = match site with Some st -> st.Qec_ast.ephase | None -> None in
+        (* on a merge's extraction, per parent: the phase where the parent's code declares
+           phases, every check of an unphased parent (`Code.parent_phase`) *)
+        let of_merge = match e.dseam, site with
+          | Some (_, n, _), Some st -> st.Qec_ast.eblk.Qec_ast.fam = n
+          | _ -> false in
+        let phase_of (f : Qec_ast.lfactor) : string option =
+          if not of_merge then phase
+          else try Code.parent_phase (code_of f) phase with Failure m -> refusal "%s" m in
         let own = List.fold_left (fun acc (f, first, _) ->
-          cadd acc [ (rounds_key ?phase f, fold (Mul (first, rounds))) ]) [] slots in
+          cadd acc [ (rounds_key ?phase:(phase_of f) f, fold (Mul (first, rounds))) ]) [] slots in
         let fan = match e.dseam, site with
           | Some (_, n, Some fn), Some st when st.Qec_ast.eblk.Qec_ast.fam = n -> Some fn
           | _ -> None in
@@ -1992,9 +2000,9 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
               (match site with
                | Some { Qec_ast.erange = Some (_, b); _ } ->
                    (* `over FAM[PLO, PHI)`: one round per block of the range, as the .qec states *)
-                   [ (rounds_key ?phase fn.Qec_ast.ffactor, fold (Mul (rounds, Sysc_expand.range_width b.Qec_ast.lo b.Qec_ast.hi))) ]
+                   [ (rounds_key ?phase:(phase_of fn.Qec_ast.ffactor) fn.Qec_ast.ffactor, fold (Mul (rounds, Sysc_expand.range_width b.Qec_ast.lo b.Qec_ast.hi))) ]
                | _ ->
-              [ (rounds_key ?phase fn.Qec_ast.ffactor,
+              [ (rounds_key ?phase:(phase_of fn.Qec_ast.ffactor) fn.Qec_ast.ffactor,
                  fold (Mul (rounds, Sysc_prove.sum_range fn.Qec_ast.fbinder fn.Qec_ast.flo fn.Qec_ast.fhi
                                      (Sysc_expand.member_weight fn)))) ])
           | None -> [] in

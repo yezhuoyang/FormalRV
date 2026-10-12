@@ -479,9 +479,22 @@ let leaf families templates active t =
     let fam,_=named_group addr in
     let a,parents=match !active with
       | Some(m,tgt) when fam=m.mname ->
-          (* A merge extraction measures every check of every parent block: a phase selects
-             checks of one declared code block, not of a merged one. *)
-          if ephase<>None then bad "a merge extraction measures every parent check; `phase=` is not allowed on it";
+          (* A merge extraction measures every check of every parent block; with `phase=`, that
+             phase of every parent whose code declares check phases and every check of a parent
+             whose code declares none (`Code.parent_phase`): a copy between a yoked block and a
+             plain patch runs on the block's every-round phase, its other phases staying on their
+             own period (YOKED_COLD_STORAGE_PROPOSAL.md, P4). *)
+          (match ephase with
+           | None -> ()
+           | Some p ->
+               let code_of (f:lfactor) = Option.bind
+                 (List.find_map (function FFam(ty,_,n) when n=f.lfam -> Some ty | _ -> None) families)
+                 (fun ty -> List.find_opt (fun (c:Code.block) -> c.Code.name=ty) !declared_codes) in
+               let selected=List.filter_map (fun (f:lfactor) -> match code_of f with
+                 | None -> None
+                 | Some c -> (try Code.parent_phase c ephase with Failure msg -> bad msg)) tgt in
+               if selected=[] then
+                 bad ("`phase=" ^ p ^ "` on a merge none of whose parents' codes declares check phases"));
           let a=address (FFam(m.mty,Lit 1,m.mname)::families) addr in
           if a.blk<>Lit 0 || a.log<>Lit 0 then bad "a merge is addressed at [0][0]";
           a,tgt
@@ -507,6 +520,8 @@ let leaf families templates active t =
           Some(f,band f r) in
     (match ephase with
      | None -> ()
+     (* a merge's phase is checked above, parent by parent *)
+     | Some _ when (match !active with Some(m,_) -> fam=m.mname | None -> false) -> ()
      | Some p ->
          let code=List.find_map (function FFam(ty,_,f) when f=a.fam -> Some ty | _ -> None) families in
          match Option.bind code (fun ty -> List.find_opt (fun (c:Code.block) -> c.Code.name=ty) !declared_codes) with

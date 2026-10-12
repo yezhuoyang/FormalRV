@@ -17,12 +17,14 @@ let base fs (f:lfactor) = let family=find fs f.lfam in fold(Add(family.base,Mul(
 (* A surgery measurement runs the most rounds any participating code needs (Code.rounds: d, or ceil(2d/3) for
    the codes FORMALRV_SURGERY_TWO_THIRDS names). *)
 let rounds code_of target = List.fold_left (fun n (f:lfactor) -> max n (Code.rounds (code_of f.lfam))) 1 target
-let weighted_slots code_of target =
+(* [per]: the checks one round measures of a block of a code (every check; under a merge
+   extraction's phase, `Code.parent_phase`'s). *)
+let weighted_slots ?(per=Code.check_count) code_of target =
   let slots,_=distinct_block_slots target in
   let finish=ref(Lit 0) in
   let slots=List.map (fun (f,first,_) ->
     let prefix= !finish in
-    let checks=Code.check_count(code_of f.lfam) in
+    let checks=per(code_of f.lfam) in
     finish:=fold(Add(prefix,Mul(first,Lit checks)));
     f,first,prefix,checks) slots in
   slots,!finish

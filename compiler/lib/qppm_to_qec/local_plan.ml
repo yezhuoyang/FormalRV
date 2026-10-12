@@ -5,7 +5,8 @@ let band lo width = {lo; hi=fold(Add(lo,width))}
 
 type measurement_protocol =
   { target : ltarget; rounds : idx; parent_width : idx; reserved : idx
-  ; outcome_width : idx; commuting : bool; merged_type : string }
+  ; outcome_width : idx; commuting : bool; merged_type : string
+  ; phase : string option }   (* the check phase the merge's extraction selects (`merge-phase`) *)
 
 let measurement_protocol ~code ~commuting target =
   let k = List.length target in
@@ -20,17 +21,27 @@ let measurement_protocol ~code ~commuting target =
     | _ -> Lit(checked_mul k parent_width) in
   let outcome_width = Lit(checked_mul 2 (Code.rounds code)) in
   {target;rounds;parent_width=width;reserved;outcome_width;commuting;
-   merged_type=Code.merged_type_name code k}
+   merged_type=Code.merged_type_name code k;phase=None}
 
 let measurement_protocol_for_families ~code_of ~commuting target =
   let rounds=Lit(Qec_families.rounds code_of target) in
-  let _,checks=Qec_families.weighted_slots code_of target in
+  (* `merge-phase`: where the phased codes among the parents agree on their phase of period one,
+     the extraction selects it (`extract ... phase=NAME`): that phase of every phased parent,
+     every check of a parent whose code declares no phase.  The other phases of a phased
+     block stay on their own period (the maintenance service runs them). *)
+  let phase=if not !(Optional_passes.merge_phase.cell) then None else
+    let phased=List.filter (fun (f:lfactor) -> (code_of f.lfam).Code.phases<>[]) target in
+    match List.sort_uniq compare (List.map (fun (f:lfactor) -> Code.round_phase (code_of f.lfam)) phased) with
+    | [Some p] -> Some p
+    | _ -> None in
+  let per (c:Code.block)=List.length (Code.phase_checks c (Code.parent_phase c phase)) in
+  let _,checks=Qec_families.weighted_slots ~per code_of target in
   let width=fold(Mul(rounds,checks)) in
   let reserved=match fold checks with Lit _ -> width | _ ->
     Lit(checked_mul (match rounds with Lit n->n|_->assert false)
-      (List.fold_left(fun n f->checked_add n (Code.check_count(code_of f.lfam))) 0 target)) in
+      (List.fold_left(fun n f->checked_add n (per(code_of f.lfam))) 0 target)) in
   {target;rounds;parent_width=width;reserved;outcome_width=fold(Mul(Lit 2,rounds));
-   commuting;merged_type=Qec_families.merged_name(List.length target)}
+   commuting;merged_type=Qec_families.merged_name(List.length target);phase}
 
 let measurement_resources p : Resource_frame.t =
   {syndrome=p.reserved;physical=fold(Add(Add(Lit 1,p.outcome_width),p.reserved));
@@ -61,7 +72,7 @@ let measurement_body p =
   let target = p.protocol.target and rounds = p.protocol.rounds in
   let extraction =
     {eblk={fam=m.mname;blk=Lit 0;log=Lit 0};edst=p.syndrome;
-     eblocks=List.length target;eanc=Some p.parent;eparents=Some target; ephase = None; erange = None} in
+     eblocks=List.length target;eanc=Some p.parent;eparents=Some target; ephase = p.protocol.phase; erange = None} in
   let inner = seq_all [Stmt(MergeOp(target,Some m));
     Stmt(Extract(rounds,Some extraction));Stmt(Decode(rounds,Some(CSyn,p.syndrome)));
     Stmt(Decode(rounds,Some(CRec,m.mout)));
