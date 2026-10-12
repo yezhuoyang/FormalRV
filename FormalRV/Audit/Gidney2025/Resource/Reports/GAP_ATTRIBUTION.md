@@ -26,14 +26,18 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), the same program and
   machine, with the decoder latency `10000 + 1000*n/624 ns` per job of 10 rounds. 16.11 d and 1,050,388
   peak qubits.
-- **With the hot data blocks' rounds proved local** (owner decision; section 6), the current point is
+- **With the hot data blocks' rounds proved local** (owner decision; section 6), the point is
   [`Counterfactual_q1055k_local`](../Inputs/Counterfactual_q1055k_local/README.md): those rounds request no
   route, which costs 3,826 qubits at the peak. **15.39 d and 1,054,214 peak qubits** on 1,055,000 qubits,
   5.4% over the paper's one million.
 - **The program was repaired on 2026-10-11** (soundness finding S2, `47f17067`: a modular accumulator, one
-  window table, 21,696 primes where the instance had 21,640). The current point is re-recorded on it:
+  window table, 21,696 primes where the instance had 21,640). That point is re-recorded on it:
   the same recipe gave 15.35 d before the repair, and the 0.04 d are the 56 more primes. Every other
   figure of this report, the decomposition below included, is of the program before the repair.
+- **With the logical-ancilla blocks' rounds proved local too** (2026-10-11, owner decision; sections 2.11
+  and 6), the current point is [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md): no round of the surface code requests a
+  route, which costs 1,311 more qubits at the peak. **14.69 d and 1,055,525 peak qubits** on 1,056,000
+  qubits, 5.6% over the paper's one million.
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
@@ -368,6 +372,12 @@ compiler defect printed without `patch` (soundness finding S11, fixed in `e794b9
 lists 18 unproved calls, 14 in `powerProductRelease` and 4 in `tailAfterPrimes`, each a call it does not
 prove apart from another call's block.
 
+**Validated on 2026-10-11: 14.69 d.** The check now proves those 18 calls (compiler `5e6ae851`; passes document,
+F68), and the recipe without `keep-routes` compiles in one pass with no round helper of the surface code
+routed. On 1,055,000 qubits the VM refuses that listing (its peak is 1,055,525). On 1,056,000 qubits it
+validates at 1,269,245,457,103,649 ns against 1,329,924,602,133,029 ns at the point before: −4.56%, 0.70 d.
+One prime is 58,495,724,260 ns. This is the current point, [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md).
+
 **`adaptive-pitch`: −1.0%.** The current recipe with that existing option gives a prime of 60,658,936,114
 ns (listing `8050a72a`, not run through the VM): the transversal 25-trip loops run every trip at once. The
 AND loops are unchanged.
@@ -613,6 +623,11 @@ reads is printed with `SYSC_L2B_ALL=1`):
   with `M = 2^(k-1) - 1`; that they differ needs the growth of `2^x` and of a product, or the closed form
   of a sum of loop steps.
 A helper keeps every route when one of its calls is not proved.
+
+Since 2026-10-11 the check proves all of them (compiler `5e6ae851`): the 28 of `gidneyCompare` with the `patch`
+tag restored (soundness finding S11), the 14 with the product `(k - q63 - 1)*(2^(k-1) - 1) >= 0`, the 4 by
+comparing the printed times of two trips. The listing without a routed surface round helper is validated at
+14.69 d on 1,056,000 qubits (section 2.11).
 
 The constructions that would remove the largest terms of ours are not in our program: the paper's adder
 block (2.6), wandering ANDs in lookups and phaseups, fan-out merges whose rounds do not grow with their

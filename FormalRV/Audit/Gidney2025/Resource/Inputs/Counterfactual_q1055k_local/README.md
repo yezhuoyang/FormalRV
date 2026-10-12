@@ -1,4 +1,8 @@
-# Data rounds without routes: 1,055,000 qubits (current point)
+# Data rounds without routes: 1,055,000 qubits
+
+No longer the current point: [`../Counterfactual_q1056k_ancilla_local/`](../Counterfactual_q1056k_ancilla_local/README.md) runs the
+logical-ancilla blocks' rounds without routes too (14.69 d on 1,056,000 qubits, peak 1,055,525). This
+folder's cold `.qec` and `spec.args` are that point's.
 
 This is [`../Counterfactual_q1051k_stream/`](../Counterfactual_q1051k_stream/README.md) with the hot data
 blocks' extraction rounds taken as local to their block, so their gates request no route (owner decision
@@ -52,7 +56,8 @@ not prove 18 of its calls ([gap study §6](../../Reports/GAP_ATTRIBUTION.md#6-co
 14 in `powerProductRelease` and 4 in `tailAfterPrimes`, where two calls are not proved apart. A helper keeps
 every route when one of its calls is not proved. (Before the compiler fix `e794b997` there were 28 more, in
 `gidneyCompare`, whose blocks were printed without the `patch` tag.) One prime now spends 26.4 s of its
-61.3 s in lookups.
+61.3 s in lookups. Since the compiler `5e6ae851` the check proves those 18 calls: that is the point after this
+one.
 
 ## Status of the figures
 

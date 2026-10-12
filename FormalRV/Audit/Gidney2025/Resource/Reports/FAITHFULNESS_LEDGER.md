@@ -30,9 +30,9 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,054,214 peak at the current point (the hot data rounds without routes, 2026-10-10), VM-validated on 1,055,000 qubits. With those rounds routed: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,055,525 peak at the current point (no round of the surface code routed, 2026-10-11), VM-validated on 1,056,000 qubits. With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 15.39 d with the hot data rounds without routes, on 1,055,000 qubits (current point, re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 14.69 d with no round of the surface code routed, on 1,056,000 qubits (current point, 2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -651,9 +651,9 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   teleportation, 276.3 µs for its three CNOTs (two lattice-surgery gadgets of three steps each), 20.0 µs tail.
   A merge is 25 cat rounds and then 25 rounds; each gadget reads its own ancilla block out by a cat
   measurement. Not sized over the whole program.
-- **Sized, not validated: the logical-ancilla round helper without routes is worth about 0.70 d.** A trial
-  listing with both surface round helpers unrouted has a prime of 58.50 s against 61.29 s. The VM has not run
-  on it.
+- **Sized on 2026-10-10 at about 0.70 d: the logical-ancilla round helper without routes.** A trial listing
+  with both surface round helpers unrouted had a prime of 58.50 s against 61.29 s. Validated on 2026-10-11:
+  see the entry of that day below.
 - **Compiler defect (soundness finding S11; fixed in `e794b997`): 10 of the 100 requests of 625-qubit blocks in
   the current listing were printed without `patch`**, all in `gidneyCompare` (the peeled first trip and the
   second range of a split loop). The VM charges a `patch` request as a maintained block while it is live and
@@ -677,3 +677,19 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     15.39 d; the same peak (1,054,214 qubits) and service reservations.
   - The other point folders were recorded before the fix and have the same early guards; they are not
     compiled or validated again. GidneyEkera2021's listing has them too (139 of its 140 guards).
+- **The logical-ancilla rounds proved local; the current point (2026-10-11, owner decision).** The
+  round-block check did not prove 18 calls of the logical-ancilla round helper, so that helper kept every
+  route. Nothing was wrong with the calls: the check lacked two arguments (compiler `5e6ae851`, passes document
+  F68).
+  - `powerProductRelease`, 14 calls: its blocks are laid out in k rows of 2^(k-1) - 1 slots, and that a row's
+    block lies below the blocks after the rows needs the product of two facts the check had.
+  - `tailAfterPrimes`, 4 calls: that a call of the trip before is over when a trip requests its blocks is
+    now compared on the printed times, which share one symbolic term; it was compared on a literal bound.
+  - With both, the recipe without `keep-routes` compiles in one pass: 294 logical-ancilla calls and 183 data
+    calls proved, none not proved, no round helper of the surface code routed.
+  - Compiled for 1,055,000 qubits the VM refuses the listing: 1,311 more qubits are live at the peak
+    (1,055,525). On 1,056,000 qubits it validates at 1,269,245,457,103,649 ns = **14.69 d and 1,055,525 peak
+    qubits** (15.39 d at the point before: −4.56%), one factory at a time, 1,167 decoders. That is
+    [`../Inputs/Counterfactual_q1056k_ancilla_local/`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md), the current point.
+  - What it rests on: the check's proofs are the compiler's own; the Lean side has the arithmetic facts the
+    prover uses, not the check. The VM of the verdict does not check that a round is local.
