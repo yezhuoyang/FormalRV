@@ -206,6 +206,17 @@ file they read, and with `--delete` removes their build files, so the next `lake
 re-elaborates them (their importers follow through Lake's artifact hashes). Open: making the read
 files Lake inputs, so that no manual step is needed.
 
+Probed and not a defect: the proof gate on a proof that failed. `#verify_clean` (`Verifier/ProofGate.lean`)
+accepts a declaration whose axioms are among `propext`, `Classical.choice`, `Quot.sound`; the question
+was whether a theorem whose proof ran out of heartbeats could still be accepted. On Lean 4.29.1, with
+the gate's text in a file of its own: a failing tactic, unsolved goals, a term of the wrong type and a
+heartbeat timeout inside a tactic leave the theorem on `sorryAx` (refused); a timeout in the kernel
+turns the theorem into an axiom of its own name (refused); a timeout while the statement is elaborated
+leaves no constant (the gate fails on the unknown name); a theorem that uses any of these is refused.
+In each case the module also fails to build. The one way to see `ACCEPTS` beside a failed proof is a
+scratch file that declares again a name it imports: the gate then reads the imported theorem, and the
+second declaration is an error of its own.
+
 ## S9. Rules only the Python VM enforces
 
 The OCaml VM is the evaluator of record, but the Python text VM (`ftq_vm/sysprog.py`) enforces protocol rules the OCaml VM has no
