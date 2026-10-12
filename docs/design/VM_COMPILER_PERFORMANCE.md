@@ -165,8 +165,11 @@ there, the listing being superseded).
   names (`rv_trip46` against `rv_trip19`) come from counters that the discarded first run advanced,
   and sums order their terms by those names. Resetting the counters per run would make the output
   independent of discarded work (and change recorded listings by renaming only).
-* **Cain–Xu:** the compile takes 13 min; the VM stops after 2 h 26 min with `NONUNIFORM_LOOP`
-  (`loop#3116%2=0 at 296`): a missing loop shape, not a resource figure. The loop is `cxModExp`'s
-  606 multiplications: period 2 (the work registers alternate) and, inside a class, ranges of
-  trips (the exponent window changes LP24 block at trip 296). The record is in
+* **Cain–Xu:** the one-zone program compiles in 14.6 min and the VM of branch `work-3d-light`
+  reaches its verdict in 47.9 min: a refusal of the exponentiation's runtime (9.955e19 ns). The
+  VM of the shared head stops after 2 h 26 min at `cxModExp`'s loop (`NONUNIFORM_LOOP`: a range
+  of trips inside a residue class), and with a zone per window no binary gets through the
+  exponentiation in a day. Half of the 47.9 min is still the fan ladders (each walked once per
+  call depth and set of arms); the inverse Fourier transform, not reached, would take about
+  13 h in the listing's present form. The record is in
   `FormalRV/Audit/CainXu2026/Resource/System/README.md`.

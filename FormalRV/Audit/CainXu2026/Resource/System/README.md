@@ -79,32 +79,67 @@ latencies and permissive capacities and is not a proved paper machine, so a vali
 accounting is consistent on that machine, not that the program fits a machine of the paper's size. And the
 runtime is the VM's to give: the compiler does not evaluate the program's end at the paper point.
 
-## The VM on this listing
+## One address zone (owner decision, 2026-10-12)
 
-Base VM of the shared head, `--validate-resources`, the committed paper-point inputs,
-`FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000` (GidneyEkera2021's documented settings; no
-abstract table arguments).
+The stages in this folder give each of the 418 windows of a multiply-add its own address zone
+(`zoneBase(addrZone, wExp, wMul, k) = addrZone + k*zoneStride(wExp, wMul)`: 84 logical qubits a window at the
+paper point, 35,112 in all, 24 LP24 blocks). The VM has to cut the loop over the windows wherever the zone
+changes block, about 48 regions, and walk the lookup's address copies again in each: 13 minutes a region as
+measured on the per-window listing, and the loop over the windows is itself walked 16 times (two multiply-adds
+for each class and range of the multiplications), over 160 hours in all. `cxLaAt`'s specification assumes
+its zone zero and ensures it zero again, so one zone serves every window. The owner decided that the program
+has one zone: `define zoneBase(...) = addrZone`, and the eight zone expressions of `cxLaAt` are `addrZone`;
+every other specification names `zoneStride` or the region and stays true as written.
 
-| Run | Result |
+| What | State |
 |---|---|
-| 2026-10-12, CPU limit 1,800 s | no refusal; stopped by the limit inside the frame check after 30 million nodes (851 partitions, 128 walks, 427 reuses); memory flat at 5.3 GB |
-| 2026-10-12, no CPU limit | stopped by the VM itself after 8,785 s (145 million nodes, 7,367 partitions, 506 walks, 1,881 reuses; peak 5.9 GB), without a verdict and without refusing a resource rule: `NONUNIFORM_LOOP`, "loop partition could not be localized (loop#3116%2=0 at 296)" |
+| The one-zone source, `.qppm` and `.qec` | branch `cainxu-one-zone`, commit `9a6f897c`: five files differ from this folder's stages. Joined digests (LF): `.qppm` `66463528d91b81e4f8ccbb1c73e1bccb`, `.qec` `7c6f8b0ad6b35afc553664e28be2eb41`. The same commands reproduce this folder's stages from the unchanged source |
+| Why it is not in this folder yet | the Lean chain reads the stages; the lookup-addition row and its geometry are stated for a zone per window and are being restated for one zone. Stages and proof land together; until then the proof in `Semantic/` is the proof of the stages in this folder |
+| Its timed listing | staged compile of 2026-10-12 10:26, the command and inputs above, 878 s, exit 0: 706,114,659 bytes, md5 `ec4a7ec0322e5906dbd35568271a2f47`. It differs from the listing of this folder's stages in the eight zone expressions only, and its report has the same open lines (12,643 separations proved and 32 not, in `cxIQFTRead`; program end not evaluated). A scratch file, not installed |
 
-Where it stopped. The loop is `cxModExp`'s loop over the multiplications, `for 0 <= m < numMults`, 606 trips at
-the paper point. Two things change along it:
+## The VM's verdict at the paper point
 
-| What changes with `m` | Where the listing says it | Pattern |
-|---|---|---|
-| The two work registers swap roles every multiplication | `cxMultiplyAdd` passes `pBase + (wBase - pBase)*((m + pass)%2)` and its mirror to `cxLaAt` | period 2 |
-| The LP24 block that holds the exponent window read by multiplication `m`, logical qubits `expWire + 5m` to `expWire + 5m + 4` | `copyWindowTo` addresses its ladders and rounds at `5278*((i + j*w + rv_database + yBase)/1480)`, called with `j` = `m`, `w` = 5, `yBase` = `expWire` | `expWire` = 51,804 = 35·1,480 + 4: block 35 up to `m` = 294, both 35 and 36 at 295, block 36 from 296 to 590, both at 591, block 37 from 592 |
+2026-10-12, 12:04:26 to 12:52:18. The one-zone listing above, the committed paper-point inputs,
+`--validate-resources`, `FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000` (no abstract table
+arguments). The run ended by itself with exit code 2:
 
-The VM walks a loop whose trips differ once per residue class, or once per range of trips. Here it had taken the
-two classes of `m` modulo 2 and then needed, inside the even class, the ranges below and from `m` = 296; a range
-inside a class is a case its loop walk does not have (`docs/design/VM_PEAK_STAIRCASE.md` §7 records the same stop
-on a loop of 16 trips with `i%3` and `i/3`). Both patterns belong to the program, and the listing states them as
-they are, so the open item is the VM's loop walk, not the listing.
+```
+{"status":"ERROR","mode":"resource-only-upper-bound","code":"GADGET_BUDGET",
+ "message":"cxModExp runtime: reservation 99553134567845640000 exceeds limit 4000000000000000000",
+ "line":7453556,"cpu_seconds":2747.875}
+```
 
-**So there is a listing and no verdict: no runtime and no peak-qubit count for the current program yet.**
+Line 7453556 is the program's call of `cxModExp`. 47.9 minutes of wall time, peak working set 8.8 GB. The VM
+walked the two coset preparations, the Hadamards and the whole exponentiation: 606 multiplications, each two
+multiply-adds of 418 lookup-additions, taken by residue classes and ranges of trips.
+
+What the verdict says. The exponentiation as scheduled is bounded at 9.955·10^19 ns: 1,152,235 days, 3,155
+years. Every gadget's contract and the program's give 4·10^18 ns (127 years) as their runtime limit
+(`Full/CainXu2026.sysspec`); that number was the largest round one a contract could state, because the VM and
+the compiler both read a contract's runtime as a native integer. So the refusal is of the runtime, and no
+contract could have admitted it. The inverse Fourier transform, the exponent measurement and the program's end
+were not reached, and a refusal carries no peak-qubit count.
+
+| What the verdict rests on | State |
+|---|---|
+| The VM binary | not the VM of the shared head: branch `work-3d-light` at `498f9dcb`. Against the shared head it walks a range of trips inside a residue class of an `every` loop (the loop shape that stopped the run of the same morning on the per-window listing, after 2 h 26 min and without a verdict), names a loop symbol by its loop, keeps the joined result of a one-`case` gadget's arms, and has a self-check mode that walks every kept result again |
+| Its checks before this run | its own suite (3,069 rows and cases), 2,800 corpus pairs and 5,436 randomized listings against the VM before the changes, 1,000 generated listings seven ways, a second session's review. Gidney2025's current point: the recorded runtime and qubit peak, and only the work counters differ with the loop names fresh and with the four changes switched off. GidneyEkera2021: the landed VM's verdict in every field but the work counters |
+| On this program's own nesting | the listing from the exponentiation on, cut to 178 arms a ladder, at one multiplication of one window with an 11-trip inverse transform: as built, in self-check mode (no difference reported) and with the four changes off, the verdicts are equal in all 18 compared fields (`RESOURCE_VALIDATED` each time) |
+| Owed | the same comparison against the binary without any of the new code; the comparison on the full-size listing; the landing of the VM branch; the Lean restatement of the one-zone row |
+
+Runs that validate, as scouts only. On the whole one-zone listing cut to 200 arms a ladder (a different
+program for every count, so no figure is taken from them) the VM ends `RESOURCE_VALIDATED` at two points whose
+runtime fits the contract: all 606 multiplications with 16 windows each, and 20 multiplications with all 418
+windows, an 11-trip inverse transform in both. Nothing in the program's structure stops the walk; what
+separates these points from the paper point is the runtime.
+
+The inverse Fourier transform, for when the walk gets there. It is the textbook transform: 89,940 controlled
+rotations with words, each on its own pair of logical qubits, and the VM walks the rotation's items once per
+pair: 15.5 s per exponent qubit over the first 43 of 3,029, about 13 hours for the transform. Printed with its
+read loop by distance the same statements are walked by ranges of exponent qubits (a hand-printed listing of
+that form was tried); the compiler pass that prints it so is not written.
+
+Compile and VM for one verdict: 14.6 minutes and 47.9 minutes.
 
 ## History
 
