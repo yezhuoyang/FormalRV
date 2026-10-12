@@ -51,9 +51,13 @@ and disappearance of borrowed data. It also checks assembler refusal for invalid
 `MachineParameters/factory_slots.sysprog` control: two factory jobs hold six output/workspace qubits
 until 6000 ns. It proves their live ownership and explicit final release, and refuses a late factory.
 The resource VM validates the four new files and this existing factory input with the peaks and times
-above, and refuses 18 mutations involving readiness (`QUBIT_BUSY`), bandwidth, physical capacity and
-factory slots (`CAPACITY_NOT_ADMITTED`), a missing allocation (`USE_BEFORE_ALLOCATION`) and a missing
-release (`ANCILLA_LEAK`).
+above (cases of `ftq_vm/ocaml/test/cases/scalable_lifetime_selection_controls.cases`, as the controls
+that follow). On each of `partial_fast`, `partial_slow` and `borrowed` it refuses a preparation or a
+one-qubit gate one nanosecond longer (`QUBIT_BUSY`), an ancilla bandwidth one unit lower and a machine
+of four qubits (`CAPACITY_NOT_ADMITTED`), and the listing without its three-qubit allocation
+(`USE_BEFORE_ALLOCATION`). On the factory input it refuses a single factory slot
+(`CAPACITY_NOT_ADMITTED`), a factory latency one nanosecond longer (`QUBIT_BUSY`) and a release of the
+two outputs alone, which leaves four workspace qubits live (`ANCILLA_LEAK`).
 
 ## Verification
 

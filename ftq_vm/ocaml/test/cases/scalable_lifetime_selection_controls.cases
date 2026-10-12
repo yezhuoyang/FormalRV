@@ -1,0 +1,155 @@
+listing partial_fast from FormalRV/Examples/ScalableLifetimeSelection/partial_fast.sysprog
+
+listing partial_slow from FormalRV/Examples/ScalableLifetimeSelection/partial_slow.sysprog
+
+listing borrowed from FormalRV/Examples/ScalableLifetimeSelection/borrowed.sysprog
+
+listing resident from FormalRV/Examples/ScalableLifetimeSelection/resident.sysprog
+
+listing factory from FormalRV/Examples/MachineParameters/factory_slots.sysprog
+
+case partial_fast_validates
+  of partial_fast
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=480 peak_qubits_upper_bound=5 services=2,0,0,0,0,13 no-findings
+
+case partial_fast_preparation_one_nanosecond_longer
+  of partial_fast
+  machine reset_ns 401
+  note the first gate on a prepared qubit starts one nanosecond before the preparation ends
+  expect status=ERROR code=QUBIT_BUSY line=7
+  contains message | operand is reserved until 401 ns
+
+case partial_fast_gate_one_nanosecond_longer
+  of partial_fast
+  machine gate1q_ns 41
+  note the release starts one nanosecond before the gate ends
+  expect status=ERROR code=QUBIT_BUSY line=9
+  contains message | operand is reserved until 441 ns
+
+case partial_fast_ancilla_bandwidth_one_short
+  of partial_fast
+  machine ancilla_bandwidth 12
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 13 exceeds limit 12
+
+case partial_fast_qubits_one_short
+  of partial_fast
+  machine qubits 4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 5 exceeds limit 4
+
+case partial_fast_missing_allocation
+  of partial_fast
+  in main.sysprog
+  drop 2
+  note the three-qubit request removed; its qubits are still used and released
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+  contains message | program requires an unallocated input outside its initial data register
+
+case partial_slow_validates
+  of partial_slow
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1430 peak_qubits_upper_bound=5 services=2,0,0,0,0,5 no-findings
+
+case partial_slow_preparation_one_nanosecond_longer
+  of partial_slow
+  machine reset_ns 1251
+  note the first gate on a prepared qubit starts one nanosecond before the preparation ends
+  expect status=ERROR code=QUBIT_BUSY line=7
+  contains message | operand is reserved until 1251 ns
+
+case partial_slow_gate_one_nanosecond_longer
+  of partial_slow
+  machine gate1q_ns 91
+  note the release starts one nanosecond before the gate ends
+  expect status=ERROR code=QUBIT_BUSY line=9
+  contains message | operand is reserved until 1341 ns
+
+case partial_slow_ancilla_bandwidth_one_short
+  of partial_slow
+  machine ancilla_bandwidth 4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 5 exceeds limit 4
+
+case partial_slow_qubits_one_short
+  of partial_slow
+  machine qubits 4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 5 exceeds limit 4
+
+case partial_slow_missing_allocation
+  of partial_slow
+  in main.sysprog
+  drop 2
+  note the three-qubit request removed; its qubits are still used and released
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+  contains message | program requires an unallocated input outside its initial data register
+
+case borrowed_validates
+  of borrowed
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=973 peak_qubits_upper_bound=5 services=1,0,0,0,0,4 no-findings
+
+case borrowed_preparation_one_nanosecond_longer
+  of borrowed
+  machine reset_ns 901
+  note the first gate on a prepared qubit starts one nanosecond before the preparation ends
+  expect status=ERROR code=QUBIT_BUSY line=7
+  contains message | operand is reserved until 901 ns
+
+case borrowed_gate_one_nanosecond_longer
+  of borrowed
+  machine gate1q_ns 74
+  note the release starts one nanosecond before the gate ends
+  expect status=ERROR code=QUBIT_BUSY line=8
+  contains message | operand is reserved until 974 ns
+
+case borrowed_ancilla_bandwidth_one_short
+  of borrowed
+  machine ancilla_bandwidth 3
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | ancilla_bandwidth: reservation 4 exceeds limit 3
+
+case borrowed_qubits_one_short
+  of borrowed
+  machine qubits 4
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | peak qubits upper bound: reservation 5 exceeds limit 4
+
+case borrowed_missing_allocation
+  of borrowed
+  in main.sysprog
+  drop 2
+  note the three-qubit request removed; its qubits are still used and released
+  expect status=ERROR code=USE_BEFORE_ALLOCATION line=0
+  contains message | program requires an unallocated input outside its initial data register
+
+case resident_validates
+  of resident
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=28560 peak_qubits_upper_bound=101 services=1,0,0,0,0,250 no-findings
+
+case factory_validates
+  of factory
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=6 services=2,2,2,2,2,2 no-findings
+
+case factory_one_slot
+  of factory
+  machine factories 1
+  expect status=ERROR code=CAPACITY_NOT_ADMITTED line=0
+  contains message | factories: reservation 2 exceeds limit 1
+
+case factory_one_nanosecond_longer
+  of factory
+  machine magic_state_latency_ns 5001
+  in factory.spec.sysprog
+  line 2 |   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5001 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  note the release starts one nanosecond before the factories deliver
+  expect status=ERROR code=QUBIT_BUSY line=10
+  contains message | operand is reserved until 6001 ns
+
+case factory_workspace_not_released
+  of factory
+  in main.sysprog
+  line 5 |   @6000 ns  release_ancilla  count=2  ancilla[0:1]
+  note only the two outputs are released; the four workspace qubits are left live
+  expect status=ERROR code=ANCILLA_LEAK line=0
+  contains message | 4 allocated ancillas/workspace remain at program return
+
