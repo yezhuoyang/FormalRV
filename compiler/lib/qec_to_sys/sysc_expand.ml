@@ -821,6 +821,22 @@ let layered_rounds = ref false
    would otherwise route nearly every gate on its own). *)
 let route_capacity = ref max_int
 
+(* Optimization `heavy-route` (with `route-rounds`; off unless named): a grouped round too large
+   for one route, so not layered as a whole, runs its heavy checks (more than [heavy_weight]
+   sites) after the others and packed.  The heavy checks' ancillas are defined after the light
+   checks' operations, so P4 gives the heavy gates a run of their own and one route over their
+   qubits, which must fit one route; their ladders are emitted step by step, as `layered-rounds`
+   emits a whole round's (`layer_ladders`).  Without it P4 routes each heavy check's ladder on
+   its own, and a qubit is in one live route at a time: two heavy checks that share a qubit run
+   their whole ladders one after the other.  On every qubit the operations that do not commute
+   keep the checks' definition order (the light checks, then the heavy ones in the layering's
+   order), so the round is the checks run one after another in that order; C2 checks exactly
+   that (`Sysc_templates.check_helper`), and L1 the timed round.
+   Gidney2025's yoked block [[34969,194,44]]: 62 checks of 176 sites over 5,739 qubits; its
+   round took 37,325 ns, four ladders of 8,800 ns in a row. *)
+let heavy_route = ref false
+let heavy_weight = 16
+
 (* Optimization `local-rounds` (off by default; owner decision 2026-10-04): a syndrome round
    inside one patch is not routed.  The rule, general over codes and helpers: a two-qubit gate
    of a round helper whose two operands both lie in that helper's own patch extraction (a
@@ -932,7 +948,47 @@ let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : u
   let grouped = !route_rounds &&
     (match !round_room name with
      | Some r -> r >= Array.length stabs | None -> true) in
+  (* `heavy-route`: the heavy checks, in the round's order, when their qubits fit one route *)
+  let heavy =
+    if not (grouped && !heavy_route && !layered_rounds) || code.Code.n + Array.length stabs <= !route_capacity then []
+    else begin
+      let hs = List.filter (fun j -> List.length stabs.(j).Code.sites > heavy_weight) order in
+      let qubits = Hashtbl.create 1024 in
+      List.iter (fun j -> List.iter (fun i -> Hashtbl.replace qubits i ()) (Code.support stabs.(j))) hs;
+      if hs <> [] && Hashtbl.length qubits + List.length hs <= !route_capacity then hs else []
+    end in
   let body =
+    if heavy <> [] then begin
+      let anc j = QG ("c" ^ string_of_int j, Lit 0) in
+      let part j = check_parts ~anc:(anc j) ~dq ~out:(BA (Syn, Lit j, Lit 1)) stabs.(j) in
+      let is_heavy = Hashtbl.create 64 in
+      List.iter (fun j -> Hashtbl.replace is_heavy j (part j)) heavy;
+      let light = List.map (fun j -> (j, part j)) (List.filter (fun j -> not (Hashtbl.mem is_heavy j)) order) in
+      let data_index (q : qubit) = match q with
+        | QD e | QP e -> (match fold (Sub (e, Var "dbase")) with Lit i -> i | _ -> -1)
+        | _ -> -1 in
+      (* the Pauli each ladder gate applies to its data qubit *)
+      let ladder j = let _, l, _ = Hashtbl.find is_heavy j in List.map (fun op -> match op with
+        | Op (G2 (g, a, b)) when a = anc j -> (data_index b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'), op)
+        | Op (G2 (_, a, _)) -> (data_index a, 'Z', op)
+        | _ -> refuse "a round ladder holds a non-gate operation") l in
+      let support_key j = match Code.support stabs.(j) with [] -> 0 | l -> List.fold_left min max_int l in
+      let by f = List.stable_sort (fun a b -> compare (f a) (f b)) heavy in
+      let candidates = [ heavy; List.rev heavy; List.sort compare heavy; by support_key;
+                         by (fun j -> - support_key j);
+                         by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PZ, support_key j));
+                         by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PX, support_key j)) ] in
+      let horder, placed = layer_ladders stabs candidates ladder in
+      let of_heavy j = Hashtbl.find is_heavy j in
+      seq_all (List.map (fun (j, _) -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) light
+               @ List.concat_map (fun (_, (p, _, _)) -> p) light
+               @ List.concat_map (fun (_, (_, l, _)) -> l) light
+               @ List.concat_map (fun (_, (_, _, m)) -> m) light
+               @ List.map (fun j -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) horder
+               @ List.concat_map (fun j -> let p, _, _ = of_heavy j in p) horder
+               @ List.map (fun (_, _, op) -> op) placed
+               @ List.concat_map (fun j -> let _, _, m = of_heavy j in m) horder)
+    end else
     if grouped && !layered_rounds && code.Code.n + Array.length stabs <= !route_capacity then begin
       let n = Array.length stabs in
       let anc j = QG ("c" ^ string_of_int j, Lit 0) in
@@ -3325,6 +3381,7 @@ let reset () =
   families_proved := 0;
   layered_rounds := false;
   route_capacity := max_int;
+  heavy_route := false;
   local_rounds := false;
   routed_helpers := [];
   local_rounds_code := None;

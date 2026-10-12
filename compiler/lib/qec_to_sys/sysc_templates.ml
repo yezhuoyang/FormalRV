@@ -319,9 +319,12 @@ let check_helper (code : Code.block) (u : unit_) : int =
   let body = items u.ubody in
   let defs = List.filter_map (function Def (a, _, _) -> Some a | _ -> None) body in
   let n_defs = List.length defs in
+  (* a round whose checks are not each an ancilla's definition followed by its own operations:
+     two definitions in a row (`route-rounds`: every ancilla first; `heavy-route`: the light
+     checks' ancillas and operations, then the heavy checks' ancillas and theirs) *)
   let grouped =
-    n_defs > 1 && List.length (List.filter (function Def _ -> true | _ -> false)
-                                 (List.filteri (fun i _ -> i < n_defs) body)) = n_defs in
+    let rec adjacent = function Def _ :: Def _ :: _ -> true | _ :: rest -> adjacent rest | [] -> false in
+    n_defs > 1 && adjacent body in
   let chunks =
     if not grouped then
       List.fold_left (fun acc it -> match it, acc with
@@ -329,23 +332,29 @@ let check_helper (code : Code.block) (u : unit_) : int =
         | _, c :: rest -> (c @ [ it ]) :: rest
         | _, [] -> mismatch "%s: an operation before any check ancilla" u.uname) [] body |> List.rev
     else begin
-      (* `route-rounds`: every ancilla first, then the operations.  Each operation acts on
-         exactly one check ancilla and is returned to that check; the grouped round equals
-         the checks one after another when every qubit sees its operations in the checks'
+      (* `route-rounds`: every ancilla first, then the operations (`heavy-route`: in two such
+         blocks).  Each operation acts on exactly one check ancilla, defined before it, and is
+         returned to that check; the grouped round equals the checks one after another, in
+         the order of their definitions, when every qubit sees its operations in the checks'
          order (the two circuits then have one dependency graph). *)
       let rank = Hashtbl.create (2 * n_defs + 1) in
       List.iteri (fun i a -> if Hashtbl.mem rank a then mismatch "%s: ancilla `%s` defined twice" u.uname a;
                    Hashtbl.replace rank a i) defs;
       let per = Array.make n_defs [] in
       let last = Hashtbl.create 1024 in
-      List.iteri (fun pos it -> if pos >= n_defs then match it with
+      let defined = Hashtbl.create (2 * n_defs + 1) in
+      List.iteri (fun pos it -> match it with
+        | Def (a, _, _) -> Hashtbl.replace defined a ()
         | Op o ->
             let qs = match o with
               | G1 (_, x) | Meas (_, x, _) -> [ x ]
               | G2 (_, x, y) -> [ x; y ]
               | _ -> mismatch "%s: operation %d of a grouped round is not a gate or measurement" u.uname pos in
             let owners = List.sort_uniq compare (List.filter_map (function
-              | QG (a, _) -> Some (match Hashtbl.find_opt rank a with
+              | QG (a, _) ->
+                  if not (Hashtbl.mem defined a) && Hashtbl.mem rank a then
+                    mismatch "%s: operation %d uses the check ancilla `%s` before its definition" u.uname pos a;
+                  Some (match Hashtbl.find_opt rank a with
                   | Some r -> r | None -> mismatch "%s: `%s` is not a check ancilla of the round" u.uname a)
               | _ -> None) qs) in
             let r = match owners with

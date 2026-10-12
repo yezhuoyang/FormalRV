@@ -1457,3 +1457,8 @@
  (name frame_order)
  (modules frame_order)
  (libraries formalrv_compile))
+
+(test
+ (name heavy_route)
+ (modules heavy_route)
+ (libraries formalrv_compile))
