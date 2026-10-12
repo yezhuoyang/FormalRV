@@ -55,7 +55,7 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   41,000 this machine has beyond its data), 40,082,623,168 ns; the current recipe on 1,088,000 qubits
   without the two options, 56,433,936,510 ns (−3.5% against 58,470,463,800).
 - **With record areas proved apart and the yoked round's heavy checks under one route** (2026-10-12, owner
-  decision), the current point is [`Counterfactual_q1048k_heavy_route`](../Inputs/Counterfactual_q1048k_heavy_route/README.md): the staged options `frame-order`
+  decision), the point is [`Counterfactual_q1048k_heavy_route`](../Inputs/Counterfactual_q1048k_heavy_route/README.md): the staged options `frame-order`
   and `heavy-route` on the same `.qec` and machine. **8.46 d and 1,047,739 peak qubits** on 1,048,000
   qubits. One prime is 33,680,292,233 ns, 18 times the paper model's 1.832 s (23 times before): lookups
   13.26 s, additions 9.92 s, measured fix-ups reserved as taken 4.65 s, streaming between cold and hot
@@ -63,6 +63,13 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   (compile only). Of a transfer's 1.21 ms, 0.52 ms are 44 rounds of the whole yoked block at
   11.8 µs and 0.57 ms the last decode window of its 35,399 syndrome bits a round through one 624 bits/µs
   decoder.
+- **With the cold merges on the inner check phase** (2026-10-12, owner decision), the current point is
+  [`Counterfactual_q1048k_merge_phase`](../Inputs/Counterfactual_q1048k_merge_phase/README.md): the lowering option `merge-phase`, with which a merge with a yoked
+  block extracts the block's every-round phase only, as the paper has the streaming "interleaved with the
+  required yoke checks". **8.19 d and 1,047,739 peak qubits** on 1,048,000 qubits. One prime is
+  32,619,908,537 ns, 18 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
+  fix-ups reserved as taken 4.65 s, streaming between cold and hot storage 2.04 s (3.11 s before), phaseups
+  1.83 s. Of a transfer's 0.79 ms, 0.11 ms are its 44 rounds and 0.57 ms the last decode window.
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,

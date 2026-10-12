@@ -1,8 +1,11 @@
-# Record areas proved apart, heavy checks under one route: 1,048,000 qubits (current point)
+# Record areas proved apart, heavy checks under one route: 1,048,000 qubits
+
+No longer the current point: [`../Counterfactual_q1048k_merge_phase/`](../Counterfactual_q1048k_merge_phase/README.md) is this recipe on the same machine with the cold
+`.qec` lowered with `merge-phase` (8.19 d, the same peak).
 
 This is [`../Counterfactual_q1048k_reset_read/`](../Counterfactual_q1048k_reset_read/README.md) compiled with
 two more options of the staged compiler, `frame-order` and `heavy-route` (owner decision 2026-10-12: this point
-is the current one). The program, its cold `.qec` and the machine are the same; only the schedule changed.
+was the current one until the same day). The program, its cold `.qec` and the machine are the same; only the schedule changed.
 - **What was wrong.** Twice the scheduler ran things one after another that are independent.
   - A unit's records are in two areas: the records the `.qec` names and the records the compiler adds (a
     merge's joint outcome, a split's, a cat's bits). The allocation puts the second area above the first, so
