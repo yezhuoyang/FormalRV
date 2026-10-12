@@ -1051,6 +1051,19 @@ let rec range_eval_z line env bounds e = match pinned e with Some z -> z,z | Non
      (if lo=0 then Z.zero else lower),upper
    | None->let values=table_values line name true in table_interval line name values lo hi;
      values.(lo),values.(hi))
+ | Bin('%',(Bin('^',x,y) as a),b)->
+   (* A modular power, a^2^k % N. Every value of this language is a natural number, and x % n is
+      below n for a divisor n of at least 1 whatever x is. So where the divisor's lower end is at
+      least 1 and the power alone exceeds the evaluation limit, the remainder is in [0, bh - 1].
+      The base, the exponent and the divisor are evaluated first, outside the handler: a refusal
+      of theirs stands, and so does the limit for a divisor that may be 0 (x % 0 = x). *)
+   let bl,bh=range_eval_z line env bounds b in
+   ignore (range_eval_z line env bounds x); ignore (range_eval_z line env bounds y);
+   let ah=try Some (snd (range_eval_z line env bounds a))
+     with Error("ARITHMETIC_LIMIT",_,_) when Z.sign bl>0 -> None in
+   Z.zero,(match ah with
+     | None->Z.pred bh
+     | Some ah->if Z.equal bl Z.zero then ah else Z.min ah (Z.pred bh))
  | Bin(op,a,b)->
    let al,ah=range_eval_z line env bounds a and bl,bh=range_eval_z line env bounds b in
    let apply=zbin line op in
