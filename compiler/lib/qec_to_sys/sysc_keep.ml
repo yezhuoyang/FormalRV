@@ -822,8 +822,29 @@ let rec gcd_int a b = if b = 0 then abs a else gcd_int b (a mod b)
 (* The declared-step loops whose trips run one after another, proved by the span check (C6
    spans, which runs first): every trip ends by B + its step (the fit) and every operation of
    a trip starts at or after B.  Trip v occupies [B + C(v), B + C(v + 1)) then, C the steps
-   summed (Lean Spans.clock_prefix).  Keyed by the unit, the binder and the printed step. *)
-let serial_fits : (string * string * string, unit) Hashtbl.t = Hashtbl.create 16
+   summed (Lean Spans.clock_prefix).  Keyed by the unit, the binder and the printed step, and
+   COUNTED: two loops of one unit may share binder and step (a peeled trip and the loop it was
+   peeled from, two arms of a dispatch), and the proof of one says nothing of the other.  C6 trips
+   takes a loop as serial by fit only when every loop of its unit with that binder and step has
+   its proof (`clocked_loops`; second review, 2026-10-13). *)
+let serial_fits : (string * string * string, int) Hashtbl.t = Hashtbl.create 16
+
+(* the declared-step loops of a unit's body, counted by binder and printed step *)
+let clocked_loops (body : S.prog) : (string * string, int) Hashtbl.t =
+  let h = Hashtbl.create 8 in
+  let rec go (p : S.prog) = match p with
+    | S.ForRange (v, _, _, per, b) ->
+        if S.declared_step v per then begin
+          let k = (v, pp (fold per)) in
+          Hashtbl.replace h k (1 + Option.value ~default:0 (Hashtbl.find_opt h k))
+        end;
+        go b
+    | S.Seq (a, b) -> go a; go b
+    | S.Guard (_, b) -> go b
+    | S.Case (_, arms) -> List.iter (fun (_, b) -> go b) arms
+    | S.Skip | S.Op _ | S.Call _ -> () in
+  go body;
+  h
 
 let rec c6_trips ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
   (* the unit's carried preconditions as facts (every call establishes them), then its frame
@@ -837,6 +858,7 @@ let rec c6_trips ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string) (b
       let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne (framed (Sysc_lin.ge_pairs r))
   | None -> Sysc_lin.quantified := []; framed [] ()
 and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
+  let clocked = lazy (clocked_loops body) in
   (* a >= b: a literal difference, the linear prover under the unit's facts, the polynomial
      prover (with the precondition and `extra`, pairs x >= y, as its context) *)
   (* x + p >= x + q exactly when p >= q (naturals): the summands both sides share are dropped *)
@@ -1012,7 +1034,13 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
          when every start of trip v + 1, plus that step, is at or after every end of trip v: the
          sequential test with the step as the period.  Proved: counted as ordered.  Otherwise
          listed (its trips may overlap and nothing else compares them). *)
-      if Hashtbl.mem serial_fits (name, v, pp (fold per)) || sequential_loop ~lo ~hi v per b then
+      let step = pp (fold per) in
+      (* serial by the span check's fit, when each loop of the unit with this binder and step has
+         one: the proofs are counted, not attached to a loop *)
+      let fits = match Hashtbl.find_opt serial_fits (name, v, step), Hashtbl.find_opt (Lazy.force clocked) (v, step) with
+        | Some proofs, Some loops -> proofs >= loops
+        | _ -> false in
+      if fits || sequential_loop ~lo ~hi v per b then
         rep.trip_pairs <- rep.trip_pairs + 1
       else begin
         rep.trip_not_compared <- rep.trip_not_compared + 1;
@@ -2565,8 +2593,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                 | Lit 0 -> true
                 | bs0 -> List.for_all (fun t -> holds (fun () -> Sysc_prove.geq ~ctx:!ctx (fold t) bs0)) (starts b) in
               Fun.protect ~finally:(fun () ->
-                if List.length rep.span_open = open0 && after_base () then
-                  Hashtbl.replace serial_fits (name, v, pp (fold per)) ()) @@ fun () ->
+                if List.length rep.span_open = open0 && after_base () then begin
+                  let key = (name, v, pp (fold per)) in
+                  Hashtbl.replace serial_fits key (1 + Option.value ~default:0 (Hashtbl.find_opt serial_fits key))
+                end) @@ fun () ->
               match table_rule with
               | Some None -> rep.span_proved <- rep.span_proved + 1
               | Some (Some i) ->

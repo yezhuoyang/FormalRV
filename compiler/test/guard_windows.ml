@@ -88,6 +88,19 @@ let () =
     (Sysc_schedule.entry_windows [ entry ] 200 [ ([ write ], 0, 10); ([ family ], 100, 110) ] = [| (0, 110) |]);
   check "an access of another space does not" (Sysc_schedule.entry_windows [ entry ] 200 [ ([ write ], 0, 10); ([ other ], 100, 110) ] = [| (0, 10) |]);
   check "an entry nothing meets keeps the whole span" (Sysc_schedule.entry_windows [ entry ] 200 [] = [| (0, 200) |]);
+  (* a guard's selector opens its entries with the guard and closes nothing: an entry only the
+     selector meets is held for the whole guard (the VM reads the selector where the body's first
+     statement starts, not at the guard's start), one the body reads again ends at that read *)
+  let selector = { Sysc_schedule.space = "c"; sp = Sysc_lin.span_of (Gexpr.Lit 3) (Gexpr.Lit 1); write = false } in
+  let reread = ([ selector ], 100, 110) in
+  check "an entry only the selector meets keeps the whole span"
+    (Sysc_schedule.entry_windows ~opens:[ selector ] [ entry ] 200 [] = [| (0, 200) |]);
+  check "an entry the body reads again opens with the guard and ends at that read"
+    (Sysc_schedule.entry_windows ~opens:[ selector ] [ entry ] 200 [ reread ] = [| (0, 110) |]
+     && Sysc_schedule.entry_windows [ entry ] 200 [ reread ] = [| (100, 110) |]);
+  check "a selector that matches no entry opens every entry of its space"
+    (Sysc_schedule.entry_windows ~opens:[ family ] [ entry ] 200 [ reread ] = [| (0, 110) |]
+     && Sysc_schedule.entry_windows ~opens:[ other ] [ entry ] 200 [ reread ] = [| (100, 110) |]);
   let o = Pipeline_fixture.compile windows (Pipeline_fixture.qec ~test ~wires:7 nested) in
   check "inside a loop over i, the shared qubit at q[2 - i]: no pair is left unverified" (in_order o);
   print_endline

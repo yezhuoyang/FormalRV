@@ -61,6 +61,24 @@ let () =
   check (Printf.sprintf "blocks that stride up by n never meet: nothing is listed (%s)"
            (String.concat " | " (r.Sysc_keep.trip_unverified @ r.Sysc_keep.trip_open)))
     (r.Sysc_keep.trip_unverified = [] && r.Sysc_keep.trip_open = []);
+  (* a declared-step loop is taken as serial on the span check's proof of its fit, and the proofs are
+     counted by binder and step, not attached to a loop.  Two loops of one unit with the same binder
+     and step (a peeled trip and the loop it came from): one proof vouches for neither, two for
+     both.  The body's two operations end at 50 ns and the step is v + 30, so nothing but the
+     span check's proof says the trips run one after another. *)
+  let step = Add (Var "v", Lit 30) in
+  let clocked block = S.ForRange ("v", Lit 0, Lit 4, step, body block) in
+  let pair = S.Seq (clocked (Var "B"), clocked (Add (Var "B", Lit 100))) in
+  let with_proofs k (p : S.prog) =
+    Hashtbl.reset Sysc_keep.serial_fits;
+    if k > 0 then Hashtbl.replace Sysc_keep.serial_fits ("cases", "v", pp (fold step)) k;
+    Fun.protect ~finally:(fun () -> Hashtbl.reset Sysc_keep.serial_fits) (fun () -> trips p) in
+  let listed (r : Sysc_keep.c6_trips_report) = List.length r.Sysc_keep.trip_unverified in
+  check "a declared-step loop with no proof of its fit is listed" (listed (with_proofs 0 (clocked (Var "B"))) = 1);
+  check "with its proof it is not" (listed (with_proofs 1 (clocked (Var "B"))) = 0);
+  check "two loops of one binder and step and ONE proof: both are listed" (listed (with_proofs 1 pair) = 2);
+  check "with two proofs neither is" (listed (with_proofs 2 pair) = 0);
   print_endline
     "trip check cases: a loop the check cannot read at all is listed, not passed over; blocks that stride down by a \
-     symbol are not taken as apart; blocks that stride up by it are"
+     symbol are not taken as apart; blocks that stride up by it are; a declared-step loop is serial by the span \
+     check's proof only when every loop of its binder and step has one"

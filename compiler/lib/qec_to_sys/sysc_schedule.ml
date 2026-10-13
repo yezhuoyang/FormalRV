@@ -1587,20 +1587,31 @@ let windows : (string, (int * int) array) Hashtbl.t = Hashtbl.create 16
    space, or whose length is symbolic, widens every entry of its space: which cells it touches is
    not known here, and a window must fail wide (review 2026-10-13: a parity family's read carried
    its binder in its signature where its entry is the hull over the binder, matched nothing, and
-   its entry's window ended at the last other access of those records). *)
-let entry_windows (fps : fp list) (span : int) (log : (access list * int * int) list) : (int * int) array =
+   its entry's window ended at the last other access of those records).
+   [opens]: accesses that open their entries with the unit and close nothing, a guard's read of its
+   selector.  An entry they meet opens at 0 and ends where the log ends it; one that nothing else
+   meets keeps the whole span.  The selector is not a logged interval: the listing has no statement
+   for it at the guard, the VM reads it where the body's first statement starts, which the late
+   pass may have moved after the guard's start, so a window closed at the guard's start would let
+   a later trip rewrite the selector before that read (second review, 2026-10-13). *)
+let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log : (access list * int * int) list)
+    : (int * int) array =
   let entries = Array.of_list (List.map (fun f -> (f, Sysc_lin.span_of f.fbase f.flen)) fps) in
   let win = Array.make (Array.length entries) (span, 0) in
   let widen i a b = let lo, hi = win.(i) in win.(i) <- (min lo a, max hi b) in
-  List.iter (fun (acc, a, b) ->
-    List.iter (fun (x : access) ->
-      let own = ref false in
-      Array.iteri (fun i ((f : fp), sp) ->
-        if x.space = f.fspace && x.sp.Sysc_lin.sig_ = sp.Sysc_lin.sig_ && Sysc_lin.may_overlap x.sp sp then
-          (own := true; widen i a b)) entries;
-      if not !own || x.sp.Sysc_lin.len = None then
-        Array.iteri (fun i ((f : fp), _) -> if x.space = f.fspace then widen i a b) entries) acc) log;
-  Array.map (fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) win
+  (* [meet x k]: k on every entry the access x may touch: those of its signature that overlap it,
+     or every entry of its space when none is, or when its length is symbolic *)
+  let meet (x : access) (k : int -> unit) =
+    let own = ref false in
+    Array.iteri (fun i ((f : fp), sp) ->
+      if x.space = f.fspace && x.sp.Sysc_lin.sig_ = sp.Sysc_lin.sig_ && Sysc_lin.may_overlap x.sp sp then
+        (own := true; k i)) entries;
+    if not !own || x.sp.Sysc_lin.len = None then
+      Array.iteri (fun i ((f : fp), _) -> if x.space = f.fspace then k i) entries in
+  List.iter (fun (acc, a, b) -> List.iter (fun x -> meet x (fun i -> widen i a b)) acc) log;
+  let win = Array.map (fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) win in
+  List.iter (fun x -> meet x (fun i -> win.(i) <- (0, snd win.(i)))) opens;
+  win
 
 (* ---- guard windows (`guard-windows`, off unless named; with `pack-loops` and `pipeline-loops`) ----
 
@@ -3495,15 +3506,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               gwin_depth := outer_depth; gwin_item := outer_item; gwin_log := outer_log; gwin_ok := outer_ok)
             (fun () ->
               let r = try Some (sched (Var lv)) with Refused _ -> None in
-              (* the guard reads its selector when it starts: logged at offset 0, so that an entry
-                 of the selector's cells that the body reads again later still opens with the guard *)
+              (* the guard's read of its selector: its entries open with the guard (`entry_windows`,
+                 [opens]); a selector whose footprint cannot be read leaves the guard without windows *)
               let selector = match src with
                 | Guard (bs, _) ->
-                    Option.map (fun sel ->
-                      (List.map (fun f -> { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) sel,
-                       Var lv, Var lv)) (summarize ctx.formals (Guard (bs, Skip)))
+                    Option.map (List.map (fun f ->
+                        { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }))
+                      (summarize ctx.formals (Guard (bs, Skip)))
                 | _ -> None in
-              (r, if logging && !gwin_ok then Option.map (fun x -> x :: !gwin_log) selector else None)) in
+              (r, if logging && !gwin_ok then Option.map (fun sel -> (sel, !gwin_log)) selector else None)) in
         let peaks = Array.copy unit_peaks and symbolic = Array.exists Fun.id unit_symbolic in
         let live_peak = !unit_live_peak and calls = !barrier_calls in
         let printed = Array.copy unit_printed in
@@ -3527,11 +3538,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  let lacc = List.map (fun f ->
                    { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
                  (* the windows, when every logged time is a literal offset from the guard's start *)
-                 let lwin = Option.bind glog (fun glog ->
+                 let lwin = Option.bind glog (fun (opens, glog) ->
                    let rel e = lit (relative_span e (Var lv)) in
                    let log = List.filter_map (fun (acc, a, b) -> match rel a, rel b with
                      | Some a, Some b -> Some (acc, a, b) | _ -> None) glog in
-                   if List.length log = List.length glog then Some (entry_windows fps span log) else None) in
+                   if List.length log = List.length glog then Some (entry_windows ~opens fps span log) else None) in
                  Some { lprog = prog; lvar = lv; lspan = span; ldemand = peaks
                       ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lwin
                       ; lsel = (match src with Guard (bs, _) -> bs | _ -> []) }
