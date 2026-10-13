@@ -21,9 +21,14 @@
 
   What is NOT proved here.  The count of idle block-rounds is the resource VM's
   (`Resource/Reports/RegisterTiles_q30M.vm.json`, `location.block_rounds`); it enters as the
-  literal `idleBlockRounds`.  That the compiled program under located noise meets the row is the
-  theorem `artifact_meets_printed_spec` of the three paper audits and is not instantiated for this
-  program; it enters as the hypothesis `hrow`.
+  literal `idleBlockRounds`.  The theorems here are arithmetic on the row and take it as the
+  hypothesis `hrow`.  That the compiled program under located noise meets the row is
+  `artifact_meets_printed_spec` (`Semantic/Compilation/ArtifactMeetsPrintedSpec.lean`), and
+  `success_probability_value` there has the form of `hrow` for one run: success at least
+  `4 / (π²·invFact N) − E − L`.  It does not discharge `hrow` here: its `E` is the printed sum over
+  the context's `synthEps` table, proved to be at least `rowApproxError m` and equal to it only if
+  the table holds exactly the certified errors (not a Lean statement); its `L` is zero only at
+  zero rates; and no theorem instantiates it at a 2048-bit modulus.
 -/
 
 import FormalRV.Shor.OrderFinding.TotientFactorialBound

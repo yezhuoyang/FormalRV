@@ -15,6 +15,8 @@ a loop.  This module gives the rules such a proof composes:
 * `flatB` / `winOK_of_flat`: a body without a window (gates, sequences, branches, loops and
   identity calls whose callees have twins) meets `WinOK` at every parameter point where its
   scratch wire is clean.  The check is on the syntax, so it is evaluated once.
+* `clean_basis`: a basis state that is zero on a list of wires is `Clean` on it, the input
+  condition of `ctrlElim_sound`.
 -/
 
 set_option autoImplicit false
@@ -315,6 +317,22 @@ theorem winOK_of_flat : ∀ (F : Nat) (c : Circ), flatB slots gs gs' S F c = tru
     | cifPar _ _ _ _ _ => simp [flatB] at h
     | ctrl _ _ => simp [flatB] at h
 
+/-! ## §3. A basis state that is zero on the clean wires -/
+
+open Matrix in
+/-- ★ `|f⟩⟨f|` is clean on in-range wires where `f` is `false`.  ⚠ `hW` is needed: a wire outside
+the register makes `cleanP` zero. -/
+theorem clean_basis {dim : Nat} (W : List Nat) (f : Nat → Bool)
+    (hW : ∀ w ∈ W, w < dim) (hf : ∀ w ∈ W, f w = false) :
+    Clean W (f_to_vec dim f * (f_to_vec dim f)ᴴ) := by
+  have h1 : cleanP dim W * f_to_vec dim f = f_to_vec dim f := cleanP_clean hW hf
+  have h2 : (f_to_vec dim f)ᴴ * cleanP dim W = (f_to_vec dim f)ᴴ := by
+    have e := congrArg Matrix.conjTranspose h1
+    rwa [Matrix.conjTranspose_mul, cleanP_herm] at e
+  unfold Clean
+  rw [← Matrix.mul_assoc, h1, Matrix.mul_assoc, h2]
+
+#verify_clean clean_basis
 #verify_clean SrcEv.fct
 #verify_clean SrcEv.noTouch
 #verify_clean winOK_of_flat

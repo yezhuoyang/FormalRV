@@ -5,6 +5,13 @@
 These modules tie the logical-measurement stage `Vanilla.qppm` to the source it was compiled from. They
 read both files from disk; every equation is checked by the kernel.
 
+**The result.** `Vanilla.qppm` meets its own printed `spec program:` row on a machine with located logical
+errors (`artifact_meets_printed_spec`): at every parameter point where `r` is the order of `a` and the
+row's `requires` holds, whenever the stage's footprint fits the machine, every located realisation of the
+stage satisfies `ensures … within E + 2·L` and finds the order with probability at least
+`4 / (π²·K(N)) − E − L`, with `E` the printed synthesis budget of the inverse Fourier transform and
+`L = pL·N_L + pT·N_T + pI·N_I` the located logical error (`success_probability_value`).
+
 **What they prove.** The stage's gadget and program bodies are the rule-based pass chain's compilation of
 the source, behind control elimination. Every `spec` row of the stage is the source's row transported with
 its own error terms, and the 21 controlled twins that control elimination derives are the only rows left
@@ -14,19 +21,46 @@ prints for that term are the counts of its own gadgets. The control-eliminated p
 parameter point with at least three exponent qubits and the row's `m + 4·bits + 3 ≤ rec`: each of the 25
 gadgets it reaches meets an admission contract, 21 of them controlled twins, whose control and scratch
 wires lie outside the block of wires their source gadget works on. So, under the certified Clifford+T
-policy, at every such point and every layout the data fit, the stage's channel is within the synthesis
-budget of the control-eliminated program's channel on every observable of the data. Control elimination is
-sound against the source as written at every parameter point with at least four exponent qubits: every
+policy, at every such point, whenever the stage's footprint (data, ancilla sites, records) fits the
+machine, the stage's channel is within the synthesis budget of the control-eliminated program's channel
+on every observable of the data. Control elimination is sound against the source as written at every
+parameter point with at least four exponent qubits, `m + 4·bits + 3 ≤ rec` and `rec + 2·m ≤ dim`: every
 execution of the control-eliminated program has an execution of `Shor.prog`, with its `ctrl` nodes, that
 is the same channel on every state with the four added wires at zero.
 
-**What they do not prove.** That a run of the compiled program on a machine with logical errors meets the
-row. For the three paper audits that is `artifact_meets_printed_spec`. Open here are the source row in the
-form the endpoint takes (the row is proved for the prepared input state, the endpoint asks for a contract
-on every state meeting the `assumes`), the synthesis budget against the printed `E`, and the assembly with
-the located logical error.
+The source row is proved on the prepared input state; the endpoint asks for a contract on every valid
+state meeting the `assumes`. The `assumes` names every wire, so such a state is the prepared basis state
+(`shAssW_pins`), it is zero on the four added wires, and the control-eliminated program is trace
+preserving because it is admitted: `elaborated_semantic` is the source row as a contract of the
+control-eliminated program. The certified synthesis budget of the stage is at most
+`qftWeight ctDepthEps m` (`program_budget`), which is the row's approximation error `rowApproxError m`
+(`qftWeight_eq`) and is at most the printed `E` when the table is at least the certified errors
+(`qftBound_ge_weight`). That the printed `E` equals it when the table holds exactly the certified errors
+is not proved.
 
-**The three added wires.** Control elimination puts the copied control, its scratch and the outer control
+**What the result assumes.** Hypotheses of `artifact_meets_printed_spec` beyond the row's `requires` and
+its guard at the order:
+
+- `N` is not a power of two. The proved source row carries this hypothesis (`hnp`).
+- The context binds the program's six parameters and `dim`, and its record base is the row's own `q:`
+  width, `rec + m`.
+- The context's `synthEps` table is at least the certified error of every depth, and its `synthBits` and
+  `tSynth` tables at least the Clifford+T policy's step counts.
+- The fuel: `bits + 2` and `2·m + 7` at most the row's fuel, and the program instantiates within it.
+- The layout: the data `rec + 2·m`, then the stage's ancilla sites and records, below `dim`.
+- The noise is the located model of the stage's `noise` block (`LocatedGround`): a positive,
+  trace-preserving map within `2·p` of the identity after each measurement and preparation, and at most
+  `V` more at idle locations. It may be coherent and correlated in space; it has no memory between
+  locations, no leakage and no faulty classical control. The theorem takes the rates and `V` as
+  parameters; that the file's noise block names them so is `noise_rates` and `noise_idle`.
+
+**What the result does not cover.** The row's `resource` line; the gadget rows, whose text is the source's
+transported (`SpecText`) and of which the 21 controlled twins are `unspecified`; an instance at a
+parameter point (the hypotheses hold at the unit's witness point by hand calculation, not by a Lean
+statement); and the stages below this one: that the `.qec` stage and the timed listing, with their
+AutoCCZ factories, are located realisations of this stage is not a Lean statement.
+
+**The added wires.** Control elimination puts the copied control, its scratch and the outer control
 on wires `m + 4·bits + 3`, `+ 4` and `+ 5`. The row's `requires` reserves the wires below
 `m + 4·bits + 3` only, so admission also needs `3 ≤ m`, which puts the three wires below `rec + m`. The
 row's guard gives `4 ≤ m` (`four_le_exponent`). The soundness of control elimination is stated with a
@@ -41,3 +75,6 @@ conditions ask for it clean, and it is below the first record `rec + m` when `4 
   [Gadgets](Admission/Gadgets.lean), [Top](Admission/Top.lean)
 - ControlElimination: [SourceWires](ControlElimination/SourceWires.lean),
   [Top](ControlElimination/Top.lean)
+- [SourceRow](SourceRow.lean)
+- [SynthesisBudget](SynthesisBudget.lean)
+- [ArtifactMeetsPrintedSpec](ArtifactMeetsPrintedSpec.lean)

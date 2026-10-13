@@ -8,6 +8,7 @@ import FormalRV.Audit.Vanilla.Semantic.Compilation.PrintedRow
 import FormalRV.Audit.Vanilla.Semantic.Compilation.EndpointCT
 import FormalRV.Audit.Vanilla.Semantic.Compilation.Admission.Top
 import FormalRV.Audit.Vanilla.Semantic.Compilation.ControlElimination.Top
+import FormalRV.Audit.Vanilla.Semantic.Compilation.ArtifactMeetsPrintedSpec
 
 /-!
 # Build target `FormalRV.Targets.Vanilla`

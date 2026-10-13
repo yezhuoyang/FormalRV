@@ -18,7 +18,7 @@ only one compiled through control elimination.
 the control-eliminated program is admitted, the artifact's channel is an observable capsule for
 the control-eliminated program's, within the Clifford+T budget.  `vanilla_endpoint_ct_at_witness`
 shows the hypotheses can be met: at the unit's witness point admission is a kernel evaluation.
-Admission at every parameter point is not proved here.
+Admission at every parameter point of the row's layout is `Admission/Top.lean`.
 -/
 
 set_option autoImplicit false

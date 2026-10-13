@@ -14,6 +14,7 @@ These links point to the current source files; theorem hypotheses and proof
 status are stated there.
 
 - [ActionOfCellStep.lean](ActionOfCellStep.lean)
+- [BasisCover.lean](BasisCover.lean)
 - [BasisOutcome.lean](BasisOutcome.lean)
 - [BasisSpectator.lean](BasisSpectator.lean)
 - [BasisSupport.lean](BasisSupport.lean)
