@@ -580,6 +580,21 @@ let late_items = ref false
    peak, for longer.  Gidney2025's adder cell held its factory's workspace (24,336 qubits) to
    the cell's end, 490 us, where the state is delivered after 150 us. *)
 let prompt_releases = ref false
+(* Optimization `late-prep` (off unless named; with `late-items`).  The list scheduler starts an
+   item as early as its inputs allow, and the late pass moved only items that hold no ancillas
+   of their own.  The preparation of a fresh logical ancilla (its patch's request, its encoder
+   and its first rounds, which hold the rounds' measure qubits) therefore ran when its unit
+   started, and the patch then waited, maintained, for its first use: in Gidney2025's adder
+   cell both |Y+> patches of the carry's CNOTs were held from the cell's start, 150 us before
+   the cell's magic state arrives, for 297 and 399 us.  With this option the late pass also
+   moves the rounds that follow a preparation (the loop `Sysc_expand.reencode` writes, known by
+   its binder) when the block is no data block, to the latest start before the first later
+   item that conflicts with them (the block's first use), inside the services and the live
+   budget at the new place; rounds with no later use stay.  The patch's request and its
+   encoder follow by the existing rules.  The rounds of a merge's extraction are not moved:
+   they are the rounds of one merged block and stay together.  Order is kept as for every
+   late move: the rounds still end before each later item that depends on them starts. *)
+let late_prep = ref false
 
 let note_live (t : int) (dl : int) =
   live_events := (t, dl) :: !live_events;
@@ -1292,6 +1307,109 @@ let yield ctx (items : item list) : item list =
          | _ -> it)
     | _ -> it) arr)
 
+
+(* Optimization `memory-tails` (off unless named; the VM's mode `--memory-tails`,
+   docs/design/VM_PEAK_STAIRCASE.md section 9).  The VM charges a loop whose trips overlap
+   ceil(S/P) times the trip's whole peak, and a call its peak over its whole span, and the
+   pipeliner mirrors both (`pipeline`, `most`).  A trip that holds most of its ancillas only at
+   its start then never overlaps the next on a machine with room for one: Gidney2025's adder
+   cell holds its factory's workspace (24,336 qubits) for the first 150 us of its 439 us.  Under
+   the VM's mode a trip in flight is charged what its body still holds at its age, the tail of
+   its level, and a call laid at an exact time its decreasing curve.  With this option:
+   - a scheduled unit records its tail, read from its own listing (`unit_tail`): its requests,
+     releases and factory workspaces at their times, a call as the callee's tail (a box at its
+     live peak when it has none), a literal loop as its trips; no tail when a time or a count
+     that holds ancillas is not a number;
+   - the pipeliner bounds the trips in flight at period P by the sum of the trip's tail at 0, P,
+     2P, ... (`tail_sum`) instead of ceil(S/P) peaks, and the loop adds that sum to the unit's
+     live peak; a call that is an item of the trip counts by its callee's tail.
+   A listing compiled with it is admitted only by a VM run with `--memory-tails`: without the
+   mode the VM charges the flat peaks.  The tail here is read from the scheduler's own live
+   counts, with a rise taken before a release of the same instant; the VM's is read from its
+   frames and cut to eight steps.  The two may differ by a little either way, and the VM is the
+   judge: a listing whose trips overlap more than its rule admits is refused there. *)
+let memory_tails = ref false
+(* a scheduled unit's tail: steps (time, level) from its clock 0, levels decreasing *)
+let live_tails : (string, (int * int) list) Hashtbl.t = Hashtbl.create 16
+
+(* The level at time t >= 0: that of the last step at or before t. *)
+let tail_at (steps : (int * int) list) (t : int) : int =
+  List.fold_left (fun u (ti, ui) -> if ti <= t then ui else u) (match steps with (_, u) :: _ -> u | [] -> 0) steps
+
+(* At most eight steps, by the VM's own rule (`tail_cut` in ftq_vm/ocaml/resource_vm.ml): a long
+   list is thinned to the first step at or below each of 63 evenly spaced levels, then the step
+   whose merging into the one before it costs least, (the drop into it) x (the time to the next
+   step), is merged, the last step never while another is left. *)
+let tail_cut (steps : (int * int) list) : (int * int) list =
+  let n = List.length steps in
+  if n <= 8 then steps else begin
+    let steps = if n <= 64 then steps else begin
+      let a = Array.of_list steps in
+      let top = snd a.(0) and bottom = snd a.(n - 1) in
+      let keep = Array.make n false in
+      keep.(0) <- true; keep.(n - 1) <- true;
+      let i = ref 0 in
+      for j = 1 to 62 do
+        let level = top - (top - bottom) / 63 * j in
+        while !i < n - 1 && snd a.(!i) > level do incr i done;
+        keep.(!i) <- true
+      done;
+      List.filteri (fun k _ -> keep.(k)) steps end in
+    let a = ref (Array.of_list steps) in
+    while Array.length !a > 8 do
+      let x = !a in
+      let m = Array.length x in
+      let best = ref 1 and best_cost = ref None in
+      for i = 1 to m - 2 do
+        let cost = (snd x.(i - 1) - snd x.(i)) * (fst x.(i + 1) - fst x.(i)) in
+        (match !best_cost with Some c when c <= cost -> () | _ -> best := i; best_cost := Some cost)
+      done;
+      a := Array.append (Array.sub x 0 !best) (Array.sub x (!best + 1) (m - !best - 1))
+    done;
+    Array.to_list !a end
+
+(* The tail of a level given by its changes (time, amount): at time t, the largest level reached
+   at or after t.  The changes of one instant are taken rises first; when an instant has a rise,
+   its largest value holds at the instant and the level after it from the next nanosecond. *)
+let tail_of_events (events : (int * int) list) : (int * int) list =
+  let by_time = Hashtbl.create 64 in
+  List.iter (fun (t, d) ->
+    let up, all = Option.value ~default:(0, 0) (Hashtbl.find_opt by_time t) in
+    Hashtbl.replace by_time t ((if d > 0 then up + d else up), all + d)) events;
+  let times = List.sort compare (Hashtbl.fold (fun t _ acc -> t :: acc) by_time []) in
+  (* entries (time, level held from then on until the next entry), in time order *)
+  let _, entries = List.fold_left (fun (level, acc) t ->
+    let up, all = Hashtbl.find by_time t in
+    let after = level + all in
+    (after, if up = 0 then (t, after) :: acc else (t + 1, after) :: (t, level + up) :: acc)) (0, []) times in
+  (* newest first: the largest level at or after each entry, then in time order *)
+  let suffix = List.fold_left (fun acc (t, m) -> match acc with
+    | (_, s) :: _ -> (t, max s m) :: acc
+    | [] -> [ (t, max 0 m) ]) [] entries in
+  let peak = List.fold_left (fun m (_, s) -> max m s) 0 suffix in
+  tail_cut (List.rev (List.fold_left (fun acc (t, u) -> match acc with
+    | (_, v) :: _ when u >= v -> acc
+    | (tv, _) :: _ when t <= tv -> acc
+    | _ -> (t, u) :: acc) [] ((0, peak) :: List.filter (fun (t, _) -> t > 0) suffix)))
+
+(* A call's private ancillas over its window, as changes: its callee's tail from [n] down (the
+   box's amount: the call's private bound), or the box. *)
+let call_events (name : string) (t : int) (span : int) (n : int) : (int * int) list =
+  if n = 0 then [] else
+  match Hashtbl.find_opt live_tails name with
+  | Some steps when !memory_tails ->
+      let ev, last = List.fold_left (fun (acc, prev) (ti, u) ->
+        let u = min n u in
+        if ti > 0 && ti < span && u < prev then ((t + ti, u - prev) :: acc, u) else (acc, prev)) ([ (t, n) ], n) steps in
+      (t + span, - last) :: ev
+  | _ -> [ (t, n); (t + span, - n) ]
+
+(* The sum of a trip's tail over the trips in flight at period p: the youngest at its peak, the
+   one a period old at the tail's level then, and so on (the VM's charge under `--memory-tails`). *)
+let tail_sum (steps : (int * int) list) (span : int) (p : int) : int =
+  let o = if p <= 0 then max_int else (span + p - 1) / p in
+  let rec go j acc = if j >= o || j * p >= span then acc else go (j + 1) (acc + tail_at steps (j * p)) in
+  if p <= 0 then max_int else go 0 0
 
 (* The most private ancillas a call holds at once: the callee's measured peak, or every
    address it may open (instantiated at the call), whichever is smaller; both are upper
@@ -2085,6 +2203,57 @@ module Late_index = struct
     List.fold_left (fun m x -> min m (query_one t x)) max_int acc
 end
 
+(* `memory-tails`: the tail of one trip of a placed segment: its items' changes of live ancillas,
+   a call that opens ancillas by its callee's tail (`call_events`) instead of its box. *)
+let trip_tail (seg : placed list) : (int * int) list =
+  tail_of_events (List.concat_map (fun x -> match x.p_item with
+    | SCall pk when x.p_dl > 0 && x.p_dur > 0 -> call_events pk.pname x.p_t pk.pspan x.p_dl
+    | SCall _ when x.p_dl < 0 && x.p_dur = 0 -> []
+    | _ -> if x.p_dl <> 0 then [ (x.p_t, x.p_dl) ] else []) seg)
+
+(* `memory-tails`: the tail of a scheduled unit, read from its listing: a request, a release and a
+   factory's workspace at its time, a call as `call_events`, a loop of a literal count and period
+   as its trips, a guard's body as taken.  None when a statement that holds ancillas has a time,
+   a count or a span that is not a number, when a `case` arm holds ancillas, or when a loop's
+   trips are too many to write out. *)
+let unit_tail ctx (body : S.prog) : (int * int) list option =
+  let exception Unknown in
+  let sites (ss : S.site list) : int =
+    List.fold_left (fun acc (s : S.site) -> match s.S.shi with
+      | None -> acc + 1
+      | Some h -> (match lit (fold (Sub (h, s.S.sidx))) with Some d -> acc + d + 1 | None -> raise Unknown)) 0 ss in
+  let rec go acc : S.prog list -> (int * int) list = function
+    | [] -> acc
+    | S.Skip :: rest -> go acc rest
+    | S.Seq (a, b) :: rest -> go acc (a :: b :: rest)
+    | S.Op o :: rest ->
+        let at () = match lit o.S.at with Some t -> t | None -> raise Unknown in
+        let ev = match o.S.kind with
+          | S.RequestAncilla n -> (match lit n with Some k -> [ (at (), k) ] | None -> raise Unknown)
+          | S.ReleaseAncilla n -> (match lit n with Some k -> [ (at (), - k) ] | None -> raise Unknown)
+          | S.RequestMagic _ -> let w = sites o.S.work in if w = 0 then [] else [ (at (), w) ]
+          | _ -> [] in
+        go (ev @ acc) rest
+    | S.Call (name, _, at) :: rest ->
+        let n = match Hashtbl.find_opt live_peaks name with Some (Some pk) -> pk | _ -> raise Unknown in
+        if n = 0 then go acc rest else
+        (match lit at, Option.bind (Hashtbl.find_opt ctx.spans name) lit with
+         | Some t, Some span -> go (call_events name t span n @ acc) rest
+         | _ -> raise Unknown)
+    | S.ForRange (_, lo, hi, per, b) :: rest ->
+        let one = go [] [ b ] in
+        if one = [] then go acc rest else
+        (match lit (fold (Sub (hi, lo))), lit per with
+         | Some n, Some p when n >= 0 && n * List.length one <= 4096 ->
+             go (List.concat (List.init n (fun j -> List.map (fun (t, d) -> (t + j * p, d)) one)) @ acc) rest
+         | _ -> raise Unknown)
+    | S.Guard (_, b) :: rest -> go (go [] [ b ] @ acc) rest
+    | S.Case (_, arms) :: rest ->
+        if List.for_all (fun (_, b) -> go [] [ b ] = []) arms then go acc rest else raise Unknown in
+  match go [] [ body ] with
+  | ev -> Some (tail_of_events ev)
+  | exception Unknown -> None
+
 (* Do the superposed trips (starts 0, P, 2P, ...) fit every service and the budget? *)
 let superposed (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
   let trips = (span + p - 1) / p + 1 in
@@ -2322,8 +2491,13 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let trip_peak i = peaks.(i) in
     let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
         (List.sort compare (List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None) one)) |> snd in
+    (* `memory-tails`: the trip's tail (not with `adaptive-pitch`, whose trips at once are k peaks) *)
+    let tails = if !memory_tails && not !adaptive_pitch && live_peak > 0 then Some (trip_tail seg) else None in
+    let tail_fits p = match tails, budget with
+      | Some steps, Some b -> tail_sum steps span p <= b
+      | _ -> true in
     let most = List.fold_left min max_int
-        ((match budget with Some b when live_peak > 0 -> [ b / live_peak ] | _ -> [])
+        ((match budget, tails with Some b, None when live_peak > 0 -> [ b / live_peak ] | _ -> [])
          @ List.filter_map (fun i -> let pk = trip_peak i in
              if pk > 0 && cap.(i) < max_int then Some (cap.(i) / pk) else None) (List.init M.n_services Fun.id)) in
     (* `actual-services` changes only what a call is charged (its callee's use, not its
@@ -2332,7 +2506,10 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let most_k = min most !adaptive_cap in
     let p = if most_k = max_int then p else max p (ceil_div span (max 1 most_k)) in
     let step = max 1 (span / 64) in
-    let fits_at p = prof "pipeline fits" (fun () -> loads_fit cap ~budget (superposed seg p span)) in
+    let fits_at p = prof "pipeline fits" (fun () ->
+      (* with a tail the ancillas in flight are bounded by its sum, as the VM charges them; the
+         superposed copies count a call as a box at its peak *)
+      tail_fits p && loads_fit cap ~budget:(if tails = None then budget else None) (superposed seg p span)) in
     (* the least fitting period: coarse steps, then a bisection between the last period that
        did not fit and the first that did (more overlap only adds load) *)
     let rec bisect lo hi = if hi - lo <= 1 then hi
@@ -2639,15 +2816,25 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
             let seg = segment_peaks () in
             Array.mapi (fun k m -> min m (max unit_peaks.(k) seg.(k))) (capacity_of ctx.m)
         | _ -> capacity_of ctx.m in
+      (* `late-prep`: the rounds that follow a preparation (`Sysc_expand.reencode`), on a block that
+         is no data block *)
+      let private_prep (lp : lpacked) =
+        !late_prep
+        && (match lp.lprog with
+            | S.ForRange (v, _, _, _, _) -> String.starts_with ~prefix:Sysc_expand.reencode_binder v
+            | _ -> false)
+        && List.for_all (fun (a : access) -> a.space <> "data") lp.lacc in
       let movable = function
         | SOp ((Parity _ | Decode _), f) -> f.demand <> None && lit f.dur <> None
         | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && lit f.dur <> None
         | SOp (RelA _, _) when !prompt_releases -> false
         | SOp ((ReqA (_, n, _) | RelA (_, n, _)), f) when late ->
             f.demand <> None && lit f.dur <> None && lit n <> None
-        | SLoop lp when late -> lp.lslots = 0
+        | SLoop lp when late -> lp.lslots = 0 || private_prep lp
         | SCall pk when late -> pk.pslots = 0
         | _ -> false in
+      (* the ancillas an item holds over its own window (a packed call or loop) *)
+      let slots_of = function SCall pk -> pk.pslots | SLoop lp -> lp.lslots | SOp _ -> 0 in
       let demand_of = function
         | SOp (_, f) -> Option.get f.demand | SCall pk -> pk.pdemand | SLoop lp -> lp.ldemand in
       (* a request opens its ancillas where it starts, a release closes them *)
@@ -2674,10 +2861,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       for i = n_items - 1 downto 0 do
         if movable items.(i) then begin
           let dur = dur_of.(i) and t = start.(i) in
+          let n = slots_of items.(i) in
           let latest = ref (!finish - dur) in
+          let used = ref false in
           prof "placement late scan" (fun () ->
             let s = Late_index.query passed (Lazy.force acc_of.(i)) in
+            if s < max_int then used := true;
             if s < max_int && s - dur < !latest then latest := s - dur);
+          (* an item that holds ancillas moves only toward a later item that uses it *)
+          if n > 0 && not !used then latest := t;
           (* a guard's selector read ends by the guard's start (its final one: the guard is a
              later item) *)
           (if sel_guard.(i) >= 0 && start.(sel_guard.(i)) - dur < !latest then
@@ -2685,7 +2877,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           if !latest > t then begin
             let d = demand_of items.(i) and dl = live_delta items.(i) in
             (* a release held later keeps its ancillas live meanwhile, within the budget *)
-            let live_ok t' = dl >= 0 || (match budget, l0 with
+            let live_ok t' =
+              if n > 0 then (match budget, l0 with
+                (* its ancillas at the new window, the old window given back *)
+                | Some b, Some l ->
+                    l + max_level_in (add_range !live_profile t (t + dur) (- n)) t' (t' + dur) + n <= b
+                | _ -> true)
+              else dl >= 0 || (match budget, l0 with
               | Some b, Some l -> l + max_level_in !live_profile t t' - dl <= b
               | _ -> true) in
             Array.iteri (fun k x -> if x > 0 && dur > 0 then profile.(k) <- add_range profile.(k) t (t + dur) (- x)) d;
@@ -2708,17 +2906,40 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                     lev.(p) <- (t', dl); lev_moved := true
                 | _ -> ()
               end;
+              if n > 0 then begin
+                (* the window of its own ancillas moves with it: both live events *)
+                live_profile := add_range (add_range !live_profile t (t + dur) (- n)) t' (t' + dur) n;
+                let h = Lazy.force lev_at in
+                let shift key u' = match Hashtbl.find_opt h key with
+                  | Some ps when not (IS.is_empty ps) ->
+                      let p = IS.min_elt ps in
+                      let key' = (u', snd key) in
+                      Hashtbl.replace h key (IS.remove p ps);
+                      Hashtbl.replace h key' (IS.add p (Option.value ~default:IS.empty (Hashtbl.find_opt h key')));
+                      lev.(p) <- key'; lev_moved := true
+                  | _ -> () in
+                shift (t, n) t'; shift (t + dur, - n) (t' + dur)
+              end;
               prof "placement late lists" @@ fun () ->
-              (* the item's own entries (one each for a movable item), by position *)
+              (* the item's own entries (one each for a movable item; an item with ancillas of
+                 its own has a second one, the end of their window), by position *)
               (let (u, du, dd, dl) = tarr.(tpos.(i)) in
                if u = t && dd == d then tarr.(tpos.(i)) <- (t', du, dd, dl));
+              (if n > 0 && tpos.(i) > 0 then
+                 let (u, du, dd, dl) = tarr.(tpos.(i) - 1) in
+                 if u = t + dur && du = 0 && dl = - n then tarr.(tpos.(i) - 1) <- (t' + dur, du, dd, dl));
               let same it = match it, items.(i) with
                 | SOp (_, f1), SOp (_, f2) -> f1 == f2
                 | SLoop a, SLoop b -> a == b
                 | SCall a, SCall b -> a == b
                 | _ -> false in
-              let (it, u, du, r, dd, dl) = iarr.(ipos.(i)) in
-              if same it && u = t && du = dur then iarr.(ipos.(i)) <- (it, t', du, r, dd, dl)
+              let main = if n > 0 then ipos.(i) - 1 else ipos.(i) in
+              let (it, u, du, r, dd, dl) = iarr.(main) in
+              if same it && u = t && du = dur then iarr.(main) <- (it, t', du, r, dd, dl);
+              if n > 0 then begin
+                let (it, u, du, r, dd, dl) = iarr.(ipos.(i)) in
+                if same it && u = t + dur && du = 0 then iarr.(ipos.(i)) <- (it, t' + dur, du, r, dd, dl)
+              end
             end
           end
         end;
@@ -3019,10 +3240,12 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         if !adaptive_pitch && Sys.getenv_opt "SYSC_ADAPTIVE_TRACE" = Some "1" then
           Printf.eprintf "[adaptive] loop %s: trips conflict, P=%d kept\n%!" v pd.pitch;
         let p = pd.pitch in
+        (* `memory-tails`: the trip's tail, as `pipeline` took it *)
+        let tails = if !memory_tails && not !adaptive_pitch then Some (trip_tail seg) else None in
         (* the superposed trips, re-checked; their peaks are the unit's *)
         let sup = superposed seg p s in
         c6_segment (capacity_of ctx.m)
-          ~budget:(Option.map (fun b -> (b, 0)) (inner_budget ())) sup;
+          ~budget:(if tails = None then Option.map (fun b -> (b, 0)) (inner_budget ()) else None) sup;
         reset_segment ();
         List.iter (fun (t, dur, d, _) -> if dur > 0 then commit d t dur) sup;
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) (segment_peaks ());
@@ -3038,7 +3261,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
              (List.sort compare (List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None)
                 (superposed seg s s))) |> snd in
-         if live_peak > 0 then note_peak (Option.map (fun l -> l + overlap * live_peak) !live));
+         if live_peak > 0 then note_peak (Option.map (fun l -> l + (match tails with
+           | Some steps -> tail_sum steps s p
+           | None -> overlap * live_peak)) !live));
         let n = count_bound lo hi in
         let total = fold (Add (Mul (Sub (n, Lit 1), Lit p), Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s))) in
         ("pipelined loop " ^ v, S.ForRange (v, lo, hi, Lit p, b), total, live_after)
@@ -3492,6 +3717,10 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
       (fun () -> schedule ctx ~budget ~live0:(Some 0) (Lit 0) u.ubody) in
   Hashtbl.replace live_peaks u.uname !unit_live_peak;
   Hashtbl.replace peak_exact u.uname (!unit_peak_exact && !unit_live_peak <> None);
+  if !memory_tails then
+    (match unit_tail ctx body with
+     | Some steps -> Hashtbl.replace live_tails u.uname steps
+     | None -> Hashtbl.remove live_tails u.uname);
   Hashtbl.replace last_peaks u.uname (Array.copy unit_peaks);
   Hashtbl.replace last_symbolic u.uname (Array.copy unit_symbolic);
   if !derive_contracts then begin
@@ -3580,6 +3809,9 @@ let reset () =
   live_events := [];
   late_items := false;
   prompt_releases := false;
+  late_prep := false;
+  memory_tails := false;
+  Hashtbl.reset live_tails;
   Hashtbl.reset last_peaks;
   Array.fill unit_peaks 0 (Array.length unit_peaks) 0;
   Array.fill unit_symbolic 0 (Array.length unit_symbolic) false;

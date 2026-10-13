@@ -395,6 +395,40 @@ so the machine's decoder count bounds the parallelism.
   with slow rounds is charged the decoders its own rounds need.
 - Idle maintenance and its contract are unchanged.
 
+**`memory-tails` (P6; 2026-10-12, F74).** Off unless named. A listing compiled with it is admitted only
+by a VM run in the mode `--memory-tails` (VM_PEAK_STAIRCASE.md §9): without the mode the VM charges
+a loop whose trips overlap one whole peak per trip in flight, and a call its peak until it returns.
+- **Tail.** The tail of a level is, at each time, the largest level from then on: a curve that never
+  rises. Under the VM's mode a trip in flight is charged what its body still holds at its age, the
+  tail at that age, and a call laid at an exact time its callee's tail.
+- **Units.** A scheduled unit records its tail, read from its own listing (`unit_tail`): its requests,
+  releases and factory workspaces at their times, a call as its callee's tail (a box at its live peak
+  when the callee has none), a loop of literal count and period as its trips. A unit has no tail
+  when a time or a count that holds ancillas is not a number.
+- **Pipeliner.** The trips in flight at period P are bounded by the sum of the trip's tail at 0, P,
+  2P, … (`tail_sum`) instead of ⌈S/P⌉ peaks, and the loop adds that sum to its unit's live peak. A
+  call that is an item of the trip counts by its callee's tail (`call_events`). Not with
+  `adaptive-pitch`.
+- **The compile is not the judge of the qubit budget.** The scheduler counts the ancillas a unit
+  requests; the VM also charges each held patch its maintenance (its measure qubits). A listing whose
+  trips overlap more than the VM's rule admits on the machine is refused by the VM, as before.
+
+**`late-prep` (P6; 2026-10-12, F75).** Off unless named; with `late-items`.
+- **What moves.** The late pass (§4.6d) moves an item to the latest start no later item forbids, but
+  not an item that holds ancillas of its own. The rounds that follow a preparation hold their measure
+  qubits, so they stayed where the list scheduler put them, as early as possible, and with them the
+  patch's request and its encoder. With the option the late pass also moves those rounds (the loop
+  `Sysc_expand.reencode` writes, known by its binder `Sysc_expand.reencode_binder`), when the block is
+  no data block, to the latest start before the first later item that conflicts with them: the
+  block's first use. The request and the encoder follow by the existing rules.
+- **Bounds.** The rounds move only toward a later use (rounds nothing later uses stay), within every
+  service and the unit's contract at the new place, and within the live budget with their own
+  ancillas counted there. They still end before each later item that depends on them starts.
+- **What does not move.** The rounds of a merge's extraction: they are the rounds of one merged block
+  on its parents and stay together. No other item that holds ancillas.
+- The segment's end and every other item are unchanged, so no unit is slower; a fresh logical
+  ancilla is held, and maintained, from just before its first use instead of from its unit's start.
+
 **`cat-checks` (P2).**
 - **Family merges.** A family merge's product check (`* PROD v … . F[v]`) is measured through a cat
   state: one check qubit per member plus a root, prepared in ⌈log₂ m⌉ doubling layers (layer l:

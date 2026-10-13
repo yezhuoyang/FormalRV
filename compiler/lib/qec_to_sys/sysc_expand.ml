@@ -1273,6 +1273,9 @@ let idle_maintenance_families ?phase (e : env) ~(wall : idx) (rounds : idx)
           (List.filter_map (fun (f, present, x) -> if f = fam then Some (present, x) else None) covered))
         e.family_counts)
 
+(* The binder of `reencode`'s round loops; the scheduler's `late-prep` knows them by it. *)
+let reencode_binder = "rv_round"
+
 (* `r` rounds of the declared checks on one block, into fresh invented syndrome
    bits, and their decode: the re-encoding after a preparation or a destructive
    read.  The workspace is a frame the helper requests from.  [code]: the block's code (the
@@ -1282,7 +1285,7 @@ let reencode ?code (e : env) ~(port : bool) (base : idx) : prog =
   let r = Code.rounds code and per = Code.check_count code in
   let helper = round_helper_name ?code:(code_tag code) ~port None in
   use_helper e helper;
-  let syn = fresh e "s" and work = fresh e "w" and v = fresh e "rv_round" in
+  let syn = fresh e "s" and work = fresh e "w" and v = fresh e reencode_binder in
   let round at = Call (helper,
       [ base
       ; fold (Add (Var (base_var work), Mul (at, Lit per)))
@@ -1304,7 +1307,7 @@ let reencode ?code (e : env) ~(port : bool) (base : idx) : prog =
       (if full <= job_unroll then List.init full (fun i -> job (Lit i))
        else [ For (j, Lit 0, Lit full, job (Var j)) ])
       @ (if rest = 0 then [] else
-         let w = fresh e "rv_round" in
+         let w = fresh e reencode_binder in
          [ For (w, Lit 0, Lit rest, round (Add (Lit (full * limit), Var w)))
          ; Op (Decode (Lit rest, [ BI (syn, Lit (full * limit * per), Lit (rest * per)) ], None)) ])
     end in
