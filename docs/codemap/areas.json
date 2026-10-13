@@ -551,9 +551,9 @@
     "name": "Order-finding correctness chain (SQIR port)",
     "paths": "FormalRV/Shor/{MainAlgorithm,OrderFinding,PostQFT}/** , FormalRV/QPE/** , FormalRV/QFT/**",
     "status": "core",
-    "purpose": "Shor_correct_var: QPE circuit and amplitude, phase kickback, real inverse QFT, eigenstate/orbit decomposition, continued fractions, totient lower bound, success probability. Also AQFT compile and controlled-Rz commutation used by Descent.",
+    "purpose": "Shor_correct_var: QPE circuit and amplitude, phase kickback, real inverse QFT, eigenstate/orbit decomposition, continued fractions, totient lower bound, success probability. Also AQFT compile and controlled-Rz commutation used by Descent. Since 2026-10-13 also the sharper elementary totient bound phi(r)/r >= 1/invFact N, invFact N the largest k with k! <= N (OrderFinding/TotientFactorialBound, 1/300 below 2^2048), and the step from one run's success to the number of shots (OrderFinding/RepeatedRuns).",
     "add_here": "",
-    "entry_points": "Shor/MainAlgorithm/QuantumAndContinuedFractions/{QuantumPrimitives, ShorStatesAndHeadlineStatements} (ModMulImpl); Shor/OrderFinding/Eigenstate; QPE/ControlledGates (22 importers); QPE/QPEAmplitude; QFT/IQFTRecursiveArbitrary; QFT/IQFTCorrectness; QFT/AQFTCompile",
+    "entry_points": "Shor/MainAlgorithm/QuantumAndContinuedFractions/{QuantumPrimitives, ShorStatesAndHeadlineStatements} (ModMulImpl); Shor/OrderFinding/Eigenstate; QPE/ControlledGates (22 importers); QPE/QPEAmplitude; QFT/IQFTRecursiveArbitrary; QFT/IQFTCorrectness; QFT/AQFTCompile; Shor/OrderFinding/TotientFactorialBound (invFact, totient_div_ge_inv_invFact); Shor/OrderFinding/RepeatedRuns (all_fail_le, expected_shots_le)",
     "level": "component",
     "inventory": "shor-arith-qec-math"
   },
@@ -921,8 +921,8 @@
     "name": "Vanilla (textbook Shor reference)",
     "paths": "FormalRV/Audit/Vanilla/{Semantic,Resource}/**",
     "status": "core",
-    "purpose": "Proofs bound to FormalRV/Examples/Shor/Shor.prog (the audit program at the Vanilla root is a `use` of it). Semantic/Composition 16 files / 19,435 lines incl. Proof.lean 9,294 lines; Contracts/RequiresDecode 1,071; Readout/Outcomes 3; Arithmetic/Adders/ChainAdder; Overview.lean. Resource/Logical/SystemBounds 8 (6,523 lines), Resource/System/ShorSysObligations. All 31 in root; 8 sorry-flagged files in the index (column may count the word in comments).",
-    "add_here": "",
+    "purpose": "Proofs bound to FormalRV/Examples/Shor/Shor.prog (the audit program at the Vanilla root is a `use` of it). Semantic/Composition 16 files / 19,435 lines incl. Proof.lean 9,294 lines; Contracts/RequiresDecode 1,071; Readout/Outcomes 3; Arithmetic/Adders/ChainAdder; Overview.lean. Resource/Logical/SystemBounds 8 (6,523 lines), Resource/System/ShorSysObligations. All 31 in root; 8 sorry-flagged files in the index (column may count the word in comments). Since 2026-10-13 the `outcomes` row of Shor.prog carries 4/(pi^2 invFact N) in place of the textbook 4e^-2/(pi^2 (ilog2 N)^4): pinned in Contracts/RequiresDecode (shBound), read in Readout/Outcomes/ChainOutcomes (shBound_re), proved from Shor/VerifiedShor/RelaxedQPEInvFact (shor_bound_of_peak_invFact; it repeats three proof steps of RelaxedQPE_MMI.shor_bound_of_peak on purpose, see its header). Resource/Logical/ErrorBudget/Shots: the number of shots at a 2048-bit modulus, with the approximation error and the compiled row as hypotheses.",
+    "add_here": "Editing Semantic/Composition/Proof.lean, or the text of FormalRV/Examples/Shor/Shor.prog that it parses, makes 938 Lean modules downstream rebuild (the three paper audits among them, 2026-10-13); a new top-level reading of the program belongs in a module of its own.",
     "entry_points": "Semantic/Composition/{Proof,RowClose,CtrlDescend,ControlLift,ControlMatrixLift} are imported by QParamSpec.lean, QParamSpec/Basis/IQFTUniform, Arithmetic/Corpus/CorpusArithCuccaro, Examples/Grover/Proof and by all three papers",
     "level": "component",
     "inventory": "audit-papers"
