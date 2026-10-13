@@ -2172,5 +2172,14 @@
     "purpose": "Kernel tests that ArtifactRead reads a printed `* PROD v from lo to hi if mask . F` merge into MergedBlock.fan, copies it into the extraction's ExtractSite.efan, and refuses a malformed PROD.",
     "add_here": "Further fuse-fanout reader or printer regressions.",
     "entry_points": "FormalRV.Examples.FanOut.ReaderProd.merge_reads_fan"
+  },
+  {
+    "name": "Conditional paper service sensitivity",
+    "paths": "compiler/analysis/system_sensitivity/**",
+    "status": "active",
+    "level": "component",
+    "purpose": "OCaml analytical scenario curves for the ResourceVC Evaluation figure. Computes only conditional single-qubit concurrency, syndrome bandwidth, virtual routing latency and decoder-throughput gaps on pinned representative paper workloads; no VM admission, verified runtime or schedule lower bound is asserted. Replaces the numerical rules formerly embedded in ResourceVC/figures/generate_system_sensitivity.py.",
+    "add_here": "Extend the existing finite-service scenario model and its dune cases; keep manuscript rendering in ResourceVC/figures/generate_system_sensitivity.py, with no numerical evaluation there.",
+    "entry_points": "service_model.ml; dune runtest analysis/system_sensitivity; dune exec analysis/system_sensitivity/export_curves.bc -- OUTPUT.json"
   }
 ]

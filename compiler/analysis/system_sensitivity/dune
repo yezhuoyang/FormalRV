@@ -1,0 +1,17 @@
+(library
+ (name finite_service_sensitivity)
+ (wrapped false)
+ (modules service_model)
+ (modes byte))
+
+(executable
+ (name export_curves)
+ (modules export_curves)
+ (modes byte)
+ (libraries finite_service_sensitivity))
+
+(test
+ (name sensitivity_cases)
+ (modules sensitivity_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity))
