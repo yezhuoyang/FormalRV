@@ -2,7 +2,7 @@
 
 **What this teaches.** How an obligation written in `Shor.prog` becomes a Lean theorem *about
 that file* — not about a Lean paraphrase of it. The worked example is the `outcomes` column,
-`Pr[ rFound(c[0,m), m, r, a, N) ] ≥ (4·exp(-2))/(π²·(ilog2 N)⁴)`, because it exercises every part
+`Pr[ rFound(c[0,m), m, r, a, N) ] ≥ 4/(π²·K(N))` (K(N) the largest k with k! ≤ N; until 2026-10-13 the textbook `(4·exp(-2))/(π²·(ilog2 N)⁴)`), because it exercises every part
 of the rail: the parser, the `define` evaluator, the lowering, the density semantics, and the
 analytic core.
 

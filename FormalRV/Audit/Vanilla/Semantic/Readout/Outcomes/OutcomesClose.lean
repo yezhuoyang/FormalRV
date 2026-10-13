@@ -31,10 +31,10 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
 open FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit
 open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
-open FormalRV.SQIRPort (r_found κ)
+open FormalRV.SQIRPort (r_found invFact)
 open FormalRV.Framework (DensityMat BaseCom)
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.BQAlgo (shor_bound_of_peak BasicSettingRelaxed_order)
+open FormalRV.BQAlgo (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix   -- `ᴴ`, as `RequiresDecode` opens it
 
 /-! ## §1  THE WIDTH THE PREDICATE ASKS FOR
@@ -138,10 +138,10 @@ open scoped Classical in
 * `shAnt_decode`, which turns the block's OWN guard into `BasicSettingRelaxed`;
 * `eventProb_shPred_eq_weighted`, the filtered-to-weighted joint (§2);
 * `qpeAvg_nonneg` / `qpeAvg_peak`, the Dirichlet peak;
-* `shor_bound_of_peak`, the object-generic totient assembly.
+* `shor_bound_of_peak_invFact`, the object-generic totient assembly with `φ(r)/r ≥ 1/invFact N`.
 
 ★ `hbound` is the same mechanical `SExpr.evalF` reading `vanillaShor_outcomes_row_of_bound`
-already takes: the parsed `(4*exp(-2))/(pi^2*(ilog2 N)^4)` evaluates to `κ / (Nat.log2 N)^4`. -/
+already takes: the parsed bound evaluates to `4 / (π² · invFact N)`. -/
 theorem vanillaShor_outcomes_closed
     (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (m bits N aa ainv rec : Nat)
@@ -151,7 +151,7 @@ theorem vanillaShor_outcomes_closed
     (hout : shShorReq.outcomes = Outcomes.prPred shPred CmpOp.ge bound)
     (hN0 : 0 < N)
     (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re
-      = κ / (Nat.log2 N : ℝ) ^ 4)
+      = 4 / (Real.pi ^ 2 * (invFact N : ℝ)))
     -- ⚠ 2026-09-04: `Meaning.eventWidth`, the maximum band EXTENT.  `c[0,m)` starts at `0`, so
     --   this is the same number the old maximum-band-WIDTH reading gave.
     (hw : ∀ j : Nat, eventWidth de F (c.withVar "r" ((j : Nat) : ℂ)) shPred = m)
@@ -166,14 +166,14 @@ theorem vanillaShor_outcomes_closed
         else 0)
         = (((r_found (revN m v) m j aa N * qpeAvg m j (revN m v) : ℝ)) : ℂ)) :
     specOutcomesOf shShorReq de F c dim C := by
-  refine vanillaShor_outcomes_row_of_bound de F c dim C m bits N aa ainv rec G pre shPred bound
+  refine vanillaShor_outcomes_row_of_bound de F c dim C m bits N aa ainv rec G pre shPred bound _
     hass hout hbound ?_
   intro j hjN hg
   have hbasic := shAnt_decode de F c m bits N aa ainv rec dim j G hN0 hg
   have hjpos : 0 < j := (BasicSettingRelaxed_order hbasic).1
   rw [eventProb_shPred_eq_weighted de F (c.withVar "r" ((j : Nat) : ℂ)) dim m j aa N _
     (hw j) (hterm j hjN)]
-  exact shor_bound_of_peak aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
+  exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
 
 #print axioms vanillaShor_outcomes_closed

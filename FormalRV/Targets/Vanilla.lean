@@ -2,6 +2,7 @@ import FormalRV.Audit.Vanilla.Semantic.Overview
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.Layers
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.LeafPPM
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.Papers
+import FormalRV.Audit.Vanilla.Resource.Logical.ErrorBudget.Shots
 
 /-!
 # Build target `FormalRV.Targets.Vanilla`

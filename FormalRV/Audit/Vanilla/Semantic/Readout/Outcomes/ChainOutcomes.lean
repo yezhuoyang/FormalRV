@@ -19,7 +19,7 @@ Four sections, one theorem each that a later reader should reuse:
 * §2  `_via_chain` twins of the two loop-semantics theorems — SAME statements plus
       `hnp : ∀ j, N ≠ 2^j`.
 * §3  the three mechanical decodes the legacy route left as hypotheses: `shBound_re` (the parsed
-      bound evaluates to `κ / (log2 N)^4`), `shPred_cBands`/`shPred_width` (the predicate's
+      bound evaluates to `4 / (π² · invFact N)`), `shPred_cBands`/`shPred_width` (the predicate's
       record band is `c[0,m)`).
 * §4  the assembly: the whole program lowers to FOUR named pieces (`shProgC_lowers_to_four`), the
       final state before measurement (`shor_final_state_via_chain`), the per-outcome Born term
@@ -57,8 +57,8 @@ open FormalRV.QParamSpec.CorpusShorRow.Chain (modexpLoop_mcpState_via_chain)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.Ex1 (hBandCom bandAssign hBandCom_makes_uniform_over)
 open FormalRV.Examples.Grover.Spec.Read (recLoop)
-open FormalRV.SQIRPort (r_found κ Order)
-open FormalRV.BQAlgo (shor_bound_of_peak BasicSettingRelaxed_order)
+open FormalRV.SQIRPort (r_found invFact Order)
+open FormalRV.BQAlgo (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix
 
 /-! ## §1  THE `qftInv` CALL LOWERS AT ANY CALLER ENVIRONMENT
@@ -232,19 +232,69 @@ theorem nparH_then_loop_via_chain (dim m bits N aa ainv R : Nat)
 /-! ## §3  THE THREE MECHANICAL DECODES
 
 `vanillaShor_outcomes_closed` took `hbound` and `hw` as hypotheses.  Both are readings of the
-parsed text: the bound `(4*exp(-2)) / (pi^2 * (ilog2 N)^4)` and the predicate's band `c[0,m)`. -/
+parsed text: the bound `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1
+else 0)))` and the predicate's band `c[0,m)`. -/
 
-/-- ★ the parsed bound evaluates to `κ / (log2 N)^4` — `κ := 4·e⁻² / π²` by definition. -/
-theorem shBound_re (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
-    (hN : SExpr.evalF de F c (SExpr.var "N") = (N : ℂ)) :
-    (SExpr.evalF de F c shBound).re = κ / (Nat.log2 N : ℝ) ^ 4 := by
-  have hcx : SExpr.evalF de F c shBound
-      = (((4 * Real.exp (-2)) / (Real.pi ^ 2 * (Nat.log2 N : ℝ) ^ 4) : ℝ) : ℂ) := by
-    simp only [shBound, SExpr.evalF, hN, toI_natCast, toN_natCast, Complex.neg_re,
-      Complex.natCast_re, zpow_natCast, ← ilog2_is_log2]
+/-- `Π i < n . (i + 1)`, as `SExpr.evalF` folds it, is `n!`. -/
+private theorem foldl_mul_succ (n : ℕ) :
+    (List.range n).foldl (fun (acc : ℂ) (i : ℕ) => acc * ((i : ℂ) + ((1 : ℕ) : ℂ))) 1
+      = ((Nat.factorial n : ℕ) : ℂ) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ, List.foldl_append, ih]
+    simp only [List.foldl_cons, List.foldl_nil, Nat.factorial_succ]
     push_cast
     ring
-  rw [hcx, Complex.ofReal_re, κ, div_div]
+
+/-- A sum of `0`/`1` indicators, as `SExpr.evalF` folds it, is the count. -/
+private theorem foldl_add_indicator (n : ℕ) (p : ℕ → Prop) [DecidablePred p] :
+    (List.range n).foldl
+        (fun (acc : ℂ) (k : ℕ) => acc + (if p k then ((1 : ℕ) : ℂ) else ((0 : ℕ) : ℂ))) 0
+      = ((((Finset.range n).filter p).card : ℕ) : ℂ) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ, List.foldl_append, ih, Finset.range_add_one, Finset.filter_insert]
+    simp only [List.foldl_cons, List.foldl_nil]
+    by_cases h : p n
+    · rw [if_pos h, if_pos h, Finset.card_insert_of_notMem (by simp)]
+      push_cast
+      ring
+    · rw [if_neg h, if_neg h]
+      simp
+
+private theorem toN_natCast_add_one (k : ℕ) : toN ((k : ℂ) + ((1 : ℕ) : ℂ)) = k + 1 := by
+  rw [← Nat.cast_add]
+  exact toN_natCast _
+
+/-- The elaborator reads `(List.range n).foldl (fun acc k => … (k : ℂ) …)` in `SExpr.evalF` as a
+fold over the list cast to `ℂ`; this is that list as a `map`. -/
+private theorem castList_eq_map (l : List ℕ) :
+    (do let a ← l; pure ((a : ℕ) : ℂ)) = l.map (fun a : ℕ => (a : ℂ)) := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.bind_eq_flatMap, List.pure_def, List.flatMap_cons, List.map_cons,
+      List.singleton_append] at ih ⊢
+    rw [ih]
+
+/-- ★ the parsed bound evaluates to `4 / (π² · invFact N)`: the sum counts the `k ≤ log₂ N` with
+`(k + 1)! ≤ N`, the product being `(k + 1)!`. -/
+theorem shBound_re (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
+    (hN : SExpr.evalF de F c (SExpr.var "N") = (N : ℂ)) :
+    (SExpr.evalF de F c shBound).re = 4 / (Real.pi ^ 2 * (invFact N : ℝ)) := by
+  have hN' : c.lookupVar "N" = (N : ℂ) := by simpa only [SExpr.evalF] using hN
+  have hcx : SExpr.evalF de F c shBound
+      = (((4 / (Real.pi ^ 2 * (invFact N : ℝ)) : ℝ)) : ℂ) := by
+    simp only [shBound, SExpr.evalF, hN', toI_natCast, toN_natCast, zpow_natCast,
+      lookupVar_withVar_shadows, lookupVar_withVar_ne' _ "k" "N" _ (by decide), cmpHolds,
+      Complex.natCast_re, decide_eq_true_eq, castList_eq_map, List.foldl_map,
+      toN_natCast_add_one, foldl_mul_succ, Nat.cast_le]
+    rw [foldl_add_indicator]
+    push_cast [invFact]
+    ring
+  rw [hcx, Complex.ofReal_re]
 
 /-- ⚠ NOT `rfl` (`cBands` folds through `.app`'s argument list) — `simp` it is. -/
 theorem shPred_cBands : shPred.cBands = [(SExpr.lit 0, SExpr.var "m")] := by
@@ -437,7 +487,7 @@ theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : 
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
     specOutcomesOf shShorReq shDefs Fs c dim C := by
   refine vanillaShor_outcomes_row_of_bound shDefs Fs c dim C m bits N aa ainv rec G
-    { ket := .w shAssW } shPred shBound sh_assumes sh_outcomes_pin
+    { ket := .w shAssW } shPred shBound _ sh_assumes sh_outcomes_pin
     (fun j => shBound_re shDefs Fs _ N (G.gN _)) ?_
   intro j hjN hg
   have hbasic := shAnt_decode shDefs Fs c m bits N aa ainv rec dim j G (by omega) hg
@@ -446,7 +496,7 @@ theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : 
     (shPred_width shDefs Fs _ m (G.gm _))
     (shor_hterm_via_chain Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN h2N
       hinv hnp F C hC j (BasicSettingRelaxed_order hbasic))]
-  exact shor_bound_of_peak aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
+  exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
 
 /-- ★★★★★★★ …at the block's OWN context, where the grounding and the record base are theorems

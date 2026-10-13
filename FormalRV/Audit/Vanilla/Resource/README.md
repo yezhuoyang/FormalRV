@@ -23,9 +23,11 @@ own tools, each found on this program (findings U1 and U7 to U9), and the audit 
 
 One run is not the whole cost. The stage of logical measurements bounds the success of one run by the
 ideal circuit's success minus the approximation error of its rotations minus the logical error, and that
-bound is what proves a number of shots. For this program it proves none: the proved success of the ideal
-circuit is 3.1 × 10⁻¹⁵, the approximation error is 2.4 × 10⁻⁴, and at distance 27 the idle qubits alone
-are expected to fail 5,153 times ([error budget and shots](#the-error-budget-of-one-run-and-the-number-of-shots)).
+bound is what proves a number of shots. The ideal circuit succeeds with probability at least
+4/(300 π²) = 1.35 × 10⁻³ at this modulus and the approximation error is 2.4 × 10⁻⁴, so a machine without
+logical errors needs at most 903 shots. At distance 27 the idle qubits alone are expected to fail 5,153
+times in one run, and the bound proves no number of shots at all
+([error budget and shots](#the-error-budget-of-one-run-and-the-number-of-shots)).
 
 ## The two algorithms on one architecture
 
@@ -176,54 +178,67 @@ cost of one run times the number of runs (shots). The logical-measurement stage 
 run in one row ([`main.spec.qppm`](../Vanilla.qppm)):
 
 ```
-Pr[the order is found]  ≥  4e⁻² / (π² (log₂ N)⁴)  −  E  −  (p_L·N_L + p_T·N_T + p_I·N_I)
+Pr[the order is found]  ≥  4 / (π² · K(N))  −  E  −  (p_L·N_L + p_T·N_T + p_I·N_I)
 ```
 
-The first term is the success of the ideal circuit. `E` is the approximation error: the sum of the
-synthesis errors of the rotations. The last term is the logical error: `N_L` measurements and `|Y+⟩`
-preparations at rate `p_L`, `N_T` magic states at rate `p_T`, `N_I` idle block-rounds at rate `p_I`
+`K(N)` is the largest k with k! ≤ N; the row prints it as a count,
+`Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`. The first term is the success of
+the ideal circuit. `E` is the approximation error: the sum of the synthesis errors of the rotations. The
+last term is the logical error: `N_L` measurements and `|Y+⟩` preparations at rate `p_L`, `N_T` magic
+states at rate `p_T`, `N_I` idle block-rounds at rate `p_I`
 ([design note](../../../../docs/design/LOGICAL_NOISE_LOCATIONS.md)). If the right side is a number p > 0,
-then k runs all fail with probability at most (1 − p)^k and the expected number of shots is at most 1/p,
-because a found order is checked classically. At the [RSA-2048 point](Inputs/README.md):
+then none of k runs returns the order with probability at most (1 − p)^k, and the expected number of
+shots up to the first run that returns it is at most 1/p
+(`FormalRV/Shor/OrderFinding/RepeatedRuns.lean`). Every value a run returns passes the classical check
+a^d ≡ 1 and is therefore a multiple of the order, so the smallest value returned so far is the order as
+soon as one run has succeeded.
+
+**Where the first term comes from.** One run returns the order r when the measured phase is the closest
+fraction to s/r for an s coprime to r. There are φ(r) such s and each has probability at least 4/(π² r),
+so the ideal circuit succeeds with probability at least (4/π²)·φ(r)/r (`shor_sum_ge_totient`). The
+order has ω distinct prime factors, each at least 2 and all different, so the largest is at least ω + 1
+and their product is at least (ω + 1)!. That product divides r, and r < N, so (ω + 1)! ≤ N and
+ω + 1 ≤ K(N). With φ(r)/r ≥ 1/(ω + 1) this gives φ(r)/r ≥ 1/K(N)
+(`FormalRV/Shor/OrderFinding/TotientFactorialBound.lean`). Until 2026-10-13 the row carried the textbook
+form 4e⁻²/(π² (log₂ N)⁴), which the same proof reached by weakening 1/(ω + 1) twice. At RSA-2048 that
+form is 3.1 × 10⁻¹⁵, a factor of 7.8 × 10¹⁰ below the approximation error, so the row proved nothing.
+
+At the [RSA-2048 point](Inputs/README.md):
 
 | Term | Count at the point | Value | Evidence |
 |---|---|---:|---|
-| Ideal success of one run | log₂ N = 2,047 | 3.12 × 10⁻¹⁵ | the bound proved for the source ([outcomes](../Semantic/Readout/Outcomes/README.md)), evaluated |
+| Ideal success of one run | K(N) = 300: 300! ≤ N < 2²⁰⁴⁸ ≤ 301! | at least 4/(300 π²) = 1.351 × 10⁻³ | Lean: the row of the source ([outcomes](../Semantic/Readout/Outcomes/README.md)), and `invFact N ≤ 300` below 2²⁰⁴⁸ |
 | Approximation error `E` | 8,386,560 controlled rotations of the inverse Fourier transform, three synthesized rotations each. 4,095 are exact; 118,320 use a certified Clifford+T word, each within 8.1 × 10⁻¹¹ to 9.9 × 10⁻¹⁰; 8,264,145 are dropped (angle below π/2³³) | 2.43 × 10⁻⁴ (words 2.25 × 10⁻⁴, dropped rotations 1.8 × 10⁻⁵) | calculation on the certified table (`Descent/Passes/CliffordTCerts.lean`, `ctDepthEps`) |
+| Ideal success minus `E` | | at least 1.108 × 10⁻³ | the two rows above |
 | Idle, `p_I·N_I` | `N_I` ≤ 5,152,793,654,127,003,754 block-rounds of the validated listing | 5,153 at the paper's law, 10⁻¹⁵ per logical qubit per round at distance 27 (5,139 of it on the 16,391 register qubits) | count: the VM's location report ([verdict](Reports/RegisterTiles_q30M.vm.json), `block_rounds`); rate: the paper's fit |
 | Measurements, `p_L·N_L` | 65,765,178,376,192 measurements in the row's count, and the `\|Y+⟩` preparations; the listing makes 46,092,963,747,555 merge read-outs | no rate in the paper | the row's `meas` column evaluated; the VM's count |
 | Magic states, `p_T·N_T` | 11,075,559,020,697 T states at this stage, seven per Toffoli; the listing consumes 1,582,217,736,192 AutoCCZ states and 123,620,007 T states | not evaluated | the row's `magicT` column evaluated; the VM's counts. (11,075,559,020,697 − 34,867,353 T states of rotations) / 7 is exactly the VM's AutoCCZ count |
 
-**No number of shots is proved for this program, for two independent reasons.**
+**The number of shots.**
 
-1. *The approximation error is 7.8 × 10¹⁰ times the proved success of the ideal circuit.* The right side
-   of the row is negative whatever the code distance and the error rates are. The textbook bound,
-   4e⁻²/(π² (log₂ N)⁴), is the weak term: by itself, with no error at all, it gives 3.2 × 10¹⁴ shots.
-2. *At distance 27 the idle term alone is 5,153.* The run of 10.68 years is validated as a schedule; by the
-   paper's own error law it does not return the order. For the proved bound to survive the idle term the
-   law would need distance 67.
+1. *On a machine without logical errors: at most 903.* One run succeeds with probability at least
+   1.108 × 10⁻³, so the expected number of shots is at most 903, and 6,240 shots all fail with
+   probability at most 10⁻³. At 10.68 years a shot, 903 shots are 9,640 years. This is what is proved,
+   not what is expected: the true success of the ideal circuit is higher (see the end of this section).
+2. *At the paper's distance, 27: none.* The idle term alone is 5,153 by the paper's own error law, so the
+   right side of the row is negative and the row proves nothing about the run. The 10.68-year run is
+   validated as a schedule; it is not expected to return the order once. For the row to keep half of
+   its 1.108 × 10⁻³, the idle rate would have to be 1.1 × 10⁻²² per block-round, seven orders of
+   magnitude below the paper's 10⁻¹⁵ at this distance.
 
-**What a proved number of shots needs** is a sharper bound on the ideal circuit, and then a code distance
-chosen from the budget. The proof gives one run a success of at least (4/π²)·φ(r)/r for the order r, and
-then bounds φ(r)/r by e⁻²/(log₂ N)⁴. Three sharper bounds on φ(r)/r, none proved in this repository, and
-what each would give (calculation):
+So at Gidney and Ekerå's distance textbook Shor does not return the order: one shot runs for 10.68 years,
+in which the paper's error law expects 5,153 logical failures. And one shot is not enough even on an
+error-free machine: the textbook circuit succeeds only when the measured phase is a fraction in lowest
+terms, for which 1 in 740 is proved.
 
-| Bound on φ(r)/r for r < N | Ideal success | Minus `E` | Shots, no logical error | With the idle term at the paper's law |
-|---|---:|---:|---:|---|
-| 1/(log₂ r + 1): r has at most log₂ r prime factors, the i-th at least i + 1 | 1.98 × 10⁻⁴ | negative | none | none: below the approximation error |
-| 1/300: the product of ω distinct primes is at least (ω + 1)!, and 301! > N, so ω ≤ 299 | 1.35 × 10⁻³ | 1.11 × 10⁻³ | at most 903 | distance 43: at most 975 shots of 17.0 years |
-| 0.0767: the product over the first 233 primes, the most that fit under N | 0.0311 | 0.0309 | at most 33 | distance 39: at most 43 shots of 15.4 years, 659 years expected, on 2.09 times the qubits |
-
-The last column takes the smallest distance at which the idle term is at most a quarter of what the
-approximation error leaves, and scales the distance-27 listing (time and block-rounds by d/27, qubits by
-(d/27)²). It is not a compiled point. Measurements and magic states are left out for want of rates, so
-the distances are lower bounds.
-
-So the resource answer for textbook Shor is not "10.68 years on 26.1 million qubits". At the paper's
-distance the run fails. With a distance that the error budget allows, and with the sharpest of the three
-bounds, it is about 15 years per shot on about 54 million qubits, and some 43 shots. The algorithm's
-length decides the distance, the distance decides the time and the qubits again, and the weak textbook
-bound on the ideal circuit decides the shots.
+What is proved and what is calculated: the first term is a Lean theorem about the source program for
+every N, and K(N) ≤ 300 below 2²⁰⁴⁸ is a Lean theorem. `E` and the three counts are calculations on
+certified tables, on the row and on the VM's verdict. That the compiled program under located noise
+meets the row with `E` and the logical error is proved for the three papers' programs
+(`artifact_meets_printed_spec`) and not yet instantiated for this one (finding E5). Two neighbouring
+bounds, for scale: 1/(log₂ N + 1), which the proof passed through, gives 1.98 × 10⁻⁴ and is still below
+`E`; the product of 1 − 1/p over the first 233 primes, the most that fit under N, would give 0.031 and
+at most 33 shots, and is not proved here.
 
 ## What the textbook circuit assumes without saying
 
@@ -257,9 +272,9 @@ source program; **C** our compiler or VM.
 | # | Assumption or gap | Class | Size | Evidence |
 |---|---|---|---|---|
 | E1 | The code distance can be chosen without looking at the algorithm's length | A | at least 75 expected failures per run at distance 27; distance 33 needed at the 370-day floor | the paper's law, `py:85-88` of its script |
-| E2 | The program's specification gives one run the textbook bound, Pr ≥ 4e⁻² / (π² (log₂ N)⁴): about 3.1 × 10⁻¹⁵ at this N. The true probability of order finding is far higher; the sharper analysis is not formalized for this program. Gidney–Ekerå's program carries Ekerå–Håstad's bound, about 0.99 before noise at its certified point | S | proof strength, not a measured rate | `main.spec.prog`; `shor_correct` (`Semantic/Composition/RowClose.lean`) |
+| E2 | The textbook bound on one run, Pr ≥ 4e⁻² / (π² (log₂ N)⁴), is about 3.1 × 10⁻¹⁵ at this N: it comes from weakening φ(r)/r ≥ 1/(ω + 1) twice. The true probability of order finding is higher still than the bound now in the row; a sharper analysis (the product over the primes) is not formalized. Gidney–Ekerå's program carries Ekerå–Håstad's bound, about 0.99 before noise at its certified point | A; S for the bound | fixed on 2026-10-13: the row carries 4/(π² K(N)), K(N) the largest k with k! ≤ N, 1.35 × 10⁻³ at this N | `main.spec.prog`; `Shor/OrderFinding/TotientFactorialBound.lean`; `vanillaShor_outcomes_via_chain` (`Semantic/Readout/Outcomes/ChainOutcomes.lean`) |
 | E3 | Our printed noise term L = p_L·N_L + p_T·N_T + p_I·N_I counts seven T states per Toffoli (the lowering then uses one AutoCCZ state). Its idle count is the schedule's: the validated listing gives 5.15 × 10¹⁸ block-rounds | C | N_T over-counts by 7 | `Vanilla.qppm` noise block; the VM's location report |
-| E4 | Rotations are free and exact. The certified Clifford+T words and the dropped small rotations of the inverse Fourier transform cost 2.43 × 10⁻⁴ of success probability, 7.8 × 10¹⁰ times the proved bound of E2 | A; S for the bound | no number of shots is proved ([budget](#the-error-budget-of-one-run-and-the-number-of-shots)) | the row of `main.spec.qppm`; `ctDepthEps` |
+| E4 | Rotations are free and exact. The certified Clifford+T words and the dropped small rotations of the inverse Fourier transform cost 2.43 × 10⁻⁴ of success probability: 7.8 × 10¹⁰ times the textbook bound of E2, 18% of the bound now in the row | A | 903 shots instead of 740 before logical error ([budget](#the-error-budget-of-one-run-and-the-number-of-shots)) | the row of `main.spec.qppm`; `ctDepthEps` |
 | E5 | The row with `E` and the logical error is printed by the compiler. For the three papers it is proved for the compiled artifact (`artifact_meets_printed_spec`); for this program that theorem is not instantiated | C | proof coverage | no `Semantic/Compilation` here |
 
 ### What our own system had to learn from this program
@@ -345,4 +360,5 @@ The baseline is the same command on `FormalRV/Audit/GidneyEkera2021/GE2021.qec` 
 | Material | Scope |
 |---|---|
 | [Logical and system bounds](Logical/SystemBounds/README.md) | the Lean modules behind the counts |
+| [Error budget and shots](Logical/ErrorBudget/README.md) | the Lean statements behind the number of shots |
 | [System obligations](System/README.md) | the system-level proof boundary |

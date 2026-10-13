@@ -29,10 +29,12 @@
   No `sorry`, no `axiom`, no `native_decide`.
 -/
 import FormalRV.Audit.Vanilla.Semantic.Composition.RowClose
--- ★ the ANALYTIC core of the `outcomes` line: `Shor_correct_var_relaxed` proves
---   `probability_of_success ≥ κ / (Nat.log2 N)^4` UNCONDITIONALLY, over `BasicSettingRelaxed`,
---   which is byte-identical to this artifact's own `BasicSetting`.
-import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
+-- ★ the ANALYTIC core of the `outcomes` line: `Shor_correct_var_relaxed_invFact` proves
+--   `probability_of_success ≥ 4 / (π² · invFact N)` UNCONDITIONALLY, over `BasicSettingRelaxed`,
+--   which is byte-identical to this artifact's own `BasicSetting`.  (`invFact N` is the largest `k`
+--   with `k! ≤ N`.  Until 2026-10-13 the row carried the textbook `κ / (log₂ N)⁴`, which the
+--   rotation synthesis error of the compiled program exceeds at RSA-2048.)
+import FormalRV.Shor.VerifiedShor.RelaxedQPEInvFact
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ReqDecode
 
@@ -314,7 +316,7 @@ theorem shor_correct_from_the_parsed_requires
 `∀ r < N` **independently of the one `SpecBlock.pre` applies**, and `pre`'s consequent never
 mentions `r`.  So the parsed obligation was
 
-    ∀ j < N .  Pr[ ofPost(a, N, rev(m, ·), m) = j ]  ≥  4·exp(-2)/(π²·(ilog₂ N)⁴)
+    ∀ j < N .  Pr[ ofPost(a, N, rev(m, ·), m) = j ]  ≥  4/(π²·invFact N)
 
 — the Born bound at EVERY `j`, not just at the order.  `ofPost` returns `0` or a genuine order, so
 at any `j` it never returns the probability is exactly `0` while the bound is strictly positive:
@@ -366,8 +368,8 @@ theorem shor_guard_excludes_something_at_the_smallest_legal_setting :
 tree's unconditional Shor bound is stated over.  So the artifact's `outcomes` line follows from
 `Shor_correct_var_relaxed` plus a STATE CORRESPONDENCE, and nothing else. -/
 
-open FormalRV.BQAlgo (BasicSettingRelaxed Shor_correct_var_relaxed)
-open FormalRV.SQIRPort (Order ModMulImpl uc_well_typed probability_of_success κ
+open FormalRV.BQAlgo (BasicSettingRelaxed Shor_correct_var_relaxed_invFact)
+open FormalRV.SQIRPort (Order ModMulImpl uc_well_typed probability_of_success invFact
   cf_aux cf_aux_terminate cf_aux_succ_pos ContinuedFraction
   OF_post_step OF_post' OF_post r_found modexp)
 
@@ -848,11 +850,17 @@ def shPred : SProp' :=
        .var "m"])
     (.var "r")
 
-/-- the artifact's bound: `(4 * exp(-2)) / (pi^2 * (ilog2 N)^4)`.
-    ⚠ `ilog2`, the INTEGER floor log — writing `log2` here would be a different, false claim. -/
+/-- the artifact's bound:
+    `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)))`.
+    The sum counts the `k ≤ ilog2 N` with `(k + 1)! ≤ N`: it is `invFact N`, the largest `k` with
+    `k! ≤ N` (`ChainOutcomes.shBound_re`).
+    ⚠ `ilog2`, the INTEGER floor log — writing `log2` here would be a different claim. -/
 def shBound : SExpr :=
-  .div (.mul (.lit 4) (.exp (.neg (.lit 2))))
-    (.mul (.pow .pi (.lit 2)) (.pow (.ilog2 (.var "N")) (.lit 4)))
+  .div (.lit 4)
+    (.mul (.pow .pi (.lit 2))
+      (.sum "k" (.add (.ilog2 (.var "N")) (.lit 1))
+        (.iteCmp .le (.prod "i" (.add (.var "k") (.lit 1)) (.add (.var "i") (.lit 1)))
+          (.var "N") (.lit 1) (.lit 0))))
 
 /-- ★★★★★★ **THE PIN.**  Change the `.prog`'s `outcomes` line and this `rfl` fails. -/
 theorem sh_outcomes_pin :
@@ -983,24 +991,23 @@ that the parsed row's event probability — a Born read of `c_eval C` against th
 `nparH → controlled-modexp loop → qftInv → measurePhase` composition, and it is the ONLY thing
 between this artifact and a closed `outcomes` column.
 
-⚠ `hbound` is mechanical, not mathematical: it says the parsed SExpr
-`(4*exp(-2)) / (pi^2 * (ilog2 N)^4)` evaluates to `κ / (Nat.log2 N)^4`.  `κ` is *defined* as
-`4 * Real.exp (-2) / Real.pi^2` and `ilog2_is_log2` settles the log; it is left as a hypothesis
-only because `SExpr.evalF`'s transcendental arms are a separate reduction. -/
+⚠ `hbound` is mechanical, not mathematical: it says the parsed bound evaluates to the number `B`
+the caller proves the event probability against.  For the row's own text, `shBound`, that number
+is `4 / (π² · invFact N)` (`ChainOutcomes.shBound_re`); it is left as a hypothesis here because
+`SExpr.evalF`'s sum, product and transcendental arms are a separate reduction. -/
 theorem vanillaShor_outcomes_row_of_bound
     (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (m bits N aa ainv rec : Nat)
     (G : ShorGrounding de F c m bits N aa ainv rec dim)
-    (pre : Assertion) (pr : SProp') (bound : SExpr)
+    (pre : Assertion) (pr : SProp') (bound : SExpr) (B : ℝ)
     (hass : shShorReq.assumes = some pre)
     (hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re
-      = κ / (Nat.log2 N : ℝ) ^ 4)
+    (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re = B)
     -- ★ THE OBLIGATION, AS A BOUND.  The guard is handed BACK to the caller: it is what
     --   carries `Order aa j N` (via `shAnt_decode`), and every route to this bound needs it.
     (hge : ∀ j : Nat, j < N →
       SProp'.holds de F (c.withVar "r" ((j : Nat) : ℂ)) shAnt →
-      κ / (Nat.log2 N : ℝ) ^ 4 ≤
+      B ≤
         (eventProb de F (c.withVar "r" ((j : Nat) : ℂ)) dim
           (c_eval C (Assertion.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim pre
             * (Assertion.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim pre)ᴴ)) pr).re) :
@@ -1024,7 +1031,7 @@ theorem vanillaShor_outcomes_row
     (hmodmul : ModMulImpl aa N bits anc u)
     (hwt : ∀ i, i < m → uc_well_typed (u i))
     (hbound : ∀ j : Nat, (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) bound).re
-      = κ / (Nat.log2 N : ℝ) ^ 4)
+      = 4 / (Real.pi ^ 2 * (invFact N : ℝ)))
     -- ★ THE ONE REMAINING GAP — the composition.
     (hstate : ∀ j : Nat, j < N →
       (eventProb de F (c.withVar "r" ((j : Nat) : ℂ)) dim
@@ -1032,11 +1039,11 @@ theorem vanillaShor_outcomes_row
           * (Assertion.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim pre)ᴴ)) pr).re
         = probability_of_success aa j N m bits anc u) :
     specOutcomesOf shShorReq de F c dim C :=
-  vanillaShor_outcomes_row_of_bound de F c dim C m bits N aa ainv rec G pre pr bound
+  vanillaShor_outcomes_row_of_bound de F c dim C m bits N aa ainv rec G pre pr bound _
     hass hout hbound
     (fun j hjN hg => by
       rw [hstate j hjN]
-      exact Shor_correct_var_relaxed aa j N m bits anc u
+      exact Shor_correct_var_relaxed_invFact aa j N m bits anc u
         (shAnt_decode de F c m bits N aa ainv rec dim j G hN0 hg) hmodmul hwt)
 
 #print axioms shAnt_decode

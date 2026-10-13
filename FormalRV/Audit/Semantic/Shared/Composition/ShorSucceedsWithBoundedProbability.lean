@@ -163,27 +163,36 @@ theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r�
 
 /-! ## §4 VANILLA SHOR'S BOUND IS NOT A LITERAL
 
-`Shor.prog`'s block declares `4·e⁻² / (π²·(log₂ N)⁴)` — the textbook order-finding bound, not a
-constant.  Pinned here so the contrast with the three papers' `1/8` is visible, and so a later
-reader does not assume every version carries the same number. -/
+`Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
+count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound
+that decays with `N`, not a constant.  (Until 2026-10-13 it was the textbook
+`4·e⁻² / (π²·(log₂ N)⁴)`.)  Pinned here so the contrast with the three papers' bounds is visible,
+and so a later reader does not assume every version carries the same number. -/
 
-theorem vanillaShor_bound_is_the_textbook_expression :
+/-- The bound of `Shor.prog`'s `outcomes` row, as parsed. -/
+def vanillaShorBound : SExpr :=
+  (SExpr.lit 4).div
+    ((SExpr.pi.pow (SExpr.lit 2)).mul
+      (SExpr.sum "k" (((SExpr.var "N").ilog2).add (SExpr.lit 1))
+        (SExpr.iteCmp CmpOp.le
+          (SExpr.prod "i" ((SExpr.var "k").add (SExpr.lit 1)) ((SExpr.var "i").add (SExpr.lit 1)))
+          (SExpr.var "N") (SExpr.lit 1) (SExpr.lit 0))))
+
+theorem vanillaShor_bound_is_the_inverse_factorial_expression :
     ∃ (pr : SProp'),
-      shShorReq.outcomes
-        = Outcomes.prPred pr CmpOp.ge
-            (((SExpr.lit 4).mul ((SExpr.neg (SExpr.lit 2)).exp)).div
-              ((SExpr.pi.pow (SExpr.lit 2)).mul (((SExpr.var "N").ilog2).pow (SExpr.lit 4)))) :=
+      shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge vanillaShorBound :=
   ⟨_, rfl⟩
 
-/-- ⚠ CONTROL — **THE FOUR VERSIONS DO NOT ALL DECLARE THE SAME BOUND.**  Three papers say `1/8`;
-vanilla Shor says the `log`-decaying expression.  So a reader cannot transfer one headline's number
-to another version. -/
+/-- ⚠ CONTROL — **THE FOUR VERSIONS DO NOT ALL DECLARE THE SAME BOUND.**  Gidney 2025 says `1/8`;
+vanilla Shor says the expression that decays with `N`.  So a reader cannot transfer one headline's
+number to another version. -/
 theorem the_bounds_are_not_all_equal :
-    ((SExpr.lit 1).div (SExpr.lit 8))
-      ≠ (((SExpr.lit 4).mul ((SExpr.neg (SExpr.lit 2)).exp)).div
-          ((SExpr.pi.pow (SExpr.lit 2)).mul (((SExpr.var "N").ilog2).pow (SExpr.lit 4)))) := by
+    ((SExpr.lit 1).div (SExpr.lit 8)) ≠ vanillaShorBound := by
   intro h
-  exact SExpr.noConfusion h (fun h1 _ => SExpr.noConfusion h1)
+  unfold vanillaShorBound at h
+  injection h with h1 _
+  injection h1 with h2
+  exact absurd h2 (by decide)
 
 
 
