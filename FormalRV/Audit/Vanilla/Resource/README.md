@@ -14,8 +14,8 @@ of textbook Shor takes **10.68 years** on a machine of 30 million qubits, agains
 292 times longer. It
 needs about 580 times more Toffolis, does not fit on the paper's machine, and cannot finish at distance
 27. Three of these findings do not depend on our scheduler: whatever the schedule, one run takes at least
-77 days for its magic states alone, and at least 370 days in our surgery model because every gate hangs on
-one control qubit; in those 77 days the paper's own error law already expects 75 logical failures. The
+76.8 days for its magic states alone, and at least 369.7 days in our surgery model because every gate hangs
+on one control qubit; in those 76.8 days the paper's own error law already expects 75 logical failures. The
 10.68 years and the 26.1 million qubits are the compiler's figures, and the independent VM validates the
 listing at exactly those figures ([status](#status-of-each-stage)), and each gadget
 [alone](#the-audit-gadget-by-gadget).
@@ -38,7 +38,7 @@ times in one run, and the bound proves no number of shots at all
 | Logical qubits kept alive | 9,493 | 16,391 declared, 12,299 touched | 1.73 (1.30) | the programs' registers |
 | On the paper's title machine | compiles | the register alone exceeds it | | machine file, compiler rule |
 | Time floor from magic-state supply (28 factories) | 3.64 h | 76.8 to 88.3 d | 507 to 583 | calculation, any schedule |
-| Time floor from the control wire | no such wire | 370 d | | calculation, any schedule in our surgery model |
+| Time floor from the control wire | no such wire | 369.7 d | | calculation, any schedule in our surgery model |
 | The paper's rate, one Toffoli per reaction time | 5.05 h (the paper's model) | 183 d | 870 | calculation, not a schedule |
 | Expected logical failures in that time, paper's law at distance 27 | 0.18 | 195 | | calculation |
 | Compiled schedule, one run | 13.37 d | **3,900.8 d = 10.68 years** | 292 | the same 23 options; Vanilla also `distance-loops`, which changes the form of two loops and 0.065 s of the total. Vanilla: validated by the VM |
@@ -118,6 +118,12 @@ own model.
 
 ## Three limits that no schedule removes
 
+Limits 2 and 3 and the error budget they force are Lean statements
+([TimeFloors](Logical/SystemBounds/TimeFloors.lean)): a model of tasks that cannot overlap on one resource,
+and arithmetic on the Toffoli counts proved on the parsed source, the machine's 28 factories and 135 µs
+latency, and the 1,075 ns round. That each Toffoli on the control wire is one merge on the control's patch
+is read from the code-level stage, not proved.
+
 **1. The paper's machine cannot hold the register.** The compiler refuses the program on the title
 machine: "`reserve-maintenance`: the background maintenance of the data blocks needs 16391 of decoders,
 above the machine's 12276". The title machine has 12,276 tiles, with one decoder each. Keeping one idle logical qubit alive at distance 27 takes one decoder, 704 gates in flight,
@@ -150,7 +156,7 @@ logical qubit. In the code-level stage, each controlled adder cell holds four la
 that qubit (`Z[__cw]` with a port of an AutoCCZ state), each of 27 rounds
 ([`!ctl!MAJ.qec`](../Vanilla.qec)). One patch takes one merge at a time. The eight ripple chains of one
 controlled addition therefore keep the control wire busy for 65,568 merges, 1.90 seconds, and the program's
-16,785,408 additions for at least **370 days**, with unlimited factories, decoders and routing. A
+16,785,408 additions for at least **369.7 days**, with unlimited factories, decoders and routing. A
 Gidney–Ekerå lookup addition takes 36 ms in the paper's model and 2.243 s compiled, table lookup included.
 
 The paper's rate, one Toffoli per 10 µs reaction time, would give 183 days. Limit 3 shows that this rate is
@@ -160,8 +166,8 @@ everywhere at once; on a surface-code machine that takes a fan-out the circuit n
 
 **What the limits do to the error budget.** The paper's law charges 10⁻¹⁵ per logical qubit per cycle at
 distance 27. Over the 12,299 touched qubits alone, at our round of 1,075 ns, it expects 75.9 logical
-failures in 76.8 days, 87 in 88.3 days and 365 in 370 days, against 0.18 for the paper's own 5.05 hours.
-By the same law the 370-day floor needs distance 33 for fewer than one expected failure (0.45; distance 31
+failures in 76.8 days, 87 in 88.3 days and 365 in 369.7 days, against 0.18 for the paper's own 5.05 hours.
+By the same law the 369.7-day floor needs distance 33 for fewer than one expected failure (0.45; distance 31
 gives 4.2), and a distance-33 tile has 2,312 qubits instead of 1,568.
 
 Over the compiled 10.68 years the law expects 5,139 logical failures on the 16,391 maintained qubits
@@ -252,7 +258,7 @@ source program; **C** our compiler or VM.
 
 | # | Assumption or gap | Class | Size | Evidence |
 |---|---|---|---|---|
-| T1 | A control qubit can drive every gate of a multiplication at once. On the machine it is one patch that takes one merge at a time | A | at least 370 d (limit 3) | `!ctl!MAJ.qec`, `!ctl!UMA.qec`, `!ctl!MAJinv.qec`: 4 merges on `__cw`, 5 on the scratch `__anc`, 27 rounds each |
+| T1 | A control qubit can drive every gate of a multiplication at once. On the machine it is one patch that takes one merge at a time | A | at least 369.7 d (limit 3) | `!ctl!MAJ.qec`, `!ctl!UMA.qec`, `!ctl!MAJinv.qec`: 4 merges on `__cw`, 5 on the scratch `__anc`, 27 rounds each |
 | T2 | "Controlled-U" is a primitive. A controlled CNOT is a Toffoli; a controlled Toffoli is three Toffolis and a scratch qubit | A | 5 Toffolis per adder cell instead of 1 | the control-elimination pass (`ctrl_elim.ml`); its Lean twin `CtrlDescend.lean` |
 | T3 | Modular addition by add, compare, subtract and uncompute, each a full ripple pass and its inverse | A | 8 chains per addition, 87% of its Toffolis | `cAddModN.prog` and its four callees |
 | T4 | The constants `a^(2^k) mod N` and their shifts are free: 16,785,408 numbers of 2,049 bits, computed classically, and their bits decide which gates exist | A; C for the charge | the listing charges every bit as set: at most 13% of the Toffolis (12,294 of 94,257 per addition) and 20% of the compiled time (4.02 of 20.08 s), about half of that on average | `prepMasked.prog`; limits and counts above |
@@ -274,7 +280,7 @@ source program; **C** our compiler or VM.
 
 | # | Assumption or gap | Class | Size | Evidence |
 |---|---|---|---|---|
-| E1 | The code distance can be chosen without looking at the algorithm's length | A | at least 75 expected failures per run at distance 27; distance 33 needed at the 370-day floor | the paper's law, `py:85-88` of its script |
+| E1 | The code distance can be chosen without looking at the algorithm's length | A | at least 75 expected failures per run at distance 27; distance 33 needed at the 369.7-day floor | the paper's law, `py:85-88` of its script |
 | E2 | One run of the ideal circuit succeeds with a probability that falls with N. The row carries 4/(π² K(N)), K(N) the largest k with k! ≤ N: 1.35 × 10⁻³ at this N. The textbook form 4e⁻² / (π² (log₂ N)⁴) is 3.1 × 10⁻¹⁵ here. The true probability is higher than both; a sharper analysis (the product over the primes) is not formalized. Gidney–Ekerå's program carries Ekerå–Håstad's bound, about 0.99 before noise at its certified point | A; S for the bound | at most 740 shots from the ideal circuit alone | `main.spec.prog`; `Shor/OrderFinding/TotientFactorialBound.lean`; `vanillaShor_outcomes_via_chain` (`Semantic/Readout/Outcomes/ChainOutcomes.lean`) |
 | E3 | Our printed noise term L = p_L·N_L + p_T·N_T + p_I·N_I counts seven T states per Toffoli (the lowering then uses one AutoCCZ state). Its idle count is the schedule's: the validated listing gives 5.15 × 10¹⁸ block-rounds | C | N_T over-counts by 7 | `Vanilla.qppm` noise block; the VM's location report |
 | E4 | Rotations are free and exact. The certified Clifford+T words and the dropped small rotations of the inverse Fourier transform cost up to 2.44 × 10⁻⁴ of success probability, 18% of the bound of E2 | A | 904 shots instead of 740 before logical error ([budget](#the-error-budget-of-one-run-and-the-number-of-shots)) | the row of `main.spec.qppm`; `Logical/ErrorBudget/ApproxError.lean` |
