@@ -2333,10 +2333,19 @@ let with_more_facts ?(frames = true) ?(terms = []) (ge : Sysc_lin.form list) (k 
    most trips whose peaks fit every service and the budget together (max_int: no bound). *)
 type piped = { pitch : int; free : bool; most : int }
 
+(* The most items of a loop's body the pipeliner takes.  It compares the items of two trips pair by
+   pair, so its work grows with the square of this number; a body above it keeps one trip after
+   another.  Optimization `wide-loops` (off unless named) raises it from 256 to 1,024: the AND of
+   Gidney2025's power product is 496 items (a magic state, three merges with their rounds and
+   decodes, the corrections), and its trips, which wait 150 us each for a state of their own, ran
+   one after another. *)
+let wide_loops = ref false
+let pipeline_items () = if !wide_loops then 1024 else 256
+
 let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg : placed list) (span : int) : piped option =
   let arr = Array.of_list seg in
   let n = Array.length arr in
-  if n = 0 || n > 256 || span <= 1
+  if n = 0 || n > pipeline_items () || span <= 1
      || List.fold_left (fun a x -> a + x.p_dl) 0 seg <> 0 then None else begin
     (* trips compared in the offset w = v - lo >= 0: an address `c*(v - lo)` is a
        truncated subtraction, opaque to the linear forms until v is written lo + w *)
@@ -3810,6 +3819,7 @@ let reset () =
   late_items := false;
   prompt_releases := false;
   late_prep := false;
+  wide_loops := false;
   memory_tails := false;
   Hashtbl.reset live_tails;
   Hashtbl.reset last_peaks;

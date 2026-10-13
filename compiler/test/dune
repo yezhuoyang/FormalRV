@@ -1507,3 +1507,8 @@
  (name range_census)
  (modules range_census)
  (libraries formalrv_compile))
+
+(test
+ (name wide_loops)
+ (modules wide_loops)
+ (libraries formalrv_compile))
