@@ -8,7 +8,7 @@ standing brief for this audit (close the runtime gap with changes of the compile
 one paper); it was not decided on its own. This point is the current one. The program is the same; the cold
 `.qec` is the point before's with its carried preconditions under the lowered names (`placed-requires`,
 owner decision 2026-10-13: twelve `requires` lines, no other byte), and the listing compiled from it is the
-same bytes as from the one before. The compilation was reviewed on 2026-10-13 (the section "Review" below).
+same bytes as from the one before.
 - **What was charged in excess.**
   - *The factory's output tiles, twice.* The factory contracts gave the factory's whole footprint as
     workspace: the paper's 3 × 4 tiles for a CCZ factory (l.1171, l.1186) and, for the AutoCCZ contract of
@@ -106,8 +106,9 @@ One prime, by kind: lookups 9.93 s (13.24 s before), additions 8.18 s, measured 
   qubit block. The order of the trips they overlap is not taken from either. The compiler's own check reads
   the listing operation by operation: it examined 1,387,859 pairs of operations of two trips that overlap in
   time or may share a cell, and none is left not proved. It cannot compare 23 loops whose trips may overlap
-  (under Compile, below); the order of those is judged by the VM alone, and the section "Review" shows that
-  the VM does judge it.
+  (under Compile, below); the order of those is judged by the VM alone. A negative control on each (its
+  period shortened by hand in a cut of the listing) is refused by the VM once the period is short enough;
+  one of the 23 is a loop of one trip.
 - **Compile.** The staged compiler at `20156097` (`923ab877` with the review's corrections of the trip check
   and of the windows, `0702a47d` and `20156097`; the listing is the same bytes from both), at the instance
   `../Instance/rsa2048.inputs`,
@@ -125,57 +126,6 @@ One prime, by kind: lookups 9.93 s (13.24 s before), additions 8.18 s, measured 
   `OCAMLRUNPARAM=s=8M,o=60` (about 6 GB, 6.5 min; the verdict does not depend on it). The round-block check's
   verdict, carried conjuncts and streamed decodes: as at
   [`../Counterfactual_q1056k_ancilla_local/`](../Counterfactual_q1056k_ancilla_local/README.md).
-
-## Review (2026-10-13)
-
-Owner's brief of 2026-10-13: stop optimising, review the compilation, make sure the results are sound. Three
-independent readers were each told to break one part (the compiler's trip check; the windows of
-`guard-windows`; the options `heavy-route`, `cell-decode`, `stream-decodes`, `merge-phase` and the round-block
-check), and a fourth the fixes themselves. Nothing found moves a byte of the listing or the verdict. The whole account, with what the verdict
-takes as given, is in the
-[ledger](../../Reports/FAITHFULNESS_LEDGER.md#review-of-the-compilation-2026-10-13-formalrv-ba).
-
-- **The artifacts reproduce** from the committed `.prog`: the `.qppm` (3,271 lines, identical), this folder's
-  cold `.qec` and this folder's listing, byte for byte.
-- **The last three points run the same operations.** The VM's verdicts at 7.83 d, 7.29 d and 6.19 d count the
-  same 5,445,003,573,965,249 instructions and 1,035,032,644,774 calls: `memory-tails`, `late-prep`, `wide-loops`
-  and `guard-windows` move start times and nothing else.
-- **Two holes in the compiler's checks were found and fixed** (findings F79 and F80; `0702a47d`): the trip
-  check passed over loops it could not read, among them the adder cells' loop, and a window could end before
-  the last use of its cells. The fourth reader found that the window fix had itself made one case narrower
-  (a guard's entry that only its selector meets), and an older weakness of the trip check (the proof of one
-  declared-step loop vouched for another of the same name and step); both are repaired in `20156097`. The
-  listing is the same bytes at each step.
-- **`reset-read` proves its side condition** (`bd7700ee`): four applications in this program, four proved.
-- **The carried preconditions hold at the instance**: 1,016 conjuncts hold, none fails, 41 are not decided
-  (`check_qec_requires`; the ledger lists the 41).
-
-**The loops whose order across trips the VM alone judges.** The compiler's trip check cannot compare 23 loops
-whose trips it does not prove to run one after another. For each, the period was shortened by hand in a cut
-of the listing and the VM (`3b077728`, `--memory-tails`) judged the mutant. Where the compiler overlaps the
-trips, the least period the VM validates was found by bisection; elsewhere the period was divided by 2, 4, 8,
-… until the VM refused.
-
-| Unit, loop index | What its trips are | Period in the listing | The VM's answer |
-|---|---|---:|---|
-| `gidneyForwardProp`, `qecSpecial42` | the adder's forward cells | 288,510 ns | validates down to 288,235 ns, refused at 288,234 (`LOOP_BORROW_OVERLAP`) |
-| `gidneyAddNoCarry`, `qecSpecial41` | the adder's measured cells, in reverse | 306,954 ns | down to 306,679 ns, refused below (`LOOP_BORROW_OVERLAP`) |
-| `gidneyAddNoCarry`, `qecSpecial41` (its second loop) | the last measured cell | 189,364 ns | a loop of one trip, nothing to order: validates at every period |
-| `powerProductRelease`, `qecSpecial62` | the corrections of a lookup's release | 65,200 ns | down to 64,925 ns, refused below (`LOOP_BORROW_OVERLAP`) |
-| `gQftMeasure`, `qecSpecial88` and `qecSpecial89` | the corrections of the QFT measurement | 110,400 ns | each down to 110,125 ns, refused below (`LOOP_BORROW_OVERLAP`) |
-| `lookupPP`, `qecSpecial113` | the entries of a lookup's table | symbolic | refused at half the period (`LOOP_BORROW_OVERLAP`) |
-| `gLoop3Step`, `qecSpecial93`; `gLoop1`, `qecSpecial69` | the 64 entries of a table read | symbolic | refused at half the period (`LOOP_BORROW_OVERLAP`) |
-| `gLoop2`, `qecSpecial71`; `gUnloop2`, `qecSpecial72` | the 11 steps of loop 2 and of unloop 2, one after another | at least 43.6 ms and 39.8 ms | refused at half the period (`QUBIT_BUSY`) |
-| `lookupPP`, `prepMaskedP`, `gLoop3Step`: `rv_s23`; `gLoop1`: `rv_s61` | the 25 slots of a cat-state check, one after another | 3.6 to 5.1 µs | validates at half the period, refused at a quarter (`LOOP_BORROW_OVERLAP`); in `lookupPP` validated at 1,500 ns and refused at 900 ns |
-| the same four units: `rv_layer30`, `rv_layer68` | the layers of a cat state's fan-out | 165 to 181 ns | refused at half the period (`QUBIT_BUSY`) |
-| `gLoop1`, `z_sz2` and `z_sz4`; `tailAfterPrimes`, `z_sz6` and `z_sz8` | the transfers between cold and hot storage, one qubit a trip | 3,059 ns | validates down to 1/64 of the period (47 ns), refused at 1/128 (`LOOP_BORROW_OVERLAP`) |
-
-The VM's rule is on windows: a trip may not start using a cell the trips share before the trip before has
-finished with it (`LOOP_BORROW_OVERLAP`), and no operation may use a qubit another holds (`QUBIT_BUSY`). Every
-loop the compiler overlaps validates down to 275 ns under the listing's period and no further: the request
-and Hadamard with which a cat-state round begins before it touches the shared block. For comparison, a loop
-the compiler's check does compare: the ANDs of a power product, placed at 107,725 ns, validate at 100,000 ns
-and are refused at 80,000 ns for qubits (1,068,655 on 1,054,000) and at 60,000 ns for the shared block.
 
 ## Files
 
