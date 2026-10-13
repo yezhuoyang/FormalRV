@@ -1207,6 +1207,12 @@
  (modules classical_memory_fields)
  (libraries formalrv_compile))
 
+; A contract's runtime above the native integer range: read, printed as written, native otherwise.
+(test
+ (name contract_runtime_beyond_native)
+ (modules contract_runtime_beyond_native)
+ (libraries formalrv_compile))
+
 (rule
  (targets yoked_input.qppm yoked_codes_from.qec)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)

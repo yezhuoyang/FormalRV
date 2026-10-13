@@ -31,6 +31,24 @@ let resource_quantity dimension value =
       else expression
   | _ -> bad "expected resource expression and explicit unit"
 
+(* A runtime limit written as a number of ns above the native integer range (2^62 ns is 146
+   years; CainXu2026's exponentiation is scheduled at 9.96e19 ns).  The field is then the
+   largest native integer.  Its readers compare with it as the upper side and do no arithmetic
+   on it: a lower bound against the runtime here, and C6's literal span against the authored
+   runtime; what they compare with it is held as a native integer, so it is below the authored
+   limit and at most the field, and each comparison has the outcome it would have with the
+   authored number.  The field is BELOW the authored limit: it must never be read as a
+   callee's time (`constant_envelopes` refuses it).  The listing carries the authored digits:
+   a contract's text is printed as it was written, and the VM reads a contract's runtime as a
+   natural of any size.  Only `runtime`, and only a plain number of ns: qubits, services and
+   lower bounds stay native and an overflow there stays an error. *)
+let beyond_native value =
+  match Machine_decl.words value with
+  | [digits; "ns"] ->
+      digits <> "" && String.for_all (fun c -> c >= '0' && c <= '9') digits
+      && int_of_string_opt digits = None
+  | _ -> false
+
 let evaluate env declaration =
   let fields = List.map (fun (key, expression) ->
   key, Resource_expr.eval (fun name -> match List.assoc_opt name env with
@@ -61,7 +79,8 @@ let parse_block name lines =
           | "qubits_min" -> "qubits"
           | "gates" | "returned_ancilla_qubits" -> "qubits"
           | key -> key in
-        key, resource_quantity dimension value
+        key, (if key = "runtime" && beyond_native value then Gexpr.Lit max_int
+              else resource_quantity dimension value)
     | _ -> bad "%s: malformed resource entry %s" name entry) |> Machine_decl.unique in
   List.iter (fun key -> if not (List.mem_assoc key fields) then bad "%s: missing %s" name key)
     (if name = "program" then ["qubits"; "runtime"] else "qubits" :: "runtime" :: services);
@@ -157,7 +176,10 @@ let of_text text = List.map (fun d -> d.text) (parse text)
 let constant_envelopes contracts =
   parse (String.concat "\n" contracts) |> List.filter_map (fun d ->
     match List.assoc_opt "qubits" d.fields, List.assoc_opt "runtime" d.fields with
-    | Some qubits, Some runtime -> Some (d.name, (qubits, runtime))
+    | Some qubits, Some runtime ->
+        if runtime = max_int then
+          bad "%s: a runtime above the native integer range has no envelope" d.name;
+        Some (d.name, (qubits, runtime))
     | _ -> None)
 
 let envelopes contracts =
