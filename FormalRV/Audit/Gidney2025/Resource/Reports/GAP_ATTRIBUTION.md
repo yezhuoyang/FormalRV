@@ -70,13 +70,21 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   32,619,908,537 ns, 18 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
   fix-ups reserved as taken 4.65 s, streaming between cold and hot storage 2.04 s (3.11 s before), phaseups
   1.83 s. Of a transfer's 0.79 ms, 0.11 ms are its 44 rounds and 0.57 ms the last decode window.
-- **With a yoked block decoded patch by patch** (2026-10-12, owner decision), the current point is
+- **With a yoked block decoded patch by patch** (2026-10-12, owner decision), the point is
   [`Counterfactual_q1048k_cell_decode`](../Inputs/Counterfactual_q1048k_cell_decode/README.md): the staged option `cell-decode`, with which the decode of a merge is
   one job per patch of the block (the patches derived from the code's declared checks), each stating the
   window of its own block's rounds. **7.83 d and 1,047,739 peak qubits** on 1,048,000 qubits. One prime
   is 31,192,693,745 ns, 17 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
   fix-ups reserved as taken 4.65 s, phaseups 1.83 s, streaming between cold and hot storage 0.62 s (2.04 s
   before). Of a transfer's 0.24 ms, 0.11 ms are its 44 rounds and 0.02 ms the last decode window.
+- **With the adder's cells overlapping** (2026-10-12, owner decisions), the current point is
+  [`Counterfactual_q1050k_memory_tails`](../Inputs/Counterfactual_q1050k_memory_tails/README.md): the staged options `memory-tails` and `late-prep`, on 1,050,000
+  qubits, judged in the VM's mode `--memory-tails` (a loop trip in flight is charged what it still holds).
+  **7.29 d and 1,046,643 peak qubits.** One prime is 29,028,089,395 ns, 16 times the paper model's 1.832 s:
+  lookups 13.24 s, additions 8.18 s (9.92 s before), measured fix-ups reserved as taken 4.40 s, phaseups
+  1.83 s, streaming between cold and hot storage 0.62 s. An adder cell starts every 288,510 ns (438,760 ns
+  before): what is left of it is its own surgery, 46 µs to consume the state, 10 µs of reaction and three
+  CNOTs. A lookup's AND still waits 150 µs for a state of its own in a period of 215 µs.
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,

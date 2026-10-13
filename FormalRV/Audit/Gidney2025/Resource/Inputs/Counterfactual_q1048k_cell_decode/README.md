@@ -1,8 +1,12 @@
-# A yoked block decoded patch by patch: 1,048,000 qubits (current point)
+# A yoked block decoded patch by patch: 1,048,000 qubits
+
+No longer the current point: [`../Counterfactual_q1050k_memory_tails/`](../Counterfactual_q1050k_memory_tails/README.md) is this cold `.qec` compiled with the staged
+options `memory-tails` and `late-prep` in addition, for 1,050,000 qubits, and judged in the VM's mode
+`--memory-tails` (7.29 d, 1,046,643 peak qubits). This point is the last one judged by the VM's default rule.
 
 This is [`../Counterfactual_q1048k_merge_phase/`](../Counterfactual_q1048k_merge_phase/README.md) compiled with
 one more option of the staged compiler, `cell-decode` (owner decision 2026-10-12: decode a yoked block patch by
-patch, within the VM's design, consistent with the paper and as a general rule; this point is the current one).
+patch, within the VM's design, consistent with the paper and as a general rule; this point was the current one until the same day).
 The program, its cold `.qec` and the machine are the same; only the decode jobs of the listing changed.
 - **What was charged in excess.** A merge's extraction is decoded block by block, each block one job. The
   yoked block was one job too: ten rounds of its 34,680 inner checks through one 624 bits/µs decoder, 0.57 ms

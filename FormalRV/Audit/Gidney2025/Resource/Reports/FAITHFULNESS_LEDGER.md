@@ -30,9 +30,9 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,047,739 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, 2026-10-12), VM-validated on 1,048,000 qubits; the same peak without the last, without the last two, without the last four, and without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,046,643 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, adder cells that overlap with their ancillas prepared late, 2026-10-12), VM-validated in the mode `--memory-tails` on 1,050,000 qubits. Without the last: 1,047,739, VM-validated by the default rule on 1,048,000 qubits; the same peak without the last two, without the last three, without the last five, and without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 7.83 d with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase and a yoked block decoded patch by patch, on 1,048,000 qubits (current point, 2026-10-12). 8.19 d without the last (2026-10-12). 8.46 d without the last two (2026-10-12). 10.60 d without the last four (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 7.29 d with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, and adder cells that overlap with their ancillas prepared late, in the VM's mode `--memory-tails` on 1,050,000 qubits (current point, 2026-10-12). 7.83 d without the last, by the VM's default rule on 1,048,000 qubits (2026-10-12). 8.19 d without the last two (2026-10-12). 8.46 d without the last three (2026-10-12). 10.60 d without the last five (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -776,7 +776,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     rounds of 35,304 syndrome bits through one 624 bits/µs decoder, 0.57 ms of a transfer's 0.79 ms. Our
     decoder model gave one job to a whole block; the paper assumes a 10 µs reaction time. Decided the same
     day: the next entry.
-- **A yoked block decoded patch by patch; the current point (2026-10-12, owner decision: yes, within the
+- **A yoked block decoded patch by patch (2026-10-12, owner decision: yes, within the
   VM's design, consistent with the paper, and no design specific to this paper).** The second of the two
   items is no longer charged in full.
   - The decode of a merge was one job per parent block. The yoked block's every-round phase is 289 surface
@@ -793,7 +793,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     as well); the VM is the judge.
   - The VM of record validates the corrected listing at 676,820,752,989,379 ns = **7.83 d and 1,047,739 peak
     qubits**, 1,298 decoders at the peak: [`../Inputs/Counterfactual_q1048k_cell_decode/`](../Inputs/Counterfactual_q1048k_cell_decode/README.md), the current
-    point. One prime is 31,192,693,745 ns (32,619,908,537 before). The decode of a merge with a cold block
+    point until the next entry. One prime is 31,192,693,745 ns (32,619,908,537 before). The decode of a merge with a cold block
     ends 20 µs after its last round (the hot patch's own job); a transfer takes 0.24 ms (0.79 ms).
   - What it rests on: that a patch of the block may be decoded on its own during a copy, as a surface
     patch is. The paper assumes one reaction time of 10 µs for every operation and does not describe the
@@ -802,3 +802,33 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     VM checks that it lies inside the decode's frame); in this listing every rounds loop of a merge with a
     cold block runs its trips one span of the block's round apart, and none is among the loops the
     compiler's trip-order check leaves open. `cell-decode` has no Lean statement.
+- **Adder cells that overlap; the current point (2026-10-12, owner decisions: a VM rule for loop trips that
+  overlap, within the VM's design and for every program; a machine of 1,050,000 qubits; install).** This is
+  the first figure here taken in a mode of the VM and not by its default rule.
+  - What was charged in excess, ours. An adder cell (438,760 ns) holds its factory's workspace, 24,336
+    qubits, for its first 150 µs only. The VM charged a second cell in flight a second whole peak (39,323
+    qubits), and a call its peak until it returned; the scheduler mirrors the VM, so the cells ran one after
+    another, each waiting 150 µs for its own state. The paper's six factories run continuously (l.1192).
+  - The VM's mode `--memory-tails` (VM `a57db395`; `docs/design/VM_PEAK_STAIRCASE.md` §9): a loop trip in
+    flight is charged what its body still holds at its age, a call laid at an exact time its decreasing
+    curve. It is asked for by an option, the verdict says `memory_tails: true`, and it is refused together
+    with `--require-specs`. The default rule is unchanged and refuses this listing (the 33-bit addition
+    alone: 1,078,003 qubits). Nothing in the mode names this program.
+  - The staged option `memory-tails` (compiler `77a38c67`) bounds the trips in flight by the same curve:
+    the cells start every 288,510 ns, a cell without its wait for a state. The staged option `late-prep`
+    prepares a fresh logical ancilla just before its first use: each cell requested the two |+> ancillas of
+    its carry's CNOTs at its start and held them 297 and 399 µs, and holds them 119 and 120 µs now.
+  - Judged on parts first (owner, 2026-10-12): one operation with everything it reaches, cut from the
+    listing and run alone in the VM, takes seconds and gives the whole run's figures for that operation.
+    The cuts found, before any whole run: the overlap alone is refused on 1,048,000 qubits (1,049,613) and,
+    in two steps, on 1,050,000 (1,051,486); the cause, the ancillas held from the cell's start; and that
+    with `late-prep` every operation validates. The whole program was then run once.
+  - The VM validates the listing in the mode at 629,850,887,585,355 ns = **7.29 d and 1,046,643 peak qubits** on
+    1,050,000, 1,298 decoders at the peak, two factories at a time:
+    [`../Inputs/Counterfactual_q1050k_memory_tails/`](../Inputs/Counterfactual_q1050k_memory_tails/README.md), the current point. One prime is 29,028,089,395 ns
+    (31,192,693,745 before); a 33-bit addition 20.5 ms (25.0 ms); the lookups are unchanged.
+  - What it rests on: the mode's rule. Its argument is written (§9.4, §9.9), its cases set every loop beside
+    its trips written out, and a generator test does so for random bodies; it has no Lean statement, and
+    neither option has one. The machine is ours: 5.0% over the paper's one million qubits, where the point
+    before was 4.8% over. Compiled for 1,048,000 qubits the same options give a prime of 29.46 s; its
+    operations validate alone at the same peak and the whole program was not run on it.
