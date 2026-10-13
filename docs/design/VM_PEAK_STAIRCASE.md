@@ -431,3 +431,21 @@ branch.
   only, the cells overlap on a machine with 40,000 more qubits under the default charge: a period
   of 288,510 ns instead of 438,760 ns, a prime of 29.06 s instead of 31.19 s (6.8% less). Whether
   that schedule fits 1,048,000 qubits under the mode is the VM run that has not been made.
+- **Gates before the landing** (formalrv-8c, 2026-10-12; the VM built from this branch against the VM
+  of the commit before it, by pieces: a piece is the listing with the program's body reduced to one
+  top-level statement, `--statement K`).
+  - Mode off, nothing moves: the corpus (`vm_equiv` on `FormalRV/Examples`, 2,800 pairs: no verdict
+    difference, no work-counter change), the randomized check (5,436), 100 generated listings eleven
+    ways; the 6 pieces of Gidney 2025's current point and the 8 of GE2021 (its inverse QFT at 64
+    exponent qubits): equal in every verdict field, work counter and diagnostics line.
+  - Mode on, the same 14 pieces: every one validates, with the runtime it has without the mode and a
+    peak that is equal or lower (Gidney: mzDescending 1,019,668 -> 1,015,909, gGradientPrep
+    1,040,563 -> 1,030,947, the others unchanged; GE2021: the exponentiation 16,096,437 ->
+    16,079,405, the measurement and readout 13,983,203 -> 13,923,507). The fields that move are
+    `memory_tails`, `peak_qubits_upper_bound` and, with the peak, `classical_memory_breakdown.pauli_frame`
+    (see "Classical memory in the mode").
+  - The generator on four more seeds of 400 bodies (7, 1001, 31337, 424242): 4,160 forms, none below
+    the trips written out, none above its own figure without the mode.
+  - Two readings of the handler. With the block join of a `case` (not landed) the mode must not be
+    combined as it stands: `tail_join` cuts its steps to eight, so a join taken in groups need not
+    give the list the join of all arms gives.
