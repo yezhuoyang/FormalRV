@@ -43,3 +43,17 @@
  (deps ../resource_vm.exe)
  (action
   (run %{exe:tail_loops.exe} %{exe:../resource_vm.exe})))
+
+; wires_differ VM: gadgets on two wires against their calls written out, the gate of the rule that
+; gives "the two wires differ" the value 1 in a parametric walk, under an obligation (resource_vm.ml,
+; [eval]).  Its own test: the built VM, a fixed seed.
+(executable
+ (name wires_differ)
+ (modules wires_differ)
+ (libraries verdict_json unix))
+
+(rule
+ (alias runtest)
+ (deps ../resource_vm.exe)
+ (action
+  (run %{exe:wires_differ.exe} %{exe:../resource_vm.exe})))

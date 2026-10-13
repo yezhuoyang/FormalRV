@@ -1,0 +1,695 @@
+listing l1
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget leaf[data: 8, ancilla: 4, c: 8, syndrome: 4](a) spans 100 ns:
+|   @0 ns  H  data[a]
+| gadget pair[data: 8, ancilla: 4, c: 8, syndrome: 4](w0, w1) spans 300 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0))) every 100 ns:
+|     @100 ns  H  data[w1]
+|   @200 ns  call leaf(w1*(1 - (1 - (w0 - w1 + (w1 - w0)))))
+| gadget twice[data: 8, ancilla: 4, c: 8, syndrome: 4](a, b) spans 600 ns:
+|   for 0 <= r < 2 every 300 ns:
+|     @0 ns  call pair(a + 1, b)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call pair(0, 1)
+|   @300 ns  call pair(0, 2)
+|   @600 ns  call pair(1, 2)
+|   @900 ns  call pair(3, 1)
+|   @1200 ns  call pair(4, 6)
+|   @1500 ns  call pair(7, 5)
+|   @1800 ns  call pair(2, 0)
+|   @2100 ns  call pair(6, 3)
+
+case two_wires_that_differ
+  of l1
+  note `pair` is a gadget on two wires as the compiler prints one: "the two wires differ" is `1 - (1 - (w0 - w1 + (w1 - w0)))`, 1 where they differ and 0 on one and the same wire; here it is a trip count (the second wire is touched only where it is another wire) and a factor of a call argument. Eight calls at eight pairs of different wires: 3 gates each. With the rule the gadget is walked once with its two wires as parameters, the expression taken as 1 under the obligation that they differ, which each call then meets: 13 nodes. Without it (FORMALRV_VM_NO_WIRES_DIFFER=1) the truncated subtraction refuses on the parameters and the gadget is walked once per pair: 41 nodes, the same figures
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2400 peak_qubits_upper_bound=8 dynamic_instruction_count=24 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case two_wires_that_differ.one_call_on_the_same_wire
+  of l1
+  line 21 |   @900 ns  call pair(3, 3)
+  note one of the eight calls is on one wire twice. The obligation fails there, the summary is not used and that call is walked at its numbers: the expression is 0, the loop runs no trip and the call argument is 0: 2 gates where the others have 3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2400 peak_qubits_upper_bound=8 dynamic_instruction_count=23 services=1,0,0,0,0,0 no-findings
+
+case two_wires_that_differ.a_loop_over_one_wire_apart_from_the_other
+  of l1
+  line 18 |   for 0 <= i < 3 every 300 ns:
+  line 19 |     @0 ns  call pair(i, 5)
+  line 20 |   skip
+  line 21 |   skip
+  line 22 |   skip
+  line 23 |   skip
+  line 24 |   skip
+  line 25 |   skip
+  note a loop over the first wire, 0 to 2, the second wire 5: the difference is never 0 over the loop, so the obligation holds for the whole range and the summary serves the three trips
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=900 peak_qubits_upper_bound=8 dynamic_instruction_count=9 services=1,0,0,0,0,0 no-findings
+
+case two_wires_that_differ.a_loop_over_one_wire_across_the_other
+  of l1
+  line 18 |   for 0 <= i < 6 every 300 ns:
+  line 19 |     @0 ns  call pair(i, 3)
+  line 20 |   skip
+  line 21 |   skip
+  line 22 |   skip
+  line 23 |   skip
+  line 24 |   skip
+  line 25 |   skip
+  note a loop over the first wire, 0 to 5, the second wire 3: the two meet at the fourth trip, so the obligation does not hold over the range and the summary does not serve the loop as a whole. The figures are those of the VM without the rule: 18 instructions, an upper bound (17 run: over a range where the wires may meet, the inner loop is charged the trip it may take)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800 peak_qubits_upper_bound=8 dynamic_instruction_count=18 services=1,0,0,0,0,0 no-findings
+
+case two_wires_that_differ.through_a_caller
+  of l1
+  line 18 |   @0 ns  call twice(0, 2)
+  line 19 |   @600 ns  call twice(4, 2)
+  line 20 |   @1200 ns  call twice(5, 3)
+  line 21 |   skip
+  line 22 |   skip
+  line 23 |   skip
+  line 24 |   skip
+  line 25 |   skip
+  note `twice(a, b)` calls `pair(a + 1, b)` twice. Its own summary carries the obligation of its callee, as a difference of its own parameters (a + 1 and b differ), and the three calls here meet it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800 peak_qubits_upper_bound=8 dynamic_instruction_count=18 services=1,0,0,0,0,0 no-findings
+
+case two_wires_that_differ.through_a_caller.on_the_same_wire
+  of l1
+  line 18 |   @0 ns  call twice(0, 2)
+  line 19 |   @600 ns  call twice(1, 2)
+  line 20 |   @1200 ns  call twice(5, 3)
+  line 21 |   skip
+  line 22 |   skip
+  line 23 |   skip
+  line 24 |   skip
+  line 25 |   skip
+  note `twice(1, 2)` calls `pair(2, 2)`: the obligation the summary of `twice` carries fails at that call, which is walked at its numbers (2 gates per call of `pair` there, 3 at the other two calls of `twice`)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1800 peak_qubits_upper_bound=8 dynamic_instruction_count=16 services=1,0,0,0,0,0 no-findings
+
+case the_same_wire_is_refused
+  of l1
+  line 13 |   @200 ns  H  data[w1 + 8*(1 - (1 - (1 - (w0 - w1 + (w1 - w0)))))]
+  note the soundness side. The last statement of `pair` is now a gate on `data[w1 + 8*(1 - (the two wires differ))]`: the second wire where they differ, eight qubits further, outside the register of 8, where they are the same. Eight pairs of different wires: validated, one parametric walk
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2400 peak_qubits_upper_bound=8 dynamic_instruction_count=24 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case the_same_wire_is_refused.one_call
+  of l1
+  line 13 |   @200 ns  H  data[w1 + 8*(1 - (1 - (1 - (w0 - w1 + (w1 - w0)))))]
+  line 21 |   @900 ns  call pair(3, 3)
+  note one call on one wire twice: the operand is `data[11]`. A summary used for that call without its obligation would validate; the call is walked at its numbers and refused, as without the rule
+  expect status=ERROR code=REGISTER_BOUNDS line=13
+
+case the_same_wire_is_refused.in_a_loop
+  of l1
+  line 13 |   @200 ns  H  data[w1 + 8*(1 - (1 - (1 - (w0 - w1 + (w1 - w0)))))]
+  line 18 |   for 0 <= i < 6 every 300 ns:
+  line 19 |     @0 ns  call pair(i, 3)
+  line 20 |   skip
+  line 21 |   skip
+  line 22 |   skip
+  line 23 |   skip
+  line 24 |   skip
+  line 25 |   skip
+  note the same from a loop whose index meets the other wire at one trip
+  expect status=ERROR code=REGISTER_BOUNDS line=13
+
+case the_same_wire_is_refused.through_a_caller
+  of l1
+  line 13 |   @200 ns  H  data[w1 + 8*(1 - (1 - (1 - (w0 - w1 + (w1 - w0)))))]
+  line 18 |   @0 ns  call twice(0, 2)
+  line 19 |   @600 ns  call twice(1, 2)
+  line 20 |   @1200 ns  call twice(5, 3)
+  line 21 |   skip
+  line 22 |   skip
+  line 23 |   skip
+  line 24 |   skip
+  line 25 |   skip
+  note the same through `twice`, whose summary carries the obligation of `pair` on a + 1 and b: `twice(1, 2)` is `pair(2, 2)`
+  expect status=ERROR code=REGISTER_BOUNDS line=13
+
+case a_wire_and_a_number
+  of l1
+  line 13 |   @200 ns  H  data[w1 + 8*(1 - (1 - (1 - (w0 - 3 + (3 - w0)))))]
+  line 21 |   @900 ns  call pair(5, 1)
+  note the same expression on a formal and a number: `1 - (1 - (w0 - 3 + (3 - w0)))`, "the first wire is not wire 3", in an operand that leaves the register where it is. In the parametric walk it is 1 under the obligation that the parameter is not 3. No call here is on wire 3
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=2400 peak_qubits_upper_bound=8 dynamic_instruction_count=24 services=1,0,0,0,0,0 no-findings summary_nodes_visited<=20
+
+case a_wire_and_a_number.at_the_number
+  of l1
+  line 13 |   @200 ns  H  data[w1 + 8*(1 - (1 - (1 - (w0 - 3 + (3 - w0)))))]
+  note the fourth call is `pair(3, 1)`: the obligation fails, the call is walked at its numbers and its operand `data[9]` is refused
+  expect status=ERROR code=REGISTER_BOUNDS line=13
+
+listing l2
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| spec pair:
+|   resource { qubits: 2 total, runtime: 100 + 200*(1 - (1 - (w0 - w1 + (w1 - w0)))) ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pair[data: 8, ancilla: 4, c: 8, syndrome: 4](w0, w1) spans 300 ns:
+|   @0 ns  H  data[w0]
+|   @200 ns  H  data[w1]
+| gadget twiceA[data: 8, ancilla: 4, c: 8, syndrome: 4](a, b) spans 300 ns:
+|   @0 ns  call pair(a, b)
+| gadget twiceB[data: 8, ancilla: 4, c: 8, syndrome: 4](a, b) spans 300 ns:
+|   @0 ns  call pair(a, b)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call twiceA(0, 1)
+|   @300 ns  call twiceB(2, 2)
+
+case a_contract_with_the_form
+  of l2
+  note the cases from here on are the listings an independent review (2026-10-13) broke the first version of the rule with; each expects the verdict of the VM without the rule. Here the contract of `pair` has the form in its runtime: 300 ns where the wires differ, 100 ns on one wire. `twiceA(0, 1)` is within it; `twiceB(2, 2)` is not (the reservation is 300). A contract is evaluated from the caller for the summary that is kept for the callee, so the value 1 of the first caller would be found again by the second: the rule is not taken in a contract
+  expect status=ERROR code=GADGET_BUDGET line=15
+
+listing l3
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| spec pair:
+|   resource { qubits: 2 total, runtime: 100 + 200*(1 - (1 - (w0 - w1 + (w1 - w0)))) ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pair[data: 8, ancilla: 4, c: 8, syndrome: 4](w0, w1) spans 300 ns:
+|   @0 ns  H  data[w0]
+|   @200 ns  H  data[w1]
+| gadget twice[data: 8, ancilla: 4, c: 8, syndrome: 4](a, b, c) spans 500 ns:
+|   @0 ns  call pair(a, b)
+|   @400 ns  H  data[c*c]
+| program[data: 8, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call twice(2, 2, 1)
+
+case a_contract_with_the_form.one_caller_walked_again
+  of l3
+  note one caller, whose parametric walk is refused at another statement (`c*c`) and made again: the limit of the first attempt must not stay
+  expect status=ERROR code=GADGET_BUDGET line=13
+
+listing l4
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| spec pair:
+|   resource { qubits: 2 total, runtime: 100 + 200*(1 - (1 - (w0 - w1 + (w1 - w0)))) ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget pair[data: 8, ancilla: 4, c: 8, syndrome: 4](w0, w1) spans 300 ns:
+|   @0 ns  H  data[w0]
+|   @200 ns  H  data[w1]
+| gadget twice[data: 8, ancilla: 4, c: 8, syndrome: 4](a, b) spans 2000 ns:
+|   for 0 <= k < 4 every 500 ns:
+|     @0 ns  call pair(a, b)
+|     @400 ns  H  data[4 + (k - 2)]
+| program[data: 8, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call twice(2, 2)
+
+case a_contract_with_the_form.under_a_loop_that_is_cut
+  of l4
+  note the call stands in a loop that is cut at a sign change and walked again in parts
+  expect status=ERROR code=GADGET_BUDGET line=14
+
+listing l5
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 6000 ns:
+|   @0 ns  H  data[w0]
+|   for w1 <= t < w1 + 1 every 0 ns:
+|     @200 ns  H  data[t]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0))) every 1000 ns:
+|     @1000 ns  measure  basis=Z  data[w1]  -> c[0]
+|   @2000 ns  c[0] -> decode_syndrome  rounds=1
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= i < 2 every 6000 ns:
+|     @0 ns  call item(i, i)
+
+case a_wire_that_is_no_parameter
+  of l5
+  note the second wire is a loop bound of its own, so it is no parameter; the first is tried as one because it stands in a loop bound only inside the form. The form is then on a parameter and a number, the rule does not apply, and the refusal on the parameter must end the parametric walk: it must not be taken at the loop bound and answered by a trip that may run. `item(i, i)`: no trip, so the record is never written and its decoding is a finding (read_unwritten 1); a trip charged as one that may run would write it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=8 dynamic_instruction_count=6 protocol_findings.read_unwritten.count=1
+
+listing l6
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance explicit round(0)
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget round[data: 8, ancilla: 4, c: 8, syndrome: 8](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 2000 ns:
+|   @0 ns  H  data[w0]
+|   for w1 <= t < w1 + 1 every 0 ns:
+|     @200 ns  H  data[t]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0))) every 1000 ns:
+|     @1000 ns  call round(w1)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= i < 2 every 2000 ns:
+|     @0 ns  call item(i, i)
+
+case a_wire_that_is_no_parameter.the_round_of_an_explicit_listing
+  of l6
+  note the same with the call of the round gadget of an explicit listing in the trip: on one wire the program never calls it, and that is the refusal
+  expect status=ERROR code=MAINTENANCE_MODE line=4
+
+listing l7
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 4](w0, w1) spans 6000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0)))*1 every 1000 ns:
+|     @200 ns  measure  basis=Z  data[w1]  -> c[0]
+|   @1000 ns  c[0] -> decode_syndrome  rounds=1
+| program[data: 8, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call item(2, 2)
+
+case the_form_with_a_factor_after_it
+  of l7
+  note `1 - (1 - (...))*1`: the text reads as the form, the expression is another one (the factor binds first). Both wires are tried as parameters on account of the text; the evaluator has no value for it, and the refusal ends the parametric walk
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=8 dynamic_instruction_count=2 protocol_findings.read_unwritten.count=1
+
+listing l8
+| machine { qubits: 40 total, factories: 2 total, max_parallel_gates: 16 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 40 total, runtime: 100000000 ns }
+| gadget leaf[data: 14, ancilla: 8, c: 8, syndrome: 4](a) spans 100 ns:
+|   @0 ns  H  data[a]
+| gadget item[data: 14, ancilla: 8, c: 8, syndrome: 4](w0, w1) spans 1000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < (Σ j < 2 . 1 + (1 - (1 - (1 - (w0 - w1 + (w1 - w0)))))) every 100 ns:
+|     @200 ns  H  data[w1]
+| program[data: 14, ancilla: 8, c: 8, syndrome: 4]:
+|   @0 ns  call item(2, 2)
+
+case a_sum_of_the_form_as_a_trip_count
+  of l8
+  note a trip count written as a sum with the form in it. The sum has no value on parameters and the interval evaluator has no rule for a sum: that is no interval, not an end of the run
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=14 dynamic_instruction_count=5 protocol_findings.read_unwritten.count=0
+
+listing l9
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance explicit round(0)
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget round[data: 8, ancilla: 4, c: 8, syndrome: 8](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 1000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0))) every 400 ns:
+|     @200 ns  call round(w1)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call item(2, 3)
+
+case a_walk_whose_summary_is_not_used
+  of l9
+  note an explicit listing whose round gadget is called where the two wires differ. `item(2, 3)`: called, validated
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=8 dynamic_instruction_count=2 protocol_findings.read_unwritten.count=0
+
+listing l10
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance explicit round(0)
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget round[data: 8, ancilla: 4, c: 8, syndrome: 8](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 1000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0))) every 400 ns:
+|     @200 ns  call round(w1)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call item(2, 2)
+
+case a_walk_whose_summary_is_not_used.on_one_wire
+  of l10
+  note `item(2, 2)`: the parametric walk takes the form as 1 and walks the call of the round gadget; its obligation fails at this call, the summary is not used and the walk at the numbers has no trip. The program never calls its round gadget. What a summary reached is part of the summary, and the end-of-run check reads the program summary: the unused walk leaves nothing
+  expect status=ERROR code=MAINTENANCE_MODE line=4
+
+listing l11
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance explicit round(0)
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget round[data: 8, ancilla: 4, c: 8, syndrome: 8](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 1000 ns:
+|   @0 ns  H  data[w0]
+|   case 1 - (1 - (w0 - w1 + (w1 - w0))):
+|     1:
+|       @200 ns  call round(w1)
+| gadget outer[data: 8, ancilla: 4, c: 8, syndrome: 8](a) spans 1000 ns:
+|   @0 ns  call item(a, a)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call outer(2)
+
+case a_walk_whose_summary_is_not_used.through_a_caller_on_one_wire
+  of l11
+  note the same with the form as a `case` selector and a caller that hands one wire twice
+  expect status=ERROR code=MAINTENANCE_MODE line=4
+
+listing l12
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| spec leaf:
+|   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| spec item:
+|   resource { qubits: 2 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget leaf[data: 8, ancilla: 4, c: 8, syndrome: 8](a) spans 100 ns:
+|   @0 ns  H  data[a]
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 1000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0))) every 400 ns:
+|     @200 ns  call leaf(w1)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call item(2, 3)
+
+case a_walk_whose_summary_is_not_used.a_contract_that_is_checked
+  of l12
+  options --require-specs
+  note under `--require-specs` every printed contract must have been measured against a call. `item(2, 3)` calls `leaf` in the trip: both contracts are checked
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1000 peak_qubits_upper_bound=8 dynamic_instruction_count=2 protocol_findings.read_unwritten.count=0
+
+listing l13
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| spec leaf:
+|   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| spec item:
+|   resource { qubits: 2 total, runtime: 1000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget leaf[data: 8, ancilla: 4, c: 8, syndrome: 8](a) spans 100 ns:
+|   @0 ns  H  data[a]
+| gadget item[data: 8, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 1000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < 1 - (1 - (w0 - w1 + (w1 - w0))) every 400 ns:
+|     @200 ns  call leaf(w1)
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call item(2, 2)
+
+case a_walk_whose_summary_is_not_used.a_contract_no_call_reached
+  of l13
+  options --require-specs
+  note `item(2, 2)`: `leaf` is called only in the trip the parametric walk assumed. No call of the program reaches it, so its contract was never checked
+  expect status=ERROR code=UNCHECKED_SPEC line=0
+
+listing l14
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns, decoder_window_rounds: 10 total, decoder_bandwidth: 64 bits/us }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance background
+| spec maintenance:
+|   resource { block_qubits: 1 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 4 bits/us, ancilla_bandwidth: 0 qubits/us, round: 300 ns, decode_batch_rounds: 10 total, buffer_bits: 10 bits }
+|   round_body rb(0)
+| spec rb:
+|   resource { qubits: 1 total, runtime: 300 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 4 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget rb[data: 1, ancilla: 0, c: 0, syndrome: 1](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| program[data: 1, ancilla: 0, c: 0, syndrome: 1]:
+|   @0 ns  H  data[0]
+
+case a_round_body_the_program_does_not_call
+  of l14
+  options --require-specs
+  note what the program reached is read from its summary; the round body of a maintenance contract is measured in a walk of its own before the program, and the gadgets that walk reached have had their contracts measured too. Here `rb` is the round body and the program never calls it: its contract is checked (no UNCHECKED_SPEC), as before the change
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=100 peak_qubits_upper_bound=2 dynamic_instruction_count=1 contracts.rb.instances=1
+
+listing l15
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance explicit round(0)
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget round[data: 12, ancilla: 4, c: 8, syndrome: 8](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| gadget item[data: 12, ancilla: 4, c: 8, syndrome: 8](w0) spans 4000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= z < 1 every 0 ns:
+|     for 0 <= k < 1 - (1 - (w0 - z + (z - w0)))/1361129467683753853853498429727072845824 - 1 step 400*(k + 1) ns:
+|       @1000 ns  call round(w0 + 1)
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call item(0)
+
+case a_strict_parameter_in_a_step_loop
+  of l15
+  note from the second round of the review. `w0` is a parameter only on account of the form, and the loop is a step loop whose step reads its index, so its bound is read by the symbolic evaluator. That evaluator gave the form on a parameter and a binder a value in the parameter, and the count, divided by a constant above the parameter domain, an interval [0, 1]: one trip walked, the round gadget called, nothing refused. The true count is 0 for every wire. The symbolic evaluator does not read a strict parameter: the parametric walk ends for the formal, and the listing is refused as before
+  expect status=ERROR code=MAINTENANCE_MODE line=4
+
+listing l16
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 4000000000000000000000000000000000000000 ns }
+| gadget item[data: 12, ancilla: 4, c: 8, syndrome: 8](w0) spans 1100000000000000000000000000000000000000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= z < 1 every 0 ns:
+|     for 0 <= k < 2 step 300*(k + 1) + 340282366920938463463374607431768211456 + 1 - (1 - (w0 - z + (z - w0))) ns:
+|       @200 ns  H  data[w0 + 1]
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call item(0)
+
+case a_strict_parameter_in_a_step_loop.as_the_step
+  of l16
+  note the same root the other way: the step got a symbolic value, the summary kept the parameter in its span, and the caller refused the span over the whole parameter domain (CALL_SPAN) where the listing validates
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=1100000000000000000000000000000000000000 peak_qubits_upper_bound=12 dynamic_instruction_count=3
+
+listing l17
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| table U = [0, 1]
+| gadget item[data: 12, ancilla: 4, c: 8, syndrome: 8](w0, w1) spans 1000 ns:
+|   @0 ns  H  data[w0]
+|   for 0 <= k < U[1 - (1 - (w0 - w1 + (w1 - w0)))] every 300 ns:
+|     @200 ns  H  data[w1]
+|   @600 ns  H  data[w0]
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= i < 3 step 1000*(i + 1) ns:
+|     @0 ns  call item(i, 1)
+
+case a_parameter_that_is_not_strict
+  of l17
+  note the form inside the index of a bounded table in a loop bound, on a formal that stands only inside brackets: it was a parameter before the rule, and is not strict. The rule is taken on strict parameters only; here the walk is the one made before the rule (the first version took the rule, its obligation failed under the step loop, and the walk at the loop index was refused: CHAIN)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6000 peak_qubits_upper_bound=12 dynamic_instruction_count=9
+
+listing l18
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance explicit round(0)
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget round[data: 12, ancilla: 4, c: 8, syndrome: 8](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| gadget g[data: 12, ancilla: 4, c: 8, syndrome: 8](x) spans 700 ns:
+|   for 0 <= t < (x/2)*(1 - x/2) every 0 ns:
+|     @0 ns  call round(7)
+|   @400 ns  H  data[4 + (x - 2)]
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= k < 4 every 1000 ns:
+|     @0 ns  H  data[(k - 2)]
+|     @200 ns  call g(k)
+
+case what_an_abandoned_attempt_reached
+  of l18
+  note no parameter under the form here: this is the end-of-run check alone. The trip count `(x/2)*(1 - x/2)` is 0 for every x the program hands over, so the round gadget of this explicit listing is never called. The call of `g` is first tried over the whole range of the loop index, where the count is taken as a trip that may run and the call of `round` is walked; that attempt is abandoned and the parts are walked with no trip. The VM before this change kept the mark of the abandoned attempt and VALIDATED the listing; what a summary reached is now part of the summary, and the listing is refused
+  expect status=ERROR code=MAINTENANCE_MODE line=4
+
+listing l19
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance explicit round(0)
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget round[data: 12, ancilla: 4, c: 8, syndrome: 8](b) spans 300 ns:
+|   @0 ns  measure  basis=Z  data[b]  -> syndrome[b]
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= k < 8 step 1000 + 0*k ns:
+|     @0 ns  H  data[(k - 4)]
+|     for 0 <= g < (k/2)*(1 - k/2) every 0 ns:
+|       @200 ns  call round(7)
+|     @600 ns  H  data[4 + (Σ j < (k - 3) . 1)]
+
+case what_an_abandoned_attempt_reached.in_a_step_loop
+  of l19
+  note the same under a step loop walked trip by trip after a first attempt on the whole region: the frame is restored to before the attempt, and what the attempt reached with it. VALIDATED by the VM before this change
+  expect status=ERROR code=MAINTENANCE_MODE line=4
+
+listing l20
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| spec leaf:
+|   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| spec g:
+|   resource { qubits: 2 total, runtime: 400 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget leaf[data: 12, ancilla: 4, c: 8, syndrome: 8](a) spans 100 ns:
+|   @0 ns  H  data[a]
+| gadget g[data: 12, ancilla: 4, c: 8, syndrome: 8](x) spans 400 ns:
+|   for 0 <= t < (x/2)*(1 - x/2) every 0 ns:
+|     @0 ns  call leaf(11)
+|   @200 ns  H  data[4 + (x - 2)]
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= k < 4 every 1000 ns:
+|     @0 ns  H  data[(k - 2)]
+|     @200 ns  call g(k)
+
+case what_an_abandoned_attempt_reached.a_contract_no_call_reached
+  of l20
+  options --require-specs
+  note the same for a printed contract: `leaf` is called only in the abandoned attempt, so no call the program makes measured its contract. VALIDATED under `--require-specs` by the VM before this change
+  expect status=ERROR code=UNCHECKED_SPEC line=0
+
+listing l21
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| spec leaf:
+|   resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
+| gadget leaf[data: 12, ancilla: 4, c: 8, syndrome: 8](a) spans 100 ns:
+|   @0 ns  H  data[a]
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= k < 8 step 1000 + 0*k ns:
+|     @0 ns  H  data[(k - 4)]
+|     for 0 <= g < (k/2)*(1 - k/2) every 0 ns:
+|       @200 ns  call leaf(11)
+|     @400 ns  H  data[4 + (Σ j < (k - 3) . 1)]
+
+case what_an_abandoned_attempt_reached.a_contract_no_call_reached_in_a_step_loop
+  of l21
+  options --require-specs
+  note the same under a step loop. VALIDATED under `--require-specs` by the VM before this change
+  expect status=ERROR code=UNCHECKED_SPEC line=0
+
+listing l22
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000000 ns }
+| gadget K[data: 12, ancilla: 4, c: 8, syndrome: 8](y, z) spans 1000 ns:
+|   @0 ns  H  data[z]
+|   for 0 <= q < 3 every 300 ns:
+|     for 0 <= k < 1 - (1 - (y - q + (q - y))) every 0 ns:
+|       @100 ns  H  data[q + 8]
+| gadget X[data: 12, ancilla: 4, c: 8, syndrome: 8](x, n) spans 3000 ns:
+|   case n % 2:
+|     0:
+|       @0 ns  H  data[10]
+|     1:
+|       @0 ns  H  data[11]
+|   @1000 ns  call K(x, 5)
+| gadget G[data: 12, ancilla: 4, c: 8, syndrome: 8](a) spans 5000*4000 ns:
+|   for 0 <= i < 5000 step 4000 + 0*i ns:
+|     @0 ns  call X(a, 2^(i + 1) % 8 + 1)
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call G(2)
+
+case a_refusal_on_the_way_to_its_walk
+  of l22
+  note from the third round of the review. `a` of `G` reaches a loop bound of `K` inside the form (with a loop binder, so the rule does not apply) and is refused. On its way to the walk of `G`, the refusal passes a parametric walk of `K` (which has a parameter of its own) and then the exact walk of `X` under an abstracted argument, whose handler takes a refusal for its own matter: it marked the call line as one that cannot be abstracted and asked for a partition. `G` was then made again with `a` at the caller's value, but the loop of 5,000 trips had to be cut to single trips and was refused (NONUNIFORM_LOOP) where the listing validates. A strict parameter's refusal now goes through walks that do not own the parameter as it is
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=20000000 peak_qubits_upper_bound=12 dynamic_instruction_count=25000
+
+listing l23
+| machine { qubits: 14 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 14 total, runtime: 100000 ns }
+| gadget K[data: 12, ancilla: 4, c: 8, syndrome: 8](y, z) spans 1000 ns:
+|   @0 ns  H  data[z]
+|   for 0 <= q < 3 every 300 ns:
+|     for 0 <= k < 1 - (1 - (y - q + (q - y))) every 0 ns:
+|       @100 ns  H  data[q + 8]
+| gadget X[data: 12, ancilla: 4, c: 8, syndrome: 8](x, n) spans 3000 ns:
+|   case n % 2:
+|     0:
+|       @0 ns  request_ancilla  count=4  ancilla[0:3]
+|       @1000 ns  release_ancilla  count=4  ancilla[0:3]
+|     1:
+|       @0 ns  H  data[11]
+|   @1000 ns  call K(x, 5)
+| gadget G[data: 12, ancilla: 4, c: 8, syndrome: 8](a) spans 8000 ns:
+|   for 0 <= i < 2 every 4000 ns:
+|     @0 ns  call X(a, 2^(i + 1) % 8 + 1)
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call G(2)
+
+case a_refusal_on_the_way_to_its_walk.the_same_verdict_as_before
+  of l23
+  note the same path where the VM before the rule refuses (an arm charged as an alternative allocates): the mark left on the call line made the candidate walk the arms exactly and validate. No value of the rule is involved, so the verdict is the one from before
+  expect status=ERROR code=LOOP_PRIVATE_ALIAS line=21
+
+listing l24
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 1000000 ns }
+| table U = [0, 1]
+| table T2 = [3, 5, 4]
+| gadget K[data: 12, ancilla: 4, c: 8, syndrome: 8](x, y, n) spans 6000 ns:
+|   for 0 <= t < n every 500 ns:
+|     @0 ns  H  data[x - y]
+|   @600 ns  H  data[T2[y]]
+|   for 0 <= k < U[x % 2] every 1000 ns:
+|     @1000 ns  measure  basis=Z  data[x]  -> c[0]
+|   @2000 ns  c[0] -> decode_syndrome  rounds=1
+| gadget G[data: 12, ancilla: 4, c: 8, syndrome: 8](a, b) spans 8000 ns:
+|   for 0 <= k < 1 - (1 - (a - b + (b - a))) every 300 ns:
+|     @0 ns  H  data[b + 6]
+|   @1000 ns  call K(a + 4, a, 1)
+| program[data: 12, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  call K(4, 0, 0)
+|   @6000 ns  call G(0, 1)
+|   @14000 ns  call K(6, 0, 1)
+
+case a_refusal_that_names_a_strict_and_an_ordinary_parameter
+  of l24
+  note from the fourth round of the review. `K` has an ordinary parameter `x` (it stands inside brackets only) and a formal `y` kept at the caller's values; `G`, whose formals are strict, hands its strict parameter to `y`. The operand on `x` and `y` then refuses and names both. Blamed on `x`, the refusal kept `x` at the caller's values for `K` for the rest of the run, and later calls of `K` were walked exactly where the VM before the rule uses its parametric summary (10 instructions and no overwrite finding, against 12 and 2: both upper bounds, but not the same verdict). A refusal that names a strict parameter names the strict ones alone: `G` keeps its formal at the number it was before the rule, and `x` stays a parameter
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=20000 peak_qubits_upper_bound=12 dynamic_instruction_count=12 protocol_findings.record_overwrite.count=2

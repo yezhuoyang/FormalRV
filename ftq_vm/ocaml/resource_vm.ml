@@ -490,6 +490,40 @@ let bounded_table_interval line name extent maximum lo hi =
   if lo<0 || (if maximum then hi>extent else hi>=extent) then fail line "TABLE_BOUNDS"
     (Printf.sprintf "bounded table %s needs indices %d..%d outside declared extent %d" name lo hi extent)
 let nonaffine_prefix = "nonaffine loop-dependent operand on "
+(* Strict parameters. Before the rule of [eval] for "x and y differ", a formal that stands in a
+   loop bound, a time or a selector was never a parameter, so no parameter could reach the places
+   where a bound that has no exact value is taken another way (a trip that may run, a selector by
+   its interval, a count read as a symbolic value, a refusal answered by cutting a loop). With
+   that rule such a formal is tried as one when it stands there only inside that form
+   ([param_formals]). Those are the strict parameters of the walk, by their symbols, for the time
+   of the walk, and the rule is taken on them alone. A strict parameter is read by the affine
+   evaluator only: the interval evaluator and the symbolic evaluator refuse where they would
+   read one. A refusal that names one, from any of the three, is raised as [Param_refusal],
+   which no handler between the evaluation and the nearest parametric walk takes (the one probe
+   that asks whether an `every` loop reads as a step loop answers no). It names strict
+   parameters only ([refuse_on_params]). A parametric walk that owns none of them lets it
+   through as it is; at the walk that owns one it becomes the ordinary refusal on a parameter
+   there, and that walk keeps the strict formal at the caller's values, as it was before the
+   rule, and is made again. A formal refused once stays at the
+   caller's values for its gadget for the rest of the run. *)
+exception Param_refusal of string * int
+let strict_params : (string, unit) Hashtbl.t = Hashtbl.create 16
+let strict_among (a:affine) =
+  if Hashtbl.length strict_params=0 then [] else
+  List.filter_map (fun (v,_) -> if Hashtbl.mem strict_params v then Some v else None) a.terms
+let refuse_on_params line params =
+  (* Where a strict parameter is among them, the refusal names the strict ones alone. Before the
+     rule that formal was a number: only its walk has to keep it at the caller's values. A
+     parameter that is not strict and is named with it is not this refusal's matter (the walk
+     that owns it would keep it concrete for the rest of the run, where before the rule it stayed
+     a parameter); if the operand still refuses once the strict one is a number, it is named then. *)
+  match List.filter (Hashtbl.mem strict_params) params with
+  | [] -> fail line "NONUNIFORM_LOOP" (nonaffine_prefix^String.concat "," params)
+  | strict -> raise (Param_refusal (nonaffine_prefix^String.concat "," strict,line))
+(* The symbolic or the interval evaluator about to read a value that holds a strict parameter. *)
+let strict_read line (a:affine) = match strict_among a with
+  | [] -> ()
+  | params -> raise (Param_refusal (nonaffine_prefix^String.concat "," (List.sort_uniq compare params),line))
 let table_affine line bounds name maximum index =
   (* Every covered entry is checked. A nonuniform table is partitioned exactly,
      subject to the existing region limit, never inferred from samples. *)
@@ -502,8 +536,8 @@ let table_affine line bounds name maximum index =
          nothing about the entry read. Name the parameters (as every other operation that needs a
          parameter's value does); the walk that owns them keeps those formals at the caller's
          values, where the index is read, and bounds-checked, exactly as without the walk. *)
-      if has_param index then fail line "NONUNIFORM_LOOP" (nonaffine_prefix^String.concat ","
-        (List.sort_uniq compare (List.filter_map (fun (v,_) -> if is_param v then Some v else None) index.terms)));
+      if has_param index then refuse_on_params line
+        (List.sort_uniq compare (List.filter_map (fun (v,_) -> if is_param v then Some v else None) index.terms));
       let l,h=interval line bounds index in
       let l,h=match !relational_range line bounds index with Some (rl,rh)->Z.max l rl,Z.min h rh | None->l,h in
       zint line "table index" l,zint line "table index" h) in
@@ -530,7 +564,7 @@ let fail_on_params line reason (operands:affine list) =
   match List.sort_uniq compare (List.concat_map (fun a -> List.filter_map (fun (v,_) ->
       if is_param v then Some v else None) a.terms) operands) with
   | [] -> fail line "NONUNIFORM_LOOP" reason
-  | params -> fail line "NONUNIFORM_LOOP" (nonaffine_prefix^String.concat "," params)
+  | params -> refuse_on_params line params
 (* Bindings introduced inside one gadget frame (shared-expression singletons and
    loop binders) live in a scoped table: pushed on entry, popped on exit, so the
    innermost binding wins exactly as in the former association list. A callee
@@ -550,6 +584,15 @@ let with_fresh_frame run =
   Fun.protect ~finally:(fun () -> frame_bindings := saved; pins := saved_pins) run
 let symbolic_sum : (int -> (string * affine) list -> (string * (int * int)) list -> expr -> Z.t option) ref =
   ref (fun _ _ _ _ -> None)
+let wires_differ_on = Sys.getenv_opt "FORMALRV_VM_NO_WIRES_DIFFER"<>Some "1"
+(* Above 0 while a contract's fields are evaluated ([spec_value], [spec_time]): the general case
+   only. Those figures are compared and charged from the caller's frame and then kept with the
+   callee's summary, which another caller finds again without them being evaluated; an
+   obligation deferred there would stay with the first caller alone. *)
+let wires_differ_hold = ref 0
+let without_wires_differ f =
+  incr wires_differ_hold;
+  match f () with v -> decr wires_differ_hold; v | exception e -> decr wires_differ_hold; raise e
 let rec eval line env bounds e = match pinned e with Some z -> scalar_z z | None -> match e with
  | Sum _ as e->
    (match !symbolic_sum line env bounds e with
@@ -583,6 +626,48 @@ let rec eval line env bounds e = match pinned e with Some z -> scalar_z z | None
    (match divisor, exponent, base with
     | Some d, Some k, Some b -> scalar_z (Z.powm b k d)
     | _ -> eval_bin line env bounds '%' power n)
+ | Bin('-',N 1,(Bin('-',N 1,Bin('+',Bin('-',x,y),Bin('-',y',x'))) as inner))
+   when wires_differ_on && !wires_differ_hold=0 && x=x' && y=y' ->
+   (* "x and y differ", as the compiler prints it: 1 - (1 - (x - y + (y - x))), the subtractions
+      truncated. On integers (x - y) + (y - x) is |x - y|, so the value is 1 where x <> y and 0
+      where x = y. When x - y is an expression in strict parameters only ([strict_params]: the
+      formals that are parameters on account of this form), and 0 lies in its interval, the
+      general case below gives no value: a truncated subtraction in it
+      refuses on the parameters, and the walk that owns them is made again with those formals at
+      the caller's values (a gadget on two wires is then walked once per pair of wires). Here the
+      value is 1, under an obligation that x - y is not 0 wherever the summary is used: the
+      obligation of two operands a parametric summary takes as distinct (`U:1:1` on x - y, as an
+      operand list defers it). It is deferred to the frame being walked, whose summary it joins,
+      reaches a caller's summary by substitution, and is checked when the parameters get their
+      values; where it fails the summary is not used and the call is walked exactly.
+      The value is given only where the frame being walked is the one whose summary depends on it.
+      A contract's fields are evaluated for the callee's kept summary from the caller's frame, so
+      they take the general case ([wires_differ_hold]). In every other case (a difference with a
+      loop index, an abstracted argument or a parameter that is not strict in it, an interval
+      without 0, operands that do not evaluate) the general case runs, and a refusal of it that
+      names a strict parameter ends the parametric walk for that strict formal ([Param_refusal];
+      a parameter that is not strict is not named with it, and stays what it was).
+      What a parametric walk under this value reaches (a trip, a call) is reached by the program
+      only where the summary is used: the end-of-run checks MAINTENANCE_MODE and UNCHECKED_SPEC
+      and the report's lists of gadgets (unreached, measured, called without a contract) read
+      what the program's summary reached ([reach]). Three things in a report are still taken over
+      every walk that was made, used or not, as before the rule: the prediction
+      `would_refuse_require_specs` of a run without the option (the first refusal met,
+      [rs_check]), the figures measured for a gadget in `contracts` (largest over its measured
+      instances), and the interval of a bounded-table read in `bounded_table_envelope`.
+      FORMALRV_VM_NO_WIRES_DIFFER=1: the general case always, and no formal tried as a parameter
+      on account of the form. The switch is the rule's alone: what a summary reached is read from
+      the program's summary with it as without it. *)
+   let d=(try Some (combine line (-1) (eval line env bounds x) (eval line env bounds y))
+          with Error _ | Split_loop _ | Residue_split _ | Not_found -> None) in
+   (match d with
+    | Some d when d.terms<>[] && List.for_all (fun (v,_) -> Hashtbl.mem strict_params v) d.terms
+                  && (let lo,hi=interval line bounds d in Z.sign lo<=0 && Z.sign hi>=0) ->
+      probe_bump "wires differ: 1 under an obligation";
+      incr disjoint_serial;
+      defer (Printf.sprintf "U:1:1:%d" !disjoint_serial, d, Z.one);
+      scalar 1
+    | _ -> eval_bin line env bounds '-' (N 1) inner)
  | Bin(op,x,y)->eval_bin line env bounds op x y
 and eval_bin line env bounds op x y =
    let a=eval line env bounds x and b=eval line env bounds y in
@@ -940,7 +1025,7 @@ let rec seval line env bounds e =
   match e with
   | N n -> Symsum.of_int n
   | Large n -> Symsum.of_z n
-  | V v -> (match lookup_var env v with Some a -> poly_of_affine a
+  | V v -> (match lookup_var env v with Some a -> strict_read line a; poly_of_affine a
     | None -> fail line "UNBOUND_PARAMETER" ("no value for "^v))
   | Table (name, index) ->
       ignore (table_values line name false);
@@ -1050,7 +1135,7 @@ let rec range_eval_z line env bounds e = match pinned e with Some z -> z,z | Non
  | N n->Z.of_int n,Z.of_int n
  | Large n->n,n
  | V v->(match lookup_var env v with
-     | Some a->interval line bounds a
+     | Some a->strict_read line a; interval line bounds a
      | None->fail line "UNBOUND_PARAMETER" v)
  | Table(name,index) when Hashtbl.mem bounded_tables name &&
      (match (try Some (eval line env bounds index) with Error _ | Split_loop _ | Not_found -> None) with
@@ -3121,7 +3206,52 @@ let check_flat_lifetimes initial actions =
    quantitatively retained storage on return. Loop envelopes delay releases, so
    their memory bound can be conservative. No record/wire arrays are built. *)
 type event={at:Z.t;memory:int;services:int array;line:int;blocks:int;q:int;qb:int}
-type summary={start:Z.t;finish:Z.t;peak:int;minimum:int;retained:int;services:int array;ops:Z.t;bvol:Z.t;qvol:Z.t;qbvol:Z.t;opc:Z.t array;cpk:Z.t array;cpt:Z.t array;ctail:Z.t;cexp:(site*int) list;cimp:site list;calls:Z.t;loops:Z.t;compressed:bool;ports:ports;obligations:obligation list;
+(* What a summary reached: the gadgets called in the walks the summary is made of (the contract
+   step of each called instance, [apply_contract]; for a gadget that has a contract this is where
+   it is measured), and whether the explicit round gadget was called on the data register.
+   It is part of the summary: a frame's is the union of what it absorbed, alternatives are
+   joined, a kept summary keeps its own, and a frame that is restored after an attempt is
+   restored in this too ([snapshot]). The end-of-run checks that ask whether the program reached
+   something (UNCHECKED_SPEC, MAINTENANCE_MODE, the report's unreached gadgets and the gadgets it
+   called that have no contract) read the program's summary. A walk whose summary the program
+   does not use leaves nothing for them to read: a parametric walk whose obligations fail where
+   it would be used, a whole-range walk that is refused, an attempt on a loop region that is
+   made again in parts. Until 2026-10-13 these were marks set by whatever walk was made, and a
+   listing whose round gadget (or a gadget with a contract) is called only in such an abandoned
+   attempt was validated. A set is a number: the sorted list of its marks is kept once. *)
+let reach_ids : (int list, int) Hashtbl.t = Hashtbl.create 64
+let reach_lists : (int, int list) Hashtbl.t = Hashtbl.create 64
+let reach_unions : (int * int, int) Hashtbl.t = Hashtbl.create 256
+let reach_marks : (string, int) Hashtbl.t = Hashtbl.create 64
+let reach_list set = if set=0 then [] else Hashtbl.find reach_lists set
+let reach_intern l = if l=[] then 0 else match Hashtbl.find_opt reach_ids l with
+  | Some i -> i
+  | None -> let i=Hashtbl.length reach_ids+1 in Hashtbl.replace reach_ids l i; Hashtbl.replace reach_lists i l; i
+let reach_union a b = if a=b || b=0 then a else if a=0 then b else
+  let key=(min a b,max a b) in
+  match Hashtbl.find_opt reach_unions key with
+  | Some u -> u
+  | None -> let u=reach_intern (List.sort_uniq compare (List.rev_append (reach_list a) (reach_list b))) in
+    Hashtbl.replace reach_unions key u; u
+let reach_mark name = match Hashtbl.find_opt reach_marks name with
+  | Some m -> m
+  | None -> let m=Hashtbl.length reach_marks in Hashtbl.replace reach_marks name m; m
+let reach_add set name = reach_union set (reach_intern [reach_mark name])
+let reach_has set name = match Hashtbl.find_opt reach_marks name with
+  | Some m -> List.mem m (reach_list set)
+  | None -> false
+(* not a gadget's name: the explicit round gadget called on qubits of the data register *)
+let reach_round = "!round"
+(* the program summary's set, for the end-of-run checks and the report *)
+let program_reach = ref 0
+(* The round body of a maintenance contract is measured in a walk of its own before the program's
+   (a call of it at literal arguments): the gadgets that walk reached have had their contracts
+   measured, whether or not the program calls them. Not a call by the program: the explicit round
+   and the gadgets the program called without a contract are read from the program's set alone. *)
+let round_body_reach = ref 0
+(* whether the program's walk came to its end (a refusal inside it leaves no program summary) *)
+let program_walked = ref false
+type summary={start:Z.t;finish:Z.t;peak:int;minimum:int;retained:int;services:int array;ops:Z.t;bvol:Z.t;qvol:Z.t;qbvol:Z.t;opc:Z.t array;cpk:Z.t array;cpt:Z.t array;ctail:Z.t;cexp:(site*int) list;cimp:site list;calls:Z.t;loops:Z.t;compressed:bool;ports:ports;obligations:obligation list;reach:int;
   exact:Symsum.poly option (* the span finish - start, exactly, when it varies with a loop symbol; finish is then its upper bound *);
   select:(Symsum.poly * (Z.t * Symsum.poly) list) option (* a frame that is one symbolic case: selector and each arm's span *);
   envelope:((string * int * string) * Z.t) list (* bounded-table reads charged at their interval's upper end: (table, line, use), how often *);
@@ -3613,10 +3743,11 @@ let merge_exclusive line (ss:summary list) =
     minimum=List.fold_left (fun a s -> min a s.minimum) 0 ss;retained=0;
     services=Array.init (Array.length (List.hd ss).services) (fun i -> List.fold_left (fun a s -> max a s.services.(i)) 0 ss);
     ops=zmax (fun s->s.ops);bvol=zmax (fun s->s.bvol);qvol=zmax (fun s->s.qvol);qbvol=zmax (fun s->s.qbvol);opc=Array.init nopc (fun i->zmax (fun s->s.opc.(i)));calls=zmax (fun s->s.calls);loops=zmax (fun s->s.loops);compressed=true;
-    ports;obligations=compact_obligations (merge (fun s->s.obligations));exact=None;select=None;
+    ports;obligations=compact_obligations (merge (fun s->s.obligations));
+    reach=List.fold_left (fun a (s:summary) -> reach_union a s.reach) 0 ss;exact=None;select=None;
     envelope=envelope_max (List.map (fun s->s.envelope) ss);busy=busy_hull (List.map (fun s->s.busy) ss)}
 let zero ()=Array.make 6 0
-let empty={start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array.make 6 0;ops=Z.zero;bvol=Z.zero;qvol=Z.zero;qbvol=Z.zero;opc=Array.make nopc Z.zero;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls=Z.zero;loops=Z.zero;compressed=false;ports=no_ports;obligations=[];exact=None;select=None;envelope=[];busy=None;tail=None}
+let empty={start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array.make 6 0;ops=Z.zero;bvol=Z.zero;qvol=Z.zero;qbvol=Z.zero;opc=Array.make nopc Z.zero;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls=Z.zero;loops=Z.zero;compressed=false;ports=no_ports;obligations=[];reach=0;exact=None;select=None;envelope=[];busy=None;tail=None}
 let validate_resources=ref true
 let structure_limit = match Sys.getenv_opt "FORMALRV_VM_STRUCTURE_LIMIT" with
   | Some n -> (try int_of_string n with Failure _ -> 2000000) | None -> 2000000
@@ -3641,7 +3772,6 @@ let gen_add (cur:('a,'b) Hashtbl.t) (old:('a,'b) Hashtbl.t ref) key v =
     cache_drops := !cache_drops + Hashtbl.length !old;
     old := Hashtbl.copy cur; Hashtbl.reset cur);
   Hashtbl.add cur key v
-let inferred=ref []
 (* Printed contracts as the verdict's basis (specs/DESIGN_v2.md, 2026-10-05). All off by default.
    --require-specs: every called gadget has a complete constant contract and every printed contract
    was checked against a body in this run. --collect-contract-violations: contract refusals are
@@ -3709,7 +3839,6 @@ let maintenance_declared : string option ref = ref None
 (* The round gadget an explicit declaration names, and whether the program walk called it on qubits
    of the data register. *)
 let explicit_round : string option ref = ref None
-let explicit_round_called=ref false
 let explicit_name="maintenance explicit"
 let maintenance_input spec k =
   not (List.mem k maintenance_verified)
@@ -3738,6 +3867,12 @@ type contract_measure={mutable cinstances:int;
   (* under --exact-footprints: how many `qubits` checks of each kind (see apply_contract) *)
   mutable cchecks:(string*int) list;mutable cspan:Z.t;cpeaks:int array;mutable cwindow:(Z.t*Z.t) option}
 let contract_measures : (string, contract_measure) Hashtbl.t = Hashtbl.create 64
+(* Was a contract of this gadget measured against an instance the program's summary is made of (or
+   a maintenance round body)? Where the program's walk was refused there is no such summary, and
+   the report of a refused run lists the measurements made up to the refusal, as it always did. *)
+let contract_measured name =
+  if !program_walked then reach_has !program_reach name || reach_has !round_body_reach name
+  else Hashtbl.mem contract_measures name
 (* (spec, field) pairs some check read in this run. *)
 let spec_reads : (string * string, unit) Hashtbl.t = Hashtbl.create 256
 (* The pre-contract summary and declared span of the latest call whose contract was applied. *)
@@ -3794,7 +3929,7 @@ let sweep ?(bvol=Z.zero) ?(qvol=Z.zero) ?(qbvol=Z.zero) ?(opc=Array.make nopc Z.
   let busy=List.fold_left (fun acc (e:event) -> if Array.exists ((<>) 0) e.services then
       (match acc with None -> Some (e.at,e.at) | Some (a,b) -> Some (Z.min a e.at,Z.max b e.at)) else acc) None events in
   let busy=Option.map (fun (a,b) -> (match lower with Some t -> Z.min a t | None -> a),b) busy in
-  {start;finish;peak= !peak;minimum= !minimum;retained= !live;services=peaks;ops;bvol=Z.add bvol !vol;qvol=Z.add qvol !qv;qbvol=Z.add qbvol !qbv;opc;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls;loops;compressed;ports=no_ports;obligations=[];exact=None;select=None;envelope=[];busy;
+  {start;finish;peak= !peak;minimum= !minimum;retained= !live;services=peaks;ops;bvol=Z.add bvol !vol;qvol=Z.add qvol !qv;qbvol=Z.add qbvol !qbv;opc;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls;loops;compressed;ports=no_ports;obligations=[];reach=0;exact=None;select=None;envelope=[];busy;
    (* design T: only where every event is at its exact time (no moved base: [lower] is then absent) *)
    tail=(if profile && lower=None then Some (tail_of_levels (max 0 !live) !peak (List.rev !levels)) else None)}
 
@@ -4016,6 +4151,7 @@ let hull_obligations symbol first count obligations =
    occurrence outside brackets is inside a call argument that is again passed
    to a qualifying callee formal (greatest fixpoint, optimistic on recursion). *)
 let param_formal_cache : (string, string list) Hashtbl.t = Hashtbl.create 64
+let param_strict_cache : (string, string list) Hashtbl.t = Hashtbl.create 64
 let param_in_progress : (string, unit) Hashtbl.t = Hashtbl.create 8
 (* Gadgets whose parametric walk was refused on a resource-profile bound. The refusal is a property
    of the gadget's summary, so the parametric walk is not retried: callers go straight to the exact
@@ -4057,6 +4193,29 @@ let table_index_identifiers text =
       i:= !j)
     else incr i
   done; !acc
+(* The places of a text that read as "x and y differ" on two names, as the compiler prints it:
+   1 - (1 - (x - y + (y - x))). A formal that stands in a loop bound, a time or a selector only
+   inside such a place can still be tried as a parameter: where the expression is that form on
+   such parameters (and numbers), the affine evaluator gives it the value 1 under an obligation
+   ([eval]). The test is on the text, and what stands around the place can make the expression
+   another one (a factor after it). So a formal spared here is a strict parameter
+   ([strict_params]): no evaluator but the affine one reads it, and where the rule does not give
+   the expression its value the parametric walk ends for that formal, which is then kept at the
+   caller's values as before. None under FORMALRV_VM_NO_WIRES_DIFFER=1. *)
+let wires_differ_re =
+  let name="[A-Za-z_][A-Za-z0-9_']*" in
+  Str.regexp ("1 - (1 - (\\("^name^"\\) - \\("^name^"\\) \\+ (\\2 - \\1)))")
+let wires_differ_spans text =
+  if not wires_differ_on then [] else
+  let rec from i acc =
+    match (try Some (Str.search_forward wires_differ_re text i) with Not_found -> None) with
+    | None -> acc
+    | Some a ->
+      let b=Str.match_end () in
+      (* not the end of a longer number or name (21 - (1 - ...)) *)
+      let whole= a=0 || not (is_ident_char text.[a-1]) in
+      from b (if whole then (a,b)::acc else acc) in
+  if String.length text<27 then [] else from 0 []
 let rec param_formals gadgets (g:gadget) =
   match Hashtbl.find_opt param_formal_cache g.name with
   | Some r->r
@@ -4065,7 +4224,12 @@ let rec param_formals gadgets (g:gadget) =
     Hashtbl.replace param_in_progress g.name ();
     let formal=Hashtbl.create 16 in List.iter(fun f->Hashtbl.replace formal f ())g.formals;
     let bad=Hashtbl.create 16 and uses=ref [] in
-    let mark text limit = List.iter(fun (w,p)->if p<limit && Hashtbl.mem formal w then Hashtbl.replace bad w ())(outside_identifiers text) in
+    let spared=Hashtbl.create 4 in
+    let mark text limit =
+      let exempt=wires_differ_spans text in
+      List.iter(fun (w,p)->if p<limit && Hashtbl.mem formal w then (
+        if List.exists (fun (a,b) -> a<=p && p<b) exempt then Hashtbl.replace spared w ()
+        else Hashtbl.replace bad w ()))(outside_identifiers text) in
     mark g.span_text max_int;
     let rec visit (n:node) =
       let t=n.text in
@@ -4088,7 +4252,17 @@ let rec param_formals gadgets (g:gadget) =
          | Some h->(match List.nth_opt h.formals i with Some hf->List.mem hf (param_formals gadgets h) | None->false)
          | None->false)) !uses in
     let r=List.filter ok g.formals in
+    (* The strict formals ([strict_params]): those spared above, and those handed to a strict
+       formal of a callee (the same symbol reaches the callee's loop bound). A callee not decided
+       yet (recursion) counts as strict: the side on which nothing is taken another way. *)
+    let strict f = Hashtbl.mem spared f || List.exists (fun (w,callee,i) -> w=f &&
+        (match List.assoc_opt callee gadgets with
+         | Some h -> (match List.nth_opt h.formals i, Hashtbl.find_opt param_strict_cache h.name with
+             | Some hf, Some hs -> List.mem hf hs
+             | _ -> true)
+         | None -> true)) !uses in
     Hashtbl.remove param_in_progress g.name;
+    Hashtbl.replace param_strict_cache g.name (List.filter strict r);
     Hashtbl.replace param_formal_cache g.name r; r
 let param_disabled = Sys.getenv_opt "FORMALRV_VM_NO_PARAM" = Some "1"
 let time_limit = Option.map float_of_string (Sys.getenv_opt "FORMALRV_VM_TIME_LIMIT")
@@ -4224,6 +4398,7 @@ let maintenance_bit_rate c =
   List.fold_left (fun q p->Q.add q (Q.of_ints p.ph_bits p.ph_round))
     (match c.mc_round with Some r when r>0 -> Q.of_ints c.mc_base_mq r | _ -> Q.zero) c.mc_phases
 let interpret source =
+ program_reach:=0; round_body_reach:=0; program_walked:=false;
  let machine k=List.assoc k source.machine in
  let actions=ref [] and structured=ref false in
  let widths=List.map(fun(k,e)->k,constant_z 0 (k^" register bound") (eval 0 source.env [] e))source.widths in
@@ -4235,7 +4410,7 @@ let interpret source =
      (* kept in every run: the end-of-run check of --require-specs reads it, also as a finding *)
      (match List.find_opt (fun (_,s)->s==spec) source.specs with
        | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
-     constant line key (eval line env bounds e)
+     constant line key (without_wires_differ (fun () -> eval line env bounds e))
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
  (* A contract's times, in ns (`runtime` and the two ends of a service window, which lie within
     it): naturals of any size. A span is computed as one (an hours-long schedule times a loop of a
@@ -4246,7 +4421,7 @@ let interpret source =
    | Some e->
      (match List.find_opt (fun (_,s)->s==spec) source.specs with
        | Some (name,_) -> Hashtbl.replace spec_reads (name,key) () | None -> ());
-     constant_z line key (eval line env bounds e)
+     constant_z line key (without_wires_differ (fun () -> eval line env bounds e))
    | None->fail line "MISSING_SPEC" ("missing field "^key) in
  let spec_runtime line env bounds spec = spec_time line env bounds spec "runtime" in
  let factory=List.assoc_opt "factory" source.specs in
@@ -4481,11 +4656,10 @@ let interpret source =
    else fail line code message in
  (* The contract of gadget [name] applied to the measured summary [s] of one called instance with
     declared span [duration]: every printed bound is compared with the measurement, and the caller
-    is charged the printed services over the printed window. [reuse]: [s] is a translated template
+    is charged the printed services over the printed window. [s] may be a translated template
     (the measurement of another placement of the same body). *)
- let apply_contract ?(reuse=false) name line local bounds duration (s:summary) =
+ let contract_step name line local bounds duration (s:summary) =
    last_contract_input:=Some (name,s,duration);
-   if !explicit_round=Some name && List.exists (fun (x:site)->x.reg="data") s.ports.borrowed then explicit_round_called:=true;
    let record ?(measured=true) ?(kind="") footprint window =
      let m=match Hashtbl.find_opt contract_measures name with
        | Some m -> m
@@ -4502,7 +4676,6 @@ let interpret source =
    match List.assoc_opt name source.specs with
    | None->
      rs_check (fun () -> fail line "MISSING_SPEC" ("called gadget "^name^" has no spec"));
-     if not reuse then inferred:=name::!inferred;
      s
    | Some spec->
      rs_check (fun () -> List.iter (fun k->if not (List.mem_assoc k spec) then fail line "MISSING_SPEC"
@@ -4644,6 +4817,14 @@ let interpret source =
        (* Held over the declared window, within the span of this instance. *)
        | Some (lo,hi) -> {s with services=profile;busy=Some (lo,Z.min hi duration)})
      else (record ~measured ~kind footprint measured_window; s) in
+ (* The contract step of one called instance, and what the instance reached ([reach]): what its
+    body reached, the gadget itself, and the explicit round gadget when this is a call of it on
+    qubits of the data register (an explicit listing keeps its data alive by such calls). *)
+ let apply_contract name line local bounds duration (s:summary) =
+   let round= !explicit_round=Some name && List.exists (fun (x:site)->x.reg="data") s.ports.borrowed in
+   let charged=contract_step name line local bounds duration s in
+   let reach=reach_add (reach_union s.reach charged.reach) name in
+   {charged with reach=if round then reach_add reach reach_round else reach} in
  let templates : (string,template) Hashtbl.t = Hashtbl.create 16 in
  let translate_template line bounds g args =
    match offset_shape g g.span_text, Hashtbl.find_opt templates g.name with
@@ -4878,6 +5059,7 @@ let interpret source =
     (fun () -> walk_frame pending stack env bounds nodes)
  and walk_frame pending stack env bounds nodes =
   let events=ref [] and finish=ref Z.zero and ops=ref Z.zero and calls=ref Z.zero and loops=ref Z.zero and compressed=ref false and frames=ref [] and recs=ref [] in
+  let reached=ref 0 in
   let bvol=ref Z.zero and qvol=ref Z.zero and qbvol=ref Z.zero and opc=ref (Array.make nopc Z.zero) and envelope=ref [] in
   let cacc=ref [] and cevents=ref [] and cm_root= !cm_root_next in cm_root_next:=false;
   (* protocol findings (report only): this frame's record-reading statements, its children's
@@ -4902,8 +5084,8 @@ let interpret source =
   let snapshot () =
     let e= !events and f= !finish and o= !ops and c= !calls and l= !loops and cp= !compressed and bv= !bvol and qv0= !qvol and qbv0= !qbvol and oc0= !opc and ca0= !cacc and ce0= !cevents
     and fr= !frames and r= !recs and b= !bases and ix= !inexact and oc= !only_case and st= !statements and en= !envelope and fm= !first_moved
-    and pend=Hashtbl.copy pending and owner= !absorb_owner and pn= !pfneeds and pq= !pfdq in
-    (fun () -> pfneeds:=pn; pfdq:=pq; events:=e; finish:=f; ops:=o; bvol:=bv; qvol:=qv0; qbvol:=qbv0; opc:=oc0; cacc:=ca0; cevents:=ce0; calls:=c; loops:=l; compressed:=cp; frames:=fr; recs:=r;
+    and pend=Hashtbl.copy pending and owner= !absorb_owner and pn= !pfneeds and pq= !pfdq and rc= !reached in
+    (fun () -> reached:=rc; pfneeds:=pn; pfdq:=pq; events:=e; finish:=f; ops:=o; bvol:=bv; qvol:=qv0; qbvol:=qbv0; opc:=oc0; cacc:=ca0; cevents:=ce0; calls:=c; loops:=l; compressed:=cp; frames:=fr; recs:=r;
        bases:=b; inexact:=ix; only_case:=oc; statements:=st; envelope:=en; first_moved:=fm; absorb_owner:=max owner !absorb_owner;
        Hashtbl.reset pending; Hashtbl.iter (Hashtbl.replace pending) pend) in
   (* A statement's numeric time for events, its exact time, and, when it is declared from an
@@ -4965,6 +5147,7 @@ let interpret source =
     else if memory<>0 || Array.exists((<>)0)services then fail line "DURATION" "nonzero reservation with zero span" in
   let absorb ?ramp ?mramp line start duration s =
     List.iter defer s.obligations;
+    reached:=reach_union !reached s.reach;
     let stop=Z.add start duration in finish:=Z.max !finish stop;
     if !validate_resources then (
       incr absorb_owner;let owner= !absorb_owner in
@@ -5087,7 +5270,10 @@ let interpret source =
         (seval line env bounds (expression line lo_text)) in
       not (Symsum.is_const count) && List.exists (Hashtbl.mem relational) (poly_symbols [] count)
       && Q.sign (fst (sinterval line bounds count)) >= 0
-    with Error _ | Split_loop _ | Symsum.Unsupported _ | Not_found -> false in
+    (* [Param_refusal]: the header holds a strict parameter, which the symbolic evaluator does not
+       read. This is only the question whether the loop is taken as a step loop; it is not, and
+       its bounds are then evaluated as an `every` loop's, exactly or with the refusal. *)
+    with Error _ | Split_loop _ | Symsum.Unsupported _ | Not_found | Param_refusal _ -> false in
   (* The parts of a `for lo <= v < hi step S ns:` header, texts and parsed expressions. *)
   let step_header line text =
     try
@@ -5283,7 +5469,8 @@ let interpret source =
           minimum=List.fold_left (fun a s -> min a s.minimum) 0 ss;retained=0;
           services=Array.init (Array.length (List.hd ss).services) (fun i -> List.fold_left (fun a s -> max a s.services.(i)) 0 ss);
           ops=zmax (fun s->s.ops);bvol=zmax (fun s->s.bvol);qvol=zmax (fun s->s.qvol);qbvol=zmax (fun s->s.qbvol);opc=Array.init nopc (fun i->zmax (fun s->s.opc.(i)));calls=zmax (fun s->s.calls);loops=zmax (fun s->s.loops);compressed=true;
-          ports;obligations=merge (fun s->s.obligations);exact=None;select=None;
+          ports;obligations=merge (fun s->s.obligations);
+          reach=List.fold_left (fun a (s:summary) -> reach_union a s.reach) 0 ss;exact=None;select=None;
           envelope=envelope_max (List.map (fun s->s.envelope) ss);
           (* absorbed at [start]: the arms' windows relative to it *)
           busy=busy_rel start (busy_hull (List.map (fun s->s.busy) ss))} in
@@ -5333,7 +5520,7 @@ let interpret source =
       (* An `every` loop whose trip count moves with an enclosing step loop cannot be split:
          it is summed as `step P`, whose horizon bounds the `every` horizon from above. *)
       decr statements;
-      let restore=snapshot () and saved_actions= !actions and saved_inferred= !inferred in
+      let restore=snapshot () and saved_actions= !actions in
       (try walk_nodes env bounds [{node with text=replace " every " " step " text}]
        with Error("STEP_FIT",_,at) when at=line && not every_step_only ->
          (* This loop's own trips do not fit one after another (an `every 0 ns` loop, whose trips
@@ -5348,7 +5535,7 @@ let interpret source =
             the count reads to partition. Nothing of the abandoned attempt is kept; a refusal of
             the plain reading stands. Before this, the STEP_FIT was the verdict.
             FORMALRV_VM_EVERY_STEP_ONLY=1: as before. *)
-         restore (); actions:=saved_actions; inferred:=saved_inferred;
+         restore (); actions:=saved_actions;
          diag_bump diag_partitions (Printf.sprintf "every-read-plain line %d" line);
          every_read_plain:=line;
          Fun.protect ~finally:(fun () -> if !every_read_plain=line then every_read_plain:=0)
@@ -5529,7 +5716,7 @@ let interpret source =
           (* The loop holds its declared horizon, the sum of its steps, as the symbolic form does. *)
           interval line (Z.add !first_start !offset) Z.zero 0 (zero ())
         | _ -> raise original in
-      let saved_actions= !actions and saved_inferred= !inferred in
+      let saved_actions= !actions in
       let restore_frame=snapshot () in
       let split_used=ref (fun () -> false) in
       (* Step IQ2: the body of the only trip of a one-trip loop raised (index bound to its number). *)
@@ -5551,7 +5738,7 @@ let interpret source =
         let region_count=ref 0 and last_all=last and first_all=first in
         Hashtbl.replace residue_capable symbol ();
         let rec region ?(modulus=1) a b lo_p hi_p offset =
-        let saved_actions= !actions and saved_inferred= !inferred in
+        let saved_actions= !actions in
         try
         let first=a and last=b-1 and count=b-a in
         let inner=(symbol,(first,last))::bounds in
@@ -5640,7 +5827,7 @@ let interpret source =
         horizon
         with
         | Residue_split(v,m) when v=symbol && b-a>1 && m<>modulus ->
-          actions:=saved_actions;inferred:=saved_inferred;
+          actions:=saved_actions;
           let m=Z.to_int (Z.lcm (Z.of_int modulus) (Z.of_int m)) in
           diag_bump diag_partitions (Printf.sprintf "step-residue-%d line %d" m line);
           let restore=snapshot () in
@@ -5648,13 +5835,13 @@ let interpret source =
            | Error(code,reason,_) when code<>"TIME_LIMIT" && code<>"STRUCTURE_LIMIT" &&
                not (starts nonaffine_prefix reason && List.exists is_param (String.split_on_char ','
                  (sub reason (String.length nonaffine_prefix) (String.length reason)))) ->
-             actions:=saved_actions;inferred:=saved_inferred;restore ();
+             actions:=saved_actions;restore ();
              Hashtbl.replace no_residue symbol ();
              diag_bump diag_partitions (Printf.sprintf "step-residue-fallback line %d %s: %s" line code
                (if String.length reason>90 then String.sub reason 0 90 else reason));
              region a b lo_p hi_p offset)
         | Split_loop(v,pivot) when v=symbol && numeric && a<pivot && pivot<b && !region_count<256 ->
-          actions:=saved_actions;inferred:=saved_inferred;
+          actions:=saved_actions;
           incr region_count;
           diag_bump diag_partitions (Printf.sprintf "step-split line %d" line);
           let h1=region a pivot (Symsum.of_int a) (Symsum.of_int pivot) offset in
@@ -5668,7 +5855,7 @@ let interpret source =
              check and placed after exactly the sum of the steps before it; single trips are walked
              with the index's number, where a real conflict is refused again. Past the region
              budget the refusal reaches the per-trip fallback below. *)
-          actions:=saved_actions;inferred:=saved_inferred;
+          actions:=saved_actions;
           incr region_count;
           diag_bump diag_partitions (Printf.sprintf "step-halve-ownership line %d %s" line code);
           let middle=a+(b-a)/2 in
@@ -5685,7 +5872,7 @@ let interpret source =
                  starts "loop upper bound varies with a loop index;" reason ||
                  starts "loop lower bound varies with a loop index;" reason))) ->
           (* The `every` loop's rules (exact per-trip values in this index; small cross-products). *)
-          actions:=saved_actions;inferred:=saved_inferred;
+          actions:=saved_actions;
           incr region_count;
           diag_bump diag_partitions (Printf.sprintf "step-halve line %d" line);
           let middle=a+(b-a)/2 in
@@ -5699,15 +5886,15 @@ let interpret source =
           List.exists is_param (String.split_on_char ','
             (sub reason (String.length nonaffine_prefix) (String.length reason))) ->
         (* The parametric walk that owns the parameter keeps it concrete (step O2). *)
-        actions:=saved_actions;inferred:=saved_inferred;restore_frame ();
+        actions:=saved_actions;restore_frame ();
         raise request
       | (Error("NONUNIFORM_LOOP",_,_) | Split_loop _) as original when !only_trip_raised ->
         (* Step IQ2: step L would walk the same trip under the same binding; pass it on. *)
-        actions:=saved_actions;inferred:=saved_inferred;restore_frame ();
+        actions:=saved_actions;restore_frame ();
         diag_bump diag_partitions (Printf.sprintf "step-single-trip line %d" line);
         raise original
       | (Error("NONUNIFORM_LOOP",_,_) | Split_loop _) as original ->
-        actions:=saved_actions;inferred:=saved_inferred;restore_frame ();
+        actions:=saved_actions;restore_frame ();
         per_trip original
       | Error(code,_,_) as original when (!split_used () || count>1) && List.mem code
           ["SSA_REALLOCATION";"DOUBLE_ALLOCATION";"USE_AFTER_RELEASE";"SYMBOLIC_OWNERSHIP";"QUBIT_BUSY";
@@ -5718,7 +5905,7 @@ let interpret source =
            the region): per_trip re-walks every trip with its number, with every check, so a
            refusal that is real is raised again there. *)
         diag_bump diag_partitions (Printf.sprintf "step-regions-refused line %d %s%s" line code (if !split_used () then "" else " (unsplit)"));
-        actions:=saved_actions;inferred:=saved_inferred;restore_frame ();
+        actions:=saved_actions;restore_frame ();
         per_trip original)
     else if starts "for " text then (
       let text=replace "≤" "<=" text in
@@ -5769,7 +5956,7 @@ let interpret source =
         | Error("NONUNIFORM_LOOP",_,_) | Split_loop _ -> None in
       let optional=if fixed_hi=None && lo=0 then (
         try let l,h=range_eval line env bounds (expression line hi) in if l=0 && h=1 then Some h else None
-        with Error("NONUNIFORM_LOOP",_,_)->None) else None in
+        with Error("NONUNIFORM_LOOP",_,_) | Match_failure _ ->None) else None in
       (* A trip count read from a universally bounded table is charged at the upper end of its
          interval (docs/design/VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md): the trips that run are a prefix of
          those charged, at the same times, so a body that closes its storage bounds them all. *)
@@ -5809,7 +5996,7 @@ let interpret source =
           let count=last-first in
           let loopvalue=if count=1 then scalar first else {c=Z.zero;terms=[symbol,Z.one]} in
           let loopvalue=match shift with None->loopvalue | Some base->combine line 1 base loopvalue in
-          let saved_actions= !actions and saved_inferred= !inferred in
+          let saved_actions= !actions in
           let saved_parts= !parts in
           let offer= !gap_allowed && count>1 && modulus=1 in
           let saved_gap_ok= !gap_ok and saved_hits= !gap_hits and saved_violations= !violations in
@@ -5897,13 +6084,13 @@ let interpret source =
           | (Error(code,_,_)) when code<>"TIME_LIMIT" && code<>"STRUCTURE_LIMIT" && gap_taken () ->
             (* A region walked with a gap base was refused: this loop is walked from here on
                exactly as without the rule, which then decides. No partial walk is committed. *)
-            actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;restore_gap ();
+            actions:=saved_actions;parts:=saved_parts;restore_gap ();
             violations:=saved_violations;
             gap_allowed:=false;
             diag_bump diag_partitions (Printf.sprintf "gap-base-fallback line %d %s" line code);
             region ~modulus first last
           | Residue_split(v,m) when v=symbol && count>1 && m<>modulus ->
-            actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;
+            actions:=saved_actions;parts:=saved_parts;
             let m=Z.to_int (Z.lcm (Z.of_int modulus) (Z.of_int m)) in
             diag_bump diag_partitions (Printf.sprintf "residue-%d line %d" m line);
             let restore=snapshot () in
@@ -5913,7 +6100,7 @@ let interpret source =
                  not (starts nonaffine_prefix reason && List.exists is_param (String.split_on_char ','
                    (sub reason (String.length nonaffine_prefix) (String.length reason)))) ->
                (* The classes cannot be merged (for example a trip transfers storage): blocks. *)
-               actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;restore ();
+               actions:=saved_actions;parts:=saved_parts;restore ();
                Hashtbl.replace no_residue symbol ();
                diag_bump diag_partitions (Printf.sprintf "residue-fallback line %d %s: %s" line code
                  (if String.length reason>90 then String.sub reason 0 90 else reason));
@@ -5926,12 +6113,12 @@ let interpret source =
                   again from the plain index, where it asks for its classes again. An exact
                   partition of the trips, as for a split of the plain index: nothing is merged,
                   widened or sampled, and nothing of the abandoned class walk is kept. *)
-               actions:=saved_actions;inferred:=saved_inferred;parts:=saved_parts;restore ();
+               actions:=saved_actions;parts:=saved_parts;restore ();
                diag_bump diag_partitions (Printf.sprintf "residue-range-split line %d" line);
                region first pivot;region pivot last)
           | Split_loop(v,pivot) when v=symbol && first<pivot && pivot<last ->
             diag_bump diag_partitions (Printf.sprintf "monus-split line %d" line);
-            actions:=saved_actions;inferred:=saved_inferred;
+            actions:=saved_actions;
             region first pivot;region pivot last
           | Error("NONUNIFORM_LOOP",reason,_)
               when count>1 && starts nonaffine_prefix reason &&
@@ -5940,7 +6127,7 @@ let interpret source =
             (* Exact per-trip values: split this loop only, down to single trips if
                needed. Each region is walked with exact big-integer arguments. *)
             diag_bump diag_partitions (Printf.sprintf "nonaffine line %d" line);
-            actions:=saved_actions;inferred:=saved_inferred;
+            actions:=saved_actions;
             let middle=first+count/2 in region first middle;region middle last
           | Error("NONUNIFORM_LOOP",reason,_)
               when count>1 && find reason "varies with a loop index" <> None &&
@@ -5950,7 +6137,7 @@ let interpret source =
                on this loop's own index: partition this loop exactly, down to
                single trips if needed, within the partition budget. *)
             diag_bump diag_partitions (Printf.sprintf "varies-split line %d" line);
-            actions:=saved_actions;inferred:=saved_inferred;
+            actions:=saved_actions;
             let middle=first+count/2 in region first middle;region middle last
           | Error("NONUNIFORM_LOOP",reason,_)
               when count>1 && count<=32 &&
@@ -5963,7 +6150,7 @@ let interpret source =
                unsupported loops still refuse, and all retries count toward the
                global structural-work limit. No partial walk is committed. *)
             diag_bump diag_partitions (Printf.sprintf "small-split line %d" line);
-            actions:=saved_actions;inferred:=saved_inferred;
+            actions:=saved_actions;
             let middle=first+count/2 in region first middle;region middle last
         in region lo hi;
         (* A [0,1] count (the `optional` rule) was charged at its maximum before this rule, unreported. *)
@@ -6257,7 +6444,7 @@ let interpret source =
           | Some s->
             (* A reused template is the measurement of the same body at another placement: its
                contract is evaluated at these arguments, as for a walked body. *)
-            let s=apply_contract ~reuse:true name line local bounds duration s in
+            let s=apply_contract name line local bounds duration s in
             incr cache_hits;incr cache_adds;gen_add summaries summaries_old_t key s;s
           | None->
             let s=match diag_timed ("param "^name) (fun () -> param_walk line stack bounds g name args ranks !abstracted) with
@@ -6552,7 +6739,7 @@ let interpret source =
         ops:=Z.succ !ops))) nodes in
   walk_nodes env bounds nodes;
   let summary={(sweep ~bvol:(!bvol) ~qvol:(!qvol) ~qbvol:(!qbvol) ~opc:(!opc) ~profile:(!memory_tails && not (has_base ())) ?lower:!first_moved !events !finish !ops !calls !loops !compressed) with obligations=merge_disjointness (obligation_list pending);
-    envelope= !envelope} in
+    reach= !reached;envelope= !envelope} in
   let summary=if not !cm_on then summary else (
     (* a program output is read at the program's end *)
     if cm_root then List.iter (fun s->cacc:=(!finish,4,s,!finish):: !cacc) !cm_output_sites;
@@ -6661,16 +6848,32 @@ let interpret source =
   let raw=match gen_find param_summaries param_summaries_old pkey with
     | Some s->Some s
     | None->
-      let saved_inferred= !inferred in
       let refuse reason =
-        inferred:=saved_inferred;
         Hashtbl.replace param_failures name (fails+1);
         diag_bump diag_partitions ("param-fallback "^name^" "^reason);
         None in
       (try
         diag_bump diag_walks ("param "^name);
-        let s=(incr speculation;
-          match walk ((name,pargs,ranks)::stack) plocal pbounds g.body with v -> decr speculation; v | exception e -> decr speculation; raise e) in
+        let strict=match Hashtbl.find_opt param_strict_cache name with
+          | Some l -> List.filter_map (fun (f,_) -> if List.mem f l then Some (param_symbol depth f) else None) chosen
+          | None -> List.map (fun (f,_) -> param_symbol depth f) chosen in
+        let leave () = decr speculation; List.iter (Hashtbl.remove strict_params) strict in
+        let s=(incr speculation; List.iter (fun v -> Hashtbl.replace strict_params v ()) strict;
+          match walk ((name,pargs,ranks)::stack) plocal pbounds g.body with
+          | v -> leave (); v
+          (* A strict parameter's refusal. Where it names a formal of this walk it becomes the
+             ordinary refusal on a parameter, which the handler below takes: the formal is kept at
+             the caller's values and the walk is made again. Where it names only parameters of
+             enclosing walks it goes on as it is, to the walk that owns one: as an ordinary
+             refusal it would pass handlers that take a refusal for their own matter (the exact
+             walk under an abstracted argument marks its call line and asks for a partition). *)
+          | exception Param_refusal (reason,at) ->
+            leave ();
+            let own=param_prefix^string_of_int depth^"#" in
+            if List.exists (starts own) (String.split_on_char ',' (sub reason (String.length nonaffine_prefix) (String.length reason)))
+            then raise (Error("NONUNIFORM_LOOP",reason,at))
+            else raise (Param_refusal (reason,at))
+          | exception e -> leave (); raise e) in
         gen_add param_summaries param_summaries_old pkey s;
         Hashtbl.replace param_successes name (wins+1); Some s
       with
@@ -6678,7 +6881,6 @@ let interpret source =
           && List.exists (fun v -> starts param_prefix v)
                (String.split_on_char ',' (sub reason (String.length nonaffine_prefix) (String.length reason))) ->
         (* Keep those formals concrete for this gadget and try again with the rest. *)
-        inferred:=saved_inferred;
         (* The retry belongs to the walk whose parameter it is (its depth), not to an enclosing one. *)
         let owned=List.filter_map (fun v ->
             if starts param_prefix v then (match String.index_from_opt v (String.length param_prefix) '#' with
@@ -6687,7 +6889,7 @@ let interpret source =
           (String.split_on_char ',' (sub reason (String.length nonaffine_prefix) (String.length reason))) in
         let mine=List.filter_map (fun (d,f) -> if d=depth then Some f else None) owned in
         (* Another level's parameter: its walk handles it; this level has not failed. *)
-        if mine=[] then (inferred:=saved_inferred; raise (Error("NONUNIFORM_LOOP",reason,at))) else (
+        if mine=[] then (raise (Error("NONUNIFORM_LOOP",reason,at))) else (
         Hashtbl.replace param_excluded name (List.sort_uniq compare (mine @ excluded));
         diag_bump diag_partitions (Printf.sprintf "param-exclude %s %s @%d" name (String.concat "," mine) at);
         raise (Retry_param depth))
@@ -6703,7 +6905,6 @@ let interpret source =
               List.exists (fun (f,_) -> List.mem f index_formals) chosen) ->
         (* Proto F6: a table read at a parameter's whole range. Keep the formals this gadget reads
            as table indices concrete and try again with the rest; the choice affects speed only. *)
-        inferred:=saved_inferred;
         let index_formals=List.sort_uniq compare (List.concat_map table_index_identifiers
           (g.span_text :: List.concat_map (fun n -> let rec all (n:node)=n.text :: List.concat_map all n.children in all n) g.body)) in
         let mine=List.filter_map (fun (f,_) -> if List.mem f index_formals then Some f else None) chosen in
@@ -6721,19 +6922,16 @@ let interpret source =
            counted among the three after which a gadget is no longer tried (a gadget whose first
            calls all stood under an uncut loop was otherwise walked exactly, at every placement,
            for the rest of the run). The choice affects speed only. *)
-        inferred:=saved_inferred;
         diag_bump diag_partitions ("param-fallback-loop "^name);
         None
       | Error(code,reason,_) -> refuse (code^": "^(if String.length reason>60 then String.sub reason 0 60 else reason))
       | Residue_split (v,_) as request
           when List.exists (fun (b,_) -> b=v || residue_owner b=v) bounds ->
-        inferred:=saved_inferred;
         diag_bump diag_partitions ("param-residue-request "^name);
         raise request
       | Residue_split _ -> refuse "residue"
       | Split_loop (v,_) as request when List.mem_assoc v bounds ->
         (* An enclosing loop's partition request: its owner partitions and calls again. *)
-        inferred:=saved_inferred;
         diag_bump diag_partitions ("param-split-request "^name);
         raise request
       | Split_loop (v,_) -> refuse ("split "^(if starts "loop#" v then "loop#" else v))
@@ -6811,12 +7009,12 @@ let interpret source =
      Hashtbl.reset arm_memo; arm_memo_old:=Hashtbl.create 1;
      Hashtbl.reset case_memo; case_memo_old:=Hashtbl.create 1;
      Hashtbl.reset param_failures; Hashtbl.reset param_successes in
-   let saved_actions= !actions and saved_structured= !structured and saved_inferred= !inferred
+   let saved_actions= !actions and saved_structured= !structured
    and saved_nodes= !seen_nodes and saved_hits= !cache_hits and saved_adds= !cache_adds and saved_drops= !cache_drops
    and saved_cm=(!cm_fallbacks,!cm_never_read,!cm_never_decoded,!cm_unwritten,!cm_family_outside) in
    let restore ()=
      widths_now:=widths; reset_summaries ();
-     actions:=saved_actions; structured:=saved_structured; inferred:=saved_inferred;
+     actions:=saved_actions; structured:=saved_structured;
      seen_nodes:=saved_nodes; cache_hits:=saved_hits; cache_adds:=saved_adds; cache_drops:=saved_drops;
      (let a,b,c,d,e=saved_cm in cm_fallbacks:=a; cm_never_read:=b; cm_never_decoded:=c; cm_unwritten:=d; cm_family_outside:=e) in
    reset_summaries (); widths_now:=extents; last_contract_input:=None;
@@ -6825,6 +7023,7 @@ let interpret source =
      | Error(code,message,at) -> restore (); raise (Error(code,"round_body of spec "^cname^": "^message,at))
      | e -> restore (); raise e) in
    restore ();
+   round_body_reach:=reach_union !round_body_reach root.reach;
    let p,span=match !last_contract_input with
      | Some (n,p,d) when n=gname -> p,d
      | _ -> refuse ("the round body "^gname^" was not measured") in
@@ -6894,9 +7093,9 @@ let interpret source =
    (List.rev source.round_bodies @ (match source.mround with Some c -> [explicit_name,c] | None -> []));
  (* from here on: the program's own calls of the explicit round gadget *)
  explicit_round:=Option.map (fun (call,l)->fst (split_at l call "(")) source.mround;
- explicit_round_called:=false;
  cm_root_next:=true;
  let s=walk [] source.env [] source.body in
+ program_reach:=s.reach; program_walked:=true;
  if s.obligations<>[] then fail 0 "INTERNAL" "unresolved parameter obligations at program scope";
  if !validate_resources then List.iter(fun site->
    if site.reg<>"data" || not(contains_site 0 [] {reg="data";base=scalar 0;count=Z.of_int initial;top=None} site) then
@@ -7005,14 +7204,14 @@ let interpret source =
     named round gadget on qubits of the data register. (Not checked: that every block gets a round,
     or how often.) *)
  (match source.mround with
-  | Some (call,l) when initial>0 && not !explicit_round_called && !validate_resources -> fail l "MAINTENANCE_MODE"
+  | Some (call,l) when initial>0 && not (reach_has !program_reach reach_round) && !validate_resources -> fail l "MAINTENANCE_MODE"
       ("the listing declares `maintenance explicit "^call^"` and the program never calls that round gadget on the data register")
   | _ -> ());
  if !collect_violations && !violations<>[] then fail 0 "CONTRACTS_NOT_ADMITTED"
    (Printf.sprintf "%d contract fields are below what was measured" (List.length !violations));
  rs_check (fun () ->
    (* 5. a printed gadget contract no body was measured against *)
-   List.iter (fun (name,_)->if List.mem_assoc name source.gadgets && not (Hashtbl.mem contract_measures name) then
+   List.iter (fun (name,_)->if List.mem_assoc name source.gadgets && not (contract_measured name) then
      fail 0 "UNCHECKED_SPEC" ("spec "^name^": no call reached this gadget, so its contract was never checked")) (List.rev source.specs);
    (* 3. a field of a checked contract that no check read *)
    List.iter (fun (name,spec)->if List.mem_assoc name source.gadgets || name="program" then
@@ -7049,7 +7248,7 @@ let contracts_json () = obj (List.map (fun (name,m)->name,obj (["instances",json
     "runtime_ns",Z.to_string m.cspan]
   @ Array.to_list (Array.mapi (fun i n->service_fields.(i),json_int n) m.cpeaks)
   @ ["busy_window_ns",(match m.cwindow with Some (a,b) -> "["^Z.to_string a^","^Z.to_string b^"]" | None -> "null")]))
-  (List.sort compare (Hashtbl.fold (fun name m l->(name,m)::l) contract_measures [])))
+  (List.sort compare (Hashtbl.fold (fun name m l->if contract_measured name then (name,m)::l else l) contract_measures [])))
 (* The report's `first` item of a finding: the first offending item, so that a count can be traced
    to the listing. [pf_source]: the parsed listing, for the unit and the text of a line. *)
 let pf_source : source option ref = ref None
@@ -7300,7 +7499,11 @@ let () =
   pf_source:=Some source;
   machine_given:= !machine_file<>"";
   if !machine_file<>"" then check_machine_input source !file !machine_file;
-  let initial,peak,s,lifetimes=interpret source in
+  let initial,peak,s,lifetimes=
+    (* a strict parameter's refusal is taken by the parametric walk that owns the parameter
+       ([Param_refusal]); one that reached no such walk is a defect of the VM, reported as one *)
+    try interpret source with Param_refusal (reason,at) ->
+      raise (Error("INTERNAL","a refusal on a strict parameter reached no parametric walk: "^reason,at)) in
   let result=obj (["status",json_string(if loc_count_only then "LOCATION_COUNT_ONLY" else if !validate_resources then "RESOURCE_VALIDATED" else "RESOURCE_BOUND");"mode",json_string "resource-only-upper-bound";
     "full_resource_validation",string_of_bool !validate_resources;
     "allocation_lifetimes",json_string(if !validate_resources then "checked_compositionally" else if lifetimes then "checked_straight_line" else "not_validated_structured");
@@ -7339,7 +7542,9 @@ let () =
         (List.sort (fun ((a,l,u),_) ((b,m,v),_) -> compare (l,a,u) (m,b,v)) s.envelope))^"]"]) @ [
     "summary_nodes_visited",json_int !seen_nodes;"cached_gadget_instances",json_int(!cache_adds);
     "summary_cache_hits",json_int !cache_hits;"compressed_loops",string_of_bool s.compressed;
-    "inferred_gadget_specs","["^String.concat "," (List.map json_string(List.sort_uniq compare !inferred))^"]";
+    (* the called gadgets that have no contract: what the program's summary reached ([reach]) *)
+    "inferred_gadget_specs","["^String.concat "," (List.map json_string (List.sort compare
+      (List.filter (fun n->reach_has !program_reach n && not (List.mem_assoc n source.specs)) (List.map fst source.gadgets))))^"]";
     "cpu_seconds",Printf.sprintf "%.6f" (Sys.time()-.started);
     "scope",json_string (if !validate_resources then
       "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality."
@@ -7354,7 +7559,7 @@ let () =
     @ (if not (!require_specs || !report_contracts) then [] else [
         (* gadgets no call reached: they carry no contract (a contract there is UNCHECKED_SPEC) *)
         "unreached_gadgets","["^String.concat "," (List.map json_string (List.sort compare
-          (List.filter (fun n->not (Hashtbl.mem contract_measures n)) (List.map fst source.gadgets))))^"]";
+          (List.filter (fun n->not (contract_measured n && List.mem_assoc n source.specs)) (List.map fst source.gadgets))))^"]";
         (* per checked gadget: instances measured, and the largest footprint, span and service
            peaks and the hull of the busy windows over them *)
         "contracts",contracts_json ()])
