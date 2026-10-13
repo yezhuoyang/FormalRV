@@ -389,7 +389,9 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
     | Some fs -> (try Some (Code_layout.code_for fs ~ancilla:c.code family) with
                   | Code_layout.Invalid _ -> None) in
   let passes p = readout (Lower_fuse.apply ~family_ok ~reset_code p) in
-  let vgadgets = List.map (fun (g : V.gadget) -> { g with body = passes g.body }) vgadgets in
+  let vgadgets = List.map (fun (g : V.gadget) ->
+      Lower_fuse.current_unit := g.name; { g with body = passes g.body }) vgadgets in
+  Lower_fuse.current_unit := "program";
   let vbody = Option.map passes vbody in
   (* S5 + S6 + S7 *)
   let lg = order c declared vgadgets in

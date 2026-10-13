@@ -579,7 +579,17 @@ let counts : (string * int ref) list =
   [ ("toffoli", ref 0); ("ccz", ref 0); ("cx", ref 0); ("cz", ref 0); ("cx-pair", ref 0);
     ("h", ref 0); ("fan-out", ref 0); ("reset-read", ref 0) ]
 
-let reset_counts () = List.iter (fun (_, r) -> r := 0) counts
+(** The applications of `reset-read` since [reset_counts], for the check of its side condition
+    (`Reset_read_check`): the unit, the read qubit, the data qubits its guarded body names, and the
+    loops around the application, innermost first (index, lower bound, upper bound).  The rule
+    itself asks only that the body does not NAME the read qubit; that a qubit named otherwise is
+    another qubit is what the check proves. *)
+let reset_reads : (string * Qec_ast.lfactor * Qec_ast.lfactor list * (string * idx * idx) list) list ref = ref []
+(** The unit whose body is being rewritten (set by the driver of the passes), and the loops entered. *)
+let current_unit = ref ""
+let loops_around : (string * idx * idx) list ref = ref []
+
+let reset_counts () = List.iter (fun (_, r) -> r := 0) counts; reset_reads := []; loops_around := []
 
 let count (kind : string) = Option.iter incr (List.assoc_opt kind counts)
 
@@ -594,6 +604,11 @@ let kind_of : leaf -> string = function
 let rec apply ?(family_ok = fun (_ : string) -> true)
     ?(reset_code = fun (_ : string) -> (None : Code.block option)) (p : prog) : prog =
   let apply = apply ~family_ok ~reset_code in
+  (* a loop's body, with the loop among the loops around *)
+  let inside v lo hi b =
+    let outer = !loops_around in
+    loops_around := (v, lo, hi) :: outer;
+    Fun.protect ~finally:(fun () -> loops_around := outer) (fun () -> apply b) in
   match (if enabled_toffoli () then match_toffoli p else None) with
   | Some (pre, fused, post, rest) ->
       count "toffoli";
@@ -620,6 +635,7 @@ let rec apply ?(family_ok = fun (_ : string) -> true)
       let read =
         if Code.uniform_kind row = Some Code.PX && not row.Code.negative then begin
           count "reset-read";
+          reset_reads := (!current_unit, q, Option.value ~default:[] (body_qubits body'), !loops_around) :: !reset_reads;
           Leaf (Readout { operand = Data ({ q with lkind = Qppm_ast.X }, None); dst = rc
                         ; width = List.length (Code.support row); reset = true })
         end else
@@ -645,9 +661,9 @@ let rec apply ?(family_ok = fun (_ : string) -> true)
                  block on no target). *)
               match fan_guard v lo hi f.mask with
               | Some g -> count "fan-out"; If (g, Leaf fan, Skip)
-              | None -> For (v, lo, hi, apply b, src))
-          | Some _ | None -> For (v, lo, hi, apply b, src))
-      | ForDown (v, hi, b, src) -> ForDown (v, hi, apply b, src)
+              | None -> For (v, lo, hi, inside v lo hi b, src))
+          | Some _ | None -> For (v, lo, hi, inside v lo hi b, src))
+      | ForDown (v, hi, b, src) -> ForDown (v, hi, inside v (Lit 0) hi b, src)
       | If (g, a, b) -> If (g, apply a, apply b)
       | When (s, b) -> When (s, apply b)
       | WhenNot (s, b) -> WhenNot (s, apply b)

@@ -1113,6 +1113,46 @@ prints `Qec_lowering.reset_read_status` and writes it into the output's notes. O
 `gadget-read`: four gadgets take it (the two measured adder cells, the power product's release and
 the comparison), a prime goes to 42,212,978,158 ns, and the VM of record validates the listing at 10.60 d against 14.68 d on the same 1,048,000 qubits with the same peak (`Counterfactual_q1048k_reset_read`, the current point until `Counterfactual_q1048k_heavy_route` the same day).
 
+**The side condition of `reset-read` is proved, not read off the names (2026-10-13, review).** The
+rewrite is the same program only if the guarded body does not act on the read qubit: in the source
+the body runs with q in |1⟩, after the rewrite with q in |0⟩. The rule asks that the body does not
+*name* q (`same_qubit`: equal index expressions). A qubit named by another expression is another
+qubit only if the two expressions differ wherever the gadget runs, and nothing asked that: with
+`q[i]` read and `q[j]` in the body the rule fires, and at i = j the rewrite is wrong.
+- **The check** (`Reset_read_check`, run by `prepare_qec` after the lowering; it changes nothing
+  of the output). The pass records each application (`Lower_fuse.reset_reads`: the unit, the read
+  qubit, the data qubits the body names, the loops around). For each, every such qubit must be of
+  another family, or have a block or logical index that differs from q's at every valuation,
+  proved from the lowered gadget's carried `requires` (`--requires`: the spec's, and the layout's,
+  among them that each block index lies in its family, without which `w − 1280` is not linear), the
+  loops' ranges, `k^e ≥ 1`, and the specialized constants; the prover is the staged compiler's
+  (`Sysc_lin`, `Sysc_prove`). An application that is not proved refuses the output.
+- **Gidney2025.** Four applications, four proved: the two measured adder cells and the comparison
+  by a literal offset on one base (`3i + 2` against `3i`, `3i + 1`), the power product's release by
+  `2^e ≥ 1` and the gadget's precondition `addrBase + k ≤ ppBase`. The `.qec` is the same bytes.
+- **Test** `compiler/test/reset_read_check.ml`: a body qubit at `i + 1` is proved; one at a second
+  formal j is reported with no precondition and with `j < 8`, and proved with `i < j`.
+- The rule itself is unchanged, in the chain and in R1: without `prepare_qec` (a library caller,
+  the corpus oracle) nothing checks it.
+
+**`placed-requires` (2026-10-13, owner decision; with `--requires`; off unless named).** A spec is
+stated for every placement: `∀ base < dim . requires base + 3*n ≤ cb`, its registers at
+`q[base + …]`. The gadget has no such formal: a call `g(…) @ shift(e)` is the spec at base = e
+(D-Place), and the lowered gadget receives e as its data base `rv_database`. `Qec_requires.attach`
+renames a spec's *formals*; the placement variable kept its name, which names nothing in the
+`.qec`. Such a conjunct was established by no call and evaluated by no checker, and was still a
+fact for the staged compiler's provers (`base + 3n ≤ c` gives `3n ≤ c`).
+- **The option.** `Requires.placement_binders` reads the names a spec's header quantifies below
+  `dim`. One that is no formal of the source gadget is carried as `rv_database` when the lowered
+  gadget has a data base. Nothing else of the `.qec` changes.
+- **Not covered.** A header's other variables (`∀ i < P`, the prime index of a loop gadget): at a
+  call they hold for *some* i; the clause language has no such form, and they stay under the
+  spec's name.
+- **Gidney2025.** Twelve `requires` lines change (cold `.qec` `8e295c70` → `a6fb7ae5`), no other
+  byte. `check_qec_requires` at the RSA-2048 instance: 1,016 conjuncts hold, none fails, 41 are
+  not decided (1,009 and 48 without the option).
+- **Test** `compiler/test/placed_requires.ml`.
+
 The fusion rules keep R1's priority (Toffoli, CCZ, H·CX·H, reset-read, CX pair, CX/CZ, H,
 fan-out), so the passes reproduce R1's flagged output byte for byte. The oracle compares
 R1 with the environment flag against the chain with the option. An unresolved symbolic

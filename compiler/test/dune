@@ -1512,3 +1512,13 @@
  (names wide_loops guard_windows trip_check_cases)
  (modules wide_loops guard_windows trip_check_cases pipeline_fixture)
  (libraries formalrv_compile))
+
+(test
+ (name reset_read_check)
+ (modules reset_read_check)
+ (libraries formalrv_compile))
+
+(test
+ (name placed_requires)
+ (modules placed_requires)
+ (libraries formalrv_compile))

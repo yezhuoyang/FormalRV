@@ -20,11 +20,22 @@ let source_formals (text : string) : (string * string list) list =
       | _ -> None
     else None) (String.split_on_char '\n' text)
 
-let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ~(source : string) (f : Qec_ast.qec_file) : Qec_ast.qec_file * int =
+(* `placed-requires` ([placed]): a spec's placement variable (`Requires.placement_binders`: `∀ base
+   < dim` in its header) that is no formal of the source gadget is the base its calls embed it at,
+   which the lowered gadget has as its data base; the conjuncts that read it are carried with the
+   data base's name.  Without it they keep the spec's name, which names nothing in the `.qec`. *)
+let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = false) ~(source : string)
+    (f : Qec_ast.qec_file) : Qec_ast.qec_file * int =
   let on_drop name c =
     Printf.eprintf "requires: gadget %s: conjunct not carried (outside the .qec precondition language): %s\n"
       name (if String.length c > 100 then String.sub c 0 100 ^ "..." else c) in
   let specs = Requires.of_qppm_text ~on_drop source and formals = source_formals source in
+  let placements = if placed then Requires.placement_binders source else [] in
+  (* the placement variables of a spec, as the gadget's data base (when it has one) *)
+  let placed_env (source_name : string) (ps : string list) (names : string list) : (string * Gexpr.idx) list =
+    if not (List.mem Qec_ast.data_base_formal names) then [] else
+    List.filter_map (fun v -> if List.mem v ps then None else Some (v, Gexpr.Var Qec_ast.data_base_formal))
+      (Option.value ~default:[] (List.assoc_opt source_name placements)) in
   let carried = ref 0 in
   let gadgets = List.map (fun (g : Qec_ast.gadget) ->
     let source_name = Code_layout.origin_of g.Qec_ast.gname in
@@ -36,7 +47,8 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ~(source : 
           && not (List.exists is_frame (List.filteri (fun i _ -> i < List.length ps) names)) in
         if positional then begin
           let env = List.filter_map (fun (s, t) -> if s = t then None else Some (s, Gexpr.Var t))
-              (List.combine ps (List.filteri (fun i _ -> i < List.length ps) names)) in
+              (List.combine ps (List.filteri (fun i _ -> i < List.length ps) names))
+                    @ placed_env source_name ps names in
           incr carried;
           (* the source precondition first, then any conjunct the lowering already carried
              (Qec_families.carry_obligations: unproved layout obligations) *)
@@ -51,6 +63,7 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ~(source : 
              name, in order; a fixed formal is its constant; any other is gone, and a conjunct that
              mentions a gone formal is dropped (a weaker precondition is sound). *)
           let consts = fixed source_name in
+          let placed_here = placed_env source_name ps names in
           let names = List.filter (fun n -> not (is_frame n)) names in
           let known n = List.mem n names || List.mem_assoc n consts in
           let open_src = List.filter (fun p -> not (known p)) ps in
@@ -68,7 +81,8 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ~(source : 
           let env = List.filter_map (fun p -> match List.assoc_opt p consts with
                       | Some v -> Some (p, Gexpr.Lit v) | None -> None) ps
                     @ List.map (fun (p, q) -> match List.assoc_opt q consts with
-                        | Some v -> (p, Gexpr.Lit v) | None -> (p, Gexpr.Var q)) renamed in
+                        | Some v -> (p, Gexpr.Lit v) | None -> (p, Gexpr.Var q)) renamed
+                    @ placed_here in
           let subst_each env (r : Requires.t) = List.concat_map (fun c ->
             try Requires.subst env [ c ] with Gexpr.Refused _ -> []) r in
           let mentions_gone (c : Requires.clause) =

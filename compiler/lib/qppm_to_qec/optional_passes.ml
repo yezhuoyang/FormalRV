@@ -90,6 +90,8 @@ let family_extents = make "family-extents" "FORMALRV_FAMILY_EXTENTS" "QEC"
   "under a layout: a gadget placed in a code family carries the upper end of its data footprint as a `requires` conjunct, quantified over the trips it was bounded over (the lower end is always carried)"
 let merge_phase = make "merge-phase" "FORMALRV_MERGE_PHASE" "QEC"
   "under a layout: a merge with a block of a code that declares check phases extracts, of that block, only its phase of period one (`extract ... phase=NAME`); the block's other phases stay on their own period"
+let placed_requires = make "placed-requires" "FORMALRV_PLACED_REQUIRES" "QEC"
+  "with --requires: a spec's placement variable (`∀ base < dim` in its header, no formal of the gadget) is carried as the lowered gadget's data base `rv_database`, the shift its calls embed it at; without the option the conjunct keeps the name `base`, which the lowered gadget does not have"
 let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
   "a gadget whose body opens with its magic request receives the state from its caller (`magic_in`)"
 
@@ -98,7 +100,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; surgery_windows; window_completion;
-            merge_windows; family_extents; merge_phase ]
+            merge_windows; family_extents; merge_phase; placed_requires ]
 
 let unselectable : (string * string) list = []
 

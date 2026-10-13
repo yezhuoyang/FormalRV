@@ -174,7 +174,8 @@ let () = try
     (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
        the spacelike rewrite, whose trips inherit it *)
     let lowered=if not !carry_requires then lowered else begin
-      let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls)) ~source:source_before lowered.Rules1.file in
+      let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls))
+          ~placed:!(Optional_passes.placed_requires.cell) ~source:source_before lowered.Rules1.file in
       if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
       {lowered with Rules1.file=file} end in
     (* window copies (Split_residues): each copy's values at the point, as `requires x = v`, in the names R1's
@@ -204,7 +205,20 @@ let () = try
    | Qec_lowering.Chain ->
        let made = List.filter (fun (_, r) -> !r > 0) Lower_fuse.counts in
        if made <> [] then Printf.eprintf "Fused (pass chain): %s\n%!"
-         (String.concat ", " (List.map (fun (k, r) -> Printf.sprintf "%s %d" k !r) made))
+         (String.concat ", " (List.map (fun (k, r) -> Printf.sprintf "%s %d" k !r) made));
+       (* `reset-read`: the side condition of every application, proved from the unit's own
+          preconditions (Reset_read_check); an application that is not proved refuses the output *)
+       if !Lower_fuse.reset_reads <> [] then begin
+         let fixed u = report.specialized @ Option.value ~default:[] (List.assoc_opt u report.specialized_calls) in
+         let carried = List.map (fun (g : Qec_ast.gadget) -> (g.Qec_ast.gname, g.Qec_ast.grequires))
+             lowered.Rules1.file.Qec_ast.gadgets in
+         let lines, ok = Reset_read_check.report (Reset_read_check.check ~requires:carried ~fixed ()) in
+         List.iter (Printf.eprintf "%s\n%!") lines;
+         if not ok then
+           failwith "`reset-read`: the read qubit of an application is not proved apart from a qubit its guarded body names \
+                     (lines above); the proof reads the gadget's carried preconditions (`--requires`): state the one that \
+                     separates them, or compile without the option"
+       end
    | Qec_lowering.R1 _ ->
   if !Rules1.fuse_ccz_enabled then
     Printf.eprintf "Fused CCZ-state Toffolis: %d\n%!" !Rules1.fused_ccz_count;

@@ -58,17 +58,21 @@ let () =
   let code, out = run "hot_empty" "requires_fixture.qec" "hot=0\nm=5\n" in
   check "Hot empty: exit 1" (code = 1);
   check "Hot empty: 0 < hot fails" (has out "fails               0 < hot" && has out "[0 < 0 is false]");
-  (* an unbound parameter is not a truth *)
+  (* an unbound parameter is not evaluated; here the conjunct is proved at the gadget's one call site instead: the
+     call is inside the loop over j < m, so m is at least 1 wherever the call is made *)
   let code, out = run "unbound" "requires_fixture.qec" "hot=3\n" in
-  check "unbound: exit 3" (code = 3);
-  check "unbound: not decidable, naming the parameter" (has out "not decidable here  hot < hot + 2*m" && has out "no input binds `m`");
+  check "unbound: exit 0" (code = 0);
+  check "unbound: proved at the call site, not evaluated"
+    (has out "holds               hot < hot + 2*m" && has out "[proved at every call site of `coldpair` (1)"
+     && has out "no input binds `m`" && has out "proofs: 1 of the conjuncts");
   (* more conjuncts on the same gadget: its formals at its calls, quantifiers, tables *)
   let all = "\xe2\x88\x80" and conj = " \xe2\x88\xa7 " in
   let extra = String.concat conj
       [ "0 < hot"; "hot < hot + 2*m"
       ; "rv_database < hot + 2*m"                       (* a formal: at each call hot + 2*j *)
       ; "hot + 2*m < rv_database + 2"                   (* false at every call but the last *)
-      ; "(" ^ all ^ " i < 2000000 . i < hot + 2000000)"  (* true, and too large to enumerate *)
+      ; "(" ^ all ^ " i < 2000000 . i < hot + 2000000)"  (* true, too large to enumerate: proved at the call site *)
+      ; "(" ^ all ^ " i < 2000000 . U[i] < 5)"            (* too large to enumerate, and not provable *)
       ; "(" ^ all ^ " i < hot . U[i] < 5)"               (* an explicit table *)
       ; "(" ^ all ^ " i < hot . T[i] < 5)"               (* a bounded table *)
       ; "(" ^ all ^ " i < hot . i < hot)" ] in
@@ -84,23 +88,26 @@ let () =
     (has out "holds               rv_database < hot + 2*m" && has out "[at the 5 distinct calls of `coldpair` from the program]");
   check "more: a conjunct false at a call fails, naming the call"
     (has out "fails               hot + 2*m < rv_database + 2" && has out "[at the call coldpair(rv_database=");
-  check "more: a quantifier over more than 10^6 values is not decided"
-    (has out "not decidable here  (\xe2\x88\x80 i < 2000000 . i < hot + 2000000)" && has out "not decided by enumeration");
+  check "more: a quantifier over more than 10^6 values is not enumerated; what follows from its range is proved at the call site"
+    (has out "holds               (\xe2\x88\x80 i < 2000000 . i < hot + 2000000)" && has out "[proved at every call site of `coldpair` (1)");
+  check "more: and what does not follow is not decided"
+    (has out "not decidable here  (\xe2\x88\x80 i < 2000000 . U[i] < 5)" && has out "not decided by enumeration");
   check "more: a quantifier over an explicit table is decided" (has out "holds               (\xe2\x88\x80 i < hot . U[i] < 5)");
   check "more: a bounded table is never decided, although every table within its bounds satisfies the conjunct"
     (has out "not decidable here  (\xe2\x88\x80 i < hot . T[i] < 5)" && has out "`T` is a bound[...] table");
   check "more: a small quantifier is enumerated" (has out "holds               (\xe2\x88\x80 i < hot . i < hot)");
-  check "more: the counts" (has out "summary: 5 hold, 1 fail, 2 not decidable here");
+  check "more: the counts" (has out "summary: 6 hold, 1 fail, 2 not decidable here");
   (* the same quantifier under a smaller limit *)
   let code, out = run ~limit:[ "--limit"; "2" ] "limit" "requires_fixture.qec" "hot=3\nm=5\n" in
   check "limit: the conjuncts without quantifiers still hold" (code = 0 && has out "summary: 2 hold");
   let code, out = run ~limit:[ "--limit"; "2" ] "limit_more" "requires_more.qec" "hot=3\nm=5\nU=[1,2,3]\nT=bound[3,0,4]\n" in
-  check "limit 2: the quantifiers over hot = 3 values and the 5 calls are no longer decided (exit 3: nothing fails, nothing is called true)"
-    (code = 3 && has out "not decidable here  (\xe2\x88\x80 i < hot . i < hot)"
+  check "limit 2: the quantifier over a table is no longer decided; the one that follows from its range is proved (exit 3: nothing fails)"
+    (code = 3 && has out "holds               (\xe2\x88\x80 i < hot . i < hot)"
      && has out "not decidable here  (\xe2\x88\x80 i < hot . U[i] < 5)");
-  (* calls beyond the limit: a conjunct over formals that every call site passes closed arguments is evaluated
-     once per site (the window-copy pins, `x = 5`); false at such a site, it is not decidable (the site may not be
-     reached); over a formal a site binds to its loop variable, it stays not decidable *)
+  (* calls beyond the limit: a conjunct is evaluated on the values its formals take over the call sites (the
+     window-copy pins, `x = 5`); false on one of them, it is not decidable (the site may not be reached); over a
+     formal a site binds to the index of a loop of more trips than the limit, it is proved at the site from the
+     loop's range *)
   let sites_src = "params m\ncode surface d=1\ngadget leaf(x):\n  frame X data[x]\ngadget step(y):\n  frame X data[y]\n\
                    program[q: m + 8, c: 2]:\n  for 0 <= j < m:\n    leaf(5)\n  for 0 <= j < m:\n    step(j)\n" in
   let lowered = (Rules1.compile (Code.of_name "surface" 1) (Qppm_parse.parse_file sites_src)).Rules1.file in
@@ -111,9 +118,39 @@ let () =
   write "requires_sites.qec" (Qec_print.render lowered);
   let code, out = run ~limit:[ "--limit"; "3" ] "sites" "requires_sites.qec" "m=10\n" in
   check "sites: nothing fails, something is not decided (exit 3)" (code = 3);
-  check "sites: a pin over closed arguments holds at every call site"
-    (has out "holds               x = 5" && has out "[at every call site of `leaf` (1), whose arguments for x are closed");
-  check "sites: false at a closed site is not decidable, never failing"
-    (has out "not decidable here  x < 5" && has out "false at a call site in `program` whose arguments are closed (x=5)");
-  check "sites: a formal bound to a loop variable is not decided" (has out "not decidable here  y < m");
+  check "sites: a pin holds on the values over the call sites"
+    (has out "holds               x = 5" && has out "[at the 1 value of (x) over the call sites of `leaf`");
+  check "sites: false on a value of a call site is not decidable, never failing"
+    (has out "not decidable here  x < 5" && has out "false at x=5, values of a call site: 5 < 5 is false; that site may not be reached");
+  check "sites: a formal bound to the index of a long loop is proved at the call site from the loop's range"
+    (has out "holds               y < m" && has out "[proved at every call site of `step` (1)"
+     && has out "proofs: 1 of the conjuncts that hold are proved at call sites");
+  (* values over the call sites: 200 distinct calls under a limit of 100, four values of x; the trip j = 4, where
+     the argument is 0, is inside a loop that runs no trip there and is left out *)
+  let values_src = "params m\ncode surface d=1\ngadget leaf(x, y):\n  frame X data[x]\n\
+                    program[q: m + 400, c: 2]:\n  for 0 <= j < m:\n    for 0 <= i < 50:\n\
+                    \      for 0 <= g < 1 - (1 - (m - (j + 2))):\n        leaf(m - (j + 2), 50*j + i)\n" in
+  let lowered = (Rules1.compile (Code.of_name "surface" 1) (Qppm_parse.parse_file values_src)).Rules1.file in
+  let lowered = { lowered with Qec_ast.gadgets = List.map (with_requires "leaf" "1 \xe2\x89\xa4 x") lowered.Qec_ast.gadgets } in
+  write "requires_values.qec" (Qec_print.render lowered);
+  let code, out = run ~limit:[ "--limit"; "100" ] "values" "requires_values.qec" "m=6\n" in
+  check "values: a formal with four values over 200 calls is decided on its values, the empty loop's trip left out"
+    (code = 0 && has out "holds               1 \xe2\x89\xa4 x" && has out "[at the 4 values of (x) over the call sites of `leaf`");
+  (* a proof at a call site counts only when the caller's own conjuncts hold *)
+  let chain_src = "params m\ncode surface d=1\ngadget leaf(x):\n  frame X data[x]\ngadget mid(n):\n  for 0 <= t < n:\n    leaf(t)\n\
+                   program[q: m + 8, c: 2]:\n  for 0 <= j < m:\n    mid(j)\n" in
+  let chain mid_requires =
+    let lowered = (Rules1.compile (Code.of_name "surface" 1) (Qppm_parse.parse_file chain_src)).Rules1.file in
+    Qec_print.render { lowered with Qec_ast.gadgets = List.map (fun g -> with_requires "mid" mid_requires
+        (with_requires "leaf" "x < m" g)) lowered.Qec_ast.gadgets } in
+  write "requires_chain.qec" (chain "n \xe2\x89\xa4 m");
+  let code, out = run ~limit:[ "--limit"; "3" ] "chain" "requires_chain.qec" "m=10\n" in
+  check "chain: the callee's conjunct is proved from the caller's, the caller's from the loop's range"
+    (code = 0 && has out "holds               x < m" && has out "holds               n \xe2\x89\xa4 m"
+     && has out "summary: 2 hold, 0 fail, 0 not decidable here" && has out "proofs: 2 of the conjuncts");
+  write "requires_chain_open.qec" (chain ("n \xe2\x89\xa4 m" ^ conj ^ "n < 5"));
+  let code, out = run ~limit:[ "--limit"; "3" ] "chain_open" "requires_chain_open.qec" "m=10\n" in
+  check "chain: with a conjunct of the caller open, the proof that rests on the caller is not counted"
+    (code = 3 && has out "not decidable here  n < 5" && has out "not decidable here  x < m"
+     && has out "but not every precondition of mid is established");
   print_endline "check_qec_requires: nonempty and empty families, calls, quantifier limit and bounded tables passed"

@@ -21,16 +21,26 @@
      taken); with no call it holds vacuously, and the report says so;
    - a quantifier `∀ v < B` is enumerated only when its range, and the points of the conjunct
      in all, are at most the limit (10^6 unless `--limit`);
-   - a conjunct over formals of a gadget whose calls could not all be enumerated is evaluated
-     once per call site of the gadget in the text, when every site passes those formals CLOSED
-     arguments (naming only the inputs): each site gives them one value at every call.
+   - a conjunct over formals of a gadget whose calls could not all be enumerated is evaluated on
+     the VALUES those formals take over the gadget's call sites: a site's arguments for them read
+     formals of the calling unit (whose values are found the same way) and indices of loops around
+     the site, and only those loops are enumerated; a loop around the site that runs no trip
+     leaves the site out.  The set contains the values at the calls made, so a conjunct true on
+     all of it holds; one false somewhere in it is not decidable here (a guard may keep the call
+     from being made);
+   - what is still open is PROVED at every call site where it can be: from the calling unit's
+     own `requires` (its quantified conjuncts at the indices in scope), the ranges of the loops
+     around the site and the values of the scalar inputs, for every value of the other names,
+     with the staged compiler's provers.  Such a proof holds at the calls when the calling units'
+     own conjuncts hold: it is counted only when every conjunct of every such caller holds, by
+     evaluation or by a proof that is counted in turn (the last line of the report counts them).
 
    What is not decidable here: a quantifier over a larger range; any read of a `bound[...]`
    table (it stands for every table within its bounds, so no value is known); a name no input
    binds; a value outside OCaml's machine integers; a conjunct outside the clause language of
    `Requires` (the `.qec` reader drops it; it is listed here); calls that could not all be
-   enumerated, unless every call site passes closed arguments (above; a conjunct false at such a
-   site is not decidable here, since the site may not be reached).
+   enumerated, unless the values over the call sites or a proof at the call sites decide it
+   (above).
 
    Exit status: 0 every conjunct holds; 1 a conjunct fails; 3 none fails and one is not
    decidable here; 2 a usage or input error. *)
@@ -281,17 +291,13 @@ let () =
                   end)) in
   walk [] file.Qec_ast.body;
   (* ---- the call sites, for a gadget whose calls were not all enumerated ---- *)
-  (* Every call of a gadget is made at one of its call sites in the text.  At a site whose arguments for some
-     formals are CLOSED (they name no formal of the calling unit and no loop variable around the site, only the
-     program's inputs), those formals take one value at every call made there.  So a conjunct over such formals
-     holds at every call when it holds at every site, reached or not (a site the inputs never reach only adds
-     points).  A conjunct false at a site is not reported as failing: the site may not be reached. *)
-  let sites : (string, (string * (string * idx) list * string list) list) Hashtbl.t = Hashtbl.create 64 in
-  let rec collect caller around (p : Qec_ast.prog) = match p with
+  (* the call sites of each gadget, with the loops around each, innermost first: index, lower bound, upper bound *)
+  let site_loops : (string, (string * (string * idx) list * (string * idx * idx) list) list) Hashtbl.t = Hashtbl.create 64 in
+  let rec collect caller loops (p : Qec_ast.prog) = match p with
     | Qec_ast.Skip | Qec_ast.Stmt _ -> ()
-    | Qec_ast.Seq (a, b) -> collect caller around a; collect caller around b
-    | Qec_ast.ForRange (v, _, _, b) -> collect caller (v :: around) b
-    | Qec_ast.Guard (_, b) -> collect caller around b
+    | Qec_ast.Seq (a, b) -> collect caller loops a; collect caller loops b
+    | Qec_ast.ForRange (v, lo, hi, b) -> collect caller ((v, lo, hi) :: loops) b
+    | Qec_ast.Guard (_, b) -> collect caller loops b
     | Qec_ast.Call (n, args) ->
         (match gadget n with
          | None -> ()
@@ -300,45 +306,185 @@ let () =
                | Qec_ast.FIdx f :: fs', x :: xs' -> (f, x) :: zip fs' xs'
                | _ :: fs', _ :: xs' -> zip fs' xs'
                | _ -> [] in
-             Hashtbl.replace sites n ((caller, zip g.Qec_ast.gformals args, around)
-                                      :: Option.value ~default:[] (Hashtbl.find_opt sites n))) in
-  List.iter (fun (g : Qec_ast.gadget) ->
-    collect g.Qec_ast.gname (Qec_call_arguments.scalar_names g.Qec_ast.gformals) g.Qec_ast.gbody) file.Qec_ast.gadgets;
+             let bound = zip g.Qec_ast.gformals args in
+             Hashtbl.replace site_loops n ((caller, bound, loops) :: Option.value ~default:[] (Hashtbl.find_opt site_loops n))) in
+  List.iter (fun (g : Qec_ast.gadget) -> collect g.Qec_ast.gname [] g.Qec_ast.gbody) file.Qec_ast.gadgets;
   collect "program" [] file.Qec_ast.body;
-  (* the values of [formals] at each call site of [u], when every site's arguments for them are closed *)
-  let closed_sites (u : string) (formals : string list) : (string * (string * int) list) list option =
-    let at_site (caller, args, around) =
-      let closed = List.filter_map (fun f -> match List.assoc_opt f args with
-          | Some a when not (List.exists (fun v -> List.mem v around) (vars_of a)) -> Some (f, a)
-          | _ -> None) formals in
-      if List.length closed <> List.length formals then None
-      else match List.map (fun (f, a) -> (f, eval [] a)) closed with
-        | exception Undecidable _ -> None
-        | env -> Some (caller, env) in
-    match Hashtbl.find_opt sites u with
+  (* ---- the values some formals of a gadget take, over all its calls ----
+     A conjunct reads a few formals.  Their values at a call are decided by the call site's
+     arguments for them, which read some formals of the calling unit and some indices of the loops
+     around the site; and so on up to the program, where only inputs are left.  So the set of their
+     value tuples is computed from the callers' sets, enumerating only the loops whose index an
+     argument (or a needed loop's bound) reads: a gadget called a billion times with its record and
+     ancilla bases different every time still has few values of `(n, rv_database)`.
+     The set is of the sites in the text, reached at the inputs or not, so it CONTAINS the values at
+     the calls made: a conjunct true on the whole set holds at every call; one false somewhere in it
+     is not thereby false at a call.  None: not decided (an argument that does not evaluate, a
+     recursion, more tuples than the limit). *)
+  let scalars (unit_name : string) : string list = match gadget unit_name with
+    | Some g -> Qec_call_arguments.scalar_names g.Qec_ast.gformals | None -> [] in
+  let value_memo : (string * string list, (string * int) list list option) Hashtbl.t = Hashtbl.create 64 in
+  let rec values (u : string) (fs : string list) : (string * int) list list option =
+    let fs = List.sort_uniq compare fs in
+    if fs = [] || gadget u = None then Some [ [] ] else
+    match Hashtbl.find_opt value_memo (u, fs) with
+    | Some r -> r
+    | None ->
+        Hashtbl.replace value_memo (u, fs) None;   (* a recursion is not decided *)
+        let out : ((string * int) list, unit) Hashtbl.t = Hashtbl.create 64 in
+        let exception Give_up in
+        let at_site (caller, (bound : (string * idx) list), (loops : (string * idx * idx) list)) =
+          let exprs = List.map (fun f -> match List.assoc_opt f bound with
+            | Some a -> (f, a) | None -> raise Give_up) fs in
+          (* Every loop around the site has to run a trip for the call to be made, so every loop's
+             bounds are read; a loop whose index is read (by an argument, or by the bounds of a loop
+             inside it) is enumerated, the others are only tested for a trip.  Outermost first. *)
+          let needed = ref (List.concat_map (fun (_, a) -> vars_of a) exprs) in
+          let chosen = List.map (fun (v, lo, hi) ->
+            let enumerate = List.mem v !needed in
+            needed := vars_of lo @ vars_of hi @ !needed;
+            (v, lo, hi, enumerate)) loops in
+          let chosen = List.rev chosen in
+          let loop_names = List.map (fun (v, _, _) -> v) loops in
+          let caller_formals = List.filter (fun v -> List.mem v (scalars caller) && not (List.mem v loop_names))
+              (List.sort_uniq compare !needed) in
+          match values caller caller_formals with
+          | None -> raise Give_up
+          | Some envs ->
+              List.iter (fun env ->
+                let rec trips locals = function
+                  | [] ->
+                      let tuple = List.map (fun (f, a) -> (f, eval locals a)) exprs in
+                      if not (Hashtbl.mem out tuple) then begin
+                        if Hashtbl.length out >= limit then raise Give_up;
+                        Hashtbl.replace out tuple ()
+                      end
+                  | (v, lo, hi, enumerate) :: rest ->
+                      let l = eval locals lo and h = eval locals hi in
+                      if enumerate then begin
+                        if h - l > limit then raise Give_up;
+                        for i = l to h - 1 do trips ((v, i) :: locals) rest done
+                      end else if h > l then trips locals rest in
+                trips env chosen) envs in
+        let r =
+          match Hashtbl.find_opt site_loops u with
+          | None | Some [] -> Some []          (* never called: no value *)
+          | Some ss ->
+              (try List.iter at_site ss; Some (Hashtbl.fold (fun k () acc -> k :: acc) out [])
+               with Give_up | Undecidable _ -> None) in
+        Hashtbl.replace value_memo (u, fs) r; r in
+  (* ---- a conjunct proved at every call site ----
+     A gadget with more distinct calls than the limit cannot be decided by enumeration.  Each of its
+     calls is made at one of its call sites in the text, inside a run of the calling unit and inside
+     the trips of the loops around the site.  So a conjunct holds at every call when, at every site,
+     it follows from the calling unit's own `requires` (which hold in every run of that unit, if they
+     hold at all: see the closing pass below) and from `lo <= v < hi` for each loop around the site,
+     for EVERY value of the names involved.  The prover is the staged compiler's (`Sysc_lin`: linear
+     forms over the naturals with truncated subtraction; `Sysc_prove`: polynomials); it proves or
+     fails to prove, and what it does not prove stays not decidable here.  The clause's own
+     quantified names are given fresh names, each with its range; its premises are assumed; one
+     alternative has to be proved. *)
+  let fresh = ref 0 in
+  let bound_inputs : (string, int) Hashtbl.t = Hashtbl.create 64 in
+  Hashtbl.iter (fun name v -> match v with Scalar (Small k) -> Hashtbl.replace bound_inputs name k | _ -> ()) bound;
+  let proved_at_sites (u : string) (c : Requires.clause) : string list option =
+    let requires_of (unit_name : string) : Requires.t = match gadget unit_name with
+      | Some g -> g.Qec_ast.grequires | None -> [] in
+    let form (e : idx) = Sysc_lin.exact (fold e) in
+    let at_least (pairs : (idx * idx) list) (a : idx) (b : idx) : bool =
+      (match Sysc_listing.lit_diff a b with Some k -> k >= 0 | None -> false)
+      || Sysc_lin.provable_ge (Sysc_lin.fsub (form a) (form b))
+      || (try Sysc_prove.geq a b with _ -> false)
+      || (pairs <> []
+          && (try
+                let c0 = Sysc_prove.empty () in
+                let ctx = List.fold_left (fun cx (x, y) ->
+                  Sysc_prove.extend cx (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 pairs in
+                Sysc_prove.geq ~ctx a b
+              with _ -> false)) in
+    let at_site (caller, (bound : (string * idx) list), (loops : (string * idx * idx) list)) : bool =
+      (* the clause's quantified names, fresh, then the gadget's formals at the site's arguments *)
+      let renamed = List.map (fun (v, _) -> incr fresh; (v, Var (Printf.sprintf "rq_all%d" !fresh))) c.Requires.qvars in
+      let at (e : idx) = fold (subst_idx bound (subst_idx renamed e)) in
+      let atom (a : Requires.atom) = { a with Requires.lhs = at a.Requires.lhs; rhs = at a.Requires.rhs } in
+      let qvars = List.map (fun (v, b) -> (List.assoc v renamed, at b)) c.Requires.qvars in
+      let premise = List.map atom c.Requires.premise and disj = List.map atom c.Requires.disj in
+      let r = requires_of caller in
+      let ge_of (a : Requires.atom) : (idx * idx) list = match a.Requires.rel with
+        | Requires.Lt -> [ (a.Requires.rhs, Add (a.Requires.lhs, Lit 1)) ]
+        | Requires.Le -> [ (a.Requires.rhs, a.Requires.lhs) ]
+        | Requires.Eq -> [ (a.Requires.rhs, a.Requires.lhs); (a.Requires.lhs, a.Requires.rhs) ]
+        | Requires.Ne -> [] in
+      let pairs =
+        Sysc_lin.ge_pairs r
+        @ List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops
+        @ List.concat_map (fun (q, b) -> [ (b, Add (q, Lit 1)) ]) qvars
+        @ List.concat_map ge_of premise in
+      let ge0, ne0 = Sysc_lin.facts_of_requires r in
+      (* the scalar inputs the caller's preconditions or the goal name, at their values: the proof
+         is of this instance (a precondition written with `ppBase` meets an argument written 1631) *)
+      let named = List.sort_uniq compare
+          (List.concat_map (fun (cl : Requires.clause) ->
+             List.concat_map (fun (a : Requires.atom) -> vars_of a.Requires.lhs @ vars_of a.Requires.rhs)
+               (cl.Requires.premise @ cl.Requires.disj)) r
+           @ List.concat_map (fun (a : Requires.atom) -> vars_of a.Requires.lhs @ vars_of a.Requires.rhs) (premise @ disj)) in
+      let input_pairs = List.concat_map (fun v -> match Hashtbl.find_opt bound_inputs v with
+        | Some k -> [ (Var v, Lit k); (Lit k, Var v) ] | None -> []) named in
+      let pairs = input_pairs @ pairs in
+      Sysc_lin.without_facts @@ fun () ->
+      Sysc_lin.with_facts ~ge:ge0 ~ne:ne0 @@ fun () ->
+      Sysc_lin.with_facts ~ge:(List.map (fun (x, y) -> Sysc_lin.fsub (form x) (form y)) input_pairs) @@ fun () ->
+      (* the facts that read the facts before them (a bound `hi - 1` is exact once `hi >= 1` is known) *)
+      let facts_of pairs = List.map (fun (x, y) -> Sysc_lin.fsub (form x) (form y)) pairs in
+      Sysc_lin.with_facts ~ge:(facts_of (List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops)) @@ fun () ->
+      Sysc_lin.with_facts ~ge:(facts_of (List.concat_map (fun (q, b) -> [ (b, Add (q, Lit 1)) ]) qvars)) @@ fun () ->
+      let assumed_ne = List.filter_map (fun (a : Requires.atom) -> match a.Requires.rel with
+        | Requires.Ne -> Some (Sysc_lin.fsub (form a.Requires.lhs) (form a.Requires.rhs)) | _ -> None) premise in
+      Sysc_lin.with_facts ~ge:(facts_of (List.concat_map ge_of premise)) ~ne:assumed_ne @@ fun () ->
+      (* the calling unit's quantified preconditions, at the indices in scope and their neighbours, at
+         the site's arguments and at 0 (`for all t < n: B + 3*t + 1 <= top` gives the callee's bound
+         at t = v + 1 under a loop over v < n - 1) *)
+      let q0 = !Sysc_lin.quantified in
+      Sysc_lin.quantified := Sysc_lin.quantified_of r;
+      Fun.protect ~finally:(fun () -> Sysc_lin.quantified := q0) @@ fun () ->
+      let around x = [ x; fold (Add (x, Lit 1)); fold (Sub (x, Lit 1)) ] in
+      let terms = List.sort_uniq compare
+          (Lit 0 :: List.concat_map (fun (v, _, _) -> around (Var v)) loops
+           @ List.concat_map (fun (q, _) -> around q) qvars
+           @ List.concat_map (fun (_, a) -> around (fold a)) bound) in
+      let qg, qn = Sysc_lin.instances terms in
+      Sysc_lin.with_facts ~ge:qg ~ne:qn @@ fun () ->
+      List.exists (fun (a : Requires.atom) ->
+        let x = a.Requires.lhs and y = a.Requires.rhs in
+        match a.Requires.rel with
+        | Requires.Le -> at_least pairs y x
+        | Requires.Lt -> at_least pairs y (fold (Add (x, Lit 1)))
+        | Requires.Eq -> at_least pairs y x && at_least pairs x y
+        | Requires.Ne ->
+            Sysc_lin.known_distinct x y || at_least pairs y (fold (Add (x, Lit 1))) || at_least pairs x (fold (Add (y, Lit 1)))) disj in
+    match Hashtbl.find_opt site_loops u with
     | None | Some [] -> None
     | Some ss ->
-        let decided = List.filter_map at_site ss in
-        if List.length decided = List.length ss then Some decided else None in
+        if List.for_all (fun s -> try at_site s with _ -> false) ss
+        then Some (List.sort_uniq compare (List.map (fun (caller, _, _) -> caller) ss)) else None in
   (* ---- the report ---- *)
-  let n_holds = ref 0 and n_fails = ref 0 and n_unknown = ref 0 in
-  let print tag text note =
-    Printf.printf "  %-19s %s%s\n" tag text (if note = "" then "" else "\n  " ^ String.make 20 ' ' ^ "[" ^ note ^ "]") in
-  let report text = function
-    | Holds note -> incr n_holds; print "holds" text note
-    | Fails note -> incr n_fails; print "fails" text note
-    | Unknown note -> incr n_unknown; print "not decidable here" text note in
-  Printf.printf "check_qec_requires: %s at %s (limit %d)\n" qec inputs limit;
+  (* A row: the unit, the conjunct, its verdict, and the calling units whose preconditions a proof at call
+     sites rests on (none for a conjunct decided by evaluation). *)
+  let rows : (string * string * verdict * string list) list ref = ref [] in
+  let headers : (string * string) list ref = ref [] in
+  let current = ref "" in
+  let report ?(rests_on = []) text v = rows := (!current, text, v, rests_on) :: !rows in
   let lines = requires_lines text in
   let units = List.map (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname) file.Qec_ast.gadgets @ [ "program" ] in
   List.iter (fun u ->
+    current := u;
     match List.filter_map (fun (n, t) -> if n = u then Some t else None) lines with
-    | [] -> Printf.printf "%s: no requires\n" u
+    | [] -> headers := (u, Printf.sprintf "%s: no requires" u) :: !headers
     | texts ->
         let formals = match gadget u with
           | Some g -> Qec_call_arguments.scalar_names g.Qec_ast.gformals | None -> [] in
         let conjuncts = List.concat_map (Requires.split_top Requires.conj) texts in
-        Printf.printf "%s: %d conjunct%s\n" u (List.length conjuncts) (if List.length conjuncts = 1 then "" else "s");
+        headers := (u, Printf.sprintf "%s: %d conjunct%s" u (List.length conjuncts) (if List.length conjuncts = 1 then "" else "s")) :: !headers;
         List.iter (fun raw ->
           let raw = String.trim raw in
           match Requires.parse_clause [] raw with
@@ -353,7 +499,16 @@ let () =
                      (c.Requires.premise @ c.Requires.disj)
                    @ List.concat_map (fun (_, b) -> vars_of b) c.Requires.qvars)) in
                 let of_formals = List.filter (fun v -> List.mem v formals) free in
-                if of_formals = [] then report shown (clause_at [] c)
+                (* what evaluation leaves open is tried at the call sites *)
+                let open_ (why : string) =
+                  match (if gadget u = None then None else proved_at_sites u c) with
+                  | Some callers ->
+                      report ~rests_on:callers shown (Holds (Printf.sprintf
+                        "proved at every call site of `%s` (%d) from the calling unit's own preconditions and the ranges of the loops around the call; callers: %s (by evaluation: %s)"
+                        u (List.length (Option.value ~default:[] (Hashtbl.find_opt site_loops u))) (String.concat ", " callers) why))
+                  | None -> report shown (Unknown why) in
+                if of_formals = [] then
+                  (match clause_at [] c with Unknown m -> open_ m | v -> report shown v)
                 else begin
                   (* at every call of the gadget reached from the program *)
                   let calls = Option.value ~default:[] (Hashtbl.find_opt instances u) in
@@ -366,28 +521,69 @@ let () =
                             List.find_opt (fun (_, v) -> match v with Unknown _ -> true | _ -> false) verdicts with
                       | Some why, _ ->
                           let unknown = "not every call of `" ^ u ^ "` was enumerated: " ^ why in
-                          (match closed_sites u of_formals with
-                           | None -> report shown (Unknown unknown)
-                           | Some ss ->
-                               let vs = List.map (fun (caller, env) -> (caller, env, clause_at (List.rev env) c)) ss in
-                               match List.find_opt (fun (_, _, v) -> match v with Holds _ -> false | _ -> true) vs with
+                          (* the values of the formals it reads, over the call sites *)
+                          (match values u of_formals with
+                           | None -> open_ unknown
+                           | Some envs ->
+                               points := 0;   (* the limit on points is per way of deciding *)
+                               let vs = List.map (fun env -> (env, clause_at env c)) envs in
+                               match List.find_opt (fun (_, v) -> match v with Holds _ -> false | _ -> true) vs with
                                | None ->
                                    report shown (Holds (Printf.sprintf
-                                     "at every call site of `%s` (%d), whose arguments for %s are closed (%s)"
-                                     u (List.length ss) (String.concat ", " of_formals) unknown))
-                               | Some (caller, env, Fails m) ->
-                                   report shown (Unknown (Printf.sprintf
-                                     "false at a call site in `%s` whose arguments are closed (%s): %s; that site may not be reached (%s)"
-                                     caller (show (List.rev env)) m unknown))
-                               | Some (caller, env, v) ->
-                                   report shown (Unknown (Printf.sprintf "at a call site in `%s` whose arguments are closed (%s): %s (%s)"
-                                     caller (show (List.rev env)) (match v with Unknown m | Fails m | Holds m -> m) unknown)))
-                      | None, Some (env, Unknown m) -> report shown (Unknown (at env ^ ": " ^ m))
+                                     "at the %d value%s of (%s) over the call sites of `%s` (%s)"
+                                     (List.length envs) (if List.length envs = 1 then "" else "s")
+                                     (String.concat ", " of_formals) u unknown))
+                               | Some (env, Fails m) ->
+                                   open_ (Printf.sprintf
+                                     "false at %s, values of a call site: %s; that site may not be reached (%s)" (show (List.rev env)) m unknown)
+                               | Some (env, v) ->
+                                   open_ (Printf.sprintf "at %s, values of a call site: %s (%s)"
+                                     (show (List.rev env)) (match v with Unknown m | Fails m | Holds m -> m) unknown))
+                      | None, Some (env, Unknown m) -> open_ (at env ^ ": " ^ m)
                       | None, _ ->
                           report shown (Holds (if calls = [] then
                               "vacuous: `" ^ u ^ "` is not called from the program at these inputs"
                             else Printf.sprintf "at the %d distinct call%s of `%s` from the program" (List.length calls)
                                 (if List.length calls = 1 then "" else "s") u))
                 end) clauses) conjuncts) units;
+  (* ---- the closing pass ----
+     A proof at call sites used the calling unit's preconditions.  It stands when every conjunct of
+     every such caller holds, by evaluation or by a proof that stands in turn: the least set of units
+     closed under that rule, starting from the units with no conjunct or with every conjunct evaluated
+     true.  A proof that rests on a caller outside the set is not counted. *)
+  let all = List.rev !rows in
+  let established : (string, unit) Hashtbl.t = Hashtbl.create 64 in
+  let changed = ref true in
+  while !changed do
+    changed := false;
+    List.iter (fun u ->
+      if not (Hashtbl.mem established u)
+         && List.for_all (fun (n, _, v, rests_on) ->
+              n <> u || (match v with
+                         | Holds _ -> List.for_all (fun c -> c = u || Hashtbl.mem established c) rests_on
+                         | Fails _ | Unknown _ -> false)) all
+      then (Hashtbl.replace established u (); changed := true)) units
+  done;
+  let n_holds = ref 0 and n_proved = ref 0 and n_fails = ref 0 and n_unknown = ref 0 in
+  let print tag text note =
+    Printf.printf "  %-19s %s%s\n" tag text (if note = "" then "" else "\n  " ^ String.make 20 ' ' ^ "[" ^ note ^ "]") in
+  Printf.printf "check_qec_requires: %s at %s (limit %d)\n" qec inputs limit;
+  List.iter (fun u ->
+    print_endline (List.assoc u !headers);
+    List.iter (fun (n, shown, v, rests_on) ->
+      if n = u then
+        match v with
+        | Holds note when rests_on = [] -> incr n_holds; print "holds" shown note
+        | Holds note ->
+            (match List.filter (fun c -> not (Hashtbl.mem established c)) rests_on with
+             | [] -> incr n_holds; incr n_proved; print "holds" shown note
+             | open_callers ->
+                 incr n_unknown;
+                 print "not decidable here" shown
+                   (Printf.sprintf "%s; but not every precondition of %s is established" note (String.concat ", " open_callers)))
+        | Fails note -> incr n_fails; print "fails" shown note
+        | Unknown note -> incr n_unknown; print "not decidable here" shown note) all) units;
   Printf.printf "summary: %d hold, %d fail, %d not decidable here\n" !n_holds !n_fails !n_unknown;
+  if !n_proved > 0 then
+    Printf.printf "proofs: %d of the conjuncts that hold are proved at call sites, from the callers' preconditions\n" !n_proved;
   exit (if !n_fails > 0 then 1 else if !n_unknown > 0 then 3 else 0)

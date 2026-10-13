@@ -263,3 +263,46 @@ let of_qppm_text ?(on_drop = fun (_ : string) (_ : string) -> ()) (text : string
           go (if reqs = [] then acc else (name, reqs) :: acc) rest
         end else go acc rest in
   go [] lines
+
+(* The placement variables of every `spec NAME:` block of a `.qppm` text, by NAME: the names its
+   header quantifies below `dim` (`∀ base < dim . ∀α .`), read from the spec's lines before its
+   first field.  A spec states its registers at `q[base + ...]` for every such base; a call
+   `g(...) @ shift(e)` is the spec at base = e, which the lowered gadget receives as its data base
+   (`Qec_ast.data_base_formal`).  Nothing else of a header is read. *)
+let placement_binders (text : string) : (string * string list) list =
+  let lines = String.split_on_char '\n' text in
+  let indented l = String.length l > 0 && (l.[0] = ' ' || l.[0] = '\t') in
+  let fields = [ "assumes"; "ensures"; "outcomes"; "resource"; "noise"; "requires" ] in
+  (* the names v of every `∀ v < dim` of a header line *)
+  let binders (t : string) : string list =
+    let n = String.length t and f = String.length forall in
+    let rec skip i = if i < n && t.[i] = ' ' then skip (i + 1) else i in
+    let rec ident i = if i < n && is_ident_char t.[i] then ident (i + 1) else i in
+    let rec go i acc =
+      if i + f > n then List.rev acc
+      else if String.sub t i f = forall then begin
+        let a = skip (i + f) in
+        let b = ident a in
+        let c = skip b in
+        let d = if c < n && t.[c] = '<' then skip (c + 1) else n in
+        let e = ident d in
+        if b > a && e > d && String.sub t d (e - d) = "dim" then go e (String.sub t a (b - a) :: acc) else go (i + f) acc
+      end else go (i + 1) acc in
+    go 0 [] in
+  let rec go acc = function
+    | [] -> List.rev acc
+    | l :: rest ->
+        let t = String.trim l in
+        let n = String.length t in
+        if not (indented l) && n > 6 && String.sub t 0 5 = "spec " && t.[n - 1] = ':' then begin
+          let name = String.trim (String.sub t 5 (n - 6)) in
+          let rec header acc = function
+            | l :: rest when indented l || String.trim l = "" ->
+                let t = String.trim l in
+                if List.exists (fun f -> starts_with f t) fields then (acc, l :: rest)
+                else header (acc @ binders t) rest
+            | rest -> (acc, rest) in
+          let vs, rest = header [] rest in
+          go (if vs = [] then acc else (name, vs) :: acc) rest
+        end else go acc rest in
+  go [] lines
