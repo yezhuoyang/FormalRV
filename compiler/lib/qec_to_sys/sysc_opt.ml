@@ -994,5 +994,6 @@ let reset () =
   range_cuts := 0;
   range_refused := 0;
   regime_counter := 0;
+  regime_spent := 0;
   Hashtbl.reset regime_memo;
   split_pre := []
