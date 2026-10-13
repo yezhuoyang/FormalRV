@@ -30,9 +30,9 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,047,739 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, 2026-10-12), VM-validated on 1,048,000 qubits; the same peak without the last, without the last three, and without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,047,739 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, 2026-10-12), VM-validated on 1,048,000 qubits; the same peak without the last, without the last two, without the last four, and without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 8.19 d with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route and cold merges on the inner check phase, on 1,048,000 qubits (current point, 2026-10-12). 8.46 d without the last (2026-10-12). 10.60 d without the last three (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 7.83 d with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase and a yoked block decoded patch by patch, on 1,048,000 qubits (current point, 2026-10-12). 8.19 d without the last (2026-10-12). 8.46 d without the last two (2026-10-12). 10.60 d without the last four (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -757,7 +757,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     of the yoked block, the yokes among them, where the paper has the streaming "interleaved with the
     required yoke checks" (l.1178–1179); and the last decode window of the block goes through one decoder
     (0.57 ms a transfer), where the paper assumes a 10 µs reaction time.
-- **Cold merges on the inner check phase; the current point (2026-10-12, owner decision: "take what is
+- **Cold merges on the inner check phase (2026-10-12, owner decision: "take what is
   consistent with the paper").** The first of the two items above is no longer charged.
   - The yoked block declares its 34,680 inner checks every round and its 95 yoke checks every 4,444 rounds.
     A merge's extraction measured every check of every parent block in each round, by rule. The rule now
@@ -767,13 +767,38 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     as for an idle block.
   - The 13 merges with a cold block run 44 rounds of 2,425 ns where they ran 44 of 11,775 ns. The VM of
     record validates the listing at 707,791,297,846,569 ns = **8.19 d and 1,047,739 peak qubits**, the
-    same peak and reservations: [`../Inputs/Counterfactual_q1048k_merge_phase/`](../Inputs/Counterfactual_q1048k_merge_phase/README.md), the current point. One
+    same peak and reservations: [`../Inputs/Counterfactual_q1048k_merge_phase/`](../Inputs/Counterfactual_q1048k_merge_phase/README.md), the current point until the next entry. One
     prime is 32,619,908,537 ns (33,680,292,233 before).
   - What it rests on: that the yokes at their declared period suffice while a block is being copied from
     is the paper's assumption, which the paper itself marks as its worry and leaves to future work
     (l.1176–1180). A phased merge extraction has no Lean statement.
-  - Still charged in full, ours: the last decode window of a merge with a cold block, ten rounds of 35,304
-    syndrome bits through one 624 bits/µs decoder, 0.57 ms of a transfer's 0.79 ms. Our decoder model
-    gives one job to a whole block; the paper assumes a 10 µs reaction time. Decoding the block patch by
-    patch is a change of that model: by the VM's rule for a stream it would take two decoders a patch,
-    578 a block, where a block takes 57 now (our estimate), on a machine of 1,550 decoders. Not decided.
+  - Still charged in full at that point, ours: the last decode window of a merge with a cold block, ten
+    rounds of 35,304 syndrome bits through one 624 bits/µs decoder, 0.57 ms of a transfer's 0.79 ms. Our
+    decoder model gave one job to a whole block; the paper assumes a 10 µs reaction time. Decided the same
+    day: the next entry.
+- **A yoked block decoded patch by patch; the current point (2026-10-12, owner decision: yes, within the
+  VM's design, consistent with the paper, and no design specific to this paper).** The second of the two
+  items is no longer charged in full.
+  - The decode of a merge was one job per parent block. The yoked block's every-round phase is 289 surface
+    patches whose checks share no qubit. The compiler now derives such decode cells from a code's declared
+    checks and gives each its own job (staged option `cell-decode`, compiler `9544207c`). No syntax, no
+    declaration and no VM rule was added, and the block's idle maintenance contract is unchanged.
+  - Each job states the window of its own block's rounds. A patch's last window of ten rounds is 1,200
+    bits, 11.9 µs; the block's windows arrive every 24.25 µs, so one decoder a patch keeps pace: 289 for a
+    block during a merge, beside the 1,005 of idle maintenance, on a machine of 1,550.
+  - The first compile stated each job's window from the shortest round of the program (the hot patch's
+    1,075 ns), which charges two decoders a patch, 578 a block (the estimate of the entry above). The VM
+    of record refused that listing: 1,587 decoders reserved of 1,550. The compiler's own capacity check
+    had passed it (it counts a streamed decode's decoders over the decode's span, the VM over its window
+    as well); the VM is the judge.
+  - The VM of record validates the corrected listing at 676,820,752,989,379 ns = **7.83 d and 1,047,739 peak
+    qubits**, 1,298 decoders at the peak: [`../Inputs/Counterfactual_q1048k_cell_decode/`](../Inputs/Counterfactual_q1048k_cell_decode/README.md), the current
+    point. One prime is 31,192,693,745 ns (32,619,908,537 before). The decode of a merge with a cold block
+    ends 20 µs after its last round (the hot patch's own job); a transfer takes 0.24 ms (0.79 ms).
+  - What it rests on: that a patch of the block may be decoded on its own during a copy, as a surface
+    patch is. The paper assumes one reaction time of 10 µs for every operation and does not describe the
+    decoding of a yoked block under surgery; the yokes are decoded on the maintenance schedule, as for an
+    idle block (the assumption of the entry above). The window a job states is the compiler's claim (the
+    VM checks that it lies inside the decode's frame); in this listing every rounds loop of a merge with a
+    cold block runs its trips one span of the block's round apart, and none is among the loops the
+    compiler's trip-order check leaves open. `cell-decode` has no Lean statement.

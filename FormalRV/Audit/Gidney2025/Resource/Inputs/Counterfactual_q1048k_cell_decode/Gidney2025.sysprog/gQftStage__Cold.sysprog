@@ -1,0 +1,274 @@
+gadget gQftStage__Cold[data: 504158, ancilla: rv_anc + 6235143, c: rv_ic + rv_qrec + 431, syndrome: rv_is + rv_qsyn + 6232848](base, k, mb, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 834274 ns:
+  @0 ns  request_ancilla  count=625  patch  ancilla[rv_anc:rv_anc + 624]
+  @250 ns  call encodeYPlus(rv_anc)
+  for 0 <= rv_round4 < 25 every 1075 ns:
+    @5200 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc, rv_anc + 624*rv_round4 + 625, rv_is + 624*rv_round4)
+  @32075 ns  syndrome[rv_is:rv_is + 15599] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
+  @31800 ns  request_ancilla  count=1  ancilla[rv_anc + 16225]
+  @32050 ns  H  ancilla[rv_anc + 16225]
+  @31825 ns  request_ancilla  count=88  ancilla[rv_anc + 16226:rv_anc + 16313]
+  @31825 ns  request_ancilla  count=16  ancilla[rv_anc + 16314:rv_anc + 16329]
+  for 0 <= rv_s8 < 44 every 1475 ns:
+    @32075 ns  H  ancilla[rv_anc + 2*rv_s8 + 16226]
+    @32100 ns  call fanLadderZ__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, rv_anc + 2*rv_s8 + 16226, 34969*((base + k + rv_database)/194), rv_anc + 16314)
+    @32850 ns  route  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc:rv_anc + 24], ancilla[rv_anc + 16225], ancilla[rv_anc + 2*rv_s8 + 16227]
+    @32950 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc]
+    @33000 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 1]
+    @33050 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 2]
+    @33100 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 3]
+    @33150 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 4]
+    @33200 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 5]
+    @33250 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 6]
+    @33300 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 7]
+    @33350 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 8]
+    @33400 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 9]
+    @33450 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 10]
+    @33500 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 11]
+    @33550 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 12]
+    @33600 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 13]
+    @33650 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 14]
+    @33700 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 15]
+    @33750 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 16]
+    @33800 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 17]
+    @33850 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 18]
+    @33900 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 19]
+    @33950 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 20]
+    @34000 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 21]
+    @34050 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 22]
+    @34100 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 23]
+    @34150 ns  CZ  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 24]
+    @34200 ns  CNOT  ancilla[rv_anc + 2*rv_s8 + 16226], ancilla[rv_anc + 16225]
+    @34325 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s8 + 16226]  -> c[rv_qrec + 2*rv_s8]
+    @34250 ns  H  ancilla[rv_anc + 2*rv_s8 + 16227]
+    @34275 ns  CNOT  ancilla[rv_anc + 2*rv_s8 + 16227], ancilla[rv_anc + 16225]
+    @34325 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s8 + 16227]  -> c[rv_qrec + 2*rv_s8 + 1]
+  @98300 ns  release_ancilla  count=88  ancilla[rv_anc + 16226:rv_anc + 16313]
+  @98300 ns  release_ancilla  count=16  ancilla[rv_anc + 16314:rv_anc + 16329]
+  for 0 <= rv_r11 < 44 every 2425 ns:
+    @98300 ns  call surfaceRound__YokedSurface2D_d11_w16_ws__inner(34969*((base + k + rv_database)/194), rv_anc + 35304*rv_r11 + 16330, rv_qsyn + 34680*rv_r11)
+    @98300 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc, rv_anc + 35304*rv_r11 + 51010, rv_qsyn + 624*rv_r11 + 1525920)
+  for 0 <= rv_cell12 < 289 every 22 ns:
+    @206741 ns  syndrome[120*rv_cell12 + rv_qsyn:120*rv_cell12 + rv_qsyn + 119], syndrome[120*rv_cell12 + rv_qsyn + 34680:120*rv_cell12 + rv_qsyn + 34799], syndrome[120*rv_cell12 + rv_qsyn + 69360:120*rv_cell12 + rv_qsyn + 69479], syndrome[120*rv_cell12 + rv_qsyn + 104040:120*rv_cell12 + rv_qsyn + 104159], syndrome[120*rv_cell12 + rv_qsyn + 138720:120*rv_cell12 + rv_qsyn + 138839], syndrome[120*rv_cell12 + rv_qsyn + 173400:120*rv_cell12 + rv_qsyn + 173519], syndrome[120*rv_cell12 + rv_qsyn + 208080:120*rv_cell12 + rv_qsyn + 208199], syndrome[120*rv_cell12 + rv_qsyn + 242760:120*rv_cell12 + rv_qsyn + 242879], syndrome[120*rv_cell12 + rv_qsyn + 277440:120*rv_cell12 + rv_qsyn + 277559], syndrome[120*rv_cell12 + rv_qsyn + 312120:120*rv_cell12 + rv_qsyn + 312239], syndrome[120*rv_cell12 + rv_qsyn + 346800:120*rv_cell12 + rv_qsyn + 346919], syndrome[120*rv_cell12 + rv_qsyn + 381480:120*rv_cell12 + rv_qsyn + 381599], syndrome[120*rv_cell12 + rv_qsyn + 416160:120*rv_cell12 + rv_qsyn + 416279], syndrome[120*rv_cell12 + rv_qsyn + 450840:120*rv_cell12 + rv_qsyn + 450959], syndrome[120*rv_cell12 + rv_qsyn + 485520:120*rv_cell12 + rv_qsyn + 485639], syndrome[120*rv_cell12 + rv_qsyn + 520200:120*rv_cell12 + rv_qsyn + 520319], syndrome[120*rv_cell12 + rv_qsyn + 554880:120*rv_cell12 + rv_qsyn + 554999], syndrome[120*rv_cell12 + rv_qsyn + 589560:120*rv_cell12 + rv_qsyn + 589679], syndrome[120*rv_cell12 + rv_qsyn + 624240:120*rv_cell12 + rv_qsyn + 624359], syndrome[120*rv_cell12 + rv_qsyn + 658920:120*rv_cell12 + rv_qsyn + 659039], syndrome[120*rv_cell12 + rv_qsyn + 693600:120*rv_cell12 + rv_qsyn + 693719], syndrome[120*rv_cell12 + rv_qsyn + 728280:120*rv_cell12 + rv_qsyn + 728399], syndrome[120*rv_cell12 + rv_qsyn + 762960:120*rv_cell12 + rv_qsyn + 763079], syndrome[120*rv_cell12 + rv_qsyn + 797640:120*rv_cell12 + rv_qsyn + 797759], syndrome[120*rv_cell12 + rv_qsyn + 832320:120*rv_cell12 + rv_qsyn + 832439], syndrome[120*rv_cell12 + rv_qsyn + 867000:120*rv_cell12 + rv_qsyn + 867119], syndrome[120*rv_cell12 + rv_qsyn + 901680:120*rv_cell12 + rv_qsyn + 901799], syndrome[120*rv_cell12 + rv_qsyn + 936360:120*rv_cell12 + rv_qsyn + 936479], syndrome[120*rv_cell12 + rv_qsyn + 971040:120*rv_cell12 + rv_qsyn + 971159], syndrome[120*rv_cell12 + rv_qsyn + 1005720:120*rv_cell12 + rv_qsyn + 1005839], syndrome[120*rv_cell12 + rv_qsyn + 1040400:120*rv_cell12 + rv_qsyn + 1040519], syndrome[120*rv_cell12 + rv_qsyn + 1075080:120*rv_cell12 + rv_qsyn + 1075199], syndrome[120*rv_cell12 + rv_qsyn + 1109760:120*rv_cell12 + rv_qsyn + 1109879], syndrome[120*rv_cell12 + rv_qsyn + 1144440:120*rv_cell12 + rv_qsyn + 1144559], syndrome[120*rv_cell12 + rv_qsyn + 1179120:120*rv_cell12 + rv_qsyn + 1179239], syndrome[120*rv_cell12 + rv_qsyn + 1213800:120*rv_cell12 + rv_qsyn + 1213919], syndrome[120*rv_cell12 + rv_qsyn + 1248480:120*rv_cell12 + rv_qsyn + 1248599], syndrome[120*rv_cell12 + rv_qsyn + 1283160:120*rv_cell12 + rv_qsyn + 1283279], syndrome[120*rv_cell12 + rv_qsyn + 1317840:120*rv_cell12 + rv_qsyn + 1317959], syndrome[120*rv_cell12 + rv_qsyn + 1352520:120*rv_cell12 + rv_qsyn + 1352639], syndrome[120*rv_cell12 + rv_qsyn + 1387200:120*rv_cell12 + rv_qsyn + 1387319], syndrome[120*rv_cell12 + rv_qsyn + 1421880:120*rv_cell12 + rv_qsyn + 1421999], syndrome[120*rv_cell12 + rv_qsyn + 1456560:120*rv_cell12 + rv_qsyn + 1456679], syndrome[120*rv_cell12 + rv_qsyn + 1491240:120*rv_cell12 + rv_qsyn + 1491359] -> decode_syndrome  rounds=44  bits=5280  streamed  window_ns=106700 ns
+  @205000 ns  syndrome[rv_qsyn + 1525920:rv_qsyn + 1553375] -> decode_syndrome  rounds=44  bits=27456  streamed  window_ns=47300 ns
+  @98300 ns  c[rv_qrec:rv_qrec + 87] -> decode_syndrome  rounds=44
+  @98300 ns  measure  basis=Z  ancilla[rv_anc + 16225]  -> c[rv_ic]
+  @98850 ns  release_ancilla  count=1  ancilla[rv_anc + 16225]
+  @205000 ns  measure  basis=X  ancilla[rv_anc]  -> c[rv_qrec + 88]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 25]  -> c[rv_qrec + 89]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 50]  -> c[rv_qrec + 90]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 75]  -> c[rv_qrec + 91]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 100]  -> c[rv_qrec + 92]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 125]  -> c[rv_qrec + 93]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 150]  -> c[rv_qrec + 94]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 175]  -> c[rv_qrec + 95]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 200]  -> c[rv_qrec + 96]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 225]  -> c[rv_qrec + 97]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 250]  -> c[rv_qrec + 98]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 275]  -> c[rv_qrec + 99]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 300]  -> c[rv_qrec + 100]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 325]  -> c[rv_qrec + 101]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 350]  -> c[rv_qrec + 102]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 375]  -> c[rv_qrec + 103]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 400]  -> c[rv_qrec + 104]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 425]  -> c[rv_qrec + 105]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 450]  -> c[rv_qrec + 106]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 475]  -> c[rv_qrec + 107]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 500]  -> c[rv_qrec + 108]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 525]  -> c[rv_qrec + 109]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 550]  -> c[rv_qrec + 110]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 575]  -> c[rv_qrec + 111]
+  @205000 ns  measure  basis=X  ancilla[rv_anc + 600]  -> c[rv_qrec + 112]
+  @205550 ns  release_ancilla  count=625  patch  ancilla[rv_anc:rv_anc + 624]
+  @214960 ns  c[rv_qrec + 88:rv_qrec + 112] -> decode_syndrome  rounds=1
+  @225000 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, 34969*((base + k + rv_database)/194), rv_qrec + 86, 2)
+  @225040 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, 34969*((base + k + rv_database)/194), rv_qrec + 88, 25)
+  @225080 ns  request_ancilla  count=625  patch  ancilla[rv_anc + 1569706:rv_anc + 1570330]
+  @225330 ns  call encodeYPlus(rv_anc + 1569706)
+  for 0 <= rv_round17 < 25 every 1075 ns:
+    @230280 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 1569706, rv_anc + 624*rv_round17 + 1570331, rv_is + 624*rv_round17 + 15600)
+  @257155 ns  syndrome[rv_is + 15600:rv_is + 31199] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
+  @256880 ns  request_ancilla  count=1  ancilla[rv_anc + 1585931]
+  @257130 ns  H  ancilla[rv_anc + 1585931]
+  @256905 ns  request_ancilla  count=88  ancilla[rv_anc + 1585932:rv_anc + 1586019]
+  @256905 ns  request_ancilla  count=16  ancilla[rv_anc + 1586020:rv_anc + 1586035]
+  for 0 <= rv_s21 < 44 every 1475 ns:
+    @257155 ns  H  ancilla[rv_anc + 2*rv_s21 + 1585932]
+    @257180 ns  call fanLadderX__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, rv_anc + 2*rv_s21 + 1585932, 34969*((base + k + rv_database)/194), rv_anc + 1586020)
+    @257930 ns  route  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569706:rv_anc + 1569730], ancilla[rv_anc + 1585931], ancilla[rv_anc + 2*rv_s21 + 1585933]
+    @258030 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569706]
+    @258080 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569707]
+    @258130 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569708]
+    @258180 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569709]
+    @258230 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569710]
+    @258280 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569711]
+    @258330 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569712]
+    @258380 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569713]
+    @258430 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569714]
+    @258480 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569715]
+    @258530 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569716]
+    @258580 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569717]
+    @258630 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569718]
+    @258680 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569719]
+    @258730 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569720]
+    @258780 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569721]
+    @258830 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569722]
+    @258880 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569723]
+    @258930 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569724]
+    @258980 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569725]
+    @259030 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569726]
+    @259080 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569727]
+    @259130 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569728]
+    @259180 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569729]
+    @259230 ns  CZ  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1569730]
+    @259280 ns  CNOT  ancilla[rv_anc + 2*rv_s21 + 1585932], ancilla[rv_anc + 1585931]
+    @259405 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s21 + 1585932]  -> c[rv_qrec + 2*rv_s21 + 113]
+    @259330 ns  H  ancilla[rv_anc + 2*rv_s21 + 1585933]
+    @259355 ns  CNOT  ancilla[rv_anc + 2*rv_s21 + 1585933], ancilla[rv_anc + 1585931]
+    @259405 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s21 + 1585933]  -> c[rv_qrec + 2*rv_s21 + 114]
+  @323380 ns  release_ancilla  count=88  ancilla[rv_anc + 1585932:rv_anc + 1586019]
+  @323380 ns  release_ancilla  count=16  ancilla[rv_anc + 1586020:rv_anc + 1586035]
+  for 0 <= rv_r24 < 44 every 2425 ns:
+    @323380 ns  call surfaceRound__YokedSurface2D_d11_w16_ws__inner(34969*((base + k + rv_database)/194), rv_anc + 35304*rv_r24 + 1586036, rv_qsyn + 34680*rv_r24 + 1553376)
+    @323380 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 1569706, rv_anc + 35304*rv_r24 + 1620716, rv_qsyn + 624*rv_r24 + 3079296)
+  for 0 <= rv_cell25 < 289 every 22 ns:
+    @431821 ns  syndrome[120*rv_cell25 + rv_qsyn + 1553376:120*rv_cell25 + rv_qsyn + 1553495], syndrome[120*rv_cell25 + rv_qsyn + 1588056:120*rv_cell25 + rv_qsyn + 1588175], syndrome[120*rv_cell25 + rv_qsyn + 1622736:120*rv_cell25 + rv_qsyn + 1622855], syndrome[120*rv_cell25 + rv_qsyn + 1657416:120*rv_cell25 + rv_qsyn + 1657535], syndrome[120*rv_cell25 + rv_qsyn + 1692096:120*rv_cell25 + rv_qsyn + 1692215], syndrome[120*rv_cell25 + rv_qsyn + 1726776:120*rv_cell25 + rv_qsyn + 1726895], syndrome[120*rv_cell25 + rv_qsyn + 1761456:120*rv_cell25 + rv_qsyn + 1761575], syndrome[120*rv_cell25 + rv_qsyn + 1796136:120*rv_cell25 + rv_qsyn + 1796255], syndrome[120*rv_cell25 + rv_qsyn + 1830816:120*rv_cell25 + rv_qsyn + 1830935], syndrome[120*rv_cell25 + rv_qsyn + 1865496:120*rv_cell25 + rv_qsyn + 1865615], syndrome[120*rv_cell25 + rv_qsyn + 1900176:120*rv_cell25 + rv_qsyn + 1900295], syndrome[120*rv_cell25 + rv_qsyn + 1934856:120*rv_cell25 + rv_qsyn + 1934975], syndrome[120*rv_cell25 + rv_qsyn + 1969536:120*rv_cell25 + rv_qsyn + 1969655], syndrome[120*rv_cell25 + rv_qsyn + 2004216:120*rv_cell25 + rv_qsyn + 2004335], syndrome[120*rv_cell25 + rv_qsyn + 2038896:120*rv_cell25 + rv_qsyn + 2039015], syndrome[120*rv_cell25 + rv_qsyn + 2073576:120*rv_cell25 + rv_qsyn + 2073695], syndrome[120*rv_cell25 + rv_qsyn + 2108256:120*rv_cell25 + rv_qsyn + 2108375], syndrome[120*rv_cell25 + rv_qsyn + 2142936:120*rv_cell25 + rv_qsyn + 2143055], syndrome[120*rv_cell25 + rv_qsyn + 2177616:120*rv_cell25 + rv_qsyn + 2177735], syndrome[120*rv_cell25 + rv_qsyn + 2212296:120*rv_cell25 + rv_qsyn + 2212415], syndrome[120*rv_cell25 + rv_qsyn + 2246976:120*rv_cell25 + rv_qsyn + 2247095], syndrome[120*rv_cell25 + rv_qsyn + 2281656:120*rv_cell25 + rv_qsyn + 2281775], syndrome[120*rv_cell25 + rv_qsyn + 2316336:120*rv_cell25 + rv_qsyn + 2316455], syndrome[120*rv_cell25 + rv_qsyn + 2351016:120*rv_cell25 + rv_qsyn + 2351135], syndrome[120*rv_cell25 + rv_qsyn + 2385696:120*rv_cell25 + rv_qsyn + 2385815], syndrome[120*rv_cell25 + rv_qsyn + 2420376:120*rv_cell25 + rv_qsyn + 2420495], syndrome[120*rv_cell25 + rv_qsyn + 2455056:120*rv_cell25 + rv_qsyn + 2455175], syndrome[120*rv_cell25 + rv_qsyn + 2489736:120*rv_cell25 + rv_qsyn + 2489855], syndrome[120*rv_cell25 + rv_qsyn + 2524416:120*rv_cell25 + rv_qsyn + 2524535], syndrome[120*rv_cell25 + rv_qsyn + 2559096:120*rv_cell25 + rv_qsyn + 2559215], syndrome[120*rv_cell25 + rv_qsyn + 2593776:120*rv_cell25 + rv_qsyn + 2593895], syndrome[120*rv_cell25 + rv_qsyn + 2628456:120*rv_cell25 + rv_qsyn + 2628575], syndrome[120*rv_cell25 + rv_qsyn + 2663136:120*rv_cell25 + rv_qsyn + 2663255], syndrome[120*rv_cell25 + rv_qsyn + 2697816:120*rv_cell25 + rv_qsyn + 2697935], syndrome[120*rv_cell25 + rv_qsyn + 2732496:120*rv_cell25 + rv_qsyn + 2732615], syndrome[120*rv_cell25 + rv_qsyn + 2767176:120*rv_cell25 + rv_qsyn + 2767295], syndrome[120*rv_cell25 + rv_qsyn + 2801856:120*rv_cell25 + rv_qsyn + 2801975], syndrome[120*rv_cell25 + rv_qsyn + 2836536:120*rv_cell25 + rv_qsyn + 2836655], syndrome[120*rv_cell25 + rv_qsyn + 2871216:120*rv_cell25 + rv_qsyn + 2871335], syndrome[120*rv_cell25 + rv_qsyn + 2905896:120*rv_cell25 + rv_qsyn + 2906015], syndrome[120*rv_cell25 + rv_qsyn + 2940576:120*rv_cell25 + rv_qsyn + 2940695], syndrome[120*rv_cell25 + rv_qsyn + 2975256:120*rv_cell25 + rv_qsyn + 2975375], syndrome[120*rv_cell25 + rv_qsyn + 3009936:120*rv_cell25 + rv_qsyn + 3010055], syndrome[120*rv_cell25 + rv_qsyn + 3044616:120*rv_cell25 + rv_qsyn + 3044735] -> decode_syndrome  rounds=44  bits=5280  streamed  window_ns=106700 ns
+  @430080 ns  syndrome[rv_qsyn + 3079296:rv_qsyn + 3106751] -> decode_syndrome  rounds=44  bits=27456  streamed  window_ns=47300 ns
+  @323380 ns  c[rv_qrec + 113:rv_qrec + 200] -> decode_syndrome  rounds=44
+  @323380 ns  measure  basis=Z  ancilla[rv_anc + 1585931]  -> c[rv_ic + 1]
+  @323930 ns  release_ancilla  count=1  ancilla[rv_anc + 1585931]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569706]  -> c[rv_qrec + 201]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569731]  -> c[rv_qrec + 202]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569756]  -> c[rv_qrec + 203]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569781]  -> c[rv_qrec + 204]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569806]  -> c[rv_qrec + 205]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569831]  -> c[rv_qrec + 206]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569856]  -> c[rv_qrec + 207]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569881]  -> c[rv_qrec + 208]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569906]  -> c[rv_qrec + 209]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569931]  -> c[rv_qrec + 210]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569956]  -> c[rv_qrec + 211]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1569981]  -> c[rv_qrec + 212]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570006]  -> c[rv_qrec + 213]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570031]  -> c[rv_qrec + 214]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570056]  -> c[rv_qrec + 215]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570081]  -> c[rv_qrec + 216]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570106]  -> c[rv_qrec + 217]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570131]  -> c[rv_qrec + 218]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570156]  -> c[rv_qrec + 219]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570181]  -> c[rv_qrec + 220]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570206]  -> c[rv_qrec + 221]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570231]  -> c[rv_qrec + 222]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570256]  -> c[rv_qrec + 223]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570281]  -> c[rv_qrec + 224]
+  @430080 ns  measure  basis=X  ancilla[rv_anc + 1570306]  -> c[rv_qrec + 225]
+  @430630 ns  release_ancilla  count=625  patch  ancilla[rv_anc + 1569706:rv_anc + 1570330]
+  @440040 ns  c[rv_qrec + 201:rv_qrec + 225] -> decode_syndrome  rounds=1
+  @450080 ns  call logicalFrameX_c__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, 34969*((base + k + rv_database)/194), rv_qrec + 199, 2)
+  @450120 ns  call logicalFrameX_c__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, 34969*((base + k + rv_database)/194), rv_qrec + 201, 25)
+  @450160 ns  request_ancilla  count=625  patch  ancilla[rv_anc + 3139412:rv_anc + 3140036]
+  @450410 ns  call encodeYPlus(rv_anc + 3139412)
+  for 0 <= rv_round30 < 25 every 1075 ns:
+    @455360 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 3139412, rv_anc + 624*rv_round30 + 3140037, rv_is + 624*rv_round30 + 31200)
+  @482235 ns  syndrome[rv_is + 31200:rv_is + 46799] -> decode_syndrome  rounds=25  bits=15600  streamed  window_ns=26875 ns
+  @481960 ns  request_ancilla  count=1  ancilla[rv_anc + 3155637]
+  @482210 ns  H  ancilla[rv_anc + 3155637]
+  @481985 ns  request_ancilla  count=88  ancilla[rv_anc + 3155638:rv_anc + 3155725]
+  @481985 ns  request_ancilla  count=16  ancilla[rv_anc + 3155726:rv_anc + 3155741]
+  for 0 <= rv_s34 < 44 every 1475 ns:
+    @482235 ns  H  ancilla[rv_anc + 2*rv_s34 + 3155638]
+    @482260 ns  call fanLadderZ__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, rv_anc + 2*rv_s34 + 3155638, 34969*((base + k + rv_database)/194), rv_anc + 3155726)
+    @483010 ns  route  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139412:rv_anc + 3139436], ancilla[rv_anc + 3155637], ancilla[rv_anc + 2*rv_s34 + 3155639]
+    @483110 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139412]
+    @483160 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139413]
+    @483210 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139414]
+    @483260 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139415]
+    @483310 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139416]
+    @483360 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139417]
+    @483410 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139418]
+    @483460 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139419]
+    @483510 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139420]
+    @483560 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139421]
+    @483610 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139422]
+    @483660 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139423]
+    @483710 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139424]
+    @483760 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139425]
+    @483810 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139426]
+    @483860 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139427]
+    @483910 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139428]
+    @483960 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139429]
+    @484010 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139430]
+    @484060 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139431]
+    @484110 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139432]
+    @484160 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139433]
+    @484210 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139434]
+    @484260 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139435]
+    @484310 ns  CZ  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3139436]
+    @484360 ns  CNOT  ancilla[rv_anc + 2*rv_s34 + 3155638], ancilla[rv_anc + 3155637]
+    @484485 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s34 + 3155638]  -> c[rv_qrec + 2*rv_s34 + 226]
+    @484410 ns  H  ancilla[rv_anc + 2*rv_s34 + 3155639]
+    @484435 ns  CNOT  ancilla[rv_anc + 2*rv_s34 + 3155639], ancilla[rv_anc + 3155637]
+    @484485 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s34 + 3155639]  -> c[rv_qrec + 2*rv_s34 + 227]
+  @548460 ns  release_ancilla  count=88  ancilla[rv_anc + 3155638:rv_anc + 3155725]
+  @548460 ns  release_ancilla  count=16  ancilla[rv_anc + 3155726:rv_anc + 3155741]
+  for 0 <= rv_r37 < 44 every 2425 ns:
+    @548460 ns  call surfaceRound__YokedSurface2D_d11_w16_ws__inner(34969*((base + k + rv_database)/194), rv_anc + 35304*rv_r37 + 3155742, rv_qsyn + 34680*rv_r37 + 3106752)
+    @548460 ns  call surfaceRoundLogicalAncilla__Surface(rv_anc + 3139412, rv_anc + 35304*rv_r37 + 3190422, rv_qsyn + 624*rv_r37 + 4632672)
+  for 0 <= rv_cell38 < 289 every 22 ns:
+    @656901 ns  syndrome[120*rv_cell38 + rv_qsyn + 3106752:120*rv_cell38 + rv_qsyn + 3106871], syndrome[120*rv_cell38 + rv_qsyn + 3141432:120*rv_cell38 + rv_qsyn + 3141551], syndrome[120*rv_cell38 + rv_qsyn + 3176112:120*rv_cell38 + rv_qsyn + 3176231], syndrome[120*rv_cell38 + rv_qsyn + 3210792:120*rv_cell38 + rv_qsyn + 3210911], syndrome[120*rv_cell38 + rv_qsyn + 3245472:120*rv_cell38 + rv_qsyn + 3245591], syndrome[120*rv_cell38 + rv_qsyn + 3280152:120*rv_cell38 + rv_qsyn + 3280271], syndrome[120*rv_cell38 + rv_qsyn + 3314832:120*rv_cell38 + rv_qsyn + 3314951], syndrome[120*rv_cell38 + rv_qsyn + 3349512:120*rv_cell38 + rv_qsyn + 3349631], syndrome[120*rv_cell38 + rv_qsyn + 3384192:120*rv_cell38 + rv_qsyn + 3384311], syndrome[120*rv_cell38 + rv_qsyn + 3418872:120*rv_cell38 + rv_qsyn + 3418991], syndrome[120*rv_cell38 + rv_qsyn + 3453552:120*rv_cell38 + rv_qsyn + 3453671], syndrome[120*rv_cell38 + rv_qsyn + 3488232:120*rv_cell38 + rv_qsyn + 3488351], syndrome[120*rv_cell38 + rv_qsyn + 3522912:120*rv_cell38 + rv_qsyn + 3523031], syndrome[120*rv_cell38 + rv_qsyn + 3557592:120*rv_cell38 + rv_qsyn + 3557711], syndrome[120*rv_cell38 + rv_qsyn + 3592272:120*rv_cell38 + rv_qsyn + 3592391], syndrome[120*rv_cell38 + rv_qsyn + 3626952:120*rv_cell38 + rv_qsyn + 3627071], syndrome[120*rv_cell38 + rv_qsyn + 3661632:120*rv_cell38 + rv_qsyn + 3661751], syndrome[120*rv_cell38 + rv_qsyn + 3696312:120*rv_cell38 + rv_qsyn + 3696431], syndrome[120*rv_cell38 + rv_qsyn + 3730992:120*rv_cell38 + rv_qsyn + 3731111], syndrome[120*rv_cell38 + rv_qsyn + 3765672:120*rv_cell38 + rv_qsyn + 3765791], syndrome[120*rv_cell38 + rv_qsyn + 3800352:120*rv_cell38 + rv_qsyn + 3800471], syndrome[120*rv_cell38 + rv_qsyn + 3835032:120*rv_cell38 + rv_qsyn + 3835151], syndrome[120*rv_cell38 + rv_qsyn + 3869712:120*rv_cell38 + rv_qsyn + 3869831], syndrome[120*rv_cell38 + rv_qsyn + 3904392:120*rv_cell38 + rv_qsyn + 3904511], syndrome[120*rv_cell38 + rv_qsyn + 3939072:120*rv_cell38 + rv_qsyn + 3939191], syndrome[120*rv_cell38 + rv_qsyn + 3973752:120*rv_cell38 + rv_qsyn + 3973871], syndrome[120*rv_cell38 + rv_qsyn + 4008432:120*rv_cell38 + rv_qsyn + 4008551], syndrome[120*rv_cell38 + rv_qsyn + 4043112:120*rv_cell38 + rv_qsyn + 4043231], syndrome[120*rv_cell38 + rv_qsyn + 4077792:120*rv_cell38 + rv_qsyn + 4077911], syndrome[120*rv_cell38 + rv_qsyn + 4112472:120*rv_cell38 + rv_qsyn + 4112591], syndrome[120*rv_cell38 + rv_qsyn + 4147152:120*rv_cell38 + rv_qsyn + 4147271], syndrome[120*rv_cell38 + rv_qsyn + 4181832:120*rv_cell38 + rv_qsyn + 4181951], syndrome[120*rv_cell38 + rv_qsyn + 4216512:120*rv_cell38 + rv_qsyn + 4216631], syndrome[120*rv_cell38 + rv_qsyn + 4251192:120*rv_cell38 + rv_qsyn + 4251311], syndrome[120*rv_cell38 + rv_qsyn + 4285872:120*rv_cell38 + rv_qsyn + 4285991], syndrome[120*rv_cell38 + rv_qsyn + 4320552:120*rv_cell38 + rv_qsyn + 4320671], syndrome[120*rv_cell38 + rv_qsyn + 4355232:120*rv_cell38 + rv_qsyn + 4355351], syndrome[120*rv_cell38 + rv_qsyn + 4389912:120*rv_cell38 + rv_qsyn + 4390031], syndrome[120*rv_cell38 + rv_qsyn + 4424592:120*rv_cell38 + rv_qsyn + 4424711], syndrome[120*rv_cell38 + rv_qsyn + 4459272:120*rv_cell38 + rv_qsyn + 4459391], syndrome[120*rv_cell38 + rv_qsyn + 4493952:120*rv_cell38 + rv_qsyn + 4494071], syndrome[120*rv_cell38 + rv_qsyn + 4528632:120*rv_cell38 + rv_qsyn + 4528751], syndrome[120*rv_cell38 + rv_qsyn + 4563312:120*rv_cell38 + rv_qsyn + 4563431], syndrome[120*rv_cell38 + rv_qsyn + 4597992:120*rv_cell38 + rv_qsyn + 4598111] -> decode_syndrome  rounds=44  bits=5280  streamed  window_ns=106700 ns
+  @655160 ns  syndrome[rv_qsyn + 4632672:rv_qsyn + 4660127] -> decode_syndrome  rounds=44  bits=27456  streamed  window_ns=47300 ns
+  @548460 ns  c[rv_qrec + 226:rv_qrec + 313] -> decode_syndrome  rounds=44
+  @548460 ns  measure  basis=Z  ancilla[rv_anc + 3155637]  -> c[rv_ic + 2]
+  @549010 ns  release_ancilla  count=1  ancilla[rv_anc + 3155637]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139412]  -> c[rv_qrec + 314]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139437]  -> c[rv_qrec + 315]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139462]  -> c[rv_qrec + 316]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139487]  -> c[rv_qrec + 317]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139512]  -> c[rv_qrec + 318]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139537]  -> c[rv_qrec + 319]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139562]  -> c[rv_qrec + 320]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139587]  -> c[rv_qrec + 321]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139612]  -> c[rv_qrec + 322]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139637]  -> c[rv_qrec + 323]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139662]  -> c[rv_qrec + 324]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139687]  -> c[rv_qrec + 325]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139712]  -> c[rv_qrec + 326]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139737]  -> c[rv_qrec + 327]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139762]  -> c[rv_qrec + 328]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139787]  -> c[rv_qrec + 329]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139812]  -> c[rv_qrec + 330]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139837]  -> c[rv_qrec + 331]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139862]  -> c[rv_qrec + 332]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139887]  -> c[rv_qrec + 333]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139912]  -> c[rv_qrec + 334]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139937]  -> c[rv_qrec + 335]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139962]  -> c[rv_qrec + 336]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3139987]  -> c[rv_qrec + 337]
+  @655160 ns  measure  basis=X  ancilla[rv_anc + 3140012]  -> c[rv_qrec + 338]
+  @655710 ns  release_ancilla  count=625  patch  ancilla[rv_anc + 3139412:rv_anc + 3140036]
+  @665120 ns  c[rv_qrec + 314:rv_qrec + 338] -> decode_syndrome  rounds=1
+  @675160 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, 34969*((base + k + rv_database)/194), rv_qrec + 312, 2)
+  @675200 ns  call logicalFrameZ_c__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, 34969*((base + k + rv_database)/194), rv_qrec + 314, 25)
+  @675240 ns  request_ancilla  count=1  ancilla[rv_anc + 4709118]
+  @675490 ns  H  ancilla[rv_anc + 4709118]
+  @675265 ns  request_ancilla  count=88  ancilla[rv_anc + 4709119:rv_anc + 4709206]
+  @675265 ns  request_ancilla  count=16  ancilla[rv_anc + 4709207:rv_anc + 4709222]
+  for 0 <= rv_s43 < 44 every 750 ns:
+    @675515 ns  H  ancilla[rv_anc + 2*rv_s43 + 4709119]
+    @675540 ns  call fanLadderZ__YokedSurface2D_d11_w16_ws((base + k + rv_database)%194, rv_anc + 2*rv_s43 + 4709119, 34969*((base + k + rv_database)/194), rv_anc + 4709207)
+    @676290 ns  route  ancilla[rv_anc + 2*rv_s43 + 4709119], ancilla[rv_anc + 4709118], ancilla[rv_anc + 2*rv_s43 + 4709120]
+    @676390 ns  CNOT  ancilla[rv_anc + 2*rv_s43 + 4709119], ancilla[rv_anc + 4709118]
+    @676515 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s43 + 4709119]  -> c[rv_qrec + 2*rv_s43 + 339]
+    @676440 ns  H  ancilla[rv_anc + 2*rv_s43 + 4709120]
+    @676465 ns  CNOT  ancilla[rv_anc + 2*rv_s43 + 4709120], ancilla[rv_anc + 4709118]
+    @676515 ns  measure  basis=X  ancilla[rv_anc + 2*rv_s43 + 4709120]  -> c[rv_qrec + 2*rv_s43 + 340]
+  @709315 ns  release_ancilla  count=88  ancilla[rv_anc + 4709119:rv_anc + 4709206]
+  @709315 ns  release_ancilla  count=16  ancilla[rv_anc + 4709207:rv_anc + 4709222]
+  for 0 <= rv_r46 < 44 every 2425 ns:
+    @709315 ns  call surfaceRound__YokedSurface2D_d11_w16_ws__inner(34969*((base + k + rv_database)/194), rv_anc + 34680*rv_r46 + 4709223, rv_qsyn + 34680*rv_r46 + 4660128)
+  for 0 <= rv_cell47 < 289 every 22 ns:
+    @816015 ns  syndrome[120*rv_cell47 + rv_qsyn + 4660128:120*rv_cell47 + rv_qsyn + 4660247], syndrome[120*rv_cell47 + rv_qsyn + 4694808:120*rv_cell47 + rv_qsyn + 4694927], syndrome[120*rv_cell47 + rv_qsyn + 4729488:120*rv_cell47 + rv_qsyn + 4729607], syndrome[120*rv_cell47 + rv_qsyn + 4764168:120*rv_cell47 + rv_qsyn + 4764287], syndrome[120*rv_cell47 + rv_qsyn + 4798848:120*rv_cell47 + rv_qsyn + 4798967], syndrome[120*rv_cell47 + rv_qsyn + 4833528:120*rv_cell47 + rv_qsyn + 4833647], syndrome[120*rv_cell47 + rv_qsyn + 4868208:120*rv_cell47 + rv_qsyn + 4868327], syndrome[120*rv_cell47 + rv_qsyn + 4902888:120*rv_cell47 + rv_qsyn + 4903007], syndrome[120*rv_cell47 + rv_qsyn + 4937568:120*rv_cell47 + rv_qsyn + 4937687], syndrome[120*rv_cell47 + rv_qsyn + 4972248:120*rv_cell47 + rv_qsyn + 4972367], syndrome[120*rv_cell47 + rv_qsyn + 5006928:120*rv_cell47 + rv_qsyn + 5007047], syndrome[120*rv_cell47 + rv_qsyn + 5041608:120*rv_cell47 + rv_qsyn + 5041727], syndrome[120*rv_cell47 + rv_qsyn + 5076288:120*rv_cell47 + rv_qsyn + 5076407], syndrome[120*rv_cell47 + rv_qsyn + 5110968:120*rv_cell47 + rv_qsyn + 5111087], syndrome[120*rv_cell47 + rv_qsyn + 5145648:120*rv_cell47 + rv_qsyn + 5145767], syndrome[120*rv_cell47 + rv_qsyn + 5180328:120*rv_cell47 + rv_qsyn + 5180447], syndrome[120*rv_cell47 + rv_qsyn + 5215008:120*rv_cell47 + rv_qsyn + 5215127], syndrome[120*rv_cell47 + rv_qsyn + 5249688:120*rv_cell47 + rv_qsyn + 5249807], syndrome[120*rv_cell47 + rv_qsyn + 5284368:120*rv_cell47 + rv_qsyn + 5284487], syndrome[120*rv_cell47 + rv_qsyn + 5319048:120*rv_cell47 + rv_qsyn + 5319167], syndrome[120*rv_cell47 + rv_qsyn + 5353728:120*rv_cell47 + rv_qsyn + 5353847], syndrome[120*rv_cell47 + rv_qsyn + 5388408:120*rv_cell47 + rv_qsyn + 5388527], syndrome[120*rv_cell47 + rv_qsyn + 5423088:120*rv_cell47 + rv_qsyn + 5423207], syndrome[120*rv_cell47 + rv_qsyn + 5457768:120*rv_cell47 + rv_qsyn + 5457887], syndrome[120*rv_cell47 + rv_qsyn + 5492448:120*rv_cell47 + rv_qsyn + 5492567], syndrome[120*rv_cell47 + rv_qsyn + 5527128:120*rv_cell47 + rv_qsyn + 5527247], syndrome[120*rv_cell47 + rv_qsyn + 5561808:120*rv_cell47 + rv_qsyn + 5561927], syndrome[120*rv_cell47 + rv_qsyn + 5596488:120*rv_cell47 + rv_qsyn + 5596607], syndrome[120*rv_cell47 + rv_qsyn + 5631168:120*rv_cell47 + rv_qsyn + 5631287], syndrome[120*rv_cell47 + rv_qsyn + 5665848:120*rv_cell47 + rv_qsyn + 5665967], syndrome[120*rv_cell47 + rv_qsyn + 5700528:120*rv_cell47 + rv_qsyn + 5700647], syndrome[120*rv_cell47 + rv_qsyn + 5735208:120*rv_cell47 + rv_qsyn + 5735327], syndrome[120*rv_cell47 + rv_qsyn + 5769888:120*rv_cell47 + rv_qsyn + 5770007], syndrome[120*rv_cell47 + rv_qsyn + 5804568:120*rv_cell47 + rv_qsyn + 5804687], syndrome[120*rv_cell47 + rv_qsyn + 5839248:120*rv_cell47 + rv_qsyn + 5839367], syndrome[120*rv_cell47 + rv_qsyn + 5873928:120*rv_cell47 + rv_qsyn + 5874047], syndrome[120*rv_cell47 + rv_qsyn + 5908608:120*rv_cell47 + rv_qsyn + 5908727], syndrome[120*rv_cell47 + rv_qsyn + 5943288:120*rv_cell47 + rv_qsyn + 5943407], syndrome[120*rv_cell47 + rv_qsyn + 5977968:120*rv_cell47 + rv_qsyn + 5978087], syndrome[120*rv_cell47 + rv_qsyn + 6012648:120*rv_cell47 + rv_qsyn + 6012767], syndrome[120*rv_cell47 + rv_qsyn + 6047328:120*rv_cell47 + rv_qsyn + 6047447], syndrome[120*rv_cell47 + rv_qsyn + 6082008:120*rv_cell47 + rv_qsyn + 6082127], syndrome[120*rv_cell47 + rv_qsyn + 6116688:120*rv_cell47 + rv_qsyn + 6116807], syndrome[120*rv_cell47 + rv_qsyn + 6151368:120*rv_cell47 + rv_qsyn + 6151487] -> decode_syndrome  rounds=44  bits=5280  streamed  window_ns=106700 ns
+  @824093 ns  c[rv_qrec + 339:rv_qrec + 426] -> decode_syndrome  rounds=44
+  @709315 ns  measure  basis=Z  ancilla[rv_anc + 4709118]  -> c[rv_ic + 3]
+  @709865 ns  release_ancilla  count=1  ancilla[rv_anc + 4709118]
+  @834234 ns  c[rv_qrec + 425:rv_qrec + 426] -> parity  bits=2  ⊕ rv_parity49 < 1 . (c[rv_qrec + 425:rv_qrec + 426] ∧ 1)  -> source c[mb]
+
