@@ -701,3 +701,15 @@ case a_step_loop_walked_trip_by_trip_has_exact_trips.written_out
   options --memory-tails
   note the twin: the three trips' statements at their own times (the trips are 3,000, 5,000 and 4,000 ns of words long); it ends with its last statement
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=62100 peak_qubits_upper_bound=111 services=1,0,0,0,0,110 no-findings
+
+case the_pauli_frame_follows_the_qubit_peak
+  of l1
+  options --memory-tails --classical-memory
+  note the classical-memory report in the mode. The Pauli frame is two bits for each qubit of the peak, so it follows the mode's peak: 2 x 130. The total is the smaller of the classical curve's total, which the mode does not touch (660), and the sum of the parts at their own bounds, here the Pauli frame alone: 260
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=130 memory_tails=true classical_memory_peak_bits=260 classical_memory_breakdown.pauli_frame=260
+
+case the_pauli_frame_follows_the_qubit_peak.without_the_mode
+  of l1
+  options --classical-memory
+  note the default: three trips at their peak, 330 qubits, a Pauli frame and a total of 660 bits
+  expect status=RESOURCE_VALIDATED peak_qubits_upper_bound=330 memory_tails=<absent> classical_memory_peak_bits=660 classical_memory_breakdown.pauli_frame=660

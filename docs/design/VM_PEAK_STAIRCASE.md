@@ -358,6 +358,20 @@ branch.
     every call and trip written out is charged. Where a case notes the Python VM's figure
     (`call_memory` 3, 2, 2, 4, 2, 2; `call_return` 3, 3; `automatic_composition` 2) the mode
     gives that figure; the default gives 4, 4, refused, 6, 4, 4; 4, 4; 4.
+- **Classical memory in the mode** (found by formalrv-8c's gates: a reported figure the mode moves).
+  - The classical-memory curve is not touched: its events carry the amounts of the default rule, as
+    for a staircase (section 4a). No tail is threaded through it.
+  - `classical_memory_breakdown.pauli_frame` is 2 x `peak_qubits_upper_bound` (section 4a), so it
+    follows the mode's peak: two bits less for each qubit the peak falls.
+  - `classical_memory_peak_bits` is the smaller of the curve's total and the sum of the breakdown's
+    parts at their own bounds (the Pauli frame, the decoder buffers, the stored tables, the two
+    registers' widths). Where the curve's total is the smaller the figure does not move
+    (Gidney2025's Z readout: 7,402,942 with the mode and without it, the Pauli frame 2,039,336 ->
+    2,031,818). Where the sum is the smaller it falls with the Pauli frame (case
+    `the_pauli_frame_follows_the_qubit_peak`: 660 -> 260 bits for a peak of 330 -> 130). It never
+    rises.
+  - Sound for the reason the peak is: the frame holds two bits for each qubit held at one time, and
+    the mode's peak bounds the qubits held at one time.
 - **What a step at an instant bounds** (this replaces the one sentence of 9.2). Times are whole
   nanoseconds, and the events of one instant are taken one by one, in text order.
   - If none of the values passed while an instant's events are taken is above the level before the
