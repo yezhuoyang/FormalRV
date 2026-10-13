@@ -51,3 +51,33 @@ case one_statement_of_the_program.not_under_require_specs
   options --statement 2 --require-specs
   note `--require-specs` gives the verdict on the listing's printed contracts; a piece of the program is not the listing, and the option is refused there
   expect status=ERROR code=MODE line=0
+
+case one_call_of_a_gadget_as_the_program
+  of l1
+  options --root g(2)
+  note `--root "g(2)"` walks one call of `g` at time 0 with that argument, in the program's registers, in place of the program's body: 2 gates on data[2], the span over at 300 ns. The verdict names the call (`program_root`): it is the verdict of that reduced program, not of the listing, and the VM does not check that the program ever makes this call
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=300 peak_qubits_upper_bound=4 dynamic_instruction_count=2 program_root=g(2) program_statement=<absent> services=1,0,0,0,0,0 no-findings
+
+case one_call_of_a_gadget_as_the_program.an_argument_the_program_never_gives
+  of l1
+  options --root g(7)
+  note the arguments are the caller's to choose, and the call is judged as any call is: data[7] lies outside the 4 data qubits and the gate is refused at its own line
+  expect status=ERROR code=REGISTER_BOUNDS line=8
+
+case one_call_of_a_gadget_as_the_program.no_such_gadget
+  of l1
+  options --root h(1)
+  note the listing has no gadget `h`
+  expect status=ERROR code=MODE line=0
+
+case one_call_of_a_gadget_as_the_program.not_with_a_statement
+  of l1
+  options --root g(1) --statement 1
+  note two ways to choose the program's body; one is given
+  expect status=ERROR code=MODE line=0
+
+case one_call_of_a_gadget_as_the_program.not_under_require_specs
+  of l1
+  options --root g(1) --require-specs
+  note as for `--statement`: a piece is not the listing
+  expect status=ERROR code=MODE line=0

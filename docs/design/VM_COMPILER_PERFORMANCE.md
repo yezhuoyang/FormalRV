@@ -220,7 +220,7 @@ qubits; at full size that one piece is 26 of the listing's 27 VM minutes, and th
 pieces do not exercise is the program's own frame holding its statements together; neither program has a `case` in its
 body. The Cain–Xu one-zone listing (not installed) is compared after the landing.
 
-## 2026-10-12: auditing by pieces (`--statement K`)
+## 2026-10-12: auditing by pieces (`--statement K`, `--root`)
 
 A check or a measurement does not need the whole listing in the VM each time (owner, 2026-10-12). A **piece** is the
 listing with the program's body reduced to one of its top-level statements, as written and at its own time; every gadget
@@ -243,8 +243,16 @@ Scratch tools that cut a listing's text the same way and compare two builds per 
 counters, the diagnostics lines) are not in the tree; the option replaces the cut, and for a top-level statement it gives
 the cut text's verdict exactly, with the true listing line in a finding's `via`.
 
-Open: a gadget below the top level (walk one named gadget at given arguments), and summaries kept across runs so that a
-run walks only what changed.
+**A gadget below the top level: `--root "G(a, b, ...)"`.** The program's body is one call of the gadget G at time 0 with
+these arguments (expressions over the listing's parameters and inputs, as in a call statement; `--root @FILE` reads the
+call from a file, since a compiled listing's argument expressions can be longer than a command line: GE2021's call of its
+exponentiation is 33,616 characters). The verdict carries `program_root` and is refused under `--require-specs`, like a
+statement's. The arguments are the caller's to choose: the VM does not check that the program ever makes this call. On
+GE2021, the program's own call of `gModExpIdealLoaded` given as a root has the peak, the statement count and the summary
+nodes of `--statement 5`; its runtime is smaller by the statement's own start time. A gadget that uses storage its callers
+allocate does not validate alone (the walk is made, the refusal comes at its end).
+
+Open: summaries kept across runs so that a run walks only what changed.
 
 ## How to profile
 

@@ -3653,6 +3653,16 @@ let require_specs=ref false
    verdict of that reduced program, not of the listing: it carries `program_statement` ("K/N"), and
    `--require-specs` refuses the option. 0: the whole program. *)
 let only_statement=ref 0
+(* `--root "G(a, b, ...)"`: the program's body is one call of the gadget G at time 0, with these
+   arguments (expressions over the listing's parameters and inputs, as in a call statement). A piece
+   for a localized audit of a gadget below the program's top level: G and what it reaches are walked
+   as that call walks them, in the program's registers. The arguments are the caller's to choose: the
+   VM does not check that the program ever makes this call. The verdict is that reduced program's,
+   carries `program_root` (the call's text), and `--require-specs` refuses the option. A gadget that
+   uses storage its callers allocate does not validate alone (USE_BEFORE_ALLOCATION at the end of
+   the walk); its measurements are then in the diagnostics only. `--root @FILE` reads the call from a
+   file. "": the listing's program. *)
+let only_root=ref ""
 (* Protocol finding `would_refuse_require_specs` (report only). A check that --require-specs adds
    is written inside [rs_check]. With the option it runs as written. Without it, it runs to find
    what the option would refuse: its first refusal is kept (code, line) and nothing is raised;
@@ -4424,6 +4434,8 @@ let interpret source =
      fail 0 "MODE" "--require-specs: FORMALRV_VM_ACTUAL_SERVICES=1 charges callers measured services, not the printed contracts";
    if !only_statement<>0 then
      fail 0 "MODE" "--require-specs: --statement walks one statement of the program, not the program";
+   if !only_root<>"" then
+     fail 0 "MODE" "--require-specs: --root walks one call of a gadget, not the program";
    if !memory_tails then
      fail 0 "MODE" "--require-specs: --memory-tails charges a call the storage its body still holds, not its memory in full until it returns";
    if loc_count_only then fail 0 "MODE" "--require-specs: FORMALRV_VM_LOC_COUNT_ONLY=1 skips every budget check";
@@ -7231,6 +7243,7 @@ let () =
    "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission";
    "--statement",Arg.Set_int only_statement,"walk the program's K-th top-level statement only (1 is the first), as written: a piece of the listing for a localized audit; the verdict then has program_statement \"K/N\" and is not the listing's (--require-specs refuses it)";
    "--memory-tails",Arg.Set memory_tails,"charge a call, and a loop's trip in flight, the storage its body still holds at its age instead of its peak until it ends (docs/design/VM_PEAK_STAIRCASE.md section 9; also FORMALRV_VM_MEMORY_TAILS=1); the verdict then has memory_tails: true";
+   "--root",Arg.Set_string only_root,"walk one call of a gadget as the program: \"G(argument, ...)\" at time 0, arguments as in a call statement, or @FILE holding that text (a piece for a localized audit of a gadget below the top level); the verdict then has program_root and is not the listing's (--require-specs refuses it)";
    "--require-specs",Arg.Set require_specs,"default-mode verdict on the printed contracts only: every called gadget has a complete constant contract, and every printed contract was checked against a body";
    "--machine",Arg.Set_string machine_file,"the machine input file: the listing's machine block and factory contracts must equal it";
    "--report-contracts",Arg.Set report_contracts,"add the per-gadget measurements (contracts, unreached_gadgets) to the report, as --require-specs does, with no other effect";
@@ -7269,6 +7282,21 @@ let () =
     verdict_extras:= !verdict_extras @ ["program_statement",json_string (Printf.sprintf "%d/%d" k n)];
     if k<1 || k>n then fail 0 "MODE" (Printf.sprintf "--statement %d: the program has %d top-level statements" k n);
     {source with body=[List.nth source.body (k-1)]}) in
+  let source=if !only_root="" then source else (
+    (* `--root @FILE`: the call is the file's text (a compiled listing's argument expressions can
+       be longer than a command line) *)
+    let call=trim (if starts "@" !only_root then
+        (try In_channel.with_open_bin (sub !only_root 1 (String.length !only_root)) In_channel.input_all
+         with Sys_error m -> fail 0 "MODE" ("--root: "^m))
+      else !only_root) in
+    verdict_extras:= !verdict_extras @ ["program_root",json_string (if String.length call>200 then String.sub call 0 200^"..." else call)];
+    if !only_statement<>0 then fail 0 "MODE" "--root and --statement are two ways to choose the program's body: give one";
+    let name=match String.index_opt call '(' with Some i -> trim (String.sub call 0 i) | None -> "" in
+    if name="" || not (ends ")" call) then fail 0 "MODE" "--root takes a call: G(argument, ...)";
+    if not (List.mem_assoc name source.gadgets) then fail 0 "MODE" ("--root: the listing has no gadget "^name);
+    (* the line of the program's first statement, for a refusal's place (0 for an empty body) *)
+    let line=match source.body with n::_ -> n.line | [] -> 0 in
+    {source with body=[{text="@0 ns  call "^call;line;children=[]}]}) in
   pf_source:=Some source;
   machine_given:= !machine_file<>"";
   if !machine_file<>"" then check_machine_input source !file !machine_file;
