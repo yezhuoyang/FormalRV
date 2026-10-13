@@ -1,0 +1,165 @@
+listing l1
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 440, c: 0, syndrome: 0]:
+|   for 0 <= i < 4 every 4000 ns:
+|     @0 ns call cell(i*110)
+
+listing l2
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 440, c: 0, syndrome: 0]:
+|   @0 ns call cell(0)
+|   @4000 ns call cell(110)
+|   @8000 ns call cell(220)
+|   @12000 ns call cell(330)
+
+listing l3
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 1000 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 440, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=100 ancilla[0:99]
+|   @0 ns request_ancilla count=10 ancilla[100:109]
+|   @3000 ns release_ancilla count=100 ancilla[0:99]
+|   @10000 ns release_ancilla count=10 ancilla[100:109]
+|   @4000 ns request_ancilla count=100 ancilla[110:209]
+|   @4000 ns request_ancilla count=10 ancilla[210:219]
+|   @7000 ns release_ancilla count=100 ancilla[110:209]
+|   @14000 ns release_ancilla count=10 ancilla[210:219]
+|   @8000 ns request_ancilla count=100 ancilla[220:319]
+|   @8000 ns request_ancilla count=10 ancilla[320:329]
+|   @11000 ns release_ancilla count=100 ancilla[220:319]
+|   @18000 ns release_ancilla count=10 ancilla[320:329]
+|   @12000 ns request_ancilla count=100 ancilla[330:429]
+|   @12000 ns request_ancilla count=10 ancilla[430:439]
+|   @15000 ns release_ancilla count=100 ancilla[330:429]
+|   @22000 ns release_ancilla count=10 ancilla[430:439]
+
+listing l4
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec late:
+|   resource { qubits: 120 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 100 qubits/us }
+| gadget late[data: 0, ancilla: 120, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=20 ancilla[a:a + 19]
+|   @5000 ns request_ancilla count=100 ancilla[a + 20:a + 119]
+|   @8000 ns release_ancilla count=100 ancilla[a + 20:a + 119]
+|   @10000 ns release_ancilla count=20 ancilla[a:a + 19]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 480, c: 0, syndrome: 0]:
+|   for 0 <= i < 4 every 4000 ns:
+|     @0 ns call late(i*120)
+
+listing l5
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec short:
+|   resource { qubits: 60 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 60 qubits/us }
+| gadget short[data: 0, ancilla: 60, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=60 ancilla[a:a + 59]
+|   @6000 ns release_ancilla count=60 ancilla[a:a + 59]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 440, c: 0, syndrome: 0]:
+|   for 0 <= i < 4 every 4000 ns:
+|     case i%2:
+|       0:
+|         @0 ns call cell(i*110)
+|       1:
+|         @0 ns call short(i*110)
+
+case a_trip_in_flight_is_charged_what_it_still_holds
+  of l1
+  options --memory-tails
+  note design T (docs/design/VM_PEAK_STAIRCASE.md, section 9). A cell holds 110 qubits for 3,000 ns and 10 until it ends at 10,000 ns; a trip starts every 4,000 ns, so three are in flight. The youngest is charged its peak, the one a period old 10, the one two periods old 10: 130, the figure of the trips written out statement by statement (l3). Without the rule (the default: a call's memory counted in full until it returns) three trips at their peak: 330. Services are not touched by the rule.
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22000 peak_qubits_upper_bound=130 memory_tails=true services=0,0,0,0,0,330 no-findings
+
+case a_trip_in_flight_is_charged_what_it_still_holds.without_the_mode
+  of l1
+  note the same listing without `--memory-tails`: a call's memory is counted in full until it returns, three trips at their peak, and the verdict has no `memory_tails` field
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22000 peak_qubits_upper_bound=330 memory_tails=<absent> services=0,0,0,0,0,330 no-findings
+
+case a_trip_in_flight_is_charged_what_it_still_holds.the_trips_written_out
+  of l3
+  options --memory-tails
+  note the oracle: every request and release of the four trips is a statement of its own, charged event by event; 130 with the rule and without it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22000 peak_qubits_upper_bound=130 services=0,0,0,0,0,110 no-findings
+
+case a_trip_in_flight_is_charged_what_it_still_holds.calls_written_out
+  of l2
+  options --memory-tails
+  note the same four calls as statements: a call laid at its exact time is its decreasing curve, not a box at its peak; 130 (330 without the rule)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22000 peak_qubits_upper_bound=130 services=0,0,0,0,0,330 no-findings
+
+case a_trip_in_flight_is_charged_what_it_still_holds.a_release_at_the_instant_a_trip_starts
+  of l1
+  options --memory-tails
+  line 14 |   for 0 <= i < 4 every 3000 ns:
+  note a trip starts at the instant the trip before it releases its 100 qubits: the trips written out stand in trip order, so the release is taken before the new trip's requests and the older trip is charged 10 from that instant. Four in flight: 110 + 10 + 10 + 10 = 140, the written-out figure (440 without the rule)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=19000 peak_qubits_upper_bound=140 services=0,0,0,0,0,440 no-findings
+
+case a_trip_in_flight_is_charged_what_it_still_holds.two_trips_at_their_peak
+  of l1
+  options --memory-tails
+  line 14 |   for 0 <= i < 4 every 2000 ns:
+  note at 2,000 ns apart the trip one period old still holds its 110: 110 + 110 + 10 + 10 = 240, the written-out figure (440 without the rule)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=16000 peak_qubits_upper_bound=240 services=0,0,0,0,0,440 no-findings
+
+case a_trip_in_flight_is_charged_what_it_still_holds.every_trip_at_once
+  of l1
+  options --memory-tails
+  line 14 |   for 0 <= i < 4 every 0 ns:
+  note with a period of 0 every trip is at its first instant together: four peaks, 440, with the rule and without it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10000 peak_qubits_upper_bound=440 services=0,0,0,0,0,440 no-findings
+
+case a_trip_in_flight_is_charged_what_it_still_holds.no_trip_overlaps
+  of l1
+  options --memory-tails
+  line 14 |   for 0 <= i < 4 every 12000 ns:
+  note the trips do not overlap: one cell's peak, 110, with the rule and without it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=46000 peak_qubits_upper_bound=110 services=0,0,0,0,0,110 no-findings
+
+case a_trip_that_rises_late_is_charged_its_later_peak_from_its_start
+  of l4
+  options --memory-tails
+  note the tail never increases: a trip that holds 20 qubits, then 120 from 5,000 to 8,000 ns, is charged 120 until 8,000 ns and 20 after. Three in flight: 120 + 120 + 20 = 260. The trips written out hold 160 at most; without the rule the charge is 360. The rule is exact only for a trip whose level does not rise again
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22000 peak_qubits_upper_bound=260 services=0,0,0,0,0,300 no-findings
+
+case alternatives_are_charged_the_larger_tail_at_each_age
+  of l5
+  options --memory-tails
+  note the trips call `cell` and `short` in turn (`case i%2`). One alternative runs on a trip, and the join holds at most the larger of the two tails at each age: 110 at first, 60 from 3,000 ns (`short` still holds 60), 10 from 6,000 ns. Three in flight: 110 + 60 + 10 = 180, the figure of the four calls written out; 330 without the rule
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22000 peak_qubits_upper_bound=180 services=0,0,0,0,0,330 no-findings

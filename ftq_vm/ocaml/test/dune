@@ -30,3 +30,16 @@
   (glob_files fixtures/*))
  (action
   (run %{exe:vm_equiv.exe} %{exe:../resource_vm.exe} %{exe:../resource_vm.exe} --corpus fixtures --configs default,cm)))
+
+; tail_loops VM: loops against their trips written out, the gate of design T (the tail of a trip,
+; docs/design/VM_PEAK_STAIRCASE.md section 9).  Its own test: the built VM, a fixed seed.
+(executable
+ (name tail_loops)
+ (modules tail_loops)
+ (libraries verdict_json unix))
+
+(rule
+ (alias runtest)
+ (deps ../resource_vm.exe)
+ (action
+  (run %{exe:tail_loops.exe} %{exe:../resource_vm.exe})))

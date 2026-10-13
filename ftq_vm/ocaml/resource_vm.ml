@@ -3125,12 +3125,103 @@ type summary={start:Z.t;finish:Z.t;peak:int;minimum:int;retained:int;services:in
   exact:Symsum.poly option (* the span finish - start, exactly, when it varies with a loop symbol; finish is then its upper bound *);
   select:(Symsum.poly * (Z.t * Symsum.poly) list) option (* a frame that is one symbolic case: selector and each arm's span *);
   envelope:((string * int * string) * Z.t) list (* bounded-table reads charged at their interval's upper end: (table, line, use), how often *);
+  tail:(Z.t * int) list option (* design T (docs/design/VM_PEAK_STAIRCASE.md, section 9): Some [(t_1,u_1); ...; (t_k,u_k)],
+    t_1 = 0, times increasing, levels strictly decreasing, k <= [tail_steps]: at every instant at or after local
+    time t_i the frame holds at most u_i qubits, for every valuation; u_1 is its peak. In the coordinates of
+    [busy]: the frame's own clock for a walked frame, relative to the absorb start for a summary handed to
+    [absorb]. None: nothing is known beyond the peak, and every use takes the peak (always, without
+    `--memory-tails`). *);
   busy:(Z.t * Z.t) option (* the service-busy window [lo, hi): every nonzero service reservation of the
     summary lies inside it, lo a lower bound on its exact start and hi an upper bound on its exact end;
     in the coordinates of [ports.windows] and [ctail] (absolute for a walked frame, relative to the
     absorb start for a summary handed to [absorb]). None: no service is ever reserved. Where no window
     can be derived soundly it is the whole span, the reservation held before windows were kept. *)}
 type summary_t=summary
+(* ---- Design T: the tail of a frame's qubit level (docs/design/VM_PEAK_STAIRCASE.md, section 9) ----
+   A frame in flight is charged what it can still hold at its age, not its peak. A tail is a list
+   of steps (time, level), the first at local time 0, times increasing and levels strictly
+   decreasing: from each step's time on, the frame holds at most that level.
+   Off unless asked for (`--memory-tails`, or FORMALRV_VM_MEMORY_TAILS=1). By default a call's
+   memory is counted in full until the call returns, and a trip's until the trip ends: the rule
+   the verdicts of record were taken under, and the one the cases `call_memory` state
+   (`test_machine_counts_full_call_memory`, `test_boundary_uses_return_not_internal_release`).
+   No frame then computes a tail and every charge is the one before the rule. With the mode, the
+   peak is that of the storage the bodies hold at each instant, as a program with every call and
+   trip written out is charged; the verdict then says `memory_tails: true`. *)
+let memory_tails = ref (Sys.getenv_opt "FORMALRV_VM_MEMORY_TAILS" = Some "1")
+let tail_steps = 8
+(* The level at local time t >= 0: that of the last step at or before t. *)
+let tail_at (steps:(Z.t * int) list) (t:Z.t) : int =
+  List.fold_left (fun u (ti,ui) -> if Z.leq ti t then ui else u) (match steps with (_,u)::_ -> u | [] -> 0) steps
+(* Steps in time order, the first at 0, made strictly decreasing at strictly increasing times: a
+   step that does not go down, or is not later than the step before it, is dropped (the higher
+   level before it stands for longer: a bound stays a bound). *)
+let tail_norm (steps:(Z.t * int) list) : (Z.t * int) list =
+  List.rev (List.fold_left (fun acc (t,u) -> match acc with
+    | (_,v)::_ when u>=v -> acc
+    | (tv,_)::_ when Z.leq t tv -> acc
+    | _ -> (t,u)::acc) [] steps)
+(* At most [tail_steps] steps. A step is merged into the one before it: the higher level then
+   holds until the next step, so a bound stays a bound. A long list is first thinned to the first
+   step at or below each of 63 evenly spaced levels; then the step merged is the one that costs
+   least, (the drop into it) x (the time to the next step), the last step never while another is left. *)
+let tail_cut (steps:(Z.t * int) list) : (Z.t * int) list =
+  let n=List.length steps in
+  if n<=tail_steps then steps else begin
+    let steps=if n<=64 then steps else begin
+      let a=Array.of_list steps in
+      let top=snd a.(0) and bottom=snd a.(n-1) in
+      let keep=Array.make n false in
+      keep.(0)<-true; keep.(n-1)<-true;
+      let i=ref 0 in
+      for j=1 to 62 do
+        let level=top-(top-bottom)/63*j in
+        while !i<n-1 && snd a.(!i)>level do incr i done;
+        keep.(!i)<-true
+      done;
+      List.filteri (fun k _ -> keep.(k)) steps end in
+    let a=ref (Array.of_list steps) in
+    while Array.length !a>tail_steps do
+      let x= !a in
+      let m=Array.length x in
+      let best=ref 1 and best_cost=ref None in
+      for i=1 to m-2 do
+        let cost=Z.mul (Z.of_int (snd x.(i-1) - snd x.(i))) (Z.sub (fst x.(i+1)) (fst x.(i))) in
+        (match !best_cost with Some c when Z.leq c cost -> () | _ -> best:=i; best_cost:=Some cost)
+      done;
+      a:=Array.append (Array.sub x 0 !best) (Array.sub x (!best+1) (m - !best - 1))
+    done;
+    Array.to_list !a end
+(* The tail of a frame, from entries (time, level) in time order, each a bound on what the frame
+   holds from that time until the next entry ([sweep] makes them, one or two for each instant of
+   its events): at local time t the frame holds at most the largest level of the last entry at or
+   before t and of every later one. No step goes below [floor] = max(0, its retained storage),
+   which it holds from its end on. The first step is the peak, from the frame's clock 0.
+   What a level at an instant bounds, exactly: the frame's level after that instant's events, every
+   later level, and every value above the level before the instant that is passed while the
+   instant's events are taken. A value passed at the instant that is not above the level before it
+   is bounded by that earlier level, which the step before bounds. *)
+let tail_of_levels (floor:int) (peak:int) (levels:(Z.t * int) list) : (Z.t * int) list =
+  (* the largest level at or after each instant: built from the last instant backwards, so the
+     result is in increasing time *)
+  let suffix=List.fold_left (fun acc (t,m) -> match acc with
+    | (_,s)::_ -> (t,max s m)::acc
+    | [] -> [t,max floor m]) [] (List.rev levels) in
+  tail_cut (tail_norm ((Z.zero,peak) :: List.filter (fun (t,_) -> Z.sign t>0) suffix))
+(* The same curve read from local time d on: tail'(t) = tail(d + t) for t >= 0. *)
+let tail_shift (d:Z.t) (steps:(Z.t * int) list) : (Z.t * int) list =
+  if Z.sign d<=0 then steps else
+  (Z.zero,tail_at steps d) :: List.filter_map (fun (t,u) -> if Z.gt t d then Some (Z.sub t d,u) else None) steps
+(* Alternatives, one of which runs (a `case`'s arms, a loop body's residue classes): the pointwise
+   maximum of their tails, each read from [shift] on (the join's start, in the arms' coordinates).
+   A maximum of functions that never increase never increases. None when one of them has none:
+   nothing is known of that alternative beyond its peak. *)
+let tail_join (shift:Z.t) (tails:(Z.t * int) list option list) : (Z.t * int) list option =
+  if tails=[] || List.exists (fun x -> x=None) tails then None else
+  let tails=List.map (fun x -> tail_shift shift (Option.get x)) tails in
+  let times=List.sort_uniq Z.compare (List.concat_map (List.map fst) tails) in
+  Some (tail_cut (tail_norm (List.map (fun t -> t,List.fold_left (fun m s -> max m (tail_at s t)) min_int tails) times)))
+
 (* The smallest window holding every given window (exclusive alternatives, residue classes). *)
 let busy_hull l = List.fold_left (fun acc b -> match acc,b with
     | None,x | x,None -> x
@@ -3515,6 +3606,9 @@ let merge_exclusive line (ss:summary list) =
     rwrites=merge (fun s->s.ports.rwrites);rdecodes=merge (fun s->s.ports.rdecodes);
     pf=pf_join (List.map (fun s->(s.ports.pf,s.ports.rwrites)) ss)} in
   cm_alternatives line ss {(List.hd ss) with start;finish;
+    (* design T: one class runs on a trip; the largest of the classes' tails at each time of the
+       body's clock (the classes are frames of one body, in one clock) *)
+    tail=tail_join Z.zero (List.map (fun (s:summary)->s.tail) ss);
     peak=List.fold_left (fun a s -> max a s.peak) 0 ss;
     minimum=List.fold_left (fun a s -> min a s.minimum) 0 ss;retained=0;
     services=Array.init (Array.length (List.hd ss).services) (fun i -> List.fold_left (fun a s -> max a s.services.(i)) 0 ss);
@@ -3522,7 +3616,7 @@ let merge_exclusive line (ss:summary list) =
     ports;obligations=compact_obligations (merge (fun s->s.obligations));exact=None;select=None;
     envelope=envelope_max (List.map (fun s->s.envelope) ss);busy=busy_hull (List.map (fun s->s.busy) ss)}
 let zero ()=Array.make 6 0
-let empty={start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array.make 6 0;ops=Z.zero;bvol=Z.zero;qvol=Z.zero;qbvol=Z.zero;opc=Array.make nopc Z.zero;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls=Z.zero;loops=Z.zero;compressed=false;ports=no_ports;obligations=[];exact=None;select=None;envelope=[];busy=None}
+let empty={start=Z.zero;finish=Z.zero;peak=0;minimum=0;retained=0;services=Array.make 6 0;ops=Z.zero;bvol=Z.zero;qvol=Z.zero;qbvol=Z.zero;opc=Array.make nopc Z.zero;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls=Z.zero;loops=Z.zero;compressed=false;ports=no_ports;obligations=[];exact=None;select=None;envelope=[];busy=None;tail=None}
 let validate_resources=ref true
 let structure_limit = match Sys.getenv_opt "FORMALRV_VM_STRUCTURE_LIMIT" with
   | Some n -> (try int_of_string n with Failure _ -> 2000000) | None -> 2000000
@@ -3645,23 +3739,34 @@ let loc_count_only = Sys.getenv_opt "FORMALRV_VM_LOC_COUNT_ONLY" = Some "1"
 let budget_check line code label actual limit = if actual>limit && not loc_count_only then fail line code (Printf.sprintf "%s: reservation %d exceeds limit %d" label actual limit)
 let budget_check_z line code label actual limit = if Z.gt actual limit && not loc_count_only then
   fail line code (Printf.sprintf "%s: reservation %s exceeds limit %s" label (Z.to_string actual) (Z.to_string limit))
-let sweep ?(bvol=Z.zero) ?(qvol=Z.zero) ?(qbvol=Z.zero) ?(opc=Array.make nopc Z.zero) ?lower events finish ops calls loops compressed =
+let sweep ?(bvol=Z.zero) ?(qvol=Z.zero) ?(qbvol=Z.zero) ?(opc=Array.make nopc Z.zero) ?(profile=false) ?lower events finish ops calls loops compressed =
   let events=List.sort(fun a b->let c=Z.compare a.at b.at in if c<>0 then c else
     let c=compare a.line b.line in if c<>0 then c else compare a.memory b.memory) events in
   let start=match events with e::_->e.at | []->finish in
   let live=ref 0 and peak=ref 0 and minimum=ref 0 and used=zero() and peaks=zero() in
   let blocks_live=ref 0 and vol=ref Z.zero and q_live=ref 0 and qv=ref Z.zero and qb_live=ref 0 and qbv=ref Z.zero in
+  (* design T: what the frame holds from each instant on, newest first: (time, level) entries, see below *)
+  let levels=ref [] in
   let rec run = function
   | []->()
   | e::rest->
     (* Net all same-time service deltas: finishes and starts share a boundary.
        Memory preserves source order; a negative total reveals unmatched frees. *)
     let same,tail=let rec take xs acc=match xs with x::ys when Z.equal x.at e.at->take ys (x::acc) | _->List.rev acc,xs in take rest [e] in
+    let before= !live and top=ref min_int in
     List.iter(fun x->live:=signed_add x.line !live x.memory;
       minimum:=min !minimum !live;
       peak:=max !peak !live;
+      top:=max !top !live;
       Array.iteri(fun i d->used.(i)<-signed_add x.line used.(i) d)x.services;
       blocks_live:= !blocks_live+x.blocks;q_live:= !q_live+x.q;qb_live:= !qb_live+x.qb) same;
+    (* Design T. While the events of one instant are taken, the level passes through the values
+       after each of them. If none is above the level before the instant (the instant only
+       releases), the frame holds at most that earlier level until the instant's last event and
+       its new level from then on: one entry, the new level at the instant. Otherwise the largest
+       value is held at the instant, and the new level from the next nanosecond on (times are
+       whole nanoseconds). *)
+    if profile then levels:=(if !top<=before then [e.at, !live] else [Z.succ e.at, !live;e.at, !top]) @ !levels;
     Array.iteri(fun i n->if n<0 then fail e.line "INTERNAL" "negative service demand";peaks.(i)<-max peaks.(i) n)used;
     (* live blocks times the time to the next event; any still live are charged to the frame's end *)
     (let upto=match tail with y::_ -> Z.sub y.at e.at | [] -> Z.max Z.zero (Z.sub finish e.at) in
@@ -3679,7 +3784,9 @@ let sweep ?(bvol=Z.zero) ?(qvol=Z.zero) ?(qbvol=Z.zero) ?(opc=Array.make nopc Z.
   let busy=List.fold_left (fun acc (e:event) -> if Array.exists ((<>) 0) e.services then
       (match acc with None -> Some (e.at,e.at) | Some (a,b) -> Some (Z.min a e.at,Z.max b e.at)) else acc) None events in
   let busy=Option.map (fun (a,b) -> (match lower with Some t -> Z.min a t | None -> a),b) busy in
-  {start;finish;peak= !peak;minimum= !minimum;retained= !live;services=peaks;ops;bvol=Z.add bvol !vol;qvol=Z.add qvol !qv;qbvol=Z.add qbvol !qbv;opc;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls;loops;compressed;ports=no_ports;obligations=[];exact=None;select=None;envelope=[];busy}
+  {start;finish;peak= !peak;minimum= !minimum;retained= !live;services=peaks;ops;bvol=Z.add bvol !vol;qvol=Z.add qvol !qv;qbvol=Z.add qbvol !qbv;opc;cpk=cm_zero;cpt=cm_zero;ctail=Z.zero;cexp=[];cimp=[];calls;loops;compressed;ports=no_ports;obligations=[];exact=None;select=None;envelope=[];busy;
+   (* design T: only where every event is at its exact time (no moved base: [lower] is then absent) *)
+   tail=(if profile && lower=None then Some (tail_of_levels (max 0 !live) !peak (List.rev !levels)) else None)}
 
 (* The staircase service charge of one region of an `every` loop (proto F1, 2026-10-04; user
    decision of 2026-10-04: every GE2021 result must pass the independent resource VM, and VM
@@ -3747,8 +3854,32 @@ let staircase line duration (w0,w1) (s:summary) (period,n,o,(c0,c1),unit) =
    earliest up and latest down.
    A period of 0 is every trip starting at once (o = n): one step up, one down.
    None (the flat charge stands) unless period >= 0, 1 <= o <= n, unit >= kept, the region's peak is
-   exactly (n-1)*kept + o*unit, and every up-step precedes its down-step. *)
-let memory_staircase line duration (s:summary) (period,n,o,unit,kept,width) =
+   exactly (n-1)*kept + o*unit, and every up-step precedes its down-step.
+   Design T (VM_PEAK_STAIRCASE.md, 9.3 and 9.4). With the body's tail (in the trip's own time: 0 at
+   the trip's start), the trip that is j periods old is charged T(j*period) = max(kept,
+   tail(j*period)) instead of [unit]:
+     +(T(j*period) - kept)       at j*period,                              j = 0 .. o-1,
+     -(T((o-1-k)*period) - kept) at min(duration, width + (n-o+k)*period), k = 0 .. o-1.
+   Soundness. An `every` loop starts trip j exactly j*period after the region's start (the body has
+   a tail only if no base moved in it, and trips laid from a gap base come here without one). Call
+   C_i = T(i*period) the charge of the trip that is i periods old; C_0 = unit. Between two starts
+   the trip charged C_i has an age above i*period and below (i+1)*period, where it holds at most
+   tail(i*period): a tail never increases. At an instant where a trip starts, the trips written
+   out stand in trip order, so the older trips' statements of that instant are taken before the
+   new trip's. While they are taken, the trip charged C_i passes through its level before the
+   instant, through values not above that level, and through values that tail((i+1)*period)
+   bounds (what a step at an instant bounds: [tail_of_levels]); all are at most C_i, and the new
+   trip holds nothing yet: the region is within the charge of the period before. When the new
+   trip's statements are taken, each older trip is at its level after the instant, at most
+   tail((i+1)*period) = C_(i+1), its new charge, and the new trip holds at most unit. So with S
+   trips started and R running the region holds at most S*kept + the sum over i < R of
+   (C_i - kept), whose terms are nonnegative and never increase with i. R <= min(A, o) - D as
+   above. The up-steps add the terms in order of i, and all of them have fired before the first
+   down-step (required below); the down-steps take the terms of the highest i away first, so after
+   D of them the curve holds the o - D largest terms: a bound for any R <= o - D. T <= unit term by
+   term, so the curve is at or below H's. Without a tail, with more than [staircase_groups] trips
+   in flight, or when a clipped down-step would not follow the last up-step: H's steps. *)
+let memory_staircase line duration (s:summary) (period,n,o,unit,kept,width,tail) =
   if Z.sign period<0 || o<1 || n<o || unit<kept || kept<0 || Z.sign width<=0 || Z.sign duration<=0
      || s.peak<>add line (mul line (n-1) kept) (mul line o unit) then None else
   let clip x=Z.min x duration in
@@ -3762,7 +3893,18 @@ let memory_staircase line duration (s:summary) (period,n,o,unit,kept,width) =
       let size=(count+staircase_groups-1)/staircase_groups in
       List.concat (List.init ((count+size-1)/size) (fun g ->
         let first=g*size and last=min count ((g+1)*size)-1 in f first last (last-first+1))) in
-    let flight=if unit=kept then [] else
+    let aged=match tail with
+      | Some ((_,u1)::_ as steps) when o>1 && o<=staircase_groups && u1=unit && Z.lt (up (o-1)) (down 0) ->
+        let part j=max 0 (min unit (tail_at steps (Z.mul (Z.of_int j) period)) - kept) in
+        let parts=Array.init o part in
+        if Array.for_all (fun x -> x=unit-kept) parts then None else Some parts
+      | _ -> None in
+    let flight=match aged with
+      | Some parts ->
+        diag_bump diag_partitions (Printf.sprintf "tail-staircase line %d" line);
+        List.filter (fun (_,dm) -> dm<>0)
+          (List.init o (fun j -> up j,parts.(j)) @ List.init o (fun k -> down k,-parts.(o-1-k)))
+      | None -> if unit=kept then [] else
       grouped o (fun first last k -> [up first,mul line k (unit-kept);down last,-(mul line k (unit-kept))]) in
     let started=if kept=0 then [] else grouped n (fun first _ k -> [up first,mul line k kept]) in
     Some (List.sort (fun (a,x) (b,y) -> let c=Z.compare a b in if c<>0 then c else compare x y) (flight @ started),
@@ -4275,6 +4417,8 @@ let interpret source =
      fail 0 "MODE" "--require-specs: FORMALRV_VM_ACTUAL_SERVICES=1 charges callers measured services, not the printed contracts";
    if !only_statement<>0 then
      fail 0 "MODE" "--require-specs: --statement walks one statement of the program, not the program";
+   if !memory_tails then
+     fail 0 "MODE" "--require-specs: --memory-tails charges a call the storage its body still holds, not its memory in full until it returns";
    if loc_count_only then fail 0 "MODE" "--require-specs: FORMALRV_VM_LOC_COUNT_ONLY=1 skips every budget check";
    if not !validate_resources then fail 0 "MODE" "--require-specs: --bounds-only does not admit allocations and drops borrowed sites from a footprint";
    let literal=function Bin('*',(N _ | Large _),N _) -> true | _ -> false in
@@ -4824,6 +4968,20 @@ let interpret source =
         List.iter (fun (site,t)->pfdq:=(site,Z.add start t,start,owner):: !pfdq) s.ports.pf.dq));
     if s.retained>s.peak then fail line "INTERNAL" "retained storage exceeds private peak";
     let stairs=if Z.sign duration>0 then (match mramp with Some m -> memory_staircase line duration s m | None -> None) else None in
+    (* Design T (VM_PEAK_STAIRCASE.md, 9.5): a child that carries a tail and is laid at its exact
+       time (no base has moved in this frame, so [start] is the child's clock 0 exactly) is charged
+       its decreasing curve instead of a box at its peak: its peak at [start], each lower level from
+       that level's time on, a step at or after the span dropped (from the span's end the caller
+       charges the retained storage, as for the box). In the form of H's steps: the amounts to add,
+       and the level the curve stands at when the span ends. A region of a loop lays its own steps
+       ([mramp]) and carries no tail. *)
+    let stairs=match stairs,s.tail with
+      | None,Some ((_,u1)::rest) when !memory_tails && mramp=None && Z.sign duration>0 && not (has_base ()) && u1=s.peak
+                                     && List.exists (fun (t,_) -> Z.lt t duration) rest ->
+        let steps,last=List.fold_left (fun (acc,prev) (t,u) ->
+          if Z.lt t duration then ((t,u-prev)::acc,u) else (acc,prev)) ([Z.zero,u1],u1) rest in
+        Some (List.rev steps,last)
+      | _ -> stairs in
     if Z.sign duration>0 then (
       (match stairs with
        | None -> event ~cx:(cm_part s.cpk s.peak) start s.peak (zero ()) line
@@ -5087,6 +5245,9 @@ let interpret source =
           (match s.exact with Some w->Symsum.add (Symsum.of_z (Z.sub s.start start)) w
            | None->Symsum.of_z (Z.sub s.finish start))) arms in
         let combined=cm_alternatives line ss {(List.hd ss) with start;finish;
+          (* design T: one arm runs; the join holds at most the largest of the arms' tails at each
+             age, read from the join's start (never the first arm's field) *)
+          tail=tail_join start (List.map (fun (s:summary)->s.tail) ss);
           peak=List.fold_left (fun a s -> max a s.peak) 0 ss;
           minimum=List.fold_left (fun a s -> min a s.minimum) 0 ss;retained=0;
           services=Array.init (Array.length (List.hd ss).services) (fun i -> List.fold_left (fun a s -> max a s.services.(i)) 0 ss);
@@ -5132,7 +5293,7 @@ let interpret source =
       (* Either execute this closed region or skip it. Reserve its entire envelope
          for the all-taken upper bound; no record value is guessed. *)
       absorb_timed line child.start (Z.sub child.finish child.start)
-        {child with cexp=List.map (fun (x,k)->(x,k land 4)) child.cexp;ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;ports={child.ports with windows=List.map(fun (s,f,l)->(s,Z.sub f child.start,Z.sub l child.start))child.ports.windows;
+        {child with cexp=List.map (fun (x,k)->(x,k land 4)) child.cexp;ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;tail=Option.map (tail_shift child.start) child.tail;ports={child.ports with windows=List.map(fun (s,f,l)->(s,Z.sub f child.start,Z.sub l child.start))child.ports.windows;
           rreads=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(Z.sub x child.start,Z.sub y child.start)))child.ports.rraw;
           rwrites=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,Z.sub x child.start))child.ports.rdecodes;
           pf=pf_map Fun.id (fun x->Z.sub x child.start) child.ports.pf}})
@@ -5327,7 +5488,7 @@ let interpret source =
               (Printf.sprintf "trip %s runs %s ns, longer than its declared step %s ns" (Z.to_string !v) (Z.to_string width) (Z.to_string s_v));
             let rel x=Z.sub x child.start in
             absorb_timed line (Z.add child.start !offset) width
-              {child with ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;ports={child.ports with windows=List.map(fun (s,f,l)->(s,rel f,rel l))child.ports.windows;
+              {child with ctail=Z.sub child.ctail child.start;busy=busy_rel child.start child.busy;tail=Option.map (tail_shift child.start) child.tail;ports={child.ports with windows=List.map(fun (s,f,l)->(s,rel f,rel l))child.ports.windows;
                 rreads=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rreads;rraw=List.map(fun (s,(x,y))->(s,(rel x,rel y)))child.ports.rraw;
                 rwrites=List.map(fun (s,x)->(s,rel x))child.ports.rwrites;rdecodes=List.map(fun (s,x)->(s,rel x))child.ports.rdecodes;
                 pf=pf_map Fun.id rel child.ports.pf}};
@@ -5436,7 +5597,7 @@ let interpret source =
             repeat_ports ~span:(Z.max Z.zero (Z.sub horizon width)) line inner symbol first trips width width child.start child.finish child.ports
           else no_ports in
         let cm_er,cm_es,cm_exp,cm_imp=cm_loop ~may:(not numeric) ~seq:true bounds symbol first trips child in
-        let s={child with finish=horizon;peak;retained;ports;obligations=hull_obligations symbol first trips child.obligations;
+        let s={child with finish=horizon;peak;retained;ports;tail=None;obligations=hull_obligations symbol first trips child.obligations;
           cpk=cm_repeat count 1 retained child cm_er cm_es;cexp=cm_exp;cimp=cm_imp;ctail=Z.zero;
           ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=pf_repeat_opc line symbol count child;calls=Z.mul (Z.of_int count) child.calls;
           loops=Z.succ (Z.mul (Z.of_int count) child.loops);compressed=true;envelope=envelope_scale (Z.of_int count) child.envelope;
@@ -5679,7 +5840,7 @@ let interpret source =
             let peak=max peak (max 0 retained) in
             let ports=if !validate_resources then repeat_ports line bounds symbol first count period width child.start child.finish child.ports else no_ports in
             let cm_er,cm_es,cm_exp,cm_imp=cm_loop ~may:(optional<>None) ~seq:(overlap<=1) bounds symbol first count child in
-            let s={child with finish=horizon;peak;retained;ports;obligations=hull_obligations symbol first count child.obligations;
+            let s={child with finish=horizon;peak;retained;ports;tail=None;obligations=hull_obligations symbol first count child.obligations;
               cpk=cm_repeat count (max 1 overlap) retained child cm_er cm_es;cexp=cm_exp;cimp=cm_imp;ctail=Z.max Z.zero (Z.sub child.ctail child.start);
               exact=(match exact_horizon with Some h when not (Symsum.is_const h)->Some h | _->None);
               (* from the first trip's busy start to the last trip's busy end, within the horizon *)
@@ -5697,7 +5858,9 @@ let interpret source =
             (* the memory staircase of this region (H, see [memory_staircase]); not for trips laid
                from a gap base, whose starts are upper bounds *)
             let mramp=if gap_taken () || overlap<1 || child.peak<max 0 child.retained then None
-              else Some (period,count,overlap,child.peak,max 0 child.retained,width) in
+              else Some (period,count,overlap,child.peak,max 0 child.retained,width,
+                         (* design T: the body's tail in the trip's own time (0 at the trip's start) *)
+                         (if !memory_tails then Option.map (tail_shift child.start) child.tail else None)) in
             absorb ?ramp ?mramp line at horizon s
           with
           | (Error(code,_,_)) when code<>"TIME_LIMIT" && code<>"STRUCTURE_LIMIT" && gap_taken () ->
@@ -6357,7 +6520,7 @@ let interpret source =
           a);
         ops:=Z.succ !ops))) nodes in
   walk_nodes env bounds nodes;
-  let summary={(sweep ~bvol:(!bvol) ~qvol:(!qvol) ~qbvol:(!qbvol) ~opc:(!opc) ?lower:!first_moved !events !finish !ops !calls !loops !compressed) with obligations=merge_disjointness (obligation_list pending);
+  let summary={(sweep ~bvol:(!bvol) ~qvol:(!qvol) ~qbvol:(!qbvol) ~opc:(!opc) ~profile:(!memory_tails && not (has_base ())) ?lower:!first_moved !events !finish !ops !calls !loops !compressed) with obligations=merge_disjointness (obligation_list pending);
     envelope= !envelope} in
   let summary=if not !cm_on then summary else (
     (* a program output is read at the program's end *)
@@ -6435,7 +6598,8 @@ let interpret source =
      its complete size prevents its early release from hiding private peaks. *)
   let extra=if ports.private_names=[] then 0 else consumed in
   let pauli pk=Array.mapi (fun i x->if i=0 then Z.add x (Z.of_int (2*extra)) else x) pk in
-  {summary with ports;peak=add 0 summary.peak extra;cpk=pauli summary.cpk;cpt=pauli summary.cpt;opc}
+  {summary with ports;peak=add 0 summary.peak extra;cpk=pauli summary.cpk;cpt=pauli summary.cpt;opc;
+    tail=Option.map (List.map (fun (t,u) -> t,add 0 u extra)) summary.tail}
  and param_walk line stack bounds (g:gadget) name args ranks abstracted =
   try param_walk_once line stack bounds g name args ranks abstracted
   with Retry_param d when d=List.length stack+1 -> param_walk line stack bounds g name args ranks abstracted
@@ -6837,6 +7001,9 @@ let json_int n=string_of_int n
 let obj fields="{"^String.concat "," (List.map(fun(k,v)->json_string k^":"^v)fields)^"}"
 (* Fields a new option adds to the report, also to a refusal's. Empty without the options. *)
 let verdict_extras : (string * string) list ref = ref []
+(* `--memory-tails` changes what a verdict's peak means (see [memory_tails]): a verdict taken with
+   it says so; one taken without it has no such field. *)
+let mode_extras () = if !memory_tails then ["memory_tails","true"] else []
 let provenance_fields : (string * string) list ref = ref []
 let contracts_json () = obj (List.map (fun (name,m)->name,obj (["instances",json_int m.cinstances;"symbolic_instances",json_int m.csymbolic;
     "qubits",(if m.cmeasured>0 then Z.to_string m.cfoot else "null");
@@ -7044,6 +7211,7 @@ let () =
    "--stored-tables",Arg.String (fun s->cm_on:=true;cm_stored:=split s),"declared tables held in classical memory for the whole run: \"T, ...\" (default: generated, not charged)";
    "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission";
    "--statement",Arg.Set_int only_statement,"walk the program's K-th top-level statement only (1 is the first), as written: a piece of the listing for a localized audit; the verdict then has program_statement \"K/N\" and is not the listing's (--require-specs refuses it)";
+   "--memory-tails",Arg.Set memory_tails,"charge a call, and a loop's trip in flight, the storage its body still holds at its age instead of its peak until it ends (docs/design/VM_PEAK_STAIRCASE.md section 9; also FORMALRV_VM_MEMORY_TAILS=1); the verdict then has memory_tails: true";
    "--require-specs",Arg.Set require_specs,"default-mode verdict on the printed contracts only: every called gadget has a complete constant contract, and every printed contract was checked against a body";
    "--machine",Arg.Set_string machine_file,"the machine input file: the listing's machine block and factory contracts must equal it";
    "--report-contracts",Arg.Set report_contracts,"add the per-gadget measurements (contracts, unreached_gadgets) to the report, as --require-specs does, with no other effect";
@@ -7132,7 +7300,7 @@ let () =
     "protocol_findings",pf_json (Some (s,lifetimes)) ]
     @ (if !cm_on then ["classical_memory_peak_bits",Z.to_string !cm_total;"syndrome_register_peak_bits",Z.to_string !cm_backlog;
         "classical_memory_breakdown",obj !cm_breakdown] else [])
-    @ !verdict_extras
+    @ !verdict_extras @ mode_extras ()
     @ (if !provenance_fields=[] then [] else ["provenance",obj (!provenance_fields
         (* the maintenance mode the listing declares (null: none declared; null in a refusal raised before the listing was read) *)
         @ ["maintenance",(match !maintenance_declared with Some m -> json_string m | None -> "null")])])
@@ -7167,7 +7335,7 @@ let () =
    print_endline(obj(["status",json_string "ERROR";"mode",json_string "resource-only-upper-bound";"source",json_string !file;
      "code",json_string code;"message",json_string message;"line",json_int line;"cpu_seconds",Printf.sprintf "%.6f"(Sys.time()-.started);
      "protocol_findings",pf_json None]
-     @ !verdict_extras
+     @ !verdict_extras @ mode_extras ()
     @ (if !provenance_fields=[] then [] else ["provenance",obj (!provenance_fields
         (* the maintenance mode the listing declares (null: none declared; null in a refusal raised before the listing was read) *)
         @ ["maintenance",(match !maintenance_declared with Some m -> json_string m | None -> "null")])])
