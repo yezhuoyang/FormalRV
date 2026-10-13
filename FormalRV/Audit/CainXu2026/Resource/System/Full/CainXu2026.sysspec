@@ -137,7 +137,7 @@ spec cxMultiplyAdd:
 spec cxMultiplication:
   resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
 spec cxModExp:
-  resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
+  resource { qubits: 1000000000000 total, runtime: 100000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
 spec cxIQFTRead:
   resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
 spec cxIQFT:
@@ -145,4 +145,4 @@ spec cxIQFT:
 spec cxExpMeasure:
   resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, gates: 1000000000000 total, factories: 1160 total, decoders: 1000000000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ancilla_bandwidth: 1000000 qubits/us }
 spec program:
-  resource { qubits: 1000000000000 total, runtime: 4000000000000000000 ns, qubits_min: 0 total, runtime_min: 0 ns }
+  resource { qubits: 1000000000000 total, runtime: 101000000000000000000 ns, qubits_min: 0 total, runtime_min: 0 ns }

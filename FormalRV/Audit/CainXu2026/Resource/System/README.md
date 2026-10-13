@@ -35,7 +35,7 @@ recorded what it read:
 |---|---|
 | `CainXu2026.qec`, the installed stage, joined | `e0363e2d24492dbb8153ef5f94d96141` |
 | `Full/CainXu2026.machine` | `486a36fb68b275f59da283dbbfc23a94` |
-| `Full/CainXu2026.sysspec` | `11481faa43663ee09b8469eb56d5fd2a` |
+| `Full/CainXu2026.sysspec` | `11481faa43663ee09b8469eb56d5fd2a` (the file of that day; with the two runtimes raised on the evening of 2026-10-12 it is `f92f628ce84892a0369c8d2235eb6d93`) |
 | `Full/CainXu2026.paper_point.inputs` | `c796337347460e046836e3468dd25c16` |
 
 The listing: 706,115,555 bytes, 7,453,581 lines, md5 `0d49e288a71c4f7ba6664048fd418930`; a second compile of the
@@ -117,7 +117,7 @@ What the verdict says. The exponentiation as scheduled is bounded at 9.955·10^1
 years. Every gadget's contract and the program's give 4·10^18 ns (127 years) as their runtime limit
 (`Full/CainXu2026.sysspec`); that number was the largest round one a contract could state, because the VM of
 the run and the compiler both read a contract's runtime as a native integer (the VM reads it as a natural of
-any size since `f440548b`; the compiler's reader does not yet). So the refusal is of the runtime, and no
+any size since `f440548b`, the compiler since `f25614a8`). So the refusal is of the runtime, and no
 contract could have admitted it. The inverse Fourier transform, the exponent measurement and the program's end
 were not reached, and a refusal carries no peak-qubit count.
 
@@ -127,6 +127,50 @@ were not reached, and a refusal carries no peak-qubit count.
 | Its checks before this run | its own suite (3,069 rows and cases), 2,800 corpus pairs and 5,436 randomized listings against the VM before the changes, 1,000 generated listings seven ways, a second session's review. Gidney2025's current point: the recorded runtime and qubit peak, and only the work counters differ with the loop names fresh and with the four changes switched off. GidneyEkera2021: the landed VM's verdict in every field but the work counters |
 | On this program's own nesting | the listing from the exponentiation on, cut to 178 arms a ladder, at one multiplication of one window with an 11-trip inverse transform: as built, in self-check mode (no difference reported), with the four changes off, and on the VM without any of the new code, the verdicts are equal in all 18 compared fields (`RESOURCE_VALIDATED` each time; 556, 837, 1,042 and 1,135 cpu-s) |
 | Owed | the comparison on the full-size listing; the Lean restatement of the one-zone row |
+
+## The raised limits and the audit in steps (2026-10-12, evening)
+
+The owner decided that the two limits the paper point exceeds are raised. `Full/CainXu2026.sysspec` now gives
+`cxModExp` 10^20 ns (about 3,169 years) and the program 1.01·10^20 ns (about 3,200 years); every other contract
+keeps 4·10^18 ns. The first number is the VM's bound of the exponentiation (9.955·10^19 ns) with a margin; the
+second adds what step 2 below gives for the transform and the measurement (3.5·10^17 ns) and what the reduced
+points leave for the preparations (below 10^17 ns), with a margin. They state what the
+compiled schedule takes, the serial schedule's 3,155 years and not the paper's 97 days. The refusal above was
+under the old limits; it stays the verdict of record until a run under the new ones has ended.
+
+The recipe has two more options (`scripts/regenerate_paper_listings.py`; `docs/design/QEC_TO_SYS_PASSES.md`,
+4.6a). `distance-loops` prints the inverse transform's read gadget so that a rotation's word is read at the
+distance between its two wires, the last 30 distances in a loop of their own. `call-ranges` prints `cxIQFT`'s
+loop over the wires as 11 ranges, on each of which the read gadget does one thing. Without them the VM walks
+the transform's rotations one by one, about 13 hours by the VM lane's measurements. With `call-ranges` the
+listing is the listing of the paper point: its cuts (1, 30, 31, 1476, 1506, 2026, 2056, 2057, 2956, 2986) are
+literals chosen there. It is the same program at every point; a compile at another point prints other cuts.
+
+The audit goes by steps since that evening (owner). A part of the program is compiled as a program of its own,
+from the same source with a reduced `main`, and walked at the arguments it has at the paper point; the whole
+program is run once at the end.
+
+| Step | Program | Listing | VM at the paper point |
+|---|---|---|---|
+| 1 | the program up to the end of the exponentiation | the one-zone listing above (`ec4a7ec0…`) | refused at the old limit with the bound 99,553,134,567,845,640,000 ns (the verdict above); with the limit lifted by hand in a copy cut to 200 arms a ladder, `cxModExp` is accepted (a scout, ended in the transform by a halt of the machine) |
+| 2 | `cxIQFT`, `cxExpMeasure` and the final measurement loop, its records from 0 | 679,778,010 bytes, md5 `6554f021436491f0b742e4d770ed1451`, compiled with the two options in 672 s; report without a refusal (L2 66 census entries equal the demand and 10 exceed it, L3 0 open, C6 0 not proved) | on its cut to 200 arms a ladder (a scout): `RESOURCE_VALIDATED`, runtime bound 350,094,495,768,302,000 ns (11.1 years), peak 381,403 qubits, no gadget contract inferred, findings complete; 82 minutes, 4.0 GB |
+| 3 | the coset preparations and the Hadamards | not compiled alone | walked inside every whole-program run above |
+| 4 | the whole program under the raised limits, with the two options | 753,251,664 bytes, 7,461,659 lines, md5 `d6405bac9492a6eca4f8d088fbaf2928`, compiled in 1,215 s; report without a refusal (L2 324 equal and 44 exceed, L3 0 open, C6 trips 0 not proved and 1,218 unverified, the figures of the compile above; allocation check not run) | started 2026-10-12 23:54 on all arms; no verdict yet |
+
+What these rest on.
+- Steps 2 and 4 are compiled from the one-zone stages of branch `cainxu-one-zone`, which are not in this folder
+  yet (see above), by builds of the compiler made before `call-ranges` (`362a86e1`) landed, step 2's also before
+  `distance-loops` (`2cc8093b`) did. A listing counts once the landed compiler reproduces it byte for byte.
+- The VM is the shared branch's at `3d480de4`.
+- A listing cut to 200 arms is another program. Its verdict says that the compiled form is walked to the
+  program's end; it gives no figure of the whole listing.
+- The allocation check (C5) does not prove the frames of the printed ranges apart and searches each: 746 s on
+  step 2's two cut units, where allocation, its keep and its check took 21 s together for the whole uncut
+  program. It is a check of the compiler on itself and changes no byte of a listing.
+
+The transform still takes the VM 80 minutes on 200 arms. The generated two-wire rotation items use the
+indicator "the two wires differ" as a loop count, which makes every pair of wires a walk of its own (the VM
+lane's finding of the same evening, on GidneyEkera2021's transform as well).
 
 ## Reduced points that validate
 
