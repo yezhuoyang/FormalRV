@@ -19,8 +19,8 @@
                printed, `true`, `false`, `null`, or `<absent>` for a field the verdict lacks.
                `path<=N` and `path>=N` bound a field that is a whole number, N one too, without
                a sign (for a count that may move without the verdict moving).
-               Short forms: `no-findings` (the five rule counts of `protocol_findings` are 0),
-               `only:RULE` (the four other rule counts are 0), and `services=G,F,D,C,R,A` (the six
+               Short forms: `no-findings` (the six rule counts of `protocol_findings` are 0),
+               `only:RULE` (the five other rule counts are 0), and `services=G,F,D,C,R,A` (the six
                fields of `service_reservations`: max_parallel_gates, factories, decoders,
                classical_data_bandwidth, qubit_routing_bandwidth, ancilla_bandwidth)
 
@@ -64,7 +64,9 @@ open Verdict_json
 
 let words s = List.filter (( <> ) "") (String.split_on_char ' ' s)
 
-let rules = [ "gate_without_route"; "read_before_decode"; "read_unwritten"; "syndrome_never_decoded"; "record_overwrite" ]
+let rules =
+  [ "gate_without_route"; "read_before_decode"; "read_unwritten"; "syndrome_never_decoded"; "record_overwrite";
+    "record_rewritten_before_read" ]
 
 (* The short forms written out as path=value pairs. *)
 let expand pair =

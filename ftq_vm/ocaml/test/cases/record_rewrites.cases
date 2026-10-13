@@ -1,0 +1,209 @@
+listing l1
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= i < 3 every 1000 ns:
+|     @0 ns  measure  basis=Z  data[i]  -> c[0]
+|     @400 ns  c[0] -> decode_syndrome  rounds=1
+|     @5000 ns  c[0] -> pauli_frame_update  Z data[i]
+
+listing l2
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @400 ns  c[0] -> decode_syndrome  rounds=1
+|   @5000 ns  c[0] -> pauli_frame_update  Z data[0]
+|   @1000 ns  measure  basis=Z  data[1]  -> c[0]
+|   @1400 ns  c[0] -> decode_syndrome  rounds=1
+|   @6000 ns  c[0] -> pauli_frame_update  Z data[1]
+|   @2000 ns  measure  basis=Z  data[2]  -> c[0]
+|   @2400 ns  c[0] -> decode_syndrome  rounds=1
+|   @7000 ns  c[0] -> pauli_frame_update  Z data[2]
+
+listing l3
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget trip[data: 8, ancilla: 4, c: 8, syndrome: 8](i, r) spans 5050 ns:
+|   @0 ns  measure  basis=Z  data[i]  -> c[r]
+|   @400 ns  c[r] -> decode_syndrome  rounds=1
+|   @5000 ns  c[r] -> pauli_frame_update  Z data[i]
+| program[data: 8, ancilla: 4, c: 8, syndrome: 8]:
+|   for 0 <= i < 3 every 1000 ns:
+|     @0 ns  call trip(i, 0)
+
+case a_later_trip_rewrites_the_record
+  of l1
+  note three trips a microsecond apart; each measures a qubit into c[0], decodes it and reads it 5 microseconds after its start. By then the two later trips have measured into c[0] again and their writes are complete: the first trip's read, and the second's, see the last trip's value. Nothing refuses (every producer issued by a read is complete by it); the report counts the 2 bits read after a later trip wrote them again
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
+
+case a_later_trip_rewrites_the_record.each_trip_its_own_cell
+  of l1
+  line 9 |     @0 ns  measure  basis=Z  data[i]  -> c[i]
+  line 10 |     @400 ns  c[i] -> decode_syndrome  rounds=1
+  line 11 |     @5000 ns  c[i] -> pauli_frame_update  Z data[i]
+  note the same schedule with a cell per trip: no bit is written twice
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 no-findings
+
+case a_later_trip_rewrites_the_record.trips_that_follow_one_another
+  of l1
+  line 8 |   for 0 <= i < 3 every 6000 ns:
+  note a trip every 6 microseconds: the next trip's write is issued after this trip's read. The cell is written again (record_overwrite) and no read is late
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=0
+
+case a_later_trip_rewrites_the_record.a_step_loop
+  of l1
+  line 8 |   for 0 <= i < 3 step 5050 ns:
+  note a step loop's trips follow one another
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15150 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=0
+
+case a_later_trip_rewrites_the_record.complete_at_the_read
+  of l1
+  line 8 |   for 0 <= i < 3 every 2600 ns:
+  note a trip every 2600 ns: the next trip's write is complete at 2900 ns of this trip's clock and its decode at 5000 ns, the time of the read. Complete by the read, so nothing refuses and the read is counted (one later trip per read)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10250 peak_qubits_upper_bound=8 services=0,0,2,40,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
+
+case a_later_trip_rewrites_the_record.in_progress_at_the_read
+  of l1
+  line 8 |   for 0 <= i < 3 every 2601 ns:
+  note one nanosecond later the next trip's decode is still in progress at the read: the refusing check's case (a producer issued by the read must be complete by it)
+  expect status=ERROR code=RECORD_UNDECODED line=8
+
+case written_out_in_the_order_of_the_trips
+  of l2
+  note the three trips of `a_later_trip_rewrites_the_record` written out trip after trip, each statement with its time. A frame's statements are numbered in the order they are written in: a write of a later statement that is issued by a read is complete by it, and the read may see it. The same 2 bits
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,2,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
+
+case written_out_in_the_order_of_the_trips.in_the_order_of_time
+  of l2
+  drop 10
+  drop 13
+  after 15 |   @5000 ns  c[0] -> pauli_frame_update  Z data[0]
+  after 15 |   @6000 ns  c[0] -> pauli_frame_update  Z data[1]
+  note the same statements with the three reads written after the three writes: as written, each read means the last value, which is what it sees
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,2,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=0
+
+case written_out_in_the_order_of_the_trips.written_later_and_run_earlier
+  of l2
+  drop 14-16
+  line 8 |   @3000 ns  measure  basis=Z  data[0]  -> c[0]
+  line 9 |   @3400 ns  c[0] -> decode_syndrome  rounds=1
+  line 10 |   @6000 ns  c[0] -> pauli_frame_update  Z data[0]
+  line 11 |   @0 ns  measure  basis=Z  data[1]  -> c[0]
+  line 12 |   @400 ns  c[0] -> decode_syndrome  rounds=1
+  line 13 |   @2500 ns  c[0] -> pauli_frame_update  Z data[1]
+  note the second group of statements is written after the first and runs before it: its write and its decode are complete before the first group's measurement is issued, which writes the cell in full before the first group's read. Not counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=1 protocol_findings.record_rewritten_before_read.count=0
+
+case a_later_call_rewrites_the_record
+  of l3
+  note the trip as a gadget, called in the loop: the body's ports are the call's
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
+
+case a_later_call_rewrites_the_record.calls_written_out
+  of l3
+  line 12 |   @0 ns  call trip(0, 0)
+  line 13 |   @1000 ns  call trip(1, 0)
+  after 13 |   @2000 ns  call trip(2, 0)
+  note three calls written out: a child's read port against the write ports of the calls written after it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
+
+case a_later_call_rewrites_the_record.a_cell_per_call
+  of l3
+  line 13 |     @0 ns  call trip(i, i)
+  note a cell per call: nothing is written twice
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 no-findings
+
+listing l4
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget two[data: 8, ancilla: 4, c: 16, syndrome: 8](a, b) spans 5050 ns:
+|   @1000 ns  measure  basis=Z  data[0]  -> c[a]
+|   @1400 ns  c[a] -> decode_syndrome  rounds=1
+|   @5000 ns  c[a] -> pauli_frame_update  Z data[0]
+|   @4000 ns  measure  basis=Z  data[1]  -> c[b]
+| program[data: 8, ancilla: 4, c: 16, syndrome: 8]:
+|   @0 ns  call two(0, 4)
+|   @6000 ns  call two(1, 5)
+|   @12000 ns  call two(2, 6)
+
+case cells_of_two_formals
+  of l4
+  note a gadget that reads `c[a]` after a statement written later has measured into `c[b]`: two address shapes, which a frame does not compare. Without the rule the pair is left out and said so (pairs_not_compared), and nothing else of the verdict depends on it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 no-findings protocol_findings.record_rewritten_before_read.pairs_not_compared=1
+
+case cells_of_two_formals.one_call_on_the_same_cell
+  of l4
+  line 15 |   @12000 ns  call two(2, 2)
+  note the third call gives both formals the same cell. Without the rule the gadget keeps its summary and the pair stays left out: the count misses the read and pairs_not_compared says that it may (the rule decides it: `the_rule_of_record_order.cells_of_two_formals_on_one_cell`)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 no-findings protocol_findings.record_rewritten_before_read.pairs_not_compared=1
+
+case the_rule_of_record_order
+  of l1
+  options --record-order
+  note with `--record-order` the count is a rule: the loop is cut to single trips, the frame compares them as written-out statements and refuses the first read that sees a later trip's measurement
+  expect status=ERROR code=RECORD_REWRITTEN line=8
+
+case the_rule_of_record_order.each_trip_its_own_cell
+  of l1
+  options --record-order
+  line 9 |     @0 ns  measure  basis=Z  data[i]  -> c[i]
+  line 10 |     @400 ns  c[i] -> decode_syndrome  rounds=1
+  line 11 |     @5000 ns  c[i] -> pauli_frame_update  Z data[i]
+  note a cell per trip: validated, the loop is not cut
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 no-findings
+
+case the_rule_of_record_order.written_out
+  of l2
+  options --record-order
+  note the trips written out trip after trip: refused
+  expect status=ERROR code=RECORD_REWRITTEN line=13
+
+case the_rule_of_record_order.written_out_in_the_order_of_time
+  of l2
+  options --record-order
+  drop 10
+  drop 13
+  after 15 |   @5000 ns  c[0] -> pauli_frame_update  Z data[0]
+  after 15 |   @6000 ns  c[0] -> pauli_frame_update  Z data[1]
+  note the three reads written after the three writes: each read means the last value: validated
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,2,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=0
+
+case the_rule_of_record_order.a_cell_named_two_ways
+  of l1
+  options --record-order
+  line 8 |   for 0 <= i < 3 every 9000 ns:
+  line 9 |     @600 ns  measure  basis=Z  data[i]  -> c[i]
+  line 10 |     @6000 ns  c[0] -> pauli_frame_update  Z data[i]
+  line 11 |     @4500 ns  measure  basis=Z  data[i + 4]  -> c[i]
+  note trips that follow one another; in each, a read of `c[0]` is written before a second measurement into `c[i]` that runs before it. On the first trip the two are one cell. The body's frame holds the loop's index as a symbol and cannot compare the two address shapes: the loop is asked to partition, and the first trip, walked with its number, is refused
+  expect status=ERROR code=RECORD_REWRITTEN line=10
+
+case the_rule_of_record_order.cells_of_two_formals_on_one_cell
+  of l4
+  options --record-order
+  line 15 |   @12000 ns  call two(2, 2)
+  note the gadget of `cells_of_two_formals` called once with both formals on one cell: the obligation fails for that call, the gadget is walked with the numbers and refused
+  expect status=ERROR code=RECORD_REWRITTEN line=10
+
+case the_rule_of_record_order.cells_of_two_formals
+  of l4
+  options --record-order
+  note with the rule the two cells are taken as apart under an obligation, which each of the three calls meets: validated on the gadget's one summary, no pair left out
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 no-findings protocol_findings.record_rewritten_before_read.pairs_not_compared=0

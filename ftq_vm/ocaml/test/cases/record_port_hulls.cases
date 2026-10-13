@@ -1,0 +1,24 @@
+listing l1
+| machine { qubits: 2048 total, factories: 2 total, max_parallel_gates: 2048 total, decoders: 4 total, classical_data_bandwidth: 100000000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 2048 total, runtime: 100000 ns }
+| program[data: 1024, ancilla: 4, c: 1024, syndrome: 8]:
+|   for 1 <= S < 9 every 2000 ns:
+|     for 0 <= r < 8 every 100 ns:
+|       @0 ns  measure  basis=Z  data[8*S + r]  -> c[8*S + r - 8]
+|       @350 ns  c[8*S + r - 8] -> pauli_frame_update  X data[8*S + r]
+
+case a_port_hull_ends_at_its_last_cell
+  of l1
+  note eight trips 100 ns apart, each measuring into its own record cell and reading that cell after its own write is complete, under a loop whose index is in the address: the cell is `c[8*S + r - 8]`, an address with a negative constant part. A read that a write of its own frame covers leaves as one port per address shape, the hull of its cells. The hull ends at its last cell, below address 0 too: the port is the one cell, the next trips' cells are not in it, and the loop is validated (a hull that reached to address 0 would hold them and refuse the loop with RECORD_NOT_READY)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15100 peak_qubits_upper_bound=1024 services=0,0,0,80,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=64 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0 summary_nodes_visited<=8
+
+case a_port_hull_ends_at_its_last_cell.the_same_cells_from_zero
+  of l1
+  line 10 |       @0 ns  measure  basis=Z  data[8*S + r]  -> c[8*S + r]
+  line 11 |       @350 ns  c[8*S + r] -> pauli_frame_update  X data[8*S + r]
+  note the same loops with the cells 8 higher (no negative constant part): validated before and after, the same figures
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15100 peak_qubits_upper_bound=1024 services=0,0,0,80,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=64 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0

@@ -1,0 +1,325 @@
+listing r1
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget g[data: 8, ancilla: 4, c: 16, syndrome: 8](a, b) spans 5050 ns:
+|   @0 ns  measure  basis=Z  data[0]  -> c[a]
+|   @5000 ns  c[a] -> pauli_frame_update  Z data[1]
+|   @0 ns  measure  basis=Z  data[2]  -> c[b]
+|   @0 ns  measure  basis=Z  data[3]  -> c[b + 4]
+|   @5000 ns  c[b] -> pauli_frame_update  Z data[4]
+| program[data: 8, ancilla: 4, c: 16, syndrome: 8]:
+|   @0 ns  call g(6, 4)
+|   @4900 ns  measure  basis=Z  data[5]  -> c[5]
+
+listing r2
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget g[data: 8, ancilla: 4, c: 16, syndrome: 8](b) spans 5050 ns:
+|   @100 ns  c[7] -> pauli_frame_update  Z data[0]
+|   @5000 ns  c[b] -> pauli_frame_update  Z data[1]
+|   @1000 ns  measure  basis=Z  data[2]  -> c[6]
+|   @1000 ns  measure  basis=Z  data[3]  -> c[8]
+| program[data: 8, ancilla: 4, c: 16, syndrome: 8]:
+|   @0 ns  call g(7)
+|   @2000 ns  measure  basis=Z  data[4]  -> c[7]
+
+listing r3
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   @0 ns  measure  basis=Z  data[0]  -> c[0]
+|   @400 ns  c[0] -> decode_syndrome  rounds=1
+|   @5000 ns  c[0] -> pauli_frame_update  Z data[2]
+|   @1000 ns  measure  basis=Z  data[1]  -> c[0]
+
+listing r4
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   for 0 <= i < 4 every 1000 ns:
+|     @5000 ns  c[0] -> pauli_frame_update  Z data[i]
+|   @0 ns  measure  basis=Z  data[8]  -> c[0]
+
+listing r5
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   for 0 <= i < 3 every 100 ns:
+|     @0 ns  measure  basis=Z  data[i]  -> c[2*i]
+|     @5000 ns  c[2*i] -> pauli_frame_update  Z data[i + 8]
+|   for 0 <= j < 3 every 100 ns:
+|     @1000 ns  measure  basis=Z  data[j + 16]  -> c[2*j + 1]
+|     @6000 ns  c[2*j + 1] -> pauli_frame_update  Z data[j + 24]
+
+listing r6
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| gadget g[data: 256, ancilla: 4, c: 64, syndrome: 8](a, q) spans 5050 ns:
+|   for 0 <= i < 3 every 0 ns:
+|     @5000 ns  c[a + i] -> pauli_frame_update  Z data[q + 2*i]
+|     @0 ns  measure  basis=Z  data[q + 2*i + 1]  -> c[a + 2*i]
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   @0 ns  call g(0, 0)
+|   @6000 ns  call g(8, 6)
+|   @12000 ns  call g(16, 12)
+|   @18000 ns  call g(24, 18)
+|   @24000 ns  call g(32, 24)
+|   @30000 ns  call g(40, 30)
+
+case a_hull_is_not_its_cells
+  of r1
+  note a gadget reads `c[a]` after statements written later have measured into `c[b]` and `c[b + 4]`; the call gives a = 6, b = 4, a cell between the two. The hull of the later producers holds `c[6]`, no producer does. Without the rule the pair of shapes is left out (pairs_not_compared) and nothing else moves
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5200 peak_qubits_upper_bound=8 services=0,0,0,44,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=2 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0
+
+case a_hull_is_not_its_cells.with_the_rule
+  of r1
+  options --record-order
+  note with the rule the read is taken as apart from each producer of the other shape, cell range by cell range: both obligations hold at (6, 4) and the program is validated
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5200 peak_qubits_upper_bound=8 services=0,0,0,44,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=2 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0 protocol_findings.record_rewritten_before_read.pairs_not_compared=0
+
+case a_call_reads_what_a_later_statement_writes
+  of r2
+  note a gadget reads `c[b]` at 5000 ns; the call gives b = 7, and the statement written after the call measures into `c[7]` at 2000 ns. Every producer issued by a read is complete by it, so nothing refuses; the read sees a value written later in the program: 1 bit
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5050 peak_qubits_upper_bound=8 services=0,0,0,24,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=1 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=1
+
+case a_call_reads_what_a_later_statement_writes.with_the_rule
+  of r2
+  options --record-order
+  note refused with the rule
+  expect status=ERROR code=RECORD_REWRITTEN line=13
+
+case a_decode_does_not_hide_a_later_write
+  of r3
+  note a measurement, its decode, a value read, and a second measurement into the same cell that is written after the read and runs before it. The decode, an earlier statement, completes after the second measurement; writes and decodes are compared apart, so the read's last write is still the later statement's: 1 bit
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5050 peak_qubits_upper_bound=256 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=1 protocol_findings.record_rewritten_before_read.count=1
+
+case a_loop_of_reads_is_one_port
+  of r4
+  note four trips read `c[0]`, and a statement written after the loop measures into it before them. The loop's reads reach the frame as one port: its cell counts once, where the four reads written out count 4
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8050 peak_qubits_upper_bound=256 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=1
+
+case interleaved_cells_of_two_loops
+  of r5
+  note two loops on interleaved cells (even, odd), the second written later and writing before the first one reads. No cell is written twice; a loop's port is the hull of its cells, so the first loop's reads meet the second's hull: the count leans up (4), and the rule refuses this program
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6250 peak_qubits_upper_bound=256 services=0,0,0,120,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=6 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=4 protocol_findings.record_rewritten_before_read.count=4
+
+case two_strides_of_one_formal
+  of r6
+  note a loop in a gadget reads `c[a + i]` and writes `c[a + 2*i]`: the two shapes differ in the loop's index, not in a formal. No obligation can decide that; without the rule the pair is left out (pairs_not_compared) and the gadget keeps its one summary for six calls
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35050 peak_qubits_upper_bound=256 services=0,0,0,60,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=18 protocol_findings.read_unwritten.count=18 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0 protocol_findings.record_rewritten_before_read.pairs_not_compared>=1 summary_nodes_visited<=9
+
+case two_strides_of_one_formal.with_the_rule
+  of r6
+  options --record-order
+  note with the rule the loop is asked to partition; on its first trip the two cells are one and the read sees the later measurement: refused
+  expect status=ERROR code=RECORD_REWRITTEN line=9
+
+listing s1
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| gadget g[data: 256, ancilla: 4, c: 64, syndrome: 8](b) spans 5550 ns:
+|   for 0 <= i < 2 every 500 ns:
+|     @5000 ns  c[b] -> pauli_frame_update  Z data[2*i]
+|     @0 ns  measure  basis=Z  data[2*i + 1]  -> c[2*i + 6]
+|   @1000 ns  c[7] -> pauli_frame_update  Z data[4]
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   @2000 ns  measure  basis=Z  data[5]  -> c[7]
+|   @0 ns  call g(7)
+
+listing s2
+| machine { qubits: 20000 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 20000 total, runtime: 100000000000 ns }
+| program[data: 40, ancilla: 4, c: 64, syndrome: 8]:
+|   for 0 <= i < 16 every 1000 ns:
+|     @0 ns  measure  basis=Z  data[2*i]  -> c[i % 2]
+|     @1500 ns  c[i % 2] -> pauli_frame_update  Z data[2*i + 1]
+
+listing s3
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   for 0 <= i < 4 every 100000 ns:
+|     for 0 <= j < i step 6000 + j ns:
+|       @5000 ns  c[2*j] -> pauli_frame_update  Z data[8*i + 2*j]
+|       @0 ns  measure  basis=Z  data[8*i + 2*j + 1]  -> c[5 - 2*j]
+
+listing s4
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   @0 ns  measure  basis=Z  data[0]  -> source c[0]
+|   @5000 ns  source c[0] -> pauli_frame_update  Z data[2]
+|   @1000 ns  measure  basis=Z  data[1]  -> source c[0]
+
+listing s5
+| machine { qubits: 200000 total, factories: 2 total, max_parallel_gates: 100000 total, decoders: 100000 total, classical_data_bandwidth: 100000000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 200000 total, runtime: 100000000000 ns }
+| program[data: 40, ancilla: 4, c: 10, syndrome: 8]:
+|   for 0 <= i < 4 every 6000 ns:
+|     for 0 <= j < 4 every 0 ns:
+|       @5000 ns  c[2*i] -> pauli_frame_update  Z data[8*i + 2*j]
+|       @0 ns  measure  basis=Z  data[8*i + 2*j + 1]  -> c[2*j + 1]
+
+listing s6
+| machine { qubits: 200000 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 200000 total, runtime: 100000000000 ns }
+| program[data: 8202, ancilla: 4, c: 16396, syndrome: 8]:
+|   for 0 <= i < 4097 every 1000 ns:
+|     @0 ns  measure  basis=Z  data[2*i]  -> c[2*i + 1]
+|     @1500 ns  c[4*i] -> pauli_frame_update  Z data[2*i + 1]
+
+listing s7
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| gadget w[data: 256, ancilla: 4, c: 64, syndrome: 8](a, q) spans 4300 ns:
+|   @4000 ns  measure  basis=Z  data[q]  -> c[a]
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   @0 ns  call w(0, 0)
+|   @5000 ns  c[0] -> pauli_frame_update  Z data[1]
+|   @1000 ns  measure  basis=Z  data[2]  -> c[0]
+
+case a_loop_in_a_gadget_against_a_formal
+  of s1
+  options --record-order
+  note a loop in a gadget writes `c[2*i + 6]` and reads `c[b]`; the call gives b = 7, between the two cells written. With the rule the read of each trip and the later trips' writes are taken as apart under an obligation trip by trip (a loop of at most 16 trips), which holds: validated
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5550 peak_qubits_upper_bound=256 services=0,0,0,64,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=1 protocol_findings.record_rewritten_before_read.count=0
+
+case a_loop_walked_by_residue_classes
+  of s2
+  note sixteen trips on the cells `c[i % 2]`: the body is walked once per residue class and its ports are both classes', with no word of which trip is of which class. Compared as if every trip ran both, the next trip rewrites the cell; nothing is counted, the pair is left out (pairs_not_compared), and the written-out program has no such read
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=16550 peak_qubits_upper_bound=40 services=0,0,0,40,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=2 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=30 protocol_findings.record_rewritten_before_read.count=0 protocol_findings.record_rewritten_before_read.pairs_not_compared>=1
+
+case a_loop_walked_by_residue_classes.with_the_rule
+  of s2
+  options --record-order
+  note with the rule the loop is cut; the regions' ports are still both classes' and the record checks refuse a read against a write of the other cell: a refusal without a rewritten read, known
+  expect status=ERROR code=RECORD_NOT_READY line=8
+
+case cells_of_two_parities
+  of s3
+  options --record-order
+  note reads of even cells `c[2*j]` and writes of odd cells `c[5 - 2*j]` under two loops: no index makes them one cell, which the residue of the difference shows (it is odd, the coefficients are even): validated, no loop asked to partition
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=318003 peak_qubits_upper_bound=256 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=5 protocol_findings.read_unwritten.count=5 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=15 protocol_findings.record_rewritten_before_read.count=0
+
+case a_source_register
+  of s4
+  note the same on a `source` register (mutable classical memory): counted
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5050 peak_qubits_upper_bound=256 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=1
+
+case a_source_register.with_the_rule
+  of s4
+  options --record-order
+  note and refused with the rule
+  expect status=ERROR code=RECORD_REWRITTEN line=9
+
+case even_cells_read_odd_cells_written
+  of s5
+  options --record-order
+  note two nested loops: the outer index names the even cell read, the inner one the odd cell written. Ports of two address shapes; the residue of the difference of the two addresses, over any two trips, shows them apart, so neither loop is cut: 4 nodes as without the rule
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=23050 peak_qubits_upper_bound=40 services=0,0,0,80,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=7 protocol_findings.read_unwritten.count=7 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=21 protocol_findings.record_rewritten_before_read.count=0 summary_nodes_visited<=4
+
+case more_than_4096_trips_of_two_strides
+  of s6
+  options --record-order
+  note 4097 trips write `c[2*i + 1]` and read `c[4*i]`: two strides, too many trips to compare one by one, and no two trips meet (odd against even): validated
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4097550 peak_qubits_upper_bound=8202 services=0,0,0,40,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=16385 protocol_findings.read_unwritten.count=16385 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0
+
+case an_earlier_call_is_not_credited
+  of s7
+  options --record-order
+  note a call written first measures into `c[0]` and completes last; a read of `c[0]` is written before a second measurement that runs before it. The read sees the call's value, the one written before it; a child's port is not credited (its cells are a hull): refused though no read is rewritten, known
+  expect status=ERROR code=RECORD_REWRITTEN line=11
+
+listing t1
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   for 0 <= i < 4 every 1000 ns:
+|     @0 ns  measure  basis=Z  data[2*i]  -> c[3*i]
+|     @1500 ns  c[3*i + 2:3*i + 3] -> pauli_frame_update  Z data[2*i + 1]
+
+listing t2
+| machine { qubits: 512 total, factories: 2 total, max_parallel_gates: 64 total, decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 512 total, runtime: 10000000 ns }
+| program[data: 256, ancilla: 4, c: 64, syndrome: 8]:
+|   @3200 ns  c[1:2] -> decode_syndrome  rounds=1
+|   for 0 <= i < 3 every 300 ns:
+|     @2300 ns  c[i + 1] -> decode_syndrome  rounds=1
+|     @1200 ns  measure  basis=Z  data[2*i]  -> c[3*i]
+
+case a_read_wider_than_the_write
+  of t1
+  note four trips write `c[3*i]` and read the two cells `c[3*i + 2:3*i + 3]`: the second is the next trip's cell, written and complete before the read. The stride is 3 on both sides; the write of trip i+1 starts one cell after the read of trip i starts, inside the read's two cells. Counted: 3 bits
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4550 peak_qubits_upper_bound=256 services=0,0,0,80,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=11 protocol_findings.read_unwritten.count=11 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=3
+
+case a_read_wider_than_the_write.with_the_rule
+  of t1
+  options --record-order
+  note refused. The residue test takes the write's start less the read's, in the window from one less than the write's width below zero to one less than the read's width above; here the residue 1 is in it
+  expect status=ERROR code=RECORD_REWRITTEN line=8
+
+case a_loop_port_with_gaps
+  of t2
+  options --record-order
+  note a statement decodes `c[1:2]`; a loop written after it measures into `c[0]`, `c[3]`, `c[6]` before that. The loop's write port is the hull `c[0:6]`, which holds the cells read though no trip writes them: refused without a rewritten read, known (a port has no word of the cells its hull skips)
+  expect status=ERROR code=RECORD_REWRITTEN line=8

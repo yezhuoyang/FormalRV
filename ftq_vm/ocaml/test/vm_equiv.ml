@@ -21,8 +21,9 @@
                           cm          --output-records=
                           cm_actual   --output-records= and FORMALRV_VM_ACTUAL_SERVICES=1
      --args "OPTS"      further VM options for every run (for a paper listing: `--inputs FILE`)
-     --ignore FIELD     a top-level field of the verdict that is meant to differ (may be repeated);
-                        every use is printed in the summary
+     --ignore FIELD     a field of the verdict that is meant to differ (may be repeated): a
+                        top-level field, or `A.B`, `A.B.C` for a field inside objects (a new rule
+                        of `protocol_findings`, say); every use is printed in the summary
      --jobs N           pairs of runs at once (default 2)
      --timeout S        seconds for one run (default 900); a run that exceeds it fails the check
 
@@ -35,6 +36,21 @@
    environment variable): same exit code, same fields but the ones listed above. *)
 
 open Verdict_json
+
+(* [v] without the field that the path [rest] names inside it. *)
+let rec without rest v =
+  match rest, v with
+  | [ k ], Obj fs -> Obj (List.filter (fun (name, _) -> name <> k) fs)
+  | k :: rest, Obj fs -> Obj (List.map (fun (name, x) -> if name = k then name, without rest x else name, x) fs)
+  | _ -> v
+
+(* The fields compared: the top-level ones not in [dropped], each without the inner fields that a
+   dotted entry of [dropped] names. *)
+let compared_fields dropped fs =
+  let paths = List.filter_map (fun d -> match String.split_on_char '.' d with _ :: _ :: _ as p -> Some p | _ -> None) dropped in
+  List.filter_map (fun (k, v) ->
+    if List.mem k dropped then None
+    else Some (k, List.fold_left (fun v p -> if List.hd p = k then without (List.tl p) v else v) v paths)) fs
 
 let volatile = [ "cpu_seconds"; "source" ]
 let work = [ "summary_nodes_visited"; "cached_gadget_instances"; "summary_cache_hits" ]
@@ -123,7 +139,7 @@ let saved a ca b cb rest =
 " p; exit 2)) [ a; b ];
   let fa = fields (read a) and fb = fields (read b) in
   let dropped = volatile @ work @ ignored in
-  let results fs = List.sort compare (List.filter_map (fun (k, v) -> if List.mem k dropped then None else Some (k, canonical v)) fs) in
+  let results fs = List.sort compare (List.map (fun (k, v) -> k, canonical v) (compared_fields dropped fs)) in
   let ra, rb = results fa, results fb in
   let status = match List.assoc_opt "status" fa with Some (Str s) -> s | _ -> "?" in
   if ignored <> [] then Printf.printf "not compared by request: %s
@@ -181,7 +197,7 @@ let () =
     Hashtbl.replace statuses status (1 + Option.value ~default:0 (Hashtbl.find_opt statuses status));
     if cb = -1 || cc = -1 then (incr timeouts; Printf.printf "TIMEOUT %s [%s]%s%s\n%!" listing config (if cb = -1 then " base" else "") (if cc = -1 then " cand" else ""))
     else (
-      let results fs = List.sort compare (List.filter_map (fun (k, v) -> if List.mem k dropped then None else Some (k, canonical v)) fs) in
+      let results fs = List.sort compare (List.map (fun (k, v) -> k, canonical v) (compared_fields dropped fs)) in
       let rb, rc = results fb, results fc in
       if cb <> cc || rb <> rc then (
         incr differ;

@@ -203,6 +203,7 @@ null counts (the rules are read by the allocation and record checkers, which did
 | `read_unwritten` | record bits read with no earlier write | `upper` |
 | `syndrome_never_decoded` | syndrome-register bits whose last write no decode follows | `upper` |
 | `record_overwrite` | record bits outside `source` registers written again | `frame_sum` |
+| `record_rewritten_before_read` | record bits outside `source` registers read after something written later in the program has written them again | `frame_sum` |
 | `would_refuse_require_specs` | the code and line `--require-specs` would refuse with, or `null` | |
 | `comment_lines` | lines of the listing that hold a `#` (the VM drops the text from it on) | exact |
 
@@ -292,6 +293,53 @@ Where the program has a loop, guard, case or call:
   address shape; each bit once per further writer), and bits a loop body's write port writes again
   on a later trip (stride below width). Summed over walked frames times calls and trips
   (`frame_sum`: not a bound; writes of different address shapes are not compared).
+* **`record_rewritten_before_read`**: a read that sees a value written by a later part of the
+  program. The listing gives every statement a time, and the other record checks ask only that
+  a producer issued by a read is complete by it; they do not ask which producer the read means.
+  In the order the program is written in, a read means the last value written before it. Where
+  the schedule lets a later statement, a later child or a later trip of a loop write the same
+  cells before the read, the read sees that value instead: three trips a microsecond apart that
+  each measure into `c[0]` and read it five microseconds after their start pass every other
+  check, and the first two reads see the last trip's measurement. Counted in two places. In a
+  frame, whose statements and children are numbered in the order they are written in: the
+  read's cells whose last write complete by the read is a later one's, and for a value read
+  also those whose last decode complete by it is a later one's (writes and decodes are compared
+  apart: an earlier statement's decode that completes after a later statement's write does not
+  hide that write). A producer written before the reader is credited only where it is a
+  statement of the frame (exact cells and time); a later child counts with the hull of its port
+  and its latest completion. In an `every` loop: per read port of the body and per trip, the
+  cells that a write port (for a value read also a decode port) of the same address shape
+  holds on a later trip that is complete by the read, each cell once, whatever the strides. A
+  step loop's trips follow one another. Summed over walked frames times calls and trips
+  (`frame_sum`): on a program of statements it is the definition cell by cell; a child's read
+  port is one read (its cells count once), and hulls make the count lean up (two loops on
+  interleaved cells count though no cell is written twice). Cells of two address shapes are not
+  compared: `pairs_not_compared` counts the pairs of a read and a group of producers of another
+  shape that the bounds do not show apart, in every frame walked; above 0 the count may miss
+  reads, and `FORMALRV_VM_FINDINGS_TRACE=1` names the pairs. Without `--record-order` the count
+  and nothing else of the verdict depends on any of this. Cases:
+  `test/cases/record_rewrites.cases`, `record_rewrites_review.cases`.
+* **`--record-order`** makes that count a rule: a read must see the last value written before
+  it in the order the program is written in. A frame in which the count is above 0 is refused
+  (`RECORD_REWRITTEN`). A loop in which it is above 0 across trips, or whose ports of two
+  address shapes cannot be compared, is cut in two, down to single trips, which the frame
+  compares as it does written-out statements (more than 4096 trips: `LOOP_RECORD_REWRITTEN`).
+  Pairs of two address shapes are decided: where a parameter (a gadget's formal) is in the
+  difference of the two addresses, the read and each later producer complete by it are taken as
+  apart under an obligation, cell range by cell range, the one the record checks defer for a
+  producer in progress; it is checked where the formals are numbers, and where it fails the
+  summary is not used and the gadget is walked with the numbers, every address then of one
+  shape. Where only loop indices are in the difference, the loops that own them are asked to
+  partition; with nothing to ask the frame is refused. Refusals that the rule makes without a
+  rewritten read, known and accepted: a later child's port is a hull with one completion time
+  (interleaved cells of two loops), and a child is not credited with a later write of its own.
+  The rule rests on the order statements are written in: a listing whose statements are not
+  written in the order of the program they schedule can be refused though every read sees the
+  value it should.
+* **A port's hull** (a covered read's port, a group of more than 4096 pieces) ends at the last
+  cell of its pieces, also where every piece's constant part ends below 0, as in
+  `c[8*S + r - 8]`: a loop in which every trip reads only the cell it wrote is validated
+  (`test/cases/record_port_hulls.cases`).
 * **`would_refuse_require_specs`** is the first refusal that the checks of `--require-specs` reach
   in this run, which is the same walk up to that point. With `FORMALRV_VM_ACTUAL_SERVICES=1` it is
   `MODE`. Where the option's refusal is raised inside a walk that a caller answers with another

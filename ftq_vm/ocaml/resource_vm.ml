@@ -2176,12 +2176,14 @@ let window_sites uses =
    done;
    List.rev_append (List.map(fun (a,b,f,l)->({reg;base={c=a;terms};count=Z.sub b a;top=None},f,l)) !pieces) acc)groups []
 (* Protocol findings counted per walked frame: 0 two-qubit gate statements without a route
-   ([check_frame]), 1 record bits written again ([check_records], and a loop's trips). A frame's
-   counts ride in two more cells of its summary's opcode counts, so they compose as those do: a
-   child's are added, a loop's are its body's times its trips, alternatives give the larger.
+   ([check_frame]), 1 record bits written again ([check_records], and a loop's trips), 2 record
+   bits read after a later statement, child or loop trip has written them again
+   ([check_records]; across a loop's trips [pf_repeat_rewrites]). A frame's counts ride in
+   three more cells of its summary's opcode counts, so they compose as those do: a child's are
+   added, a loop's are its body's times its trips, alternatives give the larger.
    [pf_first]: the least line a counted finding was met at, in any walked frame. *)
-let pf_frame=[|Z.zero;Z.zero|]
-let pf_first=[|0;0|]
+let pf_frame=[|Z.zero;Z.zero;Z.zero|]
+let pf_first=[|0;0;0|]
 (* The loops being walked, innermost first: a loop's internal symbol and its binder as the listing
    writes it, for the report's `first` item only. [walk] drops a frame's loops when the frame
    ends, so the list is as long as the loops around the frame being walked, and nothing is kept
@@ -2212,7 +2214,35 @@ let pf_cells_text (l:site list) =
         List.fold_left (fun n (x:site)->Z.add n x.count) Z.zero l)
 (* The report's `first` item of a per-frame finding: the cells of the finding that gave [pf_first]
    its line (a gate's operands; the cells written again), as the frame that counted it holds them. *)
-let pf_first_cells : (string * string * Z.t) option array=[|None;None|]
+let pf_first_cells : (string * string * Z.t) option array=[|None;None;None|]
+(* `record_rewritten_before_read`: the pairs of a read and producers of another address shape that
+   were neither shown apart nor taken as apart under an obligation, in every frame walked (an
+   attempt that is abandoned counts too, and nothing is multiplied by trips or calls). *)
+let pf_uncompared=ref 0
+(* The rule of record order (`--record-order`). A read must see the last
+   value written before it in the order the program is written in. Where
+   `record_rewritten_before_read` counts in a frame, the frame is refused (RECORD_REWRITTEN).
+   Where it counts across a loop's trips, or a loop's ports of two address shapes cannot be
+   compared, the loop is cut in two, down to single trips, which the frame then compares as it
+   does written-out statements (more than 4096 trips: refused, LOOP_RECORD_REWRITTEN). Where a
+   frame cannot compare cells of two address shapes that differ in a loop index, the loops that
+   own the indices are asked to partition, as for allocation identities (Fix G); with none to
+   ask the frame is refused. Without the option the count is only reported. *)
+let record_order=ref false
+(* Two sites of one register are apart whatever their symbols' values when no address
+   difference that lets them meet has the right residue: the producer starts Y = d.c + (terms)
+   cells after the read, with d = w.base - r.base ([combine k a b] is a + k*b), and the two meet
+   iff -wn < Y < rn; Y is d.c modulo g, the gcd of the terms' coefficients (cells of one parity
+   against cells of the other, for one). Sites of one address shape have no terms in the
+   difference: not decided here. *)
+let apart_by_residue (r:site) (w:site) =
+  r.reg<>w.reg ||
+  (let d=combine 0 (-1) w.base r.base in
+   let g=List.fold_left (fun g (_,k)->Z.gcd g (Z.abs k)) Z.zero d.terms in
+   Z.sign g>0 && (
+     let lo=Z.succ (Z.neg w.count) in
+     (* the least value from 1 - wn on that is d.c modulo g *)
+     Z.geq (Z.add lo (Z.erem (Z.sub d.c lo) g)) r.count))
 let pf_first_at slot line sites =
   if line>0 && (pf_first.(slot)=0 || line<pf_first.(slot) || (line=pf_first.(slot) && pf_first_cells.(slot)=None)) then (
     pf_first.(slot)<-line; pf_first_cells.(slot)<-pf_cells_text sites)
@@ -2450,7 +2480,9 @@ type rec_event={rtime:Z.t;rlast:Z.t;rissue:Z.t;rowner:int;rkind:int;rsite:site;r
 (* Fix R: [rlast] is the last time of a read (a statement's own read: [rtime]; a loop's, call's or
    guard's read port: the last time one of its reads of these bits can happen). *)
 (* Pieces with one time each: the earliest (reads) or latest (writes) of the
-   events covering them; a group of more than 4096 pieces becomes its hull. *)
+   events covering them; a group of more than 4096 pieces becomes its hull.
+   A hull ends at the last cell of its pieces, also where every piece's constant part ends
+   below 0 (an address with positive symbolic terms). *)
 let rec_pieces late items =
  let w=window_sites (List.map(fun (s,t)->(s,t,t))items) in
  let groups=Hashtbl.create 8 in
@@ -2459,7 +2491,7 @@ let rec_pieces late items =
  Hashtbl.fold(fun _ ps acc->
    if List.length ps<=4096 then List.rev_append ps acc else (
      let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
-     and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))Z.zero ps
+     and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))(let s=fst (List.hd ps) in Z.add s.base.c s.count) ps
      and t=List.fold_left(fun a (_,t)->if late then Z.max a t else Z.min a t)(snd (List.hd ps)) ps in
      let s=fst (List.hd ps) in
      ({s with base={s.base with c=lo};count=Z.sub hi lo},t)::acc))groups []
@@ -2472,7 +2504,7 @@ let rec_windows items =
  Hashtbl.fold(fun _ ps acc->
    if List.length ps<=4096 then List.rev_append ps acc else (
      let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
-     and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))Z.zero ps
+     and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))(let s=fst (List.hd ps) in Z.add s.base.c s.count) ps
      and f=List.fold_left(fun a (_,(f,_))->Z.min a f)(fst (snd (List.hd ps))) ps
      and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
      let s=fst (List.hd ps) in
@@ -2485,7 +2517,7 @@ let rec_windows_coarse items =
    Hashtbl.replace groups key ((s,(f,l))::Option.value ~default:[] (Hashtbl.find_opt groups key)))w;
  Hashtbl.fold(fun _ ps acc->
    let lo=List.fold_left(fun a ((s:site),_)->Z.min a s.base.c)(fst (List.hd ps)).base.c ps
-   and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))Z.zero ps
+   and hi=List.fold_left(fun a ((s:site),_)->Z.max a (Z.add s.base.c s.count))(let s=fst (List.hd ps) in Z.add s.base.c s.count) ps
    and f=List.fold_left(fun a (_,(f,_))->Z.min a f)(fst (snd (List.hd ps))) ps
    and l=List.fold_left(fun a (_,(_,l))->Z.max a l)(snd (snd (List.hd ps))) ps in
    let s=fst (List.hd ps) in
@@ -2609,7 +2641,7 @@ let pf_overwrites (events:rec_event list) =
       pf_found ~reg ~sites:!again 1 !line (Z.sub !total !union))) groups
 let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event list) ports =
  let writes=index_create ~timed:true () and decodes=index_create ~timed:true () in
- pf_frame.(1)<-Z.zero;
+ pf_frame.(1)<-Z.zero;pf_frame.(2)<-Z.zero;
  List.iter(fun e->match e.rkind with
    | 2->index_add ~measure:e.rtime ~issue:e.rissue ~owner:e.rowner writes e.rsite ((e.rtime,e.rissue),e.rowner)
    | 3->index_add ~measure:e.rtime ~issue:e.rissue ~owner:e.rowner decodes e.rsite ((e.rtime,e.rissue),e.rowner)
@@ -2625,6 +2657,20 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
     write; a value read also needs a decode or a parity's output (a parity writes decoded values).
     What is left leaves the frame as a need and is compared again in the enclosing frame. *)
  let pf_w=ref [] and pf_d=ref [] in
+ (* The frame's producers by register and address shape, writes and decodes apart: the hull of
+    their cells, the last owner, the earliest completion and the producers themselves (for
+    `record_rewritten_before_read` between cells of different address shapes). *)
+ let pf_groups=lazy (
+   let t=Hashtbl.create 8 in
+   List.iter(fun x->if x.rkind>=2 && Z.sign x.rsite.count>0 then (
+     let key=(x.rsite.reg,x.rsite.base.terms,x.rkind=2) and hi=Z.add x.rsite.base.c x.rsite.count in
+     Hashtbl.replace t key (match Hashtbl.find_opt t key with
+       | None -> (x.rsite.base.c,hi,x.rowner,x.rtime,x.rline,[x])
+       | Some (a,b,o,c,l,m) -> (Z.min a x.rsite.base.c,Z.max b hi,max o x.rowner,Z.min c x.rtime,min l x.rline,x::m))))events;
+   let by_reg=Hashtbl.create 8 in
+   Hashtbl.iter(fun (reg,terms,write) g->
+     Hashtbl.replace by_reg reg ((terms,write,g)::Option.value ~default:[] (Hashtbl.find_opt by_reg reg)))t;
+   by_reg) in
  let ready=index_create ~timed:true () in
  (match pf with
   | Some f -> List.iter (fun (s,t,issue,owner)->index_add ~measure:t ~issue ~owner ready s ((t,issue),owner)) f.pf_dq
@@ -2658,6 +2704,91 @@ let check_records ?(defer_overlap=fun _ _ -> false) ?pf bounds (events:rec_event
        && not (defer_overlap e.rsite x.isite) then
      fail line "RECORD_UNDECODED" (Printf.sprintf "a record bit is read at %s ns; its decode completes at %s ns"
        (Z.to_string e.rtime) (Z.to_string t)))ds;
+   (* Protocol finding `record_rewritten_before_read` in one frame (report only without
+      `--record-order`). In the order the program is written in, a read means the last value
+      written before it. The owners of a frame are numbered in that order. Counted are the
+      read's cells whose last WRITE complete by the read is a LATER owner's, and for a value read
+      also those whose last DECODE complete by it is a later owner's (the two are compared
+      apart: a decode of an earlier owner that completes after a later owner's write does not
+      make that write the earlier owner's). The producers are those of the same address shape
+      issued by the read's last time; the two checks above leave among them only ones complete
+      by its first time, or apart from it. A later owner's port counts with its hull and its
+      latest completion; an owner before the reader only where it is a statement of this frame
+      (exact cells and time, which a child's port has not): the count leans up. A child's read
+      port is one read: its cells count once, whatever the number of reads behind it. *)
+   let order_refusal=ref None in
+   (match pf with
+    | Some f when Z.sign e.rsite.count>0 ->
+      (try
+        let lo=e.rsite.base.c in
+        let hi=Z.add lo e.rsite.count in
+        let pieces l=List.filter_map(fun x->
+            let a=Z.max lo x.isite.base.c and b=Z.min hi (Z.add x.isite.base.c x.isite.count) in
+            let (t,_),_=x.ipay in
+            if Z.lt a b && Z.leq t e.rtime then Some (a,b,t) else None) l in
+        let split l=List.partition(fun x->snd x.ipay>e.rowner)
+            (List.filter(fun x->x.isite.reg=e.rsite.reg && x.isite.base.terms=e.rsite.base.terms) l) in
+        let later_w,earlier_w=split ws and later_d,earlier_d=split ds in
+        let cand_w=pieces later_w and cand_d=pieces later_d in
+        if cand_w<>[] || cand_d<>[] then (
+          let exact l=pieces (List.filter(fun x->let o=snd x.ipay in Hashtbl.mem f.pf_wr o || Hashtbl.mem f.pf_stmt o) l) in
+          let exact_w=exact earlier_w and exact_d=exact earlier_d in
+          let latest l a b=List.fold_left(fun m (x,y,t)->
+              if Z.leq x a && Z.geq y b then (match m with Some u when Z.geq u t -> m | _ -> Some t) else m) None l in
+          let later cand exact a b=match latest cand a b with
+            | Some l -> (match latest exact a b with Some x -> Z.geq l x | None -> true)
+            | None -> false in
+          let rec go bits first = function
+            | a::(b::_ as rest) ->
+              if later cand_w exact_w a b || later cand_d exact_d a b
+              then go (Z.add bits (Z.sub b a)) (match first with None -> Some (a,b) | _ -> first) rest
+              else go bits first rest
+            | _ -> bits,first in
+          match go Z.zero None (List.sort_uniq Z.compare
+              (List.concat_map(fun (a,b,_)->[a;b])(cand_w @ cand_d @ exact_w @ exact_d))) with
+          | bits,Some (a0,b0) ->
+            pf_found ~reg:e.rsite.reg ~sites:[{e.rsite with base={e.rsite.base with c=a0};count=Z.sub b0 a0;top=None}] 2 line bits;
+            if !record_order then order_refusal:=Some (line,"RECORD_REWRITTEN",Printf.sprintf
+              "%s record bit(s) read at %s ns were written again before that by a statement or child written later in the program: the read does not see the value written before it"
+              (Z.to_string bits) (Z.to_string e.rtime))
+          | _ -> ());
+        (* Cells of ANOTHER address shape are not compared above. A group of them (one register
+           and shape) that has a later owner and a producer complete by the read, and whose
+           hull the bounds do not show apart from the read, is left out: counted in
+           [pf_uncompared] and named by the trace. With the rule on, the pair is decided:
+           where a parameter tells the two shapes apart, the read and each such producer of a
+           later owner are taken as apart under an obligation, cell range by cell range, as the
+           two checks above take a producer in progress (checked where the parameters are
+           numbers; where it fails the summary is not used and the frame is walked with them,
+           every address then of one shape); where loop indices tell them apart, the loops
+           are asked to partition; with nothing to ask the frame is refused. *)
+        List.iter(fun (terms,write,(a,b,o,c,l,members))->
+            if terms<>e.rsite.base.terms && (write || e.rkind=0) && o>e.rowner && Z.leq c e.rtime then (
+              let g={reg=e.rsite.reg;base={c=a;terms};count=Z.sub b a;top=None} in
+              let apart (x:site)=apart_by_residue e.rsite x
+                || (try disjoint_sites_refined line bounds e.rsite x with Time_limit _ as t -> raise t | _ -> false) in
+              (* the hull first; then the producers of later owners that are complete by the read *)
+              if not (apart g) && List.exists(fun x->x.rowner>e.rowner && Z.leq x.rtime e.rtime && not (apart x.rsite)) members then (
+                let d=combine line (-1) {c=Z.zero;terms} {c=Z.zero;terms=e.rsite.base.terms} in
+                if !record_order && List.exists (fun (v,_)->is_param v) d.terms then
+                  List.iter(fun x->if x.rowner>e.rowner && Z.leq x.rtime e.rtime then ignore (defer_overlap e.rsite x.rsite)) members
+                else (
+                  incr pf_uncompared;
+                  (if !record_order && !order_refusal=None then
+                    order_refusal:=Some (match List.filter (fun v -> List.mem_assoc v bounds) (List.map fst d.terms) with
+                      | [] -> line,"RECORD_REWRITTEN","a read's record cells and cells of another address shape that are written later in the program cannot be shown apart"
+                      | outer -> line,"NONUNIFORM_LOOP",Printf.sprintf
+                          "record cells of two address shapes cannot be shown apart: the record layout varies with a loop index [%s]"
+                          (String.concat "," outer)));
+                  if pf_tracing then (
+                    let names (a:affine)=String.concat "," (List.map (fun (v,_)->pf_symbol_text v) a.terms) in
+                    let key=(3,line,Printf.sprintf "%s[%s], producers of another address shape [%s] from line %d" e.rsite.reg
+                      (names e.rsite.base) (names g.base) l) in
+                    Hashtbl.replace pf_lines key (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines key))))))))
+          (Option.value ~default:[] (Hashtbl.find_opt (Lazy.force pf_groups) e.rsite.reg))
+      with Time_limit _ as x -> raise x | _ -> ())
+    | _ -> ());
+   (match !order_refusal with Some (l,code,reason) -> fail l code reason | None -> ());
    (* Fix A: every read leaves the frame as a port, also one that a write of this frame covers.
       Another trip of an enclosing loop, or another statement of an enclosing frame, may produce
       the same bits between this frame's own write and the read (review of fix R, defects A and
@@ -2952,6 +3083,162 @@ let pf_repeat_overwrites line symbol count (p:ports) =
     if Z.sign n>0 then pf_first_at 1 line !again;
     n
   with Time_limit _ as e -> raise e | _ -> Z.zero
+(* Protocol finding `record_rewritten_before_read` across a loop's trips (report only).
+   In the order the program is written in, every statement of trip i comes before every statement
+   of trip i+j. Where trips overlap in time, a later trip's producer of record cells can be
+   complete before an earlier trip reads those cells: that read then sees the later trip's value.
+   A producer still in progress at the read is the refusing check's matter ([repeat_record_check],
+   Fix R: refused, or the loop cut to single trips); this counts the later trips that check
+   leaves alone, those complete by the read's first time (trip i+j's producer is complete j
+   periods after trip i's).
+   Per read port of the body (a value read or a decode's raw read; not of a `source` register)
+   and per trip i: the cells of the read on trip i that a write port (for a value read also a
+   decode port) of the same register and address shape holds on a trip i+j that is complete by
+   then, each cell once. The ports' strides may differ. Where the strides are the read's, what
+   a trip meets depends only on how many trips follow it: the trips with enough followers are
+   counted once and multiplied. More than 4096 trips with another stride, or more pieces than
+   the budget: the read's own bits on every trip that has a later one. Ports of different
+   address shapes are not compared. The body's own producers before the read are not looked
+   at (ports have no order): the count leans up. A loop cut into regions is counted region by
+   region here, and region against region by the frame ([check_records]). *)
+let pf_repeat_rewrites ?(modulus=1) line symbol first count period (p:ports) =
+  if count<=1 || (p.rwrites=[] && p.rdecodes=[]) then Z.zero,false else
+  try
+    let coefficient (s:site)=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
+    let shape (s:site)=List.remove_assoc symbol s.base.terms in
+    let last=first+count-1 in
+    let again=ref [] and budget=ref 200_000 and uncompared=ref false in
+    let per_read value total ((r:site),(tr,_)) =
+      if Z.sign r.count<=0 then total else
+      let ar=coefficient r in
+      (* the read on trip i against [w] on trip i+j: [w] starts Y = (w.c - r.c) + (aw - ar)*i + aw*j
+         cells after the read, so Y is w.c - r.c modulo gcd(aw - ar, aw); the two meet iff
+         -wn < Y < rn (the same difference and window as [apart_by_residue]) *)
+      let never_meet (w:site) aw =
+        let g=Z.gcd (Z.abs (Z.sub aw ar)) (Z.abs aw) in
+        Z.sign g>0 && (
+          let lo=Z.succ (Z.neg w.count) in
+          Z.geq (Z.add lo (Z.erem (Z.sub (Z.sub w.base.c r.base.c) lo) g)) r.count) in
+      let producers=List.filter_map (fun ((w:site),tw) ->
+          (* a port of ANOTHER address shape that a later trip completes by the read is left out
+             ([pf_uncompared]); with the rule on, where a parameter tells the shapes apart, the
+             two whole-loop hulls are taken as apart under an obligation ([repeat_record_check]
+             does so for a producer in progress), and otherwise the loop is cut ([uncompared]) *)
+          if w.reg=r.reg && shape w<>shape r && Z.sign w.count>0
+             && (if Z.sign period=0 then Z.leq tw tr else Z.sign (Z.fdiv (Z.sub tr tw) period)>0) then (
+            let hull (x:site) =
+              let k=coefficient x in
+              {x with base={c=Z.add x.base.c (Z.mul k (Z.of_int (if Z.sign k>=0 then first else last)));terms=shape x};
+                count=Z.add x.count (Z.mul (Z.abs k) (Z.of_int (count-1)));top=None} in
+            let hr=hull r and hw=hull w in
+            (* any trip of the read against any trip of [w]: the two indices are free, so the
+               difference of the addresses is fixed modulo the gcd of both strides and of the
+               other symbols' coefficients (a hull has lost that) *)
+            let never =
+              let d=combine line (-1) w.base r.base in
+              let g=List.fold_left (fun g (v,k)->if v=symbol then g else Z.gcd g (Z.abs k))
+                  (Z.gcd (Z.abs ar) (Z.abs (coefficient w))) d.terms in
+              Z.sign g>0 && (
+                let lo=Z.succ (Z.neg w.count) in
+                Z.geq (Z.add lo (Z.erem (Z.sub d.c lo) g)) r.count) in
+            if never then ()
+            else if !record_order && List.exists (fun (v,_)->is_param v) (combine line (-1) hw.base hr.base).terms then (
+              let apart_under_obligation (x:site) (y:site) =
+                incr disjoint_serial;
+                defer (Printf.sprintf "D:%s:%s:%d" (Z.to_string x.count) (Z.to_string y.count) !disjoint_serial,
+                       combine line (-1) y.base x.base, Z.one) in
+              (* a small loop: trip by trip, the read of trip i and [w] of each later trip; else the hulls *)
+              if count<=16 then (
+                let at (x:site) i={x with base={c=Z.add x.base.c (Z.mul (coefficient x) (Z.of_int i));terms=shape x};top=None} in
+                for i=first to last-1 do for i'=i+1 to last do
+                  if (if Z.sign period=0 then true else Z.leq (Z.add tw (Z.mul period (Z.of_int (i'-i)))) tr)
+                  then apart_under_obligation (at r i) (at w i') done done)
+              else apart_under_obligation hr hw)
+            else (
+              incr pf_uncompared; uncompared:=true;
+              if pf_tracing then (
+                let key=(3,line,r.reg^" across trips, a port of another address shape") in
+                Hashtbl.replace pf_lines key (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines key))))));
+          if w.reg<>r.reg || shape w<>shape r || Z.sign w.count<=0 then None else
+          (* the later trips whose producer is complete by the read: j <= jmax *)
+          let jmax=if Z.sign period=0 then (if Z.leq tw tr then Z.of_int (count-1) else Z.zero)
+            else Z.min (Z.of_int (count-1)) (Z.fdiv (Z.sub tr tw) period) in
+          if Z.sign jmax<=0 || never_meet w (coefficient w) then None else Some (w,coefficient w,jmax))
+          (if value then p.rwrites @ p.rdecodes else p.rwrites) in
+      if producers=[] then total else
+      (* the later trips j of [w] that meet the read of trip [i]: aw*j in (d - wn, d + rn), d how
+         far the read of trip i starts after [w] of trip i; all j where aw = 0 *)
+      let reach i ((w:site),aw,jmax) =
+        let zi=Z.of_int i in
+        let rlo=Z.add r.base.c (Z.mul ar zi) and wlo=Z.add w.base.c (Z.mul aw zi) in
+        let d=Z.sub rlo wlo in
+        let x=Z.sub d w.count and y=Z.add d r.count in
+        if Z.sign aw=0 then (if Z.sign x<0 && Z.sign y>0 then Some (Z.one,Z.one) else None)
+        else (
+          let jlo,jhi=if Z.sign aw>0 then Z.succ (Z.fdiv x aw),Z.pred (Z.cdiv y aw)
+            else (let u=Z.neg aw in Z.succ (Z.fdiv (Z.neg y) u),Z.pred (Z.cdiv (Z.neg x) u)) in
+          let jlo=Z.max Z.one jlo and jhi=Z.min jmax jhi in
+          if Z.gt jlo jhi then None else Some (jlo,jhi)) in
+      (* the cells of the read on trip [i] that later trips hold by then *)
+      let trip i =
+        let zi=Z.of_int i and room=Z.of_int (last-i) in
+        let rlo=Z.add r.base.c (Z.mul ar zi) in
+        let rhi=Z.add rlo r.count in
+        let ivs=List.fold_left (fun acc (((w:site),aw,_) as port) ->
+            match reach i port with
+            | None -> acc
+            | Some (jlo,jhi) ->
+              let jhi=Z.min jhi room in
+              if Z.gt jlo jhi then acc else (
+                if Z.gt (Z.sub jhi jlo) (Z.of_int !budget) then raise Exit;
+                let wlo=Z.add w.base.c (Z.mul aw zi) in
+                let acc=ref acc and j=ref jlo in
+                while Z.leq !j jhi do
+                  let a=Z.max rlo (Z.add wlo (Z.mul aw !j)) and b=Z.min rhi (Z.add (Z.add wlo (Z.mul aw !j)) w.count) in
+                  if Z.lt a b then (decr budget; acc:=(a,b):: !acc);
+                  j:=Z.succ !j
+                done;
+                if !budget<0 then raise Exit;
+                !acc))
+          [] producers in
+        match List.sort (fun (a,_) (b,_)->Z.compare a b) ivs with
+        | [] -> Z.zero
+        | (a0,b0)::rest ->
+          if !again=[] then again:=[{r with base={c=a0;terms=shape r};count=Z.sub b0 a0;top=None}];
+          fst (List.fold_left (fun (n,top) (a,b)->
+              if Z.leq b top then n,top else Z.add n (Z.sub b (Z.max a top)),b) (Z.sub b0 a0,b0) rest) in
+      let sum a b=let n=ref Z.zero in for i=a to b do n:=Z.add !n (trip i) done; !n in
+      let bits=
+        try
+          if List.for_all (fun (_,aw,_)->Z.equal aw ar) producers then (
+            (* one stride: with [need] or more trips after it, a trip meets what the first does *)
+            let need=List.fold_left (fun m port->match reach first port with
+                | Some (_,jhi) -> max m (Z.to_int jhi) | None -> m) 0 producers in
+            if need=0 then Z.zero
+            else if need>=count then sum first (last-1)
+            else Z.add (Z.mul (Z.of_int (count-need)) (trip first)) (sum (last-need+1) (last-1)))
+          else if count>4096 then raise Exit
+          else sum first (last-1)
+        with Exit -> Z.mul (Z.of_int (count-1)) r.count in
+      Z.add total (Z.min bits (Z.mul (Z.of_int (count-1)) r.count)) in
+    let n=List.fold_left (per_read false) (List.fold_left (per_read true) Z.zero p.rreads) p.rraw in
+    (* A region walked by residue classes of the index: its body's ports are every class's, with
+       no word of which trip is of which class, so the trips above were compared as if each ran
+       every class's statements. That can only add: 0 is 0. Above 0 nothing is counted; the pair
+       is left out ([pf_uncompared]) and, with the rule, the loop is cut. *)
+    if modulus>1 && Z.sign n>0 then (
+      incr pf_uncompared;
+      if pf_tracing then (let key=(3,line,"across trips of a loop walked by residue classes") in
+        Hashtbl.replace pf_lines key (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines key))));
+      Z.zero,true)
+    else
+    if Z.sign n>0 then (
+      if pf_tracing then (let key=(2,line,"across trips") in
+        Hashtbl.replace pf_lines key (Z.succ (Option.value ~default:Z.zero (Hashtbl.find_opt pf_lines key))));
+      pf_first_at 2 line !again;
+      n,true)
+    else n,!uncompared
+  with Time_limit _ as e -> raise e | _ -> Z.zero,false
 let repeat_ports ?span line bounds symbol first count period width origin stop ports =
  let coefficient s=Option.value ~default:Z.zero (List.assoc_opt symbol s.base.terms) in
  let hull s =
@@ -3379,21 +3666,37 @@ let envelope_trip_lines : (int, unit) Hashtbl.t = Hashtbl.create 16
 let loc_ops=[|"H";"S";"X";"Z";"Sdg";"CNOT";"CZ";"CY";"measure";"request_ancilla";"release_ancilla";"route";
   "decode_syndrome";"request_magic";"pauli_frame_update";"parity";"magic |T>";"magic |CCZ>";"magic |AutoCCZ>";"decoded rounds"|]
 (* More cells follow the reported ones, which compose as the opcode counts do and are reported
-   apart, in `protocol_findings`: two for the findings counted per walked frame ([pf_frame]), then
-   the syndrome-register bits that statements write and that decodes read (counted per execution,
-   as the opcode counts: guards as taken, the larger of alternatives). *)
+   apart, in `protocol_findings`: three for the findings counted per walked frame ([pf_frame]),
+   then the syndrome-register bits that statements write and that decodes read (counted per
+   execution, as the opcode counts: guards as taken, the larger of alternatives). *)
 let pf_opc=Array.length loc_ops
-let pf_syndrome_written=pf_opc+2 and pf_syndrome_decoded=pf_opc+3
-let nopc=pf_opc+4
+let pf_rewritten=pf_opc+2
+let pf_syndrome_written=pf_opc+3 and pf_syndrome_decoded=pf_opc+4
+let nopc=pf_opc+5
 let opc_index name=let r=ref (-1) in Array.iteri (fun i n->if n=name then r:=i) loc_ops; !r
 let opc_add a b=Array.init nopc (fun i->Z.add a.(i) b.(i))
 let opc_scale k a=Array.map (Z.mul k) a
-(* A loop's opcode counts: its body's times its trips, and, for the protocol finding
-   `record_overwrite`, the record bits its trips write again. *)
-let pf_repeat_opc line symbol count (child:summary) =
+(* A loop's opcode counts: its body's times its trips, and, for the protocol findings, the
+   record bits its trips write again (`record_overwrite`) and, for an `every` loop ([every], the
+   region's first trip, the period and the modulus of its residue classes: its trips can overlap
+   in time), the record bits an earlier trip reads after a later trip has
+   written them again (`record_rewritten_before_read`). A step loop's trips follow one another. *)
+let pf_repeat_opc ?every line symbol count (child:summary) =
   let a=opc_scale (Z.of_int count) child.opc in
   let n=pf_repeat_overwrites line symbol count child.ports in
   if Z.sign n>0 then a.(pf_opc+1)<-Z.add a.(pf_opc+1) n;
+  (match every with
+   | Some (first,period,modulus) ->
+     let m,undecided=pf_repeat_rewrites ~modulus line symbol first count period child.ports in
+     (* the rule of record order: the trips are compared one by one by the frame *)
+     if !record_order && undecided then (
+       if count>4096 then fail line "LOOP_RECORD_REWRITTEN" (Printf.sprintf
+         "a loop trip reads record bits that a later trip has written again by then, or may have (period %s ns); the loop has more than 4096 trips and is not partitioned"
+         (Z.to_string period));
+       diag_bump diag_partitions (Printf.sprintf "record-order line %d" line);
+       raise (Split_loop (symbol,first+count/2)));
+     if Z.sign m>0 then a.(pf_rewritten)<-Z.add a.(pf_rewritten) m
+   | None -> ());
   a
 let location_out:(string*string) list ref=ref []
 let loc_block=match Sys.getenv_opt "FORMALRV_VM_LOC_BLOCK" with
@@ -3523,7 +3826,7 @@ let record_liveness ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
     let syndrome=reg="syndrome" in
     let items=Array.of_list items in
     let lo=Array.fold_left (fun m (_,_,(s:site),_)->Z.min m s.base.c) (let (_,_,(s:site),_)=items.(0) in s.base.c) items
-    and hi=Array.fold_left (fun m (_,_,(s:site),_)->Z.max m (Z.add s.base.c s.count)) Z.zero items in
+    and hi=Array.fold_left (fun m (_,_,(s:site),_)->Z.max m (Z.add s.base.c s.count)) (let (_,_,(s:site),_)=items.(0) in Z.add s.base.c s.count) items in
     let hull={reg;base={c=lo;terms};count=Z.sub hi lo;top=None} in
     let foreign=List.concat_map (fun k->if k=key then [] else
         List.filter (fun (_,kind,s,_)->(kind=0 || kind=4) && not (disjoint hull s)) (Hashtbl.find groups k))
@@ -6063,7 +6366,7 @@ let interpret source =
               exact=(match exact_horizon with Some h when not (Symsum.is_const h)->Some h | _->None);
               (* from the first trip's busy start to the last trip's busy end, within the horizon *)
               busy=Option.map (fun (b0,b1) -> b0,Z.min horizon (Z.add (Z.mul (Z.of_int (count-1)) period) b1)) busy_c;
-              services=Array.map(mul line service_overlap)child.services;ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=pf_repeat_opc line symbol count child;
+              services=Array.map(mul line service_overlap)child.services;ops=Z.mul (Z.of_int count) child.ops;bvol=Z.mul (Z.of_int count) child.bvol;qvol=Z.add (Z.mul (Z.of_int count) child.qvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);qbvol=Z.add (Z.mul (Z.of_int count) child.qbvol) (Z.mul (Z.of_int (count*max 0 child.retained)) horizon);opc=pf_repeat_opc ~every:(first,period,modulus) line symbol count child;
               calls=Z.mul (Z.of_int count) child.calls;loops=Z.succ (Z.mul (Z.of_int count) child.loops);compressed=true;
               envelope=envelope_scale (Z.of_int count) child.envelope} in
             let s={s with cpt=s.cpk} in
@@ -6801,7 +7104,7 @@ let interpret source =
       ~pf:{pf_root=cm_root;pf_stmt=pfstmt;pf_wr=pfwr;pf_whole=pfwhole;pf_needs= !pfneeds;pf_dq= !pfdq} bounds !recs
       (check_frame ~defer_overlap:(defer_kind "E") bounds !frames) in
   (* this frame's own findings, beside the counts its children brought *)
-  let opc=if Z.sign pf_frame.(0)=0 && Z.sign pf_frame.(1)=0 then summary.opc else (
+  let opc=if Z.sign pf_frame.(0)=0 && Z.sign pf_frame.(1)=0 && Z.sign pf_frame.(2)=0 then summary.opc else (
     let a=Array.copy summary.opc in
     Array.iteri (fun i n->a.(pf_opc+i)<-Z.add a.(pf_opc+i) n) pf_frame; a) in
   let summary={summary with obligations=merge_disjointness (summary.obligations @
@@ -7305,18 +7608,18 @@ let pf_item ?(extent="bits") ?(operand="") ?(via=0) ?port ?(inside=0,"") line (f
    walk and whether the program is one straight line of statements; None in a refusal, whose rule
    counts are null. FORMALRV_VM_FINDINGS_TRACE=1 (diagnostics): the program-scope needs and the
    lines of the per-frame findings, on stderr. *)
-let pf_scope="Report only: rules this VM does not enforce; nothing here refuses and no other field depends on it. count: record bits, or gate executions; first_line: the least line of a counted finding. first: the first item of that line, null at count 0: line, unit (the gadget holding the line, or program), statement (the listing line without its time stamp, at most 240 bytes), callee (when the statement is a call); register, address, bits (the first offending cells in the listing's operand syntax reg[lo:hi], as the frame that counts them holds them: numbers at program scope, a loop's binder and a gadget's formals inside a body; for a gate its operands and qubits); operand (the statement's own clause that names the cells, as written); via (for cells of a statement inside a gadget that are counted at program scope: the program statement they came through, with its callee); port (for cells of a call's or loop's port: the whole port); inside (another statement the cells originate at, when the VM keeps it). bound exact: the program has no loop, guard, case or call and was compared cell by cell. gate_without_route (C4's rule of the staged compiler, on each frame's own statements): a two-qubit gate with no route statement of its frame that holds every operand, is complete by the gate's start and was not ended by a later route, allocation or release of one of its qubits or by a child that uses one; a frame's count times its calls and trips, guards as taken, the larger of alternatives; bound upper for this rule (a containment not shown counts); the compiler's local-rounds exemption is not applied. read_unwritten: cells a statement reads for which no write complete by the read is found among the other statements and children of its frame, nor of any enclosing frame up to the program; a loop's reads leave as the hull over its trips unless an earlier trip writes them. read_before_decode: the same for a value read (parity, frame update, guard) and a decode or a parity's output. Both bound upper under two conventions of this VM: a producer under a guard or in a case arm counts as run, and a producer port that is a hull (a loop whose trips leave gaps, a group of more than 4096 pieces) counts for all its cells; a cell written again keeps an earlier decode's credit. syndrome_never_decoded: cells of a syndrome write for which no decode input whose read is not before the write's completion is found among the other statements and children of its frame, nor of any enclosing frame up to the program (a loop's pending writes leave as the hull over its trips unless a later trip decodes them); bound upper under the same two conventions, a decode in place of a producer; a cell decoded and written again is counted. syndrome_bits_written, syndrome_bits_decoded: the syndrome bits that statements write and that decodes read, per execution (guards as taken, the larger of alternatives). record_overwrite: record bits outside source registers written by two statements or children of one frame (same address shape), or again by a later trip of a loop (stride below width), summed over walked frames times calls and trips (bound frame_sum: not a bound). would_refuse_require_specs: the first refusal the checks of --require-specs reach in this run, or null. comment_lines: lines of the listing holding #. untracked_ports above 0: record ports dropped where a site could not be moved or compared; the record counts may then miss reads. Null counts: the walk did not complete, or --bounds-only."
+let pf_scope="Report only: rules this VM does not enforce; nothing here refuses and no other field depends on it. count: record bits, or gate executions; first_line: the least line of a counted finding. first: the first item of that line, null at count 0: line, unit (the gadget holding the line, or program), statement (the listing line without its time stamp, at most 240 bytes), callee (when the statement is a call); register, address, bits (the first offending cells in the listing's operand syntax reg[lo:hi], as the frame that counts them holds them: numbers at program scope, a loop's binder and a gadget's formals inside a body; for a gate its operands and qubits); operand (the statement's own clause that names the cells, as written); via (for cells of a statement inside a gadget that are counted at program scope: the program statement they came through, with its callee); port (for cells of a call's or loop's port: the whole port); inside (another statement the cells originate at, when the VM keeps it). bound exact: the program has no loop, guard, case or call and was compared cell by cell. gate_without_route (C4's rule of the staged compiler, on each frame's own statements): a two-qubit gate with no route statement of its frame that holds every operand, is complete by the gate's start and was not ended by a later route, allocation or release of one of its qubits or by a child that uses one; a frame's count times its calls and trips, guards as taken, the larger of alternatives; bound upper for this rule (a containment not shown counts); the compiler's local-rounds exemption is not applied. read_unwritten: cells a statement reads for which no write complete by the read is found among the other statements and children of its frame, nor of any enclosing frame up to the program; a loop's reads leave as the hull over its trips unless an earlier trip writes them. read_before_decode: the same for a value read (parity, frame update, guard) and a decode or a parity's output. Both bound upper under two conventions of this VM: a producer under a guard or in a case arm counts as run, and a producer port that is a hull (a loop whose trips leave gaps, a group of more than 4096 pieces) counts for all its cells; a cell written again keeps an earlier decode's credit. syndrome_never_decoded: cells of a syndrome write for which no decode input whose read is not before the write's completion is found among the other statements and children of its frame, nor of any enclosing frame up to the program (a loop's pending writes leave as the hull over its trips unless a later trip decodes them); bound upper under the same two conventions, a decode in place of a producer; a cell decoded and written again is counted. syndrome_bits_written, syndrome_bits_decoded: the syndrome bits that statements write and that decodes read, per execution (guards as taken, the larger of alternatives). record_overwrite: record bits outside source registers written by two statements or children of one frame (same address shape), or again by a later trip of a loop (stride below width), summed over walked frames times calls and trips (bound frame_sum: not a bound). record_rewritten_before_read: record bits (of source registers too) that are read (a value read or a decode's input) after something written LATER in the program has written the same cells again, so that the read sees that value and not the one the program had written before it. In a frame: the read's cells that a write (for a value read also a decode) of a later statement or child holds, of the same address shape and issued by the read's last time (the refusing checks make it complete by the first); not the cells that a statement before the reader produces in full after that producer is complete. In a loop whose trips have a period: per read port of the body the bits that later trips' write ports of the same address shape and stride have written again by the read's first time, over the trips that have such a later trip. Summed over walked frames times calls and trips (bound frame_sum: a child's port is a hull of cells with one time window, a child's read port counts its cells once whatever the number of reads behind it, and a guard counts as taken; writes and decodes are compared apart, so a later owner's write is not hidden by an earlier owner's decode that completes after it. Cells of different address shapes are not compared: pairs_not_compared counts the pairs of a read and a group of producers of another shape that the bounds do not show apart, in every frame walked, and above 0 the count may miss reads. With --record-order the count is a rule and those pairs are decided: under an obligation checked where a gadget's formals are numbers, or by cutting the loops whose indices tell the shapes apart). would_refuse_require_specs: the first refusal the checks of --require-specs reach in this run, or null. comment_lines: lines of the listing holding #. untracked_ports above 0: record ports dropped where a site could not be moved or compared; the record counts may then miss reads. Null counts: the walk did not complete, or --bounds-only."
 let pf_json (root:(summary*bool) option) =
   let checked=match root with Some _ -> !validate_resources | None -> false in
   let line l=if l>0 then json_int l else "null" in
   let straight=match root with Some (_,straight) -> straight && !pf_lost=0 && not !pf_coarse | None -> false in
   (* [item]: the `first` item, built only for a counted finding *)
-  let rule ?(extra=[]) ?(item=fun () -> "null") loose found =
+  let rule ?(extra=[]) ?(exact_when_straight=true) ?(item=fun () -> "null") loose found =
     let count,first=match found with Some (n,l) when checked -> Some n,l | _ -> None,0 in
     let counted=match count with Some n -> Z.sign n>0 | None -> false in
     obj (["count",(match count with Some n -> Z.to_string n | None -> "null");
       "first_line",(if counted then line first else "null");
-      "bound",json_string (if straight then "exact" else loose)] @ extra
+      "bound",json_string (if straight && exact_when_straight then "exact" else loose)] @ extra
       @ ["first",(if counted then (try item () with _ -> "null") else "null")]) in
   let frame slot=match root with Some (s,_) -> Some (s.opc.(pf_opc+slot),pf_first.(slot)) | None -> None in
   let frame_item ?extent slot ()=pf_item ?extent pf_first.(slot) pf_first_cells.(slot) in
@@ -7345,7 +7648,9 @@ let pf_json (root:(summary*bool) option) =
        List.iter (show "syndrome_never_decoded") p.np
      | None -> ());
     List.iter (fun ((slot,l,reg),n)->Printf.eprintf "FINDING %s line %d %s in %s walked frames\n"
-        (if slot=0 then "gate_without_route" else "record_overwrite") l reg (Z.to_string n))
+        (match slot with 0 -> "gate_without_route" | 1 -> "record_overwrite" | 2 -> "record_rewritten_before_read"
+         | _ -> "record_rewritten_before_read, not compared:")
+        l reg (Z.to_string n))
       (List.sort compare (Hashtbl.fold (fun k n acc->(k,n)::acc) pf_lines [])));
   obj ["complete",string_of_bool checked;
     "gate_without_route",rule ~item:(frame_item ~extent:"qubits" 0) "upper" (frame 0);
@@ -7355,6 +7660,9 @@ let pf_json (root:(summary*bool) option) =
       ~more:(let cell i=match root with Some (s,_) when checked -> Z.to_string s.opc.(i) | _ -> "null" in
         ["syndrome_bits_written",cell pf_syndrome_written;"syndrome_bits_decoded",cell pf_syndrome_decoded]);
     "record_overwrite",rule ~item:(frame_item 1) "frame_sum" (frame 1);
+    (* a child's ports are hulls and time windows: never "exact", also for a program that is one straight line *)
+    "record_rewritten_before_read",rule ~extra:["pairs_not_compared",(if checked then string_of_int !pf_uncompared else "null")]
+      ~exact_when_straight:false ~item:(frame_item 2) "frame_sum" (frame 2);
     "would_refuse_require_specs",(match !pf_would_refuse with
       | Some (code,l) -> obj ["code",json_string code;"line",json_int l] | None -> "null");
     "comment_lines",obj ["count",json_int !pf_comments;"first_line",line !pf_comment_line];
@@ -7440,6 +7748,7 @@ let () =
    "--output-records",Arg.String (fun s->cm_on:=true;cm_outputs:=s),"record cells that are program outputs, live to the program's end: \"c[lo:hi], ...\"";
    "--stored-tables",Arg.String (fun s->cm_on:=true;cm_stored:=split s),"declared tables held in classical memory for the whole run: \"T, ...\" (default: generated, not charged)";
    "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission";
+   "--record-order",Arg.Set record_order,"refuse a read of record bits that something written later in the program has written again by then (RECORD_REWRITTEN; a loop whose later trips do so is cut to single trips, which are compared); without it `protocol_findings.record_rewritten_before_read` only counts them";
    "--statement",Arg.Set_int only_statement,"walk the program's K-th top-level statement only (1 is the first), as written: a piece of the listing for a localized audit; the verdict then has program_statement \"K/N\" and is not the listing's (--require-specs refuses it)";
    "--memory-tails",Arg.Set memory_tails,"charge a call, and a loop's trip in flight, the storage its body still holds at its age instead of its peak until it ends (docs/design/VM_PEAK_STAIRCASE.md section 9; also FORMALRV_VM_MEMORY_TAILS=1); the verdict then has memory_tails: true";
    "--root",Arg.Set_string only_root,"walk one call of a gadget as the program: \"G(argument, ...)\" at time 0, arguments as in a call statement, or @FILE holding that text (a piece for a localized audit of a gadget below the top level); the verdict then has program_root and is not the listing's (--require-specs refuses it)";
