@@ -3860,6 +3860,13 @@ let staircase line duration (w0,w1) (s:summary) (period,n,o,(c0,c1),unit) =
    tail(j*period)) instead of [unit]:
      +(T(j*period) - kept)       at j*period,                              j = 0 .. o-1,
      -(T((o-1-k)*period) - kept) at min(duration, width + (n-o+k)*period), k = 0 .. o-1.
+   A region is a run of consecutive trips of one loop at the loop's period. A loop cut at a
+   pivot is two regions, each charged for its own trips with its own body's tail: the argument
+   below uses only the ages of a region's own trips, so a region's steps bound its trips whatever
+   its neighbour lays (after its last start they keep the youngest ranks' charges: an over-count
+   at the seam, as H's). Residue classes are not regions: their bodies are joined into one
+   ([merge_exclusive], the larger tail at each time of the body's clock) and the region is charged
+   for every trip of the range with that body.
    Soundness. An `every` loop starts trip j exactly j*period after the region's start (the body has
    a tail only if no base moved in it, and trips laid from a gap base come here without one). Call
    C_i = T(i*period) the charge of the trip that is i periods old; C_0 = unit. Between two starts
@@ -4974,7 +4981,19 @@ let interpret source =
        that level's time on, a step at or after the span dropped (from the span's end the caller
        charges the retained storage, as for the box). In the form of H's steps: the amounts to add,
        and the level the curve stands at when the span ends. A region of a loop lays its own steps
-       ([mramp]) and carries no tail. *)
+       ([mramp]) and carries no tail.
+       Text order. The steps are events on the call's line, and [sweep] takes one instant's events
+       by line, then by amount. That is the child's place in the program written out: its
+       statements stand where the call stands. A statement of this frame on an earlier line that
+       requests at the instant of a down-step is taken before it (the sum passes through the
+       child's level before the instant: counted). One on a later line is taken after it, and
+       needs "the child is at or below the step's level once its own events of that instant are
+       done": what a step at an instant bounds ([tail_of_levels]: the new level at the instant
+       only when the instant only releases, otherwise from the next nanosecond).
+       A statement later in the text but declared from the frame's own clock after a base has
+       moved (an older base, [place]) is laid at its exact time, like the curve: the two meet at
+       exact times, in text order at a shared instant. A statement laid from the moved base is
+       after the child's whole span ([advance] moves a base only past every earlier laid end). *)
     let stairs=match stairs,s.tail with
       | None,Some ((_,u1)::rest) when !memory_tails && mramp=None && Z.sign duration>0 && not (has_base ()) && u1=s.peak
                                      && List.exists (fun (t,_) -> Z.lt t duration) rest ->
