@@ -55,7 +55,7 @@ own board. The derivation table is in [Inputs/Paper/README.md](../Inputs/Paper/R
 |---|---|---|---|
 | Cycle time | 1 µs (l.1223) | 4 × 50 + 550 + 250 ns = 1 µs | F |
 | Code distance, hot patch | d = 25, 2(d+1)² = 1352 qubits (l.1161–1162) | `Surface [[625,1,25]]`; the VM charges 625 data and 624 measure qubits per block, plus explicit workspace | F (finer accounting) |
-| Factories | six, 3 × 4 hot patches each (l.1166) | 6; `factory_ccz` workspace 16,224 | F |
+| Factories | six, 3 × 4 hot patches each (l.1166) | 6; a factory's workspace is the nine of its twelve tiles that are not its output, 12,168 qubits (the output's three blocks are requested by the listing and held while the factory works; owner decision 2026-10-13, 16,224 until then); `factory_autoccz` likewise nine of its eighteen | F for the footprint; the routing pairs' six tiles are ours |
 | CCZ period | 114.7 rounds, rounded up to 150 (l.1185–1189) | 150 µs | F |
 | Cultivated T | 30,000 qubit-rounds (l.1183) | 23 rounds on one patch | F |
 | Reaction time | 10 µs, uniform (l.1223) | not an input. A reaction is derived: syndrome transfer at `decoder_bandwidth`, then the 10 µs per-job decoder latency, then queueing for one of 1,550 decoders | G-react: the paper's uniform figure is tested, not assumed |

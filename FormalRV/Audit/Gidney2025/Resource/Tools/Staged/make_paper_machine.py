@@ -41,8 +41,14 @@ fac = ("  resource {{ output_qubits: {o} total, workspace_qubits: {w} total, lat
 with open(out + "/paper.machine", "w", encoding="utf-8", newline="\n") as f:
     f.write(machine + "\n\nspec factory:\n")
     f.write(fac.format(o=block, w=tile, l=t_rounds * cycle_ns, g=measure_per_tile, k=1, c=2 * measure_per_tile) + "\n\n")
+    # The workspace is the factory's tiles WITHOUT the tiles its output lands on (owner decision
+    # 2026-10-13).  A listing requests the output blocks before the state and holds them, with their
+    # maintenance, while the factory works; the paper's 3 x 4 area contains the state until it leaves
+    # (l.1171, l.1580).  With the whole area as workspace the output's tiles were counted twice during
+    # the 150 us of production.  The services below are still those of every tile (OURS, an over-count
+    # that binds nothing).
     f.write("spec factory_ccz:\n")
-    f.write(fac.format(o=3 * block, w=factory_tiles * tile, l=ccz_rounds * cycle_ns,
+    f.write(fac.format(o=3 * block, w=(factory_tiles - 3) * tile, l=ccz_rounds * cycle_ns,
                        g=factory_tiles * measure_per_tile, k=factory_tiles,
                        c=2 * factory_tiles * measure_per_tile) + "\n")
     # |AutoCCZ> (owner decision 2026-10-09: the program's Toffolis are S-ACCX): the CCZ state and one
@@ -52,7 +58,7 @@ with open(out + "/paper.machine", "w", encoding="utf-8", newline="\n") as f:
     # factory's output, as for GE2021's AutoCCZ contract).
     auto_tiles = factory_tiles + 6
     f.write("\nspec factory_autoccz:\n")
-    f.write(fac.format(o=9 * block, w=auto_tiles * tile, l=ccz_rounds * cycle_ns,
+    f.write(fac.format(o=9 * block, w=(auto_tiles - 9) * tile, l=ccz_rounds * cycle_ns,
                        g=auto_tiles * measure_per_tile, k=auto_tiles,
                        c=2 * auto_tiles * measure_per_tile) + "\n")
 
