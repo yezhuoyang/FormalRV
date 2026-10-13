@@ -5,6 +5,7 @@ import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.Papers
 import FormalRV.Audit.Vanilla.Resource.Logical.ErrorBudget.Shots
 import FormalRV.Audit.Vanilla.Semantic.Compilation.SpecText
 import FormalRV.Audit.Vanilla.Semantic.Compilation.PrintedRow
+import FormalRV.Audit.Vanilla.Semantic.Compilation.EndpointCT
 
 /-!
 # Build target `FormalRV.Targets.Vanilla`
