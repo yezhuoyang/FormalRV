@@ -1,10 +1,14 @@
-# Adder cells that overlap: 1,050,000 qubits (current point)
+# Adder cells that overlap: 1,050,000 qubits
+
+No longer the current point: [`../Counterfactual_q1054k_guard_windows/`](../Counterfactual_q1054k_guard_windows/README.md) is this cold `.qec` on 1,054,000 qubits, compiled
+with the staged options `wide-loops` and `guard-windows` in addition and against the factory contracts as corrected on
+2026-10-13 (6.19 d, 1,053,667 peak qubits).
 
 This is [`../Counterfactual_q1048k_cell_decode/`](../Counterfactual_q1048k_cell_decode/README.md) compiled with
 two more options of the staged compiler, `memory-tails` and `late-prep`, for a machine of 1,050,000 qubits, and
 judged by the VM in its mode `--memory-tails` (owner decisions 2026-10-12: a VM rule for loop trips that
 overlap, within the VM's design and for every program; the machine of 1,050,000 qubits; installed the same day: this point
-is the current one). The program and its cold `.qec` are the same.
+was the current one until 2026-10-13). The program and its cold `.qec` are the same.
 - **What was charged in excess.** An adder cell (`gidneyInterior`, 438,760 ns) holds its factory's workspace,
   24,336 qubits, for its first 150 µs only. A second cell in flight was still charged a second whole peak
   (39,323 qubits), which the machine does not hold. So the cells ran one after another, each waiting 150 µs

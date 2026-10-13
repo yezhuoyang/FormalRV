@@ -77,7 +77,7 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   is 31,192,693,745 ns, 17 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
   fix-ups reserved as taken 4.65 s, phaseups 1.83 s, streaming between cold and hot storage 0.62 s (2.04 s
   before). Of a transfer's 0.24 ms, 0.11 ms are its 44 rounds and 0.02 ms the last decode window.
-- **With the adder's cells overlapping** (2026-10-12, owner decisions), the current point is
+- **With the adder's cells overlapping** (2026-10-12, owner decisions), the point is
   [`Counterfactual_q1050k_memory_tails`](../Inputs/Counterfactual_q1050k_memory_tails/README.md): the staged options `memory-tails` and `late-prep`, on 1,050,000
   qubits, judged in the VM's mode `--memory-tails` (a loop trip in flight is charged what it still holds).
   **7.29 d and 1,046,643 peak qubits.** One prime is 29,028,089,395 ns, 16 times the paper model's 1.832 s:
@@ -85,6 +85,16 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   1.83 s, streaming between cold and hot storage 0.62 s. An adder cell starts every 288,510 ns (438,760 ns
   before): what is left of it is its own surgery, 46 µs to consume the state, 10 µs of reaction and three
   CNOTs. A lookup's AND still waits 150 µs for a state of its own in a period of 215 µs.
+- **With the lookups' ANDs and release corrections overlapping and a factory's tiles counted once**
+  (2026-10-13), the current point is [`Counterfactual_q1054k_guard_windows`](../Inputs/Counterfactual_q1054k_guard_windows/README.md): the staged options `wide-loops`
+  and `guard-windows` and the factory contracts' workspace without the output's tiles, on 1,054,000 qubits,
+  judged in the VM's mode `--memory-tails`. **6.19 d and 1,053,667 peak qubits.** One prime is
+  24,633,946,545 ns, 13 times the paper model's 1.832 s: lookups 9.93 s (13.24 s before), additions 8.18 s,
+  measured fix-ups reserved as taken 3.66 s, phaseups 1.49 s, streaming between cold and hot storage 0.62 s.
+  A lookup's AND starts every 107,725 ns (215,450 ns before), two factories at a time; a third at a time
+  would need about 23,400 more qubits (a factory's nine tiles of workspace and its nine output blocks). A
+  correction of a lookup's release starts every 65,200 ns (138,214 ns before), the time it holds the address
+  qubit of its level.
 
 **What is measured.** Our figures are the current point
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,

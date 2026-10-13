@@ -30,9 +30,9 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 
 | Quantity | Paper | Audit | Class |
 |---|---|---|---|
-| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,046,643 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, adder cells that overlap with their ancillas prepared late, 2026-10-12), VM-validated in the mode `--memory-tails` on 1,050,000 qubits. Without the last: 1,047,739, VM-validated by the default rule on 1,048,000 qubits; the same peak without the last two, without the last three, without the last five, and without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
+| Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,053,667 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, adder cells that overlap with their ancillas prepared late, lookup ANDs and release corrections that overlap with a factory's tiles counted once, 2026-10-13), VM-validated in the mode `--memory-tails` on 1,054,000 qubits. Without the last: 1,046,643 on 1,050,000 qubits, in the mode. Without the last two: 1,047,739, VM-validated by the default rule on 1,048,000 qubits; the same peak without the last three, without the last four, without the last six, and without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 7.29 d with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, and adder cells that overlap with their ancillas prepared late, in the VM's mode `--memory-tails` on 1,050,000 qubits (current point, 2026-10-12). 7.83 d without the last, by the VM's default rule on 1,048,000 qubits (2026-10-12). 8.19 d without the last two (2026-10-12). 8.46 d without the last three (2026-10-12). 10.60 d without the last five (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 6.19 d with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, adder cells that overlap with their ancillas prepared late, and lookup ANDs and release corrections that overlap with a factory's tiles counted once, in the VM's mode `--memory-tails` on 1,054,000 qubits (current point, 2026-10-13). 7.29 d without the last, in the mode on 1,050,000 qubits (2026-10-12). 7.83 d without the last two, by the VM's default rule on 1,048,000 qubits (2026-10-12). 8.19 d without the last three (2026-10-12). 8.46 d without the last four (2026-10-12). 10.60 d without the last six (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
@@ -802,7 +802,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     VM checks that it lies inside the decode's frame); in this listing every rounds loop of a merge with a
     cold block runs its trips one span of the block's round apart, and none is among the loops the
     compiler's trip-order check leaves open. `cell-decode` has no Lean statement.
-- **Adder cells that overlap; the current point (2026-10-12, owner decisions: a VM rule for loop trips that
+- **Adder cells that overlap (2026-10-12, owner decisions: a VM rule for loop trips that
   overlap, within the VM's design and for every program; a machine of 1,050,000 qubits; install).** This is
   the first figure here taken in a mode of the VM and not by its default rule.
   - What was charged in excess, ours. An adder cell (438,760 ns) holds its factory's workspace, 24,336
@@ -825,10 +825,46 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     with `late-prep` every operation validates. The whole program was then run once.
   - The VM validates the listing in the mode at 629,850,887,585,355 ns = **7.29 d and 1,046,643 peak qubits** on
     1,050,000, 1,298 decoders at the peak, two factories at a time:
-    [`../Inputs/Counterfactual_q1050k_memory_tails/`](../Inputs/Counterfactual_q1050k_memory_tails/README.md), the current point. One prime is 29,028,089,395 ns
+    [`../Inputs/Counterfactual_q1050k_memory_tails/`](../Inputs/Counterfactual_q1050k_memory_tails/README.md), the current point until the next entry. One prime is 29,028,089,395 ns
     (31,192,693,745 before); a 33-bit addition 20.5 ms (25.0 ms); the lookups are unchanged.
   - What it rests on: the mode's rule. Its argument is written (§9.4, §9.9), its cases set every loop beside
     its trips written out, and a generator test does so for random bodies; it has no Lean statement, and
     neither option has one. The machine is ours: 5.0% over the paper's one million qubits, where the point
     before was 4.8% over. Compiled for 1,048,000 qubits the same options give a prime of 29.46 s; its
     operations validate alone at the same peak and the whole program was not run on it.
+- **Lookup ANDs and release corrections that overlap, a factory's tiles counted once; the current point
+  (2026-10-13, owner decision: apply the correction of the factory contracts and let the lookups' ANDs
+  overlap; the release corrections under the owner's standing brief, not decided on their own).**
+  - What was charged in excess, ours, three times over. (1) The factory contracts gave the factory's whole
+    footprint as workspace: the paper's 3 × 4 tiles (16,224 qubits) and, for the AutoCCZ contract, six more
+    for the routing pairs (24,336). A listing requests the output blocks before the state and holds them,
+    maintained, while the factory works; in the paper the state is inside the factory's area until it leaves
+    (l.1580). Nine tiles of every AutoCCZ in production were counted twice. (2) Each AND of a lookup's power
+    product ran a whole trip after the one before, 215 µs, 150 µs of it the wait for its own state: the
+    compiler overlapped a loop's trips only when a trip was at most 256 scheduler items, and the AND is 496.
+    (3) Each correction of a lookup's release (a CZ applied when a product's measurement gives 1) ran a
+    whole correction after the one before, 138 µs: it touches the address qubit its level shares for its
+    last 65 µs, and the compiler took a guarded block as touching all its qubits for its whole length.
+  - The correction (`8b6fdeb0`): a factory's workspace is its tiles without the tiles its output lands on,
+    12,168 qubits for both contracts. The contracts' gates, decoders and classical data are still those of
+    every tile, an over-count of ours that binds nothing. It is a reading of the paper's figure of the
+    factory's area, decided by the owner, not a measurement.
+  - The staged option `wide-loops` raises the compiler's bound to 1,024 items. The ANDs then start every
+    107,725 ns, two factories at a time.
+  - The staged option `guard-windows` (compiler `923ab877`) gives a guarded block, for each block of qubits
+    it touches, the window in which it touches it, as a call has. The corrections then start every
+    65,200 ns. The order of the overlapping trips is proved by the compiler's own check on the listing, not
+    taken from the windows; two loops of the QFT measurement that the check cannot compare are left to the
+    VM, as twelve other loops already were.
+  - Judged on parts first: with the correction alone the 33-bit addition keeps its time and peaks 12,168
+    qubits lower; with `wide-loops` a 6-bit power product is 8.59 ms where it was 14.19 ms and needs 1,053,667
+    qubits; with `guard-windows` as well a 6-bit lookup is 34.9 ms where it was 39.5 ms (45.2 ms at the point
+    before), at the same peak. The compiler overlaps the ANDs two at a time whatever machine it is given (it does not count a
+    held patch's maintenance), so the machine is sized by the VM's peak: 1,054,000.
+  - The VM validates the listing in the mode at 534,510,582,881,367 ns = **6.19 d and 1,053,667 peak qubits** on
+    1,054,000, 1,298 decoders at the peak, two factories at a time:
+    [`../Inputs/Counterfactual_q1054k_guard_windows/`](../Inputs/Counterfactual_q1054k_guard_windows/README.md), the current point. One prime is 24,633,946,545 ns
+    (29,028,089,395 before); a 6-bit lookup 34.9 ms (45.2 ms); the additions are as before.
+  - What it rests on: the mode's rule, as the entry above, and the owner's reading of the factory's area.
+    The machine is 5.4% over the paper's one million qubits, where the point before was 5.0% over.
+    `wide-loops` and `guard-windows` have no Lean statement.

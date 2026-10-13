@@ -1,0 +1,152 @@
+# Lookups whose steps overlap, a factory's tiles counted once: 1,054,000 qubits (current point)
+
+This is [`../Counterfactual_q1050k_memory_tails/`](../Counterfactual_q1050k_memory_tails/README.md) with a
+corrected factory contract and two more options of the staged compiler, `wide-loops` and `guard-windows`, on
+a machine of 1,054,000 qubits, judged by the VM in its mode `--memory-tails`. Owner decision 2026-10-13: apply
+the correction and let the lookups' ANDs overlap. `guard-windows` was added the same day under the owner's
+standing brief for this audit (close the runtime gap with changes of the compiler that are not specific to
+one paper); it was not decided on its own. This point is the current one. The program and its cold `.qec` are
+the same.
+- **What was charged in excess.**
+  - *The factory's output tiles, twice.* The factory contracts gave the factory's whole footprint as
+    workspace: the paper's 3 × 4 tiles for a CCZ factory (l.1171, l.1186) and, for the AutoCCZ contract of
+    ours, six more for the routing pairs. A listing requests the output blocks before the state and holds
+    them, maintained, for the 150 µs the factory works; in the paper the state is inside the factory's area
+    until it leaves (l.1580). So nine tiles of every AutoCCZ in production were counted twice: 11,241 qubits.
+  - *Every AND of a lookup waited for its own state.* The AND of a power product is 496 scheduler items; the
+    compiler overlaps a loop's trips only when a trip is at most 256 items. So the ANDs ran one after
+    another, each 215 µs, 150 µs of it the wait for a magic state. The paper's six factories run
+    continuously (l.1192).
+  - *Every correction of a lookup's release waited for the one before.* The release of a power product
+    measures each product and, when the outcome is 1, applies a CZ to the product below it and the address
+    qubit of its level: a guarded block of 138 µs that touches the address qubit, which every product of the
+    level shares, for its last 65 µs. The compiler took a guarded block as touching all its qubits for its
+    whole length, so the corrections of a level ran every 138 µs.
+- **What changed.**
+  - **The factory contracts** (`8b6fdeb0`): the workspace is the factory's tiles without the tiles its output
+    lands on, 12,168 qubits (nine tiles) for both `factory_ccz` and `factory_autoccz`; 16,224 and 24,336
+    before. Their `gates`, `decoders` and `classical_data_bandwidth` are still those of every tile.
+  - **`wide-loops`** ([finding F77](../../../../../../docs/design/QEC_TO_SYS_PASSES.md)): the compiler
+    overlaps the trips of a loop whose trip is up to 1,024 items. The ANDs of a power product now start
+    every 107,725 ns, two factories at a time.
+  - **`guard-windows`** (compiler `923ab877`; finding F78): a guarded block has, for each block of qubits it
+    touches, the window in which it touches it, as a call has. The corrections of a release now start every
+    65,200 ns.
+- **What it gives.** A prime is 24.63 s where it was 29.03 s; a 6-bit lookup 34.9 ms where it was 45.2 ms.
+  The peak is 7,024 qubits higher, in the lookups, where two factories work at once; an addition peaks
+  12,168 qubits lower than before.
+
+**Result (VM at `3b077728`, mode `--memory-tails`).** On 1,054,000 qubits (`local_q1054k.machine`) the listing as
+compiled is **validated: 534,510,582,881,367 ns = 6.19 d, 1,053,667 peak qubits**, two factories at a time, 1,298
+decoders at the peak. That is 15.1% less time than the point before; the machine is 5.4% over the paper's one
+million qubits.
+
+| | Runtime | One prime | Peak qubits | Machine |
+|---|---:|---:|---:|---:|
+| a yoked block decoded patch by patch ([`../Counterfactual_q1048k_cell_decode/`](../Counterfactual_q1048k_cell_decode/README.md)), by the VM's default rule | 7.83 d | 31.19 s | 1,047,739 | 1,048,000 |
+| adder cells that overlap ([`../Counterfactual_q1050k_memory_tails/`](../Counterfactual_q1050k_memory_tails/README.md)) | 7.29 d | 29.03 s | 1,046,643 | 1,050,000 |
+| this point (lookup ANDs and release corrections that overlap, the factory's tiles counted once) | **6.19 d** | 24.63 s | **1,053,667** | 1,054,000 |
+
+Each operation below was cut from the listing with everything it reaches and judged alone by the VM in the
+mode, at the point before and at this point. The whole program's verdict is the one above.
+
+| Operation, alone | The point before | This point | Peak qubits, this point |
+|---|---:|---:|---:|
+| a 6-bit power product (`powerProduct`) | 14,186,944 ns | 8,585,244 ns | 1,053,667 |
+| a 6-bit lookup of 22 bits (`lookupPP`) | 45,182,008 ns | 34,913,226 ns | 1,053,667 |
+| a 5-bit lookup of 34 bits | 23,507,774 ns | 18,821,590 ns | 1,053,667 |
+| a step of loop 3 | 69,297,002 ns | 59,026,120 ns | 1,053,667 |
+| a step of loop 4 | 127,571,542 ns | 115,692,700 ns | 1,053,667 |
+| a step of unloop 3 | 159,331,266 ns | 134,223,338 ns | 1,053,667 |
+| a step of loop 2 (31 bits) | 39,864,679 ns | 39,861,679 ns | 1,034,475 |
+| a step of unloop 2 (21 bits) | 27,480,915 ns | 27,478,915 ns | 1,034,475 |
+| a 33-bit addition (`gidneyAddNoCarry`) | 20,525,866 ns | 20,525,866 ns | 1,034,475 |
+| the X readout of 32 bits (`mxDescending`) | 1,171,195 ns | 1,171,195 ns | 1,034,637 |
+
+With the corrected contracts and `wide-loops` only, the same cold `.qec` compiles to a prime of 26.75 s and a
+6-bit lookup of 39.5 ms; its operations validate alone at the same peaks, and the whole program was not run
+on it.
+
+One prime, by kind: lookups 9.93 s (13.24 s before), additions 8.18 s, measured fix-ups reserved as taken
+3.66 s, phaseups 1.49 s, transfers between cold and hot storage 0.62 s; 13 times the paper model's 1.832 s.
+
+| Service | VM reservation | Machine limit |
+|---|---:|---:|
+| Decoders | 1,298 | 1,550 |
+| Classical data, bits/µs | 870,274 | 922,272 |
+| Qubit routing, qubits/µs | 121,680 | 121,680 |
+| Parallel gates | 328,833 | 461,136 |
+| Ancilla supply, qubits/µs | 1,387,196 | 1,844,544 |
+| Factories | 2 | 6 |
+
+## Status of the figures
+
+- **The verdict is taken in a mode**, as the point before's: `--memory-tails`, in which a loop trip in flight
+  is charged what it still holds (`docs/design/VM_PEAK_STAIRCASE.md` §9). The VM's default rule refuses this
+  listing.
+- **The contract correction is a decision, not a measurement.** It rests on reading the paper's 3 × 4 area as
+  containing the factory's output until the state leaves it. The six tiles of the routing pairs are ours
+  (owner decision 2026-10-09); with the correction an AutoCCZ in production holds eighteen tiles in all, nine
+  as workspace and nine as its output blocks, where it held twenty-seven. The points before this one keep
+  their own machine files and were judged with the old contract.
+- **The machine.** `local_q1054k.machine` is the point before's with `qubits: 1054000` and the two
+  `workspace_qubits`. The scheduler counts the ancillas a unit requests and not the maintenance of a held
+  patch, so the compiler overlaps the ANDs two at a time whatever machine it is given; the machine is sized
+  by the peak the VM measures.
+- **Cold `.qec`.** `../Counterfactual_q1048k_merge_phase/Gidney2025.qec/` (joined LF md5 `8e295c70`), unchanged.
+- **Proof.** `wide-loops` and `guard-windows` have no Lean statement. The first raises a bound on what the
+  compiler's loop pipeliner looks at; the second gives it a shorter interval for a guarded block's use of a
+  qubit block. The order of the trips they overlap is not taken from either: the compiler's own check reads
+  the listing operation by operation and proves it (1,387,859 pairs of two trips on a common cell proved in
+  order, 0 not proved), except in two loops of the QFT measurement that it cannot compare (under Compile,
+  below); those are judged by the VM alone, as twelve other loops already were.
+- **Compile.** The staged compiler at `923ab877`, at the instance `../Instance/rsa2048.inputs`, with the
+  point before's option list, `wide-loops` and `guard-windows`, in one pass (about 4.6 min, 2 GB under
+  `FORMALRV_HEAP_BUDGET_MB=1600`). The staged checkers: C2 0 unverified (35,928 helper checks, 151 merges); C5
+  37,458 separations, 0 not proved; C6 2,141 scheduled segments within every machine service, 1,387,859 trip
+  pairs proved in order, 0 not proved, and 14 loops whose trips may overlap and which the check cannot
+  compare, left to the VM: the 12 of the point before, and two of the QFT measurement whose guarded
+  corrections `guard-windows` now overlaps by 17 µs (their qubit address is a truncated subtraction of the
+  index under a bound written as a choice of two, which the check cannot read). The point before also
+  listed 117 pairs of operations on a shared block; the check now proves them, because it reads the ranges
+  of the loops around the one it compares. L3 1,381 decode bands tiled exactly by writes, 0 not tiled, 4,665
+  decodes proved to start after their writes, 0 open.
+- **VM.** The VM at `3b077728` (the commit of its source), run with `--memory-tails` and
+  `OCAMLRUNPARAM=s=8M,o=60` (about 6 GB, 6.5 min; the verdict does not depend on it). The round-block check's
+  verdict, carried conjuncts and streamed decodes: as at
+  [`../Counterfactual_q1056k_ancilla_local/`](../Counterfactual_q1056k_ancilla_local/README.md).
+
+## Files
+
+| File | What it is | md5 (LF) |
+|---|---|---|
+| `local_q1054k.machine` | the point before's machine with 1,054,000 qubits and the corrected factory workspaces | `1412e8d0f23192ad20770bb32aaed25b` |
+| `Gidney2025.sysprog/` | the listing as compiled | `6f59542cc8369d95b3f739b709e27935` |
+| `vm_local_q1054k_3b077728_memory_tails.json` | the VM's verdict in the mode: `RESOURCE_VALIDATED` | |
+
+The cold `.qec` is `../Counterfactual_q1048k_merge_phase/Gidney2025.qec/`; `gadgets.sysspec` is
+`../Counterfactual_q1051k_ws/`'s; the instance is `../Instance/rsa2048.inputs` (md5
+`93f5c785d4855f9e91f16c7be37bebf7`), for the compile's `--point` and the VM's `--inputs` alike. Read stage
+folders only through `python scripts/program_sources.py join DIR OUT`.
+
+## Reproducing
+
+From the repository root, with `N=FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs`,
+`W=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1051k_ws`,
+`P=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1048k_merge_phase` and
+`F=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows`. Use LF-exact inputs.
+
+1. **The cold `.qec`**: step 1 of `Counterfactual_q1048k_merge_phase`, or `join $P/Gidney2025.qec cold.qec`.
+
+2. **The listing** (about 4.6 min, 2 GB), with the 4 GiB-stack copy of the staged compiler, run inside the
+   repository; the option list is the point before's with two more:
+
+       qec_sys_staged cold.qec --machine $F/local_q1054k.machine --system-spec $W/gadgets.sysspec \
+         --maintenance background --point $N -o g25.sysprog \
+         --opt <Counterfactual_q1050k_memory_tails's list>,wide-loops,guard-windows
+
+3. **The VM verdict** (about 6.5 min, 6 GB with `o=60`):
+
+       OCAMLRUNPARAM=s=8M,o=60 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
+         FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 resource_vm.exe g25.sysprog --json --validate-resources \
+         --memory-tails --inputs $N
