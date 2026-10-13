@@ -44,7 +44,7 @@ the 64.3 s prime ([gap study §2.10](../../Reports/GAP_ATTRIBUTION.md#210-the-cu
 
 - **Compile.** The staged compiler at `b8f0bd1c`, with `peel-first`, `program-room`, `keep-routes` and
   `stream-decodes`. Every staged checker passed: C2 0 unverified (36,023 helper checks, 206 merges); C5 38,013
-  separations, 0 not proved; C6 1,155,105 trip pairs proved in order, 29 loops not compared, 92 left to the
+  separations, 0 not proved; C6 1,155,105 trip pairs examined, 29 loops not compared, 92 left to the
   VM, 0 not proved.
 - **VM.** The resource VM at `bdc535d0` (it reads `decoder_latency_model`; the VM `9dabe3ba` refuses the
   field), in measured-services mode, table arguments abstracted.

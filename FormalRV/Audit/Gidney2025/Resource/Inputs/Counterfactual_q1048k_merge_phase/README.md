@@ -72,7 +72,7 @@ time of 10 µs.
   before's option list, in one pass (about 2.5 min, 2.4 GB). The staged checkers: C2 0 unverified (35,928
   helper checks, 151 merges; the outer phase's 95 checks in a helper compiled for the maintenance contract
   only); C4c 4,816 `.qec` bands, 362 `.qec` areas handed to gadgets, 421 bands of compiler-added units, 374
-  areas handed on; C5 37,458 separations, 0 not proved; C6 1,323,561 trip pairs proved in order, 29 loops
+  areas handed on; C5 37,458 separations, 0 not proved; C6 1,323,561 trip pairs examined, 29 loops
   not compared, 129 left to the VM, 0 not proved; L1 35,928 round-helper checks of the listing measure their
   declared rows; L2: the listing's rounds equal the `.qec`'s demand, the merges' by each parent's phase.
 - **VM.** The VM of record `33982b32`, run with `OCAMLRUNPARAM=s=8M,o=60` (about 8 GB, 5.5 min; the verdict

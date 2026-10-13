@@ -83,7 +83,7 @@ One prime, by kind: lookups 13.26 s, additions 9.92 s, measured fix-ups reserved
   before's option list and `cell-decode`, in one pass (about 3 min, 2 GB under
   `FORMALRV_HEAP_BUDGET_MB=1600`). The staged checkers: C2 0 unverified (35,928 helper checks, 151 merges);
   C4c as at the point before; C5 37,458 separations, 0 not proved; C6 2,137 scheduled segments within every
-  machine service, 1,348,729 trip pairs proved in order, 29 loops not compared, 129 left to the VM as before,
+  machine service, 1,348,729 trip pairs examined, 29 loops not compared, 129 left to the VM as before,
   0 not proved; L3 1,381 decode bands tiled exactly by writes (811 at the point before), 0 not tiled, 4,665
   decodes proved to start after their writes, 0 open.
 - **VM.** The VM of record `33982b32`, run with `OCAMLRUNPARAM=s=8M,o=60` (about 8 GB; the verdict does not

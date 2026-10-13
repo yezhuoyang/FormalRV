@@ -67,8 +67,7 @@ one.
   at the instance `../Instance/rsa2048.inputs`, with
   `peel-first`, `program-room`, `stream-decodes` and `keep-routes=surfaceRoundLogicalAncilla__Surface`, in
   one pass. Every staged checker passed: C2 0 unverified
-  (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,203,085 trip pairs proved in
-  order, 29 loops not compared, 92 left to the VM, 0 not proved; the round-block check: 183 data calls inside
+  (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,203,085 trip pairs examined, 29 loops not compared, 92 left to the VM, 0 not proved; the round-block check: 183 data calls inside
   the hot family's extent, 0 not proved.
 - **VM.** The resource VM at `33982b32`, at the same instance file, in measured-services mode, table
   arguments abstracted.

@@ -42,7 +42,7 @@ On the paper's own 1,000,000 qubits the layout cannot fit: its maintained baseli
 - **VM.** Installed VM `9dabe3ba` (source sha1 `f6c2b2bf…`), in measured-services mode with table arguments
   abstracted, so every figure is an upper bound over the table ranges.
 - **Compile.** `prepare_qec` and the staged compiler built from `8940e15c`. Every staged checker passed with 0
-  not proved: C2 0 unverified; C5 has 35,124 separations proved; C6 has 878,122 trip pairs proved in order,
+  not proved: C2 0 unverified; C5 has 35,124 separations proved; C6 has 878,122 trip pairs examined,
   30 loops not compared and 82 overlapping loops left to the VM, which checked them.
 - **Reproduced.** Before installation the inline form was measured from a branch `.qppm` with the compiler
   built from `a1fea066` (cold `.qec` `017c300a`, listing `ecab4714`). Both files equal the ones here under

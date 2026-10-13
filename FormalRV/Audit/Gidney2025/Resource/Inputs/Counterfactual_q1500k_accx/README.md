@@ -38,7 +38,7 @@ Three costs of ours are gone. Each is measured on its own in the gap study:
   abstracted, so every figure is an upper bound over the table ranges.
 - **Compile.** `prepare_qec` at `35e1e3df`; the staged compiler built from `841514a1` with `35e1e3df`'s
   changes, whose staged-compiler sources are identical at the install commit. Every staged checker passed:
-  C2 0 unverified; C5 has 34,297 separations proved, 0 not proved; C6 has 864,115 trip pairs proved in order,
+  C2 0 unverified; C5 has 34,297 separations proved, 0 not proved; C6 has 864,115 trip pairs examined,
   29 loops not compared and 91 overlapping loops left to the VM, which checked them.
 - **Machine.** `paper_q1500k.machine` is `Paper/paper.machine` with `qubits` 1,500,000. Its `factory_autoccz`
   contract is ours: nine output blocks, the CCZ factory's 12 tiles plus 6 for the routing pairs, at the CCZ

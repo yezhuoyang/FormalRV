@@ -72,8 +72,7 @@ of 40,082,623,168 ns (listing `b50ae537`, not run through the VM).
   for the fused gate already has.
 - **Compile.** The staged compiler of the point before (its sources are unchanged), at the instance
   `../Instance/rsa2048.inputs`, with the same option list, in one pass. The staged checkers: C2 0 unverified
-  (36,023 helper checks, 151 merges); C5 37,553 separations, 0 not proved; C6 1,199,880 trip pairs proved in
-  order, 29 loops not compared, 178 left to the VM (155 at the point before), 0 not proved; the round-block
+  (36,023 helper checks, 151 merges); C5 37,553 separations, 0 not proved; C6 1,199,880 trip pairs examined, 29 loops not compared, 178 left to the VM (155 at the point before), 0 not proved; the round-block
   check: 171 data calls inside the hot family's extent and 215 logical-ancilla calls on a block the calling
   gadget holds, 0 not proved.
 - **VM, the round-block check's verdict, carried conjuncts, streamed decodes.** As at

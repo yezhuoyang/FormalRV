@@ -49,7 +49,7 @@ recipe on the point before's machine, 1,056,000 qubits: listing `ed479112`, vali
 - **Compile.** The staged compiler at `eb915f5c`, at the instance `../Instance/rsa2048.inputs`, with the option
   list of `Counterfactual_q1056k_ancilla_local` plus `prompt-releases`, in one pass. The staged checkers: C2 0
   unverified (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,322,145 trip pairs
-  proved in order, 29 loops not compared, 155 left to the VM (92 at the point before), 0 not proved; the
+  examined, 29 loops not compared, 155 left to the VM (92 at the point before), 0 not proved; the
   round-block check: 183 data calls inside the hot family's extent and 294 logical-ancilla calls on a block
   the calling gadget holds, 0 not proved.
 - **Guards, VM, the round-block check's verdict, carried conjuncts, streamed decodes, proof.** As at

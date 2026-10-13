@@ -89,7 +89,7 @@ each for a state of their own.
   point before's option list and `memory-tails,late-prep`, in one pass (about 4.5 min, 2 GB under
   `FORMALRV_HEAP_BUDGET_MB=1600`). The staged checkers: C2 0 unverified (35,928 helper checks, 151 merges); C5
   37,458 separations, 0 not proved; C6 2,138 scheduled segments within every machine service, 1,367,985 trip
-  pairs proved in order, 29 loops not compared, 129 left to the VM as before, 0 not proved; L3 1,381 decode
+  pairs examined, 29 loops not compared, 129 left to the VM as before, 0 not proved; L3 1,381 decode
   bands tiled exactly by writes, 0 not tiled, 4,665 decodes proved to start after their writes, 0 open.
 - **VM.** The VM at `a57db395` (the commit of its source; `ftq_vm/ocaml/resource_vm.ml` md5 `aad745af`), run with
   `--memory-tails` and `OCAMLRUNPARAM=s=8M,o=60` (about 6 GB, 6.5 min; the verdict does not depend on it).

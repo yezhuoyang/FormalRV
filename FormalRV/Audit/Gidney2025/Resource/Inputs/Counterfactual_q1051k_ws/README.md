@@ -60,7 +60,7 @@ their one-ancilla extraction. A cold access still runs the whole block's round, 
 As at `PaperMachine_q1M`.
 - **Compile.** The staged compiler at `47b7ac81`, with `peel-first`, `program-room` and `keep-routes`. Every
   staged checker passed: C2 0 unverified (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not
-  proved; C6 1,057,088 trip pairs proved in order, 29 loops not compared, 92 left to the VM, 0 not proved.
+  proved; C6 1,057,088 trip pairs examined, 29 loops not compared, 92 left to the VM, 0 not proved.
 - **VM.** Installed VM `9dabe3ba`, in measured-services mode, table arguments abstracted.
 - **Proof.** The `.prog` stage is proved as at `PaperMachine_q1M`. The `.qppm` → `.qec` chain still lacks its
   `when !` / `|AutoCCZ>` rules.

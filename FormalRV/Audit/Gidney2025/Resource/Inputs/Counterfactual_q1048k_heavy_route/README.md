@@ -79,7 +79,7 @@ window, ten rounds of the block's 35,399 syndrome bits through one 624 bits/µs 
 - **Compile.** The staged compiler at `97c134b2`, at the instance `../Instance/rsa2048.inputs`, with the point
   before's option list and `frame-order,heavy-route`, in one pass (about 3 min, 2.4 GB). The staged checkers: C2 0
   unverified (36,023 helper checks, 151 merges); C4c as above; C5 37,553 separations, 0 not proved; C6
-  1,323,561 trip pairs proved in order, 29 loops not compared, 129 left to the VM (178 at the point before), 0
+  1,323,561 trip pairs examined, 29 loops not compared, 129 left to the VM (178 at the point before), 0
   not proved; L1 36,023 round-helper checks of the listing measure their declared rows; the round-block check:
   171 data calls inside the hot family's extent and 215 logical-ancilla calls on a block the calling gadget
   holds, 0 not proved.

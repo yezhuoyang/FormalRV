@@ -440,7 +440,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
 **The compiler fix, installed (2026-10-09, `b95781ca`).**
 - Gating, all on the patched compiler (`a1fea066`):
   - The committed S-CCX cold `.qec` compiles in 37 min (md5 `b20aaa35`). C2 0 unverified; C5 35,062
-    separations proved; C6 855,958 trip pairs proved in order, 0 not proved, the same 82 overlapping
+    separations proved; C6 855,958 trip pairs examined, 0 not proved, the same 82 overlapping
     loops left to the VM.
   - The installed VM `9dabe3ba` validates it on the 1.5M-qubit machine: **3,424,616,790,293,988 ns =
     39.64 d**, 1,116,399 peak qubits, every service reservation unchanged.
@@ -853,9 +853,10 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     107,725 ns, two factories at a time.
   - The staged option `guard-windows` (compiler `923ab877`) gives a guarded block, for each block of qubits
     it touches, the window in which it touches it, as a call has. The corrections then start every
-    65,200 ns. The order of the overlapping trips is proved by the compiler's own check on the listing, not
-    taken from the windows; two loops of the QFT measurement that the check cannot compare are left to the
-    VM, as twelve other loops already were.
+    65,200 ns. The order of the overlapping trips is not taken from the windows: the compiler's own check
+    examines the listing pair by pair, and the loops it cannot compare are left to the VM. This entry said
+    two loops of the QFT measurement and twelve others; the review below found that the check passed over
+    nine more without a word, the adder cells' loop among them, so the number is 23.
   - Judged on parts first: with the correction alone the 33-bit addition keeps its time and peaks 12,168
     qubits lower; with `wide-loops` a 6-bit power product is 8.59 ms where it was 14.19 ms and needs 1,053,667
     qubits; with `guard-windows` as well a 6-bit lookup is 34.9 ms where it was 39.5 ms (45.2 ms at the point
@@ -868,3 +869,121 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - What it rests on: the mode's rule, as the entry above, and the owner's reading of the factory's area.
     The machine is 5.4% over the paper's one million qubits, where the point before was 5.0% over.
     `wide-loops` and `guard-windows` have no Lean statement.
+
+### Review of the compilation (2026-10-13; formalrv-ba)
+
+Owner's brief of 2026-10-13: stop optimising, review the compilation, make sure every result is sound, then
+study the paper's sensitivity to the machine. The current point (6.19 d on 1,054,000 qubits) was reviewed by
+this lane and by three independent readers, each told to break one part: the compiler's trip check, the
+windows of `guard-windows`, and the options `heavy-route`, `cell-decode`, `stream-decodes`, `merge-phase` and
+the round-block check; a fourth was put on the fixes. Nothing found moves a byte of the listing or the verdict. What the verdict rests on is
+stated at the end.
+
+- **The artifacts reproduce.** From the committed `.prog` the compiler of this commit gives the committed
+  `.qppm` (3,271 lines, identical), the cold `.qec` of the current point and its listing (md5 `6f59542c`), byte
+  for byte. The listing was compiled three times: by `923ab877` from the cold `.qec` `8e295c70`, and by
+  `bd7700ee` and `20156097`, which have the corrections below, from the cold `.qec` `a6fb7ae5`.
+- **Which steps changed the program's operations, by the VM's own counts.** A step that only moves start
+  times leaves the VM's `dynamic_instruction_count` and `dynamic_call_count` as they were.
+
+  | Step | Runtime | Instructions executed | Calls | What it is |
+  |---|---:|---:|---:|---|
+  | `gadget-read`, `reset-read` | 14.68 → 10.60 d | 6,611,361,755,246,617 → 5,473,552,128,847,709 (−17.2%) | 1,283,024,039,742 → 1,035,032,644,774 | two rewrites of the program at the lowering |
+  | `frame-order`, `heavy-route` | 10.60 → 8.46 d | → 5,473,403,023,833,453 (−0.003%) | the same | the yoked round's heavy checks under one route |
+  | `merge-phase` | 8.46 → 8.19 d | → 5,444,987,519,067,453 (−0.5%) | the same | cold merges on the inner check phase, the paper's own assumption |
+  | `cell-decode` | 8.19 → 7.83 d | → 5,445,003,573,965,249 | the same | a yoked block decoded patch by patch, a decoding assumption |
+  | `memory-tails`, `late-prep`; `wide-loops`, `guard-windows`, the factory contract | 7.83 → 7.29 → 6.19 d | the same | the same | the schedule and the accounting only |
+
+  So the last 1.64 d are the same operations at other times, and their soundness is a question of order and
+  of resources, which the next items address. The rewrite `reset-read` is the one step whose side condition
+  nothing checked; it is checked now (below).
+- **Two holes in the compiler's own checks, found by the readers, fixed (`0702a47d`, `20156097`).**
+  [Findings F79 and F80](../../../../../docs/design/QEC_TO_SYS_PASSES.md).
+  - *The trip check passed over loops it could not read.* A loop none of whose items it can read was not
+    compared, not listed and not counted; the adder cells' loop, which F75 overlaps, was one. The check also
+    took a symbolic stride as ascending, and computed a callee's footprint under its first caller's facts.
+    Its first number counts the pairs it examined; reports that called it "pairs proved in order" said more
+    than it does, and are reworded.
+  - *A window could end before the last use of its cells* (`entry_windows`, used by `guard-windows` and by
+    the calls' port windows before it): an access whose signature is no entry's was left out.
+  - *The fix was reviewed too, and was not clean.* The first form of the window fix made one case narrower:
+    a guard's entry that only its selector meets went from the whole guard to its start, 102 windows in
+    this compile. The VM reads a guard's selector where the body's first statement starts and the trip
+    check does not read it, so a later trip that writes the selector could have been placed before that
+    read. No listing has the shape (a record written in a loop is a fresh cell each trip in a `.qec` of
+    the chain) and no byte moved; repaired in `20156097`. The same reader found an older weakness: the proof
+    of one declared-step loop vouched for another loop of the same name and step. The proofs are counted
+    now; no count of this listing changes.
+  - With all of it fixed the listing is the same bytes. The check now reads: 1,387,859 pairs examined, 0 not
+    proved, 41 loops not compared, of which **23 have trips not proved to run one after another** (29 and 14
+    before). The order across the trips of those 23 is judged by the VM alone.
+- **The VM does judge those loops.** Negative controls on cuts of the listing (VM `3b077728`, mode
+  `--memory-tails`): the period of one loop is shortened by hand and the VM judges the mutant. Where the
+  compiler overlaps the trips, the least period the VM validates was found by bisection; elsewhere the
+  period was divided by 2, 4, 8, … until the VM refused.
+  The table, one row per loop, is in the point's
+  [README](../Inputs/Counterfactual_q1054k_guard_windows/README.md#review-2026-10-13). Five of the 23 are
+  loops the compiler overlaps (the adder's forward cells and its measured cells, the corrections of a
+  lookup's release, the two loops of the QFT measurement): each validates down to 275 ns under the
+  listing's period and is refused below. Thirteen are refused at half or at a quarter of their period
+  (table entries, the steps of loop 2 and unloop 2, the slots and the layers of the cat-state checks).
+  Four, the transfers between cold and hot storage, validate down to 1/64 of their period and are refused
+  at 1/128. One is a loop of one trip.
+  The VM's rule is on windows: a trip may not start using a cell the trips share before the trip before has
+  finished with it (`LOOP_BORROW_OVERLAP`), and no operation may use a qubit another holds (`QUBIT_BUSY`).
+  Each loop the compiler overlaps validates down to 275 ns under the listing's period and no further: the
+  request and Hadamard with which a cat-state round begins before it touches the shared block. For
+  comparison, a loop the compiler's check does compare: the ANDs of a power product, placed at 107,725 ns,
+  validate at 100,000 ns and are refused at 80,000 ns for qubits (1,068,655 on 1,054,000) and at 60,000 ns for
+  the shared block.
+- **What the VM's verdict is.** Resource admission: every operation's qubits, the machine's services, the
+  borrowing rules across loop trips and calls, in the mode `--memory-tails`. Its scope line says that it "does
+  not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower
+  bounds, or optimality". The verdict also carries counts that the VM reports and does not judge
+  (`protocol_findings`): two-qubit gates with no route statement 2,468,697,535,322,400 (the first is a CNOT
+  of a surface round, whose routes `local-rounds` leaves out); record bits read before their decode ends
+  18,320,176,803,390 (the serial-merge item below); bits of the register `source c` read by frame updates
+  and written by no statement of the listing 802,716; syndromes never decoded 0 (726,631,226,305,104 bits
+  written and decoded); a record written again 26,749,971,831,474,414 (a sum over write-port hulls that
+  follows how loops are cut: 5,504,131,123,021,536 at the two points before, on the same operations; the VM
+  lane's reading is that it is no evidence for or against the listing, and its sharper count, a record
+  rewritten before an earlier trip reads it, is 0 on every piece of this listing judged so far). The VM
+  lane's candidate with the wires-differ rule gives the verdicts of record of the two points before: every
+  resource figure at 7.83 d, and at 7.29 d every field but the CPU seconds (comparison runs of
+  2026-10-13). A fix of the VM in review (the hull of a group of record
+  pieces) is expected by its author to move the classical-memory figures of two readout statements and
+  nothing else; the verdict of record is VM `3b077728`'s until a whole run on that candidate is made.
+- **`reset-read`'s side condition is proved** (`bd7700ee`, `Reset_read_check`): the rewrite is the same program
+  only if the guarded body does not act on the qubit read, and the rule asked only that the body does not
+  name it. Each application is now proved from the gadget's carried preconditions, and `prepare_qec` refuses
+  an output with one not proved. Gidney2025 has four applications; four are proved; the `.qec` is unchanged.
+- **The carried preconditions hold at the instance** (`check_qec_requires` at `../Inputs/Instance/rsa2048.inputs`
+  with the specs' constants): of 1,057 conjuncts of the cold `.qec`, **1,016 hold, none fails, 41 are not
+  decided** (456, 0 and 601 before the tool decided at call sites). The 41: 31 are proved at every call
+  site from the calling unit's own preconditions and wait only on a caller that has one of the other ten.
+  The ten: five bounds on record cursors in `conditionalAddPNC` and `powerProductRelease`
+  (`rv_database + 3*W ≤ qecParam60`, `qecParam69 + 2^k ≤ qecParam70` and three like them), whose distinct
+  calls are more than the 10^6 the tool enumerates (at a limit of 12,000,000 it passed 4 GB within a minute
+  and was stopped); two of `gApproxModexp` over integers larger than the tool's
+  (`1 ≤ modN/2^shT ≤ trunc`); and three that read the prime index `i` of a spec's header
+  (`tOff = i*primeStride + offL1` in `gLoop1`, `Pmod[i] ≤ 2097152` in `gLoop3` and `gUnloop3`), which a call
+  fixes and the carried conjunct does not name. Twelve `requires` lines named a spec's placement variable
+  `base`, which the lowered gadget does not have, and were evaluated by nothing; with `placed-requires`
+  (owner decision) they read the gadget's data base, and seven more conjuncts hold for it (1,009 before).
+- **Not measured: what the verdict takes as given (A).**
+  - *Maintenance of cold storage is charged no routing.* The yoked code's outer checks (a round of 9,750 ns
+    every 10,776,700 ns, 95 measure qubits, 7 blocks) are compiled for the maintenance contract only; no
+    listing checker and no VM rule sees a route for them, and the contract has no routing bandwidth. Our
+    reading is that they are measured in the yoked block's own workspace row and column, which the block
+    already holds (`yoked_ws`), so they make no call on the shared routing area. That is a modelling
+    statement, not a measurement.
+  - *A merge's dependents wait only for the decode of its outcome bits* ("Serial merge timing is optimistic",
+    above: about 35 µs per merge step on our decoder model).
+  - *A streamed decode's window is not checked*, and the transfer of its last round is not charged
+    (`docs/design/STREAMED_DECODE.md` says so).
+  - *The round-block check takes a unit's preconditions as facts*; no staged pass establishes them at calls.
+    The item above evaluates them at one instance.
+  - Not read by any reviewer: the VM's charging of background maintenance during a merge; the provers
+    (`Sysc_prove`, `Sysc_lin`) in depth.
+- **Next (owner).** The sensitivity of the paper's figures to the machine, starting with the two items the
+  review could not size: the reaction time (merge decode) and the routing of cold-storage maintenance.

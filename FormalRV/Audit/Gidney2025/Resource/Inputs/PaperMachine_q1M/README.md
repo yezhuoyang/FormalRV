@@ -39,7 +39,7 @@ gradient family and its gadget copies (`__Hot1`) are gone. This run does not spl
   unchanged by `bdd1c8cc`; `ec78cce7` is byte-identical on the corpus). Every staged checker passed:
   - C2: 32,030 helper checks and 206 merges, 0 unverified;
   - C5: 34,020 separations proved, 0 not proved;
-  - C6: 1,057,088 trip pairs proved in order, 29 loops not compared, 92 overlapping loops left to the VM,
+  - C6: 1,057,088 trip pairs examined, 29 loops not compared, 92 overlapping loops left to the VM,
     0 not proved;
   - C6 capacity: every scheduled segment within the machine's services and the live-ancilla budget.
 - **Proof.** The `.prog` → `.qppm` stage is proved for this program: `FormalRV.Targets.Gidney2025` builds,

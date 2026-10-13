@@ -51,7 +51,7 @@ The Lean side of the switch is confirmed: `lake build FormalRV.Targets.Gidney202
   abstracted, so every figure is an upper bound over the table ranges.
 - **Compile.** The staged compiler built from `a1fea066`: `compiler/lib/qec_to_sys/sysc_schedule.ml` as installed
   in `b95781ca`, every other compiler source as of `4e24243d`. Every staged checker passed with 0 not proved:
-  C2 0 unverified; C5 has 35,062 separations proved; C6 has 855,958 trip pairs proved in order, 36 loops not
+  C2 0 unverified; C5 has 35,062 separations proved; C6 has 855,958 trip pairs examined, 36 loops not
   compared and 82 overlapping loops left to the VM, which checked them.
 - **Not covered.** The staged `.qec` → `.sysprog` scheduler has no end-to-end Lean theorem. The OCaml VM does
   not independently require a completed route before each inter-patch gate. Factories are contracts.

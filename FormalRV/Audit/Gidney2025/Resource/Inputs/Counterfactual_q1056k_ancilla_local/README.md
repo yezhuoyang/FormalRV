@@ -58,7 +58,7 @@ storage and every gate between blocks.
 - **Compile.** The staged compiler at `5e6ae851`, at the instance `../Instance/rsa2048.inputs`, with the option
   list of `Counterfactual_q1055k_local` less `keep-routes`, in one pass. Every staged checker passed: C2 0
   unverified (36,023 helper checks, 206 merges); C5 38,013 separations, 0 not proved; C6 1,402,771 trip pairs
-  proved in order, 29 loops not compared, 92 left to the VM, 0 not proved; the round-block check: 183 data
+  examined, 29 loops not compared, 92 left to the VM, 0 not proved; the round-block check: 183 data
   calls inside the hot family's extent and 294 logical-ancilla calls on a block the calling gadget holds, 0
   not proved.
 - **Guards.** Each of the listing's 106 guarded blocks starts at or after the end of its selector's read
