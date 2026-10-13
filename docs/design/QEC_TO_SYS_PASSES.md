@@ -718,7 +718,11 @@ that helper keeps its routes. And two of the compiler's own checks prove less of
 because the second loop's frame starts at an extent that is a product of truncated subtractions of
 n: on textbook Shor C5 leaves 4 allocation separations of `qftInv` not proved (0 before; 3,389
 proved) and C6 leaves 1,090 overlapping loops unverified (574 before; 0 not proved in either).
-Neither is a refusal; exclusive use and lifetimes at the point are the VM's own checks, which pass. The transform of textbook Shor cut out of its stage (`qftInv` with the gadgets it reaches), compiled with the option at n = 4096, is validated by the VM of `3d480de4` in 64 cpu-s at the compiler's figure, 22,245,587,266,805 ns; without the option the same walk passes 1.5 GB of memory at n = 28 without a verdict.
+Neither is a refusal; exclusive use and lifetimes at the point are the VM's own checks, which pass.
+The same bounds make C5 slower, since it falls back on its search where the prover does not separate
+two frames: 0.14 s to 2.3 s on textbook Shor (the whole compile 8 min 42 s to 9 min 54 s, the
+scheduler taking the rest), and 9 s to 204 s on the cut read loop of the Cain–Xu transform (that
+lane's measurement). Teaching C5 that the two outer loops are one loop's trips is the repair. The transform of textbook Shor cut out of its stage (`qftInv` with the gadgets it reaches), compiled with the option at n = 4096, is validated by the VM of `3d480de4` in 64 cpu-s at the compiler's figure, 22,245,587,266,805 ns; without the option the same walk passes 1.5 GB of memory at n = 28 without a verdict.
 
 **`dyadic-clocks` (P6, 2026-10-05; S3).** A loop whose trip span reads its index in a dyadic
 quotient A/2^E, E moving by one per trip, has no table clock (`clockable` refuses an index in an
