@@ -220,6 +220,32 @@ qubits; at full size that one piece is 26 of the listing's 27 VM minutes, and th
 pieces do not exercise is the program's own frame holding its statements together; neither program has a `case` in its
 body. The Cain–Xu one-zone listing (not installed) is compared after the landing.
 
+## 2026-10-12: auditing by pieces (`--statement K`)
+
+A check or a measurement does not need the whole listing in the VM each time (owner, 2026-10-12). A **piece** is the
+listing with the program's body reduced to one of its top-level statements, as written and at its own time; every gadget
+that statement reaches is walked with the arguments the program gives it. `resource_vm --statement K` walks the K-th
+statement only (1 is the first; a loop is taken with its body). The verdict is the reduced program's, carries
+`program_statement` ("K/N"), and is refused under `--require-specs`: it is not a verdict of the listing. What the pieces
+together do not exercise is the program's own frame holding its statements side by side (a statement that needs what an
+earlier one allocated would not validate alone; none of the pieces below is such).
+
+| Listing (audit's inputs and switches, head VM, `OCAMLRUNPARAM=s=8M,o=60`) | Pieces and their cpu time | Whole run |
+|---|---|---|
+| GE2021 | gePrepareRunways 4 s and 4 s, hadamards 3 s, a frame update 0.1 s, **gModExpIdealLoaded 32 s**, **gIdealIQFT over 1,700 s (stopped; 5 s at 11 exponent qubits, 27 s at 64)**, gExpAllMeasure 13 s, readout 13 s | 1,627 s, 8.6 GB |
+| Gidney 2025, cell-decode point | the preparation loop 20 s, gApproxModexp 286 s (carries the program's peak), mzDescending 0.4 s, gGradientPrep 3 s, gQftMeasure 93 s and 82 s | about 350 s, 8 GB |
+
+Two things the table shows. GE2021's VM time is its inverse QFT, walked pair by pair; the exponentiation is half a
+minute. And a piece that is only repetition can be checked at a reduced register (the same gadgets and the same `case`
+statements, fewer trips). The first use: the comparison of two VM builds for the abstract-`case` rule, 14 pieces in about
+fifteen minutes at 1 to 3 GB beside other jobs, where the two whole pairs needed seventy minutes alone on the machine.
+Scratch tools that cut a listing's text the same way and compare two builds per piece (every verdict field, the work
+counters, the diagnostics lines) are not in the tree; the option replaces the cut, and for a top-level statement it gives
+the cut text's verdict exactly, with the true listing line in a finding's `via`.
+
+Open: a gadget below the top level (walk one named gadget at given arguments), and summaries kept across runs so that a
+run walks only what changed.
+
 ## How to profile
 
 * VM: `FORMALRV_VM_MEMPROF=FILE[:RATE]` writes an allocation profile by call stack (`Gc.Memprof`);

@@ -3553,6 +3553,12 @@ let inferred=ref []
    was checked against a body in this run. --collect-contract-violations: contract refusals are
    listed, never admitted. *)
 let require_specs=ref false
+(* `--statement K`: the program's body is reduced to its K-th top-level statement (1 is the first), as
+   written and at its own time. A piece of a listing for a localized audit: the gadgets that statement
+   reaches are walked with the arguments the program gives them, and nothing else is. The verdict is the
+   verdict of that reduced program, not of the listing: it carries `program_statement` ("K/N"), and
+   `--require-specs` refuses the option. 0: the whole program. *)
+let only_statement=ref 0
 (* Protocol finding `would_refuse_require_specs` (report only). A check that --require-specs adds
    is written inside [rs_check]. With the option it runs as written. Without it, it runs to find
    what the option would refuse: its first refusal is kept (code, line) and nothing is raised;
@@ -4267,6 +4273,8 @@ let interpret source =
    (* 1. the modes whose verdict is not the default check of the printed contracts *)
    if Sys.getenv_opt "FORMALRV_VM_ACTUAL_SERVICES"=Some "1" then
      fail 0 "MODE" "--require-specs: FORMALRV_VM_ACTUAL_SERVICES=1 charges callers measured services, not the printed contracts";
+   if !only_statement<>0 then
+     fail 0 "MODE" "--require-specs: --statement walks one statement of the program, not the program";
    if loc_count_only then fail 0 "MODE" "--require-specs: FORMALRV_VM_LOC_COUNT_ONLY=1 skips every budget check";
    if not !validate_resources then fail 0 "MODE" "--require-specs: --bounds-only does not admit allocations and drops borrowed sites from a footprint";
    let literal=function Bin('*',(N _ | Large _),N _) -> true | _ -> false in
@@ -7035,6 +7043,7 @@ let () =
    "--output-records",Arg.String (fun s->cm_on:=true;cm_outputs:=s),"record cells that are program outputs, live to the program's end: \"c[lo:hi], ...\"";
    "--stored-tables",Arg.String (fun s->cm_on:=true;cm_stored:=split s),"declared tables held in classical memory for the whole run: \"T, ...\" (default: generated, not charged)";
    "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission";
+   "--statement",Arg.Set_int only_statement,"walk the program's K-th top-level statement only (1 is the first), as written: a piece of the listing for a localized audit; the verdict then has program_statement \"K/N\" and is not the listing's (--require-specs refuses it)";
    "--require-specs",Arg.Set require_specs,"default-mode verdict on the printed contracts only: every called gadget has a complete constant contract, and every printed contract was checked against a body";
    "--machine",Arg.Set_string machine_file,"the machine input file: the listing's machine block and factory contracts must equal it";
    "--report-contracts",Arg.Set report_contracts,"add the per-gadget measurements (contracts, unreached_gadgets) to the report, as --require-specs does, with no other effect";
@@ -7068,6 +7077,11 @@ let () =
           "exact_footprints",string_of_bool !exact_footprints;
           "vm_source_sha1",json_string Vm_source_id.resource_vm;"vm_symsum_sha1",json_string Vm_source_id.symsum]));
   let source=parse !file in
+  let source=if !only_statement=0 then source else (
+    let n=List.length source.body and k= !only_statement in
+    verdict_extras:= !verdict_extras @ ["program_statement",json_string (Printf.sprintf "%d/%d" k n)];
+    if k<1 || k>n then fail 0 "MODE" (Printf.sprintf "--statement %d: the program has %d top-level statements" k n);
+    {source with body=[List.nth source.body (k-1)]}) in
   pf_source:=Some source;
   machine_given:= !machine_file<>"";
   if !machine_file<>"" then check_machine_input source !file !machine_file;
