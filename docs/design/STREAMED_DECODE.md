@@ -31,6 +31,18 @@ installer is `compiler/_scratch/port_final`, and the pre-install copies are in `
   rounds loops have a period at least their helper's span (measured 2026-10-10). The window depends on
   the round helpers already scheduled when the decode is; a decode placed before any is a batch decode.
   Record and readout decodes stay batch.
+- **A job's own rounds (2026-10-12, `cell-decode`, QEC_TO_SYS_PASSES.md F73).** Where the expansion
+  names the round helper whose calls wrote a decode's records (the jobs `cell-decode` makes of an
+  extraction's decode, one per parent block or per cell), the window is the rounds times that helper's
+  span instead of the shortest round helper's. The calls of a round helper on one block act on the
+  same qubits, so they run one after another and the product is a lower bound of the time those rounds
+  took; it is nearer to R2's `W`, the span of the rounds that wrote the records. The VM checks only
+  that the window lies inside the decode's frame, as above; in the compiler the trip-order check (C6
+  trips) compares the trips of a rounds loop, and two calls of a helper on one block share the block's
+  data qubits, so trips that start less than a call's span apart are reported there. In Gidney2025 a cold
+  block's rounds take 2,425 ns and the shortest round 1,075 ns: a job of one of the block's patches
+  (a last window of 1,200 bits, 11,923 ns) keeps pace with one decoder, where the shortest round's
+  window charged it two, and 289 such jobs did not fit the machine's decoders beside maintenance.
 - **The latency as a function of the input (2026-10-10).** With the machine's `decoder_latency_model`
   (`MachineSpectable.md` §7h) a batch decode lasts F(its bits), and a streamed one F of its last job of
   `decoder_window_rounds` rounds, holding enough decoders for the jobs to keep pace. This answers point 1
