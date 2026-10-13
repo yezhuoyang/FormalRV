@@ -149,6 +149,230 @@ listing l7
 |   @10000 ns request_ancilla count=5 ancilla[265:269]
 |   @14000 ns release_ancilla count=5 ancilla[265:269]
 
+listing l8
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec outer:
+|   resource { qubits: 160 total, runtime: 11000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 140 qubits/us }
+| gadget outer[data: 0, ancilla: 160, c: 0, syndrome: 0](a) spans 11000 ns:
+|   @0 ns request_ancilla count=20 ancilla[a:a + 19]
+|   @1000 ns call cell(a + 20)
+|   @4000 ns request_ancilla count=30 ancilla[a + 130:a + 159]
+|   @9000 ns release_ancilla count=30 ancilla[a + 130:a + 159]
+|   @11000 ns release_ancilla count=20 ancilla[a:a + 19]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 480, c: 0, syndrome: 0]:
+|   for 0 <= i < 3 every 5000 ns:
+|     @0 ns call outer(i*160)
+
+listing l9
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 480, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=20 ancilla[0:19]
+|   @1000 ns request_ancilla count=100 ancilla[20:119]
+|   @1000 ns request_ancilla count=10 ancilla[120:129]
+|   @4000 ns release_ancilla count=100 ancilla[20:119]
+|   @11000 ns release_ancilla count=10 ancilla[120:129]
+|   @4000 ns request_ancilla count=30 ancilla[130:159]
+|   @9000 ns release_ancilla count=30 ancilla[130:159]
+|   @11000 ns release_ancilla count=20 ancilla[0:19]
+|   @5000 ns request_ancilla count=20 ancilla[160:179]
+|   @6000 ns request_ancilla count=100 ancilla[180:279]
+|   @6000 ns request_ancilla count=10 ancilla[280:289]
+|   @9000 ns release_ancilla count=100 ancilla[180:279]
+|   @16000 ns release_ancilla count=10 ancilla[280:289]
+|   @9000 ns request_ancilla count=30 ancilla[290:319]
+|   @14000 ns release_ancilla count=30 ancilla[290:319]
+|   @16000 ns release_ancilla count=20 ancilla[160:179]
+|   @10000 ns request_ancilla count=20 ancilla[320:339]
+|   @11000 ns request_ancilla count=100 ancilla[340:439]
+|   @11000 ns request_ancilla count=10 ancilla[440:449]
+|   @14000 ns release_ancilla count=100 ancilla[340:439]
+|   @21000 ns release_ancilla count=10 ancilla[440:449]
+|   @14000 ns request_ancilla count=30 ancilla[450:479]
+|   @19000 ns release_ancilla count=30 ancilla[450:479]
+|   @21000 ns release_ancilla count=20 ancilla[320:339]
+
+listing l10
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 0, syndrome: 0]:
+|   @0 ns call cell(0)
+|   @3000 ns request_ancilla count=50 ancilla[110:159]
+|   @6000 ns release_ancilla count=50 ancilla[110:159]
+
+listing l11
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=100 ancilla[0:99]
+|   @0 ns request_ancilla count=10 ancilla[100:109]
+|   @3000 ns release_ancilla count=100 ancilla[0:99]
+|   @10000 ns release_ancilla count=10 ancilla[100:109]
+|   @3000 ns request_ancilla count=50 ancilla[110:159]
+|   @6000 ns release_ancilla count=50 ancilla[110:159]
+
+listing l12
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 0, syndrome: 0]:
+|   @3000 ns request_ancilla count=50 ancilla[110:159]
+|   @0 ns call cell(0)
+|   @6000 ns release_ancilla count=50 ancilla[110:159]
+
+listing l13
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 0, syndrome: 0]:
+|   @3000 ns request_ancilla count=50 ancilla[110:159]
+|   @0 ns request_ancilla count=100 ancilla[0:99]
+|   @0 ns request_ancilla count=10 ancilla[100:109]
+|   @3000 ns release_ancilla count=100 ancilla[0:99]
+|   @10000 ns release_ancilla count=10 ancilla[100:109]
+|   @6000 ns release_ancilla count=50 ancilla[110:159]
+
+listing l14
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 1, syndrome: 0]:
+|   when c[0]:
+|     @2000 ns call cell(0)
+|   @5000 ns request_ancilla count=50 ancilla[110:159]
+|   @8000 ns release_ancilla count=50 ancilla[110:159]
+
+listing l15
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 0, syndrome: 0]:
+|   @2000 ns request_ancilla count=100 ancilla[0:99]
+|   @2000 ns request_ancilla count=10 ancilla[100:109]
+|   @5000 ns release_ancilla count=100 ancilla[0:99]
+|   @12000 ns release_ancilla count=10 ancilla[100:109]
+|   @5000 ns request_ancilla count=50 ancilla[110:159]
+|   @8000 ns release_ancilla count=50 ancilla[110:159]
+
+listing l16
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec cell:
+|   resource { qubits: 110 total, runtime: 10000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget cell[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 10000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| table T = [11000, 12000]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 270, c: 0, syndrome: 0]:
+|   for 0 <= j < 2 step T[j] ns:
+|     @1000 ns call cell(j*110)
+|   @4000 ns request_ancilla count=50 ancilla[220:269]
+|   @6500 ns release_ancilla count=50 ancilla[220:269]
+
+listing l17
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 270, c: 0, syndrome: 0]:
+|   @1000 ns request_ancilla count=100 ancilla[0:99]
+|   @1000 ns request_ancilla count=10 ancilla[100:109]
+|   @4000 ns release_ancilla count=100 ancilla[0:99]
+|   @11000 ns release_ancilla count=10 ancilla[100:109]
+|   @12000 ns request_ancilla count=100 ancilla[110:209]
+|   @12000 ns request_ancilla count=10 ancilla[210:219]
+|   @15000 ns release_ancilla count=100 ancilla[110:209]
+|   @22000 ns release_ancilla count=10 ancilla[210:219]
+|   @4000 ns request_ancilla count=50 ancilla[220:269]
+|   @6500 ns release_ancilla count=50 ancilla[220:269]
+
+listing l18
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec padded:
+|   resource { qubits: 110 total, runtime: 15000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 110 qubits/us }
+| gadget padded[data: 0, ancilla: 110, c: 0, syndrome: 0](a) spans 15000 ns:
+|   @0 ns request_ancilla count=100 ancilla[a:a + 99]
+|   @0 ns request_ancilla count=10 ancilla[a + 100:a + 109]
+|   @3000 ns release_ancilla count=100 ancilla[a:a + 99]
+|   @10000 ns release_ancilla count=10 ancilla[a + 100:a + 109]
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 0, syndrome: 0]:
+|   @0 ns call padded(0)
+|   @12000 ns request_ancilla count=50 ancilla[110:159]
+|   @14000 ns release_ancilla count=50 ancilla[110:159]
+
+listing l19
+| machine { qubits: 1000 total, factories: 2 total, max_parallel_gates: 100 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 1000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| spec program:
+|   resource { qubits: 1000 total, runtime: 1000000 ns }
+| program[data: 0, ancilla: 160, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=100 ancilla[0:99]
+|   @0 ns request_ancilla count=10 ancilla[100:109]
+|   @3000 ns release_ancilla count=100 ancilla[0:99]
+|   @10000 ns release_ancilla count=10 ancilla[100:109]
+|   @12000 ns request_ancilla count=50 ancilla[110:159]
+|   @14000 ns release_ancilla count=50 ancilla[110:159]
+
 case a_trip_in_flight_is_charged_what_it_still_holds
   of l1
   options --memory-tails
@@ -223,3 +447,80 @@ case a_gadget_walked_with_parameters_is_called_at_two_placements.written_out
   options --memory-tails
   note the twin: every statement of the two calls, the inner loop's trips where the loop stands; 135 with the mode and without it
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=135 services=0,0,0,0,0,120 no-findings
+
+case a_gadget_that_calls_a_cell_is_itself_a_trip
+  of l8
+  options --memory-tails
+  note two levels: `outer` holds 20 qubits, calls `cell` at 1,000 ns and requests 30 more at 4,000 ns, the instant `cell` releases its 100 (the call's line is before the request's: the release is taken first). Its own tail is made from the steps the call's curve laid: 130, 60 from 4,000 ns, 30 from 9,000 ns. Three trips 5,000 ns apart: 130 + 60 + 30 = 220. The trips written out hold 190 (l9): the trip two periods old is charged 30 while the youngest is charged its 130, which it reaches a little later. 480 without the mode
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21000 peak_qubits_upper_bound=220 services=0,0,0,0,0,420 no-findings
+
+case a_gadget_that_calls_a_cell_is_itself_a_trip.written_out
+  of l9
+  options --memory-tails
+  note the twin: every statement of the three trips, the cell's where its call stands; 190 with the mode and without it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=21000 peak_qubits_upper_bound=190 services=0,0,0,0,0,110 no-findings
+
+case a_statement_after_the_call_in_the_text_meets_the_level_after_the_step
+  of l10
+  options --memory-tails
+  note a request at 3,000 ns, the instant the cell called on the line before it releases 100: the curve's step is on the call's line and is taken first, 10 + 50 = 60, and the peak is the cell's 110, as written out (l11). 160 without the mode
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10000 peak_qubits_upper_bound=110 services=0,0,0,0,0,160 no-findings
+
+case a_statement_after_the_call_in_the_text_meets_the_level_after_the_step.written_out
+  of l11
+  options --memory-tails
+  note the twin: the cell's statements, then the request
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10000 peak_qubits_upper_bound=110 services=0,0,0,0,0,110 no-findings
+
+case a_statement_before_the_call_in_the_text_meets_the_level_before_the_step
+  of l12
+  options --memory-tails
+  note the same request on the line before the call: at 3,000 ns it is taken before the cell's release, 110 + 50 = 160, with the mode as written out (l13)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10000 peak_qubits_upper_bound=160 services=0,0,0,0,0,160 no-findings
+
+case a_statement_before_the_call_in_the_text_meets_the_level_before_the_step.written_out
+  of l13
+  options --memory-tails
+  note the twin: the request's line, then the cell's statements
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10000 peak_qubits_upper_bound=160 services=0,0,0,0,0,110 no-findings
+
+case a_guarded_body_is_read_from_its_start
+  of l14
+  options --memory-tails
+  note the body of a `when` starts at 2,000 ns of the frame's clock and is handed on relative to that start: its tail is read from there (a tail not shifted would drop at 7,000 ns and the request at 5,000 ns would meet 110). The body as taken: 110, as its statements written out without the guard (l15). 160 without the mode. The guard's bit is never written here, which the protocol findings say
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=110 services=0,0,0,0,0,160
+
+case a_guarded_body_is_read_from_its_start.taken_and_written_out
+  of l15
+  options --memory-tails
+  note the twin of a guard is its body as taken: the cell's statements at 2,000 ns, then the request
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=12000 peak_qubits_upper_bound=110 services=0,0,0,0,0,110 no-findings
+
+case a_step_loop_is_charged_its_trips_peak_as_before
+  of l16
+  options --memory-tails
+  note the mode does not reach a `step` loop: its trips run one after another and the loop is charged its body's peak over its whole horizon, so a request at 4,000 ns meets 110 although the trips written out hold 10 then (l17: 110). 160 with the mode and without it
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=24000 peak_qubits_upper_bound=160 services=0,0,0,0,0,160 no-findings
+
+case a_step_loop_is_charged_its_trips_peak_as_before.written_out
+  of l17
+  options --memory-tails
+  note the twin: the two trips' statements, then the request
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=22000 peak_qubits_upper_bound=110 services=0,0,0,0,0,110 no-findings
+
+case a_call_whose_span_is_longer_than_its_body
+  of l18
+  options --memory-tails
+  note `padded` is the cell with a declared span of 15,000 ns; its body ends at 10,000 ns. A request at 12,000 ns, inside the call's span and after the body's last release, meets 0: the peak is 110, as written out (l19). Without the mode the call's memory is counted until it returns: 160
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15000 peak_qubits_upper_bound=110 services=0,0,0,0,0,160 no-findings
+
+case a_call_whose_span_is_longer_than_its_body.without_the_mode
+  of l18
+  note the default: the call is a box at its peak until it returns, the rule `call_memory` states (`test_boundary_uses_return_not_internal_release`)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15000 peak_qubits_upper_bound=160 services=0,0,0,0,0,160 no-findings
+
+case a_call_whose_span_is_longer_than_its_body.written_out
+  of l19
+  options --memory-tails
+  note the twin: the cell's statements, then the request; it ends with its last statement
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=14000 peak_qubits_upper_bound=110 services=0,0,0,0,0,110 no-findings
