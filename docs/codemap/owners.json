@@ -173,5 +173,12 @@
   "rule": "in flight: tell formalrv-47 before editing these modules' statements; landed together with formalrv-b2's stages in one fast-forward",
   "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Lookup/{LoadedRow,LoadedCall}.lean, FormalRV/Audit/GidneyEkera2021/Semantic/FullState/ModExp/{MultiplyAddWords,MultiplyAddCall}.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/Lookup/LookupAddLoaded.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/ModExp/MultiplyAdd.lean",
   "since": "2026-10-12"
+ },
+ {
+  "session": "formalrv-47 (Gidney2025 runtime gap, owner's go of 2026-10-12; by agreement with formalrv-3d)",
+  "lane": "design T, the tail of a trip (docs/design/VM_PEAK_STAIRCASE.md section 9): the VM rule written on branch vm-tail in a private worktree, to be reviewed, gated and landed by formalrv-3d; the compiler's mirror of it in Sysc_schedule.pipeline behind an option; the generator test of loops against written-out trips",
+  "rule": "in flight on a branch: nothing of it reaches the shared branch except through formalrv-3d's gates; tell formalrv-47 before changing how resource_vm.ml charges the region of an `every` loop or a call's box",
+  "paths": "ftq_vm/ocaml/resource_vm.ml (branch vm-tail), ftq_vm/ocaml/test/** (new files only), compiler/lib/qec_to_sys/sysc_schedule.ml (pipeline)",
+  "since": "2026-10-12"
  }
 ]
