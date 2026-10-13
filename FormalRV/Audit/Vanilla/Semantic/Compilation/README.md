@@ -15,17 +15,23 @@ parameter point with at least three exponent qubits and the row's `m + 4·bits +
 gadgets it reaches meets an admission contract, 21 of them controlled twins, whose control and scratch
 wires lie outside the block of wires their source gadget works on. So, under the certified Clifford+T
 policy, at every such point and every layout the data fit, the stage's channel is within the synthesis
-budget of the control-eliminated program's channel on every observable of the data.
+budget of the control-eliminated program's channel on every observable of the data. Control elimination is
+sound against the source as written at every parameter point with at least four exponent qubits: every
+execution of the control-eliminated program has an execution of `Shor.prog`, with its `ctrl` nodes, that
+is the same channel on every state with the four added wires at zero.
 
 **What they do not prove.** That a run of the compiled program on a machine with logical errors meets the
-row. For the three paper audits that is `artifact_meets_printed_spec`. Open here are the step from the
-control-eliminated program back to the source as written, for symbolic parameters, and the source row in
-the form the endpoint takes.
+row. For the three paper audits that is `artifact_meets_printed_spec`. Open here are the source row in the
+form the endpoint takes (the row is proved for the prepared input state, the endpoint asks for a contract
+on every state meeting the `assumes`), the synthesis budget against the printed `E`, and the assembly with
+the located logical error.
 
 **The three added wires.** Control elimination puts the copied control, its scratch and the outer control
 on wires `m + 4·bits + 3`, `+ 4` and `+ 5`. The row's `requires` reserves the wires below
 `m + 4·bits + 3` only, so admission also needs `3 ≤ m`, which puts the three wires below `rec + m`. The
-row's guard gives `4 ≤ m` (`four_le_exponent`).
+row's guard gives `4 ≤ m` (`four_le_exponent`). The soundness of control elimination is stated with a
+fourth wire, `m + 4·bits + 6`, the scratch of the outer window: no gate names it, but the pass's
+conditions ask for it clean, and it is below the first record `rec + m` when `4 ≤ m`.
 
 - [ArtifactIsTheCompilation](ArtifactIsTheCompilation.lean)
 - [SpecText](SpecText.lean)
@@ -33,3 +39,5 @@ row's guard gives `4 ≤ m` (`four_le_exponent`).
 - [EndpointCT](EndpointCT.lean)
 - Admission: [Library](Admission/Library.lean), [Contracts](Admission/Contracts.lean),
   [Gadgets](Admission/Gadgets.lean), [Top](Admission/Top.lean)
+- ControlElimination: [SourceWires](ControlElimination/SourceWires.lean),
+  [Top](ControlElimination/Top.lean)
