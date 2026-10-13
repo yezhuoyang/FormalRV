@@ -10,17 +10,16 @@
 
   * `ideal_success_ge`: below `2^2048` the first term is at least `4/(300 π²)`, more than
     `1.3509·10⁻³` (`four_div_300_pi_sq_gt`).
-  * `success_ge_of_row`: a run whose success meets the row, with `E ≤ 2.43·10⁻⁴` and logical error
-    `L`, succeeds with probability more than `1.1079·10⁻³ − L`.
+  * `success_ge_of_row`: a run whose success meets the row, with `E ≤ 2.44·10⁻⁴` and logical error
+    `L`, succeeds with probability more than `1.1069·10⁻³ − L`.
   * `expected_shots_le_of_row`: with no logical error (`L = 0`) the expected number of shots is at
-    most `903`.
+    most `904`; `expected_shots_le_rsa2048` is the same with `E` the row's own approximation error
+    at `m = 4096`, bounded in `ApproxError.rowApproxError_rsa2048_le`.
   * `idle_term_at_paper_rate`: the idle term of the validated listing at the paper's rate for
     distance 27 exceeds `5152`, so at that rate the row's right side is negative
     (`row_negative_at_paper_rate`).
 
-  What is NOT proved here.  `E ≤ 2.43·10⁻⁴` at this point is a calculation on the certified
-  synthesis table (`Descent/Passes/CliffordTDepth.lean`, `ctDepthEps`); it enters as the hypothesis
-  `hE`.  The count of idle block-rounds is the resource VM's
+  What is NOT proved here.  The count of idle block-rounds is the resource VM's
   (`Resource/Reports/RegisterTiles_q30M.vm.json`, `location.block_rounds`); it enters as the
   literal `idleBlockRounds`.  That the compiled program under located noise meets the row is the
   theorem `artifact_meets_printed_spec` of the three paper audits and is not instantiated for this
@@ -29,6 +28,7 @@
 
 import FormalRV.Shor.OrderFinding.TotientFactorialBound
 import FormalRV.Shor.OrderFinding.RepeatedRuns
+import FormalRV.Audit.Vanilla.Resource.Logical.ErrorBudget.ApproxError
 import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace FormalRV.Audit.Vanilla.ErrorBudget
@@ -58,18 +58,18 @@ theorem four_div_300_pi_sq_gt : (13509 : ℝ) / 10000000 < 4 / (300 * Real.pi ^ 
   linarith
 
 /-- Arithmetic of the row: an ideal success above `1.3509·10⁻³` and an approximation error of at
-most `2.43·10⁻⁴` leave more than `1.1079·10⁻³ − L`. -/
+most `2.44·10⁻⁴` leave more than `1.1069·10⁻³ − L`. -/
 theorem success_gt_of_ideal (ideal pr E L : ℝ) (hideal : (13509 : ℝ) / 10000000 < ideal)
-    (hrow : ideal - E - L ≤ pr) (hE : E ≤ 243 / 1000000) :
-    (11079 : ℝ) / 10000000 - L < pr := by
+    (hrow : ideal - E - L ≤ pr) (hE : E ≤ 244 / 1000000) :
+    (11069 : ℝ) / 10000000 - L < pr := by
   linarith
 
 /-- ★★ **One run at the point.**  A run whose success `pr` meets the row, with approximation error
-at most `2.43·10⁻⁴`, succeeds with probability more than `1.1079·10⁻³ − L`. -/
+at most `2.44·10⁻⁴`, succeeds with probability more than `1.1069·10⁻³ − L`. -/
 theorem success_ge_of_row (N : ℕ) (hN : 0 < N) (h : N < 2 ^ 2048) (pr E L : ℝ)
     (hrow : 4 / (Real.pi ^ 2 * (invFact N : ℝ)) - E - L ≤ pr)
-    (hE : E ≤ 243 / 1000000) :
-    (11079 : ℝ) / 10000000 - L < pr :=
+    (hE : E ≤ 244 / 1000000) :
+    (11069 : ℝ) / 10000000 - L < pr :=
   success_gt_of_ideal _ pr E L
     (lt_of_lt_of_le four_div_300_pi_sq_gt (ideal_success_ge N hN h)) hrow hE
 
@@ -78,20 +78,31 @@ theorem fail_le_of_success (x fi : ℝ) (h : x - 0 < 1 - fi) : fi ≤ 1 - x := b
   linarith
 
 /-- ★★★ **The number of shots without logical error.**  If every run meets the row with
-approximation error at most `2.43·10⁻⁴` and no logical error, then `k` runs all fail with
-probability at most `(1 - p)^k` for `p = 1.1079·10⁻³`, and the expected number of shots is at
-most `903`.  `f i` is the probability that run `i` fails given that the earlier runs failed. -/
+approximation error at most `2.44·10⁻⁴` and no logical error, then `k` runs all fail with
+probability at most `(1 - p)^k` for `p = 1.1069·10⁻³`, and the expected number of shots is at
+most `904`.  `f i` is the probability that run `i` fails given that the earlier runs failed. -/
 theorem expected_shots_le_of_row (N : ℕ) (hN : 0 < N) (h : N < 2 ^ 2048) (E : ℝ)
-    (hE : E ≤ 243 / 1000000) (f : ℕ → ℝ) (hf0 : ∀ i, 0 ≤ f i)
+    (hE : E ≤ 244 / 1000000) (f : ℕ → ℝ) (hf0 : ∀ i, 0 ≤ f i)
     (hrow : ∀ i, 4 / (Real.pi ^ 2 * (invFact N : ℝ)) - E - 0 ≤ 1 - f i) :
     Summable (fun k => ∏ i ∈ Finset.range k, f i) ∧
-      ∑' k, ∏ i ∈ Finset.range k, f i ≤ 903 := by
-  have hf : ∀ i, f i ≤ 1 - (11079 : ℝ) / 10000000 := fun i =>
+      ∑' k, ∏ i ∈ Finset.range k, f i ≤ 904 := by
+  have hf : ∀ i, f i ≤ 1 - (11069 : ℝ) / 10000000 := fun i =>
     fail_le_of_success _ _ (success_ge_of_row N hN h (1 - f i) E 0 (hrow i) hE)
   obtain ⟨hs, hle⟩ := FormalRV.Shor.RepeatedRuns.expected_shots_le
-    (p := (11079 : ℝ) / 10000000) (by norm_num) (by norm_num) f hf0 hf
+    (p := (11069 : ℝ) / 10000000) (by norm_num) (by norm_num) f hf0 hf
   refine ⟨hs, le_trans hle ?_⟩
   norm_num
+
+/-- ★★★★ **At the RSA-2048 point, with the row's own approximation error.**  `m = 4096` exponent
+qubits, a modulus below `2^2048`, no logical error: the expected number of shots is at most
+`904`.  The approximation error is no hypothesis here: it is `rowApproxError 4096`, bounded by
+`rowApproxError_rsa2048_le`. -/
+theorem expected_shots_le_rsa2048 (N : ℕ) (hN : 0 < N) (h : N < 2 ^ 2048) (f : ℕ → ℝ)
+    (hf0 : ∀ i, 0 ≤ f i)
+    (hrow : ∀ i, 4 / (Real.pi ^ 2 * (invFact N : ℝ)) - rowApproxError 4096 - 0 ≤ 1 - f i) :
+    Summable (fun k => ∏ i ∈ Finset.range k, f i) ∧
+      ∑' k, ∏ i ∈ Finset.range k, f i ≤ 904 :=
+  expected_shots_le_of_row N hN h (rowApproxError 4096) rowApproxError_rsa2048_le f hf0 hrow
 
 /-- The idle block-rounds of the validated listing `Vanilla.sysprog` on the register-tiles machine:
 `location.block_rounds` of the resource VM's verdict
