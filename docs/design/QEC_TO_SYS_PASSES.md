@@ -758,6 +758,50 @@ two frames: 0.14 s to 2.3 s on textbook Shor (the whole compile 8 min 42 s to 9 
 scheduler taking the rest), and 9 s to 204 s on the cut read loop of the Cain–Xu transform (that
 lane's measurement). Teaching C5 that the two outer loops are one loop's trips is the repair. The transform of textbook Shor cut out of its stage (`qftInv` with the gadgets it reaches), compiled with the option at n = 4096, is validated by the VM of `3d480de4` in 64 cpu-s at the compiler's figure, 22,245,587,266,805 ns; without the option the same walk passes 1.5 GB of memory at n = 28 without a verdict.
 
+**`call-ranges` (after `distance-loops`, 2026-10-12; S5).** A loop whose body is one call of a
+unit that `distance-loops` cut is printed as consecutive loops over ranges of its index:
+
+    for 0 <= v < hi: call g(args(v))
+    for 0 <= v < min(hi, b1) ; for min(hi, b1) <= v < min(hi, b2) ; ... ; for min(hi, bn) <= v < hi
+
+with literals 0 < b1 < ... < bn (a loop from 0 only: L2 joins the ranges back for such a loop). `distance-loops` leaves such a callee with two outer loops of
+which one runs, by how far the trip is into its window; where the two loops stand in a callee
+and the loop over the trips in its caller (CainXu2026: `cxIQFTRead` and `cxIQFT`), a reader of
+the listing meets a callee whose loop bounds change with the argument. On a printed range where
+they have one value, and where no wire of a trip changes code block, the resource VM walks the
+callee once for the range; without the ranges it finds some of the points itself, one walk each,
+and charges a loop that runs at some trips of a range at all of them.
+
+The points are found at the parameter point (`--point`, required). A unit's *regime* is the list
+of values that decide what it does at an argument: a quotient by a literal (a block index), a
+table entry or prefix maximum (a word's length, its items), and of every loop whether it runs a
+trip; each with the loops it is read under, a call's being its callee's at the arguments. For
+the loop they are evaluated at every value of the index and the loop is cut where the list
+changes. Only a value that reads the index counts: directly, or under a loop of a literal number
+of trips whose range moves with the index (a loop whose trip count grows with the index, as the
+far loop, touches the same blocks at the same trips whatever the index). The formals of the
+unit that holds the loop have numbers when it is called at one place, outside any loop or `case`.
+
+Checked in the pass:
+- Each bound is at most the next (`Sysc_prove`; the first is the literal start, every other is
+  min(hi, b) or hi), so the ranges are consecutive and end at hi at every valuation.
+- The work census of the ranges equals the loop's at sampled valuations.
+- The points are not checked and need not be: the ranges are the same program for any points.
+  A point missed or one too many costs the listing's reader a looser bound or more ranges. The
+  listing stays a program over its parameters, but it is the listing OF THE POINT: its cuts are
+  literals chosen there, and a compile at another point prints other cuts.
+- Limits, each ending in "no cut": a loop of more than 200,000 trips at the point, a unit's
+  regime of more than 20,000 values, 20 million evaluations for one loop, more than 1,024 points.
+- L2 (`Sysc_listing.range_pair`): two adjacent loops of the listing over the same index that
+  meet at a bound of the form min(H, literal), with lo <= m <= hi proved and equal censuses
+  entry by entry, are counted as the one loop over [lo, hi). Without it the listing's census is
+  a sum of sums over ranges, which the prover does not join with the demand's one sum, and L2
+  refuses the compile. Test `range_census`.
+
+Tests: `call_ranges` (the ranges run the loop's calls at every upper bound; on a read gadget in
+small, with windows and blocks, the points equal the description computed directly, and the
+ranges are the loop at other windows and lengths), `range_census`.
+
 **`dyadic-clocks` (P6, 2026-10-05; S3).** A loop whose trip span reads its index in a dyadic
 quotient A/2^E, E moving by one per trip, has no table clock (`clockable` refuses an index in an
 exponent or a divisor) and lasted trips × the longest trip. It now declares a step that

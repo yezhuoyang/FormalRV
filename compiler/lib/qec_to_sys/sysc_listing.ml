@@ -1896,9 +1896,51 @@ let cut_loops_census (v1 : string) (lo1 : idx) (hi1 : idx) (c1 : unit -> census)
       then Some (cmap (Sysc_prove.sum_range v1 lo1 hi) c1) else None
   | _ -> None
 
+(* Two loops that `call-ranges` made of one: `for lo <= v < m` and `for m <= v < hi` over the same
+   index, meeting at a bound m = min(H, b) for a literal b (the only form that pass prints),
+   with lo <= m <= hi proved and every entry of their censuses proved equal.  They are the one
+   loop over [lo, hi): the first sum ends where the second starts, and neither is empty by its
+   bounds being out of order.  The merged loop (with the first's body) is counted in their
+   place; a chain of ranges is merged pair by pair, each pair proved.  The order of the bounds is
+   asked without a context, which is enough for what `call-ranges` prints: its loops start at 0
+   (a first range [lo, min(H, b)) from a literal lo > 0 is out of order where H < lo, and would
+   not be joined). *)
+let range_pair (census_of : S.prog -> census) (a : S.prog) (b : S.prog) : S.prog option =
+  match a, b with
+  | S.ForRange (v1, lo1, hi1, step, b1), S.ForRange (v2, lo2, hi2, _, b2)
+    when v1 = v2 && fold lo2 = fold hi1
+         && (match fold hi1 with Sub (h, Sub (h', Lit _)) -> h = h' | _ -> false)
+         && not (List.mem v1 (Sysc_ir.expr_vars lo1)) && not (List.mem v1 (Sysc_ir.expr_vars hi1))
+         && not (List.mem v1 (Sysc_ir.expr_vars hi2))
+         && Sysc_prove.geq hi1 lo1 && Sysc_prove.geq hi2 hi1 ->
+      let c1 = census_of b1 and c2 = census_of b2 in
+      let at k (cs : census) = Option.value ~default:(Lit 0) (List.assoc_opt k cs) in
+      if List.for_all (fun k -> Sysc_prove.equal (at k c1) (at k c2))
+           (List.sort_uniq compare (List.map fst c1 @ List.map fst c2))
+      then Some (S.ForRange (v1, lo1, hi2, step, b1)) else None
+  | _ -> None
+
 let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
-  let rec go (p : S.prog) : census = match p with
+  (* consecutive ranges of one loop (`call-ranges`) joined, whichever way the sequence nests: the
+     sequence with the pair replaced by the one loop.  The last pair asked is kept, so that the
+     arm below does not make the pair's proofs twice. *)
+  let asked : (S.prog * S.prog * S.prog option) option ref = ref None in
+  let rec ranges (a : S.prog) (b : S.prog) : S.prog option =
+    match !asked with
+    | Some (a', b', r) when a' == a && b' == b -> r
+    | _ ->
+        let r = match a, b with
+          | _, S.Seq (b1, rest) when (match a, b1 with S.ForRange _, S.ForRange _ -> true | _ -> false) ->
+              Option.map (fun m -> S.Seq (m, rest)) (range_pair go a b1)
+          | S.Seq (pre, a1), _ when (match a1, b with S.ForRange _, S.ForRange _ -> true | _ -> false) ->
+              Option.map (fun m -> S.Seq (pre, m)) (range_pair go a1 b)
+          | S.ForRange _, S.ForRange _ -> range_pair go a b
+          | _ -> None in
+        asked := Some (a, b, r); r
+  and go (p : S.prog) : census = match p with
     | S.Skip -> []
+    | S.Seq (a, b) when (match ranges a b with Some _ -> true | None -> false) ->
+        go (Option.get (ranges a b))
     | S.Seq (a, b) ->
         (* two adjacent loops that are one loop cut by `distance-loops`; any other sequence, and
            a pair not proved to be one, is the sum of its two parts as before *)

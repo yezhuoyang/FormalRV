@@ -313,7 +313,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "memory-tails"; "late-prep" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -770,6 +770,67 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     Printf.eprintf "[sysc] distance-loops: %d nests cut, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
 %!"
       !Sysc_opt.distance_cuts !Sysc_opt.distance_empty_calls !Sysc_opt.distance_refused;
+  (* optional: a loop of one call printed as ranges of its index (after distance-loops, which
+     gives a callee the forms the ranges separate).  The points are found at the parameter
+     point, in a unit whose formals have one value each over its call sites; they decide the
+     cost only (Sysc_opt.cut_ranges prints the same program for any points) *)
+  Sysc_opt.range_cuts := 0; Sysc_opt.range_refused := 0;
+  let units = if List.mem "call-ranges" opts then
+      timed "opt call-ranges" (fun () ->
+        let params = match !point with
+          | Some p -> p
+          | None -> refuse "`call-ranges` chooses its ranges at one parameter point: give the point (--point)" in
+        let callee name = Option.map (fun (u : unit_) -> (u.uformals, u.ubody))
+            (List.find_opt (fun (u : unit_) -> u.uname = name) units) in
+        (* a unit's formals at the point: the program's are the point; a gadget's are known when
+           it is called at one place, a statement of its caller's body outside any loop or
+           `case`, with arguments that have numbers there *)
+        (* a name's number in an environment; a cell `t[k]` of one of the compiler's own tables *)
+        let lookup (env : (string * int) list) (x : string) : int = match List.assoc_opt x env with
+          | Some v -> v
+          | None ->
+              (match String.index_opt x '[' with
+               | Some i when x.[String.length x - 1] = ']' ->
+                   let t = String.sub x 0 i
+                   and k = int_of_string (String.sub x (i + 1) (String.length x - i - 2)) in
+                   (Hashtbl.find Sys_ast.listing_tables t).(k)
+               | _ -> raise Not_found) in
+        let rec numbers (u : unit_) (depth : int) : (string * int) list option =
+          if u.uprogram then Some params else if depth > 8 then None else begin
+            let sites = List.concat_map (fun (c : unit_) ->
+              let top = List.filter_map (function Call (g, args) when g = u.uname -> Some args | _ -> None) (items c.ubody) in
+              let all = fold_prog (fun n -> function Call (g, _) when g = u.uname -> n + 1 | _ -> n) 0 c.ubody in
+              if all = 0 then [] else if all = List.length top then List.map (fun a -> Some (c, a)) top else [ None ]) units in
+            match sites with
+            | [ Some (c, args) ] when List.length args = List.length u.uformals ->
+                (* a formal whose argument has no number there (an address that reads a group)
+                   is left without one; a formal hides a parameter of its name *)
+                Option.map (fun env ->
+                  let known = List.concat (List.map2 (fun f a ->
+                    match idx_eval (lookup env) a with v -> [ (f, v) ] | exception _ -> []) u.uformals args) in
+                  known @ List.filter (fun (k, _) -> not (List.mem k u.uformals)) params)
+                  (numbers c (depth + 1))
+            | _ -> None
+          end in
+        List.map (fun (u : unit_) ->
+          let callees = !Sysc_opt.distance_units in
+          if not (List.exists (function For (_, Lit _, _, Call (g, _)) -> List.mem g callees | _ -> false) (items u.ubody))
+          then u else match numbers u 0 with
+          | None -> u
+          | Some env ->
+            let lookup = lookup env in
+            let points v lo hi body =
+              let ps = Sysc_opt.regime_points callee lookup v lo hi body in
+              if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
+                Printf.eprintf "[ranges] %s, loop %s from %d: %d points%s\n%!" u.uname v lo (List.length ps)
+                  (if ps = [] then "" else ": " ^ String.concat "," (List.map string_of_int ps));
+              ps in
+            { u with ubody = Sysc_opt.call_ranges ~callees points u.ubody }) units)
+    else units in
+  if List.mem "call-ranges" opts then
+    Printf.eprintf "[sysc] call-ranges: %d loops printed as ranges, %d not (an order proof or the work census disagreed)
+%!"
+      !Sysc_opt.range_cuts !Sysc_opt.range_refused;
   (* P4 and C4 *)
   let limit = Sysc_syscall.route_limit machine in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->

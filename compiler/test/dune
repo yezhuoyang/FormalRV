@@ -1497,3 +1497,13 @@
  (name late_prep)
  (modules late_prep)
  (libraries formalrv_compile))
+
+(test
+ (name call_ranges)
+ (modules call_ranges)
+ (libraries formalrv_compile))
+
+(test
+ (name range_census)
+ (modules range_census)
+ (libraries formalrv_compile))
