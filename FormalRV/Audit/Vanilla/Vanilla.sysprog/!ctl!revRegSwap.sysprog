@@ -1,0 +1,4 @@
+gadget !ctl!revRegSwap[data: 729*m + 729*rec, ancilla: 1109168*n + rv_anc, c: 4169*n + rv_ic + rv_qrec + 1863*(n - 1) + 1863, syndrome: 39312*n + rv_is + rv_qsyn + 432432*(n - 1) + 432432](n, oA, oB, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 647590*(n - 1) + 782840 ns:
+  for 0 <= r < n every 647590 ns:
+    @0 ns  call !ctl!qubitSwap(oA + r, oB + (n - (r + 1)), __cw, __anc, rv_database, 433037*r, 29*r, 432432*r + rv_qsyn, 1863*r + rv_qrec, 1109168*r + rv_anc, 39312*r + rv_is, 4169*r + rv_ic)
+

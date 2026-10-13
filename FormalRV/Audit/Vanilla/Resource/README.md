@@ -8,17 +8,18 @@ Replace only the algorithm by textbook Shor: one controlled modular multiplicati
 schoolbook modular addition by ripple carry, no windows, no lookups, no runways. What does the same
 pipeline say?
 
-**The answer.** Compiled with the recipe of the Gidney–Ekerå audit, by the same compiler binary, one run
+**The answer.** Compiled with the recipe of the Gidney–Ekerå audit and one more option, which changes only
+the form of two loops, one run
 of textbook Shor takes **10.68 years** on a machine of 30 million qubits, against 13.37 days on 19 million:
 292 times longer. It
 needs about 580 times more Toffolis, does not fit on the paper's machine, and cannot finish at distance
 27. Three of these findings do not depend on our scheduler: whatever the schedule, one run takes at least
 77 days for its magic states alone, and at least 370 days in our surgery model because every gate hangs on
 one control qubit; in those 77 days the paper's own error law already expects 75 logical failures. The
-10.68 years are a compiler-checked bound. The VM has no verdict on the listing: it can now evaluate the
-classical constants (finding U1), but it walks the 16.8 million modular additions one by one, about one
-CPU-second each (finding U7), and the 8.4 million rotation pairs of the inverse Fourier transform pair by
-pair (finding U9; [status](#status-of-each-stage)).
+10.68 years and the 26.1 million qubits are the compiler's figures, and the independent VM validates the
+listing at exactly those figures ([status](#status-of-each-stage)). That verdict took four repairs of our
+own tools, each found on this program (findings U1 and U7 to U9), and the audit is also made
+[gadget by gadget](#the-audit-gadget-by-gadget).
 
 ## The two algorithms on one architecture
 
@@ -33,16 +34,16 @@ pair (finding U9; [status](#status-of-each-stage)).
 | Time floor from the control wire | no such wire | 370 d | | calculation, any schedule in our surgery model |
 | The paper's rate, one Toffoli per reaction time | 5.05 h (the paper's model) | 183 d | 870 | calculation, not a schedule |
 | Expected logical failures in that time, paper's law at distance 27 | 0.18 | 195 | | calculation |
-| Compiled schedule, one run | 13.37 d | **3,900.8 d = 10.68 years** | 292 | one compiler binary, the same 23 options; compiler-checked |
+| Compiled schedule, one run | 13.37 d | **3,900.8 d = 10.68 years** | 292 | the same 23 options; Vanilla also `distance-loops`, which changes the form of two loops and 0.065 s of the total. Vanilla: validated by the VM |
 | Qubits in the program's contract | 15,657,397 of 19,248,768 | 26,061,827 of 30,064,832 | 1.66 | staged compiler |
 | One modular addition, compiled | 2.243 s, its table lookup included | 20.08 s | 9.0 | staged compiler |
 | Compiled time per Toffoli | 426 µs | 213 µs | 0.50 | the rows above |
 | Factories held at once | 8 of 28 | 10 of 28 | | staged compiler |
-| VM verdict | pending | none: the walk would take about 200 CPU-days (U7), and the inverse Fourier transform is walked pair by pair (U9) | | independent VM |
+| VM verdict | not walked for this compile | **RESOURCE_VALIDATED**: runtime and qubits equal to the compiler's, 10 factories, 18,535 decoders | | independent VM of `b4ad3f2b`, strict mode |
 
 Gidney–Ekerå's counts and paper figures are those of [its findings](../../GidneyEkera2021/Resource/README.md).
-Its compiled figures here are of its installed code-level stage compiled on 2026-10-12 with the binary that
-compiled Vanilla (listing md5 `87bea500`); the audit's own record of 2026-10-08 is 13.62 days with an
+Its compiled figures here are of its installed code-level stage compiled on 2026-10-12 with the compiler
+that first compiled Vanilla (listing md5 `87bea500`; [status](#status-of-each-stage)); the audit's own record of 2026-10-08 is 13.62 days with an
 earlier compiler. "Calculation" means arithmetic on proved counts, on the text of the code-level stage and
 on the machine file. It is not an executed listing and not a VM verdict.
 
@@ -78,7 +79,8 @@ five Toffolis per bit).
 ## Where the 10.68 years go
 
 The figures are the contracts that the compiler derives for each gadget at the RSA-2048 point and prints
-in the listing (`spec <gadget>`); the program's contract is 337,028,142,116,281,386 ns.
+in the listing (`spec <gadget>`); the program's contract is 337,028,142,051,340,311 ns, and the VM's
+bound is the same number.
 
 | Level | Time | Share or count |
 |---|---:|---|
@@ -201,14 +203,42 @@ source program; **C** our compiler or VM.
 | # | Finding | State |
 |---|---|---|
 | U1 | The VM refused the program's classical constants: `a^(2^(m-(j+1))) % N` needs 3^(2^4095), over its evaluation limit (`ARITHMETIC_LIMIT`). It evaluates such an argument in two places. As an interval: a remainder by N ≥ 1 is below N whatever the power is. As a number, once the VM has cut the loop to single trips: the value is a modular exponentiation | fixed, both gated by the VM's owner (suite, 2,800 example pairs and 5,436 random listings without a verdict difference): the interval rule in `d777bfea`, the exact rule in `669af745` and `0a4dda0a` with thirteen cases in all. The exact rule changes one pinned verdict of the VM's suite, by the owner's agreement: `(2^2000000) % 2` was a refusal and is 0 |
-| U7 | With both rules the VM cannot finish this listing in practice. A controlled modular addition begins by asking whether its constant is 0 (`case 1 - (1 - cst)`). The VM gives the constant an interval, but it takes a `case` selector by its interval only when the selector reads a bounded input table; here it refuses ("symbolic truncated subtraction changes sign over the region", "abstract-fallback `!ctl!cAddModN`") and cuts the loop over the multiplier's bits to single trips. A diagnostic run of the VM of `0a4dda0a` then walked 227 additions in 241 CPU-seconds, each with its own constants, and passed 6 GB of memory after five minutes. The program has 16,785,408 additions: about 200 CPU-days at that rate. A 17-line listing reproduces it; the same listing without the `case`, or with the constant passed on as `2^bits - cst`, is summarised in one walk | open: the VM's owner has taken the rule as a design item (the bounded `case` for an abstract classical argument). It charges every bit of every constant as set, as the compiler already does; the project owner decided on 2026-10-12 that this upper bound is the figure wanted for textbook Shor. A candidate rule exists since the same day (not landed; its comparison runs on the three paper listings are under way): in a trial run with it the whole exponentiation is walked with two walks of the controlled addition. Until the rule is landed the 10.68 years are compiler-checked only. Gidney–Ekerå's programs give their constants as bounded input tables, which the VM does summarise |
+| U7 | With both rules the VM cannot finish this listing in practice. A controlled modular addition begins by asking whether its constant is 0 (`case 1 - (1 - cst)`). The VM gives the constant an interval, but it takes a `case` selector by its interval only when the selector reads a bounded input table; here it refuses ("symbolic truncated subtraction changes sign over the region", "abstract-fallback `!ctl!cAddModN`") and cuts the loop over the multiplier's bits to single trips. A diagnostic run of the VM of `0a4dda0a` then walked 227 additions in 241 CPU-seconds, each with its own constants, and passed 6 GB of memory after five minutes. The program has 16,785,408 additions: about 200 CPU-days at that rate. A 17-line listing reproduces it; the same listing without the `case`, or with the constant passed on as `2^bits - cst`, is summarised in one walk | fixed in `b4ad3f2b` by the VM's owner (the bounded `case` for an abstract classical argument): the constant keeps its interval through the `case`, both arms are charged, and the VM walks the controlled addition twice instead of 16.8 million times. It charges every bit of every constant as set, as the compiler does; the project owner decided on 2026-10-12 that this upper bound is the figure wanted for textbook Shor. Gate: 6 pieces of Gidney 2025's listing and 8 of Gidney–Ekerå's equal in every verdict field with the rule taken 0 times; here it is taken twice |
 | U8 | The VM cut a statement's time from its instruction at the first word spelt like a unit (`ns`, `us`, `µs`, `ms`, `s`). The inner loop of the inverse Fourier transform has the index `s`, and its rotations start at `@(Σ … synthLennZ[i - s + 2] …) ns`: the VM took the index for the unit seconds and refused the statement (`EXPRESSION: incomplete expression`, line 44039). Gidney–Ekerå's 416 statements of the same form pass only because their index has another name. Found by the first walk to get past the modular exponentiation, a trial run of the VM with the candidate rule of U7 | fixed in `bb3be521` by the VM's owner, with our independent reading: the unit is the first unit word after a complete expression. At most one cut gives one, because the expression grammar has no juxtaposition, so no statement is read two ways. Three cases; 2,800 example pairs and 5,436 random listings without a verdict difference. The Python readers have the same cut and are to be retired, not repaired |
-| U9 | The inverse Fourier transform is a triangular double loop, `for i < n: for s < i:` with three rotations of distance `i - s + 2`: 8,386,560 pairs at n = 4,096. A rotation's length, its time and its ancilla offsets are table values read at the distance, which changes on every inner trip. The VM therefore cuts the outer loop to single trips and halves the inner loop down to single pairs, and reuses no walk of a rotation. Trial runs (the VM of `bb3be521` with the candidate rule of U7, which plays no part in this gadget): the gadget cut out of the listing with the 16 gadgets it reaches validates at n = 6, 12 and 20 in 5, 10 and 21 CPU-seconds and passes 1.5 GB of memory at n = 28; on the full listing the walk went from under 2 GB to its 6 GB cap within about three minutes of entering the loop. In the listing's own tables only distances up to 32 have a non-empty rotation: 122,415 pairs do something and 8,264,145 are calls of length zero. The Cain–Xu listing showed the same on the same day (about 13 hours for its transform, [design note](../../../../docs/design/VM_COMPILER_PERFORMANCE.md)) | open, and a matter of the listing's form rather than of a VM rule: printed by distance (the distance a number in each loop, the wire a loop index, empty distances not emitted) the VM walks ranges. The pass is being written in the Cain–Xu lane and this listing takes it when it lands. Gidney–Ekerå's transform runs over a window, one call per wire, and validates |
+| U9 | The inverse Fourier transform is a triangular double loop, `for i < n: for s < i:` with three rotations of distance `i - s + 2`: 8,386,560 pairs at n = 4,096. A rotation's length, its time and its ancilla offsets are table values read at the distance, which changes on every inner trip. The VM therefore cuts the outer loop to single trips and halves the inner loop down to single pairs, and reuses no walk of a rotation. Trial runs (the VM of `bb3be521` with the candidate rule of U7, which plays no part in this gadget): the gadget cut out of the listing with the 16 gadgets it reaches validates at n = 6, 12 and 20 in 5, 10 and 21 CPU-seconds and passes 1.5 GB of memory at n = 28; on the full listing the walk went from under 2 GB to its 6 GB cap within about three minutes of entering the loop. In the listing's own tables only distances up to 32 have a non-empty rotation: 122,415 pairs do something and 8,264,145 are calls of length zero. The Cain–Xu listing showed the same on the same day (about 13 hours for its transform, [design note](../../../../docs/design/VM_COMPILER_PERFORMANCE.md)) | fixed by the listing's form: the staged option `distance-loops` (`2cc8093b`) cuts the nest at the last distance that has a word, 30, and counts the last 30 wires by distance, in the source's order. The first 30 outer trips stay as they were (435 pairs); the other 4,066 are one range. The 8,264,145 empty rotations stay in the listing as calls of an empty walk at the table's first empty index (the compiler's demand check counts one walk per rotation and refuses to drop them). The VM of `3d480de4` then validates the transform alone in 64 cpu-s. Cost: the transform's derived `qubits` contract is looser (3,623,380 to 4,057,754; the program's is unchanged), and two of the compiler's own checks prove less of this gadget (4 allocation separations not proved, 516 more overlapping loops unverified); exclusive use at the point is the VM's own check |
+| U10 | The repository's installer of machine points (`scripts/point_folder.py`) reads the md5 of machine, point and listing from a block `md5` of the compile report; the compiler has written them as `machine_md5`, `point_md5`, `listing_md5` since before the installer existed. No paper has installed a point folder yet, so nobody met it | open: the listing is installed as the stage folder [`Vanilla.sysprog`](../Vanilla.sysprog) by the shared writer, and the verdict and report as files under `Reports/`; the installer's consistency checks (levels 1 and 2 of `docs/design/PROGRAM_STAGE_FOLDERS.md`) do not run on them |
 | U2 | The carry-pipelining pass of the lowering accepted the controlled ripple chain, which it cannot overlap (limit 3), and produced a 26,179-line helper | the stage is lowered without that pass ([`d8ef886a`](../Vanilla.qec)); a repair of the pass's test is proposed by its lane |
 | U3 | The timed compile of this small program holds 5.3 to 5.9 GB of live data, 7.1 GB inside the controlled twins (five AutoCCZ Toffolis in one gadget); on the shared machine it has to run alone | compiles in 8 min 42 s with `FORMALRV_HEAP_BUDGET_MB=8000`; the cause is with the compiler's lane |
 | U4 | The uncontrolled gadgets of the source are lowered and scheduled although the program reaches only their controlled twins | costs compile memory, not run time |
 | U5 | The controlled twins carry no printed contract in the logical-measurement stage (`ensures unspecified`); their meaning is proved in Lean on the source (`CtrlDescend.lean`), not read from the artifact | open |
 | U6 | The front end compiled only sources named in its table | fixed: it takes a source by its path ([`f73eb170`](../../../../compiler/lib/prog_to_qppm/progc.ml)) |
+
+## The audit, gadget by gadget
+
+The whole listing is walked by the VM once, for the verdict below. Before that each of the 40 gadgets the
+program reaches was cut out of the listing with the gadgets it calls, under a program that calls it once
+(at the last trip of the loops on its path from the program), and walked alone, in strict mode at the
+RSA-2048 point. A rung needs at most 2.5 GB and four minutes, so a problem shows in the gadget that has it:
+all four repairs U1 and U7 to U9 would have been found this way without one whole-program run, and the last
+one was.
+
+| Rung | Gadgets | Verdict alone | VM time | Peak memory |
+|---|---|---|---:|---:|
+| Round and item gadgets | `surfaceRound`, the 5 one-wire and 5 two-wire rotation items | validated at the contract's runtime | under 5 s each | 0.2 GB |
+| Cells and small gadgets | `!ctl!MAJ`, `!ctl!MAJinv`, `!ctl!UMA`, `!ctl!prepConst`, `!ctl!prepMasked`, `!ctl!qubitSwap`, `nparH`, `measurePhase`, `swapW` | validated at the contract's runtime | under 4 s each | 0.2 GB |
+| Rotation walks | `synthRotnZ`, `synthRotpZZ` | validated at one depth (a walk's contract is its longest word) | 4 s each | 0.2 GB |
+| Chains over 2,049 bits | `!ctl!majChain`, `!ctl!majChainInv`, `!ctl!umaChainRev`, `!ctl!revRegSwap`, `!ctl!swapAccMult`, `!ctl!encodeAdapter` | validated at the contract's runtime | 15 to 52 s | 0.4 to 1.3 GB |
+| Adder and comparisons | `!ctl!adder`, `!ctl!compareConst`, `!ctl!ctrlCompare`, `!ctl!condAdd`, `!ctl!condSub` | validated at the contract's runtime | 73 to 91 s | 1.6 to 1.7 GB |
+| Controlled modular addition | `!ctl!cAddModN` | validated: 20,076,341,642 ns | 166 s | 1.8 GB |
+| Modular multiplications | `!ctl!modMulConst`, `!ctl!modMulInPlace`, `!ctl!modMulMCP` | validated at the contract's runtime; these three need the rule of U7 | 164 to 201 s | 1.7 to 1.8 GB |
+| Inverse Fourier transform | `qftInv` | validated: 22,245,587,266,805 ns; needs the listing form of U9 | 83 s | 2.5 GB |
+| Helpers on a caller's block | `encodeYPlus`, `surfaceRoundLogicalAncilla` | cannot stand alone (the VM rightly refuses a block nobody requested); walked inside every rung above them | | |
+
+38 gadgets are validated alone, 36 of them at exactly the runtime of their compiled contract. The rungs up
+to the controlled modular addition and the transform were walked by the VM of `3d480de4`, the three
+multiplications by the VM of `b4ad3f2b`. The cutter copies blocks of the listing and rewrites the
+arguments of one call; it evaluates nothing and judges nothing. A rung is evidence about one instance of a
+gadget; the statement about every instance and about the machine's capacity is the whole walk's.
 
 ## Status of each stage
 
@@ -217,11 +247,11 @@ source program; **C** our compiler or VM.
 | Source [`Vanilla.prog`](../Vanilla.prog) | the distance-27 surface code and a `use` of the proof-bound `Shor.prog`; 0 well-formedness errors |
 | Logical measurements [`Vanilla.qppm`](../Vanilla.qppm) | generated (md5 `035ef997`); line-identical to its compile; differs from the stored `Shor.qppm` in the header's code and witness lines only |
 | Code level [`Vanilla.qec`](../Vanilla.qec) | generated with twelve of the thirteen options of Gidney–Ekerå's stage (md5 `af3faef7`); every Toffoli is one AutoCCZ state; carried preconditions at the point: 101 hold, 0 fail, 6 not decidable by the tool |
-| Timed listing | compiled on `register_tiles.machine` at the RSA-2048 point by the compiler of `31214434`: 7,784,100 bytes, md5 `0ceaac1f`; program contract 337,028,142,116,281,386 ns and 26,061,827 qubits; 40 gadget contracts derived, 21 gadgets unreached. The compiler's own checks: every emitted template matches the code (0 unverified); 3,176 allocation separations proved, 0 not proved; 11,889 record-before-decode orders proved, 0 open; 337,897 conflicting trip pairs proved in order, 0 not proved, 11 loops not compared and 574 overlapping loops left unverified (Gidney–Ekerå's listing: 2,224). Not installed in this folder yet: it waits for the VM |
+| Timed listing [`Vanilla.sysprog`](../Vanilla.sysprog) | compiled on `register_tiles.machine` at the RSA-2048 point by the compiler of `2cc8093b` with the 23 options of Gidney–Ekerå's recipe and `distance-loops`: 8,494,818 bytes, md5 `55aa870c`; program contract 337,028,142,051,340,311 ns and 26,061,827 qubits; 40 gadget contracts derived, 21 gadgets unreached. Without `distance-loops` the same compiler gives the listing of the first compile, byte for byte (md5 `0ceaac1f`; 337,028,142,116,281,386 ns): the option moves one contract of 40, the transform's. The compiler's own checks: every emitted template matches the code (0 unverified); 3,389 allocation separations proved, 4 not proved (all in `qftInv`, U9); 11,985 record-before-decode orders proved, 0 open; 338,416 conflicting trip pairs proved in order, 0 not proved, 11 loops not compared and 1,090 overlapping loops left unverified (574 without the option; Gidney–Ekerå's listing: 2,224) |
 | Refusal on the title machine | run: the compiler refuses at its maintenance reservation after 71 s (16,391 decoders needed, 12,276 present); same code-level stage, point and options, machine md5 `74ad0daf` |
-| Gidney–Ekerå baseline | its installed code-level stage (md5 `efbc1648`) compiled by the same binary on its title machine: 1,155,481,336,741,085 ns = 13.37 d, 15,657,397 qubits, listing md5 `87bea500` |
-| VM verdict | **none**. Two walks in default mode with `--require-specs` on the machine and point above: the VM of `d777bfea` ended after 12 s with `ERROR ARITHMETIC_LIMIT` at line 49525 (repaired, U1); the VM of `0a4dda0a`, run for diagnosis with a time limit, was still in the first of the 4,096 multiplications when its memory cap ended it (U7). Two trial runs on candidate VMs, from which no figure is taken, went through the modular exponentiation and stopped in the inverse Fourier transform: the first at the defect of U8, the second, after its repair, at its memory cap (U9) |
-| Compile reports | [`Reports/RegisterTiles_q30M.compile.report.json`](Reports/RegisterTiles_q30M.compile.report.json) and [`Reports/GE2021_title_same_compiler.compile.report.json`](Reports/GE2021_title_same_compiler.compile.report.json): the compiler's own JSON, with the md5 of every input and of the listing, and every derived contract |
+| Gidney–Ekerå baseline | its installed code-level stage (md5 `efbc1648`) compiled on 2026-10-12 by the compiler of `31214434` on its title machine, with the 23 options (that compiler first compiled Vanilla; the compiler of `2cc8093b` without `distance-loops` gives Vanilla's first listing byte for byte, and Gidney–Ekerå's stage was not compiled again with it): 1,155,481,336,741,085 ns = 13.37 d, 15,657,397 qubits, listing md5 `87bea500` |
+| VM verdict | **RESOURCE_VALIDATED** by the VM of `b4ad3f2b` in default mode with `--require-specs` on the machine and point above: runtime_upper_bound_ns 337,028,142,051,340,311 and peak_qubits_upper_bound 26,061,827, both the compiler's; 10 factories and 18,535 decoders reserved; 40 gadget contracts checked, 21 gadgets unreached; 273 cpu-s, 2.4 GB. History of the walk: `ERROR ARITHMETIC_LIMIT` after 12 s on the VM of `d777bfea` (U1); a memory cap in the first of the 4,096 multiplications on the VM of `0a4dda0a` (U7); `EXPRESSION` at the transform's first statement (U8); a memory cap in the transform's double loop (U9) |
+| Compile report and verdict | [`Reports/RegisterTiles_q30M.vm.json`](Reports/RegisterTiles_q30M.vm.json) is the VM's own JSON (local paths removed), [`Reports/RegisterTiles_q30M.compile.report.json`](Reports/RegisterTiles_q30M.compile.report.json) and [`Reports/GE2021_title_same_compiler.compile.report.json`](Reports/GE2021_title_same_compiler.compile.report.json): the compiler's own JSON, with the md5 of every input and of the listing, and every derived contract |
 | Logical counts | proved in Lean ([`Papers.lean`](Logical/SystemBounds/Papers.lean), build target `FormalRV.Targets.Vanilla`) |
 | Timing theorem | none, as for the three papers |
 
@@ -233,12 +263,14 @@ From the repository root, with the compiler built (`compiler/README.md`):
 main.exe progc FormalRV/Audit/Vanilla/Vanilla.prog --check
 prepare_qec.exe FormalRV/Audit/Vanilla/Vanilla.qppm --code surface --distance 27 --requires --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-fanout --opt fuse-ccz --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz -o OUT.qec
 check_qec_requires.exe FormalRV/Audit/Vanilla/Vanilla.qec --inputs FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs
-qec_sys_staged.exe FormalRV/Audit/Vanilla/Vanilla.qec --machine FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine -o OUT.sysprog --maintenance background --point FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs --report OUT.json --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts
+qec_sys_staged.exe FormalRV/Audit/Vanilla/Vanilla.qec --machine FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine -o OUT.sysprog --maintenance background --point FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs --report OUT.json --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops
+resource_vm.exe FormalRV/Audit/Vanilla/Vanilla.sysprog --json --validate-resources --require-specs --machine FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine --inputs FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs
 ```
 
-The first three commands take seconds. The fourth is the timed compile with Gidney–Ekerå's 23 options:
-8 min 42 s and 8.4 GB of memory with `FORMALRV_HEAP_BUDGET_MB=8000`; it reproduces the listing md5
-`0ceaac1f` with the compiler of `31214434`. The same command with
+The first three commands take seconds. The fourth is the timed compile with Gidney–Ekerå's 23 options
+and `distance-loops`: 9 min 54 s and 8.4 GB of memory with `FORMALRV_HEAP_BUDGET_MB=8000`; it reproduces
+the listing md5 `55aa870c` with the compiler of `2cc8093b`. The fifth is the VM's walk: 4 min 33 s of CPU
+and 2.4 GB with `OCAMLRUNPARAM=s=8M,o=60`. The same command with
 `--machine FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine` is the refusal.
 The baseline is the same command on `FormalRV/Audit/GidneyEkera2021/GE2021.qec` with that machine and
 `--point FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs`. The Lean counts:

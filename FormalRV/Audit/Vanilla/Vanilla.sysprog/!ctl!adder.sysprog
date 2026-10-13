@@ -1,0 +1,4 @@
+gadget !ctl!adder[data: 729*m + 729*rec, ancilla: 3536880*n + rv_anc, c: 15883*n + rv_ic + rv_qrec + 2997*(n - 1) + 2997, syndrome: 746928*n + rv_is + rv_qsyn + 668304*(n - 1) + 668304](n, base, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1959260*(n - 1) + 2229760 ns:
+  @0 ns  call !ctl!majChain(n, base, __cw, __anc, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @979630*(n - 1) + 1114880 ns  call !ctl!umaChainRev(n, base, __cw, __anc, rv_database, 669239*n, 47*n, 668304*n + rv_qsyn, 2997*n + rv_qrec, 1768440*n + rv_anc, 39312*n + rv_is, 6443*n + rv_ic)
+

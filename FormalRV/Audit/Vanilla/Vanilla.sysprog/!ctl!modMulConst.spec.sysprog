@@ -1,0 +1,3 @@
+spec !ctl!modMulConst:
+  resource { qubits: 6664219 total, runtime: 41136424024458 ns, service_window: 0 .. 41136424024458 ns, gates: 1508672 total, factories: 10 total, decoders: 2144 total, classical_data_bandwidth: 3120208 bits/us, qubit_routing_bandwidth: 573720 qubits/us, ancilla_bandwidth: 6240416 qubits/us }
+

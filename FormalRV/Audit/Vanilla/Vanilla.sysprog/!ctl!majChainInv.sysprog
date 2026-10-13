@@ -1,0 +1,4 @@
+gadget !ctl!majChainInv[data: 729*m + 729*rec, ancilla: 1768440*n + rv_anc, c: 6443*n + rv_ic + rv_qrec + 2997*(n - 1) + 2997, syndrome: 39312*n + rv_is + rv_qsyn + 668304*(n - 1) + 668304](n, base, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 979630*(n - 1) + 1114880 ns:
+  for 0 <= rv_d0 < n every 979630 ns:
+    @0 ns  call !ctl!MAJinv(base + 2*(n - (rv_d0 + 1)), base + 2*(n - (rv_d0 + 1)) + 1, base + 2*(n - (rv_d0 + 1)) + 2, __cw, __anc, rv_database, 669239*rv_d0, 47*rv_d0, 668304*rv_d0 + rv_qsyn, 2997*rv_d0 + rv_qrec, rv_anc + 1768440*rv_d0, 39312*rv_d0 + rv_is, 6443*rv_d0 + rv_ic)
+

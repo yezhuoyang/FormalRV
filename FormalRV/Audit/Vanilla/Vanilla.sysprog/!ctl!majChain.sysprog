@@ -1,0 +1,4 @@
+gadget !ctl!majChain[data: 729*m + 729*rec, ancilla: 1768440*n + rv_anc, c: 6443*n + rv_ic + rv_qrec + 2997*(n - 1) + 2997, syndrome: 39312*n + rv_is + rv_qsyn + 668304*(n - 1) + 668304](n, base, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 979630*(n - 1) + 1114880 ns:
+  for 0 <= k < n every 979630 ns:
+    @0 ns  call !ctl!MAJ(base + 2*k, base + 2*k + 1, base + 2*k + 2, __cw, __anc, rv_database, 669239*k, 47*k, 668304*k + rv_qsyn, 2997*k + rv_qrec, 1768440*k + rv_anc, 39312*k + rv_is, 6443*k + rv_ic)
+

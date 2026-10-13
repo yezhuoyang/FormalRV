@@ -1,0 +1,4 @@
+gadget swapAccMult[data: 729*m + 729*rec, ancilla: 299625*bits + rv_anc, c: 2274*bits + rv_ic + rv_qrec + 405*(bits - 1) + 405, syndrome: 58968*bits + rv_is + rv_qsyn + 235872*(bits - 1) + 235872](bits, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 9498*((bits - 1)*(bits - (bits - 43 + 42))) + 398880 ns:
+  for 0 <= s < bits every 9498*(bits - (bits - 43 + 42)) ns:
+    @0 ns  call qubitSwap(2*s + 3, 2*bits + s + 3, rv_database, 236202*s, 3*s, rv_qsyn + 235872*s, rv_qrec + 405*s, rv_anc + 299625*s, rv_is + 58968*s, rv_ic + 2274*s)
+

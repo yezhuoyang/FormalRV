@@ -1,0 +1,4 @@
+gadget umaChainRev[data: 729*m + 729*rec, ancilla: 529386*n + rv_anc, c: 2653*n + rv_ic + rv_qrec + 837*(n - 1) + 837, syndrome: 39312*n + rv_is + rv_qsyn + 275184*(n - 1) + 275184](n, base, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 315790*(n - 1) + 451040 ns:
+  for 0 <= rv_d0 < n every 315790 ns:
+    @0 ns  call UMA(base + 2*(n - (rv_d0 + 1)), base + 2*(n - (rv_d0 + 1)) + 1, base + 2*(n - (rv_d0 + 1)) + 2, rv_database, 275569*rv_d0, 11*rv_d0, 275184*rv_d0 + rv_qsyn, 837*rv_d0 + rv_qrec, rv_anc + 529386*rv_d0, 39312*rv_d0 + rv_is, 2653*rv_d0 + rv_ic)
+

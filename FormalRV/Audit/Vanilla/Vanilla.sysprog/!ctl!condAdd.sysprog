@@ -1,0 +1,5 @@
+gadget !ctl!condAdd[data: 729*m + 729*rec, ancilla: 4196152*bits + rv_anc, c: 25285*bits + rv_ic + rv_qrec + 3564*(bits - 1) + 3564, syndrome: 2319408*bits + rv_is + rv_qsyn + 786240*(bits - 1) + 786240](bits, base, cst, flag, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 653200*bits + 1959260*(bits - 1) + 2229760 ns:
+  @0 ns  call !ctl!prepMasked(bits, base, cst, flag, __cw, __anc, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @326600*bits ns  call !ctl!adder(bits, base, __cw, __anc, rv_database, 118101*bits, 9*bits, 117936*bits + rv_qsyn, 567*bits + rv_qrec, 329636*bits + rv_anc, rv_is, 1137*bits + rv_ic)
+  @326600*bits + 1959260*(bits - 1) + 2229760 ns  call !ctl!prepMasked(bits, base, cst, flag, __cw, __anc, rv_database, 1456579*bits, 103*bits, 1454544*bits + rv_qsyn, 6561*bits + rv_qrec, 3866516*bits + rv_anc, 78624*bits + rv_is, 14023*bits + rv_ic)
+

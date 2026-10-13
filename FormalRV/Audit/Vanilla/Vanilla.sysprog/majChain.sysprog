@@ -1,0 +1,4 @@
+gadget majChain[data: 729*m + 729*rec, ancilla: 449356*n + rv_anc, c: 2084*n + rv_ic + rv_qrec + 702*(n - 1) + 702, syndrome: 19656*n + rv_is + rv_qsyn + 216216*(n - 1) + 314496](n, base, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 151840*(n - 1) + 235290 ns:
+  for 0 <= k < n every 151840 ns:
+    @0 ns  call MAJ(base + 2*k, base + 2*k + 1, base + 2*k + 2, rv_database, 216491*k, 10*k, 216216*k + rv_qsyn, 702*k + rv_qrec, 449356*k + rv_anc, 19656*k + rv_is, 2084*k + rv_ic)
+

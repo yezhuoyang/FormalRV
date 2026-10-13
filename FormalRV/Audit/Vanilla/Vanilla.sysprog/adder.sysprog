@@ -1,0 +1,4 @@
+gadget adder[data: 729*m + 729*rec, ancilla: 978742*n + rv_anc, c: 5439*n + rv_ic + rv_qrec + 837*(n - 1) + 837, syndrome: 275184*n + rv_is + rv_qsyn + 491400*(n - 1) + 589680](n, base, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 467630*(n - 1) + 686330 ns:
+  @0 ns  call majChain(n, base, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  @151840*(n - 1) + 235290 ns  call umaChainRev(n, base, rv_database, 216491*n, 10*n, 216216*n + rv_qsyn, 702*n + rv_qrec, 449356*n + rv_anc, 19656*n + rv_is, 2084*n + rv_ic)
+

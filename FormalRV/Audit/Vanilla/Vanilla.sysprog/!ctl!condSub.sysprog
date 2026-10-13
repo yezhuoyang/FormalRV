@@ -1,0 +1,3 @@
+gadget !ctl!condSub[data: 729*m + 729*rec, ancilla: 4196152*bits + rv_anc, c: 25285*bits + rv_ic + rv_qrec + 3564*(bits - 1) + 3564, syndrome: 2319408*bits + rv_is + rv_qsyn + 786240*(bits - 1) + 786240](bits, base, N, flag, __cw, __anc, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 653200*bits + 1959260*(bits - 1) + 2229760 ns:
+  @0 ns  call !ctl!condAdd(bits, base, 2^bits - N, flag, __cw, __anc, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+

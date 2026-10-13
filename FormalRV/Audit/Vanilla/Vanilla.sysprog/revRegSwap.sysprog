@@ -1,0 +1,4 @@
+gadget revRegSwap[data: 729*m + 729*rec, ancilla: 299625*n + rv_anc, c: 2274*n + rv_ic + rv_qrec + 405*(n - 1) + 405, syndrome: 58968*n + rv_is + rv_qsyn + 235872*(n - 1) + 235872](n, oA, oB, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 366880*(n - 1) + 398880 ns:
+  for 0 <= r < n every 366880 ns:
+    @0 ns  call qubitSwap(oA + r, oB + (n - (r + 1)), rv_database, 236202*r, 3*r, 235872*r + rv_qsyn, 405*r + rv_qrec, 299625*r + rv_anc, 58968*r + rv_is, 2274*r + rv_ic)
+
