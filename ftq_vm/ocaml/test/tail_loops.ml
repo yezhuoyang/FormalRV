@@ -184,7 +184,7 @@ let environment extra =
 
 type verdict = { status : string; peak : int option; runtime : string; message : string }
 
-let run_vm (vm : string) (dir : string) (name : string) (text : string) ~(rule : bool) : verdict =
+let vm_verdict (vm : string) (dir : string) (name : string) (text : string) ~(rule : bool) : verdict =
   let listing = Filename.concat dir (name ^ ".sysprog") and out = Filename.concat dir (name ^ ".json") in
   write listing text;
   let fo = Unix.openfile out [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
@@ -232,8 +232,8 @@ let () =
     let c = { body; n; period } in
     let name form = Printf.sprintf "case%03d.%s" k form in
     let oracle_text = flat_inline c in
-    let oracle = run_vm vm dir (name "flat.inline") oracle_text ~rule:true in
-    let oracle_off = run_vm vm dir (name "flat.inline.off") oracle_text ~rule:false in
+    let oracle = vm_verdict vm dir (name "flat.inline") oracle_text ~rule:true in
+    let oracle_off = vm_verdict vm dir (name "flat.inline.off") oracle_text ~rule:false in
     (match oracle.status, oracle.peak with
      | "RESOURCE_VALIDATED", Some truth ->
        if oracle_off.peak <> oracle.peak || oracle_off.runtime <> oracle.runtime then
@@ -244,7 +244,7 @@ let () =
                    @ (if has_kept body then [] else [ "loop.call", loop_call c; "flat.call", flat_call c ]) in
        List.iter (fun (form, text) ->
          incr pairs;
-         let on = run_vm vm dir (name form) text ~rule:true and off = run_vm vm dir (name (form ^ ".off")) text ~rule:false in
+         let on = vm_verdict vm dir (name form) text ~rule:true and off = vm_verdict vm dir (name (form ^ ".off")) text ~rule:false in
          match on.status, on.peak, off.status, off.peak with
          | "RESOURCE_VALIDATED", Some p, "RESOURCE_VALIDATED", Some h ->
            if on.runtime <> oracle.runtime then
