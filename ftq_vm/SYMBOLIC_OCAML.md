@@ -316,11 +316,12 @@ Where the program has a loop, guard, case or call:
   interleaved cells count though no cell is written twice). Cells of two address shapes are not
   compared: `pairs_not_compared` counts the pairs of a read and a group of producers of another
   shape that the bounds do not show apart, in every frame walked; above 0 the count may miss
-  reads, and `FORMALRV_VM_FINDINGS_TRACE=1` names the pairs. Without `--record-order` the count
+  reads, and `FORMALRV_VM_FINDINGS_TRACE=1` names the pairs. With `--no-record-order` the count
   and nothing else of the verdict depends on any of this. Cases:
   `test/cases/record_rewrites.cases`, `record_rewrites_review.cases`.
-* **`--record-order`** makes that count a rule: a read must see the last value written before
-  it in the order the program is written in. A frame in which the count is above 0 is refused
+* **The rule of record order** (the default; `--no-record-order` leaves the count above as a
+  report): a read must see the last value written before it in the order the program is
+  written in. A frame in which the count is above 0 is refused
   (`RECORD_REWRITTEN`). A loop in which it is above 0 across trips, or whose ports of two
   address shapes cannot be compared, is cut in two, down to single trips, which the frame
   compares as it does written-out statements (more than 4096 trips: `LOOP_RECORD_REWRITTEN`).

@@ -46,11 +46,13 @@ listing l3
 
 case a_later_trip_rewrites_the_record
   of l1
+  options --no-record-order
   note three trips a microsecond apart; each measures a qubit into c[0], decodes it and reads it 5 microseconds after its start. By then the two later trips have measured into c[0] again and their writes are complete: the first trip's read, and the second's, see the last trip's value. Nothing refuses (every producer issued by a read is complete by it); the report counts the 2 bits read after a later trip wrote them again
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
 
 case a_later_trip_rewrites_the_record.each_trip_its_own_cell
   of l1
+  options --no-record-order
   line 9 |     @0 ns  measure  basis=Z  data[i]  -> c[i]
   line 10 |     @400 ns  c[i] -> decode_syndrome  rounds=1
   line 11 |     @5000 ns  c[i] -> pauli_frame_update  Z data[i]
@@ -59,35 +61,41 @@ case a_later_trip_rewrites_the_record.each_trip_its_own_cell
 
 case a_later_trip_rewrites_the_record.trips_that_follow_one_another
   of l1
+  options --no-record-order
   line 8 |   for 0 <= i < 3 every 6000 ns:
   note a trip every 6 microseconds: the next trip's write is issued after this trip's read. The cell is written again (record_overwrite) and no read is late
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=0
 
 case a_later_trip_rewrites_the_record.a_step_loop
   of l1
+  options --no-record-order
   line 8 |   for 0 <= i < 3 step 5050 ns:
   note a step loop's trips follow one another
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=15150 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=0
 
 case a_later_trip_rewrites_the_record.complete_at_the_read
   of l1
+  options --no-record-order
   line 8 |   for 0 <= i < 3 every 2600 ns:
   note a trip every 2600 ns: the next trip's write is complete at 2900 ns of this trip's clock and its decode at 5000 ns, the time of the read. Complete by the read, so nothing refuses and the read is counted (one later trip per read)
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=10250 peak_qubits_upper_bound=8 services=0,0,2,40,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
 
 case a_later_trip_rewrites_the_record.in_progress_at_the_read
   of l1
+  options --no-record-order
   line 8 |   for 0 <= i < 3 every 2601 ns:
   note one nanosecond later the next trip's decode is still in progress at the read: the refusing check's case (a producer issued by the read must be complete by it)
   expect status=ERROR code=RECORD_UNDECODED line=8
 
 case written_out_in_the_order_of_the_trips
   of l2
+  options --no-record-order
   note the three trips of `a_later_trip_rewrites_the_record` written out trip after trip, each statement with its time. A frame's statements are numbered in the order they are written in: a write of a later statement that is issued by a read is complete by it, and the read may see it. The same 2 bits
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,2,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
 
 case written_out_in_the_order_of_the_trips.in_the_order_of_time
   of l2
+  options --no-record-order
   drop 10
   drop 13
   after 15 |   @5000 ns  c[0] -> pauli_frame_update  Z data[0]
@@ -97,6 +105,7 @@ case written_out_in_the_order_of_the_trips.in_the_order_of_time
 
 case written_out_in_the_order_of_the_trips.written_later_and_run_earlier
   of l2
+  options --no-record-order
   drop 14-16
   line 8 |   @3000 ns  measure  basis=Z  data[0]  -> c[0]
   line 9 |   @3400 ns  c[0] -> decode_syndrome  rounds=1
@@ -109,11 +118,13 @@ case written_out_in_the_order_of_the_trips.written_later_and_run_earlier
 
 case a_later_call_rewrites_the_record
   of l3
+  options --no-record-order
   note the trip as a gadget, called in the loop: the body's ports are the call's
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=2 protocol_findings.record_rewritten_before_read.count=2
 
 case a_later_call_rewrites_the_record.calls_written_out
   of l3
+  options --no-record-order
   line 12 |   @0 ns  call trip(0, 0)
   line 13 |   @1000 ns  call trip(1, 0)
   after 13 |   @2000 ns  call trip(2, 0)
@@ -122,6 +133,7 @@ case a_later_call_rewrites_the_record.calls_written_out
 
 case a_later_call_rewrites_the_record.a_cell_per_call
   of l3
+  options --no-record-order
   line 13 |     @0 ns  call trip(i, i)
   note a cell per call: nothing is written twice
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=7050 peak_qubits_upper_bound=8 services=0,0,3,60,0,0 no-findings
@@ -145,11 +157,13 @@ listing l4
 
 case cells_of_two_formals
   of l4
+  options --no-record-order
   note a gadget that reads `c[a]` after a statement written later has measured into `c[b]`: two address shapes, which a frame does not compare. Without the rule the pair is left out and said so (pairs_not_compared), and nothing else of the verdict depends on it
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 no-findings protocol_findings.record_rewritten_before_read.pairs_not_compared=1
 
 case cells_of_two_formals.one_call_on_the_same_cell
   of l4
+  options --no-record-order
   line 15 |   @12000 ns  call two(2, 2)
   note the third call gives both formals the same cell. Without the rule the gadget keeps its summary and the pair stays left out: the count misses the read and pairs_not_compared says that it may (the rule decides it: `the_rule_of_record_order.cells_of_two_formals_on_one_cell`)
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=17050 peak_qubits_upper_bound=8 services=0,0,1,20,0,0 no-findings protocol_findings.record_rewritten_before_read.pairs_not_compared=1

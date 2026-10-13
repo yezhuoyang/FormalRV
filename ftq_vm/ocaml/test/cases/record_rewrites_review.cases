@@ -92,6 +92,7 @@ listing r6
 
 case a_hull_is_not_its_cells
   of r1
+  options --no-record-order
   note a gadget reads `c[a]` after statements written later have measured into `c[b]` and `c[b + 4]`; the call gives a = 6, b = 4, a cell between the two. The hull of the later producers holds `c[6]`, no producer does. Without the rule the pair of shapes is left out (pairs_not_compared) and nothing else moves
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5200 peak_qubits_upper_bound=8 services=0,0,0,44,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=2 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0
 
@@ -103,6 +104,7 @@ case a_hull_is_not_its_cells.with_the_rule
 
 case a_call_reads_what_a_later_statement_writes
   of r2
+  options --no-record-order
   note a gadget reads `c[b]` at 5000 ns; the call gives b = 7, and the statement written after the call measures into `c[7]` at 2000 ns. Every producer issued by a read is complete by it, so nothing refuses; the read sees a value written later in the program: 1 bit
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5050 peak_qubits_upper_bound=8 services=0,0,0,24,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=1 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=1
 
@@ -114,21 +116,25 @@ case a_call_reads_what_a_later_statement_writes.with_the_rule
 
 case a_decode_does_not_hide_a_later_write
   of r3
+  options --no-record-order
   note a measurement, its decode, a value read, and a second measurement into the same cell that is written after the read and runs before it. The decode, an earlier statement, completes after the second measurement; writes and decodes are compared apart, so the read's last write is still the later statement's: 1 bit
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5050 peak_qubits_upper_bound=256 services=0,0,1,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=0 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=1 protocol_findings.record_rewritten_before_read.count=1
 
 case a_loop_of_reads_is_one_port
   of r4
+  options --no-record-order
   note four trips read `c[0]`, and a statement written after the loop measures into it before them. The loop's reads reach the frame as one port: its cell counts once, where the four reads written out count 4
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=8050 peak_qubits_upper_bound=256 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=1
 
 case interleaved_cells_of_two_loops
   of r5
+  options --no-record-order
   note two loops on interleaved cells (even, odd), the second written later and writing before the first one reads. No cell is written twice; a loop's port is the hull of its cells, so the first loop's reads meet the second's hull: the count leans up (4), and the rule refuses this program
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=6250 peak_qubits_upper_bound=256 services=0,0,0,120,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=6 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=4 protocol_findings.record_rewritten_before_read.count=4
 
 case two_strides_of_one_formal
   of r6
+  options --no-record-order
   note a loop in a gadget reads `c[a + i]` and writes `c[a + 2*i]`: the two shapes differ in the loop's index, not in a formal. No obligation can decide that; without the rule the pair is left out (pairs_not_compared) and the gadget keeps its one summary for six calls
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=35050 peak_qubits_upper_bound=256 services=0,0,0,60,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=18 protocol_findings.read_unwritten.count=18 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=0 protocol_findings.record_rewritten_before_read.pairs_not_compared>=1 summary_nodes_visited<=9
 
@@ -238,6 +244,7 @@ case a_loop_in_a_gadget_against_a_formal
 
 case a_loop_walked_by_residue_classes
   of s2
+  options --no-record-order
   note sixteen trips on the cells `c[i % 2]`: the body is walked once per residue class and its ports are both classes', with no word of which trip is of which class. Compared as if every trip ran both, the next trip rewrites the cell; nothing is counted, the pair is left out (pairs_not_compared), and the written-out program has no such read
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=16550 peak_qubits_upper_bound=40 services=0,0,0,40,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=2 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=30 protocol_findings.record_rewritten_before_read.count=0 protocol_findings.record_rewritten_before_read.pairs_not_compared>=1
 
@@ -255,6 +262,7 @@ case cells_of_two_parities
 
 case a_source_register
   of s4
+  options --no-record-order
   note the same on a `source` register (mutable classical memory): counted
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=5050 peak_qubits_upper_bound=256 services=0,0,0,20,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=1 protocol_findings.read_unwritten.count=0 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=1
 
@@ -309,6 +317,7 @@ listing t2
 
 case a_read_wider_than_the_write
   of t1
+  options --no-record-order
   note four trips write `c[3*i]` and read the two cells `c[3*i + 2:3*i + 3]`: the second is the next trip's cell, written and complete before the read. The stride is 3 on both sides; the write of trip i+1 starts one cell after the read of trip i starts, inside the read's two cells. Counted: 3 bits
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=4550 peak_qubits_upper_bound=256 services=0,0,0,80,0,0 protocol_findings.gate_without_route.count=0 protocol_findings.read_before_decode.count=11 protocol_findings.read_unwritten.count=11 protocol_findings.syndrome_never_decoded.count=0 protocol_findings.record_overwrite.count=0 protocol_findings.record_rewritten_before_read.count=3
 
