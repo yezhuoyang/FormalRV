@@ -429,6 +429,16 @@ a loop whose trips overlap one whole peak per trip in flight, and a call its pea
 - The segment's end and every other item are unchanged, so no unit is slower; a fresh logical
   ancilla is held, and maintained, from just before its first use instead of from its unit's start.
 
+**`wide-loops` (P6; 2026-10-13).** Off unless named; with `pipeline-loops`.
+- **The bound.** The pipeliner overlaps the trips of a loop when no two of them conflict, and it
+  compares the items of two trips pair by pair: its work grows with the square of the body's size.
+  A body of more than 256 items was therefore left as it is, one trip after another. With the option
+  the bound is 1,024 items.
+- **Nothing else changes.** The conflict proofs, the service bounds and the live budget are the
+  pipeliner's own; a body under 256 items is scheduled as without the option.
+- **Cost.** The compile time of a loop over the old bound: on Gidney2025 the whole compile takes
+  about 16% longer (an AND of 496 items, compared pair by pair).
+
 **`cat-checks` (P2).**
 - **Family merges.** A family merge's product check (`* PROD v … . F[v]`) is measured through a cat
   state: one check qubit per member plus a root, prepared in ⌈log₂ m⌉ doubling layers (layer l:
