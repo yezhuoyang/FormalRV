@@ -165,7 +165,9 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
          (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
    | _ -> ());
   let c6_lines =
-    [ Printf.sprintf "C6 trips: %d conflicting trip pairs proved in order, %d loops not compared, %d not proved, %d overlapping loops unverified"
+    (* the first count is of pairs EXAMINED: two operations of two trips that overlap in time, or
+       that may share a cell; each is proved apart in cells or in order in time, or is listed *)
+    [ Printf.sprintf "C6 trips: %d trip pairs examined (apart in cells or in order in time unless listed), %d loops not compared, %d not proved, %d overlapping loops unverified"
         tr.Sysc_keep.trip_pairs tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open)
         (List.length tr.Sysc_keep.trip_unverified) ]
     (* every overlapping loop the check could not compare: an open obligation, listed in full *)

@@ -391,6 +391,22 @@ let durations_of (m : Sysc_machine.t) (o : S.op) : idx =
        | _ -> latency ())
   | _ -> Lit 0
 
+(* a unit's frame facts as forms under the facts in force (re-derived where more facts hold: a
+   truncated subtraction in an extent, `176904 * (n - 1)`, is linear once they show n >= 1) *)
+let frame_forms (name : string) : Sysc_lin.form list =
+  List.map (fun (inv, qec, ext) -> Sysc_lin.fsub ([ (inv, 1) ], 0) (Sysc_lin.fadd ([ (qec, 1) ], 0) (exact_of ext)))
+    (Option.value ~default:[] (Hashtbl.find_opt Sysc_schedule.frame_facts name))
+
+(* A unit's text read under the unit's own facts and no other: its carried preconditions, which
+   every call establishes, then its frame facts.  Not the facts of whoever asks: a caller's loop
+   range or precondition may name a variable of the callee's text that is another variable there. *)
+let under_own_facts (name : string) (k : unit -> 'a) : 'a =
+  Sysc_lin.without_facts @@ fun () ->
+  let framed () = Sysc_lin.with_facts ~ge:(frame_forms name) k in
+  match Hashtbl.find_opt Sysc_expand.unit_requires name with
+  | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne framed
+  | None -> framed ()
+
 (* The listing's gadgets, for the footprint of a call (set by the listing checks). *)
 let c6_gadgets : S.gadget list ref = ref []
 let c6_footprints : (string, (string * string * int * int) list option) Hashtbl.t = Hashtbl.create 32
@@ -458,7 +474,9 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
                                        | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
               note sp b.S.rbase (match fold b.S.rlen with Lit n -> Some n | _ -> None)) (o.S.writes @ o.S.reads) in
       let t1 = Unix.gettimeofday () in
-      walk body;
+      (* under the callee's own facts: the footprint is kept for every caller, so it must not
+         depend on the first caller's (review 2026-10-13) *)
+      under_own_facts g.S.gname (fun () -> walk body);
       if k6_stats then Printf.eprintf "[c6 footprint] %s: walk %.1f s, %s\n%!" g.S.gname (Unix.gettimeofday () -. t1)
           (if !ok then "a footprint" else "none");
       let r = if !ok then Some (Hashtbl.fold (fun (sp, f) (lo, hi) acc -> (sp, f, lo, hi) :: acc) hulls []) else None in
@@ -798,12 +816,6 @@ let rec nondecreasing (v : string) (e : Gexpr.expr) : bool =
   | TableMax (_, x) -> nondecreasing v x
   | Sum (w, n, b) -> nondecreasing v n && (w = v || nondecreasing v b)
   | Mod _ | Arr _ | IfLt _ | RecBand _ -> false
-
-(* a unit's frame facts as forms under the facts in force (re-derived where more facts hold: a
-   truncated subtraction in an extent, `176904 * (n - 1)`, is linear once they show n >= 1) *)
-let frame_forms (name : string) : Sysc_lin.form list =
-  List.map (fun (inv, qec, ext) -> Sysc_lin.fsub ([ (inv, 1) ], 0) (Sysc_lin.fadd ([ (qec, 1) ], 0) (exact_of ext)))
-    (Option.value ~default:[] (Hashtbl.find_opt Sysc_schedule.frame_facts name))
 
 let rec gcd_int a b = if b = 0 then abs a else gcd_int b (a mod b)
 
@@ -1191,8 +1203,11 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
       Sysc_lin.with_facts ~ge:(range_facts v lo hi) @@ fun () ->
       Sysc_lin.with_facts ~ge:(frame_forms name) @@ fun () ->
       let parts = walk [] b in
-      if parts = [] then ()
-      else if not !ok then uncompared ~lo ~hi v per b !why
+      (* a body none of whose items could be read has no parts and is not compared either: the
+         failure is asked first (a loop of one call to a callee without a footprint was passed
+         over in silence, review 2026-10-13) *)
+      if not !ok then uncompared ~lo ~hi v per b !why
+      else if parts = [] then ()
       else
         let definite_only = !opaque <> None in
         if definite_only then uncompared ~lo ~hi v per b (Option.get !opaque);
@@ -1247,7 +1262,10 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
               let r = Sysc_lin.provable_ge f
                       || (let fs = Sysc_lin.relevant !Sysc_lin.facts_ge f in fs <> [] && (try Sysc_lin.farkas fs f with _ -> false)) in
               Hashtbl.replace memo (!Sysc_lin.facts_gen, f) r; r in
-        let apart_by c k = k <= 0 || proved_ge c (Lit k) in
+        (* C d >= k for every d >= 1: C >= k and C >= 0.  A stride that is not proved nonnegative
+           proves nothing here (`n*(K - 1 - v)` strides down by n: with k <= 0 it was taken as
+           apart, review 2026-10-13) *)
+        let apart_by c k = proved_ge c (Lit (max k 0)) in
         (* both in blocks of g cells (g the gcd of every coefficient) cut at one shift s: a
            range g I + [lo, hi) with lo = s + g q + r, 0 <= r and r + (hi - lo) <= g, lies in
            block I + q.  Apart when the block indices differ, x's at v and y's at v + d, with d a

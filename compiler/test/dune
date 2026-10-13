@@ -1509,6 +1509,6 @@
  (libraries formalrv_compile))
 
 (tests
- (names wide_loops guard_windows)
- (modules wide_loops guard_windows pipeline_fixture)
+ (names wide_loops guard_windows trip_check_cases)
+ (modules wide_loops guard_windows trip_check_cases pipeline_fixture)
  (libraries formalrv_compile))

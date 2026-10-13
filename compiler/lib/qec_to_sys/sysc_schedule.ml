@@ -1582,15 +1582,25 @@ let windows : (string, (int * int) array) Hashtbl.t = Hashtbl.create 16
    intervals of the logged accesses of the entry's own signature that overlap it; the whole span
    for an entry that no logged access meets.  An access that may alias the entry under another
    signature has its own entry and window, and the pipeliner checks every pair of entries that may
-   overlap. *)
+   overlap.
+   That holds for an access whose signature IS some entry's.  One that matches no entry of its
+   space, or whose length is symbolic, widens every entry of its space: which cells it touches is
+   not known here, and a window must fail wide (review 2026-10-13: a parity family's read carried
+   its binder in its signature where its entry is the hull over the binder, matched nothing, and
+   its entry's window ended at the last other access of those records). *)
 let entry_windows (fps : fp list) (span : int) (log : (access list * int * int) list) : (int * int) array =
-  Array.of_list (List.map (fun f ->
-    let sp = Sysc_lin.span_of f.fbase f.flen in
-    List.fold_left (fun (lo, hi) (acc, a, b) ->
-      if List.exists (fun (x : access) -> x.space = f.fspace && x.sp.Sysc_lin.sig_ = sp.Sysc_lin.sig_
-                                          && Sysc_lin.may_overlap x.sp sp) acc
-      then (min lo a, max hi b) else (lo, hi)) (span, 0) log
-    |> fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) fps)
+  let entries = Array.of_list (List.map (fun f -> (f, Sysc_lin.span_of f.fbase f.flen)) fps) in
+  let win = Array.make (Array.length entries) (span, 0) in
+  let widen i a b = let lo, hi = win.(i) in win.(i) <- (min lo a, max hi b) in
+  List.iter (fun (acc, a, b) ->
+    List.iter (fun (x : access) ->
+      let own = ref false in
+      Array.iteri (fun i ((f : fp), sp) ->
+        if x.space = f.fspace && x.sp.Sysc_lin.sig_ = sp.Sysc_lin.sig_ && Sysc_lin.may_overlap x.sp sp then
+          (own := true; widen i a b)) entries;
+      if not !own || x.sp.Sysc_lin.len = None then
+        Array.iteri (fun i ((f : fp), _) -> if x.space = f.fspace then widen i a b) entries) acc) log;
+  Array.map (fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) win
 
 (* ---- guard windows (`guard-windows`, off unless named; with `pack-loops` and `pipeline-loops`) ----
 
@@ -1959,6 +1969,17 @@ let item_accesses ctx ?(shift = []) (it : item) : access list =
         List.map (fun f ->
         { space = f.fspace; write = f.fwrite
         ; sp = Sysc_lin.span_of (fold (subst_idx ~memo shift f.fbase)) (fold (subst_idx ~memo shift f.flen)) }) lp.lfps
+
+(* An item's accesses for a window log (`entry_windows`): an operation's are read off its footprint,
+   so that they carry the signatures of the footprint's entries.  `accesses` reads a parity family
+   with its binder in the signature, where the footprint has the hull over the binder. *)
+let window_accesses ctx (it : item) : access list =
+  match it with
+  | SOp (o, _) ->
+      (match op_footprint o with
+       | Some fps -> List.map (fun f -> { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps
+       | None -> item_accesses ctx it)
+  | SCall _ | SLoop _ -> item_accesses ctx it
 
 let conflict ?(member_a = fun _ -> false) ?(member_b = fun _ -> false) (a : access list) (b : access list) : bool =
   (* `member_a p` / `member_b q`: the access is to its trip's member block of a family loop;
@@ -3051,9 +3072,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           | Some r -> max (t + dur) (Option.value ~default:0 (Hashtbl.find_opt route_last r))
           | None -> t + dur in
         if !win_depth = 1 then
-          win_log := (item_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !win_log;
+          win_log := (window_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !win_log;
         if !win_depth = !gwin_depth then
-          gwin_log := (item_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !gwin_log;
+          gwin_log := (window_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !gwin_log;
         { p_item = it; p_t = t; p_dur = dur; p_end = e; p_d = d; p_dl = dl }) !infos :: !segments;
       out := List.rev_append placed !out;
       base := fold (Add (!base, Lit !finish))
@@ -3474,7 +3495,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               gwin_depth := outer_depth; gwin_item := outer_item; gwin_log := outer_log; gwin_ok := outer_ok)
             (fun () ->
               let r = try Some (sched (Var lv)) with Refused _ -> None in
-              (r, if logging && !gwin_ok then Some !gwin_log else None)) in
+              (* the guard reads its selector when it starts: logged at offset 0, so that an entry
+                 of the selector's cells that the body reads again later still opens with the guard *)
+              let selector = match src with
+                | Guard (bs, _) ->
+                    Option.map (fun sel ->
+                      (List.map (fun f -> { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) sel,
+                       Var lv, Var lv)) (summarize ctx.formals (Guard (bs, Skip)))
+                | _ -> None in
+              (r, if logging && !gwin_ok then Option.map (fun x -> x :: !gwin_log) selector else None)) in
         let peaks = Array.copy unit_peaks and symbolic = Array.exists Fun.id unit_symbolic in
         let live_peak = !unit_live_peak and calls = !barrier_calls in
         let printed = Array.copy unit_printed in

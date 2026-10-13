@@ -503,6 +503,16 @@ let with_facts ?(ge = []) ?(ne = []) (k : unit -> 'a) : 'a =
     Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; incr facts_gen) k
   end
 
+(* `k` with no fact in force.  A callee's text is read without its caller's facts: the two units may
+   use one name for different variables (a loop index `rv_s18`, a formal `k`).  The fact generation
+   moves on entry and on exit, as in `with_facts`. *)
+let without_facts (k : unit -> 'a) : 'a =
+  if !facts_ge = [] && !facts_ne = [] then k () else begin
+    let sg = !facts_ge and sn = !facts_ne in
+    facts_ge := []; facts_ne := []; incr facts_gen;
+    Fun.protect ~finally:(fun () -> facts_ge := sg; facts_ne := sn; incr facts_gen) k
+  end
+
 let has_facts () = !facts_ge <> [] || !facts_ne <> []
 
 (* `[X >= 1]*a + [1 - X >= 1]*b`, how the `.qec` writes a choice, is min(a, b) when X is

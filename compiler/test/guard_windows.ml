@@ -77,6 +77,17 @@ let () =
     check (order ^ ": nothing changes without `pack-loops`") (without "pack-loops");
     check (order ^ ": nothing changes without `pipeline-loops`") (without "pipeline-loops"))
     [ ("os", 116450, 24950); ("so", 116450, 24950); ("sos", 141400, 74850) ];
+  (* the window computation itself fails wide: an entry `c[0, 20)` written at cell 3 over 0 to 10 ns
+     and read at 100 to 110 ns by an access whose signature is no entry's and whose length is
+     symbolic (a parity family's read with its binder) is in use until 110 ns, not 10 *)
+  let entry = { Sysc_schedule.fspace = "c"; fbase = Gexpr.Lit 0; flen = Gexpr.Lit 20; fwrite = false; fopen = false; fguard = [] } in
+  let write = { Sysc_schedule.space = "c"; sp = Sysc_lin.span_of (Gexpr.Lit 3) (Gexpr.Lit 1); write = true } in
+  let family = { Sysc_schedule.space = "c"; sp = { (Sysc_lin.point (Gexpr.Var "v")) with Sysc_lin.len = None }; write = false } in
+  let other = { family with Sysc_schedule.space = "syndrome" } in
+  check "an access that matches no entry of its space widens the entries of its space"
+    (Sysc_schedule.entry_windows [ entry ] 200 [ ([ write ], 0, 10); ([ family ], 100, 110) ] = [| (0, 110) |]);
+  check "an access of another space does not" (Sysc_schedule.entry_windows [ entry ] 200 [ ([ write ], 0, 10); ([ other ], 100, 110) ] = [| (0, 10) |]);
+  check "an entry nothing meets keeps the whole span" (Sysc_schedule.entry_windows [ entry ] 200 [] = [| (0, 200) |]);
   let o = Pipeline_fixture.compile windows (Pipeline_fixture.qec ~test ~wires:7 nested) in
   check "inside a loop over i, the shared qubit at q[2 - i]: no pair is left unverified" (in_order o);
   print_endline
