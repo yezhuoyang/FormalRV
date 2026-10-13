@@ -3,6 +3,8 @@ import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.Layers
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.LeafPPM
 import FormalRV.Audit.Vanilla.Resource.Logical.SystemBounds.Papers
 import FormalRV.Audit.Vanilla.Resource.Logical.ErrorBudget.Shots
+import FormalRV.Audit.Vanilla.Semantic.Compilation.SpecText
+import FormalRV.Audit.Vanilla.Semantic.Compilation.PrintedRow
 
 /-!
 # Build target `FormalRV.Targets.Vanilla`

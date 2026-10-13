@@ -236,7 +236,8 @@ every N, K(N) ≤ 300 below 2²⁰⁴⁸ is a Lean theorem, and so are the bound
 and the step from one run to the number of shots. The three counts of the logical error are
 calculations on the row and on the VM's verdict. That the compiled program under located noise
 meets the row with `E` and the logical error is proved for the three papers' programs
-(`artifact_meets_printed_spec`) and not yet instantiated for this one (finding E5). Two neighbouring
+(`artifact_meets_printed_spec`) and not for this one (finding E5); what is proved here is that the row is the
+source's row transported and that its counts are the compiled gadgets' ([Compilation](../Semantic/Compilation/README.md)). Two neighbouring
 bounds, for scale: 1/(log₂ N + 1), which the proof passed through, gives 1.98 × 10⁻⁴ and is still below
 `E`; the product of 1 − 1/p over the first 233 primes, the most that fit under N, would give 0.031 and
 at most 33 shots, and is not proved here.
@@ -276,7 +277,7 @@ source program; **C** our compiler or VM.
 | E2 | One run of the ideal circuit succeeds with a probability that falls with N. The row carries 4/(π² K(N)), K(N) the largest k with k! ≤ N: 1.35 × 10⁻³ at this N. The textbook form 4e⁻² / (π² (log₂ N)⁴) is 3.1 × 10⁻¹⁵ here. The true probability is higher than both; a sharper analysis (the product over the primes) is not formalized. Gidney–Ekerå's program carries Ekerå–Håstad's bound, about 0.99 before noise at its certified point | A; S for the bound | at most 740 shots from the ideal circuit alone | `main.spec.prog`; `Shor/OrderFinding/TotientFactorialBound.lean`; `vanillaShor_outcomes_via_chain` (`Semantic/Readout/Outcomes/ChainOutcomes.lean`) |
 | E3 | Our printed noise term L = p_L·N_L + p_T·N_T + p_I·N_I counts seven T states per Toffoli (the lowering then uses one AutoCCZ state). Its idle count is the schedule's: the validated listing gives 5.15 × 10¹⁸ block-rounds | C | N_T over-counts by 7 | `Vanilla.qppm` noise block; the VM's location report |
 | E4 | Rotations are free and exact. The certified Clifford+T words and the dropped small rotations of the inverse Fourier transform cost up to 2.44 × 10⁻⁴ of success probability, 18% of the bound of E2 | A | 904 shots instead of 740 before logical error ([budget](#the-error-budget-of-one-run-and-the-number-of-shots)) | the row of `main.spec.qppm`; `Logical/ErrorBudget/ApproxError.lean` |
-| E5 | The row with `E` and the logical error is printed by the compiler. For the three papers it is proved for the compiled artifact (`artifact_meets_printed_spec`); for this program that theorem is not proved | C | proof coverage | the three papers' `Semantic/Compilation/PrintedSpec.lean` |
+| E5 | The row with `E` and the logical error is the source's row transported, and its count functions are the counts of the compiled gadgets (Lean, [`Semantic/Compilation`](../Semantic/Compilation/README.md)). That a noisy run of the compiled program meets it is proved for the three papers (`artifact_meets_printed_spec`) and not for this program | C | proof coverage: the 904 shots assume it | `Semantic/Compilation/PrintedRow.lean`; the three papers' `Semantic/Compilation/PrintedSpec.lean` |
 
 ### Open points in our own tools, seen on this program
 
