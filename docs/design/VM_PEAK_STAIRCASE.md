@@ -167,7 +167,7 @@ Items 1 to 4 are the outside review's list (`peak_probes/README_H.md`, with its 
    with its own gate?
 3. The `a4` refusal is fixed (section 7); it was independent of H.
 
-## 9. Design T: the tail of a trip (PROPOSAL, 2026-10-12, formalrv-47 for formalrv-3d; not prototyped)
+## 9. Design T: the tail of a trip (PROPOSAL, 2026-10-12, formalrv-47 for formalrv-3d; prototyped on branch `vm-tail`, 9.9)
 
 This is item 1 of section 6, "the shape of one trip", in the one form that needs no curve to be
 repeated: a trip in flight is charged what it can still hold at its age, not its peak.
@@ -337,3 +337,83 @@ written-out loop is the oracle for soundness.
   whether a listing gains anything, since a loop the scheduler keeps apart is not charged less.
 - **Not before the Cain-Xu verdict** (formalrv-3d, 2026-10-12, who reviewed this section and asked
   for 9.2's origin and table, the clip and 9.8).
+
+### 9.9 The prototype (2026-10-12, branch `vm-tail`) and where it differs from 9.2 to 9.8
+
+Written by formalrv-47 for formalrv-3d's review, gates and landing. Nothing of it is on the shared
+branch.
+
+- **A mode, not the default: `--memory-tails`** (or `FORMALRV_VM_MEMORY_TAILS=1`). A verdict taken
+  with it has `memory_tails: true`; `--require-specs` refuses it, as it refuses measured services.
+  - Why. With the rule always on, 18 cases of the suite moved, five of them from a refusal to a
+    validation: `call_memory`'s `test_boundary_uses_return_not_internal_release`,
+    `test_machine_counts_full_call_memory`, `test_program_counts_full_call_memory`,
+    `test_parent_counts_child_reservations` and `test_hand_calculations.4`. Those names state the
+    default rule: a call's memory is counted in full until the call returns. Replacing it for every
+    verdict is more than "figures move downwards" (9.8) and was not what the owner was asked.
+  - What it means for 9.8. No figure of record and no expectation moves: without the option no
+    frame computes a tail. An audit that wants the figure opts in and says so with its verdict.
+    Whether the default should change is a separate question for the owner.
+  - What the mode's peak is: that of the storage the bodies hold at each instant, as a program with
+    every call and trip written out is charged. Where a case notes the Python VM's figure
+    (`call_memory` 3, 2, 2, 4, 2, 2; `call_return` 3, 3; `automatic_composition` 2) the mode
+    gives that figure; the default gives 4, 4, refused, 6, 4, 4; 4, 4; 4.
+- **What a step at an instant bounds** (this replaces the one sentence of 9.2). Times are whole
+  nanoseconds, and the events of one instant are taken one by one, in text order.
+  - If none of the values passed while an instant's events are taken is above the level before the
+    instant (the instant only releases), the tail drops to the new level at that instant.
+  - Otherwise the tail holds the largest value passed at the instant, and the new level from the
+    next nanosecond on.
+  - So `tail(t)` bounds: the level after the events of instant t, every later level, and every value
+    passed at t that is above the level before t. A value passed at t that is not above the level
+    before it is bounded by that earlier level, which `tail(t - 1)` bounds.
+  - Why not simply "the largest value passed at the instant": an instant with two releases would
+    then hold the level after the first release until the next step. Found by the generator test
+    (a loop charged 254 where its trips written out hold 236).
+- **The region rule at an instant where a trip starts** (this completes 9.4, items 1 to 3). Call
+  `C_i = T(i*p)` the charge of the trip that is i periods old, `C_0 = unit`.
+  - Between two starts the trip charged `C_i` has an age above `i*p` and below `(i+1)*p`, where it
+    holds at most `tail(i*p)`.
+  - At an instant where a trip starts, the written-out trips stand in trip order, so the older
+    trips' statements of that instant are taken before the new trip's. While they are taken, the
+    trip charged `C_i` passes through its level before the instant, through values not above it,
+    and through values that `tail((i+1)*p)` bounds: all at most `C_i`, and the new trip holds
+    nothing yet. The region is within the charge of the period before.
+  - When the new trip's statements are taken, each older trip is at its level after the instant, at
+    most `tail((i+1)*p) = C_(i+1)`, its new charge, and the new trip holds at most `unit`.
+  - Two conditions beside H's: all `o` up-steps are before the first down-step (a clipped region may
+    break this; H's steps then), and at most `FORMALRV_VM_STAIRCASE_GROUPS` trips in flight (the
+    aged steps are not grouped).
+- **A base that moves after a child's curve was laid** (formalrv-3d's question). The curve's steps
+  stay at their exact times. `advance` makes a varying statement's end the base only when that end
+  is, at every point, at or after the latest laid end of every earlier statement, and `absorb` puts
+  a child's whole span into that latest end; so no statement laid from the new base, at an
+  upper-bound time, can fall inside the child's span, where the curve (unlike the box) is not
+  constant. A child absorbed after a base has moved is a box (`has_base ()`).
+- **The clock of a tail** is that of `busy`: the frame's own clock for a walked frame (for an arm or
+  a loop body, the clock of the frame that holds it), relative to the absorb start for a summary
+  handed to `absorb`. The join of a `case` reads each arm's tail from the join's `start`; residue
+  classes are joined on the body's clock without a shift.
+- **`apply_contract` is not touched.** 9.5 assumed a declared contract replaces the measured peak.
+  It does not: the contract's `qubits` is checked against the footprint, and only services and the
+  busy window change. The tail is the measured one.
+- **A step loop's trips walked one by one** carry their tail through the same shift as a `when`
+  body (9.2's table said so); the region of a step loop and of an `every` loop carries none.
+- **Tests that exist** (9.7).
+  - `ftq_vm/ocaml/test/tail_loops.ml`, in the suite with a fixed seed: 9.7's test 1, with the
+    oracle "every statement of every trip written out" and four forms of each body (loop of calls,
+    loop of statements, calls written out, statements written out). It checks 9.7's items 1 and 2
+    and 9.4's item 5. Five seeds of 400 bodies by hand: 5,200 forms, none below the oracle, none
+    above its own figure without the mode.
+  - `ftq_vm/ocaml/test/cases/tail_of_a_trip.cases`: ten cases with their figures.
+  - By hand: `FormalRV/Examples`, 560 listings in two configurations, the mode against the
+    default: 16 pairs differ, all in `peak_qubits_upper_bound`, all downwards.
+  - Not written: 9.7's item 3 (a body with a moved base, a trip laid from a gap base, a call laid
+    from a moved base: the box stands there by `has_base ()` and `gap_taken ()`, read, not
+    tested), and item 5, the paper listings.
+- **Gidney2025's cell loop** (`for ... < nSeg - 1 every ...: call gidneyInterior(...)`): formalrv-3d's
+  diagnostics of 2026-10-12 show the memory staircase on each of its 19 walks, no cut by a sign or
+  an operand, and no moved or inexact base in `gidneyForwardProp`. So the mode reaches it. Compile
+  only, the cells overlap on a machine with 40,000 more qubits under the default charge: a period
+  of 288,510 ns instead of 438,760 ns, a prime of 29.06 s instead of 31.19 s (6.8% less). Whether
+  that schedule fits 1,048,000 qubits under the mode is the VM run that has not been made.
