@@ -350,8 +350,13 @@ resource_vm.exe FormalRV/Audit/Vanilla/Vanilla.sysprog --json --validate-resourc
 
 The first three commands take seconds. The fourth is the timed compile with Gidney–Ekerå's 23 options
 and `distance-loops`: 9 min 54 s and 8.4 GB of memory with `FORMALRV_HEAP_BUDGET_MB=8000`; it reproduces
-the listing md5 `55aa870c` with the compiler of `2cc8093b`. The fifth is the VM's walk: 4 min 33 s of CPU
-and 2.4 GB with `OCAMLRUNPARAM=s=8M,o=60`. The same command with
+the listing md5 `55aa870c` with the compiler of `2cc8093b`, and again byte for byte, with a compile report
+equal in all 480 fields, with the compiler of `da7d0124` on 2026-10-13 (after the changes to the
+pipeliner's port windows and to `reset-read`; the first two commands also regenerate their stages byte for
+byte there). The fifth is the VM's walk: 4 min 33 s of CPU and 2.4 GB with `OCAMLRUNPARAM=s=8M,o=60`. The
+VM of `c905a894` gives the same verdict in status, runtime, qubits, findings and every measured figure of
+the 40 contracts; its work counters and the instance counts of six gadgets differ (the VM lane's run of
+2026-10-13; the verdict file of record is the one of `b4ad3f2b`). The same command with
 `--machine FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine` is the refusal.
 The baseline is the same command on `FormalRV/Audit/GidneyEkera2021/GE2021.qec` with that machine and
 `--point FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs`. The Lean counts:
