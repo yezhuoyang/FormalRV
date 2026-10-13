@@ -1,0 +1,137 @@
+(* `distance-loops` (Sysc_opt.distance_loops): a nest whose inner trips call word walks at the
+   distance to the outer index is cut so that the distance is the inner index.
+
+   The nest is textbook Shor's inverse QFT in small: `for i < n: (for s < i: walk(i - s + 2, base
+   + s); walk(i - s + 2, base + i)); H(base + i)`, the walk a loop of `tA[e]` trips.  With tA
+   non-zero at 1..4 the last distance with a word is 2.  Checked by running both programs: at
+   every n the cut nest executes the same operations in the same order; with the far calls kept
+   as they are it makes the same calls with the same arguments; the pass counts what it did; and
+   it leaves alone a nest it has no reason or no right to cut. *)
+open Formalrv_compile
+open Gexpr
+open Sysc_ir
+
+let check label ok = if not ok then failwith ("distance loops: " ^ label)
+
+let tables : (string * int array) list =
+  [ ("tA", Array.init 16 (fun k -> if k >= 1 && k <= 4 then k + 1 else 0))
+  ; ("tFull", Array.init 16 (fun k -> if (k >= 1 && k <= 4) || k = 15 then k + 1 else 0)) ]
+
+let walk name table : unit_ =
+  { uname = name; uformals = [ "e"; "w0" ]; uprogram = false
+  ; ubody = For ("rv_word", Lit 0, Arr (table, Var "e"), Op (G1 ("H", QD (Var "w0")))) }
+
+let units = [ walk "walkA" "tA"; walk "walkFull" "tFull"
+            ; { uname = "plain"; uformals = [ "e"; "w0" ]; uprogram = false; ubody = Op (G1 ("S", QD (Var "w0"))) } ]
+let callee name = Option.map (fun (u : unit_) -> (u.uformals, u.ubody)) (List.find_opt (fun (u : unit_) -> u.uname = name) units)
+
+let dist = Add (Sub (Var "i", Var "s"), Lit 2)
+let nest ?(g = "walkA") ?(hi = Var "i") () : prog =
+  For ("i", Lit 0, Var "n",
+       seq_all [ For ("s", Lit 0, hi,
+                      seq_all [ Call (g, [ dist; Add (Var "base", Var "s") ])
+                              ; Call (g, [ dist; Add (Var "base", Var "i") ]) ])
+               ; Def ("p1", Lit 3, GPhys); Op (Req "p1")
+               ; Op (G1 ("H", QD (Add (Var "base", Var "i")))); Op (Rel "p1") ])
+
+(* Execution: the calls made, with their evaluated arguments, and the operations run. *)
+let value (env : (string * int) list) (e : idx) : int =
+  idx_eval (fun name ->
+    match List.assoc_opt name env with
+    | Some v -> v
+    | None ->
+        (* a table cell `t[k]` *)
+        (match String.index_opt name '[' with
+         | Some i ->
+             let t = String.sub name 0 i and k = int_of_string (String.sub name (i + 1) (String.length name - i - 2)) in
+             (List.assoc t tables).(k)
+         | None -> failwith ("unbound " ^ name))) e
+
+let run ?(env = []) (p : prog) (n : int) : string list * string list =
+  let calls = ref [] and ops = ref [] in
+  let rec go env (p : prog) = match p with
+    | Skip | Def _ | IDef _ -> ()
+    | Seq _ -> List.iter (go env) (items p)
+    | For (v, lo, hi, b) ->
+        for k = value env lo to value env hi - 1 do go ((v, k) :: List.remove_assoc v env) b done
+    | Call (g, args) ->
+        let vals = List.map (value env) args in
+        calls := Printf.sprintf "%s(%s)" g (String.concat "," (List.map string_of_int vals)) :: !calls;
+        (match callee g with
+         | Some (formals, body) -> go (List.combine formals vals) body
+         | None -> failwith ("no unit " ^ g))
+    | Op (G1 (gate, QD e)) -> ops := Printf.sprintf "%s %d" gate (value env e) :: !ops
+    | Op (Req g) -> ops := ("request " ^ group_origin g) :: !ops
+    | Op (Rel g) -> ops := ("release " ^ group_origin g) :: !ops
+    | _ -> failwith "an operation this test does not run" in
+  go (env @ [ ("n", n); ("base", 3) ]) p;
+  (List.rev !calls, List.rev !ops)
+
+(* The same nest over a window: the inner loop starts at the last multiple of w below i0 and
+   ends at i + i0, so neither its lower bound nor its offset is a literal and the cut is a
+   truncated subtraction (Cain-Xu's read loop). *)
+let window_dist = Add (Sub (Add (Var "i", Var "i0"), Var "s"), Lit 2)
+let window_nest : prog =
+  For ("i", Lit 0, Var "q",
+       seq_all [ For ("s", Mul (Var "w", Div (Var "i0", Var "w")), Add (Var "i", Var "i0"),
+                      seq_all [ Call ("walkA", [ window_dist; Add (Var "base", Var "s") ])
+                              ; Call ("walkA", [ window_dist; Add (Var "base", Add (Var "i", Var "i0")) ]) ])
+               ; Op (G1 ("H", QD (Add (Var "base", Add (Var "i", Var "i0"))))) ])
+
+let loops (p : prog) : (string * string * string) list =
+  List.filter_map (function For (v, lo, hi, _) -> Some (v, pp (fold lo), pp (fold hi)) | _ -> None) (items p)
+
+let () =
+  List.iter (fun (t, a) -> Sys_ast.register_table t a) tables;
+  let cut ?(keep_far = false) p =
+    Sysc_opt.reset ();
+    if keep_far then Unix.putenv "SYSC_DISTANCE_KEEP_FAR" "1";
+    let r = Sysc_opt.distance_loops callee p in
+    if keep_far then Unix.putenv "SYSC_DISTANCE_KEEP_FAR" "0";
+    r in
+  let original = nest () in
+  let c = cut original in
+  check "one nest is cut" (!Sysc_opt.distance_cuts = 1 && !Sysc_opt.distance_refused = 0);
+  check "the two far calls are written at the walk's first empty index" (!Sysc_opt.distance_empty_calls = 2);
+  check "the outer loop is cut at the last distance with a word, 2"
+    (loops c = [ ("i", "0", "n - (n - 2)"); ("i", "0", "n - 2") ]);
+  let second = match items c with [ _; For (_, _, _, b) ] -> b | _ -> failwith "distance loops: two loops expected" in
+  check "the second loop holds the far loop and a near loop of 2 trips"
+    (loops second = [ ("s", "0", "i"); ("s", "0", "2") ]);
+  let args_of (p : prog) = fold_prog (fun acc -> function Call (_, a :: _) -> pp (fold a) :: acc | _ -> acc) [] p in
+  (match items second with
+   | For (_, _, _, far) :: For (_, _, _, near) :: _ ->
+       check "a far call reads the first empty index" (List.sort_uniq compare (args_of far) = [ "5" ]);
+       check "a near call reads the distance by the inner index alone" (List.sort_uniq compare (args_of near) = [ "4 - s" ])
+   | _ -> failwith "distance loops: far and near loops expected");
+  let defined = fold_prog (fun acc -> function Def (g, _, _) -> g :: acc | _ -> acc) [] c in
+  check "the second copy's group is renamed" (List.sort compare defined = [ "p1"; "p1#dist1" ]);
+  let kept = cut ~keep_far:true original in
+  check "the control keeps the far calls as they were" (!Sysc_opt.distance_cuts = 1 && !Sysc_opt.distance_empty_calls = 0);
+  for n = 0 to 9 do
+    let calls0, ops0 = run original n and calls1, ops1 = run c n and calls2, ops2 = run kept n in
+    check (Printf.sprintf "the cut nest runs the same operations in the same order at n = %d" n) (ops0 = ops1);
+    check (Printf.sprintf "it makes as many calls at n = %d" n) (List.length calls0 = List.length calls1);
+    check (Printf.sprintf "with the far calls kept it makes the same calls at n = %d" n) (calls0 = calls2 && ops0 = ops2)
+  done;
+  check "the nest does something at n = 9" (List.length (snd (run original 9)) > 9);
+  (* a window: lo and the offset symbolic *)
+  let wc = cut window_nest in
+  check "a nest over a window is cut" (!Sysc_opt.distance_cuts = 1 && !Sysc_opt.distance_refused = 0);
+  let wkept = cut ~keep_far:true window_nest in
+  List.iter (fun w -> List.iter (fun i0 -> List.iter (fun q ->
+    let env = [ ("w", w); ("i0", i0); ("q", q) ] in
+    let calls0, ops0 = run ~env window_nest 0 and calls1, ops1 = run ~env wc 0 and calls2, ops2 = run ~env wkept 0 in
+    check (Printf.sprintf "the cut window nest runs the same operations at w = %d, i0 = %d, q = %d" w i0 q)
+      (ops0 = ops1 && List.length calls0 = List.length calls1);
+    check (Printf.sprintf "with the far calls kept it makes the same calls at w = %d, i0 = %d, q = %d" w i0 q)
+      (calls0 = calls2 && ops0 = ops2)) [ 0; 1; 2; 3; 5 ]) [ 0; 1; 4; 5; 6; 9 ]) [ 1; 3; 5 ];
+  (* nothing to cut, or no right to *)
+  let same label p =
+    let r = cut p in
+    check label (r = p && !Sysc_opt.distance_cuts = 0) in
+  same "a table whose last entry is not zero has no empty walk" (nest ~g:"walkFull" ());
+  same "a unit that is not a word walk gives no distance" (nest ~g:"plain" ());
+  same "an inner loop whose bound is not the outer index plus a constant stays" (nest ~hi:(Mul (Lit 2, Var "i")) ());
+  same "an inner loop that does not read the outer index stays" (nest ~hi:(Var "n") ());
+  print_endline "ok   distance loops: the nest is cut at the last distance with a word; same operations in the same order at n = 0..9; far calls at the first empty index; a nest over a window; controls"

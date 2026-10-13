@@ -1304,6 +1304,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name distance_loops)
+ (modules distance_loops)
+ (libraries formalrv_compile unix))
+
+(test
  (name guard_after_read)
  (modules guard_after_read)
  (libraries formalrv_compile))

@@ -1875,10 +1875,41 @@ let round_key ~(port : bool) ~(code : string option) ~(phase : string option) : 
   ^ (match code with None -> "" | Some c -> "@" ^ c)
   ^ (match phase with None -> "" | Some p -> ":" ^ p)
 
+(* Two loops that `distance-loops` made of one, `for lo <= v < min(hi, c)` and
+   `for 0 <= w < hi - c`, the second doing at w what the first does at c + w (every entry of
+   their censuses proved equal), are the one loop over [lo, hi) where lo <= c.  Their census is
+   written as that loop's: the same count at every valuation, in the form the demand has (the
+   prover reads a sum as an atom and does not split one over two ranges). *)
+let cut_loops_census (v1 : string) (lo1 : idx) (hi1 : idx) (c1 : unit -> census)
+    (v2 : string) (lo2 : idx) (hi2 : idx) (c2 : unit -> census) : census option =
+  match fold lo2, fold hi2 with
+  | Lit 0, Sub (hi, c) when fold hi1 = fold (Sub (hi, Sub (hi, c))) && Sysc_prove.geq c lo1 ->
+      let c1 = c1 () and c2 = c2 () in
+      let at k (cs : census) = Option.value ~default:(Lit 0) (List.assoc_opt k cs) in
+      (* the second loop's binder is written into the first loop's entries: it must not already
+         be a free name there or in the bounds (the same binder in both loops is its own) *)
+      let fresh e = not (Gexpr.mentions v2 e) in
+      if fresh c && fresh hi && fresh lo1 && (v1 = v2 || List.for_all (fun (_, x) -> fresh x) c1)
+         && List.for_all (fun k ->
+           Sysc_prove.equal (fold (subst_idx [ (v1, Add (c, Var v2)) ] (at k c1))) (at k c2))
+           (List.sort_uniq compare (List.map fst c1 @ List.map fst c2))
+      then Some (cmap (Sysc_prove.sum_range v1 lo1 hi) c1) else None
+  | _ -> None
+
 let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
   let rec go (p : S.prog) : census = match p with
     | S.Skip -> []
-    | S.Seq (a, b) -> cadd (go a) (go b)
+    | S.Seq (a, b) ->
+        (* two adjacent loops that are one loop cut by `distance-loops`; any other sequence, and
+           a pair not proved to be one, is the sum of its two parts as before *)
+        let cut = match a, b with
+          | S.ForRange (v1, lo1, hi1, _, b1), S.ForRange (v2, lo2, hi2, _, b2) ->
+              cut_loops_census v1 lo1 hi1 (fun () -> go b1) v2 lo2 hi2 (fun () -> go b2)
+          | S.ForRange (v1, lo1, hi1, _, b1), S.Seq (S.ForRange (v2, lo2, hi2, _, b2), rest) ->
+              Option.map (fun c -> cadd c (go rest))
+                (cut_loops_census v1 lo1 hi1 (fun () -> go b1) v2 lo2 hi2 (fun () -> go b2))
+          | _ -> None in
+        (match cut with Some c -> c | None -> cadd (go a) (go b))
     | S.Op o ->
         (match o.S.kind with
          | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ ->

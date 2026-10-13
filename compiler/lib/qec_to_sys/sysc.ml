@@ -313,7 +313,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode" ]
+let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -742,6 +742,32 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     Printf.eprintf "[sysc] presence-split: %d loops cut, %d cuts not taken (the second proof or the work census disagreed)
 %!"
       !Sysc_opt.presence_splits !Sysc_opt.presence_split_refused;
+  (* optional: a nest whose inner trips call word walks at the distance to the outer index is cut
+     so that the distance is the inner index, and a far trip's call of an empty walk is written
+     at the walk's first empty index (after presence-split; the walks are units of this list) *)
+  let units = if List.mem "distance-loops" opts then
+      timed "opt distance-loops" (fun () ->
+        let callee name = Option.map (fun (u : unit_) -> (u.uformals, u.ubody))
+            (List.find_opt (fun (u : unit_) -> u.uname = name) units) in
+        List.map (fun (u : unit_) ->
+          let run () =
+            let before = !Sysc_opt.distance_cuts in
+            let body = Sysc_opt.distance_loops callee u.ubody in
+            if !Sysc_opt.distance_cuts > before then
+              Sysc_opt.distance_units := u.uname :: !Sysc_opt.distance_units;
+            { u with ubody = body } in
+          match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
+          | None -> run ()
+          | Some r ->
+              let ge, ne = Sysc_lin.facts_of_requires r in
+              Sysc_opt.split_pre := Sysc_lin.ge_pairs r;
+              Fun.protect ~finally:(fun () -> Sysc_opt.split_pre := [])
+                (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
+    else units in
+  if List.mem "distance-loops" opts then
+    Printf.eprintf "[sysc] distance-loops: %d nests cut, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
+%!"
+      !Sysc_opt.distance_cuts !Sysc_opt.distance_empty_calls !Sysc_opt.distance_refused;
   (* P4 and C4 *)
   let limit = Sysc_syscall.route_limit machine in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->
