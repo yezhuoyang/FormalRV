@@ -1228,6 +1228,7 @@ type lpacked =
   { lprog : S.prog; lvar : string; lspan : int; ldemand : int array
   ; lfps : fp list; lacc : access list; lslots : int
   ; lsel : band list         (* a packed guard: the bands of its selector; [] for a loop *)
+  ; lwin : (int * int) array option  (* `guard-windows`: a packed guard's window on each entry of `lfps` *)
   ; lprinted : int array     (* `derive-contracts`: its peaks with callees at their printed contracts *)
   ; lpatch : int option }    (* `derive-contracts`: the patch qubits it holds at most *)
 
@@ -1576,6 +1577,40 @@ let win_item : prog option ref = ref None
 let win_log : (access list * idx * idx) list ref = ref []
 let win_ok = ref true
 let windows : (string, (int * int) array) Hashtbl.t = Hashtbl.create 16
+
+(* The window of each entry of a footprint, from a log of (accesses, start, end): the hull of the
+   intervals of the logged accesses of the entry's own signature that overlap it; the whole span
+   for an entry that no logged access meets.  An access that may alias the entry under another
+   signature has its own entry and window, and the pipeliner checks every pair of entries that may
+   overlap. *)
+let entry_windows (fps : fp list) (span : int) (log : (access list * int * int) list) : (int * int) array =
+  Array.of_list (List.map (fun f ->
+    let sp = Sysc_lin.span_of f.fbase f.flen in
+    List.fold_left (fun (lo, hi) (acc, a, b) ->
+      if List.exists (fun (x : access) -> x.space = f.fspace && x.sp.Sysc_lin.sig_ = sp.Sysc_lin.sig_
+                                          && Sysc_lin.may_overlap x.sp sp) acc
+      then (min lo a, max hi b) else (lo, hi)) (span, 0) log
+    |> fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) fps)
+
+(* ---- guard windows (`guard-windows`, off unless named; with `pack-loops` and `pipeline-loops`) ----
+
+   A packed guard is one item of its segment, and the pipeliner took it as touching every entry
+   of its footprint from its start to its end.  Two trips whose guards meet on one block then ran
+   a whole guard apart, however short the time each spends on that block (Gidney2025's power
+   product release: a guarded CZ of 138 us that holds the shared address block for its last 65).
+   With the option a packed guard gets what a packed call has: while its body is scheduled, the
+   items of the body's top level are logged with their accesses and intervals (a barrier from the
+   footprint of its source statement, over its whole span), and each entry of the guard's
+   footprint gets its window, relative to the guard's start, when every logged time is a literal
+   offset from it.  Only the loop pipeliner reads the windows; the order of two trips on a common
+   cell is checked on the listing, operation by operation, as before (C6 trips).
+   `gwin_depth`: the value of `win_depth` at which the body's items are logged (-1: no guard is
+   being packed). *)
+let guard_windows = ref false
+let gwin_depth = ref (-1)
+let gwin_item : prog option ref = ref None
+let gwin_log : (access list * idx * idx) list ref = ref []
+let gwin_ok = ref true
 
 let pipeline_loops = ref false
 
@@ -2416,10 +2451,12 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
           (* a packed call's release entry (zero duration) only carries its live count; the
              call's own entry holds its accesses over the whole window *)
           let book x = x.p_dur = 0 && (match x.p_item with SCall _ | SLoop _ -> true | _ -> false) in
-          (* a packed call's access p is used only within its port window *)
+          (* a packed call's access p is used only within its port window; a packed guard's, with
+             `guard-windows`, within its window *)
           let win x = match x.p_item with
             | SCall pk -> Hashtbl.find_opt windows pk.pname
-            | SOp _ | SLoop _ -> None in
+            | SLoop lp -> lp.lwin
+            | SOp _ -> None in
           (* pairs in decreasing order of the most they can need, x's end minus y's start (a
              windowed access ends no later and starts no earlier; a guard starts at its read,
              `from`), so that the first pairs that conflict settle m and the rest are skipped
@@ -2445,8 +2482,10 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                     if a.space = b.space && (a.write || b.write) then begin
                       let xe = match wx with
                         | Some w when p < Array.length w -> x.p_t + snd w.(p) | _ -> x.p_end in
+                      (* a window that opens with its item opens where the item does: a guard at
+                         its read (`from`) *)
                       let ys = match wy with
-                        | Some w when q < Array.length w -> y.p_t + fst w.(q) | _ -> from.(j) in
+                        | Some w when q < Array.length w && fst w.(q) > 0 -> y.p_t + fst w.(q) | _ -> from.(j) in
                       if xe - ys > !m && not (member i p && member j q) && Sysc_lin.may_overlap a.sp b.sp then begin
                         m := xe - ys;
                         if !m >= cap then raise Capped
@@ -3013,6 +3052,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           | None -> t + dur in
         if !win_depth = 1 then
           win_log := (item_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !win_log;
+        if !win_depth = !gwin_depth then
+          gwin_log := (item_accesses ctx it, fold (Add (!base, Lit t)), fold (Add (!base, Lit e))) :: !gwin_log;
         { p_item = it; p_t = t; p_dur = dur; p_end = e; p_d = d; p_dl = dl }) !infos :: !segments;
       out := List.rev_append placed !out;
       base := fold (Add (!base, Lit !finish))
@@ -3038,6 +3079,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                win_log := (acc, start, !base) :: !win_log
            | None -> win_ok := false)
       | None -> win_ok := false
+    end;
+    if !win_depth = !gwin_depth then begin
+      match Option.bind !gwin_item (summarize ctx.formals) with
+      | Some fps ->
+          let acc = List.map (fun f -> { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
+          gwin_log := (acc, start, !base) :: !gwin_log
+      | None -> gwin_ok := false
     end in
   let inner_budget () = match budget, !live with Some b, Some l -> Some (b - l) | _ -> None in
   let nested ctx ~budget ~live0 base body =
@@ -3416,7 +3464,17 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         Array.fill unit_printed 0 n 0; unit_patch_peak := Some 0;
         unit_live_peak := Some 0; barrier_calls := 0;
         let lv = fresh ctx "rv_lb" in
-        let result = try Some (sched (Var lv)) with Refused _ -> None in
+        (* `guard-windows`: the items of a guard's body are logged while it is scheduled (an inner
+           guard has its own log) *)
+        let logging = !guard_windows && (match src with Guard _ -> true | _ -> false) in
+        let outer_depth = !gwin_depth and outer_item = !gwin_item and outer_log = !gwin_log and outer_ok = !gwin_ok in
+        gwin_depth := (if logging then !win_depth + 1 else -1); gwin_item := None; gwin_log := []; gwin_ok := true;
+        let result, glog =
+          Fun.protect ~finally:(fun () ->
+              gwin_depth := outer_depth; gwin_item := outer_item; gwin_log := outer_log; gwin_ok := outer_ok)
+            (fun () ->
+              let r = try Some (sched (Var lv)) with Refused _ -> None in
+              (r, if logging && !gwin_ok then Some !gwin_log else None)) in
         let peaks = Array.copy unit_peaks and symbolic = Array.exists Fun.id unit_symbolic in
         let live_peak = !unit_live_peak and calls = !barrier_calls in
         let printed = Array.copy unit_printed in
@@ -3439,8 +3497,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  let slots = max 0 (pk - (!live_offset + l)) in
                  let lacc = List.map (fun f ->
                    { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
+                 (* the windows, when every logged time is a literal offset from the guard's start *)
+                 let lwin = Option.bind glog (fun glog ->
+                   let rel e = lit (relative_span e (Var lv)) in
+                   let log = List.filter_map (fun (acc, a, b) -> match rel a, rel b with
+                     | Some a, Some b -> Some (acc, a, b) | _ -> None) glog in
+                   if List.length log = List.length glog then Some (entry_windows fps span log) else None) in
                  Some { lprog = prog; lvar = lv; lspan = span; ldemand = peaks
-                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch
+                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lwin
                       ; lsel = (match src with Guard (bs, _) -> bs | _ -> []) }
              | _ -> None)
         | _ -> None in
@@ -3466,6 +3530,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     | [] -> [] in
   List.iter (fun it ->
     if !win_depth = 1 then (win_item := Some it; busy_flag := false);
+    if !win_depth = !gwin_depth then gwin_item := Some it;
     match it with
     | Op o ->
         let f = prof "op facts" (fun () -> facts ctx o) in
@@ -3765,16 +3830,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
          let log = List.filter_map (fun (acc, a, b) -> match lit a, lit b with
            | Some a, Some b -> Some (acc, a, b) | _ -> None) !win_log in
          if List.length log = List.length !win_log then
-           Hashtbl.replace windows u.uname (Array.of_list (List.map (fun f ->
-             let sp = Sysc_lin.span_of f.fbase f.flen in
-             List.fold_left (fun (lo, hi) (acc, a, b) ->
-               (* only accesses of the entry's own signature: an access that may alias it
-                  under another signature has its own entry and window, and the pipeliner
-                  checks every pair of entries that may overlap *)
-               if List.exists (fun (x : access) -> x.space = f.fspace && x.sp.Sysc_lin.sig_ = sp.Sysc_lin.sig_
-                                                   && Sysc_lin.may_overlap x.sp sp) acc
-               then (min lo a, max hi b) else (lo, hi)) (span, 0) log
-             |> fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) fps));
+           Hashtbl.replace windows u.uname (entry_windows fps span log);
      | _ -> ());
     (* a compiler-introduced unit's profile is derived, as its contract is *)
     if (!actual_services && not u.uprogram)
@@ -3820,6 +3876,11 @@ let reset () =
   prompt_releases := false;
   late_prep := false;
   wide_loops := false;
+  guard_windows := false;
+  gwin_depth := (-1);
+  gwin_item := None;
+  gwin_log := [];
+  gwin_ok := true;
   memory_tails := false;
   Hashtbl.reset live_tails;
   Hashtbl.reset last_peaks;

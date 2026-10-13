@@ -1508,7 +1508,7 @@
  (modules range_census)
  (libraries formalrv_compile))
 
-(test
- (name wide_loops)
- (modules wide_loops)
+(tests
+ (names wide_loops guard_windows)
+ (modules wide_loops guard_windows pipeline_fixture)
  (libraries formalrv_compile))

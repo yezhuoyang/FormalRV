@@ -439,6 +439,28 @@ a loop whose trips overlap one whole peak per trip in flight, and a call its pea
 - **Cost.** The compile time of a loop over the old bound: on Gidney2025 the whole compile takes
   about 16% longer (an AND of 496 items, compared pair by pair).
 
+**`guard-windows` (P6; 2026-10-13, F78).** Off unless named; with `pack-loops` and `pipeline-loops`.
+- **The window.** A packed guard is one item of its segment, and the pipeliner took it as touching
+  every entry of its footprint from its start to its end. Two trips whose guards meet on one block
+  then ran a whole guard apart, however short the time each guard spends on that block. With the
+  option a packed guard has what a packed call has (call port windows, below): while its body is
+  scheduled, the items of the body's top level are logged with their accesses and intervals (a
+  barrier with the footprint of its source statement, over its whole span), and each entry of the
+  guard's footprint gets the hull of the logged intervals of its own signature. An entry that no
+  logged access meets keeps the whole span; a guard with a logged time that is not a literal offset
+  from its start has no windows.
+- **What the pipeliner reads.** Two trips' guards on entries that may overlap: the later trip's
+  window opens no earlier than the earlier trip's window on that entry ends. A window that opens
+  with its guard opens at the read of the guard's selector (F67). Nothing else reads the windows:
+  the guard is placed whole in its segment, and its span, its services and its live ancillas are
+  those without the option.
+- **The check is not the windows.** The order of two trips on a common cell is proved by C6 trips
+  on the listing, operation by operation, inside guards too (F32); a pair it cannot prove is listed.
+  For that, C6 trips reads the ranges of the loops around the loop it compares (always, not an
+  option): each enclosing index v with lo ≤ v ≤ hi − 1. An inner loop's address
+  `(k + a − (1 + v)) − 1280` is linear only once v ≤ k − 1 is known; until then its block was not
+  proved apart from any other, and every overlap on it was listed `C6 trips unverified`.
+
 **`cat-checks` (P2).**
 - **Family merges.** A family merge's product check (`* PROD v … . F[v]`) is measured through a cat
   state: one check qubit per member plus a root, prepared in ⌈log₂ m⌉ doubling layers (layer l:

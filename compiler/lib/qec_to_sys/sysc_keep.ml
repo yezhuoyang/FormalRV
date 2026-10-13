@@ -889,9 +889,18 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                  Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (pre_ @ extra) in
                Sysc_prove.geq ~ctx a b
              with _ -> false)) in
+  (* lo <= u <= hi - 1, as facts (a truncated subtraction the bounds decide is exact) *)
+  let range_facts u lo_ hi_ =
+    let fv = ([ (u, 1) ], 0) in
+    [ Sysc_lin.fsub fv (exact_of lo_); Sysc_lin.fsub (exact_of hi_) (Sysc_lin.fadd fv ([], 1)) ] in
   let rec loops (p : S.prog) = match p with
     | S.Seq _ -> List.iter loops (s_items p)
-    | S.ForRange (v, lo, hi, per, b) -> one v lo hi per b; loops b
+    | S.ForRange (v, lo, hi, per, b) ->
+        one v lo hi per b;
+        (* the loops of the body run within one trip of this loop: its range holds for them (an
+           address `(k + a - (1 + v)) - 1280` of an inner loop is linear only once v <= k - 1 is
+           known, and until then its block was not proved apart from any other) *)
+        Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () -> loops b)
     | S.Guard (_, b) -> loops b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> loops b) arms
     | _ -> ()
@@ -1141,10 +1150,6 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                       | None -> fail "a footprint on a formal the call does not bind"; None) fps) ]
              | None -> fail "a callee without a footprint"; [])
         | _ -> fail "a callee without a footprint"; [] in
-      (* lo <= u <= hi - 1, as facts (a truncated subtraction the bounds decide is exact) *)
-      let range_facts u lo_ hi_ =
-        let fv = ([ (u, 1) ], 0) in
-        [ Sysc_lin.fsub fv (exact_of lo_); Sysc_lin.fsub (exact_of hi_) (Sysc_lin.fadd fv ([], 1)) ] in
       (* the items of a body: a guarded body and every arm of a dispatch as if they ran (more
          items only add comparisons); an item of a nested loop as the hull of its trips (from its
          first start to its last end, the times never decreasing in the nested index), over
