@@ -136,7 +136,8 @@ keeps 4·10^18 ns. The first number is the VM's bound of the exponentiation (9.9
 second adds what step 2 below gives for the transform and the measurement (3.5·10^17 ns) and what the reduced
 points leave for the preparations (below 10^17 ns), with a margin. They state what the
 compiled schedule takes, the serial schedule's 3,155 years and not the paper's 97 days. The refusal above was
-under the old limits; it stays the verdict of record until a run under the new ones has ended.
+under the old limits. The run under the new ones ended on 2026-10-13 with `RESOURCE_VALIDATED`:
+[the verdict under the raised limits](#the-verdict-under-the-raised-limits-2026-10-13).
 
 The recipe has two more options (`scripts/regenerate_paper_listings.py`; `docs/design/QEC_TO_SYS_PASSES.md`,
 4.6a). `distance-loops` prints the inverse transform's read gadget so that a rotation's word is read at the
@@ -152,25 +153,66 @@ program is run once at the end.
 
 | Step | Program | Listing | VM at the paper point |
 |---|---|---|---|
-| 1 | the program up to the end of the exponentiation | the one-zone listing above (`ec4a7ec0…`) | refused at the old limit with the bound 99,553,134,567,845,640,000 ns (the verdict above); with the limit lifted by hand in a copy cut to 200 arms a ladder, `cxModExp` is accepted (a scout, ended in the transform by a halt of the machine) |
+| 1 | the program up to the end of the exponentiation | the one-zone listing above (`ec4a7ec0…`) | refused at the old limit with the bound 99,553,134,567,845,640,000 ns (the verdict above); with the limit lifted by hand in a copy cut to 200 arms a ladder, `cxModExp` is accepted (a scout, ended in the transform by a halt of the machine); under the raised limit and on all arms it is accepted inside the run of step 4 |
 | 2 | `cxIQFT`, `cxExpMeasure` and the final measurement loop, its records from 0 | 679,778,010 bytes, md5 `6554f021436491f0b742e4d770ed1451`, compiled with the two options in 672 s; report without a refusal (L2 66 census entries equal the demand and 10 exceed it, L3 0 open, C6 0 not proved) | on its cut to 200 arms a ladder (a scout): `RESOURCE_VALIDATED`, runtime bound 350,094,495,768,302,000 ns (11.1 years), peak 381,403 qubits, no gadget contract inferred, findings complete; 82 minutes, 4.0 GB |
-| 3 | the coset preparations and the Hadamards | not compiled alone | walked inside every whole-program run above |
-| 4 | the whole program under the raised limits, with the two options | 753,251,664 bytes, 7,461,659 lines, md5 `d6405bac9492a6eca4f8d088fbaf2928`, compiled in 1,215 s; report without a refusal (L2 324 equal and 44 exceed, L3 0 open, C6 trips 0 not proved and 1,218 unverified, the figures of the compile above; allocation check not run) | started 2026-10-12 23:54 on all arms; no verdict yet |
+| 3 | the coset preparations, the Hadamards and `X(ctrlWire)` (the first eight lines of `main`; 16 gadgets) | the stages are made (LP24 stage 16,906,388 bytes, md5 `c34d423b0dc5198149ae927597b85a9e`); not compiled yet | walked inside every whole-program run, the one of step 4 included |
+| 4 | the whole program under the raised limits, with the two options | 753,251,664 bytes, 7,461,659 lines, md5 `d6405bac9492a6eca4f8d088fbaf2928`, compiled in 1,215 s; report without a refusal (L2 324 equal and 44 exceed, L3 0 open, C6 trips 0 not proved and 1,218 unverified, the figures of the compile above; allocation check not run) | on all arms: `RESOURCE_VALIDATED`, runtime bound 99,992,048,350,300,762,000 ns (3,169 years), peak 400,371 qubits, no gadget contract inferred; 4 h 11 min, 8.7 GB ([the verdict](#the-verdict-under-the-raised-limits-2026-10-13)) |
 
 What these rest on.
 - Steps 2 and 4 are compiled from the one-zone stages of branch `cainxu-one-zone`, which are not in this folder
   yet (see above), by builds of the compiler made before `call-ranges` (`362a86e1`) landed, step 2's also before
-  `distance-loops` (`2cc8093b`) did. A listing counts once the landed compiler reproduces it byte for byte.
+  `distance-loops` (`2cc8093b`) did. Step 4's listing is reproduced byte for byte by the landed compiler (below);
+  step 2's is not reproduced yet.
 - The VM is the shared branch's at `3d480de4`.
 - A listing cut to 200 arms is another program. Its verdict says that the compiled form is walked to the
   program's end; it gives no figure of the whole listing.
-- The allocation check (C5) does not prove the frames of the printed ranges apart and searches each: 746 s on
-  step 2's two cut units, where allocation, its keep and its check took 21 s together for the whole uncut
-  program. It is a check of the compiler on itself and changes no byte of a listing.
+- The compiler's allocation check (C5: no two live ancilla allocations of a unit overlap, at every valuation)
+  proves less with the two options. On step 2 it proves 9,078 separations and leaves 119 not proved, 54 in
+  `cxIQFT` (its 11 ranges and their frames) and 65 in `cxIQFTRead`, in 905 s; on the whole program without the
+  options it left 32 not proved of 12,675 (the 12 its report lists are in `cxIQFTRead`). Its own search for a
+  valuation that breaks an open separation, at the paper point, finds none among the 119 (6 to 332 admitted
+  valuations for 116 of them, none admitted for 3, where the search says nothing). It is a check of the compiler
+  on itself and changes no byte of a listing; step 4's compiles ran with it switched off.
 
-The transform still takes the VM 80 minutes on 200 arms. The generated two-wire rotation items use the
-indicator "the two wires differ" as a loop count, which makes every pair of wires a walk of its own (the VM
-lane's finding of the same evening, on GidneyEkera2021's transform as well).
+The transform takes the VM 82 minutes on 200 arms and 3 h 15 min on all arms: 186 walks of the read gadget, and
+one stretch of 55 minutes in the first long range in which no walk ends. The generated rotation items test the
+block of a wire, `(rv_database + w0)/1480`, a floor division of a formal, which keeps the wire concrete and
+makes the VM walk an item gadget once per wire (the VM lane's reading of step 2's diagnostics).
+
+## The verdict under the raised limits (2026-10-13)
+
+2026-10-13, 05:40:39 to 09:51:38. Step 4's listing (`d6405bac…`, all arms), the committed paper-point inputs,
+`--validate-resources`, `FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000`, as in the run
+of 2026-10-12. The run ended by itself with exit code 0:
+
+```
+{"status":"RESOURCE_VALIDATED","mode":"resource-only-upper-bound","full_resource_validation":true,
+ "allocation_lifetimes":"checked_compositionally","initial_data_qubits":211120,
+ "peak_qubits_upper_bound":400371,"runtime_upper_bound_ns":99992048350300762000,
+ "inferred_gadget_specs":[],"cpu_seconds":14754.719}
+```
+
+4 h 11 min of wall time, peak working set 8.7 GB. The VM walked the whole program: the two coset preparations,
+the Hadamards, the exponentiation (2,100 cpu-s), the inverse Fourier transform (11,677 cpu-s, 186 walks of
+`cxIQFTRead`), the exponent measurement (130 cpu-s) and the final measurement loop.
+
+What the verdict says. The compiled schedule meets every contract of the listing and the machine's capacities
+at the paper point, with a runtime bound of 99,992,048,350,300,762,000 ns (1,157,315 days, 3,169 years) and a
+peak of 400,371 qubits; one factory is in use at a time and at most 58 decoders. The bound is 0.44% above the
+exponentiation's own bound of 2026-10-12 (438,913,782,455,122,000 ns more: the preparations, the transform and
+the measurements) and below both raised limits. It is the runtime of this serial LP24 schedule, an upper
+bound, and not the paper's 97 days: the paper's estimate assumes parallel logical arithmetic that this program
+does not implement ([the gap](../README.md)).
+
+| What the verdict rests on | State |
+|---|---|
+| The listing | step 4's, compiled from the one-zone stage (md5 `7c6f8b0ad6b35afc553664e28be2eb41`, on branch `cainxu-one-zone`, not in this folder), the committed machine, contracts (`f92f628c…`) and paper point, with the options of `scripts/regenerate_paper_listings.py`. First made by a build from before `call-ranges` landed; on 2026-10-13 the compiler of the shared branch at `694a937f` gave the same 753,251,664 bytes (1,303 s), and so did a build with that day's two review fixes before they landed (the pipeliner's port windows, the trip-order check). The window fix changes 7 port windows of this program, in `synthItemZZ4`, `synthItemZZ6` and `synthItemZZ20`; none bounds a period, so no byte moves |
+| The contracts | the two runtimes raised by the owner (above); every other contract as it was |
+| The compiler's own checks on this listing | no refusal. Left open by its report: the trip-order check (C6) proves no pair out of order and leaves 1,218 overlapping loops unverified, in the lookup's units (1,220, and 56 loops not compared for 34, once the review fix lists the loops it used to pass over); the listing-demand check (L2) has 44 census entries above the demand and 2 units without one; the allocation check (C5) was off in these compiles and leaves 119 separations not proved on step 2 (above) |
+| The VM binary | the VM of the shared branch at `3d480de4` (source digest `a401994b`), four VM commits before the head's. The VM lane compared it with the head's VM and with the next candidate on the pieces that fit beside this run: the exponentiation at 200 arms a ladder and a reduced point, step 2's measurement and final loop at the paper point, step 2's transform at an 11-trip register. Every verdict field and every walk and partition line of the diagnostics is equal. Not compared: the transform's long ranges at the full register, the exponentiation at the paper point |
+| The VM's mode | resource-only upper bound with `FORMALRV_VM_ACTUAL_SERVICES=1` (a caller is charged the services its callee is measured to use, not the callee's printed contract), as every Cain–Xu run in this guide. It is not a `--require-specs` verdict; the verdict's own note says that mode would refuse this setting |
+| What the VM reports without enforcing | no gate without a route; no syndrome left undecoded (33,864,510,855,979,440 syndrome bits written and decoded); 1,062,450,757,632 reads of the lookup table's input register `source c` in `decQROMWrite` counted as reads of cells no statement writes (the table is an input); record cells written more than once within a frame, first in `synthItemZ21` (a frame sum, not a bound). The same findings as on the reduced points below |
+| Owed | the one-zone stages and this listing installed in the paper folder, with the Lean restatement of the one-zone row; step 3 compiled and walked alone; the allocation check taught that consecutive ranges are one loop's trips; a run of the head's VM on the whole listing |
 
 ## Reduced points that validate
 
