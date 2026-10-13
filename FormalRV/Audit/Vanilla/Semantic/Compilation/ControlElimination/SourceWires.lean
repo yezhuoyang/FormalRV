@@ -194,7 +194,6 @@ include hB in
 theorem src_encodeAdapter : GadgetS ae dim true (Reg A B)
     (fun e o ↦ A ≤ o ∧ o + 4 * val e "bits" + 3 ≤ B) "encodeAdapter" 30 := by
   src_intro
-  repeat' sstep
   all_goals scall (src_revRegSwap ae dim A B hB)
 
 /-! ## The modular addition -/
@@ -214,7 +213,6 @@ theorem src_condSub : GadgetS ae dim true (Reg A B)
     (fun e o ↦ Blk A B o (val e "base") (2 * val e "bits" + 1) ∧
       Flg B o (val e "base") (2 * val e "bits" + 1) (val e "flag")) "condSub" 50 := by
   src_intro
-  repeat' sstep
   all_goals scall (src_condAdd ae dim A B hB)
 
 include hB in

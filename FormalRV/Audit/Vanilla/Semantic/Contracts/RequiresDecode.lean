@@ -146,6 +146,35 @@ theorem shCons_decode (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec di
   · exact ne_of_holds de F _ _ _ (aa % N) 1
       (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (valN_lit _ _ _ _) hane
 
+/-- ★★★★★ **THE CONSEQUENT, BUILT FROM ℕ FACTS**: the converse of `shCons_decode`. -/
+theorem shCons_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim : Nat)
+    (G : ShorGrounding de F c m bits N aa ainv rec dim) (hN0 : 0 < N) (z : ℂ)
+    (hm : 0 < m) (hb : 1 ≤ bits) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
+    (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim) (hane : aa % N ≠ 1) :
+    SProp'.holds de F (c.withVar "r" z) shCons := by
+  refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_⟩
+  · exact holds_lt de F _ _ _ 0 m (valN_lit _ _ _ _) (G.gm z) hm
+  · exact holds_le de F _ _ _ 1 bits (valN_lit _ _ _ _) (G.gbits z) hb
+  · exact holds_le de F _ _ _ (2 * N) (2 ^ bits)
+      (valN_mul _ _ _ _ _ 2 N (valN_lit _ _ _ _) (G.gN z))
+      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (G.gbits z)) h2N
+  · exact holds_eq de F _ _ _ ((aa * ainv) % N) 1
+      (valN_mod _ _ _ _ _ (aa * ainv) N
+        (valN_mul _ _ _ _ _ aa ainv (G.ga z) (G.gainv z)) (G.gN z) hN0)
+      (valN_lit _ _ _ _) hinv
+  · exact holds_le de F _ _ _ (m + 4 * bits + 3) rec
+      (valN_add _ _ _ _ _ (m + 4 * bits) 3
+        (valN_add _ _ _ _ _ m (4 * bits) (G.gm z)
+          (valN_mul _ _ _ _ _ 4 bits (valN_lit _ _ _ _) (G.gbits z)))
+        (valN_lit _ _ _ _))
+      (G.grec z) hrec
+  · exact holds_le de F _ _ _ (rec + m + m) dim
+      (valN_add _ _ _ _ _ (rec + m) m
+        (valN_add _ _ _ _ _ rec m (G.grec z) (G.gm z)) (G.gm z))
+      (G.gdim z) hdim
+  · exact holds_ne de F _ _ _ (aa % N) 1
+      (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (valN_lit _ _ _ _) hane
+
 /-- ★★★★★ **THE ANTECEDENT, BUILT FROM THE ORDER.**  These ℕ hypotheses ARE `BasicSetting`
     read in the obvious way; supplying them is what "`r` is the order of `a` mod `N`" means. -/
 theorem shAnt_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim r : Nat)
@@ -973,6 +1002,27 @@ theorem shor_blockCtx_recBase (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec 
   --     (QParamExpr.lean:118) is stated at `((n : ℕ) : ℂ)` and an `OfNat` literal would not match.
   rw [show ((rec : Nat) : ℂ) + ((m : Nat) : ℂ) = (((rec + m : Nat)) : ℂ) by push_cast; ring]
   simp only [toN, toI_natCast, Int.toNat_natCast]
+
+/-- A cast environment is looked up as the environment is. -/
+theorem find_map_cast (env : List (String × Nat)) (name : String) :
+    ((List.find? (fun p : String × ℂ => p.1 == name)
+        (env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))))).map (·.2)).getD 0
+      = ((((List.find? (fun p : String × Nat => p.1 == name) env).map (·.2)).getD 0 : Nat) : ℂ) := by
+  induction env with
+  | nil => simp
+  | cons p env ih =>
+    cases hp : (p.1 == name) with
+    | true => simp [hp]
+    | false => simpa [List.find?_cons, hp] using ih
+
+/-- ★ **The block's own context reads every name but `dim` as the environment binds it.** -/
+theorem blockCtx_lookup (b : SpecBlock) (de : DefEnv) (F dim : Nat)
+    (env : List (String × Nat)) (name : String) (h : name ≠ "dim") :
+    (blockCtx b de F dim env).lookupVar name =
+      ((((List.find? (fun p : String × Nat => p.1 == name) env).map (·.2)).getD 0 : Nat) : ℂ) := by
+  have hd : (("dim" : String) == name) = false := beq_eq_false_iff_ne.mpr (fun e => h e.symm)
+  simp only [Ctx.lookupVar, blockCtx, List.find?_cons, hd]
+  exact find_map_cast env name
 
 /-- ★★ the grounding at the same ctx — also a theorem, no hypotheses. -/
 theorem shorGrounding_at_blockCtx (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec : Nat) :

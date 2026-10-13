@@ -17,7 +17,10 @@ Four sections, one theorem each that a later reader should reuse:
 * §1  `qftInv_call_lowers` — the `qftInv` CALL lowers at ANY caller environment (the standalone
       `QftInv.qftInv_lower` lowered only the body at a literal env).
 * §2  `_via_chain` twins of the two loop-semantics theorems — SAME statements plus
-      `hnp : ∀ j, N ≠ 2^j`.
+      `hnp : ∀ j, N ≠ 2^j`.  The assembly of §4 takes the loop fact as a hypothesis
+      (`LoopOnPrepared`), so the row is stated twice: `vanillaShor_outcomes_via_chain`
+      (from the chained gadget rows, with `hnp`) and `vanillaShor_outcomes_direct` (from the
+      direct circuit proof, at every modulus).
 * §3  the three mechanical decodes the legacy route left as hypotheses: `shBound_re` (the parsed
       bound evaluates to `4 / (π² · invFact N)`), `shPred_cBands`/`shPred_width` (the predicate's
       record band is `c[0,m)`).
@@ -372,12 +375,27 @@ theorem shProgC_lowers_to_four (dim m bits N aa ainv rec F : Nat) (C : BaseCom d
   subst hCn' hC2' hCq' hCm'
   rfl
 
+/-- ★ **What both routes prove of `nparH ⨾ loop` on the prepared state**: the uniform
+    superposition over the exponent, each branch carrying its modular power.  The chained gadget
+    rows prove it when `N` is not a power of two (`nparH_then_loop_via_chain`); the direct circuit
+    proof proves it at every modulus (`WireA.nparH_then_loop`). -/
+def LoopOnPrepared (dim m bits N aa : Nat) (C : BaseCom dim) : Prop :=
+  c_eval C
+      (f_to_vec dim (bandAssign m bits (revN bits 1))
+        * (f_to_vec dim (bandAssign m bits (revN bits 1)))ᴴ)
+    = (∑ x ∈ Finset.range (2 ^ m),
+          ((Real.sqrt 2 / 2 : ℂ)) ^ m
+            • f_to_vec dim (mcpState m bits x (modexpAcc m N aa m x)))
+        * (∑ y ∈ Finset.range (2 ^ m),
+          ((Real.sqrt 2 / 2 : ℂ)) ^ m
+            • f_to_vec dim (mcpState m bits y (modexpAcc m N aa m y)))ᴴ
+
 /-- ★★★★★★ **THE STATE THE RECORD LOOP READS** — the block's `assumes` state, pushed through
-    `nparH ⨾ loop ⨾ qftInv` at the program's own lowering, via the chain. -/
-theorem shor_final_state_via_chain (dim m bits N aa ainv rec F : Nat) (C : BaseCom dim)
-    (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
-    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j)
+    `nparH ⨾ loop ⨾ qftInv` at the program's own lowering, from the loop fact. -/
+theorem shor_final_state_of_loop (dim m bits N aa ainv rec F : Nat) (C : BaseCom dim)
+    (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
+    (hloop : LoopOnPrepared dim m bits N aa
+      (Com.useq (hBandCom dim 0 m) (loopCom (shCell dim m bits N aa ainv) m)))
     (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
     c_eval C (f_to_vec dim (bandAssign m bits (revN bits 1))
@@ -392,8 +410,8 @@ theorem shor_final_state_via_chain (dim m bits N aa ainv rec F : Nat) (C : BaseC
                 ((Real.sqrt 2 / 2 : ℂ) ^ m * ph (y * revN m x) m)
                   • f_to_vec dim (mcpState m bits (revN m y) (modexpAcc m N aa m x)))ᴴ) := by
   rw [shProgC_lowers_to_four dim m bits N aa ainv rec F C hC]
-  have h1 := nparH_then_loop_via_chain dim m bits N aa ainv (revN bits 1) rfl (by omega)
-    hbits (by omega) hN h2N hinv hnp
+  have h1 := hloop
+  unfold LoopOnPrepared at h1
   rw [c_eval_useq] at h1
   rw [c_eval_useq, c_eval_useq, c_eval_useq, h1,
       qftInv_on_the_loop_output dim m bits N aa ((Real.sqrt 2 / 2 : ℂ) ^ m) (by omega)]
@@ -407,13 +425,14 @@ open scoped Classical in
 
     ⚠ `Order aa j N` is taken here, not `j < N`: it comes from the row's own guard
     (`shAnt_decode`) at the call site. -/
-theorem shor_hterm_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
+theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim)
     (hrb : c.recBase = rec + m)
     (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
     (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
-    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j)
+    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits)
+    (hloop : LoopOnPrepared dim m bits N aa
+      (Com.useq (hBandCom dim 0 m) (loopCom (shCell dim m bits N aa ainv) m)))
     (F : Nat) (C : BaseCom dim)
     (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C)
@@ -443,8 +462,8 @@ theorem shor_hterm_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     exact shAssW_basis shDefs Fs _ dim m bits (revN bits 1) (G.gm _)
       (by rw [evalF_add_at, G.gm, G.gbits]; push_cast; ring) (G.gdim _) hR
   -- (2) the circuit, and the record wires
-  rw [hpre, shor_final_state_via_chain dim m bits N aa ainv rec F C hbits hrec hdim hN h2N hinv
-        hnp hC, withVar_recBase, hrb]
+  rw [hpre, shor_final_state_of_loop dim m bits N aa ainv rec F C hrec hdim hloop hC,
+        withVar_recBase, hrb]
   -- (3) the predicate decode
   have hdec := rFound_is_r_found (Fs - (2 * m + 2) - 5)
     { (c.withVar "r" ((j : Nat) : ℂ)) with regs := fun k => Nat.testBit v k } m N aa j v
@@ -475,13 +494,14 @@ theorem shor_hterm_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     `OutcomesClose.vanillaShor_outcomes_closed` is discharged; the modular arithmetic underneath
     is the CHAINED `modMulMCP` row.  Generic in the context `c` (a `ShorGrounding` + the record
     base); `vanillaShor_outcomes_via_chain_at_blockCtx` instantiates it at the block's own ctx. -/
-theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
+theorem vanillaShor_outcomes_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim)
     (hrb : c.recBase = rec + m)
     (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
     (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
-    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j)
+    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits)
+    (hloop : LoopOnPrepared dim m bits N aa
+      (Com.useq (hBandCom dim 0 m) (loopCom (shCell dim m bits N aa ainv) m)))
     (F : Nat) (C : BaseCom dim)
     (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
@@ -494,10 +514,45 @@ theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : 
   have hjpos : 0 < j := (BasicSettingRelaxed_order hbasic).1
   rw [eventProb_shPred_eq_weighted shDefs Fs _ dim m j aa N _
     (shPred_width shDefs Fs _ m (G.gm _))
-    (shor_hterm_via_chain Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN h2N
-      hinv hnp F C hC j (BasicSettingRelaxed_order hbasic))]
+    (shor_hterm_of_loop Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN h2N
+      hloop F C hC j (BasicSettingRelaxed_order hbasic))]
   exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
+
+/-- ★★★★★★★ **THE `outcomes` ROW, VIA THE CHAIN**: the loop fact from the chained gadget rows
+    (`modMulMCP`'s row, down to the adder chains), which need `N` not a power of two, because
+    `modMulConst`'s own `requires` asks every constant `(a·2^w) mod N` to be positive. -/
+theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
+    (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim)
+    (hrb : c.recBase = rec + m)
+    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
+    (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
+    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
+    (hnp : ∀ j, N ≠ 2 ^ j)
+    (F : Nat) (C : BaseCom dim)
+    (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
+            [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
+    specOutcomesOf shShorReq shDefs Fs c dim C :=
+  vanillaShor_outcomes_of_loop Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN h2N
+    (nparH_then_loop_via_chain dim m bits N aa ainv (revN bits 1) rfl (by omega) hbits
+      (by omega) hN h2N hinv hnp) F C hC
+
+/-- ★★★★★★★ **THE `outcomes` ROW AT EVERY MODULUS**: the loop fact from the direct circuit proof
+    of the controlled multiplication (`WireA.nparH_then_loop`).  No hypothesis on `N` beyond the
+    row's own `requires`. -/
+theorem vanillaShor_outcomes_direct (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
+    (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim)
+    (hrb : c.recBase = rec + m)
+    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
+    (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
+    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
+    (F : Nat) (C : BaseCom dim)
+    (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
+            [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
+    specOutcomesOf shShorReq shDefs Fs c dim C :=
+  vanillaShor_outcomes_of_loop Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN h2N
+    (FormalRV.QParamSpec.CorpusShorRow.WireA.nparH_then_loop dim m bits N aa ainv
+      (revN bits 1) rfl (by omega) hbits (by omega) hN h2N hinv) F C hC
 
 /-- ★★★★★★★ …at the block's OWN context, where the grounding and the record base are theorems
     (`shorGrounding_at_blockCtx`, `shor_blockCtx_recBase`): no reading is assumed. -/
@@ -533,7 +588,9 @@ end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_var_regs_blind
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_add_at
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shProgC_lowers_to_four
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_final_state_via_chain
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_hterm_via_chain
+#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_final_state_of_loop
+#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_hterm_of_loop
+#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_of_loop
+#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_direct
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_via_chain
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_via_chain_at_blockCtx

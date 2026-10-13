@@ -24,7 +24,8 @@ which is the control-eliminated one.  This module closes both gaps:
   under the row's `requires` there, every execution of the control-eliminated program meets the
   row's `assumes`, `ensures` and `outcomes`.
 
-`hnp`, that `N` is not a power of two, is the hypothesis the proved source row carries.
+No hypothesis on `N` is added to the row's: the outcome row is taken at every modulus
+(`vanillaShor_outcomes_direct`).
 -/
 
 set_option autoImplicit false
@@ -117,7 +118,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
 open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (vanillaShor_outcomes_via_chain
+open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (vanillaShor_outcomes_direct
   evalF_var_fuel_blind evalF_add_at)
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (shor_R_is_revN)
 open FormalRV.QParamSpec.BasisRail
@@ -140,7 +141,7 @@ theorem elaborated_main_dict : (dict elaborated.2).isSome = true := by
 /-- ★★★★ **The source row, as a contract of the control-eliminated program.** -/
 theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim) (hrb : c.recBase = rec + m)
-    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs) (hnp : ∀ k, N ≠ 2 ^ k)
+    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
     (j : Nat) (hj : j < N)
     (hreq : SProp'.holds shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) shShorReq.requires)
     (hg : SProp'.holds shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) shAnt)
@@ -192,8 +193,8 @@ theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
   have hout : specOutcomes shShorReq shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim
       (c_eval C (Ket.toVec shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW)
         * (Ket.toVec shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW))ᴴ)) :=
-    vanillaShor_outcomes_via_chain Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN1
-      h2N hinv hnp f C hlow j hjN hg
+    vanillaShor_outcomes_direct Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN1
+      h2N hinv f C hlow j hjN hg
   rw [hpre] at hout
   -- the contract
   refine ⟨⟨_, sh_assumes, rfl⟩, ⟨_, sh_ensures, rfl⟩, fun ρ hρ ↦ ?_⟩

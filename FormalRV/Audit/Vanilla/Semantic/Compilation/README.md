@@ -12,6 +12,11 @@ stage satisfies `ensures … within E + 2·L` and finds the order with probabili
 `4 / (π²·K(N)) − E − L`, with `E` the printed synthesis budget of the inverse Fourier transform and
 `L = pL·N_L + pT·N_T + pI·N_I` the located logical error (`success_probability_value`).
 
+On a machine without logical errors the stage's own channel finds the order with probability at least
+`4 / (π²·K(N)) − rowApproxError m`, a number with no table in it (`ideal_run_success`), and for a modulus
+below `2^2048` independent runs need at most 904 shots in expectation
+([`expected_shots_of_the_stage`](../../Resource/Logical/ErrorBudget/ShotsOfTheStage.lean)).
+
 **What they prove.** The stage's gadget and program bodies are the rule-based pass chain's compilation of
 the source, behind control elimination. Every `spec` row of the stage is the source's row transported with
 its own error terms, and the 21 controlled twins that control elimination derives are the only rows left
@@ -41,12 +46,17 @@ is not proved.
 **What the result assumes.** Hypotheses of `artifact_meets_printed_spec` beyond the row's `requires` and
 its guard at the order:
 
-- `N` is not a power of two. The proved source row carries this hypothesis (`hnp`).
 - The context binds the program's six parameters and `dim`, and its record base is the row's own `q:`
   width, `rec + m`.
 - The context's `synthEps` table is at least the certified error of every depth, and its `synthBits` and
   `tSynth` tables at least the Clifford+T policy's step counts.
 - The fuel: `bits + 2` and `2·m + 7` at most the row's fuel, and the program instantiates within it.
+
+Nothing is assumed of `N` beyond the row: the outcome row is taken from the direct proof of the
+controlled multiplication, at every modulus (`vanillaShor_outcomes_direct`). The route through the chained
+gadget rows needs `N` not a power of two, because the row of `modMulConst` asks every constant
+`(a·2^w) mod N` to be positive and its callers' rows do not supply that; `N = 4`, `a = 3` meets the
+program's row and not the gadget's.
 - The layout: the data `rec + 2·m`, then the stage's ancilla sites and records, below `dim`.
 - The noise is the located model of the stage's `noise` block (`LocatedGround`): a positive,
   trace-preserving map within `2·p` of the identity after each measurement and preparation, and at most
@@ -55,10 +65,11 @@ its guard at the order:
   parameters; that the file's noise block names them so is `noise_rates` and `noise_idle`.
 
 **What the result does not cover.** The row's `resource` line; the gadget rows, whose text is the source's
-transported (`SpecText`) and of which the 21 controlled twins are `unspecified`; an instance at a
-parameter point (the hypotheses hold at the unit's witness point by hand calculation, not by a Lean
-statement); and the stages below this one: that the `.qec` stage and the timed listing, with their
-AutoCCZ factories, are located realisations of this stage is not a Lean statement.
+transported (`SpecText`) and of which the 21 controlled twins are `unspecified`; an instance of the
+located theorem (the hypotheses it shares with the run without logical error are met at the unit's witness
+point, `ideal_run_at_witness`; its table and fuel hypotheses are not instantiated); and the stages below
+this one: that the `.qec` stage and the timed listing, with their AutoCCZ factories, are located
+realisations of this stage is not a Lean statement.
 
 **The added wires.** Control elimination puts the copied control, its scratch and the outer control
 on wires `m + 4·bits + 3`, `+ 4` and `+ 5`. The row's `requires` reserves the wires below
@@ -78,3 +89,4 @@ conditions ask for it clean, and it is below the first record `rec + m` when `4 
 - [SourceRow](SourceRow.lean)
 - [SynthesisBudget](SynthesisBudget.lean)
 - [ArtifactMeetsPrintedSpec](ArtifactMeetsPrintedSpec.lean)
+- [IdealRun](IdealRun.lean)

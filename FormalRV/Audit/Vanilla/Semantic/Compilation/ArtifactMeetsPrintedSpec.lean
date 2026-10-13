@@ -9,7 +9,7 @@ import FormalRV.Audit.Vanilla.Semantic.Compilation.SynthesisBudget
 /-!
 # `Vanilla.qppm` meets its own printed `spec program:` row on a machine with located logical errors
 
-`artifact_meets_printed_spec` composes, for textbook Shor:
+`artifact_meets_spec_e2e` and, on it, `artifact_meets_printed_spec` compose, for textbook Shor:
 
 * the pins: the artifact is the pass chain's compilation of the control-eliminated unit
   (`vanilla_compiled`, from `ArtifactIsTheCompilation`);
@@ -27,13 +27,13 @@ claimed.  The remaining hypotheses are the row's `requires` there, the context (
 program's parameters and `dim`, its record base is the row's own `q:` width `rec + m`, its
 synthesis tables bound the certified values, its fuel covers `rev(bits, 1)`, the order-finding
 post-processing and the program's instantiation) and the machine's layout (the data
-`rec + 2·m`, then the ancilla sites and records of the stage's footprint, below `dim`).  `hnp`,
-that `N` is not a power of two, is the hypothesis the proved source row carries; the row's
-`requires` does not state it.
+`rec + 2·m`, then the ancilla sites and records of the stage's footprint, below `dim`).  No
+hypothesis on `N` is added to the row's.
 
 What the theorem does not cover: the row's `resource` line, the gadget rows (their text is the
-source's transported, `SpecText.lean`), and the stages below this one.  No instance of the
-theorem at a parameter point is stated here.
+source's transported, `SpecText.lean`), and the stages below this one.  The hypotheses shared
+with the run without logical error are met at the unit's witness point
+(`ideal_run_at_witness`, `IdealRun.lean`); the located theorem itself is not instantiated.
 -/
 
 set_option autoImplicit false
@@ -121,6 +121,107 @@ theorem outcomes_on_data (Fs : Nat) (c : Ctx) (m rec D : Nat)
   rw [row_defs, shPred_width shDefs Fs c m hm, hrb]
   exact hD
 
+/-- ★★ **What the row gives at the order**: the reading of the parameters, the record base, the
+source row's `requires` and guard, the guard's bounds on `a` and on `2^m`, four exponent qubits,
+and the two layout bounds of the consequent. -/
+theorem row_facts (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
+    (hv : ∀ name, name ≠ "dim" →
+      c.lookupVar name = (((GExpr.var name).eval (shorEnv m bits N aa ainv rec) [] : Nat) : ℂ))
+    (hd : c.lookupVar "dim" = (dim : ℂ))
+    (hrecord : ∃ width, vaRow.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF vaRow_defs Fs c width))
+    (j : Nat) (hj : j < N)
+    (hreq : SProp'.holds vaRow_defs Fs (c.withVar "r" ((j : Nat) : ℂ)) vaRow.requires)
+    (hg : SProp'.holds vaRow_defs Fs (c.withVar "r" ((j : Nat) : ℂ)) vaRow.requires.guard) :
+    ShorGrounding shDefs Fs c m bits N aa ainv rec dim ∧ c.recBase = rec + m ∧
+      SProp'.holds shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) shShorReq.requires ∧
+      SProp'.holds shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) shAnt ∧
+      (0 < aa ∧ aa < N) ∧ (N ^ 2 < 2 ^ m ∧ 2 ^ m ≤ 2 * N ^ 2) ∧
+      4 ≤ m ∧ m + 4 * bits + 3 ≤ rec ∧ rec + m + m ≤ dim := by
+  obtain ⟨-, hreqs, -, -, -⟩ := row_clauses
+  have hrb : c.recBase = rec + m := by
+    obtain ⟨width, hw, hcb⟩ := hrecord
+    rw [row_width, Option.some.injEq] at hw
+    subst hw
+    rw [hcb, evalF_add_nat _ _ _ _ _ m rec (by rw [evalF_var_any]; exact hv "m" (by decide))
+      (by rw [evalF_var_any]; exact hv "rec" (by decide)), FormalRV.QParamSpec.BasisRail.toN_cast,
+      Nat.add_comm]
+  rw [hreqs, row_defs] at hreq
+  rw [hreqs, shor_guard_is_shAnt, row_defs] at hg
+  have G := grounding_of_lookups shDefs Fs c dim m bits N aa ainv rec hv hd
+  have hN0 : 0 < N := by omega
+  have hbasic := shAnt_decode shDefs Fs c m bits N aa ainv rec dim j G hN0 hg
+  have hcons : SProp'.holds shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) shCons := by
+    have h := hreq
+    rw [shor_requires_split] at h
+    exact h hg
+  obtain ⟨-, -, -, -, hrec, hdim, hane⟩ :=
+    shCons_decode shDefs Fs c m bits N aa ainv rec dim G hN0 _ hcons
+  exact ⟨G, hrb, hreq, hg, hbasic.1, hbasic.2.2.1,
+    four_le_exponent hbasic.1.1 hbasic.1.2 hane hbasic.2.2.1.1, hrec, hdim⟩
+
+/-- ★★★★★★ **`Vanilla.qppm` meets the source row, end to end**, on a machine without logical
+errors: at every parameter point where `j` is the order and the row's `requires` holds, whenever
+the artifact's footprint fits, its ideal channel is trace preserving, passes the located checker,
+and meets the row's contract within its certified synthesis budget. -/
+theorem artifact_meets_spec_e2e
+    (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
+    (hv : ∀ name, name ≠ "dim" →
+      c.lookupVar name = (((GExpr.var name).eval (shorEnv m bits N aa ainv rec) [] : Nat) : ℂ))
+    (hd : c.lookupVar "dim" = (dim : ℂ))
+    (hrecord : ∃ width, vaRow.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF vaRow_defs Fs c width))
+    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
+    (j : Nat) (hj : j < N)
+    (hreq : SProp'.holds vaRow_defs Fs (c.withVar "r" ((j : Nat) : ℂ)) vaRow.requires)
+    (hg : SProp'.holds vaRow_defs Fs (c.withVar "r" ((j : Nat) : ℂ)) vaRow.requires.guard)
+    (Bmax Rmax ab mb ma : Nat)
+    (hD : rec + m + m ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim) :
+    (∃ f F' sites r, groundFit (ctPolicy []) vaArtifact.gadgets f F' [] ab mb ma
+      (shorEnv m bits N aa ainv rec) vaArtifact.prog = some (sites, r)) ∧
+    ∀ f F' sites r, groundFit (ctPolicy []) vaArtifact.gadgets f F' [] ab mb ma
+      (shorEnv m bits N aa ainv rec) vaArtifact.prog = some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
+    ∃ (actual : BaseCom dim) (ε : ℝ) (Gp : List QParamPPMAST),
+      groundDenote (ctPolicy []) vaArtifact.gadgets f F' [] dim ab mb ma
+        (shorEnv m bits N aa ainv rec) vaArtifact.prog = some actual ∧
+      inst vaArtifact.gadgets [] f (shorEnv m bits N aa ainv rec) vaArtifact.prog = some Gp ∧
+      ε ≤ budget (ctEps []) Gp ∧
+      (∀ ρ : Square dim, (c_eval actual ρ).trace = ρ.trace) ∧
+      groundOKB (ctPolicy []) vaArtifact.gadgets f F' [] dim ab mb ma
+        (shorEnv m bits N aa ainv rec) vaArtifact.prog = true ∧
+      ApproxSemanticAt shShorReq shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (rec + m + m)
+        (pool ma mb (mb + r)) ε actual := by
+  obtain ⟨G, hrb, hreq', hg', -, -, h4, hrec, -⟩ :=
+    row_facts Fs dim m bits N aa ainv rec c hv hd hrecord j hj hreq hg
+  -- the compiled artifact, admission and the endpoint
+  obtain ⟨L, T, hG, hP, hlib, hT⟩ := vanilla_compiled
+  have hadm := elaborated_admitted (rec + m + m) [] (shorEnv m bits N aa ainv rec) m bits rec
+    rfl rfl rfl (by omega) le_rfl
+  have hE := ground_endpoint_ct elaborated.1 L [] dim (rec + m + m) Bmax Rmax ab mb ma
+    (shorEnv m bits N aa ainv rec) elaborated.2 T (gadgetsOK_of_b gadgets_ok) hlib hT shift_free.1
+    hD hA hR hM 9 hadm
+  have hsrc : ∀ Cs : BaseCom dim,
+      GAt elaborated.1 [] dim (shorEnv m bits N aa ainv rec) 0 elaborated.2 Cs →
+      SemanticAt shShorReq shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim Cs := fun Cs hCs ↦
+    elaborated_semantic Fs dim m bits N aa ainv rec c G hrb hFb hFm j hj hreq' hg' Cs hCs
+  refine ⟨?_, fun f F' sites r hfit hsites hrec' ↦ ?_⟩
+  · obtain ⟨f, F', sites, r, h⟩ := hE.1
+    rw [← hG, ← hP] at h
+    exact ⟨f, F', sites, r, h⟩
+  have hfit' : groundFit (ctPolicy []) (printedLib L) f F' [] ab mb ma
+      (shorEnv m bits N aa ainv rec) (printed T) = some (sites, r) := by
+    rw [← hG, ← hP]; exact hfit
+  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
+    endpoint_spec hE hsrc f F' sites r hfit' hsites hrec'
+  obtain ⟨hok, actual', hden', -, htr⟩ := located_ideal_of_admitted (rs := ⟨0, 0, 0⟩)
+    ⟨le_rfl, le_rfl, le_rfl⟩ elaborated.1 L [] dim (rec + m + m) Bmax Rmax ab mb ma
+    (shorEnv m bits N aa ainv rec) elaborated.2 T (gadgetsOK_of_b gadgets_ok) hlib hT shift_free.1
+    hD hA hR hM 9 hadm f F' sites r hfit' hsites hrec'
+  have hEq : actual' = actual := Option.some.inj (hden'.symm.trans hden)
+  subst hEq
+  rw [← hG, ← hP] at hden hinst hok
+  exact ⟨actual', ε, Gp, hden, hinst, hε, htr, hok, happ⟩
+
 /-- ★★★★★★★ **`Vanilla.qppm` meets its own printed `spec program:` row on a machine with located
 logical errors**, as parsed from the file.
 
@@ -147,7 +248,7 @@ theorem artifact_meets_printed_spec
     (hd : c.lookupVar "dim" = (dim : ℂ))
     (hrecord : ∃ width, vaRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF vaRow_defs Fs c width))
-    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs) (hnp : ∀ k, N ≠ 2 ^ k)
+    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
     (j : Nat) (hj : j < N)
     (hreq : SProp'.holds vaRow_defs Fs (c.withVar "r" ((j : Nat) : ℂ)) vaRow.requires)
     (hg : SProp'.holds vaRow_defs Fs (c.withVar "r" ((j : Nat) : ℂ)) vaRow.requires.guard)
@@ -173,50 +274,13 @@ theorem artifact_meets_printed_spec
           (SExpr.evalF vaNoise.defs Fs c vaNoise.nL) (SExpr.evalF vaNoise.defs Fs c vaNoise.nT)
           (V : ℂ))
         dim (rec + m + m) (pool ma mb (mb + r)) vaRow_traceNormError N' := by
-  obtain ⟨-, hreqs, hassm, hens, hout⟩ := row_clauses
-  have hrb : c.recBase = rec + m := by
-    obtain ⟨width, hw, hcb⟩ := hrecord
-    rw [row_width, Option.some.injEq] at hw
-    subst hw
-    rw [hcb, evalF_add_nat _ _ _ _ _ m rec (by rw [evalF_var_any]; exact hv "m" (by decide))
-      (by rw [evalF_var_any]; exact hv "rec" (by decide)), FormalRV.QParamSpec.BasisRail.toN_cast,
-      Nat.add_comm]
-  rw [hreqs, row_defs] at hreq
-  rw [hreqs, shor_guard_is_shAnt, row_defs] at hg
-  have G := grounding_of_lookups shDefs Fs c dim m bits N aa ainv rec hv hd
-  -- the layout, from the row at the order
-  have hN0 : 0 < N := by omega
-  have hbasic := shAnt_decode shDefs Fs c m bits N aa ainv rec dim j G hN0 hg
-  have hcons : SProp'.holds shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) shCons := by
-    rw [shor_requires_split] at hreq
-    exact hreq hg
-  obtain ⟨-, -, -, -, hrec, hdim, hane⟩ :=
-    shCons_decode shDefs Fs c m bits N aa ainv rec dim G hN0 _ hcons
-  have h4 : 4 ≤ m := four_le_exponent hbasic.1.1 hbasic.1.2 hane hbasic.2.2.1.1
-  -- the compiled artifact, admission and the endpoint
-  obtain ⟨L, T, hG, hP, hlib, hT⟩ := vanilla_compiled
-  have hadm := elaborated_admitted (rec + m + m) [] (shorEnv m bits N aa ainv rec) m bits rec
-    rfl rfl rfl (by omega) le_rfl
-  have hE := ground_endpoint_ct elaborated.1 L [] dim (rec + m + m) Bmax Rmax ab mb ma
-    (shorEnv m bits N aa ainv rec) elaborated.2 T (gadgetsOK_of_b gadgets_ok) hlib hT shift_free.1
-    hD hA hR hM 9 hadm
-  have hsrc : ∀ Cs : BaseCom dim,
-      GAt elaborated.1 [] dim (shorEnv m bits N aa ainv rec) 0 elaborated.2 Cs →
-      SemanticAt shShorReq shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim Cs := fun Cs hCs ↦
-    elaborated_semantic Fs dim m bits N aa ainv rec c G hrb hFb hFm hnp j hj hreq hg Cs hCs
-  refine ⟨?_, fun f F' sites r hfit hsites hrec' ↦ ?_⟩
-  · obtain ⟨f, F', sites, r, h⟩ := hE.1
-    rw [← hG, ← hP] at h
-    exact ⟨f, F', sites, r, h⟩
-  have hfit' : groundFit (ctPolicy []) (printedLib L) f F' [] ab mb ma
-      (shorEnv m bits N aa ainv rec) (printed T) = some (sites, r) := by
-    rw [← hG, ← hP]; exact hfit
-  obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
-    endpoint_spec hE hsrc f F' sites r hfit' hsites hrec'
-  have hok := groundOKB_of_admitted elaborated.1 L [] dim (rec + m + m) Bmax Rmax ab mb ma
-    (shorEnv m bits N aa ainv rec) elaborated.2 T hlib hT hD hA hR hM 9 hadm f F' sites r hfit'
-    hsites hrec'
-  rw [← hG, ← hP] at hden hinst hok
+  obtain ⟨-, -, hassm, hens, hout⟩ := row_clauses
+  obtain ⟨G, hrb, -, -, -, -, -, -, -⟩ :=
+    row_facts Fs dim m bits N aa ainv rec c hv hd hrecord j hj hreq hg
+  have hE := artifact_meets_spec_e2e Fs dim m bits N aa ainv rec c hv hd hrecord hFb hFm j hj
+    hreq hg Bmax Rmax ab mb ma hD hA hR hM
+  refine ⟨hE.1, fun f F' sites r hfit hsites hrec' ↦ ?_⟩
+  obtain ⟨actual, ε, Gp, hden, hinst, hε, -, hok, happ⟩ := hE.2 f F' sites r hfit hsites hrec'
   refine ⟨⟨actual, hden⟩, fun rs hrs V N' hN ↦ ?_⟩
   have happ' : ApproxSemanticAt shShorReq vaRow_defs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim
       (rec + m + m) (pool ma mb (mb + r)) ε actual := happ
@@ -302,6 +366,8 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
   rwa [FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shBound_re vaRow_defs F c N hN] at h1
 
 #verify_clean vanilla_compiled
+#verify_clean row_facts
+#verify_clean artifact_meets_spec_e2e
 #verify_clean success_probability
 #verify_clean success_probability_value
 #verify_clean artifact_meets_printed_spec

@@ -154,6 +154,12 @@ theorem rowApproxError_le (m : ℕ) :
     _ = (m : ℝ) * (3 * (18390 / 10 ^ 12 + 62832 / 10000 * (1 / 2) ^ 32)) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
+/-- The approximation error grows with the number of exponent qubits. -/
+theorem rowApproxError_mono {m n : ℕ} (h : m ≤ n) : rowApproxError m ≤ rowApproxError n := by
+  unfold rowApproxError
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono h) (fun i _ _ ↦
+    Finset.sum_nonneg fun s _ ↦ mul_nonneg (by norm_num) (ctDepthEps_nonneg _))
+
 /-- ★★★ **At the RSA-2048 point (`m = 4096`) the approximation error is at most `2.44·10⁻⁴`.** -/
 theorem rowApproxError_rsa2048_le : rowApproxError 4096 ≤ 244 / 1000000 := by
   have h := rowApproxError_le 4096

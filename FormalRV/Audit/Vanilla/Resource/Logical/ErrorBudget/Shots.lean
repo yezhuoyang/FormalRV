@@ -25,10 +25,10 @@
   hypothesis `hrow`.  That the compiled program under located noise meets the row is
   `artifact_meets_printed_spec` (`Semantic/Compilation/ArtifactMeetsPrintedSpec.lean`), and
   `success_probability_value` there has the form of `hrow` for one run: success at least
-  `4 / (π²·invFact N) − E − L`.  It does not discharge `hrow` here: its `E` is the printed sum over
-  the context's `synthEps` table, proved to be at least `rowApproxError m` and equal to it only if
-  the table holds exactly the certified errors (not a Lean statement); its `L` is zero only at
-  zero rates; and no theorem instantiates it at a 2048-bit modulus.
+  `4 / (π²·invFact N) − E − L`, with `E` the printed sum over the context's `synthEps` table and
+  `L` the located logical error.  Without logical error the hypothesis is discharged for the
+  compiled stage in `ShotsOfTheStage.lean` (`expected_shots_of_the_stage`), with `E` the number
+  `rowApproxError m`: no table enters.
 -/
 
 import FormalRV.Shor.OrderFinding.TotientFactorialBound
