@@ -173,11 +173,26 @@ case trips_of_a_step_loop.an_early_part_within_the_span
   note the first trips end by 1,200 ns: within the span; the refusal is the last part's
   expect status=RESOURCE_VALIDATED dynamic_instruction_count=3 no-findings
 
-case trips_of_a_step_loop.not_a_step_loop
+case trips_of_a_step_loop.an_every_loop
   of l4
+  line 7 | gadget g[data: n, ancilla: 4, c: 4, syndrome: 4](n) spans 7151 ns:
   line 8 |   for 2 <= p < n every 1000 ns:
+  note an `every` loop: trip p starts at (p - 2)*1,000 ns, the last gate ends at 7,150 ns, within a span of 7,151 ns
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=8 no-findings
+
+case trips_of_a_step_loop.an_every_loop_part
+  of l4
+  line 7 | gadget g[data: n, ancilla: 4, c: 4, syndrome: 4](n) spans 7149 ns:
+  line 8 |   for 2 <= p < n every 1000 ns:
+  options --statement 1 --inner 1 --trips 9:10
+  note its last trip alone, at its own time (7,000 ns): the gate ends at 7,150 ns, past a span of 7,149 ns, refused as the whole loop is
+  expect status=ERROR code=CALL_SPAN
+
+case trips_of_a_step_loop.an_every_loop_period_of_its_index
+  of l4
+  line 8 |   for 2 <= p < n every 1000*p ns:
   options --statement 1 --inner 1 --trips 0:5
-  note `--trips` takes a `step` loop only
+  note a period that depends on the loop's own index is not a period: refused
   expect status=ERROR code=MODE
 
 case trips_of_a_step_loop.a_body_statement_without_a_time

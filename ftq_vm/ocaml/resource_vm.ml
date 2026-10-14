@@ -4134,12 +4134,13 @@ let only_statement=ref 0
    writes and another reads, the order of their times (CHAIN), and the sums of a contract's profile
    over them. 0: G's whole body. *)
 let only_inner=ref 0
-(* `--trips LO:HI` (with `--inner J`): G's J-th statement is a loop `for A <= v < B step S ns:` whose
-   body statements all have time stamps, and the copy walks its trips max(A, LO) .. min(B, HI) - 1
-   only, each at its own time: the loop is written from X = min(B, max(A, LO)) to min(B, max(X, HI))
-   (the listing's truncated subtraction), and every body statement's stamp is moved by the steps of the
-   trips left out before it, (Σ t < X - A . S[v := t + A]), so trip v starts where the whole loop
-   starts it. What the parts of one loop do not check together is what their trips do side by side
+(* `--trips LO:HI` (with `--inner J`): G's J-th statement is a loop `for A <= v < B step S ns:` (or
+   `every P ns:`) whose body statements all have time stamps, and the copy walks its trips
+   max(A, LO) .. min(B, HI) - 1 only, each at its own time: the loop is written from
+   X = min(B, max(A, LO)) to min(B, max(X, HI)) (the listing's truncated subtraction), and every body
+   statement's stamp is moved by the time of the trips left out before it, (Σ t < X - A . S[v := t + A])
+   for a step loop, (X - A)*P for an `every` loop (P not depending on v), so trip v starts where the
+   whole loop starts it. What the parts of one loop do not check together is what their trips do side by side
    (a record one part writes and a later part reads, trips that run at once). "": the whole loop. *)
 let only_trips=ref ""
 (* `--root "G(a, b, ...)"`: the program's body is one call of the gadget G at time 0, with these
@@ -7898,16 +7899,18 @@ let () =
         | _ -> fail 0 "MODE" "--trips takes LO:HI" in
       ignore (natural_z 0 lo); ignore (natural_z 0 hi);
       let t=stmt.text in
-      let form ()=fail stmt.line "MODE" "--trips: the statement is not a loop `for A <= v < B step S ns:` whose body statements have time stamps" in
+      let form ()=fail stmt.line "MODE" "--trips: the statement is not a loop `for A <= v < B step S ns:` or `every P ns:` whose body statements have time stamps" in
       if not (starts "for " t) || not (ends " ns:" t) || stmt.children=[] then form ();
       let after_for=sub t 4 (String.length t) in
       let i_le=match find_sub after_for " <= " with Some i -> i | None -> form () in
       let a=sub after_for 0 i_le and rest=sub after_for (i_le+4) (String.length after_for) in
       let i_lt=match find_sub rest " < " with Some i -> i | None -> form () in
       let v=trim (sub rest 0 i_lt) and rest=sub rest (i_lt+3) (String.length rest) in
-      let i_step=match find_sub rest " step " with Some i -> i | None -> form () in
-      if find_sub rest " every "<>None then form ();
-      let b=sub rest 0 i_step and step=sub rest (i_step+6) (String.length rest-4) in
+      let every,i_step=match find_sub rest " step ", find_sub rest " every " with
+        | Some i, None -> false,i
+        | None, Some i -> true,i
+        | _ -> form () in
+      let b=sub rest 0 i_step and step=sub rest (i_step+(if every then 7 else 6)) (String.length rest-4) in
       let ident c=match c with 'a'..'z'|'A'..'Z'|'0'..'9'|'_'|'\'' -> true | _ -> false in
       if v="" || not (String.for_all ident v) then form ();
       let binder="rv_trips_skip" in
@@ -7927,7 +7930,10 @@ let () =
       let x=Printf.sprintf "(%s) - ((%s) - (%s))" mx mx b in
       let my=Printf.sprintf "%s + ((%s) - %s)" hi x hi in
       let y=Printf.sprintf "(%s) - ((%s) - (%s))" my my b in
-      let offset=Printf.sprintf "(Σ %s < (%s) - (%s) . %s)" binder x a (subst step) in
+      (* an `every P` loop: trip v starts (v - A)*P after the loop; P does not depend on v *)
+      if every && subst step<>step then form ();
+      let offset=if every then Printf.sprintf "((%s) - (%s))*(%s)" x a step
+        else Printf.sprintf "(Σ %s < (%s) - (%s) . %s)" binder x a (subst step) in
       let children=List.map (fun (c:node) ->
         let ct=c.text in
         if not (starts "@" ct) then form ();
@@ -7944,7 +7950,7 @@ let () =
         if u<>"ns" then form ();
         {c with text=Printf.sprintf "@(%s) + (%s) ns  %s" (trim (sub ct 1 at)) offset (sub ct after (String.length ct))}) stmt.children in
       verdict_extras:= !verdict_extras @ ["program_trips",json_string !only_trips];
-      {stmt with text=Printf.sprintf "for %s <= %s < %s step %s ns:" x v y step; children}) in
+      {stmt with text=Printf.sprintf "for %s <= %s < %s %s %s ns:" x v y (if every then "every" else "step") step; children}) in
     (* the copy keeps G's printed contract, against which the part is checked as G's body would be *)
     let specs=match List.assoc_opt gname source.specs with Some sp -> (copy,sp)::source.specs | None -> source.specs in
     {source with body=[{call with text=head^"call "^copy^"("^args}]; specs;
