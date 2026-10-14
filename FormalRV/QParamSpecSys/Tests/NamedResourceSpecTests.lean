@@ -29,6 +29,19 @@ private def namedFixture :=
       throw <| IO.userError s!"accepted invalid named resource specification: {invalid}"
   unless (parseNamedResourceSpecs (namedFixture.replace "probe" "!rev!probe")).isOk do
     throw <| IO.userError "generated reverse gadget name rejected"
-  IO.println "Named system specs: scope/unit normalization, report isolation and 11 refusals passed"
+  -- a factory contract's optional preset error rate, kept in parts per 10^15
+  let factory (rate : String) := "spec factory:\n  resource { output_qubits: 9 total, " ++
+    "workspace_qubits: 4 total, latency: 5 us, gates: 1 total, decoders: 1 total, " ++
+    "classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, " ++
+    s!"error_rate: {rate} }\n"
+  for (rate, ppq) in [("2 ppm", 2000000000), ("100 ppb", 100000000), ("544 ppt", 544000),
+      ("54400 ppq", 54400)] do
+    unless ((parseNamedResourceSpecs (factory rate)).toOption.bind
+        (·.lookup "factory_error_rate_ppq")) == some ppq do
+      throw <| IO.userError s!"factory error_rate {rate} not kept as {ppq} ppq"
+  for invalid in ["5 ns", "0.5 ppb", "7"] do
+    unless !(parseNamedResourceSpecs (factory invalid)).isOk do
+      throw <| IO.userError s!"accepted factory error_rate {invalid}"
+  IO.println "Named system specs: scope/unit normalization, report isolation, 11 refusals and the factory error rate passed"
 
 end FormalRV.QParamSpecSys

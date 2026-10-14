@@ -1,4 +1,4 @@
-type dimension = Count | Time | Bits_per_us | Qubits_per_us | Bits
+type dimension = Count | Time | Bits_per_us | Qubits_per_us | Bits | Ppq
 type schema = (string * dimension) list
 type t = { schema : schema; values : int list }
 
@@ -23,11 +23,11 @@ let get t key = match List.assoc_opt key (bindings t) with
   | Some n -> n | None -> bad "field `%s` is not in this schema" key
 let unit = function
   | Count -> "total" | Time -> "ns" | Bits_per_us -> "bits/us" | Qubits_per_us -> "qubits/us"
-  | Bits -> "bits"
+  | Bits -> "bits" | Ppq -> "ppq"
 let quantity dimension value = Machine_decl.quantity (match dimension with
   | Count -> "qubits" | Time -> "gate1q_ns"
   | Bits_per_us -> "classical_data_bandwidth" | Qubits_per_us -> "qubit_routing_bandwidth"
-  | Bits -> "classical_memory") value
+  | Bits -> "classical_memory" | Ppq -> "error_rate") value
 let parse schema text =
   let fields=String.split_on_char ',' text |> List.map (fun entry ->
     match String.split_on_char ':' entry with

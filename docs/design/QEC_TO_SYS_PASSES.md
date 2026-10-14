@@ -14,7 +14,7 @@ The production lowering `Rules2` (`compiler/lib/rules2.ml`, 7,473 lines) is one 
 It threads a mutable clock, four cursors and about twenty global tables, and does everything at
 once:
 
-- protocol expansion (stabilizer rounds, surgery ladders, readouts, encoders);
+- protocol expansion (stabilizer rounds, surgery ladders, readouts, resource-state requests);
 - system-call insertion (`request_ancilla`, `route`, `release_ancilla`);
 - allocation (ancilla bases, invented records, loop pitches, call frames);
 - scheduling (a serial clock ticked during emission).
@@ -134,10 +134,12 @@ declared repetition count and `S` the declared checks. Each template:
 - **Split:** `Meas Z h`.
 - **Destructive logical readout of `P[F[b][0]]`:** `Meas P` on every site of the representative.
   The outcome is the XOR.
-- **Encoded preparation of `|0⟩`, `|+⟩` or `|Y+⟩` on a fresh block:**
+- **Encoded preparation of `|0⟩` or `|+⟩` on a fresh block:**
   - `|0⟩`: the fresh physical `|0⟩` qubits, then `r` rounds of `S`;
-  - `|+⟩`: a transversal `H`, then `r` rounds of `S`;
-  - `|Y+⟩`: the CSS Clifford encoder `Css_prep.y_plus`, then `r` rounds of `S`.
+  - `|+⟩`: a transversal `H`, then `r` rounds of `S`.
+- **`|Y+⟩` on a fresh block:** a resource state, requested as `|T⟩` is: `Magic(|Y+⟩, g)` on the
+  block's `n` qubits (`request_magic state=|Y+>`), no rounds. It is served by the machine's
+  `spec factory_y` when declared, otherwise by `spec factory` (the `|T⟩` contract, one block out).
 - **Magic:** `Group(g, n·k_state, Port); Magic(state, g)`. The delivery is the factory contract.
 - **Frame / conditional frame:** `Frame(r̄, rep)` on the representative's sites with their axes.
 
@@ -178,8 +180,6 @@ At the system layer everything is a concrete Clifford circuit; the `.qec`'s decl
   round's gates on the check and helper qubits (`ctrl_conj`), so a round verified for one such P is
   verified for all.  The product must be Hermitian at every instance: the `.qec`'s
   `commuting=proved`, otherwise a reported side condition.
-- **The |Y+> encoder** is one helper per code (`encodeYPlus(dbase)`), derived and validated once
-  (`Css_prep.verify_y_plus`), called by every preparation.
 - **Synthesized rotations** (`--opt synth-rotations` upstream).  Each word item is an ordinary
   `.qec` gadget (surgery with magic states and frames).  A rotation calls the word walk
   `synthRot<sign><shape>(e, wires, db)`: a loop over the word's positions whose body is a `Cases`
@@ -190,7 +190,7 @@ At the system layer everything is a concrete Clifford circuit; the `.qec`'s decl
   flat qubit index (`LogicData[(db + W)/k][(db + W)%k]`).  Without items in the `.qec`, a rotation
   is still the opaque `ppm_rotate`, and one with a symbolic logical factor is refused.
 - Helpers the compiler introduces (round helpers, when no contract is authored for them;
-  representative helpers; the encoder; walks) get derived headers and contracts: their own span
+  representative helpers; walks) get derived headers and contracts: their own span
   (a walk's with its tables at their maxima), their measured peak services (the machine's for a
   service an operation of symbolic demand may use), and the qubits they may borrow (block and
   checks for a round helper; the machine's for a walk).
@@ -294,7 +294,7 @@ Two consequences:
 
 ### 4.6a Optional passes (`--opt a,b`)
 
-Each is off by default, is selected by name (`qec_sys_staged … --opt pack-calls,shallow-prep`),
+Each is off by default, is selected by name (`qec_sys_staged … --opt pack-calls,late-items`),
 and changes only cost, never semantics. An unknown name is refused.
 
 **`pack-calls` (P6).** By default a call is a barrier. With this pass a call is placed inside its
@@ -417,10 +417,10 @@ a loop whose trips overlap one whole peak per trip in flight, and a call its pea
 - **What moves.** The late pass (§4.6d) moves an item to the latest start no later item forbids, but
   not an item that holds ancillas of its own. The rounds that follow a preparation hold their measure
   qubits, so they stayed where the list scheduler put them, as early as possible, and with them the
-  patch's request and its encoder. With the option the late pass also moves those rounds (the loop
+  patch's request. With the option the late pass also moves those rounds (the loop
   `Sysc_expand.reencode` writes, known by its binder `Sysc_expand.reencode_binder`), when the block is
   no data block, to the latest start before the first later item that conflicts with them: the
-  block's first use. The request and the encoder follow by the existing rules.
+  block's first use. The request follows by the existing rules.
 - **Bounds.** The rounds move only toward a later use (rounds nothing later uses stay), within every
   service and the unit's contract at the new place, and within the live budget with their own
   ancillas counted there. They still end before each later item that depends on them starts.
@@ -1039,17 +1039,6 @@ form ⌈1000·bits/cap⌉ + latency at every width. It is now two exclusive pres
 while bits ≤ cap·latency/1000, and the input-phase decode above. The span is exact for every width
 (`ExtractionScope`: 25,194 → 25,100 ns, R2's figure).
 
-**`shallow-prep` (P2).** The |Y+> encoder over the fully reduced X-check basis. All H gates come
-first, and every CNOT goes from a pivot into a non-pivot qubit (or into the logical pivot after its
-own fan-out), greedily layered. Its depth is about the largest number of CNOTs on one qubit rather
-than the number of rows, but it has more CNOTs over a denser pattern. It is validated like the
-others (`Css_prep.verify_y_plus`). Whether it pays depends on the machine's routing:
-
-| Code, machine | default (sparse / elimination) | `shallow-prep` |
-|---|---|---|
-| LP24 (n = 5,278), CainXu machine | 453,389 gates, depth 198,215, span 10.20 ms | 1,120,209 gates, depth 1,371, span 1.43 ms (listing ×4.5; P2 +320 s) |
-| Surface d = 27, GE2021Preparation machine | 1,066 CNOTs (the declared checks), span 140 µs | 6,916 CNOTs, depth 58, span 1.73 ms (routing-bound) |
-
 ### 4.6b Passes and facts added on 2026-09-30
 
 The owner asked to close the attribution. These change only what P6 can prove and place. C2, C4 and C6
@@ -1404,7 +1393,6 @@ They run after P7 on every compile, and a failure refuses it. Code: `compiler/li
   on the order P2 chose (`colour-rounds`, `layered-rounds`).
 - A representative helper: alternative j is exactly the controlled row (or the frame update) of
   declared representative j, and a frame alternative reads exactly the bands the caller passes.
-- The |Y+> encoder: its gate list, in time order, passes `Css_prep.verify_y_plus`.
 
 **L2, the work the `.qec` demands.** A census per unit, computed twice.
 
@@ -1696,7 +1684,7 @@ Open, in the owner's order:
 |---|---|---|
 | P0 parse | `Qec_text_input`, `Sysc_machine`, `System_contracts` | done; R1's `resource { … }` census line is dropped before parsing (the text reader refuses R1's own output otherwise) |
 | P1 admit | `Sysc_admit` | done: A1 (`Code.check_wf`; its part 3 checks every declared representative against every check, which is A3, since a program names representatives only through the declared rows), shared `.qec` validators |
-| P2 expand | `Sysc_expand` | done for the core fragment: alloc, `\|+>`, merge, extract, split, decode, magic (T, CCZ, AutoCCZ), `\|0>`/`\|+>`/`\|Y+>` on fresh blocks and resets, frames, destructive readout, parity, source-register store, opaque rotation, loops, guards (a negated selector as frames or a complementary readout pair), calls |
+| P2 expand | `Sysc_expand` | done for the core fragment: alloc, `\|+>`, merge, extract, split, decode, magic (T, CCZ, AutoCCZ, and `\|Y+>` on a fresh block), `\|0>`/`\|+>` on fresh blocks and resets, frames, destructive readout, parity, source-register store, opaque rotation, loops, guards (a negated selector as frames or a complementary readout pair), calls |
 | C2 templates | `Sysc_stab`, `Sysc_templates` | done: every emitted check and merge, by stabilizer simulation with affine signs, all block aliasings; merges memoized by shape |
 | P3 maintain | `Sysc_expand.idle_maintenance` | done (2026-10-01): `--maintenance explicit`, R2's rule with R2's decode-job sizes (§4.6e); `background` uses the VM's maintenance service |
 | P4 syscalls | `Sysc_syscall` | done: requests at definitions, releases after the last use, one route per ladder bundle (one per round under `route-rounds`) |
@@ -1743,10 +1731,7 @@ The gap attribution is in `FormalRV/Audit/GidneyEkera2021/Resource/Reports/RUNTI
 
 The listings carry `case`, `step` and listing tables; the canonical OCaml VM (`ftq_vm/ocaml`) reads them since 2026-09-29.
 Costs the compiler chooses, reported rather than hidden: a word walk's trips last as long as the arm
-each position selects (a declared `step` table of the arms' spans, exact).  LP24's |Y+> encoder by default
-is the sparse encoder over the declared checks (453,389 gates, depth 198,215, 10.20 ms on the CainXu
-machine); `--opt shallow-prep` gives 1,120,209 gates at depth 1,371 (1.43 ms there), and is slower on a
-routing-bound machine (§4.6a).
+each position selects (a declared `step` table of the arms' spans, exact).
 
 Corpus (`scripts/check_staged_corpus.py`, both VMs, the canonical OCaml VM of 2026-09-29):
 
@@ -1934,7 +1919,7 @@ caught there.
 - **M3** (in progress): the corpus through both VMs (2026-10-01: 65/66 both with the corrected fixtures, 65/66 OCaml; the one left is the OCaml VM's hull, §7); the three papers compile; paper-point VM checks wait for inputs (G25: none; CainXu: A.2 parameters) and VM memory (GE).
 - **M4** (partly done): Lean `Syscall`, `Reorder`, `SyscallOrder`, `Layout`, `Capacity`, `Ladder` (including the check-round measurement theorem) done; an exported per-template certificate (as `--lean-syscalls` does for C4) open.
 - **M5** (done for this round of work, stopped on the owner's call 2026-09-30): `pack-calls`, `unroll-small`,
-  `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
+  `pipeline-loops`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
   `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops`, `recursion-share` and
   `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e; on 2026-10-05 `fan-ladders`, `presence-split`, `dyadic-clocks`, `min-arms` (F41), `reserve-maintenance` (F42), `derive-decoders` (F44), §4.6a; on 2026-10-11 `prompt-releases` (F69); on 2026-10-12 `frame-order` (F70), `heavy-route` (F71), `cell-decode` (F73), `distance-loops` (F74), `memory-tails` (F75) and `late-prep` (F76); on 2026-10-13 `wide-loops` (F77), `guard-windows` (F78) and `fan-literals`), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
   reaction time). Call overlap on the runway chain is done (MAJ pitch 102.5 µs with `late-items`).

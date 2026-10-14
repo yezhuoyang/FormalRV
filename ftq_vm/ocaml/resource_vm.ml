@@ -1212,11 +1212,16 @@ let rec range_eval_z line env bounds e = match pinned e with Some z -> z,z | Non
 let range_eval line env bounds e = let lo,hi=range_eval_z line env bounds e in
   zint line "interval lower endpoint" lo,zint line "interval upper endpoint" hi
 let units = ["ns",1;"us",1000;"µs",1000;"ms",1000000;"s",1000000000]
+(* A probability per state (a factory contract's error_rate) in parts per 10^6, 10^9 or 10^12, kept in
+   parts per 10^15 (ppq). *)
+let rate_units = ["ppm",1000000000;"ppb",1000000;"ppt",1000]
 let quantity line expected text =
   let i=try String.rindex (trim text) ' ' with Not_found->fail line "UNIT" ("explicit "^expected^" unit required") in
   let a,b=cut (trim text) i in
   let factor=if b=expected then 1 else if expected="ns" then
     (match List.assoc_opt b units with Some n->n | None->fail line "UNIT" ("expected ns, found "^b))
+    else if expected="ppq" then
+    (match List.assoc_opt b rate_units with Some n->n | None->fail line "UNIT" ("expected ppq, found "^b))
     else fail line "UNIT" ("expected "^expected^", found "^b) in
   Bin('*',expression line a,N factor)
 (* `decoder_latency_model: F ns` (owner decision 2026-10-10): the decoder's latency as an expression in
@@ -1277,7 +1282,7 @@ let machine_units = ["qubits","total";"factories","total";"max_parallel_gates","
 let spec_units = ["qubits","total";"runtime","ns";"qubits_min","total";"runtime_min","ns";"pending_syndrome_bits","total";
  "returned_ancilla_qubits","total";"gates","total";"factories","total";"decoders","total";
  "classical_data_bandwidth","bits/us";"qubit_routing_bandwidth","qubits/us";"ancilla_bandwidth","qubits/us";
- "output_qubits","total";"workspace_qubits","total";"latency","ns";
+ "output_qubits","total";"workspace_qubits","total";"latency","ns";"error_rate","ppq";
  "block_qubits","total";"measure_qubits","total";"round","ns";
  "classical_memory","bits";"buffer_bits","bits";"decoder_window_rounds","total";
  "period","ns";"syndrome_bits","total";"blocks","total";"logical_ancilla","total";
@@ -3715,7 +3720,10 @@ let envelope_trip_lines : (int, unit) Hashtbl.t = Hashtbl.create 16
    magic states by kind. They compose like ops: sums, maxima over exclusive alternatives, and
    trip count times the body for loops. *)
 let loc_ops=[|"H";"S";"X";"Z";"Sdg";"CNOT";"CZ";"CY";"measure";"request_ancilla";"release_ancilla";"route";
-  "decode_syndrome";"request_magic";"pauli_frame_update";"parity";"magic |T>";"magic |CCZ>";"magic |AutoCCZ>";"decoded rounds"|]
+  "decode_syndrome";"request_magic";"pauli_frame_update";"parity";"magic |T>";"magic |CCZ>";"magic |AutoCCZ>";"decoded rounds";
+  "magic |Y+>";
+  (* the sum of the serving contracts' error_rate over the requests, in parts per 10^15 *)
+  "magic error ppq"|]
 (* More cells follow the reported ones, which compose as the opcode counts do and are reported
    apart, in `protocol_findings`: three for the findings counted per walked frame ([pf_frame]),
    then the syndrome-register bits that statements write and that decodes read (counted per
@@ -4804,6 +4812,7 @@ let interpret source =
  let factory=List.assoc_opt "factory" source.specs in
  let factory_ccz=List.assoc_opt "factory_ccz" source.specs in
  let factory_autoccz=List.assoc_opt "factory_autoccz" source.specs in
+ let factory_y=List.assoc_opt "factory_y" source.specs in
  let maintenance=List.assoc_opt "maintenance" source.specs in
  let decoder_bandwidth=List.assoc_opt "decoder_bandwidth" source.machine in
  let decoder_window_rounds=List.assoc_opt "decoder_window_rounds" source.machine in
@@ -4831,10 +4840,10 @@ let interpret source =
      "ancilla_bandwidth";"qubit_routing_bandwidth";"round";"buffer_bits";"decoder_window_rounds";"period";
      "syndrome_bits";"blocks";"logical_ancilla";"decode_batch_rounds"]
   and used_factory=["output_qubits";"workspace_qubits";"latency";"gates";"decoders";"classical_data_bandwidth";
-     "qubit_routing_bandwidth"] in
+     "qubit_routing_bandwidth";"error_rate"] in
   List.iter (fun (name,spec)->
     let used=if maintenance_name name<>None then Some used_maintenance
-      else if List.mem name ["factory";"factory_ccz";"factory_autoccz"] then Some used_factory else None in
+      else if List.mem name ["factory";"factory_ccz";"factory_autoccz";"factory_y"] then Some used_factory else None in
     match used with
     | None -> ()
     | Some u -> List.iter (fun (k,_)->if not (List.mem k u) then fail 0 "SPEC_FIELD"
@@ -4882,7 +4891,7 @@ let interpret source =
      | Some w when o.base.terms<>[] || Z.gt (Z.add o.base.c o.count) w ->
        fail 0 "OUTPUT_RECORDS" (o.reg^" output exceeds program register bound")
      | _ -> ()) !cm_output_sites);
- let is_factory name=List.mem name ["factory";"factory_ccz";"factory_autoccz"] in
+ let is_factory name=List.mem name ["factory";"factory_ccz";"factory_autoccz";"factory_y"] in
  (* A service window belongs to a gadget contract that declares the six services it bounds. *)
  List.iter (fun (name,spec)->if List.mem_assoc window_lo spec then (
      if not (List.mem_assoc name source.gadgets) then
@@ -6959,6 +6968,11 @@ let interpret source =
         let duration=add line duration (Option.value ~default:0 input) in
         if window<>None && not streamed then fail line "DECODE_INPUT" "window_ns belongs to a streamed decode";
         let parity_bits=ref 0 and magic_state=ref "" in
+        (* the contract serving this request: |CCZ> by factory_ccz and |Y+> by factory_y when declared,
+           |AutoCCZ> by factory_autoccz only, otherwise factory *)
+        let chosen_factory ()=if !magic_state="state=|CCZ>" && factory_ccz<>None then factory_ccz
+          else if !magic_state="state=|AutoCCZ>" then factory_autoccz
+          else if !magic_state="state=|Y+>" && factory_y<>None then factory_y else factory in
         let count,operands=if opcode="request_ancilla" || opcode="release_ancilla" then (
           let _,r=split_at line rest "count=" in
           let i=try Str.search_forward(pattern_re "[ \t]+\\(ancilla\\|a\\)\\[")r 0 with Not_found->fail line "ALLOCATION_SHAPE" "ancilla range required" in
@@ -6974,7 +6988,7 @@ let interpret source =
         else if opcode="request_magic" then (
           let state,operands=match String.index_opt rest ' ' with Some i->let a,b=cut rest i in a,trim b | None->rest,"" in
           magic_state:=state;
-          if not(List.mem state ["state=|T>";"state=|CCZ>";"state=|AutoCCZ>"]) then fail line "MAGIC_STATE" "expected state=|T>, state=|CCZ> or state=|AutoCCZ>";
+          if not(List.mem state ["state=|T>";"state=|CCZ>";"state=|AutoCCZ>";"state=|Y+>"]) then fail line "MAGIC_STATE" "expected state=|T>, state=|CCZ>, state=|AutoCCZ> or state=|Y+>";
           if pre<>"" && operands<>"" then fail line "OPERAND" "magic output specified twice";
           1,(if pre="" then operands else pre))
         else if opcode="parity" then (
@@ -7056,8 +7070,7 @@ let interpret source =
            latency, not the machine-wide magic_state_latency_ns, which is used only for a contract
            without a latency. *)
         let duration=if opcode<>"request_magic" then duration else (
-          let chosen=if !magic_state="state=|CCZ>" && factory_ccz<>None then factory_ccz
-            else if !magic_state="state=|AutoCCZ>" then factory_autoccz else factory in
+          let chosen=chosen_factory () in
           match chosen with
           | Some spec when List.mem_assoc "latency" spec ->
             let l=spec_value line env bounds spec "latency" in if l>0 then l else duration
@@ -7069,8 +7082,7 @@ let interpret source =
         if opcode="decode_syndrome" then demand.(2)<-(if streamed then 0 else 1);
         if opcode="route" then demand.(4)<-rate line qubits duration;
         if opcode="request_magic" then (
-          let chosen=if !magic_state="state=|CCZ>" && factory_ccz<>None then factory_ccz
-            else if !magic_state="state=|AutoCCZ>" then factory_autoccz else factory in
+          let chosen=chosen_factory () in
           let spec=match chosen with Some f->f|None->fail line "FACTORY_SPEC" "request_magic needs spec factory" in
           let f=spec_value line env bounds spec in
           if qubits=0 || qubits<>f "output_qubits" then fail line "FACTORY_OUTPUT" "output width differs from factory spec";
@@ -7138,7 +7150,12 @@ let interpret source =
           let bump name=let i=opc_index name in if i>=0 then a.(i)<-Z.succ a.(i) in
           bump opcode;
           if opcode="request_magic" then (let s= !magic_state in
-            bump ("magic "^(if String.length s>6 then String.sub s 6 (String.length s-6) else s)));
+            bump ("magic "^(if String.length s>6 then String.sub s 6 (String.length s-6) else s));
+            match chosen_factory () with
+            | Some spec when List.mem_assoc "error_rate" spec ->
+              let i=opc_index "magic error ppq" in
+              a.(i)<-Z.add a.(i) (Z.of_int (spec_value line env bounds spec "error_rate"))
+            | _ -> ());
           if opcode="decode_syndrome" then (let i=opc_index "decoded rounds" in a.(i)<-Z.add a.(i) (Z.of_int !decode_rounds));
           let syndrome_bits l=site_count line (List.filter (fun (x:site)->x.reg="syndrome") l) in
           if write_sites<>[] then a.(pf_syndrome_written)<-Z.add a.(pf_syndrome_written) (syndrome_bits write_sites);
@@ -7826,8 +7843,14 @@ let check_machine_input (source:source) listing path =
       else fail line "SYNTAX" "a machine file holds one machine block and spec blocks"
     done
   with Error(code,message,line) -> refuse (Printf.sprintf "machine file line %d: %s: %s" line code message));
-  let same a b=List.sort compare a=List.sort compare b in
+  (* a quantity written with a scaled unit is its value: `1 ppt` in the machine file and `1000 ppq`
+     in the listing (or `1 us` and `1000 ns`) are one field *)
+  let norm l=List.map (fun (k,e)->k,(match e with
+    | Bin('*',N a,N b) -> let z=Z.mul (Z.of_int a) (Z.of_int b) in if Z.fits_int z then N (Z.to_int z) else e
+    | e -> e)) l in
+  let same a b=List.sort compare (norm a)=List.sort compare (norm b) in
   let differing a b=
+    let a=norm a and b=norm b in
     let keys=List.sort_uniq compare (List.map fst a @ List.map fst b) in
     String.concat ", " (List.filter (fun k->List.assoc_opt k a<>List.assoc_opt k b) keys) in
   (match !machine with
@@ -7840,7 +7863,7 @@ let check_machine_input (source:source) listing path =
         refuse (Printf.sprintf "spec %s of the listing differs from the machine file in: %s" name (differing spec s));
       if List.assoc_opt name !rounds<>Option.map fst (List.assoc_opt name source.round_bodies) then
         refuse ("spec "^name^": round_body of the listing differs from the machine file")) !specs;
-  List.iter (fun (name,_)->if (List.mem name ["factory";"factory_ccz";"factory_autoccz"] || input_name name<>None) && not (List.mem_assoc name !specs) then
+  List.iter (fun (name,_)->if (List.mem name ["factory";"factory_ccz";"factory_autoccz";"factory_y"] || input_name name<>None) && not (List.mem_assoc name !specs) then
     refuse ("the listing's spec "^name^" is not in the machine file")) source.specs;
   (if (try Sys.is_directory listing with Sys_error _ -> false) then
      match List.filter ((<>) "") (List.map String.trim (String.split_on_char '\n' (read_bytes (Filename.concat listing "sources")))) with

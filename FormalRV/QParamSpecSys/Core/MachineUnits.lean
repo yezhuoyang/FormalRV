@@ -14,7 +14,14 @@ def machineUnit (key : String) : Option String :=
     some "bits/us"
   else if ["qubit_routing_bandwidth", "ancilla_bandwidth"].contains key then some "qubits/us"
   else if key == "classical_memory" then some "bits"
+  -- a factory contract's preset probability that a delivered state is faulty, in parts per 10^15
+  else if key == "error_rate" then some "ppq"
   else none
+
+/-- A probability per state written in parts per 10^6, 10^9 or 10^12, kept in parts per 10^15. -/
+def rateScale (unit : String) : Option Nat :=
+  if unit == "ppm" then some 1000000000 else if unit == "ppb" then some 1000000
+  else if unit == "ppt" then some 1000 else none
 
 private def trimUnit (s : String) : String := s.trimAscii.toString
 
@@ -25,13 +32,15 @@ def parseMachineQuantity (key value : String) : Except String Nat := do
   match words with
   | [_] => throw s!"machine: missing unit (field `{key}`)"
   | [number, unit] =>
-      unless ["total", "ns", "us", "bits", "bits/us", "qubits/us"].contains unit do
+      unless ["total", "ns", "us", "bits", "bits/us", "qubits/us", "ppq"].contains unit ||
+          (rateScale unit).isSome do
         throw s!"machine: unknown unit `{unit}` (field `{key}`)"
-      unless unit == expected || (expected == "ns" && unit == "us") do
+      unless unit == expected || (expected == "ns" && unit == "us") ||
+          (expected == "ppq" && (rateScale unit).isSome) do
         throw s!"machine: wrong dimension `{unit}`; expected {expected} (field `{key}`)"
       let some n := number.toNat? |
         throw s!"machine: expected a nonnegative decimal integer (field `{key}`)"
-      return if unit == "us" then n * 1000 else n
+      return if unit == "us" then n * 1000 else n * (rateScale unit).getD 1
   | _ => throw s!"machine: expected value and explicit unit (field `{key}`)"
 
 private def parseMachineBody (body : String) : Except String (List (String × Nat)) := do

@@ -207,7 +207,11 @@ let machine_text = String.concat "" [
   "decoders: 64 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ";
   "ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, ";
   "route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, ";
-  "pauli_frame_update_ns: 25 ns }\n" ]
+  "pauli_frame_update_ns: 25 ns }\n\n";
+  (* the cascade's |Y+> states: one d = 3 block each, from the factory *)
+  "spec factory:\n";
+  "  resource { output_qubits: 9 total, workspace_qubits: 40 total, latency: 135000 ns, gates: 8 total, decoders: 1 total, ";
+  "classical_data_bandwidth: 16 bits/us, qubit_routing_bandwidth: 9 qubits/us }\n" ]
 let spec_text =
   "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n"
 

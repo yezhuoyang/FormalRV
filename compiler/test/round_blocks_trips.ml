@@ -11,7 +11,7 @@
    trip, before the trip's blocks).
 
    The program: n single-qubit preparations, then three trips that each allocate one logical
-   ancilla, prepare |Y+> on it (three rounds through the round helper) and give it back.  The
+   ancilla, prepare |0> on it (three rounds through the round helper) and give it back.  The
    compiler gives each trip its own addresses (33*i + n), which space alone separates; the control
    rewrites the loop to use the first trip's addresses in every trip. *)
 open Formalrv_compile
@@ -26,7 +26,7 @@ let qec = String.concat "\n"
   ; "    logX[0] X[0]X[3]X[6]"; "    logZ[0] Z[0]Z[1]Z[2]"; ""
   ; "program[LogicData: 0, c: 0, ancilla: 9] (Surface[0] LogicData, Surface[1] LogicalAncilla):"
   ; "  for 0 <= w < n:"; "    alloc ancilla[0,1)"; "    prepare |+> -> ancilla[0,1)"
-  ; "  for 0 <= i < 3:"; "    alloc LogicalAncilla[0,1)"; "    prepare |Y+> -> LogicalAncilla[0,1)"; "" ]
+  ; "  for 0 <= i < 3:"; "    alloc LogicalAncilla[0,1)"; "    prepare |0> -> LogicalAncilla[0,1)"; "" ]
 
 let machine = String.concat ""
   [ "machine { qubits: 64 total, factories: 0 total, max_parallel_gates: 16 total, decoders: 2 total, "

@@ -35,7 +35,8 @@ type t =
   ; kvs : (string * int) list    (* the authored declaration, for the output block *)
   ; factory : Factory_decl.t option
   ; factory_ccz : Factory_decl.t option
-  ; factory_autoccz : Factory_decl.t option }
+  ; factory_autoccz : Factory_decl.t option
+  ; factory_y : Factory_decl.t option }
 
 let refuse = Sysc_ir.refuse
 
@@ -70,7 +71,8 @@ let of_text (text : string) : t =
   ; kvs
   ; factory = Factory_decl.of_text text
   ; factory_ccz = Factory_decl.of_text_named "factory_ccz" text
-  ; factory_autoccz = Factory_decl.of_text_named "factory_autoccz" text }
+  ; factory_autoccz = Factory_decl.of_text_named "factory_autoccz" text
+  ; factory_y = Factory_decl.of_text_named "factory_y" text }
 
 (* ---- the service model ---- *)
 
@@ -148,9 +150,13 @@ let streamed_decode (m : t) ~(rounds : int) ~(bits : int) ~(window : int) : int 
       (latency + max 0 (per - window), k)
   | None -> (latency, jobs)
 
+(* The contract serving a request of [kind]: |CCZ> by `spec factory_ccz` and |Y+> by
+   `spec factory_y` when declared, otherwise by `spec factory` (the |T> contract: one block out);
+   |AutoCCZ> only by `spec factory_autoccz`. *)
 let factory_for (m : t) (kind : int) : Factory_decl.t =
   match kind, m.factory_ccz, m.factory with
   | 1, Some f, _ -> f
+  | 3, _, _ when m.factory_y <> None -> Option.get m.factory_y
   | 2, _, _ -> (match m.factory_autoccz with
       | Some f -> f
       | None -> refuse "an AutoCCZ request needs `spec factory_autoccz` in the machine file")

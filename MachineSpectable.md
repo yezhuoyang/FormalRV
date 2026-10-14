@@ -170,6 +170,12 @@ obligations; these bandwidth rules do not establish them.
 belongs to its separately declared and proved `spec factory` resource contract. It is explicitly
 allocated by the request and released after use; removing a machine field does not remove that
 qubit cost. Configuration files may carry `machine { ... }` and `spec factory:` as separate blocks.
+Resource states are system requests (`request_magic state=…`), each served by a contract:
+`|T⟩` by `spec factory`, `|CCZ⟩` by `spec factory_ccz` (else `spec factory`), `|AutoCCZ⟩` by
+`spec factory_autoccz` only, `|Y+⟩` by `spec factory_y` (else `spec factory`). A contract may also
+declare `error_rate: N ppq` (or `ppt`, `ppb`, `ppm`, kept in parts per 10^15): the probability that one
+delivered state is faulty, a preset of the contract as its latency is. The resource VM sums it over the
+requests it runs (`location.opcode_counts`, `magic error ppq`).
 
 QEC cycle duration is a derived schedule property, not an independent constant or conversion
 factor. Derivation must account for the relevant primitive latencies, available ancillas and

@@ -109,6 +109,7 @@ let magic_state_pretty = function
   | 0 -> "|T>"
   | 1 -> "|CCZ>"
   | 2 -> "|AutoCCZ>"
+  | 3 -> "|Y+>"
   (* ⚠ NOT SILENTLY `|T>`.  An unknown kind is a compiler that grew a constructor and did not
      grow this table, and printing the wrong state name is worse than printing an odd one. *)
   | k -> Printf.sprintf "|?%d>" k

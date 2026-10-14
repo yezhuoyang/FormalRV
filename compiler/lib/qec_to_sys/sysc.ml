@@ -47,6 +47,8 @@ let machine_specs (m : Sysc_machine.t) : string list =
      | Some x -> [ Factory_decl.declaration_named "factory_ccz" x ] | None -> [])
   @ (match m.Sysc_machine.factory_autoccz with
      | Some x -> [ Factory_decl.declaration_named "factory_autoccz" x ] | None -> [])
+  @ (match m.Sysc_machine.factory_y with
+     | Some x -> [ Factory_decl.declaration_named "factory_y" x ] | None -> [])
 
 (* The canonical text of a machine input: the machine line in the printer's field order, then
    its specs, one block per line pair, no blank line, LF.  Under `derive-contracts` the input
@@ -214,8 +216,8 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
    | x :: _ -> refuse "L2 (listing demand) refused: not proved at least the demand at every valuation: %s%s"
                  (line x) (match List.length d.Sysc_listing.unproved with
                            | 1 -> "" | n -> Printf.sprintf " (and %d more)" (n - 1)));
-  [ Printf.sprintf "L1 listing templates: in the emitted listing, %d round-helper checks measure their declared rows, %d representative alternatives are their declared rows, the |Y+> encoder has %d gates"
-      l.Sysc_listing.round_checks l.Sysc_listing.alternatives l.Sysc_listing.encoder_gates
+  [ Printf.sprintf "L1 listing templates: in the emitted listing, %d round-helper checks measure their declared rows, %d representative alternatives are their declared rows"
+      l.Sysc_listing.round_checks l.Sysc_listing.alternatives
     ^ (if l.Sysc_listing.fan_calls = 0 then "" else
          Printf.sprintf "; %d fan calls pass a requested |0> workspace" l.Sysc_listing.fan_calls) ]
   (* printed with `local-rounds` only, so that every other report stays as it was *)
@@ -315,7 +317,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "shallow-prep"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -546,7 +548,6 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
         Some (max 1 (min cap (machine.Sysc_machine.qubits - dw - measure))) in
   (* P2 *)
   Hashtbl.reset Sys_ast.listing_tables;
-  Sysc_expand.shallow_prep := List.mem "shallow-prep" opts;
   Sysc_expand.colour_rounds := List.mem "colour-rounds" opts;
   Sysc_expand.route_rounds := List.mem "route-rounds" opts;
   Sysc_expand.layered_windows := List.mem "layered-windows" opts;
@@ -598,7 +599,6 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   Hashtbl.reset Sysc_expand.family_binders;
   Sysc_expand.family_conditions := [];
   Sysc_expand.families_proved := 0;
-  Sysc_expand.y_plus_memo := [];
   (* The scheduler's options, set before P6 and before the helper-span pre-pass below. *)
   let set_schedule_flags () =
     (* pack-calls: the profile the VM reserves for each authored contract *)

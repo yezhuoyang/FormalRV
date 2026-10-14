@@ -1,4 +1,4 @@
-(* What the tests of the loop pipeliner's options share (`wide-loops`, `guard-windows`): a machine
+(* What the tests of the loop pipeliner's options share (`wide-loops`, `guard-windows`, `late-prep`): a machine
    with services to spare, a loose program contract, a `.qppm` source lowered to `.qec` on d = 3
    surface patches, the staged compile, and the period of the program's loop over `t`. *)
 open Formalrv_compile
@@ -26,6 +26,21 @@ let qec ~(test : string) ~(wires : int) (source : string) : string =
   let r = Qec_lowering.compile_with Qec_lowering.Chain ~layout surface src in
   if not (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0) then fail test "the program lowers without drops";
   Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file
+
+(* The `.qec` text with each fresh |Y+> preparation, a factory request, written `prepare |0>`: a
+   fresh block requested and then its rounds (a `.qppm` writes a fresh logical ancilla only as a
+   resource state). *)
+let fresh_zero ~(test : string) (text : string) : string =
+  let y = "prepare |Y+>" in
+  let n = String.length y in
+  let found = ref 0 in
+  let line l = match String.index_opt l 'p' with
+    | Some i when String.length l >= i + n && String.sub l i n = y && String.trim (String.sub l 0 i) = "" ->
+        incr found; String.sub l 0 i ^ "prepare |0>" ^ String.sub l (i + n) (String.length l - i - n)
+    | _ -> l in
+  let out = String.concat "\n" (List.map line (String.split_on_char '\n' text)) in
+  if !found = 0 then fail test "the .qec prepares no fresh |Y+> ancilla";
+  out
 
 let compile (opts : string list) (text : string) : Sysc.output =
   let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))

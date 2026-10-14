@@ -141,7 +141,8 @@ is charged once per round and never per instruction.
     `FORMALRV_VM_LOC_BLOCK` qubits, plus the data register for the whole run;
   - the maintained-block integral, for `spec maintenance` listings;
   - counts by opcode (`decode_syndrome` is one merge readout);
-  - magic states by kind.
+  - magic states by kind (`|T>`, `|CCZ>`, `|AutoCCZ>`, `|Y+>`), and `magic error ppq`: the sum, over
+    the requests, of the serving factory contract's `error_rate` (parts per 10^15).
 - **They compose like the instruction count:** sums over calls; maxima over exclusive alternatives;
   trip count × body for loops, plus a conservative term for storage kept across trips.
 - **Validation:**

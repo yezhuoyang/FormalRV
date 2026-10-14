@@ -11,8 +11,7 @@
          `surfaceRound__<Code>[__<phase>]`) measures exactly that phase's checks of its own
          code (`Code.phase_checks`), check j of the phase into `syndrome[cbase + j]`;
        - alternative j of a representative helper is the controlled row (or the frame
-         update) of the declared representative j;
-       - the |Y+> encoder prepares the declared code's |Y+>.
+         update) of the declared representative j.
        Along the way: every ancilla is used only between its request and its release and
        not after its measurement, no two operations hold one qubit at once, and every
        two-qubit gate starts after a completed route over both operands that no later
@@ -589,27 +588,6 @@ let check_fan_callers (what : string) (body : S.prog) : int =
     !calls
   end
 
-(* ---- L1c: the |Y+> encoder ---- *)
-
-let check_encoder (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) : int =
-  let what = g.S.gname ^ " in the listing" in
-  let gates = ref [] in
-  walk_line m what (flatten what body) (fun (u : use) ->
-    let at (q, inst) =
-      if inst <> None then refusal "%s: an operation on an ancilla the encoder requests itself" what;
-      block_offset what ~port:true q in
-    match u.ev.op.S.kind, u.operands with
-    | S.Gate1q "H", [ a ] -> gates := Css_prep.H (at a) :: !gates
-    | S.Gate1q "S", [ a ] -> gates := Css_prep.S (at a) :: !gates
-    | S.Gate1q "Sdg", [ a ] -> gates := Css_prep.Sdg (at a) :: !gates
-    | S.Gate1q "X", [ a ] -> gates := Css_prep.X (at a) :: !gates
-    | S.Gate2q "CNOT", [ a; b ] -> gates := Css_prep.Cnot (at a, at b) :: !gates
-    | k, _ -> refusal "%s: unexpected `%s`" what (S.opkind_pretty k));
-  (match Css_prep.verify_y_plus code (List.rev !gates) with
-   | Ok () -> ()
-   | Error msg -> refusal "%s: the emitted circuit does not prepare |Y+>: %s" what msg);
-  List.length !gates
-
 (* A check limited to the named units (`only`), for a replay of one unit; and its time per
    unit under SYSC_PROFILE=1 (units over 1 s), on stderr. *)
 let selected (only : string list option) (name : string) : bool =
@@ -625,7 +603,7 @@ let prof (what : string) (name : string) (f : unit -> 'a) : 'a =
 
 (* ---- L1 ---- *)
 
-type templates = { round_checks : int; alternatives : int; encoder_gates : int; fan_calls : int }
+type templates = { round_checks : int; alternatives : int; fan_calls : int }
 
 let templates ?only ?(local_rounds = false) ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) : templates =
   Hashtbl.reset fan_cells;
@@ -637,9 +615,7 @@ let templates ?only ?(local_rounds = false) ~(machine : M.t) ~(code : Code.block
       { acc with round_checks = acc.round_checks + check_round ~local_rounds machine code g (body ()) }
     else if Sysc_expand.is_dispatch_helper g.S.gname then
       { acc with alternatives = acc.alternatives + check_dispatch machine code g (body ()) }
-    else if Sysc_expand.is_encoder_helper g.S.gname then
-      { acc with encoder_gates = acc.encoder_gates + check_encoder machine code g (body ()) }
-    else acc) { round_checks = 0; alternatives = 0; encoder_gates = 0; fan_calls = 0 } f.S.gadgets
+    else acc) { round_checks = 0; alternatives = 0; fan_calls = 0 } f.S.gadgets
   |> fun acc ->
   (* the callers of the fan helpers, once every helper is checked *)
   if Hashtbl.length fan_cells = 0 then acc else
@@ -2155,6 +2131,8 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
           (Option.value ~default:[] (Hashtbl.find_opt Sysc_expand.window_calls (e.dunit, w)))
     (* a surgery window's split decodes its readout band (Sysc_expand.split_window) *)
     | Qec_ast.SplitSurgery (_, _, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
+    (* a fresh |Y+> is one factory request (Sysc_expand.request_state), with no rounds *)
+    | Qec_ast.PrepState (Qec_ast.PSYPlus, Qec_ast.PFresh _) -> [ (magic_key 3, Lit 1) ]
     | Qec_ast.PrepState (_, Qec_ast.PFresh _) -> reencode ~port:true e.dcode
     | Qec_ast.PrepState (_, Qec_ast.PLogical f) -> reencode ~port:false (code_of f)
     | Qec_ast.MeasLogical (f, _) -> if Sysc_expand.is_port f then [] else reencode ~port:false (code_of f)

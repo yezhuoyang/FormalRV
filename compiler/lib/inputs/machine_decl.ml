@@ -81,6 +81,8 @@ let unit_for key =
   | "qubits" | "factories" | "decoders" | "routes" | "max_parallel_gates"
   | "decoder_count" | "decoder_window_rounds" -> "total"
   | "classical_memory" -> "bits"
+  (* a factory contract's preset probability that a delivered state is faulty, in parts per 10^15 *)
+  | "error_rate" -> "ppq"
   | "gate1q_ns" | "gate2q_ns" | "measure_ns" | "reset_ns"
   | "route_latency_ns" | "decoder_latency_ns" | "magic_state_latency_ns"
   | "pauli_frame_update_ns" | "transport_ns" | "ancilla_prep_ns" -> "ns"
@@ -90,14 +92,19 @@ let words text =
   String.map (function '\n' | '\r' | '\t' -> ' ' | c -> c) text
   |> String.split_on_char ' ' |> List.filter (fun s -> s <> "")
 
+(* A probability per state in parts per 10^6, 10^9 or 10^12, kept in parts per 10^15. *)
+let rate_units = [ "ppm", 1_000_000_000; "ppb", 1_000_000; "ppt", 1_000 ]
+
 let quantity key text =
   let expected = unit_for key in
   match words text with
   | [_] -> bad "machine: missing unit (field `%s`)" key
   | [value; unit] ->
-      if not (List.mem unit ["total"; "ns"; "us"; "bits"; "bits/us"; "qubits/us"]) then
+      if not (List.mem unit ["total"; "ns"; "us"; "bits"; "bits/us"; "qubits/us"; "ppq"]
+              || List.mem_assoc unit rate_units) then
         bad "machine: unknown unit `%s` (field `%s`)" unit key;
-      if unit <> expected && not (expected = "ns" && unit = "us") then
+      if unit <> expected && not (expected = "ns" && unit = "us")
+         && not (expected = "ppq" && List.mem_assoc unit rate_units) then
         bad "machine: wrong dimension `%s`; expected %s (field `%s`)" unit expected key;
       let n = match int_of_string_opt value with
         | Some n when n >= 0 && String.for_all (fun c -> c >= '0' && c <= '9') value -> n
@@ -106,10 +113,10 @@ let quantity key text =
          size every maintained block's buffer to nothing. *)
       if key = "decoder_window_rounds" && n = 0 then
         bad "machine: `decoder_window_rounds` must be positive (a decoder keeps at least one round of syndrome history)";
-      if unit = "us" then begin
-        if n > max_int / 1000 then bad "machine: conversion overflow (field `%s`)" key;
-        n * 1000
-      end else n
+      let scale = if unit = "us" then 1000
+        else match List.assoc_opt unit rate_units with Some s -> s | None -> 1 in
+      if n > max_int / scale then bad "machine: conversion overflow (field `%s`)" key;
+      n * scale
   | _ -> bad "machine: expected value and explicit unit (field `%s`)" key
 
 let unique out =

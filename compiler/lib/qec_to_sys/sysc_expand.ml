@@ -116,13 +116,10 @@ let frame_prefix = "logicalFrame"
 (* `fan-ladders`: a ladder helper whose arms fan the check qubit out over a workspace *)
 let fan_prefix = "fanLadder"
 let is_dispatch_helper n = has_prefix ladder_prefix n || has_prefix frame_prefix n || has_prefix fan_prefix n
-(* The |Y+> encoder of the declared code, written once (`dbase`: the fresh block). *)
-let encoder_name = "encodeYPlus"
-let is_encoder_helper n = n = encoder_name
 (* The word walk of a synthesized rotation, per sign and axis shape (a framed gadget). *)
 let is_walk n = has_prefix "synthRot" n
 (* Helpers the compiler introduces, whose header and contract it derives. *)
-let is_derived_helper n = is_dispatch_helper n || is_encoder_helper n
+let is_derived_helper n = is_dispatch_helper n
 let is_local_helper n = is_round_helper n || is_derived_helper n
 
 (* What C2 must validate about one emitted merge: the actual round loop, the
@@ -2045,32 +2042,18 @@ let rec positive_frame_guards (sels : Qec_ast.csel list) (body : Qec_ast.prog) :
       Qec_ast.Seq (without, positive_frame_guards (m :: rest) body)
   | _ -> Qec_ast.Guard (sels, body)
 
-(* The |Y+> encoder depends only on the code: derived and validated once per code
-   (a stabilizer simulation of the whole block, costly on a large code).  Each candidate
-   is validated once: the sparse and shallow encoders validate themselves (and return
-   None when they do not), the elimination encoder here. *)
-let y_plus_memo : (Code.block * Css_prep.gate list) list ref = ref []
-
-(* Optimization `shallow-prep` (off by default): the fully reduced encoder, whose depth is
-   about the largest number of CNOTs on one qubit rather than the number of rows, tried
-   first.  It has more gates than the sparse encoder over the declared checks. *)
-let shallow_prep = ref false
-
-let y_plus_encoder (code : Code.block) : Css_prep.gate list =
-  match List.assq_opt code !y_plus_memo with
-  | Some g -> g
-  | None ->
-      let shallow = if !shallow_prep then Sysc_prep.y_plus_shallow code else None in
-      let gates = match shallow with
-        | Some g -> g
-        | None -> match Sysc_prep.y_plus_sparse code with
-          | Some g -> g
-          | None ->
-              let g = (try Css_prep.y_plus code with Invalid_argument m -> refuse "%s" m) in
-              (match Css_prep.verify_y_plus code g with
-               | Ok () -> g | Error m -> refuse "|Y+> encoder failed validation: %s" m) in
-      y_plus_memo := (code, gates) :: !y_plus_memo;
-      gates
+(* A system request for one resource state (design rule: the machine serves resource states):
+   kind 0 |T>, 1 |CCZ>, 2 |AutoCCZ>, 3 |Y+>, delivered encoded into the [out_q] qubits
+   [site 0 ..] of group [g] by the kind's factory contract, which fixes its workspace, footprint
+   and latency. *)
+let request_state (e : env) (kind : int) ~(out_q : int) (g : string) (site : int -> idx) : prog =
+  let factory = Sysc_machine.factory_for e.machine kind in
+  (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns:(Sysc_machine.magic_hold e.machine kind) factory with
+   | Ok () -> () | Error m -> refuse "%s" m);
+  let wq = Factory_decl.workspace_qubits factory in
+  let w = fresh e "f" in
+  let out = List.init out_q (fun i -> QG (g, site i)) in
+  seq (Def (w, Lit wq, GWork)) (Op (Magic (kind, out, List.init wq (fun i -> QG (w, Lit i)))))
 
 let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog =
   let code = e.code and n = n_of e in
@@ -2078,7 +2061,6 @@ let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog 
   | Qec_ast.PFresh b ->
       require_width "a preparation destination" b (Lit 1);
       let g, off = port_of e b.lo in
-      let q i = QG (g, fold (Add (off, Lit i))) in
       let base = fold (Add (Var (base_var g), off)) in
       let layer = match st with
         | Qec_ast.PSZero ->
@@ -2098,18 +2080,11 @@ let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog 
              | _ -> refuse "transversal |+> needs a positive X-type logical X representative");
             let v = fresh e "rv_h" in
             For (v, Lit 0, Lit n, Op (G1 ("H", QG (g, fold (Add (off, Var v))))))
-        | Qec_ast.PSYPlus ->
-            ignore q;
-            need_helper (lazy (
-              let gates = y_plus_encoder code in
-              let q i = QP (fold (Add (Var "dbase", Lit i))) in
-              { uname = encoder_name; uformals = [ "dbase" ]; uprogram = false
-              ; ubody = seq_all (List.rev (List.rev_map (function
-                  | Css_prep.H i -> Op (G1 ("H", q i)) | Css_prep.S i -> Op (G1 ("S", q i))
-                  | Css_prep.Sdg i -> Op (G1 ("Sdg", q i)) | Css_prep.X i -> Op (G1 ("X", q i))
-                  | Css_prep.Cnot (a, b) -> Op (G2 ("CNOT", q a, q b))) gates)) })) encoder_name;
-            Call (encoder_name, [ base ]) in
-      seq layer (reencode e ~port:true base)
+        | Qec_ast.PSYPlus -> Skip in
+      (match st with
+       (* |Y+> is a resource state: the machine's factory delivers it encoded, as it does |T> *)
+       | Qec_ast.PSYPlus -> request_state e 3 ~out_q:n g (fun i -> fold (Add (off, Lit i)))
+       | _ -> seq layer (reencode e ~port:true base))
   | Qec_ast.PLogical f ->
       let code = factor_code e f in
       let n = code.Code.n in
@@ -2135,16 +2110,10 @@ let expand_magic (e : env) (k : Qec_ast.magic_kind) (count : idx) (dst : Qec_ast
     | Qec_ast.MAutoCczState -> 2, 9 in
   let b = match dst with Some b -> b | None -> refuse "a magic statement names no destination block" in
   require_width "magic destination" b (fold (Mul (count, Lit per_state)));
-  let factory = Sysc_machine.factory_for e.machine kind in
   let out_q = per_state * n_of e in
-  (match Factory_decl.check_request ~output_qubits:out_q ~hold_ns:(Sysc_machine.magic_hold e.machine kind) factory with
-   | Ok () -> () | Error m -> refuse "%s" m);
-  let wq = Factory_decl.workspace_qubits factory in
   let g, off = port_of ~last:(fold (Sub (b.hi, Lit 1))) e b.lo in
   let one (offset : idx) =
-    let w = fresh e "f" in
-    let out = List.init out_q (fun i -> QG (g, fold (Add (off, Add (offset, Lit i))))) in
-    seq (Def (w, Lit wq, GWork)) (Op (Magic (kind, out, List.init wq (fun i -> QG (w, Lit i))))) in
+    request_state e kind ~out_q g (fun i -> fold (Add (off, Add (offset, Lit i)))) in
   match fold count with
   | Lit 0 -> Skip
   | Lit 1 -> one (Lit 0)
@@ -3506,8 +3475,6 @@ let reset () =
   Hashtbl.reset helper_spans;
   cadence_certs := [];
   complementary_readouts := 0;
-  y_plus_memo := [];
-  shallow_prep := false;
   walk_requests := [];
   file_surgery := [];
   layered_windows := false;

@@ -17,6 +17,7 @@ def resourceField (scope key : String) : Except String (String × String) := do
     | "classical_data_bandwidth" => return ("factory_classical_bits_us", key)
     | "qubit_routing_bandwidth" => return ("factory_routing_qubits_us", key)
     | "classical_memory" => return ("factory_classical_memory_bits", key)
+    | "error_rate" => return ("factory_error_rate_ppq", key)
     | _ => throw s!"spec factory: unknown resource `{key}`"
   else
     let scopePrefix := if scope == "program" then "" else scope ++ "_"

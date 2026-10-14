@@ -7,16 +7,20 @@ let base_fields = Contract_fields.(["output_qubits",Count;"workspace_qubits",Cou
   "latency",Time;"gates",Count;"decoders",Count;"classical_data_bandwidth",Bits_per_us;
   "qubit_routing_bandwidth",Qubits_per_us])
 let schema = Contract_fields.schema base_fields
-(* A contract may also promise an upper bound on its own classical memory. The field is
-   optional: a contract that declares it has this schema, with the bound last. *)
-let memory_schema = Contract_fields.(schema (base_fields @ ["classical_memory",Bits]))
-let declares_memory contents =
+(* Two optional fields, after the base fields in this order when declared: an upper bound on the
+   contract's own classical memory, and its preset error rate, the probability that a delivered
+   state is faulty (parts per 10^15; the resource VM sums it over the requests it runs). *)
+let optional_fields = Contract_fields.(["classical_memory",Bits; "error_rate",Ppq])
+let declares key contents =
   List.exists (fun entry -> match String.split_on_char ':' entry with
-    | key :: _ -> String.trim key = "classical_memory" | [] -> false)
+    | k :: _ -> String.trim k = key | [] -> false)
     (String.split_on_char ',' contents)
+let schema_of contents =
+  Contract_fields.schema (base_fields @ List.filter (fun (k, _) -> declares k contents) optional_fields)
 let of_fields = Contract_fields.of_bindings schema
 let fields = Contract_fields.bindings
 let workspace_qubits contract = Contract_fields.get contract "workspace_qubits"
+let error_rate contract = List.assoc_opt "error_rate" (Contract_fields.bindings contract)
 let declaration contract = "spec factory:\n  " ^ Contract_fields.render contract
 let declaration_named name contract = "spec " ^ name ^ ":\n  " ^ Contract_fields.render contract
 
@@ -72,8 +76,7 @@ let of_text_named name text =
             not (String.ends_with ~suffix:"}" body) then
           Machine_decl.bad "factory: expected resource { field: value unit, ... }";
         let contents = String.sub body 10 (String.length body - 11) in
-        let schema = if declares_memory contents then memory_schema else schema in
-        find (Some (Contract_fields.parse schema contents)) rest
+        find (Some (Contract_fields.parse (schema_of contents) contents)) rest
     | _ :: rest -> find found rest in
   find None lines
 

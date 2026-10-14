@@ -39,3 +39,45 @@ case test_unknown_state_is_refused
   of l1
   line 12 |   @1000 ns ancilla[0:2] request_magic state=|Toffoli> with ancilla[3:6]
   expect status=ERROR code=MAGIC_STATE line=12
+
+listing l2
+| machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, error_rate: 100 ppb }
+| spec factory_y:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 2 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, error_rate: 1 ppt }
+| spec program:
+|   resource { qubits: 8 total, runtime: 100000 ns }
+| program[data: 0, ancilla: 6, c: 0, syndrome: 0]:
+|   @0 ns request_ancilla count=2 ancilla[0:1]
+|   @1000 ns ancilla[0] request_magic state=|Y+> with ancilla[2:3]
+|   @6000 ns ancilla[1] request_magic state=|T> with ancilla[4:5]
+|   @11000 ns release_ancilla count=6 ancilla[0:5]
+
+case test_y_uses_factory_y_when_declared
+  of l2
+  note the two contracts differ in their decoders and error rates: the |Y+> request is charged factory_y (1 ppt), the |T> request factory (100 ppb), summed in ppq
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11000 peak_qubits_upper_bound=6 dynamic_instruction_count=4 services=1,1,2,1,1,2 no-findings
+  contains location.opcode_counts.magic error ppq | 100001000
+
+case test_y_without_factory_y_uses_the_t_factory
+  of l2
+  drop 4-5
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11000 peak_qubits_upper_bound=6 dynamic_instruction_count=4 services=1,1,1,1,1,2 no-findings
+  contains location.opcode_counts.magic error ppq | 200000000
+
+case test_y_output_width_is_its_contract
+  of l2
+  line 10 |   @1000 ns ancilla[0:1] request_magic state=|Y+> with ancilla[2:3]
+  expect status=ERROR code=FACTORY_OUTPUT line=10
+
+case test_a_contract_without_error_rate_adds_nothing
+  of l2
+  line 3 |   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=11000
+  contains location.opcode_counts.magic error ppq | 1000
+
+case test_error_rate_is_a_probability_unit
+  of l2
+  line 5 |   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 2 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us, error_rate: 1 ns }
+  expect status=ERROR code=UNIT

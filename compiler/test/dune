@@ -1494,11 +1494,6 @@
  (libraries formalrv_compile))
 
 (test
- (name late_prep)
- (modules late_prep)
- (libraries formalrv_compile))
-
-(test
  (name call_ranges)
  (modules call_ranges)
  (libraries formalrv_compile))
@@ -1509,8 +1504,8 @@
  (libraries formalrv_compile))
 
 (tests
- (names wide_loops guard_windows trip_check_cases)
- (modules wide_loops guard_windows trip_check_cases pipeline_fixture)
+ (names wide_loops guard_windows trip_check_cases late_prep)
+ (modules wide_loops guard_windows trip_check_cases late_prep pipeline_fixture)
  (libraries formalrv_compile))
 
 (test

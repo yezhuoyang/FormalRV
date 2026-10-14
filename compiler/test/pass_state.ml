@@ -22,7 +22,7 @@ let qec = String.concat "\n"
   ; "    stab    Z[0]Z[3]"; "    stab    Z[1]Z[2]Z[4]Z[5]"; "    stab    Z[3]Z[4]Z[6]Z[7]"; "    stab    Z[5]Z[8]"
   ; "    logX[0] X[0]X[3]X[6]"; "    logZ[0] Z[0]Z[1]Z[2]"; ""
   ; "program[LogicData: 0, c: 0, ancilla: 9] (Surface[0] LogicData, Surface[1] LogicalAncilla):"
-  ; "  alloc LogicalAncilla[0,1)"; "  prepare |Y+> -> LogicalAncilla[0,1)"; "" ]
+  ; "  alloc LogicalAncilla[0,1)"; "  prepare |0> -> LogicalAncilla[0,1)"; "" ]
 
 let machine = String.concat ""
   [ "machine { qubits: 32 total, factories: 0 total, max_parallel_gates: 2 total, decoders: 1 total, "

@@ -53,4 +53,21 @@ let () =
   let contract=Contract_fields.parse schema "minimum_time: 2 us, records: 6 total" in
   assert(Contract_fields.bindings contract=["records",6;"minimum_time",2000]);
   assert(Contract_fields.render contract="resource { records: 6 total, minimum_time: 2000 ns }");
-  print_endline "factory representation: one canonical contract drives admission, workspace, scheduling and emitted declarations"
+  (* the preset error rate: optional, written in ppm, ppb, ppt or ppq, kept and printed in ppq *)
+  let base = "output_qubits: 7 total, workspace_qubits: 2 total, latency: 500 ns, gates: 9 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 2 qubits/us" in
+  let rated rate = Factory_decl.of_text_named "factory_y"
+      (Printf.sprintf "spec factory_y:\n  resource { %s, error_rate: %s }" base rate) |> Option.get in
+  assert(Factory_decl.error_rate factory = None);
+  List.iter (fun (text, ppq) ->
+    let c = rated text in
+    assert(Factory_decl.error_rate c = Some ppq);
+    let again = Factory_decl.of_text_named "factory_y" (Factory_decl.declaration_named "factory_y" c) |> Option.get in
+    assert(Factory_decl.fields again = Factory_decl.fields c))
+    [ "2 ppm", 2_000_000_000; "100 ppb", 100_000_000; "544 ppt", 544_000; "54400 ppq", 54_400 ];
+  assert(Factory_decl.declaration_named "factory_y" (rated "1 ppt")
+    = "spec factory_y:\n  resource { " ^ base ^ ", error_rate: 1000 ppq }");
+  refuses (fun () -> rated "5 ns");
+  refuses (fun () -> rated "0.5 ppb");
+  let both = Factory_decl.of_text (Printf.sprintf "spec factory:\n  resource { %s, error_rate: 3 ppq, classical_memory: 64 bits }" base) |> Option.get in
+  assert(List.map fst (Factory_decl.fields both) = List.map fst fields @ [ "classical_memory"; "error_rate" ]);
+  print_endline "factory representation: one canonical contract drives admission, workspace, scheduling and emitted declarations; its optional error rate is kept in parts per 10^15"
