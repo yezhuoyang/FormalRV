@@ -475,6 +475,11 @@ let constant line what a = zint line what (constant_z line what a)
 (* The relational range of an affine value (installed with the symbolic evaluator). *)
 let relational_range : (int -> (string * (int * int)) list -> affine -> (Z.t * Z.t) option) ref =
   ref (fun _ _ _ -> None)
+(* The same for the non-constant part alone (the memo [relational_memo] of Step Y3), and how many
+   times that memo has been emptied: a value read from it stays its value until it is emptied. *)
+let relational_terms_range : (int -> (string * (int * int)) list -> (string * Z.t) list -> (Z.t * Z.t) option) ref =
+  ref (fun _ _ _ -> None)
+let relational_generation = ref 0
 (* The box interval of d, narrowed by triangular step-loop bounds when [decided] fails on it. *)
 let refined_interval line bounds d decided =
   let lo,hi=interval line bounds d in
@@ -924,17 +929,19 @@ let domain_max line bounds p =
 (* Step Y3: the range of the non-constant part, per (terms, bounds); the constant shifts it. *)
 let relational_memo : ((string * Z.t) list * (string * (int * int)) list, (Z.t * Z.t) option) Hashtbl.t =
   Hashtbl.create 4096
+let relational_terms line bounds terms =
+  let key=(terms,bounds) in
+  match Hashtbl.find_opt relational_memo key with
+  | Some r -> r
+  | None ->
+    let r=(try let l,h=rinterval line bounds (poly_of_affine {c=Z.zero;terms}) in Some (q_ceil l, q_floor h)
+           with Error _ -> None) in
+    if Hashtbl.length relational_memo > 200_000 then (Hashtbl.reset relational_memo; incr relational_generation);
+    Hashtbl.replace relational_memo key r; r
+let () = relational_terms_range := relational_terms
 let () = relational_range := (fun line bounds (a:affine) ->
-  if List.exists (fun (v,_) -> Hashtbl.mem relational v) a.terms then (
-    let key=(a.terms,bounds) in
-    let range=match Hashtbl.find_opt relational_memo key with
-      | Some r -> r
-      | None ->
-        let r=(try let l,h=rinterval line bounds (poly_of_affine {a with c=Z.zero}) in Some (q_ceil l, q_floor h)
-               with Error _ -> None) in
-        if Hashtbl.length relational_memo > 200_000 then Hashtbl.reset relational_memo;
-        Hashtbl.replace relational_memo key r; r in
-    Option.map (fun (l,h) -> Z.add l a.c, Z.add h a.c) range)
+  if List.exists (fun (v,_) -> Hashtbl.mem relational v) a.terms then
+    Option.map (fun (l,h) -> Z.add l a.c, Z.add h a.c) (relational_terms line bounds a.terms)
   else None)
 let sum_serial = ref 0
 (* max(0, d) for d affine in one loop symbol with numeric coefficients, as d times an exact floor
@@ -1784,43 +1791,66 @@ let above_cut line bounds (s:site) (t:site) = match s.top with
    [dc] computed here, and [interval] of it is the shifted shape interval; so the refinement is given
    that difference without building it again, and [refined_interval]'s own box test, which would
    recompute the same [lo, hi] that [decided] has just refused, is not repeated. *)
-let shape_memo : ((string*Z.t) list * (string*Z.t) list, Z.t * Z.t * (string*Z.t) list) Hashtbl.t = Hashtbl.create 64
+(* [srel]: the relational range of [sterms] as read from [relational_memo], with the
+   [relational_generation] it was read at ([srel_gen], -1 before it is read). *)
+type shape_memo_entry = {sl:Z.t; sh:Z.t; sterms:(string*Z.t) list; mutable srel_gen:int; mutable srel:(Z.t*Z.t) option}
+let shape_memo : ((string*Z.t) list * (string*Z.t) list, shape_memo_entry) Hashtbl.t = Hashtbl.create 64
 let shape_memo_bounds : (string * (int * int)) list ref = ref []
-let shape_difference line bounds (b:affine) (a:affine) =
+(* The shape part of [b - a] (memoized) and the constant part [dc]: the interval of [b - a] is
+   (l + dc, h + dc). *)
+let shape_part line bounds (b:affine) (a:affine) =
   if bounds != !shape_memo_bounds then (Hashtbl.reset shape_memo; shape_memo_bounds := bounds);
   let dc=limited_z line (Z.sub b.c a.c) in
-  let l,h,terms=match Hashtbl.find_opt shape_memo (b.terms,a.terms) with
+  let r=match Hashtbl.find_opt shape_memo (b.terms,a.terms) with
     | Some r -> r
     | None ->
       let d=combine line (-1) {c=Z.zero;terms=b.terms} {c=Z.zero;terms=a.terms} in
       let l,h=interval line bounds d in
-      let r=(l,h,d.terms) in
+      let r={sl=l;sh=h;sterms=d.terms;srel_gen=(-1);srel=None} in
       Hashtbl.replace shape_memo (b.terms,a.terms) r; r in
-  Z.add l dc,Z.add h dc,{c=dc;terms}
+  dc,r
+let shape_difference line bounds (b:affine) (a:affine) =
+  let dc,r=shape_part line bounds b a in
+  Z.add r.sl dc,Z.add r.sh dc,{c=dc;terms=r.sterms}
 let shape_interval line bounds (b:affine) (a:affine) =
   let lo,hi,_=shape_difference line bounds b a in lo,hi
-let difference_interval refine line bounds (b:affine) (a:affine) decided =
-  let lo,hi,d=shape_difference line bounds b a in
-  if refine && not (decided lo hi) then (
+(* [decided] asked of the box interval (l + dc, h + dc) of [b - a] as [shifted l h dc], the test
+   written with the constants on the other side (l and h can be far larger than dc and the counts,
+   and the sums are then not formed); where it fails and [refine] is set, the triangular
+   refinement as before, and [decided] of the refined interval. *)
+(* The refinement reads [!relational_range] of the difference, which is the relational range of its
+   terms read from [relational_memo] shifted by dc (where a symbol of the terms has relational
+   bounds): that read is kept on the shape's entry and taken again while the memo has not been
+   emptied since, the memo's own value for the same key in the meantime; and decided (max (l, l')
+   + dc) (min (h, h') + dc) is [shifted] of (max (l, l'), min (h, h')). *)
+let difference_decided refine line bounds (b:affine) (a:affine) shifted decided =
+  let dc,r=shape_part line bounds b a in
+  shifted r.sl r.sh dc || (refine && (
     let () = probe_bump "relational refinement" in
-    match !relational_range line bounds d with
-    | Some (l,h) -> Z.max lo l,Z.min hi h
-    | None -> lo,hi)
-  else lo,hi
+    let rel=if List.exists (fun (v,_) -> Hashtbl.mem relational v) r.sterms then (
+        if r.srel_gen = !relational_generation then r.srel else (
+          let x = !relational_terms_range line bounds r.sterms in
+          r.srel <- x; r.srel_gen <- !relational_generation; x))
+      else None in
+    match rel with
+    | Some (l',h') -> shifted (Z.max r.sl l') (Z.min r.sh h') dc
+    | None -> false))
 let sites_disjoint refine line bounds a b =
  if a.reg<>b.reg || Z.equal a.count Z.zero || Z.equal b.count Z.zero then true else
  (if a.base.terms=b.base.terms then
    Z.leq (Z.add a.base.c a.count) b.base.c || Z.leq (Z.add b.base.c b.count) a.base.c else
+ (* lo >= a.count or hi <= -b.count, with lo = l + dc and hi = h + dc *)
  let decided lo hi=Z.geq lo a.count || Z.leq hi (Z.neg b.count) in
- let lo,hi=difference_interval refine line bounds b.base a.base decided in
- decided lo hi) || above_cut line bounds a b || above_cut line bounds b a
+ let shifted l h dc=Z.geq l (Z.sub a.count dc) || Z.leq h (Z.sub (Z.neg b.count) dc) in
+ difference_decided refine line bounds b.base a.base shifted decided) || above_cut line bounds a b || above_cut line bounds b a
 let site_contains refine line bounds outer inner =
  if outer.reg<>inner.reg then false else
  (if outer.base.terms=inner.base.terms then Z.leq outer.base.c inner.base.c &&
    Z.leq (Z.add inner.base.c inner.count) (Z.add outer.base.c outer.count) else
+ (* lo >= 0 and hi <= outer.count - inner.count, with lo = l + dc and hi = h + dc *)
  let decided lo hi=Z.sign lo>=0 && Z.leq hi (Z.sub outer.count inner.count) in
- let lo,hi=difference_interval refine line bounds inner.base outer.base decided in
- decided lo hi)
+ let shifted l h dc=Z.geq l (Z.neg dc) && Z.leq h (Z.sub (Z.sub outer.count inner.count) dc) in
+ difference_decided refine line bounds inner.base outer.base shifted decided)
  && (match outer.top with
      | None -> true
      | Some top -> (try let lo,_=interval line bounds (combine line (-1) top (combine line 1 inner.base (scalar_z inner.count)))
@@ -2073,10 +2103,14 @@ let index_overlapping ?above ?window line bounds ix t =
       else (
         let l,h=shape_interval line bounds {c=Z.zero;terms=g.gterms} {c=Z.zero;terms=t.base.terms} in
         let lo_need=Z.add t.base.c t.count in
+        (* the two bounds of the test below with the shape interval moved to the target's side once:
+           l + s.c >= lo_need is s.c >= lo_need - l, and h + s.c + s.count <= t.c is
+           s.c + s.count <= t.c - h (l and h can be far larger than the constants of the entries) *)
+        let below=Z.sub lo_need l and from=Z.sub t.base.c h in
         let keep acc e =
           let s=e.isite in
           (* disjoint: lo >= t.count or hi <= -s.count, with lo = l + s.c - t.c and hi = h + s.c - t.c *)
-          if Z.geq (Z.add l s.base.c) lo_need || Z.leq (Z.add (Z.add h s.base.c) s.count) t.base.c then acc
+          if Z.geq s.base.c below || Z.leq (Z.add s.base.c s.count) from then acc
           else if t.top=None && s.top=None then e::acc
           else if above_cut line bounds t s || above_cut line bounds s t then acc else e::acc in
         match window with
