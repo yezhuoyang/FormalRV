@@ -1499,6 +1499,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name patch_maintenance)
+ (modules patch_maintenance)
+ (libraries formalrv_compile))
+
+(test
  (name range_census)
  (modules range_census)
  (libraries formalrv_compile))

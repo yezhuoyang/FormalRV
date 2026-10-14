@@ -2321,6 +2321,28 @@ let unit_tail ctx (body : S.prog) : (int * int) list option =
   | ev -> Some (tail_of_events ev)
   | exception Unknown -> None
 
+(* `reserve-maintenance`: the maintenance the VM charges the `patch` requests of a segment of
+   [span] ns whose items start at the given times, as timed loads (start, duration, services, 0):
+   a request's blocks of [block] qubits at [load] each, from the request to the first later
+   release of its base (to [span] when there is none).  With whether a request's size is not a
+   number (it is left out) and the blocks still held at [span]. *)
+let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * int) list)
+    : (int * int * int array * int) list * bool * int =
+  let symbolic = ref false and open_blocks = ref 0 in
+  let held = List.filter_map (fun (it, t) -> match it with
+    | SOp (ReqA (base, n, true), _) ->
+        (match lit n with
+         | Some k ->
+             let blocks = (k + block - 1) / block in
+             let until = match List.find_opt (fun (y, u) -> match y with
+                 | SOp (RelA (b, _, true), _) -> u >= t && fold b = fold base
+                 | _ -> false) xs with
+               | Some (_, u) -> u | None -> open_blocks := !open_blocks + blocks; span in
+             if until > t then Some (t, until - t, Array.map (fun v -> v * blocks) load, 0) else None
+         | None -> symbolic := true; None)
+    | _ -> None) xs in
+  (held, !symbolic, !open_blocks)
+
 (* Do the superposed trips (starts 0, P, 2P, ...) fit every service and the budget? *)
 let superposed (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
   let trips = (span + p - 1) / p + 1 in
@@ -2328,19 +2350,8 @@ let superposed (seg : placed list) (p : int) (span : int) : (int * int * int arr
   let patches = match !patch_maintenance with
     | None -> []
     | Some (block, load) ->
-        List.filter_map (fun x -> match x.p_item with
-          | SOp (ReqA (base, n, true), _) ->
-              (match lit n with
-               | Some k ->
-                   let blocks = (k + block - 1) / block in
-                   let until = match List.find_opt (fun y -> match y.p_item with
-                       | SOp (RelA (b, _, true), _) -> y.p_t >= x.p_t && fold b = fold base
-                       | _ -> false) seg with
-                     | Some y -> y.p_t | None -> span in
-                   if until > x.p_t then Some (x.p_t, until - x.p_t, Array.map (fun v -> v * blocks) load, 0)
-                   else None
-               | None -> None)
-          | _ -> None) seg in
+        let held, _, _ = request_holds ~block ~load span (List.map (fun x -> (x.p_item, x.p_t)) seg) in
+        held in
   List.concat (List.init trips (fun k ->
     List.map (fun x -> (x.p_t + k * p, x.p_dur, x.p_d, x.p_dl)) seg
     @ List.map (fun (t, dur, d, dl) -> (t + k * p, dur, d, dl)) patches))
@@ -2638,6 +2649,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     else (live := None; shadow := None) in
   (* `derive-contracts`: the patch qubits this scope holds now *)
   let patch = ref (Some 0) in
+  (* `reserve-maintenance`: the `patch` blocks this scope holds when a segment starts (None once
+     a patch's size is not a number) *)
+  let held_patches = ref (Some 0) in
   (* `derive-contracts`: a count that is 0 at every called instance *)
   let never (count : idx) = !derive_contracts && Sysc_box.upper (loop_env ()) (fold count) = Some 0 in
   (* `derive-contracts` (C1.4): a loop as the VM charges it: [k] trips in flight and never more
@@ -3073,8 +3087,33 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
             busy_log := (fold (Add (!base, Lit !lo)), fold (Add (!base, Lit !hi))) :: !busy_log
         end
       end;
+      (* `reserve-maintenance`: the VM charges every live `patch` block its maintenance, so C6
+         checks the segment with those loads: each request's blocks until its release, and the
+         blocks held when the segment starts from its start, until the release of a base no
+         request of the segment opened (to the segment's end for the rest) *)
+      let held_loads = match !patch_maintenance with
+        | None -> []
+        | Some (block, load) ->
+            let span = List.fold_left (fun m (_, t, dur, _, _, _) -> max m (t + dur)) 0 !infos in
+            let xs = List.rev_map (fun (it, t, _, _, _, _) -> (it, t)) !infos in
+            let own, symbolic, open_blocks = request_holds ~block ~load span xs in
+            let timed t u b = if u > t && b > 0 then [ (t, u - t, Array.map (fun v -> v * b) load, 0) ] else [] in
+            let opened base t = List.exists (fun (it, u) -> match it with
+              | SOp (ReqA (b, _, true), _) -> u <= t && fold b = fold base | _ -> false) xs in
+            let earlier = List.filter_map (fun (it, t) -> match it with
+              | SOp (RelA (base, n, true), _) when not (opened base t) ->
+                  Some (t, Option.map (fun k -> (k + block - 1) / block) (lit n))
+              | _ -> None) xs in
+            let early = List.concat_map (fun (t, b) -> match b with Some b -> timed 0 t b | None -> []) earlier in
+            (match !held_patches with
+             | Some held0 when not symbolic && List.for_all (fun (_, b) -> b <> None) earlier ->
+                 let released = List.fold_left (fun a (_, b) -> a + Option.value ~default:0 b) 0 earlier in
+                 let rest = max 0 (held0 - released) in
+                 held_patches := Some (rest + open_blocks);
+                 timed 0 span rest @ early @ own
+             | _ -> held_patches := None; early @ own) in
       prof "c6_segment" (fun () -> c6_segment (capacity_of ctx.m)
-        ~budget:(match budget, l0 with Some b, Some l -> Some (b, l) | _ -> None) !timed);
+        ~budget:(match budget, l0 with Some b, Some l -> Some (b, l) | _ -> None) (held_loads @ !timed));
       live := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !live;
       shadow := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !shadow;
       if !restore && !sym_open = 0 then (live := !shadow; restore := false);
