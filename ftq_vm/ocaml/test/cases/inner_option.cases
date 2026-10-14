@@ -121,3 +121,68 @@ case one_statement_of_an_inverse_call
   options --statement 1 --inner 2
   note `call uncompute g(...)` runs the gadget the listing declares as !rev!g, and so does its piece: the second loop, 7 gates
   expect status=RESOURCE_VALIDATED dynamic_instruction_count=7 program_inner=!rev!g:2/2
+
+listing l4
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget g[data: n, ancilla: 4, c: 4, syndrome: 4](n) spans 5250 ns:
+|   for 2 <= p < n step 100*(p + 1) ns:
+|     @50 ns  H  data[p]
+| program[data: 10, ancilla: 4, c: 4, syndrome: 4]:
+|   @0 ns  call g(10)
+
+case trips_of_a_step_loop
+  of l4
+  note the whole program: one call of `g`, a loop of the trips 2..9 with steps 100*(p + 1) ns, a gate 50 ns into each; the loop's last step ends at 5,250 ns, `g`'s declared span
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=8 program_trips=<absent> no-findings
+
+case trips_of_a_step_loop.the_first_part
+  of l4
+  options --statement 1 --inner 1 --trips 0:5
+  note `--trips 0:5` walks the trips 2, 3 and 4 (the part is clipped to the loop's range): 3 gates
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=3 program_inner=g:1/1 program_trips=0:5 no-findings
+
+case trips_of_a_step_loop.the_second_part
+  of l4
+  options --statement 1 --inner 1 --trips 5:100
+  note the trips 5..9: 5 gates; the two parts have the 8 of the loop
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=5 program_trips=5:100 no-findings
+
+case trips_of_a_step_loop.the_second_part_written_out
+  of l4
+  line 8 |   for 5 <= p < n step 100*(p + 1) ns:
+  line 9 |     @50 + (Σ t < 3 . 100*((t + 2) + 1)) ns  H  data[p]
+  note the twin of the case above: the loop from 5, its body moved by the steps of the trips 2, 3 and 4 it leaves out (1,200 ns), gives the same figures without the fields
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=5 program_trips=<absent> no-findings
+
+case trips_of_a_step_loop.the_last_part_keeps_its_time
+  of l4
+  line 7 | gadget g[data: n, ancilla: 4, c: 4, syndrome: 4](n) spans 5249 ns:
+  options --statement 1 --inner 1 --trips 9:10
+  note the last trip alone runs at its own time, from 4,250 ns to 5,250 ns: past a declared span of 5,249 ns, refused as the whole call is
+  expect status=ERROR code=CALL_SPAN
+
+case trips_of_a_step_loop.an_early_part_within_the_span
+  of l4
+  line 7 | gadget g[data: n, ancilla: 4, c: 4, syndrome: 4](n) spans 5249 ns:
+  options --statement 1 --inner 1 --trips 0:5
+  note the first trips end by 1,200 ns: within the span; the refusal is the last part's
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=3 no-findings
+
+case trips_of_a_step_loop.not_a_step_loop
+  of l4
+  line 8 |   for 2 <= p < n every 1000 ns:
+  options --statement 1 --inner 1 --trips 0:5
+  note `--trips` takes a `step` loop only
+  expect status=ERROR code=MODE
+
+case trips_of_a_step_loop.a_body_statement_without_a_time
+  of l4
+  line 9 |     skip
+  options --statement 1 --inner 1 --trips 0:5
+  note a body statement without a time stamp (here `skip`) cannot be moved: refused
+  expect status=ERROR code=MODE

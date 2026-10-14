@@ -4134,6 +4134,14 @@ let only_statement=ref 0
    writes and another reads, the order of their times (CHAIN), and the sums of a contract's profile
    over them. 0: G's whole body. *)
 let only_inner=ref 0
+(* `--trips LO:HI` (with `--inner J`): G's J-th statement is a loop `for A <= v < B step S ns:` whose
+   body statements all have time stamps, and the copy walks its trips max(A, LO) .. min(B, HI) - 1
+   only, each at its own time: the loop is written from X = min(B, max(A, LO)) to min(B, max(X, HI))
+   (the listing's truncated subtraction), and every body statement's stamp is moved by the steps of the
+   trips left out before it, (Σ t < X - A . S[v := t + A]), so trip v starts where the whole loop
+   starts it. What the parts of one loop do not check together is what their trips do side by side
+   (a record one part writes and a later part reads, trips that run at once). "": the whole loop. *)
+let only_trips=ref ""
 (* `--root "G(a, b, ...)"`: the program's body is one call of the gadget G at time 0, with these
    arguments (expressions over the listing's parameters and inputs, as in a call statement). A piece
    for a localized audit of a gadget below the program's top level: G and what it reaches are walked
@@ -4962,6 +4970,8 @@ let interpret source =
      fail 0 "MODE" "--require-specs: --statement walks one statement of the program, not the program";
    if !only_inner<>0 then
      fail 0 "MODE" "--require-specs: --inner walks one statement of a gadget's body, not the gadget";
+   if !only_trips<>"" then
+     fail 0 "MODE" "--require-specs: --trips walks part of a loop, not the loop";
    if !only_root<>"" then
      fail 0 "MODE" "--require-specs: --root walks one call of a gadget, not the program";
    if !memory_tails then
@@ -7800,6 +7810,7 @@ let () =
    "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission";
    "--no-record-order",Arg.Clear record_order,"do not refuse a read of record bits that something written later in the program has written again by then; `protocol_findings.record_rewritten_before_read` only counts them (without this option such a read is refused, RECORD_REWRITTEN, and a loop whose later trips do so is cut to single trips, which are compared)";
    "--record-order",Arg.Set record_order,"the rule of record order, which is the default (kept for command lines that name it)";
+   "--trips",Arg.Set_string only_trips,"with --inner J: walk the J-th statement, a loop `for A <= v < B step S ns:` whose body statements have time stamps, over its trips max(A, LO) .. min(B, HI) - 1 only (\"LO:HI\"), each at its own time: a part of that loop for a localized audit; the verdict then has program_trips";
    "--inner",Arg.Set_int only_inner,"with --statement K: walk only the J-th top-level statement of the body of the gadget that statement calls (1 is the first), as written: a piece of that call for a localized audit; the verdict then has program_inner \"G:J/N\" and is not the listing's (--require-specs refuses it)";
    "--statement",Arg.Set_int only_statement,"walk the program's K-th top-level statement only (1 is the first), as written: a piece of the listing for a localized audit; the verdict then has program_statement \"K/N\" and is not the listing's (--require-specs refuses it)";
    "--memory-tails",Arg.Set memory_tails,"charge a call, and a loop's trip in flight, the storage its body still holds at its age instead of its peak until it ends (docs/design/VM_PEAK_STAIRCASE.md section 9; also FORMALRV_VM_MEMORY_TAILS=1); the verdict then has memory_tails: true";
@@ -7842,13 +7853,17 @@ let () =
     verdict_extras:= !verdict_extras @ ["program_statement",json_string (Printf.sprintf "%d/%d" k n)];
     if k<1 || k>n then fail 0 "MODE" (Printf.sprintf "--statement %d: the program has %d top-level statements" k n);
     {source with body=[List.nth source.body (k-1)]}) in
+  if !only_trips<>"" && !only_inner=0 then fail 0 "MODE" "--trips LO:HI needs --inner J: the loop whose trips are taken";
+  let find_sub t w =
+    let lt=String.length t and lw=String.length w in
+    let rec go i = if i+lw>lt then None else if String.sub t i lw=w then Some i else go (i+1) in go 0 in
   let source=if !only_inner=0 then source else (
     if !only_statement=0 then fail 0 "MODE" "--inner J needs --statement K: the call whose gadget's body is reduced";
     let call=match source.body with [n] when n.children=[] -> n | _ -> fail 0 "MODE" "--inner: the statement is not one call" in
     let text=call.text in
     (* the statement's time stamp and the rest, as the walker reads them: the first unit word after
        a complete expression *)
-    let re=pattern_re "[ 	]+\(ns\|us\|µs\|ms\|s\)[ 	]+" in
+    let re=pattern_re "[ \t]+\\(ns\\|us\\|µs\\|ms\\|s\\)[ \t]+" in
     let unit_word from = match (try Some (Str.search_forward re text from) with Not_found -> None) with
       | Some at -> Some (at,Str.match_end ())
       | None -> None in
@@ -7876,10 +7891,64 @@ let () =
     let copy=gname^"~inner" in
     if List.mem_assoc copy source.gadgets || List.mem_assoc copy source.specs then
       fail call.line "MODE" ("--inner: the listing already names "^copy);
+    let stmt=List.nth g.body (j-1) in
+    let stmt=if !only_trips="" then stmt else (
+      let lo,hi=match String.split_on_char ':' !only_trips with
+        | [a;b] -> trim a,trim b
+        | _ -> fail 0 "MODE" "--trips takes LO:HI" in
+      ignore (natural_z 0 lo); ignore (natural_z 0 hi);
+      let t=stmt.text in
+      let form ()=fail stmt.line "MODE" "--trips: the statement is not a loop `for A <= v < B step S ns:` whose body statements have time stamps" in
+      if not (starts "for " t) || not (ends " ns:" t) || stmt.children=[] then form ();
+      let after_for=sub t 4 (String.length t) in
+      let i_le=match find_sub after_for " <= " with Some i -> i | None -> form () in
+      let a=sub after_for 0 i_le and rest=sub after_for (i_le+4) (String.length after_for) in
+      let i_lt=match find_sub rest " < " with Some i -> i | None -> form () in
+      let v=trim (sub rest 0 i_lt) and rest=sub rest (i_lt+3) (String.length rest) in
+      let i_step=match find_sub rest " step " with Some i -> i | None -> form () in
+      if find_sub rest " every "<>None then form ();
+      let b=sub rest 0 i_step and step=sub rest (i_step+6) (String.length rest-4) in
+      let ident c=match c with 'a'..'z'|'A'..'Z'|'0'..'9'|'_'|'\'' -> true | _ -> false in
+      if v="" || not (String.for_all ident v) then form ();
+      let binder="rv_trips_skip" in
+      if find_sub step binder<>None then form ();
+      (* S with the loop's index written as t + A *)
+      let subst e=
+        let n=String.length e and buf=Buffer.create (String.length e+64) in
+        let i=ref 0 in
+        while !i<n do
+          if ident e.[!i] then (
+            let j=ref !i in while !j<n && ident e.[!j] do incr j done;
+            let w=String.sub e !i (!j - !i) in
+            Buffer.add_string buf (if w=v then "("^binder^" + ("^a^"))" else w); i:= !j)
+          else (Buffer.add_char buf e.[!i]; incr i)
+        done; Buffer.contents buf in
+      let mx=Printf.sprintf "%s + ((%s) - %s)" lo a lo in
+      let x=Printf.sprintf "(%s) - ((%s) - (%s))" mx mx b in
+      let my=Printf.sprintf "%s + ((%s) - %s)" hi x hi in
+      let y=Printf.sprintf "(%s) - ((%s) - (%s))" my my b in
+      let offset=Printf.sprintf "(Σ %s < (%s) - (%s) . %s)" binder x a (subst step) in
+      let children=List.map (fun (c:node) ->
+        let ct=c.text in
+        if not (starts "@" ct) then form ();
+        let re=pattern_re "[ \t]+\\(ns\\|us\\|µs\\|ms\\|s\\)[ \t]+" in
+        let unit_word from = match (try Some (Str.search_forward re ct from) with Not_found -> None) with
+          | Some at -> Some (at,Str.matched_group 1 ct,Str.match_end ())
+          | None -> None in
+        let rec complete = function
+          | None -> form ()
+          | Some (at,u,after) ->
+            if (try ignore (expression c.line (trim (sub ct 1 at))); true with Error _ -> false) then (at,u,after)
+            else complete (unit_word (at+1)) in
+        let at,u,after=complete (unit_word 1) in
+        if u<>"ns" then form ();
+        {c with text=Printf.sprintf "@(%s) + (%s) ns  %s" (trim (sub ct 1 at)) offset (sub ct after (String.length ct))}) stmt.children in
+      verdict_extras:= !verdict_extras @ ["program_trips",json_string !only_trips];
+      {stmt with text=Printf.sprintf "for %s <= %s < %s step %s ns:" x v y step; children}) in
     (* the copy keeps G's printed contract, against which the part is checked as G's body would be *)
     let specs=match List.assoc_opt gname source.specs with Some sp -> (copy,sp)::source.specs | None -> source.specs in
     {source with body=[{call with text=head^"call "^copy^"("^args}]; specs;
-      gadgets=(copy,{g with name=copy;body=[List.nth g.body (j-1)]})::source.gadgets}) in
+      gadgets=(copy,{g with name=copy;body=[stmt]})::source.gadgets}) in
   let source=if !only_root="" then source else (
     (* `--root @FILE`: the call is the file's text (a compiled listing's argument expressions can
        be longer than a command line) *)
