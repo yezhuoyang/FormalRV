@@ -36,6 +36,26 @@ let ck_n = ref 0 and ck_t = ref 0.0 and ck_len = ref 0 and ck_max = ref 0 and ck
    Two structurally equal expressions are equal values, so they may share a key (an expression
    too large for a normal form is otherwise keyed by its physical identity). *)
 let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
+(* `(x - a) - b` is `x - (a + b)` for literals a, b under truncated subtraction, and `fold` keeps
+   the nest: one value, two spellings (P5 wrote a fresh |Y+> block of Gidney2025's `gidneyCompare`
+   at `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`), so they get one key *)
+let rec merge_monus (e : idx) : idx = match e with
+  | Sub (a, Lit b) when b >= 0 ->
+      (match merge_monus a with
+       | Sub (x, Lit c) when c >= 0 -> Sub (x, Lit (Gexpr.checked_add c b))
+       | a' -> Sub (a', Lit b))
+  | Sub (a, b) -> Sub (merge_monus a, merge_monus b)
+  | Add (a, b) -> Add (merge_monus a, merge_monus b)
+  | Mul (a, b) -> Mul (merge_monus a, merge_monus b)
+  | Pow (a, b) -> Pow (merge_monus a, merge_monus b)
+  | Div (a, b) -> Div (merge_monus a, merge_monus b)
+  | Mod (a, b) -> Mod (merge_monus a, merge_monus b)
+  | Arr (n, a) -> Arr (n, merge_monus a)
+  | TableMax (n, a) -> TableMax (n, merge_monus a)
+  | IfLt (a, b, c, d) -> IfLt (merge_monus a, merge_monus b, merge_monus c, merge_monus d)
+  | RecBand (a, b, c) -> RecBand (merge_monus a, merge_monus b, merge_monus c)
+  | Sum (v, a, b) -> Sum (v, merge_monus a, merge_monus b)
+  | Lit _ | Var _ -> e
 let ck (e : idx) : string =
   let t0 = if ck_stats then Unix.gettimeofday () else 0.0 in
   (* a variable, a literal, or a variable plus a nonzero literal is its own fold, so it is looked
@@ -48,7 +68,7 @@ let ck (e : idx) : string =
   let r = match Hashtbl.find_opt ck_memo f with
     | Some k -> k
     | None ->
-        let k = Sysc_lin.canon_key f in
+        let k = Sysc_lin.canon_key (fold (merge_monus f)) in
         if Hashtbl.length ck_memo > 200_000 then Hashtbl.reset ck_memo;
         Hashtbl.replace ck_memo f k; k in
   if ck_stats then begin

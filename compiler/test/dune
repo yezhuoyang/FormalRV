@@ -1504,6 +1504,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name keep_monus)
+ (modules keep_monus)
+ (libraries formalrv_compile))
+
+(test
  (name range_census)
  (modules range_census)
  (libraries formalrv_compile))
