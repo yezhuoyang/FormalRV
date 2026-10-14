@@ -133,7 +133,7 @@ One prime, by kind: lookups 9.93 s (13.24 s before), additions 8.18 s, measured 
 |---|---|---|
 | `local_q1054k.machine` | the point before's machine with 1,054,000 qubits and the corrected factory workspaces | `1412e8d0f23192ad20770bb32aaed25b` |
 | `Gidney2025.qec/` | the cold `.qec`, its carried preconditions under the lowered names | `a6fb7ae504c095dbbba02611358b5c72` |
-| `Gidney2025.sysprog/` | the listing as compiled | `6f59542cc8369d95b3f739b709e27935` |
+| `../../../Gidney2025.sysprog/` (the audit root) | the listing as compiled | `6f59542cc8369d95b3f739b709e27935` |
 | `vm_local_q1054k_3b077728_memory_tails.json` | the VM's verdict in the mode: `RESOURCE_VALIDATED` | |
 
 `gadgets.sysspec` is `../Counterfactual_q1051k_ws/`'s; the instance is `../Instance/rsa2048.inputs` (md5
@@ -159,7 +159,7 @@ From the repository root, with `N=FormalRV/Audit/Gidney2025/Resource/Inputs/Inst
          --maintenance background --point $N -o g25.sysprog \
          --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,heavy-route,cell-decode,memory-tails,late-prep,wide-loops,guard-windows
 
-   The result is byte for byte the listing of this folder (md5 above).
+   The result is byte for byte the listing at the audit root (md5 above).
 
 3. **The VM verdict** (about 6.5 min, 6 GB with `o=60`):
 
