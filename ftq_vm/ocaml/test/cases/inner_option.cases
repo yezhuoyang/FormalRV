@@ -17,47 +17,19 @@ listing l1
 case one_statement_of_a_call
   of l1
   note the whole program, for the cases below: a gate, then one call of `g`, whose body is two loops over the qubits 0..2 and 3..9; 11 gates, the call's declared span over at 3,100 ns
-  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=11 program_inner=<absent> program_trips=<absent> no-findings
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=11 program_inner=<absent> no-findings
 
 case one_statement_of_a_call.the_first
   of l1
   options --statement 2 --inner 1
   note `--inner 1` with `--statement 2`: the second statement calls `g`, and `g`'s body is reduced to its first loop, as written: 3 gates. The verdict says which piece it is
-  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=3 program_statement=2/2 program_inner=g:1/2 program_trips=<absent> no-findings
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=3 program_statement=2/2 program_inner=g:1/2 no-findings
 
 case one_statement_of_a_call.the_second
   of l1
   options --statement 2 --inner 2
   note the second loop: 7 gates; the two pieces together have the 10 gates of the call
   expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=7 program_statement=2/2 program_inner=g:2/2 no-findings
-
-case one_statement_of_a_call.some_trips
-  of l1
-  options --statement 2 --inner 2 --trips 5:8
-  note `--trips 5:8` walks the trips 5, 6 and 7 of that loop only: 3 gates
-  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=3 program_inner=g:2/2 program_trips=5:8 no-findings
-
-case one_statement_of_a_call.some_trips_written_out
-  of l1
-  line 8 |   for 5 + ((n - (n - 3)) - 5) <= i < 8 - (8 - (n)) step 100 ns:
-  line 9 |     @0 ns  H  data[i]
-  line 10 |   skip
-  line 11 |   skip
-  line 13 |   skip
-  note the twin of the case above: the listing with the program's first statement and `g`'s first loop taken out by hand and the second loop's bounds written as `--trips 5:8` writes them gives the same figures, without the fields
-  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=3 program_statement=<absent> program_inner=<absent> program_trips=<absent> no-findings
-
-case one_statement_of_a_call.trips_beyond_the_loop
-  of l1
-  options --statement 2 --inner 2 --trips 0:100
-  note the part is clipped to the loop's own range: max(3, 0) .. min(10, 100), all 7 trips
-  expect status=RESOURCE_VALIDATED dynamic_instruction_count=7 program_trips=0:100 no-findings
-
-case one_statement_of_a_call.no_trips
-  of l1
-  options --statement 2 --inner 2 --trips 8:5
-  note an empty part: no gate
-  expect status=RESOURCE_VALIDATED dynamic_instruction_count=0 no-findings
 
 case one_statement_of_a_call.no_such_statement
   of l1
@@ -77,14 +49,75 @@ case one_statement_of_a_call.without_a_statement
   note `--inner` reduces the body of the gadget a chosen statement calls; without `--statement` there is none
   expect status=ERROR code=MODE line=0
 
-case one_statement_of_a_call.trips_without_inner
-  of l1
-  options --statement 2 --trips 5:8
-  note `--trips` takes part of the loop `--inner` chooses
-  expect status=ERROR code=MODE line=0
-
 case one_statement_of_a_call.not_under_require_specs
   of l1
-  options --statement 2 --inner 2 --trips 5:8 --require-specs
+  options --statement 2 --inner 2 --require-specs
   note a piece is not the listing, and `--require-specs` refuses it
   expect status=ERROR code=MODE line=0
+
+case one_statement_of_a_call.the_second_written_out
+  of l1
+  line 8 |   skip
+  line 9 |   skip
+  line 13 |   skip
+  note the twin of `--statement 2 --inner 2`: the listing with the program's first statement and `g`'s first loop taken out by hand gives the same figures, without the fields (the loop keeps its time: a loop without a time stamp starts with its frame)
+  expect status=RESOURCE_VALIDATED runtime_upper_bound_ns=3100 peak_qubits_upper_bound=10 dynamic_instruction_count=7 program_statement=<absent> program_inner=<absent> no-findings
+
+case one_statement_of_a_call.span_kept
+  of l1
+  line 7 | gadget g[data: n, ancilla: 4, c: 8, syndrome: 4](n) spans 600 ns:
+  options --statement 2 --inner 2
+  note the part runs on the call's clock: its seven trips end at 700 ns, past `g`'s declared span of 600 ns, and the piece refuses as the whole call does (the copy of `g` keeps its span)
+  expect status=ERROR code=CALL_SPAN
+
+listing l2
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget g[data: 3, ancilla: 4, c: 8, syndrome: 4](n) spans 5000 ns:
+|   for 0 <= k < 1 - (1 - n) every 0 ns:
+|     @0 ns  call g(n - 1)
+|   @0 ns  H  data[3 - n]
+| program[data: 3, ancilla: 4, c: 8, syndrome: 4]:
+|   @0 ns  call g(2)
+
+case one_statement_of_a_recursive_call
+  of l2
+  note `g(n)` calls `g(n - 1)` while n > 0, then a gate on data[3 - n]: the innermost call, g(0), names data[3] of 3, and the whole program is refused
+  expect status=ERROR code=REGISTER_BOUNDS
+
+case one_statement_of_a_recursive_call.the_recursion
+  of l2
+  options --statement 1 --inner 1
+  note the piece is the recursive loop of the top call; the calls it makes are of `g`, whose body is whole, so the innermost call refuses as in the whole program
+  expect status=ERROR code=REGISTER_BOUNDS
+
+case one_statement_of_a_recursive_call.the_gate
+  of l2
+  options --statement 1 --inner 2
+  note the top call's gate alone, on data[1]: 1 gate
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=1 program_inner=g:2/2
+
+listing l3
+| machine { qubits: 16 total, factories: 2 total, max_parallel_gates: 4 total, decoders: 4 total, classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 8 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }
+| spec factory:
+|   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
+| maintenance none
+| spec program:
+|   resource { qubits: 16 total, runtime: 100000 ns }
+| gadget !rev!g[data: n, ancilla: 4, c: 8, syndrome: 4](n) spans 3000 ns:
+|   for 0 <= i < n - (n - 3) step 100 ns:
+|     @0 ns  H  data[i]
+|   for n - (n - 3) <= i < n step 100 ns:
+|     @0 ns  H  data[i]
+| program[data: 10, ancilla: 4, c: 8, syndrome: 4]:
+|   @(1 + 99) ns  call uncompute g(10)
+
+case one_statement_of_an_inverse_call
+  of l3
+  options --statement 1 --inner 2
+  note `call uncompute g(...)` runs the gadget the listing declares as !rev!g, and so does its piece: the second loop, 7 gates
+  expect status=RESOURCE_VALIDATED dynamic_instruction_count=7 program_inner=!rev!g:2/2
