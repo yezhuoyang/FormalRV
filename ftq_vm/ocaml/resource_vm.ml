@@ -4124,7 +4124,7 @@ let only_statement=ref 0
    reduced to its J-th top-level statement (1 is the first), as written and at its own time: a piece of
    that call for a localized audit (one range loop of a transform, say). Everything else is as for
    `--statement`: the gadgets the statement reaches are walked with the arguments it gives them, the
-   verdict is that reduced program's and carries `program_inner` ("G J/N"), and `--require-specs`
+   verdict is that reduced program's and carries `program_inner` ("G:J/N"), and `--require-specs`
    refuses the option. G's body is reduced wherever the piece calls G. 0: G's whole body. *)
 let only_inner=ref 0
 (* `--trips LO:HI` (with `--inner J`): the J-th statement is a loop `for A <= v < B ...`, and it is walked
@@ -7802,7 +7802,7 @@ let () =
    "--no-record-order",Arg.Clear record_order,"do not refuse a read of record bits that something written later in the program has written again by then; `protocol_findings.record_rewritten_before_read` only counts them (without this option such a read is refused, RECORD_REWRITTEN, and a loop whose later trips do so is cut to single trips, which are compared)";
    "--record-order",Arg.Set record_order,"the rule of record order, which is the default (kept for command lines that name it)";
    "--trips",Arg.Set_string only_trips,"with --inner J: walk the J-th statement, a loop `for A <= v < B`, over [max(A, LO), min(B, HI)) only (\"LO:HI\"): a part of that loop for a localized audit; the verdict then has program_trips";
-   "--inner",Arg.Set_int only_inner,"with --statement K: walk only the J-th top-level statement of the body of the gadget that statement calls (1 is the first), as written: a piece of that call for a localized audit; the verdict then has program_inner \"G J/N\" and is not the listing's (--require-specs refuses it)";
+   "--inner",Arg.Set_int only_inner,"with --statement K: walk only the J-th top-level statement of the body of the gadget that statement calls (1 is the first), as written: a piece of that call for a localized audit; the verdict then has program_inner \"G:J/N\" and is not the listing's (--require-specs refuses it)";
    "--statement",Arg.Set_int only_statement,"walk the program's K-th top-level statement only (1 is the first), as written: a piece of the listing for a localized audit; the verdict then has program_statement \"K/N\" and is not the listing's (--require-specs refuses it)";
    "--memory-tails",Arg.Set memory_tails,"charge a call, and a loop's trip in flight, the storage its body still holds at its age instead of its peak until it ends (docs/design/VM_PEAK_STAIRCASE.md section 9; also FORMALRV_VM_MEMORY_TAILS=1); the verdict then has memory_tails: true";
    "--root",Arg.Set_string only_root,"walk one call of a gadget as the program: \"G(argument, ...)\" at time 0, arguments as in a call statement, or @FILE holding that text (a piece for a localized audit of a gadget below the top level); the verdict then has program_root and is not the listing's (--require-specs refuses it)";
@@ -7844,6 +7844,7 @@ let () =
     verdict_extras:= !verdict_extras @ ["program_statement",json_string (Printf.sprintf "%d/%d" k n)];
     if k<1 || k>n then fail 0 "MODE" (Printf.sprintf "--statement %d: the program has %d top-level statements" k n);
     {source with body=[List.nth source.body (k-1)]}) in
+  if !only_trips<>"" && !only_inner=0 then fail 0 "MODE" "--trips LO:HI needs --inner J: the loop whose trips are taken";
   let source=if !only_inner=0 then source else (
     if !only_statement=0 then fail 0 "MODE" "--inner J needs --statement K: the call whose gadget's body is reduced";
     let call=match source.body with [n] when n.children=[] -> n | _ -> fail 0 "MODE" "--inner: the statement is not one call" in
@@ -7859,7 +7860,7 @@ let () =
     let g=match List.assoc_opt name source.gadgets with Some g -> g | None -> fail call.line "MODE" ("--inner: the listing has no gadget "^name) in
     let n=List.length g.body and j= !only_inner in
     if j<1 || j>n then fail call.line "MODE" (Printf.sprintf "--inner %d: %s has %d top-level statements" j name n);
-    verdict_extras:= !verdict_extras @ ["program_inner",json_string (Printf.sprintf "%s %d/%d" name j n)];
+    verdict_extras:= !verdict_extras @ ["program_inner",json_string (Printf.sprintf "%s:%d/%d" name j n)];
     let stmt=List.nth g.body (j-1) in
     let stmt=if !only_trips="" then stmt else (
       let lo,hi=match String.split_on_char ':' !only_trips with
