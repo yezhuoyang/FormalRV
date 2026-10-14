@@ -4120,6 +4120,19 @@ let require_specs=ref false
    verdict of that reduced program, not of the listing: it carries `program_statement` ("K/N"), and
    `--require-specs` refuses the option. 0: the whole program. *)
 let only_statement=ref 0
+(* `--inner J` (with `--statement K`): the K-th statement is one call of a gadget G, and G's body is
+   reduced to its J-th top-level statement (1 is the first), as written and at its own time: a piece of
+   that call for a localized audit (one range loop of a transform, say). Everything else is as for
+   `--statement`: the gadgets the statement reaches are walked with the arguments it gives them, the
+   verdict is that reduced program's and carries `program_inner` ("G J/N"), and `--require-specs`
+   refuses the option. G's body is reduced wherever the piece calls G. 0: G's whole body. *)
+let only_inner=ref 0
+(* `--trips LO:HI` (with `--inner J`): the J-th statement is a loop `for A <= v < B ...`, and it is walked
+   over [max(A, LO), min(B, HI)) only, written `LO + (A - LO) <= v < HI - (HI - B)` with the listing's
+   truncated subtraction: always a part of the loop's own range, whatever its bounds evaluate to. The
+   trips of that part run from the loop's start, so its times are shifted; the verdict carries
+   `program_trips` ("LO:HI"). "": the whole loop. *)
+let only_trips=ref ""
 (* `--root "G(a, b, ...)"`: the program's body is one call of the gadget G at time 0, with these
    arguments (expressions over the listing's parameters and inputs, as in a call statement). A piece
    for a localized audit of a gadget below the program's top level: G and what it reaches are walked
@@ -4946,6 +4959,10 @@ let interpret source =
      fail 0 "MODE" "--require-specs: FORMALRV_VM_ACTUAL_SERVICES=1 charges callers measured services, not the printed contracts";
    if !only_statement<>0 then
      fail 0 "MODE" "--require-specs: --statement walks one statement of the program, not the program";
+   if !only_inner<>0 then
+     fail 0 "MODE" "--require-specs: --inner walks one statement of a gadget's body, not the gadget";
+   if !only_trips<>"" then
+     fail 0 "MODE" "--require-specs: --trips walks part of a loop, not the loop";
    if !only_root<>"" then
      fail 0 "MODE" "--require-specs: --root walks one call of a gadget, not the program";
    if !memory_tails then
@@ -7784,6 +7801,8 @@ let () =
    "--validate-resources",Arg.Set validate_resources,"require compositional allocation and exclusive-use admission";
    "--no-record-order",Arg.Clear record_order,"do not refuse a read of record bits that something written later in the program has written again by then; `protocol_findings.record_rewritten_before_read` only counts them (without this option such a read is refused, RECORD_REWRITTEN, and a loop whose later trips do so is cut to single trips, which are compared)";
    "--record-order",Arg.Set record_order,"the rule of record order, which is the default (kept for command lines that name it)";
+   "--trips",Arg.Set_string only_trips,"with --inner J: walk the J-th statement, a loop `for A <= v < B`, over [max(A, LO), min(B, HI)) only (\"LO:HI\"): a part of that loop for a localized audit; the verdict then has program_trips";
+   "--inner",Arg.Set_int only_inner,"with --statement K: walk only the J-th top-level statement of the body of the gadget that statement calls (1 is the first), as written: a piece of that call for a localized audit; the verdict then has program_inner \"G J/N\" and is not the listing's (--require-specs refuses it)";
    "--statement",Arg.Set_int only_statement,"walk the program's K-th top-level statement only (1 is the first), as written: a piece of the listing for a localized audit; the verdict then has program_statement \"K/N\" and is not the listing's (--require-specs refuses it)";
    "--memory-tails",Arg.Set memory_tails,"charge a call, and a loop's trip in flight, the storage its body still holds at its age instead of its peak until it ends (docs/design/VM_PEAK_STAIRCASE.md section 9; also FORMALRV_VM_MEMORY_TAILS=1); the verdict then has memory_tails: true";
    "--root",Arg.Set_string only_root,"walk one call of a gadget as the program: \"G(argument, ...)\" at time 0, arguments as in a call statement, or @FILE holding that text (a piece for a localized audit of a gadget below the top level); the verdict then has program_root and is not the listing's (--require-specs refuses it)";
@@ -7825,6 +7844,43 @@ let () =
     verdict_extras:= !verdict_extras @ ["program_statement",json_string (Printf.sprintf "%d/%d" k n)];
     if k<1 || k>n then fail 0 "MODE" (Printf.sprintf "--statement %d: the program has %d top-level statements" k n);
     {source with body=[List.nth source.body (k-1)]}) in
+  let source=if !only_inner=0 then source else (
+    if !only_statement=0 then fail 0 "MODE" "--inner J needs --statement K: the call whose gadget's body is reduced";
+    let call=match source.body with [n] when n.children=[] -> n | _ -> fail 0 "MODE" "--inner: the statement is not one call" in
+    let text=call.text in
+    let find_sub t w =
+      let lt=String.length t and lw=String.length w in
+      let rec go i = if i+lw>lt then None else if String.sub t i lw=w then Some i else go (i+1) in go 0 in
+    let name=match find_sub text "call " with
+      | Some i -> (let r=sub text (i+5) (String.length text) in
+          match String.index_opt r '(' with Some j -> trim (String.sub r 0 j) | None -> "")
+      | None -> "" in
+    if name="" then fail call.line "MODE" "--inner: the statement is not a call of a gadget";
+    let g=match List.assoc_opt name source.gadgets with Some g -> g | None -> fail call.line "MODE" ("--inner: the listing has no gadget "^name) in
+    let n=List.length g.body and j= !only_inner in
+    if j<1 || j>n then fail call.line "MODE" (Printf.sprintf "--inner %d: %s has %d top-level statements" j name n);
+    verdict_extras:= !verdict_extras @ ["program_inner",json_string (Printf.sprintf "%s %d/%d" name j n)];
+    let stmt=List.nth g.body (j-1) in
+    let stmt=if !only_trips="" then stmt else (
+      let lo,hi=match String.split_on_char ':' !only_trips with
+        | [a;b] -> natural_z 0 a,natural_z 0 b
+        | _ -> fail 0 "MODE" "--trips takes LO:HI" in
+      let t=stmt.text in
+      let fail_form ()=fail stmt.line "MODE" "--trips: the statement is not a loop `for A <= v < B ...`" in
+      if not (starts "for " t) then fail_form ();
+      let after_for=sub t 4 (String.length t) in
+      let i_le=match find_sub after_for " <= " with Some i -> i | None -> fail_form () in
+      let a=sub after_for 0 i_le and rest=sub after_for (i_le+4) (String.length after_for) in
+      let i_lt=match find_sub rest " < " with Some i -> i | None -> fail_form () in
+      let v=sub rest 0 i_lt and rest=sub rest (i_lt+3) (String.length rest) in
+      let i_end=match find_sub rest " step ", find_sub rest " every " with
+        | Some i, Some k -> min i k | Some i, None | None, Some i -> i
+        | None, None -> if ends ":" rest then String.length rest-1 else fail_form () in
+      let b=sub rest 0 i_end and tail=sub rest i_end (String.length rest) in
+      verdict_extras:= !verdict_extras @ ["program_trips",json_string !only_trips];
+      {stmt with text=Printf.sprintf "for %s + ((%s) - %s) <= %s < %s - (%s - (%s))%s"
+         (Z.to_string lo) a (Z.to_string lo) v (Z.to_string hi) (Z.to_string hi) b tail}) in
+    {source with gadgets=List.map (fun (k,(x:gadget)) -> if k=name then k,{x with body=[stmt]} else k,x) source.gadgets}) in
   let source=if !only_root="" then source else (
     (* `--root @FILE`: the call is the file's text (a compiled listing's argument expressions can
        be longer than a command line) *)
