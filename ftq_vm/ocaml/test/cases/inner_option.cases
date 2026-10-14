@@ -201,3 +201,19 @@ case trips_of_a_step_loop.a_body_statement_without_a_time
   options --statement 1 --inner 1 --trips 0:5
   note a body statement without a time stamp (here `skip`) cannot be moved: refused
   expect status=ERROR code=MODE
+
+case trips_of_a_step_loop.bounds_naming_the_index
+  of l4
+  line 8 |   for 2 <= n < n step 100*(n + 1) ns:
+  line 9 |     @50 ns  H  data[n]
+  options --statement 1 --inner 1 --trips 5:100
+  note the loop's index `n` shadows the formal `n` its bound reads: the bounds, pasted into the body's time stamps, would read the index there; refused
+  expect status=ERROR code=MODE
+
+case trips_of_a_step_loop.a_name_spelled_as_the_sums_binder
+  of l4
+  line 7 | gadget g[data: rv_trips_skip, ancilla: 4, c: 4, syndrome: 4](rv_trips_skip) spans 5250 ns:
+  line 8 |   for 2 <= p < rv_trips_skip step 100*(p + 1) ns:
+  options --statement 1 --inner 1 --trips 5:100
+  note a loop that names `rv_trips_skip`, the binder of the sum that moves the body: refused
+  expect status=ERROR code=MODE

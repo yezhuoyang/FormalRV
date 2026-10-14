@@ -7929,7 +7929,16 @@ let () =
       let ident c=match c with 'a'..'z'|'A'..'Z'|'0'..'9'|'_'|'\'' -> true | _ -> false in
       if v="" || not (String.for_all ident v) then form ();
       let binder="rv_trips_skip" in
-      if find_sub step binder<>None then form ();
+      (* the move is pasted into the body's time stamps, where the loop's index is bound: A or B
+         naming an outer value spelled as the index would be captured, as would any name spelled
+         as the sum's binder; both are refused *)
+      let names_word e w=
+        let n=String.length e and lw=String.length w in
+        let rec go i=i+lw<=n && ((String.sub e i lw=w && (i=0 || not (ident e.[i-1])) && (i+lw=n || not (ident e.[i+lw]))) || go (i+1)) in
+        go 0 in
+      let rec texts (n:node)=n.text :: List.concat_map texts n.children in
+      if List.exists (fun e -> find_sub e binder<>None) (texts stmt) || names_word a v || names_word b v then
+        fail stmt.line "MODE" ("--trips: the loop's bounds name its index "^v^", or the loop names "^binder);
       (* S with the loop's index written as t + A *)
       let subst e=
         let n=String.length e and buf=Buffer.create (String.length e+64) in
