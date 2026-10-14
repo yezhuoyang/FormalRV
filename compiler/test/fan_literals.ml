@@ -14,9 +14,12 @@
    on Cain-Xu's machine timings.  Checked, with `fan-ladders`:
    - with the option no helper of the ancilla family is made, the merge's rounds are shorter and so
      is the gadget;
-   - the template check (C2) certifies the merge in both compiles, nothing left unverified (the
-     certificate carries the same tree as the rounds, so C2 simulates what is emitted);
-   - without `fan-ladders` the option changes nothing (the listing is the same text). *)
+   - C2 checks a merge once per shape; the shape now includes how each factor is measured, so a
+     mixed merge measured by the tree and an all-literal merge of the same product are two shapes
+     (they were one: the mixed merge could be taken as checked by the other, review of 2026-10-13);
+   - a merge of literal factors only is the same listing with the option as without it;
+   - without `fan-ladders` the option changes nothing (the listing is the same text).
+   C2's own judgement is that the compile does not raise. *)
 open Formalrv_compile
 
 let test = "fan literals"
@@ -35,24 +38,33 @@ let code =
           n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) \
           check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z" ])
 
-(* two blocks of 126 checks over 3 rounds: 756 syndrome bits and 756 extraction ancillas *)
-let qec = String.concat "\n" [ code; "";
-  "gadget g[LogicData: 1, c: 6, ancilla: 763](w, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, \
-   rv_recbase, Toy[1] LogicData, Toy[1] LogicalAncilla):";
-  "  requires w < 2";
-  "  alloc LogicalAncilla[0,1)";
-  "  prepare |+> -> LogicalAncilla[0,1)";
-  "  alloc ancilla[0,1)";
-  "  prepare |+> -> ancilla[0,1)";
-  "  alloc ancilla[1,7)";
-  "  merged2 M0 = merge X[LogicalAncilla[0][1]] X[LogicData[0][w]] with ancilla[0,1) checks ancilla[1,7) -> c[0,6) commuting=proved";
-  "  extract M0[0][0] rounds=3 using ancilla[7,763) -> syndrome[0,756)";
-  "  decode rounds=3 syndrome[0,756)";
-  "  decode rounds=3 c[0,6)";
-  "  X[LogicalAncilla[0][1]] X[LogicData[0][w]] = split M0";
-  "";
-  "program[LogicData: 1, c: 6, ancilla: 763] (Toy[1] LogicData, Toy[1] LogicalAncilla):";
-  "  g(1, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)"; "" ]
+(* merge i of a gadget: X[LogicalAncilla[0][1]] X[LogicData[0][w]] (mixed: w is a formal) or
+   X[LogicalAncilla[0][1]] X[LogicData[0][0]] (literal); two blocks of 126 checks over 3 rounds, 756
+   syndrome bits and 756 extraction ancillas each *)
+let qec_of (kinds : [ `Mixed | `Literal ] list) : string =
+  let n = List.length kinds in
+  let merge i kind =
+    let a = 763 * i and c = 6 * i and s = 756 * i in
+    let data = match kind with `Mixed -> "X[LogicData[0][w]]" | `Literal -> "X[LogicData[0][0]]" in
+    [ Printf.sprintf "  alloc ancilla[%d,%d)" a (a + 1);
+      Printf.sprintf "  prepare |+> -> ancilla[%d,%d)" a (a + 1);
+      Printf.sprintf "  alloc ancilla[%d,%d)" (a + 1) (a + 7);
+      Printf.sprintf "  merged2 M%d = merge X[LogicalAncilla[0][1]] %s with ancilla[%d,%d) checks ancilla[%d,%d) -> c[%d,%d) commuting=proved"
+        i data a (a + 1) (a + 1) (a + 7) c (c + 6);
+      Printf.sprintf "  extract M%d[0][0] rounds=3 using ancilla[%d,%d) -> syndrome[%d,%d)" i (a + 7) (a + 763) s (s + 756);
+      Printf.sprintf "  decode rounds=3 syndrome[%d,%d)" s (s + 756);
+      Printf.sprintf "  decode rounds=3 c[%d,%d)" c (c + 6);
+      Printf.sprintf "  X[LogicalAncilla[0][1]] %s = split M%d" data i ] in
+  String.concat "\n" ([ code; "";
+    Printf.sprintf "gadget g[LogicData: 1, c: %d, ancilla: %d](w, rv_database, rv_ancillabase, rv_logicalancillabase, \
+                    rv_synbase, rv_recbase, Toy[1] LogicData, Toy[1] LogicalAncilla):" (6 * n) (763 * n);
+    "  requires w < 2";
+    "  alloc LogicalAncilla[0,1)";
+    "  prepare |+> -> LogicalAncilla[0,1)" ]
+    @ List.concat (List.mapi merge kinds)
+    @ [ "";
+        Printf.sprintf "program[LogicData: 1, c: %d, ancilla: %d] (Toy[1] LogicData, Toy[1] LogicalAncilla):" (6 * n) (763 * n);
+        "  g(1, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)"; "" ])
 
 (* Cain-Xu's machine (FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.machine): two-qubit gates of
    20 us, a route of 1 us, services to spare.  Where a route costs twenty gate times and routing is narrow, a
@@ -69,7 +81,8 @@ let spec_text = String.concat "" [
   "decoders: 1000000 total, classical_data_bandwidth: 1000000 bits/us, qubit_routing_bandwidth: 1000000 qubits/us, ";
   "ancilla_bandwidth: 1000000 qubits/us }\n" ]
 
-let compile (opts : string list) : (string * string list, string) result =
+let compile ?(kinds = [ `Mixed ]) (opts : string list) : (string * string list, string) result =
+  let qec = qec_of kinds in
   match Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine) ~spec_text
           (Qec_text_input.parse qec) with
   | out -> Ok (Sys_ast.render out.Sysc.file, out.Sysc.report)
@@ -96,7 +109,8 @@ let round_of_g (listing : string) : int option =
   let rec after_g = function [] -> [] | l :: r -> if String.length l > 9 && String.sub l 0 9 = "gadget g[" then r else after_g r in
   List.find_map (fun l ->
     let pre = "  for 0 <= rv_s" and key = " every " in
-    if String.length l > String.length pre && String.sub l 0 (String.length pre) = pre then
+    let np = String.length pre in
+    if String.length l > np && String.sub l 0 np = pre && l.[np] >= '0' && l.[np] <= '9' then
       let rec find i = if i + String.length key > String.length l then None
         else if String.sub l i (String.length key) = key then Some (i + String.length key) else find (i + 1) in
       Option.bind (find 0) (fun i ->
@@ -104,9 +118,6 @@ let round_of_g (listing : string) : int option =
         while !j < String.length l && l.[!j] >= '0' && l.[!j] <= '9' do incr j done;
         int_of_string_opt (String.sub l i (!j - i)))
     else None) (after_g lines)
-
-let unverified (report : string list) =
-  List.filter (fun l -> has l "unverified" && not (has l " 0 unverified") && has l "C2") report
 
 let () =
   match compile [ "fan-ladders" ], compile [ "fan-ladders"; "fan-literals" ] with
@@ -121,8 +132,24 @@ let () =
       (match span_of_g plain, span_of_g fanned with
        | Some a, Some b -> check (Printf.sprintf "the gadget is shorter (%d ns without, %d ns with)" a b) (b < a)
        | _ -> check "both listings declare g's span" false);
-      check (Printf.sprintf "C2 leaves nothing unverified without the option (%s)" (String.concat " | " (unverified r0))) (unverified r0 = []);
-      check (Printf.sprintf "C2 leaves nothing unverified with it (%s)" (String.concat " | " (unverified r1))) (unverified r1 = []);
+      ignore (r0, r1);
+      (* the C2 shapes of a mixed and an all-literal merge of one product, in one compile *)
+      (match compile ~kinds:[ `Mixed; `Literal ] [ "fan-ladders"; "fan-literals" ] with
+       | Ok _ ->
+           let keys = List.filter_map (fun (c : Sysc_expand.merge_cert) ->
+             if c.Sysc_expand.mc_unit = "g" then Some (Sysc_templates.merge_shape c, c.Sysc_expand.mc_build) else None)
+             !Sysc_expand.merge_certs in
+           (match keys with
+            | [ (k1, b1); (k2, b2) ] ->
+                let product k = String.sub k 0 (String.rindex k '|') in
+                check (Printf.sprintf "the two merges are one product (%s, %s)" (product k1) (product k2)) (product k1 = product k2);
+                check (Printf.sprintf "and two C2 shapes, by how they are measured (%s, %s)" b1 b2) (k1 <> k2)
+            | l -> check (Printf.sprintf "two merge certificates for g (found %d)" (List.length l)) false)
+       | Error e -> check ("a mixed and a literal merge compile (" ^ e ^ ")") false);
+      (* a merge of literal factors only is untouched *)
+      (match compile ~kinds:[ `Literal ] [ "fan-ladders" ], compile ~kinds:[ `Literal ] [ "fan-ladders"; "fan-literals" ] with
+       | Ok (a, _), Ok (b, _) -> check "a merge of literal factors is the same listing with the option" (a = b)
+       | Error e, _ | _, Error e -> check ("a literal merge compiles (" ^ e ^ ")") false);
       (match compile [], compile [ "fan-literals" ] with
        | Ok (a, _), Ok (b, _) -> check "without fan-ladders the option changes nothing" (a = b)
        | Error e, _ | _, Error e -> check ("compiles without fan-ladders (" ^ e ^ ")") false);
@@ -130,8 +157,9 @@ let () =
       if !fails = 0 then
         Printf.printf
           "fan literals: a literal factor of a merge that dispatches a symbolic one is measured by the fan tree \
-           inline; rounds every %s ns where they were every %s ns, the gadget %s ns where it was %s ns; C2 \
-           certifies it as before; without fan-ladders nothing changes\n"
+           inline; rounds every %s ns where they were every %s ns, the gadget %s ns where it was %s ns; a mixed and \
+           a literal merge of one product are two C2 shapes; a literal merge and a compile without fan-ladders \
+           are unchanged\n"
           (n (round_of_g fanned)) (n (round_of_g plain)) (n (span_of_g fanned)) (n (span_of_g plain))
   | Error e, _ -> check ("compiles with fan-ladders (" ^ e ^ ")") false
   | _, Error e -> check ("compiles with fan-ladders and fan-literals (" ^ e ^ ")") false

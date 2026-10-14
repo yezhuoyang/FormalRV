@@ -476,7 +476,9 @@ let merge_shape (c : Sysc_expand.merge_cert) : string =
   let codes = match c.Sysc_expand.mc_multi with
     | None -> ""
     | Some m -> "|" ^ String.concat "," (List.map (fun (b : Code.block) -> b.Code.name) m.Sysc_expand.mcodes) in
-  Printf.sprintf "%s|%s|r%d|%b%s" factors eqs c.mc_rounds c.mc_commuting codes
+  (* and how each factor is measured: a merge is checked once per construction, not only per
+     product (`mc_build`) *)
+  Printf.sprintf "%s|%s|r%d|%b%s|%s" factors eqs c.mc_rounds c.mc_commuting codes c.Sysc_expand.mc_build
 
 let render_condition (c : Sysc_expand.merge_cert) (part : int list list) : string =
   let blocks = Array.of_list (List.map fst (data_blocks c)) in

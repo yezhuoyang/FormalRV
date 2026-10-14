@@ -684,8 +684,16 @@ X[LogicalAncilla[i][0]] X[LogicData[sym][sym]], and the ancilla factor's ladder 
   reused, since the callers' rule forbids any other operation on it.
 - **What checks it.** The merge certificate carries the same tree, so C2 simulates the gates that
   are emitted (planted control: one site dropped from the tree is refused, "the observable acts
-  on a site the emitted circuit never touches"). A merge of literal factors only is untouched
-  (cat check or plain ladder, as before), and so is a family merge.
+  on a site the emitted circuit never touches"). C2 checks one merge per shape; the shape now
+  includes how each fixed factor is measured (`mc_build`: inline ladder, inline tree, dispatched,
+  and whether the rounds are a cat check), so a merge measured by the tree is never taken as
+  checked by one of the same product built otherwise (an independent review found the hole on
+  the first form of the option; the key had the same gap between a dispatched merge and a cat
+  check before). A merge of literal factors only is untouched (cat check or plain ladder, as
+  before). In a family merge the fixed factors follow the same rule, and C2's family check
+  simulates the emitted rounds of every instance. Nothing checks that the tree's workspace is
+  back in |0> at the end of a round (the arm rule runs on helpers only); the construction
+  returns it, and a request gives fresh qubits.
 - **Measured** (`compiler/test/fan_literals.ml`: two logicals with 64-site X rows, Cain-Xu's gate and
   route times): the merge's rounds every 1,013 µs where they were every 2,013 µs, the gadget
   34.28 ms where it was 37.28 ms; without `fan-ladders` the listing is the same text. On Cain-Xu

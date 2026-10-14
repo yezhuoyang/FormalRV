@@ -145,7 +145,13 @@ type merge_cert =
   ; mc_parametric : bool    (* a symbolic factor may share a block with another: only the
                                instance with distinct blocks is simulated; the others follow by
                                the template lemma (design 4.2a) *)
-  ; mc_multi : merge_codes option }
+  ; mc_multi : merge_codes option
+  ; mc_build : string       (* how the certificate measures each fixed factor (l: the inline
+                               ladder, t: the inline fan tree of `fan-literals`, s: a symbolic
+                               factor at its representative) and whether the rounds are a cat
+                               check: part of C2's shape key, so a merge is never taken as
+                               checked by one of the same shape built otherwise (review of
+                               `fan-literals`, 2026-10-13) *) }
 
 (* A merge of a multi-code file (P2-sys): the factors' codes and the data address of each factor's
    block (qubit 0), in `mc_factors` order.  Its blocks are identified by family and patch: two
@@ -501,10 +507,10 @@ let read_kind_name = function
 let ceil_log2 m = let rec go l = if 1 lsl l >= m then l else go (l + 1) in if m <= 1 then 0 else go 0
 let fan_cap = ref 256
 let fan_ladders = ref false
-(* `fan-literals` (with `fan-ladders`): in a merge that dispatches a symbolic factor, a factor
-   named by a literal representative goes through the representative helper too, when its row is
-   wide enough for the fan tree.  Inlined, its ladder is one controlled gate after another from the
-   check qubit: Cain-Xu's LP24 X representatives, 1,670 a round in series. *)
+(* `fan-literals` (with `fan-ladders`): in a merge that dispatches a symbolic fixed factor, a
+   fixed factor named by a literal representative whose row the fan tree shortens is measured by
+   the fan tree inline (`expand_merge`), not by the plain ladder: one controlled gate after another
+   from the check qubit, Cain-Xu's LP24 X representatives 1,670 a round in series. *)
 let fan_literals = ref false
 (* each emitted fan helper's M, for its header and contract *)
 let fan_widths : (string, int) Hashtbl.t = Hashtbl.create 8
@@ -1573,7 +1579,10 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
                    ; mc_multi = (if e.families = None then None else
                        Some { mcodes = List.map (fun (f, _) -> factor_code e f) all
                             ; mbases = List.map (fun (f, _) ->
-                                if is_port f then Lit 0 else family_address e f) all }) } :: !merge_certs
+                                if is_port f then Lit 0 else family_address e f) all })
+                   ; mc_build = String.concat "" (List.map (fun ((_, _, sym) as rp) ->
+                         if sym <> None then "s" else if fanned rp then "t" else "l") reps)
+                       ^ (match cat, fixed_cat with None, None -> "" | _ -> "+cat") } :: !merge_certs
   end;
   (* the cat tail (its decode and parities) waits for the next statement that is not the
      merge's extraction: they touch only the invented band and the outcome records *)
