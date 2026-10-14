@@ -6,8 +6,18 @@
 
 (rule
  (targets vm_source_id.ml)
- (deps resource_vm.ml symsum.ml)
+ (deps resource_vm.ml symsum.ml sha1.ml)
  (action
   (with-stdout-to
    vm_source_id.ml
    (run ocaml %{dep:gen_source_id.ml} resource_vm.ml symsum.ml))))
+
+; SHA-1 and the JSON reader: shared by the VM's build step and tests and by the point-folder tool
+; (points/); standard library only.
+(library
+ (name sha1)
+ (modules sha1))
+
+(library
+ (name verdict_json)
+ (modules verdict_json))

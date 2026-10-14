@@ -1,0 +1,25 @@
+; machine_point_tests POINT_FOLDER VM RESOURCE_VM.ML SYMSUM.ML REPLAYING_PROGRAM: the point-folder
+; tool on point folders it builds in a temporary repository, with verdicts of the built VM.
+(executable
+ (name replaying_program)
+ (modules replaying_program)
+ (libraries unix))
+
+(test
+ (name machine_point_tests)
+ (modules machine_point_tests)
+ (libraries machine_point verdict_json sha1 unix)
+ (deps
+  ../point_folder.exe
+  ../../resource_vm.exe
+  ../../resource_vm.ml
+  ../../symsum.ml
+  replaying_program.exe)
+ (action
+  (run
+   %{test}
+   %{exe:../point_folder.exe}
+   %{exe:../../resource_vm.exe}
+   %{dep:../../resource_vm.ml}
+   %{dep:../../symsum.ml}
+   %{exe:replaying_program.exe})))

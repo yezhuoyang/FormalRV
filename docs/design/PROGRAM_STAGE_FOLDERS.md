@@ -57,7 +57,7 @@ the machine member, so both planners refuse such a text with the same message in
 ## Machine points
 
 One compiled point (a machine input and an execution input) is one complete folder, installed and verified
-by `scripts/point_folder.py` and checked by `scripts/check_audit_layout.py`:
+by the OCaml tool `point_folder` (`ftq_vm/ocaml/points`) and checked by `scripts/check_audit_layout.py`:
 
 ```
 <paper>/Resource/Reports/PaperPoint/        the paper point, whose stage folder is at the paper root
@@ -69,10 +69,13 @@ by `scripts/point_folder.py` and checked by `scripts/check_audit_layout.py`:
   NAME.machine          this point's machine input
   inputs.ref.json       {"path": the execution inputs, "md5"}
   NAME.<ext>/           the stage folder, layout `machine`; its member NAME.machine equals the file above
-  compile.report.json   the compiler's report ({"status": "REFUSED", "message", "md5": {machine, point}} and
-                        no listing, no verdict, for a refused compile)
+  compile.report.json   the compiler's report ({"status": "REFUSED", "message", "machine_md5", "point_md5"}
+                        and no listing, no verdict, for a refused compile)
   vm.json               the VM's standard output: default mode, --json --require-specs --machine --inputs
 ```
+
+The compile report names its inputs and its output by the top-level fields the staged compiler writes
+(`qec_sys_staged --report`): `machine_md5`, `point_md5` (the execution inputs) and `listing_md5`.
 
 A sensitivity point needs an installed paper point, and its machine differs from the paper point's and from
 every other point's. A verdict other than `RESOURCE_VALIDATED` (the VM's `ERROR <code>`, or `REFUSED` for a
@@ -100,12 +103,40 @@ What the checks show, from weakest to strongest:
    contract the VM checked) naming exactly the gadgets that have a spec member; `unreached_gadgets` and the
    compile report's `unreached` are the rest. No absolute path is stored. This catches a verdict of another
    listing, machine, inputs, mode or VM source. It does not show that a VM wrote the file.
-3. **The VM itself.** `point_folder.py verify DIR --rerun VM_EXE` first gives the executable a one-off
+3. **The VM itself.** `point_folder verify DIR --rerun VM_EXE` first gives the executable a one-off
    listing holding a random number, which it must answer with that listing's md5 and the tree's source
    hashes (a program that replays a stored file cannot); then it runs the VM on the folder (every
    `FORMALRV_*` and `V44_*` variable removed) and requires its JSON to equal the stored one apart from
    `cpu_seconds` and path strings. Only this level re-executes. `check_audit_layout.py` runs levels 1 and 2
    and says so; `check_audit_layout.py --rerun VM_EXE` adds level 3 for every point.
+
+The tool is `ftq_vm/ocaml/points/machine_point.ml` (the checks and the install, a library), with the
+executable `point_folder` beside it and its dune test in `ftq_vm/ocaml/points/test` (points built in a
+temporary repository, verdicts of the built VM). It reads and writes stage folders with the shared reader
+(`Artifact_io`, `Program_source`, compiled from `compiler/lib/syntax`) and links nothing else of the compiler.
+
+```
+dune build --root ftq_vm/ocaml ./points/point_folder.exe      (ftq_vm/ocaml/_build/default/points/point_folder.exe)
+point_folder install OUT_DIR --root DIR --name NAME --machine FILE --inputs FILE --compile-report FILE
+                     [--listing STAGE --vm-json FILE] [--accept-refusal]
+point_folder install-paper OUT_DIR --root DIR --stage PAPER_ROOT/NAME.<ext> --machine FILE --inputs FILE --listing STAGE
+                     --compile-report FILE --vm-json FILE [--accept-refusal] [--replace]
+point_folder verify DIR --root DIR [--paper] [--recorded VERDICT] [--rerun VM_EXE [--vm-arg ARG]...]
+point_folder recover OUT_DIR --root DIR [--stage PAPER_ROOT/NAME.<ext>]
+point_folder facts DIR --root DIR [--paper] [--recorded VERDICT] [--rerun VM_EXE]   one point for check_audit_layout.py
+point_folder index README                                                  the index's recorded verdicts
+dune build --root ftq_vm/ocaml @points/test/runtest
+```
+
+Every command but `index` needs `--root DIR`, the repository the paths of the `*.ref.json` files start from
+and whose VM sources a stored verdict must come from; there is no default, so a point is never judged
+against the VM of whatever checkout happens to hold it.
+Exit status: 0 installed, verified or recovered; 1 refused, nothing changed; 3 installed with a leftover; 2 a
+command line the tool does not read. `facts` and `index` print one JSON object and exit 0: the defects of a
+point are in the object. `check_audit_layout.py` runs the executable named by the variable
+`FORMALRV_POINT_FOLDER`, else the one at the build path above; it needs the tool only when a paper has
+machine points or their index. On Windows the tool's runtime expands `*` and `?` in a word of the command
+line that names files, as a shell does elsewhere; `--option=VALUE` keeps a value as written.
 
 `install-paper` replaces the paper root's stage folder and the `PaperPoint` folder together. Both are built
 and checked beside their targets (`.NAME.<ext>.installing/NAME.<ext>`, `.PaperPoint.installing`); the marker
@@ -113,7 +144,7 @@ and checked beside their targets (`.NAME.<ext>.installing/NAME.<ext>`, `.PaperPo
 `.PaperPoint.replaced`) and the new ones in; the point is checked again; only then are the old folders
 removed. A failure before that last check puts everything back (exit 1). A failure while removing the old
 folders leaves the new ones installed and is reported as `INSTALLED_WITH_LEFTOVER` (exit 3). After a kill,
-`point_folder.py recover OUT_DIR --stage STAGE` (also run by the next `install-paper`) reads the
+`point_folder recover OUT_DIR --stage STAGE` (also run by the next `install-paper`) reads the
 dot-folders and prints what it does: without the marker nothing was moved, and the staging folders are
 removed; with the marker and both new folders in place and passing the check, the install is completed;
 otherwise the old folders are moved back. A state no interrupted run leaves is refused and named.

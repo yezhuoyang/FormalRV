@@ -16,7 +16,7 @@ land with their fixtures as dune tests. The pairs of rules 1-5, the bare parity 
 **Method.** Each case is a violation and a control listing. Python VM: `python -m ftq_vm run-sysprog
 F --json`. OCaml VM built from that head (source sha1 `b5ec1674`): `F --json --validate-resources` in
 D (default), A (`FORMALRV_VM_ACTUAL_SERVICES=1`), M (`--classical-memory`), AM, and R
-(`--require-specs`, as `scripts/point_folder.py:727`). Every control passes both VMs in D, A, M and
+(`--require-specs`, as the point-folder tool runs the VM: `ask_vm` of `ftq_vm/ocaml/points/machine_point.ml`). Every control passes both VMs in D, A, M and
 AM [run].
 
 ## Summary

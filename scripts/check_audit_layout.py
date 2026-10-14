@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
+import os
 import re
+import subprocess
 import sys
 
-from point_folder import (LISTING_REF, VERDICT, check_point, index_verdicts, machine_identity, point_machine,
-                          read_json, rerun)
 from program_sources import MACHINE_SUFFIX, folder_layout, iter_programs, read_program, stage_stem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,46 +16,73 @@ PAPERS = ('CainXu2026', 'Gidney2025', 'GidneyEkera2021', 'Vanilla')
 PROGRAM_FORMATS = {'.prog', '.qppm', '.qec', '.sysprog'}
 IMPORT = re.compile(r'^(?:(?:public|private)\s+)?import\s+(FormalRV\.[\w.]+)', re.M)
 
+# The machine points are judged by the OCaml tool point_folder (ftq_vm/ocaml/points): the executable the
+# variable FORMALRV_POINT_FOLDER names, else the one `dune build --root ftq_vm/ocaml ./points/point_folder.exe`
+# leaves in the repository of this script.  It is asked for only when a paper has machine points or their index.
+POINT_TOOL_VARIABLE = 'FORMALRV_POINT_FOLDER'
+POINT_TOOL_BUILT = Path(__file__).resolve().parents[1] / 'ftq_vm/ocaml/_build/default/points/point_folder.exe'
+
 
 POINTS = {'with_a_verdict': 0, 'rerun': 0}     # counted by `check_points` for the report of `main`
 
 
+def point_tool(*arguments) -> dict:
+    """What `point_folder ARGUMENTS` prints: one JSON object (its commands `facts` and `index`)."""
+    named = os.environ.get(POINT_TOOL_VARIABLE)
+    tool = Path(named) if named else POINT_TOOL_BUILT
+    if not tool.is_file():
+        raise SystemExit(f'{tool}: the point-folder tool that checks the machine points is not built; run '
+                         f'`dune build --root ftq_vm/ocaml ./points/point_folder.exe`, or name the executable in '
+                         f'{POINT_TOOL_VARIABLE}')
+    run = subprocess.run([str(tool), *map(str, arguments)], capture_output=True)
+    try:
+        answer = json.loads(run.stdout.decode('utf-8'))
+    except ValueError:
+        answer = None
+    if run.returncode != 0 or not isinstance(answer, dict):
+        raise SystemExit(f'{tool} {arguments[0]}: exit {run.returncode}, no JSON object: '
+                         f'{(run.stdout + run.stderr).decode("utf-8", "replace")[:600]}')
+    return answer
+
+
 def check_points(paper: Path, machine_stages: list[Path], vm_exe: str | None = None) -> list[str]:
-    """The machine points of one paper (scripts/point_folder.py): every folder of `Resource/Sensitivity`
-    and `Resource/Reports/PaperPoint`.  A verdict other than RESOURCE_VALIDATED passes only when the index
-    `Resource/Sensitivity/README.md` records it (row `PaperPoint` for the paper point).  A stage folder in
-    the machine layout at the paper root must be the paper point's listing.  Sensitivity points need a
+    """The machine points of one paper (the tool point_folder, ftq_vm/ocaml/points): every folder of
+    `Resource/Sensitivity` and `Resource/Reports/PaperPoint`.  A verdict other than RESOURCE_VALIDATED passes only
+    when the index `Resource/Sensitivity/README.md` records it (row `PaperPoint` for the paper point).  A stage
+    folder in the machine layout at the paper root must be the paper point's listing.  Sensitivity points need a
     paper point, and no two points (the paper point included) have the same machine.  Without a VM run the
     check shows that the stored files agree with each other, not that a VM wrote the verdict; with `vm_exe`
-    every point that passes is also run again (`point_folder.py verify --rerun`)."""
+    every point that passes is also run again (`point_folder facts --rerun`)."""
     errors = []
 
-    def checked(folder: Path, verdict: str | None, is_paper: bool = False) -> list[str]:
-        found = check_point(folder, ROOT, recorded=verdict, paper=is_paper)
-        if (folder / VERDICT).is_file():
-            POINTS['with_a_verdict'] += 1
-            if vm_exe and not found:
-                POINTS['rerun'] += 1
-                found = rerun(folder, ROOT, is_paper, vm_exe, [])[0]
-        return [f'Machine point {folder.relative_to(ROOT)}: {e}' for e in found]
+    def facts(folder: Path, verdict: str | None, is_paper: bool = False) -> dict:
+        """The tool's facts of one point: its defects (`errors`), its machine's identity, its listing."""
+        # (`--option=VALUE`: on Windows the tool's runtime expands `*` and `?` in a word that names a file)
+        found = point_tool('facts', folder, f'--root={ROOT}', *(['--paper'] if is_paper else []),
+                           *([f'--recorded={verdict}'] if verdict is not None else []),
+                           *([f'--rerun={vm_exe}'] if vm_exe else []))
+        POINTS['with_a_verdict'] += found['verdict_stored']
+        POINTS['rerun'] += found['rerun']
+        found['errors'] = [f'Machine point {folder.relative_to(ROOT)}: {e}' for e in found['errors']]
+        return found
 
     sensitivity = paper / 'Resource' / 'Sensitivity'
     paper_point = paper / 'Resource' / 'Reports' / 'PaperPoint'
-    recorded = index_verdicts(sensitivity / 'README.md')
+    recorded = point_tool('index', sensitivity / 'README.md') if (sensitivity / 'README.md').is_file() else {}
     points = []
-    machines: list[tuple[str, object]] = []
+    machines: list[tuple[str, str]] = []
     if sensitivity.is_dir():
         if not (sensitivity / 'README.md').is_file():
             errors.append(f'Missing index: {(sensitivity / "README.md").relative_to(ROOT)}')
         for entry in sorted(sensitivity.iterdir()):
             if entry.is_dir():
                 points.append(entry.name)
-                machine = point_machine(entry, ROOT)
-                if machine is not None:
-                    machines.append((entry.name, machine_identity(machine)))
+                found = facts(entry, recorded.get(entry.name))
+                if found['machine_identity'] is not None:
+                    machines.append((entry.name, found['machine_identity']))
                 if entry.name not in recorded:
                     errors.append(f'Machine point without an index row: {entry.relative_to(ROOT)}')
-                errors += checked(entry, recorded.get(entry.name))
+                errors += found['errors']
             elif entry.name != 'README.md':
                 errors.append(f'Unexpected file among the machine points: {entry.relative_to(ROOT)}')
     listed = None
@@ -64,11 +91,11 @@ def check_points(paper: Path, machine_stages: list[Path], vm_exe: str | None = N
                       f'{sensitivity.relative_to(ROOT)}')
     if paper_point.is_dir():
         points.append('PaperPoint')
-        machine = point_machine(paper_point, ROOT, paper=True)
-        if machine is not None:
-            machines.insert(0, ('PaperPoint', machine_identity(machine)))
-        errors += checked(paper_point, recorded.get('PaperPoint'), True)
-        listed = read_json(paper_point / LISTING_REF, []).get('path')
+        found = facts(paper_point, recorded.get('PaperPoint'), True)
+        if found['machine_identity'] is not None:
+            machines.insert(0, ('PaperPoint', found['machine_identity']))
+        errors += found['errors']
+        listed = found['listing']
     for at, (name, identity) in enumerate(machines):
         same = [other for other, seen in machines[:at] if seen == identity]
         if same:

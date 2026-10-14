@@ -363,7 +363,7 @@ its read at the next re-recording; the VM gets a report-only count first.
 GE2021's gap-report "program end" figures are `fast_span.py` output and its "idle data kept alive" verdicts `admission.py`'s;
 Cain–Xu's runtime at the paper point is saved `sysprog_span.py` output; the shared paper inputs' `VM_AUDIT.json` and GE2021's
 `QEC_INPUT_AUDIT.json` rest on the Python VM alone; the root README quotes a Python VM result as "the VM". No paper-point folder takes
-a Python result (`scripts/point_folder.py` accepts only the OCaml VM's JSON). Each is to be re-derived from the OCaml VM or the
+a Python result (the OCaml tool `point_folder`, `ftq_vm/ocaml/points`, accepts only the OCaml VM's JSON). Each is to be re-derived from the OCaml VM or the
 compiler's report, the Python result kept as an equality check (file:line list in the evaluator inventory).
 
 **Re-derived (2026-10-11).** The shared surface components: the OCaml VM validates the six baseline listings at the figures the

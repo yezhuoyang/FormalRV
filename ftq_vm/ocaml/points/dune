@@ -1,0 +1,19 @@
+; The point-folder tool: installs, verifies and recovers machine points
+; (docs/design/PROGRAM_STAGE_FOLDERS.md, "Machine points").  Stage folders are read and written with
+; the compiler's shared reader, compiled here from its two source files; the tool links nothing
+; else of the compiler.  So this directory needs compiler/lib/syntax beside ftq_vm (a copy of
+; ftq_vm/ocaml alone builds ./resource_vm.exe and the VM tests, not this tool).
+(copy_files# ../../../compiler/lib/syntax/artifact_io.ml)
+(copy_files# ../../../compiler/lib/syntax/program_source.ml)
+
+(library
+ (name machine_point)
+ (modules machine_point artifact_io program_source)
+ (wrapped false)
+ (libraries unix sha1 verdict_json)
+ (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-67-69-70 -warn-error -a)))
+
+(executable
+ (name point_folder)
+ (modules point_folder)
+ (libraries machine_point))

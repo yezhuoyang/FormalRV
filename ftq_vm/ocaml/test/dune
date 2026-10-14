@@ -1,7 +1,3 @@
-(library
- (name verdict_json)
- (modules verdict_json))
-
 (test
  (name vm_verdicts)
  (modules vm_verdicts)

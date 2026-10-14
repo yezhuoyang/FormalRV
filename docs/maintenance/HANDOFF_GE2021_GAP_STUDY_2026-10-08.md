@@ -38,7 +38,7 @@ a fresh clone can continue it. Nothing is running.
 1. Every GE2021 result must pass the independent VM; compiler-checked figures are evidence, never "verified".
 2. Machine specs are compiler *inputs* (`.machine` files); per-gadget specs are generated and human-readable
    (`<gadget>.spec.sysprog`); every output with fixed specs gets its own folder, and each sensitivity point gets
-   its own folder (`scripts/point_folder.py install` / `install-paper` / `verify`). Specs state their service
+   its own folder (the OCaml tool `point_folder install` / `install-paper` / `verify`, `ftq_vm/ocaml/points`). Specs state their service
    window (`service_window: lo .. hi ns`).
 3. Baseline machine = the resource figures behind the paper's title estimate (`paper_title.machine`); never describe
    it by a factory internal ("d1"). The factory is a system service (`request_magic` + resource contract);
@@ -59,7 +59,7 @@ a fresh clone can continue it. Nothing is running.
    no `--exact-footprints`). The last attempt was stopped by this consolidation at 125 CPU-min and 2.2 GB, without
    a verdict; before the speed-up a walk ran 16 h and 16 GB without one. Remaining risk: the IQFT, walked per
    rotation site, exceeded 4 GB in a stand-alone extract.
-2. If admitted: `python scripts/point_folder.py install-paper ...` (machine, `execution.inputs`, compile
+2. If admitted: `point_folder install-paper ...` (built by `dune build --root ftq_vm/ocaml ./points/point_folder.exe`; machine, `execution.inputs`, compile
    report, listing, VM verdict), release the owners.json claim, refill the report, commit.
 3. Sweep VM verdicts (`Tools/gap_study/vm_sweep3.py`), one heavy run at a time, >= 9 GB free.
 4. Lower bound: add a critical-path floor (the adders' 2,122 dependent decodes per lookup addition x 506,616

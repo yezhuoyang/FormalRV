@@ -35,7 +35,7 @@ Not run: the `ftq_vm` test suite (nothing changed, and the machine is shared). R
 
 | # | Evaluator | What it computes | Dialect | Entry points | Guard role |
 |---|---|---|---|---|---|
-| E1 | OCaml VM `ftq_vm/ocaml/resource_vm.ml` (launcher `ftq_vm/symbolic.py`) | Resource upper admission with loop and call summaries: `RESOURCE_VALIDATED`, or `RESOURCE_BOUND` with `--bounds-only` | current `.sysprog` | `python -m ftq_vm run-symbolic`; `resource_vm.exe`; `scripts/point_folder.py verify --rerun` | record |
+| E1 | OCaml VM `ftq_vm/ocaml/resource_vm.ml` (launcher `ftq_vm/symbolic.py`) | Resource upper admission with loop and call summaries: `RESOURCE_VALIDATED`, or `RESOURCE_BOUND` with `--bounds-only` | current `.sysprog` | `python -m ftq_vm run-symbolic`; `resource_vm.exe`; `point_folder verify --rerun` (`ftq_vm/ocaml/points`) | record |
 | E2 | Python text VM `ftq_vm/sysprog.py` (1,279 lines; helpers `ownership.py`, `public_interface.py`) | Operation-by-operation run of a concrete program: final time, peak qubits, service peaks, and protocol rules (routes, record readiness, decodes, call interfaces, authored lower bounds). Status `PASS` or `FAIL` | current `.sysprog`, without `case`, tables, background maintenance or `streamed` | `python -m ftq_vm run-sysprog F`, `python -m ftq_vm F.sysprog`, `python -m ftq_vm.sysprog F`; `parse_source`, `expand`, `execute` | oracle (`execute`) |
 | E3 | Analyses built on E2's parser and expander: `ftq_vm/guard_paths.py`, `guard_dependencies.py`, `potential_ssa.py`, `decode_response.py`, `machine_sensitivity.py` | Bounded guard-path admission, guard dependencies, SSA of potential writes, decode response bounds, per-field machine sensitivity | as E2 | `python -m ftq_vm.guard_paths F`; `audit_*` functions | unseen (entry points are named `audit_*`) |
 | E4 | Backend, parametric listing VM: `ftq_vm/backend/{parse_listing,parametric,summary,causality,…}.py` | Two engines on one program, an expander (`parametric.run`) and a summarizer (`summary.summarize`), in cycles | the **legacy** printed dialect of `ftq_vm/listings/*.sysprog` (26 frozen files). `parse_listing.py:2` says "RETIRED: this parser speaks a dialect the system language no longer has" | `python -m ftq_vm.backend.{difftest,crosscheck_*,roundtrip}` | oracle (`parametric.py::run`); `summarize` unseen |
@@ -48,7 +48,7 @@ Not run: the `ftq_vm` test suite (nothing changed, and the machine is shared). R
 
 ## 2. Who uses each
 
-E1, the evaluator of record. `scripts/point_folder.py` (the paper-point and sensitivity-point verdict folders; `VM_SOURCES` at `:111` names only the two OCaml sources), `scripts/checks/check_perf_equivalence.py`, `scripts/vm_audits/{audit_cainxu_code_blocks,audit_resource_paper_scale}.py`, and 14 of the 169 test modules in `ftq_vm/`.
+E1, the evaluator of record. The OCaml tool `point_folder` (`ftq_vm/ocaml/points/machine_point.ml`: the paper-point and sensitivity-point verdict folders; its `vm_sources` names only the two OCaml sources), `scripts/checks/check_perf_equivalence.py`, `scripts/vm_audits/{audit_cainxu_code_blocks,audit_resource_paper_scale}.py`, and 14 of the 169 test modules in `ftq_vm/`.
 
 E2, the Python text VM. 262 importing files (`sysprog_importers.txt`; the lines are in `sysprog_imports.txt`):
 
@@ -73,7 +73,7 @@ E7 and E8. The three papers' gap studies (section 3). `admission.py` imports `sp
 
 ## 3. Findings: a Python result used as a verdict or as evidence
 
-No paper-point or sensitivity-point verdict folder takes a Python result: `scripts/point_folder.py` accepts only the OCaml VM's JSON. The findings below are everything else. None was changed. The owning lanes are named because each path is claimed in `docs/codemap/owners.json`.
+No paper-point or sensitivity-point verdict folder takes a Python result: the OCaml tool `point_folder` (`ftq_vm/ocaml/points`) accepts only the OCaml VM's JSON. The findings below are everything else. None was changed. The owning lanes are named because each path is claimed in `docs/codemap/owners.json`.
 
 **F1. GE2021 gap report: the run time of the baseline and of every sweep point is the output of the Python span evaluator `fast_span.py`.**
 - `FormalRV/Audit/GidneyEkera2021/Resource/Tools/gap_study/sweep3.py:55-59` runs `fast_span.py`, parses `program end`, and stores it as `runtime_ns`.
