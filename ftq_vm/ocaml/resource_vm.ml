@@ -4124,12 +4124,15 @@ let only_statement=ref 0
    given a copy of G (named G~inner, with G's printed contract) whose body is G's J-th top-level
    statement (1 is the first), as written and at its own time: a piece of that call for a localized
    audit (one range loop of a transform, say). A statement of a body keeps its time: a statement with
-   a time stamp is placed by it, a loop without one starts with the frame. Every other call of G keeps
-   G's whole body. Everything else is as for `--statement`: the gadgets the statement reaches are
-   walked with the arguments it gives them, the verdict is that reduced program's and carries
-   `program_inner` ("G:J/N"), and `--require-specs` refuses the option. What the pieces of one call do
-   not check together is what G's statements do side by side (storage, capacity, records one writes
-   and another reads). 0: G's whole body. *)
+   a time stamp is placed by it, a loop without one starts with the frame, unless an earlier statement
+   of the body has a span that varies over the region (FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 can make one):
+   later statements are then timed from its end, and the piece starts them with the frame. Every other
+   call of G keeps G's whole body. Everything else is as for `--statement`: the gadgets the statement
+   reaches are walked with the arguments it gives them, the verdict is that reduced program's and
+   carries `program_inner` ("G:J/N"), and `--require-specs` refuses the option. What the pieces of one
+   call do not check together is what G's statements do side by side: storage, capacity, records one
+   writes and another reads, the order of their times (CHAIN), and the sums of a contract's profile
+   over them. 0: G's whole body. *)
 let only_inner=ref 0
 (* `--root "G(a, b, ...)"`: the program's body is one call of the gadget G at time 0, with these
    arguments (expressions over the listing's parameters and inputs, as in a call statement). A piece
@@ -7871,7 +7874,8 @@ let () =
        other call of G (G's own, or another gadget's) keeps G's whole body, and the copy's
        measurements are reported under its own name. *)
     let copy=gname^"~inner" in
-    if List.mem_assoc copy source.gadgets then fail call.line "MODE" ("--inner: the listing has a gadget "^copy);
+    if List.mem_assoc copy source.gadgets || List.mem_assoc copy source.specs then
+      fail call.line "MODE" ("--inner: the listing already names "^copy);
     (* the copy keeps G's printed contract, against which the part is checked as G's body would be *)
     let specs=match List.assoc_opt gname source.specs with Some sp -> (copy,sp)::source.specs | None -> source.specs in
     {source with body=[{call with text=head^"call "^copy^"("^args}]; specs;
