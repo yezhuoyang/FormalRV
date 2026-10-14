@@ -4,6 +4,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Inst
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactMeetsSpecCT
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.SpecText
+import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.ArithmeticContractChecks
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.MultiPieceRegression

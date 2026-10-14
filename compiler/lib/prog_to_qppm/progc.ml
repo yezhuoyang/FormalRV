@@ -647,6 +647,23 @@ let norm_e (e : gexpr) : gexpr =
   match !render_normalizer with Some f -> f (fold_e e) | None -> fold_e e
 let pretty_col (e : gexpr) : string = pretty (norm_e e)
 
+(** The noise block's fault-free obligations (`Noise_count.fault_lines`) of a paper program's row,
+    read off its printed outcome `Pr[ P ]  ≥  b - (L)`, `L` the logical-error term: one lower bound
+    on one event, which a fault-free branch keeps; a row with no outcome states none. *)
+let fault_obligations (outcome : string) : string list =
+  let t = trim outcome in
+  if t = "" || t = "none" then [] else begin
+    if List.length (split_top "∧" t) <> 1 then
+      err "a fault-free bound needs one outcome bound, not a conjunction: `%s`" t;
+    let suffix = " - (" ^ Noise_count.lterm ^ ")" in
+    if not (ends_with suffix t) then
+      err "the program's outcome does not end in its logical-error term: `%s`" t;
+    let body = String.sub t 0 (String.length t - String.length suffix) in
+    match split_on "  ≥  " body with
+    | [ pr; b ] when starts_with "Pr[" pr -> Noise_count.fault_lines pr (trim b)
+    | _ -> err "a fault-free bound needs one lower bound `Pr[ P ]  ≥  b`: `%s`" t
+  end
+
 let annotate_outcomes ?readout_continuity quantum_budget lines =
   let logical = logical_spec_lines lines in
   let outcome = clause_text "outcomes" logical in
@@ -828,11 +845,19 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   in
   let hdr_amps = if f.famps = [] then [] else [ "amps    " ^ String.concat ", " f.famps ] in
   let hdr_defs = if f.fdefines = [] then [] else f.fdefines @ [ "" ] in
-  (* ★ THE GLOBAL NOISE SPECIFICATION of a paper program: the rates, the program's step counts
-     and every gadget's count function. *)
+  let prog_lines =
+    if !trace_norm_metric && not is_lib then
+      logical_term := Some Noise_count.lterm;
+    Fun.protect ~finally:(fun () -> logical_term := None) (fun () ->
+      spec_lines ?continuity:(List.assoc_opt "program" continuity)
+        ?readout_continuity:(List.assoc_opt "program" readout_continuity) c prog_inh) in
+  (* ★ THE GLOBAL NOISE SPECIFICATION of a paper program: the rates, the program's step counts,
+     the fault-free obligations of its row and every gadget's count function. *)
   let hdr_noise =
     if !trace_norm_metric then
-      Noise_count.noise_block (simplified prog)
+      let faults = if is_lib then []
+        else fault_obligations (clause_text "outcomes" (logical_spec_lines prog_lines)) in
+      Noise_count.noise_block ~faults (simplified prog)
         (List.map (fun g -> (g.qname, g.qparams, simplified g.qbody)) gs) @ [ "" ]
     else [] in
   (* [!] THE SOURCE'S `code` / `witness` DECLARATIONS LEAD THE ARTIFACT, verbatim
@@ -865,12 +890,6 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
         (g.qname, lines @ [ res_line gc "" ]))
       gs
   in
-  let prog_lines =
-    if !trace_norm_metric && not is_lib then
-      logical_term := Some Noise_count.lterm;
-    Fun.protect ~finally:(fun () -> logical_term := None) (fun () ->
-      spec_lines ?continuity:(List.assoc_opt "program" continuity)
-        ?readout_continuity:(List.assoc_opt "program" readout_continuity) c prog_inh) in
   let specs = gadget_specs @ [ ("program", prog_lines @ [ res_line c (", bound: " ^ bound) ]) ] in
   let spec_txt =
     List.concat_map (fun (unit, lines) -> ("" :: ("spec " ^ unit ^ ":") :: lines)) specs

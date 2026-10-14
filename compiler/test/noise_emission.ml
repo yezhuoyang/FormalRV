@@ -87,4 +87,24 @@ let () =
   check "an exact gadget's outcome is relaxed by its logical-error term only"
     (clause "outcomes" exact = "Pr[ c[0,1) = 0 ]  ≥  1 - " ^ lg ^ " ∧ Pr[ c[0,1) = 0 ]  ≤  1 + " ^ lg);
   check "the logical term is off outside a paper program" (!Progc.logical_term = None);
-  print_endline "noise emission: counts, noise block, separate logical-error term and refusals passed"
+  (* the fault-free obligations: the row's lower bound before its logical-error term, kept by the
+     fault-free branch, and the expected number of runs *)
+  let faults = Progc.fault_obligations (clause "outcomes" rows) in
+  let fb = "exp(-Λ) * (1/2 - " ^ e ^ ")" in
+  check "the faults lines: the model, the kept lower bound and its reciprocal"
+    (faults = [ Noise_count.cont ^ Noise_count.fault_model;
+                Noise_count.cont ^ "success                    : Pr[ c[0,1) = 0 ]  ≥  " ^ fb;
+                Noise_count.cont ^ "shots                      : <= 1 / (" ^ fb ^ ")" ]);
+  let with_faults = Noise_count.noise_block ~faults meas [ ("g", [ "k" ], meas) ] in
+  check "the fault-free obligations follow `N_I` and precede the count functions"
+    (List.length with_faults = 12 && List.nth with_faults 6 = "        N_I = V"
+     && Prog.starts_with "        faults " (List.nth with_faults 7)
+     && Prog.starts_with "        NL_g(k)" (List.nth with_faults 10));
+  check "a row with no outcome states no fault-free bound" (Progc.fault_obligations "none" = []);
+  let refused name outcome =
+    try ignore (Progc.fault_obligations outcome); failwith ("noise emission accepted " ^ name)
+    with Prog.Perr _ -> () in
+  refused "an upper bound" (clause "outcomes" (noisy (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] ≤ 1/4"))));
+  refused "a conjunction" ("Pr[ c[0,1) = 0 ]  ≥  1/2 - " ^ l ^ " ∧ Pr[ c[0,1) = 1 ]  ≥  1/4 - " ^ l);
+  refused "an outcome without its logical-error term" "Pr[ c[0,1) = 0 ]  ≥  1/2";
+  print_endline "noise emission: counts, noise block, separate logical-error term, fault-free obligations and refusals passed"

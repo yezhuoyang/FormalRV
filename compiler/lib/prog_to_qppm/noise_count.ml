@@ -201,7 +201,8 @@ let gadget_lterm (name : string) (params : string list) : string =
     within `2·p` of the identity in trace norm on every state `ρ` (a fault of probability `p` is).
     `N_L`, `N_T` are the program's step counts, from every gadget's count function `NL_g`,
     `NT_g`; `N_I` is the number of idle locations. *)
-let noise_block (prog : ast) (gs : (string * string list * ast) list) : string list =
+let noise_block ?(faults : string list = []) (prog : ast) (gs : (string * string list * ast) list)
+    : string list =
   [ "noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)";
     cont ^ "prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)";
     cont ^ "idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)";
@@ -209,4 +210,20 @@ let noise_block (prog : ast) (gs : (string * string list * ast) list) : string l
     cont ^ "N_L = " ^ pp (to_expr (render_lin L prog));
     cont ^ "N_T = " ^ pp (to_expr (render_lin T prog));
     cont ^ "N_I = V" ]
-  @ count_lines gs
+  @ faults @ count_lines gs
+
+(** ★ THE FAULT-FREE OBLIGATIONS of a paper program, the noise block's lines after `N_I`.  Under
+    independent stochastic faults (every location, whatever happened before it, runs its ideal
+    step with probability at least `1 - q`, `q` its rate, and otherwise any channel) whose budget
+    `Λ` is at least `Σ q/(1 - q)` over the run's locations, the run keeps its fault-free branch:
+    the row's outcome `Pr[ P ] ≥ b`, `b` its source bound less its synthesis error, holds as
+    `Pr[ P ] ≥ exp(-Λ) * (b)` (`Descent/Passes/LocatedStochastic.lean`, `fault_event_ge`), and the
+    expected number of runs up to the first that meets `P` is at most the reciprocal of that bound
+    (`Shor/OrderFinding/RepeatedRuns.lean`, `expected_shots_le`).  [pr] is `Pr[ P ]`, [b] the bound. *)
+let fault_model =
+  "faults                     : Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)"
+let fault_lines (pr : string) (b : string) : string list =
+  let bound = "exp(-Λ) * (" ^ b ^ ")" in
+  [ cont ^ fault_model;
+    cont ^ "success                    : " ^ pr ^ "  ≥  " ^ bound;
+    cont ^ "shots                      : <= 1 / (" ^ bound ^ ")" ]

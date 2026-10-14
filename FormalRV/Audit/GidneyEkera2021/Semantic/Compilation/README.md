@@ -25,6 +25,7 @@ flowchart LR
 | [SpecText](SpecText.lean) | Checks that the printed specification is the transported source specification. |
 | [PrintedSpec](PrintedSpec.lean) | Proves the parsed printed program row, including synthesis and located logical-noise terms. |
 | [GadgetRows](GadgetRows/Theorem.lean) | A library-wide transport theorem; each application still needs the corresponding full source-row premise. |
+| [StochasticSuccess](StochasticSuccess.lean) | Under independent stochastic faults (each location, whatever came before, runs as intended with probability at least `1 − q`), the recovery probability is at least `exp(−Λ) (1 − ehTail − 2^{−B} − E)`, `Λ ≥ Σ q/(1 − q)`, positive at any count (`success_probability_printed`, `success_probability_fault`). The artifact states these obligations in its `noise` block (`faults`, `success`, `shots`): `fault_clauses` shows the printed lines are the row's, `success_probability_printed` proves the `success` line and `expected_runs_printed` the `shots` line (expected runs at most `1 / (exp(−Λ)·b)`). At the paper's rates, over the locations of the 16.30-day listing of record (block-rounds, the other qubit-time in block-round chunks, magic states, and each `\|Y+>` preparation as a system request at one logical measurement's memory-rate cost, `27·10⁻¹⁵`), `Λ ≤ 11.889` and the bound is at least `6.79·10⁻⁶` per run, at most `1.48·10⁵` runs expected (`ge_budget`, `ge_value`). |
 
 ## Why the error terms add
 

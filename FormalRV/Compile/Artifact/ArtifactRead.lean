@@ -677,6 +677,13 @@ def readNoise (ls : List (List Char)) : Option NoiseDecl := do
   let nL ← consumePrefix "N_L = " nl >>= noiseExpr
   let nT ← consumePrefix "N_T = " nt >>= noiseExpr
   let nI ← consumePrefix "N_I = " ni >>= noiseExpr
+  -- A paper program's fault-free obligations (`faults`, `success`, `shots`) follow `N_I`; the
+  -- program does not read them, `QParamSpecPPM/Surface/NoiseSurface.lean` parses them.
+  let countLines := match countLines with
+    | f :: s :: sh :: more =>
+        if (consumePrefix "faults " f).isSome && (consumePrefix "success " s).isSome &&
+            (consumePrefix "shots " sh).isSome then more else countLines
+    | _ => countLines
   let counts ← countLines.mapM readNoiseCount
   let names := "N_I" :: counts.map (·.name)
   if names.eraseDups.length != names.length then none else
