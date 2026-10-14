@@ -669,6 +669,32 @@ byte-identical (66 of 66). Not fault
 tolerant, like the serial ladder it replaces: one control fault spreads to up to m chunks
 (compiler verification scope is ideal).
 
+**`fan-literals` (P2, 2026-10-13; with `fan-ladders`; off unless named).** In a merge that dispatches
+a symbolic factor, a factor named by a literal representative was still inlined as the plain ladder:
+one controlled Pauli after another from the check qubit. Cain-Xu's logical CNOT measures
+X[LogicalAncilla[i][0]] X[LogicData[sym][sym]], and the ancilla factor's ladder is 1,670 gates of
+20 µs in series in each of 24 rounds, 824 ms of the CNOT's 985.5 ms (listing `d6405bac`).
+- **What it does.** Such a factor, when m > 1 for its row, is measured by the fan tree above inline in
+  the round (`Sysc_expand.fan_tree`, the same construction as a helper's arm), from the check qubit,
+  on a workspace group of its own (`fanl`, defined before the rounds, width the largest m). Not
+  through the family's helper: inside a helper the workspace and a port block are two symbolic
+  offsets of the ancilla register, which P6 cannot tell apart, and the tree's chunk gates ran in
+  series there (measured: a 64-site port row took 1,481 µs in the helper against 281 µs for the
+  same width on a data block). Inline, the two are distinct groups. The fan calls' workspace is not
+  reused, since the callers' rule forbids any other operation on it.
+- **What checks it.** The merge certificate carries the same tree, so C2 simulates the gates that
+  are emitted (planted control: one site dropped from the tree is refused, "the observable acts
+  on a site the emitted circuit never touches"). A merge of literal factors only is untouched
+  (cat check or plain ladder, as before), and so is a family merge.
+- **Measured** (`compiler/test/fan_literals.ml`: two logicals with 64-site X rows, Cain-Xu's gate and
+  route times): the merge's rounds every 1,013 µs where they were every 2,013 µs, the gadget
+  34.28 ms where it was 37.28 ms; without `fan-ladders` the listing is the same text. On Cain-Xu
+  (a cut of `cxCascade` with n = 1 from the one-zone cold `.qec` `7c6f8b0a`, the committed machine,
+  contracts and paper point, the step compiles' options with `distance-loops` and `call-ranges`):
+  one logical CNOT is 144,724,000 ns where the listing of record has 985,514,000 (the cut without
+  the option reproduces that figure); C2 matches 7,644 helper checks and 3 merges, C6 trips leaves
+  nothing unverified. The cut peaks at 3.1 GB.
+
 **Family merges whose members share a block (P2/C2, always on, 2026-10-05; S1 phase 1).** A
 fan-out family `* PROD v . F[v]` over a code with several logicals per block (LP24's
 `X[LogicData[(b+v)/1480][(b+v)%1480]]`, from R1 `fuse-fanout`) has members that share blocks,
@@ -1902,7 +1928,7 @@ caught there.
 - **M5** (done for this round of work, stopped on the owner's call 2026-09-30): `pack-calls`, `unroll-small`,
   `pipeline-loops`, `shallow-prep`, `colour-rounds`, `parallel-decode`, `cat-checks`, `route-rounds`, `trip-clocks`,
   `round-major`, `peel-first`, `actual-services`, `layered-rounds`, `pack-loops`, `recursion-share` and
-  `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e; on 2026-10-05 `fan-ladders`, `presence-split`, `dyadic-clocks`, `min-arms` (F41), `reserve-maintenance` (F42), `derive-decoders` (F44), §4.6a; on 2026-10-11 `prompt-releases` (F69); on 2026-10-12 `frame-order` (F70), `heavy-route` (F71), `cell-decode` (F73), `distance-loops` (F74), `memory-tails` (F75) and `late-prep` (F76); on 2026-10-13 `wide-loops` (F77) and `guard-windows` (F78)), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
+  `late-items` (and on 2026-10-01 `yield-decodes`, §4.6e; on 2026-10-05 `fan-ladders`, `presence-split`, `dyadic-clocks`, `min-arms` (F41), `reserve-maintenance` (F42), `derive-decoders` (F44), §4.6a; on 2026-10-11 `prompt-releases` (F69); on 2026-10-12 `frame-order` (F70), `heavy-route` (F71), `cell-decode` (F73), `distance-loops` (F74), `memory-tails` (F75) and `late-prep` (F76); on 2026-10-13 `wide-loops` (F77), `guard-windows` (F78) and `fan-literals`), plus the always-on P6 rules and precision fixes (§4.6a–§4.6d). Streamed decoding was withdrawn (a uniform
   reaction time). Call overlap on the runway chain is done (MAJ pitch 102.5 µs with `late-items`).
   Admitted and left open (§4.6d):
   - merged product-and-parent rounds;

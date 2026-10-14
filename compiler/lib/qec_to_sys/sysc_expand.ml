@@ -501,6 +501,11 @@ let read_kind_name = function
 let ceil_log2 m = let rec go l = if 1 lsl l >= m then l else go (l + 1) in if m <= 1 then 0 else go 0
 let fan_cap = ref 256
 let fan_ladders = ref false
+(* `fan-literals` (with `fan-ladders`): in a merge that dispatches a symbolic factor, a factor
+   named by a literal representative goes through the representative helper too, when its row is
+   wide enough for the fan tree.  Inlined, its ladder is one controlled gate after another from the
+   check qubit: Cain-Xu's LP24 X representatives, 1,670 a round in series. *)
+let fan_literals = ref false
 (* each emitted fan helper's M, for its header and contract *)
 let fan_widths : (string, int) Hashtbl.t = Hashtbl.create 8
 
@@ -524,20 +529,26 @@ let fan_width (code : Code.block) (kind : Qppm_ast.pkind) : int =
       | Some w -> w
       | None -> let w = width () in Hashtbl.replace t.kept_widths (kind, !fan_cap) w; w
 
-let fan_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) ~(cw : int -> qubit) (j : int) : prog =
-  let row = factor_row code kind j in
+(* The fan tree of a row (m = fan_size of its width > 1) from the control [ctl], over the workspace
+   [cw 0 ..], its chunk gates on [site q]: a helper's arm, or a literal factor inline
+   (`fan-literals`) *)
+let fan_tree ~(ctl : qubit) ~(cw : int -> qubit) ~(site : int -> qubit) (row : Code.oper) : prog =
   let w = List.length row.Code.sites in
   let m = fan_size w in
-  if m = 1 then ladder_alt code kind ~port ~cq j else
   let size = (w + m - 1) / m in
   let layers = List.init (ceil_log2 m) Fun.id in
   let layer l = List.filter_map (fun i ->
     if i + (1 lsl l) < m then Some (shared_g2 "CNOT" (cw i) (cw (i + (1 lsl l)))) else None)
     (List.init (1 lsl l) Fun.id) in
   let fan = List.concat_map layer layers and unfan = List.concat_map layer (List.rev layers) in
-  let chunks = List.mapi (fun i (q, p) -> shared_g2 (ctrl_gate p) (cw (i / size)) (helper_block ~port q)) row.Code.sites in
-  seq_all ([ Op (G2 ("CNOT", cq, cw 0)) ] @ fan @ chunks @ unfan @ [ Op (G2 ("CNOT", cq, cw 0)) ]
-           @ (if row.Code.negative then [ Op (G1 ("Z", cq)) ] else []))
+  let chunks = List.mapi (fun i (q, p) -> shared_g2 (ctrl_gate p) (cw (i / size)) (site q)) row.Code.sites in
+  seq_all ([ Op (G2 ("CNOT", ctl, cw 0)) ] @ fan @ chunks @ unfan @ [ Op (G2 ("CNOT", ctl, cw 0)) ]
+           @ (if row.Code.negative then [ Op (G1 ("Z", ctl)) ] else []))
+
+let fan_alt (code : Code.block) (kind : Qppm_ast.pkind) ~port ~(cq : qubit) ~(cw : int -> qubit) (j : int) : prog =
+  let row = factor_row code kind j in
+  if fan_size (List.length row.Code.sites) = 1 then ladder_alt code kind ~port ~cq j
+  else fan_tree ~ctl:cq ~cw ~site:(helper_block ~port) row
 
 let fan_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) : unit_ =
   Hashtbl.replace fan_widths (fan_name ?tag:(code_tag code) kind ~port) (fan_width code kind);
@@ -1435,8 +1446,28 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
             refuse "`%s`: a merge names more symbolic factors on one block than the code has logical qubits"
               e.unit_name;
           (f, j, Some l)) tgt in
-  let ladders = List.mapi (fun fi (f, j, sym) ->
-    match sym with None -> inline f j | Some l -> dispatch f l) reps in
+  (* `fan-literals`: in a merge that dispatches a symbolic factor, a literal factor whose row the
+     fan tree shortens is measured by the fan tree inline, on a workspace group of its own (not
+     the fan calls' workspace, which nothing else may touch), defined before the rounds.  The
+     certificate carries the same tree, so C2 simulates what is emitted.  A merge of literal
+     factors only is left to the cat check or the inline ladder, as without the option. *)
+  let mixed = List.exists (fun (_, _, sym) -> sym <> None) reps in
+  let lit_ws = ref None in
+  let fanned (f, j, sym) =
+    !fan_literals && !fan_ladders && mixed && sym = None
+    && fan_size (List.length (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.sites) > 1 in
+  let inline_fan f j =
+    let row = factor_row (factor_code e f) f.Qec_ast.lkind j in
+    let m = fan_size (List.length row.Code.sites) in
+    let g = match !lit_ws with
+      | Some (g, w) -> lit_ws := Some (g, max w m); g
+      | None -> let g = fresh e "fanl" in lit_ws := Some (g, m); g in
+    fan_tree ~ctl:c0 ~cw:(fun i -> QG (g, Lit i)) ~site:(block_qubit e f) row in
+  let literal_ladder ((f, j, _) as r) = if fanned r then inline_fan f j else inline f j in
+  let ladders = List.mapi (fun fi ((f, j, sym) as r) ->
+    match sym with None -> literal_ladder r | Some l -> dispatch f l) reps in
+  (* the literal fan trees' workspace, defined before a loop of rounds *)
+  let with_lit_ws (p : prog) = match !lit_ws with Some (g, w) -> seq (Def (g, Lit w, GPhys)) p | None -> p in
   (* A parametric family (`* PROD v from lo to hi if mask . F`): the same check also carries
      the ladder of every member whose mask is 1 (one joint check, as R2 lowers it).  A member
      names its representative by a literal index. *)
@@ -1491,7 +1522,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
           (fun root -> ladder root (List.hd chs) @ (if negative then [ Op (G1 ("Z", root)) ] else []))
           (fun kq -> seq_all (List.mapi (fun c ch -> seq_all (ladder (kq (Lit c)) ch)) (List.tl chs)))
     | None, None ->
-        let rounds = For (s, Lit 0, Lit r, round_of ladders) in
+        let rounds = with_lit_ws (For (s, Lit 0, Lit r, round_of ladders)) in
         ((match !fan_ws with Some (g, w) -> seq (Def (g, Lit w, GPhys)) rounds | None -> rounds), Skip)
     | Some fn, _ ->
         ensure_cat_table ();
@@ -1522,7 +1553,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     let rep_member = match m.Qec_ast.mfan with
       | None -> []
       | Some fn -> let f, j, _ = member fn fn.Qec_ast.flo in [ (f, Option.value ~default:0 j) ] in
-    let fixed = List.map (fun (f, j, _) -> inline f j) reps in
+    let fixed = List.map literal_ladder reps in
     let cert_loop = match cat, rep_member with
       | Some _, [ (f, j) ] ->
           (* the cat at one member: a root and one member qubit, one doubling layer *)
@@ -1530,7 +1561,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
            seq a b)
       | _ ->
           if not dispatched && rep_member = [] then seq loop tail else
-          For (s, Lit 0, Lit r, round_of (fixed @ List.map (fun (f, j) -> inline f j) rep_member)) in
+          with_lit_ws (For (s, Lit 0, Lit r, round_of (fixed @ List.map (fun (f, j) -> inline f j) rep_member))) in
     let all = List.map (fun (f, j, _) -> (f, j)) reps @ rep_member in
     merge_certs := { mc_unit = e.unit_name; mc_rounds = r; mc_loop = cert_loop; mc_helper = helper
                    ; mc_factors = List.map (fun (f, j) -> (f.Qec_ast.patch, f, j)) all
@@ -3441,6 +3472,7 @@ let reset () =
   Hashtbl.reset shared_ops;
   fan_cap := 256;
   fan_ladders := false;
+  fan_literals := false;
   Hashtbl.reset fan_widths;
   code_rows := [];
   colour_rounds := false;

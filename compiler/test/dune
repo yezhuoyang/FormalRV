@@ -1522,3 +1522,8 @@
  (name placed_requires)
  (modules placed_requires)
  (libraries formalrv_compile))
+
+(test
+ (name fan_literals)
+ (modules fan_literals)
+ (libraries formalrv_compile))
