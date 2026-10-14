@@ -10,6 +10,17 @@
 
 The figures this guide used to quote (571,649.725 days at milestone M6, 64.13 million days for an earlier listing) are of the earlier unary-lookup program. Its listing, its milestone records and the dated gap reports and tools that measured it were removed. The paper-side findings those reports established are the tables below; no runtime, sensitivity factor or attribution of theirs transfers to the current program.
 
+### The runtime against the paper's (2026-10-13)
+
+| Quantity | Value | What it rests on |
+|---|---:|---|
+| Ratio of the runtimes | ×11,931 | the verdict's 99,992,048,350,300,762,000 ns (listing `d6405bac`, 2026-10-13) against the paper's 97 days (`Library/CainXu2026/source/main.tex` l.81, l.228) |
+| One Toffoli step, ours against the paper's parallel Toffoli layer | ×87.4 | 3,497,603,000 ns, a trip of `qclaInitG` in `d6405bac` (the CCZ state's wait and teleport, 542 ms, then three CNOT fix-ups in series), against 2d = 40 cycles of 1 ms with d = 20 (l.226, l.766); d = 20 is the paper's value for the time-efficient architecture, whose processing codes are not LP24 (l.758), where this program runs 24 rounds per surgery on LP24 (with 2 × 24 cycles the two factors would be ×72.9 and ×163.7); a ratio of two scheduled durations |
+| Toffoli-step durations in sequence, ours against the paper's layers | ×136.4 | 2.86·10^10 step durations in the verdict's runtime against 2.10·10^8 layers of 40 ms in 97 days; it holds every difference of structure, above all that each layer's Toffolis run one after another where the paper assumes parallel Pauli measurements on its blocks (≈4·log n layers per adder, l.760); a remainder, not a count of operations |
+| One logical CNOT | 985,514,000 ns | a trip of `cxCascade` in `d6405bac`; 824 ms of it measure the ancilla block's X representative (1,670 sites) by one controlled gate after another, in each of 24 rounds |
+
+The paper assumes parallel Pauli product measurements on its blocks, one surgery cycle each; it cites constructions for related code families, benchmarked on about ten such measurements (l.228). No construction for LP24 is in this repository.
+
 ## Example: fix a phase once
 
 Measuring a looked-up word produces bits $`m_i`$. The correction depends on their combined parity:

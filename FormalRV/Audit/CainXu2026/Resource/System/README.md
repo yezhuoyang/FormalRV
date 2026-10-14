@@ -205,6 +205,7 @@ exponentiation's own bound of 2026-10-12 (438,913,782,455,122,000 ns more: the p
 the measurements) and below both raised limits. It is the runtime of this serial LP24 schedule, an upper
 bound, and not the paper's 97 days: the paper's estimate assumes parallel logical arithmetic that this program
 does not implement ([the gap](../README.md)).
+Against the paper's 97 days the ratio is ×11,931; its decomposition is in [the gap guide](../README.md#the-runtime-against-the-papers-2026-10-13).
 
 | What the verdict rests on | State |
 |---|---|
