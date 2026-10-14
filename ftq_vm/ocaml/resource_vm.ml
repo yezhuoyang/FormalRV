@@ -370,6 +370,21 @@ let combine line sign a b =
   let rec sorted = function
     | (v,_)::(((w,_)::_) as rest) -> compare v w<0 && sorted rest
     | _ -> true in
+  (* Both lists sorted by distinct symbols (as [combine] leaves them): one merge, with the same
+     sums ([limited_z] on every term of [b], a term of [a] alone kept as it is) and the same order
+     as the insertions below; otherwise the insertions. *)
+  if sorted a.terms && sorted b.terms then (
+    let rec merge xs ys = match xs, ys with
+      | [], [] -> []
+      | (v,k)::xs', [] -> if Z.equal k Z.zero then merge xs' [] else (v,k)::merge xs' []
+      | [], (w,k)::ys' -> let x=limited_z line (signed k) in if Z.equal x Z.zero then merge [] ys' else (w,x)::merge [] ys'
+      | ((v,k)::xs' as l1), ((w,j)::ys' as l2) ->
+        let o=compare v w in
+        if o=0 then (let x=limited_z line (Z.add k (signed j)) in if Z.equal x Z.zero then merge xs' ys' else (v,x)::merge xs' ys')
+        else if o<0 then (if Z.equal k Z.zero then merge xs' l2 else (v,k)::merge xs' l2)
+        else (let x=limited_z line (signed j) in if Z.equal x Z.zero then merge l1 ys' else (w,x)::merge l1 ys') in
+    {c;terms=merge a.terms b.terms})
+  else
   let terms=if sorted a.terms then a.terms else List.fold_left (fun t (v,k)->put v (fun _->k) t) [] a.terms in
   let terms=List.fold_left (fun t (v,k)->put v (fun x->limited_z line (Z.add x (signed k))) t) terms b.terms in
   {c;terms=List.filter (fun (_,k)->not (Z.equal k Z.zero)) terms}
