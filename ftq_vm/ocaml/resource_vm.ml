@@ -91,6 +91,8 @@ let () = match Sys.getenv_opt "FORMALRV_VM_MEMPROF" with
               { Gc.Memprof.alloc_minor = record; alloc_major = record;
                 promote = (fun t -> Some t); dealloc_minor = freed; dealloc_major = freed });
     at_exit (fun () ->
+      (* the garbage not yet swept would be counted as live: collect it first *)
+      if live_mode then (Gc.full_major (); Gc.full_major ());
       Gc.Memprof.stop ();
       let incl = Hashtbl.create 1024 and excl = Hashtbl.create 1024 and total = ref 0 in
       let bump t k n = Hashtbl.replace t k (n + Option.value ~default:0 (Hashtbl.find_opt t k)) in
@@ -6868,12 +6870,39 @@ let interpret source =
             s in
         let wide=List.map (fun ((v,r) as b)->match Hashtbl.find_opt loop_ranges v with
           | Some f when f<>r->(v,f) | _->b) bounds in
-        let child=if wide=bounds || Hashtbl.mem wide_failed (name,local,wide) then compute bounds else
-          (try (incr speculation; match compute wide with v -> decr speculation; v | exception e -> decr speculation; raise e)
-           with Error _ | Split_loop _ | Not_found | Exit ->
-             Hashtbl.replace wide_failed (name,local,wide) ();
-             diag_bump diag_partitions ("wide-fallback "^name);
-             compute bounds) in
+        (* A wide walk refused by a partition request of an index at a pivot (a wire's block
+           changes there) is tried again on the side of the pivot that holds this call's range:
+           a region still wider than the call's, and the same for every call on that side, so its
+           summary is found again where the narrow one would be walked anew. Speed only: a region
+           that contains the call's is what a wide walk is. *)
+        let clip wide (v,pivot) =
+          match List.assoc_opt v bounds, List.assoc_opt v wide with
+          | Some (nl,nh), Some (wl,wh) ->
+            let side=if nh<pivot && wl<pivot then Some (wl,min wh (pivot-1))
+              else if nl>=pivot && pivot<=wh then Some (max wl pivot,wh) else None in
+            (match side with
+             | Some r when r<>(wl,wh) -> Some (List.map (fun ((x,_) as b) -> if x=v then (x,r) else b) wide)
+             | _ -> None)
+          | _ -> None in
+        let rec attempt wide tries =
+          if wide=bounds then compute bounds else
+          match Hashtbl.find_opt wide_failed (name,local,wide) with
+          | Some (Some split) -> (match clip wide split with
+              | Some w when tries>0 -> attempt w (tries-1)
+              | _ -> compute bounds)
+          | Some None -> compute bounds
+          | None ->
+            (try (incr speculation; match compute wide with v -> decr speculation; v | exception e -> decr speculation; raise e)
+             with
+             | Split_loop (v,pivot) when tries>0 && clip wide (v,pivot)<>None ->
+               Hashtbl.replace wide_failed (name,local,wide) (Some (v,pivot));
+               diag_bump diag_partitions ("wide-clip "^name);
+               attempt (Option.get (clip wide (v,pivot))) (tries-1)
+             | Error _ | Split_loop _ | Not_found | Exit ->
+               Hashtbl.replace wide_failed (name,local,wide) None;
+               diag_bump diag_partitions ("wide-fallback "^name);
+               compute bounds) in
+        let child=attempt wide 1 in
         (duration,span_p),child))) in
         let duration,span_p=duration in
         let span_p=List.fold_left (fun p (s,a) -> Symsum.subst s a p) span_p !lifted in
@@ -7233,6 +7262,11 @@ let interpret source =
         None in
       (try
         diag_bump diag_walks ("param "^name);
+        if Sys.getenv_opt "V44_TRACE"=Some "9" then (
+          let show (a:affine)=String.concat "+" (Z.to_string a.c :: List.map (fun (v,k)->Z.to_string k^"*"^v) a.terms) in
+          Printf.eprintf "PMISS %s depth %d args [%s] bounds [%s]\n%!" name depth
+            (String.concat "; " (List.map2 (fun f a->f^"="^show a) g.formals pargs))
+            (String.concat "; " (List.map (fun (v,(l,h))->Printf.sprintf "%s:%d..%d" v l h) pbounds)));
         let strict=match Hashtbl.find_opt param_strict_cache name with
           | Some l -> List.filter_map (fun (f,_) -> if List.mem f l then Some (param_symbol depth f) else None) chosen
           | None -> List.map (fun (f,_) -> param_symbol depth f) chosen in
