@@ -331,6 +331,9 @@ let adaptive_cap_of = cap_of "adaptive-pitch"
 let trips_cap_of = cap_of "independent-trips"
 (* `round-room=K` (with `derive-contracts`): a round holds at most K check ancillas at once *)
 let room_cap_of = cap_of "round-room"
+(* `decoder-headroom=K` (admission control): the scheduler plans within K decoders fewer than the
+   machine has (below, after `reserve-maintenance`) *)
+let headroom_of = cap_of "decoder-headroom"
 (* `keep-routes=H1+H2..` (with `local-rounds`): round helpers that keep their routes from the first
    run.  L2b judges the final listing as always and still reroutes any other helper it does not
    prove; naming a helper whose calls it would prove only routes more gates (an over-charge).
@@ -451,7 +454,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   List.iter (fun o -> if not (List.mem o optimizations) && adaptive_cap_of o = None && trips_cap_of o = None
-                         && room_cap_of o = None && keep_routes_of o = None then
+                         && room_cap_of o = None && keep_routes_of o = None && headroom_of o = None then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
   (* each further run adds a helper to the routed ones, so there are at most as many runs as
      round helpers, plus one; with the option off there is one run and no judgement *)
@@ -1186,6 +1189,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
   (* `admit`: a maintained patch's live count includes its measure qubits (Sysc_schedule) *)
   Sysc_schedule.patch_measure :=
     if List.mem "admit" opts && maintain then Some (code.Code.n, Code.check_count code) else None;
+  (* `admit`: a streamed decode's decoders are charged from its window on, as the VM charges them *)
+  Sysc_schedule.decode_lead := List.mem "admit" opts;
   if List.mem "reserve-maintenance" opts && maintain then begin
     (* One maintained block of code [c]: the sum of its round helpers' loads (one helper, or one
        per phase: the VM charges a block every contract of its code), each from the helper
@@ -1243,6 +1248,26 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
       Printf.eprintf "[sysc] reserve-maintenance: `%s` one block %s; %d data blocks\n%!" c.Code.name (show load) blocks) loads;
     Printf.eprintf "[sysc] reserve-maintenance: reserved (%s)\n%!" (show reserve)
   end;
+  (* `decoder-headroom=K`: K decoders are taken off the capacity P6 plans and checks against, as
+     the background reserve is; the listing keeps the machine's count, which the VM judges.  The VM
+     charges a live `patch` its blocks' maintenance, decoders included, from its request to its
+     release; P6 places that load only in a pipelined loop's trips (`superposed`), so where the
+     decoders are planned to the limit a patch live elsewhere puts the VM's count above the machine
+     by its blocks' decoders (Gidney2025 with `decoder_window_rounds` 8: one `Surface` patch, 3).
+     The headroom holds those decoders back; a sweep reads K from the VM's refusal. *)
+  (match List.find_map headroom_of opts with
+   | None -> ()
+   | Some k ->
+       let r = match !Sysc_schedule.background_reserve with
+         | Some r -> Array.copy r | None -> Sysc_machine.zero_services () in
+       r.(2) <- Gexpr.checked_add r.(2) k;
+       let c = (Sysc_machine.capacity machine).(2) in
+       if c <> max_int && r.(2) >= c then
+         refuse "`decoder-headroom=%d`: with %d decoders of maintenance the machine's %d leave none to plan with"
+           k (r.(2) - k) c;
+       Sysc_schedule.background_reserve := Some r;
+       Printf.eprintf "[sysc] decoder-headroom: %d decoders held back, %d planned for the program\n%!" k
+         (if c = max_int then max_int else c - r.(2)));
   (* SYSC_MACHINE_CHECK=1: the machine's admission of what no schedule can avoid, before P6.
      The storage of the data register and its maintained blocks' measure qubits, and the steady
      background maintenance (under `reserve-maintenance`), have been checked above; a machine

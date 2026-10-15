@@ -568,6 +568,46 @@ let place ctx (d : int array) (earliest : int) (dur : int) : int =
   let t = place_probe ctx d earliest dur in
   commit d t dur; t
 
+(* Option `admit` (the compiler as an operating system: an operation waits for what the VM charges
+   it).  The VM charges a streamed decode's decoders over [start - window, end], the decoder reading
+   the rounds of its window while they run (docs/design/STREAMED_DECODE.md), and it counts a loop's
+   trips as wide as from the earliest such window: a trip whose decode reads rounds run before the
+   trip began is wider than its span.  P6 charged a decode's decoders over its own span and a
+   loop's trips over their span, so where it packed decodes to the limit the VM counted more
+   decoders than the machine has (Gidney2025 at 1,240 decoders: 289 decodes 51 ns apart, each
+   reading a window of 106,700 ns, 1,300 by the VM's count).  An item's [lead] is how long before
+   its start it holds its decoders: 0 for every other item, and for every item without `admit`. *)
+let decode_lead = ref false
+let decoder_part (d : int array) : int array * int array =
+  let dec = Array.make (Array.length d) 0 and rest = Array.copy d in
+  dec.(2) <- d.(2); rest.(2) <- 0; (dec, rest)
+(* As [fits], the decoders from [t - lead]: a later start moves the window with it *)
+let fits_lead (cap : int array) (d : int array) (t : int) (dur : int) (lead : int) : int option =
+  if lead = 0 || d.(2) = 0 then fits cap d t dur else
+  let dec, rest = decoder_part d in
+  match fits cap rest t dur with
+  | Some n -> Some n
+  | None ->
+      let s = max 0 (t - lead) in
+      Option.map (fun n -> if n = max_int then n else n + lead) (fits cap dec s (t + dur - s))
+(* As [commit] ([sign] -1 takes the load off again), the decoders from [t - lead] *)
+let commit_lead (d : int array) (t : int) (dur : int) (lead : int) (sign : int) =
+  let add (x : int array) a b =
+    Array.iteri (fun i v -> if v > 0 && b > a then profile.(i) <- add_range profile.(i) a b (sign * v)) x in
+  if lead = 0 || d.(2) = 0 then add d t (t + dur)
+  else (let dec, rest = decoder_part d in add rest t (t + dur); add dec (max 0 (t - lead)) (t + dur))
+let probe_lead ctx (d : int array) (earliest : int) (dur : int) (lead : int) : int =
+  if lead = 0 || d.(2) = 0 then place_probe ctx d earliest dur else begin
+    let cap = capacity_of ctx.m in
+    let rec go t = match fits_lead cap d t dur lead with
+      | None -> t
+      | Some nt -> if nt = max_int || nt <= t then refuse "the service model cannot place an operation" else go nt in
+    go earliest
+  end
+let place_lead ctx (d : int array) (earliest : int) (dur : int) (lead : int) : int =
+  let t = probe_lead ctx d earliest dur lead in
+  commit_lead d t dur lead 1; t
+
 (* The live ancilla count while a segment runs: a placed request is live from its
    start until its release is placed (a step function over [t, infinity)). *)
 let live_profile : int IM.t ref = ref IM.empty
@@ -1246,9 +1286,22 @@ type lpacked =
   ; lsel : band list         (* a packed guard: the bands of its selector; [] for a loop *)
   ; lwin : (int * int) array option  (* `guard-windows`: a packed guard's window on each entry of `lfps` *)
   ; lprinted : int array     (* `derive-contracts`: its peaks with callees at their printed contracts *)
-  ; lpatch : int option }    (* `derive-contracts`: the patch qubits it holds at most *)
+  ; lpatch : int option      (* `derive-contracts`: the patch qubits it holds at most *)
+  ; llead : int }            (* `admit`: how long before its start it holds decoders *)
 
 type item = SOp of op * facts | SCall of packed | SLoop of lpacked
+
+(* `admit` (see `decode_lead`): how long before its start an item holds its decoders; a call's
+   frame holds its windows (the VM refuses a window that starts before its frame) *)
+let lead_of (f : facts) : int =
+  if not !decode_lead then 0 else
+  match f.kind with
+  | S.DecodeSyndromeStreamed (_, _, w) -> (match lit w with Some x when x > 0 -> x | _ -> 0)
+  | _ -> 0
+let item_lead (it : item) : int = match it with
+  | SOp (_, f) -> lead_of f
+  | SCall _ -> 0
+  | SLoop lp -> lp.llead
 
 (* A packed guard and the read of its selector.  P2 writes, before a guard, the classical read
    that decides it (`Frame (bs, [])`: one frame update's time, no qubit).  The read writes no
@@ -1958,6 +2011,10 @@ type placed =
   ; p_end : int                       (* a route: the end of the last gate it licenses *)
   ; p_d : int array; p_dl : int }     (* services; live-ancilla change at its start *)
 
+(* `admit`: how long before a segment's start its items hold decoders *)
+let seg_lead (seg : placed list) : int =
+  List.fold_left (fun m x -> if x.p_d.(2) > 0 then max m (item_lead x.p_item - x.p_t) else m) 0 seg
+
 (* What the last `schedule` produced: its number of barriers and its segments' operations
    (a packed call's live release is a separate entry of zero duration). *)
 let last_body : (int * placed list list) ref = ref (0, [])
@@ -2361,7 +2418,9 @@ let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * 
 
 (* Do the superposed trips (starts 0, P, 2P, ...) fit every service and the budget? *)
 let superposed (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
-  let trips = (span + p - 1) / p + 1 in
+  (* `admit`: a trip's decoders from its windows (`decode_lead`), which may open before the trip *)
+  let lead = seg_lead seg in
+  let trips = (span + lead + p - 1) / p + 1 in
   (* `reserve-maintenance`: the maintenance of each patch the trip holds, while it holds it *)
   let patches = match !patch_maintenance with
     | None -> []
@@ -2369,7 +2428,12 @@ let superposed (seg : placed list) (p : int) (span : int) : (int * int * int arr
         let held, _, _ = request_holds ~block ~load span (List.map (fun x -> (x.p_item, x.p_t)) seg) in
         held in
   List.concat (List.init trips (fun k ->
-    List.map (fun x -> (x.p_t + k * p, x.p_dur, x.p_d, x.p_dl)) seg
+    List.concat_map (fun x ->
+      let l = if x.p_d.(2) > 0 then item_lead x.p_item else 0 in
+      if l = 0 then [ (x.p_t + k * p, x.p_dur, x.p_d, x.p_dl) ]
+      else
+        let dec, rest = decoder_part x.p_d in
+        [ (x.p_t - l + k * p, x.p_dur + l, dec, 0); (x.p_t + k * p, x.p_dur, rest, x.p_dl) ]) seg
     @ List.map (fun (t, dur, d, dl) -> (t + k * p, dur, d, dl)) patches))
 
 (* One trip's peak of every service (the trips placed from 0, `superposed seg span span`). *)
@@ -2611,7 +2675,9 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
        contract); overlapping trips are charged ceil(S/P) peaks in either mode *)
     (* `adaptive-pitch=K` bounds the trips in flight too: P >= ceil(S/K) (max_int without K) *)
     let most_k = min most !adaptive_cap in
-    let p = if most_k = max_int then p else max p (ceil_div span (max 1 most_k)) in
+    (* `admit`: the VM's trip is as wide as from its earliest decode window (`decode_lead`) *)
+    let wide = span + seg_lead seg in
+    let p = if most_k = max_int then p else max p (ceil_div wide (max 1 most_k)) in
     let step = max 1 (span / 64) in
     let fits_at p = prof "pipeline fits" (fun () ->
       (* with a tail the ancillas in flight are bounded by its sum, as the VM charges them; the
@@ -2622,7 +2688,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let rec bisect lo hi = if hi - lo <= 1 then hi
       else let mid = settle ((lo + hi) / 2) in
         if mid >= hi then hi else if fits_at mid then bisect lo mid else bisect mid hi in
-    let rec fit prev p = if p >= span then None
+    let rec fit prev p = if p >= wide then None
       else if fits_at p then Some (match prev with Some q -> bisect q p | None -> p)
       else fit (Some p) (settle (p + step)) in
     let found =
@@ -2630,7 +2696,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
         (* trips with no conflicts at period P overlap at most ceil(S/P) at any instant, each
            within its peak, and P >= ceil(S/most) keeps that product within every service and
            the budget: the superposed load fits without a copy-by-copy walk *)
-        (if p >= span then None else Some p)
+        (if p >= wide then None else Some p)
       else fit None p in
     Option.map (fun p -> { pitch = p; free = all_free; most }) found
   end
@@ -2805,7 +2871,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                   | l -> go (List.fold_left (fun m (u, _) -> min m u) max_int l) in
               let t = go earliest in
               commit d t dur; t
-          | _ -> place ctx d earliest dur in
+          | _ -> place_lead ctx d earliest dur (lead_of f) in
         (match o, grow with
          | (ReqA _ | Magic _), Some n when n > 0 -> note_live t n
          | RelA (_, n, p), _ -> (match request_live n p with
@@ -2860,15 +2926,15 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               if l0 + n > b then
                 refuse "a loop holding %d ancillas exceeds the live-qubit budget %d (%d already live)" n b l0;
               let rec go t =
-                let t = place_probe ctx d t dur in
+                let t = probe_lead ctx d t dur lp.llead in
                 if live_fits b l0 t n then t
                 else match List.filter (fun (u, dl) -> u > t && dl < 0) !live_events with
                   | [] -> refuse "no schedule keeps the live-qubit budget %d" b
                   | l -> go (List.fold_left (fun m (u, _) -> min m u) max_int l) in
               let t = go earliest in
-              commit d t dur; t
+              commit_lead d t dur lp.llead 1; t
           | _ when n > 0 -> refuse "a packed loop holding ancillas needs a live budget"
-          | _ -> place ctx d earliest dur in
+          | _ -> place_lead ctx d earliest dur lp.llead in
         if n > 0 then (note_live t n; note_live (t + dur) (- n));
         List.iter (fun a -> record a (t + dur)) acc;
         timed := (if n > 0 then [ (t, dur, d, n); (t + dur, 0, M.zero_services (), - n) ]
@@ -2996,10 +3062,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               else dl >= 0 || (match budget, l0 with
               | Some b, Some l -> l + max_level_in !live_profile t t' - dl <= b
               | _ -> true) in
-            Array.iteri (fun k x -> if x > 0 && dur > 0 then profile.(k) <- add_range profile.(k) t (t + dur) (- x)) d;
-            let t' = match fits move_cap d !latest dur with
+            let lead = item_lead items.(i) in
+            commit_lead d t dur lead (-1);
+            let t' = match fits_lead move_cap d !latest dur lead with
               | None when live_ok !latest -> !latest | _ -> t in
-            commit d t' dur;
+            commit_lead d t' dur lead 1;
             if t' <> t then begin
               start.(i) <- t'; moved := true;
               (* the first entry matching (time, delta) moves; equal entries are interchangeable *)
@@ -3394,8 +3461,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         List.iter (fun (t, dur, d, _) -> if dur > 0 then commit d t dur) sup;
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) (segment_peaks ());
         reset_segment ();
-        (* the unit's peaks as the VM charges the loop: ceil(S/P) trips at one trip's peak *)
-        let overlap = (s + p - 1) / p in
+        (* the unit's peaks as the VM charges the loop: ceil(S/P) trips at one trip's peak (S from
+           the trip's earliest decode window under `admit`) *)
+        let overlap = (s + seg_lead seg + p - 1) / p in
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (overlap * x))
           (trip_peaks (superposed seg s s));
         loop_trips overlap seg s;
@@ -3431,7 +3499,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* trips at pitch p, as the pipeliner placed them: copy by copy while that is cheap,
            else the closed form ceil(S/p) * peak (an upper bound of the superposed load) *)
         let at_pitch () =
-          let overlap = (s + p - 1) / p in
+          let overlap = (s + seg_lead seg + p - 1) / p in
           if (overlap + 1) * List.length seg <= 65536 then begin
             let sup = superposed seg p s in
             c6_segment cap ~budget:(Option.map (fun b -> (b, 0)) budget) sup;
@@ -3571,6 +3639,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                 | _ -> None in
               (r, if logging && !gwin_ok then Option.map (fun sel -> (sel, !gwin_log)) selector else None)) in
         let peaks = Array.copy unit_peaks and symbolic = Array.exists Fun.id unit_symbolic in
+        (* `admit`: the windows before the loop's start, read on its body's segments: exact for a
+           body of one segment, else as if each segment began with the body *)
+        let llead = match !last_body with
+          | 0, [ seg ] -> seg_lead seg
+          | _, segs -> List.fold_left (fun m seg -> max m (seg_lead seg)) 0 segs in
         let live_peak = !unit_live_peak and calls = !barrier_calls in
         let printed = Array.copy unit_printed in
         let lpatch = match !unit_patch_peak, !patch with
@@ -3599,7 +3672,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                      | Some a, Some b -> Some (acc, a, b) | _ -> None) glog in
                    if List.length log = List.length glog then Some (entry_windows ~opens fps span log) else None) in
                  Some { lprog = prog; lvar = lv; lspan = span; ldemand = peaks
-                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lwin
+                      ; lfps = fps; lacc; lslots = slots; lprinted = printed; lpatch; lwin; llead
                       ; lsel = (match src with Guard (bs, _) -> bs | _ -> []) }
              | _ -> None)
         | _ -> None in
@@ -3964,6 +4037,7 @@ let reset () =
   cap_share := 1;
   patch_maintenance := None;
   background_reserve := None;
+  decode_lead := false;
   round_contract := None;
   live_profile := IM.empty;
   live_events := [];
