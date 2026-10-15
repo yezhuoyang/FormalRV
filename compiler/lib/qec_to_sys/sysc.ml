@@ -317,7 +317,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "admit" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -1028,8 +1028,17 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> List.assoc_opt "qubits" d.System_contracts.fields
     | None -> if unlimited name then Some machine.Sysc_machine.qubits else None in
-  (* refused before anything is scheduled (F50) *)
-  (match eval data_width, eval background_measure with
+  (* an extent at the instance's own values, else at the parameter point (--point) *)
+  let eval_at_point (e : idx) = match eval e with
+    | Some v -> Some v
+    | None -> (match !point with
+        | None -> None
+        | Some pt -> (try Some (Gexpr.idx_eval (fun x -> match List.assoc_opt x pt with
+                                  | Some v -> v | None -> raise Not_found) (fold e))
+                      with _ -> None)) in
+  (* refused before anything is scheduled (F50), at the parameter point where the width reads
+     the program's parameters *)
+  (match eval_at_point data_width, eval_at_point background_measure with
    | Some dw, Some bm when dw + bm > machine.Sysc_machine.qubits ->
        refuse "C6 (machine qubits) refused: the data register (%d qubits) and the measure qubits of its \
                maintained blocks (%d) are %d qubits, above the machine's %d, before any ancilla is requested"
@@ -1174,6 +1183,9 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      alone on a context of its own, and the data register's at the parameter point *)
   Sysc_schedule.patch_maintenance := None;
   Sysc_schedule.background_reserve := None;
+  (* `admit`: a maintained patch's live count includes its measure qubits (Sysc_schedule) *)
+  Sysc_schedule.patch_measure :=
+    if List.mem "admit" opts && maintain then Some (code.Code.n, Code.check_count code) else None;
   if List.mem "reserve-maintenance" opts && maintain then begin
     (* One maintained block of code [c]: the sum of its round helpers' loads (one helper, or one
        per phase: the VM charges a block every contract of its code), each from the helper
@@ -1230,6 +1242,25 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
     List.iter (fun ((c : Code.block), load, blocks) ->
       Printf.eprintf "[sysc] reserve-maintenance: `%s` one block %s; %d data blocks\n%!" c.Code.name (show load) blocks) loads;
     Printf.eprintf "[sysc] reserve-maintenance: reserved (%s)\n%!" (show reserve)
+  end;
+  (* SYSC_MACHINE_CHECK=1: the machine's admission of what no schedule can avoid, before P6.
+     The storage of the data register and its maintained blocks' measure qubits, and the steady
+     background maintenance (under `reserve-maintenance`), have been checked above; a machine
+     below either was refused there.  Their figures are printed as one JSON line and the compile
+     stops: a sweep learns in a minute whether a setting can be compiled at all. *)
+  if Sys.getenv_opt "SYSC_MACHINE_CHECK" = Some "1" then begin
+    let num = function Some v -> string_of_int v | None -> "null" in
+    let services (v : int array) = String.concat "," (List.filter_map (fun i ->
+        if v.(i) = max_int then None
+        else Some (Printf.sprintf "\"%s\":%d" Sysc_machine.service_names.(i) v.(i)))
+        (List.init (Array.length v) Fun.id)) in
+    Printf.printf "{\"machine_check\":\"admitted\",\"machine_qubits\":%d,\"data_qubits\":%s,\
+                   \"maintained_measure_qubits\":%s,\"maintenance_reserve\":%s,\"machine_capacity\":{%s}}\n%!"
+      machine.Sysc_machine.qubits (num (eval_at_point data_width)) (num (eval_at_point background_measure))
+      (match !Sysc_schedule.background_reserve with
+       | Some r -> "{" ^ services r ^ "}" | None -> "null")
+      (services (Sysc_machine.capacity machine));
+    exit 0
   end;
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->

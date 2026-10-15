@@ -173,6 +173,19 @@ let shortest_round (ctx : ctx) : int option =
       | Some x, None when x > 0 -> Some x
       | _ -> acc) ctx.spans None
 
+(* Option `admit` (the compiler as an operating system: a request that does not fit waits).  A
+   `patch` request under background maintenance holds, beside its data qubits, the measure
+   qubits its maintenance uses, which the VM charges with it: (block size, measure qubits per
+   block) of the file's code, set by Sysc; None keeps the count of the data qubits alone. *)
+let patch_measure : (int * int) option ref = ref None
+
+(* The live qubits a request (or, negated, its release) opens: its own, and a maintained patch's
+   measure qubits under `admit`. *)
+let request_live (n : idx) (patch : bool) : int option =
+  match lit n, !patch_measure with
+  | Some k, Some (block, measure) when patch && block > 0 -> Some (k + (k + block - 1) / block * measure)
+  | v, _ -> v
+
 let facts (ctx : ctx) (o : op) : facts =
   let m = ctx.m in
   let d = M.zero_services () in
@@ -196,9 +209,12 @@ let facts (ctx : ctx) (o : op) : facts =
            d.(5) <- M.rate k m.M.reset_ns;
            if patch && d.(5) > m.M.ancilla_bw then
              refuse "P3: a maintained patch of %d qubits cannot be prepared in one reset window of %d ns                      at ancilla_bandwidth %d qubits/us (needs %d); use --maintenance none or a machine                      that can prepare a whole block" k m.M.reset_ns m.M.ancilla_bw d.(5);
-           { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = Some d; live = n }
+           { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = Some d
+           ; live = (match request_live n patch with Some v -> Lit v | None -> n) }
        | None -> { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = None; live = n })
-  | RelA (_, n, _) -> { kind = S.ReleaseAncilla n; dur = Lit 0; demand = Some d; live = fold (Sub (Lit 0, n)) }
+  | RelA (_, n, patch) ->
+      { kind = S.ReleaseAncilla n; dur = Lit 0; demand = Some d
+      ; live = fold (Sub (Lit 0, (match request_live n patch with Some v -> Lit v | None -> n))) }
   | Decode (r, bs, own) ->
       let bits = bits_of bs in
       (* one round of those that wrote the records *)
@@ -2775,7 +2791,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
          | _ -> ());
         let d = match f.demand with Some d -> d | None -> assert false in
         let grow = match o with
-          | ReqA (_, n, _) -> lit n | Magic (_, _, work) -> Some (List.length work) | _ -> Some 0 in
+          | ReqA (_, n, p) -> request_live n p | Magic (_, _, work) -> Some (List.length work) | _ -> Some 0 in
         (* The unit's live-ancilla budget, when one is known. *)
         let t = match budget, !live, grow with
           | Some b, Some l0, Some n when n > 0 ->
@@ -2792,7 +2808,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           | _ -> place ctx d earliest dur in
         (match o, grow with
          | (ReqA _ | Magic _), Some n when n > 0 -> note_live t n
-         | RelA (_, n, _), _ -> (match lit n with
+         | RelA (_, n, p), _ -> (match request_live n p with
              | Some k -> note_live t (- k)
              | None -> release_sym ())
          | ReqA _, None -> request_sym ()
@@ -2801,7 +2817,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (match license with Some r -> credit r (t + dur) | None -> ());
         let dl = (match o, grow with
           | (ReqA _ | Magic _), Some n -> n
-          | RelA (_, n, _), _ -> (match lit n with Some k -> - k | None -> 0)
+          | RelA (_, n, p), _ -> (match request_live n p with Some k -> - k | None -> 0)
           | _ -> 0) in
         timed := (t, dur, d, dl) :: !timed;
         infos := (SOp (o, f), t, dur, (match o with Route _ -> Some (!next_route - 1) | _ -> None), d, dl) :: !infos;
@@ -2933,8 +2949,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         | SOp (_, f) -> Option.get f.demand | SCall pk -> pk.pdemand | SLoop lp -> lp.ldemand in
       (* a request opens its ancillas where it starts, a release closes them *)
       let live_delta = function
-        | SOp (ReqA (_, n, _), _) -> Option.value ~default:0 (lit n)
-        | SOp (RelA (_, n, _), _) -> - (Option.value ~default:0 (lit n))
+        | SOp (ReqA (_, n, p), _) -> Option.value ~default:0 (request_live n p)
+        | SOp (RelA (_, n, p), _) -> - (Option.value ~default:0 (request_live n p))
         | _ -> 0 in
       let moved = ref false in
       let tarr = Array.of_list (List.rev !timed) and iarr = Array.of_list (List.rev !infos) in
