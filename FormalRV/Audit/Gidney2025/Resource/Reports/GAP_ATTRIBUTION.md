@@ -88,12 +88,11 @@ register's blocks (Lean repaired, `bdd1c8cc`).
 - **With the lookups' ANDs and release corrections overlapping and a factory's tiles counted once**
   (2026-10-13), the current point is [`Counterfactual_q1054k_guard_windows`](../Inputs/Counterfactual_q1054k_guard_windows/README.md): the staged options `wide-loops`
   and `guard-windows` and the factory contracts' workspace without the output's tiles, on 1,054,000 qubits,
-  judged in the VM's mode `--memory-tails`. **6.19 d and 1,053,667 peak qubits.** One prime is
-  24,633,946,545 ns, 13 times the paper model's 1.832 s: lookups 9.93 s (13.24 s before), additions 8.18 s,
-  measured fix-ups reserved as taken 3.66 s, phaseups 1.49 s, streaming between cold and hot storage 0.62 s.
-  A lookup's AND starts every 107,725 ns (215,450 ns before), two factories at a time; a third at a time
-  would need about 23,400 more qubits (a factory's nine tiles of workspace and its nine output blocks). A
-  correction of a lookup's release starts every 65,200 ns (138,214 ns before), the time it holds the address
+  judged in the VM's mode `--memory-tails`, with |Y+> states served by a factory contract (owner decision
+  2026-10-14). **6.65 d and 1,053,667 peak qubits**, all six factories in use at the peak. One prime is
+  26,480,969,820 ns, 14 times the paper model's 1.832 s: lookups 10.14 s, additions 8.09 s, measured
+  fix-ups reserved as taken 3.91 s, X readouts 1.86 s, phaseups 1.48 s, streaming between cold and hot
+  storage 0.61 s. A correction of a lookup's release starts every 65,200 ns, the time it holds the address
   qubit of its level.
 
 **What is measured.** Our figures are the current point
