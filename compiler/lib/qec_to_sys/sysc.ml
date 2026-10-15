@@ -317,7 +317,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "admit" ]
+let optimizations = [ "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals" ]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -1189,11 +1189,8 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
      alone on a context of its own, and the data register's at the parameter point *)
   Sysc_schedule.patch_maintenance := None;
   Sysc_schedule.background_reserve := None;
-  (* `admit`: a maintained patch's live count includes its measure qubits (Sysc_schedule) *)
-  Sysc_schedule.patch_measure :=
-    if List.mem "admit" opts && maintain then Some (code.Code.n, Code.check_count code) else None;
-  (* `admit`: a streamed decode's decoders are charged from its window on, as the VM charges them *)
-  Sysc_schedule.decode_lead := List.mem "admit" opts;
+  (* admission control: a maintained patch's live count includes its measure qubits (Sysc_schedule) *)
+  Sysc_schedule.patch_measure := if maintain then Some (code.Code.n, Code.check_count code) else None;
   if List.mem "reserve-maintenance" opts && maintain then begin
     (* One maintained block of code [c]: the sum of its round helpers' loads (one helper, or one
        per phase: the VM charges a block every contract of its code), each from the helper

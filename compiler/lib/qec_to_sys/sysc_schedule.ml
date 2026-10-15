@@ -173,14 +173,14 @@ let shortest_round (ctx : ctx) : int option =
       | Some x, None when x > 0 -> Some x
       | _ -> acc) ctx.spans None
 
-(* Option `admit` (the compiler as an operating system: a request that does not fit waits).  A
+(* Admission control (the compiler as an operating system: a request that does not fit waits).  A
    `patch` request under background maintenance holds, beside its data qubits, the measure
    qubits its maintenance uses, which the VM charges with it: (block size, measure qubits per
-   block) of the file's code, set by Sysc; None keeps the count of the data qubits alone. *)
+   block) of the file's code, set by Sysc; None (no maintenance) counts the data qubits alone. *)
 let patch_measure : (int * int) option ref = ref None
 
 (* The live qubits a request (or, negated, its release) opens: its own, and a maintained patch's
-   measure qubits under `admit`. *)
+   measure qubits. *)
 let request_live (n : idx) (patch : bool) : int option =
   match lit n, !patch_measure with
   | Some k, Some (block, measure) when patch && block > 0 -> Some (k + (k + block - 1) / block * measure)
@@ -568,16 +568,15 @@ let place ctx (d : int array) (earliest : int) (dur : int) : int =
   let t = place_probe ctx d earliest dur in
   commit d t dur; t
 
-(* Option `admit` (the compiler as an operating system: an operation waits for what the VM charges
-   it).  The VM charges a streamed decode's decoders over [start - window, end], the decoder reading
+(* Admission control: an operation waits for what the VM charges it.  The VM charges a streamed decode's decoders over [start - window, end], the decoder reading
    the rounds of its window while they run (docs/design/STREAMED_DECODE.md), and it counts a loop's
    trips as wide as from the earliest such window: a trip whose decode reads rounds run before the
    trip began is wider than its span.  P6 charged a decode's decoders over its own span and a
    loop's trips over their span, so where it packed decodes to the limit the VM counted more
    decoders than the machine has (Gidney2025 at 1,240 decoders: 289 decodes 51 ns apart, each
    reading a window of 106,700 ns, 1,300 by the VM's count).  An item's [lead] is how long before
-   its start it holds its decoders: 0 for every other item, and for every item without `admit`. *)
-let decode_lead = ref false
+   its start it holds its decoders: a streamed decode's window, a packed loop's earliest, 0 for
+   every other item. *)
 let decoder_part (d : int array) : int array * int array =
   let dec = Array.make (Array.length d) 0 and rest = Array.copy d in
   dec.(2) <- d.(2); rest.(2) <- 0; (dec, rest)
@@ -1287,14 +1286,13 @@ type lpacked =
   ; lwin : (int * int) array option  (* `guard-windows`: a packed guard's window on each entry of `lfps` *)
   ; lprinted : int array     (* `derive-contracts`: its peaks with callees at their printed contracts *)
   ; lpatch : int option      (* `derive-contracts`: the patch qubits it holds at most *)
-  ; llead : int }            (* `admit`: how long before its start it holds decoders *)
+  ; llead : int }            (* how long before its start it holds decoders (`fits_lead`) *)
 
 type item = SOp of op * facts | SCall of packed | SLoop of lpacked
 
-(* `admit` (see `decode_lead`): how long before its start an item holds its decoders; a call's
-   frame holds its windows (the VM refuses a window that starts before its frame) *)
+(* How long before its start an item holds its decoders (see `fits_lead`); a call's frame holds
+   its windows (the VM refuses a window that starts before its frame) *)
 let lead_of (f : facts) : int =
-  if not !decode_lead then 0 else
   match f.kind with
   | S.DecodeSyndromeStreamed (_, _, w) -> (match lit w with Some x when x > 0 -> x | _ -> 0)
   | _ -> 0
@@ -2011,7 +2009,7 @@ type placed =
   ; p_end : int                       (* a route: the end of the last gate it licenses *)
   ; p_d : int array; p_dl : int }     (* services; live-ancilla change at its start *)
 
-(* `admit`: how long before a segment's start its items hold decoders *)
+(* How long before a segment's start its items hold decoders *)
 let seg_lead (seg : placed list) : int =
   List.fold_left (fun m x -> if x.p_d.(2) > 0 then max m (item_lead x.p_item - x.p_t) else m) 0 seg
 
@@ -2418,14 +2416,14 @@ let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * 
 
 (* Do the superposed trips (starts 0, P, 2P, ...) fit every service and the budget? *)
 let superposed ?(count : int option) (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
-  (* `admit`: a trip's decoders from its windows (`decode_lead`), which may open before the trip;
-     and no more trips than the loop has (its literal [count]), as the VM counts them.  One trip's
-     peaks are read with [count] 1: trips one span apart overlap through their windows, and
+  (* a trip's decoders from its windows (`fits_lead`), which may open before the trip; and no more
+     trips than the loop has (its literal [count]), as the VM counts them.  One trip's peaks are
+     read with [count] 1: trips one span apart overlap through their windows, and
      superposed they would make one cell decode's peak ten decoders (Gidney2025's `gLoop1`: its
      289 cell decodes 2,197 ns apart instead of 22) *)
   let lead = seg_lead seg in
   let trips = (span + lead + p - 1) / p + 1 in
-  let trips = match count with Some c when !decode_lead && c >= 1 -> min c trips | _ -> trips in
+  let trips = match count with Some c when c >= 1 -> min c trips | _ -> trips in
   (* `reserve-maintenance`: the maintenance of each patch the trip holds, while it holds it *)
   let patches = match !patch_maintenance with
     | None -> []
@@ -2680,11 +2678,10 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
        contract); overlapping trips are charged ceil(S/P) peaks in either mode *)
     (* `adaptive-pitch=K` bounds the trips in flight too: P >= ceil(S/K) (max_int without K) *)
     let most_k = min most !adaptive_cap in
-    (* `admit`: the VM's trip is as wide as from its earliest decode window (`decode_lead`), and
-       it charges min(count, ceil(S/P)) trips: a loop of no more trips than fit at once needs no
-       wider pitch *)
+    (* the VM's trip is as wide as from its earliest decode window (`fits_lead`), and it charges
+       min(count, ceil(S/P)) trips: a loop of no more trips than fit at once needs no wider pitch *)
     let wide = span + seg_lead seg in
-    let count = if !decode_lead then lit (count_bound lo hi) else None in
+    let count = lit (count_bound lo hi) in
     let p = if most_k = max_int then p
       else match count with
         | Some c when c <= most_k -> p
@@ -3465,7 +3462,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* `memory-tails`: the trip's tail, as `pipeline` took it *)
         let tails = if !memory_tails && not !adaptive_pitch then Some (trip_tail seg) else None in
         (* the superposed trips, re-checked; their peaks are the unit's *)
-        let count = if !decode_lead then lit (count_bound lo hi) else None in
+        let count = lit (count_bound lo hi) in
         let sup = superposed ?count seg p s in
         c6_segment (capacity_of ctx.m)
           ~budget:(if tails = None then Option.map (fun b -> (b, 0)) (inner_budget ()) else None) sup;
@@ -3474,7 +3471,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) (segment_peaks ());
         reset_segment ();
         (* the unit's peaks as the VM charges the loop: ceil(S/P) trips at one trip's peak (S from
-           the trip's earliest decode window under `admit`) *)
+           the trip's earliest decode window) *)
         let overlap = (s + seg_lead seg + p - 1) / p in
         let overlap = match count with Some c when c >= 1 -> min c overlap | _ -> overlap in
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (overlap * x))
@@ -3513,7 +3510,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
            else the closed form ceil(S/p) * peak (an upper bound of the superposed load) *)
         let at_pitch () =
           let overlap = (s + seg_lead seg + p - 1) / p in
-          let count = if !decode_lead then lit (count_bound lo hi) else None in
+          let count = lit (count_bound lo hi) in
           let overlap = match count with Some c when c >= 1 -> min c overlap | _ -> overlap in
           if (overlap + 1) * List.length seg <= 65536 then begin
             let sup = superposed ?count seg p s in
@@ -3654,7 +3651,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                 | _ -> None in
               (r, if logging && !gwin_ok then Option.map (fun sel -> (sel, !gwin_log)) selector else None)) in
         let peaks = Array.copy unit_peaks and symbolic = Array.exists Fun.id unit_symbolic in
-        (* `admit`: the windows before the loop's start, read on its body's segments: exact for a
+        (* the windows before the loop's start, read on its body's segments: exact for a
            body of one segment, else as if each segment began with the body *)
         let llead = match !last_body with
           | 0, [ seg ] -> seg_lead seg
@@ -4052,7 +4049,6 @@ let reset () =
   cap_share := 1;
   patch_maintenance := None;
   background_reserve := None;
-  decode_lead := false;
   round_contract := None;
   live_profile := IM.empty;
   live_events := [];
