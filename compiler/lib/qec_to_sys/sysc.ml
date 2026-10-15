@@ -331,9 +331,12 @@ let adaptive_cap_of = cap_of "adaptive-pitch"
 let trips_cap_of = cap_of "independent-trips"
 (* `round-room=K` (with `derive-contracts`): a round holds at most K check ancillas at once *)
 let room_cap_of = cap_of "round-room"
-(* `decoder-headroom=K` (admission control): the scheduler plans within K decoders fewer than the
-   machine has (below, after `reserve-maintenance`) *)
-let headroom_of = cap_of "decoder-headroom"
+(* `<service>-headroom=K` (admission control): the scheduler plans within K units of the service
+   fewer than the machine has (below, after `reserve-maintenance`) *)
+let headrooms = [ ("gate-headroom", 0); ("decoder-headroom", 2); ("classical-headroom", 3);
+                  ("routing-headroom", 4); ("ancilla-headroom", 5) ]
+let headroom_of (o : string) : (int * int) option =
+  List.find_map (fun (name, i) -> Option.map (fun k -> (i, k)) (cap_of name o)) headrooms
 (* `keep-routes=H1+H2..` (with `local-rounds`): round helpers that keep their routes from the first
    run.  L2b judges the final listing as always and still reroutes any other helper it does not
    prove; naming a helper whose calls it would prove only routes more gates (an over-charge).
@@ -1248,26 +1251,28 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
       Printf.eprintf "[sysc] reserve-maintenance: `%s` one block %s; %d data blocks\n%!" c.Code.name (show load) blocks) loads;
     Printf.eprintf "[sysc] reserve-maintenance: reserved (%s)\n%!" (show reserve)
   end;
-  (* `decoder-headroom=K`: K decoders are taken off the capacity P6 plans and checks against, as
-     the background reserve is; the listing keeps the machine's count, which the VM judges.  The VM
-     charges a live `patch` its blocks' maintenance, decoders included, from its request to its
-     release; P6 places that load only in a pipelined loop's trips (`superposed`), so where the
-     decoders are planned to the limit a patch live elsewhere puts the VM's count above the machine
-     by its blocks' decoders (Gidney2025 with `decoder_window_rounds` 8: one `Surface` patch, 3).
-     The headroom holds those decoders back; a sweep reads K from the VM's refusal. *)
-  (match List.find_map headroom_of opts with
-   | None -> ()
-   | Some k ->
-       let r = match !Sysc_schedule.background_reserve with
-         | Some r -> Array.copy r | None -> Sysc_machine.zero_services () in
-       r.(2) <- Gexpr.checked_add r.(2) k;
-       let c = (Sysc_machine.capacity machine).(2) in
-       if c <> max_int && r.(2) >= c then
-         refuse "`decoder-headroom=%d`: with %d decoders of maintenance the machine's %d leave none to plan with"
-           k (r.(2) - k) c;
-       Sysc_schedule.background_reserve := Some r;
-       Printf.eprintf "[sysc] decoder-headroom: %d decoders held back, %d planned for the program\n%!" k
-         (if c = max_int then max_int else c - r.(2)));
+  (* `<service>-headroom=K` (`decoder-headroom`, `classical-headroom`, `gate-headroom`,
+     `routing-headroom`, `ancilla-headroom`): K units of the service are taken off the capacity P6
+     plans and checks against, as the background reserve is; the listing keeps the machine's count,
+     which the VM judges.  P6's count of a service can fall short of the VM's: the VM charges a live
+     `patch` its blocks' maintenance, decoders included, from its request to its release, which P6
+     places only in a pipelined loop's trips (`superposed`): Gidney2025 with
+     `decoder_window_rounds` 8 had the VM at 1,553 decoders on 1,550, one `Surface` patch's 3.  The
+     headroom holds the shortfall back; a sweep reads K from the VM's refusal. *)
+  List.iter (fun o -> match headroom_of o with
+    | None -> ()
+    | Some (i, k) ->
+        let r = match !Sysc_schedule.background_reserve with
+          | Some r -> Array.copy r | None -> Sysc_machine.zero_services () in
+        r.(i) <- Gexpr.checked_add r.(i) k;
+        let c = (Sysc_machine.capacity machine).(i) in
+        if c <> max_int && r.(i) >= c then
+          refuse "`%s`: with %d of %s held for maintenance the machine's %d leave none to plan with"
+            o (r.(i) - k) Sysc_machine.service_names.(i) c;
+        Sysc_schedule.background_reserve := Some r;
+        Printf.eprintf "[sysc] %s: %d of %s held back, %d planned for the program
+%!" o k
+          Sysc_machine.service_names.(i) (if c = max_int then max_int else c - r.(i))) opts;
   (* SYSC_MACHINE_CHECK=1: the machine's admission of what no schedule can avoid, before P6.
      The storage of the data register and its maintained blocks' measure qubits, and the steady
      background maintenance (under `reserve-maintenance`), have been checked above; a machine

@@ -2417,10 +2417,12 @@ let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * 
   (held, !symbolic, !open_blocks)
 
 (* Do the superposed trips (starts 0, P, 2P, ...) fit every service and the budget? *)
-let superposed (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
-  (* `admit`: a trip's decoders from its windows (`decode_lead`), which may open before the trip *)
+let superposed ?(count : int option) (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
+  (* `admit`: a trip's decoders from its windows (`decode_lead`), which may open before the trip;
+     and no more trips than the loop has (its literal [count]), as the VM counts them *)
   let lead = seg_lead seg in
   let trips = (span + lead + p - 1) / p + 1 in
+  let trips = match count with Some c when !decode_lead && c >= 1 -> min c trips | _ -> trips in
   (* `reserve-maintenance`: the maintenance of each patch the trip holds, while it holds it *)
   let patches = match !patch_maintenance with
     | None -> []
@@ -2675,14 +2677,20 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
        contract); overlapping trips are charged ceil(S/P) peaks in either mode *)
     (* `adaptive-pitch=K` bounds the trips in flight too: P >= ceil(S/K) (max_int without K) *)
     let most_k = min most !adaptive_cap in
-    (* `admit`: the VM's trip is as wide as from its earliest decode window (`decode_lead`) *)
+    (* `admit`: the VM's trip is as wide as from its earliest decode window (`decode_lead`), and
+       it charges min(count, ceil(S/P)) trips: a loop of no more trips than fit at once needs no
+       wider pitch *)
     let wide = span + seg_lead seg in
-    let p = if most_k = max_int then p else max p (ceil_div wide (max 1 most_k)) in
+    let count = if !decode_lead then lit (count_bound lo hi) else None in
+    let p = if most_k = max_int then p
+      else match count with
+        | Some c when c <= most_k -> p
+        | _ -> max p (ceil_div wide (max 1 most_k)) in
     let step = max 1 (span / 64) in
     let fits_at p = prof "pipeline fits" (fun () ->
       (* with a tail the ancillas in flight are bounded by its sum, as the VM charges them; the
          superposed copies count a call as a box at its peak *)
-      tail_fits p && loads_fit cap ~budget:(if tails = None then budget else None) (superposed seg p span)) in
+      tail_fits p && loads_fit cap ~budget:(if tails = None then budget else None) (superposed ?count seg p span)) in
     (* the least fitting period: coarse steps, then a bisection between the last period that
        did not fit and the first that did (more overlap only adds load) *)
     let rec bisect lo hi = if hi - lo <= 1 then hi
@@ -3454,7 +3462,8 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* `memory-tails`: the trip's tail, as `pipeline` took it *)
         let tails = if !memory_tails && not !adaptive_pitch then Some (trip_tail seg) else None in
         (* the superposed trips, re-checked; their peaks are the unit's *)
-        let sup = superposed seg p s in
+        let count = if !decode_lead then lit (count_bound lo hi) else None in
+        let sup = superposed ?count seg p s in
         c6_segment (capacity_of ctx.m)
           ~budget:(if tails = None then Option.map (fun b -> (b, 0)) (inner_budget ()) else None) sup;
         reset_segment ();
@@ -3464,6 +3473,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* the unit's peaks as the VM charges the loop: ceil(S/P) trips at one trip's peak (S from
            the trip's earliest decode window under `admit`) *)
         let overlap = (s + seg_lead seg + p - 1) / p in
+        let overlap = match count with Some c when c >= 1 -> min c overlap | _ -> overlap in
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (overlap * x))
           (trip_peaks (superposed seg s s));
         loop_trips overlap seg s;
@@ -3500,8 +3510,10 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
            else the closed form ceil(S/p) * peak (an upper bound of the superposed load) *)
         let at_pitch () =
           let overlap = (s + seg_lead seg + p - 1) / p in
+          let count = if !decode_lead then lit (count_bound lo hi) else None in
+          let overlap = match count with Some c when c >= 1 -> min c overlap | _ -> overlap in
           if (overlap + 1) * List.length seg <= 65536 then begin
-            let sup = superposed seg p s in
+            let sup = superposed ?count seg p s in
             c6_segment cap ~budget:(Option.map (fun b -> (b, 0)) budget) sup;
             reset_segment ();
             List.iter (fun (t, dur, d, _) -> if dur > 0 then commit d t dur) sup;
