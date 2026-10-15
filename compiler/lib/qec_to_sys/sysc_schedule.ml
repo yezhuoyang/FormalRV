@@ -2413,18 +2413,31 @@ let unit_tail ctx (body : S.prog) : (int * int) list option =
    a request's blocks of [block] qubits at [load] each, from the request to the first later
    release of its base (to [span] when there is none).  With whether a request's size is not a
    number (it is left out) and the blocks still held at [span]. *)
+(* The times of the `patch` releases (or, [requests], requests) of each base among [xs], the base
+   folded once, each list in the order of [xs] *)
+let release_times ?(requests = false) (xs : (item * int) list) : (idx, int list) Hashtbl.t =
+  let h = Hashtbl.create 16 in
+  List.iter (fun (it, u) -> match it with
+    | SOp (RelA (b, _, true), _) when not requests ->
+        let k = fold b in Hashtbl.replace h k (u :: Option.value ~default:[] (Hashtbl.find_opt h k))
+    | SOp (ReqA (b, _, true), _) when requests ->
+        let k = fold b in Hashtbl.replace h k (u :: Option.value ~default:[] (Hashtbl.find_opt h k))
+    | _ -> ()) (List.rev xs);
+  h
 let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * int) list)
     : (int * int * int array * int) list * bool * int =
   let symbolic = ref false and open_blocks = ref 0 in
+  (* each release's base folded once: the times of the releases of each base, in the order of
+     [xs] (a scan of [xs] per request, folding at every comparison, was quadratic per segment) *)
+  let releases = release_times xs in
   let held = List.filter_map (fun (it, t) -> match it with
     | SOp (ReqA (base, n, true), _) ->
         (match lit n with
          | Some k ->
              let blocks = (k + block - 1) / block in
-             let until = match List.find_opt (fun (y, u) -> match y with
-                 | SOp (RelA (b, _, true), _) -> u >= t && fold b = fold base
-                 | _ -> false) xs with
-               | Some (_, u) -> u | None -> open_blocks := !open_blocks + blocks; span in
+             let until = match List.find_opt (fun u -> u >= t)
+                                 (Option.value ~default:[] (Hashtbl.find_opt releases (fold base))) with
+               | Some u -> u | None -> open_blocks := !open_blocks + blocks; span in
              if until > t then Some (t, until - t, Array.map (fun v -> v * blocks) load, 0) else None
          | None -> symbolic := true; None)
     | _ -> None) xs in
@@ -2703,10 +2716,15 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
         | Some c when c <= most_k -> p
         | _ -> max p (ceil_div wide (max 1 most_k)) in
     let step = max 1 (span / 64) in
+    (* no more trips than fit at once: at any pitch the superposed load is at most the trips in
+       flight times one trip's peak, within every service (and the budget when it is in `most`),
+       so the copies need not be superposed (up to 513 copies of the whole trip at the least
+       pitch: hours for GE2021) *)
+    let all_fit = match count with Some c -> c <= most_k | None -> false in
     let fits_at p = prof "pipeline fits" (fun () ->
       (* with a tail the ancillas in flight are bounded by its sum, as the VM charges them; the
          superposed copies count a call as a box at its peak *)
-      tail_fits p && loads_fit cap ~budget:(if tails = None then budget else None) (superposed ?count seg p span)) in
+      tail_fits p && (all_fit || loads_fit cap ~budget:(if tails = None then budget else None) (superposed ?count seg p span))) in
     (* the least fitting period: coarse steps, then a bisection between the last period that
        did not fit and the first that did (more overlap only adds load) *)
     let rec bisect lo hi = if hi - lo <= 1 then hi
@@ -3208,8 +3226,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
             let xs = List.rev_map (fun (it, t, _, _, _, _) -> (it, t)) !infos in
             let own, symbolic, open_blocks = request_holds ~block ~load span xs in
             let timed t u b = if u > t && b > 0 then [ (t, u - t, Array.map (fun v -> v * b) load, 0) ] else [] in
-            let opened base t = List.exists (fun (it, u) -> match it with
-              | SOp (ReqA (b, _, true), _) -> u <= t && fold b = fold base | _ -> false) xs in
+            let requested = release_times ~requests:true xs in
+            let opened base t =
+              List.exists (fun u -> u <= t) (Option.value ~default:[] (Hashtbl.find_opt requested (fold base))) in
             let earlier = List.filter_map (fun (it, t) -> match it with
               | SOp (RelA (base, n, true), _) when not (opened base t) ->
                   Some (t, Option.map (fun k -> (k + block - 1) / block) (lit n))
@@ -3482,17 +3501,31 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let tails = if !memory_tails && not !adaptive_pitch then Some (trip_tail seg) else None in
         (* the superposed trips, re-checked; their peaks are the unit's *)
         let count = lit (count_bound lo hi) in
-        let sup = superposed ?count seg p s in
-        c6_segment (check_capacity_of ctx.m)
-          ~budget:(if tails = None then Option.map (fun b -> (b, 0)) (inner_budget ()) else None) sup;
-        reset_segment ();
-        List.iter (fun (t, dur, d, _) -> if dur > 0 then commit d t dur) sup;
-        Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) (segment_peaks ());
-        reset_segment ();
         (* the unit's peaks as the VM charges the loop: ceil(S/P) trips at one trip's peak (S from
-           the trip's earliest decode window) *)
+           the trip's earliest decode window), at most the loop's trips *)
         let overlap = (s + seg_lead seg + p - 1) / p in
         let overlap = match count with Some c when c >= 1 -> min c overlap | _ -> overlap in
+        (* the superposed trips, copy by copy while that is cheap, else the closed form (overlap
+           times one trip's peak, an upper bound of the superposed load), as for `adaptive-pitch` *)
+        if (overlap + 1) * List.length seg <= 65536 then begin
+          let sup = superposed ?count seg p s in
+          c6_segment (check_capacity_of ctx.m)
+            ~budget:(if tails = None then Option.map (fun b -> (b, 0)) (inner_budget ()) else None) sup;
+          reset_segment ();
+          List.iter (fun (t, dur, d, _) -> if dur > 0 then commit d t dur) sup;
+          Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) (segment_peaks ());
+          reset_segment ()
+        end else begin
+          let cap = check_capacity_of ctx.m in
+          Array.iteri (fun i x ->
+            if overlap * x > cap.(i) then begin
+              let msg = Printf.sprintf "C6: %s load %d of %d overlapping trips exceeds the machine's %d"
+                  M.service_names.(i) (overlap * x) overlap cap.(i) in
+              last_over := Some (i, overlap * x - cap.(i), msg);
+              refuse "%s" msg
+            end) (trip_peaks (superposed ~count:1 seg s s));
+          incr c6_checked
+        end;
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (overlap * x))
           (trip_peaks (superposed ~count:1 seg s s));
         loop_trips overlap seg s;
