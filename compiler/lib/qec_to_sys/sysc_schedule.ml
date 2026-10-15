@@ -2419,7 +2419,10 @@ let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * 
 (* Do the superposed trips (starts 0, P, 2P, ...) fit every service and the budget? *)
 let superposed ?(count : int option) (seg : placed list) (p : int) (span : int) : (int * int * int array * int) list =
   (* `admit`: a trip's decoders from its windows (`decode_lead`), which may open before the trip;
-     and no more trips than the loop has (its literal [count]), as the VM counts them *)
+     and no more trips than the loop has (its literal [count]), as the VM counts them.  One trip's
+     peaks are read with [count] 1: trips one span apart overlap through their windows, and
+     superposed they would make one cell decode's peak ten decoders (Gidney2025's `gLoop1`: its
+     289 cell decodes 2,197 ns apart instead of 22) *)
   let lead = seg_lead seg in
   let trips = (span + lead + p - 1) / p + 1 in
   let trips = match count with Some c when !decode_lead && c >= 1 -> min c trips | _ -> trips in
@@ -2438,7 +2441,7 @@ let superposed ?(count : int option) (seg : placed list) (p : int) (span : int) 
         [ (x.p_t - l + k * p, x.p_dur + l, dec, 0); (x.p_t + k * p, x.p_dur, rest, x.p_dl) ]) seg
     @ List.map (fun (t, dur, d, dl) -> (t + k * p, dur, d, dl)) patches))
 
-(* One trip's peak of every service (the trips placed from 0, `superposed seg span span`). *)
+(* One trip's peak of every service (the trips placed from 0, `superposed ~count:1 seg span span`). *)
 let trip_peaks (one : (int * int * int array * int) list) : int array =
   Array.init M.n_services (fun i ->
     let ev = List.concat_map (fun (t, dur, d, _) ->
@@ -2659,7 +2662,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
        overlapping trips its whole peak (services, private qubits) over the whole trip,
        whether or not the uses meet in time: the period also keeps that product within
        the machine and the budget. *)
-    let one = superposed seg span span in
+    let one = superposed ~count:1 seg span span in
     let peaks = trip_peaks one in
     let trip_peak i = peaks.(i) in
     let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
@@ -2721,7 +2724,7 @@ let printed_trip (seg : placed list) (s : int) : int array =
   let saved = !patch_maintenance in
   patch_maintenance := None;
   Fun.protect ~finally:(fun () -> patch_maintenance := saved)
-    (fun () -> trip_peaks (superposed (printed_seg seg) s s))
+    (fun () -> trip_peaks (superposed ~count:1 (printed_seg seg) s s))
 (* The most patch qubits one trip holds at once. *)
 let seg_patch_peak (seg : placed list) : int option =
   Option.map fst (patch_sweep (List.map (fun x -> (x.p_item, x.p_t, x.p_dur)) seg))
@@ -3475,14 +3478,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let overlap = (s + seg_lead seg + p - 1) / p in
         let overlap = match count with Some c when c >= 1 -> min c overlap | _ -> overlap in
         Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (overlap * x))
-          (trip_peaks (superposed seg s s));
+          (trip_peaks (superposed ~count:1 seg s s));
         loop_trips overlap seg s;
         (* the overlapping trips' private ancillas, all held at once, as in the adaptive branch
            (F59): the body's own segment recorded one trip's, and a caller's packing room
            (`private_bound`) reads this peak *)
         (let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
              (List.sort compare (List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None)
-                (superposed seg s s))) |> snd in
+                (superposed ~count:1 seg s s))) |> snd in
          if live_peak > 0 then note_peak (Option.map (fun l -> l + (match tails with
            | Some steps -> tail_sum steps s p
            | None -> overlap * live_peak)) !live));
@@ -3493,7 +3496,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* `adaptive-pitch` on a loop whose trips conflict at no distance (see `adaptive_pitch`) *)
         let p = pd.pitch in
         let cap = capacity_of ctx.m and budget = inner_budget () in
-        let one = superposed seg s s in
+        let one = superposed ~count:1 seg s s in
         let peaks = trip_peaks one in
         let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
             (List.sort compare (List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None) one)) |> snd in
