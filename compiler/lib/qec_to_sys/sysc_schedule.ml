@@ -529,6 +529,14 @@ let cap_share = ref 1
      released in the segment). *)
 let patch_maintenance : (int * int array) option ref = ref None
 let background_reserve : int array option ref = ref None
+(* Admission control's planning margin: units of each service P6 holds back from what it plans
+   with, besides the background reserve; C6 checks the machine less the reserve only.  Set by Sysc
+   from the `<service>-headroom` options and from C6 itself: a segment whose load C6 finds above
+   the machine (a live patch's maintenance, which P6 places only in a pipelined loop's trips) is
+   planned again with the excess held back. *)
+let headroom : int array ref = ref (M.zero_services ())
+(* The last load C6 found above the machine: the service, the excess and C6's message *)
+let last_over : (int * int * string) option ref = ref None
 
 (* `local-rounds` (Sysc_expand.local_rounds): a round helper with an authored contract whose
    rounds go unrouted (its code one planar patch) is scheduled, and C6 re-checks it, within
@@ -536,16 +544,21 @@ let background_reserve : int array option ref = ref None
    routed round over time; an unrouted one packs its measurements and gates densely, and the VM
    admits a call only when the callee's profile is within its contract.  Set by `unit_`. *)
 let round_contract : int array option ref = ref None
-let capacity_of (m : M.t) : int array =
+(* What P6 plans with ([margin]: less the planning margin `headroom` as well) *)
+let capacity_with ~(margin : bool) (m : M.t) : int array =
   let c =
     Array.mapi (fun i c ->
       if c = max_int then c else begin
         let c = match !background_reserve with Some r -> max 0 (c - r.(i)) | None -> c in
+        let c = if margin && i < Array.length !headroom then max 0 (c - !headroom.(i)) else c in
         if !cap_share <= 1 then c else c / !cap_share
       end) (M.capacity m) in
   match !round_contract with
   | Some k -> Array.mapi (fun i x -> if i >= Array.length k || (i = 6 && k.(i) = 0) then x else min x k.(i)) c
   | None -> c
+let capacity_of = capacity_with ~margin:true
+(* What C6 checks against: the machine less the background reserve, without the margin *)
+let check_capacity_of = capacity_with ~margin:false
 
 let place_probe ctx (d : int array) (earliest : int) (dur : int) : int =
   let cap = capacity_of ctx.m in
@@ -769,8 +782,11 @@ let c6_segment (cap : int array) ~(budget : (int * int) option)
       let ended = sorted_prefix (List.rev_map (fun (t, dur, d, _) -> (t + dur, d.(i))) act) in
       List.iter (fun (t, _, _, _) ->
         let load = started t - ended t in
-        if load > cap.(i) then
-          refuse "C6: %s load %d at t=%d exceeds the machine's %d" M.service_names.(i) load t cap.(i))
+        if load > cap.(i) then begin
+          let msg = Printf.sprintf "C6: %s load %d at t=%d exceeds the machine's %d" M.service_names.(i) load t cap.(i) in
+          last_over := Some (i, load - cap.(i), msg);
+          refuse "%s" msg
+        end)
         act
     end
   done;
@@ -3203,7 +3219,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  held_patches := Some (rest + open_blocks);
                  timed 0 span rest @ early @ own
              | _ -> held_patches := None; early @ own) in
-      prof "c6_segment" (fun () -> c6_segment (capacity_of ctx.m)
+      prof "c6_segment" (fun () -> c6_segment (check_capacity_of ctx.m)
         ~budget:(match budget, l0 with Some b, Some l -> Some (b, l) | _ -> None) (held_loads @ !timed));
       live := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !live;
       shadow := Option.map (fun l -> List.fold_left (fun a (_, d) -> a + d) l !live_events) !shadow;
@@ -3464,7 +3480,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         (* the superposed trips, re-checked; their peaks are the unit's *)
         let count = lit (count_bound lo hi) in
         let sup = superposed ?count seg p s in
-        c6_segment (capacity_of ctx.m)
+        c6_segment (check_capacity_of ctx.m)
           ~budget:(if tails = None then Option.map (fun b -> (b, 0)) (inner_budget ()) else None) sup;
         reset_segment ();
         List.iter (fun (t, dur, d, _) -> if dur > 0 then commit d t dur) sup;
@@ -3492,7 +3508,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     | Some (pd, s, seg) ->
         (* `adaptive-pitch` on a loop whose trips conflict at no distance (see `adaptive_pitch`) *)
         let p = pd.pitch in
-        let cap = capacity_of ctx.m and budget = inner_budget () in
+        let cap = check_capacity_of ctx.m and budget = inner_budget () in
         let one = superposed ~count:1 seg s s in
         let peaks = trip_peaks one in
         let live_peak = List.fold_left (fun (l, m) (_, x) -> let l = l + x in (l, max m l)) (0, 0)
@@ -3521,9 +3537,12 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
             reset_segment ()
           end else begin
             Array.iteri (fun i x ->
-              if overlap * x > cap.(i) then
-                refuse "C6: %s load %d of %d overlapping trips exceeds the machine's %d"
-                  M.service_names.(i) (overlap * x) overlap cap.(i)) peaks;
+              if overlap * x > cap.(i) then begin
+                let msg = Printf.sprintf "C6: %s load %d of %d overlapping trips exceeds the machine's %d"
+                    M.service_names.(i) (overlap * x) overlap cap.(i) in
+                last_over := Some (i, overlap * x - cap.(i), msg);
+                refuse "%s" msg
+              end) peaks;
             (match budget with
              | Some bd when overlap * live_peak > bd ->
                  refuse "C6: %d live ancillas of %d overlapping trips exceed the budget %d" (overlap * live_peak) overlap bd
@@ -4049,6 +4068,8 @@ let reset () =
   cap_share := 1;
   patch_maintenance := None;
   background_reserve := None;
+  headroom := M.zero_services ();
+  last_over := None;
   round_contract := None;
   live_profile := IM.empty;
   live_events := [];

@@ -460,14 +460,28 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
                          && room_cap_of o = None && keep_routes_of o = None && headroom_of o = None then
     refuse "unknown optimization `%s` (known: %s)" o (String.concat ", " optimizations)) opts;
   (* each further run adds a helper to the routed ones, so there are at most as many runs as
-     round helpers, plus one; with the option off there is one run and no judgement *)
+     round helpers, plus one; with the option off there is one run and no judgement.
+     Admission control: a plan whose load C6 finds above the machine (a load P6 does not place,
+     a live patch's maintenance) is made again with that excess held back (`extra`, the planning
+     margin), at most four times; the compile is refused only when that does not end it. *)
+  let extra = Sysc_machine.zero_services () and replans = ref 0 in
   let rec run (routed : (string * string) list) =
+    Sysc_schedule.last_over := None;
     match Gexpr.with_physical_fold_cache (fun () ->
-        compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~machine ~spec_text input) with
+        compile_shared ~routed ~extra ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~machine ~spec_text input) with
     | out -> out
     | exception Reroute more ->
         List.iter (fun (h, m) -> Printf.eprintf "[sysc] local-rounds: `%s` keeps its routes: %s\n%!" h m) more;
-        run (routed @ more) in
+        run (routed @ more)
+    | exception (Sysc_ir.Refused msg as e) ->
+        (match !Sysc_schedule.last_over with
+         | Some (i, excess, m) when m = msg && excess > 0 && !replans < 4 ->
+             incr replans;
+             extra.(i) <- extra.(i) + excess;
+             Printf.eprintf "[sysc] admission control: %s; planned again with %d more of %s held back\n%!"
+               msg excess Sysc_machine.service_names.(i);
+             run routed
+         | _ -> raise e) in
   let kept = List.concat (List.filter_map keep_routes_of opts) in
   if kept <> [] && not (List.mem "local-rounds" opts) then refuse "`keep-routes` needs `local-rounds`";
   let out = run (List.map (fun h -> (h, "named by `keep-routes`")) kept) in
@@ -477,7 +491,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
     then refuse "`keep-routes` names `%s`, which is not a round helper of this listing" h) kept;
   out
 
-and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
+and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   (* Bounds over a loop index divide exactly by a divisor that does not mention the index
      (natural division is monotone in its dividend for every fixed divisor).  Without it a
      divisor of unknown lower bound is dropped: `x / gSep` became `x`, a 1024-fold loose
@@ -1248,28 +1262,29 @@ and compile_shared ~routed ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~ma
       Printf.eprintf "[sysc] reserve-maintenance: `%s` one block %s; %d data blocks\n%!" c.Code.name (show load) blocks) loads;
     Printf.eprintf "[sysc] reserve-maintenance: reserved (%s)\n%!" (show reserve)
   end;
-  (* `<service>-headroom=K` (`decoder-headroom`, `classical-headroom`, `gate-headroom`,
-     `routing-headroom`, `ancilla-headroom`): K units of the service are taken off the capacity P6
-     plans and checks against, as the background reserve is; the listing keeps the machine's count,
-     which the VM judges.  P6's count of a service can fall short of the VM's: the VM charges a live
-     `patch` its blocks' maintenance, decoders included, from its request to its release, which P6
-     places only in a pipelined loop's trips (`superposed`): Gidney2025 with
-     `decoder_window_rounds` 8 had the VM at 1,553 decoders on 1,550, one `Surface` patch's 3.  The
-     headroom holds the shortfall back; a sweep reads K from the VM's refusal. *)
+  (* Admission control's planning margin (Sysc_schedule.headroom): `<service>-headroom=K`
+     (`decoder-headroom`, `classical-headroom`, `gate-headroom`, `routing-headroom`,
+     `ancilla-headroom`) and [extra], the excess C6 found on an earlier plan of this compile
+     (`compile` plans again with it).  P6 plans with the margin held back; C6 and the listing keep
+     the machine, which the VM judges.  P6's count of a service can fall short of the VM's and C6's:
+     a live `patch` is charged its blocks' maintenance from its request to its release, which P6
+     places only in a pipelined loop's trips (Gidney2025 at 1,240 decoders: one `Surface` patch's 3
+     decoders above the machine). *)
+  let margin = Array.copy extra in
   List.iter (fun o -> match headroom_of o with
     | None -> ()
-    | Some (i, k) ->
-        let r = match !Sysc_schedule.background_reserve with
-          | Some r -> Array.copy r | None -> Sysc_machine.zero_services () in
-        r.(i) <- Gexpr.checked_add r.(i) k;
-        let c = (Sysc_machine.capacity machine).(i) in
-        if c <> max_int && r.(i) >= c then
-          refuse "`%s`: with %d of %s held for maintenance the machine's %d leave none to plan with"
-            o (r.(i) - k) Sysc_machine.service_names.(i) c;
-        Sysc_schedule.background_reserve := Some r;
-        Printf.eprintf "[sysc] %s: %d of %s held back, %d planned for the program
-%!" o k
-          Sysc_machine.service_names.(i) (if c = max_int then max_int else c - r.(i))) opts;
+    | Some (i, k) -> margin.(i) <- Gexpr.checked_add margin.(i) k) opts;
+  Array.iteri (fun i k ->
+    if k > 0 then begin
+      let reserve = match !Sysc_schedule.background_reserve with Some r -> r.(i) | None -> 0 in
+      let c = (Sysc_machine.capacity machine).(i) in
+      if c <> max_int && reserve + k >= c then
+        refuse "admission control: with %d of %s held for maintenance and %d held back, the machine's %d leave none to plan with"
+          reserve Sysc_machine.service_names.(i) k c;
+      Printf.eprintf "[sysc] admission control: %d of %s held back, %s planned for the program\n%!" k
+        Sysc_machine.service_names.(i) (if c = max_int then "all" else string_of_int (c - reserve - k))
+    end) margin;
+  Sysc_schedule.headroom := margin;
   (* SYSC_MACHINE_CHECK=1: the machine's admission of what no schedule can avoid, before P6.
      The storage of the data register and its maintained blocks' measure qubits, and the steady
      background maintenance (under `reserve-maintenance`), have been checked above; a machine
