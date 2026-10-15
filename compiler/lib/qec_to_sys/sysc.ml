@@ -464,7 +464,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
      Admission control: a plan whose load C6 finds above the machine (a load P6 does not place,
      a live patch's maintenance) is made again with that excess held back (`extra`, the planning
      margin), at most four times; the compile is refused only when that does not end it. *)
-  let extra = Sysc_machine.zero_services () and replans = ref 0 in
+  let extra = Sysc_machine.zero_services () and replans = ref 0 and first_over = ref None in
   let rec run (routed : (string * string) list) =
     Sysc_schedule.last_over := None;
     match Gexpr.with_physical_fold_cache (fun () ->
@@ -474,13 +474,17 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
         List.iter (fun (h, m) -> Printf.eprintf "[sysc] local-rounds: `%s` keeps its routes: %s\n%!" h m) more;
         run (routed @ more)
     | exception (Sysc_ir.Refused msg as e) ->
-        (match !Sysc_schedule.last_over with
-         | Some (i, excess, m) when m = msg && excess > 0 && !replans < 4 ->
+        (match !Sysc_schedule.last_over, !first_over with
+         | Some (i, excess, m), _ when m = msg && excess > 0 && !replans < 4 ->
              incr replans;
+             if !first_over = None then first_over := Some msg;
              extra.(i) <- extra.(i) + excess;
              Printf.eprintf "[sysc] admission control: %s; planned again with %d more of %s held back\n%!"
                msg excess Sysc_machine.service_names.(i);
              run routed
+         (* planning again did not end it: the refusal names C6's first finding *)
+         | _, Some first when first <> msg ->
+             raise (Sysc_ir.Refused (Printf.sprintf "%s; planned again with it held back: %s" first msg))
          | _ -> raise e) in
   let kept = List.concat (List.filter_map keep_routes_of opts) in
   if kept <> [] && not (List.mem "local-rounds" opts) then refuse "`keep-routes` needs `local-rounds`";

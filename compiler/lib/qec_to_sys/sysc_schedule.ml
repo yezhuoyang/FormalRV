@@ -2712,7 +2712,10 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let rec bisect lo hi = if hi - lo <= 1 then hi
       else let mid = settle ((lo + hi) / 2) in
         if mid >= hi then hi else if fits_at mid then bisect lo mid else bisect mid hi in
-    let rec fit prev p = if p >= wide then None
+    (* past the trip's whole width no two trips overlap; at that width itself only when the trip
+       reaches back (a decode window): a plain loop at the period S would be charged two trips *)
+    let beyond p = p > wide || (p = wide && wide = span) in
+    let rec fit prev p = if beyond p then None
       else if fits_at p then Some (match prev with Some q -> bisect q p | None -> p)
       else fit (Some p) (settle (p + step)) in
     let found =
@@ -2720,7 +2723,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
         (* trips with no conflicts at period P overlap at most ceil(S/P) at any instant, each
            within its peak, and P >= ceil(S/most) keeps that product within every service and
            the budget: the superposed load fits without a copy-by-copy walk *)
-        (if p >= wide then None else Some p)
+        (if beyond p then None else Some p)
       else fit None p in
     Option.map (fun p -> { pitch = p; free = all_free; most }) found
   end
