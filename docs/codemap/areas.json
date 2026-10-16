@@ -2197,8 +2197,8 @@
     "paths": "compiler/analysis/system_sensitivity/**",
     "status": "active",
     "level": "component",
-    "purpose": "OCaml analytical scenario curves for the ResourceVC Evaluation figure. Computes only conditional single-qubit concurrency, syndrome bandwidth, virtual routing latency and decoder-throughput gaps on pinned representative paper workloads; no VM admission, verified runtime or schedule lower bound is asserted. Replaces the numerical rules formerly embedded in ResourceVC/figures/generate_system_sensitivity.py.",
-    "add_here": "Extend the existing finite-service scenario model and its dune cases; keep manuscript rendering in ResourceVC/figures/generate_system_sensitivity.py, with no numerical evaluation there.",
-    "entry_points": "service_model.ml; dune runtest analysis/system_sensitivity; dune exec analysis/system_sensitivity/export_curves.bc -- OUTPUT.json"
+    "purpose": "OCaml analytical models for ResourceVC: conditional single-qubit concurrency, syndrome bandwidth, virtual routing latency and decoder-throughput curves, plus a Cain-Xu Appendix F author-abstraction replay of parallel factory/PPM contracts and space accounting. Replay outputs distinguish source assumptions from reconstructed adder profiles and retain residuals; no VM admission, verified runtime or schedule lower bound is asserted. Replaces the numerical service rules formerly embedded in ResourceVC/figures/generate_system_sensitivity.py.",
+    "add_here": "Extend the existing analytical models and their dune cases for author-abstraction replays or finite-service scenarios; keep manuscript rendering in ResourceVC/figures/generate_system_sensitivity.py, with no numerical evaluation there. Generated Table II replay evidence is retained in ResourceVC/figures/cain_xu_author_replay.json.",
+    "entry_points": "service_model.ml; dune runtest analysis/system_sensitivity; dune exec analysis/system_sensitivity/export_curves.bc -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.bc -- --cain-xu-replay OUTPUT.json"
   }
 ]
