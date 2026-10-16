@@ -611,6 +611,23 @@ let merge_paper_reports id left right =
   `Assoc(metadata@["stages",`Assoc stages])
 
 let () =
+  if Array.length Sys.argv=4 && Sys.argv.(1)="--checked-cainxu" then begin
+    let root=Sys.argv.(2) and output=Sys.argv.(3) in
+    let prefix="FormalRV/Audit/CainXu2026/" in
+    let source_path=prefix^"CainXu2026.prog" in
+    let input_path=prefix^"Resource/System/Full/CainXu2026.paper_point.inputs" in
+    let source_text=Progc.load_prog(Filename.concat root source_path) in
+    let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
+    let result=Logical_schedule.verify ~point ~arrays ~unknown_tables (Prog.parse_file source_text) in
+    save output (`Assoc["schema",text "checked-logical-schedule-v1";
+      "producing_executable_md5",text(producing_executable_md5());
+      "expanded_program_md5",text(Digest.to_hex(Digest.string source_text));
+      "artifacts",`List(List.map(fingerprint root)[source_path;input_path]);
+      "unavailable_large_scalars_or_bounded_tables",strings unknown_tables;
+      "cainxu",result]);
+    Printf.eprintf "Checked full CainXu logical schedule saved to %s\n%!" output;
+    exit 0
+  end;
   if Array.length Sys.argv>=5 && Sys.argv.(1)="--combine" then begin
     let reports=Hashtbl.create 3 in
     let input_receipts=ref [] in

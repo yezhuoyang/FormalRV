@@ -4,7 +4,7 @@
 open Formalrv_compile
 open Layer_walk
 
-let run ?trip_limit ?unknown_tables ?(parallel_loops=[])
+let run ?trip_limit ?unknown_tables ?capture_plan ?(parallel_loops=[])
     ?(macro_node=(fun ~controls:_ _ _ -> None)) ?(leaf=(fun ~controls:_ _ -> []))
     ~point ~arrays ~profile ~macro ~node (file : Prog.prog_file) =
   let source = Hashtbl.create (List.length file.fgadgets) in
@@ -19,10 +19,16 @@ let run ?trip_limit ?unknown_tables ?(parallel_loops=[])
     | CSeq(a,b) -> Sequence(walk controls a,walk controls b)
     | CForRange(v,a,b,p) | CForRangeH(v,a,b,p) ->
         Loop(v,norm a,norm b,par_name v,walk controls p)
-    | CForRangeDown(v,b,p) -> Loop(v,Gexpr.Lit 0,norm b,par_name v,walk controls p)
+    | CForRangeDown(v,b,p) ->
+        let body=walk controls p in
+        if capture_plan=Some true then Loop_down(v,norm b,par_name v,body)
+        else Loop(v,Gexpr.Lit 0,norm b,par_name v,body)
     | CIte(c,a,b) -> Choice(c,walk controls a,walk controls b)
     | CCtrl(_,p) -> walk (controls+1) p
-    | CCif(_,p) | CCifPar(_,_,_,_,p) | CEmbed(_,p) -> walk controls p
+    | CCif(_,p) | CCifPar(_,_,_,_,p) ->
+        let body=walk controls p in
+        if capture_plan=Some true then Envelope(Zero,body) else body
+    | CEmbed(_,p) -> walk controls p
     | CCall(raw,args,_) ->
         let name=Prog.callee_of raw in
         if not (Hashtbl.mem source name) then refuse ("unresolved Program gadget: "^name);
@@ -50,10 +56,10 @@ let run ?trip_limit ?unknown_tables ?(parallel_loops=[])
     if found=[] then refuse ("parallel Program gadget not reached: "^name);
     found) parallel_loops in
   mark_parallel_loops decls overrides;
-  let result=Layer_walk.run ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root in
+  let result=Layer_walk.run ?trip_limit ?unknown_tables ?capture_plan ~point ~arrays ~profile decls root in
   {result with diagnostics=
     "Program rows charge only the declared macro contracts; all remaining source primitives are free. Inverse macro prices are assumed equal. The profile receives the quantum-control count and must declare its treatment."
     :: result.diagnostics}
 
-let path ?trip_limit ?unknown_tables ?parallel_loops ?macro_node ?leaf ~point ~arrays ~profile ~macro ~node file =
-  run ?trip_limit ?unknown_tables ?parallel_loops ?macro_node ?leaf ~point ~arrays ~profile ~macro ~node (Prog.parse_file (Progc.load_prog file))
+let path ?trip_limit ?unknown_tables ?capture_plan ?parallel_loops ?macro_node ?leaf ~point ~arrays ~profile ~macro ~node file =
+  run ?trip_limit ?unknown_tables ?capture_plan ?parallel_loops ?macro_node ?leaf ~point ~arrays ~profile ~macro ~node (Prog.parse_file (Progc.load_prog file))

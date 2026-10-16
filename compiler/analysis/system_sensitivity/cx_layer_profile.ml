@@ -325,6 +325,42 @@ let logical_parallel_rule ~unknown_tables ~eval : Layer_walk.parallel_rule =
       if zero_price_logical_body body then None
       else base.probe ~env ~binder ~lo ~hi ~body)}
 
+type source_event = { gate : string; operands : int list }
+
+(* Check a proposed schedule independently of its producer. The event array is
+   the parsed source expansion in source order; a certificate supplies exactly
+   one finish layer per event. Zero-duration Cliffords still carry dependencies
+   between their operands. Delaying any event is legal if its successors wait. *)
+let check_source_layers (events:source_event array) (finishes:int array) =
+  let refuse message = invalid_arg ("source layer certificate: " ^ message) in
+  if Array.length events <> Array.length finishes then
+    refuse "event and finish coverage differs";
+  let clocks=Hashtbl.create 16384 and widths=Hashtbl.create 128 in
+  let depth=ref 0 in
+  Array.iteri (fun index event ->
+    let bad message = refuse (Printf.sprintf "event %d: %s" index message) in
+    let arity,duration=match event.gate with
+      | "X" | "H" -> 1,0
+      | "CX" -> 2,0
+      | "CCX" -> 3,1
+      | _ -> bad "unknown source gate" in
+    if List.length event.operands <> arity then bad "incorrect operand arity";
+    if List.exists (fun q -> q < 0) event.operands then bad "negative operand";
+    if List.length (List.sort_uniq compare event.operands) <> arity then
+      bad "gate aliases its operands";
+    let finish=finishes.(index) in
+    if finish < 0 then bad "negative finish layer";
+    if finish > 2_000_000 then bad "finish exceeds the certificate layer limit";
+    let predecessor=List.fold_left (fun ready q ->
+      max ready (Option.value ~default:0 (Hashtbl.find_opt clocks q))) 0 event.operands in
+    if finish < predecessor + duration then bad "gate finishes before its predecessors permit";
+    List.iter (fun q -> Hashtbl.replace clocks q finish) event.operands;
+    depth:=max !depth finish;
+    if duration=1 then
+      Hashtbl.replace widths finish
+        (1 + Option.value ~default:0 (Hashtbl.find_opt widths finish))) events;
+  List.init !depth (fun i -> Option.value ~default:0 (Hashtbl.find_opt widths (i+1)))
+
 type source_dag = {
   widths : int list;
   toffolis : int;
@@ -332,6 +368,8 @@ type source_dag = {
   touched_wires : int;
   calls : int;
   uma_calls : int;
+  events : source_event array;
+  finishes : int array;
 }
 
 (* This is the additional semantic operation absent from the scalar layer
@@ -345,20 +383,20 @@ let source_dag (file:Prog.prog_file) ~gadget ~arguments =
   List.iter (fun (g:Prog.gadget_decl) ->
     if Hashtbl.mem declarations g.dname then invalid_arg ("duplicate source gadget: "^g.dname);
     Hashtbl.add declarations g.dname g) file.fgadgets;
-  let clocks=Hashtbl.create 16384 and widths=Hashtbl.create 128 in
+  let clocks=Hashtbl.create 16384 in
   let toffolis=ref 0 and cliffords=ref 0 and calls=ref 0 and operations=ref 0 and uma_calls=ref 0 in
+  let events=ref [] and finishes=ref [] in
   let read q=Option.value ~default:0 (Hashtbl.find_opt clocks q) in
-  let operation cost wires =
+  let operation gate cost wires =
     incr operations;
     if !operations>2_000_000 then invalid_arg "source DAG operation limit exceeded";
     if List.length (List.sort_uniq compare wires)<>List.length wires then
       invalid_arg "source DAG gate aliases its operands";
     let finish=List.fold_left (fun t q -> max t (read q)) 0 wires + cost in
+    events:={gate;operands=wires}::!events;
+    finishes:=finish::!finishes;
     List.iter (fun q -> Hashtbl.replace clocks q finish) wires;
-    if cost=1 then begin
-      incr toffolis;
-      Hashtbl.replace widths finish (1+Option.value ~default:0 (Hashtbl.find_opt widths finish))
-    end else incr cliffords in
+    if cost=1 then incr toffolis else incr cliffords in
   let eval env e =
     Gexpr.idx_eval (fun name -> match List.assoc_opt name env with
       | Some v -> v | None -> invalid_arg ("unbound source DAG input: "^name)) (Gexpr.of_gexpr e) in
@@ -370,9 +408,10 @@ let source_dag (file:Prog.prog_file) ~gadget ~arguments =
         bit<Sys.int_size-1 && (n lsr bit) land 1=1 in
   let rec run fuel env mapping = function
     | Prog.CSkip -> ()
-    | CX_ q | CH q -> operation 0 [mapping (eval env q)]
-    | CCXg(a,b) -> operation 0 [mapping(eval env a);mapping(eval env b)]
-    | CCCX(a,b,c) -> operation 1 [mapping(eval env a);mapping(eval env b);mapping(eval env c)]
+    | CX_ q -> operation "X" 0 [mapping (eval env q)]
+    | CH q -> operation "H" 0 [mapping (eval env q)]
+    | CCXg(a,b) -> operation "CX" 0 [mapping(eval env a);mapping(eval env b)]
+    | CCCX(a,b,c) -> operation "CCX" 1 [mapping(eval env a);mapping(eval env b);mapping(eval env c)]
     | CSeq(a,b) -> run fuel env mapping a;run fuel env mapping b
     | CForRange(v,lo,hi,b) | CForRangeH(v,lo,hi,b) ->
         let lo=eval env lo and hi=eval env hi in
@@ -406,9 +445,10 @@ let source_dag (file:Prog.prog_file) ~gadget ~arguments =
     end else declaration.dbody in
     run fuel (List.combine declaration.dparams values) mapping body in
   invoke 128 (fun q -> q) gadget arguments;
-  let depth=Hashtbl.fold (fun _ t m -> max t m) clocks 0 in
-  {widths=List.init depth (fun i -> Option.value ~default:0 (Hashtbl.find_opt widths (i+1)));
-   toffolis= !toffolis;cliffords= !cliffords;touched_wires=Hashtbl.length clocks;calls= !calls;uma_calls= !uma_calls}
+  let events=Array.of_list (List.rev !events) and finishes=Array.of_list (List.rev !finishes) in
+  let widths=check_source_layers events finishes in
+  {widths;toffolis= !toffolis;cliffords= !cliffords;touched_wires=Hashtbl.length clocks;
+   calls= !calls;uma_calls= !uma_calls;events;finishes}
 
 let qcla_source_dag file ~width ~log_width ~data_base ~ancilla_base =
   source_dag file ~gadget:"qclaPieceAdd" ~arguments:[width;log_width;data_base;ancilla_base]

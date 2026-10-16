@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower cx_layer_profile)
+ (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower cx_layer_profile logical_schedule)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -26,6 +26,18 @@
 (test
  (name cx_layer_cases)
  (modules cx_layer_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(test
+ (name logical_certificate_cases)
+ (modules logical_certificate_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(test
+ (name logical_schedule_cases)
+ (modules logical_schedule_cases)
  (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 

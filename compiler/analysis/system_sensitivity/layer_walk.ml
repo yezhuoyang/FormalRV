@@ -13,13 +13,25 @@ type profile = {
   qec_leaf : Code.block list -> Qec_ast.formal list -> Qec_ast.stmt -> charge list;
 }
 type totals = { span_ns : Q.t; work : (string * Z.t) list }
+(* Optional ordered evidence from this same evaluation. Shared call summaries
+   keep their plan subtree, so repetitions need not expand the executed work.
+   An envelope records unresolved alternatives, never a selected execution. *)
+type execution_plan =
+  | Plan_empty
+  | Plan_charges of (string * Z.t) list
+  | Plan_seq of execution_plan * execution_plan
+  | Plan_repeat of Z.t * execution_plan
+  | Plan_parallel of execution_plan * execution_plan
+  | Plan_parallel_repeat of Z.t * execution_plan
+  | Plan_envelope of execution_plan * execution_plan
 type statistics = {
   mutable calls_computed : int; mutable cache_hits : int;
   mutable loops_collapsed : int; mutable trips_visited : int;
   mutable parallel_loops : int; mutable unknown_branches : int;
   mutable charges_computed : int; mutable charge_cache_hits : int;
 }
-type result = { totals : totals; stats : statistics; diagnostics : string list }
+type result = { totals : totals; stats : statistics; diagnostics : string list;
+  plan : execution_plan option }
 exception Refused of string
 let refuse s = raise (Refused s)
 let trace_phase label =
@@ -33,25 +45,47 @@ type parallel_rule = {
 
 module Names = Set.Make(String)
 module Counts = Map.Make(String)
-type summary = { span : Q.t; counts : Z.t Counts.t }
-let zero = { span=Q.zero; counts=Counts.empty }
+type summary = { span : Q.t; counts : Z.t Counts.t;
+  ordered_plan : execution_plan option }
+let zero = { span=Q.zero; counts=Counts.empty; ordered_plan=None }
+let plan_or_empty = function None -> Plan_empty | Some p -> p
+let sequence_plan a b = match a,b with
+  | None,p | p,None -> p
+  | Some a,Some b -> Some (Plan_seq(a,b))
+let parallel_plan a b = match a,b with
+  | None,p | p,None -> p
+  | Some a,Some b -> Some (Plan_parallel(a,b))
+let envelope_plan a b = match a,b with
+  | None,None -> None
+  | _ -> Some (Plan_envelope(plan_or_empty a,plan_or_empty b))
+let repeated_plan ~parallel n = function
+  | None -> None
+  | Some p ->
+      if n=0 then None else if n=1 then Some p else
+      Some (if parallel then Plan_parallel_repeat(Z.of_int n,p)
+        else Plan_repeat(Z.of_int n,p))
 let combine_counts f a b = Counts.merge (fun _ x y -> match x,y with
   | None,None -> None | Some x,None | None,Some x -> Some x
   | Some x,Some y -> Some (f x y)) a b
 let serial a b = { span=Q.add a.span b.span;
-  counts=combine_counts Z.add a.counts b.counts }
+  counts=combine_counts Z.add a.counts b.counts;
+  ordered_plan=sequence_plan a.ordered_plan b.ordered_plan }
 let parallel a b = { span=Q.max a.span b.span;
-  counts=combine_counts Z.add a.counts b.counts }
+  counts=combine_counts Z.add a.counts b.counts;
+  ordered_plan=parallel_plan a.ordered_plan b.ordered_plan }
 let branch_bound a b = { span=Q.max a.span b.span;
-  counts=combine_counts Z.max a.counts b.counts }
+  counts=combine_counts Z.max a.counts b.counts;
+  ordered_plan=envelope_plan a.ordered_plan b.ordered_plan }
 let repeat ~parallel n a =
   if n=0 then zero else { span=(if parallel then a.span else Q.mul (Q.of_int n) a.span);
-    counts=Counts.map (Z.mul (Z.of_int n)) a.counts }
+    counts=Counts.map (Z.mul (Z.of_int n)) a.counts;
+    ordered_plan=repeated_plan ~parallel n a.ordered_plan }
 
 type node =
   | Zero | Charges of charge list | Sequence of node * node
   | Computed of Gexpr.idx list * (int list -> charge list)
   | Loop of string * Gexpr.idx * Gexpr.idx * bool * node
+  | Loop_down of string * Gexpr.idx * bool * node
   | Choice of Gexpr.gpred * node * node
   | Envelope of node * node
   | Invoke of string * Gexpr.idx list
@@ -133,6 +167,9 @@ let mark_parallel_loops decls overrides =
       | Loop(v,a,b,p,body) ->
           if v=binder then found:=true;
           Loop(v,a,b,p || v=binder,mark body)
+      | Loop_down(v,b,p,body) ->
+          if v=binder then found:=true;
+          Loop_down(v,b,p || v=binder,mark body)
       | Parallel_candidate(v,a,b,body,_,_) when v=binder ->
           found:=true; Loop(v,a,b,true,mark body)
       | Parallel_candidate(v,a,b,body,vs,probe) -> Parallel_candidate(v,a,b,mark body,vs,probe)
@@ -153,6 +190,7 @@ let rec dependencies decls = function
   | Sequence(a,b) | Envelope(a,b) -> Names.union (dependencies decls a) (dependencies decls b)
   | Loop(v,a,b,_,p) -> Names.union (Names.union (vars a) (vars b))
       (Names.remove v (dependencies decls p))
+  | Loop_down(v,b,_,p) -> Names.union (vars b) (Names.remove v (dependencies decls p))
   | Parallel_candidate(v,a,b,p,extra,_) -> Names.union (Names.of_list extra)
       (Names.union (Names.union (vars a) (vars b)) (Names.remove v (dependencies decls p)))
   | Choice(c,a,b) -> Names.union (pred_vars c)
@@ -185,6 +223,8 @@ let prune_zero decls root =
         (match a,b with Zero,p | p,Zero -> changed:=true;p | _ -> Sequence(a,b))
     | Loop(v,a,b,p,body) ->
         (match prune body with Zero -> changed:=true;Zero | body -> Loop(v,a,b,p,body))
+    | Loop_down(v,b,p,body) ->
+        (match prune body with Zero -> changed:=true;Zero | body -> Loop_down(v,b,p,body))
     | Parallel_candidate(v,a,b,body,vs,probe) ->
         (match prune body with Zero -> changed:=true;Zero
          | body -> Parallel_candidate(v,a,b,body,vs,probe))
@@ -220,18 +260,21 @@ let rec reads_unknown tables = function
 let unknown_predicate tables = function
   | Gexpr.PIsZero e | PNonzero e -> reads_unknown tables e
   | PTestBit(a,b) -> reads_unknown tables a || reads_unknown tables b
-let rec forget_predicates tables = function
+let rec forget_predicates ?(capture_plan=false) tables = function
   | Choice(c,a,b) when unknown_predicate tables c ->
-      Envelope(forget_predicates tables a,forget_predicates tables b)
-  | Choice(c,a,b) -> Choice(c,forget_predicates tables a,forget_predicates tables b)
-  | Sequence(a,b) -> Sequence(forget_predicates tables a,forget_predicates tables b)
-  | Envelope(a,b) -> Envelope(forget_predicates tables a,forget_predicates tables b)
+      Envelope(forget_predicates ~capture_plan tables a,forget_predicates ~capture_plan tables b)
+  | Choice(c,a,b) -> Choice(c,forget_predicates ~capture_plan tables a,forget_predicates ~capture_plan tables b)
+  | Sequence(a,b) -> Sequence(forget_predicates ~capture_plan tables a,forget_predicates ~capture_plan tables b)
+  | Envelope(a,b) -> Envelope(forget_predicates ~capture_plan tables a,forget_predicates ~capture_plan tables b)
   | Loop(v,Gexpr.Lit 0,b,p,c) when reads_unknown tables b ->
       (match Sysc_box.upper [] b with
-      | Some upper when upper<=1 -> Loop(v,Gexpr.Lit 0,Gexpr.Lit upper,p,forget_predicates tables c)
-      | _ -> Loop(v,Gexpr.Lit 0,b,p,forget_predicates tables c))
-  | Loop(v,a,b,p,c) -> Loop(v,a,b,p,forget_predicates tables c)
-  | Parallel_candidate(v,a,b,c,vs,f) -> Parallel_candidate(v,a,b,forget_predicates tables c,vs,f)
+      | Some upper when upper<=1 ->
+          let body=Loop(v,Gexpr.Lit 0,Gexpr.Lit upper,p,forget_predicates ~capture_plan tables c) in
+          if capture_plan then Envelope(Zero,body) else body
+      | _ -> Loop(v,Gexpr.Lit 0,b,p,forget_predicates ~capture_plan tables c))
+  | Loop(v,a,b,p,c) -> Loop(v,a,b,p,forget_predicates ~capture_plan tables c)
+  | Loop_down(v,b,p,c) -> Loop_down(v,b,p,forget_predicates ~capture_plan tables c)
+  | Parallel_candidate(v,a,b,c,vs,f) -> Parallel_candidate(v,a,b,forget_predicates ~capture_plan tables c,vs,f)
   | (Zero | Charges _ | Computed _ | Invoke _) as p -> p
 (* Never hash callback closures: their captured memo tables/counters may mutate,
    which would make a physically identical node unreachable in its old bucket. *)
@@ -244,6 +287,7 @@ module Node_cache = Hashtbl.Make(struct
     | Computed(inputs,_) -> Hashtbl.hash (2,inputs)
     | Sequence _ -> 3
     | Loop(v,a,b,p,_) -> Hashtbl.hash (4,v,a,b,p)
+    | Loop_down(v,b,p,_) -> Hashtbl.hash (9,v,b,p)
     | Choice(c,_,_) -> Hashtbl.hash (5,c)
     | Envelope _ -> 6
     | Invoke(n,args) -> Hashtbl.hash (7,n,args)
@@ -266,11 +310,12 @@ module Call_key = struct
 end
 module Call_cache = Hashtbl.Make(Call_key)
 
-let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls root =
+let run ?(trip_limit=5000000) ?(unknown_tables=[]) ?(capture_plan=false)
+    ~point ~arrays ~profile decls root =
   if Hashtbl.length decls>0 then trace_phase "preparing cost dependencies";
   List.iter (fun (tag,p) -> if Q.sign p < 0 then refuse ("negative price: "^tag)) profile.prices;
-  Hashtbl.iter (fun _ d -> d.body<-forget_predicates unknown_tables d.body;d.needed<-Names.empty) decls;
-  let root=forget_predicates unknown_tables root in
+  Hashtbl.iter (fun _ d -> d.body<-forget_predicates ~capture_plan unknown_tables d.body;d.needed<-Names.empty) decls;
+  let root=forget_predicates ~capture_plan unknown_tables root in
   let root=prune_zero decls root in
   prepare decls;
   (* Opt-in dependency inspection stops before interpreting or publishing a
@@ -371,16 +416,24 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls
   let required env what e = match known env e with
     | Some x when x>=0 -> x
     | _ -> refuse ("unavailable, negative or overflowing "^what^": "^Gexpr.pp e) in
-  let loop_upper env lower binder e =
+  let loop_upper ?uncertain env lower binder e =
     match known env e with
     | Some n when n>=0 -> n
     | _ when lower=0 ->
         (match Sysc_box.upper [] e with
         | Some upper when upper<=1 ->
             note "Unavailable zero-or-one loop guards reserve their shared interval upper bound, including bits of unavailable large constants; known guards retain their actual value.";
+             (match uncertain with None -> () | Some flag -> flag:=true);
             upper
         | _ -> required env ("loop upper bound "^binder) e)
     | _ -> required env ("loop upper bound "^binder) e in
+  let uncertain_loop_plan uncertain value =
+    match uncertain with
+    | Some flag when !flag ->
+        stats.unknown_branches<-stats.unknown_branches+1;
+        note "Captured zero-or-one loop reservations retain an unresolved execution envelope.";
+        branch_bound zero value
+    | _ -> value in
   let pred env = function
     | Gexpr.PIsZero e -> Option.map ((=) 0) (known env e)
     | Gexpr.PNonzero e -> Option.map ((<>) 0) (known env e)
@@ -439,11 +492,19 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls
         | Some x -> stats.charge_cache_hits<-stats.charge_cache_hits+1;x
         | None ->
             stats.charges_computed<-stats.charges_computed+1;
+             let evaluated=if capture_plan then Some (ref []) else None in
             let x=List.fold_left (fun acc c ->
               let n=required env ("charge "^c.tag) c.count in
               let price=match List.assoc_opt c.tag profile.prices with Some p -> p
                 | None -> refuse ("missing price for charge: "^c.tag) in
-              serial acc {span=Q.mul price (Q.of_int n);counts=Counts.singleton c.tag (Z.of_int n)}) zero cs in
+               let count=Z.of_int n in
+               (match evaluated with None -> () | Some xs -> xs:=(c.tag,count)::!xs);
+               serial acc {span=Q.mul price (Q.of_int n);counts=Counts.singleton c.tag count;
+                 ordered_plan=None}) zero cs in
+             let x=match evaluated with
+               | None -> x
+               | Some xs -> (match !xs with [] -> x | xs ->
+                   {x with ordered_plan=Some (Plan_charges(List.rev xs))}) in
             Hashtbl.add values key x;x)
     | Sequence(a,b) -> serial (walk env a) (walk env b)
     | Envelope(a,b) ->
@@ -455,25 +516,12 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls
         | None -> stats.unknown_branches<-stats.unknown_branches+1;
             note "Unresolved input predicates use maximum branch span and componentwise maximum work; no branch probabilities are assumed.";
             branch_bound (walk env a) (walk env b))
-    | Loop(v,lo,hi,is_par,body) ->
-        let a=required env ("loop lower bound "^v) lo in
-        let b=loop_upper env a v hi in
-        let n=max 0 (b-a) in
-        if is_par then stats.parallel_loops<-stats.parallel_loops+1;
-        if n=0 then zero else
-        if not (Names.mem v (node_dependencies body)) then begin
-          stats.loops_collapsed<-stats.loops_collapsed+1;
-          repeat ~parallel:is_par n (walk ((v,Some a)::env) body)
-        end else begin
-          if n > trip_limit-stats.trips_visited then refuse ("cost-varying loop visit limit: "^v);
-          visit n v;
-          let acc=ref zero in
-          for i=a to b-1 do acc:=(if is_par then parallel else serial) !acc (walk ((v,Some i)::env) body) done;
-          !acc
-        end
+    | Loop(v,lo,hi,is_par,body) -> walk_loop env false v lo hi is_par body
+    | Loop_down(v,hi,is_par,body) -> walk_loop env true v (Gexpr.Lit 0) hi is_par body
     | Parallel_candidate(v,lo,hi,body,_,probe) ->
         let a=required env ("parallel candidate lower bound "^v) lo in
-        let b=loop_upper env a v hi in
+        let uncertain=if capture_plan then Some (ref false) else None in
+        let b=loop_upper ?uncertain env a v hi in
         let known_env=List.filter_map (function k,Some v -> Some(k,v) | _,None -> None) env in
         (match probe known_env a b with
         | None -> walk env (Loop(v,lo,hi,false,body))
@@ -482,13 +530,22 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls
             stats.parallel_loops<-stats.parallel_loops+1;
             note "Additional parallel loops are admitted by the supplied support checker, with contiguous capacity-limited batches; factory inventory between batches is not modeled.";
             let n=max 0 (b-a) in
-            if n=0 then zero else
+            let value=if n=0 then zero else
             if not (Names.mem v (node_dependencies body)) then begin
               stats.loops_collapsed<-stats.loops_collapsed+1;
               let one=walk ((v,Some a)::env) body in
               let batches=1+(n-1)/capacity in
               let all=repeat ~parallel:true n one in
-              {all with span=Q.mul (Q.of_int batches) one.span}
+              (* A parallel candidate runs capacity-limited batches in order.
+                 Preserve that order even when identical trips collapse. *)
+              let ordered_plan=match one.ordered_plan with
+                | None -> None
+                | Some _ ->
+                    let full=repeated_plan ~parallel:false (n/capacity)
+                      (repeated_plan ~parallel:true capacity one.ordered_plan) in
+                    let tail=repeated_plan ~parallel:true (n mod capacity) one.ordered_plan in
+                    sequence_plan full tail in
+              {all with span=Q.mul (Q.of_int batches) one.span;ordered_plan}
             end else begin
               if n > trip_limit-stats.trips_visited then refuse ("parallel candidate visit limit: "^v);
               visit n v;
@@ -497,7 +554,8 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls
                 batch:=parallel !batch (walk ((v,Some i)::env) body); incr used;
                 if !used=capacity || i=b-1 then (all:=serial !all !batch;batch:=zero;used:=0)
               done; !all
-            end)
+            end in
+            uncertain_loop_plan uncertain value)
     | Invoke(n,args) ->
         let d=find decls n in
         let bindings=List.fold_left2 (fun acc v e ->
@@ -525,13 +583,36 @@ let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls
             active_names:=n::!active_names;
             let value=walk inner d.body in
             active_names:=List.tl !active_names;
-            Call_cache.remove active key; Call_cache.add cache key value; value) in
+            Call_cache.remove active key; Call_cache.add cache key value; value)
+  and walk_loop env descending v lo hi is_par body =
+    let a=required env ("loop lower bound "^v) lo in
+    let uncertain=if capture_plan then Some (ref false) else None in
+    let b=loop_upper ?uncertain env a v hi in
+    let n=max 0 (b-a) in
+    if is_par then stats.parallel_loops<-stats.parallel_loops+1;
+    let value=if n=0 then zero else
+    if not (Names.mem v (node_dependencies body)) then begin
+      stats.loops_collapsed<-stats.loops_collapsed+1;
+      let first=if descending then b-1 else a in
+      repeat ~parallel:is_par n (walk ((v,Some first)::env) body)
+    end else begin
+      if n > trip_limit-stats.trips_visited then refuse ("cost-varying loop visit limit: "^v);
+      visit n v;
+      let acc=ref zero in
+      for step=0 to n-1 do
+        let i=if descending then b-1-step else a+step in
+        acc:=(if is_par then parallel else serial) !acc (walk ((v,Some i)::env) body)
+      done;
+      !acc
+    end in
+    uncertain_loop_plan uncertain value in
   let answer=walk global root in
   if Hashtbl.length table_maxima>0 then note (Printf.sprintf
     "Exact table maxima are reused for %d distinct table-prefix bounds; values come from the supplied arrays and shared index evaluator."
     (Hashtbl.length table_maxima));
   {totals={span_ns=answer.span;work=Counts.bindings answer.counts};stats;
-   diagnostics=Names.elements !notes}
+    diagnostics=Names.elements !notes;
+    plan=(if capture_plan then Some (plan_or_empty answer.ordered_plan) else None)}
 
 let add_decl decls n formals body =
   if Hashtbl.mem decls n then refuse ("duplicate gadget: "^n);
