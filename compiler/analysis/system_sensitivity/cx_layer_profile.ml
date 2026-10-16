@@ -379,76 +379,24 @@ type source_dag = {
    guards, quantum controls and measurement rather than guessing their DAG.
    A QCLA summary produced here can then be a macro of the full shared walk. *)
 let source_dag (file:Prog.prog_file) ~gadget ~arguments =
-  let declarations=Hashtbl.create 64 in
-  List.iter (fun (g:Prog.gadget_decl) ->
-    if Hashtbl.mem declarations g.dname then invalid_arg ("duplicate source gadget: "^g.dname);
-    Hashtbl.add declarations g.dname g) file.fgadgets;
+  let x=Source_events.extract Source_events.unitary_options ~arrays:(fun _ _->None) file
+    ~gadget ~arguments:(List.map (fun n->Source_events.Value n) arguments) in
   let clocks=Hashtbl.create 16384 in
-  let toffolis=ref 0 and cliffords=ref 0 and calls=ref 0 and operations=ref 0 and uma_calls=ref 0 in
-  let events=ref [] and finishes=ref [] in
+  let toffolis=ref 0 and cliffords=ref 0 in
   let read q=Option.value ~default:0 (Hashtbl.find_opt clocks q) in
-  let operation gate cost wires =
-    incr operations;
-    if !operations>2_000_000 then invalid_arg "source DAG operation limit exceeded";
-    if List.length (List.sort_uniq compare wires)<>List.length wires then
-      invalid_arg "source DAG gate aliases its operands";
-    let finish=List.fold_left (fun t q -> max t (read q)) 0 wires + cost in
-    events:={gate;operands=wires}::!events;
-    finishes:=finish::!finishes;
-    List.iter (fun q -> Hashtbl.replace clocks q finish) wires;
-    if cost=1 then incr toffolis else incr cliffords in
-  let eval env e =
-    Gexpr.idx_eval (fun name -> match List.assoc_opt name env with
-      | Some v -> v | None -> invalid_arg ("unbound source DAG input: "^name)) (Gexpr.of_gexpr e) in
-  let pred env = function
-    | PIsZero e -> eval env e=0
-    | PNonzero e -> eval env e<>0
-    | PTestBit(e,k) ->
-        let n=eval env e and bit=eval env k in
-        bit<Sys.int_size-1 && (n lsr bit) land 1=1 in
-  let rec run fuel env mapping = function
-    | Prog.CSkip -> ()
-    | CX_ q -> operation "X" 0 [mapping (eval env q)]
-    | CH q -> operation "H" 0 [mapping (eval env q)]
-    | CCXg(a,b) -> operation "CX" 0 [mapping(eval env a);mapping(eval env b)]
-    | CCCX(a,b,c) -> operation "CCX" 1 [mapping(eval env a);mapping(eval env b);mapping(eval env c)]
-    | CSeq(a,b) -> run fuel env mapping a;run fuel env mapping b
-    | CForRange(v,lo,hi,b) | CForRangeH(v,lo,hi,b) ->
-        let lo=eval env lo and hi=eval env hi in
-        for i=lo to hi-1 do run fuel ((v,i)::List.remove_assoc v env) mapping b done
-    | CForRangeDown(v,hi,b) ->
-        for i=eval env hi-1 downto 0 do run fuel ((v,i)::List.remove_assoc v env) mapping b done
-    | CIte(p,a,b) -> run fuel env mapping (if pred env p then a else b)
-    | CEmbed(offset,b) ->
-        let offset=eval env offset in run fuel env (fun q -> mapping(Gexpr.checked_add q offset)) b
-    | CCall(raw,args,placement) ->
-        let values=List.map (eval env) args in
-        let placed=match placement with
-          | Prog.MGen expression -> (fun q -> eval ((Prog.idx_var,q)::env) expression)
-          | MTable entries ->
-              let values=Array.of_list (List.map (eval env) entries) in
-              (fun q -> if q<0 || q>=Array.length values then invalid_arg "source DAG map index" else values.(q)) in
-        invoke (fuel-1) (fun q -> mapping(placed q)) raw values
-    | CRz _ | CCtrl _ | CMeasure _ | CCif _ | CCifPar _ ->
-        invalid_arg "source DAG requires a unitary X/H/CX/CCX gadget"
-  and invoke fuel mapping raw values =
-    if fuel<=0 then invalid_arg "recursive source DAG or excessive call depth";
-    incr calls;
-    let name=Prog.callee_of raw in
-    if name="cuccaroUMA" then incr uma_calls;
-    let declaration=match Hashtbl.find_opt declarations name with
-      | Some g -> g | None -> invalid_arg ("unknown source DAG gadget: "^name) in
-    if List.length values<>List.length declaration.dparams then invalid_arg "source DAG call arity";
-    let body=if Prog.is_reversed raw then begin
-      if not (Progc.reverse_body_ok declaration.dbody) then invalid_arg "unsupported reversed source DAG";
-      Progc.reverse_circ declaration.dbody
-    end else declaration.dbody in
-    run fuel (List.combine declaration.dparams values) mapping body in
-  invoke 128 (fun q -> q) gadget arguments;
-  let events=Array.of_list (List.rev !events) and finishes=Array.of_list (List.rev !finishes) in
+  let events=Array.map (fun (e:Source_events.event) ->
+    {gate=e.gate;operands=Array.to_list e.quantum}) x.events in
+  let finishes=Array.make (Array.length events) 0 in
+  Array.iteri (fun i e ->
+    let cost=if e.gate="CCX" then 1 else 0 in
+    let finish=List.fold_left (fun t q -> max t (read q)) 0 e.operands + cost in
+    finishes.(i)<-finish;
+    List.iter (fun q -> Hashtbl.replace clocks q finish) e.operands;
+    if cost=1 then incr toffolis else incr cliffords) events;
   let widths=check_source_layers events finishes in
   {widths;toffolis= !toffolis;cliffords= !cliffords;touched_wires=Hashtbl.length clocks;
-   calls= !calls;uma_calls= !uma_calls;events;finishes}
+   calls=x.calls;uma_calls=Option.value ~default:0 (List.assoc_opt "cuccaroUMA" x.invocations);
+   events;finishes}
 
 let qcla_source_dag file ~width ~log_width ~data_base ~ancilla_base =
   source_dag file ~gadget:"qclaPieceAdd" ~arguments:[width;log_width;data_base;ancilla_base]

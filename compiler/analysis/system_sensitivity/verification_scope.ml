@@ -120,6 +120,38 @@ let validate_checked_identity ~root ~source_path ~input_path ~hierarchy_paper lo
     ["checked_macro_specializations";"checked_inventory_transitions"];
   expanded_comparison
 
+let timed_scope =
+  "One complete source-program attempt. Feasible barrier composition of independently checked timed source-event schedules of every Toffoli-bearing macro; not an optimal schedule, physical resource admission, Lean timing proof or expected runtime over repetitions."
+
+(* A surface-code timed logical certificate must be for the same source,
+   input and specialization as the hierarchy rows it is classified beside. *)
+let validate_timed ~root ~source_path ~input_path ~hierarchy_paper timed =
+  expect "status" (text "OCAML_CHECKED_CONDITIONAL_TIMED_LOGICAL_SCHEDULE") timed;
+  expect "scope" (text timed_scope) timed;
+  let pairs = validate_artifacts ~root timed in
+  let previous = artifact_pairs hierarchy_paper in
+  List.iter (fun path -> require_equal ("timed/hierarchy " ^ path)
+    (require_artifact pairs path) (require_artifact previous path)) [source_path;input_path];
+  let expanded = validate_expanded ~root ~path:source_path timed in
+  require_equal "timed/hierarchy expanded source" expanded (md5 "expanded_program_md5" hierarchy_paper);
+  let overrides j = match field "inputs_overrides" j with `Null -> `Assoc [] | o -> o in
+  if overrides timed <> overrides hierarchy_paper then fail "timed/hierarchy specialization mismatch";
+  List.iter (fun k -> ignore (nonempty k timed))
+    ["retained_assumptions";"verified_checks";"macro_certificates";"services"];
+  List.iter (fun k -> match field k timed with `Int n when n > 0 -> ()
+    | _ -> fail ("missing timed coverage " ^ k))
+    ["checked_macro_specializations";"checked_entry_transitions"];
+  let schedule = field "schedule" timed in
+  let total = runtime schedule in
+  let parts = match field "runtime_by_macro" schedule with
+    | `Assoc (_::_ as xs) -> List.fold_left (fun n (_,j) -> Q.add n (runtime j)) Q.zero xs
+    | _ -> fail "missing timed runtime decomposition" in
+  require_quantity "timed runtime closure" total parts;
+  (match field "author_budget_tests" timed with
+  | `Null -> ()
+  | b -> (match field "all_within_budget" b with `Bool _ -> () | _ -> fail "invalid budget tests"));
+  total
+
 let scalar_record ~paper ~key ~layer ~artifact ~assumptions ~obligations stage =
   validate_scalar stage;
   let prices,price_source = match field "primitive_prices_ns" stage with
@@ -202,7 +234,11 @@ let system_record ~root ~name ~pairs paper =
         "Discharge physical-error, factory-realization and repetition assumptions separately."]]
   end
 
-let build ~root ~hierarchy ~logical =
+let build ?timed ~root ~hierarchy ~logical () =
+  (match timed with
+  | Some t -> expect "schema" (text "checked-timed-logical-schedule-v1") t;
+      ignore (md5 "producing_executable_md5" t)
+  | None -> ());
   expect "schema" (text "hierarchical-contract-experiments-v1") hierarchy;
   let papers = List.map (fun name ->
     let paper = field name hierarchy in
@@ -252,7 +288,40 @@ let build ~root ~hierarchy ~logical =
         "retained_assumptions",field "retained_assumptions" checked;
         "outstanding_obligations",strings ["Logical correctness, source inputs, zero-cost operations and the stated Toffoli/factory service contract remain premises.";
           "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."]]], []
-    end else [], ["logical_schedule_certificate",text "NOT_AVAILABLE"] in
+    end else match Option.map (field name) timed with
+      | None | Some `Null -> [], ["logical_schedule_certificate",text "NOT_AVAILABLE"]
+      | Some t ->
+          ignore (validate_timed ~root ~source_path:prog ~input_path:(prefix^input)
+            ~hierarchy_paper:paper t);
+          let program_runtime = runtime (field "program" stages) in
+          let checked_runtime = runtime (field "schedule" t) in
+          ["checked_logical",`Assoc ([
+            "layer",text "Logical";"evidence_type",text "checked_conditional_timed_logical_schedule";
+            "runtime",runtime_json (field "schedule" t);"scope",field "scope" t;
+            "producer",producer (Option.get timed);
+            "expanded_program_md5",field "expanded_program_md5" t;
+            "hierarchy_expanded_identity",text "MATCHED";
+            "services",field "services" t;"factory",field "factory" t;
+            "runtime_by_macro",field "runtime_by_macro" (field "schedule" t);
+            "verified_checks",field "verified_checks" t;
+            "retained_assumptions",field "retained_assumptions" t;
+            "branch_policy",field "branch_policy" t] @
+            (match field "author_budget_tests" t with `Null -> [] | b -> ["author_budget_tests",b]) @
+            ["relation_to_program_contract",`Assoc[
+               "program_contract_runtime",Gap_attribution.quantity program_runtime;
+               "checked_runtime",Gap_attribution.quantity checked_runtime;
+               "difference",Gap_attribution.quantity (Q.sub checked_runtime program_runtime);
+               "scope",text "Same source, input and paper service constants. The Program row composes author operation budgets; the checked row schedules every actual source event. The difference is a same-layer contract/schedule comparison, not a cross-layer gap."];
+             "outstanding_obligations",strings ["Logical correctness, source inputs, zero-duration Clifford/measurement/classical work and the stated Toffoli/factory service contract remain premises.";
+               "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."]])],
+          ["logical_schedule_certificate",text "checked_logical"] in
+    let transitions = if name="cainxu" || not (List.mem_assoc "logical_schedule_certificate" extra)
+      || List.assoc "logical_schedule_certificate" extra <> text "checked_logical" then transitions
+      else transitions @ [
+        transition "program" "checked_logical" "same_layer_contract_versus_schedule"
+          "Author operation budgets versus a checked schedule of the same source events under the same services; not a cross-layer gap.";
+        transition "checked_logical" "ppm_independent" "unmatched_construction"
+          "The PPM row is a scalar cost evaluation of a different representation with ideal magic supply; only the logical endpoint has a checked schedule."] in
     let semantic_refs = if name="ge2021" then [prefix^"Semantic/Compilation/ArtifactMeetsSpec.lean";prefix^"Resource/Logical/Runway/TopColumn.lean"]
       else if name="gidney2025" then [prefix^"Semantic/Compilation/EndToEnd.lean";prefix^"Semantic/Compilation/ArtifactIsTheCompilation.lean";prefix^"Resource/Logical/Gadgets/Program.lean"]
       else ["compiler/analysis/system_sensitivity/logical_schedule.ml";"compiler/analysis/system_sensitivity/cx_layer_profile.ml"] in

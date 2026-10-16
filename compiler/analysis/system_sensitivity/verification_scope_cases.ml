@@ -71,11 +71,31 @@ let () =
     rejects "checked input mismatch" (fun () -> check (set "artifacts" wrong logical));
     rejects "checked runtime nonclosure" (fun () -> check
       (set "cainxu" (set "schedule" (set "runtime" (time 18) (field "schedule" checked)) checked) logical));
+    let timed=`Assoc ["status",text "OCAML_CHECKED_CONDITIONAL_TIMED_LOGICAL_SCHEDULE";
+      "scope",text timed_scope;"artifacts",artifacts;"expanded_program_md5",text expanded;
+      "inputs_overrides",`Assoc ["w",`Int 3];
+      "retained_assumptions",strings ["fixture service"];"verified_checks",strings ["fixture check"];
+      "macro_certificates",`List [`Assoc []];"services",`List [`Assoc []];
+      "checked_macro_specializations",`Int 1;"checked_entry_transitions",`Int 1;
+      "schedule",`Assoc ["runtime",time 17;"runtime_by_macro",`Assoc [
+        "add",`Assoc ["runtime",time 10];"lookup",`Assoc ["runtime",time 7]]]] in
+    let timed_paper=set "inputs_overrides" (`Assoc ["w",`Int 3]) hierarchy_paper in
+    let check_timed = validate_timed ~root ~source_path ~input_path ~hierarchy_paper:timed_paper in
+    assert (Q.equal (check_timed timed) (Q.of_int 17));
+    rejects "timed runtime nonclosure" (fun () -> check_timed
+      (set "schedule" (set "runtime" (time 18) (field "schedule" timed)) timed));
+    rejects "timed specialization mismatch" (fun () -> validate_timed ~root ~source_path ~input_path
+      ~hierarchy_paper timed);
+    rejects "timed status promotion" (fun () -> check_timed
+      (set "status" (text "OCAML_CHECKED_CONDITIONAL_LOGICAL_SCHEDULE") timed));
+    rejects "timed input mismatch" (fun () -> check_timed (set "artifacts" wrong timed));
     write source "program changed\n";
-    rejects "stale artifact" (fun () -> check logical));
-  if Array.length Sys.argv=4 then begin
+    rejects "stale artifact" (fun () -> check logical);
+    rejects "stale timed artifact" (fun () -> check_timed timed));
+  if Array.length Sys.argv=4 || Array.length Sys.argv=5 then begin
     let hierarchy=Yojson.Safe.from_file Sys.argv.(2) and logical=Yojson.Safe.from_file Sys.argv.(3) in
-    let result=build ~root:Sys.argv.(1) ~hierarchy ~logical in
+    let timed=if Array.length Sys.argv=5 then Some (Yojson.Safe.from_file Sys.argv.(4)) else None in
+    let result=build ?timed ~root:Sys.argv.(1) ~hierarchy ~logical () in
     List.iter (fun paper ->
       let transitions=field "transitions" (field paper result) |> Yojson.Safe.Util.to_list in
       List.iter (expect "checked_gap_eligible" (`Bool false)) transitions)

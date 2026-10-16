@@ -611,7 +611,7 @@ let merge_paper_reports id left right =
   `Assoc(metadata@["stages",`Assoc stages])
 
 let () =
-  if Array.length Sys.argv=6 && Sys.argv.(1)="--verification-scopes" then begin
+  if (Array.length Sys.argv=6 || Array.length Sys.argv=7) && Sys.argv.(1)="--verification-scopes" then begin
     let root=Sys.argv.(2) in
     let receipt path =
       let bytes=Artifact_io.read_file path in
@@ -619,11 +619,13 @@ let () =
       `Assoc["path",text path;"file_md5",text(Digest.to_hex(Digest.string bytes))] in
     let hierarchy,hierarchy_receipt=receipt Sys.argv.(3)
     and logical,logical_receipt=receipt Sys.argv.(4) in
-    let scopes=Verification_scope.build ~root ~hierarchy ~logical in
+    let timed=if Array.length Sys.argv=7 then Some (receipt Sys.argv.(6)) else None in
+    let scopes=Verification_scope.build ?timed:(Option.map fst timed) ~root ~hierarchy ~logical () in
     let fields=List.remove_assoc "scope" (Yojson.Safe.Util.to_assoc scopes) in
     save Sys.argv.(5) (`Assoc(fields@[
       "reporting_executable_md5",text(producing_executable_md5());
-      "source_receipts",`Assoc["hierarchy",hierarchy_receipt;"logical",logical_receipt];
+      "source_receipts",`Assoc(["hierarchy",hierarchy_receipt;"logical",logical_receipt]@
+        (match timed with Some (_,r) -> ["timed_logical",r] | None -> []));
       "scope",text "Evidence classification and provenance checks on retained receipts. This run does not regenerate the workload schedules or discharge their outstanding circuit, timing, protocol or physical obligations. Original producing identities are preserved."]));
     Printf.eprintf "All-paper verification scopes saved to %s\n%!" Sys.argv.(5);
     exit 0
@@ -643,6 +645,34 @@ let () =
       "unavailable_large_scalars_or_bounded_tables",strings unknown_tables;
       "cainxu",result]);
     Printf.eprintf "Checked full CainXu logical schedule saved to %s\n%!" output;
+    exit 0
+  end;
+  if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-timed" then begin
+    let papers=String.split_on_char ',' Sys.argv.(2) and root=Sys.argv.(3) and output=Sys.argv.(4) in
+    let run paper =
+      let source_path,input_path,contract,overrides,extra=match paper with
+        | "ge2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
+            "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
+            Logical_schedule.ge2021_timed,[],[]
+        | "gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+            "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
+            Logical_schedule.gidney2025_timed,specialization root,
+            ["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]
+        | _ -> refuse ("no timed logical contract for paper: "^paper) in
+      let source_text=Progc.load_prog(Filename.concat root source_path) in
+      let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
+      let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
+      let result=Logical_schedule.verify_timed ~point ~arrays ~unknown_tables
+        (contract ~point) (Prog.parse_file source_text) in
+      paper,`Assoc(["expanded_program_md5",text(Digest.to_hex(Digest.string source_text));
+        "artifacts",`List(List.map(fingerprint root)(source_path::input_path::extra));
+        "inputs_overrides",`Assoc(List.map(fun(k,v)->k,`Int v)overrides);
+        "unavailable_large_scalars_or_bounded_tables",strings unknown_tables]@
+        Yojson.Safe.Util.to_assoc result) in
+    let results=List.map run papers in
+    save output (`Assoc(["schema",text "checked-timed-logical-schedule-v1";
+      "producing_executable_md5",text(producing_executable_md5())]@results));
+    Printf.eprintf "Checked timed logical schedules (%s) saved to %s\n%!" Sys.argv.(2) output;
     exit 0
   end;
   if Array.length Sys.argv>=5 && Sys.argv.(1)="--combine" then begin
