@@ -1,0 +1,3 @@
+spec accYSwapG:
+  resource { qubits: 3425309 total, runtime: 11194890 ns, service_window: 0 .. 11194890 ns, gates: 268351 total, factories: 0 total, decoders: 1016 total, classical_data_bandwidth: 1852295 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 1132078 qubits/us }
+

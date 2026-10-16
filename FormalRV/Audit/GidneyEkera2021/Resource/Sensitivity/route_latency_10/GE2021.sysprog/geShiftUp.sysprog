@@ -1,0 +1,4 @@
+gadget geShiftUp[data: 729*ctrl + 729, ancilla: 299625*n + rv_anc, c: 2274*n + rv_ic + rv_qrec + 405*(n - 1) + 405, syndrome: 58968*n + rv_is + rv_qsyn + 235872*(n - 1) + 235872](n, s, base, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 531075*n ns:
+  for 0 <= j < n every 531075 ns:
+    @0 ns  call accYSwapG(1, base + n - (j + 1), 1, s + (base + n - (j + 1)), 1, rv_database, 236202*j, 3*j, 235872*j + rv_qsyn, 405*j + rv_qrec, 299625*j + rv_anc, 58968*j + rv_is, 2274*j + rv_ic)
+

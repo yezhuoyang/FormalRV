@@ -1,0 +1,12 @@
+gadget relocUmaChainRev[data: 729*ctrl + 729, ancilla: rv_anc + 788833*(n - 2) + 2366499, c: rv_ic + rv_qrec + 1721*(n - 1) + 8340*(n - 2) + 1721*(n - 3) + 32629, syndrome: rv_is + rv_qsyn + 550368*(n - 1) + 687960*(n - 2) + 1277640](n, accBase, qecParam31, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 379200*(n - 3) + 2001820 ns:
+  for 0 <= rv_peel2 < 1 - (1 - (n - 1)) every 667100 ns:
+    @0 ns  call spacelikeFirst_cuccaroUMA(n + qecParam31 - 2, accBase + n - 1, n + qecParam31 - 1, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
+  for 0 <= k < n - 2 every 379200 ns:
+    @667100 ns  call spacelikeTrip_cuccaroUMA(n + qecParam31 - (k + 3), accBase + n - (k + 2), n + qecParam31 - (k + 2), rv_database, 551138*k + 551138, 22*k + 22, 550368*k + rv_qsyn + 550368, 1721*k + rv_qrec, 788833*k + rv_anc + 788833, 137592*k + rv_is + 137592, 4898*k + rv_ic + 4898)
+  case 1 - (1 - (n - 1)):
+    1:
+      @379200*(n - 3) + 1334200 ns  call spacelikeTrip_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 551138*(n - 1), 22*(n - 1), rv_qsyn + 550368*(n - 1), rv_qrec + 1721*(n - 2), rv_anc + 788833*(n - 2) + 1577666, rv_is + 137592*(n - 2) + 275184, rv_ic + 4898*(n - 2) + 9796)
+    0:
+      @379200*(n - 3) + 1334200 ns  call spacelikeFirst_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 551138*(n - 1), 22*(n - 1), rv_qsyn + 550368*(n - 1), rv_qrec, rv_anc + 788833*(n - 2) + 788833, rv_is + 137592*(n - 2) + 137592, rv_ic + 4898*(n - 2) + 4898)
+  @379200*(n - 3) + 2001300 ns  call spacelikeLast_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 551138*(n - 1), 22*(n - 1), rv_qsyn + 550368*(n - 1), rv_qrec + 1721*(n - 1), rv_anc + 788833*(n - 2) + 2366499, rv_is + 137592*(n - 2) + 412776, rv_ic + 4898*(n - 2) + 14694)
+
