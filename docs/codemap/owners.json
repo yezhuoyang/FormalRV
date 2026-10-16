@@ -1,5 +1,12 @@
 [
  {
+  "session": "codex-logical-schedule-20261016",
+  "lane": "Checked Cain-Xu logical schedule installed; retained scratch only",
+  "rule": "Completed and committed in FormalRV 901571d2 and ResourceVC 47d888c. Results retained in ResourceVC/figures/checked_logical_schedule.json. No process remains. Automatic approval review rejected verified-path scratch deletion as blocked by policy on 2026-10-16; production and manuscript claims released.",
+  "paths": "compiler/_scratch/logical-schedule-20261016/**",
+  "since": "2026-10-16"
+ },
+ {
   "session": "codex-gap-staircase-20261016",
   "lane": "Completed quantitative gap experiments; retained scratch only",
   "rule": "Results installed and committed in FormalRV 6895941f and ResourceVC 0a135a3; raw receipts preserved in ResourceVC/figures/gap_attribution_runs.json. Automatic approval review blocked scratch removal by policy on 2026-10-16. No running experiment remains; production and manuscript claims released.",
