@@ -1,0 +1,274 @@
+(* Evidence classification of retained receipts, not a circuit or timing checker.
+   In particular, re-reading a successful status cannot upgrade its proof scope. *)
+open Formalrv_compile
+open Yojson.Safe.Util
+
+let fail message = invalid_arg ("verification scope: " ^ message)
+let text s = `String s
+let strings xs = `List (List.map text xs)
+let field k j = member k j
+let str k j = try field k j |> to_string with _ -> fail ("missing string " ^ k)
+let expect k value j = if field k j <> value then fail ("unexpected " ^ k)
+let nonempty k j = match field k j with
+  | `List (_::_ as xs) -> xs
+  | _ -> fail ("missing nonempty " ^ k)
+let digest s = Digest.to_hex (Digest.string s)
+let valid_md5 s = String.length s = 32 && String.for_all (function
+  | '0'..'9' | 'a'..'f' | 'A'..'F' -> true | _ -> false) s
+let md5 k j = let s = str k j in
+  if not (valid_md5 s) then fail ("invalid " ^ k); String.lowercase_ascii s
+let rational = function
+  | `String s | `Intlit s -> (try Q.of_string s with _ -> fail "invalid exact quantity")
+  | `Int n -> Q.of_int n
+  | _ -> fail "exact quantity must be an integer or rational string"
+let runtime j =
+  let n = rational (field "exact_ns" (field "runtime" j)) in
+  if not (Q.is_real n) || Q.lt n Q.zero then fail "invalid runtime";
+  n
+let runtime_json j = Gap_attribution.quantity (runtime j)
+let require_equal label a b = if a <> b then fail (label ^ " mismatch")
+let require_quantity label a b = if not (Q.equal a b) then fail (label ^ " mismatch")
+
+let artifact_pairs j = nonempty "artifacts" j |> List.map (fun a ->
+  str "path" a, md5 "joined_bytes_md5" a)
+let validate_artifacts ~root j =
+  let pairs = artifact_pairs j in
+  let seen = Hashtbl.create 8 in
+  List.iter (fun (path, expected) ->
+    if Hashtbl.mem seen path then fail ("duplicate artifact " ^ path);
+    Hashtbl.add seen path ();
+    let actual = Artifact_io.read_file (Filename.concat root path) |> digest in
+    require_equal ("artifact " ^ path) actual expected) pairs;
+  pairs
+let require_artifact pairs path =
+  match List.assoc_opt path pairs with Some h -> h | None -> fail ("missing artifact " ^ path)
+let validate_expanded ~root ~path j =
+  let actual = Progc.load_prog (Filename.concat root path) |> digest in
+  require_equal "expanded Program" actual (md5 "expanded_program_md5" j);
+  actual
+let producer j = match field "producing_executable_md5" j with
+  | `String _ -> `Assoc ["producing_executable_md5",text (md5 "producing_executable_md5" j);
+      "identity_status",text "RECORDED_BY_PRODUCING_RUN"]
+  | `Null ->
+      expect "producing_identity_status" (text "LEGACY_PRODUCING_EXECUTABLE_UNRECORDED") j;
+      `Assoc ["identity_status",text "LEGACY_PRODUCING_EXECUTABLE_UNRECORDED"]
+  | _ -> fail "invalid producing executable identity"
+
+let validate_scalar j =
+  expect "status" (text "CONDITIONAL_CONTRACT_EVALUATED") j;
+  (match field "evidence_type" j with
+   | `Null | `String "conditional_cost_evaluation" -> ()
+   | _ -> fail "scalar receipt cannot be promoted to checked evidence");
+  ignore (runtime j); ignore (producer j)
+
+let resource_scope =
+  "Resource admission for the printed schedule: physical register bounds, compositional allocation/release identities, exclusive qubit use, machine capacities, and gadget/program upper budgets. Factory internals are the authored service contract. Conservative loop/call envelopes and all-taken guards. Does not certify quantum semantics, classical record causality/SSA, declarative protocol interfaces, lower bounds, or optimality."
+
+let validate_resource_receipt ~stage ~listing_md5 ~inputs_md5 ~machine_md5 vm =
+  expect "status" (text "PINNED_RESOURCE_VALIDATED_SCHEDULE") stage;
+  expect "status" (text "RESOURCE_VALIDATED") vm;
+  expect "mode" (text "resource-only-upper-bound") vm;
+  expect "full_resource_validation" (`Bool true) vm;
+  expect "scope" (text resource_scope) vm;
+  List.iter (fun k -> match field k vm with `Null | `Bool false -> ()
+    | _ -> fail ("unsupported System claim " ^ k))
+    ["protocol_verified";"quantum_semantics_verified";"fault_tolerance_verified"];
+  let p = field "provenance" vm in
+  require_equal "System listing" listing_md5 (md5 "listing_md5" p);
+  require_equal "pinned System listing" listing_md5 (md5 "listing_md5" stage);
+  require_equal "System inputs" inputs_md5 (md5 "inputs_md5" p);
+  require_equal "System machine" machine_md5 (md5 "machine_md5" p);
+  require_equal "System machine receipt" machine_md5 (md5 "md5" (field "machine_input" vm));
+  require_quantity "System runtime" (runtime stage) (rational (field "runtime_upper_bound_ns" vm));
+  List.iter (fun k -> expect k (`Bool false) p) ["bounds_only";"loc_count_only"];
+  ignore (str "vm_source_sha1" p); ignore (str "vm_symsum_sha1" p);
+  (match field "require_specs" p with `Bool _ -> () | _ -> fail "missing System spec mode")
+
+let checked_scope =
+  "One complete source-program attempt. Feasible serial composition of independently checked source macro DAGs; not an optimal schedule, physical resource admission, Lean timing proof, or expected factoring runtime."
+
+let validate_checked_identity ~root ~source_path ~input_path ~hierarchy_paper logical =
+  expect "schema" (text "checked-logical-schedule-v1") logical;
+  ignore (md5 "producing_executable_md5" logical);
+  let pairs = validate_artifacts ~root logical in
+  let previous = artifact_pairs hierarchy_paper in
+  List.iter (fun path -> require_equal ("checked/hierarchy " ^ path)
+    (require_artifact pairs path) (require_artifact previous path)) [source_path;input_path];
+  let expanded = validate_expanded ~root ~path:source_path logical in
+  (* Older CX scalar receipts omitted this digest. Do not fabricate historical
+     expanded-source equality merely because the current source can be read. *)
+  let expanded_comparison = match field "expanded_program_md5" hierarchy_paper with
+    | `String _ -> require_equal "checked/hierarchy expanded source" expanded
+        (md5 "expanded_program_md5" hierarchy_paper); "MATCHED"
+    | `Null -> "HISTORICAL_HIERARCHY_EXPANDED_DIGEST_NOT_RECORDED"
+    | _ -> fail "invalid hierarchy expanded identity" in
+  let checked = field "cainxu" logical in
+  expect "status" (text "OCAML_CHECKED_CONDITIONAL_LOGICAL_SCHEDULE") checked;
+  expect "scope" (text checked_scope) checked;
+  ignore (nonempty "retained_assumptions" checked);
+  ignore (nonempty "verified_checks" checked);
+  ignore (nonempty "macro_certificates" checked);
+  let schedule = field "schedule" checked in
+  ignore (runtime schedule);
+  let components = ["factory_runtime";"toffoli_service_runtime";"idle_runtime"] in
+  let sum = List.fold_left (fun n k ->
+    let x = rational (field "exact_ns" (field k schedule)) in
+    if Q.lt x Q.zero then fail "negative checked schedule component"; Q.add n x) Q.zero components in
+  require_quantity "checked schedule component closure" (runtime schedule) sum;
+  List.iter (fun k -> match field k checked with `Int n when n > 0 -> ()
+    | _ -> fail ("missing checked coverage " ^ k))
+    ["checked_macro_specializations";"checked_inventory_transitions"];
+  expanded_comparison
+
+let scalar_record ~paper ~key ~layer ~artifact ~assumptions ~obligations stage =
+  validate_scalar stage;
+  let prices,price_source = match field "primitive_prices_ns" stage with
+    | `Assoc (_::_) as p -> p,"stage.primitive_prices_ns"
+    | `Null -> (match field key (field "stage_prices" paper) with
+        | `Assoc (_::_) as p -> p,"paper.stage_prices."^key
+        | `Null -> (match field "prices" paper with
+            | `Assoc (_::_) as p -> p,"paper.prices"
+            | _ -> fail "missing scalar price contract")
+        | _ -> fail "invalid stage price contract")
+    | _ -> fail "invalid scalar price contract" in
+  let contract = match field "profile_name" stage with
+    | `String _ as p -> p
+    | `Null -> text (str "contract_id" paper)
+    | _ -> fail "invalid scalar contract name" in
+  `Assoc ["layer",text layer;"evidence_type",text "conditional_cost_evaluation";
+    "runtime",runtime_json stage;"source_status",field "status" stage;
+    "input_artifact",text artifact;"producer",producer stage;
+    "contract_name",contract;"price_contract",prices;"price_contract_source",text price_source;
+    "checked_dependency_schedule",`Bool false;"retained_assumptions",strings assumptions;
+    "outstanding_obligations",strings obligations]
+
+let transition from_stage to_stage kind reason = `Assoc [
+  "from",text from_stage;"to",text to_stage;"comparison_kind",text kind;
+  "checked_gap_eligible",`Bool false;"reason",text reason]
+
+let common_timing_obligations = [
+  "Independently check the full source/PPM/QEC dependency schedule, including classical outcomes and readiness, under the retained service contract.";
+  "Establish the selected compilation and service refinement premises at the complete input point; semantic theorems alone do not establish these times.";
+  "Discharge code/protocol fault-tolerance and stochastic premises separately; no end-to-end physical success is certified by this cost evaluation."]
+
+let paper_paths = function
+  | "ge2021" -> "FormalRV/Audit/GidneyEkera2021/", "GE2021", "Resource/Inputs/RuntimeGap/execution.inputs",
+      "GE2021.qec", "Resource/Reports/PaperPoint/vm.json", "Resource/Inputs/RuntimeGap/paper_title.machine"
+  | "gidney2025" -> "FormalRV/Audit/Gidney2025/", "Gidney2025", "Resource/Inputs/Instance/rsa2048.inputs",
+      "Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
+      "Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
+      "Resource/Inputs/Counterfactual_q1054k_guard_windows/local_q1054k.machine"
+  | "cainxu" -> "FormalRV/Audit/CainXu2026/", "CainXu2026", "Resource/System/Full/CainXu2026.paper_point.inputs",
+      "CainXu2026.qec", "", ""
+  | _ -> fail "unknown paper"
+
+let system_record ~root ~name ~pairs paper =
+  let prefix,stem,input,_,receipt,machine = paper_paths name in
+  let stage = field "system" (field "stages" paper) in
+  if name = "cainxu" then begin
+    expect "status" (text "PINNED_RESOURCE_VALIDATED_SCHEDULE") stage;
+    expect "source" (text (prefix ^ "Resource/System/README.md#the-verdict-under-the-raised-limits-2026-10-13")) stage;
+    expect "listing_md5" (text "d6405bac9492a6eca4f8d088fbaf2928") stage;
+    require_quantity "CX pinned runtime" (runtime stage) (Q.of_string "99992048350300762000");
+    let path = prefix ^ "Resource/System/README.md" in
+    let bytes = Artifact_io.read_file (Filename.concat root path) in
+    List.iter (fun term -> if not (Prog.contains_sub term bytes) then fail "CX historical resource reference changed")
+      ["99992048350300762000";"resource-only-upper-bound";"7c6f8b0ad6b35afc553664e28be2eb41";"not a `--require-specs` verdict"];
+    `Assoc ["layer",text "System";"evidence_type",text "pinned_historical_resource_reference";
+      "runtime",runtime_json stage;"source",field "source" stage;"listing_md5",field "listing_md5" stage;
+      "current_reference_md5",text (digest bytes);"fresh_saved_vm_receipt",`Bool false;
+      "historical_qec_md5",text "7c6f8b0ad6b35afc553664e28be2eb41";
+      "current_qec_md5",text (require_artifact pairs (prefix^"CainXu2026.qec"));
+      "retained_assumptions",strings ["Historical serial LP24 schedule, actual-services resource-only mode; one factory active despite 1160 installed; no --require-specs verdict."];
+      "outstanding_obligations",strings ["Retain a matching full VM receipt and historical listing; rerun current complete selected construction before claiming current System admission.";
+        "Complete the documented C6/L2/C5 compiler obligations and protocol/record-causality checks; no physical success claim."]]
+  end else begin
+    expect "source" (text (prefix ^ receipt)) stage;
+    let vm = Yojson.Safe.from_string (Artifact_io.read_file (Filename.concat root (prefix^receipt))) in
+    let listing = prefix ^ stem ^ ".sysprog" in
+    let listing_md5 = digest (Artifact_io.read_file (Filename.concat root listing)) in
+    let machine_md5 = digest (Artifact_io.read_file (Filename.concat root (prefix^machine))) in
+    validate_resource_receipt ~stage ~listing_md5
+      ~inputs_md5:(require_artifact pairs (prefix^input)) ~machine_md5 vm;
+    `Assoc ["layer",text "System";"evidence_type",text "retained_resource_admission_receipt";
+      "runtime",runtime_json stage;"source",field "source" stage;"listing",text listing;
+      "resource_scope",field "scope" vm;"vm_provenance",field "provenance" vm;
+      "require_specs",field "require_specs" (field "provenance" vm);
+      "fresh_vm_execution",`Bool false;
+      "retained_assumptions",strings ["Authored factory and hardware service contracts; conservative loop/call envelopes and all-taken guards.";
+        "Resource admission of the printed finite-machine schedule, not semantic or fault-tolerance verification."];
+      "outstanding_obligations",strings ["Classical record causality/SSA, complete declarative protocol interfaces and quantum correctness remain outside this VM receipt.";
+        "Relate this separately scheduled construction to the intermediate cost contracts before assigning a checked cross-layer runtime gap.";
+        "Discharge physical-error, factory-realization and repetition assumptions separately."]]
+  end
+
+let build ~root ~hierarchy ~logical =
+  expect "schema" (text "hierarchical-contract-experiments-v1") hierarchy;
+  let papers = List.map (fun name ->
+    let paper = field name hierarchy in
+    let prefix,stem,input,qec,_,_ = paper_paths name in
+    let prog=prefix^stem^".prog" and ppm=prefix^stem^".qppm" and qec=prefix^qec in
+    let pairs = validate_artifacts ~root paper in
+    List.iter (fun p -> ignore(require_artifact pairs p)) [prefix^input;prog;ppm;qec];
+    if name<>"cainxu" then ignore(validate_expanded ~root ~path:prog paper);
+    let stages = field "stages" paper in
+    let scalar key layer artifact assumptions = key,
+      scalar_record ~paper ~key ~layer ~artifact ~assumptions ~obligations:common_timing_obligations (field key stages) in
+    let program = scalar "program" "Logical" prog [
+      "Full actual source traversal with selected paper-level operation contracts; scalar composition is not an independently checked whole-program dependency schedule.";
+      (if name="cainxu" then "Historical source-DAG macro pricing resets factory inventory per macro and differs from the separately checked global-inventory logical schedule."
+       else if name="ge2021" then "10 us carry reaction, 13.5 us lookup surgery and fourteen factories per runway piece (135 us per factory); declared parallel runway pieces remain timing assumptions, not a checked schedule."
+       else "2 ms per addition/lookup and 1 ms per phaseup; six factories at 150 us per state underpin the paper's aggregate supply allowance, not a per-Toffoli duration. Resource-count theorems are not full schedule certificates.")] in
+    let records, transitions = if name="cainxu" then
+      [program;
+       scalar "ppm_logical_contract" "PPM" ppm ["40 ms per Toffoli equivalent; CCZ and fully certified seven-T UMA forms counted separately; other PPM durations zero.";"The retained 29.599822-day factory reservation is fixed across both PPM price rows; it is not the checked global inventory schedule.";"Only admitted disjoint leaf loops receive the 1160 cap; other composition is serial; unknown guards are envelopes."];
+       scalar "ppm" "PPM" ppm ["Same PPM construction/support policy/fixed factory reservation; explicit measurement prices, ideal remaining lower services."];
+       scalar "qec_logical_projection" "QEC logical projection" qec ["Selected QEC structure and printed parallelism retained; joint/readout prices 40/3 ms; the same fixed 29.599822-day factory reservation remains, with ideal feedback and other unpriced services."];
+       scalar "qec_distance_projection" "QEC distance projection" qec ["Same QEC structure; joint price 16 ms, readout 40/3 ms; all other projected prices retained."];
+       scalar "qec" "QEC" qec ["Selected QEC structure with explicit extraction-round durations; ideal unpriced services, no finite decoder/preparation queue check."]],
+      [transition "checked_logical" "ppm_logical_contract" "unmatched_construction" "Different service scheduling and factory-inventory contracts; only the logical endpoint has a checked dependency/service schedule.";
+       transition "ppm_logical_contract" "ppm" "same_artifact_price_comparison" "Conditional scalar price comparison only; neither PPM row has a full checked dependency schedule.";
+       transition "ppm" "qec_logical_projection" "unmatched_construction" "Compilation, parallel composition and readiness policies change; the fixed factory reservation remains the same.";
+       transition "qec_logical_projection" "qec_distance_projection" "same_artifact_price_comparison" "Scalar price intervention on the same QEC artifact, not a checked protocol refinement.";
+       transition "qec_distance_projection" "qec" "same_artifact_price_comparison" "Scalar printed-round intervention on the same QEC artifact, not a checked protocol refinement."]
+    else
+      [program;
+       scalar "ppm_independent" "PPM" ppm ["The input PPM artifact undergoes the recorded production selection passes; this post-selection pre-code IR is priced, not the raw input text. One logical-outcome readiness charge; serial loops except named runway parallel completion.";"Ideal magic-state availability replaces paper macro factory cadence; code, queues, routing and finite hardware are assumed."];
+       scalar "ppm_instant_feedback" "QEC logical projection" qec ["Selected QEC artifact and explicit protocol structure; feedback price zero, all other projected prices fixed."];
+       scalar "ppm" "QEC logical projection" qec ["Selected QEC artifact with logical joint-measurement allowance and 10 us per explicit Decode; selected QEC-only transformations are retained.";"Magic, routing and finite decoder/preparation queues remain ideal."];
+       scalar "qec" "QEC" qec ["Same selected QEC artifact and explicit Decode prices; printed extraction rounds replace logical joint-measurement allowances.";"Code family and extraction/readout/preparation rules retained; no finite service queues or independent protocol dependency certificate."]],
+      [transition "program" "ppm_independent" "unmatched_construction" "Macro composition becomes PPM protocols and embedded factory cadence becomes ideal availability; not an isolated omitted cost.";
+       transition "ppm_independent" "ppm" "unmatched_construction" "Selected code protocol, readiness multiplicity and QEC-only transformations change together.";
+       transition "ppm_instant_feedback" "ppm" "same_artifact_price_comparison" "Explicit feedback-price intervention on one QEC artifact; both are scalar cost evaluations.";
+       transition "ppm" "qec" "same_artifact_price_comparison" "Explicit duration-price intervention on one QEC artifact; both are scalar cost evaluations."] in
+    let checked_records, extra = if name="cainxu" then begin
+      let comparison = validate_checked_identity ~root ~source_path:prog ~input_path:(prefix^input)
+        ~hierarchy_paper:paper logical in
+      let checked = field "cainxu" logical in
+      ["checked_logical",`Assoc ["layer",text "Logical";"evidence_type",text "checked_conditional_source_service_schedule";
+        "runtime",runtime_json (field "schedule" checked);"scope",field "scope" checked;
+        "producer",producer logical;"expanded_program_md5",field "expanded_program_md5" logical;
+        "hierarchy_expanded_identity",text comparison;"verified_checks",field "verified_checks" checked;
+        "retained_assumptions",field "retained_assumptions" checked;
+        "outstanding_obligations",strings ["Logical correctness, source inputs, zero-cost operations and the stated Toffoli/factory service contract remain premises.";
+          "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."]]], []
+    end else [], ["logical_schedule_certificate",text "NOT_AVAILABLE"] in
+    let semantic_refs = if name="ge2021" then [prefix^"Semantic/Compilation/ArtifactMeetsSpec.lean";prefix^"Resource/Logical/Runway/TopColumn.lean"]
+      else if name="gidney2025" then [prefix^"Semantic/Compilation/EndToEnd.lean";prefix^"Semantic/Compilation/ArtifactIsTheCompilation.lean";prefix^"Resource/Logical/Gadgets/Program.lean"]
+      else ["compiler/analysis/system_sensitivity/logical_schedule.ml";"compiler/analysis/system_sensitivity/cx_layer_profile.ml"] in
+    let contract_metadata=`Assoc (List.filter_map (fun key -> match field key paper with
+      | `Null -> None | value -> Some(key,value))
+      ["inputs_overrides";"parallel_contracts";"independent_ppm_options";
+       "unavailable_large_scalars_or_bounded_tables";"contract_id";"paper_sources"]) in
+    name,`Assoc (["artifacts",field "artifacts" paper;
+      "retained_contract_metadata",contract_metadata;
+      "semantic_and_resource_sources",strings semantic_refs;
+      "semantic_scope_note",text (if name="gidney2025" then "Conditional 52-gadget source-to-PPM semantics is separate from timing. The resource theorem's six-prime witness is not the complete 21,696-prime point. Selected QEC mixes Surface and YokedSurface; the 10.60-day stochastic premise is not the current 6.65-day VM receipt."
+        else "Conditional compilation/count facts do not themselves establish a dependency schedule, code protocol or physical success at this runtime.");
+      "stages",`Assoc(records @ checked_records @ ["system",system_record ~root ~name ~pairs paper]);
+      "transitions",`List(transitions @ [transition "qec" "system" "unmatched_construction"
+        "Finite-machine schedule, guard policy and possibly selected historical construction differ; System resource admission does not certify a matched lower-layer gap."])] @ extra))
+    ["ge2021";"gidney2025";"cainxu"] in
+  `Assoc (["schema",text "verification-scope-v1";
+    "scope",text "Classification and identity validation of retained evidence; no schedules are rerun and no new circuit, timing, protocol or physical proof is produced.";
+    "matched_checked_lower_layer_gaps",`List []] @ papers)

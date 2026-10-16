@@ -611,6 +611,23 @@ let merge_paper_reports id left right =
   `Assoc(metadata@["stages",`Assoc stages])
 
 let () =
+  if Array.length Sys.argv=6 && Sys.argv.(1)="--verification-scopes" then begin
+    let root=Sys.argv.(2) in
+    let receipt path =
+      let bytes=Artifact_io.read_file path in
+      Yojson.Safe.from_string bytes,
+      `Assoc["path",text path;"file_md5",text(Digest.to_hex(Digest.string bytes))] in
+    let hierarchy,hierarchy_receipt=receipt Sys.argv.(3)
+    and logical,logical_receipt=receipt Sys.argv.(4) in
+    let scopes=Verification_scope.build ~root ~hierarchy ~logical in
+    let fields=List.remove_assoc "scope" (Yojson.Safe.Util.to_assoc scopes) in
+    save Sys.argv.(5) (`Assoc(fields@[
+      "reporting_executable_md5",text(producing_executable_md5());
+      "source_receipts",`Assoc["hierarchy",hierarchy_receipt;"logical",logical_receipt];
+      "scope",text "Evidence classification and provenance checks on retained receipts. This run does not regenerate the workload schedules or discharge their outstanding circuit, timing, protocol or physical obligations. Original producing identities are preserved."]));
+    Printf.eprintf "All-paper verification scopes saved to %s\n%!" Sys.argv.(5);
+    exit 0
+  end;
   if Array.length Sys.argv=4 && Sys.argv.(1)="--checked-cainxu" then begin
     let root=Sys.argv.(2) and output=Sys.argv.(3) in
     let prefix="FormalRV/Audit/CainXu2026/" in
@@ -660,7 +677,7 @@ let () =
     exit 0
   end;
   if Array.length Sys.argv<3 || Array.length Sys.argv>4 then
-    (prerr_endline "usage: export_hierarchy FORMALRV_ROOT OUTPUT.json [ge2021|gidney2025|cainxu]";exit 2);
+    (prerr_endline "usage: export_hierarchy FORMALRV_ROOT OUTPUT.json [ge2021|gidney2025|cainxu]\n       export_hierarchy --verification-scopes FORMALRV_ROOT HIERARCHY.json LOGICAL.json OUTPUT.json";exit 2);
   let root=Sys.argv.(1) and output=Sys.argv.(2) in
   let selected=if Array.length Sys.argv=4 then Some Sys.argv.(3) else None in
   let data=ref (if selected<>None && Sys.file_exists output then

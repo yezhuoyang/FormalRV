@@ -1,0 +1,84 @@
+open Verification_scope
+open Formalrv_compile
+
+let set key value = function
+  | `Assoc fields -> `Assoc ((key,value)::List.remove_assoc key fields)
+  | _ -> assert false
+let rejects label f = match f () with
+  | _ -> failwith (label ^ ": invalid evidence accepted")
+  | exception Invalid_argument _ -> ()
+let hash = String.make 32 'a'
+let time n = Gap_attribution.quantity (Q.of_int n)
+let scalar = `Assoc ["status",text "CONDITIONAL_CONTRACT_EVALUATED";
+  "runtime",time 17;"producing_executable_md5",text hash;
+  "profile_name",text "fixture";"primitive_prices_ns",`Assoc ["joint",text "17"]]
+
+let () =
+  validate_scalar scalar;
+  rejects "scalar status promotion" (fun () -> validate_scalar
+    (set "status" (text "OCAML_CHECKED_CONDITIONAL_LOGICAL_SCHEDULE") scalar));
+  rejects "scalar evidence promotion" (fun () -> validate_scalar
+    (set "evidence_type" (text "checked_conditional_source_service_schedule") scalar));
+  rejects "missing producer" (fun () -> validate_scalar
+    (set "producing_executable_md5" `Null scalar));
+  let legacy = scalar |> set "producing_executable_md5" `Null
+    |> set "producing_identity_status" (text "LEGACY_PRODUCING_EXECUTABLE_UNRECORDED") in
+  validate_scalar legacy;
+  let stage=`Assoc ["status",text "PINNED_RESOURCE_VALIDATED_SCHEDULE";
+    "runtime",time 17;"listing_md5",text hash] in
+  let provenance=`Assoc ["listing_md5",text hash;"inputs_md5",text hash;
+    "machine_md5",text hash;"bounds_only",`Bool false;"loc_count_only",`Bool false;
+    "require_specs",`Bool false;"vm_source_sha1",text "retained-source";
+    "vm_symsum_sha1",text "retained-symsum"] in
+  let vm=`Assoc ["status",text "RESOURCE_VALIDATED";
+    "mode",text "resource-only-upper-bound";"full_resource_validation",`Bool true;
+    "scope",text resource_scope;"runtime_upper_bound_ns",`Int 17;
+    "machine_input",`Assoc ["md5",text hash];"provenance",provenance] in
+  let check = validate_resource_receipt ~stage ~listing_md5:hash ~inputs_md5:hash ~machine_md5:hash in
+  check vm;
+  rejects "System protocol promotion" (fun () -> check (set "protocol_verified" (`Bool true) vm));
+  rejects "System scope promotion" (fun () -> check (set "scope" (text "Quantum and fault-tolerant protocol verified") vm));
+  rejects "System stale runtime" (fun () -> check (set "runtime_upper_bound_ns" (`Int 18) vm));
+  rejects "System stale input" (fun () -> check
+    (set "provenance" (set "inputs_md5" (text (String.make 32 'b')) provenance) vm));
+  (* Temporary ordinary files test the shared-reader identity boundary. They are
+     not audit programs, and are removed even when a mutation assertion fails. *)
+  let source=Filename.temp_file "formalrv-scope-source-" ".prog" in
+  let input=Filename.temp_file "formalrv-scope-input-" ".inputs" in
+  let write path value = let c=open_out_bin path in output_string c value;close_out c in
+  Fun.protect ~finally:(fun () -> Sys.remove source;Sys.remove input) (fun () ->
+    write source "program fixture\n";write input "n = 3\n";
+    let root=Filename.dirname source and source_path=Filename.basename source
+    and input_path=Filename.basename input in
+    let artifact path = `Assoc ["path",text (Filename.basename path);
+      "joined_bytes_md5",text (digest (Artifact_io.read_file path))] in
+    let artifacts=`List [artifact source;artifact input] in
+    let expanded=digest (Progc.load_prog source) in
+    let hierarchy_paper=`Assoc ["artifacts",artifacts;"expanded_program_md5",text expanded] in
+    let checked=`Assoc ["status",text "OCAML_CHECKED_CONDITIONAL_LOGICAL_SCHEDULE";
+      "scope",text checked_scope;"retained_assumptions",strings ["fixture service"];
+      "verified_checks",strings ["fixture check"];
+      "macro_certificates",`List [`Assoc []];
+      "checked_macro_specializations",`Int 1;"checked_inventory_transitions",`Int 1;
+      "schedule",`Assoc ["runtime",time 17;"factory_runtime",time 10;
+        "toffoli_service_runtime",time 7;"idle_runtime",time 0]] in
+    let logical=`Assoc ["schema",text "checked-logical-schedule-v1";
+      "artifacts",artifacts;"expanded_program_md5",text expanded;
+      "producing_executable_md5",text hash;"cainxu",checked] in
+    let check = validate_checked_identity ~root ~source_path ~input_path ~hierarchy_paper in
+    assert (check logical = "MATCHED");
+    let wrong=`List [artifact source; set "joined_bytes_md5" (text (String.make 32 'b')) (artifact input)] in
+    rejects "checked input mismatch" (fun () -> check (set "artifacts" wrong logical));
+    rejects "checked runtime nonclosure" (fun () -> check
+      (set "cainxu" (set "schedule" (set "runtime" (time 18) (field "schedule" checked)) checked) logical));
+    write source "program changed\n";
+    rejects "stale artifact" (fun () -> check logical));
+  if Array.length Sys.argv=4 then begin
+    let hierarchy=Yojson.Safe.from_file Sys.argv.(2) and logical=Yojson.Safe.from_file Sys.argv.(3) in
+    let result=build ~root:Sys.argv.(1) ~hierarchy ~logical in
+    List.iter (fun paper ->
+      let transitions=field "transitions" (field paper result) |> Yojson.Safe.Util.to_list in
+      List.iter (expect "checked_gap_eligible" (`Bool false)) transitions)
+      ["ge2021";"gidney2025";"cainxu"]
+  end;
+  print_endline "verification scope cases passed"

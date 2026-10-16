@@ -1,5 +1,12 @@
 [
  {
+  "session": "codex-all-layer-verification-20261016",
+  "lane": "Uniform paper hierarchy verification scopes",
+  "rule": "Active: checked evidence provenance and paper layer contracts; no edits to owned audit artifacts or production lowering",
+  "paths": "compiler/analysis/system_sensitivity/**, docs/codemap/areas.json, C:/Users/yezhu/Documents/ResourceVC/{main.tex,appendix_details.tex,README.md,main.pdf,appendix.pdf,figures/hierarchy_verification.json}, compiler/_scratch/logical-schedule-20261016/**",
+  "since": "2026-10-16"
+ },
+ {
   "session": "codex-logical-schedule-20261016",
   "lane": "Checked Cain-Xu logical schedule installed; retained scratch only",
   "rule": "Completed and committed in FormalRV 901571d2 and ResourceVC 47d888c. Results retained in ResourceVC/figures/checked_logical_schedule.json. No process remains. Automatic approval review rejected verified-path scratch deletion as blocked by policy on 2026-10-16; production and manuscript claims released.",
