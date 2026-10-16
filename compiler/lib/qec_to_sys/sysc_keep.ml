@@ -36,25 +36,23 @@ let ck_n = ref 0 and ck_t = ref 0.0 and ck_len = ref 0 and ck_max = ref 0 and ck
    Two structurally equal expressions are equal values, so they may share a key (an expression
    too large for a normal form is otherwise keyed by its physical identity). *)
 let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
-(* `(x - a) - b` is `x - (a + b)` for literals a, b under truncated subtraction, and `fold` keeps
-   the nest: one value, two spellings (P5 wrote a fresh |Y+> block of Gidney2025's `gidneyCompare`
-   at `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`), so they get one key *)
-(* Indices are shared DAGs whose tree size can be exponential: each shared node is merged once
+(* Indices are shared DAGs whose tree size can be exponential: each shared node is rebuilt once
    (physical identity, a memo of this call), and a node none of whose children changed is returned
-   as it is, so the result is the input itself wherever no `(x - a) - b` occurs (a tree walk took
-   GE2021's P6 from 6 minutes to hours) *)
-let merge_monus (e : idx) : idx =
+   as it is, so the result is the input itself wherever `merge` never applies (a tree walk took
+   GE2021's P6 from 6 minutes to hours).  `merge a' b'` is asked at every subtraction `a - b`, with
+   its children already rebuilt, and may give the one subtraction that the nest `a' - b'` is. *)
+let rebuild_subs (merge : idx -> idx -> idx option) (e : idx) : idx =
   let memo = Sysc_ir.PhysNode.create 64 in
   let rec go (e : idx) : idx = match Sysc_ir.PhysNode.find_opt memo e with
     | Some r -> r
     | None ->
         let two mk a b = let a' = go a and b' = go b in if a' == a && b' == b then e else mk a' b' in
         let r = match e with
-          | Sub (a, Lit b) when b >= 0 ->
-              (match go a with
-               | Sub (x, Lit c) when c >= 0 -> Sub (x, Lit (Gexpr.checked_add c b))
-               | a' -> if a' == a then e else Sub (a', Lit b))
-          | Sub (a, b) -> two (fun a b -> Sub (a, b)) a b
+          | Sub (a, b) ->
+              let a' = go a and b' = go b in
+              (match merge a' b' with
+               | Some m -> m
+               | None -> if a' == a && b' == b then e else Sub (a', b'))
           | Add (a, b) -> two (fun a b -> Add (a, b)) a b
           | Mul (a, b) -> two (fun a b -> Mul (a, b)) a b
           | Pow (a, b) -> two (fun a b -> Pow (a, b)) a b
@@ -72,7 +70,25 @@ let merge_monus (e : idx) : idx =
           | Lit _ | Var _ -> e in
         Sysc_ir.PhysNode.replace memo e r; r in
   go e
-let ck (e : idx) : string =
+(* `(x - a) - b` is `x - (a + b)` for literals a, b under truncated subtraction, and `fold` keeps
+   the nest: one value, two spellings (P5 wrote a fresh |Y+> block of Gidney2025's `gidneyCompare`
+   at `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`), so they get one key *)
+let merge_monus : idx -> idx =
+  rebuild_subs (fun a b -> match a, b with
+    | Sub (x, Lit c), Lit b when c >= 0 && b >= 0 -> Some (Sub (x, Lit (Gexpr.checked_add c b)))
+    | _ -> None)
+(* The same identity for any subexpressions: `(x - c) - b` is `x - (c + b)` at every valuation,
+   since every index denotes a natural (`NExpr.eval` is into `Nat`, where it is `Nat.sub_sub`; the
+   parsers, `checked_add` and the normaliser service admit no negative literal, and
+   `Sysc_lin.poly` already reads a difference with nonnegative coefficients as never truncating).
+   GE2021's inverse QFT read cut by `distance-loops`: the ASC holds a workspace at
+   `(q - (q - z)) - 1`, the listing at `q - (1 + (q - z))`.  Used only by `ck_nest`, K6's second
+   reading of a scope whose plain keys disagree: every node it rebuilds is new to `Sysc_lin`'s
+   memo of normal forms, so keying every operand this way (K4 and K5 compare operands through
+   `ck`) held GE2021's K5 for more than ten minutes where it takes 30 s *)
+let merge_monus_nest : idx -> idx =
+  rebuild_subs (fun a b -> match a with Sub (x, c) -> Some (Sub (x, Add (c, b))) | _ -> None)
+let ck_plain (e : idx) : string =
   let t0 = if ck_stats then Unix.gettimeofday () else 0.0 in
   (* a variable, a literal, or a variable plus a nonzero literal is its own fold, so it is looked
      up as it is: folding a freshly built `base + k` (~400 ns) was most of a key's cost, and K6 keys
@@ -100,6 +116,23 @@ let ck (e : idx) : string =
     end
   end;
   r
+(* Keys under the symbolic nest identity, for K6's second reading of a scope (`k6_scope`): only
+   the operations whose plain keys did not match are keyed so, never a scope K6 accepts *)
+let nest_keys = ref false
+let ck_nest_memo : (idx, string) Hashtbl.t = Hashtbl.create 64
+let ck_nest (e : idx) : string =
+  let f = fold e in
+  match Hashtbl.find_opt ck_nest_memo f with
+  | Some k -> k
+  | None ->
+      let m = merge_monus f in
+      let g = if m == f then f else fold m in
+      let k = Sysc_lin.canon_key (merge_monus_nest g) in
+      if Hashtbl.length ck_nest_memo > 200_000 then Hashtbl.reset ck_nest_memo;
+      Hashtbl.replace ck_nest_memo f k; k
+let ck (e : idx) : string = if !nest_keys then ck_nest e else ck_plain e
+(* `f` with every key read under the nest identity; the plain keys again after it, also when it raises *)
+let with_nest_keys f = nest_keys := true; Fun.protect ~finally:(fun () -> nest_keys := false) f
 (* `Sysc_lin.exact` of a folded expression, memoised by structure like `ck` (C6 reads the cells
    of every operation of a lookup's dispatch arms, the same operands arm after arm) *)
 let exact_memo : (idx, (string * int) list * int) Hashtbl.t = Hashtbl.create 4096
@@ -1677,6 +1710,44 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
   Hashtbl.iter (fun k () ->
     if Hashtbl.mem have k then changed "%s: `%s` is in the listing both plainly and under a presence loop" where k;
     Hashtbl.replace have k 1) wrapped;
+  (* A second reading, only where the plain keys disagree: the operations and calls of this scope
+     whose keys are counted differently on the two sides are keyed again under the symbolic nest
+     identity (`ck_nest`) and counted again.  Equal keys still denote equal naturals, so what
+     differs after it is a real difference; a scope whose keys agree is never read twice, and an
+     operation under a presence loop keeps its plain key *)
+  let count t k = Option.value ~default:0 (Hashtbl.find_opt t k) in
+  let odd : (string, unit) Hashtbl.t = Hashtbl.create 8 in
+  Hashtbl.iter (fun k n -> if count have k <> n then Hashtbl.replace odd k ()) need;
+  Hashtbl.iter (fun k h -> if count need k <> h then Hashtbl.replace odd k ()) have;
+  if Hashtbl.length odd > 0 then begin
+    k6_where := "k6 nest keys";
+    let nest = with_nest_keys in
+    let rekey t k k' = if k' <> k then (bump t k (-1); bump t k' 1) in
+    List.iter (fun it -> match it with
+      | Op (ReqA _) -> ()
+      | Op o ->
+          (match asc_key o with
+           | Some k when Hashtbl.mem odd k -> Option.iter (rekey need k) (nest (fun () -> asc_key o))
+           | _ -> ())
+      | Call (n, args) ->
+          let k = call_key n args in
+          if Hashtbl.mem odd k then rekey need k (nest (fun () -> call_key n args))
+      | _ -> ()) (items asc);
+    List.iter (fun it -> match it with
+      | S.Op { S.kind = S.RequestAncilla _; _ } -> ()
+      | S.Op o ->
+          (match listing_key o with
+           | Some k when Hashtbl.mem odd k -> Option.iter (rekey have k) (nest (fun () -> listing_key o))
+           | _ -> ())
+      | S.Call (n, args, _) ->
+          let args = if recursive n then List.filteri (fun i _ -> i < List.length args - 1) args else args in
+          let k = call_key n args in
+          if Hashtbl.mem odd k then rekey have k (nest (fun () -> call_key n args))
+      | _ -> ()) (s_items listing);
+    let drop_zero t = Hashtbl.filter_map_inplace (fun _ c -> if c = 0 then None else Some c) t in
+    drop_zero need; drop_zero have;
+    k6_where := "k6 after nest keys"
+  end;
   Hashtbl.iter (fun k n ->
     let h = Option.value ~default:0 (Hashtbl.find_opt have k) in
     if h <> n then changed "%s: the allocated program has `%s` %d time(s), the listing %d" where k n h) need;
@@ -2847,6 +2918,8 @@ let reset () =
   ck_max := 0;
   ck_last := 0.0;
   Hashtbl.reset ck_memo;
+  Hashtbl.reset ck_nest_memo;
+  nest_keys := false;
   Hashtbl.reset exact_memo;
   Hashtbl.reset exact_fact_memo;
   k6_where := "start";

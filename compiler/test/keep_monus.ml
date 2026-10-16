@@ -1,9 +1,11 @@
-(* K6 keys a nest of truncated subtractions of literals as one subtraction.
+(* K6 keys a nest of truncated subtractions as one subtraction.
 
-   `(x - a) - b` is `x - (a + b)` for literals a, b >= 0 under truncated subtraction, so the two
+   `(x - a) - b` is `x - (a + b)` for naturals a, b under truncated subtraction, so the two
    spellings get one key (P5 wrote a fresh |Y+> block of Gidney2025's `gidneyCompare` at
-   `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`).  Controls: different literals keep
-   different keys, and `(n - 1) + 1`, which is 1 at n = 0, is not keyed as `n`. *)
+   `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`; in GE2021's inverse QFT read cut by
+   `distance-loops` the allocated program holds `(q - (q - z)) - 1`, the listing `q - (1 + (q - z))`).
+   Controls: different literals keep different keys, `(n - 1) + 1`, which is 1 at n = 0, is not
+   keyed as `n`, and `x - (a - b)` is not keyed as `(x - a) + b`. *)
 open Formalrv_compile
 open Gexpr
 
@@ -11,6 +13,7 @@ let check label ok = if not ok then (Printf.printf "FAIL keep monus: %s\n" label
 
 let n = Var "n"
 let key = Sysc_keep.ck
+let nest_key e = Sysc_keep.with_nest_keys (fun () -> Sysc_keep.ck e)
 
 let () =
   check "(n - 1) - 1 is n - 2" (key (Sub (Sub (n, Lit 1), Lit 1)) = key (Sub (n, Lit 2)));
@@ -18,6 +21,52 @@ let () =
   check "three deep" (key (Sub (Sub (Sub (n, Lit 2), Lit 3), Lit 4)) = key (Sub (n, Lit 9)));
   check "n - 2 is not n - 1" (key (Sub (n, Lit 2)) <> key (Sub (n, Lit 1)));
   check "(n - 1) + 1 is not n" (key (Add (Sub (n, Lit 1), Lit 1)) <> key n);
+  (* symbolic subtrahends (GE2021's cut inverse QFT read), under K6's second reading *)
+  let q = Var "q" and z = Var "z" and a = Var "a" and b = Var "b" in
+  check "plain keys keep the two spellings apart (the first reading is as before)"
+    (key (Sub (Sub (q, Sub (q, z)), Lit 1)) <> key (Sub (q, Add (Lit 1, Sub (q, z)))));
+  check "(q - (q - z)) - 1 is q - (1 + (q - z))"
+    (nest_key (Sub (Sub (q, Sub (q, z)), Lit 1)) = nest_key (Sub (q, Add (Lit 1, Sub (q, z)))));
+  check "(n - a) - b is n - (b + a)" (nest_key (Sub (Sub (n, a), b)) = nest_key (Sub (n, Add (b, a))));
+  check "((n - a) - 1) - b is n - (a + b + 1)"
+    (nest_key (Sub (Sub (Sub (n, a), Lit 1), b)) = nest_key (Sub (n, Add (Add (a, b), Lit 1))));
+  check "(n - a) - b is not n - a" (nest_key (Sub (Sub (n, a), b)) <> nest_key (Sub (n, a)));
+  check "n - (a - b) is not (n - a) + b" (nest_key (Sub (n, Sub (a, b))) <> nest_key (Add (Sub (n, a), b)));
+  check "the literal nests have the same key in both readings"
+    (nest_key (Sub (Sub (n, Lit 1), Lit 1)) = key (Sub (n, Lit 2)));
+  (* the nest step keeps the value: random expressions over literals, three variables, sums,
+     differences, products, quotients and remainders (by a nonzero divisor), each rebuilt and
+     evaluated at random naturals; and two random expressions with one nest key have one value *)
+  Random.init 2026;
+  let vars = [| "n"; "a"; "b" |] in
+  let rec gen d =
+    if d = 0 || Random.int 4 = 0 then (if Random.bool () then Lit (Random.int 6) else Var vars.(Random.int 3))
+    else match Random.int 6 with
+      | 0 -> Add (gen (d - 1), gen (d - 1))
+      | 1 | 2 -> Sub (gen (d - 1), gen (d - 1))
+      | 3 -> Mul (gen (d - 1), gen (d - 1))
+      | 4 -> Div (gen (d - 1), Add (gen (d - 1), Lit 1))
+      | _ -> Mod (gen (d - 1), Add (gen (d - 1), Lit 1)) in
+  let points = List.init 12 (fun _ -> let v = Array.init 3 (fun _ -> Random.int 9) in
+    fun x -> match x with "n" -> v.(0) | "a" -> v.(1) | "b" -> v.(2) | _ -> raise Not_found) in
+  let value env e = idx_eval env e in
+  let same_value e e' = List.for_all (fun env -> value env e = value env e') points in
+  let exprs = List.init 400 (fun _ -> gen 5) in
+  check "merge_monus_nest keeps the value of 400 random expressions"
+    (List.for_all (fun e -> same_value e (Sysc_keep.merge_monus_nest e)) exprs);
+  let keyed = List.map (fun e -> (nest_key e, e)) exprs in
+  check "equal nest keys have equal values"
+    (List.for_all (fun (k, e) -> List.for_all (fun (k', e') -> k <> k' || same_value e e') keyed) keyed);
+  (* the flag: plain keys again after a reading under the nest identity, also when it raises *)
+  (try ignore (Sysc_keep.with_nest_keys (fun () -> failwith "raised inside")) with Failure _ -> ());
+  check "the plain keys are back after a raise" (not !Sysc_keep.nest_keys);
+  (* a pass starts with no nest key: `reset` clears the flag and the memo *)
+  ignore (nest_key (Sub (Sub (n, a), b)));
+  check "the nest memo holds a key" (Hashtbl.length Sysc_keep.ck_nest_memo > 0);
+  Sysc_keep.nest_keys := true;
+  Sysc_keep.reset ();
+  check "reset clears the nest memo and the flag"
+    (Hashtbl.length Sysc_keep.ck_nest_memo = 0 && not !Sysc_keep.nest_keys);
   (* a shared graph of doubling sums, 2^60 leaves as a tree: `merge_monus` visits each node once
      (a tree walk never ended: GE2021's P6 ran for hours), returns a graph without a nest as it is,
      and merges the nest above it keeping the graph shared *)
@@ -29,4 +78,12 @@ let () =
   check "a graph without a nest is returned as it is" (same == x60);
   check "the nest above it is one subtraction of the shared graph"
     (match merged with Sub (x, Lit 2) -> x == x60 | _ -> false);
-  print_endline "keep monus: 8 cases"
+  (* the symbolic nest step: once per shared node, the graph without a nest returned as it is,
+     and the nest above it one subtraction of the shared graph (not keyed: `ck` folds first) *)
+  let t1 = Sys.time () in
+  let same2 = Sysc_keep.merge_monus_nest x60 and nest = Sysc_keep.merge_monus_nest (Sub (Sub (x60, a), b)) in
+  check "a 60-deep shared graph is nest-merged at once" (Sys.time () -. t1 < 10.0);
+  check "a graph without a symbolic nest is returned as it is" (same2 == x60);
+  check "the symbolic nest above it is one subtraction of the shared graph"
+    (match nest with Sub (x, Add (a', b')) -> x == x60 && a' == a && b' == b | _ -> false);
+  print_endline "keep monus: 23 cases"
