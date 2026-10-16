@@ -1,5 +1,12 @@
 [
  {
+  "session": "codex-gap-staircase-20261016",
+  "lane": "Completed quantitative gap experiments; retained scratch only",
+  "rule": "Results installed and committed in FormalRV 6895941f and ResourceVC 0a135a3; raw receipts preserved in ResourceVC/figures/gap_attribution_runs.json. Automatic approval review blocked scratch removal by policy on 2026-10-16. No running experiment remains; production and manuscript claims released.",
+  "paths": "compiler/_scratch/{ge2021-attribution-20261016,g25-attribution-20261016,cainxu-attribution-20261016}/**",
+  "since": "2026-10-16"
+ },
+ {
   "session": "formalrv-e1 (continues formalrv-cd's Gidney2025 lane, 2026-10-09)",
   "lane": "Gidney2025 audit: cold-storage point and reports (current point Counterfactual_q1054k_guard_windows: the yoked workspace charged, streamed decodes, no round of the surface code routed, releases not moved late, dead blocks read out by the lowering options gadget-read and reset-read, the staged options frame-order, heavy-route, cell-decode, memory-tails, late-prep, wide-loops and guard-windows, the factory contracts' workspace without the output's tiles, and cold merges on the inner check phase by the lowering option merge-phase, judged in the VM's mode --memory-tails: 6.19 d on the S2-repaired program, 1,053,667 qubits on 1,054,000; without wide-loops, guard-windows and the corrected contracts 7.29 d and 1,046,643 qubits on 1,050,000 (Counterfactual_q1050k_memory_tails); without memory-tails and late-prep either, by the VM's default rule, 7.83 d and 1,047,739 qubits on 1,048,000 (Counterfactual_q1048k_cell_decode); without cell-decode either 8.19 d (Counterfactual_q1048k_merge_phase); without merge-phase either 8.46 d (Counterfactual_q1048k_heavy_route); without frame-order and heavy-route either 10.60 d (Counterfactual_q1048k_reset_read); without those readouts 14.68 d and the same peak (Counterfactual_q1048k_prompt_releases); with the releases moved late 14.69 d and 1,055,525 qubits on 1,056,000 (Counterfactual_q1056k_ancilla_local); with the logical-ancilla rounds routed 15.39 d and 1,054,214 qubits on 1,055,000 (Counterfactual_q1055k_local); with the data rounds routed too 16.11 d on 1,051,000 (Counterfactual_q1051k_stream); batch decodes 19.05 d (Counterfactual_q1051k_ws); PaperMachine_q1M fits the paper's 1M without the workspace)",
   "rule": "in flight (cold-storage results, reports): do not move, rename or delete",
