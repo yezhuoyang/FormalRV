@@ -1,0 +1,659 @@
+open Formalrv_compile
+open Layer_walk
+
+let text s = `String s
+let strings xs = `List (List.map text xs)
+let quantity = Gap_attribution.quantity
+(* Capture at process start, before a concurrent rebuild can replace the path
+   while a long-running stage is still using this executable image. *)
+let executable_digest = Digest.to_hex (Digest.file Sys.executable_name)
+let producing_executable_md5 () = executable_digest
+let independent_ppm_scope =
+  "Full source PPM through production preprocessing, family/stream selection, fusion and readout selection, stopped before code-round expansion. Logical joint requests pay d cycles, each logical outcome pays one readiness period, state supply and lower services are ideal. The QEC-only pipeline-carry, family-extents, merge-phase and placed-requires passes are absent at this cutoff. This independent result is a separate construction from the retrospective QEC projection. Its primary-chain difference is descriptive accounting across representations, not an isolated omitted-cost or service-price effect."
+
+(* This is an analysis projection of the established execution-input syntax:
+   native exact cells are retained, large scalars and universally bounded
+   tables remain unavailable. They are never replaced by small witnesses. *)
+let inputs path =
+  let point=ref [] and tables=Hashtbl.create 16 and omitted=ref []
+  and names=Hashtbl.create 64 in
+  let small s =
+    let z=Z.of_string (String.trim s) in
+    if Z.sign z < 0 then failwith "negative execution input";
+    if Z.fits_int z then Some (Z.to_int z) else None in
+  List.iter (fun line ->
+    let line=String.trim (List.hd (String.split_on_char '#' line)) in
+    if line<>"" then begin
+      let k=match String.index_opt line '=' with Some k -> k | None -> failwith "invalid execution input" in
+      let name=String.trim (String.sub line 0 k) in
+      let value=String.trim (String.sub line (k+1) (String.length line-k-1)) in
+      if Hashtbl.mem names name then failwith ("duplicate input: "^name);
+      Hashtbl.add names name ();
+      if String.starts_with ~prefix:"bound[" value then omitted:=name::!omitted
+      else if String.starts_with ~prefix:"[" value then begin
+        if not (String.ends_with ~suffix:"]" value) then failwith "unclosed input array";
+        let cells=String.sub value 1 (String.length value-2) in
+        let cells=if String.trim cells="" then [] else String.split_on_char ',' cells in
+        Hashtbl.add tables name (Array.of_list (List.map small cells))
+      end else match small value with
+      | Some n -> point:=(name,n)::!point
+      | None -> omitted:=name::!omitted
+    end) (String.split_on_char '\n' (Artifact_io.read_file path));
+  let arrays name i = match Hashtbl.find_opt tables name with
+    | Some a when i>=0 && i<Array.length a -> a.(i)
+    | _ -> None in
+  !point,arrays,List.rev !omitted
+
+let result_json r =
+  let s=r.stats in
+  `Assoc ["status",text "CONDITIONAL_CONTRACT_EVALUATED";
+    "producing_executable_md5",text(producing_executable_md5());
+    "runtime",quantity r.totals.span_ns;
+    "work",`Assoc (List.map (fun (k,v)->k,text (Z.to_string v)) r.totals.work);
+    "statistics",`Assoc ["calls_computed",`Int s.calls_computed;"cache_hits",`Int s.cache_hits;
+      "loops_collapsed",`Int s.loops_collapsed;"trips_visited",`Int s.trips_visited;
+      "charges_computed",`Int s.charges_computed;"charge_cache_hits",`Int s.charge_cache_hits;
+      "parallel_loops",`Int s.parallel_loops;"unknown_branches",`Int s.unknown_branches];
+    "diagnostics",strings r.diagnostics]
+
+let fingerprint root path =
+  let content=Artifact_io.read_file (Filename.concat root path) in
+  `Assoc ["path",text path;"joined_bytes_md5",text (Digest.to_hex (Digest.string content))]
+
+let price_json profile = `Assoc (List.map (fun (k,v)->k,quantity v) profile.prices)
+
+let observe label f =
+  Printf.eprintf "Evaluating %s...\n%!" label;
+  try let r=f () in
+    Printf.eprintf "%s: %.9g hours, %d calls, %d loop visits\n%!" label
+      (Gap_attribution.hours r.totals.span_ns) r.stats.calls_computed r.stats.trips_visited;
+    result_json r
+  with Refused why | Gexpr.Refused why | Failure why ->
+    Printf.eprintf "%s REFUSED: %s\n%!" label why;
+    `Assoc ["status",text "REFUSED";"reason",text why]
+  | exn ->
+    let why=Printexc.to_string exn in
+    Printf.eprintf "%s ERROR: %s\n%!" label why;
+    `Assoc ["status",text "ERROR";"reason",text why]
+
+let scalar_ns j = match Yojson.Safe.Util.member "runtime" j with
+  | `Assoc xs -> (match List.assoc_opt "exact_ns" xs with Some (`String s)->Some (Q.of_string s) | _->None)
+  | _ -> None
+
+let comparisons ?(ratio_label="ratio_to_author") baseline rows =
+  let previous=ref baseline in
+  List.map (fun (id,j) ->
+    let changes=match scalar_ns j with None -> [] | Some now ->
+      let before= !previous in previous:=now;
+      ["increment",quantity (Q.sub now before);
+       "percent_change_from_preceding",`Float (Q.to_float (Q.mul (Q.of_int 100) (Q.sub (Q.div now before) Q.one)));
+       ratio_label,`Float (Q.to_float (Q.div now baseline))] in
+    id,(match j with `Assoc xs ->
+      `Assoc (List.filter (fun (k,_) -> not(List.mem_assoc k changes)) xs@changes)
+      | _ -> assert false)) rows
+
+let save path data =
+  let channel=open_out_bin path in
+  Fun.protect ~finally:(fun()->close_out_noerr channel)
+    (fun()->Yojson.Safe.pretty_to_channel channel data;output_char channel '\n')
+
+let specialization root =
+  let path=Filename.concat root "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args" in
+  let tokens=Artifact_io.read_file path |> String.split_on_char ' ' |> List.map String.trim
+    |> List.filter ((<>) "") in
+  let rec loop = function
+    | [] -> []
+    | "--specialize"::binding::tail ->
+        (match String.split_on_char '=' binding with
+        | [name;value] -> (name,int_of_string value)::loop tail
+        | _ -> failwith "invalid source specialization")
+    | _ -> failwith "unexpected specialization option" in
+  loop tokens
+
+let surface_paper ?(previous=`Null) root paper =
+  let open Layer_profiles in
+  let contract=match paper with GE2021->ge2021 | Gidney2025->gidney2025 in
+  let directory,stem,input,qec,baseline,parallel_loops,overrides = match paper with
+    | GE2021 -> "GidneyEkera2021","GE2021",
+        "Resource/Inputs/RuntimeGap/execution.inputs","GE2021.qec",
+        Q.of_string "36332413672754749220781/2000000000",["gRunwayAdd","p"],[]
+    | Gidney2025 -> "Gidney2025","Gidney2025",
+        "Resource/Inputs/Instance/rsa2048.inputs",
+        "Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
+        Q.of_string "43452000000000",[],specialization root in
+  let prefix="FormalRV/Audit/"^directory^"/" in
+  let rel p=prefix^p and abs p=Filename.concat root (prefix^p) in
+  let point,arrays,omitted=inputs (abs input) in
+  let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
+  let program=observe (contract.id^" Program") (fun () ->
+    Layer_program.path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted ~profile:contract.profile ~parallel_loops
+      ~macro:(match paper with GE2021->ge_macro | Gidney2025->g25_macro)
+      ~node:(program_node paper) (abs (stem^".prog"))) in
+  let projection=logical_projection contract in
+  let instant=reprice ~id:(projection.id^"-instant-feedback")
+    ~changes:["feedback",Q.zero] projection in
+  let artifacts=`List (List.map (fingerprint root)
+    ([rel input;rel(stem^".prog");rel(stem^".qppm");rel qec] @
+      (match paper with GE2021->[] | Gidney2025 -> [rel "Resource/Inputs/Counterfactual_q1055k_local/spec.args";
+        rel "Resource/Inputs/Counterfactual_q1051k_ws/yoked_ws.qec";
+        rel "Resource/Inputs/Counterfactual_q1051k_ws/gidney2025.layout"]))) in
+  let input_overrides=`Assoc(List.map(fun(k,v)->k,`Int v)overrides) in
+  let stage_prices=["ppm_instant_feedback",price_json instant.profile;
+    "ppm",price_json projection.profile;"qec",price_json contract.profile;
+    "ppm_independent",price_json contract.profile] in
+  let previous_field name = function
+    | `Assoc fields -> Option.value ~default:`Null(List.assoc_opt name fields)
+    | _ -> `Null in
+  let previous_stage name = previous_field name
+    (previous_field "stages" previous) in
+  let program_only=Sys.getenv_opt "FORMALRV_HIERARCHY_PROGRAM_ONLY"=Some "1" in
+  let independent_only=Sys.getenv_opt "FORMALRV_HIERARCHY_INDEPENDENT_ONLY"=Some "1" in
+  if program_only || independent_only then begin
+    let get=previous_field in
+    let require_equal field expected =
+      if get field previous<>expected then
+        refuse("surface checkpoint missing or changed "^field^"; run all stages again") in
+    require_equal "artifacts" artifacts;
+    require_equal "inputs_overrides" input_overrides;
+    let reused=["ppm_instant_feedback";"ppm";"qec"] @
+      (if program_only then ["ppm_independent"] else []) in
+    List.iter(fun name->
+      if get "status" (previous_stage name)<>text "CONDITIONAL_CONTRACT_EVALUATED"
+          || scalar_ns(previous_stage name)=None then
+        refuse("surface checkpoint has no successful "^name^" stage; run all stages again");
+      if get "producing_executable_md5" (previous_stage name)<>
+          text(producing_executable_md5()) then
+        refuse("surface checkpoint missing or changed "^name^
+          " producing executable identity; run all stages again");
+      if get name (get "stage_prices" previous)<>List.assoc name stage_prices then
+        refuse("surface checkpoint missing or changed "^name^" prices; run all stages again"))reused
+  end;
+  let independent_options=match paper with
+    | GE2021 -> ["synth-rotations";"grid-layers";"fuse-cx";"fuse-cz";"fuse-fanout";
+        "fuse-ccz";"fuse-toffoli";"dead-port-read";"fuse-cx-pair";"reset-read";
+        "fuse-hcxh";"autoccz"]
+    | Gidney2025 -> ["synth-rotations";"fuse-toffoli";"fuse-ccz";"fuse-hcxh";
+        "fuse-cx-pair";"fuse-cx";"fuse-cz";"dead-port-read";"stream-z";
+        "fuse-fanout";"gadget-read";"reset-read"] in
+  let independent=if program_only then previous_stage "ppm_independent" else
+    observe (contract.id^" independent pre-code logical protocol cutoff") (fun()->
+      let source_text=Artifact_io.read_file(abs(stem^".qppm")) in
+      let source=Qppm_parse.parse_file source_text in
+      let source,layout,streams=match paper with
+        | GE2021 -> source,None,[]
+        | Gidney2025 ->
+            let ws="Resource/Inputs/Counterfactual_q1051k_ws/" in
+            let catalog=Qec_text_input.parse(Artifact_io.read_file(abs(ws^"yoked_ws.qec"))) in
+            let declared=List.fold_left(fun codes (code:Code.block)->
+              match List.find_opt(fun (old:Code.block)->old.name=code.name)codes with
+              | None -> code::codes
+              | Some old when old=code -> codes
+              | Some _ -> refuse("conflicting independent-cut code: "^code.name))
+              source.codes_decl catalog.codes in
+            let layout_text=Artifact_io.read_file(abs(ws^"gidney2025.layout")) in
+            {source with codes_decl=declared},Some(Code_layout.parse ~declared layout_text),
+              Code_layout.streams layout_text in
+      Layer_lower.run_lower ~trip_limit:200000000 ~unknown_tables:omitted ~parallel_loops
+        ~bindings:overrides ?layout ~streams ~source_text ~options:independent_options
+        ~code:(Code.resolve ~declared:source.codes_decl "surface" (distance paper)) ~point ~arrays
+        ~profile:contract.profile source) in
+  let ppm_instant=if program_only || independent_only then previous_stage "ppm_instant_feedback" else
+    observe (contract.id^" optimized logical projection with zero feedback") (fun () ->
+      Layer_walk.qec_path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted
+        ~profile:instant.profile ~parallel_loops (abs qec)) in
+  let ppm=if program_only || independent_only then previous_stage "ppm" else observe (contract.id^" optimized logical protocol projection") (fun () ->
+    Layer_walk.qec_path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted ~profile:projection.profile ~parallel_loops (abs qec)) in
+  let qec_result=if program_only || independent_only then previous_stage "qec" else observe (contract.id^" QEC") (fun () ->
+    Layer_walk.qec_path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted ~profile:contract.profile ~parallel_loops (abs qec)) in
+  let with_magic_floor stage=match stage,scalar_ns stage with
+    | `Assoc fields,Some span ->
+        let work=Yojson.Safe.Util.member "work" stage in
+        let get tag=match Yojson.Safe.Util.member tag work with
+          | `String s -> Z.of_string s | `Null -> Z.zero
+          | _ -> refuse("invalid magic demand count: "^tag) in
+        let demand=Z.add(get "ccz")(get "autoccz") in
+        let supply=Q.mul(Q.of_bigint demand)contract.ccz_interval_ns in
+        let fields=List.remove_assoc "aggregate_ccz_factory_floor" fields in
+        `Assoc(fields@["aggregate_ccz_factory_floor",`Assoc[
+          "ccz_or_autoccz_demand",text(Z.to_string demand);
+          "aggregate_interval_per_state",quantity contract.ccz_interval_ns;
+          "supply_time_lower_bound",quantity supply;
+          "maximum_with_contract_span",quantity(Q.max span supply);
+          "scope",text "Aggregate throughput lower bound for recorded CCZ/AutoCCZ demand. It is not added to the reported contract runtime and is not an exact reservoir schedule, burst guarantee or factory admission. T-state supply remains ideal; Program macro prices already include their selected author cadence."]])
+    | _ -> stage in
+  `Assoc ["contract_id",text contract.id;"author_baseline",quantity baseline;
+    "prices",price_json contract.profile;
+    "stage_prices",`Assoc stage_prices;
+    "independent_ppm_options",strings independent_options;
+    "independent_ppm_scope",text independent_ppm_scope;
+    "notes",strings (projection.notes @ [
+      "ppm_instant_feedback is a diagnostic zero-feedback completion of the same optimized logical projection, not an attributed author contract. Only the feedback price changes from zero to 10us at ppm; all operation counts, loops, guard envelopes and other prices are identical. Both spans are evaluated independently so their critical paths may differ."]);
+    "paper_sources",strings contract.source_refs;
+    "unavailable_large_scalars_or_bounded_tables",strings omitted;
+    "parallel_contracts",`List (List.map (fun (g,v)->text(g^"/"^v)) parallel_loops);
+    "inputs_overrides",input_overrides;
+    "expanded_program_md5",text(Digest.to_hex(Digest.string(Progc.load_prog(abs(stem^".prog")))));
+    "artifacts",artifacts;
+    "stages",`Assoc ((comparisons baseline ["program",program;
+      "ppm_instant_feedback",with_magic_floor ppm_instant;
+      "ppm",with_magic_floor ppm;"qec",with_magic_floor qec_result]) @
+      ["ppm_independent",with_magic_floor independent])]
+
+let cainxu root =
+  let prefix="FormalRV/Audit/CainXu2026/" in
+  let input=prefix^"Resource/System/Full/CainXu2026.paper_point.inputs" in
+  let point,arrays,omitted=inputs (Filename.concat root input) in
+  let ppm_path=prefix^"CainXu2026.qppm" and qec_path=prefix^"CainXu2026.qec" in
+  let file=Qppm_parse.parse_file (Artifact_io.read_file (Filename.concat root ppm_path)) in
+  let program_path=prefix^"CainXu2026.prog" in
+  let source=Prog.parse_file(Progc.load_prog(Filename.concat root program_path)) in
+  Cx_layer_profile.certify_uma ~source ~ppm:file;
+  let source_profile,macro_inputs,records=Cx_layer_profile.source_contract source in
+  let get key = function `Assoc xs->Option.value ~default:`Null(List.assoc_opt key xs) | _->`Null in
+  let artifacts=`List(List.map(fingerprint root)[input;program_path;ppm_path;qec_path]) in
+  let previous=if Sys.getenv_opt "FORMALRV_CX_RESUME"=Some "1" && Sys.file_exists Sys.argv.(2) then
+      Yojson.Safe.Util.member "cainxu" (Yojson.Safe.from_file Sys.argv.(2)) else `Null in
+  if previous<>`Null && Yojson.Safe.Util.member "artifacts" previous<>artifacts then
+    refuse "CainXu resume artifact/input fingerprints changed";
+  let profile_prices (profile:Layer_walk.profile) =
+    `Assoc(List.map(fun(tag,price)->tag,text(Q.to_string price))profile.prices) in
+  let requested_stages=match Sys.getenv_opt "FORMALRV_CX_STAGES" with
+    | None -> ["program";"ppm";"qec";"qec_logical_projection";"ppm_logical_contract";"qec_distance_projection"]
+    | Some requested ->
+        let names=String.split_on_char ',' requested |> List.map String.trim
+          |> List.filter((<>)"") |> List.sort_uniq String.compare in
+        List.iter(fun name->if not(List.mem name
+          ["program";"ppm";"qec";"qec_logical_projection";"ppm_logical_contract";"qec_distance_projection"]) then
+          refuse("unknown selected CainXu stage: "^name))names;
+        "program"::List.filter((<>)"program")names in
+  let stage id ~profile compute =
+    if not(List.mem id requested_stages) then
+      `Assoc["status",text "NOT_REQUESTED"] else
+    let old=get id (get "stages" previous) in
+    match get "status" old,get "primitive_prices_ns" old with
+    | `String "CONDITIONAL_CONTRACT_EVALUATED",prices
+      when prices=profile_prices profile &&
+           get "producing_executable_md5" old=text(producing_executable_md5()) ->
+        Printf.eprintf "Reusing matching CainXu checkpoint: %s\n%!" id;old
+    | `String "CONDITIONAL_CONTRACT_EVALUATED",_ ->
+        Printf.eprintf "Recomputing CainXu checkpoint with absent or changed producer/price receipt: %s\n%!" id;
+        compute ()
+    | _ -> compute () in
+  let describe_profile (profile:Layer_walk.profile) = function
+    | `Assoc fields -> `Assoc(("profile_name",text profile.name)::
+        ("primitive_prices_ns",profile_prices profile)::
+        List.remove_assoc "primitive_prices_ns" (List.remove_assoc "profile_name" fields))
+    | other -> other in
+  let stages=ref [] in
+  let snapshot () =
+    `Assoc ["notes",strings (Cx_layer_profile.provenance @ [
+      "Program macros include a reserved factory budget with empty stock at each macro entry and fixup flush at exit. The identical total factory budget is added to both deeper stages without overlapping consumption; no optimal shared-reservoir schedule is claimed.";
+      "The explicit PPM and concrete QEC rows retain actual artifact ordering. Their consumption-only runtime is reported separately from reserved factory service. Logical Toffoli demand is preserved as CCZ requests plus certified seven-T UMA instances; raw magic-state species are retained separately.";
+      "The logical-contract PPM diagnostic uses the same full PPM artifact, support admission, guards and fixed factory reservation as explicit PPM, with 40ms per logical Toffoli (one CCZ or one certified seven-T UMA instance) and free measurements, Clifford operations and rotations. Source DAG to logical-contract PPM also changes the admitted scheduling completion; it is not a pure omitted-operation-cost increment.";
+      "The complete installed cuccaroUMA body matches Passes.to_ppm of the actual source under the CainXu production selector, after shared expression normalization and modulo sequence association. It has seven T requests and no CCZ; the source has one Toffoli and two Cliffords. Actual helper calls are counted, and CCZ plus these instances must equal source Toffolis. The original reserved CCZ-factory budget is retained without reducing it for this protocol substitution.";
+      "The auxiliary same-QEC distance projection uses 16ms joint measurements (two-thirds of distance 24 at 1ms per cycle), while readout stays 40/3ms and all other contracts stay fixed. It separates nominal distance 20 to 24 from the subsequent change to 24 full extraction rounds.";
+      "Logical-only zero-price leaf loops skip support probing: serial and parallel span are both zero and summed work is identical. Charged CCZ loops retain the original support policy; parallel-loop statistics for zero-duration loops may differ."]);
+      "unavailable_large_scalars_or_bounded_tables",strings omitted;
+      "requested_stages",strings requested_stages;
+      "artifacts",artifacts;
+      "source_dag_macros",(if records()=[] && previous<>`Null then
+        Yojson.Safe.Util.member "source_dag_macros" previous else `List(List.map(fun (r:Cx_layer_profile.source_macro)->
+        `Assoc["macro",text r.macro_name;"arguments",`List(List.map(fun n->`Int n)r.source_arguments);
+          "toffolis",`Int r.source_profile.toffolis;"cliffords",`Int r.source_profile.cliffords;
+          "dependency_layers",`Int(List.length r.source_profile.widths);
+          "layer_widths",`List(List.map(fun n->`Int n)r.source_profile.widths);
+          "factory_batches",`Int(Cx_layer_profile.replay_source_dag r.source_profile).factory_batches;
+          "ppm_layers",`Int(Cx_layer_profile.replay_source_dag r.source_profile).ppm_layers;
+          "runtime",quantity(Cx_layer_profile.source_dag_time_ns r.source_profile)])(records())));
+      "stages",`Assoc !stages] in
+  let checkpoint id result =
+    stages:= !stages @ [id,result];
+    let path=Sys.argv.(2) in
+    let previous=if Sys.file_exists path then
+      (match Yojson.Safe.from_file path with `Assoc xs->xs | _->[]) else [] in
+    save path (`Assoc (("cainxu",snapshot())::List.remove_assoc "cainxu" previous));
+    Printf.eprintf "Saved CainXu checkpoint: %s\n%!" id in
+  let program=stage "program" ~profile:source_profile (fun()->observe "cainxu full Program source DAG author contracts" (fun()->
+    let r=Layer_program.run ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted
+      ~profile:source_profile ~macro:(fun ~controls:_ _ _->None)
+      ~macro_node:(fun ~controls name args ->
+        Option.map(fun(inputs,callback)->Computed(inputs,callback))(macro_inputs ~controls name args))
+      ~node:(fun _->None) ~leaf:Cx_layer_profile.source_leaf source in
+    let uncovered=Option.value ~default:Z.zero(List.assoc_opt "uncovered_source_toffolis" r.totals.work) in
+    if not(Z.equal uncovered Z.zero) then refuse("uncovered source Toffolis: "^Z.to_string uncovered);
+    r)) |> describe_profile source_profile in
+  checkpoint "program" program;
+  let work_count name = match Yojson.Safe.Util.(program |> member "work" |> member name) with
+    | `String s -> Z.of_string s
+    | _ -> refuse ("Program did not supply a complete factory/count contract: "^name) in
+  let factory_batches=work_count "factory_batches" in
+  let source_toffolis=work_count "source_toffolis" in
+  let source_uma=work_count "source_uma_toffolis" in
+  let factory_ns=Q.mul (Q.of_bigint factory_batches) Cx_layer_profile.factory_batch_ns in
+  let with_factory ccz_tag r =
+    let demand=Option.value ~default:Z.zero(List.assoc_opt ccz_tag r.totals.work) in
+    let uma=Option.value ~default:Z.zero(List.assoc_opt "seven_t_toffolis" r.totals.work) in
+    if ccz_tag="ccz_requests" && not(Z.equal uma source_uma) then
+      refuse "actual PPM UMA-call count differs from the complete source DAG";
+    if not(Z.equal(Z.add demand uma)source_toffolis) then
+      refuse(Printf.sprintf "logical Toffoli correspondence changed across source and %s: %s versus CCZ%s plus certified UMA%s"
+        ccz_tag (Z.to_string source_toffolis) (Z.to_string demand) (Z.to_string uma));
+    {r with totals={span_ns=Q.add r.totals.span_ns factory_ns;
+      work=("reserved_author_factory_batches",factory_batches)::r.totals.work};
+      diagnostics="Adds the same reserved source-macro factory budget; consumption is sequential with this fixed service reservation, not an optimized physical schedule."::r.diagnostics} in
+  let split_service result = match result,scalar_ns result with
+    | `Assoc fields,Some total -> `Assoc(fields @ [
+        "consumption_only_runtime",quantity(Q.sub total factory_ns);
+        "reserved_author_factory_runtime",quantity factory_ns])
+    | _ -> result in
+  let eval env e =
+    let lookup k=match List.assoc_opt k env with Some n->n | None->raise Not_found in
+    try Some (Gexpr.idx_eval lookup (Gexpr.of_gexpr e)) with
+    | Gexpr.Refused _ | Not_found | Failure _ -> None in
+  let parallel_rule=Cx_layer_profile.parallel_rule ~unknown_tables:omitted ~eval in
+  let ppm=stage "ppm" ~profile:Cx_layer_profile.explicit_ppm_profile (fun()->observe "cainxu explicit PPM" (fun () ->
+    Layer_walk.run_ppm ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted ~parallel_rule
+      ~gadget_charges:Cx_layer_profile.uma_gadget_charges
+      ~profile:Cx_layer_profile.explicit_ppm_profile file |> with_factory "ccz_requests") |> split_service)
+    |> describe_profile Cx_layer_profile.explicit_ppm_profile in
+  checkpoint "ppm" ppm;
+  let qec=stage "qec" ~profile:Cx_layer_profile.concrete_qec_profile (fun()->observe "cainxu concrete QEC" (fun () ->
+    Layer_walk.qec_path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted
+      ~profile:Cx_layer_profile.concrete_qec_profile (Filename.concat root qec_path)
+      |> with_factory "ccz") |> split_service) |> describe_profile Cx_layer_profile.concrete_qec_profile in
+  checkpoint "qec" qec;
+  let projected=(Layer_profiles.logical_projection {Layer_profiles.ge2021 with
+    id="cainxu-same-qec-logical-measurement-contract";
+    profile=Cx_layer_profile.concrete_qec_profile;notes=[]}).profile in
+  let projection=stage "qec_logical_projection" ~profile:projected (fun()->observe "cainxu same-QEC logical projection" (fun()->
+    Layer_walk.qec_path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted
+      ~profile:projected (Filename.concat root qec_path) |> with_factory "ccz") |> split_service)
+    |> describe_profile projected in
+  checkpoint "qec_logical_projection" projection;
+  let logical=stage "ppm_logical_contract" ~profile:Cx_layer_profile.logical_profile (fun()->observe "cainxu same-PPM logical consumption contract" (fun()->
+    let logical_parallel_rule=Cx_layer_profile.logical_parallel_rule ~unknown_tables:omitted ~eval in
+    Layer_walk.run_ppm ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted ~parallel_rule:logical_parallel_rule
+      ~gadget_charges:Cx_layer_profile.uma_gadget_charges
+      ~profile:Cx_layer_profile.logical_profile file |> with_factory "ccz_requests") |> split_service)
+    |> describe_profile Cx_layer_profile.logical_profile in
+  checkpoint "ppm_logical_contract" logical;
+  let distance_profile={projected with
+    name="CainXu same-QEC d24 projection at two-thirds-distance joint measurement";
+    prices=List.map(fun(tag,p)->tag,(if tag="joint_ppm" then Q.of_int 16_000_000 else p))projected.prices} in
+  let distance=stage "qec_distance_projection" ~profile:distance_profile (fun()->observe "cainxu same-QEC distance projection" (fun()->
+    Layer_walk.qec_path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted
+      ~profile:distance_profile (Filename.concat root qec_path) |> with_factory "ccz") |> split_service)
+    |> describe_profile distance_profile in
+  checkpoint "qec_distance_projection" distance;
+  snapshot ()
+
+(* A pinned System observation is deliberately not a further execution of the
+   synchronous contract interpreter. Keep its schedule/guard boundary visible. *)
+let finish_report id report =
+  let open Yojson.Safe.Util in
+  let fields=to_assoc report in
+  let stages=to_assoc(member "stages" report) |> List.map(fun(key,j)->
+    let status=match member "producing_executable_md5" j with
+      | `String _ -> "RECORDED_BY_PRODUCING_RUN"
+      | _ -> "LEGACY_PRODUCING_EXECUTABLE_UNRECORDED" in
+    key,`Assoc(("producing_identity_status",text status)::
+      List.remove_assoc "producing_identity_status" (to_assoc j))) in
+  let system_ns,system_source,system_md5 = match id with
+    | "ge2021" -> "1229886185045626",
+      "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/vm.json",
+      "48ca8503b63dc447817578aaaab9d8df"
+    | "gidney2025" -> "574585943241604",
+      "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
+      "fe52f317ef5e38e8f81b59ffe7b97edd"
+    | "cainxu" -> "99992048350300762000",
+      "FormalRV/Audit/CainXu2026/Resource/System/README.md#the-verdict-under-the-raised-limits-2026-10-13",
+      "d6405bac9492a6eca4f8d088fbaf2928"
+    | _ -> invalid_arg "unknown paper" in
+  let system=`Assoc ["status",text "PINNED_RESOURCE_VALIDATED_SCHEDULE";
+    "runtime",quantity(Q.of_string system_ns);"source",text system_source;
+    "listing_md5",text system_md5;
+    "comparison_scope",text(if id="cainxu" then
+      "Unmatched serial LP24 construction with one factory active; not refinement overhead of the paper parallel architecture."
+      else "Separately scheduled finite machine; scheduling and guard envelopes differ from the synchronous intermediate interpreter, so its difference is not an isolated finite-service penalty.")] in
+  let sequence=if id="cainxu" then
+    ["program";"ppm_logical_contract";"ppm";"qec_logical_projection";"qec"]
+    else ["program";"ppm_independent";"ppm";"qec"] in
+  let mandatory=sequence @ (if id="cainxu" then [] else ["ppm_instant_feedback"]) in
+  List.iter(fun key ->
+    let stage=match List.assoc_opt key stages with Some j->j
+      | None->refuse(id^" report is missing mandatory stage "^key) in
+    if member "status" stage<>text "CONDITIONAL_CONTRACT_EVALUATED" then
+      refuse(id^" report has unsuccessful mandatory stage "^key);
+    match scalar_ns stage with Some n when Q.gt n Q.zero -> ()
+      | _ -> refuse(id^" report has no positive exact runtime for "^key))mandatory;
+  let ordered=List.map(fun key->key,List.assoc key stages)sequence in
+  let baseline=if id="cainxu" then scalar_ns(List.assoc "program" stages)
+    else match member "author_baseline" report with
+      | `Assoc xs -> Some(Q.of_string(to_string(List.assoc "exact_ns" xs))) | _->None in
+  let rows=match baseline with None -> ordered | Some b ->
+    comparisons ~ratio_label:(if id="cainxu" then "ratio_to_program" else "ratio_to_author") b ordered in
+  let independent=List.filter(fun(k,_)->k<>"system" && not(List.mem_assoc k rows)) stages
+    |> List.map(fun(k,j)->k,(match j with `Assoc xs -> `Assoc(List.filter(fun(key,_)->
+      not(List.mem key ["increment";"percent_change_from_preceding";"ratio_to_author";"ratio_to_program"])) xs)
+      | _ -> j)) in
+  let transitions=let rec loop = function
+    | (before_id,before)::((after_id,after)::_ as tail) ->
+      let row=match scalar_ns before,scalar_ns after with
+      | Some b,Some a -> [after_id,`Assoc[
+          "from",text before_id;"to",text after_id;"increment",quantity(Q.sub a b);
+          "percent_change",`Float(Q.to_float(Q.mul(Q.of_int 100)(Q.sub(Q.div a b)Q.one)))]]
+      | _ -> [] in row@loop tail
+    | _ -> [] in loop (ordered@["system",system]) in
+  let exact_runtime key=match scalar_ns(List.assoc key stages) with
+    | Some q->q | None->assert false in
+  let conditional_gap=Q.sub(exact_runtime "qec")(exact_runtime "program") in
+  let telescoping_sum=List.fold_left(fun total (key,j)->
+    if key="system" then total else
+    let delta=member "increment" j |> member "exact_ns" |> to_string |> Q.of_string in
+    Q.add total delta)Q.zero transitions in
+  if not(Q.equal telescoping_sum conditional_gap) then
+    refuse(id^" primary-chain increments do not close to QEC minus Program");
+  let conditional_shares=match List.assoc_opt "program" stages,List.assoc_opt "qec" stages with
+    | Some p,Some q -> (match scalar_ns p,scalar_ns q with
+      | Some p,Some q when Q.gt q p ->
+          let gap=Q.sub q p in
+          `Assoc["denominator",quantity gap;
+            "scope",text ((if id="cainxu" then
+              "Concrete QEC conditional time minus full Program contract time. The primary chain goes from source-DAG contracts to the actual PPM under logical-consumption and explicit-measurement contracts, then to the selected QEC protocol under logical prices and printed extraction. "
+              else "Concrete QEC conditional time minus full Program contract time. The primary chain includes independent PPM compilation, then selected QEC protocol under abstract measurement prices, then printed extraction. ")^
+              "Representation changes can change protocol or scheduling completion; only paired price substitutions isolate one service. Excludes the separately scheduled System observation and the separate instant-feedback diagnostic. Shares do not establish author omissions.");
+            "shares",`Assoc(List.filter_map(fun(key,j)->
+              if key="system" then None else
+              match member "increment" j with
+              | `Assoc xs -> let delta=Q.of_string(to_string(List.assoc "exact_ns" xs)) in
+                Some(key,`Float(Gap_attribution.percent ~denominator:gap delta))
+              | _ -> None) transitions)]
+      | _ -> `Null)
+    | _ -> `Null in
+  let readiness=match List.assoc_opt "ppm_instant_feedback" stages,List.assoc_opt "ppm" stages with
+    | Some a,Some b -> (match scalar_ns a,scalar_ns b with
+      | Some a,Some b -> `Assoc["from_runtime",quantity a;"to_runtime",quantity b;
+          "increment",quantity(Q.sub b a);
+          "percent_change",`Float(Q.to_float(Q.mul(Q.of_int 100)(Q.sub(Q.div b a)Q.one)));
+          "scope",text "Separate same-protocol price intervention: zero versus 10us per explicit decode. Not an additional component of the primary compilation-chain shares."]
+      | _ -> `Null)
+    | _ -> `Null in
+  let distance_diagnostic=match id,List.assoc_opt "qec_distance_projection" stages with
+    | "cainxu",Some diagnostic when member "status" diagnostic=text "CONDITIONAL_CONTRACT_EVALUATED" ->
+      let projected=exact_runtime "qec_logical_projection"
+      and concrete=exact_runtime "qec" in
+      let distance=match scalar_ns diagnostic with
+        | Some q when Q.gt q Q.zero -> q
+        | _ -> refuse "CainXu distance diagnostic has no positive exact runtime" in
+      let denominator=Q.sub concrete projected in
+      let first=Q.sub distance projected and second=Q.sub concrete distance in
+      let sum=Q.add first second in
+      if not(Q.equal sum denominator) then
+        refuse "CainXu distance diagnostic increments do not close to the fixed-QEC duration increment";
+      let transition before_id after_id before after =
+        let delta=Q.sub after before in
+        let percent=Q.mul(Q.of_int 100)(Q.div delta before) in
+        let share=if Q.equal denominator Q.zero then None else
+          Some(Q.mul(Q.of_int 100)(Q.div delta denominator)) in
+        after_id,`Assoc[
+          "from",text before_id;"to",text after_id;
+          "increment",quantity delta;
+          "percent_change_from_preceding",`Float(Q.to_float percent);
+          "exact_percent_change_from_preceding",text(Q.to_string percent);
+          "share_of_fixed_qec_increment_percent",(match share with Some q->`Float(Q.to_float q)|None->`Null);
+          "exact_share_of_fixed_qec_increment_percent",(match share with Some q->text(Q.to_string q)|None->`Null)] in
+      ["qec_distance_diagnostic",`Assoc[
+        "sequence",strings["qec_logical_projection";"qec_distance_projection";"qec"];
+        "from_runtime",quantity projected;"to_runtime",quantity concrete;
+        "denominator",quantity denominator;
+        "transitions",`Assoc[
+          transition "qec_logical_projection" "qec_distance_projection" projected distance;
+          transition "qec_distance_projection" "qec" distance concrete];
+        "closure",`Assoc["exact",`Bool true;"sum_of_increments",quantity sum;
+          "qec_minus_logical_projection",quantity denominator];
+        "scope",text "Auxiliary signed partition of the existing fixed-QEC duration increment. The first substitution changes only logical joint-measurement duration to the declared distance-24 rule (16ms); the second replaces those abstract durations with printed QEC durations. Both retain the same artifact and reserved factory budget. These shares are not added to the primary hierarchy shares; a zero total increment has undefined shares."]]
+    | _ -> [] in
+  `Assoc (List.filter(fun(k,_)->not(List.mem k ["stages";"transitions";"conditional_gap_shares";"readiness_diagnostic";
+      "qec_distance_diagnostic";"reporting_executable_md5";"producing_identity_scope";"primary_chain_closure";"independent_ppm_scope"])) fields@
+    (if id="cainxu" then [] else ["independent_ppm_scope",text independent_ppm_scope]) @
+    ["reporting_executable_md5",text(producing_executable_md5());
+     "producing_identity_scope",text "A stage's producing_executable_md5 identifies the executable that actually evaluated it. Missing identities in retained historical receipts remain missing; the reporting executable is not attributed as their producer. Cache reuse requires a matching producing identity in addition to artifacts, inputs and prices.";
+     "primary_chain_closure",`Assoc["exact",`Bool true;
+       "sum_of_increments",quantity telescoping_sum;"qec_minus_program",quantity conditional_gap]] @
+    ["stages",`Assoc(rows@independent@["system",system]);"transitions",`Assoc transitions;
+     "conditional_gap_shares",conditional_shares;"readiness_diagnostic",readiness] @ distance_diagnostic)
+
+(* Complementary runs may evaluate different stages of the same artifacts.
+   Merge evidence, never replace one paper wholesale with the last file. *)
+let rec canonical_json (j:Yojson.Safe.t) : Yojson.Safe.t = match j with
+  | `Assoc fields ->
+      let fields=List.sort(fun(a,_)(b,_)->String.compare a b)fields in
+      let rec unique = function
+        | (a,_)::((b,_)::_ as rest) ->
+            if a=b then refuse("duplicate JSON field in merge receipt: "^a);unique rest
+        | _ -> () in
+      unique fields;
+      `Assoc(List.map(fun(k,v)->k,canonical_json v)fields)
+  | `List xs -> `List(List.map canonical_json xs)
+  | other -> other
+
+let merge_paper_reports id left right =
+  let open Yojson.Safe.Util in
+  let equal a b=canonical_json a=canonical_json b in
+  let conflict detail=refuse(id^" receipt merge conflict: "^detail) in
+  let same field =
+    let a=member field left and b=member field right in
+    if a=`Null || b=`Null || not(equal a b) then conflict field in
+  same "artifacts";
+  (* Both absent means the paper has no such interface parameter. One absent
+     is not permission to infer another run's contract or specialization. *)
+  List.iter(fun field ->
+    if not(equal(member field left)(member field right)) then conflict field)
+    ["inputs_overrides";"unavailable_large_scalars_or_bounded_tables";
+     "parallel_contracts";"expanded_program_md5";"contract_id";
+     "author_baseline";"independent_ppm_options";"source_dag_macros"];
+  let successful j=member "status" j=text "CONDITIONAL_CONTRACT_EVALUATED" in
+  let stage_prices report key stage =
+    match member "primitive_prices_ns" stage with
+    | `Null ->
+        let stage_map=member "stage_prices" report in
+        let selected=match stage_map with `Assoc fs->List.assoc_opt key fs | _->None in
+        (match selected with Some p->p | None->member "prices" report)
+    | p -> p in
+  let work stage = match member "work" stage with
+    | `Assoc xs -> List.map(fun(k,v)->k,(match v with
+        | `String n -> Z.of_string n
+        | _ -> conflict("noninteger work counter "^k)))xs
+        |> List.sort(fun(a,_)(b,_)->String.compare a b)
+    | _ -> conflict "successful stage has no work receipt" in
+  let run_receipts stage =
+    let fields=to_assoc stage in
+    match List.assoc_opt "agreeing_run_receipts" fields with
+    | Some(`List xs) -> xs
+    | _ -> [`Assoc(List.remove_assoc "agreeing_run_receipts" fields)] in
+  let append_unique xs ys=List.fold_left(fun acc y->
+    if List.exists(fun x->equal x y)acc then acc else acc@[y])xs ys in
+  let merge_stage key a b =
+    let pa=stage_prices left key a and pb=stage_prices right key b in
+    if pa=`Null || pb=`Null || not(equal pa pb) then conflict(key^" prices");
+    match successful a,successful b with
+    | true,true ->
+        (match scalar_ns a,scalar_ns b with
+        | Some a,Some b when Q.equal a b -> ()
+        | _ -> conflict(key^" exact runtime"));
+        if work a<>work b then conflict(key^" work");
+        `Assoc(("agreeing_run_receipts",`List(append_unique(run_receipts a)(run_receipts b)))::
+          List.remove_assoc "agreeing_run_receipts" (to_assoc a))
+    | true,false -> a
+    | false,true -> b
+    | false,false ->
+        if equal a b then a else
+        `Assoc(("incomplete_run_receipts",`List[a;b])::
+          List.remove_assoc "incomplete_run_receipts" (to_assoc a)) in
+  let merge_fields merge xs ys=List.fold_left(fun acc (key,value)->
+    match List.assoc_opt key acc with
+    | None -> acc@[key,value]
+    | Some old -> List.map(fun(k,v)->k,if k=key then merge key old value else v)acc)xs ys in
+  let stages=merge_fields merge_stage
+    (to_assoc(member "stages" left))(to_assoc(member "stages" right)) in
+  let derived=["stages";"transitions";"conditional_gap_shares";"readiness_diagnostic";"qec_distance_diagnostic";
+    "reporting_executable_md5";"producing_identity_scope";"primary_chain_closure";
+    "independent_ppm_scope"] in
+  let keep fields=List.filter(fun(k,_)->not(List.mem k derived))fields in
+  let metadata=merge_fields(fun key a b ->
+    if equal a b then a else match key,a,b with
+    | ("notes"|"paper_sources"|"requested_stages"|"merged_source_receipts"),`List a,`List b ->
+        `List(append_unique a b)
+    | _ -> conflict("metadata "^key))
+    (keep(to_assoc left))(keep(to_assoc right)) in
+  Printf.eprintf "Merged %s receipts: %d successful stages, conflicts checked.\n%!" id
+    (List.length(List.filter(fun(_,j)->successful j)stages));
+  `Assoc(metadata@["stages",`Assoc stages])
+
+let () =
+  if Array.length Sys.argv>=5 && Sys.argv.(1)="--combine" then begin
+    let reports=Hashtbl.create 3 in
+    let input_receipts=ref [] in
+    for i=3 to Array.length Sys.argv-1 do
+      let path=Sys.argv.(i) in
+      let bytes=Artifact_io.read_file path in
+      let document=Yojson.Safe.from_string bytes |> Yojson.Safe.Util.to_assoc in
+      let receipt=`Assoc["path",text path;"file_md5",text(Digest.to_hex(Digest.string bytes));
+        "non_paper_metadata",`Assoc(List.filter(fun(k,_)->
+          not(List.mem k ["ge2021";"gidney2025";"cainxu"]))document)] in
+      input_receipts:= !input_receipts@[receipt];
+      List.iter(fun(k,v)->if List.mem k ["ge2021";"gidney2025";"cainxu"] then begin
+        let fields=Yojson.Safe.Util.to_assoc v in
+        let provenance=match List.assoc_opt "merged_source_receipts" fields with
+          | Some(`List xs)->xs | _->[] in
+        let paper_receipt=`Assoc["input",receipt;"requested_stages",
+          Option.value ~default:`Null(List.assoc_opt "requested_stages" fields)] in
+        let v=`Assoc(("merged_source_receipts",`List(provenance@[paper_receipt]))::
+          List.remove_assoc "merged_source_receipts" fields) in
+        let combined=match Hashtbl.find_opt reports k with
+          | None->v | Some previous->merge_paper_reports k previous v in
+        Hashtbl.replace reports k combined
+      end)document
+    done;
+    let papers=List.map(fun id->id,finish_report id (Hashtbl.find reports id))
+      ["ge2021";"gidney2025";"cainxu"] in
+    save Sys.argv.(2)(`Assoc(["schema",text "hierarchical-contract-experiments-v1";
+      "combined_input_receipts",`List !input_receipts;
+      "qualification",text "Conditional full-artifact contract interpretations; intermediate results are not resource-VM admissions. System observations have a separate scheduling boundary. No monotonicity is imposed."]@papers));
+    exit 0
+  end;
+  if Array.length Sys.argv<3 || Array.length Sys.argv>4 then
+    (prerr_endline "usage: export_hierarchy FORMALRV_ROOT OUTPUT.json [ge2021|gidney2025|cainxu]";exit 2);
+  let root=Sys.argv.(1) and output=Sys.argv.(2) in
+  let selected=if Array.length Sys.argv=4 then Some Sys.argv.(3) else None in
+  let data=ref (if selected<>None && Sys.file_exists output then
+    (match Yojson.Safe.from_file output with `Assoc xs->xs | _->[]) else []) in
+  let install k v = data:=(k,v)::List.remove_assoc k !data in
+  install "schema" (text "hierarchical-contract-experiments-v1");
+  install "qualification" (text "Conditional full-artifact contract interpretations. These are not resource-VM admissions or exact author schedules; each retained interface completion is recorded.");
+  let previous id=Option.value ~default:`Null(List.assoc_opt id !data) in
+  List.iter (fun (id,f) -> if selected=None || selected=Some id then begin
+    install id (f ());save output (`Assoc !data)
+  end) ["ge2021",(fun()->surface_paper ~previous:(previous "ge2021") root Layer_profiles.GE2021);
+    "gidney2025",(fun()->surface_paper ~previous:(previous "gidney2025") root Layer_profiles.Gidney2025);
+    "cainxu",(fun()->cainxu root)]

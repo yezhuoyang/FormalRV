@@ -1,0 +1,566 @@
+(* Contract interpretation of complete, parsed PPM/QEC artifacts. This is an
+   analysis model, not a resource-admission or semantic-correctness checker.
+   Calls retain their bodies; only cost-independent arguments are projected out
+   of memo keys. Ordinary loops compose serially; declared __par loops compose
+   by maximum span and summed work under an unlimited parallel-service model. *)
+open Formalrv_compile
+
+type charge = { tag : string; count : Gexpr.idx }
+type profile = {
+  name : string;
+  prices : (string * Q.t) list;
+  ppm_leaf : Qppm_ast.ast -> charge list;
+  qec_leaf : Code.block list -> Qec_ast.formal list -> Qec_ast.stmt -> charge list;
+}
+type totals = { span_ns : Q.t; work : (string * Z.t) list }
+type statistics = {
+  mutable calls_computed : int; mutable cache_hits : int;
+  mutable loops_collapsed : int; mutable trips_visited : int;
+  mutable parallel_loops : int; mutable unknown_branches : int;
+  mutable charges_computed : int; mutable charge_cache_hits : int;
+}
+type result = { totals : totals; stats : statistics; diagnostics : string list }
+exception Refused of string
+let refuse s = raise (Refused s)
+let trace_phase label =
+  if Sys.getenv_opt "FORMALRV_LAYER_PROGRESS"=Some "1" then
+    Printf.eprintf "Layer phase: %s (CPU %.2fs)\n%!" label (Sys.time ())
+type parallel_rule = {
+  probe_vars : binder:string -> Qppm_ast.ast -> string list;
+  probe : env:(string * int) list -> binder:string -> lo:int -> hi:int ->
+    body:Qppm_ast.ast -> int option;
+}
+
+module Names = Set.Make(String)
+module Counts = Map.Make(String)
+type summary = { span : Q.t; counts : Z.t Counts.t }
+let zero = { span=Q.zero; counts=Counts.empty }
+let combine_counts f a b = Counts.merge (fun _ x y -> match x,y with
+  | None,None -> None | Some x,None | None,Some x -> Some x
+  | Some x,Some y -> Some (f x y)) a b
+let serial a b = { span=Q.add a.span b.span;
+  counts=combine_counts Z.add a.counts b.counts }
+let parallel a b = { span=Q.max a.span b.span;
+  counts=combine_counts Z.add a.counts b.counts }
+let branch_bound a b = { span=Q.max a.span b.span;
+  counts=combine_counts Z.max a.counts b.counts }
+let repeat ~parallel n a =
+  if n=0 then zero else { span=(if parallel then a.span else Q.mul (Q.of_int n) a.span);
+    counts=Counts.map (Z.mul (Z.of_int n)) a.counts }
+
+type node =
+  | Zero | Charges of charge list | Sequence of node * node
+  | Computed of Gexpr.idx list * (int list -> charge list)
+  | Loop of string * Gexpr.idx * Gexpr.idx * bool * node
+  | Choice of Gexpr.gpred * node * node
+  | Envelope of node * node
+  | Invoke of string * Gexpr.idx list
+  | Parallel_candidate of string * Gexpr.idx * Gexpr.idx * node *
+      string list * ((string * int) list -> int -> int -> int option)
+type declaration = { formals : string list; mutable body : node; mutable needed : Names.t }
+
+(* Certified-word profiles use finite conditional tables. Retain those decisions
+   so the shared interval evaluator can select one branch at a concrete point,
+   rather than eagerly evaluating every Iverson-expanded branch per IQFT rung. *)
+let conditional_count e =
+  let rec flags = function
+    | Gexpr.Arr _ | TableMax _ | RecBand _ | Sum _ -> false,false
+    | Lit _ | Var _ -> true,false
+    | Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b) ->
+        let pa,ca=flags a and pb,cb=flags b in pa && pb,ca || cb
+    | IfLt(a,b,c,d) -> List.for_all (fun e->fst(flags e)) [a;b;c;d],true in
+  let plain,conditional=flags e in plain && conditional
+(* QEC already uses the index language, whose shared evaluator supports
+   TableMax. The source admission helper currently has no TableMax arm; do not
+   re-admit an index tree through that narrower source helper. No arithmetic or
+   table semantics are reimplemented here. *)
+let rec is_index = function
+  | Gexpr.Lit _ | Var _ -> true
+  | Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b) ->
+      is_index a && is_index b
+  | Arr(_,a) | TableMax(_,a) -> is_index a
+  | IfLt _ | RecBand _ | Sum _ -> false
+let index_image e =
+  if is_index e then e else
+  try Gexpr.of_gexpr e with Match_failure _ ->
+    refuse "unsupported mixed source/index expression at contract boundary"
+let norm e = try if conditional_count e then e else Gexpr.norm (Gexpr.fold (index_image e))
+  with Gexpr.Refused s -> refuse ("cost expression: "^s)
+let charges xs = Charges (List.map (fun c -> {c with count=norm c.count}) xs)
+let par_name = Qppm_parse.ends_with "__par"
+let vars e = List.fold_left (fun a v -> Names.add v a) Names.empty (Sysc_ir.expr_vars e)
+let pred_vars = function
+  | Gexpr.PIsZero e | Gexpr.PNonzero e -> vars e
+  | Gexpr.PTestBit(a,b) -> Names.union (vars a) (vars b)
+
+let rec ppm_body ?parallel_rule profile = function
+  | Qppm_ast.Nop -> Zero
+  | App(a,b) -> Sequence(ppm_body ?parallel_rule profile a,ppm_body ?parallel_rule profile b)
+  | ForRange(v,a,b,p) | ForRangeH(v,a,b,p) ->
+      let body=ppm_body ?parallel_rule profile p in
+      (match parallel_rule with
+      | Some rule when not (par_name v) ->
+          Parallel_candidate(v,norm a,norm b,body,List.filter ((<>)v) (rule.probe_vars ~binder:v p),
+            (fun env lo hi -> rule.probe ~env ~binder:v ~lo ~hi ~body:p))
+      | _ -> Loop(v,norm a,norm b,par_name v,body))
+  | ForRangeDown(v,b,p) -> Loop(v,Gexpr.Lit 0,norm b,par_name v,ppm_body ?parallel_rule profile p)
+  | Ite(c,a,b) -> Choice(c,ppm_body ?parallel_rule profile a,ppm_body ?parallel_rule profile b)
+  | (Cond(_,p) | CondNot(_,p)) as guarded ->
+      Sequence(charges (profile.ppm_leaf guarded),ppm_body ?parallel_rule profile p)
+  | Embed(_,p) -> ppm_body ?parallel_rule profile p
+  | Call(n,args,_) -> Invoke(n,args)
+  | p -> charges (profile.ppm_leaf p)
+
+let rec qec_body profile codes formals = function
+  | Qec_ast.Skip -> Zero
+  | Stmt s -> charges (profile.qec_leaf codes formals s)
+  | Seq(a,b) -> Sequence(qec_body profile codes formals a,qec_body profile codes formals b)
+  | ForRange(v,a,b,p) -> Loop(v,norm a,norm b,par_name v,qec_body profile codes formals p)
+  | Call(n,args) -> Invoke(n,args)
+  | Guard(_,p) -> qec_body profile codes formals p
+
+let find decls n = match Hashtbl.find_opt decls n with
+  | Some d -> d | None -> refuse ("unresolved gadget: "^n)
+let formal_names fs = List.map (function Qec_ast.FIdx v | FFam(_,_,v) -> v) fs
+
+(* Explicit author-contract completion, kept separate from discovered parallelism.
+   A caller must justify each named override; this function makes no disjointness
+   claim and refuses a stale gadget/binder name instead of silently ignoring it. *)
+let mark_parallel_loops decls overrides =
+  List.iter (fun (name,binder) ->
+    let d=find decls name and found=ref false in
+    let rec mark = function
+      | Loop(v,a,b,p,body) ->
+          if v=binder then found:=true;
+          Loop(v,a,b,p || v=binder,mark body)
+      | Parallel_candidate(v,a,b,body,_,_) when v=binder ->
+          found:=true; Loop(v,a,b,true,mark body)
+      | Parallel_candidate(v,a,b,body,vs,probe) -> Parallel_candidate(v,a,b,mark body,vs,probe)
+      | Sequence(a,b) -> Sequence(mark a,mark b)
+      | Choice(c,a,b) -> Choice(c,mark a,mark b)
+      | Envelope(a,b) -> Envelope(mark a,mark b)
+      | (Zero | Charges _ | Computed _ | Invoke _) as p -> p in
+    d.body<-mark d.body;
+    if not !found then refuse ("parallel override loop absent: "^name^":"^binder)) overrides
+
+(* A least fixed point includes dependencies propagated through recursive calls.
+   Global dependencies stay in the caller; only formal dependencies substitute
+   actual arguments. Addresses absent from the contracts never enter a memo key. *)
+let rec dependencies decls = function
+  | Zero -> Names.empty
+  | Charges cs -> List.fold_left (fun a c -> Names.union a (vars c.count)) Names.empty cs
+  | Computed(inputs,_) -> List.fold_left (fun a e -> Names.union a (vars e)) Names.empty inputs
+  | Sequence(a,b) | Envelope(a,b) -> Names.union (dependencies decls a) (dependencies decls b)
+  | Loop(v,a,b,_,p) -> Names.union (Names.union (vars a) (vars b))
+      (Names.remove v (dependencies decls p))
+  | Parallel_candidate(v,a,b,p,extra,_) -> Names.union (Names.of_list extra)
+      (Names.union (Names.union (vars a) (vars b)) (Names.remove v (dependencies decls p)))
+  | Choice(c,a,b) -> Names.union (pred_vars c)
+      (Names.union (dependencies decls a) (dependencies decls b))
+  | Invoke(n,args) ->
+      let d=find decls n in
+      if List.length args <> List.length d.formals then refuse ("arity mismatch: "^n);
+      let globals=List.fold_left (fun s v -> Names.remove v s) d.needed d.formals in
+      List.fold_left2 (fun s v e -> if Names.mem v d.needed then Names.union s (vars e) else s)
+        globals d.formals args
+
+let prepare decls =
+  let changed=ref true in
+  while !changed do
+    changed:=false;
+    Hashtbl.iter (fun _ d -> let needed=dependencies decls d.body in
+      if not (Names.equal needed d.needed) then (d.needed<-needed;changed:=true)) decls
+  done
+
+(* Unpriced source primitives have no contract work at all. Remove only this
+   structural zero, never a work tag whose current price happens to be zero.
+   The fixed point propagates through free helper calls before computing cost
+   dependencies, so their unknown bounds/addresses are not required witnesses. *)
+let prune_zero decls root =
+  let changed=ref false in
+  let rec prune = function
+    | Charges [] -> changed:=true; Zero
+    | Sequence(a,b) ->
+        let a=prune a and b=prune b in
+        (match a,b with Zero,p | p,Zero -> changed:=true;p | _ -> Sequence(a,b))
+    | Loop(v,a,b,p,body) ->
+        (match prune body with Zero -> changed:=true;Zero | body -> Loop(v,a,b,p,body))
+    | Parallel_candidate(v,a,b,body,vs,probe) ->
+        (match prune body with Zero -> changed:=true;Zero
+         | body -> Parallel_candidate(v,a,b,body,vs,probe))
+    | Choice(c,a,b) ->
+        let a=prune a and b=prune b in
+        (match a,b with Zero,Zero -> changed:=true;Zero | _ -> Choice(c,a,b))
+    | Envelope(a,b) ->
+        let a=prune a and b=prune b in
+        (match a,b with Zero,Zero -> changed:=true;Zero | _ -> Envelope(a,b))
+    | Invoke(n,args) as call ->
+        let d=find decls n in
+        if List.length args<>List.length d.formals then refuse ("arity mismatch: "^n);
+        (match d.body with Zero -> changed:=true;Zero | _ -> call)
+    | (Zero | Charges _ | Computed _) as p -> p in
+  let root=ref root in
+  changed:=true;
+  while !changed do
+    changed:=false;
+    Hashtbl.iter (fun _ d -> d.body<-prune d.body) decls;
+    root:=prune !root
+  done;
+  !root
+
+exception Unavailable of string
+let rec reads_unknown tables = function
+  | Gexpr.Arr(n,e) | TableMax(n,e) -> List.mem n tables || reads_unknown tables e
+  | Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b) ->
+      reads_unknown tables a || reads_unknown tables b
+  | IfLt(a,b,c,d) -> List.exists (reads_unknown tables) [a;b;c;d]
+  | RecBand(a,b,c) -> List.exists (reads_unknown tables) [a;b;c]
+  | Sum(_,a,b) -> reads_unknown tables a || reads_unknown tables b
+  | Lit _ | Var _ -> false
+let unknown_predicate tables = function
+  | Gexpr.PIsZero e | PNonzero e -> reads_unknown tables e
+  | PTestBit(a,b) -> reads_unknown tables a || reads_unknown tables b
+let rec forget_predicates tables = function
+  | Choice(c,a,b) when unknown_predicate tables c ->
+      Envelope(forget_predicates tables a,forget_predicates tables b)
+  | Choice(c,a,b) -> Choice(c,forget_predicates tables a,forget_predicates tables b)
+  | Sequence(a,b) -> Sequence(forget_predicates tables a,forget_predicates tables b)
+  | Envelope(a,b) -> Envelope(forget_predicates tables a,forget_predicates tables b)
+  | Loop(v,Gexpr.Lit 0,b,p,c) when reads_unknown tables b ->
+      (match Sysc_box.upper [] b with
+      | Some upper when upper<=1 -> Loop(v,Gexpr.Lit 0,Gexpr.Lit upper,p,forget_predicates tables c)
+      | _ -> Loop(v,Gexpr.Lit 0,b,p,forget_predicates tables c))
+  | Loop(v,a,b,p,c) -> Loop(v,a,b,p,forget_predicates tables c)
+  | Parallel_candidate(v,a,b,c,vs,f) -> Parallel_candidate(v,a,b,forget_predicates tables c,vs,f)
+  | (Zero | Charges _ | Computed _ | Invoke _) as p -> p
+(* Never hash callback closures: their captured memo tables/counters may mutate,
+   which would make a physically identical node unreachable in its old bucket. *)
+module Node_cache = Hashtbl.Make(struct
+  type t=node
+  let equal a b=a==b
+  let hash = function
+    | Zero -> 0
+    | Charges cs -> Hashtbl.hash (1,cs)
+    | Computed(inputs,_) -> Hashtbl.hash (2,inputs)
+    | Sequence _ -> 3
+    | Loop(v,a,b,p,_) -> Hashtbl.hash (4,v,a,b,p)
+    | Choice(c,_,_) -> Hashtbl.hash (5,c)
+    | Envelope _ -> 6
+    | Invoke(n,args) -> Hashtbl.hash (7,n,args)
+    | Parallel_candidate(v,a,b,_,vs,_) -> Hashtbl.hash (8,v,a,b,vs)
+end)
+module Expr_cache = Hashtbl.Make(struct
+  type t=Gexpr.idx
+  let equal a b=a==b
+  let hash=Hashtbl.hash
+end)
+(* Generic Hashtbl.hash visits only a bounded prefix of a structural key.
+   Full-paper call keys often share many leading parameters; their varying
+   window/iteration arguments must also participate in hashing. Each pair is
+   immutable and small, and equality still compares the complete exact key. *)
+module Call_key = struct
+  type t = string * (string * int option) list
+  let equal (a:t) (b:t) = a=b
+  let hash (name,args) = List.fold_left(fun seed pair ->
+    Hashtbl.seeded_hash seed pair)(Hashtbl.hash name)args
+end
+module Call_cache = Hashtbl.Make(Call_key)
+
+let run ?(trip_limit=5000000) ?(unknown_tables=[]) ~point ~arrays ~profile decls root =
+  if Hashtbl.length decls>0 then trace_phase "preparing cost dependencies";
+  List.iter (fun (tag,p) -> if Q.sign p < 0 then refuse ("negative price: "^tag)) profile.prices;
+  Hashtbl.iter (fun _ d -> d.body<-forget_predicates unknown_tables d.body;d.needed<-Names.empty) decls;
+  let root=forget_predicates unknown_tables root in
+  let root=prune_zero decls root in
+  prepare decls;
+  (* Opt-in dependency inspection stops before interpreting or publishing a
+     stage. It is diagnostic only: cache keys and numerical contracts below
+     are unchanged. Prefixes also match specialized declarations. *)
+  let dependency_filters=match Sys.getenv_opt "FORMALRV_LAYER_DEPS" with
+    | None -> []
+    | Some s -> String.split_on_char ',' s |> List.map String.trim
+        |> List.filter ((<>) "") in
+  let dependency_matches n=List.exists (fun prefix ->
+    String.starts_with ~prefix n) dependency_filters in
+  let inspected=Hashtbl.fold (fun n d acc ->
+    if dependency_matches n then (n,d)::acc else acc) decls []
+    |> List.sort (fun (a,_) (b,_) -> String.compare a b) in
+  List.iter (fun (n,d) -> Printf.eprintf
+    "Layer dependencies [%s] %s formals=[%s] needed=[%s]\n%!"
+    profile.name n (String.concat "," d.formals)
+    (String.concat "," (Names.elements d.needed))) inspected;
+  if inspected<>[] && Sys.getenv_opt "FORMALRV_LAYER_DEPS_ONLY"=Some "1" then begin
+    Printf.eprintf "Layer dependency inspection complete; no stage evaluated or written.\n%!";
+    Stdlib.exit 0
+  end;
+  let inspected_misses=Hashtbl.create 16 in
+  if Hashtbl.length decls>0 then trace_phase "interpreting contract graph";
+  ignore (dependencies decls root);
+  let deps_cache=Node_cache.create 1024 in
+  let node_dependencies body=match Node_cache.find_opt deps_cache body with
+    | Some vars -> vars | None -> let vars=dependencies decls body in Node_cache.add deps_cache body vars; vars in
+  let stats={calls_computed=0;cache_hits=0;loops_collapsed=0;trips_visited=0;
+    parallel_loops=0;unknown_branches=0;charges_computed=0;charge_cache_hits=0} in
+  let notes=ref (Names.of_list [
+    "Runtime guards reserve every guarded body, including mutually exclusive guards: an all-taken upper envelope, not an observed path.";
+    "Ordinary sequence/loop composition is serial; __par loops use maximum span and summed work under unlimited parallel services.";
+    "Cost interpretation does not validate requires, quantum semantics, placement, fault tolerance, or finite machine admission.";
+    "Work quantities are separate from span and need not sum to span in parallel regions or unresolved branches."]) in
+  let note s = notes:=Names.add s !notes in
+  if unknown_tables<>[] then note
+    "Unavailable-table predicates use branch envelopes; encoded zero-or-one mask loops use the shared interval evaluator's unconditional upper bound, not an invented table value.";
+  let global=List.map (fun (k,v) -> k,Some v) point in
+  let table_maxima=Hashtbl.create 64 and table_presence=Expr_cache.create 256 in
+  let rec has_tablemax e=match Expr_cache.find_opt table_presence e with
+    | Some b -> b
+    | None ->
+        let b=match e with
+          | Gexpr.TableMax _ -> true
+          | Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b) ->
+              has_tablemax a || has_tablemax b
+          | Arr(_,a) -> has_tablemax a
+          | IfLt(a,b,c,d) -> List.exists has_tablemax [a;b;c;d]
+          | RecBand(a,b,c) -> List.exists has_tablemax [a;b;c]
+          | Sum(_,a,b) -> has_tablemax a || has_tablemax b
+          | Lit _ | Var _ -> false in
+        Expr_cache.add table_presence e b;b in
+  let eval env e =
+    let lookup key = match List.assoc_opt key env with
+      | Some (Some n) when n >= 0 -> n
+      | Some _ -> raise (Unavailable key)
+      | None ->
+          (match String.index_opt key '[' with
+          | Some i when String.length key > i+2 && key.[String.length key-1]=']' ->
+              let name=String.sub key 0 i in
+              let index=String.sub key (i+1) (String.length key-i-2) |> int_of_string in
+              (match arrays name index with Some n when n>=0 -> n | _ -> raise (Unavailable key))
+          | _ -> raise (Unavailable key)) in
+    (* Only table-prefix results are substituted. Prefix evaluation and every
+       surrounding arithmetic operation still use the shared index evaluator. *)
+    let rec materialize e =
+      if not(has_tablemax e) then e else
+      match e with
+      | Gexpr.TableMax(name,bound) ->
+          let upper=Gexpr.idx_eval lookup (index_image(materialize bound)) in
+          let value=match Hashtbl.find_opt table_maxima (name,upper) with
+            | Some value -> value
+            | None ->
+                let value=Gexpr.idx_eval lookup (Gexpr.TableMax(name,Lit upper)) in
+                Hashtbl.add table_maxima (name,upper) value;value in
+          Lit value
+      | Add(a,b) -> Add(materialize a,materialize b)
+      | Sub(a,b) -> Sub(materialize a,materialize b)
+      | Mul(a,b) -> Mul(materialize a,materialize b)
+      | Pow(a,b) -> Pow(materialize a,materialize b)
+      | Div(a,b) -> Div(materialize a,materialize b)
+      | Mod(a,b) -> Mod(materialize a,materialize b)
+      | Arr(n,a) -> Arr(n,materialize a)
+      | IfLt(a,b,c,d) -> IfLt(materialize a,materialize b,materialize c,materialize d)
+      | (Lit _ | Var _ | RecBand _ | Sum _) -> e in
+    try
+      let e=materialize e in
+      if conditional_count e then
+        let box=List.map (fun (k,v) -> k,match v with Some n -> Sysc_box.point n | None -> Sysc_box.top) env in
+        (match Sysc_box.eval box e with lo,Some hi when lo=hi -> lo
+         | _ -> raise (Unavailable "non-exact conditional count"))
+      else Gexpr.idx_eval lookup (index_image e)
+    with
+    | Gexpr.Refused s -> raise (Unavailable s)
+    | Failure s -> raise (Unavailable s) in
+  let known env e = try Some (eval env e) with Unavailable _ -> None in
+  let required env what e = match known env e with
+    | Some x when x>=0 -> x
+    | _ -> refuse ("unavailable, negative or overflowing "^what^": "^Gexpr.pp e) in
+  let loop_upper env lower binder e =
+    match known env e with
+    | Some n when n>=0 -> n
+    | _ when lower=0 ->
+        (match Sysc_box.upper [] e with
+        | Some upper when upper<=1 ->
+            note "Unavailable zero-or-one loop guards reserve their shared interval upper bound, including bits of unavailable large constants; known guards retain their actual value.";
+            upper
+        | _ -> required env ("loop upper bound "^binder) e)
+    | _ -> required env ("loop upper bound "^binder) e in
+  let pred env = function
+    | Gexpr.PIsZero e -> Option.map ((=) 0) (known env e)
+    | Gexpr.PNonzero e -> Option.map ((<>) 0) (known env e)
+    | Gexpr.PTestBit(e,k) ->
+        (match known env e,known env k with
+        | Some _,Some k when k>=Sys.int_size-1 -> Some false
+        | Some x,Some k -> Some ((x lsr k) land 1 = 1)
+        | _ -> None) in
+  let cache=Call_cache.create 1024 and active=Call_cache.create 64 in
+  let active_names=ref [] and next_progress=ref 1000000 in
+  let progress=match Sys.getenv_opt "FORMALRV_LAYER_PROGRESS" with
+    | Some "1" -> true | _ -> false in
+  let visit n binder =
+    stats.trips_visited<-stats.trips_visited+n;
+    if progress && stats.trips_visited>= !next_progress then begin
+      Printf.eprintf "Layer progress: trips=%d loop=%s gadget=%s calls=%d charges=%d table_prefixes=%d\n%!"
+        stats.trips_visited binder (match !active_names with n::_->n | []->"program")
+        stats.calls_computed stats.charges_computed (Hashtbl.length table_maxima);
+      next_progress:=((stats.trips_visited/1000000)+1)*1000000
+    end in
+  (* A conditional price table is a function of its decision operands, not of
+     the separate caller indices that produced those operands. For example,
+     all IQFT rungs at the same angle depth have identical word charges. Record
+     every operand and nonconditional branch expression, so this memo remains
+     exact even when a profile uses more than one condition or varying leaves. *)
+  let charge_caches=Node_cache.create 128 in
+  let computed_caches=Node_cache.create 64 in
+  let charge_inputs cs =
+    let inputs=ref [] in
+    let add e=if not(List.exists (Gexpr.equal_shared e) !inputs) then inputs:=e::!inputs in
+    let rec take = function
+      | Gexpr.Lit _ -> ()
+      | IfLt(a,b,c,d) -> take_operand a;take_operand b;take c;take d
+      | (Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b)) as e
+          when conditional_count e -> take a;take b
+      | e -> add e
+    and take_operand = function Gexpr.Lit _ -> () | e -> add e in
+    List.iter (fun c -> take c.count) cs;
+    List.rev !inputs in
+  let rec walk env = function
+    | Zero -> zero
+    | Computed(inputs,compute) as node ->
+        let values=match Node_cache.find_opt computed_caches node with
+          | Some values -> values
+          | None -> let values=Hashtbl.create 16 in Node_cache.add computed_caches node values;values in
+        let key=List.map (required env "computed contract input") inputs in
+        (match Hashtbl.find_opt values key with
+        | Some value -> stats.charge_cache_hits<-stats.charge_cache_hits+1;value
+        | None -> let value=walk env (charges(compute key)) in Hashtbl.add values key value;value)
+    | (Charges cs as node) ->
+        let inputs,values=match Node_cache.find_opt charge_caches node with
+          | Some x -> x
+          | None -> let x=charge_inputs cs,Hashtbl.create 64 in Node_cache.add charge_caches node x;x in
+        let key=List.map (required env "charge input") inputs in
+        (match Hashtbl.find_opt values key with
+        | Some x -> stats.charge_cache_hits<-stats.charge_cache_hits+1;x
+        | None ->
+            stats.charges_computed<-stats.charges_computed+1;
+            let x=List.fold_left (fun acc c ->
+              let n=required env ("charge "^c.tag) c.count in
+              let price=match List.assoc_opt c.tag profile.prices with Some p -> p
+                | None -> refuse ("missing price for charge: "^c.tag) in
+              serial acc {span=Q.mul price (Q.of_int n);counts=Counts.singleton c.tag (Z.of_int n)}) zero cs in
+            Hashtbl.add values key x;x)
+    | Sequence(a,b) -> serial (walk env a) (walk env b)
+    | Envelope(a,b) ->
+        stats.unknown_branches<-stats.unknown_branches+1;
+        note "Declared unavailable-table predicates use branch envelopes; table values and address-dependent predicate indices are not inferred.";
+        branch_bound (walk env a) (walk env b)
+    | Choice(c,a,b) ->
+        (match pred env c with Some true -> walk env a | Some false -> walk env b
+        | None -> stats.unknown_branches<-stats.unknown_branches+1;
+            note "Unresolved input predicates use maximum branch span and componentwise maximum work; no branch probabilities are assumed.";
+            branch_bound (walk env a) (walk env b))
+    | Loop(v,lo,hi,is_par,body) ->
+        let a=required env ("loop lower bound "^v) lo in
+        let b=loop_upper env a v hi in
+        let n=max 0 (b-a) in
+        if is_par then stats.parallel_loops<-stats.parallel_loops+1;
+        if n=0 then zero else
+        if not (Names.mem v (node_dependencies body)) then begin
+          stats.loops_collapsed<-stats.loops_collapsed+1;
+          repeat ~parallel:is_par n (walk ((v,Some a)::env) body)
+        end else begin
+          if n > trip_limit-stats.trips_visited then refuse ("cost-varying loop visit limit: "^v);
+          visit n v;
+          let acc=ref zero in
+          for i=a to b-1 do acc:=(if is_par then parallel else serial) !acc (walk ((v,Some i)::env) body) done;
+          !acc
+        end
+    | Parallel_candidate(v,lo,hi,body,_,probe) ->
+        let a=required env ("parallel candidate lower bound "^v) lo in
+        let b=loop_upper env a v hi in
+        let known_env=List.filter_map (function k,Some v -> Some(k,v) | _,None -> None) env in
+        (match probe known_env a b with
+        | None -> walk env (Loop(v,lo,hi,false,body))
+        | Some capacity ->
+            if capacity<=0 then refuse "nonpositive parallel candidate capacity";
+            stats.parallel_loops<-stats.parallel_loops+1;
+            note "Additional parallel loops are admitted by the supplied support checker, with contiguous capacity-limited batches; factory inventory between batches is not modeled.";
+            let n=max 0 (b-a) in
+            if n=0 then zero else
+            if not (Names.mem v (node_dependencies body)) then begin
+              stats.loops_collapsed<-stats.loops_collapsed+1;
+              let one=walk ((v,Some a)::env) body in
+              let batches=1+(n-1)/capacity in
+              let all=repeat ~parallel:true n one in
+              {all with span=Q.mul (Q.of_int batches) one.span}
+            end else begin
+              if n > trip_limit-stats.trips_visited then refuse ("parallel candidate visit limit: "^v);
+              visit n v;
+              let all=ref zero and batch=ref zero and used=ref 0 in
+              for i=a to b-1 do
+                batch:=parallel !batch (walk ((v,Some i)::env) body); incr used;
+                if !used=capacity || i=b-1 then (all:=serial !all !batch;batch:=zero;used:=0)
+              done; !all
+            end)
+    | Invoke(n,args) ->
+        let d=find decls n in
+        let bindings=List.fold_left2 (fun acc v e ->
+          if Names.mem v d.needed then (v,known env e)::acc else acc) [] d.formals args in
+        (* Free globals are inherited; caller-local variables cannot silently
+           override them because only declared formals enter a callee frame. *)
+        let inner=bindings@global in
+        let key=n,List.map (fun v -> v,Option.join (List.assoc_opt v inner)) (Names.elements d.needed) in
+        (match Call_cache.find_opt cache key with
+        | Some value -> stats.cache_hits<-stats.cache_hits+1; value
+        | None ->
+            if dependency_matches n then begin
+              let seen=Option.value ~default:0 (Hashtbl.find_opt inspected_misses n) in
+              if seen<5 then begin
+                Hashtbl.replace inspected_misses n (seen+1);
+                let values=List.map (fun (v,value) -> v^"="^
+                  (match value with None -> "?" | Some i -> string_of_int i)) (snd key) in
+                Printf.eprintf "Layer cache miss [%s] %s #%d [%s]\n%!"
+                  profile.name n (seen+1) (String.concat "," values)
+              end
+            end;
+            if Call_cache.mem active key then refuse ("non-decreasing recursive cost call: "^n);
+            Call_cache.add active key ();
+            stats.calls_computed<-stats.calls_computed+1;
+            active_names:=n::!active_names;
+            let value=walk inner d.body in
+            active_names:=List.tl !active_names;
+            Call_cache.remove active key; Call_cache.add cache key value; value) in
+  let answer=walk global root in
+  if Hashtbl.length table_maxima>0 then note (Printf.sprintf
+    "Exact table maxima are reused for %d distinct table-prefix bounds; values come from the supplied arrays and shared index evaluator."
+    (Hashtbl.length table_maxima));
+  {totals={span_ns=answer.span;work=Counts.bindings answer.counts};stats;
+   diagnostics=Names.elements !notes}
+
+let add_decl decls n formals body =
+  if Hashtbl.mem decls n then refuse ("duplicate gadget: "^n);
+  Hashtbl.add decls n {formals;body;needed=Names.empty}
+
+let run_ppm ?trip_limit ?parallel_rule ?(parallel_loops=[]) ?unknown_tables
+    ?(gadget_charges=(fun (_:Qppm_ast.gadget)->[])) ~point ~arrays ~profile (file:Qppm_ast.qppm_file) =
+  let decls=Hashtbl.create (List.length file.gadgets) in
+  (* A profile may annotate a certified representation at each actual call.
+     The complete body is retained; this hook never replaces its leaf work. *)
+  List.iter (fun (g:Qppm_ast.gadget) -> add_decl decls g.gname g.gparams
+    (Sequence(charges(gadget_charges g),ppm_body ?parallel_rule profile g.gbody))) file.gadgets;
+  mark_parallel_loops decls parallel_loops;
+  let root=match file.prog_body with Some p -> ppm_body ?parallel_rule profile p | None -> refuse "PPM program body absent" in
+  run ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
+
+let run_qec ?trip_limit ?(parallel_loops=[]) ?unknown_tables ~point ~arrays ~profile (file:Qec_ast.qec_file) =
+  trace_phase "building QEC contract graph";
+  let decls=Hashtbl.create (List.length file.gadgets) in
+  List.iter (fun (g:Qec_ast.gadget) -> add_decl decls g.gname (formal_names g.gformals)
+    (qec_body profile file.codes g.gformals g.gbody)) file.gadgets;
+  mark_parallel_loops decls parallel_loops;
+  let root=qec_body profile file.codes file.prog_formals file.body in
+  run ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
+
+let ppm_path ?trip_limit ?parallel_rule ?parallel_loops ?unknown_tables ?gadget_charges ~point ~arrays ~profile path =
+  run_ppm ?trip_limit ?parallel_rule ?parallel_loops ?unknown_tables ?gadget_charges ~point ~arrays ~profile (Qppm_parse.parse_file (Artifact_io.read_file path))
+let qec_path ?trip_limit ?parallel_loops ?unknown_tables ~point ~arrays ~profile path =
+  trace_phase "parsing QEC artifact";
+  let file=Qec_text_input.parse (Artifact_io.read_file path) in
+  trace_phase "parsed QEC artifact";
+  run_qec ?trip_limit ?parallel_loops ?unknown_tables ~point ~arrays ~profile file

@@ -1,9 +1,15 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution)
- (modes byte)
- (libraries zarith yojson))
+ (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower cx_layer_profile)
+ (modes byte native)
+ (libraries zarith yojson formalrv_compile))
+
+(executable
+ (name export_hierarchy)
+ (modules export_hierarchy)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
 
 (executable
  (name export_curves)
@@ -14,6 +20,18 @@
 (executable
  (name export_attribution)
  (modules export_attribution)
+ (modes byte)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(test
+ (name cx_layer_cases)
+ (modules cx_layer_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(test
+ (name layer_walk_cases)
+ (modules layer_walk_cases)
  (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 
