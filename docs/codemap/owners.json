@@ -3,7 +3,7 @@
   "session": "codex-all-layer-verification-20261016",
   "lane": "Uniform paper hierarchy verification: checked timed logical schedules (GE2021, Gidney 2025), evidence scopes, Cain-Xu PPM continuation",
   "rule": "Active: analysis-only OCaml checkers and ResourceVC receipts; no edits to owned audit artifacts or production lowering",
-  "paths": "compiler/analysis/system_sensitivity/**, docs/codemap/areas.json, C:/Users/yezhu/Documents/ResourceVC/{main.tex,appendix_details.tex,README.md,main.pdf,appendix.pdf,figures/hierarchy_verification.json,figures/checked_timed_logical_schedule.json,figures/generate_system_sensitivity.py,figures/hierarchy_peeling_rows.tex}, compiler/_scratch/logical-schedule-20261016/**",
+  "paths": "compiler/analysis/system_sensitivity/**, docs/codemap/areas.json, C:/Users/yezhu/Documents/ResourceVC/{main.tex,appendix_details.tex,README.md,main.pdf,appendix.pdf,figures/hierarchy_verification.json,figures/checked_timed_logical_schedule.json,figures/checked_ppm_refinement.json,figures/generate_system_sensitivity.py,figures/hierarchy_peeling_rows.tex}, compiler/_scratch/logical-schedule-20261016/**",
   "since": "2026-10-16"
  },
  {

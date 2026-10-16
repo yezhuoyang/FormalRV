@@ -611,7 +611,7 @@ let merge_paper_reports id left right =
   `Assoc(metadata@["stages",`Assoc stages])
 
 let () =
-  if (Array.length Sys.argv=6 || Array.length Sys.argv=7) && Sys.argv.(1)="--verification-scopes" then begin
+  if (Array.length Sys.argv>=6 && Array.length Sys.argv<=8) && Sys.argv.(1)="--verification-scopes" then begin
     let root=Sys.argv.(2) in
     let receipt path =
       let bytes=Artifact_io.read_file path in
@@ -619,13 +619,16 @@ let () =
       `Assoc["path",text path;"file_md5",text(Digest.to_hex(Digest.string bytes))] in
     let hierarchy,hierarchy_receipt=receipt Sys.argv.(3)
     and logical,logical_receipt=receipt Sys.argv.(4) in
-    let timed=if Array.length Sys.argv=7 then Some (receipt Sys.argv.(6)) else None in
-    let scopes=Verification_scope.build ?timed:(Option.map fst timed) ~root ~hierarchy ~logical () in
+    let timed=if Array.length Sys.argv>=7 then Some (receipt Sys.argv.(6)) else None in
+    let refinement=if Array.length Sys.argv=8 then Some (receipt Sys.argv.(7)) else None in
+    let scopes=Verification_scope.build ?timed:(Option.map fst timed)
+      ?ppm_refinement:(Option.map fst refinement) ~root ~hierarchy ~logical () in
     let fields=List.remove_assoc "scope" (Yojson.Safe.Util.to_assoc scopes) in
     save Sys.argv.(5) (`Assoc(fields@[
       "reporting_executable_md5",text(producing_executable_md5());
       "source_receipts",`Assoc(["hierarchy",hierarchy_receipt;"logical",logical_receipt]@
-        (match timed with Some (_,r) -> ["timed_logical",r] | None -> []));
+        (match timed with Some (_,r) -> ["timed_logical",r] | None -> [])@
+        (match refinement with Some (_,r) -> ["ppm_refinement",r] | None -> []));
       "scope",text "Evidence classification and provenance checks on retained receipts. This run does not regenerate the workload schedules or discharge their outstanding circuit, timing, protocol or physical obligations. Original producing identities are preserved."]));
     Printf.eprintf "All-paper verification scopes saved to %s\n%!" Sys.argv.(5);
     exit 0
@@ -645,6 +648,25 @@ let () =
       "unavailable_large_scalars_or_bounded_tables",strings unknown_tables;
       "cainxu",result]);
     Printf.eprintf "Checked full CainXu logical schedule saved to %s\n%!" output;
+    exit 0
+  end;
+  if Array.length Sys.argv=4 && Sys.argv.(1)="--checked-cainxu-ppm" then begin
+    let root=Sys.argv.(2) and output=Sys.argv.(3) in
+    let prefix="FormalRV/Audit/CainXu2026/" in
+    let source_path=prefix^"CainXu2026.prog" and ppm_path=prefix^"CainXu2026.qppm" in
+    let input_path=prefix^"Resource/System/Full/CainXu2026.paper_point.inputs" in
+    let source_text=Progc.load_prog(Filename.concat root source_path) in
+    let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
+    let ppm=Qppm_parse.parse_file (Artifact_io.read_file (Filename.concat root ppm_path)) in
+    let result=Logical_schedule.verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables
+      ~source:(Prog.parse_file source_text) ~ppm in
+    save output (`Assoc["schema",text "checked-ppm-refinement-v1";
+      "producing_executable_md5",text(producing_executable_md5());
+      "expanded_program_md5",text(Digest.to_hex(Digest.string source_text));
+      "artifacts",`List(List.map(fingerprint root)[source_path;ppm_path;input_path]);
+      "unavailable_large_scalars_or_bounded_tables",strings unknown_tables;
+      "cainxu",result]);
+    Printf.eprintf "Checked Cain-Xu PPM refinement saved to %s\n%!" output;
     exit 0
   end;
   if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-timed" then begin

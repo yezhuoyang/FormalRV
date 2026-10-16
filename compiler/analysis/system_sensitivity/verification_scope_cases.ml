@@ -92,13 +92,26 @@ let () =
     write source "program changed\n";
     rejects "stale artifact" (fun () -> check logical);
     rejects "stale timed artifact" (fun () -> check_timed timed));
-  if Array.length Sys.argv=4 || Array.length Sys.argv=5 then begin
+  if Array.length Sys.argv>=4 && Array.length Sys.argv<=6 then begin
     let hierarchy=Yojson.Safe.from_file Sys.argv.(2) and logical=Yojson.Safe.from_file Sys.argv.(3) in
-    let timed=if Array.length Sys.argv=5 then Some (Yojson.Safe.from_file Sys.argv.(4)) else None in
-    let result=build ?timed ~root:Sys.argv.(1) ~hierarchy ~logical () in
+    let timed=if Array.length Sys.argv>=5 then Some (Yojson.Safe.from_file Sys.argv.(4)) else None in
+    let ppm_refinement=if Array.length Sys.argv=6 then Some (Yojson.Safe.from_file Sys.argv.(5)) else None in
+    let result=build ?timed ?ppm_refinement ~root:Sys.argv.(1) ~hierarchy ~logical () in
+    (* Only a matched checked service refinement may be gap-eligible. *)
     List.iter (fun paper ->
       let transitions=field "transitions" (field paper result) |> Yojson.Safe.Util.to_list in
-      List.iter (expect "checked_gap_eligible" (`Bool false)) transitions)
-      ["ge2021";"gidney2025";"cainxu"]
+      List.iter (fun t ->
+        if field "comparison_kind" t=text "matched_checked_service_refinement" then
+          expect "checked_gap_eligible" (`Bool true) t
+        else expect "checked_gap_eligible" (`Bool false) t) transitions)
+      ["ge2021";"gidney2025";"cainxu"];
+    let matched=field "matched_checked_lower_layer_gaps" result |> Yojson.Safe.Util.to_list in
+    if List.length matched<>(if ppm_refinement=None then 0 else 1) then
+      failwith "unexpected matched checked gaps";
+    if ppm_refinement<>None then
+      rejects "refinement over a different logical trace" (fun () ->
+        let other=set "cainxu" (set "schedule" (set "toffolis" (text "1") (field "schedule" (field "cainxu" logical)))
+          (field "cainxu" logical)) logical in
+        build ?timed ?ppm_refinement ~root:Sys.argv.(1) ~hierarchy ~logical:other ())
   end;
   print_endline "verification scope cases passed"

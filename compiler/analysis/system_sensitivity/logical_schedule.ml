@@ -4,22 +4,25 @@
 open Formalrv_compile
 open Layer_walk
 
-type service = { capacity : int; batch_ticks : int; gate_ns : Z.t }
-let author_service = {capacity=1160;batch_ticks=6;gate_ns=Z.of_int 40_000_000}
+type service = { capacity : int; batch_ticks : int; gate_ns : Q.t }
+let author_service = {capacity=1160;batch_ticks=6;gate_ns=Q.of_int 40_000_000}
 
 type action = Produce | Execute of int * int | Wait_layer of int
+(* service_ticks: time spent in Toffoli groups; equal to groups when every
+   group takes one tick (the logical service). *)
 type receipt = {
   stock : int; ticks : Z.t; batches : Z.t; groups : Z.t;
-  demand : Z.t; calls : Z.t;
+  demand : Z.t; calls : Z.t; service_ticks : Z.t;
 }
 let empty stock = {stock;ticks=Z.zero;batches=Z.zero;groups=Z.zero;
-  demand=Z.zero;calls=Z.zero}
+  demand=Z.zero;calls=Z.zero;service_ticks=Z.zero}
 let append a b = {stock=b.stock;ticks=Z.add a.ticks b.ticks;
   batches=Z.add a.batches b.batches;groups=Z.add a.groups b.groups;
-  demand=Z.add a.demand b.demand;calls=Z.add a.calls b.calls}
+  demand=Z.add a.demand b.demand;calls=Z.add a.calls b.calls;
+  service_ticks=Z.add a.service_ticks b.service_ticks}
 let fail s = invalid_arg ("logical schedule: "^s)
 let validate_service s stock widths =
-  if s.capacity<=0 || s.batch_ticks<=0 || Z.sign s.gate_ns<=0 then fail "invalid service";
+  if s.capacity<=0 || s.batch_ticks<=0 || Q.sign s.gate_ns<=0 then fail "invalid service";
   if stock<0 || stock>s.capacity then fail "initial stock outside capacity";
   List.iter (fun n->if n<0 then fail "negative layer width") widths
 
@@ -38,9 +41,17 @@ let propose s ~stock widths =
     end) widths;
   List.rev !actions
 
-let check s ~stock widths actions =
+(* durations.(k): ticks taken by each group of layer k (and by an idle layer
+   k); every layer takes one tick when omitted. *)
+let check ?durations s ~stock widths actions =
   validate_service s stock widths;
   let widths=Array.of_list widths in
+  let duration=match durations with
+    | None -> (fun _ -> Z.one)
+    | Some d ->
+        if Array.length d<>Array.length widths then fail "layer duration coverage";
+        Array.iter (fun t -> if t<=0 then fail "nonpositive layer duration") d;
+        (fun k -> Z.of_int d.(k)) in
   let layer=ref 0 and remaining=ref(if Array.length widths=0 then 0 else widths.(0)) in
   let result=ref(empty stock) in
   let advance () = incr layer;
@@ -56,13 +67,14 @@ let check s ~stock widths actions =
     | Execute(k,n) ->
         if k<> !layer || n<=0 || n> !remaining || n>s.capacity || n>r.stock then
           fail "dependency, coverage or inventory violation";
-        result:={r with stock=r.stock-n;ticks=Z.succ r.ticks;
-          groups=Z.succ r.groups;demand=Z.add r.demand (Z.of_int n)};
+        result:={r with stock=r.stock-n;ticks=Z.add r.ticks (duration k);
+          groups=Z.succ r.groups;demand=Z.add r.demand (Z.of_int n);
+          service_ticks=Z.add r.service_ticks (duration k)};
         remaining:= !remaining-n;
         if !remaining=0 then advance ()
     | Wait_layer k ->
         if k<> !layer || !remaining<>0 then fail "invalid idle layer";
-        result:={r with ticks=Z.succ r.ticks};advance ()) actions;
+        result:={r with ticks=Z.add r.ticks (duration k)};advance ()) actions;
   if !layer<>Array.length widths then fail "incomplete service certificate";
   {!result with calls=Z.one}
 
@@ -153,7 +165,8 @@ module Stock = Compose (struct
     let scale field=Z.add (field total) (Z.mul cycles (Z.sub (field total) (field old))) in
     {stock=total.stock;ticks=scale(fun r->r.ticks);
      batches=scale(fun r->r.batches);groups=scale(fun r->r.groups);
-     demand=scale(fun r->r.demand);calls=scale(fun r->r.calls)}
+     demand=scale(fun r->r.demand);calls=scale(fun r->r.calls);
+     service_ticks=scale(fun r->r.service_ticks)}
   let describe r=Printf.sprintf "macro calls %s, Toffolis %s"
     (Z.to_string r.calls)(Z.to_string r.demand)
 end)
@@ -170,16 +183,29 @@ let run_plan ~macro plan =
 
 let z n=`String(Z.to_string n)
 let text s=`String s
-let receipt_json s r = `Assoc[
-  "runtime",Gap_attribution.quantity(Q.of_bigint(Z.mul r.ticks s.gate_ns));
-  "factory_runtime",Gap_attribution.quantity(Q.of_bigint(Z.mul r.batches (Z.mul (Z.of_int s.batch_ticks) s.gate_ns)));
-  "toffoli_service_runtime",Gap_attribution.quantity(Q.of_bigint(Z.mul r.groups s.gate_ns));
-  "idle_runtime",Gap_attribution.quantity(Q.of_bigint(Z.mul s.gate_ns
-    (Z.sub r.ticks (Z.add r.groups (Z.mul (Z.of_int s.batch_ticks) r.batches)))));
+let receipt_json s r =
+  let time ticks=Gap_attribution.quantity(Q.mul (Q.of_bigint ticks) s.gate_ns) in
+  `Assoc[
+  "runtime",time r.ticks;
+  "factory_runtime",time (Z.mul r.batches (Z.of_int s.batch_ticks));
+  "toffoli_service_runtime",time r.service_ticks;
+  "idle_runtime",time (Z.sub r.ticks (Z.add r.service_ticks (Z.mul (Z.of_int s.batch_ticks) r.batches)));
   "toffolis",z r.demand;"macro_calls",z r.calls;"factory_batches",z r.batches;
   "toffoli_groups",z r.groups;"final_stock",`Int r.stock]
 
-let verify ~point ~arrays ~unknown_tables source =
+type core = {
+  result : receipt;
+  certificates : (int, Cx_layer_profile.source_macro) Hashtbl.t;
+  transition_count : int;
+  interpreted : Layer_walk.result;
+}
+
+(* The checked Cain-Xu macro plan. [durations] gives the ticks of each group
+   in each source layer of a macro specialization; the logical service uses
+   one tick per layer. The service trace (groups, refills, inventory) does
+   not depend on durations. *)
+let verify_core ?(service=author_service) ?(durations=fun _ _ -> None)
+    ~point ~arrays ~unknown_tables source =
   let original,macro_inputs,records=Cx_layer_profile.source_contract source in
   let ids=Hashtbl.create 32 and certificates=Hashtbl.create 32 in
   let register name args callback =
@@ -218,8 +244,8 @@ let verify ~point ~arrays ~unknown_tables source =
         let record=match Hashtbl.find_opt certificates id with
           | Some r->r | None->fail "unregistered macro ID" in
         let widths=record.source_profile.widths in
-        let witness=propose author_service ~stock widths in
-        let r=check author_service ~stock widths witness in
+        let witness=propose service ~stock widths in
+        let r=check ?durations:(durations id record) service ~stock widths witness in
         Hashtbl.add transitions (id,stock) r;r in
   let plan=match interpreted.plan with Some p->p | None->fail "ordered plan missing" in
   Printf.eprintf "Logical plan: %d unresolved branches, %d parallel loops; checking every retained plan node\n%!"
@@ -229,8 +255,13 @@ let verify ~point ~arrays ~unknown_tables source =
     ["macro_qclaPieceAddC";"macro_relocAdder";"macro_decodedQROMSegCoh";"macro_powerProduct"] in
   if not(Z.equal result.demand (count "source_toffolis")) || not(Z.equal result.calls expected_calls) then
     fail "whole-program source coverage mismatch";
-  if not(Z.equal (Z.sub (Z.mul result.batches (Z.of_int author_service.capacity)) result.demand)
+  if not(Z.equal (Z.sub (Z.mul result.batches (Z.of_int service.capacity)) result.demand)
       (Z.of_int result.stock)) then fail "global inventory conservation failed";
+  {result;certificates;transition_count=Hashtbl.length transitions;interpreted}
+
+let verify ~point ~arrays ~unknown_tables source =
+  let {result;certificates;transition_count;interpreted}=
+    verify_core ~point ~arrays ~unknown_tables source in
   let macros=Hashtbl.fold(fun id (r:Cx_layer_profile.source_macro) acc->
     let d=r.source_profile in
     (id,`Assoc["id",`Int id;"macro",text r.macro_name;
@@ -259,7 +290,7 @@ let verify ~point ~arrays ~unknown_tables source =
       "Whole-program Toffoli and macro-call totals agree with the source interpreter; final inventory conservation checked."]);
     "schedule",receipt_json author_service result;
     "checked_macro_specializations",`Int(Hashtbl.length certificates);
-    "checked_inventory_transitions",`Int(Hashtbl.length transitions);
+    "checked_inventory_transitions",`Int transition_count;
     "unresolved_zero_service_branches",`Int interpreted.stats.unknown_branches;
     "macro_certificates",`List macros;
     "source_work",`Assoc(List.filter_map(fun(k,v)->if k=id_tag then None else Some(k,z v))interpreted.totals.work)]
@@ -599,3 +630,152 @@ let gidney2025_timed ~point =
      "Each selected macro completes before the next source operation; the two power-product halves of a phaseup are therefore sequential.";
      "Unavailable tables and large scalars are not instantiated. Yoked storage, layout, physical code and failure probability remain premises."];
    sources=["Library/2505.15917/source/main.tex:1185-1215"]}
+
+(* ------------------------------------------------------------------------ *)
+(* Cain-Xu PPM continuation of the checked logical trace. The same groups,
+   refills, inventory and macro barriers are kept; only each group's 40-ms
+   Toffoli service becomes the checked makespan of the installed PPM template
+   of its Toffolis. Templates are taken from the installed artifact and bound
+   to the source by the production-lowering and per-instance checks below. *)
+
+let ppm_tick_ns = Q.make (Z.of_int 40_000_000) (Z.of_int 3)
+let ppm_service = {author_service with batch_ticks=18; gate_ns=ppm_tick_ns}
+let ppm_contract : Source_events.contract = {tick_ns=ppm_tick_ns;
+  services=[|Source_events.ideal;
+    {name="pauli_product_measurement";ticks=1;capacity=None;ccz=false}|];
+  factory=None}
+
+(* Every Pauli-product measurement takes one PPM layer; with joint_only,
+   single-qubit readouts are free (a pricing sensitivity, not a construction). *)
+let ppm_events ?skip_guarded ?(joint_only=false) ~unknown_tables ~arrays ppm ~gadget ~arguments =
+  Source_events.ppm_extract ?skip_guarded ~unknown_tables ~arrays
+    ~classify:(fun gate -> if gate="M" || (gate="M1" && not joint_only) then 1 else 0) ppm ~gadget
+    ~arguments:(List.map (fun n -> Source_events.Value n) arguments)
+
+let schedule_ppm events =
+  Source_events.check ppm_contract ~state:[||] events
+    (Source_events.propose ppm_contract ~state:[||] events)
+
+type template = { label : string; makespan : int; measurements : int;
+  peak_measurements : int; no_correction_makespan : int; joint_only_makespan : int;
+  event_count : int }
+
+let template label ppm ~gadget ~arguments =
+  let none _ _ = None in
+  let x=ppm_events ~unknown_tables:[] ~arrays:none ppm ~gadget ~arguments in
+  let r=schedule_ppm x.events in
+  let r0=schedule_ppm (ppm_events ~skip_guarded:true ~unknown_tables:[] ~arrays:none
+    ppm ~gadget ~arguments).events in
+  let rj=schedule_ppm (ppm_events ~joint_only:true ~unknown_tables:[] ~arrays:none
+    ppm ~gadget ~arguments).events in
+  x.events,{label;makespan=r.makespan;measurements=r.service_events.(1);
+    peak_measurements=r.peak.(1);no_correction_makespan=r0.makespan;
+    joint_only_makespan=rj.makespan;event_count=Array.length x.events}
+
+let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_file) ~(ppm:Qppm_ast.qppm_file) =
+  if not (Q.equal (Q.mul (Q.of_int ppm_service.batch_ticks) ppm_service.gate_ns)
+      (Q.mul (Q.of_int author_service.batch_ticks) author_service.gate_ns))
+     || ppm_service.capacity<>author_service.capacity then
+    fail "PPM refinement must retain the logical factory contract";
+  Cx_layer_profile.certify_uma ~source ~ppm;
+  let installed_lines=Cx_layer_profile.certify_installed_artifact ~root "CainXu2026" in
+  let ccz_events,ccz=template "CCZ teleportation (installed qclaInitG, one instance)"
+    ppm ~gadget:"qclaInitG" ~arguments:[1;0;1;3;1] in
+  if Array.fold_left (fun n (e:Source_events.event) -> if e.gate="prep:CCZ" then n+1 else n) 0 ccz_events<>1
+     || ccz_events.(0).gate<>"prep:CCZ" then fail "canonical CCZ template is not one installed instance";
+  let _,uma=template "seven-T UMA (installed cuccaroUMA)" ppm ~gadget:"cuccaroUMA" ~arguments:[0;1;2] in
+  Printf.eprintf "PPM templates: installed artifact equals production compilation (%d lines); CCZ %d layers (no correction %d, peak %d measurements); UMA %d layers (no correction %d, peak %d)\n%!"
+    installed_lines ccz.makespan ccz.no_correction_makespan ccz.peak_measurements
+    uma.makespan uma.no_correction_makespan uma.peak_measurements;
+  let k=Array.length ccz_events in
+  let canonical=Source_events.signature ccz_events 0 k in
+  let durations_memo=Hashtbl.create 1024 and instances=ref 0 and mixed_layers=ref 0 in
+  let durations id (record:Cx_layer_profile.source_macro) =
+    match Hashtbl.find_opt durations_memo id with Some d -> d | None ->
+    let dag=record.source_profile in
+    let arguments=match record.macro_name,record.source_arguments with
+      | "decodedQROMSegCoh",[d;addr;flag;ctrl] -> [d;0;addr;flag;0;0;0;0;ctrl;0;0;0]
+      | _,a -> a in
+    let x=ppm_events ~unknown_tables ~arrays ppm ~gadget:record.macro_name ~arguments in
+    let preps=ref 0 in
+    Array.iteri (fun i (e:Source_events.event) -> if e.gate="prep:CCZ" then begin
+      incr preps;
+      if i+k>Array.length x.events || Source_events.signature x.events i (i+k)<>canonical then
+        fail ("installed CCZ template instance differs in "^record.macro_name) end) x.events;
+    let source_uma=Array.fold_left (fun n b -> if b then n+1 else n) 0 dag.uma_toffoli in
+    let installed_uma=Option.value ~default:0 (List.assoc_opt "cuccaroUMA" x.invocations) in
+    if !preps<>dag.toffolis-source_uma || installed_uma<>source_uma then
+      fail ("PPM template count differs from source Toffolis in "^record.macro_name);
+    instances:= !instances + !preps + installed_uma;
+    let depth=List.length dag.widths in
+    let has_ccz=Array.make depth false and has_uma=Array.make depth false in
+    Array.iteri (fun i (e:Cx_layer_profile.source_event) -> if e.gate="CCX" then begin
+      let layer=dag.finishes.(i)-1 in
+      if dag.uma_toffoli.(i) then has_uma.(layer)<-true else has_ccz.(layer)<-true end) dag.events;
+    let d=Some (Array.init depth (fun l ->
+      match has_ccz.(l),has_uma.(l) with
+      | true,false -> ccz.makespan | false,true -> uma.makespan
+      | _ -> incr mixed_layers; max ccz.makespan uma.makespan)) in
+    Hashtbl.add durations_memo id d; d in
+  let logical=verify_core ~point ~arrays ~unknown_tables source in
+  let refined=verify_core ~service:ppm_service ~durations ~point ~arrays ~unknown_tables source in
+  let a=logical.result and b=refined.result in
+  if a.groups<>b.groups || a.batches<>b.batches || a.demand<>b.demand || a.calls<>b.calls || a.stock<>b.stock then
+    fail "PPM refinement changed the checked logical service trace";
+  let time s ticks=Q.mul (Q.of_bigint ticks) s.gate_ns in
+  let logical_ns=time author_service a.ticks and refined_ns=time ppm_service b.ticks in
+  (* With no layer mixing the two forms, service ticks = Mccz*g_ccz + Muma*g_uma
+     and groups = g_ccz + g_uma determine both group counts exactly. *)
+  let decomposition=
+    if !mixed_layers<>0 || ccz.makespan=uma.makespan then `Null else begin
+      let num=Z.sub b.service_ticks (Z.mul (Z.of_int ccz.makespan) b.groups) in
+      let den=Z.of_int (uma.makespan-ccz.makespan) in
+      if not (Z.equal (Z.rem num den) Z.zero) then fail "template group decomposition is not integral";
+      let g_uma=Z.div num den in
+      let g_ccz=Z.sub b.groups g_uma in
+      if Z.sign g_uma<0 || Z.sign g_ccz<0 then fail "negative template group count";
+      let part g m = Q.mul (Q.of_bigint (Z.mul g (Z.of_int m))) ppm_tick_ns in
+      let delta g m = Q.sub (part g m) (Q.mul (Q.of_bigint g) author_service.gate_ns) in
+      `Assoc[
+        "ccz_template_groups",z g_ccz;"uma_template_groups",z g_uma;
+        "ccz_template_increment",Gap_attribution.quantity (delta g_ccz ccz.makespan);
+        "uma_template_increment",Gap_attribution.quantity (delta g_uma uma.makespan);
+        "scope",text "Exact split of the increment by Toffoli form: each group's checked template makespan minus the retained 40-ms service. Factory time is identical in both schedules."]
+    end in
+  let template_json t = `Assoc[
+    "template",text t.label;"events",`Int t.event_count;"measurements",`Int t.measurements;
+    "checked_makespan_ppm_layers",`Int t.makespan;
+    "checked_makespan",Gap_attribution.quantity (Q.mul (Q.of_int t.makespan) ppm_tick_ns);
+    "within_three_layer_40ms_deadline",`Bool (t.makespan<=3);
+    "peak_simultaneous_measurements",`Int t.peak_measurements;
+    "no_correction_makespan_ppm_layers",`Int t.no_correction_makespan;
+    "joint_measurement_only_makespan_ppm_layers",`Int t.joint_only_makespan] in
+  `Assoc[
+    "status",text "OCAML_CHECKED_CONDITIONAL_PPM_REFINEMENT_OF_LOGICAL_TRACE";
+    "scope",text "One complete source-program attempt. The checked logical service trace (Toffoli groups, refills, inventory, macro barriers) with each group's 40-ms service replaced by the checked makespan of the installed PPM template of its Toffolis. Not an optimal PPM schedule, physical admission, Lean timing proof or expected runtime.";
+    "retained_assumptions",`List (List.map text [
+      "Every Pauli-product measurement, joint or single-qubit readout, takes one 40/3-ms PPM layer. Preparing |Y+>, |T> and CCZ states and Pauli frame updates take zero time; Pauli frames never delay quantum work.";
+      "Measurement-guarded corrections are applied immediately and reserved as taken, so the makespan holds for every outcome; deferred correction is not used.";
+      "The logical trace is unchanged: at most 1160 wire-disjoint Toffolis of one source layer per group; 1160 CCZ states per 240-ms refill, only when empty, with no consumption during a refill; empty initial inventory; macro barriers. Each group completes all of its templates before the next group starts.";
+      "Each certified seven-T UMA instance still draws one unit from the CCZ inventory, as in the logical contract; its seven T states are ideal.";
+      "Clifford rotations outside the Toffoli templates, measurements outside them and classical work keep zero duration, as at the logical layer. Logical correctness, QEC, layout and physical success remain premises."]);
+    "verified_checks",`List (List.map text [
+      "The complete installed PPM artifact is line-identical to the production compilation of the current source (Progc.compile_unit with the Cain-Xu selectors, printed as progc --check prints it), so every macro body is its production lowering.";
+      "Every CCZ preparation in every certified macro specialization starts an event block structurally identical to the canonical installed CCZ template; per specialization, CCZ templates equal non-UMA source Toffolis and cuccaroUMA calls equal UMA Toffolis.";
+      "Template makespans are checked independently for wire, record and Pauli-frame hazards.";
+      "The refined composition has the same Toffoli groups, refills, demand, final inventory and macro calls as the logical certificate."]);
+    "installed_artifact_identity",`Assoc["unit",text "CainXu2026";
+      "line_identical_to_production_compilation",`Bool true;"lines",`Int installed_lines];
+    "checked_template_instances_in_distinct_specializations",`Int !instances;
+    "templates",`List [template_json ccz;template_json uma];
+    "logical_schedule",receipt_json author_service a;
+    "ppm_refined_schedule",receipt_json ppm_service b;
+    "comparison",`Assoc[
+      "from_runtime",Gap_attribution.quantity logical_ns;
+      "to_runtime",Gap_attribution.quantity refined_ns;
+      "increment",Gap_attribution.quantity (Q.sub refined_ns logical_ns);
+      "percent_of_logical_runtime",`Float (Gap_attribution.percent ~denominator:logical_ns (Q.sub refined_ns logical_ns));
+      "scope",text "Matched: same workload, input, service trace, factory contract, barriers and immediate corrections. Only the Toffoli group service changes from the assumed 40 ms to the checked installed-template makespan.";
+      "layers_mixing_template_forms",`Int !mixed_layers;
+      "by_toffoli_form",decomposition];
+    "checked_inventory_transitions",`Int refined.transition_count]

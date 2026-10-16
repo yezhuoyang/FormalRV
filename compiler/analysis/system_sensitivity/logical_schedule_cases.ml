@@ -130,6 +130,15 @@ let () =
   rejects "extra work" (fun()->check service ~stock:0 [3] [Produce;Execute(0,3);Execute(0,1)]);
   rejects "terminal refill" (fun()->check service ~stock:0 [4] [Produce;Execute(0,4);Produce]);
   rejects "false idle" (fun()->check service ~stock:0 [1] [Wait_layer 0]);
+  (* Per-layer group durations change time only, never the checked trace. *)
+  let trace=propose service ~stock:0 [5;2] in
+  let timed=check ~durations:[|8;3|] service ~stock:0 [5;2] trace in
+  let unit_time=check service ~stock:0 [5;2] trace in
+  assert(timed.groups=unit_time.groups && timed.batches=unit_time.batches && timed.demand=unit_time.demand);
+  (* groups: layer 0 split 4+1 (8 each), layer 1 one group (3); two refills of 6 *)
+  assert(timed.service_ticks=Z.of_int 19 && timed.ticks=Z.of_int 31 && unit_time.service_ticks=unit_time.groups);
+  rejects "duration coverage" (fun()->check ~durations:[|8|] service ~stock:0 [5;2] trace);
+  rejects "nonpositive duration" (fun()->check ~durations:[|8;0|] service ~stock:0 [5;2] trace);
   rejects "negative stock" (fun()->checked (-1) [1]);
   rejects "negative width" (fun()->checked 0 [-1]);
   let many=Logical_schedule.repeat (Z.of_string "1000000000000") (fun stock->checked stock [3]) 0 in

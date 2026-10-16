@@ -161,8 +161,56 @@ let composition_cases () =
   require "translation-placed macro is admitted"
     (field "macro_calls" (field "schedule" shifted)=`String "7")
 
+let ppm_cases () =
+  let open Qppm_ast in
+  let q i k = {qubit=i;kind=k;reg=Q;sel=None} and a i k = {qubit=Lit i;kind=k;reg=Anc;sel=None} in
+  let m k = {cidx=Lit k;creg=M} in
+  (* A rotation-like block on data a, then a frame on b guarded by its outcome,
+     then a measurement of b. The frame must not delay the b measurement. *)
+  let block=seq_all [PrepMagic(YPlus,Lit 0);MeasP([q (Var "x") Z;a 0 Z],m 0);
+    MeasP([a 0 X],m 1);Cond(m 0,FrameP[q (Var "y") Z]);MeasP([q (Var "y") Z],m 2);
+    Cond(m 2,MeasP([q (Var "x") X],m 3))] in
+  let file={empty_file with gadgets=[{gname="blk";gparams=["x";"y"];gbody=block};
+    {gname="two";gparams=[];gbody=App(Call("blk",[Lit 0;Lit 1],MapId),Call("blk",[Lit 2;Lit 3],MapId))};
+    {gname="shifted";gparams=[];gbody=App(Call("blk",[Lit 0;Lit 1],MapId),Call("blk",[Lit 0;Lit 1],MapShift (Lit 2)))}]} in
+  let c : contract = {tick_ns=Q.of_int 1;services=[|ideal;{name="ppm";ticks=1;capacity=None;ccz=false}|];factory=None} in
+  let extract ?skip_guarded g = ppm_extract ?skip_guarded ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun gate -> if gate="M" || gate="M1" then 1 else 0) file ~gadget:g ~arguments:[] in
+  let schedule (x:extraction) = check c ~state:[||] x.events (propose c ~state:[||] x.events) in
+  let one=ppm_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None) ~classify:(fun gate -> if gate="M" || gate="M1" then 1 else 0)
+    file ~gadget:"blk" ~arguments:[Value 0;Value 1] in
+  let r=schedule one in
+  (* m0 [0,1); readout m1 [1,2); m2 on b [0,1) despite the earlier frame on b;
+     the guarded m3 on a waits for m2's settled record and for a after m0. *)
+  require "frames do not block quantum work" (r.makespan=2 && r.peak.(1)=2);
+  let s=propose c ~state:[||] one.events in
+  (* the n-th measurement, joint ("M") or single-qubit ("M1") *)
+  let index _ n = let rec go i k = if String.length one.events.(i).gate>0 && one.events.(i).gate.[0]='M'
+    then (if k=n then i else go (i+1) (k+1)) else go (i+1) k in go 0 0 in
+  require "settled record follows its frame inputs" (s.(index "M" 2)=0 && s.(index "M" 3)=1);
+  rejects "guarded measurement before its settled record" (fun () ->
+    let bad=Array.copy s in bad.(index "M" 3)<-0; check c ~state:[||] one.events bad);
+  let skipped=ppm_extract ~skip_guarded:true ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun gate -> if gate="M" || gate="M1" then 1 else 0) file ~gadget:"blk" ~arguments:[Value 0;Value 1] in
+  require "skipping guards removes guarded work"
+    (Array.length skipped.events < Array.length one.events);
+  (* fresh ancillas and per-call records: two calls on disjoint data run in parallel *)
+  require "fresh ancillas and outcome registers per call" ((schedule (extract "two")).makespan=2);
+  require "data shifts but ancillas stay local" ((schedule (extract "shifted")).makespan=2);
+  let x=extract "two" in
+  let half=Array.length x.events/2 in
+  require "signatures are invariant under renaming"
+    (signature x.events 0 half=signature x.events half (2*half) && signature x.events 0 half=signature one.events 0 half);
+  rejects "unprepared ancilla" (fun () -> ppm_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun _ -> 0) {empty_file with gadgets=[{gname="bad";gparams=[];gbody=MeasP([a 7 X],m 0)}]}
+    ~gadget:"bad" ~arguments:[]);
+  rejects "Clifford frame" (fun () -> ppm_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun _ -> 0) {empty_file with gadgets=[{gname="bad";gparams=[];gbody=FrameC [q (Lit 0) X]}]}
+    ~gadget:"bad" ~arguments:[])
+
 let () =
   extraction_cases ();
   schedule_cases ();
+  ppm_cases ();
   composition_cases ();
   print_endline "source events: extraction envelopes, record hazards, capacity, factory supply and timed composition passed"

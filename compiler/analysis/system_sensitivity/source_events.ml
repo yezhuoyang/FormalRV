@@ -453,17 +453,17 @@ let check contract ~state events start =
     busy.(e.service)<-busy.(e.service)+s.ticks) events;
   (* Per-service concurrency: a finish at t frees its slot for a start at t. *)
   let peak=Array.make services 0 in
-  Array.iteri (fun k s -> match s.capacity with
-    | None -> ()
-    | Some cap ->
+  Array.iteri (fun k s -> if s.ticks > 0 then begin
         let marks=ref [] in
         Array.iteri (fun i e -> if e.service=k then
           marks:=(start.(i),1)::(finish.(i),-1):: !marks) events;
         let sorted=List.sort compare !marks in
         let level=ref 0 in
         List.iter (fun (_,d) -> level:= !level+d;
-          if !level > cap then refuse "service %s exceeds its capacity %d" s.name cap;
-          peak.(k)<-max peak.(k) !level) sorted) contract.services;
+          (match s.capacity with
+          | Some cap when !level > cap -> refuse "service %s exceeds its capacity %d" s.name cap
+          | _ -> ());
+          peak.(k)<-max peak.(k) !level) sorted end) contract.services;
   let makespan=Array.fold_left max 0 finish in
   (* Factory supply: requests in time order take the earliest ready factory. *)
   let requests=ref [] in
@@ -485,3 +485,152 @@ let check contract ~state events start =
     ccz_requests=List.length requests; dependency_makespan= !dependency_makespan }
 
 let normalize_state state = let s=Array.copy state in Array.sort compare s; s
+
+(* ------------------------------------------------------------------------ *)
+(* Installed PPM bodies. A measurement writes a raw outcome; its usable value
+   is settled by a zero-duration classical event that also reads the Pauli
+   frame of every measured qubit. Pauli frame updates are classical: they
+   write a per-qubit frame record and never delay quantum work. Every prepare
+   starts a fresh ancilla instance (SSA), and each call has its own `m`
+   register, so reusing an index creates no false dependency. Guards are
+   all-taken and undecided predicates take both alternatives. *)
+
+let ppm_extract ?(event_limit=8_000_000) ?(skip_guarded=false) ~unknown_tables ~arrays ~classify
+    (file : Qppm_ast.qppm_file) ~gadget ~arguments =
+  let open Qppm_ast in
+  let declarations=Hashtbl.create 64 in
+  List.iter (fun (g : gadget) ->
+    if Hashtbl.mem declarations g.gname then refuse "duplicate PPM gadget: %s" g.gname;
+    Hashtbl.add declarations g.gname g) file.gadgets;
+  let unknown=unknown_tables in
+  let value env e = try symbolic ~arrays ~unknown env e with Withheld x ->
+    refuse "unavailable input %s determines a PPM operand, bound or record" x in
+  let plain env what e = natural what (value env e) in
+  let ids=Hashtbl.create 4096 in
+  let intern key = match Hashtbl.find_opt ids key with
+    | Some i -> i | None -> let i=Hashtbl.length ids in Hashtbl.add ids key i; i in
+  let frames=ref 0 and instances=ref 0 and records=ref None in
+  let events=ref [] and count=ref 0 and calls=ref 0 and envelopes=ref 0 and guarded=ref 0 in
+  let invocations=Hashtbl.create 16 in
+  let emit gate quantum reads writes =
+    incr count;
+    if !count > event_limit then refuse "PPM event limit exceeded";
+    if List.length (List.sort_uniq compare quantum) <> List.length quantum then
+      refuse "PPM %s aliases its operands" gate;
+    if reads <> [] then incr guarded;
+    events:={gate;quantum=Array.of_list quantum;reads=Array.of_list reads;
+      writes=Array.of_list writes;service=classify gate} :: !events in
+  let rec run fuel env frame mapping ancillas reads p =
+    let wire (f : pfactor) = match f.reg with
+      | Q -> intern ("q",0,mapping (plain env "data operand" f.qubit))
+      | Anc ->
+          let k=plain env "ancilla operand" f.qubit in
+          (match Hashtbl.find_opt ancillas k with
+          | Some i -> intern ("anc",i,0)
+          | None -> refuse "ancilla %d used before it is prepared" k) in
+    let site (s : csite) settled =
+      let v=value env s.cidx in
+      let key=match s.creg with
+        | C ->
+            (match !records with
+            | None -> records:=Some v.origin
+            | Some o when o<>v.origin -> refuse "PPM macro mixes origin-relative and absolute records"
+            | Some _ -> ());
+            (if settled then "c" else "c-raw"),(if v.origin then 1 else 0),v.base
+        | M -> (if settled then "m" else "m-raw"),frame,natural "outcome register" v in
+      intern key in
+    let selectors fs = List.filter_map (fun (f : pfactor) ->
+      Option.map (fun s -> site s true) f.sel) fs in
+    let run' = run fuel env frame mapping ancillas in
+    match p with
+    | Nop -> ()
+    | App (a,b) -> run' reads a; run' reads b
+    | ForRange (v,lo,hi,b) | ForRangeH (v,lo,hi,b) ->
+        let lo=plain env "loop bound" lo and hi=plain env "loop bound" hi in
+        for i=lo to hi-1 do
+          run fuel ((v,Known (const i))::List.remove_assoc v env) frame mapping ancillas reads b
+        done
+    | ForRangeDown (v,hi,b) ->
+        for i=plain env "loop bound" hi-1 downto 0 do
+          run fuel ((v,Known (const i))::List.remove_assoc v env) frame mapping ancillas reads b
+        done
+    | Ite (c,a,b) ->
+        (match decide ~arrays ~unknown env c with
+        | true -> run' reads a
+        | false -> run' reads b
+        | exception Withheld _ -> incr envelopes; run' reads a; run' reads b)
+    | Cond (s,b) | CondNot (s,b) -> if not skip_guarded then run' (site s true::reads) b
+    | Embed (offset,b) ->
+        let offset=plain env "embedding offset" offset in
+        run fuel env frame (fun q -> mapping (checked_add q offset)) ancillas reads b
+    | MeasP ([],_) -> ()
+    | MeasP (fs,s) ->
+        let wires=List.map wire fs in
+        let raw=site s false in
+        (* "M" is a joint Pauli-product measurement, "M1" a single-qubit one. *)
+        emit (if List.length wires>1 then "M" else "M1") wires (selectors fs @ reads) [raw];
+        emit "settle" [] (raw::List.map (fun w -> intern ("frame",w,0)) wires) [site s true]
+    | Meas (q,dst) ->
+        let w=intern ("q",0,mapping (plain env "data operand" q)) in
+        let raw=site {cidx=dst;creg=C} false in
+        emit "M1" [w] reads [raw];
+        emit "settle" [] [raw;intern ("frame",w,0)] [site {cidx=dst;creg=C} true]
+    | PrepMagic (species,start) ->
+        let width,name=match species with
+          | CczState -> 3,"prep:CCZ" | TState -> 1,"prep:T" | YPlus -> 1,"prep:Y"
+          | AutoCczState -> refuse "AutoCCZ preparation has no service contract here" in
+        let first=plain env "ancilla operand" start in
+        let wires=List.init width (fun i ->
+          incr instances; Hashtbl.replace ancillas (first+i) !instances;
+          intern ("anc",!instances,0)) in
+        emit name wires reads []
+    | FrameP fs ->
+        let wires=List.map wire fs in
+        emit "frame" [] (selectors fs @ reads) (List.map (fun w -> intern ("frame",w,0)) wires)
+    | ParityC (binder,n,src,_,dst) ->
+        let sources=List.init (plain env "parity count" n) (fun i ->
+          let env=(binder,Known (const i))::env in
+          let v=value env src.cidx in
+          intern ((match src.creg with C -> "c" | M -> "m"),
+            (match src.creg with C -> (if v.origin then 1 else 0) | M -> frame),v.base)) in
+        emit "parity" [] (sources @ reads) [site dst true]
+    | Call (raw,args,placement) ->
+        let values=List.map (fun a ->
+          try Known (symbolic ~arrays ~unknown env a) with Withheld _ -> Hidden) args in
+        let shift=match placement with
+          | MapId -> 0 | MapShift e -> plain env "call shift" e in
+        invoke (fuel-1) (fun q -> mapping (checked_add q shift)) reads raw values
+    | FrameC _ -> refuse "Clifford frames have no PPM service contract"
+    | PpmRot _ -> refuse "opaque rotation inside a timed PPM macro"
+    | Gate _ | Rot _ -> refuse "unlowered circuit primitive in a PPM body"
+  and invoke fuel mapping reads raw values =
+    if fuel <= 0 then refuse "recursive PPM macro or excessive call depth";
+    incr calls; incr frames;
+    let name=Prog.callee_of raw in
+    Hashtbl.replace invocations name (1+Option.value ~default:0 (Hashtbl.find_opt invocations name));
+    let g=match Hashtbl.find_opt declarations name with
+      | Some g -> g | None -> refuse "unknown PPM gadget: %s" name in
+    if Prog.is_reversed raw then refuse "reversed PPM call: %s" name;
+    if List.length values <> List.length g.gparams then refuse "PPM call arity: %s" name;
+    run fuel (List.combine g.gparams values) !frames mapping (Hashtbl.create 16) reads g.gbody in
+  if List.length (List.filter ((=) Record_origin) arguments) > 1 then refuse "more than one record origin";
+  invoke 128 (fun q -> q) [] gadget (List.map (function
+    | Value n -> if n < 0 then refuse "negative argument" else Known (const n)
+    | Withheld_argument -> Hidden
+    | Record_origin -> Known { origin=true; base=0 }) arguments);
+  { events=Array.of_list (List.rev !events); calls= !calls;
+    invocations=Hashtbl.fold (fun k v acc -> (k,v)::acc) invocations [] |> List.sort compare;
+    envelopes= !envelopes; guarded_events= !guarded;
+    relative_records=(!records=Some true) }
+
+(* A structural signature of an event block: gate names and operand patterns
+   up to a consistent renaming of wires and records in first-occurrence order.
+   Two blocks with equal signatures have identical dependency structure. *)
+let signature (events : event array) lo hi =
+  let wires=Hashtbl.create 64 and records=Hashtbl.create 64 in
+  let name tbl k = match Hashtbl.find_opt tbl k with
+    | Some i -> i | None -> let i=Hashtbl.length tbl in Hashtbl.add tbl k i; i in
+  List.init (hi-lo) (fun i ->
+    let e=events.(lo+i) in
+    e.gate,e.service,Array.map (name wires) e.quantum,
+    Array.map (name records) e.reads,Array.map (name records) e.writes)

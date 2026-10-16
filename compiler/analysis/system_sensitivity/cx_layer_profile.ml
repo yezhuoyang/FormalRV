@@ -370,6 +370,8 @@ type source_dag = {
   uma_calls : int;
   events : source_event array;
   finishes : int array;
+  (* Toffolis executed inside a cuccaroUMA call (the seven-T form). *)
+  uma_toffoli : bool array;
 }
 
 (* This is the additional semantic operation absent from the scalar layer
@@ -379,7 +381,9 @@ type source_dag = {
    guards, quantum controls and measurement rather than guessing their DAG.
    A QCLA summary produced here can then be a macro of the full shared walk. *)
 let source_dag (file:Prog.prog_file) ~gadget ~arguments =
-  let x=Source_events.extract Source_events.unitary_options ~arrays:(fun _ _->None) file
+  let options={Source_events.unitary_options with classify=(fun ~stack gate ->
+    if gate="CCX" && List.mem "cuccaroUMA" stack then 1 else 0)} in
+  let x=Source_events.extract options ~arrays:(fun _ _->None) file
     ~gadget ~arguments:(List.map (fun n->Source_events.Value n) arguments) in
   let clocks=Hashtbl.create 16384 in
   let toffolis=ref 0 and cliffords=ref 0 in
@@ -396,7 +400,7 @@ let source_dag (file:Prog.prog_file) ~gadget ~arguments =
   let widths=check_source_layers events finishes in
   {widths;toffolis= !toffolis;cliffords= !cliffords;touched_wires=Hashtbl.length clocks;
    calls=x.calls;uma_calls=Option.value ~default:0 (List.assoc_opt "cuccaroUMA" x.invocations);
-   events;finishes}
+   events;finishes;uma_toffoli=Array.map (fun (e:Source_events.event) -> e.service=1) x.events}
 
 let qcla_source_dag file ~width ~log_width ~data_base ~ancilla_base =
   source_dag file ~gadget:"qclaPieceAdd" ~arguments:[width;log_width;data_base;ancilla_base]
@@ -540,6 +544,45 @@ let source_contract (file:Prog.prog_file) =
    not just its magic-state totals. Clifford merging prevents the plain-CCZ
    selector from taking this UMA window; the seven-T image remains the same
    source Toffoli. The QEC fusion subsequently recognizes that window again. *)
+(* The CainXu production lowering of one source body, compared with an
+   installed PPM body after shared expression normalization and modulo
+   sequence association. *)
+let production_lowering body =
+  let saved_ccz= !(Pass_select.ccz_enabled) and saved_tof= !(Pass_select.tof_form) in
+  Fun.protect ~finally:(fun()->Pass_select.ccz_enabled:=saved_ccz;Pass_select.tof_form:=saved_tof)
+    (fun()->Pass_select.ccz_enabled:=Progc.uses_ccz "CainXu2026";
+      Pass_select.tof_form:=Progc.uses_tof "CainXu2026";Passes.to_ppm body)
+(* Installed and lowered bodies are compared by skeleton (every expression
+   replaced by a placeholder, modulo sequence association) and then by
+   pairwise expression equality in the shared conservative natural-index
+   procedure, so the printer's term order is not mistaken for a different
+   circuit. *)
+let installed_difference source_body installed_body =
+  let skeleton body =
+    let xs=ref [] in
+    let s=Qppm_ast.map_exprs (fun e -> xs:=e:: !xs; Gexpr.Lit 0) (Passes.flat body) in
+    Passes.flat s,List.rev !xs in
+  let index e=Gexpr.fold (Gexpr.of_gexpr e) in
+  let same a b = Index_equivalence.equal (index a) (index b) in
+  let expected,lowered=skeleton (production_lowering source_body)
+  and actual,installed=skeleton installed_body in
+  let render p=String.concat " " (Ppmc.render_body 0 p) in
+  if expected<>actual then begin
+    let rec spine = function Qppm_ast.App(a,b) -> spine a @ spine b | Nop -> [] | p -> [p] in
+    let rec first i = function
+      | x::xs,y::ys when x=y -> first (i+1) (xs,ys)
+      | x::_,y::_ -> Some (Printf.sprintf "statement %d: lowering %s / installed %s" i (render x) (render y))
+      | _ -> Some (Printf.sprintf "statement %d: different statement counts" i) in
+    first 0 (spine expected,spine actual)
+  end else
+    match List.find_opt (fun (a,b) -> not (try same a b with _ -> a=b))
+        (List.combine lowered installed) with
+    | None -> None
+    | Some (a,b) -> Some ("expression "^Gexpr.pp (index a)^" / installed "^Gexpr.pp (index b))
+
+let installed_matches source_body installed_body =
+  installed_difference source_body installed_body=None
+
 let certify_uma ~source ~ppm =
   let src=match List.find_opt(fun(g:Prog.gadget_decl)->g.dname="cuccaroUMA")source.Prog.fgadgets with
     | Some g->g | None->invalid_arg "source UMA helper missing" in
@@ -547,12 +590,7 @@ let certify_uma ~source ~ppm =
     | Some g->g | None->invalid_arg "PPM UMA helper missing" in
   if src.dparams<>["a";"b";"cin"] || dst.gparams<>src.dparams then
     invalid_arg "UMA formal interface changed";
-  let saved_ccz= !(Pass_select.ccz_enabled) and saved_tof= !(Pass_select.tof_form) in
-  let expected=Fun.protect ~finally:(fun()->Pass_select.ccz_enabled:=saved_ccz;Pass_select.tof_form:=saved_tof)
-    (fun()->Pass_select.ccz_enabled:=Progc.uses_ccz "CainXu2026";
-      Pass_select.tof_form:=Progc.uses_tof "CainXu2026";Passes.to_ppm src.dbody) in
-  let normalize=Qppm_ast.map_exprs(fun e->Gexpr.norm(Gexpr.fold(Gexpr.of_gexpr e))) in
-  if not(Passes.same_modulo_association (normalize expected) (normalize dst.gbody)) then
+  if not(installed_matches src.dbody dst.gbody) then
     invalid_arg "installed UMA differs from complete production lowering";
   let dag=source_dag source ~gadget:"cuccaroUMA" ~arguments:[0;1;2] in
   if dag.toffolis<>1 || dag.cliffords<>2 then invalid_arg "source UMA logical gate contract changed";
@@ -561,6 +599,29 @@ let certify_uma ~source ~ppm =
   let count name=Option.value ~default:Z.zero(List.assoc_opt name result.totals.work) in
   if not(Z.equal(count "ccz_requests")Z.zero && Z.equal(count "unpriced_t_requests")(Z.of_int 7)) then
     invalid_arg "production UMA is not the selected seven-T/zero-CCZ body"
+
+(* The complete installed PPM artifact must be line-identical to the
+   production compilation of the current source, printed exactly as
+   `progc --check` prints it (canonical spelling through the verified
+   normaliser service). Production paths are relative to the repository root. *)
+let certify_installed_artifact ~root unit =
+  let previous=Sys.getcwd () in
+  Fun.protect ~finally:(fun () -> Canon_emit.disable (); Sys.chdir previous) (fun () ->
+    Sys.chdir root;
+    Canon_emit.enable ();
+    let generated=Progc.compile_unit unit in
+    let installed=Artifact_io.read_file (Progc.dst_of unit) in
+    let lines text=List.map (Prog.replace "" "") (Prog.split_on "
+" text) in
+    let a=lines generated and b=lines installed in
+    if a<>b then begin
+      let rec first i = function
+        | x::xs,y::ys -> if x=y then first (i+1) (xs,ys) else i
+        | _ -> i in
+      invalid_arg (Printf.sprintf "installed %s PPM differs from its production compilation at line %d"
+        unit (first 1 (a,b)))
+    end;
+    List.length a-1)
 
 let uma_gadget_charges (g:Qppm_ast.gadget) =
   if g.gname="cuccaroUMA" then [one "seven_t_toffolis"] else []

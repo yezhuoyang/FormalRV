@@ -152,6 +152,37 @@ let validate_timed ~root ~source_path ~input_path ~hierarchy_paper timed =
   | b -> (match field "all_within_budget" b with `Bool _ -> () | _ -> fail "invalid budget tests"));
   total
 
+let ppm_refinement_scope =
+  "One complete source-program attempt. The checked logical service trace (Toffoli groups, refills, inventory, macro barriers) with each group's 40-ms service replaced by the checked makespan of the installed PPM template of its Toffolis. Not an optimal PPM schedule, physical admission, Lean timing proof or expected runtime."
+
+(* A matched refinement must embed exactly the committed logical certificate's
+   service trace and be for the same source and input. *)
+let validate_ppm_refinement ~root ~source_path ~input_path ~logical ppm =
+  expect "schema" (text "checked-ppm-refinement-v1") ppm;
+  ignore (md5 "producing_executable_md5" ppm);
+  let pairs = validate_artifacts ~root ppm in
+  let previous = artifact_pairs logical in
+  List.iter (fun path -> require_equal ("refinement/logical " ^ path)
+    (require_artifact pairs path) (require_artifact previous path)) [source_path;input_path];
+  require_equal "refinement/logical expanded source" (validate_expanded ~root ~path:source_path ppm)
+    (md5 "expanded_program_md5" logical);
+  let refined = field "cainxu" ppm and checked = field "cainxu" logical in
+  expect "status" (text "OCAML_CHECKED_CONDITIONAL_PPM_REFINEMENT_OF_LOGICAL_TRACE") refined;
+  expect "scope" (text ppm_refinement_scope) refined;
+  expect "line_identical_to_production_compilation" (`Bool true) (field "installed_artifact_identity" refined);
+  if field "logical_schedule" refined <> field "schedule" checked then
+    fail "refinement does not embed the committed logical service trace";
+  let before = field "logical_schedule" refined and after = field "ppm_refined_schedule" refined in
+  List.iter (fun k -> if field k before <> field k after then fail ("refinement changed " ^ k))
+    ["toffolis";"macro_calls";"factory_batches";"toffoli_groups";"final_stock"];
+  require_quantity "refined factory time" (rational (field "exact_ns" (field "factory_runtime" before)))
+    (rational (field "exact_ns" (field "factory_runtime" after)));
+  let comparison = field "comparison" refined in
+  require_quantity "refinement increment" (rational (field "exact_ns" (field "increment" comparison)))
+    (Q.sub (runtime after) (runtime before));
+  List.iter (fun k -> ignore (nonempty k refined)) ["retained_assumptions";"verified_checks";"templates"];
+  runtime before,runtime after
+
 let scalar_record ~paper ~key ~layer ~artifact ~assumptions ~obligations stage =
   validate_scalar stage;
   let prices,price_source = match field "primitive_prices_ns" stage with
@@ -234,7 +265,7 @@ let system_record ~root ~name ~pairs paper =
         "Discharge physical-error, factory-realization and repetition assumptions separately."]]
   end
 
-let build ?timed ~root ~hierarchy ~logical () =
+let build ?timed ?ppm_refinement ~root ~hierarchy ~logical () =
   (match timed with
   | Some t -> expect "schema" (text "checked-timed-logical-schedule-v1") t;
       ignore (md5 "producing_executable_md5" t)
@@ -281,13 +312,38 @@ let build ?timed ~root ~hierarchy ~logical () =
       let comparison = validate_checked_identity ~root ~source_path:prog ~input_path:(prefix^input)
         ~hierarchy_paper:paper logical in
       let checked = field "cainxu" logical in
+      let refinement = match ppm_refinement with
+        | None -> []
+        | Some p ->
+            let before,after = validate_ppm_refinement ~root ~source_path:prog
+              ~input_path:(prefix^input) ~logical p in
+            let refined = field "cainxu" p in
+            ["checked_ppm_toffoli_templates",`Assoc ["layer",text "PPM (Toffoli service)";
+              "evidence_type",text "checked_conditional_ppm_service_refinement";
+              "runtime",runtime_json (field "ppm_refined_schedule" refined);
+              "scope",field "scope" refined;"producer",producer p;
+              "installed_artifact_identity",field "installed_artifact_identity" refined;
+              "templates",field "templates" refined;
+              "verified_checks",field "verified_checks" refined;
+              "retained_assumptions",field "retained_assumptions" refined;
+              "outstanding_obligations",strings [
+                "Clifford rotations, measurements and classical work outside the Toffoli templates still have zero duration; timing them requires an event-level PPM schedule of the whole macro.";
+                "Corrections are immediate and all-taken; a deferred or parallel correction scheme would need its own checked template.";
+                "QEC realization of the 40/3-ms measurement, factory hardware, layout and physical success remain premises."];
+              "matched_increment",`Assoc ["from",text "checked_logical";
+                "increment",Gap_attribution.quantity (Q.sub after before);
+                "denominator",Gap_attribution.quantity before;
+                "percent_of_logical_runtime",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before));
+                "by_toffoli_form",field "by_toffoli_form" (field "comparison" refined)]]] in
       ["checked_logical",`Assoc ["layer",text "Logical";"evidence_type",text "checked_conditional_source_service_schedule";
         "runtime",runtime_json (field "schedule" checked);"scope",field "scope" checked;
         "producer",producer logical;"expanded_program_md5",field "expanded_program_md5" logical;
         "hierarchy_expanded_identity",text comparison;"verified_checks",field "verified_checks" checked;
         "retained_assumptions",field "retained_assumptions" checked;
         "outstanding_obligations",strings ["Logical correctness, source inputs, zero-cost operations and the stated Toffoli/factory service contract remain premises.";
-          "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."]]], []
+          (if ppm_refinement=None then "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."
+           else "The PPM refinement covers only the Toffoli service; no checked QEC or System refinement, physical implementation, stochastic success or optimality certificate.")]]]
+      @ refinement, []
     end else match Option.map (field name) timed with
       | None | Some `Null -> [], ["logical_schedule_certificate",text "NOT_AVAILABLE"]
       | Some t ->
@@ -315,7 +371,16 @@ let build ?timed ~root ~hierarchy ~logical () =
              "outstanding_obligations",strings ["Logical correctness, source inputs, zero-duration Clifford/measurement/classical work and the stated Toffoli/factory service contract remain premises.";
                "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."]])],
           ["logical_schedule_certificate",text "checked_logical"] in
-    let transitions = if name="cainxu" || not (List.mem_assoc "logical_schedule_certificate" extra)
+    let transitions = if name="cainxu" then
+        (match List.assoc_opt "checked_ppm_toffoli_templates" checked_records with
+        | None -> transitions
+        | Some stage -> transitions @ [`Assoc [
+            "from",text "checked_logical";"to",text "checked_ppm_toffoli_templates";
+            "comparison_kind",text "matched_checked_service_refinement";
+            "checked_gap_eligible",`Bool true;
+            "matched_increment",field "matched_increment" stage;
+            "reason",text "Both endpoints are checked schedules of the same complete workload, input, service trace, factory contract, barriers and immediate corrections; the installed PPM artifact is the production compilation of the source and every Toffoli template instance is checked against it. Only the 40-ms Toffoli group service is replaced by the checked template makespan."]])
+      else if not (List.mem_assoc "logical_schedule_certificate" extra)
       || List.assoc "logical_schedule_certificate" extra <> text "checked_logical" then transitions
       else transitions @ [
         transition "program" "checked_logical" "same_layer_contract_versus_schedule"
@@ -338,6 +403,12 @@ let build ?timed ~root ~hierarchy ~logical () =
       "transitions",`List(transitions @ [transition "qec" "system" "unmatched_construction"
         "Finite-machine schedule, guard policy and possibly selected historical construction differ; System resource admission does not certify a matched lower-layer gap."])] @ extra))
     ["ge2021";"gidney2025";"cainxu"] in
+  let matched = List.concat_map (fun (name,paper) ->
+    match field "transitions" paper with
+    | `List ts -> List.filter_map (fun t ->
+        if field "checked_gap_eligible" t = `Bool true then
+          Some (`Assoc (["paper",text name] @ to_assoc t)) else None) ts
+    | _ -> []) papers in
   `Assoc (["schema",text "verification-scope-v1";
     "scope",text "Classification and identity validation of retained evidence; no schedules are rerun and no new circuit, timing, protocol or physical proof is produced.";
-    "matched_checked_lower_layer_gaps",`List []] @ papers)
+    "matched_checked_lower_layer_gaps",`List matched] @ papers)
