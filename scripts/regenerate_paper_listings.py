@@ -45,12 +45,16 @@ GE_OPTS = ("pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode
 PAPERS = {
     "GE2021": {
         "qec": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
-        "machine": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_route100.machine",
-        "spec": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/gadgets.sysspec",
+        # the paper point (Resource/Reports/PaperPoint, owner decisions 2026-10-07 and 2026-10-15): the
+        # title-estimate machine, contracts derived from it (no system spec), the 23 options of the gap
+        # study plus distance-loops and call-ranges (F74, F81), without which the VM cannot walk the
+        # inverse QFT; the listing at the paper root is this recipe's (md5 recorded in PaperPoint)
+        "machine": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine",
         "maintenance": "background",
-        # user decisions: 2026-10-04, GE2021 listing at 16.304 d; 2026-10-05, the S3 passes on
-        # reserve-maintenance (F42): user decision 2026-10-05, after the VM validated the sweep point it had refused
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders",  # min-arms: F41; derive-decoders: F44, needs decoder_window_rounds in the machine file (user decision 2026-10-06: 10)
+        # reserve-maintenance (F42): user decision 2026-10-05; min-arms: F41; derive-decoders: F44, needs
+        # decoder_window_rounds in the machine file (user decision 2026-10-06: 10)
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,"
+                "derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges",
         "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {
@@ -114,8 +118,10 @@ def main() -> int:
         cfg = PAPERS[name]
         d = out / name
         d.mkdir(exist_ok=True)
-        cmd = [str(run_exe), cfg["qec"], "--machine", cfg["machine"], "--system-spec", cfg["spec"],
-               "-o", str(d / f"{name}.sysprog"), "--maintenance", cfg["maintenance"]]
+        cmd = [str(run_exe), cfg["qec"], "--machine", cfg["machine"]]
+        if cfg.get("spec"):  # a recipe with `derive-contracts` has none
+            cmd += ["--system-spec", cfg["spec"]]
+        cmd += ["-o", str(d / f"{name}.sysprog"), "--maintenance", cfg["maintenance"]]
         if cfg["opts"]:
             cmd += ["--opt", cfg["opts"]]
         # the paper point: decides what a symbolic check leaves open (the data register

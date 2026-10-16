@@ -2,15 +2,15 @@
 
 [Paper guide](../README.md) · [Semantic proofs](../Semantic/README.md) · [Detailed evidence](Reports/GAP_AND_SENSITIVITY_2026_10_02.md)
 
-**The gate count agrees closely; the runtime is the unresolved question.** The recorded source has 2.715 billion Toffolis versus the paper's 2.698 billion. The recorded scheduled candidate takes 16.30 days per attempt versus the paper model's 5.05 hours. The title's eight hours includes retries; these are different quantities.
+**The gate count agrees closely; the runtime is the unresolved question.** The recorded source has 2.715 billion Toffolis versus the paper's 2.698 billion. The listing of record takes 14.23 days per attempt on the machine behind the title estimate, versus the paper model's 5.05 hours. The title's eight hours includes retries; these are different quantities.
 
 ## Status and interpretation
 
-The [gap report](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#1-summary), updated through 2026-10-07, records an independent VM bound of **1,408,696,391,683,647 ns** and peak **16,096,437 physical qubits** on a 22,325,184-qubit board. This used `FORMALRV_VM_ACTUAL_SERVICES=1`: the VM checked actual service demand. Default contract charging refused the recorded listing.
+The [paper point](Reports/PaperPoint) holds the listing of record's machine, inputs, compile report and the independent VM's verdict: **RESOURCE_VALIDATED** in the VM's default mode with `--require-specs`, runtime **1,229,886,185,045,626 ns** (14.23 days) and peak **17,737,805 physical qubits** on the 19,248,768-qubit title machine, both equal to the compiler's figures. It is compiled with the 23 options of the gap study plus `distance-loops` and `call-ranges`, without which the VM cannot walk the inverse QFT (finding F81 of `docs/design/QEC_TO_SYS_PASSES.md`).
 
-The same report marks this admission **provisional** because record-causality defects remained under investigation. Later VM fixes do not retrospectively revalidate every saved run. Use the [current VM scope](../../../../ftq_vm/README.md) and rerun the exact input before issuing a new verdict. No Lean theorem establishes this listing's timing.
+The [gap report](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#1-summary) describes the earlier 16.30-day listing (section-2 machine, admitted in actual-services mode); its figures are history. The VM's protocol rules that only count (audit S9) are reported in the verdict, not enforced; see the [current VM scope](../../../../ftq_vm/README.md). No Lean theorem establishes this listing's timing; `Semantic/Compilation/StochasticSuccess.lean` turns its location counts into a success bound (Λ ≤ 11.567, at least 9.37·10⁻⁶ per run).
 
-The roughly 78× runtime ratio is not a demonstrated paper error. Compiler overhead, chosen machine parameters and unconstructed paper scheduling premises all contribute.
+The roughly 68× runtime ratio is not a demonstrated paper error. Compiler overhead, chosen machine parameters and unconstructed paper scheduling premises all contribute.
 
 ## A concrete optimization example
 
@@ -60,7 +60,7 @@ The IDs below follow [the detailed ledger](Reports/GAP_AND_SENSITIVITY_2026_10_0
 
 | ID | Gap and reason | Attribution |
 |---|---|---|
-| E1 | Applying the paper's idle-error law to a 16.30-day attempt gives about 12–13 expected failures at distance 27. Increasing distance requires recompiling. | Paper law applied to our slower schedule |
+| E1 | Applying the paper's idle-error law to the 14.23-day attempt gives Λ = 11.57 expected faults at distance 27 (`Semantic/Compilation/StochasticSuccess.lean`). Increasing distance requires recompiling. | Paper law applied to our slower schedule |
 | E2 | The paper's chosen distance has little slack when cycle or reaction time worsens; this limitation is disclosed. | Paper sensitivity |
 | E3 | The paper imports a >99% recovery premise. Our recoverability theorem is conditional and the printed-artifact result is not numerically instantiated at the resource inputs. | Proof/input alignment |
 | E4 | Text and script use different Ekerå–Håstad instance conventions. Our offset-reduction proof resolves the corresponding source obligation. | Paper convention; source repair |
@@ -104,7 +104,7 @@ From the repository root, after building the compiler:
 python scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
 ```
 
-This generates a new candidate with current options. It can take substantial time and memory and does not establish VM admission. The historical recipe depends on its recorded compiler snapshot; current code is not promised to produce the same bytes.
+This compiles the listing of record again (about 25 minutes, 9 GB); its md5 is the one the paper point records. A VM verdict is a separate run (the command is in the paper point's `vm.json` provenance). The earlier 16.30-day recipe depends on its recorded compiler snapshot.
 
 | Supporting material | Scope |
 |---|---|

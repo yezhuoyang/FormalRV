@@ -1,5 +1,5 @@
-gadget cxCascade[data: 729*ctrl + 729, ancilla: 99875*n + rv_anc, c: 758*n + rv_ic + rv_qrec + 135*(n - 1) + 135, syndrome: 19656*n + rv_is + rv_qsyn + 78624*(n - 1) + 78624](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1951*((n - 1)*(n - (n - 98 + 97))) + 189175 ns:
-  for 0 <= i < n every 1951*(n - (n - 98 + 97)) ns:
+gadget cxCascade[data: 729*ctrl + 729, ancilla: 99875*n + rv_anc, c: 758*n + rv_ic + rv_qrec + 135*(n - 1) + 135, syndrome: 19656*n + rv_is + rv_qsyn + 78624*(n - 1) + 78624](n, cStride, cBase, tStride, tBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1490*((n - 1)*(n - (n - 128 + 127))) + 189175 ns:
+  for 0 <= i < n every 1490*(n - (n - 128 + 127)) ns:
     @0 ns  request_ancilla  count=729  patch  ancilla[99875*i + rv_anc:99875*i + rv_anc + 728]
     for 0 <= rv_h2 < 729 every 0 ns:
       @250 ns  H  ancilla[99875*i + rv_anc + rv_h2]

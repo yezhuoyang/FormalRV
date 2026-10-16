@@ -21,11 +21,11 @@ The compiler must establish disjoint workspaces and sufficient capacity before o
 | Layer | Status of the recorded evidence |
 |---|---|
 | Source and logical-measurement artifact | Hoare proofs and a source-to-artifact compilation link, conditional on the parsed requirements. |
-| Physical listing | The 2026-10-04 candidate has a **16.30-day bound per attempt**, compared with the paper model's **5.05 hours per attempt**. The title includes retries. |
-| Independent replay | The report records acceptance in actual-services mode and a peak of **16,096,437 / 22,325,184 qubits**. Its 2026-10-07 update makes admission provisional on outstanding record-causality checks. |
+| Physical listing | The listing of record (2026-10-15, the machine behind the title estimate: 19,248,768 qubits) takes **14.23 days per attempt**, compared with the paper model's **5.05 hours per attempt**. The title includes retries. |
+| Independent replay | **RESOURCE_VALIDATED** by the independent VM in its default mode with `--require-specs`, at the compiler's figures: 1,229,886,185,045,626 ns and a peak of **17,737,805 / 19,248,768 qubits** ([paper point](Resource/Reports/PaperPoint)). |
 | Complete paper conclusion | Open: machine assumptions, timing attribution, proof/resource parameter alignment and success with physical noise. |
 
-These figures describe the recorded candidate, not an optimality result or a freshly replayed result. The [resource guide](Resource/README.md) explains every gap and the qualifications on the VM run.
+These figures describe one compiled schedule, not an optimal one. The [resource guide](Resource/README.md) explains every gap and the qualifications on the VM run.
 
 ## Explore or reproduce
 
@@ -36,4 +36,4 @@ python scripts/build/build_hoare.py --list --target FormalRV.Targets.GidneyEkera
 python scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
 ```
 
-The first command lists source-binding modules selected for refresh. The second command is an expensive fresh compilation after building the compiler. It does not overwrite the paper artifact, and current options differ from the recorded 16.30-day run. Use the [saved provenance and replay recipe](Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing) for that historical comparison.
+The first command lists source-binding modules selected for refresh. The second command compiles the listing of record again (about 25 minutes and 9 GB after building the compiler); it does not overwrite the paper artifact, and its output has the md5 the paper point records in `listing.ref.json`. The earlier 16.30-day listing has its own [provenance and replay recipe](Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing).

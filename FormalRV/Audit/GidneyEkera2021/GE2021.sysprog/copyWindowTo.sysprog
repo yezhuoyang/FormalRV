@@ -1,5 +1,5 @@
-gadget copyWindowTo[data: 729*ctrl + 729, ancilla: 99875*qecParam50 + rv_anc, c: 758*qecParam50 + rv_ic + rv_qrec + 135*(qecParam50 - 1) + 135, syndrome: 19656*qecParam50 + rv_is + rv_qsyn + 78624*(qecParam50 - 1) + 78624](qecParam50, yBase, j, addrBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1773*((qecParam50 - 1)*(qecParam50 - (qecParam50 - 98 + 97))) + 171900 ns:
-  for 0 <= i < qecParam50 every 1773*(qecParam50 - (qecParam50 - 98 + 97)) ns:
+gadget copyWindowTo[data: 729*ctrl + 729, ancilla: 99875*qecParam50 + rv_anc, c: 758*qecParam50 + rv_ic + rv_qrec + 135*(qecParam50 - 1) + 135, syndrome: 19656*qecParam50 + rv_is + rv_qsyn + 78624*(qecParam50 - 1) + 78624](qecParam50, yBase, j, addrBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 1354*((qecParam50 - 1)*(qecParam50 - (qecParam50 - 128 + 127))) + 171900 ns:
+  for 0 <= i < qecParam50 every 1354*(qecParam50 - (qecParam50 - 128 + 127)) ns:
     @0 ns  request_ancilla  count=729  patch  ancilla[99875*i + rv_anc:99875*i + rv_anc + 728]
     for 0 <= rv_h2 < 729 every 0 ns:
       @250 ns  H  ancilla[99875*i + rv_anc + rv_h2]

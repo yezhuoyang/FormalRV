@@ -32,7 +32,7 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 `|Y+>` preparations are system requests with a preset error rate, charged as the paper charges the
 Clifford operations they stand for (one logical measurement's rounds at the memory rate).  At the
 paper's published rates `ge_budget` and `ge_value` give recovery a probability of at least
-`6.79·10⁻⁶` per run of the 16.30-day listing of record.
+`9.37·10⁻⁶` per run of the 14.23-day listing of record.
 -/
 
 set_option autoImplicit false
@@ -222,24 +222,24 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 /-! ## The bound at Gidney–Ekerå 2021's published rates
 
 `ge_budget` and `ge_value` are arithmetic on stated inputs, not proved here.  The run is the listing
-of record `GE2021.sysprog` with `Resource/Inputs/RuntimeGap/execution.inputs` (VM verdict
-`RESOURCE_VALIDATED`, `1,408,696,391,683,647 ns` = 16.30 days, peak `16,096,437` qubits,
-actual-services mode); its locations, from the VM's location counters, and their rates (the paper's
-error law, Sec. 2.13 and `anc/estimate_costs.py`):
-* `11,393,642,551,561,696` rounds of the maintained `d = 27` surface blocks (`1,175 ns` rounds), and
-  the other allocated qubit-time, `293,463,684,220,089,742,671` qubit-ns, in
-  `342,601,271,599,206` chunks of one block-round (`729` qubits, `1,175 ns`), `10⁻¹⁵` each;
+of record `GE2021.sysprog`, the paper point `Resource/Reports/PaperPoint`: the title-estimate machine
+`Resource/Inputs/RuntimeGap/paper_title.machine` and `Resource/Inputs/RuntimeGap/execution.inputs`;
+VM verdict `RESOURCE_VALIDATED` in default mode with `--require-specs`, `1,229,886,185,045,626 ns` =
+14.23 days, peak `17,737,805` qubits.  Its locations, from the VM's location counters, and their
+rates (the paper's error law, Sec. 2.13 and `anc/estimate_costs.py`):
+* `10,874,530,804,419,853` rounds of the maintained `d = 27` surface blocks (`1,075 ns` rounds),
+  and the other allocated qubit-time, `422,272,223,421,452,117,674` qubit-ns, in
+  `538,835,899,347,883` chunks of one block-round (`729` qubits, `1,075 ns`), `10⁻¹⁵` each;
 * `2,714,641,288` CCZ-type states and `90,785,625` `|T>` states at `5.44·10⁻¹¹` (the paper's
   `5.4323·10⁻¹¹` per CCZ or 2T state, rounded up);
-* `3,263,976,709` `|Y+>` preparations (the VM's `S` count; `S` occurs only in the recorded
-  listing's `|Y+>` encoder).  A `|Y+>` state is a system request with a preset error rate; the
-  paper charges every board cell every cycle whatever it does, so the operations a `|Y+>` state
-  stands for cost their rounds at the memory rate, and the preset is one logical measurement:
-  `d = 27` rounds of `10⁻¹⁵`.
+* `3,263,976,709` `|Y+>` preparations (the VM's `magic |Y+>` count: a `|Y+>` state is a system
+  request served by a factory contract with a preset error rate).  The paper charges every board
+  cell every cycle whatever it does, so the operations a `|Y+>` state stands for cost their rounds at
+  the memory rate, and the preset is one logical measurement: `d = 27` rounds of `10⁻¹⁵`.
 The noiseless bound is `1 − ehTail − 2^{−ehB} − E ≥ 0.9897` (`1 − ehTail − 2^{−ehB} ≥ 0.99` at the
 paper point, `PaperPointRequires.success_bound_at_point`, less the synthesis budget).  With these,
-`success_probability_printed` at `Λ = 11.889` gives recovery a probability of at least
-`6.79·10⁻⁶` per run (`ge_value`), so at most `1.48·10⁵` runs are expected
+`success_probability_printed` at `Λ = 11.567` gives recovery a probability of at least
+`9.37·10⁻⁶` per run (`ge_value`), so at most `1.07·10⁵` runs are expected
 (`expected_runs_printed`). -/
 
 noncomputable def geRateBlock : ℝ := 1 / 10 ^ 15
@@ -249,7 +249,7 @@ noncomputable def geRateY : ℝ := 27 / 10 ^ 15
 
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def geCaps : List ℝ :=
-  List.replicate (11393642551561696 + 342601271599206) geRateBlock ++
+  List.replicate (10874530804419853 + 538835899347883) geRateBlock ++
     List.replicate (2714641288 + 90785625) geRateMagic ++
     List.replicate 3263976709 geRateY
 
@@ -261,42 +261,42 @@ theorem ge_caps_mem : ∀ c ∈ geCaps, 0 ≤ c ∧ c < 1 := by
   · unfold geRateMagic; norm_num
   · unfold geRateY; norm_num
 
-/-- ★ **The budget of the recorded run's locations** is at most `11.889`. -/
-theorem ge_budget : (geCaps.map (fun q ↦ q / (1 - q))).sum ≤ 11889 / 1000 := by
+/-- ★ **The budget of the recorded run's locations** is at most `11.567`. -/
+theorem ge_budget : (geCaps.map (fun q ↦ q / (1 - q))).sum ≤ 11567 / 1000 := by
   rw [geCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
     budget_replicate, budget_replicate, budget_replicate]
   unfold geRateBlock geRateMagic geRateY
   norm_num
 
-/-- `exp(0.889) ≤ 2.4327`. -/
-theorem exp_889_le : Real.exp (889 / 1000) ≤ 24327 / 10000 := by
-  have hb := Real.exp_bound (x := 889 / 1000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
+/-- `exp(0.567) ≤ 1.7630`. -/
+theorem exp_567_le : Real.exp (567 / 1000) ≤ 17630 / 10000 := by
+  have hb := Real.exp_bound (x := 567 / 1000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
     (n := 10) (by norm_num)
   have hb2 := (abs_le.mp hb).2
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
   linarith
 
-/-- ★★ **The bound at the published rates**: `exp(−11.889) · s ≥ 6.79·10⁻⁶` for a noiseless bound
+/-- ★★ **The bound at the published rates**: `exp(−11.567) · s ≥ 9.37·10⁻⁶` for a noiseless bound
 `s ≥ 0.9897`. -/
 theorem ge_value (s : ℝ) (hs : 9897 / 10000 ≤ s) :
-    (679 : ℝ) / 10 ^ 8 ≤ Real.exp (-(11889 / 1000)) * s := by
-  have hpos : 0 < Real.exp (11889 / 1000) := Real.exp_pos _
-  have hE : Real.exp (11889 / 1000) ≤ 2.7182818286 ^ 11 * (24327 / 10000) := by
-    have e : Real.exp (11889 / 1000) = Real.exp 1 ^ 11 * Real.exp (889 / 1000) := by
+    (937 : ℝ) / 10 ^ 8 ≤ Real.exp (-(11567 / 1000)) * s := by
+  have hpos : 0 < Real.exp (11567 / 1000) := Real.exp_pos _
+  have hE : Real.exp (11567 / 1000) ≤ 2.7182818286 ^ 11 * (17630 / 10000) := by
+    have e : Real.exp (11567 / 1000) = Real.exp 1 ^ 11 * Real.exp (567 / 1000) := by
       rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
     rw [e]
     have h11 : Real.exp 1 ^ 11 ≤ 2.7182818286 ^ 11 :=
       pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 11
-    exact mul_le_mul h11 exp_889_le (Real.exp_pos _).le (by positivity)
-  have hK : (679 : ℝ) / 10 ^ 8 ≤ 9897 / 10000 * (Real.exp (11889 / 1000))⁻¹ := by
+    exact mul_le_mul h11 exp_567_le (Real.exp_pos _).le (by positivity)
+  have hK : (937 : ℝ) / 10 ^ 8 ≤ 9897 / 10000 * (Real.exp (11567 / 1000))⁻¹ := by
     rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (679 : ℝ) / 10 ^ 8 * Real.exp (11889 / 1000)
-        ≤ 679 / 10 ^ 8 * (2.7182818286 ^ 11 * (24327 / 10000)) :=
+    calc (937 : ℝ) / 10 ^ 8 * Real.exp (11567 / 1000)
+        ≤ 937 / 10 ^ 8 * (2.7182818286 ^ 11 * (17630 / 10000)) :=
           mul_le_mul_of_nonneg_left hE (by norm_num)
       _ ≤ 9897 / 10000 := by norm_num
   rw [Real.exp_neg]
-  calc (679 : ℝ) / 10 ^ 8 ≤ 9897 / 10000 * (Real.exp (11889 / 1000))⁻¹ := hK
-    _ ≤ (Real.exp (11889 / 1000))⁻¹ * s := by
+  calc (937 : ℝ) / 10 ^ 8 ≤ 9897 / 10000 * (Real.exp (11567 / 1000))⁻¹ := hK
+    _ ≤ (Real.exp (11567 / 1000))⁻¹ * s := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
 
 #verify_clean fault_clauses
@@ -305,7 +305,7 @@ theorem ge_value (s : ℝ) (hs : 9897 / 10000 ≤ s) :
 #verify_clean success_probability_fault
 #verify_clean ge_caps_mem
 #verify_clean ge_budget
-#verify_clean exp_889_le
+#verify_clean exp_567_le
 #verify_clean ge_value
 
 end FormalRV.Audit.GidneyEkera2021.Compilation
