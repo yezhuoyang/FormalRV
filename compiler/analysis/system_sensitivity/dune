@@ -1,12 +1,25 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model)
- (modes byte))
+ (modules service_model gap_attribution)
+ (modes byte)
+ (libraries zarith yojson))
 
 (executable
  (name export_curves)
  (modules export_curves)
+ (modes byte)
+ (libraries finite_service_sensitivity))
+
+(executable
+ (name export_attribution)
+ (modules export_attribution)
+ (modes byte)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(test
+ (name attribution_cases)
+ (modules attribution_cases)
  (modes byte)
  (libraries finite_service_sensitivity))
 
