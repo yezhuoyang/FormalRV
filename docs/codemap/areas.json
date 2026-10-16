@@ -918,6 +918,16 @@
     "inventory": "audit-papers"
   },
   {
+    "name": "Gidney2025 machine-parameter sensitivity (2026-10-15)",
+    "paths": "FormalRV/Audit/Gidney2025/Resource/{Tools/Sensitivity,Reports/Sensitivity_2026_10_15}/**",
+    "status": "active",
+    "level": "component",
+    "purpose": "One-at-a-time sweep of the machine of the listing of record (Inputs/Counterfactual_q1054k_guard_windows, 6.65 d) with the admission-controlled staged compiler at 815f6832: 23 inputs (17 machine fields, the two decoder-latency-function coefficients, three consistent pairs, classical memory), 176 settings, every time bound (145) a full VM resource validation. Tools/Sensitivity: sweep.py (machines, matched gadgets.sysspec ceilings, compile, bounds-only and full VM, the VM-set <service>-headroom loop), collect.py (figure data with the g25Caps success budget per setting), plot_sensitivity.py (the ResourceVC Fig. 3, SI atlas and tables), build_evidence.py. Reports/Sensitivity_2026_10_15: the figure data g25_sensitivity_2026_10_15.json and the notes README.md. Work directory compiler/_scratch/g25-sensitivity (gitignored). Not Resource/Sensitivity, which holds point_folder machine points only.",
+    "add_here": "A new Gidney2025 sweep: its scripts in Tools/Sensitivity, its data and notes in Reports/Sensitivity_<date>/.",
+    "entry_points": "Tools/Sensitivity/sweep.py, Tools/Sensitivity/plot_sensitivity.py",
+    "inventory": "audit-papers"
+  },
+  {
     "name": "Vanilla (textbook Shor reference)",
     "paths": "FormalRV/Audit/Vanilla/{Semantic,Resource}/**",
     "status": "core",
