@@ -1,9 +1,9 @@
 [
  {
   "session": "formalrv-bf (shot-count study, 2026-10-17)",
-  "lane": "Expected attempts at every hierarchy layer: OCaml evaluator of the printed .qppm shots line (exposure of each checked schedule and of each VM location block), T-state counts across layers, labels; semiclassical readout for GE2021/CainXu2026 only after coordinating with the owners of those programs",
-  "rule": "Active: analysis-only OCaml in system_sensitivity and ResourceVC receipts; no edits to other lanes' audit artifacts or Lean without their agreement",
-  "paths": "compiler/analysis/system_sensitivity/**, docs/codemap/areas.json, C:/Users/yezhu/Documents/ResourceVC/{main.tex,appendix_details.tex,README.md,main.pdf,appendix.pdf,figures/**}, compiler/_scratch/shot-count-20261017/**",
+  "lane": "Semiclassical-readout prototype for GE2021 and Cain-Xu, kept for its owners (docs/maintenance/SEMICLASSICAL_READOUT_HANDOFF_2026-10-17.md); the shot-count evaluator is committed (a7bf23aa, 038dbf11) and its code and ResourceVC claims are released",
+  "rule": "scratch in use: keep until the owners of the GE2021/Cain-Xu programs decide on the readout",
+  "paths": "compiler/_scratch/shot-count-20261017/{proto,proto_cx}/**",
   "since": "2026-10-17"
  },
  {
