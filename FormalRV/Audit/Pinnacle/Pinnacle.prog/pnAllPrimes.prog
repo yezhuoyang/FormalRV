@@ -1,0 +1,4 @@
+gadget pnAllPrimes[q: pnTop, c: cb + P*pnPrime](cb):
+  for 0 <= prime < P:
+    pnPrimeStep(prime, cb+prime*pnPrime) @ id()
+

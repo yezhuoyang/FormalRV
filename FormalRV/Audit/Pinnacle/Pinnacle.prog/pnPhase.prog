@@ -1,0 +1,4 @@
+gadget pnPhase[q: pnTop](w, addr, pp):
+  powerProduct(w//2, addr, pp) @ id()
+  powerProduct(w-w//2, addr+w//2, pp+2^(w//2)) @ id()
+

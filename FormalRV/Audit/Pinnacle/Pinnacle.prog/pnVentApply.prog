@@ -1,0 +1,6 @@
+gadget pnVentApply[q: pnTop, c: cb + width](w, width, pp, tOff, cb):
+  for 0 <= lo < 2^(w//2):
+    for 0 <= hi < 2^(w-w//2):
+      when ⊕ b < width . (c[cb+b] ∧ (T[tOff+lo+2^(w//2)*hi] >> b) % 2 = 1):
+        CZ(pp+lo, pp+2^(w//2)+hi)
+

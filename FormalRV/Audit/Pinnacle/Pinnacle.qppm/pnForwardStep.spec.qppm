@@ -1,0 +1,4 @@
+spec pnForwardStep:
+  requires pnTop ≤ dim
+  resource   { meas: (if w3 < ell-k·w3 then w3 else ell-k·w3)·6+(if w3 < ell-j·w3 then w3 else ell-j·w3)·6+(2^(2·w3)-1)·((ell+1)·6+(84+(ell+1)·6)+(2·w3)·19)+(if w3 < ell-k·w3 then w3 else ell-k·w3)·6+(if w3 < ell-j·w3 then w3 else ell-j·w3)·6+(ell+1-1)·106+(ell+1)·6+(ell+1-1)·48+(ell+1)·7+(6+(ell+1)·6)+(ell+1-1)·106+(ell+1)·6+(ell+1-1)·48+(ell+1)·6+7, frame: (if w3 < ell-k·w3 then w3 else ell-k·w3)·8+(if w3 < ell-j·w3 then w3 else ell-j·w3)·8+(ell+1)+(2^(2·w3)-1)·((ell+1)·8+(78+(ell+1)·8)+(2·w3)·23)+(if w3 < ell-k·w3 then w3 else ell-k·w3)·8+(if w3 < ell-j·w3 then w3 else ell-j·w3)·8+(ell+1-1)·108+(ell+1)·8+(ell+1-1)·64+(ell+1)·7+(8+(ell+1)·8)+(ell+1-1)·108+(ell+1)·8+(ell+1-1)·64+(ell+1)·8+6+1, magicT: (2^(2·w3)-1)·14+(ell+1-1)·14+(ell+1-1)·14, synthEps: 0 }
+

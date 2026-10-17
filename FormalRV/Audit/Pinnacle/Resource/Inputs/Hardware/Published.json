@@ -1,0 +1,52 @@
+{
+  "source": "https://arxiv.org/html/2602.11457v2",
+  "source_sections": ["III.4", "IV.1.2", "V.1/Table I", "V.2.1", "V.2.2", "V.2.3", "VI.2"],
+  "status": "Published architecture inputs; not a complete compiler machine or VM receipt",
+  "code_cycle_ns_at_microsecond_point": 1000,
+  "reaction_code_cycles": 10,
+  "configurations": [
+    {
+      "physical_error": 0.001,
+      "processing_code": [510, 16, 24],
+      "engine_code": [510, 16, 24],
+      "processing_block_physical_qubits": 1620,
+      "magic_engine_physical_qubits": 5430,
+      "injection_distance": 9,
+      "postselection_rounds": 2,
+      "logical_cycle_code_cycles": 26,
+      "nominal_engine_period_code_cycles": 26,
+      "rejection_probability": 0.1,
+      "rejection_probability_status": "Published estimate, not an exact measured probability",
+      "assumed_output_T_error": 1e-11,
+      "memory_port_physical_qubits": 150
+    },
+    {
+      "physical_error": 0.0001,
+      "processing_code": [254, 14, 16],
+      "engine_code": [126, 12, 10],
+      "processing_block_physical_qubits": 860,
+      "magic_engine_physical_qubits": 1807,
+      "injection_distance": 5,
+      "postselection_rounds": 1,
+      "logical_cycle_code_cycles": 18,
+      "nominal_engine_period_code_cycles": 18,
+      "rejection_probability": 0.02,
+      "rejection_probability_status": "Published extrapolated estimate; V.2.2 footnote",
+      "assumed_output_T_error": 1e-11,
+      "memory_port_physical_qubits": 88
+    }
+  ],
+  "unresolved_machine_inputs": [
+    "physical primitive durations consistent with the complete syndrome circuit",
+    "decoder count, job size, latency law and throughput",
+    "classical data and routing bandwidth",
+    "ancilla preparation service and concurrent gate capacity",
+    "shared-block magic-state delivery and rejected-attempt schedule"
+  ],
+  "non_equivalences": [
+    "A code-cycle duration is not a primitive measurement duration.",
+    "Reaction time is not by itself a complete decoder service contract.",
+    "Expected rejection-adjusted time is not a deterministic upper bound.",
+    "The shared GB magic engine is not a detached one-logical-qubit T factory."
+  ]
+}

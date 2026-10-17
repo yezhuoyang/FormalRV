@@ -1,0 +1,27 @@
+gadget prepMaskedP(W, p, flag):
+  for 0 <= mapLocal24 < W:
+    if (p >> mapLocal24) % 2 = 1:
+      prepare |Y+> -> anc[0+0+mapLocal24·3+0+0]
+      measure Z q[flag] X q[3·mapLocal24] Z anc[0+0+mapLocal24·3+0+0] -> m[mapLocal24·6]
+      measure X anc[0+0+mapLocal24·3+0+0] -> m[mapLocal24·6+1]
+      when m[mapLocal24·6]:
+        frame Z q[flag] X q[3·mapLocal24]
+      when m[mapLocal24·6+1]:
+        frame Z q[flag] X q[3·mapLocal24]
+      prepare |Y+> -> anc[0+0+mapLocal24·3+0+1]
+      measure Z q[flag] Z anc[0+0+mapLocal24·3+0+1] -> m[mapLocal24·6+2]
+      measure X anc[0+0+mapLocal24·3+0+1] -> m[mapLocal24·6+2+1]
+      when m[mapLocal24·6+2]:
+        frame Z q[flag]
+      when m[mapLocal24·6+2+1]:
+        frame Z q[flag]
+      frame Z q[flag]
+      prepare |Y+> -> anc[0+0+mapLocal24·3+0+2]
+      measure X q[3·mapLocal24] Z anc[0+0+mapLocal24·3+0+2] -> m[mapLocal24·6+4]
+      measure X anc[0+0+mapLocal24·3+0+2] -> m[mapLocal24·6+4+1]
+      when m[mapLocal24·6+4]:
+        frame X q[3·mapLocal24]
+      when m[mapLocal24·6+4+1]:
+        frame X q[3·mapLocal24]
+      frame X q[3·mapLocal24]
+

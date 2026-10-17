@@ -1,0 +1,9 @@
+gadget pnPrimeStep[q: pnTop, c: cb + pnPrime](prime, cb):
+  pnLoop1(prime*primeStride+offL1, cb) @ id()
+  gLoop2(D, ell, Pmod[prime]-1, 0, cb+pnL2) @ pnTri(pnA,pnD,pnB)
+  pnResidueForward(prime, cb+pnL3) @ id()
+  for 0 <= j < W4:
+    pnAccumulate(j, prime*primeStride+pnT4+2*j*2^w4, cb+pnL4+j*pnStep) @ id()
+  pnResidueReverse(prime, pnU3-pnL3, cb+pnU3) @ id()
+  gUnloop2(D, ell, Pmod[prime]-1, 0, cb+pnU2) @ pnTri(pnA,pnD,pnB)
+

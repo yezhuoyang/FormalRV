@@ -1,0 +1,10 @@
+spec pplWordFanout:
+  ∀ y < 2^W . ∀ s < 2 .
+  requires   0 < W  ∧  1 ≤ wordStride  ∧  T[tOff + m] < 2^W
+  ∧  ctrl < wordBase  ∧  wordBase + (wordStride * W) ≤ dim
+  assumes    {{ |s⟩_q[ctrl] ⊗ |y⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
+  ensures    {{ |s⟩_q[ctrl]
+  ⊗ |xorN(W, y, s * T[tOff + m])⟩_q[wordBase, wordBase + (wordStride * W) : wordStride) }}
+  outcomes   none
+  resource   { meas: W·6, frame: W·8, magicT: 0, synthEps: 0 }
+

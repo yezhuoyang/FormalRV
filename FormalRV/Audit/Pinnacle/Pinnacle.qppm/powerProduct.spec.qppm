@@ -1,0 +1,12 @@
+spec powerProduct:
+  ∀α .
+  requires  0 < k ∧ addrBase + k ≤ ppBase ∧ ppBase + 2^k ≤ dim
+  assumes   {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) *
+  (|z⟩_q[0, dim) ⊗ |a⟩_q[addrBase, addrBase + k)
+  ⊗ |0⟩_q[ppBase, ppBase + 2^k))) }}
+  ensures   {{ Σ z < 2^dim . (Σ a < 2^k . α(z + 2^dim*a) *
+  (|z⟩_q[0, dim) ⊗ |a⟩_q[addrBase, addrBase + k)
+  ⊗ |(Σ S < 2^k . ppSpec(k, a, S)*2^S)⟩_q[ppBase, ppBase + 2^k))) }}
+  outcomes  none
+  resource   { meas: 6+(k-1)·(6+(2^(k-1)-1)·42), frame: 9+(k-1)·(8+(2^(k-1)-1)·39), magicT: (k-1)·((2^(k-1)-1)·7), synthEps: 0 }
+

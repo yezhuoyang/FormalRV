@@ -17,7 +17,8 @@ flowchart LR
 | Gidney–Ekerå 2021 | Windowed arithmetic, carry runways and reaction-limited execution | [Paper guide](GidneyEkera2021/README.md) |
 | Gidney 2025 | Cheaper arithmetic with hot/cold storage | [Paper guide](Gidney2025/README.md) |
 | Cain–Xu 2026 | High-rate codes and parallel carry-lookahead arithmetic | [Paper guide](CainXu2026/README.md) |
-| Pinnacle 2026 (started) | GB-code architecture and parallel residue accumulation; currently an equation replay and component regression | [Milestone and remaining obligations](Pinnacle/README.md) |
+| Pinnacle 2026 (in progress) | GB-code architecture and residue accumulation; checked sparse code/gadget components, full pipeline open | [Implementation and remaining obligations](Pinnacle/README.md) |
+| Beverland et al. 2022 (in progress) | Recycled-window arithmetic without carry runways; PSSPC and complete machine mapping open | [Paper guide](Beverland2022/README.md) |
 
 One more study uses the same route in the other direction: [Vanilla Shor on the Gidney–Ekerå machine](Vanilla/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
 
@@ -32,7 +33,7 @@ A gap can belong to the paper, our implementation, or an unresolved interface be
 | Resource VM acceptance | A second implementation checks the listing against the supplied machine and budgets, within its documented scope. |
 | Analytical model | A calculation or hypothetical improvement; it is not an executed or admitted listing. |
 
-The three established reconstruction folders have authored source, generated stage folders, a README and two branches: **Semantic** for meaning and **Resource** for cost. The Pinnacle milestone does not yet have a full paper program or generated physical stages. A program stage is a folder with a `sources` build list; use the [shared stage reader](../../scripts/program_sources.py), not a recursive suffix search. The [compiler](../../compiler/README.md) and [VM](../../ftq_vm/README.md) guides explain the checking boundaries.
+The three established reconstruction folders have authored source, generated stage folders, a README and two branches: **Semantic** for meaning and **Resource** for cost. The two additions follow the same organization but do not yet have full-paper VM verdicts. Pinnacle has a serial source family, generated logical stage and checked sparse QEC components, with full physical integration open; Beverland has an authored parametric source and logical/ordinary-surface artifacts, with PSSPC and machine inputs open. A program stage is a folder with a `sources` build list; use the [shared stage reader](../../scripts/program_sources.py), not a recursive suffix search. The [compiler](../../compiler/README.md) and [VM](../../ftq_vm/README.md) guides explain the checking boundaries.
 
 ## Reproduce a check
 

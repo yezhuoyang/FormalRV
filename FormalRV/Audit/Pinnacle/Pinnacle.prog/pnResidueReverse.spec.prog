@@ -1,0 +1,2 @@
+spec pnResidueReverse:
+  requires pnTop ≤ dim

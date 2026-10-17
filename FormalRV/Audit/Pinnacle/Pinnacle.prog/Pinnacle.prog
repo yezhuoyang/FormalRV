@@ -1,0 +1,76 @@
+use ../Gidney2025/Gidney2025.prog/Gidney2025.prog
+use ../../Arithmetic/PowerProductLookup/powerproduct.prog/powerproduct.prog
+use ../../Arithmetic/PowerProductLookup/powerproduct.prog/pplConstantWrite.prog
+use ../../Arithmetic/PowerProductLookup/powerproduct.prog/pplConstantWrite.spec.prog
+use ../../Arithmetic/PowerProductLookup/powerproduct.prog/pplWordFanout.prog
+use ../../Arithmetic/PowerProductLookup/powerproduct.prog/pplWordFanout.spec.prog
+use ../../Arithmetic/PowerProductLookup/powerproduct.prog/pplCompactLookup.prog
+use ../../Arithmetic/PowerProductLookup/powerproduct.prog/pplCompactLookup.spec.prog
+use ../Gidney2025/Gidney2025.prog/accYSwapG.prog
+use ../Gidney2025/Gidney2025.prog/accYSwapG.spec.prog
+use ../Gidney2025/Gidney2025.prog/addConstNoCarry.prog
+use ../Gidney2025/Gidney2025.prog/addConstNoCarry.spec.prog
+use ../Gidney2025/Gidney2025.prog/conditionalAddPNC.prog
+use ../Gidney2025/Gidney2025.prog/conditionalAddPNC.spec.prog
+use ../Gidney2025/Gidney2025.prog/cxCascade.prog
+use ../Gidney2025/Gidney2025.prog/cxCascade.spec.prog
+use ../Gidney2025/Gidney2025.prog/finalCxCascade.prog
+use ../Gidney2025/Gidney2025.prog/finalCxCascade.spec.prog
+use ../Gidney2025/Gidney2025.prog/gGradientPrep.prog
+use ../Gidney2025/Gidney2025.prog/gGradientPrep.spec.prog
+use ../Gidney2025/Gidney2025.prog/gLoop2.prog
+use ../Gidney2025/Gidney2025.prog/gLoop2.spec.prog
+use ../Gidney2025/Gidney2025.prog/gLoop2Step.prog
+use ../Gidney2025/Gidney2025.prog/gLoop2Step.spec.prog
+use ../Gidney2025/Gidney2025.prog/gQftMeasure.prog
+use ../Gidney2025/Gidney2025.prog/gQftMeasure.spec.prog
+use ../Gidney2025/Gidney2025.prog/gQftStage.prog
+use ../Gidney2025/Gidney2025.prog/gQftStage.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop2.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop2.spec.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop2Step.prog
+use ../Gidney2025/Gidney2025.prog/gUnloop2Step.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyAddNoCarry.prog
+use ../Gidney2025/Gidney2025.prog/gidneyAddNoCarry.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyCompare.prog
+use ../Gidney2025/Gidney2025.prog/gidneyCompare.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyFirst.prog
+use ../Gidney2025/Gidney2025.prog/gidneyFirst.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyForward.prog
+use ../Gidney2025/Gidney2025.prog/gidneyForward.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyForwardProp.prog
+use ../Gidney2025/Gidney2025.prog/gidneyForwardProp.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyInterior.prog
+use ../Gidney2025/Gidney2025.prog/gidneyInterior.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyLast.prog
+use ../Gidney2025/Gidney2025.prog/gidneyLast.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasFirstRev.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasFirstRev.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasInteriorRev.prog
+use ../Gidney2025/Gidney2025.prog/gidneyMeasInteriorRev.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddBackRec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddBackRec.spec.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddSub.prog
+use ../Gidney2025/Gidney2025.prog/gidneyModAddSub.spec.prog
+use ../Gidney2025/Gidney2025.prog/mxDescending.prog
+use ../Gidney2025/Gidney2025.prog/mxDescending.spec.prog
+use ../Gidney2025/Gidney2025.prog/mzDescending.prog
+use ../Gidney2025/Gidney2025.prog/mzDescending.spec.prog
+use ../Gidney2025/Gidney2025.prog/powerProduct.prog
+use ../Gidney2025/Gidney2025.prog/powerProduct.spec.prog
+use ../Gidney2025/Gidney2025.prog/powerProductRelease.prog
+use ../Gidney2025/Gidney2025.prog/powerProductRelease.spec.prog
+use ../Gidney2025/Gidney2025.prog/prepConst.prog
+use ../Gidney2025/Gidney2025.prog/prepConst.spec.prog
+use ../Gidney2025/Gidney2025.prog/prepMaskedP.prog
+use ../Gidney2025/Gidney2025.prog/prepMaskedP.spec.prog
+
+params pnA, pnB, pnR, pnD, pnAcc, pnTop, pnStep, pnPrime
+params pnL2, pnL3, pnL4, pnU3, pnU2, pnTail, pnRead, pnRecords
+params pnT3Forward, pnT3Inverse, pnT3Subtract, pnT3Initial, pnT4
+map pnTri(a,b,c)(i) = (1-i%3)*(a+i//3) + ((i%3)%2)*(b+i//3) + ((i%3)//2)*(c+i//3)
+map pnRes(a,b,d,e)(i) = (1-i%3)*(a+i//3) + ((i%3)%2)*(b+i//3) + ((i%3)//2)*((1-(i//3)//(d-e-1))*(a+e+1+i//3) + ((i//3)//(d-e-1))*(b+e+1+(i//3-(d-e-1))))
+map pnAccumulator(a,b,c,d,f)(i) = (1-i%3)*(a+i//3) + ((i%3)%2)*((1-(i//3)//f)*(b+i//3) + ((i//3)//f)*(c+d-1)) + ((i%3)//2)*(c+i//3)
+map pnReadout(m,a,b,c)(i) = (1-i//m)*i + (i//m)*((1-(i-m)%3)*(a+(i-m)//3) + (((i-m)%3)%2)*(b+(i-m)//3) + (((i-m)%3)//2)*(c+(i-m)//3))
+
+map pnLookup(a,s,o,t,w)(i) = (1-(1-w//(i+1)))*(a+i) + ((1-w//(i+1))-(1-(2*w-1)//(i+1)))*(s+i-w) + (1-(2*w-1)//(i+1))*(o+t*(i-(2*w-1)))

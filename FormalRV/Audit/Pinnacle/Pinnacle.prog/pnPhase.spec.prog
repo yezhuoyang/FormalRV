@@ -1,0 +1,2 @@
+spec pnPhase:
+  requires pnTop ≤ dim

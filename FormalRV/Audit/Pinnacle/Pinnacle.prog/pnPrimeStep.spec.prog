@@ -1,0 +1,2 @@
+spec pnPrimeStep:
+  requires pnTop ≤ dim

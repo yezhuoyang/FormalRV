@@ -3,3 +3,5 @@ pplConstantWrite.prog
 pplWordFanout.prog
 pplConstantWrite.spec.prog
 pplWordFanout.spec.prog
+pplCompactLookup.prog
+pplCompactLookup.spec.prog

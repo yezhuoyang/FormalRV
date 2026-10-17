@@ -1,0 +1,16 @@
+spec cxCascade:
+  ∀α .
+  requires     0 < cStride ∧ 0 < tStride
+  ∧ (∀ i < n . cBase + cStride*i < dim ∧ tBase + tStride*i < dim)
+  ∧ (∀ i < n . ∀ j < n . cBase + cStride*i ≠ tBase + tStride*j)
+  assumes      {{ Σ z < 2^dim . (Σ x < 2^(2*n) . α(z + 2^dim*x)
+  * ( |z⟩_q[0, dim)
+  ⊗ |x % 2^n⟩_q[cBase, cBase + cStride*n : cStride)
+  ⊗ |x >> n⟩_q[tBase, tBase + tStride*n : tStride) )) }}
+  ensures      {{ Σ z < 2^dim . (Σ x < 2^(2*n) . α(z + 2^dim*x)
+  * ( |z⟩_q[0, dim)
+  ⊗ |x % 2^n⟩_q[cBase, cBase + cStride*n : cStride)
+  ⊗ |bitXor(n, x >> n, x % 2^n)⟩_q[tBase, tBase + tStride*n : tStride) )) }}
+  outcomes     none
+  resource   { meas: n·6, frame: n·8, magicT: 0, synthEps: 0 }
+

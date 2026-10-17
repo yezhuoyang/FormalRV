@@ -1,0 +1,8 @@
+spec prepMaskedP:
+  ∀ b < 2 . ∀ x < 2^W .
+  requires 3*W ≤ dim ∧ flag < dim ∧ (∀ i < W . flag ≠ 3*i)
+  assumes {{ |b⟩_q[flag] ⊗ |x⟩_q[0, 3*W : 3) }}
+  ensures {{ |b⟩_q[flag] ⊗ |bitXor(W, x, b*p)⟩_q[0, 3*W : 3) }}
+  outcomes none
+  resource   { meas: W·6, frame: W·8, magicT: 0, synthEps: 0 }
+

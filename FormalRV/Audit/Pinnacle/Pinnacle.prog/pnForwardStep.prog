@@ -1,0 +1,10 @@
+gadget pnForwardStep[q: pnTop, c: cb + pnStep](j, k, modulus, tOff, cb):
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+  pplCompactLookup(2*w3, ell+1, 0, 2*w3, 4*w3-1, 1, tOff, cb) @ pnLookup(pnB+ell+1,pnB+ell+1+2*w3,pnA,1,2*w3)
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+  gidneyModAddSub(ell, cb+2^(2*w3)-2*w3-1) @ pnRes(pnA,pnB,D,ell)
+  mxDescending(ell+1, pnA, 1, cb+2^(2*w3)-2*w3-1+ell) @ id()
+  gidneyModAddBackRec(ell, modulus, ell, cb+2^(2*w3)-2*w3-1+2*ell+1) @ pnRes(pnA,pnB,D,ell)
+

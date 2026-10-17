@@ -1,0 +1,8 @@
+spec gidneyForward:
+  ∀ x < 2^(3*n) .
+  requires   2 ≤ n  ∧  3*n ≤ dim
+  assumes    {{ |x⟩_q[0, 3*n) }}
+  ensures    {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
+  outcomes   none
+  resource   { meas: (n-1)·106+48, frame: (n-1)·108+47, magicT: (n-1)·14+7, synthEps: 0 }
+

@@ -1,0 +1,4 @@
+gadget gLoop2(D, cl, modulus, dlogBase, cb):
+  for 0 <= mapLocal8 < D-cl:
+    gLoop2Step(D-1-mapLocal8, cl, modulus, dlogBase, cb+mapLocal8·(2·D-2-mapLocal8)) @ id()
+

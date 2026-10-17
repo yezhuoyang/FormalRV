@@ -1,0 +1,195 @@
+gadget powerProduct(k, addrBase, ppBase):
+  frame X q[ppBase]
+  prepare |Y+> -> anc[0+0]
+  measure Z q[addrBase] X q[ppBase+1] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[addrBase] X q[ppBase+1]
+  when m[1]:
+    frame Z q[addrBase] X q[ppBase+1]
+  prepare |Y+> -> anc[0+1]
+  measure Z q[addrBase] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame Z q[addrBase]
+  when m[3]:
+    frame Z q[addrBase]
+  frame Z q[addrBase]
+  prepare |Y+> -> anc[0+2]
+  measure X q[ppBase+1] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame X q[ppBase+1]
+  when m[5]:
+    frame X q[ppBase+1]
+  frame X q[ppBase+1]
+  for 1 <= mapLocal18 < k:
+    prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+0]
+    measure Z q[addrBase+mapLocal18] X q[ppBase+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+0] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)]
+    measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+0] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+1]
+    when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)]:
+      frame Z q[addrBase+mapLocal18] X q[ppBase+2^(mapLocal18)]
+    when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+1]:
+      frame Z q[addrBase+mapLocal18] X q[ppBase+2^(mapLocal18)]
+    prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+1]
+    measure Z q[addrBase+mapLocal18] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+2]
+    measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+2+1]
+    when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+2]:
+      frame Z q[addrBase+mapLocal18]
+    when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+2+1]:
+      frame Z q[addrBase+mapLocal18]
+    frame Z q[addrBase+mapLocal18]
+    prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+2]
+    measure X q[ppBase+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+4]
+    measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+4+1]
+    when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+4]:
+      frame X q[ppBase+2^(mapLocal18)]
+    when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+4+1]:
+      frame X q[ppBase+2^(mapLocal18)]
+    frame X q[ppBase+2^(mapLocal18)]
+    for 1 <= mapLocal19 < 2^(mapLocal18):
+      prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+0]
+      measure Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+0] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+0] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42]:
+        frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+1]:
+        frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+1]
+      measure X q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+2]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+2+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+2]:
+        frame X q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+2+1]:
+        frame X q[ppBase+mapLocal19+2^(mapLocal18)]
+      frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |T> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+2]
+      measure Z q[ppBase+mapLocal19] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4+1]:
+        frame Z q[ppBase+mapLocal19]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4]:
+        prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+2+1]
+        measure Z q[ppBase+mapLocal19] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+2+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4+2]
+        measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+2+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4+2+1]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4+2]:
+          frame Z q[ppBase+mapLocal19]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+4+2+1]:
+          frame Z q[ppBase+mapLocal19]
+      prepare |T> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+5]
+      measure Z q[addrBase+mapLocal18] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+5] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+5] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8+1]:
+        frame Z q[addrBase+mapLocal18]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8]:
+        prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+5+1]
+        measure Z q[addrBase+mapLocal18] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+5+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8+2]
+        measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+5+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8+2+1]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8+2]:
+          frame Z q[addrBase+mapLocal18]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+8+2+1]:
+          frame Z q[addrBase+mapLocal18]
+      prepare |T> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+8]
+      measure Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+8] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+8] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12+1]:
+        frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12]:
+        prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+8+1]
+        measure Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+8+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12+2]
+        measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+8+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12+2+1]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12+2]:
+          frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+12+2+1]:
+          frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |T> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11]
+      measure Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+1]:
+        frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16]:
+        prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11+1]
+        measure Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+2]
+        measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+2+1]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+2]:
+          frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+2+1]:
+          frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18]
+      prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11+2]
+      measure Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+4]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+11+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+4+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+4]:
+        frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+16+4+1]:
+        frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18]
+      frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18]
+      prepare |T> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14]
+      measure Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+1]:
+        frame Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22]:
+        prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14+1]
+        measure Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+2]
+        measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+2+1]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+2]:
+          frame Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+2+1]:
+          frame Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14+2]
+      measure Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+4]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+14+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+4+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+4]:
+        frame Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+22+4+1]:
+        frame Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      frame Z q[ppBase+mapLocal19] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |T> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17]
+      measure Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+1]:
+        frame Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28]:
+        prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17+1]
+        measure Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+2]
+        measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+2+1]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+2]:
+          frame Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+2+1]:
+          frame Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17+2]
+      measure Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+4]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+17+2] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+4+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+4]:
+        frame Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+28+4+1]:
+        frame Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      frame Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |T> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+20]
+      measure Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+20] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+20] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34+1]:
+        frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34]:
+        prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+20+1]
+        measure Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+20+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34+2]
+        measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+20+1] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34+2+1]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34+2]:
+          frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+        when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+34+2+1]:
+          frame Z q[ppBase+mapLocal19] Z q[addrBase+mapLocal18] Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+23]
+      measure X q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+23] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+38]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+23] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+38+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+38]:
+        frame X q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+38+1]:
+        frame X q[ppBase+mapLocal19+2^(mapLocal18)]
+      prepare |Y+> -> anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+24]
+      measure Z q[ppBase+mapLocal19+2^(mapLocal18)] Z anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+24] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+40]
+      measure X anc[0+3+(mapLocal18-1)·(3+(2^(k-1)-1)·25)+3+(mapLocal19-1)·25+24] -> m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+40+1]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+40]:
+        frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+      when m[6+(mapLocal18-1)·(6+(2^(k-1)-1)·42)+6+(mapLocal19-1)·42+40+1]:
+        frame Z q[ppBase+mapLocal19+2^(mapLocal18)]
+

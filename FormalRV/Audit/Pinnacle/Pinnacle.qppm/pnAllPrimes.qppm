@@ -1,0 +1,4 @@
+gadget pnAllPrimes(cb):
+  for 0 <= mapLocal131 < P:
+    pnPrimeStep(mapLocal131, cb+mapLocal131·pnPrime) @ id()
+

@@ -1,0 +1,40 @@
+gadget pnReverseStep[q: pnTop, c: cb + pnStep](j, k, modulus, tOff, merge, oldTable, oldWord, oldWrap, cb):
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+  pplCompactLookup(2*w3, ell+1, 0, 2*w3, 4*w3-1, 1, tOff, cb) @ pnLookup(pnB+ell+1,pnB+ell+1+2*w3,pnA,1,2*w3)
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+  gidneyModAddSub(ell, cb+2^(2*w3)-2*w3-1) @ pnRes(pnA,pnB,D,ell)
+  mxDescending(ell+1, pnA, 1, cb+2^(2*w3)-2*w3-1+ell) @ id()
+  gidneyModAddBackRec(ell, modulus, ell, cb+2^(2*w3)-2*w3-1+2*ell+1) @ pnRes(pnA,pnB,D,ell)
+  when c[cb+2^(2*w3)-2*w3-1+3*ell+1]:
+    X(pnB+3*ell+3-D)
+  if merge != 0:
+    when c[cb-oldWrap]:
+      X(pnB+3*ell+3-D)
+  mzDescending(1, pnB+3*ell+3-D, 1, cb+2^(2*w3)-2*w3-1+3*ell+2) @ id()
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+  when c[cb+2^(2*w3)-2*w3-1+3*ell+2]:
+    pplCompactLookup(2*w3, ell+1, 0, 2*w3, 4*w3-1, 1, tOff+2^(2*w3), cb+pnStep//2) @ pnLookup(pnB+ell+1,pnB+ell+1+2*w3,pnA,1,2*w3)
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+  when c[cb+2^(2*w3)-2*w3-1+3*ell+2]:
+    for 0 <= b < ell+1:
+      X(pnB+b)
+    gidneyCompare(ell+1, cb+pnStep//2+2^(2*w3)-2*w3-1) @ pnRes(pnA,pnB,D,ell)
+    for 0 <= b < ell+1:
+      X(pnB+b)
+    mxDescending(ell+1, pnA, 1, cb+pnStep//2+2^(2*w3)-2*w3+ell) @ id()
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+  pnPhase(2*w3, pnB+ell+1, pnA) @ id()
+  pnVentApply(2*w3, ell+1, pnA, tOff, (cb+pnStep-2^(w3+1))-((cb+pnStep-2^(w3+1))-(cb+2^(2*w3)-2*w3-1+ell))) @ id()
+  pnVentApply(2*w3, ell+1, pnA, tOff+2^(2*w3), (cb+pnStep-2^(w3+1))-((cb+pnStep-2^(w3+1))-(cb+pnStep//2+2^(2*w3)-2*w3+ell))) @ id()
+  if merge != 0:
+    pnVentApply(2*w3, ell+1, pnA, oldTable, (cb+pnStep-2^(w3+1))-((cb+pnStep-2^(w3+1))-(cb-oldWord))) @ id()
+  powerProductRelease((2*w3)//2, pnB+ell+1, pnA, cb+pnStep-2^(w3+1)) @ id()
+  powerProductRelease((2*w3)-(2*w3)//2, pnB+ell+1+(2*w3)//2, pnA+2^((2*w3)//2), cb+pnStep-2^(w3+1)+2^((2*w3)//2)-(2*w3)//2-1) @ id()
+  cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
+  cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
+

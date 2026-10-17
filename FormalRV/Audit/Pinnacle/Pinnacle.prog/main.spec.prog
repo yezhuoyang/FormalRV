@@ -1,0 +1,45 @@
+spec pinnacleSerial:
+  requires 0 < P ∧ 24 ≤ f ∧ f ≤ 59 ∧ 18 ≤ ell ∧ ell ≤ 25
+           ∧ 2^(D-ell-1) ≤ m ∧ m < 2^(D-ell)
+           ∧ f + 3 ≤ D ∧ D ≤ 2*ell+2 ∧ 3*ell+4 ≤ 2*D
+           ∧ ell+4*w3 ≤ D ∧ 3*D ≤ m
+           ∧ 7 ≤ w1 ∧ w1 ≤ 8 ∧ w1 ≤ ell
+           ∧ 2 ≤ w3 ∧ w3 ≤ 6 ∧ 2*w3 ≤ ell
+           ∧ 2 ≤ w4 ∧ w4 ≤ 6 ∧ 2*w4-1 ≤ D
+           ∧ 2^(w3+1) ≤ D ∧ 2^(w4//2)+2^(w4-w4//2) ≤ D
+           ∧ 2^(w1//2) ≤ D ∧ 2^(w1-w1//2) ≤ D
+           ∧ W1 = (m+w1-1)//w1 ∧ W3a = (ell+w3-1)//w3
+           ∧ W3b = (ell+w3-1)//w3 ∧ W4 = (ell+w4-1)//w4
+           ∧ mx+my = m ∧ 1 ≤ mx ∧ 1 ≤ my ∧ 2 ≤ gradBits ∧ gradBits ≤ D
+           ∧ 0 < maskBits ∧ maskBits ≤ f ∧ 2^maskBits ≤ trunc ∧ trunc ≤ 2^f
+           ∧ pnAcc = m ∧ pnD = pnAcc+f ∧ pnR = pnD+D
+           ∧ pnA = pnR+ell ∧ pnB = pnA+D ∧ pnTop = pnB+D+1
+           ∧ pnStep = 8*(2^(2*w3)+2^w1+2^w4+8*D+2^(w3+1))
+           ∧ pnL2 = W1*pnStep ∧ pnL3 = pnL2+D*pnStep
+           ∧ pnL4 = pnL3+(W3a*W3b+W3a+2)*pnStep
+           ∧ pnU3 = pnL4+W4*pnStep
+           ∧ pnU2 = pnU3+(2*W3a*W3b+W3a+2)*pnStep
+           ∧ pnPrime = pnU2+D*pnStep ∧ pnTail = P*pnPrime
+           ∧ pnRead = pnTail+2*W1*pnStep+D
+           ∧ pnRecords = pnRead+f+mx+(mx-1)*(gradBits-1)+my+(my-1)*(gradBits-1)
+           ∧ pnTop ≤ dim ∧ pnRecords ≤ dim
+           ∧ (∀ prime < P . 2 ≤ Pmod[prime] ∧ Pmod[prime] < 2^ell
+                ∧ Pm1[prime] = Pmod[prime]-1
+                ∧ powMod(Gpr[prime],Pmod[prime]-1,Pmod[prime]) = 1)
+           ∧ (∀ prime < P+1 . ∀ j < W1 . ∀ a < 2^w1 .
+                pplAnfWord(w1,D,prime*primeStride+offL1+j*2^w1,a) = lookup1(P,mx,D,w1,prime,j,a))
+           ∧ (∀ prime < P . ∀ a < 2^(2*w3) .
+                pplAnfWord(2*w3,ell,prime*primeStride+pnT3Initial,a) = lookup3cVal(prime,a))
+           ∧ (∀ prime < P . ∀ j < W3a . ∀ k < W3b . ∀ a < 2^(2*w3) .
+                pplAnfWord(2*w3,ell+1,prime*primeStride+pnT3Forward+(j*W3b+k)*2^(2*w3),a) = (2^(ell+1)-((Pmod[prime]-lookup3aVal(w3,prime,j,k,a))%Pmod[prime]))%2^(ell+1))
+           ∧ (∀ prime < P . ∀ j < W3a . ∀ k < W3b . ∀ a < 2^(2*w3) .
+                pplAnfWord(2*w3,ell+1,prime*primeStride+pnT3Inverse+2*(j*W3b+k)*2^(2*w3),a) = (2^(ell+1)-(Pmod[prime]-lookup3aInvVal(w3,prime,j,k,a)))%2^(ell+1)
+                ∧ pplAnfWord(2*w3,ell+1,prime*primeStride+pnT3Inverse+(2*(j*W3b+k)+1)*2^(2*w3),a) = lookup3aInvVal(w3,prime,j,k,a))
+           ∧ (∀ prime < P . ∀ j < W3a . ∀ k < W3b . ∀ a < 2^(2*w3) .
+                pplAnfWord(2*w3,ell+1,prime*primeStride+pnT3Subtract+2*(j*W3b+k)*2^(2*w3),a) = (2^(ell+1)-lookup3aVal(w3,prime,j,k,a))%2^(ell+1)
+                ∧ pplAnfWord(2*w3,ell+1,prime*primeStride+pnT3Subtract+(2*(j*W3b+k)+1)*2^(2*w3),a) = (Pmod[prime]-lookup3aVal(w3,prime,j,k,a))%Pmod[prime])
+           ∧ (∀ prime < P . ∀ j < W4 . ∀ a < 2^w4 .
+                pplAnfWord(w4,f+1,prime*primeStride+pnT4+2*j*2^w4,a) = (2^(f+1)-((trunc-lookup4Val(w4,prime,j,a))%trunc))%2^(f+1)
+                ∧ pplAnfWord(w4,f+1,prime*primeStride+pnT4+(2*j+1)*2^w4,a) = 2^(f+1)-(trunc-(trunc-lookup4Val(w4,prime,j,a))%trunc))
+  assumes {{ |0⟩_q[0,dim) }}
+

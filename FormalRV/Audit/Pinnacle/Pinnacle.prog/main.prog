@@ -1,0 +1,12 @@
+program pinnacleSerial[q: pnTop, c: pnRecords]:
+  for 0 <= b < m:
+    H(b)
+  for 0 <= b < maskBits:
+    H(pnAcc+b)
+  pnAllPrimes(0) @ id()
+  pnTailPhase(pnTail) @ id()
+  mzDescending(f, pnAcc, 1, pnRead) @ id()
+  gGradientPrep(gradBits, m) @ pnReadout(m,pnD,pnA,pnB)
+  gQftMeasure(0, mx, m, gradBits, pnRead+f) @ pnReadout(m,pnD,pnA,pnB)
+  gQftMeasure(mx, my, m, gradBits, pnRead+f+mx+(mx-1)*(gradBits-1)) @ pnReadout(m,pnD,pnA,pnB)
+

@@ -1,0 +1,4 @@
+spec pnVentApply:
+  requires pnTop ≤ dim
+  resource   { meas: 2^(w/2)·(2^(w-w/2)·6), frame: 2^(w/2)·(2^(w-w/2)·8), magicT: 0, synthEps: 0 }
+

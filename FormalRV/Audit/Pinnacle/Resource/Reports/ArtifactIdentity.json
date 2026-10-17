@@ -1,0 +1,39 @@
+{
+  "captured_on": "2026-10-17",
+  "paper": "arXiv:2602.11457v2",
+  "scope": "Exact byte fingerprints of installed paper stages; explicitly LF-normalized shared/compiler source fingerprints. Not a semantic or resource verdict and not a complete external-input snapshot.",
+  "stages": {
+    "Pinnacle.prog": {
+      "joined_utf8_sha256": "33cf63112ac9139883f1b41db5a9c960ddf7c8ff76a2da4ae9d2750994d57edc",
+      "joined_utf8_bytes": 18432
+    },
+    "Pinnacle.qppm": {
+      "joined_utf8_sha256": "49195eb6a04dbb4e9b87bc811731e696fe291f4a85dcd123521493ef138d006a",
+      "joined_utf8_bytes": 11066784
+    }
+  },
+  "shared_lookup": {
+    "path": "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog",
+    "normalized_lf_utf8_sha256": "48a9e8f1ded461121fcd1dcd1ab11d7cab5501d52cd6c226878ce0a118173bba",
+    "normalized_lf_utf8_bytes": 11270
+  },
+  "mapping_implementation": [
+    {
+      "path": "compiler/lib/prog_to_qppm/map_inline.ml",
+      "normalized_lf_utf8_sha256": "b2359a7a50cce4c14d592b385dbd4b8c218588211b369ca9da214772aba58069"
+    },
+    {
+      "path": "compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml",
+      "normalized_lf_utf8_sha256": "4fbdbc095f7473a23c60c46c5ed5640f3dd5d2340f501690e1dd0b6af24ac879"
+    }
+  ],
+  "logical_generation": {
+    "driver": "prepare_mapped_qppm",
+    "inlined_calls": 169,
+    "visited_ast_nodes": 1863,
+    "toffoli_form": "TofOff: ordinary seven-T lowering; paper Jones four-T construction not implemented"
+  },
+  "full_qec_stage": null,
+  "system_stage": null,
+  "resource_vm_verdict": null
+}

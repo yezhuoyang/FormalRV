@@ -2,7 +2,8 @@
 
 [Bindings/Source.lean](Bindings/Source.lean) parses the authored source and states
 definition-equality bindings to the existing GE2021 multiplication, Cuccaro-adder, and
-coset-preparation gadget bodies. These equalities identify reused implementations; they
+coset-preparation gadget bodies. A separate presence fact ensures that all three
+named bodies exist in the parsed source. These equalities identify reused implementations; they
 do not themselves import or discharge every precondition of the existing semantic rows.
 
 The target is [FormalRV.Targets.Beverland2022](../../../Targets/Beverland2022.lean).

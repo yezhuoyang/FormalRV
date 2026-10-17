@@ -1,0 +1,3 @@
+gadget gidneyModAddSub(bits, cb):
+  gidneyAddNoCarry(bits+1, cb) @ id()
+

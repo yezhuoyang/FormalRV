@@ -7747,3 +7747,9 @@ macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
 ✔ [3717/3718] Built FormalRV.Audit.Beverland2022.Semantic.Bindings.Source (180s)
 ✔ [3718/3718] Built FormalRV.Targets.Beverland2022 (23s)
 Build completed successfully (3718 jobs).
+
+Final integration receipt (2026-10-17):
+command: lake build FormalRV.Targets.Pinnacle FormalRV.Targets.Beverland2022
+exit_code: 0
+jobs: 3726
+Both targets include nonvacuous parsed-gadget presence facts.

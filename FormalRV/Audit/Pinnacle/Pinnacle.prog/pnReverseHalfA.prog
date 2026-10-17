@@ -1,0 +1,4 @@
+gadget pnReverseHalfA[q: pnTop, c: cb + W3b*pnStep](prime, j, cb):
+  for 0 <= v < W3b:
+    pnReverseStep(j, W3b-1-v, Pmod[prime], prime*primeStride+pnT3Inverse+2*(j*W3b+W3b-1-v)*2^(2*w3), 0, 0, 0, 0, cb+v*pnStep) @ id()
+

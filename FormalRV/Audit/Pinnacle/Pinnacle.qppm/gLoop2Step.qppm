@@ -1,0 +1,4 @@
+gadget gLoop2Step(n, cl, modulus, dlogBase, cb):
+  addConstNoCarry(n+1, 2^(n+1)-modulus·2^(n-cl), cb) @ shift(dlogBase)
+  conditionalAddPNC(n, 3·n+1, modulus·2^(n-cl), cb+n) @ shift(dlogBase)
+

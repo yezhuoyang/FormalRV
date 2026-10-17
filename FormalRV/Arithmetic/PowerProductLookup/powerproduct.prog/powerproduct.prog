@@ -8,3 +8,9 @@ define popc(n, x)      = Σ b < n . bit(x, b)
 define xorN(0, x, y)   = 0
 define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
 
+
+define pplSubset(0, m, x) = 1
+define pplSubset(k+1, m, x) = pplSubset(k, m, x) * (1 - bit(m, k) + bit(m, k) * bit(x, k))
+define pplAnfWord(w, W, tOff, x) = Σ j < W . (((Σ m < 2^w . pplSubset(w, m, x) * bit(T[tOff + m], j)) % 2) * 2^j)
+
+map pplId()(i) = i

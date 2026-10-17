@@ -1,0 +1,15 @@
+spec mxDescending:
+  ∀ mr < 2^W . ∀α . ∀β .
+  requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+  ∧ cb + W ≤ dim
+  ∧ (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+  ∧ top ≤ cb
+  assumes      {{ Σ z < 2^dim . (α(z)*mxClean(W, base, stride, cb, z)) *
+  |z + mxPut(W, base, stride, β(z))⟩_q[0, dim) }}
+  ensures      {{ Σ z < 2^dim .
+  (α(z)*mxClean(W, base, stride, cb, z)*mxSign(W, mr, β(z))/sqrt(2^W)) *
+  |z + mxPut(W, cb, 1, mr)⟩_q[0, dim) }}
+  given c[cb-top, cb+W-top) = mr
+  outcomes     Pr[ c[cb-top, cb+W-top) = mr ] = 1 / 2^W
+  resource   { meas: W·7, frame: W·7, magicT: 0, synthEps: 0 }
+

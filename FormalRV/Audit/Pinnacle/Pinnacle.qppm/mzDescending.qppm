@@ -1,0 +1,6 @@
+gadget mzDescending(W, base, stride, cb):
+  for 0 <= mapLocal17 < W:
+    measure Z q[base+stride·mapLocal17] -> c[cb+mapLocal17]
+    when c[cb+mapLocal17]:
+      frame X q[base+stride·mapLocal17]
+

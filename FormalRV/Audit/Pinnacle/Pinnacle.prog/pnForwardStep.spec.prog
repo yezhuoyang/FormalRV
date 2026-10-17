@@ -1,0 +1,2 @@
+spec pnForwardStep:
+  requires pnTop ≤ dim

@@ -1,46 +1,20 @@
 # Pinnacle finite code inputs
 
-[PinnacleCodes.codes](PinnacleCodes.codes) contains the five generalized bicycle
-codes in Table I of [Pinnacle, arXiv:2602.11457v2](https://arxiv.org/html/2602.11457v2).
-It uses the existing `codes:` declaration syntax read by the QEC parser. The
-`.codes` extension identifies a declarations-only catalog; it introduces no new
-language and is not a generated program stage.
+[PinnacleCodes.codes](PinnacleCodes.codes) contains all five generalized bicycle codes in Table I of [Pinnacle v2](https://arxiv.org/html/2602.11457v2). It uses the existing `codes:` declaration syntax. This declarations-only catalog introduces no language and is not a program stage.
 
-The stabilizers are exactly the cyclic supports in Section V.1, Eqs. (gb-sx,
-gb-sz), using the Table I lift and polynomial supports. Physical indices are
-`L_j = j` and `R_j = lift + j`. Every X check is listed before every Z check,
-including redundant check rows. The five data-code parameters are
-`[[30,8,4]]`, `[[62,10,6]]`, `[[126,12,10]]`, `[[254,14,16]]`, and
-`[[510,16,24]]`; the first number counts data qubits, not syndrome ancillas or
-the architecture's complete footprint.
+The stabilizers are the cyclic supports in Section V.1, Eqs. (gb-sx, gb-sz), with physical indices `L_j=j` and `R_j=lift+j`. Every X check precedes every Z check, including redundant checks. The data-code parameters are `[[30,8,4]]`, `[[62,10,6]]`, `[[126,12,10]]`, `[[254,14,16]]`, and `[[510,16,24]]`. These sizes exclude syndrome ancillas and architecture overhead.
 
-The OCaml producer reuses `Pinnacle.codes` and the existing
-`Surgery_algebra` row-reduction, null-space, rank and solver functions. It chooses
-a deterministic basis of `ker(Hz)/row(Hx)` and solves for paired Z representatives.
-The existing `Code.check_wf` then checks the complete declaration: row bounds,
-commutation, signed consistency, stabilizer rank and every logical pairing. The
-generated text is read back through `Qppm_parse.parse_file`, using the same
-`parse_codes_block` function as the QEC reader, and compared exactly with the
-original declarations. The full QEC program reader correctly refuses a catalog
-without a program; no dummy workload is inserted to satisfy it.
-[The evidence report](../Reports/PinnacleCodes.json)
-records the resulting dimensions and checks.
+For distances 6, 10, 16 and 24, the logical representatives now come from the four published sparse seed orbits in [Webster, Smith and Cohen v1, Appendix A](https://arxiv.org/html/2511.15989v1#A1). The producer chooses a complete paired basis, with the first `k/2` labels in sector L and the last `k/2` in sector R. Every nonidentity X-only or Z-only product in a sector has exactly one cyclic seed representative, checked through its logical coordinates. Distance 4 retains the deterministic algebraic basis because that appendix supplies no sparse seed set for it.
 
-The stated distances are **not proved** by these checks. The generated logical
-basis is an arbitrary algebraic basis, not the paper's sparse cyclic basis. It
-does not establish the paper's gadget and bridge sizes, distance-preserving
-extraction, decoder performance, magic-state fidelity, or RSA resource claim.
-No physical schedule or VM admission is asserted for this catalog.
+The OCaml producer reuses `Pinnacle.codes` and `Surgery_algebra`. The independent existing `Code.check_wf` checks bounds, commutation, signed consistency, stabilizer rank and every logical pairing. The generated catalog is read back through the shared QEC/QPPM code parser and compared exactly. [PinnacleCodes.json](../Reports/PinnacleCodes.json) records the seed supports and complete cyclic-coordinate maps.
 
-To regenerate from `compiler/` with the OCaml toolchain available:
+These checks do not prove the stated code distances, noisy extraction performance, decoder accuracy or the RSA resource claim. The separate [sparse gadget components](../QEC/README.md) add explicit graph, bridge and split-frame witnesses. Neither this catalog nor those components constitute a complete paper QEC program or VM admission.
+
+From `compiler/` with the OCaml toolchain available:
 
 ```text
-dune exec analysis/system_sensitivity/pinnacle_code_cases.exe
-dune exec analysis/system_sensitivity/export_pinnacle_codes.exe -- ../FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes ../FormalRV/Audit/Pinnacle/Resource/Reports/PinnacleCodes.json
+dune exec analysis/system_sensitivity/pinnacle_code_cases.exe -- --gadgets
+dune exec analysis/system_sensitivity/export_pinnacle_codes.exe -- ../FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes ../FormalRV/Audit/Pinnacle/Resource/Reports/PinnacleCodes.json ../FormalRV/Audit/Pinnacle/Resource/QEC/SparseGadgets.json
 ```
 
-The regression checks all five declarations and their parser roundtrip, and
-requires the existing checker to reject both a changed logical pairing and an
-incorrect declared dimension. The producer and regression live in
-`compiler/analysis/system_sensitivity/`; neither changes the compiler grammar or
-adds a second finite-field evaluator.
+The regressions include corrupted logical pairings, changed dimensions, broken seeds, missing measurements and altered split-frame signs. All evaluators remain OCaml and reuse the existing algebra and compiler APIs.

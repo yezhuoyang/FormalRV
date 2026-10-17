@@ -1,0 +1,2 @@
+spec pnAccumulate:
+  requires pnTop ≤ dim

@@ -28,13 +28,20 @@
     "proved": [
       "beverland_reused_multiplication",
       "beverland_reused_adder",
-      "beverland_reused_coset_preparation"
+      "beverland_reused_coset_preparation",
+      "beverland_reused_gadgets_present"
     ],
-    "proof_scope": "definition equality of imported gadget bodies only",
+    "proof_scope": "presence and definition equality of imported gadget bodies only",
     "top_level_semantic_composition": "open",
     "receipt": "LeanBuild.log",
     "post_include_correction_source_check_exit_code": 0,
-    "post_include_correction_receipt": "LeanSourceCheck.log"
+    "post_include_correction_receipt": "LeanSourceCheck.log",
+    "final_joint_build": {
+      "command": "lake build FormalRV.Targets.Pinnacle FormalRV.Targets.Beverland2022",
+      "exit_code": 0,
+      "jobs": 3726,
+      "includes_presence_fact": true
+    }
   },
   "system_lowering": {
     "status": "refused",

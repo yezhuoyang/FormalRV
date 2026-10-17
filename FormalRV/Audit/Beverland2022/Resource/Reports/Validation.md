@@ -10,6 +10,7 @@ The target is the gate-based nanosecond, physical-error `10^-4` RSA-2048 point o
 | Stage-folder conversion | Existing shared converter retained byte-identical joined text |
 | Lean source bindings | `lake env lean Semantic/Bindings/Source.lean` passed, exit 0; three definitional-equality reuse theorems |
 | Lean dedicated build target | `lake build FormalRV.Targets.Beverland2022` passed, exit 0, 3,718 jobs; receipt in `LeanBuild.log` |
+| Final joint Lean build | Pinnacle and Beverland targets passed together, exit 0, 3,726 jobs, including presence facts preventing vacuous reuse equalities |
 | Production system lowering | Refused: `missing required machine input react`; exit 1 |
 | Resource VM | Not run: no admitted system listing or complete concrete inputs |
 

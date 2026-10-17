@@ -1,0 +1,2 @@
+spec pnReverseHalfA:
+  requires pnTop ≤ dim

@@ -6,6 +6,7 @@ import FormalRV.Targets.CainXu2026
 import FormalRV.Targets.Vanilla
 import FormalRV.Targets.AuditShared
 import FormalRV.Targets.Beverland2022
+import FormalRV.Targets.Pinnacle
 
 /-!
 # Build target `FormalRV.Targets.All`

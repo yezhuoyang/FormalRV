@@ -1,0 +1,26 @@
+gadget cxCascade(n, cStride, cBase, tStride, tBase):
+  for 0 <= mapLocal4 < n:
+    prepare |Y+> -> anc[0+0+mapLocal4·3+0]
+    measure Z q[cBase+cStride·mapLocal4] X q[tBase+tStride·mapLocal4] Z anc[0+0+mapLocal4·3+0] -> m[mapLocal4·6]
+    measure X anc[0+0+mapLocal4·3+0] -> m[mapLocal4·6+1]
+    when m[mapLocal4·6]:
+      frame Z q[cBase+cStride·mapLocal4] X q[tBase+tStride·mapLocal4]
+    when m[mapLocal4·6+1]:
+      frame Z q[cBase+cStride·mapLocal4] X q[tBase+tStride·mapLocal4]
+    prepare |Y+> -> anc[0+0+mapLocal4·3+1]
+    measure Z q[cBase+cStride·mapLocal4] Z anc[0+0+mapLocal4·3+1] -> m[mapLocal4·6+2]
+    measure X anc[0+0+mapLocal4·3+1] -> m[mapLocal4·6+2+1]
+    when m[mapLocal4·6+2]:
+      frame Z q[cBase+cStride·mapLocal4]
+    when m[mapLocal4·6+2+1]:
+      frame Z q[cBase+cStride·mapLocal4]
+    frame Z q[cBase+cStride·mapLocal4]
+    prepare |Y+> -> anc[0+0+mapLocal4·3+2]
+    measure X q[tBase+tStride·mapLocal4] Z anc[0+0+mapLocal4·3+2] -> m[mapLocal4·6+4]
+    measure X anc[0+0+mapLocal4·3+2] -> m[mapLocal4·6+4+1]
+    when m[mapLocal4·6+4]:
+      frame X q[tBase+tStride·mapLocal4]
+    when m[mapLocal4·6+4+1]:
+      frame X q[tBase+tStride·mapLocal4]
+    frame X q[tBase+tStride·mapLocal4]
+

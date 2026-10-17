@@ -1,0 +1,98 @@
+open Formalrv_compile
+open Gexpr
+open Prog
+
+let require label b = if not b then failwith ("map-inline: " ^ label)
+let v x = Var x
+let gadget name params body =
+  {dname=name;dparams=params;dwidth=Lit 1000;dcwidth=Lit 1000;dbody=body}
+let bank_map =
+  let rail=Mod(v idx_var,Lit 3) and bit=Div(v idx_var,Lit 3) in
+  MGen(Add(Mul(Sub(Lit 1,rail),Add(v "a",bit)),
+    Add(Mul(Mod(rail,Lit 2),Add(v "b",bit)),Mul(Div(rail,Lit 2),Add(v "c",bit)))))
+let mapped = gadget "mapped" ["n";"a";"b";"c";"rec"]
+  (CCall("inner",[v "n";v "rec"],bank_map))
+let inner = gadget "inner" ["n";"rec"]
+  (CForRange("i",Lit 0,v "n",
+    CSeq(CCCX(Mul(Lit 3,v "i"),Add(Mul(Lit 3,v "i"),Lit 1),
+      Add(Mul(Lit 3,v "i"),Lit 2)),
+      CSeq(CMeasure(Add(Mul(Lit 3,v "i"),Lit 2),Add(v "rec",v "i")),
+        CCif(Add(v "rec",v "i"),CX_(Mul(Lit 3,v "i")))))))
+let extract file args =
+  let options={Source_events.unitary_options with unitary_only=false} in
+  let out=Source_events.extract options ~arrays:(fun _ _ -> None) file
+    ~gadget:"mapped" ~arguments:(List.map (fun n -> Source_events.Value n) args) in
+  Array.map (fun (e:Source_events.event) -> e.gate,e.quantum,e.reads,e.writes) out.events
+let refuses label f =
+  match f () with _ -> failwith ("map-inline: did not refuse " ^ label)
+  | exception Map_inline.Refused _ -> ()
+
+let () =
+  let original={empty_prog_file with fgadgets=[mapped;inner]} in
+  let normalized,r=Map_inline.apply original in
+  require "mapped call was expanded" (r.inlined_calls=1);
+  for n=1 to 12 do
+    let args=[n;0;50;100;200] in
+    require "three banks and record addresses agree" (extract original args=extract normalized args)
+  done;
+  (* The caller's i is frozen in the actual and map, while the callee binds i. *)
+  let inner=gadget "inner" ["n";"rec"]
+    (CForRange("i",Lit 0,Lit 3,CX_(Add(v "n",v "i")))) in
+  let mapped=gadget "mapped" ["n";"a";"b";"c";"rec"]
+    (CForRange("i",Lit 1,v "n",CCall("inner",[v "i";v "rec"],
+      MGen(Add(Mul(v idx_var,Lit 2),v "i"))))) in
+  let capture={empty_prog_file with fgadgets=[mapped;inner]} in
+  let normalized,_=Map_inline.apply capture in
+  for n=2 to 12 do require "caller and callee binder capture"
+    (extract capture [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  let inner=gadget "inner" ["n";"rec"]
+    (CEmbed(Lit 7,CX_(Sum("i",Lit 2,Add(v "n",v "i"))))) in
+  let sums={capture with fgadgets=[mapped;inner]} in
+  let normalized,_=Map_inline.apply sums in
+  for n=2 to 9 do require "sum binder and nested embedding"
+    (extract sums [n;0;0;0;0]=extract normalized [n;0;0;0;0]) done;
+  (* A callee's free file parameter must not inherit a same-named caller
+     formal or loop binder. Source_events deliberately has no global-value
+     environment, so assert the exact residual expression here. *)
+  let global_inner=gadget "global_inner" [] (CH(v "global_n")) in
+  let global_caller=gadget "global_caller" ["global_n"]
+    (CForRange("global_n",Lit 0,Lit 2,
+      CCall("global_inner",[],MGen(Mul(v idx_var,Lit 2))))) in
+  let global_file={empty_prog_file with fparams=["global_n"];
+    fgadgets=[global_caller;global_inner]} in
+  let normalized,_=Map_inline.apply global_file in
+  require "callee globals escape caller lexical aliases"
+    (match (List.hd normalized.fgadgets).dbody with
+     | CForRange(_,Lit 0,Lit 2,CH(Mul(Var "global_n",Lit 2))) -> true
+     | _ -> false);
+  (* Negative control: the production fallback formerly treating a non-affine
+     index expression as an offset cannot pass this source-event comparison. *)
+  let bad={original with fgadgets=[{(List.hd original.fgadgets) with
+    dbody=CCall("inner",[v "n";v "rec"],MGen(Add(v idx_var,v "a")))};
+    List.nth original.fgadgets 1]} in
+  require "bad affine surrogate detected"
+    (extract original [3;0;50;100;200] <> extract bad [3;0;50;100;200]);
+  let affine_file={empty_prog_file with fgadgets=[gadget "plain" [] (CX_(Lit 2))]} in
+  require "affine file byte-level AST identity" (fst(Map_inline.apply affine_file)=affine_file);
+  refuses "table map" (fun () -> Map_inline.apply {original with fgadgets=
+    [{(List.hd original.fgadgets) with dbody=CCall("inner",[Lit 1;Lit 0],MTable [Lit 0])};
+     List.nth original.fgadgets 1]});
+  refuses "mapped recursion" (fun () -> Map_inline.apply {empty_prog_file with fgadgets=
+    [gadget "recursive" [] (CCall("recursive",[],MGen(Mul(v idx_var,Lit 2))))]});
+  refuses "node limit" (fun () -> Map_inline.apply ~node_limit:1 original);
+  (* The actual imported arithmetic is checked through the shared stage reader;
+     this test checks placements and record wiring, not its semantic theorem. *)
+  let rec find_root dir =
+    let p=Filename.concat dir "FormalRV/Audit/Gidney2025/Gidney2025.prog" in
+    if Sys.file_exists p then p else
+    let parent=Filename.dirname dir in
+    if parent=dir then failwith "cannot locate Gidney source" else find_root parent in
+  let source=Progc.load_prog(find_root(Sys.getcwd())) |> Prog.parse_file in
+  let wrapper=gadget "mapped" ["n";"a";"b";"c";"rec"]
+    (CCall("gidneyAddNoCarry",[v "n";v "rec"],bank_map)) in
+  let source={source with fgadgets=wrapper::source.fgadgets} in
+  let source=Progc.elaborate source in
+  let normalized,_=Map_inline.apply source in
+  for n=2 to 24 do require "shared measured adder placement"
+    (extract source [n;0;50;100;200]=extract normalized [n;0;50;100;200]) done;
+  Printf.printf "Map normalization: finite source-event, record, capture and refusal checks passed.\n"

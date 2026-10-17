@@ -1,0 +1,2 @@
+spec pnReverseRounds:
+  requires pnTop ≤ dim

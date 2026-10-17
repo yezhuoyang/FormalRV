@@ -21,6 +21,11 @@ prog_env bvGadgets from "FormalRV/Audit/Beverland2022/Beverland2022.prog"
 prog_def bvProgram from "FormalRV/Audit/Beverland2022/Beverland2022.prog"
 qparmspec_defs bvDefs from "FormalRV/Audit/Beverland2022/Beverland2022.prog"
 
+/-- Each body named by the reuse equalities below is present in the parsed source. -/
+theorem beverland_reused_gadgets_present :
+    ["gMultiplicationRwLoaded", "relocAdder", "cosetPrepFromZero"].all
+      (fun name => (bvGadgets.find? (fun d => d.name == name)).isSome) = true := rfl
+
 /-- Imported arithmetic is the existing GE2021 arithmetic, with no copied implementation. -/
 theorem beverland_reused_multiplication :
     bvGadgets.find? (fun d => d.name == "gMultiplicationRwLoaded") =

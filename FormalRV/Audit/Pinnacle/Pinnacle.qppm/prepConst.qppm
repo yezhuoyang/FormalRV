@@ -1,0 +1,5 @@
+gadget prepConst(W, d):
+  for 0 <= mapLocal23 < W:
+    if (d >> mapLocal23) % 2 = 1:
+      frame X q[3·mapLocal23]
+

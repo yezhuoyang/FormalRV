@@ -1,0 +1,24 @@
+gadget gQftStage(base, k, mb):
+  prepare |Y+> -> anc[0+0]
+  measure Z q[base+k] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[base+k]
+  when m[1]:
+    frame Z q[base+k]
+  prepare |Y+> -> anc[0+1]
+  measure X q[base+k] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[base+k]
+  when m[3]:
+    frame X q[base+k]
+  prepare |Y+> -> anc[0+2]
+  measure Z q[base+k] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame Z q[base+k]
+  when m[5]:
+    frame Z q[base+k]
+  measure Z q[base+k] -> c[mb]
+

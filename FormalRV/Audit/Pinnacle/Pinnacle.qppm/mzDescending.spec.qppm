@@ -1,0 +1,12 @@
+spec mzDescending:
+  ∀ x < 2^W . ∀α .
+  requires     0 < stride ∧ (∀ k < W . base + stride*k < dim)
+  ∧ cb + W ≤ dim
+  ∧  (∀ i < W . ∀ j < W . base + stride*i ≠ cb + j)
+  assumes      {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim) ⊗ |0⟩_q[cb, cb + W)
+  ⊗ |x⟩_q[base, base + stride*W : stride)) }}
+  ensures      {{ Σ z < 2^dim . α(z) * (|z⟩_q[0, dim) ⊗ |x⟩_q[cb, cb + W)
+  ⊗ |0⟩_q[base, base + stride*W : stride)) }}
+  outcomes     Pr[ c[cb, cb + W) = x ] = 1
+  resource   { meas: W, frame: W, magicT: 0, synthEps: 0 }
+

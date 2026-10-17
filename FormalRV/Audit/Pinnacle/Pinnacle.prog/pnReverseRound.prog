@@ -1,0 +1,8 @@
+gadget pnReverseRound[q: pnTop, c: cb + 2*W3b*pnStep](prime, j, forwardBack, cb):
+  pnReverseHalfA(prime, j, cb) @ id()
+  for 0 <= b < ell:
+    when c[cb-forwardBack+(1+W3a*W3b+j)*pnStep+b]:
+      Z(pnB+b)
+  accYSwapG(ell, pnR, 1, pnB, 1) @ id()
+  pnReverseHalfB(prime, j, forwardBack+W3b*pnStep, cb+W3b*pnStep) @ id()
+

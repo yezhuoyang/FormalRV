@@ -1,0 +1,60 @@
+# Implementation validation — 2026-10-17
+
+[Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
+[Sparse QEC evidence](../QEC/README.md)
+
+This is an incomplete full-stack audit of Pinnacle v2. The installed serial
+source family and the checked physical measurement components are substantial
+parts of the implementation, but they are not yet one verified full-paper
+execution. No new language syntax is used.
+
+[ArtifactIdentity.json](ArtifactIdentity.json) records exact joined-byte paper-stage
+fingerprints and explicitly LF-normalized shared/compiler-source fingerprints.
+It is a provenance record, not a verification certificate or a complete concrete
+input snapshot.
+
+| Check | Result and boundary |
+|---|---|
+| Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
+| Lean targets | `FormalRV.Targets.Pinnacle` and `FormalRV.Targets.Beverland2022` build successfully together (3,726 jobs); source-name presence and body-reuse facts are checked, not full-program correctness |
+| Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |
+| Map regressions | Measured-adder placements, record addresses, nested scope, shadowed globals, affine identity and explicit refusals pass; no general Lean pass theorem |
+| Compact measured lookup | 10,240 signed Kraus-column cases pass; widths 1–8 count/space checks and a missing-phase negative control pass; no general lookup theorem |
+| Finite GB code catalog | Five actual code families; sparse published cyclic seeds at distances 6, 10, 16 and 24; complete logical pairing/orbit checks pass |
+| Sparse gadgets | All 12 distance-10/16/24 seed gadgets pass exact expansion, commutation, signed rank and target-parity checks within the paper's footprints |
+| Disjoint bridges | Added physical footprints 19/31/51; merged checks and split recovery pass |
+| Physical measurement units | Existing C2 check-circuit validation, every-round syndrome addresses, exact returned parity and codespace/logical recovery pass; corruption controls rejected |
+| Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
+| Full QEC/System/VM chain | Open; no full `.qec`, `.sysprog` or VM verdict |
+
+All ten repository duplication-guard categories pass. The existing audit-layout
+check also passes, including source-stage readability and include references.
+Its detailed paper-root inventory is fixed to the four older audits; the two
+new roots were separately inspected for the same organization. Stored VM
+receipts examined by that layout check were not re-executed, and are not
+Pinnacle results.
+
+The generated logical stage currently uses ordinary seven-T Toffoli lowering.
+The paper's cost calculation assumes a Jones four-T construction with an ancilla.
+Reserving the extra source qubit does not implement or certify that construction.
+The equation replay's qubit/day results therefore cannot be attributed to this
+generated source. PBC transformation, maintained memory, overlapping gadgets,
+shared-engine delivery and full physical scheduling also remain open.
+
+The source is a parameterized serial slice. Concrete RSA inputs, suitable primes,
+generators, discrete-log/CRT/ANF tables, approximation bounds and a composed
+semantic proof are not supplied by successful parsing or bounded regressions.
+The physical components assume parent codespace inputs and a correct decoder
+returning cycle-compatible outcomes. Code distance, extraction fault tolerance,
+real-time decoder performance and the full error budget remain separate obligations.
+
+The [hardware ledger](../Inputs/Hardware/README.md) retains missing services
+explicitly. Published aggregate cycle/reaction times and estimated rejection
+rates are insufficient to manufacture a complete deterministic machine contract.
+
+Reproduction entry points, using the repository OCaml 5 environment, are
+`map_inline_cases.exe`, `pinnacle_lookup_cases.exe`,
+`pinnacle_code_cases.exe -- --gadgets`, and `export_pinnacle_codes.exe` under
+`compiler/analysis/system_sensitivity`. The semantic guide gives source generation
+and Lean build commands; the QEC guide gives export commands and precise scope.
+Generated stages must be read through the shared program-stage readers.

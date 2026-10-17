@@ -1,0 +1,4 @@
+gadget pnReverseHalfA(prime, j, cb):
+  for 0 <= mapLocal127 < W3b:
+    pnReverseStep(j, W3b-1-mapLocal127, Pmod[prime], prime·primeStride+pnT3Inverse+(2·(j·W3b+W3b-1-mapLocal127))·2^(2·w3), 0, 0, 0, 0, cb+mapLocal127·pnStep) @ id()
+

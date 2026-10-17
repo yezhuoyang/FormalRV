@@ -108,3 +108,24 @@
  (modules export_pinnacle_codes)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile yojson))
+
+(test
+ (name map_inline_cases)
+ (modules map_inline_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile)
+ (deps (source_tree ../../../FormalRV/Audit/Gidney2025/Gidney2025.prog)
+       (source_tree ../../../FormalRV/Arithmetic)))
+
+(executable
+ (name prepare_mapped_qppm)
+ (modules prepare_mapped_qppm)
+ (modes byte exe)
+ (libraries formalrv_compile))
+
+(test
+ (name pinnacle_lookup_cases)
+ (modules pinnacle_lookup_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile)
+ (deps (source_tree ../../../FormalRV/Arithmetic/PowerProductLookup)))

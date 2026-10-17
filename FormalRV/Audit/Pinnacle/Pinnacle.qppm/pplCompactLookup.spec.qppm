@@ -1,0 +1,15 @@
+spec pplCompactLookup:
+  ∀ x < 2^w . ∀ y < 2^W . ∀ r < 2^w - w - 1 . ∀ b < 2 .
+  requires  2 ≤ w ∧ w ≤ 16 ∧ 0 < W ∧ 1 ≤ wordStride
+  ∧ addrBase + w ≤ stackBase ∧ stackBase + w - 1 ≤ wordBase
+  ∧ wordBase + wordStride * W ≤ dim
+  ∧ (∀ m < 2^w . T[tOff + m] < 2^W)
+  assumes {{ |x⟩_q[addrBase, addrBase + w)
+  ⊗ |0⟩_q[stackBase, stackBase + w - 1)
+  ⊗ |y⟩_q[wordBase, wordBase + wordStride * W : wordStride) }}
+  ensures {{ |x⟩_q[addrBase, addrBase + w)
+  ⊗ |0⟩_q[stackBase, stackBase + w - 1)
+  ⊗ |xorN(W, y, pplAnfWord(w, W, tOff, x))⟩_q[wordBase, wordBase + wordStride * W : wordStride) }}
+  outcomes Pr[ c[cb + r] = b ] = 1 / 2
+  resource   { meas: (2^(w)-1)·(W·6+(84+W·6)+w·19), frame: W+(2^(w)-1)·(W·8+(78+W·8)+w·23), magicT: (2^(w)-1)·14, synthEps: 0 }
+

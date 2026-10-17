@@ -1,0 +1,10 @@
+gadget pnResidueForward[q: pnTop, c: cb + (W3a*W3b+W3a+2)*pnStep](prime, cb):
+  cxCascade(2*w3, 1, pnD, 1, pnB+ell+1) @ id()
+  pplCompactLookup(2*w3, ell, 0, 2*w3, 4*w3-1, 1, prime*primeStride+pnT3Initial, cb) @ pnLookup(pnB+ell+1,pnB+ell+1+2*w3,pnR,1,2*w3)
+  cxCascade(2*w3, 1, pnD, 1, pnB+ell+1) @ id()
+  for 2 <= j < W3a:
+    for 0 <= k < W3b:
+      pnForwardStep(j, k, Pmod[prime], prime*primeStride+pnT3Forward+(j*W3b+k)*2^(2*w3), cb+(1+j*W3b+k)*pnStep) @ id()
+    accYSwapG(ell, pnR, 1, pnB, 1) @ id()
+    mxDescending(ell, pnB, 1, cb+(1+W3a*W3b+j)*pnStep) @ id()
+

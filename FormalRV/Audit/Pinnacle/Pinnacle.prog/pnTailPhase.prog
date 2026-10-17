@@ -1,0 +1,17 @@
+gadget pnTailPhase[q: pnTop, c: cb + 2*W1*pnStep+D](cb):
+  pnLoop1(P*primeStride+offL1, cb) @ id()
+  mzDescending(D, pnD, 1, cb+W1*pnStep) @ id()
+  for 0 <= j < W1:
+    cxCascade(min(w1,m-j*w1), 1, j*w1, 1, pnR) @ id()
+    powerProduct(w1//2, pnR, pnA) @ id()
+    powerProduct(w1-w1//2, pnR+w1//2, pnB) @ id()
+    for 0 <= lo < 2^(w1//2):
+      for 0 <= hi < 2^(w1-w1//2):
+        when ⊕ t < P*D . (c[cb-(pnTail-((t//D)*pnPrime+j*pnStep+2^w1-w1+D-2+t%D))] ∧ (T[(t//D)*primeStride+offL1+j*2^w1+lo+2^(w1//2)*hi] >> (t%D)) % 2 = 1):
+          CZ(pnA+lo, pnB+hi)
+        when ⊕ b < D . (c[cb+j*pnStep+2^w1-w1+D-2+b] ∧ (T[P*primeStride+offL1+j*2^w1+lo+2^(w1//2)*hi] >> b) % 2 = 1):
+          CZ(pnA+lo, pnB+hi)
+    powerProductRelease(w1//2, pnR, pnA, cb+W1*pnStep+D+j*pnStep) @ id()
+    powerProductRelease(w1-w1//2, pnR+w1//2, pnB, cb+W1*pnStep+D+j*pnStep+2^(w1//2)-w1//2-1) @ id()
+    cxCascade(min(w1,m-j*w1), 1, j*w1, 1, pnR) @ id()
+

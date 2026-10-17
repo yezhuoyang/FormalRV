@@ -1,0 +1,4 @@
+gadget pnReverseRounds[q: pnTop, c: cb + 2*(W3a-2)*W3b*pnStep](prime, forwardBack, cb):
+  for 0 <= u < W3a-2:
+    pnReverseRound(prime, W3a-1-u, forwardBack+2*u*W3b*pnStep, cb+2*u*W3b*pnStep) @ id()
+
