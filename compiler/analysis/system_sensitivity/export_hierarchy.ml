@@ -737,6 +737,21 @@ let () =
     Printf.eprintf "Checked surface PPM refinements (%s) saved to %s\n%!" Sys.argv.(2) output;
     exit 0
   end;
+  if Array.length Sys.argv=4 && Sys.argv.(1)="--state-counts" then begin
+    (* The states one artifact asks for at a point: a .qppm's printed counts
+       N_L/N_T (and their CCZ-type part), or the states a .qec requests. *)
+    let path=Sys.argv.(2) in
+    let point,arrays,unknown_tables=inputs Sys.argv.(3) in
+    let body=Artifact_io.read_file path in
+    let counts,_=if Filename.check_suffix path ".qppm" then
+        Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file body)
+      else if Filename.check_suffix path ".qec" then
+        Shot_count.qec_counts ~point ~arrays ~unknown_tables (Qec_text_input.parse body)
+      else refuse "state counts read a .qppm or a .qec" in
+    print_endline (Yojson.Safe.to_string (`Assoc ["artifact",text path;
+      "md5",text (Digest.to_hex (Digest.string body));"counts",counts]));
+    exit 0
+  end;
   if Array.length Sys.argv=7 && Sys.argv.(1)="--expected-attempts" then begin
     (* The printed shots line of each paper's .qppm, evaluated at the exposure
        of every row of the checked chain and of the VM-validated System
