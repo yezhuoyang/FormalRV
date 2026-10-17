@@ -218,7 +218,8 @@ let validate_surface_ppm ~root ~source_path ~input_path ~timed_paper surface =
 let qec_steps = ["ppm_toffoli_requests";"qec_protocol";"qec_machine_rounds";"qec_machine_magic_on_demand"]
 
 let validate_qec_chain ~root ~source_path ~input_path ~timed_paper chain =
-  expect "status" (text "OCAML_CHECKED_CONDITIONAL_QEC_CONTINUATION") chain;
+  expect "status" (text "OCAML_CHECKED_CONDITIONAL_QEC_PROGRAM_CONTINUATION") chain;
+  expect "system_listing_compiles_this_qec" (`Bool true) chain;
   let pairs = validate_artifacts ~root chain in
   let previous = artifact_pairs timed_paper in
   List.iter (fun path -> require_equal ("QEC chain/timed " ^ path)
@@ -236,14 +237,17 @@ let validate_qec_chain ~root ~source_path ~input_path ~timed_paper chain =
   if Q.gt (runtime baseline) (runtime (field "schedule" timed_paper)) then
     fail "QEC chain baseline exceeds the published logical schedule";
   let steps = field "steps" chain in
+  let on_program = field "schedule" (field "logical_on_qec_program" chain) in
+  if field "toffolis" on_program <> field "toffolis" baseline then fail "QEC composition changed toffolis";
+  let units = field "units" on_program in
   let _ = List.fold_left (fun before key ->
     let step = field key steps in
     let schedule = field "schedule" step in
-    List.iter (fun k -> if field k schedule <> field k baseline then fail ("QEC step " ^ key ^ " changed " ^ k))
-      ["toffolis";"macro_calls"];
+    if field "toffolis" schedule <> field "toffolis" baseline then fail ("QEC step " ^ key ^ " changed toffolis");
+    if field "units" schedule <> units then fail ("QEC step " ^ key ^ " changed its units");
     require_quantity ("QEC step increment " ^ key) (rational (field "exact_ns" (field "increment" step)))
       (Q.sub (runtime schedule) before);
-    runtime schedule) (runtime baseline) qec_steps in
+    runtime schedule) (runtime on_program) qec_steps in
   runtime baseline
 
 let scalar_record ~paper ~key ~layer ~artifact ~assumptions ~obligations stage =
@@ -339,7 +343,7 @@ let build ?timed ?ppm_refinement ?surface_ppm ?qec_chain ~root ~hierarchy ~logic
       if timed=None then fail "surface PPM refinement requires the timed logical receipt"
   | None -> ());
   (match qec_chain with
-  | Some t -> expect "schema" (text "checked-qec-continuation-v1") t;
+  | Some t -> expect "schema" (text "checked-qec-program-continuation-v1") t;
       ignore (md5 "producing_executable_md5" t);
       if timed=None then fail "QEC continuation requires the timed logical receipt"
   | None -> ());
@@ -493,6 +497,19 @@ let build ?timed ?ppm_refinement ?surface_ppm ?qec_chain ~root ~hierarchy ~logic
                   "runtime",runtime_json (field "schedule" (field "logical_without_caps" qc));
                   "scope",text "The same checked logical schedule without the Toffoli-level concurrency caps; the matched baseline of the QEC continuation.";
                   "cap_sensitivity",Gap_attribution.quantity (Q.sub capped baseline)]]) @
+              (let d = field "logical_on_qec_program" qc in
+               ["checked_logical_on_qec_program",`Assoc [
+                  "layer",text "Logical (on the QEC program's composition)";
+                  "evidence_type",text "checked_conditional_qec_event_schedule";
+                  "runtime",runtime_json (field "schedule" d);
+                  "description",field "description" d;
+                  "producer",producer (Option.get qec_chain);"qec_md5",field "qec_md5" qc;
+                  "services",field "services" d;
+                  "runtime_by_unit",field "runtime_by_unit" (field "schedule" d);
+                  "logical_qubits",field "logical_qubits" (field "schedule" d);
+                  "author_budget_tests",field "author_budget_tests" d;
+                  "composition_difference",Gap_attribution.quantity
+                    (Q.sub (runtime (field "schedule" d)) baseline)]]) @
               List.map (fun key ->
                 let step = field key (field "steps" qc) in
                 "checked_"^key,`Assoc [
@@ -503,12 +520,13 @@ let build ?timed ?ppm_refinement ?surface_ppm ?qec_chain ~root ~hierarchy ~logic
                   "producer",producer (Option.get qec_chain);"qec_md5",field "qec_md5" qc;
                   "system_listing_compiles_this_qec",field "system_listing_compiles_this_qec" qc;
                   "services",field "services" step;
-                  "runtime_by_macro",field "runtime_by_macro" (field "schedule" step);
+                  "runtime_by_unit",field "runtime_by_unit" (field "schedule" step);
                   "dependency_only_runtime",field "dependency_only_runtime" (field "schedule" step);
                   "logical_qubits",field "logical_qubits" (field "schedule" step);
-                  "latest_start_schedules",field "latest_start_schedules" step;
+                  "latest_start_schedules_accepted",field "latest_start_schedules_accepted" step;
                   "author_budget_tests",field "author_budget_tests" step;
                   "increment",field "increment" step;
+                  "composition",text "Every call of a unit gadget and every run of loose statements of the installed QEC program is one checked unit; no operation of the program is untimed.";
                   "outstanding_obligations",strings [
                     "Capacities (routing, decoders, gates in flight, physical qubits) are unlimited; only the stated factory model and dependencies bind.";
                     "Guards are reserved as taken and macros keep barriers; the schedule is checked, not optimal.";
@@ -546,6 +564,7 @@ let build ?timed ?ppm_refinement ?surface_ppm ?qec_chain ~root ~hierarchy ~logic
           let uncapped_transition = if base = "checked_logical_uncapped" && surface_ppm = None then
             [transition "checked_logical" "checked_logical_uncapped" "same_layer_service_sensitivity"
               "Only the Toffoli-level concurrency caps are dropped; same source events and services."] else [] in
+          let diagnostic = field "logical_on_qec_program" (field name (Option.get qec_chain)) in
           let reasons = [
             "ppm_toffoli_requests","Only each Toffoli's logical service is replaced by the events of the request the installed QEC program makes for it (state, merges, readouts, decodes and the corrections they guard), at the PPM joint, readout and reaction times; everything else stays free.";
             "qec_protocol","Only the remaining QEC operations (Clifford merges, fan-outs, Hadamards, readouts and decodes outside the Toffoli requests) become timed at the same abstract times.";
@@ -562,10 +581,17 @@ let build ?timed ?ppm_refinement ?surface_ppm ?qec_chain ~root ~hierarchy ~logic
                 "increment",Gap_attribution.quantity (Q.sub after before);
                 "denominator",Gap_attribution.quantity before;
                 "percent_of_previous_runtime",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before))];
-              "reason",text ("Both endpoints are checked event schedules of the same complete workload, input, macros, barriers and guard policy on the same installed QEC program. "^List.assoc key reasons)]])
-            (base,[]) qec_steps in
+              "reason",text ("Both endpoints are checked event schedules of the same complete workload, input, checked units, factories and guard policy on the same installed QEC program. "^List.assoc key reasons)]])
+            ("checked_logical_on_qec_program",[]) qec_steps in
           let same = field "system_listing_compiles_this_qec" (stage "qec_machine_magic_on_demand") = `Bool true in
           uncapped_transition @ chain @
+          [`Assoc ["from",text base;"to",text "checked_logical_on_qec_program";
+            "comparison_kind",text "same_service_composition_check";"checked_gap_eligible",`Bool false;
+            "logical_runtime",runtime_json (List.assoc base checked_records);
+            "qec_program_runtime",runtime_json (field "schedule" diagnostic);
+            "difference",Gap_attribution.quantity
+              (Q.sub (runtime (field "schedule" diagnostic)) (runtime (List.assoc base checked_records)));
+            "reason",text "The authors' Toffoli services on the source's composition and on the QEC program's own composition (its units, Clifford work free); the matched chain below starts from the latter, so the composition difference, if any, is not counted as a service gap."]] @
           [transition "checked_qec_machine_magic_on_demand" "system"
             (if same then "same_qec_artifact_system_schedule" else "unmatched_construction")
             (if same then "The System listing is compiled from this same QEC program and validated by the independent VM on the finite machine; its schedule, routing, layout and service reservations are the System compiler's, so the difference measures that schedule and the finite services together, not one isolated assumption."

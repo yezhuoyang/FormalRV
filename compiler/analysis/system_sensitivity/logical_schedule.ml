@@ -398,6 +398,28 @@ module Timed = Compose (struct
     (Z.to_string (Option.value ~default:Z.zero (Counts.find_opt "macro_calls" r.counts)))
 end)
 
+(* The leanest checked schedule with the greedy makespan among those that
+   release every event no earlier than its latest dependency-feasible start
+   minus a common lead (0, 1, 2, 5, 10, 20 or 50% of the makespan); capacities
+   and factory supply are respected by the scheduler and checked again.
+   None when no lead keeps the makespan with fewer live ancillas. *)
+let lean_check ~ancilla contract ~state events (greedy:Source_events.receipt) =
+  let late=Source_events.latest contract events ~makespan:greedy.makespan in
+  let attempt percent =
+    let lead=greedy.makespan*percent/100 in
+    let release=Array.map (fun t -> max 0 (t-lead)) late in
+    match Source_events.check ~ancilla contract ~state events
+      (Source_events.propose ~release contract ~state events) with
+    | r when r.makespan=greedy.makespan -> Some r
+    | _ -> None
+    | exception Invalid_argument _ -> None in
+  let rec first = function
+    | [] -> None
+    | p::rest -> (match attempt p with Some r -> Some r | None -> first rest) in
+  match first [0;1;2;5;10;20;50] with
+  | Some r when r.peak_ancillas<greedy.peak_ancillas -> Some r
+  | _ -> None
+
 let timed_toffolis="timed_source_toffolis"
 let toffoli_count (x:Source_events.extraction) =
   Array.fold_left (fun n (e:Source_events.event) -> if e.gate="CCX" then n+1 else n) 0 x.events
@@ -494,12 +516,9 @@ let verify_timed ?events_of ?(describe=timed_logical_description) ?(qubit_of=fun
        capacities and supply, replaces the greedy one when it keeps the
        makespan and holds fewer ancillas. *)
     let r=if not lean then r else
-      let release=Source_events.latest contract x.events ~makespan:r.makespan in
-      match Source_events.check ~ancilla contract ~state x.events
-        (Source_events.propose ~release contract ~state x.events) with
-      | late when late.makespan=r.makespan && late.peak_ancillas<r.peak_ancillas -> incr lean_schedules; late
-      | _ -> r
-      | exception Invalid_argument _ -> r in
+      match lean_check ~ancilla contract ~state x.events r with
+      | Some late -> incr lean_schedules; late
+      | None -> r in
     Hashtbl.replace prepared id
       ((state,r)::Option.value ~default:[] (Hashtbl.find_opt prepared id));
     let counts=ref (Counts.singleton "macro_calls" Z.one) in
@@ -618,7 +637,7 @@ let verify_timed ?events_of ?(describe=timed_logical_description) ?(qubit_of=fun
     "checked_entry_transitions",`Int (Hashtbl.length transitions);
     "latest_start_schedules",(if lean then `Assoc[
       "accepted",`Int !lean_schedules;
-      "scope",text "Each checked entry transition first takes the greedy schedule. A second schedule releases every event at its latest dependency-feasible start for that makespan and otherwise schedules as the greedy one does, respecting capacities and factory supply; it replaces the greedy schedule when the independent checker accepts it with the same makespan and fewer ancillas held at once."]
+      "scope",text "Each checked entry transition first takes the greedy schedule. Alternatives release every event no earlier than its latest dependency-feasible start for that makespan minus a common lead (0 to 50% of the makespan) and otherwise schedule as the greedy one does, respecting capacities and factory supply; the one with the smallest lead that the independent checker accepts with the same makespan replaces the greedy schedule when it holds fewer ancillas at once."]
       else `Null);
     "unresolved_branches",`Int interpreted.stats.unknown_branches;
     "reserved_one_sided_branch_evaluations",`Int !reserved;
@@ -1061,12 +1080,8 @@ let verify_surface_ppm ~root ~point ~arrays ~unknown_tables (logical:timed_paper
       "scope",text "Matched: same workload, input, macros, barriers, factories, guards and budgets; the logical baseline differs from the published logical row only by dropping the Toffoli-level caps. Only each Toffoli's service changes, from its logical duration to its installed template's events."]]
 
 (* ------------------------------------------------------------------------ *)
-(* QEC continuation of a checked timed logical schedule, on the installed
-   .qec that the VM-validated System listing compiles. Every step keeps the
-   workload, input, macros, barriers and guard policy, and changes one
-   service: first only the Toffoli requests are implemented (PPM-level
-   times), then every QEC operation, then the machine's round times, then
-   magic states on demand. *)
+(* The machine of the QEC continuation (verify_qec_program below): round
+   gadgets of the VM-validated System listing and the VM's machine. *)
 
 type qec_machine = {
   merge_round_ns : Q.t;       (* one round of a merge with a logical ancilla *)
@@ -1106,131 +1121,580 @@ let qec_machine_of ~vm ~listing ~merge_round ~data_round =
    magic_latency_ns=Q.of_int (machine "magic_state_latency_ns");
    factories=machine "factories"}
 
-type qec_step = { step : string; description : string; contract : Source_events.contract;
-  classify : template:bool -> string -> int; change : string }
+(* ------------------------------------------------------------------------ *)
+(* Whole-program QEC composition. The plan is read from the installed QEC
+   program itself. A call to a unit gadget (a timed source macro, or any
+   gadget with no timed macro inside) is one checked unit, and so is every
+   maximal run of statements between calls and loops in the other bodies.
+   Units complete in sequence, as macros do at the logical layer, so no
+   operation of the program is left untimed. A value unavailable at the
+   input point (an unavailable table or parameter, or a formal that receives
+   one) is passed to a unit as withheld. *)
 
-let verify_qec_chain ?data_families ?data_base ~point ~arrays ~unknown_tables ~(machine:qec_machine)
-    (logical:timed_paper) (source:Prog.prog_file) (qec:Qec_ast.qec_file) =
+module SS = Set.Make(String)
+
+let rec idx_mentions_tables tables (e : Gexpr.idx) = match e with
+  | Gexpr.Arr (n,a) -> List.mem n tables || idx_mentions_tables tables a
+  | TableMax (n,a) -> List.mem n tables || idx_mentions_tables tables a
+  | Add (a,b) | Sub (a,b) | Mul (a,b) | Pow (a,b) | Div (a,b) | Mod (a,b) ->
+      idx_mentions_tables tables a || idx_mentions_tables tables b
+  | IfLt (a,b,c,d) -> List.exists (idx_mentions_tables tables) [a;b;c;d]
+  | Sum (_,a,b) -> idx_mentions_tables tables a || idx_mentions_tables tables b
+  | RecBand (a,b,c) -> List.exists (idx_mentions_tables tables) [a;b;c]
+  | Lit _ | Var _ -> false
+
+(* The variables of [e] outside reads of unavailable tables. The extractor
+   bounds such a read by the table's range and never evaluates its index, so
+   a variable that occurs only there cannot change a unit's events. *)
+let key_vars tables (e : Gexpr.idx) =
+  let rec strip (e : Gexpr.idx) : Gexpr.idx = match e with
+    | Gexpr.Arr (n,_) | TableMax (n,_) when List.mem n tables -> Lit 0
+    | Arr (n,a) -> Arr (n,strip a)
+    | TableMax (n,a) -> TableMax (n,strip a)
+    | Add (a,b) -> Add (strip a,strip b) | Sub (a,b) -> Sub (strip a,strip b)
+    | Mul (a,b) -> Mul (strip a,strip b) | Pow (a,b) -> Pow (strip a,strip b)
+    | Div (a,b) -> Div (strip a,strip b) | Mod (a,b) -> Mod (strip a,strip b)
+    | IfLt (a,b,c,d) -> IfLt (strip a,strip b,strip c,strip d)
+    | Sum (v,a,b) -> Sum (v,strip a,strip b)
+    | RecBand (a,b,c) -> RecBand (strip a,strip b,strip c)
+    | Lit _ | Var _ -> e in
+  Sysc_ir.expr_vars (if idx_mentions_tables tables e then strip e else e)
+
+(* Every index expression a statement mentions, and the binders it introduces. *)
+let qec_stmt_exprs (s : Qec_ast.stmt) =
+  let open Qec_ast in
+  let band (b : band) = [b.lo;b.hi] in
+  let rec sel = function
+    | SelBits (_,b,_) -> band b | SelSeam -> [] | SelSrc (_,i) -> [i] | SelNot s -> sel s in
+  let factor (f : lfactor) = [f.patch;f.logical] @ (match f.lsel with Some s -> sel s | None -> []) in
+  let target t = List.concat_map factor t in
+  let fan = function
+    | None -> [],[]
+    | Some (f : fan) -> [f.flo;f.fhi;f.fmask] @ factor f.ffactor @ Option.to_list f.fsrc,[f.fbinder] in
+  match s with
+  | Alloc (_,b) | PrepPlus b -> band b,[]
+  | Request (RCells cells) -> List.concat_map (fun (a,b) -> [a;b]) cells,[]
+  | Request (RRect (a,b,c)) -> [a;b;c],[]
+  | Release -> [],[]
+  | MergeOp (t,m) ->
+      let mexprs,mbind=match m with
+        | Some m -> let e,b=fan m.mfan in band m.manc @ band m.mcheck_anc @ band m.mout @ e,b
+        | None -> [],[] in
+      target t @ mexprs,mbind
+  | Extract (r,site) -> r::(match site with
+      | Some s -> [s.eblk.blk;s.eblk.log] @ band s.edst @ (match s.eanc with Some b -> band b | None -> [])
+          @ (match s.eparents with Some t -> target t | None -> [])
+          @ (match s.erange with Some (_,b) -> band b | None -> [])
+      | None -> []),[]
+  | Split site -> (match site with Some s -> target s.yields | None -> []),[]
+  | Decode (r,b) -> r::(match b with Some (_,b) -> band b | None -> []),[]
+  | Magic (_,c,b) -> c::(match b with Some b -> band b | None -> []),[]
+  | PrepState (_,PFresh b) -> band b,[]
+  | PrepState (_,PLogical f) -> factor f,[]
+  | Frame t -> target t,[]
+  | CondFrame (sels,t) -> List.concat_map sel sels @ target t,[]
+  | MeasLogical (f,b) -> factor f @ band b,[]
+  | ParityRec (v,n,m,sels,b) -> [n;m] @ List.concat_map sel sels @ band b,[v]
+  | StoreSrc (_,i,s) -> i::sel s,[]
+  | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
+  | MergeBatch (ts,_) -> List.concat_map target ts,[]
+  | Surgery _ | ExtractSurgery _ | SplitSurgery _ | PpmRot _ -> [],[]
+
+let rec qec_prog_exprs (p : Qec_ast.prog) = match p with
+  | Qec_ast.Skip | Call _ -> [],[]
+  | Stmt s -> qec_stmt_exprs s
+  | Seq (a,b) -> let ea,ba=qec_prog_exprs a and eb,bb=qec_prog_exprs b in ea @ eb,ba @ bb
+  | ForRange (v,lo,hi,b) -> let e,bs=qec_prog_exprs b in lo::hi::e,v::bs
+  | Guard (sels,b) ->
+      let rec sel = function
+        | Qec_ast.SelBits (_,b,_) -> [b.Qec_ast.lo;b.hi] | SelSeam -> [] | SelSrc (_,i) -> [i] | SelNot s -> sel s in
+      let e,bs=qec_prog_exprs b in List.concat_map sel sels @ e,bs
+
+(* Expressions that decide timing or data identity: data-block addresses,
+   loop and fan-out bounds, masks, rounds and parity counts. Other
+   expressions only name records or frame-local ancillas. *)
+let qec_stmt_data_exprs (s : Qec_ast.stmt) =
+  let open Qec_ast in
+  let factor (f : lfactor) = if f.lfam="LogicalAncilla" then [] else [f.patch;f.logical] in
+  let target t = List.concat_map factor t in
+  match s with
+  | MergeOp (t,m) -> target t @ (match m with
+      | Some { mfan=Some f;_ } -> [f.flo;f.fhi;f.fmask] @ factor f.ffactor
+      | _ -> [])
+  | Extract (r,site) -> r::(match site with
+      | Some s when s.eblk.fam<>"LogicalAncilla" -> [s.eblk.blk;s.eblk.log] | _ -> [])
+  | Split (Some s) -> target s.yields
+  | Decode (r,_) -> [r]
+  | Magic (_,c,_) -> [c]
+  | PrepState (_,PLogical f) | MeasLogical (f,_) -> factor f
+  | Frame t | CondFrame (_,t) -> target t
+  | ParityRec (_,n,_,_,_) -> [n]
+  | CondMerge (_,a,b) -> target a @ target b
+  | MergeBatch (ts,_) -> List.concat_map target ts
+  | _ -> []
+
+let rec qec_prog_data_exprs (p : Qec_ast.prog) = match p with
+  | Qec_ast.Skip | Call _ -> []
+  | Stmt s -> qec_stmt_data_exprs s
+  | Seq (a,b) -> qec_prog_data_exprs a @ qec_prog_data_exprs b
+  | ForRange (_,lo,hi,b) -> lo::hi::qec_prog_data_exprs b
+  | Guard (_,b) -> qec_prog_data_exprs b
+
+(* Relocation bases and record-only offsets are bound to one base, above the
+   constants that data addresses subtract (the hot register's 1,280) and
+   small enough that products of record offsets stay in range. A record
+   offset that still truncates can only merge record identities within one
+   unit, which adds dependencies and never removes one. *)
+let qec_relative_base = 1 lsl 16
+
+type qec_unit_key = Unit_gadget of string | Unit_segment of int
+
+type qec_plan = {
+  plan : execution_plan;
+  unit_gadgets : string list;
+  interpreted : Layer_walk.result;
+}
+
+(* [register key values] is called for each evaluated unit and returns the
+   charges of that unit: its identifier and its Toffoli requests. *)
+let qec_program_plan ?(decompose=[]) ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
+    ~(register:qec_unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option -> Layer_walk.charge list) =
+  let open Qec_ast in
+  let gadgets=Hashtbl.create 64 in
+  List.iter (fun (g:gadget) -> Hashtbl.replace gadgets g.gname g) qec.gadgets;
+  let rec callees acc = function
+    | Skip | Stmt _ -> acc
+    | Seq (a,b) -> callees (callees acc a) b
+    | ForRange (_,_,_,b) | Guard (_,b) -> callees acc b
+    | Call (n,_) -> SS.add n acc in
+  let contains=Hashtbl.create 64 in
+  let rec has_timed name =
+    match Hashtbl.find_opt contains name with Some b -> b | None ->
+    Hashtbl.replace contains name false;
+    let b=List.mem name timed || (match Hashtbl.find_opt gadgets name with
+      | Some g -> SS.exists has_timed (callees SS.empty g.gbody) | None -> false) in
+    Hashtbl.replace contains name b; b in
+  (* A gadget too large for one checked unit is checked through its own loops
+     and calls, like a gadget with a timed macro inside. *)
+  let ancestor name=(has_timed name || List.mem name decompose) && not (List.mem name timed) in
+  (* Unavailable names: program parameters without a value, unavailable
+     tables, and (to a fixpoint) formals that receive an unavailable value. *)
+  let point_names=List.map fst point in
+  let unavailable_params=List.filter (fun p -> not (List.mem p point_names)) qec.params in
+  let blocked=Hashtbl.create 64 in
+  let formals_of name=match Hashtbl.find_opt gadgets name with
+    | Some g -> g.gformals | None -> fail ("unknown QEC gadget "^name) in
+  let available ~scope ~formal_blocked e =
+    not (idx_mentions_tables unknown_tables e) &&
+    List.for_all (fun v -> if List.mem v scope then true
+      else if formal_blocked v then false
+      else not (List.mem v unavailable_params)) (Sysc_ir.expr_vars e) in
+  let rec scan_calls ~scope ~formal_blocked changed = function
+    | Skip | Stmt _ -> ()
+    | Seq (a,b) -> scan_calls ~scope ~formal_blocked changed a; scan_calls ~scope ~formal_blocked changed b
+    | Guard (_,b) -> scan_calls ~scope ~formal_blocked changed b
+    | ForRange (v,_,_,b) -> scan_calls ~scope:(v::scope) ~formal_blocked changed b
+    | Call (n,args) when ancestor n ->
+        List.iter2 (fun f a -> match f with
+          | FIdx x when not (available ~scope ~formal_blocked a) && not (Hashtbl.mem blocked (n,x)) ->
+              Hashtbl.replace blocked (n,x) (); changed:=true
+          | _ -> ()) (formals_of n) args
+    | Call _ -> () in
+  let fixpoint () =
+    let changed=ref true in
+    while !changed do
+      changed:=false;
+      scan_calls ~scope:[] ~formal_blocked:(fun _ -> false) changed qec.body;
+      Hashtbl.iter (fun name (g:gadget) -> if ancestor name then
+        scan_calls ~scope:[] ~formal_blocked:(fun x -> Hashtbl.mem blocked (name,x)) changed g.gbody) gadgets
+    done in
+  fixpoint ();
+  (* Formals whose value decides timing or data identity, to a fixpoint
+     through call arguments. *)
+  let relevant=Hashtbl.create 64 in
+  let is_relevant g x = Hashtbl.mem relevant (g,x) in
+  let rec arg_flows g = function
+    | Skip | Stmt _ -> false
+    | Seq (a,b) -> let x=arg_flows g a in arg_flows g b || x
+    | ForRange (_,_,_,b) | Guard (_,b) -> arg_flows g b
+    | Call (n,args) ->
+        let changed=ref false in
+        (match Hashtbl.find_opt gadgets n with
+        | Some callee -> List.iter2 (fun f a -> match f with
+            | FIdx y when is_relevant n y ->
+                List.iter (fun v -> if not (is_relevant g v) then
+                  (Hashtbl.replace relevant (g,v) (); changed:=true)) (key_vars unknown_tables a)
+            | _ -> ()) callee.gformals args
+        | None -> ());
+        !changed in
+  Hashtbl.iter (fun name (g:gadget) ->
+    List.iter (fun v -> Hashtbl.replace relevant (name,v) ())
+      (List.concat_map (key_vars unknown_tables) (qec_prog_data_exprs g.gbody))) gadgets;
+  let changed=ref true in
+  while !changed do
+    changed:=false;
+    Hashtbl.iter (fun name (g:gadget) -> if arg_flows name g.gbody then changed:=true) gadgets
+  done;
+  let relative x = String.starts_with ~prefix:"rv_" x in
+  let base=Source_events.Known (Source_events.const qec_relative_base) in
+  let segments=Hashtbl.create 64 and unit_names=ref SS.empty in
+  let rec convert ~owner ~scope p =
+    let formal_blocked x = Hashtbl.mem blocked (owner,x) in
+    let avail e = available ~scope ~formal_blocked e in
+    let rec items acc = function
+      | Seq (a,b) -> items (items acc a) b
+      | Skip -> acc
+      | p -> p::acc in
+    let loose = function
+      | Stmt _ -> true
+      | Guard (_,b) -> SS.is_empty (callees SS.empty b) && not (let rec loops = function
+          | ForRange _ -> true | Seq (a,b) -> loops a || loops b | Guard (_,b) -> loops b | _ -> false in loops b)
+      | _ -> false in
+    let segment run =
+      let body=List.fold_left (fun a s -> if a=Skip then s else Seq (a,s)) Skip run in
+      let exprs,binders=qec_prog_exprs body in
+      let vars=List.sort_uniq compare (List.concat_map Sysc_ir.expr_vars exprs)
+        |> List.filter (fun v -> not (List.mem v binders)) in
+      let data=List.concat_map (key_vars unknown_tables) (qec_prog_data_exprs body) in
+      let keyed v = not (relative v) && List.mem v data in
+      let known=List.filter (fun v -> keyed v && avail (Gexpr.Var v)) vars
+      and hidden=List.filter (fun v -> keyed v && not (avail (Gexpr.Var v))) vars
+      and rebased=List.filter (fun v -> not (keyed v)) vars in
+      let id=Hashtbl.length segments+1 in
+      let name=Printf.sprintf "%s#%d" owner id in
+      Hashtbl.add segments id ();
+      Computed (List.map (fun v -> Gexpr.Var v) known, fun values ->
+        let bindings=List.map2 (fun v n -> v,Source_events.Known (Source_events.const n)) known values
+          @ List.map (fun v -> v,Source_events.Hidden) hidden @ List.map (fun v -> v,base) rebased in
+        register (Unit_segment id) (List.map snd bindings) (Some (name,bindings,body))) in
+    let rec go acc run = function
+      | [] -> (match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)))
+      | x::rest when loose x -> go acc (x::run) rest
+      | x::rest ->
+          let acc=match run with [] -> acc | r -> Sequence (acc,segment (List.rev r)) in
+          go (Sequence (acc,structural x)) [] rest
+    and structural = function
+      (* A trip count read from an unavailable table, at most one: the trip is
+         reserved as taken, as the walker does for the program body. *)
+      | ForRange (v,(Gexpr.Lit 0 as lo),hi,b) when idx_mentions_tables unknown_tables hi
+          && (match Sysc_box.upper [] hi with Some u -> u<=1 | None -> false) ->
+          ignore lo;
+          Envelope (Zero,Loop (v,Gexpr.Lit 0,Gexpr.Lit (Option.get (Sysc_box.upper [] hi)),par_name v,
+            convert ~owner ~scope:(v::scope) b))
+      | ForRange (v,lo,hi,b) -> Loop (v,norm lo,norm hi,par_name v,convert ~owner ~scope:(v::scope) b)
+      | Guard (_,b) -> Envelope (Zero,convert ~owner ~scope b)
+      | Call (n,args) when ancestor n -> Invoke (n,args)
+      | Call (n,args) ->
+          unit_names:=SS.add n !unit_names;
+          let formals=formals_of n in
+          let pairs=List.combine formals args in
+          let keyed = function FIdx y -> not (relative y) && is_relevant n y | FFam _ -> false in
+          (* The call is keyed by the variables of its keyed arguments, and
+             evaluates them itself: an argument beyond the machine integers
+             (an all-ones mask of 2,048 bits) is an unavailable input, whose
+             bits are reserved as taken. *)
+          let vars=List.concat_map (fun (f,a) -> if keyed f && avail a then Sysc_ir.expr_vars a else []) pairs
+            |> List.sort_uniq compare in
+          Computed (List.map (fun v -> Gexpr.Var v) vars, fun values ->
+            let env=List.map2 (fun v n -> v,Source_events.Known (Source_events.const n)) vars values in
+            let slots=List.map (fun (f,a) -> match f with
+              | FFam _ -> Source_events.Hidden
+              | FIdx _ when keyed f && avail a ->
+                  (match Source_events.symbolic ~arrays ~unknown:unknown_tables env a with
+                  | v -> Source_events.Known (Source_events.const v.base)
+                  | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Hidden)
+              | FIdx _ when keyed f -> Source_events.Hidden
+              | FIdx _ -> base) pairs in
+            register (Unit_gadget n) slots None)
+      | _ -> fail "unexpected QEC structural node" in
+    go Zero [] (List.rev (items [] p)) in
+  let decls=Hashtbl.create 64 in
+  Hashtbl.iter (fun name (g:gadget) -> if ancestor name then
+    add_decl decls name (formal_names g.gformals) (convert ~owner:name ~scope:[] g.gbody)) gadgets;
+  let root=convert ~owner:"program" ~scope:[] qec.body in
+  let profile : profile = {name="QEC program units";
+    prices=[id_tag,Q.zero;"qec_toffoli_requests",Q.zero];
+    ppm_leaf=(fun _ -> fail "QEC plan has no PPM leaves");
+    qec_leaf=(fun _ _ _ -> fail "QEC plan charges only its units")} in
+  let interpreted=Layer_walk.run ~capture_plan:true ~trip_limit:200000000 ~unknown_tables
+    ~point ~arrays ~profile decls root in
+  let plan=match interpreted.plan with Some p -> p | None -> fail "QEC plan missing" in
+  {plan;unit_gadgets=SS.elements !unit_names;interpreted}
+
+(* Round times of a VM-validated listing, by code and extraction phase: the
+   runtime of its round gadget for that code (`surfaceRound`, with
+   `__CODE` and `__PHASE` suffixes when the listing names them). *)
+type qec_rounds = {
+  merge_round : string -> string option -> Q.t;   (* code, phase *)
+  data_round : string -> string option -> Q.t;
+}
+
+let qec_rounds_of_listing ~listing ~surface_merge ~surface_data =
+  let spec name = listing_spec_runtime listing name in
+  let coded base code phase =
+    if code="Surface" then None
+    else Some (spec (Printf.sprintf "%s__%s%s" base code
+      (match phase with Some p -> "__"^p | None -> ""))) in
+  {merge_round=(fun code phase -> match coded "surfaceRound" code phase with
+     | Some t -> t | None -> spec surface_merge);
+   data_round=(fun code phase -> match coded "surfaceRound" code phase with
+     | Some t -> t | None -> spec surface_data)}
+
+(* kind, code, phase and rounds of a QEC gate name `kind:CODE[/PHASE]:ROUNDS`. *)
+let qec_gate_parts gate =
+  match String.split_on_char ':' gate with
+  | [kind;cp;r] ->
+      let code,phase=match String.index_opt cp '/' with
+        | Some i -> String.sub cp 0 i,Some (String.sub cp (i+1) (String.length cp-i-1))
+        | None -> cp,None in
+      kind,code,phase,int_of_string r
+  | [kind;r] -> kind,"Surface",None,(try int_of_string r with _ -> 0)
+  | _ -> gate,"Surface",None,0
+
+exception Unit_too_large of string
+
+(* The events of a unit with wires renamed in order of first use (data and
+   ancilla wires keep their parity) and records renamed likewise. The
+   scheduler and the checker compare wires and records only for equality and
+   classify a wire by its parity, so two units with equal forms have equal
+   schedules from every entry state. *)
+let canonical_events (events:Source_events.event array) =
+  let wires=Hashtbl.create 256 and records=Hashtbl.create 256 and next=[|0;1|] in
+  let wire q = match Hashtbl.find_opt wires q with Some c -> c | None ->
+    let k=q land 1 in let c=next.(k) in next.(k)<-c+2; Hashtbl.add wires q c; c in
+  let record r = match Hashtbl.find_opt records r with Some c -> c | None ->
+    let c=Hashtbl.length records in Hashtbl.add records r c; c in
+  Array.map (fun (e:Source_events.event) ->
+    let quantum=Array.map wire e.quantum in
+    let reads=Array.map record e.reads in
+    let writes=Array.map record e.writes in
+    {e with quantum;reads;writes}) events
+
+let verify_qec_program ?(lean=true) ?(unit_event_limit=8_000_000) ~point ~arrays ~unknown_tables ~(machine:qec_machine)
+    ~(rounds:qec_rounds) ~expected_toffolis ~width (logical:timed_paper) (qec:Qec_ast.qec_file) =
   let spec=surface_ppm_of logical.paper in
-  let distance=Layer_profiles.distance (match logical.paper with
-    | "ge2021" -> Layer_profiles.GE2021 | "gidney2025" -> Layer_profiles.Gidney2025
-    | p -> fail ("no QEC continuation for "^p)) in
   let tick_ns=Q.of_int 25 in
   let ticks what q = let t=Q.div q tick_ns in
     if not (Z.equal (Q.den t) Z.one) then fail (what^" is not a whole 25-ns tick"); Z.to_int (Q.num t) in
-  let service name ns = {Source_events.name;ticks=ticks name ns;capacity=None;ccz=false} in
+  let timed_names=List.map (fun m -> m.macro) logical.macros in
+  let toffoli_class name=match List.find_opt (fun m -> m.macro=name) logical.macros with
+    | Some m -> m.toffoli_service | None -> fail ("Toffoli request outside the timed macros: "^name) in
+  (* Units, extracted once; service 1 marks Toffoli-request events. *)
+  let ids=Hashtbl.create 1024 and units=Hashtbl.create 1024 and gates=Hashtbl.create 64 in
+  let forms=Hashtbl.create 1024 in
+  let per_name=Hashtbl.create 64 and started=Sys.time () in
+  let mark ~template _ = if template then 1 else 0 in
+  let register key slots segment =
+    let k=(key,slots) in
+    let id=match Hashtbl.find_opt ids k with Some id -> id | None ->
+      let describe () = String.concat "," (List.map (function
+        | Source_events.Known v -> string_of_int v.base | Hidden -> "?") (match segment with
+          | Some (_,b,_) -> List.map snd b | None -> slots)) in
+      let unit_label=match key,segment with
+        | _,Some (n,_,_) -> n | Unit_gadget n,None -> n | Unit_segment _,None -> "segment" in
+      let name,x=try match key,segment with
+        | _,Some ((name,_,_) as seg) ->
+            name,Source_events.qec_extract ~event_limit:unit_event_limit ~intern_data:true ~segment:seg ~unknown_tables ~arrays
+              ~classify:mark qec ~gadget:name ~arguments:[]
+        | Unit_gadget n,None ->
+            n,Source_events.qec_extract ~event_limit:unit_event_limit ~intern_data:true ~call_values:slots ~unknown_tables ~arrays
+              ~classify:mark qec ~gadget:n ~arguments:[]
+        | Unit_segment _,None -> fail "segment unit without its statements"
+        with
+        | Invalid_argument why when (match key with Unit_gadget n -> not (List.mem n timed_names) | _ -> false)
+            && why="source events: QEC event limit exceeded" -> raise (Unit_too_large unit_label)
+        | Gexpr.Refused why | Invalid_argument why -> fail (Printf.sprintf "QEC unit %s(%s): %s" unit_label (describe ()) why) in
+      let requests=Array.fold_left (fun n (e:Source_events.event) ->
+        if e.gate="magic:CCZ" || e.gate="magic:AutoCCZ" then n+1 else n) 0 x.events in
+      if requests>0 then ignore (toffoli_class name);
+      Array.iter (fun (e:Source_events.event) -> Hashtbl.replace gates e.gate ()) x.events;
+      let values=List.filter_map (function
+        | Source_events.Known v when v.base<>qec_relative_base -> Some v.base | _ -> None) slots in
+      (* One checked form per class of units equal up to renaming. *)
+      let canon=canonical_events x.events in
+      let digest=Digest.string (Marshal.to_string (name,canon) []) in
+      let same=Option.value ~default:[] (Hashtbl.find_opt forms digest) in
+      let id=match List.find_opt (fun (n,c,_) -> n=name && c=canon) same with
+        | Some (_,_,id) -> id
+        | None ->
+            let id=Hashtbl.length units+1 in
+            Hashtbl.replace forms digest ((name,canon,id)::same);
+            Hashtbl.add units id (name,ref [],{x with events=canon},requests);
+            if Array.length x.events>100000 then
+              Printf.eprintf "QEC unit %s: %d events, %d requests\n%!" name (Array.length x.events) requests;
+            id in
+      let (_,all_values,_,_)=Hashtbl.find units id in
+      all_values:=values :: !all_values;
+      Hashtbl.add ids k id;
+      let specializations=Hashtbl.length ids in
+      (* Specializations are distinct entries, never trips: report their growth. *)
+      Hashtbl.replace per_name unit_label (1+Option.value ~default:0 (Hashtbl.find_opt per_name unit_label));
+      if specializations mod 500=0 then begin
+        let top=Hashtbl.fold (fun n c acc -> (c,n)::acc) per_name [] |> List.sort compare |> List.rev
+          |> List.filteri (fun i _ -> i<5) |> List.map (fun (c,n) -> Printf.sprintf "%s %d" n c) in
+        Printf.eprintf "QEC units: %d specializations (%d checked forms) after %.0f cpu-s (%s); last %s(%s)\n%!"
+          specializations (Hashtbl.length units) (Sys.time ()-.started) (String.concat ", " top) unit_label (describe ())
+      end;
+      id in
+    let (_,_,_,requests)=Hashtbl.find units id in
+    [{tag=id_tag;count=Gexpr.Lit id};{tag="qec_toffoli_requests";count=Gexpr.Lit requests}] in
+  let rec build decompose =
+    List.iter Hashtbl.reset [ids];Hashtbl.reset units;Hashtbl.reset gates;Hashtbl.reset forms;Hashtbl.reset per_name;
+    match qec_program_plan ~decompose ~point ~arrays ~unknown_tables ~timed:timed_names qec ~register with
+    | plan -> plan,List.rev decompose
+    | exception Unit_too_large n when not (List.mem n decompose) ->
+        Printf.eprintf "QEC unit %s is larger than one checked unit; its loops and calls become units\n%!" n;
+        build (n::decompose) in
+  let plan,decomposed=build [] in
+  let total k=Option.value ~default:Z.zero (List.assoc_opt k plan.interpreted.totals.work) in
+  if not (Z.equal (total "qec_toffoli_requests") expected_toffolis) then
+    fail (Printf.sprintf "QEC program requests %s Toffoli states for %s source Toffolis"
+      (Z.to_string (total "qec_toffoli_requests")) (Z.to_string expected_toffolis));
+  Printf.eprintf "QEC program plan (%s): %d specializations, %d checked forms, %d gates, %s requests\n%!"
+    logical.paper (Hashtbl.length ids) (Hashtbl.length units) (Hashtbl.length gates) (Z.to_string (total "qec_toffoli_requests"));
+  let gate_list=Hashtbl.fold (fun g () acc -> g::acc) gates [] |> List.sort compare in
+  (* Services: ideal, one per gate kind and duration, factory draw, T supply. *)
   let author=match logical.contract.factory with Some f -> f | None -> fail "logical schedule without factories" in
   let author_period=Q.mul logical.contract.tick_ns (Q.of_int author.period) in
   let stocked={Source_events.factories=author.factories;period=ticks "factory period" author_period} in
+  let make_step ~name ~duration ~draw ~t_supply ~factory ~template_only ~logical_requests =
+    let services=ref [Source_events.ideal] and index=Hashtbl.create 32 in
+    let add (s:Source_events.service) =
+      match Hashtbl.find_opt index s.name with Some i -> i | None ->
+        let i=List.length !services in services:= !services @ [s]; Hashtbl.add index s.name i; i in
+    let draw_i=add draw and t_i=add t_supply in
+    let toffoli_i=Array.map (fun (s:Source_events.service) ->
+      add {s with capacity=None;ticks=ticks s.name (Q.mul logical.contract.tick_ns (Q.of_int s.ticks))})
+      logical.contract.services in
+    let gate_i=Hashtbl.create 32 in
+    List.iter (fun g -> match duration g with
+      | Some ns when ns<>Q.zero -> Hashtbl.add gate_i g (add {Source_events.name=g;ticks=ticks g ns;capacity=None;ccz=false})
+      | _ -> ()) gate_list;
+    let classify ~unit ~template gate =
+      if logical_requests then
+        (if gate="request" then toffoli_i.(toffoli_class unit) else 0)
+      else if gate="magic:CCZ" || gate="magic:AutoCCZ" then draw_i
+      else if gate="magic:T" then t_i
+      else if template_only && not template then 0
+      else Option.value ~default:0 (Hashtbl.find_opt gate_i gate) in
+    name,{Source_events.tick_ns;services=Array.of_list !services;factory=Some factory},classify in
   let draw={Source_events.name="factory_draw";ticks=0;capacity=None;ccz=true} in
-  let rounds_of gate = match String.index_opt gate ':' with
-    | Some i -> int_of_string (String.sub gate (i+1) (String.length gate-i-1)) | None -> 0 in
-  let kind gate = match String.index_opt gate ':' with
-    | Some i -> String.sub gate 0 i | None -> gate in
-  (* Abstract services: a joint measurement of d rounds takes the paper's
-     d-cycle joint time; a one-round readout and the reaction are those of
-     the PPM refinement. *)
-  let abstract=[|Source_events.ideal;service "joint_measurement_d_cycles" spec.joint_ns;
-    service "logical_readout" spec.readout_ns;service "measured_outcome_reaction" spec.reaction_ns;draw|] in
-  let abstract_class ~all ~template gate =
-    if not (all || template) then 0 else
-    match kind gate with
-    | "merge" | "extract" ->
-        if rounds_of gate<>distance then fail (Printf.sprintf "%s: rounds differ from d=%d" gate distance); 1
-    | "readout" -> if rounds_of gate<>1 then fail ("multi-round readout: "^gate); 2
-    | "decode" -> 3
-    | "magic" -> if gate="magic:T" then fail "T request inside a timed macro" else 4
-    | _ -> 0 in
-  let machine_services magic =
-    [|Source_events.ideal;
-      service "merge_rounds" (Q.mul (Q.of_int distance) machine.merge_round_ns);
-      service "data_rounds" (Q.mul (Q.of_int distance) machine.data_round_ns);
-      service "logical_readout_round" machine.data_round_ns;
-      service "decoder_latency" machine.decoder_latency_ns;magic|] in
-  let machine_class ~template:_ gate =
-    match kind gate with
-    | ("merge" | "extract") when rounds_of gate<>distance ->
-        fail (Printf.sprintf "%s: rounds differ from d=%d" gate distance)
-    | "merge" -> 1 | "extract" -> 2
-    | "readout" -> 3 | "decode" -> 4 | "magic" -> 5 | _ -> 0 in
-  let on_demand={Source_events.name="on_demand_magic_production";
-    ticks=ticks "magic latency" machine.magic_latency_ns;capacity=Some machine.factories;ccz=true} in
+  let t_ideal={Source_events.name="t_state_supply";ticks=0;capacity=None;ccz=false} in
+  let abstract g = let kind,_,_,r=qec_gate_parts g in match kind with
+    | "merge" | "extract" -> Some (Q.mul (Q.of_int r) (Q.div spec.joint_ns (Q.of_int (Layer_profiles.distance
+        (if logical.paper="ge2021" then Layer_profiles.GE2021 else Layer_profiles.Gidney2025)))))
+    | "readout" -> Some (Q.mul (Q.of_int r) spec.readout_ns)
+    | "decode" -> Some spec.reaction_ns
+    | _ -> None in
+  let machine_time g = let kind,code,phase,r=qec_gate_parts g in match kind with
+    | "merge" -> Some (Q.mul (Q.of_int r) (rounds.merge_round code phase))
+    | "extract" | "readout" -> Some (Q.mul (Q.of_int r) (rounds.data_round code phase))
+    | "decode" -> Some machine.decoder_latency_ns
+    | _ -> None in
+  let on_demand kind ccz={Source_events.name=kind;ticks=ticks "magic latency" machine.magic_latency_ns;
+    capacity=Some machine.factories;ccz} in
   let steps=[
-    {step="ppm_toffoli_requests";
-     description="Only the events of each Toffoli request (its CCZ or AutoCCZ state, the merges, readouts and decodes on those blocks, and what reads their outcomes) take time, at the PPM refinement's joint, readout and reaction times; every other QEC operation is free.";
-     change="Toffoli service implemented by the request the QEC lowering installs";
-     contract={tick_ns;services=abstract;factory=Some stocked};classify=abstract_class ~all:false};
-    {step="qec_protocol";
-     description="Every merge, readout and decode of the installed QEC program takes the same abstract times.";
-     change="Clifford, fan-out and measurement work outside the Toffoli requests is timed";
-     contract={tick_ns;services=abstract;factory=Some stocked};classify=abstract_class ~all:true};
-    {step="qec_machine_rounds";
-     description="Merge, readout and decode take the machine's VM-checked round times and decoder latency; factories stay stocked as in the paper.";
-     change="Abstract cycle and reaction replaced by the machine's round time and decoder latency";
-     contract={tick_ns;services=machine_services draw;factory=Some stocked};classify=machine_class};
-    {step="qec_machine_magic_on_demand";
-     description="As before, but each magic request takes the machine's state latency and occupies one of its factories, as the VM charges; no state is produced ahead of its request.";
-     change="Stocked factories replaced by on-demand production with the machine's latency";
-     contract={tick_ns;services=machine_services on_demand;
-       factory=Some {factories=machine.factories;period=1}};classify=machine_class}] in
-  let qubit_of w=if Source_events.ppm_ancilla w then None else Some (w lsr 1) in
-  (* Each macro instance is extracted once; service 1 marks the events of a
-     Toffoli request, and each step assigns its own services. *)
-  let extracted=Hashtbl.create 32 in
-  let extract (m:timed_macro) arguments =
-    match Hashtbl.find_opt extracted (m.macro,arguments) with Some r -> r | None ->
-    let source_events=Source_events.extract {Source_events.unknown_tables;unitary_only=false;
-      event_limit=8_000_000;classify=(fun ~stack:_ gate -> if gate="CCX" then 1 else 0)}
-      ~arrays source ~gadget:m.macro ~arguments in
-    let toffolis=Array.fold_left (fun n (e:Source_events.event) -> if e.service=1 then n+1 else n) 0
-      source_events.events in
-    let x=Source_events.qec_extract ?data_families ?data_base ~unknown_tables ~arrays
-      ~classify:(fun ~template _ -> if template then 1 else 0) qec ~gadget:m.macro ~arguments in
-    let requests=Array.fold_left (fun n (e:Source_events.event) ->
-      if e.gate="magic:CCZ" || e.gate="magic:AutoCCZ" then n+1 else n) 0 x.events in
-    if requests<>toffolis then
-      fail (Printf.sprintf "%s: %d QEC Toffoli requests for %d source Toffolis" m.macro requests toffolis);
-    Printf.eprintf "QEC %s: %d events, %d requests, %d envelopes\n%!" m.macro (Array.length x.events) requests x.envelopes;
-    Hashtbl.add extracted (m.macro,arguments) (x,toffolis); (x,toffolis) in
-  let run (s:qec_step) =
-    let events_of m arguments =
-      let x,toffolis=extract m arguments in
-      {x with events=Array.map (fun (e:Source_events.event) ->
-        {e with service=s.classify ~template:(e.service=1) e.gate}) x.events},toffolis in
-    (* The author budgets, in the steps' finer ticks. *)
-    let ratio=Q.div logical.contract.tick_ns s.contract.tick_ns in
-    if not (Z.equal (Q.den ratio) Z.one) then fail "logical tick is not a whole number of QEC ticks";
-    let budgets=List.map (fun b -> {b with limit=b.limit*Z.to_int (Q.num ratio)}) logical.budgets in
-    let paper={logical with contract=s.contract;budgets} in
-    verify_timed ~events_of ~qubit_of ~lean:true ~describe:{surface_ppm_description with
-      status="OCAML_CHECKED_CONDITIONAL_QEC_EVENT_SCHEDULE";
-      scope="One complete source-program attempt. Barrier composition of independently checked event schedules of the installed QEC program's timed macros under the stated services; not an optimal schedule, a physical admission or a Lean timing proof."}
-      ~point ~arrays ~unknown_tables paper source in
-  let uncapped={logical with contract={logical.contract with
-    services=Array.map (fun (s:Source_events.service) -> {s with capacity=None}) logical.contract.services}} in
-  let baseline=verify_timed ~point ~arrays ~unknown_tables uncapped source in
-  let results=List.map (fun s -> s,run s) steps in
+    "logical_on_qec_program","The authors' Toffoli services on this composition: each Toffoli request takes its logical service on its data blocks; all other work is free. A diagnostic of the composition, not a step of the chain.",
+      make_step ~name:"logical" ~duration:(fun _ -> None) ~draw:{draw with ccz=false} ~t_supply:t_ideal
+        ~factory:stocked ~template_only:true ~logical_requests:true;
+    "ppm_toffoli_requests","Only the events of each Toffoli request take time, at the PPM joint, readout and reaction times.",
+      make_step ~name:"requests" ~duration:abstract ~draw ~t_supply:t_ideal ~factory:stocked
+        ~template_only:true ~logical_requests:false;
+    "qec_protocol","Every merge, readout and decode of the program, inside and outside the Toffoli-bearing macros, at the same abstract times.",
+      make_step ~name:"protocol" ~duration:abstract ~draw ~t_supply:t_ideal ~factory:stocked
+        ~template_only:false ~logical_requests:false;
+    "qec_machine_rounds","The machine's validated round gadgets per code and phase, and its decoder latency.",
+      make_step ~name:"rounds" ~duration:machine_time ~draw ~t_supply:t_ideal ~factory:stocked
+        ~template_only:false ~logical_requests:false;
+    "qec_machine_magic_on_demand","Each magic state, T included, is produced on request with the machine's latency on one of its factories (CCZ and T states in separate pools).",
+      make_step ~name:"on_demand" ~duration:machine_time ~draw:(on_demand "on_demand_ccz_production" true)
+        ~t_supply:(on_demand "on_demand_t_production" false)
+        ~factory:{Source_events.factories=machine.factories;period=1}
+        ~template_only:false ~logical_requests:false] in
+  let run (label,description,(_,contract,classify)) =
+    Source_events.validate contract;
+    let transitions=Hashtbl.create 1024 and runs=Hashtbl.create 64 and lean_accepted=ref 0 in
+    let macro id state =
+      let state=Source_events.normalize_state state in
+      match Hashtbl.find_opt transitions (id,state) with Some r -> r | None ->
+      let (name,_,(x:Source_events.extraction),_)=Hashtbl.find units id in
+      let events=Array.map (fun (e:Source_events.event) ->
+        {e with service=classify ~unit:name ~template:(e.service=1) e.gate}) x.events in
+      let ancilla=Source_events.ppm_ancilla in
+      let r=Source_events.check ~ancilla contract ~state events (Source_events.propose contract ~state events) in
+      let r=if not lean then r else
+        match lean_check ~ancilla contract ~state events r with
+        | Some late -> incr lean_accepted; late
+        | None -> r in
+      Hashtbl.replace runs id (r::Option.value ~default:[] (Hashtbl.find_opt runs id));
+      let counts=ref (Counts.singleton "unit_calls" Z.one) in
+      let add k n=if n<>0 then counts:=Counts.update k (fun v ->
+        Some (Z.add (Z.of_int n) (Option.value ~default:Z.zero v))) !counts in
+      let unit_name=match String.index_opt name '#' with Some i -> String.sub name 0 i ^ " (loose)" | None -> name in
+      add ("calls:"^unit_name) 1; add ("ticks:"^unit_name) r.makespan;
+      Array.iteri (fun k (s:Source_events.service) -> add ("busy_ticks:"^s.name) r.service_busy.(k)) contract.services;
+      add "ccz_requests" r.ccz_requests; add "dependency_only_ticks" r.dependency_makespan;
+      let receipt={factory=r.exit_state;ticks=Z.of_int r.makespan;counts= !counts;peak=r.peak_ancillas} in
+      Hashtbl.add transitions (id,state) receipt; receipt in
+    let result=Timed.run_plan ~reserve_one_sided:true ~allowed:["qec_toffoli_requests"] ~unattached:[]
+      ~macro (Source_events.initial_state contract) plan.plan in
+    let total k=Option.value ~default:Z.zero (Counts.find_opt k result.counts) in
+    if not (Z.equal (total "ccz_requests") expected_toffolis) then fail ("toffoli coverage in "^label);
+    let ns t=Q.mul tick_ns (Q.of_bigint t) in
+    let units_by_name=Counts.fold (fun k _ acc ->
+      if String.starts_with ~prefix:"calls:" k then String.sub k 6 (String.length k-6)::acc else acc) result.counts [] in
+    let budgets=List.map (fun (b:budget) ->
+      let worst=Hashtbl.fold (fun id (name,values,_,_) acc ->
+        if List.exists (b.select name) !values then
+          List.fold_left (fun a (r:Source_events.receipt) -> max a r.makespan) acc
+            (Option.value ~default:[] (Hashtbl.find_opt runs id))
+        else acc) units 0 in
+      let limit=Q.mul logical.contract.tick_ns (Q.of_int b.limit) in
+      let operation=Q.mul (ns (Z.of_int worst)) (Q.of_int b.instances) in
+      `Assoc["operation",text b.operation;"worst_checked_operation_time",Gap_attribution.quantity operation;
+        "author_budget",Gap_attribution.quantity limit;"within_budget",`Bool (Q.leq operation limit)]) logical.budgets in
+    label,`Assoc[
+      "description",text description;
+      "services",`List (Array.to_list (Array.map (fun (s:Source_events.service) -> `Assoc[
+        "name",text s.name;"duration",Gap_attribution.quantity (Q.mul tick_ns (Q.of_int s.ticks));
+        "capacity",(match s.capacity with Some c -> `Int c | None -> `Null);"consumes_ccz",`Bool s.ccz])
+        contract.services));
+      "schedule",`Assoc[
+        "runtime",Gap_attribution.quantity (ns result.ticks);
+        "dependency_only_runtime",Gap_attribution.quantity (ns (total "dependency_only_ticks"));
+        "toffolis",z (total "ccz_requests");"units",z (total "unit_calls");
+        "runtime_by_unit",`Assoc (List.sort compare units_by_name |> List.map (fun n -> n,`Assoc[
+          "calls",z (total ("calls:"^n));"runtime",Gap_attribution.quantity (ns (total ("ticks:"^n)))]));
+        "service_busy_time",`Assoc (Array.to_list (Array.map (fun (s:Source_events.service) ->
+          s.name,Gap_attribution.quantity (ns (total ("busy_ticks:"^s.name)))) contract.services));
+        "logical_qubits",`Assoc[
+          "program_qubits",`Int width;"peak_ancillas",`Int result.peak;
+          "peak_logical_qubits",`Int (width+result.peak)]];
+      "author_budget_tests",`List budgets;
+      "latest_start_schedules_accepted",`Int !lean_accepted;
+      "checked_entry_transitions",`Int (Hashtbl.length transitions)] in
+  let results=List.map run steps in
   let runtime j=Yojson.Safe.Util.(j |> member "schedule" |> member "runtime" |> member "exact_ns" |> to_string |> Q.of_string) in
-  let _,chain=List.fold_left (fun (before,acc) ((s:qec_step),r) ->
-    let after=runtime r in
-    after,acc@[s.step,`Assoc[
-      "change",text s.change;"description",text s.description;
-      "schedule",Yojson.Safe.Util.member "schedule" r;
-      "services",Yojson.Safe.Util.member "services" r;
-      "author_budget_tests",Yojson.Safe.Util.member "author_budget_tests" r;
-      "latest_start_schedules",Yojson.Safe.Util.member "latest_start_schedules" r;
-      "checked_entry_transitions",Yojson.Safe.Util.member "checked_entry_transitions" r;
-      "increment",Gap_attribution.quantity (Q.sub after before);
-      "percent_of_previous",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before))]])
-    (runtime baseline,[]) results in
+  (* The chain starts from the authors' services on this same composition, so
+     each step changes one service of one composition. *)
+  let changes=["ppm_toffoli_requests","Toffoli service -> the QEC program's Toffoli requests at PPM times";
+    "qec_protocol","free Clifford and readout work -> timed at the same abstract times";
+    "qec_machine_rounds","abstract cycle -> the machine's round gadgets and decoder latency";
+    "qec_machine_magic_on_demand","stocked factories -> states produced on request"] in
+  let _,steps_json=List.fold_left (fun (before,acc) (label,j) ->
+    let after=runtime j in
+    after,acc @ [label,(match j with
+      | `Assoc xs -> `Assoc (("change",text (List.assoc label changes)) :: xs @
+          ["increment",Gap_attribution.quantity (Q.sub after before);
+           "percent_of_previous",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before))])
+      | j -> j)]) (runtime (snd (List.hd results)),[]) (List.tl results) in
   `Assoc[
-    "status",text "OCAML_CHECKED_CONDITIONAL_QEC_CONTINUATION";
+    "status",text "OCAML_CHECKED_CONDITIONAL_QEC_PROGRAM_CONTINUATION";
     "paper",text logical.paper;
-    "machine",`Assoc[
-      "merge_round",Gap_attribution.quantity machine.merge_round_ns;
-      "data_round",Gap_attribution.quantity machine.data_round_ns;
-      "decoder_latency",Gap_attribution.quantity machine.decoder_latency_ns;
-      "magic_state_latency",Gap_attribution.quantity machine.magic_latency_ns;
-      "factories",`Int machine.factories];
-    "logical_without_caps",`Assoc["schedule",Yojson.Safe.Util.member "schedule" baseline];
-    "steps",`Assoc chain]
+    "scope",text "One complete attempt of the installed QEC program. Every call of a unit gadget (a timed source macro or a gadget with no timed macro inside) and every run of loose statements between calls is one checked unit; units complete in sequence; guards are reserved as taken. Capacities other than factories are unlimited. Not an optimal schedule, physical admission or Lean timing proof.";
+    "units",`Assoc["specializations",`Int (Hashtbl.length ids);"checked_forms",`Int (Hashtbl.length units);
+      "unit_gadgets",`List (List.map text plan.unit_gadgets);
+      "checked_through_their_loops_and_calls",`List (List.map text decomposed);
+      "unresolved_branches",`Int plan.interpreted.stats.unknown_branches];
+    "logical_on_qec_program",snd (List.hd results);
+    "steps",`Assoc steps_json]

@@ -111,6 +111,117 @@ let source_verification_cases () =
   require "free guarded suffix does not fabricate charged branch work"
     (natural(field "schedule" free_guarded) "toffolis"=Z.of_int 2)
 
+(* A small QEC program: a timed Toffoli gadget called in a loop by an ancestor
+   gadget, a Clifford gadget with no timed macro inside, and loose statements
+   in the program body. Every call and every loose run is one checked unit. *)
+let qec_program_cases () =
+  let open Qec_ast in
+  let require label condition = if not condition then failwith("QEC program: "^label) in
+  let b lo hi = {lo=Gexpr.Lit lo;hi=Gexpr.Lit hi} in
+  let data q k = {lfam="LogicData";patch=q;logical=Gexpr.Lit 0;lkind=k;bound_depth=0;lsel=None} in
+  let anc a k = {(Source_events.qec_logical_ancilla a) with lkind=k} in
+  let merge name t out = Stmt (MergeOp (t,Some {mty="Surface";mname=name;manc=b 0 1;
+    mcheck_anc=b 1 2;mout=out;mcommuting=true;mfan=None})) in
+  let extract name = Stmt (Extract (Gexpr.Lit 27,Some {eblk={fam=name;blk=Gexpr.Lit 0;log=Gexpr.Lit 0};
+    edst=b 0 10;eblocks=2;eanc=None;eparents=None;ephase=None;erange=None})) in
+  let surgery name t out = [merge name t out;extract name;Stmt (Split (Some {sblk=name;yields=t}))] in
+  let seq xs = List.fold_left (fun a x -> if a=Skip then x else Seq (a,x)) Skip xs in
+  let totals={t_bits=Gexpr.Lit 0;t_anc=Gexpr.Lit 0;t_qubits=Gexpr.Lit 0} in
+  let bases=["rv_database";"rv_ancillabase";"rv_logicalancillabase";"rv_synbase";"rv_recbase"] in
+  let gadget gname params gbody={gname;gbody;gtotals=totals;grequires=[];gmagic_in=[];
+    gformals=List.map (fun x -> FIdx x) (params @ bases) @ [FFam ("Surface",Gexpr.Lit 8,"LogicData")]} in
+  let call ~relocation n xs=Call (n,xs @ relocation @ [Gexpr.Var "LogicData"]) in
+  let inner=call ~relocation:(List.map (fun x -> Gexpr.Var x) bases) in
+  let q=Gexpr.Var "q" in
+  let file n_calls={params=["N"];witness=[];codes=[];merged_decls=[];fsurgery=[];
+    gadgets=[
+      gadget "tof" ["q"] (seq ([Stmt (Alloc (ALogical,b 0 3));Stmt (Magic (MCczState,Gexpr.Lit 1,Some (b 0 3)))]
+        @ surgery "M0" [data q Z;anc 0 Z] (b 0 2) @ [Stmt (Decode (Gexpr.Lit 27,Some (CRec,b 0 2)))]));
+      gadget "cliff" ["q"] (seq (surgery "M1" [data q X;data (Gexpr.Add (q,Gexpr.Lit 1)) X] (b 2 4)));
+      gadget "outer" ["n"] (seq [ForRange ("i",Gexpr.Lit 0,Gexpr.Var "n",inner "tof" [Gexpr.Var "i"]);
+        inner "cliff" [Gexpr.Lit 0]])];
+    prog_formals=[];prog_q=None;prog_c=None;prog_anc=None;ftotals=totals;
+    body=seq ([call ~relocation:(List.map (fun _ -> Gexpr.Lit 0) bases) "outer" [Gexpr.Lit n_calls]]
+      @ surgery "M2" [data (Gexpr.Lit 0) Z;data (Gexpr.Lit 5) Z] (b 4 6))} in
+  (* The plan: one unit per call and per loose run, the requests summed. *)
+  let registered=Hashtbl.create 8 in
+  let register key slots _ =
+    let id=match Hashtbl.find_opt registered (key,slots) with
+      | Some id -> id | None -> let id=Hashtbl.length registered+1 in Hashtbl.add registered (key,slots) id; id in
+    [{tag=id_tag;count=Gexpr.Lit id};
+     {tag="qec_toffoli_requests";count=Gexpr.Lit (if key=Unit_gadget "tof" then 1 else 0)}] in
+  let plan=qec_program_plan ~point:["N",3] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:["tof"]
+    (file 3) ~register in
+  require "unit gadgets" (plan.unit_gadgets=["cliff";"tof"]);
+  require "requests" (List.assoc_opt "qec_toffoli_requests" plan.interpreted.totals.work=Some (Z.of_int 3));
+  let keys=Hashtbl.fold (fun (k,_) _ acc -> k::acc) registered [] in
+  require "one specialization per data block" (List.length (List.filter ((=) (Unit_gadget "tof")) keys)=3);
+  require "loose program statements are a segment" (List.exists (function Unit_segment _ -> true | _ -> false) keys);
+  (* The steps: same units and Toffolis throughout, increments add up. *)
+  let logical={paper="ge2021";
+    contract={tick_ns=Q.of_int 500;
+      services=[|Source_events.ideal;{name="toffoli";ticks=20;capacity=None;ccz=true}|];
+      factory=Some {factories=1;period=270}};
+    macros=[{macro="tof";roles=[Structural];toffoli_service=1}];budgets=[];
+    retained_assumptions=[];sources=[]} in
+  let machine={merge_round_ns=Q.of_int 1000;data_round_ns=Q.of_int 1000;decoder_latency_ns=Q.of_int 10000;
+    magic_latency_ns=Q.of_int 135000;factories=1} in
+  let rounds={merge_round=(fun _ _ -> Q.of_int 1000);data_round=(fun _ _ -> Q.of_int 1000)} in
+  let verify ?(logical=logical) ?unit_event_limit ?(file=file) n expected = verify_qec_program ?unit_event_limit
+    ~point:["N",n] ~arrays:(fun _ _ -> None)
+    ~unknown_tables:[] ~machine ~rounds ~expected_toffolis:(Z.of_int expected) ~width:6 logical (file n) in
+  let j=verify 3 3 in
+  let open Yojson.Safe.Util in
+  let schedule s=s |> member "schedule" in
+  let runtime s=schedule s |> member "runtime" |> member "exact_ns" |> to_string |> Q.of_string in
+  let diagnostic=member "logical_on_qec_program" j in
+  let steps=member "steps" j |> to_assoc in
+  require "four steps" (List.map fst steps=["ppm_toffoli_requests";"qec_protocol";"qec_machine_rounds";
+    "qec_machine_magic_on_demand"]);
+  let last=List.fold_left (fun before (_,s) ->
+    require "units" (schedule s |> member "units" = (schedule diagnostic |> member "units"));
+    require "toffolis" (schedule s |> member "toffolis" = `String "3");
+    let inc=s |> member "increment" |> member "exact_ns" |> to_string |> Q.of_string in
+    require "increment" (Q.equal inc (Q.sub (runtime s) before));
+    runtime s) (runtime diagnostic) steps in
+  require "five units" (schedule diagnostic |> member "units" = `String "5");
+  require "units equal up to renaming share one checked form"
+    (member "units" j |> member "specializations" = `Int 5 && member "units" j |> member "checked_forms" = `Int 3);
+  let unit_time s n=schedule s |> member "runtime_by_unit" |> member n |> member "runtime" |> member "exact_ns"
+    |> to_string |> Q.of_string in
+  require "Clifford gadget free at the requests step"
+    (Q.equal (unit_time (List.assoc "ppm_toffoli_requests" steps) "cliff") Q.zero);
+  require "Clifford gadget timed at the protocol step"
+    (Q.gt (unit_time (List.assoc "qec_protocol" steps) "cliff") Q.zero);
+  require "on-demand states take at least their latency each"
+    (Q.geq last (Q.of_int (3*135000)));
+  rejects "a request outside the timed macros" (fun () -> verify ~logical:{logical with macros=[]} 3 3);
+  rejects "Toffoli coverage" (fun () -> verify 3 4);
+  (* A gadget with no timed macro that exceeds one unit is checked through its calls. *)
+  let wrapped n=let f=file n in
+    {f with gadgets=f.gadgets @ [gadget "wrap" ["q"] (seq ([inner "cliff" [q];inner "cliff" [Gexpr.Add (q,Gexpr.Lit 2)];
+      inner "cliff" [Gexpr.Add (q,Gexpr.Lit 4)];inner "cliff" [Gexpr.Add (q,Gexpr.Lit 6)]]
+      @ surgery "M3" [data q Z;data (Gexpr.Add (q,Gexpr.Lit 8)) Z] (b 6 8)))];
+     body=Seq (f.body,call ~relocation:(List.map (fun _ -> Gexpr.Lit 0) bases) "wrap" [Gexpr.Lit 10])} in
+  let split=verify ~unit_event_limit:4 ~file:wrapped 3 3 and whole=verify ~file:wrapped 3 3 in
+  require "oversized gadget split" (member "units" split |> member "checked_through_their_loops_and_calls"
+    = `List [`String "wrap"] && member "units" whole |> member "checked_through_their_loops_and_calls" = `List []);
+  require "split keeps the Toffolis" (schedule (member "logical_on_qec_program" split) |> member "toffolis" = `String "3");
+  (* An argument beyond the machine integers is an unavailable input: a loop
+     bounded by one of its bits keeps its one trip, reserved as taken. *)
+  let masked n=let f=file n in
+    {f with gadgets=f.gadgets @ [gadget "maskloop" ["m"] (ForRange ("k",Gexpr.Lit 0,Gexpr.Mod (Gexpr.Var "m",Gexpr.Lit 2),
+      Stmt (MeasLogical (data (Gexpr.Lit 7) X,b 8 9))))];
+     body=Seq (f.body,call ~relocation:(List.map (fun _ -> Gexpr.Lit 0) bases) "maskloop"
+       [Gexpr.Sub (Gexpr.Pow (Gexpr.Lit 2,Gexpr.Lit 100),Gexpr.Lit 1)])} in
+  let m=verify ~file:masked 3 3 in
+  require "an overflowing argument is reserved as taken"
+    (Q.gt (unit_time (List.assoc "qec_protocol" (member "steps" m |> to_assoc)) "maskloop") Q.zero);
+  (* An index into an unavailable table is never evaluated, so it keys nothing. *)
+  let e=Gexpr.Add (Gexpr.Var "q",Gexpr.Mod (Gexpr.Arr ("T",Gexpr.Add (Gexpr.Var "i",Gexpr.Var "t")),Gexpr.Lit 2)) in
+  require "unavailable table index" (List.sort compare (key_vars ["T"] e)=["q"]);
+  require "available table index" (List.sort compare (key_vars [] e)=["i";"q";"t"])
+
 let () =
   expect "empty" 0 0 0 0 (checked 0 []);
   expect "single width5" 14 2 2 3 (checked 0 [5]);
@@ -173,4 +284,5 @@ let () =
   assert(run_plan ~macro (Plan_envelope(Plan_empty,
     Plan_charges["relaxed_source_rotations",Z.of_int 100]))=empty 0);
   source_verification_cases ();
-  Printf.printf "logical schedule: source order, carried inventory, trace mutations and finite-state repetition passed\n%!"
+  qec_program_cases ();
+  Printf.printf "logical schedule: source order, carried inventory, trace mutations, finite-state repetition and whole-program QEC units passed\n%!"

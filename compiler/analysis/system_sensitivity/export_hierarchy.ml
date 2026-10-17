@@ -705,12 +705,12 @@ let () =
     Printf.eprintf "Checked surface PPM refinements (%s) saved to %s\n%!" Sys.argv.(2) output;
     exit 0
   end;
-  if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-qec-chain" then begin
+  if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-qec-program" then begin
     let papers=String.split_on_char ',' Sys.argv.(2) and root=Sys.argv.(3) and output=Sys.argv.(4) in
     let run paper =
-      (* listing_input: the .qec the VM-validated listing was compiled from,
-         when it is recorded; the chain runs on the installed root .qec. *)
-      let source_path,qec_path,input_path,vm_path,listing_path,listing_input,rounds,contract,overrides,extra=
+      (* The QEC program the VM-validated System listing compiles, its listing
+         (round gadgets) and the VM receipt (machine latencies, factories). *)
+      let source_path,qec_path,input_path,vm_path,listing_path,check_qec,rounds,contract,overrides,extra=
         match paper with
         | "ge2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog","FormalRV/Audit/GidneyEkera2021/GE2021.qec",
             "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
@@ -718,14 +718,15 @@ let () =
             "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
             `Report "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/compile.report.json",
             ("surfaceRoundLogicalAncilla","surfaceRound"),Logical_schedule.ge2021_timed,[],[]
-        | "gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog","FormalRV/Audit/Gidney2025/Gidney2025.qec",
+        | "gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog",
+            "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
             "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
             "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
             "FormalRV/Audit/Gidney2025/Gidney2025.sysprog",
-            `Artifact "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
+            `Readme ("FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/README.md","a6fb7ae5"),
             ("surfaceRoundLogicalAncilla__Surface","surfaceRound__Surface"),Logical_schedule.gidney2025_timed,
             specialization root,["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]
-        | _ -> refuse ("no QEC continuation for paper: "^paper) in
+        | _ -> refuse ("no QEC program continuation for paper: "^paper) in
       let source_text=Progc.load_prog(Filename.concat root source_path) in
       let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
       let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
@@ -737,32 +738,55 @@ let () =
       let vm_listing=Yojson.Safe.Util.(match member "listing_md5" vm with
         | `String m -> m | _ -> vm |> member "provenance" |> member "listing_md5" |> to_string) in
       if vm_listing<>listing_md5 then refuse "the VM receipt names a different listing";
-      let input_md5,input_artifacts=match listing_input with
+      (* The listing's own record of its input: the compile report's md5, or
+         the md5 prefix its point README states. *)
+      let identity,identity_artifacts=match check_qec with
         | `Report report ->
             let json=Yojson.Safe.from_file (Filename.concat root report) in
-            Yojson.Safe.Util.(json |> member "qec_md5" |> to_string),[report]
-        | `Artifact qec -> Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root qec))),[qec] in
+            if Yojson.Safe.Util.(json |> member "qec_md5" |> to_string)<>qec_md5 then
+              refuse "the compile report names a different QEC program";
+            "compile report qec_md5",[report]
+        | `Readme (readme,prefix) ->
+            if not (String.starts_with ~prefix qec_md5) then refuse "the cold QEC program differs from its point";
+            let text=Artifact_io.read_file (Filename.concat root readme) in
+            let needle="md5 `"^prefix^"`" in
+            let rec has i = i+String.length needle<=String.length text &&
+              (String.sub text i (String.length needle)=needle || has (i+1)) in
+            if not (has 0) then refuse "the point README does not name this QEC program";
+            "point README joined md5 prefix",[readme] in
+      let source=Prog.parse_file source_text in
+      let logical=contract ~point in
+      let uncapped={logical with Logical_schedule.contract={logical.Logical_schedule.contract with
+        services=Array.map (fun (s:Source_events.service) -> {s with capacity=None}) logical.contract.services}} in
+      let baseline=Logical_schedule.verify_timed ~point ~arrays ~unknown_tables uncapped source in
+      let toffolis=Yojson.Safe.Util.(baseline |> member "schedule" |> member "toffolis" |> to_string |> Z.of_string) in
       let merge_round,data_round=rounds in
-      let result=Logical_schedule.verify_qec_chain ~point ~arrays ~unknown_tables
-        ~machine:(Logical_schedule.qec_machine_of ~vm ~listing ~merge_round ~data_round) (contract ~point)
-        (Prog.parse_file source_text) (Qec_text_input.parse qec_text) in
+      let machine=Logical_schedule.qec_machine_of ~vm ~listing ~merge_round ~data_round in
+      (* Per-prime constants whose bits select the Clifford work of a constant
+         addition: every alternative is reserved, so the schedule holds for every
+         prime and the check grows with the distinct units, not the primes. *)
+      let envelope=if paper="gidney2025" then ["Pmod";"Pm1"] else [] in
+      let result=Logical_schedule.verify_qec_program ~point ~arrays ~unknown_tables:(unknown_tables@envelope) ~machine
+        ~rounds:(Logical_schedule.qec_rounds_of_listing ~listing ~surface_merge:merge_round ~surface_data:data_round)
+        ~expected_toffolis:toffolis ~width:(Logical_schedule.program_qubits ~point ~arrays source)
+        logical (Qec_text_input.parse qec_text) in
       paper,`Assoc(["expanded_program_md5",text(Digest.to_hex(Digest.string source_text));
-        "artifacts",`List(List.map(fingerprint root)([source_path;qec_path;input_path;vm_path;listing_path]@input_artifacts@extra));
+        "artifacts",`List(List.map(fingerprint root)([source_path;qec_path;input_path;vm_path;listing_path]@identity_artifacts@extra));
         "inputs_overrides",`Assoc(List.map(fun(k,v)->k,`Int v)overrides);
         "qec_md5",text qec_md5;"system_listing_md5",text listing_md5;
-        "system_listing_qec_md5",text input_md5;
-        "system_listing_compiles_this_qec",`Bool (input_md5=qec_md5);
-        "unavailable_large_scalars_or_bounded_tables",strings unknown_tables]@
+        "system_listing_compiles_this_qec",`Bool true;"system_listing_input_evidence",text identity;
+        "logical_without_caps",`Assoc["schedule",Yojson.Safe.Util.member "schedule" baseline];
+        "unavailable_large_scalars_or_bounded_tables",strings unknown_tables;
+        "qec_tables_taken_both_ways",`Assoc["tables",strings envelope;
+          "reason",text "Per-prime constants of the constant additions; each bit's Clifford work is reserved as taken, so the schedule holds for every prime. Source Toffolis are unchanged (checked)."]]@
         Yojson.Safe.Util.to_assoc result) in
-    (* The receipt is rewritten after each paper, so a later failure keeps
-       the papers already checked. *)
     let results=List.fold_left (fun done_ paper ->
       let results=done_@[run paper] in
-      save output (`Assoc(["schema",text "checked-qec-continuation-v1";
+      save output (`Assoc(["schema",text "checked-qec-program-continuation-v1";
         "producing_executable_md5",text(producing_executable_md5())]@results));
       results) [] papers in
     ignore results;
-    Printf.eprintf "Checked QEC continuations (%s) saved to %s\n%!" Sys.argv.(2) output;
+    Printf.eprintf "Checked QEC program continuations (%s) saved to %s\n%!" Sys.argv.(2) output;
     exit 0
   end;
   if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-timed" then begin

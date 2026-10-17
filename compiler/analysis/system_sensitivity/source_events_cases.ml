@@ -320,7 +320,7 @@ let qec_cases () =
     @ surgery "M2" [{(data 0 X) with patch=Var "q"};data 4 X] (b 5 7) (b 20 30)) in
   let x=extract body in
   let gates=Array.to_list (Array.map (fun e -> e.gate) x.events) in
-  require "QEC events" (gates=["request";"magic:CCZ";"merge:27";"decode:27";"readout:1";"decode:1";"merge:27";"merge:27"]);
+  require "QEC events" (gates=["request";"magic:CCZ";"merge:Surface:27";"decode:27";"readout:Surface:1";"decode:1";"merge:Surface:27";"merge:Surface:27"]);
   require "Toffoli request events" (Array.map (fun e -> e.service) x.events=[|0;1;1;1;1;1;1;0|]);
   let e=Array.sub x.events 1 7 in
   require "request waits for the request's data blocks" (x.events.(0).quantum=[|0;2;4|]
@@ -335,8 +335,27 @@ let qec_cases () =
   require "guarded merge waits for the readout's decode" (start.(6) > start.(5));
   rejects "unallocated logical ancilla" (fun () -> extract (Stmt (MeasLogical (anc 0 X,b 0 1))));
   rejects "multi-logical block" (fun () -> extract (Stmt (MeasLogical ({(data 0 Z) with logical=Lit 1},b 0 1))));
-  rejects "unsupported surgery" (fun () -> extract (Stmt (PpmRot {rneg=false;rcommuting=true;raxis=[data 0 Z];
-    rexp=Lit 3;rmagic=Lit 1;ranc=b 0 1;rbits=b 0 1;rrounds=Lit 27})));
+  (* A rotation injects its T states one at a time. *)
+  let rot=extract (Stmt (PpmRot {rneg=false;rcommuting=true;raxis=[data 0 Z];
+    rexp=Lit 3;rmagic=Lit 2;ranc=b 0 1;rbits=b 0 1;rrounds=Lit 27})) in
+  require "rotation steps" (Array.map (fun e -> e.gate) rot.events
+    =[|"magic:T";"merge:Surface:27";"decode:27";"magic:T";"merge:Surface:27";"decode:27"|]);
+  require "adaptive rotation" (Array.mem rot.events.(2).writes.(0) rot.events.(4).reads);
+  rejects "unsupported surgery" (fun () -> extract (Stmt (CondMerge ([SelSeam],[data 0 Z],[data 1 Z]))));
+  (* A bit far above a known constant is 0, and the constant is its own remainder. *)
+  let far=ForRange ("k",Lit 0,Mod (Div (Var "q",Pow (Lit 2,Lit 100)),Add (Pow (Lit 2,Lit 90),Lit 0)),
+    Stmt (MeasLogical (data 0 X,b 0 1))) in
+  require "far bit" ((extract far).events=[||]);
+  require "own remainder" (Array.length (extract (ForRange ("k",Lit 0,Mod (Var "q",Pow (Lit 2,Lit 90)),
+    Stmt (MeasLogical (data 0 X,b 0 1))))).events=3);
+  (* A bit of an unavailable input bounds a loop by one trip, reserved as taken. *)
+  let bit=ForRange ("k",Lit 0,Mod (Div (Var "q",Lit 2),Lit 2),Stmt (MeasLogical (data 0 X,b 0 1))) in
+  let hidden=qec_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun ~template:_ _ -> 0) (file bit) ~gadget:"t" ~arguments:[Withheld_argument] in
+  require "unavailable bit reserved" (Array.map (fun e -> e.gate) hidden.events=[|"readout:Surface:1"|]);
+  rejects "unbounded unavailable loop" (fun () -> qec_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun ~template:_ _ -> 0) (file (ForRange ("k",Lit 0,Var "q",Stmt (MeasLogical (data 0 X,b 0 1)))))
+    ~gadget:"t" ~arguments:[Withheld_argument]);
   rejects "source arity" (fun () -> qec_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
     ~classify:(fun ~template:_ _ -> 0) (file Skip) ~gadget:"t" ~arguments:[])
 

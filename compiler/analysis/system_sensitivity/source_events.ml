@@ -34,6 +34,11 @@ type argument = Value of int | Withheld_argument | Record_origin
 
 let natural what v = if v.origin then refuse "%s depends on the record origin" what else v.base
 
+let beyond_machine m =
+  let k="overflow" in
+  let rec has i = i+String.length k<=String.length m && (String.sub m i (String.length k)=k || has (i+1)) in
+  has 0
+
 let rec symbolic ~arrays ~unknown env e =
   let v = symbolic ~arrays ~unknown env in
   let plain e = natural "arithmetic operand" (v e) in
@@ -62,12 +67,18 @@ let rec symbolic ~arrays ~unknown env e =
       | { origin=false; base=x },{ origin=false; base=y } -> const (checked_mul x y)
       | _ -> refuse "scaled record origin")
   | Pow (a,b) -> const (checked_pow (plain a) (plain b))
+  (* A divisor beyond the machine integers exceeds every natural here: the
+     quotient is 0 and the remainder the dividend (a bit far above a constant). *)
   | Div (a,b) ->
-      let x=plain a and y=plain b in
-      if y=0 then refuse "division by zero" else const (x/y)
+      let x=plain a in
+      (match plain b with
+      | y -> if y=0 then refuse "division by zero" else const (x/y)
+      | exception Gexpr.Refused m when beyond_machine m -> const 0)
   | Mod (a,b) ->
-      let x=plain a and y=plain b in
-      if y=0 then refuse "remainder by zero" else const (x mod y)
+      let x=plain a in
+      (match plain b with
+      | y -> if y=0 then refuse "remainder by zero" else const (x mod y)
+      | exception Gexpr.Refused m when beyond_machine m -> const x)
   | Arr (name,i) ->
       let i=plain i in
       if List.mem name unknown then raise (Withheld name);
@@ -96,8 +107,10 @@ let rec symbolic ~arrays ~unknown env e =
    Subtraction truncates at zero, as in the source language. *)
 let rec interval ~arrays ~unknown env e =
   let iv = interval ~arrays ~unknown env in
-  let exact () = let v=symbolic ~arrays ~unknown env e in
-    if v.origin then refuse "record origin in a bounded expression"; v.base,Some v.base in
+  (* An unavailable input is some natural number. *)
+  let exact () = match symbolic ~arrays ~unknown env e with
+    | v -> if v.origin then refuse "record origin in a bounded expression"; v.base,Some v.base
+    | exception Withheld _ -> 0,None in
   let up f a b = match a,b with Some a,Some b -> Some (f a b) | _ -> None in
   match e with
   | Lit _ | Var _ -> exact ()
@@ -900,20 +913,37 @@ let template_stream ?(merge_threshold=4096) rule ~extract =
    Each magic request is a zero-time "request" event on the data blocks its
    Toffoli touches, followed by the production of the state on its own
    blocks: a state is asked for when its data are free, never ahead.
-   [data_families] names the families holding program qubits and the program
-   qubit of each family's block 0; [data_base] is the macro's own placement,
-   the value of its `rv_database`. *)
+   Program qubits are the blocks of LogicData, from the macro's placement 0.
+   With [intern_data], every block of a
+   family other than LogicalAncilla is its own wire, a block holding several
+   logical qubits included (operations on one block never overlap), and a
+   logical-ancilla block allocated outside this unit is fresh on first use.
+   [segment] runs a list of statements with explicit bindings instead of a
+   gadget. Merges, extractions and readouts are named
+   `kind:CODE[/PHASE]:ROUNDS` after the code of their blocks. *)
+
+let qec_family_codes (file : Qec_ast.qec_file) =
+  let codes=Hashtbl.create 8 in
+  let add = List.iter (function
+    | Qec_ast.FFam (code,_,name) -> Hashtbl.replace codes name code
+    | FIdx _ -> ()) in
+  add file.prog_formals; List.iter (fun (g : Qec_ast.gadget) -> add g.gformals) file.gadgets;
+  codes
+
+let qec_gate kind code phase rounds =
+  Printf.sprintf "%s:%s%s:%d" kind code (match phase with Some p -> "/"^p | None -> "") rounds
 
 type qec_band = { band_hi : int; raw : int; mutable settled : int option; band_wires : int list }
 type qec_merge = { merge_name : string; merge_wires : int list; merge_reads : int list;
-  outcome : int * int }
+  outcome : int * int; merge_code : string }
 
 let qec_logical_ancilla k = {Qec_ast.lfam="LogicalAncilla";patch=Gexpr.Lit k;logical=Gexpr.Lit 0;
   lkind=Qppm_ast.Z;bound_depth=0;lsel=None}
 
-let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data_base=0)
+let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?segment ?call_values
     ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
   let open Qec_ast in
+  let data_families=["LogicData",0] and data_base=0 in
   let module IM=Map.Make(Int) in
   let declarations=Hashtbl.create 64 in
   List.iter (fun (g : gadget) ->
@@ -929,6 +959,11 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
   let intern key = match Hashtbl.find_opt interned key with
     | Some i -> i | None -> let i=fresh () in Hashtbl.add interned key i; i in
   let frame_record wire = intern (`Frame wire) in
+  let codes=qec_family_codes file in
+  let code_of fam = Option.value ~default:"Surface" (Hashtbl.find_opt codes fam) in
+  let data_wires=Hashtbl.create 1024 in
+  let data_wire fam block = match Hashtbl.find_opt data_wires (fam,block) with
+    | Some w -> w | None -> let w=2*(Hashtbl.length data_wires) in Hashtbl.add data_wires (fam,block) w; w in
   let records=ref None in
   let source_cell reg (v:value) =
     (match !records with
@@ -985,6 +1020,9 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
   let rec run fuel env frame stack ancillas merges reads p =
     let continue_with = run fuel env frame stack ancillas merges in
     let wire env (f : lfactor) =
+      if f.lfam<>"LogicalAncilla" && intern_data then
+        data_wire f.lfam (plain env "data block" f.patch)
+      else begin
       if plain env "logical index" f.logical<>0 then
         refuse "logical index in %s: multi-logical blocks are unsupported" f.lfam;
       match List.assoc_opt f.lfam data_families with
@@ -998,8 +1036,17 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
           let k=plain env "logical-ancilla block" f.patch in
           (match Hashtbl.find_opt ancillas k with
           | Some i -> anc_wire frame i
+          | None when intern_data ->
+              let instance=1+Option.value ~default:0 (Hashtbl.find_opt ancillas (-1)) in
+              Hashtbl.replace ancillas (-1) instance; Hashtbl.replace ancillas k instance;
+              anc_wire frame instance
           | None -> refuse "logical ancilla %d used before it is allocated" k)
-      | fam -> refuse "unsupported QEC family %s" fam in
+      | fam -> refuse "unsupported QEC family %s" fam
+      end in
+    (* The code of a merge: a non-surface family's when one takes part. *)
+    let merge_code (t : ltarget) =
+      List.fold_left (fun acc (f : lfactor) ->
+        let c=code_of f.lfam in if c<>"Surface" then c else acc) "Surface" t in
     let rec selector env = function
       | SelBits (reg,b,_) ->
           List.map current (covering frame reg (plain env "record band" b.lo) (plain env "record band" b.hi))
@@ -1086,7 +1133,8 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
     | MergeOp (t,Some m) ->
         let members,inputs=fan_members env m.mfan in
         merges:={merge_name=m.mname;merge_wires=List.map (wire env) t @ members;
-          merge_reads=factor_reads env t @ inputs;outcome=band env m.mout} :: !merges
+          merge_reads=factor_reads env t @ inputs;outcome=band env m.mout;
+          merge_code=merge_code (t @ (match m.mfan with Some f -> [f.ffactor] | None -> []))} :: !merges
     | Extract (rounds,Some site) ->
         let rounds=plain env "rounds" rounds and lo,hi=band env site.edst in
         (match List.find_opt (fun m -> m.merge_name=site.eblk.fam) !merges with
@@ -1094,18 +1142,20 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
             let olo,ohi=m.outcome in
             let out=write_band frame CRec olo ohi m.merge_wires
             and syn=write_band frame CSyn lo hi m.merge_wires in
-            emit (Printf.sprintf "merge:%d" rounds) m.merge_wires (m.merge_reads @ reads) [out;syn]
+            emit (qec_gate "merge" m.merge_code site.ephase rounds) m.merge_wires (m.merge_reads @ reads) [out;syn]
         | None ->
             let w=wire env {lfam=site.eblk.fam;patch=site.eblk.blk;logical=site.eblk.log;
               lkind=Qppm_ast.Z;bound_depth=0;lsel=None} in
-            emit (Printf.sprintf "extract:%d" rounds) [w] reads [write_band frame CSyn lo hi [w]])
+            emit (qec_gate "extract" (code_of site.eblk.fam) site.ephase rounds) [w] reads
+              [write_band frame CSyn lo hi [w]])
     | Split (Some sp) ->
         if not (List.exists (fun m -> m.merge_name=sp.sblk) !merges) then
           refuse "split of %s, which is not open" sp.sblk;
         merges:=List.filter (fun m -> m.merge_name<>sp.sblk) !merges
     | MeasLogical (f,b) ->
         let w=wire env f and lo,hi=band env b in
-        emit "readout:1" [w] (factor_reads env [f] @ reads) [write_band frame CRec lo hi [w]]
+        emit (qec_gate "readout" (code_of f.lfam) None 1) [w] (factor_reads env [f] @ reads)
+          [write_band frame CRec lo hi [w]]
     | Decode (rounds,Some (reg,b)) ->
         let rounds=plain env "rounds" rounds and lo,hi=band env b in
         (match covering frame reg lo hi with
@@ -1131,7 +1181,24 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
         emit "store" [] (selector env sel @ reads) [source_cell reg (value env i)]
     | Magic (_,_,None) | MergeOp (_,None) | Extract (_,None) | Split None | Decode (_,None) ->
         refuse "QEC statement without its bands in %s" (List.hd stack)
-    | CondMerge _ | MergeBatch _ | Surgery _ | ExtractSurgery _ | SplitSurgery _ | PpmRot _ ->
+    | PpmRot r ->
+        (* A parametric rotation consumes its declared T states one at a
+           time: each is injected by a merge of its rounds with the axis
+           blocks and decoded before the next, as synthesis is adaptive. *)
+        let axis=List.map (wire env) r.raxis and base_reads=factor_reads env r.raxis @ reads in
+        let rounds=plain env "rounds" r.rrounds and code=merge_code r.raxis in
+        let previous=ref [] in
+        for _=1 to plain env "rotation T count" r.rmagic do
+          let instance=1+Option.value ~default:0 (Hashtbl.find_opt ancillas (-1)) in
+          Hashtbl.replace ancillas (-1) instance;
+          let t=anc_wire frame instance in
+          emit "magic:T" [t] base_reads [];
+          let outcome=fresh () and settled=fresh () in
+          emit (qec_gate "merge" code None rounds) (axis @ [t]) (!previous @ base_reads) [outcome];
+          emit (Printf.sprintf "decode:%d" rounds) [] [outcome] [settled];
+          previous:=[settled]
+        done
+    | CondMerge _ | MergeBatch _ | Surgery _ | ExtractSurgery _ | SplitSurgery _ ->
         refuse "unsupported QEC construct in timed macro %s" (List.hd stack)
   and invoke fuel stack reads name values =
     if fuel <= 0 then refuse "recursive QEC macro or excessive call depth";
@@ -1145,6 +1212,12 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
     let env=List.concat (List.map2 (fun f v -> match f with
       | FIdx x -> [x,v] | FFam _ -> []) g.gformals values) in
     run fuel env frame (name::stack) (Hashtbl.create 16) (ref []) reads g.gbody in
+  (match segment with
+  | Some (name,bindings,body) ->
+      incr frames;
+      run 128 bindings !frames [name] (Hashtbl.create 16) (ref []) [] body
+  | None when call_values<>None -> invoke 128 [] [] gadget (Option.get call_values)
+  | None ->
   (* The macro's own formals: its source parameters, then the five relocation
      bases, which are zero in the macro's frame; family formals are names. *)
   let g=match Hashtbl.find_opt declarations gadget with
@@ -1164,7 +1237,7 @@ let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data
     | FIdx "rv_database" -> Known (const data_base)
     | FIdx _ -> Known (const 0)
     | FFam _ -> Hidden) g.gformals in
-  invoke 128 [] [] gadget values;
+  invoke 128 [] [] gadget values);
   let events=Array.of_list (List.rev !events) in
   Hashtbl.iter (fun _ (index,data) ->
     events.(index)<-{events.(index) with quantum=Array.of_list (List.sort_uniq compare data)}) requests;
