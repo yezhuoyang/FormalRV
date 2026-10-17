@@ -1,0 +1,3 @@
+spec spacelikeFirst_cuccaroMAJ:
+  resource { qubits: 229831 total, runtime: 545150 ns, service_window: 0 .. 545150 ns, gates: 107312 total, factories: 1 total, decoders: 143 total, classical_data_bandwidth: 226433 bits/us, qubit_routing_bandwidth: 64841 qubits/us, ancilla_bandwidth: 75764 qubits/us }
+

@@ -4,7 +4,7 @@
 
 ## Summary
 
-The listing of record runs **14.23 days** on the machine behind the paper's title estimate (19,248,768 qubits, peak 17,737,805). Each machine point below changes one service of that machine and is compiled and walked again: **36 points are validated by the independent VM** (in every one its runtime bound equals the compiler's: 36 of 36), 4 is refused by the VM, 3 are below a floor where no schedule exists, and 34 are still running.
+The listing of record runs **14.23 days** on the machine behind the paper's title estimate (19,248,768 qubits, peak 17,737,805). Each machine point below changes one service of that machine and is compiled and walked again: **46 points are validated by the independent VM** (in every one its runtime bound equals the compiler's: 46 of 46), 4 is refused by the VM, 3 are below a floor where no schedule exists, and 24 are still running.
 
 These are measured schedules of one compiler (upper bounds on what the machine needs; a better scheduler could do better), not the analytic slowdown model `max(1, D/S)` of the ResourceVC figure. The axes are the figure's six panels.
 
@@ -32,6 +32,7 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | decoders | 11000 (12276) | [decoders_11000](../Sensitivity/decoders_11000) | RESOURCE_VALIDATED | 15.00 | +5% | 16,001,581 | `decoder-headroom=127` |
 | decoders | 11500 (12276) | [decoders_11500](../Sensitivity/decoders_11500) | RESOURCE_VALIDATED | 14.75 | +4% | 16,435,637 | `decoder-headroom=127` |
 | decoders | 14000 (12276) | [decoders_14000](../Sensitivity/decoders_14000) | RESOURCE_VALIDATED | 14.23 | +0% | 17,737,805 | — |
+| decoders | 16000 (12276) | [decoders_16000](../Sensitivity/decoders_16000) | RESOURCE_VALIDATED | 14.23 | +0% | 17,737,805 | — |
 | decoders | 20000 (12276) | [decoders_20000](../Sensitivity/decoders_20000) | RESOURCE_VALIDATED | 14.23 | +0% | 17,737,805 | — |
 
 ### (b) syndrome transport
@@ -44,12 +45,15 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | classical bandwidth (100 Gbit/s lanes) | 161.0 (178.7) | [classical_bandwidth_16100000](../Sensitivity/classical_bandwidth_16100000) | ERROR CAPACITY_NOT_ADMITTED | — | — | — | `classical-headroom=184352` |
 | classical bandwidth (100 Gbit/s lanes) | 170.0 (178.7) | [classical_bandwidth_17000000](../Sensitivity/classical_bandwidth_17000000) | ERROR CAPACITY_NOT_ADMITTED | — | — | — | `classical-headroom=131808` |
 | classical bandwidth (100 Gbit/s lanes) | 268.1 (178.7) | [classical_bandwidth_26810784](../Sensitivity/classical_bandwidth_26810784) | RESOURCE_VALIDATED | 14.23 | -0% | 17,737,805 | — |
+| classical bandwidth (100 Gbit/s lanes) | 357.5 (178.7) | [classical_bandwidth_35747712](../Sensitivity/classical_bandwidth_35747712) | RESOURCE_VALIDATED | 14.23 | -0% | 17,737,805 | — |
+| classical bandwidth (100 Gbit/s lanes) | 715.0 (178.7) | [classical_bandwidth_71495424](../Sensitivity/classical_bandwidth_71495424) | RESOURCE_VALIDATED | 14.23 | -0% | 17,737,805 | — |
 
 ### (c) control response
 
 | axis | value (paper point) | point | verdict | runtime (days) | vs paper point | peak qubits | re-plan |
 |---|---|---|---|---|---|---|---|
 | Pauli-frame update (ns) | 10 (40) | [frame_update_10](../Sensitivity/frame_update_10) | RESOURCE_VALIDATED | 13.49 | -5% | 17,737,805 | `classical-headroom=128992` |
+| Pauli-frame update (ns) | 20 (40) | [frame_update_20](../Sensitivity/frame_update_20) | RESOURCE_VALIDATED | 13.74 | -4% | 17,737,805 | — |
 | Pauli-frame update (ns) | 400 (40) | [frame_update_400](../Sensitivity/frame_update_400) | RESOURCE_VALIDATED | 23.22 | +63% | 17,737,805 | — |
 | decode latency (µs) | 1.0 (10) | [decode_latency_1000](../Sensitivity/decode_latency_1000) | RESOURCE_VALIDATED | 13.19 | -7% | 17,737,805 | — |
 | decode latency (µs) | 2.0 (10) | [decode_latency_2000](../Sensitivity/decode_latency_2000) | RESOURCE_VALIDATED | 13.30 | -7% | 17,737,805 | — |
@@ -58,6 +62,7 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | decode latency (µs) | 20.0 (decoders 21,769) (10) | [decode_latency_20000_decoders_21769](../Sensitivity/decode_latency_20000_decoders_21769) | RESOURCE_VALIDATED | 15.42 | +8% | 17,737,805 | — |
 | decode latency (µs) | 30.0 (decoders 31,262) (10) | [decode_latency_30000_decoders_31262](../Sensitivity/decode_latency_30000_decoders_31262) | ERROR CAPACITY_NOT_ADMITTED | — | — | — | `decoder-headroom=55` |
 | decode latency (µs) | 50.0 (decoders 50,248) (10) | [decode_latency_50000_decoders_50248](../Sensitivity/decode_latency_50000_decoders_50248) | ERROR CAPACITY_NOT_ADMITTED | — | — | — | `decoder-headroom=345` |
+| decode latency (µs) | 100.0 (decoders 97,713) (10) | [decode_latency_100000_decoders_97713](../Sensitivity/decode_latency_100000_decoders_97713) | RESOURCE_VALIDATED | 28.00 | +97% | 16,113,921 | `decoder-headroom=1300` |
 
 ### (d) magic-state service
 
@@ -69,7 +74,9 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | factory latency (µs), 28 factories | 33.75 (135) | [magic_latency_33750](../Sensitivity/magic_latency_33750) | RESOURCE_VALIDATED | 12.69 | -11% | 17,737,805 | — |
 | factory latency (µs), 28 factories | 67.5 (135) | [magic_latency_67500](../Sensitivity/magic_latency_67500) | RESOURCE_VALIDATED | 12.99 | -9% | 17,737,805 | — |
 | factory latency (µs), 28 factories | 101.25 (135) | [magic_latency_101250](../Sensitivity/magic_latency_101250) | RESOURCE_VALIDATED | 13.51 | -5% | 17,737,805 | — |
+| factory latency (µs), 28 factories | 202.5 (135) | [magic_latency_202500](../Sensitivity/magic_latency_202500) | RESOURCE_VALIDATED | 15.68 | +10% | 17,737,805 | — |
 | factory latency (µs), 28 factories | 270.0 (135) | [magic_latency_270000](../Sensitivity/magic_latency_270000) | RESOURCE_VALIDATED | 17.12 | +20% | 17,737,805 | — |
+| factory latency (µs), 28 factories | 405.0 (135) | [magic_latency_405000](../Sensitivity/magic_latency_405000) | RESOURCE_VALIDATED | 20.01 | +41% | 17,737,805 | — |
 
 ### (e) routing and reset
 
@@ -81,11 +88,14 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | route latency (ns) | 30 (100) | [route_latency_30](../Sensitivity/route_latency_30) | RESOURCE_VALIDATED | 13.92 | -2% | 17,737,805 | — |
 | route latency (ns) | 300 (100) | [route_latency_300](../Sensitivity/route_latency_300) | RESOURCE_VALIDATED | 16.08 | +13% | 17,737,805 | `classical-headroom=158688` |
 | route latency (ns) | 1000 (100) | [route_latency_1000](../Sensitivity/route_latency_1000) | RESOURCE_VALIDATED | 24.13 | +69% | 17,737,805 | `classical-headroom=158688` |
+| route latency (ns) | 3000 (100) | [route_latency_3000](../Sensitivity/route_latency_3000) | RESOURCE_VALIDATED | 48.77 | +243% | 17,737,805 | `classical-headroom=158688` |
+| route latency (ns) | 10000 (100) | [route_latency_10000](../Sensitivity/route_latency_10000) | RESOURCE_VALIDATED | 135.01 | +848% | 17,737,805 | `classical-headroom=158688` |
 
 ### (f) QEC clock
 
 | axis | value (paper point) | point | verdict | runtime (days) | vs paper point | peak qubits | re-plan |
 |---|---|---|---|---|---|---|---|
+| gate, measure and reset times (× paper point) | 0.5 (rate services scaled with the clock) (1) | [clock_x0.5_scaled](../Sensitivity/clock_x0.5_scaled) | RESOURCE_VALIDATED | 9.52 | -33% | 17,737,805 | — |
 | gate, measure and reset times (× paper point) | 0.8 (rate services scaled with the clock) (1) | [clock_x0.8_scaled](../Sensitivity/clock_x0.8_scaled) | RESOURCE_VALIDATED | 14.21 | -0% | 15,205,571 | `classical-headroom=218400` |
 | gate, measure and reset times (× paper point) | 1.25 (1) | [clock_x1.25](../Sensitivity/clock_x1.25) | RESOURCE_VALIDATED | 15.61 | +10% | 17,737,805 | — |
 | gate, measure and reset times (× paper point) | 1.5 (1) | [clock_x1.5](../Sensitivity/clock_x1.5) | RESOURCE_VALIDATED | 17.07 | +20% | 17,737,805 | — |
@@ -121,6 +131,6 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 
 A point's folder holds everything to check it: `point_folder verify Resource/Sensitivity/<point> --root=. --rerun=<resource_vm>` runs the VM again on its listing and machine. To compile a point again: `qec_sys_staged GE2021.qec --machine <point>/GE2021.machine --maintenance background --point Resource/Inputs/RuntimeGap/execution.inputs --opt <the options in its compile.report.json>`.
 
-## Still running (34 points)
+## Still running (24 points)
 
-`b_cbw_35747712`, `c_declat_100000_dec97713`, `d_magic_202500`, `e_route_3000`, `f_clock_0.5_scaled`, `b_cbw_71495424`, `d_magic_405000`, `e_route_10000`, `a_dec_16000`, `c_frame_20`, `d_magic_540000`, `e_rbw_x0.1`, `c_frame_80`, `d_magic_1350000`, `e_rbw_x0.5`, `a_dec_24552`, `c_frame_160`, `d_fact_1`, `e_reset_500`, `a_decbw_1456`, `d_fact_2`, `e_reset_1000`, `a_decbw_2912`, `c_frame_1000`, `d_fact_4`, `e_ancbw_x0.8`, `a_decbw_7280`, `e_ancbw_x0.9`, `d_fact_21`, `e_pargates_x0.76`, `d_fact_42`, `e_pargates_x0.8`, `d_fact_56`, `e_pargates_x0.9`
+`d_magic_540000`, `e_rbw_x0.1`, `c_frame_80`, `d_magic_1350000`, `e_rbw_x0.5`, `a_dec_24552`, `c_frame_160`, `d_fact_1`, `e_reset_500`, `a_decbw_1456`, `d_fact_2`, `e_reset_1000`, `a_decbw_2912`, `c_frame_1000`, `d_fact_4`, `e_ancbw_x0.8`, `a_decbw_7280`, `e_ancbw_x0.9`, `d_fact_21`, `e_pargates_x0.76`, `d_fact_42`, `e_pargates_x0.8`, `d_fact_56`, `e_pargates_x0.9`

@@ -1,0 +1,3 @@
+spec cosetPrepFromZero:
+  resource { qubits: 8469315 total, runtime: 6364774410460 ns, service_window: 0 .. 6364774410460 ns, gates: 1975969 total, factories: 27 total, decoders: 2723 total, classical_data_bandwidth: 3964688 bits/us, qubit_routing_bandwidth: 129276 qubits/us, ancilla_bandwidth: 6849024 qubits/us }
+
