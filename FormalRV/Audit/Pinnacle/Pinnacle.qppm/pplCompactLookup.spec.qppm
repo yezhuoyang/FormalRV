@@ -11,5 +11,5 @@ spec pplCompactLookup:
   ⊗ |0⟩_q[stackBase, stackBase + w - 1)
   ⊗ |xorN(W, y, pplAnfWord(w, W, tOff, x))⟩_q[wordBase, wordBase + wordStride * W : wordStride) }}
   outcomes Pr[ c[cb + r] = b ] = 1 / 2
-  resource   { meas: (2^(w)-1)·(W·6+(84+W·6)+w·19), frame: W+(2^(w)-1)·(W·8+(78+W·8)+w·23), magicT: (2^(w)-1)·14, synthEps: 0 }
+  resource   { meas: (2^(w)-1)·(W·6+(144+W·6)+w·19), frame: W+(2^(w)-1)·(W·8+(170+W·8)+w·23), magicT: (2^(w)-1)·8, synthEps: 0 }
 

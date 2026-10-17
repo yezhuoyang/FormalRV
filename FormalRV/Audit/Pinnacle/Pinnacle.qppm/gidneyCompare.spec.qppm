@@ -13,5 +13,5 @@ spec gidneyCompare:
   ⊗ |0⟩_q[base+2, base+3*n+2 : 3) ⊗ |0⟩_q[base+3*n+2]
   ⊗ |z >> (cb+n)⟩_q[cb+n, dim) )) }}
   outcomes     none
-  resource   { meas: (n-1)·106+48+(8+n·27), frame: (n-1)·108+47+(12+n·34), magicT: (n-1)·14+7, synthEps: 0 }
+  resource   { meas: (n-1)·166+78+(8+n·27), frame: (n-1)·200+93+(12+n·34), magicT: (n-1)·8+4, synthEps: 0 }
 

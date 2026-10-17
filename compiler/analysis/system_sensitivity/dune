@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events cx_layer_profile logical_schedule verification_scope shot_count pinnacle pinnacle_code)
+ (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events source_branch cx_layer_profile logical_schedule verification_scope shot_count pinnacle pinnacle_code)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -129,3 +129,9 @@
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (source_tree ../../../FormalRV/Arithmetic/PowerProductLookup)))
+
+(test
+ (name jones_toffoli_cases)
+ (modules jones_toffoli_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))

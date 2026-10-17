@@ -8,5 +8,5 @@ spec powerProduct:
   (|z⟩_q[0, dim) ⊗ |a⟩_q[addrBase, addrBase + k)
   ⊗ |(Σ S < 2^k . ppSpec(k, a, S)*2^S)⟩_q[ppBase, ppBase + 2^k))) }}
   outcomes  none
-  resource   { meas: 6+(k-1)·(6+(2^(k-1)-1)·42), frame: 9+(k-1)·(8+(2^(k-1)-1)·39), magicT: (k-1)·((2^(k-1)-1)·7), synthEps: 0 }
+  resource   { meas: 6+(k-1)·(6+(2^(k-1)-1)·72), frame: 9+(k-1)·(8+(2^(k-1)-1)·85), magicT: (k-1)·((2^(k-1)-1)·4), synthEps: 0 }
 

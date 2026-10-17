@@ -15,5 +15,5 @@ spec gidneyAddNoCarry:
   ⊗ |z >> (base+3*n)⟩_q[base+3*n, cb)
   ⊗ |z >> (cb+(n-1))⟩_q[cb+(n-1), dim) ))) }}
   outcomes     none
-  resource   { meas: (n-1)·106+n·6+(n-1)·48, frame: (n-1)·108+n·8+(n-1)·64, magicT: (n-1)·14, synthEps: 0 }
+  resource   { meas: (n-1)·166+n·6+(n-1)·48, frame: (n-1)·200+n·8+(n-1)·64, magicT: (n-1)·8, synthEps: 0 }
 

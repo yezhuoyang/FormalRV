@@ -19,5 +19,5 @@ spec gUnloop2:
   ⊗ |z >> (dlogBase+3*(D+2))⟩_q[dlogBase+3*(D+2), cb)
   ⊗ |z >> (cb+(D-cl)*(D+cl-2))⟩_q[cb+(D-cl)*(D+cl-2), dim) )) }}
   outcomes     none
-  resource   { meas: (D-cl)·((cl+(D-cl-1))·6+((cl+(D-cl-1)-1)·106+(cl+(D-cl-1))·6+(cl+(D-cl-1)-1)·48)+(cl+(D-cl-1))·6+((cl+(D-cl-1)+1-1)·106+(cl+(D-cl-1)+1)·6+(cl+(D-cl-1)+1-1)·48)), frame: (D-cl)·((cl+(D-cl-1))·8+((cl+(D-cl-1)-1)·108+(cl+(D-cl-1))·8+(cl+(D-cl-1)-1)·64)+(cl+(D-cl-1))·8+(cl+(D-cl-1)+1+((cl+(D-cl-1)+1-1)·108+(cl+(D-cl-1)+1)·8+(cl+(D-cl-1)+1-1)·64)+(cl+(D-cl-1)+1))), magicT: (D-cl)·((cl+(D-cl-1)-1)·14+(cl+(D-cl-1)+1-1)·14), synthEps: 0 }
+  resource   { meas: (D-cl)·((cl+(D-cl-1))·6+((cl+(D-cl-1)-1)·166+(cl+(D-cl-1))·6+(cl+(D-cl-1)-1)·48)+(cl+(D-cl-1))·6+((cl+(D-cl-1)+1-1)·166+(cl+(D-cl-1)+1)·6+(cl+(D-cl-1)+1-1)·48)), frame: (D-cl)·((cl+(D-cl-1))·8+((cl+(D-cl-1)-1)·200+(cl+(D-cl-1))·8+(cl+(D-cl-1)-1)·64)+(cl+(D-cl-1))·8+(cl+(D-cl-1)+1+((cl+(D-cl-1)+1-1)·200+(cl+(D-cl-1)+1)·8+(cl+(D-cl-1)+1-1)·64)+(cl+(D-cl-1)+1))), magicT: (D-cl)·((cl+(D-cl-1)-1)·8+(cl+(D-cl-1)+1-1)·8), synthEps: 0 }
 

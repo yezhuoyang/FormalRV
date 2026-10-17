@@ -44,3 +44,30 @@ semantic composition; implement and validate PSSPC Clifford elimination and pack
 bind factory supply, physical scheduling, classical services, and error budgets; then
 compile a system listing and run the resource VM. Successful component generation does
 not close any of those gaps by itself.
+
+## Logical proof checkpoint
+
+The checked source now requires `Ninv < 2^(bits + cm)` explicitly. Inverse congruence
+alone does not imply this canonical range. The canonical QPPM regenerates exactly;
+the QEC bytes are unchanged because its current format carries gadget requirements
+but has no corresponding program-level requirement slot. This bound is not a new
+QEC admission result.
+
+The [semantic index](../../Semantic/README.md) identifies the new Lean evidence:
+closed-environment transport for the 41 imported arithmetic gadgets, coherent coset
+preparation and the two-preparation prefix, the loaded multiplier's table-driven
+coherent marginal action, and the actual readout suffix's exact record/reset channel.
+The readout uses a shared theorem in `QParamSpec/Hoare/ExpMeasure.lean`; the arithmetic
+reuses the existing GE2021 proof modules. No new axioms or assumed whole-program
+correctness premise is introduced.
+
+The loaded action is `rmQN T`: table bounds and the unlookup identity do not establish
+the intended modular-multiplication entries. Table-content facts, complete recycled-loop
+composition, adaptive Fourier equivalence and the final factoring event remain open.
+These are logical proof components, not a complete logical-algorithm theorem or VM verdict.
+
+Validation for this checkpoint: all four new semantic modules export successfully
+with direct Lean checks; their `#verify_clean` gates accept standard axioms only.
+The direct `lake env lean FormalRV/Targets/Beverland2022.lean` check exits 0.
+Both paper source-binding modules were freshly checked against the isolated source
+checkout. The full Lake target rebuild was not completed for this checkpoint.

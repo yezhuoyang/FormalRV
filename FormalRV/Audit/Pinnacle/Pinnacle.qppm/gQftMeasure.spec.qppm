@@ -22,5 +22,5 @@ spec gQftMeasure:
   ⊗ |r⟩_q[cb, cb+w) )) }}
   given c[cb-top, cb+w-top) = r
   outcomes     none
-  resource   { meas: 7+(w-1)·((g+(w-1+1)-1)·6+((g-1)·106+g·6+(g-1)·48)+(g+(w-1+1)-1)·6+7), frame: 6+(w-1)·((g+(w-1+1)-1)·8+((g-1)·108+g·8+(g-1)·64)+(g+(w-1+1)-1)·8+6), magicT: (w-1)·((g-1)·14), synthEps: 0 }
+  resource   { meas: 7+(w-1)·((g+(w-1+1)-1)·6+((g-1)·166+g·6+(g-1)·48)+(g+(w-1+1)-1)·6+7), frame: 6+(w-1)·((g+(w-1+1)-1)·8+((g-1)·200+g·8+(g-1)·64)+(g+(w-1+1)-1)·8+6), magicT: (w-1)·((g-1)·8), synthEps: 0 }
 

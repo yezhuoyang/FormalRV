@@ -46,6 +46,7 @@ pnReverseHalfB.qppm
 pnReverseRound.qppm
 pnReverseRounds.qppm
 pnAllPrimes.qppm
+jonesFourT.qppm
 main.qppm
 pplConstantWrite.spec.qppm
 pplWordFanout.spec.qppm
@@ -94,4 +95,5 @@ pnReverseHalfB.spec.qppm
 pnReverseRound.spec.qppm
 pnReverseRounds.spec.qppm
 pnAllPrimes.spec.qppm
+jonesFourT.spec.qppm
 main.spec.qppm

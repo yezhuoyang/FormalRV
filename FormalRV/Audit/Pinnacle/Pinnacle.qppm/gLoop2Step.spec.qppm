@@ -19,5 +19,5 @@ spec gLoop2Step:
   ⊗ |z >> (dlogBase+3*(n+2))⟩_q[dlogBase+3*(n+2), cb)
   ⊗ |z >> (cb+2*n-1)⟩_q[cb+2*n-1, dim) )) }}
   outcomes     none
-  resource   { meas: (n+1-1)·106+(n+1)·6+(n+1-1)·48+(n·6+((n-1)·106+n·6+(n-1)·48)+n·6), frame: n+1+((n+1-1)·108+(n+1)·8+(n+1-1)·64)+(n+1)+(n·8+((n-1)·108+n·8+(n-1)·64)+n·8), magicT: (n+1-1)·14+(n-1)·14, synthEps: 0 }
+  resource   { meas: (n+1-1)·166+(n+1)·6+(n+1-1)·48+(n·6+((n-1)·166+n·6+(n-1)·48)+n·6), frame: n+1+((n+1-1)·200+(n+1)·8+(n+1-1)·64)+(n+1)+(n·8+((n-1)·200+n·8+(n-1)·64)+n·8), magicT: (n+1-1)·8+(n-1)·8, synthEps: 0 }
 

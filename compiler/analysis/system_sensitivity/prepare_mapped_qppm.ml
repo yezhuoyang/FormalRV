@@ -4,9 +4,10 @@ open Formalrv_compile
 open Prog
 
 let () = try
-  let source,target=match Array.to_list Sys.argv with
-    | [_;source;"-o";target] -> source,target
-    | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog -o OUTPUT.qppm" in
+  let source,target,jones=match Array.to_list Sys.argv with
+    | [_;source;"-o";target] -> source,target,false
+    | [_;source;"--jones";"-o";target] -> source,target,true
+    | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog [--jones] -o OUTPUT.qppm" in
   if not(Filename.check_suffix source ".prog" && Filename.check_suffix target ".qppm")
   then failwith "expected .prog source and .qppm output";
   let source_before=Artifact_io.read_file source in
@@ -19,20 +20,33 @@ let () = try
   check(Prog_check.check_file ~source:expanded f);
   if List.length f.fprograms<>1 then failwith "exactly one source program is required";
   let f=Progc.elaborate f in
-  let f,report=Map_inline.apply f in
+  Printf.eprintf "Source elaborated; normalizing call placements.\n%!";
+  let f,report=Map_inline.apply ~node_limit:1000000 f in
+  Printf.eprintf "Normalized %d calls across %d source nodes.\n%!"
+    report.inlined_calls report.visited_nodes;
   check(Prog_check.check_elaborated ~source:expanded f);
-  let contents = if report.inlined_calls=0 then Progc.compile_path source else
+  if jones && List.exists (fun g -> g.dname=Jones_toffoli.helper_name) f.fgadgets
+    then failwith "generated Jones helper name collides with a source gadget";
+  let compile c=Passes.to_ppm(if jones then Jones_toffoli.calls c else c) in
+  Printf.eprintf "Source checks passed; compiling logical measurements.\n%!";
+  let contents = if report.inlined_calls=0 && not jones then Progc.compile_path source else
     let gs=List.map (fun g -> Progc.{qname=g.dname;qparams=g.dparams;
-      qbody=Passes.to_ppm g.dbody}) f.fgadgets in
+      qbody=compile g.dbody}) f.fgadgets in
+    let gs=if jones then let g,_=Jones_toffoli.helper () in
+      gs @ [Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody}] else gs in
     let p=List.hd f.fprograms in
     Progc.assemble f (String.split_on_char '\n' expanded) gs
-      (Passes.to_ppm p.pbody) p.pqubits p.precords p.pname in
+      (compile p.pbody) p.pqubits p.precords p.pname in
+  Printf.eprintf "Compiled %d bytes; checking generated syntax and unchanged source.\n%!"
+    (String.length contents);
   ignore(Qppm_parse.parse_file contents);
   if Progc.load_prog source<>expanded then failwith "source include closure changed";
   Artifact_io.replace_if_unchanged ~source_path:source ~source_before
     ~target_path:target ~target_before ~contents ();
   Printf.printf "Prepared %s: %d mapped calls inlined (%d visited nodes).\n"
     target report.inlined_calls report.visited_nodes;
+  if jones then Printf.printf
+    "Jones four-T lowering enabled: prepared helper ancilla and private M records.\n";
   if report.inlined_calls>0 then Printf.printf
     "Map normalization has bounded regression checks, not a Lean semantic certificate.\n"
 with error -> Printf.eprintf "%s\n" (Printexc.to_string error);exit 1

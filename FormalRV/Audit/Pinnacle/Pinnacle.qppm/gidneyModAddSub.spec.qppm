@@ -15,5 +15,5 @@ spec gidneyModAddSub:
   ⊗ |z >> (base+3*(bits+1))⟩_q[base+3*(bits+1), cb)
   ⊗ |z >> (cb+bits)⟩_q[cb+bits, dim) ))) }}
   outcomes     none
-  resource   { meas: (bits+1-1)·106+(bits+1)·6+(bits+1-1)·48, frame: (bits+1-1)·108+(bits+1)·8+(bits+1-1)·64, magicT: (bits+1-1)·14, synthEps: 0 }
+  resource   { meas: (bits+1-1)·166+(bits+1)·6+(bits+1-1)·48, frame: (bits+1-1)·200+(bits+1)·8+(bits+1-1)·64, magicT: (bits+1-1)·8, synthEps: 0 }
 

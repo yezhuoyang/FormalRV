@@ -4,5 +4,5 @@ spec gidneyForward:
   assumes    {{ |x⟩_q[0, 3*n) }}
   ensures    {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
   outcomes   none
-  resource   { meas: (n-1)·106+48, frame: (n-1)·108+47, magicT: (n-1)·14+7, synthEps: 0 }
+  resource   { meas: (n-1)·166+78, frame: (n-1)·200+93, magicT: (n-1)·8+4, synthEps: 0 }
 

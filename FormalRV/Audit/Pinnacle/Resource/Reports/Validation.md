@@ -16,9 +16,10 @@ input snapshot.
 | Check | Result and boundary |
 |---|---|
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
-| Lean targets | `FormalRV.Targets.Pinnacle` and `FormalRV.Targets.Beverland2022` build successfully together (3,726 jobs); source-name presence and body-reuse facts are checked, not full-program correctness |
+| Lean source checks | The prior joint target build passed (3,726 jobs). Fresh direct checks of both parsed source-binding modules pass in the isolated checkpoint. Jones primitive target builds separately; complete paper correctness remains open |
 | Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |
 | Map regressions | Measured-adder placements, record addresses, nested scope, shadowed globals, affine identity and explicit refusals pass; no general Lean pass theorem |
+| Jones four-T | Exact coherent primitive proved in Lean with standard axioms only; 16 source Kraus columns, 256 reset/composition branches, four-T accounting, private helper allocation and a missing-correction negative control pass. Compiler rewriting/relocation is not kernel-certified |
 | Compact measured lookup | 10,240 signed Kraus-column cases pass; widths 1–8 count/space checks and a missing-phase negative control pass; no general lookup theorem |
 | Finite GB code catalog | Five actual code families; sparse published cyclic seeds at distances 6, 10, 16 and 24; complete logical pairing/orbit checks pass |
 | Sparse gadgets | All 12 distance-10/16/24 seed gadgets pass exact expansion, commutation, signed rank and target-parity checks within the paper's footprints |
@@ -34,12 +35,14 @@ new roots were separately inspected for the same organization. Stored VM
 receipts examined by that layout check were not re-executed, and are not
 Pinnacle results.
 
-The generated logical stage currently uses ordinary seven-T Toffoli lowering.
-The paper's cost calculation assumes a Jones four-T construction with an ancilla.
-Reserving the extra source qubit does not implement or certify that construction.
-The equation replay's qubit/day results therefore cannot be attributed to this
-generated source. PBC transformation, maintained memory, overlapping gadgets,
-shared-engine delivery and full physical scheduling also remain open.
+The generated logical stage now uses a scoped four-T Jones helper, with explicit
+stabilizer preparation, reset, and private measurement outcomes. The mathematical
+primitive has a checked coherent Lean theorem; the OCaml transformation and its
+resource relocation do not yet have a Lean pass certificate. The source's reserved
+Jones slot is not reused by the helper, so this lowering does not certify the exact
+published workspace. Equation-replay qubit/day results cannot be attributed to it.
+PBC transformation, maintained memory, shared-engine delivery and full physical
+scheduling remain open.
 
 The source is a parameterized serial slice. Concrete RSA inputs, suitable primes,
 generators, discrete-log/CRT/ANF tables, approximation bounds and a composed
@@ -53,7 +56,7 @@ explicitly. Published aggregate cycle/reaction times and estimated rejection
 rates are insufficient to manufacture a complete deterministic machine contract.
 
 Reproduction entry points, using the repository OCaml 5 environment, are
-`map_inline_cases.exe`, `pinnacle_lookup_cases.exe`,
+`map_inline_cases.exe`, `pinnacle_lookup_cases.exe`, `jones_toffoli_cases.exe`,
 `pinnacle_code_cases.exe -- --gadgets`, and `export_pinnacle_codes.exe` under
 `compiler/analysis/system_sensitivity`. The semantic guide gives source generation
 and Lean build commands; the QEC guide gives export commands and precise scope.

@@ -4,5 +4,5 @@ spec gidneyForwardProp:
   assumes    {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
   ensures    {{ Σ z < 2^dim . α(z) * |z % 2^base + 2^base * vFwd(nSeg-1, z >> base)⟩_q[0, dim) }}
   outcomes   none
-  resource   { meas: nSeg·106, frame: nSeg·108, magicT: nSeg·14, synthEps: 0 }
+  resource   { meas: nSeg·166, frame: nSeg·200, magicT: nSeg·8, synthEps: 0 }
 

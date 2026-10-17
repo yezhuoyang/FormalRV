@@ -64,6 +64,34 @@ theorem mzInto_pair_channel (dim q r : Nat) (hq : q < dim) (hr : r < dim)
   · funext k; simp only [update]; split <;> simp_all
   · funext k; simp only [update]; split <;> simp_all
 
+/-- Hadamard readout into a fresh record, followed by reset, at coherent pair strength.
+The two outcomes keep all spectator cross terms and the relative Hadamard sign. -/
+theorem hadamard_mzInto_pair_channel (dim q r : Nat) (hq : q < dim) (hr : r < dim)
+    (hqr : q ≠ r) (f g : Nat → Bool) (hf : f r = false) (hg : g r = false) :
+    c_eval (Com.useq (Com.embedU (BaseUCom.H q))
+      (Com.useq (writeCell dim q r) (writeCell dim r q))) (outerOf dim f g) =
+      ((1 : ℂ) / 2) • outerOf dim (update (update f r false) q false)
+        (update (update g r false) q false) +
+      ((if f q then (-1 : ℂ) else 1) * (if g q then (-1 : ℂ) else 1) * (1 / 2)) •
+        outerOf dim (update (update f r true) q false)
+          (update (update g r true) q false) := by
+  change c_eval (Com.useq (writeCell dim q r) (writeCell dim r q))
+    (c_eval (Com.embedU (BaseUCom.H q)) _) = _
+  rw [embedU_H_outer dim q hq]
+  simp only [c_eval_add, c_eval_smul]
+  have hfr (b : Bool) : update f q b r = false := by simp [update, Ne.symm hqr, hf]
+  have hgr (b : Bool) : update g q b r = false := by simp [update, Ne.symm hqr, hg]
+  rw [mzInto_pair_channel dim q r hq hr hqr _ _ (hfr false) (hgr false),
+    mzInto_pair_channel dim q r hq hr hqr _ _ (hfr false) (hgr true),
+    mzInto_pair_channel dim q r hq hr hqr _ _ (hfr true) (hgr false),
+    mzInto_pair_channel dim q r hq hr hqr _ _ (hfr true) (hgr true)]
+  have hreset (a : Nat → Bool) (b : Bool) :
+      update (update (update a q b) r b) q false = update (update a r b) q false := by
+    funext k
+    simp only [update]
+    split <;> simp_all
+  simp [update, hreset]
+
 theorem embedU_CNOT_pair (dim q t : Nat) (hq : q < dim) (ht : t < dim)
     (hqt : q ≠ t) (f g : Nat → Bool) :
     c_eval (Com.embedU (BaseUCom.CNOT q t)) (outerOf dim f g) =
@@ -192,6 +220,7 @@ theorem emLoop_superposition (dim EW CB RB N : Nat)
 #verify_clean writeCell_pair_channel
 #verify_clean writeCell_pair_clean
 #verify_clean mzInto_pair_channel
+#verify_clean hadamard_mzInto_pair_channel
 #verify_clean emCell_pair
 #verify_clean emLoop_pair
 #verify_clean emLoop_superposition
