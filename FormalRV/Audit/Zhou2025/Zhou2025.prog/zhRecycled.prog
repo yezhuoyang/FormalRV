@@ -1,0 +1,18 @@
+gadget zhRecycled[q: ctrl + 1, c: cb + recSlots](cb):
+  gePrepareRunways(bits, cm, N, Ninv, 1, gSep, pBase, outBase, addBase) @ id()
+  gePrepareRunways(bits, cm, N, Ninv, 0, gSep, wBase, outBase, addBase) @ id()
+  X(ctrl)
+  for 0 ≤ m < numMults:
+    hadamards(expWire, min(wExp, nA + ehL - m*wExp)) @ id()
+    gMultiplicationRwLoaded(wExp, wMul, W, bits, gSep, pieceLen, pBase, wBase,
+                            outBase, addrZone, expWire, 0, m, numWin,
+                            numWinMul, tSize, ctrl, cb + m*windowRecords) @ id()
+    for 0 ≤ i < min(wExp, nA + ehL - m*wExp):
+      for 1 ≤ d < (m*wExp + i)%nA + 1:
+        when c[cb + readBase + m*wExp + i - d]:
+          Rz(expWire + i, d)
+      H(expWire + i)
+      measure expWire + i ↦ c[cb + readBase + m*wExp + i]
+      when c[cb + readBase + m*wExp + i]:
+        X(expWire + i)
+

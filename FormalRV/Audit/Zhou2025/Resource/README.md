@@ -1,0 +1,47 @@
+# Zhou et al. 2025: resource findings
+
+[Guide](../README.md) · [Semantic bindings](../Semantic/README.md) · [Logical proofs](Logical/README.md) · [Validation receipts](Reports/Validation.md)
+
+**The question.** Zhou et al. claim RSA-2048 in 5.6 days on 19 M atoms (Abstract), with GE2021's
+windowed arithmetic at new parameters (Table II), transversal gates with one syndrome-extraction (SE)
+round per gate, a 1 ms reaction time and 192 CCZ factories. Which of these numbers follow from the
+paper's stated inputs, and which can a FormalRV program reproduce?
+
+**The answer.** The logical program at Table II's parameters is representable with existing code,
+and its Toffoli count is **6,902,206,416**: 2.3 times the paper's stated 3 × 10⁹ CCZ. Under every
+counting convention we checked, the CCZ count exceeds 3 × 10⁹, and the paper's per-CCZ error target,
+derived from 3 × 10⁹, then misses its own 5% budget. The runtime arithmetic reproduces; the lookup
+time and the 19 M footprint do not follow from stated inputs. The transversal physical layer is
+outside FormalRV's languages, so no schedule or VM verdict is claimed.
+
+## Findings
+
+| # | Finding | Evidence |
+|---|---|---|
+| Z1 | **The CCZ count is understated.** The authored source has 6,902,206,416 Toffolis at Table II's point (`n_e = 3029`). Gidney–Ekerå's estimator `estimate_costs.py`, which the paper used for its baselines (Sec. 4.2), gives 6.60 × 10⁹ at the same parameters; their printed formulas give 5.37 × 10⁹. Using only the paper's own numbers, 1.07 × 10⁶ lookup-additions × the Cuccaro adder's 2 Toffolis per bit (Sec. 3.7) × 2048 bits = 4.38 × 10⁹. The paper's "3 × 10⁹" (Sec. 3.6) is close to GE2021's 2.7 × 10⁹ at GE2021's windows (5, 5); the paper does not say how it was obtained. Smaller windows (3, 4) roughly double the number of lookup-additions. | Source count: [ToffoliCount.lean](Logical/ToffoliCount.lean); paper-model bounds: [PaperModel.lean](Logical/PaperModel.lean); estimator: [AuthorModel.json](Reports/AuthorModel.json) |
+| Z2 | **The distillation budget is exceeded.** The target 1.6 × 10⁻¹¹ per CCZ is 0.05 / 3 × 10⁹ rounded (Sec. 3.6). At that error the source's count spends 11.0% on distillation failure (formulas 8.6%, adder-only bound 7.0%), not ≤ 5%. Meeting 5% at the source count needs 7.2 × 10⁻¹² per CCZ, i.e. a cultivated T error of 5.1 × 10⁻⁷ instead of 7.7 × 10⁻⁷ under the paper's p_out = 28 p_in². | [PaperModel.lean](Logical/PaperModel.lean), [AuthorModel.json](Reports/AuthorModel.json) |
+| Z3 | **The runtime arithmetic reproduces; the lookup time does not.** 1.07 × 10⁶ × (0.17 + 0.28) s = 481,500 s = 5.57 days. The 0.28 s addition is one reaction-limited Cuccaro chain of 2(96 + 43) − 1 = 277 Toffolis at 1 ms. The 0.17 s lookup exceeds the 127-Toffoli reaction limit by 43 ms that the paper does not account for. The source has 1,098,880 lookup-additions (its multiplication windows cover the runway-padded register), 2.7% more than the paper's 1.07 × 10⁶; at the paper's stage times that is 5.72 days. | [PaperModel.lean](Logical/PaperModel.lean), [AuthorModel.json](Reports/AuthorModel.json) |
+| Z4 | **Table II's runway separation does not divide 2048.** `r_sep = 96` gives 22 pieces, the top one with 32 bits. Gidney–Ekerå's estimator skips any separation that does not divide n, and GE2021's runway-coset correctness theorem (`mult_coset`, hypothesis `hwrap`: the top piece holds at least `r_pad + 1` bits of N) does not apply. The paper does not say how the remainder is handled. | [Semantic guide](../Semantic/README.md); `FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Runway/RwError.lean` |
+| Z5 | **Eq. (6) is misprinted.** Its denominator `log²((αx + 1)Λ)` has no interior minimum in `x`; `log²(Λ/(αx + 1))`, which follows from Eq. (4), gives an optimum of 0.20, 0.32 and 0.43 SE rounds per CNOT at α = 1/6, 1/3, 1/2, consistent with Fig. 6(b). | [AuthorModel.json](Reports/AuthorModel.json) (`eq6_optimum`) |
+| Z6 | **The GE2021 baseline is not reproduced.** Gidney–Ekerå's estimator at a 900 µs cycle gives 19.2 M qubits and 189 days per attempt (274 with retries) at a 9 ms reaction time, and 50.9 M and 70 days (103) at 1 ms. Fig. 2 shows about 20 M / 300 days and 64 M / 83 days. The "≈ 50×" speedup matches only the with-retries reading. | [AuthorModel.json](Reports/AuthorModel.json) (`ge2021_baseline_900us_cycle`) |
+| Z7 | **The 19 M footprint is not derivable.** The paper gives no qubit formula; its Fig. 12(a) phase totals read about 17.9 M. Movement times reproduce Eq. (1): a patch-width move is 485 µs ("≈ 500 µs"). | [AuthorModel.json](Reports/AuthorModel.json) (`movement`) |
+
+## What is not checked, and why
+
+| Layer | Status |
+|---|---|
+| Transversal logical gates | The paper's CNOT, H and S are transversal between interleaved patches, followed by one SE round. FormalRV lowers logical operations to Pauli-product measurements and implements them by lattice surgery; there is no transversal-gate operation in `.qppm`, `.qec` or `.sysprog`. A lattice-surgery `.qec` would be a different architecture and is not produced under this paper's name. |
+| Timing | One SE round per gate (≈ 400 µs of movement-limited gates plus 500 µs pipelined measurement), storage SE every 8 ms and the 1 ms reaction time have no machine model here; the VM derives a cycle from operations and has no movement primitive. |
+| Decoding | Correlated decoding across transversal gates, its decoding volume and the error model of Eq. (4) are assumptions of the paper; neither the decoder nor the fit is checked. |
+| Factories | 8T→CCZ on the [[8,3,2]] code with cultivated inputs, up to 192 instances: footprint, latency and acceptance are partly unstated (Sec. 3.6). |
+| Physical footprint | 19 M atoms is a figure-level result; no formula to replay. |
+| Factoring success | Not claimed: the source has no outcome contract; the runway-coset theorem does not cover Table II (Z4). |
+
+## Supporting material
+
+| Material | Scope |
+|---|---|
+| [Logical/ToffoliCount.lean](Logical/ToffoliCount.lean) | The parsed driver priced for every parameter point by GE2021's existing gadget lemmas, and its Toffoli field at Table II's point |
+| [Logical/PaperModel.lean](Logical/PaperModel.lean) | Rational arithmetic on the paper's stated values and Gidney–Ekerå's formulas |
+| [Tools/paper_model.py](Tools/paper_model.py) | Replay script; writes and checks [Reports/AuthorModel.json](Reports/AuthorModel.json) |
+| [Reports/Validation.md](Reports/Validation.md) | Commands run and their results |

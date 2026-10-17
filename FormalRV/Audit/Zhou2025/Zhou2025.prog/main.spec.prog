@@ -1,0 +1,29 @@
+spec zhou2025:
+  requires bits = 2048 ∧ wExp = 3 ∧ wMul = 4 ∧ gSep = 96 ∧ cm = 43 ∧ pieceLen = gSep + cm
+           ∧ W = bits ∧ tSize = 2^(wExp + wMul)
+           ∧ ehM = 1023 ∧ ehL = 1003 ∧ nA = ehL + ehM
+           ∧ numMults = ceilDiv(nA + ehL, wExp) ∧ numWin = numMults
+           ∧ numWinMul = ceilDiv(vwWidth(bits, gSep, pieceLen), wMul)
+           ∧ 4^(ehB + 1)*(2*numMults*(pieceCount(bits, gSep)*numWinMul + 2)) ≤ 2^cm
+           ∧ windowRecords = 2*numWinMul*measLookupAdd(wExp + wMul, W)
+           ∧ readBase = numMults*windowRecords
+           ∧ recSlots = readBase + nA + ehL
+           ∧ pBase + regWidth(bits, gSep, pieceLen) ≤ wBase
+           ∧ wBase + regWidth(bits, gSep, pieceLen) ≤ outBase
+           ∧ outBase + outWidth(bits, gSep, pieceLen) ≤ addrZone
+           ∧ addrZone + zoneStride(wExp, wMul) ≤ expWire
+           ∧ expWire + wExp ≤ ctrl
+           ∧ outBase + bits + cm ≤ addBase
+           ∧ addBase + bits + cm + 1 ≤ ctrl
+           ∧ ctrl + 1 + recSlots ≤ dim
+           ∧ N%2 = 1 ∧ N < 2^bits ∧ N*Ninv%2^(bits + cm) = 1 ∧ Ninv < 2^(bits + cm)
+           ∧ 1 < g ∧ g < N ∧ 0 < gInv ∧ gInv < N ∧ g*gInv%N = 1
+           ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
+                T[((2*m + pass)*numWinMul + k)*tSize + a]
+                  = geTableValue(bits, N, g, gInv, wExp, wMul, gSep, pieceLen,
+                                 nA, nA + ehL, m, pass, k, a))
+           ∧ (∀ b < 2*numMults*numWinMul . ∀ i < W . ∀ lo < 2^halfLo(wExp + wMul) .
+                Tbar[(b*tSize)*(W*2^halfLo(wExp + wMul)) + i*2^halfLo(wExp + wMul) + lo]
+                  = gePhaseWord(wExp + wMul, b*tSize, i, lo))
+
+

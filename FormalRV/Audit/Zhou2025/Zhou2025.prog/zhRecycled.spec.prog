@@ -1,0 +1,2 @@
+spec zhRecycled:
+  requires 0 < nA ∧ 0 < ehL ∧ ehL ≤ nA ∧ 0 < wExp

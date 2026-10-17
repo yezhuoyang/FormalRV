@@ -539,9 +539,9 @@
     "name": "Lookup and windowed arithmetic",
     "paths": "FormalRV/Arithmetic/{UnaryLookup,BabbushQROM,Windowed}/**",
     "status": "active",
-    "purpose": "Unary-iteration QROM (4 files, 3.8k lines), Babbush QROM lookup-add, and the windowed multiplier with Gray-code lookup and mod-N in-place variants.",
+    "purpose": "Unary-iteration QROM (4 files, 3.8k lines), Babbush QROM lookup-add, and the windowed multiplier with Gray-code lookup and mod-N in-place variants. Windowed/WindowedCostModel formalizes Gidney-Ekera's printed cost accounting at their parameters and, since 2026-10-17, with the windows, runway separation and padding as arguments (lookupAdditionCountAt, perLookupToffoliAt, toffoliCountAt; the fixed-parameter definitions are their instance), which the Zhou2025 audit evaluates at its Table II.",
     "add_here": "",
-    "entry_points": "Windowed/WindowedArith (window digits; used by Audit), Windowed/WindowedCircuit, UnaryLookup/UnaryLookupDefinitions, BabbushQROM/BabbushQROMDef + BabbushLookupAddValue",
+    "entry_points": "Windowed/WindowedArith (window digits; used by Audit), Windowed/WindowedCircuit, UnaryLookup/UnaryLookupDefinitions, BabbushQROM/BabbushQROMDef + BabbushLookupAddValue, Windowed/WindowedCostModel (toffoliCountAt)",
     "level": "component",
     "inventory": "shor-arith-qec-math"
   },
@@ -2236,6 +2236,15 @@
     "purpose": "Public-evidence RSA2048 gate-based surface-code audit. Authored parametric recycled-window source reuses GE2021 member imports without carry runways. Generated logical and ordinary surface QEC stages are an explicit implementation lane, not a reproduction of the unavailable Appendix F Rust/PSSPC trace. Published counts are pinned separately; unknown algorithm parameters and machine services remain open. No full-paper resource VM admission. Semantic/Bindings transports the 41-gadget dependency closure; Preparation, ModExp and Readout establish coherent parsed-call and readout-suffix actions under explicit geometry/table premises. Parsed source requirements identify T/Tbar, word bounds and the nonnegative exponent offset. Existing arithmetic gives a GoodIx scalar residue transition and a separate final reference-label equality; coherent recycled-loop composition, bad-index error transport and adaptive feedback remain open. The partial PSSPC lane delegates static T sites to external ancillas, transports proven Clifford frames using Pbc_frame and retains unresolved boundaries; generated QPPM/QEC, exact regeneration and negative controls are retained under Resource/Inputs/PSSPC and Resource/Reports. It does not implement full PSSPC packing or supply missing machine services.",
     "add_here": "Complete semantic composition using the checked source-reuse bindings, exact PSSPC mapping and complete machine inputs before claiming the Appendix F numerical point. Do not substitute inherited numeric parameters for undisclosed paper inputs.",
     "entry_points": "FormalRV/Audit/Beverland2022/README.md; FormalRV.Targets.Beverland2022; prepare_beverland_psspc.exe; beverland_psspc_cases.exe; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/README.md"
+  },
+  {
+    "name": "Zhou2025 audit implementation",
+    "paths": "FormalRV/Audit/Zhou2025/**, FormalRV/Targets/Zhou2025.lean",
+    "status": "active",
+    "level": "component",
+    "purpose": "Zhou et al. 2025 (arXiv:2505.15907v1), RSA-2048 on a transversal neutral-atom architecture. Zhou2025.prog reuses GE2021.shared.prog members unchanged (no copies) at Table II's windows/runways and adds the recycled-window driver zhRecycled (iterative QPE in w_exp-bit groups); Zhou2025.qppm is progc output (--check line-identical). Lean: Semantic/Bindings/Source transports the 40 imported gadgets (GenvAgree); Resource/Logical/ToffoliCount prices the parsed driver for every parameter point with GE2021's runway pricing lemmas and proves 6,902,206,416 Toffolis at Table II (paper states 3e9 CCZ); Resource/Logical/PaperModel checks the paper's stated arithmetic. Resource/Tools/paper_model.py writes and checks Resource/Reports/AuthorModel.json. No .qec/.sysprog/VM verdict: transversal gates, movement timing and correlated decoding have no FormalRV operation, and no lattice-surgery stand-in is produced under the paper's name.",
+    "add_here": "Zhou-specific evidence under Resource/ or Semantic/<subject>. A general lemma about GE2021 arithmetic belongs in GE2021's modules, not here.",
+    "entry_points": "Resource/Logical/ToffoliCount (zhRecycled_elab_cost, zhou_toffoli_at_table_two), Semantic/Bindings/Source (zhou_arithmetic_elab), Resource/Tools/paper_model.py"
   },
   {
     "name": "Compact measured power-product lookup",

@@ -1,0 +1,7 @@
+gadget gLaRwAtLoaded(wExp, wMul, W, bits, gSep, pieceLen, srcBase, tgtBase, outBase, addrZone, eBase, eWin, m, k, ctrl, tOff, cb):
+  copyWindowTo(wExp, eBase, eWin, addrZone) @ id()
+  geCopyFoldedWindow(bits, gSep, pieceLen, srcBase, wMul, k, addrZone+wExp) @ id()
+  gLaRunwayAt(wExp+wMul, W, bits, gSep, pieceLen, addrZone, addrZone+wExp+wMul, addrZone+2·wExp+2·wMul, addrZone+2·wExp+2·wMul+2^((wExp+wMul)/2), tgtBase, outBase, ctrl, tOff, cb) @ id()
+  geCopyFoldedWindow(bits, gSep, pieceLen, srcBase, wMul, k, addrZone+wExp) @ id()
+  copyWindowTo(wExp, eBase, eWin, addrZone) @ id()
+

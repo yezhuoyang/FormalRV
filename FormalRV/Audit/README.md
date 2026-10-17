@@ -22,6 +22,12 @@ flowchart LR
 
 One more study uses the same route in the other direction: [Vanilla Shor on the Gidney–Ekerå machine](Vanilla/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
 
+Further audits started on 2026-10-17, chosen from the [literature survey](../../docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) for what the three above do not cover:
+
+| Audit | Main idea being tested | Start here |
+|---|---|---|
+| Zhou et al. 2025 | Transversal gates on reconfigurable atoms, GE2021 arithmetic at new windows; logical layer and paper model only | [Paper guide](Zhou2025/README.md) |
+
 A gap can belong to the paper, our implementation, or an unresolved interface between them. **A slower compiled schedule is not a lower bound on the paper's best possible schedule.** Each guide distinguishes those cases and links conclusions to evidence.
 
 ## Evidence and verification

@@ -195,4 +195,37 @@ theorem totalDeviation_le (n n_e : ℚ) (hn : n ≠ 0) (hne : n_e ≠ 0) :
     totalDeviation n n_e ≤ 1 / 10000000 := by
   rw [totalDeviation_eq_const n n_e hn hne]; norm_num
 
+/-! ## The same formulas with the windows, runway separation and padding as arguments
+
+Later estimates reuse this accounting at other parameters: Zhou et al. 2025 (arXiv:2505.15907,
+Sec. 3.2) follow "the standard procedure" of 1905.09749 at `g_exp = 3`, `g_mul = 4`, `g_sep = 96`,
+`g_pad = 43` (their Table II). The definitions above are the instance `5, 5, 1024, 3 lg n + 10`. -/
+
+/-- `LookupAdditionCount` with the windows and runway separation free:
+    `(2 n n_e)/(g_exp g_mul) · (g_sep+1)/g_sep`. -/
+def lookupAdditionCountAt (gExp gMul gSep : ℕ) (n n_e : ℚ) : ℚ :=
+  (2 * n * n_e) / (gExp * gMul) * ((gSep + 1) / gSep)
+
+/-- Per-lookup-addition Toffoli cost `2n + n·g_pad/g_sep + 2^{g_exp+g_mul}`. -/
+def perLookupToffoliAt (gExp gMul gSep : ℕ) (n gPad : ℚ) : ℚ :=
+  2 * n + n * gPad / gSep + 2 ^ (gExp + gMul)
+
+/-- `ToffoliCount` = `LookupAdditionCount · perLookupToffoli`, at free parameters. -/
+def toffoliCountAt (gExp gMul gSep : ℕ) (n n_e gPad : ℚ) : ℚ :=
+  lookupAdditionCountAt gExp gMul gSep n n_e * perLookupToffoliAt gExp gMul gSep n gPad
+
+/-- The fixed-parameter formulas are the instance `g_exp = g_mul = 5`, `g_sep = 1024`. -/
+theorem lookupAdditionCount_eq_at (n n_e : ℚ) :
+    lookupAdditionCount n n_e = lookupAdditionCountAt 5 5 1024 n n_e := by
+  unfold lookupAdditionCount lookupAdditionCountAt; push_cast; ring
+
+theorem perLookupToffoli_eq_at (n L : ℚ) :
+    perLookupToffoli n L = perLookupToffoliAt 5 5 1024 n (3 * L + 10) := by
+  unfold perLookupToffoli perLookupToffoliAt; push_cast; ring
+
+theorem toffoliCount_eq_at (n n_e L : ℚ) :
+    toffoliCount n n_e L = toffoliCountAt 5 5 1024 n n_e (3 * L + 10) := by
+  unfold toffoliCount toffoliCountAt
+  rw [lookupAdditionCount_eq_at, perLookupToffoli_eq_at]
+
 end FormalRV.Shor.WindowedCostModel
