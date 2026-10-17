@@ -10,7 +10,9 @@ Both programs read the exponent registers out with a coherent windowed inverse Q
 (`gIdealIQFT`/`gIdealIQFTRead`, `cxIQFT`/`cxIQFTRead`): every controlled-phase rung
 lowers to three synthesized rotations, `tSynth[d]` |T> states each. The QEC programs
 therefore request 25,606,545 (GE2021) and 22,843,467 (Cain–Xu) |T> states for the
-readout alone. At Cain–Xu's published |T> rate, 2·10⁻⁶, that is a location budget of
+readout alone. A System listing walks the certified synthesis words instead of the declared
+`tSynth`, which for Cain–Xu's paper point are not the words' counts: its listing walks
+25,606,545, as GE2021's does (`docs/design/QEC_TO_SYS_PASSES.md` F83). At Cain–Xu's published |T> rate, 2·10⁻⁶, that is a location budget of
 45.7: the printed shots line `E[N] <= 1/(exp(-Λ)·b)` then bounds the expected attempts by
 about 4·10²¹ at the checked logical runtime, whatever the schedule
 (ResourceVC Table III; `compiler/analysis/system_sensitivity/shot_count.ml`). Gidney–Ekerå

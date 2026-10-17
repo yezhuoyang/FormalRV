@@ -190,18 +190,27 @@ let ancilla_code (file : Qec_ast.qec_file) =
 let word_t_items e neg =
   Array.fold_left (fun n c -> if (c mod 8)/2=3 then n+1 else n) 0 (Rotation_synthesis.word e neg)
 
-(* Every declared tSynth[e] is the |T> count of the word of depth e, for both
-   signs, so a listing that walks the words requests exactly the |T> states
-   its .qec requests (each rotation tSynth[e]). *)
-let check_words_against_tsynth ~arrays =
-  for e=1 to Rotation_synthesis.max_depth do
-    match arrays "tSynth" e with
-    | None -> fail (Printf.sprintf "tSynth[%d] is not given" e)
-    | Some declared ->
-        if word_t_items e false<>declared || word_t_items e true<>declared then
-          fail (Printf.sprintf "tSynth[%d]=%d but the certified words hold %d and %d pi/8 items"
-            e declared (word_t_items e false) (word_t_items e true))
-  done
+(* The inputs with each tSynth[e] the |T> items of the certified word of
+   depth e. A listing walks that word for a rotation of depth e whatever the
+   inputs declare (Sysc_expand.walk_units registers the words' own tables);
+   both signs hold the same items (checked), and a depth outside
+   1..max_depth has the empty word. *)
+let word_arrays arrays name e =
+  if name<>"tSynth" then arrays name e else begin
+    let n=word_t_items e false in
+    if word_t_items e true<>n then
+      fail (Printf.sprintf "the two words of depth %d hold different pi/8 items" e);
+    Some n end
+
+(* Whether every declared tSynth[e] is its word's count, so that a listing
+   requests exactly the |T> states its .qec requests. *)
+let tsynth_is_words ~arrays =
+  List.for_all (fun e -> arrays "tSynth" e=word_arrays arrays "tSynth" e)
+    (List.init Rotation_synthesis.max_depth (fun i -> i+1))
+
+(* The |T> states a listing compiled from [file] walks. *)
+let listing_t_states ~point ~arrays ~unknown_tables file =
+  let _,(_,_,t)=qec_counts ~point ~arrays:(word_arrays arrays) ~unknown_tables file in t
 
 (* ---- exposures ---------------------------------------------------------- *)
 
@@ -248,3 +257,14 @@ let of_location r (loc : Yojson.Safe.t) =
   let y=if Z.sign (op "magic |Y+>") > 0 then op "magic |Y+>" else op "S" in
   {block_rounds;other_chunks=Z.cdiv other chunk;measurements=y;
    ccz_states=Z.add (op "magic |CCZ>") (op "magic |AutoCCZ>");t_states=op "magic |T>"}
+
+(* A VM-validated listing: its location block, with [t] its |T> states, those
+   of the certified words it walks (listing_t_states); the VM's own count
+   bounds each word by its length. *)
+let listing_json r ~arrays ~t ~attempt_ns loc =
+  let e=of_location r loc in
+  match json r ~attempt_ns {e with t_states=t} with
+  | `Assoc xs -> `Assoc (xs @ ["vm_t_states_upper_bound",`String (Z.to_string e.t_states);
+      "declared_tsynth_is_words",`Bool (tsynth_is_words ~arrays);
+      "t_states_note",`String "the listing walks the certified word of each rotation's depth, so its |T> states are the words' pi/8 items (the .qec's requests when its declared tSynth is the words'); the VM's count bounds each word by its length"])
+  | j -> j

@@ -61,41 +61,34 @@ COUPLING = {
 }
 NS_PER_DAY = 86_400_000_000_000
 PAPER_SHOT_H, PAPER_TOTAL_D, PAIRS = 12.07, 4.96, 9
-Q_SRC_MINUS_E = 0.1249999
+EVALUATOR = sweep.W / 'compiler/_build/default/analysis/system_sensitivity/export_hierarchy.exe'
 
 
-def success_budget(L):
-    """Lambda of FormalRV/Audit/Gidney2025/Semantic/Compilation/StochasticSuccess.lean (g25Caps), from a
-    verdict's `location` block: hot d=25 block-rounds and the other allocated qubit-time in chunks of
-    625 qubits x 1075 ns at 1e-15; cold block-rounds at 194e-15; CCZ-type states at 1e-12; |T> at 1e-7;
-    |Y+> requests at 25e-15. Fractions for the q/(1-q) sum; the published rates are the Lean file's."""
-    from fractions import Fraction as Fr
-    hot = L['block_rounds@Surface']
-    cold = L['block_rounds@YokedSurface2D_d11_w16_ws']
-    other = L['qubit_ns_all'] - 625 * L['block_ns@Surface'] - 34969 * L['block_ns@YokedSurface2D_d11_w16_ws']
-    chunks = -(-other // (625 * 1075))
-    oc = L['opcode_counts']
-    ccz = oc.get('magic |CCZ>', 0) + oc.get('magic |AutoCCZ>', 0)
-    t = oc.get('magic |T>', 0)
-    yplus = oc.get('magic |Y+>') or oc.get('S', 0)
-    caps = [(hot + chunks, Fr(1, 10**15)), (cold, Fr(194, 10**15)), (ccz, Fr(1, 10**12)), (t, Fr(1, 10**7)),
-            (yplus, Fr(25, 10**15))]
-    lam = float(sum(n * q / (1 - q) for n, q in caps))
-    import math
-    p = math.exp(-lam) * Q_SRC_MINUS_E
-    return {'lambda': lam, 'p_useful_pair_lower': p, 'runs_per_pair_upper': 1 / p,
-            'counts': {'hot_block_rounds': hot, 'other_chunks': chunks, 'cold_block_rounds': cold,
-                       'ccz_states': ccz, 't_states': t, 'yplus_requests': yplus}}
+def listing_attempts(paths, batch=40):
+    """Expected runs per useful pair of each VM verdict, by the OCaml evaluator
+    (compiler/analysis/system_sensitivity/shot_count.ml, `export_hierarchy.exe --listing-attempts
+    gidney2025`): the rates of StochasticSuccess.lean, the verdict's `location` block, and the |T>
+    states of the cold .qec's certified words."""
+    out = []
+    for i in range(0, len(paths), batch):
+        run = subprocess.run([str(EVALUATOR), '--listing-attempts', 'gidney2025', str(sweep.W)]
+                             + [str(p) for p in paths[i:i + batch]],
+                             cwd=sweep.W, capture_output=True, text=True, check=True)
+        out += [r['attempts'] for r in json.loads(run.stdout)]
+    return out
 
 
 def with_success(rec, d, mode):
-    try:
-        L = json.loads((d / f'vm_{mode}.json').read_text())['location']
-    except Exception:
-        return
-    s = success_budget(L)
-    rec['success'] = s
-    rec['expected_total_days'] = PAIRS * s['runs_per_pair_upper'] * rec['runtime_ns'] / NS_PER_DAY
+    v = d / f'vm_{mode}.json'
+    if v.exists():
+        rec['_verdict'] = v
+
+
+def add_success(recs):
+    recs = [r for r in recs if '_verdict' in r]
+    for r, a in zip(recs, listing_attempts([r.pop('_verdict') for r in recs])):
+        r['success'] = a
+        r['expected_total_days'] = PAIRS * a['expected_attempts_upper_bound'] * r['runtime_ns'] / NS_PER_DAY
 
 
 def sha1(p):
@@ -163,7 +156,7 @@ def main(out):
     git = lambda *a: subprocess.run(['git', '-C', str(sweep.W)] + list(a), capture_output=True, text=True).stdout.strip()
     data = {
         'kind': 'recorded-native-compilation-sweep',
-        'schema_version': 5,
+        'schema_version': 6,
         'study': 'Gidney 2025 reconstruction, one machine input at a time, flexible staged compiler',
         'qualification': ('Native compiler and VM outputs for generated schedules, not hardware measurements. '
                           'Every time is an upper bound for one attempt of the printed schedule, not an optimal '
@@ -178,6 +171,9 @@ def main(out):
             'compiler_exe_sha1': sha1(sweep.COMPILER),
             'vm': 'ftq_vm/ocaml/resource_vm.ml (dune --release)',
             'vm_exe_sha1': sha1(sweep.VM),
+            'success_evaluator': 'compiler/analysis/system_sensitivity/shot_count.ml (export_hierarchy.exe '
+                                 '--listing-attempts gidney2025)',
+            'success_evaluator_exe_sha1': sha1(EVALUATOR),
             'nexpr_canon': 'lake build nexpr_canon of FormalRV/Tools/NExprCanon.lean (imports only Core/Symbolic/{NExpr,Poly})',
             'host': f'{platform.platform()}, {os.cpu_count()} cores',
             'cold_qec': 'FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec (joined)',
@@ -222,36 +218,36 @@ def main(out):
         'groups': [{'title': t, 'axes': a} for t, a in GROUPS],
         'axes': [],
     }
-    bs = success_budget(json.loads((bd / 'vm_validate.json').read_text())['location'])
-    base_total = PAIRS * bs['runs_per_pair_upper'] * base_ns / NS_PER_DAY
+    rr_path = (sweep.W / 'FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1048k_reset_read/'
+               'vm_local_q1048k_33982b32.json')
+    rr = json.loads(rr_path.read_text())
+    bs, rs = listing_attempts([bd / 'vm_validate.json', rr_path])
+    base_total = PAIRS * bs['expected_attempts_upper_bound'] * base_ns / NS_PER_DAY
     data['baseline']['success'] = bs
     data['baseline']['expected_total_days'] = base_total
-    rr = json.loads((sweep.W / 'FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1048k_reset_read/'
-                     'vm_local_q1048k_33982b32.json').read_text())
-    rs = success_budget(rr['location'])
     rr_days = rr['runtime_upper_bound_ns'] / NS_PER_DAY
-    rr_total = PAIRS * rs['runs_per_pair_upper'] * rr_days
+    rr_total = PAIRS * rs['expected_attempts_upper_bound'] * rr_days
+    hot = next(l for l in bs['locations'] if l['kind'] == 'block-rounds Surface')
     data['table2_g25'] = {
-        'note': ('Table II column for Gidney 2025 with the paper method (published rates, Lean g25Caps rules, '
-                 'q_src - E >= 0.1249999, nine useful pairs). "printed" = current manuscript; "historical" = '
-                 'the 10.60-day reset_read verdict recomputed unrounded; "head" = the listing of record '
-                 'recompiled and validated here.'),
+        'note': ('Table II column for Gidney 2025 with the paper method (published rates of StochasticSuccess.lean, '
+                 'q_src - E >= 0.1249999, nine useful pairs). "historical" = the 10.60-day reset_read verdict; '
+                 '"head" = the listing of record recompiled and validated here.'),
         'paper': {'time_per_run_h': PAPER_SHOT_H, 'qubits': 897864, 'success': 0.921, 'shots': 9.86,
                   'total_days': PAPER_TOTAL_D},
-        'printed': {'time_per_run_days': 10.60, 'qubits': 1047739, 'success': 0.052, 'runs_per_pair': 19.3,
-                    'shots': 174, 'total_days': 1840, 'gap': 372},
         'historical': {'time_per_run_days': rr_days, 'qubits': rr['peak_qubits_upper_bound'],
-                       'lambda': rs['lambda'], 'success': rs['p_useful_pair_lower'],
-                       'runs_per_pair': rs['runs_per_pair_upper'], 'shots': PAIRS * rs['runs_per_pair_upper'],
+                       'lambda': rs['lambda']['value'], 'success': rs['success_lower_bound'],
+                       'runs_per_pair': rs['expected_attempts_upper_bound'],
+                       'shots': PAIRS * rs['expected_attempts_upper_bound'],
                        'total_days': rr_total, 'per_run_gap': rr_days * 24 / PAPER_SHOT_H,
                        'gap': rr_total / PAPER_TOTAL_D},
         'head': {'time_per_run_days': base_ns / NS_PER_DAY, 'qubits': bv['peak_qubits'], 'machine_qubits': 1054000,
-                 'lambda': bs['lambda'], 'success': bs['p_useful_pair_lower'],
-                 'runs_per_pair': bs['runs_per_pair_upper'], 'shots': PAIRS * bs['runs_per_pair_upper'],
+                 'lambda': bs['lambda']['value'], 'success': bs['success_lower_bound'],
+                 'runs_per_pair': bs['expected_attempts_upper_bound'],
+                 'shots': PAIRS * bs['expected_attempts_upper_bound'],
                  'total_days': base_total, 'per_run_gap': base_ns / NS_PER_DAY * 24 / PAPER_SHOT_H,
-                 'qubit_ratio': bv['peak_qubits'] / 897864, 'success_gap': 0.921 / bs['p_useful_pair_lower'],
+                 'qubit_ratio': bv['peak_qubits'] / 897864, 'success_gap': 0.921 / bs['success_lower_bound'],
                  'gap': base_total / PAPER_TOTAL_D,
-                 'hot_storage_charge': bs['counts']['hot_block_rounds'] * 1e-15},
+                 'hot_storage_charge': hot['budget']},
     }
     for axis, (field, base, grid) in sweep.AXES.items():
         title, unit = TITLES[axis]
@@ -269,6 +265,7 @@ def main(out):
         pts.sort(key=lambda p: p['value'])
         data['axes'].append({'id': axis, 'field': field, 'title': title, 'unit': unit, 'baseline_value': base,
                              'coupling': COUPLING.get(axis), 'points': pts})
+    add_success([p for a in data['axes'] for p in a['points']])
     cnt = {}
     for a in data['axes']:
         for p in a['points']:

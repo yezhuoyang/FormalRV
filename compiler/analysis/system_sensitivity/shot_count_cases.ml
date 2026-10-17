@@ -57,7 +57,9 @@ let () =
     && Array.length (Formalrv_compile.Rotation_synthesis.word 4 false)=326);
   let tsynth=[|0;0;0;1;92;94;94;92;94;96;96;96;94;90;94;92;94;92;92;92;92;90;98;100;94;102;106;106;110;114;110;116;116|] in
   let table t name i = if name="tSynth" && i < Array.length t then Some t.(i) else None in
-  check_words_against_tsynth ~arrays:(table tsynth);
-  rejects "a tSynth that is not the words'" (fun () ->
-    let wrong=Array.copy tsynth in wrong.(7) <- 93; check_words_against_tsynth ~arrays:(table wrong));
+  require "declared tSynth is the words'" (tsynth_is_words ~arrays:(table tsynth));
+  require "a tSynth that is not the words'"
+    (let wrong=Array.copy tsynth in wrong.(7) <- 93; not (tsynth_is_words ~arrays:(table wrong)));
+  require "word arrays" (word_arrays (table [||]) "tSynth" 31=Some 116
+    && word_arrays (table [||]) "tSynth" 40=Some 0 && word_arrays (table tsynth) "synthLen" 4=None);
   print_endline "shot count: VM location budgets reproduce the Lean stated inputs; certified words, schedule exposure and attempts passed"

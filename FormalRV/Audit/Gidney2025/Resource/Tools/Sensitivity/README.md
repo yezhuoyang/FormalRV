@@ -6,7 +6,7 @@ These scripts produced the 2026-10-15 study. The notes and its data are in
 | Script | Role |
 |---|---|
 | `sweep.py` | Builds each setting's machine and matched `gadgets.sysspec` from the listing of record's point (`../../Inputs/Counterfactual_q1054k_guard_windows`). It compiles the fixed cold `.qec` with the 31 options and judges each listing with the resource VM (bounds-only, then full validation). It also runs the VM-set `<service>-headroom` loop. Commands: `prepare`, `baseline`, `run`, `headroom`, `validate`, `status`. |
-| `collect.py` | Transcribes the native records into the figure-data JSON. It adds the published-rate success budget of each setting (the `g25Caps` rules). |
+| `collect.py` | Transcribes the native records into the figure-data JSON. It adds each verdict's expected runs per useful pair at the published rates, computed by the OCaml evaluator `compiler/analysis/system_sensitivity/shot_count.ml` (`export_hierarchy.exe --listing-attempts gidney2025 ROOT VERDICT...`; build `analysis/system_sensitivity/export_hierarchy.exe` in `compiler/`). |
 | `plot_sensitivity.py` | Draws the main figure, the atlas and the two SI tables from that JSON. It needs matplotlib. |
 | `build_evidence.py` | Packs inputs, logs and verdicts, but no listings, into a ZIP with a SHA-256 manifest. |
 

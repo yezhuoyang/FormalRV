@@ -14,7 +14,9 @@ let independent_ppm_scope =
 (* This is an analysis projection of the established execution-input syntax:
    native exact cells are retained, large scalars and universally bounded
    tables remain unavailable. They are never replaced by small witnesses. *)
-let inputs path =
+(* An inputs file: its scalars ([overrides] replacing its own values), its
+   tables and the names it leaves unavailable. *)
+let inputs ?(overrides=[]) path =
   let point=ref [] and tables=Hashtbl.create 16 and omitted=ref []
   and names=Hashtbl.create 64 in
   let small s =
@@ -42,7 +44,7 @@ let inputs path =
   let arrays name i = match Hashtbl.find_opt tables name with
     | Some a when i>=0 && i<Array.length a -> a.(i)
     | _ -> None in
-  !point,arrays,List.rev !omitted
+  overrides@List.filter (fun (k,_) -> not (List.mem_assoc k overrides)) !point,arrays,List.rev !omitted
 
 let result_json r =
   let s=r.stats in
@@ -123,8 +125,7 @@ let surface_paper ?(previous=`Null) root paper =
         Q.of_string "43452000000000",[],specialization root in
   let prefix="FormalRV/Audit/"^directory^"/" in
   let rel p=prefix^p and abs p=Filename.concat root (prefix^p) in
-  let point,arrays,omitted=inputs (abs input) in
-  let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
+  let point,arrays,omitted=inputs ~overrides (abs input) in
   let program=observe (contract.id^" Program") (fun () ->
     Layer_program.path ~trip_limit:200000000 ~point ~arrays ~unknown_tables:omitted ~profile:contract.profile ~parallel_loops
       ~macro:(match paper with GE2021->ge_macro | Gidney2025->g25_macro)
@@ -721,8 +722,7 @@ let () =
             ["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]
         | _ -> refuse ("no surface PPM contract for paper: "^paper) in
       let source_text=Progc.load_prog(Filename.concat root source_path) in
-      let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
-      let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
+      let point,arrays,unknown_tables=inputs ~overrides (Filename.concat root input_path) in
       let ppm=Qppm_parse.parse_file (Artifact_io.read_file (Filename.concat root ppm_path)) in
       let result=Logical_schedule.verify_surface_ppm ~root ~point ~arrays ~unknown_tables
         (contract ~point) (Prog.parse_file source_text) ppm in
@@ -737,16 +737,40 @@ let () =
     Printf.eprintf "Checked surface PPM refinements (%s) saved to %s\n%!" Sys.argv.(2) output;
     exit 0
   end;
+  if Array.length Sys.argv>=5 && Sys.argv.(1)="--listing-attempts" then begin
+    (* Expected attempts of VM-validated listings of a paper's program of
+       record, one VM receipt per argument, as the System row of
+       --expected-attempts evaluates them. *)
+    let paper=Sys.argv.(2) and root=Sys.argv.(3) in
+    let p=qec_program_paper root paper and r=Shot_count.of_paper paper in
+    let point,arrays,unknown_tables=inputs ~overrides:p.overrides (Filename.concat root p.input_path) in
+    let t=Shot_count.listing_t_states ~point ~arrays ~unknown_tables
+      (Qec_text_input.parse (Artifact_io.read_file (Filename.concat root p.qec_path))) in
+    let rows=List.map (fun path ->
+      let vm=Yojson.Safe.from_file path in
+      let ns=Q.of_string (Yojson.Safe.to_string (Yojson.Safe.Util.member "runtime_upper_bound_ns" vm)) in
+      `Assoc ["vm",text path;
+        "attempts",Shot_count.listing_json r ~arrays ~t ~attempt_ns:ns (Yojson.Safe.Util.member "location" vm)])
+      (Array.to_list (Array.sub Sys.argv 4 (Array.length Sys.argv-4))) in
+    print_endline (Yojson.Safe.to_string (`List rows));
+    exit 0
+  end;
   if Array.length Sys.argv=4 && Sys.argv.(1)="--state-counts" then begin
     (* The states one artifact asks for at a point: a .qppm's printed counts
-       N_L/N_T (and their CCZ-type part), or the states a .qec requests. *)
+       N_L/N_T (and their CCZ-type part), or the states a .qec requests and
+       the |T> states a listing compiled from it walks. *)
     let path=Sys.argv.(2) in
     let point,arrays,unknown_tables=inputs Sys.argv.(3) in
     let body=Artifact_io.read_file path in
     let counts,_=if Filename.check_suffix path ".qppm" then
         Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file body)
       else if Filename.check_suffix path ".qec" then
-        Shot_count.qec_counts ~point ~arrays ~unknown_tables (Qec_text_input.parse body)
+        let file=Qec_text_input.parse body in
+        (match Shot_count.qec_counts ~point ~arrays ~unknown_tables file with
+         | `Assoc xs,c -> `Assoc (xs @ [
+             "T_listing",`String (Z.to_string (Shot_count.listing_t_states ~point ~arrays ~unknown_tables file));
+             "declared_tsynth_is_words",`Bool (Shot_count.tsynth_is_words ~arrays)]),c
+         | j -> j)
       else refuse "state counts read a .qppm or a .qec" in
     print_endline (Yojson.Safe.to_string (`Assoc ["artifact",text path;
       "md5",text (Digest.to_hex (Digest.string body));"counts",counts]));
@@ -763,7 +787,6 @@ let () =
     let ns j=j |> member "exact_ns" |> to_string |> Q.of_string in
     let runtime s=s |> member "runtime" |> ns in
     let read path=Artifact_io.read_file (Filename.concat root path) in
-    let at point overrides=overrides@List.filter (fun (k,_) -> not (List.mem_assoc k overrides)) point in
     let row r ~register ~ancilla_code ~round name ~attempt ~ancilla ~counts:(m,ccz,t) =
       name,Shot_count.json r ~attempt_ns:attempt
         (Shot_count.of_schedule ~register ~round ~attempt_ns:attempt ~ancilla_ns:ancilla ~ancilla_code
@@ -772,8 +795,7 @@ let () =
     let surface paper =
       let p=qec_program_paper root paper in
       let r=Shot_count.of_paper paper in
-      let point,arrays,unknown_tables=inputs(Filename.concat root p.input_path) in
-      let point=at point p.overrides in
+      let point,arrays,unknown_tables=inputs ~overrides:p.overrides (Filename.concat root p.input_path) in
       let printed=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file (read p.qppm_path)) in
       let qec_text=read p.qec_path in
       let receipt=member paper qecprog in
@@ -821,14 +843,11 @@ let () =
           qec_row "qec_machine_magic_on_demand" ~round:machine "qec_machine_magic_on_demand";
           (* The VM bounds a word walk's |T> requests by its length (its case
              arms maximised per trip); the listing walks the certified words,
-             whose pi/8 items are tSynth[e], so its |T> states are exactly the
-             ones the .qec requests. Its |Y+> count stays the VM's bound. *)
-          "system",(Shot_count.check_words_against_tsynth ~arrays;
-            let e=Shot_count.of_location r (member "location" vm) in
-            match Shot_count.json r ~attempt_ns:vm_ns {e with t_states=(let _,_,t=snd requested in t)} with
-            | `Assoc xs -> `Assoc (xs @ ["vm_t_states_upper_bound",`String (Z.to_string e.t_states);
-                "t_states_note",`String "the listing walks the certified words; their pi/8 items equal tSynth[e] at every depth (checked), so its |T> states are the .qec's requests; the VM's count bounds each word by its length"])
-            | j -> j)]] in
+             so its |T> states are their pi/8 items. Its |Y+> count stays the
+             VM's bound. *)
+          "system",Shot_count.listing_json r ~arrays
+            ~t:(Shot_count.listing_t_states ~point ~arrays ~unknown_tables qec)
+            ~attempt_ns:vm_ns (member "location" vm)]] in
     let cainxu =
       let prefix="FormalRV/Audit/CainXu2026/" in
       let r=Shot_count.cainxu in
@@ -860,7 +879,7 @@ let () =
         "system_note",`String "The historical one-zone System listing is not installed; its location budget is cx_budget in CainXu2026/Semantic/Compilation/StochasticSuccess.lean."] in
     save output (`Assoc (["schema",text "expected-attempts-v1";
       "producing_executable_md5",text (producing_executable_md5 ());
-      "scope",text "The printed shots line E[N] <= 1/(exp(-Λ)·b) of each paper's .qppm, with Λ evaluated at the paper's published rates on the exposure of each row: the register for the attempt at the row's round, the row's live logical ancillas and the states the machine executes (the QEC program's requests, a fused seven-T body being one CCZ state; the VM location block for the System listing, whose |T> states are the certified words' and so the QEC program's). The row printed_counts_at_logical_runtime evaluates the .qppm's own printed counts N_L and N_T instead. Surgery regions and factory workspace are charged only at the System layer. Conditional on the rates and on the listing realising the artifact."]
+      "scope",text "The printed shots line E[N] <= 1/(exp(-Λ)·b) of each paper's .qppm, with Λ evaluated at the paper's published rates on the exposure of each row: the register for the attempt at the row's round, the row's live logical ancillas and the states the machine executes (the QEC program's requests, a fused seven-T body being one CCZ state; the VM location block for the System listing, whose |T> states are those of the certified words it walks). The row printed_counts_at_logical_runtime evaluates the .qppm's own printed counts N_L and N_T instead. Surgery regions and factory workspace are charged only at the System layer. Conditional on the rates and on the listing realising the artifact."]
       @ [surface "ge2021";surface "gidney2025";cainxu]));
     Printf.eprintf "Expected attempts saved to %s\n%!" output;
     exit 0
@@ -873,8 +892,7 @@ let () =
       let {source_path;qec_path;input_path;vm_path;listing_path;check_qec;rounds;contract;overrides;extra;_}=
         qec_program_paper root paper in
       let source_text=Progc.load_prog(Filename.concat root source_path) in
-      let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
-      let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
+      let point,arrays,unknown_tables=inputs ~overrides (Filename.concat root input_path) in
       let qec_text=Artifact_io.read_file (Filename.concat root qec_path) in
       let qec_md5=Digest.to_hex (Digest.string qec_text) in
       let listing=Artifact_io.read_file (Filename.concat root listing_path) in
@@ -947,8 +965,7 @@ let () =
             ["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]
         | _ -> refuse ("no timed logical contract for paper: "^paper) in
       let source_text=Progc.load_prog(Filename.concat root source_path) in
-      let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
-      let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
+      let point,arrays,unknown_tables=inputs ~overrides (Filename.concat root input_path) in
       let result=Logical_schedule.verify_timed ~point ~arrays ~unknown_tables
         (contract ~point) (Prog.parse_file source_text) in
       paper,`Assoc(["expanded_program_md5",text(Digest.to_hex(Digest.string source_text));

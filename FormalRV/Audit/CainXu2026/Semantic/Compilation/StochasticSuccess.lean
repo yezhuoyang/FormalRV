@@ -26,8 +26,8 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 
 `|Y+>` preparations are system requests with a preset error rate, charged as the paper charges the
 Clifford operations they stand for (one code surgery at the memory rate).  At the paper's
-published rates `cx_budget` bounds the budget by `43,334`: a recovery probability of about
-`10⁻¹⁸⁸²⁰` for a schedule of 3,169 years.
+published rates `cx_budget` bounds the budget by `43,204`: a recovery probability of about
+`10⁻¹⁸⁷⁶³` for a schedule of 3,169 years.
 -/
 
 set_option autoImplicit false
@@ -228,14 +228,20 @@ their rates:
   `12,420,872,129,873` chunks of one block-round, each `10⁻¹¹` (the paper's block error per cycle
   at physical error `10⁻³`; surgery rounds charged as memory rounds, which the paper's surgery
   data show to be optimistic);
-* `11,078,678,128` CCZ states at `28·(2·10⁻⁶)² = 1.12·10⁻¹⁰`, `90,785,625` `|T>` states at the
-  `T̄` rate `2·10⁻⁶`;
+* `11,078,678,128` CCZ states at `28·(2·10⁻⁶)² = 1.12·10⁻¹⁰`, and `25,606,545` `|T>` states at the
+  `T̄` rate `2·10⁻⁶`: a synthesized rotation of depth `e` walks the certified word of depth `e`
+  (`Rotation_synthesis.word`), whatever `tSynth[e]` the inputs declare, so the listing walks the
+  words' `π/8` items, which `compiler/analysis/system_sensitivity/shot_count.ml` counts on the
+  installed QEC program at the paper point (`export_hierarchy.exe --state-counts`, `T_listing`;
+  its CCZ requests equal the verdict's).  The VM's count, `90,785,625`, bounds each word by its
+  length.  The paper point's declared `tSynth` (`94` at depths 4–30, `0` above) is not the
+  words', so the QEC program declares `22,843,467` `|T>` requests;
 * `4,897,813,081` `|Y+>` preparations (the VM's `S` count, one per `|Y+>` encoder of the recorded
   listing).  A `|Y+>` state is a system request with a preset error rate; the paper absorbs
   Clifford operations into Pauli-product measurements charged at the memory rate, so the preset is
   one code surgery, `⌈2d/3⌉ = 14` cycles at `d = 20`, at the block's `10⁻¹¹` per cycle.
-The budget is at most `43,334`, so `success_probability_printed` gives a recovery probability of at
-least `exp(−43,334) · 0.9897`, about `10⁻¹⁸⁸²⁰`. -/
+The budget is at most `43,204`, so `success_probability_printed` gives a recovery probability of at
+least `exp(−43,204) · 0.9897`, about `10⁻¹⁸⁷⁶³`. -/
 
 noncomputable def cxRateBlock : ℝ := 1 / 10 ^ 11
 noncomputable def cxRateCCZ : ℝ := 112 / 10 ^ 12
@@ -246,7 +252,7 @@ noncomputable def cxRateY : ℝ := 14 / 10 ^ 11
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def cxCaps : List ℝ :=
   List.replicate (4302573548813681 + 12420872129873) cxRateBlock ++
-    List.replicate 11078678128 cxRateCCZ ++ List.replicate 90785625 cxRateT ++
+    List.replicate 11078678128 cxRateCCZ ++ List.replicate 25606545 cxRateT ++
     List.replicate 4897813081 cxRateY
 
 theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
@@ -258,8 +264,8 @@ theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
   · unfold cxRateT; norm_num
   · unfold cxRateY; norm_num
 
-/-- ★ **The budget of the recorded run's locations** is at most `43,334`. -/
-theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 43334 := by
+/-- ★ **The budget of the recorded run's locations** is at most `43,204`. -/
+theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 43204 := by
   rw [cxCaps, List.map_append, List.map_append, List.map_append, List.sum_append,
     List.sum_append, List.sum_append, budget_replicate, budget_replicate, budget_replicate,
     budget_replicate]

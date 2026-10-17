@@ -30,7 +30,7 @@ realisation because the artifact passes the located checker: `artifact_checked`,
 `|Y+>` preparations are system requests with a preset error rate, charged as the paper charges the
 Clifford operations they stand for (one logical measurement's rounds at the memory rate).  At the
 paper's published rates `g25_budget` and `g25_value` give the useful-pair event a probability of
-at least `0.052` per run.
+at least `0.072` per run of the 6.65-day listing of record.
 -/
 
 set_option autoImplicit false
@@ -207,22 +207,28 @@ theorem expected_runs_printed (F : Nat) (u : String → Nat) (c : Ctx) (Λ : ℝ
 /-! ## The bound at Gidney 2025's published rates
 
 `g25_budget` and `g25_value` are arithmetic on stated inputs, not proved here.  The run is the
-10.60-day point `Resource/Inputs/Counterfactual_q1048k_reset_read`, VM verdict
-`vm_local_q1048k_33982b32.json` (`location`); its locations and their rates:
-* `356,082,956,626,531` rounds of the hot `d = 25` surface blocks, `10⁻¹⁵` each (Sec. 3.2);
-* `2,643,967,137,212` rounds of the cold `[[34969, 194, 44]]` blocks, `194·10⁻¹⁵` each (the paper's
-  per-logical-qubit target for its 430-qubit cold code, assumed for this 360-qubit one);
-* the other allocated qubit-time, `3,721,718,872,183,425,200` qubit-ns, in `5,539,302,507,436`
+6.65-day listing of record, `Resource/Inputs/Counterfactual_q1054k_guard_windows`, VM verdict
+`vm_local_q1054k_c814a79d_memory_tails.json` (`location`), `574,585,943,241,604 ns`; its
+locations and their rates, as `compiler/analysis/system_sensitivity/shot_count.ml`
+(`of_location`) reads them:
+* `223,760,311,447,076` rounds of the hot `d = 25` surface blocks, `10⁻¹⁵` each (Sec. 3.2);
+* `1,658,971,821,055` rounds of the cold `[[34969, 194, 44]]` blocks (`1,658,598,599,048` inner and
+  `373,222,007` outer), `194·10⁻¹⁵` each (the paper's per-logical-qubit target for its 430-qubit
+  cold code, assumed for this 360-qubit one);
+* the other allocated qubit-time, `2,401,887,729,078,471,178` qubit-ns, in `3,574,902,666,536`
   chunks of one hot block-round, `10⁻¹⁵` each;
-* `809,082,306` CCZ-type states at `10⁻¹²` (`28·(10⁻⁷)²`), `10,101` `|T>` states at `10⁻⁷`;
-* `776,748,187` `|Y+>` preparations (the VM's `S` count; `S` occurs only in the recorded
-  listing's `|Y+>` encoder).  A `|Y+>` state is a system request with a preset error rate; the
+* `809,082,306` CCZ-type states at `10⁻¹²` (`28·(10⁻⁷)²`), and `2,849` `|T>` states at `10⁻⁷`: the
+  listing walks the certified synthesis words, whose `π/8` items equal the declared `tSynth[d]` at
+  every depth (`Shot_count.check_words_against_tsynth`), so it requests the QEC program's `|T>`
+  states; the VM's count, `10,101`, bounds each word by its length;
+* `776,748,187` `|Y+>` requests (the VM's count).  A `|Y+>` state is a system request with a
+  preset error rate; the
   paper performs these operations as Clifford steps (S teleported into Pauli products, Y-basis
   measurements), charged only for the patch rounds they occupy, so the preset is one logical
   measurement at the memory rate: `d = 25` rounds of `10⁻¹⁵`.
 The noiseless bound is `1/8 − E ≥ 0.1249999` (`E ≤ 32 · 2·10⁻⁹` at the paper point's
-`gradBits = 32`).  With these, `success_probability_printed` at `Λ = 0.8764` gives the useful-pair
-event a probability of at least `0.052` per run (`g25_value`), so at most `19.3` runs are expected
+`gradBits = 32`).  With these, `success_probability_printed` at `Λ = 0.5503` gives the useful-pair
+event a probability of at least `0.072` per run (`g25_value`), so at most `13.9` runs are expected
 per useful pair (`expected_runs_printed`). -/
 
 noncomputable def g25RateHot : ℝ := 1 / 10 ^ 15
@@ -234,10 +240,10 @@ noncomputable def g25RateY : ℝ := 25 / 10 ^ 15
 
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def g25Caps : List ℝ :=
-  List.replicate (356082956626531 + 5539302507436) g25RateHot ++
-    List.replicate 2643967137212 g25RateCold ++
+  List.replicate (223760311447076 + 3574902666536) g25RateHot ++
+    List.replicate (1658598599048 + 373222007) g25RateCold ++
     List.replicate (11999380 + 797082926) g25RateCCZ ++
-    List.replicate 10101 g25RateT ++
+    List.replicate 2849 g25RateT ++
     List.replicate 776748187 g25RateY
 
 theorem g25_caps_mem : ∀ c ∈ g25Caps, 0 ≤ c ∧ c < 1 := by
@@ -250,35 +256,35 @@ theorem g25_caps_mem : ∀ c ∈ g25Caps, 0 ≤ c ∧ c < 1 := by
   · unfold g25RateT; norm_num
   · unfold g25RateY; norm_num
 
-/-- ★ **The budget of the recorded run's locations** is at most `0.8764`. -/
-theorem g25_budget : (g25Caps.map (fun q ↦ q / (1 - q))).sum ≤ 8764 / 10000 := by
+/-- ★ **The budget of the recorded run's locations** is at most `0.5503`. -/
+theorem g25_budget : (g25Caps.map (fun q ↦ q / (1 - q))).sum ≤ 5503 / 10000 := by
   rw [g25Caps, List.map_append, List.map_append, List.map_append, List.map_append,
     List.sum_append, List.sum_append, List.sum_append, List.sum_append, budget_replicate,
     budget_replicate, budget_replicate, budget_replicate, budget_replicate]
   unfold g25RateHot g25RateCold g25RateCCZ g25RateT g25RateY
   norm_num
 
-/-- `exp(0.8764) ≤ 2.4023`. -/
-theorem exp_8764_le : Real.exp (8764 / 10000) ≤ 24023 / 10000 := by
-  have hb := Real.exp_bound (x := 8764 / 10000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
+/-- `exp(0.5503) ≤ 1.7340`. -/
+theorem exp_5503_le : Real.exp (5503 / 10000) ≤ 17340 / 10000 := by
+  have hb := Real.exp_bound (x := 5503 / 10000) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
     (n := 10) (by norm_num)
   have hb2 := (abs_le.mp hb).2
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
   linarith
 
-/-- ★★ **The bound at the published rates**: `exp(−0.8764) · s ≥ 0.052` for a noiseless bound
+/-- ★★ **The bound at the published rates**: `exp(−0.5503) · s ≥ 0.072` for a noiseless bound
 `s ≥ 0.1249999`. -/
 theorem g25_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
-    (52 : ℝ) / 1000 ≤ Real.exp (-(8764 / 10000)) * s := by
-  have hpos : 0 < Real.exp (8764 / 10000) := Real.exp_pos _
-  have hK : (52 : ℝ) / 1000 ≤ 1249999 / 10000000 * (Real.exp (8764 / 10000))⁻¹ := by
+    (72 : ℝ) / 1000 ≤ Real.exp (-(5503 / 10000)) * s := by
+  have hpos : 0 < Real.exp (5503 / 10000) := Real.exp_pos _
+  have hK : (72 : ℝ) / 1000 ≤ 1249999 / 10000000 * (Real.exp (5503 / 10000))⁻¹ := by
     rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (52 : ℝ) / 1000 * Real.exp (8764 / 10000)
-        ≤ 52 / 1000 * (24023 / 10000) := mul_le_mul_of_nonneg_left exp_8764_le (by norm_num)
+    calc (72 : ℝ) / 1000 * Real.exp (5503 / 10000)
+        ≤ 72 / 1000 * (17340 / 10000) := mul_le_mul_of_nonneg_left exp_5503_le (by norm_num)
       _ ≤ 1249999 / 10000000 := by norm_num
   rw [Real.exp_neg]
-  calc (52 : ℝ) / 1000 ≤ 1249999 / 10000000 * (Real.exp (8764 / 10000))⁻¹ := hK
-    _ ≤ (Real.exp (8764 / 10000))⁻¹ * s := by
+  calc (72 : ℝ) / 1000 ≤ 1249999 / 10000000 * (Real.exp (5503 / 10000))⁻¹ := hK
+    _ ≤ (Real.exp (5503 / 10000))⁻¹ * s := by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
 
 #verify_clean fault_clauses
@@ -287,7 +293,7 @@ theorem g25_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
 #verify_clean success_probability_fault
 #verify_clean g25_caps_mem
 #verify_clean g25_budget
-#verify_clean exp_8764_le
+#verify_clean exp_5503_le
 #verify_clean g25_value
 
 end FormalRV.Audit.Gidney2025.Compilation

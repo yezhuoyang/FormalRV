@@ -51,14 +51,19 @@ The results:
 - Success ≥ e^(−0.5510)·0.1249999 = 0.0720 per useful pair, so at most 13.9 runs per pair.
 - For the paper's nine pairs: at most 125 runs, which is 831 d. Against the paper's 4.96 d that is 168×.
 
-A standalone Lean file proves both numbers: `budget`, giving Λ ≤ 5510/10000, and `value`, giving
-72/1000 ≤ exp(−0.5510)·s for s ≥ 0.1249999.
-- It is `g25Caps`, `g25_budget` and `g25_value` with these counts.
-- It builds against Mathlib `5e932f97` (v4.29.1, the repository's pin) and depends only on propext,
-  Classical.choice and Quot.sound.
-- It is kept in the local evidence bundle below, not in this tree.
-- `StochasticSuccess.lean` still states the 10.60-day counts. Re-instantiating it is left to the Gidney2025
-  lane.
+These figures, and every setting's `success` in the data file, come from the collector's Python rule at
+`815f6832`. That rule is retired: `collect.py` now calls the OCaml evaluator
+`compiler/analysis/system_sensitivity/shot_count.ml` (`export_hierarchy.exe --listing-attempts gidney2025`).
+On the baseline verdict of the same listing (`../../Inputs/Counterfactual_q1054k_guard_windows/
+vm_local_q1054k_c814a79d_memory_tails.json`) the evaluator differs from the table above in two rows:
+- the cold blocks also have 373,222,007 outer rounds (1,658,971,821,055 in all), Λ +0.00007;
+- the listing walks the certified synthesis words, whose π/8 items equal the declared `tSynth[d]`, so it
+  requests 2,849 |T⟩ states; the VM's 10,101 bounds each word by its length. Λ −0.00073.
+
+It gives Λ = 0.55029, success ≥ 0.07210 per useful pair, at most 13.87 runs per pair and 830 d for nine pairs.
+`../../../Semantic/Compilation/StochasticSuccess.lean` states these counts: `g25_budget` proves Λ ≤ 0.5503 and
+`g25_value` proves 72/1000 ≤ exp(−0.5503)·s for s ≥ 0.1249999. The other settings were not re-evaluated,
+because their verdicts are in the local evidence bundle below, not in this tree.
 
 ## Method
 
@@ -130,8 +135,9 @@ their rounding. The bounds column includes the baseline.
   Background maintenance (`reserve-maintenance`) holds 747,352 of 922,272 bits/µs. The gate body of
   `cxCascade` is unchanged across settings, but its loop pitch grows from 15,353 ns to 19,740, 46,058 and
   69,087 ns at 0.95×, 0.9× and 0.875×.
-- **Coupling with recovery.** At −10% bandwidth the success bound falls to 0.0653. Nine pairs then take
-  1,084 d against 831 d, so recovery time grows by 30% where the attempt grows by 18%.
+- **Coupling with recovery.** At −10% bandwidth the success bound falls to 0.0653 (Python rule, VM |T⟩
+  counts). Nine pairs then take 1,084 d against 831 d, so recovery time grows by 30% where the attempt grows
+  by 18%.
 - **Maintenance floors refuse the low ends.** Maintenance alone reserves:
   - 294,322 gate slots;
   - 1,005 decoders;
