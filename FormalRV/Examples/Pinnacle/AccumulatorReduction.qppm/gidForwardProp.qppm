@@ -1,0 +1,7 @@
+gadget gidForwardProp(n):
+  for 0 <= i < n:
+    if i != 0:
+      gidInterior(i) @ id()
+    else:
+      gidFirst() @ id()
+

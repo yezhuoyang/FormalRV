@@ -1,0 +1,9 @@
+spec gidForwardFull:
+  ∀ a < 2^n . ∀ b < 2^n .
+  requires   2 ≤ n  ∧  (3 * n) + 2 ≤ dim
+  assumes    {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n + 1 : 3) ⊗ |0⟩_q[2, 3*n + 2 : 3) }}
+  ensures    {{ |gAWord(n, a, b)⟩_q[0, 3*n : 3) ⊗ |gBWord(n, a, b)⟩_q[1, 3*n + 1 : 3)
+  ⊗ |gCWord(n, a, b)⟩_q[2, 3*n + 2 : 3) }}
+  outcomes   none
+  resource   { meas: (n-1)·106+48, frame: (n-1)·108+47, magicT: (n-1)·14+7, synthEps: 0 }
+

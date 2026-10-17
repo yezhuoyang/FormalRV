@@ -1,0 +1,14 @@
+spec pnAccumulatorAdd:
+  ∀ u < N . ∀ v < N .
+    requires   1 ≤ bits ∧ 1 < N ∧ N ≤ 2^bits ∧ dst ≠ src
+               ∧ (∀ k < bits . 0 < 2^k % N)
+               ∧ pnStride(bits)*max(dst+1, src+1) ≤ dim
+    assumes    {{ |pnPacked(bits, u)⟩_q[pnStride(bits)*dst, pnStride(bits)*(dst+1))
+                    ⊗ |pnPacked(bits, v)⟩_q[pnStride(bits)*src, pnStride(bits)*(src+1)) }}
+    ensures    {{ |pnPacked(bits, (u+v) % N)⟩_q[pnStride(bits)*dst, pnStride(bits)*(dst+1))
+                    ⊗ |pnPacked(bits, v)⟩_q[pnStride(bits)*src, pnStride(bits)*(src+1)) }}
+    outcomes   none
+    resource   { toffoli: bits*(10*(bits+1)+2), t: bits*(70*(bits+1)+14),
+                 clifford: 2*bits + (Σ k < bits . ctrlCliff(bits+1, N, 2^k % N)), rot: 0, meas: 0,
+                 ops: 2*bits + (Σ k < bits . ctrlOps(bits+1, N, 2^k % N)) }
+

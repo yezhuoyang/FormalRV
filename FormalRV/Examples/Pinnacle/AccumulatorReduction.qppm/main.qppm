@@ -1,0 +1,3 @@
+program[q: 4·(4·pnBits+6), c: 0]:
+  pnFourAccumulatorReduce(pnBits, pnMod) @ id()
+

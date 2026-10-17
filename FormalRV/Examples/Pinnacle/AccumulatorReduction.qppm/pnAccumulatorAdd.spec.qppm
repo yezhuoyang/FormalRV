@@ -1,0 +1,12 @@
+spec pnAccumulatorAdd:
+  ∀ u < N . ∀ v < N .
+  requires   1 ≤ bits ∧ 1 < N ∧ N ≤ 2^bits ∧ dst ≠ src
+  ∧ (∀ k < bits . 0 < 2^k % N)
+  ∧ pnStride(bits)*max(dst+1, src+1) ≤ dim
+  assumes    {{ |pnPacked(bits, u)⟩_q[pnStride(bits)*dst, pnStride(bits)*(dst+1))
+  ⊗ |pnPacked(bits, v)⟩_q[pnStride(bits)*src, pnStride(bits)*(src+1)) }}
+  ensures    {{ |pnPacked(bits, (u+v) % N)⟩_q[pnStride(bits)*dst, pnStride(bits)*(dst+1))
+  ⊗ |pnPacked(bits, v)⟩_q[pnStride(bits)*src, pnStride(bits)*(src+1)) }}
+  outcomes   none
+  resource   { meas: bits·6+bits·((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6)+(42+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6))+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6)+(48+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6)))+bits·6, frame: bits·8+bits·((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8)+(39+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8))+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8)+(47+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8)))+bits·8, magicT: bits·((bits+1-1)·14+7+(7+(bits+1-1)·14)+((bits+1-1)·14+7+(7+(bits+1-1)·14))+(7+((bits+1-1)·14+7+(7+(bits+1-1)·14)))+((bits+1-1)·14+7+(7+(bits+1-1)·14))+(7+((bits+1-1)·14+7+(7+(bits+1-1)·14)))), synthEps: 0 }
+

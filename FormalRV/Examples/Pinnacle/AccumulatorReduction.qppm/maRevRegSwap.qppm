@@ -1,0 +1,72 @@
+gadget maRevRegSwap(n, offA, offB):
+  for 0 <= k < n:
+    prepare |Y+> -> anc[0+0+k·9+0]
+    measure Z q[offA+k] X q[offB+(n-1-k)] Z anc[0+0+k·9+0] -> m[k·18]
+    measure X anc[0+0+k·9+0] -> m[k·18+1]
+    when m[k·18]:
+      frame Z q[offA+k] X q[offB+(n-1-k)]
+    when m[k·18+1]:
+      frame Z q[offA+k] X q[offB+(n-1-k)]
+    prepare |Y+> -> anc[0+0+k·9+1]
+    measure Z q[offA+k] Z anc[0+0+k·9+1] -> m[k·18+2]
+    measure X anc[0+0+k·9+1] -> m[k·18+2+1]
+    when m[k·18+2]:
+      frame Z q[offA+k]
+    when m[k·18+2+1]:
+      frame Z q[offA+k]
+    frame Z q[offA+k]
+    prepare |Y+> -> anc[0+0+k·9+2]
+    measure X q[offB+(n-1-k)] Z anc[0+0+k·9+2] -> m[k·18+4]
+    measure X anc[0+0+k·9+2] -> m[k·18+4+1]
+    when m[k·18+4]:
+      frame X q[offB+(n-1-k)]
+    when m[k·18+4+1]:
+      frame X q[offB+(n-1-k)]
+    frame X q[offB+(n-1-k)]
+    prepare |Y+> -> anc[0+0+k·9+3]
+    measure Z q[offB+(n-1-k)] X q[offA+k] Z anc[0+0+k·9+3] -> m[k·18+6]
+    measure X anc[0+0+k·9+3] -> m[k·18+6+1]
+    when m[k·18+6]:
+      frame Z q[offB+(n-1-k)] X q[offA+k]
+    when m[k·18+6+1]:
+      frame Z q[offB+(n-1-k)] X q[offA+k]
+    prepare |Y+> -> anc[0+0+k·9+4]
+    measure Z q[offB+(n-1-k)] Z anc[0+0+k·9+4] -> m[k·18+8]
+    measure X anc[0+0+k·9+4] -> m[k·18+8+1]
+    when m[k·18+8]:
+      frame Z q[offB+(n-1-k)]
+    when m[k·18+8+1]:
+      frame Z q[offB+(n-1-k)]
+    frame Z q[offB+(n-1-k)]
+    prepare |Y+> -> anc[0+0+k·9+5]
+    measure X q[offA+k] Z anc[0+0+k·9+5] -> m[k·18+10]
+    measure X anc[0+0+k·9+5] -> m[k·18+10+1]
+    when m[k·18+10]:
+      frame X q[offA+k]
+    when m[k·18+10+1]:
+      frame X q[offA+k]
+    frame X q[offA+k]
+    prepare |Y+> -> anc[0+0+k·9+6]
+    measure Z q[offA+k] X q[offB+(n-1-k)] Z anc[0+0+k·9+6] -> m[k·18+12]
+    measure X anc[0+0+k·9+6] -> m[k·18+12+1]
+    when m[k·18+12]:
+      frame Z q[offA+k] X q[offB+(n-1-k)]
+    when m[k·18+12+1]:
+      frame Z q[offA+k] X q[offB+(n-1-k)]
+    prepare |Y+> -> anc[0+0+k·9+7]
+    measure Z q[offA+k] Z anc[0+0+k·9+7] -> m[k·18+14]
+    measure X anc[0+0+k·9+7] -> m[k·18+14+1]
+    when m[k·18+14]:
+      frame Z q[offA+k]
+    when m[k·18+14+1]:
+      frame Z q[offA+k]
+    frame Z q[offA+k]
+    prepare |Y+> -> anc[0+0+k·9+8]
+    measure X q[offB+(n-1-k)] Z anc[0+0+k·9+8] -> m[k·18+16]
+    measure X anc[0+0+k·9+8] -> m[k·18+16+1]
+    when m[k·18+16]:
+      frame X q[offB+(n-1-k)]
+    when m[k·18+16+1]:
+      frame X q[offB+(n-1-k)]
+    frame X q[offB+(n-1-k)]
+

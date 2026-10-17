@@ -1,0 +1,25 @@
+gadget maCopyFlag(bits, flag):
+  prepare |Y+> -> anc[0+0]
+  measure Z q[3·bits+1] X q[flag] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[3·bits+1] X q[flag]
+  when m[1]:
+    frame Z q[3·bits+1] X q[flag]
+  prepare |Y+> -> anc[0+1]
+  measure Z q[3·bits+1] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame Z q[3·bits+1]
+  when m[3]:
+    frame Z q[3·bits+1]
+  frame Z q[3·bits+1]
+  prepare |Y+> -> anc[0+2]
+  measure X q[flag] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame X q[flag]
+  when m[5]:
+    frame X q[flag]
+  frame X q[flag]
+

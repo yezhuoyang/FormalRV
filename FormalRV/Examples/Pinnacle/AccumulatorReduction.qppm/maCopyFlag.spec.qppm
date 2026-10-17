@@ -1,0 +1,8 @@
+spec maCopyFlag:
+  ∀ t < 2 . ∀ fl < 2 .
+  requires   (3 * bits) + 2 ≤ dim  ∧  (3 * bits) + 1 < flag  ∧  flag < dim
+  assumes    {{ |t⟩_q[(3 * bits) + 1] ⊗ |fl⟩_q[flag] }}
+  ensures    {{ |t⟩_q[(3 * bits) + 1] ⊗ |fl ⊕ t⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: 6, frame: 8, magicT: 0, synthEps: 0 }
+

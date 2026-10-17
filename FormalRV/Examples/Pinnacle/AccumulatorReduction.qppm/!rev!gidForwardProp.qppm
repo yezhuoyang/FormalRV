@@ -1,0 +1,7 @@
+gadget !rev!gidForwardProp(n):
+  for 0 <= i < n:
+    if 0+n-1-i != 0:
+      uncompute gidInterior(0+n-1-i) @ id()
+    else:
+      uncompute gidFirst() @ id()
+

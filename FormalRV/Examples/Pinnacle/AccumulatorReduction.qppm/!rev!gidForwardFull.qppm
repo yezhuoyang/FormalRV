@@ -1,0 +1,4 @@
+gadget !rev!gidForwardFull(n):
+  uncompute gidLast(n-1) @ id()
+  uncompute gidForwardProp(n-1) @ id()
+

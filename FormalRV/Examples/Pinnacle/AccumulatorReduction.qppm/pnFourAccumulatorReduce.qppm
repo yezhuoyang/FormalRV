@@ -1,0 +1,6 @@
+gadget pnFourAccumulatorReduce(bits, N):
+  pnAccumulatorAdd(bits, N, 0, 1) @ id()
+  pnAccumulatorAdd(bits, N, 2, 3) @ id()
+  pnAccumulatorAdd(bits, N, 0, 2) @ id()
+  uncompute pnAccumulatorAdd(bits, N, 2, 3) @ id()
+

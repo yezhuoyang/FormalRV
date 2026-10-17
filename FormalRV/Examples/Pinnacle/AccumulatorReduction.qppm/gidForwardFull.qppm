@@ -1,0 +1,4 @@
+gadget gidForwardFull(n):
+  gidForwardProp(n-1) @ id()
+  gidLast(n-1) @ id()
+

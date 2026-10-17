@@ -9,6 +9,15 @@
     "entry_points": "docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md"
   },
   {
+    "name": "Pinnacle audit first milestone",
+    "paths": "FormalRV/Audit/Pinnacle/**, FormalRV/Examples/Pinnacle/**, compiler/analysis/system_sensitivity/{pinnacle,pinnacle_cases,pinnacle_reduction_cases,pinnacle_code,pinnacle_code_cases,export_pinnacle,export_pinnacle_codes}.ml",
+    "status": "active",
+    "level": "component",
+    "purpose": "Pinnacle v2 implementation started with existing syntax: conditional OCaml author-equation replay, explicit parameter witnesses, real finite GB-code declarations using the shared code checker, and a standalone four-lane source/PPM accumulator regression outside Audit. No full paper source, physical schedule, distance proof or VM admission. Promotes the existing Pinnacle folder from a local stub; its obsolete PreviousOverview stays local and ignored.",
+    "add_here": "Extend the report and existing OCaml models; construct faithful paper source, sparse seed gadgets and machine inputs only when available. Reuse shared arithmetic and Code/Surgery_algebra APIs. Component examples stay in Examples/Pinnacle. No new syntax without user approval.",
+    "entry_points": "FormalRV/Audit/Pinnacle/README.md; FormalRV/Examples/Pinnacle/README.md; compiler/analysis/system_sensitivity/dune"
+  },
+  {
     "name": "Build targets",
     "paths": "FormalRV.lean, FormalRV/Targets/**",
     "status": "core",
@@ -998,7 +1007,7 @@
   },
   {
     "name": "Stub paper folders",
-    "paths": "FormalRV/Audit/{Babbush2026,Peng2022,Pinnacle,Xu2024}/",
+    "paths": "FormalRV/Audit/{Babbush2026,Peng2022,Xu2024}/",
     "status": "local-only",
     "purpose": "Each holds Resource/README.md, Semantic/README.md and Semantic/Reports/PreviousOverview.md only (2-9 KB); no program, no Lean. Listed in PAPERS of scripts/check_audit_layout.py. Removed from the repository on 2026-10-06 (owner rule: the repository holds only what reproduces the results); kept locally and gitignored.",
     "add_here": "",

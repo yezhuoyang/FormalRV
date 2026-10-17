@@ -1,0 +1,4 @@
+gadget maModMultConst(bits, N, a, multBits):
+  for 0 <= k < multBits:
+    maCtrlModAddConst(bits, N, (a·2^(k)) mod N, 3·bits+5+k, 3·bits+5+multBits) @ id()
+

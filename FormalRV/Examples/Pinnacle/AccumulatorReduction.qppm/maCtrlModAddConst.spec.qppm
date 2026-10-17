@@ -1,0 +1,12 @@
+spec maCtrlModAddConst:
+  ∀ x < N . ∀ d < 2 .
+  requires   1 ≤ bits  ∧  0 < N  ∧  N ≤ 2^bits  ∧  0 < cst  ∧  cst < N
+  ∧  (3 * bits) + 5 ≤ ctl  ∧  ctl < flag  ∧  flag < dim
+  assumes    {{ |0⟩_q[0, 3*bits + 3 : 3) ⊗ |x⟩_q[1, 3*bits + 4 : 3)
+  ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+  ensures    {{ |0⟩_q[0, 3*bits + 3 : 3)
+  ⊗ |(if d = 1 then (x + cst) % N else x)⟩_q[1, 3*bits + 4 : 3)
+  ⊗ |0⟩_q[2, 3*bits + 5 : 3) ⊗ |d⟩_q[ctl] ⊗ |0⟩_q[flag] }}
+  outcomes   none
+  resource   { meas: (bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6)+(42+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6))+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6)+(48+((bits+1)·6+((bits+1-1)·106+48+(bits+1)·6+(54+(bits+1-1)·118))+(bits+1)·6)), frame: (bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8)+(39+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8))+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8)+(47+((bits+1)·8+((bits+1-1)·108+47+(bits+1)·8+(55+(bits+1-1)·124))+(bits+1)·8)), magicT: (bits+1-1)·14+7+(7+(bits+1-1)·14)+((bits+1-1)·14+7+(7+(bits+1-1)·14))+(7+((bits+1-1)·14+7+(7+(bits+1-1)·14)))+((bits+1-1)·14+7+(7+(bits+1-1)·14))+(7+((bits+1-1)·14+7+(7+(bits+1-1)·14))), synthEps: 0 }
+

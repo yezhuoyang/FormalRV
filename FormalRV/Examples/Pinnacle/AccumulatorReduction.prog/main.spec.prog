@@ -1,0 +1,17 @@
+spec pnAccumulatorReduction:
+  ∀ a < pnMod . ∀ b < pnMod . ∀ c < pnMod . ∀ d < pnMod .
+    requires   1 ≤ pnBits ∧ 1 < pnMod ∧ pnMod ≤ 2^pnBits
+               ∧ (∀ k < pnBits . 0 < 2^k % pnMod)
+               ∧ 4*pnStride(pnBits) ≤ dim
+    assumes    {{ |pnPacked(pnBits, a)⟩_q[0, pnStride(pnBits))
+                    ⊗ |pnPacked(pnBits, b)⟩_q[pnStride(pnBits), 2*pnStride(pnBits))
+                    ⊗ |pnPacked(pnBits, c)⟩_q[2*pnStride(pnBits), 3*pnStride(pnBits))
+                    ⊗ |pnPacked(pnBits, d)⟩_q[3*pnStride(pnBits), 4*pnStride(pnBits)) }}
+    ensures    {{ |pnPacked(pnBits, (a+b+c+d) % pnMod)⟩_q[0, pnStride(pnBits))
+                    ⊗ |pnPacked(pnBits, b)⟩_q[pnStride(pnBits), 2*pnStride(pnBits))
+                    ⊗ |pnPacked(pnBits, c)⟩_q[2*pnStride(pnBits), 3*pnStride(pnBits))
+                    ⊗ |pnPacked(pnBits, d)⟩_q[3*pnStride(pnBits), 4*pnStride(pnBits)) }}
+    outcomes   none
+    resource   { toffoli: 4*pnBits*(10*(pnBits+1)+2), t: 4*pnBits*(70*(pnBits+1)+14),
+                 clifford: 4*(2*pnBits + (Σ k < pnBits . ctrlCliff(pnBits+1, pnMod, 2^k % pnMod))), rot: 0, meas: 0,
+                 ops: 4*(2*pnBits + (Σ k < pnBits . ctrlOps(pnBits+1, pnMod, 2^k % pnMod))) }

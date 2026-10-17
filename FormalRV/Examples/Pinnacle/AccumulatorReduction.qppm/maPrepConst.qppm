@@ -1,0 +1,5 @@
+gadget maPrepConst(bits, cst):
+  for 0 <= k < bits:
+    if (cst >> k) % 2 = 1:
+      frame X q[3·k]
+

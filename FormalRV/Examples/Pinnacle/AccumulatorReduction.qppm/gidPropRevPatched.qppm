@@ -1,0 +1,7 @@
+gadget gidPropRevPatched(n):
+  for n > j >= 0:
+    if j != 0:
+      gidInteriorRevPatched(j) @ id()
+    else:
+      gidFirstRevPatched() @ id()
+

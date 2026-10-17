@@ -1,0 +1,5 @@
+gadget maCondAdd(bits, N, flag):
+  maPrepMasked(bits, N, flag) @ id()
+  gidAdder(bits) @ id()
+  maPrepMasked(bits, N, flag) @ id()
+

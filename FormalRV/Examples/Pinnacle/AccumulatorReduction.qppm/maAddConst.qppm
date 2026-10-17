@@ -1,0 +1,5 @@
+gadget maAddConst(bits, cst):
+  maPrepConst(bits, cst) @ id()
+  gidAdder(bits) @ id()
+  maPrepConst(bits, cst) @ id()
+

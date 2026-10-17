@@ -1,0 +1,11 @@
+spec gidPropRevPatched:
+  ∀ a < 2^n . ∀ b < 2^n . ∀ c < 2^n . ∀ u < 2 . ∀ v < 2 .
+  requires   0 < n  ∧  (3 * n) + 2 ≤ dim
+  assumes    {{ |a⟩_q[0, 3*n : 3) ⊗ |b⟩_q[1, 3*n + 1 : 3) ⊗ |c⟩_q[2, 3*n + 2 : 3)
+  ⊗ |u⟩_q[3*n] ⊗ |v⟩_q[3*n + 1] }}
+  ensures    {{ |xorN(n, a, 2 * c)⟩_q[0, 3*n : 3) ⊗ |xorN(n, b, 2 * c)⟩_q[1, 3*n + 1 : 3)
+  ⊗ |gRevC(n, a, b, c)⟩_q[2, 3*n + 2 : 3)
+  ⊗ |u ⊕ bit(c, n - 1)⟩_q[3*n] ⊗ |v ⊕ bit(c, n - 1)⟩_q[3*n + 1] }}
+  outcomes   none
+  resource   { meas: n·118, frame: n·124, magicT: n·14, synthEps: 0 }
+

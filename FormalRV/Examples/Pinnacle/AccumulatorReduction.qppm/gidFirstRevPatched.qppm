@@ -1,0 +1,26 @@
+gadget gidFirstRevPatched():
+  gidFirstRev() @ id()
+  prepare |Y+> -> anc[0+0+0]
+  measure Z q[0] X q[2] Z anc[0+0+0] -> m[0]
+  measure X anc[0+0+0] -> m[1]
+  when m[0]:
+    frame Z q[0] X q[2]
+  when m[1]:
+    frame Z q[0] X q[2]
+  prepare |Y+> -> anc[0+0+1]
+  measure Z q[0] Z anc[0+0+1] -> m[2]
+  measure X anc[0+0+1] -> m[3]
+  when m[2]:
+    frame Z q[0]
+  when m[3]:
+    frame Z q[0]
+  frame Z q[0]
+  prepare |Y+> -> anc[0+0+2]
+  measure X q[2] Z anc[0+0+2] -> m[4]
+  measure X anc[0+0+2] -> m[5]
+  when m[4]:
+    frame X q[2]
+  when m[5]:
+    frame X q[2]
+  frame X q[2]
+

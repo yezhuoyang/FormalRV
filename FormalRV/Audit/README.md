@@ -1,4 +1,4 @@
-# Three paper audits
+# Paper audits
 
 **Can the paper's algorithm, optimizations and machine assumptions be made into one checkable program?** Each audit follows the same route:
 
@@ -17,6 +17,7 @@ flowchart LR
 | Gidney–Ekerå 2021 | Windowed arithmetic, carry runways and reaction-limited execution | [Paper guide](GidneyEkera2021/README.md) |
 | Gidney 2025 | Cheaper arithmetic with hot/cold storage | [Paper guide](Gidney2025/README.md) |
 | Cain–Xu 2026 | High-rate codes and parallel carry-lookahead arithmetic | [Paper guide](CainXu2026/README.md) |
+| Pinnacle 2026 (started) | GB-code architecture and parallel residue accumulation; currently an equation replay and component regression | [Milestone and remaining obligations](Pinnacle/README.md) |
 
 One more study uses the same route in the other direction: [Vanilla Shor on the Gidney–Ekerå machine](Vanilla/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
 
@@ -31,7 +32,7 @@ A gap can belong to the paper, our implementation, or an unresolved interface be
 | Resource VM acceptance | A second implementation checks the listing against the supplied machine and budgets, within its documented scope. |
 | Analytical model | A calculation or hypothetical improvement; it is not an executed or admitted listing. |
 
-Each paper has authored source, generated stage folders, a README and two branches: **Semantic** for meaning and **Resource** for cost. A program stage is a folder with a `sources` build list; use the [shared stage reader](../../scripts/program_sources.py), not a recursive suffix search. The [compiler](../../compiler/README.md) and [VM](../../ftq_vm/README.md) guides explain the checking boundaries.
+The three established reconstruction folders have authored source, generated stage folders, a README and two branches: **Semantic** for meaning and **Resource** for cost. The Pinnacle milestone does not yet have a full paper program or generated physical stages. A program stage is a folder with a `sources` build list; use the [shared stage reader](../../scripts/program_sources.py), not a recursive suffix search. The [compiler](../../compiler/README.md) and [VM](../../ftq_vm/README.md) guides explain the checking boundaries.
 
 ## Reproduce a check
 

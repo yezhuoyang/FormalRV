@@ -1,0 +1,9 @@
+spec gidLast:
+  ∀ p < 2 . ∀ r < 2 . ∀ s < 2 . ∀ cy < 2 .
+  requires   1 ≤ i  ∧  (3 * i) + 3 ≤ dim
+  assumes    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1] ⊗ |cy⟩_q[3*i + 2] }}
+  ensures    {{ |p⟩_q[3*i - 1] ⊗ |r⟩_q[3*i] ⊗ |s⟩_q[3*i + 1]
+  ⊗ |(cy ⊕ (r * s)) ⊕ p⟩_q[3*i + 2] }}
+  outcomes   none
+  resource   { meas: 48, frame: 47, magicT: 7, synthEps: 0 }
+

@@ -1,0 +1,24 @@
+params  n, bits, N, cst, ctl, flag, pnBits, pnMod
+
+define bit(e, k)       = (e >> k) % 2
+define xorN(0, x, y)   = 0
+define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
+define andN(0, x, y)   = 0
+define andN(k+1, x, y) = andN(k, x, y) + ((bit(x, k) * bit(y, k)) * 2^k)
+define maj3(u, v, w)   = w ⊕ ((u ⊕ w) * (v ⊕ w))
+define gCarry(0, a, b)   = 0
+define gCarry(k+1, a, b) = maj3(gCarry(k, a, b), bit(b, k), bit(a, k))
+define gAWord(m, a, b) = Σ i < m . ((bit(a, i) ⊕ gCarry(i, a, b)) * 2^i)
+define gBWord(m, a, b) = Σ i < m . ((bit(b, i) ⊕ gCarry(i, a, b)) * 2^i)
+define gCWord(m, a, b) = Σ i < m . (gCarry(i + 1, a, b) * 2^i)
+define gRevC(m, a, b, c) = xorN(m, xorN(m, xorN(m, c, 2 * c), andN(m, a, b)), a)
+define revN(n, x) = Σ i < n . bit(x, i) * 2^((n - 1) - i)
+define ltI(a, b)      = if a < b then 1 else 0
+define addCliff(n, c) = ((8 * n) - 6) + (2 * popc(n, c))
+define addOps(n, c)   = ((10 * n) - 6) + (2 * popc(n, c))
+define ctrlCliff(n, N, c) = addCliff(n, c) + addCliff(n, (2^n) - N) + addCliff(n, N) + addCliff(n, (2^n) - c) + addCliff(n, c) + 1
+define ctrlOps(n, N, c)   = addOps(n, c) + addOps(n, (2^n) - N) + addOps(n, N) + addOps(n, (2^n) - c) + addOps(n, c) + 3
+define popc(n, x) = Σ b < n . bit(x, b)
+define pnStride(bits) = 4*bits + 6
+define pnPacked(bits, x) = Σ k < bits . bit(x, k)*2^(3*k+1)
+

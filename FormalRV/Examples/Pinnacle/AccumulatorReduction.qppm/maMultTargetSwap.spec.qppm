@@ -1,0 +1,11 @@
+spec maMultTargetSwap:
+  ∀ m < 2^multBits . ∀ t < 2^multBits .
+  requires   0 < multBits  ∧  3 * multBits ≤ (3 * bits) + 5
+  ∧  (3 * bits) + 5 + multBits ≤ dim
+  assumes    {{ |m⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+  ⊗ |t⟩_q[1, (3 * multBits) + 1 : 3) }}
+  ensures    {{ |t⟩_q[(3 * bits) + 5, (3 * bits) + 5 + multBits)
+  ⊗ |m⟩_q[1, (3 * multBits) + 1 : 3) }}
+  outcomes   none
+  resource   { meas: multBits·18, frame: multBits·24, magicT: 0, synthEps: 0 }
+

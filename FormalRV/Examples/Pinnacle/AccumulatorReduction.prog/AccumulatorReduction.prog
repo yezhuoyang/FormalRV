@@ -1,0 +1,9 @@
+use ../../Arithmetic/ModularAdder/gidney_modadd.prog
+
+params pnBits, pnMod
+
+define pnStride(bits) = 4*bits + 6
+define pnPacked(bits, x) = Σ k < bits . bit(x, k)*2^(3*k+1)
+
+map pnShift(bits, dst)(i) = (4*bits+6)*dst + i
+

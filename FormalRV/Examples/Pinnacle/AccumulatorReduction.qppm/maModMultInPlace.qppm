@@ -1,0 +1,5 @@
+gadget maModMultInPlace(bits, N, a, ainv, multBits):
+  maModMultConst(bits, N, a, multBits) @ id()
+  maMultTargetSwap(bits, multBits) @ id()
+  maModMultConst(bits, N, (N-ainv) mod N, multBits) @ id()
+

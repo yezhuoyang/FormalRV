@@ -1,0 +1,72 @@
+gadget maMultTargetSwap(bits, multBits):
+  for 0 <= k < multBits:
+    prepare |Y+> -> anc[0+0+k·9+0]
+    measure Z q[3·bits+5+k] X q[3·k+1] Z anc[0+0+k·9+0] -> m[k·18]
+    measure X anc[0+0+k·9+0] -> m[k·18+1]
+    when m[k·18]:
+      frame Z q[3·bits+5+k] X q[3·k+1]
+    when m[k·18+1]:
+      frame Z q[3·bits+5+k] X q[3·k+1]
+    prepare |Y+> -> anc[0+0+k·9+1]
+    measure Z q[3·bits+5+k] Z anc[0+0+k·9+1] -> m[k·18+2]
+    measure X anc[0+0+k·9+1] -> m[k·18+2+1]
+    when m[k·18+2]:
+      frame Z q[3·bits+5+k]
+    when m[k·18+2+1]:
+      frame Z q[3·bits+5+k]
+    frame Z q[3·bits+5+k]
+    prepare |Y+> -> anc[0+0+k·9+2]
+    measure X q[3·k+1] Z anc[0+0+k·9+2] -> m[k·18+4]
+    measure X anc[0+0+k·9+2] -> m[k·18+4+1]
+    when m[k·18+4]:
+      frame X q[3·k+1]
+    when m[k·18+4+1]:
+      frame X q[3·k+1]
+    frame X q[3·k+1]
+    prepare |Y+> -> anc[0+0+k·9+3]
+    measure Z q[3·k+1] X q[3·bits+5+k] Z anc[0+0+k·9+3] -> m[k·18+6]
+    measure X anc[0+0+k·9+3] -> m[k·18+6+1]
+    when m[k·18+6]:
+      frame Z q[3·k+1] X q[3·bits+5+k]
+    when m[k·18+6+1]:
+      frame Z q[3·k+1] X q[3·bits+5+k]
+    prepare |Y+> -> anc[0+0+k·9+4]
+    measure Z q[3·k+1] Z anc[0+0+k·9+4] -> m[k·18+8]
+    measure X anc[0+0+k·9+4] -> m[k·18+8+1]
+    when m[k·18+8]:
+      frame Z q[3·k+1]
+    when m[k·18+8+1]:
+      frame Z q[3·k+1]
+    frame Z q[3·k+1]
+    prepare |Y+> -> anc[0+0+k·9+5]
+    measure X q[3·bits+5+k] Z anc[0+0+k·9+5] -> m[k·18+10]
+    measure X anc[0+0+k·9+5] -> m[k·18+10+1]
+    when m[k·18+10]:
+      frame X q[3·bits+5+k]
+    when m[k·18+10+1]:
+      frame X q[3·bits+5+k]
+    frame X q[3·bits+5+k]
+    prepare |Y+> -> anc[0+0+k·9+6]
+    measure Z q[3·bits+5+k] X q[3·k+1] Z anc[0+0+k·9+6] -> m[k·18+12]
+    measure X anc[0+0+k·9+6] -> m[k·18+12+1]
+    when m[k·18+12]:
+      frame Z q[3·bits+5+k] X q[3·k+1]
+    when m[k·18+12+1]:
+      frame Z q[3·bits+5+k] X q[3·k+1]
+    prepare |Y+> -> anc[0+0+k·9+7]
+    measure Z q[3·bits+5+k] Z anc[0+0+k·9+7] -> m[k·18+14]
+    measure X anc[0+0+k·9+7] -> m[k·18+14+1]
+    when m[k·18+14]:
+      frame Z q[3·bits+5+k]
+    when m[k·18+14+1]:
+      frame Z q[3·bits+5+k]
+    frame Z q[3·bits+5+k]
+    prepare |Y+> -> anc[0+0+k·9+8]
+    measure X q[3·k+1] Z anc[0+0+k·9+8] -> m[k·18+16]
+    measure X anc[0+0+k·9+8] -> m[k·18+16+1]
+    when m[k·18+16]:
+      frame X q[3·k+1]
+    when m[k·18+16+1]:
+      frame X q[3·k+1]
+    frame X q[3·k+1]
+

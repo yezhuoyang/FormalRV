@@ -1,0 +1,177 @@
+gadget gidFirstRev():
+  prepare |Y+> -> anc[0+0]
+  measure Z q[2] X q[4] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[2] X q[4]
+  when m[1]:
+    frame Z q[2] X q[4]
+  frame Z q[2]
+  prepare |Y+> -> anc[0+1]
+  measure X q[4] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame X q[4]
+  when m[3]:
+    frame X q[4]
+  frame X q[4]
+  prepare |Y+> -> anc[0+2]
+  measure Z q[2] X q[3] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame Z q[2] X q[3]
+  when m[5]:
+    frame Z q[2] X q[3]
+  prepare |Y+> -> anc[0+3]
+  measure X q[3] Z anc[0+3] -> m[6]
+  measure X anc[0+3] -> m[7]
+  when m[6]:
+    frame X q[3]
+  when m[7]:
+    frame X q[3]
+  frame X q[3]
+  prepare |Y+> -> anc[0+4]
+  measure Z q[2] Z anc[0+4] -> m[8]
+  measure X anc[0+4] -> m[9]
+  when m[8]:
+    frame Z q[2]
+  when m[9]:
+    frame Z q[2]
+  prepare |Y+> -> anc[0+5]
+  measure X q[2] Z anc[0+5] -> m[10]
+  measure X anc[0+5] -> m[11]
+  when m[10]:
+    frame X q[2]
+  when m[11]:
+    frame X q[2]
+  frame Z q[2]
+  prepare |T> -> anc[0+6]
+  measure Z q[0] Z anc[0+6] -> m[12]
+  measure X anc[0+6] -> m[13]
+  when m[13]:
+    frame Z q[0]
+  when m[12]:
+    prepare |Y+> -> anc[0+6+1]
+    measure Z q[0] Z anc[0+6+1] -> m[14]
+    measure X anc[0+6+1] -> m[15]
+    when m[14]:
+      frame Z q[0]
+    when m[15]:
+      frame Z q[0]
+  prepare |T> -> anc[0+9]
+  measure Z q[1] Z anc[0+9] -> m[16]
+  measure X anc[0+9] -> m[17]
+  when m[17]:
+    frame Z q[1]
+  when m[16]:
+    prepare |Y+> -> anc[0+9+1]
+    measure Z q[1] Z anc[0+9+1] -> m[18]
+    measure X anc[0+9+1] -> m[19]
+    when m[18]:
+      frame Z q[1]
+    when m[19]:
+      frame Z q[1]
+  prepare |T> -> anc[0+12]
+  measure Z q[2] Z anc[0+12] -> m[20]
+  measure X anc[0+12] -> m[21]
+  when m[21]:
+    frame Z q[2]
+  when m[20]:
+    prepare |Y+> -> anc[0+12+1]
+    measure Z q[2] Z anc[0+12+1] -> m[22]
+    measure X anc[0+12+1] -> m[23]
+    when m[22]:
+      frame Z q[2]
+    when m[23]:
+      frame Z q[2]
+  prepare |T> -> anc[0+15]
+  measure Z q[0] Z q[1] Z anc[0+15] -> m[24]
+  measure X anc[0+15] -> m[25]
+  when m[25]:
+    frame Z q[0] Z q[1]
+  when m[24]:
+    prepare |Y+> -> anc[0+15+1]
+    measure Z q[0] Z q[1] Z anc[0+15+1] -> m[26]
+    measure X anc[0+15+1] -> m[27]
+    when m[26]:
+      frame Z q[0] Z q[1]
+    when m[27]:
+      frame Z q[0] Z q[1]
+  prepare |Y+> -> anc[0+15+2]
+  measure Z q[0] Z q[1] Z anc[0+15+2] -> m[28]
+  measure X anc[0+15+2] -> m[29]
+  when m[28]:
+    frame Z q[0] Z q[1]
+  when m[29]:
+    frame Z q[0] Z q[1]
+  frame Z q[0] Z q[1]
+  prepare |T> -> anc[0+18]
+  measure Z q[0] Z q[2] Z anc[0+18] -> m[30]
+  measure X anc[0+18] -> m[31]
+  when m[31]:
+    frame Z q[0] Z q[2]
+  when m[30]:
+    prepare |Y+> -> anc[0+18+1]
+    measure Z q[0] Z q[2] Z anc[0+18+1] -> m[32]
+    measure X anc[0+18+1] -> m[33]
+    when m[32]:
+      frame Z q[0] Z q[2]
+    when m[33]:
+      frame Z q[0] Z q[2]
+  prepare |Y+> -> anc[0+18+2]
+  measure Z q[0] Z q[2] Z anc[0+18+2] -> m[34]
+  measure X anc[0+18+2] -> m[35]
+  when m[34]:
+    frame Z q[0] Z q[2]
+  when m[35]:
+    frame Z q[0] Z q[2]
+  frame Z q[0] Z q[2]
+  prepare |T> -> anc[0+21]
+  measure Z q[1] Z q[2] Z anc[0+21] -> m[36]
+  measure X anc[0+21] -> m[37]
+  when m[37]:
+    frame Z q[1] Z q[2]
+  when m[36]:
+    prepare |Y+> -> anc[0+21+1]
+    measure Z q[1] Z q[2] Z anc[0+21+1] -> m[38]
+    measure X anc[0+21+1] -> m[39]
+    when m[38]:
+      frame Z q[1] Z q[2]
+    when m[39]:
+      frame Z q[1] Z q[2]
+  prepare |Y+> -> anc[0+21+2]
+  measure Z q[1] Z q[2] Z anc[0+21+2] -> m[40]
+  measure X anc[0+21+2] -> m[41]
+  when m[40]:
+    frame Z q[1] Z q[2]
+  when m[41]:
+    frame Z q[1] Z q[2]
+  frame Z q[1] Z q[2]
+  prepare |T> -> anc[0+24]
+  measure Z q[0] Z q[1] Z q[2] Z anc[0+24] -> m[42]
+  measure X anc[0+24] -> m[43]
+  when m[43]:
+    frame Z q[0] Z q[1] Z q[2]
+  when m[42]:
+    prepare |Y+> -> anc[0+24+1]
+    measure Z q[0] Z q[1] Z q[2] Z anc[0+24+1] -> m[44]
+    measure X anc[0+24+1] -> m[45]
+    when m[44]:
+      frame Z q[0] Z q[1] Z q[2]
+    when m[45]:
+      frame Z q[0] Z q[1] Z q[2]
+  prepare |Y+> -> anc[0+27]
+  measure X q[2] Z anc[0+27] -> m[46]
+  measure X anc[0+27] -> m[47]
+  when m[46]:
+    frame X q[2]
+  when m[47]:
+    frame X q[2]
+  prepare |Y+> -> anc[0+28]
+  measure Z q[2] Z anc[0+28] -> m[48]
+  measure X anc[0+28] -> m[49]
+  when m[48]:
+    frame Z q[2]
+  when m[49]:
+    frame Z q[2]
+

@@ -1,0 +1,8 @@
+spec maPrepConst:
+  ∀ u < 2^bits .
+  requires   0 < bits  ∧  3*bits ≤ dim
+  assumes    {{ |u⟩_q[0, 3*bits : 3) }}
+  ensures    {{ |xorN(bits, u, cst)⟩_q[0, 3*bits : 3) }}
+  outcomes   none
+  resource   { meas: 0, frame: bits, magicT: 0, synthEps: 0 }
+

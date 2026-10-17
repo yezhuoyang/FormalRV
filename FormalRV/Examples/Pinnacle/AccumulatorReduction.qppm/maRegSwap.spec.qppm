@@ -1,0 +1,8 @@
+spec maRegSwap:
+  ∀ u < 2^n . ∀ v < 2^n .
+  requires   0 < n  ∧  offA + n ≤ offB  ∧  offB + n ≤ dim
+  assumes    {{ |u⟩_q[offA, offA + n) ⊗ |v⟩_q[offB, offB + n) }}
+  ensures    {{ |v⟩_q[offA, offA + n) ⊗ |u⟩_q[offB, offB + n) }}
+  outcomes   none
+  resource   { meas: n·18, frame: n·24, magicT: 0, synthEps: 0 }
+

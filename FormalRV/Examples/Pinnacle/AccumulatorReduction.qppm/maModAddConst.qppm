@@ -1,0 +1,4 @@
+gadget maModAddConst(bits, N, cst):
+  maModAddDirty(bits, N, cst, 3·bits+5) @ id()
+  maFlagUncompute(bits, cst, 3·bits+5) @ id()
+
