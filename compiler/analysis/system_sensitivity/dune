@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events source_branch cx_layer_profile logical_schedule verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc)
+ (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events source_branch cx_layer_profile logical_schedule verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -159,3 +159,27 @@
  (modules prepare_beverland_psspc)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile yojson))
+
+(executable
+ (name export_zhou)
+ (modules export_zhou)
+ (modes byte exe)
+ (libraries finite_service_sensitivity yojson))
+
+(test
+ (name zhou_cases)
+ (modules zhou_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity))
+
+(executable
+ (name export_jacinto)
+ (modules export_jacinto)
+ (modes byte exe)
+ (libraries finite_service_sensitivity yojson))
+
+(test
+ (name jacinto_cases)
+ (modules jacinto_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity))

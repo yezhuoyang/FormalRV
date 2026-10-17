@@ -33,10 +33,17 @@ From the repository root, with the compiler built ([compiler guide](../../../com
 
 ```text
 main.exe progc FormalRV/Audit/Zhou2025/Zhou2025.prog --check
-python FormalRV/Audit/Zhou2025/Resource/Tools/paper_model.py --check
 lake build FormalRV.Targets.Zhou2025
 ```
 
-The first checks that the stored logical stage is the compilation of the source. The second
-recomputes the paper-model replay and compares it with [AuthorModel.json](Resource/Reports/AuthorModel.json).
-The third builds the Lean bindings, the source Toffoli count and the paper-model certificate.
+and, from `compiler/`:
+
+```text
+dune exec analysis/system_sensitivity/zhou_cases.bc
+dune exec analysis/system_sensitivity/export_zhou.exe -- ../FormalRV/Audit/Zhou2025/Resource/Reports/AuthorModel.json
+```
+
+The first command checks that the stored logical stage is the compilation of the source; the second
+builds the Lean bindings, the source Toffoli count and the paper-model certificate. The OCaml test
+pins the replay's numbers, and the exporter regenerates [AuthorModel.json](Resource/Reports/AuthorModel.json)
+(`git diff --exit-code` on it is the comparison).

@@ -2239,12 +2239,12 @@
   },
   {
     "name": "Zhou2025 audit implementation",
-    "paths": "FormalRV/Audit/Zhou2025/**, FormalRV/Targets/Zhou2025.lean",
+    "paths": "FormalRV/Audit/Zhou2025/**, FormalRV/Targets/Zhou2025.lean, compiler/analysis/system_sensitivity/{zhou_model,export_zhou,zhou_cases}.ml",
     "status": "active",
     "level": "component",
-    "purpose": "Zhou et al. 2025 (arXiv:2505.15907v1), RSA-2048 on a transversal neutral-atom architecture. Zhou2025.prog reuses GE2021.shared.prog members unchanged (no copies) at Table II's windows/runways and adds the recycled-window driver zhRecycled (iterative QPE in w_exp-bit groups); Zhou2025.qppm is progc output (--check line-identical). Lean: Semantic/Bindings/Source transports the 40 imported gadgets (GenvAgree); Resource/Logical/ToffoliCount prices the parsed driver for every parameter point with GE2021's runway pricing lemmas and proves 6,902,206,416 Toffolis at Table II (paper states 3e9 CCZ); Resource/Logical/PaperModel checks the paper's stated arithmetic. Resource/Tools/paper_model.py writes and checks Resource/Reports/AuthorModel.json. No .qec/.sysprog/VM verdict: transversal gates, movement timing and correlated decoding have no FormalRV operation, and no lattice-surgery stand-in is produced under the paper's name.",
+    "purpose": "Zhou et al. 2025 (arXiv:2505.15907v1), RSA-2048 on a transversal neutral-atom architecture. Zhou2025.prog reuses GE2021.shared.prog members unchanged (no copies) at Table II's windows/runways and adds the recycled-window driver zhRecycled (iterative QPE in w_exp-bit groups); Zhou2025.qppm is progc output (--check line-identical). Lean: Semantic/Bindings/Source transports the 40 imported gadgets (GenvAgree); Resource/Logical/ToffoliCount prices the parsed driver for every parameter point with GE2021's runway pricing lemmas and proves 6,902,206,416 Toffolis at Table II (paper states 3e9 CCZ); Resource/Logical/PaperModel checks the paper's stated arithmetic. compiler/analysis/system_sensitivity/{zhou_model,export_zhou,zhou_cases}.ml replay the stated arithmetic in OCaml and write Resource/Reports/AuthorModel.json. No .qec/.sysprog/VM verdict: transversal gates, movement timing and correlated decoding have no FormalRV operation, and no lattice-surgery stand-in is produced under the paper's name.",
     "add_here": "Zhou-specific evidence under Resource/ or Semantic/<subject>. A general lemma about GE2021 arithmetic belongs in GE2021's modules, not here.",
-    "entry_points": "Resource/Logical/ToffoliCount (zhRecycled_elab_cost, zhou_toffoli_at_table_two), Semantic/Bindings/Source (zhou_arithmetic_elab), Resource/Tools/paper_model.py"
+    "entry_points": "Resource/Logical/ToffoliCount (zhRecycled_elab_cost, zhou_toffoli_at_table_two), Semantic/Bindings/Source (zhou_arithmetic_elab), export_zhou.exe, zhou_cases"
   },
   {
     "name": "Compact measured power-product lookup",
