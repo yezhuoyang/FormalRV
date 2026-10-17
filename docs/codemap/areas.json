@@ -1,5 +1,14 @@
 [
   {
+    "name": "Shor literature and audit selection",
+    "paths": "docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md",
+    "status": "active",
+    "level": "component",
+    "purpose": "Dated primary-source literature screening of Shor resource estimates, cross-layer eligibility, reconstruction limits and estimated engineering effort for further audits. Literature conclusions are not implemented paper-audit evidence.",
+    "add_here": "Extend this survey for version reconciliation, source coverage and paper-selection rationale; put implemented paper evidence in its existing Audit Resource or Semantic branch.",
+    "entry_points": "docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md"
+  },
+  {
     "name": "Build targets",
     "paths": "FormalRV.lean, FormalRV/Targets/**",
     "status": "core",

@@ -13,6 +13,7 @@ Design documents explain the rules; dated reports record what was actually run.
 | How is the compiler structured? | [Compiler guide](../compiler/README.md) |
 | What makes a resource estimate admissible? | [VM guide and syscall reference](../ftq_vm/README.md), [machine fields](../MachineSpectable.md) |
 | Which paper claims have been reproduced? | [Audit index](../FormalRV/Audit/README.md), then the paper's `Resource` and `Semantic` pages |
+| Which further Shor estimates could we audit, and why select them? | [Literature survey and audit selection](reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) |
 | Where should a new component go? | [Code map](codemap/README.md), [repository rules](../AGENTS.md) |
 
 ## Compiler and language design
