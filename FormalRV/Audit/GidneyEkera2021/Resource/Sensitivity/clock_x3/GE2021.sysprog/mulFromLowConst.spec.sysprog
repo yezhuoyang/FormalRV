@@ -1,0 +1,3 @@
+spec mulFromLowConst:
+  resource { qubits: 6159875 total, runtime: 3070349908239 ns, service_window: 0 .. 3070349908239 ns, gates: 1557952 total, factories: 7 total, decoders: 2214 total, classical_data_bandwidth: 1756410 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 3222128 qubits/us }
+

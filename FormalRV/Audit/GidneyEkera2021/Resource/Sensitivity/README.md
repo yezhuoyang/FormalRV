@@ -8,34 +8,44 @@ Every listing is compiled by the staged compiler at 5d5a84ae from `GE2021.qec` w
 |---|---|---|---|---|---|---|---|
 | — | PaperPoint | RESOURCE_VALIDATED | — | 14.23 | 17,737,805 | — | `Resource/Reports/PaperPoint` |
 | (a) decoder pool | decoders_10000 | RESOURCE_VALIDATED | `decoders` 10,000 | 21.95 | 15,351,367 | `decoder-headroom=63` |  |
+| (a) decoder pool | decoders_10500 | RESOURCE_VALIDATED | `decoders` 10,500 | 18.09 | 15,351,367 | `decoder-headroom=125` |  |
 | (a) decoder pool | decoders_11000 | RESOURCE_VALIDATED | `decoders` 11,000 | 15.00 | 16,001,581 | `decoder-headroom=127` |  |
+| (a) decoder pool | decoders_11500 | RESOURCE_VALIDATED | `decoders` 11,500 | 14.75 | 16,435,637 | `decoder-headroom=127` |  |
 | (a) decoder pool | decoders_14000 | RESOURCE_VALIDATED | `decoders` 14,000 | 14.23 | 17,737,805 | — |  |
 | (a) decoder pool | decoders_20000 | RESOURCE_VALIDATED | `decoders` 20,000 | 14.23 | 17,737,805 | — |  |
 | (a) decoder pool | decoders_9800 | RESOURCE_VALIDATED | `decoders` 9,800 | 23.44 | 15,351,367 | `decoder-headroom=38` |  |
 | (b) syndrome transport | classical_bandwidth_14300000 | RESOURCE_VALIDATED | `classical_data_bandwidth` 14,300,000 | 23.72 | 14,290,629 | `classical-headroom=46300` |  |
 | (b) syndrome transport | classical_bandwidth_15200000 | RESOURCE_VALIDATED | `classical_data_bandwidth` 15,200,000 | 18.50 | 15,133,469 | `classical-headroom=136776` |  |
+| (b) syndrome transport | classical_bandwidth_16100000 | ERROR CAPACITY_NOT_ADMITTED | `classical_data_bandwidth` 16,100,000 | — | — | `classical-headroom=184352` | classical_data_bandwidth: reservation 16100448 exceeds limit 16100000 |
 | (b) syndrome transport | classical_bandwidth_17000000 | ERROR CAPACITY_NOT_ADMITTED | `classical_data_bandwidth` 17,000,000 | — | — | `classical-headroom=131808` | classical_data_bandwidth: reservation 17043936 exceeds limit 17000000 |
 | (b) syndrome transport | classical_bandwidth_26810784 | RESOURCE_VALIDATED | `classical_data_bandwidth` 26,810,784 | 14.23 | 17,737,805 | — |  |
 | (c) control response | decode_latency_1000 | RESOURCE_VALIDATED | `decoder_latency_ns` 1,000 | 13.19 | 17,737,805 | — |  |
 | (c) control response | decode_latency_10500 | RESOURCE_VALIDATED | `decoder_latency_ns` 10,500 | 14.29 | 17,737,805 | — |  |
+| (c) control response | decode_latency_2000 | RESOURCE_VALIDATED | `decoder_latency_ns` 2,000 | 13.30 | 17,737,805 | — |  |
 | (c) control response | decode_latency_20000_decoders_21769 | RESOURCE_VALIDATED | `decoder_latency_ns` 20,000; `decoders` 21,769 | 15.42 | 17,737,805 | — |  |
+| (c) control response | decode_latency_30000_decoders_31262 | ERROR CAPACITY_NOT_ADMITTED | `decoder_latency_ns` 30,000; `decoders` 31,262 | — | — | `decoder-headroom=55` | decoders: reservation 31317 exceeds limit 31262 |
 | (c) control response | decode_latency_5000 | RESOURCE_VALIDATED | `decoder_latency_ns` 5,000 | 13.64 | 17,737,805 | — |  |
+| (c) control response | decode_latency_50000_decoders_50248 | ERROR CAPACITY_NOT_ADMITTED | `decoder_latency_ns` 50,000; `decoders` 50,248 | — | — | `decoder-headroom=345` | decoders: reservation 50284 exceeds limit 50248 |
 | (c) control response | frame_update_10 | RESOURCE_VALIDATED | `pauli_frame_update_ns` 10 | 13.49 | 17,737,805 | `classical-headroom=128992` |  |
 | (c) control response | frame_update_400 | RESOURCE_VALIDATED | `pauli_frame_update_ns` 400 | 23.22 | 17,737,805 | — |  |
 | (d) magic-state service | factories_14 | RESOURCE_VALIDATED | `factories` 14 | 14.91 | 15,657,397 | — |  |
 | (d) magic-state service | factories_7 | RESOURCE_VALIDATED | `factories` 7 | 18.38 | 15,351,367 | — |  |
+| (d) magic-state service | magic_latency_101250 | RESOURCE_VALIDATED | `magic_state_latency_ns` 101,250 | 13.51 | 17,737,805 | — |  |
 | (d) magic-state service | magic_latency_13500 | RESOURCE_VALIDATED | `magic_state_latency_ns` 13,500 | 12.52 | 17,737,805 | — |  |
 | (d) magic-state service | magic_latency_270000 | RESOURCE_VALIDATED | `magic_state_latency_ns` 270,000 | 17.12 | 17,737,805 | — |  |
+| (d) magic-state service | magic_latency_33750 | RESOURCE_VALIDATED | `magic_state_latency_ns` 33,750 | 12.69 | 17,737,805 | — |  |
 | (d) magic-state service | magic_latency_67500 | RESOURCE_VALIDATED | `magic_state_latency_ns` 67,500 | 12.99 | 17,737,805 | — |  |
 | (e) routing and reset | route_latency_1 | RESOURCE_VALIDATED | `route_latency_ns` 1 | 44.22 | 15,351,367 | — |  |
 | (e) routing and reset | route_latency_10 | RESOURCE_VALIDATED | `route_latency_ns` 10 | 16.55 | 17,737,805 | — |  |
 | (e) routing and reset | route_latency_1000 | RESOURCE_VALIDATED | `route_latency_ns` 1,000 | 24.13 | 17,737,805 | `classical-headroom=158688` |  |
+| (e) routing and reset | route_latency_3 | RESOURCE_VALIDATED | `route_latency_ns` 3 | 23.54 | 15,351,367 | — |  |
 | (e) routing and reset | route_latency_30 | RESOURCE_VALIDATED | `route_latency_ns` 30 | 13.92 | 17,737,805 | — |  |
 | (e) routing and reset | route_latency_300 | RESOURCE_VALIDATED | `route_latency_ns` 300 | 16.08 | 17,737,805 | `classical-headroom=158688` |  |
 | (f) QEC clock | clock_x0.8_scaled | RESOURCE_VALIDATED | gate, measure and reset times ×0.8; `decoder_latency_ns` 8,000; `decoder_bandwidth` 910; `classical_data_bandwidth` ×1.25; `ancilla_bandwidth` ×1.25 | 14.21 | 15,205,571 | `classical-headroom=218400` |  |
 | (f) QEC clock | clock_x1.25 | RESOURCE_VALIDATED | gate, measure and reset times ×1.25 | 15.61 | 17,737,805 | — |  |
 | (f) QEC clock | clock_x1.5 | RESOURCE_VALIDATED | gate, measure and reset times ×1.5 | 17.07 | 17,737,805 | — |  |
 | (f) QEC clock | clock_x2 | RESOURCE_VALIDATED | gate, measure and reset times ×2 | 20.20 | 17,737,805 | — |  |
+| (f) QEC clock | clock_x3 | RESOURCE_VALIDATED | gate, measure and reset times ×3 | 27.14 | 17,737,805 | — |  |
 | (f) QEC clock | clock_x4 | RESOURCE_VALIDATED | gate, measure and reset times ×4 | 34.16 | 17,737,805 | — |  |
 
 ## Machines the compiler refuses (no folder: no listing)
@@ -48,6 +58,6 @@ Below these floors the background maintenance of the 9,493 idle `d = 27` blocks 
 | b_cbw_13900000 | `classical_data_bandwidth` 13,900,000 | one operation demands 132496 of classical_data_bandwidth, above the machine's 78192 |
 | a_dec_9600 | `decoders` 9,600 | one operation demands 130 of decoders, above the machine's 107 |
 
-## Points still being compiled or walked (44)
+## Points still being compiled or walked (34)
 
-`b_cbw_16100000`, `c_declat_2000`, `d_magic_33750`, `e_route_3`, `a_dec_10500`, `c_declat_30000_dec31262`, `f_clock_3`, `c_declat_50000_dec50248`, `d_magic_101250`, `a_dec_11500`, `b_cbw_35747712`, `c_declat_100000_dec97713`, `d_magic_202500`, `e_route_3000`, `f_clock_0.5_scaled`, `b_cbw_71495424`, `d_magic_405000`, `e_route_10000`, `a_dec_16000`, `c_frame_20`, `d_magic_540000`, `e_rbw_x0.1`, `c_frame_80`, `d_magic_1350000`, `e_rbw_x0.5`, `a_dec_24552`, `c_frame_160`, `d_fact_1`, `e_reset_500`, `a_decbw_1456`, `d_fact_2`, `e_reset_1000`, `a_decbw_2912`, `c_frame_1000`, `d_fact_4`, `e_ancbw_x0.8`, `a_decbw_7280`, `e_ancbw_x0.9`, `d_fact_21`, `e_pargates_x0.76`, `d_fact_42`, `e_pargates_x0.8`, `d_fact_56`, `e_pargates_x0.9`
+`b_cbw_35747712`, `c_declat_100000_dec97713`, `d_magic_202500`, `e_route_3000`, `f_clock_0.5_scaled`, `b_cbw_71495424`, `d_magic_405000`, `e_route_10000`, `a_dec_16000`, `c_frame_20`, `d_magic_540000`, `e_rbw_x0.1`, `c_frame_80`, `d_magic_1350000`, `e_rbw_x0.5`, `a_dec_24552`, `c_frame_160`, `d_fact_1`, `e_reset_500`, `a_decbw_1456`, `d_fact_2`, `e_reset_1000`, `a_decbw_2912`, `c_frame_1000`, `d_fact_4`, `e_ancbw_x0.8`, `a_decbw_7280`, `e_ancbw_x0.9`, `d_fact_21`, `e_pargates_x0.76`, `d_fact_42`, `e_pargates_x0.8`, `d_fact_56`, `e_pargates_x0.9`
