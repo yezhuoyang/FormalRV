@@ -544,14 +544,14 @@ let source_contract (file:Prog.prog_file) =
    not just its magic-state totals. Clifford merging prevents the plain-CCZ
    selector from taking this UMA window; the seven-T image remains the same
    source Toffoli. The QEC fusion subsequently recognizes that window again. *)
-(* The CainXu production lowering of one source body, compared with an
-   installed PPM body after shared expression normalization and modulo
-   sequence association. *)
-let production_lowering body =
+(* The production lowering of one source body under a unit's selectors
+   (CainXu2026 unless named), compared with an installed PPM body after
+   shared expression normalization and modulo sequence association. *)
+let production_lowering ?(unit="CainXu2026") body =
   let saved_ccz= !(Pass_select.ccz_enabled) and saved_tof= !(Pass_select.tof_form) in
   Fun.protect ~finally:(fun()->Pass_select.ccz_enabled:=saved_ccz;Pass_select.tof_form:=saved_tof)
-    (fun()->Pass_select.ccz_enabled:=Progc.uses_ccz "CainXu2026";
-      Pass_select.tof_form:=Progc.uses_tof "CainXu2026";Passes.to_ppm body)
+    (fun()->Pass_select.ccz_enabled:=Progc.uses_ccz unit;
+      Pass_select.tof_form:=Progc.uses_tof unit;Passes.to_ppm body)
 (* Installed and lowered bodies are compared by skeleton (every expression
    replaced by a placeholder, modulo sequence association) and then by
    pairwise expression equality in the shared conservative natural-index

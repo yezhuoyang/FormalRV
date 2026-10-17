@@ -375,7 +375,21 @@ let timed_toffolis="timed_source_toffolis"
 let toffoli_count (x:Source_events.extraction) =
   Array.fold_left (fun n (e:Source_events.event) -> if e.gate="CCX" then n+1 else n) 0 x.events
 
-let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
+type timed_description = { status : string; scope : string; checks : string list }
+let timed_logical_description = {
+  status="OCAML_CHECKED_CONDITIONAL_TIMED_LOGICAL_SCHEDULE";
+  scope="One complete source-program attempt. Feasible barrier composition of independently checked timed source-event schedules of every Toffoli-bearing macro; not an optimal schedule, physical resource admission, Lean timing proof or expected runtime over repetitions.";
+  checks=[
+    "Every source event of each selected macro specialization is extracted from the parsed program, including measurements, record guards and table-controlled writes; undecided table predicates take both alternatives and runtime guards are all-taken.";
+    "Each start-time certificate is checked independently for per-wire order, record read/write hazards, per-service concurrency caps and single-slot factory supply from the carried entry state.";
+    "All source Toffolis lie in timed macros; quantum-controlled macros, multiply controlled rotations and controlled measurements are refused.";
+    "Ordered whole-program call/loop composition with macro barriers and the factory state carried across all macros; repeated loops are skipped only over identical entry states.";
+    "Whole-program Toffoli, CCZ-request and macro-call totals agree with the source interpreter."]}
+
+(* [events_of] supplies the events of one macro specialization and its source
+   Toffoli count; by default they are the parsed source events. *)
+let verify_timed ?events_of ?(describe=timed_logical_description)
+    ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
   let contract=paper.contract in
   Source_events.validate contract;
   let services=contract.services in
@@ -392,13 +406,17 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
       | Withheld_offset::roles,values -> Source_events.Withheld_argument::arguments roles values
       | Record_base::roles,values -> Source_events.Record_origin::arguments roles values
       | _ -> fail ("timed macro argument layout: "^m.macro) in
-    let options={Source_events.unknown_tables;unitary_only=false;event_limit=8_000_000;
-      classify=(fun ~stack:_ gate -> if gate="CCX" then m.toffoli_service else 0)} in
-    let x=Source_events.extract options ~arrays source ~gadget:m.macro
-      ~arguments:(arguments m.roles values) in
+    let x,toffolis=match events_of with
+      | Some f -> f m (arguments m.roles values)
+      | None ->
+          let options={Source_events.unknown_tables;unitary_only=false;event_limit=8_000_000;
+            classify=(fun ~stack:_ gate -> if gate="CCX" then m.toffoli_service else 0)} in
+          let x=Source_events.extract options ~arrays source ~gadget:m.macro
+            ~arguments:(arguments m.roles values) in
+          x,toffoli_count x in
     let id=Hashtbl.length ids+1 in
     Hashtbl.add ids (m.macro,values) id;
-    Hashtbl.add specializations id (m,values,x);
+    Hashtbl.add specializations id (m,values,x,toffolis);
     id in
   let macro_node ~controls name args =
     match List.find_opt (fun m -> m.macro=name) paper.macros with
@@ -409,8 +427,8 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
         let inputs=List.filteri (fun i _ -> List.nth m.roles i=Structural) args in
         Some (Computed (inputs,(fun values ->
           let id=register m values in
-          let (_,_,x)=Hashtbl.find specializations id in
-          [{tag=id_tag;count=Gexpr.Lit id};{tag=timed_toffolis;count=Gexpr.Lit (toffoli_count x)};
+          let (_,_,_,toffolis)=Hashtbl.find specializations id in
+          [{tag=id_tag;count=Gexpr.Lit id};{tag=timed_toffolis;count=Gexpr.Lit toffolis};
            {tag=macro_tag name;count=Gexpr.Lit 1}]))) in
   let tags=timed_toffolis::"uncovered_source_toffolis"::"relaxed_source_rotations"::
     List.map (fun m -> macro_tag m.macro) paper.macros in
@@ -432,7 +450,7 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
   let macro id state =
     let state=Source_events.normalize_state state in
     match Hashtbl.find_opt transitions (id,state) with Some r -> r | None ->
-    let (m,_,(x:Source_events.extraction))=match Hashtbl.find_opt specializations id with
+    let (m,_,(x:Source_events.extraction),_)=match Hashtbl.find_opt specializations id with
       | Some s -> s | None -> fail "unregistered timed macro ID" in
     let start=Source_events.propose contract ~state x.events in
     let r=Source_events.check contract ~state x.events start in
@@ -470,7 +488,7 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
     "name",text s.name;"duration",quantity (Q.mul contract.tick_ns (Q.of_int s.ticks));
     "capacity",(match s.capacity with Some c -> `Int c | None -> `Null);
     "consumes_ccz",`Bool s.ccz] in
-  let certificates=Hashtbl.fold (fun id (m,values,(x:Source_events.extraction)) acc ->
+  let certificates=Hashtbl.fold (fun id (m,values,(x:Source_events.extraction),toffolis) acc ->
     let runs=Option.value ~default:[] (Hashtbl.find_opt prepared id) in
     let makespans=List.map (fun (_,(r:Source_events.receipt)) -> r.makespan) runs in
     let first=match runs with (_,r)::_ -> Some r | [] -> None in
@@ -478,7 +496,7 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
     (id,`Assoc[
       "id",`Int id;"macro",text m.macro;
       "structural_arguments",`List (List.map (fun n -> `Int n) values);
-      "events",`Int (Array.length x.events);"toffolis",`Int (gates "CCX");
+      "events",`Int (Array.length x.events);"toffolis",`Int toffolis;
       "measurements",`Int (gates "M");
       "guarded_events",`Int x.guarded_events;"undecided_predicate_envelopes",`Int x.envelopes;
       "origin_relative_records",`Bool x.relative_records;"source_calls",`Int x.calls;
@@ -497,7 +515,7 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
   let busy=Array.to_list (Array.map (fun (s:Source_events.service) ->
     s.name,quantity (ns (total ("busy_ticks:"^s.name)))) services) in
   let budget_results=List.map (fun b ->
-    let selected=Hashtbl.fold (fun id (m,values,_) acc ->
+    let selected=Hashtbl.fold (fun id (m,values,_,_) acc ->
       if b.select m.macro values then id::acc else acc) specializations [] in
     if selected=[] then fail ("budget selects no checked specialization: "^b.operation);
     let worst=List.fold_left (fun acc id ->
@@ -513,9 +531,9 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
       "author_budget",quantity (ns (Z.of_int b.limit));
       "within_budget",`Bool (operation<=b.limit)]) paper.budgets in
   `Assoc[
-    "status",text "OCAML_CHECKED_CONDITIONAL_TIMED_LOGICAL_SCHEDULE";
+    "status",text describe.status;
     "paper",text paper.paper;
-    "scope",text "One complete source-program attempt. Feasible barrier composition of independently checked timed source-event schedules of every Toffoli-bearing macro; not an optimal schedule, physical resource admission, Lean timing proof or expected runtime over repetitions.";
+    "scope",text describe.scope;
     "services",`List (Array.to_list (Array.map service_json services));
     "factory",(match contract.factory with
       | Some f -> `Assoc["factories",`Int f.factories;
@@ -523,12 +541,7 @@ let verify_timed ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
           "initial_state",text "all factories empty at program start; one output slot each"]
       | None -> `Null);
     "retained_assumptions",`List (List.map text paper.retained_assumptions);
-    "verified_checks",`List (List.map text [
-      "Every source event of each selected macro specialization is extracted from the parsed program, including measurements, record guards and table-controlled writes; undecided table predicates take both alternatives and runtime guards are all-taken.";
-      "Each start-time certificate is checked independently for per-wire order, record read/write hazards, per-service concurrency caps and single-slot factory supply from the carried entry state.";
-      "All source Toffolis lie in timed macros; quantum-controlled macros, multiply controlled rotations and controlled measurements are refused.";
-      "Ordered whole-program call/loop composition with macro barriers and the factory state carried across all macros; repeated loops are skipped only over identical entry states.";
-      "Whole-program Toffoli, CCZ-request and macro-call totals agree with the source interpreter."]);
+    "verified_checks",`List (List.map text describe.checks);
     "sources",`List (List.map text paper.sources);
     "schedule",`Assoc [
       "runtime",quantity (ns result.ticks);
@@ -779,3 +792,142 @@ let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_fi
       "layers_mixing_template_forms",`Int !mixed_layers;
       "by_toffoli_form",decomposition];
     "checked_inventory_transitions",`Int refined.transition_count]
+
+(* ------------------------------------------------------------------------ *)
+(* Surface-code PPM continuation of the checked timed logical schedules. Each
+   source Toffoli becomes the events of its installed PPM template, scheduled
+   event by event so AutoCCZ templates may pipeline; everything else keeps
+   zero duration, as at the logical layer. Barriers, factories, guards and
+   budgets are unchanged. The logical baseline is recomputed without the
+   Toffoli-level concurrency caps, which have no template-level meaning. *)
+
+type surface_ppm = { unit : string; seven_t : string * int list;
+  joint_ns : Q.t; readout_ns : Q.t; reaction_ns : Q.t }
+
+let surface_ppm_of = function
+  | "ge2021" -> {unit="GE2021";seven_t=("cuccaroUMA",[0;1;2]);
+      joint_ns=Q.of_int (1000*Layer_profiles.distance Layer_profiles.GE2021);
+      readout_ns=Q.of_int 1000;reaction_ns=Q.of_int 10000}
+  | "gidney2025" -> {unit="Gidney2025";seven_t=("gidneyFirst",[]);
+      joint_ns=Q.of_int (1000*Layer_profiles.distance Layer_profiles.Gidney2025);
+      readout_ns=Q.of_int 1000;reaction_ns=Q.of_int 10000}
+  | paper -> fail ("no surface PPM contract for "^paper)
+
+let surface_ppm_description = {
+  status="OCAML_CHECKED_CONDITIONAL_PPM_TEMPLATE_SCHEDULE";
+  scope="One complete source-program attempt. Barrier composition of independently checked event schedules in which every source Toffoli is the installed PPM template that implements it; other work keeps zero duration. Not an optimal PPM schedule, a QEC or physical admission, a Lean timing proof or an expected runtime.";
+  checks=[
+    "The complete installed PPM program is line-identical to the production compilation of the current source, printed as progc --check prints it.";
+    "Every AutoCCZ preparation begins an event block structurally identical to the production lowering of a lone Toffoli, and every seven-T call equals its installed canonical body; per macro specialization, templates equal source Toffolis and seven-T calls equal the seven-T source Toffolis.";
+    "Zero-duration runs between templates are merged into one event at one instant; a frame-local ancilla or record is dropped only when its call frame lived entirely inside the run, never appeared in a template, and returned.";
+    "Each start-time certificate is checked independently for wire order, measurement-record and Pauli-frame hazards and single-slot factory supply; macros compose with barriers and carried factory state.";
+    "Whole-program template, factory-draw and macro-call totals agree with the source interpreter."]}
+
+let verify_surface_ppm ~root ~point ~arrays ~unknown_tables (logical:timed_paper)
+    (source:Prog.prog_file) (ppm:Qppm_ast.qppm_file) =
+  let spec=surface_ppm_of logical.paper in
+  let installed_lines=Cx_layer_profile.certify_installed_artifact ~root spec.unit in
+  let tick=logical.contract.tick_ns in
+  let ticks what q = let t=Q.div q tick in
+    if not (Z.equal (Q.den t) Z.one) then fail (what^" is not a whole tick"); Z.to_int (Q.num t) in
+  let service name ns = {Source_events.name;ticks=ticks name ns;capacity=None;ccz=false} in
+  let draw={Source_events.name="toffoli_template_factory_draw";ticks=0;capacity=None;ccz=true} in
+  (* Service 5 keeps a seven-T Toffoli at its logical carry service, for the
+     staged refinement in which only AutoCCZ templates are implemented. *)
+  let logical_toffoli={logical.contract.services.(1) with capacity=None} in
+  if not logical_toffoli.ccz then fail "logical Toffoli service must draw a factory state";
+  let services=[|Source_events.ideal;service "joint_pauli_product_measurement" spec.joint_ns;
+    service "single_qubit_readout" spec.readout_ns;service "measured_outcome_reaction" spec.reaction_ns;draw;
+    logical_toffoli|] in
+  let timed = function "M" -> 1 | "M1" -> 2 | "settle" -> 3 | _ -> 0 in
+  let none _ _ = None in
+  let plain file gadget arguments = Source_events.ppm_extract ~unknown_tables:[] ~arrays:none
+    ~classify:(fun _ -> 0) file ~gadget ~arguments:(List.map (fun n -> Source_events.Value n) arguments) in
+  let lone={Qppm_ast.empty_file with gadgets=[{gname="lone_toffoli";gparams=[];
+    gbody=Cx_layer_profile.production_lowering ~unit:spec.unit (Prog.CCCX(Lit 0,Lit 1,Lit 2))}]} in
+  let block=(plain lone "lone_toffoli" []).events in
+  if Array.length block=0 || block.(0).gate<>"prep:AutoCCZ"
+     || Array.exists (fun (e:Source_events.event) -> e.gate="prep:AutoCCZ") (Array.sub block 1 (Array.length block-1)) then
+    fail "the production lowering of a lone Toffoli is not one AutoCCZ template";
+  let seven_name,seven_args=spec.seven_t in
+  let seven=(plain ppm seven_name seven_args).events in
+  let rule={Source_events.block_start="prep:AutoCCZ";block_length=Array.length block;
+    block_signature=Source_events.signature block 0 (Array.length block);
+    call_gadgets=[seven_name,Source_events.signature seven 0 (Array.length seven)];
+    timed;consumer=4;collapse_calls=None} in
+  (* Isolated template makespans, without factory supply. *)
+  let isolated file gadget arguments =
+    let stream=Source_events.template_stream rule ~extract:(fun ~sink ~on_exit ->
+      ignore (Source_events.ppm_extract ~sink ~on_exit ~unknown_tables:[] ~arrays:none ~classify:(fun _ -> 0)
+        file ~gadget ~arguments:(List.map (fun n -> Source_events.Value n) arguments))) in
+    let free_services=Array.map (fun (s:Source_events.service) -> {s with ccz=false}) services in
+    let contract={Source_events.tick_ns=tick;services=free_services;factory=None} in
+    let events=stream.stream_events in
+    let r=Source_events.check contract ~state:[||] events (Source_events.propose contract ~state:[||] events) in
+    `Assoc["events",`Int (Array.length events);
+      "measurements",`Int (r.service_events.(1)+r.service_events.(2));
+      "checked_makespan",Gap_attribution.quantity (Q.mul (Q.of_int r.makespan) tick);
+      "dependency_only_makespan",Gap_attribution.quantity (Q.mul (Q.of_int r.dependency_makespan) tick)] in
+  let templates=`Assoc[
+    "autoccz_template",isolated lone "lone_toffoli" [];
+    "seven_t_template",`Assoc(("gadget",text seven_name)::
+      (match isolated ppm seven_name seven_args with `Assoc xs -> xs | _ -> []))] in
+  let events_of rule (m:timed_macro) arguments =
+    let source_events=Source_events.extract {Source_events.unknown_tables;unitary_only=false;
+      event_limit=8_000_000;classify=(fun ~stack gate ->
+        if gate<>"CCX" then 0 else if List.mem seven_name stack then 2 else 1)}
+      ~arrays source ~gadget:m.macro ~arguments in
+    let count k=Array.fold_left (fun n (e:Source_events.event) -> if e.service=k then n+1 else n) 0 source_events.events in
+    let toffolis=count 1+count 2 and seven_count=count 2 in
+    let stream=Source_events.template_stream rule ~extract:(fun ~sink ~on_exit ->
+      ignore (Source_events.ppm_extract ~sink ~on_exit ~unknown_tables ~arrays ~classify:(fun _ -> 0)
+        ppm ~gadget:m.macro ~arguments)) in
+    if stream.block_templates+stream.call_templates<>toffolis || stream.call_templates<>seven_count then
+      fail (Printf.sprintf "%s: %d AutoCCZ + %d seven-T templates for %d source Toffolis (%d seven-T)"
+        m.macro stream.block_templates stream.call_templates toffolis seven_count);
+    Printf.eprintf "PPM macro %s: %d streamed events, %d templates, %d merged runs, %d scheduled events\n%!"
+      m.macro stream.streamed toffolis stream.merged_runs (Array.length stream.stream_events);
+    {source_events with events=stream.stream_events},toffolis in
+  let uncapped={logical with contract={logical.contract with
+    services=Array.map (fun (s:Source_events.service) -> {s with capacity=None}) logical.contract.services}} in
+  let with_caps=verify_timed ~point ~arrays ~unknown_tables logical source in
+  let baseline=verify_timed ~point ~arrays ~unknown_tables uncapped source in
+  let ppm_paper={logical with contract={logical.contract with services};
+    retained_assumptions=[
+      Printf.sprintf "A joint Pauli-product measurement takes %s ns (d cycles), a single-qubit readout %s ns, and a measured outcome becomes usable %s ns after its measurement. Pauli frames are classical and never delay quantum work."
+        (Q.to_string spec.joint_ns) (Q.to_string spec.readout_ns) (Q.to_string spec.reaction_ns);
+      "Only the events of installed Toffoli templates (AutoCCZ blocks and seven-T bodies) are timed. Clifford rotations, other measurements, preparations and classical work keep zero duration, as at the logical layer.";
+      "Guarded corrections and delayed-choice measurements are immediate and reserved as taken.";
+      "Each template draws one state from the logical schedule's single-slot factories when its data qubits are free; the seven T states of a seven-T body are otherwise ideal.";
+      "No Toffoli-level concurrency cap: template tails may overlap. The matched logical baseline is recomputed without the logical caps.";
+      "Macro barriers, unavailable tables, branch reservation and the remaining logical premises are unchanged."]} in
+  let staged=verify_timed ~events_of:(events_of {rule with collapse_calls=Some 5})
+    ~describe:surface_ppm_description ~point ~arrays ~unknown_tables ppm_paper source in
+  let refined=verify_timed ~events_of:(events_of rule) ~describe:surface_ppm_description
+    ~point ~arrays ~unknown_tables ppm_paper source in
+  let runtime j=Yojson.Safe.Util.(j |> member "schedule" |> member "runtime" |> member "exact_ns" |> to_string |> Q.of_string) in
+  let before=runtime baseline and after=runtime refined and capped=runtime with_caps
+  and middle=runtime staged in
+  `Assoc[
+    "status",text "OCAML_CHECKED_CONDITIONAL_PPM_TEMPLATE_REFINEMENT";
+    "paper",text logical.paper;
+    "installed_artifact_identity",`Assoc["unit",text spec.unit;
+      "line_identical_to_production_compilation",`Bool true;"lines",`Int installed_lines];
+    "templates",templates;
+    "logical_with_author_caps",`Assoc["runtime",Gap_attribution.quantity capped];
+    "logical_without_caps",baseline;
+    "ppm_autoccz_templates_only",`Assoc["schedule",Yojson.Safe.Util.member "schedule" staged;
+      "author_budget_tests",Yojson.Safe.Util.member "author_budget_tests" staged];
+    "ppm_toffoli_templates",refined;
+    "comparison",`Assoc[
+      "from",text "logical_without_caps";"from_runtime",Gap_attribution.quantity before;
+      "to_runtime",Gap_attribution.quantity after;
+      "increment",Gap_attribution.quantity (Q.sub after before);
+      "percent_of_logical_runtime",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before));
+      "cap_sensitivity",Gap_attribution.quantity (Q.sub capped before);
+      "staged",`Assoc[
+        "autoccz_templates_only_runtime",Gap_attribution.quantity middle;
+        "autoccz_increment",Gap_attribution.quantity (Q.sub middle before);
+        "seven_t_increment",Gap_attribution.quantity (Q.sub after middle);
+        "scope",text "Two measured steps: first only AutoCCZ templates replace their logical Toffoli service (each seven-T Toffoli keeps its logical duration and factory draw), then the seven-T templates too. The split depends on this order."];
+      "scope",text "Matched: same workload, input, macros, barriers, factories, guards and budgets; the logical baseline differs from the published logical row only by dropping the Toffoli-level caps. Only each Toffoli's service changes, from its logical duration to its installed template's events."]]

@@ -183,6 +183,34 @@ let validate_ppm_refinement ~root ~source_path ~input_path ~logical ppm =
   List.iter (fun k -> ignore (nonempty k refined)) ["retained_assumptions";"verified_checks";"templates"];
   runtime before,runtime after
 
+(* A surface-code PPM template refinement must be for the same source, input
+   and specialization as the published timed logical schedule, reproduce its
+   capped runtime, and compare runs with equal Toffoli and macro-call totals. *)
+let validate_surface_ppm ~root ~source_path ~input_path ~timed_paper surface =
+  expect "status" (text "OCAML_CHECKED_CONDITIONAL_PPM_TEMPLATE_REFINEMENT") surface;
+  expect "line_identical_to_production_compilation" (`Bool true) (field "installed_artifact_identity" surface);
+  let pairs = validate_artifacts ~root surface in
+  let previous = artifact_pairs timed_paper in
+  List.iter (fun path -> require_equal ("surface PPM/timed " ^ path)
+    (require_artifact pairs path) (require_artifact previous path)) [source_path;input_path];
+  require_equal "surface PPM/timed expanded source" (validate_expanded ~root ~path:source_path surface)
+    (md5 "expanded_program_md5" timed_paper);
+  let overrides j = match field "inputs_overrides" j with `Null -> `Assoc [] | o -> o in
+  if overrides surface <> overrides timed_paper then fail "surface PPM/timed specialization mismatch";
+  let published = runtime (field "schedule" timed_paper) in
+  require_quantity "surface PPM capped logical runtime" (runtime (field "logical_with_author_caps" surface)) published;
+  let baseline = field "logical_without_caps" surface and refined = field "ppm_toffoli_templates" surface in
+  expect "status" (text "OCAML_CHECKED_CONDITIONAL_TIMED_LOGICAL_SCHEDULE") baseline;
+  expect "status" (text "OCAML_CHECKED_CONDITIONAL_PPM_TEMPLATE_SCHEDULE") refined;
+  List.iter (fun k -> if field k (field "schedule" baseline) <> field k (field "schedule" refined) then
+    fail ("surface PPM changed " ^ k)) ["toffolis";"macro_calls"];
+  let before = runtime (field "schedule" baseline) and after = runtime (field "schedule" refined) in
+  let comparison = field "comparison" surface in
+  require_quantity "surface PPM increment" (rational (field "exact_ns" (field "increment" comparison)))
+    (Q.sub after before);
+  ignore (nonempty "retained_assumptions" refined); ignore (nonempty "verified_checks" refined);
+  published,before,after
+
 let scalar_record ~paper ~key ~layer ~artifact ~assumptions ~obligations stage =
   validate_scalar stage;
   let prices,price_source = match field "primitive_prices_ns" stage with
@@ -265,10 +293,15 @@ let system_record ~root ~name ~pairs paper =
         "Discharge physical-error, factory-realization and repetition assumptions separately."]]
   end
 
-let build ?timed ?ppm_refinement ~root ~hierarchy ~logical () =
+let build ?timed ?ppm_refinement ?surface_ppm ~root ~hierarchy ~logical () =
   (match timed with
   | Some t -> expect "schema" (text "checked-timed-logical-schedule-v1") t;
       ignore (md5 "producing_executable_md5" t)
+  | None -> ());
+  (match surface_ppm with
+  | Some t -> expect "schema" (text "checked-surface-ppm-refinement-v1") t;
+      ignore (md5 "producing_executable_md5" t);
+      if timed=None then fail "surface PPM refinement requires the timed logical receipt"
   | None -> ());
   expect "schema" (text "hierarchical-contract-experiments-v1") hierarchy;
   let papers = List.map (fun name ->
@@ -369,7 +402,39 @@ let build ?timed ?ppm_refinement ~root ~hierarchy ~logical () =
                "difference",Gap_attribution.quantity (Q.sub checked_runtime program_runtime);
                "scope",text "Same source, input and paper service constants. The Program row composes author operation budgets; the checked row schedules every actual source event. The difference is a same-layer contract/schedule comparison, not a cross-layer gap."];
              "outstanding_obligations",strings ["Logical correctness, source inputs, zero-duration Clifford/measurement/classical work and the stated Toffoli/factory service contract remain premises.";
-               "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."]])],
+               "No matching checked PPM/QEC refinement, physical code/factory/routing implementation, stochastic success or optimality certificate."]])] @
+          (match Option.map (field name) surface_ppm with
+          | None | Some `Null -> []
+          | Some sp ->
+              let capped,before,after = validate_surface_ppm ~root ~source_path:prog
+                ~input_path:(prefix^input) ~timed_paper:t sp in
+              let refined = field "ppm_toffoli_templates" sp and comparison = field "comparison" sp in
+              (if Q.equal capped before then [] else
+                ["checked_logical_uncapped",`Assoc [
+                  "layer",text "Logical";"evidence_type",text "checked_conditional_timed_logical_schedule";
+                  "runtime",runtime_json (field "schedule" (field "logical_without_caps" sp));
+                  "scope",text "The same checked logical schedule without the Toffoli-level concurrency caps, which have no template-level meaning; the matched baseline of the PPM template refinement.";
+                  "cap_sensitivity",Gap_attribution.quantity (Q.sub capped before)]]) @
+              ["checked_ppm_toffoli_templates",`Assoc ([
+                "layer",text "PPM (Toffoli service)";
+                "evidence_type",text "checked_conditional_ppm_template_schedule";
+                "runtime",runtime_json (field "schedule" refined);"scope",field "scope" refined;
+                "producer",producer (Option.get surface_ppm);
+                "installed_artifact_identity",field "installed_artifact_identity" sp;
+                "templates",field "templates" sp;
+                "runtime_by_macro",field "runtime_by_macro" (field "schedule" refined);
+                "verified_checks",field "verified_checks" refined;
+                "retained_assumptions",field "retained_assumptions" refined;
+                "outstanding_obligations",strings [
+                  "Clifford rotations, measurements and classical work outside the Toffoli templates still have zero duration.";
+                  "QEC realization of the joint-measurement and reaction durations, factory hardware, layout and physical success remain premises."];
+                "matched_increment",`Assoc [
+                  "from",text (if Q.equal capped before then "checked_logical" else "checked_logical_uncapped");
+                  "increment",Gap_attribution.quantity (Q.sub after before);
+                  "denominator",Gap_attribution.quantity before;
+                  "percent_of_logical_runtime",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before));
+                  "staged",field "staged" comparison]] @
+                (match field "author_budget_tests" refined with `Null -> [] | b -> ["author_budget_tests",b]))]),
           ["logical_schedule_certificate",text "checked_logical"] in
     let transitions = if name="cainxu" then
         (match List.assoc_opt "checked_ppm_toffoli_templates" checked_records with
@@ -382,7 +447,18 @@ let build ?timed ?ppm_refinement ~root ~hierarchy ~logical () =
             "reason",text "Both endpoints are checked schedules of the same complete workload, input, service trace, factory contract, barriers and immediate corrections; the installed PPM artifact is the production compilation of the source and every Toffoli template instance is checked against it. Only the 40-ms Toffoli group service is replaced by the checked template makespan."]])
       else if not (List.mem_assoc "logical_schedule_certificate" extra)
       || List.assoc "logical_schedule_certificate" extra <> text "checked_logical" then transitions
-      else transitions @ [
+      else transitions @
+        (match List.assoc_opt "checked_ppm_toffoli_templates" checked_records with
+        | None -> []
+        | Some stage ->
+            let from=field "from" (field "matched_increment" stage) |> to_string in
+            (if from="checked_logical_uncapped" then [transition "checked_logical" "checked_logical_uncapped"
+              "same_layer_service_sensitivity" "Only the Toffoli-level concurrency caps are dropped; same source events and services."] else []) @
+            [`Assoc ["from",text from;"to",text "checked_ppm_toffoli_templates";
+              "comparison_kind",text "matched_checked_service_refinement";
+              "checked_gap_eligible",`Bool true;
+              "matched_increment",field "matched_increment" stage;
+              "reason",text "Both endpoints are checked schedules of the same complete workload, input, macros, barriers, factories, guards and budgets; the installed PPM program is the production compilation of the source and every Toffoli template instance is checked against it. Only each Toffoli's logical service is replaced by its installed template's events."]]) @ [
         transition "program" "checked_logical" "same_layer_contract_versus_schedule"
           "Author operation budgets versus a checked schedule of the same source events under the same services; not a cross-layer gap.";
         transition "checked_logical" "ppm_independent" "unmatched_construction"

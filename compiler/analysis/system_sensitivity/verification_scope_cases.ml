@@ -92,11 +92,12 @@ let () =
     write source "program changed\n";
     rejects "stale artifact" (fun () -> check logical);
     rejects "stale timed artifact" (fun () -> check_timed timed));
-  if Array.length Sys.argv>=4 && Array.length Sys.argv<=6 then begin
+  if Array.length Sys.argv>=4 && Array.length Sys.argv<=7 then begin
     let hierarchy=Yojson.Safe.from_file Sys.argv.(2) and logical=Yojson.Safe.from_file Sys.argv.(3) in
     let timed=if Array.length Sys.argv>=5 then Some (Yojson.Safe.from_file Sys.argv.(4)) else None in
-    let ppm_refinement=if Array.length Sys.argv=6 then Some (Yojson.Safe.from_file Sys.argv.(5)) else None in
-    let result=build ?timed ?ppm_refinement ~root:Sys.argv.(1) ~hierarchy ~logical () in
+    let ppm_refinement=if Array.length Sys.argv>=6 then Some (Yojson.Safe.from_file Sys.argv.(5)) else None in
+    let surface_ppm=if Array.length Sys.argv=7 then Some (Yojson.Safe.from_file Sys.argv.(6)) else None in
+    let result=build ?timed ?ppm_refinement ?surface_ppm ~root:Sys.argv.(1) ~hierarchy ~logical () in
     (* Only a matched checked service refinement may be gap-eligible. *)
     List.iter (fun paper ->
       let transitions=field "transitions" (field paper result) |> Yojson.Safe.Util.to_list in
@@ -106,8 +107,18 @@ let () =
         else expect "checked_gap_eligible" (`Bool false) t) transitions)
       ["ge2021";"gidney2025";"cainxu"];
     let matched=field "matched_checked_lower_layer_gaps" result |> Yojson.Safe.Util.to_list in
-    if List.length matched<>(if ppm_refinement=None then 0 else 1) then
+    let surface_papers=match surface_ppm with
+      | Some (`Assoc xs) -> List.length (List.filter (fun (k,_) -> k="ge2021" || k="gidney2025") xs)
+      | _ -> 0 in
+    if List.length matched<>(if ppm_refinement=None then 0 else 1)+surface_papers then
       failwith "unexpected matched checked gaps";
+    (match surface_ppm,timed with
+    | Some sp,Some t ->
+        let paper=if surface_papers>0 && field "gidney2025" sp<>`Null then "gidney2025" else "ge2021" in
+        let shifted=set paper (set "schedule" (set "runtime" (time 1) (field "schedule" (field paper t))) (field paper t)) t in
+        rejects "surface PPM over a different published logical schedule" (fun () ->
+          build ~timed:shifted ?ppm_refinement ~surface_ppm:sp ~root:Sys.argv.(1) ~hierarchy ~logical ())
+    | _ -> ());
     if ppm_refinement<>None then
       rejects "refinement over a different logical trace" (fun () ->
         let other=set "cainxu" (set "schedule" (set "toffolis" (text "1") (field "schedule" (field "cainxu" logical)))

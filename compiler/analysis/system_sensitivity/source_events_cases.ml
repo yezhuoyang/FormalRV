@@ -208,9 +208,64 @@ let ppm_cases () =
     ~classify:(fun _ -> 0) {empty_file with gadgets=[{gname="bad";gparams=[];gbody=FrameC [q (Lit 0) X]}]}
     ~gadget:"bad" ~arguments:[])
 
+let template_stream_cases () =
+  let open Qppm_ast in
+  let q e k = {qubit=e;kind=k;reg=Q;sel=None} and a i k = {qubit=Lit i;kind=k;reg=Anc;sel=None} in
+  let m k = {cidx=Lit k;creg=M} in
+  let v x = Var x in
+  (* A Toffoli-like template: one magic preparation, a joint measurement, a
+     readout, and a guarded follow-up. Seven events. *)
+  let tof=seq_all [PrepMagic(AutoCczState,Lit 0);MeasP([q (v "a") Z;q (v "b") Z;a 0 Z],m 0);
+    MeasP([a 0 X],m 1);Cond(m 0,MeasP([a 3 Z],m 2));FrameP[q (v "c") X]] in
+  let cliff=seq_all [PrepMagic(YPlus,Lit 0);MeasP([q (v "a") Z;a 0 Z],m 0);MeasP([a 0 X],m 1);
+    Cond(m 0,FrameP[q (v "a") Z])] in
+  let seven=seq_all [PrepMagic(TState,Lit 0);MeasP([q (v "a") Z;a 0 Z],m 0);MeasP([a 0 X],m 1)] in
+  let call g args=Call(g,List.map (fun n -> Lit n) args,MapId) in
+  let file={empty_file with gadgets=[{gname="tof";gparams=["a";"b";"c"];gbody=tof};
+    {gname="cliff";gparams=["a"];gbody=cliff};{gname="seven";gparams=["a"];gbody=seven};
+    {gname="main";gparams=[];gbody=seq_all [call "tof" [0;1;2];call "cliff" [2];call "tof" [2;3;4];
+      call "seven" [4];call "cliff" [9]]}]} in
+  let plain g args=(ppm_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None) ~classify:(fun _ -> 0)
+    file ~gadget:g ~arguments:(List.map (fun n -> Value n) args)).events in
+  let block=plain "tof" [0;1;2] and call7=plain "seven" [0] in
+  let rule ?(length=Array.length block) () = {block_start="prep:AutoCCZ";block_length=length;
+    block_signature=signature block 0 (Array.length block);
+    call_gadgets=["seven",signature call7 0 (Array.length call7)];
+    timed=(function "M" -> 1 | "M1" -> 2 | "settle" -> 3 | _ -> 0);consumer=4;collapse_calls=None} in
+  let stream ?merge_threshold r=template_stream ?merge_threshold r ~extract:(fun ~sink ~on_exit ->
+    ignore (ppm_extract ~sink ~on_exit ~unknown_tables:[] ~arrays:(fun _ _ -> None) ~classify:(fun _ -> 0)
+      file ~gadget:"main" ~arguments:[])) in
+  let s=stream (rule ()) in
+  require "two blocks, one seven-T call, short runs kept event by event"
+    (s.block_templates=2 && s.call_templates=1 && s.merged_runs=0 &&
+     Array.exists (fun e -> e.gate="M" && e.service=0) s.stream_events);
+  let merged=stream ~merge_threshold:0 (rule ()) in
+  let free=List.filter (fun e -> e.gate="free") (Array.to_list merged.stream_events) in
+  (* Each Clifford run splits into its unguarded quantum part (data wire only,
+     the returned frame's ancilla dropped) and its classical part. *)
+  require "a merged run splits quantum and classical work and drops returned ancillas"
+    (List.map (fun e -> e.quantum) free=[[|4|];[||];[|18|];[||]] &&
+     List.for_all (fun e -> Array.length e.quantum=0 || Array.length e.reads=0) free);
+  let s=merged in
+  let draws=List.filter (fun e -> e.service=4) (Array.to_list s.stream_events) in
+  (* The first template's data are q0 and q1; its frame on q2 is classical. *)
+  require "each template draws once, joined to its data wires"
+    (List.length draws=3 && List.for_all (fun w -> Array.mem w (List.hd draws).quantum) [0;2] &&
+     not (Array.mem 4 (List.hd draws).quantum));
+  require "template measurements are timed"
+    (Array.exists (fun e -> e.gate="M" && e.service=1) s.stream_events &&
+     Array.exists (fun e -> e.gate="settle" && e.service=3) s.stream_events);
+  rejects "template instance mismatch" (fun () -> stream (rule ~length:6 ()));
+  let collapsed=stream {(rule ()) with collapse_calls=Some 5} in
+  require "a collapsed call is one event of the logical service on its data wires"
+    (List.map (fun e -> e.quantum) (List.filter (fun e -> e.gate="toffoli") (Array.to_list collapsed.stream_events))=[[|8|]]
+     && Array.exists (fun e -> e.gate="toffoli" && e.service=5) collapsed.stream_events
+     && collapsed.call_templates=1)
+
 let () =
   extraction_cases ();
   schedule_cases ();
   ppm_cases ();
+  template_stream_cases ();
   composition_cases ();
   print_endline "source events: extraction envelopes, record hazards, capacity, factory supply and timed composition passed"
