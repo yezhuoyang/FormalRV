@@ -15,6 +15,13 @@
 /FormalRV/Audit/Vanilla/Resource/Inputs/** -text
 /FormalRV/Audit/Vanilla/Resource/Sensitivity/** -text
 /FormalRV/Audit/Vanilla/Resource/Reports/PaperPoint/** -text
+# These new audit stages have byte-identity ledgers; preserve their emitted bytes.
+/FormalRV/Audit/Beverland2022/*.prog/** -text
+/FormalRV/Audit/Beverland2022/*.qppm/** -text
+/FormalRV/Audit/Beverland2022/*.qec/** -text
+/FormalRV/Audit/Pinnacle/*.prog/** -text
+/FormalRV/Audit/Pinnacle/*.qppm/** -text
+/FormalRV/Audit/Pinnacle/*.qec/** -text
 # The VM writes the sha1 of its own sources into every verdict, and the point check compares it with these files.
 /ftq_vm/ocaml/resource_vm.ml -text
 /ftq_vm/ocaml/symsum.ml -text

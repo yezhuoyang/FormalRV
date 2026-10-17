@@ -1,0 +1,5 @@
+gadget cosetPrepFromZero(bits, cm, N, Ninv, k, regBase, accBase, addBase):
+  hadamards(regBase, cm) @ id()
+  mulFromLowConst(bits, cm, N, Ninv, regBase, accBase, addBase) @ id()
+  addConstInto(bits, k, regBase, addBase) @ id()
+

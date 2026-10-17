@@ -1,0 +1,3 @@
+program beverlandRecycled[q: ctrl + 1, c: recSlots]:
+  bvRecycled(0) @ id()
+

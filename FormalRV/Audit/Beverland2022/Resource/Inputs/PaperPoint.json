@@ -1,0 +1,106 @@
+{
+  "paper": "Beverland et al., Assessing requirements to scale to practical quantum advantage",
+  "version": "2211.07629v1",
+  "paper_url": "https://arxiv.org/html/2211.07629v1",
+  "locators": [
+    "Appendix F: Factoring",
+    "Appendix D: Eqs. (6)-(9)",
+    "Table 5",
+    "Table 7"
+  ],
+  "sample_commit": "900993366080c015eb24fa84d09c3019f600656c",
+  "sample_path": "samples/azure-quantum/resource-estimation/estimation-factoring.ipynb",
+  "sample_url": "https://github.com/microsoft/Quantum/blob/900993366080c015eb24fa84d09c3019f600656c/samples/azure-quantum/resource-estimation/estimation-factoring.ipynb",
+  "target": {
+    "problem": "RSA-2048 challenge integer",
+    "bits": 2048,
+    "generator": 7,
+    "multiplication_window": 5,
+    "exponent_window": 5,
+    "carry_runways": false,
+    "coset_representation": true,
+    "iterative_phase_estimation": true
+  },
+  "original_trace_available_in_sample": false,
+  "logical_counts_from_pinned_sample": {
+    "algorithm_qubits": 12581,
+    "t_count": 12,
+    "rotation_count": 12,
+    "rotation_depth": 12,
+    "ccz_count": 3731607428,
+    "measurement_count": 1078154040
+  },
+  "printed_appendix_f_toffoli_count": 37300000000,
+  "printed_count_discrepancy": "The Appendix F exponent 10 disagrees with the pinned sample's exact CCZ count and the paper's reported downstream T count and time.",
+  "error_budget": {
+    "paper_total": "1/3",
+    "paper_each_of_logical_distillation_synthesis": "1/9",
+    "sample_total_decimal": "0.333"
+  },
+  "selected_hardware": {
+    "name": "gate-based ns, 10^-4",
+    "clifford_error_probability": "0.0001",
+    "gate_ns": 50,
+    "measurement_ns": 100,
+    "algorithm_surface_distance": 13,
+    "logical_step_ns": 5200,
+    "physical_qubits_per_tile": 338,
+    "psspc_tiles": 25481,
+    "factories": 18
+  },
+  "selected_factory": {
+    "round_1": {
+      "unit": "15-to-1 space efficient",
+      "copies": 16,
+      "distance": 3
+    },
+    "round_2": {
+      "unit": "15-to-1 space efficient",
+      "copies": 1,
+      "distance": 11
+    },
+    "physical_qubits": 5760,
+    "time_ns": 72800,
+    "output_t_states": 1,
+    "published_output_error_probability": "5.51e-13"
+  },
+  "published_result": {
+    "physical_qubits_rounded": "8.72M",
+    "runtime_rounded": "17 hours 43 minutes",
+    "repeated_algorithm_samples_included": false
+  },
+  "paper_omissions": [
+    "synthesis ancilla qubits",
+    "transport ancillas for T states",
+    "factory transfer overhead and transfer noise",
+    "detailed syndrome circuits for two-tile patches"
+  ],
+  "unfixed_program_parameters": [
+    "coset padding cm",
+    "exact exponent register lengths",
+    "original Rust/QIR trace and dynamic outcomes",
+    "actual modular lookup tables"
+  ],
+  "unfixed_vm_machine_services": [
+    "classical reaction time (react)",
+    "decoder count and per-job bandwidth",
+    "decoder latency and history window",
+    "classical data bandwidth",
+    "routing bandwidth and latency",
+    "fresh ancilla bandwidth and reset latency",
+    "Pauli frame update latency",
+    "maximum parallel gates"
+  ],
+  "vm_validated": false,
+  "authored_translation_equals_original_trace": false,
+  "retained_primary_sources": [
+    {
+      "path": "Library/2211.07629/2211.07629v1.html",
+      "file_sha256": "69907423145bc16885d319337c01d1297633f2e057d64f454a34e08bff77421d"
+    },
+    {
+      "path": "Library/2211.07629/estimation-factoring.ipynb",
+      "file_sha256": "aa3c8c41f819acfbc2d1cb732893bca34240b800f14394c3dd9e4fe64233937e"
+    }
+  ]
+}

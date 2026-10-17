@@ -1,0 +1,1 @@
+machine { qubits: 8720000 total, factories: 18 total, gate1q_ns: 50 ns, gate2q_ns: 50 ns, measure_ns: 100 ns, magic_state_latency_ns: 72800 ns }

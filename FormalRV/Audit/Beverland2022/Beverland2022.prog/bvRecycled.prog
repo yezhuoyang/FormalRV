@@ -1,0 +1,18 @@
+gadget bvRecycled[q: ctrl + 1, c: cb + recSlots](cb):
+  cosetPrepFromZero(bits + cm, cm, N, Ninv, 1, pBase, outBase, addBase) @ id()
+  cosetPrepFromZero(bits + cm, cm, N, Ninv, 0, wBase, outBase, addBase) @ id()
+  X(ctrl)
+  for 0 ≤ m < numMults:
+    hadamards(expWire, min(5, nA + ehL - m*5)) @ id()
+    gMultiplicationRwLoaded(wExp, wMul, W, bits, bits, bits + cm, pBase, wBase,
+                            outBase, addrZone, expWire, 0, m, numWin,
+                            numWinMul, tSize, ctrl, cb + m*windowRecords) @ id()
+    for 0 ≤ i < min(5, nA + ehL - m*5):
+      for 1 ≤ d < (m*5 + i)%nA + 1:
+        when c[cb + readBase + m*5 + i - d]:
+          Rz(expWire + i, d)
+      H(expWire + i)
+      measure expWire + i ↦ c[cb + readBase + m*5 + i]
+      when c[cb + readBase + m*5 + i]:
+        X(expWire + i)
+

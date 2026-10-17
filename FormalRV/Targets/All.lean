@@ -5,6 +5,7 @@ import FormalRV.Targets.GidneyEkera2021
 import FormalRV.Targets.CainXu2026
 import FormalRV.Targets.Vanilla
 import FormalRV.Targets.AuditShared
+import FormalRV.Targets.Beverland2022
 
 /-!
 # Build target `FormalRV.Targets.All`

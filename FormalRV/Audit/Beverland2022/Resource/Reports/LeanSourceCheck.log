@@ -1,0 +1,7 @@
+Command: lake env lean FormalRV/Audit/Beverland2022/Semantic/Bindings/Source.lean
+Exit code: 0 (no Lean diagnostics). Fresh check after sibling-relative include correction.
+
+Post-LF normalization recheck (2026-10-17):
+command: lake env lean FormalRV/Audit/Beverland2022/Semantic/Bindings/Source.lean
+exit_code: 0
+stdout/stderr: empty

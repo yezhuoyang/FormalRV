@@ -1,0 +1,353 @@
+{
+  "captured_on": "2026-10-17",
+  "scope": "Source/generated-stage identity only; not a semantic or resource verdict",
+  "stages": {
+    "Beverland2022.prog": {
+      "joined_utf8_sha256": "e35053587c932d1a027dc736ad2126e4dd4e19119c648b3c8faf38612290104e",
+      "joined_utf8_bytes": 7933
+    },
+    "Beverland2022.qppm": {
+      "joined_utf8_sha256": "062a8e5d9b3174434a3aa0998f3dc5e734b58cb3485b2e744d0a282611a0abe2",
+      "joined_utf8_bytes": 167568
+    },
+    "Beverland2022.qec": {
+      "joined_utf8_sha256": "122c5fa28530fd0bd211cee760f0b17f4b1396547d1797b1e80181f341f4314c",
+      "joined_utf8_bytes": 1610481
+    }
+  },
+  "imported_sources": [
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/GE2021.shared.prog",
+      "utf8_sha256": "a39f80368fcf22740a1f64688e27df229db7643b387248af8602cf772521c0a1"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cosetPrepFromZero.prog",
+      "utf8_sha256": "5cfe7dcff540298d5e961b1f53dcfae70ff3238cb84a3497d1a379c3de6015a8"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cosetPrepFromZero.spec.prog",
+      "utf8_sha256": "15585aefc1e34cf992fd3297a2db616ee9f9e49bafc66d9e0cd9c52d75c33a3d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gePrepareRunways.prog",
+      "utf8_sha256": "cce105929491840b0bad2ea3d86c9af1a7acd04cc56a312ad69a9c904fa680d3"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gePrepareRunways.spec.prog",
+      "utf8_sha256": "2209f590cb214be55e0e53e6bc7336c9cc52ef42e9f7cac4e52e4ef0bc2fa75a"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geInsertRunways.prog",
+      "utf8_sha256": "a0945deb41c1f7aef3e715709a3ff9bad0b89bd2c0b281c104d2f55fb33cb0f3"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geInsertRunways.spec.prog",
+      "utf8_sha256": "696ca2aedcb661b2742ac83878e436e2d49d3d35267b6682c38078ed880c7719"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geInsertRunway.prog",
+      "utf8_sha256": "6187b065e6b7852c081a03a77fcb6bd87a4eab3dead1b926c08c5b71f9bc361c"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geInsertRunway.spec.prog",
+      "utf8_sha256": "ca88c31d9bcc56702a9bd09e30b932774a106e227f35f230c5d1149c1121ec8d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geShiftUp.prog",
+      "utf8_sha256": "586106ec46e9a7f925eac3ebf32093f8ea2ec2bd3cc45dfea05497cdfa952f16"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geShiftUp.spec.prog",
+      "utf8_sha256": "a5c9dfd915ccd6384febd174bf9e9e6866cf8ea74c08f093a74e0103e886ef52"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geSubRunway.prog",
+      "utf8_sha256": "412eeadb4b86b90580bbb1c18c175ee638cabf2239d948f51c498f75477045d6"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geSubRunway.spec.prog",
+      "utf8_sha256": "b761e77b18eb4809f12d77e9debb1d44cc48f2d4a8f453c5cdc51cb81bf43b1d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulInPlaceConst.prog",
+      "utf8_sha256": "16cde7db850b46971d434dad33d73c89125d13be7f9dc3a9b518557af0de6e11"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulAccConst.prog",
+      "utf8_sha256": "e6f87ad9e1e955a7696a8d911879d38d472c0a83736fd6f6ea3512f4a8c8dd93"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulAccConstLow.prog",
+      "utf8_sha256": "7eb70eb3e040fa48fa782fa4d1086601545fa38e81566ef8350570a13f79b70f"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulFromLowConst.prog",
+      "utf8_sha256": "a9563db819b5c1a7649f3c10215e6a2c31457accf35cafdf90d5b0343db4550a"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulFromLowConst.spec.prog",
+      "utf8_sha256": "94637ea64ccad01781d154bf8105c652b4b88eb612d14529c086e56ecbb28d03"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/ctrlAddConst.prog",
+      "utf8_sha256": "753008534afc761c1c44859d5bfd186861dabb46243820bd0fc1c6df9e5f0ad3"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/addConstInto.prog",
+      "utf8_sha256": "f872cdeeadc08a94ceb2fb89f472d70974ad94438214f99efdd74d910bdead1a"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cPrepMasked.prog",
+      "utf8_sha256": "f3c9815a50a87e7814f0244b310298f8e2222b9c124eb3c06849a89f1ed72da7"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cPrepConst.prog",
+      "utf8_sha256": "21029fa5cea9a2609a968142efea1723743db0a71a7cf367d4bf0337d4fff9cf"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cxCascade.prog",
+      "utf8_sha256": "9fab5587adf1db9623991d7113d17df417042163a2aa3c0a03ab053631902c06"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/accYSwapG.prog",
+      "utf8_sha256": "b462b70b6516f2d0c89d5b1ae82c3bfa2ab923665fe54046c66482050f5c4a9b"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/relocAdder.prog",
+      "utf8_sha256": "d6f7a05400b7c4cbcfc2da47cf8f293c10aaa50fc95d9871082d13995c61260c"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/relocMajChain.prog",
+      "utf8_sha256": "c736f6188b9fe9610cb3b5124894c59b2a4ef32017b259172ac9b1aef270d9cf"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/relocUmaChainRev.prog",
+      "utf8_sha256": "d65170d281be299105445d23e82e533fc22c422d958afe420a339e5351340b6a"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cuccaroMAJ.prog",
+      "utf8_sha256": "a0954c980b2aa45ee458ade666ba0fc7b882d658c8fc8625e58f7e044bdc9ee8"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cuccaroUMA.prog",
+      "utf8_sha256": "4f057e1815c570283901bdfd8f37dcc19abf46c42acb886e9ee43e41b05ef0fb"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulInPlaceConst.spec.prog",
+      "utf8_sha256": "6f7807a9ac6fab169fda3cfc4bf2e3a022e7de1f271aa884fc35fc1b4701c921"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/hadamards.prog",
+      "utf8_sha256": "bffe47fe7d3fb725ee2c47d6e5ae0cdc6f82efdb577e6f82f6c0d2838bcba667"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/hadamards.spec.prog",
+      "utf8_sha256": "a60c0dac529734b04e72deb48ab83ce14b4cda17041fd7eb674ef0b70c3c20cd"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/holdCtrl.prog",
+      "utf8_sha256": "5c6c8f5d156a98110e7a2410ff4adafcbefd753d70efb86885c1d19678d6803a"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/holdCtrl.spec.prog",
+      "utf8_sha256": "efe32a37d6f779c0b3b9b4498531f188cc151b248e5849a08f8de0598f4ee678"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gMultiplicationRwLoaded.prog",
+      "utf8_sha256": "6863b44241c1f34c5c5613729396b99d53c4898020b06bb850541d030ea11b30"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gMultiplicationRwLoaded.spec.prog",
+      "utf8_sha256": "e85fd9356c59442e5cbdab54a46a10b2ff891a5bec53e2f89a1d1b2d691e63d1"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gMultiplyAddRwLoaded.prog",
+      "utf8_sha256": "857438b794578d49afbe1be4cdf5f2f2261e1ddb9bfa88cad4a3cbeaa04273f8"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gMultiplyAddRwLoaded.spec.prog",
+      "utf8_sha256": "59cdd35c7add8be1c7a87e30bc57ab270903953a12386944bd127b8b27bb7300"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gLaRwAtLoaded.prog",
+      "utf8_sha256": "7877c9c24dfbf1bd0441b989c6184ee9655f68749b6258f328f387bdf2df0e7b"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gLaRwAtLoaded.spec.prog",
+      "utf8_sha256": "b8ecec79a829132252a7d2f8522e9a4d239e3084fffb110d4ef464752da19b18"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/copyWindowTo.prog",
+      "utf8_sha256": "9f3e01854e37123a3b55bca37077e365363e34690ff2f43bd062addfe9db3882"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/copyWindowTo.spec.prog",
+      "utf8_sha256": "ee07ea8e6fc7b1725185a6d10f0837aa8a683ecf502044b1b542c4fb0bd9307e"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geFoldOne.prog",
+      "utf8_sha256": "93ba60694b314b11658d43cc5f11631386a5fee1a0cb973bfe47b591abbb8d36"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geFoldOne.spec.prog",
+      "utf8_sha256": "4b26c4302a9e685b6cb3b58be6017928871bf258bfa9f3b2e68d607a3d0400cc"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geUnfoldOne.prog",
+      "utf8_sha256": "8b3eeefa9e0dee435d2d58e0958263fed9dbe4c53f3f862cacae7ebc38172a97"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geUnfoldOne.spec.prog",
+      "utf8_sha256": "48d444258ef2c716e44c1f7dd3e6bbc63b4d0d6aa6bec18385034f60b48e6f04"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geFoldRunways.prog",
+      "utf8_sha256": "4ed3d38fc6adeff6d906e5030f56806bbc2ab5e5c3f8daa7f3ae8baafd43986d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geFoldRunways.spec.prog",
+      "utf8_sha256": "7d0d31be20af63be7b2a8606153e2142e1c52fbbb4925af79bb69aa9d4bca1b2"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geUnfoldRunways.prog",
+      "utf8_sha256": "2105b109cd13fe7080f8539c56633ab59ec13cb88388ac98c72cb11aeb167bff"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geUnfoldRunways.spec.prog",
+      "utf8_sha256": "009c03bfcf025efe81f44a7227cb280ef0d1290f56b80b4a08cab5a76fad2547"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geCopyFoldedWindow.prog",
+      "utf8_sha256": "942426596fce6c50bc47b5451aa8dafdf4ccd8d1145136c71426fa5bcc127a23"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/geCopyFoldedWindow.spec.prog",
+      "utf8_sha256": "4aaeb380a773fb414bc553bc47abb1e5cf66e81fc6febe43afa4f8baa98419a2"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gLaRunwayAt.prog",
+      "utf8_sha256": "93ec459d3fd0f4d30c6e2a47766d47a54f77af8ebf19db75c761c386c4aecf29"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gLaRunwayAt.spec.prog",
+      "utf8_sha256": "84fdc4b5125a41fc653b4b388a8edd8aa6c97c08bafb678976883eb13c8ad777"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gRunwayAdd.prog",
+      "utf8_sha256": "22925c505ac774674954524050ccbd9695da7d0fb371511b9aba00ba51a362f3"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/gRunwayAdd.spec.prog",
+      "utf8_sha256": "e2423a4ed248ae70291862dbfa26abc27237c1a4d0834ef303ec280ce5b4f6cf"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/unaryQROMSegCoh.prog",
+      "utf8_sha256": "65c1cbdbbece9a597e3505d9742ecfd3e5ccb4888cf34c4144c90b9238f8eb62"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/unaryQROMSegCoh.spec.prog",
+      "utf8_sha256": "7979917af49b88d388d323e64e776f2f754fd48d2ce643df16817c9558cdd19d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/ge2021UnlookPhaseup.prog",
+      "utf8_sha256": "1356fdce02f54f219f2bc995bc5b85f5643778fb7de6bee110718e453ce3cb5c"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/maskedPhaseParity.prog",
+      "utf8_sha256": "3cededdf223064577af77526206209529d706db351932f7005f0623e791eafe9"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/ge2021Unlookup.prog",
+      "utf8_sha256": "0450ccc8b9de6276e41cbd7f58b440ee194e153ffa16465744469df94d76640d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/powerProduct.prog",
+      "utf8_sha256": "126cb52a915bc115d2333b71cddf0ee459297065f36079a2678b401d8ff07c65"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/powerProductRelease.prog",
+      "utf8_sha256": "1edee0f9a8075315074688ab7bd00147e76b159947d531998f3871cdf06b86e0"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/ge2021UnlookPhaseup.spec.prog",
+      "utf8_sha256": "f4da9bd32cb321224176e2f6b36b48b03aad20e153e7de6b04026be3c0f02a4b"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/ge2021Unlookup.spec.prog",
+      "utf8_sha256": "36eacd5eb519b9b52141c6e041bc3d48b9ee1b863cca2de161e406bf361e368f"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/powerProduct.spec.prog",
+      "utf8_sha256": "b9f961e18f7260010a8eaebe78e0c95fb975112b94ca28c70c1b54af07fa952d"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/powerProductRelease.spec.prog",
+      "utf8_sha256": "85d37d68ce85e364c23c378b4db4f584c630b99c208684f10405f3f8a07dba76"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/maskedPhaseParity.spec.prog",
+      "utf8_sha256": "f6ad63e09bd333da60ad79a40afa16c7a43c44a01f5bf8a9deeb4acc9f135a3b"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/readout.prog",
+      "utf8_sha256": "47759960806f46646baba11791cfbfc002a7ee7192bb3c76b0d087281deaba12"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/readout.spec.prog",
+      "utf8_sha256": "3c4d89402116fdf263c836526e608e6f225cc4a9fac189298e07050f1b474a46"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cuccaroMAJ.spec.prog",
+      "utf8_sha256": "f973cc641fea4dfd33519a0af04c703e81a44870f2bdcccecb24c21a78b6a618"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cuccaroUMA.spec.prog",
+      "utf8_sha256": "68b9ba77e93b06eb61bf074c128901a8aad27dededcac815aecc692ad067ece8"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/relocMajChain.spec.prog",
+      "utf8_sha256": "fac13ab34ed5475c62dbe198fa0faa71a3ae891820c7ccfaef146ee337ad78e5"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/relocUmaChainRev.spec.prog",
+      "utf8_sha256": "22acf96fec12caa9dd3f416f5b1a1172e01944f54c144ca878e567a1f2be5e01"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/relocAdder.spec.prog",
+      "utf8_sha256": "94045fcc01c128a5723286cc9a27a5f0b1829a63d166451fdccc4f0d7f3110e2"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cPrepMasked.spec.prog",
+      "utf8_sha256": "089d9e880443c2a33200251d37f082f23a49487b00b845c724f19c3d425abfa0"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cPrepConst.spec.prog",
+      "utf8_sha256": "651a2334f7359328f0729f6022600fc3ba321aedf87997031d4b0f89fa83b72a"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/ctrlAddConst.spec.prog",
+      "utf8_sha256": "6ba738bec234107428648863dc3957b821403a2f15bae76f9d309d7065445bb6"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/addConstInto.spec.prog",
+      "utf8_sha256": "dc0dcf5964fb0c26a2fdedabf2b5a03bd4e92c891139f80fb09d993eca4a8d60"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulAccConst.spec.prog",
+      "utf8_sha256": "09eb1305d72a515b6acb52483dd4b31981aaeb65dc400c53a7550bcd47d33f76"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/mulAccConstLow.spec.prog",
+      "utf8_sha256": "4212034d7c9acdc95cc380ccb2c057839864550f21121bf288c68e680c7afdaa"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/cxCascade.spec.prog",
+      "utf8_sha256": "10edd9b26590436a69c7daad193a4e79fde24062603a4ba743011dbf8fdf9a22"
+    },
+    {
+      "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog/accYSwapG.spec.prog",
+      "utf8_sha256": "0fc79b22f09ea17a03b1b321e197b8873c9543cb9b767b7fe938dc532276c2c0"
+    }
+  ],
+  "include_resolution": "All authored use paths are relative to the logical stage parent directory, FormalRV/Audit/Beverland2022; imported_sources records their canonical repository paths."
+}

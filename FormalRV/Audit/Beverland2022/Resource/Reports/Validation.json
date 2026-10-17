@@ -1,0 +1,63 @@
+{
+  "captured_on": "2026-10-17",
+  "audit_status": "open_public_evidence_audit",
+  "source_scope": "authored parametric GE-based single-piece recycled-window implementation candidate",
+  "paper_trace_equivalence": "not established; original Rust/QIR trace unavailable in retained primary sources",
+  "new_language_syntax": false,
+  "logical_generation": {
+    "driver": "existing progc",
+    "lines": 2120,
+    "exit_code": 0,
+    "exact_regeneration_check": "line-identical",
+    "check_exit_code": 0,
+    "receipt": "LogicalCheck.log",
+    "post_include_correction_check": "line-identical; exit 0"
+  },
+  "qec_generation": {
+    "driver": "existing prepare_qec --code surface --distance 13 --requires",
+    "joined_utf8_bytes": 1610481,
+    "exit_code": 0,
+    "psspc_implemented": false,
+    "receipt": "QecGeneration.log"
+  },
+  "semantic_bindings": {
+    "direct_lean_file_exit_code": 0,
+    "target": "FormalRV.Targets.Beverland2022",
+    "target_build_exit_code": 0,
+    "target_build_jobs": 3718,
+    "proved": [
+      "beverland_reused_multiplication",
+      "beverland_reused_adder",
+      "beverland_reused_coset_preparation"
+    ],
+    "proof_scope": "definition equality of imported gadget bodies only",
+    "top_level_semantic_composition": "open",
+    "receipt": "LeanBuild.log",
+    "post_include_correction_source_check_exit_code": 0,
+    "post_include_correction_receipt": "LeanSourceCheck.log"
+  },
+  "system_lowering": {
+    "status": "refused",
+    "exit_code": 1,
+    "first_missing_input": "react",
+    "receipt": "SystemRefusal.log"
+  },
+  "resource_vm": {
+    "status": "not run",
+    "reason": "no admitted system listing, no complete machine, and no concrete full-program execution inputs",
+    "verdict": null
+  },
+  "remaining_obligations": [
+    "justified full arithmetic parameter and table instantiation",
+    "top-level recycled-window semantic composition and factoring success event",
+    "PSSPC global Clifford elimination and fast-block packing",
+    "complete factory, physical, classical-service, and error-budget bindings",
+    "system compilation and resource-VM admission"
+  ],
+  "source_text_normalization": {
+    "line_endings": "LF; accidental doubled carriage returns removed from authored source only",
+    "compiler_check_exit_code": 0,
+    "compiler_check": "2120 lines identical; generated artifacts unchanged",
+    "lean_source_check_exit_code": 0
+  }
+}
