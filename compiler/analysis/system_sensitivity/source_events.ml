@@ -91,6 +91,41 @@ let rec symbolic ~arrays ~unknown env e =
       const (go 0 0)
   | RecBand _ -> refuse "record band used as a source operand"
 
+(* Natural-number bounds of an expression whose unavailable table cells may
+   be any natural: (lower, Some upper) or (lower, None) when unbounded.
+   Subtraction truncates at zero, as in the source language. *)
+let rec interval ~arrays ~unknown env e =
+  let iv = interval ~arrays ~unknown env in
+  let exact () = let v=symbolic ~arrays ~unknown env e in
+    if v.origin then refuse "record origin in a bounded expression"; v.base,Some v.base in
+  let up f a b = match a,b with Some a,Some b -> Some (f a b) | _ -> None in
+  match e with
+  | Lit _ | Var _ -> exact ()
+  | Arr (name,_) | TableMax (name,_) when List.mem name unknown -> 0,None
+  | Arr _ | TableMax _ -> exact ()
+  | Add (a,b) -> let (la,ua)=iv a and (lb,ub)=iv b in checked_add la lb,up checked_add ua ub
+  | Sub (a,b) -> let (la,ua)=iv a and (lb,ub)=iv b in
+      (match ub with Some ub -> max 0 (la-ub) | None -> 0),Option.map (fun ua -> max 0 (ua-lb)) ua
+  | Mul (a,b) -> let (la,ua)=iv a and (lb,ub)=iv b in
+      checked_mul la lb,(match ua,ub with
+        | Some 0,_ | _,Some 0 -> Some 0 | _ -> up checked_mul ua ub)
+  | Mod (a,m) -> let (_,ua)=iv a and (lm,um)=iv m in
+      if lm=0 then refuse "remainder by a possibly zero modulus";
+      0,(match ua,um with
+        | Some ua,Some um -> Some (min ua (um-1)) | Some ua,None -> Some ua
+        | None,Some um -> Some (um-1) | None,None -> None)
+  | Div (a,b) ->
+      (* An unbounded natural divided by anything nonzero stays in [0,inf). *)
+      (match iv a with
+      | 0,None -> 0,None
+      | la,ua -> let (lb,ub)=iv b in
+          if lb=0 then refuse "division by a possibly zero divisor";
+          (match ub with Some ub -> la/ub | None -> 0),Option.map (fun ua -> ua/lb) ua)
+  | IfLt (_,_,a,b) -> let (la,ua)=iv a and (lb,ub)=iv b in min la lb,up max ua ub
+  (* A power beyond the machine integers is at least max_int. *)
+  | Pow _ -> (try exact () with Gexpr.Refused _ -> max_int,None)
+  | Sum _ | RecBand _ -> exact ()
+
 let decide ~arrays ~unknown env p =
   let n e = natural "predicate" (symbolic ~arrays ~unknown env e) in
   match p with
@@ -355,8 +390,9 @@ let predecessors events =
     Array.iter (fun r -> Hashtbl.replace writer r i; Hashtbl.remove readers r) e.writes;
     Array.of_list (List.sort_uniq compare !preds))
 
-(* Time-ordered list scheduling with source-order priority. *)
-let propose contract ~state events =
+(* Time-ordered list scheduling with source-order priority. No event starts
+   before its [release] time, when given. *)
+let propose ?release contract ~state events =
   validate contract;
   let n=Array.length events in
   let preds=predecessors events in
@@ -371,7 +407,8 @@ let propose contract ~state events =
   let key t i = t*(n+1)+i in
   if n > 0 && 1_000_000_000_000 > max_int/(n+1) then refuse "schedule key overflow";
   let queue=Heap.create () in
-  Array.iteri (fun i d -> if d=0 then Heap.push queue (key 0 i)) degree;
+  let released i t = match release with Some r -> max t r.(i) | None -> t in
+  Array.iteri (fun i d -> if d=0 then Heap.push queue (key (released i 0) i)) degree;
   let active=Array.map (fun _ -> Heap.create ()) contract.services in
   let factories=Heap.of_array state in
   let period=match contract.factory with Some f -> f.period | None -> 0 in
@@ -399,7 +436,7 @@ let propose contract ~state events =
         Array.iter (fun j ->
           ready.(j)<-max ready.(j) finish;
           degree.(j)<-degree.(j)-1;
-          if degree.(j)=0 then Heap.push queue (key ready.(j) j)) succs.(i)
+          if degree.(j)=0 then Heap.push queue (key (released j ready.(j)) j)) succs.(i)
   done;
   if !placed <> n then refuse "dependency cycle in source events";
   start
@@ -412,10 +449,14 @@ type receipt = {
   peak : int array;
   ccz_requests : int;
   dependency_makespan : int;
+  (* Most wires selected by [ancilla] live at once. A wire lives from the
+     start of its first event to the finish of its last, half-open, so work
+     of zero duration holds no qubit at this layer. *)
+  peak_ancillas : int;
 }
 
 (* Independent validation of an arbitrary start-time certificate. *)
-let check contract ~state events start =
+let check ?(ancilla=fun _ -> false) contract ~state events start =
   validate contract;
   let n=Array.length events in
   if Array.length start <> n then refuse "event and start coverage differs";
@@ -481,8 +522,31 @@ let check contract ~state events start =
           Heap.push heap (t+f.period)) requests;
         let out=Array.init f.factories (fun _ -> max 0 (Heap.pop heap - makespan)) in
         Array.sort compare out; out in
+  let lifetimes=Hashtbl.create 1024 in
+  let hold q a b = Hashtbl.replace lifetimes q (match Hashtbl.find_opt lifetimes q with
+    | Some (a0,b0) -> (min a0 a,max b0 b) | None -> (a,b)) in
+  Array.iteri (fun i e -> Array.iter (fun q -> if ancilla q then hold q start.(i) finish.(i)) e.quantum) events;
+  let marks=Hashtbl.fold (fun _ (a,b) acc -> if b > a then (a,1)::(b,-1)::acc else acc) lifetimes [] in
+  let level=ref 0 and peak_ancillas=ref 0 in
+  List.iter (fun (_,d) -> level:= !level+d; peak_ancillas:=max !peak_ancillas !level)
+    (List.sort compare marks);
   { makespan; exit_state; service_events=counts; service_busy=busy; peak;
-    ccz_requests=List.length requests; dependency_makespan= !dependency_makespan }
+    ccz_requests=List.length requests; dependency_makespan= !dependency_makespan;
+    peak_ancillas= !peak_ancillas }
+
+(* The latest start of every event that keeps every dependency and finishes
+   by [makespan], ignoring capacities and supply. Such a schedule holds each
+   ancilla for the shortest time; [check] decides whether it is feasible. *)
+let latest contract events ~makespan =
+  validate contract;
+  let n=Array.length events in
+  let preds=predecessors events in
+  let late=Array.init n (fun i -> makespan-(service contract events.(i)).ticks) in
+  for i=n-1 downto 0 do
+    Array.iter (fun j -> late.(j)<-min late.(j) (late.(i)-(service contract events.(j)).ticks)) preds.(i)
+  done;
+  if Array.exists (fun t -> t < 0) late then refuse "makespan shorter than the dependency chain";
+  late
 
 let normalize_state state = let s=Array.copy state in Array.sort compare s; s
 
@@ -513,6 +577,7 @@ let outcome_record ~settled frame k =
 let frame_record wire = (wire lsl 3) lor 4
 (* The call frame owning a frame-local identifier, if any. *)
 let wire_frame w = if w land 1=1 then Some ((w lsr 1) lsr 24) else None
+let ppm_ancilla w = w land 1=1
 let record_frame r = match r land 7 with
   | 2 | 3 -> Some ((r lsr 3) lsr 20)
   | 4 -> wire_frame (r lsr 3)
@@ -819,3 +884,291 @@ let template_stream ?(merge_threshold=4096) rule ~extract =
   flush ();
   { stream_events=Array.of_list (List.rev !out); block_templates= !blocks;
     call_templates= !call_blocks; merged_runs= !runs; streamed= !streamed }
+
+(* ------------------------------------------------------------------------ *)
+(* Installed QEC bodies. A merge and its extraction form one joint event on the
+   merged blocks, lasting its rounds; a logical measurement is one readout; a
+   decode settles each band it names after reading the Pauli frames of the
+   blocks that wrote it. A magic request fills freshly allocated
+   logical-ancilla blocks. Data block q is wire 2q; logical-ancilla blocks are
+   local to their call frame and fresh at each allocation (odd wires, as in
+   ppm_extract). Records are bands local to their frame, plus absolute source
+   cells. Guards are all-taken and undecided fan-out masks select every
+   member. An event belongs to a Toffoli request when it touches the blocks a
+   CCZ or AutoCCZ request filled, or reads an outcome such an event wrote;
+   [classify] receives that flag. Gate names carry the rounds they take.
+   Each magic request is a zero-time "request" event on the data blocks its
+   Toffoli touches, followed by the production of the state on its own
+   blocks: a state is asked for when its data are free, never ahead.
+   [data_families] names the families holding program qubits and the program
+   qubit of each family's block 0; [data_base] is the macro's own placement,
+   the value of its `rv_database`. *)
+
+type qec_band = { band_hi : int; raw : int; mutable settled : int option; band_wires : int list }
+type qec_merge = { merge_name : string; merge_wires : int list; merge_reads : int list;
+  outcome : int * int }
+
+let qec_logical_ancilla k = {Qec_ast.lfam="LogicalAncilla";patch=Gexpr.Lit k;logical=Gexpr.Lit 0;
+  lkind=Qppm_ast.Z;bound_depth=0;lsel=None}
+
+let qec_extract ?(event_limit=8_000_000) ?(data_families=["LogicData",0]) ?(data_base=0)
+    ~unknown_tables ~arrays ~(classify:template:bool -> string -> int) (file : Qec_ast.qec_file) ~gadget ~arguments =
+  let open Qec_ast in
+  let module IM=Map.Make(Int) in
+  let declarations=Hashtbl.create 64 in
+  List.iter (fun (g : gadget) ->
+    if Hashtbl.mem declarations g.gname then refuse "duplicate QEC gadget: %s" g.gname;
+    Hashtbl.add declarations g.gname g) file.gadgets;
+  let unknown=unknown_tables in
+  let value env e = try symbolic ~arrays ~unknown env e with Withheld x ->
+    refuse "unavailable input %s determines a QEC operand, bound or record" x in
+  let plain env what e = natural what (value env e) in
+  let next_id=ref 0 in
+  let fresh () = incr next_id; !next_id in
+  let interned=Hashtbl.create 1024 in
+  let intern key = match Hashtbl.find_opt interned key with
+    | Some i -> i | None -> let i=fresh () in Hashtbl.add interned key i; i in
+  let frame_record wire = intern (`Frame wire) in
+  let records=ref None in
+  let source_cell reg (v:value) =
+    (match !records with
+    | None -> records:=Some v.origin
+    | Some o when o<>v.origin -> refuse "QEC macro mixes origin-relative and absolute records"
+    | Some _ -> ());
+    intern (`Source (reg=Qppm_ast.C,v.origin,v.base)) in
+  (* Bands of one frame and register, keyed by their lower end. *)
+  let bands=Hashtbl.create 1024 in
+  let band_map frame reg = Option.value ~default:IM.empty (Hashtbl.find_opt bands (frame,reg)) in
+  let covering frame reg lo hi =
+    let m=band_map frame reg in
+    let first=match IM.find_last_opt (fun k -> k <= lo) m with Some (k,_) -> k | None -> lo in
+    Seq.fold_left (fun acc (_,b) -> if b.band_hi > lo then b::acc else acc) []
+      (Seq.take_while (fun (k,_) -> k < hi) (IM.to_seq_from first m)) |> List.rev in
+  (* A later write to an overlapping band replaces the earlier writer. *)
+  let write_band frame reg lo hi wires =
+    if hi <= lo then refuse "empty record band";
+    let m=band_map frame reg in
+    let first=match IM.find_last_opt (fun k -> k <= lo) m with Some (k,_) -> k | None -> lo in
+    let stale=Seq.fold_left (fun acc (k,b) -> if b.band_hi > lo then k::acc else acc) []
+      (Seq.take_while (fun (k,_) -> k < hi) (IM.to_seq_from first m)) in
+    let m=List.fold_left (fun m k -> IM.remove k m) m stale in
+    let b={band_hi=hi;raw=fresh ();settled=None;band_wires=wires} in
+    Hashtbl.replace bands (frame,reg) (IM.add lo b m); b.raw in
+  let current b = Option.value ~default:b.raw b.settled in
+  let frames=ref 0 in
+  let events=ref [] and count=ref 0 and calls=ref 0 and envelopes=ref 0 and guarded=ref 0 in
+  let invocations=Hashtbl.create 16 in
+  (* Request: the index of its zero-time event and the data blocks of its
+     Toffoli, keyed by the request's identifier. *)
+  let template_wires=Hashtbl.create 1024 and template_records=Hashtbl.create 1024 in
+  let requests=Hashtbl.create 1024 in
+  (* Frame writes order classical updates but never mark a later event as
+     part of a Toffoli request. *)
+  let emit ?starts ?(frame_writes=[]) gate quantum reads writes =
+    incr count;
+    if !count > event_limit then refuse "QEC event limit exceeded";
+    if List.length (List.sort_uniq compare quantum) <> List.length quantum then
+      refuse "QEC %s aliases its operands" gate;
+    if reads <> [] then incr guarded;
+    let owners=List.sort_uniq compare (Option.to_list starts
+      @ List.filter_map (Hashtbl.find_opt template_wires) quantum
+      @ List.filter_map (Hashtbl.find_opt template_records) reads) in
+    (match starts with
+    | Some t -> List.iter (fun w -> Hashtbl.replace template_wires w t) quantum
+    | None -> ());
+    List.iter (fun t ->
+      List.iter (fun r -> Hashtbl.replace template_records r t) writes;
+      let index,data=Hashtbl.find requests t in
+      Hashtbl.replace requests t (index,List.filter (fun w -> w land 1=0) quantum @ data)) owners;
+    events:={gate;quantum=Array.of_list quantum;reads=Array.of_list reads;
+      writes=Array.of_list (writes @ frame_writes);service=classify ~template:(owners<>[]) gate} :: !events in
+  let rec run fuel env frame stack ancillas merges reads p =
+    let continue_with = run fuel env frame stack ancillas merges in
+    let wire env (f : lfactor) =
+      if plain env "logical index" f.logical<>0 then
+        refuse "logical index in %s: multi-logical blocks are unsupported" f.lfam;
+      match List.assoc_opt f.lfam data_families with
+      | Some first ->
+          let q=checked_add first (plain env "data block" f.patch) in
+          if q < data_base then refuse "data block %s below the macro's placement" f.lfam;
+          2*(q-data_base)
+      | None ->
+      match f.lfam with
+      | "LogicalAncilla" ->
+          let k=plain env "logical-ancilla block" f.patch in
+          (match Hashtbl.find_opt ancillas k with
+          | Some i -> anc_wire frame i
+          | None -> refuse "logical ancilla %d used before it is allocated" k)
+      | fam -> refuse "unsupported QEC family %s" fam in
+    let rec selector env = function
+      | SelBits (reg,b,_) ->
+          List.map current (covering frame reg (plain env "record band" b.lo) (plain env "record band" b.hi))
+      | SelSeam -> (match !merges with
+          | m::_ -> List.map current (covering frame CRec (fst m.outcome) (snd m.outcome))
+          | [] -> refuse "seam selector outside a merge")
+      | SelSrc (reg,i) -> [source_cell reg (value env i)]
+      | SelNot s -> selector env s in
+    let selectors env sels = List.concat_map (selector env) sels in
+    let factor_reads env (fs : ltarget) = List.concat_map (fun (f : lfactor) ->
+      match f.lsel with Some s -> selector env s | None -> []) fs in
+    let band env (b : band) = plain env "band" b.lo,plain env "band" b.hi in
+    let fan_members env = function
+      | None -> [],[]
+      | Some (f : fan) ->
+          let lo=plain env "fan bound" f.flo and hi=plain env "fan bound" f.fhi in
+          let picked=ref [] and inputs=ref [] in
+          for v=lo to hi-1 do
+            let env=(f.fbinder,Known (const v))::env in
+            let selected=try natural "fan mask" (symbolic ~arrays ~unknown env f.fmask) <> 0
+              with Withheld _ -> incr envelopes; true in
+            if selected then begin
+              picked:=wire env f.ffactor :: !picked;
+              (* Selection bits are host-input cells, which no event writes;
+                 one at an unavailable address orders nothing. *)
+              match f.fsrc with
+              | Some s when f.finput ->
+                  (match symbolic ~arrays ~unknown env (Gexpr.Add (s,Gexpr.Lit (v-lo))) with
+                  | cell -> inputs:=source_cell Qppm_ast.C cell :: !inputs
+                  | exception Withheld _ -> ())
+              | _ -> ()
+            end
+          done;
+          List.rev !picked,List.rev !inputs in
+    match p with
+    | Skip -> ()
+    | Seq (a,b) -> continue_with reads a; continue_with reads b
+    | ForRange (v,lo,hi,b) ->
+        (* A trip count read from an unavailable table is reserved at its
+           largest value, as a guard is reserved as taken. *)
+        let hi=match symbolic ~arrays ~unknown env hi with
+          | n -> natural "loop bound" n
+          | exception Withheld x ->
+              (match (try Some (interval ~arrays ~unknown env hi) with Withheld _ -> None) with
+              | Some (_,Some upper) -> incr envelopes; upper
+              | _ -> refuse "unavailable input %s gives a QEC loop no finite bound" x) in
+        let lo=plain env "loop bound" lo in
+        for i=lo to hi-1 do
+          run fuel ((v,Known (const i))::List.remove_assoc v env) frame stack ancillas merges reads b
+        done
+    | Guard (sels,b) -> continue_with (selectors env sels @ reads) b
+    | Call (name,args) ->
+        let g=match Hashtbl.find_opt declarations name with
+          | Some g -> g | None -> refuse "unknown QEC gadget: %s" name in
+        if List.length args <> List.length g.gformals then refuse "QEC call arity: %s" name;
+        (* A family formal receives a family name, not a number. *)
+        invoke (fuel-1) stack reads name (List.map2 (fun f a -> match f with
+          | FFam _ -> Hidden
+          | FIdx _ -> try Known (symbolic ~arrays ~unknown env a) with Withheld _ -> Hidden) g.gformals args)
+    | Stmt s ->
+    match s with
+    | Alloc (ALogical,b) ->
+        let lo,hi=band env b in
+        for k=lo to hi-1 do
+          let instance=1+Option.value ~default:0 (Hashtbl.find_opt ancillas (-1)) in
+          Hashtbl.replace ancillas (-1) instance; Hashtbl.replace ancillas k instance
+        done
+    | Alloc (APhys,_) | PrepPlus _ | Request _ | Release -> ()
+    | Magic (kind,_,Some b) ->
+        let lo,hi=band env b in
+        let wires=List.init (hi-lo) (fun i -> wire env (qec_logical_ancilla (lo+i))) in
+        (match kind with
+        | MTState -> emit "magic:T" wires reads []
+        | MAutoCczState | MCczState ->
+            let asked=fresh () in
+            Hashtbl.replace requests asked (!count,[]);
+            emit "request" [] reads [asked];
+            emit ~starts:asked (if kind=MCczState then "magic:CCZ" else "magic:AutoCCZ")
+              wires (asked::reads) [])
+    | PrepState (_,PFresh b) ->
+        let lo,hi=band env b in
+        emit "prep" (List.init (hi-lo) (fun i -> wire env (qec_logical_ancilla (lo+i)))) reads []
+    | PrepState (_,PLogical f) -> emit "prep" [wire env f] (factor_reads env [f] @ reads) []
+    | MergeOp (t,Some m) ->
+        let members,inputs=fan_members env m.mfan in
+        merges:={merge_name=m.mname;merge_wires=List.map (wire env) t @ members;
+          merge_reads=factor_reads env t @ inputs;outcome=band env m.mout} :: !merges
+    | Extract (rounds,Some site) ->
+        let rounds=plain env "rounds" rounds and lo,hi=band env site.edst in
+        (match List.find_opt (fun m -> m.merge_name=site.eblk.fam) !merges with
+        | Some m ->
+            let olo,ohi=m.outcome in
+            let out=write_band frame CRec olo ohi m.merge_wires
+            and syn=write_band frame CSyn lo hi m.merge_wires in
+            emit (Printf.sprintf "merge:%d" rounds) m.merge_wires (m.merge_reads @ reads) [out;syn]
+        | None ->
+            let w=wire env {lfam=site.eblk.fam;patch=site.eblk.blk;logical=site.eblk.log;
+              lkind=Qppm_ast.Z;bound_depth=0;lsel=None} in
+            emit (Printf.sprintf "extract:%d" rounds) [w] reads [write_band frame CSyn lo hi [w]])
+    | Split (Some sp) ->
+        if not (List.exists (fun m -> m.merge_name=sp.sblk) !merges) then
+          refuse "split of %s, which is not open" sp.sblk;
+        merges:=List.filter (fun m -> m.merge_name<>sp.sblk) !merges
+    | MeasLogical (f,b) ->
+        let w=wire env f and lo,hi=band env b in
+        emit "readout:1" [w] (factor_reads env [f] @ reads) [write_band frame CRec lo hi [w]]
+    | Decode (rounds,Some (reg,b)) ->
+        let rounds=plain env "rounds" rounds and lo,hi=band env b in
+        (match covering frame reg lo hi with
+        | [] -> ()
+        | entries ->
+            let frames_read=List.sort_uniq compare
+              (List.concat_map (fun e -> List.map frame_record e.band_wires) entries) in
+            let raw=List.map (fun e -> e.raw) entries in
+            let settled=List.map (fun e -> let s=fresh () in e.settled<-Some s; s) entries in
+            emit (Printf.sprintf "decode:%d" rounds) [] (raw @ frames_read @ reads) settled)
+    | Frame t ->
+        emit "frame" [] (factor_reads env t @ reads) []
+          ~frame_writes:(List.map (fun f -> frame_record (wire env f)) t)
+    | CondFrame (sels,t) ->
+        emit "frame" [] (selectors env sels @ factor_reads env t @ reads) []
+          ~frame_writes:(List.map (fun f -> frame_record (wire env f)) t)
+    | ParityRec (v,n,_,sels,b) ->
+        let sources=List.concat (List.init (plain env "parity count" n) (fun i ->
+          selectors ((v,Known (const i))::env) sels)) in
+        let lo,hi=band env b in
+        emit "parity" [] (sources @ reads) [write_band frame CRec lo hi []]
+    | StoreSrc (reg,i,sel) ->
+        emit "store" [] (selector env sel @ reads) [source_cell reg (value env i)]
+    | Magic (_,_,None) | MergeOp (_,None) | Extract (_,None) | Split None | Decode (_,None) ->
+        refuse "QEC statement without its bands in %s" (List.hd stack)
+    | CondMerge _ | MergeBatch _ | Surgery _ | ExtractSurgery _ | SplitSurgery _ | PpmRot _ ->
+        refuse "unsupported QEC construct in timed macro %s" (List.hd stack)
+  and invoke fuel stack reads name values =
+    if fuel <= 0 then refuse "recursive QEC macro or excessive call depth";
+    incr calls; incr frames;
+    let frame= !frames in
+    Hashtbl.replace invocations name (1+Option.value ~default:0 (Hashtbl.find_opt invocations name));
+    let g=match Hashtbl.find_opt declarations name with
+      | Some g -> g | None -> refuse "unknown QEC gadget: %s" name in
+    if g.gmagic_in<>[] then refuse "QEC gadget %s expects a prefetched magic state" name;
+    if List.length values <> List.length g.gformals then refuse "QEC call arity: %s" name;
+    let env=List.concat (List.map2 (fun f v -> match f with
+      | FIdx x -> [x,v] | FFam _ -> []) g.gformals values) in
+    run fuel env frame (name::stack) (Hashtbl.create 16) (ref []) reads g.gbody in
+  (* The macro's own formals: its source parameters, then the five relocation
+     bases, which are zero in the macro's frame; family formals are names. *)
+  let g=match Hashtbl.find_opt declarations gadget with
+    | Some g -> g | None -> refuse "unknown QEC gadget: %s" gadget in
+  let indices=List.filter_map (function FIdx x -> Some x | FFam _ -> None) g.gformals in
+  let bases,params=List.partition (fun x -> String.starts_with ~prefix:"rv_" x) indices in
+  if List.length bases<>5 || List.length params<>List.length arguments then
+    refuse "QEC macro %s: %d parameters and %d relocation bases for %d source arguments"
+      gadget (List.length params) (List.length bases) (List.length arguments);
+  if List.length (List.filter ((=) Record_origin) arguments) > 1 then refuse "more than one record origin";
+  let source=List.combine params (List.map (function
+    | Value n -> if n < 0 then refuse "negative argument" else Known (const n)
+    | Withheld_argument -> Hidden
+    | Record_origin -> Known { origin=true; base=0 }) arguments) in
+  let values=List.map (function
+    | FIdx x when List.mem_assoc x source -> List.assoc x source
+    | FIdx "rv_database" -> Known (const data_base)
+    | FIdx _ -> Known (const 0)
+    | FFam _ -> Hidden) g.gformals in
+  invoke 128 [] [] gadget values;
+  let events=Array.of_list (List.rev !events) in
+  Hashtbl.iter (fun _ (index,data) ->
+    events.(index)<-{events.(index) with quantum=Array.of_list (List.sort_uniq compare data)}) requests;
+  { events; calls= !calls;
+    invocations=Hashtbl.fold (fun k v acc -> (k,v)::acc) invocations [] |> List.sort compare;
+    envelopes= !envelopes; guarded_events= !guarded;
+    relative_records=(!records=Some true) }

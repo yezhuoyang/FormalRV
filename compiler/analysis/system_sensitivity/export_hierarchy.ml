@@ -611,7 +611,7 @@ let merge_paper_reports id left right =
   `Assoc(metadata@["stages",`Assoc stages])
 
 let () =
-  if (Array.length Sys.argv>=6 && Array.length Sys.argv<=9) && Sys.argv.(1)="--verification-scopes" then begin
+  if (Array.length Sys.argv>=6 && Array.length Sys.argv<=10) && Sys.argv.(1)="--verification-scopes" then begin
     let root=Sys.argv.(2) in
     let receipt path =
       let bytes=Artifact_io.read_file path in
@@ -621,17 +621,19 @@ let () =
     and logical,logical_receipt=receipt Sys.argv.(4) in
     let timed=if Array.length Sys.argv>=7 then Some (receipt Sys.argv.(6)) else None in
     let refinement=if Array.length Sys.argv>=8 then Some (receipt Sys.argv.(7)) else None in
-    let surface=if Array.length Sys.argv=9 then Some (receipt Sys.argv.(8)) else None in
+    let surface=if Array.length Sys.argv>=9 then Some (receipt Sys.argv.(8)) else None in
+    let qec_chain=if Array.length Sys.argv=10 then Some (receipt Sys.argv.(9)) else None in
     let scopes=Verification_scope.build ?timed:(Option.map fst timed)
       ?ppm_refinement:(Option.map fst refinement) ?surface_ppm:(Option.map fst surface)
-      ~root ~hierarchy ~logical () in
+      ?qec_chain:(Option.map fst qec_chain) ~root ~hierarchy ~logical () in
     let fields=List.remove_assoc "scope" (Yojson.Safe.Util.to_assoc scopes) in
     save Sys.argv.(5) (`Assoc(fields@[
       "reporting_executable_md5",text(producing_executable_md5());
       "source_receipts",`Assoc(["hierarchy",hierarchy_receipt;"logical",logical_receipt]@
         (match timed with Some (_,r) -> ["timed_logical",r] | None -> [])@
         (match refinement with Some (_,r) -> ["ppm_refinement",r] | None -> [])@
-        (match surface with Some (_,r) -> ["surface_ppm_refinement",r] | None -> []));
+        (match surface with Some (_,r) -> ["surface_ppm_refinement",r] | None -> [])@
+        (match qec_chain with Some (_,r) -> ["qec_continuation",r] | None -> []));
       "scope",text "Evidence classification and provenance checks on retained receipts. This run does not regenerate the workload schedules or discharge their outstanding circuit, timing, protocol or physical obligations. Original producing identities are preserved."]));
     Printf.eprintf "All-paper verification scopes saved to %s\n%!" Sys.argv.(5);
     exit 0
@@ -661,12 +663,14 @@ let () =
     let source_text=Progc.load_prog(Filename.concat root source_path) in
     let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
     let ppm=Qppm_parse.parse_file (Artifact_io.read_file (Filename.concat root ppm_path)) in
+    let qec_path=prefix^"CainXu2026.qec" in
+    let qec=Qec_text_input.parse (Artifact_io.read_file (Filename.concat root qec_path)) in
     let result=Logical_schedule.verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables
-      ~source:(Prog.parse_file source_text) ~ppm in
+      ~source:(Prog.parse_file source_text) ~ppm ~qec in
     save output (`Assoc["schema",text "checked-ppm-refinement-v1";
       "producing_executable_md5",text(producing_executable_md5());
       "expanded_program_md5",text(Digest.to_hex(Digest.string source_text));
-      "artifacts",`List(List.map(fingerprint root)[source_path;ppm_path;input_path]);
+      "artifacts",`List(List.map(fingerprint root)[source_path;ppm_path;qec_path;input_path]);
       "unavailable_large_scalars_or_bounded_tables",strings unknown_tables;
       "cainxu",result]);
     Printf.eprintf "Checked Cain-Xu PPM refinement saved to %s\n%!" output;
@@ -699,6 +703,66 @@ let () =
     save output (`Assoc(["schema",text "checked-surface-ppm-refinement-v1";
       "producing_executable_md5",text(producing_executable_md5())]@results));
     Printf.eprintf "Checked surface PPM refinements (%s) saved to %s\n%!" Sys.argv.(2) output;
+    exit 0
+  end;
+  if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-qec-chain" then begin
+    let papers=String.split_on_char ',' Sys.argv.(2) and root=Sys.argv.(3) and output=Sys.argv.(4) in
+    let run paper =
+      (* listing_input: the .qec the VM-validated listing was compiled from,
+         when it is recorded; the chain runs on the installed root .qec. *)
+      let source_path,qec_path,input_path,vm_path,listing_path,listing_input,rounds,contract,overrides,extra=
+        match paper with
+        | "ge2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog","FormalRV/Audit/GidneyEkera2021/GE2021.qec",
+            "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
+            "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/vm.json",
+            "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
+            `Report "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/compile.report.json",
+            ("surfaceRoundLogicalAncilla","surfaceRound"),Logical_schedule.ge2021_timed,[],[]
+        | "gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog","FormalRV/Audit/Gidney2025/Gidney2025.qec",
+            "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
+            "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
+            "FormalRV/Audit/Gidney2025/Gidney2025.sysprog",
+            `Artifact "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
+            ("surfaceRoundLogicalAncilla__Surface","surfaceRound__Surface"),Logical_schedule.gidney2025_timed,
+            specialization root,["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]
+        | _ -> refuse ("no QEC continuation for paper: "^paper) in
+      let source_text=Progc.load_prog(Filename.concat root source_path) in
+      let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
+      let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
+      let qec_text=Artifact_io.read_file (Filename.concat root qec_path) in
+      let qec_md5=Digest.to_hex (Digest.string qec_text) in
+      let listing=Artifact_io.read_file (Filename.concat root listing_path) in
+      let listing_md5=Digest.to_hex (Digest.string listing) in
+      let vm=Yojson.Safe.from_file (Filename.concat root vm_path) in
+      let vm_listing=Yojson.Safe.Util.(match member "listing_md5" vm with
+        | `String m -> m | _ -> vm |> member "provenance" |> member "listing_md5" |> to_string) in
+      if vm_listing<>listing_md5 then refuse "the VM receipt names a different listing";
+      let input_md5,input_artifacts=match listing_input with
+        | `Report report ->
+            let json=Yojson.Safe.from_file (Filename.concat root report) in
+            Yojson.Safe.Util.(json |> member "qec_md5" |> to_string),[report]
+        | `Artifact qec -> Digest.to_hex (Digest.string (Artifact_io.read_file (Filename.concat root qec))),[qec] in
+      let merge_round,data_round=rounds in
+      let result=Logical_schedule.verify_qec_chain ~point ~arrays ~unknown_tables
+        ~machine:(Logical_schedule.qec_machine_of ~vm ~listing ~merge_round ~data_round) (contract ~point)
+        (Prog.parse_file source_text) (Qec_text_input.parse qec_text) in
+      paper,`Assoc(["expanded_program_md5",text(Digest.to_hex(Digest.string source_text));
+        "artifacts",`List(List.map(fingerprint root)([source_path;qec_path;input_path;vm_path;listing_path]@input_artifacts@extra));
+        "inputs_overrides",`Assoc(List.map(fun(k,v)->k,`Int v)overrides);
+        "qec_md5",text qec_md5;"system_listing_md5",text listing_md5;
+        "system_listing_qec_md5",text input_md5;
+        "system_listing_compiles_this_qec",`Bool (input_md5=qec_md5);
+        "unavailable_large_scalars_or_bounded_tables",strings unknown_tables]@
+        Yojson.Safe.Util.to_assoc result) in
+    (* The receipt is rewritten after each paper, so a later failure keeps
+       the papers already checked. *)
+    let results=List.fold_left (fun done_ paper ->
+      let results=done_@[run paper] in
+      save output (`Assoc(["schema",text "checked-qec-continuation-v1";
+        "producing_executable_md5",text(producing_executable_md5())]@results));
+      results) [] papers in
+    ignore results;
+    Printf.eprintf "Checked QEC continuations (%s) saved to %s\n%!" Sys.argv.(2) output;
     exit 0
   end;
   if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-timed" then begin

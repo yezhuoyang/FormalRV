@@ -137,6 +137,11 @@ let () =
   assert(timed.groups=unit_time.groups && timed.batches=unit_time.batches && timed.demand=unit_time.demand);
   (* groups: layer 0 split 4+1 (8 each), layer 1 one group (3); two refills of 6 *)
   assert(timed.service_ticks=Z.of_int 19 && timed.ticks=Z.of_int 31 && unit_time.service_ticks=unit_time.groups);
+  (* A group of n Toffolis holds n times its layer's template ancillas. *)
+  let held=check ~durations:[|8;3|] ~footprints:[|4;10|] service ~stock:0 [5;2] trace in
+  assert(held.peak_ancillas=20 && held.ticks=timed.ticks && unit_time.peak_ancillas=0);
+  rejects "footprint coverage" (fun()->check ~footprints:[|4|] service ~stock:0 [5;2] trace);
+  rejects "negative footprint" (fun()->check ~footprints:[|4;-1|] service ~stock:0 [5;2] trace);
   rejects "duration coverage" (fun()->check ~durations:[|8|] service ~stock:0 [5;2] trace);
   rejects "nonpositive duration" (fun()->check ~durations:[|8;0|] service ~stock:0 [5;2] trace);
   rejects "negative stock" (fun()->checked (-1) [1]);

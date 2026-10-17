@@ -10,17 +10,30 @@ let author_service = {capacity=1160;batch_ticks=6;gate_ns=Q.of_int 40_000_000}
 type action = Produce | Execute of int * int | Wait_layer of int
 (* service_ticks: time spent in Toffoli groups; equal to groups when every
    group takes one tick (the logical service). *)
+(* peak_ancillas: most template ancillas live at once; a group of n Toffolis
+   runs n copies of one template in lockstep, so it holds n times the
+   template's own peak. Zero at the logical layer. *)
 type receipt = {
   stock : int; ticks : Z.t; batches : Z.t; groups : Z.t;
-  demand : Z.t; calls : Z.t; service_ticks : Z.t;
+  demand : Z.t; calls : Z.t; service_ticks : Z.t; peak_ancillas : int;
 }
 let empty stock = {stock;ticks=Z.zero;batches=Z.zero;groups=Z.zero;
-  demand=Z.zero;calls=Z.zero;service_ticks=Z.zero}
+  demand=Z.zero;calls=Z.zero;service_ticks=Z.zero;peak_ancillas=0}
 let append a b = {stock=b.stock;ticks=Z.add a.ticks b.ticks;
   batches=Z.add a.batches b.batches;groups=Z.add a.groups b.groups;
   demand=Z.add a.demand b.demand;calls=Z.add a.calls b.calls;
-  service_ticks=Z.add a.service_ticks b.service_ticks}
+  service_ticks=Z.add a.service_ticks b.service_ticks;
+  peak_ancillas=max a.peak_ancillas b.peak_ancillas}
 let fail s = invalid_arg ("logical schedule: "^s)
+
+(* Declared logical qubits of the single top-level program at the point. *)
+let program_qubits ~point ~arrays (source:Prog.prog_file) =
+  match source.fprograms with
+  | [p] ->
+      let env=List.map (fun (k,v) -> k,Source_events.Known (Source_events.const v)) point in
+      Source_events.natural "program width"
+        (Source_events.symbolic ~arrays ~unknown:[] env p.pqubits)
+  | _ -> fail "exactly one top-level program declares the logical qubits"
 let validate_service s stock widths =
   if s.capacity<=0 || s.batch_ticks<=0 || Q.sign s.gate_ns<=0 then fail "invalid service";
   if stock<0 || stock>s.capacity then fail "initial stock outside capacity";
@@ -42,8 +55,9 @@ let propose s ~stock widths =
   List.rev !actions
 
 (* durations.(k): ticks taken by each group of layer k (and by an idle layer
-   k); every layer takes one tick when omitted. *)
-let check ?durations s ~stock widths actions =
+   k); every layer takes one tick when omitted. footprints.(k): ancillas
+   each Toffoli of layer k holds at its template's peak (zero when omitted). *)
+let check ?durations ?footprints s ~stock widths actions =
   validate_service s stock widths;
   let widths=Array.of_list widths in
   let duration=match durations with
@@ -52,6 +66,12 @@ let check ?durations s ~stock widths actions =
         if Array.length d<>Array.length widths then fail "layer duration coverage";
         Array.iter (fun t -> if t<=0 then fail "nonpositive layer duration") d;
         (fun k -> Z.of_int d.(k)) in
+  let footprint=match footprints with
+    | None -> (fun _ -> 0)
+    | Some f ->
+        if Array.length f<>Array.length widths then fail "layer footprint coverage";
+        Array.iter (fun a -> if a<0 then fail "negative layer footprint") f;
+        (fun k -> f.(k)) in
   let layer=ref 0 and remaining=ref(if Array.length widths=0 then 0 else widths.(0)) in
   let result=ref(empty stock) in
   let advance () = incr layer;
@@ -69,7 +89,8 @@ let check ?durations s ~stock widths actions =
           fail "dependency, coverage or inventory violation";
         result:={r with stock=r.stock-n;ticks=Z.add r.ticks (duration k);
           groups=Z.succ r.groups;demand=Z.add r.demand (Z.of_int n);
-          service_ticks=Z.add r.service_ticks (duration k)};
+          service_ticks=Z.add r.service_ticks (duration k);
+          peak_ancillas=max r.peak_ancillas (n*footprint k)};
         remaining:= !remaining-n;
         if !remaining=0 then advance ()
     | Wait_layer k ->
@@ -166,7 +187,7 @@ module Stock = Compose (struct
     {stock=total.stock;ticks=scale(fun r->r.ticks);
      batches=scale(fun r->r.batches);groups=scale(fun r->r.groups);
      demand=scale(fun r->r.demand);calls=scale(fun r->r.calls);
-     service_ticks=scale(fun r->r.service_ticks)}
+     service_ticks=scale(fun r->r.service_ticks);peak_ancillas=total.peak_ancillas}
   let describe r=Printf.sprintf "macro calls %s, Toffolis %s"
     (Z.to_string r.calls)(Z.to_string r.demand)
 end)
@@ -201,9 +222,10 @@ type core = {
 }
 
 (* The checked Cain-Xu macro plan. [durations] gives the ticks of each group
-   in each source layer of a macro specialization; the logical service uses
-   one tick per layer. The service trace (groups, refills, inventory) does
-   not depend on durations. *)
+   in each source layer of a macro specialization and the template ancillas
+   per Toffoli of that layer; the logical service uses one tick per layer and
+   no ancillas. The service trace (groups, refills, inventory) does not depend
+   on durations. *)
 let verify_core ?(service=author_service) ?(durations=fun _ _ -> None)
     ~point ~arrays ~unknown_tables source =
   let original,macro_inputs,records=Cx_layer_profile.source_contract source in
@@ -245,7 +267,9 @@ let verify_core ?(service=author_service) ?(durations=fun _ _ -> None)
           | Some r->r | None->fail "unregistered macro ID" in
         let widths=record.source_profile.widths in
         let witness=propose service ~stock widths in
-        let r=check ?durations:(durations id record) service ~stock widths witness in
+        let d=durations id record in
+        let r=check ?durations:(Option.map fst d) ?footprints:(Option.map snd d)
+          service ~stock widths witness in
         Hashtbl.add transitions (id,stock) r;r in
   let plan=match interpreted.plan with Some p->p | None->fail "ordered plan missing" in
   Printf.eprintf "Logical plan: %d unresolved branches, %d parallel loops; checking every retained plan node\n%!"
@@ -351,10 +375,13 @@ let check_macro_paths (source:Prog.prog_file) macros =
         let v=check g.dbody in Hashtbl.replace reached name v; v in
   List.iter (fun (p:Prog.prog_decl) -> ignore (check p.pbody)) source.fprograms
 
-type timed = { factory : Source_events.state; ticks : Z.t; counts : Z.t Counts.t }
-let timed_empty factory = {factory;ticks=Z.zero;counts=Counts.empty}
+(* peak: most ancillas live at once inside one macro; barriers separate
+   macros, so the program's peak is the maximum over its macros. *)
+type timed = { factory : Source_events.state; ticks : Z.t; counts : Z.t Counts.t; peak : int }
+let timed_empty factory = {factory;ticks=Z.zero;counts=Counts.empty;peak=0}
 let timed_append a b = {factory=b.factory;ticks=Z.add a.ticks b.ticks;
-  counts=Counts.union (fun _ x y -> Some (Z.add x y)) a.counts b.counts}
+  counts=Counts.union (fun _ x y -> Some (Z.add x y)) a.counts b.counts;
+  peak=max a.peak b.peak}
 
 module Timed = Compose (struct
   type state=Source_events.state
@@ -366,7 +393,7 @@ module Timed = Compose (struct
     let scale a b=Z.add a (Z.mul cycles (Z.sub a b)) in
     let old_count k=Option.value ~default:Z.zero (Counts.find_opt k old.counts) in
     {factory=total.factory;ticks=scale total.ticks old.ticks;
-     counts=Counts.mapi (fun k v -> scale v (old_count k)) total.counts}
+     counts=Counts.mapi (fun k v -> scale v (old_count k)) total.counts;peak=total.peak}
   let describe r=Printf.sprintf "%s ticks, %s macro calls" (Z.to_string r.ticks)
     (Z.to_string (Option.value ~default:Z.zero (Counts.find_opt "macro_calls" r.counts)))
 end)
@@ -387,11 +414,15 @@ let timed_logical_description = {
     "Whole-program Toffoli, CCZ-request and macro-call totals agree with the source interpreter."]}
 
 (* [events_of] supplies the events of one macro specialization and its source
-   Toffoli count; by default they are the parsed source events. *)
-let verify_timed ?events_of ?(describe=timed_logical_description)
+   Toffoli count; by default they are the parsed source events. [qubit_of]
+   maps an event wire to its program qubit, or None for an ancilla local to
+   the macro; source wires are program qubits. *)
+let verify_timed ?events_of ?(describe=timed_logical_description) ?(qubit_of=fun w -> Some w) ?(lean=false)
     ~point ~arrays ~unknown_tables paper (source:Prog.prog_file) =
   let contract=paper.contract in
   Source_events.validate contract;
+  let width=program_qubits ~point ~arrays source in
+  let ancilla w=qubit_of w=None in
   let services=contract.services in
   List.iter (fun m -> if m.toffoli_service<=0 || m.toffoli_service>=Array.length services then
     fail ("undeclared Toffoli service for "^m.macro)) paper.macros;
@@ -414,6 +445,9 @@ let verify_timed ?events_of ?(describe=timed_logical_description)
           let x=Source_events.extract options ~arrays source ~gadget:m.macro
             ~arguments:(arguments m.roles values) in
           x,toffoli_count x in
+    Array.iter (fun (e:Source_events.event) -> Array.iter (fun w -> match qubit_of w with
+      | Some q when q>=width -> fail (Printf.sprintf "%s operand %d outside the %d declared program qubits" m.macro q width)
+      | _ -> ()) e.quantum) x.events;
     let id=Hashtbl.length ids+1 in
     Hashtbl.add ids (m.macro,values) id;
     Hashtbl.add specializations id (m,values,x,toffolis);
@@ -447,13 +481,25 @@ let verify_timed ?events_of ?(describe=timed_logical_description)
   let count k=Option.value ~default:Z.zero (List.assoc_opt k interpreted.totals.work) in
   if Z.sign (count "uncovered_source_toffolis")<>0 then fail "source Toffolis outside timed macros";
   let prepared=Hashtbl.create 32 and transitions=Hashtbl.create 1024 in
+  let lean_schedules=ref 0 in
   let macro id state =
     let state=Source_events.normalize_state state in
     match Hashtbl.find_opt transitions (id,state) with Some r -> r | None ->
     let (m,_,(x:Source_events.extraction),_)=match Hashtbl.find_opt specializations id with
       | Some s -> s | None -> fail "unregistered timed macro ID" in
     let start=Source_events.propose contract ~state x.events in
-    let r=Source_events.check contract ~state x.events start in
+    let r=Source_events.check ~ancilla contract ~state x.events start in
+    (* With [lean], a schedule that starts no event before its latest
+       dependency-feasible start for the greedy makespan, still respecting
+       capacities and supply, replaces the greedy one when it keeps the
+       makespan and holds fewer ancillas. *)
+    let r=if not lean then r else
+      let release=Source_events.latest contract x.events ~makespan:r.makespan in
+      match Source_events.check ~ancilla contract ~state x.events
+        (Source_events.propose ~release contract ~state x.events) with
+      | late when late.makespan=r.makespan && late.peak_ancillas<r.peak_ancillas -> incr lean_schedules; late
+      | _ -> r
+      | exception Invalid_argument _ -> r in
     Hashtbl.replace prepared id
       ((state,r)::Option.value ~default:[] (Hashtbl.find_opt prepared id));
     let counts=ref (Counts.singleton "macro_calls" Z.one) in
@@ -466,7 +512,7 @@ let verify_timed ?events_of ?(describe=timed_logical_description)
       add ("busy_ticks:"^s.name) r.service_busy.(k)) services;
     add "ccz_requests" r.ccz_requests;
     add "dependency_only_ticks" r.dependency_makespan;
-    let receipt={factory=r.exit_state;ticks=Z.of_int r.makespan;counts= !counts} in
+    let receipt={factory=r.exit_state;ticks=Z.of_int r.makespan;counts= !counts;peak=r.peak_ancillas} in
     Hashtbl.add transitions (id,state) receipt; receipt in
   let plan=match interpreted.plan with Some p -> p | None -> fail "ordered plan missing" in
   Printf.eprintf "Timed logical plan (%s): %d unresolved branches, %d specializations; checking every plan node\n%!"
@@ -488,6 +534,12 @@ let verify_timed ?events_of ?(describe=timed_logical_description)
     "name",text s.name;"duration",quantity (Q.mul contract.tick_ns (Q.of_int s.ticks));
     "capacity",(match s.capacity with Some c -> `Int c | None -> `Null);
     "consumes_ccz",`Bool s.ccz] in
+  let peak_of id=List.fold_left (fun a (_,(r:Source_events.receipt)) -> max a r.peak_ancillas) 0
+    (Option.value ~default:[] (Hashtbl.find_opt prepared id)) in
+  let macro_peak name=Hashtbl.fold (fun id (m,_,_,_) a -> if m.macro=name then max a (peak_of id) else a)
+    specializations 0 in
+  if result.peak<>Hashtbl.fold (fun id _ a -> max a (peak_of id)) specializations 0 then
+    fail "program ancilla peak differs from its checked macros";
   let certificates=Hashtbl.fold (fun id (m,values,(x:Source_events.extraction),toffolis) acc ->
     let runs=Option.value ~default:[] (Hashtbl.find_opt prepared id) in
     let makespans=List.map (fun (_,(r:Source_events.receipt)) -> r.makespan) runs in
@@ -506,6 +558,7 @@ let verify_timed ?events_of ?(describe=timed_logical_description)
                quantity (ns (Z.of_int (List.fold_left max 0 makespans)))]);
       "dependency_only_makespan",(match first with
         | Some r -> quantity (ns (Z.of_int r.dependency_makespan)) | None -> `Null);
+      "peak_ancillas",`Int (peak_of id);
       "peak_concurrency",(match first with
         | Some r -> `Assoc (Array.to_list (Array.mapi (fun k (s:Source_events.service) ->
             s.name,`Int r.peak.(k)) services))
@@ -550,7 +603,12 @@ let verify_timed ?events_of ?(describe=timed_logical_description)
       "service_busy_time",`Assoc busy;
       "runtime_by_macro",`Assoc (List.map (fun m -> m.macro,`Assoc[
         "calls",z (total ("calls:"^m.macro));
-        "runtime",quantity (ns (total ("ticks:"^m.macro)))]) paper.macros);
+        "runtime",quantity (ns (total ("ticks:"^m.macro)));
+        "peak_ancillas",`Int (macro_peak m.macro)]) paper.macros);
+      "logical_qubits",`Assoc[
+        "program_qubits",`Int width;"peak_ancillas",`Int result.peak;
+        "peak_logical_qubits",`Int (width+result.peak);
+        "convention",text "Every declared program qubit is held for the whole attempt. A macro-local ancilla is held from the start of its first event to the finish of its last, so work of zero duration holds none; barriers separate macros, so the peak is the largest over checked macro instances."];
       "final_factory_state",`List (Array.to_list (Array.map (fun t -> `Int t) result.factory))];
     "author_budget_tests",`Assoc[
       "all_within_budget",`Bool (List.for_all fst budget_results);
@@ -558,6 +616,10 @@ let verify_timed ?events_of ?(describe=timed_logical_description)
       "scope",text "Worst checked makespan over every selected specialization and every carried entry state, times the stated number of sequential instances. A budget schedule that reserves these durations is then feasible with the same macro-relative start times, since idle reservation only advances factory readiness."];
     "checked_macro_specializations",`Int (Hashtbl.length specializations);
     "checked_entry_transitions",`Int (Hashtbl.length transitions);
+    "latest_start_schedules",(if lean then `Assoc[
+      "accepted",`Int !lean_schedules;
+      "scope",text "Each checked entry transition first takes the greedy schedule. A second schedule releases every event at its latest dependency-feasible start for that makespan and otherwise schedules as the greedy one does, respecting capacities and factory supply; it replaces the greedy schedule when the independent checker accepts it with the same makespan and fewer ancillas held at once."]
+      else `Null);
     "unresolved_branches",`Int interpreted.stats.unknown_branches;
     "reserved_one_sided_branch_evaluations",`Int !reserved;
     "branch_policy",text "Unresolved branches with two empty alternatives cost nothing. A runtime-guarded or undecided body whose other alternative is empty is reserved as taken (counted above per explicitly composed evaluation; repeated-loop skipping reuses checked cycles). Two charged alternatives are refused.";
@@ -630,12 +692,12 @@ let gidney2025_timed ~point =
      {macro="powerProduct";roles=[s;s;s];toffoli_service=1}];
    budgets=[
      {operation="addition (gidneyAddNoCarry, gidneyAddMeasured, gidneyCompare)";
-      select=(fun name _ -> List.mem name adders);instances=1;limit=ms 2000};
+      select=(fun name _ -> List.mem name adders);instances=1;limit=ms 2};
      {operation="lookup (lookupPP and inline power-product lookups)";
       select=(fun name args -> name="lookupPP" || power name args lookup_words);
-      instances=1;limit=ms 2000};
+      instances=1;limit=ms 2};
      {operation="phaseup (two power-product halves)";
-      select=(fun name args -> power name args phaseup_halves);instances=2;limit=ms 1000}];
+      select=(fun name args -> power name args phaseup_halves);instances=2;limit=ms 1}];
    retained_assumptions=[
      "Each Toffoli occupies one 25 us lattice-surgery period (d = 25 cycles at 1 us), including its reaction; there is no concurrency cap other than CCZ supply.";
      "Six CCZ factories, each producing one state per 150 us into one output slot and empty at program start, give one state per 25 us in aggregate; every Toffoli consumes one state when it starts.";
@@ -665,13 +727,19 @@ let ppm_events ?skip_guarded ?(joint_only=false) ~unknown_tables ~arrays ppm ~ga
     ~classify:(fun gate -> if gate="M" || (gate="M1" && not joint_only) then 1 else 0) ppm ~gadget
     ~arguments:(List.map (fun n -> Source_events.Value n) arguments)
 
+(* The greedy schedule, or its latest-start schedule of the same makespan when
+   feasible, which holds ancillas for the shortest time. *)
 let schedule_ppm events =
-  Source_events.check ppm_contract ~state:[||] events
-    (Source_events.propose ppm_contract ~state:[||] events)
+  let check=Source_events.check ~ancilla:Source_events.ppm_ancilla ppm_contract ~state:[||] events in
+  let r=check (Source_events.propose ppm_contract ~state:[||] events) in
+  match check (Source_events.latest ppm_contract events ~makespan:r.makespan) with
+  | late when late.makespan=r.makespan && late.peak_ancillas<r.peak_ancillas -> late
+  | _ -> r
+  | exception Invalid_argument _ -> r
 
 type template = { label : string; makespan : int; measurements : int;
   peak_measurements : int; no_correction_makespan : int; joint_only_makespan : int;
-  event_count : int }
+  event_count : int; peak_ancillas : int }
 
 let template label ppm ~gadget ~arguments =
   let none _ _ = None in
@@ -683,9 +751,28 @@ let template label ppm ~gadget ~arguments =
     ppm ~gadget ~arguments).events in
   x.events,{label;makespan=r.makespan;measurements=r.service_events.(1);
     peak_measurements=r.peak.(1);no_correction_makespan=r0.makespan;
-    joint_only_makespan=rj.makespan;event_count=Array.length x.events}
+    joint_only_makespan=rj.makespan;event_count=Array.length x.events;
+    peak_ancillas=r.peak_ancillas}
 
-let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_file) ~(ppm:Qppm_ast.qppm_file) =
+(* Magic requests a .qec gadget body makes, by kind, counting each statement
+   once (the CCZ fusion check below needs only straight-line bodies). *)
+let qec_magic_census (qec:Qec_ast.qec_file) name =
+  let g=match List.find_opt (fun (g:Qec_ast.gadget) -> g.gname=name) qec.gadgets with
+    | Some g -> g | None -> fail ("installed QEC program has no gadget "^name) in
+  let counts=Hashtbl.create 4 in
+  let rec walk = function
+    | Qec_ast.Skip | Call _ -> ()
+    | Seq (a,b) -> walk a; walk b
+    | ForRange (_,_,_,b) | Guard (_,b) -> walk b
+    | Stmt (Magic (kind,_,_)) ->
+        let k=match kind with MTState -> "T" | MCczState -> "CCZ" | MAutoCczState -> "AutoCCZ" in
+        Hashtbl.replace counts k (1+Option.value ~default:0 (Hashtbl.find_opt counts k))
+    | Stmt _ -> () in
+  walk g.gbody;
+  Hashtbl.fold (fun k v acc -> (k,v)::acc) counts [] |> List.sort compare
+
+let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_file) ~(ppm:Qppm_ast.qppm_file)
+    ~(qec:Qec_ast.qec_file) =
   if not (Q.equal (Q.mul (Q.of_int ppm_service.batch_ticks) ppm_service.gate_ns)
       (Q.mul (Q.of_int author_service.batch_ticks) author_service.gate_ns))
      || ppm_service.capacity<>author_service.capacity then
@@ -702,9 +789,14 @@ let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_fi
     uma.makespan uma.no_correction_makespan uma.peak_measurements;
   let k=Array.length ccz_events in
   let canonical=Source_events.signature ccz_events 0 k in
-  let durations_memo=Hashtbl.create 1024 and instances=ref 0 and mixed_layers=ref 0 in
-  let durations id (record:Cx_layer_profile.source_macro) =
-    match Hashtbl.find_opt durations_memo id with Some d -> d | None ->
+  (* The installed QEC program fuses the seven-T UMA body into one |CCZ>
+     request, the same request every other Toffoli makes. *)
+  let uma_requests=qec_magic_census qec "cuccaroUMA" in
+  if uma_requests<>["CCZ",1] then fail "installed QEC UMA is not one fused CCZ request";
+  if qec_magic_census qec "qclaInitG"<>["CCZ",1] then fail "installed QEC CCZ initialisation changed";
+  let forms_memo=Hashtbl.create 1024 and instances=ref 0 and mixed_layers=ref 0 in
+  let forms id (record:Cx_layer_profile.source_macro) =
+    match Hashtbl.find_opt forms_memo id with Some f -> f | None ->
     let dag=record.source_profile in
     let arguments=match record.macro_name,record.source_arguments with
       | "decodedQROMSegCoh",[d;addr;flag;ctrl] -> [d;0;addr;flag;0;0;0;0;ctrl;0;0;0]
@@ -725,27 +817,36 @@ let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_fi
     Array.iteri (fun i (e:Cx_layer_profile.source_event) -> if e.gate="CCX" then begin
       let layer=dag.finishes.(i)-1 in
       if dag.uma_toffoli.(i) then has_uma.(layer)<-true else has_ccz.(layer)<-true end) dag.events;
-    let d=Some (Array.init depth (fun l ->
-      match has_ccz.(l),has_uma.(l) with
-      | true,false -> ccz.makespan | false,true -> uma.makespan
-      | _ -> incr mixed_layers; max ccz.makespan uma.makespan)) in
-    Hashtbl.add durations_memo id d; d in
+    let form=Array.init depth (fun l -> match has_ccz.(l),has_uma.(l) with
+      | true,false -> `Ccz | false,true -> `Uma | _ -> incr mixed_layers; `Mixed) in
+    Hashtbl.add forms_memo id form; form in
+  (* fused: every group takes the CCZ template, as the installed QEC program
+     requests; otherwise UMA layers take the .qppm seven-T body. *)
+  let durations ~fused id record =
+    let form=forms id record in
+    let pick f=Array.map (fun l -> match l,fused with
+      | `Ccz,_ | _,true -> f ccz | `Uma,false -> f uma
+      | `Mixed,false -> max (f ccz) (f uma)) form in
+    Some (pick (fun (t:template) -> t.makespan),pick (fun (t:template) -> t.peak_ancillas)) in
   let logical=verify_core ~point ~arrays ~unknown_tables source in
-  let refined=verify_core ~service:ppm_service ~durations ~point ~arrays ~unknown_tables source in
-  let a=logical.result and b=refined.result in
-  if a.groups<>b.groups || a.batches<>b.batches || a.demand<>b.demand || a.calls<>b.calls || a.stock<>b.stock then
-    fail "PPM refinement changed the checked logical service trace";
+  let refined=verify_core ~service:ppm_service ~durations:(durations ~fused:true) ~point ~arrays ~unknown_tables source in
+  let seven=verify_core ~service:ppm_service ~durations:(durations ~fused:false) ~point ~arrays ~unknown_tables source in
+  let a=logical.result and b=refined.result and b7=seven.result in
+  List.iter (fun (b:receipt) ->
+    if a.groups<>b.groups || a.batches<>b.batches || a.demand<>b.demand || a.calls<>b.calls || a.stock<>b.stock then
+      fail "PPM refinement changed the checked logical service trace") [b;b7];
   let time s ticks=Q.mul (Q.of_bigint ticks) s.gate_ns in
-  let logical_ns=time author_service a.ticks and refined_ns=time ppm_service b.ticks in
+  let logical_ns=time author_service a.ticks and refined_ns=time ppm_service b.ticks
+  and seven_ns=time ppm_service b7.ticks in
   (* With no layer mixing the two forms, service ticks = Mccz*g_ccz + Muma*g_uma
      and groups = g_ccz + g_uma determine both group counts exactly. *)
   let decomposition=
     if !mixed_layers<>0 || ccz.makespan=uma.makespan then `Null else begin
-      let num=Z.sub b.service_ticks (Z.mul (Z.of_int ccz.makespan) b.groups) in
+      let num=Z.sub b7.service_ticks (Z.mul (Z.of_int ccz.makespan) b7.groups) in
       let den=Z.of_int (uma.makespan-ccz.makespan) in
       if not (Z.equal (Z.rem num den) Z.zero) then fail "template group decomposition is not integral";
       let g_uma=Z.div num den in
-      let g_ccz=Z.sub b.groups g_uma in
+      let g_ccz=Z.sub b7.groups g_uma in
       if Z.sign g_uma<0 || Z.sign g_ccz<0 then fail "negative template group count";
       let part g m = Q.mul (Q.of_bigint (Z.mul g (Z.of_int m))) ppm_tick_ns in
       let delta g m = Q.sub (part g m) (Q.mul (Q.of_bigint g) author_service.gate_ns) in
@@ -761,6 +862,7 @@ let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_fi
     "checked_makespan",Gap_attribution.quantity (Q.mul (Q.of_int t.makespan) ppm_tick_ns);
     "within_three_layer_40ms_deadline",`Bool (t.makespan<=3);
     "peak_simultaneous_measurements",`Int t.peak_measurements;
+    "peak_ancillas",`Int t.peak_ancillas;
     "no_correction_makespan_ppm_layers",`Int t.no_correction_makespan;
     "joint_measurement_only_makespan_ppm_layers",`Int t.joint_only_makespan] in
   `Assoc[
@@ -781,16 +883,31 @@ let verify_cainxu_ppm ~root ~point ~arrays ~unknown_tables ~(source:Prog.prog_fi
       "line_identical_to_production_compilation",`Bool true;"lines",`Int installed_lines];
     "checked_template_instances_in_distinct_specializations",`Int !instances;
     "templates",`List [template_json ccz;template_json uma];
+    "logical_qubits",(let width=program_qubits ~point ~arrays source in `Assoc[
+      "program_qubits",`Int width;
+      "logical_schedule_peak",`Int width;
+      "peak_template_ancillas",`Int b.peak_ancillas;
+      "ppm_refined_peak",`Int (width+b.peak_ancillas);
+      "increment",`Int b.peak_ancillas;
+      "percent_of_logical_qubits",`Float (100.0*.float_of_int b.peak_ancillas/.float_of_int width);
+      "convention",text "Every declared program qubit is held for the whole attempt; the logical service holds no ancillas. A group of n Toffolis runs n copies of one template in lockstep and holds n times that template's own peak of live ancillas (each held from its preparation to its last measurement)."]);
     "logical_schedule",receipt_json author_service a;
+    "installed_qec_toffoli_requests",`Assoc[
+      "cuccaroUMA",`Assoc (List.map (fun (k,v) -> k,`Int v) uma_requests);
+      "scope",text "The installed .qec lowers the .qppm seven-T UMA body to one |CCZ> request (fuse-ccz), so on the path to the QEC program every Toffoli, UMA included, takes the CCZ template."];
     "ppm_refined_schedule",receipt_json ppm_service b;
     "comparison",`Assoc[
       "from_runtime",Gap_attribution.quantity logical_ns;
       "to_runtime",Gap_attribution.quantity refined_ns;
       "increment",Gap_attribution.quantity (Q.sub refined_ns logical_ns);
       "percent_of_logical_runtime",`Float (Gap_attribution.percent ~denominator:logical_ns (Q.sub refined_ns logical_ns));
-      "scope",text "Matched: same workload, input, service trace, factory contract, barriers and immediate corrections. Only the Toffoli group service changes from the assumed 40 ms to the checked installed-template makespan.";
+      "scope",text "Matched: same workload, input, service trace, factory contract, barriers and immediate corrections. Only the Toffoli group service changes from the assumed 40 ms to the checked makespan of the CCZ template the installed QEC program requests for every Toffoli."];
+    "qppm_seven_t_sensitivity",`Assoc[
+      "schedule",receipt_json ppm_service b7;
+      "increment_over_fused",Gap_attribution.quantity (Q.sub seven_ns refined_ns);
       "layers_mixing_template_forms",`Int !mixed_layers;
-      "by_toffoli_form",decomposition];
+      "by_toffoli_form",decomposition;
+      "scope",text "The same refinement with each UMA Toffoli as the .qppm seven-T body, which the QEC lowering then fuses away; an intermediate-artifact sensitivity, not on the path to the QEC program."];
     "checked_inventory_transitions",`Int refined.transition_count]
 
 (* ------------------------------------------------------------------------ *)
@@ -863,8 +980,10 @@ let verify_surface_ppm ~root ~point ~arrays ~unknown_tables (logical:timed_paper
     let free_services=Array.map (fun (s:Source_events.service) -> {s with ccz=false}) services in
     let contract={Source_events.tick_ns=tick;services=free_services;factory=None} in
     let events=stream.stream_events in
-    let r=Source_events.check contract ~state:[||] events (Source_events.propose contract ~state:[||] events) in
+    let r=Source_events.check ~ancilla:Source_events.ppm_ancilla contract ~state:[||] events
+      (Source_events.propose contract ~state:[||] events) in
     `Assoc["events",`Int (Array.length events);
+      "peak_ancillas",`Int r.peak_ancillas;
       "measurements",`Int (r.service_events.(1)+r.service_events.(2));
       "checked_makespan",Gap_attribution.quantity (Q.mul (Q.of_int r.makespan) tick);
       "dependency_only_makespan",Gap_attribution.quantity (Q.mul (Q.of_int r.dependency_makespan) tick)] in
@@ -901,13 +1020,17 @@ let verify_surface_ppm ~root ~point ~arrays ~unknown_tables (logical:timed_paper
       "Each template draws one state from the logical schedule's single-slot factories when its data qubits are free; the seven T states of a seven-T body are otherwise ideal.";
       "No Toffoli-level concurrency cap: template tails may overlap. The matched logical baseline is recomputed without the logical caps.";
       "Macro barriers, unavailable tables, branch reservation and the remaining logical premises are unchanged."]} in
-  let staged=verify_timed ~events_of:(events_of {rule with collapse_calls=Some 5})
+  let qubit_of w=if Source_events.ppm_ancilla w then None else Some (w lsr 1) in
+  let staged=verify_timed ~events_of:(events_of {rule with collapse_calls=Some 5}) ~qubit_of ~lean:true
     ~describe:surface_ppm_description ~point ~arrays ~unknown_tables ppm_paper source in
-  let refined=verify_timed ~events_of:(events_of rule) ~describe:surface_ppm_description
+  let refined=verify_timed ~events_of:(events_of rule) ~describe:surface_ppm_description ~qubit_of ~lean:true
     ~point ~arrays ~unknown_tables ppm_paper source in
   let runtime j=Yojson.Safe.Util.(j |> member "schedule" |> member "runtime" |> member "exact_ns" |> to_string |> Q.of_string) in
   let before=runtime baseline and after=runtime refined and capped=runtime with_caps
   and middle=runtime staged in
+  let qubits j=Yojson.Safe.Util.(j |> member "schedule" |> member "logical_qubits"
+    |> member "peak_logical_qubits" |> to_int) in
+  let logical_qubits=qubits baseline and ppm_qubits=qubits refined in
   `Assoc[
     "status",text "OCAML_CHECKED_CONDITIONAL_PPM_TEMPLATE_REFINEMENT";
     "paper",text logical.paper;
@@ -925,9 +1048,189 @@ let verify_surface_ppm ~root ~point ~arrays ~unknown_tables (logical:timed_paper
       "increment",Gap_attribution.quantity (Q.sub after before);
       "percent_of_logical_runtime",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before));
       "cap_sensitivity",Gap_attribution.quantity (Q.sub capped before);
+      "logical_qubits",`Assoc[
+        "from",`Int logical_qubits;"to",`Int ppm_qubits;
+        "increment",`Int (ppm_qubits-logical_qubits);
+        "percent_of_logical_qubits",`Float (100.0*.float_of_int (ppm_qubits-logical_qubits)/.float_of_int logical_qubits);
+        "autoccz_templates_only",`Int (qubits staged)];
       "staged",`Assoc[
         "autoccz_templates_only_runtime",Gap_attribution.quantity middle;
         "autoccz_increment",Gap_attribution.quantity (Q.sub middle before);
         "seven_t_increment",Gap_attribution.quantity (Q.sub after middle);
         "scope",text "Two measured steps: first only AutoCCZ templates replace their logical Toffoli service (each seven-T Toffoli keeps its logical duration and factory draw), then the seven-T templates too. The split depends on this order."];
       "scope",text "Matched: same workload, input, macros, barriers, factories, guards and budgets; the logical baseline differs from the published logical row only by dropping the Toffoli-level caps. Only each Toffoli's service changes, from its logical duration to its installed template's events."]]
+
+(* ------------------------------------------------------------------------ *)
+(* QEC continuation of a checked timed logical schedule, on the installed
+   .qec that the VM-validated System listing compiles. Every step keeps the
+   workload, input, macros, barriers and guard policy, and changes one
+   service: first only the Toffoli requests are implemented (PPM-level
+   times), then every QEC operation, then the machine's round times, then
+   magic states on demand. *)
+
+type qec_machine = {
+  merge_round_ns : Q.t;       (* one round of a merge with a logical ancilla *)
+  data_round_ns : Q.t;        (* one round of a data block *)
+  decoder_latency_ns : Q.t;
+  magic_latency_ns : Q.t;
+  factories : int;
+}
+
+(* The runtime a listing declares for one of its round gadgets:
+   `spec NAME:` followed by `resource { ... runtime: N ns ...}`. *)
+let listing_spec_runtime listing name =
+  let key="spec "^name^":\n" in
+  let rec find i = if i+String.length key>String.length listing then fail ("listing has no spec "^name)
+    else if String.sub listing i (String.length key)=key && (i=0 || listing.[i-1]='\n') then i+String.length key
+    else find (i+1) in
+  let start=find 0 in
+  let close=String.index_from listing start '}' in
+  let body=String.sub listing start (close-start) in
+  let field="runtime: " in
+  let rec at i = if i+String.length field>String.length body then fail ("spec "^name^" declares no runtime")
+    else if String.sub body i (String.length field)=field then i+String.length field else at (i+1) in
+  let i=at 0 in
+  let j=ref i in
+  while !j<String.length body && body.[!j]>='0' && body.[!j]<='9' do incr j done;
+  if !j=i || String.sub body !j (min 3 (String.length body - !j))<>" ns" then fail ("spec "^name^": runtime is not in ns");
+  Q.of_string (String.sub body i (!j-i))
+
+(* Round times are the round gadgets' runtimes in the VM-validated listing;
+   latencies and the factory count are the machine the VM was given. *)
+let qec_machine_of ~vm ~listing ~merge_round ~data_round =
+  let open Yojson.Safe.Util in
+  let machine name=vm |> member "machine" |> member name |> member "value" |> to_int in
+  {merge_round_ns=listing_spec_runtime listing merge_round;
+   data_round_ns=listing_spec_runtime listing data_round;
+   decoder_latency_ns=Q.of_int (machine "decoder_latency_ns");
+   magic_latency_ns=Q.of_int (machine "magic_state_latency_ns");
+   factories=machine "factories"}
+
+type qec_step = { step : string; description : string; contract : Source_events.contract;
+  classify : template:bool -> string -> int; change : string }
+
+let verify_qec_chain ?data_families ?data_base ~point ~arrays ~unknown_tables ~(machine:qec_machine)
+    (logical:timed_paper) (source:Prog.prog_file) (qec:Qec_ast.qec_file) =
+  let spec=surface_ppm_of logical.paper in
+  let distance=Layer_profiles.distance (match logical.paper with
+    | "ge2021" -> Layer_profiles.GE2021 | "gidney2025" -> Layer_profiles.Gidney2025
+    | p -> fail ("no QEC continuation for "^p)) in
+  let tick_ns=Q.of_int 25 in
+  let ticks what q = let t=Q.div q tick_ns in
+    if not (Z.equal (Q.den t) Z.one) then fail (what^" is not a whole 25-ns tick"); Z.to_int (Q.num t) in
+  let service name ns = {Source_events.name;ticks=ticks name ns;capacity=None;ccz=false} in
+  let author=match logical.contract.factory with Some f -> f | None -> fail "logical schedule without factories" in
+  let author_period=Q.mul logical.contract.tick_ns (Q.of_int author.period) in
+  let stocked={Source_events.factories=author.factories;period=ticks "factory period" author_period} in
+  let draw={Source_events.name="factory_draw";ticks=0;capacity=None;ccz=true} in
+  let rounds_of gate = match String.index_opt gate ':' with
+    | Some i -> int_of_string (String.sub gate (i+1) (String.length gate-i-1)) | None -> 0 in
+  let kind gate = match String.index_opt gate ':' with
+    | Some i -> String.sub gate 0 i | None -> gate in
+  (* Abstract services: a joint measurement of d rounds takes the paper's
+     d-cycle joint time; a one-round readout and the reaction are those of
+     the PPM refinement. *)
+  let abstract=[|Source_events.ideal;service "joint_measurement_d_cycles" spec.joint_ns;
+    service "logical_readout" spec.readout_ns;service "measured_outcome_reaction" spec.reaction_ns;draw|] in
+  let abstract_class ~all ~template gate =
+    if not (all || template) then 0 else
+    match kind gate with
+    | "merge" | "extract" ->
+        if rounds_of gate<>distance then fail (Printf.sprintf "%s: rounds differ from d=%d" gate distance); 1
+    | "readout" -> if rounds_of gate<>1 then fail ("multi-round readout: "^gate); 2
+    | "decode" -> 3
+    | "magic" -> if gate="magic:T" then fail "T request inside a timed macro" else 4
+    | _ -> 0 in
+  let machine_services magic =
+    [|Source_events.ideal;
+      service "merge_rounds" (Q.mul (Q.of_int distance) machine.merge_round_ns);
+      service "data_rounds" (Q.mul (Q.of_int distance) machine.data_round_ns);
+      service "logical_readout_round" machine.data_round_ns;
+      service "decoder_latency" machine.decoder_latency_ns;magic|] in
+  let machine_class ~template:_ gate =
+    match kind gate with
+    | ("merge" | "extract") when rounds_of gate<>distance ->
+        fail (Printf.sprintf "%s: rounds differ from d=%d" gate distance)
+    | "merge" -> 1 | "extract" -> 2
+    | "readout" -> 3 | "decode" -> 4 | "magic" -> 5 | _ -> 0 in
+  let on_demand={Source_events.name="on_demand_magic_production";
+    ticks=ticks "magic latency" machine.magic_latency_ns;capacity=Some machine.factories;ccz=true} in
+  let steps=[
+    {step="ppm_toffoli_requests";
+     description="Only the events of each Toffoli request (its CCZ or AutoCCZ state, the merges, readouts and decodes on those blocks, and what reads their outcomes) take time, at the PPM refinement's joint, readout and reaction times; every other QEC operation is free.";
+     change="Toffoli service implemented by the request the QEC lowering installs";
+     contract={tick_ns;services=abstract;factory=Some stocked};classify=abstract_class ~all:false};
+    {step="qec_protocol";
+     description="Every merge, readout and decode of the installed QEC program takes the same abstract times.";
+     change="Clifford, fan-out and measurement work outside the Toffoli requests is timed";
+     contract={tick_ns;services=abstract;factory=Some stocked};classify=abstract_class ~all:true};
+    {step="qec_machine_rounds";
+     description="Merge, readout and decode take the machine's VM-checked round times and decoder latency; factories stay stocked as in the paper.";
+     change="Abstract cycle and reaction replaced by the machine's round time and decoder latency";
+     contract={tick_ns;services=machine_services draw;factory=Some stocked};classify=machine_class};
+    {step="qec_machine_magic_on_demand";
+     description="As before, but each magic request takes the machine's state latency and occupies one of its factories, as the VM charges; no state is produced ahead of its request.";
+     change="Stocked factories replaced by on-demand production with the machine's latency";
+     contract={tick_ns;services=machine_services on_demand;
+       factory=Some {factories=machine.factories;period=1}};classify=machine_class}] in
+  let qubit_of w=if Source_events.ppm_ancilla w then None else Some (w lsr 1) in
+  (* Each macro instance is extracted once; service 1 marks the events of a
+     Toffoli request, and each step assigns its own services. *)
+  let extracted=Hashtbl.create 32 in
+  let extract (m:timed_macro) arguments =
+    match Hashtbl.find_opt extracted (m.macro,arguments) with Some r -> r | None ->
+    let source_events=Source_events.extract {Source_events.unknown_tables;unitary_only=false;
+      event_limit=8_000_000;classify=(fun ~stack:_ gate -> if gate="CCX" then 1 else 0)}
+      ~arrays source ~gadget:m.macro ~arguments in
+    let toffolis=Array.fold_left (fun n (e:Source_events.event) -> if e.service=1 then n+1 else n) 0
+      source_events.events in
+    let x=Source_events.qec_extract ?data_families ?data_base ~unknown_tables ~arrays
+      ~classify:(fun ~template _ -> if template then 1 else 0) qec ~gadget:m.macro ~arguments in
+    let requests=Array.fold_left (fun n (e:Source_events.event) ->
+      if e.gate="magic:CCZ" || e.gate="magic:AutoCCZ" then n+1 else n) 0 x.events in
+    if requests<>toffolis then
+      fail (Printf.sprintf "%s: %d QEC Toffoli requests for %d source Toffolis" m.macro requests toffolis);
+    Printf.eprintf "QEC %s: %d events, %d requests, %d envelopes\n%!" m.macro (Array.length x.events) requests x.envelopes;
+    Hashtbl.add extracted (m.macro,arguments) (x,toffolis); (x,toffolis) in
+  let run (s:qec_step) =
+    let events_of m arguments =
+      let x,toffolis=extract m arguments in
+      {x with events=Array.map (fun (e:Source_events.event) ->
+        {e with service=s.classify ~template:(e.service=1) e.gate}) x.events},toffolis in
+    (* The author budgets, in the steps' finer ticks. *)
+    let ratio=Q.div logical.contract.tick_ns s.contract.tick_ns in
+    if not (Z.equal (Q.den ratio) Z.one) then fail "logical tick is not a whole number of QEC ticks";
+    let budgets=List.map (fun b -> {b with limit=b.limit*Z.to_int (Q.num ratio)}) logical.budgets in
+    let paper={logical with contract=s.contract;budgets} in
+    verify_timed ~events_of ~qubit_of ~lean:true ~describe:{surface_ppm_description with
+      status="OCAML_CHECKED_CONDITIONAL_QEC_EVENT_SCHEDULE";
+      scope="One complete source-program attempt. Barrier composition of independently checked event schedules of the installed QEC program's timed macros under the stated services; not an optimal schedule, a physical admission or a Lean timing proof."}
+      ~point ~arrays ~unknown_tables paper source in
+  let uncapped={logical with contract={logical.contract with
+    services=Array.map (fun (s:Source_events.service) -> {s with capacity=None}) logical.contract.services}} in
+  let baseline=verify_timed ~point ~arrays ~unknown_tables uncapped source in
+  let results=List.map (fun s -> s,run s) steps in
+  let runtime j=Yojson.Safe.Util.(j |> member "schedule" |> member "runtime" |> member "exact_ns" |> to_string |> Q.of_string) in
+  let _,chain=List.fold_left (fun (before,acc) ((s:qec_step),r) ->
+    let after=runtime r in
+    after,acc@[s.step,`Assoc[
+      "change",text s.change;"description",text s.description;
+      "schedule",Yojson.Safe.Util.member "schedule" r;
+      "services",Yojson.Safe.Util.member "services" r;
+      "author_budget_tests",Yojson.Safe.Util.member "author_budget_tests" r;
+      "latest_start_schedules",Yojson.Safe.Util.member "latest_start_schedules" r;
+      "checked_entry_transitions",Yojson.Safe.Util.member "checked_entry_transitions" r;
+      "increment",Gap_attribution.quantity (Q.sub after before);
+      "percent_of_previous",`Float (Gap_attribution.percent ~denominator:before (Q.sub after before))]])
+    (runtime baseline,[]) results in
+  `Assoc[
+    "status",text "OCAML_CHECKED_CONDITIONAL_QEC_CONTINUATION";
+    "paper",text logical.paper;
+    "machine",`Assoc[
+      "merge_round",Gap_attribution.quantity machine.merge_round_ns;
+      "data_round",Gap_attribution.quantity machine.data_round_ns;
+      "decoder_latency",Gap_attribution.quantity machine.decoder_latency_ns;
+      "magic_state_latency",Gap_attribution.quantity machine.magic_latency_ns;
+      "factories",`Int machine.factories];
+    "logical_without_caps",`Assoc["schedule",Yojson.Safe.Util.member "schedule" baseline];
+    "steps",`Assoc chain]

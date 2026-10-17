@@ -57,6 +57,14 @@ let extraction_cases () =
     gadget "n" ["q"] (CX_(Var "q"))] "m" [Record_origin] in
   require "parity reads" (z.events.(0).reads=[|0;1;2|]);
   require "placed call" (z.events.(1).quantum=[|12|] && z.calls=2);
+  (* Bounds over unavailable table cells, which may be any natural. *)
+  let iv e = interval ~arrays:(fun _ _ -> None) ~unknown:["T"] ["i",Known (const 2)] e in
+  let cell=Arr ("T",Var "i") in
+  require "table bit bounds" (iv (Mod (cell,Lit 4))=(0,Some 3));
+  require "monus of a bounded bit" (iv (Sub (Lit 1,Sub (Lit 1,Mod (cell,Lit 2))))=(0,Some 1));
+  require "unbounded table sum" (iv (Add (cell,Lit 1))=(1,None));
+  require "bit of a table cell past the machine integers"
+    (iv (Mod (Div (cell,Pow (Lit 2,Lit 2000)),Lit 2))=(0,Some 1));
   rejects "unitary mode refuses measurements" (fun () ->
     extract ~options:unitary_options [gadget "m" [] (CMeasure(Lit 0,Lit 0))] "m" [])
 
@@ -78,6 +86,25 @@ let schedule_cases () =
   (* capacity: three independent fast Toffolis, two slots *)
   let three=Array.init 3 (fun i -> event ~service:1 "CCX" [3*i;3*i+1;3*i+2]) in
   rejects "capacity" (fun () -> check c ~state:(ready 4) three [|0;0;0|]);
+  (* Ancilla lifetimes run from first start to last finish, half-open: odd
+     wires 1, 3 and 9 overlap at time 0; 3 and 7 meet 1 only at its end;
+     wire 5 is used for zero time and holds nothing. *)
+  let lc={tick_ns=Q.of_int 1000;services=[|ideal;{name="m";ticks=2;capacity=None;ccz=false}|];factory=None} in
+  let lives=[|event ~service:1 "M" [0;1];event ~service:1 "M" [2;3];event "X" [5];
+    event ~service:1 "M" [3;7];event ~service:1 "M" [9]|] in
+  let start=propose lc ~state:[||] lives in
+  require "ancilla schedule" (start=[|0;0;0;2;0|]);
+  let odd w=w land 1=1 in
+  require "peak live ancillas" ((check ~ancilla:odd lc ~state:[||] lives start).peak_ancillas=3);
+  require "no ancilla class" ((check lc ~state:[||] lives start).peak_ancillas=0);
+  require "delayed lifetimes overlap less"
+    ((check ~ancilla:odd lc ~state:[||] lives [|0;0;0;2;4|]).peak_ancillas=2);
+  (* Latest starts within the makespan; here they bunch four ancillas. *)
+  let late=latest lc lives ~makespan:4 in
+  require "latest starts" (late=[|2;0;4;2;2|]);
+  require "latest-start schedule is feasible" ((check ~ancilla:odd lc ~state:[||] lives late).peak_ancillas=4);
+  rejects "makespan below the dependency chain" (fun () -> latest lc lives ~makespan:3);
+  require "release times delay slack events" (propose ~release:late lc ~state:[||] lives=late);
   require "slot reuse at a finish" ((check c ~state:(ready 4) three [|0;0;2|]).makespan=4);
   require "proposal respects capacity" (propose c ~state:(ready 4) three=[|0;0;2|]);
   (* factory: one factory, period 5 *)
@@ -262,10 +289,62 @@ let template_stream_cases () =
      && Array.exists (fun e -> e.gate="toffoli" && e.service=5) collapsed.stream_events
      && collapsed.call_templates=1)
 
+(* A CCZ request on data block 0 (one teleport merge and one ancilla
+   readout), a correction merge guarded by that readout, and an unrelated
+   Clifford merge. *)
+let qec_cases () =
+  let open Qec_ast in
+  let b lo hi = {lo=Lit lo;hi=Lit hi} in
+  let data q k = {lfam="LogicData";patch=Lit q;logical=Lit 0;lkind=k;bound_depth=0;lsel=None} in
+  let anc a k = {(qec_logical_ancilla a) with lkind=k} in
+  let merge name t out = Stmt (MergeOp (t,Some {mty="Surface";mname=name;manc=b 0 1;
+    mcheck_anc=b 1 2;mout=out;mcommuting=true;mfan=None})) in
+  let extract name syn = Stmt (Extract (Lit 27,Some {eblk={fam=name;blk=Lit 0;log=Lit 0};
+    edst=syn;eblocks=2;eanc=None;eparents=None;ephase=None;erange=None})) in
+  let surgery name t out syn = [merge name t out;extract name syn;Stmt (Split (Some {sblk=name;yields=t}))] in
+  let seq xs = List.fold_left (fun a x -> Seq (a,x)) Skip xs in
+  let totals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 0} in
+  let bases=List.map (fun x -> FIdx x)
+    ["rv_database";"rv_ancillabase";"rv_logicalancillabase";"rv_synbase";"rv_recbase"] in
+  let file body={params=[];witness=[];codes=[];merged_decls=[];fsurgery=[];
+    gadgets=[{gname="t";gformals=FIdx "q"::bases @ [FFam ("Surface",Lit 8,"LogicData")];gbody=body;gtotals=totals;
+      grequires=[];gmagic_in=[]}];
+    prog_formals=[];prog_q=None;prog_c=None;prog_anc=None;body=Skip;ftotals=totals} in
+  let extract body = qec_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun ~template _ -> if template then 1 else 0) (file body) ~gadget:"t" ~arguments:[Value 3] in
+  let body=seq ([Stmt (Alloc (ALogical,b 0 3));Stmt (Magic (MCczState,Lit 1,Some (b 0 3)))]
+    @ surgery "M0" [data 0 Z;anc 0 Z] (b 0 2) (b 0 10)
+    @ [Stmt (Decode (Lit 27,Some (CRec,b 0 2)));
+       Stmt (MeasLogical (anc 1 X,b 2 3));Stmt (Decode (Lit 1,Some (CRec,b 2 3)));
+       Guard ([SelBits (CRec,b 2 3,0)],seq (surgery "M1" [data 1 Z;data 2 Z] (b 3 5) (b 10 20)))]
+    @ surgery "M2" [{(data 0 X) with patch=Var "q"};data 4 X] (b 5 7) (b 20 30)) in
+  let x=extract body in
+  let gates=Array.to_list (Array.map (fun e -> e.gate) x.events) in
+  require "QEC events" (gates=["request";"magic:CCZ";"merge:27";"decode:27";"readout:1";"decode:1";"merge:27";"merge:27"]);
+  require "Toffoli request events" (Array.map (fun e -> e.service) x.events=[|0;1;1;1;1;1;1;0|]);
+  let e=Array.sub x.events 1 7 in
+  require "request waits for the request's data blocks" (x.events.(0).quantum=[|0;2;4|]
+    && Array.mem x.events.(0).writes.(0) e.(0).reads);
+  require "state blocks are fresh odd wires" (Array.for_all (fun w -> w land 1=1) e.(0).quantum && Array.length e.(0).quantum=3);
+  require "data blocks are even wires" (e.(1).quantum.(0)=0 && e.(6).quantum=[|6;8|]);
+  require "decode reads the merge outcome" (Array.mem e.(1).writes.(0) e.(2).reads);
+  require "guard reads the settled readout" (Array.mem e.(4).writes.(0) e.(5).reads);
+  require "unguarded Clifford reads nothing" (e.(6).reads=[||]);
+  let start=propose {tick_ns=Q.of_int 1;services=[|ideal;{name="t";ticks=1;capacity=None;ccz=false}|];factory=None}
+    ~state:[||] x.events in
+  require "guarded merge waits for the readout's decode" (start.(6) > start.(5));
+  rejects "unallocated logical ancilla" (fun () -> extract (Stmt (MeasLogical (anc 0 X,b 0 1))));
+  rejects "multi-logical block" (fun () -> extract (Stmt (MeasLogical ({(data 0 Z) with logical=Lit 1},b 0 1))));
+  rejects "unsupported surgery" (fun () -> extract (Stmt (PpmRot {rneg=false;rcommuting=true;raxis=[data 0 Z];
+    rexp=Lit 3;rmagic=Lit 1;ranc=b 0 1;rbits=b 0 1;rrounds=Lit 27})));
+  rejects "source arity" (fun () -> qec_extract ~unknown_tables:[] ~arrays:(fun _ _ -> None)
+    ~classify:(fun ~template:_ _ -> 0) (file Skip) ~gadget:"t" ~arguments:[])
+
 let () =
   extraction_cases ();
   schedule_cases ();
   ppm_cases ();
   template_stream_cases ();
   composition_cases ();
+  qec_cases ();
   print_endline "source events: extraction envelopes, record hazards, capacity, factory supply and timed composition passed"
