@@ -8,7 +8,10 @@ coherent arithmetic proofs. The current proof checkpoint has four parts:
 - [Preparation](Preparation/README.md): the actual coset calls' coherent actions and the
   composition of both preparations with the control flip.
 - [Multiplication](ModExp/README.md): the actual two-pass loaded call's coherent marginal
-  action, derived from explicit geometry and table conditions.
+  action, derived from explicit geometry and table conditions. The parsed source now
+  supplies the modular table identity, its word bound and the unlookup identity. The
+  existing word map advances the ideal residue set on `GoodIx` coset indices; a
+  separate reference-residue theorem identifies the terminal modular label.
 - [Readout](Readout/README.md): projection of the actual recycled readout suffix, exact
   lowering, and its coherent two-outcome channel, including the record write and reset.
 
@@ -19,9 +22,11 @@ Its current validation outcome is recorded in
 The remaining work is to instantiate the arithmetic conditions at the single-piece paper
 parameters, prove the complete separation and fresh-record invariant, compose the recycled
 five-qubit-window schedule with its feedback rotations, and connect the recorded marginal
-to the intended factoring event. Table correctness, inverse bounds, approximation/error
-allocation, and input-size conditions need explicit instantiation. In particular an inverse
-congruence does not imply the canonical inverse bound required by the coset row.
+to the intended factoring event. Source table contents are identified, including the
+parsed nonnegative offset-exponent guard. Scalar geometry and input conditions still
+need instantiation, and the good-index word transition has not yet been composed with
+the full coherent channel and its bad-index approximation bound. The source also carries
+the canonical inverse bound; an inverse congruence alone would not imply it.
 
 This checkpoint is not a complete logical-algorithm correctness proof. The unprovided
 Appendix F Rust/QIR trace also prevents a trace-equality claim. Neither a successful parse

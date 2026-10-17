@@ -3,12 +3,12 @@
   "scope": "Source/generated-stage identity only; not a semantic or resource verdict",
   "stages": {
     "Beverland2022.prog": {
-      "joined_utf8_sha256": "24a83e4b6cc53dc778b946d1ec5faec44768fbab1496a9b103b2f8eef3ce9a18",
-      "joined_utf8_bytes": 7958
+      "joined_utf8_sha256": "1f7c577b36b26e1c28ca6c04547e50de23c140dccefc8c37c0369e33247172c4",
+      "joined_utf8_bytes": 8001
     },
     "Beverland2022.qppm": {
-      "joined_utf8_sha256": "873efd6680aac7f4123be8faf13946c03c95c260f741d29dbd478548ce6e309d",
-      "joined_utf8_bytes": 167593
+      "joined_utf8_sha256": "a40d96b69368c847fadf19af4ade641ad584f4f2ae09d53438c658969f0829c5",
+      "joined_utf8_bytes": 167627
     },
     "Beverland2022.qec": {
       "joined_utf8_sha256": "122c5fa28530fd0bd211cee760f0b17f4b1396547d1797b1e80181f341f4314c",
@@ -349,5 +349,6 @@
       "utf8_sha256": "0fc79b22f09ea17a03b1b321e197b8873c9543cb9b767b7fe938dc532276c2c0"
     }
   ],
-  "include_resolution": "All authored use paths are relative to the logical stage parent directory, FormalRV/Audit/Beverland2022; imported_sources records their canonical repository paths."
+  "include_resolution": "All authored use paths are relative to the logical stage parent directory, FormalRV/Audit/Beverland2022; imported_sources records their canonical repository paths.",
+  "arithmetic_domain": "The authored source explicitly requires a canonical Ninv and 2^(nA-ehL) <= (N-1)//2; these are source/QPPM obligations, not program-level QEC admission conditions."
 }

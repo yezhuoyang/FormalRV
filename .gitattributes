@@ -19,6 +19,8 @@
 /FormalRV/Audit/Beverland2022/*.prog/** -text
 /FormalRV/Audit/Beverland2022/*.qppm/** -text
 /FormalRV/Audit/Beverland2022/*.qec/** -text
+/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/*.qppm/** -text
+/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/*.qec/** -text
 /FormalRV/Audit/Pinnacle/*.prog/** -text
 /FormalRV/Audit/Pinnacle/*.qppm/** -text
 /FormalRV/Audit/Pinnacle/*.qec/** -text

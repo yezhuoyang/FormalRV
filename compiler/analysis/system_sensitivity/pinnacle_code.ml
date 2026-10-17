@@ -261,6 +261,7 @@ let expansion_edges vertices base budget =
 
 type seed_gadget = {
   code : Code.block; seed : Code.oper; vertices : int array;
+  vertex_data : Code.oper array;
   base_edges : (int * (int * int)) list; extra_edges : (int * int) list;
   edges : (int * int) list; parent_checks : Code.oper list;
   vertex_checks : Code.oper list; gauge_checks : Code.oper list;
@@ -296,7 +297,9 @@ let gadget_from_edges (block : Code.block) seed vertices base_edges extra_edges 
       List.map (fun e -> block.n+e,Code.PX) (A.ones count row)}) incidence in
   let gauge_checks=List.map (fun row -> Code.uniform Code.PZ
       (List.map ((+) block.n) (A.ones count row))) (A.null_space count incidence) in
-  {code=block;seed;vertices;base_edges;extra_edges;edges;parent_checks;vertex_checks;gauge_checks;
+  let vertex_data=Array.map(fun q -> Code.uniform
+    (Option.get(Code.letter_at seed q)) [q])vertices in
+  {code=block;seed;vertices;vertex_data;base_edges;extra_edges;edges;parent_checks;vertex_checks;gauge_checks;
    data_qubits=block.n+count;
    physical_qubits=block.n+count+List.length parent_checks+width+List.length gauge_checks}
 
@@ -308,12 +311,40 @@ let make_seed_gadget (c : Pinnacle.code) (block : Code.block) seed =
   let extra_edges=expansion_edges width (List.map snd base_edges) budget in
   gadget_from_edges block seed vertices base_edges extra_edges
 
+let check_measurement_algebra g =
+  let refuse s=invalid_arg ("Pinnacle measurement algebra: "^s) in
+  let n=g.data_qubits and checks=g.parent_checks@g.vertex_checks@g.gauge_checks in
+  if Array.length g.vertex_data<>Array.length g.vertices then refuse "wrong vertex data dimension";
+  if g.physical_qubits<>n+List.length checks then refuse "incorrect physical footprint";
+  let rank,consistent=Code.symplectic_analysis n checks in
+  if not consistent then refuse "inconsistent signed stabilizer group";
+  List.iter (fun p -> if not (List.for_all (Code.commutes p) checks)
+    then refuse "noncommuting checks") checks;
+  if rank<>n-g.code.k+1 then refuse "merged code has the wrong rank";
+  let product=A.mk n in
+  List.iter (fun op -> A.mul_into product (A.of_oper n op)) g.vertex_checks;
+  if not (A.equal product (A.of_oper n g.seed)) then refuse "vertex parity is not the target operator";
+  let rows=List.map (fun op -> A.row_bits n (A.of_oper n op)) checks in
+  let ancilla_cols=List.init (n-g.code.n) (fun i -> g.code.n+i)
+    |> List.concat_map (fun i -> [i;n+i]) in
+  let data_only=A.eliminate_on rows ancilla_cols in
+  let base=List.map (fun op -> A.row_bits n (A.of_oper n op)) g.code.stabs in
+  let target=A.row_bits n (A.of_oper n g.seed) in
+  let expected=A.rank (target::base) (2*n) in
+  if A.rank (data_only@base) (2*n)<>expected ||
+     A.rank (target::data_only@base) (2*n)<>expected then
+    refuse "merged checks measure additional logical information";
+  if List.length g.gauge_checks<>List.length g.edges-Array.length g.vertices+1 then
+    refuse "gadget cycle space has the wrong dimension"
+
 let check_gadget_algebra g =
   let refuse s=invalid_arg ("Pinnacle seed gadget: "^s) in
   let n=g.data_qubits and checks=g.parent_checks@g.vertex_checks@g.gauge_checks in
   let vertices,base_edges=seed_graph g.code g.seed in
   if g.vertices<>vertices || g.base_edges<>base_edges ||
      g.edges<>List.map snd base_edges@g.extra_edges then refuse "graph descriptor differs from physical seed incidence";
+  if g.vertex_data<>Array.map(fun q->Code.uniform (Option.get(Code.letter_at g.seed q))[q])vertices then
+    refuse "vertex data differs from seed";
   let edge_count=List.length g.edges and width=Array.length vertices in
   if n<>g.code.n+edge_count || List.length g.parent_checks<>List.length g.code.stabs ||
      List.length g.vertex_checks<>width then refuse "wrong physical check dimensions";
@@ -333,26 +364,7 @@ let check_gadget_algebra g =
   if Code.symplectic_rank n g.gauge_checks<>edge_count-width+1 then refuse "cycle checks are not independent";
   if g.physical_qubits<>n+List.length checks then refuse "incorrect physical footprint";
 
-  let rank,consistent=Code.symplectic_analysis n checks in
-  if not consistent then refuse "inconsistent signed stabilizer group";
-  List.iter (fun p -> if not (List.for_all (Code.commutes p) checks)
-    then refuse "noncommuting checks") checks;
-  if rank<>n-g.code.k+1 then refuse "merged code has the wrong rank";
-  let product=A.mk n in
-  List.iter (fun op -> A.mul_into product (A.of_oper n op)) g.vertex_checks;
-  if not (A.equal product (A.of_oper n g.seed)) then refuse "vertex parity is not the seed operator";
-  let rows=List.map (fun op -> A.row_bits n (A.of_oper n op)) checks in
-  let ancilla_cols=List.init (n-g.code.n) (fun i -> g.code.n+i)
-    |> List.concat_map (fun i -> [i;n+i]) in
-  let data_only=A.eliminate_on rows ancilla_cols in
-  let base=List.map (fun op -> A.row_bits n (A.of_oper n op)) g.code.stabs in
-  let target=A.row_bits n (A.of_oper n g.seed) in
-  let expected=A.rank (target::base) (2*n) in
-  if A.rank (data_only@base) (2*n)<>expected ||
-     A.rank (target::data_only@base) (2*n)<>expected then
-    refuse "merged checks measure additional logical information";
-  if List.length g.gauge_checks<>List.length g.edges-Array.length g.vertices+1 then
-    refuse "gadget cycle space has the wrong dimension"
+  check_measurement_algebra g
 
 let check_seed_gadget g =
   check_gadget_algebra g;
@@ -434,12 +446,12 @@ let split_frame g =
   let preserved=List.map product(A.null_space (2*g.code.k) [A.bits_of (2*g.code.k) anti]) in
   let incidence=List.init(Array.length g.vertices)(fun v -> A.bits_of edge_count
     (List.mapi(fun e pair->e,pair) g.edges
-     |> List.filter_map(fun(e,(a,b))->if a=v || b=v then Some e else None))) in
+     |> List.filter_map(fun(e,(a,b))->if (a=v) <> (b=v) then Some e else None))) in
   let solver=A.solver edge_count incidence in
   let readout_masks=List.map(fun row ->
-    let flips=Array.to_list(Array.mapi(fun v q ->
-      let p=A.mk n in A.add_letter p q (Option.get(Code.letter_at g.seed q));
-      v,not(A.commute row p)) g.vertices)
+    let flips=Array.to_list(Array.mapi(fun v op ->
+      let p=A.of_oper n op in
+      v,not(A.commute row p)) g.vertex_data)
       |> List.filter_map(fun(v,flip)->if flip then Some v else None) in
     match solver.solve flips with Some z->A.ones edge_count z
       | None->failwith "Pinnacle split: centralizer row has no edge lift") preserved in
@@ -461,9 +473,9 @@ let split_frame g =
   if Array.exists((=) (-1))parents then failwith "Pinnacle split: disconnected graph";
   let corrections=Array.init edge_count(fun _->A.mk n) in
   for v=1 to width-1 do
-    let q=g.vertices.(v) and u=ref v in
+    let letter=A.of_oper n g.vertex_data.(v) and u=ref v in
     while !u<>0 do
-      A.add_letter corrections.(tree_edges.(!u)) q (Option.get(Code.letter_at g.seed q));
+      A.mul_into corrections.(tree_edges.(!u)) letter;
       u:=parents.(!u)
     done
   done;
@@ -498,19 +510,19 @@ let check_split_frame g frame =
   (* All possible noiseless readout words are the incidence row space:
      the Z-cycle checks start and remain +1. Checking its generators
      checks every compatible word, with no probabilistic sampling. *)
-  Array.iteri(fun vertex q ->
-    let word=List.mapi(fun e (a,b)->e,(a=vertex||b=vertex))g.edges
+  Array.iteri(fun vertex op ->
+    let word=List.mapi(fun e (a,b)->e,((a=vertex)<>(b=vertex)))g.edges
       |> List.filter_map(fun(e,present)->if present then Some e else None) in
     let correction=A.mk n in
     List.iter(fun e->A.mul_into correction(List.nth frame.corrections e))word;
-    let letter=A.mk n in A.add_letter letter q (Option.get(Code.letter_at g.seed q));
+    let letter=A.of_oper n op in
     List.iter(fun stab->
       let p=A.of_oper n stab in
       if A.commute correction p<>A.commute letter p then refuse "split does not restore parent codespace")g.code.stabs;
     List.iter2(fun row mask ->
       let sign=List.fold_left(fun p e->p<>List.mem e mask) false word in
       if not(A.commute row correction)<>sign then refuse "readout correction has wrong logical sign")
-      frame.preserved frame.readout_masks)g.vertices
+      frame.preserved frame.readout_masks)g.vertex_data
 
 (* Prepare graph edges, measure all merged checks, split by Z readout,
    and restore every surviving logical sign. Decode is an explicit service

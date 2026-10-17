@@ -1,0 +1,11 @@
+spec geSubRunway:
+  ∀α .
+  requires  0 < cm  ∧  cm ≤ n  ∧  rBase + cm ≤ uBase  ∧  uBase + n ≤ addBase
+  ∧  addBase + n + 1 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, n + 1, 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+  * |setReg(setReg(z, addBase, n + 1, 0), uBase, n,
+  (getReg(z, uBase, n) - getReg(z, rBase, cm))%2^n)⟩_q[0, dim) }}
+  outcomes  none
+  resource   { meas: cm·6+(n·172+n·172+cm·6), frame: n+(cm·8+(n·180+n·180+(cm·8+n))), magicT: n·14+n·14, synthEps: 0 }
+

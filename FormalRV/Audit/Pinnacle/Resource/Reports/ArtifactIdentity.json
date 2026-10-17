@@ -20,7 +20,7 @@
   "mapping_implementation": [
     {
       "path": "compiler/lib/prog_to_qppm/map_inline.ml",
-      "normalized_lf_utf8_sha256": "b2359a7a50cce4c14d592b385dbd4b8c218588211b369ca9da214772aba58069"
+      "normalized_lf_utf8_sha256": "ec34f72ea549e957be7f106920d24775f3ea0b226eeefbe0d2468857029014ee"
     },
     {
       "path": "compiler/lib/prog_to_qppm/jones_toffoli.ml",
@@ -37,7 +37,8 @@
     "visited_ast_nodes": 1863,
     "toffoli_form": "Jones four-T scoped helper, explicit YPlus/reset and private M outcomes; mathematical primitive proved, OCaml rewrite/relocation not kernel-certified",
     "command": "prepare_mapped_qppm FormalRV/Audit/Pinnacle/Pinnacle.prog --jones -o FormalRV/Audit/Pinnacle/Pinnacle.qppm",
-    "workspace_boundary": "Source reserved Jones slot is not reused by helper; no exact paper workspace claim."
+    "workspace_boundary": "Source reserved Jones slot is not reused by helper; no exact paper workspace claim.",
+    "scope_admission": "Direct/transitive ambient scalar captures are refused before alpha-renaming, including retained affine calls. The installed Pinnacle source passes this scope admission with the same 169 calls and 1863 nodes."
   },
   "full_qec_stage": null,
   "system_stage": null,

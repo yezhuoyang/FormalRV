@@ -1,0 +1,10 @@
+spec copyWindowTo:
+  ∀α .
+  requires  0 < w
+  ∧  (∀ i < w . ∀ i2 < w . copySrc(w, yBase, j, i) ≠ copyTgt(addrBase, i2))
+  ∧  copySrc(w, yBase, j, w) ≤ dim  ∧  copyTgt(addrBase, w) ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z) * |copyWindow(w, z, w, yBase, j, addrBase)⟩_q[0, dim) }}
+  outcomes  none
+  resource   { meas: w·6, frame: w·8, magicT: 0, synthEps: 0 }
+

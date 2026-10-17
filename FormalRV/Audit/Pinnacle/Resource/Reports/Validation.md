@@ -18,12 +18,15 @@ input snapshot.
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
 | Lean source checks | The prior joint target build passed (3,726 jobs). Fresh direct checks of both parsed source-binding modules pass in the isolated checkpoint. Jones primitive target builds separately; complete paper correctness remains open |
 | Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |
-| Map regressions | Measured-adder placements, record addresses, nested scope, shadowed globals, affine identity and explicit refusals pass; no general Lean pass theorem |
+| Map regressions | Measured-adder placements, record addresses, nested scope, ambient-capture refusals, affine identity and explicit refusals pass; no general Lean pass theorem |
 | Jones four-T | Exact coherent primitive proved in Lean with standard axioms only; 16 source Kraus columns, 256 reset/composition branches, four-T accounting, private helper allocation and a missing-correction negative control pass. Compiler rewriting/relocation is not kernel-certified |
 | Compact measured lookup | 10,240 signed Kraus-column cases pass; widths 1–8 count/space checks and a missing-phase negative control pass; no general lookup theorem |
 | Finite GB code catalog | Five actual code families; sparse published cyclic seeds at distances 6, 10, 16 and 24; complete logical pairing/orbit checks pass |
 | Sparse gadgets | All 12 distance-10/16/24 seed gadgets pass exact expansion, commutation, signed rank and target-parity checks within the paper's footprints |
 | Disjoint bridges | Added physical footprints 19/31/51; merged checks and split recovery pass |
+| Overlapping logical Paulis | Signed up-to-four-seed composition, physical contractions, parent codespace and all surviving logical observables checked for actual distance-10/16/24 families; wrong-sign and contraction mutations rejected |
+| Composed graph boundary | Exact seed cuts and chain dynamic programming establish the stated distance-thresholded boundary bound; this is not a code-distance or noisy fault-tolerance theorem |
+| Installed logical readout | `LogicalPaulis.json` records the installed QPPM fingerprint and explicit grounding of its direct `gQftStage` data readout; 560 physical check rows pass C2 validation. This is one actual program node, not the full QFT or algorithm |
 | Physical measurement units | Existing C2 check-circuit validation, every-round syndrome addresses, exact returned parity and codespace/logical recovery pass; corruption controls rejected |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Full QEC/System/VM chain | Open; no full `.qec`, `.sysprog` or VM verdict |
@@ -34,6 +37,13 @@ Its detailed paper-root inventory is fixed to the four older audits; the two
 new roots were separately inspected for the same organization. Stored VM
 receipts examined by that layout check were not re-executed, and are not
 Pinnacle results.
+
+The source map normalizer now refuses a confirmed scope mismatch: a callee's
+unpassed scalar reads are evaluated in the caller environment by the Lean source
+semantics. Alpha-renaming must not turn a shadowed caller value into a global value.
+Direct, transitive and retained-affine capture cases are rejected before rewriting;
+explicit parameter passing remains supported. The installed Pinnacle source passes
+this guard, with the same 169 inlined calls and 1,863 visited nodes.
 
 The generated logical stage now uses a scoped four-T Jones helper, with explicit
 stabilizer preparation, reset, and private measurement outcomes. The mathematical
@@ -57,7 +67,8 @@ rates are insufficient to manufacture a complete deterministic machine contract.
 
 Reproduction entry points, using the repository OCaml 5 environment, are
 `map_inline_cases.exe`, `pinnacle_lookup_cases.exe`, `jones_toffoli_cases.exe`,
-`pinnacle_code_cases.exe -- --gadgets`, and `export_pinnacle_codes.exe` under
+`pinnacle_code_cases.exe --gadgets`, `pinnacle_pauli_cases.exe --full`,
+`export_pinnacle_codes.exe`, and `export_pinnacle_pauli.exe` under
 `compiler/analysis/system_sensitivity`. The semantic guide gives source generation
 and Lean build commands; the QEC guide gives export commands and precise scope.
 Generated stages must be read through the shared program-stage readers.

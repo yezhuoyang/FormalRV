@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events source_branch cx_layer_profile logical_schedule verification_scope shot_count pinnacle pinnacle_code)
+ (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events source_branch cx_layer_profile logical_schedule verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -135,3 +135,27 @@
  (modules jones_toffoli_cases)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile))
+
+(test
+ (name pinnacle_pauli_cases)
+ (modules pinnacle_pauli_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(executable
+ (name export_pinnacle_pauli)
+ (modules export_pinnacle_pauli)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile yojson))
+
+(test
+ (name beverland_psspc_cases)
+ (modules beverland_psspc_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+(executable
+ (name prepare_beverland_psspc)
+ (modules prepare_beverland_psspc)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile yojson))

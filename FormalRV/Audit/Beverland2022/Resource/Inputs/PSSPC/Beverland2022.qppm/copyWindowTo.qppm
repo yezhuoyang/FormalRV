@@ -1,0 +1,26 @@
+gadget copyWindowTo(w, yBase, j, addrBase):
+  for 0 <= i < w:
+    prepare |Y+> -> anc[0+0+i·3+0]
+    measure Z q[yBase+j·w+i] X q[addrBase+i] Z anc[0+0+i·3+0] -> m[i·6]
+    measure X anc[0+0+i·3+0] -> m[i·6+1]
+    when m[i·6]:
+      frame Z q[yBase+j·w+i] X q[addrBase+i]
+    when m[i·6+1]:
+      frame Z q[yBase+j·w+i] X q[addrBase+i]
+    prepare |Y+> -> anc[0+0+i·3+1]
+    measure Z q[yBase+j·w+i] Z anc[0+0+i·3+1] -> m[i·6+2]
+    measure X anc[0+0+i·3+1] -> m[i·6+2+1]
+    when m[i·6+2]:
+      frame Z q[yBase+j·w+i]
+    when m[i·6+2+1]:
+      frame Z q[yBase+j·w+i]
+    frame Z q[yBase+j·w+i]
+    prepare |Y+> -> anc[0+0+i·3+2]
+    measure X q[addrBase+i] Z anc[0+0+i·3+2] -> m[i·6+4]
+    measure X anc[0+0+i·3+2] -> m[i·6+4+1]
+    when m[i·6+4]:
+      frame X q[addrBase+i]
+    when m[i·6+4+1]:
+      frame X q[addrBase+i]
+    frame X q[addrBase+i]
+

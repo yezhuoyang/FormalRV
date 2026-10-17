@@ -1,0 +1,14 @@
+spec geUnfoldOne:
+  ∀α .
+  requires  0 < cm  ∧  rBase + cm ≤ accBase  ∧  accBase + cm + 1 ≤ zPos  ∧  zPos < addBase
+  ∧  addBase + cm + 2 ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, addBase, cm + 2, 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . α(z)
+  * |setReg(setReg(setReg(z, addBase, cm + 2, 0), accBase, cm,
+  (getReg(z, accBase, cm) + 2^cm*bit(z, zPos) - getReg(z, rBase, cm))
+  %2^(cm + 1)%2^cm),
+  zPos, 1, (getReg(z, accBase, cm) + 2^cm*bit(z, zPos) - getReg(z, rBase, cm))
+  %2^(cm + 1) >> cm)⟩_q[0, dim) }}
+  outcomes  none
+  resource   { meas: 18+(cm·6+((cm+1)·172+(cm+1)·172+(cm·6+18))), frame: 24+(cm+1+(cm·8+((cm+1)·180+(cm+1)·180+(cm·8+(cm+1+24))))), magicT: (cm+1)·14+(cm+1)·14, synthEps: 0 }
+

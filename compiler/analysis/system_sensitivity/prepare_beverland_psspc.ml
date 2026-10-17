@@ -1,0 +1,45 @@
+open Formalrv_compile
+
+let () = try
+  let source=ref "" and report_path=ref "" and output=ref ""
+  and materialize=ref false and check=ref false in
+  Arg.parse ["--report",Arg.Set_string report_path,"write the transformation report";
+    "-o",Arg.Set_string output,"generated QPPM stage";
+    "--materialize-boundaries",Arg.Set materialize,"retain explicitly reported unresolved Cliffords";
+    "--check",Arg.Set check,"compare the existing generated stage exactly"]
+    (fun path -> if !source<>"" then failwith "exactly one source is required" else source:=path)
+    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--check]";
+  let source= !source and report_path= !report_path in
+  if not (Filename.check_suffix source ".prog") then failwith "expected a .prog source";
+  if report_path="" then failwith "--report is required";
+  if !output<>"" && not(Filename.check_suffix !output ".qppm") then failwith "output must be a .qppm stage";
+  let source_before=Artifact_io.read_file source in
+  let expanded_before=Progc.load_prog source in
+  let target_before=if !output="" then None else Artifact_io.read_optional !output in
+  let result,contents=Beverland_psspc.compile source in
+  if Progc.load_prog source<>expanded_before then failwith "source include closure changed";
+  let fields=match Beverland_psspc.report_json result with `Assoc fields -> fields
+    | _ -> assert false in
+  Yojson.Safe.to_file report_path (`Assoc ([
+    "authored_source",`String source;
+    "expanded_source_md5",`String (Verification_scope.digest expanded_before);
+    "generated_qppm_md5",`String (Verification_scope.digest contents);
+    "generated_qppm_bytes",`Int (String.length contents)] @ fields));
+  Printf.printf "External synthesis delegated %d static T sites; compile-time frame pass absorbed %d quarters and materialized %d.\n"
+    result.delegated_sites result.frame_report.absorbed result.frame_report.materialized;
+  let write () = if !output<>"" then begin
+    if !check then begin
+      if target_before<>Some contents then failwith "generated PSSPC stage differs";
+      Printf.printf "Exact regeneration passed: %s\n" !output
+    end else begin
+      Artifact_io.replace_if_unchanged ~source_path:source ~source_before
+        ~target_path:!output ~target_before ~contents ();
+      Printf.printf "Wrote compiler-generated stage: %s\n" !output
+    end
+  end in
+  match Beverland_psspc.require_eliminated result with
+  | Ok () -> write ();print_endline "No static data-quarter remainder; synthesis/layout/service obligations are separate."
+  | Error message -> Printf.eprintf "%s\n" message;
+      if !materialize then begin write ();print_endline "Residual Cliffords are executed; this is not the full paper PSSPC schedule." end
+      else exit 2
+with error -> Printf.eprintf "%s\n" (Printexc.to_string error);exit 1

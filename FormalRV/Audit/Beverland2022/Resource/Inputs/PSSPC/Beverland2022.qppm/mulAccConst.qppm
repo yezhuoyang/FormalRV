@@ -1,0 +1,4 @@
+gadget mulAccConst(bits, cst, srcBase, accBase, addBase):
+  for 0 <= i < bits:
+    ctrlAddConst(bits, (cst·2^(i)) mod 2^(bits), srcBase+i, accBase, addBase) @ id()
+

@@ -2,6 +2,7 @@ spec program:
   requires bits = 2048 ∧ g = 7 ∧ wExp = 5 ∧ wMul = 5
   ∧ 0 < cm ∧ cm < bits ∧ W = bits
   ∧ 0 < nA ∧ 0 < ehL ∧ ehL ≤ nA
+  ∧ 2^(nA - ehL) ≤ (N - 1)//2
   ∧ numMults = ceilDiv(nA + ehL, wExp)
   ∧ numWinMul = ceilDiv(bits + cm, wMul)
   ∧ numWin = numMults ∧ tSize = 2^(wExp + wMul)

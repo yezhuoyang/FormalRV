@@ -10,12 +10,12 @@
   },
   {
     "name": "Pinnacle audit implementation",
-    "paths": "FormalRV/Audit/Pinnacle/**, FormalRV/Targets/Pinnacle.lean, FormalRV/Examples/Pinnacle/**, compiler/analysis/system_sensitivity/{pinnacle,pinnacle_cases,pinnacle_reduction_cases,pinnacle_code,pinnacle_code_cases,export_pinnacle,export_pinnacle_codes}.ml",
+    "paths": "FormalRV/Audit/Pinnacle/**, FormalRV/Targets/Pinnacle.lean, FormalRV/Examples/Pinnacle/**, compiler/analysis/system_sensitivity/{pinnacle,pinnacle_cases,pinnacle_reduction_cases,pinnacle_code,pinnacle_code_cases,export_pinnacle,export_pinnacle_codes,pinnacle_pauli,pinnacle_pauli_cases,export_pinnacle_pauli}.ml",
     "status": "active",
     "level": "component",
-    "purpose": "Pinnacle v2 serial source family with compact banks and deferred phases, generated logical program, author-equation replay, and actual GB code family. Published sparse seeds, finite exact measurement/bridge algebra, expansion witnesses, and complete ideal physical measurement units are checked in pinnacle_code using existing C2 and scheduling APIs. Full source semantic composition, overlapping multi-seed operations, shared engine/memory integration, complete machine and VM admission remain open. Equation witnesses are separate from resource use of the new source.",
+    "purpose": "Pinnacle v2 serial source family with compact banks, deferred phases and generated four-T Jones logical program, author-equation replay and actual GB code family. Sparse seeds, overlapping up-to-four-seed logical Pauli measurements, signed parity, spectator recovery and ideal physical check units reuse existing C2 APIs. Exact graph cuts certify the stated distance-thresholded boundary bound, not merged-code distance or fault tolerance. The grounded QFT readout is linked to the installed QPPM fingerprint. Full semantic composition, complete algorithm placement, shared engine/memory integration, complete machine and VM admission remain open. Equation witnesses are separate from resource use of the source.",
     "add_here": "Extend the existing OCaml models and QEC branch using Code/Surgery_algebra/Sysc_expand; keep code distance, fault-tolerant extraction order, decoder and factory assumptions explicit. Put real source and generated full stages at the root only when faithful. No new syntax without user approval.",
-    "entry_points": "FormalRV/Audit/Pinnacle/README.md; FormalRV/Examples/Pinnacle/README.md; compiler/analysis/system_sensitivity/dune"
+    "entry_points": "FormalRV/Audit/Pinnacle/README.md; FormalRV/Examples/Pinnacle/README.md; compiler/analysis/system_sensitivity/dune; pinnacle_pauli_cases.exe --full; export_pinnacle_pauli.exe; FormalRV/Audit/Pinnacle/Resource/QEC/LogicalPaulis.json"
   },
   {
     "name": "Build targets",
@@ -1157,11 +1157,11 @@
   },
   {
     "name": ".qppm AST, reader and source analyses",
-    "paths": "compiler/lib/syntax/{qppm_ast,qppm_parse}.ml, compiler/lib/qppm_passes/{qppm_admission,qppm_scope,qppm_call_scope,qppm_effects,qppm_hygiene,qppm_specialize,grid_layers,ppm_transfer}.ml",
+    "paths": "compiler/lib/syntax/{qppm_ast,qppm_parse}.ml, compiler/lib/qppm_passes/{qppm_admission,qppm_scope,qppm_call_scope,qppm_effects,qppm_hygiene,qppm_specialize,grid_layers,ppm_transfer,pbc_frame}.ml",
     "status": "core",
-    "purpose": "Qppm_ast/Qppm_parse mirror QParamPPM/Ast+Parser. Admission/scope/effects/hygiene = S1 admit, shared by R1 and the Lower chain. Qppm_specialize (--specialize) and Grid_layers (--opt grid-layers) are .qppm->.qppm rewrites. Ppm_transfer is a library composition used only by 2 tests.",
+    "purpose": "Qppm_ast/Qppm_parse mirror QParamPPM/Ast+Parser. Admission/scope/effects/hygiene = S1 admit, shared by R1 and the Lower chain. Qppm_specialize (--specialize) and Grid_layers (--opt grid-layers) are .qppm->.qppm rewrites. Ppm_transfer is a library composition used only by 2 tests. Pbc_frame performs signed Clifford-frame transport through known PPM boundaries, conservatively materializing at unproved alias, scope, call or interface boundaries; it uses Surgery_algebra and has exhaustive small-width stabilizer/branch regression coverage, not a Lean traversal theorem.",
     "add_here": "",
-    "entry_points": "Qppm_parse, Qppm_admission.prepare, Qppm_ast.map_exprs",
+    "entry_points": "Qppm_parse, Qppm_admission.prepare, Qppm_ast.map_exprs; Pbc_frame.transform; compiler/analysis/system_sensitivity/beverland_psspc_cases.ml",
     "level": "component",
     "inventory": "ocaml-compiler"
   },
@@ -2224,18 +2224,18 @@
     "paths": "compiler/lib/prog_to_qppm/{map_inline,jones_toffoli}.ml, compiler/analysis/system_sensitivity/{map_inline_cases,jones_toffoli_cases,prepare_mapped_qppm}.ml",
     "status": "active",
     "level": "component",
-    "purpose": "Capture-avoiding normalization of existing non-affine MGen source placements by inlining. Reuses Prog substitution and production source checks, elaboration, PPM passes and assembly; leaves production progc unchanged. Bounded source-event regressions cover actual measured-adder wiring and record addresses. No Lean pass-correctness certificate yet; table maps, recursive mapped closures and oversized expansions are refused. Optional Jones lowering replaces Toffolis by a generated four-T helper using existing P6 scoped ancillas and M records; the helper explicitly prepares and resets scratch. The mathematical primitive is proved in Shor/JonesToffoli, while this OCaml rewriting/relocation has bounded regression checks, not a Lean compiler certificate.",
+    "purpose": "Capture-avoiding normalization of existing non-affine MGen source placements by inlining. Reuses Prog substitution and production source checks, elaboration, PPM passes and assembly; leaves production progc unchanged. Bounded source-event regressions cover actual measured-adder wiring and record addresses. No Lean pass-correctness certificate yet; table maps, recursive mapped closures and oversized expansions are refused. Optional Jones lowering replaces Toffolis by a generated four-T helper using existing P6 scoped ancillas and M records; the helper explicitly prepares and resets scratch. The mathematical primitive is proved in Shor/JonesToffoli, while this OCaml rewriting/relocation has bounded regression checks, not a Lean compiler certificate. Map normalization refuses direct or transitive ambient scalar captures by caller formals/loop binders before any alpha-renaming, including surviving affine calls; this preserves the existing dynamic environment boundary conservatively.",
     "add_here": "Extend this reusable normalization and its independent tests; do not add another source compiler or new map syntax.",
     "entry_points": "Map_inline.apply; analysis/system_sensitivity/prepare_mapped_qppm.exe SOURCE.prog -o OUTPUT.qppm; map_inline_cases.exe; prepare_mapped_qppm SOURCE.prog --jones -o OUTPUT.qppm; jones_toffoli_cases.exe"
   },
   {
     "name": "Beverland2022 audit implementation",
-    "paths": "FormalRV/Audit/Beverland2022/**, FormalRV/Targets/Beverland2022.lean",
+    "paths": "FormalRV/Audit/Beverland2022/**, FormalRV/Targets/Beverland2022.lean, compiler/analysis/system_sensitivity/{beverland_psspc,beverland_psspc_cases,prepare_beverland_psspc}.ml",
     "status": "active",
     "level": "component",
-    "purpose": "Public-evidence RSA2048 gate-based surface-code audit. Authored parametric recycled-window source reuses GE2021 member imports without carry runways. Generated logical and ordinary surface QEC stages are an explicit implementation lane, not a reproduction of the unavailable Appendix F Rust/PSSPC trace. Published counts are pinned separately; unknown algorithm parameters and machine services remain open. No full-paper resource VM admission. Semantic/Bindings transports the 41-gadget dependency closure; Preparation, ModExp and Readout establish coherent parsed-call and readout-suffix actions under explicit geometry/table premises. Complete recycled-loop composition and intended table contents remain open.",
+    "purpose": "Public-evidence RSA2048 gate-based surface-code audit. Authored parametric recycled-window source reuses GE2021 member imports without carry runways. Generated logical and ordinary surface QEC stages are an explicit implementation lane, not a reproduction of the unavailable Appendix F Rust/PSSPC trace. Published counts are pinned separately; unknown algorithm parameters and machine services remain open. No full-paper resource VM admission. Semantic/Bindings transports the 41-gadget dependency closure; Preparation, ModExp and Readout establish coherent parsed-call and readout-suffix actions under explicit geometry/table premises. Parsed source requirements identify T/Tbar, word bounds and the nonnegative exponent offset. Existing arithmetic gives a GoodIx scalar residue transition and a separate final reference-label equality; coherent recycled-loop composition, bad-index error transport and adaptive feedback remain open. The partial PSSPC lane delegates static T sites to external ancillas, transports proven Clifford frames using Pbc_frame and retains unresolved boundaries; generated QPPM/QEC, exact regeneration and negative controls are retained under Resource/Inputs/PSSPC and Resource/Reports. It does not implement full PSSPC packing or supply missing machine services.",
     "add_here": "Complete semantic composition using the checked source-reuse bindings, exact PSSPC mapping and complete machine inputs before claiming the Appendix F numerical point. Do not substitute inherited numeric parameters for undisclosed paper inputs.",
-    "entry_points": "FormalRV/Audit/Beverland2022/README.md; FormalRV.Targets.Beverland2022"
+    "entry_points": "FormalRV/Audit/Beverland2022/README.md; FormalRV.Targets.Beverland2022; prepare_beverland_psspc.exe; beverland_psspc_cases.exe; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/README.md"
   },
   {
     "name": "Compact measured power-product lookup",
