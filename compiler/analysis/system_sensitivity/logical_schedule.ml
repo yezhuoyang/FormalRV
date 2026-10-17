@@ -1634,6 +1634,7 @@ let verify_qec_program ?(lean=true) ?(unit_event_limit=8_000_000) ~point ~arrays
       add ("calls:"^unit_name) 1; add ("ticks:"^unit_name) r.makespan;
       Array.iteri (fun k (s:Source_events.service) -> add ("busy_ticks:"^s.name) r.service_busy.(k)) contract.services;
       add "ccz_requests" r.ccz_requests; add "dependency_only_ticks" r.dependency_makespan;
+      add "ancilla_ticks" r.ancilla_time;
       let receipt={factory=r.exit_state;ticks=Z.of_int r.makespan;counts= !counts;peak=r.peak_ancillas} in
       Hashtbl.add transitions (id,state) receipt; receipt in
     let result=Timed.run_plan ~reserve_one_sided:true ~allowed:["qec_toffoli_requests"] ~unattached:[]
@@ -1669,7 +1670,9 @@ let verify_qec_program ?(lean=true) ?(unit_event_limit=8_000_000) ~point ~arrays
           s.name,Gap_attribution.quantity (ns (total ("busy_ticks:"^s.name)))) contract.services));
         "logical_qubits",`Assoc[
           "program_qubits",`Int width;"peak_ancillas",`Int result.peak;
-          "peak_logical_qubits",`Int (width+result.peak)]];
+          "peak_logical_qubits",`Int (width+result.peak)];
+        (* Logical-ancilla block-time of the attempt, for its fault exposure. *)
+        "ancilla_block_time",Gap_attribution.quantity (ns (total "ancilla_ticks"))];
       "author_budget_tests",`List budgets;
       "latest_start_schedules_accepted",`Int !lean_accepted;
       "checked_entry_transitions",`Int (Hashtbl.length transitions)] in

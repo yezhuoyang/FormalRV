@@ -466,6 +466,8 @@ type receipt = {
      start of its first event to the finish of its last, half-open, so work
      of zero duration holds no qubit at this layer. *)
   peak_ancillas : int;
+  (* The sum of those lifetimes: the ticks for which ancillas live. *)
+  ancilla_time : int;
 }
 
 (* Independent validation of an arbitrary start-time certificate. *)
@@ -543,9 +545,10 @@ let check ?(ancilla=fun _ -> false) contract ~state events start =
   let level=ref 0 and peak_ancillas=ref 0 in
   List.iter (fun (_,d) -> level:= !level+d; peak_ancillas:=max !peak_ancillas !level)
     (List.sort compare marks);
+  let ancilla_time=Hashtbl.fold (fun _ (a,b) acc -> acc+max 0 (b-a)) lifetimes 0 in
   { makespan; exit_state; service_events=counts; service_busy=busy; peak;
     ccz_requests=List.length requests; dependency_makespan= !dependency_makespan;
-    peak_ancillas= !peak_ancillas }
+    peak_ancillas= !peak_ancillas; ancilla_time }
 
 (* The latest start of every event that keeps every dependency and finishes
    by [makespan], ignoring capacities and supply. Such a schedule holds each

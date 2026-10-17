@@ -1,7 +1,7 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events cx_layer_profile logical_schedule verification_scope)
+ (modules service_model gap_attribution layer_walk layer_program layer_profiles layer_lower source_events cx_layer_profile logical_schedule verification_scope shot_count)
  (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
@@ -70,3 +70,9 @@
  (modules sensitivity_cases)
  (modes byte)
  (libraries finite_service_sensitivity))
+
+(test
+ (name shot_count_cases)
+ (modules shot_count_cases)
+ (modes byte)
+ (libraries finite_service_sensitivity formalrv_compile yojson zarith))

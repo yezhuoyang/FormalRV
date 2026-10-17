@@ -610,6 +610,38 @@ let merge_paper_reports id left right =
     (List.length(List.filter(fun(_,j)->successful j)stages));
   `Assoc(metadata@["stages",`Assoc stages])
 
+(* The QEC program each surface-code continuation checks: the program the
+   VM-validated System listing compiles, its .qppm and inputs, the listing
+   (round gadgets) and the VM receipt (machine, location counts). *)
+type qec_paper = {
+  source_path : string; qppm_path : string; qec_path : string; input_path : string;
+  vm_path : string; listing_path : string;
+  check_qec : [ `Report of string | `Readme of string * string ];
+  rounds : string * string;
+  contract : point:(string * int) list -> Logical_schedule.timed_paper;
+  overrides : (string * int) list; extra : string list }
+
+let qec_program_paper root = function
+  | "ge2021" -> {source_path="FormalRV/Audit/GidneyEkera2021/GE2021.prog";
+      qppm_path="FormalRV/Audit/GidneyEkera2021/GE2021.qppm";
+      qec_path="FormalRV/Audit/GidneyEkera2021/GE2021.qec";
+      input_path="FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs";
+      vm_path="FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/vm.json";
+      listing_path="FormalRV/Audit/GidneyEkera2021/GE2021.sysprog";
+      check_qec=`Report "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/compile.report.json";
+      rounds=("surfaceRoundLogicalAncilla","surfaceRound");contract=Logical_schedule.ge2021_timed;
+      overrides=[];extra=[]}
+  | "gidney2025" -> {source_path="FormalRV/Audit/Gidney2025/Gidney2025.prog";
+      qppm_path="FormalRV/Audit/Gidney2025/Gidney2025.qppm";
+      qec_path="FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec";
+      input_path="FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs";
+      vm_path="FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json";
+      listing_path="FormalRV/Audit/Gidney2025/Gidney2025.sysprog";
+      check_qec=`Readme ("FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/README.md","a6fb7ae5");
+      rounds=("surfaceRoundLogicalAncilla__Surface","surfaceRound__Surface");contract=Logical_schedule.gidney2025_timed;
+      overrides=specialization root;extra=["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]}
+  | paper -> refuse ("no QEC program continuation for paper: "^paper)
+
 let () =
   if (Array.length Sys.argv>=6 && Array.length Sys.argv<=10) && Sys.argv.(1)="--verification-scopes" then begin
     let root=Sys.argv.(2) in
@@ -705,28 +737,126 @@ let () =
     Printf.eprintf "Checked surface PPM refinements (%s) saved to %s\n%!" Sys.argv.(2) output;
     exit 0
   end;
+  if Array.length Sys.argv=7 && Sys.argv.(1)="--expected-attempts" then begin
+    (* The printed shots line of each paper's .qppm, evaluated at the exposure
+       of every row of the checked chain and of the VM-validated System
+       listing (Shot_count). *)
+    let root=Sys.argv.(2) and output=Sys.argv.(6) in
+    let timed=Yojson.Safe.from_file Sys.argv.(3) and qecprog=Yojson.Safe.from_file Sys.argv.(4)
+    and cxppm=Yojson.Safe.from_file Sys.argv.(5) in
+    let open Yojson.Safe.Util in
+    let ns j=j |> member "exact_ns" |> to_string |> Q.of_string in
+    let runtime s=s |> member "runtime" |> ns in
+    let read path=Artifact_io.read_file (Filename.concat root path) in
+    let at point overrides=overrides@List.filter (fun (k,_) -> not (List.mem_assoc k overrides)) point in
+    let row r ~register ~ancilla_code ~round name ~attempt ~ancilla ~counts:(m,ccz,t) =
+      name,Shot_count.json r ~attempt_ns:attempt
+        (Shot_count.of_schedule ~register ~round ~attempt_ns:attempt ~ancilla_ns:ancilla ~ancilla_code
+           ~measurements:m ~ccz ~t) in
+    let counts_json label (j,_) = label,j in
+    let surface paper =
+      let p=qec_program_paper root paper in
+      let r=Shot_count.of_paper paper in
+      let point,arrays,unknown_tables=inputs(Filename.concat root p.input_path) in
+      let point=at point p.overrides in
+      let printed=Shot_count.printed_counts ~point ~arrays ~unknown_tables (Qppm_parse.parse_file (read p.qppm_path)) in
+      let qec_text=read p.qec_path in
+      let receipt=member paper qecprog in
+      if receipt |> member "qec_md5" |> to_string <> Digest.to_hex (Digest.string qec_text) then
+        refuse (paper^": the QEC program receipt names a different QEC program");
+      let qec=Qec_text_input.parse qec_text in
+      let requested=Shot_count.qec_counts ~point ~arrays ~unknown_tables qec in
+      let register=Shot_count.register ~point qec and ancilla_code=Shot_count.ancilla_code qec in
+      let merge_round,data_round=p.rounds in
+      let rounds=Logical_schedule.qec_rounds_of_listing ~listing:(read p.listing_path)
+        ~surface_merge:merge_round ~surface_data:data_round in
+      (* A yoked block is maintained by its inner rounds. *)
+      let machine code=rounds.data_round code (if code="Surface" then None else Some "inner") in
+      let abstract _=Q.of_int 1000 in
+      let row=row r ~register ~ancilla_code in
+      let schedule k=match k with
+        | "logical_on_qec_program" -> receipt |> member k |> member "schedule"
+        | k -> receipt |> member "steps" |> member k |> member "schedule" in
+      let qec_row name ~round k=let s=schedule k in
+        row ~round name ~attempt:(runtime s) ~ancilla:(s |> member "ancilla_block_time" |> ns)
+          ~counts:(snd requested) in
+      let vm=Yojson.Safe.from_file (Filename.concat root p.vm_path) in
+      let vm_ns=Q.of_string (Yojson.Safe.to_string (member "runtime_upper_bound_ns" vm)) in
+      paper,`Assoc [
+        "rates",`String r.source;"event",`String r.event;
+        "register",`Assoc (List.map (fun (c,n) -> c,`Int n) register);
+        "counts",`Assoc [counts_json "printed_qppm" printed;counts_json "requested_by_qec" requested;
+          "executed_by_system",(let e=Shot_count.of_location r (member "location" vm) in `Assoc [
+            "CCZ_type",`String (Z.to_string e.ccz_states);"T",`String (Z.to_string e.t_states);
+            "Y_plus",`String (Z.to_string e.measurements)])];
+        "rows",`Assoc [
+          (* Locations are counted as the machine executes them (a seven-T body
+             fused to one CCZ state is one location; measurements are inside
+             block-rounds), as Lean's budgets count them. *)
+          row ~round:abstract "logical_checked" ~attempt:(runtime (member "schedule" (member paper timed)))
+            ~ancilla:Q.zero ~counts:(snd requested);
+          (* The .qppm's own printed counts at the same runtime: its seven-T
+             bodies at the |T> rate and every logical measurement charged pL. *)
+          row ~round:abstract "printed_counts_at_logical_runtime"
+            ~attempt:(runtime (member "schedule" (member paper timed))) ~ancilla:Q.zero ~counts:(snd printed);
+          qec_row "same_services_compiled_dependencies" ~round:abstract "logical_on_qec_program";
+          qec_row "ppm_toffoli_requests" ~round:abstract "ppm_toffoli_requests";
+          qec_row "qec_protocol" ~round:abstract "qec_protocol";
+          qec_row "qec_machine_rounds" ~round:machine "qec_machine_rounds";
+          qec_row "qec_machine_magic_on_demand" ~round:machine "qec_machine_magic_on_demand";
+          (* The VM bounds a word walk's |T> requests by its length (its case
+             arms maximised per trip); the listing walks the certified words,
+             whose pi/8 items are tSynth[e], so its |T> states are exactly the
+             ones the .qec requests. Its |Y+> count stays the VM's bound. *)
+          "system",(Shot_count.check_words_against_tsynth ~arrays;
+            let e=Shot_count.of_location r (member "location" vm) in
+            match Shot_count.json r ~attempt_ns:vm_ns {e with t_states=(let _,_,t=snd requested in t)} with
+            | `Assoc xs -> `Assoc (xs @ ["vm_t_states_upper_bound",`String (Z.to_string e.t_states);
+                "t_states_note",`String "the listing walks the certified words; their pi/8 items equal tSynth[e] at every depth (checked), so its |T> states are the .qec's requests; the VM's count bounds each word by its length"])
+            | j -> j)]] in
+    let cainxu =
+      let prefix="FormalRV/Audit/CainXu2026/" in
+      let r=Shot_count.cainxu in
+      let point,arrays,unknown_tables=inputs(Filename.concat root (prefix^"Resource/System/Full/CainXu2026.paper_point.inputs")) in
+      let printed=Shot_count.printed_counts ~point ~arrays ~unknown_tables
+        (Qppm_parse.parse_file (read (prefix^"CainXu2026.qppm"))) in
+      let qec=Qec_text_input.parse (read (prefix^"CainXu2026.qec")) in
+      let requested=Shot_count.qec_counts ~point ~arrays ~unknown_tables qec in
+      let register=Shot_count.register ~point qec and ancilla_code=Shot_count.ancilla_code qec in
+      let c=member "cainxu" cxppm in
+      (* The paper's 1-ms cycle. No ancilla lifetimes are recorded here, so the
+         template ancillas' peak is charged for the whole attempt. *)
+      let cycle _=Q.of_int 1000000 in
+      let logical_ns=c |> member "logical_schedule" |> runtime in
+      let ppm_ns=c |> member "ppm_refined_schedule" |> runtime in
+      let per_block=1480 in
+      let ancillas=c |> member "logical_qubits" |> member "peak_template_ancillas" |> to_int in
+      let ancilla_blocks=(ancillas+per_block-1)/per_block in
+      let row=row r ~register ~ancilla_code ~round:cycle in
+      "cainxu",`Assoc [
+        "rates",`String r.source;"event",`String r.event;
+        "register",`Assoc (List.map (fun (c,n) -> c,`Int n) register);
+        "counts",`Assoc [counts_json "printed_qppm" printed;counts_json "requested_by_qec" requested];
+        "rows",`Assoc [
+          row "logical_checked" ~attempt:logical_ns ~ancilla:Q.zero ~counts:(snd requested);
+          row "printed_counts_at_logical_runtime" ~attempt:logical_ns ~ancilla:Q.zero ~counts:(snd printed);
+          row "ppm_toffoli_requests" ~attempt:ppm_ns
+            ~ancilla:(Q.mul (Q.of_int ancilla_blocks) ppm_ns) ~counts:(snd requested)];
+        "system_note",`String "The historical one-zone System listing is not installed; its location budget is cx_budget in CainXu2026/Semantic/Compilation/StochasticSuccess.lean."] in
+    save output (`Assoc (["schema",text "expected-attempts-v1";
+      "producing_executable_md5",text (producing_executable_md5 ());
+      "scope",text "The printed shots line E[N] <= 1/(exp(-Λ)·b) of each paper's .qppm, with Λ evaluated at the paper's published rates on the exposure of each row: the register for the attempt at the row's round, the row's live logical ancillas and the states the machine executes (the QEC program's requests, a fused seven-T body being one CCZ state; the VM location block for the System listing, whose |T> states are the certified words' and so the QEC program's). The row printed_counts_at_logical_runtime evaluates the .qppm's own printed counts N_L and N_T instead. Surgery regions and factory workspace are charged only at the System layer. Conditional on the rates and on the listing realising the artifact."]
+      @ [surface "ge2021";surface "gidney2025";cainxu]));
+    Printf.eprintf "Expected attempts saved to %s\n%!" output;
+    exit 0
+  end;
   if Array.length Sys.argv=5 && Sys.argv.(1)="--checked-qec-program" then begin
     let papers=String.split_on_char ',' Sys.argv.(2) and root=Sys.argv.(3) and output=Sys.argv.(4) in
     let run paper =
       (* The QEC program the VM-validated System listing compiles, its listing
          (round gadgets) and the VM receipt (machine latencies, factories). *)
-      let source_path,qec_path,input_path,vm_path,listing_path,check_qec,rounds,contract,overrides,extra=
-        match paper with
-        | "ge2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog","FormalRV/Audit/GidneyEkera2021/GE2021.qec",
-            "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
-            "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/vm.json",
-            "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog",
-            `Report "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/compile.report.json",
-            ("surfaceRoundLogicalAncilla","surfaceRound"),Logical_schedule.ge2021_timed,[],[]
-        | "gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog",
-            "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/Gidney2025.qec",
-            "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
-            "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
-            "FormalRV/Audit/Gidney2025/Gidney2025.sysprog",
-            `Readme ("FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/README.md","a6fb7ae5"),
-            ("surfaceRoundLogicalAncilla__Surface","surfaceRound__Surface"),Logical_schedule.gidney2025_timed,
-            specialization root,["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]
-        | _ -> refuse ("no QEC program continuation for paper: "^paper) in
+      let {source_path;qec_path;input_path;vm_path;listing_path;check_qec;rounds;contract;overrides;extra;_}=
+        qec_program_paper root paper in
       let source_text=Progc.load_prog(Filename.concat root source_path) in
       let point,arrays,unknown_tables=inputs(Filename.concat root input_path) in
       let point=overrides@List.filter (fun (k,_) -> not(List.mem_assoc k overrides)) point in
