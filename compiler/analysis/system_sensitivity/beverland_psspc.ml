@@ -28,6 +28,66 @@ let external_t (r : rot_sym) =
     MeasP([anc X 0],m 9);
     Cond(m 9,FrameP r.raxis)]
 
+(* The same parity kickback for a symbolic-angle synthesis request. Both
+   branches retain the original exponent, magic demand and local service
+   bands. Only the rotation sign changes with the parity outcome. The ordinary
+   resource counter conservatively adds the mutually exclusive branches; no
+   sampled paper trace, concrete synthesis word or service is invented. *)
+let external_synthesis = function
+  | PpmRot r ->
+      let m i=Ppmc.m_at (Lit 0) i in
+      let anc kind={qubit=Lit 0;kind;reg=Anc;sel=None} in
+      let synth=[anc Z] in
+      seq_all [
+        PrepMagic(YPlus,Lit 0);
+        Ppmc.quarter_rot (Lit 1) (Lit 0) {raxis=synth;rneg=true;rexp=Lit 2};
+        MeasP(r.paxis@synth,m 2);
+        CondNot(m 2,PpmRot {r with paxis=synth});
+        Cond(m 2,PpmRot {r with paxis=synth;pneg=not r.pneg});
+        MeasP([anc X],m 3);
+        Cond(m 3,FrameP r.paxis)]
+  | _ -> invalid_arg "external synthesis requires an existing PpmRot request"
+
+let delegate_synthesis source =
+  let generated=ref [] and variants=ref [] and serial=ref 0 and sites=ref 0 in
+  let used=Hashtbl.create 32 in
+  List.iter(fun g->Hashtbl.replace used g.gname ()) source.gadgets;
+  let fresh () =
+    let rec go ()=let name="psspcExternalRotation"^string_of_int !serial in incr serial;
+      if Hashtbl.mem used name then go () else (Hashtbl.add used name ();name) in go () in
+  let emit = function
+    | PpmRot r when r.paxis<>[] && List.for_all(fun f->f.reg=Q && f.sel=None) r.paxis ->
+        incr sites;
+        let kinds=List.map(fun f->f.kind) r.paxis in
+        let key=r.pneg,kinds in
+        let name=match List.assoc_opt key !variants with Some name->name | None->
+          let name=fresh () in
+          let wires=List.mapi(fun i _->"psspcWire"^string_of_int i) kinds in
+          let scalar_names=["psspcExponent";"psspcMagic";"psspcAncLo";"psspcAncHi";
+            "psspcBitsLo";"psspcBitsHi"] in
+          let paxis=List.map2(fun kind name->{kind;qubit=Var name;reg=Q;sel=None}) kinds wires in
+          let request=PpmRot {pneg=r.pneg;paxis;pexp=Var "psspcExponent";
+            pmagic=Var "psspcMagic";anc_lo=Var "psspcAncLo";anc_hi=Var "psspcAncHi";
+            c_lo=Var "psspcBitsLo";c_hi=Var "psspcBitsHi"} in
+          generated:={gname=name;gparams=wires@scalar_names;
+            gbody=external_synthesis request}::!generated;
+          variants:=(key,name)::!variants;name in
+        Call(name,List.map(fun f->f.qubit) r.paxis @
+          [r.pexp;r.pmagic;r.anc_lo;r.anc_hi;r.c_lo;r.c_hi],MapId)
+    | p -> p in
+  let rec walk = function
+    | App(a,b) -> App(walk a,walk b)
+    | Cond(s,b) -> Cond(s,walk b) | CondNot(s,b) -> CondNot(s,walk b)
+    | Ite(g,a,b) -> Ite(g,walk a,walk b)
+    | ForRange(v,l,h,b) -> ForRange(v,l,h,walk b)
+    | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,walk b)
+    | ForRangeDown(v,h,b) -> ForRangeDown(v,h,walk b)
+    | Embed(e,b) -> Embed(e,walk b)
+    | p -> emit p in
+  let gadgets=List.map(fun g->{g with gbody=walk g.gbody}) source.gadgets in
+  let prog_body=Option.map walk source.prog_body in
+  {source with gadgets=gadgets@List.rev !generated;prog_body},!sites
+
 type delegation = {
   delegated : qppm_file;
   calls : Pbc_frame.rotation_calls;
@@ -91,16 +151,19 @@ type result = {
   remaining : (string * int) list;
   delegated_sites : int;
   precondition_separations : (string * int) list;
+  synthesis_sites : int;
+  boundaries_by_body : (string * (string * int) list) list;
 }
 
 let transform ?(preconditions=[]) source =
   let delegation=delegate_t source in
-  let report=ref Pbc_frame.empty_report and remaining=ref [] in
+  let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let body name p =
     let distinct=Pbc_frame.distinct_from_requires
       (Option.value ~default:[] (List.assoc_opt name preconditions)) in
     let p,r=Pbc_frame.apply_generated ~distinct ~rotation_calls:delegation.calls p in
     report:=Pbc_frame.combine !report r;
+    if r.boundaries<>[] then boundaries:=(name,r.boundaries)::!boundaries;
     let count=Pbc_frame.data_quarters p in
     if count>0 then remaining:=(name,count)::!remaining;
     p in
@@ -110,7 +173,9 @@ let transform ?(preconditions=[]) source =
       (Qppm_call_scope.callees g.gbody))
       (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees prog_body) gadgets in
   let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls) (delegation.helpers ()) in
-  {source;transformed={source with gadgets=gadgets@helpers;prog_body};frame_report= !report;
+  let transformed,synthesis_sites=delegate_synthesis {source with gadgets=gadgets@helpers;prog_body} in
+  {source;transformed;frame_report= !report;synthesis_sites;
+   boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;
    precondition_separations=List.filter_map (fun (name,clauses) ->
      let n=List.length(Pbc_frame.distinct_from_requires clauses) in
@@ -154,6 +219,9 @@ let report_json r =
     "scope",`String "executed compile-time Clifford conjugation on generated program bodies; not full PSSPC, fast-block layout, or VM admission";
     "existing_syntax_only",`Bool true;
     "delegated_static_T_sites",`Int r.delegated_sites;
+    "delegated_static_symbolic_rotation_sites",`Int r.synthesis_sites;
+    "symbolic_synthesis_resource_contract",`String
+      "each exclusive parity branch retains the original exponent, magic demand and local ancilla/record endpoints; the existing counter conservatively adds both branches; no concrete synthesis word or service is supplied";
     "declared_precondition_separations",named r.precondition_separations;
     "absorbed_static_quarters",`Int frame.absorbed;
     "materialized_static_quarters",`Int frame.materialized;
@@ -161,6 +229,7 @@ let report_json r =
     "conjugated_measurements",`Int frame.conjugated_measurements;
     "signed_measurements",`Int frame.signed_measurements;
     "materialization_boundaries",named frame.boundaries;
+    "materialization_boundaries_by_body",`Assoc(List.map(fun (body,rows)->body,named rows) r.boundaries_by_body);
     "remaining_static_data_quarters",`Int (remaining_quarters r);
     "remaining_by_body",named r.remaining;
     "strict_elimination",(match require_eliminated r with Ok () -> `String "complete"
@@ -168,6 +237,6 @@ let report_json r =
     "proof_boundary",`String "shared signed Pauli algebra and regression tests; FrameConjugation.lean proves matrix rules, not this OCaml traversal";
     "open_work",`List (List.map (fun s -> `String s) [
       "conditional/noncommuting runtime frames and recursive/parametric boundary transport";
-      "external arbitrary-angle/CCZ synthesis and explicit two-tile PSSPC layout/surgery realization";
+      "concrete external synthesis words/services, external CCZ synthesis and explicit two-tile PSSPC layout/surgery realization";
       "unpublished original Rust/QIR trace and algorithm parameters, not invented by this transformation";
       "decoder, reaction, routing and data-transfer service inputs absent from the selected published hardware point"])]

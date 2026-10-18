@@ -8,7 +8,7 @@ gadget bvRecycled(cb):
     for 0 <= i < (if 5 < nA+ehL-m·5 then 5 else nA+ehL-m·5):
       for 1 <= d < (m·5+i) mod nA+1:
         when c[cb+readBase+m·5+i-d]:
-          ppmrot(-pi/2^(d+1)) Z q[expWire+i] with tSynth[d+1] magic states anc[0,synthAnc[d+1]) c[0,synthBits[d+1])
+          psspcExternalRotation0(expWire+i, d+1, tSynth[d+1], 0, synthAnc[d+1], 0, synthBits[d+1]) @ id()
       measure X q[expWire+i] -> c[cb+readBase+m·5+i]
       when c[cb+readBase+m·5+i]:
         frame Z q[expWire+i]

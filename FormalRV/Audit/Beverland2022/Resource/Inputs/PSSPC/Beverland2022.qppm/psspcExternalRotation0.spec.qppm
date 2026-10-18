@@ -1,0 +1,4 @@
+spec psspcExternalRotation0:
+  ensures    unspecified  within ||.|| <= (synthEps[psspcExponent]+synthEps[psspcExponent])
+  resource   { meas: 4, frame: 4, magicT: psspcMagic+psspcMagic, synthEps: synthEps[psspcExponent]+synthEps[psspcExponent] }
+

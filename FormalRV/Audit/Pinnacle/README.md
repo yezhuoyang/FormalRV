@@ -16,7 +16,7 @@ There is **no full-paper semantic certificate, physical `.qec`, `.sysprog`, or r
 | Resource-equation implementation | [Resource guide](Resource/README.md) | Conditional arithmetic, rounding, occupancy and expected-time replay |
 | Finite-code declarations | [GB input catalog](Resource/Inputs/README.md) | Code-space representation and logical pairing; not distance or fault tolerance |
 | Physical inputs | [Hardware ledger](Resource/Inputs/Hardware/README.md) | Published clocks and footprints, with unspecified services explicit |
-| Serial source and reuse | [Semantic guide](Semantic/README.md) | Actual source, generated logical program, bounded regressions and proof boundaries |
+| Serial source and reuse | [Semantic guide](Semantic/README.md) | Actual source, generated logical program, exact measured-release channels with retained histories, bounded regressions and proof boundaries |
 | Current validation | [Validation report](Resource/Reports/Validation.md) | Checks performed and precise full-stack gaps |
 | Initial equation report | [First milestone report](Resource/Reports/FirstMilestone.md) | Initial assumptions and discrepancies; current implementation status is above |
 

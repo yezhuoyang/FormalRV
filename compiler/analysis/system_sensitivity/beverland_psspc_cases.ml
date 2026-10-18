@@ -162,4 +162,134 @@ let () =
     check "wrong synthesis sign choice is rejected" !angle_mutant;
     check "missing output Pauli correction is rejected" !pauli_mutant
   ) [false;true];
-  Printf.printf "PSSPC frame tests: %d checks passed (exhaustive signed Paulis through 3 qubits, external-T phase-kickback branches, and refusal/mutation tests).\n" !count
+  List.iter(fun negative -> List.iter(fun exponent ->
+    let request=PpmRot {pneg=negative;paxis=[factor Z 0];pexp=Lit exponent;
+      pmagic=Lit 17;anc_lo=Lit 3;anc_hi=Lit 6;c_lo=Lit 4;c_hi=Lit 9} in
+    let recipe=Beverland_psspc.external_synthesis request in
+    let items=Rules1.flatten_items recipe in
+    let synth={qubit=Lit 0;kind=Z;reg=Anc;sel=None} in
+    let head=List.filteri(fun i _->i<8) items in
+    check "symbolic helper prepares plus and measures the data parity"
+      (List.hd head=PrepMagic(YPlus,Lit 0) &&
+       Rules1.quarter_items [synth] true (List.filteri(fun i _->i>0 && i<7) head) &&
+       List.nth head 7=MeasP([factor Z 0;synth],Ppmc.m_at (Lit 0) 2));
+    let sign0,sign1=match List.filteri(fun i _->i>=8) items with
+      | [CondNot(z,PpmRot a);Cond(o,PpmRot b);MeasP([x],dst);Cond(last,FrameP [data])]
+          when z=o && z=Ppmc.m_at (Lit 0) 2 && dst=last && dst=Ppmc.m_at (Lit 0) 3
+           && x={synth with kind=X} && data=factor Z 0 ->
+          let resources r=match r with PpmRot r ->
+            r.pexp,r.pmagic,r.anc_lo,r.anc_hi,r.c_lo,r.c_hi | _->assert false in
+          check "both outcome branches retain every declared synthesis resource field"
+            (resources(PpmRot a)=resources request && resources(PpmRot b)=resources request
+             && a.paxis=[synth] && b.paxis=[synth]);
+          a.pneg,b.pneg
+      | _ -> failwith "symbolic external synthesis lost its private records or branch correction" in
+    check "opposite synthesis signs are tied to the parity outcome"
+      (sign0=negative && sign1<>negative);
+    let count_costs=Ppmc.fold_counts(Ppmc.counts_with [] recipe) in
+    check "the existing counter conservatively adds exclusive service branches"
+      (count_costs.magic_t=Lit 34);
+    check "symbolic synthesis executes no data Clifford quarter"
+      (Pbc_frame.data_quarters recipe=0);
+    let theta=Float.pi /. (2. ** float exponent) in
+    let amplitude ~flip_sign ~omit_pauli m0 m1 eig =
+      let bit=eig= -1 in
+      let anc_bit=bit<>m0 in
+      let sign=if (if m0 then sign1 else sign0)<>flip_sign then -1. else 1. in
+      let theta=theta*.sign in
+      let z=if anc_bit then -1. else 1. in
+      let read=if m1 && anc_bit then -1. else 1. in
+      let correction=if m1 && bit && not omit_pauli then -1. else 1. in
+      Complex.{re=0.5*.read*.correction*.cos(-.theta*.z);
+               im=0.5*.read*.correction*.sin(-.theta*.z)} in
+    let wrong_sign=ref false and missing_pauli=ref false in
+    List.iter(fun m0->List.iter(fun m1->
+      (* One data eigenspace bit and two coherent spectator bits; preserving
+         the complex columns also preserves arbitrary entangled inputs. *)
+      let incoming=Array.init 8(fun i->{Complex.re=float(i+1)/.20.;im=float(7-i)/.30.}) in
+      Array.iteri(fun i input ->
+        let eig=if i land 1=0 then 1 else -1 in
+        let phi=theta*.(if negative then -1. else 1.)*.float eig in
+        let branch_sign=if m0 && m1 then -1. else 1. in
+        let expected=Complex.mul input
+          Complex.{re=0.5*.branch_sign*.cos(-.phi);im=0.5*.branch_sign*.sin(-.phi)} in
+        let agrees z=Complex.norm(Complex.sub (Complex.mul input z) expected)<1e-12 in
+        check "symbolic phase kickback preserves coherent data/spectator amplitudes on every branch"
+          (agrees(amplitude ~flip_sign:false ~omit_pauli:false m0 m1 eig));
+        if not(agrees(amplitude ~flip_sign:true ~omit_pauli:false m0 m1 eig)) then wrong_sign:=true;
+        if not(agrees(amplitude ~flip_sign:false ~omit_pauli:true m0 m1 eig)) then missing_pauli:=true
+      ) incoming
+    ) [false;true]) [false;true];
+    check "symbolic helper rejects the reversed angle mutation" !wrong_sign;
+    check "symbolic helper rejects the omitted data correction mutation" !missing_pauli;
+    let source={empty_file with prog_qubits=Some(Lit 1);prog_bits=Some(Lit 0);
+      prog_body=Some(seq_all[request;request])} in
+    let transformed,n=Beverland_psspc.delegate_synthesis source in
+    check "two symbolic sites share one scoped helper declaration" (n=2 && List.length transformed.gadgets=1);
+    let r1=Rules1.compile (Code.of_name "surface" 3) transformed in
+    let chain=Lower_passes.compile (Code.of_name "surface" 3) transformed in
+    check "existing call allocator accepts repeated symbolic helpers" (r1.refusals=[] && chain.refusals=[]);
+    check "helper lowering agrees between existing allocators"
+      (Qec_print.render r1.file=Qec_print.render chain.file);
+    let control={creg=C;cidx=Lit 0} in
+    let source={source with prog_bits=Some(Lit 1);prog_body=Some(seq_all[
+      MeasP([factor Z 0],control);Cond(control,request);CondNot(control,request)])} in
+    let translated,_=Beverland_psspc.delegate_synthesis source in
+    check "external source measurement guard retains its C record around private helpers"
+      (match Option.map Rules1.flatten_items translated.prog_body with
+       | Some [MeasP(_,dst);Cond(a,Call _);CondNot(b,Call _)] -> dst=control && a=control && b=control
+       | _ -> false);
+    let lowered=Qec_lowering.compile (Code.of_name "surface" 3) translated in
+    check "guarded repeated helpers lower with private scratch records" (lowered.refusals=[])
+  ) [2;3;4;9]) [false;true];
+  (* Actual P6 requests use zero-based service bands. These are service-local
+     physical/record demands, not addresses in the helper's Anc/M namespace.
+     Inspect emitted intervals, including the live parity record. *)
+  let zero_request=PpmRot {pneg=false;paxis=[factor Z 0];pexp=Lit 4;
+    pmagic=Lit 17;anc_lo=Lit 0;anc_hi=Lit 2;c_lo=Lit 0;c_hi=Lit 4} in
+  let source={empty_file with prog_qubits=Some(Lit 1);prog_bits=Some(Lit 0);
+    prog_body=Some(Beverland_psspc.external_synthesis zero_request)} in
+  List.iter(fun compile ->
+    let result=compile (Code.of_name "surface" 3) source in
+    check "zero-based external synthesis lowers" (result.Rules1.refusals=[]);
+    let physical=ref [] and records=ref [] and guards=ref [] and services=ref [] in
+    let rec selectors = function
+      | Qec_ast.SelBits(Qec_ast.CRec,b,_) -> guards:=b::!guards
+      | Qec_ast.SelNot s -> selectors s | _ -> () in
+    let rec inspect = function
+      | Qec_ast.Seq(a,b) -> inspect a;inspect b
+      | Qec_ast.Guard(ss,b) -> List.iter selectors ss;inspect b
+      | Qec_ast.Stmt(Qec_ast.Alloc(Qec_ast.APhys,b)) -> physical:=b::!physical
+      | Qec_ast.Stmt(Qec_ast.Extract(_,Some e)) -> Option.iter(fun b->physical:=b::!physical) e.eanc
+      | Qec_ast.Stmt(Qec_ast.MergeOp(_,Some m)) -> records:=m.mout::!records
+      | Qec_ast.Stmt(Qec_ast.CondFrame(ss,_)) -> List.iter selectors ss
+      | Qec_ast.Stmt(Qec_ast.PpmRot r) ->
+          check "rotation targets the prepared logical synthesis block"
+            (List.for_all(fun f->f.Qec_ast.lfam="LogicalAncilla" && fold f.patch=Lit 0) r.raxis);
+          services:=(r.ranc,r.rbits)::!services
+      | _ -> () in
+    inspect result.file.body;
+    let value e=match fold e with Lit n->n | _->failwith "closed synthesis interval remained symbolic" in
+    let disjoint (a:Qec_ast.band) (b:Qec_ast.band) =
+      value a.hi<=value b.lo || value b.hi<=value a.lo in
+    let safe (a,b)=List.for_all(disjoint a) !physical &&
+      List.for_all(disjoint b) (!records @ !guards) in
+    check "both zero-based requests receive actual private service intervals"
+      (List.length !services=2 && List.for_all safe !services);
+    List.iter(fun ((a:Qec_ast.band),(b:Qec_ast.band))->
+      check "service rebasing preserves demanded widths"
+        (value a.hi-value a.lo=2 && value b.hi-value b.lo=4 && value a.lo>0 && value b.lo>0)
+    ) !services;
+    (match !services with [a,b;c,d] ->
+      check "exclusive branches still reserve separate synthesis scratch"
+        (disjoint a c && disjoint b d);
+      check "unrebased physical scratch is rejected by the interval control"
+        (not(safe ({Qec_ast.lo=Lit 0;hi=Lit 2},b)));
+      let first=min (value b.lo) (value d.lo) in
+      let parity=List.find(fun (b:Qec_ast.band)->value b.hi=first) !guards in
+      check "live parity-record overlap is rejected by the interval control"
+        (not(safe (a,parity)))
+     | _ -> failwith "symbolic helper lost a service branch")
+  ) [(fun code source->Rules1.compile code source);
+     (fun code source->Lower_passes.compile code source)];
+  Printf.printf "PSSPC frame tests: %d checks passed (signed Paulis, external T and symbolic-angle coherent branch amplitudes, zero-based private service allocation, and negative controls).\n" !count

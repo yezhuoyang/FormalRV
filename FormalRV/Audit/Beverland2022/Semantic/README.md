@@ -12,8 +12,10 @@ coherent arithmetic proofs. The current proof checkpoint has four parts:
   supplies the modular table identity, its word bound and the unlookup identity. The
   existing word map advances the ideal residue set on `GoodIx` coset indices; a
   separate reference-residue theorem identifies the terminal modular label.
-- [Readout](Readout/README.md): projection of the actual recycled readout suffix, exact
-  lowering, and its coherent two-outcome channel, including the record write and reset.
+- [Readout](Readout/README.md): projection and exact lowering of the actual feedback
+  and readout cell, its coherent two-outcome channel and adaptive stage coefficients,
+  and history-word updates including register restart. Parsed layout requirements
+  establish allocation bounds and separation from arithmetic records.
 
 The target is [FormalRV.Targets.Beverland2022](../../../Targets/Beverland2022.lean).
 Its current validation outcome is recorded in
@@ -21,7 +23,7 @@ Its current validation outcome is recorded in
 
 The remaining work is to instantiate the arithmetic conditions at the single-piece paper
 parameters, prove the complete separation and fresh-record invariant, compose the recycled
-five-qubit-window schedule with its feedback rotations, and connect the recorded marginal
+five-qubit-window schedule with the checked feedback/readout cells, and connect the recorded marginal
 to the intended factoring event. Source table contents are identified, including the
 parsed nonnegative offset-exponent guard. Scalar geometry and input conditions still
 need instantiation, and the good-index word transition has not yet been composed with

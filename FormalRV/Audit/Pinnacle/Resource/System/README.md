@@ -22,8 +22,10 @@ does not directly represent the additional Z-only cycle checks of the cited
 measurement gadget. Existing physical system primitives can express those
 checks. The [sparse-gadget implementation](../QEC/README.md) uses those primitives
 for a complete ideal seed-measurement protocol, with explicit decoder obligations
-and checked outcome parity and split recovery. It still needs integration with
-the full logical program, overlapping gadgets, memory and the shared engine.
+and checked outcome parity and split recovery. Overlapping logical Pauli gadgets
+now have checked physical contractions, signed parity and spectator recovery;
+the installed QFT data-readout node is linked to 560 checked physical rows.
+Integration with the full logical program, memory and the shared engine remains open.
 Its test-machine schedule is not the paper's full physical schedule.
 
 The [published hardware ledger](../Inputs/Hardware/Published.json) deliberately

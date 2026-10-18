@@ -25,8 +25,8 @@ let () = try
     "expanded_source_md5",`String (Verification_scope.digest expanded_before);
     "generated_qppm_md5",`String (Verification_scope.digest contents);
     "generated_qppm_bytes",`Int (String.length contents)] @ fields));
-  Printf.printf "External synthesis delegated %d static T sites; compile-time frame pass absorbed %d quarters and materialized %d.\n"
-    result.delegated_sites result.frame_report.absorbed result.frame_report.materialized;
+  Printf.printf "External synthesis delegated %d static T sites and %d symbolic rotation sites; compile-time frame pass absorbed %d quarters and materialized %d.\n"
+    result.delegated_sites result.synthesis_sites result.frame_report.absorbed result.frame_report.materialized;
   let write () = if !output<>"" then begin
     if !check then begin
       if target_before<>Some contents then failwith "generated PSSPC stage differs";

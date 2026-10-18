@@ -8,7 +8,7 @@ The implementation imports 29 existing Gidney arithmetic, phase-product, measure
 
 For this first serial slice, `W = D = ell + len(m)`. Logical IDs first contain the `m` input qubits, then accumulator `f`, discrete log `D`, residue `ell`, two auxiliary banks of `D`, and one Jones ancilla. The working width is exactly `f + 3D + ell + 1`, equal to the paper's `κ` in this slice. Source preconditions require `D ≥ f+3`, `D ≤ 2ell+2`, `2D ≥ 3ell+4`, and `D ≥ ell+4w3`, together with phase-product and window bounds. These constraints make overflow, comparison flags, carry rails, copied addresses and temporary products disjoint in each phase. For example, the width values `m=3072, f=24, ell=18, D=30, w1=8, w3=3, w4=3` satisfy the layout conditions. This is not a claim that those values reproduce the paper's optimized Table 5 point.
 
-The [shared compact lookup](../../../Arithmetic/PowerProductLookup/README.md) uses `w-1` live stack qubits and `2^w-w-1` Toffolis. Its 10,240 signed measurement-branch checks establish only the tested finite cases. The older [four-lane reduction example](../../../Examples/Pinnacle/README.md) remains a separate component regression; its ordinary modular representation does not implement Pinnacle's parallel accumulator protocol.
+The [shared compact lookup](../../../Arithmetic/PowerProductLookup/README.md) uses `w-1` live stack qubits and `2^w-w-1` Toffolis. Its 10,240 signed measurement-branch checks establish only the tested finite cases. The [lookup proof](Lookup/README.md) additionally projects the actual source release branch and proves its channel for arbitrary coherent families, including retained earlier records and mixtures with pending phases. It reuses the existing recorded AND-release theorem. Parsed cleanup guards establish a local completed-mask invariant; freshness and parent values across the whole traversal remain open. The older [four-lane reduction example](../../../Examples/Pinnacle/README.md) remains a separate component regression; its ordinary modular representation does not implement Pinnacle's parallel accumulator protocol.
 
 The [source bindings](Bindings/README.md) identify parsed source objects and exact reuse of existing gadget bodies. The new orchestration currently states layout and table preconditions; it has no proved top-level output distribution or factoring success bound. Fermat equalities in those preconditions do not establish primality, distinctness, generator validity, discrete-log table correctness, CRT reconstruction, or the approximation error bound. Concrete RSA inputs, prime sets, ANF tables and those number-theory obligations still need evidence.
 
@@ -17,8 +17,8 @@ The generated [QPPM stage](../Pinnacle.qppm) uses the opt-in existing-map normal
 To regenerate and check the current source, with the repository OCaml and Lean environments available:
 
 ```text
-compiler/_build_pinnacle_20261017/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/Pinnacle/Pinnacle.prog --jones -o FormalRV/Audit/Pinnacle/Pinnacle.qppm
-python scripts/build/build_hoare.py --target FormalRV.Targets.Pinnacle --source-directory FormalRV/Audit/Pinnacle
+compiler/_build/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/Pinnacle/Pinnacle.prog --jones -o FormalRV/Audit/Pinnacle/Pinnacle.qppm
+python scripts/build/build_hoare.py --target FormalRV.Targets.Pinnacle --source-directory FormalRV/Audit/Pinnacle --source-directory FormalRV/Arithmetic/PowerProductLookup
 ```
 
 The driver itself is built from `compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml`; its build directory is disposable. After source edits, use the repository's source-aware Lean build helper rather than relying on cached parser bindings.

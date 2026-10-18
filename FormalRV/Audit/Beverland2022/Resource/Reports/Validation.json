@@ -6,7 +6,7 @@
   "new_language_syntax": false,
   "logical_generation": {
     "driver": "existing progc",
-    "lines": 2120,
+    "lines": 2121,
     "exit_code": 0,
     "exact_regeneration_check": "line-identical",
     "check_exit_code": 0,
@@ -21,27 +21,60 @@
     "receipt": "QecGeneration.log"
   },
   "semantic_bindings": {
-    "direct_lean_file_exit_code": 0,
     "target": "FormalRV.Targets.Beverland2022",
-    "target_build_exit_code": 0,
-    "target_build_jobs": 3718,
-    "proved": [
+    "initial_target_build": {
+      "exit_code": 0,
+      "jobs": 3718,
+      "scope": "source binding checkpoint before the coherent component proofs"
+    },
+    "initial_source_bindings": [
       "beverland_reused_multiplication",
       "beverland_reused_adder",
       "beverland_reused_coset_preparation",
       "beverland_reused_gadgets_present"
     ],
-    "proof_scope": "presence and definition equality of imported gadget bodies only",
+    "proof_scope": "source presence and definition equality; closed arithmetic-environment transport; coherent preparation and loaded-multiplication marginal action; source table laws and scalar residue step; exact feedback/readout/reset cell and adaptive-kernel isometry; source-derived readout address separation",
     "top_level_semantic_composition": "open",
     "receipt": "LeanBuild.log",
     "post_include_correction_source_check_exit_code": 0,
     "post_include_correction_receipt": "LeanSourceCheck.log",
-    "final_joint_build": {
+    "previous_joint_build": {
       "command": "lake build FormalRV.Targets.Pinnacle FormalRV.Targets.Beverland2022",
       "exit_code": 0,
       "jobs": 3726,
       "includes_presence_fact": true
+    },
+    "current_joint_build": {
+      "command": "lake --packages=<local pinned-package override> --rehash --no-cache build FormalRV.Targets.Pinnacle FormalRV.Targets.Beverland2022",
+      "exit_code": 0,
+      "jobs": 4243,
+      "source_bindings_refreshed": true,
+      "shared_arithmetic_dependencies_rebuilt": true,
+      "package_environment": "same pinned package sources from the primary checkout; isolated FormalRV build exports only",
+      "proof_gates": {
+        "loaded_multiplication": 10,
+        "recycled_cell": 17,
+        "readout_geometry": 4,
+        "pinnacle_compact_release": 11
+      },
+      "receipt": "LeanBuild.log"
     }
+  },
+  "partial_psspc": {
+    "status": "implemented_with_explicit_unresolved_boundaries",
+    "delegated_static_T_sites": 28,
+    "delegated_static_symbolic_rotation_sites": 1,
+    "remaining_static_data_quarters": 90,
+    "remaining_bodies": 13,
+    "regression_checks_passed": 8974,
+    "qppm_joined_utf8_bytes": 217144,
+    "qppm_md5": "b9af34ec8662f71b27a1016db3404e45",
+    "qec_joined_utf8_bytes": 1597550,
+    "qec_md5": "b02808ed621c0d15cf47da6bac82b66f",
+    "qec_layout_obligations": 116,
+    "quantified_table_preconditions_not_carried_to_qec": 7,
+    "scope": "component branch-amplitude and allocation checks; not a Lean traversal certificate, sampled paper execution, fast-block packing or resource admission",
+    "receipt": "PSSPC.json"
   },
   "system_lowering": {
     "status": "refused",
@@ -56,12 +89,13 @@
   },
   "remaining_obligations": [
     "justified full arithmetic parameter and table instantiation",
-    "top-level recycled-window semantic composition and factoring success event",
+    "arithmetic/readout loop invariant, initialization and coherent composition",
+    "adaptive Fourier equivalence, reversed exponent labels, approximation bound and factoring success event",
     "PSSPC global Clifford elimination and fast-block packing",
     "complete factory, physical, classical-service, and error-budget bindings",
     "system compilation and resource-VM admission"
   ],
-  "source_text_normalization": {
+  "historical_source_text_normalization": {
     "line_endings": "LF; accidental doubled carriage returns removed from authored source only",
     "compiler_check_exit_code": 0,
     "compiler_check": "2120 lines identical; generated artifacts unchanged",

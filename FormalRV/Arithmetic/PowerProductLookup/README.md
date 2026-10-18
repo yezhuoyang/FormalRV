@@ -15,3 +15,10 @@ dune exec analysis/system_sensitivity/pinnacle_lookup_cases.exe
 ```
 
 The source's marginal measurement specification applies for `2 ≤ w ≤ 16`; the zero-measurement width-one case is additionally covered by the structural regression.
+
+The [Pinnacle lookup proof](../../Audit/Pinnacle/Semantic/Lookup/README.md) binds the
+actual parsed release branch to the existing coherent AND-release theorem. It
+retains spectators, explicit records and branch-dependent pending phases, and
+checks the completed-mask guard invariant. The full traversal, record-freshness
+and ANF-output theorem remain open; the finite tests above are not a replacement
+for those obligations.

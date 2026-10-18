@@ -52,6 +52,7 @@ psspcExternalT7.qppm
 psspcExternalT8.qppm
 psspcExternalT9.qppm
 psspcExternalT10.qppm
+psspcExternalRotation0.qppm
 main.qppm
 cosetPrepFromZero.spec.qppm
 gePrepareRunways.spec.qppm
@@ -106,4 +107,5 @@ psspcExternalT7.spec.qppm
 psspcExternalT8.spec.qppm
 psspcExternalT9.spec.qppm
 psspcExternalT10.spec.qppm
+psspcExternalRotation0.spec.qppm
 main.spec.qppm

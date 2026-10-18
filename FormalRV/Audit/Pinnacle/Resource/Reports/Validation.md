@@ -16,11 +16,11 @@ input snapshot.
 | Check | Result and boundary |
 |---|---|
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
-| Lean source checks | The prior joint target build passed (3,726 jobs). Fresh direct checks of both parsed source-binding modules pass in the isolated checkpoint. Jones primitive target builds separately; complete paper correctness remains open |
+| Lean source checks | Current joint target build passes after source/cache refresh, exit 0, 4,243 jobs, including fresh source bindings and all eleven compact-release proof gates with standard axioms only; complete paper correctness remains open |
 | Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |
 | Map regressions | Measured-adder placements, record addresses, nested scope, ambient-capture refusals, affine identity and explicit refusals pass; no general Lean pass theorem |
 | Jones four-T | Exact coherent primitive proved in Lean with standard axioms only; 16 source Kraus columns, 256 reset/composition branches, four-T accounting, private helper allocation and a missing-correction negative control pass. Compiler rewriting/relocation is not kernel-certified |
-| Compact measured lookup | 10,240 signed Kraus-column cases pass; widths 1–8 count/space checks and a missing-phase negative control pass; no general lookup theorem |
+| Compact measured lookup | 10,240 signed Kraus-column cases pass; widths 1–8 count/space checks and a missing-phase negative control pass. The actual parsed release branch now has a general coherent channel theorem, retained-record/history corollaries and local mask facts; the complete lookup traversal and ANF accumulation remain open |
 | Finite GB code catalog | Five actual code families; sparse published cyclic seeds at distances 6, 10, 16 and 24; complete logical pairing/orbit checks pass |
 | Sparse gadgets | All 12 distance-10/16/24 seed gadgets pass exact expansion, commutation, signed rank and target-parity checks within the paper's footprints |
 | Disjoint bridges | Added physical footprints 19/31/51; merged checks and split recovery pass |
@@ -30,6 +30,8 @@ input snapshot.
 | Physical measurement units | Existing C2 check-circuit validation, every-round syndrome addresses, exact returned parity and codespace/logical recovery pass; corruption controls rejected |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Full QEC/System/VM chain | Open; no full `.qec`, `.sysprog` or VM verdict |
+
+The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 
 All ten repository duplication-guard categories pass. The existing audit-layout
 check also passes, including source-stage readability and include references.
@@ -57,6 +59,12 @@ scheduling remain open.
 The source is a parameterized serial slice. Concrete RSA inputs, suitable primes,
 generators, discrete-log/CRT/ANF tables, approximation bounds and a composed
 semantic proof are not supplied by successful parsing or bounded regressions.
+In particular, the source's Fermat congruence alone does not certify that the small
+moduli are distinct primes, that their generators have the needed order, or that
+the discrete-log/CRT/ANF tables have the intended contents. Those mathematical
+input conditions and their transport through the serial program remain explicit
+proof obligations. Lookup equalities also do not establish the intended short
+discrete-log relation between the imported `baseG` and `baseH` or its analytic range.
 The physical components assume parent codespace inputs and a correct decoder
 returning cycle-compatible outcomes. Code distance, extraction fault tolerance,
 real-time decoder performance and the full error budget remain separate obligations.

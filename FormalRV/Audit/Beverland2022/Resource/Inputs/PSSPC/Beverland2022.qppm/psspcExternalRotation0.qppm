@@ -1,0 +1,19 @@
+gadget psspcExternalRotation0(psspcWire0, psspcExponent, psspcMagic, psspcAncLo, psspcAncHi, psspcBitsLo, psspcBitsHi):
+  prepare |Y+> -> anc[0]
+  prepare |Y+> -> anc[1]
+  measure Z anc[0] Z anc[1] -> m[0]
+  measure X anc[1] -> m[1]
+  when m[0]:
+    frame Z anc[0]
+  when m[1]:
+    frame Z anc[0]
+  frame Z anc[0]
+  measure Z q[psspcWire0] Z anc[0] -> m[2]
+  when !m[2]:
+    ppmrot(-pi/2^psspcExponent) Z anc[0] with psspcMagic magic states anc[psspcAncLo,psspcAncHi) c[psspcBitsLo,psspcBitsHi)
+  when m[2]:
+    ppmrot(pi/2^psspcExponent) Z anc[0] with psspcMagic magic states anc[psspcAncLo,psspcAncHi) c[psspcBitsLo,psspcBitsHi)
+  measure X anc[0] -> m[3]
+  when m[3]:
+    frame Z q[psspcWire0]
+

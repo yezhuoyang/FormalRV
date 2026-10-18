@@ -9,8 +9,8 @@ The target is the gate-based nanosecond, physical-error `10^-4` RSA-2048 point o
 | Existing OCaml `prepare_qec --code surface --distance 13 --requires` | Generated 1,610,481 bytes, exit 0; ordinary surface-code lowering, not the paper's PSSPC packing |
 | Stage-folder conversion | Existing shared converter retained byte-identical joined text |
 | Lean source bindings | `lake env lean Semantic/Bindings/Source.lean` passed, exit 0; three definitional-equality reuse theorems |
-| Lean dedicated build target | `lake build FormalRV.Targets.Beverland2022` passed, exit 0, 3,718 jobs; receipt in `LeanBuild.log` |
-| Final joint Lean build | Pinnacle and Beverland targets passed together, exit 0, 3,726 jobs, including presence facts preventing vacuous reuse equalities |
+| Initial Lean dedicated build | Earlier source-binding checkpoint passed, exit 0, 3,718 jobs |
+| Current joint Lean build | Pinnacle and Beverland targets passed together after source/cache refresh, exit 0, 4,243 jobs; current receipt in `LeanBuild.log` |
 | Production system lowering | Refused: `missing required machine input react`; exit 1 |
 | Resource VM | Not run: no admitted system listing or complete concrete inputs |
 
@@ -58,7 +58,7 @@ QEC admission result.
 The [semantic index](../../Semantic/README.md) identifies the new Lean evidence:
 closed-environment transport for the 41 imported arithmetic gadgets, coherent coset
 preparation and the two-preparation prefix, the loaded multiplier's table-driven
-coherent marginal action, and the actual readout suffix's exact record/reset channel.
+coherent marginal action, and the actual feedback/readout cell's exact record/reset channel.
 The readout uses a shared theorem in `QParamSpec/Hoare/ExpMeasure.lean`; the arithmetic
 reuses the existing GE2021 proof modules. No new axioms or assumed whole-program
 correctness premise is introduced.
@@ -69,31 +69,39 @@ table, prove its word bounds, and establish the `Tbar` unlookup identity. Its of
 bound follows from the explicit source guard. Reusing the existing arithmetic proofs,
 the two-pass word map advances the ideal residue set for indices satisfying `GoodIx`;
 a separate theorem identifies the terminal reference residue. These scalar/set results
-are not a composed coherent theorem for the recycled program. The feedback invariant,
+are not a composed coherent theorem for the recycled program. The per-cell feedback phase,
+history-word update and register restart are proved; preservation through the arithmetic,
 whole-loop composition, bad-index approximation-bound transport, adaptive Fourier
 equivalence and factoring success remain open.
 
-Validation for this checkpoint: all four new semantic modules export successfully
-with direct Lean checks; their `#verify_clean` gates accept standard axioms only.
-The direct `lake env lean FormalRV/Targets/Beverland2022.lean` check exits 0.
-Both paper source-binding modules were freshly checked against the isolated source
-checkout. The full Lake target rebuild was not completed for this checkpoint. A fresh direct
-check of the expanded multiplication module passes all ten `#verify_clean` gates
-(two existing and eight new), with standard axioms only.
+Validation for this checkpoint: the joint build of both dedicated targets passes,
+exit 0, 4,243 jobs, after refreshing the parsed-source bindings and rebuilding their
+shared arithmetic dependencies. The expanded multiplication module accepts all ten
+`#verify_clean` gates, the source-bound readout module accepts seventeen, and the
+allocation module accepts four; their axioms are standard only. The current full
+joint receipt is [LeanBuild.log](LeanBuild.log). The earlier direct checks and
+3,726-job checkpoint are historical evidence, not substitutes for this build.
+The isolated checkout used the same pinned package sources from the primary
+checkout, with its own FormalRV exports; no other checkout's FormalRV export was
+placed ahead of the audited sources.
 
 ## Physical transformation checkpoint
 
 The [PSSPC implementation](../Inputs/PSSPC/README.md) transforms the full authored
 parametric source using the existing languages and signed Pauli algebra. It
-delegates 28 static T-injection sites to external-ancilla helpers. The conservative
+delegates 28 static T-injection sites and the actual symbolic feedback rotation to
+external-ancilla helpers. Both rotation signs and every outcome branch retain the
+coherent data action; existing allocation rebases the synthesis service's local
+workspace after its live target and parity records. The conservative
 Clifford-frame traversal leaves 90 static data-quarter sites in 13 bodies at
 unresolved interfaces; these are syntactic counts, not RSA execution counts.
 Strict mode refuses this remainder. The retained stages use the explicitly named
 boundary-materialization mode.
 
-All 8,604 signed-frame, branch-amplitude, scope and negative-control checks pass.
+All 8,974 signed-frame, branch-amplitude, scope and negative-control checks pass,
+including zero-based synthesis workspaces through both existing allocators.
 Exact QPPM regeneration passes. Ordinary distance-13 QEC generation produces
-1,550,698 bytes with 116 outstanding layout obligations and seven quantified
+1,597,550 bytes with 116 outstanding layout obligations and seven quantified
 table preconditions not carried into QEC. The existing conditional/AutoCCZ
 proof boundary also remains. The system compiler refuses the missing `react`
 input; no system listing or VM verdict is produced.
@@ -103,3 +111,40 @@ dynamic layers. Its sampled outcome trace is unavailable in the retained public
 evidence. Completing global frame transport, external synthesis for the remaining
 forms, two-tile packing, machine services and semantic composition is still required.
 The transformation tests and generated stages do not certify the paper's resource point.
+
+## Conditions for the final success theorem
+
+Appendix F identifies the public RSA-2048 challenge integer and trial generator 7;
+the integer is not an undisclosed implementation parameter. The original trace's
+`cm`, `nA` and `ehL` remain unfixed by the retained evidence. Once those and the
+arithmetic input are fixed, the checked table law determines the table entries.
+The separate repository RSA-shaped witness uses a different integer and generator
+5; it must not be substituted for the paper's input.
+
+The existing theorem
+[`GERunway.rw_pure_selected_ge_recoverable`](../../../GidneyEkera2021/Semantic/FullState/Top/TopRwRecover.lean)
+provides the intended success interface. With `ell = ehL` and `m = nA - ehL`, it
+additionally requires distinct primes `p,q` with `N=p*q`, the offset relation
+`2*(d+2^m+1)=p+q`, `d<2^m`, and no positive exponent below
+`2^nA+d*(2^ell-1)` sending `g` to 1 modulo `N`. The current source guard does not
+establish these conditions. In particular, the inverse certificate already gives
+coprimality, but does not prove this finite order condition for generator 7.
+The theorem's full-register layout belongs to a mathematical reference. The
+authored source retains five recycled exponent wires; transferring the result
+requires a proved equality of outcome marginals with that reference.
+
+Its sampling parameters require `nA>=5`, `A>0` and `0<r0<=2^m`. For the one-piece
+arithmetic error estimate, the additional budget is
+`4^(B+1) * (2*numMults*(numWinMul+2)) <= 2^cm`. The resulting bound is
+`1 - ehTail(ell,m,A,r0) - 2^(-B)`; a claimed positive target probability needs a
+separate numeric bound. These are explicit mathematical conditions, not evidence
+that the paper's hidden parameters or the RSA challenge satisfy them.
+The paper's one-third execution-error budget is a separate fault budget; it does
+not by itself prove a two-thirds factoring-success probability. The mathematical
+sampling, finite-arithmetic and physical-fault bounds must be composed explicitly.
+
+The recycled source still needs coherent loop composition, arithmetic-error
+transport, and identification with the two-register distribution before this
+success theorem can be applied. Recoverability also does not implement classical
+candidate enumeration, factor validation, or retry. Those program obligations
+must be proved, rather than inserted as correctness assumptions.

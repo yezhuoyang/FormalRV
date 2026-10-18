@@ -1,6 +1,6 @@
-lower: 1 .qppm under C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC  (dry run — pass --write)
+lower: 1 .qppm under FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC  (dry run — pass --write)
 
-CHECK C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC\Beverland2022.qppm
+CHECK FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC\Beverland2022.qppm
   Beverland2022.qppm         REFUSED
       MACHINE: missing required machine input `react`; lowering never supplies implicit defaults
 
