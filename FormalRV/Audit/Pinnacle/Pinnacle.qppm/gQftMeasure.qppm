@@ -1,56 +1,56 @@
 gadget gQftMeasure(base, w, gradBase, g, cb):
   gQftStage(base, w-1, cb) @ id()
-  for 1 <= mapLocal9 < w:
-    for 1 <= mapLocal11 < (if g < mapLocal9+1 then g else mapLocal9+1):
-      when c[cb+mapLocal9-mapLocal11]:
-        prepare |Y+> -> anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+0]
-        measure Z q[base+w-1-mapLocal9] X q[gradBase+3·(g-mapLocal11-1)] Z anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+0] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6]
-        measure X anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+0] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+1]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6]:
-          frame Z q[base+w-1-mapLocal9] X q[gradBase+3·(g-mapLocal11-1)]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+1]:
-          frame Z q[base+w-1-mapLocal9] X q[gradBase+3·(g-mapLocal11-1)]
-        prepare |Y+> -> anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+1]
-        measure Z q[base+w-1-mapLocal9] Z anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+1] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+2]
-        measure X anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+1] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+2+1]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+2]:
-          frame Z q[base+w-1-mapLocal9]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+2+1]:
-          frame Z q[base+w-1-mapLocal9]
-        frame Z q[base+w-1-mapLocal9]
-        prepare |Y+> -> anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+2]
-        measure X q[gradBase+3·(g-mapLocal11-1)] Z anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+2] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+4]
-        measure X anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal11-1)·3+0+2] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+4+1]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+4]:
-          frame X q[gradBase+3·(g-mapLocal11-1)]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal11-1)·6+4+1]:
-          frame X q[gradBase+3·(g-mapLocal11-1)]
-        frame X q[gradBase+3·(g-mapLocal11-1)]
-    gidneyAddNoCarry(g, cb+w+(mapLocal9-1)·(g-1)) @ shift(gradBase)
-    for 1 <= mapLocal10 < (if g < mapLocal9+1 then g else mapLocal9+1):
-      when c[cb+mapLocal9-mapLocal10]:
-        prepare |Y+> -> anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+0]
-        measure Z q[base+w-1-mapLocal9] X q[gradBase+3·(g-mapLocal10-1)] Z anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+0] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6]
-        measure X anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+0] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+1]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6]:
-          frame Z q[base+w-1-mapLocal9] X q[gradBase+3·(g-mapLocal10-1)]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+1]:
-          frame Z q[base+w-1-mapLocal9] X q[gradBase+3·(g-mapLocal10-1)]
-        prepare |Y+> -> anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+1]
-        measure Z q[base+w-1-mapLocal9] Z anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+1] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+2]
-        measure X anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+1] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+2+1]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+2]:
-          frame Z q[base+w-1-mapLocal9]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+2+1]:
-          frame Z q[base+w-1-mapLocal9]
-        frame Z q[base+w-1-mapLocal9]
-        prepare |Y+> -> anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+2]
-        measure X q[gradBase+3·(g-mapLocal10-1)] Z anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+2] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+4]
-        measure X anc[0+0+0+(mapLocal9-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·3+0+0+(mapLocal10-1)·3+0+2] -> m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+4+1]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+4]:
-          frame X q[gradBase+3·(g-mapLocal10-1)]
-        when m[(mapLocal9-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal9+1 then g else mapLocal9+1)-1)·6+(mapLocal10-1)·6+4+1]:
-          frame X q[gradBase+3·(g-mapLocal10-1)]
-        frame X q[gradBase+3·(g-mapLocal10-1)]
-    gQftStage(base, w-1-mapLocal9, cb+mapLocal9) @ id()
+  for 1 <= mapLocal5 < w:
+    for 1 <= mapLocal7 < (if g < mapLocal5+1 then g else mapLocal5+1):
+      when c[cb+mapLocal5-mapLocal7]:
+        prepare |Y+> -> anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+0]
+        measure Z q[base+w-1-mapLocal5] X q[gradBase+3·(g-mapLocal7-1)] Z anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+0] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6]
+        measure X anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+0] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+1]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6]:
+          frame Z q[base+w-1-mapLocal5] X q[gradBase+3·(g-mapLocal7-1)]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+1]:
+          frame Z q[base+w-1-mapLocal5] X q[gradBase+3·(g-mapLocal7-1)]
+        prepare |Y+> -> anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+1]
+        measure Z q[base+w-1-mapLocal5] Z anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+1] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+2]
+        measure X anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+1] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+2+1]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+2]:
+          frame Z q[base+w-1-mapLocal5]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+2+1]:
+          frame Z q[base+w-1-mapLocal5]
+        frame Z q[base+w-1-mapLocal5]
+        prepare |Y+> -> anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+2]
+        measure X q[gradBase+3·(g-mapLocal7-1)] Z anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+2] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+4]
+        measure X anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+(mapLocal7-1)·3+0+2] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+4+1]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+4]:
+          frame X q[gradBase+3·(g-mapLocal7-1)]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+(mapLocal7-1)·6+4+1]:
+          frame X q[gradBase+3·(g-mapLocal7-1)]
+        frame X q[gradBase+3·(g-mapLocal7-1)]
+    gidneyAddNoCarry(g, cb+w+(mapLocal5-1)·(g-1)) @ shift(gradBase)
+    for 1 <= mapLocal6 < (if g < mapLocal5+1 then g else mapLocal5+1):
+      when c[cb+mapLocal5-mapLocal6]:
+        prepare |Y+> -> anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+0]
+        measure Z q[base+w-1-mapLocal5] X q[gradBase+3·(g-mapLocal6-1)] Z anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+0] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6]
+        measure X anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+0] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+1]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6]:
+          frame Z q[base+w-1-mapLocal5] X q[gradBase+3·(g-mapLocal6-1)]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+1]:
+          frame Z q[base+w-1-mapLocal5] X q[gradBase+3·(g-mapLocal6-1)]
+        prepare |Y+> -> anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+1]
+        measure Z q[base+w-1-mapLocal5] Z anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+1] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+2]
+        measure X anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+1] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+2+1]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+2]:
+          frame Z q[base+w-1-mapLocal5]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+2+1]:
+          frame Z q[base+w-1-mapLocal5]
+        frame Z q[base+w-1-mapLocal5]
+        prepare |Y+> -> anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+2]
+        measure X q[gradBase+3·(g-mapLocal6-1)] Z anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+2] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+4]
+        measure X anc[0+0+0+(mapLocal5-1)·((g+(w-1+1)-1)·3+(g+(w-1+1)-1)·3)+0+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·3+0+0+(mapLocal6-1)·3+0+2] -> m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+4+1]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+4]:
+          frame X q[gradBase+3·(g-mapLocal6-1)]
+        when m[(mapLocal5-1)·((g+(w-1+1)-1)·6+(g+(w-1+1)-1)·6)+((if g < mapLocal5+1 then g else mapLocal5+1)-1)·6+(mapLocal6-1)·6+4+1]:
+          frame X q[gradBase+3·(g-mapLocal6-1)]
+        frame X q[gradBase+3·(g-mapLocal6-1)]
+    gQftStage(base, w-1-mapLocal5, cb+mapLocal5) @ id()
 

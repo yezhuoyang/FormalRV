@@ -14,7 +14,7 @@ gadget prepMaskedP[LogicData: 422, c: (W + 1)*15600 + 31325, ancilla: (W + 1)*15
     alloc ancilla[31251,31252)
     prepare |+> -> ancilla[31251,31252)
     alloc ancilla[31252,31302)
-    merged_operand_1 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] * PROD qecSpecial45 from 0 to W if p/2^qecSpecial45%2 . X[Hot2[rv_database + qecSpecial45*3 - 1280][0]] with ancilla[31251,31252) checks ancilla[31252,31302) -> c[50,100) commuting=proved
+    merged_operand_1 LogicDataMerged1 = merge X[LogicalAncilla[0][0]] * PROD qecSpecial50 from 0 to W if p/2^qecSpecial50%2 . X[Hot2[rv_database + qecSpecial50*3 - 1280][0]] with ancilla[31251,31252) checks ancilla[31252,31302) -> c[50,100) commuting=proved
     extract LogicDataMerged1[0][0] rounds=25 using ancilla[31302,(W + 1)*15600 + 31302) -> syndrome[31200,(W + 1)*15600 + 31200)
     decode rounds=25 syndrome[31200,(W + 1)*15600 + 31200)
     decode rounds=25 c[50,100)
@@ -22,10 +22,10 @@ gadget prepMaskedP[LogicData: 422, c: (W + 1)*15600 + 31325, ancilla: (W + 1)*15
     measure Z[LogicalAncilla[0][0]] -> c[100,125)
     decode rounds=1 c[100,125)
     frame on c[98,100) Z[Hot2[rv_database + flag - 1280][0]]
-    for 0 <= qecSpecial45 < W:
-      for 0 <= rv_fan_g2 < p/2^qecSpecial45%2:
-        frame on c[48,50) X[Hot2[rv_database + qecSpecial45*3 - 1280][0]]
-        frame on c[100,125) X[Hot2[rv_database + qecSpecial45*3 - 1280][0]]
+    for 0 <= qecSpecial50 < W:
+      for 0 <= rv_fan_g2 < p/2^qecSpecial50%2:
+        frame on c[48,50) X[Hot2[rv_database + qecSpecial50*3 - 1280][0]]
+        frame on c[100,125) X[Hot2[rv_database + qecSpecial50*3 - 1280][0]]
   for 0 <= rv_e0 < 1 - (1 - (1 - p%2^W)):
     skip
 

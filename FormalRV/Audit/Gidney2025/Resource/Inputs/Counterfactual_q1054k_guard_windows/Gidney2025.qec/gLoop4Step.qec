@@ -1,9 +1,9 @@
-gadget gLoop4Step[LogicData: 422, c: 176170800, ancilla: 176395659](trunc, j, tOff, qecParam19, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
-  requires 2 ≤ 5 ∧ 1 ≤ 33 ∧ 0 < trunc ∧ trunc ≤ 8589934592 ∧ ell + 1 ≤ W4*5 ∧ j < W4 ∧ tOff = i*primeStride + offL4 + j*2*32 ∧ modN/2^shT ≤ trunc ∧ 1487 ≤ 1487 ∧ 1487 + 3*(ell + 2) ≤ 1625 ∧ 1630 ≤ 1631 ∧ 1663 ≤ dim ∧ qecParam19 + 226 ≤ recTop ∧ 1487 + 3*(ell + 1) + 1 ≤ top ∧ 1663 ≤ top ∧ top ≤ qecParam19 ∧ recTop ≤ dim ∧ 1487 + 3*(W4*5) ≤ 1625
+gadget gLoop4Step[LogicData: 422, c: 176170800, ancilla: 176395659](trunc, j, tOff, qecParam23, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
+  requires 2 ≤ 5 ∧ 1 ≤ 33 ∧ 0 < trunc ∧ trunc ≤ 8589934592 ∧ ell + 1 ≤ W4*5 ∧ j < W4 ∧ tOff = i*primeStride + offL4 + j*2*32 ∧ modN/2^shT ≤ trunc ∧ 1487 ≤ 1487 ∧ 1487 + 3*(ell + 2) ≤ 1625 ∧ 1630 ≤ 1631 ∧ 1663 ≤ dim ∧ qecParam23 + 226 ≤ recTop ∧ 1487 + 3*(ell + 1) + 1 ≤ top ∧ 1663 ≤ top ∧ top ≤ qecParam23 ∧ recTop ≤ dim ∧ 1487 + 3*(W4*5) ≤ 1625
   cxCascade(5, 3, j*5*3 + 1488, 1, 1625, 0, 0, 0, 0, 0, Cold, LogicalAncilla, Hot2)
-  lookupPP(5, 34, 1382, tOff, qecParam19, 0, 312510, 5, 312000, 625, Cold, LogicalAncilla, Hot2)
-  gidneyModAddSub(33, qecParam19 + 26, 1382, 29724024, 662, 29702400, 48625, Cold, LogicalAncilla, Hot2)
-  mxDescending(34, 1382, qecParam19 + 59, 0, 65878065, 1554, 65800800, 132075, Cold, LogicalAncilla, Hot2)
+  lookupPP(5, 34, 1382, tOff, qecParam23, 0, 312510, 5, 312000, 625, Cold, LogicalAncilla, Hot2)
+  gidneyModAddSub(33, qecParam23 + 26, 1382, 29724024, 662, 29702400, 48625, Cold, LogicalAncilla, Hot2)
+  mxDescending(34, 1382, qecParam23 + 59, 0, 65878065, 1554, 65800800, 132075, Cold, LogicalAncilla, Hot2)
   alloc LogicalAncilla[1656,1657)
   prepare |+> -> LogicalAncilla[1656,1657)
   alloc ancilla[69597801,69597802)
@@ -27,7 +27,7 @@ gadget gLoop4Step[LogicData: 422, c: 176170800, ancilla: 176395659](trunc, j, tO
   frame on c[141523,141525) Z[Hot2[202][0]]
   frame on c[141473,141475) X[Hot2[206][0]]
   frame on c[141525,141550) X[Hot2[206][0]]
-  conditionalAddPNC(34, 104, trunc, qecParam19 + 93, 1382, 69660303, 1657, 69576000, 141550, Cold, LogicalAncilla, Hot2)
+  conditionalAddPNC(34, 104, trunc, qecParam23 + 93, 1382, 69660303, 1657, 69576000, 141550, Cold, LogicalAncilla, Hot2)
   alloc LogicalAncilla[2551,2552)
   prepare |Y+> -> LogicalAncilla[2551,2552)
   alloc ancilla[106968948,106968949)
@@ -78,17 +78,17 @@ gadget gLoop4Step[LogicData: 422, c: 176170800, ancilla: 176395659](trunc, j, tO
   decode rounds=25 syndrome[106922400,106938000)
   decode rounds=25 c[225475,225525)
   Z[Hot2[206][0]] = split LogicDataMerged5
-  source c[qecParam19 + 126] <- c[225523,225525)
-  frame on source c[qecParam19 + 126] X[Hot2[206][0]]
-  when source c[qecParam19 + 126]:
-    lookupPP(5, 34, 1382, tOff + 32, qecParam19 + 127, 0, 107078352, 2554, 106938000, 225525, Cold, LogicalAncilla, Hot2)
-    gidneyCompare(34, qecParam19 + 153, 1382, 136489866, 3211, 136328400, 273525, Cold, LogicalAncilla, Hot2)
-    mxDescending(34, 1382, qecParam19 + 187, 0, 166394472, 4020, 166186800, 345000, Cold, LogicalAncilla, Hot2)
+  source c[qecParam23 + 126] <- c[225523,225525)
+  frame on source c[qecParam23 + 126] X[Hot2[206][0]]
+  when source c[qecParam23 + 126]:
+    lookupPP(5, 34, 1382, tOff + 32, qecParam23 + 127, 0, 107078352, 2554, 106938000, 225525, Cold, LogicalAncilla, Hot2)
+    gidneyCompare(34, qecParam23 + 153, 1382, 136489866, 3211, 136328400, 273525, Cold, LogicalAncilla, Hot2)
+    mxDescending(34, 1382, qecParam23 + 187, 0, 166394472, 4020, 166186800, 345000, Cold, LogicalAncilla, Hot2)
   powerProduct(2, 1625, 1631, 0, 170114208, 4122, 169899600, 354350, Cold, LogicalAncilla, Hot2)
   powerProduct(3, 1627, 1635, 0, 170332965, 4133, 170118000, 355125, Cold, LogicalAncilla, Hot2)
   for 0 <= qecSpecial98 < 4:
     for 0 <= qecSpecial99 < 8:
-      parity c[qecSpecial98*1008 + qecSpecial99*126 + 358650,qecSpecial98*1008 + qecSpecial99*126 + 358651) <- ⊕ qecSpecial100 < 34 . (source c[qecSpecial100 + qecParam19 + 59] ∧ Tbar[qecSpecial100*4 + qecSpecial98 + tOff*4096]/2^qecSpecial99%2)
+      parity c[qecSpecial98*1008 + qecSpecial99*126 + 358650,qecSpecial98*1008 + qecSpecial99*126 + 358651) <- ⊕ qecSpecial100 < 34 . (source c[qecSpecial100 + qecParam23 + 59] ∧ Tbar[qecSpecial100*4 + qecSpecial98 + tOff*4096]/2^qecSpecial99%2)
       when c[qecSpecial98*1008 + qecSpecial99*126 + 358650,qecSpecial98*1008 + qecSpecial99*126 + 358651):
         alloc LogicalAncilla[qecSpecial98*8 + qecSpecial99 + 4190,qecSpecial98*8 + qecSpecial99 + 4191)
         prepare |+> -> LogicalAncilla[qecSpecial98*8 + qecSpecial99 + 4190,qecSpecial98*8 + qecSpecial99 + 4191)
@@ -115,7 +115,7 @@ gadget gLoop4Step[LogicData: 422, c: 176170800, ancilla: 176395659](trunc, j, tO
         frame on c[qecSpecial98*1008 + qecSpecial99*126 + 358751,qecSpecial98*1008 + qecSpecial99*126 + 358776) Z[Hot2[qecSpecial99 + 355][0]]
   for 0 <= qecSpecial95 < 4:
     for 0 <= qecSpecial96 < 8:
-      parity c[qecSpecial95*1008 + qecSpecial96*126 + 362682,qecSpecial95*1008 + qecSpecial96*126 + 362683) <- ⊕ qecSpecial97 < 34 . (source c[qecParam19 + qecSpecial97 + 187] ∧ Tbar[qecSpecial97*4 + qecSpecial95 + tOff*4096 + 131072]/2^qecSpecial96%2)
+      parity c[qecSpecial95*1008 + qecSpecial96*126 + 362682,qecSpecial95*1008 + qecSpecial96*126 + 362683) <- ⊕ qecSpecial97 < 34 . (source c[qecParam23 + qecSpecial97 + 187] ∧ Tbar[qecSpecial97*4 + qecSpecial95 + tOff*4096 + 131072]/2^qecSpecial96%2)
       when c[qecSpecial95*1008 + qecSpecial96*126 + 362682,qecSpecial95*1008 + qecSpecial96*126 + 362683):
         alloc LogicalAncilla[qecSpecial95*8 + qecSpecial96 + 4222,qecSpecial95*8 + qecSpecial96 + 4223)
         prepare |+> -> LogicalAncilla[qecSpecial95*8 + qecSpecial96 + 4222,qecSpecial95*8 + qecSpecial96 + 4223)
@@ -140,7 +140,7 @@ gadget gLoop4Step[LogicData: 422, c: 176170800, ancilla: 176395659](trunc, j, tO
         frame on c[qecSpecial95*1008 + qecSpecial96*126 + 362781,qecSpecial95*1008 + qecSpecial96*126 + 362783) Z[Hot2[qecSpecial95 + 351][0]]
         frame on c[qecSpecial95*1008 + qecSpecial96*126 + 362731,qecSpecial95*1008 + qecSpecial96*126 + 362733) Z[Hot2[qecSpecial96 + 355][0]]
         frame on c[qecSpecial95*1008 + qecSpecial96*126 + 362783,qecSpecial95*1008 + qecSpecial96*126 + 362808) Z[Hot2[qecSpecial96 + 355][0]]
-  powerProductRelease(2, 1625, 1631, qecParam19 + 221, 0, 175083117, 4254, 174860400, 366714, Cold, LogicalAncilla, Hot2)
-  powerProductRelease(3, 1627, 1635, qecParam19 + 222, 0, 175333125, 4258, 175110000, 367264, Cold, LogicalAncilla, Hot2)
+  powerProductRelease(2, 1625, 1631, qecParam23 + 221, 0, 175083117, 4254, 174860400, 366714, Cold, LogicalAncilla, Hot2)
+  powerProductRelease(3, 1627, 1635, qecParam23 + 222, 0, 175333125, 4258, 175110000, 367264, Cold, LogicalAncilla, Hot2)
   cxCascade(5, 3, j*5*3 + 1488, 1, 1625, 0, 176083149, 4270, 175858800, 368989, Cold, LogicalAncilla, Hot2)
 

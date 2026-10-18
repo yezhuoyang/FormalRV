@@ -208,7 +208,7 @@ def main(out):
         'baseline': {
             'runtime_ns': base_ns, 'runtime_days': base_ns / NS_PER_DAY, 'peak_qubits': bv['peak_qubits'],
             'status': bv['status'], 'bounds_only_runtime_ns': bb['runtime_ns'],
-            'listing_md5': bc['listing_md5'], 'listing_of_record_md5': 'fe52f317ef5e38e8f81b59ffe7b97edd',
+            'listing_md5': bc['listing_md5'], 'listing_of_record_md5': '435ce8a55ae9537720dda18fdfa7cb87',
             'service_reservations': bv['service_reservations'],
             'classical_memory_peak_bits': bv['classical_memory_peak_bits'],
             'record_rewritten_before_read': bv['record_rewritten_before_read'],

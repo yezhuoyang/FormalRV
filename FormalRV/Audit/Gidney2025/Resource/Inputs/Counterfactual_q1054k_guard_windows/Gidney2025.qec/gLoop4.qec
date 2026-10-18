@@ -1,5 +1,5 @@
-gadget gLoop4[LogicData: 422, c: 880854000, ancilla: 881978295](trunc, tOff, qecParam22, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
-  requires 2 ≤ 5 ∧ 1 ≤ 33 ∧ ell + 1 ≤ 25 ∧ trunc ≤ 8589934592 ∧ tOff = i*primeStride + offL4 ∧ modN/2^shT ≤ trunc ∧ 1487 ≤ 1487 ∧ 1487 + 3*(ell + 2) ≤ 1625 ∧ 1630 ≤ 1631 ∧ 1663 ≤ dim ∧ qecParam22 + 1130 ≤ recTop ∧ 1663 ≤ top ∧ top ≤ qecParam22 ∧ recTop ≤ dim ∧ 1562 ≤ 1625
-  for 0 <= qecSpecial75 < 5:
-    gLoop4Step(trunc, qecSpecial75, qecSpecial75*32*2 + tOff, qecParam22 + qecSpecial75*226, 0, qecSpecial75*176395659, qecSpecial75*4275, qecSpecial75*176170800, qecSpecial75*369614, Cold, LogicalAncilla, Hot2)
+gadget gLoop4[LogicData: 422, c: 880854000, ancilla: 881978295](trunc, tOff, qecParam26, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[84 + P*1643303 + 5540910] LogicalAncilla, Surface[415] Hot2):
+  requires 2 ≤ 5 ∧ 1 ≤ 33 ∧ ell + 1 ≤ 25 ∧ trunc ≤ 8589934592 ∧ tOff = i*primeStride + offL4 ∧ modN/2^shT ≤ trunc ∧ 1487 ≤ 1487 ∧ 1487 + 3*(ell + 2) ≤ 1625 ∧ 1630 ≤ 1631 ∧ 1663 ≤ dim ∧ qecParam26 + 1130 ≤ recTop ∧ 1663 ≤ top ∧ top ≤ qecParam26 ∧ recTop ≤ dim ∧ 1562 ≤ 1625
+  for 0 <= qecSpecial80 < 5:
+    gLoop4Step(trunc, qecSpecial80, qecSpecial80*32*2 + tOff, qecParam26 + qecSpecial80*226, 0, qecSpecial80*176395659, qecSpecial80*4275, qecSpecial80*176170800, qecSpecial80*369614, Cold, LogicalAncilla, Hot2)
 

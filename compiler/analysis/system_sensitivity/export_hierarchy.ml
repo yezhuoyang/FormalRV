@@ -405,7 +405,7 @@ let finish_report id report =
       "48ca8503b63dc447817578aaaab9d8df"
     | "gidney2025" -> "574585943241604",
       "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
-      "fe52f317ef5e38e8f81b59ffe7b97edd"
+      "435ce8a55ae9537720dda18fdfa7cb87"
     | "cainxu" -> "99992048350300762000",
       "FormalRV/Audit/CainXu2026/Resource/System/README.md#the-verdict-under-the-raised-limits-2026-10-13",
       "d6405bac9492a6eca4f8d088fbaf2928"
@@ -638,7 +638,7 @@ let qec_program_paper root = function
       input_path="FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs";
       vm_path="FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json";
       listing_path="FormalRV/Audit/Gidney2025/Gidney2025.sysprog";
-      check_qec=`Readme ("FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/README.md","a6fb7ae5");
+      check_qec=`Readme ("FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/README.md","c537e62f");
       rounds=("surfaceRoundLogicalAncilla__Surface","surfaceRound__Surface");contract=Logical_schedule.gidney2025_timed;
       overrides=specialization root;extra=["FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1055k_local/spec.args"]}
   | paper -> refuse ("no QEC program continuation for paper: "^paper)

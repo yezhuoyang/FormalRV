@@ -28,12 +28,6 @@ spec logicalFrameZ_c__YokedSurface2D_d11_w16_ws:
   resource { qubits: 34970 total, runtime: 40 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
 spec logicalFrameZ_srcc__YokedSurface2D_d11_w16_ws:
   resource { qubits: 34970 total, runtime: 40 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 25 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
-spec mxDescending:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec mzDescending:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec ventCorrectAt:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyFirst:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyInterior:
@@ -46,6 +40,14 @@ spec gidneyMeasInteriorRev:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyMeasFirstRev:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec gGradientPrep:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec mxDescending:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec mzDescending:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec ventCorrectAt:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec prepMaskedP:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec prepConst:
@@ -53,8 +55,6 @@ spec prepConst:
 spec cxCascade:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec scatterBand:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec gGradientPrep:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec powerProduct:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
@@ -66,13 +66,19 @@ spec gQftStage__Cold:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gQftStage__Hot2:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec lookupPP:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyForwardProp:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec lookupPP:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyAddNoCarry:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyForward:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec gQftMeasure:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec gLoop1:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec gidneyModAddSub:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec conditionalAddPNC:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
@@ -80,9 +86,7 @@ spec addConstNoCarry:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gidneyCompare:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec gQftMeasure:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec gLoop1:
+spec tailAfterPrimes:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gLoop2Step:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
@@ -91,16 +95,6 @@ spec gLoop2:
 spec gUnloop2Step:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gUnloop2:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec gidneyModAddSub:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec gidneyModAddBackRec:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec tailAfterPrimes:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec gLoop3Step:
-  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
-spec gLoop3:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gLoop4Step:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
@@ -117,6 +111,12 @@ spec gUnloop3Round:
 spec gUnloop3Rounds:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gUnloop3:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec gidneyModAddBackRec:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec gLoop3Step:
+  resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
+spec gLoop3:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }
 spec gOnePrime:
   resource { qubits: 1000000000000 total, runtime: 1000000000000000000 ns, gates: 461136 total, factories: 6 total, decoders: 1550 total, classical_data_bandwidth: 922272 bits/us, qubit_routing_bandwidth: 121680 qubits/us, ancilla_bandwidth: 1844544 qubits/us }

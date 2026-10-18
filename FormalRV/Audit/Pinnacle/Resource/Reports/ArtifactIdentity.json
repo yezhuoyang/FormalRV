@@ -4,12 +4,12 @@
   "scope": "Exact byte fingerprints of installed paper stages; explicitly LF-normalized shared/compiler source fingerprints. Not a semantic or resource verdict and not a complete external-input snapshot.",
   "stages": {
     "Pinnacle.prog": {
-      "joined_utf8_sha256": "33cf63112ac9139883f1b41db5a9c960ddf7c8ff76a2da4ae9d2750994d57edc",
-      "joined_utf8_bytes": 18432
+      "joined_utf8_sha256": "3390a7f4ab43df6b25f2ae51b26480ff7e289bfb4db450621d94cdb7bb64ea0c",
+      "joined_utf8_bytes": 17078
     },
     "Pinnacle.qppm": {
-      "joined_utf8_sha256": "49195eb6a04dbb4e9b87bc811731e696fe291f4a85dcd123521493ef138d006a",
-      "joined_utf8_bytes": 11066784
+      "joined_utf8_sha256": "7c3e7e26ec4f6c56057ad6bfc3ad3c12e08b143bb8a0ef73c82f562842bb6be6",
+      "joined_utf8_bytes": 11071407
     }
   },
   "shared_lookup": {

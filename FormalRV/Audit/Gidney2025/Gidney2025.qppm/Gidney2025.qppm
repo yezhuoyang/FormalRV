@@ -1,4 +1,4 @@
-params  P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4, trunc, maskBits, gradBits, top, recTop, ehLogD, expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb, primeStride, offL1, offL3a, offL3b, offL3c, offL4, modN, shT, baseG, baseH
+params  top, P, m, mx, my, D, cl, ell, f, w1, W1, w3, W3a, W3b, w4, W4, trunc, maskBits, gradBits, recTop, ehLogD, expBase, dlogBase, accBase, resBase, helpBase, addrBase, ppBase, recBase, gradBase, cb, primeStride, offL1, offL3a, offL3b, offL3c, offL4, modN, shT, baseG, baseH
 amps    α, β
 
 noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)
@@ -11,6 +11,30 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         faults                     : Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)
         success                    : Pr[ ehGoodPair(mx - my, my, ehLogD, c[cb, cb + mx), c[cb + mx + (mx-1)*(gradBits-1), cb + mx + (mx-1)*(gradBits-1) + my)) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  exp(-Λ) * (1/8 - (Σ rv_i < gradBits . synthEps[gradBits-(rv_i+1)+1]))
         shots                      : <= 1 / (exp(-Λ) * (1/8 - (Σ rv_i < gradBits . synthEps[gradBits-(rv_i+1)+1])))
+        NL_gidneyAddNoCarry(n, cb) = NL_gidneyForwardProp(max(0, n - 1)) + NL_finalCxCascade(n) + (Σ k < max(0, n - 1) . (if max(0, n - (k + 2)) ≠ 0 then NL_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k) else NL_gidneyMeasFirstRev(cb + k)))
+        NT_gidneyAddNoCarry(n, cb) = NT_gidneyForwardProp(max(0, n - 1)) + NT_finalCxCascade(n) + (Σ k < max(0, n - 1) . (if max(0, n - (k + 2)) ≠ 0 then NT_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k) else NT_gidneyMeasFirstRev(cb + k)))
+        NL_gidneyForward(n) = NL_gidneyForwardProp(max(0, n - 1)) + NL_gidneyLast(max(0, n - 1))
+        NT_gidneyForward(n) = NT_gidneyForwardProp(max(0, n - 1)) + NT_gidneyLast(max(0, n - 1))
+        NL_gidneyForwardProp(nSeg) = Σ i < nSeg . (if i ≠ 0 then NL_gidneyInterior(i) else NL_gidneyFirst())
+        NT_gidneyForwardProp(nSeg) = Σ i < nSeg . (if i ≠ 0 then NT_gidneyInterior(i) else NT_gidneyFirst())
+        NL_gidneyFirst() = 68
+        NT_gidneyFirst() = 7
+        NL_gidneyInterior(i) = 39
+        NT_gidneyInterior(i) = 1
+        NL_gidneyLast(i) = 18 + (if i ≠ 0 then 9 else 0)
+        NT_gidneyLast(i) = 1 + (if i ≠ 0 then 0 else 0)
+        NL_finalCxCascade(n) = Σ i < n . 9
+        NT_finalCxCascade(n) = 0
+        NL_gidneyMeasInteriorRev(i, cb) = 40
+        NT_gidneyMeasInteriorRev(i, cb) = 0
+        NL_gidneyMeasFirstRev(cb) = 31
+        NT_gidneyMeasFirstRev(cb) = 0
+        NL_gGradientPrep(g, gradBase) = (Σ i < g . 9) + (Σ i < g . synthBits[max(0, g - (i + 1)) + 1])
+        NT_gGradientPrep(g, gradBase) = Σ i < g . tSynth[max(0, g - (i + 1)) + 1]
+        NL_gQftStage(base, k, mb) = 10
+        NT_gQftStage(base, k, mb) = 0
+        NL_gQftMeasure(base, w, gradBase, g, cb) = NL_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else ((Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + (Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gQftStage(base, max(0, w - (u + 1)), cb + u))))
+        NT_gQftMeasure(base, w, gradBase, g, cb) = NT_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else (NT_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + NT_gQftStage(base, max(0, w - (u + 1)), cb + u))))
         NL_gPrimes(cb) = Σ i < P . NL_gOnePrime(i, W1 * i * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (W3b * ell * i * max(0, W3a - 2)) + 10 * (W3b * i * max(0, W3a - 2)) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * i * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + 3 * (ell * i) + ell * i * max(0, W3a - 2) + 3 * i + 2 * (i * max(0, D - cl) * max(0, D + cl - 2)) + i * max(0, W3a - 2) + 2 * (i * max(0, 2^w3 - (w3 + 1))) + i * max(0, 2^(2 * w3) - (2 * w3 + 1)))
         NT_gPrimes(cb) = Σ i < P . NT_gOnePrime(i, W1 * i * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (W3b * ell * i * max(0, W3a - 2)) + 10 * (W3b * i * max(0, W3a - 2)) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + W3b * i * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + W4 * i * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + cb + 3 * (ell * i) + ell * i * max(0, W3a - 2) + 3 * i + 2 * (i * max(0, D - cl) * max(0, D + cl - 2)) + i * max(0, W3a - 2) + 2 * (i * max(0, 2^w3 - (w3 + 1))) + i * max(0, 2^(2 * w3) - (2 * w3 + 1)))
         NL_gApproxModexp(cb) = NL_scatterBand() + NL_gPrimes(cb) + NL_tailAfterPrimes(3 * P + P * W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + 13 * (P * W3b * ell * max(0, W3a - 2)) + 10 * (P * W3b * max(0, W3a - 2)) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^w3 - (w3 + 1))) + 4 * (P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - (2 * w3 + 1))) + P * W3b * max(0, W3a - 2) * max(0, 2^(2 * w3) - 2 * w3) + P * W4 * max(0, 5 * f + 2 * max(0, 2^w4 - w4) + 2^max(0, w4 - w4 // 2) + 2^(w4 // 2) - w4) + 3 * (P * ell) + P * ell * max(0, W3a - 2) + 2 * (P * max(0, D - cl) * max(0, D + cl - 2)) + P * max(0, W3a - 2) + 2 * (P * max(0, 2^w3 - (w3 + 1))) + P * max(0, 2^(2 * w3) - (2 * w3 + 1)) + cb)
@@ -61,30 +85,12 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_gidneyModAddBack(bits, p, cb) = NT_conditionalAddPNC(bits + 1, 3 * bits + 5, p, cb)
         NL_gidneyModAddBackRec(bits, p, rOff, cb) = 19 + NL_conditionalAddPNC(bits + 1, 3 * bits + 5, p, cb)
         NT_gidneyModAddBackRec(bits, p, rOff, cb) = NT_conditionalAddPNC(bits + 1, 3 * bits + 5, p, cb)
-        NL_gidneyAddNoCarry(n, cb) = NL_gidneyForwardProp(max(0, n - 1)) + NL_finalCxCascade(n) + (Σ k < max(0, n - 1) . (if max(0, n - (k + 2)) ≠ 0 then NL_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k) else NL_gidneyMeasFirstRev(cb + k)))
-        NT_gidneyAddNoCarry(n, cb) = NT_gidneyForwardProp(max(0, n - 1)) + NT_finalCxCascade(n) + (Σ k < max(0, n - 1) . (if max(0, n - (k + 2)) ≠ 0 then NT_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k) else NT_gidneyMeasFirstRev(cb + k)))
         NL_gidneyAddMeasured(n, cb) = NL_gidneyForward(n) + NL_finalCxCascade(n) + NL_gidneyMeasReverse(n, cb)
         NT_gidneyAddMeasured(n, cb) = NT_gidneyForward(n) + NT_finalCxCascade(n) + NT_gidneyMeasReverse(n, cb)
-        NL_gidneyForward(n) = NL_gidneyForwardProp(max(0, n - 1)) + NL_gidneyLast(max(0, n - 1))
-        NT_gidneyForward(n) = NT_gidneyForwardProp(max(0, n - 1)) + NT_gidneyLast(max(0, n - 1))
-        NL_gidneyForwardProp(nSeg) = Σ i < nSeg . (if i ≠ 0 then NL_gidneyInterior(i) else NL_gidneyFirst())
-        NT_gidneyForwardProp(nSeg) = Σ i < nSeg . (if i ≠ 0 then NT_gidneyInterior(i) else NT_gidneyFirst())
-        NL_gidneyFirst() = 68
-        NT_gidneyFirst() = 7
-        NL_gidneyInterior(i) = 39
-        NT_gidneyInterior(i) = 1
-        NL_gidneyLast(i) = 18 + (if i ≠ 0 then 9 else 0)
-        NT_gidneyLast(i) = 1 + (if i ≠ 0 then 0 else 0)
-        NL_finalCxCascade(n) = Σ i < n . 9
-        NT_finalCxCascade(n) = 0
         NL_gidneyMeasReverse(n, cb) = NL_gidneyMeasLastRev(max(0, n - 1), cb) + (Σ k < (if 0 < max(0, n - 2) then max(0, n - 2) else 0) . NL_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k + 1)) + NL_gidneyMeasFirstRev(max(0, cb + n - 1))
         NT_gidneyMeasReverse(n, cb) = NT_gidneyMeasLastRev(max(0, n - 1), cb) + (Σ k < (if 0 < max(0, n - 2) then max(0, n - 2) else 0) . NT_gidneyMeasInteriorRev(max(0, n - (k + 2)), cb + k + 1)) + NT_gidneyMeasFirstRev(max(0, cb + n - 1))
         NL_gidneyMeasLastRev(i, cb) = 19 + (if i ≠ 0 then 9 else 0)
         NT_gidneyMeasLastRev(i, cb) = if i ≠ 0 then 0 else 0
-        NL_gidneyMeasInteriorRev(i, cb) = 40
-        NT_gidneyMeasInteriorRev(i, cb) = 0
-        NL_gidneyMeasFirstRev(cb) = 31
-        NT_gidneyMeasFirstRev(cb) = 0
         NL_prepMaskedP(W, p, flag) = Σ j < W . (if (p // 2^j % 2) = 1 then 9 else 0)
         NT_prepMaskedP(W, p, flag) = Σ j < W . (if (p // 2^j % 2) = 1 then 0 else 0)
         NL_prepConst(W, d) = Σ j < W . (if (d // 2^j % 2) = 1 then 0 else 0)
@@ -103,12 +109,6 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_tailAfterPrimes(cb) = NT_gLoop1(W1, w1, m, D, expBase, dlogBase, addrBase, ppBase, P * primeStride, cb) + (Σ j < W1 . (NT_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase) + NT_powerProduct(w1 // 2, addrBase, ppBase) + NT_powerProduct(max(0, w1 - w1 // 2), addrBase + w1 // 2, ppBase + 2^(w1 // 2)) + NT_powerProductRelease(w1 // 2, addrBase, ppBase, D + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + j * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2))) + NT_powerProductRelease(max(0, w1 - w1 // 2), addrBase + w1 // 2, ppBase + 2^(w1 // 2), max(0, D + W1 * max(0, 2 * D + max(0, 2^w1 - w1) - 2) + cb + j * max(0, 2^max(0, w1 - w1 // 2) + 2^(w1 // 2) - (w1 + 2)) + 2^(w1 // 2) - (w1 // 2 + 1))) + NT_cxCascade(if w1 < max(0, m - j * w1) then w1 else max(0, m - j * w1), 1, expBase + j * w1, 1, addrBase)))
         NL_scatterBand() = Σ b < maskBits . 9
         NT_scatterBand() = 0
-        NL_gGradientPrep(g, gradBase) = (Σ i < g . 9) + (Σ i < g . synthBits[max(0, g - (i + 1)) + 1])
-        NT_gGradientPrep(g, gradBase) = Σ i < g . tSynth[max(0, g - (i + 1)) + 1]
-        NL_gQftStage(base, k, mb) = 10
-        NT_gQftStage(base, k, mb) = 0
-        NL_gQftMeasure(base, w, gradBase, g, cb) = NL_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else ((Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + (Σ d < (if g < (u + 1) then g else (u + 1)) . (if d < 1 then 0 else 9)) + NL_gQftStage(base, max(0, w - (u + 1)), cb + u))))
-        NT_gQftMeasure(base, w, gradBase, g, cb) = NT_gQftStage(base, max(0, w - 1), cb) + (Σ u < w . (if u < 1 then 0 else (NT_gidneyAddNoCarry(g, cb + w + max(0, g - 1) * max(0, u - 1)) + NT_gQftStage(base, max(0, w - (u + 1)), cb + u))))
         NL_powerProduct(k, addrBase, ppBase) = 9 + (Σ i < k . (if i < 1 then 0 else (9 + (Σ S < (2^i) . (if S < 1 then 0 else 18)))))
         NT_powerProduct(k, addrBase, ppBase) = Σ i < k . (if i < 1 then 0 else (Σ S < (2^i) . (if S < 1 then 0 else 1)))
         NL_powerProductRelease(k, addrBase, ppBase, cb) = (Σ i < k . (Σ S < (2^max(0, k - (i + 1))) . (if S < 1 then 0 else 19))) + (Σ i < k . 9)
@@ -117,10 +117,33 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         NT_accYSwapG(bits, aBase, aStride, yBase, yStride) = NT_cxCascade(bits, aStride, aBase, yStride, yBase) + NT_cxCascade(bits, yStride, yBase, aStride, aBase) + NT_cxCascade(bits, aStride, aBase, yStride, yBase)
 
 define bit(e, k)           = (e >> k) % 2
+define cliffAdd(n)                         = 14*n - 15
+define flip(x, k)         = if bit(x, k) = 1 then x - 2^k else x + 2^k
+define xorInto(x, k, v)   = if v = 1 then flip(x, k) else x
+define cxV(u, w, x)       = xorInto(x, w, bit(x, u))
+define ccxV(u, v, w, x)   = xorInto(x, w, bit(x, u) * bit(x, v))
+define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
+define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
+  cxV(3*i+2, 3*(i+1),
+  cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
+define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
+define vFwd(0, x)         = vFirst(x)
+define vFwd(m+1, x)       = vInt(m+1, vFwd(m, x))
+define vCas(0, x)         = x
+define vCas(m+1, x)       = cxV(3*m, 3*m+1, vCas(m, x))
+define relV(w, x) = if bit(x, w) = 1 then x - 2^w else x
+define vMInt(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
+define vMFirst(x) = relV(2, cxV(2, 3, cxV(2, 4, x)))
+define relCls(a, q0, q1, x) = bit(x, a) ⊕ (bit(x, q0)*(1 - bit(x, q1)))
+define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
+define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
+define toffQft(w, g)                       = (w - 1)*(g - 1)
+define measQft(w, g)                       = w + (w - 1)*(g - 1)
+define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
+define qftReadPhase(w, g, r, x) = Σ u < w . bit(x, w-1-u)*(bit(r, u)*2^(g-1) + (Σ d < min(g, u+1) . (if d = 0 then 0 else bit(r, u-d)*2^(g-d-1))))
 define mxPut(W, base, stride, y) = Σ k < W . bit(y, k)*2^(base+stride*k)
 define mxClean(W, base, stride, cb, z) = Π k < W . (1-bit(z, base+stride*k))*(1-bit(z, cb+k))
 define mxSign(W, mr, y) = (-1)^(Σ k < W . bit(mr, k)*bit(y, k))
-define wordRev(n, x)       = Σ i < n . bit(x, i) * 2^(n - 1 - i)
 define popCountBelow(n, a)                 = Σ i < n . bit(a, i)
 define powMod(b, ex, md)                   = if md ≤ 1 then 0 else b^ex % md
 define modInv(a, p)                        = powMod(a, p - 2, p)
@@ -199,13 +222,11 @@ define cliffLk(a, W, tOff)                 = cliffPPTotal(a) + cxTable(a, W, tOf
 define toffVent(n)                         = toffLk(n // 2) + toffLk(n - n // 2)
 define czParity(n)                         = 2^(n // 2) * 2^(n - n // 2)
 define cliffVent(n)                        = cliffPPTotal(n // 2) + cliffPPTotal(n - n // 2) + 3*czParity(n)
-define cliffAdd(n)                         = 14*n - 15
 define cliffAddConst(W, d)                 = 2*popCountBelow(W, d) + 14*W - 6
 define cliffAddConstNC(W, d)               = 2*popCountBelow(W, d) + 14*W - 15
 define cliffCondAdd(W, p)                  = 2*popCountBelow(W, p) + 14*W - 15
 define cliffCmp(n)                         = 11*n - 3
 define cliffBack(bits, p)                  = 2*popCountBelow(bits+1, p) + 14*bits + 2
-define cliffGrad(g, w, j)                  = 2*max(0, min(g, w - j) - 1) + cliffAdd(g)
 define toffL1(WW, wW, DW)                  = WW*(toffLk(wW) + DW - 1)
 define measL1(WW, wW, DW)                  = WW*(toffLk(wW) + 2*DW - 1)
 define cliffL1(WW, wW, mW, DW, tOff)       = Σ j < WW . (2*min(wW, mW - j*wW) + cliffLk(wW, DW, tOff + j*2^wW) + cliffAdd(DW) + 2*DW + cxTable(wW, DW, tOff + j*2^wW))
@@ -242,9 +263,6 @@ define cliffTail(tOff)                     = cliffL1(W1, w1, m, D, tOff) + D + (
 define toffApprox(nP)                      = (Σ i < nP . toffOnePrime(i)) + toffTail(nP*primeStride)
 define measApprox(nP)                      = (Σ i < nP . measOnePrime(i)) + measTail(nP*primeStride)
 define cliffApprox(nP)                     = maskBits + (Σ i < nP . cliffOnePrime(i)) + cliffTail(nP*primeStride)
-define toffQft(w, g)                       = (w - 1)*(g - 1)
-define measQft(w, g)                       = w + (w - 1)*(g - 1)
-define cliffQft(w, g)                      = w + (Σ k < w - 1 . cliffGrad(g, w, k))
 define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
 define toffPP(k) = 2^k - k - 1
 define cliffPP(k) = k + 1
@@ -255,28 +273,10 @@ define accContrib(i, r)  = Σ j < W4 . lookup4Val(w4, i, j, (r >> j*w4) % 2^w4)
 define approxResidue(nP, y) = Σ i < nP . accContrib(i, resAt(i, y))
 define cWidthPrimes(nP) = nP*(W1*(2^w1 - w1 + 2*D - 2) + (D-cl)*(D+cl-2) + (2^(2*w3) - 2*w3 - 1 + (W3a-2)*(W3b*(2^(2*w3) - 2*w3 + 3*ell) + ell + 1) + ell + 1) + W4*(2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4) + ((W3a-2)*(2*W3b*(2*(2^(2*w3) - 2*w3 - 1) + 5*ell + 5 + 2*(2^w3 - w3 - 1))) + 2*ell + 2 + 2*(2^w3 - w3 - 1)) + (D-cl)*(D+cl-2))
 define cWidthApprox(nP) = cWidthPrimes(nP) + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1 // 2) + 2^(w1 - w1 // 2) - w1 - 2)
-define qftReadPhase(w, g, r, x) = Σ u < w . bit(x, w-1-u)*(bit(r, u)*2^(g-1) + (Σ d < min(g, u+1) . (if d = 0 then 0 else bit(r, u-d)*2^(g-d-1))))
-define flip(x, k)         = if bit(x, k) = 1 then x - 2^k else x + 2^k
-define xorInto(x, k, v)   = if v = 1 then flip(x, k) else x
-define cxV(u, w, x)       = xorInto(x, w, bit(x, u))
-define ccxV(u, v, w, x)   = xorInto(x, w, bit(x, u) * bit(x, v))
-define vFirst(x)          = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
-define vInt(i, x)         = cxV(3*i+2, 3*(i+1)+1,
-  cxV(3*i+2, 3*(i+1),
-  cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))))
-define vLast(i, x)        = cxV(3*(i-1)+2, 3*i+2, ccxV(3*i, 3*i+1, 3*i+2, x))
-define vFwd(0, x)         = vFirst(x)
-define vFwd(m+1, x)       = vInt(m+1, vFwd(m, x))
-define vCas(0, x)         = x
-define vCas(m+1, x)       = cxV(3*m, 3*m+1, vCas(m, x))
-define relV(w, x) = if bit(x, w) = 1 then x - 2^w else x
 define vMLast(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))
-define vMInt(i, x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, cxV(3*i+2, 3*(i+1), cxV(3*i+2, 3*(i+1)+1, x))))
-define vMFirst(x) = relV(2, cxV(2, 3, cxV(2, 4, x)))
 define vRevSeg(0, j, x) = x
 define vRevSeg(m+1, j, x) = vMInt(j-m, vRevSeg(m, j, x))
 define getRegS(z, base, stride, n) = Σ i < n . bit(z, base + stride*i)*2^i
 define xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)
 define swapRegS(z, aBase, aStride, yBase, yStride, n) = xorRegS(xorRegS(z, aBase, aStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n)), yBase, yStride, n, getRegS(z, aBase, aStride, n) ⊕ getRegS(z, yBase, yStride, n))
-define relCls(a, q0, q1, x) = bit(x, a) ⊕ (bit(x, q0)*(1 - bit(x, q1)))
 
