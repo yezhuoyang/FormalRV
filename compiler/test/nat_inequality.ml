@@ -29,7 +29,7 @@ let () =
   let selected = Add (Add (
     Mul (Sub (Lit 1, lo), Add (Var "pnR", trailing)),
     Mul (Sub (lo, hi), Sub (Add (Var "pnB", trailing), Lit 7))),
-    Mul (hi, Sub (Add (Var "pnA", trailing), Lit 13))) in
+    Mul (hi, Add (Var "pnA", Sub (trailing, Lit 13)))) in
   require "sixteen trailing-bit terms need no individual cases"
     (Nat_inequality.le trailing (Lit 16));
   require "actual lookup selector stays above the processing-bank origin"

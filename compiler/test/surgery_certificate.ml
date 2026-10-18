@@ -200,4 +200,13 @@ let () =
     (replace "using ancilla[3,8)" "using ancilla[3,9)" graph_text);
   expect_refused "graph syndrome band cannot use legacy row stride"
     (replace "syndrome[0,10)" "syndrome[0,8)" graph_text);
-  print_endline "graph certificate: grouped deformations, exact width policy, cycles, physical recovery and roundtrip passed"
+  print_endline "graph certificate: grouped deformations, exact width policy, cycles, physical recovery and roundtrip passed";
+  match Array.to_list Sys.argv with
+  | [_] -> ()
+  | [_; "--qec"; path] ->
+      let file = Qec_text_input.parse (Artifact_io.read_file path) in
+      (match Qec_surgery_certificate.validate file with
+       | Error message -> failwith ("file surgery certificate: " ^ message)
+       | Ok () -> Printf.printf "File surgery certificate passed: %d gadgets, %d surgery declarations; physical scheduling and VM admission remain separate\n%!"
+           (List.length file.Qec_ast.gadgets) (List.length file.fsurgery))
+  | _ -> failwith "usage: surgery_certificate [--qec FILE]"

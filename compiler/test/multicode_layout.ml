@@ -30,6 +30,51 @@ let rec map_statements f = function
    the canonical spelling, as qec_sys enables it. *)
 let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
 
+(* Optional actual-source regression. The bounded search currently refuses
+   the complete hook context even though its geometry-only subset proves the
+   address. Keep that limitation explicit; this is not full paper lowering. *)
+let () =
+  if Array.length Sys.argv = 3 && Sys.argv.(1) = "--pinnacle-selector" then begin
+    let source = Artifact_io.read_file Sys.argv.(2) in
+    let wrapped = Qppm_entry_contract.wrap source in
+    let file, report = Qppm_specialize.apply ~bindings:["w1",7] wrapped.file in
+    let formals = Qec_requires.source_formals wrapped.source in
+    let hook = Code_layout.requires_hook
+      ~gadget_bind:(fun g -> List.map (fun (n,v) -> n,Lit v)
+        (Option.value ~default:[] (List.assoc_opt g report.specialized_calls)))
+      ~params:file.Qppm_ast.params
+      ~formals_of:(fun g -> Option.value ~default:[] (List.assoc_opt g formals))
+      ~bind:["w1",Lit 7] (Requires.of_qppm_text wrapped.source) in
+    let g = List.find (fun (g:Qppm_ast.gadget) -> g.gname = "pnLoop1") file.gadgets in
+    let contains text word =
+      let rec find i = i + String.length word <= String.length text &&
+        (String.sub text i (String.length word) = word || find (i+1)) in find 0 in
+    let wire, binders = List.find_map (function
+      | Data_footprint.Access (w,bs) when contains (pp w) "65536" && contains (pp w) "pnR" -> Some(w,bs)
+      | _ -> None) (Data_footprint.events (Lower_desugar.desugar g.gbody)) |> Option.get in
+    let minimal = Code_layout.facts_of_requires (Requires.parse
+      "24 <= f ∧ 18 <= ell ∧ f + 3 <= D ∧ pnAcc = m ∧ pnD = pnAcc + f ∧ pnR = pnD + D ∧ pnA = pnR + ell ∧ pnB = pnA + D ∧ pnTop = pnB + D + 1") in
+    let actual = Code_layout.facts_of_requires (hook (Some g.gname)) in
+    let banks = Code_layout.parse ~declared:[]
+      "Memory steane d=3 wires=[0,m)\nProcessing surface d=3 wires=[m,pnTop)\n" in
+    check "source selector retains its three enclosing loops" (List.length binders = 3);
+    List.iter (fun (label,hyps,bs,required) ->
+      Code_layout.with_facts hyps (fun () ->
+        let lo = Code_layout.by_trip_facts ~binders:bs wire
+          (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true (Var "m") w) in
+        let hi = Code_layout.by_trip_facts ~binders:bs wire
+          (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true (Add(w,Lit 1)) (Var "pnTop")) in
+        let placed = try let name,_,_ = Code_layout.resolve banks ~binders:bs wire in
+            name = "Processing" with Code_layout.Invalid _ -> false in
+        Printf.printf "Pinnacle selector %s: facts=%d binders=%d lower=%b upper=%b family=%b\n%!"
+          label (List.length hyps) (List.length bs) lo hi placed;
+        if required then check ("source selector " ^ label) (hi && lo && placed)
+        else if not placed then Printf.printf "Pinnacle selector: complete-hook conservative refusal remains; not a pipeline success\n%!"))
+      ["geometry facts",minimal,binders,true;
+       "complete hook",actual,binders,false];
+    exit 0
+  end
+
 let () =
   let result=Rules1.compile ~layout Code.steane source in
   check "no dropped operations" (result.refusals=[] && drops_lost result.drops=0 && result.unresolved=[]);

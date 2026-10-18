@@ -10,6 +10,15 @@ production compiler with an existing fixture machine; it does not supply the
 paper's machine services or establish a full-program resource result. The full
 paper still has no admitted `.sysprog` or resource VM verdict.
 
+The complete-source compiler run at `3464e518` also succeeds with the new
+catalog and `--opt merge-windows`: 65 exact sparse-provider sites across nine
+helpers and 1,766 residual serial merge sites. The 41,022,075-byte QEC diagnostic
+passes parser readback in 510.3209236 seconds. The shared surgery admission
+checker also accepts all 54 gadgets and 56 declarations. This is static QEC coverage;
+only the dedicated actual-seed case above was run through System. The complete
+source retains generic measurements and uses one code family, with 580 layout
+obligations. No full System/VM claim follows from this successful QEC run.
+
 The following connections must be established before promoting a result:
 
 | Connection | Required evidence |
@@ -84,6 +93,17 @@ this provider integration and still refuses a selected address in `pnLoop1`;
 its outcome is retained in [DirectCompiler.log](../Reports/DirectCompiler.log).
 The broader [sparse-gadget components](../QEC/README.md), including signed
 composite parity and spectator recovery, remain component evidence.
+
+The next concrete source integration is `mzDescending`. Its retained QEC
+measures logical `(rv_database + base + stride * trip) % 14` and writes pitched
+records `32 * trip + [30,32)` inside a symbolic loop. The current merge-window
+pass requires literal logical indices, record bands and gadget-tail starts.
+Existing finite residue dispatch (`factor_cases`/`when_present`) and resource
+pitching are reuse points, but the pass still needs to preserve the original
+loop, outcome stores and per-trip allocation. Its band relocation helpers must
+also understand surgery statements. Recursing into the loop alone is not a
+complete implementation. `cxCascade` and Jones additionally require genuine
+multi-slot/ancilla products, outside the present one-slot provider catalog.
 
 The [published hardware ledger](../Inputs/Hardware/Published.json) leaves
 primitive timings, decoder throughput/latency, service capacities and shared

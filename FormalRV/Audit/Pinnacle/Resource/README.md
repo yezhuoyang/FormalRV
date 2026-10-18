@@ -2,21 +2,30 @@
 
 [Paper guide](../README.md) · [Current validation](Reports/Validation.md) · [Initial equation report](Reports/FirstMilestone.md)
 
-The standard OCaml compiler lowers the complete installed Pinnacle QPPM
-source in a single family with its entry contract and rotation-synthesis items, using the actual
-`PinnacleGB254 [[254,14,16]]` declarations. The 40,947,470-byte QEC output
-contains 54 gadgets: the original 48, one entry wrapper and five rotation
-items. Parser readback succeeds and the process exits 0. The [direct compiler
-receipt](Reports/DirectCompiler.log) records the invocation and outcome.
-This uses the existing `--requires --entry-contract --opt synth-rotations`
-path and the declarations-only code catalog, without changing the source.
+The standard OCaml compiler now selects **65 exact sparse-provider sites**
+from the complete installed Pinnacle QPPM source. At `3464e518`, the existing
+`--requires --entry-contract --opt synth-rotations --opt merge-windows` path
+with the extended GB254 catalog produces a 41,022,075-byte QEC diagnostic in
+510.3209236 seconds, with parser readback and exit 0. There are 54 gadgets:
+48 original, one entry wrapper and five synthesis items. The selected sites
+span nine helpers; **1,766 serial merge sites remain**. These are static source
+sites, not execution counts. The [direct compiler receipt](Reports/DirectCompiler.log)
+records the invocation, per-helper counts, hashes and residual limitations.
+The shared surgery admission checker also accepts the full generated file
+(54 gadgets, 56 declarations); full System scheduling remains open.
 
-The latest complete-source attempt at `53467af1` uses the source-grounded
+This run uses the single-family assignment and retains 580 layout obligations.
+It is partial sparse coverage of the whole source, not a paper-faithful complete
+QEC/System listing or VM result. The earlier codes-only diagnostic is
+40,947,470 bytes and uses generic canonical protocols throughout.
+
+The latest memory/processing-layout attempt at `53467af1` uses the source-grounded
 [memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and
 synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets but exits
 1 after 1266.9051819 seconds without QEC. The selected-register address in
 `pnLoop1` remains unresolved in its actual source context, even though the
-focused arithmetic/layout regression passes with explicit hypotheses.
+exact source operand passes with 15 geometry facts and its three loops. The
+full 76-fact source context still exceeds the current proof search capability.
 The earlier single-family output remains a generic diagnostic.
 
 The approved shared compiler integration now supports exact GB254 single X/Z
@@ -36,11 +45,12 @@ requests have empty words under that policy. The System walker consumes these
 items. The `ppmrot` requests remain in QEC, so this is not a claim that rotations
 have disappeared or that the full algorithm's approximation bound is proved.
 
-The output remains a diagnostic in
-`compiler/_scratch/audit-continuation-20261017/PinnacleEntrySynth254.qec`.
-It uses generic `canonical_product` merges with `distance=unclaimed`, retains
-580 layout obligations and two `ppmrot` sites, and does not implement the
-paper's sparse measurement protocol or shared engine. Requirements outside
+The newest output remains a diagnostic in
+`compiler/_scratch/audit-continuation-20261017/PinnacleSparseCoverage254.qec`.
+Its residual serial sites use generic `canonical_product` merges with
+`distance=unclaimed`; it retains
+580 layout obligations and two `ppmrot` sites, and does not cover all sparse
+measurements or the shared engine. Requirements outside
 the QEC precondition language remain explicit projection gaps. The full
 architecture, machine inputs and complete source-contract transport remain
 open. This is full-source compiler
@@ -73,7 +83,7 @@ The checks cover the five published processing-block sizes, distinct processing/
 
 | Boundary exercised by the actual source | Finding |
 |---|---|
-| Standard full-source QPPM→QEC compilation | Actual GB254 catalog, 54 gadgets (48 original, one entry, five rotation items) and 40,947,470 output bytes; parser readback and process exit 0. Diagnostic generic canonical-protocol QEC remains in scratch with 580 layout obligations and two retained rotation requests |
+| Standard full-source QPPM→QEC compilation | Extended GB254 catalog, 54 gadgets and 41,022,075 output bytes; parser readback and exit 0. 65 exact sparse-provider sites across nine helpers; 1,766 serial merge sites, 580 layout obligations and two retained rotation requests remain. Single-family diagnostic stays in scratch |
 | Program contract and rotation synthesis | 59 readable entry clauses; semantic `dim` bound to parsed QPPM `q+c`. Existing synthesis policy supplies five System-consumed items for two requests over one axis, depths 1–32; deeper words are empty. Rich-contract projection gaps and full approximation obligations remain explicit |
 | Serial arithmetic, compact measured lookup and Jones helper | Expressed with existing source and logical syntax |
 | Actual GB code families and sparse measurement | All five code families and 28 GB254 single X/Z providers use existing declarations. Actual Z0 reaches standard QPPM/QEC/System compilation with 283 extraction rows and physical recovery; fixture machine only |

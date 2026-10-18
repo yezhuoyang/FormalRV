@@ -3,6 +3,32 @@
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+The complete installed source now passes the standard compiler with the
+extended GB254 catalog and `--opt merge-windows` at `3464e518`: **65 exact
+sparse-provider sites** across nine helpers, with **1,766 serial merge sites
+remaining**. These are static sites, not executed gate counts. The run exits 0
+in 510.3209236 seconds and parses its 41,022,075-byte QEC output back before
+writing. It retains 54 gadgets and 580 layout obligations. It uses a single
+family, so it does not establish the memory/processing split. The mixed
+implementation stays in scratch; the 65-site result is QEC coverage, not a
+full physical schedule or VM result. The complete receipt and hashes are in
+[DirectCompiler.log](DirectCompiler.log).
+
+The existing surgery admission checker also accepts the complete generated
+file: all 54 gadgets and 56 surgery declarations, exit 0 in 5.27 seconds.
+This checks the surgery portion of the artifact; System scheduling and the
+resource VM were not run on the whole file. Reproduce with
+`surgery_certificate.exe --qec PATH`.
+
+The selector regression now matches the exact source AST, including
+`pnA + (t - 13)`. The optional existing-harness mode
+`multicode_layout.exe --pinnacle-selector FormalRV/Audit/Pinnacle/Pinnacle.qppm`
+reads the real stage and retains its three enclosing loops. It proves the
+selected address from the 15 geometry facts but still refuses its lower bound
+with the full 76-fact source contract. The full-hook outcome is reported, not
+asserted as required failure, so future prover improvements remain possible.
+The production inequality solver is unchanged by this diagnostic correction.
+
 The coordinated sparse-provider integration now passes the standard compiler
 on the actual GB254 declared Z0 seed: QPPM lowering, exact provider selection,
 QEC serialization/admission and System C2/L3/C4/C6 checks. Its extraction has
@@ -150,7 +176,7 @@ input snapshot.
 
 | Check | Result and boundary |
 |---|---|
-| Direct standard full-source compilation | Actual GB254 declarations, 54 gadgets (48 original, one entry, five rotation items), 40,947,470-byte QEC; parser readback and exit 0. Output stays in scratch: generic canonical merges, 580 layout obligations, two retained rotation requests and source-contract projection gaps remain explicit |
+| Direct standard full-source compilation | Extended GB254 catalog, 54 gadgets (48 original, one entry, five rotation items), 41,022,075-byte QEC; parser readback and exit 0. 65 exact graph sites in nine helpers, 1,766 residual serial merges; whole-file surgery admission passes. Output stays in scratch with 580 layout obligations, two retained rotations and source-contract projection gaps |
 | Entry contract and synthesis reuse | 59 readable program clauses carried with semantic `dim` bound to parsed QPPM `q+c`; original gadget scopes unchanged. Two requests over one axis use five System-consumed synthesis items, depths 1–32 and empty words beyond that depth. No whole-algorithm error or physical-resource result |
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
 | Lean source checks | Current joint target build passes, exit 0, 4,251 jobs, including all thirty-six compact-lookup proof gates and the shared record-rank/fanout proofs with standard axioms only; complete paper correctness remains open |
@@ -169,7 +195,7 @@ input snapshot.
 | Actual Jones physical helper | Complete installed helper: 32 Y resets, 72 measurements, 85 Pauli frames and 73 source-record guards. GB254 exits normally after 104 measurement protocols, 38,818 C2 physical rows, C4 routing/lifetimes/bounds and P5 allocation. GB510 completed the same assertions with 74,995 rows, then was interrupted during optional scratch-text rendering; no normal-exit/export claim for that run. Both use an explicit three-block test placement, parent codespace inputs, ideal decoding and four independent preloaded T cells; no engine, paper layout, timing or VM result |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Complete symbolic data-readout loop | The actual retained program call to `mzDescending` lowers without sampling its loop. All 14 GB254 logical residues have checked templates (3,962 C2 rows); symbolic block addresses, C destinations and outcome-conditioned X reset are preserved, and all dispatch arms pass C4/P5. The caller must supply layout, record bounds, codespace inputs and ideal decoding; no full-paper placement or VM result |
-| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC uses generic canonical protocols and is not promoted as the paper's implementation. No paper-faithful `.qec`, `.sysprog` or VM verdict |
+| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC mixes 65 exact graph sites with residual generic protocols and is not promoted as the paper's complete implementation. No paper-faithful full `.qec`, `.sysprog` or VM verdict |
 
 The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 
