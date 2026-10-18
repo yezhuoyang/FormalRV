@@ -4,7 +4,7 @@
 
 These inputs are prepared for the system listing of the paper's **monolithic** reference column
 (`tab:resource`, first column), which is not produced yet
-([Validation.md](../Reports/Validation.md#system-listing-not-produced)): one surface-code processor
+([Validation.md](../Reports/Validation.md#system-listing-produced-at-a-small-point-the-vm-finds-a-record-collision)): one surface-code processor
 at `d = 35`, `w_e = w_m = 5`, `c_pad = 28`, factory 4. They are not a model of the distributed
 architecture, which has no FormalRV representation.
 

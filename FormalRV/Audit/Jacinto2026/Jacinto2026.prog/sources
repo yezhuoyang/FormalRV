@@ -11,6 +11,7 @@ jcLookupAdd.prog
 jcLookup.prog
 jcQROM.prog
 jcAdder.prog
+jcAdder.spec.prog
 jcCarryTail.prog
 jcUnlookup.prog
 jcMeasureX.prog

@@ -15,8 +15,8 @@ evaluated as exactly 0. Computed correctly, the optimum moves to distance 37 wit
 of 91,501 qubits and about 22.5 days; the published point fails with probability 0.27 and takes
 27.9 days in expectation. The logical program is representable: it is authored with existing adder
 code, checked on small registers on every measurement branch, and lowered for the monolithic
-processor down to the encoded stage; the timed listing is blocked by a compiler limitation. The
-network layer has no FormalRV representation.
+processor down to the encoded stage; a timed listing compiles at a small point, and the VM then
+exposes a compiler record-allocation defect. The network layer has no FormalRV representation.
 
 ## Findings
 
@@ -34,7 +34,7 @@ network layer has no FormalRV representation.
 
 | Layer | Status |
 |---|---|
-| System listing and VM | No `.sysprog` and no VM verdict. The staged system compiler refuses the listing-demand check (L2) in the adder: MeasAdder's interleaved members are placed on the paper's separate registers by a non-affine map that its prover cannot evaluate. [Validation.md](Reports/Validation.md#system-listing-not-produced) records the checks passed, the refusal and the three routes forward. |
+| System listing and VM | No VM verdict. With the opt-in `exact-quotients` rule the staged system compiler accepts the source at a small point; the resource VM finds a record cell shared by two coset rounds, a record-allocation defect of the compiler for a callee whose width varies across loop trips. [Validation.md](Reports/Validation.md#system-listing-produced-at-a-small-point-the-vm-finds-a-record-collision) has the checks passed, the refusal and its cause. |
 | Network | Processor partition, per-link Bell-pair service at `2d` pairs per seam per round, Bell noise, and surgery across seams (the paper's teleported stabiliser measurement) have no `.qec`, `.sysprog` or VM operation. No distributed listing is produced, and no monolithic result is presented as a distributed one. |
 | Error model | All logical error rates come from memory experiments; the paper omits time-like and lattice-surgery errors itself. Neither the fit nor the decoder is checked. |
 | Monolithic machine services | The paper fixes the qubit count, distance, cycle time, reaction time and factory; the VM also needs decoders, bandwidths and gate parallelism, which the paper does not model. They are declared non-binding ([Inputs/README.md](Inputs/README.md)). |

@@ -381,9 +381,14 @@ and poly_uncached (c : ctx) (e : idx) : poly =
 
 (* `a / g` for a literal g >= 1: exact when g divides every coefficient, else an atom with
    its floor facts. *)
+(* with `exact-quotients` (Sysc_lin.exact_quotients): (g*Q + r)/g = Q + r/g, every coefficient of Q
+   a multiple of g and r a natural *)
 and quotient (c : ctx) (a : idx) (g : int) (e : idx) : poly =
   let pa = poly c a in
+  let r = Option.value ~default:0 (Mono.find_opt [] pa) in
   if Mono.for_all (fun _ k -> k mod g = 0) pa then Mono.map (fun k -> k / g) pa
+  else if !Sysc_lin.exact_quotients && r > 0 && Mono.for_all (fun m k -> m = [] || k mod g = 0) pa then
+    padd (Mono.map (fun k -> k / g) (Mono.remove [] pa)) (pconst (r / g))
   else begin
     let k = "(" ^ pkey pa ^ " / " ^ string_of_int g ^ ")" in
     Hashtbl.replace div_atoms k (pa, g);

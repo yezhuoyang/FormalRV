@@ -1532,3 +1532,8 @@
  (name fan_literals)
  (modules fan_literals)
  (libraries formalrv_compile))
+
+(test
+ (name exact_quotients)
+ (modules exact_quotients)
+ (libraries formalrv_compile))

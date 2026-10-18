@@ -9,8 +9,8 @@ regression, logical and encoded stages and paper model. No system listing or VM 
 
 | Check | Result and scope |
 |---|---|
-| `prepare_mapped_qppm.exe FormalRV/Audit/Jacinto2026/Jacinto2026.prog --ccx -o OUT.qppm` | Source checks pass; 10 mapped calls inlined (485 source nodes); each Toffoli through one plain `|CCZ⟩`; the output is deterministic (two runs byte-identical). `OUT.qppm` (md5 `72c292033ace1d85080202e7c152e101`) equals the stored [Jacinto2026.qppm](../../Jacinto2026.qppm/sources) joined, byte for byte. The normaliser has bounded regression checks, not a Lean certificate. |
-| Stage folders | Split and joined with `scripts/program_sources.py`; a join–split round trip of the source stage reproduces its 22 members and `sources`; the stored `.qppm` and `.qec` stages join to the compiler outputs byte for byte. |
+| `prepare_mapped_qppm.exe FormalRV/Audit/Jacinto2026/Jacinto2026.prog --ccx -o OUT.qppm` | Source checks pass; 10 mapped calls inlined (485 source nodes); each Toffoli through one plain `|CCZ⟩`; the output is deterministic (two runs byte-identical). `OUT.qppm` (md5 `dbda90d345253adeefc4c0544cf2b640`) equals the stored [Jacinto2026.qppm](../../Jacinto2026.qppm/sources) joined, byte for byte. The normaliser has bounded regression checks, not a Lean certificate. |
+| Stage folders | Split and joined with `scripts/program_sources.py`; a join–split round trip of the source stage reproduces its 23 members and `sources`; the stored `.qppm` and `.qec` stages join to the compiler outputs byte for byte. |
 | `lake build FormalRV.Targets.Jacinto2026` | Exit 0, 3,744 jobs. The Lean reader accepts the source; 5 binding gates and 13 paper-model gates accept with the standard axioms only. |
 | `dune exec analysis/system_sensitivity/jacinto_source_cases.exe` (from `compiler/`) | `49776 branch checks pass; 3 negative controls fail as they must`: the adder on all 256 inputs × 16 branches; lookup–add–unlookup steps for 2-bit (`hq` = 2, 1) and 3-bit (`hq` = 3, 2) multiplicand windows, 8 random branches per input; the coset initialiser's state on 400 branches per input. Controls: the carry tail removed, the unlookup's record-parity CZ leaves removed, the coset comparator removed. |
 | `dune exec analysis/system_sensitivity/jacinto_cases.bc` | `jacinto_cases: all checks pass` (published layouts, author and stable arithmetic, the underflow). |
@@ -44,8 +44,8 @@ This is GE2021's recorded recipe without `autoccz` (the paper injects plain CCZ 
 `pipeline-carry` the lowering is the legacy R1 path, as for GE2021: 16 Hadamard readouts become X
 reads with reset (24 guard bodies naming a wire not proved distinct from the reset qubit are kept as
 obligations), 115 unproved symbolic operand separations and 155 layout obligations are recorded,
-and the result is 819,007 bytes (md5 `700f92b6bbb3ad27f350dacbfcaddb92`), stored as
-[Jacinto2026.qec](../../Jacinto2026.qec/sources). Three gadgets' `requires` are carried.
+and the result is 819,115 bytes (md5 `ed29129dcafb3b66646a21953ff3dcf9`), stored as
+[Jacinto2026.qec](../../Jacinto2026.qec/sources). Four gadgets' `requires` are carried.
 
 Without `reset-read` the verified pass chain lowers the program, but the staged system compiler
 then refuses at K6 ("P6 keeps the operations") on the lookup's `|CCZ⟩` request. The refusal is not
@@ -55,24 +55,41 @@ specific to this program: GE2021's own `unaryQROMSegCoh`, called twice under a t
 `requires` that separate each reset qubit from the wires its correction names; the new gadgets do
 not state them yet.
 
-## System listing: not produced
+## System listing: produced at a small point; the VM finds a record collision
 
 `qec_sys_staged Jacinto2026.qec --machine M --maintenance background --point P --opt <GE2021's 25
-options, including derive-contracts>` was run on a small parameter point (`bits = 4`, `jL = 7`, 2
-exponent and 4 multiplicand windows) and on the monolithic point
-([Inputs](../Inputs/README.md)). Each refusal named below was reproduced on the small point; the
-monolithic runs were stopped once the small point showed the same source would be refused.
+options, including derive-contracts>,exact-quotients` on a small parameter point (`bits = 4`,
+`jL = 7`, `c_pad = 3`, 2 exponent and 4 multiplicand windows, a `d = 35` machine with unconstrained
+services). The monolithic point ([Inputs](../Inputs/README.md)) was not run to the end: each
+refusal below was reproduced on the small point first.
 
-| Stage of the staged compiler | Outcome |
+| Stage | Outcome |
 |---|---|
-| K6 (P6 keeps the operations) | Passes with the recipe above. Refused without `reset-read` (previous section). |
-| C6 (declared spans) | Passes after the source restructuring described in the [Semantic guide](../../Semantic/README.md): every trip of the window loops is proved within its step (`SYSC_SPAN_TRACE='*'`: no unproved trip end). Before it, the prover could not bound a trip of width `min(w, remaining bits)`, a loop with a subtracted bound, or the end of a trip's first call against a step whose other terms contain truncated subtractions. |
-| L2 (listing demand) | **Refused** in `jcAdder`: "not proved at least the demand at every valuation: `jcAdder` decoded:syndrome [no valuation found where the listing is short]". The listing's decode count contains indicators of whether two of the adder's wires coincide, and those wires are the placement map `jcTri`'s `(1 − i%3)·(tB + i/3) + …`. The prover keeps `(3y + 1)/3` as an atom (`Sysc_prove.quotient` simplifies only quotients whose coefficients are all divisible), so it cannot evaluate the map and cannot separate the wires. An adder-only program (MeasAdder's members under `jcTri`, `d = 5`) is refused the same way. |
+| K6 (P6 keeps the operations) | Passes with `reset-read` (previous section); refused without it, also for GE2021's own `unaryQROMSegCoh` under a two-line wrapper. |
+| C6 (declared spans) | Passes after the source restructuring described in the [Semantic guide](../../Semantic/README.md) (`SYSC_SPAN_TRACE='*'`: no unproved trip end). |
+| L2 (listing demand) | Passes with the opt-in `exact-quotients` rule and `jcAdder`'s `requires` (the register order Y < C < T, stated pairwise because the linear judge combines at most two facts). Without the rule it is refused in `jcAdder`: the adder's wires are the non-affine map `jcTri`, `(1 − i%3)·(tB + i/3) + …`, and both judges kept `(3y + 1)/3` as an atom, so no wire-coincidence presence could be decided. |
+| All other checks | Pass. The listing is 13,516,273 bytes. |
+| Resource VM, default walk | `GADGET_BUDGET`: `jcUnlookup` reserves 119,138 qubits against its derived 70,956. The parametric walk counts sites of `jcUnlookup`'s selector wires as distinct where they coincide; with `--exact-footprints` no contract is violated. |
+| Resource VM, `--exact-footprints` | **Refused**, `RECORD_NOT_READY` at listing line 56,046 (in `jcScCtrlAddConst`): "a record bit is read at 836615 ns; its write completes at 848255 ns". |
 
-The adder needs a non-affine map: MeasAdder's members use the interleaved layout `3i, 3i + 1, 3i + 2`,
-and the paper's target register alternates between A and B, so no shift places both passes. Three
-routes remain, each an owner's decision: a relocatable measured Gidney adder taking explicit wires
-(GE2021's `relocAdder` pattern; a second copy of MeasAdder's algorithm); a quotient rule
-`(g·Y + r)/g = Y` for natural `Y` and literal `0 ≤ r < g` in `sysc_prove.ml` (parts of which
-another session has claimed); or `qec_sys` with hand-written resource contracts for the 33 source gadgets.
-The machine and parameter inputs for the monolithic run are in [Inputs](../Inputs/README.md).
+The collision is between two coset rounds. `jcScCtrlAddConst`'s record width depends on bits of its
+constant `kc = 2^k N mod 2^jL` (`kc%2`, and the top bit), which changes from round to round: at the
+small point only round 0 has `kc` odd and needs 9,428 more records. The caller's per-trip record
+stride does not account for that; round 0's late measurement `c[rv_ic + 1892]` (completing at
+848,255 ns) is the cell round 1 reads as `c[rv_qrec + 208]` (at 836,615 ns, the two rounds run
+overlapped in time). The compiler's own record check (L3) passed the listing. This is a defect of
+the staged compiler's record allocation for a callee whose width varies across the trips of a loop;
+fixing it is work in the allocator and scheduler, which other sessions own.
+
+### The `exact-quotients` rule
+
+`Sysc_prove.quotient` and `Sysc_lin.exact`, off unless the option is named, so recorded listings are
+unchanged: a quotient by a literal `g` of a form whose terms all have coefficients that are
+multiples of `g` is `(g·Q + r)/g = Q + r/g`, exact for every integer `Q` and natural `r`; with it
+`n % g` for such a form, a product with a factor of constant form, and a truncated subtraction of
+two constants are evaluated. `compiler/test/exact_quotients.ml` checks the stride map's images, a
+presence decided under parsed `requires` as L2 decides it, and controls (off by default, nothing
+decided without the rule, a false quotient and an equal pair never proved), under the prover's
+`SYSC_PROVE_CHECK=1` soundness control. With the option off, `dune build @test/runtest` from
+`compiler/` has one failure, the pre-existing `pass_state_reset` finding on
+`Sysc_schedule.patch_measure` (added 2026-10-14, not part of this change).

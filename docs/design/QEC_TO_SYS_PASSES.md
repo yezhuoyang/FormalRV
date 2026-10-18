@@ -703,6 +703,26 @@ X[LogicalAncilla[i][0]] X[LogicData[sym][sym]], and the ancilla factor's ladder 
   the option reproduces that figure); C2 matches 7,644 helper checks and 3 merges, C6 trips leaves
   nothing unverified. The cut peaks at 3.1 GB.
 
+**`exact-quotients` (the provers, 2026-10-18; off unless named).** A placement map that interleaves
+registers, `i ↦ (1 − i%3)·(t + i/3) + (i%3)%2·(y + i/3) + (i%3)/2·(c + i/3)` (Jacinto2026's
+`jcTri`, which places MeasAdder's stride-3 adder on three separate registers), reaches the checkers
+as `((k + 2)·3 + 1)/3` and its remainders. Both judges kept such a quotient as an atom, so no
+wire-coincidence presence over the map's images could be decided and L2 refused the adder.
+- **What it does.** `Sysc_lin.exact` and `Sysc_prove.quotient` evaluate a quotient by a literal g
+  of a form whose terms all have coefficients that are multiples of g: (g·Q + r)/g = Q + r/g,
+  exact for every integer Q and natural r. `Sysc_lin.exact` also evaluates n % g for such a form, a
+  product with a factor of constant form, and a truncated subtraction of two constants. The flag
+  is `Sysc_lin.exact_quotients`, restored by `Sysc_lin.reset` and set from the options right after
+  `reset_pass_state`.
+- **What checks it.** `compiler/test/exact_quotients.ml`: the map's images at `3k`, `3k + 1`,
+  `3k + 2`, two of them proved apart under the register order, a presence decided under parsed
+  `requires` as L2 decides it; controls: off by default, nothing new without the option, a false
+  quotient and an equal pair never proved; every proved equation evaluated at 2,000 valuations;
+  run under `SYSC_PROVE_CHECK=1`.
+- **Measured.** Jacinto2026 at a small point: L2 passes in `jcAdder` with the option and the
+  adder's register order as `requires`; the listing compiles. The options of record of GE2021,
+  CainXu2026 and Gidney2025 do not name it, so their listings are unchanged.
+
 **Family merges whose members share a block (P2/C2, always on, 2026-10-05; S1 phase 1).** A
 fan-out family `* PROD v . F[v]` over a code with several logicals per block (LP24's
 `X[LogicData[(b+v)/1480][(b+v)%1480]]`, from R1 `fuse-fanout`) has members that share blocks,
