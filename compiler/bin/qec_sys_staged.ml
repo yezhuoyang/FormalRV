@@ -118,12 +118,28 @@ let () =
     let keep_ir = get "--dump" <> None || get "--lean-syscalls" <> None in
     (* --point FILE: a parameter point (`name=value` lines, the VM's execution inputs); the
        checks that only a point decides (the data register against the machine's qubits) are
-       decided there *)
+       decided there.  Its `tSynth` table must be the certified words' |T> states: a synthesized
+       rotation walks its word whatever the table declares (F83). *)
     (match get "--point" with
      | Some path ->
-         Sysc.point := Some (List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
-           | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
-           | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)))
+         let entries = List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
+           | [ k; v ] -> Some (String.trim k, String.trim v)
+           | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)) in
+         Sysc.point := Some (List.filter_map (fun (k, v) ->
+           Option.map (fun n -> (k, n)) (int_of_string_opt v)) entries);
+         (match List.assoc_opt "tSynth" entries with
+          | Some v when String.length v >= 2 && v.[0] = '[' && v.[String.length v - 1] = ']' ->
+              let cells = String.split_on_char ',' (String.sub v 1 (String.length v - 2)) in
+              let declared = Array.of_list (List.map (fun c -> match int_of_string_opt (String.trim c) with
+                | Some n -> n
+                | None -> raise (Sysc_ir.Refused ("the point's tSynth has the entry `" ^ String.trim c ^ "`"))) cells) in
+              (match Rotation_synthesis.declared_t_mismatch declared with
+               | None -> ()
+               | Some (e, d, w) -> raise (Sysc_ir.Refused (Printf.sprintf
+                   "the point declares tSynth[%d] = %d, but a rotation of depth %d walks its certified word, \
+                    which requests %d |T> states: declare the words' counts (F83)" e d e w)))
+          | Some _ -> raise (Sysc_ir.Refused "the point's tSynth is not a table `[...]`")
+          | None -> ())
      | None -> ());
     let out = Sysc.compile ~maintain ~keep_ir ~opts ~budgets
         ~machine_inputs:(if derive then machine_inputs else []) ~machine ~spec_text input in

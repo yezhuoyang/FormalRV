@@ -188,12 +188,6 @@ let ancilla_code (file : Qec_ast.qec_file) =
   match List.find_map (function Qec_ast.FFam (code,_,"LogicalAncilla") -> Some code | _ -> None)
     file.prog_formals with Some c -> c | None -> fail "no LogicalAncilla family"
 
-(* The |T> items of the certified word a rotation request of depth e walks
-   (Rotation_synthesis.word, the words the System compiler's tables hold):
-   its pi/8 items, code mod 8 in {6,7}. *)
-let word_t_items e neg =
-  Array.fold_left (fun n c -> if (c mod 8)/2=3 then n+1 else n) 0 (Rotation_synthesis.word e neg)
-
 (* The inputs with each tSynth[e] the |T> items of the certified word of
    depth e. A listing walks that word for a rotation of depth e whatever the
    inputs declare (Sysc_expand.walk_units registers the words' own tables);
@@ -201,8 +195,8 @@ let word_t_items e neg =
    1..max_depth has the empty word. *)
 let word_arrays arrays name e =
   if name<>"tSynth" then arrays name e else begin
-    let n=word_t_items e false in
-    if word_t_items e true<>n then
+    let n=Rotation_synthesis.t_items e false in
+    if Rotation_synthesis.t_items e true<>n then
       fail (Printf.sprintf "the two words of depth %d hold different pi/8 items" e);
     Some n end
 

@@ -234,8 +234,9 @@ their rates:
   words' `π/8` items, which `compiler/analysis/system_sensitivity/shot_count.ml` counts on the
   installed QEC program at the paper point (`export_hierarchy.exe --state-counts`, `T_listing`;
   its CCZ requests equal the verdict's).  The VM's count, `90,785,625`, bounds each word by its
-  length.  The paper point's declared `tSynth` (`94` at depths 4–30, `0` above) is not the
-  words', so the QEC program declares `22,843,467` `|T>` requests;
+  length.  The paper point declared `tSynth` = `94` at depths 4–30 and `0` above until
+  2026-10-18 (finding F83, docs/design/QEC_TO_SYS_PASSES.md); it now declares the words' counts,
+  so the QEC program requests these `25,606,545` too;
 * `4,897,813,081` `|Y+>` preparations (the VM's `S` count, one per `|Y+>` encoder of the recorded
   listing).  A `|Y+>` state is a system request with a preset error rate; the paper absorbs
   Clifford operations into Pauli-product measurements charged at the memory rate, so the preset is

@@ -77,6 +77,16 @@ let () =
     check "the record's message is the refusal" (contains report ("\"message\": \"" ^ message ^ "\""));
     check "the record names the machine by its md5" (contains report ("\"machine_md5\": \"" ^ md5 (file "input.machine") ^ "\""));
     check "the record names the point by its md5" (contains report ("\"point_md5\": \"" ^ md5 (file "point.inputs") ^ "\""));
+    (* a point whose tSynth is not the certified words' (F83): refused; the words' own: compiled *)
+    let words = String.concat "," (List.init 34 (fun e ->
+        string_of_int (Formalrv_compile.Rotation_synthesis.t_items e false))) in
+    write (file "point.inputs") "tSynth=[0,0,0,1,94]\n";
+    let status, err = compile 64 in
+    check "flat tSynth: refused" (status <> Unix.WEXITED 0);
+    check "flat tSynth: the refusal names the depth and the word's count"
+      (contains err "the point declares tSynth[4] = 94, but a rotation of depth 4 walks its certified word, which requests 92");
+    check "flat tSynth: a REFUSED record" (contains (read (file "report.json")) "\"status\": \"REFUSED\"");
+    write (file "point.inputs") ("tSynth=[" ^ words ^ "]\n");
     (* with room: compiled, the usual report, no status *)
     let status, _ = compile 64 in
     check "64 decoders: compiled" (status = Unix.WEXITED 0);
@@ -84,4 +94,4 @@ let () =
     let report = read (file "report.json") in
     check "64 decoders: the report of a compile has no status" (not (contains report "\"status\""));
     check "64 decoders: the report names the listing" (contains report ("\"listing_md5\": \"" ^ md5 (file "out.sysprog") ^ "\"")));
-  print_endline "staged refusal report: 13 checks"
+  print_endline "staged refusal report: 16 checks"

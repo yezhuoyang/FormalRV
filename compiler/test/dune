@@ -1537,5 +1537,5 @@
  (name staged_refusal_report)
  (modules staged_refusal_report)
  (deps fixtures/idle_cadence/two_family_literal.qec)
- (libraries unix)
+ (libraries unix formalrv_compile)
  (action (run %{test} %{exe:../bin/qec_sys_staged.exe} fixtures/idle_cadence/two_family_literal.qec)))

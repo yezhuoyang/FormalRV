@@ -67,13 +67,18 @@ let () =
        require "their log10" (g > 18819. && g < 18820.)
    | _ -> failwith "json");
   (* The certified words: pi/8 items per depth, as the paper point's tSynth. *)
-  require "word T items" (word_t_items 3 false=1 && word_t_items 4 false=92 && word_t_items 32 true=116
+  let t_items=Formalrv_compile.Rotation_synthesis.t_items in
+  require "word T items" (t_items 3 false=1 && t_items 4 false=92 && t_items 32 true=116
     && Array.length (Formalrv_compile.Rotation_synthesis.word 4 false)=326);
   let tsynth=[|0;0;0;1;92;94;94;92;94;96;96;96;94;90;94;92;94;92;92;92;92;90;98;100;94;102;106;106;110;114;110;116;116|] in
   let table t name i = if name="tSynth" && i < Array.length t then Some t.(i) else None in
   require "declared tSynth is the words'" (tsynth_is_words ~arrays:(table tsynth));
   require "a tSynth that is not the words'"
     (let wrong=Array.copy tsynth in wrong.(7) <- 93; not (tsynth_is_words ~arrays:(table wrong)));
+  require "the compiler's check accepts the words"
+    (Formalrv_compile.Rotation_synthesis.declared_t_mismatch (Array.append tsynth (Array.make 40 0))=None);
+  require "the compiler's check names the first depth that differs"
+    (Formalrv_compile.Rotation_synthesis.declared_t_mismatch [|0;0;0;1;94;94|]=Some (4,94,92));
   require "word arrays" (word_arrays (table [||]) "tSynth" 31=Some 116
     && word_arrays (table [||]) "tSynth" 40=Some 0 && word_arrays (table tsynth) "synthLen" 4=None);
   print_endline "shot count: VM location budgets reproduce the Lean stated inputs; certified words, schedule exposure and attempts passed"
