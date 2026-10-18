@@ -32,6 +32,19 @@ X-measurement records from inside a unit that also writes records, which the Lea
 discipline refuses; in the flat form the measurements and the reads are in one unit. The small-
 register check covers both one- and two-level iterations.
 
+The coset round constants are table data. Round `r` adds `2^r·N mod 2^jL`; the controlled addition
+and its uncomputation read that constant's bits from the table `KC[r]`, and the comparison reads
+`KCbar[r] = 2^jL − KC[r]`, with the same gates under the same bits as when the constant was an
+argument. Only bit 0, which decides whether the addition starts with a Toffoli and ends with a
+measured uncomputation, stays an argument, `(2^r·N) % 2`. The tables are execution inputs: the
+small-register check gives them by value (a wrong bit in `KC` fails it), and the system listing's
+point declares them by bound only, as it declares the lookup table `T`, so the VM charges every
+constant-controlled gate as present (an upper bound). The listing is compiled with the opt-in
+`table-slots` option, which keeps each such gate's time slot and ancillas whatever the bit, so the
+table is read only where the VM can bound it (`docs/design/QEC_TO_SYS_PASSES.md`). With the constant as an argument the VM
+walked each round's bit loops once per run of equal bits, and the 56 rounds of the monolithic point
+exceeded its work bound ([Validation.md](../Resource/Reports/Validation.md#system-listing-and-vm-verdict)).
+
 The window loops run full windows only, over `numFullExp` and `numFullMul` trips (the window counts
 less one, tied to them by `requires`). The last exponent window (4 of 5 bits) and the last
 multiplicand window (1 bit) follow their loops as separate calls, in the paper's order and with the

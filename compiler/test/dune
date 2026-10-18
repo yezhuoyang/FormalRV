@@ -1537,3 +1537,8 @@
  (name exact_quotients)
  (modules exact_quotients)
  (libraries formalrv_compile))
+
+(test
+ (name table_slots)
+ (modules table_slots)
+ (libraries formalrv_compile))

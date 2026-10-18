@@ -1,4 +1,4 @@
-gadget jcScUncompute(nL, kc, ctl, zB, cB, cb):
+gadget jcScUncompute(nL, r, ctl, zB, cB, cb):
   for 0 <= mapLocal30 < nL-2:
     prepare |Y+> -> anc[0+0+mapLocal30·16+0]
     measure Z q[cB+nL-3-mapLocal30] X q[cB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+0] -> m[mapLocal30·32]
@@ -23,7 +23,7 @@ gadget jcScUncompute(nL, kc, ctl, zB, cB, cb):
     when m[mapLocal30·32+4+1]:
       frame X q[cB+nL-2-mapLocal30]
     frame X q[cB+nL-2-mapLocal30]
-    if (kc >> nL-2-mapLocal30) % 2 = 1:
+    if (KC[r] >> nL-2-mapLocal30) % 2 = 1:
       prepare |Y+> -> anc[0+0+mapLocal30·16+3+0]
       measure Z q[ctl] X q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+3+0] -> m[mapLocal30·32+6]
       measure X anc[0+0+mapLocal30·16+3+0] -> m[mapLocal30·32+6+1]
@@ -94,7 +94,7 @@ gadget jcScUncompute(nL, kc, ctl, zB, cB, cb):
       when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+4+1]:
         frame Z q[cB+nL-3-mapLocal30] Z q[zB+nL-2-mapLocal30]
       frame X q[cB+nL-2-mapLocal30]
-    if (kc >> nL-2-mapLocal30) % 2 = 1:
+    if (KC[r] >> nL-2-mapLocal30) % 2 = 1:
       prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+0]
       measure Z q[ctl] X q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6]
       measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+1]

@@ -15,8 +15,9 @@ evaluated as exactly 0. Computed correctly, the optimum moves to distance 37 wit
 of 91,501 qubits and about 22.5 days; the published point fails with probability 0.27 and takes
 27.9 days in expectation. The logical program is representable: it is authored with existing adder
 code, checked on small registers on every measurement branch, and lowered for the monolithic
-processor down to the encoded stage; a timed listing compiles at a small point, and the VM then
-exposes a compiler record-allocation defect. The network layer has no FormalRV representation.
+processor down to a timed system listing. The resource VM admits that listing at a small point;
+at the paper's point it refuses a loop form it cannot summarise, so no paper-scale VM figure exists. The
+network layer has no FormalRV representation.
 
 ## Findings
 
@@ -34,7 +35,7 @@ exposes a compiler record-allocation defect. The network layer has no FormalRV r
 
 | Layer | Status |
 |---|---|
-| System listing and VM | No VM verdict. With the opt-in `exact-quotients` rule the staged system compiler accepts the source at a small point; the resource VM finds a record cell shared by two coset rounds, a record-allocation defect of the compiler for a callee whose width varies across loop trips. [Validation.md](Reports/Validation.md#system-listing-produced-at-a-small-point-the-vm-finds-a-record-collision) has the checks passed, the refusal and its cause. |
+| System listing and VM | No paper-scale verdict. With the opt-in `exact-quotients` rule the staged system compiler accepts the source at both points. At a small point the VM admits the listing. With the coset constants as table inputs and the opt-in `table-slots` option the coset rounds no longer bound the walk. At the monolithic point ([PaperPoint](Reports/PaperPoint/), listing [Jacinto2026.sysprog](../Jacinto2026.sysprog/sources)) the VM refuses `jcUnlookup`'s unary iteration at full width (`ERROR NONUNIFORM_LOOP`: a power of a loop index it neither summarises nor splits). Measured with a scratch VM that splits it: the exponent-window loop is next, because each window's readout reads rotation-synthesis tables at window-dependent indices; GE2021's readout form, which `distance-loops` cuts, would avoid that. [Validation.md](Reports/Validation.md#system-listing-and-vm-verdict) has the checks passed and the measurements. |
 | Network | Processor partition, per-link Bell-pair service at `2d` pairs per seam per round, Bell noise, and surgery across seams (the paper's teleported stabiliser measurement) have no `.qec`, `.sysprog` or VM operation. No distributed listing is produced, and no monolithic result is presented as a distributed one. |
 | Error model | All logical error rates come from memory experiments; the paper omits time-like and lattice-surgery errors itself. Neither the fit nor the decoder is checked. |
 | Monolithic machine services | The paper fixes the qubit count, distance, cycle time, reaction time and factory; the VM also needs decoders, bandwidths and gate parallelism, which the paper does not model. They are declared non-binding ([Inputs/README.md](Inputs/README.md)). |
@@ -50,4 +51,6 @@ exposes a compiler record-allocation defect. The network layer has no FormalRV r
 | `compiler/analysis/system_sensitivity/{jacinto_model,export_jacinto,jacinto_cases}.ml` | OCaml replay of the authors' cost model, author and stable arithmetic; the exporter writes [Reports/AuthorModel.json](Reports/AuthorModel.json), the test pins its numbers |
 | `compiler/analysis/system_sensitivity/jacinto_source_cases.ml` | Sparse-statevector regression of the parsed gadgets on every measurement branch at small widths, with negative controls |
 | [Inputs/](Inputs/README.md) | The monolithic machine and parameter point |
+| [Reports/PaperPoint/](Reports/PaperPoint/) | The monolithic point: references to its machine, inputs and listing, the compile report, and the VM's verdict `ERROR NONUNIFORM_LOOP` (`point_folder verify --paper --recorded "ERROR NONUNIFORM_LOOP"`) |
+| [Sensitivity/](Sensitivity/README.md) | The index of the machine points: the paper point's recorded verdict; no sweep |
 | [Reports/Validation.md](Reports/Validation.md) | Commands run and their results |

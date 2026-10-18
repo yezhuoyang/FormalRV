@@ -1,0 +1,3 @@
+spec jcUnaryDeinit:
+  resource { qubits: 271396 total, runtime: 59836440 ns, service_window: 0 .. 59836400 ns, gates: 76280 total, factories: 2 total, decoders: 15 total, classical_data_bandwidth: 90428 bits/us, qubit_routing_bandwidth: 4785 qubits/us, ancilla_bandwidth: 44708 qubits/us }
+

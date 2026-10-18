@@ -1,0 +1,48 @@
+gadget jcMeasureX[data: 1225*bits + 1225*tBase, ancilla: 85680*qecParam16 + rv_anc, c: 1225*qecParam16 + rv_ic + rv_qrec + 35*(qecParam16 - 1) + 35, syndrome: 85680*qecParam16 + rv_is + rv_qsyn](qecParam16, tB, qecParam17, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 36*((qecParam16 - 1)*(qecParam16 - (qecParam16 - 2273 + 2272))) + 80990 ns:
+  for 0 <= mapLocal23 < qecParam16 every 36*(qecParam16 - (qecParam16 - 2273 + 2272)) ns:
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB]  -> c[35*mapLocal23 + rv_qrec]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 35]  -> c[35*mapLocal23 + rv_qrec + 1]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 70]  -> c[35*mapLocal23 + rv_qrec + 2]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 105]  -> c[35*mapLocal23 + rv_qrec + 3]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 140]  -> c[35*mapLocal23 + rv_qrec + 4]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 175]  -> c[35*mapLocal23 + rv_qrec + 5]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 210]  -> c[35*mapLocal23 + rv_qrec + 6]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 245]  -> c[35*mapLocal23 + rv_qrec + 7]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 280]  -> c[35*mapLocal23 + rv_qrec + 8]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 315]  -> c[35*mapLocal23 + rv_qrec + 9]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 350]  -> c[35*mapLocal23 + rv_qrec + 10]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 385]  -> c[35*mapLocal23 + rv_qrec + 11]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 420]  -> c[35*mapLocal23 + rv_qrec + 12]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 455]  -> c[35*mapLocal23 + rv_qrec + 13]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 490]  -> c[35*mapLocal23 + rv_qrec + 14]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 525]  -> c[35*mapLocal23 + rv_qrec + 15]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 560]  -> c[35*mapLocal23 + rv_qrec + 16]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 595]  -> c[35*mapLocal23 + rv_qrec + 17]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 630]  -> c[35*mapLocal23 + rv_qrec + 18]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 665]  -> c[35*mapLocal23 + rv_qrec + 19]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 700]  -> c[35*mapLocal23 + rv_qrec + 20]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 735]  -> c[35*mapLocal23 + rv_qrec + 21]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 770]  -> c[35*mapLocal23 + rv_qrec + 22]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 805]  -> c[35*mapLocal23 + rv_qrec + 23]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 840]  -> c[35*mapLocal23 + rv_qrec + 24]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 875]  -> c[35*mapLocal23 + rv_qrec + 25]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 910]  -> c[35*mapLocal23 + rv_qrec + 26]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 945]  -> c[35*mapLocal23 + rv_qrec + 27]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 980]  -> c[35*mapLocal23 + rv_qrec + 28]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 1015]  -> c[35*mapLocal23 + rv_qrec + 29]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 1050]  -> c[35*mapLocal23 + rv_qrec + 30]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 1085]  -> c[35*mapLocal23 + rv_qrec + 31]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 1120]  -> c[35*mapLocal23 + rv_qrec + 32]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 1155]  -> c[35*mapLocal23 + rv_qrec + 33]
+    @0 ns  measure  basis=X  data[1225*mapLocal23 + 1225*rv_database + 1225*tB + 1190]  -> c[35*mapLocal23 + rv_qrec + 34]
+    for 0 <= rv_round3 < 35 every 1000 ns:
+      @475 ns  call surfaceRound(1225*mapLocal23 + 1225*rv_database + 1225*tB, 85680*mapLocal23 + rv_anc + 1224*rv_round3, 85680*mapLocal23 + rv_is + 1224*rv_round3)
+    @70990 ns  syndrome[85680*mapLocal23 + rv_is:85680*mapLocal23 + rv_is + 42839] -> decode_syndrome  rounds=35
+    for 0 <= rv_reset5 < 1225 every 0 ns:
+      @35475 ns  measure  basis=Z  data[1225*mapLocal23 + 1225*rv_database + rv_reset5 + 1225*tB]  -> c[1225*mapLocal23 + rv_ic + rv_reset5]
+      @35950 ns  c[1225*mapLocal23 + rv_ic + rv_reset5] -> pauli_frame_update  X data[1225*mapLocal23 + 1225*rv_database + rv_reset5 + 1225*tB]
+    for 0 <= rv_round8 < 35 every 1000 ns:
+      @35990 ns  call surfaceRound(1225*mapLocal23 + 1225*rv_database + 1225*tB, 85680*mapLocal23 + rv_anc + 1224*rv_round8 + 42840, 85680*mapLocal23 + rv_is + 1224*rv_round8 + 42840)
+    @70990 ns  syndrome[85680*mapLocal23 + rv_is + 42840:85680*mapLocal23 + rv_is + 85679] -> decode_syndrome  rounds=35
+    @70990 ns  c[35*mapLocal23 + rv_qrec:35*mapLocal23 + rv_qrec + 34] -> decode_syndrome  rounds=1
+

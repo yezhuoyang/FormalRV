@@ -1,10 +1,10 @@
 gadget jcCosetInit[q: dim, c: cb + nc*(2*nL)](nL, nc, nn, zB, ctl, cB, cb):
   for 0 ≤ k < nc:
     H(ctl)
-    jcScCtrlAddConst(nL, (2^k*nn) % 2^nL, ctl, zB, cB, cb + k*(2*nL)) @ id()
+    jcScCtrlAddConst(nL, (2^k*nn) % 2, k, ctl, zB, cB, cb + k*(2*nL)) @ id()
     H(ctl)
     measure ctl ↦ c[cb + k*(2*nL) + nL - 1]
     when c[cb + k*(2*nL) + nL - 1]:
       X(ctl)
-      jcScComparePhase(nL, (2^k*nn) % 2^nL, zB, cB, cb + k*(2*nL) + nL) @ id()
+      jcScComparePhase(nL, k, zB, cB, cb + k*(2*nL) + nL) @ id()
 

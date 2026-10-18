@@ -14,6 +14,7 @@ use ../../Examples/MeasAdder/MeasAdder.prog/gidneyMeasLastRev.prog
 use ../../Examples/MeasAdder/MeasAdder.prog/gidneyMeasInteriorRev.prog
 use ../../Examples/MeasAdder/MeasAdder.prog/gidneyMeasFirstRev.prog
 
+arrays KC, KCbar
 params jL, aBase, bBase, cBase, tBase, stepRec, initRec, windowRecords, readBase, numFullExp, numFullMul
 
 map jcTri(a,b,c)(i) = (1-i%3)*(a+i//3) + ((i%3)%2)*(b+i//3) + ((i%3)//2)*(c+i//3)

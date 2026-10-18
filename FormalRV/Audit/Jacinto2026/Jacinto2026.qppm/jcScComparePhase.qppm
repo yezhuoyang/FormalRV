@@ -1,5 +1,5 @@
-gadget jcScComparePhase(nL, y, xB, cB, cb):
-  if (2^(nL)-y >> 0) % 2 = 1:
+gadget jcScComparePhase(nL, r, xB, cB, cb):
+  if (KCbar[r] >> 0) % 2 = 1:
     prepare |Y+> -> anc[0+0+0]
     measure Z q[xB] X q[cB] Z anc[0+0+0] -> m[0]
     measure X anc[0+0+0] -> m[1]
@@ -47,7 +47,7 @@ gadget jcScComparePhase(nL, y, xB, cB, cb):
     when m[6+(mapLocal32-1)·36+4+1]:
       frame X q[xB+mapLocal32]
     frame X q[xB+mapLocal32]
-    if (2^(nL)-y >> mapLocal32) % 2 = 1:
+    if (KCbar[r] >> mapLocal32) % 2 = 1:
       frame X q[cB+mapLocal32-1]
     prepare |CCZ> -> anc[0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3))+0]
     measure Z q[cB+mapLocal32-1] Z anc[3+(mapLocal32-1)·18+3+(3+(mapLocal32-1)·18+3-(3+(mapLocal32-1)·18+3))] -> m[6+(mapLocal32-1)·36+6+(6+(mapLocal32-1)·36+6-(6+(mapLocal32-1)·36+6))]
@@ -143,7 +143,7 @@ gadget jcScComparePhase(nL, y, xB, cB, cb):
     when m[6+(mapLocal32-1)·36+6+(6+(mapLocal32-1)·36+6-(6+(mapLocal32-1)·36+6))+1]:
       when m[6+(mapLocal32-1)·36+6+(6+(mapLocal32-1)·36+6-(6+(mapLocal32-1)·36+6))+2]:
         frame Z q[cB+mapLocal32-1]
-    if (2^(nL)-y >> mapLocal32) % 2 = 1:
+    if (KCbar[r] >> mapLocal32) % 2 = 1:
       frame X q[cB+mapLocal32-1]
     prepare |Y+> -> anc[0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3))+12+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3))+12+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3))+12))+0]
     measure Z q[cB+mapLocal32-1] X q[cB+mapLocal32] Z anc[0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3))+12+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3))+12+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0+(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3+0-(0+0+3+(0+0+0-(0+0))+0+(mapLocal32-1)·18+3))+12))+0] -> m[6+(mapLocal32-1)·36+6+(6+(mapLocal32-1)·36+6-(6+(mapLocal32-1)·36+6))+24+(6+(mapLocal32-1)·36+6+(6+(mapLocal32-1)·36+6-(6+(mapLocal32-1)·36+6))+24-(6+(mapLocal32-1)·36+6+(6+(mapLocal32-1)·36+6-(6+(mapLocal32-1)·36+6))+24))]
@@ -193,7 +193,7 @@ gadget jcScComparePhase(nL, y, xB, cB, cb):
     when m[6+(nL-1)·36+mapLocal31·24+4+1]:
       frame X q[cB+nL-1-mapLocal31]
     frame X q[cB+nL-1-mapLocal31]
-    if (2^(nL)-y >> nL-1-mapLocal31) % 2 = 1:
+    if (KCbar[r] >> nL-1-mapLocal31) % 2 = 1:
       frame X q[cB+nL-2-mapLocal31]
     prepare |Y+> -> anc[0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+0]
     measure Z q[cB+nL-1-mapLocal31] Z anc[0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+0] -> m[6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))]
@@ -242,7 +242,7 @@ gadget jcScComparePhase(nL, y, xB, cB, cb):
       when m[6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))+6+4+1]:
         frame Z q[cB+nL-2-mapLocal31] Z q[xB+nL-1-mapLocal31]
       frame X q[cB+nL-1-mapLocal31]
-    if (2^(nL)-y >> nL-1-mapLocal31) % 2 = 1:
+    if (KCbar[r] >> nL-1-mapLocal31) % 2 = 1:
       frame X q[cB+nL-2-mapLocal31]
     prepare |Y+> -> anc[0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+3+0+3+0+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+3+0+3+0+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+3+0+3+0))+0]
     measure Z q[cB+nL-2-mapLocal31] X q[xB+nL-1-mapLocal31] Z anc[0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+3+0+3+0+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+3+0+3+0+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0+(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3+0-(0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+mapLocal31·12+3))+3+0+3+0))+0] -> m[6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))+6+6+(6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))+6+6-(6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))+6+6))]
@@ -267,7 +267,7 @@ gadget jcScComparePhase(nL, y, xB, cB, cb):
     when m[6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))+6+6+(6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))+6+6-(6+(nL-1)·36+mapLocal31·24+6+(6+(nL-1)·36+mapLocal31·24+6-(6+(nL-1)·36+mapLocal31·24+6))+6+6))+4+1]:
       frame X q[xB+nL-1-mapLocal31]
     frame X q[xB+nL-1-mapLocal31]
-  if (2^(nL)-y >> 0) % 2 = 1:
+  if (KCbar[r] >> 0) % 2 = 1:
     prepare |Y+> -> anc[0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+(nL-1)·12+0+0]
     measure Z q[xB] X q[cB] Z anc[0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+(nL-1)·12+0+0] -> m[6+(nL-1)·36+(nL-1)·24]
     measure X anc[0+0+3+(0+0+0-(0+0))+0+(nL-1)·18+0+(nL-1)·12+0+0] -> m[6+(nL-1)·36+(nL-1)·24+1]

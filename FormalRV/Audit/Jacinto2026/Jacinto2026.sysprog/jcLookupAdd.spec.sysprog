@@ -1,0 +1,3 @@
+spec jcLookupAdd:
+  resource { qubits: 15161404 total, runtime: 5590700403 ns, service_window: 0 .. 5590700403 ns, gates: 2453136 total, factories: 2 total, decoders: 6154 total, classical_data_bandwidth: 62756720 bits/us, qubit_routing_bandwidth: 737280 qubits/us, ancilla_bandwidth: 10075968 qubits/us }
+

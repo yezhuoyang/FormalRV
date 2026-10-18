@@ -1,14 +1,14 @@
-gadget jcScUncompute[q: dim, c: cb + nL - 2](nL, kc, ctl, zB, cB, cb):
+gadget jcScUncompute[q: dim, c: cb + nL - 2](nL, r, ctl, zB, cB, cb):
   for 0 ≤ k < nL - 2:
     CX(cB + nL - 3 - k, cB + nL - 2 - k)
-    if (kc >> (nL - 2 - k)) % 2 = 1:
+    if (KC[r] >> (nL - 2 - k)) % 2 = 1:
       CX(ctl, cB + nL - 3 - k)
     H(cB + nL - 2 - k)
     measure cB + nL - 2 - k ↦ c[cb + k]
     when c[cb + k]:
       CZ(cB + nL - 3 - k, zB + nL - 2 - k)
       X(cB + nL - 2 - k)
-    if (kc >> (nL - 2 - k)) % 2 = 1:
+    if (KC[r] >> (nL - 2 - k)) % 2 = 1:
       CX(ctl, cB + nL - 3 - k)
       CX(ctl, zB + nL - 2 - k)
 

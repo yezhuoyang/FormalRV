@@ -39,6 +39,34 @@ let decide_presences ?(sums = false) (e : idx) : idx =
   let r = go e in
   if !changed then fold r else e
 
+(* Optimization `table-slots` (opt-in): a loop of at most one trip whose bound is a bit of a
+   table entry, `T[i]/2^k % 2`, or its complement `1 - T[i]/2^k % 2` (R1's if/else on a table
+   bit), gets its bound in R1's presence form `1 - (1 - b)`.  For b in {0, 1} both are b, so the
+   loop runs the same trips.  The presence form is the one P5 reserves at its bound (1) and P6
+   joins with its complementary loop into one `case` lasting the longer arm: the table then
+   enters no time and no address, and a table the VM knows only by its bounds selects the
+   `case`'s arms as alternatives (an upper bound: the guarded gate's slot is always kept).
+   Counted in [table_slots]. *)
+let table_slots = ref 0
+let table_bit (e : idx) : bool =
+  let rec reads = function
+    | Arr _ | TableMax _ -> true
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> reads a || reads b
+    | _ -> false in
+  match e with
+  | Mod (x, Lit 2) | Sub (Lit 1, Mod (x, Lit 2)) -> reads x
+  | _ -> false
+let rec table_presences (p : prog) : prog =
+  match p with
+  | Seq _ -> seq_all (List.rev (List.rev_map table_presences (items p)))
+  | For (v, lo, hi, body) ->
+      let body = table_presences body in
+      if fold lo = Lit 0 && table_bit (fold hi) then (incr table_slots; For (v, lo, Sub (Lit 1, Sub (Lit 1, hi)), body))
+      else For (v, lo, hi, body)
+  | Guard (bs, body) -> Guard (bs, table_presences body)
+  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, table_presences a)) arms)
+  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+
 let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
   if sub = [] then p else
   (* one memo for the whole substitution: a node shared by many indices (a factory's work
@@ -985,6 +1013,7 @@ let rec peel_first (p : prog) : prog =
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   peel_counter := 0;
+  table_slots := 0;
   presence_splits := 0;
   presence_split_refused := 0;
   distance_cuts := 0;

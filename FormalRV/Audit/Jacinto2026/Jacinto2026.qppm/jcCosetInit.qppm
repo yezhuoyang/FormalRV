@@ -21,7 +21,7 @@ gadget jcCosetInit(nL, nc, nn, zB, ctl, cB, cb):
       frame Z q[ctl]
     when m[mapLocal28·12+4+1]:
       frame Z q[ctl]
-    jcScCtrlAddConst(nL, (2^(mapLocal28)·nn) mod 2^(nL), ctl, zB, cB, cb+mapLocal28·(2·nL)) @ id()
+    jcScCtrlAddConst(nL, (2^(mapLocal28)·nn) mod 2, mapLocal28, ctl, zB, cB, cb+mapLocal28·(2·nL)) @ id()
     prepare |Y+> -> anc[0+0+mapLocal28·6+3+0]
     measure Z q[ctl] Z anc[0+0+mapLocal28·6+3+0] -> m[mapLocal28·12+6]
     measure X anc[0+0+mapLocal28·6+3+0] -> m[mapLocal28·12+6+1]
@@ -46,5 +46,5 @@ gadget jcCosetInit(nL, nc, nn, zB, ctl, cB, cb):
     measure Z q[ctl] -> c[cb+mapLocal28·(2·nL)+nL-1]
     when c[cb+mapLocal28·(2·nL)+nL-1]:
       frame X q[ctl]
-      jcScComparePhase(nL, (2^(mapLocal28)·nn) mod 2^(nL), zB, cB, cb+mapLocal28·(2·nL)+nL) @ id()
+      jcScComparePhase(nL, mapLocal28, zB, cB, cb+mapLocal28·(2·nL)+nL) @ id()
 

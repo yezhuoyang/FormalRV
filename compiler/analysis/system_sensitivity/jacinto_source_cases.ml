@@ -20,9 +20,11 @@ let rec find_source dir =
   let parent = Filename.dirname dir in
   if parent = dir then failwith "cannot find Jacinto2026.prog" else find_source parent
 
-(* ── Expressions, with the lookup table. ─────────────────────────────────── *)
+(* ── Expressions, with the lookup table and the coset round constants. ──── *)
 
 let table : int array ref = ref [||]
+(* KC.(r) = 2^r·N mod 2^jL and KCbar.(r) = 2^jL − KC.(r), the coset initialiser's constants *)
+let kc : int array ref = ref [||] and kcbar : int array ref = ref [||]
 
 let rec ev env e = match e with
   | Var s -> (match List.assoc_opt s env with Some v -> v | None -> 0)
@@ -35,6 +37,8 @@ let rec ev env e = match e with
   | Pow (a, b) -> let base = ev env a and k = ev env b in
       let rec go acc i = if i <= 0 then acc else go (acc * base) (i - 1) in go 1 k
   | Arr ("T", i) -> let i = ev env i in if i < Array.length !table then !table.(i) else 0
+  | Arr ("KC", i) -> !kc.(ev env i)
+  | Arr ("KCbar", i) -> !kcbar.(ev env i)
   | Arr _ -> failwith "unexpected array"
   | IfLt (x, y, a, b) -> if ev env x < ev env y then ev env a else ev env b
   | TableMax _ | RecBand _ | Sum _ -> failwith "unexpected expression"
@@ -194,6 +198,8 @@ let () =
   (* 3. The measured coset initialiser: |z> becomes 2^(-c/2) sum_j |z + jN> on every branch. *)
   let l = 5 and c = 2 and nn = 5 in
   let zB = 0 and cB = 5 and ctl = 9 in
+  kc := Array.init c (fun r -> (nn lsl r) land ((1 lsl l) - 1));
+  kcbar := Array.map (fun k -> (1 lsl l) - k) !kc;
   for z = 0 to nn - 1 do
     for _ = 1 to 400 do
       let (amps, m) = branch "jcCosetInit" [l; c; nn; zB; ctl; cB; 0] (place zB l z) (random_outcome ()) in
@@ -250,4 +256,14 @@ let () =
       require "coset" (List.for_all (fun (_, a) ->
         Complex.norm (Complex.sub a { Complex.re = scale; im = 0. }) < 1e-9) amps)
     done);
-  Printf.printf "jacinto_source_cases: %d branch checks pass; 3 negative controls fail as they must\n" !cases
+  (* A wrong round constant: bit 1 of KC.(0) flipped. *)
+  let right = !kc in
+  kc := Array.mapi (fun r k -> if r = 0 then k lxor 2 else k) right;
+  let caught = (try
+    for _ = 1 to 400 do
+      let (amps, _) = branch "jcCosetInit" [5; 2; 5; 0; 9; 5; 0] (place 0 5 1) (random_outcome ()) in
+      require "coset" (List.sort compare (List.map fst amps) = [1; 6; 11; 16])
+    done; false with Failure _ -> true) in
+  kc := right;
+  require "negative control detects a wrong round constant" caught;
+  Printf.printf "jacinto_source_cases: %d branch checks pass; 4 negative controls fail as they must\n" !cases

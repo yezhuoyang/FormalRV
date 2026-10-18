@@ -723,6 +723,29 @@ wire-coincidence presence over the map's images could be decided and L2 refused 
   adder's register order as `requires`; the listing compiles. The options of record of GE2021,
   CainXu2026 and Gidney2025 do not name it, so their listings are unchanged.
 
+**`table-slots` (after C2, 2026-10-18; off unless named; user decision 2026-10-18).** R1 writes an
+if/else on a bit of a table entry as two loops of at most one trip, `for v < T[i]/2^k % 2` and
+`for w < 1 − T[i]/2^k % 2`. P5 advanced the ancilla cursor and P6 the clock past each by its exact
+trip count, so every later time and address read the table, and the VM refuses a table known only
+by its bounds there ("cannot provide an exact execution value";
+`docs/design/VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md` lists timestamps and addresses as still refused).
+Jacinto2026's coset initialiser reads its round constants from such tables.
+- **What it does.** `Sysc_opt.table_presences` rewrites the bound b of such a loop (lower bound 0,
+  upper bound a table bit or its complement) as R1's presence `1 − (1 − b)`, equal to b for
+  b ∈ {0, 1}, so the loop runs the same trips. The existing rules then apply: P5's `reserve` bounds
+  the presence by 1, so the guarded gate's ancillas are always reserved, and P6's
+  `merge_exclusive` joins the two loops into one `case` lasting the longer arm. The table is left
+  in the `case` selector only, where the VM charges the arms as alternatives (its bounded-case
+  rule, owner decision 2026-10-08). An upper bound: the slot of the gate is kept when the bit is 0.
+- **What checks it.** `compiler/test/table_slots.ml`: both arms rewritten and counted, the same
+  value for 8 table entries × 8 bit indices, P5's `reserve` at the bound for the new form and
+  exact for the old, bodies kept; controls: a parameter's bit, a loop not from 0 and a table read
+  that is no bit test are left unchanged.
+- **Measured.** Jacinto2026's listing: 25 loops rewritten; the table names then appear only in
+  `case` selectors, and the VM admits the small point
+  (`FormalRV/Audit/Jacinto2026/Resource/Reports/Validation.md`). The options of record of the
+  other audits do not name it.
+
 **Family merges whose members share a block (P2/C2, always on, 2026-10-05; S1 phase 1).** A
 fan-out family `* PROD v . F[v]` over a code with several logicals per block (LP24's
 `X[LogicData[(b+v)/1480][(b+v)%1480]]`, from R1 `fuse-fanout`) has members that share blocks,
