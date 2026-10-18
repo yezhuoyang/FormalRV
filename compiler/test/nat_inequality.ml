@@ -15,6 +15,57 @@ let () =
   require "reverse paper range ordering refused" (not(Nat_inequality.le later earlier));
   let product=Mul(Sub(Pow(Lit 2,x),Lit 1),Pow(Lit 2,Sub(y,x))) in
   require "nested lookup record displacement" (Nat_inequality.le x product);
+  (* Pinnacle.prog's pnLookup map, specialized to its admitted w1=7 slice.
+     These are the corresponding parsed program geometry clauses, not
+     additional assumptions about the selected mask or its 16 inner bits. *)
+  let paper_facts = Code_layout.facts_of_requires (Requires.parse
+    "24 <= f ∧ 18 <= ell ∧ f + 3 <= D ∧ pnAcc = m ∧ pnD = pnAcc + f ∧ pnR = pnD + D ∧ pnA = pnR + ell ∧ pnB = pnA + D ∧ pnTop = pnB + D + 1") in
+  require "paper geometry clauses parsed" (List.length paper_facts = 15);
+  let trailing = List.fold_left (fun sum r ->
+    Add (sum, Sub (Lit 1, Mod (Var "mask", Lit (1 lsl r)))))
+    (Lit 0) (List.init 16 (fun r -> r + 1)) |> fold in
+  let zero_quotient n = Sub (Lit 1, Div (Lit n, Add (trailing, Lit 1))) in
+  let lo = zero_quotient 7 and hi = zero_quotient 13 in
+  let selected = Add (Add (
+    Mul (Sub (Lit 1, lo), Add (Var "pnR", trailing)),
+    Mul (Sub (lo, hi), Sub (Add (Var "pnB", trailing), Lit 7))),
+    Mul (hi, Sub (Add (Var "pnA", trailing), Lit 13))) in
+  require "sixteen trailing-bit terms need no individual cases"
+    (Nat_inequality.le trailing (Lit 16));
+  require "actual lookup selector stays above the processing-bank origin"
+    (Nat_inequality.le ~hyps:paper_facts ~monus:true (Var "m") selected);
+  require "ordered quotient thresholds retain their shared branch condition"
+    (Nat_inequality.le_core ~hyps:[Add (trailing, Lit 1), Lit 7]
+      (Add (trailing, Lit 1)) (Lit 13));
+  require "actual lookup selector stays below the processing-bank endpoint"
+    (Nat_inequality.le ~hyps:paper_facts ~monus:true (Add (selected, Lit 1)) (Var "pnTop"));
+  let banks = Code_layout.parse ~declared:[]
+    "Memory steane d=3 wires=[0,m)\nProcessing surface d=3 wires=[m,pnTop)\n" in
+  require "actual lookup selector resolves through the compiler family finder"
+    (Code_layout.with_facts paper_facts (fun () ->
+      let family, _, _ = Code_layout.resolve banks ~binders:[] selected in
+      family = "Processing"));
+  require "actual lookup selector does not lie wholly below pnR"
+    (not (Nat_inequality.le ~hyps:paper_facts ~monus:true (Add (selected, Lit 1)) (Var "pnR")));
+  require "quotient predicate needs a positive divisor"
+    (Nat_inequality.branch_of (Sub (Lit 1, Div (x, y))) = None);
+  require "quotient predicate rejects a zero divisor"
+    (Nat_inequality.branch_of (Sub (Lit 1, Div (x, Lit 0))) = None);
+  let predicate = Sub (Lit 1, Div (x, Add (y, Lit 1))) in
+  require "complement and predicate share the same case node"
+    (match Nat_inequality.branch_of predicate,
+      Nat_inequality.branch_of (Sub (Lit 1, predicate)) with
+     | Some a, Some b -> a.node = predicate && b.node = predicate
+     | _ -> false);
+  for n = 0 to 20 do for d = 1 to 17 do
+    let eval = idx_eval (function "x" -> n | "y" -> d - 1 | _ -> 0) in
+    let value = eval predicate in
+    require "quotient-zero predicate agrees with existing arithmetic evaluator"
+      (value = (if d <= n then 0 else 1));
+    require "quotient complement agrees with existing arithmetic evaluator"
+      (eval (Sub (Lit 1, predicate)) = 1 - value)
+  done done;
+  Printf.printf "natural inequalities: exact 16-term Pinnacle lookup selector and quotient predicate controls passed\n%!";
   for xv=0 to 6 do for yv=0 to 6 do for bv=0 to 6 do
     let eval=idx_eval(function "x"->xv|"y"->yv|_->bv) in
     require "paper record range arithmetic" (eval earlier<eval later)

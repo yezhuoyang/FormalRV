@@ -368,6 +368,16 @@ Processor steane d=3 wires=[2,3)
     (List.mem "Cold" (path_factors (min_loop "8+3*j+i")));
   refused_with "the same correlated wires one higher leave Cold" "crosses a family boundary"
     (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (min_loop "9+3*j+i"))));
+  (* Quotient-zero predicates and their complements select exactly one wire.
+     Membership must hold in every arm, not merely at a chosen witness. *)
+  let quotient_wire last =
+    "(1-(1-7/(i+1)))*20 + ((1-7/(i+1))-(1-13/(i+1)))*21 + (1-13/(i+1))*" ^ last in
+  let quotient_body last =
+    "  for 0 <= i < 17:\n    frame Z data[" ^ quotient_wire last ^ "]\n" in
+  check "quotient-selected wires share one code family"
+    (List.mem "Hot2" (path_factors (quotient_body "22")));
+  refused_with "a quotient-selected arm in another family is refused" "cannot establish a single code family"
+    (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (quotient_body "19"))));
   (* ── 2026-10-04: a bound the program's requires states, not the naturals *)
   with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
     check "a program fact still decides a wire (control)" ((compile_facts "  g()\n").Rules1.refusals = []));
