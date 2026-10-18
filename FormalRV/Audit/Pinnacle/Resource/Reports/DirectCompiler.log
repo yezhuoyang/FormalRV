@@ -5598,3 +5598,93 @@ Actual QEC: 88733 bytes; MD5 9ab8877a37ca7296857f79e2b8c2d9c3. C2 3962 rows; L3 
 }
 Protocol diagnostic counts all zero; pairs_not_compared=0,untracked_ports=0; maintenance=none. Same explicit diagnostic caller W15/base13/stride1/cb28/q28/c43/read28 and existing 10000-qubit fixture. Component result, not a paper machine or full-program result.
 Focused surgery_windows and measurement_manifest pass. multicode_layout passes39 refusal controls and the actual Pinnacle selector with15/76 facts and3 binders.
+
+
+2026-10-18 complete-source early native provider at pushed31f32476
+{
+  "command": "compiler/_scratch/audit-continuation-20261017/native_build/default/bin/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --requires --entry-contract --opt synth-rotations --opt merge-windows -o compiler/_scratch/audit-continuation-20261017/PinnacleEarlyPlan254.qec",
+  "working_directory": "C:\\Users\\yezhu\\.codex\\worktrees\\audit-logical-checkpoint\\FormalRV",
+  "exit_code": 0,
+  "elapsed_seconds": 553.2501847,
+  "executable_sha256": "9C6D04EED177D9CB1503CD001C480C67855551D3EAF23EEC59FE91CAFEDDBA79",
+  "log": "compiler/_scratch/audit-continuation-20261017/PinnacleEarlyPlan254.log",
+  "qec_bytes": 54752123,
+  "qec_md5": "F283B6EDBC43DF7AAFCA3C3F0A9CC088",
+  "qec_sha256": "173286037BA558458E58D522F800391A55BF8D90EC36098422B55378A0ADCF98"
+}
+
+{
+  "command": "compiler/_build_audit_fullstack_20261018/default/test/surgery_certificate.exe --qec compiler/_scratch/audit-continuation-20261017/PinnacleEarlyPlan254.qec",
+  "working_directory": "C:\\Users\\yezhu\\.codex\\worktrees\\audit-logical-checkpoint\\FormalRV",
+  "exit_code": 0,
+  "elapsed_seconds": 8.9860848,
+  "executable_sha256": "AF643EED6D10B8FF33BA2433E52DA982C32CBD9F0C6E2F81891FCD276FDF6BEE",
+  "qec_sha256": "173286037BA558458E58D522F800391A55BF8D90EC36098422B55378A0ADCF98",
+  "log": "compiler/_scratch/audit-continuation-20261017/PinnacleEarlyPlan254Certificate.log"
+}
+
+native graph readouts: 51 source measurements, 714 exact residue arms; native allocation, source stores and source loops retained
+merge-windows: 65 windows of 2 shapes
+merge-windows coverage: 65 exact authored graph sites; 1715 serial merge sites remain (static bodies, calls not expanded; nested/guarded or unsupported sites remain serial)
+Prepared compiler/_scratch/audit-continuation-20261017/PinnacleEarlyPlan254.qec (54752123 bytes); system compilation and proof remain separate.
+the design's windows are accepted
+refused A-S2 a new check of the wrong letter: part `BothZ`: new check 1 anticommutes with deformed check 0
+refused A-S2 the deformed check missing: part `BothZ`: new check 0 anticommutes with kept check 0
+refused A-S3 a gives row off by one check: part `BothZ`: gives[0]: the product of the named checks is not the declared logical string
+refused A-S3 a gives row with the wrong sign: part `BothZ`: gives[0]: right string, wrong sign (phase i^0, declared i^2)
+refused A-S4 a window measuring an undeclared logical: part `BothZ`: not exact: the merged code measures more than the declared products (ranks 2, 1, 2)
+refused A-S5 a wrong cokernel: part `BothZ`: cokernel=1, recomputed 0
+refused A-S5 a wrong site count: part `BothZ`: sites=2, recomputed 3
+refused A-S6 a wrong frame row: part `OnlyZ0`: frame row `by` X[0] is wrong at new check 1
+refused A-S6 a missing frame row: part `OnlyZ0`: frame rows incomplete: the preserved operator X[1] is flipped by the window and no `by` row covers it
+refused A-T6 two slots bound to one block: surgery `W1`: slots 0 and 1 bound to one block
+refused A-T1 statement products not the system's: surgery `W1`: product 0 is not the system's product[0] under the `on` binding
+refused A-T3 an extraction check band narrower than the merged rows: system `TwoZ`: check width 5 selects neither legacy rows nor a supported graph protocol
+refused A-T3 an extraction check band overlapping the window's ancilla: extract surgery `W1`: the check band is not provably disjoint from the window's ancilla band
+refused A-T3 a syndrome band that is not rounds x rows: extract surgery `W1`: the syndrome band is not rounds x 8 merged rows
+refused A-T4 split before the decode of the syndrome band: split of `W1` before the decode of its syndrome band
+refused A-T4 a decode of the syndrome band over other rounds: decode of `W1`'s syndrome over 3 rounds, the extraction has 2
+refused A-T3 a wrong outcome band: surgery `W1`: outcome band width is not 2
+refused A-T4 split before extraction: split of `W1` before its extraction
+refused A-S5 bridges= without its bridge rows: system `TwoZ`: bridges=1 but 0 bridge rows
+refused A-S4 system: a product across slots with no bridge measures each half: system `TwoZ`: not exact: the merged system measures more than its products (ranks 2, 1, 2)
+refused A-T1 a product family one too long: surgery `W0`: 3 products for a system that measures 2
+refused A-T6 a block family binding one block twice: surgery `W1`: slots 0 and 1 bound to one block
+refused A-T4 a split family that is not the surgery's products: split of `W0` does not return its surgery's products
+surgery certificate: accepted as written and as families (printed back as families); 23 planted defects refused
+refused combined deformation cannot omit its second factor: part `Triangle`: new check 1 anticommutes with deformed check 0
+refused duplicate deformation pair: part `Triangle`: duplicate parent/ancilla deformation pair
+refused deformation parent outside code: part `Triangle`: deformation parent index out of range
+refused deformation edge outside part: part `Triangle`: deformation ancilla index out of range
+refused graph check band is neither complete nor legacy: system `Triangle1`: check width 6 selects neither legacy rows nor a supported graph protocol
+refused graph syndrome band cannot use legacy row stride: extract surgery `W`: the syndrome band is not rounds x 5 merged rows
+graph certificate: grouped deformations, exact width policy, cycles, physical recovery and roundtrip passed
+File surgery certificate passed: 54 gadgets, 56 surgery declarations; physical scheduling and VM admission remain separate
+
+Compared with9b5ad387: native source sites8->51; residuearms112->714; residual serial merge sites1758->1715. Static lowered-body counts, not RSA execution counts.54gadgets/56declarations,48withrequires,580layoutobligations. Single-family diagnostic; source-contract projection, retained rotations, complete paper placement/engine/machine and fullSystem/VM remain open. Artifact stays in scratch.
+
+
+2026-10-18 bounded bank-layout retry with supplied affine facts
+prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --layout FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout --specialize w1=7 --requires --entry-contract --opt synth-rotations --opt clone-by-value -o compiler/_scratch/audit-continuation-20261017/PinnacleBankGeometry254.qec
+{
+  "status": "stopped_at_execution_budget",
+  "reason": "45-minute bank-layout compilation attempt produced no QEC artifact; not a compiler refusal or successful banked result",
+  "elapsed_seconds": 2716.2487219,
+  "cpu_seconds": 2671.09375,
+  "pid": 26092,
+  "executable": "C:\\Users\\yezhu\\.codex\\worktrees\\audit-logical-checkpoint\\FormalRV\\compiler\\_build_audit_fullstack_20261018\\default\\bin\\prepare_qec.exe",
+  "compiler_sha256": "DCD893E92D446D154A30B573641099BAF3622EDC0F96C17D18266659F4362B45",
+  "output_exists": false
+}
+
+{
+  "exit_code": -1,
+  "elapsed_seconds": 2716.7121179,
+  "compiler_sha256": "DCD893E92D446D154A30B573641099BAF3622EDC0F96C17D18266659F4362B45"
+}
+
+91sourcegadgets reached family-aware lowering; process actively consumedCPU until explicitly stopped. NoQEC artifact. Native graph option disabled. This is neither a diagnostic compiler refusal nor a passed full banked compilation.
+Pinnacle selector geometry facts: facts=15 binders=3 lower=true upper=true family=true
+Pinnacle selector complete hook: facts=76 binders=3 lower=true upper=true family=true
+
+Focused selector resolution passes with both15geometry and76complete-hook facts;39existing layout refusal controls pass. Complete banked program remains open.

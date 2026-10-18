@@ -17,6 +17,19 @@ with required contracts and full resource validation: **819 qubits** and
 Its record and routing diagnostics are zero. This is a full-stack component
 result using the actual helper, not a whole-paper result.
 
+The complete-source run at `31f32476` passes with **51 native measurement
+sites and 714 exact residue arms**, up from 8 sites and 112 arms at the previous
+checkpoint. The existing top-level pass also retains 65 authored graph sites;
+residual serial merge sites fall from 1,758 to **1,715**. These are static
+lowered-body counts, not executed RSA operations. Standard compilation and
+parser readback finish in 553.2501847 seconds, producing 54,752,123 bytes.
+The shared surgery certificate accepts all 54 gadgets and 56 declarations in
+8.9860848 seconds. The source still uses the single-family assignment and
+retains 580 layout obligations, 48 gadgets carrying requirements, two symbolic
+rotation requests and the known source-predicate projection gaps. The mixed
+QEC stays in scratch; it is not a complete paper-faithful System/VM result.
+The exact commands and fingerprints are in [DirectCompiler.log](Reports/DirectCompiler.log).
+
 The preceding complete-source run at `9b5ad387` succeeds: **eight native source
 measurements become 112 exact residue arms**, alongside the existing 65 graph
 sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
@@ -24,9 +37,8 @@ emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
 the shared surgery certificate accepts all 54 gadgets and 56 declarations.
 These are static source/body counts, not execution counts. At that checkpoint, eight other units
 retained widened serial bodies because private record reads could not be
-proved separate from replaced outcome bands. The early provider selection
-below replaces that postprocessing restriction; its complete-source result
-is recorded separately. The complete source still
+proved separate from replaced outcome bands. Early provider selection replaces that postprocessing restriction; the
+current complete-source coverage above records the resulting improvement. The complete source still
 uses one code family, retains 580 layout obligations and has no full-program
 System/VM admission. The successful helper VM result above has its own scope.
 
@@ -46,6 +58,16 @@ This run uses the single-family assignment and retains 580 layout obligations.
 It is partial sparse coverage of the whole source, not a paper-faithful complete
 QEC/System listing or VM result. The earlier codes-only diagnostic is
 40,947,470 bytes and uses generic canonical protocols throughout.
+
+The affine-fact bank-layout retry used the source-grounded Memory/Processing
+layout, public `w1=7`, entry/synthesis options and `--opt clone-by-value`.
+It reached 91 source gadgets and family-aware lowering, then was stopped after
+2716.7121179 seconds (45 minutes) without producing QEC. This is a deliberately
+bounded execution attempt, not a compiler refusal or a successful banked result.
+The exact selector now passes with all 76 source facts; complete banked
+compilation remains unestablished, with compile time an open practical issue.
+This run did not enable native graph selection; the successful 51-site
+single-family result above is a separate run.
 
 The previous memory/processing-layout attempt at `53467af1` uses the source-grounded
 [memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and

@@ -60,6 +60,19 @@ The helper resource bounds above are unchanged. No new syntax or machine inputs
 are introduced; this does not extend the graph provider to logical ancillas,
 selected measurements or arbitrary multi-factor products.
 
+The complete-source run at `31f32476` passes with **51 native measurement
+sites and 714 exact residue arms**, up from 8 sites and 112 arms at the previous
+checkpoint. The existing top-level pass also retains 65 authored graph sites;
+residual serial merge sites fall from 1,758 to **1,715**. These are static
+lowered-body counts, not executed RSA operations. Standard compilation and
+parser readback finish in 553.2501847 seconds, producing 54,752,123 bytes.
+The shared surgery certificate accepts all 54 gadgets and 56 declarations in
+8.9860848 seconds. The source still uses the single-family assignment and
+retains 580 layout obligations, 48 gadgets carrying requirements, two symbolic
+rotation requests and the known source-predicate projection gaps. The mixed
+QEC stays in scratch; it is not a complete paper-faithful System/VM result.
+The exact commands and fingerprints are in [DirectCompiler.log](DirectCompiler.log).
+
 The preceding complete-source run at `9b5ad387` succeeds: **eight native source
 measurements become 112 exact residue arms**, alongside the existing 65 graph
 sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
@@ -67,9 +80,8 @@ emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
 the shared surgery certificate accepts all 54 gadgets and 56 declarations.
 These are static source/body counts, not execution counts. At that checkpoint, eight other units
 retained widened serial bodies because private record reads could not be
-proved separate from replaced outcome bands. The early provider selection
-below replaces that postprocessing restriction; its complete-source result
-is recorded separately. The complete source still
+proved separate from replaced outcome bands. Early provider selection replaces that postprocessing restriction; the
+current complete-source coverage above records the resulting improvement. The complete source still
 uses one code family, retains 580 layout obligations and has no full-program
 System/VM admission. The successful helper VM result above has its own scope.
 
@@ -101,6 +113,16 @@ This prevents unrelated nonlinear facts from exhausting that bounded search;
 no new assumptions, syntax or inequality rules are introduced. All 39 existing
 layout refusal controls pass. This focused result alone does not establish
 complete banked compilation; the full-source outcome is recorded separately.
+
+The affine-fact bank-layout retry used the source-grounded Memory/Processing
+layout, public `w1=7`, entry/synthesis options and `--opt clone-by-value`.
+It reached 91 source gadgets and family-aware lowering, then was stopped after
+2716.7121179 seconds (45 minutes) without producing QEC. This is a deliberately
+bounded execution attempt, not a compiler refusal or a successful banked result.
+The exact selector now passes with all 76 source facts; complete banked
+compilation remains unestablished, with compile time an open practical issue.
+This run did not enable native graph selection; the successful 51-site
+single-family result above is a separate run.
 
 The coordinated sparse-provider integration now passes the standard compiler
 on the actual GB254 declared Z0 seed: QPPM lowering, exact provider selection,
@@ -249,7 +271,7 @@ input snapshot.
 
 | Check | Result and boundary |
 |---|---|
-| Direct standard full-source compilation | Extended GB254 catalog, 54 gadgets (48 original, one entry, five rotation items), 41,022,075-byte QEC; parser readback and exit 0. 65 exact graph sites in nine helpers, 1,766 residual serial merges; whole-file surgery admission passes. Output stays in scratch with 580 layout obligations, two retained rotations and source-contract projection gaps |
+| Direct standard full-source compilation | At `31f32476`: extended GB254 catalog, 54 gadgets (48 original, one entry, five rotation items), 54,752,123-byte QEC; parser readback and exit 0 in 553.2501847 seconds. 51 native measurement sites/714 residue arms plus 65 authored graph sites, with 1,715 residual serial merges. Whole-file surgery admission passes. Output stays in scratch with 580 layout obligations, two retained rotations and source-contract projection gaps |
 | Entry contract and synthesis reuse | 59 readable program clauses carried with semantic `dim` bound to parsed QPPM `q+c`; original gadget scopes unchanged. Two requests over one axis use five System-consumed synthesis items, depths 1–32 and empty words beyond that depth. No whole-algorithm error or physical-resource result |
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
 | Lean source checks | Current joint target build passes, exit 0, 4,251 jobs, including all thirty-six compact-lookup proof gates and the shared record-rank/fanout proofs with standard axioms only; complete paper correctness remains open |
@@ -268,7 +290,7 @@ input snapshot.
 | Actual Jones physical helper | Complete installed helper: 32 Y resets, 72 measurements, 85 Pauli frames and 73 source-record guards. GB254 exits normally after 104 measurement protocols, 38,818 C2 physical rows, C4 routing/lifetimes/bounds and P5 allocation. GB510 completed the same assertions with 74,995 rows, then was interrupted during optional scratch-text rendering; no normal-exit/export claim for that run. Both use an explicit three-block test placement, parent codespace inputs, ideal decoding and four independent preloaded T cells; no engine, paper layout, timing or VM result |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Complete symbolic data-readout loop | The actual retained program call to `mzDescending` lowers without sampling its loop. All 14 GB254 logical residues have checked templates (3,962 C2 rows); symbolic block addresses, C destinations and outcome-conditioned X reset are preserved, and all dispatch arms pass C4/P5. The caller must supply layout, record bounds, codespace inputs and ideal decoding; no full-paper placement or VM result |
-| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC mixes 65 exact graph sites with residual generic protocols and is not promoted as the paper's complete implementation. No paper-faithful full `.qec`, `.sysprog` or VM verdict |
+| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC mixes 51 native measurement sites/714 residue arms and 65 authored graph sites with 1,715 residual serial merges and is not promoted as the paper's complete implementation. No paper-faithful full `.qec`, `.sysprog` or VM verdict |
 
 The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 
