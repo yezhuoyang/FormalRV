@@ -540,17 +540,17 @@ let leaf families templates active t =
   end
   else if prefix "measure " t then
     let f,dst=pair " -> " (drop 8 t) in Stmt(MeasLogical(factor families f,band "c" dst))
-  (* `transversal CX|CZ F[e1] F[e2]` or `transversal H|S|Sdg F[e]` (docs/design/TRANSVERSAL_GATES.md) *)
+  (* `transversal CX|CZ|XCX F[e1] F[e2]` or `transversal H|S|Sdg F[e]` (docs/design/TRANSVERSAL_GATES.md) *)
   else if prefix "transversal " t then begin
     if !active<>None then bad "a transversal gate inside an active merge";
     match List.filter (fun w -> w <> "") (P.split_top ' ' (drop 12 t)) with
     | gate :: blist ->
         let block b = let f,(i,tail)=named_group b in
-          if tail<>"" then bad "a transversal gate acts on blocks FAMILY[index]"; f,expr i in
+          if tail<>"" then bad "a transversal gate acts on blocks FAMILY[index]"; block_factor f (expr i) in
         let tblocks=List.map block blist in
         (match gate, List.length tblocks with
-         | ("CX" | "CZ"), 2 | ("H" | "S" | "Sdg"), 1 -> ()
-         | _ -> bad "a transversal gate is `transversal CX|CZ F[a] F[b]` or `transversal H|S|Sdg F[a]`");
+         | ("CX" | "CZ" | "XCX"), 2 | ("H" | "S" | "Sdg"), 1 -> ()
+         | _ -> bad "a transversal gate is `transversal CX|CZ|XCX F[a] F[b]` or `transversal H|S|Sdg F[a]`");
         Stmt(Transversal{tgate=gate;tblocks})
     | [] -> bad "a transversal gate names its gate and its blocks"
   end

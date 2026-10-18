@@ -227,7 +227,7 @@ let stmt_lines (fam : string) (s : stmt) : string list =
           (fmt_csel [ s ]) ]
   | Transversal { tgate; tblocks } ->
       [ String.concat " " ("transversal" :: tgate
-                           :: List.map (fun (f, i) -> f ^ "[" ^ pp (fold_pr i) ^ "]") tblocks) ]
+                           :: List.map (fun (f : lfactor) -> f.lfam ^ "[" ^ pp (fold_pr f.patch) ^ "]") tblocks) ]
   | MeasLogical (f, b) ->
       [ Printf.sprintf "measure %s[%s[%s][%s]] -> c%s"
           (Qppm_ast.pkind_pretty f.lkind) f.lfam (pp (fold_pr f.patch))

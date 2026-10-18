@@ -270,6 +270,7 @@ let sstmt env (s : stmt) : stmt =
   | CondMerge (ss, a, b) -> CondMerge (List.map (ssel env) ss, t a, t b)
   | MeasLogical (f, b) -> MeasLogical (sfac env f, sb env b)
   | StoreSrc (r, i, sel) -> StoreSrc (r, si env i, ssel env sel)
+  | Transversal x -> Transversal { x with tblocks = t x.tblocks }
   | _ -> raise Unsupported
 let rec sprog env (p : prog) : prog = match p with
   | Skip -> Skip
@@ -583,6 +584,7 @@ let rec map_lanc (f : idx -> idx option) (p : prog) : prog =
     | CondFrame (ss, x) -> CondFrame (ss, t x)
     | CondMerge (ss, a, b) -> CondMerge (ss, t a, t b)
     | MeasLogical (x, b) -> MeasLogical (fac x, b)
+    | Transversal x -> Transversal { x with tblocks = t x.tblocks }
     | s -> s in
   match p with
   | Stmt s -> Stmt (st s)

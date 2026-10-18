@@ -12,25 +12,27 @@
    The gates and their logical actions, on every logical i of the blocks:
      CX  (two blocks, control first)  X̄c -> X̄c X̄t   Z̄c -> Z̄c   X̄t -> X̄t   Z̄t -> Z̄c Z̄t
      CZ  (two blocks)                  X̄a -> X̄a Z̄b   Z̄a -> Z̄a   X̄b -> Z̄a X̄b   Z̄b -> Z̄b
+     XCX (two blocks)                  X̄a -> X̄a   Z̄a -> Z̄a X̄b   X̄b -> X̄b   Z̄b -> X̄a Z̄b
      H   (one block)                   X̄ -> Z̄   Z̄ -> X̄
      S   (one block)                   X̄ -> Ȳ = i X̄ Z̄   Z̄ -> Z̄          Sdg: X̄ -> -Ȳ   Z̄ -> Z̄
    A two-block gate pairs qubit i of one block with qubit i of the other.  CX holds on every CSS code
    with positive rows.  CZ is realised directly where that pairing works (a self-dual code), else,
-   when the code declares H̄ and admits CX, as H̄ on the second block, CX, H̄⁻¹ on it (`Via_h`): the
-   layout the relabelling of H̄ moved is restored within the gate.  A single-block gate is the
+   when the code declares H̄ and admits CX, as H̄ on the second block, CX, H̄⁻¹ on it (`Via_h`); XCX
+   (Stim's name: X on the target when the control is |->) is always H̄ on the FIRST block, CX, H̄⁻¹
+   on it.  The layout the relabelling of H̄ moved is restored within the gate.  A single-block gate is the
    code's declared one (`Code.tgate`, a `gate` row of its `codes:` block): its physical ops and its
    relabelling. *)
 
 module S = Sysc_stab
 
-let two_block = [ "CX"; "CZ" ]
+let two_block = [ "CX"; "CZ"; "XCX" ]
 let single_block = [ "H"; "S"; "Sdg" ]
 
 (* How a certified gate is realised physically. *)
 type realisation =
   | Direct                       (* the layer of the gate's physical op on paired qubits *)
   | Declared of Code.tgate       (* a single-block gate: the code's declared ops and relabelling *)
-  | Via_h of Code.tgate          (* CZ as H̄ on the second block, CX, H̄⁻¹: the code's H̄ *)
+  | Via_h of int * Code.tgate    (* H̄ on block 0 or 1, CX, H̄⁻¹ on it: CZ (block 1), XCX (block 0) *)
 
 (* The signed row of a code row placed at [offset] in a register of [n] qubits. *)
 let row_of (n : int) (offset : int) (o : Code.oper) : S.row =
@@ -119,11 +121,7 @@ let apply_tgate (n : int) (offset : int) (g : Code.tgate) (row : S.row) : S.row 
   let row = conjugate (Array.of_list (List.concat_map (op_gates offset) g.Code.tops)) row in
   match g.Code.trelabel with None -> row | Some r -> relabel n offset r row
 
-(* Its inverse: the inverse relabelling, then the inverse ops in reverse order. *)
 let invert_relabel (r : int array) = let v = Array.make (Array.length r) 0 in Array.iteri (fun q p -> v.(p) <- q) r; v
-let apply_tgate_inverse (n : int) (offset : int) (g : Code.tgate) (row : S.row) : S.row =
-  let row = match g.Code.trelabel with None -> row | Some r -> relabel n offset (invert_relabel r) row in
-  conjugate (Array.of_list (List.concat_map (op_gates offset) (List.rev_map inverse_op g.Code.tops))) row
 
 (* Whether [layer] maps every generator into the group the generators span and every claimed row
    onto its claim times an element of that group. *)
@@ -158,11 +156,36 @@ let two_block_claims (code : Code.block) (n : int) (gate : string) =
     match gate with
     | "CX" -> [ ("X̄ of the control", xa, product n [ xa; xb ]); ("Z̄ of the control", za, za)
               ; ("X̄ of the target", xb, xb); ("Z̄ of the target", zb, product n [ za; zb ]) ]
+    | "XCX" -> [ ("X̄ of the control", xa, xa); ("Z̄ of the control", za, product n [ za; xb ])
+               ; ("X̄ of the target", xb, xb); ("Z̄ of the target", zb, product n [ xa; zb ]) ]
     | _ -> [ ("X̄ of the first block", xa, product n [ xa; zb ]); ("Z̄ of the first block", za, za)
            ; ("X̄ of the second block", xb, product n [ za; xb ]); ("Z̄ of the second block", zb, zb) ]))
 
 let pairing (n0 : int) (phys : string) : S.rgate array =
   Array.of_list (List.concat (List.init n0 (fun i -> S.rgates2 phys i (n0 + i))))
+
+(* The physical ops of a two-block gate realised as [r], in order, on a register of 2 n0 qubits
+   (block A at 0..n0-1, B at n0..2n0-1): exactly what P2 emits (`Sysc_expand.expand_transversal`),
+   and what the certificate of a gate through H̄ conjugates, so the certified map is the emitted
+   one.  No qubit moves: H̄'s relabelling gives the content of qubit q the label r(q), so code
+   qubit r(q) is then held by q, and [pos.(j)] is the qubit of the H̄ block holding code qubit j;
+   the CX pairs code qubit j of A with code qubit j of B; H̄⁻¹ restores the layout, or Error. *)
+let two_block_ops (n0 : int) (gate : string) (r : realisation) : ((string * int list) list, string) result =
+  match r with
+  | Direct -> Ok (List.init n0 (fun i -> ((match gate with "CX" -> "CNOT" | g -> g), [ i; n0 + i ])))
+  | Declared _ -> Error "a single-block gate has no two-block layer"
+  | Via_h (side, h) ->
+      let pos = Array.init n0 Fun.id in
+      let relabel_by (r : int array) = let was = Array.copy pos in Array.iteri (fun q _ -> pos.(r.(q)) <- was.(q)) r in
+      let layer ops = List.map (fun (g, qs) -> (g, List.map (fun q -> (side * n0) + pos.(q)) qs)) ops in
+      let at k j = (k * n0) + (if k = side then pos.(j) else j) in
+      let first = layer h.Code.tops in
+      Option.iter relabel_by h.Code.trelabel;
+      let pairs = List.init n0 (fun j -> ("CNOT", [ at 0 j; at 1 j ])) in
+      Option.iter (fun r -> relabel_by (invert_relabel r)) h.Code.trelabel;
+      let last = layer (List.rev_map inverse_op h.Code.tops) in
+      if pos <> Array.init n0 Fun.id then Error "H̄ and H̄⁻¹ do not restore the block's layout"
+      else Ok (first @ pairs @ last)
 
 (* The certificate of a two-block gate on [code], with the realisation certified. *)
 let certify_two (code : Code.block) (gate : string) : (realisation, string) result =
@@ -171,19 +194,25 @@ let certify_two (code : Code.block) (gate : string) : (realisation, string) resu
   let gens = List.map (row_of n 0) code.Code.stabs @ List.map (row_of n n0) code.Code.stabs in
   let claims = two_block_claims code n gate in
   let what = Printf.sprintf "transversal %s on code `%s`" gate code.Code.name in
-  let direct = certify_map ~n ~gens ~claims ~what
-      (conjugate (pairing n0 (match gate with "CX" -> "CNOT" | g -> g))) in
+  (* XCX has no physical pairing of its own: it is H̄ on the control, CX, H̄⁻¹ *)
+  let direct = if gate = "XCX" then Error (what ^ ": no physical XCX layer")
+    else certify_map ~n ~gens ~claims ~what
+        (conjugate (pairing n0 (match gate with "CX" -> "CNOT" | g -> g))) in
+  let via_h side e =
+    match List.find_opt (fun (g : Code.tgate) -> g.Code.tname = "H") code.Code.tgates with
+    | None -> Error (e ^ ", and the code declares no H̄ to realise it through CX")
+    | Some h ->
+        (match two_block_ops n0 gate (Via_h (side, h)) with
+         | Error e2 -> Error (e ^ "; " ^ e2)
+         | Ok ops ->
+             let layer = conjugate (Array.of_list (List.concat_map (op_gates 0) ops)) in
+             (match certify_map ~n ~gens ~claims ~what:(what ^ " as H̄, CX, H̄⁻¹") layer with
+              | Ok () -> Ok (Via_h (side, h))
+              | Error e2 -> Error (e ^ "; " ^ e2))) in
   match direct, gate with
   | Ok (), _ -> Ok Direct
-  | Error e, "CZ" ->
-      (match List.find_opt (fun (g : Code.tgate) -> g.Code.tname = "H") code.Code.tgates with
-       | None -> Error (e ^ ", and the code declares no H̄ to realise it through CX")
-       | Some h ->
-           let cx = pairing n0 "CNOT" in
-           let layer r = apply_tgate_inverse n n0 h (conjugate cx (apply_tgate n n0 h r)) in
-           (match certify_map ~n ~gens ~claims ~what:(what ^ " as H̄, CX, H̄⁻¹") layer with
-            | Ok () -> Ok (Via_h h)
-            | Error e2 -> Error (e ^ "; " ^ e2)))
+  | Error e, "CZ" -> via_h 1 e
+  | Error e, "XCX" -> via_h 0 e
   | Error e, _ -> Error e
 
 (* The certificate of a declared single-block gate on [code]. *)
@@ -222,7 +251,7 @@ let realise (code : Code.block) (gate : string) : (realisation, string) result =
           Error (Printf.sprintf "code `%s` does not declare one X and one Z logical per logical qubit" code.Code.name)
         else if List.mem gate two_block then (try certify_two code gate with Invalid_argument m -> Error m)
         else if List.mem gate single_block then (try certify_single code gate with Invalid_argument m -> Error m)
-        else Error (Printf.sprintf "no transversal gate `%s` (CX, CZ, H, S, Sdg)" gate) in
+        else Error (Printf.sprintf "no transversal gate `%s` (CX, CZ, XCX, H, S, Sdg)" gate) in
       Hashtbl.replace memo key r; r
 
 (* Whether [code] admits `transversal [gate]`. *)

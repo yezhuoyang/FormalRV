@@ -189,7 +189,7 @@ def statement : Stmt → String
       index r.rrounds ++ " ancilla" ++ band r.ranc ++ " c" ++ band r.rbits ++
       " requires=commuting_factors(P) commuting=" ++ proven r.rcommuting
   | .storeSrc r i sel => "source " ++ r.pretty ++ "[" ++ index i ++ "] <- " ++ selector sel
-  | .transversal g bs => "transversal " ++ g ++ String.join (bs.map fun (f, i) ↦ " " ++ f ++ "[" ++ index i ++ "]")
+  | .transversal g bs => "transversal " ++ g ++ String.join (bs.map fun f ↦ " " ++ f.lfam ++ "[" ++ index f.patch ++ "]")
 
 def program (level : Nat) : Prog → List String
   | .skip => [indent level ++ "skip"]

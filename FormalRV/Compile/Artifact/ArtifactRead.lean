@@ -948,14 +948,15 @@ def readTargetLeafWithFamilies (families : List String) (depth : Nat) (parents :
   else if let some rest := consumePrefix "transversal " text then
     -- `transversal G F[e1] F[e2]` or `transversal G F[e]` (docs/design/TRANSVERSAL_GATES.md)
     let gate :: blocks := pieces ' ' rest | none
-    let block (b : List Char) : Option (String × IdxExpr) := do
+    let block (b : List Char) : Option LFactor := do
       let family := b.takeWhile (· != '[')
       let (index, tail) ← between '[' ']' (b.drop family.length)
       if family.isEmpty || !(trim tail).isEmpty then none else
-        return (String.ofList family, ← parseIdxChars (trim index))
+        return ⟨String.ofList family, ← parseIdxChars (trim index), .lit 0, .z, 0⟩
     let bs ← blocks.mapM block
     let g := String.ofList gate
-    let arity := if g = "CX" ∨ g = "CZ" then 2 else if g = "H" ∨ g = "S" ∨ g = "Sdg" then 1 else 0
+    let arity := if g = "CX" ∨ g = "CZ" ∨ g = "XCX" then 2
+      else if g = "H" ∨ g = "S" ∨ g = "Sdg" then 1 else 0
     if arity = 0 || bs.length != arity then none else return (.transversal g bs, parents)
   else if let some rest := consumePrefix "measure " text then
     -- a destructive readout of one logical factor (docs/design/QPPM_TO_QEC_PASSES.md §8.10)

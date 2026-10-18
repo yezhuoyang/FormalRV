@@ -194,8 +194,7 @@ def stmt : Stmt → Stmt → Bool
   | .measLogical t d, .measLogical t' d' => lfactor t t' && band d d'
   | .ppmRot s, .ppmRot s' => rotSpec s s'
   | .storeSrc r i s, .storeSrc r' i' s' => decide (r = r') && nexpr i i' && csel s s'
-  | .transversal g bs, .transversal g' bs' =>
-      decide (g = g') && listB (pairB (fun x y ↦ decide (x = y)) nexpr) bs bs'
+  | .transversal g bs, .transversal g' bs' => decide (g = g') && ltarget bs bs'
   | _, _ => false
 
 @[simp] theorem stmt_iff (a b : Stmt) : stmt a b = true ↔ a = b := by

@@ -152,8 +152,10 @@ inductive Stmt where
   | storeSrc (reg : FormalRV.QParamPPM.CReg) (idx : IdxExpr) (sel : CSel)
   /-- `transversal G F[e1] F[e2]` (two blocks of one code, control first) or `transversal G F[e]`:
   the physical layer of `G` on the blocks' corresponding qubits, a logical gate on every logical of
-  the blocks at once (docs/design/TRANSVERSAL_GATES.md). A unitary: it writes and reads no record. -/
-  | transversal (gate : String) (blocks : List (String × IdxExpr))
+  the blocks at once (docs/design/TRANSVERSAL_GATES.md). A unitary: it writes and reads no record.
+  A block is a factor naming its family and patch (logical 0, kind Z, printed `F[e]`), so a
+  `LogicalAncilla` block keeps the depth it was bound at and relocates as every other use. -/
+  | transversal (gate : String) (blocks : LTarget)
   deriving DecidableEq, Repr
 
 inductive Prog where

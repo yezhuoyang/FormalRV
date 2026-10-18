@@ -69,9 +69,7 @@ def statement (offset : Offsets) (above : Nat) : Stmt → Stmt
   | .request region => .request region
   | .release => .release
   | .storeSrc reg i sel => .storeSrc reg i (selector offset above sel)
-  -- a transversal gate acts on data blocks only (its blocks carry no bound depth), which a call
-  -- does not relocate
-  | .transversal g bs => .transversal g bs
+  | .transversal g bs => .transversal g (LogicalRelocation.target offset.logical above bs)
 
 def callArgs (offset : Offsets) (args : List IdxExpr) : List IdxExpr :=
   (args.reverse.mapIdx (fun i arg ↦ match i with

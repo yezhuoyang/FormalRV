@@ -2056,60 +2056,65 @@ let request_state (e : env) (kind : int) ~(out_q : int) (g : string) (site : int
   let out = List.init out_q (fun i -> QG (g, site i)) in
   seq (Def (w, Lit wq, GWork)) (Op (Magic (kind, out, List.init wq (fun i -> QG (w, Lit i)))))
 
-(* `transversal G A B` (docs/design/TRANSVERSAL_GATES.md): the physical layer of G on the blocks'
-   corresponding qubits, qubit i of A with qubit i of B, as one loop over the block.  Admitted only
-   when both blocks have one code whose transversal G is certified (`Sysc_transversal.admits`) and
-   the blocks are not one block.  P4 puts a route before each of its two-qubit gates, as before
-   every gate between patches: the route is where the blocks are brought together, on every
+(* `transversal G A B` (docs/design/TRANSVERSAL_GATES.md): the physical ops the certificate
+   conjugated (`Sysc_transversal.two_block_ops`): for a direct gate qubit i of A with qubit i of B,
+   one loop over the block; through H̄, its layer on one block, the CX pairs through the tracked
+   layout, the inverse layer.  Admitted only when both blocks have one code whose transversal G is
+   certified and are not one block; a block is a data block or a `LogicalAncilla` port, addressed
+   as every factor is (`block_qubit_at`).  P4 puts a route before each of its two-qubit gates, as
+   before every gate between patches: the route is where the blocks are brought together, on every
    architecture.  The syndrome rounds after the gate are the `.qec`'s own `extract` statements. *)
-let expand_transversal (e : env) (gate : string) (blocks : (string * idx) list) : prog =
-  let factor (fam, blk) =
-    { Qec_ast.lfam = fam; patch = blk; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = 0; lsel = None } in
+let expand_transversal (e : env) (gate : string) (blocks : Qec_ast.ltarget) : prog =
   match blocks with
-  | [ a; b ] ->
-      let fa = factor a and fb = factor b in
+  | [ fa; fb ] ->
       let ca = factor_code e fa and cb = factor_code e fb in
       if ca.Code.name <> cb.Code.name then
         refuse "transversal %s needs both blocks of one code, not `%s` and `%s`" gate ca.Code.name cb.Code.name;
-      if fst a = fst b && lit_eq (snd a) (snd b) then refuse "transversal %s on one block twice" gate;
+      if fa.Qec_ast.lfam = fb.Qec_ast.lfam && lit_eq fa.Qec_ast.patch fb.Qec_ast.patch then
+        refuse "transversal %s on one block twice" gate;
       let n = ca.Code.n in
-      (match Sysc_transversal.realise ca gate with
-       | Error m -> refuse "%s" m
-       | Ok Sysc_transversal.Direct | Ok (Sysc_transversal.Declared _) ->
-           let phys = match gate with "CX" -> "CNOT" | g -> g in
-           let v = fresh e "rv_tv" in
-           For (v, Lit 0, Lit n, Op (G2 (phys, block_qubit_at e fa (Var v), block_qubit_at e fb (Var v))))
-       | Ok (Sysc_transversal.Via_h h) ->
-           (* CZ as H̄ on B, CX, H̄⁻¹ on B.  [pos.(j)]: the physical qubit of B that holds its code qubit
-              j; H̄'s relabelling moves the code qubit at q to r(q), H̄⁻¹ moves it back, so the layout
-              is the block's own again when the gate ends.  A layer of one gate on every qubit is a
-              loop (its order is immaterial); the CX pairs code qubit j of A with code qubit j of B,
-              written out pair by pair where the relabelling made the pairing non-affine. *)
-           let pos = Array.init n (fun j -> j) in
-           let move (r : int array) = let was = Array.copy pos in Array.iteri (fun q p -> pos.(r.(q)) <- was.(q); ignore p) r in
-           let layer ops =
-             match ops with
-             | (g, [ _ ]) :: _ when List.length ops = n
-                                  && List.for_all (fun (g', qs) -> g' = g && List.length qs = 1) ops
-                                  && List.sort compare (List.concat_map snd ops) = List.init n (fun q -> q) ->
-                 let v = fresh e "rv_tv" in For (v, Lit 0, Lit n, Op (G1 (g, block_qubit_at e fb (Var v))))
-             | _ -> seq_all (List.map (fun (g, qs) -> match qs with
-                 | [ q ] -> Op (G1 (g, block_qubit_at e fb (Lit pos.(q))))
-                 | [ x; y ] -> Op (G2 (g, block_qubit_at e fb (Lit pos.(x)), block_qubit_at e fb (Lit pos.(y))))
-                 | _ -> refuse "transversal %s: an op of arity %d in the declared H̄" gate (List.length qs)) ops) in
-           let first = layer h.Code.tops in
-           (match h.Code.trelabel with Some r -> move r | None -> ());
-           let pairs = seq_all (List.init n (fun j ->
-             Op (G2 ("CNOT", block_qubit_at e fa (Lit j), block_qubit_at e fb (Lit pos.(j)))))) in
-           (match h.Code.trelabel with Some r -> move (Sysc_transversal.invert_relabel r) | None -> ());
-           let last = layer (List.rev_map Sysc_transversal.inverse_op h.Code.tops) in
-           if pos <> Array.init n (fun j -> j) then
-             refuse "transversal %s: H̄ and H̄⁻¹ do not restore the block's layout" gate;
-           seq_all [ first; pairs; last ])
-  | _ ->
-      (match Sysc_transversal.admits (code_of_family e (fst (List.hd blocks))) gate with
+      let ops = match Sysc_transversal.realise ca gate with
+        | Error m -> refuse "%s" m
+        | Ok r -> (match Sysc_transversal.two_block_ops n gate r with
+                   | Ok ops -> ops
+                   | Error m -> refuse "transversal %s: %s" gate m) in
+      (* The certified op list (`Sysc_transversal.two_block_ops`; qubit q < n of A, else q - n of B),
+         emitted in order.  A run of one 1q gate over every qubit of one block (any order: the
+         gates commute) and a run of one 2q gate pairing qubit i of A with qubit i of B are loops;
+         anything else (the pairs a relabelling made non-affine) is written out op by op. *)
+      let block k = if k = 0 then fa else fb in
+      let qubit q = block_qubit_at e (block (q / n)) (Lit (q mod n)) in
+      let rec take k l = if k = 0 then Some ([], l) else
+          match l with [] -> None | x :: t -> Option.map (fun (a, b) -> (x :: a, b)) (take (k - 1) t) in
+      let loop_of g run =
+        let qs = List.map snd run in
+        if List.exists (fun (g', _) -> g' <> g) run then None
+        else if List.for_all (fun q -> List.length q = 1) qs then
+          let sorted = List.sort compare (List.concat qs) in
+          let k = List.hd sorted / n in
+          if sorted <> List.init n (fun i -> (k * n) + i) then None else
+          let v = fresh e "rv_tv" in Some (For (v, Lit 0, Lit n, Op (G1 (g, block_qubit_at e (block k) (Var v)))))
+        else if qs = List.init n (fun i -> [ i; n + i ]) then
+          let v = fresh e "rv_tv" in
+          Some (For (v, Lit 0, Lit n, Op (G2 (g, block_qubit_at e fa (Var v), block_qubit_at e fb (Var v)))))
+        else None in
+      let rec emit acc = function
+        | [] -> seq_all (List.rev acc)
+        | ((g, qs) :: tl) as l ->
+            match Option.bind (take n l) (fun (run, rest) -> Option.map (fun p -> (p, rest)) (loop_of g run)) with
+            | Some (p, rest) -> emit (p :: acc) rest
+            | None ->
+                let p = match qs with
+                  | [ q ] -> Op (G1 (g, qubit q))
+                  | [ a; b ] -> Op (G2 (g, qubit a, qubit b))
+                  | _ -> refuse "transversal %s: an op %s of arity %d" gate g (List.length qs) in
+                emit (p :: acc) tl in
+      emit [] ops
+  | f :: _ ->
+      (match Sysc_transversal.admits (code_of_family e f.Qec_ast.lfam) gate with
        | Error m -> refuse "%s" m
        | Ok () -> refuse "transversal %s on one block is not expanded yet (it moves the block's layout)" gate)
+  | [] -> refuse "transversal %s names no block" gate
 
 let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog =
   let code = e.code and n = n_of e in
