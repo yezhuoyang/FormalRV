@@ -1,0 +1,1 @@
+entry contract: both QEC lowerers preserve expanded operations, C/M records, private preparation scopes, shifted calls and allocation totals; attachment/round trips/specialization and refusal/freshness controls passed

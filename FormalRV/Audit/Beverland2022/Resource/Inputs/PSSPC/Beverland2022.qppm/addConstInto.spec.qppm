@@ -5,5 +5,5 @@ spec addConstInto:
   ensures {{ Σ z < 2^dim . α(z)
   * |addConstWord(bits, cst, accBase, setReg(z, addBase, bits + 1, 0))⟩_q[0, dim) }}
   outcomes none
-  resource   { meas: bits·172+bits·172, frame: bits+(bits·180+bits·180+bits), magicT: bits·14+bits·14, synthEps: 0 }
+  resource   { meas: bits·164+bits·164, frame: bits+(bits·174+bits·174+bits), magicT: bits·14+bits·14, synthEps: 0 }
 

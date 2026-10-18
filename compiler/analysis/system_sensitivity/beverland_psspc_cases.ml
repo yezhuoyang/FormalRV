@@ -50,6 +50,36 @@ let () =
   check "three Hadamard quarters absorbed" (r.absorbed=3 && r.materialized=0);
   let retained,r=Pbc_frame.apply_generated program in
   check "quantum output defaults to retaining its frame" (r.materialized=3 && Pbc_frame.data_quarters retained=3);
+  let retained,_=Pbc_frame.apply_generated h in
+  check "noncommuting equal quarters retain distinct original private capsules"
+    (Passes.flat retained=Passes.flat h);
+  for n=1 to 3 do
+    for a=1 to (1 lsl (2*n))-1 do
+      List.iter (fun negative ->
+        let r={rneg=negative;rexp=Lit 2;raxis=axis n a} in
+        let emit rs=let p,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) rs in p in
+        let paired,report=Pbc_frame.apply_generated (emit [r;r]) in
+        check "two same-sign quarters become the exact Pauli frame"
+          (Passes.flat paired=FrameP r.raxis && report.materialized=0 && report.cancelled=2);
+        let opposite,report=Pbc_frame.apply_generated (emit [r;{r with rneg=not negative}]) in
+        check "opposite-sign quarters cancel without a quantum-output discard"
+          (Passes.flat opposite=Nop && report.cancelled=2);
+        let tripled,report=Pbc_frame.apply_generated (emit [r;r;r]) in
+        check "three signed quarters retain one original capsule after the Pauli"
+          (Passes.flat tripled=Passes.flat(seq_all[FrameP r.raxis;emit [r]])
+           && report.materialized=1 && report.cancelled=2)
+      ) [false;true]
+    done
+  done;
+  List.iter (fun negative ->
+    let z={rneg=negative;rexp=Lit 2;raxis=[factor Z 0]}
+    and x={rneg=not negative;rexp=Lit 2;raxis=[factor X 1]} in
+    let body,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) [z;x;z] in
+    let expected=seq_all[FrameP z.raxis;Ppmc.quarter_rot (Add(Lit 0,Lit 1)) (Lit 2) x] in
+    let merged,report=Pbc_frame.apply_generated body in
+    check "commuting separation permits merging while retaining the middle capsule"
+      (Passes.flat merged=Passes.flat expected && report.materialized=1)
+  ) [false;true];
   let opposite=quarter [factor Z 0] in
   let signed,_=Pbc_frame.apply_generated ~discard_final_quantum:true
     (seq_all [opposite.original;MeasP([factor X 0],{creg=C;cidx=Lit 4})]) in
@@ -65,6 +95,50 @@ let () =
   let _,r=Pbc_frame.apply_generated ~distinct:[Var "a",Var "b"]
     ~discard_final_quantum:true (seq_all [q.original;FrameP [g]]) in
   check "explicit distinctness permits conjugation" (r.materialized=0);
+  let a={(factor X 0) with qubit=Var "a"}
+  and ai={(factor Z 0) with qubit=Add(Var "a",Var "i")} in
+  let q=quarter [a] in
+  let positive=Ite(PNonzero(Var "i"),FrameP [ai],Nop) in
+  let _,r=Pbc_frame.apply_generated ~discard_final_quantum:true
+    (seq_all[q.original;positive]) in
+  check ("active nonzero branch bounds prove natural wire separation: " ^
+    String.concat "," (List.map fst r.boundaries)) (r.materialized=0);
+  let _,r=Pbc_frame.apply_generated ~discard_final_quantum:true
+    (seq_all[q.original;Ite(PNonzero(Var "i"),FrameP [ai],FrameP [ai])]) in
+  check "a branch bound never leaks into its zero sibling"
+    (r.materialized=1 && List.mem_assoc "symbolic wire separation is unresolved" r.boundaries);
+  List.iter (fun loop ->
+    let _,r=Pbc_frame.apply_generated ~bounds:[Lit 1,Var "i"]
+      ~discard_final_quantum:true (seq_all[q.original;loop(FrameP [ai])]) in
+    check "outer natural bounds cannot prove separation after loop-binder shadowing"
+      (r.materialized=1 && List.mem_assoc "symbolic wire separation is unresolved" r.boundaries);
+    let _,r=Pbc_frame.apply_generated ~bounds:[Lit 1,Var "i"]
+      ~discard_final_quantum:true (loop(seq_all[q.original;FrameP [ai]])) in
+    check "nested frames cannot inherit an outer bound on the loop binder"
+      (r.materialized=1 && List.mem_assoc "symbolic wire separation is unresolved" r.boundaries)
+  ) [(fun b->ForRange("i",Lit 0,Lit 2,b));
+     (fun b->ForRangeH("i",Lit 0,Lit 2,b));
+     (fun b->ForRangeDown("i",Lit 2,b))];
+  List.iter (fun loop ->
+    let _,r=Pbc_frame.apply_generated ~discard_final_quantum:true
+      (seq_all[q.original;loop(FrameP [ai])]) in
+    check "active loop lower bound proves separation without sampling its index"
+      (r.materialized=0)
+  ) [(fun b->ForRange("i",Lit 1,Lit 3,b));
+     (fun b->ForRangeH("i",Lit 1,Lit 3,b))];
+  let _,r=Pbc_frame.apply_generated ~bounds:[Lit 1,Var "i"]
+    ~discard_final_quantum:true
+    (seq_all[q.original;ForRange("i",Var "i",Add(Var "i",Lit 1),FrameP [ai])]) in
+  check "self-referential loop headers do not identify old and bound variables"
+    (r.materialized=1 && List.mem_assoc "symbolic wire separation is unresolved" r.boundaries);
+  check "unrecognized bound syntax is conservatively removed at a loop binder"
+    (Pbc_frame.unshadowed [TableMax("T",Var "i"),Lit 0] "i"=[]);
+  check "unrecognized loop header syntax adds no binder facts"
+    (Pbc_frame.loop_bounds [] "i" (TableMax("T",Var "n")) (Lit 4)=[]);
+  let _,r=Pbc_frame.apply_generated ~bounds:[Lit 1,TableMax("T",Var "i")]
+    ~discard_final_quantum:true (seq_all[q.original;FrameP [ai]]) in
+  check "unsupported inequality syntax retains the unresolved-alias boundary"
+    (r.materialized=1 && List.mem_assoc "symbolic wire separation is unresolved" r.boundaries);
   List.iter (fun loop ->
     let i={(factor Z 0) with qubit=Var "i"} in
     let q=quarter [i] in
@@ -90,6 +164,9 @@ let () =
   check "a disjunct does not become an unconditional separation"
     (Pbc_frame.distinct_from_requires
       (Requires.parse ("a != b "^Requires.disj_s^" c != d"))=[]);
+  check "disjunctive bounds are not silently assumed by frame transport"
+    (Code_layout.facts_of_requires
+      (Requires.parse ("1 <= i "^Requires.disj_s^" i = 0"))=[]);
   let guard=Cond({creg=C;cidx=Lit 0},opposite.original) in
   let transformed,_=Pbc_frame.apply_generated guard in
   check "adaptive Clifford is not silently eliminated" (Pbc_frame.data_quarters transformed=1);
@@ -352,6 +429,9 @@ let () =
     (Qppm_parse.parse_file actual_text) in
   check "actual source contains the symbolic feedback rotation under test"
     (actual.synthesis_sites=1);
+  check "actual source retains exactly the audited 84-quarter strict frontier"
+    (Beverland_psspc.remaining_quarters actual=84 &&
+     match Beverland_psspc.require_eliminated actual with Error _ -> true | Ok () -> false);
   check "actual-source private rotation retains the explicit synthesis refusal"
     (match Rotation_synthesis.apply actual.transformed with
      | exception Rotation_synthesis.Unsupported message ->

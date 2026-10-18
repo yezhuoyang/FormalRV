@@ -24,10 +24,10 @@ logical expression alone does not establish full-stack support.
 | Boundary exercised by the actual source | Finding |
 |---|---|
 | Recycled exponent wires, conditional feedback and scoped helper ancillas | Expressed in the existing source and logical syntax |
-| PSSPC frame elimination | Strict compilation refuses 90 remaining static data-quarter sites in 13 bodies; recursion and conditional frame transport remain backend work |
+| PSSPC frame elimination | Shared Clifford reduction and scoped separation facts reduce the remainder from 90 to 84 static data-quarter sites in 13 bodies; strict compilation still refuses incomplete elimination |
 | Private-ancilla rotation synthesis | The scoped path executes the existing certified word policy on a live private ancilla and reaches QEC; literal disjoint-write analysis fixes the loop-entry blocker, with formal certification of the refinement still open |
-| QEC contract transport | Bounded quantification works; richer table arithmetic is not fully projected, and arbitrary program-level assumptions have no QEC carrier |
-| Published inputs and machine services | Public-only contract checking leaves unresolved conditions; System lowering refuses the missing reaction-time input |
+| QEC contract transport | An opt-in ordinary entry gadget carries 33 readable program clauses using existing syntax; seven rich source predicates remain outside the projection. Both allocation paths pass exact expanded-IR comparisons |
+| Published inputs and machine services | The four disclosed scalar inputs give 55 holds, zero failures and 262 undecidable conditions. A wrong RSA size is rejected. System lowering refuses the missing reaction-time input |
 | Paper resource result | No admitted full System listing or resource-VM verdict |
 
 These tests identify compiler and contract-interface work without establishing

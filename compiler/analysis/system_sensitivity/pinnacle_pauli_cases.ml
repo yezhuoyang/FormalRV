@@ -5,7 +5,8 @@ module C = Pinnacle_code
 let require label ok=if not ok then failwith label
 let rejects label f=require label (try f();false with Invalid_argument _->true)
 let () =
-  let distances=if Array.exists((=)"--full")Sys.argv then [10;16;24] else [10] in
+  let distances=if Array.exists((=)"--jones-only")Sys.argv then []
+    else if Array.exists((=)"--full")Sys.argv then [10;16;24] else [10] in
   List.iter(fun distance->
     let c=Pinnacle.code distance in
     let h=c.k/2 in
@@ -101,6 +102,33 @@ let () =
       (try lower placement(MeasP([{qubit=Gexpr.Lit 7;kind=Y;reg=Q;sel=None}],
          {destination with cidx=Gexpr.RecBand(Gexpr.Lit 0,Gexpr.Lit 1,Gexpr.Lit 1)}));false
        with Gexpr.Refused _->true);
+    let y,prepared,_=P.lower_yplus_placed ~name:"ResidentYPlus" ~rounds:2
+      ~physical_base:103 ~blocks:1 ~placement c (PrepMagic(YPlus,Gexpr.Lit 7)) in
+    let expected_correction=List.nth y.gadget.code.log_x h in
+    require "in-block Y preparation ends with a private-outcome logical correction"
+      (match List.rev(Sysc_ir.ops_of prepared.ubody) with
+       | Sysc_ir.Frame([Sysc_ir.BI("pinnacle_result",Gexpr.Lit 0,Gexpr.Lit 1)],sites)::_->
+           sites=P.physical_sites ~physical_base:103 expected_correction
+       | _->false);
+    rejects "Y preparation cannot use a commuting correction" (fun()->
+      P.check_yplus_correction y.gadget.code ~logical:h (Code.uniform Code.PY []));
+    let bad_spectator=P.oper_of_pauli y.gadget.code.n
+      (P.logical_target y.gadget.code {Code.negative=false;sites=[h,Code.PX;0,Code.PZ]}) in
+    rejects "Y correction must not change another encoded logical qubit" (fun()->
+      P.check_yplus_correction y.gadget.code ~logical:h bad_spectator);
+    let crop=[{P.register=Q;index=4;logical=c.k+2}] in
+    let _,cropped,_=P.lower_measp_placed ~name:"CroppedMiddleBlock" ~rounds:2
+      ~physical_base:103 ~blocks:3 ~placement:crop c
+      (MeasP([{qubit=Gexpr.Lit 4;kind=Z;reg=Q;sel=None}],{creg=C;cidx=Gexpr.Lit 0})) in
+    require "single active middle block leaves outer allocated blocks untouched"
+      (List.for_all(function Sysc_ir.QD(Gexpr.Lit q)->q>=103+c.n&&q<103+2*c.n|_->true)
+        (List.concat_map Sysc_ir.op_qubits(Sysc_ir.ops_of cropped.ubody)));
+    rejects "active-span cropping cannot bridge an inactive interior block" (fun()->
+      ignore(P.lower_measp_placed ~name:"GapMustRemainExplicit" ~rounds:2
+        ~physical_base:103 ~blocks:3
+        ~placement:[{P.register=Q;index=4;logical=0};{P.register=Anc;index=7;logical=2*c.k}] c
+        (MeasP([{qubit=Gexpr.Lit 4;kind=Z;reg=Q;sel=None};
+          {qubit=Gexpr.Lit 7;kind=Z;reg=Anc;sel=None}],{creg=C;cidx=Gexpr.Lit 0}))));
     Printf.printf "GB%d packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed\n%!" c.n)distances
 
 let () =
@@ -136,3 +164,90 @@ let () =
   rejects "duplicate source definitions cannot produce a misleading inventory" (fun()->
     ignore(P.measurement_frontier {file with gadgets=List.hd file.gadgets::file.gadgets}));
   Printf.printf "Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed\n%!"
+
+let () =
+  let option name=let rec find=function a::b::_ when a=name->Some b|_::rest->find rest|[]->None in
+    find(Array.to_list Sys.argv) in
+  match option "--source" with
+  | None->()
+  | Some path->
+    let text=Artifact_io.read_file path in
+    let file=Qppm_parse.parse_file text in
+    let g=Option.get(Qppm_ast.find_gadget file Jones_toffoli.helper_name) in
+    let contract=P.jones_preloaded_contract g in
+    require "actual Jones helper preparation and record counts"
+      (contract.y_preparations=32 && contract.t_inputs=[4;10;16;22] &&
+       contract.source_measurements=72 && contract.private_record_width=72);
+    let census=Qppm_ast.census Qppm_ast.census_zero g.gbody in
+    require "Jones source admission covers every preparation, guard and frame"
+      (census.c_prep=36 && census.c_measp=contract.source_measurements &&
+       census.c_cond=contract.source_guards && census.c_framep=contract.source_frames);
+    let open Qppm_ast in
+    let m i={creg=M;cidx=Gexpr.Lit i} in
+    require "preloaded T specifically refuses a conditionally executed source reset"
+      (try ignore(P.jones_preloaded_contract {g with gbody=App(
+        MeasP([{qubit=Gexpr.Var "jA";kind=Z;reg=Q;sel=None}],m 72),
+        Cond(m 72,g.gbody))});false
+       with Invalid_argument reason->
+         reason="Pinnacle preloaded T requires an unconditional first-use preparation");
+    rejects "preloaded T does not erase prior source use" (fun()->
+      ignore(P.jones_preloaded_contract {g with gbody=App(
+        PrepMagic(YPlus,Gexpr.Lit 4),g.gbody)}));
+    rejects "private source records cannot be captured from the caller" (fun()->
+      ignore(P.jones_preloaded_contract {g with gbody=Cond({creg=C;cidx=Gexpr.Lit 0},g.gbody)}));
+    Printf.printf "Actual Jones source contract: preparation dominance, unique private records and conditional/prior-use T refusal controls passed\n%!";
+    if not(List.mem "--jones-contract-only" (Array.to_list Sys.argv)) then begin
+    let distance=match option "--jones-distance" with None->16|Some s->int_of_string s in
+    let c=Pinnacle.code distance in
+    require "Jones integration fixture uses an actual Pinnacle processing family" (distance=16 || distance=24);
+    let data=[20;30;40] in
+    let core=List.init 4(fun i->c.k+i) in
+    let available=List.init(3*c.k)Fun.id |> List.filter(fun q->not(List.mem q core)) in
+    let placement=List.mapi(fun i index->{P.register=Q;index;logical=c.k+i})data @
+      [{P.register=Anc;index=0;logical=c.k+3}] @
+      List.init 35(fun i->{P.register=Anc;index=i+1;logical=List.nth available i}) in
+    let call=Call(Jones_toffoli.helper_name,List.map(fun i->Gexpr.Lit(i-9))data,MapShift(Gexpr.Lit 9)) in
+    let lower preloaded_t=P.lower_jones_call ~name:"ParsedJonesPhysical" ~rounds:(c.distance+2)
+      ~physical_base:103 ~blocks:3 ~placement ~preloaded_t c file call in
+    rejects "every original T preparation needs an explicit input" (fun()->ignore(lower [4;10;16]));
+    Printf.printf "Parsed %s:32 in-block Y resets,4 explicit preloaded T inputs,72 source measurements; lowering GB%d...\n%!"
+      g.gname c.n;
+    let result=lower contract.t_inputs in
+    require "whole Jones physical body contains all measured protocols" (result.measurement_protocols=104);
+    let u=result.physical_unit in
+    let operations=Sysc_ir.ops_of u.ubody in
+    require "supplied T inputs are not silently charged as detached factory requests"
+      (not(List.exists(function Sysc_ir.Magic _->true|_->false)operations));
+    let outputs=List.filter_map(function
+      | Sysc_ir.Parity(_,_,_,_,Sysc_ir.BI("pinnacle_jones_records",Gexpr.Lit i,Gexpr.Lit 1),_)->Some i
+      | _->None)operations in
+    require "every original helper M cell is written exactly once in its private group"
+      (List.sort compare outputs=List.init 72 Fun.id);
+    require "no helper-private M cell leaks into the caller's source record register"
+      (not(Sysc_ir.fold_prog(fun yes->function
+        | Sysc_ir.Guard(bs,_) when List.exists(function Sysc_ir.BS _->true|_->false)bs->true
+        | Sysc_ir.Op(Sysc_ir.Parity(_,_,_,_,Sysc_ir.BS _,_))->true|_->yes)false u.ubody));
+    let definitions=Sysc_ir.fold_prog(fun xs->function
+      | Sysc_ir.Def(n,_,_)|Sysc_ir.IDef(n,_,_)->n::xs|_->xs)[] u.ubody in
+    require "all composed physical quantum/record groups have distinct names"
+      (List.length definitions=List.length(List.sort_uniq compare definitions));
+    Printf.printf "GB%d whole Jones VPC emitted:%d physical check rows; inserting native syscalls...\n%!"
+      c.n result.checked_physical_rows;
+    Sysc.reset_pass_state ();
+    let routed=Sysc_syscall.unit_ ~limit:2 u in
+    Sysc_check.syscalls routed;
+    require "whole Jones physical groups satisfy existing C4 bounds" (Sysc_check.group_bounds routed=[]);
+    let allocated=Sysc_alloc.file ~qec_syn:(Gexpr.Lit 0) ~qec_rec:(Gexpr.Lit 0)[routed] in
+    let asc=List.hd allocated.aunits in
+    require "P5 removes all virtual group definitions"
+      (not(Sysc_ir.fold_prog(fun yes->function Sysc_ir.Def _|Sysc_ir.IDef _->true|_->yes)false asc.ubody));
+    require "P5 resolves every virtual quantum operand"
+      (List.for_all(function Sysc_ir.QG _->false|_->true)
+        (List.concat_map Sysc_ir.op_qubits(Sysc_ir.ops_of asc.ubody)));
+    Printf.printf "GB%d actual Jones helper PASS:104 measured protocols,%d checked physical rows,C4 routing/lifetimes/bounds and P5 allocation; source MD5 %s. Conditional component only:3-block regression placement,4 independent T inputs,no machine timing/VM/engine claim.\n%!"
+      c.n result.checked_physical_rows (Digest.to_hex(Digest.string text));
+    (match option "--emit-jones" with None->()|Some path->
+      Printf.printf "Optional allocated-component text rendering begins; checks above are complete\n%!";
+      let out=open_out_bin path in output_string out(Sysc_ir.unit_pretty asc);close_out out;
+      Printf.printf "Optional allocated-component text written to %s\n%!" path)
+    end

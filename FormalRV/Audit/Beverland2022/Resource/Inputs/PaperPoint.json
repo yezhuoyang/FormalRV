@@ -62,6 +62,8 @@
     "physical_qubits": 5760,
     "time_ns": 72800,
     "output_t_states": 1,
+    "timing_scope": "Published factory round model; not guaranteed successful delivery or transfer latency",
+    "output_guarantee_scope": "Appendix C Eq. (5) defines output available in at least 99 percent of runs; rejected attempts and transfer are not a deterministic delivery contract",
     "published_output_error_probability": "5.51e-13"
   },
   "published_result": {
@@ -91,6 +93,21 @@
     "Pauli frame update latency",
     "maximum parallel gates"
   ],
+  "omitted_required_machine_fields": [
+    "decoder_latency_ns", "reset_ns", "route_latency_ns",
+    "pauli_frame_update_ns", "decoders", "max_parallel_gates",
+    "classical_data_bandwidth", "qubit_routing_bandwidth", "ancilla_bandwidth"
+  ],
+  "later_sample_comparison": {
+    "commit": "a9ea0a5d8c07960c977653f9c86c1b225055d837",
+    "url": "https://github.com/microsoft/qdk/commit/a9ea0a5d8c07960c977653f9c86c1b225055d837",
+    "introduced": "2024-02-08",
+    "source": "samples/estimation/EkeraHastadFactoring.qs",
+    "rsa2048_exponent_widths": [2048, 1024],
+    "rsa2048_padding": 44,
+    "instantiates_pinned_2022_audit": false,
+    "reason": "Separate later Q# estimate sample: excludes semi-classical Fourier transformation and uses RepeatEstimates with i=0 instead of executing all exponent and multiplication window indices"
+  },
   "vm_validated": false,
   "authored_translation_equals_original_trace": false,
   "retained_primary_sources": [

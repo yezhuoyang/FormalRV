@@ -32,6 +32,38 @@ intervening blocks are refused. Regression tests also check that substitution of
 a destination parameter does not capture the physical parity loop's binder.
 This is a physical backend entry point, not a full paper System stage.
 
+The same adapter now implements an in-block `YPlus` reset by measuring logical
+Y and applying logical X for the negative outcome. The correction anticommutes
+with that Y, commutes with the parent stabilizers, and commutes with both logical
+generators of every spectator. A wrong correction or one that changes a
+spectator is rejected. Logical Pauli frames use the declared GB normalizer
+representatives. Outer unused blocks are left untouched; cropping a measurement
+to its active interval does not permit an inactive interior block.
+
+`lower_jones_call` composes the complete actual `jonesFourT` helper from the
+installed QPPM: 32 in-block Y resets, 72 Pauli measurements, its Pauli frames and
+record guards. Source `M[0..71]` becomes one private record group, while every
+physical measurement protocol gets fresh group names. The source admission
+check requires unique, dominating record writes and preparation before each
+ancilla use. Its four T-preparation cells are `[4,10,16,22]`. Skipping those four
+resets is allowed only under an explicit independent preloaded-|T> entry
+condition, and only after checking that each source reset is unconditional and
+the first use of that distinct cell. This supplies no state-production, delivery
+or idle-maintenance implementation or cost.
+
+The distance-16 whole-helper regression emits 104 checked measurement protocols
+and validates 38,818 physical check rows. It also passes existing C4 routing,
+lifetime and group-bound checks and P5 physical allocation, exiting normally.
+The distance-24 run completed the same assertions with 74,995 physical check
+rows, then was interrupted during optional scratch-text rendering after opening
+the output file. It has no normal-exit or completed-text-export receipt.
+The three-block
+placement is an explicit compiler-test allocation, not a disclosed Pinnacle
+placement or a paper resource result. Input blocks must already be in their
+codespaces and decoding must return ideal, cycle-compatible outcomes. The
+generated component does not carry a machine schedule, full QEC/System stage,
+magic-engine implementation or resource-VM verdict.
+
 The 2026-10-18 receipt includes a complete static inventory of the installed
 5,001,542-byte QPPM stage: 48 gadget declarations, 23 syntactically reachable
 units including the program, 163 calls and 1,821 Pauli-measurement sites. The
@@ -43,7 +75,9 @@ All declarations are inspected, including those outside the syntactically
 reachable set; loops and both parameter branches are visited structurally.
 These are not dynamic operation counts or a claim of physical coverage.
 The source also contains 881 YPlus preparations, four T preparations and two
-symbolic rotations whose full GB implementation remains open. The actual
+symbolic rotations. The whole workload still lacks their composed GB
+implementation; the actual Jones helper is the conditional physical integration
+described above. The actual
 `gQftStage` readout now retains `c[mb]` symbolically, with `mb` a helper formal;
 its 560 physical check rows still pass. Full distance-10/16/24 physical cases
 and placement/record negative controls pass after this change.
@@ -53,3 +87,10 @@ Single-seed expansion certificates and the two-component bridge argument do not 
 Remaining integration obligations include distance and fault-tolerant extraction certificates for the composed gadget, decoder and noisy-gadget evidence, the full memory-port protocol, the in-block magic engine, complete algorithm placement, and the full System/VM schedule. In particular, the existing factory interface returns a separate encoded output block, whereas Pinnacle consumes states kept inside its engine block; that mismatch must be resolved explicitly.
 
 Implementation and regeneration commands are indexed in [Inputs/README.md](../Inputs/README.md). The implementation extends `compiler/analysis/system_sensitivity/pinnacle_code.ml` and `pinnacle_pauli.ml`; no grammar or DSL construct has been added. Run `pinnacle_pauli_cases.exe --full` for the actual d10/d16/d24 families, and `export_pinnacle_pauli.exe FormalRV/Audit/Pinnacle/Resource/QEC/LogicalPaulis.json FormalRV/Audit/Pinnacle/Pinnacle.qppm` from a directory where that output path resolves (or supply its absolute path).
+
+For whole-helper integration, run `pinnacle_pauli_cases.exe --jones-only --source
+../FormalRV/Audit/Pinnacle/Pinnacle.qppm --jones-distance 16` from `compiler/`;
+distance 24 selects the other processing family. Optional `--emit-jones PATH`
+writes the allocated component only to a compiler scratch path. The joined
+source fingerprint and exact entry contract are retained in
+`LogicalPaulis.json` under `actual_jones_helper_contract`.

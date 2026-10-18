@@ -1,4 +1,4 @@
-check_qec_requires: FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec at compiler/_scratch/audit-continuation-20261017/BeverlandPublic.inputs (limit 1000000)
+check_qec_requires: FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec at FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs (limit 1000000)
 cPrepMasked: 3 conjuncts
   not decidable here  ctrlIdx < dim
                       [proved at every call site of `cPrepMasked` (2) from the calling unit's own preconditions and the ranges of the loops around the call; callers: ctrlAddConst (by evaluation: not every call of `cPrepMasked` was enumerated: a call whose arguments are not decided: no input binds `ctrl`); but not every precondition of ctrlAddConst is established]
@@ -577,9 +577,9 @@ gMultiplicationRwLoaded: 20 conjuncts
   not decidable here  0 < numWinMul
                       [not every call of `gMultiplicationRwLoaded` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
   not decidable here  0 < wMul
-                      [not every call of `gMultiplicationRwLoaded` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
+                      [proved at every call site of `gMultiplicationRwLoaded` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: bvRecycled (by evaluation: not every call of `gMultiplicationRwLoaded` was enumerated: a call whose arguments are not decided: no input binds `ctrl`); but not every precondition of bvRecycled is established]
   not decidable here  0 < wExp
-                      [not every call of `gMultiplicationRwLoaded` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
+                      [proved at every call site of `gMultiplicationRwLoaded` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: bvRecycled (by evaluation: not every call of `gMultiplicationRwLoaded` was enumerated: a call whose arguments are not decided: no input binds `ctrl`); but not every precondition of bvRecycled is established]
   not decidable here  numWinMul = (((qecParam36 + qecParam37 - 1)/qecParam37 - 1)*(qecParam37 + 1) + qecParam38 + wMul - 1)/wMul
                       [not every call of `gMultiplicationRwLoaded` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
   not decidable here  pBase + (qecParam36 + qecParam37 - 1)/qecParam37*(qecParam38 + 1) ≤ wBase
@@ -616,10 +616,81 @@ gMultiplicationRwLoaded: 20 conjuncts
                       [not every call of `gMultiplicationRwLoaded` was enumerated: a call whose arguments are not decided: no input binds `ctrl`]
 bvRecycled: 3 conjuncts
   not decidable here  0 < nA
+                      [proved at every call site of `bvRecycled` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: qecEntryContract0 (by evaluation: no input binds `nA`); but not every precondition of qecEntryContract0 is established]
+  not decidable here  0 < ehL
+                      [proved at every call site of `bvRecycled` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: qecEntryContract0 (by evaluation: no input binds `ehL`); but not every precondition of qecEntryContract0 is established]
+  not decidable here  ehL ≤ nA
+                      [proved at every call site of `bvRecycled` (1) from the calling unit's own preconditions and the ranges of the loops around the call; callers: qecEntryContract0 (by evaluation: no input binds `nA`); but not every precondition of qecEntryContract0 is established]
+qecEntryContract0: 33 conjuncts
+  holds               bits = 2048
+  holds               g = 7
+  holds               wExp = 5
+  holds               wMul = 5
+  not decidable here  0 < cm
+                      [no input binds `cm`]
+  not decidable here  cm < bits
+                      [no input binds `cm`]
+  not decidable here  W = bits
+                      [no input binds `W`]
+  not decidable here  0 < nA
                       [no input binds `nA`]
   not decidable here  0 < ehL
                       [no input binds `ehL`]
   not decidable here  ehL ≤ nA
                       [no input binds `nA`]
+  not decidable here  2^(nA - ehL) ≤ (N - 1)/2
+                      [no input binds `N`]
+  not decidable here  numMults = (nA + ehL + wExp - 1)/wExp
+                      [no input binds `ehL`]
+  not decidable here  numWinMul = (bits + cm + wMul - 1)/wMul
+                      [no input binds `cm`]
+  not decidable here  numWin = numMults
+                      [no input binds `numMults`]
+  not decidable here  tSize = 2^(wExp + wMul)
+                      [no input binds `tSize`]
+  not decidable here  gSep = bits
+                      [no input binds `gSep`]
+  not decidable here  pieceLen = bits + cm
+                      [no input binds `cm`]
+  not decidable here  windowRecords = 2*numWinMul*(2^(wExp + wMul) - 1 + W + (2^((wExp + wMul)/2) - (wExp + wMul)/2 - 1) + (2^(wExp + wMul - (wExp + wMul)/2) - (wExp + wMul - (wExp + wMul)/2) - 1))
+                      [no input binds `W`]
+  not decidable here  readBase = numMults*windowRecords
+                      [no input binds `windowRecords`]
+  not decidable here  readBase + nA + ehL ≤ recSlots
+                      [no input binds `recSlots`]
+  not decidable here  pBase + bits + cm + 1 ≤ wBase
+                      [no input binds `wBase`]
+  not decidable here  wBase + bits + cm + 1 ≤ outBase
+                      [no input binds `outBase`]
+  not decidable here  outBase + bits + cm ≤ addBase
+                      [no input binds `addBase`]
+  not decidable here  addBase + bits + cm + 1 ≤ addrZone
+                      [no input binds `addrZone`]
+  not decidable here  addrZone + (2*(wExp + wMul) + 2^((wExp + wMul)/2) + 2^(wExp + wMul - (wExp + wMul)/2)) ≤ expWire
+                      [no input binds `expWire`]
+  not decidable here  expWire + wExp ≤ ctrl
+                      [no input binds `ctrl`]
+  not decidable here  N%2 = 1
+                      [no input binds `N`]
+  not decidable here  N < 2^bits
+                      [the evaluator refused: natural index multiplication overflow or negative operand]
+  not decidable here  N*Ninv%2^(bits + cm) = 1
+                      [no input binds `Ninv`]
+  not decidable here  Ninv < 2^(bits + cm)
+                      [no input binds `cm`]
+  holds               1 < g
+  not decidable here  g < N
+                      [no input binds `N`]
+  not decidable here  g*gInv%N = 1
+                      [no input binds `gInv`]
 program: no requires
-summary: 50 hold, 0 fail, 234 not decidable here
+summary: 55 hold, 0 fail, 262 not decidable here
+
+Partial public-input probe exit: 3 (missing inputs remain undecidable).
+Negative control: same inputs except bits=2047.
+Input bindings: bits=2047, g=7, wExp=5, wMul=5.
+Excerpt from independent check_qec_requires run:
+qecEntryContract0:
+  fails               bits = 2048
+summary: 54 hold, 1 fail, 262 not decidable here
+Negative-control exit: 1. The source-size requirement is enforced at entry.

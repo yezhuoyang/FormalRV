@@ -20,6 +20,15 @@ Rust/coset implementation or its trace. These inspected sources do not resolve
 listed in `PaperPoint.json`. This finding is limited to the retained paper and
 inspected pinned sample tree; it does not assert absence from every public release.
 
+A further check on 18 October 2026 found the later
+[QDK factoring sample introduced on 8 February 2024](https://github.com/microsoft/qdk/commit/a9ea0a5d8c07960c977653f9c86c1b225055d837).
+For RSA-2048 its formulas give exponent widths 2048/1024 and padding 44. These
+are separately attributed choices, not values recovered from the 2022 Rust
+implementation. The [same-commit notebook](https://raw.githubusercontent.com/microsoft/qdk/a9ea0a5d8c07960c977653f9c86c1b225055d837/samples/estimation/estimation-factoring.ipynb)
+excludes semi-classical Fourier transformation; its Q# source uses
+`RepeatEstimates` with `i=0` at both window loops (lines 113–121 and 164–174).
+It is not an executed full RSA trace and does not close this audit's inputs.
+
 [paper_ns_e4.machine](paper_ns_e4.machine) is a deliberately incomplete declaration in the
 existing machine syntax. Its qubit capacity is the paper's rounded 8.72M, its factory count
 and timing are from Appendix F/Table 7, and physical gate/measurement times are from
@@ -27,9 +36,23 @@ Appendix A. It omits services the publication does not fix. Production lowering 
 it until those services are explicitly supplied. In particular, omitted fields are not zero,
 infinite capacity, or defaults borrowed from GE2021.
 
+The nine omitted mandatory machine fields are recorded explicitly in
+`PaperPoint.json`. The existing compiler and VM require concrete machine
+quantities: VM `--inputs` does not bind missing machine services. Also,
+Appendix C Eq. (5) defines factory output at a 99-percent confidence level,
+and omits transfer overhead. The recorded 72,800 ns is a factory round model;
+it does not establish a deterministic successful-delivery contract.
+
 The authored source fixes the disclosed input size, generator and two five-bit windows. Its
 coset padding and exponent lengths remain parameters. There is no guessed `execution.inputs`
 claiming to instantiate the original Rust trace.
+
+[PublicKnown.inputs](PublicKnown.inputs) supplies the four disclosed, native-integer
+source scalars to the existing QEC requirements checker. It is a partial probe,
+not a complete execution input: padding, exponent widths, derived geometry,
+lookup tables and machine services remain unbound. The public RSA challenge
+modulus is known, but exceeds this checker's native-integer evaluator; omitting
+it from this probe must not be described as an undisclosed paper parameter.
 
 [PSSPC](PSSPC/README.md) contains compiler-generated stages of this same source
 after external T synthesis and compile-time Clifford-frame transport. It retains

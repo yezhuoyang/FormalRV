@@ -15,5 +15,5 @@ spec geInsertRunways:
   regBase, pieceCount(bits, gSep)*(gSep + cm),
   rwEnc(bits, gSep, cm, getReg(z, regBase, bits + cm), cc))⟩_q[0, dim)) }}
   outcomes  none
-  resource   { meas: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·18+(cm·6+(cm·6+(((bits+gSep-1-1)·gSep+cm)·172+((bits+gSep-1-1)·gSep+cm)·172+cm·6)))), frame: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·24+(cm·6+((bits+gSep-1-1)·gSep+cm+(cm·8+(((bits+gSep-1-1)·gSep+cm)·180+((bits+gSep-1-1)·gSep+cm)·180+(cm·8+((bits+gSep-1-1)·gSep+cm))))))), magicT: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·14+((bits+gSep-1-1)·gSep+cm)·14), synthEps: 0 }
+  resource   { meas: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·18+(cm·6+(cm·6+(((bits+gSep-1-1)·gSep+cm)·164+((bits+gSep-1-1)·gSep+cm)·164+cm·6)))), frame: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·24+(cm·6+((bits+gSep-1-1)·gSep+cm+(cm·8+(((bits+gSep-1-1)·gSep+cm)·174+((bits+gSep-1-1)·gSep+cm)·174+(cm·8+((bits+gSep-1-1)·gSep+cm))))))), magicT: ((bits+gSep-1)/gSep-1)·(((bits+gSep-1-1)·gSep+cm)·14+((bits+gSep-1-1)·gSep+cm)·14), synthEps: 0 }
 

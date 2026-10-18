@@ -9,5 +9,5 @@ spec mulInPlaceConst:
   * |setReg(setReg(setReg(z, accBase, bits, 0), addBase, bits + 1, 0),
   regBase, bits, cst*getReg(z, regBase, bits))⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: bits·(bits·6+(bits·172+bits·172+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·172+bits·172+bits·6))), frame: bits·(bits·8+(bits·180+bits·180+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·180+bits·180+bits·8))), magicT: bits·(bits·14+bits·14)+bits·(bits·14+bits·14), synthEps: 0 }
+  resource   { meas: bits·(bits·6+(bits·164+bits·164+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·164+bits·164+bits·6))), frame: bits·(bits·8+(bits·174+bits·174+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·174+bits·174+bits·8))), magicT: bits·(bits·14+bits·14)+bits·(bits·14+bits·14), synthEps: 0 }
 

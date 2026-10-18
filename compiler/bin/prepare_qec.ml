@@ -8,13 +8,14 @@ let () = try
   let usage () =
     prerr_endline ("Optional passes, off by default (--opt NAME; docs/design/QPPM_TO_QEC_PASSES.md, 8.5):\n"
       ^ Optional_passes.describe ());
-    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] -o output.qec" in
+    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] [--entry-contract] -o output.qec" in
   let source,arguments=match Array.to_list Sys.argv with
     | _::source::arguments -> source,arguments | _ -> usage () in
   let code_name=ref None and distance=ref None and target=ref None and layout_path=ref None in
   let code_paths=ref [] in
   let bindings=ref [] in
   let carry_requires=ref false in
+  let entry_contract=ref false in
   let point_path=ref None in
   (* Retired 2026-09-28 (docs/design/QPPM_TO_QEC_PASSES.md §8.8, Q3): the source record
      register reads every record whose latest writer a static lookup cannot name, soundly and
@@ -41,6 +42,7 @@ let () = try
     | "--zero-on-skip"::_ -> retired "--zero-on-skip"
     | "--r1"::rest -> Qec_lowering.force_r1 := true; options rest
     | "--requires"::rest -> carry_requires := true; options rest
+    | "--entry-contract"::rest -> entry_contract := true; carry_requires := true; options rest
     | "--point"::value::rest -> set "--point" point_path value; options rest
     | "--opt"::name::rest ->
         (match Optional_passes.select name with Ok () -> () | Error message -> failwith message);
@@ -64,7 +66,12 @@ let () = try
   let source_before=Artifact_io.read_file source in
   let target_before=Artifact_io.read_optional target in
   Printf.printf "Reading complete QPPM source %s\n%!" source;
-  let input=Qppm_parse.parse_file source_before in
+  let contract_source,input,entry_name=if not !entry_contract then
+      source_before,Qppm_parse.parse_file source_before,None
+    else let wrapped=Qppm_entry_contract.wrap source_before in
+      Printf.eprintf "Entry contract: %d readable program clauses carried by %s; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.\n%!"
+        wrapped.parsed_clauses wrapped.entry;
+      wrapped.source,wrapped.file,Some wrapped.entry in
   let input,report=Qppm_specialize.apply ~bindings:!bindings input in
   (* Rotation synthesis (--opt synth-rotations): the item gadgets of the certified Clifford+T
      words are added; R2 lowers every `ppmrot` to the word walk for its depth, so no opaque
@@ -137,7 +144,7 @@ let () = try
      plus, in a gadget, the program's global-only conjuncts (Code_layout.requires_hook);
      `--specialize` binds them like the layout. *)
   if layout<>None then begin
-    let specs=Requires.of_qppm_text source_before and formals=Qec_requires.source_formals source_before in
+    let specs=Requires.of_qppm_text contract_source and formals=Qec_requires.source_formals contract_source in
     Code_layout.requires_source := Code_layout.requires_hook ~gadget_bind:(fun g -> List.map (fun (n, v) -> n, Gexpr.Lit v) (Option.value ~default:[] (List.assoc_opt g report.specialized_calls))) ~params:input.Qppm_ast.params
       ~formals_of:(fun g -> Option.value ~default:[] (List.assoc_opt g formals))
       ~bind:(List.map (fun (n,v) -> n,Gexpr.Lit v) report.specialized) specs
@@ -175,7 +182,9 @@ let () = try
        the spacelike rewrite, whose trips inherit it *)
     let lowered=if not !carry_requires then lowered else begin
       let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls))
-          ~placed:!(Optional_passes.placed_requires.cell) ~source:source_before lowered.Rules1.file in
+          ~placed:!(Optional_passes.placed_requires.cell) ~source:contract_source lowered.Rules1.file in
+      let file=match entry_name with None -> file | Some entry ->
+        Qppm_entry_contract.specialize ~entry ~bindings:report.specialized file in
       if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
       {lowered with Rules1.file=file} end in
     (* window copies (Split_residues): each copy's values at the point, as `requires x = v`, in the names R1's

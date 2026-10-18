@@ -50,7 +50,7 @@ let distinct_from_requires (clauses : Requires.t) =
 
 (* Only justified equality/separation may identify symbolic wires. Distinctness
    comes from the original P3 run's gate preconditions, not differing names. *)
-let sites ?(distinct=[]) axes =
+let sites ?(distinct=[]) ?(bounds=[]) axes =
   let all=List.sort_uniq compare (List.concat_map (List.map site) axes) in
   let rec check = function
     | [] -> ()
@@ -60,7 +60,10 @@ let sites ?(distinct=[]) axes =
           if closed a && closed b then
             (if Prog.eval0 a=Prog.eval0 b then
                refuse "different expressions name the same closed wire")
-          else if not (Ppmc.known_distinct distinct a b) then
+          else if not (Ppmc.known_distinct distinct a b ||
+            (try Nat_inequality.le ~hyps:bounds ~monus:true (Add(a,Lit 1)) b ||
+              Nat_inequality.le ~hyps:bounds ~monus:true (Add(b,Lit 1)) a
+             with Gexpr.Refused _ | Match_failure _ -> false)) then
             refuse "symbolic wire separation is unresolved") rest;
         check rest in
   check all;all
@@ -90,12 +93,12 @@ let factors keys p =
 (* The rotation IR uses U=exp(-/+ i pi A/4) for rneg=false/true
    (PauliRotation.Correctness.SingleQubitRows). U^dag P U=P when commuting
    and +/- i A P otherwise. Newest frame rotation is conjugated first. *)
-let conjugate ?(distinct=[]) (frame : quarter list) fs =
+let conjugate ?(distinct=[]) ?(bounds=[]) (frame : quarter list) fs =
   if not (unselected fs) then refuse "record-selected Pauli factors need a runtime frame";
   List.fold_left (fun (negative,fs) q ->
     if Ppmc.commutes_d distinct q.rotation.raxis fs=Some true then negative,fs
     else begin
-      let keys=sites ~distinct [fs;q.rotation.raxis] in
+      let keys=sites ~distinct ~bounds [fs;q.rotation.raxis] in
       let p=pauli keys fs and a=pauli keys q.rotation.raxis in
       if Surgery_algebra.commute a p then negative,fs else begin
         Surgery_algebra.mul_into a p;
@@ -104,12 +107,12 @@ let conjugate ?(distinct=[]) (frame : quarter list) fs =
       end
     end) (false,fs) frame
 
-let identity ?(distinct=[]) frame =
+let identity ?(distinct=[]) ?(bounds=[]) frame =
   try
-    let keys=sites ~distinct (List.map (fun q -> q.rotation.raxis) frame) in
+    let keys=sites ~distinct ~bounds (List.map (fun q -> q.rotation.raxis) frame) in
     List.for_all (fun (reg,qubit) -> List.for_all (fun kind ->
       let f={reg;qubit;kind;sel=None} in
-      conjugate ~distinct frame [f]=(false,[f])) [X;Z]) keys
+      conjugate ~distinct ~bounds frame [f]=(false,[f])) [X;Z]) keys
   with Refused _ -> false
 
 (* Reuse R1's existing quarter recognizer. Require the generated private M
@@ -150,15 +153,32 @@ type rotation_calls = {
 }
 
 let unshadowed distinct variable =
-  List.filter (fun (a,b) -> not (Prog.mentions_e variable a || Prog.mentions_e variable b)) distinct
+  List.filter (fun (a,b) ->
+    try not (Prog.mentions_e variable a || Prog.mentions_e variable b)
+    with Match_failure _ -> false) distinct
 
-let rec fixed ?rotation_calls ~distinct frame p =
-  let axis fs=conjugate ~distinct frame fs in
-  let go=fixed ?rotation_calls ~distinct frame in
-  let loop variable body =
+(* Bounds are facts about the active source branch, not sampled values. A
+   shadowing loop removes every outer fact that mentions its binder; if a loop
+   header itself mentions that name, its old and new values cannot be identified. *)
+let loop_bounds bounds variable lo hi =
+  let outer=unshadowed bounds variable in
+  if (try Prog.mentions_e variable lo || Prog.mentions_e variable hi
+      with Match_failure _ -> true) then outer else
+    (lo,Var variable)::(Add(Var variable,Lit 1),hi)::outer
+
+let branch_bounds bounds predicate positive = match predicate,positive with
+  | PIsZero e,true | PNonzero e,false -> (e,Lit 0)::bounds
+  | PIsZero e,false | PNonzero e,true -> (Lit 1,e)::bounds
+  | PTestBit _,_ -> bounds
+
+let rec fixed ?rotation_calls ~distinct ?(bounds=[]) frame p =
+  let axis fs=conjugate ~distinct ~bounds frame fs in
+  let go=fixed ?rotation_calls ~distinct ~bounds frame in
+  let loop variable lo hi body =
     if List.exists (fun q -> List.exists (fun f -> Prog.mentions_e variable f.qubit)
       q.rotation.raxis) frame then refuse "loop binder shadows incoming frame support";
-    fixed ?rotation_calls ~distinct:(unshadowed distinct variable) frame body in
+    fixed ?rotation_calls ~distinct:(unshadowed distinct variable)
+      ~bounds:(loop_bounds bounds variable lo hi) frame body in
   match p with
   | Nop | ParityC _ -> p
   | App(a,b) -> App(go a,go b)
@@ -170,10 +190,12 @@ let rec fixed ?rotation_calls ~distinct frame p =
   | PrepMagic _ -> p
   | Cond(s,b) -> Cond(s,go b)
   | CondNot(s,b) -> CondNot(s,go b)
-  | Ite(g,a,b) -> Ite(g,go a,go b)
-  | ForRange(v,l,h,b) -> ForRange(v,l,h,loop v b)
-  | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,loop v b)
-  | ForRangeDown(v,h,b) -> ForRangeDown(v,h,loop v b)
+  | Ite(g,a,b) -> Ite(g,
+      fixed ?rotation_calls ~distinct ~bounds:(branch_bounds bounds g true) frame a,
+      fixed ?rotation_calls ~distinct ~bounds:(branch_bounds bounds g false) frame b)
+  | ForRange(v,l,h,b) -> ForRange(v,l,h,loop v l h b)
+  | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,loop v l h b)
+  | ForRangeDown(v,h,b) -> ForRangeDown(v,h,loop v (Lit 0) h b)
   | Embed _ -> refuse "placement boundary"
   | Call _ -> (match rotation_calls with
       | Some calls -> (match calls.describe p with
@@ -184,48 +206,70 @@ let rec fixed ?rotation_calls ~distinct frame p =
   | FrameC _ -> refuse "unsigned FrameC has no executable rotation angle"
   | Gate _ -> refuse "gate leaf requires the existing P3-P6 lowering"
 
-let apply_generated ?(distinct=[]) ?rotation_calls ?(discard_final_quantum=false) body =
+let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?(discard_final_quantum=false) body =
   let report=ref empty_report in
   let boundary name=report:={!report with boundaries=
     (name,1+Option.value ~default:0 (List.assoc_opt name !report.boundaries))::
       List.remove_assoc name !report.boundaries} in
-  let flush why frame =
+  let flush distinct why frame =
     if frame=[] then Nop else begin
+      (* Transport can make previously separated quarter rotations adjacent.
+         Reuse P3's exact Clifford merger before emitting the boundary: depth
+         one is an ordinary Pauli frame and depth zero is only global phase.
+         Unmerged quarters keep their original private ancilla/record slots. *)
+      let merged=Ppmc.merge_cliffords distinct (List.rev_map (fun q -> q.rotation) frame) in
+      let quarters=ref 0 and unused=ref (List.rev frame) in
+      let rec consume r = function
+        | [] -> refuse "Clifford merger introduced an unknown quarter"
+        | q::rest when q.rotation=r -> q.original,rest
+        | q::rest -> let original,rest=consume r rest in original,q::rest in
+      let emitted=List.map (fun r -> match r.rexp with
+        | Lit 0 -> Nop
+        | Lit 1 -> FrameP r.raxis
+        | Lit 2 ->
+            incr quarters;
+            let original,rest=consume r !unused in unused:=rest;original
+        | _ -> refuse "Clifford merger left the quarter/Pauli domain") merged in
       boundary why;
-      report:={!report with materialized= !report.materialized+List.length frame};
-      seq_all (List.rev_map (fun q -> q.original) frame)
+      report:={!report with materialized= !report.materialized+ !quarters;
+        cancelled= !report.cancelled+List.length frame- !quarters};
+      seq_all emitted
     end in
-  let rec nested distinct = function
-    | Cond(s,b) -> Cond(s,region distinct false b)
-    | CondNot(s,b) -> CondNot(s,region distinct false b)
-    | Ite(g,a,b) -> Ite(g,region distinct false a,region distinct false b)
-    | ForRange(v,l,h,b) -> ForRange(v,l,h,region (unshadowed distinct v) false b)
-    | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,region (unshadowed distinct v) false b)
-    | ForRangeDown(v,h,b) -> ForRangeDown(v,h,region (unshadowed distinct v) false b)
-    | Embed(e,b) -> Embed(e,region distinct false b)
+  let rec nested distinct bounds = function
+    | Cond(s,b) -> Cond(s,region distinct bounds false b)
+    | CondNot(s,b) -> CondNot(s,region distinct bounds false b)
+    | Ite(g,a,b) -> Ite(g,region distinct (branch_bounds bounds g true) false a,
+        region distinct (branch_bounds bounds g false) false b)
+    | ForRange(v,l,h,b) -> ForRange(v,l,h,region (unshadowed distinct v)
+        (loop_bounds bounds v l h) false b)
+    | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,region (unshadowed distinct v)
+        (loop_bounds bounds v l h) false b)
+    | ForRangeDown(v,h,b) -> ForRangeDown(v,h,region (unshadowed distinct v)
+        (loop_bounds bounds v (Lit 0) h) false b)
+    | Embed(e,b) -> Embed(e,region distinct bounds false b)
     | p -> p
-  and region distinct discard p =
+  and region distinct bounds discard p =
     let rec run frame acc p =
       let p=Passes.flat p in
       match take_quarter p with
       | Some(q,rest) ->
           report:={!report with absorbed= !report.absorbed+1};
           let frame=q::frame in
-          if identity ~distinct frame then begin
+          if identity ~distinct ~bounds frame then begin
             report:={!report with cancelled= !report.cancelled+List.length frame};
             run [] acc rest
           end else run frame acc rest
       | None -> match p with
         | Nop ->
-            let tail=if discard then Nop else flush "region exit" frame in
+            let tail=if discard then Nop else flush distinct "region exit" frame in
             seq_all (List.rev (tail::acc))
         | App(a,rest) -> step frame acc a rest
         | a -> step frame acc a Nop
     and step frame acc a rest =
-      if frame=[] then run [] (nested distinct a::acc) rest
+      if frame=[] then run [] (nested distinct bounds a::acc) rest
       else
         try
-          let translated=fixed ?rotation_calls ~distinct frame a in
+          let translated=fixed ?rotation_calls ~distinct ~bounds frame a in
           (match a with Meas _ | MeasP _ ->
             report:={!report with conjugated_measurements= !report.conjugated_measurements+1};
             (match translated with App _ ->
@@ -233,11 +277,11 @@ let apply_generated ?(distinct=[]) ?rotation_calls ?(discard_final_quantum=false
            | _ -> ());
           run frame (translated::acc) rest
         with Refused why ->
-          let materialized=flush why frame in
-          run [] (nested distinct a::materialized::acc) rest
+          let materialized=flush distinct why frame in
+          run [] (nested distinct bounds a::materialized::acc) rest
     in run [] [] p
   in
-  let result=region distinct discard_final_quantum body in
+  let result=region distinct bounds discard_final_quantum body in
   result,!report
 
 (* This is a syntactic remainder inventory, not a gate-count estimate. A strict

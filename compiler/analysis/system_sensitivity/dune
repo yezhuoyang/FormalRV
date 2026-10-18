@@ -160,3 +160,9 @@
  (modules prepare_beverland_psspc)
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile yojson))
+
+(test
+ (name entry_contract_cases)
+ (modules entry_contract_cases)
+ (modes byte exe)
+ (libraries formalrv_compile))

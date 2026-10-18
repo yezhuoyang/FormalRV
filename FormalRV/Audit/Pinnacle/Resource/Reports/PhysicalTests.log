@@ -1,5 +1,7 @@
-Captured verbatim stdout from exec session 53631, exit code 0.
-Command: compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/pinnacle_pauli_cases.exe --full
+Pinnacle physical validation, 2026-10-18. No full-paper resource verdict.
+Build sessions 61187 and 45456: exit 0.
+
+Full physical suite (session 90108, exit 0). Command: pinnacle_pauli_cases.exe --full
 GB126 arbitrary Pauli 0: 1 seed gadgets, 10 merged vertices, 15 edges, 283 physical qubits; signed parity, codespace and spectator recovery passed
 GB126 arbitrary Pauli 1: 2 seed gadgets, 19 merged vertices, 40 edges, 333 physical qubits; signed parity, codespace and spectator recovery passed
 GB126 arbitrary Pauli 2: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
@@ -19,3 +21,31 @@ GB510 arbitrary Pauli 3: 4 seed gadgets, 94 merged vertices, 274 edges, 1569 phy
 GB510 arbitrary Pauli 4: 4 seed gadgets, 92 merged vertices, 274 edges, 1569 physical qubits; signed parity, codespace and spectator recovery passed
 GB510 packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed
 Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed
+
+Actual GB254 Jones helper (session 39892, exit 0). Command: pinnacle_pauli_cases.exe --jones-only --source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm --jones-distance 16
+Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed
+Parsed jonesFourT:32 in-block Y resets,4 explicit preloaded T inputs,72 source measurements; lowering GB254...
+GB254 whole Jones VPC emitted:38818 physical check rows; inserting native syscalls...
+GB254 actual Jones helper PASS:104 measured protocols,38818 checked physical rows,C4 routing/lifetimes/bounds and P5 allocation; source MD5 2a5fda53f06922e0aae5488e36bec4f3. Conditional component only:3-block regression placement,4 independent T inputs,no machine timing/VM/engine claim.
+
+Actual GB510 Jones helper (session 82611, interrupted, exit -1). Command: pinnacle_pauli_cases.exe --jones-only --source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm --jones-distance 24 --emit-jones _scratch/audit-continuation-20261017/PinnacleJonesGB510.asc
+Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed
+Parsed jonesFourT:32 in-block Y resets,4 explicit preloaded T inputs,72 source measurements; lowering GB510...
+GB510 whole Jones VPC emitted:74995 physical check rows; inserting native syscalls...
+
+GB510 interruption scope: all C2/C4/P5 assertions preceded the output file open. The output file was created at 2026-10-18T03:21:31-07:00 and stayed empty while unit_pretty materialized the optional text. Only that verified test process was stopped. No normal exit or completed text export is claimed. The test now logs check completion before optional rendering.
+
+Targeted actual-source contract controls (exit 0). Command: pinnacle_pauli_cases.exe --jones-only --jones-contract-only --source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm
+Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed
+Actual Jones source contract: preparation dominance, unique private records and conditional/prior-use T refusal controls passed
+
+Final build after moving the completion marker and reusing Sysc_expand.paxis_of: exit 0.
+Final smoke/contract run: exit 0. Command: pinnacle_pauli_cases.exe --jones-contract-only --source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm
+GB126 arbitrary Pauli 0: 1 seed gadgets, 10 merged vertices, 15 edges, 283 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 1: 2 seed gadgets, 19 merged vertices, 40 edges, 333 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 2: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 3: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 4: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed
+Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed
+Actual Jones source contract: preparation dominance, unique private records and conditional/prior-use T refusal controls passed

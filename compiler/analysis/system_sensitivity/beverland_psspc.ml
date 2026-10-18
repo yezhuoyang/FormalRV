@@ -202,9 +202,10 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) source =
   let delegation=delegate_t source in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let body name p =
-    let distinct=Pbc_frame.distinct_from_requires
-      (Option.value ~default:[] (List.assoc_opt name preconditions)) in
-    let p,r=Pbc_frame.apply_generated ~distinct ~rotation_calls:delegation.calls p in
+    let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
+    let distinct=Pbc_frame.distinct_from_requires clauses in
+    let bounds=Code_layout.facts_of_requires clauses in
+    let p,r=Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls p in
     report:=Pbc_frame.combine !report r;
     if r.boundaries<>[] then boundaries:=(name,r.boundaries)::!boundaries;
     let count=Pbc_frame.data_quarters p in
@@ -279,6 +280,8 @@ let report_json r =
     "absorbed_static_quarters",`Int frame.absorbed;
     "materialized_static_quarters",`Int frame.materialized;
     "cancelled_static_quarters",`Int frame.cancelled;
+    "quarter_reduction_semantics",`String
+      "cancelled_static_quarters counts eliminated quarter capsules, including same-axis pairs replaced by a retained Pauli frame; it is not a claim that every eliminated capsule pair is the identity";
     "conjugated_measurements",`Int frame.conjugated_measurements;
     "signed_measurements",`Int frame.signed_measurements;
     "materialization_boundaries",named frame.boundaries;

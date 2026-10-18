@@ -7,5 +7,5 @@ spec geSubRunway:
   * |setReg(setReg(z, addBase, n + 1, 0), uBase, n,
   (getReg(z, uBase, n) - getReg(z, rBase, cm))%2^n)⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: cm·6+(n·172+n·172+cm·6), frame: n+(cm·8+(n·180+n·180+(cm·8+n))), magicT: n·14+n·14, synthEps: 0 }
+  resource   { meas: cm·6+(n·164+n·164+cm·6), frame: n+(cm·8+(n·174+n·174+(cm·8+n))), magicT: n·14+n·14, synthEps: 0 }
 

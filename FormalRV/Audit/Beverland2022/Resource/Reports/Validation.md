@@ -4,7 +4,8 @@ The target is the gate-based nanosecond, physical-error `10^-4` RSA-2048 point o
 [2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). The audit is incomplete.
 
 The current executable checkpoint carries the actual authored program through
-scoped private-ancilla synthesis to ordinary surface-code QEC. It introduces no
+scoped private-ancilla synthesis and a readable entry-contract carrier to ordinary
+surface-code QEC. It introduces no
 new syntax and does not establish the paper's PSSPC packing or a resource-VM
 verdict. Further whole-algorithm proof work is deferred while the executable
 interfaces are tested; the joint Lean receipt below remains the previous proof
@@ -59,9 +60,10 @@ The checked source requires `Ninv < 2^(bits + cm)` and
 `2^(nA - ehL) <= (N - 1)//2` explicitly. Inverse congruence alone does not imply
 the canonical inverse range. The second condition keeps the table decoder's
 exponent offset nonnegative. The canonical QPPM regenerates exactly;
-the QEC bytes are unchanged because its current format carries gadget requirements
-but has no corresponding program-level requirement slot. This bound is not a new
-QEC admission result.
+the canonical root QEC bytes were unchanged at that proof checkpoint because the
+format has no program-level requirement slot. The separate PSSPC stage now uses
+the ordinary entry gadget described below to carry its readable program clauses.
+Neither transport nor generation proves that these input requirements hold.
 
 The [semantic index](../../Semantic/README.md) identifies the new Lean evidence:
 closed-environment transport for the 41 imported arithmetic gadgets, coherent coset
@@ -134,12 +136,12 @@ delegates 28 static T-injection sites and the actual symbolic feedback rotation 
 external-ancilla helpers. Both rotation signs and every outcome branch retain the
 coherent data action; existing allocation rebases the synthesis service's local
 workspace after its live target and parity records. The conservative
-Clifford-frame traversal leaves 90 static data-quarter sites in 13 bodies at
+Clifford-frame traversal leaves 84 static data-quarter sites in 13 bodies at
 unresolved interfaces; these are syntactic counts, not RSA execution counts.
 Strict mode refuses this remainder. The retained stages use the explicitly named
 boundary-materialization mode.
 
-All 49,377 signed-frame, branch-amplitude, ordered-word, scope and negative-control
+All 49,882 signed-frame, branch-amplitude, ordered-word, scope and negative-control
 checks pass. The scoped synthesis mode replaces the private-ancilla request with
 an ordered loop over the existing certified Clifford/T word policy. Both
 allocators preserve the live target when literal preparation slots are disjoint;
@@ -152,12 +154,28 @@ The adjacent parent-scope, runtime-guard, recursive-choice and scalar-admission
 regressions also pass. Repeated imports are checked at zero, one, two and four
 trips through both allocators, including exact placement/depth and an actual
 overwrite refusal; all 2,340 existing relocation cases pass.
+The current frame pass reuses the Clifford merger at materialization boundaries,
+retains Pauli corrections from paired quarter rotations, and preserves a distinct
+private capsule for each surviving quarter. Separation facts are scoped to their
+source requirements, branches and loops. Tests cover shadowing, unsupported loop
+headers and noncommuting barriers. The materialization inventory records 17 region-exit
+boundaries, one unresolved-alias site and two recursive call sites; boundary counts
+are not counts of retained operations.
 
-Exact QPPM regeneration passes. The generated scoped stage is 1,790,050 bytes;
-ordinary distance-13 QEC generation produces 11,477,424 bytes with 124 outstanding
+Exact QPPM and independent QEC regeneration pass. The generated scoped stage is
+1,784,789 bytes; ordinary distance-13 QEC generation with `--entry-contract`
+produces 11,515,879 bytes with 124 outstanding
 layout obligations and seven rich table predicates not carried through the
 current expression projection. Bounded quantification itself is supported.
-Program-level source assumptions still have no QEC carrier. The existing
+The new opt-in entry wrapper carries 33 readable program clauses on one ordinary
+gadget with an unchanged body and identity call. Both allocation paths pass exact
+expanded-System-IR and resource-total comparisons, including nested placement,
+initial preparations, record overwrite/parity and zero/one/multiple loop trips.
+Unreadable predicates remain explicit; nine generation warnings include two
+repeated program predicates on the wrapper, rather than nine distinct gaps.
+The wrapper adds a call/fuel level and has no new Lean refinement certificate.
+See [entry tests](EntryContractTests.log) and [generation receipt](PSSPCQec.log).
+The existing
 conditional/AutoCCZ proof boundary also remains. The system compiler refuses
 the missing `react` input; no system listing or VM verdict is produced.
 
@@ -165,10 +183,14 @@ The word policy intentionally truncates depth zero and depths greater than 32;
 its source error-budget obligation remains explicit. Resource counters sum
 alternative primitive items and outcome branches conservatively. These results
 must not be interpreted as the paper's sampled trace or exact resource cost.
-The minimal [partial-input contract probe](PublicRequires.log) supplies only
-`bits=2048`; its unresolved conditions are diagnostic, not a complete use of all
-public evidence or a paper-point instantiation. It checks only predicates that
-survived into QEC and cannot certify dropped source assumptions.
+The [partial-input contract probe](PublicRequires.log) supplies the four disclosed
+native-integer scalars in [PublicKnown.inputs](../Inputs/PublicKnown.inputs):
+`bits=2048`, `g=7`, `wExp=5`, and `wMul=5`. It reports 55 holds, zero failures and
+262 undecidable conditions, exit 3. Changing only `bits` to 2047 produces one
+failure at the carried `bits = 2048` clause, exit 1. The probe checks only predicates
+that survived into QEC; missing inputs and dropped assumptions are not certified.
+The public RSA challenge modulus is known but exceeds the checker's native-integer
+evaluator. This diagnostic is not a paper-point instantiation.
 
 The public Appendix D description uses selected measurement outcomes to expose
 dynamic layers. Its sampled outcome trace is unavailable in the retained public

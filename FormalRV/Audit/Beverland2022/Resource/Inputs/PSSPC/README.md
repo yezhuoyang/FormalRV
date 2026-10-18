@@ -48,10 +48,14 @@ signed Pauli algebra and only proven wire separations, including unconditional
 inequalities parsed from the existing source contracts. Unknown aliases, general
 calls, and final quantum interfaces materialize the frame. Conditional frames are
 not discarded. The transformation introduces no language syntax or machine defaults.
+At materialization, the existing Clifford merger combines equal rotations while
+retaining their Pauli corrections and distinct surviving private capsules. Loop
+and branch inequalities are used only in their valid scope; shadowed loop facts
+are removed. These changes reduce the previous 90-site remainder to 84.
 
 The current source has 28 static T-injection sites and one symbolic feedback
 rotation site, all delegated to external helpers. Its transformed bodies retain
-90 static data-quarter sites in 13 bodies. These are syntactic sites, not executed
+84 static data-quarter sites in 13 bodies. These are syntactic sites, not executed
 RSA gate counts. The machine-readable inventory is [PSSPC.json](../../Reports/PSSPC.json).
 Strict mode refuses to write a stage while this remainder is nonzero. The checked
 stages here use the explicit `--materialize-boundaries` mode.
@@ -63,10 +67,12 @@ expanding unrelated leaf gadgets does not resolve them.
 
 | Evidence | Result and boundary |
 |---|---|
-| [Frame and helper tests](../../Reports/PSSPCTests.log) | Signed Pauli conjugation, coherent kickback amplitudes, both rotation signs, exact ordered certified-word selection, private allocation and mutation controls pass; shared source-effect tests additionally exercise literal-slot preservation and conservative refusal boundaries |
+| [Frame and helper tests](../../Reports/PSSPCTests.log) | 49,882 checks pass, including signed Pauli conjugation, coherent kickback amplitudes, both rotation signs, ordered certified-word selection, private capsules, scoped inequalities and mutation controls |
 | [Actual-source generation](../../Reports/PSSPCGeneration.log) | Complete parametric source transformed and parsed; unresolved operations retained |
 | [Exact regeneration](../../Reports/PSSPCCheck.log) | Shared stage reader compares the generated QPPM text exactly |
-| [QEC generation](../../Reports/PSSPCQec.log) | Scoped primitive synthesis reaches ordinary distance-13 surface QEC; 124 layout obligations remain, seven rich table predicates are not carried through the current expression projection, and the existing conditional/AutoCCZ L4/L5 proof boundary remains |
+| [QEC generation and exact regeneration](../../Reports/PSSPCQec.log) | 11,515,879 bytes of ordinary distance-13 surface QEC; 33 readable program clauses carried by an entry gadget. The 124 layout obligations, seven rich source-predicate projection gaps and conditional/AutoCCZ L4/L5 proof boundary remain |
+| [Entry-contract tests](../../Reports/EntryContractTests.log) | Both allocation paths preserve exact expanded System IR and resource totals on preparation, record overwrite, parity, nested placement and zero/one/multiple loop trips; invalid contract scopes are refused |
+| [Public-input probe and negative control](../../Reports/PublicRequires.log) | Four disclosed scalars leave 262 conditions undecidable; changing only `bits` to 2047 fails the carried entry requirement |
 | [System lowering](../../Reports/PSSPCSystemRefusal.log) | Refuses the published machine declaration because `react` is missing; no system listing or VM verdict is produced |
 
 The tests check the implemented transformation; they are not a Lean proof of the
@@ -76,14 +82,19 @@ convention distinguished from the compiler IR in the implementation and tests.
 The generated helper contracts are unspecified until their semantic certificates
 are connected. Ordinary distance-13 surface lowering does not realize the paper's
 fast-block geometry or establish its qubit/time point.
-QEC has no program-level `requires` slot: the source's top-level arithmetic
-preconditions, including the canonical inverse and exponent-offset bounds, remain obligations in the
-source and QPPM contracts. Carrying individual gadget preconditions does not
-establish those program-level assumptions.
+QEC has no program-level `requires` slot. The opt-in `--entry-contract` pass
+therefore moves the unchanged program body into one ordinary zero-argument
+gadget, called once at identity placement, and copies its source specification.
+The existing requirement projection carries 33 readable clauses on that gadget,
+including the canonical inverse and exponent-offset bounds. The original source
+specification also remains available to layout analysis. This closes the carrier
+gap for the readable subset without new syntax; it does not prove the clauses.
+Exact expanded-IR and resource tests cover both lowering paths. The wrapper adds
+a call/fuel level; a general Lean refinement proof has not been added.
 Bounded quantification is supported by the existing requirement language. The
 seven missing table predicates instead involve richer arithmetic and definitions
 that the current projection does not transport. Global layout obligations are
-copied onto gadgets, but this does not carry arbitrary source assumptions. A
+copied onto gadgets, but this does not carry unreadable source assumptions. A
 complete audit must retain, separately certify, or explicitly leave open each
 such assumption before admission.
 
@@ -102,7 +113,8 @@ From the repository root, after building the named OCaml executables:
 beverland_psspc_cases.exe
 prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
 prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --check -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
-prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
+prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
+check_qec_requires.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --inputs FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs
 main.exe lower FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --check
 ```
 

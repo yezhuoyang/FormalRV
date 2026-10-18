@@ -8,5 +8,5 @@ spec ctrlAddConst:
   * |addConstWord(bits, bit(z, ctrlIdx)*cst, accBase,
   setReg(z, addBase, bits + 1, 0))⟩_q[0, dim) }}
   outcomes none
-  resource   { meas: bits·6+(bits·172+bits·172+bits·6), frame: bits·8+(bits·180+bits·180+bits·8), magicT: bits·14+bits·14, synthEps: 0 }
+  resource   { meas: bits·6+(bits·164+bits·164+bits·6), frame: bits·8+(bits·174+bits·174+bits·8), magicT: bits·14+bits·14, synthEps: 0 }
 

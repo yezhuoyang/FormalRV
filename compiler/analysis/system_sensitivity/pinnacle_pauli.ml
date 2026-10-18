@@ -224,12 +224,10 @@ let measurement ~name ~rounds t =
    whether its codespace/state preparation is provided by the paper's engine. *)
 type operand_placement = { register : Qppm_ast.preg; index : int; logical : int }
 
-let lower_measp_placed ~name ~rounds ~physical_base ~blocks ~placement family ast =
-  let open Qppm_ast in
-  let factors,destination=match ast with MeasP(factors,destination)->factors,destination
-    | _->invalid_arg "Pinnacle lower_measp requires an existing MeasP AST node" in
-  let literal e=match Gexpr.fold(Gexpr.of_gexpr e) with Gexpr.Lit n->n
-    | _->invalid_arg "Pinnacle physical measurement requires grounded logical operands" in
+let literal_operand e=match Gexpr.fold(Gexpr.of_gexpr e) with Gexpr.Lit n when n>=0->n
+  | _->invalid_arg "Pinnacle physical operation requires grounded natural operands"
+
+let check_placement ~physical_base ~blocks ~placement family =
   if physical_base<0 || blocks<1 then invalid_arg "invalid Pinnacle physical allocation";
   let logical_width=Gexpr.checked_mul blocks family.Pinnacle.k in
   ignore(Gexpr.checked_add physical_base (Gexpr.checked_mul blocks family.n));
@@ -240,33 +238,210 @@ let lower_measp_placed ~name ~rounds ~physical_base ~blocks ~placement family as
   if List.length labels<>List.length(List.sort_uniq compare labels) then
     invalid_arg "Pinnacle placement aliases distinct source register cells";
   if List.exists(fun p->p.index<0 || p.logical<0 || p.logical>=logical_width)placement then
-    invalid_arg "Pinnacle placement is outside its declared logical allocation";
-  let logical={Code.negative=false;sites=List.map(fun factor->
-    if factor.sel<>None then invalid_arg "Pinnacle record-selected measurement is not lowered";
-    let index=literal factor.qubit in
-    let placed=match List.find_opt(fun p->p.register=factor.reg && p.index=index)placement with
-      | Some p->p.logical | None->invalid_arg "Pinnacle operand has no explicit placement" in
-    placed,A.code_pauli factor.kind)factors} in
-  let result_index=Gexpr.fold(Gexpr.of_gexpr destination.cidx) in
-  (match result_index with Gexpr.Lit n when n<0->invalid_arg "negative Pinnacle source record index"|_->());
-  let t=make_packed ~blocks family logical in
-  let unit_,checked=measurement ~name ~rounds t in
+    invalid_arg "Pinnacle placement is outside its declared logical allocation"
+
+let placed_logical placement (factor:Qppm_ast.pfactor) =
+  if factor.sel<>None then invalid_arg "Pinnacle record-selected operand is not lowered";
+  let index=literal_operand factor.qubit in
+  match List.find_opt(fun p->p.register=factor.reg && p.index=index)placement with
+  | Some p->p.logical | None->invalid_arg "Pinnacle operand has no explicit placement"
+
+(* Unused allocated blocks outside the measured interval are spectators.
+   An inactive block strictly inside the interval is still refused by
+   make_packed: cropping never invents a bridge across that gap. *)
+let active_measurement ~physical_base family logical =
+  let sites=List.map fst logical.Code.sites in
+  if sites=[] then invalid_arg "Pinnacle identity measurement is not lowered";
+  let first=List.fold_left min max_int sites/family.Pinnacle.k
+  and last=List.fold_left max 0 sites/family.k in
+  let local={logical with sites=List.map(fun(q,p)->q-first*family.k,p)logical.sites} in
+  make_packed ~blocks:(last-first+1) family local,physical_base+first*family.n
+
+let relocate_measurement ~physical_base ?destination unit_ =
   let open Sysc_ir in
   let q=function QD(Gexpr.Lit i)->QD(Gexpr.Lit(physical_base+i))|x->x in
   let rec relocate=function
     | Seq(a,b)->Seq(relocate a,relocate b)
     | For(v,lo,hi,p)->For(v,lo,hi,relocate p)
-    | IDef("pinnacle_result",_,_)->Skip
+    | IDef("pinnacle_result",_,_) when destination<>None->Skip
     | Op(G1(g,a))->Op(G1(g,q a))
     | Op(G2(g,a,b))->Op(G2(g,q a,q b))
     | Op(Meas(b,a,d))->Op(Meas(b,q a,d))
     | Op(Frame(bs,sites))->Op(Frame(bs,List.map(fun(a,p)->q a,p)sites))
-    | Op(Parity(v,n,m,bs,BI("pinnacle_result",Gexpr.Lit 0,Gexpr.Lit 1),bits))->
-        Op(Parity(v,n,m,bs,BS(destination.creg,result_index),bits))
+    | Op(Parity(v,n,m,bs,(BI("pinnacle_result",Gexpr.Lit 0,Gexpr.Lit 1) as d),bits))->
+        Op(Parity(v,n,m,bs,Option.value ~default:d destination,bits))
     | (Skip|Def _|IDef _|Op(Decode _)) as p->p
     | _->invalid_arg "unexpected operation in checked Pinnacle unit relocation" in
-  t,{unit_ with ubody=relocate unit_.ubody;
+  {unit_ with ubody=relocate unit_.ubody}
+
+let measure_placed ~name ~rounds ~physical_base ~blocks ~placement ~destination family factors =
+  check_placement ~physical_base ~blocks ~placement family;
+  let logical={Code.negative=false;sites=List.map(fun(factor:Qppm_ast.pfactor)->
+    placed_logical placement factor,A.code_pauli factor.kind)factors} in
+  let t,physical_base=active_measurement ~physical_base family logical in
+  let unit_,checked=measurement ~name ~rounds t in
+  t,relocate_measurement ~physical_base ~destination unit_,checked
+
+let lower_measp_placed ~name ~rounds ~physical_base ~blocks ~placement family ast =
+  let factors,destination=match ast with Qppm_ast.MeasP(factors,destination)->factors,destination
+    | _->invalid_arg "Pinnacle lower_measp requires an existing MeasP AST node" in
+  let result_index=Gexpr.fold(Gexpr.of_gexpr destination.cidx) in
+  (match result_index with Gexpr.Lit n when n<0->invalid_arg "negative Pinnacle source record index"|_->());
+  let t,unit_,checked=measure_placed ~name ~rounds ~physical_base ~blocks ~placement
+    ~destination:(Sysc_ir.BS(destination.creg,result_index)) family factors in
+  t,{unit_ with
     uformals=List.sort_uniq compare(Sysc_ir.expr_vars result_index)},checked
+
+let physical_sites ~physical_base (op:Code.oper) =
+  List.map(fun(q,p)->Sysc_ir.QD(Gexpr.Lit(physical_base+q)),
+    Sysc_expand.paxis_of p)op.sites
+
+(* Logical Pauli frames act on their declared normalizer representatives;
+   distinct source register identities are resolved before physical expansion. *)
+let lower_frame_placed ~physical_base ~blocks ~placement ~reads family factors =
+  check_placement ~physical_base ~blocks ~placement family;
+  let code=packed_code ~blocks family in
+  let logical={Code.negative=false;sites=List.map(fun(f:Qppm_ast.pfactor)->
+    placed_logical placement f,A.code_pauli f.kind)factors} in
+  let target=logical_target code logical in
+  let op=oper_of_pauli code.n target in
+  if not(List.for_all(Code.commutes op)code.stabs) then
+    invalid_arg "Pinnacle physical frame leaves the parent codespace";
+  Sysc_ir.Op(Sysc_ir.Frame(reads,physical_sites ~physical_base op))
+
+(* A Y measurement followed by a conditional logical X resets only the
+   selected encoded qubit. The complete logical centralizer check rules out
+   changing any other encoded qubit; its prior state may be entangled. *)
+let check_yplus_correction (code:Code.block) ~logical correction =
+  if logical<0 || logical>=code.k then invalid_arg "Pinnacle Y preparation logical index";
+  let y=logical_target code (Code.uniform Code.PY[logical]) in
+  let x=A.of_oper code.n correction in
+  if A.commute x y then invalid_arg "Pinnacle Y preparation correction does not flip its outcome";
+  if not(List.for_all(Code.commutes correction)code.stabs) then
+    invalid_arg "Pinnacle Y preparation correction changes the codespace";
+  List.iteri(fun j row->if j<>logical && not(Code.commutes correction row) then
+    invalid_arg "Pinnacle Y preparation correction changes a spectator")code.log_x;
+  List.iteri(fun j row->if j<>logical && not(Code.commutes correction row) then
+    invalid_arg "Pinnacle Y preparation correction changes a spectator")code.log_z
+
+let lower_yplus_placed ~name ~rounds ~physical_base ~blocks ~placement family ast =
+  let index=match ast with Qppm_ast.PrepMagic(Qppm_ast.YPlus,e)->e
+    | _->invalid_arg "Pinnacle Y preparation requires the existing PrepMagic(YPlus) node" in
+  check_placement ~physical_base ~blocks ~placement family;
+  let logical=placed_logical placement {Qppm_ast.qubit=index;kind=Qppm_ast.Y;reg=Qppm_ast.Anc;sel=None} in
+  let t,physical_base=active_measurement ~physical_base family (Code.uniform Code.PY[logical]) in
+  let local=logical mod family.Pinnacle.k in
+  let correction=List.nth t.gadget.code.log_x local in
+  check_yplus_correction t.gadget.code ~logical:local correction;
+  let unit_,checked=measurement ~name ~rounds t in
+  let unit_=relocate_measurement ~physical_base unit_ in
+  let open Sysc_ir in
+  let frame=Op(Frame([BI("pinnacle_result",Gexpr.Lit 0,Gexpr.Lit 1)],physical_sites ~physical_base correction)) in
+  t,{unit_ with ubody=seq unit_.ubody frame},checked
+
+type jones_contract =
+  { t_inputs : int list; y_preparations : int; source_measurements : int;
+    source_frames : int; source_guards : int; private_record_width : int }
+
+(* Check the actual source body before any physical expansion. Every T
+   preparation must be unconditional and the first use of its distinct cell.
+   Only then may an explicit independent preloaded-T entry state discharge
+   that reset. This supplies no distillation, idle-maintenance or delivery cost. *)
+let jones_preloaded_contract (g:Qppm_ast.gadget) =
+  let open Qppm_ast in
+  if g.gname<>Jones_toffoli.helper_name || g.gparams<>Jones_toffoli.params then
+    invalid_arg "Pinnacle Jones source helper signature differs";
+  let t_inputs=ref [] and touched=Hashtbl.create 40 and written=Hashtbl.create 80 in
+  let y=ref 0 and measurements=ref 0 and frames=ref 0 and guards=ref 0 in
+  let record (s:csite)=if s.creg<>M then invalid_arg "Pinnacle Jones helper may not capture source C records";
+    literal_operand s.cidx in
+  let read available s=let r=record s in
+    if not(List.mem r available) then invalid_arg "Pinnacle Jones record is not dominated by its measurement" in
+  let use prepared (f:pfactor)=
+    if f.sel<>None then invalid_arg "Pinnacle Jones selected operand is unsupported";
+    if f.reg=Anc then begin
+      let i=literal_operand f.qubit in
+      Hashtbl.replace touched i ();
+      if not(List.mem i prepared) then invalid_arg "Pinnacle Jones ancilla use is not dominated by preparation"
+    end in
+  let rec walk guarded available prepared = function
+    | Nop->available,prepared
+    | App(a,b)->let available,prepared=walk guarded available prepared a in walk guarded available prepared b
+    | Cond(s,b)->incr guards;read available s;
+        ignore(walk true available prepared b);available,prepared
+    | MeasP(fs,d)->incr measurements;List.iter(use prepared)fs;
+        let r=record d in
+        if Hashtbl.mem written r then invalid_arg "Pinnacle Jones source record is written more than once";
+        Hashtbl.add written r ();r::available,prepared
+    | FrameP fs->incr frames;List.iter(use prepared)fs;available,prepared
+    | PrepMagic(YPlus,e)->incr y;let i=literal_operand e in
+        Hashtbl.replace touched i ();available,i::prepared
+    | PrepMagic(TState,e)->let i=literal_operand e in
+        if guarded || Hashtbl.mem touched i || List.mem i !t_inputs then
+          invalid_arg "Pinnacle preloaded T requires an unconditional first-use preparation";
+        t_inputs:=i::!t_inputs;Hashtbl.replace touched i ();available,i::prepared
+    | PrepMagic _->invalid_arg "Pinnacle Jones non-T resource species is unsupported"
+    | CondNot _ | FrameC _ | PpmRot _ | Gate _ | Rot _ | Meas _ | ParityC _
+    | ForRange _ | ForRangeH _ | ForRangeDown _ | Ite _ | Embed _ | Call _->
+        invalid_arg "Pinnacle Jones source body has an unsupported control or operation" in
+  ignore(walk false [] [] g.gbody);
+  {t_inputs=List.sort compare !t_inputs;y_preparations= !y;source_measurements= !measurements;
+   source_frames= !frames;source_guards= !guards;
+   private_record_width=Hashtbl.fold(fun i () n->max n (i+1))written 0}
+
+type jones_physical =
+  { source_contract : jones_contract; physical_unit : Sysc_ir.unit_;
+    checked_physical_rows : int; measurement_protocols : int }
+
+(* Ground one actual call, retaining its data map and privately scoped M
+   register. Input processing blocks start in their codespaces; the supplied
+   T cells are independent logical |T> states. Other logicals are arbitrary.
+   This is a callable physical component, not a complete Pinnacle workload. *)
+let lower_jones_call ~name ~rounds ~physical_base ~blocks ~placement ~preloaded_t family
+    (file:Qppm_ast.qppm_file) call =
+  let open Qppm_ast in
+  let args,shift=match call with
+    | Call(n,args,map) when n=Jones_toffoli.helper_name->args,
+        (match map with MapId->0|MapShift e->literal_operand e)
+    | _->invalid_arg "Pinnacle Jones lowering requires the actual helper call" in
+  let g=match find_gadget file Jones_toffoli.helper_name with Some g->g
+    | None->invalid_arg "Pinnacle source has no Jones helper" in
+  let source_contract=jones_preloaded_contract g in
+  if List.sort_uniq compare preloaded_t<>List.sort compare preloaded_t ||
+     List.sort compare preloaded_t<>source_contract.t_inputs then
+    invalid_arg "Pinnacle preloaded-T declaration does not match every source preparation";
+  if List.length args<>List.length g.gparams then invalid_arg "Pinnacle Jones call arity";
+  let values=List.map(fun e->Gexpr.checked_add shift (literal_operand e))args in
+  if List.length(List.sort_uniq compare values)<>3 then invalid_arg "Pinnacle Jones data operands alias";
+  check_placement ~physical_base ~blocks ~placement family;
+  let body=List.fold_left2(fun body formal value->Grid_layers.subst_ast formal (Gexpr.Lit value) body)
+    g.gbody g.gparams values in
+  let serial=ref 0 and rows=ref 0 and protocols=ref 0 in
+  let records="pinnacle_jones_records" in
+  let band (s:csite)=if s.creg<>M then invalid_arg "Pinnacle Jones source C record";
+    Sysc_ir.BI(records,Gexpr.Lit(literal_operand s.cidx),Gexpr.Lit 1) in
+  let take unit_ checked =
+    incr serial;rows:= !rows+checked;incr protocols;
+    Sysc_opt.rename_groups(fun group->if group=records then group
+      else group^"#pinnacle"^string_of_int !serial)unit_.Sysc_ir.ubody in
+  let rec lower = function
+    | Nop->Sysc_ir.Skip
+    | App(a,b)->let a=lower a in let b=lower b in Sysc_ir.seq a b
+    | Cond(s,b)->Sysc_ir.Guard([band s],lower b)
+    | MeasP(fs,d)->
+        let _,unit_,checked=measure_placed ~name ~rounds ~physical_base ~blocks ~placement
+          ~destination:(band d) family fs in take unit_ checked
+    | FrameP fs->lower_frame_placed ~physical_base ~blocks ~placement ~reads:[] family fs
+    | PrepMagic(YPlus,_) as p->
+        let _,unit_,checked=lower_yplus_placed ~name ~rounds ~physical_base ~blocks ~placement family p in
+        take unit_ checked
+    | PrepMagic(TState,e)->
+        ignore(placed_logical placement {qubit=e;kind=Z;reg=Anc;sel=None});Sysc_ir.Skip
+    | _->invalid_arg "Pinnacle Jones source changed after contract admission" in
+  let body=lower body in
+  let physical_unit={Sysc_ir.uname=name;uformals=[];uprogram=false;
+    ubody=Sysc_ir.seq(Sysc_ir.IDef(records,Gexpr.Lit source_contract.private_record_width,Sysc_ir.Rec))body} in
+  {source_contract;physical_unit;checked_physical_rows= !rows;measurement_protocols= !protocols}
 
 (* Compatibility adapter: data cells in one contiguous allocation only.
    Symbolic destination indices retain their exact C/M register and become

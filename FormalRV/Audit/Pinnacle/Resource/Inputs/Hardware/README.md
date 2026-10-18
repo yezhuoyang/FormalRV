@@ -24,3 +24,16 @@ The rejection probabilities are published estimates; the low-error value is
 extrapolated in Section V.2.2. The input fidelity and code-distance values remain
 published assumptions.
 Finite stabilizer and logical-operator checks do not prove either quantity.
+
+The public-evidence check on 18 October 2026 also distinguishes missing
+algorithm choices from machine services. Section VI.2.3 gives search ranges
+for `s`, `f`, `ell`, `w3`, `w4` and `rho`, but does not identify every winning
+parameter tuple in the results table. The relation `w1=k/2` fixes 8/7 for the
+selected processing codes; it does not supply the remaining choices, residue
+primes, lookup tables or complete schedule. Section V.4 leaves sufficiently
+fast real-time decoding outside the paper's scope.
+
+The later [Pinnacle 1.1 release](https://www.iceberg-quantum.com/pinnacle-1-1)
+describes hardware compilation of representative adders and further work to
+extend it across the algorithm. It is separate evidence, not the missing
+full-program specification for the pinned v2 audit.

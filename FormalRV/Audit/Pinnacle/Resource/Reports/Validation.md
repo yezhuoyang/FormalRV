@@ -9,9 +9,11 @@ parts of the implementation, but they are not yet one verified full-paper
 execution. No new language syntax is used.
 
 The 2026-10-18 executable checkpoint adds explicit Q/Anc operand placement,
-symbolic C/M record destinations, and a complete source-linked measurement
-inventory. The OCaml build and the full distance-10/16/24 physical test suite
-pass ([test output](PhysicalTests.log)). The installed QPPM bytes are unchanged. All 1,821 static measurement
+symbolic C/M record destinations, a complete source-linked measurement
+inventory, in-block Y resets and physical composition of the actual Jones
+helper under explicit entry conditions. The OCaml build and the full
+distance-10/16/24 physical test suite pass ([test output](PhysicalTests.log)).
+The installed QPPM bytes are unchanged. All 1,821 static measurement
 sites are inventoried against the independent AST census; none is silently
 treated as a fully placed execution. The checked source readout retains its
 symbolic record destination and passes 560 physical check rows. See the
@@ -39,13 +41,17 @@ input snapshot.
 | Composed graph boundary | Exact seed cuts and chain dynamic programming establish the stated distance-thresholded boundary bound; this is not a code-distance or noisy fault-tolerance theorem |
 | Installed logical readout | `LogicalPaulis.json` records the installed QPPM fingerprint and explicit grounding of its direct `gQftStage` data readout; 560 physical check rows pass C2 validation. This is one actual program node, not the full QFT or algorithm |
 | Physical measurement units | Existing C2 check-circuit validation, every-round syndrome addresses, exact returned parity and codespace/logical recovery pass; corruption controls rejected |
+| In-block Y reset and logical frames | Logical-Y measurement plus an outcome-conditioned logical X correction; target anticommutation, stabilizer preservation and every spectator's logical X/Z centralizer are checked. Wrong correction and spectator-changing mutations are rejected |
+| Actual Jones physical helper | Complete installed helper: 32 Y resets, 72 measurements, 85 Pauli frames and 73 source-record guards. GB254 exits normally after 104 measurement protocols, 38,818 C2 physical rows, C4 routing/lifetimes/bounds and P5 allocation. GB510 completed the same assertions with 74,995 rows, then was interrupted during optional scratch-text rendering; no normal-exit/export claim for that run. Both use an explicit three-block test placement, parent codespace inputs, ideal decoding and four independent preloaded T cells; no engine, paper layout, timing or VM result |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Full QEC/System/VM chain | Open; no full `.qec`, `.sysprog` or VM verdict |
 
 The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 
-The arbitrary-Pauli physical regressions, placement adapter and source-linked
-export were rerun at the 2026-10-18 executable checkpoint. Other physical results
+The arbitrary-Pauli physical regressions, placement adapter, new reset/frame
+checks and source-linked export were rerun at the 2026-10-18 executable
+checkpoint. The new complete Jones-helper regression also traverses the existing
+physical routing and allocation passes. Other physical results
 and logical-stage generation above remain evidence from the earlier checkpoint.
 
 All ten repository duplication-guard categories pass. The existing audit-layout
@@ -68,8 +74,11 @@ primitive has a checked coherent Lean theorem; the OCaml transformation and its
 resource relocation do not yet have a Lean pass certificate. The source's reserved
 Jones slot is not reused by the helper, so this lowering does not certify the exact
 published workspace. Equation-replay qubit/day results cannot be attributed to it.
-PBC transformation, maintained memory, shared-engine delivery and full physical
-scheduling remain open.
+One grounded helper call now has a conditional physical implementation; its
+four first-use T resets are discharged only by the explicit preloaded-state
+entry condition. This is not the shared engine's production or delivery
+protocol. PBC transformation, maintained memory, shared-engine delivery and full
+physical scheduling remain open.
 
 The source is a parameterized serial slice. Concrete RSA inputs, suitable primes,
 generators, discrete-log/CRT/ANF tables, approximation bounds and a composed
@@ -91,6 +100,7 @@ rates are insufficient to manufacture a complete deterministic machine contract.
 Reproduction entry points, using the repository OCaml 5 environment, are
 `map_inline_cases.exe`, `pinnacle_lookup_cases.exe`, `jones_toffoli_cases.exe`,
 `pinnacle_code_cases.exe --gadgets`, `pinnacle_pauli_cases.exe --full`,
+`pinnacle_pauli_cases.exe --jones-only --source PATH --jones-distance 16`,
 `export_pinnacle_codes.exe`, and `export_pinnacle_pauli.exe` under
 `compiler/analysis/system_sensitivity`. The semantic guide gives source generation
 and Lean build commands; the QEC guide gives export commands and precise scope.

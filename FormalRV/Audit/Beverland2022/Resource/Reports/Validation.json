@@ -110,13 +110,13 @@
     "status": "implemented_with_explicit_unresolved_boundaries",
     "delegated_static_T_sites": 28,
     "delegated_static_symbolic_rotation_sites": 1,
-    "remaining_static_data_quarters": 90,
+    "remaining_static_data_quarters": 84,
     "remaining_bodies": 13,
-    "regression_checks_passed": 49377,
-    "qppm_joined_utf8_bytes": 1790050,
-    "qppm_md5": "dde98f5b7f05fdca5cebde205ee7b395",
-    "qec_joined_utf8_bytes": 11477424,
-    "qec_md5": "1780a149a6ad2422ccf754b2690b425a",
+    "regression_checks_passed": 49882,
+    "qppm_joined_utf8_bytes": 1784789,
+    "qppm_md5": "445f2ddbebe821afe136322bd3a6ac7a",
+    "qec_joined_utf8_bytes": 11515879,
+    "qec_md5": "3d9a503464a9b406ef21beb95ba4288c",
     "qec_layout_obligations": 124,
     "quantified_table_preconditions_not_carried_to_qec": 7,
     "scope": "actual-source scoped primitive synthesis through ordinary QEC, exact regeneration, component and allocation controls; not full PSSPC packing, kernel-certified traversal, sampled paper execution or resource admission",
@@ -128,7 +128,7 @@
     "cost_scope": "conservative sum of alternative primitive items and outcome branches; not sampled paper cost",
     "new_admission_proof_boundary": "Literal-slot write refinement and selector traversal pass OCaml tests but are not certified by the existing whole-namespace Lean effect theorem",
     "source_effect_receipt": "SourceEffectsTests.log",
-    "contract_transport_boundary": "Rich table arithmetic is not fully projected and arbitrary program-level source assumptions have no QEC carrier; bounded quantification is supported",
+    "contract_transport_boundary": "33 readable program clauses carried by an opt-in ordinary entry gadget; seven unique rich source predicates are not projected. No proof that input clauses hold or general wrapper refinement theorem.",
     "adjacent_regressions": {
       "scoped_parents": "pass; both allocators; n=0,1,2,4 and overwrite refusal; 2340 relocation cases",
       "scoped_runtime_guards": "pass",
@@ -138,7 +138,22 @@
     "strict_elimination_exit_code": 2,
     "strict_elimination_receipt": "PSSPCStrictRefusal.log",
     "system_lowering_receipt": "PSSPCSystemRefusal.log",
-    "qec_generation_exact_byte_comparison": "not run; successful generation is recorded separately"
+    "qec_generation_exact_byte_comparison": "pass: independently regenerated using the same flags; shared-reader joined installed stage compared byte-for-byte with fc.exe /b, exit 0",
+    "qec_sha256": "b40e8192b201e16b5b1a29c1c4cf8e226bad5d4a87a4fd0b497d2f00960604e1",
+    "qec_driver": "prepare_qec --code surface --distance 13 --requires --entry-contract",
+    "materialization_boundaries": {
+      "region exit": 17,
+      "symbolic wire separation is unresolved": 1,
+      "call boundary": 2
+    },
+    "entry_contract": {
+      "carrier": "qecEntryContract0",
+      "readable_program_clauses": 33,
+      "new_syntax": false,
+      "exact_expanded_system_ir_tests": "pass for Chain and R1; preparations, record overwrite/parity, inherited ancilla and loop scopes, nested shifted calls",
+      "receipt": "EntryContractTests.log",
+      "formal_refinement": "not established; wrapper adds a call/fuel level"
+    }
   },
   "system_lowering": {
     "status": "refused",
@@ -179,23 +194,37 @@
       "vm_reexecuted": false,
       "new_roots": "separately inspected for the same organization"
     },
-    "physical_regressions": "retained earlier checkpoint results; not rerun for this Lean checkpoint"
+    "physical_regressions": "Beverland frame/helper and entry-contract checks rerun; Pinnacle primitive and Jones helper checks recorded in its own report. No new Lean build or full-paper VM run."
   },
   "public_input_contract_probe": {
     "captured_on": "2026-10-18",
     "driver": "check_qec_requires",
     "stage": "Resource/Inputs/PSSPC/Beverland2022.qec",
-    "stage_joined_md5": "1780a149a6ad2422ccf754b2690b425a",
+    "stage_joined_md5": "3d9a503464a9b406ef21beb95ba4288c",
     "supplied_inputs": {
-      "bits": 2048
+      "bits": 2048,
+      "g": 7,
+      "wExp": 5,
+      "wMul": 5
     },
-    "scope": "Minimal partial-input diagnostic of retained QEC contracts, not exhaustive use of all public evidence or a paper-point instantiation. Missing inputs are not filled.",
+    "scope": "Partial probe with four disclosed native-integer scalars; the known RSA modulus exceeds this evaluator. Missing algorithm and machine inputs remain unbound; not a sampled execution or complete source-contract discharge.",
     "exit_code": 3,
-    "hold": 50,
+    "hold": 55,
     "fail": 0,
-    "not_decidable": 234,
+    "not_decidable": 262,
     "program_requires_present": false,
     "source_contract_transport_complete": false,
-    "receipt": "PublicRequires.log"
+    "receipt": "PublicRequires.log",
+    "readable_entry_clauses_carried": 33,
+    "entry_carrier": "qecEntryContract0",
+    "negative_control": {
+      "change": "bits=2047; other three bindings unchanged",
+      "exit_code": 1,
+      "hold": 54,
+      "fail": 1,
+      "not_decidable": 262,
+      "failed_clause": "bits = 2048",
+      "receipt": "PublicRequires.log"
+    }
   }
 }

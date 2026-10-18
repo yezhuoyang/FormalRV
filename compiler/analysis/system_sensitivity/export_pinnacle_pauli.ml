@@ -50,10 +50,38 @@ let source_frontier path text file (frontier:P.measurement_frontier) =
       "Logical Q/Anc locations need an explicit architecture allocation; none is inferred by this inventory";
       "Symbolic quantum operands and record-selected factors are not lowered by the current GB adapter";
       "Nonconsecutive active blocks need a disclosed transport/bridge protocol";
-      "Controls, calls, frames, state preparations and rotations are inventoried but not composed into a GB physical program";
+      "The whole workload is not composed into a GB physical program; the Jones component emitter handles its Y preparations, measurements, frames and guards under explicit entry conditions";
       "Resident shared-block engine and memory access protocols are not implemented by detached encoded-state factory contracts";
       "No complete paper machine services, noisy decoder or circuit-level fault-tolerance certificate are supplied"];
     "complete_physical_program",`Bool false;"resource_vm_verdict",`Null]
+
+let source_jones_contract path text file =
+  let g=match Qppm_ast.find_gadget file Jones_toffoli.helper_name with
+    | Some g->g|None->invalid_arg "Pinnacle source has no Jones helper" in
+  let contract=P.jones_preloaded_contract g in
+  `Assoc[
+    "program",`String path;"program_joined_md5",`String(Digest.to_hex(Digest.string text));
+    "gadget",`String g.gname;"parameters",strings g.gparams;
+    "source_yplus_preparations",`Int contract.y_preparations;
+    "source_t_preparation_cells",`List(List.map(fun i->`Int i)contract.t_inputs);
+    "source_measurements",`Int contract.source_measurements;
+    "source_frames",`Int contract.source_frames;"source_record_guards",`Int contract.source_guards;
+    "private_record_width",`Int contract.private_record_width;
+    "source_admission",strings[
+      "Every source operation belongs to the supported preparation/measurement/frame/positive-record-guard sequence";
+      "Every private record read is dominated by its unique source measurement";
+      "Every Anc use is dominated by source preparation";
+      "Every supplied T reset is unconditional and the first use of its distinct source cell"];
+    "physical_emitter",`String "Pinnacle_pauli.lower_jones_call";
+    "required_entry_conditions",strings[
+      "Explicit natural call arguments and source data-map shift, with distinct data operands";
+      "Explicit injective Q/Anc-cell allocation to actual GB logical labels; every measurement has contiguous active blocks";
+      "Allocated parent GB blocks are in their codespaces";
+      "Exactly the listed source T cells initially contain independent logical |T> states; their preparation and idle maintenance are external obligations";
+      "Ideal cycle-compatible decoded check outcomes; no noisy-decoder or extraction fault-tolerance theorem"];
+    "lowering",`String "YPlus is measured logical Y followed by a conditional logical X correction; Pauli frames use the declared normalizer; source guards and privately scoped M cells are retained; each physical protocol uses fresh quantum and record group names";
+    "paper_placement_supplied",`Bool false;"magic_engine_implemented",`Bool false;
+    "scope",`String "Source-linked conditional helper interface. Executable allocation examples remain compiler regressions; this report supplies no synthetic paper layout, machine timing, full QEC stage or VM verdict."]
 
 let source_readout path text (frontier:P.measurement_frontier) =
   let site=match List.find_opt(fun(s:P.measurement_site)->s.owner="gQftStage" &&
@@ -75,13 +103,13 @@ let source_readout path text (frontier:P.measurement_frontier) =
 
 let () =
   if Array.length Sys.argv<>2 && Array.length Sys.argv<>3 then invalid_arg "export_pinnacle_pauli OUTPUT.json [PINNACLE.qppm]";
-  let frontier,readout=if Array.length Sys.argv=3 then begin
+  let frontier,readout,jones=if Array.length Sys.argv=3 then begin
     let path=Sys.argv.(2) in
     let text=Artifact_io.read_file path in
     let file=Qppm_parse.parse_file text in
     let frontier=P.measurement_frontier file in
-    source_frontier path text file frontier,source_readout path text frontier
-  end else `Null,`Null in
+    source_frontier path text file frontier,source_readout path text frontier,source_jones_contract path text file
+  end else `Null,`Null,`Null in
   let cases=List.map(fun distance->
     let c=Pinnacle.code distance in
     let logical={Code.negative=true;sites=[0,Code.PY;c.k/2,Code.PY]} in
@@ -95,11 +123,12 @@ let () =
       "distance_thresholded_cut_bound",`String "Every cut has boundary >= min(side size, complement size, parent distance), by checked cyclic graph transport, finite chain-size dynamic programming and contraction";
       "distance_preservation_of_composed_graph",`String "not certified";
       "physical_unit",`String(Sysc_ir.unit_pretty unit_)]) [10;16;24] in
-  let json=`Assoc["schema",`String "pinnacle-arbitrary-pauli-v2";
+  let json=`Assoc["schema",`String "pinnacle-arbitrary-pauli-v3";
     "source",`String "arXiv:2511.15989v1 II.2.2 and arXiv:2602.11457v2 processing blocks";
     "scope",`String "Existing physical IR, ideal codespace input, cycle-compatible decoded readouts; no circuit-noise, real-time decoder, complete engine, full-program or VM theorem";
     "bridge_topology",`String "Explicit chain implementation of the paper's bridging/merging recipe: one perfect matching between adjacent seed gadgets; overlaps contracted after bridging; parallel edges and loops retained";
     "actual_source_frontier",frontier;
     "actual_source_readout",readout;
+    "actual_jones_helper_contract",jones;
     "cases",`List cases] in
   let out=open_out_bin Sys.argv.(1) in Yojson.Safe.pretty_to_channel out json;output_char out '\n';close_out out
