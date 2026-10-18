@@ -183,3 +183,10 @@
  (modules jacinto_cases)
  (modes byte exe)
  (libraries finite_service_sensitivity))
+
+(test
+ (name jacinto_source_cases)
+ (modules jacinto_source_cases)
+ (modes byte exe)
+ (libraries finite_service_sensitivity formalrv_compile)
+ (deps (universe)))

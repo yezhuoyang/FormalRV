@@ -1,0 +1,3 @@
+spec jcCosetInit:
+  resource   { meas: nc·(6+(24+(nL-1-1)·48+12+(nL-2)·33+19)+7+(6+(nL-1)·36+(nL-1)·25+6)), frame: nc·(6+(30+(nL-1-1)·62+16+(nL-2)·42+23)+6+(1+(8+(nL-1)·48+(1+(nL-1)·33)+8))), magicT: nc·(1+(nL-1-1)+(nL-1)), synthEps: 0 }
+

@@ -1,0 +1,3 @@
+spec jcScUncompute:
+  resource   { meas: (nL-2)·33, frame: (nL-2)·42, magicT: 0, synthEps: 0 }
+

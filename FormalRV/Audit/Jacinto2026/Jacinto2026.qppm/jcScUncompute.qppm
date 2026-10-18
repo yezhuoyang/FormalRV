@@ -1,0 +1,129 @@
+gadget jcScUncompute(nL, kc, ctl, zB, cB, cb):
+  for 0 <= mapLocal30 < nL-2:
+    prepare |Y+> -> anc[0+0+mapLocal30·16+0]
+    measure Z q[cB+nL-3-mapLocal30] X q[cB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+0] -> m[mapLocal30·32]
+    measure X anc[0+0+mapLocal30·16+0] -> m[mapLocal30·32+1]
+    when m[mapLocal30·32]:
+      frame Z q[cB+nL-3-mapLocal30] X q[cB+nL-2-mapLocal30]
+    when m[mapLocal30·32+1]:
+      frame Z q[cB+nL-3-mapLocal30] X q[cB+nL-2-mapLocal30]
+    prepare |Y+> -> anc[0+0+mapLocal30·16+1]
+    measure Z q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+1] -> m[mapLocal30·32+2]
+    measure X anc[0+0+mapLocal30·16+1] -> m[mapLocal30·32+2+1]
+    when m[mapLocal30·32+2]:
+      frame Z q[cB+nL-3-mapLocal30]
+    when m[mapLocal30·32+2+1]:
+      frame Z q[cB+nL-3-mapLocal30]
+    frame Z q[cB+nL-3-mapLocal30]
+    prepare |Y+> -> anc[0+0+mapLocal30·16+2]
+    measure X q[cB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+2] -> m[mapLocal30·32+4]
+    measure X anc[0+0+mapLocal30·16+2] -> m[mapLocal30·32+4+1]
+    when m[mapLocal30·32+4]:
+      frame X q[cB+nL-2-mapLocal30]
+    when m[mapLocal30·32+4+1]:
+      frame X q[cB+nL-2-mapLocal30]
+    frame X q[cB+nL-2-mapLocal30]
+    if (kc >> nL-2-mapLocal30) % 2 = 1:
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+0]
+      measure Z q[ctl] X q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+3+0] -> m[mapLocal30·32+6]
+      measure X anc[0+0+mapLocal30·16+3+0] -> m[mapLocal30·32+6+1]
+      when m[mapLocal30·32+6]:
+        frame Z q[ctl] X q[cB+nL-3-mapLocal30]
+      when m[mapLocal30·32+6+1]:
+        frame Z q[ctl] X q[cB+nL-3-mapLocal30]
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+1]
+      measure Z q[ctl] Z anc[0+0+mapLocal30·16+3+1] -> m[mapLocal30·32+6+2]
+      measure X anc[0+0+mapLocal30·16+3+1] -> m[mapLocal30·32+6+2+1]
+      when m[mapLocal30·32+6+2]:
+        frame Z q[ctl]
+      when m[mapLocal30·32+6+2+1]:
+        frame Z q[ctl]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+2]
+      measure X q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+3+2] -> m[mapLocal30·32+6+4]
+      measure X anc[0+0+mapLocal30·16+3+2] -> m[mapLocal30·32+6+4+1]
+      when m[mapLocal30·32+6+4]:
+        frame X q[cB+nL-3-mapLocal30]
+      when m[mapLocal30·32+6+4+1]:
+        frame X q[cB+nL-3-mapLocal30]
+      frame X q[cB+nL-3-mapLocal30]
+    prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+0]
+    measure Z q[cB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))]
+    measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+1]
+    when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))]:
+      frame Z q[cB+nL-2-mapLocal30]
+    when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+1]:
+      frame Z q[cB+nL-2-mapLocal30]
+    prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+1]
+    measure X q[cB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+1] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+2]
+    measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+1] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+2+1]
+    when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+2]:
+      frame X q[cB+nL-2-mapLocal30]
+    when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+2+1]:
+      frame X q[cB+nL-2-mapLocal30]
+    prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+2]
+    measure Z q[cB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+2] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+4]
+    measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+2] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+4+1]
+    when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+4]:
+      frame Z q[cB+nL-2-mapLocal30]
+    when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+4+1]:
+      frame Z q[cB+nL-2-mapLocal30]
+    measure Z q[cB+nL-2-mapLocal30] -> c[cb+mapLocal30]
+    when c[cb+mapLocal30]:
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+0]
+      measure Z q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6]
+      measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+1]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6]:
+        frame Z q[cB+nL-3-mapLocal30]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+1]:
+        frame Z q[cB+nL-3-mapLocal30]
+      frame Z q[cB+nL-3-mapLocal30]
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+1]
+      measure Z q[zB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+1] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+2]
+      measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+1] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+2+1]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+2]:
+        frame Z q[zB+nL-2-mapLocal30]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+2+1]:
+        frame Z q[zB+nL-2-mapLocal30]
+      frame Z q[zB+nL-2-mapLocal30]
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+2]
+      measure Z q[cB+nL-3-mapLocal30] Z q[zB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+2] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+4]
+      measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+2] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+4+1]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+4]:
+        frame Z q[cB+nL-3-mapLocal30] Z q[zB+nL-2-mapLocal30]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+4+1]:
+        frame Z q[cB+nL-3-mapLocal30] Z q[zB+nL-2-mapLocal30]
+      frame X q[cB+nL-2-mapLocal30]
+    if (kc >> nL-2-mapLocal30) % 2 = 1:
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+0]
+      measure Z q[ctl] X q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6]
+      measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+0] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+1]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6]:
+        frame Z q[ctl] X q[cB+nL-3-mapLocal30]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+1]:
+        frame Z q[ctl] X q[cB+nL-3-mapLocal30]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+1]
+      measure X q[cB+nL-3-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+1] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+2]
+      measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+1] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+2+1]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+2]:
+        frame X q[cB+nL-3-mapLocal30]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+2+1]:
+        frame X q[cB+nL-3-mapLocal30]
+      frame X q[cB+nL-3-mapLocal30]
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+2]
+      measure Z q[ctl] X q[zB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+2] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+4]
+      measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+2] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+4+1]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+4]:
+        frame Z q[ctl] X q[zB+nL-2-mapLocal30]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+4+1]:
+        frame Z q[ctl] X q[zB+nL-2-mapLocal30]
+      prepare |Y+> -> anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+3]
+      measure X q[zB+nL-2-mapLocal30] Z anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+3] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+6]
+      measure X anc[0+0+mapLocal30·16+3+3+(0+0+mapLocal30·16+3+0-(0+0+mapLocal30·16+3))+3+0+3+0+3] -> m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+6+1]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+6]:
+        frame X q[zB+nL-2-mapLocal30]
+      when m[mapLocal30·32+6+6+(mapLocal30·32+6-(mapLocal30·32+6))+6+6+6+1]:
+        frame X q[zB+nL-2-mapLocal30]
+      frame X q[zB+nL-2-mapLocal30]
+

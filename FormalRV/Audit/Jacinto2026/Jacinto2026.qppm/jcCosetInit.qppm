@@ -1,0 +1,50 @@
+gadget jcCosetInit(nL, nc, nn, zB, ctl, cB, cb):
+  for 0 <= mapLocal28 < nc:
+    prepare |Y+> -> anc[0+0+mapLocal28·6+0]
+    measure Z q[ctl] Z anc[0+0+mapLocal28·6+0] -> m[mapLocal28·12]
+    measure X anc[0+0+mapLocal28·6+0] -> m[mapLocal28·12+1]
+    when m[mapLocal28·12]:
+      frame Z q[ctl]
+    when m[mapLocal28·12+1]:
+      frame Z q[ctl]
+    prepare |Y+> -> anc[0+0+mapLocal28·6+1]
+    measure X q[ctl] Z anc[0+0+mapLocal28·6+1] -> m[mapLocal28·12+2]
+    measure X anc[0+0+mapLocal28·6+1] -> m[mapLocal28·12+2+1]
+    when m[mapLocal28·12+2]:
+      frame X q[ctl]
+    when m[mapLocal28·12+2+1]:
+      frame X q[ctl]
+    prepare |Y+> -> anc[0+0+mapLocal28·6+2]
+    measure Z q[ctl] Z anc[0+0+mapLocal28·6+2] -> m[mapLocal28·12+4]
+    measure X anc[0+0+mapLocal28·6+2] -> m[mapLocal28·12+4+1]
+    when m[mapLocal28·12+4]:
+      frame Z q[ctl]
+    when m[mapLocal28·12+4+1]:
+      frame Z q[ctl]
+    jcScCtrlAddConst(nL, (2^(mapLocal28)·nn) mod 2^(nL), ctl, zB, cB, cb+mapLocal28·(2·nL)) @ id()
+    prepare |Y+> -> anc[0+0+mapLocal28·6+3+0]
+    measure Z q[ctl] Z anc[0+0+mapLocal28·6+3+0] -> m[mapLocal28·12+6]
+    measure X anc[0+0+mapLocal28·6+3+0] -> m[mapLocal28·12+6+1]
+    when m[mapLocal28·12+6]:
+      frame Z q[ctl]
+    when m[mapLocal28·12+6+1]:
+      frame Z q[ctl]
+    prepare |Y+> -> anc[0+0+mapLocal28·6+3+1]
+    measure X q[ctl] Z anc[0+0+mapLocal28·6+3+1] -> m[mapLocal28·12+6+2]
+    measure X anc[0+0+mapLocal28·6+3+1] -> m[mapLocal28·12+6+2+1]
+    when m[mapLocal28·12+6+2]:
+      frame X q[ctl]
+    when m[mapLocal28·12+6+2+1]:
+      frame X q[ctl]
+    prepare |Y+> -> anc[0+0+mapLocal28·6+3+2]
+    measure Z q[ctl] Z anc[0+0+mapLocal28·6+3+2] -> m[mapLocal28·12+6+4]
+    measure X anc[0+0+mapLocal28·6+3+2] -> m[mapLocal28·12+6+4+1]
+    when m[mapLocal28·12+6+4]:
+      frame Z q[ctl]
+    when m[mapLocal28·12+6+4+1]:
+      frame Z q[ctl]
+    measure Z q[ctl] -> c[cb+mapLocal28·(2·nL)+nL-1]
+    when c[cb+mapLocal28·(2·nL)+nL-1]:
+      frame X q[ctl]
+      jcScComparePhase(nL, (2^(mapLocal28)·nn) mod 2^(nL), zB, cB, cb+mapLocal28·(2·nL)+nL) @ id()
+

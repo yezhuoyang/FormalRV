@@ -1,0 +1,26 @@
+gadget jcScComparePhase[q: dim, c: cb + nL - 1](nL, y, xB, cB, cb):
+  if ((2^nL - y) >> 0) % 2 = 1:
+    CX(xB, cB)
+  for 1 ≤ i < nL:
+    CX(cB + i - 1, xB + i)
+    if ((2^nL - y) >> i) % 2 = 1:
+      X(cB + i - 1)
+    CCX(cB + i - 1, xB + i, cB + i)
+    if ((2^nL - y) >> i) % 2 = 1:
+      X(cB + i - 1)
+    CX(cB + i - 1, cB + i)
+  Z(cB + nL - 1)
+  for 0 ≤ k < nL - 1:
+    CX(cB + nL - 2 - k, cB + nL - 1 - k)
+    if ((2^nL - y) >> (nL - 1 - k)) % 2 = 1:
+      X(cB + nL - 2 - k)
+    H(cB + nL - 1 - k)
+    measure cB + nL - 1 - k ↦ c[cb + k]
+    when c[cb + k]:
+      CZ(cB + nL - 2 - k, xB + nL - 1 - k)
+      X(cB + nL - 1 - k)
+    if ((2^nL - y) >> (nL - 1 - k)) % 2 = 1:
+      X(cB + nL - 2 - k)
+    CX(cB + nL - 2 - k, xB + nL - 1 - k)
+  if ((2^nL - y) >> 0) % 2 = 1:
+    CX(xB, cB)

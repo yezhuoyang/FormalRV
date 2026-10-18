@@ -1,0 +1,24 @@
+gadget hadamards(base, n):
+  for 0 <= mapLocal0 < n:
+    prepare |Y+> -> anc[0+0+mapLocal0·3+0]
+    measure Z q[base+mapLocal0] Z anc[0+0+mapLocal0·3+0] -> m[mapLocal0·6]
+    measure X anc[0+0+mapLocal0·3+0] -> m[mapLocal0·6+1]
+    when m[mapLocal0·6]:
+      frame Z q[base+mapLocal0]
+    when m[mapLocal0·6+1]:
+      frame Z q[base+mapLocal0]
+    prepare |Y+> -> anc[0+0+mapLocal0·3+1]
+    measure X q[base+mapLocal0] Z anc[0+0+mapLocal0·3+1] -> m[mapLocal0·6+2]
+    measure X anc[0+0+mapLocal0·3+1] -> m[mapLocal0·6+2+1]
+    when m[mapLocal0·6+2]:
+      frame X q[base+mapLocal0]
+    when m[mapLocal0·6+2+1]:
+      frame X q[base+mapLocal0]
+    prepare |Y+> -> anc[0+0+mapLocal0·3+2]
+    measure Z q[base+mapLocal0] Z anc[0+0+mapLocal0·3+2] -> m[mapLocal0·6+4]
+    measure X anc[0+0+mapLocal0·3+2] -> m[mapLocal0·6+4+1]
+    when m[mapLocal0·6+4]:
+      frame Z q[base+mapLocal0]
+    when m[mapLocal0·6+4+1]:
+      frame Z q[base+mapLocal0]
+

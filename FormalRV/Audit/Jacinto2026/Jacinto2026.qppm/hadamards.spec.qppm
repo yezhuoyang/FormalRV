@@ -1,0 +1,9 @@
+spec hadamards:
+  ∀α .
+  requires  0 < n  ∧  base + n ≤ dim
+  assumes   {{ Σ z < 2^dim . α(z) * |setReg(z, base, n, 0)⟩_q[0, dim) }}
+  ensures   {{ Σ z < 2^dim . (Σ e < 2^n .
+  (α(z) * (1/sqrt(2^n))) * |setReg(z, base, n, e)⟩_q[0, dim)) }}
+  outcomes  none
+  resource   { meas: n·6, frame: n·6, magicT: 0, synthEps: 0 }
+

@@ -187,12 +187,5 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog, FormalRV/Audit/GidneyEkera2021/{README.md,Resource/README.md}, FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, FormalRV/Audit/GidneyEkera2021/Resource/{Sensitivity,Tools/gap_study}/**, FormalRV/Audit/GidneyEkera2021/Resource/Reports/{GapStudy_2026_10_08,PaperPoint,SENSITIVITY_2026_10_15.md}/**, scripts/regenerate_paper_listings.py (the GE2021 entry)",
   "since": "2026-10-15"
- },
- {
-  "session": "audit-two-more-papers (claude, branch audit/two-more-papers, 2026-10-17)",
-  "lane": "two new paper audits chosen by screening: Zhou et al. 2025 (arXiv:2505.15907, transversal neutral-atom RSA-2048; logical layer is GE2021 arithmetic at new parameters) and Jacinto-Gouzien-Sangouard 2026 (arXiv:2504.08891v2, RSA-2048 on networked surface-code processors)",
-  "rule": "in flight: do not move, rename or delete",
-  "paths": "FormalRV/Audit/{Zhou2025,Jacinto2026}/**, FormalRV/Targets/{Zhou2025,Jacinto2026}.lean, compiler/_scratch/two-papers-20261017/**",
-  "since": "2026-10-17"
  }
 ]

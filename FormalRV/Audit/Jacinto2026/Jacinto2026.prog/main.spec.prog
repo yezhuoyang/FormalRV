@@ -1,0 +1,23 @@
+spec jacinto2026:
+  requires bits = 2048 ∧ wExp = 5 ∧ wMul = 5 ∧ 0 < cm ∧ jL = bits + cm
+           ∧ W = bits ∧ tSize = 2^(wExp + wMul)
+           ∧ ehM = 1023 ∧ ehL = 1003 ∧ nA = ehL + ehM
+           ∧ numMults = ceilDiv(nA + ehL, wExp) ∧ numWin = numMults
+           ∧ numWinMul = ceilDiv(jL, wMul)
+           ∧ numFullExp + 1 = numMults ∧ numFullMul + 1 = numWinMul
+           ∧ stepRec = (2^(wExp + wMul) - 2) + (jL - 1) + bits + (2^wExp - 1) + (2^wMul - 2)
+           ∧ initRec = cm*(2*jL)
+           ∧ windowRecords = 2*numWinMul*stepRec
+           ∧ readBase = 2*initRec + numMults*windowRecords
+           ∧ recSlots = readBase + nA + ehL
+           ∧ expWire + wExp ≤ aBase ∧ aBase + jL ≤ bBase ∧ bBase + jL ≤ cBase
+           ∧ tBase = cBase + jL - 1
+           ∧ tBase + bits + recSlots ≤ dim
+           ∧ N%2 = 1 ∧ N < 2^bits
+           ∧ 1 < g ∧ g < N ∧ 0 < gInv ∧ gInv < N ∧ g*gInv%N = 1
+           ∧ (∀ m < numMults . ∀ pass < 2 . ∀ k < numWinMul . ∀ a < tSize .
+                T[((2*m + pass)*numWinMul + k)*tSize + a]
+                  = geTableValue(bits, N, g, gInv, wExp, wMul, bits, jL,
+                                 nA, nA + ehL, m, pass, k, a))
+
+

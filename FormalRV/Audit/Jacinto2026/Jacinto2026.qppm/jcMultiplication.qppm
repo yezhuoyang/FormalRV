@@ -1,0 +1,5 @@
+gadget jcMultiplication(m, cnt, cb):
+  hadamards(expWire, cnt) @ id()
+  jcMultiplyAdd(m, 0, cb) @ id()
+  jcMultiplyAdd(m, 1, cb+numWinMul·stepRec) @ id()
+

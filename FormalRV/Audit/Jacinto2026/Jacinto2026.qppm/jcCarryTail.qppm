@@ -1,0 +1,222 @@
+gadget jcCarryTail(nn, nL, yB, cB, cb):
+  for nn <= mapLocal15 < nL-1:
+    prepare |Y+> -> anc[0+0+(mapLocal15-nn)·16+0]
+    measure Z q[cB+mapLocal15-1] X q[yB+mapLocal15] Z anc[0+0+(mapLocal15-nn)·16+0] -> m[(mapLocal15-nn)·32]
+    measure X anc[0+0+(mapLocal15-nn)·16+0] -> m[(mapLocal15-nn)·32+1]
+    when m[(mapLocal15-nn)·32]:
+      frame Z q[cB+mapLocal15-1] X q[yB+mapLocal15]
+    when m[(mapLocal15-nn)·32+1]:
+      frame Z q[cB+mapLocal15-1] X q[yB+mapLocal15]
+    frame Z q[cB+mapLocal15-1]
+    prepare |Y+> -> anc[0+0+(mapLocal15-nn)·16+1]
+    measure X q[yB+mapLocal15] Z anc[0+0+(mapLocal15-nn)·16+1] -> m[(mapLocal15-nn)·32+2]
+    measure X anc[0+0+(mapLocal15-nn)·16+1] -> m[(mapLocal15-nn)·32+2+1]
+    when m[(mapLocal15-nn)·32+2]:
+      frame X q[yB+mapLocal15]
+    when m[(mapLocal15-nn)·32+2+1]:
+      frame X q[yB+mapLocal15]
+    frame X q[yB+mapLocal15]
+    prepare |CCZ> -> anc[0+0+(mapLocal15-nn)·16+2]
+    measure Z q[cB+mapLocal15-1] Z anc[(mapLocal15-nn)·16+2] -> m[(mapLocal15-nn)·32+4]
+    measure Z q[yB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+1] -> m[(mapLocal15-nn)·32+4+1]
+    measure X q[cB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+2] -> m[(mapLocal15-nn)·32+4+2]
+    measure X anc[(mapLocal15-nn)·16+2] -> m[(mapLocal15-nn)·32+4+3]
+    measure X anc[(mapLocal15-nn)·16+2+1] -> m[(mapLocal15-nn)·32+4+4]
+    measure X anc[(mapLocal15-nn)·16+2+2] -> m[(mapLocal15-nn)·32+4+5]
+    when m[(mapLocal15-nn)·32+4+3]:
+      frame Z q[cB+mapLocal15-1]
+    when m[(mapLocal15-nn)·32+4+4]:
+      frame Z q[yB+mapLocal15]
+    when m[(mapLocal15-nn)·32+4+5]:
+      frame X q[cB+mapLocal15]
+    when m[(mapLocal15-nn)·32+4]:
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+3]
+      measure Z q[yB+mapLocal15] X q[cB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+3] -> m[(mapLocal15-nn)·32+4+6]
+      measure X anc[(mapLocal15-nn)·16+2+3] -> m[(mapLocal15-nn)·32+4+6+1]
+      when m[(mapLocal15-nn)·32+4+6]:
+        frame Z q[yB+mapLocal15] X q[cB+mapLocal15]
+      when m[(mapLocal15-nn)·32+4+6+1]:
+        frame Z q[yB+mapLocal15] X q[cB+mapLocal15]
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+3+1]
+      measure Z q[yB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+3+1] -> m[(mapLocal15-nn)·32+4+6+2]
+      measure X anc[(mapLocal15-nn)·16+2+3+1] -> m[(mapLocal15-nn)·32+4+6+2+1]
+      when m[(mapLocal15-nn)·32+4+6+2]:
+        frame Z q[yB+mapLocal15]
+      when m[(mapLocal15-nn)·32+4+6+2+1]:
+        frame Z q[yB+mapLocal15]
+      frame Z q[yB+mapLocal15]
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+3+2]
+      measure X q[cB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+3+2] -> m[(mapLocal15-nn)·32+4+6+4]
+      measure X anc[(mapLocal15-nn)·16+2+3+2] -> m[(mapLocal15-nn)·32+4+6+4+1]
+      when m[(mapLocal15-nn)·32+4+6+4]:
+        frame X q[cB+mapLocal15]
+      when m[(mapLocal15-nn)·32+4+6+4+1]:
+        frame X q[cB+mapLocal15]
+      frame X q[cB+mapLocal15]
+    when m[(mapLocal15-nn)·32+4+1]:
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+6]
+      measure Z q[cB+mapLocal15-1] X q[cB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+6] -> m[(mapLocal15-nn)·32+4+12]
+      measure X anc[(mapLocal15-nn)·16+2+6] -> m[(mapLocal15-nn)·32+4+12+1]
+      when m[(mapLocal15-nn)·32+4+12]:
+        frame Z q[cB+mapLocal15-1] X q[cB+mapLocal15]
+      when m[(mapLocal15-nn)·32+4+12+1]:
+        frame Z q[cB+mapLocal15-1] X q[cB+mapLocal15]
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+6+1]
+      measure Z q[cB+mapLocal15-1] Z anc[(mapLocal15-nn)·16+2+6+1] -> m[(mapLocal15-nn)·32+4+12+2]
+      measure X anc[(mapLocal15-nn)·16+2+6+1] -> m[(mapLocal15-nn)·32+4+12+2+1]
+      when m[(mapLocal15-nn)·32+4+12+2]:
+        frame Z q[cB+mapLocal15-1]
+      when m[(mapLocal15-nn)·32+4+12+2+1]:
+        frame Z q[cB+mapLocal15-1]
+      frame Z q[cB+mapLocal15-1]
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+6+2]
+      measure X q[cB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+6+2] -> m[(mapLocal15-nn)·32+4+12+4]
+      measure X anc[(mapLocal15-nn)·16+2+6+2] -> m[(mapLocal15-nn)·32+4+12+4+1]
+      when m[(mapLocal15-nn)·32+4+12+4]:
+        frame X q[cB+mapLocal15]
+      when m[(mapLocal15-nn)·32+4+12+4+1]:
+        frame X q[cB+mapLocal15]
+      frame X q[cB+mapLocal15]
+    when m[(mapLocal15-nn)·32+4+2]:
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+9]
+      measure Z q[cB+mapLocal15-1] Z anc[(mapLocal15-nn)·16+2+9] -> m[(mapLocal15-nn)·32+4+18]
+      measure X anc[(mapLocal15-nn)·16+2+9] -> m[(mapLocal15-nn)·32+4+18+1]
+      when m[(mapLocal15-nn)·32+4+18]:
+        frame Z q[cB+mapLocal15-1]
+      when m[(mapLocal15-nn)·32+4+18+1]:
+        frame Z q[cB+mapLocal15-1]
+      frame Z q[cB+mapLocal15-1]
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+9+1]
+      measure Z q[yB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+9+1] -> m[(mapLocal15-nn)·32+4+18+2]
+      measure X anc[(mapLocal15-nn)·16+2+9+1] -> m[(mapLocal15-nn)·32+4+18+2+1]
+      when m[(mapLocal15-nn)·32+4+18+2]:
+        frame Z q[yB+mapLocal15]
+      when m[(mapLocal15-nn)·32+4+18+2+1]:
+        frame Z q[yB+mapLocal15]
+      frame Z q[yB+mapLocal15]
+      prepare |Y+> -> anc[(mapLocal15-nn)·16+2+9+2]
+      measure Z q[cB+mapLocal15-1] Z q[yB+mapLocal15] Z anc[(mapLocal15-nn)·16+2+9+2] -> m[(mapLocal15-nn)·32+4+18+4]
+      measure X anc[(mapLocal15-nn)·16+2+9+2] -> m[(mapLocal15-nn)·32+4+18+4+1]
+      when m[(mapLocal15-nn)·32+4+18+4]:
+        frame Z q[cB+mapLocal15-1] Z q[yB+mapLocal15]
+      when m[(mapLocal15-nn)·32+4+18+4+1]:
+        frame Z q[cB+mapLocal15-1] Z q[yB+mapLocal15]
+    when m[(mapLocal15-nn)·32+4]:
+      when m[(mapLocal15-nn)·32+4+1]:
+        frame X q[cB+mapLocal15]
+    when m[(mapLocal15-nn)·32+4]:
+      when m[(mapLocal15-nn)·32+4+2]:
+        frame Z q[yB+mapLocal15]
+    when m[(mapLocal15-nn)·32+4+1]:
+      when m[(mapLocal15-nn)·32+4+2]:
+        frame Z q[cB+mapLocal15-1]
+    prepare |Y+> -> anc[0+0+(mapLocal15-nn)·16+14]
+    measure Z q[cB+mapLocal15-1] X q[cB+mapLocal15] Z anc[0+0+(mapLocal15-nn)·16+14] -> m[(mapLocal15-nn)·32+28]
+    measure X anc[0+0+(mapLocal15-nn)·16+14] -> m[(mapLocal15-nn)·32+28+1]
+    when m[(mapLocal15-nn)·32+28]:
+      frame Z q[cB+mapLocal15-1] X q[cB+mapLocal15]
+    when m[(mapLocal15-nn)·32+28+1]:
+      frame Z q[cB+mapLocal15-1] X q[cB+mapLocal15]
+    prepare |Y+> -> anc[0+0+(mapLocal15-nn)·16+15]
+    measure X q[cB+mapLocal15] Z anc[0+0+(mapLocal15-nn)·16+15] -> m[(mapLocal15-nn)·32+30]
+    measure X anc[0+0+(mapLocal15-nn)·16+15] -> m[(mapLocal15-nn)·32+30+1]
+    when m[(mapLocal15-nn)·32+30]:
+      frame X q[cB+mapLocal15]
+    when m[(mapLocal15-nn)·32+30+1]:
+      frame X q[cB+mapLocal15]
+    frame X q[cB+mapLocal15]
+  prepare |Y+> -> anc[0+0+(nL-1-nn)·16+0]
+  measure Z q[cB+nL-2] X q[yB+nL-1] Z anc[0+0+(nL-1-nn)·16+0] -> m[(nL-1-nn)·32]
+  measure X anc[0+0+(nL-1-nn)·16+0] -> m[(nL-1-nn)·32+1]
+  when m[(nL-1-nn)·32]:
+    frame Z q[cB+nL-2] X q[yB+nL-1]
+  when m[(nL-1-nn)·32+1]:
+    frame Z q[cB+nL-2] X q[yB+nL-1]
+  prepare |Y+> -> anc[0+0+(nL-1-nn)·16+1]
+  measure Z q[cB+nL-2] Z anc[0+0+(nL-1-nn)·16+1] -> m[(nL-1-nn)·32+2]
+  measure X anc[0+0+(nL-1-nn)·16+1] -> m[(nL-1-nn)·32+2+1]
+  when m[(nL-1-nn)·32+2]:
+    frame Z q[cB+nL-2]
+  when m[(nL-1-nn)·32+2+1]:
+    frame Z q[cB+nL-2]
+  frame Z q[cB+nL-2]
+  prepare |Y+> -> anc[0+0+(nL-1-nn)·16+2]
+  measure X q[yB+nL-1] Z anc[0+0+(nL-1-nn)·16+2] -> m[(nL-1-nn)·32+4]
+  measure X anc[0+0+(nL-1-nn)·16+2] -> m[(nL-1-nn)·32+4+1]
+  when m[(nL-1-nn)·32+4]:
+    frame X q[yB+nL-1]
+  when m[(nL-1-nn)·32+4+1]:
+    frame X q[yB+nL-1]
+  frame X q[yB+nL-1]
+  for 0 <= mapLocal14 < nL-1-nn:
+    prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+0]
+    measure Z q[cB+nL-3-mapLocal14] X q[cB+nL-2-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+0] -> m[(nL-1-nn)·32+6+mapLocal14·18]
+    measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+0] -> m[(nL-1-nn)·32+6+mapLocal14·18+1]
+    when m[(nL-1-nn)·32+6+mapLocal14·18]:
+      frame Z q[cB+nL-3-mapLocal14] X q[cB+nL-2-mapLocal14]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+1]:
+      frame Z q[cB+nL-3-mapLocal14] X q[cB+nL-2-mapLocal14]
+    prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+1]
+    measure Z q[cB+nL-3-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+1] -> m[(nL-1-nn)·32+6+mapLocal14·18+2]
+    measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+1] -> m[(nL-1-nn)·32+6+mapLocal14·18+2+1]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+2]:
+      frame Z q[cB+nL-3-mapLocal14]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+2+1]:
+      frame Z q[cB+nL-3-mapLocal14]
+    frame Z q[cB+nL-3-mapLocal14]
+    prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+2]
+    measure X q[cB+nL-2-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+2] -> m[(nL-1-nn)·32+6+mapLocal14·18+4]
+    measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+2] -> m[(nL-1-nn)·32+6+mapLocal14·18+4+1]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+4]:
+      frame X q[cB+nL-2-mapLocal14]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+4+1]:
+      frame X q[cB+nL-2-mapLocal14]
+    frame X q[cB+nL-2-mapLocal14]
+    prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+3]
+    measure Z q[cB+nL-2-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+3] -> m[(nL-1-nn)·32+6+mapLocal14·18+6]
+    measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+3] -> m[(nL-1-nn)·32+6+mapLocal14·18+6+1]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+6]:
+      frame Z q[cB+nL-2-mapLocal14]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+6+1]:
+      frame Z q[cB+nL-2-mapLocal14]
+    prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+4]
+    measure X q[cB+nL-2-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+4] -> m[(nL-1-nn)·32+6+mapLocal14·18+8]
+    measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+4] -> m[(nL-1-nn)·32+6+mapLocal14·18+8+1]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+8]:
+      frame X q[cB+nL-2-mapLocal14]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+8+1]:
+      frame X q[cB+nL-2-mapLocal14]
+    prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+5]
+    measure Z q[cB+nL-2-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+5] -> m[(nL-1-nn)·32+6+mapLocal14·18+10]
+    measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+5] -> m[(nL-1-nn)·32+6+mapLocal14·18+10+1]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+10]:
+      frame Z q[cB+nL-2-mapLocal14]
+    when m[(nL-1-nn)·32+6+mapLocal14·18+10+1]:
+      frame Z q[cB+nL-2-mapLocal14]
+    measure Z q[cB+nL-2-mapLocal14] -> c[cb+mapLocal14]
+    when c[cb+mapLocal14]:
+      prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+0]
+      measure Z q[cB+nL-3-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+0] -> m[(nL-1-nn)·32+6+mapLocal14·18+12]
+      measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+0] -> m[(nL-1-nn)·32+6+mapLocal14·18+12+1]
+      when m[(nL-1-nn)·32+6+mapLocal14·18+12]:
+        frame Z q[cB+nL-3-mapLocal14]
+      when m[(nL-1-nn)·32+6+mapLocal14·18+12+1]:
+        frame Z q[cB+nL-3-mapLocal14]
+      frame Z q[cB+nL-3-mapLocal14]
+      prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+1]
+      measure Z q[yB+nL-2-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+1] -> m[(nL-1-nn)·32+6+mapLocal14·18+12+2]
+      measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+1] -> m[(nL-1-nn)·32+6+mapLocal14·18+12+2+1]
+      when m[(nL-1-nn)·32+6+mapLocal14·18+12+2]:
+        frame Z q[yB+nL-2-mapLocal14]
+      when m[(nL-1-nn)·32+6+mapLocal14·18+12+2+1]:
+        frame Z q[yB+nL-2-mapLocal14]
+      frame Z q[yB+nL-2-mapLocal14]
+      prepare |Y+> -> anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+2]
+      measure Z q[cB+nL-3-mapLocal14] Z q[yB+nL-2-mapLocal14] Z anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+2] -> m[(nL-1-nn)·32+6+mapLocal14·18+12+4]
+      measure X anc[0+0+(nL-1-nn)·16+3+mapLocal14·9+6+0+2] -> m[(nL-1-nn)·32+6+mapLocal14·18+12+4+1]
+      when m[(nL-1-nn)·32+6+mapLocal14·18+12+4]:
+        frame Z q[cB+nL-3-mapLocal14] Z q[yB+nL-2-mapLocal14]
+      when m[(nL-1-nn)·32+6+mapLocal14·18+12+4+1]:
+        frame Z q[cB+nL-3-mapLocal14] Z q[yB+nL-2-mapLocal14]
+      frame X q[cB+nL-2-mapLocal14]
+

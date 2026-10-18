@@ -1,0 +1,27 @@
+gadget jcMeasureX(W, tB, cb):
+  for 0 <= mapLocal23 < W:
+    prepare |Y+> -> anc[0+0+mapLocal23·3+0]
+    measure Z q[tB+mapLocal23] Z anc[0+0+mapLocal23·3+0] -> m[mapLocal23·6]
+    measure X anc[0+0+mapLocal23·3+0] -> m[mapLocal23·6+1]
+    when m[mapLocal23·6]:
+      frame Z q[tB+mapLocal23]
+    when m[mapLocal23·6+1]:
+      frame Z q[tB+mapLocal23]
+    prepare |Y+> -> anc[0+0+mapLocal23·3+1]
+    measure X q[tB+mapLocal23] Z anc[0+0+mapLocal23·3+1] -> m[mapLocal23·6+2]
+    measure X anc[0+0+mapLocal23·3+1] -> m[mapLocal23·6+2+1]
+    when m[mapLocal23·6+2]:
+      frame X q[tB+mapLocal23]
+    when m[mapLocal23·6+2+1]:
+      frame X q[tB+mapLocal23]
+    prepare |Y+> -> anc[0+0+mapLocal23·3+2]
+    measure Z q[tB+mapLocal23] Z anc[0+0+mapLocal23·3+2] -> m[mapLocal23·6+4]
+    measure X anc[0+0+mapLocal23·3+2] -> m[mapLocal23·6+4+1]
+    when m[mapLocal23·6+4]:
+      frame Z q[tB+mapLocal23]
+    when m[mapLocal23·6+4+1]:
+      frame Z q[tB+mapLocal23]
+    measure Z q[tB+mapLocal23] -> c[cb+mapLocal23]
+    when c[cb+mapLocal23]:
+      frame X q[tB+mapLocal23]
+

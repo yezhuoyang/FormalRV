@@ -1,0 +1,3 @@
+spec jcUnlookup:
+  resource   { meas: bits·7+wExp·(2^(wExp-1)·44)+(hq-1)·24+2^(hq)·(2^(wExp)·6+(hq-1)·31+(hq-1)·6+(hq-1)·24)+wExp·(2^(wExp-1-0)·15), frame: bits·7+(1+wExp·(2^(wExp-1)·42))+(hq-1)·30+2^(hq)·(2^(wExp)·8+(hq-1)·35+1+(hq-1)·8+(hq-1)·30)+(wExp·(2^(wExp-1-0)·18)+1), magicT: wExp·(2^(wExp-1)·7)+(hq-1)+2^(hq)·(hq-1), synthEps: 0 }
+

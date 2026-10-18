@@ -27,6 +27,7 @@ Further audits started on 2026-10-17, chosen from the [literature survey](../../
 | Audit | Main idea being tested | Start here |
 |---|---|---|
 | Zhou et al. 2025 | Transversal gates on reconfigurable atoms, GE2021 arithmetic at new windows; logical layer and paper model only | [Paper guide](Zhou2025/README.md) |
+| Jacinto, Gouzien and Sangouard 2026 | Shor on networked surface-code processors with Gouzien–Sangouard arithmetic; logical program, monolithic lowering and paper model, network layer not representable | [Paper guide](Jacinto2026/README.md) |
 
 A gap can belong to the paper, our implementation, or an unresolved interface between them. **A slower compiled schedule is not a lower bound on the paper's best possible schedule.** Each guide distinguishes those cases and links conclusions to evidence.
 

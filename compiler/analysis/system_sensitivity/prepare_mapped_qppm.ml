@@ -4,10 +4,13 @@ open Formalrv_compile
 open Prog
 
 let () = try
-  let source,target,jones=match Array.to_list Sys.argv with
-    | [_;source;"-o";target] -> source,target,false
-    | [_;source;"--jones";"-o";target] -> source,target,true
-    | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog [--jones] -o OUTPUT.qppm" in
+  (* `--ccx`: every Toffoli through one plain |CCZ> (S-CCX), as `progc --ccx`. *)
+  let source,target,jones,ccx=match Array.to_list Sys.argv with
+    | [_;source;"-o";target] -> source,target,false,false
+    | [_;source;"--jones";"-o";target] -> source,target,true,false
+    | [_;source;"--ccx";"-o";target] -> source,target,false,true
+    | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog [--jones | --ccx] -o OUTPUT.qppm" in
+  if ccx then Pass_select.tof_form := Pass_select.TofPlain;
   if not(Filename.check_suffix source ".prog" && Filename.check_suffix target ".qppm")
   then failwith "expected .prog source and .qppm output";
   let source_before=Artifact_io.read_file source in
@@ -47,6 +50,7 @@ let () = try
     target report.inlined_calls report.visited_nodes;
   if jones then Printf.printf
     "Jones four-T lowering enabled: prepared helper ancilla and private M records.\n";
+  if ccx then Printf.printf "S-CCX lowering enabled: each Toffoli through one plain |CCZ>.\n";
   if report.inlined_calls>0 then Printf.printf
     "Map normalization has bounded regression checks, not a Lean semantic certificate.\n"
 with error -> Printf.eprintf "%s\n" (Printexc.to_string error);exit 1

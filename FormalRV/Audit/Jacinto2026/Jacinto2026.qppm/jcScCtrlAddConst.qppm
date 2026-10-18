@@ -1,0 +1,405 @@
+gadget jcScCtrlAddConst(nL, kc, ctl, zB, cB, cb):
+  if (kc >> 0) % 2 = 1:
+    prepare |CCZ> -> anc[0+0+0]
+    measure Z q[ctl] Z anc[0] -> m[0]
+    measure Z q[zB] Z anc[1] -> m[1]
+    measure X q[cB] Z anc[2] -> m[2]
+    measure X anc[0] -> m[3]
+    measure X anc[1] -> m[4]
+    measure X anc[2] -> m[5]
+    when m[3]:
+      frame Z q[ctl]
+    when m[4]:
+      frame Z q[zB]
+    when m[5]:
+      frame X q[cB]
+    when m[0]:
+      prepare |Y+> -> anc[3]
+      measure Z q[zB] X q[cB] Z anc[3] -> m[6]
+      measure X anc[3] -> m[7]
+      when m[6]:
+        frame Z q[zB] X q[cB]
+      when m[7]:
+        frame Z q[zB] X q[cB]
+      prepare |Y+> -> anc[4]
+      measure Z q[zB] Z anc[4] -> m[8]
+      measure X anc[4] -> m[9]
+      when m[8]:
+        frame Z q[zB]
+      when m[9]:
+        frame Z q[zB]
+      frame Z q[zB]
+      prepare |Y+> -> anc[5]
+      measure X q[cB] Z anc[5] -> m[10]
+      measure X anc[5] -> m[11]
+      when m[10]:
+        frame X q[cB]
+      when m[11]:
+        frame X q[cB]
+      frame X q[cB]
+    when m[1]:
+      prepare |Y+> -> anc[6]
+      measure Z q[ctl] X q[cB] Z anc[6] -> m[12]
+      measure X anc[6] -> m[13]
+      when m[12]:
+        frame Z q[ctl] X q[cB]
+      when m[13]:
+        frame Z q[ctl] X q[cB]
+      prepare |Y+> -> anc[7]
+      measure Z q[ctl] Z anc[7] -> m[14]
+      measure X anc[7] -> m[15]
+      when m[14]:
+        frame Z q[ctl]
+      when m[15]:
+        frame Z q[ctl]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[8]
+      measure X q[cB] Z anc[8] -> m[16]
+      measure X anc[8] -> m[17]
+      when m[16]:
+        frame X q[cB]
+      when m[17]:
+        frame X q[cB]
+      frame X q[cB]
+    when m[2]:
+      prepare |Y+> -> anc[9]
+      measure Z q[ctl] Z anc[9] -> m[18]
+      measure X anc[9] -> m[19]
+      when m[18]:
+        frame Z q[ctl]
+      when m[19]:
+        frame Z q[ctl]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[10]
+      measure Z q[zB] Z anc[10] -> m[20]
+      measure X anc[10] -> m[21]
+      when m[20]:
+        frame Z q[zB]
+      when m[21]:
+        frame Z q[zB]
+      frame Z q[zB]
+      prepare |Y+> -> anc[11]
+      measure Z q[ctl] Z q[zB] Z anc[11] -> m[22]
+      measure X anc[11] -> m[23]
+      when m[22]:
+        frame Z q[ctl] Z q[zB]
+      when m[23]:
+        frame Z q[ctl] Z q[zB]
+    when m[0]:
+      when m[1]:
+        frame X q[cB]
+    when m[0]:
+      when m[2]:
+        frame Z q[zB]
+    when m[1]:
+      when m[2]:
+        frame Z q[ctl]
+  for 1 <= mapLocal29 < nL-1:
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+0]
+    measure Z q[cB+mapLocal29-1] X q[zB+mapLocal29] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+0] -> m[24+(mapLocal29-1)·48]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+0] -> m[24+(mapLocal29-1)·48+1]
+    when m[24+(mapLocal29-1)·48]:
+      frame Z q[cB+mapLocal29-1] X q[zB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+1]:
+      frame Z q[cB+mapLocal29-1] X q[zB+mapLocal29]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+1]
+    measure Z q[cB+mapLocal29-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+1] -> m[24+(mapLocal29-1)·48+2]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+1] -> m[24+(mapLocal29-1)·48+2+1]
+    when m[24+(mapLocal29-1)·48+2]:
+      frame Z q[cB+mapLocal29-1]
+    when m[24+(mapLocal29-1)·48+2+1]:
+      frame Z q[cB+mapLocal29-1]
+    frame Z q[cB+mapLocal29-1]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+2]
+    measure X q[zB+mapLocal29] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+2] -> m[24+(mapLocal29-1)·48+4]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+2] -> m[24+(mapLocal29-1)·48+4+1]
+    when m[24+(mapLocal29-1)·48+4]:
+      frame X q[zB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+4+1]:
+      frame X q[zB+mapLocal29]
+    frame X q[zB+mapLocal29]
+    if (kc >> mapLocal29) % 2 = 1:
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0]
+      measure Z q[ctl] X q[cB+mapLocal29-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0] -> m[24+(mapLocal29-1)·48+6]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0] -> m[24+(mapLocal29-1)·48+6+1]
+      when m[24+(mapLocal29-1)·48+6]:
+        frame Z q[ctl] X q[cB+mapLocal29-1]
+      when m[24+(mapLocal29-1)·48+6+1]:
+        frame Z q[ctl] X q[cB+mapLocal29-1]
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+1]
+      measure Z q[ctl] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+1] -> m[24+(mapLocal29-1)·48+6+2]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+1] -> m[24+(mapLocal29-1)·48+6+2+1]
+      when m[24+(mapLocal29-1)·48+6+2]:
+        frame Z q[ctl]
+      when m[24+(mapLocal29-1)·48+6+2+1]:
+        frame Z q[ctl]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+2]
+      measure X q[cB+mapLocal29-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+2] -> m[24+(mapLocal29-1)·48+6+4]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+2] -> m[24+(mapLocal29-1)·48+6+4+1]
+      when m[24+(mapLocal29-1)·48+6+4]:
+        frame X q[cB+mapLocal29-1]
+      when m[24+(mapLocal29-1)·48+6+4+1]:
+        frame X q[cB+mapLocal29-1]
+      frame X q[cB+mapLocal29-1]
+    prepare |CCZ> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+0]
+    measure Z q[cB+mapLocal29-1] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))]
+    measure Z q[zB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+1]
+    measure X q[cB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+2]
+    measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+3]
+    measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+4]
+    measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+5]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+3]:
+      frame Z q[cB+mapLocal29-1]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+4]:
+      frame Z q[zB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+5]:
+      frame X q[cB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))]:
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3]
+      measure Z q[zB+mapLocal29] X q[cB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6]:
+        frame Z q[zB+mapLocal29] X q[cB+mapLocal29]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+1]:
+        frame Z q[zB+mapLocal29] X q[cB+mapLocal29]
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3+1]
+      measure Z q[zB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+2]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+2+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+2]:
+        frame Z q[zB+mapLocal29]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+2+1]:
+        frame Z q[zB+mapLocal29]
+      frame Z q[zB+mapLocal29]
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3+2]
+      measure X q[cB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+4]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+3+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+4+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+4]:
+        frame X q[cB+mapLocal29]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+6+4+1]:
+        frame X q[cB+mapLocal29]
+      frame X q[cB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+1]:
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6]
+      measure Z q[cB+mapLocal29-1] X q[cB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12]:
+        frame Z q[cB+mapLocal29-1] X q[cB+mapLocal29]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+1]:
+        frame Z q[cB+mapLocal29-1] X q[cB+mapLocal29]
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6+1]
+      measure Z q[cB+mapLocal29-1] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+2]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+2+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+2]:
+        frame Z q[cB+mapLocal29-1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+2+1]:
+        frame Z q[cB+mapLocal29-1]
+      frame Z q[cB+mapLocal29-1]
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6+2]
+      measure X q[cB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+4]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+6+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+4+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+4]:
+        frame X q[cB+mapLocal29]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+12+4+1]:
+        frame X q[cB+mapLocal29]
+      frame X q[cB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+2]:
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9]
+      measure Z q[cB+mapLocal29-1] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18]:
+        frame Z q[cB+mapLocal29-1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+1]:
+        frame Z q[cB+mapLocal29-1]
+      frame Z q[cB+mapLocal29-1]
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9+1]
+      measure Z q[zB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+2]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+2+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+2]:
+        frame Z q[zB+mapLocal29]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+2+1]:
+        frame Z q[zB+mapLocal29]
+      frame Z q[zB+mapLocal29]
+      prepare |Y+> -> anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9+2]
+      measure Z q[cB+mapLocal29-1] Z q[zB+mapLocal29] Z anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+4]
+      measure X anc[12+(mapLocal29-1)·24+3+3+(12+(mapLocal29-1)·24+3-(12+(mapLocal29-1)·24+3))+9+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+4+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+4]:
+        frame Z q[cB+mapLocal29-1] Z q[zB+mapLocal29]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+18+4+1]:
+        frame Z q[cB+mapLocal29-1] Z q[zB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))]:
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+1]:
+        frame X q[cB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))]:
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+2]:
+        frame Z q[zB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+1]:
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+2]:
+        frame Z q[cB+mapLocal29-1]
+    if (kc >> mapLocal29) % 2 = 1:
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0]
+      measure Z q[ctl] X q[cB+mapLocal29-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24]:
+        frame Z q[ctl] X q[cB+mapLocal29-1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+1]:
+        frame Z q[ctl] X q[cB+mapLocal29-1]
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+1]
+      measure Z q[ctl] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+2]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+2+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+2]:
+        frame Z q[ctl]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+2+1]:
+        frame Z q[ctl]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+2]
+      measure X q[cB+mapLocal29-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+4]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+4+1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+4]:
+        frame X q[cB+mapLocal29-1]
+      when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+4+1]:
+        frame X q[cB+mapLocal29-1]
+      frame X q[cB+mapLocal29-1]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+0]
+    measure Z q[cB+mapLocal29-1] X q[cB+mapLocal29] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+0] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+0] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+1]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))]:
+      frame Z q[cB+mapLocal29-1] X q[cB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+1]:
+      frame Z q[cB+mapLocal29-1] X q[cB+mapLocal29]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+1]
+    measure Z q[cB+mapLocal29-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+2]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+1] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+2+1]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+2]:
+      frame Z q[cB+mapLocal29-1]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+2+1]:
+      frame Z q[cB+mapLocal29-1]
+    frame Z q[cB+mapLocal29-1]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+2]
+    measure X q[cB+mapLocal29] Z anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+4]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(mapLocal29-1)·24+3))+12))+2] -> m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+4+1]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+4]:
+      frame X q[cB+mapLocal29]
+    when m[24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24+6+(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24-(24+(mapLocal29-1)·48+6+6+(24+(mapLocal29-1)·48+6-(24+(mapLocal29-1)·48+6))+24))+4+1]:
+      frame X q[cB+mapLocal29]
+    frame X q[cB+mapLocal29]
+  prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+0]
+  measure Z q[cB+nL-2] X q[zB+nL-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+0] -> m[24+(nL-1-1)·48]
+  measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+0] -> m[24+(nL-1-1)·48+1]
+  when m[24+(nL-1-1)·48]:
+    frame Z q[cB+nL-2] X q[zB+nL-1]
+  when m[24+(nL-1-1)·48+1]:
+    frame Z q[cB+nL-2] X q[zB+nL-1]
+  prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+1]
+  measure Z q[cB+nL-2] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+1] -> m[24+(nL-1-1)·48+2]
+  measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+1] -> m[24+(nL-1-1)·48+2+1]
+  when m[24+(nL-1-1)·48+2]:
+    frame Z q[cB+nL-2]
+  when m[24+(nL-1-1)·48+2+1]:
+    frame Z q[cB+nL-2]
+  frame Z q[cB+nL-2]
+  prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+2]
+  measure X q[zB+nL-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+2] -> m[24+(nL-1-1)·48+4]
+  measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+2] -> m[24+(nL-1-1)·48+4+1]
+  when m[24+(nL-1-1)·48+4]:
+    frame X q[zB+nL-1]
+  when m[24+(nL-1-1)·48+4+1]:
+    frame X q[zB+nL-1]
+  frame X q[zB+nL-1]
+  if (kc >> nL-1) % 2 = 1:
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0]
+    measure Z q[ctl] X q[zB+nL-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0] -> m[24+(nL-1-1)·48+6]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0] -> m[24+(nL-1-1)·48+6+1]
+    when m[24+(nL-1-1)·48+6]:
+      frame Z q[ctl] X q[zB+nL-1]
+    when m[24+(nL-1-1)·48+6+1]:
+      frame Z q[ctl] X q[zB+nL-1]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+1]
+    measure Z q[ctl] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+1] -> m[24+(nL-1-1)·48+6+2]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+1] -> m[24+(nL-1-1)·48+6+2+1]
+    when m[24+(nL-1-1)·48+6+2]:
+      frame Z q[ctl]
+    when m[24+(nL-1-1)·48+6+2+1]:
+      frame Z q[ctl]
+    frame Z q[ctl]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+2]
+    measure X q[zB+nL-1] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+2] -> m[24+(nL-1-1)·48+6+4]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+2] -> m[24+(nL-1-1)·48+6+4+1]
+    when m[24+(nL-1-1)·48+6+4]:
+      frame X q[zB+nL-1]
+    when m[24+(nL-1-1)·48+6+4+1]:
+      frame X q[zB+nL-1]
+    frame X q[zB+nL-1]
+  jcScUncompute(nL, kc, ctl, zB, cB, cb) @ id()
+  if (kc >> 0) % 2 = 1:
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+0]
+    measure Z q[cB] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+0] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+0] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+1]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))]:
+      frame Z q[cB]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+1]:
+      frame Z q[cB]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+1]
+    measure X q[cB] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+1] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+2]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+1] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+2+1]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+2]:
+      frame X q[cB]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+2+1]:
+      frame X q[cB]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+2]
+    measure Z q[cB] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+2] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+4]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+2] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+4+1]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+4]:
+      frame Z q[cB]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+4+1]:
+      frame Z q[cB]
+    measure Z q[cB] -> c[cb+nL-2]
+    when c[cb+nL-2]:
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+0]
+      measure Z q[ctl] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+0] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+0] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+1]
+      when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6]:
+        frame Z q[ctl]
+      when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+1]:
+        frame Z q[ctl]
+      frame Z q[ctl]
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+1]
+      measure Z q[zB] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+1] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+2]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+1] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+2+1]
+      when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+2]:
+        frame Z q[zB]
+      when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+2+1]:
+        frame Z q[zB]
+      frame Z q[zB]
+      prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+2]
+      measure Z q[ctl] Z q[zB] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+2] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+4]
+      measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+2] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+4+1]
+      when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+4]:
+        frame Z q[ctl] Z q[zB]
+      when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+4+1]:
+        frame Z q[ctl] Z q[zB]
+      frame X q[cB]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+0]
+    measure Z q[ctl] X q[zB] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+0] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+0] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+1]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6]:
+      frame Z q[ctl] X q[zB]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+1]:
+      frame Z q[ctl] X q[zB]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+1]
+    measure Z q[ctl] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+1] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+2]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+1] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+2+1]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+2]:
+      frame Z q[ctl]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+2+1]:
+      frame Z q[ctl]
+    frame Z q[ctl]
+    prepare |Y+> -> anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+2]
+    measure X q[zB] Z anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+2] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+4]
+    measure X anc[0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+3+(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3+0-(0+0+12+(0+0+0-(0+0))+0+(nL-1-1)·24+3))+0+0+3+0+3+2] -> m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+4+1]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+4]:
+      frame X q[zB]
+    when m[24+(nL-1-1)·48+6+6+(24+(nL-1-1)·48+6-(24+(nL-1-1)·48+6))+6+6+4+1]:
+      frame X q[zB]
+    frame X q[zB]
+

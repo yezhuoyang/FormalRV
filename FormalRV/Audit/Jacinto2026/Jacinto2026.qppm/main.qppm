@@ -1,0 +1,3 @@
+program[q: tBase+bits, c: tBase+bits+recSlots]:
+  jcRecycled(tBase+bits) @ id()
+

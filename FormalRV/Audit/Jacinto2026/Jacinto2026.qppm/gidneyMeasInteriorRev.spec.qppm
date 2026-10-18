@@ -1,0 +1,3 @@
+spec gidneyMeasInteriorRev:
+  resource   { meas: 27, frame: 36, magicT: 0, synthEps: 0 }
+

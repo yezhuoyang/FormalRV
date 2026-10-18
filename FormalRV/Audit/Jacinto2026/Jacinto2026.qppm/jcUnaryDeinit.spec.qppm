@@ -1,0 +1,3 @@
+spec jcUnaryDeinit:
+  resource   { meas: lowBits·(2^(lowBits-1-0)·15), frame: lowBits·(2^(lowBits-1-0)·18)+1, magicT: 0, synthEps: 0 }
+

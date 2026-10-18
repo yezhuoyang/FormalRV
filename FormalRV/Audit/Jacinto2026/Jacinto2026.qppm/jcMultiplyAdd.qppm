@@ -1,0 +1,4 @@
+gadget jcMultiplyAdd(m, pass, cb):
+  jcMultiplyAddFull(m, pass, cb) @ id()
+  jcLookupAdd(wExp+jL-numFullMul·wMul, jL-numFullMul·wMul, aBase+((m+pass) mod 2)·(bBase-aBase)+numFullMul·wMul, aBase+((m+pass+1) mod 2)·(bBase-aBase), ((2·m+pass)·numWinMul+numFullMul)·tSize, cb+numFullMul·stepRec) @ id()
+

@@ -1,0 +1,4 @@
+gadget jcMultiplyAddFull(m, pass, cb):
+  for 0 <= mapLocal9 < numFullMul:
+    jcLookupAdd(wExp+wMul, wMul, aBase+((m+pass) mod 2)·(bBase-aBase)+mapLocal9·wMul, aBase+((m+pass+1) mod 2)·(bBase-aBase), ((2·m+pass)·numWinMul+mapLocal9)·tSize, cb+mapLocal9·stepRec) @ id()
+
