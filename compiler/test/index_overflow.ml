@@ -29,4 +29,47 @@ let () =
   assert (fold (Pow (Lit 0, Lit max_int)) = Lit 0);
   assert (fold (Pow (Lit 0, Lit 0)) = Lit 1);
   assert (fold (Mul (Lit max_int, Lit 0)) = Lit 0);
-  Printf.printf "index overflow: 11 arithmetic/compiler refusals and 5 boundary controls passed\n"
+  let remainder = Sub (Sub (Var "D", Lit 1), Var "i") in
+  let denominator = Add (Add (Lit 13, remainder), Lit 1) in
+  let low = Div (Lit 7, denominator) and high = Div (Lit 13, denominator) in
+  assert (fold low = Lit 0 && fold high = Lit 0);
+  assert (fold (Div (Lit 13, Add (Lit 1, Add (remainder, Lit 13)))) = Lit 0);
+  (* The source's arithmetic selector must collapse to its surviving address. *)
+  let one_minus x = Sub (Lit 1, x) in
+  let offset = Add (Lit 13, remainder) in
+  let address = Add (Add (
+    Mul (one_minus (one_minus low), Add (Var "pnR", offset)),
+    Mul (Sub (one_minus low, one_minus high),
+      Sub (Add (Var "pnB", offset), Lit 7))),
+    Mul (one_minus high, Add (Var "pnA", remainder))) in
+  assert (fold address = Add (Var "pnA", remainder));
+  List.iter (fun d -> List.iter (fun i ->
+    let env = function "D" -> d | "i" -> i | "pnR" -> 100
+      | "pnB" -> 200 | "pnA" -> 300 | _ -> 0 in
+    List.iter (fun expression ->
+      assert (idx_eval env expression = idx_eval env (fold expression)))
+      [low; high; address]) [0; 1; d; d + 1]) [0; 1; 5; 100];
+  (* Equality is insufficient, and unknown or invalid terms do not prove a bound. *)
+  List.iter (fun expression -> assert (fold expression = expression)) [
+    Div (Lit 14, denominator);
+    Div (Var "n", denominator);
+    Div (Lit 0, Var "n");
+    Div (Lit 1, Lit 0);
+    Div (Lit (-1), denominator);
+    Div (Lit 7, Add (Lit 14, Sub (Var "n", Lit (-1))));
+    Div (Lit 7, Add (Lit 14, Mul (Var "n", Lit (-1))));
+    Div (Lit 7, Add (Lit 14, Div (Lit 1, Lit 0)))];
+  refused "division denominator overflow" (fun () ->
+    fold (Div (Lit 7, Add (Lit max_int, Lit 1))));
+  assert (fold (Div (Lit (max_int - 1), Add (Lit max_int, Var "n"))) = Lit 0);
+  let saturated = Div (Lit max_int, Add (Add (Lit max_int, Var "n"), Lit 1)) in
+  assert (fold saturated = saturated);
+  refused "unreduced denominator witness overflow" (fun () ->
+    idx_eval (fun _ -> 0) (fold saturated));
+  with_physical_fold_cache (fun () ->
+    let rec shared depth = if depth = 0 then Var "n" else
+      let child = shared (depth - 1) in Add (child, child) in
+    match fold (Div (Lit 7, Add (Lit 14, shared 20))) with
+    | Div _ -> ()
+    | _ -> failwith "division scan did not retain its bounded unknown result");
+  Printf.printf "index overflow: arithmetic/compiler refusals, additive division, source selector, and bounded-scan controls passed\n"

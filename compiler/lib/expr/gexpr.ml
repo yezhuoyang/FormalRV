@@ -647,6 +647,33 @@ and fold_uncached (e : idx) : idx =
       match (fold a, fold b) with
       | Lit x, Lit y when y <> 0 -> Lit (x / y)
       | a', Lit 1 -> a'
+      | Lit x, (Add _ as b') when x >= 0 && x < max_int ->
+          (* A literal below an additive natural lower bound has quotient zero.
+             Check every accepted term, including beneath monus: negative literals
+             and unsupported constructors must not disappear behind the bound.
+             Saturation is only a lower bound, never a wrapped arithmetic value.
+             Fuel bounds the scan even when an additive DAG has shared children;
+             exhaustion simply leaves the original division in place. *)
+          let fuel = ref 128 in
+          let rec lower = function
+            | _ when !fuel = 0 -> None
+            | term ->
+                decr fuel;
+                match term with
+                | Lit n when n >= 0 -> Some n
+                | Var _ -> Some 0
+                | Add (a, b) -> (match lower a, lower b with
+                    | Some m, Some n ->
+                        Some (if m > max_int - n then max_int else m + n)
+                    | _ -> None)
+                | Sub (a, b) -> (match lower a, lower b with
+                    | Some _, Some _ -> Some 0
+                    | _ -> None)
+                | _ -> None
+          in
+          (match lower b' with
+           | Some bound when x < bound -> Lit 0
+           | _ -> Div (Lit x, b'))
       | a', b' -> Div (a', b'))
   | Mod (a, b) -> (
       match (fold a, fold b) with
