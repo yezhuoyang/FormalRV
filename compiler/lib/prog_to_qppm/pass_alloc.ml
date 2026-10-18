@@ -101,9 +101,14 @@ and barrier (c : cursor) (it : block Pass_ir.item) : ast * cursor =
   | Pass_ir.Ite (p, x, y) ->
       let tx, cx = body c x in
       let ty, cy = body c y in
+      (* An empty arm reserves no resources: its cursor denotes the incoming
+         cursor (the block's +0 is only syntax). Keep both emitted branches,
+         but avoid duplicating that symbolic prefix in the next cursor. *)
+      let joined = if x=[] then cy else if y=[] then cx else
+        { anc = Add (cx.anc, Sub (cy.anc, c.anc))
+        ; recd = fold_e (Add (cx.recd, Sub (cy.recd, c.recd))) } in
       ( Ite (p, tx, ty)
-      , { anc = Add (cx.anc, Sub (cy.anc, c.anc))
-        ; recd = fold_e (Add (cx.recd, Sub (cy.recd, c.recd))) } )
+      , joined )
   | Pass_ir.Loop (k, v, lo, hi, b) -> loop c k v lo hi b
 
 (** [A-Loop]: count one trip from the origin, bound its footprint over the binder,

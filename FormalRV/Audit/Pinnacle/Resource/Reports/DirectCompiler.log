@@ -6120,3 +6120,43 @@ Exit: 0; wall seconds: 14.0828746.
 File surgery certificate passed: 53 gadgets, 56 surgery declarations; physical scheduling and VM admission remain separate
 The 588 layout obligations, rich source-contract projection gaps, residual serial protocols and original synthesis/truncation error remain explicit. This is complete-source diagnostic QEC generation and surgery admission, not full PBC/packing, source correctness, noisy-decoder correctness, System scheduling or a whole-paper VM verdict. It remains scratch; the installed full QEC stage is absent.
 End scoped PBC native-QEC receipt.
+
+2026-10-18 pre-fix source-linked Jones-site diagnostic
+Completion: 37.5% (3/8), delta 0 percentage points.
+Command, with FORMALRV_SITE_FACTS_TRACE=jonesFourT:
+compiler/_build_audit_fullstack_20261018/default/test/multicode_layout.exe --pinnacle-sites FormalRV/Audit/Pinnacle/Pinnacle.qppm FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout
+Exit: 0; wall seconds: 300.7461942.
+Prefix: 91 source gadgets, 5 synthesis items; no QEC allocation.
+Three and six inference rounds leave the same absent generic Jones bounds.
+Raw log: compiler/_scratch/audit-continuation-20261017/PinnacleJonesSites254.log
+Raw log SHA256: d092c6ee808a5d0b7eac7b3e05ea9d2829b29463f14e6182223fa06e7a3a292e
+Processing upper bound jB+1<=pnTop fails at powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91, with actuals pnA+qecSpecial19; pnB+qecSpecial18; pnA+qecSpecial19+2^qecSpecial18 and binders qecSpecial19 in [1,2^qecSpecial18), qecSpecial18 in [1,k).
+Processing lower bound m<=jB fails at entry gradient preparation: the raw quotient (m+3*i+1)/m is not yet reduced under i<gradBits-1, gradBits<=D, 3*D<=m.
+No full-QEC, System or VM verdict follows from this diagnostic.
+End pre-fix call-site receipt.
+
+2026-10-18 bounded quotient fix
+Existing test target: compiler/_build_audit_fullstack_20261018/default/test/nat_inequality.exe
+Build exit 0; test exit 0; test wall seconds 16.0788149.
+All three actual gradient selected-address forms resolve through Code_layout.resolve.
+Missing numerator bounds, unproved positive divisor and zero divisor refuse.
+152 accepted quotient interval instances agree with the existing index evaluator.
+Existing 7,315 no-hypothesis and 39,220 conditional/monus/quotient accepted-fact regressions pass.
+The exact 0/1 replacement uses the current facts inside bounded branch search; it is not an unconditional Gexpr identity or a full-source admission.
+Initial log paths were compiler/_scratch/audit-continuation-20261017/GradientQuotientBuild.log and GradientQuotientTests.log; the latter was subsequently replaced by the optimized final harness output below. The initial timing/counts above are retained as historical evidence, not as the contents of that reused log.
+Final rule: non-literal raw denominators only; exact quotient success/refusal reuse stays within one immutable hypothesis state and uses the existing expression memo table.
+Final test exit: 0; wall seconds: 11.4768795.
+All three gradient selectors, 152 evaluated quotient intervals, missing/zero-divisor refusals, literal-divisor behavior and hypothesis-context isolation pass.
+Final stdout: natural inequalities: separated source record ranges, 7315 accepted facts at 36 assignments, 39193 conditional/monus/quotient facts under hypotheses, path-sensitive bounds.
+Completion remains 37.5% (3/8), delta 0 percentage points.
+End bounded quotient receipt.
+
+2026-10-18 loop-bound relevance and interrupted source diagnostic
+The user authorized reuse of the existing split_residues window_loops traversal for clone-by-value. No new syntax or admission relaxation.
+Existing multicode_layout harness exit 0 in 0.8326005 seconds after the final Nat optimization; existing 17 memo controls, 39 refusal controls and new symbolic-loop-bound/retained-caller-local regression pass.
+Receipt: compiler/_scratch/audit-continuation-20261017/NativeMulticodeBoundsTests.log.
+The first new source diagnostic used binary SHA256 c296d2fa15b277af0d0691fc82534ace543930fbe736c7963a123a12212f22de and was deliberately interrupted after 1061.8246405 wall seconds / 1041.890625 sampled CPU seconds during family-cloning setup. It had 106 source gadgets and five synthesis items; it produced no final Jones bounds, QEC, System or VM verdict.
+Receipts: compiler/_scratch/audit-continuation-20261017/PinnacleJonesBounds254.run.json and PinnacleJonesBounds254.interrupted.json.
+The replacement diagnostic uses the optimized checker, ordinary three inference rounds and compiler phase profiling. Its result is recorded separately when complete.
+Completion remains 37.5% (3/8), delta 0 percentage points.
+End relevance/interruption receipt.

@@ -96,6 +96,115 @@ let () =
   refuses "mapped recursion" (fun () -> Map_inline.apply {empty_prog_file with fgadgets=
     [gadget "recursive" [] (CCall("recursive",[],MGen(Mul(v idx_var,Lit 2))))]});
   refuses "node limit" (fun () -> Map_inline.apply ~node_limit:1 original);
+  (* Literal-depth expansion changes only an admitted program entry. The
+     recursive fixture has two children, measurements, conditional corrections,
+     a symbolic leaf loop, and a retained shifted call. Its finite event rows
+     compare actual quantum/record addresses; they are not a full-paper proof. *)
+  let leaf=gadget "leaf" ["q"] (CH(v "q")) in
+  let child recbase=CCall("tree",[Sub(v "d",Lit 1);recbase;v "q"],map_id) in
+  let tree=gadget "tree" ["d";"rec";"q"]
+    (CIte(PNonzero(v "d"),
+      CSeq(CH(v "q"),CSeq(child(v "rec"),
+      CSeq(CCXg(v "q",Add(v "q",Lit 1)),
+      CSeq(child(Add(v "rec",Sub(Pow(Lit 2,Sub(v "d",Lit 1)),Lit 1))),
+      CSeq(CMeasure(Add(v "q",Lit 1),Add(v "rec",Sub(Pow(Lit 2,v "d"),Lit 2))),
+        CCif(Add(v "rec",Sub(Pow(Lit 2,v "d"),Lit 2)),CX_(v "q"))))))),
+      CForRange("i",Lit 0,Lit 2,
+        CCall("leaf",[Add(v "q",v "i")],MGen(Add(v idx_var,Lit 3)))))) in
+  let outer=gadget "outer" ["n";"base"]
+    (CForRange("i",Lit 0,Lit 2,
+      CCall("tree",[v "n";Add(v "base",Mul(v "i",Pow(Lit 2,v "n")));
+        Mul(Lit 4,v "i")],MGen(Add(v idx_var,v "i"))))) in
+  let program={pname="entry";pqubits=Lit 1000;precords=Lit 1000;
+    pbody=CCall("outer",[v "fixed";Lit 100],map_id)} in
+  let entry_file={empty_prog_file with fparams=["fixed"];
+    fgadgets=[leaf;tree;outer];fprograms=[program]} in
+  let plan n=Map_inline.{entry="entry";bindings=["fixed",n];
+    inline=["outer"];ranked=["tree","d",10]} in
+  let requirements n=Requires.of_qppm_text(Printf.sprintf
+    "spec entry:\n  requires fixed = %d\n" n) in
+  let entry_events file n =
+    let p=List.hd file.fprograms in
+    let wrapper=gadget "entry_events" ["fixed"] p.pbody in
+    let options={Source_events.unitary_options with unitary_only=false} in
+    let out=Source_events.extract options ~arrays:(fun _ _->None)
+      {file with fgadgets=wrapper::file.fgadgets} ~gadget:"entry_events"
+      ~arguments:[Source_events.Value n] in
+    Array.map(fun(e:Source_events.event)->e.gate,e.quantum,e.reads,e.writes)out.events in
+  for depth=0 to 5 do
+    let expanded,r=Map_inline.apply ~entry_plan:(plan depth)
+      ~preconditions:(requirements depth)entry_file in
+    require "generic declarations preserved" (expanded.fgadgets=entry_file.fgadgets);
+    require "entry recursion and record event identity"
+      (entry_events entry_file depth=entry_events expanded depth);
+    require "closed rank guards pruned before recursion"
+      (r.pruned_guards=(1 lsl (depth+1))-1);
+    let p=(List.hd expanded.fprograms).pbody |> Passes.to_ppm in
+    let allocation=Ppm_ssa.check [] p in
+    require ("fresh P6 private records: "^Ppm_ssa.describe allocation)(Ppm_ssa.ok allocation)
+  done;
+  let expanded,_=Map_inline.apply ~entry_plan:(plan 2)
+    ~preconditions:(requirements 2)entry_file in
+  require "entry restriction is semantically necessary"
+    (entry_events entry_file 3<>entry_events expanded 3);
+  refuses "unproved entry equality" (fun()->Map_inline.apply ~entry_plan:(plan 2)
+    ~preconditions:(requirements 3)entry_file);
+  refuses "conditional equality is not an entry binding" (fun()->Map_inline.apply
+    ~entry_plan:(plan 2) ~preconditions:(Requires.of_qppm_text
+      "spec entry:\n  requires 0 < fixed -> fixed = 2\n")entry_file);
+  refuses "expanded node cap" (fun()->Map_inline.apply ~node_limit:12
+    ~entry_plan:(plan 3) ~preconditions:(requirements 3)entry_file);
+  refuses "literal rank ceiling" (fun()->Map_inline.apply ~entry_plan:(plan 11)
+    ~preconditions:(requirements 11)entry_file);
+  refuses "symbolic rank is not guessed" (fun()->Map_inline.apply
+    ~entry_plan:{(plan 2) with bindings=[]} entry_file);
+  let nondecreasing={tree with dbody=CCall("tree",[v "d";v "rec";v "q"],map_id)} in
+  refuses "nondecreasing recursion" (fun()->Map_inline.apply ~entry_plan:(plan 2)
+    ~preconditions:(requirements 2){entry_file with fgadgets=[leaf;nondecreasing;outer]});
+  let shadow_program={program with pbody=CForRange("fixed",Lit 0,Lit 2,
+    CCall("outer",[v "fixed";Lit 100],map_id))} in
+  refuses "entry equality does not override a loop binder" (fun()->Map_inline.apply
+    ~entry_plan:(plan 2) ~preconditions:(requirements 2)
+    {entry_file with fprograms=[shadow_program]});
+  let captured=gadget "implicit" [] (CH(v "fixed")) in
+  let capture_entry={program with pbody=CForRange("fixed",Lit 0,Lit 2,
+    CCall("implicit",[],map_id))} in
+  refuses "retained entry call ambient capture" (fun()->Map_inline.apply
+    ~entry_plan:(plan 2) ~preconditions:(requirements 2)
+    {entry_file with fgadgets=captured::entry_file.fgadgets;fprograms=[capture_entry]});
+  (* P6's empty-arm join changes only the reserved cursor. Keep the conditional
+     node, branch body, private outcome addresses and retained calls exactly. *)
+  let incoming=Pass_alloc.{anc=v "abase";recd=v "rbase"} in
+  let branch=Pass_select.run(Pass_merge.run(Pass_dict.run
+    (CSeq(CH(Lit 0),CCall("leaf",[Lit 1],map_id))))) in
+  let branch_ppm,branch_cursor=Pass_alloc.body incoming branch in
+  let empty_ppm,_=Pass_alloc.body incoming [] in
+  let predicate=PNonzero(v "choice") in
+  let left,c_left=Pass_alloc.barrier incoming(Pass_ir.Ite(predicate,branch,[])) in
+  let right,c_right=Pass_alloc.barrier incoming(Pass_ir.Ite(predicate,[],branch)) in
+  require "empty else preserves emitted branch and private records"
+    (left=Qppm_ast.Ite(predicate,branch_ppm,empty_ppm) && c_left=branch_cursor);
+  require "empty then preserves emitted branch and private records"
+    (right=Qppm_ast.Ite(predicate,empty_ppm,branch_ppm) && c_right=branch_cursor);
+  let _,both=Pass_alloc.barrier incoming(Pass_ir.Ite(predicate,branch,branch)) in
+  require "nonempty join retains original rule"
+    (both=Pass_alloc.{anc=Add(branch_cursor.anc,Sub(branch_cursor.anc,incoming.anc));
+      recd=Prog.fold_e(Add(branch_cursor.recd,Sub(branch_cursor.recd,incoming.recd)))});
+  let repeated=List.init 64(fun i->if i mod 2=0 then
+    CIte(predicate,CH(Lit 0),CSkip) else CIte(predicate,CSkip,CH(Lit 1))) in
+  let sequence=List.fold_right(fun a b->CSeq(a,b))repeated(CH(Lit 2)) in
+  let repeated=CSeq(CForRange("trip",Lit 0,v "n",CH(Lit 3)),sequence) in
+  let allocated=Passes.to_ppm repeated in
+  List.iter(fun n->List.iter(fun choice->
+    let env=["n",n;"choice",choice] in
+    let allocation=Ppm_ssa.check env allocated in
+    require ("repeated symbolic empty-arm joins: "^Ppm_ssa.describe allocation)
+      (Ppm_ssa.ok allocation);
+    require "both guard choices retain all selected preparations"
+      (List.length allocation.anc=3*(n+33));
+    require "private-scope reuse negative control"
+      (not(Ppm_ssa.ok(Ppm_ssa.check env(Qppm_ast.App(allocated,allocated)))))
+    ) [0;1]) [0;1;3];
   (* The actual imported arithmetic is checked through the shared stage reader;
      this test checks placements and record wiring, not its semantic theorem. *)
   let rec find_root dir =

@@ -30,6 +30,72 @@ let rec map_statements f = function
    the canonical spelling, as qec_sys enables it. *)
 let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
 
+(* Inspect the real source's call-site facts through the same preparation,
+   cloning and admission APIs as prepare_qec, without allocating a QEC program. *)
+let () =
+  if Array.length Sys.argv = 5 && Sys.argv.(1) = "--pinnacle-sites" then begin
+    let source = Artifact_io.read_file Sys.argv.(2) in
+    let wrapped = Qppm_entry_contract.wrap source in
+    let input, report = Qppm_specialize.apply ~bindings:["w1",7] wrapped.file in
+    Optional_passes.synth_rotations.cell := true;
+    Optional_passes.clone_by_value.cell := true;
+    let input, synthesis = Rotation_synthesis.apply input in
+    let codes, _ = Qec_text_input.parse_catalog (Artifact_io.read_file Sys.argv.(3)) in
+    let declared = List.fold_left (fun acc (code:Code.block) ->
+      match List.find_opt (fun (other:Code.block) ->
+        String.lowercase_ascii other.name = String.lowercase_ascii code.name) acc with
+      | None -> acc @ [code]
+      | Some other when other = code -> acc
+      | Some _ -> failwith ("conflicting external code declaration: " ^ code.name))
+        input.Qppm_ast.codes_decl codes in
+    let input = {input with Qppm_ast.codes_decl=declared} in
+    let input, split_log = Split_residues.apply input in
+    List.iter (Printf.printf "Split residues: %s\n%!") split_log;
+    let layout = Code_layout.parse ~declared (Artifact_io.read_file Sys.argv.(4))
+      |> Code_layout.specialize report.specialized in
+    let code = (List.hd layout).Code_layout.code in
+    let formals = Qec_requires.source_formals wrapped.source in
+    Code_layout.requires_source := Code_layout.requires_hook
+      ~gadget_bind:(fun g -> List.map (fun (n,v) -> n,Lit v)
+        (Option.value ~default:[] (List.assoc_opt g report.specialized_calls)))
+      ~params:input.Qppm_ast.params
+      ~formals_of:(fun g -> Option.value ~default:[] (List.assoc_opt g formals))
+      ~bind:(List.map (fun (n,v) -> n,Lit v) report.specialized)
+      (Requires.of_qppm_text wrapped.source);
+    Gexpr.with_physical_fold_cache (fun () ->
+      Printf.printf "Pinnacle call-site diagnostic: %d source gadgets, %d synthesized items; no QEC allocation\n%!"
+        (List.length input.gadgets) synthesis.items;
+      let input, clone_log = Clone_by_family.apply layout input in
+      List.iter (Printf.printf "Clone by family: %s\n%!") clone_log;
+      let selected = Qppm_admission.select code (Qppm_admission.prepare input) in
+      let admitted = Qppm_admission.source (Qppm_admission.selected_source selected) in
+      let jones = List.filter (fun (g:Qppm_ast.gadget) ->
+        Code_layout.origin_of g.gname = "jonesFourT") admitted.gadgets in
+      let contexts = (match admitted.prog_body with
+        | None -> [] | Some b -> [None,Data_footprint.events (Lower_desugar.desugar b)]) @
+        List.map (fun (g:Qppm_ast.gadget) ->
+          Some g.gname,Data_footprint.events (Lower_desugar.desugar g.gbody)) admitted.gadgets in
+      let contexts = Data_footprint.reachable_contexts
+        (Data_footprint.table admitted.gadgets) admitted.prog_body contexts in
+      List.iter (fun (ctx,events) ->
+        let calls = List.filter_map (function
+          | Data_footprint.Site (name,_,_,_)
+            when Code_layout.origin_of name = "jonesFourT" -> Some name
+          | _ -> None) events in
+        if calls <> [] then Printf.printf "Jones callers: %s -> %s\n%!"
+          (Data_footprint.describe_context ctx) (String.concat ", " calls)) contexts;
+      let snapshot round =
+        Printf.printf "Jones bounds after %d rounds:\n%!" round;
+        List.iter (fun (g:Qppm_ast.gadget) ->
+          let facts = Site_facts.facts_of g.gname in
+          Printf.printf "  %s (%d): %s\n%!" g.gname (List.length facts)
+            (String.concat "; " (List.map (fun (a,b) -> pp a ^ " <= " ^ pp b) facts))) jones in
+      Site_facts.compute layout admitted;
+      snapshot 3;
+      Printf.printf "Call-site diagnostic complete; no complete-program QEC/System/VM verdict.\n%!");
+    exit 0
+  end
+
 (* Optional actual-source regression: the complete source precondition must
    retain the geometry-only placement despite unrelated nonlinear facts.
    This checks the real operand and its loop scopes, not full paper lowering. *)
@@ -90,6 +156,52 @@ let () =
        "complete hook",actual,binders];
     exit 0
   end
+
+let () =
+  (* A symbolic width can reach an address only through a callee's loop bound.
+     Closed global widths specialize through that chain; caller-local bounds
+     must remain local instead of escaping into a new gadget declaration. *)
+  let options = [Optional_passes.clone_by_value; Optional_passes.window_copies;
+    Optional_passes.split_residues] in
+  let saved = List.map (fun (o:Optional_passes.t) -> o, !(o.cell)) options in
+  Fun.protect ~finally:(fun () -> List.iter (fun (o,value) -> o.Optional_passes.cell := value) saved)
+    (fun () ->
+      List.iter (fun (o:Optional_passes.t) -> o.cell := false) options;
+      let helpers = "params w\ngadget leaf(a):\n  frame X data[a]\n\
+        gadget span(k, base):\n  for 1 <= i < k:\n    leaf(base+i) @ id()\n\
+        gadget phase(width):\n  span(width/2, 16) @ id()\n  span(width-width/2, 32) @ id()\n" in
+      let src = Qppm_parse.parse_file (helpers ^ "program[q: 64, c: 1]:\n  phase(w) @ id()\n") in
+      let same, _ = Split_residues.apply src in
+      check "address loop bounds leave disabled passes unchanged" (same == src);
+      Optional_passes.clone_by_value.cell := true;
+      let rel = Split_residues.relevance src in
+      List.iter (fun (g,p) ->
+        check ("address loop bound relevance " ^ g ^ "." ^ p)
+          (List.mem 0 (List.assoc p (Hashtbl.find rel g)))) ["span","k";"phase","width"];
+      let rewritten, _ = Split_residues.apply src in
+      let phase = match rewritten.Qppm_ast.prog_body with
+        | Some(Qppm_ast.Call(name,[Var "w"],Qppm_ast.MapId)) when name <> "phase" ->
+            Option.get (Qppm_ast.find_gadget rewritten name)
+        | _ -> failwith "closed symbolic loop width did not specialize its caller" in
+      let calls = List.filter_map (function
+        | Data_footprint.Site(name,args,off,[]) -> Some(name,args,off)
+        | _ -> None) (Data_footprint.events phase.gbody) in
+      check "two ordered calls retained for split symbolic widths" (List.length calls = 2);
+      List.iter2 (fun (name,args,off) (width,base) ->
+        check "loop-bound clone keeps actual arguments and identity mapping"
+          (args = [width;Lit base] && off = Lit 0);
+        let g = Option.get (Qppm_ast.find_gadget rewritten name) in
+        check "closed width replaces callee loop bound"
+          (match g.gbody with Qppm_ast.ForRange(_,Lit 1,hi,_) -> fold hi = width | _ -> false))
+        calls [fold(Div(Var "w",Lit 2)),16;fold(Sub(Var "w",Div(Var "w",Lit 2))),32];
+      let local = Qppm_parse.parse_file (helpers ^
+        "program[q: 64, c: 1]:\n  for 0 <= j < w:\n    phase(j) @ id()\n") in
+      let local, _ = Split_residues.apply local in
+      check "caller-local loop width is not captured by a value clone"
+        (match local.prog_body with
+         | Some(Qppm_ast.ForRange(v,Lit 0,Var "w",Qppm_ast.Call("phase",[Var a],Qppm_ast.MapId))) -> v=a
+         | _ -> false));
+  print_endline "clone-by-value: symbolic loop bounds specialize through callers; local binders stay scoped"
 
 let () =
   (* L4's unit-local memo must never reuse membership across changed contexts.

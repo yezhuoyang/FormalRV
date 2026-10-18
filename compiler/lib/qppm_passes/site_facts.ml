@@ -101,9 +101,16 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                 @ List.map (fun (p, q) -> `Hi2s (f, p, q)) pairs
                 @ List.map (fun (e, globals) -> `HiEndpoint (f, e, globals)) upper_endpoints) fs in
             let value p actuals = List.assoc p (List.combine g.gparams actuals) in
+            let conclusion = function
+                | `Lo (f, p) -> (f.Code_layout.lo, Var p)
+                | `Hi1 (f, p) -> (Var p, f.Code_layout.hi)
+                | `Hi1s (f, p) -> (Add (Var p, Lit 1), f.Code_layout.hi)
+                | `Hi2s (f, p, q) -> (Add (Add (Var p, Var q), Lit 1), f.Code_layout.hi)
+                | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi)
+                | `HiEndpoint (f, e, _) -> (e, f.Code_layout.hi) in
             let holds cand =
               List.for_all (fun (ctx, actuals, binders) ->
-                if List.length actuals <> List.length g.gparams then false else
+                let proved = if List.length actuals <> List.length g.gparams then false else
                 Code_layout.with_facts (Code_layout.facts_of_unit ctx) (fun () ->
                   match cand with
                   | `Lo ((f : Code_layout.family), p) ->
@@ -132,16 +139,20 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                       (try Code_layout.by_trip_facts ~binders
                         (subst_idx (List.combine g.gparams actuals) e)
                         (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true w f.hi)
-                       with Refused _ | Match_failure _ -> false))) ss in
+                       with Refused _ | Match_failure _ -> false)) in
+                (* Diagnostics observe the existing failed decision; they add no
+                   facts and do not turn a refused bound into an assumption. *)
+                if not proved && Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then begin
+                  let lo,hi=conclusion cand in
+                  Printf.eprintf "site-facts unresolved: %s candidate %s <= %s; caller=%s; actuals=[%s]; binders=[%s]\n%!"
+                    g.gname (pp lo) (pp hi) (D.describe_context ctx)
+                    (String.concat "; " (List.map pp actuals))
+                    (String.concat "; " (List.map(fun(v,l,h)->v ^ " in [" ^ pp l ^ "," ^ pp h ^ ")") binders))
+                end;
+                proved) ss in
             let kept = List.filter_map (fun cand ->
               if not (holds cand) then None else
-              Some (match cand with
-                | `Lo (f, p) -> (f.Code_layout.lo, Var p)
-                | `Hi1 (f, p) -> (Var p, f.Code_layout.hi)
-                | `Hi1s (f, p) -> (Add (Var p, Lit 1), f.Code_layout.hi)
-                | `Hi2s (f, p, q) -> (Add (Add (Var p, Var q), Lit 1), f.Code_layout.hi)
-                | `Hi2 (f, p, q) -> (Add (Var p, Var q), f.Code_layout.hi)
-                | `HiEndpoint (f, e, _) -> (e, f.Code_layout.hi))) candidates in
+              Some (conclusion cand)) candidates in
             if kept <> [] then Hashtbl.replace table g.gname kept
           end);
       if Sys.getenv_opt "FORMALRV_SITE_FACTS_LOG" = Some "1" then

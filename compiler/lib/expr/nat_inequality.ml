@@ -172,7 +172,8 @@ let le_core ?(hyps=[]) ?(wide=false) left right =
    fact holds exactly where it holds on every path.  Nothing is assumed beyond the stated
    hypotheses; the number of nested splits is bounded and a deeper goal is not proved. *)
 type branch = { node : idx; then_ : idx * (idx * idx) list; else_ : idx * (idx * idx) list
-              ; positive : (idx * idx) option }   (* [Some (b, a)]: the else case needs b <= a to fail *)
+              ; positive : (idx * idx) option   (* [Some (b, a)]: the else case needs b <= a to fail *)
+              ; settled : bool }   (* settled: the replacement is already proved under the current facts *)
 
 let is_bracket = function
   | Sub (Lit 1, Sub (Lit 1, d)) -> (match d with Lit _ -> false | _ -> true)
@@ -180,7 +181,7 @@ let is_bracket = function
 
 (* A conditional node: `IfLt`, or the Iverson bracket `1 - (1 - d)` (1 iff d >= 1, else 0) that the
    index language writes for a comparison (`Gexpr.lt_i`). *)
-let branch_of (e : idx) : branch option =
+let branch_of ?(hyps=[]) (e : idx) : branch option =
   (* For d > 0, 1 - n/d is zero exactly when d <= n. Split the
      inner predicate even beneath its complement, so every occurrence and
      its complement share one case. A possibly-zero divisor is not admitted. *)
@@ -191,22 +192,47 @@ let branch_of (e : idx) : branch option =
   match quotient with
   | Some (node, n, d) when le_core (Lit 1) d ->
       Some { node; then_ = (Lit 0, [d, n]); else_ = (Lit 1, [Add (n, Lit 1), d])
-           ; positive = Some (d, n) }
+           ; positive = Some (d, n); settled = false }
   | _ -> match e with
-  | IfLt (a, b, x, y) -> Some { node = e; then_ = (x, [ Add (a, Lit 1), b ]); else_ = (y, [ b, a ]); positive = None }
+  | IfLt (a, b, x, y) -> Some { node = e; then_ = (x, [ Add (a, Lit 1), b ]); else_ = (y, [ b, a ]); positive = None; settled = false }
   | _ when is_bracket e ->
       let d = (match e with Sub (_, Sub (_, d)) -> d | _ -> assert false) in
-      Some { node = e; then_ = (Lit 1, [ Lit 1, d ]); else_ = (Lit 0, [ d, Lit 0 ]); positive = None }
+      Some { node = e; then_ = (Lit 1, [ Lit 1, d ]); else_ = (Lit 0, [ d, Lit 0 ]); positive = None; settled = false }
+  | Div (_, Lit _) -> None   (* literal divisors use the existing linear core *)
+  | Div (n, d) when le_core ~hyps ~wide:true (Lit 1) d ->
+      (* These exact intervals prove a raw quotient, including occurrences
+         outside a zero predicate. No fact-dependent identity enters Gexpr.fold.
+         le_core is bounded and never calls this branch traversal recursively. *)
+      let value =
+        if le_core ~hyps ~wide:true (Add (n, Lit 1)) d then Some (Lit 0)
+        else if le_core ~hyps ~wide:true d n &&
+                le_core ~hyps ~wide:true (Add (n, Lit 1)) (Mul (Lit 2, d))
+        then Some (Lit 1) else None in
+      Option.map (fun value ->
+        { node = e; then_ = (value, []); else_ = (value, [])
+        ; positive = None; settled = true }) value
   | _ -> None
 
-let rec find_branch (e : idx) : branch option =
-  match branch_of e with
-  | Some b -> Some b
-  | None -> match e with
-    | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
-    | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-        (match find_branch a with Some r -> Some r | None -> find_branch b)
-    | Arr (_, x) | TableMax (_, x) -> find_branch x
+let find_branch ?(hyps=[]) =
+  (* A finder closes over one immutable hypothesis state. Repeated raw
+     quotients, including unsuccessful interval proofs, share exact-syntax
+     answers across the goal and its hypotheses. A new branch gets a new finder. *)
+  let quotients = FoldMemo.create 16 in
+  let rec find (e : idx) : branch option =
+    let direct = match e with
+      | Div _ -> (match FoldMemo.find_opt quotients e with
+          | Some answer -> answer
+          | None -> let answer=branch_of ~hyps e in
+              FoldMemo.replace quotients e answer; answer)
+      | _ -> branch_of ~hyps e in
+    match direct with
+    | Some b -> Some b
+    | None -> match e with
+      | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
+      | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
+          (match find a with Some r -> Some r | None -> find b)
+      | Arr (_, x) | TableMax (_, x) -> find x in
+  find
 
 (* A monus `Sub (a, b)` is a - b when b <= a and 0 otherwise. Prefer an outer
    occurrence whose b <= a is already proved; otherwise keep the innermost,
@@ -231,13 +257,13 @@ let rec find_monus ?(hyps=[]) (e : idx) : branch option =
       let q = Var (Printf.sprintf "rv_mq%d" !monus_counter) in
       Some { node = e
            ; then_ = (q, [ a, Add (q, b); Add (q, b), a ])
-           ; else_ = (Lit 0, [ Add (a, Lit 1), b ]); positive = Some (b, a) }
+           ; else_ = (Lit 0, [ Add (a, Lit 1), b ]); positive = Some (b, a); settled = false }
   | None, _ -> None
 
 let rec replace_node (target : idx) (by : idx) (e : idx) : idx =
   if e == target then by else
   match e with
-  | IfLt _ | Sub _ when e = target -> by
+  | IfLt _ | Sub _ | Div _ when e = target -> by
   | Lit _ | Var _ | RecBand _ | Sum _ -> e
   | Add (a, b) -> Add (replace_node target by a, replace_node target by b)
   | Sub (a, b) -> Sub (replace_node target by a, replace_node target by b)
@@ -267,12 +293,13 @@ let le ?(hyps=[]) ?(monus=false) left right =
        splitting unrelated inner monus terms and consuming the case budget. *)
     if depth > 0 && (try le_core ~hyps ~wide:monus left right with Refused _ -> false)
     then (decr cases; !cases >= 0) else
-    let found = match find_branch left with
+    let find = find_branch ~hyps in
+    let found = match find left with
       | Some n -> Some n
-      | None -> match find_branch right with
+      | None -> match find right with
         | Some n -> Some n
         | None -> match List.find_map (fun (a, b) ->
-            match find_branch a with Some n -> Some n | None -> find_branch b) hyps with
+            match find a with Some n -> Some n | None -> find b) hyps with
           | Some n -> Some n
           | None when monus ->
               (match find_monus ~hyps left with Some n -> Some n | None -> find_monus ~hyps right)
@@ -291,5 +318,5 @@ let le ?(hyps=[]) ?(monus=false) left right =
          let always = match br.positive with
            | Some (b, a) -> (try le_core ~hyps ~wide:monus b a with Refused _ -> false)
            | None -> false in
-         case br.then_ && (always || case br.else_)) in
+         case br.then_ && (br.settled || always || case br.else_)) in
   go 0 hyps left right

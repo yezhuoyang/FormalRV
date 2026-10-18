@@ -207,3 +207,52 @@ main.exe lower FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC --machine Form
 
 All program stages use the shared folder reader/writer. The source and canonical
 root stages are not edited by this transformation.
+
+## Bounded source lookup expansion
+
+The optional `prepare_beverland_psspc --expand-qrom` route reuses `Map_inline`
+before P6 allocation. It admits `wExp=5` and `wMul=5` only from the original
+entry's unconditional equality clauses, giving the existing QROM a depth-10
+bound. It expands the selected wrapper path and the actual recursive lookup
+body, pruning only closed source guards. A repeated recursive call must have
+a strictly smaller literal depth; unknown depths, unsupported recursion and
+node-cap exhaustion refuse. Source register/record substitution and fresh
+binders use the existing inliner; private PPM records are allocated afterward
+by the ordinary compiler.
+
+Generic declarations and all original specifications remain in place. The
+report separately inventories distinct bodies reachable from the same expanded
+entry before and after the frame pass. Those inventories are not dynamic RSA
+counts and cannot be compared directly with the unexpanded 73-site declaration
+inventory. This is an implementation route under validation; no full PSSPC,
+packing, System or resource-VM completion is inferred. Missing original
+algorithm parameters and machine-service inputs remain explicit. Overall
+completion remains **37.5% (3/8), change 0 percentage points**.
+
+### P6 empty-branch cursor fix
+
+The real expanded source reaches P6 allocation after P3/P4/P5 complete in
+0.016/0.031/0.000 CPU seconds. P6 then exceeds the bounded 4 GiB monitor.
+Its 2,048 lookup leaves contain a scalar conditional with an empty else arm.
+The preceding allocator joined both resource cursors as
+`cx + (cy - incoming)`, even when the empty arm allocates nothing, retaining
+repeated symbolic prefixes in the ancilla cursor.
+
+The user-authorized change is limited to `Pass_alloc.barrier`'s existing `Ite` case
+in `compiler/lib/prog_to_qppm/pass_alloc.ml`. Preserve both emitted branches
+and their order, but choose the nonempty arm's final cursor when the other
+input template list is exactly empty: `x=[] -> cy`, `y=[] -> cx`. Otherwise
+retain the current cursor join unchanged. This uses the zero allocation of an
+empty template; it does not infer a branch condition, remove a runtime branch,
+alter a measurement, or change syntax. Existing source/allocation tests and the
+same bounded full-source run exercise the change; successful component checks do not establish full-source completion.
+
+The user authorized this narrow change on 18 October 2026 despite the other
+session's allocator claim. The existing pipeline/allocation harnesses and the
+64-conditional source regression pass. After this fix, the installed default
+PSSPC stage still regenerates byte-for-byte; no generated stage was overwritten.
+The real expanded retry still exceeds 4 GiB inside P6 after 11.4959601 seconds,
+without QPPM or QEC. The fix is insufficient for that workload; remaining growth
+is under investigation. Compiler stage timing wrappers reuse `Compile_profile`
+and are off by default.
+Completion remains **37.5% (3/8), change 0 percentage points**.

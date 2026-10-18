@@ -1,7 +1,9 @@
 (* Normalize existing non-affine MGen placements by capture-avoiding source
    inlining. No syntax extension, change to production progc, or claim of a
    Lean compiler certificate. Affine-only files are returned unchanged.
-   Table placements and recursive mapped closures are refused explicitly.
+   Table placements and default recursive mapped closures are refused explicitly.
+   An opt-in entry plan admits only named, bounded, decreasing literal recursion
+   under retained source equalities; generic declarations remain unchanged.
    Production callers must first use Progc.elaborate to resolve reversed
    declarations and gadget-local record bases. *)
 open Gexpr
@@ -24,7 +26,22 @@ let rec needed = function
   | CForRange (_,_,_,b) | CForRangeH (_,_,_,b) | CForRangeDown (_,_,b) -> needed b
   | _ -> false
 
-type report = { inlined_calls : int; visited_nodes : int }
+(* An optional, contract-restricted entry slice. Generic declarations and their
+   formals are never specialized. The caller must supply the actual parsed
+   source requirements; only unconditional literal equalities admit bindings. *)
+type entry_plan = {
+  entry : string;
+  bindings : (string * int) list;
+  inline : string list;
+  ranked : (string * string * int) list;
+}
+
+type report = {
+  inlined_calls : int;
+  visited_nodes : int;
+  pruned_guards : int;
+  expanded_by_callee : (string * int) list;
+}
 
 (* Circ.instantiate evaluates a callee's unpassed scalar reads in the caller's
    loop environment. Alpha-renaming a caller binder, or substituting an inlined
@@ -81,10 +98,31 @@ let check_ambient_capture (file : prog_file) =
   List.iter(fun d->check d.dname (Names.of_list d.dparams) d.dbody) file.fgadgets;
   List.iter(fun p->check p.pname Names.empty p.pbody) file.fprograms
 
-let apply ?(node_limit=200000) (file : prog_file) =
-  if not (List.exists (fun g -> needed g.dbody) file.fgadgets ||
+let apply ?(node_limit=200000) ?entry_plan ?(preconditions=[]) (file : prog_file) =
+  let globals=match entry_plan with None -> [] | Some plan ->
+    if List.length(List.filter(fun p->p.pname=plan.entry)file.fprograms)<>1 then
+      refuse "entry expansion requires one matching program";
+    let clauses=Option.value ~default:[] (List.assoc_opt plan.entry preconditions) in
+    let seen=Hashtbl.create 8 in
+    List.iter(fun(name,value)->
+      if value<0 || not(List.mem name file.fparams) || Hashtbl.mem seen name then
+        refuse("invalid or repeated entry binding: "^name);
+      Hashtbl.add seen name ();
+      if not(List.exists(fun(c:Requires.clause)->
+        c.qvars=[] && c.premise=[] && match c.disj with
+        | [{rel=Requires.Eq;lhs=Var v;rhs=Lit n}]
+        | [{rel=Requires.Eq;lhs=Lit n;rhs=Var v}] -> v=name && n=value
+        | _ -> false) clauses) then
+        refuse("entry binding lacks an unconditional source equality: "^name))plan.bindings;
+    List.iter(fun(name,rank,limit)->
+      if limit<0 then refuse("negative recursive rank limit: "^name);
+      match List.find_opt(fun g->g.dname=name)file.fgadgets with
+      | Some g when List.mem rank g.dparams -> ()
+      | _ -> refuse("unknown recursive rank formal: "^name^"."^rank))plan.ranked;
+    List.map(fun(name,n)->name,Lit n)plan.bindings in
+  if entry_plan=None && not (List.exists (fun g -> needed g.dbody) file.fgadgets ||
           List.exists (fun p -> needed p.pbody) file.fprograms) then
-    file, {inlined_calls=0;visited_nodes=0}
+    file, {inlined_calls=0;visited_nodes=0;pruned_guards=0;expanded_by_callee=[]}
   else begin
     check_ambient_capture file;
     (* All names, including sum binders, are reserved before generating any.
@@ -143,15 +181,25 @@ let apply ?(node_limit=200000) (file : prog_file) =
       | PIsZero e -> PIsZero(expr aliases e)
       | PNonzero e -> PNonzero(expr aliases e)
       | PTestBit(a,b) -> PTestBit(expr aliases a,expr aliases b) in
-    let calls=ref 0 and nodes=ref 0 in
-    let rec walk stack aliases placement body =
+    (* Fold only a decision, never an arbitrary emitted source index. This is
+       the same checked natural constant recognizer used by Qppm_specialize. *)
+    let constant e = try match Gexpr.fold(Gexpr.of_gexpr e) with
+      | Lit n when n>=0 -> Some n | _ -> None
+      with Gexpr.Refused _ -> None in
+    let decision = function
+      | PIsZero e -> Option.map((=)0)(constant e)
+      | PNonzero e -> Option.map((<>)0)(constant e)
+      | PTestBit _ -> None in
+    let calls=ref 0 and nodes=ref 0 and pruned=ref 0 in
+    let expanded=Hashtbl.create 16 in
+    let rec walk stack ranks aliases placement body =
       incr nodes;
       if !nodes>node_limit then refuse "explicit node limit exceeded";
       let e = expr aliases in
       let mapped q = match placement with None -> q
         | Some m -> subst_e [idx_var,q] m in
       let q x = mapped (e x) in
-      let go = walk stack aliases placement in
+      let go = walk stack ranks aliases placement in
       let bind v = let w=fresh () in w,(v,Var w)::List.remove_assoc v aliases in
       match body with
       | CSkip -> CSkip
@@ -169,39 +217,81 @@ let apply ?(node_limit=200000) (file : prog_file) =
           (* The parity binder scopes the selector/mask, not the guarded body. *)
           CCifPar(w,e n,expr a s,pred a p,go b)
       | CForRange(v,l,h,b) -> let w,a=bind v in
-          CForRange(w,e l,e h,walk stack a placement b)
+          CForRange(w,e l,e h,walk stack ranks a placement b)
       | CForRangeH(v,l,h,b) -> let w,a=bind v in
-          CForRangeH(w,e l,e h,walk stack a placement b)
+          CForRangeH(w,e l,e h,walk stack ranks a placement b)
       | CForRangeDown(v,h,b) -> let w,a=bind v in
-          CForRangeDown(w,e h,walk stack a placement b)
-      | CIte(p,a,b) -> CIte(pred aliases p,go a,go b)
+          CForRangeDown(w,e h,walk stack ranks a placement b)
+      | CIte(p,a,b) ->
+          let p=pred aliases p in
+          (match if entry_plan=None then None else decision p with
+           | Some take_left -> incr pruned;go(if take_left then a else b)
+           | None -> CIte(p,go a,go b))
       | CEmbed(off,b) ->
           (match placement with
            | None -> CEmbed(e off,go b)
-           | Some _ -> walk stack aliases (Some(mapped(Add(e off,Var idx_var)))) b)
+           | Some _ -> walk stack ranks aliases (Some(mapped(Add(e off,Var idx_var)))) b)
       | CCall(name,args,m) ->
           let actuals=List.map e args in
           let m=match m with
             | MGen x -> MGen(expr (List.remove_assoc idx_var aliases) x)
             | MTable _ -> refuse "finite table placement is not implemented" in
-          if placement=None && affine m then CCall(name,actuals,m)
+          let local=match m with MGen x -> x | _ -> assert false in
+          let composed=match entry_plan,placement with
+            | Some _,Some outer when affine(MGen outer) && affine m ->
+                (* Preserve a retained shift call in the production map grammar;
+                   nested affine shifts need not expand an unrelated callee. *)
+                let offset = function MGen(Var v) when v=idx_var->Lit 0
+                  | x -> (match Ctrl_elim.shift_offset_of x with Some e->e
+                    | None->refuse "unsupported affine composition") in
+                let a=offset(MGen outer) and b=offset m in
+                let off=match a,b with Lit 0,x | x,Lit 0->x | _->Add(a,b) in
+                (match off with Lit 0->Var idx_var | _->Add(Var idx_var,off))
+            | _ -> mapped local in
+          let selected=match entry_plan with None->false | Some plan->
+            List.mem name plan.inline || List.exists(fun(n,_,_)->n=name)plan.ranked in
+          if (entry_plan=None && placement=None && affine m) ||
+             (entry_plan<>None && not selected && affine(MGen composed)) then
+            CCall(name,actuals,if entry_plan=None then m else MGen composed)
           else begin
-            if List.mem name stack then refuse ("recursive mapped closure at " ^ name);
+            if entry_plan<>None && not selected then
+              refuse("unselected non-affine entry call: "^name);
             let g=match List.find_opt (fun g -> g.dname=name) file.fgadgets with
               | Some g -> g | None -> refuse ("unknown mapped callee " ^ name) in
             if List.length g.dparams<>List.length actuals then refuse ("arity at " ^ name);
-            let local=match m with MGen x -> x | _ -> assert false in
-            let composed=mapped local in
+            let ranked=match entry_plan with None->None | Some plan->
+              List.find_opt(fun(n,_,_)->n=name)plan.ranked in
+            let ranks,actuals=match ranked with
+              | None -> if List.mem name stack then refuse ("recursive mapped closure at "^name);ranks,actuals
+              | Some(_,formal,limit) ->
+                  let actual=List.assoc formal(List.combine g.dparams actuals) in
+                  let rank=match constant actual with Some n when n<=limit->n
+                    | _ -> refuse("recursive rank is not a bounded closed natural: "^name) in
+                  (match List.assoc_opt name ranks with
+                   | Some previous when rank>=previous -> refuse("recursive rank did not decrease: "^name)
+                   | _ -> ());
+                  if List.mem name stack && (match stack with head::_->head<>name | []->false)
+                    then refuse("mutual recursive expansion is unsupported: "^name);
+                  (* Only this already recognized closed rank becomes a
+                     literal. Quantum indices, record indices and other source
+                     arguments retain their original expression syntax. *)
+                  (name,rank)::List.remove_assoc name ranks,
+                  List.map2(fun parameter actual->if parameter=formal then Lit rank else actual)
+                    g.dparams actuals in
             (* Admission above rules out implicit callee reads of caller
                binders/formals. Only explicit actuals cross this boundary. *)
-            let aliases=List.combine g.dparams actuals in
+            let aliases=List.combine g.dparams actuals @
+              List.filter(fun(n,_)->not(List.mem n g.dparams))globals in
             incr calls;
-            walk (name::stack) aliases (Some composed) g.dbody
+            Hashtbl.replace expanded name (1+Option.value ~default:0(Hashtbl.find_opt expanded name));
+            walk (name::stack) ranks aliases (Some composed) g.dbody
           end in
-    let gadgets=List.map (fun g ->
-      {g with dbody=walk [g.dname] [] None g.dbody}) file.fgadgets in
+    let gadgets=match entry_plan with Some _->file.fgadgets | None->List.map (fun g ->
+      {g with dbody=walk [g.dname] [] [] None g.dbody}) file.fgadgets in
     let programs=List.map (fun p ->
-      {p with pbody=walk [] [] None p.pbody}) file.fprograms in
+      match entry_plan with Some plan when p.pname<>plan.entry -> p
+      | _ -> {p with pbody=walk [] [] globals None p.pbody}) file.fprograms in
     {file with fgadgets=gadgets;fprograms=programs},
-      {inlined_calls= !calls;visited_nodes= !nodes}
+      {inlined_calls= !calls;visited_nodes= !nodes;pruned_guards= !pruned;
+       expanded_by_callee=Hashtbl.fold(fun n k acc->(n,k)::acc)expanded[] |> List.sort compare}
   end

@@ -66,6 +66,58 @@ let () =
       (eval (Sub (Lit 1, predicate)) = 1 - value)
   done done;
   Printf.printf "natural inequalities: exact 16-term Pinnacle lookup selector and quotient predicate controls passed\n%!";
+  let i=Var "i" and grad=Var "gradBits" and width=Var "D" and m=Var "m" in
+  let gradient_facts = [Add(i,Lit 1),Sub(grad,Lit 1); grad,width; Mul(Lit 3,width),m] in
+  List.iter (fun r ->
+    let numerator = Add(m,Add(Mul(Lit 3,i),Lit r)) in
+    let quotient = Div(numerator,m) in
+    require "gradient raw quotient is exactly one under its actual trip bound"
+      (Nat_inequality.le ~hyps:gradient_facts ~monus:true quotient (Lit 1) &&
+       Nat_inequality.le ~hyps:gradient_facts ~monus:true (Lit 1) quotient);
+    require "gradient quotient needs the register-width link"
+      (Nat_inequality.branch_of ~hyps:[Add(i,Lit 1),Sub(grad,Lit 1);grad,width] quotient = None);
+    let origin=Var (List.nth ["pnD";"pnA";"pnB"] r) in
+    (* Two separately allocated but structurally equal quotients must be
+       replaced together, including the occurrence used as a multiplier. *)
+    let repeated = Div(Add(Var "m",Add(Mul(Lit 3,Var "i"),Lit r)),Var "m") in
+    let selected = Add(Mul(Sub(Lit 1,quotient),numerator),
+      Mul(repeated,Add(origin,Div(Add(Mul(Lit 3,i),Lit r),Lit 3)))) in
+    require "gradient selected address resolves with actual compiler binder facts"
+      (Code_layout.with_facts (paper_facts @ [grad,width;Mul(Lit 3,width),m]) (fun () ->
+        let family,_,_=Code_layout.resolve banks ~binders:["i",Lit 0,Sub(grad,Lit 1)] selected in
+        family="Processing"))) [0;1;2];
+  require "raw zero quotient follows a strict numerator bound"
+    (Nat_inequality.le ~hyps:[Add(x,Lit 1),y] (Div(x,y)) (Lit 0));
+  require "raw unit quotient cannot be inferred without bounds"
+    (Nat_inequality.branch_of (Div(x,y)) = None);
+  require "equal numerator and divisor still need positivity"
+    (Nat_inequality.branch_of ~hyps:[x,y;y,x] (Div(x,y)) = None);
+  require "raw quotient rejects zero divisor"
+    (Nat_inequality.branch_of ~hyps:[Lit 1,x] (Div(x,Lit 0)) = None);
+  require "literal divisor leaves raw interval recognition to the existing core"
+    (Nat_inequality.branch_of ~hyps:[x,Lit 3] (Div(x,Lit 2)) = None &&
+     Nat_inequality.le ~hyps:[x,Lit 3] (Div(x,Lit 2)) (Lit 1));
+  require "quotient lookup does not leak an answer between branch hypotheses"
+    (Nat_inequality.le ~hyps:[Lit 1,y;Add(x,Lit 1),Mul(Lit 2,y)]
+      (IfLt(x,y,Div(x,y),Sub(Lit 1,Div(x,y)))) (Lit 0));
+  require "upper endpoint is strict: twice the divisor is not one"
+    (not(Nat_inequality.le ~hyps:[Lit 1,y] (Div(Mul(Lit 2,y),y)) (Lit 1)));
+  let quotient_checks=ref 0 in
+  List.iter (fun hs ->
+    match Nat_inequality.branch_of ~hyps:hs (Div(x,y)) with
+    | Some branch when branch.settled ->
+        for n=0 to 20 do for d=1 to 12 do
+          let eval=idx_eval(function "x"->n|"y"->d|_->0) in
+          if List.for_all(fun(a,b)->eval a<=eval b)hs then begin
+            incr quotient_checks;
+            require "settled quotient agrees with existing arithmetic evaluator"
+              (eval(Div(x,y))=eval(fst branch.then_))
+          end
+        done done
+    | _ -> failwith "natural inequality: expected a proved unit-interval quotient")
+    [[Add(x,Lit 1),y];[Lit 1,y;y,x;Add(x,Lit 1),Mul(Lit 2,y)]];
+  require "settled quotient controls cover nonempty intervals" (!quotient_checks > 100);
+  Printf.printf "natural inequalities: gradient quotient0/1, actual banked selectors, zero/missing-bound refusals and %d evaluated instances passed\n%!" !quotient_checks;
   for xv=0 to 6 do for yv=0 to 6 do for bv=0 to 6 do
     let eval=idx_eval(function "x"->xv|"y"->yv|_->bv) in
     require "paper record range arithmetic" (eval earlier<eval later)

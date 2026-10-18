@@ -27,10 +27,10 @@ type trace =
   ; ppm : Qppm_ast.ast }
 
 let trace (c : circ) : trace =
-  let rot = Pass_dict.run c in
-  let merged = Pass_merge.run rot in
-  let tmpl = Pass_select.run merged in
-  let ppm = Pass_alloc.run tmpl in
+  let rot = Compile_profile.stage "P3.dictionary" (fun () -> Pass_dict.run c) in
+  let merged = Compile_profile.stage "P4.merge" (fun () -> Pass_merge.run rot) in
+  let tmpl = Compile_profile.stage "P5.select" (fun () -> Pass_select.run merged) in
+  let ppm = Compile_profile.stage "P6.allocate" (fun () -> Pass_alloc.run tmpl) in
   { rot; merged; tmpl; ppm }
 
 let to_ppm (c : circ) : Qppm_ast.ast = (trace c).ppm

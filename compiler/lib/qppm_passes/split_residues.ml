@@ -22,7 +22,8 @@
    is relevant too, and a call whose argument for it is a closed expression of the parameters (`pBase`,
    `pBase + (wBase - pBase)`, a literal) calls the copy for that expression, the formal substituted. A loop of at
    most 16 literal trips whose variable reaches such a formal is unrolled completely, so each call has a closed
-   argument. Each copy's addresses are then expressions of the parameters that a layout can place.
+   argument. Bounds of caller loops whose variables reach an address-relevant formal are relevant too.
+   Each copy's addresses are then expressions of the parameters that a layout can place.
    WINDOW COPIES (`--opt window-copies`, with `prepare_qec --point FILE`; CainXu variant A, the surgery-windows
    pass's literal contexts): a formal that reaches the data address of a window product (one data factor of letter
    Z or X, Surgery_windows.window_letters, ancillas beside it) inside a loop, or the bounds of such a loop, is
@@ -230,17 +231,20 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
       end)
     file.gadgets;
   let changed = ref true in
-  (* window mode: an argument for a window-relevant formal that mentions a loop variable of the caller makes
-     that loop's bounds relevant too (the loop is unrolled where its trips are few, so the argument is literal) *)
+  (* An argument for an address- or window-relevant formal that mentions a loop variable of the caller makes
+     that loop's bounds relevant in the same mode (closed arguments may then specialize those bounds). *)
   let rec window_loops g loops (b : ast) = match b with
     | Call (callee, args, _) ->
         (match List.find_opt (fun c -> c.gname = callee) file.gadgets with
          | None -> ()
          | Some c ->
              List.iteri (fun i y -> match List.assoc_opt y (get callee), List.nth_opt args i with
-                 | Some ks, Some a when List.mem window_k ks ->
+                 | Some ks, Some a ->
+                     let marks = List.filter (fun k -> (k = 0 && value_mode ()) ||
+                       (k = window_k && window_mode ())) ks in
+                     if marks <> [] then
                      List.iter (fun (v, bounds) -> if mentions v a then
-                                   List.iter (fun x -> if List.exists (mentions x) bounds && add g.gname x [ window_k ] then changed := true) g.gparams) loops
+                                   List.iter (fun x -> if List.exists (mentions x) bounds && add g.gname x marks then changed := true) g.gparams) loops
                  | _ -> ()) c.gparams)
     | App (x, y) | Ite (_, x, y) -> window_loops g loops x; window_loops g loops y
     | ForRange (v, lo, hi, x) | ForRangeH (v, lo, hi, x) -> window_loops g ((v, [ lo; hi ]) :: loops) x
@@ -259,7 +263,7 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
                         List.iter (fun x -> if mentions x a && add g.gname x ks then changed := true) g.gparams
                     | _ -> ()) c.gparams)
           (calls g.gbody);
-        if window_mode () then window_loops g [] g.gbody) file.gadgets
+        if value_mode () || window_mode () then window_loops g [] g.gbody) file.gadgets
   done;
   rel
 

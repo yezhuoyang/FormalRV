@@ -126,6 +126,55 @@ refusal, so phase completion was not admission. The process completed
 naturally, without a time-budget stop. No banked surgery admission, System
 listing or VM result was produced.
 
+### Source-linked bank assignment diagnosis (18 October 2026)
+
+The actual-source `multicode_layout --pinnacle-sites` path reuses entry wrapping,
+`w1=7` specialization, rotation synthesis, the declared GB catalog,
+`clone-by-value`, family cloning and ordinary source admission. It inspects
+reachable Jones callers without QEC allocation. At the pre-fix checkpoint it
+exits normally in 300.7461942 seconds; the prefix contains 91 source gadgets and
+five synthesis items. Three and six call-site rounds leave the same missing
+facts, so increasing the iteration count does not address the refusal.
+
+Two concrete expressions explain the remaining generic Jones facts. A
+`powerProduct` loop keeps its formal bound `k` even when its callers pass closed
+parameter expressions. The gradient preparation call uses the same quotient
+`(m + 3*i + r) / m` in a selector and an address multiplier, for `r=0,1,2`;
+proving that quotient is one requires the existing loop and geometry bounds.
+Neither diagnosis permits choosing an arbitrary bank or missing parameter.
+
+The inspection also exposes a separate source-contract issue:
+`pnAccumulate` calls `pnPhase(w4,pnB,pnA)` with identity placement, and `pnPhase`
+passes those ordered bases to `powerProduct`, whose written precondition uses
+`addrBase + k <= ppBase`. The actual processing geometry has `pnB=pnA+D`.
+The shared helper's logical width `ppBase+2^k` also excludes those higher
+address wires, so merely weakening its ordering precondition would be
+insufficient. An existing mapped-call representation is under investigation;
+no source contract has been relaxed.
+The current hook preserves the original names while normalized formals have
+new names; it does not establish the needed instantiated precondition. That
+mismatch is not used as evidence for a bank assignment. A successful compiler
+artifact will still require correct source-call contract admission before it
+can count as a full paper result.
+
+The narrow relevance reuse is user-authorized and uses existing options. The
+natural-index fix establishes divisor positivity and the exact numerator
+interval before replacing a quotient by zero or one. Its focused harness
+initially passes in 16.0788149 seconds, including all three gradient bank selectors
+through `Code_layout.resolve`, missing-bound/zero-divisor refusals and 152
+evaluated interval instances; the existing arithmetic regressions also pass. The final rule restricts this
+new search to non-literal denominators and reuses exact quotient decisions only
+within one unchanged hypothesis state. Its focused harness passes in
+11.4768795 seconds, retaining all three gradient selectors, literal-divisor
+handling and context-isolation controls. The shared multi-code harness passes
+with the loop-bound relevance change, including retained caller-local values,
+options-off behavior and its existing refusal controls. An earlier source
+diagnostic was stopped during family-cloning setup after 1061.8246405 seconds;
+it supplies no final bounds or QEC verdict. A profiled replacement is running
+with the optimized checker and the ordinary three inference rounds.
+Overall completion remains
+**37.5% (3/8), change 0 percentage points**.
+
 ### Earlier compiler and component evidence
 
 The preceding bank-layout run at `691ee675` completes family cloning, call-site

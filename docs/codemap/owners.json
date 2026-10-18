@@ -187,5 +187,12 @@
   "rule": "in flight: do not move, rename or delete",
   "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog, FormalRV/Audit/GidneyEkera2021/{README.md,Resource/README.md}, FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, FormalRV/Audit/GidneyEkera2021/Resource/{Sensitivity,Tools/gap_study}/**, FormalRV/Audit/GidneyEkera2021/Resource/Reports/{GapStudy_2026_10_08,PaperPoint,SENSITIVITY_2026_10_15.md}/**, scripts/regenerate_paper_listings.py (the GE2021 entry)",
   "since": "2026-10-15"
+ },
+ {
+  "session": "codex-audit-integration-20261018",
+  "lane": "Pinnacle and Beverland audit run receipts; tested compiler checkpoint installed, production code claims released",
+  "rule": "Retain scratch/private build after earlier cleanup rejection; current Pinnacle actual-source diagnostic is active. Audit report updates remain in flight. User-authorized narrow loop-bound and empty-arm allocator changes are installed with the checkpoint; no continuing shared-code claim.",
+  "paths": "compiler/_scratch/audit-continuation-20261017/**, compiler/_build_audit_fullstack_20261018/**, FormalRV/Audit/Pinnacle/Resource/{System/README.md,Reports/Validation.md,Reports/DirectCompiler.log}, FormalRV/Audit/Beverland2022/Resource/{Reports/Validation.md,Inputs/PSSPC/README.md}",
+  "since": "2026-10-18"
  }
 ]

@@ -133,3 +133,37 @@ assumption is not the decoder latency after all inputs arrive, and its resident
 engine does not supply the current detached-output factory contract. No
 invented machine values or rejection-adjusted worst-case delays are used to
 turn this integration test into a paper resource claim.
+
+## Loop-bound specialization (18 October 2026)
+
+The source-linked Jones diagnostic identifies `powerProduct(k, ...)` as the
+remaining strict processing-bank endpoint failure. Its data addresses use
+loop variables bounded by `k`; its callers pass closed parameter expressions
+such as `w3` and `w4 / 2`. The current `clone-by-value` relevance analysis
+retains the address bases but does not retain this loop-bound parameter.
+Three and six rounds of call-site inference give the same missing facts.
+
+The user-authorized change is confined to the relevance walk in
+`compiler/lib/qppm_passes/split_residues.ml`: reuse its existing `window_loops`
+traversal for both enabled relevance markers, `0` (clone by value) and
+`window_k` (window copies). If a relevant callee argument mentions an enclosing
+loop variable, propagate that marker to the caller formals in the loop bounds.
+The traversal runs when either existing option is enabled. No new syntax,
+point values, loop-unroll threshold, copy budget, or admission assumption is
+introduced. The existing `closed_here` check must continue to reject caller
+formals and live loop binders as closed specialization arguments.
+
+Focused cases pass in the existing `multicode_layout.ml` harness:
+closed symbolic bounds reach their clones; caller-local bounds remain generic;
+with both options disabled, the former behavior remains unchanged. The existing
+39 refusal controls also pass. The actual-source diagnostic runs the ordinary
+three call-site inference rounds before another banked compilation.
+The observed `powerProduct` contract ordering is not used as a shortcut for
+bounds; its relationship to mapped coordinates remains a separate source
+contract question.
+
+The user authorized this narrow change on 18 October 2026 despite the other
+session's claim in `docs/codemap/owners.json`; unrelated changes remain excluded.
+The symbolic-quotient change uses the existing natural-index checker and
+requires proved positive-divisor and numerator bounds before substitution.
+Overall completion remains **37.5% (3/8), change 0 points**.

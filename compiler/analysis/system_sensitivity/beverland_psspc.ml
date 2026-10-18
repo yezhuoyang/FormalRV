@@ -427,6 +427,7 @@ type result = {
   ccz_sites : int;
   jones_sites : int;
   boundaries_by_body : (string * (string * int) list) list;
+  source_expansion : (Map_inline.entry_plan * Map_inline.report) option;
 }
 
 let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=false)
@@ -479,7 +480,7 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
    frame_passes=List.rev !passes;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
    jones_sites= !jones_sites;
    boundaries_by_body=List.rev !boundaries;
-   remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;
+   remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;source_expansion=None;
    precondition_separations=List.filter_map (fun (name,clauses) ->
      let n=List.length(Pbc_frame.distinct_from_requires clauses) in
      if n=0 then None else Some(name,n)) preconditions}
@@ -496,15 +497,44 @@ let require_eliminated result =
 (* Reuse the ordinary source compiler, specification/resource assembler and
    parser. Only the generated bodies are transformed; authored source is never
    rewritten, and the generated helper contracts stay unspecified. *)
-let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) source_path =
+let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) ?(expand_qrom=false) source_path =
   let expanded=Progc.load_prog source_path in
   let generated=Progc.compile_unit source_path in
-  let result=transform ~scoped_synthesis ~ccz_synthesis ~preconditions:(Requires.of_qppm_text generated) (Qppm_parse.parse_file generated) in
   let file=Progc.elaborate (Prog.parse_file expanded) in
   let file={file with Prog.fpreamble=Prog.header_preamble
     (String.split_on_char '\n' (Artifact_io.read_file source_path))} in
   let program=match file.Prog.fprograms with
     | [program] -> program | _ -> failwith "PSSPC preparation requires exactly one program" in
+  let file,generated,source_expansion=if not expand_qrom then file,generated,None else begin
+    let plan=Map_inline.{entry=program.pname;bindings=["wExp",5;"wMul",5];
+      inline=["bvRecycled";"gMultiplicationRwLoaded";"gMultiplyAddRwLoaded";
+        "gLaRwAtLoaded";"gLaRunwayAt"];
+      ranked=["unaryQROMSegCoh","d",10]} in
+    let normalized,report=Map_inline.apply ~node_limit:200000 ~entry_plan:plan
+      ~preconditions:(Requires.of_qppm_text expanded) file in
+    if normalized.fgadgets<>file.fgadgets then failwith "entry expansion changed a generic declaration";
+    (match Prog_check.errors(Prog_check.check_elaborated ~source:expanded normalized) with
+     | [] -> () | ds -> failwith(String.concat "; " (List.map Prog_check.diag_string ds)));
+    let p=List.hd normalized.fprograms in
+    (* Reuse the canonical compiler's generic bodies. Only the changed entry
+       is lowered again through P3..P6; no generated private record is spliced. *)
+    let canonical=Qppm_parse.parse_file generated in
+    let gadgets=List.map(fun g->Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody})canonical.gadgets in
+    Printf.eprintf "Expanded entry: %d calls, %d nodes, %d closed guards; compiling its P6 body.\n%!"
+      report.inlined_calls report.visited_nodes report.pruned_guards;
+    let body=Passes.to_ppm p.pbody in
+    Printf.eprintf "Expanded entry P6 complete; assembling specifications and resource expressions.\n%!";
+    let generated=Progc.assemble normalized (String.split_on_char '\n' expanded) gadgets
+      body p.pqubits p.precords p.pname in
+    Printf.eprintf "Expanded entry assembled (%d bytes); applying PSSPC.\n%!"(String.length generated);
+    normalized,generated,Some(plan,report)
+  end in
+  let preconditions=Requires.of_qppm_text generated in
+  (* assemble carries the named source entry's full specification under
+     "program". Reuse that emitted carrier; never borrow an inlined callee's
+     preconditions as new entry assumptions. *)
+  let result=transform ~scoped_synthesis ~ccz_synthesis ~preconditions (Qppm_parse.parse_file generated) in
+  let result={result with source_expansion} in
   let gadgets=List.map (fun g -> Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody})
     result.transformed.gadgets in
   let body=Option.value ~default:Nop result.transformed.prog_body in
@@ -520,10 +550,41 @@ let source_synthesis_error source =
     (Option.value ~default:Nop source.prog_body) |> Ppmc.fold_counts in
   source_counts.synth_eps
 
+(* A distinct reachable-body inventory, not a dynamic operation count. Retained
+   generic declarations outside this closure never improve or worsen this row. *)
+let reachable_quarters source =
+  let module Names=Qppm_call_scope.Names in
+  let pending=Option.fold ~none:Names.empty ~some:Qppm_call_scope.callees source.prog_body in
+  let rec visit seen pending rows = match Names.choose_opt pending with
+    | None -> List.rev rows
+    | Some name ->
+        let pending=Names.remove name pending in
+        if Names.mem name seen then visit seen pending rows else
+        match List.find_opt(fun g->g.gname=name)source.gadgets with
+        | None -> failwith("reachable PSSPC inventory has unknown callee: "^name)
+        | Some g -> visit(Names.add name seen)
+            (Names.union pending(Qppm_call_scope.callees g.gbody))
+            ((name,Pbc_frame.data_quarters g.gbody)::rows) in
+  ("program",Option.fold ~none:0 ~some:Pbc_frame.data_quarters source.prog_body)::
+    visit Names.empty pending []
+
 let report_json r =
   let frame=r.frame_report in
   let named xs=`Assoc (List.map (fun (name,n) -> name,`Int n) xs) in
-  `Assoc [
+  let expansion=match r.source_expansion with None->[] | Some(plan,report)->
+    ["bounded_source_expansion",`Assoc[
+      "entry",`String plan.entry;
+      "entry_equalities",named plan.bindings;
+      "entry_contract",`String "all original entry clauses and generic gadget specifications retained; bindings admitted only from unconditional literal equality clauses; callee preconditions are not new entry assumptions";
+      "expanded_by_callee",named report.expanded_by_callee;
+      "visited_source_nodes",`Int report.visited_nodes;
+      "pruned_closed_guards",`Int report.pruned_guards;
+      "recursive_rank_limits",named(List.map(fun(name,_,limit)->name,limit)plan.ranked);
+      "reachable_static_quarters_before_psspc",named(reachable_quarters r.source);
+      "reachable_static_quarters_after_psspc",named(reachable_quarters r.transformed);
+      "inventory_scope",`String "distinct main-reachable bodies from the same expanded source before and after PSSPC; not dynamic execution counts or comparable to the unexpanded 73-site declaration inventory";
+      "proof_boundary",`String "bounded existing-source expansion and finite event/allocation regressions; no Lean refinement theorem for this optional OCaml traversal, original Rust/QIR equivalence, or full PSSPC/VM certificate"]] in
+  `Assoc (expansion @ [
     "source",`String "https://arxiv.org/html/2211.07629v1#A4";
     "scope",`String "executed compile-time Clifford conjugation on generated program bodies; not full PSSPC, fast-block layout, or VM admission";
     "existing_syntax_only",`Bool true;
@@ -574,4 +635,4 @@ let report_json r =
        else if r.scoped_synthesis then "external CCZ synthesis, physical services and explicit two-tile PSSPC layout/surgery realization"
        else "concrete external synthesis words/services, external CCZ synthesis and explicit two-tile PSSPC layout/surgery realization");
       "unpublished original Rust/QIR trace and algorithm parameters, not invented by this transformation";
-      "decoder, reaction, routing and data-transfer service inputs absent from the selected published hardware point"])]
+      "decoder, reaction, routing and data-transfer service inputs absent from the selected published hardware point"])])

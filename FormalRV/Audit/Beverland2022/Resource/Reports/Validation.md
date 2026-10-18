@@ -32,6 +32,50 @@ the audit while leaving this coarse percentage unchanged.
 
 ## Detailed evidence
 
+### Bounded QROM source expansion (18 October 2026)
+
+The new opt-in entry route reuses `Map_inline` and the ordinary P3–P6 compiler.
+Existing source equalities fix `wExp=wMul=5`; no missing algorithm or machine
+value is supplied. Generic declarations/specifications remain unchanged.
+Focused source-event, scope, recursive-rank and private-record allocation tests
+pass. The installed default PSSPC stage regenerates byte-for-byte, retaining
+MD5 `c66ca6e4ce9baa494e80b86624514974` and 1,769,793 bytes.
+
+The first actual-source expansion completes with **4,102 inlined calls,
+57,364 visited nodes and 4,094 pruned closed guards**, including two depth-10
+lookup trees. Lowering/assembly then reaches approximately **12.88 GB working
+memory** and is deliberately stopped before producing an expanded QPPM or
+report JSON. This attempt establishes a compiler scaling limitation; it supplies
+no new residual-quarter count, QEC stage or resource result. The retained
+scratch log is `compiler/_scratch/audit-continuation-20261017/BeverlandExpanded.log`.
+A bounded follow-up substitutes only recursive depths already proved to be
+closed natural literals, but still exceeds 4 GiB. Shared compiler phase
+markers then identify P6 allocation: P3/P4/P5 finish in
+0.016/0.031/0.000 CPU seconds before P6 exceeds the same cap. That phase run
+lasts 12.4210104 wall seconds; peak sampled working memory is 4,323,418,112
+bytes, and no output is produced. The zero-allocation branch cursor proposal
+is recorded in the PSSPC input guide and was subsequently authorized by the
+user. The allocator now reuses the nonempty arm's cursor when the other input
+template is exactly empty, preserving both emitted branches and all nonempty
+joins. Existing pipeline/allocation tests and the new 64-conditional source
+regression pass. Post-fix default PSSPC exact regeneration also passes; the
+installed generated stage is unchanged.
+
+The post-fix actual-source run still stops in P6 at the 4 GiB cap:
+11.4959601 wall seconds, 10.5625 last sampled CPU seconds and
+4,297,428,992 bytes peak sampled working memory. The monitor returns 124;
+the terminated native process reports -1. Its binary SHA256 is
+`f22a29b0152494012c941d6021d336c79c889d463bf1dae3894b44359d86b887`.
+The receipt prefix is `BeverlandExpandedAllocator` under the same scratch
+directory. Expansion counts are unchanged, and no expanded QPPM, report JSON
+or QEC is produced. The exact-empty-arm fix removes one source of symbolic
+cursor duplication; it does not resolve the remaining allocation growth.
+
+Completion remains **37.5% (3/8), change 0 percentage points**. Complete PSSPC
+elimination and two-tile packing remain open; default artifacts remain the
+installed implementation evidence below.
+
+
 The latest complete-source run removes a redundant CX in `unaryQROMSegCoh`
 after its target is measured in X and corrected to `|+>`. The returned outcome
 and complete guarded correction are retained. The shared pass uses its existing

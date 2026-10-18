@@ -3,15 +3,16 @@ open Formalrv_compile
 let () = try
   let source=ref "" and report_path=ref "" and output=ref ""
   and materialize=ref false and check=ref false and scoped_synthesis=ref false
-  and ccz_synthesis=ref false in
+  and ccz_synthesis=ref false and expand_qrom=ref false in
   Arg.parse ["--report",Arg.Set_string report_path,"write the transformation report";
     "-o",Arg.Set_string output,"generated QPPM stage";
     "--materialize-boundaries",Arg.Set materialize,"retain explicitly reported unresolved Cliffords";
     "--scoped-synthesis",Arg.Set scoped_synthesis,"execute certified rotation words on each private synthesis ancilla";
     "--external-ccz",Arg.Set ccz_synthesis,"synthesize recognized CCZ cores on private ancillas using the shared four-T Jones primitive";
+    "--expand-qrom",Arg.Set expand_qrom,"expand the admitted entry's depth-10 QROM before P6, keeping generic declarations";
     "--check",Arg.Set check,"compare the existing generated stage exactly"]
     (fun path -> if !source<>"" then failwith "exactly one source is required" else source:=path)
-    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis] [--external-ccz] [--check]";
+    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis] [--external-ccz] [--expand-qrom] [--check]";
   let source= !source and report_path= !report_path in
   if not (Filename.check_suffix source ".prog") then failwith "expected a .prog source";
   if report_path="" then failwith "--report is required";
@@ -19,7 +20,8 @@ let () = try
   let source_before=Artifact_io.read_file source in
   let expanded_before=Progc.load_prog source in
   let target_before=if !output="" then None else Artifact_io.read_optional !output in
-  let result,contents=Beverland_psspc.compile ~scoped_synthesis:!scoped_synthesis ~ccz_synthesis:!ccz_synthesis source in
+  let result,contents=Beverland_psspc.compile ~scoped_synthesis:!scoped_synthesis
+    ~ccz_synthesis:!ccz_synthesis ~expand_qrom:!expand_qrom source in
   if Progc.load_prog source<>expanded_before then failwith "source include closure changed";
   let fields=match Beverland_psspc.report_json result with `Assoc fields -> fields
     | _ -> assert false in
@@ -31,6 +33,12 @@ let () = try
   Printf.printf "External synthesis delegated %d static T sites and %d symbolic rotation sites; compile-time frame pass absorbed %d quarters and materialized %d.\n"
     result.delegated_sites result.synthesis_sites result.frame_report.absorbed result.frame_report.materialized;
   if !ccz_synthesis then Printf.printf "External CCZ synthesis replaced %d static seven-T cores with four-T private-ancilla helpers.\n" result.ccz_sites;
+  if !expand_qrom then begin
+    let total rows=List.fold_left(fun n (_,k)->n+k)0 rows in
+    Printf.printf "Same expanded entry, distinct reachable bodies: %d data quarters before PSSPC, %d after.\n"
+      (total(Beverland_psspc.reachable_quarters result.source))
+      (total(Beverland_psspc.reachable_quarters result.transformed))
+  end;
   let write () = if !output<>"" then begin
     if !check then begin
       if target_before<>Some contents then failwith "generated PSSPC stage differs";
