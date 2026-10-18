@@ -1,5 +1,15 @@
 # Validation status — 2026-10-18
 
+The latest complete-source run repeats `prepare_qec --opt fuse-hcxh` with compiler
+commit `53467af1` on the installed PSSPC QPPM and the existing
+`--code surface --distance 13 --requires --entry-contract` flags. It exits 0
+after parser readback in 8.98 seconds, reports two CZ fusions and
+emits 11,494,861 bytes to session scratch. No source, compiler code or installed
+stage was changed by this run. The QPPM remains 1,772,707 bytes with MD5
+`f1a24f2222a7a5685a1db503fc272824`, and its 76 residual data-quarter sites remain.
+This is a QEC optimization, not complete PSSPC packing or a System/VM result.
+The missing `react` input remains unresolved; System lowering was not repeated.
+
 The existing OCaml compiler successfully compiled the complete authored
 Beverland source to logical QPPM and ordinary distance-13 surface-code QEC.
 Fresh canonical QEC is byte-identical to the installed root stage. Direct
@@ -24,6 +34,7 @@ the joint Lean receipt below remains the previous proof checkpoint.
 
 | Check | Result and scope |
 |---|---|
+| Complete PSSPC QPPM with existing `--opt fuse-hcxh` | Exit 0, parser readback, two CZ fusions; 11,494,861-byte scratch QEC, driver count 48 after entry wrapping (47 original gadgets plus one wrapper; 48 emitted total), 43 carrying requirements, 33 readable entry clauses and 126 open layout obligations. Source unchanged; the retained baseline is 11,529,406 bytes. Byte reduction is not a resource-cost result; exact invocation and raw output are in `DirectCompiler.log` |
 | Recorded direct-pipeline `progc` checkpoint | Complete source generated 167,627 bytes / 2,121 lines, exit 0; source remains parametric. Earlier root-stage `--check` was line-identical |
 | Recorded direct-pipeline `prepare_qec --code surface --distance 13 --requires` checkpoint | Generated 1,610,481 bytes, exit 0; fresh output byte-identical to the shared-reader joined canonical root QEC |
 | Recorded direct QEC `--entry-contract` checkpoint | Generated 1,621,638 bytes, exit 0; 42 original source gadgets plus one entry wrapper (43 total), 33 readable top-level clauses carried and 114 layout obligations. At that checkpoint the only text changes added the entry wrapper and redirected the entry call |

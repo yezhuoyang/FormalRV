@@ -1,5 +1,17 @@
 # Resource audit
 
+The latest standard-compiler run, repeated with compiler commit `53467af1`, applies
+the existing `--opt fuse-hcxh` option to the complete installed PSSPC QPPM, using
+distance-13 surface code. It completes in 8.98 seconds with parser readback and
+two H–CX–H-to-CZ fusions, emitting 11,494,861 bytes of QEC to session scratch.
+The driver reports 48 source gadgets after entry wrapping: 47 original gadgets
+plus one entry wrapper, also 48 emitted gadgets total. It retains 43 gadgets
+carrying requirements, 33 readable entry clauses and 126 open layout obligations.
+The source QPPM and its 76 residual data-quarter sites are unchanged. This
+QEC-only optimization does not establish full PSSPC packing or supply the missing
+machine input `react`; no generated variant is installed under the audit.
+[DirectCompiler.log](Reports/DirectCompiler.log) retains the exact command and output.
+
 The existing OCaml compiler compiles the complete authored Beverland program
 through logical QPPM and ordinary distance-13 surface-code QEC. This direct route
 uses no paper-specific transformation. Fresh canonical QEC is byte-identical to
@@ -44,6 +56,7 @@ requirements.
 | External CCZ synthesis | All four static seven-T cores use the shared four-T Jones construction on private ancillas; the three data-coupling measurements are explicit. No new factory service or syntax is introduced |
 | PSSPC frame elimination | The existing frame pass now repeats only when another pass strictly removes quarter sites, reusing the same CCZ transport registry. Complete source and QEC generation pass; residual sites fall from 84 to 76 in 13 bodies. Two recursive unary-QROM call boundaries, one unresolved separation and output frames remain. Strict mode still refuses incomplete PSSPC elimination; this is a paper-fidelity optimization gap, not an ordinary compiler failure |
 | Private-ancilla rotation synthesis | The scoped path executes the existing certified word policy on a live private ancilla and reaches QEC; literal disjoint-write analysis fixes the loop-entry blocker, with formal certification of the refinement still open |
+| Existing H–CX–H fusion | Complete PSSPC source compiles with `--opt fuse-hcxh`: two CZ fusions, parser readback and exit 0. The scratch-only QEC is 34,545 bytes smaller than the retained 11,529,406-byte baseline; file size is not a physical resource estimate |
 | QEC contract transport | An opt-in ordinary entry gadget carries 33 readable program clauses using existing syntax; seven rich source predicates remain outside the projection. Both allocation paths pass exact expanded-IR comparisons |
 | Published inputs and machine services | Six public or derived inputs, including the exact RSA modulus and generator inverse, give 61 holds, zero failures and 256 undecidable conditions on the current QEC. The previous checkpoint's wrong-RSA-size control failed two clauses. System lowering refuses the missing reaction-time input |
 | Paper resource result | No admitted full System listing or resource-VM verdict |
