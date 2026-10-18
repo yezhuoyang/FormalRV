@@ -3,6 +3,19 @@
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+The current bank-layout run at `691ee675` completes family cloning, call-site
+fact inference and final family placement. Exact call-site result reuse cuts
+the first placement pass from 205.485 to 82.344 CPU seconds; subsequent fixed
+point rounds report 0.000 CPU seconds at the profiler's resolution. Total
+cloning is 240.594 CPU seconds, site facts 33.390 and final placement 72.719.
+The remaining delay is after placement; the current markers do not distinguish
+selection from resolve/allocation. The run was explicitly stopped after
+924.2308484 wall seconds, without QEC. This is an incomplete bounded run,
+not a compiler refusal, successful banked artifact or paper resource verdict.
+No native graph selection was enabled for this separate layout diagnostic.
+The successful 942-site single-family result and helper VM receipts retain
+their separate scopes.
+
 The existing actual-source harness now also selects the unchanged `cxCascade`
 helper with `--cascade-source FormalRV/Audit/Pinnacle/Pinnacle.qppm`. Its
 diagnostic caller is `cxCascade(2,1,0,1,14)` with `q=28`, `c=0`: two disjoint
@@ -183,7 +196,7 @@ No language syntax was added. The generated code catalog now retains all five
 code families and adds 28 GB254 parts with 28 systems (114,612 bytes,
 SHA256 `ac1204eb79442efbc5a3107e19063d975c3985eda2dd7d912a4c96b1ae750597`).
 
-The latest bank-layout full-source retry at `53467af1` exits 1 after
+The earlier bank-layout full-source retry at `53467af1` exits 1 after
 1266.9051819 seconds with no QEC artifact. It still refuses the 16-term
 `pnLoop1` selected address reported at `08cf1d49`. Although the focused
 arithmetic/layout regression passes with its explicit hypotheses, the actual

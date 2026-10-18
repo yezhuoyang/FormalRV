@@ -5793,3 +5793,27 @@ Caller cxCascade(2,1,0,1,14), q28/c0; symbolic original helper retained. Three p
 }
 Fixture-only assumptions: existing10000qubit machine; maintenance none; factory_y output254qubits,workspace2,latency500ns,gates1,decoders1,classical8bits/us,routing2qubits/us. Machine magic_state_latency_ns135000 remains. No paper machine input was supplied or changed. The VM validates resource bounds under these authored service assumptions, not factory internals, quantum semantics, noisy decoding, the mixed-bank assignment or the full paper.
 Focused surgery_windows regressions pass both lowerers, one-bit private result binding, source-store exclusion, inherited-depth relocation and parse/admission. Mixed-code layout suite passes39 refusal controls after exact site memo reuse. Duplication guard passes10 categories; audit-layout check passes4 older roots/61stored receipts without re-executing their VM runs.
+
+
+2026-10-18 — Bounded full-source bank-layout profile after exact placement reuse
+Code checkpoint: 691ee675 (same built production code; documentation committed while this diagnostic ran).
+Command: FORMALRV_PROFILE=1 FORMALRV_SITE_FACTS_LOG=1 compiler/_scratch/audit-continuation-20261017/native_build/default/bin/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --layout FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout --specialize w1=7 --requires --entry-contract --opt synth-rotations --opt clone-by-value -o compiler/_scratch/audit-continuation-20261017/PinnacleBankMemo254.qec
+{
+  "run": {
+    "exit_code": -1,
+    "elapsed_seconds": 924.2308484,
+    "binary_sha256": "40CF77855D8D59BD96F2ABC1643CC7800BAC8276EE3D5607259D6E4B114C153E"
+  },
+  "owner_stop": {
+    "status": "owner_stopped_diagnostic",
+    "reason": "15-minute bounded run: clone families, site facts and final placement completed; no QEC emitted. Selection versus resolve/allocation remains uninstrumented, so no compiler refusal or banked result is claimed.",
+    "elapsed_seconds": 923.3141869,
+    "cpu_seconds": 906.109375,
+    "output_exists": false,
+    "executable": "C:\\Users\\yezhu\\.codex\\worktrees\\audit-logical-checkpoint\\FormalRV\\compiler\\_scratch\\audit-continuation-20261017\\native_build\\default\\bin\\prepare_qec.exe"
+  }
+}
+The process was explicitly stopped; exit -1 is not a compiler refusal. No QEC, System or VM result was emitted. Complete log: compiler/_scratch/audit-continuation-20261017/PinnacleBankMemo254.log
+Observed completed phases (CPU seconds): first assign 82.344; clone demand 79.188; synthesis assign 78.547; total clone families 240.594; site facts 33.390; final placement 72.719. Repeated fixed-point steps have 0.000 CPU seconds at profiler resolution and 22,477 allocated words; the preceding exact-site-uncached steps took54.750/54.407 CPU seconds and over4.4billion allocated words each. Initial assignment previously took205.485 CPU seconds. These are phase timings, not an end-to-end speedup claim.
+Earlier bounded localization receipts: PinnacleBankProfile254 stopped186.6349659s without internal phase markers; PinnacleBankCached254 localized cloning; PinnacleBankPlacement254 localized repeated call-site solving, first assignment205.485CPU seconds. They are incomplete diagnostics, not paper results.
+Next localization boundary if resumed: existing Compile_profile.stage around Lower_passes.select_gadget/program selection (around375) and the whole order resolve/allocation call (around398). Current silence cannot distinguish these phases. No new cache or solver rule is justified solely by this post-placement delay. Do not rerun the unchanged full-bank command as an uninstrumented long wait.

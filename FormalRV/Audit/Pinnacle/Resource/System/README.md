@@ -96,6 +96,19 @@ the actual readout helper and dedicated seed case were run through System. The c
 source retains generic measurements and uses one code family, with 580 layout
 obligations. No full System/VM claim follows from this successful QEC run.
 
+The current bank-layout run at `691ee675` completes family cloning, call-site
+fact inference and final family placement. Exact call-site result reuse cuts
+the first placement pass from 205.485 to 82.344 CPU seconds; subsequent fixed
+point rounds report 0.000 CPU seconds at the profiler's resolution. Total
+cloning is 240.594 CPU seconds, site facts 33.390 and final placement 72.719.
+The remaining delay is after placement; the current markers do not distinguish
+selection from resolve/allocation. The run was explicitly stopped after
+924.2308484 wall seconds, without QEC. This is an incomplete bounded run,
+not a compiler refusal, successful banked artifact or paper resource verdict.
+No native graph selection was enabled for this separate layout diagnostic.
+The successful 942-site single-family result and helper VM receipts retain
+their separate scopes.
+
 The affine-fact bank-layout retry used the source-grounded Memory/Processing
 layout, public `w1=7`, entry/synthesis options and `--opt clone-by-value`.
 It reached 91 source gadgets and family-aware lowering, then was stopped after
