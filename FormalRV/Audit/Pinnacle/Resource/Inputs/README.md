@@ -49,6 +49,16 @@ retains five facts for this clone. It advances past both earlier cascade
 operands to a compact register-selector expression in `pnLoop1`, but still
 exits 1 without QEC. The complete cascade and banked program are not admitted.
 
+The `08cf1d49` retry retains the same command options, 91 source gadgets and
+five call-site facts for that cascade clone. The shared division fold passes
+the previously reported fixed selector, but the complete run exits 1 after
+767.1283806 seconds without QEC at another `pnLoop1` address. Its selector uses
+`t = sum(r=1..16, 1 - (i % 2^r))`, with natural subtraction, to choose among
+`pnR+t`, `pnB+t-7` and `pnA+t-13`. That symbolic family resolution remains
+unestablished; this is progress to a new refusal, not admission of the whole
+cascade or banked program. The exact command and raw output are retained in
+the existing [compiler receipt](../Reports/DirectCompiler.log).
+
 This input does not supply
 physical addresses, memory-port measurements or transfers, resident engine
 allocation, ancilla lifetimes, a machine contract or a VM result. In particular,

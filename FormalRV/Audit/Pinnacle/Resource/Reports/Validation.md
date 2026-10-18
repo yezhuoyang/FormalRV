@@ -26,24 +26,44 @@ The complete-source retry at `219d11c7` uses the same GB254 bank layout,
 `--opt clone-by-value`. It reaches 91 gadgets before family analysis but exits
 1 without a QEC artifact. Exact endpoint inference retains five call-site facts
 for `cxCascade__tBase_e4d7e13`, compared with three in the `700d81af` run that
-refused its processing target `pnR+i`. The latest refusal moves past both that
+refused its processing target `pnR+i`. That run's refusal moves past both that
 operand and the earlier `cBase+i` to a compact register-selector expression in
-`pnLoop1`. Its symbolic family resolution is the next observed compiler
-boundary; neither the entire cascade nor the banked program is established.
+`pnLoop1`. This was the next observed compiler boundary at that checkpoint;
+neither the entire cascade nor the banked program was established.
 The [compiler receipt](DirectCompiler.log) records the outcome; the raw log is
 `compiler/_scratch/audit-continuation-20261017/PinnacleBankEndpoints254.log`.
 
-Inspection localizes the next failure to division folding in the shared
-`compiler/lib/expr/gexpr.ml`. In the reported selector, both `7/denominator`
-and `13/denominator` have denominator `14 + (D - 1 - i)` over natural indices;
-they therefore contribute zero, reducing this particular address to
-`pnA + (D - 1 - i)`. The current folder handles literal/literal division and
-division by one; no existing preparation option performs this lower-bound
-simplification. This observation is not a completed compiler change or a claim
-that every selector is handled. The code map marks the shared file in flight
-(the recorded claim names its `BoundedIndexMemo` section); the repository's
-path-ownership rule requires coordination before editing it. No duplicate
-paper-specific simplifier or source-stage rewrite was introduced.
+Checkpoint `08cf1d49` extends the existing shared `Gexpr.fold` division rule.
+In the reported selector, both `7/denominator` and `13/denominator` have
+denominator `14 + (D - 1 - i)` over natural indices. A bounded scan validates
+natural literals, variables, addition and truncated subtraction and supplies
+a conservative additive lower bound. When that bound exceeds a literal
+numerator, the quotient reduces to zero. The exact failing address now folds
+to `pnA + (D - 1 - i)` in the existing OCaml arithmetic test.
+
+Unknown constructors, negative literals, insufficient bounds and scan-budget
+exhaustion leave the quotient unchanged. Both operands are folded first, so
+existing constant-overflow refusals are preserved; the bound saturates instead
+of wrapping. This is a natural-expression rewrite, not a guarantee that native
+witness evaluation has identical overflow behavior at every symbolic valuation.
+The focused test covers the source selector, equality and zero boundaries,
+unsupported and signed terms, overflow and a shared expression DAG. The standard
+`prepare_qec` executable builds successfully. This change uses no paper-specific
+simplifier, source-stage rewrite or new syntax; the other session's memoization
+section is untouched. It does not establish every selector or a full-paper result.
+
+The subsequent complete-source run at `08cf1d49` finishes after 767.1283806
+seconds with exit 1 and no QEC output. It uses the same bank layout and options,
+again reaches 91 source gadgets and retains five facts for
+`cxCascade__tBase_e4d7e13`. It passes the fixed-selector failure from
+`219d11c7`, then refuses another selected-register address in `pnLoop1`.
+Writing its repeated natural expression as
+`t = sum(r=1..16, 1 - (i % 2^r))`, the address selects among `pnR+t`,
+`pnB+t-7` and `pnA+t-13`. Family resolution for this address remains open.
+No full-cascade, banked-program or physical-provider admission follows.
+[DirectCompiler.log](DirectCompiler.log) retains the exact command and raw
+output from
+`compiler/_scratch/audit-continuation-20261017/PinnacleBankDivision254.log`.
 
 The earlier standard OCaml `prepare_qec` run processed the complete
 installed Pinnacle QPPM source in a single family with the actual `PinnacleGB254 [[254,14,16]]`

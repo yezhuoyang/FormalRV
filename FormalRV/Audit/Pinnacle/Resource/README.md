@@ -11,14 +11,16 @@ receipt](Reports/DirectCompiler.log) records the invocation and outcome.
 This uses the existing `--requires --entry-contract --opt synth-rotations`
 path and the declarations-only code catalog, without changing the source.
 
-The latest complete-source attempt at `219d11c7` uses the source-grounded
+The latest complete-source attempt at `08cf1d49` uses the source-grounded
 [memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and
 synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets before
-family analysis but exits 1 without QEC. Exact endpoint inference retains five
+family analysis but exits 1 after 767.1283806 seconds without QEC. Exact endpoint inference retains five
 call-site facts for `cxCascade__tBase_e4d7e13`, up from three at `700d81af`.
-The refusal moves past the earlier `cBase+i` and `pnR+i` operands to a compact
-register-selector expression in `pnLoop1`. Resolving that symbolic selector
-is the next observed compiler boundary; this does not establish support for
+The shared division fold passes the fixed-selector failure reported at
+`219d11c7`. The next refusal is another selected-register address in `pnLoop1`,
+using the 16-term natural sum `t = sum(r=1..16, 1 - (i % 2^r))` to select
+among `pnR+t`, `pnB+t-7` and `pnA+t-13`. Family resolution for this address
+remains open; this does not establish support for
 the entire cascade or banked program. The earlier single-family output remains
 only a generic diagnostic.
 

@@ -1,3 +1,593 @@
+Complete bank-layout retry with division folding at 08cf1d49 - 2026-10-18
+Working directory: C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV
+Environment: FORMALRV_SITE_FACTS_LOG=1 (existing diagnostic only)
+Executable source checkpoint: 08cf1d49; built before the unrelated reverted PBC trial.
+
+Exact command:
+compiler/_build_audit_fullstack_20261018/default/bin/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --layout FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout --specialize w1=7 --requires --entry-contract --opt synth-rotations --opt clone-by-value -o compiler/_scratch/audit-continuation-20261017/PinnacleBankDivision254.qec
+
+Completed process result: exit 1 after 767.1283806 seconds (runner stopwatch).
+Output file: absent; no QEC/System artifact was installed.
+Raw stdout/stderr source: compiler/_scratch/audit-continuation-20261017/PinnacleBankDivision254.log
+
+The complete source reaches 91 gadgets before family analysis and retains five call-site facts for cxCascade__tBase_e4d7e13. The shared division fold passes the fixed-selector failure recorded at 219d11c7. The next refusal is a different pnLoop1 selected-register address: with natural subtraction, t = sum(r=1..16, 1 - (i % 2^r)), its alternatives are pnR+t, pnB+t-7 and pnA+t-13. This address's family resolution remains open. Passing earlier failure sites does not establish the entire cascade, the banked program, sparse protocols, machine execution or VM admission.
+
+Focused build recorded at the same checkpoint (exit 0):
+opam exec --switch=default -- dune build --root compiler --build-dir _build_audit_fullstack_20261018 -j 2 bin/prepare_qec.exe test/index_overflow.exe
+Focused index_overflow regression stdout recorded at that checkpoint:
+index overflow: arithmetic/compiler refusals, additive division, source selector, and bounded-scan controls passed
+
+--- actual complete 08cf1d49 retry stdout/stderr ---
+Optional passes: synth-rotations, clone-by-value
+Reading complete QPPM source FormalRV/Audit/Pinnacle/Pinnacle.qppm
+Entry contract: 59 readable program clauses carried by qecEntryContract0; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.
+Entry contract: semantic dim bound to parsed QPPM q+c = pnTop + (pnTop + pnRecords); this is a logical contract width, not physical qubit capacity. Original gadget dimension scopes are unchanged.
+Rotation synthesis: 2 requests over 1 axis shapes; 5 item gadgets of the certified Clifford+T words (depths 1-32; deeper requests are empty)
+Specialized declared scalar w1=7; output represents this parameter slice, not all source inputs.
+Propagated constants through 4 retained gadget interfaces using all in-file call sites.
+Split residues: jonesFourT called with jA_v0, jB_v1, jTarget_v2: copy jonesFourT__jA_v0_jB_v1_jTarget_v2
+Split residues: mxDescending called with base_ee2db91: copy mxDescending__base_ee2db91
+Split residues: jonesFourT called with jA_ee2db91, jB_e552c69, jTarget_ed6a8f9: copy jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9
+Split residues: cxCascade called with tBase_e4d7e13: copy cxCascade__tBase_e4d7e13
+Split residues: powerProductRelease called with k_v4, qecParam27_e373bae, qecParam28_ed6a8f9: copy powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9
+Split residues: powerProductRelease called with k_v3, qecParam27_e4d7e13, qecParam28_ee2db91: copy powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91
+Split residues: powerProduct called with qecParam25_e373bae, qecParam26_ed6a8f9: copy powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9
+Split residues: powerProduct called with qecParam25_e4d7e13, qecParam26_ee2db91: copy powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91
+Split residues: mzDescending called with base_e552c69: copy mzDescending__base_e552c69
+Split residues: jonesFourT called with jA_ee2db91, jB_ed6a8f9, jTarget_e5fdbb1: copy jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1
+Split residues: cxCascade called with tBase_e54dd25: copy cxCascade__tBase_e54dd25
+Split residues: cxCascade called with tBase_e7f9684: copy cxCascade__tBase_e7f9684
+Split residues: mxDescending called with base_ed6a8f9: copy mxDescending__base_ed6a8f9
+Split residues: accYSwapG called with aBase_e4d7e13, yBase_ed6a8f9: copy accYSwapG__aBase_e4d7e13_yBase_ed6a8f9
+Split residues: cxCascade called with cBase_e552c69, tBase_e7f9684: copy cxCascade__cBase_e552c69_tBase_e7f9684
+Split residues: powerProductRelease called with k_e4dcef2, qecParam27_ec392bf, qecParam28_e8f71cc: copy powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc
+Split residues: powerProductRelease called with k_e32800, qecParam27_e7f9684, qecParam28_ee2db91: copy powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91
+Split residues: pnVentApply called with pp_ee2db91, w_e3c3fad: copy pnVentApply__pp_ee2db91_w_e3c3fad
+Split residues: pnPhase called with addr_e7f9684, pp_ee2db91, w_e3c3fad: copy pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad
+Split residues: jonesFourT called with jA_e9c8adb, jB_e336529, jTarget_e71acd9: copy jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9
+Split residues: mzDescending called with base_e9bfaa7: copy mzDescending__base_e9bfaa7
+Split residues: mxDescending called with base_e4d7e13: copy mxDescending__base_e4d7e13
+Split residues: cxCascade called with tBase_ed6a8f9: copy cxCascade__tBase_ed6a8f9
+Split residues: powerProductRelease called with k_eac4234, qecParam27_ea2d520, qecParam28_ed1608b: copy powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b
+Split residues: powerProductRelease called with k_e99d4b4, qecParam27_ed6a8f9, qecParam28_ee2db91: copy powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91
+Split residues: pnVentApply called with pp_ee2db91, w_e3c8e94: copy pnVentApply__pp_ee2db91_w_e3c8e94
+Split residues: pnPhase called with addr_ed6a8f9, pp_ee2db91, w_e3c8e94: copy pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94
+Split residues: jonesFourT called with jA_e1637cf, jB_ebe1745, jTarget_e607099: copy jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099
+Split residues: jonesFourT called with jA_ee2db91, jB_e85fffb, jTarget_ed6a8f9: copy jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9
+Split residues: jonesFourT called with jA_ee86c7e, jB_e96e913, jTarget_e89924d: copy jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d
+Split residues: mzDescending called with base_e699234: copy mzDescending__base_e699234
+Split residues: cxCascade called with cBase_e4d7e13, tBase_ed6a8f9: copy cxCascade__cBase_e4d7e13_tBase_ed6a8f9
+Split residues: cxCascade called with cBase_ed6a8f9, tBase_e4d7e13: copy cxCascade__cBase_ed6a8f9_tBase_e4d7e13
+Split residues: powerProduct called with qecParam25_ec392bf, qecParam26_e8f71cc: copy powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc
+Split residues: powerProduct called with qecParam25_e7f9684, qecParam26_ee2db91: copy powerProduct__qecParam25_e7f9684_qecParam26_ee2db91
+Split residues: powerProduct called with qecParam25_ea2d520, qecParam26_ed1608b: copy powerProduct__qecParam25_ea2d520_qecParam26_ed1608b
+Split residues: powerProduct called with qecParam25_ed6a8f9, qecParam26_ee2db91: copy powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91
+Preparing QEC using PinnacleGB254 [[254,14,16]], 91 source gadgets
+Lowering with the pass chain (multi-family layout: L4/L5 Lean proof pending, not verified end to end)
+Clone by family: synthesis item synthItemZ3 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ5 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ7 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ11 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ21 is called only through its copies and is dropped
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.01 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.03 s, 0 facts
+site-facts: pnResidueForward 0.01 s, 0 facts
+site-facts: pnReverseStep 0.02 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.03 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.34 s, 0 facts
+site-facts: qecEntryContract0 0.02 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.00 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.26 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.05 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.05 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.75 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.69 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.03 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.03 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.01 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.56 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.00 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.03 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.03 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.05 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.00 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.02 s, 0 facts
+site-facts: pnResidueForward 0.01 s, 0 facts
+site-facts: pnReverseStep 0.03 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.01 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.28 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.20 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.05 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.73 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.70 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.03 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.03 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.03 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.53 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.03 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.03 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.01 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.00 s, 0 facts
+site-facts: pnResidueForward 0.02 s, 0 facts
+site-facts: pnReverseStep 0.03 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.02 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.31 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.03 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.20 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.03 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.03 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.74 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.72 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.03 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.03 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.02 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.01 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.56 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.01 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.03 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.01 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.05 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.05 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.02 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.00 s, 0 facts
+site-facts: pnResidueForward 0.02 s, 0 facts
+site-facts: pnReverseStep 0.02 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.03 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.22 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.00 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.19 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.03 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.59 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.52 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.02 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.03 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.02 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.01 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.47 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.03 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.02 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.08 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.05 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.05 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.00 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.02 s, 0 facts
+site-facts: pnResidueForward 0.02 s, 0 facts
+site-facts: pnReverseStep 0.03 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.02 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.26 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.17 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.03 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.02 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.01 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.55 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.53 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.01 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.05 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.00 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.50 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.02 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.03 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.01 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.05 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.05 s, 1 facts
+site-facts: pplConstantWrite 0.00 s, 0 facts
+site-facts: pplWordFanout 0.00 s, 0 facts
+site-facts: pplCompactLookup 0.00 s, 0 facts
+site-facts: accYSwapG 0.00 s, 0 facts
+site-facts: addConstNoCarry 0.00 s, 0 facts
+site-facts: conditionalAddPNC 0.00 s, 0 facts
+site-facts: cxCascade 0.00 s, 0 facts
+site-facts: finalCxCascade 0.00 s, 0 facts
+site-facts: gGradientPrep 0.00 s, 0 facts
+site-facts: gLoop2 0.00 s, 0 facts
+site-facts: gLoop2Step 0.00 s, 0 facts
+site-facts: gQftMeasure 0.00 s, 0 facts
+site-facts: gQftStage 0.00 s, 0 facts
+site-facts: gUnloop2 0.00 s, 0 facts
+site-facts: gUnloop2Step 0.00 s, 0 facts
+site-facts: gidneyAddNoCarry 0.00 s, 0 facts
+site-facts: gidneyCompare 0.00 s, 0 facts
+site-facts: gidneyFirst 0.00 s, 0 facts
+site-facts: gidneyForward 0.00 s, 0 facts
+site-facts: gidneyForwardProp 0.00 s, 0 facts
+site-facts: gidneyInterior 0.00 s, 0 facts
+site-facts: gidneyLast 0.00 s, 0 facts
+site-facts: gidneyMeasFirstRev 0.00 s, 0 facts
+site-facts: gidneyMeasInteriorRev 0.00 s, 0 facts
+site-facts: gidneyModAddBackRec 0.00 s, 0 facts
+site-facts: gidneyModAddSub 0.00 s, 0 facts
+site-facts: mxDescending 0.00 s, 0 facts
+site-facts: mzDescending 0.00 s, 0 facts
+site-facts: powerProduct 0.00 s, 0 facts
+site-facts: powerProductRelease 0.00 s, 0 facts
+site-facts: prepConst 0.00 s, 0 facts
+site-facts: prepMaskedP 0.00 s, 0 facts
+site-facts: pnVentApply 0.00 s, 0 facts
+site-facts: pnPhase 0.00 s, 0 facts
+site-facts: pnLoop1 0.00 s, 0 facts
+site-facts: pnTailPhase 0.00 s, 0 facts
+site-facts: pnForwardStep 0.02 s, 0 facts
+site-facts: pnResidueForward 0.01 s, 0 facts
+site-facts: pnReverseStep 0.02 s, 0 facts
+site-facts: pnResidueReverse 0.00 s, 0 facts
+site-facts: pnAccumulate 0.02 s, 0 facts
+site-facts: pnPrimeStep 0.00 s, 0 facts
+site-facts: pnReverseHalfA 0.00 s, 0 facts
+site-facts: pnReverseHalfB 0.00 s, 0 facts
+site-facts: pnReverseRound 0.00 s, 0 facts
+site-facts: pnReverseRounds 0.00 s, 0 facts
+site-facts: pnAllPrimes 0.00 s, 0 facts
+site-facts: jonesFourT 0.27 s, 0 facts
+site-facts: qecEntryContract0 0.00 s, 0 facts
+site-facts: jonesFourT__jA_v0_jB_v1_jTarget_v2 0.00 s, 0 facts
+site-facts: mxDescending__base_ee2db91 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e4d7e13 0.19 s, 5 facts
+site-facts: powerProductRelease__k_v4_qecParam27_e373bae_qecParam28_ed6a8f9 0.00 s, 0 facts
+site-facts: powerProductRelease__k_v3_qecParam27_e4d7e13_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: powerProduct__qecParam25_e373bae_qecParam26_ed6a8f9 0.03 s, 2 facts
+site-facts: powerProduct__qecParam25_e4d7e13_qecParam26_ee2db91 0.03 s, 2 facts
+site-facts: mzDescending__base_e552c69 0.02 s, 1 facts
+site-facts: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1 0.00 s, 0 facts
+site-facts: cxCascade__tBase_e54dd25 0.58 s, 2 facts
+site-facts: cxCascade__tBase_e7f9684 0.53 s, 2 facts
+site-facts: mxDescending__base_ed6a8f9 0.02 s, 1 facts
+site-facts: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9 0.00 s, 0 facts
+site-facts: cxCascade__cBase_e552c69_tBase_e7f9684 0.03 s, 2 facts
+site-facts: powerProductRelease__k_e4dcef2_qecParam27_ec392bf_qecParam28_e8f71cc 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e32800_qecParam27_e7f9684_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9 0.00 s, 0 facts
+site-facts: mzDescending__base_e9bfaa7 0.01 s, 1 facts
+site-facts: mxDescending__base_e4d7e13 0.02 s, 1 facts
+site-facts: cxCascade__tBase_ed6a8f9 0.47 s, 2 facts
+site-facts: powerProductRelease__k_eac4234_qecParam27_ea2d520_qecParam28_ed1608b 0.00 s, 0 facts
+site-facts: powerProductRelease__k_e99d4b4_qecParam27_ed6a8f9_qecParam28_ee2db91 0.00 s, 0 facts
+site-facts: pnVentApply__pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94 0.00 s, 0 facts
+site-facts: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9 0.00 s, 0 facts
+site-facts: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d 0.00 s, 0 facts
+site-facts: mzDescending__base_e699234 0.01 s, 1 facts
+site-facts: cxCascade__cBase_e4d7e13_tBase_ed6a8f9 0.02 s, 0 facts
+site-facts: cxCascade__cBase_ed6a8f9_tBase_e4d7e13 0.03 s, 0 facts
+site-facts: powerProduct__qecParam25_ec392bf_qecParam26_e8f71cc 0.09 s, 1 facts
+site-facts: powerProduct__qecParam25_e7f9684_qecParam26_ee2db91 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ea2d520_qecParam26_ed1608b 0.06 s, 1 facts
+site-facts: powerProduct__qecParam25_ed6a8f9_qecParam26_ee2db91 0.05 s, 1 facts
+QEC input preparation refused: Formalrv_compile.Rules1.Refuse1("program body: call `qecEntryContract0`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnAllPrimes`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnPrimeStep`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnLoop1`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 layout: cannot establish a single code family for wire (1 - (1 - 7/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1)))*(pnR + (1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536))) + (1 - 7/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1) - (1 - 13/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1)))*(pnB + (1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536)) - 7) + (1 - 13/(1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) + 1))*(pnA + (1 - qecSpecial32%2 + (1 - qecSpecial32%4) + (1 - qecSpecial32%8) + (1 - qecSpecial32%16) + (1 - qecSpecial32%32) + (1 - qecSpecial32%64) + (1 - qecSpecial32%128) + (1 - qecSpecial32%256) + (1 - qecSpecial32%512) + (1 - qecSpecial32%1024) + (1 - qecSpecial32%2048) + (1 - qecSpecial32%4096) + (1 - qecSpecial32%8192) + (1 - qecSpecial32%16384) + (1 - qecSpecial32%32768) + (1 - qecSpecial32%65536) - 13)); use a fixed range or bounded loop")
+
+--- historical compiler evidence below; superseded frontiers retain their original checkpoint scope ---
 Complete bank-layout retry at 219d11c7 - 2026-10-18
 Binary directory B: compiler/_build_audit_fullstack_20261018/default/bin
 Scratch directory S: compiler/_scratch/audit-continuation-20261017

@@ -112,6 +112,41 @@ Single-seed expansion certificates and the two-component bridge argument do not 
 
 Remaining integration obligations include distance and fault-tolerant extraction certificates for the composed gadget, decoder and noisy-gadget evidence, the full memory-port protocol, the in-block magic engine, complete algorithm placement, and the full System/VM schedule. In particular, the existing factory interface returns a separate encoded output block, whereas Pinnacle consumes states kept inside its engine block; that mismatch must be resolved explicitly.
 
+The ordinary production integration point is `Surgery_windows_pass.gshape`,
+called through `lower_with_windows` by `compiler/bin/prepare_qec.ml`. It currently
+generates a surgery shape instead of selecting the sparse component above.
+Although `--codes-from` reads full QEC catalogs, the driver retains only their
+code declarations and symmetries, not their `SPart`/`SSystem` providers. Retaining
+those declarations alone would not select sparse physics. A first useful slice
+would select an exactly matched, checked single-seed provider and reuse the
+existing window planning, allocation and extraction path. This requires
+coordinated changes to the existing `surgery_windows_pass.ml`,
+`qec_surgery_certificate.ml` and `sysc_expand.ml`; the component adapters are not
+an installed whole-program provider.
+
+That route has a concrete semantic mismatch. Production window extraction
+currently includes parent and vertex checks only; the GB254 single-seed
+protocol also extracts 13 cycle-Z checks. Their extraction, syndrome storage
+and decoder inputs must be accounted for together. Production `PrBy` split
+rows apply logical normalizers, while the checked Pinnacle spanning-tree
+recovery also restores parent stabilizer signs with physical data Paulis.
+Replacing it with logical frame rows would not implement that recovery.
+Composite contractions add another limit: they can deform one parent check
+with several edge-Z factors, whereas current `PrDeform` admission rejects a
+second deformation of the same parent check. These boundaries must be resolved
+explicitly before reusing the catalog as a complete sparse provider.
+
+The code basis, seed operators, explicit searched edge witnesses, cycle basis
+and ideal recovery construction are already available locally. Integrating
+and checking their physical circuits does not require invented machine
+timings. A scheduled paper result additionally needs complete primitive and
+decoder/service timing and capacity inputs, an implemented resident-engine
+protocol, and a complete algorithm parameter/table instance and placement.
+The public reaction-time and SWAP-layer descriptions do not uniquely specify
+those machine fields; the published optimization regime does not supply a
+complete optimized parameter tuple or its associated residue tables. These missing
+inputs are separate from the production-provider engineering above.
+
 Implementation and regeneration commands are indexed in [Inputs/README.md](../Inputs/README.md). The implementation extends `compiler/analysis/system_sensitivity/pinnacle_code.ml` and `pinnacle_pauli.ml`; no grammar or DSL construct has been added. Run `pinnacle_pauli_cases.exe --full` for the actual d10/d16/d24 families, and `export_pinnacle_pauli.exe FormalRV/Audit/Pinnacle/Resource/QEC/LogicalPaulis.json FormalRV/Audit/Pinnacle/Pinnacle.qppm` from a directory where that output path resolves (or supply its absolute path).
 
 For whole-helper integration, run `pinnacle_pauli_cases.exe --jones-only --source
