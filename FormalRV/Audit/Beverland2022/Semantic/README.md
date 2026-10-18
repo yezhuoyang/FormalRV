@@ -21,14 +21,25 @@ coherent arithmetic proofs. The current proof checkpoint has four parts:
   order; relating that reference to the live recycled wires still needs the loop induction.
   The actual source reload creates the uniform active window from five clear wires,
   retaining inactive controls, readout records and arithmetic admission.
+  The complete parsed readout loop now has an exact finite-outcome channel on coherent
+  spectator pairs and arbitrary mixtures of prior histories, including straddled and
+  final partial windows. The outer-loop bounds and source requirements establish that
+  these windows visit every exponent bit exactly once, in chronological order.
+  Separately, the mathematical adaptive kernel equals the inverse-Fourier coefficient
+  with the same input and outcome order; this uses the existing phase algebra.
+  The actual reload-multiply-readout body also has a composed channel, retaining
+  coherent branches and all readout outcomes while forgetting only arithmetic
+  records. Its source lowering and all 18 multiplication arguments are pinned.
+  The clear-wire, admission, history and freshness conditions remain explicit
+  inputs to this cycle theorem and still need an induction over every iteration.
 
 The target is [FormalRV.Targets.Beverland2022](../../../Targets/Beverland2022.lean).
 Its current validation outcome is recorded in
 [the resource report](../Resource/Reports/Validation.md).
 
 The remaining work is to instantiate the arithmetic conditions at the single-piece paper
-parameters, compose the recycled five-qubit-window schedule with the checked arithmetic
-and feedback/readout interfaces, and connect the recorded marginal
+parameters, prove the outer induction for the recycled five-qubit-window schedule using
+the checked source-cycle channel, and connect the recorded marginal
 to the intended factoring event. Source table contents are identified, including the
 parsed nonnegative offset-exponent guard. Concrete input conditions still need
 instantiation, and the good-index word transition has not yet been composed with

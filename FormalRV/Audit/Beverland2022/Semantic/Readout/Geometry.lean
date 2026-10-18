@@ -253,5 +253,101 @@ theorem beverland_multiplication_geometry (F : Nat) (c : Ctx) (v : String → Na
 
 #verify_clean beverland_multiplication_geometry
 
+open FormalRV.Shor.Program.GateLang
+
+/-- Bounds of the actual outer window loop after the three preparation statements. -/
+def bvWindowLoopBounds : Option (GExpr × GExpr) := do
+  let d ← bvGadgets.find? (fun d ↦ d.name == "bvRecycled")
+  match d.body with
+  | .seq _ (.seq _ (.seq _ (.forRange "m" lo hi _))) => some (lo, hi)
+  | _ => none
+
+theorem beverland_window_loop_bounds :
+    bvWindowLoopBounds = some (.lit 0, .var "numMults") := rfl
+
+/-- The outer source loop uses precisely the number of five-bit windows required by
+the two exponent registers, including a possible final partial window. -/
+theorem beverland_window_count (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hreq : SProp'.holds bvDefs (F + 8) c bvTopArithmetic.requires) :
+    v "numMults" = (v "nA" + v "ehL" + 4) / 5 := by
+  have hw : SProp'.holds bvDefs (F + 8) c
+      (.cmp .eq (.var "wExp") (.lit 5)) := by
+    unfold bvTopArithmetic at hreq
+    simp only [SProp'.holds] at hreq ⊢
+    tauto
+  have hn : SProp'.holds bvDefs (F + 8) c
+      (.cmp .eq (.var "numMults")
+        (.app "ceilDiv" [.add (.var "nA") (.var "ehL"), .var "wExp"])) := by
+    unfold bvTopArithmetic at hreq
+    simp only [SProp'.holds] at hreq ⊢
+    tauto
+  have hwe : v "wExp" = 5 := eq_of_holds _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (hv "wExp")) (valN_lit _ _ _ _) hw
+  rw [beverland_arithmetic_definitions] at hn
+  have vn := ceilDiv_value newDefs new_ceilDiv_lookup (F + 7) c
+    (.add (.var "nA") (.var "ehL")) (.var "wExp")
+    (v "nA" + v "ehL") (v "wExp")
+    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "nA"))
+      (valN_var _ _ _ _ _ (hv "ehL")))
+    (valN_var _ _ _ _ _ (hv "wExp")) (by omega)
+  have hm := eq_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "numMults")) vn hn
+  have hcalc : v "nA" + v "ehL" + 5 - 1 = v "nA" + v "ehL" + 4 := by omega
+  simpa only [hwe, hcalc] using hm
+
+/-- Flattening any prefix of the source's nested readout loops gives exactly the
+corresponding chronological prefix of global bit indices. -/
+theorem beverland_readout_prefix (total windows : Nat) :
+    (List.range windows).flatMap (fun m ↦
+      (List.range (min 5 (total - m * 5))).map (fun i ↦ m * 5 + i)) =
+      List.range (min total (windows * 5)) := by
+  induction windows with
+  | zero => simp
+  | succ windows ih =>
+    simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton, ih]
+    by_cases h : total ≤ windows * 5
+    · have hz : total - windows * 5 = 0 := by omega
+      have hnext : total ≤ (windows + 1) * 5 := by omega
+      simp only [Nat.min_eq_left h, hz, Nat.min_zero, List.range_zero,
+        List.map_nil, List.append_nil, Nat.min_eq_left hnext]
+    · have hprefix : min total (windows * 5) = windows * 5 := by omega
+      have hnext : min total ((windows + 1) * 5) =
+          windows * 5 + min 5 (total - windows * 5) := by omega
+      rw [hprefix, hnext, List.range_add]
+
+/-- The actual source guard makes the readout visit every exponent bit once, in
+ascending global order; no padding cell is measured in the last window. -/
+theorem beverland_readout_schedule (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hreq : SProp'.holds bvDefs (F + 8) c bvTopArithmetic.requires) :
+    (List.range (v "numMults")).flatMap (fun m ↦
+      (List.range (min 5 (v "nA" + v "ehL" - m * 5))).map (fun i ↦ m * 5 + i)) =
+      List.range (v "nA" + v "ehL") := by
+  rw [beverland_readout_prefix, beverland_window_count F c v hv hreq]
+  congr 1
+  omega
+
+/-- Every global bit has exactly one visited window/local-index pair in the
+source loop. The witness is quotient and remainder by the physical width five. -/
+theorem beverland_readout_visit (F : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ name, c.lookupVar name = (v name : ℂ))
+    (hreq : SProp'.holds bvDefs (F + 8) c bvTopArithmetic.requires)
+    (j : Nat) (hj : j < v "nA" + v "ehL") :
+    j / 5 < v "numMults" ∧
+      j % 5 < min 5 (v "nA" + v "ehL" - (j / 5) * 5) ∧
+      (j / 5) * 5 + j % 5 = j ∧
+      ∀ m i, i < min 5 (v "nA" + v "ehL" - m * 5) →
+        m * 5 + i = j → m = j / 5 ∧ i = j % 5 := by
+  rw [beverland_window_count F c v hv hreq]
+  refine ⟨by omega, by omega, by omega, ?_⟩
+  intro m i hi he
+  have hi5 := lt_of_lt_of_le hi (min_le_left _ _)
+  omega
+
+#verify_clean beverland_window_loop_bounds
+#verify_clean beverland_window_count
+#verify_clean beverland_readout_prefix
+#verify_clean beverland_readout_schedule
+#verify_clean beverland_readout_visit
 
 end FormalRV.Audit.Beverland2022.Semantic

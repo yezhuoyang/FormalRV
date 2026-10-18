@@ -3,6 +3,7 @@ import FormalRV.QParamSpec.Hoare.ExpMeasure
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.QParamSpec.Basis.AdaptiveReadout
 import FormalRV.QParamSpec.Basis.PhaseBandBasis
+import FormalRV.Audit.Vanilla.Semantic.Composition.Proof
 
 /-!
 # The actual Beverland feedback and readout cell
@@ -386,5 +387,128 @@ theorem beverland_readout_kernel_isometry (w : Nat) :
 
 #verify_clean beverland_feedback_phase_unit
 #verify_clean beverland_readout_kernel_isometry
+
+open FormalRV.QParamSpec.BasisAdaptiveReadout
+open FormalRV.QParamSpec.CorpusShor.QftInv
+
+/-- The source-derived adaptive kernel is the existing negative Fourier phase,
+with the same input and outcome word order. -/
+theorem beverland_readout_kernel_phase (w r x : Nat) :
+    kern w bvFeedbackPhase r x =
+      ph (r * (x % 2 ^ w)) w / (Real.sqrt 2 : ℂ) ^ w := by
+  have hc (u p : Nat) (hp : p < 2 ^ u) : bvFeedbackPhase u p = ph p (u + 1) := by
+    rw [beverland_feedback_phase_fourier_bounded u p hp]
+    unfold ph
+    congr 1
+    ring
+  calc
+    _ = kern w (fun u p ↦ ph p (u + 1)) r x := by
+      rw [kern_eq_prod, kern_eq_prod]
+      congr 1
+      refine Finset.prod_congr rfl fun u _ ↦ ?_
+      rw [hc u (r % 2 ^ u) (Nat.mod_lt _ (by positivity))]
+    _ = _ := by
+      simpa only [Nat.pow_zero, Nat.one_mul, Nat.zero_add] using
+        kern_phase_character ph ph_zero ph_add ph_shift ph_double ph_half w 0 0 r x
+
+/-- Exact inverse-Fourier coefficient for the mathematical adaptive kernel.
+Connecting this kernel to the complete recycled program remains a channel-composition step. -/
+theorem beverland_readout_kernel_fourier (w r x : Nat) :
+    kern w bvFeedbackPhase r x = star (fourierK w r x) := by
+  rw [beverland_readout_kernel_phase, fourierK, star_div₀]
+  have hs : star (Real.sqrt ((2 : ℝ) ^ w) : ℂ) = (Real.sqrt ((2 : ℝ) ^ w) : ℂ) :=
+    Complex.conj_ofReal _
+  rw [hs, sqrt_two_pow_cast]
+  congr 1
+  unfold ph
+  change Complex.exp _ = (starRingEnd ℂ) (Complex.exp _)
+  rw [← Complex.exp_conj]
+  congr 1
+  simp only [map_div₀, map_mul, map_pow, map_natCast, map_ofNat,
+    Complex.conj_ofReal, Complex.conj_I]
+  push_cast
+  ring
+
+#verify_clean beverland_readout_kernel_phase
+#verify_clean beverland_readout_kernel_fourier
+
+open FormalRV.QParam
+
+/-- Elaborating the actual feedback loop preserves its proved lowering, under any
+lowering environment and physical offset. The source indices are frozen to literals. -/
+theorem beverland_feedback_elab_lower (dim G : Nat) (aenv : ArrEnv)
+    (env venv : VarEnv) (off : Nat) :
+    let q := off + (GExpr.add (.var "expWire") (.var "i")).eval env aenv
+    let R := (GExpr.add (.var "cb") (.var "readBase")).eval env aenv
+    let j := (GExpr.add (.mul (.var "m") (.lit 5)) (.var "i")).eval env aenv
+    let u := j % (GExpr.var "nA").eval env aenv
+    bvFeedback.bind (fun body ↦
+      (elabAt bvGadgets aenv (G + 3) env body).toBaseCom aenv dim venv off) =
+      some (bvFeedbackCom dim q R j u) := by
+  rw [beverland_feedback_present]
+  dsimp only [Option.bind_some]
+  rw [elab_forRange]
+  have hcnt :
+      (GExpr.add (.mod (.add (.mul (.var "m") (.lit 5)) (.var "i")) (.var "nA"))
+        (.lit 1)).eval env aenv - (GExpr.lit 1).eval env aenv =
+      (GExpr.add (.mul (.var "m") (.lit 5)) (.var "i")).eval env aenv %
+        (GExpr.var "nA").eval env aenv := by
+    simp only [nexpr_eval, Nat.add_sub_cancel]
+  rw [hcnt]
+  unfold bvFeedbackCom
+  refine toBaseCom_unrollAsc_asc aenv venv off _ _ (fun k ↦ ?_) _
+  rw [elab_cif, elab_Rz]
+  simp [Circ.toBaseCom, nexpr_eval, Nat.add_assoc]
+
+/-- The source Hadamard, recorded measurement, and reset retain the same lowering
+after elaboration, with absolute record addresses and shifted quantum addresses. -/
+theorem beverland_readout_tail_elab_lower (dim G : Nat) (aenv : ArrEnv)
+    (env venv : VarEnv) (off : Nat) :
+    let q := off + (GExpr.add (.var "expWire") (.var "i")).eval env aenv
+    let r := (GExpr.add (.add (.add (.var "cb") (.var "readBase"))
+      (.mul (.var "m") (.lit 5))) (.var "i")).eval env aenv
+    bvReadoutTail.bind (fun body ↦
+      (elabAt bvGadgets aenv (G + 4) env body).toBaseCom aenv dim venv off) =
+      some (Com.useq (Com.embedU (BaseUCom.H q))
+        (Com.useq (writeCell dim q r) (writeCell dim r q))) := by
+  rw [beverland_readout_tail_present]
+  dsimp only [Option.bind_some]
+  rw [elab_seq, elab_H, Circ.mzInto, elab_seq, elab_measure, elab_cif, elab_X]
+  rfl
+
+/-- The complete parsed cell also lowers through the canonical elaboration path.
+This is a source-lowering equality; no state or channel-correctness premise is assumed. -/
+theorem beverland_readout_cell_elab_lower (dim G : Nat) (aenv : ArrEnv)
+    (env venv : VarEnv) (off : Nat) :
+    let q := off + (GExpr.add (.var "expWire") (.var "i")).eval env aenv
+    let R := (GExpr.add (.var "cb") (.var "readBase")).eval env aenv
+    let j := (GExpr.add (.mul (.var "m") (.lit 5)) (.var "i")).eval env aenv
+    let u := j % (GExpr.var "nA").eval env aenv
+    bvReadoutCell.bind (fun body ↦
+      (elabAt bvGadgets aenv (G + 7) env body).toBaseCom aenv dim venv off) =
+      some (Com.useq (bvFeedbackCom dim q R j u)
+        (Com.useq (Com.embedU (BaseUCom.H q))
+          (Com.useq (writeCell dim q (R + j)) (writeCell dim (R + j) q)))) := by
+  have hf := beverland_feedback_elab_lower dim (G + 3) aenv env venv off
+  have ht := beverland_readout_tail_elab_lower dim (G + 2) aenv env venv off
+  rw [beverland_feedback_present] at hf
+  rw [beverland_readout_tail_present] at ht
+  rw [beverland_readout_cell_present]
+  simp only [Option.bind_some, elab_seq]
+  change (match
+    (elabAt bvGadgets aenv (G + 6) env (bvFeedback.getD .skip)).toBaseCom
+      aenv dim venv off,
+    (elabAt bvGadgets aenv (G + 6) env (bvReadoutTail.getD .skip)).toBaseCom
+      aenv dim venv off with
+    | some a, some b => some (Com.useq a b)
+    | _, _ => none) = _
+  simp only [beverland_feedback_present, beverland_readout_tail_present,
+    Option.getD_some, Option.bind_some] at hf ht ⊢
+  rw [hf, ht]
+  simp only [nexpr_eval, Nat.add_assoc]
+
+#verify_clean beverland_feedback_elab_lower
+#verify_clean beverland_readout_tail_elab_lower
+#verify_clean beverland_readout_cell_elab_lower
 
 end FormalRV.Audit.Beverland2022.Semantic

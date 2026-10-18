@@ -40,9 +40,29 @@ arbitrary coherent labels and updates exactly the selected strided output wires
 in the source's reverse bit order. `compact_fanout_is_shared` connects the fanout
 definition in this source environment to that existing shared parser binding.
 
+The chronological ledger is now projected from both actual loop bounds and all
+three cleanup guards. It preserves source order, proves every selected record is
+inside the declared band, and proves no record destination repeats. At every
+prefix the next record is absent from the earlier ledger. For an initially clear
+record band, the entire unused tail remains supported on zero under the stated
+earlier independent-history mixture, including arbitrary coherent amplitudes and
+spectators. This result does not assume that the intervening full traversal has
+already established that mixture form.
+
+The complete authored inner cleanup loop now has a checked coherent-pair channel.
+Its lowering retains every source trip; a channel equality then removes only
+skipped trips without reordering the enabled releases. It reuses the existing
+`HoarePPReleaseCoh.release_sweep_pair` to clear all selected stack cells and retain
+the independent fair records. Record distinctness follows from the actual guards
+and rank proof. Quantum index bounds, quantum non-aliasing, preservation of later
+parents, fresh record values, and the AND-valued live stack remain explicit local
+premises. No implementation or channel-correctness premise is supplied.
+
 Remaining whole-lookup obligations are the live-stack invariant across ascending
 masks, composition with the initially clear record band and chronological history,
 the fanout accumulation of the ANF word, and external lookup-output phase
-corrections. Record writes are not monotone in their numerical rank, so a
-chronological-history permutation is still required. These proofs do not establish
-the complete Pinnacle algorithm or a physical resource result.
+corrections. The cleanup layout premises also still need discharge from the source
+placement. Record writes are not monotone in their numerical rank; composition now
+has an explicit chronological ledger, but no permutation to a numerically sorted
+history is claimed. These proofs do not establish the complete Pinnacle algorithm
+or a physical resource result.

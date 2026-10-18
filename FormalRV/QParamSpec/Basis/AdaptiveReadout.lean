@@ -178,6 +178,73 @@ theorem kern_star (w : Nat) (c : Nat → Nat → ℂ) (r x : Nat) :
   intro u _
   exact stage_star _ _ _
 
+/-- The adaptive kernel accumulates any dyadic phase character. The history `h`
+occupies the first `s` outcome positions; the remaining word keeps its existing order. -/
+theorem kern_phase_character (φ : Nat → Nat → ℂ)
+    (hzero : ∀ m, φ 0 m = 1)
+    (hadd : ∀ a b m, φ (a + b) m = φ a m * φ b m)
+    (hshift : ∀ a b m, φ (a + 2 ^ m * b) m = φ a m)
+    (hdouble : ∀ a m, φ (2 * a) (m + 1) = φ a m)
+    (hhalf : ∀ m, φ (2 ^ m) (m + 1) = -1)
+    (w s h r x : Nat) :
+    kern w (fun u p ↦ φ (h + 2 ^ s * p) (s + u + 1)) r x =
+      φ ((h + 2 ^ s * r) * (x % 2 ^ w)) (s + w) / (Real.sqrt 2 : ℂ) ^ w := by
+  have lift : ∀ k a n, φ (2 ^ k * a) (n + k) = φ a n := by
+    intro k
+    induction k with
+    | zero => intro a n; simp
+    | succ k ih =>
+        intro a n
+        rw [pow_succ', Nat.mul_assoc, show n + (k + 1) = (n + k) + 1 by omega,
+          hdouble, ih]
+  induction w generalizing s h r x with
+  | zero => simp only [kern, pow_zero, Nat.mod_one, Nat.mul_zero, hzero, div_one]
+  | succ w ih =>
+      rw [kern_succ]
+      have hsh : shiftC (fun u p ↦ φ (h + 2 ^ s * p) (s + u + 1)) (r % 2) =
+          (fun u p ↦ φ (h + 2 ^ s * (r % 2) + 2 ^ (s + 1) * p) (s + 1 + u + 1)) := by
+        funext u p
+        simp only [shiftC, pow_succ]
+        congr 1 <;> ring
+      rw [hsh, ih]
+      have hhist : h + 2 ^ s * (r % 2) + 2 ^ (s + 1) * (r / 2) = h + 2 ^ s * r := by
+        rw [pow_succ]
+        calc
+          _ = h + 2 ^ s * (r % 2 + 2 * (r / 2)) := by ring
+          _ = _ := by rw [Nat.mod_add_div]
+      rw [hhist, Nat.mod_mod, show s + 1 + w = s + (w + 1) by omega]
+      simp only [Nat.mul_zero, Nat.add_zero]
+      have hfirst : stage (φ h (s + 1)) (r.testBit 0) true =
+          φ (h + 2 ^ s * r) (s + 1) := by
+        have hp : φ (h + 2 ^ s * r) (s + 1) = φ (h + 2 ^ s * (r % 2)) (s + 1) := by
+          rw [← hhist, hshift]
+        rw [hp]
+        rcases Nat.mod_two_eq_zero_or_one r with hr | hr
+        · simp [Nat.testBit_zero, hr, stage]
+        · simp [Nat.testBit_zero, hr, stage, hadd, hhalf]
+      have hx : x % 2 ^ (w + 1) =
+          x % 2 ^ w + 2 ^ w * (if x.testBit w then 1 else 0) := by
+        have hb : x / 2 ^ w % 2 = (if x.testBit w then 1 else 0) := by
+          rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ w) with he | he <;>
+            simp [Nat.testBit_eq_decide_div_mod_eq, he]
+        rw [pow_succ, Nat.mod_mul, hb]
+      rw [div_mul_div_comm, ← pow_succ']
+      congr 1
+      rw [hx, Nat.mul_add, hadd]
+      have hs : φ ((h + 2 ^ s * r) * (2 ^ w * (if x.testBit w then 1 else 0)))
+            (s + (w + 1)) =
+          φ ((h + 2 ^ s * r) * (if x.testBit w then 1 else 0)) (s + 1) := by
+        rw [show (h + 2 ^ s * r) * (2 ^ w * (if x.testBit w then 1 else 0)) =
+            2 ^ w * ((h + 2 ^ s * r) * (if x.testBit w then 1 else 0)) by ring,
+          show s + (w + 1) = (s + 1) + w by omega, lift]
+      rw [hs]
+      cases hb : x.testBit w with
+      | false => simp [stage, hzero]
+      | true =>
+          simp only [if_true, Nat.mul_one]
+          rw [hfirst]
+          exact mul_comm _ _
+
 /-! ## The input the remaining stages see -/
 
 /-- after the first outcome `0`: the two halves of the input, added -/
@@ -681,6 +748,7 @@ theorem sqrt_classMass_sub_le (w1 w2 T : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → �
 #verify_clean stage_star
 #verify_clean kern_eq_prod
 #verify_clean kern_star
+#verify_clean kern_phase_character
 #verify_clean kern_iso
 #verify_clean kern_dist
 #verify_clean two_register

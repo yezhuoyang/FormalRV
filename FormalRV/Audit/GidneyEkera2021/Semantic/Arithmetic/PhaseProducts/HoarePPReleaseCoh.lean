@@ -70,7 +70,7 @@ private theorem clearOn_update (ws : List Nat) (r : Nat) (hr : r ∉ ws)
   · subst w; simp [clearOn, update, hr]
   · simp [clearOn, update, he]
 
-private theorem release_sweep_pair {ι : Type*} (dim : Nat)
+theorem release_sweep_pair {ι : Type*} (dim : Nat)
     (a b q r : ι → Nat) (L : List ι)
     (hb : ∀ c ∈ L, a c < dim ∧ b c < dim ∧ q c < dim ∧ r c < dim ∧
       a c ≠ b c ∧ a c ≠ q c ∧ b c ≠ q c)

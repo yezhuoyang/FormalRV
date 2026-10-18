@@ -6,7 +6,8 @@
 - [LogicalCheck.log](LogicalCheck.log): exact regeneration comparison.
 - [QecGeneration.log](QecGeneration.log): ordinary surface-code generation diagnostics.
 - [SystemRefusal.log](SystemRefusal.log): production refusal of missing machine inputs.
-- [LeanBuild.log](LeanBuild.log): dedicated audit target build output.
+- [LeanBuild.log](LeanBuild.log): joint Pinnacle and Beverland target build output;
+  [Validation.json](Validation.json) records its scope and the prior checkpoint commits.
 - [LeanSourceCheck.log](LeanSourceCheck.log): fresh source check after include-path correction.
 - [ArtifactIdentity.json](ArtifactIdentity.json): joined-stage and imported-member hashes;
   identity metadata, not a verification verdict.

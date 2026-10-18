@@ -1,4 +1,6 @@
 import FormalRV.QParamSpec.Basis.CostAlgebra
+import FormalRV.QParamSpec.Hoare.PairSupport
+import FormalRV.Shor.ProgramAdapters.BaseComFold
 import FormalRV.Arithmetic.PowerProductLookup.RecordRank
 import FormalRV.Arithmetic.PowerProductLookup.Fanout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
@@ -702,5 +704,378 @@ theorem release_source_at_endpoint (aenv : ArrEnv) (env : VarEnv) (s k w : Nat)
     rfl
 
 #verify_clean release_source_at_endpoint
+
+open FormalRV.QParamSpec.CallFrame
+open FormalRV.QParamSpec.BasisForget
+open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
+open FormalRV.Shor.ProgramAdapters.BaseComFold
+open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_sweep_pair)
+
+/-- Bounds are projected from the same parsed nested loops as the release body. -/
+def traversalFrame : Option (GExpr × GExpr × GExpr × GExpr) := do
+  let d ← compactGadgets.find? (fun d ↦ d.name == "pplCompactLookup")
+  match d.body with
+  | .seq _ (.forRange "m" ml mh (.seq _ (.forRange "k" kl kh _))) =>
+      some (ml, mh, kl, kh)
+  | _ => none
+
+theorem traversal_frame_spelling :
+    traversalFrame = some (.lit 1, .pow (.lit 2) (.var "w"), .lit 0, .var "w") := rfl
+
+/-- The source environment at one trip, with the inner binder shadowing the outer one. -/
+def traversalEnv (env : VarEnv) (p : Nat × Nat) : VarEnv :=
+  ("k", p.2) :: ("m", p.1) :: env
+
+/-- The actual nested-loop order before applying its parsed cleanup guards. -/
+def traversalGrid (aenv : ArrEnv) (env : VarEnv) : List (Nat × Nat) :=
+  match traversalFrame with
+  | none => []
+  | some bounds =>
+    (List.range (bounds.2.1.eval env aenv - bounds.1.eval env aenv)).flatMap fun i ↦
+      let m := bounds.1.eval env aenv + i
+      let menv := ("m", m) :: env
+      (List.range (bounds.2.2.2.eval menv aenv - bounds.2.2.1.eval menv aenv)).map
+        (fun j ↦ (m, bounds.2.2.1.eval menv aenv + j))
+
+/-- Selection uses all three actual source guards, including the degree guard. -/
+def cleanupEnabled (aenv : ArrEnv) (env : VarEnv) (k : Nat) : Bool :=
+  (releaseGuards.map fun ps ↦ ps.1.eval (("k", k) :: env) aenv &&
+    ps.2.1.eval (("k", k) :: env) aenv && ps.2.2.eval (("k", k) :: env) aenv).getD false
+
+def traversalEnabled (aenv : ArrEnv) (env : VarEnv) (p : Nat × Nat) : Bool :=
+  cleanupEnabled aenv (("m", p.1) :: env) p.2
+
+def traversalSites (aenv : ArrEnv) (env : VarEnv) : List (Nat × Nat) :=
+  (traversalGrid aenv env).filter (traversalEnabled aenv env)
+
+/-- Records are evaluated from the measurement destination itself. -/
+def traversalRecord (aenv : ArrEnv) (env : VarEnv) (p : Nat × Nat) : Nat :=
+  releaseFields.2.1.eval (traversalEnv env p) aenv
+
+theorem traversal_grid_spelling (aenv : ArrEnv) (env : VarEnv) :
+    traversalGrid aenv env =
+      (List.range (2 ^ (GExpr.var "w").eval env aenv - 1)).flatMap
+        (fun i ↦ (List.range ((GExpr.var "w").eval env aenv)).map (fun k ↦ (1 + i, k))) := by
+  rw [traversalGrid, traversal_frame_spelling]
+  change (List.range (2 ^ (GExpr.var "w").eval env aenv - 1)).flatMap
+    (fun i ↦ (List.range ((GExpr.var "w").eval env aenv - 0)).map
+      (fun k ↦ (1 + i, 0 + k))) = _
+  simp only [Nat.sub_zero, Nat.zero_add]
+
+theorem traversal_enabled_iff (aenv : ArrEnv) (env : VarEnv) (p : Nat × Nat) :
+    traversalEnabled aenv env p = true ↔
+      releaseGuards.map (fun ps ↦ ps.1.eval (traversalEnv env p) aenv &&
+        ps.2.1.eval (traversalEnv env p) aenv &&
+          ps.2.2.eval (traversalEnv env p) aenv) = some true := by
+  change (releaseGuards.map (fun ps ↦ ps.1.eval (traversalEnv env p) aenv &&
+    ps.2.1.eval (traversalEnv env p) aenv && ps.2.2.eval (traversalEnv env p) aenv)).getD
+    false = true ↔ _
+  cases h : releaseGuards.map (fun ps ↦ ps.1.eval (traversalEnv env p) aenv &&
+    ps.2.1.eval (traversalEnv env p) aenv && ps.2.2.eval (traversalEnv env p) aenv) <;>
+    simp
+
+theorem mem_traversal_sites (aenv : ArrEnv) (env : VarEnv) (p : Nat × Nat) :
+    p ∈ traversalSites aenv env ↔
+      1 ≤ p.1 ∧ p.1 < 2 ^ (GExpr.var "w").eval env aenv ∧
+        p.2 < (GExpr.var "w").eval env aenv ∧ traversalEnabled aenv env p = true := by
+  rcases p with ⟨m, k⟩
+  rw [traversalSites, List.mem_filter, traversal_grid_spelling]
+  simp only [List.mem_flatMap, List.mem_range, List.mem_map, Prod.mk.injEq]
+  constructor
+  · rintro ⟨⟨i, hi, k, hk, hmk, he⟩, hguard⟩
+    exact ⟨by omega, by omega, by omega, hguard⟩
+  · rintro ⟨hm, hmb, hk, hguard⟩
+    refine ⟨⟨m - 1, by omega, k, hk, by omega, rfl⟩, hguard⟩
+
+/-- The filtered execution order stays lexicographic in the source loop counters. -/
+theorem traversal_sites_order (aenv : ArrEnv) (env : VarEnv) :
+    (traversalSites aenv env).Pairwise
+      (fun p q ↦ p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 < q.2)) := by
+  apply List.Pairwise.filter
+  rw [traversal_grid_spelling]
+  refine List.pairwise_flatMap.mpr ⟨fun i _ ↦ ?_, ?_⟩
+  · exact List.pairwise_map.mpr
+      (List.Pairwise.imp (fun {_ _} h ↦ Or.inr ⟨rfl, h⟩) List.pairwise_lt_range)
+  · refine List.Pairwise.imp ?_ List.pairwise_lt_range
+    intro i j hij p hp q hq
+    obtain ⟨k, _, rfl⟩ := List.mem_map.mp hp
+    obtain ⟨l, _, rfl⟩ := List.mem_map.mp hq
+    exact Or.inl (by omega)
+
+/-- The complete chronological ledger has no repeated destination. It need not be sorted. -/
+theorem traversal_records_nodup (aenv : ArrEnv) (env : VarEnv)
+    (hw : (GExpr.var "w").eval env aenv ≤ 16) :
+    ((traversalSites aenv env).map (traversalRecord aenv env)).Nodup := by
+  apply List.pairwise_map.mpr
+  refine List.Pairwise.imp_of_mem ?_ (traversal_sites_order aenv env)
+  intro p q hp hq hord heq
+  obtain ⟨_, hpm, _, hpe⟩ := (mem_traversal_sites aenv env p).mp hp
+  obtain ⟨_, hqm, _, hqe⟩ := (mem_traversal_sites aenv env q).mp hq
+  have hp16 : (GExpr.var "m").eval (traversalEnv env p) aenv < 2 ^ 16 :=
+    lt_of_lt_of_le hpm (Nat.pow_le_pow_right (by decide : 0 < 2) hw)
+  have hq16 : (GExpr.var "m").eval (traversalEnv env q) aenv < 2 ^ 16 :=
+    lt_of_lt_of_le hqm (Nat.pow_le_pow_right (by decide : 0 < 2) hw)
+  have he := release_source_record_injective aenv aenv
+    (traversalEnv env p) (traversalEnv env q)
+    ((traversal_enabled_iff aenv env p).mp hpe)
+    ((traversal_enabled_iff aenv env q).mp hqe) hp16 hq16 rfl heq
+  change p.1 = q.1 ∧ p.2 = q.2 at he
+  rcases hord with h | ⟨h, hk⟩ <;> omega
+
+theorem traversal_records_in_band (aenv : ArrEnv) (env : VarEnv)
+    (hwlo : 2 ≤ (GExpr.var "w").eval env aenv)
+    (hwhi : (GExpr.var "w").eval env aenv ≤ 16)
+    (r : Nat) (hr : r ∈ (traversalSites aenv env).map (traversalRecord aenv env)) :
+    (GExpr.var "cb").eval env aenv ≤ r ∧
+      r < (GExpr.var "cb").eval env aenv +
+        (2 ^ (GExpr.var "w").eval env aenv - (GExpr.var "w").eval env aenv - 1) := by
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hr
+  have hp' := (mem_traversal_sites aenv env p).mp hp
+  exact release_source_record_bounds aenv (traversalEnv env p) hwlo hwhi hp'.2.1
+
+/-- At every chronological prefix, the next destination is absent from all old records. -/
+theorem traversal_next_record_fresh (aenv : ArrEnv) (env : VarEnv)
+    (hw : (GExpr.var "w").eval env aenv ≤ 16)
+    (pre post : List (Nat × Nat)) (p : Nat × Nat)
+    (hsplit : traversalSites aenv env = pre ++ p :: post) :
+    traversalRecord aenv env p ∉ pre.map (traversalRecord aenv env) := by
+  have hn := traversal_records_nodup aenv env hw
+  rw [hsplit, List.map_append, List.map_cons] at hn
+  intro hp
+  exact (List.nodup_append.mp hn).2.2 _ hp _ (List.mem_cons_self ..) rfl
+
+/-- The entire unused tail of the source ledger remains clear through every earlier
+record history. The coherent labels may carry arbitrary amplitudes and spectators;
+their common record-band condition is independent of any live-stack correctness claim. -/
+theorem traversal_future_records_clear {ι : Type} (aenv : ArrEnv) (env : VarEnv)
+    (dim : Nat) (hwlo : 2 ≤ (GExpr.var "w").eval env aenv)
+    (hwhi : (GExpr.var "w").eval env aenv ≤ 16)
+    (hfit : (GExpr.var "cb").eval env aenv +
+      (2 ^ (GExpr.var "w").eval env aenv - (GExpr.var "w").eval env aenv - 1) ≤ dim)
+    (pre post : List (Nat × Nat))
+    (hsplit : traversalSites aenv env = pre ++ post)
+    (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
+    (hclear : ∀ x ∈ S, ∀ r, (GExpr.var "cb").eval env aenv ≤ r →
+      r < (GExpr.var "cb").eval env aenv +
+        (2 ^ (GExpr.var "w").eval env aenv - (GExpr.var "w").eval env aenv - 1) →
+      F x r = false) :
+    satCells dim (post.map (fun p ↦ (traversalRecord aenv env p, false)))
+      (mix dim (pre.map (traversalRecord aenv env)) (superOf dim S α F)) := by
+  classical
+  have hn := traversal_records_nodup aenv env hwhi
+  rw [hsplit, List.map_append] at hn
+  have hdis := (List.nodup_append.mp hn).2.2
+  have htail (p : Nat × Nat) (hp : p ∈ post) :
+      (GExpr.var "cb").eval env aenv ≤ traversalRecord aenv env p ∧
+        traversalRecord aenv env p < (GExpr.var "cb").eval env aenv +
+          (2 ^ (GExpr.var "w").eval env aenv - (GExpr.var "w").eval env aenv - 1) := by
+    apply traversal_records_in_band aenv env hwlo hwhi
+    apply List.mem_map.mpr
+    refine ⟨p, ?_, rfl⟩
+    rw [hsplit]
+    exact List.mem_append_right _ hp
+  apply mix_preserves_cells
+  · intro r hr cell hc
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+    exact hdis r hr _ (List.mem_map.mpr ⟨p, hp, rfl⟩)
+  · unfold superOf
+    apply satCells_sum
+    intro x hx
+    apply satCells_sum
+    intro y hy
+    apply satCells_smul
+    apply satCells_outerOf
+    · intro cell hc
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+      exact lt_of_lt_of_le (htail p hp).2 hfit
+    · intro cell hc
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+      exact hclear x hx _ (htail p hp).1 (htail p hp).2
+    · intro cell hc
+      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+      exact hclear y hy _ (htail p hp).1 (htail p hp).2
+
+#verify_clean traversal_frame_spelling
+#verify_clean traversal_grid_spelling
+#verify_clean traversal_enabled_iff
+#verify_clean mem_traversal_sites
+#verify_clean traversal_sites_order
+#verify_clean traversal_records_nodup
+#verify_clean traversal_records_in_band
+#verify_clean traversal_next_record_fresh
+#verify_clean traversal_future_records_clear
+
+/-- The complete cleanup loop is projected from the actual outer-loop body. -/
+def cleanupLoop : Option Circ := do
+  let d ← compactGadgets.find? (fun d ↦ d.name == "pplCompactLookup")
+  match d.body with
+  | .seq _ (.forRange _ _ _ (.seq _ body)) => some body
+  | _ => none
+
+def cleanupBranch : Option Circ := do
+  match ← cleanupLoop with
+  | .forRange _ _ _ body => some body
+  | _ => none
+
+theorem cleanup_loop_spelling :
+    cleanupLoop = some (.forRange "k" (.lit 0) (.var "w")
+      (cleanupBranch.getD .skip)) := rfl
+
+theorem cleanup_branch_spelling :
+    let ps := releaseGuards.getD (.isZero (.lit 0), .isZero (.lit 0), .isZero (.lit 0))
+    cleanupBranch = some (.ite ps.1 (.ite ps.2.1
+      (.ite ps.2.2 (releaseBody.getD .skip) .skip) .skip) .skip) := rfl
+
+def cleanupSites (aenv : ArrEnv) (env : VarEnv) : List Nat :=
+  (List.range ((GExpr.var "w").eval env aenv)).filter (cleanupEnabled aenv env)
+
+def cleanupIndices (aenv : ArrEnv) (env : VarEnv) (off k : Nat) :
+    Nat × Nat × Nat × Nat := releaseIndices aenv (("k", k) :: env) off
+
+/-- All three parsed guards are applied before the already proved release cell. -/
+theorem cleanup_branch_lower (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off k : Nat) :
+    let v := cleanupIndices aenv env off k
+    cleanupBranch.bind (fun body ↦ body.toBaseCom aenv dim (("k", k) :: env) off) =
+      some (if cleanupEnabled aenv env k
+        then relCell dim v.1 v.2.1 v.2.2.1 v.2.2.2 lamCZ else Com.cskip) := by
+  dsimp only
+  let ps := releaseGuards.getD (.isZero (.lit 0), .isZero (.lit 0), .isZero (.lit 0))
+  have hpresent : releaseGuards = some ps := rfl
+  have hr := release_source_lower dim aenv (("k", k) :: env) off
+  have hbody : (releaseBody.getD .skip).toBaseCom aenv dim (("k", k) :: env) off =
+      some (relCell dim (cleanupIndices aenv env off k).1
+        (cleanupIndices aenv env off k).2.1 (cleanupIndices aenv env off k).2.2.1
+        (cleanupIndices aenv env off k).2.2.2 lamCZ) := by
+    simpa only [release_source_shape, Option.bind_some, Option.getD_some] using hr
+  rw [cleanup_branch_spelling]
+  change (if ps.1.eval (("k", k) :: env) aenv then
+      (if ps.2.1.eval (("k", k) :: env) aenv then
+        (if ps.2.2.eval (("k", k) :: env) aenv then
+          (releaseBody.getD .skip).toBaseCom aenv dim (("k", k) :: env) off
+          else some Com.cskip) else some Com.cskip) else some Com.cskip) = _
+  rw [hbody]
+  unfold cleanupEnabled
+  rw [hpresent]
+  simp only [Option.map_some, Option.getD_some]
+  by_cases h1 : ps.1.eval (("k", k) :: env) aenv = true <;>
+    by_cases h2 : ps.2.1.eval (("k", k) :: env) aenv = true <;>
+    by_cases h3 : ps.2.2.eval (("k", k) :: env) aenv = true <;> simp [h1, h2, h3]
+
+/-- The exact lowered loop still includes skipped source trips; no gate is reordered. -/
+theorem cleanup_source_lower (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
+    cleanupLoop.bind (fun body ↦ body.toBaseCom aenv dim env off) =
+      some (blockProd (fun k ↦ let v := cleanupIndices aenv env off k
+        if cleanupEnabled aenv env k
+          then relCell dim v.1 v.2.1 v.2.2.1 v.2.2.2 lamCZ else Com.cskip)
+        (List.range ((GExpr.var "w").eval env aenv))) := by
+  rw [cleanup_loop_spelling]
+  dsimp only [Option.bind_some]
+  rw [FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_foldl
+    dim aenv env off "k" (.lit 0) (.var "w") (cleanupBranch.getD .skip)
+    (fun k ↦ let v := cleanupIndices aenv env off k
+      if cleanupEnabled aenv env k
+        then relCell dim v.1 v.2.1 v.2.2.1 v.2.2.2 lamCZ else Com.cskip)]
+  · rfl
+  · intro k
+    have h := cleanup_branch_lower dim aenv env off k
+    simpa only [cleanup_branch_spelling, Option.bind_some, Option.getD_some,
+      nexpr_eval, Nat.zero_add] using h
+
+/-- Removing only the skipped trips preserves the source loop's channel and order. -/
+theorem cleanup_selected_channel (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (ρ : DensityMat dim) :
+    c_eval (blockProd (fun k ↦ let v := cleanupIndices aenv env off k
+      if cleanupEnabled aenv env k
+        then relCell dim v.1 v.2.1 v.2.2.1 v.2.2.2 lamCZ else Com.cskip)
+      (List.range ((GExpr.var "w").eval env aenv))) ρ =
+    c_eval (blockProd (fun k ↦ let v := cleanupIndices aenv env off k
+      relCell dim v.1 v.2.1 v.2.2.1 v.2.2.2 lamCZ) (cleanupSites aenv env)) ρ := by
+  simp only [blockProd]
+  rw [c_eval_foldl_useq_cskip, c_eval_foldl_useq_cskip]
+  rw [cleanupSites, List.foldl_filter]
+  apply congrArg (fun step : DensityMat dim → Nat → DensityMat dim ↦
+    (List.range ((GExpr.var "w").eval env aenv)).foldl step ρ)
+  funext σ k
+  by_cases h : cleanupEnabled aenv env k = true <;> simp [h]
+
+/-- Within this actual cleanup, the source-ranked records are pairwise distinct.
+This uses the guards and rank injectivity, rather than a layout premise. -/
+theorem cleanup_records_distinct (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (hm : (GExpr.var "m").eval env aenv < 2 ^ 16) :
+    (cleanupSites aenv env).Pairwise (fun k l ↦
+      (cleanupIndices aenv env off k).2.2.2 ≠ (cleanupIndices aenv env off l).2.2.2) := by
+  have horder : (cleanupSites aenv env).Pairwise (· < ·) :=
+    List.Pairwise.filter _ List.pairwise_lt_range
+  refine List.Pairwise.imp_of_mem ?_ horder
+  intro k l hk hl hkl heq
+  have hkguard := (List.mem_filter.mp hk).2
+  have hlguard := (List.mem_filter.mp hl).2
+  have guard (i : Nat) (hi : cleanupEnabled aenv env i = true) :
+      releaseGuards.map (fun ps ↦ ps.1.eval (("k", i) :: env) aenv &&
+        ps.2.1.eval (("k", i) :: env) aenv && ps.2.2.eval (("k", i) :: env) aenv) =
+          some true := by
+    unfold cleanupEnabled at hi
+    cases h : releaseGuards.map (fun ps ↦ ps.1.eval (("k", i) :: env) aenv &&
+      ps.2.1.eval (("k", i) :: env) aenv && ps.2.2.eval (("k", i) :: env) aenv) <;>
+        simp_all
+  have he := release_source_record_injective aenv aenv (("k", k) :: env)
+    (("k", l) :: env) (guard k hkguard) (guard l hlguard) hm hm rfl heq
+  change _ ∧ k = l at he
+  omega
+
+/-- The complete authored inner cleanup is a coherent measured-release sweep.
+Bounds, quantum non-aliasing and preservation of later parents are explicit layout
+obligations; record uniqueness is derived from the actual guards. The AND equalities
+are the precise live-stack input invariant still required from the outer traversal.
+No assumed implementation, pair-channel identity, or complete-lookup contract occurs. -/
+theorem cleanup_source_sweep (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+    (hm : (GExpr.var "m").eval env aenv < 2 ^ 16)
+    (hb : ∀ k ∈ cleanupSites aenv env, let v := cleanupIndices aenv env off k
+      v.1 < dim ∧ v.2.1 < dim ∧ v.2.2.1 < dim ∧ v.2.2.2 < dim ∧
+        v.1 ≠ v.2.1 ∧ v.1 ≠ v.2.2.1 ∧ v.2.1 ≠ v.2.2.1)
+    (hr : ∀ k ∈ cleanupSites aenv env, ∀ l ∈ cleanupSites aenv env,
+      let v := cleanupIndices aenv env off k
+      let u := cleanupIndices aenv env off l
+      v.2.2.2 ≠ u.1 ∧ v.2.2.2 ≠ u.2.1 ∧ v.2.2.2 ≠ u.2.2.1)
+    (hq : (cleanupSites aenv env).Pairwise (fun k l ↦
+      (cleanupIndices aenv env off k).2.2.1 ≠ (cleanupIndices aenv env off l).2.2.1))
+    (ho : (cleanupSites aenv env).Pairwise (fun k l ↦
+      (cleanupIndices aenv env off l).1 ≠ (cleanupIndices aenv env off k).2.2.1 ∧
+        (cleanupIndices aenv env off l).2.1 ≠ (cleanupIndices aenv env off k).2.2.1))
+    (f g : Nat → Bool)
+    (hf : ∀ k ∈ cleanupSites aenv env, let v := cleanupIndices aenv env off k
+      f v.2.2.1 = (f v.1 && f v.2.1))
+    (hg : ∀ k ∈ cleanupSites aenv env, let v := cleanupIndices aenv env off k
+      g v.2.2.1 = (g v.1 && g v.2.1))
+    (hfr : ∀ k ∈ cleanupSites aenv env, f (cleanupIndices aenv env off k).2.2.2 = false)
+    (hgr : ∀ k ∈ cleanupSites aenv env, g (cleanupIndices aenv env off k).2.2.2 = false) :
+    ∃ C : BaseCom dim, cleanupLoop.bind (fun body ↦ body.toBaseCom aenv dim env off) =
+      some C ∧ c_eval C (outerOf dim f g) =
+        (1 / 2 : ℂ) ^ (cleanupSites aenv env).length •
+          mix dim ((cleanupSites aenv env).map (fun k ↦
+            (cleanupIndices aenv env off k).2.2.2))
+            (outerOf dim
+              (clearOn ((cleanupSites aenv env).map (fun k ↦
+                (cleanupIndices aenv env off k).2.2.1)) f)
+              (clearOn ((cleanupSites aenv env).map (fun k ↦
+                (cleanupIndices aenv env off k).2.2.1)) g)) := by
+  refine ⟨_, cleanup_source_lower dim aenv env off, ?_⟩
+  rw [cleanup_selected_channel]
+  exact release_sweep_pair dim
+    (fun k ↦ (cleanupIndices aenv env off k).1)
+    (fun k ↦ (cleanupIndices aenv env off k).2.1)
+    (fun k ↦ (cleanupIndices aenv env off k).2.2.1)
+    (fun k ↦ (cleanupIndices aenv env off k).2.2.2)
+    (cleanupSites aenv env) hb hr
+    (hq.and (cleanup_records_distinct aenv env off hm)) ho
+    f g hf hg hfr hgr
+
+#verify_clean cleanup_loop_spelling
+#verify_clean cleanup_branch_spelling
+#verify_clean cleanup_branch_lower
+#verify_clean cleanup_source_lower
+#verify_clean cleanup_selected_channel
+#verify_clean cleanup_records_distinct
+#verify_clean cleanup_source_sweep
 
 end FormalRV.Audit.Pinnacle.Semantic.CompactLookup
