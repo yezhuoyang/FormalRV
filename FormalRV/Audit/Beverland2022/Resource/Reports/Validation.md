@@ -16,9 +16,9 @@ Component VM results and equation replay do not close whole-paper milestones.
 | Milestone | Status | Evidence or remaining work |
 |---|---|---|
 | 1. Current parameterized audit source accepted with imports resolved | Complete | Parameterized implementation candidate accepted; equivalence to the unavailable original Rust/QIR trace is not established. |
-| 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Complete authored source generated reproducibly; current PSSPC QPPM is 1,770,512 bytes. |
-| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete distance-13 surface-code QEC: 8,290,931 bytes, parser readback passed and installation matches scratch. |
-| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial: 76 quarter sites in 13 bodies remain; complete PSSPC Clifford elimination and two-tile packing are open. |
+| 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Complete authored source generated reproducibly; current PSSPC QPPM is 1,769,793 bytes. |
+| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete distance-13 surface-code QEC: 8,286,107 bytes; parser readback passed before installation. |
+| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial: 73 quarter sites in 13 bodies remain; complete PSSPC Clifford elimination and two-tile packing are open. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: original cm, nA and ehL, machine services including react, seven rich-predicate projection gaps and 126 layout obligations. |
 | 6. Complete paper System schedule generated and admitted | Open | Open: missing machine services prevent System generation; no complete paper schedule. |
 | 7. Independent resource VM validates the full-paper listing | Open | Open: no admitted System listing for the resource VM. |
@@ -32,25 +32,37 @@ the audit while leaving this coarse percentage unchanged.
 
 ## Detailed evidence
 
-The latest complete-source run also recognizes a Clifford frame whose signed
-X/Z generator images are exactly those of a Pauli. It emits that Pauli directly
-at a boundary, retaining unresolved aliases and non-Pauli frames. This combines
-redundant corrections in the actual QROM and power-product bodies and produces
-a 1,770,512-byte QPPM stage; exact regeneration passes. The 76 residual quarter
-sites across 13 bodies remain, so this is not complete PSSPC Clifford elimination.
+The latest complete-source run removes a redundant CX in `unaryQROMSegCoh`
+after its target is measured in X and corrected to `|+>`. The returned outcome
+and complete guarded correction are retained. The shared pass uses its existing
+generated-CX recognizer and qubit-separation machinery; it rejects observable
+or aliased private records, selected factors and unresolved aliases. The new
+rule does not run inside loops because cross-trip private-record liveness is
+not established. Coherent spectator/output comparisons and refusal controls
+pass in the existing harness (51,738 checks total).
+
+The complete source now produces a 1,769,793-byte QPPM stage with exact
+regeneration. Residual quarter sites fall from 76 to 73, all three removed from
+the actual QROM helper (21 to 18). Thirteen bodies still contain quarters, so
+this is progress within milestone 4; overall completion remains **37.5% (3/8)**,
+a change of **0 percentage points**. Complete PSSPC elimination and packing
+remain the next open implementation milestone.
 
 The installed QEC adds the existing `--opt fuse-cx`, `--opt fuse-cz` and
 `--opt fuse-h` passes to `--opt reset-read --opt fuse-hcxh`. Recognized CNOT, CZ
 and Hadamard quarter sequences use the existing lattice-surgery protocols.
 The complete PSSPC source compiles and passes parser readback in
-**8.1014996 seconds**, emitting **8,290,931 bytes**. Installation is byte-identical
-to the initial scratch compilation, which took 6.9672661 seconds. The raw pass
-counters are CX26/CZ6/H4/reset6, including allocation retries; these are not
+**8.432026 seconds**, emitting **8,286,107 bytes**. The raw pass
+counters are CX24/CZ6/H4/reset6, including allocation retries; these are not
 distinct executed gates. Three actual reset applications have all three
 separation conditions proved and preserve the source outcome for later feedback.
 
-The authored source is unchanged; generated Pauli corrections are simplified.
-Its 76 residual quarter sites remain in QPPM, and
+The authored source is unchanged. An optional split of the final correction
+would expose a fourth reset-read opportunity, but the existing post-lowering
+admission check does not receive the QROM branch fact `d != 0`. Its refusal
+was retained as a diagnostic; the installed transformation preserves the
+original combined correction frame and the backend/checker is unchanged.
+No new assumption was added to force admission. The 73 residual quarter sites remain in QPPM, and
 126 layout obligations remain in QEC. This advances physical protocol selection,
 not the paper's complete PSSPC packing. The missing machine services, including
 `react`, still prevent a full System/VM result. The preceding 8,552,775-byte
@@ -61,6 +73,9 @@ The exact invocations, compiler fingerprints and stage hashes are retained in
 [DirectCompiler.log](DirectCompiler.log). File-size reduction is not a physical
 resource-cost result.
 
+The historical preceding fused QEC was 8,290,931 bytes, generated in 8.1014996
+seconds and byte-identical to its initial scratch result. That checkpoint kept
+76 quarters and reported raw CX26/CZ6/H4/reset6 selection events.
 The historical Pauli-recovery QEC run took 11.6413328 seconds and emitted
 8,552,775 bytes using only reset-read and fuse-hcxh. The first reset-read run took 7.9912905 seconds and emitted
 8,552,894 bytes before this Pauli simplification.
@@ -89,8 +104,8 @@ point of [2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). Ordina
 compilation does not establish the paper's PSSPC packing or a resource-VM verdict.
 The separate four-T CCZ and scoped-rotation transformation transports frames
 through known CCZ calls. Earlier strict quarter-count reduction brought the
-complete source from 84 to 76 residual sites. The current Pauli recovery keeps
-that inventory while simplifying corrections and reducing repeated-pass work.
+complete source from 84 to 76 residual sites. Corrected-X CX elimination now
+reduces that inventory to 73 while preserving the measurement and correction.
 Full-source and QEC generation pass.
 This is a remaining
 paper-fidelity optimization gap, not an inability of the standard
@@ -99,7 +114,7 @@ the joint Lean receipt below remains the previous proof checkpoint.
 
 | Check | Result and scope |
 |---|---|
-| Current complete PSSPC QPPM with reset-read, fuse-hcxh, fuse-cx, fuse-cz and fuse-h | Exit 0, parser readback, 8.1014996 seconds; installed QEC is 8,290,931 bytes and matches the initial scratch result exactly. Raw CX26/CZ6/H4/reset6 selection events include retries; three reset applications have proved separation. There are 48 source gadgets after entry wrapping, 43 carrying requirements, 33 readable entry clauses and 126 open layout obligations. Byte reduction is not a resource-cost result; exact invocation and fingerprints are in `DirectCompiler.log` |
+| Current complete PSSPC QPPM with reset-read, fuse-hcxh, fuse-cx, fuse-cz and fuse-h | Exit 0, parser readback, 8.432026 seconds; installed QEC is 8,286,107 bytes. Raw CX24/CZ6/H4/reset6 selection events include retries; three reset applications have proved separation. There are 48 source gadgets after entry wrapping, 43 carrying requirements, 33 readable entry clauses and 126 open layout obligations. Byte reduction is not a resource-cost result; exact invocation and fingerprints are in `DirectCompiler.log` |
 | Recorded direct-pipeline `progc` checkpoint | Complete source generated 167,627 bytes / 2,121 lines, exit 0; source remains parametric. Earlier root-stage `--check` was line-identical |
 | Recorded direct-pipeline `prepare_qec --code surface --distance 13 --requires` checkpoint | Generated 1,610,481 bytes, exit 0; fresh output byte-identical to the shared-reader joined canonical root QEC |
 | Recorded direct QEC `--entry-contract` checkpoint | Generated 1,621,638 bytes, exit 0; 42 original source gadgets plus one entry wrapper (43 total), 33 readable top-level clauses carried and 114 layout obligations. At that checkpoint the only text changes added the entry wrapper and redirected the entry call |
@@ -259,13 +274,15 @@ conjugates its three commuting Pauli axes using the existing signed algebra.
 Negative axes reverse the corresponding copy-bit condition. Three generated
 variants use explicit wire parameters and the unchanged private Jones body;
 unknown calls, selectors, unresolved aliases and noncommuting axes remain
-conservative boundaries. The complete source now leaves 76 static data-quarter
-sites in 13 bodies, versus 84 at the previous known-CCZ-transport checkpoint and
-90 before that. These are syntactic counts, not RSA execution counts.
+conservative boundaries. The complete source now leaves 73 static data-quarter
+sites in 13 bodies, versus 76 before corrected-X CX elimination, 84 at the
+earlier known-CCZ-transport checkpoint and 90 before that. These are syntactic
+counts, not RSA execution counts.
 The optional PSSPC adapter's strict mode refuses this optimization remainder.
 The ordinary compiler accepts the operations, and the retained transformed stages
 execute them through the explicitly named boundary-materialization mode.
-The current harness checks improvement below 84 and retained refusal; the retained CLI
+The current harness checks the actual QROM reduction to at most 18 sites,
+the whole-source improvement below 76, and retained refusal; the retained CLI
 strict-refusal receipt is historical and records the preceding 90-quarter stage.
 
 The focused Pauli-recovery cases pass for nonadjacent one- and two-wire
@@ -296,30 +313,31 @@ headers and noncommuting barriers. The driver reuses this same pass and its
 transport registry, accepting an additional result only on strict descent of
 the existing quarter count. Equal-count AST changes are discarded, so the
 procedure does not claim an AST fixed point. It neither expands recursive
-calls nor drops quantum output frames. The current inventory records 18 region-exit
-boundaries, two call boundaries in `unaryQROMSegCoh`, and one unresolved symbolic
-separation in `powerProduct`. `cuccaroMAJ` and `powerProduct` accept two passes;
-`unaryQROMSegCoh` and the other bodies accept one. The three named bodies retain
-four, six and 21 sites respectively; the current Pauli simplification does not
-reduce the total quarter inventory.
+calls nor drops quantum output frames. The current final-pass inventory records
+18 region-exit boundaries, one call boundary in `unaryQROMSegCoh`, and one
+unresolved symbolic separation in `powerProduct`. `cuccaroMAJ`, `powerProduct`
+and `unaryQROMSegCoh` accept two passes; the other bodies accept one. The three
+named bodies retain four, six and 18 sites respectively. The recursive calls
+themselves are preserved; boundary counters report pass events, not call removals.
 The top-level frame event report describes each body's final accepted pass:
-76 absorbed capsules, 64 materialized and 12 eliminated. Cumulative accepted
-pass events are reported separately as 90, 76 and 14; repeated visits mean
+72 absorbed capsules, 61 materialized and 11 eliminated. Cumulative accepted
+pass events are reported separately as 102, 85 and 17; repeated visits mean
 these are not final circuit counts. Elimination can retain a Pauli correction.
 Boundary and capsule counts are not executed RSA operation counts.
 
 Full-source QPPM generation and ordinary QEC lowering pass. The generated scoped
-stage is 1,770,512 bytes (MD5 `156d99b0ab28d0c6351f10750bcb01b2`);
+stage is 1,769,793 bytes (MD5 `c66ca6e4ce9baa494e80b86624514974`);
 ordinary distance-13 QEC generation with `--entry-contract` and the existing
-reset-read, fuse-hcxh, fuse-cx, fuse-cz and fuse-h options produces 8,290,931
+reset-read, fuse-hcxh, fuse-cx, fuse-cz and fuse-h options produces 8,286,107
 bytes, 48 source gadgets including the entry wrapper, and 43 gadgets carrying
 requirements. There are 126 outstanding layout obligations and seven unique
 rich table predicates not carried through the
 current expression projection. Bounded quantification itself is supported.
 Current QPPM/QEC generation and parser readback pass. The current QPPM exact
-`--check` passes after Pauli recovery, with byte-identical output.
-The current installation exactly matches the initial scratch QEC compilation
-through the shared stage reader; both invocations parsed their emitted output.
+`--check` passes after corrected-X CX elimination, with byte-identical output.
+The QEC driver parsed its complete emitted output before installation; its
+joined bytes are fingerprinted through the shared stage reader. A second QEC
+regeneration was not run for this checkpoint.
 The new opt-in entry wrapper carries 33 readable program clauses on one ordinary
 gadget with an unchanged body and identity call. Both allocation paths pass exact
 expanded-System-IR and resource-total comparisons, including nested placement,
@@ -331,8 +349,8 @@ See [entry tests](EntryContractTests.log) and [generation receipt](PSSPCQec.log)
 The existing
 conditional/AutoCCZ and reset-read proof boundaries also remain. The current
 installed QEC's joined-byte SHA256 is
-`47b8efb1716d17a6f9b5f0bfed8c05b0fb12d64d551f03dd4776c224fb70f937`
-and MD5 is `85af7df92669252ae5aed0f9e58360a6`. The preceding Pauli-recovery
+`0ee88b3d35c69ccb99fbb846fbdda85822a4bcb84650b365129bd1ddc6248daf`
+and MD5 is `d1b65c93d0afc34831d1039b7ec3074d`. The preceding Pauli-recovery
 stage's missing-`react` refusal and the earlier `ac6e412b` refusal are historical
 evidence; the current fused stage was not retried against the unchanged incomplete
 machine. No system listing or VM verdict exists.

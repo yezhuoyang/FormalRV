@@ -21,7 +21,7 @@ supplies aggregate counts through `AccountForEstimates`; it is not that circuit.
 | [Beverland2022.prog](Beverland2022.prog/sources) | Authored parametric implementation candidate using existing syntax and imported GE2021 arithmetic |
 | [Beverland2022.qppm](Beverland2022.qppm/sources) | OCaml-generated logical lowering of that source |
 | [Beverland2022.qec](Beverland2022.qec/sources) | OCaml-generated ordinary distance-13 surface-code lowering; does not implement PSSPC |
-| [PSSPC implementation](Resource/Inputs/PSSPC/README.md) | External T and symbolic feedback-rotation helpers, with signed Clifford-frame transport on the actual source; unresolved boundaries remain executable; full packing is open |
+| [PSSPC implementation](Resource/Inputs/PSSPC/README.md) | External CCZ and symbolic feedback-rotation helpers, signed Clifford-frame transport, and removal of a redundant CX after a corrected X read on the actual source; 73 quarter sites remain executable and full packing is open |
 | [Semantic](Semantic/README.md) | Parsed arithmetic transport, coherent preparation, exact reload-multiply-readout cycle, chronological readout coverage and mathematical inverse-Fourier kernel; whole-loop and success composition remain open |
 | [Resource](Resource/README.md) | Pinned paper point, generation evidence, and missing system inputs |
 

@@ -232,6 +232,71 @@ let rec fixed ?rotation_calls ?call_transport ~distinct ?(bounds=[]) frame p =
   | FrameC _ -> refuse "unsigned FrameC has no executable rotation angle"
   | Gate _ -> refuse "gate leaf requires the existing P3-P6 lowering"
 
+(* A corrected X read leaves its target in |+>, including with coherent
+   spectators. A following CX into that target is therefore the identity.
+   Preserve the read and all correction effects, and remove the generated CX
+   capsules. Their literal M records must have no other observer or writer
+   in this region or an enclosing continuation. Calls have fresh private M
+   namespaces; unsupported local record effects conservatively keep the CX. *)
+let corrected_x_cx ~distinct ~bounds ~outside p =
+  let same_record a b = a.creg=b.creg && canonical a.cidx=canonical b.cidx in
+  let separated bounds a b =
+    a.creg<>b.creg ||
+    Nat_inequality.le ~hyps:bounds ~monus:true (Add(a.cidx,Lit 1)) b.cidx ||
+    Nat_inequality.le ~hyps:bounds ~monus:true (Add(b.cidx,Lit 1)) a.cidx in
+  try match Rules1.spine_take 2 p with
+  | Some ([MeasP([target],outcome) as measured; Cond(guard,correction) as corrected],tail)
+      when target.reg=Q && target.kind=X && target.sel=None && same_record outcome guard ->
+      (match Rules1.spine_take 17 tail with
+       | Some (items,rest) -> (match Rules1.match_fused items with
+         | Some(Rules1.FusedCX,control,cx_target)
+             when site target=site cx_target && site target<>site control ->
+             let records=List.filter_map(function MeasP(_,dst)->Some dst | _->None) items in
+             if List.length records<>6 || not(List.for_all(fun r->
+               r.creg=M && match canonical r.cidx with Lit n->n>=0 | _->false) records)
+             then None else
+             let plain=List.for_all(function
+               | MeasP(fs,_) | FrameP fs -> unselected fs
+               | Cond(_,FrameP fs) -> unselected fs
+               | PrepMagic _ -> true | _ -> false) items in
+             if not plain then None else
+             let rec untouched bounds = function
+               | Nop | PrepMagic _ | Call _ -> true
+               | App(a,b) | Ite(_,a,b) -> untouched bounds a && untouched bounds b
+               | Cond(s,b) | CondNot(s,b) -> safe bounds s && untouched bounds b
+               | ForRange(v,l,h,b) | ForRangeH(v,l,h,b) ->
+                   untouched (loop_bounds bounds v l h) b
+               | ForRangeDown(v,h,b) -> untouched (loop_bounds bounds v (Lit 0) h) b
+               | Embed(_,b) -> untouched bounds b
+               | MeasP(fs,s) -> safe bounds s && factors bounds fs
+               | Meas(_,r) -> safe bounds {creg=C;cidx=r}
+               | FrameP fs | FrameC fs -> factors bounds fs
+               | Rot r -> factors bounds r.raxis
+               | Gate _ -> true
+               | ParityC(_,_,src,_,dst) -> src.creg<>M && safe bounds dst
+               | PpmRot _ -> false
+             and safe bounds s = List.for_all(separated bounds s) records
+             and factors bounds fs = List.for_all(fun f->
+               Option.fold ~none:true ~some:(safe bounds) f.sel) fs in
+             if not(List.for_all(untouched bounds) [measured;corrected;rest]) ||
+                not(List.for_all(untouched []) outside) then None else
+             (match List.rev(Rules1.flatten_items correction) with
+              | FrameP fs::prefix ->
+                  let on_target,others=List.partition(fun f->site f=site target) fs in
+                  if on_target<>[{target with kind=Z}] || not(unselected fs) then None else
+                  let other_body=seq_all(List.rev prefix @ [FrameP others]) in
+                  (match Rules1.q_keys other_body with
+                   | Some keys when not(List.exists(fun q->canonical q=canonical target.qubit) keys) ->
+                       ignore(sites ~distinct ~bounds
+                         [[target;control];List.map(fun qubit->{target with qubit}) keys]);
+                       Some(seq_all[measured;corrected],rest)
+                   | _ -> None)
+              | _ -> None)
+         | _ -> None)
+       | _ -> None)
+  | _ -> None
+  with Refused _ | Gexpr.Refused _ | Match_failure _ -> None
+
 let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport ?(discard_final_quantum=false) body =
   let report=ref empty_report in
   let boundary name=report:={!report with boundaries=
@@ -264,23 +329,30 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
         cancelled= !report.cancelled+List.length frame- !quarters};
       seq_all emitted
     end in
-  let rec nested distinct bounds = function
-    | Cond(s,b) -> Cond(s,region distinct bounds false b)
-    | CondNot(s,b) -> CondNot(s,region distinct bounds false b)
-    | Ite(g,a,b) -> Ite(g,region distinct (branch_bounds bounds g true) false a,
-        region distinct (branch_bounds bounds g false) false b)
+  let rec nested distinct bounds outside in_loop = function
+    | Cond(s,b) -> Cond(s,region distinct bounds outside in_loop false b)
+    | CondNot(s,b) -> CondNot(s,region distinct bounds outside in_loop false b)
+    | Ite(g,a,b) -> Ite(g,region distinct (branch_bounds bounds g true) outside in_loop false a,
+        region distinct (branch_bounds bounds g false) outside in_loop false b)
     | ForRange(v,l,h,b) -> ForRange(v,l,h,region (unshadowed distinct v)
-        (loop_bounds bounds v l h) false b)
+        (loop_bounds bounds v l h) outside true false b)
     | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,region (unshadowed distinct v)
-        (loop_bounds bounds v l h) false b)
+        (loop_bounds bounds v l h) outside true false b)
     | ForRangeDown(v,h,b) -> ForRangeDown(v,h,region (unshadowed distinct v)
-        (loop_bounds bounds v (Lit 0) h) false b)
-    | Embed(e,b) -> Embed(e,region distinct bounds false b)
+        (loop_bounds bounds v (Lit 0) h) outside true false b)
+    | Embed(e,b) -> Embed(e,region distinct bounds outside in_loop false b)
     | p -> p
-  and region distinct bounds discard p =
+  and region distinct bounds outside in_loop discard p =
     let rec run frame acc p =
       let p=Passes.flat p in
-      match take_quarter p with
+      (* Literal private records can be observed by a different branch on a
+         later loop trip. This narrow rewrite does not establish loop liveness. *)
+      match (if frame=[] && not in_loop then
+        corrected_x_cx ~distinct ~bounds ~outside:(acc@outside) p else None) with
+      | Some(prefix,rest) ->
+          report:={!report with absorbed= !report.absorbed+3;cancelled= !report.cancelled+3};
+          run [] (nested distinct bounds (rest::acc@outside) in_loop prefix::acc) rest
+      | None -> match take_quarter p with
       | Some(q,rest) ->
           report:={!report with absorbed= !report.absorbed+1};
           let frame=q::frame in
@@ -295,7 +367,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
         | App(a,rest) -> step frame acc a rest
         | a -> step frame acc a Nop
     and step frame acc a rest =
-      if frame=[] then run [] (nested distinct bounds a::acc) rest
+      if frame=[] then run [] (nested distinct bounds (rest::acc@outside) in_loop a::acc) rest
       else
         try
           let translated=fixed ?rotation_calls ?call_transport ~distinct ~bounds frame a in
@@ -307,10 +379,10 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
           run frame (translated::acc) rest
         with Refused why ->
           let materialized=flush distinct bounds why frame in
-          run [] (nested distinct bounds a::materialized::acc) rest
+          run [] (nested distinct bounds (rest::acc@outside) in_loop a::materialized::acc) rest
     in run [] [] p
   in
-  let result=region distinct bounds discard_final_quantum body in
+  let result=region distinct bounds [] false discard_final_quantum body in
   result,!report
 
 (* This is a syntactic remainder inventory, not a gate-count estimate. A strict

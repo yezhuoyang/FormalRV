@@ -11,28 +11,36 @@ They are a partial implementation of the transformations in
 They retain unresolved Clifford operations as executable operations. They do not
 reproduce the paper's complete PSSPC schedule or two-tile data-block packing.
 
-The latest shared frame recovery recognizes a complete pending Clifford frame
-as a Pauli when signed conjugation fixes every X/Z generator up to sign. It
-emits the recovered Pauli correction and otherwise retains the existing
-materialization path. Complete source generation and exact regeneration pass:
-1,770,512 bytes, MD5 `156d99b0ab28d0c6351f10750bcb01b2`. Reported region exits
-decrease from 19 to 18; the 76 static quarter sites in 13 bodies remain.
+The shared frame pass now removes a redundant CX into a target just measured
+in X and corrected to `|+>`. It preserves the returned measurement and original
+guarded correction in the actual recursive QROM helper. Complete source
+generation and exact regeneration pass: 1,769,793 bytes, MD5
+`c66ca6e4ce9baa494e80b86624514974`. The whole-source quarter inventory decreases
+from 76 to 73 sites in 13 bodies; QROM alone decreases from 21 to 18.
 
 The standard QEC compiler's existing `--opt reset-read` recognizes the
 transported reset ordering `measure X; conditional Z; H`. It emits the existing
 destructive X read, zero preparation and decode, retaining source outcomes for
 later feedback. The complete installed QPPM now compiles with this option,
-`--opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h` in 8.1014996 seconds,
-producing the installed 8,290,931-byte QEC with exit 0 and parser readback.
-The installed result is byte-identical to the initial scratch compilation.
-Reported CX26/CZ6/H4/reset6 selection events include allocation retries and are
+`--opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h` in 8.432026 seconds,
+producing the installed 8,286,107-byte QEC with exit 0 and parser readback.
+Reported CX24/CZ6/H4/reset6 selection events include allocation retries and are
 not executed gate counts; three reset applications have proved separation
 obligations. Existing CNOT, CZ and Hadamard lattice-surgery protocols replace
 recognized quarter sequences. File size is not a physical resource estimate.
-The QEC carries requirements on 43 gadgets and 33 readable entry clauses. The QPPM's 76
+The QEC carries requirements on 43 gadgets and 33 readable entry clauses. The QPPM's 73
 static quarter sites and the QEC's 126 layout obligations remain. This protocol
 selection does not complete fast-block packing or supply the missing machine
 services. See [the compiler receipt](../../Reports/DirectCompiler.log).
+
+The new rule requires distinct unselected data operands and six distinct,
+unobserved private CX records. It rejects unsupported record effects and is
+disabled inside loops, where a later trip could observe a deleted outcome.
+The existing coherent-branch harness checks retained outcomes and spectators.
+Splitting the final correction could expose a fourth reset-read, but its
+admission check does not receive QROM's `d != 0` branch fact. That opportunity
+is deferred: the installed stage retains the combined correction frame and
+the existing reset-read check and source preconditions are unchanged.
 
 The opt-in `--external-ccz` route recognizes the ordinary source compiler's
 seven-injection CCZ cores and replaces each with one external synthesis helper.
@@ -112,44 +120,46 @@ when its existing static quarter count strictly decreases, reusing the same
 transport registry. It discards equal-count candidate AST changes; this is a
 bounded improvement procedure, not a claim of reaching an AST fixed point.
 Quantum output frames are retained and recursive calls are not expanded.
-The installed four-T route now retains 76 sites, down from 84 at the previous
-known-CCZ-transport checkpoint and 90 before that. The previous comparison route
+The installed four-T route now retains 73 sites, down from 76 before corrected-X
+CX elimination, 84 at the known-CCZ-transport checkpoint and 90 before that. The previous comparison route
 without external CCZ had 84 sites; its current exact count is not used as the
 installed result.
 
 The current source has four recognized seven-T CCZ cores and one symbolic
 feedback rotation site. With both options enabled, it has no separately
 delegated T sites: the four CCZ helpers each use four T states. Its transformed
-bodies retain 76 static data-quarter sites in 13 bodies. These are syntactic
+bodies retain 73 static data-quarter sites in 13 bodies. These are syntactic
 sites, not executed RSA gate counts. The machine-readable inventory is [PSSPC.json](../../Reports/PSSPC.json).
 Strict mode refuses to write a stage while this remainder is nonzero. The checked
 stages here use the explicit `--materialize-boundaries` mode.
-The current harness checks a strict improvement below 84 and retained refusal;
+The current harness checks QROM at most 18, a whole-source improvement below 76,
+and retained refusal;
 the retained CLI
 strict-refusal log records the previous 90-quarter checkpoint.
 The report also records the expanded source and generated QPPM byte fingerprints;
 these identify the artifacts and are not semantic or resource certificates.
 The report identifies the bodies responsible for every materialization boundary.
-The current four-T route reports two call boundaries, both in `unaryQROMSegCoh`,
+The current four-T route reports one call boundary in `unaryQROMSegCoh`,
 one unresolved symbolic separation in `powerProduct`, and 18 region exits
-(previously 19). `cuccaroMAJ` and `powerProduct` each accept two passes;
-all other bodies, including `unaryQROMSegCoh`, accept one. Their final
-remainders remain four, six and 21 sites respectively. The report's top-level
-frame events describe each body's final accepted pass: 76 absorbed capsules,
-64 materialized and 12 eliminated. Separate cumulative events are 90, 76 and
-14; these revisit capsules across accepted
+(previously 19). `cuccaroMAJ`, `powerProduct` and `unaryQROMSegCoh` each accept
+two passes; all other bodies accept one. Their final remainders are four, six
+and 18 sites respectively. Recursive calls are preserved; boundary counters
+are pass events, not removed calls. The report's top-level
+frame events describe each body's final accepted pass: 72 absorbed capsules,
+61 materialized and 11 eliminated. Separate cumulative events are 102, 85 and
+17; these revisit capsules across accepted
 passes and are not a final circuit inventory. Elimination may retain a Pauli
 correction. Recursive unary-QROM and conditional/global frame transport remain
 open.
 
 | Evidence | Result and boundary |
 |---|---|
-| [Frame and helper tests](../../Reports/PSSPCTests.log) | Passes, including direct nonadjacent Pauli recovery, final/cumulative accounting, retained quantum-output frames and opaque-call boundaries; existing signed CCZ, coherent synthesis and allocator cases remain |
-| [Actual-source generation](../../Reports/PSSPCGeneration.log) | Complete parametric source transformed and parsed; 1,770,512 bytes, MD5 `156d99b0ab28d0c6351f10750bcb01b2`; unresolved operations retained |
-| [Exact QPPM regeneration](../../Reports/PSSPCCheck.log) | Passes on the current Pauli-recovery source: the shared stage reader confirms byte-identical generated QPPM |
-| [QEC generation and parser readback](../../Reports/PSSPCQec.log) | Passes with exit 0 in 8.1014996 seconds: 8,290,931 bytes, 48 source gadgets including the entry, 43 carrying requirements, 126 layout obligations and 33 readable entry clauses. Existing Clifford fusions report CX26/CZ6/H4/reset6 selection events including retries; three reset applications have three proved separation obligations. Installed and scratch compilation results are byte-identical through the shared reader. Seven unique rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
+| [Frame and helper tests](../../Reports/PSSPCTests.log) | 51,738 checks pass, including corrected-X CX elimination with coherent spectators and retained outcomes, alias/selector/record-observer refusals and cross-trip controls; existing signed CCZ, frame, synthesis and allocator cases remain |
+| [Actual-source generation](../../Reports/PSSPCGeneration.log) | Complete parametric source transformed and parsed; 1,769,793 bytes, MD5 `c66ca6e4ce9baa494e80b86624514974`; unresolved operations retained |
+| [Exact QPPM regeneration](../../Reports/PSSPCCheck.log) | Passes on the current corrected-X CX source: the shared stage reader confirms byte-identical generated QPPM |
+| [QEC generation and parser readback](../../Reports/PSSPCQec.log) | Passes with exit 0 in 8.432026 seconds: 8,286,107 bytes, 48 source gadgets including the entry, 43 carrying requirements, 126 layout obligations and 33 readable entry clauses. Existing Clifford fusions report CX24/CZ6/H4/reset6 selection events including retries; three reset applications have three proved separation obligations. Complete emitted output is parsed before installation; no second QEC regeneration was run. Seven unique rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
 | [Entry-contract tests](../../Reports/EntryContractTests.log) | Both allocation paths preserve exact expanded System IR and resource totals on preparation, record overwrite, parity, nested placement and zero/one/multiple loop trips; invalid contract scopes are refused |
-| [Public-input probe and historical negative control](../../Reports/PublicRequires.log) | Six public or derived inputs gave 61 holds, zero failures and 256 undecidable conditions on the earlier QEC identified in the probe receipt; this probe was not rerun on the installed Pauli-recovery stage. The previous checkpoint's control changed only `bits` to 2047 and failed two carried requirements |
+| [Public-input probe and historical negative control](../../Reports/PublicRequires.log) | Six public or derived inputs gave 61 holds, zero failures and 256 undecidable conditions on the earlier QEC identified in the probe receipt; this probe was not rerun on the current stage. The previous checkpoint's control changed only `bits` to 2047 and failed two carried requirements |
 | [Historical System lowering](../../Reports/PSSPCSystemRefusal.log) | Direct `qec_sys_staged` at `ac6e412b` refused the published machine declaration because `react` was missing, before point admission or scheduling. That machine declaration is unchanged; [validation](../../Reports/Validation.md) records subsequent preflight runs. No system listing or VM verdict exists |
 
 The tests check the implemented transformation; they are not a Lean proof of the

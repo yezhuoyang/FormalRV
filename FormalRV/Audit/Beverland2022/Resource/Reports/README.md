@@ -26,5 +26,6 @@ This is the overall audit status, not this component's proof coverage or a time 
 
 - [DirectCompiler.log](DirectCompiler.log): actual full-source QEC and System-stage attempts; no full-paper VM verdict.
 - [PSSPC.json](PSSPC.json): current OCaml-generated partial PSSPC diagnostics.
+- [PSSPCTests.log](PSSPCTests.log): focused existing harness, including corrected-X CX elimination, retained outcomes, coherent spectators and private-record refusal controls.
 - [PSSPCQec.log](PSSPCQec.log): current complete-source QEC generation, including outstanding layout obligations.
 - [PSSPCSystemRefusal.log](PSSPCSystemRefusal.log): historical `ac6e412b` direct System refusal of missing `react`; the later Pauli-recovery stage's refusal is in `DirectCompiler.log`. The current fused QEC was not sent through the unchanged machine preflight again.

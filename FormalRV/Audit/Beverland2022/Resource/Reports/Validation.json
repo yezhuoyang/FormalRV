@@ -165,17 +165,17 @@
     "delegated_static_CCZ_sites": 4,
     "external_ccz_four_t_synthesis": true,
     "delegated_static_symbolic_rotation_sites": 1,
-    "remaining_static_data_quarters": 76,
+    "remaining_static_data_quarters": 73,
     "remaining_bodies": 13,
-    "regression_checks_passed": 51708,
-    "qppm_joined_utf8_bytes": 1770512,
-    "qppm_md5": "156d99b0ab28d0c6351f10750bcb01b2",
-    "qec_joined_utf8_bytes": 8290931,
-    "qec_md5": "85af7df92669252ae5aed0f9e58360a6",
+    "regression_checks_passed": 51738,
+    "qppm_joined_utf8_bytes": 1769793,
+    "qppm_md5": "c66ca6e4ce9baa494e80b86624514974",
+    "qec_joined_utf8_bytes": 8286107,
+    "qec_md5": "d1b65c93d0afc34831d1039b7ec3074d",
     "qec_layout_obligations": 126,
     "quantified_table_preconditions_not_carried_to_qec": 7,
     "scope": "actual-source four-T external CCZ and scoped primitive rotation synthesis through ordinary QEC, exact regeneration, component and allocation controls; not full PSSPC packing, kernel-certified traversal, sampled paper execution or resource admission",
-    "ccz_boundary": "Signed-axis CCZ helper transport and bounded reuse of the existing frame pass leave 76 static quarters in 13 bodies. Current Pauli-at-flush recovery combines the actual QROM/powerProduct corrections and reduces region exits from 19 to 18 without reducing that quarter inventory. cuccaroMAJ and powerProduct accept two passes each; all other bodies, including unaryQROMSegCoh, accept one. Unknown calls, symbolic separation and final quantum interfaces remain explicit; no full PSSPC packing or paper schedule is claimed.",
+    "ccz_boundary": "Signed-axis CCZ transport, shared Pauli-frame recovery and corrected-X CX elimination leave 73 static quarters in 13 bodies. The actual QROM helper drops from 21 to 18 while retaining the measurement and complete guarded correction. cuccaroMAJ, powerProduct and unaryQROMSegCoh accept two passes; other bodies accept one. Recursive calls and unresolved operations remain executable; no full PSSPC packing or paper schedule is claimed.",
     "receipt": "PSSPC.json",
     "scoped_certified_word_policy": true,
     "synthesis_mode": "one ordered symbolic position loop on each private ancilla; existing certified word data and syntax",
@@ -194,13 +194,13 @@
     "strict_elimination_exit_code": 2,
     "strict_elimination_receipt": "PSSPCStrictRefusal.log",
     "system_lowering_receipt": "DirectCompiler.log",
-    "qec_generation_exact_byte_comparison": "Current installed QEC exactly matches the initial scratch compilation through shared read_program joined UTF-8 text; both production invocations parsed their emitted output. QPPM is unchanged from the preceding exact Pauli-recovery regeneration. DirectCompiler.log records current commands and fingerprints.",
-    "qec_sha256": "47b8efb1716d17a6f9b5f0bfed8c05b0fb12d64d551f03dd4776c224fb70f937",
+    "qec_generation_exact_byte_comparison": "Current complete output parsed by prepare_qec before installation; joined bytes fingerprinted with the shared stage reader. QPPM exact --check passes. No second QEC regeneration was run this checkpoint; prior exact installed/scratch comparison is historical. Commands and fingerprints are in DirectCompiler.log.",
+    "qec_sha256": "0ee88b3d35c69ccb99fbb846fbdda85822a4bcb84650b365129bd1ddc6248daf",
     "qec_driver": "prepare_qec --code surface --distance 13 --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h",
     "materialization_boundaries": {
       "region exit": 18,
       "symbolic wire separation is unresolved": 1,
-      "call boundary": 2
+      "call boundary": 1
     },
     "entry_contract": {
       "carrier": "qecEntryContract0",
@@ -211,7 +211,7 @@
       "formal_refinement": "not established; wrapper adds a call/fuel level"
     },
     "strict_elimination_checkpoint": "7e33802f; historical 90-quarter variant, not rerun",
-    "system_compiler": "Not rerun for the current fused QEC. Historical direct qec_sys_staged run on the preceding 8552775-byte Pauli-recovery QEC with paper_ns_e4.machine and PublicKnown.inputs exited 1 after 1.8650253 seconds: missing required machine input react. No System listing was created; point admission, scheduling and the resource VM were not reached.",
+    "system_compiler": "Not rerun for the current corrected-X CX stage. Historical direct qec_sys_staged run on the 8552775-byte Pauli-recovery QEC with paper_ns_e4.machine and PublicKnown.inputs exited 1 after 1.8650253 seconds: missing required machine input react. No System listing was created; point admission, scheduling and the resource VM were not reached.",
     "frame_pass_policy": "one initial pass per body, then accept another existing pass only when its static quarter count strictly decreases; equal-count AST changes are discarded, so this is not an AST fixed-point claim",
     "frame_report_scope": "top-level frame event counts and boundary inventories describe the final accepted pass of each body; cumulative_frame_events separately counts all accepted passes, potentially revisiting the same source quarter",
     "accepted_frame_passes_by_body": {
@@ -249,7 +249,7 @@
       "geCopyFoldedWindow": 1,
       "gLaRunwayAt": 1,
       "gRunwayAdd": 1,
-      "unaryQROMSegCoh": 1,
+      "unaryQROMSegCoh": 2,
       "ge2021UnlookPhaseup": 1,
       "maskedPhaseParity": 1,
       "ge2021Unlookup": 1,
@@ -261,15 +261,15 @@
       "program": 1
     },
     "cumulative_frame_events": {
-      "absorbed_static_quarters": 90,
-      "materialized_static_quarters": 76,
-      "cancelled_static_quarters": 14,
+      "absorbed_static_quarters": 102,
+      "materialized_static_quarters": 85,
+      "cancelled_static_quarters": 17,
       "conjugated_measurements": 4,
       "signed_measurements": 0
     },
-    "qppm_sha256": "d9ad1e57dcdb7d681c8c323b7ac9d22d6376aeaaaec1e7868e75d3be91d07459",
+    "qppm_sha256": "7062527a576675ee5da3947117078c64052e74a6d332a6ce4ee22a57164667e6",
     "qec_generation_exit_code": 0,
-    "qec_generation_elapsed_seconds": 8.1014996,
+    "qec_generation_elapsed_seconds": 8.432026,
     "qec_source_gadgets": 48,
     "qec_gadgets_with_requires": 43,
     "reset_read_applications": 3,
@@ -280,22 +280,21 @@
     "system_lowering_elapsed_seconds": 1.8650253,
     "system_listing_created": false,
     "final_pass_frame_events": {
-      "absorbed_static_quarters": 76,
-      "materialized_static_quarters": 64,
-      "cancelled_static_quarters": 12,
-      "conjugated_measurements": 4,
+      "absorbed_static_quarters": 72,
+      "materialized_static_quarters": 61,
+      "cancelled_static_quarters": 11,
+      "conjugated_measurements": 3,
       "signed_measurements": 0
     },
-    "qec_scratch_generation_elapsed_seconds": 6.9672661,
-    "qec_compiler_sha256": "9c6d04eed177d9cb1503cd001c480c67855551d3eaf23eec59fe91cafeddba79",
+    "qec_compiler_sha256": "b75a2254db71fdc422c6633b3094c4d58d3545a5aaf59c055d8e19ccaf889d0f",
     "fusion_selection_events": {
-      "cx": 26,
+      "cx": 24,
       "cz": 6,
       "h": 4,
       "reset_read": 6
     },
     "fusion_count_scope": "Raw pass-selection events include allocation retries and are not unique sites or executed gates. Three actual reset applications have proved separation. File size is not a physical resource estimate.",
-    "system_lowering_checkpoint_scope": "historical preceding Pauli-recovery stage; current fused stage not rerun",
+    "system_lowering_checkpoint_scope": "historical Pauli-recovery stage; current corrected-X CX stage not rerun",
     "current_stage_system_lowering_run": false,
     "historical_pauli_qec": {
       "joined_utf8_bytes": 8552775,
@@ -305,7 +304,27 @@
       "flags": "reset-read,fuse-hcxh",
       "cz_selection_events": 2,
       "receipt": "DirectCompiler.log"
-    }
+    },
+    "historical_fused_qec": {
+      "qppm_joined_utf8_bytes": 1770512,
+      "qppm_md5": "156d99b0ab28d0c6351f10750bcb01b2",
+      "qppm_sha256": "d9ad1e57dcdb7d681c8c323b7ac9d22d6376aeaaaec1e7868e75d3be91d07459",
+      "qec_joined_utf8_bytes": 8290931,
+      "qec_md5": "85af7df92669252ae5aed0f9e58360a6",
+      "qec_sha256": "47b8efb1716d17a6f9b5f0bfed8c05b0fb12d64d551f03dd4776c224fb70f937",
+      "qec_generation_elapsed_seconds": 8.1014996,
+      "qec_scratch_generation_elapsed_seconds": 6.9672661,
+      "qec_compiler_sha256": "9c6d04eed177d9cb1503cd001c480c67855551d3eaf23eec59fe91cafeddba79",
+      "fusion_selection_events": {
+        "cx": 26,
+        "cz": 6,
+        "h": 4,
+        "reset_read": 6
+      },
+      "scope": "Previous flags-only checkpoint; source retained 76 quarters, installed QEC equaled its initial scratch generation."
+    },
+    "corrected_x_cx_boundary": "Existing generated-CX recognition, proven data separation and unobserved distinct literal private M records; selected operands, unknown aliases and observable records refuse. Disabled inside all loop forms because cross-trip private-record liveness is not established. Existing coherent-branch tests retain spectators and the outcome; no new Lean certificate.",
+    "deferred_extra_reset_read": "Optional final-frame splitting was tested and refused by existing reset-read admission, which lacks the QROM d != 0 branch fact. The installed transformation retains the original combined frame; backend/checker and source preconditions are unchanged. Three prior reset-read applications still pass."
   },
   "system_lowering": {
     "status": "refused",
@@ -346,7 +365,7 @@
       "vm_reexecuted": false,
       "new_roots": "separately inspected for the same organization"
     },
-    "physical_regressions": "Previous PSSPC/frame/CCZ and entry-contract regression evidence is retained; no regression sweep was repeated for this flags-only compilation. Current complete Beverland PSSPC QPPM compiles twice with existing Clifford fusions, with parser readback and identical installed/scratch QEC. Public-input and missing-react System probes are historical. No new Lean build or full-paper VM verdict."
+    "physical_regressions": "Current existing PSSPC harness passes 51738 checks, including corrected-X CX retained-outcome/coherent-spectator and alias/selector/private-record/loop refusal controls. Complete actual QPPM exact regeneration and QEC generation with parser readback pass. Earlier allocator, public-input and missing-react probes remain historical; no new Lean build or full-paper VM verdict."
   },
   "public_input_contract_probe": {
     "captured_on": "2026-10-18",

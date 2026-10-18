@@ -1,5 +1,5 @@
-External synthesis delegated 0 static T sites and 1 symbolic rotation sites; compile-time frame pass absorbed 76 quarters and materialized 64.
+External synthesis delegated 0 static T sites and 1 symbolic rotation sites; compile-time frame pass absorbed 72 quarters and materialized 61.
 External CCZ synthesis replaced 4 static seven-T cores with four-T private-ancilla helpers.
 Wrote compiler-generated stage: FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm
 Residual Cliffords are executed; this is not the full paper PSSPC schedule.
-PSSPC Clifford elimination is incomplete: 76 static data-quarter sites remain across 13 bodies
+PSSPC Clifford elimination is incomplete: 73 static data-quarter sites remain across 13 bodies

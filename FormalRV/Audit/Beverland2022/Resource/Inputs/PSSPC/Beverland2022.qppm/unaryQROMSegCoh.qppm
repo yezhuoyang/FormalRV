@@ -96,29 +96,6 @@ gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segS
       when m[77]:
         frame Z q[addrBase+d-1]
       frame Z q[ctrl] Z q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+25+3+0]
-    measure Z q[ctrl] X q[ancBase+d-1] Z anc[0+0+25+3+0] -> m[48]
-    measure X anc[0+0+25+3+0] -> m[49]
-    when m[48]:
-      frame Z q[ctrl] X q[ancBase+d-1]
-    when m[49]:
-      frame Z q[ctrl] X q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+25+3+1]
-    measure Z q[ctrl] Z anc[0+0+25+3+1] -> m[50]
-    measure X anc[0+0+25+3+1] -> m[51]
-    when m[50]:
-      frame Z q[ctrl]
-    when m[51]:
-      frame Z q[ctrl]
-    frame Z q[ctrl]
-    prepare |Y+> -> anc[0+0+25+3+2]
-    measure X q[ancBase+d-1] Z anc[0+0+25+3+2] -> m[52]
-    measure X anc[0+0+25+3+2] -> m[53]
-    when m[52]:
-      frame X q[ancBase+d-1]
-    when m[53]:
-      frame X q[ancBase+d-1]
-    frame X q[ancBase+d-1]
     prepare |Y+> -> anc[0+0+25+3+3]
     measure Z q[ancBase+d-1] Z anc[0+0+25+3+3] -> m[54]
     measure X anc[0+0+25+3+3] -> m[55]

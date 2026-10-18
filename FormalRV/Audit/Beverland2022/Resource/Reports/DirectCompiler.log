@@ -839,3 +839,55 @@ The unchanged logical QPPM retains 76 data-quarter sites in 13 bodies.
 
 Scope: existing lattice-surgery protocols replace recognized quarter sequences in the complete program. This does not establish complete PSSPC Clifford elimination, two-tile packing, source correctness, physical error rates, a sampled paper schedule or resource-VM admission.
 No System/missing-react preflight or public-input probe was repeated for this fused stage. Earlier refusals and partial probes above remain historical evidence. Published algorithm and machine inputs remain unfilled; no complete System listing or VM verdict exists.
+
+
+2026-10-18 — Corrected-X CX elimination on the complete authored source
+Working directory: C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV
+N = compiler/_scratch/audit-continuation-20261017/native_build/default
+A = N/analysis/system_sensitivity
+B = N/bin
+S = compiler/_scratch/audit-continuation-20261017
+These executable fingerprints include current owned working-tree changes, not HEAD alone.
+
+Focused build (exit 0):
+opam exec --switch=default -- dune build --root compiler --build-dir C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV/compiler/_scratch/audit-continuation-20261017/native_build -j 2 analysis/system_sensitivity/beverland_psspc_cases.exe analysis/system_sensitivity/prepare_beverland_psspc.exe bin/prepare_qec.exe
+Build stdout/stderr: S/CorrectedXCXBuild.log
+A/beverland_psspc_cases.exe
+Focused harness: exit 0. Exact stdout copied to PSSPCTests.log:
+Actual external CCZ: 4 cores, 0 remaining T sites, 73 data quarters.
+PSSPC frame tests: 51738 checks passed (signed Paulis, coherent external synthesis, exact ordered words, scoped-loop admission, private allocation, actual-source opaque-request refusal, retained error obligations and negative controls).
+
+Installed source generation and exact regeneration (each exit 0):
+A/prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json
+A/prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --materialize-boundaries --scoped-synthesis --external-ccz -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json --check
+Raw output: PSSPCGeneration.log and PSSPCCheck.log.
+Expanded authored-source MD5: 0261615759833082d8241b0c7f3412a9
+Joined installed QPPM UTF-8 bytes: 1769793
+Joined installed QPPM MD5: c66ca6e4ce9baa494e80b86624514974
+Joined installed QPPM SHA256: 7062527a576675ee5da3947117078c64052e74a6d332a6ce4ee22a57164667e6
+prepare_beverland_psspc.exe SHA256: 0c51356b7a7a133268e3cd1b9fa1d3e8cb7bb3560b21940ad307c999e26153d2
+
+Installed complete QEC generation:
+B/prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract --opt reset-read --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
+Exit 0; elapsed 8.432026 seconds. Complete emitted text parsed before installation.
+Raw output: PSSPCQec.log.
+Joined installed QEC UTF-8 bytes: 8286107
+Joined installed QEC MD5: d1b65c93d0afc34831d1039b7ec3074d
+Joined installed QEC SHA256: 0ee88b3d35c69ccb99fbb846fbdda85822a4bcb84650b365129bd1ddc6248daf
+prepare_qec.exe SHA256: b75a2254db71fdc422c6633b3094c4d58d3545a5aaf59c055d8e19ccaf889d0f
+Fingerprints use scripts/program_sources.py read_program_bytes on the complete listed stage text.
+No independent second QEC generation was run this checkpoint.
+48 source gadgets; 43 carrying requires; 33 readable entry clauses; 126 open layout obligations.
+Fused (pass chain): cx 24, cz 6, h 4, reset-read 6.
+Reset-read: 3 applications; all 3 separation conditions proved.
+Raw counters include allocation retries and are not unique sites or executed gate counts.
+
+Actual-source progress: unaryQROMSegCoh loses one redundant generated CX after its target is measured in X and corrected to |+>. The returned measurement and complete guarded correction remain. QROM quarters fall 21 to 18; total falls 76 to 73 across 13 bodies. The new rewrite is disabled inside loops and refuses selected operands, unresolved aliases, aliased capsule outcomes and observable private M records. Existing source-instrument tests compare coherent spectator/output branches and retained outcomes.
+Final accepted-pass events: 72 absorbed, 61 materialized, 11 eliminated; cumulative events: 102/85/17. Accepted passes: cuccaroMAJ=2, powerProduct=2, unaryQROMSegCoh=2; others=1. Final-pass boundary events: 18 region exits, 1 recursive call boundary, 1 unresolved symbolic separation. Recursive calls are retained. Event counts are not final circuit or RSA execution costs.
+
+Deferred reset optimization (diagnostic only, not installed): splitting the final guarded Z product would expose a fourth reset-read. The same QEC command refused that trial, exit 1 after 6.6479569 seconds, before replacing the old QEC. Its existing admission checker sees unit requirements and loop bounds but not QROM's d != 0 branch fact. Original raw stdout/stderr: S/CorrectedXCXSplitResetRefusal.log. Exact concluding diagnostics:
+reset-read: 4 applications; the read qubit is proved apart from every data qubit its guarded body names in 3
+reset-read NOT PROVED in `unaryQROMSegCoh`: the body names LogicData[rv_database + qecParam74][0], LogicData[rv_database + (addrBase + d - 1)][0], not proved to be another qubit than the read LogicData[rv_database + (ancBase + d - 1)][0]
+The optional frame split was removed. The installed code preserves the original combined correction frame; backend/checker and source preconditions were not changed or weakened.
+
+Overall completion remains 37.5% (3/8), change 0 percentage points. This is progress within the open paper-architecture milestone, not full PSSPC elimination or two-tile packing. File size is not a physical resource estimate. No System/missing-react preflight or public-input probe was repeated. Historical refusals above still identify the absent services; no complete System listing or VM verdict exists.
