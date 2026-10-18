@@ -101,3 +101,17 @@ These direct runs establish source-to-QEC compilation without new language synta
 The separate transformation checks identify remaining architecture and contract work. The missing original trace, algorithm parameters
 and machine services remain evidence gaps. See [validation](Reports/Validation.md)
 for reproducible checks and the distinction between executable tests and proofs.
+
+Compiler-interface inspection at `2968e818` distinguishes two input gaps.
+Unknown algorithm parameters do not prevent parameterized source/QPPM/QEC
+compilation. System also accepts parameterized bodies with authored symbolic
+contracts; a concrete point is required specifically to derive and validate
+the paper-point contracts (`sysc.ml`, `derive-contracts`, and
+`inputs/system_contracts.ml`). Missing public machine services block current
+System generation before scheduling: physical expansion itself already uses
+concrete decoder latency, classical-service rates and factory contracts
+(`qec_sys_staged.ml`, `Machine_decl`, `Sysc_machine` and `Sysc_expand`).
+There is no existing symbolic-machine option that bypasses these dependencies.
+This is an inspection finding, not a new execution receipt. Completion stays
+**37.5% (3/8), change 0 percentage points**; full PSSPC elimination and two-tile
+packing remain separate implementation work.

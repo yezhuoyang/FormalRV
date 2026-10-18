@@ -34,7 +34,7 @@ type env =
   ; placement : Data_footprint.placement      (* this unit's placement under a layout *)
   ; placements : string -> Data_footprint.placement  (* each gadget's (Data_footprint) *)
   ; resolution_cache :
-      ((idx * (string * idx * idx) list * (idx * idx) list * Code_layout.t *
+      ((gexpr * idx * (string * idx * idx) list * (idx * idx) list * Code_layout.t *
         Data_footprint.placement), (string * idx * idx)) Hashtbl.t }
 
 let message = function
@@ -49,6 +49,19 @@ let attempt f = match f () with
 (** The operand map ⟦·⟧_Σ on one factor.  Mirrors `Rules1.of_factor`'s data arm: the wire
     offset is added to the flat index BEFORE it is split into block and logical index. *)
 let operand (s : env) (f : pfactor) : V.operand =
+  (* Query the same unit-local memo before reconstructing and folding the
+     index. Exact raw syntax and offset retain admission/overflow distinctions;
+     the complete context prevents reuse under other facts, bounds or layouts. *)
+  let key = match f.reg, s.layout, s.placement with
+    | Q, Some layout, (Data_footprint.Global | Data_footprint.Free | Data_footprint.Refused _) ->
+        Some (f.qubit, s.wire_off, s.binders, !Code_layout.facts, layout, s.placement)
+    | _ -> None in
+  let data (family, blk, log) =
+    V.Data ({ lfam = family; patch = blk; logical = log; lkind = f.kind; bound_depth = 0
+            ; lsel = None }, f.sel) in
+  match Option.bind key (Hashtbl.find_opt s.resolution_cache) with
+  | Some resolved -> data resolved
+  | None ->
   match attempt (fun () -> of_gexpr f.qubit) with
   | Error m -> V.Bad m
   | Ok e ->
@@ -65,25 +78,15 @@ let operand (s : env) (f : pfactor) : V.operand =
             (try match s.placement with
                (* S-Placed: a gadget placed in one family maps every wire by that family *)
                | Data_footprint.Placed family -> Code_layout.place family e
-               | _ ->
-                   (* The memo belongs to this selected unit and follows its copied
-                      environments through loops and embeds. Keep the complete context:
-                      a success under other facts, bounds or layout is not reusable.
-                      Strict resolution has no carried-obligation/default side effects;
-                      exceptions are never inserted, and axes/selectors stay outside. *)
-                   let key = e, s.binders, !Code_layout.facts, layout, s.placement in
-                   (match Hashtbl.find_opt s.resolution_cache key with
-                    | Some resolved -> resolved
-                    | None ->
-                        let resolved = Code_layout.resolve layout ~binders:s.binders e in
-                        Hashtbl.add s.resolution_cache key resolved;
-                        resolved)
+               | _ -> Code_layout.resolve layout ~binders:s.binders e
              with Code_layout.Invalid m -> raise (Rules1.Refuse1 m))) in
       match resolved with
       | Error m -> V.Unmapped (m, f.sel)
-      | Ok (family, blk, log) ->
-          V.Data ({ lfam = family; patch = blk; logical = log; lkind = f.kind; bound_depth = 0
-                  ; lsel = None }, f.sel)
+      | Ok resolved ->
+          (* Strict successes alone are reusable. The other operand paths,
+             default-family mode and every refusal remain uncached. *)
+          Option.iter (fun key -> Hashtbl.add s.resolution_cache key resolved) key;
+          data resolved
 
 let operands s = List.map (operand s)
 

@@ -68,7 +68,24 @@ let () =
             name = "Processing" with Code_layout.Invalid _ -> false in
         Printf.printf "Pinnacle selector %s: facts=%d binders=%d lower=%b upper=%b family=%b\n%!"
           label (List.length hyps) (List.length bs) lo hi placed;
-        check ("source selector " ^ label) (hi && lo && placed)))
+        check ("source selector " ^ label) (hi && lo && placed);
+        if label="complete hook" then Gexpr.with_physical_fold_cache (fun () ->
+          let env = { (Lower_passes.selection_env
+              { (Rules1.ctx_of_code Code.steane) with Rules1.layout=Some banks }
+              ~gadget:false) with Lower_select.binders=bs } in
+          let factor : Qppm_ast.pfactor =
+            {reg=Qppm_ast.Q;kind=Qppm_ast.X;qubit=wire;sel=None} in
+          (match Lower_select.operand env factor with
+           | Lower_ir.Data(f,_) -> check "actual source selection" (f.lfam="Processing")
+           | _ -> failwith "actual source operand was not selected");
+          let measure label run =
+            let started=Sys.time () and allocated=Gc.allocated_bytes () in
+            for _=1 to 64 do run () done;
+            Printf.printf "Pinnacle source operand %s: 64 repetitions cpu=%.6fs allocated=%.0f words\n%!"
+              label (Sys.time () -. started) ((Gc.allocated_bytes () -. allocated) /. 8.) in
+          measure "warm selection" (fun () -> ignore(Lower_select.operand env factor));
+          measure "admission and folding alone" (fun () ->
+            ignore(fold(Add(env.wire_off,of_gexpr factor.qubit)))))))
       ["geometry facts",minimal,binders;
        "complete hook",actual,binders];
     exit 0
@@ -123,7 +140,20 @@ let () =
      data "Processor" (in_loop ["memo_index",Lit 2,Lit 3;"memo_index",Lit 0,Lit 1]));
   check "new units do not inherit resolution entries"
     (Hashtbl.length (make_env ()).resolution_cache=0);
-  Printf.printf "L4 family-resolution memo: 14 context, refusal and operand controls passed\n%!"
+  let raw = factor(Add(Lit 0,Lit 1)) in
+  check "distinct raw spelling and changed offset retain their exact mapping"
+    (data "Memory" (Lower_select.operand env raw) &&
+     data "Processor" (Lower_select.operand {env with wire_off=Lit 1} raw));
+  check "a warm index cannot bypass source-index admission"
+    (List.for_all (fun unsupported ->
+       match Lower_select.operand env (factor(Add(Lit 1,Mul(Lit 0,unsupported)))) with
+       | Lower_ir.Bad _ -> true | _ -> false)
+       [RecBand(Lit 0,Lit 1,Lit 1);Sum("term",Lit 1,Var "term")]);
+  check "a warm index cannot bypass constant-fold overflow refusal"
+    (try ignore(Lower_select.operand env
+       (factor(Mul(Lit 0,Add(Lit max_int,Lit 1)))));false
+     with Gexpr.Refused _ -> true);
+  Printf.printf "L4 family-resolution memo: 17 context, refusal and operand controls passed\n%!"
 
 let () =
   let result=Rules1.compile ~layout Code.steane source in
