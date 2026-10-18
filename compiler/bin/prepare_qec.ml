@@ -66,12 +66,15 @@ let () = try
   let source_before=Artifact_io.read_file source in
   let target_before=Artifact_io.read_optional target in
   Printf.printf "Reading complete QPPM source %s\n%!" source;
-  let contract_source,input,entry_name=if not !entry_contract then
+  let contract_source,input,entry_binding=if not !entry_contract then
       source_before,Qppm_parse.parse_file source_before,None
     else let wrapped=Qppm_entry_contract.wrap source_before in
       Printf.eprintf "Entry contract: %d readable program clauses carried by %s; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.\n%!"
         wrapped.parsed_clauses wrapped.entry;
-      wrapped.source,wrapped.file,Some wrapped.entry in
+      Option.iter (fun width -> Printf.eprintf
+        "Entry contract: semantic dim bound to parsed QPPM q+c = %s; this is a logical contract width, not physical qubit capacity. Original gadget dimension scopes are unchanged.\n%!"
+        (Gexpr.pp width)) wrapped.dimension;
+      wrapped.source,wrapped.file,Some (wrapped.entry,wrapped.dimension) in
   let input,report=Qppm_specialize.apply ~bindings:!bindings input in
   (* Rotation synthesis (--opt synth-rotations): the item gadgets of the certified Clifford+T
      words are added; R2 lowers every `ppmrot` to the word walk for its depth, so no opaque
@@ -192,7 +195,8 @@ let () = try
     let lowered=if not !carry_requires then lowered else begin
       let file,n=Qec_requires.attach ~fixed:(fun g -> Option.value ~default:[] (List.assoc_opt g report.specialized_calls))
           ~placed:!(Optional_passes.placed_requires.cell) ~source:contract_source lowered.Rules1.file in
-      let file=match entry_name with None -> file | Some entry ->
+      let file=match entry_binding with None -> file | Some (entry,dimension) ->
+        let file=Qppm_entry_contract.bind_dimension ~entry ~dimension file in
         Qppm_entry_contract.specialize ~entry ~bindings:report.specialized file in
       if not quiet then Printf.eprintf "Carried requires: %d gadgets\n%!" n;
       {lowered with Rules1.file=file} end in

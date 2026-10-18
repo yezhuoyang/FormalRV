@@ -5,25 +5,43 @@
 
 The standard OCaml `prepare_qec` compiler has now processed the complete
 installed Pinnacle QPPM source with the actual `PinnacleGB254 [[254,14,16]]`
-catalog. It emits all 48 gadgets in a 40,860,916-byte QEC file, passes parser
-readback and exits 0. [DirectCompiler.log](DirectCompiler.log) retains the
-invocation, output and scope. The narrow importer change accepts the existing
-declarations-only catalog using the shared code parser; a malformed catalog
-with an extra top-level declaration is refused.
+catalog and `--requires --entry-contract --opt synth-rotations`. It emits a
+40,947,470-byte QEC file with 54 gadgets: the original 48, one entry wrapper
+and five rotation items. Parser readback passes and the process exits 0.
+[DirectCompiler.log](DirectCompiler.log) retains the invocation, output and
+scope; the full run log is
+`compiler/_scratch/audit-continuation-20261017/PinnacleEntrySynth254.log`.
+
+The entry wrapper carries 59 readable program clauses, binding semantic `dim`
+to `pnTop + (pnTop + pnRecords)` from the parsed QPPM `q+c` headers. This is
+the existing program-contract logical width, not a physical capacity or an
+invented machine input. Original gadget contracts retain their dimension
+scopes. Two synthesis requests over one axis produce five item gadgets from
+the existing certified Clifford+T word policy for depths 1–32; deeper
+requests use empty words under that policy. These items are consumed by the
+System walker. The two `ppmrot` requests remain represented in QEC, and this
+compilation does not establish the full algorithm's approximation bound.
 
 This remains an incomplete full-stack audit. The output is retained only at
-`compiler/_scratch/audit-continuation-20261017/PinnacleProduction254.qec`, with
-SHA-256 `b012634012ed8b7ed617727e6b80f2db5b985d62557b35a74d180ad49412d648`.
+`compiler/_scratch/audit-continuation-20261017/PinnacleEntrySynth254.qec`.
 It declares generic `canonical_product` merges with `distance=unclaimed`,
-reports 580 layout obligations, carries readable requirements on 47 gadgets
-and retains two `ppmrot` sites. The log identifies source-specification clauses
-outside the QEC precondition language. The separate `--entry-contract` attempt
-refuses `program requirement reads a non-runtime scalar: dim`; the proof
-semantics supplies this ambient dimension, so no runtime value is guessed and
-the wrapper is not weakened. The successful run without that wrapper is a
-compiler-coverage result with an open whole-program contract connection.
+reports 580 layout obligations, carries readable requirements on 48 gadgets
+and retains two `ppmrot` sites. Seven warning lines identify four distinct
+source predicates outside the QEC precondition language: three program-table
+predicates repeated on the entry wrapper and one `gQftMeasure` disjunction.
+Complete source-contract transport remains open despite the newly carried
+readable entry clauses.
 No paper-faithful QEC/System listing, full machine/engine implementation or
 resource-VM verdict is established. No new language syntax is used.
+
+The earlier direct run without these options produced the 40,860,916-byte,
+48-gadget `PinnacleProduction254.qec` diagnostic, with SHA-256
+`b012634012ed8b7ed617727e6b80f2db5b985d62557b35a74d180ad49412d648`.
+Its separate entry-wrapper attempt refused the unbound semantic `dim`; the
+new logical-width binding resolves that specific refusal without weakening
+the source clause. The existing declarations-only catalog is read through
+the shared code parser, and the malformed-catalog negative control remains
+evidence from that earlier checkpoint.
 
 The earlier 2026-10-18 executable checkpoint adds explicit Q/Anc operand placement,
 symbolic C/M record destinations, a complete source-linked measurement
@@ -45,7 +63,8 @@ input snapshot.
 
 | Check | Result and boundary |
 |---|---|
-| Direct standard full-source compilation | Actual GB254 declarations, all 48 source gadgets, 40,860,916-byte QEC; parser readback and exit 0. Output stays in scratch: generic canonical merges, 580 layout obligations, two rotations, source-contract projection gaps and the separate `dim` wrapper refusal remain explicit |
+| Direct standard full-source compilation | Actual GB254 declarations, 54 gadgets (48 original, one entry, five rotation items), 40,947,470-byte QEC; parser readback and exit 0. Output stays in scratch: generic canonical merges, 580 layout obligations, two retained rotation requests and source-contract projection gaps remain explicit |
+| Entry contract and synthesis reuse | 59 readable program clauses carried with semantic `dim` bound to parsed QPPM `q+c`; original gadget scopes unchanged. Two requests over one axis use five System-consumed synthesis items, depths 1–32 and empty words beyond that depth. No whole-algorithm error or physical-resource result |
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
 | Lean source checks | Current joint target build passes, exit 0, 4,251 jobs, including all thirty-six compact-lookup proof gates and the shared record-rank/fanout proofs with standard axioms only; complete paper correctness remains open |
 | Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |

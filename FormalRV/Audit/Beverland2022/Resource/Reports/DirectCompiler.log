@@ -1,3 +1,15 @@
+Latest continuation: existing frame-pass transport and complete PSSPC source, 2026-10-18
+Base commit: 88cb7379; compiler changes are recorded with this receipt.
+QPPM identity: {"joined_utf8_bytes": 1775386, "joined_md5": "e93674302664543fb7b7c4c3c3061f25", "joined_sha256": "761c726429e5eb573d80da63a720e819784a5a3f73d75874153b7900925ac010"}
+QEC identity: {"joined_utf8_bytes": 11551312, "joined_md5": "bbe0c1a23eae2c077f7ad1eee4646c94", "joined_sha256": "f2f1029eb6648949ac6642d42c781212d11af98ec7a91f08ac0ccb0b73bbf823"}
+The existing PSSPC driver now transports proven frames through the recognized Jones CCZ helper. Exact QPPM regeneration passes. The standard prepare_qec chain completes with entry-contract: 48 source gadgets, 33 readable entry clauses, 43 gadgets with carried requirements and 124 layout obligations. Residual quarters: 84 in 13 bodies; two unknown call boundaries, one unresolved symbolic wire separation and 17 region exits. These remain paper-fidelity/packing gaps, not QEC compile failures.
+
+B/qec_sys_staged.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --opt derive-contracts --point FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs -o S/BeverlandPSSPC.sysprog
+Exit 1: missing react; no System artifact or VM verdict. PublicKnown.inputs is partial.
+staged compilation refused: Formalrv_compile.Machine_decl.Bad("missing required machine input `react`; lowering never supplies implicit defaults")
+
+Historical canonical-source receipt from checkpoint 88cb7379 follows. Its 90-quarter PSSPC comparison is superseded by the current result above.
+
 Direct standard OCaml compiler receipt — 2026-10-18
 Base commit: 7e33802fcf816370bf1de3e2f6a37b0a845b656c
 Compiler delta at this checkpoint: strict declarations-only --codes-from ingestion.

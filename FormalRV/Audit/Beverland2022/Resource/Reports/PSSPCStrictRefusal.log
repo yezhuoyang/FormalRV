@@ -1,3 +1,4 @@
+Historical strict-elimination refusal, checkpoint 7e33802f (90-quarter variant). Not rerun for the current 84-quarter variant; it is not evidence of a current full-paper result.
 External synthesis delegated 0 static T sites and 1 symbolic rotation sites; compile-time frame pass absorbed 78 quarters and materialized 78.
 PSSPC Clifford elimination is incomplete: 90 static data-quarter sites remain across 13 bodies
 External CCZ synthesis replaced 4 static seven-T cores with four-T private-ancilla helpers.

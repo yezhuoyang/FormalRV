@@ -112,17 +112,17 @@
     "delegated_static_CCZ_sites": 4,
     "external_ccz_four_t_synthesis": true,
     "delegated_static_symbolic_rotation_sites": 1,
-    "remaining_static_data_quarters": 90,
+    "remaining_static_data_quarters": 84,
     "remaining_bodies": 13,
-    "regression_checks_passed": 51647,
-    "qppm_joined_utf8_bytes": 1755152,
-    "qppm_md5": "9ae2d646eb98297cea5253f1d1ab5a72",
-    "qec_joined_utf8_bytes": 11328264,
-    "qec_md5": "38fb2ef7c79c1c762b25c0a3771e206b",
-    "qec_layout_obligations": 122,
+    "regression_checks_passed": 51697,
+    "qppm_joined_utf8_bytes": 1775386,
+    "qppm_md5": "e93674302664543fb7b7c4c3c3061f25",
+    "qec_joined_utf8_bytes": 11551312,
+    "qec_md5": "bbe0c1a23eae2c077f7ad1eee4646c94",
+    "qec_layout_obligations": 124,
     "quantified_table_preconditions_not_carried_to_qec": 7,
     "scope": "actual-source four-T external CCZ and scoped primitive rotation synthesis through ordinary QEC, exact regeneration, component and allocation controls; not full PSSPC packing, kernel-certified traversal, sampled paper execution or resource admission",
-    "ccz_boundary": "Three data-coupling parity measurements and four T states per recognized CCZ; ancillary synthesis/readout and scheduling are separate. Source-level kickback/Jones branch checks and emitted-helper structural/allocation checks are distinct. The opaque helper boundaries increase the static quarter remainder from the unchanged default's 84 to 90.",
+    "ccz_boundary": "The existing frame pass transports signed commuting data axes through the exact recognized Jones helper, reusing its four-T private-ancilla body. Unknown calls remain boundaries. Three memoized explicit-argument variants reduce the actual external-CCZ remainder from 90 to 84 quarters; the unchanged default remains 84. Full PSSPC packing is still absent.",
     "receipt": "PSSPC.json",
     "scoped_certified_word_policy": true,
     "synthesis_mode": "one ordered symbolic position loop on each private ancilla; existing certified word data and syntax",
@@ -141,12 +141,13 @@
     "strict_elimination_exit_code": 2,
     "strict_elimination_receipt": "PSSPCStrictRefusal.log",
     "system_lowering_receipt": "PSSPCSystemRefusal.log",
-    "qec_generation_exact_byte_comparison": "pass: independently regenerated using the same flags; shared-reader joined installed stage compared byte-for-byte with fc.exe /b, exit 0",
-    "qec_sha256": "49e1b76e7d04071f2664ad25e8f86369100fd3852baf4215bcabcb42b372b89b",
+    "qec_generation_exact_byte_comparison": "Current QEC generated once with compiler parser readback; its installed stage is fingerprinted through the shared reader. The independent exact-byte second generation was at checkpoint 7e33802f, not this output. Current QPPM exact regeneration passed.",
+    "qec_sha256": "f2f1029eb6648949ac6642d42c781212d11af98ec7a91f08ac0ccb0b73bbf823",
     "qec_driver": "prepare_qec --code surface --distance 13 --requires --entry-contract",
     "materialization_boundaries": {
       "region exit": 17,
-      "call boundary": 8
+      "call boundary": 2,
+      "unresolved symbolic wire separation": 1
     },
     "entry_contract": {
       "carrier": "qecEntryContract0",
@@ -155,7 +156,9 @@
       "exact_expanded_system_ir_tests": "pass for Chain and R1; preparations, record overwrite/parity, inherited ancilla and loop scopes, nested shifted calls",
       "receipt": "EntryContractTests.log",
       "formal_refinement": "not established; wrapper adds a call/fuel level"
-    }
+    },
+    "strict_elimination_checkpoint": "7e33802f; historical 90-quarter variant, not rerun",
+    "system_compiler": "qec_sys_staged on current generated QEC; missing react before point admission or scheduling"
   },
   "system_lowering": {
     "status": "refused",
@@ -196,13 +199,13 @@
       "vm_reexecuted": false,
       "new_roots": "separately inspected for the same organization"
     },
-    "physical_regressions": "Beverland frame/CCZ/rotation and exact-requirement checks rerun; Pinnacle default d10, Jones source-contract and complete symbolic data-readout checks rerun. Prior entry-wrapper and full Jones receipts remain historical. No new Lean build or full-paper VM run."
+    "physical_regressions": "Current PSSPC/frame/CCZ and entry-contract OCaml regressions pass. Both complete sources compile through ordinary prepare_qec; current Beverland public-input probe and direct System refusal are recorded. No new Lean build, Pinnacle physical regression rerun or full-paper VM verdict."
   },
   "public_input_contract_probe": {
     "captured_on": "2026-10-18",
     "driver": "check_qec_requires",
     "stage": "Resource/Inputs/PSSPC/Beverland2022.qec",
-    "stage_joined_md5": "38fb2ef7c79c1c762b25c0a3771e206b",
+    "stage_joined_md5": "bbe0c1a23eae2c077f7ad1eee4646c94",
     "supplied_inputs": {
       "bits": 2048,
       "g": 7,
@@ -229,8 +232,12 @@
       "hold": 59,
       "fail": 2,
       "not_decidable": 256,
-      "failed_clauses": ["bits = 2048", "N < 2^bits"],
-      "receipt": "PublicRequires.log"
+      "failed_clauses": [
+        "bits = 2048",
+        "N < 2^bits"
+      ],
+      "receipt": "PublicRequires.log",
+      "checkpoint": "7e33802f; historical prior QEC, not rerun"
     }
   }
 }

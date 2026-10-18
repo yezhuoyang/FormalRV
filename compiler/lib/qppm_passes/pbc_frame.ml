@@ -146,7 +146,7 @@ let signed_measure negative fs dst =
 
 (* Fixed conjugation preserves an incoming frame through a branch. Quarters in
    a record-conditioned body remain executed, hence no runtime Clifford frame
-   is invented. Calls cannot be rewritten without their instantiated bodies. *)
+   is invented. Calls without a known semantic interface remain boundaries. *)
 type rotation_calls = {
   describe : ast -> rot_sym option;
   emit : rot_sym -> ast;
@@ -171,13 +171,20 @@ let branch_bounds bounds predicate positive = match predicate,positive with
   | PIsZero e,false | PNonzero e,true -> (Lit 1,e)::bounds
   | PTestBit _,_ -> bounds
 
-let rec fixed ?rotation_calls ~distinct ?(bounds=[]) frame p =
+(* A caller may describe another known operation by transporting its Pauli
+   operands. The callback receives the current branch/loop facts, never facts
+   captured outside a shadowing binder. Unknown calls must return None. *)
+type call_transport =
+  distinct:Ppmc.dwires -> bounds:(gexpr * gexpr) list ->
+  conjugate:(pfactor list -> bool * pfactor list) -> ast -> ast option
+
+let rec fixed ?rotation_calls ?call_transport ~distinct ?(bounds=[]) frame p =
   let axis fs=conjugate ~distinct ~bounds frame fs in
-  let go=fixed ?rotation_calls ~distinct ~bounds frame in
+  let go=fixed ?rotation_calls ?call_transport ~distinct ~bounds frame in
   let loop variable lo hi body =
     if List.exists (fun q -> List.exists (fun f -> Prog.mentions_e variable f.qubit)
       q.rotation.raxis) frame then refuse "loop binder shadows incoming frame support";
-    fixed ?rotation_calls ~distinct:(unshadowed distinct variable)
+    fixed ?rotation_calls ?call_transport ~distinct:(unshadowed distinct variable)
       ~bounds:(loop_bounds bounds variable lo hi) frame body in
   match p with
   | Nop | ParityC _ -> p
@@ -191,22 +198,27 @@ let rec fixed ?rotation_calls ~distinct ?(bounds=[]) frame p =
   | Cond(s,b) -> Cond(s,go b)
   | CondNot(s,b) -> CondNot(s,go b)
   | Ite(g,a,b) -> Ite(g,
-      fixed ?rotation_calls ~distinct ~bounds:(branch_bounds bounds g true) frame a,
-      fixed ?rotation_calls ~distinct ~bounds:(branch_bounds bounds g false) frame b)
+      fixed ?rotation_calls ?call_transport ~distinct ~bounds:(branch_bounds bounds g true) frame a,
+      fixed ?rotation_calls ?call_transport ~distinct ~bounds:(branch_bounds bounds g false) frame b)
   | ForRange(v,l,h,b) -> ForRange(v,l,h,loop v l h b)
   | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,loop v l h b)
   | ForRangeDown(v,h,b) -> ForRangeDown(v,h,loop v (Lit 0) h b)
   | Embed _ -> refuse "placement boundary"
-  | Call _ -> (match rotation_calls with
-      | Some calls -> (match calls.describe p with
-          | Some r -> let sign,raxis=axis r.raxis in
-              calls.emit {r with raxis;rneg=r.rneg<>sign}
-          | None -> refuse "call boundary")
-      | None -> refuse "call boundary")
+  | Call _ ->
+      let transported = match rotation_calls with
+        | Some calls -> (match calls.describe p with
+            | Some r -> let sign,raxis=axis r.raxis in
+                Some(calls.emit {r with raxis;rneg=r.rneg<>sign})
+            | None -> None)
+        | None -> None in
+      (match transported with Some p -> p | None ->
+        match Option.bind call_transport (fun transport ->
+          transport ~distinct ~bounds ~conjugate:axis p) with
+        | Some p -> p | None -> refuse "call boundary")
   | FrameC _ -> refuse "unsigned FrameC has no executable rotation angle"
   | Gate _ -> refuse "gate leaf requires the existing P3-P6 lowering"
 
-let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?(discard_final_quantum=false) body =
+let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport ?(discard_final_quantum=false) body =
   let report=ref empty_report in
   let boundary name=report:={!report with boundaries=
     (name,1+Option.value ~default:0 (List.assoc_opt name !report.boundaries))::
@@ -269,7 +281,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?(discard_final_
       if frame=[] then run [] (nested distinct bounds a::acc) rest
       else
         try
-          let translated=fixed ?rotation_calls ~distinct ~bounds frame a in
+          let translated=fixed ?rotation_calls ?call_transport ~distinct ~bounds frame a in
           (match a with Meas _ | MeasP _ ->
             report:={!report with conjugated_measurements= !report.conjugated_measurements+1};
             (match translated with App _ ->

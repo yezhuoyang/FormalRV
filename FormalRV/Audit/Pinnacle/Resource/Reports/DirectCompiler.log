@@ -1,51 +1,39 @@
-Direct standard OCaml compiler receipt — 2026-10-18
-Base commit: 7e33802fcf816370bf1de3e2f6a37b0a845b656c
-Compiler delta at this checkpoint: strict declarations-only --codes-from ingestion.
-compiler/bin/prepare_qec.ml normalized LF UTF-8 SHA256: 15578b2dde53c3ef7f50be5df52b050f51590761b7e10a95e3070b2592df3dc6
+Direct standard OCaml compiler receipt - 2026-10-18
+Base commit: 88cb7379; entry dimension binding implemented in this checkpoint.
 Binary directory B: compiler/_build_audit_fullstack_20261018/default/bin
 Scratch directory S: compiler/_scratch/audit-continuation-20261017
-Commands below are relative to the repository root unless stated otherwise.
-This is a compilation receipt, not a semantic certificate or a VM verdict.
+This records compilation, not a semantic certificate or resource-VM verdict.
 
-PINNACLE
 Command (exit 0):
-B/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --requires -o S/PinnacleProduction254.qec
-Actual run used the same paths relative to compiler/.
-The ordinary compiler lowered all 48 source gadgets and parsed its rendered QEC again.
-47 gadget contracts carried; 580 layout obligations remain. Unsupported predicate projections are printed below.
-The emitted merged1/2/3 declarations use canonical_product base=PinnacleGB254, distance=unclaimed.
-Two ppmrot sites remain. This generic protocol is not the paper's sparse seed/bridge engine.
-The scratch output is not installed as the paper's QEC stage.
+B/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --requires --entry-contract --opt synth-rotations -o S/PinnacleEntrySynth254.qec
 
-With --entry-contract added (exit 1):
-The ambient semantic dimension dim is not a runtime scalar; the current wrapper refuses it.
-No requirement was dropped to obtain an entry wrapper. The successful no-wrapper run does not carry the whole program contract.
+The ordinary chain compiled the complete source: 54 gadgets (48 original, one entry wrapper, five rotation items); 48 gadgets carry requirements. The entry carries 59 readable clauses. Semantic dim is bound only in the fresh entry contract to parsed QPPM q+c = pnTop + (pnTop + pnRecords), not physical capacity. Original gadget dimension scopes remain unchanged.
+The existing rotation pass handles two requests of one axis shape with five ordered-word item gadgets, depths 1-32; depth 0 and greater than 32 truncate. Two ppmrot sites remain for the existing System word walker. Error-budget obligations are not discharged.
+There are 580 layout obligations and four distinct unprojected predicates (seven warning lines, including entry/program repeats). The compiler parses its rendered output again.
+The generated merged1/2/3 declarations use canonical_product base=PinnacleGB254, distance=unclaimed. This is generic GB QEC, not the paper's sparse shared engine. Output stays in scratch, not at the paper root.
+No complete authored machine/execution point exists. No System compilation, full-paper timing or VM verdict is claimed. Resource/System/README.md identifies the existing Surgery/ExtractSurgery/SplitSurgery integration route and outstanding representation/policy boundaries.
 
-The original no-wrapper import attempt (before this patch) refused missing program because the public .codes catalog is declarations-only.
-After the patch, the full source succeeds. A catalog with an additional unexpected_top_level row still refuses (exit 1).
-The existing external_codes_cli executable also passes (exit 0), covering complete QEC imports and conflict/missing/repeated-option refusal.
+Historical checkpoint 88cb7379 compiled the 48 original gadgets without entry or synthesis to 40,860,916 bytes (SHA256 b012634012ed8b7ed617727e6b80f2db5b985d62557b35a74d180ad49412d648), but refused the entry's ambient dim. The current header-derived binding resolves that refusal without a runtime dim parameter or new syntax.
 
-Full System compilation is not attempted: no complete authored Pinnacle machine input exists.
-Sparse engine selection, shared resident-memory ownership, layout discharge, rotation synthesis and complete execution inputs remain open.
-No System artifact, timing result or resource-VM verdict is produced.
+Current scratch output identity: {"joined_utf8_bytes": 40947470, "joined_md5": "a171f6c521260db7999a63c86cd873f8", "joined_sha256": "6a47310260806a6be5faf550be0e4a0953ddbd4e7159ad9b73c881f18040da3b"}
+compiler/bin/prepare_qec.ml normalized LF UTF-8 SHA256: 98a4a57deae0a03f2e78172d0754b7a85882eff41935d128b441564b5e50ef7b
 
-Artifact identities:
-FormalRV/Audit/Pinnacle/Pinnacle.qppm
-  joined UTF-8 bytes: 5001542
-  SHA256: 229b707dd208de510946da32f865cde12718a49dc97b06fd6f9753fae886d9bd
-compiler/_scratch/audit-continuation-20261017/PinnacleProduction254.qec
-  joined UTF-8 bytes: 40860916
-  SHA256: b012634012ed8b7ed617727e6b80f2db5b985d62557b35a74d180ad49412d648
-
---- full ordinary QEC generation, exit 0; captured compiler output ---
-Reading complete QPPM source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm
-Preparing QEC using PinnacleGB254 [[254,14,16]], 48 source gadgets
+--- actual compiler output, exit 0 ---
+Optional passes: synth-rotations
+Reading complete QPPM source FormalRV/Audit/Pinnacle/Pinnacle.qppm
+Entry contract: 59 readable program clauses carried by qecEntryContract0; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.
+Entry contract: semantic dim bound to parsed QPPM q+c = pnTop + (pnTop + pnRecords); this is a logical contract width, not physical qubit capacity. Original gadget dimension scopes are unchanged.
+Rotation synthesis: 2 requests over 1 axis shapes; 5 item gadgets of the certified Clifford+T words (depths 1-32; deeper requests are empty)
+Preparing QEC using PinnacleGB254 [[254,14,16]], 54 source gadgets
 Lowering with the verified pass chain
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): (∀ prime < P+1 . ∀ j < W1 . ∀ a < 2^w1 . pplAnfWord(w1,D,prime*primeStride+offL1+j*2^w1,a) = l...
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell,prime*primeStride+pnT3Initial,a) = lookup3cV...
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ j < W3a . ∀ k < W3b . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell+1,prime*primeStr...
 requires: gadget gQftMeasure: conjunct not carried (outside the .qec precondition language): (gradBase + 3*g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3*g ≤ top))
 requires: gadget program: conjunct not carried (outside the .qec precondition language): (∀ prime < P+1 . ∀ j < W1 . ∀ a < 2^w1 . pplAnfWord(w1,D,prime*primeStride+offL1+j*2^w1,a) = l...
 requires: gadget program: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell,prime*primeStride+pnT3Initial,a) = lookup3cV...
 requires: gadget program: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ j < W3a . ∀ k < W3b . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell+1,prime*primeStr...
-Carried requires: 47 gadgets
+Carried requires: 48 gadgets
 # Generated QEC input; resource and source-correctness proofs are pending.
 # Layout obligations: 580. These require discharge before source correctness is claimed.
 # layout classical-bit: forall 0 <= mapLocal0 < qecParam0, 0 <= 0
@@ -700,15 +688,4 @@ Carried requires: 47 gadgets
 # conservative pitch: `for mapLocal9 < w` logical-ancilla: `((1 - (1 - (mapLocal9 + 1 - g)))*g + (1 - (1 - (1 - (mapLocal9 + 1 - g))))*(mapLocal9 + 1) - 1)*3 +  ...` laid out at `((1 - (1 - (w - 1 + 1 - g)))*g + (1 - (1 - (1 - (2 - g))))*(w - 1 + 1) - 1)*3 + ((g - 1)*83 + g*3 +  ...`
 # conservative pitch: `for mapLocal9 < w` physical-ancilla: `((1 - (1 - (mapLocal9 + 1 - g)))*g + (1 - (1 - (1 - (mapLocal9 + 1 - g))))*(mapLocal9 + 1) - 1)*4083 ...` laid out at `((1 - (1 - (w - 1 + 1 - g)))*g + (1 - (1 - (1 - (2 - g))))*(w - 1 + 1) - 1)*40838 + ((g - 1)*1070246 ...`
 # conservative pitch: `for mapLocal9 < w` syndrome: `((1 - (1 - (mapLocal9 + 1 - g)))*g + (1 - (1 - (1 - (mapLocal9 + 1 - g))))*(mapLocal9 + 1) - 1)*4064 ...` laid out at `((1 - (1 - (w - 1 + 1 - g)))*g + (1 - (1 - (1 - (2 - g))))*(w - 1 + 1) - 1)*40640 + ((g - 1)*1064768 ...`
-Prepared _scratch/audit-continuation-20261017/PinnacleProduction254.qec (40860916 bytes); system compilation and proof remain separate.
-
---- entry-contract refusal, exit 1; captured compiler output ---
-Reading complete QPPM source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm
-QEC input preparation refused: Failure("entry contract: program requirement reads a non-runtime scalar: dim")
-
---- malformed catalog refusal, exit 1; captured compiler output ---
-Reading complete QPPM source ../FormalRV/Audit/Pinnacle/Pinnacle.qppm
-QEC input preparation refused: Formalrv_compile.Qec_text_input.Error("line 1110: unsupported top-level QEC declaration `unexpected_top_level`")
-
---- existing complete-catalog CLI regression, exit 0; captured compiler output ---
-external codes: a catalog's declaration is the source's; identical declarations are shared; a conflicting one, a missing catalog and a repeated option are refused with the output file kept
+Prepared compiler/_scratch/audit-continuation-20261017/PinnacleEntrySynth254.qec (40947470 bytes); system compilation and proof remain separate.

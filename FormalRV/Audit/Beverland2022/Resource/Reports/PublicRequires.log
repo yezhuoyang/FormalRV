@@ -1,3 +1,5 @@
+Current installed PSSPC QEC; six public or derived bindings in PublicKnown.inputs; exit 3.
+QEC identity: {"joined_utf8_bytes": 11551312, "joined_md5": "bbe0c1a23eae2c077f7ad1eee4646c94", "joined_sha256": "f2f1029eb6648949ac6642d42c781212d11af98ec7a91f08ac0ccb0b73bbf823"}
 check_qec_requires: FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec at FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs (limit 1000000)
 cPrepMasked: 3 conjuncts
   not decidable here  ctrlIdx < dim
@@ -93,6 +95,9 @@ readout: 7 conjuncts
   holds               wBase + (qecParam81 + qecParam82 - 1)/qecParam82*(qecParam83 + 1) ≤ qecParam84
                       [vacuous: `readout` is not called from the program at these inputs]
 psspcExternalCCZ: no requires
+psspcExternalCCZFrame0: no requires
+psspcExternalCCZFrame1: no requires
+psspcExternalCCZFrame2: no requires
 psspcExternalRotation0: no requires
 geShiftUp: 2 conjuncts
   holds               0 < s
@@ -672,8 +677,7 @@ qecEntryContract0: 33 conjuncts
 program: no requires
 summary: 61 hold, 0 fail, 256 not decidable here
 
-Public probe exit: 3. Joined QEC MD5: 38fb2ef7c79c1c762b25c0a3771e206b.
-Six inputs: bits=2048, g=7, wExp=5, wMul=5, RSA-2048 N, derived gInv.
+Historical negative control, checkpoint 7e33802f; not rerun for the current QEC.
 Negative control: bits=2047; the other five bindings unchanged. Exit: 1.
 
 > compiler\_scratch\audit-continuation-20261017\PublicRequiresWrongBits.log:615:  fails               bits = 2048

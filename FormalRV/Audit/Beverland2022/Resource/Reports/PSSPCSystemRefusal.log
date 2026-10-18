@@ -1,7 +1,4 @@
-lower: 1 .qppm under FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC  (dry run — pass --write)
-
-CHECK FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC\Beverland2022.qppm
-  Beverland2022.qppm         REFUSED
-      MACHINE: missing required machine input `react`; lowering never supplies implicit defaults
-
-  0 written, 0 would be written, 0 unchanged, 0 differ from disk, 1 refused, 0 controls
+Direct standard System compiler, 2026-10-18. B=compiler/_build_audit_fullstack_20261018/default/bin; S=compiler/_scratch/audit-continuation-20261017.
+B/qec_sys_staged.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --opt derive-contracts --point FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs -o S/BeverlandPSSPC.sysprog
+Exit 1; before canonical-machine validation, execution-point admission or scheduling.
+staged compilation refused: Formalrv_compile.Machine_decl.Bad("missing required machine input `react`; lowering never supplies implicit defaults")

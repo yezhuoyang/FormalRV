@@ -7,5 +7,5 @@ spec mulAccConst:
   * |addConstWord(bits, cst*getReg(z, srcBase, bits), accBase,
   setReg(z, addBase, bits + 1, 0))⟩_q[0, dim) }}
   outcomes none
-  resource   { meas: bits·(bits·6+(bits·224+bits·224+bits·6)), frame: bits·(bits·8+(bits·264+bits·264+bits·8)), magicT: bits·(bits·8+bits·8), synthEps: 0 }
+  resource   { meas: bits·(bits·6+(bits·216+bits·216+bits·6)), frame: bits·(bits·8+(bits·258+bits·258+bits·8)), magicT: bits·(bits·8+bits·8), synthEps: 0 }
 

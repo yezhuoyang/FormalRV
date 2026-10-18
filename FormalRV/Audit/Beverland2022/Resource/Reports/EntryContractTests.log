@@ -1,1 +1,9 @@
-entry contract: both QEC lowerers preserve expanded operations, C/M records, private preparation scopes, shifted calls and allocation totals; attachment/round trips/specialization and refusal/freshness controls passed
+entry contract: both QEC lowerers preserve expanded operations, C/M records, private preparation scopes, shifted calls and allocation totals; attachment, header-derived dimension, round trips, specialization and refusal/freshness controls passed
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)
+requires: gadget program: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)
+requires: gadget program: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)
+requires: gadget program: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)
+requires: gadget program: conjunct not carried (outside the .qec precondition language): unknownPredicate(n)

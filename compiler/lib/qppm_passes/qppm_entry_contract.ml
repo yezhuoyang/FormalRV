@@ -8,6 +8,7 @@ type result =
   { source : string
   ; file : qppm_file
   ; entry : string
+  ; dimension : Gexpr.idx option
   ; parsed_clauses : int }
 
 let refuse message = failwith ("entry contract: " ^ message)
@@ -16,6 +17,30 @@ let after_header block =
   match String.index_opt block '\n' with
   | None -> ""
   | Some i -> String.sub block (i + 1) (String.length block - i - 1)
+
+let clause_expressions (c:Requires.clause) =
+  List.map snd c.qvars @ List.concat_map (fun (a:Requires.atom) -> [a.lhs;a.rhs])
+    (c.premise @ c.disj)
+
+let reads_dimension c = List.exists (Gexpr.mentions "dim") (clause_expressions c)
+
+(* Requires.subst shadows quantified names but does not alpha-rename a binder
+   that captures a free name of the replacement. Keep that case refused. The
+   shared index admission also refuses bounded sums, whose internal binders
+   would need the same treatment; no second expression traversal is needed. *)
+let dimension_clauses dimension clauses =
+  let free = Code_layout.free_vars [] dimension in
+  List.concat_map (fun (c:Requires.clause) ->
+    if not (reads_dimension c) then [c] else begin
+      if List.exists (fun (v,_) -> v="dim" || List.mem v free) c.qvars then
+        refuse "dimension binding would capture a quantified entry-contract variable";
+      List.iter (fun e ->
+        try ignore (Gexpr.of_gexpr e) with
+        | Gexpr.Refused _ | Match_failure _ ->
+            refuse "dimension binding requires binder-free index expressions")
+        (clause_expressions c);
+      Requires.subst ["dim",dimension] [c]
+    end) clauses
 
 let wrap source =
   let original = Qppm_parse.parse_file source in
@@ -40,9 +65,26 @@ let wrap source =
     match List.find_opt (fun v -> not (List.mem v bound)) (Code_layout.free_vars [] expr) with
     | None -> ()
     | Some v -> refuse ("program requirement reads a non-runtime scalar: " ^ v) in
+  (* BoundContract.DataEndBound fixes a program's logical contract width to
+     its parsed QPPM q+c headers. This is not physical capacity, nor a claim
+     that q+c is the minimal width of the earlier .prog record embedding. *)
+  let dimension = if not (List.exists reads_dimension clauses) then None else begin
+    if List.mem "dim" globals then
+      refuse "reserved semantic dim cannot be supplied as a runtime parameter";
+    let q,c = match original.prog_qubits,original.prog_bits with
+      | Some q,Some c -> q,c
+      | _ -> refuse "dimension binding requires explicit program q and c bounds" in
+    let width = try Gexpr.fold (Gexpr.Add (Gexpr.of_gexpr q,Gexpr.of_gexpr c)) with
+      | Gexpr.Refused _ | Match_failure _ ->
+          refuse "program dimension has no supported finite index expression" in
+    check_scope globals width;
+    ignore (dimension_clauses width clauses);
+    Some width
+  end in
+  let contract_globals = match dimension with None -> globals | Some _ -> "dim"::globals in
   List.iter (fun (c:Requires.clause) ->
     let scope = List.fold_left (fun scope (v,b) -> check_scope scope b; v::scope)
-        globals c.qvars in
+        contract_globals c.qvars in
     List.iter (fun (a:Requires.atom) -> check_scope scope a.lhs; check_scope scope a.rhs)
       (c.premise @ c.disj)) clauses;
   if Option.value ~default:[] (List.assoc_opt program_name
@@ -81,7 +123,18 @@ let wrap source =
   if ordered file <> ordered expected then
     refuse "the wrapper changed a source body, declaration, or program bound";
   ignore (Qppm_admission.check_names file);
-  { source=wrapped; file; entry; parsed_clauses }
+  { source=wrapped; file; entry; dimension; parsed_clauses }
+
+(* Run after Qec_requires.attach and before global specialization. Only the
+   fresh entry's parsed clauses change; original source/spec text and all
+   original gadget contracts retain their own dimension/placement scope. *)
+let bind_dimension ~entry ~dimension (file:Qec_ast.qec_file) =
+  match dimension with
+  | None -> file
+  | Some width ->
+      {file with gadgets=List.map (fun (g:Qec_ast.gadget) ->
+        if Code_layout.origin_of g.gname <> entry then g else
+          {g with grequires=dimension_clauses width g.grequires}) file.gadgets}
 
 (* The entry has no source formals. Global specialization therefore cannot
    capture a formal, but must also specialize its attached requirements. A

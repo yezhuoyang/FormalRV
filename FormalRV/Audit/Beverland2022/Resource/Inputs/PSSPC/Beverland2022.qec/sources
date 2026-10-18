@@ -11,6 +11,9 @@ maskedPhaseParity.qec
 powerProductRelease.qec
 readout.qec
 psspcExternalCCZ.qec
+psspcExternalCCZFrame0.qec
+psspcExternalCCZFrame1.qec
+psspcExternalCCZFrame2.qec
 psspcExternalRotation0.qec
 geShiftUp.qec
 cuccaroMAJ.qec

@@ -4,5 +4,5 @@ spec cuccaroMAJ:
   assumes {{ Σ z < 2^dim . α(z) * |z⟩_q[0, dim) }}
   ensures {{ Σ z < 2^dim . α(z) * |majWord(z, a, b, cin)⟩_q[0, dim) }}
   outcomes none
-  resource   { meas: 112, frame: 132, magicT: 4, synthEps: 0 }
+  resource   { meas: 108, frame: 129, magicT: 4, synthEps: 0 }
 

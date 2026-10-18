@@ -11,5 +11,5 @@ spec cosetPrepFromZero:
   * |setReg(prepZeroWord(bits, regBase, accBase, addBase, z), regBase, bits,
   k + j*N)⟩_q[0, dim)) }}
   outcomes  none
-  resource   { meas: cm·6+(cm·(bits·6+(bits·224+bits·224+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·224+bits·224+bits·6)))+(bits·224+bits·224)), frame: cm·6+(cm·(bits·8+(bits·264+bits·264+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·264+bits·264+bits·8)))+(bits+(bits·264+bits·264+bits))), magicT: cm·(bits·8+bits·8)+bits·(bits·8+bits·8)+(bits·8+bits·8), synthEps: 0 }
+  resource   { meas: cm·6+(cm·(bits·6+(bits·216+bits·216+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·216+bits·216+bits·6)))+(bits·216+bits·216)), frame: cm·6+(cm·(bits·8+(bits·258+bits·258+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·258+bits·258+bits·8)))+(bits+(bits·258+bits·258+bits))), magicT: cm·(bits·8+bits·8)+bits·(bits·8+bits·8)+(bits·8+bits·8), synthEps: 0 }
 

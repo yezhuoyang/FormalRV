@@ -33,21 +33,31 @@ let external_t (r : rot_sym) =
    bits before synthesis leaves only Pauli corrections on the algorithm.
    The existing Jones helper performs all four T injections on synthesis
    qubits; no opaque CCZ factory or new service contract is introduced. *)
-let external_ccz axes =
-  let wires=List.filter_map(function
-    | [{reg=Q;kind=Z;sel=None;qubit}] -> Some(Prog.fold_e qubit)
-    | _ -> None) axes in
-  if List.length axes<>3 || List.length wires<>3 ||
-     List.length(List.sort_uniq compare wires)<>3 then
-    invalid_arg "external CCZ requires three distinct unselected data Z singletons";
+(* Signed commuting axes describe the three joint eigenvalue bits. A negative
+   axis flips its copied synthesis bit; the final Pauli correction differs only
+   by a branch-global sign. Validate support and commutation before emitting. *)
+let external_ccz_axes ~distinct ~bounds signed_axes =
+  let axes=List.map snd signed_axes in
+  if List.length axes<>3 || List.exists(fun axis -> axis=[] ||
+      List.exists(fun f->f.reg<>Q || f.sel<>None)axis) axes then
+    raise(Pbc_frame.Refused "external CCZ requires three nonempty unselected data axes");
+  let keys=Pbc_frame.sites ~distinct ~bounds axes in
+  List.iter(fun axis -> if List.length(List.sort_uniq compare(List.map Pbc_frame.site axis))
+      <>List.length axis then
+    raise(Pbc_frame.Refused "external CCZ axis repeats a data wire")) axes;
+  let paulis=List.map(Pbc_frame.pauli keys)axes in
+  List.iter(fun p -> List.iter(fun q -> if not(Surgery_algebra.commute p q)then
+    raise(Pbc_frame.Refused "external CCZ axes do not commute"))paulis)paulis;
   let anc kind i={qubit=Lit i;kind;reg=Anc;sel=None}
   and m i=Ppmc.m_at (Lit 0) i in
   let plus=List.init 3 (fun i -> seq_all[
     PrepMagic(YPlus,Lit i);
     Ppmc.quarter_rot (Lit(3+i)) (Lit(2*i))
       {rneg=true;rexp=Lit 2;raxis=[anc Z i]}]) in
-  let couple=List.mapi (fun i axis -> seq_all[
-    MeasP(axis@[anc Z i],m(6+i));Cond(m(6+i),FrameP[anc X i])]) axes in
+  let couple=List.mapi (fun i (negative,axis) ->
+    let correction=FrameP[anc X i] in
+    seq_all[MeasP(axis@[anc Z i],m(6+i));
+      (if negative then CondNot(m(6+i),correction) else Cond(m(6+i),correction))]) signed_axes in
   let hadamard base records =
     let rotations=List.map(fun r->{r with raxis=List.map(fun f->{f with reg=Anc}) r.raxis})
       (Ppmc.h_rots_sym(Lit 2)) in
@@ -77,6 +87,19 @@ let external_ccz axes =
   let release=List.mapi(fun i axis -> seq_all[
     MeasP([anc X i],m(9+i));Cond(m(9+i),FrameP axis)]) axes in
   seq_all(plus @ couple @ [hadamard 6 12;synthesis;hadamard 9 18] @ release)
+
+(* The original recognizer has three distinct Z operands. Its generated
+   formal parameters inherit that source-call contract. *)
+let external_ccz axes =
+  let wires=List.filter_map(function
+    | [{reg=Q;kind=Z;sel=None;qubit}] -> Some(Prog.fold_e qubit)
+    | _ -> None) axes in
+  if List.length axes<>3 || List.length wires<>3 ||
+     List.length(List.sort_uniq compare wires)<>3 then
+    invalid_arg "external CCZ requires three distinct unselected data Z singletons";
+  let distinct=List.concat_map(fun a->List.filter_map(fun b->
+    if a=b then None else Some(a,b))wires)wires in
+  external_ccz_axes ~distinct ~bounds:[] (List.map(fun axis->false,axis)axes)
 
 (* Reuse the ordinary compiler's exact seven-injection recognizer. This pass
    consumes generated P6 capsules, whose auxiliary outcomes are private, just
@@ -132,6 +155,61 @@ let delegate_ccz source =
   let helpers=if !sites=0 then [] else [{gname=name;gparams=params;
     gbody=external_ccz(List.map(fun qubit->[{qubit=Var qubit;kind=Z;reg=Q;sel=None}])params)}] in
   {source with gadgets=gadgets@helpers;prog_body},!sites
+
+(* Only the exact helper introduced above has this three-axis interface.
+   Variants are memoized by signed Pauli support and use ordinary explicit wire
+   parameters; no caller scalar is captured and no private address is moved. *)
+let transport_ccz source =
+  let base="psspcExternalCCZ" and params=["psspcCczA";"psspcCczB";"psspcCczC"] in
+  let original=List.map(fun qubit->[Ppmc.zq(Var qubit)])params in
+  let enabled=List.exists(fun g->g.gname=base && g.gparams=params &&
+    Passes.same_modulo_association g.gbody (external_ccz original))source.gadgets in
+  let used=ref(List.fold_left(fun names g->
+      Qppm_call_scope.Names.add g.gname
+        (Qppm_call_scope.Names.union names (Qppm_call_scope.callees g.gbody)))
+    (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees source.prog_body)
+    source.gadgets) in
+  let variants=ref(if enabled then
+    [List.init 3(fun i->false,[Z,i]),base,3] else []) in
+  let generated=ref [] and serial=ref 0 in
+  let fresh () =
+    let rec next () =
+      let name="psspcExternalCCZFrame"^string_of_int !serial in incr serial;
+      if Qppm_call_scope.Names.mem name !used then next ()
+      else (used:=Qppm_call_scope.Names.add name !used;name) in next () in
+  let emit ~distinct ~bounds signed_axes =
+    (* This validates concrete/justified symbolic separation and pairwise
+       commutation before abstracting the support into distinct formals. *)
+    ignore(external_ccz_axes ~distinct ~bounds signed_axes);
+    let keys=Pbc_frame.sites ~distinct ~bounds (List.map snd signed_axes) in
+    let indexed=List.mapi(fun i key->key,i)keys in
+    let shape=List.map(fun (negative,axis)->negative,List.map(fun f->
+      f.kind,List.assoc(Pbc_frame.site f)indexed)axis)signed_axes in
+    let name=match List.find_opt(fun (key,_,_)->key=shape)!variants with
+      | Some(_,name,_) -> name
+      | None ->
+          let name=fresh () in
+          let formals=List.mapi(fun i _->"psspcCczWire"^string_of_int i)keys in
+          let wires=List.map(fun name->Var name)formals in
+          let distinct=List.concat_map(fun a->List.filter_map(fun b->
+            if a=b then None else Some(a,b))wires)wires in
+          let axes=List.map(fun (negative,axis)->negative,List.map(fun (kind,i)->
+            {kind;reg=Q;sel=None;qubit=List.nth wires i})axis)shape in
+          generated:={gname=name;gparams=formals;
+            gbody=external_ccz_axes ~distinct ~bounds:[] axes}::!generated;
+          variants:=(shape,name,List.length keys)::!variants;name in
+    Call(name,List.map snd keys,MapId) in
+  let transport ~distinct ~bounds ~conjugate = function
+    | Call(name,args,MapId) ->
+        (match List.find_opt(fun (_,candidate,arity)->candidate=name && arity=List.length args)!variants with
+         | None -> None
+         | Some(shape,_,_) ->
+             let axes=List.map(fun (negative,axis)->
+               let axis=List.map(fun (kind,i)->{kind;reg=Q;sel=None;qubit=List.nth args i})axis in
+               let sign,axis=conjugate axis in negative<>sign,axis)shape in
+             Some(emit ~distinct ~bounds axes))
+    | _ -> None in
+  transport,(fun ()->List.rev !generated)
 
 (* The certified policy can also run inside the helper that owns its target.
    A single symbolic position loop preserves item order. QPPM has no constant
@@ -308,12 +386,14 @@ type result = {
 let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=false) source =
   let diagonal,ccz_sites=if ccz_synthesis then delegate_ccz source else source,0 in
   let delegation=delegate_t diagonal in
+  let call_transport,ccz_helpers=transport_ccz delegation.delegated in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let body name p =
     let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
     let distinct=Pbc_frame.distinct_from_requires clauses in
     let bounds=Code_layout.facts_of_requires clauses in
-    let p,r=Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls p in
+    let p,r=Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls
+      ~call_transport p in
     report:=Pbc_frame.combine !report r;
     if r.boundaries<>[] then boundaries:=(name,r.boundaries)::!boundaries;
     let count=Pbc_frame.data_quarters p in
@@ -324,7 +404,8 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
   let calls=List.fold_left (fun acc g -> Qppm_call_scope.Names.union acc
       (Qppm_call_scope.callees g.gbody))
       (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees prog_body) gadgets in
-  let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls) (delegation.helpers ()) in
+  let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls)
+    (delegation.helpers () @ ccz_helpers ()) in
   let transformed,synthesis_sites=delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body} in
   {source;transformed;frame_report= !report;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
    boundaries_by_body=List.rev !boundaries;

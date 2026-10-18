@@ -3,21 +3,31 @@
 [Paper guide](../README.md) · [Current validation](Reports/Validation.md) · [Initial equation report](Reports/FirstMilestone.md)
 
 The standard OCaml compiler now lowers the complete installed Pinnacle QPPM
-source using the actual `PinnacleGB254 [[254,14,16]]` declarations. All 48
-gadgets are present in the generated 40,860,916-byte QEC output; parser
-readback succeeds and the process exits 0. The [direct compiler
+source with its entry contract and rotation-synthesis items, using the actual
+`PinnacleGB254 [[254,14,16]]` declarations. The 40,947,470-byte QEC output
+contains 54 gadgets: the original 48, one entry wrapper and five rotation
+items. Parser readback succeeds and the process exits 0. The [direct compiler
 receipt](Reports/DirectCompiler.log) records the invocation and outcome.
-The catalog importer now accepts declarations-only code catalogs through the
-existing parser, without inserting a workload or changing the source.
+This uses the existing `--requires --entry-contract --opt synth-rotations`
+path and the declarations-only code catalog, without changing the source.
+
+The wrapper carries 59 readable program clauses. It binds semantic `dim` to
+`pnTop + (pnTop + pnRecords)`, the parsed QPPM `q+c` logical contract width;
+this is not physical qubit capacity, and original gadget dimension scopes
+remain unchanged. Two rotation requests over one axis use five item gadgets
+from the existing certified Clifford+T word policy at depths 1–32; deeper
+requests have empty words under that policy. The System walker consumes these
+items. The `ppmrot` requests remain in QEC, so this is not a claim that rotations
+have disappeared or that the full algorithm's approximation bound is proved.
 
 The output remains a diagnostic in
-`compiler/_scratch/audit-continuation-20261017/PinnacleProduction254.qec`.
+`compiler/_scratch/audit-continuation-20261017/PinnacleEntrySynth254.qec`.
 It uses generic `canonical_product` merges with `distance=unclaimed`, retains
 580 layout obligations and two `ppmrot` sites, and does not implement the
-paper's sparse measurement protocol or shared engine. Gadget requirements are
-carried where readable; the optional whole-program contract wrapper still
-refuses the proof-level ambient `dim`. The full architecture, machine inputs
-and source-contract transport remain open. This is full-source compiler
+paper's sparse measurement protocol or shared engine. Requirements outside
+the QEC precondition language remain explicit projection gaps. The full
+architecture, machine inputs and complete source-contract transport remain
+open. This is full-source compiler
 coverage, not a paper-faithful QEC/System listing or a resource-VM result.
 
 The OCaml implementation in [pinnacle.ml](../../../../compiler/analysis/system_sensitivity/pinnacle.ml) replays the resource equations in Sections V–VI of Pinnacle v2. The generated [AuthorModel.json](Reports/AuthorModel.json) records all parameters and assumptions, a fixed-parameter parallelism sweep, two integer-prime-count conventions, and a serial-only search over the published algorithmic ranges.
@@ -47,7 +57,8 @@ The checks cover the five published processing-block sizes, distinct processing/
 
 | Boundary exercised by the actual source | Finding |
 |---|---|
-| Standard full-source QPPM→QEC compilation | Actual GB254 catalog, all 48 gadgets and 40,860,916 output bytes; parser readback and process exit 0. Diagnostic generic canonical-protocol QEC remains in scratch with 580 layout obligations and two rotations |
+| Standard full-source QPPM→QEC compilation | Actual GB254 catalog, 54 gadgets (48 original, one entry, five rotation items) and 40,947,470 output bytes; parser readback and process exit 0. Diagnostic generic canonical-protocol QEC remains in scratch with 580 layout obligations and two retained rotation requests |
+| Program contract and rotation synthesis | 59 readable entry clauses; semantic `dim` bound to parsed QPPM `q+c`. Existing synthesis policy supplies five System-consumed items for two requests over one axis, depths 1–32; deeper words are empty. Rich-contract projection gaps and full approximation obligations remain explicit |
 | Serial arithmetic, compact measured lookup and Jones helper | Expressed with existing source and logical syntax |
 | Actual GB code families and ideal Pauli measurement | Existing code declarations and physical instructions suffice for checked components |
 | In-block Y reset, Pauli frames and complete Jones helper | Existing physical instructions lower one grounded actual helper call through C4 routing and P5 allocation, under explicit codespace, placement, ideal-decoder and four preloaded-T input conditions; no engine or paper timing result |

@@ -1,6 +1,7 @@
 gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segStride, ctrl, base, tOff, cb):
   if d != 0:
     frame X q[ancBase+d-1]
+    psspcExternalCCZFrame1(ctrl, addrBase+d-1, ancBase+d-1) @ id()
     prepare |Y+> -> anc[0+0+0]
     measure Z q[ancBase+d-1] Z anc[0+0+0] -> m[0]
     measure X anc[0+0+0] -> m[1]
@@ -8,21 +9,7 @@ gadget unaryQROMSegCoh(d, W, addrBase, ancBase, posBase, posStride, segLen, segS
       frame Z q[ancBase+d-1]
     when m[1]:
       frame Z q[ancBase+d-1]
-    prepare |Y+> -> anc[0+0+1]
-    measure X q[ancBase+d-1] Z anc[0+0+1] -> m[2]
-    measure X anc[0+0+1] -> m[3]
-    when m[2]:
-      frame X q[ancBase+d-1]
-    when m[3]:
-      frame X q[ancBase+d-1]
-    psspcExternalCCZ(ctrl, addrBase+d-1, ancBase+d-1) @ id()
-    prepare |Y+> -> anc[0+0+23]
-    measure X q[ancBase+d-1] Z anc[0+0+23] -> m[38]
-    measure X anc[0+0+23] -> m[39]
-    when m[38]:
-      frame X q[ancBase+d-1]
-    when m[39]:
-      frame X q[ancBase+d-1]
+    frame X q[ancBase+d-1]
     prepare |Y+> -> anc[0+0+24]
     measure Z q[ancBase+d-1] Z anc[0+0+24] -> m[40]
     measure X anc[0+0+24] -> m[41]

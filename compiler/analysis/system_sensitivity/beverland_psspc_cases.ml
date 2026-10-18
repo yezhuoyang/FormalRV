@@ -420,12 +420,13 @@ let () =
      and the actual Jones body, not another state-vector evaluator. The source
      parity probe spells out nondestructive ZZ; the emitted helper below is
      independently checked for its matching three parity/correction slots. *)
-  let ccz_source ~copy_correction ~data_correction ~jones_correction =
+  let ccz_source ?(negative=0) ~copy_correction ~data_correction ~jones_correction () =
     let open Prog in
     let seq=Jones_toffoli.seq and q i=Lit i in
     let coupling i=seq[CCXg(q i,q 7);CCXg(q(3+i),q 7);
       CMeasure(q 7,q i);CCif(q i,CX_(q 7));
-      (if copy_correction then CCif(q i,CX_(q(3+i))) else CSkip)] in
+      (if copy_correction then CCif(q i,CX_(q(3+i))) else CSkip);
+      (if negative land (1 lsl i)<>0 then CX_(q(3+i)) else CSkip)] in
     let jones=Jones_toffoli.body ~a:(q 3) ~b:(q 4) ~target:(q 5)
       ~scratch:(q 6) ~record:(q 3) in
     let rec mutate = function
@@ -437,10 +438,10 @@ let () =
       CCif(q(4+i),CX_(q(3+i)))] in
     seq(List.init 3(fun i->CH(q(3+i))) @ List.init 3 coupling @
       [CH(q 5);mutate jones;CH(q 5)] @ List.init 3 release) in
-  let exact=ccz_source ~copy_correction:true ~data_correction:true ~jones_correction:true in
-  let mutants=[ccz_source ~copy_correction:false ~data_correction:true ~jones_correction:true;
-    ccz_source ~copy_correction:true ~data_correction:false ~jones_correction:true;
-    ccz_source ~copy_correction:true ~data_correction:true ~jones_correction:false] in
+  let exact=ccz_source ~copy_correction:true ~data_correction:true ~jones_correction:true () in
+  let mutants=[ccz_source ~copy_correction:false ~data_correction:true ~jones_correction:true ();
+    ccz_source ~copy_correction:true ~data_correction:false ~jones_correction:true ();
+    ccz_source ~copy_correction:true ~data_correction:true ~jones_correction:false ()] in
   let detected=Array.make 3 false in
   for outcome=0 to 127 do for input=0 to 7 do
     let scale=Complex.{re=(if input=7 then -1. else 1.)/.Float.sqrt 128.;im=0.} in
@@ -451,6 +452,19 @@ let () =
         (Source_branch.branch ~qubits:8 ~input ~outcome mutant) input scale)) mutants
   done done;
   Array.iter(check "omitted copy, output or Jones correction changes a coherent branch") detected;
+  (* Two negative eigenvalue bits, with H on one data wire, exercise a
+     non-diagonal coherent channel using the same source/Jones instrument. *)
+  let signed=Jones_toffoli.seq [Prog.CH(Lit 0);
+    ccz_source ~negative:5 ~copy_correction:true ~data_correction:true ~jones_correction:true ();
+    Prog.CH(Lit 0)] in
+  List.iter(fun outcome -> for input=0 to 7 do
+    let control=input land 2<>0 && input land 4=0 in
+    let output=if control then input lxor 1 else input in
+    let branch_negative=((outcome lsr 4) lxor (outcome lsr 6)) land 1<>0 in
+    let scale=Complex.{re=(if control<>branch_negative then -1. else 1.)/.Float.sqrt 128.;im=0.} in
+    check "signed CCZ copy bits preserve coherent H-basis branches"
+      (Source_branch.agrees(Source_branch.branch ~qubits:8 ~input ~outcome signed)output scale)
+  done) [0;1;18;127];
   let zaxes=List.init 3(fun i->[factor Z i]) in
   let recipe=Beverland_psspc.external_ccz zaxes in
   let counts=Ppmc.fold_counts(Ppmc.counts_with [] recipe) in
@@ -554,6 +568,60 @@ let () =
     [source(seq_all[core rotations;Call("psspcExternalCCZ",[Lit 0;Lit 1;Lit 2],MapId)]);
      {(source(core rotations)) with gadgets=[{gname="unrelated";gparams=[];
        gbody=Call("psspcExternalCCZ",[Lit 0;Lit 1;Lit 2],MapId)}]}];
+  let signed_axes=[true,[factor X 0];false,[factor Z 1];true,[factor Z 2]] in
+  let signed_recipe=Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] signed_axes in
+  let signed_items=Rules1.flatten_items signed_recipe in
+  check "negative CCZ axes invert only their corresponding synthesis-copy conditions"
+    (List.for_all(fun i->match List.nth signed_items(22+2*i)with
+      | CondNot(s,FrameP[f]) -> i<>1 && s=Ppmc.m_at(Lit 0)(6+i) && f.reg=Anc && f.qubit=Lit i && f.kind=X
+      | Cond(s,FrameP[f]) -> i=1 && s=Ppmc.m_at(Lit 0)(6+i) && f.reg=Anc && f.qubit=Lit i && f.kind=X
+      | _ -> false)[0;1;2]);
+  List.iter(fun axes -> check "CCZ transport refuses noncommutation, selectors and unresolved aliases"
+    (match Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] axes with
+     | exception Pbc_frame.Refused _ -> true | _ -> false))
+    [[false,[factor X 0];false,[factor Z 0];false,[factor Z 2]];
+     [false,[{(factor Z 0)with sel=Some{creg=C;cidx=Lit 0}}];false,[factor Z 1];false,[factor Z 2]];
+     [false,[{(factor X 0)with qubit=Var "a"}];false,[{(factor Z 1)with qubit=Var "b"}];false,[factor Z 2]]];
+  let framed_cases=[
+    Ppmc.h_rots_sym(Lit 0),[false,[factor X 0];false,[factor Z 1];false,[factor Z 2]];
+    (List.map(fun q->q.Pbc_frame.rotation)[quarter [factor X 0];quarter [factor X 0]]),
+      [true,[factor Z 0];false,[factor Z 1];false,[factor Z 2]];
+    Ppmc.cx_rots_sym(Lit 0)(Lit 1),
+      [false,[factor Z 0];false,[factor Z 0;factor Z 1];false,[factor Z 2]]] in
+  List.iteri(fun index (frame,axes)->
+    let result=Beverland_psspc.transform ~ccz_synthesis:true
+      (source(core(frame @ rotations @ frame))) in
+    check (Printf.sprintf "known CCZ frame case %d: cores=%d quarters=%d boundaries=%s"
+      index result.ccz_sites (Beverland_psspc.remaining_quarters result)
+      (String.concat "," (List.map(fun (why,n)->why^":"^string_of_int n)result.frame_report.boundaries)))
+      (result.ccz_sites=1 && Beverland_psspc.remaining_quarters result=0 &&
+       not(List.mem_assoc "call boundary" result.frame_report.boundaries));
+    let call=match Rules1.flatten_items(Option.get result.transformed.prog_body)with
+      | [Call(name,args,MapId)] -> name,args
+      | _ -> failwith "transported CCZ did not leave exactly one helper call" in
+    let emitted=List.find(fun g->g.gname=fst call)result.transformed.gadgets in
+    let actual=Qppm_ast.map_exprs (Prog.subst_e(List.combine emitted.gparams(snd call))) emitted.gbody in
+    check "transported CCZ helper preserves each conjugated axis and private Jones body"
+      (actual=Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] axes);
+    let costs=Ppmc.fold_counts(Ppmc.counts_with [] actual) in
+    check "transported CCZ retains four T states without data quarters"
+      (costs.magic_t=Lit 4 && Pbc_frame.data_quarters actual=0);
+    let r1=Rules1.compile(Code.of_name "surface" 3) result.transformed
+    and chain=Lower_passes.compile(Code.of_name "surface" 3) result.transformed in
+    check "conjugated CCZ axes lower identically through both scoped allocators"
+      (r1.refusals=[] && chain.refusals=[] && Qec_print.render r1.file=Qec_print.render chain.file)
+  )framed_cases;
+  let with_collision=source(seq_all[core(Ppmc.h_rots_sym(Lit 0) @ rotations @ Ppmc.h_rots_sym(Lit 0));
+    Call("psspcExternalCCZFrame0",[],MapId)]) in
+  let collision=Beverland_psspc.transform ~ccz_synthesis:true with_collision in
+  check "CCZ frame variants cannot capture a previously unresolved call"
+    (List.exists(fun g->g.gname="psspcExternalCCZFrame1")collision.transformed.gadgets &&
+     not(List.exists(fun g->g.gname="psspcExternalCCZFrame0")collision.transformed.gadgets));
+  let malformed={translated with gadgets=List.map(fun g->{g with gbody=Nop})translated.gadgets} in
+  let transport,_=Beverland_psspc.transport_ccz malformed in
+  check "CCZ transport requires the exact generated helper body"
+    (transport ~distinct:[] ~bounds:[] ~conjugate:(fun axis->false,axis)
+      (Call("psspcExternalCCZ",[Lit 0;Lit 1;Lit 2],MapId))=None);
   let r1=Rules1.compile(Code.of_name "surface" 3)translated
   and chain=Lower_passes.compile(Code.of_name "surface" 3)translated in
   check "repeated external CCZ helpers lower through both existing scoped allocators"

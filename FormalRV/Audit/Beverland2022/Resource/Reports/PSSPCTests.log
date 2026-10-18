@@ -1,2 +1,2 @@
-Actual external CCZ: 4 cores, 0 remaining T sites, 90 data quarters.
-PSSPC frame tests: 51647 checks passed (signed Paulis, coherent external synthesis, exact ordered words, scoped-loop admission, private allocation, actual-source opaque-request refusal, retained error obligations and negative controls).
+Actual external CCZ: 4 cores, 0 remaining T sites, 84 data quarters.
+PSSPC frame tests: 51697 checks passed (signed Paulis, coherent external synthesis, exact ordered words, scoped-loop admission, private allocation, actual-source opaque-request refusal, retained error obligations and negative controls).

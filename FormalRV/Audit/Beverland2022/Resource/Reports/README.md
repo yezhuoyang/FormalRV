@@ -7,8 +7,8 @@
 - [QecGeneration.log](QecGeneration.log): ordinary surface-code generation diagnostics.
 - [SystemRefusal.log](SystemRefusal.log): production refusal of missing machine inputs.
 - [PublicRequires.log](PublicRequires.log): 2026-10-18 partial-input contract probe;
-  only `bits=2048` was supplied. Exit 3, 50 conditions hold and 234 remain
-  undecidable. This checks retained QEC conditions, not missing source conditions
+  six public or derived inputs were supplied. Exit 3, 61 conditions hold and 256
+  remain undecidable. The earlier wrong-size negative control is labeled historical. This checks retained QEC conditions, not missing source conditions
   or a complete paper instance.
 - [SourceEffectsTests.log](SourceEffectsTests.log): shared allocator regressions
   for literal disjoint preparations, unknown/overlapping writes and inherited
@@ -19,3 +19,8 @@
 - [LeanSourceCheck.log](LeanSourceCheck.log): fresh source check after include-path correction.
 - [ArtifactIdentity.json](ArtifactIdentity.json): joined-stage and imported-member hashes;
   identity metadata, not a verification verdict.
+
+- [DirectCompiler.log](DirectCompiler.log): actual full-source QEC and System-stage attempts; no full-paper VM verdict.
+- [PSSPC.json](PSSPC.json): current OCaml-generated partial PSSPC diagnostics.
+- [PSSPCQec.log](PSSPCQec.log): current complete-source QEC generation, including outstanding layout obligations.
+- [PSSPCSystemRefusal.log](PSSPCSystemRefusal.log): direct System compilation of the current generated stage refuses missing `react`.

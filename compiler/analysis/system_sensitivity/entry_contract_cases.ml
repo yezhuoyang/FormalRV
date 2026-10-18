@@ -192,6 +192,78 @@ let specialization_controls () =
            ~bindings:["n",max_int] overflow_file); false
        with Gexpr.Refused _ -> true)) lowerers
 
+let dimension_controls () =
+  let source = {|params n
+gadget original():
+  frame X q[0]
+spec original:
+  requires n <= dim
+program[q: n, c: n+2]:
+  original() @ id()
+spec program:
+  requires 1 <= n ∧ n <= dim ∧ (∀ i < n . T[i] < dim) ∧ unknownPredicate(n)
+|} in
+  let wrapped = Qppm_entry_contract.wrap source in
+  let width = Gexpr.fold (Gexpr.Add (Gexpr.Var "n",Gexpr.Add (Gexpr.Var "n",Gexpr.Lit 2))) in
+  check "dimension comes from both parsed QPPM header bounds"
+    (wrapped.dimension=Some width);
+  let spec text = List.find (fun b -> Program_source.head_kind b=Program_source.Spec "program")
+      (Program_source.blocks text) in
+  check "dimension binding preserves the complete original specification text"
+    (spec source=spec wrapped.source);
+  let expected = Requires.subst ["dim",width]
+      (List.assoc "program" (Requires.of_qppm_text source)) in
+  List.iter (fun lowering ->
+    let file = attached lowering wrapped in
+    let bound = Qppm_entry_contract.bind_dimension ~entry:wrapped.entry
+        ~dimension:wrapped.dimension file in
+    check "entry carries every readable clause with the derived dimension"
+      (entry_requires wrapped.entry bound=expected);
+    check "dimension binding leaves original gadget contracts unchanged"
+      (List.filter (fun (g:Qec_ast.gadget) -> g.gname<>wrapped.entry) bound.gadgets
+       =List.filter (fun (g:Qec_ast.gadget) -> g.gname<>wrapped.entry) file.gadgets);
+    check "derived dimension survives QEC round trip"
+      (entry_requires wrapped.entry (Qec_text_input.parse (Qec_print.render bound))=expected);
+    let specialized,_ = Qppm_specialize.apply ~bindings:["n",3] wrapped.file in
+    let file = lower "dimension specialization" lowering specialized in
+    let file,_ = Qec_requires.attach ~source:wrapped.source file in
+    let bound = Qppm_entry_contract.bind_dimension ~entry:wrapped.entry
+        ~dimension:wrapped.dimension file in
+    let actual = Qppm_entry_contract.specialize ~entry:wrapped.entry ~bindings:["n",3] bound in
+    check "global specialization also specializes the derived dimension"
+      (entry_requires wrapped.entry actual=Requires.subst ["n",Gexpr.Lit 3] expected);
+    let false_contract = Qppm_entry_contract.wrap (contract_source "dim = 1") in
+    let file = attached lowering false_contract in
+    let bound = Qppm_entry_contract.bind_dimension ~entry:false_contract.entry
+        ~dimension:false_contract.dimension file in
+    check "a false dimension requirement is retained rather than discharged"
+      (entry_requires false_contract.entry bound=Requires.parse "3 = 1")) lowerers;
+  check_preserved "header-derived dimension" source [["n",1];["n",3]];
+  List.iter (fun (label,header,clause,reason) ->
+    check label (refused ~reason
+      ("params n\n" ^ header ^ ":\n  frame X q[0]\nspec program:\n  requires " ^ clause ^ "\n")))
+    ["dimension refuses a missing classical header","program[q: n]","n < dim",
+       "entry contract: dimension binding requires explicit";
+     "dimension refuses a non-runtime header input","program[q: absent, c: 1]","n < dim",
+       "entry contract: program requirement reads a non-runtime scalar: absent";
+     "dimension refuses a circular header","program[q: dim, c: 1]","n < dim",
+       "entry contract: program requirement reads a non-runtime scalar: dim";
+     "dimension refuses quantified dim capture","program[q: n, c: 1]","(∀ dim < n . dim < n)",
+       "entry contract: dimension binding would capture";
+     "dimension refuses capture of a header scalar","program[q: n, c: 1]","(∀ n < 2 . n < dim)",
+       "entry contract: dimension binding would capture"];
+  (* Resource_expr intentionally has no sum surface form. Exercise the guard
+     directly on the existing AST instead of confusing parser refusal with it. *)
+  let sum_clause = {Requires.qvars=[];premise=[];disj=[{Requires.rel=Requires.Lt;
+    lhs=Gexpr.Sum("n",Gexpr.Lit 2,Gexpr.Var "dim");rhs=Gexpr.Lit 9}]} in
+  check "dimension refuses internal sum binder capture"
+    (try ignore (Qppm_entry_contract.dimension_clauses width [sum_clause]); false
+     with Failure message -> String.starts_with
+       ~prefix:"entry contract: dimension binding requires binder-free" message);
+  check "dimension cannot be supplied as a runtime parameter"
+    (refused ~reason:"entry contract: reserved semantic dim"
+      "params n, dim\nprogram[q: n, c: 1]:\n  frame X q[0]\nspec program:\n  requires n < dim\n")
+
 let () =
   let wrapped = Qppm_entry_contract.wrap source in
   check "fresh name avoids source collision" (wrapped.entry = "qecEntryContract1");
@@ -222,6 +294,7 @@ let () =
   check_preserved "nested shifted calls and private frames" shifted_source
     [["n",0];["n",2];["n",5]];
   specialization_controls ();
+  dimension_controls ();
   check "missing specification refuses"
     (refused ~reason:"entry contract: exactly one source program specification"
       "program[q: 1, c: 1]:\n  frame X q[0]\n");
@@ -231,8 +304,6 @@ let () =
   check "duplicate program specifications refuse"
     (refused ~reason:"entry contract: exactly one source program specification"
       (source ^ "spec program:\n  requires n < 5\n"));
-  check "proof-only free dimension refuses"
-    (refused (contract_source "n < dim"));
   check "undeclared free scalar refuses"
     (refused (contract_source "n < absent"));
   check "program placement binder refuses"
@@ -245,4 +316,4 @@ let () =
   let entry = List.find (fun (g:Qppm_ast.gadget) -> g.gname=unknown.entry) unknown.file.gadgets in
   check "unresolved call remains unresolved in the original body"
     (entry.gbody=Qppm_ast.Call ("qecEntryContract0",[],Qppm_ast.MapId));
-  print_endline "entry contract: both QEC lowerers preserve expanded operations, C/M records, private preparation scopes, shifted calls and allocation totals; attachment/round trips/specialization and refusal/freshness controls passed"
+  print_endline "entry contract: both QEC lowerers preserve expanded operations, C/M records, private preparation scopes, shifted calls and allocation totals; attachment, header-derived dimension, round trips, specialization and refusal/freshness controls passed"
