@@ -16,7 +16,7 @@ gadget pnAccumulate[q: pnTop, c: cb + pnStep](j, tOff, cb):
   pnPhase(w4, pnB, pnA) @ id()
   pnVentApply(w4, f+1, pnA, tOff, (cb+pnStep-2^(w4//2)-2^(w4-w4//2))-((cb+pnStep-2^(w4//2)-2^(w4-w4//2))-(cb+2^w4-w4-1+f))) @ id()
   pnVentApply(w4, f+1, pnA, tOff+2^w4, (cb+pnStep-2^(w4//2)-2^(w4-w4//2))-((cb+pnStep-2^(w4//2)-2^(w4-w4//2))-(cb+pnStep//2+2^w4-w4+f))) @ id()
-  powerProductRelease((w4)//2, pnB, pnA, cb+pnStep-2^(w4//2)-2^(w4-w4//2)) @ id()
-  powerProductRelease((w4)-(w4)//2, pnB+(w4)//2, pnA+2^((w4)//2), cb+pnStep-2^(w4//2)-2^(w4-w4//2)+2^((w4)//2)-(w4)//2-1) @ id()
+  powerProductRelease((w4)//2, 0, (w4)//2, cb+pnStep-2^(w4//2)-2^(w4-w4//2)) @ pnProduct(pnB,pnA,(w4)//2)
+  powerProductRelease((w4)-(w4)//2, 0, (w4)-(w4)//2, cb+pnStep-2^(w4//2)-2^(w4-w4//2)+2^((w4)//2)-(w4)//2-1) @ pnProduct(pnB+(w4)//2,pnA+2^((w4)//2),(w4)-(w4)//2)
   cxCascade(min(w4,ell-j*w4), 1, pnR+j*w4, 1, pnB) @ id()
 

@@ -115,6 +115,7 @@
  (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (source_tree ../../../FormalRV/Audit/Gidney2025/Gidney2025.prog)
+       (source_tree ../../../FormalRV/Audit/Pinnacle/Pinnacle.prog)
        (source_tree ../../../FormalRV/Arithmetic)))
 
 (executable

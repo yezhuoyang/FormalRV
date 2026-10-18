@@ -33,8 +33,8 @@ gadget pnReverseStep[q: pnTop, c: cb + pnStep](j, k, modulus, tOff, merge, oldTa
   pnVentApply(2*w3, ell+1, pnA, tOff+2^(2*w3), (cb+pnStep-2^(w3+1))-((cb+pnStep-2^(w3+1))-(cb+pnStep//2+2^(2*w3)-2*w3+ell))) @ id()
   if merge != 0:
     pnVentApply(2*w3, ell+1, pnA, oldTable, (cb+pnStep-2^(w3+1))-((cb+pnStep-2^(w3+1))-(cb-oldWord))) @ id()
-  powerProductRelease((2*w3)//2, pnB+ell+1, pnA, cb+pnStep-2^(w3+1)) @ id()
-  powerProductRelease((2*w3)-(2*w3)//2, pnB+ell+1+(2*w3)//2, pnA+2^((2*w3)//2), cb+pnStep-2^(w3+1)+2^((2*w3)//2)-(2*w3)//2-1) @ id()
+  powerProductRelease((2*w3)//2, 0, (2*w3)//2, cb+pnStep-2^(w3+1)) @ pnProduct(pnB+ell+1,pnA,(2*w3)//2)
+  powerProductRelease((2*w3)-(2*w3)//2, 0, (2*w3)-(2*w3)//2, cb+pnStep-2^(w3+1)+2^((2*w3)//2)-(2*w3)//2-1) @ pnProduct(pnB+ell+1+(2*w3)//2,pnA+2^((2*w3)//2),(2*w3)-(2*w3)//2)
   cxCascade(min(w3,ell-k*w3), 1, pnR+k*w3, 1, pnB+ell+1) @ id()
   cxCascade(min(w3,ell-j*w3), 1, pnD+j*w3, 1, pnB+ell+1+w3) @ id()
 

@@ -1,4 +1,4 @@
 gadget pnPhase[q: pnTop](w, addr, pp):
-  powerProduct(w//2, addr, pp) @ id()
-  powerProduct(w-w//2, addr+w//2, pp+2^(w//2)) @ id()
+  powerProduct(w//2, 0, w//2) @ pnProduct(addr,pp,w//2)
+  powerProduct(w-w//2, 0, w-w//2) @ pnProduct(addr+w//2,pp+2^(w//2),w-w//2)
 

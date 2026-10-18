@@ -74,3 +74,4 @@ map pnAccumulator(a,b,c,d,f)(i) = (1-i%3)*(a+i//3) + ((i%3)%2)*((1-(i//3)//f)*(b
 map pnReadout(m,a,b,c)(i) = (1-i//m)*i + (i//m)*((1-(i-m)%3)*(a+(i-m)//3) + (((i-m)%3)%2)*(b+(i-m)//3) + (((i-m)%3)//2)*(c+(i-m)//3))
 
 map pnLookup(a,s,o,t,w)(i) = (1-(1-w//(i+1)))*(a+i) + ((1-w//(i+1))-(1-(2*w-1)//(i+1)))*(s+i-w) + (1-(2*w-1)//(i+1))*(o+t*(i-(2*w-1)))
+map pnProduct(a,p,k)(i) = (1-(1-k//(i+1)))*(a+i) + (1-k//(i+1))*(p+(i-k))

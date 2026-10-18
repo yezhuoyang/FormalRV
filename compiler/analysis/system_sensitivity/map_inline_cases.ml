@@ -220,6 +220,75 @@ let () =
   let normalized,_=Map_inline.apply source in
   for n=2 to 24 do require "shared measured adder placement"
     (extract source [n;0;50;100;200]=extract normalized [n;0;50;100;200]) done;
+  (* Pinnacle keeps the address above its product workspace. Its ordered
+     shared helper is called on local [0,k),[k,k+2^k) and then placed by the
+     authored pnProduct map. Compare physical source events, not contracts
+     asserted by the formerly invalid direct calls. Runtime guards are
+     all-taken, so these rows also retain every correction's record read. *)
+  let pinnacle_path=Filename.concat
+    (Filename.dirname(Filename.dirname(find_root(Sys.getcwd()))))
+    "Pinnacle/Pinnacle.prog" in
+  let pinnacle=Progc.load_prog pinnacle_path |> Prog.parse_file |> Progc.elaborate in
+  let leaves=List.filter(fun g->List.mem g.dname
+    ["pnPhase";"powerProduct";"powerProductRelease"])pinnacle.fgadgets in
+  let phase_file={pinnacle with fgadgets=leaves;fprograms=[]} in
+  let rows file name arguments =
+    let result=Source_events.extract
+      {Source_events.unitary_options with unitary_only=false}
+      ~arrays:(fun _ _->None)file ~gadget:name
+      ~arguments:(List.map(fun n->Source_events.Value n)arguments) in
+    Array.map(fun(e:Source_events.event)->e.gate,e.quantum,e.reads,e.writes)result.events in
+  let low=Div(v "w",Lit 2) and high=Sub(v "w",Div(v "w",Lit 2)) in
+  let reference=gadget "phase_reference" ["w";"addr";"pp"]
+    (CSeq(CCall("powerProduct",[low;v "addr";v "pp"],map_id),
+      CCall("powerProduct",[high;Add(v "addr",low);Add(v "pp",Pow(Lit 2,low))],map_id))) in
+  let phase_file={phase_file with fgadgets=reference::phase_file.fgadgets} in
+  let phase_normalized,_=Map_inline.apply phase_file in
+  for w=2 to 12 do
+    List.iter(fun(pp,gap)->
+      let addr=pp+(1 lsl (w/2))+(1 lsl (w-w/2))+gap in
+      let args=[w;addr;pp] in
+      let expected=rows phase_file "phase_reference" args in
+      require "Pinnacle phase local widths preserve physical events"
+        (rows phase_file "pnPhase" args=expected &&
+         rows phase_normalized "pnPhase" args=expected)
+      ) [0,0;17,7]
+  done;
+  List.iter(fun unit_name->
+    let text=Artifact_io.read_file(Filename.concat pinnacle_path(unit_name^".prog")) in
+    let releases=String.split_on_char '\n' text |> List.map String.trim
+      |> List.filter(fun line->Prog.starts_with "powerProductRelease(" line) in
+    require "two actual Pinnacle release calls" (List.length releases=2);
+    List.iteri(fun half line->
+      let call,rest=Prog.parse_block pinnacle.fmaps 0 [line] in
+      require "complete release call parse" (rest=[]);
+      let wrapper=gadget "release_actual"
+        ["w3";"w4";"pnB";"ell";"pnA";"cb";"pnStep";"W3a";"W3b"] call in
+      let release_file={phase_file with fgadgets=wrapper::phase_file.fgadgets} in
+      let release_normalized,_=Map_inline.apply release_file in
+      List.iter(fun(w3,w4,ell,d)->
+        let pp=100 and cb=10000 and step=100000 and wa=3 and wb=4 in
+        let bank=pp+d in
+        let width=if unit_name="pnAccumulate" then w4 else 2*w3 in
+        let l=width/2 and h=width-width/2 in
+        let k=if half=0 then l else h in
+        let addr=bank+(if unit_name="pnAccumulate" then 0 else ell+1)
+          +(if half=0 then 0 else l) in
+        let product=pp+(if half=0 then 0 else 1 lsl l) in
+        let record=cb+(if unit_name="pnResidueReverse" then (2*wa*wb+1)*step
+          else step-(1 lsl l)-(1 lsl h))
+          +(if half=0 then 0 else (1 lsl l)-l-1) in
+        let expected=rows phase_file "powerProductRelease" [k;addr;product;record] in
+        let args=[w3;w4;bank;ell;pp;cb;step;wa;wb] in
+        require "Pinnacle actual release preserves quantum events and every record"
+          (rows release_file "release_actual" args=expected &&
+           rows release_normalized "release_actual" args=expected);
+        let wrong_record=rows phase_file "powerProductRelease" [k;addr;product;record+1] in
+        if k>1 then require "release record displacement is observable" (expected<>wrong_record)
+        ) [2,2,18,30;3,3,18,30;4,6,25,50]
+      ) releases
+    ) ["pnReverseStep";"pnResidueReverse";"pnAccumulate"];
+  Printf.printf "Pinnacle product placement: 22 phase cases and 18 actual release cases preserve physical events and record reads/writes.\n";
   Printf.printf "Map normalization: finite source-event, record, capture and refusal checks passed.\n";
   (match Array.to_list Sys.argv with
    | [_] -> ()

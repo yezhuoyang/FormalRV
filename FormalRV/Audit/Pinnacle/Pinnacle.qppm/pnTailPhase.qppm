@@ -1,63 +1,63 @@
 gadget pnTailPhase(cb):
   pnLoop1(P·primeStride+offL1, cb) @ id()
   mzDescending(D, pnD, 1, cb+W1·pnStep) @ id()
-  for 0 <= mapLocal37 < W1:
-    cxCascade((if w1 < m-mapLocal37·w1 then w1 else m-mapLocal37·w1), 1, mapLocal37·w1, 1, pnR) @ id()
+  for 0 <= mapLocal41 < W1:
+    cxCascade((if w1 < m-mapLocal41·w1 then w1 else m-mapLocal41·w1), 1, mapLocal41·w1, 1, pnR) @ id()
     powerProduct(w1/2, pnR, pnA) @ id()
     powerProduct(w1-w1/2, pnR+w1/2, pnB) @ id()
-    for 0 <= mapLocal38 < 2^(w1/2):
-      for 0 <= mapLocal39 < 2^(w1-w1/2):
-        parity m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14] <- ⊕ mapLocal41 < P·D . (c[cb-(pnTail-((mapLocal41/D)·pnPrime+mapLocal37·pnStep+2^(w1)-w1+D-2+mapLocal41 mod D))] ∧ (T[(mapLocal41/D)·primeStride+offL1+mapLocal37·2^(w1)+mapLocal38+2^(w1/2)·mapLocal39] >> mapLocal41 mod D) % 2 = 1)
-        when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14]:
-          prepare |Y+> -> anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+0]
-          measure Z q[pnA+mapLocal38] Z anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+0] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1]
-          measure X anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+0] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+1]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1]:
-            frame Z q[pnA+mapLocal38]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+1]:
-            frame Z q[pnA+mapLocal38]
-          frame Z q[pnA+mapLocal38]
-          prepare |Y+> -> anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+1]
-          measure Z q[pnB+mapLocal39] Z anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+1] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+2]
-          measure X anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+1] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+2+1]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+2]:
-            frame Z q[pnB+mapLocal39]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+2+1]:
-            frame Z q[pnB+mapLocal39]
-          frame Z q[pnB+mapLocal39]
-          prepare |Y+> -> anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+2]
-          measure Z q[pnA+mapLocal38] Z q[pnB+mapLocal39] Z anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+2] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+4]
-          measure X anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+2] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+4+1]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+4]:
-            frame Z q[pnA+mapLocal38] Z q[pnB+mapLocal39]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+4+1]:
-            frame Z q[pnA+mapLocal38] Z q[pnB+mapLocal39]
-        parity m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6] <- ⊕ mapLocal40 < D . (c[cb+mapLocal37·pnStep+2^(w1)-w1+D-2+mapLocal40] ∧ (T[P·primeStride+offL1+mapLocal37·2^(w1)+mapLocal38+2^(w1/2)·mapLocal39] >> mapLocal40) % 2 = 1)
-        when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6]:
-          prepare |Y+> -> anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+0]
-          measure Z q[pnA+mapLocal38] Z anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+0] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1]
-          measure X anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+0] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+1]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1]:
-            frame Z q[pnA+mapLocal38]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+1]:
-            frame Z q[pnA+mapLocal38]
-          frame Z q[pnA+mapLocal38]
-          prepare |Y+> -> anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+1]
-          measure Z q[pnB+mapLocal39] Z anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+1] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+2]
-          measure X anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+1] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+2+1]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+2]:
-            frame Z q[pnB+mapLocal39]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+2+1]:
-            frame Z q[pnB+mapLocal39]
-          frame Z q[pnB+mapLocal39]
-          prepare |Y+> -> anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+2]
-          measure Z q[pnA+mapLocal38] Z q[pnB+mapLocal39] Z anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+2] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+4]
-          measure X anc[0+0+0+0+mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal38·(2^(w1-w1/2)·6)+0+mapLocal39·6+0+3+0+2] -> m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+4+1]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+4]:
-            frame Z q[pnA+mapLocal38] Z q[pnB+mapLocal39]
-          when m[mapLocal37·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal38·(2^(w1-w1/2)·14)+mapLocal39·14+1+6+1+4+1]:
-            frame Z q[pnA+mapLocal38] Z q[pnB+mapLocal39]
-    powerProductRelease(w1/2, pnR, pnA, cb+W1·pnStep+D+mapLocal37·pnStep) @ id()
-    powerProductRelease(w1-w1/2, pnR+w1/2, pnB, cb+W1·pnStep+D+mapLocal37·pnStep+2^(w1/2)-w1/2-1) @ id()
-    cxCascade((if w1 < m-mapLocal37·w1 then w1 else m-mapLocal37·w1), 1, mapLocal37·w1, 1, pnR) @ id()
+    for 0 <= mapLocal42 < 2^(w1/2):
+      for 0 <= mapLocal43 < 2^(w1-w1/2):
+        parity m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14] <- ⊕ mapLocal45 < P·D . (c[cb-(pnTail-((mapLocal45/D)·pnPrime+mapLocal41·pnStep+2^(w1)-w1+D-2+mapLocal45 mod D))] ∧ (T[(mapLocal45/D)·primeStride+offL1+mapLocal41·2^(w1)+mapLocal42+2^(w1/2)·mapLocal43] >> mapLocal45 mod D) % 2 = 1)
+        when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14]:
+          prepare |Y+> -> anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+0]
+          measure Z q[pnA+mapLocal42] Z anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+0] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1]
+          measure X anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+0] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+1]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1]:
+            frame Z q[pnA+mapLocal42]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+1]:
+            frame Z q[pnA+mapLocal42]
+          frame Z q[pnA+mapLocal42]
+          prepare |Y+> -> anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+1]
+          measure Z q[pnB+mapLocal43] Z anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+1] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+2]
+          measure X anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+1] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+2+1]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+2]:
+            frame Z q[pnB+mapLocal43]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+2+1]:
+            frame Z q[pnB+mapLocal43]
+          frame Z q[pnB+mapLocal43]
+          prepare |Y+> -> anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+2]
+          measure Z q[pnA+mapLocal42] Z q[pnB+mapLocal43] Z anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+2] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+4]
+          measure X anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+2] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+4+1]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+4]:
+            frame Z q[pnA+mapLocal42] Z q[pnB+mapLocal43]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+4+1]:
+            frame Z q[pnA+mapLocal42] Z q[pnB+mapLocal43]
+        parity m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6] <- ⊕ mapLocal44 < D . (c[cb+mapLocal41·pnStep+2^(w1)-w1+D-2+mapLocal44] ∧ (T[P·primeStride+offL1+mapLocal41·2^(w1)+mapLocal42+2^(w1/2)·mapLocal43] >> mapLocal44) % 2 = 1)
+        when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6]:
+          prepare |Y+> -> anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+0]
+          measure Z q[pnA+mapLocal42] Z anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+0] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1]
+          measure X anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+0] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+1]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1]:
+            frame Z q[pnA+mapLocal42]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+1]:
+            frame Z q[pnA+mapLocal42]
+          frame Z q[pnA+mapLocal42]
+          prepare |Y+> -> anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+1]
+          measure Z q[pnB+mapLocal43] Z anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+1] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+2]
+          measure X anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+1] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+2+1]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+2]:
+            frame Z q[pnB+mapLocal43]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+2+1]:
+            frame Z q[pnB+mapLocal43]
+          frame Z q[pnB+mapLocal43]
+          prepare |Y+> -> anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+2]
+          measure Z q[pnA+mapLocal42] Z q[pnB+mapLocal43] Z anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+2] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+4]
+          measure X anc[0+0+0+0+mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·6))+0+0+0+0+mapLocal42·(2^(w1-w1/2)·6)+0+mapLocal43·6+0+3+0+2] -> m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+4+1]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+4]:
+            frame Z q[pnA+mapLocal42] Z q[pnB+mapLocal43]
+          when m[mapLocal41·(2^(w1/2)·(2^(w1-w1/2)·14))+mapLocal42·(2^(w1-w1/2)·14)+mapLocal43·14+1+6+1+4+1]:
+            frame Z q[pnA+mapLocal42] Z q[pnB+mapLocal43]
+    powerProductRelease(w1/2, pnR, pnA, cb+W1·pnStep+D+mapLocal41·pnStep) @ id()
+    powerProductRelease(w1-w1/2, pnR+w1/2, pnB, cb+W1·pnStep+D+mapLocal41·pnStep+2^(w1/2)-w1/2-1) @ id()
+    cxCascade((if w1 < m-mapLocal41·w1 then w1 else m-mapLocal41·w1), 1, mapLocal41·w1, 1, pnR) @ id()
 

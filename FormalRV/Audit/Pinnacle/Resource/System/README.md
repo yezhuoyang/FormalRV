@@ -136,11 +136,11 @@ turn this integration test into a paper resource claim.
 
 ## Loop-bound specialization (18 October 2026)
 
-The source-linked Jones diagnostic identifies `powerProduct(k, ...)` as the
-remaining strict processing-bank endpoint failure. Its data addresses use
+The source-linked Jones diagnostic identifies `powerProduct(k, ...)` as one
+unresolved strict processing-bank endpoint. Its data addresses use
 loop variables bounded by `k`; its callers pass closed parameter expressions
-such as `w3` and `w4 / 2`. The current `clone-by-value` relevance analysis
-retains the address bases but does not retain this loop-bound parameter.
+such as `w3` and `w4 / 2`. The preceding `clone-by-value` relevance analysis
+retained the address bases but not this loop-bound parameter.
 Three and six rounds of call-site inference give the same missing facts.
 
 The user-authorized change is confined to the relevance walk in
@@ -156,11 +156,16 @@ formals and live loop binders as closed specialization arguments.
 Focused cases pass in the existing `multicode_layout.ml` harness:
 closed symbolic bounds reach their clones; caller-local bounds remain generic;
 with both options disabled, the former behavior remains unchanged. The existing
-39 refusal controls also pass. The actual-source diagnostic runs the ordinary
-three call-site inference rounds before another banked compilation.
-The observed `powerProduct` contract ordering is not used as a shortcut for
-bounds; its relationship to mapped coordinates remains a separate source
-contract question.
+39 refusal controls also pass. The actual-source diagnostic completes ordinary three-round inference in
+450.1305567 seconds but retains only `m <= jB` of the six required generic
+Jones Processing bounds. The other five remain unresolved; a full banked
+compilation is therefore held. This evidence uses the pre-correction source.
+The observed `powerProduct` contract ordering and local width are not used as
+shortcuts for bounds. The authored calls are now corrected through the existing local-to-physical
+map representation, with shared helpers unchanged. The full regenerated
+logical stage passes source checks and parser readback; its six release-record
+arguments are unchanged. Current-source QEC evidence and source fingerprints
+are in the validation report.
 
 The user authorized this narrow change on 18 October 2026 despite the other
 session's claim in `docs/codemap/owners.json`; unrelated changes remain excluded.

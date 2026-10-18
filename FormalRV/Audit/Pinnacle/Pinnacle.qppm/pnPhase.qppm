@@ -1,4 +1,102 @@
 gadget pnPhase(w, addr, pp):
-  powerProduct(w/2, addr, pp) @ id()
-  powerProduct(w-w/2, addr+w/2, pp+2^(w/2)) @ id()
+  frame X q[(1-(1-(w/2)/(w/2+1)))·(addr+w/2)+(1-(w/2)/(w/2+1))·(pp+(w/2-w/2))]
+  prepare |Y+> -> anc[0+0]
+  measure Z q[(1-(1-(w/2)/(0+1)))·(addr+0)+(1-(w/2)/(0+1))·(pp+(0-w/2))] X q[(1-(1-(w/2)/(w/2+1+1)))·(addr+(w/2+1))+(1-(w/2)/(w/2+1+1))·(pp+(w/2+1-w/2))] Z anc[0+0] -> m[0]
+  measure X anc[0+0] -> m[1]
+  when m[0]:
+    frame Z q[(1-(1-(w/2)/(0+1)))·(addr+0)+(1-(w/2)/(0+1))·(pp+(0-w/2))] X q[(1-(1-(w/2)/(w/2+1+1)))·(addr+(w/2+1))+(1-(w/2)/(w/2+1+1))·(pp+(w/2+1-w/2))]
+  when m[1]:
+    frame Z q[(1-(1-(w/2)/(0+1)))·(addr+0)+(1-(w/2)/(0+1))·(pp+(0-w/2))] X q[(1-(1-(w/2)/(w/2+1+1)))·(addr+(w/2+1))+(1-(w/2)/(w/2+1+1))·(pp+(w/2+1-w/2))]
+  prepare |Y+> -> anc[0+1]
+  measure Z q[(1-(1-(w/2)/(0+1)))·(addr+0)+(1-(w/2)/(0+1))·(pp+(0-w/2))] Z anc[0+1] -> m[2]
+  measure X anc[0+1] -> m[3]
+  when m[2]:
+    frame Z q[(1-(1-(w/2)/(0+1)))·(addr+0)+(1-(w/2)/(0+1))·(pp+(0-w/2))]
+  when m[3]:
+    frame Z q[(1-(1-(w/2)/(0+1)))·(addr+0)+(1-(w/2)/(0+1))·(pp+(0-w/2))]
+  frame Z q[(1-(1-(w/2)/(0+1)))·(addr+0)+(1-(w/2)/(0+1))·(pp+(0-w/2))]
+  prepare |Y+> -> anc[0+2]
+  measure X q[(1-(1-(w/2)/(w/2+1+1)))·(addr+(w/2+1))+(1-(w/2)/(w/2+1+1))·(pp+(w/2+1-w/2))] Z anc[0+2] -> m[4]
+  measure X anc[0+2] -> m[5]
+  when m[4]:
+    frame X q[(1-(1-(w/2)/(w/2+1+1)))·(addr+(w/2+1))+(1-(w/2)/(w/2+1+1))·(pp+(w/2+1-w/2))]
+  when m[5]:
+    frame X q[(1-(1-(w/2)/(w/2+1+1)))·(addr+(w/2+1))+(1-(w/2)/(w/2+1+1))·(pp+(w/2+1-w/2))]
+  frame X q[(1-(1-(w/2)/(w/2+1+1)))·(addr+(w/2+1))+(1-(w/2)/(w/2+1+1))·(pp+(w/2+1-w/2))]
+  for 1 <= mapLocal30 < w/2:
+    prepare |Y+> -> anc[0+3+(mapLocal30-1)·3+0]
+    measure Z q[(1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2))] X q[(1-(1-(w/2)/(w/2+2^(mapLocal30)+1)))·(addr+(w/2+2^(mapLocal30)))+(1-(w/2)/(w/2+2^(mapLocal30)+1))·(pp+(w/2+2^(mapLocal30)-w/2))] Z anc[0+3+(mapLocal30-1)·3+0] -> m[6+(mapLocal30-1)·6]
+    measure X anc[0+3+(mapLocal30-1)·3+0] -> m[6+(mapLocal30-1)·6+1]
+    when m[6+(mapLocal30-1)·6]:
+      frame Z q[(1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2))] X q[(1-(1-(w/2)/(w/2+2^(mapLocal30)+1)))·(addr+(w/2+2^(mapLocal30)))+(1-(w/2)/(w/2+2^(mapLocal30)+1))·(pp+(w/2+2^(mapLocal30)-w/2))]
+    when m[6+(mapLocal30-1)·6+1]:
+      frame Z q[(1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2))] X q[(1-(1-(w/2)/(w/2+2^(mapLocal30)+1)))·(addr+(w/2+2^(mapLocal30)))+(1-(w/2)/(w/2+2^(mapLocal30)+1))·(pp+(w/2+2^(mapLocal30)-w/2))]
+    prepare |Y+> -> anc[0+3+(mapLocal30-1)·3+1]
+    measure Z q[(1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2))] Z anc[0+3+(mapLocal30-1)·3+1] -> m[6+(mapLocal30-1)·6+2]
+    measure X anc[0+3+(mapLocal30-1)·3+1] -> m[6+(mapLocal30-1)·6+2+1]
+    when m[6+(mapLocal30-1)·6+2]:
+      frame Z q[(1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2))]
+    when m[6+(mapLocal30-1)·6+2+1]:
+      frame Z q[(1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2))]
+    frame Z q[(1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2))]
+    prepare |Y+> -> anc[0+3+(mapLocal30-1)·3+2]
+    measure X q[(1-(1-(w/2)/(w/2+2^(mapLocal30)+1)))·(addr+(w/2+2^(mapLocal30)))+(1-(w/2)/(w/2+2^(mapLocal30)+1))·(pp+(w/2+2^(mapLocal30)-w/2))] Z anc[0+3+(mapLocal30-1)·3+2] -> m[6+(mapLocal30-1)·6+4]
+    measure X anc[0+3+(mapLocal30-1)·3+2] -> m[6+(mapLocal30-1)·6+4+1]
+    when m[6+(mapLocal30-1)·6+4]:
+      frame X q[(1-(1-(w/2)/(w/2+2^(mapLocal30)+1)))·(addr+(w/2+2^(mapLocal30)))+(1-(w/2)/(w/2+2^(mapLocal30)+1))·(pp+(w/2+2^(mapLocal30)-w/2))]
+    when m[6+(mapLocal30-1)·6+4+1]:
+      frame X q[(1-(1-(w/2)/(w/2+2^(mapLocal30)+1)))·(addr+(w/2+2^(mapLocal30)))+(1-(w/2)/(w/2+2^(mapLocal30)+1))·(pp+(w/2+2^(mapLocal30)-w/2))]
+    frame X q[(1-(1-(w/2)/(w/2+2^(mapLocal30)+1)))·(addr+(w/2+2^(mapLocal30)))+(1-(w/2)/(w/2+2^(mapLocal30)+1))·(pp+(w/2+2^(mapLocal30)-w/2))]
+    for 1 <= mapLocal31 < 2^(mapLocal30):
+      jonesFourT((1-(1-(w/2)/(w/2+mapLocal31+1)))·(addr+(w/2+mapLocal31))+(1-(w/2)/(w/2+mapLocal31+1))·(pp+(w/2+mapLocal31-w/2)), (1-(1-(w/2)/(0+mapLocal30+1)))·(addr+(0+mapLocal30))+(1-(w/2)/(0+mapLocal30+1))·(pp+(0+mapLocal30-w/2)), (1-(1-(w/2)/(w/2+mapLocal31+2^(mapLocal30)+1)))·(addr+(w/2+mapLocal31+2^(mapLocal30)))+(1-(w/2)/(w/2+mapLocal31+2^(mapLocal30)+1))·(pp+(w/2+mapLocal31+2^(mapLocal30)-w/2))) @ id()
+  frame X q[(1-(1-(w-w/2)/(w-w/2+1)))·(addr+w/2+(w-w/2))+(1-(w-w/2)/(w-w/2+1))·(pp+2^(w/2)+(w-w/2-(w-w/2)))]
+  prepare |Y+> -> anc[0+3+(w/2-1)·3+0]
+  measure Z q[(1-(1-(w-w/2)/(0+1)))·(addr+w/2+0)+(1-(w-w/2)/(0+1))·(pp+2^(w/2)+(0-(w-w/2)))] X q[(1-(1-(w-w/2)/(w-w/2+1+1)))·(addr+w/2+(w-w/2+1))+(1-(w-w/2)/(w-w/2+1+1))·(pp+2^(w/2)+(w-w/2+1-(w-w/2)))] Z anc[0+3+(w/2-1)·3+0] -> m[6+(w/2-1)·6]
+  measure X anc[0+3+(w/2-1)·3+0] -> m[6+(w/2-1)·6+1]
+  when m[6+(w/2-1)·6]:
+    frame Z q[(1-(1-(w-w/2)/(0+1)))·(addr+w/2+0)+(1-(w-w/2)/(0+1))·(pp+2^(w/2)+(0-(w-w/2)))] X q[(1-(1-(w-w/2)/(w-w/2+1+1)))·(addr+w/2+(w-w/2+1))+(1-(w-w/2)/(w-w/2+1+1))·(pp+2^(w/2)+(w-w/2+1-(w-w/2)))]
+  when m[6+(w/2-1)·6+1]:
+    frame Z q[(1-(1-(w-w/2)/(0+1)))·(addr+w/2+0)+(1-(w-w/2)/(0+1))·(pp+2^(w/2)+(0-(w-w/2)))] X q[(1-(1-(w-w/2)/(w-w/2+1+1)))·(addr+w/2+(w-w/2+1))+(1-(w-w/2)/(w-w/2+1+1))·(pp+2^(w/2)+(w-w/2+1-(w-w/2)))]
+  prepare |Y+> -> anc[0+3+(w/2-1)·3+1]
+  measure Z q[(1-(1-(w-w/2)/(0+1)))·(addr+w/2+0)+(1-(w-w/2)/(0+1))·(pp+2^(w/2)+(0-(w-w/2)))] Z anc[0+3+(w/2-1)·3+1] -> m[6+(w/2-1)·6+2]
+  measure X anc[0+3+(w/2-1)·3+1] -> m[6+(w/2-1)·6+2+1]
+  when m[6+(w/2-1)·6+2]:
+    frame Z q[(1-(1-(w-w/2)/(0+1)))·(addr+w/2+0)+(1-(w-w/2)/(0+1))·(pp+2^(w/2)+(0-(w-w/2)))]
+  when m[6+(w/2-1)·6+2+1]:
+    frame Z q[(1-(1-(w-w/2)/(0+1)))·(addr+w/2+0)+(1-(w-w/2)/(0+1))·(pp+2^(w/2)+(0-(w-w/2)))]
+  frame Z q[(1-(1-(w-w/2)/(0+1)))·(addr+w/2+0)+(1-(w-w/2)/(0+1))·(pp+2^(w/2)+(0-(w-w/2)))]
+  prepare |Y+> -> anc[0+3+(w/2-1)·3+2]
+  measure X q[(1-(1-(w-w/2)/(w-w/2+1+1)))·(addr+w/2+(w-w/2+1))+(1-(w-w/2)/(w-w/2+1+1))·(pp+2^(w/2)+(w-w/2+1-(w-w/2)))] Z anc[0+3+(w/2-1)·3+2] -> m[6+(w/2-1)·6+4]
+  measure X anc[0+3+(w/2-1)·3+2] -> m[6+(w/2-1)·6+4+1]
+  when m[6+(w/2-1)·6+4]:
+    frame X q[(1-(1-(w-w/2)/(w-w/2+1+1)))·(addr+w/2+(w-w/2+1))+(1-(w-w/2)/(w-w/2+1+1))·(pp+2^(w/2)+(w-w/2+1-(w-w/2)))]
+  when m[6+(w/2-1)·6+4+1]:
+    frame X q[(1-(1-(w-w/2)/(w-w/2+1+1)))·(addr+w/2+(w-w/2+1))+(1-(w-w/2)/(w-w/2+1+1))·(pp+2^(w/2)+(w-w/2+1-(w-w/2)))]
+  frame X q[(1-(1-(w-w/2)/(w-w/2+1+1)))·(addr+w/2+(w-w/2+1))+(1-(w-w/2)/(w-w/2+1+1))·(pp+2^(w/2)+(w-w/2+1-(w-w/2)))]
+  for 1 <= mapLocal28 < w-w/2:
+    prepare |Y+> -> anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+0]
+    measure Z q[(1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2)))] X q[(1-(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+2^(mapLocal28)-(w-w/2)))] Z anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+0] -> m[6+(w/2-1)·6+6+(mapLocal28-1)·6]
+    measure X anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+0] -> m[6+(w/2-1)·6+6+(mapLocal28-1)·6+1]
+    when m[6+(w/2-1)·6+6+(mapLocal28-1)·6]:
+      frame Z q[(1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2)))] X q[(1-(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+2^(mapLocal28)-(w-w/2)))]
+    when m[6+(w/2-1)·6+6+(mapLocal28-1)·6+1]:
+      frame Z q[(1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2)))] X q[(1-(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+2^(mapLocal28)-(w-w/2)))]
+    prepare |Y+> -> anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+1]
+    measure Z q[(1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2)))] Z anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+1] -> m[6+(w/2-1)·6+6+(mapLocal28-1)·6+2]
+    measure X anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+1] -> m[6+(w/2-1)·6+6+(mapLocal28-1)·6+2+1]
+    when m[6+(w/2-1)·6+6+(mapLocal28-1)·6+2]:
+      frame Z q[(1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2)))]
+    when m[6+(w/2-1)·6+6+(mapLocal28-1)·6+2+1]:
+      frame Z q[(1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2)))]
+    frame Z q[(1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2)))]
+    prepare |Y+> -> anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+2]
+    measure X q[(1-(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+2^(mapLocal28)-(w-w/2)))] Z anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+2] -> m[6+(w/2-1)·6+6+(mapLocal28-1)·6+4]
+    measure X anc[0+3+(w/2-1)·3+3+(mapLocal28-1)·3+2] -> m[6+(w/2-1)·6+6+(mapLocal28-1)·6+4+1]
+    when m[6+(w/2-1)·6+6+(mapLocal28-1)·6+4]:
+      frame X q[(1-(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+2^(mapLocal28)-(w-w/2)))]
+    when m[6+(w/2-1)·6+6+(mapLocal28-1)·6+4+1]:
+      frame X q[(1-(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+2^(mapLocal28)-(w-w/2)))]
+    frame X q[(1-(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+2^(mapLocal28)-(w-w/2)))]
+    for 1 <= mapLocal29 < 2^(mapLocal28):
+      jonesFourT((1-(1-(w-w/2)/(w-w/2+mapLocal29+1)))·(addr+w/2+(w-w/2+mapLocal29))+(1-(w-w/2)/(w-w/2+mapLocal29+1))·(pp+2^(w/2)+(w-w/2+mapLocal29-(w-w/2))), (1-(1-(w-w/2)/(0+mapLocal28+1)))·(addr+w/2+(0+mapLocal28))+(1-(w-w/2)/(0+mapLocal28+1))·(pp+2^(w/2)+(0+mapLocal28-(w-w/2))), (1-(1-(w-w/2)/(w-w/2+mapLocal29+2^(mapLocal28)+1)))·(addr+w/2+(w-w/2+mapLocal29+2^(mapLocal28)))+(1-(w-w/2)/(w-w/2+mapLocal29+2^(mapLocal28)+1))·(pp+2^(w/2)+(w-w/2+mapLocal29+2^(mapLocal28)-(w-w/2)))) @ id()
 

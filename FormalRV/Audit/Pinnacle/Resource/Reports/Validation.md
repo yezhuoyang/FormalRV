@@ -16,15 +16,15 @@ Component VM results and equation replay do not close whole-paper milestones.
 | Milestone | Status | Evidence or remaining work |
 |---|---|---|
 | 1. Current parameterized audit source accepted with imports resolved | Complete | Parameterized serial implementation accepted; the optimized paper instance is not yet bound. |
-| 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Complete authored source generated through the existing logical compiler. |
-| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Installed-source and scoped-PBC single-family GB254 diagnostics pass parser readback and surgery admission; the PBC variant is 84,154,159 bytes. Banked QEC still refuses. |
-| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial PBC and native protocols are implemented. The PBC variant has 1,089 static native sites and 1,034 serial merges; full frame elimination, bank admission, packing, shared engine and maintained memory remain open. |
+| 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Corrected mapped-call source compiles to the installed 3,799,911-byte stage through the existing logical compiler. |
+| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Corrected-source single-family GB254 QEC passes generation/readback: 55,347,652 bytes in 232.6381575 seconds. Earlier PBC/surgery receipts retain their previous fingerprints. Banked admission remains open. |
+| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial PBC and native protocols are implemented. The preceding PBC variant has 1,089 static native sites and 1,034 serial merges; full frame elimination, bank admission, packing, shared engine and maintained memory remain open. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: concrete optimizer/input tables, machine/factory/error services and remaining source/layout obligations. |
 | 6. Complete paper System schedule generated and admitted | Open | Open: actual-helper fixture schedules exist; no complete paper schedule. |
 | 7. Independent resource VM validates the full-paper listing | Open | Open: two actual helpers pass fixture VM validation; no full-paper listing has been validated. |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: the separate equation replay does not establish a compiler/VM resource comparison. |
 
-The installed-source single-family diagnostic has **51.4% sparse graph selection among counted
+The preceding installed-source single-family diagnostic has **51.4% sparse graph selection among counted
 lowered protocol sites**, calculated as 942 / (942 + 889). The numerator is
 51 dispatched source sites plus 891 fixed sites. Each dispatch counts once;
 the 714 residue arms and earlier 65 postpass sites are not additional sites.
@@ -43,6 +43,62 @@ the audit while leaving this coarse percentage unchanged.
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
+
+### Corrected power-product call placement (18 October 2026)
+
+The current authored source uses the existing `pnProduct` wire map for the
+reverse-layout power-product preparation and release calls. Each unchanged
+shared helper sees local address wires `[0,k)` and product wires `[k,k+2^k)`;
+the map places those wires into the intended physical banks. This satisfies
+the helper's local ordering and width without changing its definition.
+`pnPhase` now states the physical reverse-layout separation and total-width
+bounds already required by all current callers. All six release-record
+arguments are unchanged; ordered tail-phase calls are unchanged.
+
+The existing map harness reads the actual source and passes 22 phase placements
+and 18 release-call placements against the previous physical operation traces,
+including record reads/writes and a displaced-record negative control. The full
+source scope check passes with **177 mapped calls and 1,977 visited nodes**.
+The canonical `--jones` compiler run passes source checks, generated parser
+readback and unchanged-include checks in **2.4344552 seconds**. Its generated
+logical stage is installed byte-identically through the shared stage writer:
+**3,799,911 bytes**, MD5 `cc7d27dd9ab1fc53b7d077af2d6f5a3d`, SHA256
+`ae2a8cace3dafcbd8ee5ac50830cb2406b49a14686ad2f38b50ced36dd935a55`.
+The authored stage is 18,830 bytes, SHA256
+`fc680b2b07965948ebfef9187ef692bf5be7b76acf7b357b5f537afc818a902f`.
+
+Regeneration also includes the previously authorized empty-arm allocator fix,
+so generated expression sizes and private-address spellings may change beyond
+the eight mapped call sites. File-size reduction is not a resource-cost result.
+The repository duplication and layout guards pass. The layout guard checks four
+older paper-folder inventories and stored VM receipt consistency; it does not
+re-execute those VM results. Shared-reader installation verifies the corrected
+stage's exact bytes separately.
+
+The corrected complete logical stage also **passes single-family GB254 native-QEC
+generation and built-in parser readback**, exiting normally in
+**232.6381575 seconds**. The run uses the existing extended catalog, `w1=7`,
+entry contracts, rotation synthesis and merge windows, without the bank layout.
+It emits **55,347,652 bytes** to `PinnacleMappedProductsNative254.qec` in scratch:
+MD5 `f5e23b4e245ae0eec5d5f23a2e16bf45`, SHA256
+`0d98023a47c10ef8a94d9fce2bc9d6da8e3cbdc253eab7eb25ee93bb48e3cdb0`.
+Source/catalog immutability checks precede writing the artifact.
+
+The output has 54 source gadgets and carries requirements on 48. There are
+**1,014 native measurement sites**: 57 dispatched source sites with 798 residue
+arms, plus 957 fixed singleton sites. The arms are not additional sites.
+**955 serial merge sites and 668 layout obligations remain**. These are static
+body counts without call/loop expansion; changed source inlining prevents a
+direct coverage comparison with the preceding 942/889 or PBC 1,089/1,034 rows.
+Two synthesis requests use five existing word-policy items, retaining the
+original truncation/error obligation and printed rich-predicate projection gaps.
+
+This refreshes milestone 3 for the corrected source. Whole-file surgery admission
+was not repeated, and this single-family artifact does not establish the paper's
+banked architecture, System schedule or VM resource point. Earlier QEC/PBC,
+physical inventories and Lean build receipts retain their stated preceding
+fingerprints. No new whole-program semantic proof is claimed. Completion remains
+**37.5% (3/8), change 0 percentage points**.
 
 ### Opt-in PBC variant of the complete authored source
 
@@ -149,9 +205,9 @@ passes those ordered bases to `powerProduct`, whose written precondition uses
 `addrBase + k <= ppBase`. The actual processing geometry has `pnB=pnA+D`.
 The shared helper's logical width `ppBase+2^k` also excludes those higher
 address wires, so merely weakening its ordering precondition would be
-insufficient. An existing mapped-call representation is under investigation;
-no source contract has been relaxed.
-The current hook preserves the original names while normalized formals have
+insufficient. The corrected mapped-call stage above addresses this authored
+source issue; the diagnostic in this section predates that correction.
+The hook at this checkpoint preserves the original names while normalized formals have
 new names; it does not establish the needed instantiated precondition. That
 mismatch is not used as evidence for a bank assignment. A successful compiler
 artifact will still require correct source-call contract admission before it
@@ -170,8 +226,16 @@ handling and context-isolation controls. The shared multi-code harness passes
 with the loop-bound relevance change, including retained caller-local values,
 options-off behavior and its existing refusal controls. An earlier source
 diagnostic was stopped during family-cloning setup after 1061.8246405 seconds;
-it supplies no final bounds or QEC verdict. A profiled replacement is running
-with the optimized checker and the ordinary three inference rounds.
+it supplies no final bounds or QEC verdict. The profiled replacement completes inspection (exit 0) in 450.1305567 seconds
+with the optimized checker and ordinary three inference rounds. It retains
+only **one of the six required generic Jones Processing bounds**, `m <= jB`.
+The first unresolved callers are `pnLoop1` for `m <= jA`, `pnReverseStep` for
+`m <= jTarget`, a specialized `powerProduct` with `i < w4/2` for both
+`jA+1 <= pnTop` and `jTarget+1 <= pnTop`, and `pnAccumulate` for
+`jB+1 <= pnTop`. Exit 0 is completion of inspection, not admission.
+No further full banked compilation is launched from these facts.
+This run uses the 5,001,542-byte logical stage preceding the mapped-call source
+correction; its results must not be attributed to the corrected source.
 Overall completion remains
 **37.5% (3/8), change 0 percentage points**.
 
@@ -503,7 +567,7 @@ input snapshot.
 | Direct standard full-source compilation | At `31f32476`: extended GB254 catalog, 54 gadgets (48 original, one entry, five rotation items), 54,752,123-byte QEC; parser readback and exit 0 in 553.2501847 seconds. 51 native measurement sites/714 residue arms plus 65 authored graph sites, with 1,715 residual serial merges. Whole-file surgery admission passes. Output stays in scratch with 580 layout obligations, two retained rotations and source-contract projection gaps |
 | Entry contract and synthesis reuse | 59 readable program clauses carried with semantic `dim` bound to parsed QPPM `q+c`; original gadget scopes unchanged. Two requests over one axis use five System-consumed synthesis items, depths 1–32 and empty words beyond that depth. No whole-algorithm error or physical-resource result |
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
-| Lean source checks | Current joint target build passes, exit 0, 4,251 jobs, including all thirty-six compact-lookup proof gates and the shared record-rank/fanout proofs with standard axioms only; complete paper correctness remains open |
+| Lean source checks | Previous joint target build passed before the mapped-call correction, exit 0, 4,251 jobs, including all thirty-six compact-lookup proof gates and the shared record-rank/fanout proofs with standard axioms only; complete paper correctness remains open |
 | Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |
 | Map regressions | Measured-adder placements, record addresses, nested scope, ambient-capture refusals, affine identity and explicit refusals pass; no general Lean pass theorem |
 | Jones four-T | Exact coherent primitive proved in Lean with standard axioms only; 16 source Kraus columns, 256 reset/composition branches, four-T accounting, private helper allocation and a missing-correction negative control pass. Compiler rewriting/relocation is not kernel-certified |
@@ -519,9 +583,9 @@ input snapshot.
 | Actual Jones physical helper | Complete installed helper: 32 Y resets, 72 measurements, 85 Pauli frames and 73 source-record guards. GB254 exits normally after 104 measurement protocols, 38,818 C2 physical rows, C4 routing/lifetimes/bounds and P5 allocation. GB510 completed the same assertions with 74,995 rows, then was interrupted during optional scratch-text rendering; no normal-exit/export claim for that run. Both use an explicit three-block test placement, parent codespace inputs, ideal decoding and four independent preloaded T cells; no engine, paper layout, timing or VM result |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Complete symbolic data-readout loop | The actual retained program call to `mzDescending` lowers without sampling its loop. All 14 GB254 logical residues have checked templates (3,962 C2 rows); symbolic block addresses, C destinations and outcome-conditioned X reset are preserved, and all dispatch arms pass C4/P5. The caller must supply layout, record bounds, codespace inputs and ideal decoding; no full-paper placement or VM result |
-| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC contains 942 native measurement sites (714 residue arms and 891 fixed singleton sites), with 889 residual serial merges and is not promoted as the paper's complete implementation. No paper-faithful full `.qec`, `.sysprog` or VM verdict |
+| Full paper QEC/System/VM chain | Open; the corrected-source single-family diagnostic has 1,014 native sites (57 dispatched sites/798 arms, 957 fixed singletons), 955 serial merges and 668 layout obligations. No paper-faithful banked `.qec`, `.sysprog` or full VM verdict |
 
-The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
+The previous joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 
 The new symbolic-data route reuses existing desugaring, code-family resolution,
 normalizer frames, physical checking and allocation. Regression checks cover
