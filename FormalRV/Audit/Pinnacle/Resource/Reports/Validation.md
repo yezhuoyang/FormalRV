@@ -3,6 +3,23 @@
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
+The source-grounded two-bank layout was also attempted at checkpoint `5b1041c3`,
+with public `w1=7` and otherwise symbolic parameters. The compiler exited 1
+without producing QEC: `cxCascade`'s control wire could not be assigned to a
+single bank. This helper legitimately serves both memory-to-processing and
+processing-only calls, so its generic control formal has no universal bank.
+The [layout guide](../Inputs/README.md) and [compiler receipt](DirectCompiler.log)
+record this concrete placement limitation. This does not invalidate the earlier
+single-family diagnostic below, and that diagnostic does not establish the
+paper's separate banks.
+
+The existing call-site analysis now reuses bounded footprint endpoints to propose
+base-plus-loop-length bounds that were absent from its candidate set. It still
+requires the existing inequality prover to establish each bound at every reachable
+call. The focused multi-code test passes, including correct mixed-bank loops and
+refusals for overruns or incompatible calls (37 refusal controls in the existing
+suite). This compiler improvement alone does not establish whole-source admission.
+
 The standard OCaml `prepare_qec` compiler has now processed the complete
 installed Pinnacle QPPM source with the actual `PinnacleGB254 [[254,14,16]]`
 catalog and `--requires --entry-contract --opt synth-rotations`. It emits a

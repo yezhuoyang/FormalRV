@@ -1,3 +1,42 @@
+Loop-bound candidate discovery in the existing Site_facts pass - 2026-10-18
+The existing Code_layout.term_of/plain endpoint reader now proposes additional pairs such as base+count for a wire base+i under i<count. Single-base candidates, every-reachable-call substitution, Nat_inequality proof checks and the three propagation rounds are unchanged. Accesses are deduplicated, and endpoints are considered only under loops. This is candidate discovery, not a new inequality rule, source premise or language form.
+
+Validation (isolated worktree root):
+opam exec --switch=default -- dune build --root compiler --build-dir _build_audit_fullstack_20261018 -j2 test/multicode_layout.exe
+compiler/_build_audit_fullstack_20261018/default/test/multicode_layout.exe
+Build and test exit 0. The retained stdout is compiler/_scratch/audit-continuation-20261017/BankFactsMulticode.log. It reports 37 refusal controls passed. Added cases derive a base-plus-length bound at a valid call, preserve both banks of a mixed-bank loop, and refuse one-past-boundary spans and incompatible call sites.
+Independent diff review found no substantive issue. These are compiler regressions, not a full-paper result.
+
+A diagnostic with the old compiler plus --opt clone-by-value was stopped by the operator to replace it with a run of this change; it had created 91 source gadgets, completed site-fact propagation and had no output QEC or compiler verdict. Its scratch log is PinnacleBankClones254.log. It must not be reported as either a successful compilation or a compiler refusal.
+
+Source-grounded bank-layout attempt - 2026-10-18
+Source/compiler checkpoint: 5b1041c3
+Binary directory B: compiler/_build_audit_fullstack_20261018/default/bin
+Scratch directory S: compiler/_scratch/audit-continuation-20261017
+
+Command (exit 1, no output QEC artifact):
+B/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --layout FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout --specialize w1=7 --requires --entry-contract --opt synth-rotations -o S/PinnacleBankLayout254.qec
+
+The existing layout language expresses Memory [0,m) and Processing [m,pnTop), both GB254 at distance 16. This attempted compile does not establish that the source is placed in those banks. L4 refused cxCascade's generic control address cBase + qecSpecial150, reached from pnLoop1. The helper is reused for memory-to-processing and processing-only calls; its control formal cannot be assigned universally to one bank. The bound and context must be retained through existing specialization/placement machinery. No machine values or new syntax were introduced.
+
+--- actual bank-layout compiler output ---
+Optional passes: synth-rotations
+Reading complete QPPM source FormalRV/Audit/Pinnacle/Pinnacle.qppm
+Entry contract: 59 readable program clauses carried by qecEntryContract0; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.
+Entry contract: semantic dim bound to parsed QPPM q+c = pnTop + (pnTop + pnRecords); this is a logical contract width, not physical qubit capacity. Original gadget dimension scopes are unchanged.
+Rotation synthesis: 2 requests over 1 axis shapes; 5 item gadgets of the certified Clifford+T words (depths 1-32; deeper requests are empty)
+Specialized declared scalar w1=7; output represents this parameter slice, not all source inputs.
+Propagated constants through 4 retained gadget interfaces using all in-file call sites.
+Preparing QEC using PinnacleGB254 [[254,14,16]], 54 source gadgets
+Lowering with the pass chain (multi-family layout: L4/L5 Lean proof pending, not verified end to end)
+Clone by family: synthesis item synthItemZ3 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ5 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ7 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ11 is called only through its copies and is dropped
+Clone by family: synthesis item synthItemZ21 is called only through its copies and is dropped
+QEC input preparation refused: Formalrv_compile.Rules1.Refuse1("program body: call `qecEntryContract0`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnAllPrimes`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnPrimeStep`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnLoop1`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `cxCascade`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 layout: cannot establish a single code family for wire cBase + qecSpecial150; use a fixed range or bounded loop")
+
+--- earlier successful single-family diagnostic (scope unchanged) ---
 Direct standard OCaml compiler receipt - 2026-10-18
 Base commit: 88cb7379; entry dimension binding implemented in this checkpoint.
 Binary directory B: compiler/_build_audit_fullstack_20261018/default/bin

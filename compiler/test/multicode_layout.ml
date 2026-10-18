@@ -454,6 +454,25 @@ Processor steane d=3 wires=[2,3)
         rp.Rules1.file.gadgets in List.mem "Hot" fams && List.mem "Cold" fams)));
   refused_with "a call whose wires straddle two families is still refused" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (clone_src ~gadgets:g_pair "  span(2) @ id()\n")));
+  let cascade = "gadget cascade(count, cb, tb):\n  for 0 <= i < count:\n    measure Z data[cb+i] Z data[tb+i] -> c[0]\n" in
+  let cascade_src body = clone_src ~gadgets:cascade body in
+  let safe_cascade = cascade_src "  cascade(2, 0, 4) @ id()\n" in
+  Site_facts.compute clone_layout safe_cascade;
+  check "a trip-only formal proposes a base-plus-bound fact checked at its call site"
+    (List.mem (Add(Var "cb", Var "count"), Lit 4) (Site_facts.facts_of "cascade"));
+  let cascaded = Lower_passes.compile ~layout:clone_layout surface safe_cascade in
+  let cascade_families = List.concat_map (fun (g : Qec_ast.gadget) ->
+    if g.gname <> "cascade" then [] else List.map (fun (f : lfactor) -> f.lfam)
+      (List.concat_map Qec_operand_families.factors (statements g.gbody))) cascaded.Rules1.file.gadgets in
+  check "bounded cross-bank loops retain each operand's actual family"
+    (cascaded.Rules1.refusals=[] && cascaded.unresolved=[] && drops_lost cascaded.drops=0 &&
+     List.sort_uniq compare cascade_families=["Cold";"Hot"]);
+  refused_with "endpoint candidates do not admit a span one wire past its family" "cannot establish a single code family"
+    (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface
+      (cascade_src "  cascade(3, 2, 4) @ id()\n")));
+  refused_with "endpoint candidates must hold at every incompatible reachable site" "cannot establish a single code family"
+    (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface
+      (cascade_src "  cascade(2, 0, 4) @ id()\n  cascade(2, 4, 0) @ id()\n")));
   check "no stale facts after the tests" (!Code_layout.facts = [] && !Code_layout.requires_source None = []);
   (* ── 2026-10-02: unproved layout obligations as executable `requires` conjuncts ── *)
   let has_clause (g : gadget) text = List.exists (fun c -> Requires.clause_text c = text) g.grequires in

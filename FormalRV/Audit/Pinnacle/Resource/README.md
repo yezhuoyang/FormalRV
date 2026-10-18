@@ -11,6 +11,12 @@ receipt](Reports/DirectCompiler.log) records the invocation and outcome.
 This uses the existing `--requires --entry-contract --opt synth-rotations`
 path and the declarations-only code catalog, without changing the source.
 
+A subsequent attempt with the source-grounded [memory/processing layout](Inputs/README.md)
+and public `w1=7` exits 1 before emitting QEC. The shared `cxCascade` helper
+has control operands in different banks at different call sites; the compiler
+cannot resolve its generic control address. This is a concrete compiler placement
+limitation, retained in the same receipt, rather than an admitted banked execution.
+
 The wrapper carries 59 readable program clauses. It binds semantic `dim` to
 `pnTop + (pnTop + pnRecords)`, the parsed QPPM `q+c` logical contract width;
 this is not physical qubit capacity, and original gadget dimension scopes

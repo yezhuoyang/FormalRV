@@ -7,7 +7,7 @@
    of the gadget, and a candidate holding at every reachable site is a fact of the gadget:
 
      F.lo <= p        p <= F.hi        p + q <= F.hi        (F a family; p, q formals added together
-                                                           in one wire of the gadget)
+                                                           in a wire or its bounded endpoint)
 
    SOUNDNESS.  A candidate is kept only if it is proved at every reachable call site, under the
    caller's own facts and the trip facts of the loops around the site; the gadget body runs only
@@ -62,15 +62,25 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
       (match Hashtbl.find_opt sites g.gname with
       | None | Some [] -> ()
       | Some ss ->
-          (* the wires of the gadget itself: the formals that are additive bases, and the pairs added *)
-          let wires = List.filter_map (function D.Access (w, _) -> Some w | _ -> None)
-              (D.events (Lower_desugar.desugar g.gbody)) in
+          (* Keep single-base candidates tied to actual wires. Bounded endpoints
+             only propose additional pairs: base+i with i<n exposes base+(n-1).
+             These are guesses, still proved at EVERY site below; an endpoint
+             never supplies a fact by itself. Reuse the footprint's binder
+             elimination and omit endpoints whose expressions are unsupported. *)
+          let accesses = List.sort_uniq compare (List.filter_map
+              (function D.Access (w, binders) -> Some (w, binders) | _ -> None)
+              (D.events (Lower_desugar.desugar g.gbody))) in
+          let wires = List.map fst accesses in
+          let endpoints = List.filter_map (fun (w, binders) ->
+            if binders=[] then None else
+            try Option.map Code_layout.plain (Code_layout.term_of ~binders w)
+            with Refused _ -> None) accesses in
           let bases e = List.filter (fun p -> additive p e) g.gparams in
           let singles = List.sort_uniq compare (List.concat_map bases wires) in
           if singles = [] then () else begin
             let pairs = List.sort_uniq compare (List.concat_map (fun e ->
               let b = bases e in
-              List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) wires) in
+              List.concat_map (fun p -> List.filter_map (fun q -> if p < q then Some (p, q) else None) b) b) (wires @ endpoints)) in
             let candidates =
               List.concat_map (fun (f : Code_layout.family) ->
                 (if fold f.lo = Lit 0 then [] else List.map (fun p -> `Lo (f, p)) singles)

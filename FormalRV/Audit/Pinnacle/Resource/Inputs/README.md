@@ -32,8 +32,14 @@ For the published distance-16 configuration, the existing
 It does not choose an optimizer tuple: `m`, `pnTop`, the remaining parameters
 and all algorithm tables stay symbolic.
 
-The standard compiler must resolve actual operands and retained calls across
-these families and report any unresolved bounds. This input does not supply
+The first complete-source run with this layout, `--specialize w1=7`,
+`--entry-contract` and `--opt synth-rotations` refused the retained `cxCascade`
+call in `pnLoop1`: it could not establish a single family for
+`cBase + qecSpecial150`. It produced no QEC artifact. The bank split follows
+the source equations, but compiler admission must also preserve each call's
+bank information: this shared helper serves both memory-to-processing and
+processing-only calls. See the [direct compiler receipt](../Reports/DirectCompiler.log).
+This input does not supply
 physical addresses, memory-port measurements or transfers, resident engine
 allocation, ancilla lifetimes, a machine contract or a VM result. In particular,
 successful compilation with this assignment would still use the standard
