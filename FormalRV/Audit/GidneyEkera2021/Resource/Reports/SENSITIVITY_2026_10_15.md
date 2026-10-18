@@ -4,9 +4,11 @@
 
 ## Summary
 
-The listing of record runs **14.23 days** on the machine behind the paper's title estimate (19,248,768 qubits, peak 17,737,805). Each machine point below changes one service of that machine and is compiled and walked again: **56 points are validated by the independent VM** (in every one its runtime bound equals the compiler's: 56 of 56), 4 is refused by the VM, 3 are below a floor where no schedule exists, and 14 are still running.
+The listing of record runs **14.23 days** on the machine behind the paper's title estimate (19,248,768 qubits, peak 17,737,805). Each machine point below changes one service of that machine and is compiled and walked again: **69 points are validated by the independent VM** (in every one its runtime bound equals the compiler's: 69 of 69); 4 keep the VM's refusal (a residual above the machine that re-planning does not remove); 3 are below a floor where no schedule exists; 1 has no admissible re-plan.
 
 These are measured schedules of one compiler (upper bounds on what the machine needs; a better scheduler could do better), not the analytic slowdown model `max(1, D/S)` of the ResourceVC figure. The axes are the figure's six panels.
+
+![GE2021 runtime against each service](SENSITIVITY_2026_10_15.png)
 
 ## Method
 
@@ -25,6 +27,8 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | axis | value (paper point) | point | verdict | runtime (days) | vs paper point | peak qubits | re-plan |
 |---|---|---|---|---|---|---|---|
 | bits/µs per decoder | 1456 (728) | [decoder_bandwidth_1456](../Sensitivity/decoder_bandwidth_1456) | RESOURCE_VALIDATED | 12.94 | -9% | 17,737,805 | — |
+| bits/µs per decoder | 2912 (728) | [decoder_bandwidth_2912](../Sensitivity/decoder_bandwidth_2912) | RESOURCE_VALIDATED | 12.13 | -15% | 17,737,805 | `classical-headroom=184790` |
+| bits/µs per decoder | 7280 (728) | [decoder_bandwidth_7280](../Sensitivity/decoder_bandwidth_7280) | RESOURCE_VALIDATED | 12.06 | -15% | 17,737,805 | `classical-headroom=184790` |
 | decoders | 9493 (12276) | a_dec_9493 | compile refused: one operation demands 91 of decoders, above the machine's 0 | — | — | — | — |
 | decoders | 9600 (12276) | a_dec_9600 | compile refused: one operation demands 130 of decoders, above the machine's 107 | — | — | — | — |
 | decoders | 9800 (12276) | [decoders_9800](../Sensitivity/decoders_9800) | RESOURCE_VALIDATED | 23.44 | +65% | 15,351,367 | `decoder-headroom=38` |
@@ -59,6 +63,7 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | Pauli-frame update (ns) | 80 (40) | [frame_update_80](../Sensitivity/frame_update_80) | RESOURCE_VALIDATED | 15.23 | +7% | 17,737,805 | — |
 | Pauli-frame update (ns) | 160 (40) | [frame_update_160](../Sensitivity/frame_update_160) | RESOURCE_VALIDATED | 17.23 | +21% | 17,737,805 | — |
 | Pauli-frame update (ns) | 400 (40) | [frame_update_400](../Sensitivity/frame_update_400) | RESOURCE_VALIDATED | 23.22 | +63% | 17,737,805 | — |
+| Pauli-frame update (ns) | 1000 (40) | [frame_update_1000](../Sensitivity/frame_update_1000) | RESOURCE_VALIDATED | 38.20 | +168% | 17,737,805 | — |
 | decode latency (µs) | 1.0 (10) | [decode_latency_1000](../Sensitivity/decode_latency_1000) | RESOURCE_VALIDATED | 13.19 | -7% | 17,737,805 | — |
 | decode latency (µs) | 2.0 (10) | [decode_latency_2000](../Sensitivity/decode_latency_2000) | RESOURCE_VALIDATED | 13.30 | -7% | 17,737,805 | — |
 | decode latency (µs) | 5.0 (10) | [decode_latency_5000](../Sensitivity/decode_latency_5000) | RESOURCE_VALIDATED | 13.64 | -4% | 17,737,805 | — |
@@ -73,8 +78,13 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 | axis | value (paper point) | point | verdict | runtime (days) | vs paper point | peak qubits | re-plan |
 |---|---|---|---|---|---|---|---|
 | factories (135 µs each) | 1 (28) | [factories_1](../Sensitivity/factories_1) | RESOURCE_VALIDATED | 27.64 | +94% | 15,351,367 | — |
+| factories (135 µs each) | 2 (28) | [factories_2](../Sensitivity/factories_2) | RESOURCE_VALIDATED | 21.75 | +53% | 15,351,367 | — |
+| factories (135 µs each) | 4 (28) | [factories_4](../Sensitivity/factories_4) | RESOURCE_VALIDATED | 20.82 | +46% | 15,351,367 | — |
 | factories (135 µs each) | 7 (28) | [factories_7](../Sensitivity/factories_7) | RESOURCE_VALIDATED | 18.38 | +29% | 15,351,367 | — |
 | factories (135 µs each) | 14 (28) | [factories_14](../Sensitivity/factories_14) | RESOURCE_VALIDATED | 14.91 | +5% | 15,657,397 | — |
+| factories (135 µs each) | 21 (28) | [factories_21](../Sensitivity/factories_21) | RESOURCE_VALIDATED | 14.39 | +1% | 16,869,693 | — |
+| factories (135 µs each) | 42 (28) | [factories_42](../Sensitivity/factories_42) | RESOURCE_VALIDATED | 14.23 | +0% | 17,737,805 | `decoder-headroom=74` |
+| factories (135 µs each) | 56 (28) | [factories_56](../Sensitivity/factories_56) | RESOURCE_VALIDATED | 14.23 | +0% | 17,737,805 | `decoder-headroom=74` |
 | factory latency (µs), 28 factories | 13.5 (135) | [magic_latency_13500](../Sensitivity/magic_latency_13500) | RESOURCE_VALIDATED | 12.52 | -12% | 17,737,805 | — |
 | factory latency (µs), 28 factories | 33.75 (135) | [magic_latency_33750](../Sensitivity/magic_latency_33750) | RESOURCE_VALIDATED | 12.69 | -11% | 17,737,805 | — |
 | factory latency (µs), 28 factories | 67.5 (135) | [magic_latency_67500](../Sensitivity/magic_latency_67500) | RESOURCE_VALIDATED | 12.99 | -9% | 17,737,805 | — |
@@ -89,7 +99,13 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 
 | axis | value (paper point) | point | verdict | runtime (days) | vs paper point | peak qubits | re-plan |
 |---|---|---|---|---|---|---|---|
+| ancilla bandwidth (× paper point) | 0.8 (1) | [ancilla_bandwidth_x0.8](../Sensitivity/ancilla_bandwidth_x0.8) | RESOURCE_VALIDATED | 15.89 | +12% | 17,737,805 | `ancilla-headroom=306342` |
+| ancilla bandwidth (× paper point) | 0.9 (1) | [ancilla_bandwidth_x0.9](../Sensitivity/ancilla_bandwidth_x0.9) | RESOURCE_VALIDATED | 14.57 | +2% | 17,737,805 | `ancilla-headroom=368659` |
+| gates in flight (× paper point) | 0.76 (1) | e_pargates_x0.76 | VM refused, re-plan refused by the compiler: first plan: VM `max_parallel_gates: reservation 6827392 exceeds limit 6792065`; re-plan with {'gate-headroom': 35327}: compiler one operation demands 94640 of max_parallel_gates, above the machine's 73666 | — | — | — | `gate-headroom=35327` |
+| gates in flight (× paper point) | 0.8 (1) | [gates_in_flight_x0.8](../Sensitivity/gates_in_flight_x0.8) | RESOURCE_VALIDATED | 21.91 | +54% | 14,516,087 | `gate-headroom=89268` |
+| gates in flight (× paper point) | 0.9 (1) | [gates_in_flight_x0.9](../Sensitivity/gates_in_flight_x0.9) | RESOURCE_VALIDATED | 14.84 | +4% | 16,435,637 | `gate-headroom=89373` |
 | reset (ns) | 500 (250) | [reset_500](../Sensitivity/reset_500) | RESOURCE_VALIDATED | 15.14 | +6% | 17,737,805 | — |
+| reset (ns) | 1000 (250) | [reset_1000](../Sensitivity/reset_1000) | RESOURCE_VALIDATED | 16.96 | +19% | 17,737,805 | — |
 | route latency (ns) | 1 (100) | [route_latency_1](../Sensitivity/route_latency_1) | RESOURCE_VALIDATED | 44.22 | +211% | 15,351,367 | — |
 | route latency (ns) | 3 (100) | [route_latency_3](../Sensitivity/route_latency_3) | RESOURCE_VALIDATED | 23.54 | +65% | 15,351,367 | — |
 | route latency (ns) | 10 (100) | [route_latency_10](../Sensitivity/route_latency_10) | RESOURCE_VALIDATED | 16.55 | +16% | 17,737,805 | — |
@@ -115,17 +131,19 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 
 ## What the measurements show
 
-- **The title machine sits at the knee.** More decoders (14,000 and 20,000) or 1.5× the syndrome bandwidth leave the runtime at 14.23 days: the schedule is not limited there. Below the paper point the runtime climbs steeply to the floors: 9,800 decoders give 23.44 days and 143 lanes 23.72 days (+65%), against floors of 9,623 decoders and 139.5 lanes.
+- **The title machine sits at the knee of every capacity.** More of any capacity buys nothing: 14,000 to 24,552 decoders, 1.5× to 4× the syndrome bandwidth and 42 or 56 factories all stay at 14.23 days. Less climbs steeply to the floors: 9,800 decoders give 23.44 days and 143 lanes 23.72 days (+65%), gates in flight ×0.8 21.91 days, ancilla bandwidth ×0.8 15.89 days; below 9,623 decoders, 139.5 lanes or gates in flight ×0.76 this compiler has no admissible schedule.
 
-- **The Pauli-frame update is a hidden parameter with a strong effect.** 400 ns instead of 40 ns gives 23.22 days (+63%); 10 ns gives 13.49 days. The paper states no frame-update latency.
+- **Faster decoders help where more decoders do not.** 2×, 4× and 10× the bits/µs of one decoder give 12.94, 12.13 and 12.06 days (−9% to −15%).
 
-- **Decode latency matters little below the 10-round window** (1 µs: 13.19 d; 10.5 µs: 14.29 d); beyond the window each block needs more decoders, and with them added 20 µs gives 15.42 days.
+- **The Pauli-frame update is a hidden parameter with a strong effect.** 10, 20, 40, 80, 160, 400 and 1,000 ns give 13.49, 13.74, 14.23, 15.23, 17.23, 23.22 and 38.20 days. The paper states no frame-update latency.
 
-- **Magic-state supply.** Faster factories help a little (13.5 µs: 12.52 d), slower ones and fewer factories hurt more (270 µs: 17.12 d; 7 factories: 18.38 d).
+- **Decode latency matters little below the 10-round window** (1, 2, 5 and 10.5 µs: 13.19, 13.30, 13.64 and 14.29 days); beyond the window each block needs more decoders, and with them added 20 µs gives 15.42 days and 100 µs 28.00 days (30 and 50 µs are VM refusals, below).
 
-- **The QEC clock.** Slower gates cost almost proportionally at large factors (4×: 34.16 d); a 0.8× clock with every rate service scaled with it gains nothing (14.21 d): the schedule is limited by services, not by the cycle time.
+- **Magic-state supply.** Factory latency 13.5 µs to 1.35 ms with 28 factories: 12.52 to 40.23 days, about linear above 200 µs; factory count 1, 2, 4, 7, 14, 21 and 28 at 135 µs: 27.64, 21.75, 20.82, 18.38, 14.91, 14.39 and 14.23 days.
 
-- **Routing is non-monotone, and that is the compiler's.** 1 ns routes take 44.22 days, 10 ns 16.55, 30 ns 13.92, 100 ns 14.23, 300 ns 16.08 and 1 µs 24.13. The routing charge of pipelined loops sums trip peaks (gap-study item U12, the compiler lane's): a shorter route lets more trips overlap and be charged together. The VM validates these schedules; they are not optimal ones.
+- **The QEC clock.** Slower gates, measurements and resets cost almost proportionally at large factors (×1.25 to ×4: 15.61 to 34.16 days). A faster clock gains only when every rate service is scaled with it: ×0.8 gives 14.21 days, ×0.5 with doubled rate services 9.52 days. Slower resets alone: 500 ns 15.14 days, 1 µs 16.96 days.
+
+- **Routing is non-monotone, and that is the compiler's.** 1, 3, 10, 30, 100, 300 ns and 1, 3, 10 µs routes take 44.22, 23.54, 16.55, 13.92, 14.23, 16.08, 24.13, 48.77 and 135.01 days; routing bandwidth ×0.1 gives 18.28 days. The routing charge of pipelined loops sums trip peaks (gap-study item U12, the compiler lane's): a shorter route lets more trips overlap and be charged together. The VM validates these schedules; they are not optimal ones.
 
 ## Compiler limitations found by the sweep
 
@@ -140,7 +158,3 @@ These are measured schedules of one compiler (upper bounds on what the machine n
 ## Reproduce
 
 A point's folder holds everything to check it: `point_folder verify Resource/Sensitivity/<point> --root=. --rerun=<resource_vm>` runs the VM again on its listing and machine. To compile a point again: `qec_sys_staged GE2021.qec --machine <point>/GE2021.machine --maintenance background --point Resource/Inputs/RuntimeGap/execution.inputs --opt <the options in its compile.report.json>`.
-
-## Still running (14 points)
-
-`d_fact_2`, `e_reset_1000`, `a_decbw_2912`, `c_frame_1000`, `d_fact_4`, `e_ancbw_x0.8`, `a_decbw_7280`, `e_ancbw_x0.9`, `d_fact_21`, `e_pargates_x0.76`, `d_fact_42`, `e_pargates_x0.8`, `d_fact_56`, `e_pargates_x0.9`

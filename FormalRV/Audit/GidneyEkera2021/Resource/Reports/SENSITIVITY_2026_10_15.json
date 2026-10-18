@@ -2339,6 +2339,271 @@
    "vm_message": null
   },
   {
+   "sweep_name": "d_fact_2",
+   "folder": "factories_2",
+   "panel": "(d) magic-state service",
+   "axis": "factories (135 µs each)",
+   "x": 2,
+   "change": {
+    "factories": 2
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 2,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {},
+   "compile_attempts": 1,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1878938559776786,
+   "runtime_days": 21.74697407149058,
+   "peak_qubits": 15351367,
+   "compiler_runtime_ns": 1878938559776786,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "e_reset_1000",
+   "folder": "reset_1000",
+   "panel": "(e) routing and reset",
+   "axis": "reset (ns)",
+   "x": 1000,
+   "change": {
+    "reset_ns": 1000
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 1000,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {},
+   "compile_attempts": 1,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1465465099562096,
+   "runtime_days": 16.961401615302037,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 1465465099562096,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "a_decbw_2912",
+   "folder": "decoder_bandwidth_2912",
+   "panel": "(a) decoder pool",
+   "axis": "bits/µs per decoder",
+   "x": 2912,
+   "change": {
+    "decoder_bandwidth": 2912
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 2912,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "classical-headroom": 184790
+   },
+   "compile_attempts": 2,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1047817676890171,
+   "runtime_days": 12.127519408451054,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 1047817676890171,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "c_frame_1000",
+   "folder": "frame_update_1000",
+   "panel": "(c) control response",
+   "axis": "Pauli-frame update (ns)",
+   "x": 1000,
+   "change": {
+    "pauli_frame_update_ns": 1000
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 1000,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {},
+   "compile_attempts": 1,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 3300810085853610,
+   "runtime_days": 38.20382043812049,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 3300810085853610,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "d_fact_4",
+   "folder": "factories_4",
+   "panel": "(d) magic-state service",
+   "axis": "factories (135 µs each)",
+   "x": 4,
+   "change": {
+    "factories": 4
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 4,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {},
+   "compile_attempts": 1,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1798574259721346,
+   "runtime_days": 20.8168317097378,
+   "peak_qubits": 15351367,
+   "compiler_runtime_ns": 1798574259721346,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "e_ancbw_x0.8",
+   "folder": "ancilla_bandwidth_x0.8",
+   "panel": "(e) routing and reset",
+   "axis": "ancilla bandwidth (× paper point)",
+   "x": 0.8,
+   "change": {
+    "ancilla_bandwidth": "x0.8"
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 28598170,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "ancilla-headroom": 306342
+   },
+   "compile_attempts": 2,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1373249409836385,
+   "runtime_days": 15.894090391624827,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 1373249409836385,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "a_decbw_7280",
+   "folder": "decoder_bandwidth_7280",
+   "panel": "(a) decoder pool",
+   "axis": "bits/µs per decoder",
+   "x": 7280,
+   "change": {
+    "decoder_bandwidth": 7280
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 7280,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "classical-headroom": 184790
+   },
+   "compile_attempts": 2,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1041904064488795,
+   "runtime_days": 12.059074820472164,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 1041904064488795,
+   "vm_message": null
+  },
+  {
    "sweep_name": "d_fact_14",
    "folder": "factories_14",
    "panel": "(d) magic-state service",
@@ -2374,22 +2639,275 @@
    "peak_qubits": 15657397,
    "compiler_runtime_ns": 1288330968098642,
    "vm_message": null
+  },
+  {
+   "sweep_name": "e_ancbw_x0.9",
+   "folder": "ancilla_bandwidth_x0.9",
+   "panel": "(e) routing and reset",
+   "axis": "ancilla bandwidth (× paper point)",
+   "x": 0.9,
+   "change": {
+    "ancilla_bandwidth": "x0.9"
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 32172941,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "ancilla-headroom": 368659
+   },
+   "compile_attempts": 2,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1258558826864842,
+   "runtime_days": 14.56665308871345,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 1258558826864842,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "d_fact_21",
+   "folder": "factories_21",
+   "panel": "(d) magic-state service",
+   "axis": "factories (135 µs each)",
+   "x": 21,
+   "change": {
+    "factories": 21
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 21,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {},
+   "compile_attempts": 1,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1243245407416330,
+   "runtime_days": 14.389414437689005,
+   "peak_qubits": 16869693,
+   "compiler_runtime_ns": 1243245407416330,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "e_pargates_x0.76",
+   "folder": null,
+   "panel": "(e) routing and reset",
+   "axis": "gates in flight (× paper point)",
+   "x": 0.76,
+   "change": {
+    "max_parallel_gates": "x0.76"
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 6792065,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "gate-headroom": 35327
+   },
+   "compile_attempts": 2,
+   "verdict": "VM_REFUSED_REPLAN_REFUSED",
+   "refusal": "first plan: VM `max_parallel_gates: reservation 6827392 exceeds limit 6792065`; re-plan with {'gate-headroom': 35327}: compiler one operation demands 94640 of max_parallel_gates, above the machine's 73666",
+   "compiler_runtime_ns": 2588861067598141
+  },
+  {
+   "sweep_name": "d_fact_42",
+   "folder": "factories_42",
+   "panel": "(d) magic-state service",
+   "axis": "factories (135 µs each)",
+   "x": 42,
+   "change": {
+    "factories": 42
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 42,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "decoder-headroom": 74
+   },
+   "compile_attempts": 2,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1229886185045626,
+   "runtime_days": 14.234793808398448,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 1229886185045626,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "e_pargates_x0.8",
+   "folder": "gates_in_flight_x0.8",
+   "panel": "(e) routing and reset",
+   "axis": "gates in flight (× paper point)",
+   "x": 0.8,
+   "change": {
+    "max_parallel_gates": "x0.8"
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 7149542,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "gate-headroom": 89268
+   },
+   "compile_attempts": 3,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1893342621290414,
+   "runtime_days": 21.91368774641683,
+   "peak_qubits": 14516087,
+   "compiler_runtime_ns": 1893342621290414,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "d_fact_56",
+   "folder": "factories_56",
+   "panel": "(d) magic-state service",
+   "axis": "factories (135 µs each)",
+   "x": 56,
+   "change": {
+    "factories": 56
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 56,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8936928,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "decoder-headroom": 74
+   },
+   "compile_attempts": 2,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1229886185045626,
+   "runtime_days": 14.234793808398448,
+   "peak_qubits": 17737805,
+   "compiler_runtime_ns": 1229886185045626,
+   "vm_message": null
+  },
+  {
+   "sweep_name": "e_pargates_x0.9",
+   "folder": "gates_in_flight_x0.9",
+   "panel": "(e) routing and reset",
+   "axis": "gates in flight (× paper point)",
+   "x": 0.9,
+   "change": {
+    "max_parallel_gates": "x0.9"
+   },
+   "machine": {
+    "qubits": 19248768,
+    "decoders": 12276,
+    "factories": 28,
+    "classical_data_bandwidth": 17873856,
+    "qubit_routing_bandwidth": 1862784,
+    "ancilla_bandwidth": 35747712,
+    "max_parallel_gates": 8043235,
+    "decoder_bandwidth": 728,
+    "gate1q_ns": 25,
+    "gate2q_ns": 50,
+    "measure_ns": 550,
+    "reset_ns": 250,
+    "route_latency_ns": 100,
+    "decoder_latency_ns": 10000,
+    "magic_state_latency_ns": 135000,
+    "pauli_frame_update_ns": 40,
+    "decoder_window_rounds": 10
+   },
+   "headroom": {
+    "gate-headroom": 89373
+   },
+   "compile_attempts": 2,
+   "verdict": "RESOURCE_VALIDATED",
+   "runtime_ns": 1281936947495274,
+   "runtime_days": 14.837233188602708,
+   "peak_qubits": 16435637,
+   "compiler_runtime_ns": 1281936947495274,
+   "vm_message": null
   }
  ],
- "pending": [
-  "d_fact_2",
-  "e_reset_1000",
-  "a_decbw_2912",
-  "c_frame_1000",
-  "d_fact_4",
-  "e_ancbw_x0.8",
-  "a_decbw_7280",
-  "e_ancbw_x0.9",
-  "d_fact_21",
-  "e_pargates_x0.76",
-  "d_fact_42",
-  "e_pargates_x0.8",
-  "d_fact_56",
-  "e_pargates_x0.9"
- ]
+ "pending": []
 }

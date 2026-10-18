@@ -180,12 +180,5 @@
   "rule": "in flight: tell formalrv-47 before editing these modules' statements; landed together with formalrv-b2's stages in one fast-forward",
   "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/FullState/Lookup/{LoadedRow,LoadedCall}.lean, FormalRV/Audit/GidneyEkera2021/Semantic/FullState/ModExp/{MultiplyAddWords,MultiplyAddCall}.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/Lookup/LookupAddLoaded.lean, FormalRV/Audit/CainXu2026/Semantic/FullState/ModExp/MultiplyAdd.lean",
   "since": "2026-10-12"
- },
- {
-  "session": "GE2021 sensitivity study, 2026-10-15 (continues formalrv-92's gap-study lane)",
-  "lane": "GE2021 paper point and machine-parameter sensitivity with the admission-control compiler: the paper point (title machine, the 23 options plus distance-loops and call-ranges, compiler 5d5a84ae) replaces the root GE2021.sysprog after its VM verdict (owner decision 2026-10-15; formalrv-92's hand-off of 2026-10-08), then the sweep along the six service axes of the ResourceVC sensitivity figure as point folders",
-  "rule": "in flight: do not move, rename or delete",
-  "paths": "FormalRV/Audit/GidneyEkera2021/GE2021.sysprog, FormalRV/Audit/GidneyEkera2021/{README.md,Resource/README.md}, FormalRV/Audit/GidneyEkera2021/Semantic/Compilation/StochasticSuccess.lean, FormalRV/Audit/GidneyEkera2021/Resource/{Sensitivity,Tools/gap_study}/**, FormalRV/Audit/GidneyEkera2021/Resource/Reports/{GapStudy_2026_10_08,PaperPoint,SENSITIVITY_2026_10_15.md}/**, scripts/regenerate_paper_listings.py (the GE2021 entry)",
-  "since": "2026-10-15"
  }
 ]
