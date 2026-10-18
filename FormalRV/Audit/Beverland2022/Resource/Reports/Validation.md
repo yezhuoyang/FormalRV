@@ -1,7 +1,14 @@
-# Validation status — 2026-10-17
+# Validation status — 2026-10-18
 
 The target is the gate-based nanosecond, physical-error `10^-4` RSA-2048 point of
 [2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). The audit is incomplete.
+
+The current executable checkpoint carries the actual authored program through
+scoped private-ancilla synthesis to ordinary surface-code QEC. It introduces no
+new syntax and does not establish the paper's PSSPC packing or a resource-VM
+verdict. Further whole-algorithm proof work is deferred while the executable
+interfaces are tested; the joint Lean receipt below remains the previous proof
+checkpoint.
 
 | Check | Result and scope |
 |---|---|
@@ -39,11 +46,12 @@ include spelling left the generated QPPM byte-identical; QEC input and output ar
 `LeanSourceCheck.log` records the fresh source recheck after that path correction:
 exit 0, no Lean diagnostics, with all three source-definition equalities checked again.
 
-Required next work: instantiate a justified full arithmetic input; complete the top-level
-semantic composition; implement and validate PSSPC Clifford elimination and packing;
-bind factory supply, physical scheduling, classical services, and error budgets; then
-compile a system listing and run the resource VM. Successful component generation does
-not close any of those gaps by itself.
+Required executable work: complete PSSPC Clifford elimination and packing;
+bind factory supply, physical scheduling, classical services and error budgets;
+instantiate justified arithmetic inputs; then compile a system listing and run
+the resource VM. Top-level semantic composition and the new compiler-refinement
+proofs remain separate open obligations. Successful component generation does
+not close those gaps by itself.
 
 ## Logical proof checkpoint
 
@@ -118,8 +126,7 @@ placed ahead of the audited sources.
 
 ## Physical transformation checkpoint
 
-The physical transformation tests and generated-stage results below are retained
-from the earlier checkpoint; they were not rerun for this Lean proof checkpoint.
+The physical transformation and generated stages below were rerun on 2026-10-18.
 
 The [PSSPC implementation](../Inputs/PSSPC/README.md) transforms the full authored
 parametric source using the existing languages and signed Pauli algebra. It
@@ -132,13 +139,36 @@ unresolved interfaces; these are syntactic counts, not RSA execution counts.
 Strict mode refuses this remainder. The retained stages use the explicitly named
 boundary-materialization mode.
 
-All 8,974 signed-frame, branch-amplitude, scope and negative-control checks pass,
-including zero-based synthesis workspaces through both existing allocators.
-Exact QPPM regeneration passes. Ordinary distance-13 QEC generation produces
-1,597,550 bytes with 116 outstanding layout obligations and seven quantified
-table preconditions not carried into QEC. The existing conditional/AutoCCZ
-proof boundary also remains. The system compiler refuses the missing `react`
-input; no system listing or VM verdict is produced.
+All 49,377 signed-frame, branch-amplitude, ordered-word, scope and negative-control
+checks pass. The scoped synthesis mode replaces the private-ancilla request with
+an ordered loop over the existing certified Clifford/T word policy. Both
+allocators preserve the live target when literal preparation slots are disjoint;
+symbolic/overlapping writes and unknown calls remain conservative. The shared
+[source-effect tests](SourceEffectsTests.log) check preparation widths, loop
+boundaries and inherited allocation depth. The new per-slot admission and
+selector traversal are executable extensions, not covered by the existing
+whole-namespace Lean effect certificate.
+The adjacent parent-scope, runtime-guard, recursive-choice and scalar-admission
+regressions also pass. Repeated imports are checked at zero, one, two and four
+trips through both allocators, including exact placement/depth and an actual
+overwrite refusal; all 2,340 existing relocation cases pass.
+
+Exact QPPM regeneration passes. The generated scoped stage is 1,790,050 bytes;
+ordinary distance-13 QEC generation produces 11,477,424 bytes with 124 outstanding
+layout obligations and seven rich table predicates not carried through the
+current expression projection. Bounded quantification itself is supported.
+Program-level source assumptions still have no QEC carrier. The existing
+conditional/AutoCCZ proof boundary also remains. The system compiler refuses
+the missing `react` input; no system listing or VM verdict is produced.
+
+The word policy intentionally truncates depth zero and depths greater than 32;
+its source error-budget obligation remains explicit. Resource counters sum
+alternative primitive items and outcome branches conservatively. These results
+must not be interpreted as the paper's sampled trace or exact resource cost.
+The minimal [partial-input contract probe](PublicRequires.log) supplies only
+`bits=2048`; its unresolved conditions are diagnostic, not a complete use of all
+public evidence or a paper-point instantiation. It checks only predicates that
+survived into QEC and cannot certify dropped source assumptions.
 
 The public Appendix D description uses selected measurement outcomes to expose
 dynamic layers. Its sampled outcome trace is unavailable in the retained public

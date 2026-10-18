@@ -62,4 +62,77 @@ let () =
     require "existing source record identity survives lowering"
       (List.exists(function Sysc_ir.Parity(_,_,_,_,Sysc_ir.BS(Qppm_ast.C,Gexpr.Lit 29),_)->true|_->false)
         (Sysc_ir.ops_of unit_.ubody));
+    let open Qppm_ast in
+    let destination={creg=M;cidx=Gexpr.Add(Gexpr.Var "record_base",Gexpr.Var "vertex")} in
+    let mixed=MeasP([{qubit=Gexpr.Lit 7;kind=Y;reg=Q;sel=None};
+      {qubit=Gexpr.Lit 7;kind=Y;reg=Anc;sel=None}],destination) in
+    let placement=[{P.register=Q;index=7;logical=0};{P.register=Anc;index=7;logical=h}] in
+    let placed,physical,_=P.lower_measp_placed ~name:"ExplicitEnginePlacement" ~rounds:2
+      ~physical_base:103 ~blocks:1 ~placement c mixed in
+    require "Q and Anc with equal indices remain distinct source cells"
+      (placed.logical={Code.negative=false;sites=[0,Code.PY;h,Code.PY]});
+    require "symbolic result expression and M register preserved exactly"
+      (List.exists(function Sysc_ir.Parity(_,_,_,_,Sysc_ir.BS(M,e),_)->e=destination.cidx|_->false)
+        (Sysc_ir.ops_of physical.ubody));
+    require "symbolic result variables are explicit unit formals"
+      (physical.uformals=["record_base";"vertex"]);
+    let bound=Sysc_opt.subst_prog ["record_base",Gexpr.Lit 11;"vertex",Gexpr.Lit 7]physical.ubody in
+    require "helper argument named vertex does not capture the parity-family binder"
+      (List.exists(function
+        | Sysc_ir.Parity("vertex",_,_,[Sysc_ir.BI(_,e,_)],Sysc_ir.BS(M,Gexpr.Lit 18),_)->
+            List.mem "vertex" (Sysc_ir.expr_vars e)
+        | _->false)(Sysc_ir.ops_of bound));
+    require "explicit placement preserves physical rows"
+      (List.concat_map Sysc_ir.op_qubits(Sysc_ir.ops_of physical.ubody)=
+        List.concat_map Sysc_ir.op_qubits(Sysc_ir.ops_of unit_.ubody));
+    let lower placement ast=ignore(P.lower_measp_placed ~name:"RejectedPlacement" ~rounds:2
+      ~physical_base:103 ~blocks:1 ~placement c ast) in
+    rejects "missing engine placement fails closed" (fun()->lower [List.hd placement] mixed);
+    rejects "two source registers cannot alias one physical logical slot" (fun()->
+      lower [{P.register=Q;index=7;logical=0};{P.register=Anc;index=7;logical=0}] mixed);
+    rejects "duplicate placement source keys fail closed" (fun()->lower (List.hd placement::placement) mixed);
+    rejects "placement outside the declared block fails closed" (fun()->
+      lower [{P.register=Q;index=7;logical=0};{P.register=Anc;index=7;logical=c.k}] mixed);
+    rejects "record-selected factors are not silently measured unconditionally" (fun()->
+      lower placement (MeasP([{qubit=Gexpr.Lit 7;kind=Y;reg=Q;sel=Some destination}],destination)));
+    rejects "symbolic quantum operands still need a concrete allocation" (fun()->
+      lower placement (MeasP([{qubit=Gexpr.Var "q";kind=Y;reg=Q;sel=None}],destination)));
+    require "record-band expressions cannot leak into physical destination indices"
+      (try lower placement(MeasP([{qubit=Gexpr.Lit 7;kind=Y;reg=Q;sel=None}],
+         {destination with cidx=Gexpr.RecBand(Gexpr.Lit 0,Gexpr.Lit 1,Gexpr.Lit 1)}));false
+       with Gexpr.Refused _->true);
     Printf.printf "GB%d packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed\n%!" c.n)distances
+
+let () =
+  let open Qppm_ast in
+  let open Gexpr in
+  let destination={creg=C;cidx=Add(Var "cb",Var "i")} in
+  let factor={qubit=Var "i";kind=Z;reg=Anc;sel=Some {creg=M;cidx=Var "m"}} in
+  let measure=MeasP([factor],destination) in
+  let file={empty_file with
+    gadgets=[{gname="reachable";gparams=["cb"];gbody=ForRange("i",Lit 0,Lit 8,
+      CondNot(destination,App(measure,Call("leaf",[Var "i"],MapShift(Lit 9)))))};
+      {gname="leaf";gparams=["i"];gbody=Ite(PIsZero(Var "i"),measure,Nop)};
+      {gname="unused";gparams=[];gbody=measure}];
+    prog_body=Some(Call("reachable",[Lit 23],MapId))} in
+  let frontier=P.measurement_frontier file in
+  require "inventory covers every declaration, not one representative call"
+    (List.length frontier.measurements=3 && List.length frontier.calls=2);
+  require "inventory matches existing independent AST census"
+    (List.length frontier.measurements=(census_file file).c_measp);
+  require "static reachability is distinguished from all declaration coverage"
+    (frontier.reachable_units=["leaf";"program";"reachable"] && frontier.missing_callees=[]);
+  let first=List.hd frontier.measurements in
+  require "loop and negated source-record context retained" (List.length first.context=2);
+  require "selected quantum operand and exact result destination retained"
+    (first.factors=[factor] && first.destination=destination);
+  require "all independent missing adapter requirements retained"
+    (first.requirements=["symbolic-logical-operands";"record-selected-factors";
+      "ancilla-engine-placement-not-supplied"]);
+  require "call map and actual arguments retained"
+    (List.exists(fun(c:P.call_site)->c.callee="leaf" && c.arguments=[Var "i"] && c.map=MapShift(Lit 9))frontier.calls);
+  let missing=P.measurement_frontier {file with prog_body=Some(Call("absent",[],MapId))} in
+  require "missing reachable callee is explicit" (missing.missing_callees=["absent"]);
+  rejects "duplicate source definitions cannot produce a misleading inventory" (fun()->
+    ignore(P.measurement_frontier {file with gadgets=List.hd file.gadgets::file.gadgets}));
+  Printf.printf "Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed\n%!"

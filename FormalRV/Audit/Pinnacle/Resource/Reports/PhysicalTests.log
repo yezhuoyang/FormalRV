@@ -1,0 +1,21 @@
+Captured verbatim stdout from exec session 53631, exit code 0.
+Command: compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/pinnacle_pauli_cases.exe --full
+GB126 arbitrary Pauli 0: 1 seed gadgets, 10 merged vertices, 15 edges, 283 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 1: 2 seed gadgets, 19 merged vertices, 40 edges, 333 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 2: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 3: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 arbitrary Pauli 4: 4 seed gadgets, 36 merged vertices, 90 edges, 433 physical qubits; signed parity, codespace and spectator recovery passed
+GB126 packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed
+GB254 arbitrary Pauli 0: 1 seed gadgets, 16 merged vertices, 28 edges, 565 physical qubits; signed parity, codespace and spectator recovery passed
+GB254 arbitrary Pauli 1: 2 seed gadgets, 31 merged vertices, 72 edges, 653 physical qubits; signed parity, codespace and spectator recovery passed
+GB254 arbitrary Pauli 2: 4 seed gadgets, 56 merged vertices, 160 edges, 829 physical qubits; signed parity, codespace and spectator recovery passed
+GB254 arbitrary Pauli 3: 4 seed gadgets, 57 merged vertices, 160 edges, 829 physical qubits; signed parity, codespace and spectator recovery passed
+GB254 arbitrary Pauli 4: 4 seed gadgets, 62 merged vertices, 160 edges, 829 physical qubits; signed parity, codespace and spectator recovery passed
+GB254 packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed
+GB510 arbitrary Pauli 0: 1 seed gadgets, 26 merged vertices, 49 edges, 1119 physical qubits; signed parity, codespace and spectator recovery passed
+GB510 arbitrary Pauli 1: 2 seed gadgets, 51 merged vertices, 124 edges, 1269 physical qubits; signed parity, codespace and spectator recovery passed
+GB510 arbitrary Pauli 2: 4 seed gadgets, 102 merged vertices, 274 edges, 1569 physical qubits; signed parity, codespace and spectator recovery passed
+GB510 arbitrary Pauli 3: 4 seed gadgets, 94 merged vertices, 274 edges, 1569 physical qubits; signed parity, codespace and spectator recovery passed
+GB510 arbitrary Pauli 4: 4 seed gadgets, 92 merged vertices, 274 edges, 1569 physical qubits; signed parity, codespace and spectator recovery passed
+GB510 packed adjacent blocks and parsed MeasP -> physical placement/record adapter passed
+Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing dependencies passed

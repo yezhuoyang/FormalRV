@@ -2,13 +2,14 @@ open Formalrv_compile
 
 let () = try
   let source=ref "" and report_path=ref "" and output=ref ""
-  and materialize=ref false and check=ref false in
+  and materialize=ref false and check=ref false and scoped_synthesis=ref false in
   Arg.parse ["--report",Arg.Set_string report_path,"write the transformation report";
     "-o",Arg.Set_string output,"generated QPPM stage";
     "--materialize-boundaries",Arg.Set materialize,"retain explicitly reported unresolved Cliffords";
+    "--scoped-synthesis",Arg.Set scoped_synthesis,"execute certified rotation words on each private synthesis ancilla";
     "--check",Arg.Set check,"compare the existing generated stage exactly"]
     (fun path -> if !source<>"" then failwith "exactly one source is required" else source:=path)
-    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--check]";
+    "prepare_beverland_psspc SOURCE.prog --report REPORT.json [-o OUTPUT.qppm] [--materialize-boundaries] [--scoped-synthesis] [--check]";
   let source= !source and report_path= !report_path in
   if not (Filename.check_suffix source ".prog") then failwith "expected a .prog source";
   if report_path="" then failwith "--report is required";
@@ -16,7 +17,7 @@ let () = try
   let source_before=Artifact_io.read_file source in
   let expanded_before=Progc.load_prog source in
   let target_before=if !output="" then None else Artifact_io.read_optional !output in
-  let result,contents=Beverland_psspc.compile source in
+  let result,contents=Beverland_psspc.compile ~scoped_synthesis:!scoped_synthesis source in
   if Progc.load_prog source<>expanded_before then failwith "source include closure changed";
   let fields=match Beverland_psspc.report_json result with `Assoc fields -> fields
     | _ -> assert false in

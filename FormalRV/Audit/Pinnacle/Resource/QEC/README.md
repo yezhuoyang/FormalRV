@@ -22,7 +22,31 @@ Physical extraction reuses `Sysc_expand.check_circuit`. Existing C2 symbolic sta
 
 `pinnacle_pauli.ml` now composes up to four shifted seeds per active block into an arbitrary logical Pauli measurement, including Y and negative operators. [LogicalPaulis.json](LogicalPaulis.json) records representative complete units for d10/d16/d24 and the direct data-readout node taken from the installed `Pinnacle.qppm`, with its joined-source fingerprint and explicit grounding. The construction bridges before merging pairs of X checks, pairs of Z checks, and a remaining X/Z pair at each overlapping physical site. Parallel edges and loops remain in the physical graph. Signed equivalence against the declared logical basis is checked modulo the positive parent stabilizer group. The same complete physical-unit checker and split recovery cover the contracted graph; no second circuit evaluator is introduced. Adjacent active blocks retain their L-then-R logical ordering. Four gadgets on one block occupy 433, 829 and 1569 physical qubits respectively; adding the reserved external bridge gives the published 452, 860 and 1620 processing-block budgets.
 
-The existing `MeasP` AST has a direct adapter for grounded data operands, explicit logical and physical bases, and consecutive active processing blocks. It preserves the source `c` or `m` destination. Unplaced engine ancillas, record-selected operands and inactive intervening blocks are refused. This adapter is a physical backend entry point; it does not yet lower the complete Pinnacle program or emit an admitted paper System stage.
+The existing `MeasP` AST has a direct adapter for grounded operands, explicit
+physical bases and consecutive active processing blocks. A caller-supplied,
+injective placement can bind distinct `Q` and `Anc` cells to distinct logical
+labels; this does not supply their preparation or engine protocol. Symbolic `c`
+or `m` destinations retain their expression and become helper formals. Missing,
+aliased or out-of-range placements, record-selected operands and inactive
+intervening blocks are refused. Regression tests also check that substitution of
+a destination parameter does not capture the physical parity loop's binder.
+This is a physical backend entry point, not a full paper System stage.
+
+The 2026-10-18 receipt includes a complete static inventory of the installed
+5,001,542-byte QPPM stage: 48 gadget declarations, 23 syntactically reachable
+units including the program, 163 calls and 1,821 Pauli-measurement sites. The
+measurement total agrees with the existing independent AST census. Of those
+sites, 1,690 contain symbolic quantum operands, 1,770 require ancilla/engine
+placement and 909 require data placement; the categories overlap. Controls,
+call arguments, mappings and record destinations are retained at each site.
+All declarations are inspected, including those outside the syntactically
+reachable set; loops and both parameter branches are visited structurally.
+These are not dynamic operation counts or a claim of physical coverage.
+The source also contains 881 YPlus preparations, four T preparations and two
+symbolic rotations whose full GB implementation remains open. The actual
+`gQftStage` readout now retains `c[mb]` symbolically, with `mb` a helper formal;
+its 560 physical check rows still pass. Full distance-10/16/24 physical cases
+and placement/record negative controls pass after this change.
 
 Single-seed expansion certificates and the two-component bridge argument do not establish full boundary expansion one for an arbitrary longer chain. Before contraction, a four-component chain cut containing its first two components has only `w` boundary edges and `2w` vertices on each side. The checker instead establishes the weaker bound `boundary >= min(side size, complement size, d)`: cyclic graph isomorphisms transport the exhaustively checked single-seed cuts; a finite dynamic program checks the chain's cut-size lower bound for every total size; vertex contraction preserves the bound. Connecting this bound to the merged code's distance still needs a separate theorem. The receipt therefore does **not** certify distance preservation or refute the paper's claimed distance. Ideal signed parity and recovery are checked separately.
 

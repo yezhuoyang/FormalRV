@@ -63,9 +63,86 @@ let port_return_controls () =
     ["T",1; "Y+",1; "CCZ",3];
   print_endline "recursive port returns: 15 parsed delivery/guard/partial-overwrite controls passed"
 
+let literal_port_controls () =
+  let open Gexpr in
+  let open Qppm_ast in
+  let calls=Qppm_effects.lookup ["readOnly",Qppm_effects.empty;
+    "writesPorts",{Qppm_effects.empty with ports=true}] in
+  let may target body=(Qppm_effects.body ~port:target calls body).ports in
+  List.iter(fun(species,width)->
+    let preparation=PrepMagic(species,Lit 7) in
+    for target=0 to 17 do
+      require "literal preparation footprints match actual species widths"
+        (may (Lit target) preparation=(target>=7 && target<7+width))
+    done) [TState,1;YPlus,1;CczState,3;AutoCczState,9];
+  let temporary=PrepMagic(TState,Lit 2) in
+  List.iter(fun body->require "structural union preserves an untouched literal port"
+    (not(may (Lit 0) body))) [temporary;
+    App(temporary,PrepMagic(YPlus,Lit 4));
+    Ite(PNonzero(Var "n"),temporary,PrepMagic(CczState,Lit 3));
+    Cond({creg=M;cidx=Lit 0},temporary);CondNot({creg=M;cidx=Lit 0},temporary);
+    ForRange("i",Lit 0,Var "n",temporary);ForRangeH("i",Lit 0,Var "n",temporary);
+    ForRangeDown("i",Var "n",temporary);Embed(Var "n",temporary)];
+  List.iter(fun body->require "possible alias remains a write barrier"
+    (may (Lit 0) body)) [PrepMagic(TState,Var "x");
+    Ite(PNonzero(Var "n"),temporary,PrepMagic(YPlus,Lit 0));
+    Call("unknown",[],MapId);Call("writesPorts",[],MapShift(Lit 100))];
+  require "symbolic imported ports remain conservative" (may (Var "x") temporary);
+  require "unsupported table-maximum image remains a conservative write"
+    (may (Lit 0) (PrepMagic(TState,TableMax("slots",Var "n"))));
+  require "checked port-free calls preserve the port without argument substitution"
+    (not(may (Lit 0) (Call("readOnly",[Var "x"],MapShift(Lit 100)))));
+  let sample target upper preparation =
+    Qppm_parse.parse_file(Printf.sprintf
+      "params n, x\ncode surface d=1\nprogram[q: 1, c: 1]:\n  prepare |T> -> anc[%s]\n  for 0 <= j < %s:\n    frame Z anc[%s]\n    %s\n"
+      target upper target preparation) in
+  List.iter(fun lower ->
+    List.iter(fun(target,upper,preparation,expected)->
+      let accepted=try (lower (Code.of_name "surface" 1)
+        (sample target upper preparation)).Rules1.refusals=[]
+        with Rules1.Refuse1 _ -> false in
+      require "literal loop admission preserves only provably untouched imports"
+        (accepted=expected))
+      ["0","n","prepare |T> -> anc[2]",true;
+       "0","n","prepare |T> -> anc[0]",false;
+       "2","n","prepare |CCZ> -> anc[0]",false;
+       "8","n","prepare |AutoCCZ> -> anc[0]",false;
+       "0","n","prepare |T> -> anc[x]",false;
+       "x","n","prepare |T> -> anc[2]",false;
+       "0","0","prepare |T> -> anc[0]",true;
+       "0","1","prepare |T> -> anc[0]",true;
+       "0","2","prepare |T> -> anc[0]",false;
+       "0","2","prepare |T> -> anc[2]",true]
+  ) [(fun code source->Rules1.compile code source);
+     (fun code source->Lower_passes.compile code source)];
+  (* Keeping the original allocation depth is essential: the inherited target
+     cannot become a destructive readout just because a temporary is local. *)
+  let before= !(Optional_passes.dead_port_read.cell) in
+  Fun.protect ~finally:(fun()->Optional_passes.dead_port_read.cell:=before) (fun()->
+    Optional_passes.dead_port_read.cell:=true;
+    let source=Qppm_parse.parse_file
+      "params n\ncode surface d=1\nprogram[q: 1, c: 1]:\n  prepare |T> -> anc[0]\n  for 0 <= j < n:\n    measure X anc[0] -> m[0]\n    frame Z anc[0]\n    prepare |Y+> -> anc[2]\n    measure X anc[2] -> m[1]\n" in
+    List.iter(fun lower ->
+      let result=lower (Code.of_name "surface" 1) source in
+      require "untouched imported port remains reusable with dead-port-read enabled"
+        (result.Rules1.refusals=[]);
+      let reads=ref [] in
+      let rec walk = function
+        | Qec_ast.Stmt(Qec_ast.MeasLogical(f,_))->reads:=f::!reads
+        | Qec_ast.Seq(a,b)->walk a;walk b
+        | Qec_ast.ForRange(_,_,_,b) | Qec_ast.Guard(_,b)->walk b
+        | _->() in
+      walk result.file.body;
+      require "only the current-trip temporary receives destructive readout"
+        (List.length !reads=1 && List.for_all(fun f->f.Qec_ast.bound_depth>0) !reads)
+    ) [(fun code source->Rules1.compile code source);
+       (fun code source->Lower_passes.compile code source)]);
+  print_endline "literal port effects: preparation widths, unknown/call barriers, loop admission and inherited lifetime passed"
+
 let controls () =
   return_controls ();
   port_return_controls ();
+  literal_port_controls ();
   let positive = source "EffectLoop" in
   let table = Qppm_effects.infer positive.gadgets in
   require "callee preserves ports and c" (Qppm_effects.lookup table "touch" =

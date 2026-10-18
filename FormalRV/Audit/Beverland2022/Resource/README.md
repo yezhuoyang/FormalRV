@@ -15,3 +15,22 @@ Missing algorithm instance parameters and machine services remain explicit. The 
 cost equations can be replayed separately as an aggregate model, but that would not bind
 the equations to this executable source or provide a VM certificate. No such equivalence
 is claimed here.
+
+## Language and full-stack execution
+
+The executable audit currently distinguishes these boundaries. Successful
+logical expression alone does not establish full-stack support.
+
+| Boundary exercised by the actual source | Finding |
+|---|---|
+| Recycled exponent wires, conditional feedback and scoped helper ancillas | Expressed in the existing source and logical syntax |
+| PSSPC frame elimination | Strict compilation refuses 90 remaining static data-quarter sites in 13 bodies; recursion and conditional frame transport remain backend work |
+| Private-ancilla rotation synthesis | The scoped path executes the existing certified word policy on a live private ancilla and reaches QEC; literal disjoint-write analysis fixes the loop-entry blocker, with formal certification of the refinement still open |
+| QEC contract transport | Bounded quantification works; richer table arithmetic is not fully projected, and arbitrary program-level assumptions have no QEC carrier |
+| Published inputs and machine services | Public-only contract checking leaves unresolved conditions; System lowering refuses the missing reaction-time input |
+| Paper resource result | No admitted full System listing or resource-VM verdict |
+
+These tests identify compiler and contract-interface work without establishing
+a need for new language syntax. The missing original trace, algorithm parameters
+and machine services remain evidence gaps. See [validation](Reports/Validation.md)
+for reproducible checks and the distinction between executable tests and proofs.

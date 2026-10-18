@@ -24,3 +24,21 @@ dune exec analysis/system_sensitivity/export_pinnacle.exe -- ../FormalRV/Audit/P
 ```
 
 The checks cover the five published processing-block sizes, distinct processing/engine code distances, factory cycle duration, ten subroutine rows, memory-sharing and batch boundaries, prime-count rounding, stable small-error evaluation, invalid-input rejection and a published equation discrepancy. See the [system obligations](System/README.md) and [hardware ledger](Inputs/Hardware/README.md) for the remaining connections. There is no full-program VM verdict in this branch.
+
+## Language and full-stack execution
+
+| Boundary exercised by the actual source | Finding |
+|---|---|
+| Serial arithmetic, compact measured lookup and Jones helper | Expressed with existing source and logical syntax |
+| Actual GB code families and ideal Pauli measurement | Existing code declarations and physical instructions suffice for checked components |
+| Logical operands and record destinations | Explicit Q/Anc placements and symbolic C/M destinations can be preserved; full architecture placement, selected operands and transport remain integration work |
+| Shared engine and maintained memory | The detached encoded-state factory interface does not describe resident states inside a shared GB block; a service/ownership interface remains to be resolved |
+| Timing model | A deterministic VM bound does not certify expected time under stochastic rejection/retry |
+| Paper resource result | No complete QEC/System listing or resource-VM verdict |
+
+The [source-linked QEC receipt](QEC/LogicalPaulis.json) inventories the complete
+installed logical stage and identifies the remaining integration requirements.
+Its static site counts are not executed gate counts or physical coverage. These
+findings test both implementation support and the adequacy of the layer interfaces;
+they do not yet establish that the complete paper fits the current language stack.
+No syntax extension has been introduced.

@@ -1,26 +1,87 @@
 open Formalrv_compile
-let source_readout path =
-  let text=Artifact_io.read_file path in
-  let file=Qppm_parse.parse_file text in
-  let gadget=match Qppm_ast.find_gadget file "gQftStage" with Some g->g
-    | None->invalid_arg "Pinnacle stage has no gQftStage" in
-  let rec find = function
-    | Qppm_ast.MeasP(fs,_) as p when List.for_all(fun(f:Qppm_ast.pfactor)->f.reg=Qppm_ast.Q)fs->Some p
-    | Qppm_ast.App(a,b)->(match find a with Some _ as p->p|None->find b)
-    | _->None in
-  let source=match find gadget.gbody with Some p->p|None->invalid_arg "Pinnacle gQftStage has no direct data readout" in
-  let bindings=["base",7;"k",0;"mb",29] in
+module P = Pinnacle_pauli
+let strings xs=`List(List.map(fun s->`String s)xs)
+let expression e=`String(Prog.pretty e)
+let record (s:Qppm_ast.csite)=`Assoc["register",`String(Qppm_ast.creg_pretty s.creg);"index",expression s.cidx]
+let factor (f:Qppm_ast.pfactor)=`Assoc[
+  "register",`String(Qppm_ast.preg_pretty f.reg);"index",expression f.qubit;
+  "axis",`String(Qppm_ast.pkind_pretty f.kind);
+  "selector",(match f.sel with None->`Null|Some s->record s)]
+let counts xs=`Assoc(List.map(fun(k,n)->k,`Int n)xs)
+
+let source_frontier path text file (frontier:P.measurement_frontier) =
+  let count requirement=List.fold_left(fun n (s:P.measurement_site)->
+    n+if List.mem requirement s.requirements then 1 else 0)0 frontier.measurements in
+  let requirements=List.concat_map(fun(s:P.measurement_site)->s.requirements)frontier.measurements
+    |> List.sort_uniq compare in
+  let measured=List.length frontier.measurements in
+  let census=Qppm_ast.census_file file in
+  if measured<>census.c_measp then failwith "Pinnacle full-stage measurement inventory disagrees with AST census";
+  `Assoc[
+    "program",`String path;"program_joined_bytes",`Int(String.length text);
+    "program_joined_md5",`String(Digest.to_hex(Digest.string text));
+    "scope",`String "Every parsed declaration and program body, both parameter branches, every loop body once; call graph is syntactic. Counts are static AST sites, not dynamic operations, logical cost, physical coverage or a VM result.";
+    "program_parameters",strings file.Qppm_ast.params;
+    "source_witness",(match file.witness_decl with None->`Null|Some xs->counts xs);
+    "source_data_width",(match file.prog_qubits with None->`Null|Some e->expression e);
+    "source_record_width",(match file.prog_bits with None->`Null|Some e->expression e);
+    "all_ast_nodes_by_constructor",counts frontier.nodes;
+    "measp_sites",`Int measured;
+    "independent_ast_census_measp_sites",`Int census.c_measp;
+    "requirements_by_measp_site",counts(List.map(fun r->r,count r)requirements);
+    "syntactically_reachable_units",strings frontier.reachable_units;
+    "missing_reachable_callees",strings frontier.missing_callees;
+    "units",`List(List.map(fun(g:Qppm_ast.gadget)->`Assoc[
+      "name",`String g.gname;"parameters",strings g.gparams;
+      "syntactically_reachable",`Bool(List.mem g.gname frontier.reachable_units);
+      "measp_sites",`Int(List.fold_left(fun n(s:P.measurement_site)->n+if s.owner=g.gname then 1 else 0)0 frontier.measurements)])file.gadgets);
+    "measurements",`List(List.map(fun(s:P.measurement_site)->`Assoc[
+      "unit",`String s.owner;"preorder_node",`Int s.ordinal;
+      "enclosing_controls",strings s.context;
+      "factors",`List(List.map factor s.factors);"destination",record s.destination;
+      "requirements",strings s.requirements])frontier.measurements);
+    "calls",`List(List.map(fun(c:P.call_site)->`Assoc[
+      "caller",`String c.caller;"preorder_node",`Int c.call_ordinal;
+      "enclosing_controls",strings c.call_context;"callee",`String c.callee;
+      "arguments",`List(List.map expression c.arguments);
+      "data_map",(match c.map with Qppm_ast.MapId->`Assoc["kind",`String "identity"]
+        | Qppm_ast.MapShift e->`Assoc["kind",`String "shift";"offset",expression e])])frontier.calls);
+    "unsupported_full_program_obligations",strings[
+      "Logical Q/Anc locations need an explicit architecture allocation; none is inferred by this inventory";
+      "Symbolic quantum operands and record-selected factors are not lowered by the current GB adapter";
+      "Nonconsecutive active blocks need a disclosed transport/bridge protocol";
+      "Controls, calls, frames, state preparations and rotations are inventoried but not composed into a GB physical program";
+      "Resident shared-block engine and memory access protocols are not implemented by detached encoded-state factory contracts";
+      "No complete paper machine services, noisy decoder or circuit-level fault-tolerance certificate are supplied"];
+    "complete_physical_program",`Bool false;"resource_vm_verdict",`Null]
+
+let source_readout path text (frontier:P.measurement_frontier) =
+  let site=match List.find_opt(fun(s:P.measurement_site)->s.owner="gQftStage" &&
+    s.factors<>[] && List.for_all(fun(f:Qppm_ast.pfactor)->f.reg=Qppm_ast.Q && f.sel=None)s.factors)frontier.measurements with
+    | Some s->s|None->invalid_arg "Pinnacle gQftStage has no direct data readout" in
+  let source=Qppm_ast.MeasP(site.factors,site.destination) in
+  let bindings=["base",7;"k",0] in
   let grounded=List.fold_left(fun p(v,n)->Grid_layers.subst_ast v (Gexpr.Lit n) p)source bindings in
   let t,unit_,rows=Pinnacle_pauli.lower_measp ~name:"PinnacleReadoutMeasurement"
     ~rounds:26 ~logical_base:7 ~physical_base:0 ~blocks:1 (Pinnacle.code 24) grounded in
   `Assoc["program",`String path;"program_joined_md5",`String(Digest.to_hex(Digest.string text));
-    "gadget",`String gadget.gname;"grounding",`Assoc(List.map(fun(v,n)->v,`Int n)bindings);
-    "scope",`String "Actual data-readout MeasP node only; surrounding Clifford preparation, record guards and complete program are not lowered by this receipt";
+    "gadget",`String site.owner;"preorder_node",`Int site.ordinal;
+    "enclosing_controls",strings site.context;
+    "grounding",`Assoc(List.map(fun(v,n)->v,`Int n)bindings);
+    "source_destination",record site.destination;"physical_helper_formals",strings unit_.uformals;
+    "scope",`String "Actual data-readout MeasP node only, with quantum placement grounded and symbolic record destination retained; surrounding Clifford preparation, record guards and complete program are not lowered by this receipt";
     "logical_operator",`String(Code.oper_pretty t.logical);"checked_physical_rows",`Int rows;
     "physical_unit",`String(Sysc_ir.unit_pretty unit_)]
 
 let () =
   if Array.length Sys.argv<>2 && Array.length Sys.argv<>3 then invalid_arg "export_pinnacle_pauli OUTPUT.json [PINNACLE.qppm]";
+  let frontier,readout=if Array.length Sys.argv=3 then begin
+    let path=Sys.argv.(2) in
+    let text=Artifact_io.read_file path in
+    let file=Qppm_parse.parse_file text in
+    let frontier=P.measurement_frontier file in
+    source_frontier path text file frontier,source_readout path text frontier
+  end else `Null,`Null in
   let cases=List.map(fun distance->
     let c=Pinnacle.code distance in
     let logical={Code.negative=true;sites=[0,Code.PY;c.k/2,Code.PY]} in
@@ -34,10 +95,11 @@ let () =
       "distance_thresholded_cut_bound",`String "Every cut has boundary >= min(side size, complement size, parent distance), by checked cyclic graph transport, finite chain-size dynamic programming and contraction";
       "distance_preservation_of_composed_graph",`String "not certified";
       "physical_unit",`String(Sysc_ir.unit_pretty unit_)]) [10;16;24] in
-  let json=`Assoc["schema",`String "pinnacle-arbitrary-pauli-v1";
+  let json=`Assoc["schema",`String "pinnacle-arbitrary-pauli-v2";
     "source",`String "arXiv:2511.15989v1 II.2.2 and arXiv:2602.11457v2 processing blocks";
     "scope",`String "Existing physical IR, ideal codespace input, cycle-compatible decoded readouts; no circuit-noise, real-time decoder, complete engine, full-program or VM theorem";
     "bridge_topology",`String "Explicit chain implementation of the paper's bridging/merging recipe: one perfect matching between adjacent seed gadgets; overlaps contracted after bridging; parallel edges and loops retained";
-    "actual_source_readout",(if Array.length Sys.argv=3 then source_readout Sys.argv.(2) else `Null);
+    "actual_source_frontier",frontier;
+    "actual_source_readout",readout;
     "cases",`List cases] in
   let out=open_out_bin Sys.argv.(1) in Yojson.Safe.pretty_to_channel out json;output_char out '\n';close_out out

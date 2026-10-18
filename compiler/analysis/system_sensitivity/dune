@@ -152,6 +152,7 @@
  (name beverland_psspc_cases)
  (modules beverland_psspc_cases)
  (modes byte exe)
+ (deps (source_tree ../../../FormalRV/Audit/Beverland2022/Beverland2022.qppm))
  (libraries finite_service_sensitivity formalrv_compile))
 
 (executable

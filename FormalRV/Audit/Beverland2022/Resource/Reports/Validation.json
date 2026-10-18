@@ -1,5 +1,5 @@
 {
-  "captured_on": "2026-10-17",
+  "captured_on": "2026-10-18",
   "audit_status": "open_public_evidence_audit",
   "source_scope": "authored parametric GE-based single-piece recycled-window implementation candidate",
   "paper_trace_equivalence": "not established; original Rust/QIR trace unavailable in retained primary sources",
@@ -112,15 +112,33 @@
     "delegated_static_symbolic_rotation_sites": 1,
     "remaining_static_data_quarters": 90,
     "remaining_bodies": 13,
-    "regression_checks_passed": 8974,
-    "qppm_joined_utf8_bytes": 217144,
-    "qppm_md5": "b9af34ec8662f71b27a1016db3404e45",
-    "qec_joined_utf8_bytes": 1597550,
-    "qec_md5": "b02808ed621c0d15cf47da6bac82b66f",
-    "qec_layout_obligations": 116,
+    "regression_checks_passed": 49377,
+    "qppm_joined_utf8_bytes": 1790050,
+    "qppm_md5": "dde98f5b7f05fdca5cebde205ee7b395",
+    "qec_joined_utf8_bytes": 11477424,
+    "qec_md5": "1780a149a6ad2422ccf754b2690b425a",
+    "qec_layout_obligations": 124,
     "quantified_table_preconditions_not_carried_to_qec": 7,
-    "scope": "component branch-amplitude and allocation checks; not a Lean traversal certificate, sampled paper execution, fast-block packing or resource admission",
-    "receipt": "PSSPC.json"
+    "scope": "actual-source scoped primitive synthesis through ordinary QEC, exact regeneration, component and allocation controls; not full PSSPC packing, kernel-certified traversal, sampled paper execution or resource admission",
+    "receipt": "PSSPC.json",
+    "scoped_certified_word_policy": true,
+    "synthesis_mode": "one ordered symbolic position loop on each private ancilla; existing certified word data and syntax",
+    "word_policy_source_sha256": "0f9da4719d881136090b9333a95f293d7decf14a7e4f9402caa72fb18785f260",
+    "error_policy": "depth 0 and depths greater than 32 truncate; source synthesis/truncation error obligation retained",
+    "cost_scope": "conservative sum of alternative primitive items and outcome branches; not sampled paper cost",
+    "new_admission_proof_boundary": "Literal-slot write refinement and selector traversal pass OCaml tests but are not certified by the existing whole-namespace Lean effect theorem",
+    "source_effect_receipt": "SourceEffectsTests.log",
+    "contract_transport_boundary": "Rich table arithmetic is not fully projected and arbitrary program-level source assumptions have no QEC carrier; bounded quantification is supported",
+    "adjacent_regressions": {
+      "scoped_parents": "pass; both allocators; n=0,1,2,4 and overwrite refusal; 2340 relocation cases",
+      "scoped_runtime_guards": "pass",
+      "scoped_recursive_choices": "pass",
+      "r1_scalar_admission": "pass"
+    },
+    "strict_elimination_exit_code": 2,
+    "strict_elimination_receipt": "PSSPCStrictRefusal.log",
+    "system_lowering_receipt": "PSSPCSystemRefusal.log",
+    "qec_generation_exact_byte_comparison": "not run; successful generation is recorded separately"
   },
   "system_lowering": {
     "status": "refused",
@@ -162,5 +180,22 @@
       "new_roots": "separately inspected for the same organization"
     },
     "physical_regressions": "retained earlier checkpoint results; not rerun for this Lean checkpoint"
+  },
+  "public_input_contract_probe": {
+    "captured_on": "2026-10-18",
+    "driver": "check_qec_requires",
+    "stage": "Resource/Inputs/PSSPC/Beverland2022.qec",
+    "stage_joined_md5": "1780a149a6ad2422ccf754b2690b425a",
+    "supplied_inputs": {
+      "bits": 2048
+    },
+    "scope": "Minimal partial-input diagnostic of retained QEC contracts, not exhaustive use of all public evidence or a paper-point instantiation. Missing inputs are not filled.",
+    "exit_code": 3,
+    "hold": 50,
+    "fail": 0,
+    "not_decidable": 234,
+    "program_requires_present": false,
+    "source_contract_transport_complete": false,
+    "receipt": "PublicRequires.log"
   }
 }

@@ -139,14 +139,68 @@ let check_interleaved () =
         (idx_eval env site.edst.hi - idx_eval env site.edst.lo)
   | _ -> failwith "expected one interleaved extraction"
 
-let check_repeated_import_refusal () =
+let check_repeated_imports () =
   let code = Code.of_name "steane" 3 in
-  match Rules1.compile code (Qppm_parse.parse_file (source "for 0 <= i < n")) with
-  | _ -> failwith "expected conservative repeated imported-port refusal"
-  | exception Rules1.Refuse1 message ->
-      if not (String.ends_with
-        ~suffix:"loop-carried overwrite requires previous-iteration state selection" message) then
-        failwith ("unexpected repeated imported-port refusal: " ^ message)
+  let text = source "for 0 <= i < n" in
+  List.iter (fun lower ->
+    let result = lower code (Qppm_parse.parse_file text) in
+    if result.Rules1.refusals <> [] then failwith "untouched imported port was refused";
+    List.iter (fun n ->
+      let env name = if name="n" then n else 0 in
+      let sites = extracts env result.file.body in
+      check_count "repeated extraction count" n (List.length sites);
+      let expected_bands = (0,0,1) :: List.init n (fun i -> 1,1+i,2+i) in
+      if logical_reservations env 0 result.file.body <> expected_bands then
+        failwith "repeated loop lost the imported allocation or per-trip scope";
+      let logical = List.find_map (function
+        | FFam (_,width,"LogicalAncilla") -> Some width | _ -> None)
+        result.file.prog_formals in
+      check_count "repeated logical pool" (n+1) (idx_eval env (Option.get logical));
+      let expected = 2 * Code.syndrome_width code in
+      let merge_width = 1 + 2 * Code.rounds code in
+      let physical_stride = merge_width + expected in
+      List.iteri (fun i (site_env,site) ->
+        let parents = Option.get site.eparents in
+        if List.map (fun f -> f.lfam,idx_eval site_env f.patch,f.bound_depth) parents <>
+            ["LogicalAncilla",0,0;"LogicalAncilla",1+i,1] then
+          failwith "repeated loop moved an inherited parent or lost its original depth";
+        check_count "repeated parent syndrome width" expected
+          (idx_eval site_env site.edst.hi - idx_eval site_env site.edst.lo);
+        check_count "repeated parent syndrome placement" (i*expected)
+          (idx_eval site_env site.edst.lo);
+        let workspace = Option.get site.eanc in
+        check_count "repeated parent workspace width" expected
+          (idx_eval site_env workspace.hi - idx_eval site_env workspace.lo);
+        check_count "repeated parent workspace placement" (i*physical_stride+merge_width)
+          (idx_eval site_env workspace.lo);
+        List.iteri (fun j (other_env,other) ->
+          if i<>j then begin
+            let other_workspace = Option.get other.eanc in
+            if not (idx_eval site_env site.edst.hi <= idx_eval other_env other.edst.lo ||
+                    idx_eval other_env other.edst.hi <= idx_eval site_env site.edst.lo) then
+              failwith "repeated syndrome allocations overlap";
+            if not (idx_eval site_env workspace.hi <= idx_eval other_env other_workspace.lo ||
+                    idx_eval other_env other_workspace.hi <= idx_eval site_env workspace.lo) then
+              failwith "repeated extraction workspaces overlap"
+          end) sites) sites;
+      check_count "repeated physical workspace total" (n*physical_stride)
+        (idx_eval env result.file.ftotals.t_anc);
+      let storage = idx_eval env result.file.ftotals.t_bits in
+      if storage < n*expected then
+        failwith "repeated syndrome storage does not cover all extraction sites";
+      if n=0 then check_count "empty repeated loop storage" 0 storage
+    ) [0;1;2;4];
+    (* The read precedes this overwrite: later trips need the preceding trip's
+       binding, so only the untouched-port case above is admitted. *)
+    let overwritten = text ^ "    prepare |T> -> ancilla[0]\n" in
+    match lower code (Qppm_parse.parse_file overwritten) with
+    | _ -> failwith "expected repeated may-overwrite imported-port refusal"
+    | exception Rules1.Refuse1 message ->
+        if not (String.ends_with
+          ~suffix:"loop-carried overwrite requires previous-iteration state selection" message) then
+          failwith ("unexpected repeated imported-port refusal: " ^ message)
+  ) [(fun code source -> Rules1.compile code source);
+     (fun code source -> Lower_passes.compile code source)]
 
 let check_siblings n =
   let source = "params n\ncode steane\nprogram[q: 1, c: 1]:\n\
@@ -204,6 +258,6 @@ let () =
   check_nested ();
   check_interleaved ();
   List.iter check_siblings [0;1;2;5];
-  check_repeated_import_refusal ();
+  check_repeated_imports ();
   let cases = check_relocation () in
-  Printf.printf "scoped parents: three loop forms, nonzero/empty ranges, nested/interleaved/sibling scopes, and %d relocation cases checked\n" cases
+  Printf.printf "scoped parents: three loop forms, nonzero/empty ranges, nested/interleaved/sibling scopes, repeated imported-port placements and overwrite refusals in both allocators, and %d relocation cases checked\n" cases

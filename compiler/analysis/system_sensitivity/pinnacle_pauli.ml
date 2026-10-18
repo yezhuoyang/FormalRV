@@ -219,23 +219,36 @@ let measurement ~name ~rounds t =
   let checked_rows=C.check_seed_measurement ~rounds t.gadget unit_ in
   unit_,checked_rows
 
-(* Direct adapter from the existing logical AST. Placement is explicit:
-   blocks consecutive GB data blocks begin at physical_base; logical_base
-   is the first L-sector logical in that allocation. Ancilla-register
-   operands need an explicit engine allocation and are refused here. *)
-let lower_measp ~name ~rounds ~logical_base ~physical_base ~blocks family ast =
+(* A supplied allocation binds distinct source-register cells to distinct
+   logical labels of the packed GB blocks. This checks the allocation, not
+   whether its codespace/state preparation is provided by the paper's engine. *)
+type operand_placement = { register : Qppm_ast.preg; index : int; logical : int }
+
+let lower_measp_placed ~name ~rounds ~physical_base ~blocks ~placement family ast =
   let open Qppm_ast in
   let factors,destination=match ast with MeasP(factors,destination)->factors,destination
     | _->invalid_arg "Pinnacle lower_measp requires an existing MeasP AST node" in
   let literal e=match Gexpr.fold(Gexpr.of_gexpr e) with Gexpr.Lit n->n
     | _->invalid_arg "Pinnacle physical measurement requires grounded logical operands" in
-  if logical_base<0 || physical_base<0 then invalid_arg "negative Pinnacle placement base";
+  if physical_base<0 || blocks<1 then invalid_arg "invalid Pinnacle physical allocation";
+  let logical_width=Gexpr.checked_mul blocks family.Pinnacle.k in
+  ignore(Gexpr.checked_add physical_base (Gexpr.checked_mul blocks family.n));
+  let keys=List.map(fun p->p.register,p.index)placement
+  and labels=List.map(fun p->p.logical)placement in
+  if List.length keys<>List.length(List.sort_uniq compare keys) then
+    invalid_arg "Pinnacle placement repeats a source register cell";
+  if List.length labels<>List.length(List.sort_uniq compare labels) then
+    invalid_arg "Pinnacle placement aliases distinct source register cells";
+  if List.exists(fun p->p.index<0 || p.logical<0 || p.logical>=logical_width)placement then
+    invalid_arg "Pinnacle placement is outside its declared logical allocation";
   let logical={Code.negative=false;sites=List.map(fun factor->
-    if factor.reg<>Q || factor.sel<>None then
-      invalid_arg "Pinnacle engine or record-selected operand has no supplied placement";
-    literal factor.qubit-logical_base,A.code_pauli factor.kind)factors} in
-  let result_index=literal destination.cidx in
-  if result_index<0 then invalid_arg "negative Pinnacle source record index";
+    if factor.sel<>None then invalid_arg "Pinnacle record-selected measurement is not lowered";
+    let index=literal factor.qubit in
+    let placed=match List.find_opt(fun p->p.register=factor.reg && p.index=index)placement with
+      | Some p->p.logical | None->invalid_arg "Pinnacle operand has no explicit placement" in
+    placed,A.code_pauli factor.kind)factors} in
+  let result_index=Gexpr.fold(Gexpr.of_gexpr destination.cidx) in
+  (match result_index with Gexpr.Lit n when n<0->invalid_arg "negative Pinnacle source record index"|_->());
   let t=make_packed ~blocks family logical in
   let unit_,checked=measurement ~name ~rounds t in
   let open Sysc_ir in
@@ -249,7 +262,107 @@ let lower_measp ~name ~rounds ~logical_base ~physical_base ~blocks family ast =
     | Op(Meas(b,a,d))->Op(Meas(b,q a,d))
     | Op(Frame(bs,sites))->Op(Frame(bs,List.map(fun(a,p)->q a,p)sites))
     | Op(Parity(v,n,m,bs,BI("pinnacle_result",Gexpr.Lit 0,Gexpr.Lit 1),bits))->
-        Op(Parity(v,n,m,bs,BS(destination.creg,Gexpr.Lit result_index),bits))
+        Op(Parity(v,n,m,bs,BS(destination.creg,result_index),bits))
     | (Skip|Def _|IDef _|Op(Decode _)) as p->p
     | _->invalid_arg "unexpected operation in checked Pinnacle unit relocation" in
-  t,{unit_ with ubody=relocate unit_.ubody},checked
+  t,{unit_ with ubody=relocate unit_.ubody;
+    uformals=List.sort_uniq compare(Sysc_ir.expr_vars result_index)},checked
+
+(* Compatibility adapter: data cells in one contiguous allocation only.
+   Symbolic destination indices retain their exact C/M register and become
+   explicit helper formals; they are not grounded at an arbitrary record. *)
+let lower_measp ~name ~rounds ~logical_base ~physical_base ~blocks family ast =
+  if logical_base<0 then invalid_arg "negative Pinnacle logical allocation base";
+  let placement=List.init (Gexpr.checked_mul blocks family.Pinnacle.k)(fun logical->
+    {register=Qppm_ast.Q;index=Gexpr.checked_add logical_base logical;logical}) in
+  lower_measp_placed ~name ~rounds ~physical_base ~blocks ~placement family ast
+
+(* A structural inventory of the entire parsed stage. Each source node is
+   visited once, including unreachable declarations and both parameter arms.
+   It is not an execution count or a physical compilation. Calls retain their
+   actual arguments/maps; no representative trip substitutes for a loop. *)
+type measurement_site =
+  { owner : string; ordinal : int; context : string list;
+    factors : Qppm_ast.pfactor list; destination : Qppm_ast.csite;
+    requirements : string list }
+type call_site =
+  { caller : string; call_ordinal : int; call_context : string list;
+    callee : string; arguments : Gexpr.gexpr list; map : Qppm_ast.map_expr }
+type measurement_frontier =
+  { measurements : measurement_site list; calls : call_site list;
+    nodes : (string * int) list; reachable_units : string list;
+    missing_callees : string list }
+
+let measurement_frontier (file:Qppm_ast.qppm_file) =
+  let open Qppm_ast in
+  (match duplicate_gadget file.gadgets with
+   | Some name->invalid_arg("Pinnacle frontier has duplicate gadget "^name)|None->());
+  if List.exists(fun g->g.gname="program")file.gadgets then
+    invalid_arg "Pinnacle frontier gadget uses reserved report unit name program";
+  let measurements=ref [] and calls=ref [] and counts=Hashtbl.create 24 in
+  let bump kind=Hashtbl.replace counts kind (1+Option.value ~default:0(Hashtbl.find_opt counts kind)) in
+  let record s=creg_pretty s.creg^"["^Prog.pretty s.cidx^"]" in
+  let literal e=try match Gexpr.fold(Gexpr.of_gexpr e) with Gexpr.Lit n when n>=0->true|_->false
+    with Gexpr.Refused _->false in
+  let walk owner body =
+    let rec go ordinal = function
+      | []->()
+      | (p,context)::rest->
+        let next children=go (ordinal+1)(children@rest) in
+        let under text child=child,context@[text] in
+        match p with
+        | Nop->bump "Nop";next []
+        | App(a,b)->bump "App";next[a,context;b,context]
+        | ForRange(v,lo,hi,b)->bump "ForRange";
+            next[under(Pass_ir.loop_head Pass_ir.Asc v lo hi)b]
+        | ForRangeH(v,lo,hi,b)->bump "ForRangeH";
+            next[under(Pass_ir.loop_head Pass_ir.Head v lo hi)b]
+        | ForRangeDown(v,hi,b)->bump "ForRangeDown";
+            next[under(Pass_ir.loop_head Pass_ir.Desc v (Gexpr.Lit 0) hi)b]
+        | Ite(pred,a,b)->bump "Ite";
+            next[under("if "^Prog.pred_of pred)a;under("else "^Prog.pred_of pred)b]
+        | Cond(s,b)->bump "Cond";next[under("when "^record s)b]
+        | CondNot(s,b)->bump "CondNot";next[under("when !"^record s)b]
+        | Embed(e,b)->bump "Embed";next[under("embed "^Prog.pretty e)b]
+        | Call(callee,arguments,map)->bump "Call";
+            calls:={caller=owner;call_ordinal=ordinal;call_context=context;callee;arguments;map}::!calls;
+            next []
+        | MeasP(factors,destination)->bump "MeasP";
+            let requirement yes text=if yes then[text]else[] in
+            let cells=List.map(fun f->f.reg,(try Gexpr.fold(Gexpr.of_gexpr f.qubit)
+              with Gexpr.Refused _->f.qubit))factors in
+            let requirements=
+              requirement(List.exists(fun f->not(literal f.qubit))factors) "symbolic-logical-operands"
+              @ requirement(List.exists(fun f->f.sel<>None)factors) "record-selected-factors"
+              @ requirement(List.length cells<>List.length(List.sort_uniq compare cells)) "repeated-source-operand"
+              @ requirement(List.exists(fun f->f.reg=Q)factors) "data-placement-not-supplied"
+              @ requirement(List.exists(fun f->f.reg=Anc)factors) "ancilla-engine-placement-not-supplied"
+              @ (try ignore(Gexpr.of_gexpr destination.cidx);[] with Gexpr.Refused _->["record-destination-has-no-index-image"])
+              @ requirement(factors=[]) "identity-measurement-not-lowered" in
+            measurements:={owner;ordinal;context;factors;destination;requirements}::!measurements;
+            next []
+        | ParityC _->bump "ParityC";next []
+        | Meas _->bump "Meas";next []
+        | PrepMagic(YPlus,_)->bump "PrepYPlus";next []
+        | PrepMagic(TState,_)->bump "PrepT";next []
+        | PrepMagic(CczState,_)->bump "PrepCCZ";next []
+        | PrepMagic(AutoCczState,_)->bump "PrepAutoCCZ";next []
+        | PpmRot _->bump "PpmRot";next []
+        | FrameP _->bump "FrameP";next []
+        | FrameC _->bump "FrameC";next []
+        | Gate _->bump "Gate";next []
+        | Rot _->bump "Rot";next [] in
+    go 0 [body,[]] in
+  List.iter(fun g->walk g.gname g.gbody)file.gadgets;
+  Option.iter(walk "program")file.prog_body;
+  let calls=List.rev !calls in
+  let rec closure seen = function
+    | []->List.sort_uniq compare seen
+    | name::rest when List.mem name seen->closure seen rest
+    | name::rest->let children=List.filter_map(fun c->if c.caller=name then Some c.callee else None)calls in
+        closure(name::seen)(children@rest) in
+  let reachable_units=closure [] (if file.prog_body=None then[]else["program"]) in
+  let missing_callees=List.filter(fun name->name<>"program" && find_gadget file name=None)reachable_units in
+  {measurements=List.rev !measurements;calls;
+   nodes=Hashtbl.fold(fun k n acc->(k,n)::acc)counts[] |> List.sort compare;
+   reachable_units;missing_callees}

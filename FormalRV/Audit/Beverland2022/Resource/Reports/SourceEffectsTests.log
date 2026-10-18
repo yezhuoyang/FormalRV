@@ -1,0 +1,18 @@
+recursive return barriers: ten parsed namespace/rewrite controls passed
+recursive port returns: 15 parsed delivery/guard/partial-overwrite controls passed
+literal port effects: preparation widths, unknown/call barriers, loop admission and inherited lifetime passed
+source effects: recursion, namespace preservation, closure and fallback passed
+
+scoped_parents (exit 0):
+scoped parents: three loop forms, nonzero/empty ranges, nested/interleaved/sibling scopes, repeated imported-port placements and overwrite refusals in both allocators, and 2340 relocation cases checked
+
+scoped_runtime_guards (exit 0):
+nested runtime guards: retained allocation depths, the port refusal and the register read passed
+
+scoped_recursive_choices (exit 0):
+NestedChoice: four retained loops, five disjoint bands, the port refusal and the register read passed
+GuardNestedChoice: four retained loops, five disjoint bands, the port refusal and the register read passed
+NestedEmbedding: four retained loops, five disjoint bands, the port refusal and the register read passed
+
+r1_scalar_admission (exit 0):
+R1 scalar admission: four undeclared-input refusals and three parametric controls passed

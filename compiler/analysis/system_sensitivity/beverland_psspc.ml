@@ -28,27 +28,69 @@ let external_t (r : rot_sym) =
     MeasP([anc X 0],m 9);
     Cond(m 9,FrameP r.raxis)]
 
-(* The same parity kickback for a symbolic-angle synthesis request. Both
-   branches retain the original exponent, magic demand and local service
-   bands. Only the rotation sign changes with the parity outcome. The ordinary
-   resource counter conservatively adds the mutually exclusive branches; no
-   sampled paper trace, concrete synthesis word or service is invented. *)
-let external_synthesis = function
+(* The certified policy can also run inside the helper that owns its target.
+   A single symbolic position loop preserves item order. QPPM has no constant
+   table declarations, so its finite policy data are expressed using existing
+   conditionals and six base-32 digits per natural literal. No source loop is
+   specialized or peeled by depth, and no program/machine input is invented.
+   Anc[0] remains the live target; Anc[1] and M[0..3] belong to its kickback
+   wrapper. Each selected primitive uses only its own Anc[2..4]/M[4..9]; the
+   existing allocator gives every executed loop trip a fresh resource frame. *)
+let scoped_word ~negative exponent =
+  let position="psspcWordPos" in
+  let pos=Var position in
+  let rec select index values lo hi =
+    if hi<=lo then Lit 0 else if hi=lo+1 then values.(lo) else
+    let mid=lo+(hi-lo)/2 in
+    IfLt(index,Lit mid,select index values lo mid,select index values mid hi) in
+  let lookup index values =
+    IfLt(index,Lit(Array.length values),select index values 0 (Array.length values),Lit 0) in
+  let words=Array.init (Rotation_synthesis.max_depth+1)
+    (fun depth->Rotation_synthesis.word depth negative) in
+  let lengths=Array.map(fun word->Lit(Array.length word)) words in
+  let code_at word =
+    let chunks=Array.init ((Array.length word+5)/6) (fun chunk ->
+      let value=ref 0 in
+      for digit=5 downto 0 do
+        let index=6*chunk+digit in
+        value:=Gexpr.checked_add (Gexpr.checked_mul 32 !value)
+          (if index<Array.length word then word.(index) else 0)
+      done;
+      Lit !value) in
+    Mod(Div(lookup (Div(pos,Lit 6)) chunks,Pow(Lit 32,Mod(pos,Lit 6))),Lit 32) in
+  let code=lookup exponent (Array.map code_at words) in
+  let synth={qubit=Lit 0;kind=Z;reg=Anc;sel=None} in
+  let body=seq_all(List.map(fun item ->
+    let rotation=Rotation_synthesis.item_rot synth [] item in
+    let primitive,_,_=Ppmc.rots_to_ppm_from (Lit 2) (Lit 4) [rotation] in
+    let difference=Add(Sub(code,Lit item),Sub(Lit item,code)) in
+    Ite(PIsZero difference,primitive,Nop)) (Rotation_synthesis.codes negative)) in
+  ForRange(position,Lit 0,lookup exponent lengths,body)
+
+(* The same parity kickback for a symbolic-angle synthesis request. The default
+   retains the request's exponent, magic demand and service bands. Opt-in scoped
+   synthesis instead executes the existing certified policy's ordered words;
+   its primitive resource counts replace those opaque estimates. The ordinary
+   counter conservatively adds mutually exclusive branches/items in either
+   case. Neither route supplies missing machine inputs or a sampled paper trace. *)
+let external_synthesis ?(scoped_synthesis=false) = function
   | PpmRot r ->
       let m i=Ppmc.m_at (Lit 0) i in
       let anc kind={qubit=Lit 0;kind;reg=Anc;sel=None} in
       let synth=[anc Z] in
+      let rotate negative = if scoped_synthesis then scoped_word ~negative r.pexp
+        else PpmRot {r with paxis=synth;pneg=negative} in
       seq_all [
         PrepMagic(YPlus,Lit 0);
         Ppmc.quarter_rot (Lit 1) (Lit 0) {raxis=synth;rneg=true;rexp=Lit 2};
         MeasP(r.paxis@synth,m 2);
-        CondNot(m 2,PpmRot {r with paxis=synth});
-        Cond(m 2,PpmRot {r with paxis=synth;pneg=not r.pneg});
+        CondNot(m 2,rotate r.pneg);
+        Cond(m 2,rotate (not r.pneg));
         MeasP([anc X],m 3);
         Cond(m 3,FrameP r.paxis)]
   | _ -> invalid_arg "external synthesis requires an existing PpmRot request"
 
-let delegate_synthesis source =
+let delegate_synthesis ?(scoped_synthesis=false) source =
   let generated=ref [] and variants=ref [] and serial=ref 0 and sites=ref 0 in
   let used=Hashtbl.create 32 in
   List.iter(fun g->Hashtbl.replace used g.gname ()) source.gadgets;
@@ -70,7 +112,7 @@ let delegate_synthesis source =
             pmagic=Var "psspcMagic";anc_lo=Var "psspcAncLo";anc_hi=Var "psspcAncHi";
             c_lo=Var "psspcBitsLo";c_hi=Var "psspcBitsHi"} in
           generated:={gname=name;gparams=wires@scalar_names;
-            gbody=external_synthesis request}::!generated;
+            gbody=external_synthesis ~scoped_synthesis request}::!generated;
           variants:=(key,name)::!variants;name in
         Call(name,List.map(fun f->f.qubit) r.paxis @
           [r.pexp;r.pmagic;r.anc_lo;r.anc_hi;r.c_lo;r.c_hi],MapId)
@@ -152,10 +194,11 @@ type result = {
   delegated_sites : int;
   precondition_separations : (string * int) list;
   synthesis_sites : int;
+  scoped_synthesis : bool;
   boundaries_by_body : (string * (string * int) list) list;
 }
 
-let transform ?(preconditions=[]) source =
+let transform ?(preconditions=[]) ?(scoped_synthesis=false) source =
   let delegation=delegate_t source in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let body name p =
@@ -173,8 +216,8 @@ let transform ?(preconditions=[]) source =
       (Qppm_call_scope.callees g.gbody))
       (Option.fold ~none:Qppm_call_scope.Names.empty ~some:Qppm_call_scope.callees prog_body) gadgets in
   let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls) (delegation.helpers ()) in
-  let transformed,synthesis_sites=delegate_synthesis {source with gadgets=gadgets@helpers;prog_body} in
-  {source;transformed;frame_report= !report;synthesis_sites;
+  let transformed,synthesis_sites=delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body} in
+  {source;transformed;frame_report= !report;synthesis_sites;scoped_synthesis;
    boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;
    precondition_separations=List.filter_map (fun (name,clauses) ->
@@ -193,10 +236,10 @@ let require_eliminated result =
 (* Reuse the ordinary source compiler, specification/resource assembler and
    parser. Only the generated bodies are transformed; authored source is never
    rewritten, and the generated helper contracts stay unspecified. *)
-let compile source_path =
+let compile ?(scoped_synthesis=false) source_path =
   let expanded=Progc.load_prog source_path in
   let generated=Progc.compile_unit source_path in
-  let result=transform ~preconditions:(Requires.of_qppm_text generated) (Qppm_parse.parse_file generated) in
+  let result=transform ~scoped_synthesis ~preconditions:(Requires.of_qppm_text generated) (Qppm_parse.parse_file generated) in
   let file=Progc.elaborate (Prog.parse_file expanded) in
   let file={file with Prog.fpreamble=Prog.header_preamble
     (String.split_on_char '\n' (Artifact_io.read_file source_path))} in
@@ -214,14 +257,24 @@ let compile source_path =
 let report_json r =
   let frame=r.frame_report in
   let named xs=`Assoc (List.map (fun (name,n) -> name,`Int n) xs) in
+  let source_gadgets=List.map(fun g->Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody}) r.source.gadgets in
+  let source_counts=Ppmc.counts_with (Progc.build_memo source_gadgets)
+    (Option.value ~default:Nop r.source.prog_body) |> Ppmc.fold_counts in
   `Assoc [
     "source",`String "https://arxiv.org/html/2211.07629v1#A4";
     "scope",`String "executed compile-time Clifford conjugation on generated program bodies; not full PSSPC, fast-block layout, or VM admission";
     "existing_syntax_only",`Bool true;
     "delegated_static_T_sites",`Int r.delegated_sites;
     "delegated_static_symbolic_rotation_sites",`Int r.synthesis_sites;
+    "scoped_certified_synthesis",`Bool r.scoped_synthesis;
+    "certified_word_source_sha256",`String Clifford_t_words.source_sha256;
+    "source_synthesis_error_expression",`String(Prog.pretty source_counts.synth_eps);
+    "synthesis_error_boundary",`String
+      "the original source error expression remains an undischarged obligation; zero synthEps on expanded primitive bodies is not an exact-rotation certificate or a proof that the retained approximation/truncation budget holds";
     "symbolic_synthesis_resource_contract",`String
-      "each exclusive parity branch retains the original exponent, magic demand and local ancilla/record endpoints; the existing counter conservatively adds both branches; no concrete synthesis word or service is supplied";
+      (if r.scoped_synthesis then
+        "each parity branch executes the certified policy in one ordered symbolic word loop on the same private ancilla; primitive resources replace opaque service estimates, and existing counters conservatively add alternative items/branches; depths 0 and >32 truncate exactly as the existing policy, whose source synthesis/truncation error budget remains an obligation"
+       else "each exclusive parity branch retains the original exponent, magic demand and local ancilla/record endpoints; the existing counter conservatively adds both branches; no concrete synthesis word or service is supplied");
     "declared_precondition_separations",named r.precondition_separations;
     "absorbed_static_quarters",`Int frame.absorbed;
     "materialized_static_quarters",`Int frame.materialized;
@@ -237,6 +290,7 @@ let report_json r =
     "proof_boundary",`String "shared signed Pauli algebra and regression tests; FrameConjugation.lean proves matrix rules, not this OCaml traversal";
     "open_work",`List (List.map (fun s -> `String s) [
       "conditional/noncommuting runtime frames and recursive/parametric boundary transport";
-      "concrete external synthesis words/services, external CCZ synthesis and explicit two-tile PSSPC layout/surgery realization";
+      (if r.scoped_synthesis then "external CCZ synthesis, physical services and explicit two-tile PSSPC layout/surgery realization"
+       else "concrete external synthesis words/services, external CCZ synthesis and explicit two-tile PSSPC layout/surgery realization");
       "unpublished original Rust/QIR trace and algorithm parameters, not invented by this transformation";
       "decoder, reaction, routing and data-transfer service inputs absent from the selected published hardware point"])]

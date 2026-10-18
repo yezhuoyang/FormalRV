@@ -1,4 +1,4 @@
-# Implementation validation — 2026-10-17
+# Implementation validation — 2026-10-18
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
@@ -7,6 +7,17 @@ This is an incomplete full-stack audit of Pinnacle v2. The installed serial
 source family and the checked physical measurement components are substantial
 parts of the implementation, but they are not yet one verified full-paper
 execution. No new language syntax is used.
+
+The 2026-10-18 executable checkpoint adds explicit Q/Anc operand placement,
+symbolic C/M record destinations, and a complete source-linked measurement
+inventory. The OCaml build and the full distance-10/16/24 physical test suite
+pass ([test output](PhysicalTests.log)). The installed QPPM bytes are unchanged. All 1,821 static measurement
+sites are inventoried against the independent AST census; none is silently
+treated as a fully placed execution. The checked source readout retains its
+symbolic record destination and passes 560 physical check rows. See the
+[QEC guide](../QEC/README.md) for counts, tests and remaining boundaries.
+No new Lean proof is claimed at this checkpoint; the joint Lean receipt below
+belongs to the previous proof checkpoint.
 
 [ArtifactIdentity.json](ArtifactIdentity.json) records exact joined-byte paper-stage
 fingerprints and explicitly LF-normalized shared/compiler-source fingerprints.
@@ -33,8 +44,9 @@ input snapshot.
 
 The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 
-The physical regressions and generated-stage results above are retained from the
-earlier checkpoint; they were not rerun for this Lean proof checkpoint.
+The arbitrary-Pauli physical regressions, placement adapter and source-linked
+export were rerun at the 2026-10-18 executable checkpoint. Other physical results
+and logical-stage generation above remain evidence from the earlier checkpoint.
 
 All ten repository duplication-guard categories pass. The existing audit-layout
 check also passes, including source-stage readability and include references.

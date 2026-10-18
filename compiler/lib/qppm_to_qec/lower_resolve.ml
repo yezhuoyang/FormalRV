@@ -278,7 +278,9 @@ let loop_entry (st : state) lo hi body : state =
       let why = "loop-carried overwrite requires previous-iteration state selection" in
       { st with
         ports = if not anc then st.ports else List.map (function
-          | L.PreparedPort (source, _) -> L.UncertainPort (Some source, why)
+          | L.PreparedPort (source, _) as entry ->
+              if (Qppm_effects.body ~port:source (Qppm_effects.lookup st.effects) body).ports
+              then L.UncertainPort (Some source, why) else entry
           | L.UncertainPort _ as e -> e) st.ports;
         exports = List.map (fun (e : L.export) ->
           if (e.esrc_reg = C && creg) || (e.esrc_reg = M && mreg)
