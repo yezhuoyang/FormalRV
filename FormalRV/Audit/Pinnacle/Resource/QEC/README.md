@@ -1,5 +1,9 @@
 # Pinnacle sparse QEC components
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](../Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 [SparseGadgets.json](SparseGadgets.json) is an OCaml-generated component receipt. It records explicit physical checks, graph edges, the surviving logical observables, split-frame corrections and physical extraction instructions for the actual Pinnacle code families. It is not a `.qec` or `.sysprog` program stage and carries no full-paper or VM verdict.
 
 The construction follows [Webster, Smith and Cohen v1](https://arxiv.org/html/2511.15989v1), Sections II.1-II.2, Table 1 and Appendix A, as cited by [Pinnacle v2](https://arxiv.org/html/2602.11457v2), Section V and Table I. The source provides the augmentation budgets but does not give the added-edge lists. The receipt records **our explicit searched edge witnesses**, independently checked against all graph cuts, within those budgets. It does not attribute our chosen edges to the authors.

@@ -1,5 +1,9 @@
 # Pinnacle finite code inputs
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](../Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 [PinnacleCodes.codes](PinnacleCodes.codes) contains all five generalized bicycle codes in Table I of [Pinnacle v2](https://arxiv.org/html/2602.11457v2). It uses the existing `codes:` declaration syntax. This declarations-only catalog introduces no language and is not a program stage.
 
 The stabilizers are the cyclic supports in Section V.1, Eqs. (gb-sx, gb-sz), with physical indices `L_j=j` and `R_j=lift+j`. Every X check precedes every Z check, including redundant checks. The data-code parameters are `[[30,8,4]]`, `[[62,10,6]]`, `[[126,12,10]]`, `[[254,14,16]]`, and `[[510,16,24]]`. These sizes exclude syndrome ancillas and architecture overhead.

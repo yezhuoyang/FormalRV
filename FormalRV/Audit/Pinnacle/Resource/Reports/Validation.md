@@ -1,5 +1,45 @@
 # Implementation validation — 2026-10-18
 
+## Completion percentage
+
+**Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
+18 October 2026.** This is the initial reporting baseline, using the same eight
+milestones for Pinnacle and Beverland2022. Each completed milestone contributes
+12.5 percentage points; partial and open milestones contribute zero.
+
+This measures delivery milestones, not engineering effort, time remaining,
+formal-proof coverage or confidence. The first three milestones cover the
+current authored implementation and diagnostic compiler stages. They do not
+establish complete paper fidelity, which is required by milestones 4 and 5.
+Component VM results and equation replay do not close whole-paper milestones.
+
+| Milestone | Status | Evidence or remaining work |
+|---|---|---|
+| 1. Current parameterized audit source accepted with imports resolved | Complete | Parameterized serial implementation accepted; the optimized paper instance is not yet bound. |
+| 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Complete authored source generated through the existing logical compiler. |
+| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete single-family GB254 diagnostic QEC: 53,966,266 bytes, parser readback and surgery admission passed. Banked QEC is still incomplete. |
+| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial: 942 counted protocol sites use native graphs; 889 remain serial. Bank placement completes, but banked QEC, packing, the shared engine and maintained memory remain open. |
+| 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: concrete optimizer/input tables, machine/factory/error services and remaining source/layout obligations. |
+| 6. Complete paper System schedule generated and admitted | Open | Open: actual-helper fixture schedules exist; no complete paper schedule. |
+| 7. Independent resource VM validates the full-paper listing | Open | Open: two actual helpers pass fixture VM validation; no full-paper listing has been validated. |
+| 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: the separate equation replay does not establish a compiler/VM resource comparison. |
+
+Separate compiler-census progress: **51.4% sparse graph selection among counted
+lowered protocol sites**, calculated as 942 / (942 + 889). The numerator is
+51 dispatched source sites plus 891 fixed sites. Each dispatch counts once;
+the 714 residue arms and earlier 65 postpass sites are not additional sites.
+The denominator counts native graph sites and residual serial merge sites,
+without expanding calls or loop trips, and excludes other operation categories.
+This is not a percentage of executed operations or complete physical coverage.
+
+Every subsequent progress report should state the current percentage, completed
+milestone count, change since the previous report and next open milestone.
+Keep the denominator fixed; explain any agreed scope change before rescoring.
+A passing component or an optimization within an open milestone can advance
+the audit while leaving this coarse percentage unchanged.
+
+## Detailed evidence
+
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 

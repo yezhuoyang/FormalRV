@@ -1,5 +1,9 @@
 # Resource audit
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 The shared Clifford-frame pass now recognizes when an entire pending frame is
 a Pauli up to global phase, using its existing signed conjugation. It emits that
 Pauli correction directly and preserves unresolved Clifford frames. Complete

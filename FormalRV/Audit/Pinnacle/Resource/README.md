@@ -1,5 +1,9 @@
 # Pinnacle: resource audit milestone
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 [Paper guide](../README.md) · [Current validation](Reports/Validation.md) · [Initial equation report](Reports/FirstMilestone.md)
 
 The actual `mzDescending` readout helper now passes the shared OCaml compiler

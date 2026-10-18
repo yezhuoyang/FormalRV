@@ -1,5 +1,11 @@
 # Pinnacle first milestone — 17 October 2026
 
+Current status pointer (18 October 2026); the milestone report below remains historical.
+
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 ## Result and scope
 
 We have started the Pinnacle audit without changing FormalRV syntax. The installed evidence consists of an OCaml equation replay, finite declarations for the actual GB code family, and a separate source-level accumulator component regression. None is a full-paper resource audit.

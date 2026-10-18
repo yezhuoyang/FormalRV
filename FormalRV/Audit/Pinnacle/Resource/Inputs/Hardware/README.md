@@ -1,5 +1,9 @@
 # Published hardware inputs
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 [Resource audit](../../README.md) · [System obligations](../../System/README.md)
 
 [Published.json](Published.json) records the two RSA configurations in

@@ -1,5 +1,9 @@
 # Inputs
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](../Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 [PaperPoint.json](PaperPoint.json) pins the gate-based nanosecond, physical-error `10^-4`
 RSA-2048 point in Appendix F of [2211.07629v1](https://arxiv.org/html/2211.07629v1).
 The original Microsoft sample is pinned by commit and retained in `Library/2211.07629`.

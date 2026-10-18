@@ -1,5 +1,9 @@
 # Reports
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 - [Validation.md](Validation.md): what was run, current results, and open obligations.
 - [Validation.json](Validation.json): the same result boundaries in structured form.
 - [LogicalGeneration.log](LogicalGeneration.log): existing OCaml source-to-QPPM driver.

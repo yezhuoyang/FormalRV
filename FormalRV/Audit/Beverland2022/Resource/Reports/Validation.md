@@ -1,5 +1,37 @@
 # Validation status — 2026-10-18
 
+## Completion percentage
+
+**Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
+18 October 2026.** This is the initial reporting baseline, using the same eight
+milestones for Pinnacle and Beverland2022. Each completed milestone contributes
+12.5 percentage points; partial and open milestones contribute zero.
+
+This measures delivery milestones, not engineering effort, time remaining,
+formal-proof coverage or confidence. The first three milestones cover the
+current authored implementation and diagnostic compiler stages. They do not
+establish complete paper fidelity, which is required by milestones 4 and 5.
+Component VM results and equation replay do not close whole-paper milestones.
+
+| Milestone | Status | Evidence or remaining work |
+|---|---|---|
+| 1. Current parameterized audit source accepted with imports resolved | Complete | Parameterized implementation candidate accepted; equivalence to the unavailable original Rust/QIR trace is not established. |
+| 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Complete authored source generated reproducibly; current PSSPC QPPM is 1,770,512 bytes. |
+| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete distance-13 surface-code QEC: 8,290,931 bytes, parser readback passed and installation matches scratch. |
+| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial: 76 quarter sites in 13 bodies remain; complete PSSPC Clifford elimination and two-tile packing are open. |
+| 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: original cm, nA and ehL, machine services including react, seven rich-predicate projection gaps and 126 layout obligations. |
+| 6. Complete paper System schedule generated and admitted | Open | Open: missing machine services prevent System generation; no complete paper schedule. |
+| 7. Independent resource VM validates the full-paper listing | Open | Open: no admitted System listing for the resource VM. |
+| 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: no admitted full-program result to compare with the published target point. |
+
+Every subsequent progress report should state the current percentage, completed
+milestone count, change since the previous report and next open milestone.
+Keep the denominator fixed; explain any agreed scope change before rescoring.
+A passing component or an optimization within an open milestone can advance
+the audit while leaving this coarse percentage unchanged.
+
+## Detailed evidence
+
 The latest complete-source run also recognizes a Clifford frame whose signed
 X/Z generator images are exactly those of a Pauli. It emits that Pauli directly
 at a boundary, retaining unresolved aliases and non-Pauli frames. This combines

@@ -1,5 +1,9 @@
 # Pinnacle: implementation and verification
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](Resource/Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 This audit targets [Webster et al., arXiv:2602.11457v2](https://arxiv.org/abs/2602.11457v2), revised 5 May 2026. It uses the existing FormalRV languages. No new syntax has been introduced.
 
 The installed evidence develops these parts:

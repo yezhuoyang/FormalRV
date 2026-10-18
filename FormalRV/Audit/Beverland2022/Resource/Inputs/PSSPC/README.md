@@ -1,5 +1,9 @@
 # PSSPC implementation stages
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 These stages are generated from the complete authored
 [Beverland source](../../../Beverland2022.prog), using its GE2021 arithmetic imports.
 They are a partial implementation of the transformations in

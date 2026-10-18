@@ -1,5 +1,9 @@
 # Pinnacle system verification
 
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](../Reports/Validation.md#completion-percentage).
+This is the overall audit status, not this component's proof coverage or a time estimate.
+
 [Resource audit](../README.md) · [Hardware inputs](../Inputs/Hardware/README.md)
 
 The complete actual `mzDescending` helper now passes the System checks with
