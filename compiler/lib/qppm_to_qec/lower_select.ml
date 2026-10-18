@@ -32,7 +32,10 @@ type env =
   ; zero_off : bool                           (* the unfolded offset is a syntactic zero (zero_b) *)
   ; binders : (string * idx * idx) list       (* enclosing loop binders and ranges *)
   ; placement : Data_footprint.placement      (* this unit's placement under a layout *)
-  ; placements : string -> Data_footprint.placement }  (* each gadget's (Data_footprint) *)
+  ; placements : string -> Data_footprint.placement  (* each gadget's (Data_footprint) *)
+  ; resolution_cache :
+      ((idx * (string * idx * idx) list * (idx * idx) list * Code_layout.t *
+        Data_footprint.placement), (string * idx * idx)) Hashtbl.t }
 
 let message = function
   | Rules1.Refuse1 m | Gexpr.Refused m -> Some m
@@ -62,7 +65,19 @@ let operand (s : env) (f : pfactor) : V.operand =
             (try match s.placement with
                (* S-Placed: a gadget placed in one family maps every wire by that family *)
                | Data_footprint.Placed family -> Code_layout.place family e
-               | _ -> Code_layout.resolve layout ~binders:s.binders e
+               | _ ->
+                   (* The memo belongs to this selected unit and follows its copied
+                      environments through loops and embeds. Keep the complete context:
+                      a success under other facts, bounds or layout is not reusable.
+                      Strict resolution has no carried-obligation/default side effects;
+                      exceptions are never inserted, and axes/selectors stay outside. *)
+                   let key = e, s.binders, !Code_layout.facts, layout, s.placement in
+                   (match Hashtbl.find_opt s.resolution_cache key with
+                    | Some resolved -> resolved
+                    | None ->
+                        let resolved = Code_layout.resolve layout ~binders:s.binders e in
+                        Hashtbl.add s.resolution_cache key resolved;
+                        resolved)
              with Code_layout.Invalid m -> raise (Rules1.Refuse1 m))) in
       match resolved with
       | Error m -> V.Unmapped (m, f.sel)

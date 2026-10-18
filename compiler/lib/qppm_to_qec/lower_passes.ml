@@ -43,7 +43,7 @@ let selection_env ?(placements = fun _ -> Data_footprint.Global)
   (* L4's data base (`Mode.base`): `lit 0`, a syntactic zero, except `rv_database` when placed *)
   ; zero_off = (match c.layout, placement with
       | Some _, Data_footprint.Placed _ when gadget -> false | _ -> true)
-  ; placement; placements }
+  ; placement; placements; resolution_cache = Hashtbl.create 32 }
 
 let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
     (g : Qppm_ast.gadget) : V.gadget =
@@ -55,8 +55,9 @@ let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
              c ~gadget:false) with Lower_select.zero_off = true }
     | _ -> selection_env ~placements ~placement:(placements g.gname) c ~gadget:true in
   { name = g.gname; source = g
-  ; body = Code_layout.with_facts (Code_layout.facts_of_unit (Some g.gname)) (fun () ->
-      Lower_select.select env (Lower_desugar.desugar g.gbody)) }
+  ; body = Compile_profile.stage ("qec select " ^ g.gname) (fun () ->
+      Code_layout.with_facts (Code_layout.facts_of_unit (Some g.gname)) (fun () ->
+        Lower_select.select env (Lower_desugar.desugar g.gbody))) }
 
 (* ── The lowered gadgets ─────────────────────────────────────────────────────────────── *)
 
@@ -126,7 +127,8 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
     let find6 name = match self_resolve with
       | Some callee when String.equal name src.gname -> Some callee
       | _ -> Option.map resolve_callee (find a name) in
-    let r, resolved = resolve_unit c ~find:find6 ~declared g.body in
+    let r, resolved = Compile_profile.stage ("qec resolve " ^ src.gname)
+        (fun () -> resolve_unit c ~find:find6 ~declared g.body) in
     let find7 stub name = match stub with
       | Some stub when String.equal name src.gname -> Some stub
       | _ -> Option.map alloc_callee (find a name) in
@@ -137,13 +139,15 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
           let zero : Recursive_contract.resources =
             { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 } in
           let probe = alloc_start c ~find:(find7 (Some (recursion_stub c plan zero))) in
-          ignore (Lower_alloc.lower probe 0 r);
+          ignore (Compile_profile.stage ("qec recursive probe " ^ src.gname)
+            (fun () -> Lower_alloc.lower probe 0 r));
           let report = R.recursive_check (fun () ->
             Recursive_contract.solve_report plan (Lower_alloc.cursors probe)) in
           (Some (recursion_stub c plan report.solved), Some report)
     in
     let st = alloc_start c ~find:(find7 stub) in
-    let p, dr, _ = Lower_alloc.lower st 0 r in
+    let p, dr, _ = Compile_profile.stage ("qec allocate " ^ src.gname)
+        (fun () -> Lower_alloc.lower st 0 r) in
     (match recursion with
      | Some contract when not (Recursive_contract.emitted_guarded contract p) ->
          refuse "gadget `%s`: emitted recursive call lost positive-rank protection" src.gname
@@ -277,19 +281,23 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
      commute check) tell two blocks of the gadget apart without the natural subtraction clamping them
      to one.  Only for a family that starts at a literal wire above 0 (a specialized program); a
      symbolic start keeps the layout obligations the `.qec` already carries. *)
-  (match layout with
+  Compile_profile.stage "layout carry lower bounds" (fun () -> match layout with
    | Some _ ->
        let tb = Data_footprint.table f.gadgets in
        List.iter (fun (g : Qppm_ast.gadget) ->
-         match placements g.gname, Data_footprint.footprint tb g.gname with
-         | Data_footprint.Placed fam, Data_footprint.Known ts
+         (* Establish that a clause can be emitted before expanding the footprint. *)
+         match placements g.gname with
+         | Data_footprint.Placed fam
            when (match Gexpr.fold fam.Code_layout.lo with Gexpr.Lit n -> n > 0 | _ -> false) ->
+           (match Data_footprint.footprint tb g.gname with
+            | Data_footprint.Known ts ->
              List.iter (fun (t : Code_layout.term) ->
                Code_layout.carry (Some g.gname)
                  { Requires.qvars = []; premise = []
                  ; disj = [ { Requires.rel = Requires.Le; lhs = fam.Code_layout.lo
                             ; rhs = Gexpr.fold (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, t.Code_layout.tlo)) } ] })
                ts
+            | Data_footprint.Unknown _ -> ())
          | _ -> ()) f.gadgets
    | None -> ());
   (* `family-extents`: THE UPPER END TOO.  A footprint term bounds a wire by [tlo, thi], `thi` naming
@@ -303,7 +311,7 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
      its own (the staged compiler's round-block check, Sysc_listing.round_blocks).  Only for a
      family that ends at a literal wire, as the lower end; a term that is not read this way carries
      nothing. *)
-  (match layout with
+  Compile_profile.stage "layout carry upper bounds" (fun () -> match layout with
    | Some _ when !(Optional_passes.family_extents.cell) ->
        let tb = Data_footprint.table f.gadgets in
        (* [e] does not decrease when the variable [t] grows: [t] stands only under sums, products,
@@ -318,9 +326,11 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
          | Gexpr.Pow (a, Gexpr.Lit _) -> rises t a
          | e -> not (Gexpr.mentions t e) in
        List.iter (fun (g : Qppm_ast.gadget) ->
-         match placements g.gname, Data_footprint.footprint tb g.gname with
-         | Data_footprint.Placed fam, Data_footprint.Known ts
+         match placements g.gname with
+         | Data_footprint.Placed fam
            when (match Gexpr.fold fam.Code_layout.hi with Gexpr.Lit _ -> true | _ -> false) ->
+           (match Data_footprint.footprint tb g.gname with
+            | Data_footprint.Known ts ->
              let taken = g.gparams @ f.Qppm_ast.params @ [ Qec_ast.data_base_formal ] in
              List.iter (fun (t : Code_layout.term) ->
                (* the trips outermost first, each under a name of the clause's own *)
@@ -370,12 +380,15 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
                                   | None -> Gexpr.fold (Gexpr.Add (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, thi), Gexpr.Lit 1)))
                               ; rhs = fam.Code_layout.hi } ] })
                ts
+            | Data_footprint.Unknown _ -> ())
          | _ -> ()) f.gadgets
    | _ -> ());
-  let vgadgets = List.map (select_gadget ~placements c) f.gadgets in
+  let vgadgets = Compile_profile.stage "qec select gadgets"
+      (fun () -> List.map (select_gadget ~placements c) f.gadgets) in
   let vbody = Option.map (fun b ->
-      Code_layout.with_facts (Code_layout.facts_of_unit None) (fun () ->
-        Lower_select.select (selection_env ~placements c ~gadget:false) (Lower_desugar.desugar b)))
+      Compile_profile.stage "qec select program" (fun () ->
+        Code_layout.with_facts (Code_layout.facts_of_unit None) (fun () ->
+          Lower_select.select (selection_env ~placements c ~gadget:false) (Lower_desugar.desugar b))))
       f.prog_body in
   (* The optional VQEC passes (Optional_passes). *)
   let readout p =
@@ -396,7 +409,8 @@ let rec compile_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   Lower_fuse.current_unit := "program";
   let vbody = Option.map passes vbody in
   (* S5 + S6 + S7 *)
-  let lg = order c declared vgadgets in
+  let lg = Compile_profile.stage "qec resolve and allocate gadgets"
+      (fun () -> order c declared vgadgets) in
   (* Diagnosis lays an unlowered gadget out on its own, from zero cursors: its reason is the
      refusal its first run meets. *)
   let reason_for (lg : lenv) (g : V.gadget) : (string * string) option =

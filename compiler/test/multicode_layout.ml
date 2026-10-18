@@ -75,6 +75,57 @@ let () =
   end
 
 let () =
+  (* L4's unit-local memo must never reuse membership across changed contexts.
+     Use the real operand selector and membership prover, including refusals. *)
+  let make_env () = Lower_passes.selection_env
+      { (Rules1.ctx_of_code Code.steane) with Rules1.layout = Some layout } ~gadget:false in
+  let env = make_env () in
+  let factor qubit : Qppm_ast.pfactor =
+    { reg=Qppm_ast.Q; kind=Qppm_ast.X; qubit; sel=None } in
+  let data name = function Lower_ir.Data(f,_) -> f.lfam=name | _ -> false in
+  let unmapped = function Lower_ir.Unmapped _ -> true | _ -> false in
+  let wire = factor (Lit 1) in
+  check "memo initial family" (data "Memory" (Lower_select.operand env wire));
+  let selector = Some { Qppm_ast.creg=Qppm_ast.C; cidx=Lit 9 } in
+  check "memo attaches current axis and selector"
+    (match Lower_select.operand env {wire with kind=Qppm_ast.Z; sel=selector} with
+     | Lower_ir.Data(f,s) -> f.lfam="Memory" && f.lkind=Qppm_ast.Z && s=selector
+     | _ -> false);
+  check "repeated membership shares one entry" (Hashtbl.length env.resolution_cache=1);
+  check "memo includes embedded absolute offset"
+    (data "Processor" (Lower_select.operand {env with wire_off=Lit 1} wire));
+  let renamed = List.map (fun (f:Code_layout.family) ->
+      {f with name="Other" ^ f.name}) layout in
+  check "memo includes changed layout"
+    (data "OtherMemory" (Lower_select.operand {env with layout=Some renamed} wire));
+  check "a placed environment keeps its own operand map"
+    (data "Processor" (Lower_select.operand
+      {env with placement=Data_footprint.Placed(List.nth layout 1)} (factor(Lit 2))));
+  let symbolic = factor (Var "memo_index") in
+  let under facts e = Code_layout.with_facts facts (fun () -> Lower_select.operand e symbolic) in
+  check "memo accepts membership justified by current facts"
+    (data "Memory" (under [Var "memo_index",Lit 0] env));
+  let successes = Hashtbl.length env.resolution_cache in
+  check "memo does not retain a success after its facts leave scope"
+    (unmapped (Lower_select.operand env symbolic));
+  check "membership refusals do not enter the memo"
+    (Hashtbl.length env.resolution_cache=successes);
+  check "memo uses changed facts for the same symbolic wire"
+    (data "Processor" (under [Lit 2,Var "memo_index";Var "memo_index",Lit 2] env));
+  let in_loop binders = Lower_select.operand {env with binders} symbolic in
+  check "memo uses the active loop bounds"
+    (data "Memory" (in_loop ["memo_index",Lit 0,Lit 1]) &&
+     data "Processor" (in_loop ["memo_index",Lit 2,Lit 3]));
+  check "memo cannot admit a widened loop crossing a family boundary"
+    (unmapped (in_loop ["memo_index",Lit 0,Lit 3]));
+  check "memo preserves lexical binder order and shadowing"
+    (data "Memory" (in_loop ["memo_index",Lit 0,Lit 1;"memo_index",Lit 2,Lit 3]) &&
+     data "Processor" (in_loop ["memo_index",Lit 2,Lit 3;"memo_index",Lit 0,Lit 1]));
+  check "new units do not inherit resolution entries"
+    (Hashtbl.length (make_env ()).resolution_cache=0);
+  Printf.printf "L4 family-resolution memo: 14 context, refusal and operand controls passed\n%!"
+
+let () =
   let result=Rules1.compile ~layout Code.steane source in
   check "no dropped operations" (result.refusals=[] && drops_lost result.drops=0 && result.unresolved=[]);
   let text=Qec_print.render result.file in
