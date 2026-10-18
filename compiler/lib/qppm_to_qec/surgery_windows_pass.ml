@@ -1016,9 +1016,10 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
     Some (rewritten, { phys = cur.phys - start.phys; syn = cur.syn - start.syn; recs = cur.recs - start.recs
                      ; logi = cur.logi - start.logi })
 
-(* A scoped native reservation, not an inference from a serialized merge's
-   neighbouring bands. Only this closure can create and consume the witnesses;
-   [apply] on an arbitrary QEC file never enlarges a syndrome interval. *)
+(* Checked native providers are selected before loop/call allocation. Their
+   source-cell result is part of that same plan, so no private serial outcome
+   must be found and rewritten afterwards. Public [apply] still never enlarges
+   an arbitrary serialized QEC interval. *)
 let native_graph_lowerer ~catalog:(codes,declarations) lower =
   let env=genv_catalog codes declarations in
   let alternatives=Hashtbl.create 8 in
@@ -1032,8 +1033,8 @@ let native_graph_lowerer ~catalog:(codes,declarations) lower =
         let shapes=List.init code.k (fun j -> gshape env [code,[kind,j]]) in
         Hashtbl.add alternatives key shapes; shapes in
   fun ~quiet ->
-    let witnesses=Hashtbl.create 16 and next=ref 0 in
-    let reserve (p:Local_plan.measurement_protocol) block_name (dst:Qppm_ast.csite) =
+    let emitted=Hashtbl.create 16 and next=ref 0 in
+    let provide (p:Local_plan.measurement_protocol) block_name (dst:Qppm_ast.csite) =
       match p.target with
       | [f] when f.lfam <> "LogicalAncilla" && f.lsel=None &&
                  List.mem f.lkind [Qppm_ast.X;Qppm_ast.Z] && List.mem dst.creg !Rules1.store_regs ->
@@ -1045,158 +1046,49 @@ let native_graph_lowerer ~catalog:(codes,declarations) lower =
                let ss=shapes code f.lkind in
                let rounds=match lit p.rounds with Some n when n>0 -> n
                  | _ -> failwith "native graph readout: rounds must be a positive literal" in
-               let requested : Resource_frame.t =
+               let resources : Resource_frame.t =
                  {syndrome=Lit(List.fold_left (fun n s -> max n (checked_mul rounds s.rows)) 0 ss);
                   physical=Lit(List.fold_left (fun n s -> max n (checked_add s.anc s.rows)) 0 ss);
                   records=Lit(List.fold_left (fun n s -> max n (checked_add 1 s.anc)) 0 ss);
                   logical=Lit 0;source=Lit 0} in
                incr next;
-               let name=block_name ^ "NativeGraph" ^ string_of_int !next in
-               Hashtbl.add witnesses name (p,ss,dst.creg);
-               Some(name,requested)
+               let id= !next in
+               let name=block_name ^ "NativeGraph" ^ string_of_int id in
+               let body ~(start:Resource_frame.t) ~depth =
+                 let branch j sh =
+                   let target=[{f with logical=Lit j;lsel=None}] in
+                   let sanc=Local_plan.band start.physical (Lit sh.anc) in
+                   let chk=Local_plan.band sanc.hi (Lit sh.rows) in
+                   let syn=Local_plan.band start.syndrome (Lit(checked_mul rounds sh.rows)) in
+                   let sout=Local_plan.band start.records (Lit 1) in
+                   let rd=Local_plan.band sout.hi (Lit sh.anc) in
+                   let wname=name ^ "Arm" ^ string_of_int j in
+                   Hashtbl.replace emitted wname id;
+                   let body=seq(gwindow_body ~shape:sh ~wname ~target ~blocks:[f.lfam,f.patch]
+                       ~rounds:p.rounds ~sanc ~chk ~syn ~sout ~rd @
+                     [Stmt(StoreSrc(dst.creg,fold_(of_gexpr dst.cidx),SelBits(CRec,sout,depth)))]) in
+                   (* Source parsers reserve rv_: neither a source formal nor a
+                      source loop binder can capture this unused arm binder. *)
+                   ForRange("rv_nativeGraphChoice" ^ string_of_int id ^ "_" ^ string_of_int j,
+                     Lit 0,fold_(idx_equal f.logical (Lit j)),body) in
+                 seq(List.mapi branch ss) in
+               Some {Local_plan.resources;body}
            | _ -> None)
       | _ -> None in
-    let lowered=Local_plan.with_measurement_reservation reserve (fun () -> lower ~quiet) in
-    let file=lowered.Rules1.file in
-    let exception Unsupported_readout of string in
-    let notes=ref [] in
-    let unit_label name = Option.value ~default:"program" name in
-    let retained name why =
-      notes:=Printf.sprintf "native graph readout %s: serial native body retained with its widened reservation; %s"
-        (unit_label name) why :: !notes in
-    let unit_rewrite unit_name scope body =
-      let converted=ref 0 and arms=ref 0 in
-      let used=ref scope in
-      let rec binders = function
-        | ForRange(v,_,_,b) -> used:=v::!used;binders b
-        | Seq(a,b) -> binders a;binders b | Guard(_,b) -> binders b | _ -> () in
-      binders body;
-      let fresh stem =
-        let rec pick n = let v=stem ^ string_of_int n in
-          if List.mem v !used then pick(n+1) else (used:=v::!used;v) in pick 0 in
-      let reads=reads_in [] body in
-      let fail name why = raise (Unsupported_readout (name ^ ": " ^ why)) in
-      let equal a b = same a b || Code_layout.same a b in
-      let equal_band (a:band) (b:band) = equal a.lo b.lo && equal a.hi b.hi in
-      let rec rewrite body =
-        let rec items = function
-          | Stmt(Alloc(APhys,a))::Stmt(PrepPlus prep)::Stmt(Alloc(APhys,checks))::
-            Stmt(MergeOp(t,Some m))::Stmt(Extract(rounds,Some ex))::
-            Stmt(Decode(rs,Some(CSyn,syn)))::Stmt(Decode(rc,Some(CRec,out)))::
-            Stmt(Split(Some split))::rest when Hashtbl.mem witnesses m.mname ->
-              let p,ss,reg=Hashtbl.find witnesses m.mname in
-              let width b n = equal_band b (Local_plan.band b.lo n) in
-              let same_target a b = List.length a=List.length b && List.for_all2 (fun x y ->
-                x.lfam=y.lfam && equal x.patch y.patch && equal x.logical y.logical &&
-                x.lkind=y.lkind && x.lsel=y.lsel) a b in
-              let require label holds = if not holds then fail m.mname ("native template check failed: " ^ label) in
-              require "measurement target matches its reservation" (same_target t p.target);
-              require "merge fan is absent" (m.mfan=None);
-              require "merge type matches its reservation" (m.mty=p.merged_type);
-              require "merge commutation matches its reservation" (m.mcommuting=p.commuting);
-              require "extraction rounds match their reservation" (equal rounds p.rounds);
-              require "syndrome decode rounds match extraction" (equal rs rounds);
-              require "outcome decode rounds match extraction" (equal rc rounds);
-              require "helper allocation matches merge helper" (equal_band a m.manc);
-              require "helper preparation matches allocation" (equal_band prep a);
-              require "helper width is one" (width a (Lit 1));
-              require "check allocation matches merge checks" (equal_band checks m.mcheck_anc);
-              require "checks follow helper allocation" (equal checks.lo a.hi);
-              require "check width matches serial outcomes" (width checks p.outcome_width);
-              require "record width matches serial outcomes" (width m.mout p.outcome_width);
-              require "outcome decoder uses serial record band" (equal_band out m.mout);
-              require "extraction names reserved merge" (ex.eblk.fam=m.mname);
-              require "extraction block is zero" (equal ex.eblk.blk (Lit 0));
-              require "extraction logical index is zero" (equal ex.eblk.log (Lit 0));
-              require "extraction has one block" (ex.eblocks=1);
-              require "extraction phase is absent" (ex.ephase=None);
-              require "extraction range is absent" (ex.erange=None);
-              require "parent allocation follows checks with reserved width"
-                (match ex.eanc with Some b -> equal b.lo checks.hi && width b p.parent_width | None -> false);
-              require "extraction parents match measured target"
-                (match ex.eparents with Some parents -> same_target parents t | None -> false);
-              require "syndrome width matches reserved parent width" (width ex.edst p.parent_width);
-              require "syndrome decoder uses extraction band" (equal_band syn ex.edst);
-              require "split names reserved merge" (split.sblk=m.mname);
-              require "split restores measured target" (same_target split.yields t);
-              let old={lo=fold_(Sub(m.mout.hi,Lit 2));hi=m.mout.hi} in
-              let store,tail=match rest with
-                | (Stmt(StoreSrc(r,i,SelBits(CRec,b,d))) as store)::tail when r=reg && equal_band b old ->
-                    (store,(r,i,d,b,tail))
-                | _ -> fail m.mname "a kept source-record store must immediately follow the split" in
-              let r,i,depth,stored,tail=tail in
-              if List.length (List.filter (fun (b,_) -> equal_band b old) reads) <> 1 then
-                fail m.mname "an additional direct reader of the old private outcome is unsupported";
-              if not (List.for_all (fun (b,_) -> equal_band b old ||
-                Nat_inequality.le b.hi m.mout.lo || Nat_inequality.le m.mout.hi b.lo) reads) then
-                fail m.mname "another private record read may overlap the replaced serial record band";
-              let correction,tail=match tail with
-                | (Stmt(CondFrame([SelSrc(r',j)],_)) as correction)::rest when r'=r && equal i j -> [correction],rest
-                | _ -> [],tail in
-              let f=List.hd t in
-              let branch j sh =
-                let target=[{f with logical=Lit j;lsel=None}] in
-                let sanc=Local_plan.band a.lo (Lit sh.anc) in
-                let chk=Local_plan.band sanc.hi (Lit sh.rows) in
-                let syn=Local_plan.band ex.edst.lo (Lit(checked_mul (Option.get(lit rounds)) sh.rows)) in
-                let sout=Local_plan.band m.mout.lo (Lit 1) in
-                let rd=Local_plan.band sout.hi (Lit sh.anc) in
-                let wname=m.mname ^ "Arm" ^ string_of_int j in
-                let body=seq(gwindow_body ~shape:sh ~wname ~target ~blocks:[f.lfam,f.patch]
-                    ~rounds ~sanc ~chk ~syn ~sout ~rd @
-                  (rewrite_reads stored sout depth store :: correction)) in
-                ForRange(fresh "nativeGraphChoice",Lit 0,fold_(idx_equal f.logical (Lit j)),body) in
-              incr converted;arms:= !arms+List.length ss;
-              List.mapi branch ss @ items tail
-          | (Stmt(MergeOp(_,Some m)))::_ when Hashtbl.mem witnesses m.mname ->
-              fail m.mname "reserved measurement is not a complete native readout bundle"
-          | ForRange(v,l,h,b)::rest -> ForRange(v,l,h,rewrite b)::items rest
-          | Guard(s,b)::rest -> Guard(s,rewrite b)::items rest
-          | p::rest -> p::items rest
-          | [] -> [] in
-        seq(items(flatten body)) in
-      try let rewritten=rewrite body in rewritten,!converted,!arms
-      with Unsupported_readout why -> retained unit_name why;body,0,0 in
-    let candidates=List.map (fun (g:gadget) ->
-      Some g.gname,unit_rewrite (Some g.gname)
-        (file.params @ Qec_call_arguments.scalar_names g.gformals) g.gbody) file.gadgets @
-      [None,unit_rewrite None file.params file.body] in
-    (* Selected Paulis and parity families can use private callee exports even
-       when ordinary source guards use SelSrc. Until that interface is mapped,
-       retain the original producer whenever it or a transitive caller has
-       such a read. Unrelated units can still use their checked providers. *)
-    let units=(None,file.body)::List.map (fun (g:gadget) -> Some g.gname,g.gbody) file.gadgets in
-    let rec private_export_read = function
-      | Stmt s ->
-          let sels=List.filter_map (fun f -> f.lsel) (Qec_operand_families.factors s) @
-            (match s with ParityRec(_,_,_,ss,_) -> ss | _ -> []) in
-          List.exists (fun s -> sel_bands s <> []) sels
-      | Seq(a,b) -> private_export_read a || private_export_read b
-      | ForRange(_,_,_,b) | Guard(_,b) -> private_export_read b
-      | _ -> false in
-    let unsafe=List.filter_map (fun (name,p) -> if private_export_read p then Some name else None) units in
-    let accepted=List.map (fun (name,((_,count,_) as candidate)) ->
-      if count=0 || unsafe=[] then name,candidate else
-      let affected=ref [name] and changed=ref true in
-      while !changed do
-        changed:=false;
-        List.iter (fun (caller,p) -> if not(List.mem caller !affected) &&
-          List.exists (fun called -> List.mem (Some called) !affected) (call_names p) then
-            (affected:=caller::!affected;changed:=true)) units
-      done;
-      match List.find_opt (fun caller -> List.mem caller !affected) unsafe with
-      | None -> name,candidate
-      | Some caller ->
-          retained name (unit_label caller ^
-            " has a selected-Pauli or parity-family private export read; source-cell continuation required");
-          name,(List.assoc name units,0,0)) candidates in
-    let rewritten name = let p,_,_=List.assoc name accepted in p in
-    let gadgets=List.map (fun (g:gadget) -> {g with gbody=rewritten (Some g.gname)}) file.gadgets in
-    let body=rewritten None in
-    let converted,arms=List.fold_left (fun (n,a) (_,(_,m,b)) -> n+m,a+b) (0,0) accepted in
-    {lowered with Rules1.file={file with gadgets;body}},
-    [Printf.sprintf "native graph readouts: %d source measurements, %d exact residue arms; native reservations, source stores and source loops retained"
-       converted arms] @ List.rev !notes
+    let lowered=Local_plan.with_measurement_provider provide (fun () -> lower ~quiet) in
+    (* Native lowering may retry as it discovers kept source registers. Count
+       only the selected bodies that survive in the final emitted file. *)
+    let sites=Hashtbl.create 16 and arms=ref 0 in
+    let rec count = function
+      | Stmt(Surgery s) -> (match Hashtbl.find_opt emitted s.wname with
+          | Some id -> incr arms;Hashtbl.replace sites id () | None -> ())
+      | Seq(a,b) -> count a;count b
+      | ForRange(_,_,_,b) | Guard(_,b) -> count b
+      | _ -> () in
+    count lowered.Rules1.file.body;
+    List.iter (fun (g:gadget) -> count g.gbody) lowered.file.gadgets;
+    lowered,[Printf.sprintf "native graph readouts: %d source measurements, %d exact residue arms; native allocation, source stores and source loops retained"
+       (Hashtbl.length sites) !arms]
 
 (* ── the pass over a file ─────────────────────────────────────────────────────────────────────────────── *)
 

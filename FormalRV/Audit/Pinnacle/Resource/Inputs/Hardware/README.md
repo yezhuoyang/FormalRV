@@ -45,7 +45,7 @@ algorithm choices from machine services. Section VI.2.3 gives search ranges
 for `s`, `f`, `ell`, `w3`, `w4` and `rho`, but does not identify every winning
 parameter tuple in the results table. The relation `w1=k/2` fixes 8/7 for the
 selected processing codes; it does not supply the remaining choices, residue
-primes, lookup tables or complete schedule. Section V.4 leaves sufficiently
+primes, lookup tables or complete schedule. Section V.3 leaves sufficiently
 fast real-time decoding outside the paper's scope.
 
 The later [Pinnacle 1.1 release](https://www.iceberg-quantum.com/pinnacle-1-1)

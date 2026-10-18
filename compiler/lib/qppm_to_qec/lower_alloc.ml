@@ -112,7 +112,10 @@ let operand (st : state) : L.operand -> lfactor = function
   | L.Bad r -> ignore (selector st r); assert false
 
 let store (dst : Qppm_ast.csite) (store : bool) (slot : idx) (sel : csel) (p : prog) : prog =
-  if store then Seq (p, Stmt (StoreSrc (dst.creg, slot, sel))) else p
+  if store then match sel with
+    | SelSrc(r,i) when r=dst.creg && i=slot -> p
+    | _ -> Seq (p, Stmt (StoreSrc (dst.creg, slot, sel)))
+  else p
 
 let slot_or_raise : L.slot -> idx = function Ok i -> i | Error e -> raise e
 
@@ -336,7 +339,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
         | None -> Local_plan.measurement_protocol ~code:st.code ~commuting tgt
         | Some fs -> Local_plan.measurement_protocol_for_families
             ~code_of:(Code_layout.code_for fs ~ancilla:st.code) ~commuting tgt in
-      let plan = Local_plan.place_measurement ~start:(cursors st)
+      let plan = Local_plan.place_measurement ~source_store:keep ~start:(cursors st)
         ~block_name:(Printf.sprintf "LogicDataMerged%d" st.blk_next) ~destination:dst protocol in
       set_cursors st (Local_plan.measurement_finish plan);
       let _, sel = Local_plan.measurement_binding ~depth:st.depth plan in
@@ -345,7 +348,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
        | SelBits (_, b, depth) -> Hashtbl.replace st.tables.leaves label (b, depth)
        | _ -> ());
       st.blk_next <- st.blk_next + 1;
-      (store dst keep slot sel (Local_plan.measurement_body plan), dr)
+      (store dst keep slot sel (Local_plan.measurement_body ~depth:st.depth plan), dr)
   | L.Prepare { label; species; slot } ->                                   (* A-Prepare *)
       let plan = Local_plan.preparation ~start:(cursors st) ~source:slot species in
       Hashtbl.replace st.tables.preps label (Local_plan.preparation_bindings plan, st.depth);

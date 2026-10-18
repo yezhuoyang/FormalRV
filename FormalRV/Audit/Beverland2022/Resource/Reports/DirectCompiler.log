@@ -765,3 +765,45 @@ reset-read: 3 applications; the read qubit is proved apart from every data qubit
 # `when !` / `|AutoCCZ>`: lowered by the chain, L4/L5 Lean proof pending, not verified end to end
 # `reset-read`: lowered by the chain, Lean pass pending, not verified end to end
 Prepared compiler/_scratch/audit-continuation-20261017/BeverlandPSSPCResetRead.qec (8552894 bytes); system compilation and proof remain separate.
+
+
+2026-10-18 — Pauli-frame recovery, installed PSSPC stages, and fresh System refusal
+Working directory: C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV
+B = compiler/_build_audit_fullstack_20261018/default/bin
+A = compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity
+S = compiler/_scratch/audit-continuation-20261017
+These are working-tree executable fingerprints, not an assertion that HEAD alone contains the changes.
+
+Reproduction through the existing production drivers:
+A/prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --materialize-boundaries --scoped-synthesis --external-ccz
+A/prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --report FormalRV/Audit/Beverland2022/Resource/Reports/PSSPC.json -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --materialize-boundaries --scoped-synthesis --external-ccz --check
+B/prepare_qec.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract --opt reset-read --opt fuse-hcxh -o FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec
+B/qec_sys_staged.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --opt derive-contracts --point FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs -o S/BeverlandPauliFrame.sysprog
+
+PSSPC generation and parser readback: exit 0. Exact QPPM --check: exit 0.
+Expanded authored-source MD5: 0261615759833082d8241b0c7f3412a9
+Joined installed QPPM bytes: 1770512
+Joined installed QPPM MD5: 156d99b0ab28d0c6351f10750bcb01b2
+Joined installed QPPM SHA256: d9ad1e57dcdb7d681c8c323b7ac9d22d6376aeaaaec1e7868e75d3be91d07459
+prepare_beverland_psspc.exe SHA256: 6B88338293DE87A34B886EDFDEAE937419DCB8F2A1132312872A9969A093DBF6
+
+QEC generation and parser readback: exit 0; elapsed 11.6413328 seconds.
+Joined installed QEC bytes: 8552775
+Joined installed QEC MD5: 90c66a7fc9db8898f43602e38665af57
+Joined installed QEC SHA256: 299c71b24949d4f525836686e9a225bc3ee2d394b835f3ae9fb44e9bc0c18ca9
+prepare_qec.exe SHA256: DCD893E92D446D154A30B573641099BAF3622EDC0F96C17D18266659F4362B45
+QEC output: 48 source gadgets, 43 with requirements, 33 entry clauses, 126 layout obligations.
+Reset-read: 3 applications, all 3 separation conditions proved; raw 6 selection events include retries. CZ fusions: 2.
+Raw generation output: FormalRV/Audit/Beverland2022/Resource/Reports/PSSPCQec.log
+Fingerprints above use scripts/program_sources.py read_program and exact UTF-8 encoding of joined stage text.
+
+Direct installed-QEC System attempt: exit 1; elapsed 1.8650253 seconds.
+qec_sys_staged.exe SHA256: D0C9DEDEB56733250BFA78DB91509DC8B756DF918F3356F89744C647BFEDB544
+Exact combined stdout/stderr:
+staged compilation refused: Formalrv_compile.Machine_decl.Bad("missing required machine input `react`; lowering never supplies implicit defaults")
+No S/BeverlandPauliFrame.sysprog was created. Point admission, scheduling and the resource VM were not reached.
+Raw System output: S/BeverlandPauliFrameSystem.log
+
+The exact Pauli recovery combines actual QROM/powerProduct corrections and reduces repeated-pass work; it does not reduce the 76-quarter inventory across 13 bodies. Final-pass events are 76 absorbed, 64 materialized, 12 eliminated; cumulative accepted-pass events are 90/76/14. There are 18 region exits, 2 call boundaries and 1 unresolved symbolic separation. These are transformation events, not executed RSA costs.
+Existing focused harness: exit 0, 51708 checks; exact stdout copied to PSSPCTests.log.
+The public partial machine is unchanged. No missing algorithm or machine inputs were invented; this is not complete PSSPC packing or a full-stack resource verdict.

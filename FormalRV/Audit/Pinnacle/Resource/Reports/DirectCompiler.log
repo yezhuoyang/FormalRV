@@ -5557,3 +5557,44 @@ private-record overlap obligations. All 54 gadgets and 56 declarations pass
 the existing surgery certificate. One code family, 580 layout obligations,
 missing physical architecture/service composition, and no full-program VM
 result remain explicit. No generated stage was promoted into the Audit root.
+
+
+2026-10-18 early native measurement provider; actual helper full-stack rerun
+Checked graph body selected before allocation and source binding; replaces late rewrite. Existing source-cell, relocation, finite Cases and VM infrastructure reused. No syntax change.
+{
+  "command": "compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/pinnacle_code_cases.exe --readout-source FormalRV/Audit/Pinnacle/Pinnacle.qppm --emit-readout-sys compiler/_scratch/audit-continuation-20261017/NativePlanActualReadout.sysprog",
+  "working_directory": "C:\\Users\\yezhu\\.codex\\worktrees\\audit-logical-checkpoint\\FormalRV",
+  "exit_code": 0,
+  "elapsed_seconds": 6.4679612,
+  "executable_sha256": "2D0F570095351CA80CF2D5F7D5B24B551CDED36C4F8E4DBDB80021F250815AA3",
+  "log": "compiler/_scratch/audit-continuation-20261017/NativePlanActualReadout.log",
+  "sysprog_bytes": 2461914,
+  "sysprog_md5": "A26BE9C6A1AE4BA825BBBCDDC08990F9",
+  "sysprog_sha256": "C687E0F7B288F785817613C7A109FA5DBA1EDED8A03CA12A6F80C1AC889546DC"
+}
+
+{
+  "command": "compiler/_scratch/audit-continuation-20261017/vm_build/default/resource_vm.exe compiler/_scratch/audit-continuation-20261017/NativePlanActualReadout.sysprog --json --validate-resources --require-specs --provenance",
+  "working_directory": "C:\\Users\\yezhu\\.codex\\worktrees\\audit-logical-checkpoint\\FormalRV",
+  "exit_code": 0,
+  "elapsed_seconds": 1.0312085,
+  "vm_sha256": "259211B617607D28CA594C5D78CEBB9EA40992D3C0F22FB6B6261E4C463BF136",
+  "sysprog_sha256": "C687E0F7B288F785817613C7A109FA5DBA1EDED8A03CA12A6F80C1AC889546DC",
+  "stdout": "compiler/_scratch/audit-continuation-20261017/NativePlanActualReadoutVM.json",
+  "stderr": "compiler/_scratch/audit-continuation-20261017/NativePlanActualReadoutVM.stderr.log"
+}
+
+Actual QEC: 88733 bytes; MD5 9ab8877a37ca7296857f79e2b8c2d9c3. C2 3962 rows; L3 42 proved/0 open; C5 101 proved/0 open; C6 85 segments,34118 span ends proved/0 open; C1 no capacity residual.
+{
+  "status": "RESOURCE_VALIDATED",
+  "mode": "resource-only-upper-bound",
+  "full_resource_validation": true,
+  "allocation_lifetimes": "checked_compositionally",
+  "peak_qubits_upper_bound": 819,
+  "runtime_upper_bound_ns": 8841400,
+  "require_specs": true,
+  "listing_md5": "a26be9c6a1ae4ba825bbbcddc08990f9",
+  "unreached_gadgets": []
+}
+Protocol diagnostic counts all zero; pairs_not_compared=0,untracked_ports=0; maintenance=none. Same explicit diagnostic caller W15/base13/stride1/cb28/q28/c43/read28 and existing 10000-qubit fixture. Component result, not a paper machine or full-program result.
+Focused surgery_windows and measurement_manifest pass. multicode_layout passes39 refusal controls and the actual Pinnacle selector with15/76 facts and3 binders.

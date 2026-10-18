@@ -809,6 +809,7 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
     | CondFrame (l, tg) -> CondFrame (selm CSyn l, tg)
     | CondMerge (l, tt, te) -> CondMerge (selm CSyn l, tt, te)
     | Extract (r, Some si) -> Extract (r, Some { si with edst = b si.edst })
+    | ExtractSurgery (w, r, checks, syn) -> ExtractSurgery (w, r, checks, b syn)
     (* ⚠⚠ A `c`-REGISTER DECODE WAS SHIFTED TWICE.  This arm matched EVERY decode
        — `Some (rg, bd)` for any register — and `shift_rec` matches the `CRec`
        ones too, so a logical readout's decode moved by the syndrome base AND the
@@ -866,6 +867,8 @@ let rec shift_anc (base : idx) (p : prog) : prog =
   let st : stmt -> stmt = function
     | Alloc (APhys, bd) -> Alloc (APhys, b bd)
     | PrepPlus bd -> PrepPlus (b bd)
+    | Surgery s -> Surgery {s with sanc=b s.sanc}
+    | ExtractSurgery (w, r, checks, syn) -> ExtractSurgery (w, r, b checks, syn)
     | PpmRot r -> PpmRot { r with ranc = b r.ranc }
     | MergeOp (t, Some m) ->
         MergeOp (t, Some { m with manc = b m.manc; mcheck_anc = b m.mcheck_anc })
@@ -1025,6 +1028,8 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
   let st : stmt -> stmt = function
     | PpmRot r -> PpmRot { r with rbits = b r.rbits }
     | MeasLogical (f, bd) -> MeasLogical (f, b bd)
+    | Surgery s -> Surgery {s with sout=b s.sout}
+    | SplitSurgery (ts, pfam, w, rd) -> SplitSurgery (ts, pfam, w, b rd)
     | ParityRec (v, n, m, s, bd) -> ParityRec (v, n, m, selm CRec s, b bd)
     | StoreSrc (r, i, s) -> StoreSrc (r, i, List.hd (selm CRec [ s ]))
     | MergeOp (t, Some m) -> MergeOp (t, Some { m with mout = b m.mout })
@@ -1210,6 +1215,13 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
         | Extract (_, Some si) ->
             (si.edst.hi, (match si.eanc with None -> Lit 0
                | Some b -> fold (Sub (b.hi, b.lo))))
+        | Surgery s ->
+            List.iter seepatch (surgery_products ~products:s.products ~pfam:s.pfam);
+            (s.sout.hi, Lit 0)
+        | ExtractSurgery (_, _, _, syn) -> (syn.hi, Lit 0)
+        | SplitSurgery (ps, pfam, _, rd) ->
+            List.iter seepatch (surgery_products ~products:ps ~pfam);
+            (rd.hi, Lit 0)
         | MeasLogical (f, b) ->
             Hashtbl.replace pat (f.lfam ^ pp (fold f.patch)) ();
             (b.hi, Lit 0)

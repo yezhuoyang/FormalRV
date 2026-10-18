@@ -140,6 +140,7 @@ let of_csite (st : state) (s : Qppm_ast.csite) : L.read =
   match attempt (fun () -> fold (of_gexpr s.cidx)) with
   | Error e -> L.Fail e
   | Ok read ->
+  if Local_plan.uses_source_bindings () && List.mem s.creg st.kept then L.Src(s.creg,read) else
   match List.find_map (fun e -> match_export st s.creg read e) st.exports with
   | Some r -> r
   | None -> (

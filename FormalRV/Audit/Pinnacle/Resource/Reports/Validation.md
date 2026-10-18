@@ -12,13 +12,13 @@ caller (`W=15`, `base=13`, `stride=1`, `cb=28`, `q=28`, `c=43`, `read=28`) and t
 existing 10,000-qubit fixture machine. This covers all residues and the block
 boundary without replacing the helper body. It is component evidence.
 
-The emitted QEC has 90,857 bytes (MD5
-`b821c905de8da95c4fe4c7cf4fc71b40`) and no serial canonical merge. C2 checks
+The emitted QEC has 88,733 bytes (MD5
+`9ab8877a37ca7296857f79e2b8c2d9c3`) and no serial canonical merge. C2 checks
 3,962 extraction rows across fourteen round units; L2 has seventeen matching
 census entries and none exceeding the QEC demand; L3 proves all 42 decode-band
 readiness obligations; C4 checks seventeen units and all group bounds; C5
 proves 101 allocation separations with none open. C6 checks 85 segments and
-34,131 span ends with none unproved. C1 reports neither capacity fallback nor
+34,118 span ends with none unproved. C1 reports neither capacity fallback nor
 a qubit-bound violation. The fixture schedule ends at 8,841,400 ns; this is not
 an estimate of the paper's hardware runtime. The fourteen round helpers export
 syndromes to their callers, where they are decoded.
@@ -34,28 +34,42 @@ states `maintenance none`; the fixture excludes background memory upkeep.
 This is full-stack execution of the actual helper under the stated caller,
 not a full-paper resource result or a proof of noisy fault tolerance.
 
-The final System listing is 2,463,933 bytes, MD5
-`6811f39e0eb9aba4fee14708166e8737`. The source helper, all contracts and physical
+The final System listing is 2,461,914 bytes, MD5
+`a26be9c6a1ae4ba825bbbcddc08990f9`. The source helper, all contracts and physical
 bodies were emitted by the existing compiler. The VM result, command and
 binary/listing hashes are retained in [DirectCompiler.log](DirectCompiler.log).
 The diagnostic exporter uses the same layout-aware printer as `qec_sys_staged`;
 without that layout, the VM correctly refused the missing maintenance mode.
 
-The shared native measurement envelope reserves the larger graph syndrome band
-before loop and call allocation. The backend recognizes a complete finite
-partition of existing zero/one-trip loops as its existing `Cases` construct,
-so mutually exclusive residue arms share the maximum workspace. No language
-syntax or allocation-checker rule was added. Source selector mappings are
-preserved; unsupported private-record consumers remain serial.
+The shared measurement planner now selects the checked graph body before
+forming loop pitches, call summaries or outcome bindings. Both lowering paths
+read kept source outcomes through existing source cells, including selected
+Paulis and parity readers across calls. Each residue arm stores its actual
+graph outcome there. The existing physical/syndrome/record relocation paths
+now relocate surgery fields in their own namespaces, and the existing resource
+census includes split-readout bits. Source indices remain absolute. This
+supersedes the previous late body replacement and its private-band overlap
+restriction rather than retaining a second implementation.
 
-The latest complete-source run also succeeds: **eight native source
+The backend still recognizes complete finite zero/one-trip partitions as
+existing `Cases`, sharing the maximum workspace. Both lowering paths pass the
+focused surgery tests, ordinary measurement-manifest tests and incomplete
+catalog/synthetic-record refusal controls. The actual helper rerun takes
+6.4679612 seconds through System, then 1.0312085 seconds in the independent VM.
+The helper resource bounds above are unchanged. No new syntax or machine inputs
+are introduced; this does not extend the graph provider to logical ancillas,
+selected measurements or arbitrary multi-factor products.
+
+The preceding complete-source run at `9b5ad387` succeeds: **eight native source
 measurements become 112 exact residue arms**, alongside the existing 65 graph
 sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
 emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
 the shared surgery certificate accepts all 54 gadgets and 56 declarations.
-These are static source/body counts, not execution counts. Eight other units
-retain their widened serial bodies because a private record read cannot yet
-be proved separate from the replaced outcome band. The complete source still
+These are static source/body counts, not execution counts. At that checkpoint, eight other units
+retained widened serial bodies because private record reads could not be
+proved separate from replaced outcome bands. The early provider selection
+below replaces that postprocessing restriction; its complete-source result
+is recorded separately. The complete source still
 uses one code family, retains 580 layout obligations and has no full-program
 System/VM admission. The successful helper VM result above has its own scope.
 
@@ -76,14 +90,17 @@ This checks the surgery portion of the artifact; System scheduling and the
 resource VM were not run on the whole file. Reproduce with
 `surgery_certificate.exe --qec PATH`.
 
-The selector regression now matches the exact source AST, including
-`pnA + (t - 13)`. The optional existing-harness mode
+The selector regression matches the exact source AST, including
+`pnA + (t - 13)`, and retains all three enclosing loops. The existing
 `multicode_layout.exe --pinnacle-selector FormalRV/Audit/Pinnacle/Pinnacle.qppm`
-reads the real stage and retains its three enclosing loops. It proves the
-selected address from the 15 geometry facts but still refuses its lower bound
-with the full 76-fact source contract. The full-hook outcome is reported, not
-asserted as required failure, so future prover improvements remain possible.
-The production inequality solver is unchanged by this diagnostic correction.
+mode now proves both bounds and the Processing-family assignment with the
+15 geometry facts and with all 76 facts of the actual source contract.
+The shared `Code_layout` wrapper first tries only supplied affine hypotheses,
+then falls back to the complete context using the same natural-index checker.
+This prevents unrelated nonlinear facts from exhausting that bounded search;
+no new assumptions, syntax or inequality rules are introduced. All 39 existing
+layout refusal controls pass. This focused result alone does not establish
+complete banked compilation; the full-source outcome is recorded separately.
 
 The coordinated sparse-provider integration now passes the standard compiler
 on the actual GB254 declared Z0 seed: QPPM lowering, exact provider selection,

@@ -17,14 +17,16 @@ with required contracts and full resource validation: **819 qubits** and
 Its record and routing diagnostics are zero. This is a full-stack component
 result using the actual helper, not a whole-paper result.
 
-The latest complete-source run also succeeds: **eight native source
+The preceding complete-source run at `9b5ad387` succeeds: **eight native source
 measurements become 112 exact residue arms**, alongside the existing 65 graph
 sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
 emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
 the shared surgery certificate accepts all 54 gadgets and 56 declarations.
-These are static source/body counts, not execution counts. Eight other units
-retain their widened serial bodies because a private record read cannot yet
-be proved separate from the replaced outcome band. The complete source still
+These are static source/body counts, not execution counts. At that checkpoint, eight other units
+retained widened serial bodies because private record reads could not be
+proved separate from replaced outcome bands. The early provider selection
+below replaces that postprocessing restriction; its complete-source result
+is recorded separately. The complete source still
 uses one code family, retains 580 layout obligations and has no full-program
 System/VM admission. The successful helper VM result above has its own scope.
 
@@ -45,13 +47,16 @@ It is partial sparse coverage of the whole source, not a paper-faithful complete
 QEC/System listing or VM result. The earlier codes-only diagnostic is
 40,947,470 bytes and uses generic canonical protocols throughout.
 
-The latest memory/processing-layout attempt at `53467af1` uses the source-grounded
+The previous memory/processing-layout attempt at `53467af1` uses the source-grounded
 [memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and
 synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets but exits
 1 after 1266.9051819 seconds without QEC. The selected-register address in
 `pnLoop1` remains unresolved in its actual source context, even though the
 exact source operand passes with 15 geometry facts and its three loops. The
-full 76-fact source context still exceeds the current proof search capability.
+full 76-fact source context exceeded that checkpoint's proof search capability.
+The shared layout resolver now proves this exact selector in its complete
+context by first trying the supplied affine facts with the same checker.
+The full banked compilation is tracked separately from that focused result.
 The earlier single-family output remains a generic diagnostic.
 
 The approved shared compiler integration now supports exact GB254 single X/Z

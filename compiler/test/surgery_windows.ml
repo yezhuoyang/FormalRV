@@ -51,7 +51,6 @@ let census_mode () =
 
 let () = if Array.length Sys.argv > 2 then (census_mode (); exit 0)
 
-
 (* The pass (Surgery_windows_pass) on R1's output for `for r < 12: measure Z q[r]` then `for r < 12: when c[r]: frame
    X q[r]` on Il422 (k = 6, a shift of order 3 over 2 free orbits, declared `symmetry tau of Il422 shift=3 labels=2`):
    two windows, one per block, of one shape generated once; the frame loop reads the windows' record bits; the
@@ -405,9 +404,9 @@ let authored_graph_test () =
     "gadget readLater(cb):";"  when c[cb]:";"    frame Z q[0]";
     "program[q: 4, c: 10]:";"  readMany(3,1,7)";"  readLater(7)";""]) in
   let native_source={native_source with Qppm_ast.codes_decl=[paired]} in
-  let native_run lowering declarations transform =
+  let native_run ?(source=native_source) lowering declarations transform =
     let lower ~quiet:_ =
-      let result=Qec_lowering.compile_with lowering paired native_source in
+      let result=Qec_lowering.compile_with lowering paired source in
       transform {result with Rules1.file={result.file with fsurgery=declarations}} in
     let old= !(Optional_passes.merge_windows.cell) in
     Optional_passes.merge_windows.cell:=true;
@@ -427,56 +426,72 @@ let authored_graph_test () =
      | a,b,c -> List.iter (function Error why -> Printf.printf "native graph admission: %s\n" why | Ok () -> ()) [a;b;c];
          check "native symbolic readout is admitted after readback" false))
     [Qec_lowering.R1 "native readout test";Qec_lowering.Chain];
+  let selected_source =
+    let open Qppm_ast in
+    let selected={qubit=Gexpr.Lit 0;kind=Z;reg=Q;
+      sel=Some{creg=C;cidx=Gexpr.Var "cb"}} in
+    let readers=seq_all [FrameP[selected];
+      ParityC("j",Gexpr.Lit 1,{creg=C;cidx=Gexpr.Add(Gexpr.Var "cb",Gexpr.Var "j")},
+        Gexpr.PIsZero(Gexpr.Lit 0),{creg=M;cidx=Gexpr.Lit 0});
+      Cond({creg=M;cidx=Gexpr.Lit 0},FrameP[{selected with sel=None}])] in
+    {native_source with gadgets=List.map(fun g -> if g.gname="readLater"
+      then {g with gbody=App(g.gbody,readers)} else g)native_source.gadgets} in
+  List.iter(fun lowering ->
+    let result,log=native_run ~source:selected_source lowering native_decls Fun.id in
+    let reader=List.find(fun(g:gadget)->g.gname="readLater")result.file.gadgets in
+    let rec statements = function Stmt s->[s]|Seq(a,b)->statements a @ statements b
+      |ForRange(_,_,_,b)|Guard(_,b)->statements b|_->[] in
+    let ss=statements reader.gbody in
+    check "selected Pauli reads the kept source cell across a graph producer call"
+      (List.exists(fun s -> List.exists(fun f -> match f.lsel with
+        Some(SelSrc(Qppm_ast.C,_))->true|_->false)(Qec_operand_families.factors s))ss);
+    check "parity family reads source cells rather than stale graph private exports"
+      (List.exists(function ParityRec(_,_,_,[SelSrc(Qppm_ast.C,_)],_)->true|_->false)ss &&
+       List.exists(fun s->has s "1 source measurements, 2 exact residue arms")log))
+    [Qec_lowering.R1 "native source selector test";Qec_lowering.Chain];
   let inherited_calls=ref 0 in
-  Local_plan.with_measurement_reservation (fun _ _ _ -> incr inherited_calls;None) (fun () ->
+  Local_plan.with_measurement_provider (fun _ _ _ -> incr inherited_calls;None) (fun () ->
     (match native_run Qec_lowering.Chain [SPart paired_w.part;SSystem paired_w.system] Fun.id with
      | _ -> check "symbolic dispatch refuses an incomplete residue catalog" false
      | exception Surgery_generator.Refused why ->
          check "incomplete catalog refusal names exact-provider boundary" (has why "generic replacement refused"));
     ignore(Qec_lowering.compile_with Qec_lowering.Chain paired native_source);
-    check "native reservation hook is restored after refusal" (!inherited_calls>0));
-  let remove_store (result:Rules1.result) =
-    let rec rw = function
-      | Stmt(StoreSrc _) -> Skip | Seq(a,b) -> Seq(rw a,rw b)
-      | ForRange(v,l,h,b) -> ForRange(v,l,h,rw b) | Guard(s,b) -> Guard(s,rw b) | p -> p in
-    {result with file={result.file with gadgets=List.map (fun g -> {g with gbody=rw g.gbody}) result.file.gadgets}} in
-  let unchanged,unchanged_log=native_run Qec_lowering.Chain native_decls remove_store in
-  check "unsupported source-store continuation retains native serial readout"
-    ((Qec_print.count_file unchanged.file).merges=1 &&
-     List.exists (fun s -> has s "0 source measurements, 0 exact residue arms") unchanged_log &&
-     List.exists (fun s -> has s "readMany: serial native body retained" && has s "source-record store") unchanged_log);
-  let private_caller_read (result:Rules1.result) =
-    let hi=2*Code.rounds paired in
-    let b={lo=Gexpr.Lit(hi-2);hi=Gexpr.Lit hi} in
-    let read=Stmt(ParityRec("exportParity",Gexpr.Lit 1,Gexpr.Lit 1,[SelBits(CRec,b,0)],b)) in
-    {result with file={result.file with body=Seq(result.file.body,read)}} in
-  let unchanged,unchanged_log=native_run Qec_lowering.Chain native_decls private_caller_read in
-  check "caller parity retains the original producer and its private export"
-    ((Qec_print.count_file unchanged.file).merges=1 &&
-     List.exists (fun s -> has s "0 source measurements, 0 exact residue arms") unchanged_log &&
-     List.exists (fun s -> has s "readMany: serial native body retained" &&
-       has s "program has a selected-Pauli or parity-family private export read") unchanged_log);
-  (* Failure after an earlier tentative rewrite rolls the complete unit back,
-     including its count. Another independent unit remains eligible. *)
-  let transaction_input=ref None in
-  let partial_unit (result:Rules1.result) =
-    let g=List.find (fun (g:gadget) -> g.gname="readMany") result.file.gadgets in
-    let rec bad = function
-      | Stmt(MergeOp _) as p -> p
-      | Seq(a,b) -> Seq(bad a,bad b) | ForRange(v,l,h,b) -> ForRange(v,l,h,bad b)
-      | Guard(s,b) -> Guard(s,bad b) | _ -> Skip in
-    let broken={g with gname="brokenReadout";gbody=Seq(g.gbody,bad g.gbody)} in
-    let result={result with file={result.file with gadgets=broken::result.file.gadgets}} in
-    transaction_input:=Some broken.gbody;result in
-  let lower ~quiet:_ = partial_unit (Qec_lowering.compile_with Qec_lowering.Chain paired native_source) in
-  let transaction,transaction_log=Surgery_windows_pass.native_graph_lowerer
-    ~catalog:([paired],native_decls) lower ~quiet:false in
-  let broken=List.find (fun (g:gadget) -> g.gname="brokenReadout") transaction.file.gadgets in
-  check "native fallback rolls back a complete unit without losing independent coverage"
-    (Some broken.gbody= !transaction_input &&
-     List.exists (fun s -> has s "1 source measurements, 2 exact residue arms") transaction_log &&
-     List.exists (fun s -> has s "brokenReadout: serial native body retained" &&
-       has s "reserved measurement is not a complete native readout bundle") transaction_log);
+    check "native provider hook is restored after refusal" (!inherited_calls>0));
+  check "native source-binding policy is restored after lowering" (not(Local_plan.uses_source_bindings()));
+  (* A source measurement at an explicit kept destination may use a provider;
+     the anonymous internal M[0] measurement manifest must never invoke it. *)
+  let f={lfam="LogicData";patch=Gexpr.Lit 0;logical=Gexpr.Mod(Gexpr.Var "q",Gexpr.Lit 2);
+    lkind=Qppm_ast.X;bound_depth=0;lsel=None} in
+  let p=Local_plan.measurement_protocol ~code:paired ~commuting:true [f] in
+  let invoked=ref 0 in
+  Local_plan.with_measurement_provider (fun _ _ _ -> incr invoked;None) (fun () ->
+    ignore(Local_plan.place_measurement ~start:{syndrome=Gexpr.Lit 0;physical=Gexpr.Lit 0;records=Gexpr.Lit 0;logical=Gexpr.Lit 0;source=Gexpr.Lit 0} ~block_name:"internal"
+      ~destination:{Qppm_ast.creg=Qppm_ast.M;cidx=Gexpr.Lit 0} p));
+  check "synthetic internal measurement cannot select the source provider" (!invoked=0);
+  (* All three private coordinate spaces relocate together, while the source
+     result and subsequent source-cell continuation keep absolute indices. *)
+  let one={lo=Gexpr.Lit 2;hi=Gexpr.Lit 3} and checks={lo=Gexpr.Lit 3;hi=Gexpr.Lit 6} in
+  let syn={lo=Gexpr.Lit 4;hi=Gexpr.Lit 13} and rd={lo=Gexpr.Lit 3;hi=Gexpr.Lit 5} in
+  let shape=Surgery_windows_pass.gshape
+    (Surgery_windows_pass.genv_catalog [paired] native_decls) [paired,[Qppm_ast.X,0]] in
+  let target=[{f with logical=Gexpr.Lit 0}] in
+  let body=seq_all(Surgery_windows_pass.gwindow_body ~shape ~wname:"Relocated"
+    ~target ~blocks:["LogicData",Gexpr.Lit 0] ~rounds:(Gexpr.Lit 3)
+    ~sanc:one ~chk:checks ~syn ~sout:one ~rd @
+    [Stmt(StoreSrc(Qppm_ast.C,Gexpr.Lit 7,SelBits(CRec,one,2)));
+     Stmt(CondFrame([SelSrc(Qppm_ast.C,Gexpr.Lit 7)],target))]) in
+  let shifted=shift_rec (Gexpr.Lit 30) 1 (shift_syn (Gexpr.Lit 20) 1 (shift_anc (Gexpr.Lit 10) body)) in
+  let bshift n (b:band) = {lo=Gexpr.Add(Gexpr.Lit n,b.lo);hi=Gexpr.Add(Gexpr.Lit n,b.hi)} in
+  let items=Surgery_windows_pass.flatten shifted in
+  check "graph allocation and decoder bands relocate in their own namespaces"
+    (List.exists(function Stmt(Surgery s)->s.sanc=bshift 10 one && s.sout=bshift 30 one|_->false)items &&
+     List.exists(function Stmt(ExtractSurgery(_,_,a,s))->a=bshift 10 checks && s=bshift 20 syn|_->false)items &&
+     List.exists(function Stmt(SplitSurgery(_,_,_,r))->r=bshift 30 rd|_->false)items);
+  check "source store moves its measured selector but not its source destination"
+    (List.exists(function Stmt(StoreSrc(Qppm_ast.C,Gexpr.Lit 7,SelBits(CRec,b,2)))->b=bshift 30 one|_->false)items &&
+     List.exists(function Stmt(CondFrame([SelSrc(Qppm_ast.C,Gexpr.Lit 7)],_))->true|_->false)items);
+  check "native graph record census includes syndrome and split outcomes"
+    ((totals_of shifted).t_bits=Gexpr.Lit 35);
   let old={lo=Gexpr.Lit 4;hi=Gexpr.Lit 6} and moved={lo=Gexpr.Lit 20;hi=Gexpr.Lit 21} in
   let untouched={lo=Gexpr.Lit 30;hi=Gexpr.Lit 31} in
   let factor={lfam="LogicData";patch=Gexpr.Lit 0;logical=Gexpr.Lit 0;lkind=Qppm_ast.X;

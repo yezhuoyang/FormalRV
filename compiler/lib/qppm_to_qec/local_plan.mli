@@ -15,18 +15,27 @@ val measurement_protocol_for_families : code_of:(string -> Code.block) -> commut
   Qec_ast.ltarget -> measurement_protocol
 val measurement_resources : measurement_protocol -> Resource_frame.t
 
-(** Scoped native reservation for a checked replacement. The serial resource
-    envelope remains a lower bound; the hook is restored on every exit. *)
-val with_measurement_reservation :
-  (measurement_protocol -> string -> Qppm_ast.csite -> (string * Resource_frame.t) option) ->
+(** Checked native body, using the supplied coordinate origin and record depth.
+    Each execution must store its measured result in the supplied source cell;
+    that cell is the selected plan's binding. *)
+type measurement_implementation =
+  { resources : Resource_frame.t
+  ; body : start:Resource_frame.t -> depth:int -> Qec_ast.prog }
+
+(** Scoped provider selection before native allocation and source resolution.
+    Kept source-register reads use source cells throughout this scope. Both
+    policies are restored on every exit; ordinary lowering is unchanged. *)
+val with_measurement_provider :
+  (measurement_protocol -> string -> Qppm_ast.csite -> measurement_implementation option) ->
   (unit -> 'a) -> 'a
+val uses_source_bindings : unit -> bool
 
 type measurement
 
 (** Placement consumes the manifest; it cannot choose another code or target. *)
-val place_measurement : start:Resource_frame.t -> block_name:string ->
+val place_measurement : ?source_store:bool -> start:Resource_frame.t -> block_name:string ->
   destination:Qppm_ast.csite -> measurement_protocol -> measurement
-val measurement_body : measurement -> Qec_ast.prog
+val measurement_body : ?depth:int -> measurement -> Qec_ast.prog
 val measurement_finish : measurement -> Resource_frame.t
 val measurement_binding : depth:int -> measurement -> Qppm_ast.csite * Qec_ast.csel
 

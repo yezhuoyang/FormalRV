@@ -18,12 +18,16 @@ with required contracts and full resource validation: **819 qubits** and
 Its record and routing diagnostics are zero. This is a full-stack component
 result using the actual helper, not a whole-paper result.
 
-Native lowering now reserves the full-cycle syndrome width before allocating
-loop frames and call summaries. Complete finite residue dispatch reuses the
-existing System `Cases` representation, with one maximum-width workspace.
-The original zero/one-trip QEC arms and each graph protocol remain unchanged.
-Incomplete partitions, selected factors, live dummy binders and unclosed
-windows do not take this path. Existing syntax suffices for this component.
+Native lowering now selects the checked graph protocol and reserves its full
+syndrome/outcome/split-readout envelope before loop frames and call summaries.
+Both lowerers use the existing source cells for kept outcomes, including
+selected-Pauli and parity readers across calls. The graph's private physical,
+syndrome and record fields use the existing relocation paths; source indices
+remain absolute. This replaces late body rewriting and its private-record
+overlap restriction. The actual helper's independent VM rerun passes with the
+same bounds above. Complete finite residue dispatch still reuses existing
+System `Cases`, with one maximum-width workspace. Unsupported operands and
+incomplete catalogs remain explicit; no new language syntax is added.
 
 The earlier standard compiler run lowers an actual GB254 declared Z0 sparse measurement
 from QPPM through QEC to System, passing the existing C2/L3/C4/C6 checks. The
@@ -33,14 +37,16 @@ production compiler with an existing fixture machine; it does not supply the
 paper's machine services or establish a full-program resource result. The full
 paper still has no admitted `.sysprog` or resource VM verdict.
 
-The latest complete-source run also succeeds: **eight native source
+The preceding complete-source run at `9b5ad387` succeeds: **eight native source
 measurements become 112 exact residue arms**, alongside the existing 65 graph
 sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
 emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
 the shared surgery certificate accepts all 54 gadgets and 56 declarations.
-These are static source/body counts, not execution counts. Eight other units
-retain their widened serial bodies because a private record read cannot yet
-be proved separate from the replaced outcome band. The complete source still
+These are static source/body counts, not execution counts. At that checkpoint, eight other units
+retained widened serial bodies because private record reads could not be
+proved separate from replaced outcome bands. The early provider selection
+below replaces that postprocessing restriction; its complete-source result
+is recorded separately. The complete source still
 uses one code family, retains 580 layout obligations and has no full-program
 System/VM admission. The successful helper VM result above has its own scope.
 
@@ -122,22 +128,19 @@ and an intervening use before split. See the [validation record](../Reports/Vali
 This production integration covers the selected single-seed measurement shape.
 It does not establish the full Pinnacle source's family placement, symbolic
 dispatch beyond the measured readout shape, composite/bridged measurements, maintained memory or
-resident magic-engine schedule. The most recent full bank-layout run precedes
-this provider integration and still refuses a selected address in `pnLoop1`;
+resident magic-engine schedule. The recorded `53467af1` full bank-layout run precedes
+this provider integration and refused a selected address in `pnLoop1`;
 its outcome is retained in [DirectCompiler.log](../Reports/DirectCompiler.log).
 The broader [sparse-gadget components](../QEC/README.md), including signed
 composite parity and spectator recovery, remain component evidence.
 
-The next concrete source integration is `mzDescending`. Its retained QEC
-measures logical `(rv_database + base + stride * trip) % 14` and writes pitched
-records `32 * trip + [30,32)` inside a symbolic loop. The current merge-window
-pass requires literal logical indices, record bands and gadget-tail starts.
-Existing finite residue dispatch (`factor_cases`/`when_present`) and resource
-pitching are reuse points, but the pass still needs to preserve the original
-loop, outcome stores and per-trip allocation. Its band relocation helpers must
-also understand surgery statements. Recursing into the loop alone is not a
-complete implementation. `cxCascade` and Jones additionally require genuine
-multi-slot/ancilla products, outside the present one-slot provider catalog.
+The actual `mzDescending` integration is complete for the stated diagnostic
+caller: early provider selection preserves its symbolic loop, source outcome
+stores and per-trip allocation, and all three private surgery namespaces
+relocate through the existing shifters. The System and independent VM receipts
+above cover that complete helper. Full-source coverage and bank assignment
+remain separate obligations. `cxCascade` and Jones additionally require genuine
+multi-slot/ancilla products, outside the present one-slot data provider catalog.
 
 The [published hardware ledger](../Inputs/Hardware/Published.json) leaves
 primitive timings, decoder throughput/latency, service capacities and shared

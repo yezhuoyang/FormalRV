@@ -1,23 +1,35 @@
 # Validation status — 2026-10-18
 
-The latest complete-source run uses the existing `--opt reset-read` and
+The latest complete-source run also recognizes a Clifford frame whose signed
+X/Z generator images are exactly those of a Pauli. It emits that Pauli directly
+at a boundary, retaining unresolved aliases and non-Pauli frames. This combines
+redundant corrections in the actual QROM and power-product bodies and produces
+a 1,770,512-byte QPPM stage; exact regeneration passes. The 76 residual quarter
+sites across 13 bodies remain, so this is not complete PSSPC Clifford elimination.
+
+The installed QEC uses the existing `--opt reset-read` and
 `--opt fuse-hcxh` options. The shared reset matcher now recognizes the
 Clifford-transported ordering `measure X; conditional Z; H` and reuses the
 existing destructive X read, zero preparation and decode. Both lowering paths
 preserve the source outcome; the older path now calls its existing source-store
 helper. The complete installed PSSPC source compiles and passes parser readback
-in **7.9912905 seconds**, emitting **8,552,894 bytes**. The compiler reports
+in **11.6413328 seconds**, emitting **8,552,775 bytes**. The compiler reports
 three reset applications, with all three separation conditions proved, and two
 CZ fusions. Its raw six reset selection events include lowering retries and
 are not six distinct protocols or an executed gate count.
 
-The source is unchanged: its 76 residual quarter sites remain in QPPM, and
+The authored source is unchanged; generated Pauli corrections are simplified.
+Its 76 residual quarter sites remain in QPPM, and
 126 layout obligations remain in QEC. This advances physical protocol selection,
 not the paper's complete PSSPC packing. The missing machine services, including
-`react`, still prevent a full System/VM result. The exact invocation, compiler
+`react`, still prevent a full System/VM result. A fresh direct System attempt on
+this installed QEC exits 1 in 1.8650253 seconds at that missing input, before
+scheduling or point admission, and produces no System artifact. The exact invocation, compiler
 fingerprint and output hash are retained in [DirectCompiler.log](DirectCompiler.log).
 
-The preceding complete-source run repeats `prepare_qec --opt fuse-hcxh` with compiler
+The historical first reset-read run took 7.9912905 seconds and emitted
+8,552,894 bytes before this Pauli simplification.
+The historical preceding complete-source run repeats `prepare_qec --opt fuse-hcxh` with compiler
 commit `53467af1` on the installed PSSPC QPPM and the existing
 `--code surface --distance 13 --requires --entry-contract` flags. It exits 0
 after parser readback in 8.98 seconds, reports two CZ fusions and
@@ -40,10 +52,11 @@ compilation.
 The target remains the gate-based nanosecond, physical-error `10^-4` RSA-2048
 point of [2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). Ordinary
 compilation does not establish the paper's PSSPC packing or a resource-VM verdict.
-The separate four-T CCZ and scoped-rotation transformation now transports frames
-through known CCZ calls. Repeating the existing frame pass only on strict
-quarter-count reduction advances the complete source to 76 residual sites,
-down from 84 at the previous checkpoint. Full-source and QEC generation pass.
+The separate four-T CCZ and scoped-rotation transformation transports frames
+through known CCZ calls. Earlier strict quarter-count reduction brought the
+complete source from 84 to 76 residual sites. The current Pauli recovery keeps
+that inventory while simplifying corrections and reducing repeated-pass work.
+Full-source and QEC generation pass.
 This is a remaining
 paper-fidelity optimization gap, not an inability of the standard
 compiler to compile the source. Further whole-algorithm proof work is deferred;
@@ -51,7 +64,7 @@ the joint Lean receipt below remains the previous proof checkpoint.
 
 | Check | Result and scope |
 |---|---|
-| Complete PSSPC QPPM with existing `--opt fuse-hcxh` | Exit 0, parser readback, two CZ fusions; 11,494,861-byte scratch QEC, driver count 48 after entry wrapping (47 original gadgets plus one wrapper; 48 emitted total), 43 carrying requirements, 33 readable entry clauses and 126 open layout obligations. Source unchanged; the retained baseline is 11,529,406 bytes. Byte reduction is not a resource-cost result; exact invocation and raw output are in `DirectCompiler.log` |
+| Current complete PSSPC QPPM with `--opt reset-read --opt fuse-hcxh` | Exit 0, parser readback, 11.6413328 seconds; installed QEC is 8,552,775 bytes. Three reset applications have proved separation, and two CZ fusions apply. There are 48 source gadgets after entry wrapping, 43 carrying requirements, 33 readable entry clauses and 126 open layout obligations. Byte reduction is not a resource-cost result; exact invocation and fingerprints are in `DirectCompiler.log` |
 | Recorded direct-pipeline `progc` checkpoint | Complete source generated 167,627 bytes / 2,121 lines, exit 0; source remains parametric. Earlier root-stage `--check` was line-identical |
 | Recorded direct-pipeline `prepare_qec --code surface --distance 13 --requires` checkpoint | Generated 1,610,481 bytes, exit 0; fresh output byte-identical to the shared-reader joined canonical root QEC |
 | Recorded direct QEC `--entry-contract` checkpoint | Generated 1,621,638 bytes, exit 0; 42 original source gadgets plus one entry wrapper (43 total), 33 readable top-level clauses carried and 114 layout obligations. At that checkpoint the only text changes added the entry wrapper and redirected the entry call |
@@ -60,8 +73,27 @@ the joint Lean receipt below remains the previous proof checkpoint.
 | Initial Lean dedicated build | Earlier source-binding checkpoint passed, exit 0, 3,718 jobs |
 | Current joint Lean build | Pinnacle and Beverland targets passed together, exit 0, 4,251 jobs, including the complete cleanup sweep, chronological record ledger, readout-window channel and actual source-cycle proof; current receipt in `LeanBuild.log` |
 | Coupled QPPM-to-System frontend (`main.exe qec`) | Fresh QPPM run refused at machine preflight, before R2: `missing required machine input react`; exit 1 |
-| Direct QEC-to-System compiler (`qec_sys_staged`) | Fresh entry-contract QEC with the published partial machine, `--opt derive-contracts` and `PublicKnown.inputs` refused missing `react`, exit 1. Scheduling and point admission were not reached; no machine values or system specifications were invented |
+| Current direct QEC-to-System compiler (`qec_sys_staged`) | Installed 8,552,775-byte PSSPC QEC with the published partial machine, `--opt derive-contracts` and `PublicKnown.inputs` refused missing `react`, exit 1 in 1.8650253 seconds. Scheduling and point admission were not reached; no output, machine values or system specifications were invented |
 | Resource VM | Not run: no admitted system listing or complete concrete inputs |
+
+A further public-artifact check on 18 October 2026 did not recover those
+services or the original `cm`, `nA`, and `ehL` inputs. The pinned
+[Microsoft physical-qubit schema](https://github.com/microsoft/qdk/blob/a9ea0a5d8c07960c977653f9c86c1b225055d837/resource_estimator/src/estimates/modeling/physical_qubit.rs)
+contains gate/measurement/T times and error rates, but no reaction, decoder,
+routing or bandwidth services. Its
+[QEC timing model](https://github.com/microsoft/qdk/blob/a9ea0a5d8c07960c977653f9c86c1b225055d837/resource_estimator/src/estimates/modeling/fault_tolerance.rs)
+computes a logical cycle as `(4*twoQubitGateTime + 2*oneQubitMeasurementTime)*distance`;
+that is extraction time, not post-input decoder latency. The current
+[GateBased model](https://github.com/microsoft/qdk/blob/a90b8f777f3caea4cc7d103721a887415f65db00/source/qdk_package/qdk/qre/models/qubits/_gate_based.py)
+also lacks the missing services. Appendix G assumes classical overhead does
+not dominate rather than supplying these quantitative contracts.
+
+The later
+[factoring sample](https://github.com/microsoft/qdk/blob/a90b8f777f3caea4cc7d103721a887415f65db00/samples/estimation/EkeraHastadFactoring.qs)
+uses exponent lengths 2048/1024 and padding 44 at RSA-2048, with
+`RepeatEstimates` and `i=0` at both window levels. Those choices are not evidence
+for the original 2022 trace and are not substituted into this audit. This
+absence finding is limited to the inspected paper-linked and official artifacts.
 
 The production refusal is evidence of an enforced input boundary, not a physical resource
 verdict. The omitted classical and routing services are listed in
@@ -201,9 +233,10 @@ execute them through the explicitly named boundary-materialization mode.
 The current harness checks improvement below 84 and retained refusal; the retained CLI
 strict-refusal receipt is historical and records the preceding 90-quarter stage.
 
-The focused repetition cases pass for a reduction exposed only after the first
-pass, final/cumulative reporting, retained quantum-output frames and unresolved
-call boundaries. The earlier transport cases pass for singleton, signed and overlapping commuting
+The focused Pauli-recovery cases pass for nonadjacent one- and two-wire
+corrections, exact boundary emission, alias refusal and non-Pauli rejection.
+Final/cumulative reporting, retained quantum-output frames and unresolved call
+boundaries remain covered. The earlier transport cases pass for singleton, signed and overlapping commuting
 axes, including coherent signed-copy branches, both existing allocators and
 unknown-helper/name-capture controls. The existing harness also passes; its
 receipt is [PSSPCTests.log](PSSPCTests.log). The scoped synthesis mode replaces the private-ancilla request with
@@ -218,34 +251,37 @@ The adjacent parent-scope, runtime-guard, recursive-choice and scalar-admission
 regressions also pass. Repeated imports are checked at zero, one, two and four
 trips through both allocators, including exact placement/depth and an actual
 overwrite refusal; all 2,340 existing relocation cases pass.
-The current frame pass reuses the Clifford merger at materialization boundaries,
-retains Pauli corrections from paired quarter rotations, and preserves a distinct
-private capsule for each surviving quarter. Separation facts are scoped to their
+The current frame pass first reuses exact signed conjugation to recognize
+Pauli frames at materialization boundaries. Generator signs determine the
+Pauli's X/Z components, up to the existing global-phase equivalence. Other
+frames still use the Clifford merger, with a distinct private capsule for each
+surviving quarter. Separation facts are scoped to their
 source requirements, branches and loops. Tests cover shadowing, unsupported loop
 headers and noncommuting barriers. The driver reuses this same pass and its
 transport registry, accepting an additional result only on strict descent of
 the existing quarter count. Equal-count AST changes are discarded, so the
 procedure does not claim an AST fixed point. It neither expands recursive
-calls nor drops quantum output frames. The current inventory records 19 region-exit
+calls nor drops quantum output frames. The current inventory records 18 region-exit
 boundaries, two call boundaries in `unaryQROMSegCoh`, and one unresolved symbolic
-separation in `powerProduct`. `cuccaroMAJ` and `unaryQROMSegCoh` accept two passes;
-`powerProduct` accepts three. Their final remainders are four, 21 and six,
-respectively, removing two, two and four sites. Other bodies accept one pass.
+separation in `powerProduct`. `cuccaroMAJ` and `powerProduct` accept two passes;
+`unaryQROMSegCoh` and the other bodies accept one. The three named bodies retain
+four, six and 21 sites respectively; the current Pauli simplification does not
+reduce the total quarter inventory.
 The top-level frame event report describes each body's final accepted pass:
-81 absorbed capsules, 73 materialized and eight eliminated. Cumulative accepted
-pass events are reported separately as 121, 107 and 14; repeated visits mean
+76 absorbed capsules, 64 materialized and 12 eliminated. Cumulative accepted
+pass events are reported separately as 90, 76 and 14; repeated visits mean
 these are not final circuit counts. Elimination can retain a Pauli correction.
 Boundary and capsule counts are not executed RSA operation counts.
 
 Full-source QPPM generation and ordinary QEC lowering pass. The generated scoped
-stage is 1,772,707 bytes (MD5 `f1a24f2222a7a5685a1db503fc272824`);
-ordinary distance-13 QEC generation with `--entry-contract` produces 11,529,406
+stage is 1,770,512 bytes (MD5 `156d99b0ab28d0c6351f10750bcb01b2`);
+ordinary distance-13 QEC generation with `--entry-contract --opt reset-read --opt fuse-hcxh` produces 8,552,775
 bytes, 48 source gadgets including the entry wrapper, and 43 gadgets carrying
 requirements. There are 126 outstanding layout obligations and seven unique
 rich table predicates not carried through the
 current expression projection. Bounded quantification itself is supported.
 Current QPPM/QEC generation and parser readback pass. The current QPPM exact
-`--check` passes after the T-helper name-capture fix, with byte-identical output.
+`--check` passes after Pauli recovery, with byte-identical output.
 Independent second QEC regeneration belongs to a previous checkpoint.
 The new opt-in entry wrapper carries 33 readable program clauses on one ordinary
 gadget with an unchanged body and identity call. Both allocation paths pass exact
@@ -256,10 +292,12 @@ repeated program predicates on the wrapper, rather than nine distinct gaps.
 The wrapper adds a call/fuel level and has no new Lean refinement certificate.
 See [entry tests](EntryContractTests.log) and [generation receipt](PSSPCQec.log).
 The existing
-conditional/AutoCCZ proof boundary also remains. Direct `qec_sys_staged` at
-`ac6e412b` refused the missing `react` input before point admission or scheduling.
-The public machine declaration is unchanged, but that System run was not repeated
-on the current PSSPC QEC. No system listing or VM verdict exists.
+conditional/AutoCCZ and reset-read proof boundaries also remain. Fresh direct
+`qec_sys_staged` on the current installed PSSPC QEC refuses the missing `react`
+input before point admission or scheduling. Its joined-byte SHA256 is
+`299c71b24949d4f525836686e9a225bc3ee2d394b835f3ae9fb44e9bc0c18ca9`
+and MD5 is `90c66a7fc9db8898f43602e38665af57`. The earlier `ac6e412b`
+System refusal remains historical evidence. No system listing or VM verdict exists.
 
 The word policy intentionally truncates depth zero and depths greater than 32;
 its source error-budget obligation remains explicit. Resource counters sum
@@ -269,7 +307,8 @@ The [partial-input contract probe](PublicRequires.log) supplies six inputs in
 [PublicKnown.inputs](../Inputs/PublicKnown.inputs): `bits=2048`, `g=7`, `wExp=5`,
 `wMul=5`, the public RSA-2048 challenge modulus and the derived inverse of 7
 modulo that modulus. It reports 61 holds, zero failures and 256 undecidable
-conditions on the current QEC, exit 3. At the previous checkpoint, changing only
+conditions on the recorded earlier QEC, exit 3; it was not rerun on this Pauli-recovery stage.
+At the previous checkpoint, changing only
 `bits` to 2047 failed both `bits = 2048` and `N < 2^bits`, giving 59 holds, two
 failures and 256 undecidable conditions, exit 1; that negative-control receipt
 is retained as historical evidence. The probe checks only predicates that survived into QEC; missing inputs

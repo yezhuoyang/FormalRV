@@ -27,8 +27,7 @@ gadget powerProduct(k, addrBase, ppBase):
     for 1 <= S < 2^(i):
       frame X q[ppBase+S+2^(i)]
       psspcExternalCCZFrame3(addrBase+i, ppBase+S, ppBase+S+2^(i)) @ id()
-      frame Y q[ppBase+S+2^(i)]
-      frame Z q[ppBase+S+2^(i)]
+      frame X q[ppBase+S+2^(i)]
     prepare |Y+> -> anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+0]
     measure Z q[addrBase+i] X q[ppBase+2^(i)] Z anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+0] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)]
     measure X anc[0+3+(i-1)·(3+(2^(k-1)-1)·25)+0] -> m[6+(i-1)·(6+(2^(k-1)-1)·42)+1]

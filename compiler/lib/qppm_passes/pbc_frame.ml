@@ -107,13 +107,27 @@ let conjugate ?(distinct=[]) ?(bounds=[]) (frame : quarter list) fs =
       end
     end) (false,fs) frame
 
-let identity ?(distinct=[]) ?(bounds=[]) frame =
+(* A Clifford whose symplectic action fixes every X/Z generator is a Pauli,
+   up to global phase. Its signs give the Pauli's Z/X components respectively.
+   Reuse the same exact signed conjugation as identity recognition; unresolved
+   aliases or a genuinely non-Pauli Clifford remain materialized capsules. *)
+let pauli_frame ?(distinct=[]) ?(bounds=[]) frame =
   try
     let keys=sites ~distinct ~bounds (List.map (fun q -> q.rotation.raxis) frame) in
-    List.for_all (fun (reg,qubit) -> List.for_all (fun kind ->
-      let f={reg;qubit;kind;sel=None} in
-      conjugate ~distinct ~bounds frame [f]=(false,[f])) [X;Z]) keys
-  with Refused _ -> false
+    let factors=List.filter_map (fun (reg,qubit) ->
+      let sign kind =
+        let f={reg;qubit;kind;sel=None} in
+        let negative,axis=conjugate ~distinct ~bounds frame [f] in
+        if axis<>[f] then refuse "Clifford frame is not a Pauli";
+        negative in
+      let z=sign X and x=sign Z in
+      if not x && not z then None else
+        Some {reg;qubit;sel=None;kind=(if x && z then Y else if x then X else Z)}) keys in
+    Some factors
+  with Refused _ -> None
+
+let identity ?(distinct=[]) ?(bounds=[]) frame =
+  pauli_frame ~distinct ~bounds frame=Some []
 
 (* Reuse R1's existing quarter recognizer. Require the generated private M
    records and unselected data axes; no ancilla frame may cross preparation. *)
@@ -223,13 +237,16 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
   let boundary name=report:={!report with boundaries=
     (name,1+Option.value ~default:0 (List.assoc_opt name !report.boundaries))::
       List.remove_assoc name !report.boundaries} in
-  let flush distinct why frame =
+  let flush distinct bounds why frame =
     if frame=[] then Nop else begin
       (* Transport can make previously separated quarter rotations adjacent.
          Reuse P3's exact Clifford merger before emitting the boundary: depth
          one is an ordinary Pauli frame and depth zero is only global phase.
          Unmerged quarters keep their original private ancilla/record slots. *)
-      let merged=Ppmc.merge_cliffords distinct (List.rev_map (fun q -> q.rotation) frame) in
+      let merged=match pauli_frame ~distinct ~bounds frame with
+        | Some [] -> []
+        | Some raxis -> [{rneg=false;rexp=Lit 1;raxis}]
+        | None -> Ppmc.merge_cliffords distinct (List.rev_map (fun q -> q.rotation) frame) in
       let quarters=ref 0 and unused=ref (List.rev frame) in
       let rec consume r = function
         | [] -> refuse "Clifford merger introduced an unknown quarter"
@@ -273,7 +290,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
           end else run frame acc rest
       | None -> match p with
         | Nop ->
-            let tail=if discard then Nop else flush distinct "region exit" frame in
+            let tail=if discard then Nop else flush distinct bounds "region exit" frame in
             seq_all (List.rev (tail::acc))
         | App(a,rest) -> step frame acc a rest
         | a -> step frame acc a Nop
@@ -289,7 +306,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
            | _ -> ());
           run frame (translated::acc) rest
         with Refused why ->
-          let materialized=flush distinct why frame in
+          let materialized=flush distinct bounds why frame in
           run [] (nested distinct bounds a::materialized::acc) rest
     in run [] [] p
   in

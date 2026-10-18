@@ -334,7 +334,9 @@ let store_wanted : Qppm_ast.creg list ref = ref []
 (** The store a write of [dst] adds when its register is kept in the source record register. *)
 let store_after (dst : csite) (sel : Qec_ast.csel) (p : prog) : prog =
   if List.mem dst.creg !store_regs then
-    Seq (p, Stmt (Qec_ast.StoreSrc (dst.creg, fold (of_gexpr dst.cidx), sel)))
+    let index=fold(of_gexpr dst.cidx) in
+    (match sel with SelSrc(r,i) when r=dst.creg && i=index -> p
+     | _ -> Seq (p, Stmt (Qec_ast.StoreSrc (dst.creg, index, sel))))
   else p
 
 (** Is [k] provably inside `[lo, hi)` given the binder ranges [bs] in scope?
@@ -565,6 +567,9 @@ let lift_exports ?unsupported ?last_value (c : ctx) (sub : ctx) (v : string) (lo
     @ c.c_exports
 
 let of_csite (c : ctx) (s : csite) =
+  if Local_plan.uses_source_bindings () && List.mem s.creg !store_regs then
+    (SelSrc(s.creg,fold(of_gexpr s.cidx)),drops_zero)
+  else
   (* Both local writes and imported call writes enter c_exports in chronological
      order. Prefer this last-writer map to an older local c_slots binding. *)
   match List.find_map (fun e -> match_export c s.creg (fold (of_gexpr s.cidx)) e)
@@ -917,13 +922,13 @@ let lower_measp (c : ctx) (p : pfactor list) (dst : csite) :
     | None -> Local_plan.measurement_protocol ~code:c.code ~commuting tgt
     | Some fs -> Local_plan.measurement_protocol_for_families
         ~code_of:(Code_layout.code_for fs ~ancilla:c.code) ~commuting tgt in
-  let plan = Local_plan.place_measurement ~start:(resource_cursors c)
+  let plan = Local_plan.place_measurement ~source_store:(List.mem dst.creg !store_regs) ~start:(resource_cursors c)
     ~block_name:(Printf.sprintf "LogicDataMerged%d" c.blk_next) ~destination:dst protocol in
   set_resource_cursors c (Local_plan.measurement_finish plan);
   let destination,selector = Local_plan.measurement_binding ~depth:c.depth plan in
   bind_slot c destination selector;
   c.blk_next <- c.blk_next + 1;
-  (store_after destination selector (Local_plan.measurement_body plan), dr)
+  (store_after destination selector (Local_plan.measurement_body ~depth:c.depth plan), dr)
 
 (* ── §5.  The lowered gadget table.                                    [A2] ── *)
 

@@ -95,14 +95,33 @@ let () =
     [z.rotation;x.rotation;x.rotation;z.rotation] in
   let first,_=Pbc_frame.apply_generated exposed in
   let repeated=Beverland_psspc.transform (source exposed) in
-  check "a materialized Pauli exposes a strictly reducing second frame pass"
-    (Pbc_frame.data_quarters first=2 && Beverland_psspc.remaining_quarters repeated=0 &&
-     List.assoc "program" repeated.frame_passes=2 &&
-     Passes.flat(Option.get repeated.transformed.prog_body)=
-       Passes.flat(seq_all[FrameP[factor Y 0];FrameP[factor Z 0]]));
-  check "final-pass frame events are separate from revisited cumulative events"
-    (repeated.frame_report.absorbed=2 && repeated.cumulative_frame_report.absorbed=6 &&
-     repeated.frame_report.materialized=0 && repeated.cumulative_frame_report.materialized=2);
+  check "a nonadjacent Pauli frame is recognized directly at its boundary"
+    (Passes.flat first=FrameP[factor X 0] && Beverland_psspc.remaining_quarters repeated=0 &&
+     List.assoc "program" repeated.frame_passes=1 &&
+     Passes.flat(Option.get repeated.transformed.prog_body)=FrameP[factor X 0]);
+  check "single-pass Pauli recovery counts eliminated capsules without revisiting them"
+    (repeated.frame_report.absorbed=4 && repeated.cumulative_frame_report.absorbed=4 &&
+     repeated.frame_report.materialized=0 && repeated.cumulative_frame_report.materialized=0);
+  List.iter (fun axis ->
+    let q=quarter axis in
+    let rotations=[z.rotation;q.rotation;q.rotation;z.rotation] in
+    let body,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) rotations in
+    let pending=List.rev_map (fun rotation -> Pbc_frame.{rotation;original=Nop}) rotations in
+    check "signed generator images recover the full one- or two-wire Pauli"
+      (Pbc_frame.pauli_frame pending=Some axis);
+    let output,report=Pbc_frame.apply_generated(seq_all[body;Call("opaque",[],MapId)]) in
+    check "Pauli recovery retains an unknown call after the exact correction"
+      (Passes.flat output=seq_all[FrameP axis;Call("opaque",[],MapId)] &&
+       report.materialized=0 && report.cancelled=4)
+  ) [[factor Y 0];[factor X 0;factor X 1]];
+  let unknown_a={(factor Z 0) with qubit=Var "unknown_a"}
+  and unknown_b={(factor X 0) with qubit=Var "unknown_b"} in
+  check "Pauli recovery refuses an unresolved alias instead of identifying names"
+    (Pbc_frame.pauli_frame [quarter [unknown_a];quarter [unknown_b];
+       quarter [unknown_b];quarter [unknown_a]]=None);
+  check "a genuine Hadamard frame is not mistaken for a Pauli"
+    (Pbc_frame.pauli_frame(List.rev_map(fun rotation->Pbc_frame.{rotation;original=Nop})
+      (Ppmc.h_rots_sym(Lit 0)))=None);
   let retained=Beverland_psspc.transform(source h) in
   check "no-progress repetition retains the quantum-output frame and terminates"
     (List.assoc "program" retained.frame_passes=1 &&

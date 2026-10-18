@@ -50,28 +50,37 @@ let measurement_resources p : Resource_frame.t =
   {syndrome=p.reserved;physical=fold(Add(Add(Lit 1,p.outcome_width),p.reserved));
    logical=Lit 0;records=p.outcome_width;source=Lit 0}
 
-(* A native lowering may reserve a checked replacement's envelope before loop
-   pitches and call summaries are formed. The original serial protocol remains
-   intact until its owning pass consumes the returned, private identity. *)
-let measurement_reservation :
-    (measurement_protocol -> string -> Qppm_ast.csite -> (string * Resource_frame.t) option) ref =
-  ref (fun _ _ _ -> None)
+(* A checked provider selects the actual body and source-cell interface before
+   loop pitches and exported definitions are formed. No serialized QEC interval
+   is interpreted as permission to enlarge an allocation. *)
+type measurement_implementation =
+  { resources : Resource_frame.t
+  ; body : start:Resource_frame.t -> depth:int -> prog }
 
-let with_measurement_reservation reserve run =
-  let saved = !measurement_reservation in
-  measurement_reservation := reserve;
-  Fun.protect ~finally:(fun () -> measurement_reservation := saved) run
+let measurement_provider :
+    (measurement_protocol -> string -> Qppm_ast.csite -> measurement_implementation option) ref =
+  ref (fun _ _ _ -> None)
+let source_bindings = ref false
+
+let with_measurement_provider provider run =
+  let saved = !measurement_provider and saved_source = !source_bindings in
+  measurement_provider := provider; source_bindings := true;
+  Fun.protect ~finally:(fun () -> measurement_provider := saved;source_bindings:=saved_source) run
+
+let uses_source_bindings () = !source_bindings
 
 type measurement =
   { protocol : measurement_protocol; finish : Resource_frame.t; merged : merged_blk
-  ; syndrome : band; parent : band; destination : Qppm_ast.csite }
+  ; syndrome : band; parent : band; destination : Qppm_ast.csite
+  ; start : Resource_frame.t; implementation : measurement_implementation option }
 
-let place_measurement ~(start:Resource_frame.t) ~block_name ~destination protocol =
-  let block_name,widths = match !measurement_reservation protocol block_name destination with
-    | None -> block_name,measurement_resources protocol
-    | Some (name,requested) ->
+let place_measurement ?(source_store=false) ~(start:Resource_frame.t) ~block_name ~destination protocol =
+  let implementation = if source_store then !measurement_provider protocol block_name destination else None in
+  let widths = match implementation with
+    | None -> measurement_resources protocol
+    | Some {resources=requested;_} ->
         let serial=measurement_resources protocol in
-        name,{Recursive_contract.syndrome=max_idx serial.syndrome requested.syndrome;
+        {Recursive_contract.syndrome=max_idx serial.syndrome requested.syndrome;
           physical=max_idx serial.physical requested.physical;
           logical=max_idx serial.logical requested.logical;
           records=max_idx serial.records requested.records;
@@ -80,7 +89,7 @@ let place_measurement ~(start:Resource_frame.t) ~block_name ~destination protoco
   let checks = band helper.hi protocol.outcome_width in
   let outcome = band start.records protocol.outcome_width in
   let finish = Resource_frame.advance ~start widths in
-  {protocol;finish;destination;syndrome=band start.syndrome protocol.parent_width;
+  {protocol;finish;destination;start;implementation;syndrome=band start.syndrome protocol.parent_width;
    parent=band checks.hi protocol.parent_width;
    merged={mty=protocol.merged_type;
      mname=block_name;manc=helper;
@@ -89,9 +98,13 @@ let place_measurement ~(start:Resource_frame.t) ~block_name ~destination protoco
 let measurement_finish p = p.finish
 
 let measurement_binding ~depth p =
-  p.destination,SelBits(CRec,{lo=fold(Sub(p.merged.mout.hi,Lit 2));hi=p.merged.mout.hi},depth)
+  p.destination,(match p.implementation with
+    | Some _ -> SelSrc(p.destination.creg,fold(of_gexpr p.destination.cidx))
+    | None -> SelBits(CRec,{lo=fold(Sub(p.merged.mout.hi,Lit 2));hi=p.merged.mout.hi},depth))
 
-let measurement_body p =
+let measurement_body ?(depth=0) p = match p.implementation with
+  | Some implementation -> implementation.body ~start:p.start ~depth
+  | None ->
   let m = p.merged in
   let target = p.protocol.target and rounds = p.protocol.rounds in
   let extraction =

@@ -30,9 +30,9 @@ let rec map_statements f = function
    the canonical spelling, as qec_sys enables it. *)
 let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
 
-(* Optional actual-source regression. The bounded search currently refuses
-   the complete hook context even though its geometry-only subset proves the
-   address. Keep that limitation explicit; this is not full paper lowering. *)
+(* Optional actual-source regression: the complete source precondition must
+   retain the geometry-only placement despite unrelated nonlinear facts.
+   This checks the real operand and its loop scopes, not full paper lowering. *)
 let () =
   if Array.length Sys.argv = 3 && Sys.argv.(1) = "--pinnacle-selector" then begin
     let source = Artifact_io.read_file Sys.argv.(2) in
@@ -58,20 +58,19 @@ let () =
     let banks = Code_layout.parse ~declared:[]
       "Memory steane d=3 wires=[0,m)\nProcessing surface d=3 wires=[m,pnTop)\n" in
     check "source selector retains its three enclosing loops" (List.length binders = 3);
-    List.iter (fun (label,hyps,bs,required) ->
+    List.iter (fun (label,hyps,bs) ->
       Code_layout.with_facts hyps (fun () ->
         let lo = Code_layout.by_trip_facts ~binders:bs wire
-          (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true (Var "m") w) in
+          (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true (Var "m") w) in
         let hi = Code_layout.by_trip_facts ~binders:bs wire
-          (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true (Add(w,Lit 1)) (Var "pnTop")) in
+          (fun ~hyps w -> Code_layout.prove_le ~hyps ~monus:true (Add(w,Lit 1)) (Var "pnTop")) in
         let placed = try let name,_,_ = Code_layout.resolve banks ~binders:bs wire in
             name = "Processing" with Code_layout.Invalid _ -> false in
         Printf.printf "Pinnacle selector %s: facts=%d binders=%d lower=%b upper=%b family=%b\n%!"
           label (List.length hyps) (List.length bs) lo hi placed;
-        if required then check ("source selector " ^ label) (hi && lo && placed)
-        else if not placed then Printf.printf "Pinnacle selector: complete-hook conservative refusal remains; not a pipeline success\n%!"))
-      ["geometry facts",minimal,binders,true;
-       "complete hook",actual,binders,false];
+        check ("source selector " ^ label) (hi && lo && placed)))
+      ["geometry facts",minimal,binders;
+       "complete hook",actual,binders];
     exit 0
   end
 

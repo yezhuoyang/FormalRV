@@ -109,10 +109,24 @@ let callee_facts ~callee ~formals ~actuals =
   let env = List.combine formals actuals in
   facts_of_requires (Requires.subst env (!requires_source (Some (origin_of callee))))
 
-let le_facts a b = Nat_inequality.le ~hyps:!facts a b
+(* A large source contract can exhaust the bounded natural-index search on
+   unrelated conditional or nonlinear hypotheses. Try its affine geometry
+   alone first, then the unchanged complete context. Both attempts use only
+   supplied facts: dropping hypotheses cannot invent a placement. *)
+let prove_le ?(monus=false) ~hyps a b =
+  let rec affine = function
+    | Lit _ | Var _ -> true
+    | Add(a,b) -> affine a && affine b
+    | Mul(Lit _,a) | Mul(a,Lit _) -> affine a
+    | _ -> false in
+  let geometry = List.filter (fun (a,b) -> affine a && affine b) hyps in
+  (geometry <> hyps && Nat_inequality.le ~hyps:geometry ~monus a b)
+  || Nat_inequality.le ~hyps ~monus a b
+
+let le_facts a b = prove_le ~hyps:!facts a b
 
 (** [le_facts] with every monus of the goal cased (b <= a, or a < b), for a bound that subtracts. *)
-let le_facts_monus a b = Nat_inequality.le ~hyps:!facts ~monus:true a b
+let le_facts_monus a b = prove_le ~hyps:!facts ~monus:true a b
 
 (** Normal-form equality: syntactic after `norm`, else both inequalities. *)
 let same a b =
@@ -354,7 +368,7 @@ let term_of ~binders wire = eliminate_all binders { tlo = fold wire; thi = fold 
 let discharge ?(extra=[]) ?(monus=false) eqs lhs rhs =
   (* the substitution of each equation applies to the facts too: they speak of the same names *)
   let rec go eqs lhs rhs hyps = match eqs with
-    | [] -> Nat_inequality.le ~hyps ~monus lhs rhs
+    | [] -> prove_le ~hyps ~monus lhs rhs
     | (t, h) :: rest ->
         let sub x e = fold (subst_idx [x] e) in
         let step s =
@@ -401,7 +415,7 @@ let inside_by_facts fs ~binders wire =
   let w = fold (subst_idx !env wire) in
   let hyps = !bound @ !facts in
   List.find_opt (fun f ->
-    try Nat_inequality.le ~hyps ~monus:true f.lo w && Nat_inequality.le ~hyps ~monus:true (Add (w, Lit 1)) f.hi
+    try prove_le ~hyps ~monus:true f.lo w && prove_le ~hyps ~monus:true (Add (w, Lit 1)) f.hi
     with Refused _ -> false) fs
 
 (** The same decision for a term whose binders are not eliminated yet: [term] speaks of the loop
@@ -418,7 +432,7 @@ let inside_term_by_facts fs ~binders (t : term) =
   let tlo = sub t.tlo and thi = sub t.thi and eqs = List.map (fun (v, h) -> v, sub h) t.eqs in
   let hyps = !bound @ !facts in
   List.find_opt (fun f ->
-    try Nat_inequality.le ~hyps ~monus:true f.lo tlo && discharge ~extra:!bound ~monus:true eqs (Add (thi, Lit 1)) f.hi
+    try prove_le ~hyps ~monus:true f.lo tlo && discharge ~extra:!bound ~monus:true eqs (Add (thi, Lit 1)) f.hi
     with Refused _ -> false) fs
 
 (** A decision about [wire] under the trip facts of [binders] (innermost first, as
@@ -454,12 +468,12 @@ let by_trip_facts ~binders wire (decide : hyps:(idx * idx) list -> idx -> bool) 
 
 (** [wire + 1 <= count] under the trip facts of [binders]. *)
 let below_by_facts ~binders wire count =
-  by_trip_facts ~binders wire (fun ~hyps w -> Nat_inequality.le ~hyps ~monus:true (Add (w, Lit 1)) count)
+  by_trip_facts ~binders wire (fun ~hyps w -> prove_le ~hyps ~monus:true (Add (w, Lit 1)) count)
 
 (** The wire lies outside [lo, hi): below it or at or above it, at every trip. *)
 let outside_by_facts ~binders wire ~lo ~hi =
   by_trip_facts ~binders wire (fun ~hyps w ->
-    Nat_inequality.le ~hyps ~monus:true (Add (w, Lit 1)) lo || Nat_inequality.le ~hyps ~monus:true hi w)
+    prove_le ~hyps ~monus:true (Add (w, Lit 1)) lo || prove_le ~hyps ~monus:true hi w)
 
 let defaulted_wires = ref 0
 let resolve ?(allow_default=false) fs ~binders wire =
