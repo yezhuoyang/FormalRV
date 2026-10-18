@@ -1,12 +1,5 @@
 [
  {
-  "session": "formalrv-bf (shot-count study, 2026-10-17)",
-  "lane": "Semiclassical-readout prototype for GE2021 and Cain-Xu, kept for its owners (docs/maintenance/SEMICLASSICAL_READOUT_HANDOFF_2026-10-17.md); the shot-count evaluator is committed (a7bf23aa, 038dbf11) and its code and ResourceVC claims are released",
-  "rule": "scratch in use: keep until the owners of the GE2021/Cain-Xu programs decide on the readout",
-  "paths": "compiler/_scratch/shot-count-20261017/{proto,proto_cx}/**",
-  "since": "2026-10-17"
- },
- {
   "session": "codex-gap-staircase-20261016",
   "lane": "Completed quantitative gap experiments; retained scratch only",
   "rule": "Results installed and committed in FormalRV 6895941f and ResourceVC 0a135a3; raw receipts preserved in ResourceVC/figures/gap_attribution_runs.json. Automatic approval review blocked scratch removal by policy on 2026-10-16. No running experiment remains; production and manuscript claims released.",

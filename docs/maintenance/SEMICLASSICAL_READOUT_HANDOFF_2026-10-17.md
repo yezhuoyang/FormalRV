@@ -1,9 +1,13 @@
 # Semiclassical readout for GE2021 and Cain–Xu: prototype and hand-off (2026-10-17)
 
-Status: **prototype compiled; installation started 2026-10-17 by formalrv-bf on the owner's
-go-ahead** ("close the open ones in other lanes yourself, no duplicate code"; the lanes' owner
-sessions are not running). The plan is the section *Installation plan* below; the audit programs
-under `FormalRV/Audit/{GidneyEkera2021,CainXu2026}` are unchanged until its phase 3.
+Status: **not to be installed (owner decision, 2026-10-17).** "I don't think we should implement
+semi classical QFT, because author use coherent QFT to analyze, and this should be a gap we determine."
+GE2021 and Cain–Xu keep their coherent inverse QFT (`gIdealIQFT`/`gIdealIQFTRead`, `cxIQFT`/`cxIQFTRead`);
+its |T> requests (25,606,545 for GE2021; 22,843,467 declared and 25,606,545 walked for Cain–Xu) and their
+share of the location budget are a determined gap, reported as such. The prototype below only measures
+how much of that gap the readout choice explains. Of the installation plan, phase 1 is installed and
+stays (`6dc9ea16`: the shared `use` libraries, through which Pinnacle now gets the Gidney 2025 gadgets
+it borrowed, with an identical Gidney 2025 verdict); phases 2–4 are not to be done.
 
 ## Why
 
@@ -151,16 +155,12 @@ their own copies of the measured adder, and `RippleCarryAdder/gidney.prog`'s `gi
 
 ## Reproduce
 
-Scratch, under the shot-count claim in `docs/codemap/owners.json`:
-`compiler/_scratch/shot-count-20261017/{proto,proto_cx}` (sources, artifacts) and
-`proto/driver/progc_proto.ml` (calls `Progc.compile_path` with the unit's own selection
-rules). Counts: `export_hierarchy --state-counts ARTIFACT INPUTS`.
+The prototype scratch was deleted once the owner decided (2026-10-17). It is the edit described in
+*The prototype*: `gGradientPrep` and the semiclassical readout gadget in place of the coherent inverse QFT
+and the separate measurement, compiled by `progc` and `prepare_qec` with the recorded options. Counts:
+`export_hierarchy --state-counts ARTIFACT INPUTS`.
 
-## Owners to agree
+## Owners
 
-- formalrv-17: sole agent on `FormalRV/Audit/CainXu2026/**`.
-- formalrv-53: `{GidneyEkera2021,CainXu2026}/Semantic/Compilation/**`, the `.prog → .qppm`
-  compiler (`progc`, `ppmc`, `noise_count`).
-- formalrv-47: GE2021/Cain–Xu `FullState` statements.
-- The GE2021 sensitivity lane: `GE2021.sysprog`, `StochasticSuccess.lean`.
-- Gidney 2025's readout rows are reused, not changed (formalrv-e1/cd/3d).
+No installation, so no agreement is needed. The shared libraries of phase 1 are recorded in
+`docs/codemap/areas.json` (Adders; Phase-gradient readout library).
