@@ -56,10 +56,10 @@ let () =
   let four_two : Code.block = {name="FourTwo";n=4;k=2;d=2;
     stabs=[Code.oper_of_word "XXXX";Code.oper_of_word "ZZZZ"];
     log_x=[Code.oper_of_word "XXII";Code.oper_of_word "XIXI"];
-    log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []} in
+    log_z=[Code.oper_of_word "ZIZI";Code.oper_of_word "ZZII"]; phases = []; tgates = []} in
   let unchecked_qubits : Code.block = {name="Two";n=2;k=2;d=1;stabs=[];
     log_x=[Code.oper_of_word "XI";Code.oper_of_word "IX"];
-    log_z=[Code.oper_of_word "ZI";Code.oper_of_word "IZ"]; phases = []} in
+    log_z=[Code.oper_of_word "ZI";Code.oper_of_word "IZ"]; phases = []; tgates = []} in
   List.iter (fun code ->
     check code [factor (Lit 0)] [] 1 1;
     if code.Code.k>1 then check code [factor (Lit 0);factor ~logical:1 (Lit 0)] [] 1 1;

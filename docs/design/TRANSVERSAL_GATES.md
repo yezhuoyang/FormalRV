@@ -1,7 +1,8 @@
 # Transversal logical gates at the `.qec` layer
 
-Status: 2026-10-18. Stage 1 (transversal CX) implemented in OCaml and in Lean syntax; its Lean
-semantics and template theorem pending (see "State of stage 1").
+Status: 2026-10-18. Stage 1 (transversal CX) and stage 2 (declared single-block gates, H̄ of the
+rotated surface code, CZ through H̄) implemented in OCaml and in Lean syntax; their Lean semantics
+and template theorem pending (see "State of stages 1 and 2").
 
 Owner decisions (2026-10-18):
 - A transversal logical gate is a **logical primitive of the `.qec` layer**, general for every code that
@@ -59,17 +60,18 @@ the same as a theorem about the declared code (below).
 
 ## Where the statement comes from
 
-The opt-in `.qppm → .qec` option `transversal-cx` lowers the CX pattern that `fuse-cx` recognises
-(three `|Y+>` injections of `.qppm`, `QPPM_TO_QEC_PASSES.md` §8.11) to
+The opt-in `.qppm → .qec` option `transversal-gates` lowers the CX pattern that `fuse-cx` recognises
+(three `|Y+>` injections of `.qppm`, `QPPM_TO_QEC_PASSES.md` §8.11), and the CZ pattern of `fuse-cz`,
+to
 
     transversal CX F[c] F[t]
     extract F[c][0] rounds=r ... -> syndrome[..)   ;  extract F[t][0] rounds=r ... -> syndrome[..)
     decode rounds=r syndrome[..)
 
 when control and target are blocks of one code that admits it; otherwise the pattern is lowered by
-lattice surgery as before. `r` (default 1) is the number of syndrome-extraction rounds after the gate,
-an option argument (`transversal-cx=R`); Zhou's architecture uses one round per gate. The pattern's
-six records are internal to it and are not written.
+lattice surgery as before. `r` is the number of physical layers the block sees (1 for a direct gate,
+3 for the target of CZ through H̄): Zhou's architecture runs one syndrome round per transversal
+gate. The pattern's six records are internal to it and are not written.
 
 ## System stage
 
@@ -91,22 +93,49 @@ times, their services and exclusive use.
 
 ## Stages and gates
 
-1. **CX.** Syntax, admission, `Sysc_transversal` certificate, P2 expansion, the `transversal-cx`
-   option; tests: parse/print round trip, admission (CSS accepted, a non-CSS or signed code refused),
-   the certificate against hand-computed images, an end-to-end CX program through `prepare_qec`,
-   `qec_sys_staged` and the VM, and a control that lowers the same program by surgery. Lean syntax,
-   reader, semantics arm and the template theorem.
-2. **H, S, S†** with declared permutations, the same gates.
-3. **Zhou2025**: the encoded stage with transversal Cliffords, the machine file, the listing and the
+Owner decisions on the single-block gates (2026-10-18):
+- **H on the surface code: the compiler tracks the layout.** H̄ is H on every data qubit followed by
+  a relabelling π (for the rotated surface code, the π/2 patch rotation (r, c) -> (c, d-1-r), as
+  in arXiv:2412.01391, Fig. 1). The compiler tracks, per block and program point, which physical
+  qubit holds which code qubit; later rounds, readouts and gates on the block use that map; the
+  atoms' move is the `route` before the layer. A layout that depends on a loop trip is refused.
+- **S on the rotated surface code: the mid-round fold** of arXiv:2412.01391 (Fig. 2): after the
+  first CNOT layers of one SE round, S and S† alternating on the diagonal and CZ on each pair
+  mirrored across it, over data and measure qubits, then the rest of the round. A code declares
+  such an in-round gate; its certificate simulates the whole round, measure qubits and boundaries
+  included. Zhou et al. assume this S (Sec. II.4: H and S "permutation-transversal and
+  fold-transversal").
+
+Order, by what the arithmetic of Zhou2025 needs (its Cliffords are CX, CZ fixups and readouts; the
+rotation-synthesis words act on Pauli frames, not on data blocks):
+1. **CX** (done, below).
+2. **H and CZ** (done, below, except the standalone H). The certificate takes a layer of physical gates with a relabelling; a code declares
+   its single-block gates in its `codes:` block (the built-in rotated surface code's H̄ is attached by
+   `transversal-gates`, so stored stages print as before). `transversal CZ A B` on a code without a
+   direct CZ is H̄ on B, CX, H̄⁻¹ on B, the layout restored within the statement; a standalone H
+   with layout tracking follows.
+3. **Blocks of `LogicalAncilla`** in transversal statements (the block address carries its bound
+   depth), and the Toffoli through a CCZ state with transversal CX: Zhou's adder and lookups.
+4. **S**, the mid-round fold.
+5. **Zhou2025**: the encoded stage with transversal Cliffords, the machine file, the listing and the
    VM verdict; what remains not representable is stated in the audit.
+
+Each stage has its tests: the certificate against hand-computed images and refusals, the expansion
+and the lowering with and without the option, and an end-to-end program through `prepare_qec`,
+`qec_sys_staged` and the VM with a surgery control.
 
 Non-goals: movement, distance or atom-transport timing (owner decision above); a transversal gate
 between blocks of different codes.
 
-## State of stage 1 (2026-10-18)
+## State of stages 1 and 2 (2026-10-18)
 
 | Piece | State |
 |---|---|
+| Code gate declarations (stage 2) | A `codes:` block may declare single-block gates, one row each: `gate H layer H[0] ... H[8] relabel 2,5,8,1,4,7,0,3,6` (the physical ops, then the code qubit at q moves to `relabel[q]`). `Code.tgate`, parsed with arity, range and permutation checks (`Qppm_parse`), printed only when declared (`Qec_print`), read and printed byte-identically in Lean (`QParamQEC.Syntax.CodeGate`, `ArtifactRead`, `ArtifactSurface`). With `transversal-gates`, `prepare_qec` attaches the built-in rotated surface code's H̄ (`Code.with_builtin_tgates`): H on every qubit, then the π/2 rotation (r, c) -> (c, d-1-r); a stored stage without the option prints as before. |
+| Certificate of single-block gates and of CZ through H̄ | `Sysc_transversal.realise`: a declared H, S or S† is certified on its logical action, sign included (`Declared`); CZ is direct on a self-dual code, else H̄ on the second block, CX, H̄⁻¹ (`Via_h`), the composed map certified as one. Accepted: H̄ of the rotated surface code at d = 3, 5, 7 (both rotations), CZ through it, S on every qubit of the Steane code as its S̄†. Refused: the transpose and H without a move as H̄, the data-only diagonal fold as S (the rotated code's S is the mid-round fold, stage 4), S on every Steane qubit as S̄, an undeclared gate. Memoised by the code value. |
+| P2 expansion of CZ through H̄ | The H̄ layer on B (a loop when one gate covers every qubit), the relabelling tracked in a position array, CNOT from code qubit j of A to the physical qubit of B holding code qubit j (unrolled where the pairing is not affine), the inverse relabelling and layer; refused if the layout is not restored. A single-block statement is refused ("not expanded yet"). |
+| Lowering of a fused CZ | `transversal-gates` lowers a fused CZ to `transversal CZ` (never CX: the gate follows the Pauli kinds of the pattern), one round of the control and three of the target after it, one per physical layer the target sees (H̄, CX, H̄⁻¹; Zhou et al. run one SE round per transversal gate). The rounds stand after the statement, not between its layers. |
+| VM | No change. The transversal CZ at d = 3 validates: peak 43 qubits, 110,050 ns; by surgery 60 qubits, 216,175 ns. |
 | `.qec` statement (`Qec_ast.Transversal`, printer, parser, count line) | Done. Blocks are **data blocks only** for now: a `LogicalAncilla` block is relocated by the loop depth it was bound at, which a block address does not carry (`Qec_operand_families` refuses one). |
 | Certificate (`Sysc_transversal.admits`) | Done for CX and CZ with the identity pairing. Accepts CX on the rotated surface code (d = 3, 5) and the Steane code, CZ on the Steane code; refuses CZ on the surface code, CX on the five-qubit code, a code with a negated check and a code whose X̄ is declared wrongly (`compiler/test/transversal_gates.ml`). |
 | P2 expansion (`Sysc_expand.expand_transversal`) | Done: `for i < n: CNOT A[i], B[i]`, each routed by P4. The legacy R2 refuses the statement. |

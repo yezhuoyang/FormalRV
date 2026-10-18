@@ -277,7 +277,14 @@ let code_lines (c : Code.block) : string list =
   let phases = List.map (fun (ph : Code.phase) ->
       Printf.sprintf "    phase %s every %s checks [%d,%d)" ph.Code.pname (pp ph.Code.period)
         ph.Code.lo ph.Code.hi) c.Code.phases in
-  (head :: stabs) @ lx @ lz @ phases
+  (* Declared transversal gates, printed only when declared (`Qppm_parse.parse_codes_block`). *)
+  let gates = List.map (fun (g : Code.tgate) ->
+      Printf.sprintf "    gate %s layer %s%s" g.Code.tname
+        (String.concat " " (List.map (fun (o, qs) -> o ^ "[" ^ String.concat "," (List.map string_of_int qs) ^ "]") g.Code.tops))
+        (match g.Code.trelabel with
+         | None -> ""
+         | Some r -> " relabel " ^ String.concat "," (List.map string_of_int (Array.to_list r)))) c.Code.tgates in
+  (head :: stabs) @ lx @ lz @ phases @ gates
 
 let render (f : qec_file) : string =
   Buffer.clear buf;

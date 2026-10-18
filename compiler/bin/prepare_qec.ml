@@ -156,6 +156,9 @@ let () = try
       (if r.records=[] then "none" else String.concat " + " (List.map Gexpr.pp r.records));
     input) in
   let code=Code.resolve ~declared:input.Qppm_ast.codes_decl code_name distance in
+  (* --opt transversal-gates: the code's built-in transversal gates (the rotated surface code's H̄),
+     declared in the output's `codes:` block (docs/design/TRANSVERSAL_GATES.md) *)
+  let code=if !(Optional_passes.transversal_gates.cell) then Code.with_builtin_tgates code else code in
   if code.Code.d <> distance then
     failwith "declared code distance differs from the explicitly requested distance";
   Printf.printf "Preparing QEC using %s [[%d,%d,%d]], %d source gadgets\n%!"

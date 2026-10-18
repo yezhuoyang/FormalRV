@@ -452,13 +452,30 @@ def readCodeRows : Nat → CodeBlock → Lines → Option (CodeBlock × Lines)
               let [lo, hi] := splitChars ',' range | none
               readCodeRows fuel { code with phases := code.phases ++
                 [⟨String.ofList name, ← parseIdxChars (trim period), ← nat lo, ← nat hi⟩] } rest
+          else if let some row := consumePrefix "gate " text then
+            -- `gate <name> layer <op> ... [relabel <i>,...]`, an op `G[q]` or `G[q,r]`
+            -- (docs/design/TRANSVERSAL_GATES.md)
+            let (row, relabel) ← match cut " relabel " row with
+              | some (r, l) => do
+                  let ns ← (splitChars ',' l).mapM nat
+                  pure (r, some ns)
+              | none => pure (row, none)
+            let (name, ops) ← cut " layer " row
+            let name := trim name
+            if name.isEmpty || name.contains ' ' then none else
+              let ops ← (pieces ' ' ops).mapM fun w ↦ do
+                let g := w.takeWhile (· != '[')
+                let (args, tail) ← between '[' ']' (w.drop g.length)
+                if g.isEmpty || !(trim tail).isEmpty then none else
+                  pure (String.ofList g, ← (splitChars ',' args).mapM nat)
+              readCodeRows fuel { code with gates := code.gates ++ [⟨String.ofList name, ops, relabel⟩] } rest
           else none
 
 def readCodeHeader (text : List Char) : Option CodeBlock := do
   let (name, dims) ← cut " [[" text
   let dims ← suffix "]]:" dims
   let [n, k, d] := pieces ',' dims | none
-  return ⟨String.ofList (trim name), ← nat n, ← nat k, ← nat d, [], [], [], []⟩
+  return ⟨String.ofList (trim name), ← nat n, ← nat k, ← nat d, [], [], [], [], []⟩
 
 /-- A source's `codes:` block: user code declarations only, no merged descriptors. -/
 def readCodeDecls : Nat → List CodeBlock → Lines → Option (List CodeBlock × Lines)

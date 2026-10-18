@@ -96,7 +96,7 @@ let () =
   let guarded_data uniform =
     let trivial : Code.block =
       { name = "Trivial"; n = 1; k = 1; d = 1; stabs = []
-      ; log_x = [ Code.uniform Code.PX [ 0 ] ]; log_z = [ Code.uniform Code.PZ [ 0 ] ]; phases = [] } in
+      ; log_x = [ Code.uniform Code.PX [ 0 ] ]; log_z = [ Code.uniform Code.PZ [ 0 ] ]; phases = []; tgates = [] } in
     let open Gexpr in
     let body = Prog.CSeq (Prog.CH (Lit 2), Prog.CSeq (Prog.CCXg (Lit 1, Lit 2), Prog.CSeq (Prog.CH (Lit 2), Prog.CX_ (Lit 0)))) in
     let circ = Prog.CSeq (Prog.CH (Lit 0), Prog.CSeq (Prog.CMeasure (Lit 0, Lit 0), Prog.CCif (Lit 0, body))) in

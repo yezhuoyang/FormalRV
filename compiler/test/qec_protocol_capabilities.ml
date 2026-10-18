@@ -134,7 +134,7 @@ let () =
   let packed : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
     stabs=List.map Code.oper_of_word ["XXXX";"ZZZZ"];
     log_x=List.map Code.oper_of_word ["XXII";"XIXI"];
-    log_z=List.map Code.oper_of_word ["ZIZI";"ZZII"]; phases = []} in
+    log_z=List.map Code.oper_of_word ["ZIZI";"ZZII"]; phases = []; tgates = []} in
   check "packed positive control is a well-formed stabilizer code" (Code.check_wf packed).wf_ok;
   let packed_parity=parity packed [Qppm_ast.X;Qppm_ast.Z] in
   let packed_target=List.find_map (function MergeOp(t,_) -> Some t|_->None)

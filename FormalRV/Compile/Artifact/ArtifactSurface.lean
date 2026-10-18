@@ -213,7 +213,13 @@ def codeLines (c : CodeBlock) : List String :=
     (c.logX.zipIdx.map fun (o, i) ↦ "    logX[" ++ toString i ++ "] " ++ codeOperator o) ++
     (c.logZ.zipIdx.map fun (o, i) ↦ "    logZ[" ++ toString i ++ "] " ++ codeOperator o) ++
     (c.phases.map fun ph ↦ "    phase " ++ ph.name ++ " every " ++ ph.period.pretty ++
-      " checks [" ++ toString ph.lo ++ "," ++ toString ph.hi ++ ")")
+      " checks [" ++ toString ph.lo ++ "," ++ toString ph.hi ++ ")") ++
+    (c.gates.map fun g ↦ "    gate " ++ g.name ++ " layer " ++
+      String.intercalate " " (g.ops.map fun (o, qs) ↦
+        o ++ "[" ++ String.intercalate "," (qs.map toString) ++ "]") ++
+      (match g.relabel with
+       | none => ""
+       | some r => " relabel " ++ String.intercalate "," (r.map toString)))
 def mergedLine (d : String × String × Nat) : String :=
   "  " ++ d.1 ++ " = canonical_product base=" ++ d.2.1 ++ " factors=" ++ toString d.2.2 ++
   " requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1" ++

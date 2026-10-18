@@ -244,6 +244,15 @@ structure CodePhase where
   hi : Nat
   deriving DecidableEq, Repr
 
+/-- A declared transversal gate of one block (docs/design/TRANSVERSAL_GATES.md): physical ops on
+the block's qubits, in order, then an optional relabelling (the qubit at `q` is afterwards the qubit
+at `relabel[q]`). Carried as declared; the OCaml `Sysc_transversal` certifies it before any use. -/
+structure CodeGate where
+  name : String
+  ops : List (String × List Nat)
+  relabel : Option (List Nat)
+  deriving DecidableEq, Repr
+
 structure CodeBlock where
   name : String
   n : Nat
@@ -255,6 +264,8 @@ structure CodeBlock where
   /-- The declared check phases, in order. `[]` is the single phase every block had before
   phases existed: every check, every round. -/
   phases : List CodePhase := []
+  /-- The declared single-block transversal gates (`gate` rows); `[]` prints as before. -/
+  gates : List CodeGate := []
   deriving DecidableEq, Repr
 
 structure File where

@@ -2072,14 +2072,44 @@ let expand_transversal (e : env) (gate : string) (blocks : (string * idx) list) 
       if ca.Code.name <> cb.Code.name then
         refuse "transversal %s needs both blocks of one code, not `%s` and `%s`" gate ca.Code.name cb.Code.name;
       if fst a = fst b && lit_eq (snd a) (snd b) then refuse "transversal %s on one block twice" gate;
-      (match Sysc_transversal.admits ca gate with Error m -> refuse "%s" m | Ok () -> ());
-      let phys = match gate with "CX" -> "CNOT" | g -> g in
-      let v = fresh e "rv_tv" in
-      For (v, Lit 0, Lit ca.Code.n, Op (G2 (phys, block_qubit_at e fa (Var v), block_qubit_at e fb (Var v))))
+      let n = ca.Code.n in
+      (match Sysc_transversal.realise ca gate with
+       | Error m -> refuse "%s" m
+       | Ok Sysc_transversal.Direct | Ok (Sysc_transversal.Declared _) ->
+           let phys = match gate with "CX" -> "CNOT" | g -> g in
+           let v = fresh e "rv_tv" in
+           For (v, Lit 0, Lit n, Op (G2 (phys, block_qubit_at e fa (Var v), block_qubit_at e fb (Var v))))
+       | Ok (Sysc_transversal.Via_h h) ->
+           (* CZ as H̄ on B, CX, H̄⁻¹ on B.  [pos.(j)]: the physical qubit of B that holds its code qubit
+              j; H̄'s relabelling moves the code qubit at q to r(q), H̄⁻¹ moves it back, so the layout
+              is the block's own again when the gate ends.  A layer of one gate on every qubit is a
+              loop (its order is immaterial); the CX pairs code qubit j of A with code qubit j of B,
+              written out pair by pair where the relabelling made the pairing non-affine. *)
+           let pos = Array.init n (fun j -> j) in
+           let move (r : int array) = let was = Array.copy pos in Array.iteri (fun q p -> pos.(r.(q)) <- was.(q); ignore p) r in
+           let layer ops =
+             match ops with
+             | (g, [ _ ]) :: _ when List.length ops = n
+                                  && List.for_all (fun (g', qs) -> g' = g && List.length qs = 1) ops
+                                  && List.sort compare (List.concat_map snd ops) = List.init n (fun q -> q) ->
+                 let v = fresh e "rv_tv" in For (v, Lit 0, Lit n, Op (G1 (g, block_qubit_at e fb (Var v))))
+             | _ -> seq_all (List.map (fun (g, qs) -> match qs with
+                 | [ q ] -> Op (G1 (g, block_qubit_at e fb (Lit pos.(q))))
+                 | [ x; y ] -> Op (G2 (g, block_qubit_at e fb (Lit pos.(x)), block_qubit_at e fb (Lit pos.(y))))
+                 | _ -> refuse "transversal %s: an op of arity %d in the declared H̄" gate (List.length qs)) ops) in
+           let first = layer h.Code.tops in
+           (match h.Code.trelabel with Some r -> move r | None -> ());
+           let pairs = seq_all (List.init n (fun j ->
+             Op (G2 ("CNOT", block_qubit_at e fa (Lit j), block_qubit_at e fb (Lit pos.(j)))))) in
+           (match h.Code.trelabel with Some r -> move (Sysc_transversal.invert_relabel r) | None -> ());
+           let last = layer (List.rev_map Sysc_transversal.inverse_op h.Code.tops) in
+           if pos <> Array.init n (fun j -> j) then
+             refuse "transversal %s: H̄ and H̄⁻¹ do not restore the block's layout" gate;
+           seq_all [ first; pairs; last ])
   | _ ->
       (match Sysc_transversal.admits (code_of_family e (fst (List.hd blocks))) gate with
        | Error m -> refuse "%s" m
-       | Ok () -> refuse "transversal %s on one block is not expanded yet" gate)
+       | Ok () -> refuse "transversal %s on one block is not expanded yet (it moves the block's layout)" gate)
 
 let expand_prepare (e : env) (st : Qec_ast.pstate) (dst : Qec_ast.pdest) : prog =
   let code = e.code and n = n_of e in

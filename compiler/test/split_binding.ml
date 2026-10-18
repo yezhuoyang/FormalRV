@@ -14,7 +14,7 @@ let context () =
 let band lo hi={lo=Lit lo;hi=Lit hi}
 let small_code : Code.block={name="ZZ";n=2;k=1;d=1;
   stabs=[Code.oper_of_word "ZZ"];log_x=[Code.oper_of_word "XX"];
-  log_z=[Code.oper_of_word "ZI"]; phases = []}
+  log_z=[Code.oper_of_word "ZI"]; phases = []; tgates = []}
 let merged={mty="ZZMerge";mname="Seam";manc=band 0 1;mcheck_anc=band 1 3;
   mout=band 0 2;mcommuting=true;mfan=None}
 let extraction={eblk={fam="Seam";blk=Lit 0;log=Lit 0};edst=band 0 1;
