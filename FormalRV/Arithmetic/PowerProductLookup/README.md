@@ -16,9 +16,22 @@ dune exec analysis/system_sensitivity/pinnacle_lookup_cases.exe
 
 The source's marginal measurement specification applies for `2 ≤ w ≤ 16`; the zero-measurement width-one case is additionally covered by the structural regression.
 
-The [Pinnacle lookup proof](../../Audit/Pinnacle/Semantic/Lookup/README.md) binds the
-actual parsed release branch to the existing coherent AND-release theorem. It
-retains spectators, explicit records and branch-dependent pending phases, and
-checks the completed-mask guard invariant. The full traversal, record-freshness
-and ANF-output theorem remain open; the finite tests above are not a replacement
-for those obligations.
+[Fanout.lean](Fanout.lean) proves the coherent action of the actual
+`pplWordFanout` call and every prefix of its descending bit loop. It reuses the
+existing parsed gadget binding and strided leaf theorem, preserving arbitrary
+complex amplitudes and spectator wires. The output stride must be positive, its
+wires must fit the dimension, and the control must be distinct from every output
+wire. These fanout results do not require the compact lookup's 16-bit address bound.
+
+[RecordRank.lean](RecordRank.lean) defines the compact record rank
+`n-2-log2(n)` and proves strict increase on positive masks that are not powers of
+two. The [Pinnacle lookup proof](../../Audit/Pinnacle/Semantic/Lookup/README.md)
+connects that arithmetic to the source's fixed-width expressions: enabled release
+sites have distinct record indices, and those indices stay in the declared band
+for `2 ≤ w ≤ 16`. It also binds the parsed release branch to the existing coherent
+AND-release theorem, retaining spectators, explicit records and pending phases.
+
+The complete live-stack traversal, initial record-state and chronological-history
+composition, and ANF-output theorem remain open. In particular, record writes are
+not in ascending rank order. The component proofs and finite tests above do not
+replace those whole-lookup obligations.

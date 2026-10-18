@@ -16,11 +16,11 @@ input snapshot.
 | Check | Result and boundary |
 |---|---|
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
-| Lean source checks | Current joint target build passes after source/cache refresh, exit 0, 4,243 jobs, including fresh source bindings and all eleven compact-release proof gates with standard axioms only; complete paper correctness remains open |
+| Lean source checks | Current joint target build passes, exit 0, 4,248 jobs, including all twenty compact-lookup proof gates and the shared record-rank/fanout proofs with standard axioms only; complete paper correctness remains open |
 | Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |
 | Map regressions | Measured-adder placements, record addresses, nested scope, ambient-capture refusals, affine identity and explicit refusals pass; no general Lean pass theorem |
 | Jones four-T | Exact coherent primitive proved in Lean with standard axioms only; 16 source Kraus columns, 256 reset/composition branches, four-T accounting, private helper allocation and a missing-correction negative control pass. Compiler rewriting/relocation is not kernel-certified |
-| Compact measured lookup | 10,240 signed Kraus-column cases pass; widths 1–8 count/space checks and a missing-phase negative control pass. The actual parsed release branch now has a general coherent channel theorem, retained-record/history corollaries and local mask facts; the complete lookup traversal and ANF accumulation remain open |
+| Compact measured lookup | 10,240 signed Kraus-column cases pass; widths 1–8 count/space checks and a missing-phase negative control pass. The parsed release branch has a general coherent channel theorem and retained-record/history corollaries. Source facts prove unique bounded record addresses and identify the enabled cleanup endpoint given a mask's lowest selected bit. The actual shared fanout and every prefix preserve arbitrary coherent families. The complete lookup traversal and ANF accumulation remain open |
 | Finite GB code catalog | Five actual code families; sparse published cyclic seeds at distances 6, 10, 16 and 24; complete logical pairing/orbit checks pass |
 | Sparse gadgets | All 12 distance-10/16/24 seed gadgets pass exact expansion, commutation, signed rank and target-parity checks within the paper's footprints |
 | Disjoint bridges | Added physical footprints 19/31/51; merged checks and split recovery pass |

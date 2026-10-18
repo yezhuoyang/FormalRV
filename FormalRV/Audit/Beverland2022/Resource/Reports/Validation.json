@@ -33,7 +33,7 @@
       "beverland_reused_coset_preparation",
       "beverland_reused_gadgets_present"
     ],
-    "proof_scope": "source presence and definition equality; closed arithmetic-environment transport; coherent preparation and loaded-multiplication marginal action; source table laws and scalar residue step; exact feedback/readout/reset cell and adaptive-kernel isometry; source-derived readout address separation",
+    "proof_scope": "source presence and definition equality; closed arithmetic-environment transport; coherent preparation and loaded-multiplication marginal action; source table laws and scalar residue step; exact feedback/readout/reset cell and negative feedback-phase formula; adaptive-kernel isometry and conjugation; source-derived multiplication geometry and record spans; local preparation admission, readout preservation, reference-window bit order, and coherent five-wire reload under explicit state invariants",
     "top_level_semantic_composition": "open",
     "receipt": "LeanBuild.log",
     "post_include_correction_source_check_exit_code": 0,
@@ -45,6 +45,26 @@
       "includes_presence_fact": true
     },
     "current_joint_build": {
+      "command": "lake --packages=<local pinned-package override> --no-cache build FormalRV.Targets.Pinnacle FormalRV.Targets.Beverland2022",
+      "exit_code": 0,
+      "jobs": 4248,
+      "source_refresh_checkpoint": "e1f9badbcf554e3073b4cfe4f29727926a0020a2",
+      "shared_arithmetic_dependencies_rebuilt": true,
+      "package_environment": "same pinned package sources from the primary checkout; isolated FormalRV build exports only",
+      "proof_gates": {
+        "loaded_multiplication": 10,
+        "recycled_cell": 19,
+        "readout_geometry": 7,
+        "preservation_and_reload": 10,
+        "pinnacle_compact_lookup": 20,
+        "shared_record_rank": 2,
+        "shared_fanout": 5,
+        "shared_adaptive_conjugation": 2,
+        "shared_arithmetic_locality": 7
+      },
+      "receipt": "LeanBuild.log"
+    },
+    "source_refresh_joint_build": {
       "command": "lake --packages=<local pinned-package override> --rehash --no-cache build FormalRV.Targets.Pinnacle FormalRV.Targets.Beverland2022",
       "exit_code": 0,
       "jobs": 4243,
@@ -57,7 +77,8 @@
         "readout_geometry": 4,
         "pinnacle_compact_release": 11
       },
-      "receipt": "LeanBuild.log"
+      "receipt": "LeanBuild.log",
+      "receipt_commit": "e1f9badbcf554e3073b4cfe4f29727926a0020a2"
     }
   },
   "partial_psspc": {
@@ -89,8 +110,8 @@
   },
   "remaining_obligations": [
     "justified full arithmetic parameter and table instantiation",
-    "arithmetic/readout loop invariant, initialization and coherent composition",
-    "adaptive Fourier equivalence, reversed exponent labels, approximation bound and factoring success event",
+    "interleaved coherent loop induction, including clear-wire/admission invariants at every iteration and the relation between live recycled wires and the reference window",
+    "whole outcome-distribution equality to the inverse-Fourier distribution, approximation-bound transport, and factoring success event",
     "PSSPC global Clifford elimination and fast-block packing",
     "complete factory, physical, classical-service, and error-budget bindings",
     "system compilation and resource-VM admission"

@@ -18,8 +18,31 @@ the completed mask `m-(2^k-1)`, and the record index. The enabled cleanup guards
 that this mask has zero lower bits, retains bit `k`, and has at least two factors;
 the resulting stack index does not underflow its base.
 
-Remaining whole-lookup obligations are the stack invariant across ascending masks,
-the validity and freshness of every record index, the fanout accumulation of the
-ANF word, and composition with external lookup-output phase corrections. The source
-contract bounds `2 ≤ w ≤ 16`; no arbitrary-width extension is claimed. These proofs
-do not establish the complete Pinnacle algorithm or a physical resource result.
+Six further source facts prove uniqueness of an enabled release site for each
+completed mask, interpret the source record expression using `log2`, exclude
+singleton completed masks, preserve the highest set bit, establish injectivity of
+record allocation, and bound every record expression inside the declared band.
+They reuse the shared [record-rank arithmetic](../../../../Arithmetic/PowerProductLookup/RecordRank.lean).
+The source contract bounds `2 ≤ w ≤ 16`; no arbitrary-width extension of these
+fixed-width expressions is claimed. Allocation injectivity does not by itself
+prove that the actual traversal supplies each release with a zero-initialized record.
+
+Two converse facts identify the source's degree guard with the existing population
+count and locate an enabled cleanup for each nontrivial mask whose lowest selected
+bit is `k`. Its endpoint is `m = s + 2^k - 1`, remains within the width-`w` traversal
+bounds for `w ≤ 16`, releases mask `s`, and writes record `cb + recordRank s`.
+These are source-guard and index facts; the live-stack value and fresh-record state
+at that endpoint still require the traversal invariant.
+
+The shared [fanout proof](../../../../Arithmetic/PowerProductLookup/Fanout.lean)
+proves every prefix and the complete parsed `pplWordFanout` call. It preserves
+arbitrary coherent labels and updates exactly the selected strided output wires
+in the source's reverse bit order. `compact_fanout_is_shared` connects the fanout
+definition in this source environment to that existing shared parser binding.
+
+Remaining whole-lookup obligations are the live-stack invariant across ascending
+masks, composition with the initially clear record band and chronological history,
+the fanout accumulation of the ANF word, and external lookup-output phase
+corrections. Record writes are not monotone in their numerical rank, so a
+chronological-history permutation is still required. These proofs do not establish
+the complete Pinnacle algorithm or a physical resource result.

@@ -77,6 +77,11 @@ def stage (c : ℂ) : Bool → Bool → ℂ
   | false, true => c
   | true, true => -c
 
+/-- Conjugating a stage phase conjugates its amplitude, without changing either bit. -/
+theorem stage_star (c : ℂ) (outcome data : Bool) :
+    stage (star c) outcome data = star (stage c outcome data) := by
+  cases outcome <;> cases data <;> simp [stage]
+
 /-- ★ the amplitude of the outcome word `r` on the data word `x` after `w` adaptive stages with
 the phase table `c` -/
 noncomputable def kern : ℕ → (ℕ → ℕ → ℂ) → ℕ → ℕ → ℂ
@@ -160,6 +165,18 @@ theorem kern_eq_prod : ∀ (w : ℕ) (c : ℕ → ℕ → ℂ) (r x : ℕ),
         rw [pow_zero, Nat.mod_one, Nat.add_sub_cancel, Nat.sub_zero]
       rw [kern_succ, kern_eq_prod w, prod_range_succ', prod_congr rfl hterm, h0, pow_succ]
       ring
+
+/-- Complex conjugation of all adaptive phases conjugates the whole kernel.
+The input and outcome words keep their existing order. -/
+theorem kern_star (w : Nat) (c : Nat → Nat → ℂ) (r x : Nat) :
+    kern w (fun u p ↦ star (c u p)) r x = star (kern w c r x) := by
+  rw [kern_eq_prod, kern_eq_prod, star_div₀, star_pow, star_prod]
+  have hreal : star (Real.sqrt 2 : ℂ) = (Real.sqrt 2 : ℂ) := Complex.conj_ofReal _
+  rw [hreal]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro u _
+  exact stage_star _ _ _
 
 /-! ## The input the remaining stages see -/
 
@@ -661,7 +678,9 @@ theorem sqrt_classMass_sub_le (w1 w2 T : ℕ) (K1 K1' K2 K2' : ℕ → ℕ → �
   rw [hev (classAmp w1 w2 K1' K2' ψ), hev (classAmp w1 w2 K1 K2 ψ)]
   linarith
 
+#verify_clean stage_star
 #verify_clean kern_eq_prod
+#verify_clean kern_star
 #verify_clean kern_iso
 #verify_clean kern_dist
 #verify_clean two_register

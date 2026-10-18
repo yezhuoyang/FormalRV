@@ -157,6 +157,56 @@ def mrClrN (P L pb wb ob az nZ ctrl z : Nat) : Nat :=
 def mrPreN (P L pb wb ob az nZ ctrl cb nR z : Nat) : Nat :=
   setRegN (mrClrN P L pb wb ob az nZ ctrl z) cb nR 0
 
+/-- Clearing the arithmetic workspace leaves every wire outside its written bands unchanged. -/
+theorem mrClrN_testBit_out {P L pb wb ob az nZ ctrl z q : Nat}
+    (hp : q < pb + P * L ∨ pb + P * L + P ≤ q)
+    (hw : q < wb + P * L ∨ wb + P * L + P ≤ q)
+    (ho : q < ob ∨ ob + P * (L + 1) ≤ q)
+    (ha : q < az ∨ az + nZ ≤ q) (hc : q ≠ ctrl) :
+    (mrClrN P L pb wb ob az nZ ctrl z).testBit q = z.testBit q := by
+  simp (disch := omega) only [mrClrN, testBit_setRegN_out]
+
+/-- Admitting a multiplication input also leaves wires outside its fresh record band unchanged. -/
+theorem mrPreN_testBit_out {P L pb wb ob az nZ ctrl cb nR z q : Nat}
+    (hp : q < pb + P * L ∨ pb + P * L + P ≤ q)
+    (hw : q < wb + P * L ∨ wb + P * L + P ≤ q)
+    (ho : q < ob ∨ ob + P * (L + 1) ≤ q)
+    (ha : q < az ∨ az + nZ ≤ q) (hc : q ≠ ctrl)
+    (hr : q < cb ∨ cb + nR ≤ q) :
+    (mrPreN P L pb wb ob az nZ ctrl cb nR z).testBit q = z.testBit q := by
+  rw [mrPreN, testBit_setRegN_out hr, mrClrN_testBit_out hp hw ho ha hc]
+
+/-- The fixed arithmetic workspace writes neither read nor write a disjoint band. -/
+theorem bandFrame_mrClrN {P L pb wb ob az nZ ctrl lo hi : Nat}
+    (hp : pb + P * L + P ≤ lo ∨ hi ≤ pb + P * L)
+    (hw : wb + P * L + P ≤ lo ∨ hi ≤ wb + P * L)
+    (ho : ob + P * (L + 1) ≤ lo ∨ hi ≤ ob)
+    (ha : az + nZ ≤ lo ∨ hi ≤ az)
+    (hc : ctrl + 1 ≤ lo ∨ hi ≤ ctrl) :
+    BandFrame (mrClrN P L pb wb ob az nZ ctrl) lo hi := by
+  unfold mrClrN
+  exact ((((bandFrame_setRegN _ _ 0 _ _ hp).comp
+    (bandFrame_setRegN _ _ 0 _ _ hw)).comp
+    (bandFrame_setRegN _ _ 0 _ _ ho)).comp
+    (bandFrame_setRegN _ _ 0 _ _ ha)).comp
+    (bandFrame_setRegN _ _ 1 _ _ hc)
+
+/-- Input admission neither reads nor writes a band disjoint from its six fixed writes. -/
+theorem bandFrame_mrPreN {P L pb wb ob az nZ ctrl cb nR lo hi : Nat}
+    (hp : pb + P * L + P ≤ lo ∨ hi ≤ pb + P * L)
+    (hw : wb + P * L + P ≤ lo ∨ hi ≤ wb + P * L)
+    (ho : ob + P * (L + 1) ≤ lo ∨ hi ≤ ob)
+    (ha : az + nZ ≤ lo ∨ hi ≤ az)
+    (hc : ctrl + 1 ≤ lo ∨ hi ≤ ctrl) (hr : cb + nR ≤ lo ∨ hi ≤ cb) :
+    BandFrame (mrPreN P L pb wb ob az nZ ctrl cb nR) lo hi :=
+  (bandFrame_mrClrN hp hw ho ha hc).comp
+    (bandFrame_setRegN _ _ 0 _ _ hr)
+
+#verify_clean mrClrN_testBit_out
+#verify_clean mrPreN_testBit_out
+#verify_clean bandFrame_mrClrN
+#verify_clean bandFrame_mrPreN
+
 /-- the input with its source folded -/
 def mrFN (P g L pb wb ob sr az nZ ctrl cb nR z : Nat) : Nat :=
   rwFoldN g L sr P (P - 1) (mrPreN P L pb wb ob az nZ ctrl cb nR z)

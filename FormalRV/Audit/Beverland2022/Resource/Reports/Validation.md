@@ -10,7 +10,7 @@ The target is the gate-based nanosecond, physical-error `10^-4` RSA-2048 point o
 | Stage-folder conversion | Existing shared converter retained byte-identical joined text |
 | Lean source bindings | `lake env lean Semantic/Bindings/Source.lean` passed, exit 0; three definitional-equality reuse theorems |
 | Initial Lean dedicated build | Earlier source-binding checkpoint passed, exit 0, 3,718 jobs |
-| Current joint Lean build | Pinnacle and Beverland targets passed together after source/cache refresh, exit 0, 4,243 jobs; current receipt in `LeanBuild.log` |
+| Current joint Lean build | Pinnacle and Beverland targets passed together, exit 0, 4,248 jobs, including the installed cleanup-coverage and window-reload proofs; current receipt in `LeanBuild.log` |
 | Production system lowering | Refused: `missing required machine input react`; exit 1 |
 | Resource VM | Not run: no admitted system listing or complete concrete inputs |
 
@@ -70,17 +70,32 @@ bound follows from the explicit source guard. Reusing the existing arithmetic pr
 the two-pass word map advances the ideal residue set for indices satisfying `GoodIx`;
 a separate theorem identifies the terminal reference residue. These scalar/set results
 are not a composed coherent theorem for the recycled program. The per-cell feedback phase,
-history-word update and register restart are proved; preservation through the arithmetic,
-whole-loop composition, bad-index approximation-bound transport, adaptive Fourier
-equivalence and factoring success remain open.
+history-word update and register restart are proved. The exact feedback phase is
+`exp(-2πi*(p mod 2^u)/2^(u+1))`, and the shared adaptive kernel now has a conjugation
+law that preserves input and outcome order. Source-derived record spans and
+geometry connect the actual five-wire layout to the reused arithmetic contract.
+The prepared state meets the first multiplication's admission condition; the
+coherent multiplication marginal retains all readout records, and each readout/reset
+outcome preserves the next multiplication's workspace admission. The mathematical
+five-bit reference window has the required reversed bit order, including a window
+that straddles the two exponent registers. Relating it to the live recycled wires
+remains part of the loop induction. The actual reload call has the uniform
+active-window channel with exact amplitudes, assuming the five recycled wires
+start clear; it retains inactive controls, readout records and arithmetic admission.
+The loop must establish these state premises at every iteration. These are local
+composition interfaces.
+The whole-loop induction, bad-index approximation-bound transport,
+adaptive Fourier equivalence and factoring success remain open.
 
-Validation for this checkpoint: the joint build of both dedicated targets passes,
-exit 0, 4,243 jobs, after refreshing the parsed-source bindings and rebuilding their
-shared arithmetic dependencies. The expanded multiplication module accepts all ten
-`#verify_clean` gates, the source-bound readout module accepts seventeen, and the
-allocation module accepts four; their axioms are standard only. The current full
-joint receipt is [LeanBuild.log](LeanBuild.log). The earlier direct checks and
-3,726-job checkpoint are historical evidence, not substitutes for this build.
+Validation for this checkpoint: both dedicated targets pass together, exit 0,
+4,248 jobs. The expanded multiplication module accepts ten `#verify_clean` gates,
+the source-bound readout module nineteen, geometry seven, and preservation/reload
+ten. Pinnacle's compact lookup accepts twenty gates; its shared record-rank and
+fanout modules accept two and five. The two shared adaptive-conjugation and seven
+arithmetic-locality gates also pass. All use standard axioms only. The current full
+joint receipt is [LeanBuild.log](LeanBuild.log). The earlier 4,243-job source/cache
+refresh is retained in commit `e1f9badb`; the direct checks and older 3,726-job
+checkpoint are historical evidence, not substitutes for this build.
 The isolated checkout used the same pinned package sources from the primary
 checkout, with its own FormalRV exports; no other checkout's FormalRV export was
 placed ahead of the audited sources.

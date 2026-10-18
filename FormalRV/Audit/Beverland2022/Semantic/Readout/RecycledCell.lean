@@ -2,6 +2,7 @@ import FormalRV.Audit.Beverland2022.Semantic.Bindings.Source
 import FormalRV.QParamSpec.Hoare.ExpMeasure
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.QParamSpec.Basis.AdaptiveReadout
+import FormalRV.QParamSpec.Basis.PhaseBandBasis
 
 /-!
 # The actual Beverland feedback and readout cell
@@ -30,6 +31,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisAsc
+open FormalRV.QParamSpec.BasisPhaseBand (gradAngle gradPhase_eq)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (ascCom_scale)
 open scoped BigOperators
 
@@ -204,6 +206,41 @@ theorem beverland_feedback_phase_mod (u p : Nat) :
   have ht : u - (1 + k) < u := by have := Finset.mem_range.mp hk; omega
   simp only [Nat.testBit_mod_two_pow, decide_eq_true ht, Bool.true_and]
 
+/-- The recorded low word sets the inverse-Fourier feedback angle exactly. -/
+theorem beverland_feedback_phase_fourier_bounded (u p : Nat) (hp : p < 2 ^ u) :
+    bvFeedbackPhase u p =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (-(p : ℂ)) / (2 : ℂ) ^ (u + 1)) := by
+  have hrev : bvFeedbackPhase u p =
+      ∏ i ∈ Finset.range u,
+        if p.testBit i then Complex.exp ((gradAngle (u + 1) i : ℂ) * Complex.I) else 1 := by
+    unfold bvFeedbackPhase
+    rw [← Finset.prod_range_reflect
+      (fun i ↦ if p.testBit i then
+        Complex.exp ((gradAngle (u + 1) i : ℂ) * Complex.I) else 1) u]
+    apply Finset.prod_congr rfl
+    intro k hk
+    have hk' := Finset.mem_range.mp hk
+    have hbit : u - (1 + k) = u - 1 - k := by omega
+    have hang : u + 1 - (u - 1 - k) - 1 = 1 + k := by omega
+    simp only [rzPhase, gradAngle, hbit, hang]
+  have hp' : p < 2 ^ (u + 1) := by
+    rw [pow_succ]
+    have : 0 < 2 ^ u := by positivity
+    omega
+  have h := gradPhase_eq (u + 1) p hp'
+  rw [Finset.prod_range_succ] at h
+  simp only [Nat.testBit_lt_two_pow hp, Bool.false_eq_true, if_false, mul_one] at h
+  exact hrev.trans h
+
+/-- No bound on the supplied history word is needed: only its low `u` bits are read. -/
+theorem beverland_feedback_phase_fourier (u p : Nat) :
+    bvFeedbackPhase u p =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (-((p % 2 ^ u : Nat) : ℂ)) /
+        (2 : ℂ) ^ (u + 1)) := by
+  rw [← beverland_feedback_phase_mod u p]
+  exact beverland_feedback_phase_fourier_bounded u (p % 2 ^ u)
+    (Nat.mod_lt _ (by positivity))
+
 /-- Writing a new outcome and resetting the recycled quantum wire extends the branch
 word; previously written record bits are preserved. -/
 theorem beverland_readout_history_step (R q u p : Nat) (hp : p < 2 ^ u)
@@ -223,6 +260,8 @@ theorem beverland_readout_history_step (R q u p : Nat) (hp : p < 2 ^ u)
 
 #verify_clean beverland_feedback_branch
 #verify_clean beverland_feedback_phase_mod
+#verify_clean beverland_feedback_phase_fourier_bounded
+#verify_clean beverland_feedback_phase_fourier
 #verify_clean beverland_readout_history_step
 
 /-- The complete projected cell lowers to feedback followed by the actual two-write

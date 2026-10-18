@@ -38,6 +38,85 @@ def rmQN (T : Nat → Nat) (P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z : Na
     wb (P * L) (rmWN T P g L wE wM (getRegN z pb (P * L)) (getRegN z wb (P * L))
       (getRegN z eW wE) m nW tSize)
 
+/-- The loaded multiplication's output word changes only its two arithmetic registers and
+workspace. In particular, it preserves separate readout records for every lookup table. -/
+theorem rmQN_testBit_out {T : Nat → Nat}
+    {P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z q : Nat}
+    (hp : q < pb ∨ pb + P * (L + 1) ≤ q)
+    (hw : q < wb ∨ wb + P * (L + 1) ≤ q)
+    (ho : q < ob ∨ ob + P * (L + 1) ≤ q)
+    (ha : q < az ∨ az + nZ ≤ q) (hc : q ≠ ctrl) :
+    (rmQN T P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z).testBit q =
+      z.testBit q := by
+  have hwidth : P * (L + 1) = P * L + P := by ring
+  rw [rmQN, testBit_setRegN_out (by omega), testBit_setRegN_out (by omega)]
+  exact mrClrN_testBit_out (by omega) (by omega) ho ha hc
+
+/-- Multiplication neither reads nor writes a band separate from its arithmetic registers,
+workspace, control and exponent window. This allows earlier arithmetic records to be
+forgotten through the existing marginal sequencing rule. -/
+theorem bandFrame_rmQN {T : Nat → Nat}
+    {P g L pb wb ob az nZ ctrl eW m nW tSize wE wM lo hi : Nat}
+    (hp : pb + P * (L + 1) ≤ lo ∨ hi ≤ pb)
+    (hw : wb + P * (L + 1) ≤ lo ∨ hi ≤ wb)
+    (ho : ob + P * (L + 1) ≤ lo ∨ hi ≤ ob)
+    (ha : az + nZ ≤ lo ∨ hi ≤ az) (hc : ctrl + 1 ≤ lo ∨ hi ≤ ctrl)
+    (he : eW + wE ≤ lo ∨ hi ≤ eW) :
+    BandFrame (rmQN T P g L pb wb ob az nZ ctrl eW m nW tSize wE wM) lo hi := by
+  have hwidth : P * (L + 1) = P * L + P := by ring
+  have reads (x y : Nat)
+      (hxy : ∀ q, (q < lo ∨ hi ≤ q) → x.testBit q = y.testBit q) :
+      getRegN x pb (P * L) = getRegN y pb (P * L) ∧
+      getRegN x wb (P * L) = getRegN y wb (P * L) ∧
+      getRegN x eW wE = getRegN y eW wE :=
+    ⟨getRegN_congr (fun j hj ↦ hxy _ (by omega)),
+      getRegN_congr (fun j hj ↦ hxy _ (by omega)),
+      getRegN_congr (fun j hj ↦ hxy _ (by omega))⟩
+  unfold rmQN
+  refine bandFrame_setRegN_on (bandFrame_setRegN_on
+    (bandFrame_mrClrN (by omega) (by omega) ho ha hc) pb (P * L) _ (by omega) ?_)
+    wb (P * L) _ (by omega) ?_
+  all_goals
+    intro x y hxy
+    obtain ⟨hp', hw', he'⟩ := reads x y hxy
+    simp only [hp', hw', he']
+
+/-- After its arithmetic records are forgotten, multiplication restores all workspace
+conditions of the next input. The next disjoint record band need only have been zero. -/
+theorem rmQN_next_admission {T : Nat → Nat}
+    {P g L pb wb ob az nZ ctrl eW m nW tSize wE wM cb nR cbNext nRNext z : Nat}
+    (hpw : pb + P * (L + 1) ≤ wb) (hwo : wb + P * (L + 1) ≤ ob)
+    (hoz : ob + P * (L + 1) ≤ az) (hzc : az + nZ ≤ ctrl) (hcc : ctrl < cb)
+    (hnext : cb + nR ≤ cbNext)
+    (hfresh : ∀ t < nRNext, z.testBit (cbNext + t) = false) :
+    mrPreN P L pb wb ob az nZ ctrl cbNext nRNext
+      (setRegN (rmQN T P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z) cb nR 0) =
+        setRegN (rmQN T P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z) cb nR 0 := by
+  have hwidth : P * (L + 1) = P * L + P := by ring
+  apply Nat.eq_of_testBit_eq
+  intro q
+  have hcases : ((pb + P * L ≤ q ∧ q < pb + P * L + P) ∨
+      (wb + P * L ≤ q ∧ q < wb + P * L + P) ∨
+      (ob ≤ q ∧ q < ob + P * (L + 1)) ∨ (az ≤ q ∧ q < az + nZ) ∨
+      q = ctrl) ∨ (cbNext ≤ q ∧ q < cbNext + nRNext) ∨
+      ((q < pb + P * L ∨ pb + P * L + P ≤ q) ∧
+        (q < wb + P * L ∨ wb + P * L + P ≤ q) ∧
+        (q < ob ∨ ob + P * (L + 1) ≤ q) ∧ (q < az ∨ az + nZ ≤ q) ∧
+        q ≠ ctrl ∧ (q < cbNext ∨ cbNext + nRNext ≤ q)) := by omega
+  rcases hcases with h | h | h
+  · rcases h with h | h | h | h | h <;>
+      simp (disch := omega) only [mrPreN, rmQN, mrClrN, testBit_setRegN_in,
+      testBit_setRegN_out, Nat.zero_testBit]
+  · have hz := hfresh (q - cbNext) (by omega)
+    rw [show cbNext + (q - cbNext) = q by omega] at hz
+    simp (disch := omega) only [mrPreN, rmQN, mrClrN, testBit_setRegN_in,
+      testBit_setRegN_out, Nat.zero_testBit, hz]
+  · exact mrPreN_testBit_out h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2
+
+#verify_clean rmQN_testBit_out
+#verify_clean bandFrame_rmQN
+#verify_clean rmQN_next_admission
+
 /-- after pass `0`, its records forgotten -/
 def rmX1 (T : Nat → Nat) (P g L pb wb ob tg sr az nZ ctrl cb M eW m nW tSize wE wM z : Nat) :
     Nat :=

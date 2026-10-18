@@ -14,19 +14,24 @@ coherent arithmetic proofs. The current proof checkpoint has four parts:
   separate reference-residue theorem identifies the terminal modular label.
 - [Readout](Readout/README.md): projection and exact lowering of the actual feedback
   and readout cell, its coherent two-outcome channel and adaptive stage coefficients,
-  and history-word updates including register restart. Parsed layout requirements
-  establish allocation bounds and separation from arithmetic records.
+  and history-word updates including register restart. The feedback phase has an exact
+  Fourier-angle formula. Parsed requirements establish the shared multiplication layout
+  and exact record spans; preparation, arithmetic and readout preserve the stated
+  admission/history interfaces. A reference-window identity fixes reversed exponent-bit
+  order; relating that reference to the live recycled wires still needs the loop induction.
+  The actual source reload creates the uniform active window from five clear wires,
+  retaining inactive controls, readout records and arithmetic admission.
 
 The target is [FormalRV.Targets.Beverland2022](../../../Targets/Beverland2022.lean).
 Its current validation outcome is recorded in
 [the resource report](../Resource/Reports/Validation.md).
 
 The remaining work is to instantiate the arithmetic conditions at the single-piece paper
-parameters, prove the complete separation and fresh-record invariant, compose the recycled
-five-qubit-window schedule with the checked feedback/readout cells, and connect the recorded marginal
+parameters, compose the recycled five-qubit-window schedule with the checked arithmetic
+and feedback/readout interfaces, and connect the recorded marginal
 to the intended factoring event. Source table contents are identified, including the
-parsed nonnegative offset-exponent guard. Scalar geometry and input conditions still
-need instantiation, and the good-index word transition has not yet been composed with
+parsed nonnegative offset-exponent guard. Concrete input conditions still need
+instantiation, and the good-index word transition has not yet been composed with
 the full coherent channel and its bad-index approximation bound. The source also carries
 the canonical inverse bound; an inverse congruence alone would not imply it.
 

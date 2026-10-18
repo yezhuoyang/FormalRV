@@ -1,3 +1,6 @@
+import FormalRV.QParamSpec.Basis.CostAlgebra
+import FormalRV.Arithmetic.PowerProductLookup.RecordRank
+import FormalRV.Arithmetic.PowerProductLookup.Fanout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.Audit.Pinnacle.Semantic.Bindings.Source
 
@@ -18,6 +21,8 @@ set_option maxHeartbeats 4000000
 namespace FormalRV.Audit.Pinnacle.Semantic.CompactLookup
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Arithmetic.PowerProductLookup
+open FormalRV.QParamSpec.BasisCostAlgebra
 open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -313,5 +318,389 @@ theorem release_source_history_mixture {ι β : Type} (dim : Nat) (aenv : ArrEnv
 #verify_clean release_source_family
 #verify_clean release_source_old_records
 #verify_clean release_source_history_mixture
+
+/-- Both source binders select the identical shared fanout definition. -/
+theorem compact_fanout_is_shared :
+    compactGadgets.find? (fun d ↦ d.name == "pplWordFanout") =
+      FormalRV.QParamSpec.CorpusArithResourceSmall.pplG.find?
+        (fun d ↦ d.name == "pplWordFanout") := rfl
+
+#verify_clean compact_fanout_is_shared
+
+/-- Two enabled source cleanup sites that release the same mask are the same site.
+This is independent of the temporal order in which their records are written. -/
+theorem release_source_site_unique
+    (aenv₁ aenv₂ : ArrEnv) (env₁ env₂ : VarEnv)
+    (h₁ : releaseGuards.map (fun ps ↦ ps.1.eval env₁ aenv₁ && ps.2.1.eval env₁ aenv₁ &&
+      ps.2.2.eval env₁ aenv₁) = some true)
+    (h₂ : releaseGuards.map (fun ps ↦ ps.1.eval env₂ aenv₂ && ps.2.1.eval env₂ aenv₂ &&
+      ps.2.2.eval env₂ aenv₂) = some true)
+    (heq : (GExpr.var "m").eval env₁ aenv₁ - (2 ^ (GExpr.var "k").eval env₁ aenv₁ - 1) =
+      (GExpr.var "m").eval env₂ aenv₂ - (2 ^ (GExpr.var "k").eval env₂ aenv₂ - 1)) :
+    (GExpr.var "m").eval env₁ aenv₁ = (GExpr.var "m").eval env₂ aenv₂ ∧
+      (GExpr.var "k").eval env₁ aenv₁ = (GExpr.var "k").eval env₂ aenv₂ := by
+  let m₁ := (GExpr.var "m").eval env₁ aenv₁
+  let m₂ := (GExpr.var "m").eval env₂ aenv₂
+  let k₁ := (GExpr.var "k").eval env₁ aenv₁
+  let k₂ := (GExpr.var "k").eval env₂ aenv₂
+  obtain ⟨hz₁, hb₁, _, _⟩ := release_completed_mask aenv₁ env₁ h₁
+  obtain ⟨hz₂, hb₂, _, _⟩ := release_completed_mask aenv₂ env₂ h₂
+  change (m₁ - (2 ^ k₁ - 1)) % 2 ^ k₁ = 0 at hz₁
+  change (m₂ - (2 ^ k₂ - 1)) % 2 ^ k₂ = 0 at hz₂
+  change (m₁ - (2 ^ k₁ - 1)).testBit k₁ = true at hb₁
+  change (m₂ - (2 ^ k₂ - 1)).testBit k₂ = true at hb₂
+  change m₁ - (2 ^ k₁ - 1) = m₂ - (2 ^ k₂ - 1) at heq
+  have hk : k₁ = k₂ := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have hzero := congrArg (fun n : Nat ↦ n.testBit k₁) hz₂
+      simp only [Nat.testBit_mod_two_pow, decide_eq_true hlt, Bool.true_and,
+        Nat.zero_testBit] at hzero
+      rw [← heq, hb₁] at hzero
+      cases hzero
+    · have hzero := congrArg (fun n : Nat ↦ n.testBit k₂) hz₁
+      simp only [Nat.testBit_mod_two_pow, decide_eq_true hgt, Bool.true_and,
+        Nat.zero_testBit] at hzero
+      rw [heq, hb₂] at hzero
+      cases hzero
+  have hpos : 0 < m₁ - (2 ^ k₁ - 1) := by
+    by_contra h
+    have hz : m₁ - (2 ^ k₁ - 1) = 0 := by omega
+    rw [hz, Nat.zero_testBit] at hb₁
+    cases hb₁
+  change m₁ = m₂ ∧ k₁ = k₂
+  exact ⟨by rw [hk] at heq hpos; omega, hk⟩
+
+#verify_clean release_source_site_unique
+
+/-- All source indices, including the fixed 16-term highest-bit expression, are interpreted. -/
+theorem release_record_log2 (aenv : ArrEnv) (env : VarEnv)
+    (hm : (GExpr.var "m").eval env aenv < 2 ^ 16) :
+    releaseFields.2.1.eval env aenv =
+      (GExpr.var "cb").eval env aenv +
+        (((GExpr.var "m").eval env aenv - (2 ^ (GExpr.var "k").eval env aenv - 1)) -
+          2 - ((GExpr.var "m").eval env aenv).log2) := by
+  have one_sub_div_indicator (a b : Nat) (hb : 0 < b) :
+      1 - a / b = if a < b then 1 else 0 := by
+    split_ifs with h
+    · rw [Nat.div_eq_of_lt h]
+    · have hd : 1 ≤ a / b := Nat.div_pos (by omega) hb
+      omega
+  let m := (GExpr.var "m").eval env aenv
+  let k := (GExpr.var "k").eval env aenv
+  let cb := (GExpr.var "cb").eval env aenv
+  have hh :
+      ((1 - 1 / (m + 1)) + (1 - 2 / (m + 1)) + (1 - 4 / (m + 1)) +
+        (1 - 8 / (m + 1)) + (1 - 16 / (m + 1)) + (1 - 32 / (m + 1)) +
+        (1 - 64 / (m + 1)) + (1 - 128 / (m + 1)) + (1 - 256 / (m + 1)) +
+        (1 - 512 / (m + 1)) + (1 - 1024 / (m + 1)) + (1 - 2048 / (m + 1)) +
+        (1 - 4096 / (m + 1)) + (1 - 8192 / (m + 1)) + (1 - 16384 / (m + 1)) +
+        (1 - 32768 / (m + 1))) - 1 = m.log2 := by
+    by_cases hm0 : m = 0
+    · norm_num [hm0]
+    have hl : m.log2 < 16 := (Nat.log2_lt hm0).2 hm
+    have hlow := Nat.log2_self_le hm0
+    have hhigh := Nat.lt_log2_self (n := m)
+    interval_cases hlog : m.log2 <;>
+      norm_num [hlog] at hlow hhigh ⊢ <;>
+      simp (disch := omega) only [one_sub_div_indicator, if_pos, if_neg]
+  change cb + ((m - (2 ^ k - 1) - 2) -
+    (((1 - 1 / (m + 1)) + (1 - 2 / (m + 1)) + (1 - 4 / (m + 1)) +
+      (1 - 8 / (m + 1)) + (1 - 16 / (m + 1)) + (1 - 32 / (m + 1)) +
+      (1 - 64 / (m + 1)) + (1 - 128 / (m + 1)) + (1 - 256 / (m + 1)) +
+      (1 - 512 / (m + 1)) + (1 - 1024 / (m + 1)) + (1 - 2048 / (m + 1)) +
+      (1 - 4096 / (m + 1)) + (1 - 8192 / (m + 1)) + (1 - 16384 / (m + 1)) +
+      (1 - 32768 / (m + 1))) - 1)) = cb + (m - (2 ^ k - 1) - 2 - m.log2)
+  rw [hh]
+
+/-- The source's enabled degree guard excludes every power-of-two completed mask. -/
+theorem release_completed_mask_nonpower (aenv : ArrEnv) (env : VarEnv)
+    (h : releaseGuards.map (fun ps ↦ ps.1.eval env aenv && ps.2.1.eval env aenv &&
+      ps.2.2.eval env aenv) = some true)
+    (hm : (GExpr.var "m").eval env aenv < 2 ^ 16) :
+    let s := (GExpr.var "m").eval env aenv -
+      (2 ^ (GExpr.var "k").eval env aenv - 1)
+    0 < s ∧ 2 ^ s.log2 ≠ s := by
+  let s := (GExpr.var "m").eval env aenv -
+    (2 ^ (GExpr.var "k").eval env aenv - 1)
+  obtain ⟨_, hbit, hsm, hdegree⟩ := release_completed_mask aenv env h
+  have hspos : 0 < s := by
+    by_contra hzero
+    have hz : s = 0 := by omega
+    change s.testBit _ = true at hbit
+    rw [hz, Nat.zero_testBit] at hbit
+    cases hbit
+  refine ⟨hspos, ?_⟩
+  intro hp
+  have hswidth : s.log2 < 16 := (Nat.log2_lt (by omega)).2 (by
+    change s ≤ _ at hsm
+    omega)
+  change 2 ≤ (s / 1) % 2 + (s / 2) % 2 + (s / 4) % 2 + (s / 8) % 2 +
+    (s / 16) % 2 + (s / 32) % 2 + (s / 64) % 2 + (s / 128) % 2 +
+    (s / 256) % 2 + (s / 512) % 2 + (s / 1024) % 2 + (s / 2048) % 2 +
+    (s / 4096) % 2 + (s / 8192) % 2 + (s / 16384) % 2 + (s / 32768) % 2 at hdegree
+  change 2 ^ s.log2 = s at hp
+  rw [← hp] at hdegree
+  interval_cases hlog : s.log2 <;> norm_num [hlog] at hdegree
+
+#verify_clean release_record_log2
+#verify_clean release_completed_mask_nonpower
+
+/-- Clearing a completed low subtree does not change its highest set bit. -/
+theorem release_completed_mask_log2 (aenv : ArrEnv) (env : VarEnv)
+    (h : releaseGuards.map (fun ps ↦ ps.1.eval env aenv && ps.2.1.eval env aenv &&
+      ps.2.2.eval env aenv) = some true) :
+    ((GExpr.var "m").eval env aenv -
+      (2 ^ (GExpr.var "k").eval env aenv - 1)).log2 =
+        ((GExpr.var "m").eval env aenv).log2 := by
+  let m := (GExpr.var "m").eval env aenv
+  let k := (GExpr.var "k").eval env aenv
+  let s := m - (2 ^ k - 1)
+  obtain ⟨_, hbit, hsm, _⟩ := release_completed_mask aenv env h
+  change s.testBit k = true at hbit
+  change s ≤ m at hsm
+  have hbound : 2 ^ k ≤ s := by
+    by_contra hlt
+    have hz := Nat.testBit_lt_two_pow (show s < 2 ^ k by omega)
+    rw [hbit] at hz
+    cases hz
+  have hpos := Nat.two_pow_pos k
+  have hmpos : m ≠ 0 := by omega
+  rw [release_guard_spelling] at h
+  simp only [Option.map_some, Option.some.injEq, Bool.and_eq_true] at h
+  have hrem : (2 ^ k - 1) - m % 2 ^ k = 0 := by
+    have hz := h.1.2
+    change ((2 ^ k - 1) - m % 2 ^ k == 0) = true at hz
+    exact beq_iff_eq.mp hz
+  have hmod := Nat.mod_lt m hpos
+  have hrem' : m % 2 ^ k = 2 ^ k - 1 := by omega
+  have heq := Nat.mod_add_div m (2 ^ k)
+  have hs : s = m / 2 ^ k * 2 ^ k := by
+    rw [Nat.mul_comm]
+    dsimp only [s]
+    omega
+  have hquot : m / 2 ^ k ≠ 0 := by
+    intro hz
+    rw [hz, Nat.zero_mul] at hs
+    omega
+  have hmul : ∀ j : Nat, (m / 2 ^ k * 2 ^ j).log2 = (m / 2 ^ k).log2 + j := by
+    intro j
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [Nat.pow_succ, ← Nat.mul_assoc, Nat.mul_comm _ 2,
+        Nat.log2_two_mul (Nat.mul_ne_zero hquot (Nat.two_pow_pos j).ne')]
+      omega
+  change s.log2 = m.log2
+  rw [hs, hmul]
+  have hlog : (m / 2 ^ k).log2 = m.log2 - k := by
+    simp only [Nat.log2_eq_log_two, Nat.log_div_base_pow]
+  rw [hlog]
+  exact Nat.sub_add_cancel ((Nat.le_log2 hmpos).2 (by omega))
+
+#verify_clean release_completed_mask_log2
+
+/-- Equal source records at enabled cleanup sites imply that the sites themselves agree. -/
+theorem release_source_record_injective
+    (aenv₁ aenv₂ : ArrEnv) (env₁ env₂ : VarEnv)
+    (h₁ : releaseGuards.map (fun ps ↦ ps.1.eval env₁ aenv₁ && ps.2.1.eval env₁ aenv₁ &&
+      ps.2.2.eval env₁ aenv₁) = some true)
+    (h₂ : releaseGuards.map (fun ps ↦ ps.1.eval env₂ aenv₂ && ps.2.1.eval env₂ aenv₂ &&
+      ps.2.2.eval env₂ aenv₂) = some true)
+    (hm₁ : (GExpr.var "m").eval env₁ aenv₁ < 2 ^ 16)
+    (hm₂ : (GExpr.var "m").eval env₂ aenv₂ < 2 ^ 16)
+    (hcb : (GExpr.var "cb").eval env₁ aenv₁ = (GExpr.var "cb").eval env₂ aenv₂)
+    (hr : releaseFields.2.1.eval env₁ aenv₁ = releaseFields.2.1.eval env₂ aenv₂) :
+    (GExpr.var "m").eval env₁ aenv₁ = (GExpr.var "m").eval env₂ aenv₂ ∧
+      (GExpr.var "k").eval env₁ aenv₁ = (GExpr.var "k").eval env₂ aenv₂ := by
+  let s₁ := (GExpr.var "m").eval env₁ aenv₁ -
+    (2 ^ (GExpr.var "k").eval env₁ aenv₁ - 1)
+  let s₂ := (GExpr.var "m").eval env₂ aenv₂ -
+    (2 ^ (GExpr.var "k").eval env₂ aenv₂ - 1)
+  obtain ⟨hs₁, hnp₁⟩ := release_completed_mask_nonpower aenv₁ env₁ h₁ hm₁
+  obtain ⟨hs₂, hnp₂⟩ := release_completed_mask_nonpower aenv₂ env₂ h₂ hm₂
+  change 0 < s₁ at hs₁
+  change 0 < s₂ at hs₂
+  change 2 ^ s₁.log2 ≠ s₁ at hnp₁
+  change 2 ^ s₂.log2 ≠ s₂ at hnp₂
+  have hr₁ := release_record_log2 aenv₁ env₁ hm₁
+  have hr₂ := release_record_log2 aenv₂ env₂ hm₂
+  rw [← release_completed_mask_log2 aenv₁ env₁ h₁] at hr₁
+  rw [← release_completed_mask_log2 aenv₂ env₂ h₂] at hr₂
+  change releaseFields.2.1.eval env₁ aenv₁ =
+    (GExpr.var "cb").eval env₁ aenv₁ + (s₁ - 2 - s₁.log2) at hr₁
+  change releaseFields.2.1.eval env₂ aenv₂ =
+    (GExpr.var "cb").eval env₂ aenv₂ + (s₂ - 2 - s₂.log2) at hr₂
+  have hrank : s₁ - 2 - s₁.log2 = s₂ - 2 - s₂.log2 := by omega
+  have hs : s₁ = s₂ := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have := recordRank_strict hs₁ hlt hnp₁ hnp₂
+      dsimp only [recordRank] at this
+      omega
+    · have := recordRank_strict hs₂ hgt hnp₂ hnp₁
+      dsimp only [recordRank] at this
+      omega
+  exact release_source_site_unique aenv₁ aenv₂ env₁ env₂ h₁ h₂ hs
+
+/-- Every record expression stays in the source's declared compact record allocation. -/
+theorem release_source_record_bounds (aenv : ArrEnv) (env : VarEnv)
+    (hwlo : 2 ≤ (GExpr.var "w").eval env aenv)
+    (hwhi : (GExpr.var "w").eval env aenv ≤ 16)
+    (hm : (GExpr.var "m").eval env aenv < 2 ^ (GExpr.var "w").eval env aenv) :
+    (GExpr.var "cb").eval env aenv ≤ releaseFields.2.1.eval env aenv ∧
+      releaseFields.2.1.eval env aenv < (GExpr.var "cb").eval env aenv +
+        (2 ^ (GExpr.var "w").eval env aenv - (GExpr.var "w").eval env aenv - 1) := by
+  let m := (GExpr.var "m").eval env aenv
+  let k := (GExpr.var "k").eval env aenv
+  let w := (GExpr.var "w").eval env aenv
+  change m < 2 ^ w at hm
+  have hm16 : m < 2 ^ 16 := lt_of_lt_of_le hm
+    (Nat.pow_le_pow_right (by decide : 0 < 2) hwhi)
+  rw [release_record_log2 aenv env hm16]
+  have hmono := sub_log2_monotone (show m ≤ 2 ^ w - 1 by omega)
+  dsimp only at hmono
+  have hmask : m - (2 ^ k - 1) ≤ m := Nat.sub_le ..
+  change 2 ≤ w at hwlo
+  change w ≤ 16 at hwhi
+  have htoplog : (2 ^ w - 1).log2 = w - 1 := by
+    interval_cases w <;> decide
+  rw [htoplog] at hmono
+  change (GExpr.var "cb").eval env aenv ≤
+      (GExpr.var "cb").eval env aenv + (m - (2 ^ k - 1) - 2 - m.log2) ∧
+    (GExpr.var "cb").eval env aenv + (m - (2 ^ k - 1) - 2 - m.log2) <
+      (GExpr.var "cb").eval env aenv + (2 ^ w - w - 1)
+  interval_cases w <;> norm_num at hmono ⊢ <;> omega
+
+#verify_clean release_source_record_injective
+#verify_clean release_source_record_bounds
+
+/-- The actual fixed-width degree guard is the existing population-count predicate. -/
+theorem release_degree_guard_popc (aenv : ArrEnv) (env : VarEnv) :
+    releaseGuards.map (fun ps ↦ ps.2.2.eval env aenv) =
+      some (decide (2 ≤ popcN ((GExpr.var "m").eval env aenv -
+        (2 ^ (GExpr.var "k").eval env aenv - 1)) 16)) := by
+  have heq (n : Nat) : (n - 1 != 0) = decide (2 ≤ n) := by
+    apply Bool.eq_iff_iff.mpr
+    simp only [bne_iff_ne, decide_eq_true_eq]
+    omega
+  let s := (GExpr.var "m").eval env aenv -
+    (2 ^ (GExpr.var "k").eval env aenv - 1)
+  have hb (x j : Nat) : (if x.testBit j then 1 else 0) = x / 2 ^ j % 2 := by
+    rw [Nat.testBit_eq_decide_div_mod_eq]
+    have hm := Nat.mod_lt (x / 2 ^ j) (by decide : 0 < 2)
+    split_ifs with h <;> simp only [decide_eq_true_eq] at h <;> omega
+  have hp0 (x : Nat) : popcN x 16 =
+      x / 1 % 2 + x / 2 % 2 + x / 4 % 2 + x / 8 % 2 +
+        x / 16 % 2 + x / 32 % 2 + x / 64 % 2 + x / 128 % 2 +
+        x / 256 % 2 + x / 512 % 2 + x / 1024 % 2 + x / 2048 % 2 +
+        x / 4096 % 2 + x / 8192 % 2 + x / 16384 % 2 + x / 32768 % 2 := by
+    rw [popcN_eq_list_sum]
+    change ([
+      if x.testBit 0 then 1 else 0, if x.testBit 1 then 1 else 0,
+      if x.testBit 2 then 1 else 0, if x.testBit 3 then 1 else 0,
+      if x.testBit 4 then 1 else 0, if x.testBit 5 then 1 else 0,
+      if x.testBit 6 then 1 else 0, if x.testBit 7 then 1 else 0,
+      if x.testBit 8 then 1 else 0, if x.testBit 9 then 1 else 0,
+      if x.testBit 10 then 1 else 0, if x.testBit 11 then 1 else 0,
+      if x.testBit 12 then 1 else 0, if x.testBit 13 then 1 else 0,
+      if x.testBit 14 then 1 else 0, if x.testBit 15 then 1 else 0].sum : Nat) = _
+    simp only [List.sum_cons, List.sum_nil, hb]
+    norm_num only
+    omega
+  have hp := hp0 s
+  refine (congrArg (fun ps : Option (GPred × GPred × GPred) ↦
+    ps.map (fun ps ↦ ps.2.2.eval env aenv)) release_guard_spelling).trans ?_
+  apply congrArg some
+  change (s / 1 % 2 + s / 2 % 2 + s / 4 % 2 + s / 8 % 2 +
+      s / 16 % 2 + s / 32 % 2 + s / 64 % 2 + s / 128 % 2 +
+      s / 256 % 2 + s / 512 % 2 + s / 1024 % 2 + s / 2048 % 2 +
+      s / 4096 % 2 + s / 8192 % 2 + s / 16384 % 2 + s / 32768 % 2 - 1 != 0) =
+    decide (2 ≤ popcN s 16)
+  rw [← hp]
+  exact heq (popcN s 16)
+
+#verify_clean release_degree_guard_popc
+
+/-- A mask with lowest selected bit `k` reaches the source's enabled cleanup at
+`s + 2^k - 1`. This endpoint remains inside the outer loop, and the existing rank
+theorems identify its record. The population-count premise says only that the mask
+is nontrivial; it is not a channel-correctness or whole-traversal premise. -/
+theorem release_source_at_endpoint (aenv : ArrEnv) (env : VarEnv) (s k w : Nat)
+    (hw : w ≤ 16) (hk : k < w) (hs : s < 2 ^ w)
+    (hzero : s % 2 ^ k = 0) (hbit : s.testBit k = true) (hdeg : 2 ≤ popcN s 16)
+    (hem : (GExpr.var "m").eval env aenv = s + (2 ^ k - 1))
+    (hek : (GExpr.var "k").eval env aenv = k) :
+    1 ≤ (GExpr.var "m").eval env aenv ∧ (GExpr.var "m").eval env aenv < 2 ^ w ∧
+      releaseGuards.map (fun ps ↦ ps.1.eval env aenv && ps.2.1.eval env aenv &&
+        ps.2.2.eval env aenv) = some true ∧
+      (GExpr.var "m").eval env aenv - (2 ^ (GExpr.var "k").eval env aenv - 1) = s ∧
+      releaseFields.2.1.eval env aenv = (GExpr.var "cb").eval env aenv + recordRank s := by
+  have hp := Nat.two_pow_pos k
+  have hsp : 0 < s := by
+    by_contra hz
+    have he : s = 0 := Nat.eq_zero_of_not_pos hz
+    rw [he, Nat.zero_testBit] at hbit
+    cases hbit
+  have hmul : s / 2 ^ k * 2 ^ k = s := by
+    have h := Nat.mod_add_div s (2 ^ k)
+    rw [hzero, Nat.zero_add, Nat.mul_comm] at h
+    exact h
+  have hpows : 2 ^ (w - k) * 2 ^ k = 2 ^ w := by
+    rw [← Nat.pow_add, Nat.sub_add_cancel (Nat.le_of_lt hk)]
+  have hquot : s / 2 ^ k < 2 ^ (w - k) := by
+    apply (Nat.mul_lt_mul_right hp).mp
+    rw [hmul, hpows]
+    exact hs
+  have hbound := Nat.mul_le_mul_right (2 ^ k) (Nat.succ_le_of_lt hquot)
+  rw [Nat.succ_mul, hmul, hpows] at hbound
+  have hend : s + (2 ^ k - 1) < 2 ^ w := by
+    clear hdeg
+    omega
+  have hrem : (s + (2 ^ k - 1)) % 2 ^ k = 2 ^ k - 1 := by
+    simp only [Nat.add_mod, hzero, Nat.zero_add,
+      Nat.mod_eq_of_lt (Nat.sub_lt hp (by decide : 0 < 1))]
+  have hdiv : (s + (2 ^ k - 1)) / 2 ^ k = s / 2 ^ k := by
+    conv_lhs => rw [← hmul]
+    rw [Nat.add_comm, Nat.add_mul_div_right _ _ hp,
+      Nat.div_eq_of_lt (Nat.sub_lt hp (by decide : 0 < 1)), Nat.zero_add]
+  have hbit' : (s + (2 ^ k - 1)).testBit k = true := by
+    rw [Nat.testBit_eq_decide_div_mod_eq, hdiv]
+    simpa only [Nat.testBit_eq_decide_div_mod_eq] using hbit
+  have hmask : (GExpr.var "m").eval env aenv -
+      (2 ^ (GExpr.var "k").eval env aenv - 1) = s := by
+    rw [hem, hek, Nat.add_sub_cancel]
+  have hd := release_degree_guard_popc aenv env
+  rw [hmask, decide_eq_true hdeg] at hd
+  have hguard : releaseGuards.map (fun ps ↦ ps.1.eval env aenv &&
+      ps.2.1.eval env aenv && ps.2.2.eval env aenv) = some true := by
+    refine (congrArg (fun ps : Option (GPred × GPred × GPred) ↦
+      ps.map (fun ps ↦ ps.1.eval env aenv && ps.2.1.eval env aenv &&
+        ps.2.2.eval env aenv)) release_guard_spelling).trans ?_
+    have hdmap := congrArg (fun ps : Option (GPred × GPred × GPred) ↦
+      ps.map (fun ps ↦ ps.2.2.eval env aenv)) release_guard_spelling
+    have hdval := Option.some.inj (hdmap.symm.trans hd)
+    apply congrArg some
+    simp only [Bool.and_eq_true]
+    refine ⟨⟨?_, ?_⟩, hdval⟩
+    · change ((GExpr.var "m").eval env aenv).testBit
+        ((GExpr.var "k").eval env aenv) = true
+      rw [hem, hek]
+      exact hbit'
+    · change ((2 ^ (GExpr.var "k").eval env aenv - 1) -
+        (GExpr.var "m").eval env aenv % 2 ^ (GExpr.var "k").eval env aenv == 0) = true
+      rw [hem, hek, hrem]
+      simp
+  refine ⟨?_, by rw [hem]; exact hend, hguard, hmask, ?_⟩
+  · rw [hem]
+    exact le_trans hsp (Nat.le_add_right s (2 ^ k - 1))
+  · have hm16 : (GExpr.var "m").eval env aenv < 2 ^ 16 := by
+      rw [hem]
+      exact lt_of_lt_of_le hend (Nat.pow_le_pow_right (by decide : 0 < 2) hw)
+    rw [release_record_log2 aenv env hm16,
+      ← release_completed_mask_log2 aenv env hguard, hmask]
+    rfl
+
+#verify_clean release_source_at_endpoint
 
 end FormalRV.Audit.Pinnacle.Semantic.CompactLookup
