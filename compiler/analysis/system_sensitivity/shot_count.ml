@@ -114,6 +114,8 @@ let json r e ~attempt_ns =
   let lambda = budget r e in
   let success = exp (-. Q.to_float lambda) *. Q.to_float r.bound in
   let attempts = 1. /. success in
+  (* (Λ - ln b)/ln 10, finite where the bound itself overflows a float. *)
+  let log10_attempts = (Q.to_float lambda -. log (Q.to_float r.bound)) /. log 10. in
   let hours ns = Q.to_float ns /. 3.6e12 in
   `Assoc [
     "attempt",quantity attempt_ns;
@@ -125,7 +127,9 @@ let json r e ~attempt_ns =
     "noiseless_bound",`String (Q.to_string r.bound);
     "success_lower_bound",`Float success;
     "expected_attempts_upper_bound",`Float attempts;
+    "log10_expected_attempts_upper_bound",`Float log10_attempts;
     "expected_time_upper_bound_hours",`Float (hours attempt_ns *. attempts);
+    "log10_expected_time_upper_bound_hours",`Float (log10 (hours attempt_ns) +. log10_attempts);
     "rates",`String r.source]
 
 (* ---- counts ------------------------------------------------------------- *)
@@ -258,13 +262,29 @@ let of_location r (loc : Yojson.Safe.t) =
   {block_rounds;other_chunks=Z.cdiv other chunk;measurements=y;
    ccz_states=Z.add (op "magic |CCZ>") (op "magic |AutoCCZ>");t_states=op "magic |T>"}
 
-(* A VM-validated listing: its location block, with [t] its |T> states, those
-   of the certified words it walks (listing_t_states); the VM's own count
-   bounds each word by its length. *)
-let listing_json r ~arrays ~t ~attempt_ns loc =
-  let e=of_location r loc in
+(* The exposure of Cain-Xu's whole-program verdict of record (listing
+   d6405bac, RESOURCE_VALIDATED on 2026-10-13; CainXu2026/Resource/System/README.md).
+   Its VM report is not retained: these are its location counts as cx_budget
+   states them (CainXu2026/Semantic/Compilation/StochasticSuccess.lean): LP24
+   block-rounds, the other allocated qubit-time in chunks of one block-round,
+   the |Y+> preparations (the VM's S count), CCZ-type states and the VM's
+   |T> count. *)
+let cainxu_recorded_system = {
+  block_rounds=["LP24",Z.of_string "4302573548813681"];
+  other_chunks=Z.of_string "12420872129873";
+  measurements=Z.of_string "4897813081";
+  ccz_states=Z.of_string "11078678128";
+  t_states=Z.of_string "90785625"}
+
+(* A VM-validated listing's exposure, with [t] its |T> states, those of the
+   certified words it walks (listing_t_states); the VM's own count bounds each
+   word by its length. *)
+let executed_json r ~arrays ~t ~attempt_ns e =
   match json r ~attempt_ns {e with t_states=t} with
   | `Assoc xs -> `Assoc (xs @ ["vm_t_states_upper_bound",`String (Z.to_string e.t_states);
       "declared_tsynth_is_words",`Bool (tsynth_is_words ~arrays);
       "t_states_note",`String "the listing walks the certified word of each rotation's depth, so its |T> states are the words' pi/8 items (the .qec's requests when its declared tSynth is the words'); the VM's count bounds each word by its length"])
   | j -> j
+
+(* A VM-validated listing: its location block. *)
+let listing_json r ~arrays ~t ~attempt_ns loc = executed_json r ~arrays ~t ~attempt_ns (of_location r loc)

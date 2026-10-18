@@ -34,6 +34,10 @@ let () =
                       "magic |Y+>": 776748187}}|} in
   let l = lambda gidney2025 (of_location gidney2025 g25_location) in
   require "G25 budget" (abs_float (l -. 0.5509) < 0.0005);
+  (* Cain-Xu's verdict of record with the |T> states its listing walks:
+     cx_budget's 43,204. *)
+  let l = lambda cainxu {cainxu_recorded_system with t_states=Z.of_int 25606545} in
+  require "CX budget is cx_budget's" (l > 43203. && l <= 43204.);
   (* A per-code listing must name every code; a single-code listing may not. *)
   rejects "missing code" (fun () -> of_location gidney2025 ge_location);
   (* A schedule: 10 blocks for 1,000 ns at 100-ns rounds, 50 ns of ancilla. *)
@@ -50,7 +54,17 @@ let () =
   (match json ge2021 e ~attempt_ns:(Q.of_int 1000) with
    | `Assoc xs ->
        let f k = match List.assoc k xs with `Float v -> v | _ -> nan in
-       require "attempts" (abs_float (f "expected_attempts_upper_bound" *. f "success_lower_bound" -. 1.) < 1e-12)
+       require "attempts" (abs_float (f "expected_attempts_upper_bound" *. f "success_lower_bound" -. 1.) < 1e-12);
+       require "log10 attempts"
+         (abs_float (10. ** f "log10_expected_attempts_upper_bound" /. f "expected_attempts_upper_bound" -. 1.) < 1e-9)
+   | _ -> failwith "json");
+  (* Past a float's range the bound is infinite and its log10 is not. *)
+  (match json cainxu cainxu_recorded_system ~attempt_ns:(Q.of_int 1000) with
+   | `Assoc xs ->
+       let f k = match List.assoc k xs with `Float v -> v | _ -> nan in
+       require "overflowing attempts" (f "expected_attempts_upper_bound" = infinity);
+       let g = f "log10_expected_attempts_upper_bound" in
+       require "their log10" (g > 18819. && g < 18820.)
    | _ -> failwith "json");
   (* The certified words: pi/8 items per depth, as the paper point's tSynth. *)
   require "word T items" (word_t_items 3 false=1 && word_t_items 4 false=92 && word_t_items 32 true=116

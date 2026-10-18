@@ -388,6 +388,20 @@ let cainxu root =
   checkpoint "qec_distance_projection" distance;
   snapshot ()
 
+(* The VM-validated System verdict of each paper: runtime bound (ns), its
+   source and the listing's md5. *)
+let pinned_system = function
+  | "ge2021" -> "1229886185045626",
+      "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/vm.json",
+      "48ca8503b63dc447817578aaaab9d8df"
+  | "gidney2025" -> "574585943241604",
+      "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
+      "435ce8a55ae9537720dda18fdfa7cb87"
+  | "cainxu" -> "99992048350300762000",
+      "FormalRV/Audit/CainXu2026/Resource/System/README.md#the-verdict-under-the-raised-limits-2026-10-13",
+      "d6405bac9492a6eca4f8d088fbaf2928"
+  | _ -> invalid_arg "unknown paper"
+
 (* A pinned System observation is deliberately not a further execution of the
    synchronous contract interpreter. Keep its schedule/guard boundary visible. *)
 let finish_report id report =
@@ -399,17 +413,7 @@ let finish_report id report =
       | _ -> "LEGACY_PRODUCING_EXECUTABLE_UNRECORDED" in
     key,`Assoc(("producing_identity_status",text status)::
       List.remove_assoc "producing_identity_status" (to_assoc j))) in
-  let system_ns,system_source,system_md5 = match id with
-    | "ge2021" -> "1229886185045626",
-      "FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/vm.json",
-      "48ca8503b63dc447817578aaaab9d8df"
-    | "gidney2025" -> "574585943241604",
-      "FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows/vm_local_q1054k_c814a79d_memory_tails.json",
-      "435ce8a55ae9537720dda18fdfa7cb87"
-    | "cainxu" -> "99992048350300762000",
-      "FormalRV/Audit/CainXu2026/Resource/System/README.md#the-verdict-under-the-raised-limits-2026-10-13",
-      "d6405bac9492a6eca4f8d088fbaf2928"
-    | _ -> invalid_arg "unknown paper" in
+  let system_ns,system_source,system_md5 = pinned_system id in
   let system=`Assoc ["status",text "PINNED_RESOURCE_VALIDATED_SCHEDULE";
     "runtime",quantity(Q.of_string system_ns);"source",text system_source;
     "listing_md5",text system_md5;
@@ -867,16 +871,30 @@ let () =
       let ancillas=c |> member "logical_qubits" |> member "peak_template_ancillas" |> to_int in
       let ancilla_blocks=(ancillas+per_block-1)/per_block in
       let row=row r ~register ~ancilla_code ~round:cycle in
+      (* The verdict of record compiles the one-zone QEC program, which differs
+         from the installed one in eight zone expressions; its listing walks the
+         words of the same rotations. *)
+      let system_ns,_,system_md5=pinned_system "cainxu" in
+      let e=Shot_count.cainxu_recorded_system in
       "cainxu",`Assoc [
         "rates",`String r.source;"event",`String r.event;
         "register",`Assoc (List.map (fun (c,n) -> c,`Int n) register);
-        "counts",`Assoc [counts_json "printed_qppm" printed;counts_json "requested_by_qec" requested];
+        "counts",`Assoc [counts_json "printed_qppm" printed;counts_json "requested_by_qec" requested;
+          "executed_by_system",`Assoc [
+            "CCZ_type",`String (Z.to_string e.ccz_states);"T",`String (Z.to_string e.t_states);
+            "Y_plus",`String (Z.to_string e.measurements)]];
         "rows",`Assoc [
           row "logical_checked" ~attempt:logical_ns ~ancilla:Q.zero ~counts:(snd requested);
           row "printed_counts_at_logical_runtime" ~attempt:logical_ns ~ancilla:Q.zero ~counts:(snd printed);
           row "ppm_toffoli_requests" ~attempt:ppm_ns
-            ~ancilla:(Q.mul (Q.of_int ancilla_blocks) ppm_ns) ~counts:(snd requested)];
-        "system_note",`String "The historical one-zone System listing is not installed; its location budget is cx_budget in CainXu2026/Semantic/Compilation/StochasticSuccess.lean."] in
+            ~ancilla:(Q.mul (Q.of_int ancilla_blocks) ppm_ns) ~counts:(snd requested);
+          "system",(match Shot_count.executed_json r ~arrays
+              ~t:(Shot_count.listing_t_states ~point ~arrays ~unknown_tables qec)
+              ~attempt_ns:(Q.of_string system_ns) e with
+            | `Assoc xs -> `Assoc (xs @ ["listing_md5",text system_md5;
+                "location_source",text "the stated inputs of cx_budget (CainXu2026/Semantic/Compilation/StochasticSuccess.lean), which transcribe the VM report of the 2026-10-13 verdict; the report itself is not retained";
+                "comparison_scope",text "Unmatched serial LP24 construction with one factory active, compiled from the one-zone QEC program (not installed); not refinement overhead of the paper parallel architecture."])
+            | j -> j)]] in
     save output (`Assoc (["schema",text "expected-attempts-v1";
       "producing_executable_md5",text (producing_executable_md5 ());
       "scope",text "The printed shots line E[N] <= 1/(exp(-Λ)·b) of each paper's .qppm, with Λ evaluated at the paper's published rates on the exposure of each row: the register for the attempt at the row's round, the row's live logical ancillas and the states the machine executes (the QEC program's requests, a fused seven-T body being one CCZ state; the VM location block for the System listing, whose |T> states are those of the certified words it walks). The row printed_counts_at_logical_runtime evaluates the .qppm's own printed counts N_L and N_T instead. Surgery regions and factory workspace are charged only at the System layer. Conditional on the rates and on the listing realising the artifact."]
