@@ -504,6 +504,12 @@ type stmt =
       ; ranc : band           (* the ancilla band it declares *)
       ; rbits : band          (* the classical synthesis band it declares *)
       ; rrounds : idx }       (* ★ FROM THE CODE: rounds = d *)
+  (** `transversal G F[e1] F[e2]` (two blocks of one code, G = CX: control then target) or
+      `transversal G F[e]` (one block): the physical layer of G on the blocks' corresponding
+      qubits, a logical gate on every logical of the blocks at once
+      (docs/design/TRANSVERSAL_GATES.md).  A unitary: it writes and reads no record.  Admitted
+      only for a code whose transversal action is certified (`Sysc_transversal`). *)
+  | Transversal of { tgate : string; tblocks : (string * idx) list }
 
 (* ── §3. The program: symbolic structure and runtime guards. ─────────────── *)
 

@@ -296,6 +296,7 @@ theorem stmtB_sound (hlog : ∀ t, logicalB t = true → ∃ P, M.logical t = so
   | .measLogical _ _, h => hlog _ h
   | .ppmRot _, h => by simp only [StmtOK]; exact hlog _ h
   | .storeSrc _ _ _, _ => trivial
+  | .transversal _ _, _ => trivial
 
 theorem qokBody_sound (hlog : ∀ t, logicalB t = true → ∃ P, M.logical t = some P)
     (hdel : ∀ d b, deliverB d b = true → ∃ ch, M.deliver d b = some ch)

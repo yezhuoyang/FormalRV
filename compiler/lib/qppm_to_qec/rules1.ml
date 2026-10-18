@@ -1296,8 +1296,43 @@ let match_fused_pair (items : ast list) : (pfactor * pfactor * pfactor) option =
       then Some (c1, t1, u1) else None
   | _ -> None
 
+(* `transversal-gates` (docs/design/TRANSVERSAL_GATES.md): a fused CX between logical 0 of two data
+   blocks of one k = 1 code whose transversal CX is certified (`Sysc_transversal.admits`) is that
+   gate, then one syndrome round of each block, both decoded: no helper block, no merge, no record.
+   Anything else (a port, another logical, two codes, a code without the certificate, more targets)
+   is lowered by surgery as before. *)
+let transversal_cx (c : ctx) (cf : lfactor) (tf : lfactor) (more : pfactor list) : prog option =
+  let code_of (f : lfactor) = match c.layout with
+    | None -> c.code
+    | Some fs -> Code_layout.code_for fs ~ancilla:c.code f.lfam in
+  let data (f : lfactor) = f.lfam <> c.lanc_band.fam && fold f.logical = Lit 0 && f.lsel = None in
+  if not !(Optional_passes.transversal_gates.cell) || more <> [] || not (data cf && data tf) then None
+  else
+    let code = code_of cf in
+    if code.Code.name <> (code_of tf).Code.name || code.Code.k <> 1
+       || Sysc_transversal.admits code "CX" <> Ok () then None
+    else begin
+      let checks = Code.check_count code in
+      let at = resource_cursors c in
+      let span base i = { lo = fold (Add (base, Lit (i * checks))); hi = fold (Add (base, Lit ((i + 1) * checks))) } in
+      set_resource_cursors c
+        { at with physical = fold (Add (at.physical, Lit (2 * checks)));
+                  syndrome = fold (Add (at.syndrome, Lit (2 * checks))) };
+      let round i (f : lfactor) =
+        Stmt (Extract (Lit 1, Some { eblk = { fam = f.lfam; blk = f.patch; log = Lit 0 }; edst = span at.syndrome i
+                                   ; eblocks = 1; eanc = Some (span at.physical i); eparents = None
+                                   ; ephase = None; erange = None })) in
+      Some (seq_all
+        [ Stmt (Transversal { tgate = "CX"; tblocks = [ (cf.lfam, cf.patch); (tf.lfam, tf.patch) ] })
+        ; round 0 cf; round 1 tf
+        ; Stmt (Decode (Lit 1, Some (CSyn, { lo = at.syndrome; hi = fold (Add (at.syndrome, Lit (2 * checks))) }))) ])
+    end
+
 let lower_fused ?(more = []) (c : ctx) (ctrl : pfactor) (targ : pfactor) : prog =
   let cf = of_factor c ctrl and tf = of_factor c targ in
+  match transversal_cx c cf tf more with
+  | Some p -> p
+  | None ->
   let tfs = tf :: List.map (of_factor c) more in
   let start = resource_cursors c in
   let block = { lo = start.logical; hi = fold (Add (start.logical, Lit 1)) } in

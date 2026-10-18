@@ -258,7 +258,7 @@ theorem stmt_c (i : Stmt) : stmt M env (cStmt i) = stmt M env i := by
       have h := logicalOf_c M env [f]
       simp only [cTarget, List.map_cons, List.map_nil] at h
       simp only [cStmt, cBand, stmt, h, eval_ce, recAt_ce]
-  | request _ | condMerge _ _ _ | mergeBatch _ | release => rfl
+  | request _ | condMerge _ _ _ | mergeBatch _ | release | transversal _ _ => rfl
 
 end stmt
 

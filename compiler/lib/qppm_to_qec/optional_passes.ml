@@ -60,6 +60,8 @@ let fuse_cx = make "fuse-cx" "FORMALRV_FUSE_CX" "VQEC"
   "the three-quarter-rotation CX pattern becomes a lattice-surgery CNOT"
 let fuse_cz = make "fuse-cz" "FORMALRV_FUSE_CZ" "VQEC"
   "the CZ pattern becomes a lattice-surgery CZ"
+let transversal_gates = make "transversal-gates" "FORMALRV_TRANSVERSAL_GATES" "VQEC"
+  "with fuse-cx: a fused CX between logical 0 of two data blocks of one k = 1 code that admits transversal CX (Sysc_transversal) becomes `transversal CX` and one syndrome round of each block (docs/design/TRANSVERSAL_GATES.md)"
 let fuse_h = make "fuse-h" "FORMALRV_FUSE_H" "VQEC"
   "R(Z) R(X) R(Z) becomes H through one |+> block"
 let fuse_fanout = make "fuse-fanout" "FORMALRV_FUSE_FANOUT" "VQEC"
@@ -98,7 +100,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
 let all = [ synth_rotations; grid_layers; split_residues; clone_by_value; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
-            fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; fuse_h; fuse_fanout;
+            fuse_hcxh; reset_read; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; fuse_h; fuse_fanout;
             dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; surgery_windows; window_completion;
             merge_windows; family_extents; merge_phase; placed_requires ]
 

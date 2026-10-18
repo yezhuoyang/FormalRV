@@ -1542,3 +1542,8 @@
  (name table_slots)
  (modules table_slots)
  (libraries formalrv_compile))
+
+(test
+ (name transversal_gates)
+ (modules transversal_gates)
+ (libraries formalrv_compile str))

@@ -194,13 +194,16 @@ def stmt : Stmt → Stmt → Bool
   | .measLogical t d, .measLogical t' d' => lfactor t t' && band d d'
   | .ppmRot s, .ppmRot s' => rotSpec s s'
   | .storeSrc r i s, .storeSrc r' i' s' => decide (r = r') && nexpr i i' && csel s s'
+  | .transversal g bs, .transversal g' bs' =>
+      decide (g = g') && listB (pairB (fun x y ↦ decide (x = y)) nexpr) bs bs'
   | _, _ => false
 
 @[simp] theorem stmt_iff (a b : Stmt) : stmt a b = true ↔ a = b := by
   cases a <;> cases b <;>
     simp [stmt, optB_iff merged_iff, optB_iff extractSite_iff, optB_iff splitSite_iff,
       optB_iff band_iff, listB_iff ltarget_iff,
-      optB_iff (pairB_iff (fun x y ↦ decide_eq_true_iff (p := x = y)) band_iff), and_assoc]
+      optB_iff (pairB_iff (fun x y ↦ decide_eq_true_iff (p := x = y)) band_iff),
+      listB_iff (pairB_iff (fun x y ↦ decide_eq_true_iff (p := x = y)) nexpr_iff), and_assoc]
 
 def prog : Prog → Prog → Bool
   | .skip, .skip => true

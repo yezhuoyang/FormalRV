@@ -1199,6 +1199,7 @@ let qec_stmt_exprs (s : Qec_ast.stmt) =
   | CondMerge (sels,a,b) -> List.concat_map sel sels @ target a @ target b,[]
   | MergeBatch (ts,_) -> List.concat_map target ts,[]
   | Surgery _ | ExtractSurgery _ | SplitSurgery _ | PpmRot _ -> [],[]
+  | Transversal t -> List.map snd t.tblocks,[]
 
 let rec qec_prog_exprs (p : Qec_ast.prog) = match p with
   | Qec_ast.Skip | Call _ -> [],[]

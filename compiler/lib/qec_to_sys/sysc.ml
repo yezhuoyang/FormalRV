@@ -451,7 +451,8 @@ let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (
 let reset_pass_state () =
   List.iter (fun reset -> reset ())
     [ Sysc_ir.reset; Sysc_box.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
-    ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset ]
+    ; Sysc_expand.reset; Sysc_templates.reset; Sysc_schedule.reset; Sysc_keep.reset; Sysc_listing.reset
+    ; Sysc_transversal.reset ]
 
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])

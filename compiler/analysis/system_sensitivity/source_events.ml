@@ -1201,7 +1201,7 @@ let qec_extract ?(event_limit=8_000_000) ?(intern_data=false) ?segment ?call_val
           emit (Printf.sprintf "decode:%d" rounds) [] [outcome] [settled];
           previous:=[settled]
         done
-    | CondMerge _ | MergeBatch _ | Surgery _ | ExtractSurgery _ | SplitSurgery _ ->
+    | CondMerge _ | MergeBatch _ | Surgery _ | ExtractSurgery _ | SplitSurgery _ | Transversal _ ->
         refuse "unsupported QEC construct in timed macro %s" (List.hd stack)
   and invoke fuel stack reads name values =
     if fuel <= 0 then refuse "recursive QEC macro or excessive call depth";

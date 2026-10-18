@@ -30,6 +30,7 @@ def instructionTag : Stmt → Nat
   | .prepState _ _ => 11 | .frame _ => 12
   | .condFrame _ _ => 13 | .measLogical _ _ => 14 | .ppmRot _ => 15
   | .storeSrc _ _ _ => 17
+  | .transversal _ _ => 19
 
 inductive Shape where
   | skip | stmt (tag : Nat) (resources : List IdxExpr) | seq (a b : Shape)

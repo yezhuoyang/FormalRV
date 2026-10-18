@@ -189,6 +189,7 @@ def statement : Stmt → String
       index r.rrounds ++ " ancilla" ++ band r.ranc ++ " c" ++ band r.rbits ++
       " requires=commuting_factors(P) commuting=" ++ proven r.rcommuting
   | .storeSrc r i sel => "source " ++ r.pretty ++ "[" ++ index i ++ "] <- " ++ selector sel
+  | .transversal g bs => "transversal " ++ g ++ String.join (bs.map fun (f, i) ↦ " " ++ f ++ "[" ++ index i ++ "]")
 
 def program (level : Nat) : Prog → List String
   | .skip => [indent level ++ "skip"]
@@ -235,6 +236,7 @@ def countStatement (tag : String) : Stmt → Nat
   | .ppmRot .. => if tag = "ppmrots" then 1 else 0
   | .measLogical .. => if tag = "log_meas" then 1 else 0
   | .prepState .. => if tag = "preps" then 1 else 0
+  | .transversal .. => if tag = "transversals" then 1 else 0
   | _ => 0
 def count (tag : String) : Prog → Nat
   | .skip => 0
@@ -243,10 +245,14 @@ def count (tag : String) : Prog → Nat
   | .forRange _ _ _ body => (if tag = "loops" then 1 else 0) + count tag body
   | .guard _ body => (if tag = "guards" then 1 else 0) + count tag body
   | .call .. => if tag = "calls" then 1 else 0
+/-- The count line; `transversals` is printed only when nonzero, as `Qec_print.counts_pretty`
+does, so a file without a transversal gate prints as before. -/
 def resourceLine (f : File) : String :=
-  "resource { " ++ comma (["merges", "extracts", "decodes", "allocs", "magic", "frames", "ppmrots",
-    "log_meas", "calls", "loops", "guards", "preps"].map fun tag ↦
-      tag ++ ": " ++ toString (count tag f.body + (f.gadgets.map fun g ↦ count tag g.gbody).sum)) ++ " }"
+  let total (tag : String) := count tag f.body + (f.gadgets.map fun g ↦ count tag g.gbody).sum
+  "resource { " ++ comma ((["merges", "extracts", "decodes", "allocs", "magic", "frames", "ppmrots",
+    "log_meas", "calls", "loops", "guards", "preps"] ++
+      (if total "transversals" > 0 then ["transversals"] else [])).map fun tag ↦
+      tag ++ ": " ++ toString (total tag)) ++ " }"
 def targetLines (f : File) : List String :=
   (if f.params.isEmpty then [] else ["params  " ++ comma f.params]) ++
   (if f.witness.isEmpty then [] else ["witness " ++ namedNats f.witness]) ++ ["codes:"] ++

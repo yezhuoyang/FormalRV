@@ -259,6 +259,7 @@ let stmt = function
   | ParityRec (v,n,m,[ s ],b) -> node "parityRec" [string v;idx n;idx m;csel s;band b]
   | ParityRec _ -> failwith "a conjunctive record parity has no Lean export"
   | StoreSrc _ -> failwith "Lean export: the source record register has no Lean syntax yet"
+  | Transversal x -> node "transversal" [string x.tgate;list (fun (f,i) -> tuple [string f;idx i]) x.tblocks]
   | PpmRot r -> node "ppmRot" [record ["rneg",boolean r.rneg;"raxis",ltarget r.raxis;
       "rcommuting",boolean r.rcommuting;
       "rexp",idx r.rexp;"rmagic",idx r.rmagic;"ranc",band r.ranc;

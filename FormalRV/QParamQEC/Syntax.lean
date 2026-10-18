@@ -150,6 +150,10 @@ inductive Stmt where
   /-- Store a selector's value into the source record register cell `reg[idx]`, overwriting
   it: every write of a register the program reads this way is followed by one. -/
   | storeSrc (reg : FormalRV.QParamPPM.CReg) (idx : IdxExpr) (sel : CSel)
+  /-- `transversal G F[e1] F[e2]` (two blocks of one code, control first) or `transversal G F[e]`:
+  the physical layer of `G` on the blocks' corresponding qubits, a logical gate on every logical of
+  the blocks at once (docs/design/TRANSVERSAL_GATES.md). A unitary: it writes and reads no record. -/
+  | transversal (gate : String) (blocks : List (String × IdxExpr))
   deriving DecidableEq, Repr
 
 inductive Prog where

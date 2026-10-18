@@ -225,6 +225,9 @@ let stmt_lines (fam : string) (s : stmt) : string list =
   | StoreSrc (r, i, s) ->
       [ Printf.sprintf "source %s[%s] <- %s" (Qppm_ast.creg_pretty r) (pp (fold_pr i))
           (fmt_csel [ s ]) ]
+  | Transversal { tgate; tblocks } ->
+      [ String.concat " " ("transversal" :: tgate
+                           :: List.map (fun (f, i) -> f ^ "[" ^ pp (fold_pr i) ^ "]") tblocks) ]
   | MeasLogical (f, b) ->
       [ Printf.sprintf "measure %s[%s[%s][%s]] -> c%s"
           (Qppm_ast.pkind_pretty f.lkind) f.lfam (pp (fold_pr f.patch))
@@ -353,11 +356,14 @@ type counts = { merges : int; extracts : int; decodes : int; allocs : int; magic
                  with `QECProg.guard` that number is 0 and this one is the census. *)
               ; guards : int
               (* logical stabiliser-state preparations — `|Y+>` today *)
-              ; preps : int }
+              ; preps : int
+              (* transversal logical gates (docs/design/TRANSVERSAL_GATES.md); printed only when
+                 nonzero, so a file without one prints as before *)
+              ; transversals : int }
 
 let counts_zero =
   { merges = 0; extracts = 0; decodes = 0; allocs = 0; magic = 0; frames = 0
-  ; calls = 0; loops = 0; rots = 0; logmeas = 0; guards = 0; preps = 0 }
+  ; calls = 0; loops = 0; rots = 0; logmeas = 0; guards = 0; preps = 0; transversals = 0 }
 
 let rec count (a : counts) (p : prog) : counts =
   match p with
@@ -380,6 +386,7 @@ let rec count (a : counts) (p : prog) : counts =
       | Magic _ -> { a with magic = a.magic + 1 }
       | Frame _ | CondFrame _ -> { a with frames = a.frames + 1 }
       | PpmRot _ -> { a with rots = a.rots + 1 }
+      | Transversal _ -> { a with transversals = a.transversals + 1 }
       | _ -> a)
 
 let count_file (f : qec_file) : counts =
@@ -388,6 +395,7 @@ let count_file (f : qec_file) : counts =
 let counts_pretty (c : counts) : string =
   Printf.sprintf
     "resource { merges: %d, extracts: %d, decodes: %d, allocs: %d, magic: %d, \
-     frames: %d, ppmrots: %d, log_meas: %d, calls: %d, loops: %d, guards: %d, preps: %d }"
+     frames: %d, ppmrots: %d, log_meas: %d, calls: %d, loops: %d, guards: %d, preps: %d%s }"
     c.merges c.extracts c.decodes c.allocs c.magic c.frames c.rots c.logmeas
     c.calls c.loops c.guards c.preps
+    (if c.transversals > 0 then Printf.sprintf ", transversals: %d" c.transversals else "")

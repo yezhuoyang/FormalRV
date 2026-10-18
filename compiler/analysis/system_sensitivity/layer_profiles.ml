@@ -147,6 +147,7 @@ let qec_leaf paper completion codes formals = function
   | ParityRec _ -> [one "parity"]
   | StoreSrc _ -> [one "source_store"]
   | Release -> [one "release"]
+  | Transversal _ -> [one "transversal_gate"]
 
 let make ?(completion={readout_cycles=1;prepare_in_surgery_periods=0}) paper =
   if completion.readout_cycles<0 || completion.prepare_in_surgery_periods<0 then
@@ -211,7 +212,7 @@ let logical_projection contract =
           | _ -> refusal "opaque rotation lacks factored logical-request count")base
     | Alloc _ | Request _ | PrepPlus _ | PrepState _ | MeasLogical _ | Magic _
     | Decode _ | Split _ | SplitSurgery _ | Frame _ | CondFrame _ | ParityRec _
-    | StoreSrc _ | Release -> base
+    | StoreSrc _ | Release | Transversal _ -> base
     | MergeOp(_,None) | MergeBatch(_,None) | CondMerge _ ->
         refusal "legacy merge has no logical request projection" in
   let id=contract.id^"-logical-projection" in
