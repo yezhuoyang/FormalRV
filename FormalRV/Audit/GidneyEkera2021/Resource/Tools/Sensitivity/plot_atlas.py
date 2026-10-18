@@ -20,8 +20,8 @@ import sys
 
 _SRC = Path(__file__).resolve().parent
 _ROOT = next(q for q in _SRC.parents if (q / 'lakefile.toml').is_file())
-DATA = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else _SRC.parents[1] / 'Reports' / 'SENSITIVITY_2026_10_15.json'
-OUT = (Path(sys.argv[2]) if len(sys.argv) > 2 else _ROOT / 'compiler' / '_scratch' / 'ge21-sensitivity' / 'figures').resolve()
+DATA = _SRC.parents[1] / 'Reports' / 'SENSITIVITY_2026_10_15.json'
+OUT = _ROOT / 'compiler' / '_scratch' / 'ge21-sensitivity' / 'figures'
 PREFIX = 'formalrv_ge21_sensitivity'
 LOG_SPAN = 4
 
@@ -60,17 +60,19 @@ g25.draw_panel = draw_panel
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    data = json.loads(DATA.read_text(encoding='utf-8'))
+    data_path = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else DATA
+    out = (Path(sys.argv[2]) if len(sys.argv) > 2 else OUT).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    data = json.loads(data_path.read_text(encoding='utf-8'))
     g25.plt.rcParams.update({'font.family': 'DejaVu Sans', 'pdf.fonttype': 42})
     groups = data['groups']
-    g25.render_grid(data, [a for g in groups[:3] for a in g['axes']], OUT / f'{PREFIX}_atlas_1', ncols=4)
-    g25.render_grid(data, [a for g in groups[3:] for a in g['axes']], OUT / f'{PREFIX}_atlas_2', ncols=4)
+    g25.render_grid(data, [a for g in groups[:3] for a in g['axes']], out / f'{PREFIX}_atlas_1', ncols=4)
+    g25.render_grid(data, [a for g in groups[3:] for a in g['axes']], out / f'{PREFIX}_atlas_2', ncols=4)
     for name, part in ((f'{PREFIX}_table.tex', groups[:3]), (f'{PREFIX}_table_2.tex', groups[3:])):
-        g25.write_table(data, OUT / name, part)
-        tex = (OUT / name).read_text(encoding='utf-8')
-        (OUT / name).write_text(tex.replace('×', r'$\times$'), encoding='utf-8')
-    print('wrote', ', '.join(sorted(p.name for p in OUT.glob(PREFIX + '*'))))
+        g25.write_table(data, out / name, part)
+        tex = (out / name).read_text(encoding='utf-8')
+        (out / name).write_text(tex.replace('×', r'$\times$'), encoding='utf-8')
+    print('wrote', ', '.join(sorted(p.name for p in out.glob(PREFIX + '*'))))
 
 
 if __name__ == '__main__':
