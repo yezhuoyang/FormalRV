@@ -8,7 +8,7 @@ let () = try
   let usage () =
     prerr_endline ("Optional passes, off by default (--opt NAME; docs/design/QPPM_TO_QEC_PASSES.md, 8.5):\n"
       ^ Optional_passes.describe ());
-    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] [--entry-contract] -o output.qec" in
+    failwith "usage: prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--codes-from FILE.qec|FILE.codes] [--specialize NAME=NAT] [--point FILE] [--opt NAME]... [--r1] [--requires] [--entry-contract] -o output.qec" in
   let source,arguments=match Array.to_list Sys.argv with
     | _::source::arguments -> source,arguments | _ -> usage () in
   let code_name=ref None and distance=ref None and target=ref None and layout_path=ref None in
@@ -99,19 +99,28 @@ let () = try
      and its source snapshot are unchanged; the selected concrete definitions
      are serialized into the generated QEC. Conflicting names never shadow. *)
   let code_inputs=List.map(fun path -> path,Artifact_io.read_file path) !code_paths in
-  let declared=List.fold_left(fun declared (_,text) ->
-    let catalog=Qec_text_input.parse text in
+  let catalogs=List.map(fun (_,text) ->
+    (* A declarations-only catalog is exactly one codes section, with no
+       workload or other top-level content. The row grammar is shared with
+       full QEC; complete QEC imports still use their strict file reader. *)
+    match Qppm_parse.layout text with
+    | (header:Qppm_parse.line)::rows when header.ind=0 && header.txt="codes:" &&
+        rows<>[] && List.for_all(fun (row:Qppm_parse.line)->row.ind>0)rows ->
+        Qppm_parse.parse_codes_block rows,[]
+    | _->let catalog=Qec_text_input.parse text in catalog.Qec_ast.codes,catalog.fsurgery)
+      code_inputs in
+  let declared=List.fold_left(fun declared (codes,_) ->
     List.fold_left(fun declared (code:Code.block) ->
       match List.find_opt(fun (other:Code.block) ->
         String.lowercase_ascii other.name=String.lowercase_ascii code.name) declared with
       | Some other when other=code -> declared
       | Some _ -> failwith("conflicting external code declaration: " ^ code.name)
-      | None -> declared @ [code]) declared catalog.Qec_ast.codes)
-      input.Qppm_ast.codes_decl code_inputs in
+      | None -> declared @ [code]) declared codes)
+      input.Qppm_ast.codes_decl catalogs in
   let input={input with Qppm_ast.codes_decl=declared} in
   (* the code symmetries of the --codes-from files (`symmetry NAME of CODE shift=m labels=c`), for --opt surgery-windows *)
-  let code_symmetries=List.concat_map (fun (_,text) ->
-    List.filter (function Qec_ast.SSym _ -> true | _ -> false) (Qec_text_input.parse text).Qec_ast.fsurgery) code_inputs in
+  let code_symmetries=List.concat_map (fun (_,surgery) ->
+    List.filter (function Qec_ast.SSym _ -> true | _ -> false) surgery) catalogs in
   (* Specialisation by residue (--opt split-residues): a choice by `e mod k` on a gadget's formals becomes a
      literal at each call, through copies of the gadget and loops unrolled in order. With --opt window-copies and
      --point FILE (the VM's inputs format), also the copies at the point where the surgery-windows pass finds

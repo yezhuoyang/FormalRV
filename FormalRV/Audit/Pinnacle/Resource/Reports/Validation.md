@@ -3,12 +3,29 @@
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
-This is an incomplete full-stack audit of Pinnacle v2. The installed serial
-source family and the checked physical measurement components are substantial
-parts of the implementation, but they are not yet one verified full-paper
-execution. No new language syntax is used.
+The standard OCaml `prepare_qec` compiler has now processed the complete
+installed Pinnacle QPPM source with the actual `PinnacleGB254 [[254,14,16]]`
+catalog. It emits all 48 gadgets in a 40,860,916-byte QEC file, passes parser
+readback and exits 0. [DirectCompiler.log](DirectCompiler.log) retains the
+invocation, output and scope. The narrow importer change accepts the existing
+declarations-only catalog using the shared code parser; a malformed catalog
+with an extra top-level declaration is refused.
 
-The 2026-10-18 executable checkpoint adds explicit Q/Anc operand placement,
+This remains an incomplete full-stack audit. The output is retained only at
+`compiler/_scratch/audit-continuation-20261017/PinnacleProduction254.qec`, with
+SHA-256 `b012634012ed8b7ed617727e6b80f2db5b985d62557b35a74d180ad49412d648`.
+It declares generic `canonical_product` merges with `distance=unclaimed`,
+reports 580 layout obligations, carries readable requirements on 47 gadgets
+and retains two `ppmrot` sites. The log identifies source-specification clauses
+outside the QEC precondition language. The separate `--entry-contract` attempt
+refuses `program requirement reads a non-runtime scalar: dim`; the proof
+semantics supplies this ambient dimension, so no runtime value is guessed and
+the wrapper is not weakened. The successful run without that wrapper is a
+compiler-coverage result with an open whole-program contract connection.
+No paper-faithful QEC/System listing, full machine/engine implementation or
+resource-VM verdict is established. No new language syntax is used.
+
+The earlier 2026-10-18 executable checkpoint adds explicit Q/Anc operand placement,
 symbolic C/M record destinations, a complete source-linked measurement
 inventory, in-block Y resets and physical composition of the actual Jones
 helper under explicit entry conditions. The OCaml build and the full
@@ -28,6 +45,7 @@ input snapshot.
 
 | Check | Result and boundary |
 |---|---|
+| Direct standard full-source compilation | Actual GB254 declarations, all 48 source gadgets, 40,860,916-byte QEC; parser readback and exit 0. Output stays in scratch: generic canonical merges, 580 layout obligations, two rotations, source-contract projection gaps and the separate `dim` wrapper refusal remain explicit |
 | Authored serial source | Existing source checker and opt-in mapped lowering pass; imported arithmetic is reused by member path |
 | Lean source checks | Current joint target build passes, exit 0, 4,251 jobs, including all thirty-six compact-lookup proof gates and the shared record-rank/fanout proofs with standard axioms only; complete paper correctness remains open |
 | Existing-map normalization | 169 calls inlined, 1,863 AST nodes visited; source checks, generated parse and unchanged include-closure checks pass |
@@ -45,7 +63,7 @@ input snapshot.
 | Actual Jones physical helper | Complete installed helper: 32 Y resets, 72 measurements, 85 Pauli frames and 73 source-record guards. GB254 exits normally after 104 measurement protocols, 38,818 C2 physical rows, C4 routing/lifetimes/bounds and P5 allocation. GB510 completed the same assertions with 74,995 rows, then was interrupted during optional scratch-text rendering; no normal-exit/export claim for that run. Both use an explicit three-block test placement, parent codespace inputs, ideal decoding and four independent preloaded T cells; no engine, paper layout, timing or VM result |
 | Physical scheduling | Complete component units schedule with a labeled test machine; this is not the paper's machine or full workload |
 | Complete symbolic data-readout loop | The actual retained program call to `mzDescending` lowers without sampling its loop. All 14 GB254 logical residues have checked templates (3,962 C2 rows); symbolic block addresses, C destinations and outcome-conditioned X reset are preserved, and all dispatch arms pass C4/P5. The caller must supply layout, record bounds, codespace inputs and ideal decoding; no full-paper placement or VM result |
-| Full QEC/System/VM chain | Open; no full `.qec`, `.sysprog` or VM verdict |
+| Full paper QEC/System/VM chain | Open; the complete diagnostic QEC uses generic canonical protocols and is not promoted as the paper's implementation. No paper-faithful `.qec`, `.sysprog` or VM verdict |
 
 The current joint build receipt is retained in [Beverland2022/Resource/Reports/LeanBuild.log](../../../Beverland2022/Resource/Reports/LeanBuild.log).
 

@@ -96,7 +96,7 @@ does not discharge those interfaces.
 | [Exact regeneration](../../Reports/PSSPCCheck.log) | Shared stage reader compares the generated QPPM text exactly |
 | [QEC generation and exact regeneration](../../Reports/PSSPCQec.log) | Ordinary distance-13 surface QEC with readable program clauses carried by an entry gadget; the receipt records the current bytes and layout obligations. Rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
 | [Entry-contract tests](../../Reports/EntryContractTests.log) | Both allocation paths preserve exact expanded System IR and resource totals on preparation, record overwrite, parity, nested placement and zero/one/multiple loop trips; invalid contract scopes are refused |
-| [Public-input probe and negative control](../../Reports/PublicRequires.log) | Four disclosed scalars leave undecidable conditions; the receipt records their count. Changing only `bits` to 2047 fails the carried entry requirement |
+| [Public-input probe and negative control](../../Reports/PublicRequires.log) | Six public or derived inputs give 61 holds, zero failures and 256 undecidable conditions. Changing only `bits` to 2047 fails two carried requirements |
 | [System lowering](../../Reports/PSSPCSystemRefusal.log) | Refuses the published machine declaration because `react` is missing; no system listing or VM verdict is produced |
 
 The tests check the implemented transformation; they are not a Lean proof of the

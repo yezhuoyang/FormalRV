@@ -1,25 +1,34 @@
 # Validation status — 2026-10-18
 
-The target is the gate-based nanosecond, physical-error `10^-4` RSA-2048 point of
-[2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). The audit is incomplete.
+The existing OCaml compiler successfully compiled the complete authored
+Beverland source to logical QPPM and ordinary distance-13 surface-code QEC.
+Fresh canonical QEC is byte-identical to the installed root stage. Direct
+`qec_sys_staged` compilation of the fresh entry-contract QEC then refused the
+missing machine input `react` at preflight, before scheduling or point admission.
+The coupled `main.exe qec` frontend, run on fresh QPPM, reached the same refusal.
+[DirectCompiler.log](DirectCompiler.log) records this run; no paper-specific
+adapter, new language syntax or guessed input was needed for source-to-QEC
+compilation.
 
-The current executable checkpoint carries the actual authored program through
-private-ancilla four-T CCZ synthesis, scoped rotation synthesis and a readable entry-contract carrier to ordinary
-surface-code QEC. It introduces no
-new syntax and does not establish the paper's PSSPC packing or a resource-VM
-verdict. Further whole-algorithm proof work is deferred while the executable
-interfaces are tested; the joint Lean receipt below remains the previous proof
-checkpoint.
+The target remains the gate-based nanosecond, physical-error `10^-4` RSA-2048
+point of [2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). Ordinary
+compilation does not establish the paper's PSSPC packing or a resource-VM verdict.
+The separate four-T CCZ and scoped-rotation transformation retains 90 data-quarter
+sites: this is a paper-fidelity optimization gap, not an inability of the standard
+compiler to compile the source. Further whole-algorithm proof work is deferred;
+the joint Lean receipt below remains the previous proof checkpoint.
 
 | Check | Result and scope |
 |---|---|
-| Existing OCaml `progc` | Generated 2,121 lines; the subsequent `--check` was line-identical, exit 0; source remains parametric |
-| Existing OCaml `prepare_qec --code surface --distance 13 --requires` | Generated 1,610,481 bytes, exit 0; ordinary surface-code lowering, not the paper's PSSPC packing |
+| Direct existing OCaml `progc` | Complete source generated 167,627 bytes / 2,121 lines, exit 0; source remains parametric. Earlier root-stage `--check` was line-identical |
+| Direct existing OCaml `prepare_qec --code surface --distance 13 --requires` | Generated 1,610,481 bytes, exit 0; fresh output byte-identical to the shared-reader joined canonical root QEC |
+| Direct QEC with `--entry-contract` | Generated 1,621,638 bytes, exit 0; 42 original source gadgets plus one entry wrapper (43 total), 33 readable top-level clauses carried and 114 layout obligations. The only text changes add the entry wrapper and redirect the entry call |
 | Stage-folder conversion | Existing shared converter retained byte-identical joined text |
 | Lean source bindings | `lake env lean Semantic/Bindings/Source.lean` passed, exit 0; three definitional-equality reuse theorems |
 | Initial Lean dedicated build | Earlier source-binding checkpoint passed, exit 0, 3,718 jobs |
 | Current joint Lean build | Pinnacle and Beverland targets passed together, exit 0, 4,251 jobs, including the complete cleanup sweep, chronological record ledger, readout-window channel and actual source-cycle proof; current receipt in `LeanBuild.log` |
-| Production system lowering | Refused: `missing required machine input react`; exit 1 |
+| Coupled QPPM-to-System frontend (`main.exe qec`) | Fresh QPPM run refused at machine preflight, before R2: `missing required machine input react`; exit 1 |
+| Direct QEC-to-System compiler (`qec_sys_staged`) | Fresh entry-contract QEC with the published partial machine, `--opt derive-contracts` and `PublicKnown.inputs` refused missing `react`, exit 1. Scheduling and point admission were not reached; no machine values or system specifications were invented |
 | Resource VM | Not run: no admitted system listing or complete concrete inputs |
 
 The production refusal is evidence of an enforced input boundary, not a physical resource
@@ -27,13 +36,16 @@ verdict. The omitted classical and routing services are listed in
 [PaperPoint.json](../Inputs/PaperPoint.json). The machine declaration uses the paper's rounded
 8.72M-qubit capacity; it does not silently replace that value with a derived count.
 
-Reproduce logical generation from the repository root using the built `main.exe`:
+Reproduce the direct pipeline from the repository root using the existing
+executables and an existing scratch output directory `<OUT>`. These commands do
+not change the canonical root stages; the receipt records the exact paths used.
 
 ```text
-main.exe progc FormalRV/Audit/Beverland2022/Beverland2022.prog --write --force
-prepare_qec.exe FormalRV/Audit/Beverland2022/Beverland2022.qppm --code surface --distance 13 --requires -o FormalRV/Audit/Beverland2022/Beverland2022.qec
-main.exe lower FormalRV/Audit/Beverland2022 --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --check
-lake env lean FormalRV/Audit/Beverland2022/Semantic/Bindings/Source.lean
+main.exe progc --out <OUT> FormalRV/Audit/Beverland2022/Beverland2022.prog
+prepare_qec.exe <OUT>/Beverland2022.qppm --code surface --distance 13 --requires -o <OUT>/BeverlandCanonical.qec
+prepare_qec.exe <OUT>/Beverland2022.qppm --code surface --distance 13 --requires --entry-contract -o <OUT>/Beverland2022.qec
+main.exe qec <OUT>/Beverland2022.qppm --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine -d 13 -o <OUT>/BeverlandR2.qec
+qec_sys_staged.exe <OUT>/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --opt derive-contracts --point FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs -o <OUT>/Beverland2022.sysprog
 ```
 
 Generation uses the existing compiler, parser, program-stage readers, code family, and
@@ -47,12 +59,12 @@ include spelling left the generated QPPM byte-identical; QEC input and output ar
 `LeanSourceCheck.log` records the fresh source recheck after that path correction:
 exit 0, no Lean diagnostics, with all three source-definition equalities checked again.
 
-Required executable work: complete PSSPC Clifford elimination and packing;
-bind factory supply, physical scheduling, classical services and error budgets;
-instantiate justified arithmetic inputs; then compile a system listing and run
-the resource VM. Top-level semantic composition and the new compiler-refinement
-proofs remain separate open obligations. Successful component generation does
-not close those gaps by itself.
+To continue the ordinary System pipeline, supply the missing machine and factory
+service contracts and justified execution inputs, then compile the listing and
+run the resource VM. Reproducing the paper's resource point additionally requires
+PSSPC Clifford elimination and fast-block packing, physical scheduling and error
+budgets. Top-level semantic composition and compiler-refinement proofs remain
+separate open obligations; direct compilation does not discharge them.
 
 ## Logical proof checkpoint
 
@@ -147,8 +159,9 @@ Clifford-frame traversal leaves 90 static data-quarter sites in 13 bodies at
 unresolved interfaces. The default path still has 84; opaque CCZ calls add
 boundaries and prevent six prior cancellations. These are syntactic counts,
 not RSA execution counts.
-Strict mode refuses this remainder. The retained stages use the explicitly named
-boundary-materialization mode.
+The optional PSSPC adapter's strict mode refuses this optimization remainder.
+The ordinary compiler accepts the operations, and the retained transformed stages
+execute them through the explicitly named boundary-materialization mode.
 
 All 51,647 signed-frame, branch-amplitude, ordered-word, scope and negative-control
 checks pass. The scoped synthesis mode replaces the private-ancilla request with
