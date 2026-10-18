@@ -1,6 +1,14 @@
 # Resource audit
 
-The latest standard-compiler run, repeated with compiler commit `53467af1`, applies
+The latest standard-compiler run uses the existing `--opt reset-read` and
+`--opt fuse-hcxh` options on the complete installed PSSPC QPPM. It recognizes
+three transported reset protocols, proves their separation conditions, and
+retains the source records needed by later feedback. Compilation and parser
+readback pass in 7.9912905 seconds, emitting an 8,552,894-byte scratch QEC.
+The source's 76 quarter sites and 126 QEC layout obligations remain; this is
+physical protocol selection, not full PSSPC packing or a System/VM result.
+
+The preceding run, repeated with compiler commit `53467af1`, applies
 the existing `--opt fuse-hcxh` option to the complete installed PSSPC QPPM, using
 distance-13 surface code. It completes in 8.98 seconds with parser readback and
 two H–CX–H-to-CZ fusions, emitting 11,494,861 bytes of QEC to session scratch.

@@ -22,13 +22,21 @@ let quarter (axis : string) (a : int) (m : int) : string list =
   ; Printf.sprintf "  when m[%d]:" m; Printf.sprintf "    frame %s q[i]" axis
   ; Printf.sprintf "  when m[%d]:" (m + 1); Printf.sprintf "    frame %s q[i]" axis ]
 
-let source ~(formals : string) ~(other : string) ~(requires : string option) ~(call : string) : string =
+let source ?(transported=false) ?(source_record=false) ~(formals : string) ~(other : string)
+    ~(requires : string option) ~(call : string) () : string =
+  let h = quarter "Z" 0 0 @ quarter "X" 1 2 @ quarter "Z" 2 4 in
+  let outcome = if source_record then "c[0]" else "m[6]" in
+  let read = [ Printf.sprintf "  measure %s q[i] -> %s" (if transported then "X" else "Z") outcome;
+    "  when " ^ outcome ^ ":" ] @
+    (if other="" then [] else [Printf.sprintf "    frame Z q[%s]" other]) @
+    [ Printf.sprintf "    frame %s q[i]" (if transported then "Z" else "X") ] in
   String.concat "\n"
     ([ "code surface d=3"; Printf.sprintf "gadget g(%s):" formals ]
-     @ quarter "Z" 0 0 @ quarter "X" 1 2 @ quarter "Z" 2 4
-     @ [ "  measure Z q[i] -> m[6]"; "  when m[6]:"; Printf.sprintf "    frame Z q[%s]" other; "    frame X q[i]" ]
+     @ (if transported then read @ h else h @ read)
      @ (match requires with Some r -> [ "spec g:"; "  requires " ^ r ] | None -> [])
-     @ [ "program[q: 8, c: 1]:"; "  " ^ call; "" ])
+     @ (if source_record then ["gadget observe():"; "  when c[0]:"; "    frame Z q[7]"] else [])
+     @ [ "program[q: 8, c: 1]:"; "  " ^ call ]
+     @ (if source_record then ["  observe() @ id()"] else []) @ [""])
 
 (* the applications the lowering recorded for a source, judged from the gadget's carried preconditions *)
 let verdicts (text : string) : Reset_read_check.verdict list =
@@ -43,23 +51,76 @@ let verdicts (text : string) : Reset_read_check.verdict list =
     ~fixed:(fun _ -> []) ()
 
 let () =
+  List.iter (fun transported ->
+  let source = source ~transported in
   let proved v = v.Reset_read_check.not_proved = [] in
-  (match verdicts (source ~formals:"i" ~other:"i+1" ~requires:None ~call:"g(2)") with
+  (match verdicts (source ~formals:"i" ~other:"i+1" ~requires:None ~call:"g(2)" ()) with
    | [ v ] -> check "q[i + 1] is another qubit than q[i]: proved with no precondition" (proved v && v.Reset_read_check.proved = 1)
    | l -> check (Printf.sprintf "one application for q[i + 1] (found %d)" (List.length l)) false);
-  (match verdicts (source ~formals:"i, j" ~other:"j" ~requires:None ~call:"g(2, 0)") with
+  (match verdicts (source ~formals:"i, j" ~other:"j" ~requires:None ~call:"g(2, 0)" ()) with
    | [ v ] ->
        check "q[j] with no precondition: the rule applies and the check reports it" (not (proved v));
        let lines, ok = Reset_read_check.report [ v ] in
        check "the report names the unit and does not pass" (not ok && List.exists (fun l ->
          String.length l > 21 && String.sub l 0 21 = "reset-read NOT PROVED") lines)
    | l -> check (Printf.sprintf "one application for q[j] (found %d)" (List.length l)) false);
-  (match verdicts (source ~formals:"i, j" ~other:"j" ~requires:(Some "i < j") ~call:"g(2, 5)") with
+  (match verdicts (source ~formals:"i, j" ~other:"j" ~requires:(Some "i < j") ~call:"g(2, 5)" ()) with
    | [ v ] -> check "q[j] under `i < j`: proved" (proved v)
    | l -> check (Printf.sprintf "one application under i < j (found %d)" (List.length l)) false);
-  (match verdicts (source ~formals:"i, j" ~other:"j" ~requires:(Some "j < 8") ~call:"g(2, 5)") with
+  (match verdicts (source ~formals:"i, j" ~other:"j" ~requires:(Some "j < 8") ~call:"g(2, 5)" ()) with
    | [ v ] -> check "q[j] under `j < 8`, which does not separate them: reported" (not (proved v))
    | l -> check (Printf.sprintf "one application under j < 8 (found %d)" (List.length l)) false);
+  let text = source ~source_record:true ~formals:"i" ~other:"" ~requires:None ~call:"g(2)" () in
+  let surface = Code.resolve ~declared:[] "surface" 3 in
+  let parsed = Qppm_parse.parse_file text in
+  let compile backend =
+    Optional_passes.reset_read.cell := true;
+    Fun.protect ~finally:(fun () -> Optional_passes.reset_read.cell := false) (fun () ->
+      let result=Qec_lowering.compile_with backend surface parsed in
+      let selected=match backend with Qec_lowering.Chain -> List.length !Lower_fuse.reset_reads
+        | Qec_lowering.R1 _ -> !Rules1.reset_read_count in
+      check (Printf.sprintf "reset-read is selected after source-register retry (%d selections)" selected)
+        (selected>0);
+      result) in
+  let chain = compile Qec_lowering.Chain and r1 = compile (Qec_lowering.R1 "reset-read regression") in
+  List.iter (fun result ->
+    check "both orientations/backends lower the retained source outcome"
+      (result.Rules1.refusals=[] && result.unresolved=[]);
+    let text=Qec_print.render result.file in
+    check "the emitted file contains exactly one destructive X readout"
+      (List.length (List.filter (fun line -> String.starts_with ~prefix:"measure X[" (String.trim line))
+        (String.split_on_char '\n' text))=1);
+    check "reset-read stores the source C outcome for a caller's feedback"
+      (List.exists (fun line -> String.starts_with ~prefix:"source c[" (String.trim line))
+        (String.split_on_char '\n' text))) [chain;r1];
+  check "both orientations retain identical chain/R1 source stores and protocols"
+    (Qec_print.render chain.file = Qec_print.render r1.file);
+  check "a correction body touching the reset wire is not fused"
+    (verdicts (source ~formals:"i" ~other:"i" ~requires:None ~call:"g(2)" ()) = []);
+  let items=Rules1.flatten_items (List.hd parsed.Qppm_ast.gadgets).gbody in
+  let measured=if transported then 0 else 15 in
+  let selected=List.mapi (fun i p -> match p with
+    | Qppm_ast.MeasP ([f], dst) when i=measured ->
+        Qppm_ast.MeasP ([{f with sel=Some {creg=Qppm_ast.C;cidx=Gexpr.Lit 0}}],dst)
+    | _ -> p) items in
+  check "selected readout is not mistaken for an unconditional reset"
+    (Rules1.match_reset_read selected=None);
+  let hmeasure=if transported then 3 else 1 in
+  let selected_h=List.mapi (fun i p -> match p with
+    | Qppm_ast.MeasP (f::fs,dst) when i=hmeasure ->
+        Qppm_ast.MeasP ({f with sel=Some {creg=Qppm_ast.C;cidx=Gexpr.Lit 0}}::fs,dst)
+    | _ -> p) items in
+  check "selected H factor is not mistaken for the generated private capsule"
+    (Rules1.match_reset_read selected_h=None);
+  let guard=if transported then 1 else 16 in
+  let private_read=List.mapi (fun i p -> match p with
+    | Qppm_ast.Cond (s,b) when i=guard ->
+        Qppm_ast.Cond(s,Qppm_ast.App(
+          Qppm_ast.Cond({creg=Qppm_ast.M;cidx=Gexpr.Lit 0},
+            Qppm_ast.FrameP [{reg=Qppm_ast.Q;kind=Qppm_ast.Z;qubit=Gexpr.Lit 7;sel=None}]),b))
+    | _ -> p) items in
+  check "a retained body cannot read a removed private H outcome"
+    (Rules1.match_reset_read private_read=None)
+  ) [false;true];
   print_endline
-    "reset read check: a body qubit at a literal offset from the read qubit is proved apart; one under another formal \
-     is reported unless a precondition of the gadget separates the two"
+    "reset read check: both Hadamard orientations preserve source outcomes in both backends; disjointness is proved or reported"

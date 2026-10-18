@@ -3,7 +3,63 @@
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
-The complete installed source now passes the standard compiler with the
+The actual parsed `mzDescending` helper now reaches System through the shared
+compiler with all fourteen GB254 residue protocols. Its complete symbolic loop,
+source outcome stores and outcome-conditioned resets are retained. The existing
+`pinnacle_code_cases.exe --readout-source FormalRV/Audit/Pinnacle/Pinnacle.qppm`
+mode selects the helper from the real stage; it uses an explicitly diagnostic
+caller (`W=15`, `base=13`, `stride=1`, `cb=28`, `q=28`, `c=43`, `read=28`) and the
+existing 10,000-qubit fixture machine. This covers all residues and the block
+boundary without replacing the helper body. It is component evidence.
+
+The emitted QEC has 90,857 bytes (MD5
+`b821c905de8da95c4fe4c7cf4fc71b40`) and no serial canonical merge. C2 checks
+3,962 extraction rows across fourteen round units; L2 has seventeen matching
+census entries and none exceeding the QEC demand; L3 proves all 42 decode-band
+readiness obligations; C4 checks seventeen units and all group bounds; C5
+proves 101 allocation separations with none open. C6 checks 85 segments and
+34,131 span ends with none unproved. C1 reports neither capacity fallback nor
+a qubit-bound violation. The fixture schedule ends at 8,841,400 ns; this is not
+an estimate of the paper's hardware runtime. The fourteen round helpers export
+syndromes to their callers, where they are decoded.
+
+The independently built OCaml resource VM accepts the complete emitted
+helper diagnostic listing with `--validate-resources --require-specs --provenance`:
+**`RESOURCE_VALIDATED`**, compositional allocation lifetimes checked,
+**819 physical qubits** and **8,841,400 ns** as upper bounds. All called gadgets
+have checked contracts; no gadget is unreached. Routing, unwritten-read,
+read-before-decode, undecoded-syndrome and record-rewrite diagnostics are zero,
+with no untracked ports or uncompared record pairs. The listing explicitly
+states `maintenance none`; the fixture excludes background memory upkeep.
+This is full-stack execution of the actual helper under the stated caller,
+not a full-paper resource result or a proof of noisy fault tolerance.
+
+The final System listing is 2,463,933 bytes, MD5
+`6811f39e0eb9aba4fee14708166e8737`. The source helper, all contracts and physical
+bodies were emitted by the existing compiler. The VM result, command and
+binary/listing hashes are retained in [DirectCompiler.log](DirectCompiler.log).
+The diagnostic exporter uses the same layout-aware printer as `qec_sys_staged`;
+without that layout, the VM correctly refused the missing maintenance mode.
+
+The shared native measurement envelope reserves the larger graph syndrome band
+before loop and call allocation. The backend recognizes a complete finite
+partition of existing zero/one-trip loops as its existing `Cases` construct,
+so mutually exclusive residue arms share the maximum workspace. No language
+syntax or allocation-checker rule was added. Source selector mappings are
+preserved; unsupported private-record consumers remain serial.
+
+The latest complete-source run also succeeds: **eight native source
+measurements become 112 exact residue arms**, alongside the existing 65 graph
+sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
+emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
+the shared surgery certificate accepts all 54 gadgets and 56 declarations.
+These are static source/body counts, not execution counts. Eight other units
+retain their widened serial bodies because a private record read cannot yet
+be proved separate from the replaced outcome band. The complete source still
+uses one code family, retains 580 layout obligations and has no full-program
+System/VM admission. The successful helper VM result above has its own scope.
+
+The preceding complete-source run passes the standard compiler with the
 extended GB254 catalog and `--opt merge-windows` at `3464e518`: **65 exact
 sparse-provider sites** across nine helpers, with **1,766 serial merge sites
 remaining**. These are static sites, not executed gate counts. The run exits 0

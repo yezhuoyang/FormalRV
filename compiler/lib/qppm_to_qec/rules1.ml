@@ -804,22 +804,29 @@ let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
    |0>.  R(Z)R(X)R(Z) conjugates Z to X for either uniform sign, so c has the
    distribution of an X readout, and q ends in |0> on both outcomes.  Lowered as
    the destructive transversal X read of q bound to c, `reset Z[q]`, the decode,
-   and `when c: body`; the body must not mention q. *)
+   and `when c: body`; the body must not mention q. The Clifford-transported
+   spelling `measure X q; when c: [body; Z q]; H q` has the same instrument
+   and reset, so it uses the same protocol and source-record store. *)
 let reset_read_enabled = Optional_passes.reset_read.cell
 let reset_read_count = ref 0
 
 (* The Q-register wires a guard body names, or None for a node it cannot see
    through (then the rule is not applied). *)
-let rec q_keys (p : ast) : idx list option =
+let rec q_keys ?(record_ok=(fun (_ : csite) -> true)) (p : ast) : idx list option =
+  let factors_ok pl = List.for_all (fun f ->
+    Option.fold ~none:true ~some:record_ok f.sel) pl in
   match p with
   | Nop | PrepMagic _ -> Some []
   | App (a, b) ->
-      (match q_keys a, q_keys b with Some x, Some y -> Some (x @ y) | _ -> None)
-  | Cond (_, b) | CondNot (_, b) -> q_keys b
-  | MeasP (pl, _) | FrameP pl ->
+      (match q_keys ~record_ok a, q_keys ~record_ok b with Some x, Some y -> Some (x @ y) | _ -> None)
+  | Cond (s, b) | CondNot (s, b) when record_ok s -> q_keys ~record_ok b
+  | MeasP (pl, dst) when record_ok dst && factors_ok pl ->
       Some (List.filter_map (fun (f : pfactor) ->
         if f.reg = Q then Some (norm (fold (of_gexpr f.qubit))) else None) pl)
-  | Meas (q, _) -> Some [ norm (fold (of_gexpr q)) ]
+  | FrameP pl when factors_ok pl ->
+      Some (List.filter_map (fun (f : pfactor) ->
+        if f.reg = Q then Some (norm (fold (of_gexpr f.qubit))) else None) pl)
+  | Meas (q, dst) when record_ok {creg=C;cidx=dst} -> Some [ norm (fold (of_gexpr q)) ]
   | _ -> None
 
 let reset_read_obligations = ref 0
@@ -841,7 +848,7 @@ let rec flatten_items = function
 let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option =
   let key e = norm (fold (of_gexpr e)) in
   let same_q f g = f.reg = g.reg && key f.qubit = key g.qubit in
-  let port k a f = f.reg = Anc && f.kind = k && key f.qubit = key a in
+  let port k a f = f.reg = Anc && f.kind = k && f.sel = None && key f.qubit = key a in
   let record r r' = r.creg = r'.creg && key r.cidx = key r'.cidx in
   let separated x y =
     let positive = function Lit n -> n > 0 | _ -> false in
@@ -852,16 +859,24 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
   let rot kind = function
     | [ PrepMagic (YPlus, a); MeasP ([ p; za ], r); MeasP ([ xa ], r')
       ; Cond (s, FrameP [ p1 ]); Cond (s', FrameP [ p2 ]) ] ->
-        if p.reg = Q && p.kind = kind && List.for_all (fun f -> same_q p f && f.kind = kind) [ p1; p2 ]
+        if p.reg = Q && p.kind = kind && p.sel = None
+           && List.for_all (fun f -> same_q p f && f.kind = kind && f.sel = None) [ p1; p2 ]
            && port Z a za && port X a xa && record r s && record r' s'
+           && r.creg = M && r'.creg = M
         then Some (p, [ r; r' ]) else None
     | _ -> None in
-  match items with
-  | i0 :: i1 :: i2 :: i3 :: i4 :: i5 :: i6 :: i7 :: i8 :: i9 :: i10 :: i11 :: i12 :: i13 :: i14
-    :: meas :: Cond (sc, body) :: [] ->
+  let orientation = match items with
+    | [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14;
+        ((MeasP _ | Meas _) as meas); Cond (sc, body) ] ->
+        Some (Z, X, [i0;i1;i2;i3;i4;i5;i6;i7;i8;i9;i10;i11;i12;i13;i14], meas, sc, body)
+    | meas :: Cond (sc, body) :: h -> Some (X, Z, h, meas, sc, body)
+    | _ -> None in
+  match orientation with
+  | Some (measured_kind, correction_kind,
+      [i0;i1;i2;i3;i4;i5;i6;i7;i8;i9;i10;i11;i12;i13;i14], meas, sc, body) ->
       let measured = match meas with
-        | MeasP ([ z ], rc) when z.kind = Z -> Some (z, rc)
-        | Meas (qq, dst) -> Some ({ Qppm_ast.reg = Q; kind = Z; qubit = qq; sel = None }, { Qppm_ast.creg = C; cidx = dst })
+        | MeasP ([ z ], rc) when z.reg = Q && z.kind = measured_kind && z.sel = None -> Some (z, rc)
+        | Meas (qq, dst) when measured_kind = Z -> Some ({ Qppm_ast.reg = Q; kind = Z; qubit = qq; sel = None }, { Qppm_ast.creg = C; cidx = dst })
         | _ -> None in
       (match rot Z [ i0; i1; i2; i3; i4 ], rot X [ i5; i6; i7; i8; i9 ],
              rot Z [ i10; i11; i12; i13; i14 ], measured with
@@ -869,10 +884,12 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
            let parts = List.rev (flatten_items body) in
            (match parts with
             | FrameP [ fx ] :: rest_rev
-              when fx.kind = X && List.for_all (same_q z1) [ x1; z3; zm; fx ]
+              when fx.kind = correction_kind && fx.sel = None
+                   && List.for_all (same_q z1) [ x1; z3; zm; fx ]
                    && record rc sc && distinct (ra @ rb @ rc3 @ [ rc ]) ->
                 let body' = List.fold_right (fun x acc -> App (x, acc)) (List.rev rest_rev) Nop in
-                (match q_keys body' with
+                (match q_keys ~record_ok:(fun r ->
+                    List.for_all (separated r) (ra @ rb @ rc3)) body' with
                  | None -> None
                  | Some ks ->
                      let k = key z1.qubit in
@@ -2100,7 +2117,7 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
                            Stmt (Decode (Lit 1, Some (CRec, bits))) ] in
       let tail = if body' = Nop then rest else App (Cond (sc, body'), rest) in
       let pr, dr, n1 = lower_in c declared lg n tail in
-      (mk_seq read pr, dr, n1)
+      (mk_seq (store_after rc (SelBits (CRec, bits, c.depth)) read) pr, dr, n1)
   | _ ->
   match (if capture = None && !fuse_cx_pair_enabled then spine_take 23 p else None) with
   | Some (items, rest) when match_fused_pair items <> None ->

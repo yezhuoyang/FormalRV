@@ -6,7 +6,8 @@ let band lo width = {lo; hi=fold(Add(lo,width))}
 type measurement_protocol =
   { target : ltarget; rounds : idx; parent_width : idx; reserved : idx
   ; outcome_width : idx; commuting : bool; merged_type : string
-  ; phase : string option }   (* the check phase the merge's extraction selects (`merge-phase`) *)
+  ; phase : string option
+  ; codes : (string * Code.block) list }   (* the check phase the merge's extraction selects (`merge-phase`) *)
 
 let measurement_protocol ~code ~commuting target =
   let k = List.length target in
@@ -21,7 +22,8 @@ let measurement_protocol ~code ~commuting target =
     | _ -> Lit(checked_mul k parent_width) in
   let outcome_width = Lit(checked_mul 2 (Code.rounds code)) in
   {target;rounds;parent_width=width;reserved;outcome_width;commuting;
-   merged_type=Code.merged_type_name code k;phase=None}
+   merged_type=Code.merged_type_name code k;phase=None;
+   codes=List.map (fun f -> f.lfam,code) target}
 
 let measurement_protocol_for_families ~code_of ~commuting target =
   let rounds=Lit(Qec_families.rounds code_of target) in
@@ -41,21 +43,43 @@ let measurement_protocol_for_families ~code_of ~commuting target =
     Lit(checked_mul (match rounds with Lit n->n|_->assert false)
       (List.fold_left(fun n f->checked_add n (per(code_of f.lfam))) 0 target)) in
   {target;rounds;parent_width=width;reserved;outcome_width=fold(Mul(Lit 2,rounds));
-   commuting;merged_type=Qec_families.merged_name(List.length target);phase}
+   commuting;merged_type=Qec_families.merged_name(List.length target);phase;
+   codes=List.map (fun f -> f.lfam,code_of f.lfam) target}
 
 let measurement_resources p : Resource_frame.t =
   {syndrome=p.reserved;physical=fold(Add(Add(Lit 1,p.outcome_width),p.reserved));
    logical=Lit 0;records=p.outcome_width;source=Lit 0}
+
+(* A native lowering may reserve a checked replacement's envelope before loop
+   pitches and call summaries are formed. The original serial protocol remains
+   intact until its owning pass consumes the returned, private identity. *)
+let measurement_reservation :
+    (measurement_protocol -> string -> Qppm_ast.csite -> (string * Resource_frame.t) option) ref =
+  ref (fun _ _ _ -> None)
+
+let with_measurement_reservation reserve run =
+  let saved = !measurement_reservation in
+  measurement_reservation := reserve;
+  Fun.protect ~finally:(fun () -> measurement_reservation := saved) run
 
 type measurement =
   { protocol : measurement_protocol; finish : Resource_frame.t; merged : merged_blk
   ; syndrome : band; parent : band; destination : Qppm_ast.csite }
 
 let place_measurement ~(start:Resource_frame.t) ~block_name ~destination protocol =
+  let block_name,widths = match !measurement_reservation protocol block_name destination with
+    | None -> block_name,measurement_resources protocol
+    | Some (name,requested) ->
+        let serial=measurement_resources protocol in
+        name,{Recursive_contract.syndrome=max_idx serial.syndrome requested.syndrome;
+          physical=max_idx serial.physical requested.physical;
+          logical=max_idx serial.logical requested.logical;
+          records=max_idx serial.records requested.records;
+          source=max_idx serial.source requested.source} in
   let helper = band start.physical (Lit 1) in
   let checks = band helper.hi protocol.outcome_width in
   let outcome = band start.records protocol.outcome_width in
-  let finish = Resource_frame.advance ~start (measurement_resources protocol) in
+  let finish = Resource_frame.advance ~start widths in
   {protocol;finish;destination;syndrome=band start.syndrome protocol.parent_width;
    parent=band checks.hi protocol.parent_width;
    merged={mty=protocol.merged_type;

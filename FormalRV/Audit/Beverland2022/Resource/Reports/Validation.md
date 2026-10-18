@@ -1,6 +1,23 @@
 # Validation status — 2026-10-18
 
-The latest complete-source run repeats `prepare_qec --opt fuse-hcxh` with compiler
+The latest complete-source run uses the existing `--opt reset-read` and
+`--opt fuse-hcxh` options. The shared reset matcher now recognizes the
+Clifford-transported ordering `measure X; conditional Z; H` and reuses the
+existing destructive X read, zero preparation and decode. Both lowering paths
+preserve the source outcome; the older path now calls its existing source-store
+helper. The complete installed PSSPC source compiles and passes parser readback
+in **7.9912905 seconds**, emitting **8,552,894 bytes**. The compiler reports
+three reset applications, with all three separation conditions proved, and two
+CZ fusions. Its raw six reset selection events include lowering retries and
+are not six distinct protocols or an executed gate count.
+
+The source is unchanged: its 76 residual quarter sites remain in QPPM, and
+126 layout obligations remain in QEC. This advances physical protocol selection,
+not the paper's complete PSSPC packing. The missing machine services, including
+`react`, still prevent a full System/VM result. The exact invocation, compiler
+fingerprint and output hash are retained in [DirectCompiler.log](DirectCompiler.log).
+
+The preceding complete-source run repeats `prepare_qec --opt fuse-hcxh` with compiler
 commit `53467af1` on the installed PSSPC QPPM and the existing
 `--code surface --distance 13 --requires --entry-contract` flags. It exits 0
 after parser readback in 8.98 seconds, reports two CZ fusions and

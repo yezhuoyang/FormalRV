@@ -188,17 +188,21 @@ let same_qubit (f : Qec_ast.lfactor) (g : Qec_ast.lfactor) : bool =
 
 (** R1's `q_keys` on VQEC: the data qubits a guard body names, or [None] for a node the rule
     cannot see through (the rule is then not applied). *)
-let rec body_qubits (p : prog) : Qec_ast.lfactor list option =
+let rec body_qubits ?(record_ok=(fun (_ : Qppm_ast.csite) -> true)) (p : prog) : Qec_ast.lfactor list option =
   let of_ops ops =
-    if List.for_all (function Data _ | Port _ -> true | _ -> false) ops
+    if List.for_all (function
+      | Data (f,s) -> f.Qec_ast.lsel=None && Option.fold ~none:true ~some:record_ok s
+      | Port (_,_,s) -> Option.fold ~none:true ~some:record_ok s
+      | _ -> false) ops
     then Some (List.filter_map data ops) else None in
   match p with
   | Skip | Leaf (Prepare _) -> Some []
-  | Leaf (Measure { operands; _ }) | Leaf (Frame operands)
-  | Leaf (CondFrame (_, operands)) | Leaf (CondFrameNot (_, operands)) -> of_ops operands
+  | Leaf (Measure { operands; dst; _ }) when record_ok dst -> of_ops operands
+  | Leaf (Frame operands) -> of_ops operands
+  | Leaf (CondFrame (s, operands)) | Leaf (CondFrameNot (s, operands)) when record_ok s -> of_ops operands
   | Seq (a, b) -> (
-      match body_qubits a, body_qubits b with Some x, Some y -> Some (x @ y) | _ -> None)
-  | When (_, b) | WhenNot (_, b) -> body_qubits b
+      match body_qubits ~record_ok a, body_qubits ~record_ok b with Some x, Some y -> Some (x @ y) | _ -> None)
+  | When (s, b) | WhenNot (s, b) when record_ok s -> body_qubits ~record_ok b
   | _ -> None
 
 let rec flatten_spine = function
@@ -208,21 +212,45 @@ let rec flatten_spine = function
 
 (** R1's `match_reset_read` on VQEC: ppmc's `H` on q (`h_block`: fifteen leaves), then
     `measure Z q -> rc`, then `when rc: [body; frame X q]`, the records distinct and the body not
-    naming q.  The qubit's Z factor, `rc` and the body without its last frame. *)
+    naming q. Also accept its Clifford-transported orientation: `measure X`, guarded Z,
+    then the same H. The qubit's Z factor, `rc` and the body without its last frame. *)
 let match_reset (items : prog list) : (Qec_ast.lfactor * Qppm_ast.csite * prog) option =
-  match items with
-  | [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14
-    ; Leaf (Measure { operands = [ z ]; dst = rc; _ }); When (sc, body) ] -> (
-      match h_block [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14 ], data z with
+  let guarded = function
+    | When (s, body) -> Some (s, body)
+    | Leaf (CondFrame (s, factors)) -> Some (s, Leaf (Frame factors))
+    | _ -> None in
+  let orientation = match items with
+    | [ i0; i1; i2; i3; i4; i5; i6; i7; i8; i9; i10; i11; i12; i13; i14;
+        (Leaf (Measure _) as meas); guard ] ->
+        Option.map (fun (sc, body) -> Qppm_ast.Z, Qppm_ast.X,
+          [i0;i1;i2;i3;i4;i5;i6;i7;i8;i9;i10;i11;i12;i13;i14], meas, sc, body) (guarded guard)
+    | meas :: guard :: h -> Option.map (fun (sc, body) ->
+        Qppm_ast.X, Qppm_ast.Z, h, meas, sc, body) (guarded guard)
+    | _ -> None in
+  let unselected = function
+    | Data (f, None) -> f.Qec_ast.lsel = None
+    | Port (_, _, None) -> true
+    | _ -> false in
+  let plain = function
+    | Leaf (Prepare _) -> true
+    | Leaf (Measure {operands; _}) | Leaf (CondFrame (_, operands)) ->
+        List.for_all unselected operands
+    | _ -> false in
+  match orientation with
+  | Some (measured_kind, correction_kind, h,
+      Leaf (Measure { operands = [ (Data (zf, None) as z) ]; dst = rc; _ }), sc, body)
+      when zf.lsel = None && List.for_all plain h -> (
+      match h_block h, data z with
       | Some (q, _, hrecords), Some zf
-        when zf.lkind = Qppm_ast.Z && same_qubit q zf && record rc sc
+        when zf.lkind = measured_kind && same_qubit q zf && record rc sc
+             && List.for_all (fun r -> r.Qppm_ast.creg = Qppm_ast.M) hrecords
              && distinct (hrecords @ [ rc ]) -> (
           match List.rev (flatten_spine body) with
-          | Leaf (Frame [ fx ]) :: rest_rev -> (
+          | Leaf (Frame [ (Data (xf, None) as fx) ]) :: rest_rev when xf.lsel = None -> (
               match data fx with
-              | Some xf when xf.lkind = Qppm_ast.X && same_qubit q xf -> (
+              | Some xf when xf.lkind = correction_kind && same_qubit q xf -> (
                   let body' = List.fold_right (fun x acc -> Seq (x, acc)) (List.rev rest_rev) Skip in
-                  match body_qubits body' with
+                  match body_qubits ~record_ok:(fun r -> List.for_all (separated r) hrecords) body' with
                   | Some named when not (List.exists (same_qubit q) named) -> Some (q, rc, body')
                   | _ -> None)
               | _ -> None)
@@ -629,9 +657,6 @@ let rec apply ?(family_ok = fun (_ : string) -> true)
       let q, rc, body' = Option.get (match_reset items) in
       let code = Option.get (reset_code q.lfam) in
       let row = Option.get (Code.logical_row code Code.PX 0) in
-      let sc = match items with
-        | [ _; _; _; _; _; _; _; _; _; _; _; _; _; _; _; _; When (sc, _) ] -> sc
-        | _ -> assert false in
       let read =
         if Code.uniform_kind row = Some Code.PX && not row.Code.negative then begin
           count "reset-read";
@@ -640,7 +665,7 @@ let rec apply ?(family_ok = fun (_ : string) -> true)
                         ; width = List.length (Code.support row); reset = true })
         end else
           Leaf (Refused { message = "reset read needs a positive uniform X logical row"; after = [] }) in
-      Seq (read, apply (if body' = Skip then rest else Seq (When (sc, body'), rest)))
+      Seq (read, apply (if body' = Skip then rest else Seq (When (rc, body'), rest)))
   | _ ->
   match fusable p with
   | Some (fused, rest) ->

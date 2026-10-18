@@ -7,6 +7,17 @@ They are a partial implementation of the transformations in
 They retain unresolved Clifford operations as executable operations. They do not
 reproduce the paper's complete PSSPC schedule or two-tile data-block packing.
 
+The standard QEC compiler's existing `--opt reset-read` also recognizes the
+transported reset ordering `measure X; conditional Z; H`. It emits the existing
+destructive X read, zero preparation and decode, retaining source outcomes for
+later feedback. The complete installed QPPM compiles with this option and
+`--opt fuse-hcxh` in 7.9912905 seconds, producing an 8,552,894-byte scratch QEC
+with parser readback. Three reset applications have proved separation
+conditions; six raw selection events include retries. The QPPM's 76 static
+quarter sites and the QEC's 126 layout obligations remain. This protocol
+selection does not complete fast-block packing or supply the missing machine
+services. See [the compiler receipt](../../Reports/DirectCompiler.log).
+
 The opt-in `--external-ccz` route recognizes the ordinary source compiler's
 seven-injection CCZ cores and replaces each with one external synthesis helper.
 It prepares three private synthesis qubits in `|+>`, measures their individual

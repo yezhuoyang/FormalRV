@@ -220,7 +220,8 @@ let () = try
      output. A window's bands go in a tail of its gadget's frame: the source is lowered twice, the second time
      with each gadget's tail reserved (Surgery_windows_pass.lower_with_windows). *)
   let lowered=if not (Surgery_windows_pass.enabled ()) then lower ~quiet:false else begin
-    let lowered,log=Surgery_windows_pass.lower_with_windows ~lower ~syms:[] in
+    let lowered,log=Surgery_windows_pass.lower_with_native_windows
+      ~catalog:(input.Qppm_ast.codes_decl,code_surgery) ~lower ~syms:[] in
     List.iter (Printf.eprintf "%s\n%!") log;
     lowered end in
   if lowered.Rules1.refusals<>[] then

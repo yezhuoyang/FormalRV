@@ -2,13 +2,24 @@
     of one plan. Source lookup/admission and control-flow state stay in Rules1. *)
 (** After code admission and operand resolution, before choosing any allocation
     bases. Exact parent demand and conservative reservation stay distinct. *)
-type measurement_protocol
+type measurement_protocol = private
+  { target : Qec_ast.ltarget; rounds : Gexpr.idx; parent_width : Gexpr.idx; reserved : Gexpr.idx
+  ; outcome_width : Gexpr.idx; commuting : bool; merged_type : string
+  ; phase : string option; codes : (string * Code.block) list }
+
+val band : Gexpr.idx -> Gexpr.idx -> Qec_ast.band
 
 val measurement_protocol : code:Code.block -> commuting:bool ->
   Qec_ast.ltarget -> measurement_protocol
 val measurement_protocol_for_families : code_of:(string -> Code.block) -> commuting:bool ->
   Qec_ast.ltarget -> measurement_protocol
 val measurement_resources : measurement_protocol -> Resource_frame.t
+
+(** Scoped native reservation for a checked replacement. The serial resource
+    envelope remains a lower bound; the hook is restored on every exit. *)
+val with_measurement_reservation :
+  (measurement_protocol -> string -> Qppm_ast.csite -> (string * Resource_frame.t) option) ->
+  (unit -> 'a) -> 'a
 
 type measurement
 

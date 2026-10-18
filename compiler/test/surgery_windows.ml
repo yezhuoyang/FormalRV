@@ -391,6 +391,111 @@ let authored_graph_test () =
   (match Surgery_windows_pass.append_declarations decls [SPart {w.part with psites=w.part.psites+1}] with
    | _ -> check "conflicting catalog declarations are refused" false
    | exception Failure m -> check "conflicting catalog declarations name the conflict" (has m "conflicting surgery part"));
+  (* Native symbolic readout: the real loop stays parameterized; only its finite
+     logical residue chooses a declared provider. A later gadget reads the
+     source cell, so both lowerers must preserve the source-register interface. *)
+  let paired_other=Surgery_generator.generate ~name:"AuthoredPairs1" paired [[Qppm_ast.X,1]] in
+  let native_decls=[SPart paired_w.part;SSystem paired_w.system;
+    SPart paired_other.part;SSystem paired_other.system] in
+  let native_source=Qppm_parse.parse_file (String.concat "\n" [
+    "gadget readMany(n,base,cb):";
+    "  for 0 <= i < n:";
+    "    measure X q[base+i] -> c[cb+i]";
+    "    when c[cb+i]:";"      frame Z q[base+i]";
+    "gadget readLater(cb):";"  when c[cb]:";"    frame Z q[0]";
+    "program[q: 4, c: 10]:";"  readMany(3,1,7)";"  readLater(7)";""]) in
+  let native_source={native_source with Qppm_ast.codes_decl=[paired]} in
+  let native_run lowering declarations transform =
+    let lower ~quiet:_ =
+      let result=Qec_lowering.compile_with lowering paired native_source in
+      transform {result with Rules1.file={result.file with fsurgery=declarations}} in
+    let old= !(Optional_passes.merge_windows.cell) in
+    Optional_passes.merge_windows.cell:=true;
+    Fun.protect ~finally:(fun () -> Optional_passes.merge_windows.cell:=old)
+      (fun () -> Surgery_windows_pass.lower_with_native_windows
+        ~catalog:([paired],declarations) ~lower ~syms:declarations) in
+  List.iter (fun lowering ->
+    let result,log=native_run lowering native_decls Fun.id in
+    let file=Qec_text_input.parse(Qec_print.render result.Rules1.file) in
+    check "native symbolic readout emits every exact residue arm"
+      (List.exists (fun s -> has s "1 source measurements, 2 exact residue arms") log &&
+       (Qec_print.count_file file).merges=0);
+    check "native symbolic readout retains source store and reset"
+      (has (Qec_print.render file) "source c[" && has (Qec_print.render file) "frame on source c[");
+    (match Qec_operand_families.validate file,Qec_scalar_scope.validate file,Qec_surgery_certificate.validate file with
+     | Ok (),Ok (),Ok () -> ()
+     | a,b,c -> List.iter (function Error why -> Printf.printf "native graph admission: %s\n" why | Ok () -> ()) [a;b;c];
+         check "native symbolic readout is admitted after readback" false))
+    [Qec_lowering.R1 "native readout test";Qec_lowering.Chain];
+  let inherited_calls=ref 0 in
+  Local_plan.with_measurement_reservation (fun _ _ _ -> incr inherited_calls;None) (fun () ->
+    (match native_run Qec_lowering.Chain [SPart paired_w.part;SSystem paired_w.system] Fun.id with
+     | _ -> check "symbolic dispatch refuses an incomplete residue catalog" false
+     | exception Surgery_generator.Refused why ->
+         check "incomplete catalog refusal names exact-provider boundary" (has why "generic replacement refused"));
+    ignore(Qec_lowering.compile_with Qec_lowering.Chain paired native_source);
+    check "native reservation hook is restored after refusal" (!inherited_calls>0));
+  let remove_store (result:Rules1.result) =
+    let rec rw = function
+      | Stmt(StoreSrc _) -> Skip | Seq(a,b) -> Seq(rw a,rw b)
+      | ForRange(v,l,h,b) -> ForRange(v,l,h,rw b) | Guard(s,b) -> Guard(s,rw b) | p -> p in
+    {result with file={result.file with gadgets=List.map (fun g -> {g with gbody=rw g.gbody}) result.file.gadgets}} in
+  let unchanged,unchanged_log=native_run Qec_lowering.Chain native_decls remove_store in
+  check "unsupported source-store continuation retains native serial readout"
+    ((Qec_print.count_file unchanged.file).merges=1 &&
+     List.exists (fun s -> has s "0 source measurements, 0 exact residue arms") unchanged_log &&
+     List.exists (fun s -> has s "readMany: serial native body retained" && has s "source-record store") unchanged_log);
+  let private_caller_read (result:Rules1.result) =
+    let hi=2*Code.rounds paired in
+    let b={lo=Gexpr.Lit(hi-2);hi=Gexpr.Lit hi} in
+    let read=Stmt(ParityRec("exportParity",Gexpr.Lit 1,Gexpr.Lit 1,[SelBits(CRec,b,0)],b)) in
+    {result with file={result.file with body=Seq(result.file.body,read)}} in
+  let unchanged,unchanged_log=native_run Qec_lowering.Chain native_decls private_caller_read in
+  check "caller parity retains the original producer and its private export"
+    ((Qec_print.count_file unchanged.file).merges=1 &&
+     List.exists (fun s -> has s "0 source measurements, 0 exact residue arms") unchanged_log &&
+     List.exists (fun s -> has s "readMany: serial native body retained" &&
+       has s "program has a selected-Pauli or parity-family private export read") unchanged_log);
+  (* Failure after an earlier tentative rewrite rolls the complete unit back,
+     including its count. Another independent unit remains eligible. *)
+  let transaction_input=ref None in
+  let partial_unit (result:Rules1.result) =
+    let g=List.find (fun (g:gadget) -> g.gname="readMany") result.file.gadgets in
+    let rec bad = function
+      | Stmt(MergeOp _) as p -> p
+      | Seq(a,b) -> Seq(bad a,bad b) | ForRange(v,l,h,b) -> ForRange(v,l,h,bad b)
+      | Guard(s,b) -> Guard(s,bad b) | _ -> Skip in
+    let broken={g with gname="brokenReadout";gbody=Seq(g.gbody,bad g.gbody)} in
+    let result={result with file={result.file with gadgets=broken::result.file.gadgets}} in
+    transaction_input:=Some broken.gbody;result in
+  let lower ~quiet:_ = partial_unit (Qec_lowering.compile_with Qec_lowering.Chain paired native_source) in
+  let transaction,transaction_log=Surgery_windows_pass.native_graph_lowerer
+    ~catalog:([paired],native_decls) lower ~quiet:false in
+  let broken=List.find (fun (g:gadget) -> g.gname="brokenReadout") transaction.file.gadgets in
+  check "native fallback rolls back a complete unit without losing independent coverage"
+    (Some broken.gbody= !transaction_input &&
+     List.exists (fun s -> has s "1 source measurements, 2 exact residue arms") transaction_log &&
+     List.exists (fun s -> has s "brokenReadout: serial native body retained" &&
+       has s "reserved measurement is not a complete native readout bundle") transaction_log);
+  let old={lo=Gexpr.Lit 4;hi=Gexpr.Lit 6} and moved={lo=Gexpr.Lit 20;hi=Gexpr.Lit 21} in
+  let untouched={lo=Gexpr.Lit 30;hi=Gexpr.Lit 31} in
+  let factor={lfam="LogicData";patch=Gexpr.Lit 0;logical=Gexpr.Lit 0;lkind=Qppm_ast.X;
+    bound_depth=0;lsel=Some(SelNot(SelBits(CRec,old,0)))} in
+  let readers=Seq(Stmt(Frame[factor]),
+    Stmt(ParityRec("parityIndex",Gexpr.Lit 1,Gexpr.Lit 1,
+      [SelBits(CRec,old,0);SelBits(CRec,untouched,2)],untouched))) in
+  (match Surgery_windows_pass.rewrite_reads old moved 3 readers with
+   | Seq(Stmt(Frame[{lsel=Some(SelNot(SelBits(CRec,b,3)));_}]),
+       Stmt(ParityRec(_,_,_,[SelBits(CRec,c,3);SelBits(CRec,keep,2)],dest))) ->
+       check "selected-factor and parity readers move together without changing unrelated bands"
+         (b=moved && c=moved && keep=untouched && dest=untouched)
+   | _ -> check "selected-factor and parity reader rewrite keeps guards and writer depth" false);
+  let rotation=Stmt(PpmRot {rneg=false;rcommuting=true;raxis=[factor];rexp=Gexpr.Lit 3;
+    rmagic=Gexpr.Lit 1;ranc=untouched;rbits=untouched;rrounds=Gexpr.Lit 3}) in
+  (match Surgery_windows_pass.rewrite_reads old moved 3 rotation with
+   | Stmt(PpmRot {raxis=[{lsel=Some(SelNot(SelBits(CRec,b,3)));_}];ranc;rbits;_}) ->
+       check "rotation selector moves while its allocated bands stay fixed" (b=moved && ranc=untouched && rbits=untouched)
+   | _ -> check "rotation selector participates in the shared factor mapper" false);
   Printf.printf "surgery windows: declarations-only graph catalog, exact provider and full row reservation, readback admission, unmatched-product refusal and generic fallback passed\n"
 
 let () =

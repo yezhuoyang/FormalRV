@@ -70,17 +70,17 @@ let spec_text = String.concat "" [
 
 (* a window as one gadget the program calls: `decode` false leaves the syndrome band undecoded; `drounds`
    the rounds its decode states *)
-let window_file ?(decode = true) ?(drounds = 2) ?syn_rows ?(between = []) ~cn ~ns ~decl ~sys ~prods ~a ~t ~rows () =
+let window_file ?(decode = true) ?(drounds = 2) ?syn_rows ?(between = []) ?(wname="W") ~cn ~ns ~decl ~sys ~prods ~a ~t ~rows () =
   let syn_rows = Option.value ~default:rows syn_rows in
   let body = [
     Printf.sprintf "alloc ancilla[0,%d)" a;
-    Printf.sprintf "%s W = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved" sys prods
+    Printf.sprintf "%s %s = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved" sys wname prods
       (String.concat ", " (List.init ns (fun s -> Printf.sprintf "LogicData[%d]" s))) a t;
-    Printf.sprintf "extract surgery W rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" a (a + rows) (2 * syn_rows) ]
+    Printf.sprintf "extract surgery %s rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" wname a (a + rows) (2 * syn_rows) ]
     @ (if decode then [ Printf.sprintf "decode rounds=%d syndrome[0,%d)" drounds (2 * syn_rows);
                         Printf.sprintf "decode rounds=2 c[0,%d)" t ] else [])
     @ between
-    @ [ Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a) ] in
+    @ [ Printf.sprintf "%s = split %s -> c[%d,%d)" prods wname t (t + a) ] in
   let frame = Printf.sprintf "[LogicData: %d, c: %d, ancilla: %d]" ns (t + a) (a + rows) in
   String.concat "\n" ([ code_text; decl; "" ]
     @ [ Printf.sprintf "gadget surgeryWindow%s(rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, %s[%d] LogicData):" frame cn ns ]
@@ -278,10 +278,78 @@ let graph_window () =
   | Ok (_, report) -> check "baseline width keeps the legacy row count"
       (List.exists (fun l -> has l (Printf.sprintf "C2 surgery windows: %d emitted rows of 1 round units" baseline)) report)
 
+let residue_dispatch () =
+  let open Gexpr in
+  let open Qec_ast in
+  let selector=Mod(Var "residue",Lit 2) in
+  let files=List.init 2 (fun j ->
+    let w=Surgery_generator.generate ~name:("Residue" ^ string_of_int j)
+      (code "FourTwoTwo") [[Qppm_ast.Z,j]] in
+    let decl=String.concat "\n" (Qec_print.surgery_decl_lines(SPart w.part) @
+      Qec_print.surgery_decl_lines(SSystem w.system)) in
+    Qec_text_input.parse(window_file ~cn:"FourTwoTwo" ~ns:1 ~decl ~sys:w.system.sname
+      ~wname:("ResidueWindow" ^ string_of_int j)
+      ~prods:(Printf.sprintf "Z[LogicData[0][%d]]" j) ~a:w.part.pancilla ~t:1
+      ~rows:(rows_of [w.part]) ())) in
+  let seq xs=List.fold_left (fun p q -> match p with Skip -> q | _ -> Seq(p,q)) Skip xs in
+  let bodies=List.map(fun f -> seq(List.concat_map(function
+    | Stmt(ExtractSurgery(_,_,using,_)) as p -> [Stmt(Alloc(APhys,using));p]
+    | p -> [p]) (Qec_magic_in.flatten (List.hd f.gadgets).gbody)))files in
+  let choice j body=ForRange("residueChoice" ^ string_of_int j,Lit 0,
+    idx_equal selector (Lit j),body) in
+  let arms=List.mapi choice bodies in
+  let file body = let f=List.hd files in
+    {f with params=["residue";"other"];fsurgery=List.concat_map(fun f->f.fsurgery)files;
+      gadgets=[{(List.hd f.gadgets) with gbody=body}]} in
+  let expanded body =
+    Sysc.reset_pass_state ();
+    let out=Sysc_expand.expand_file ~code:(code "FourTwoTwo")
+      ~machine:(Sysc_machine.of_text machine_text) ~data_family:"LogicData"
+      ~data_blocks:(Lit 1) (file body) in
+    (List.find(fun u->u.Sysc_ir.uname="surgeryWindow")out.units).ubody in
+  let alternatives body=Sysc_ir.fold_prog(fun acc->function
+    | Sysc_ir.Cases(s,alts) when s=selector -> alts::acc | _ -> acc)[]body in
+  let result=expanded(seq arms) in
+  check "complete surgery residues become one existing finite dispatch"
+    (List.map (List.map fst) (alternatives result)=[[0;1]]);
+  (* A no-op between the arms deliberately leaves the old lowering in use.
+     Compare every emitted primitive, call, record and group declaration of
+     each arm, not just a row count or a sampled outcome. *)
+  let baseline=expanded(seq[List.nth arms 0;Stmt(Frame []);List.nth arms 1]) in
+  let old=Sysc_ir.fold_prog(fun acc->function
+    | Sysc_ir.For(v,_,_,b) when String.starts_with ~prefix:"residueChoice" v -> acc@[b]
+    | _ -> acc)[]baseline in
+  check "dispatch preserves both complete emitted arm bodies exactly"
+    (match alternatives result with [alts]->List.map snd alts=old | _->false);
+  let kept label body=check label (alternatives(expanded body)=[]) in
+  kept "missing residue keeps the original presence loop" (List.hd arms);
+  kept "duplicate residue is not treated as a partition" (seq[List.hd arms;List.hd arms]);
+  kept "nonadjacent residue arms keep their original sequence"
+    (seq[List.hd arms;Stmt(Frame []);List.nth arms 1]);
+  kept "different residue selectors are not combined"
+    (seq[List.hd arms;ForRange("otherChoice",Lit 0,
+      idx_equal(Mod(Var "other",Lit 2))(Lit 1),List.nth bodies 1)]);
+  kept "a used presence binder is retained"
+    (seq[choice 0 (seq[List.hd bodies;
+      Stmt(StoreSrc(Qppm_ast.C,Var "residueChoice0",SelBits(CRec,{lo=Lit 0;hi=Lit 1},0)))]);
+      List.nth arms 1]);
+  let unbalanced=seq(List.filter(function Stmt(SplitSurgery _)->false|_->true)
+    (Qec_magic_in.flatten(List.hd bodies))) in
+  (match compile(Qec_print.render(file(seq[choice 0 unbalanced;List.nth arms 1]))) with
+   | Error _ -> check "unclosed surgery window remains refused" true
+   | Ok _ -> check "unclosed surgery window remains refused" false);
+  (match compile(Qec_print.render(file(seq arms))) with
+   | Error m -> check ("residue dispatch reaches the standard System compiler: " ^ m) false
+   | Ok(_,report) ->
+       check "finite surgery dispatch has no C5 allocation obligation"
+         (List.exists(fun l->String.starts_with ~prefix:"C5 allocation:" l &&
+           has l ", 0 not proved")report))
+
 
 let () =
   crossing ();
   graph_window ();
+  residue_dispatch ();
   let target ops = String.concat " " (List.map (fun (l, i) -> Printf.sprintf "%s[LogicData[0][%d]]" (Qppm_ast.pkind_pretty l) i) ops) in
   List.iteri (fun i (cn, products) ->
       let w = Surgery_generator.generate ~name:(Printf.sprintf "Gen%d" i) (code cn) products in

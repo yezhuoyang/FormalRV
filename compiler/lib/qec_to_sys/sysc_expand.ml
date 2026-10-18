@@ -3170,6 +3170,58 @@ let expand_call (e : env) (name : string) (args : idx list) : prog =
     else if f = Qec_ast.rec_base_formal then fold (Add (qframe e Rec, a))
     else a) bindings @ magic_in_args e name bindings)
 
+(* Native surgery readouts serialize finite dispatch using existing zero/one-trip
+   loops. Recover that dispatch only for a complete, ordered residue partition
+   whose arms close their windows and do not read their dummy loop binders.
+   Cases already gives P5 one shared maximum-width workspace and C5 structural
+   exclusivity; neither the physical protocol nor the allocation checker changes. *)
+let surgery_residue_dispatch (e : env) items =
+  let open Qec_ast in
+  let arm v body =
+    let statements=Qec_magic_in.flatten body in
+    let unused=List.for_all (function
+      | Stmt s -> not (List.exists (Gexpr.mentions v) (Qec_scalar_scope.statement s))
+      | _ -> false) statements in
+    if not unused then None else
+    match statements with
+    | Stmt(Alloc(APhys,anc)) :: Stmt(Surgery s) :: Stmt(Alloc(APhys,checks)) ::
+      Stmt(ExtractSurgery(name,rounds,using,syn)) ::
+      Stmt(Decode(rs,Some(CSyn,syndrome))) :: Stmt(Decode(rc,Some(CRec,out))) ::
+      Stmt(SplitSurgery(products,pfam,split,_)) :: tail
+      when s.pfam=None && s.bfam=None && s.sanc=anc && using=checks &&
+        name=s.wname && split=name && products=s.products && pfam=None &&
+        syndrome=syn && out=s.sout && fold rs=fold rounds && fold rc=fold rounds ->
+        let returned=match tail with
+          | [] | [Stmt(StoreSrc _)] -> true
+          | [Stmt(StoreSrc(r,i,_));Stmt(CondFrame([SelSrc(r',i')],_))] -> r=r' && i=i'
+          | _ -> false in
+        (match s.products,s.blocks with
+         | [[f]],[(family,patch)] when returned && f.lsel=None &&
+              family=f.lfam && patch=f.patch -> Some(f,s.wname)
+         | _ -> None)
+    | _ -> None in
+  match items with
+  | ForRange(_,Lit 0,hi,_) :: _ ->
+      (match fold hi with
+       | Sub(Lit 1,(Mod(_,Lit k) as selector)) when k>1 ->
+           let rec collect j first names acc rest =
+             if j=k then Some(selector,List.rev acc,rest) else
+             match rest with
+             | ForRange(v,Lit 0,hi,body)::rest
+               when not(Gexpr.mentions v selector) &&
+                 fold hi=fold(idx_equal selector (Lit j)) ->
+                 (match arm v body with
+                  | Some(f,name) when not(List.mem name names) &&
+                      fold f.logical=Lit j && (factor_code e f).Code.k=k &&
+                      (match first with None -> true | Some first ->
+                        f.lfam=first.lfam && f.patch=first.patch && f.lkind=first.lkind) ->
+                      collect (j+1) (Some f) (name::names) ((j,body)::acc) rest
+                  | _ -> None)
+             | _ -> None in
+           collect 0 None [] [] items
+       | _ -> None)
+  | _ -> None
+
 let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Qec_ast.Skip -> Skip
   | Qec_ast.Stmt (Qec_ast.Extract _ as s) -> expand_stmt e s
@@ -3177,9 +3229,16 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Qec_ast.Stmt s -> expand_stmt e s
   | Qec_ast.Seq _ as p ->
       (* flattened, so that a runtime if/else of two readouts is seen as one pair *)
-      let rec flat = function
-        | Qec_ast.Seq (a, b) -> flat a @ flat b | Qec_ast.Skip -> [] | x -> [ x ] in
-      let rec go acc = function
+      let rec go acc items = match surgery_residue_dispatch e items with
+        | Some(selector,arms,rest) ->
+            let pre=flush_pending e in
+            let alternatives=List.map(fun(j,body)->
+              let saved=snapshot e in
+              let b=Fun.protect ~finally:(fun()->restore e saved)
+                (fun()->let b=expand_prog e body in seq b (flush_pending e)) in
+              j,b)arms in
+            go (Cases(selector,alternatives)::pre::acc) rest
+        | None -> match items with
         | Qec_ast.Stmt (Qec_ast.Decode (rounds, Some (Qec_ast.CSyn, syn)))
           :: Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, out)) as out_decode)
           :: Qec_ast.Stmt (Qec_ast.SplitSurgery (_, _, split_name, readout)) :: rest
@@ -3199,7 +3258,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             go (expand_readout_pair e s rx ry :: pre :: acc) rest
         | x :: rest -> go (expand_prog e x :: acc) rest
         | [] -> seq_all (List.rev acc) in
-      go [] (flat p)
+      go [] (Qec_magic_in.flatten p)
   | Qec_ast.ForRange (v, lo, hi, body) ->
       let pre = flush_pending e in
       let s = snapshot e in

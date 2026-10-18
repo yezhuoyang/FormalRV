@@ -113,6 +113,81 @@ let () =
     List.iter print_endline log;
     Printf.printf "Pinnacle GB254: 28 exact X/Z providers roundtrip; actual Z0 reaches production QEC/System with 283 C2 rows; fixture machine only, no full-paper VM verdict\n%!"
   end;
+  (match Array.to_list Sys.argv |> List.find_index ((=) "--readout-source") with
+   | None -> ()
+   | Some at ->
+       if at+1 >= Array.length Sys.argv then invalid_arg "--readout-source needs the installed Pinnacle.qppm path";
+       let source_path=Sys.argv.(at+1) in
+       let source_text=Artifact_io.read_file source_path in
+       let source=Qppm_parse.parse_file source_text in
+       let frontier=Pinnacle_pauli.measurement_frontier source in
+       let actual_call=List.find(fun(s:Pinnacle_pauli.call_site)->
+         s.caller="program" && s.callee="mzDescending")frontier.calls in
+       let actual=Option.get(Qppm_ast.find_gadget source actual_call.callee) in
+       require "actual readout retains its four source formals"
+         (actual.gparams=["W";"base";"stride";"cb"]);
+       let catalog_path=Filename.concat(Filename.dirname source_path)
+         "Resource/Inputs/PinnacleCodes.codes" in
+       let catalog_text=Artifact_io.read_file catalog_path in
+       let codes,declarations=Qec_text_input.parse_catalog catalog_text in
+       let code=List.find(fun(c:Code.block)->c.name="PinnacleGB254")codes in
+       (* The body below is only a diagnostic caller. The complete measured
+          readout gadget is the parsed source object, never reconstructed here.
+          Its fifteen addresses 13..27 cover all residues and cross 13 -> 14.
+          A separate wire observes one returned source bit, exercising native
+          kept-source-register resolution without forcing compiler state. *)
+       let caller=Qppm_parse.parse_file
+         "params read\nwitness read=28\nprogram[q: 28, c: 43]:\n  mzDescending(15, 13, 1, 28)\n  when c[read]:\n    frame Z q[0]\n" in
+       let input={caller with Qppm_ast.gadgets=[actual];codes_decl=codes;
+         code_decl=Some(code.name,code.d)} in
+       require "diagnostic retains the parsed full helper body and signature"
+         (List.hd input.gadgets == actual);
+       Printf.printf "Actual mzDescending source diagnostic: %s (MD5 %s); catalog %s (MD5 %s).\nCaller W=15/base=13/stride=1/cb=28, q=28/c=43, System point read=28; separate diagnostic observer Z(q0). Helper loop remains symbolic; the diagnostic tests this point, not every value of read.\n%!"
+         source_path (Digest.to_hex(Digest.string source_text)) catalog_path
+         (Digest.to_hex(Digest.string catalog_text));
+       let lower ~quiet:_=
+         let lowered=Qec_lowering.compile code input in
+         let file,n=Qec_requires.attach ~source:source_text lowered.Rules1.file in
+         require "actual source readout precondition is carried" (n=1);
+         let file=Qppm_entry_contract.bind_dimension ~entry:actual.gname
+           ~dimension:(Some(Gexpr.Lit 71)) file in
+         {lowered with Rules1.file=file} in
+       let prior= !(Optional_passes.merge_windows.cell) in
+       let lowered,log=Fun.protect ~finally:(fun()->Optional_passes.merge_windows.cell:=prior)
+         (fun()->Optional_passes.merge_windows.cell:=true;
+           Surgery_windows_pass.lower_with_native_windows ~catalog:(codes,declarations)
+             ~lower ~syms:declarations) in
+       List.iter print_endline log;
+       let text=Qec_print.render lowered.Rules1.file in
+       let qec=Qec_text_input.parse text in
+       let readout=List.find(fun(g:Qec_ast.gadget)->g.gname=actual.gname)qec.gadgets in
+       require "complete source helper keeps its symbolic outer loop"
+         (match readout.gbody with Qec_ast.ForRange(_,Gexpr.Lit 0,Gexpr.Var _,_)->true|_->false);
+       require "actual source graph protocol passes QEC surgery admission"
+         (Qec_surgery_certificate.validate qec=Ok ());
+       require "actual readout has no serial canonical merge left"
+         ((Qec_print.count_file qec).merges=0);
+       Printf.printf "Actual mzDescending standard QEC passed: %d bytes, MD5 %s; full symbolic helper and source caller retained. Starting fixture System compiler.\n%!"
+         (String.length text)(Digest.to_hex(Digest.string text));
+       let old_point= !Sysc.point in
+       let out=Fun.protect ~finally:(fun()->Sysc.point:=old_point)(fun()->
+         Sysc.point:=Some["read",28];
+         Sysc.compile ~maintain:false ~keep_ir:false ~opts:["derive-contracts"]
+           ~machine:(Sysc_machine.of_text compiler_fixture_machine) ~spec_text:"" qec) in
+       List.iter print_endline out.Sysc.report;
+       require "all fourteen actual readout residue protocols pass C2"
+         (List.exists(fun line->String.starts_with
+           ~prefix:"C2 surgery windows: 3962 emitted rows" line)out.Sysc.report);
+       (match Array.to_list Sys.argv |> List.find_index ((=) "--emit-readout-sys") with
+        | None -> ()
+        | Some at ->
+            if at+1 >= Array.length Sys.argv then invalid_arg "--emit-readout-sys needs a scratch output path";
+            let path=Sys.argv.(at+1) in
+            let listing=Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file in
+            Artifact_io.write_file path listing;
+            Printf.printf "Fixture readout System listing: %s, %d bytes, MD5 %s.\n%!"
+              path (String.length listing) (Digest.to_hex(Digest.string listing)));
+       Printf.printf "Actual mzDescending compiled: standard QPPM/QEC/System, fourteen GB254 residue protocols, retained symbolic helper, all source stores and outcome-conditioned resets. C2/L3/C4/C6 results and any C5/C1 residuals remain exactly as reported above. Existing labeled fixture machine and diagnostic caller only; no all-obligations, paper-machine, full-program VM or whole-paper resource claim.\n%!");
   if Array.exists ((=) "--gadgets") Sys.argv then
     List.iter (fun distance ->
       let c=Pinnacle.code distance in

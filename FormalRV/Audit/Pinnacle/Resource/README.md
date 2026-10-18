@@ -2,7 +2,33 @@
 
 [Paper guide](../README.md) · [Current validation](Reports/Validation.md) · [Initial equation report](Reports/FirstMilestone.md)
 
-The standard OCaml compiler now selects **65 exact sparse-provider sites**
+The actual `mzDescending` readout helper now passes the shared OCaml compiler
+through System with fourteen exact GB254 residue protocols. The parsed helper
+retains its complete symbolic loop, returned outcomes and measured resets.
+The existing diagnostic caller and fixture machine give 3,962 checked physical
+rows, 42 proved decode-band readiness obligations and 101 proved allocation
+separations, with no C5/C1 residual. This exercises the language through the
+physical schedule; the [validation record](Reports/Validation.md) states its
+component scope and the missing full-paper inputs. No new syntax was added.
+
+The independent OCaml VM also accepts the complete helper diagnostic listing
+with required contracts and full resource validation: **819 qubits** and
+**8,841,400 ns** as upper bounds, with the fixture's explicit `maintenance none`.
+Its record and routing diagnostics are zero. This is a full-stack component
+result using the actual helper, not a whole-paper result.
+
+The latest complete-source run also succeeds: **eight native source
+measurements become 112 exact residue arms**, alongside the existing 65 graph
+sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
+emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
+the shared surgery certificate accepts all 54 gadgets and 56 declarations.
+These are static source/body counts, not execution counts. Eight other units
+retain their widened serial bodies because a private record read cannot yet
+be proved separate from the replaced outcome band. The complete source still
+uses one code family, retains 580 layout obligations and has no full-program
+System/VM admission. The successful helper VM result above has its own scope.
+
+The preceding standard OCaml compiler run selects **65 exact sparse-provider sites**
 from the complete installed Pinnacle QPPM source. At `3464e518`, the existing
 `--requires --entry-contract --opt synth-rotations --opt merge-windows` path
 with the extended GB254 catalog produces a 41,022,075-byte QEC diagnostic in
@@ -45,7 +71,7 @@ requests have empty words under that policy. The System walker consumes these
 items. The `ppmrot` requests remain in QEC, so this is not a claim that rotations
 have disappeared or that the full algorithm's approximation bound is proved.
 
-The newest output remains a diagnostic in
+That complete-source output remains a diagnostic in
 `compiler/_scratch/audit-continuation-20261017/PinnacleSparseCoverage254.qec`.
 Its residual serial sites use generic `canonical_product` merges with
 `distance=unclaimed`; it retains

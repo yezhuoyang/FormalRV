@@ -771,13 +771,21 @@ let map_factor_sels (g : csel list -> csel list) (s : stmt) : stmt =
     | Some sel -> (match g [ sel ] with [ sel ] -> { x with lsel = Some sel } | _ -> x) in
   let t = List.map f in
   match s with
-  | MergeOp (tg, m) -> MergeOp (t tg, m)
+  | MergeOp (tg, m) -> MergeOp (t tg, Option.map (fun m ->
+      {m with mfan=Option.map (fun fan -> {fan with ffactor=f fan.ffactor}) m.mfan}) m)
   | MergeBatch (ts, m) -> MergeBatch (List.map t ts, m)
+  | Extract (r, Some e) -> Extract (r, Some {e with eparents=Option.map t e.eparents})
   | Split (Some sp) -> Split (Some { sp with yields = t sp.yields })
+  | PrepState (state, PLogical x) -> PrepState (state, PLogical (f x))
   | Frame tg -> Frame (t tg)
   | CondFrame (l, tg) -> CondFrame (l, t tg)
   | MeasLogical (x, bd) -> MeasLogical (f x, bd)
   | CondMerge (l, t1, t2) -> CondMerge (l, t t1, t t2)
+  | PpmRot r -> PpmRot {r with raxis=t r.raxis}
+  | Surgery s -> Surgery {s with products=List.map t s.products;
+      pfam=Option.map (fun (v,lo,hi,p) -> v,lo,hi,t p) s.pfam}
+  | SplitSurgery (ps,pfam,w,b) -> SplitSurgery (List.map t ps,
+      Option.map (fun (v,lo,hi,p) -> v,lo,hi,t p) pfam,w,b)
   | x -> x
 
 let rec shift_syn (base : idx) (above : int) (p : prog) : prog =

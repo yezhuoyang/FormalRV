@@ -2,7 +2,30 @@
 
 [Resource audit](../README.md) · [Hardware inputs](../Inputs/Hardware/README.md)
 
-The standard compiler now lowers an actual GB254 declared Z0 sparse measurement
+The complete actual `mzDescending` helper now passes the System checks with
+fourteen GB254 residue protocols, using the shared OCaml compiler and the
+existing fixture machine. The diagnostic preserves the parsed helper and its
+symbolic loop, all source stores and measured resets. It has 3,962 checked
+physical extraction rows, 42 proved decode-band readiness obligations and
+101 proved allocation separations, with no C5 or C1 capacity residual. The
+fixture schedule is 8,841,400 ns. Its diagnostic caller and fixture services
+are specified in the [validation record](../Reports/Validation.md); this is
+not the full paper's source or machine result.
+
+The independent OCaml VM also accepts the complete helper diagnostic listing
+with required contracts and full resource validation: **819 qubits** and
+**8,841,400 ns** as upper bounds, with the fixture's explicit `maintenance none`.
+Its record and routing diagnostics are zero. This is a full-stack component
+result using the actual helper, not a whole-paper result.
+
+Native lowering now reserves the full-cycle syndrome width before allocating
+loop frames and call summaries. Complete finite residue dispatch reuses the
+existing System `Cases` representation, with one maximum-width workspace.
+The original zero/one-trip QEC arms and each graph protocol remain unchanged.
+Incomplete partitions, selected factors, live dummy binders and unclosed
+windows do not take this path. Existing syntax suffices for this component.
+
+The earlier standard compiler run lowers an actual GB254 declared Z0 sparse measurement
 from QPPM through QEC to System, passing the existing C2/L3/C4/C6 checks. The
 `pinnacle_code_cases.exe --providers` run passes in 3.39 seconds, including
 roundtrip checks for all 28 declared single-X/Z providers. This exercises the
@@ -10,12 +33,23 @@ production compiler with an existing fixture machine; it does not supply the
 paper's machine services or establish a full-program resource result. The full
 paper still has no admitted `.sysprog` or resource VM verdict.
 
+The latest complete-source run also succeeds: **eight native source
+measurements become 112 exact residue arms**, alongside the existing 65 graph
+sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
+emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
+the shared surgery certificate accepts all 54 gadgets and 56 declarations.
+These are static source/body counts, not execution counts. Eight other units
+retain their widened serial bodies because a private record read cannot yet
+be proved separate from the replaced outcome band. The complete source still
+uses one code family, retains 580 layout obligations and has no full-program
+System/VM admission. The successful helper VM result above has its own scope.
+
 The complete-source compiler run at `3464e518` also succeeds with the new
 catalog and `--opt merge-windows`: 65 exact sparse-provider sites across nine
 helpers and 1,766 residual serial merge sites. The 41,022,075-byte QEC diagnostic
 passes parser readback in 510.3209236 seconds. The shared surgery admission
 checker also accepts all 54 gadgets and 56 declarations. This is static QEC coverage;
-only the dedicated actual-seed case above was run through System. The complete
+the actual readout helper and dedicated seed case were run through System. The complete
 source retains generic measurements and uses one code family, with 580 layout
 obligations. No full System/VM claim follows from this successful QEC run.
 
@@ -87,7 +121,7 @@ and an intervening use before split. See the [validation record](../Reports/Vali
 
 This production integration covers the selected single-seed measurement shape.
 It does not establish the full Pinnacle source's family placement, symbolic
-measurement dispatch, composite/bridged measurements, maintained memory or
+dispatch beyond the measured readout shape, composite/bridged measurements, maintained memory or
 resident magic-engine schedule. The most recent full bank-layout run precedes
 this provider integration and still refuses a selected address in `pnLoop1`;
 its outcome is retained in [DirectCompiler.log](../Reports/DirectCompiler.log).
