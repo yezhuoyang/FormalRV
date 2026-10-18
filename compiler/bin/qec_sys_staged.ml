@@ -11,9 +11,38 @@
    (`--canonical-machine` prints that form of `--machine M` and exits); `--budgets FILE`
    gives requirements, one `<gadget or program> <field> <value>` per line, each checked
    against the derived contract after scheduling (derived above budget: refused) and read by
-   nothing before; `--report FILE` writes what was derived as JSON. *)
+   nothing before; `--report FILE` writes what was derived as JSON, and for a refused compile
+   the record a refused machine point keeps (`"status": "REFUSED"`, the refusal, the inputs' md5). *)
 
 open Formalrv_compile
+
+(* --report FILE on a refused compile: the record a refused machine point keeps
+   (docs/design/PROGRAM_STAGE_FOLDERS.md, "Machine points"): the status, the refusal and the md5 of the
+   machine and point inputs, as the report of a compile names them; no listing is written.  Only a
+   refusal (`Sysc_ir.Refused`) writes it, never an unexpected exception. *)
+let refusal_report (message : string) : unit =
+  let args = Array.to_list Sys.argv in
+  let get flag = let rec go = function
+      | f :: v :: _ when f = flag -> Some v
+      | _ :: rest -> go rest
+      | [] -> None in go args in
+  match get "--report" with
+  | None -> ()
+  | Some path ->
+      let md5 p = try Some (Digest.to_hex (Digest.string (Artifact_io.read_file p))) with _ -> None in
+      let str = function Some x -> "\"" ^ x ^ "\"" | None -> "null" in
+      let escape s =
+        let b = Buffer.create (String.length s + 8) in
+        String.iter (fun c -> match c with
+          | '"' -> Buffer.add_string b "\\\""
+          | '\\' -> Buffer.add_string b "\\\\"
+          | c when Char.code c < 0x20 -> Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
+          | c -> Buffer.add_char b c) s;
+        Buffer.contents b in
+      let doc = Printf.sprintf "{\"status\": \"REFUSED\", \"message\": \"%s\", \"machine_md5\": %s, \"point_md5\": %s}%s"
+          (escape message) (str (Option.bind (get "--machine") md5)) (str (Option.bind (get "--point") md5))
+          (String.make 1 (Char.chr 10)) in
+      (try let oc = open_out_bin path in output_string oc doc; close_out oc with Sys_error _ -> ())
 
 let () =
   Printexc.record_backtrace (Sys.getenv_opt "SYSC_BACKTRACE" = Some "1");
@@ -157,7 +186,7 @@ let () =
      | None -> ());
     Printf.printf "Compiled %s -> %s (staged). VM admission and Lean certification are separate checks.\n" source target
   with
-  | Sysc_ir.Refused m -> Printf.eprintf "staged compilation refused: %s\n" m; exit 1
+  | Sysc_ir.Refused m -> Printf.eprintf "staged compilation refused: %s\n" m; refusal_report m; exit 1
   | e ->
       (* SYSC_BACKTRACE=1: where an unexpected exception (a stack overflow) came from *)
       let trace = Printexc.get_backtrace () in
