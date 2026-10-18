@@ -1,153 +1,59 @@
 # Pinnacle: resource audit milestone
 
 **Full-stack implementation milestone completion: 37.5% (3/8), as of
-18 October 2026.** See the [shared completion rubric and remaining milestones](Reports/Validation.md#completion-percentage).
+18 October 2026; change: 0 percentage points.** See the [shared completion rubric and remaining milestones](Reports/Validation.md#completion-percentage).
 This is the overall audit status, not this component's proof coverage or a time estimate.
 
 [Paper guide](../README.md) · [Current validation](Reports/Validation.md) · [Initial equation report](Reports/FirstMilestone.md)
 
-The actual `mzDescending` readout helper now passes the shared OCaml compiler
-through System with fourteen exact GB254 residue protocols. The parsed helper
-retains its complete symbolic loop, returned outcomes and measured resets.
-The existing diagnostic caller and fixture machine give 3,962 checked physical
-rows, 42 proved decode-band readiness obligations and 101 proved allocation
-separations, with no C5/C1 residual. This exercises the language through the
-physical schedule; the [validation record](Reports/Validation.md) states its
-component scope and the missing full-paper inputs. No new syntax was added.
+The complete authored serial source compiles through the existing OCaml logical
+and QEC compilers. The installed logical stage remains the four-T Jones
+implementation; experimental architecture variants stay in scratch until their
+paper obligations are discharged. No new language syntax has been added.
 
-The independent OCaml VM also accepts the complete helper diagnostic listing
-with required contracts and full resource validation: **819 qubits** and
-**8,841,400 ns** as upper bounds, with the fixture's explicit `maintenance none`.
-Its record and routing diagnostics are zero. This is a full-stack component
-result using the actual helper, not a whole-paper result.
+The installed-source single-family baseline has **942 native measurement sites**
+and **889 residual serial merges**, 54 gadgets and 53,966,266 output bytes.
+These are static body counts, including one count per dispatch rather than
+its fourteen arms. Parser readback and the shared surgery admission pass;
+580 layout obligations, source-contract projection gaps and full-paper
+System/VM admission remain open. The banked retry completes with exit 1 after 2314.233 seconds: the reachable
+Jones helper cannot assign `jB` to one family. It emits no banked QEC. Exact
+receipts are recorded in [Validation.md](Reports/Validation.md) and
+[DirectCompiler.log](Reports/DirectCompiler.log).
 
-The unchanged `cxCascade` helper now also passes the standard compiler and
-independent resource VM. Three private logical-ancilla singleton readouts use
-the sparse provider and share one checked 283-row extraction unit; its three
-joint measurements remain serial canonical merges. For the explicit
-two-trip, two-block diagnostic caller, the fixture bounds are **1,073 qubits**
-and **8,508,500 ns**, with zero record/routing diagnostics. The test adds an
-explicit `factory_y` contract to supply the helper's actual Y preparations;
-those services are regression assumptions, not paper inputs. The
-[validation record](Reports/Validation.md) gives the exact caller, service
-contract, remaining commutation side condition and scope.
+A new opt-in `prepare_mapped_qppm --jones --pbc` path reuses the existing signed
+Clifford-frame transport, external CCZ protocol and scoped synthesis policy.
+It generates the complete authored source in 67.796 seconds: four exact Jones
+calls are externalized, and two symbolic rotations use ordered synthesis
+words on private ancillas. The resulting logical stage is 6,604,678 bytes.
+It still contains 850 Q-only and three additional mixed Q/Anc quarter
+capsules; eight emitted bodies still reference the original Jones helper.
+These inventories cover emitted bodies, not executed gates. The original
+synthesis/truncation error budget remains an obligation; primitive expansion
+is not an exact-rotation certificate. This is partial PBC implementation,
+not full Clifford elimination, packing or an admitted physical schedule.
 
-The current private-readout extension compiles the complete source with **942
-native measurement sites**: 51 dispatched sites produce 714 residue arms and
-891 fixed singleton sites use the existing exact providers. This includes the
-65 sites previously handled by the top-level postpass; they are not additional
-sites. Serial merges decrease from 1,715 to **889**. These are static body
-counts, not executed RSA operations. Compilation and parser readback pass in
-298.3449255 seconds and produce 53,966,266 bytes. The existing surgery admission
-accepts all 54 gadgets and 56 declarations in 13.3931622 seconds. The
-single-family assignment, 580 layout obligations, source predicate projection
-gaps and missing full-paper System/VM result remain explicit. The generated
-diagnostic stays in scratch.
+That complete PBC variant also passes standard QEC generation and surgery
+admission: **53 gadgets, 84,154,159 bytes**, in 308.958 seconds plus 14.083
+seconds for admission. It has 1,089 static native sites, 1,034 serial merges
+and 588 layout obligations. This uses one data family and remains in scratch;
+its changed body inventory cannot be compared as executed resource coverage
+with the installed-source baseline. Full System and resource-VM admission
+remain open.
 
-The preceding complete-source run at `31f32476` passes with **51 native measurement
-sites and 714 exact residue arms**, up from 8 sites and 112 arms at the previous
-checkpoint. The existing top-level pass also retains 65 authored graph sites;
-residual serial merge sites fall from 1,758 to **1,715**. These are static
-lowered-body counts, not executed RSA operations. Standard compilation and
-parser readback finish in 553.2501847 seconds, producing 54,752,123 bytes.
-The shared surgery certificate accepts all 54 gadgets and 56 declarations in
-8.9860848 seconds. The source still uses the single-family assignment and
-retains 580 layout obligations, 48 gadgets carrying requirements, two symbolic
-rotation requests and the known source-predicate projection gaps. The mixed
-QEC stays in scratch; it is not a complete paper-faithful System/VM result.
-The exact commands and fingerprints are in [DirectCompiler.log](Reports/DirectCompiler.log).
+Two actual source helpers have complete compiler-to-VM component results:
 
-The preceding complete-source run at `9b5ad387` succeeds: **eight native source
-measurements become 112 exact residue arms**, alongside the existing 65 graph
-sites. Serial merge sites fall from 1,766 to **1,758**. The standard compiler
-emits 41,209,689 bytes in 535.8556171 seconds with parser readback and exit 0;
-the shared surgery certificate accepts all 54 gadgets and 56 declarations.
-These are static source/body counts, not execution counts. At that checkpoint, eight other units
-retained widened serial bodies because private record reads could not be
-proved separate from replaced outcome bands. Early provider selection replaces that postprocessing restriction; the
-current complete-source coverage above records the resulting improvement. The complete source still
-uses one code family, retains 580 layout obligations and has no full-program
-System/VM admission. The successful helper VM result above has its own scope.
+| Actual helper | Explicit fixture | VM upper bounds |
+|---|---|---|
+| `mzDescending` | Full symbolic readout loop, all fourteen GB254 residues; test machine, `maintenance none` | 819 qubits; 8,841,400 ns |
+| `cxCascade` | Two-trip, two-block caller; three sparse singleton readouts, three serial joint measurements; test `factory_y`, `maintenance none` | 1,073 qubits; 8,508,500 ns |
 
-The preceding standard OCaml compiler run selects **65 exact sparse-provider sites**
-from the complete installed Pinnacle QPPM source. At `3464e518`, the existing
-`--requires --entry-contract --opt synth-rotations --opt merge-windows` path
-with the extended GB254 catalog produces a 41,022,075-byte QEC diagnostic in
-510.3209236 seconds, with parser readback and exit 0. There are 54 gadgets:
-48 original, one entry wrapper and five synthesis items. The selected sites
-span nine helpers; **1,766 serial merge sites remain**. These are static source
-sites, not execution counts. The [direct compiler receipt](Reports/DirectCompiler.log)
-records the invocation, per-helper counts, hashes and residual limitations.
-The shared surgery admission checker also accepts the full generated file
-(54 gadgets, 56 declarations); full System scheduling remains open.
-
-This run uses the single-family assignment and retains 580 layout obligations.
-It is partial sparse coverage of the whole source, not a paper-faithful complete
-QEC/System listing or VM result. The earlier codes-only diagnostic is
-40,947,470 bytes and uses generic canonical protocols throughout.
-
-The current bank-layout run at `691ee675` completes family cloning, call-site
-fact inference and final family placement. Exact call-site result reuse cuts
-the first placement pass from 205.485 to 82.344 CPU seconds; subsequent fixed
-point rounds report 0.000 CPU seconds at the profiler's resolution. Total
-cloning is 240.594 CPU seconds, site facts 33.390 and final placement 72.719.
-The remaining delay is after placement; the current markers do not distinguish
-selection from resolve/allocation. The run was explicitly stopped after
-924.2308484 wall seconds, without QEC. This is an incomplete bounded run,
-not a compiler refusal, successful banked artifact or paper resource verdict.
-No native graph selection was enabled for this separate layout diagnostic.
-The successful 942-site single-family result and helper VM receipts retain
-their separate scopes.
-
-The affine-fact bank-layout retry used the source-grounded Memory/Processing
-layout, public `w1=7`, entry/synthesis options and `--opt clone-by-value`.
-It reached 91 source gadgets and family-aware lowering, then was stopped after
-2716.7121179 seconds (45 minutes) without producing QEC. This is a deliberately
-bounded execution attempt, not a compiler refusal or a successful banked result.
-The exact selector now passes with all 76 source facts; complete banked
-compilation remains unestablished, with compile time an open practical issue.
-This run did not enable native graph selection; the successful 51-site
-single-family result above is a separate run.
-
-The previous memory/processing-layout attempt at `53467af1` uses the source-grounded
-[memory/processing layout](Inputs/README.md), public `w1=7`, the same entry and
-synthesis options, and `--opt clone-by-value`. It reaches 91 gadgets but exits
-1 after 1266.9051819 seconds without QEC. The selected-register address in
-`pnLoop1` remains unresolved in its actual source context, even though the
-exact source operand passes with 15 geometry facts and its three loops. The
-full 76-fact source context exceeded that checkpoint's proof search capability.
-The shared layout resolver now proves this exact selector in its complete
-context by first trying the supplied affine facts with the same checker.
-The full banked compilation is tracked separately from that focused result.
-The earlier single-family output remains a generic diagnostic.
-
-The approved shared compiler integration now supports exact GB254 single X/Z
-sparse providers using existing syntax. All 28 providers round-trip, and actual
-Z0 compiles from QPPM through admitted QEC to System with all 283 extraction
-rows and physical recovery. The existing OCaml harness uses its labeled
-fixture machine. This establishes the production component path; complete
-source coverage, engine sharing, paper services and VM admission remain open.
-See the [System guide](System/README.md) for scope and decoder requirements.
-
-The wrapper carries 59 readable program clauses. It binds semantic `dim` to
-`pnTop + (pnTop + pnRecords)`, the parsed QPPM `q+c` logical contract width;
-this is not physical qubit capacity, and original gadget dimension scopes
-remain unchanged. Two rotation requests over one axis use five item gadgets
-from the existing certified Clifford+T word policy at depths 1–32; deeper
-requests have empty words under that policy. The System walker consumes these
-items. The `ppmrot` requests remain in QEC, so this is not a claim that rotations
-have disappeared or that the full algorithm's approximation bound is proved.
-
-That complete-source output remains a diagnostic in
-`compiler/_scratch/audit-continuation-20261017/PinnacleSparseCoverage254.qec`.
-Its residual serial sites use generic `canonical_product` merges with
-`distance=unclaimed`; it retains
-580 layout obligations and two `ppmrot` sites, and does not cover all sparse
-measurements or the shared engine. Requirements outside
-the QEC precondition language remain explicit projection gaps. The full
-architecture, machine inputs and complete source-contract transport remain
-open. This is full-source compiler
-coverage, not a paper-faithful QEC/System listing or a resource-VM result.
+Both independent VM runs require contracts and validate resources, with zero
+record/routing diagnostics. Their callers and machine services are explicit
+regression fixtures, not published paper settings. The
+[validation record](Reports/Validation.md) preserves the contracts, hashes,
+remaining commutation obligation and exact scope. The paper's shared engine,
+maintained memory and complete machine services remain separate requirements.
 
 The OCaml implementation in [pinnacle.ml](../../../../compiler/analysis/system_sensitivity/pinnacle.ml) replays the resource equations in Sections V–VI of Pinnacle v2. The generated [AuthorModel.json](Reports/AuthorModel.json) records all parameters and assumptions, a fixed-parameter parallelism sweep, two integer-prime-count conventions, and a serial-only search over the published algorithmic ranges.
 
@@ -176,7 +82,7 @@ The checks cover the five published processing-block sizes, distinct processing/
 
 | Boundary exercised by the actual source | Finding |
 |---|---|
-| Standard full-source QPPM→QEC compilation | Extended GB254 catalog, 54 gadgets and 41,022,075 output bytes; parser readback and exit 0. 65 exact sparse-provider sites across nine helpers; 1,766 serial merge sites, 580 layout obligations and two retained rotation requests remain. Single-family diagnostic stays in scratch |
+| Standard full-source QPPM→QEC compilation | Installed-source single-family baseline: extended GB254 catalog, 54 gadgets and 53,966,266 bytes; parser readback and surgery admission pass. 942 native sites, 889 serial merges and 580 layout obligations remain. Banked and PBC variant outcomes are recorded separately in the validation report |
 | Program contract and rotation synthesis | 59 readable entry clauses; semantic `dim` bound to parsed QPPM `q+c`. Existing synthesis policy supplies five System-consumed items for two requests over one axis, depths 1–32; deeper words are empty. Rich-contract projection gaps and full approximation obligations remain explicit |
 | Serial arithmetic, compact measured lookup and Jones helper | Expressed with existing source and logical syntax |
 | Actual GB code families and sparse measurement | All five code families and 28 GB254 single X/Z providers use existing declarations. Actual Z0 reaches standard QPPM/QEC/System compilation with 283 extraction rows and physical recovery; fixture machine only |

@@ -3,8 +3,8 @@
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 37.5% (3 of 8 complete), as of
-18 October 2026.** This is the initial reporting baseline, using the same eight
-milestones for Pinnacle and Beverland2022. Each completed milestone contributes
+18 October 2026; change since the previous report: 0 percentage points.**
+The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
 This measures delivery milestones, not engineering effort, time remaining,
@@ -17,18 +17,19 @@ Component VM results and equation replay do not close whole-paper milestones.
 |---|---|---|
 | 1. Current parameterized audit source accepted with imports resolved | Complete | Parameterized serial implementation accepted; the optimized paper instance is not yet bound. |
 | 2. Whole authored source compiled reproducibly to logical QPPM | Complete | Complete authored source generated through the existing logical compiler. |
-| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete single-family GB254 diagnostic QEC: 53,966,266 bytes, parser readback and surgery admission passed. Banked QEC is still incomplete. |
-| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial: 942 counted protocol sites use native graphs; 889 remain serial. Bank placement completes, but banked QEC, packing, the shared engine and maintained memory remain open. |
+| 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Installed-source and scoped-PBC single-family GB254 diagnostics pass parser readback and surgery admission; the PBC variant is 84,154,159 bytes. Banked QEC still refuses. |
+| 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial PBC and native protocols are implemented. The PBC variant has 1,089 static native sites and 1,034 serial merges; full frame elimination, bank admission, packing, shared engine and maintained memory remain open. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: concrete optimizer/input tables, machine/factory/error services and remaining source/layout obligations. |
 | 6. Complete paper System schedule generated and admitted | Open | Open: actual-helper fixture schedules exist; no complete paper schedule. |
 | 7. Independent resource VM validates the full-paper listing | Open | Open: two actual helpers pass fixture VM validation; no full-paper listing has been validated. |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: the separate equation replay does not establish a compiler/VM resource comparison. |
 
-Separate compiler-census progress: **51.4% sparse graph selection among counted
+The installed-source single-family diagnostic has **51.4% sparse graph selection among counted
 lowered protocol sites**, calculated as 942 / (942 + 889). The numerator is
 51 dispatched source sites plus 891 fixed sites. Each dispatch counts once;
 the 714 residue arms and earlier 65 postpass sites are not additional sites.
-The denominator counts native graph sites and residual serial merge sites,
+This census belongs to that particular artifact; a cloned banked stage or PBC
+variant has a different denominator. The denominator counts native graph sites and residual serial merge sites,
 without expanding calls or loop trips, and excludes other operation categories.
 This is not a percentage of executed operations or complete physical coverage.
 
@@ -43,7 +44,91 @@ the audit while leaving this coarse percentage unchanged.
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)
 
-The current bank-layout run at `691ee675` completes family cloning, call-site
+### Opt-in PBC variant of the complete authored source
+
+The existing mapped-source driver now accepts `--jones --pbc`. It uses the
+ordinary source checker, map normalization, Jones lowering and resource
+assembler, then reuses signed `Pbc_frame` transport and the external CCZ
+protocol already used by Beverland. Only a unique, exact generated Jones
+helper is eligible. Its three source wires must be proved distinct; the
+Toffoli interface uses Z/Z/X axes. Aliasing, changed or duplicate helpers,
+unsupported mappings and unknown call interfaces remain explicit boundaries.
+No source syntax or new evaluator was introduced; the default logical stage
+is byte-identical.
+
+The complete scoped logical generation succeeds in **67.7956091 seconds**:
+169 mapped calls, 1,863 visited source nodes, 52 emitted gadgets and
+6,604,678 output bytes. Four exact Jones calls are externalized and two
+symbolic rotations use the existing ordered synthesis words on private
+ancillas. The generated stage has MD5 `f9e9a3a2f4dd5f4395844e94fd81c039`
+and SHA256
+`cf07b0363749c2fb4775d00e80124a17cb0a4f8fb108d58dd6a0723dfec9c0be`.
+Parser readback and unchanged source-closure checks pass. The canonical
+installed source and QPPM were not changed.
+
+The emitted-body inventory still has **850 Q-only quarter sites in 28 bodies**
+and **three additional mixed Q/Anc quarter capsules touching data**. Eight
+bodies still reference the original Jones helper. These are static inventories,
+not executed gate counts or a complete PBC claim. The mixed inventory broadens
+reporting only; it does not enable ancilla-frame transport. The scoped word
+policy covers depths 1–32 and uses an empty word outside that range. Its
+original quantitative synthesis/truncation error expression remains an
+undischarged obligation, even when the expanded primitive stage reports zero
+`synthEps`. The exact expression is preserved in the direct compiler receipt.
+
+The existing PSSPC harness passes 51,798 checks, including exact-Jones,
+identity-frame, alias, mapping, helper-identity and mixed-inventory cases.
+Default Pinnacle regeneration and Beverland's exact PSSPC stage check pass.
+The focused tests exercise the transformation's admitted scope; they are not
+a full compiler-correctness proof, physical packing result or resource verdict.
+
+The complete scoped PBC stage also **passes standard native-QEC generation and
+whole-file surgery admission**. With GB254 distance 16, public `w1=7`, the
+extended code catalog, `--requires --entry-contract --opt synth-rotations
+--opt merge-windows`, and a single data family, preparation exits 0 in
+**308.9582963 seconds**. Parser readback precedes writing **84,154,159 bytes**;
+MD5 `9020aa1cbbc6bd0bc748d7ce836e506e`, SHA256
+`61cd54af430533cc3f19376d00ac5d178554eda1665c381b6fad322f5a16766b`.
+Existing `surgery_certificate.exe --qec` accepts all **53 gadgets and 56 surgery
+declarations** in 14.0828746 seconds.
+
+Native selection reports **1,089 source sites**: 49 dispatched sites with 686
+residue arms and 1,040 fixed singleton sites. There are **1,034 residual serial
+merge sites**, with no additional exact postpass sites. The source-derived
+PBC variant has a different static-body denominator from the earlier 942/889
+installed-source diagnostic; these numbers do not show a dynamic resource
+improvement. The entry carries 59 readable clauses, 48 gadgets carry
+requirements, and **588 layout obligations** remain. The synthesis prepass
+finds zero remaining rotation requests because the scoped words are already
+present. It does not discharge the original source error budget or the rich
+source-predicate projection gaps.
+
+The artifact remains in scratch as `PinnaclePBCScopedNative254.qec`. It is a
+complete-source single-family diagnostic, not the banked paper implementation,
+an installed full QEC stage, or a full System/VM result.
+
+### Final banked/native outcome at `2968e818`
+
+The bank-layout run now reaches an actual terminal result: **exit 1 after
+2314.2329511 seconds, without QEC**. It uses the source-grounded
+Memory/Processing layout, public `w1=7`, the extended sparse-provider catalog,
+entry and synthesis options, `clone-by-value` and `merge-windows`. The frozen
+binary includes scoped successful family-resolution reuse; the later
+`7044787f` move of that reuse before address conversion is not in this binary.
+
+Two selection/record-retention attempts complete. The final refusal follows
+`qecEntryContract0 -> pnAllPrimes -> pnPrimeStep -> pnLoop1 -> jonesFourT`:
+**the compiler cannot establish a single code family for wire `jB`** in the
+reachable generic Jones helper. This is the current full-source refusal;
+the earlier focused `pnLoop1` selector success does not imply that all callee
+operands are placed. Selection can preserve an unresolved operand for later
+refusal, so phase completion was not admission. The process completed
+naturally, without a time-budget stop. No banked surgery admission, System
+listing or VM result was produced.
+
+### Earlier compiler and component evidence
+
+The preceding bank-layout run at `691ee675` completes family cloning, call-site
 fact inference and final family placement. Exact call-site result reuse cuts
 the first placement pass from 205.485 to 82.344 CPU seconds; subsequent fixed
 point rounds report 0.000 CPU seconds at the profiler's resolution. Total

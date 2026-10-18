@@ -4,10 +4,14 @@ open Formalrv_compile
 open Prog
 
 let () = try
-  let source,target,jones=match Array.to_list Sys.argv with
-    | [_;source;"-o";target] -> source,target,false
-    | [_;source;"--jones";"-o";target] -> source,target,true
-    | _ -> failwith "usage: prepare_mapped_qppm SOURCE.prog [--jones] -o OUTPUT.qppm" in
+  let source=ref "" and target=ref "" and jones=ref false and pbc=ref false in
+  Arg.parse ["--jones",Arg.Set jones,"use the existing four-T Jones helper";
+    "--pbc",Arg.Set pbc,"transport generated Clifford frames and externalize exact Jones calls (requires --jones)";
+    "-o",Arg.Set_string target,"generated QPPM output"]
+    (fun path->if !source<>"" then failwith "exactly one source is required" else source:=path)
+    "prepare_mapped_qppm SOURCE.prog [--jones [--pbc]] -o OUTPUT.qppm";
+  let source,target,jones,pbc= !source,!target,!jones,!pbc in
+  if pbc && not jones then failwith "--pbc requires --jones";
   if not(Filename.check_suffix source ".prog" && Filename.check_suffix target ".qppm")
   then failwith "expected .prog source and .qppm output";
   let source_before=Artifact_io.read_file source in
@@ -37,12 +41,47 @@ let () = try
     let p=List.hd f.fprograms in
     Progc.assemble f (String.split_on_char '\n' expanded) gs
       (compile p.pbody) p.pqubits p.precords p.pname in
+  let contents=if not pbc then contents else begin
+    let result=Beverland_psspc.transform ~jones_synthesis:true ~scoped_synthesis:true
+      ~preconditions:(Requires.of_qppm_text contents) (Qppm_parse.parse_file contents) in
+    let gs=List.map(fun g->Progc.{qname=g.Qppm_ast.gname;qparams=g.gparams;qbody=g.gbody})
+      result.transformed.gadgets in
+    let p=List.hd f.fprograms in
+    let contents=Progc.assemble f (String.split_on_char '\n' expanded) gs
+      (Option.value ~default:Qppm_ast.Nop result.transformed.prog_body)
+      p.pqubits p.precords p.pname in
+    Printf.printf "PBC: externalized %d exact Jones calls; delegated %d T sites and %d symbolic rotations.\n"
+      result.jones_sites result.delegated_sites result.synthesis_sites;
+    Printf.printf "PBC: %d Q-only quarter sites remain in %d bodies; %d generated/source gadgets.\n"
+      (Beverland_psspc.remaining_quarters result) (List.length result.remaining)
+      (List.length result.transformed.gadgets);
+    List.iter(fun(name,n)->Printf.printf "  quarters %s: %d\n" name n)result.remaining;
+    List.iter(fun(name,rows)->List.iter(fun(why,n)->Printf.printf "  boundary %s / %s: %d\n" name why n)rows)
+      result.boundaries_by_body;
+    let bodies=Option.to_list result.transformed.prog_body @
+      List.map(fun g->g.Qppm_ast.gbody)result.transformed.gadgets in
+    let mixed=List.fold_left(fun count body->count+
+      Pbc_frame.data_quarters ~include_mixed:true body-Pbc_frame.data_quarters body) 0
+      bodies in
+    let retained=List.length(List.filter(fun body->Qppm_call_scope.Names.mem
+      Jones_toffoli.helper_name (Qppm_call_scope.callees body))bodies) in
+    Printf.printf "PBC: %d additional mixed Q/Anc quarter capsules touch data. Inventories cover all emitted bodies, not dynamic counts.\n" mixed;
+    Printf.printf "PBC: original Jones helper remains referenced by %d emitted bodies.\n" retained;
+    Printf.printf "Original source synthesis error expression: %s\n"
+      (Prog.pretty(Beverland_psspc.source_synthesis_error result.source));
+    Printf.printf "Symbolic synthesis uses the existing scoped word policy at depths 1..32; depth 0 and larger depths use its empty word. The source approximation/truncation error budget remains an obligation.\n";
+    Printf.printf "Zero synthEps on expanded primitive bodies does not discharge the original expression above or its approximation/truncation budget.\n";
+    Printf.printf "This is not a complete PBC, packing, or physical schedule certificate.\n";
+    contents
+  end in
   Printf.eprintf "Compiled %d bytes; checking generated syntax and unchanged source.\n%!"
     (String.length contents);
   ignore(Qppm_parse.parse_file contents);
   if Progc.load_prog source<>expanded then failwith "source include closure changed";
   Artifact_io.replace_if_unchanged ~source_path:source ~source_before
     ~target_path:target ~target_before ~contents ();
+  if pbc then Printf.printf "Generated QPPM: %d bytes; MD5 %s.\n"
+    (String.length contents) (Verification_scope.digest contents);
   Printf.printf "Prepared %s: %d mapped calls inlined (%d visited nodes).\n"
     target report.inlined_calls report.visited_nodes;
   if jones then Printf.printf

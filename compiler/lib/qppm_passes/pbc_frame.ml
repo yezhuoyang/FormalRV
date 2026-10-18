@@ -130,13 +130,14 @@ let identity ?(distinct=[]) ?(bounds=[]) frame =
   pauli_frame ~distinct ~bounds frame=Some []
 
 (* Reuse R1's existing quarter recognizer. Require the generated private M
-   records and unselected data axes; no ancilla frame may cross preparation. *)
-let take_quarter p =
+   records and unselected data axes; no ancilla frame may cross preparation.
+   The inventory may opt into ancilla axes; transformation callers never do. *)
+let take_quarter ?(data_only=true) p =
   match Rules1.spine_take 5 p with
   | Some ((PrepMagic(YPlus,_)::MeasP(fs,r0)::MeasP(_,r1)::_ as five),rest)
       when List.length fs>=2 && r0.creg=M && r1.creg=M ->
       let axis=List.filteri (fun i _ -> i<List.length fs-1) fs in
-      if not (List.for_all (fun f -> f.reg=Q && f.sel=None) axis)
+      if not (List.for_all (fun f -> (not data_only || f.reg=Q) && f.sel=None) axis)
          || not (Rules1.quarter_items axis false five) then None
       else begin
         match Rules1.spine_take 1 rest with
@@ -387,13 +388,15 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
 
 (* This is a syntactic remainder inventory, not a gate-count estimate. A strict
    PSSPC consumer must refuse any data quarter that remains, including adaptive
-   corrections. Ancilla synthesis Cliffords have a different paper assumption. *)
-let rec data_quarters body =
+   corrections. The default retains the existing all-Q scope; include_mixed
+   also counts Q/Anc axes touching data, never pure ancilla synthesis. *)
+let rec data_quarters ?(include_mixed=false) body =
+  let count=data_quarters ~include_mixed in
   let body=Passes.flat body in
-  match take_quarter body with
-  | Some(_,rest) -> 1+data_quarters rest
+  match take_quarter ~data_only:(not include_mixed) body with
+  | Some(q,rest) -> (if List.exists(fun f->f.reg=Q)q.rotation.raxis then 1 else 0)+count rest
   | None -> match body with
-    | App(a,b) | Ite(_,a,b) -> data_quarters a+data_quarters b
+    | App(a,b) | Ite(_,a,b) -> count a+count b
     | Cond(_,b) | CondNot(_,b) | ForRange(_,_,_,b) | ForRangeH(_,_,_,b)
-    | ForRangeDown(_,_,b) | Embed(_,b) -> data_quarters b
+    | ForRangeDown(_,_,b) | Embed(_,b) -> count b
     | _ -> 0

@@ -75,16 +75,26 @@ five call-site facts for that cascade clone. The shared division fold passes
 the previously reported fixed selector, but the complete run exits 1 after
 767.1283806 seconds without QEC at another `pnLoop1` address. Its selector uses
 `t = sum(r=1..16, 1 - (i % 2^r))`, with natural subtraction, to choose among
-`pnR+t`, `pnB+t-7` and `pnA+t-13`. That symbolic family resolution remains
-unestablished; this is progress to a new refusal, not admission of the whole
-cascade or banked program. The exact command and raw output are retained in
+`pnR+t`, `pnB+t-7` and `pnA+t-13`. That checkpoint did not establish symbolic family resolution; it advanced
+to a new refusal without admitting the complete cascade or banked program. The exact command and raw output are retained in
 the existing [compiler receipt](../Reports/DirectCompiler.log).
 
 The subsequent `53467af1` retry exits 1 after 1266.9051819 seconds with no
 QEC and the same `pnLoop1` selector refusal. A focused selector test passes
-with explicit hypotheses; the full-source context still does not. This run
+with explicit hypotheses; the full-source context did not pass at that checkpoint. This run
 used the previous 57,932-byte codes-only catalog, before the sparse providers
 were installed. Its fingerprint is retained in the compiler receipt.
+
+The later shared resolver proves this exact selector with all 76 supplied
+source facts as well as the smaller geometry-only context. That focused result
+does not admit the whole program. Current full-source bank-layout outcomes,
+including record-retention retries and final refusals or artifacts, are
+reported in [Validation.md](../Reports/Validation.md) and the direct receipt.
+Selection can preserve an unresolved operand for a later refusal; completing
+that phase alone is not family admission. The completed `2968e818` banked/native
+run exits 1 after 2314.2329511 seconds, without QEC: its reachable generic
+`jonesFourT` helper cannot establish one family for `jB`. The separate successful
+scoped PBC QEC diagnostic uses a single family and does not admit this layout.
 
 This input does not supply physical addresses, memory-port transfers,
 resident engine allocation, a machine contract or a VM result. The selected

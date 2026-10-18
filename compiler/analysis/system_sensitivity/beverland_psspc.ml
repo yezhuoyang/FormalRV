@@ -156,14 +156,20 @@ let delegate_ccz source =
     gbody=external_ccz(List.map(fun qubit->[{qubit=Var qubit;kind=Z;reg=Q;sel=None}])params)}] in
   {source with gadgets=gadgets@helpers;prog_body},!sites
 
-(* Only the exact helper introduced above has this three-axis interface.
+(* Only exact generated helpers are assigned a three-axis interface.
    Variants are memoized by signed Pauli support and use ordinary explicit wire
    parameters; no caller scalar is captured and no private address is moved. *)
-let transport_ccz source =
+let transport_ccz ?(jones_synthesis=false) source =
   let base="psspcExternalCCZ" and params=["psspcCczA";"psspcCczB";"psspcCczC"] in
   let original=List.map(fun qubit->[Ppmc.zq(Var qubit)])params in
   let enabled=List.exists(fun g->g.gname=base && g.gparams=params &&
     Passes.same_modulo_association g.gbody (external_ccz original))source.gadgets in
+  let jones,_=Jones_toffoli.helper () in
+  let jones_enabled=jones_synthesis &&
+    (match List.filter(fun g->g.gname=jones.gname)source.gadgets with
+     | [g] -> g.gparams=jones.gparams &&
+         Passes.same_modulo_association g.gbody jones.gbody
+     | _ -> false) in
   let used=ref(List.fold_left(fun names g->
       Qppm_call_scope.Names.add g.gname
         (Qppm_call_scope.Names.union names (Qppm_call_scope.callees g.gbody)))
@@ -201,7 +207,17 @@ let transport_ccz source =
     Call(name,List.map snd keys,MapId) in
   let transport ~distinct ~bounds ~conjugate = function
     | Call(name,args,MapId) ->
-        (match List.find_opt(fun (_,candidate,arity)->candidate=name && arity=List.length args)!variants with
+        let description=if jones_enabled && name=jones.gname && List.length args=3 then begin
+          (* Jones is a Toffoli: a CCZ in the target's X eigenbasis. Its three
+             input wires must be separated before replacing the actual circuit.
+             The emitted memo intentionally does not contain this source name. *)
+          let axes=List.map(fun qubit->[Ppmc.zq qubit])args in
+          if List.length(Pbc_frame.sites ~distinct ~bounds axes)<>3 then
+            raise(Pbc_frame.Refused "Jones source operands alias");
+          Some([false,[Z,0];false,[Z,1];false,[X,2]],name,3)
+        end else List.find_opt(fun (_,candidate,arity)->
+          candidate=name && arity=List.length args)!variants in
+        (match description with
          | None -> None
          | Some(shape,_,_) ->
              let axes=List.map(fun (negative,axis)->
@@ -209,7 +225,31 @@ let transport_ccz source =
                let sign,axis=conjugate axis in negative<>sign,axis)shape in
              Some(emit ~distinct ~bounds axes))
     | _ -> None in
-  transport,(fun ()->List.rev !generated)
+  (* Identity-frame calls also need external synthesis. Reuse the same registry
+     and scoped facts as frame transport; unsupported calls remain executable.
+     This traversal never specializes a source loop or assumes wire separation. *)
+  let normalize ~distinct ~bounds p =
+    let count=ref 0 in
+    let rec walk distinct bounds = function
+      | Call(name,_,_) as p when jones_enabled && name=jones.gname ->
+          (try match transport ~distinct ~bounds ~conjugate:(fun axis->false,axis) p with
+           | Some p -> incr count;p | None -> p
+           with Pbc_frame.Refused _ -> p)
+      | App(a,b) -> App(walk distinct bounds a,walk distinct bounds b)
+      | Ite(g,a,b) -> Ite(g,
+          walk distinct (Pbc_frame.branch_bounds bounds g true) a,
+          walk distinct (Pbc_frame.branch_bounds bounds g false) b)
+      | ForRange(v,l,h,b) -> ForRange(v,l,h,loop distinct bounds v l h b)
+      | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,loop distinct bounds v l h b)
+      | ForRangeDown(v,h,b) -> ForRangeDown(v,h,loop distinct bounds v (Lit 0) h b)
+      | Cond(s,b) -> Cond(s,walk distinct bounds b)
+      | CondNot(s,b) -> CondNot(s,walk distinct bounds b)
+      | Embed(e,b) -> Embed(e,walk distinct bounds b)
+      | p -> p
+    and loop distinct bounds v l h b =
+      walk (Pbc_frame.unshadowed distinct v) (Pbc_frame.loop_bounds bounds v l h) b in
+    let p=if jones_enabled then walk distinct bounds p else p in p,!count in
+  transport,(fun ()->List.rev !generated),normalize
 
 (* The certified policy can also run inside the helper that owns its target.
    A single symbolic position loop preserves item order. QPPM has no constant
@@ -385,19 +425,24 @@ type result = {
   scoped_synthesis : bool;
   ccz_synthesis : bool;
   ccz_sites : int;
+  jones_sites : int;
   boundaries_by_body : (string * (string * int) list) list;
 }
 
-let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=false) source =
+let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=false)
+    ?(jones_synthesis=false) source =
   let diagonal,ccz_sites=if ccz_synthesis then delegate_ccz source else source,0 in
   let delegation=delegate_t diagonal in
-  let call_transport,ccz_helpers=transport_ccz delegation.delegated in
+  let call_transport,ccz_helpers,normalize_jones=transport_ccz ~jones_synthesis delegation.delegated in
+  let jones_sites=ref 0 in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
   let cumulative=ref Pbc_frame.empty_report and passes=ref [] in
   let body name p =
     let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
     let distinct=Pbc_frame.distinct_from_requires clauses in
     let bounds=Code_layout.facts_of_requires clauses in
+    let p,n=normalize_jones ~distinct ~bounds p in
+    jones_sites:= !jones_sites+n;
     let apply=Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls
       ~call_transport in
     let p,r=apply p in
@@ -432,6 +477,7 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
   let transformed,synthesis_sites=delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body} in
   {source;transformed;frame_report= !report;cumulative_frame_report= !cumulative;
    frame_passes=List.rev !passes;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
+   jones_sites= !jones_sites;
    boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;
    precondition_separations=List.filter_map (fun (name,clauses) ->
@@ -468,12 +514,15 @@ let compile ?(scoped_synthesis=false) ?(ccz_synthesis=false) source_path =
   if Progc.load_prog source_path<>expanded then failwith "source include closure changed";
   result,contents
 
+let source_synthesis_error source =
+  let source_gadgets=List.map(fun g->Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody}) source.gadgets in
+  let source_counts=Ppmc.counts_with (Progc.build_memo source_gadgets)
+    (Option.value ~default:Nop source.prog_body) |> Ppmc.fold_counts in
+  source_counts.synth_eps
+
 let report_json r =
   let frame=r.frame_report in
   let named xs=`Assoc (List.map (fun (name,n) -> name,`Int n) xs) in
-  let source_gadgets=List.map(fun g->Progc.{qname=g.gname;qparams=g.gparams;qbody=g.gbody}) r.source.gadgets in
-  let source_counts=Ppmc.counts_with (Progc.build_memo source_gadgets)
-    (Option.value ~default:Nop r.source.prog_body) |> Ppmc.fold_counts in
   `Assoc [
     "source",`String "https://arxiv.org/html/2211.07629v1#A4";
     "scope",`String "executed compile-time Clifford conjugation on generated program bodies; not full PSSPC, fast-block layout, or VM admission";
@@ -486,7 +535,7 @@ let report_json r =
     "external_ccz_boundary",`String
       "three data/synthesis parity measurements and four T states per recognized CCZ, with all non-Pauli synthesis on private ancillas; this is an executed protocol, not the paper's assumed zero additional synthesis time or a fast-block schedule";
     "certified_word_source_sha256",`String Clifford_t_words.source_sha256;
-    "source_synthesis_error_expression",`String(Prog.pretty source_counts.synth_eps);
+    "source_synthesis_error_expression",`String(Prog.pretty(source_synthesis_error r.source));
     "synthesis_error_boundary",`String
       "the original source error expression remains an undischarged obligation; zero synthEps on expanded primitive bodies is not an exact-rotation certificate or a proof that the retained approximation/truncation budget holds";
     "symbolic_synthesis_resource_contract",`String

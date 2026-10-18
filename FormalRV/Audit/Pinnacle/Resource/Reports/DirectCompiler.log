@@ -5827,7 +5827,7 @@ Exit: -1, explicit owner stop after 1192.7004905 wall seconds; no QEC output. Th
 Reason: the baseline localized per-gadget family-selection cost; the replacement full-source run combines exact-context membership reuse with native graph selection. The duplicate baseline was stopped to focus resources on that run.
 Compiler source at this binary includes the guarded-footprint change and profiling, but not the later membership memo. Native graphs were not selected in this baseline.
 Complete raw profile: compiler/_scratch/audit-continuation-20261017/PinnacleBankGuard254.log
-Completed CPU seconds (not wall-time or end-to-end speedup): clone families 224.109, site facts 31.109, final placement 80.094. Carrying lower bounds 0.000 (828 allocated words); carrying upper bounds 0.000 (36 words). Selection passed the previously refusing pnLoop1 in 35.531, pnForwardStep 155.187, pnResidueForward 65.469, pnReverseStep 267.281, pnResidueReverse 0.000, pnAccumulate 202.985. Stop occurred during pnPrimeStep selection; no claim about later units.
+Completed CPU seconds (not wall-time or end-to-end speedup): clone families 224.109, site facts 31.109, final placement 80.094. Carrying lower bounds 0.000 (828 allocated words); carrying upper bounds 0.000 (36 words). Selection completed pnLoop1 in 35.531, pnForwardStep 155.187, pnResidueForward 65.469, pnReverseStep 267.281, pnResidueReverse 0.000, pnAccumulate 202.985. Stop occurred during pnPrimeStep selection; no claim about later units. Selection completion can retain unmapped operands for later refusal, so these timings do not establish family admission or successful resolution/allocation.
 The lower/upper-bound carrier now checks whether the existing rule can emit a clause before expanding the footprint. Clause eligibility and carried bounds are unchanged.
 The following per-unit memo reuses only successful strict family membership with the same folded absolute wire, ordered loop binders, exact facts, layout and placement. Refusals and default-family paths are not cached; operand axis and selector are attached afterward. No syntax or solver rule changes.
 Existing multicode_layout harness passes: 14 new context/refusal/operand controls plus 39 existing refusal controls; chain=R1 remains on literal-layout fixtures. Logs: compiler/_scratch/audit-continuation-20261017/BankGuardLayoutTests.log and ResolverMemoTests.log. All 10 duplication categories and 7 repository guards pass. No Lean build was rerun for this executable change.
@@ -5841,3 +5841,282 @@ Existing actual-source command: compiler/_build_audit_fullstack_20261018/default
 Exit 0, 8.822 seconds. Geometry facts=15 and complete source-hook facts=76 both prove the actual selector's lower bound, upper bound and Processing family. Raw log: compiler/_scratch/audit-continuation-20261017/ResolverRawMemoSource.log.
 For that one source-derived address, 64 warm selections allocated 1,996 words with CPU below timer resolution; repeating admission/folding alone allocated 848,844 words and took 0.016 CPU seconds. This is a local diagnostic, not whole-program timing or a pipeline-speedup claim.
 The already-running full-source PinnacleBankNativeMemo254 compile uses the earlier 2968e818 implementation (memo lookup after conversion), not this follow-up. Its executable is unchanged; no full-source rerun is inferred from these focused tests.
+
+
+2026-10-18 — Opt-in mapped Jones to PBC: complete logical source, scoped synthesis
+Full-stack milestone completion: 37.5% (3/8), change 0 percentage points. This receipt establishes a complete logical-source transformation and parser readback, not full PBC elimination, physical packing, QEC/System admission or a paper resource result.
+Working directory: C:/Users/yezhu/.codex/worktrees/audit-logical-checkpoint/FormalRV
+Repository HEAD at receipt capture: 7044787fe5aed32ae828141929f231f46177e46b, with the reviewed PBC bridge changes uncommitted. Exact executable and source fingerprints below identify the run rather than attributing those changes to HEAD.
+Build command: opam exec --switch=default -- dune build --root compiler --build-dir _build_audit_fullstack_20261018 -j2 analysis/system_sensitivity/prepare_mapped_qppm.exe
+Build exit: 0. Build log: compiler/_scratch/audit-continuation-20261017/PinnaclePBCScopedBuild.log
+Environment: prepend C:/Users/yezhu/AppData/Local/opam/default/bin and C:/Users/yezhu/AppData/Local/opam/.cygwin/root/bin to PATH; OPAMROOT=C:/Users/yezhu/AppData/Local/opam; OPAM_SWITCH_PREFIX=C:/Users/yezhu/AppData/Local/opam/default; CAML_LD_LIBRARY_PATH=C:/Users/yezhu/AppData/Local/opam/default/lib/stublibs;C:/Users/yezhu/AppData/Local/opam/default/lib/ocaml/stublibs;C:/Users/yezhu/AppData/Local/opam/default/lib/ocaml
+Generation command: compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/Pinnacle/Pinnacle.prog --jones --pbc -o compiler/_scratch/audit-continuation-20261017/PinnaclePBC.qppm
+Exit: 0; elapsed wall seconds: 67.7956091 (67.796 rounded). The driver checked the generated syntax, unchanged authored source and unchanged expanded include closure before writing through Artifact_io. Output remained in scratch; installed source and canonical QPPM were untouched.
+compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/prepare_mapped_qppm.exe: 13737264 bytes; MD5 c21579b9a5f532cef6839d6af050b321; SHA256 f65be69a2583f78d85306293eefe8746f4c36fe260d57c7d5a90c20a03fed776
+FormalRV/Audit/Pinnacle/Pinnacle.prog: 18432 bytes; MD5 44359e0f9861079ebecd83c0919baa3b; SHA256 33cf63112ac9139883f1b41db5a9c960ddf7c8ff76a2da4ae9d2750994d57edc
+FormalRV/Audit/Pinnacle/Pinnacle.qppm: 5001542 bytes; MD5 2a5fda53f06922e0aae5488e36bec4f3; SHA256 229b707dd208de510946da32f865cde12718a49dc97b06fd6f9753fae886d9bd
+compiler/_scratch/audit-continuation-20261017/PinnaclePBC.qppm: 6604678 bytes; MD5 f9e9a3a2f4dd5f4395844e94fd81c039; SHA256 cf07b0363749c2fb4775d00e80124a17cb0a4f8fb108d58dd6a0723dfec9c0be
+The shared program reader supplied joined stage bytes for the three program fingerprints. The authored source fingerprint is not an expanded-closure digest; the closure was separately checked unchanged by the driver.
+The new option composes the existing mapped source/Jones compiler with Beverland_psspc.transform and scoped synthesis. Exact unique Jones helper recognition uses Z(control A), Z(control B), X(target), with original three-wire separation proved from existing scoped facts. Unproved aliases, changed/duplicate declarations, wrong arity and nonidentity placement remain unchanged. Loop shadowing discards inherited binder facts. The registry reserves declared and unresolved call names and retains the existing signed-axis transport and private record allocation.
+Current scoped result: 169 mapped calls inlined, 1,863 source nodes; 4 exact Jones calls externalized; 0 separate T sites and 2 symbolic rotations delegated; 52 emitted source/generated gadgets. There are 850 Q-only quarter sites across 28 bodies and 3 additional mixed Q/Anc quarter capsules touching data. Eight emitted bodies still reference the original Jones helper. These are syntactic inventories of all emitted declarations, not reachable-only or dynamic gate counts. All residual body counts and materialization boundaries appear in the raw output below.
+Symbolic synthesis executes the existing scoped word policy for depths 1..32; depth 0 and larger depths use its empty word. The source approximation/truncation error budget remains an obligation. No reaction, decoder, routing, factory or other machine input is invented. Full PBC elimination, resident magic-engine scheduling, bank/transfer mapping and physical packing remain open.
+Default-output review: the new transform and scoped synthesis are only entered with --pbc, which requires --jones. Jones recognition defaults off in Beverland_psspc; the new quarter inventory option defaults to the original Q-only rule, and no execution pass enables ancilla-frame transport. The ordinary mapped/Jones run regenerated the canonical Pinnacle QPPM exactly: 5,001,542 bytes, MD5 2a5fda53f06922e0aae5488e36bec4f3. The existing Beverland --materialize-boundaries --scoped-synthesis --external-ccz --check also passed with its current 73-quarter stage unchanged. CLI argument order is now flexible; no unintended generated-output change was found.
+Focused existing harness: 51,798 checks passed, including actual Jones/external Z/Z/X coherent branch agreement, exact recognition and alias/placement/shadowing refusals. Receipt: compiler/_scratch/audit-continuation-20261017/PinnaclePBCTests.log. Default receipt: PinnaclePBCDefault.log; Beverland exact receipt: PinnaclePBCBeverlandCheck.log in the same scratch directory. Final duplication guard passed all 10 categories from 7 guards in 30.5 seconds (PinnaclePBCDuplication.log). No further test or compiler run was performed to assemble this receipt.
+Historical unscoped diagnostic, superseded by the scoped run above: PinnaclePBCGeneration.log recorded exit 0 in 63.8726778 seconds, 5,031,302 bytes, MD5 d8850f2796d438aad704065aec888466, SHA256 77379647b9eda30f8cc12badd6902b2fb4fdee98b6869e912b801b37092362a1. It had the same logical quarter/call inventory but retained delegated rotations on Anc as opaque synthesis requests; it is not the current executable scoped-word artifact. Its scratch output was replaced by the current scoped artifact, while its raw log remains historical evidence.
+Exact current generation stdout/stderr follows (copied without editing):
+Source elaborated; normalizing call placements.
+Normalized 169 calls across 1863 source nodes.
+Source checks passed; compiling logical measurements.
+Compiled 6604678 bytes; checking generated syntax and unchanged source.
+PBC: externalized 4 exact Jones calls; delegated 0 T sites and 2 symbolic rotations.
+PBC: 850 Q-only quarter sites remain in 28 bodies; 52 generated/source gadgets.
+  quarters pplWordFanout: 3
+  quarters pplCompactLookup: 9
+  quarters cxCascade: 3
+  quarters finalCxCascade: 3
+  quarters gGradientPrep: 3
+  quarters gQftMeasure: 6
+  quarters gQftStage: 3
+  quarters gidneyCompare: 13
+  quarters gidneyFirst: 4
+  quarters gidneyInterior: 7
+  quarters gidneyLast: 3
+  quarters gidneyMeasFirstRev: 10
+  quarters gidneyMeasInteriorRev: 13
+  quarters gidneyModAddBackRec: 6
+  quarters mxDescending: 3
+  quarters powerProduct: 6
+  quarters powerProductRelease: 9
+  quarters prepMaskedP: 3
+  quarters pnVentApply: 3
+  quarters pnLoop1: 52
+  quarters pnTailPhase: 6
+  quarters pnForwardStep: 101
+  quarters pnResidueForward: 15
+  quarters pnReverseStep: 147
+  quarters pnAccumulate: 147
+  quarters pnPrimeStep: 160
+  quarters jonesFourT: 5
+  quarters program: 107
+  boundary pplWordFanout / region exit: 1
+  boundary pplCompactLookup / region exit: 2
+  boundary pplCompactLookup / symbolic wire separation is unresolved: 1
+  boundary cxCascade / region exit: 1
+  boundary finalCxCascade / region exit: 1
+  boundary gGradientPrep / region exit: 1
+  boundary gQftMeasure / region exit: 2
+  boundary gQftStage / region exit: 1
+  boundary gidneyCompare / region exit: 3
+  boundary gidneyCompare / symbolic wire separation is unresolved: 1
+  boundary gidneyFirst / region exit: 1
+  boundary gidneyInterior / region exit: 1
+  boundary gidneyLast / region exit: 1
+  boundary gidneyMeasFirstRev / region exit: 1
+  boundary gidneyMeasInteriorRev / region exit: 1
+  boundary gidneyModAddBackRec / region exit: 1
+  boundary gidneyModAddBackRec / call boundary: 1
+  boundary mxDescending / region exit: 1
+  boundary powerProduct / region exit: 1
+  boundary powerProduct / symbolic wire separation is unresolved: 1
+  boundary powerProductRelease / region exit: 2
+  boundary prepMaskedP / region exit: 1
+  boundary pnVentApply / region exit: 1
+  boundary pnLoop1 / symbolic wire separation is unresolved: 9
+  boundary pnLoop1 / region exit: 7
+  boundary pnTailPhase / region exit: 2
+  boundary pnForwardStep / region exit: 13
+  boundary pnForwardStep / symbolic wire separation is unresolved: 18
+  boundary pnResidueForward / region exit: 4
+  boundary pnResidueForward / symbolic wire separation is unresolved: 1
+  boundary pnReverseStep / symbolic wire separation is unresolved: 27
+  boundary pnReverseStep / region exit: 21
+  boundary pnAccumulate / symbolic wire separation is unresolved: 26
+  boundary pnAccumulate / region exit: 21
+  boundary pnAccumulate / call boundary: 1
+  boundary pnPrimeStep / symbolic wire separation is unresolved: 32
+  boundary pnPrimeStep / region exit: 16
+  boundary jonesFourT / region exit: 1
+  boundary jonesFourT / symbolic wire separation is unresolved: 2
+  boundary program / region exit: 15
+  boundary program / symbolic wire separation is unresolved: 18
+PBC: 3 additional mixed Q/Anc quarter capsules touch data. Inventories cover all emitted bodies, not dynamic counts.
+PBC: original Jones helper remains referenced by 8 emitted bodies.
+Symbolic synthesis uses the existing scoped word policy at depths 1..32; depth 0 and larger depths use its empty word. The source approximation/truncation error budget remains an obligation.
+This is not a complete PBC, packing, or physical schedule certificate.
+Generated QPPM: 6604678 bytes; MD5 f9e9a3a2f4dd5f4395844e94fd81c039.
+Prepared compiler/_scratch/audit-continuation-20261017/PinnaclePBC.qppm: 169 mapped calls inlined (1863 visited nodes).
+Jones four-T lowering enabled: prepared helper ancilla and private M records.
+Map normalization has bounded regression checks, not a Lean semantic certificate.
+Exit: 0; elapsed seconds: 67.7956091
+
+End scoped PBC logical-generation receipt.
+
+
+2026-10-18 — Preserve the quantitative synthesis-error obligation (same PBC program bytes)
+Full-stack milestone completion: 37.5% (3/8), change 0 percentage points.
+The source_synthesis_error helper extracts the existing Progc.build_memo / Ppmc.counts_with / Ppmc.fold_counts calculation from Beverland_psspc.report_json; the report and mapped driver now reuse that same calculation. No second evaluator, source transformation, syntax or error rule was introduced. The driver prints the pre-PBC source's exact synthesis-error expression, because assembling expanded primitive bodies can otherwise print zero synthEps without preserving that quantitative provenance in the receipt.
+Working directory and runtime environment: the isolated checkout and OCaml/opam environment recorded in the preceding scoped PBC receipt.
+Build command: opam exec --switch=default -- dune build --root compiler --build-dir _build_audit_fullstack_20261018 -j2 analysis/system_sensitivity/prepare_mapped_qppm.exe analysis/system_sensitivity/prepare_beverland_psspc.exe
+Build exit: 0 (PinnaclePBCProvenanceBuild.log). Neither active prepare_qec executable was rebuilt.
+Current driver SHA256: 39a7d67894788e5223c2f4774d45c8fb9efbf1e1b086f0139c0e0c42574364c4.
+Generation command: compiler/_build_audit_fullstack_20261018/default/analysis/system_sensitivity/prepare_mapped_qppm.exe FormalRV/Audit/Pinnacle/Pinnacle.prog --jones --pbc -o compiler/_scratch/audit-continuation-20261017/PinnaclePBCProvenance.qppm
+Exit: 0; elapsed wall seconds: 74.1278162. The output is a distinct scratch file. Shared-reader byte comparison with the active PinnaclePBC.qppm returned True: both are 6,604,678 bytes, MD5 f9e9a3a2f4dd5f4395844e94fd81c039, SHA256 cf07b0363749c2fb4775d00e80124a17cb0a4f8fb108d58dd6a0723dfec9c0be. The active file, installed source and installed canonical QPPM were not overwritten. All previous logical counts/boundaries therefore remain current; no new QEC, System or VM outcome is asserted by this receipt.
+The exact original error expression appears in the copied stdout below. Its synthEps terms retain the existing policy's approximation/truncation meaning; a primitive output value of zero does not discharge that expression or the paper's total error budget. The quantitative expression is retained as an obligation, not newly proved or admitted.
+Limited default-output check: the rebuilt existing prepare_beverland_psspc command with --materialize-boundaries --scoped-synthesis --external-ccz --check passed against the installed 73-quarter stage. Its entire new scratch report PinnaclePBCProvenanceBeverland.json is byte-identical to prior PinnaclePBCBeverlandCheck.json (Windows fc /b exit 0). Existing report_json fields and values are unchanged. Raw receipt: PinnaclePBCProvenanceBeverland.log. No broad harness or semantic proof was rerun for this extraction.
+Pre-definition duplication guard: all 10 categories / 7 guards passed in 25.2 seconds. Final duplication guard: all 10 categories / 7 guards passed in 36.8 seconds (PinnaclePBCProvenanceDuplication.log). Diff whitespace check clean.
+Exact generation stdout/stderr follows, copied without editing from PinnaclePBCProvenanceGeneration.log:
+Source elaborated; normalizing call placements.
+Normalized 169 calls across 1863 source nodes.
+Source checks passed; compiling logical measurements.
+Compiled 6604678 bytes; checking generated syntax and unchanged source.
+PBC: externalized 4 exact Jones calls; delegated 0 T sites and 2 symbolic rotations.
+PBC: 850 Q-only quarter sites remain in 28 bodies; 52 generated/source gadgets.
+  quarters pplWordFanout: 3
+  quarters pplCompactLookup: 9
+  quarters cxCascade: 3
+  quarters finalCxCascade: 3
+  quarters gGradientPrep: 3
+  quarters gQftMeasure: 6
+  quarters gQftStage: 3
+  quarters gidneyCompare: 13
+  quarters gidneyFirst: 4
+  quarters gidneyInterior: 7
+  quarters gidneyLast: 3
+  quarters gidneyMeasFirstRev: 10
+  quarters gidneyMeasInteriorRev: 13
+  quarters gidneyModAddBackRec: 6
+  quarters mxDescending: 3
+  quarters powerProduct: 6
+  quarters powerProductRelease: 9
+  quarters prepMaskedP: 3
+  quarters pnVentApply: 3
+  quarters pnLoop1: 52
+  quarters pnTailPhase: 6
+  quarters pnForwardStep: 101
+  quarters pnResidueForward: 15
+  quarters pnReverseStep: 147
+  quarters pnAccumulate: 147
+  quarters pnPrimeStep: 160
+  quarters jonesFourT: 5
+  quarters program: 107
+  boundary pplWordFanout / region exit: 1
+  boundary pplCompactLookup / region exit: 2
+  boundary pplCompactLookup / symbolic wire separation is unresolved: 1
+  boundary cxCascade / region exit: 1
+  boundary finalCxCascade / region exit: 1
+  boundary gGradientPrep / region exit: 1
+  boundary gQftMeasure / region exit: 2
+  boundary gQftStage / region exit: 1
+  boundary gidneyCompare / region exit: 3
+  boundary gidneyCompare / symbolic wire separation is unresolved: 1
+  boundary gidneyFirst / region exit: 1
+  boundary gidneyInterior / region exit: 1
+  boundary gidneyLast / region exit: 1
+  boundary gidneyMeasFirstRev / region exit: 1
+  boundary gidneyMeasInteriorRev / region exit: 1
+  boundary gidneyModAddBackRec / region exit: 1
+  boundary gidneyModAddBackRec / call boundary: 1
+  boundary mxDescending / region exit: 1
+  boundary powerProduct / region exit: 1
+  boundary powerProduct / symbolic wire separation is unresolved: 1
+  boundary powerProductRelease / region exit: 2
+  boundary prepMaskedP / region exit: 1
+  boundary pnVentApply / region exit: 1
+  boundary pnLoop1 / symbolic wire separation is unresolved: 9
+  boundary pnLoop1 / region exit: 7
+  boundary pnTailPhase / region exit: 2
+  boundary pnForwardStep / region exit: 13
+  boundary pnForwardStep / symbolic wire separation is unresolved: 18
+  boundary pnResidueForward / region exit: 4
+  boundary pnResidueForward / symbolic wire separation is unresolved: 1
+  boundary pnReverseStep / symbolic wire separation is unresolved: 27
+  boundary pnReverseStep / region exit: 21
+  boundary pnAccumulate / symbolic wire separation is unresolved: 26
+  boundary pnAccumulate / region exit: 21
+  boundary pnAccumulate / call boundary: 1
+  boundary pnPrimeStep / symbolic wire separation is unresolved: 32
+  boundary pnPrimeStep / region exit: 16
+  boundary jonesFourT / region exit: 1
+  boundary jonesFourT / symbolic wire separation is unresolved: 2
+  boundary program / region exit: 15
+  boundary program / symbolic wire separation is unresolved: 18
+PBC: 3 additional mixed Q/Anc quarter capsules touch data. Inventories cover all emitted bodies, not dynamic counts.
+PBC: original Jones helper remains referenced by 8 emitted bodies.
+Original source synthesis error expression: (Σ rv_mapLocal144 < gradBits . synthEps[gradBits-rv_mapLocal144-1+1])
+Symbolic synthesis uses the existing scoped word policy at depths 1..32; depth 0 and larger depths use its empty word. The source approximation/truncation error budget remains an obligation.
+Zero synthEps on expanded primitive bodies does not discharge the original expression above or its approximation/truncation budget.
+This is not a complete PBC, packing, or physical schedule certificate.
+Generated QPPM: 6604678 bytes; MD5 f9e9a3a2f4dd5f4395844e94fd81c039.
+Prepared compiler/_scratch/audit-continuation-20261017/PinnaclePBCProvenance.qppm: 169 mapped calls inlined (1863 visited nodes).
+Jones four-T lowering enabled: prepared helper ancilla and private M records.
+Map normalization has bounded regression checks, not a Lean semantic certificate.
+Exit: 0; elapsed seconds: 74.1278162
+
+Shared-reader byte/hash provenance:
+Shared-reader byte comparison, active PBC versus provenance output: True
+compiler/_scratch/audit-continuation-20261017/PinnaclePBC.qppm 6604678 bytes; MD5 f9e9a3a2f4dd5f4395844e94fd81c039 ; SHA256 cf07b0363749c2fb4775d00e80124a17cb0a4f8fb108d58dd6a0723dfec9c0be
+compiler/_scratch/audit-continuation-20261017/PinnaclePBCProvenance.qppm 6604678 bytes; MD5 f9e9a3a2f4dd5f4395844e94fd81c039 ; SHA256 cf07b0363749c2fb4775d00e80124a17cb0a4f8fb108d58dd6a0723dfec9c0be
+compiler\_build_audit_fullstack_20261018\default\analysis\system_sensitivity\prepare_mapped_qppm.exe SHA256 39a7d67894788e5223c2f4774d45c8fb9efbf1e1b086f0139c0e0c42574364c4
+
+End quantitative synthesis-error provenance receipt.
+
+2026-10-18 final banked/native full-source outcome (compiler 2968e818)
+Completion: 37.5% (3/8), delta 0 percentage points.
+Command, from the isolated repository root, with FORMALRV_PROFILE=1 and FORMALRV_SITE_FACTS_LOG=1:
+compiler/_scratch/audit-continuation-20261017/native_build/default/bin/prepare_qec.exe FormalRV/Audit/Pinnacle/Pinnacle.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --layout FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleGB254.layout --specialize w1=7 --requires --entry-contract --opt synth-rotations --opt clone-by-value --opt merge-windows -o compiler/_scratch/audit-continuation-20261017/PinnacleBankNativeMemo254.qec
+Execution binary SHA256: f0db33e742a092fc4c25d2a7df81456096c6ae7c5c70e3e50091e3a9d5d76e93
+Joined QPPM: 5,001,542 bytes; SHA256 229b707dd208de510946da32f865cde12718a49dc97b06fd6f9753fae886d9bd
+Code catalog: 114,612 bytes; SHA256 ac1204eb79442efbc5a3107e19063d975c3985eda2dd7d912a4c96b1ae750597
+Layout: 84 bytes; SHA256 c133d6e59b938cb26d6390c2bdb4aeff826ab358322dfa091e30010f2d044581
+Execution lower_passes.ml: 36,485 bytes; SHA256 d73749078fd91a5fe78ca196d42b26db630ba8b2dc7091e0086491e630e692b9
+Execution lower_select.ml: 12,169 bytes; SHA256 5316453fbefddccab1cdf0e33aa9f76df4651a565c9a86a7765126d6e4f66c2b
+The later 7044787f change moved lookup before conversion and was not in this frozen execution binary.
+Exit: 1; wall seconds: 2314.2329511. The process completed naturally; it was not stopped.
+Outcome: no QEC artifact. Final reachable refusal chain is qecEntryContract0 -> pnAllPrimes -> pnPrimeStep -> pnLoop1 -> jonesFourT; wire jB lacks a single established code family.
+The compiler made two selection/record-retention attempts. Completion of selection is not admission: Unmapped operands can be refused during subsequent resolution/allocation.
+Selected phase timings and exact terminal diagnostic:
+DONE qec select gadgets cpu=813.094000s allocated=71962137313 words
+DONE qec resolve and allocate gadgets cpu=0.093000s allocated=14715508 words
+DONE qec select gadgets cpu=940.218000s allocated=71962662535 words
+DONE qec resolve and allocate gadgets cpu=0.219000s allocated=38388072 words
+QEC input preparation refused: Formalrv_compile.Rules1.Refuse1("program body: call `qecEntryContract0`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnAllPrimes`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnPrimeStep`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `pnLoop1`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 call `jonesFourT`: THE CALLEE ITSELF DID NOT LOWER \226\128\148 layout: cannot establish a single code family for wire jB; use a fixed range or bounded loop")
+Raw banked log SHA256: 95d80e3482aa4f780c2f385c4a97a0c08a27f84dc3a9b8951f9bdb0d077abcb7
+No banked surgery admission, System generation or VM result follows from this run.
+End final banked/native outcome.
+
+2026-10-18 complete-source scoped PBC native-QEC diagnostic
+Completion: 37.5% (3/8), delta 0 percentage points.
+Command, from the isolated repository root, with FORMALRV_PROFILE=1:
+compiler/_build_audit_fullstack_20261018/default/bin/prepare_qec.exe compiler/_scratch/audit-continuation-20261017/PinnaclePBC.qppm --code PinnacleGB254 --distance 16 --codes-from FormalRV/Audit/Pinnacle/Resource/Inputs/PinnacleCodes.codes --specialize w1=7 --requires --entry-contract --opt synth-rotations --opt merge-windows -o compiler/_scratch/audit-continuation-20261017/PinnaclePBCScopedNative254.qec
+Execution binary SHA256: cc71f6db0f93738541fb31161a1fc9590f2cc5465a9f8aa1d02bf1686ff8a7bf
+Input QPPM: 6,604,678 bytes; SHA256 cf07b0363749c2fb4775d00e80124a17cb0a4f8fb108d58dd6a0723dfec9c0be
+Catalog: 114,612 bytes; SHA256 ac1204eb79442efbc5a3107e19063d975c3985eda2dd7d912a4c96b1ae750597
+Exit: 0; wall seconds: 308.9582963. Parser readback and unchanged source/catalog checks precede writing the artifact.
+Output: 84,154,159 bytes; MD5 9020aa1cbbc6bd0bc748d7ce836e506e; SHA256 61cd54af430533cc3f19376d00ac5d178554eda1665c381b6fad322f5a16766b
+This complete authored-source variant uses a single data family, without the Memory/Processing layout. It is not the banked artifact above.
+Selected final compiler lines:
+Entry contract: 59 readable program clauses carried by qecEntryContract0; source body retained in one identity call. Unreadable clauses remain explicit projection gaps.
+Entry contract: semantic dim bound to parsed QPPM q+c = pnTop + (pnTop + pnRecords); this is a logical contract width, not physical qubit capacity. Original gadget dimension scopes are unchanged.
+Rotation synthesis: 0 requests over 0 axis shapes; 0 item gadgets of the certified Clifford+T words (depths 1-32; deeper requests are empty)
+Preparing QEC using PinnacleGB254 [[254,14,16]], 53 source gadgets
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): (∀ prime < P+1 . ∀ j < W1 . ∀ a < 2^w1 . pplAnfWord(w1,D,prime*primeStride+offL1+j*2^w1,a) = l...
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell,prime*primeStride+pnT3Initial,a) = lookup3cV...
+requires: gadget qecEntryContract0: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ j < W3a . ∀ k < W3b . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell+1,prime*primeStr...
+requires: gadget gQftMeasure: conjunct not carried (outside the .qec precondition language): (gradBase + 3*g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3*g ≤ top))
+requires: gadget program: conjunct not carried (outside the .qec precondition language): (∀ prime < P+1 . ∀ j < W1 . ∀ a < 2^w1 . pplAnfWord(w1,D,prime*primeStride+offL1+j*2^w1,a) = l...
+requires: gadget program: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell,prime*primeStride+pnT3Initial,a) = lookup3cV...
+requires: gadget program: conjunct not carried (outside the .qec precondition language): (∀ prime < P . ∀ j < W3a . ∀ k < W3b . ∀ a < 2^(2*w3) . pplAnfWord(2*w3,ell+1,prime*primeStr...
+Carried requires: 48 gadgets
+native graph readouts: 1089 source measurements, 686 exact residue arms, 1040 fixed singleton sites; native allocation, result bindings and source loops retained
+merge-windows: 0 windows of 0 shapes
+merge-windows coverage: 0 exact authored graph sites; 1034 serial merge sites remain (static bodies, calls not expanded; nested/guarded or unsupported sites remain serial)
+# Layout obligations: 588. These require discharge before source correctness is claimed.
+Prepared compiler/_scratch/audit-continuation-20261017/PinnaclePBCScopedNative254.qec (84154159 bytes); system compilation and proof remain separate.
+Native total 1,089 = 49 dispatched source sites + 1,040 fixed singleton sites. The 686 residue arms are not additional sites. The postpass contributes no additional exact graph sites. The 1,034 residual serial merge sites and native counts are static emitted-body counts, without expanding calls or loop trips. This PBC corpus has a different denominator from the earlier installed-source 942/889 diagnostic; no executed-operation or coverage improvement is inferred.
+The whole-file existing surgery admission was then run once:
+compiler/_build_audit_fullstack_20261018/default/test/surgery_certificate.exe --qec compiler/_scratch/audit-continuation-20261017/PinnaclePBCScopedNative254.qec
+Admission binary SHA256: af643eed6d10b8ff33ba2433e52da982c32cbd9f0c6e2f81891fcd276fdf6bee
+Exit: 0; wall seconds: 14.0828746.
+File surgery certificate passed: 53 gadgets, 56 surgery declarations; physical scheduling and VM admission remain separate
+The 588 layout obligations, rich source-contract projection gaps, residual serial protocols and original synthesis/truncation error remain explicit. This is complete-source diagnostic QEC generation and surgery admission, not full PBC/packing, source correctness, noisy-decoder correctness, System scheduling or a whole-paper VM verdict. It remains scratch; the installed full QEC stage is absent.
+End scoped PBC native-QEC receipt.

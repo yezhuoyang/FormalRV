@@ -564,10 +564,10 @@ let lower_symbolic_data ~name ~rounds ~families ~requires body =
     Code_layout.with_facts facts(fun()->
       Code_layout.validate layout;
       let first=List.hd layout in
-      let env={Lower_select.code=first.code;
-        data={Rules1.fam=first.name;base=first.lo;per_block=first.code.k};
-        layout=Some layout;wire_off=Lit 0;zero_off=true;binders=[];
-        placement=Data_footprint.Global;placements=(fun _->Data_footprint.Global)} in
+      let context={(Rules1.ctx_of_code ~fam:first.name first.code) with
+        q_band={Rules1.fam=first.name;base=first.lo;per_block=first.code.k};
+        layout=Some layout} in
+      let env=Lower_passes.selection_env context ~gadget:false in
       Lower_select.select env (Lower_desugar.desugar body),!Code_layout.obligations)) in
   let helpers=ref [] and rows=ref 0 and templates=ref 0 in
   let cache=Hashtbl.create 8 in
