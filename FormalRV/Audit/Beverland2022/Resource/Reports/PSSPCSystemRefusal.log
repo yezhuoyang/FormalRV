@@ -1,3 +1,4 @@
+Historical direct System attempt at checkpoint ac6e412b; machine inputs remain unchanged. Not rerun for the 76-quarter variant.
 Direct standard System compiler, 2026-10-18. B=compiler/_build_audit_fullstack_20261018/default/bin; S=compiler/_scratch/audit-continuation-20261017.
 B/qec_sys_staged.exe FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec --machine FormalRV/Audit/Beverland2022/Resource/Inputs/paper_ns_e4.machine --opt derive-contracts --point FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs -o S/BeverlandPSSPC.sysprog
 Exit 1; before canonical-machine validation, execution-point admission or scheduling.

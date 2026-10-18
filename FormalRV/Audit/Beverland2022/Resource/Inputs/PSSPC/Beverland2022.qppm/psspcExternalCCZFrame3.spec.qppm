@@ -1,3 +1,3 @@
-spec psspcExternalCCZFrame2:
+spec psspcExternalCCZFrame3:
   resource   { meas: 96, frame: 112, magicT: 4, synthEps: 0 }
 

@@ -324,6 +324,9 @@ let delegate_t source =
   let generated=ref [] and described=ref [] and serial=ref 0 and sites=ref 0 in
   let used=Hashtbl.create 32 in
   List.iter (fun g -> Hashtbl.replace used g.gname ()) source.gadgets;
+  List.iter (fun body -> Qppm_call_scope.Names.iter
+    (fun name -> Hashtbl.replace used name ()) (Qppm_call_scope.callees body))
+    (Option.to_list source.prog_body @ List.map(fun g->g.gbody)source.gadgets);
   let fresh () =
     let rec go () = let name="psspcExternalT"^string_of_int !serial in incr serial;
       if Hashtbl.mem used name then go () else (Hashtbl.add used name ();name) in go () in
@@ -373,6 +376,8 @@ type result = {
   source : qppm_file;
   transformed : qppm_file;
   frame_report : Pbc_frame.report;
+  cumulative_frame_report : Pbc_frame.report;
+  frame_passes : (string * int) list;
   remaining : (string * int) list;
   delegated_sites : int;
   precondition_separations : (string * int) list;
@@ -388,12 +393,30 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
   let delegation=delegate_t diagonal in
   let call_transport,ccz_helpers=transport_ccz delegation.delegated in
   let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
+  let cumulative=ref Pbc_frame.empty_report and passes=ref [] in
   let body name p =
     let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
     let distinct=Pbc_frame.distinct_from_requires clauses in
     let bounds=Code_layout.facts_of_requires clauses in
-    let p,r=Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls
-      ~call_transport p in
+    let apply=Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls
+      ~call_transport in
+    let p,r=apply p in
+    (* Materialization can expose a new quarter/Pauli combination that the
+       same traversal can simplify. Reuse its transport registry, including
+       generated CCZ variants. Accept each further pass only on strict descent
+       in the existing finite quarter inventory; an equal-count AST change is
+       discarded, so this is not a claim of reaching an AST fixed point. *)
+    let rec reduce p r count accepted events =
+      if count=0 then p,r,accepted,events else
+      let next,next_report=apply p in
+      let next_count=Pbc_frame.data_quarters next in
+      if next_count<count then
+        reduce next next_report next_count (accepted+1)
+          (Pbc_frame.combine events next_report)
+      else p,r,accepted,events in
+    let p,r,accepted,events=reduce p r (Pbc_frame.data_quarters p) 1 r in
+    cumulative:=Pbc_frame.combine !cumulative events;
+    passes:=(name,accepted)::!passes;
     report:=Pbc_frame.combine !report r;
     if r.boundaries<>[] then boundaries:=(name,r.boundaries)::!boundaries;
     let count=Pbc_frame.data_quarters p in
@@ -407,7 +430,8 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(ccz_synthesis=fals
   let helpers=List.filter (fun g -> Qppm_call_scope.Names.mem g.gname calls)
     (delegation.helpers () @ ccz_helpers ()) in
   let transformed,synthesis_sites=delegate_synthesis ~scoped_synthesis {source with gadgets=gadgets@helpers;prog_body} in
-  {source;transformed;frame_report= !report;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
+  {source;transformed;frame_report= !report;cumulative_frame_report= !cumulative;
+   frame_passes=List.rev !passes;synthesis_sites;scoped_synthesis;ccz_synthesis;ccz_sites;
    boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;
    precondition_separations=List.filter_map (fun (name,clauses) ->
@@ -470,6 +494,17 @@ let report_json r =
         "each parity branch executes the certified policy in one ordered symbolic word loop on the same private ancilla; primitive resources replace opaque service estimates, and existing counters conservatively add alternative items/branches; depths 0 and >32 truncate exactly as the existing policy, whose source synthesis/truncation error budget remains an obligation"
        else "each exclusive parity branch retains the original exponent, magic demand and local ancilla/record endpoints; the existing counter conservatively adds both branches; no concrete synthesis word or service is supplied");
     "declared_precondition_separations",named r.precondition_separations;
+    "frame_pass_policy",`String
+      "one initial pass per body, then accept another existing pass only when its static quarter count strictly decreases; equal-count AST changes are discarded, so this is not an AST fixed-point claim";
+    "accepted_frame_passes_by_body",named r.frame_passes;
+    "frame_report_scope",`String
+      "top-level frame event counts and boundary inventories describe the final accepted pass of each body; cumulative_frame_events separately counts all accepted passes, potentially revisiting the same source quarter";
+    "cumulative_frame_events",named [
+      "absorbed_static_quarters",r.cumulative_frame_report.absorbed;
+      "materialized_static_quarters",r.cumulative_frame_report.materialized;
+      "cancelled_static_quarters",r.cumulative_frame_report.cancelled;
+      "conjugated_measurements",r.cumulative_frame_report.conjugated_measurements;
+      "signed_measurements",r.cumulative_frame_report.signed_measurements];
     "absorbed_static_quarters",`Int frame.absorbed;
     "materialized_static_quarters",`Int frame.materialized;
     "cancelled_static_quarters",`Int frame.cancelled;

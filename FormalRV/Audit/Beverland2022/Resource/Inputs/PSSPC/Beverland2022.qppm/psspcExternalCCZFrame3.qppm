@@ -1,4 +1,4 @@
-gadget psspcExternalCCZFrame2(psspcCczWire0, psspcCczWire1, psspcCczWire2):
+gadget psspcExternalCCZFrame3(psspcCczWire0, psspcCczWire1, psspcCczWire2):
   prepare |Y+> -> anc[0]
   prepare |Y+> -> anc[3]
   measure Z anc[0] Z anc[3] -> m[0]
@@ -32,7 +32,7 @@ gadget psspcExternalCCZFrame2(psspcCczWire0, psspcCczWire1, psspcCczWire2):
   measure Z q[psspcCczWire0] Z anc[1] -> m[7]
   when m[7]:
     frame X anc[1]
-  measure Z q[psspcCczWire2] Z anc[2] -> m[8]
+  measure X q[psspcCczWire2] Z anc[2] -> m[8]
   when m[8]:
     frame X anc[2]
   prepare |Y+> -> anc[6+0]
@@ -351,5 +351,5 @@ gadget psspcExternalCCZFrame2(psspcCczWire0, psspcCczWire1, psspcCczWire2):
     frame Z q[psspcCczWire0]
   measure X anc[2] -> m[11]
   when m[11]:
-    frame Z q[psspcCczWire2]
+    frame X q[psspcCczWire2]
 

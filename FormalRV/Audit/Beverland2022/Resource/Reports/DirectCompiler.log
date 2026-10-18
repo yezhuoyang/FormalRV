@@ -1,3 +1,14 @@
+Latest continuation: bounded reuse of the existing frame pass, 2026-10-18
+Base commit ac6e412b; current compiler changes are recorded with this receipt.
+Actual authored source compilation with --materialize-boundaries --scoped-synthesis --external-ccz passed. QPPM identity: {"bytes": 1772707, "md5": "f1a24f2222a7a5685a1db503fc272824", "sha256": "6adb6ef31fee168507d722796437c4cfbb0231dfd0561a88f6d2794113340521"}
+Standard prepare_qec --code surface --distance 13 --requires --entry-contract passed with parser readback. QEC identity: {"bytes": 11529406, "md5": "c35060c1bef2f15c0d3923d5213a99e0", "sha256": "37c84ff80b57d04414ba305b4f58076563948cd07628c8fed39c1f6c632314b6"}
+48 source gadgets, 43 carrying requires, 33 entry clauses, 126 outstanding layout obligations, seven distinct unprojected predicates.
+76 residual data-quarter sites in 13 bodies (previously 84). Accepted additional passes strictly reduce the existing static quarter count. Final accepted-pass events: absorbed 81, materialized 73, cancelled 8. Cumulative accepted-pass events: 121, 107, 14; these may revisit operations and are not dynamic gate counts. Final boundary inventory: 19 region exits, two calls and one unresolved symbolic separation.
+Current public-input contract probe: exit 3, 61 hold, 0 fail, 256 undecidable.
+The direct System refusal below is previous-checkpoint evidence; the incomplete machine is unchanged and no redundant System run was performed. No complete PSSPC schedule or resource-VM verdict.
+
+Historical checkpoint ac6e412b follows.
+
 Latest continuation: existing frame-pass transport and complete PSSPC source, 2026-10-18
 Base commit: 88cb7379; compiler changes are recorded with this receipt.
 QPPM identity: {"joined_utf8_bytes": 1775386, "joined_md5": "e93674302664543fb7b7c4c3c3061f25", "joined_sha256": "761c726429e5eb573d80da63a720e819784a5a3f73d75874153b7900925ac010"}

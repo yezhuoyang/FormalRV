@@ -8,9 +8,24 @@
 integer footprint and period calculations; the values here are source inputs,
 not a new evaluator or a system result.
 
-The 1-us code cycle and 10-us reaction time do not determine every physical
-instruction or controller service required by `Machine_decl.require_complete`.
-No complete `.machine` is manufactured from these aggregate timings.
+[Section III.4](https://arxiv.org/html/2602.11457v2) defines reaction time from
+the start of a logical measurement to the start of a measurement whose basis
+depends on its outcome, and assumes ten code cycles. In contrast,
+[`Sysc_machine.decode_latency`](../../../../../../compiler/lib/qec_to_sys/sysc_machine.ml)
+measures decoder latency after its input arrives. The machine interface equates
+`react` with `decode_syndrome`; the paper's 10-us reaction assumption therefore
+does not directly supply that decoder-service value.
+
+[Section IV.1.3](https://arxiv.org/html/2602.11457v2) implements a memory cyclic
+shift with two SWAP layers: between adjacent blocks' data and ancillas, then
+between data and ancillas within each block. It assumes these fit within a code
+cycle, making their additional time negligible. This does not specify a
+primitive SWAP duration, zero routing latency, or routing bandwidth.
+
+Primitive timings, decoder services and service capacities required by
+[`Machine_decl.require_complete`](../../../../../../compiler/lib/inputs/machine_decl.ml)
+remain explicit missing inputs. No complete `.machine` is manufactured from
+these aggregate timings.
 
 The magic engine stores multiple logical states in one GB block and performs
 joint measurements through bridges. The current factory API admits a complete

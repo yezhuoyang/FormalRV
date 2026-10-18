@@ -27,7 +27,7 @@ it is not an equivalence checker for arbitrary hand-authored shared records.
 
 Other T capsules retain the existing one-T external helper. Existing call
 scoping allocates every helper's private ancillas and records. The default
-without `--external-ccz` is unchanged and remains a comparison route.
+without `--external-ccz` remains a separate comparison route.
 
 The actual recycled-register feedback also contains a symbolic-angle rotation.
 After frame transport, the compiler moves that request into an external helper:
@@ -76,39 +76,51 @@ not discarded. The transformation introduces no language syntax or machine defau
 At materialization, the existing Clifford merger combines equal rotations while
 retaining their Pauli corrections and distinct surviving private capsules. Loop
 and branch inequalities are used only in their valid scope; shadowed loop facts
-are removed. The default route retains 84 data-quarter sites. The installed
-four-T route now also retains 84, down from 90 at the previous checkpoint;
-transport through known CCZ calls restores six eliminations. Equal totals do
-not imply identical circuits or complete Clifford transport.
+are removed. Materialization can expose a quarter/Pauli combination that the
+same pass can simplify further. The driver therefore accepts another pass only
+when its existing static quarter count strictly decreases, reusing the same
+transport registry. It discards equal-count candidate AST changes; this is a
+bounded improvement procedure, not a claim of reaching an AST fixed point.
+Quantum output frames are retained and recursive calls are not expanded.
+The installed four-T route now retains 76 sites, down from 84 at the previous
+known-CCZ-transport checkpoint and 90 before that. The previous comparison route
+without external CCZ had 84 sites; its current exact count is not used as the
+installed result.
 
 The current source has four recognized seven-T CCZ cores and one symbolic
 feedback rotation site. With both options enabled, it has no separately
 delegated T sites: the four CCZ helpers each use four T states. Its transformed
-bodies retain 84 static data-quarter sites in 13 bodies. These are syntactic
+bodies retain 76 static data-quarter sites in 13 bodies. These are syntactic
 sites, not executed RSA gate counts. The machine-readable inventory is [PSSPC.json](../../Reports/PSSPC.json).
 Strict mode refuses to write a stage while this remainder is nonzero. The checked
 stages here use the explicit `--materialize-boundaries` mode.
-The current harness checks the 84-quarter refusal condition; the retained CLI
+The current harness checks a strict improvement below 84 and retained refusal;
+the retained CLI
 strict-refusal log records the previous 90-quarter checkpoint.
 The report also records the expanded source and generated QPPM byte fingerprints;
 these identify the artifacts and are not semantic or resource certificates.
 The report identifies the bodies responsible for every materialization boundary.
 The current four-T route reports two call boundaries, both in `unaryQROMSegCoh`,
-one unresolved symbolic separation in `powerProduct`, and 17 region exits.
-The previous CCZ checkpoint had eight call boundaries. The pass absorbs 74
-quarter capsules, materializes 68 and eliminates six; elimination may retain a
-Pauli correction. Recursive unary-QROM and conditional/global frame transport
-remain open.
+one unresolved symbolic separation in `powerProduct`, and 19 region exits.
+`cuccaroMAJ` and `unaryQROMSegCoh` each accept two passes, and `powerProduct`
+accepts three; all other bodies accept one. Their final remainders are four,
+21 and six sites respectively, removing two, two and four sites from the prior
+stage. The report's top-level frame events describe each body's final accepted
+pass: 81 absorbed capsules, 73 materialized and eight eliminated. Separate
+cumulative events are 121, 107 and 14; these revisit capsules across accepted
+passes and are not a final circuit inventory. Elimination may retain a Pauli
+correction. Recursive unary-QROM and conditional/global frame transport remain
+open.
 
 | Evidence | Result and boundary |
 |---|---|
-| [Frame and helper tests](../../Reports/PSSPCTests.log) | Passes, including new signed and overlapping commuting-axis transport cases, coherent copy-bit branches, unchanged four-T synthesis, both allocators and refusal/capture controls; the earlier instrument, word and scoped-inequality cases remain in the existing harness |
-| [Actual-source generation](../../Reports/PSSPCGeneration.log) | Complete parametric source transformed and parsed; 1,775,386 bytes, MD5 `e93674302664543fb7b7c4c3c3061f25`; unresolved operations retained |
-| [Exact regeneration](../../Reports/PSSPCCheck.log) | Shared stage reader compares the generated QPPM text exactly |
-| [QEC generation and parser readback](../../Reports/PSSPCQec.log) | Passes: 11,551,312 bytes, 48 source gadgets including the entry, 43 carrying requirements, 124 layout obligations and 33 readable entry clauses. Independent second QEC regeneration is previous-checkpoint evidence. Seven unique rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
+| [Frame and helper tests](../../Reports/PSSPCTests.log) | Passes, including second-pass-only reduction, final/cumulative accounting, retained quantum-output frames and opaque-call boundaries; existing signed CCZ, coherent synthesis and allocator cases remain |
+| [Actual-source generation](../../Reports/PSSPCGeneration.log) | Complete parametric source transformed and parsed; 1,772,707 bytes, MD5 `f1a24f2222a7a5685a1db503fc272824`; unresolved operations retained |
+| [Exact QPPM regeneration](../../Reports/PSSPCCheck.log) | Passes on the current source after the T-helper name-capture fix: the shared stage reader confirms byte-identical generated QPPM |
+| [QEC generation and parser readback](../../Reports/PSSPCQec.log) | Passes: 11,529,406 bytes, 48 source gadgets including the entry, 43 carrying requirements, 126 layout obligations and 33 readable entry clauses. Independent second QEC regeneration is previous-checkpoint evidence. Seven unique rich source-predicate projection gaps and the conditional/AutoCCZ L4/L5 proof boundary remain |
 | [Entry-contract tests](../../Reports/EntryContractTests.log) | Both allocation paths preserve exact expanded System IR and resource totals on preparation, record overwrite, parity, nested placement and zero/one/multiple loop trips; invalid contract scopes are refused |
 | [Public-input probe and historical negative control](../../Reports/PublicRequires.log) | Six public or derived inputs give 61 holds, zero failures and 256 undecidable conditions on the current QEC. The previous checkpoint's control changed only `bits` to 2047 and failed two carried requirements |
-| [System lowering](../../Reports/PSSPCSystemRefusal.log) | Direct `qec_sys_staged` on the installed QEC refuses the published machine declaration because `react` is missing, before point admission or scheduling; no system listing or VM verdict is produced |
+| [Historical System lowering](../../Reports/PSSPCSystemRefusal.log) | Direct `qec_sys_staged` at `ac6e412b` refused the published machine declaration because `react` was missing, before point admission or scheduling. That machine declaration is unchanged; System lowering was not rerun on the current QEC, and no system listing or VM verdict exists |
 
 The tests check the implemented transformation; they are not a Lean proof of the
 OCaml traversal or a discharge of the QEC obligations. Existing

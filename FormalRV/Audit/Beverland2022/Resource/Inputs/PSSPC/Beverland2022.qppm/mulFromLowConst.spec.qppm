@@ -10,5 +10,5 @@ spec mulFromLowConst:
   * |setReg(mulPrepWord(bits, low, regBase, accBase, addBase, z), regBase, bits,
   cst*getReg(z, regBase, low))⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: low·(bits·6+(bits·216+bits·216+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·216+bits·216+bits·6))), frame: low·(bits·8+(bits·258+bits·258+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·258+bits·258+bits·8))), magicT: low·(bits·8+bits·8)+bits·(bits·8+bits·8), synthEps: 0 }
+  resource   { meas: low·(bits·6+(bits·208+bits·216+bits·6))+(bits·6+(bits·6+bits·6)+bits·(bits·6+(bits·208+bits·216+bits·6))), frame: low·(bits·8+(bits·252+bits·258+bits·8))+(bits·8+(bits·8+bits·8)+bits·(bits·8+(bits·252+bits·258+bits·8))), magicT: low·(bits·8+bits·8)+bits·(bits·8+bits·8), synthEps: 0 }
 

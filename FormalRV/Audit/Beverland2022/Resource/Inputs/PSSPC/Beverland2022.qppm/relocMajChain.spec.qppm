@@ -5,5 +5,5 @@ spec relocMajChain:
   ensures {{ Σ z < 2^dim . α(z)
   * |majChainWord(n, accBase, addBase, setReg(z, addBase + n, 1, 0))⟩_q[0, dim) }}
   outcomes none
-  resource   { meas: n·216, frame: n·258, magicT: n·8, synthEps: 0 }
+  resource   { meas: n·208, frame: n·252, magicT: n·8, synthEps: 0 }
 

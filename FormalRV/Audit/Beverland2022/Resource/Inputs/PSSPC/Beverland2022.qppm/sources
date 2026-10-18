@@ -44,7 +44,7 @@ bvRecycled.qppm
 psspcExternalCCZ.qppm
 psspcExternalCCZFrame0.qppm
 psspcExternalCCZFrame1.qppm
-psspcExternalCCZFrame2.qppm
+psspcExternalCCZFrame3.qppm
 psspcExternalRotation0.qppm
 main.qppm
 cosetPrepFromZero.spec.qppm
@@ -92,6 +92,6 @@ bvRecycled.spec.qppm
 psspcExternalCCZ.spec.qppm
 psspcExternalCCZFrame0.spec.qppm
 psspcExternalCCZFrame1.spec.qppm
-psspcExternalCCZFrame2.spec.qppm
+psspcExternalCCZFrame3.spec.qppm
 psspcExternalRotation0.spec.qppm
 main.spec.qppm

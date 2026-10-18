@@ -8,5 +8,5 @@ spec geFoldOne:
   (getReg(z, accBase, cm) + getReg(z, rBase, cm))%2^cm),
   zPos, 1, (getReg(z, accBase, cm) + getReg(z, rBase, cm)) >> cm)⟩_q[0, dim) }}
   outcomes  none
-  resource   { meas: 18+(cm·6+((cm+1)·216+(cm+1)·216+(cm·6+18))), frame: 24+(cm·8+((cm+1)·258+(cm+1)·258+(cm·8+24))), magicT: (cm+1)·8+(cm+1)·8, synthEps: 0 }
+  resource   { meas: 18+(cm·6+((cm+1)·208+(cm+1)·216+(cm·6+18))), frame: 24+(cm·8+((cm+1)·252+(cm+1)·258+(cm·8+24))), magicT: (cm+1)·8+(cm+1)·8, synthEps: 0 }
 

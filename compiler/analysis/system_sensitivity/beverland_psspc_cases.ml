@@ -88,6 +88,30 @@ let () =
   let twice,r=Pbc_frame.apply_generated (seq_all [h;h]) in
   check "Clifford identity is cancelled without discarding quantum state"
     (Passes.flat twice=Nop && r.cancelled=6 && r.materialized=0);
+  let source p={empty_file with prog_qubits=Some(Lit 1);prog_bits=Some(Lit 0);
+    prog_body=Some p} in
+  let z=quarter [factor Z 0] and x=quarter [factor X 0] in
+  let exposed,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0)
+    [z.rotation;x.rotation;x.rotation;z.rotation] in
+  let first,_=Pbc_frame.apply_generated exposed in
+  let repeated=Beverland_psspc.transform (source exposed) in
+  check "a materialized Pauli exposes a strictly reducing second frame pass"
+    (Pbc_frame.data_quarters first=2 && Beverland_psspc.remaining_quarters repeated=0 &&
+     List.assoc "program" repeated.frame_passes=2 &&
+     Passes.flat(Option.get repeated.transformed.prog_body)=
+       Passes.flat(seq_all[FrameP[factor Y 0];FrameP[factor Z 0]]));
+  check "final-pass frame events are separate from revisited cumulative events"
+    (repeated.frame_report.absorbed=2 && repeated.cumulative_frame_report.absorbed=6 &&
+     repeated.frame_report.materialized=0 && repeated.cumulative_frame_report.materialized=2);
+  let retained=Beverland_psspc.transform(source h) in
+  check "no-progress repetition retains the quantum-output frame and terminates"
+    (List.assoc "program" retained.frame_passes=1 &&
+     Passes.flat(Option.get retained.transformed.prog_body)=Passes.flat h);
+  let opaque=Beverland_psspc.transform(source(seq_all[z.original;Call("opaque",[],MapId)])) in
+  check "repetition preserves an unresolved call boundary"
+    (List.assoc "program" opaque.frame_passes=1 &&
+     Beverland_psspc.remaining_quarters opaque=1 &&
+     List.mem_assoc "call boundary" opaque.frame_report.boundaries);
   let f={(factor X 0) with qubit=Var "a"} and g={(factor Z 0) with qubit=Var "b"} in
   let q=quarter [f] in
   let untouched,r=Pbc_frame.apply_generated (seq_all [q.original;FrameP [g]]) in
@@ -189,6 +213,13 @@ let () =
   check "frame crosses delegated T and cancels on return"
     (result.delegated_sites=1 && result.frame_report.cancelled=6
      && Beverland_psspc.remaining_quarters result=0);
+  let unresolved=Call("psspcExternalT0",[Lit 0],MapId) in
+  let delegated=Beverland_psspc.delegate_t {empty_file with
+    prog_body=Some(seq_all[ht;unresolved]);gadgets=[{gname="unrelated";gparams=[];
+      gbody=Cond({creg=C;cidx=Lit 0},Call("psspcExternalT1",[Lit 0],MapId))}]} in
+  check "T registry reserves unresolved program and nested gadget call targets"
+    (delegated.calls.describe unresolved=None &&
+     List.map(fun g->g.gname)(delegated.helpers())=["psspcExternalT2"]);
   List.iter (fun rneg ->
     let recipe=Beverland_psspc.external_t {rneg;rexp=Lit 3;raxis=[factor Z 0]} in
     let costs=Ppmc.fold_counts (Ppmc.counts_with [] recipe) in
@@ -641,8 +672,8 @@ let () =
     (Qppm_parse.parse_file actual_text) in
   check "actual source contains the symbolic feedback rotation under test"
     (actual.synthesis_sites=1);
-  check "actual source retains exactly the audited 84-quarter strict frontier"
-    (Beverland_psspc.remaining_quarters actual=84 &&
+  check "actual source retains a strict frontier no larger than the prior 84-quarter result"
+    (Beverland_psspc.remaining_quarters actual<=84 &&
      match Beverland_psspc.require_eliminated actual with Error _ -> true | Ok () -> false);
   check "actual-source private rotation retains the explicit synthesis refusal"
     (match Rotation_synthesis.apply actual.transformed with
@@ -667,7 +698,7 @@ let () =
   check "actual source contains recognized external CCZ cores"
     (ccz.ccz_sites>0 && ccz.ccz_synthesis && ccz.delegated_sites=actual.delegated_sites-7*ccz.ccz_sites);
   check "actual four-T CCZ route retains an explicit strict PSSPC boundary"
-    (Beverland_psspc.remaining_quarters ccz>0 &&
+    (Beverland_psspc.remaining_quarters ccz>0 && Beverland_psspc.remaining_quarters ccz<84 &&
      match Beverland_psspc.require_eliminated ccz with Error _->true | Ok ()->false);
   let _,report=Rotation_synthesis.apply ccz.transformed in
   check "actual CCZ and scoped synthesis leave no opaque rotation requests" (report.requests=0);

@@ -14,8 +14,10 @@ The target remains the gate-based nanosecond, physical-error `10^-4` RSA-2048
 point of [2211.07629v1, Appendix F](https://arxiv.org/html/2211.07629v1). Ordinary
 compilation does not establish the paper's PSSPC packing or a resource-VM verdict.
 The separate four-T CCZ and scoped-rotation transformation now transports frames
-through known CCZ calls. Full-source and QEC generation pass, with 84 residual
-data-quarter sites, down from 90 at the previous checkpoint. This is a remaining
+through known CCZ calls. Repeating the existing frame pass only on strict
+quarter-count reduction advances the complete source to 76 residual sites,
+down from 84 at the previous checkpoint. Full-source and QEC generation pass.
+This is a remaining
 paper-fidelity optimization gap, not an inability of the standard
 compiler to compile the source. Further whole-algorithm proof work is deferred;
 the joint Lean receipt below remains the previous proof checkpoint.
@@ -162,17 +164,18 @@ conjugates its three commuting Pauli axes using the existing signed algebra.
 Negative axes reverse the corresponding copy-bit condition. Three generated
 variants use explicit wire parameters and the unchanged private Jones body;
 unknown calls, selectors, unresolved aliases and noncommuting axes remain
-conservative boundaries. The complete source now leaves 84 static data-quarter
-sites in 13 bodies, versus 90 at the previous CCZ checkpoint. The default path
-without external CCZ remains at 84. These are syntactic counts, not RSA execution
-counts, and equal totals do not imply identical programs.
+conservative boundaries. The complete source now leaves 76 static data-quarter
+sites in 13 bodies, versus 84 at the previous known-CCZ-transport checkpoint and
+90 before that. These are syntactic counts, not RSA execution counts.
 The optional PSSPC adapter's strict mode refuses this optimization remainder.
 The ordinary compiler accepts the operations, and the retained transformed stages
 execute them through the explicitly named boundary-materialization mode.
-The current harness checks the 84-quarter refusal condition; the retained CLI
+The current harness checks improvement below 84 and retained refusal; the retained CLI
 strict-refusal receipt is historical and records the preceding 90-quarter stage.
 
-The focused transport cases pass for singleton, signed and overlapping commuting
+The focused repetition cases pass for a reduction exposed only after the first
+pass, final/cumulative reporting, retained quantum-output frames and unresolved
+call boundaries. The earlier transport cases pass for singleton, signed and overlapping commuting
 axes, including coherent signed-copy branches, both existing allocators and
 unknown-helper/name-capture controls. The existing harness also passes; its
 receipt is [PSSPCTests.log](PSSPCTests.log). The scoped synthesis mode replaces the private-ancilla request with
@@ -191,22 +194,31 @@ The current frame pass reuses the Clifford merger at materialization boundaries,
 retains Pauli corrections from paired quarter rotations, and preserves a distinct
 private capsule for each surviving quarter. Separation facts are scoped to their
 source requirements, branches and loops. Tests cover shadowing, unsupported loop
-headers and noncommuting barriers. The current inventory records 17 region-exit
+headers and noncommuting barriers. The driver reuses this same pass and its
+transport registry, accepting an additional result only on strict descent of
+the existing quarter count. Equal-count AST changes are discarded, so the
+procedure does not claim an AST fixed point. It neither expands recursive
+calls nor drops quantum output frames. The current inventory records 19 region-exit
 boundaries, two call boundaries in `unaryQROMSegCoh`, and one unresolved symbolic
-separation in `powerProduct`. The preceding checkpoint had eight call boundaries.
-The pass absorbs 74 quarter capsules, materializes 68 and eliminates six;
-elimination can retain a Pauli correction. Boundary and capsule counts are not
-executed RSA operation counts.
+separation in `powerProduct`. `cuccaroMAJ` and `unaryQROMSegCoh` accept two passes;
+`powerProduct` accepts three. Their final remainders are four, 21 and six,
+respectively, removing two, two and four sites. Other bodies accept one pass.
+The top-level frame event report describes each body's final accepted pass:
+81 absorbed capsules, 73 materialized and eight eliminated. Cumulative accepted
+pass events are reported separately as 121, 107 and 14; repeated visits mean
+these are not final circuit counts. Elimination can retain a Pauli correction.
+Boundary and capsule counts are not executed RSA operation counts.
 
 Full-source QPPM generation and ordinary QEC lowering pass. The generated scoped
-stage is 1,775,386 bytes (MD5 `e93674302664543fb7b7c4c3c3061f25`);
-ordinary distance-13 QEC generation with `--entry-contract` produces 11,551,312
+stage is 1,772,707 bytes (MD5 `f1a24f2222a7a5685a1db503fc272824`);
+ordinary distance-13 QEC generation with `--entry-contract` produces 11,529,406
 bytes, 48 source gadgets including the entry wrapper, and 43 gadgets carrying
-requirements. There are 124 outstanding layout obligations and seven unique
+requirements. There are 126 outstanding layout obligations and seven unique
 rich table predicates not carried through the
 current expression projection. Bounded quantification itself is supported.
-The current QPPM exact `--check` passes. QEC generation and parser readback pass;
-independent second QEC regeneration belongs to the previous checkpoint.
+Current QPPM/QEC generation and parser readback pass. The current QPPM exact
+`--check` passes after the T-helper name-capture fix, with byte-identical output.
+Independent second QEC regeneration belongs to a previous checkpoint.
 The new opt-in entry wrapper carries 33 readable program clauses on one ordinary
 gadget with an unchanged body and identity call. Both allocation paths pass exact
 expanded-System-IR and resource-total comparisons, including nested placement,
@@ -216,9 +228,10 @@ repeated program predicates on the wrapper, rather than nine distinct gaps.
 The wrapper adds a call/fuel level and has no new Lean refinement certificate.
 See [entry tests](EntryContractTests.log) and [generation receipt](PSSPCQec.log).
 The existing
-conditional/AutoCCZ proof boundary also remains. Direct `qec_sys_staged` on the
-installed PSSPC QEC refuses the missing `react` input before point admission or
-scheduling; no system listing or VM verdict is produced.
+conditional/AutoCCZ proof boundary also remains. Direct `qec_sys_staged` at
+`ac6e412b` refused the missing `react` input before point admission or scheduling.
+The public machine declaration is unchanged, but that System run was not repeated
+on the current PSSPC QEC. No system listing or VM verdict exists.
 
 The word policy intentionally truncates depth zero and depths greater than 32;
 its source error-budget obligation remains explicit. Resource counters sum

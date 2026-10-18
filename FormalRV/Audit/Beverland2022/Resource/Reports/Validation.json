@@ -112,17 +112,17 @@
     "delegated_static_CCZ_sites": 4,
     "external_ccz_four_t_synthesis": true,
     "delegated_static_symbolic_rotation_sites": 1,
-    "remaining_static_data_quarters": 84,
+    "remaining_static_data_quarters": 76,
     "remaining_bodies": 13,
-    "regression_checks_passed": 51697,
-    "qppm_joined_utf8_bytes": 1775386,
-    "qppm_md5": "e93674302664543fb7b7c4c3c3061f25",
-    "qec_joined_utf8_bytes": 11551312,
-    "qec_md5": "bbe0c1a23eae2c077f7ad1eee4646c94",
-    "qec_layout_obligations": 124,
+    "regression_checks_passed": 51702,
+    "qppm_joined_utf8_bytes": 1772707,
+    "qppm_md5": "f1a24f2222a7a5685a1db503fc272824",
+    "qec_joined_utf8_bytes": 11529406,
+    "qec_md5": "c35060c1bef2f15c0d3923d5213a99e0",
+    "qec_layout_obligations": 126,
     "quantified_table_preconditions_not_carried_to_qec": 7,
     "scope": "actual-source four-T external CCZ and scoped primitive rotation synthesis through ordinary QEC, exact regeneration, component and allocation controls; not full PSSPC packing, kernel-certified traversal, sampled paper execution or resource admission",
-    "ccz_boundary": "The existing frame pass transports signed commuting data axes through the exact recognized Jones helper, reusing its four-T private-ancilla body. Unknown calls remain boundaries. Three memoized explicit-argument variants reduce the actual external-CCZ remainder from 90 to 84 quarters; the unchanged default remains 84. Full PSSPC packing is still absent.",
+    "ccz_boundary": "Signed-axis CCZ helper transport and bounded reuse of the existing frame pass leave 76 static quarters in 13 bodies, previously 84 at ac6e412b. The three improving bodies are cuccaroMAJ (2 accepted passes), unaryQROMSegCoh (2), and powerProduct (3). Unknown calls, symbolic separation and final quantum interfaces remain explicit; no full PSSPC packing or paper schedule is claimed.",
     "receipt": "PSSPC.json",
     "scoped_certified_word_policy": true,
     "synthesis_mode": "one ordered symbolic position loop on each private ancilla; existing certified word data and syntax",
@@ -141,13 +141,13 @@
     "strict_elimination_exit_code": 2,
     "strict_elimination_receipt": "PSSPCStrictRefusal.log",
     "system_lowering_receipt": "PSSPCSystemRefusal.log",
-    "qec_generation_exact_byte_comparison": "Current QEC generated once with compiler parser readback; its installed stage is fingerprinted through the shared reader. The independent exact-byte second generation was at checkpoint 7e33802f, not this output. Current QPPM exact regeneration passed.",
-    "qec_sha256": "f2f1029eb6648949ac6642d42c781212d11af98ec7a91f08ac0ccb0b73bbf823",
+    "qec_generation_exact_byte_comparison": "Current QEC generated once through prepare_qec with parser readback; installed stage fingerprinted through shared reader. Independent second QEC regeneration remains checkpoint 7e33802f evidence. Current QPPM exact regeneration passed after helper-name reservation fix, with unchanged artifact bytes.",
+    "qec_sha256": "37c84ff80b57d04414ba305b4f58076563948cd07628c8fed39c1f6c632314b6",
     "qec_driver": "prepare_qec --code surface --distance 13 --requires --entry-contract",
     "materialization_boundaries": {
-      "region exit": 17,
-      "call boundary": 2,
-      "unresolved symbolic wire separation": 1
+      "region exit": 19,
+      "symbolic wire separation is unresolved": 1,
+      "call boundary": 2
     },
     "entry_contract": {
       "carrier": "qecEntryContract0",
@@ -158,7 +158,21 @@
       "formal_refinement": "not established; wrapper adds a call/fuel level"
     },
     "strict_elimination_checkpoint": "7e33802f; historical 90-quarter variant, not rerun",
-    "system_compiler": "qec_sys_staged on current generated QEC; missing react before point admission or scheduling"
+    "system_compiler": "Direct qec_sys_staged refusal at checkpoint ac6e412b: missing react before point admission or scheduling. Machine unchanged; not rerun at this checkpoint.",
+    "frame_pass_policy": "one initial pass per body, then accept another existing pass only when its static quarter count strictly decreases; equal-count AST changes are discarded, so this is not an AST fixed-point claim",
+    "frame_report_scope": "top-level frame event counts and boundary inventories describe the final accepted pass of each body; cumulative_frame_events separately counts all accepted passes, potentially revisiting the same source quarter",
+    "accepted_frame_passes_by_body": {
+      "cuccaroMAJ": 2,
+      "unaryQROMSegCoh": 2,
+      "powerProduct": 3
+    },
+    "cumulative_frame_events": {
+      "absorbed_static_quarters": 121,
+      "materialized_static_quarters": 107,
+      "cancelled_static_quarters": 14,
+      "conjugated_measurements": 4,
+      "signed_measurements": 0
+    }
   },
   "system_lowering": {
     "status": "refused",
@@ -205,7 +219,7 @@
     "captured_on": "2026-10-18",
     "driver": "check_qec_requires",
     "stage": "Resource/Inputs/PSSPC/Beverland2022.qec",
-    "stage_joined_md5": "bbe0c1a23eae2c077f7ad1eee4646c94",
+    "stage_joined_md5": "c35060c1bef2f15c0d3923d5213a99e0",
     "supplied_inputs": {
       "bits": 2048,
       "g": 7,

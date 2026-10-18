@@ -1,5 +1,5 @@
 Current installed PSSPC QEC; six public or derived bindings in PublicKnown.inputs; exit 3.
-QEC identity: {"joined_utf8_bytes": 11551312, "joined_md5": "bbe0c1a23eae2c077f7ad1eee4646c94", "joined_sha256": "f2f1029eb6648949ac6642d42c781212d11af98ec7a91f08ac0ccb0b73bbf823"}
+QEC identity: {"bytes": 11529406, "md5": "c35060c1bef2f15c0d3923d5213a99e0", "sha256": "37c84ff80b57d04414ba305b4f58076563948cd07628c8fed39c1f6c632314b6"}
 check_qec_requires: FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/Beverland2022.qec at FormalRV/Audit/Beverland2022/Resource/Inputs/PublicKnown.inputs (limit 1000000)
 cPrepMasked: 3 conjuncts
   not decidable here  ctrlIdx < dim
@@ -97,7 +97,7 @@ readout: 7 conjuncts
 psspcExternalCCZ: no requires
 psspcExternalCCZFrame0: no requires
 psspcExternalCCZFrame1: no requires
-psspcExternalCCZFrame2: no requires
+psspcExternalCCZFrame3: no requires
 psspcExternalRotation0: no requires
 geShiftUp: 2 conjuncts
   holds               0 < s
